@@ -1,6 +1,6 @@
 /**
- * Bones: a long bone, one from a point to another, a cage of ribs on its spine, hips, and the bones of an arm or a leg as they lie. All lie on
- * the ground, along x, the head to +x, as what is told of `skeleton` and `carcass` puts them together (remains-kinds.js).
+ * Bones: a long bone, one from a point to another, a cage of ribs on its spine, hips, the bones of an arm or a leg as they lie, a fish's barbed
+ * spine. All lie on the ground, along x, the head to +x, as what is told of `skeleton` and `carcass` puts them together (remains-kinds.js).
  *
  * ```js
  * import { beastSkull } from 'roamwright/geometry/props/bone-parts.js';
@@ -21,7 +21,7 @@ import { TAU, lerp } from '../../math/numbers/scalar.js';
 import { definePart } from '../assemble.js';
 import { C } from '../primitives.js';
 import { standAt, within } from './craft.js';
-import { laidDown, ringed } from './limb.js';
+import { laidDown, limb, ringed } from './limb.js';
 
 const BONE = 0xcabd9f;
 
@@ -294,5 +294,51 @@ export const limbBones = definePart(
           );
       }
     return { end: standAt(own, [wrist[0], 0, wrist[1]], undefined, undefined, { turn: bend }) };
+  },
+);
+
+/**
+ * A spine with a row of barbs that lean back from its point: a fish's, a ray's sting, a great thorn. Its root is at the joint and its point
+ * to +x. Joints: `root`, `tip`.
+ */
+export const barbedSpine = definePart(
+  'barbedSpine',
+  {
+    long: [0.13, 0.005, 30, 'm'],
+    thick: [null, 0.0005, 3, 'm'], // at its root; a twentieth of its length, if not said
+    barbs: [5, 0, 60], // in each row
+    rows: [1, 1, 2], // one along its back, or one to either side
+    barb: [0.13, 0.01, 1], // how long each is, a share of its length
+    bows: [0.05, -1, 1], // how far its middle stands up out of the straight line, a share of its length
+    bones: [BONE],
+  },
+  (into, own) => {
+    const { long, barbs, rows, barb, bows, detail, seed } = own,
+      thick = own.thick ?? long / 20,
+      chance = mulberry32(seed),
+      color = C(own.bones),
+      at = share => [long * share, bows * long * 4 * share * (1 - share), 0];
+    within(into, 'stone', own, builder => {
+      const steps = detail ? 2 : 6;
+      limb(builder, Array.from({ length: steps + 1 }, (_, i) => at(i / steps)), { thick, tip: 0.1, sides: detail ? 4 : 6, chance }, color); // prettier-ignore
+      for (let row = 0; row < rows; row++)
+        for (let i = 0; i < barbs; i++) {
+          const share = 0.16 + (0.72 * (i + 0.3 * chance())) / barbs,
+            [x, y] = at(share),
+            reach = barb * long * (1.1 - 0.5 * share),
+            way = rows === 1 ? [0, 0.62] : [row ? -0.62 : 0.62, 0];
+          limb(
+            builder,
+            [
+              [x, y, 0],
+              [x - reach * 0.36, y + way[1] * reach * 0.55, way[0] * reach * 0.55],
+              [x - reach * 0.86, y + way[1] * reach, way[0] * reach],
+            ],
+            { thick: thick * 0.6, tip: 0.08, sides: detail ? 3 : 4, chance },
+            color,
+          );
+        }
+    });
+    return { root: standAt(own, [0, 0, 0]), tip: standAt(own, [long, 0, 0]) };
   },
 );

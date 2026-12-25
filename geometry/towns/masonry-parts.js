@@ -45,6 +45,7 @@ export const courseWall = placedPart(
     course: [0.42, 0.05, 4, 'm'],
     ragged: [0, 0, 1], // how far its top has fallen
     opening: [null], // `[from, to, high]`, metres from its left end
+    trimmed: [false], // whether its blocks are cut to the opening's edges, or end where they end as in a wall that was broken through
     coping: [0, 0, 4, 'm'], // how high a slab lies along its top, 0 for none
     out: [0.05, 0, 2, 'm'], // how far that stands out
     copingStone: [null],
@@ -54,7 +55,7 @@ export const courseWall = placedPart(
     solid: [true],
   },
   (into, own) => {
-    const { long, high, thick, course, ragged, opening, coping, out, vary } = own,
+    const { long, high, thick, course, ragged, opening, trimmed, coping, out, vary } = own,
       stone = stoneOf(into, own.stone),
       up = high - coping,
       half = long / 2;
@@ -69,6 +70,7 @@ export const courseWall = placedPart(
         course,
         ragged,
         gap: opening,
+        trimmed,
         seed: own.seed,
         color: (_, strays, chance) => (strays ? shaded(stone, vary, chance) : stone),
       });
@@ -189,7 +191,6 @@ export const archWall = placedPart(
     stone: [null], // the ring's
     stuff: ['stone'],
     ringStuff: ['stone'],
-    uncut: [false], // hewn from the rock that is there, with no courses of a wall over it
     solid: [true],
   },
   (into, own) => {
@@ -199,15 +200,10 @@ export const archWall = placedPart(
       half = long / 2,
       flank = half - way / 2,
       flanks = flank > 0.02 ? [1, -1].map(side => side * (way / 2 + flank / 2)) : [], // none where it stands between two towers
-      [builder, ring] = [into[own.stuff], into[own.ringStuff]],
-      raise = () => {
-        for (const x of flanks) builder.box(x, -sunk, 0, flank, spring + sunk, thick, wall);
-        into.tools.archOpening(builder, ring, ON_FACE, wall, stone, 0, spring, way / 2, 0, thick + out * 2, pointed, half, high);
-      };
+      [builder, ring] = [into[own.stuff], into[own.ringStuff]];
     inFrame(into, own, () => {
-      if (!own.uncut) raise();
-      else if (ring === builder) builder.addUncut(raise);
-      else builder.addUncut(() => ring.addUncut(raise));
+      for (const x of flanks) builder.box(x, -sunk, 0, flank, spring + sunk, thick, wall);
+      into.tools.archOpening(builder, ring, ON_FACE, wall, stone, 0, spring, way / 2, 0, thick + out * 2, pointed, half, high);
     });
     return {
       top: uprightJoint(own, [0, high, 0], { wide: long, deep: thick }),

@@ -12,6 +12,7 @@ import { dressed } from './dressed-parts.js';
 import { curtainRod, flag, hanging, pegs, pole, polePair, postFrame } from './hanging-parts.js';
 import { hangingRope, net, netHeap, rope, ropeCoil } from './rope-parts.js';
 import { awning } from './stall-parts.js';
+import { tassel } from './tassel-parts.js';
 
 const LINE = { part: rope, on: 'poles.tops.0', joins: 'poles.tops.1' },
   TRIM = 0xb08d4a,
@@ -23,6 +24,7 @@ const LINE = { part: rope, on: 'poles.tops.0', joins: 'poles.tops.1' },
 
 /** @type {Object<string, { title: string, usual?: object, recipe: object }>} Banners, flags, curtains, lines, canopies, nets, ropes and what is wrapped, by name. */
 export const CLOTH = {
+  tassel: { title: 'Tassel', recipe: { hair: { part: tassel } } },
   banner: {
     title: 'Banner on a pole',
     recipe: {

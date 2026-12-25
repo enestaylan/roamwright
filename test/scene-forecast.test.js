@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { createSceneForecast } from '../motion/scene-forecast.js';
 import { createSceneCombat } from '../motion/melee-combat.js';
 import { setFigurePose } from '../motion/figure-support.js';
+import { createKindList, defineKind } from '../runtime/kinds/kinds.js';
 import { people, pipeline, play } from './figure-stage.js';
 
 const walker = id => ({ id, kind: 'human', height: 1.75, seed: 0.4, group: { scale: { y: 1 } }, head: {} });
@@ -348,4 +349,17 @@ test('the feet of one who listens over a shoulder come round in the forecast whe
   }
   assert.ok(turned > 0.4, 'they did come round');
   motion.setGaze(null);
+});
+
+test("a world's own act is foreseen as it is played, and nobody is told that it is not there", t => {
+  const said = t.mock.method(console, 'warn', () => {}).mock,
+    kinds = createKindList();
+  defineKind('movement', 'testVow', { title: 'A palm on a chest', act: [2, 'left', [[0.5, { la: -1 }]]] }, { list: kinds });
+  const ev = { dur: 6, cast: { a: { p: [0, 0] } }, steps: [[1, 'act', 'a', 'testVow']] };
+  createSceneForecast(world({ locomotion: { kinds } }))
+    .open(ev, ORIGIN)
+    .at(4);
+  assert.equal(said.callCount(), 0);
+  createSceneForecast(world()).open(ev, ORIGIN).at(4);
+  assert.equal(said.callCount(), 1, 'another world has no such act');
 });

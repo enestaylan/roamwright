@@ -1,30 +1,32 @@
 /**
  * What stands and lies about a building, as parts of its recipe: any prop a kit makes with a function of its own (crates, a bench, a cart), and
- * the ground worn dark where many pass or tilled in furrows, and cloths hung up or slung across a lane. Worker-safe.
+ * the ground worn dark where many pass, tilled in furrows or of another kind altogether, and cloths hung up or slung across a lane. Worker-safe.
  *
  * ```js
  * import { createHouseKit, createUnitShapes } from 'roamwright';
- * import { hangingCloth, kitProp, sunCloth, tilledGround, trodGround } from 'roamwright/geometry/towns/yard-parts.js';
+ * import { hangingCloth, kitProp, laidGround, sunCloth, tilledGround, trodGround } from 'roamwright/geometry/towns/yard-parts.js';
  *
  * const houses = createHouseKit({ shapes: createUnitShapes() });
  * const into = houses.site(houses.kitNew(), { seed: 3 });
  * const crate = (kit, random) => kit.wood.box(0, 0, 0, 0.9, 0.7 + 0.3 * random(), 0.9, [0.3, 0.2, 0.12]);
  * kitProp(into, { make: crate, row: 3, gap: 1.2, solid: [0.9, 0.9] }); // three of them, each by its own chance
  * trodGround(into, { ahead: 2, wide: 7, deep: 3 });
+ * laidGround(into, { ahead: 9, wide: 12, deep: 8, color: 0x8a7a3a, onGround: true }); // dry grass
  * tilledGround(into, { aside: 9, wide: 6, deep: 12 }); // the kitchen garden beside it
  * hangingCloth(into, { up: 2.4, wide: 0.9, long: 1.6, row: 3, gap: 0.3 }); // from a line, a lintel, a ceiling
  * sunCloth(into, { ahead: 6, up: 3.5, wide: 3.2, deep: 1.3, row: 4, gap: 2.2, rowAlong: 'ahead', cloths: [0xc8b890, 0x2c3a5a] });
  * ```
  *
  * @level part
- * @need crates, benches and other props before a building; the ground worn before its door; a tilled bed; cloths hung from a line or a ceiling; shade strung over a lane
+ * @need crates, benches and other props before a building; the ground worn before its door; a tilled bed; a patch of grass, mud or bare earth; cloths hung from a line or a ceiling; shade strung over a lane
  * @module
  */
 import { dim } from '../../math/numbers/color.js';
 import { mulberry32 } from '../../math/numbers/random.js';
+import { TAU } from '../../math/numbers/scalar.js';
 import { inFrame } from '../assemble.js';
 import { hungCloth, slackLine } from '../hung-cloth.js';
-import { placedPart } from '../placed-part.js';
+import { groundUnder, placedPart } from '../placed-part.js';
 import { nearestWord } from '../../runtime/kinds/nearest-word.js';
 import { TRS } from '../primitives.js';
 import { sampleSurface } from '../sampled-surface.js';
@@ -102,6 +104,63 @@ export const trodGround = placedPart('trodGround', { wide: [6, 0.2, 400, 'm'], d
   inFrame(into, own, () => kitWear(into.kit, own.wide, own.deep));
   return {};
 });
+
+/**
+ * A piece of ground of another kind than the ground round it: dry grass about a ruin, bare earth where a garden was, mud, the scum on a pond. Its edge is
+ * ragged and goes under, and its colour changes from place to place. Its surface follows the ground where it stands `onGround`, and is level where it
+ * does not.
+ */
+export const laidGround = placedPart(
+  'laidGround',
+  {
+    wide: [6, 0.05, 400, 'm'],
+    deep: [null, 0.05, 400, 'm'], // null, as `wide`
+    ragged: [0.12, 0, 0.6], // how far its edge goes in and out, a share of its breadth
+    out: [0.035, -2, 2, 'm'], // how high it lies over the ground
+    under: [0.2, 0, 4, 'm'], // how far its edge goes down
+    clear: [null], // where it goes under for something else: a list of `[x, z, across]`, metres
+    color: [0x5f5a3a],
+    other: [null], // the colour it changes to; null, a fifth darker
+    patches: [2.4, 0.05, 100, 'm'], // how large a piece of one colour is, about
+    sides: [40, 6, 200],
+    rings: [6, 2, 60],
+    stuff: ['cloth'],
+  },
+  (into, own) => {
+    const { wide, ragged, out, patches, clear } = own,
+      deep = own.deep ?? wide,
+      color = paint(into, own.color),
+      other = own.other === null ? dim(color, 0.8) : paint(into, own.other),
+      chance = mulberry32(own.seed),
+      [first, second, shift] = [chance() * TAU, chance() * TAU, chance() * 99],
+      ground = groundUnder(into, own),
+      place = (u, v) => {
+        const angle = -u * TAU,
+          edge = 1 + ragged * (0.6 * Math.sin(angle * 3 + first) + 0.4 * Math.sin(angle * 7 + second)) - ragged,
+          reach = Math.max(0.004, 1 - v) * edge;
+        return [(Math.sin(angle) * reach * wide) / 2, (Math.cos(angle) * reach * deep) / 2];
+      },
+      isUnder = (x, z) => clear?.some(([cx, cz, across]) => Math.hypot(x - cx, z - cz) < across / 2);
+    inFrame(into, own, () =>
+      sampleSurface(
+        into[own.stuff],
+        own.sides,
+        own.rings,
+        (u, v) => {
+          const [x, z] = place(u, v);
+          return [x, ground(x, z) + (v === 0 || isUnder(x, z) ? -own.under : out), z];
+        },
+        (u, v) => {
+          const [x, z] = place(u, v),
+            share = 0.5 + 0.5 * Math.sin((x * 4.1) / patches + shift + 1.7 * Math.sin((z * 3.3) / patches + shift));
+          return color.map((channel, i) => channel + (other[i] - channel) * share);
+        },
+        { blend: true },
+      ),
+    );
+    return {};
+  },
+);
 
 /** Tilled earth lying on a bed or a field: furrows along its breadth, and clods. */
 export const tilledGround = placedPart('tilledGround', { wide: [6, 0.2, 400, 'm'], deep: [3, 0.2, 400, 'm'] }, (into, own) => {

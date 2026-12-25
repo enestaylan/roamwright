@@ -40,6 +40,33 @@ test('a stone is as large as it is told, by whatever it was made, and as deep in
   assert.ok(far.drawn < near0.drawn / 3, `${far.drawn} of ${near0.drawn}`);
 });
 
+test('a standing stone with relief keeps its size, and none of its faces is a flat wall', () => {
+  const words = { wide: 2.4, high: 6, deep: 2.2, sunk: 0.1, made: 'block' },
+    // the largest share of its surface that looks one way, to a few degrees
+    flattest = ({ position }) => {
+      const ways = new Map();
+      let all = 0;
+      for (let i = 0; i < position.length; i += 9) {
+        const u = [0, 1, 2].map(k => position[i + 3 + k] - position[i + k]),
+          v = [0, 1, 2].map(k => position[i + 6 + k] - position[i + k]),
+          face = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]],
+          area = Math.hypot(...face),
+          way = face.map(part => Math.round((part / (area || 1)) * 10)).join();
+        ways.set(way, (ways.get(way) ?? 0) + area);
+        all += area;
+      }
+      return Math.max(...ways.values()) / all;
+    },
+    cut = made(into => stone(into, words)),
+    worn = made(into => stone(into, { ...words, relief: 0.08 }));
+  near(worn.high[1], 6, 0.01, 'its head');
+  near(worn.low[1], -6 / 9, 0.01, 'its foot');
+  assert.ok(worn.high[0] - worn.low[0] <= 2.41 && worn.high[0] - worn.low[0] > 1.9, 'as wide as it is told');
+  assert.ok(flattest(worn) < flattest(cut) / 2, `${flattest(worn)} of it looks one way, ${flattest(cut)} of a cut one`);
+  assert.deepEqual(made(into => stone(into, { ...words, relief: 0.08 })).position, worn.position, 'the same seed, the same stone');
+  assert.ok(made(into => stone(into, { ...words, relief: 0.08, detail: 2 })).drawn < worn.drawn / 10);
+});
+
 test('strewn stones lie on the ground they are told, and only where they may', () => {
   const groundAt = (x, z) => 3 + 0.4 * x - 0.1 * z,
     { position, joints } = made(into =>

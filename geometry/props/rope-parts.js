@@ -1,6 +1,7 @@
 /**
- * Rope: a line from one place to another that sags by its own weight, one that hangs with its end tied, a coil of it, and netting, hung or
- * heaped. Hemp by default, in any colour and thickness: a thread, a cable, a creeper. The wind takes what is slack of it, as it does cloth.
+ * Rope: a line from one place to another that sags by its own weight, one that hangs with its end tied, a coil of it, guy ropes let go, and
+ * netting, hung or heaped. Hemp by default, in any colour and thickness: a thread, a cable, a creeper. The wind takes what is slack of it, as it
+ * does cloth.
  *
  * ```js
  * import { standing } from 'roamwright/geometry/props/craft.js';
@@ -26,7 +27,7 @@ import { definePart } from '../assemble.js';
 import { CLOTH_HOLD, clothTag } from '../cloth-tags.js';
 import { C } from '../primitives.js';
 import { standAt, within } from './craft.js';
-import { ringed, unround } from './limb.js';
+import { bentLine, limb, ringed, unround } from './limb.js';
 import { writeShared } from './shared-corners.js';
 
 const HEMP = 0x8a7550,
@@ -384,5 +385,44 @@ export const netHeap = definePart(
       }
     });
     return { top: standAt(own, [0, high * 0.9, 0], wide * 0.5, deep * 0.5) };
+  },
+);
+
+/** Guy ropes let go: so many lie out over the ground round the joint, from `inner` to `outer`, each its own way, some with the peg still on it. */
+export const strayRopes = definePart(
+  'strayRopes',
+  {
+    count: [5, 0, 60],
+    inner: [1.4, 0, 40, 'm'],
+    outer: [2.7, 0.05, 60, 'm'],
+    thick: [0.018, 0.001, 0.5, 'm'],
+    pegs: [0.6, 0, 1], // the share that still has its peg
+    cord: [HEMP],
+    wood: [0x6b5137],
+  },
+  (into, own) => {
+    const { count, inner, outer, thick, pegs, cord, wood, detail, seed } = own,
+      chance = mulberry32(seed);
+    within(into, 'cloth', own, builder => {
+      for (let i = 0; i < count; i++) {
+        const turn = ((i + 0.7 * chance()) / count) * TAU,
+          long = (outer - inner) * (0.7 + 0.5 * chance()),
+          line = bentLine(chance, {
+            long,
+            steps: detail ? 3 : 9,
+            curl: 2.2,
+            from: [Math.sin(turn) * inner, 0, Math.cos(turn) * inner],
+            yaw: turn,
+          }),
+          laid = line.map(([x, , z]) => [x, thick / 2, z]);
+        ropeAlong(builder, laid, { thick, detail }, C(cord));
+        if (chance() < pegs) {
+          const [x, , z] = laid.at(-1),
+            way = chance() * TAU;
+          limb(builder, [[x - 0.03 * Math.sin(way), 0.018, z - 0.03 * Math.cos(way)], [x + 0.2 * Math.sin(way), 0.022, z + 0.2 * Math.cos(way)]], { thick: 0.032, tip: 0.35, sides: 4, chance }, C(wood)); // prettier-ignore
+        }
+      }
+    });
+    return {};
   },
 );

@@ -40,3 +40,13 @@ test('tilled earth covers the bed it is told, and no more', () => {
   assert.deepEqual(span(0), [7, 13]);
   assert.deepEqual(span(2), [-1.5, 1.5]);
 });
+
+test('a limb told only its points is as thick as it is told all along', () => {
+  const kit = houses.kitNew(),
+    line = [[0, 0, 0], [0, 0, 1]]; // prettier-ignore
+  carvedLimb(houses.site(kit, {}), { line, thick: 0.2, sides: 8, stuff: 'rubble' });
+  const { p } = kit.rubble;
+  let most = 0;
+  for (let i = 0; i < p.length; i += 3) most = Math.max(most, Math.abs(p[i]));
+  assert.ok(Math.abs(most - 0.1) < 1e-6, `${most}`);
+});

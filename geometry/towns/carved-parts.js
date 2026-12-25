@@ -1,7 +1,7 @@
 /**
  * Carved stone on a front or in a square: a grotesque crouching on a capital or a gatepost, masks between curled leaves in a column of blocks,
- * a standing figure in a long robe, the feet of a colossus that is gone, a limb or a horn along a line of its own, and any shape a world has, a beast or a
- * flower, as a border round a door. Worker-safe.
+ * a worm or a serpent coiled in relief, a standing figure in a long robe, the feet of a colossus that is gone, a limb or a horn along a line of its own,
+ * and any shape a world has, a beast or a flower, as a border round a door. Worker-safe.
  *
  * ```js
  * import { createHouseKit, createUnitShapes } from 'roamwright';
@@ -16,10 +16,11 @@
  * ```
  *
  * @level part
- * @need a gargoyle or a stone beast on a pillar; a statue of a robed figure; what is left of a fallen colossus; masks carved up a doorway; the arms and horns of a great idol; beasts carved round a door
+ * @need a gargoyle or a stone beast on a pillar; a statue of a robed figure; what is left of a fallen colossus; masks carved up a doorway; a coiled serpent carved on a wall; the arms and horns of a great idol; beasts carved round a door
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';
+import { lerp } from '../../math/numbers/scalar.js';
 import { inFrame } from '../assemble.js';
 import { placedPart } from '../placed-part.js';
 import { TRS, stick } from '../primitives.js';
@@ -186,6 +187,72 @@ export const windingBand = placedPart(
   },
 );
 
+const ROUND_COIL = 9, // sides of the coil's body
+  COIL_STEPS = 16; // pieces to a turn
+
+/**
+ * A worm or a serpent coiled up in relief on a wall or a lintel, its rings standing out of its body, thickest at its outer end. Its joint: `middle`, before
+ * the end it winds in to.
+ */
+export const carvedCoil = placedPart(
+  'carvedCoil',
+  {
+    wide: [2.4, 0.05, 60, 'm'],
+    high: [null, 0.05, 60, 'm'], // null, seven tenths of its breadth
+    turns: [1.6, 0.3, 12],
+    thick: [0.42, 0.01, 10, 'm'], // its body at the outer end
+    thin: [0.5, 0.05, 1], // and at the inner one, as a share of that
+    out: [0.6, 0.05, 2], // how far it stands out, as a share of how thick it is
+    rings: [27, 0, 400], // along it, 0 for a smooth one
+    stone: [null],
+    stuff: ['stone'],
+  },
+  (into, own) => {
+    const { wide, turns, thick, thin, out, rings } = own,
+      high = own.high ?? wide * 0.7,
+      steps = Math.max(8, Math.round(turns * COIL_STEPS), rings * 2),
+      // the middle of its body from its inner end out, first about its own middle, then drawn out to the breadth and height it is told
+      winding = share => {
+        const a = share * turns * Math.PI * 2,
+          reach = lerp(0.12, 1, share);
+        return [Math.sin(a) * reach, Math.cos(a) * reach];
+      },
+      along = Array.from({ length: steps + 1 }, (_, i) => winding(i / steps)),
+      [across, tall] = [0, 1].map(axis => {
+        const reached = along.map(point => point[axis]);
+        return [Math.min(...reached), Math.max(...reached)];
+      }),
+      fitted = (at, [low, top], size) => ((at - low) / (top - low) - 0.5) * (size - thick),
+      spine = share => {
+        const [x, y] = winding(share);
+        return [fitted(x, across, wide), high / 2 + fitted(y, tall, high)];
+      };
+    inFrame(into, own, () =>
+      sampleSurface(
+        into[own.stuff],
+        ROUND_COIL,
+        steps,
+        (u, v) => {
+          const [x, y] = spine(v),
+            [[ax, ay], [bx, by]] = [spine(Math.max(0, v - 0.01)), spine(Math.min(1, v + 0.01))],
+            length = Math.hypot(bx - ax, by - ay) || 1,
+            // it closes at both ends, and draws in a little between two rings
+            ends = Math.min(1, Math.min(v, 1 - v) * steps),
+            body = (thick / 2) * lerp(thin, 1, v) * ends * (rings ? 0.86 + 0.14 * Math.abs(Math.sin(v * rings * Math.PI)) : 1),
+            a = u * Math.PI * 2;
+          return [
+            x + (Math.cos(a) * body * (by - ay)) / length,
+            y - (Math.cos(a) * body * (bx - ax)) / length,
+            Math.sin(a) * body * 2 * out,
+          ];
+        },
+        stoneOf(into, own.stone),
+      ),
+    );
+    return { middle: uprightJoint(own, [spine(0)[0], spine(0)[1], thick * thin * out]) };
+  },
+);
+
 // A robe from its hem to the neck, of a figure one metre high: how high, half how broad and half how deep.
 const ROBE = [
     [0, 0.17, 0.15],
@@ -316,16 +383,19 @@ export const carvedLimb = placedPart(
         [0, 0.4, 0.1, 0.09],
       ],
     ], // its points from end to end, `[x, y, z, how thick]`: metres from the joint, and the limb's radius there; 0 is a point
+    thick: [null, 0.0005, 20, 'm'], // across, all along, where its points do not say: a wire, a cord, a bent rail
     sides: [10, 3, 48],
     stone: [null],
     vary: [0, 0, 1],
     stuff: ['stone'],
   },
   (into, own) => {
-    const { line, side } = own,
+    const { line, side, thick } = own,
       color = shaded(stoneOf(into, own.stone), own.vary, mulberry32(own.seed)),
       path = line.map(([x, y, z]) => [x * side, y, z]);
-    inFrame(into, own, () => sweepTube(into[own.stuff], path, { sides: own.sides, radius: (_, i) => line[i][3], color }));
+    inFrame(into, own, () =>
+      sweepTube(into[own.stuff], path, { sides: own.sides, radius: (_, i) => line[i][3] ?? (thick ?? 0.1) / 2, color }),
+    );
     return { end: uprightJoint(own, path.at(-1)) };
   },
 );

@@ -100,13 +100,12 @@ export const wallMass = placedPart(
     vary: [0, 0, 1],
     stuff: ['wall'], // the kit's builder it goes into
     bandStuff: [null], // and its bands; null, the same
-    uncut: [false], // one stone, with no courses of a wall over it: a lintel, a slab set on edge
     ...BANDS,
     solid: [true], // whether it stops a walker; so many metres more than it all round; or what does in its place, `[wide, deep]`
     walked: [false], // whether its top carries a visitor: a terrace, a platform, the floor of a belfry
   },
   (into, own) => {
-    const { high, sunk, over, uncut, fits } = own,
+    const { high, sunk, over, fits } = own,
       wide = over === null ? own.wide : (fits?.wide ?? own.wide) + 2 * over,
       deep = over === null ? own.deep : (fits?.deep ?? own.deep) + 2 * over,
       color = shaded(wallOf(into, own.wall), own.vary, mulberry32(own.seed)),
@@ -115,10 +114,7 @@ export const wallMass = placedPart(
       face = (x, z, across, turn) => uprightJoint(own, [x, 0, z], { wide: across, deep: high }, turn);
     inFrame(into, own, () => {
       // its foot is in the ground, or on what is under it, unless it is a lintel
-      const builder = into[own.stuff],
-        raise = () => builder.add(sunk > 0 ? into.shapes.boxFootless : into.shapes.box, color, TRS(0, -sunk, 0, wide, high + sunk, deep));
-      if (uncut) builder.addUncut(raise);
-      else raise();
+      into[own.stuff].add(sunk > 0 ? into.shapes.boxFootless : into.shapes.box, color, TRS(0, -sunk, 0, wide, high + sunk, deep));
       for (const [up, tall, out, tone] of own.bands ?? [])
         bandStuff.box(0, up, 0, wide + out * 2, tall, deep + out * 2, tone === undefined ? band : paint(into, tone));
     });
@@ -144,10 +140,10 @@ export const wallMass = placedPart(
 );
 
 /**
- * The four walls of a house one can walk into, with a doorway in the middle of the front, and a foot of stone round them. What stands on them
+ * The four walls of a house one can walk into, with a doorway in the front, and a foot of stone round them. What stands on them
  * is as on a `wallMass`; whoever goes in has the ground under them.
  *
- * Its joints: `top`, the faces `front`, `back`, `right` and `left`, `flanks`, the front's wall on either side of the doorway, `corners`, its
+ * Its joints: `top`, the faces `front`, `back`, `right` and `left`, `others`, all of them but the front, `flanks`, the front's wall on either side of the doorway, `corners`, its
  * two ends, `doorway`, the outer face of its opening, and `room`, the floor inside.
  */
 export const hollowWalls = placedPart(
@@ -160,6 +156,7 @@ export const hollowWalls = placedPart(
     sunk: [0.24, 0, 20, 'm'],
     doorWide: [1.6, 0, 40, 'm'], // 0, a front without a doorway
     doorHigh: [2.3, 0.3, 40, 'm'],
+    doorAside: [0, -200, 200, 'm'], // from the front's middle, to the right as one looks out of it
     foot: [0.45, 0, 10, 'm'], // how high the stone at their foot is, 0 for none
     out: [0.03, 0, 2, 'm'], // how far that stands out
     wall: [null],
@@ -170,14 +167,16 @@ export const hollowWalls = placedPart(
     solid: [true],
   },
   (into, own) => {
-    const { wide, deep, high, thick, sunk, doorWide, doorHigh, foot, out } = own,
+    const { wide, deep, high, thick, sunk, doorWide, doorHigh, doorAside, foot, out } = own,
       color = shaded(wallOf(into, own.wall), own.vary, mulberry32(own.seed)),
       stone = stoneOf(into, own.stone),
       half = wide / 2,
-      flank = (wide - doorWide) / 2,
       // each wall by its middle, its breadth and its depth
       flanks = doorWide
-        ? [1, -1].map(side => [(side * (doorWide + flank)) / 2, (deep - thick) / 2, flank, thick])
+        ? [1, -1].map(side => {
+            const flank = half - doorWide / 2 - side * doorAside;
+            return [doorAside + (side * (doorWide + flank)) / 2, (deep - thick) / 2, flank, thick];
+          })
         : [[0, (deep - thick) / 2, wide, thick]],
       walls = [
         ...flanks,
@@ -191,7 +190,8 @@ export const hollowWalls = placedPart(
         into[own.stuff].box(x, -sunk, z, across, high + sunk, along, color);
         if (foot) into[own.footStuff].box(x, -sunk, z, across + out * 2, foot + sunk, along + out * 2, stone);
       }
-      if (doorWide && high > doorHigh) into[own.stuff].box(0, doorHigh, (deep - thick) / 2, doorWide, high - doorHigh, thick, color);
+      if (doorWide && high > doorHigh)
+        into[own.stuff].box(doorAside, doorHigh, (deep - thick) / 2, doorWide, high - doorHigh, thick, color);
     });
     return {
       top: uprightJoint(own, [0, high, 0], { wide, deep, wall: color }),
@@ -199,9 +199,10 @@ export const hollowWalls = placedPart(
       back: face(0, -deep / 2, wide, Math.PI),
       right: face(half, 0, deep, Math.PI / 2),
       left: face(-half, 0, deep, -Math.PI / 2),
+      others: [face(0, -deep / 2, wide, Math.PI), face(half, 0, deep, Math.PI / 2), face(-half, 0, deep, -Math.PI / 2)],
       flanks: flanks.map(([x, , across]) => face(x, deep / 2, across, 0)),
       corners: [1, -1].map(side => uprightJoint(own, [side * half, 0, deep / 2])),
-      doorway: uprightJoint(own, [0, 0, deep / 2], { wide: doorWide, deep: doorHigh }),
+      doorway: uprightJoint(own, [doorAside, 0, deep / 2], { wide: doorWide, deep: doorHigh }),
       room: uprightJoint(own, [0, 0, 0], { wide: wide - thick * 2, deep: deep - thick * 2 }),
       solids: own.solid ? walls.map(([x, z, across, along]) => uprightJoint(own, [x, 0, z], { wide: across, deep: along })) : [],
     };

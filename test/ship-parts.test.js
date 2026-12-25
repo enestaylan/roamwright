@@ -38,13 +38,13 @@ function sumOf(parts) {
   return sum.digest('hex').slice(0, 12);
 }
 
-// Each near and far, as built from their rows alone.
+// Each near and far, as built from their rows alone; since then the one or two points where a hull closes have a true normal (sampled-surface.js).
 const BEFORE = {
-  cog: 'f25a35d6e242 ac38399a716b',
-  rowingBoat: 'ac811541d95e d1135ce62ecb',
-  longboat: '238344139917 ef1576e6432d',
-  threeMaster: '90884d47769c f5bfd77050ea',
-  galley: 'cc78bf1c0c75 0c98d2deb405',
+  cog: 'f25a35d6e242 d6bd2c869872',
+  rowingBoat: '1614f6d9267a 176f6850d990',
+  longboat: '268b5b3215ad 7c88c2287829',
+  threeMaster: '90884d47769c 7e7c3bc2c28c',
+  galley: 'cc78bf1c0c75 47e0a3eea172',
 };
 
 test('the ships of the engine are the bytes they were before they were put together from parts', () => {

@@ -1,10 +1,10 @@
 /**
  * Single stones: blocks stacked in courses, the stones that show in a wall's face or bond its corners, the jagged head of a tower that has come
- * down, and what lies at its foot. They stand on or beside the walls of stonework-parts.js. Worker-safe.
+ * down, what lies at its foot, and the stones thrown down before a wall in the water. They stand on or beside the walls of stonework-parts.js. Worker-safe.
  *
  * ```js
  * import { createHouseKit, createUnitShapes } from 'roamwright';
- * import { brokenCrown, rubbleHeap } from 'roamwright/geometry/towns/block-parts.js';
+ * import { brokenCrown, riprap, rubbleHeap } from 'roamwright/geometry/towns/block-parts.js';
  * import { drumMass } from 'roamwright/geometry/towns/stonework-parts.js';
  *
  * const houses = createHouseKit({ shapes: createUnitShapes() });
@@ -12,10 +12,11 @@
  * const { top } = drumMass(into, { wide: 5, high: 6 }); // a broken round tower
  * brokenCrown(into, { at: top.at, fits: top });
  * rubbleHeap(into, { ahead: 4, wide: 3 });
+ * riprap(into, { ahead: 12, long: 30 }); // along a breakwater
  * ```
  *
  * @level part
- * @need stacked blocks, a ruined tower's broken head, corner stones, a heap of rubble
+ * @need stacked blocks, a ruined tower's broken head, corner stones, a heap of rubble, riprap before a breakwater
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';
@@ -293,5 +294,54 @@ export const rubbleHeap = placedPart(
       }
     });
     return { solids: solidsOf(own, wide * 0.6, deep * 0.55) };
+  },
+);
+
+/**
+ * A bank of great stones thrown down before a wall to break the waves: a breakwater's, a lighthouse's, a bridge pier's. It begins at the joint, runs
+ * along x and slopes from `high` down to nothing `out` ahead, the stones lying over one another as they came to rest.
+ */
+export const riprap = placedPart(
+  'riprap',
+  {
+    long: [12, 0.5, 2000, 'm'],
+    out: [3, 0.1, 100, 'm'],
+    high: [2.4, 0, 60, 'm'],
+    size: [2, 0.1, 20, 'm'], // the largest stone's breadth
+    close: [1, 0.1, 4], // how many lie there, a share of what covers the slope once
+    sunk: [0.35, 0, 1], // how much of each lies under the slope
+    stone: [null],
+    vary: [0.2, 0, 1],
+    stuff: ['rubble'],
+  },
+  (into, own) => {
+    const { long, out, high, size, close, sunk } = own,
+      chance = mulberry32(own.seed),
+      stone = stoneOf(into, own.stone),
+      count = Math.max(1, Math.round((close * long * Math.hypot(out, high)) / (0.5 * size * size)));
+    inFrame(into, own, () => {
+      for (let i = 0; i < count; i++) {
+        const along = ((i + chance()) / count - 0.5) * long,
+          down = (i * 0.618034 + 0.25 * chance()) % 1, // even over the slope, and in no rows
+          across = size * (0.55 + 0.45 * chance()),
+          tall = across * (0.6 + 0.3 * chance());
+        into[own.stuff].add(
+          into.shapes.rock,
+          shaded(stone, own.vary, chance),
+          TRS(
+            along,
+            high * (1 - down) - tall * sunk,
+            out * down,
+            across,
+            tall,
+            across * (0.7 + 0.3 * chance()),
+            chance() * Math.PI * 2,
+            (chance() - 0.5) * 0.7,
+            (chance() - 0.5) * 0.7,
+          ),
+        );
+      }
+    });
+    return {};
   },
 );

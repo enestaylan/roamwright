@@ -160,17 +160,18 @@ const into = new GeometryBuilder();
 const { tip } = piecedBlade(into, { long: 1.2, wide: 0.07, pieces: 26, tones: [0x7d8188, 0x5d6067, 0x141318], flecks: 40, seed: 9 });
 ```
 
-## A board game with cups and stones, or a pile of counters or coins
+## A board game with cups and stones, a pile of counters or coins, or a playing card with a picture on it
 
-`pitBoard` of `geometry/props/game-parts.js`. What games are played with, on a table, a doorstep or the ground beside a fire: a board with rows of cups, in which seeds or stones are counted round, and the round counters that are won and lost.
+`pitBoard` of `geometry/props/game-parts.js`. What games are played with, on a table, a doorstep or the ground beside a fire: a board with rows of cups, in which seeds or stones are counted round, the round counters that are won and lost, and cards of wood or paper with a picture on them.
 
 ```js
 import { GeometryBuilder } from 'roamwright';
-import { counters, pitBoard } from 'roamwright/geometry/props/game-parts.js';
+import { card, counters, pitBoard } from 'roamwright/geometry/props/game-parts.js';
 
 const into = new GeometryBuilder();
 const { cups, beside } = pitBoard(into, { wide: 0.7, cups: 6, sown: [4, 0, 3, 5, 1, 0] });
 counters(into, { at: beside.at, count: 6 }); // what one has won
+card(into, { at: beside.at, border: 0.08, face: 0x4b4d50, lines: [[[-0.6, 0.9], [-0.6, -0.4], [0.6, -0.4], [0.6, 0.9]]], ink: 0xd8d2c0 }); // a gate on it
 console.log(cups.length); // 12: where each cup is, for a hand to reach into
 ```
 
@@ -193,7 +194,7 @@ lateenYard(boat, { at: yard.at, fits: yard, sail: 0x9c3b2a });
 
 ## A bone, a rib cage, a skeleton of my own
 
-`ribcage` of `geometry/props/skeleton-parts.js`. Bones: a long bone, one from a point to another, a cage of ribs on its spine, hips, and the bones of an arm or a leg as they lie. All lie on the ground, along x, the head to +x, as what is told of `skeleton` and `carcass` puts them together (remains-kinds.js).
+`ribcage` of `geometry/props/skeleton-parts.js`. Bones: a long bone, one from a point to another, a cage of ribs on its spine, hips, the bones of an arm or a leg as they lie, a fish's barbed spine. All lie on the ground, along x, the head to +x, as what is told of `skeleton` and `carcass` puts them together (remains-kinds.js).
 
 ```js
 import { beastSkull } from 'roamwright/geometry/props/bone-parts.js';
@@ -211,6 +212,7 @@ beastSkull(into, { at: neck.at, long: 0.5, horns: 0.35 });
 import { stone, stones } from 'roamwright/geometry/props/rock-parts.js';
 
 const { top } = stone(into, { wide: 1.6, high: 0.9, made: 'boulder', stone: 0x7c776d });
+stone(into, { wide: 2.4, high: 6, deep: 2.2, made: 'block', wear: 0.5, relief: 0.08 }); // a standing stone, eaten by the weather
 stones(into, { wide: 12, deep: 5, count: 80, groundAt });
 ```
 
@@ -440,6 +442,20 @@ const into = { cloth: new GeometryBuilder(), glass: new GeometryBuilder() };
 grownColumn(into, { high: 6, thick: 0.9, skin: 'glass', skinTone: [0.6, 0.8, 0.85] });
 ```
 
+## A comet's tail, a falling star's trail, or a haze about the moon
+
+`createSkyWisps` of `rendering/sky/sky-wisps.js`. Soft lights and hazes far out in a day's sky, beside its suns and moons (sky-bodies.js): the tail of something that burns as it falls, a veil about the moon. Each is a place in the sky, not on the land: nobody gets nearer to it.
+
+```js
+import { createSkyWisps } from 'roamwright/rendering/sky/sky-wisps.js';
+
+const tail = createSkyWisps({ wisps: [{ color: 0xffb45c, opacity: 0.9, wide: 0.02, high: 0.12, turn: 0.4 }], parent: scene });
+tail.place(0, 1.2, 0.3); // its bearing and its height in the sky, radians
+tail.follow(camera.position); // each frame
+```
+
+**Gives back:** `place` sets one at a bearing, from +x towards +z, and a height over the horizon, radians; `follow` keeps all of them as far from the eye as they were. **Ends:** `dispose()`.
+
 ## A courtyard, a roof terrace, a wind tower
 
 `courtyardWalls` of `geometry/towns/courtyard-parts.js`. A courtyard house in parts: its walls (one block, four wings round an open court, or a tower of six faces), the buttresses and the stair against them, the parapet, and what stands on the roof: a sleeping gallery, a room, a wind tower, a dome, and the terrace with its awning, washing and jars. Each stands on any flat roof as well as on its own house. Worker-safe.
@@ -540,6 +556,19 @@ bulwarks(yard, { at: ship.rail.at, fits: ship.rail });
 
 **Shown by:** [small-world-kinds.js](../../examples/small-world-kinds.js).
 
+## A doll, a puppet's body, or a toy animal of cloth and fur
+
+`clothDoll` of `geometry/props/toy-parts.js`. Toys and charms of cloth: a doll in a gown, hooded or with hair of yarn, and a beast sewn of rag and fur. A child's plaything, a witch's poppet, an offering at a shrine.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { clothDoll, ragBeast } from 'roamwright/geometry/props/toy-parts.js';
+
+const into = new GeometryBuilder();
+const { crown } = clothDoll(into, { cloth: 0x4a4552, hair: 0x241b15 });
+ragBeast(into, { fur: 0x6d6459, ears: 0.05, tooth: 0xf3ecd8 });
+```
+
 ## A dome on a tower, a gatepost or a rotunda; a dome of stained glass, from outside or within
 
 `capDome` of `geometry/towns/dome-parts.js`. Domes as parts of a great building: a plain half sphere for a turret, a gatepost or a lantern, and one of leaded panes between broad ribs, seen from outside or, where it is over a hall, from within. (A dome laid in gores on its ring, whole or still building, is `domeRoof` of house-parts.js.) Worker-safe.
@@ -556,6 +585,22 @@ paneDome(into, { at: top.at, wide: 11.6, high: 5.4, panes: [0x884a44, 0x426666, 
 const posts = pillar(into, { aside: 9, pair: true, square: true, high: 2 });
 for (const post of posts) capDome(into, { at: post.top.at, fits: post.top, over: 0.05 });
 ```
+
+## A drawn shadow, a burn, a dark opening, or a line drawn in the sand or on a wall while somebody watches
+
+`createLaidShapes` of `rendering/land/laid-marks.js`. Marks laid on the ground or on a wall while a scene is shown: flat shapes one can see through (a shadow drawn by hand, a burn, the dark of an opening), and lines that are drawn before one's eyes (a finger in the sand, a dagger on a wall, chalk on a floor).
+
+```js
+import { createDrawnLine, createLaidShapes } from 'roamwright/rendering/land/laid-marks.js';
+
+scene.add(createLaidShapes([[[0, 0], [0.4, -0.1], [0.5, 0.2], [0.1, 0.1]]], { color: 0x140e10, opacity: 0.55, up: 0.012 }));
+const hull = [[-0.2, 0, 0], [0, 0, 0.1], [0.2, 0, 0]], mast = [[0, 0, 0.1], [0, 0, -0.2]];
+const { mesh, drawStrokes } = createDrawnLine([hull, mast], { thick: 0.02, color: 0x77603f, ridge: { color: 0xd9c39a } });
+scene.add(mesh);
+drawStrokes(1.5); // the hull, and half of the mast
+```
+
+**Gives back:** Seen from both sides, unlit; it hides nothing behind it and casts no shadow.
 
 ## A face, in any skin and of any cast
 
@@ -667,6 +712,17 @@ const houses = createHouseKit({ shapes: createUnitShapes() });
 flatRoof(houses.site(houses.kitNew()), { wide: 6, deep: 4, parapet: 1.1 }); // or by itself, on whatever you have built
 ```
 
+## A flint flake, a shard of glass or obsidian, a splinter of a broken blade
+
+`flake` of `geometry/props/flake-part.js`. A flake broken off something hard and brittle, as a tool, a weapon or a find: its broken faces, its fresh edges and its point.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { flake } from 'roamwright/geometry/props/flake-part.js';
+
+const { tip } = flake(new GeometryBuilder(), { long: 0.2, stone: 0x2c2f38, seed: 4 });
+```
+
 ## A floor of patterned stone in a temple, a hall or a tomb, whole or damaged
 
 `figuredFloor` of `geometry/towns/floor-parts.js`. Floors with a pattern: eight-sided flags with small squares between them, plain or each cut with a figure, scored and torn up where something has been across them; and square flags in bands of two stones about the middle, with what was dug through them left open. A floor of plain square flags is `flagFloor` (masonry-parts.js). Worker-safe.
@@ -749,9 +805,9 @@ const further = shoulder.add(new FollowingBone(figure.armL)); // what hangs from
 const lean = armOut(0); // radians out from the body, where its shoulder is a further arm's
 ```
 
-## A gargoyle or a stone beast on a pillar; a statue of a robed figure; what is left of a fallen colossus; masks carved up a doorway; the arms and horns of a great idol; beasts carved round a door
+## A gargoyle or a stone beast on a pillar; a statue of a robed figure; what is left of a fallen colossus; masks carved up a doorway; a coiled serpent carved on a wall; the arms and horns of a great idol; beasts carved round a door
 
-`grotesque` of `geometry/towns/carved-parts.js`. Carved stone on a front or in a square: a grotesque crouching on a capital or a gatepost, masks between curled leaves in a column of blocks, a standing figure in a long robe, the feet of a colossus that is gone, a limb or a horn along a line of its own, and any shape a world has, a beast or a flower, as a border round a door. Worker-safe.
+`grotesque` of `geometry/towns/carved-parts.js`. Carved stone on a front or in a square: a grotesque crouching on a capital or a gatepost, masks between curled leaves in a column of blocks, a worm or a serpent coiled in relief, a standing figure in a long robe, the feet of a colossus that is gone, a limb or a horn along a line of its own, and any shape a world has, a beast or a flower, as a border round a door. Worker-safe.
 
 ```js
 import { createHouseKit, createUnitShapes } from 'roamwright';
@@ -917,6 +973,19 @@ const { ends } = tub(yard, { long: 1.9, wide: 1.2 });
 for (const fits of ends) wheel(yard, { at: fits.at, fits, spokes: 0 });
 ```
 
+## A heap of rubbish in an alley, behind a kitchen or under a window
+
+`refuseHeap` of `geometry/towns/refuse-parts.js`. What a street throws out: a heap of household rubbish under a wall, with what is still to be known in it. Boards off broken crates, rags, pots in pieces and the peelings of a kitchen lie over one another on a bed of trodden muck. A part of a recipe, as those of rough-parts.js, where `spoil` is earth and stones dug out of the ground. Worker-safe.
+
+```js
+import { createHouseKit, createUnitShapes } from 'roamwright';
+import { refuseHeap } from 'roamwright/geometry/towns/refuse-parts.js';
+
+const houses = createHouseKit({ shapes: createUnitShapes() });
+const into = houses.site(houses.kitNew(), { seed: 3 });
+refuseHeap(into, { ahead: 2, wide: 3.4, deep: 2, high: 0.6, rags: 9, cloths: [0x6b5a48, 0x7d4a38] });
+```
+
 ## A hearth for the middle of a hall
 
 `buildLonghouseHearth` of `geometry/towns/longhouse-hearth.js`. A long hearth of kerbed stone, for the middle of a hall or a longhouse: ash, embers, logs, and firedogs with their spit. Worker-safe.
@@ -932,6 +1001,17 @@ const { fireSite } = buildLonghouseHearth({ stone, wood }, { x: 2, z: -1 }); // 
 
 **Gives back:** `bounds`, `fireSite`. **Shown by:** [camps-longhouse.js](../../examples/camps-longhouse.js).
 
+## A hole broken through a wall, with its bricks lying before it
+
+`holeThrough` of `geometry/props/wall-hole.js`. Where something has gone through a wall: a hole with the broken ends of its courses, the dark behind it, and its bricks on the ground before it.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { holeThrough } from 'roamwright/geometry/props/wall-hole.js';
+
+holeThrough(new GeometryBuilder(), { wide: 2.4, high: 2, brick: [0.5, 0.25, 0.3], stone: 0xb9ad98, fallen: 30 }); // a wall of blocks
+```
+
 ## A hole torn in the air that someone comes or goes through
 
 `createAirRent` of `rendering/effects/air-rent.js`. A tear in the air as high as a person, dark inside with a ragged, shining edge: a way out of the world that opens, waits and shuts.
@@ -945,6 +1025,17 @@ update(seconds, 1); // wholly open
 ```
 
 **Gives back:** The tear, and what is called each frame with the time and how far it is open, 0 to 1; at 0 it is not drawn.
+
+## A horse's tail, a tassel or a plume of hair that hangs from something
+
+`tassel` of `geometry/props/tassel-parts.js`. Hair and yarn that hang in a bunch: a horse's tail on a standard, a tassel on a curtain or a harness, a plume, a fly whisk.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { tassel } from 'roamwright/geometry/props/tassel-parts.js';
+
+tassel(new GeometryBuilder(), { long: 0.7, thick: 0.07, hair: 0x2b211b }); // a horse's tail, tied at its root
+```
 
 ## A house struck by a siege engine, a mine or a spell
 
@@ -1059,6 +1150,20 @@ const houses = createHouseKit({ shapes: createUnitShapes() });
 const site = houses.site(houses.kitNew(), { seed: 5 });
 const { top } = turnedMass(site, { shape: [[9, 0], [8, 1], [5.4, 18], [7.4, 19], [7.4, 19.6]], sides: 20 });
 shards(site, { count: 40, wide: 26, inner: 9, high: 6, falls: 0.7 });
+```
+
+## A low wall of piled stones round a yard or beside a lane, or an iron gate in one
+
+`fieldstoneWall` of `geometry/towns/yard-bound-parts.js`. What bounds a yard nobody has cared for: a low wall of field stones piled without mortar, and a gate of iron bars under a hoop. Each is a part of a recipe; the wall follows the ground it is piled on. Worker-safe.
+
+```js
+import { createHouseKit, createUnitShapes } from 'roamwright';
+import { barredGate, fieldstoneWall } from 'roamwright/geometry/towns/yard-bound-parts.js';
+
+const houses = createHouseKit({ shapes: createUnitShapes() });
+const into = houses.site(houses.kitNew(), { seed: 3 });
+fieldstoneWall(into, { round: 14, open: 3 }); // once round a yard, open to the front
+barredGate(into, { ahead: 14, wide: 2.8, ajar: 0.7 });
 ```
 
 ## A machine that stands still, half open or let down, in one shape with what is round it
@@ -1455,7 +1560,7 @@ coilDown(line, [6.4, 0, 0], { radius: 0.3, rope: 0.02, turns: 4, colour: [0.25, 
 
 ## A rope, a line for washing or pennants, a coil, a net
 
-`rope` of `geometry/props/rope-parts.js`. Rope: a line from one place to another that sags by its own weight, one that hangs with its end tied, a coil of it, and netting, hung or heaped. Hemp by default, in any colour and thickness: a thread, a cable, a creeper. The wind takes what is slack of it, as it does cloth.
+`rope` of `geometry/props/rope-parts.js`. Rope: a line from one place to another that sags by its own weight, one that hangs with its end tied, a coil of it, guy ropes let go, and netting, hung or heaped. Hemp by default, in any colour and thickness: a thread, a cable, a creeper. The wind takes what is slack of it, as it does cloth.
 
 ```js
 import { standing } from 'roamwright/geometry/props/craft.js';
@@ -1527,13 +1632,13 @@ const { eaves } = logRing(into, { at: floor.at, fits: floor, high: 2.8, wall: 0x
 turfRoof(into, { at: eaves.at, fits: eaves, rise: 2.4, roof: 0x5a6b3c });
 ```
 
-## A rubbish tip, a broken wheel, a path of flagstones, a street's cobbles or a burial mound beside a house
+## A rubbish tip, a broken wheel, a path of flagstones, a kerb round a lawn, a street's cobbles or a burial mound beside a house
 
-`spoil` of `geometry/towns/rough-parts.js`. What lies about where nobody clears up, and what has stood too long: spoil tipped over a hollow, the wheel of a broken cart, stones laid for a path, a street's cobbles, a mound of clay over a grave, a dead tree's limbs. Each is a part of a recipe, and those that lie on the ground follow it. Worker-safe.
+`kerbStones` of `geometry/towns/rough-parts.js`. What lies about where nobody clears up, and what has stood too long: spoil tipped over a hollow, the wheel of a broken cart, stones laid for a path or round a lawn, a street's cobbles, a mound of clay over a grave, a dead tree's limbs. Each is a part of a recipe, and those that lie on the ground follow it. Worker-safe.
 
 ```js
 import { createHouseKit, createUnitShapes } from 'roamwright';
-import { cartWheel, flagPath, graveMound, spoil } from 'roamwright/geometry/towns/rough-parts.js';
+import { cartWheel, flagPath, graveMound, kerbStones, spoil } from 'roamwright/geometry/towns/rough-parts.js';
 
 const houses = createHouseKit({ shapes: createUnitShapes() });
 const into = houses.site(houses.kitNew(), { seed: 3 });
@@ -1541,6 +1646,7 @@ spoil(into, { wide: 9, deep: 7, count: 60, onGround: true });
 cartWheel(into, { aside: 2, up: 0.2, wide: 1.1, spokes: 9 });
 flagPath(into, { points: [[0, 4], [1, 9], [4, 12]], wide: 1.6 });
 graveMound(into, { ahead: -6, wide: 4.6, limb: 4 });
+kerbStones(into, { ahead: 20, points: [[-6, -4], [6, -4], [6, 4], [-6, 4]], gaps: [[0, -4, 2.4]] }); // round a lawn, a walk into it
 ```
 
 ## A rug, a cloth over a table, clothes let fall, straw or a sack
@@ -1719,6 +1825,36 @@ logStack(into, { long: 12, count: 5, courses: 2 });
 hullCradle(into, { ahead: 9, long: 14, wide: 4 }); // for a hull 14 m long that lies along x
 ```
 
+## A stain, a burn, a pool or a drawn shadow of any outline on the ground
+
+`laidOutlines` of `geometry/laid-outlines.js`. Flat shapes from their outlines, lying on the ground or on a wall in one shape: a cast shadow drawn by hand, a stain, a burn, a pool, the dark of an opening. Each outline may bend inward, and has a height of its own, so that one lies over another.
+
+```js
+import { DoubleSide, Mesh, MeshBasicMaterial } from 'three';
+import { laidOutlines, raggedRing } from 'roamwright/geometry/laid-outlines.js';
+
+const black = new MeshBasicMaterial({ color: 0x140e10, transparent: true, opacity: 0.55, depthWrite: false });
+const shadow = new Mesh(laidOutlines([[[0, 0], [0.4, -0.1], [0.5, 0.2], [0.1, 0.1]]], { up: 0.012 }), black);
+const burn = new Mesh(laidOutlines([raggedRing(0.2, { seed: 4 })]), black);
+```
+
+**Gives back:** With its places and which way they look.
+
+## A stretcher, or somebody asleep or sick under a blanket
+
+`carryingPoles` of `geometry/props/stretcher-parts.js`. What the sick and the hurt are carried on: two poles with the bars that hold them apart, and somebody who lies under a blanket, seen by the shape of it: for a stretcher, a hospital's cots, a camp asleep.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { sling } from 'roamwright/geometry/props/bed-parts.js';
+import { carryingPoles, underBlanket } from 'roamwright/geometry/props/stretcher-parts.js';
+
+const into = new GeometryBuilder();
+const { slung } = carryingPoles(into, { long: 2.4 });
+sling(into, { at: slung.at, fits: slung });
+const { neck } = underBlanket(into, { at: slung.at, cloth: 0x6d6654 }); // where a head goes, its face up
+```
+
 ## A tanner's, a dyer's or a lime burner's pit, or a kerbed pool
 
 `soakingPit` of `geometry/towns/pit-parts.js`. A pit let into the ground and kerbed with stones, full of water, bark liquor, lime or dye, a pole left in it: a tanner's or a dyer's yard is a few of them in a row. Built into a house's site (`houseKit.site`). Worker-safe.
@@ -1779,6 +1915,20 @@ assemble(into, {
 });
 hungThing(into, { thing: THINGS.jug, by: 'foot' }); // by itself, upside down
 ```
+
+## A thing with a broad foot on a slope
+
+`lieOnGround` of `geometry/land/ground-lie.js`. How a thing with a broad foot lies on uneven ground: a waggon, a siege engine or a beached boat rests on the slope under all of it, not on the height at its middle. Plain arithmetic, for a page, a worker or Node.
+
+```js
+import { lieOnGround } from 'roamwright/geometry/land/ground-lie.js';
+
+const hillside = (x, z) => 0.2 * x;
+const { y, tip, roll } = lieOnGround(hillside, 10, 0, 0, { wide: 2.4, deep: 4.6 });
+// y 2, tip 0, roll 0.197: level along its length, tipped with the hill across it
+```
+
+**Gives back:** The ground's height under its middle, metres; its tip about its own x and its roll about its own z, radians, in the order `TRS` takes them.
 
 ## A timber hall, a roof of shingles or bark, or shields and bones under its eaves
 
@@ -2070,6 +2220,20 @@ import { skullcap } from 'roamwright/geometry/people/skullcap.js';
 skullcap(new GeometryBuilder(), { iron: 0x645f54 });
 ```
 
+## An open bag or satchel standing on the ground or held in two arms
+
+`openSatchel` of `geometry/props/satchel-part.js`. A satchel of hide, open, with room in its mouth for what sticks out of it: letters, cards, scrolls, herbs. One that hangs shut at a belt is `satchel` in `geometry/people/bag-parts.js`.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { scroll } from 'roamwright/geometry/props/book-parts.js';
+import { openSatchel } from 'roamwright/geometry/props/satchel-part.js';
+
+const into = new GeometryBuilder();
+const { mouth } = openSatchel(into, { wide: 0.36 });
+scroll(into, { at: mouth.at, long: 0.3 });
+```
+
 ## An ornament to crown a back, a gate or a chest with, or bands of metal round its posts
 
 `sunburst` of `geometry/props/ornament-parts.js`. What only pleases the eye: a sunburst, rays round a disc over a rail, to crown a chair's back, a gate or a chest, and metal bands round its posts.
@@ -2168,6 +2332,7 @@ const boat = [[[-0.5, 0.2], [-0.3, 0], [0.3, 0], [0.5, 0.2]], [[0, 0], [0, 0.7]]
 wallDrawing(into, { at: front.at, up: 0.2, lines: boat, color: 0x7a2c1e });
 handPrint(into, { at: front.at, aside: 1.2, up: 0.9 });
 mossPatches(into, { at: front.at, fits: front, high: 2, count: 5 });
+mossPatches(into, { aside: 6, ahead: 2, round: 2, wide: 12.5, high: 7, count: 20 }); // all round a tower of 2 m
 ```
 
 ## Clothes with nobody in them, or on a body of my own
@@ -2185,19 +2350,47 @@ clothes(into, { wears: [{ cut: 'hose', colour: 0x2a2622 }, { cut: 'tunic', colou
 
 **Shown by:** [scenes-tailor.js](../../examples/scenes-tailor.js).
 
-## Crates, benches and other props before a building; the ground worn before its door; a tilled bed; cloths hung from a line or a ceiling; shade strung over a lane
+## Coins lying about, a heap of them in a chest or on a floor, or rows of coins, discs or scales over a body, a limb or a helmet
 
-`kitProp` of `geometry/towns/yard-parts.js`. What stands and lies about a building, as parts of its recipe: any prop a kit makes with a function of its own (crates, a bench, a cart), and the ground worn dark where many pass or tilled in furrows, and cloths hung up or slung across a lane. Worker-safe.
+`layCoin` of `geometry/props/coin-parts.js`. Struck coins, one by one or laid in rows over something round: a hoard, a mask of gold, a shirt of discs sewn on, the scales of a costume. They go into any sink with `add(geometry, color, matrix)`: a builder, or the instances of `createRemains` (`geometry/props/remains.js`), which draw a thousand of them as one. Worker-safe.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { coinHeap, layCoin, layCoinRows } from 'roamwright/geometry/props/coin-parts.js';
+
+const into = new GeometryBuilder();
+layCoin(into, { at: [0.4, 0, 0], wide: 0.03 }); // one lying on its face
+// a sleeve of them down a forearm, bare on the side that lies against the body
+layCoinRows(into, { stations: [[0, 0.046, 0.047], [-0.14, 0.038, 0.04], [-0.24, 0.028, 0.033]], from: -0.6, to: 3.8, wide: 0.034 });
+coinHeap(into, { wide: 0.7, deep: 0.45, high: 0.06, count: 90 }); // what fills a chest
+```
+
+## Coins, blades, crowns, polished stone, coals
+
+`createShinyMaterial` of `rendering/materials/bright-materials.js`. The two materials of what is not dull: one that takes the light as metal, polished stone or something wet does, by the name of its look, and one that no light changes, for coals, a light in ice, or a shadow that goes by itself. Both take the colours of the builders' corners.
+
+```js
+import { createShinyMaterial, createUnlitMaterial } from 'roamwright/rendering/materials/bright-materials.js';
+
+const coins = createShinyMaterial('struck'),
+  embers = createUnlitMaterial(),
+  shadow = createUnlitMaterial({ opacity: 0.24 });
+```
+
+## Crates, benches and other props before a building; the ground worn before its door; a tilled bed; a patch of grass, mud or bare earth; cloths hung from a line or a ceiling; shade strung over a lane
+
+`kitProp` of `geometry/towns/yard-parts.js`. What stands and lies about a building, as parts of its recipe: any prop a kit makes with a function of its own (crates, a bench, a cart), and the ground worn dark where many pass, tilled in furrows or of another kind altogether, and cloths hung up or slung across a lane. Worker-safe.
 
 ```js
 import { createHouseKit, createUnitShapes } from 'roamwright';
-import { hangingCloth, kitProp, sunCloth, tilledGround, trodGround } from 'roamwright/geometry/towns/yard-parts.js';
+import { hangingCloth, kitProp, laidGround, sunCloth, tilledGround, trodGround } from 'roamwright/geometry/towns/yard-parts.js';
 
 const houses = createHouseKit({ shapes: createUnitShapes() });
 const into = houses.site(houses.kitNew(), { seed: 3 });
 const crate = (kit, random) => kit.wood.box(0, 0, 0, 0.9, 0.7 + 0.3 * random(), 0.9, [0.3, 0.2, 0.12]);
 kitProp(into, { make: crate, row: 3, gap: 1.2, solid: [0.9, 0.9] }); // three of them, each by its own chance
 trodGround(into, { ahead: 2, wide: 7, deep: 3 });
+laidGround(into, { ahead: 9, wide: 12, deep: 8, color: 0x8a7a3a, onGround: true }); // dry grass
 tilledGround(into, { aside: 9, wide: 6, deep: 12 }); // the kitchen garden beside it
 hangingCloth(into, { up: 2.4, wide: 0.9, long: 1.6, row: 3, gap: 0.3 }); // from a line, a lintel, a ceiling
 sunCloth(into, { ahead: 6, up: 3.5, wide: 3.2, deep: 1.3, row: 4, gap: 2.2, rowAlong: 'ahead', cloths: [0xc8b890, 0x2c3a5a] });
@@ -2252,6 +2445,18 @@ torch.update(1 / 60);
 ```
 
 **Gives back:** Their group, and what makes them lick: called each frame with the seconds since the last.
+
+## Fog or blown snow that closes round a place
+
+`createMistWalls` of `rendering/effects/mist-wall.js`. Walls of mist round whoever stands within them: a whiteout, a fog called up at sea, the edge of what a dream shows. Each is a ring of torn vapour, the nearest the thinnest, so that what comes through them fades in; they thin towards the foot or towards the head, and leave no hard line on water or against the sky.
+
+```js
+import { createMistWalls } from 'roamwright/rendering/effects/mist-wall.js';
+
+scene.add(createMistWalls({ high: 18, head: 6, rings: [{ radius: 32, opacity: 0.96 }, { radius: 15, opacity: 0.42 }] }));
+```
+
+**Gives back:** Seen from within only. It writes no depth.
 
 ## Footprints in dust, ash or snow; grit and cinders over a plain; the broken edge of a hole
 
@@ -2326,14 +2531,14 @@ coat(shape, { color: 0x6b4a32, back: 0x35261c, long: 0.07 });
 
 **Shown by:** [small-world-creatures.js](../../examples/small-world-creatures.js).
 
-## Ivy up a wall, weeds by a path, reeds by the water, plants in tubs or in walled beds beside a house, a clipped hedge
+## Ivy up a wall, weeds by a path, reeds by the water, plants in tubs or in walled beds beside a house, a clipped hedge, weeds or flowers over a piece of ground
 
-`climber` of `geometry/towns/garden-parts.js`. What grows about a building, as parts of its recipe: a creeper up its wall, weeds along a path, reeds at the water's edge, tubs with small trees and bushes on a roof, fruit trees in tubs on a terrace, beds walled in stone, a clipped hedge. The plants themselves go into the site's `plant`, a list of plants (`createPlantList`, geometry/plants/plant-garden.js) that the world grows with its others; without one the stems, tubs and walls stand alone. Worker-safe.
+`climber` of `geometry/towns/garden-parts.js`. What grows about a building, as parts of its recipe: a creeper up its wall, weeds along a path, reeds at the water's edge, tubs with small trees and bushes on a roof, fruit trees in tubs on a terrace, beds walled in stone, a clipped hedge, weeds and flowers over a piece of ground. The plants themselves go into the site's `plant`, a list of plants (`createPlantList`, geometry/plants/plant-garden.js) that the world grows with its others; without one the stems, tubs and walls stand alone. Worker-safe.
 
 ```js
 import { createHouseKit, createUnitShapes } from 'roamwright';
 import { createPlantList } from 'roamwright/geometry/plants/plant-garden.js';
-import { climber, clippedHedge, fruitTub, planter, reedClumps, tubPlant, weedTufts } from 'roamwright/geometry/towns/garden-parts.js';
+import { climber, clippedHedge, fruitTub, grownPlants, planter, reedClumps, tubPlant, weedTufts } from 'roamwright/geometry/towns/garden-parts.js';
 
 const houses = createHouseKit({ shapes: createUnitShapes() });
 const plant = createPlantList({ frame: houses.kitFrame });
@@ -2345,6 +2550,7 @@ tubPlant(into, { ahead: 5, row: 4, gap: 1.8 });
 planter(into, { ahead: 8, wide: 2.3, deep: 5 });
 fruitTub(into, { ahead: 11, aside: 2, pair: true });
 clippedHedge(into, { ahead: 13, long: 6 });
+grownPlants(into, { ahead: 18, wide: 6, round: true, grows: ['nettle', 'sedge'], count: 30 });
 const orders = plant.orders(); // for the world's plants
 ```
 
@@ -2603,6 +2809,21 @@ const { tip } = pole(harness, { long: 3.4, high: 1.3 });
 const { beasts } = yoke(harness, { at: tip.at, beasts: 2 }); // where the oxen stand
 ```
 
+## Shields along a ship's side, or a beast's head carved on her stem
+
+`hungShields` of `geometry/ships/ship-war-gear.js`. What a ship of war shows on her outside, each a part: the shields of her crew hung along her sides, and the carved head of a beast on her stem.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { hull } from 'roamwright/geometry/ships/ship-hull.js';
+import { beastHead, hungShields } from 'roamwright/geometry/ships/ship-war-gear.js';
+
+const warship = new GeometryBuilder();
+const { rail, stem } = hull(warship, { long: 24, wide: 5, stern: 'pointed' });
+hungShields(warship, { at: rail.at, fits: rail, count: 14, round: true });
+beastHead(warship, { at: stem.at, fits: stem, size: 1.4, ears: 0.3 });
+```
+
 ## Ships sailing past in the distance, or something adrift on the water
 
 `createShipsPassing` of `motion/afloat.js`. What moves on the water by itself: ships that go by far off, one after another and over again, and a thing adrift that comes and goes about its place. Each is worked out from the time alone, so that a film may begin anywhere in it.
@@ -2618,6 +2839,20 @@ const sail = createShipsPassing(ships, { from: [-900, 400], to: [900, 400], spee
 const float = createAdrift({ x: 3, z: -8, wander: [0.4, 0.9] });
 sail(12.5); // seconds: every ship is where she is then
 float(12.5, ships[1].position);
+```
+
+## Snow, grit or spores that drift past the camera
+
+`createSpecks` of `rendering/effects/blown-specks.js`. Specks that hang in air or in water, or are blown through it: snow on the wind, the grit a river carries. They fill a box, as one cloud of points; with `wrap` the cloud can be blown along x without end.
+
+```js
+import { createSpecks } from 'roamwright/rendering/effects/blown-specks.js';
+
+const snow = createSpecks({ box: [20, 8, 30], count: 2400, size: 0.022, color: 0xf2f6ff, wrap: 3 });
+scene.add(snow);
+function frame(seconds) {
+  snow.position.x = (snow.position.x + seconds * 7) % 20;
+}
 ```
 
 ## Something seen through mist or magic, half there
@@ -2671,13 +2906,13 @@ const { top } = dressed(into, { wide: 1.6, deep: 0.45, high: 0.42, many: 2, thic
 dressed(into, { at: top.at, fits: top, wide: 1.9, high: 0.09, over: 0.03, stone: 0xd9d4c8 }); // and the slab on them
 ```
 
-## Stacked blocks, a ruined tower's broken head, corner stones, a heap of rubble
+## Stacked blocks, a ruined tower's broken head, corner stones, a heap of rubble, riprap before a breakwater
 
-`brokenCrown` of `geometry/towns/block-parts.js`. Single stones: blocks stacked in courses, the stones that show in a wall's face or bond its corners, the jagged head of a tower that has come down, and what lies at its foot. They stand on or beside the walls of stonework-parts.js. Worker-safe.
+`brokenCrown` of `geometry/towns/block-parts.js`. Single stones: blocks stacked in courses, the stones that show in a wall's face or bond its corners, the jagged head of a tower that has come down, what lies at its foot, and the stones thrown down before a wall in the water. They stand on or beside the walls of stonework-parts.js. Worker-safe.
 
 ```js
 import { createHouseKit, createUnitShapes } from 'roamwright';
-import { brokenCrown, rubbleHeap } from 'roamwright/geometry/towns/block-parts.js';
+import { brokenCrown, riprap, rubbleHeap } from 'roamwright/geometry/towns/block-parts.js';
 import { drumMass } from 'roamwright/geometry/towns/stonework-parts.js';
 
 const houses = createHouseKit({ shapes: createUnitShapes() });
@@ -2685,6 +2920,7 @@ const into = houses.site(houses.kitNew(), { seed: 4 });
 const { top } = drumMass(into, { wide: 5, high: 6 }); // a broken round tower
 brokenCrown(into, { at: top.at, fits: top });
 rubbleHeap(into, { ahead: 4, wide: 3 });
+riprap(into, { ahead: 12, long: 30 }); // along a breakwater
 ```
 
 ## Stones that rain out of the sky, slowly and without end
@@ -2700,6 +2936,19 @@ fall.update(12.5); // each frame, with the clock's seconds
 ```
 
 **Gives back:** `group`, `update`, `dispose`. **Ends:** `dispose()`.
+
+## The blade of a scythe or a sickle; the pegs on a scythe's shaft
+
+`sweptBlade` of `geometry/props/reaping-parts.js`. What a scythe or a sickle has that no other tool has: its long swept blade, and the pegs its shaft is held by. The rest of it is a haft and a collar (tool-parts.js).
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { shaftPegs, sweptBlade } from 'roamwright/geometry/props/reaping-parts.js';
+
+const into = new GeometryBuilder();
+shaftPegs(into, { apart: 0.45 });
+const { tip } = sweptBlade(into, { reach: 0.6, bows: 0.4 });
+```
 
 ## The body of a car, a van or a bus, or a closed box to carry goods in
 
@@ -2735,6 +2984,18 @@ const site = brazierFire({ x: 10, y: 2, z: 5 });
 ```
 
 **Gives back:** The site, for the world's list; anything else told goes on it too (`space`, `pool`, `wood`).
+
+## The foundations of a house or low walls laid bare on uneven ground, an old floor of heaved flagstones
+
+`wallFeet` of `geometry/props/footing-parts.js`. The feet of walls that are gone, and the floors that lay between them: courses that stand no higher than a shin or a knee, block beside block, along as many lines as one likes at once, on whatever ground there is. One wall of them, a house's plan or a whole town's (`planBaredTown` of `bared-town.js`) is one part.
+
+```js
+import { wallFeet, wornPaving } from 'roamwright/geometry/props/footing-parts.js';
+
+wallFeet(into, { lines: [[[-4, 3], [-4, -3], [4, -3], [4, 3], [1, 3]]], groundAt }); // a house's plan, open where its door was
+wallFeet(into, { lines: [[[-20, 8], [20, 9]]], wide: 0.9, high: [0.5, 0.7], gone: 0.2 }); // what is left of a bank or a yard's wall
+wornPaving(into, { wide: 13, round: 1, gone: 0.12, groundAt }); // a temple's floor, its flags heaved and some of them lost
+```
 
 ## The great gate of a palace or a hall, with its fanlight and arch
 
@@ -2812,6 +3073,20 @@ standCopies([posts], places, { opacity: 0.5 });
 
 **Gives back:** The same meshes, shown, with their bounds worked out.
 
+## The shape of a line drawn by hand in sand, on a wall or on a page, with what the point pushed up beside it
+
+`drawnLine` of `geometry/drawn-line.js`. A line as a hand draws it: a finger in the sand, a dagger's point on a wall, chalk on a floor, a pen on a page. It is one shape whose corners follow the hand, so that the first of them are the line half drawn (`createDrawnLine`, rendering/land/laid-marks.js, shows it so).
+
+```js
+import { Mesh, MeshBasicMaterial } from 'three';
+import { drawnLine } from 'roamwright/geometry/drawn-line.js';
+
+const strokes = [[[-0.2, 0, 0], [0, 0, 0.1], [0.2, 0, 0]], [[0, 0, 0.1], [0, 0, -0.2]]]; // a hull, then its mast
+const line = new Mesh(drawnLine(strokes, { thick: 0.02, color: [0.2, 0.13, 0.06] }), new MeshBasicMaterial({ vertexColors: true }));
+```
+
+**Gives back:** With places, normals and colours.
+
 ## The skeleton of a great beast or a dragon, standing
 
 `standingBones` of `geometry/props/standing-bones.js`. The bones of a great beast that went on two legs like a bird, stood up again as it walked: thigh, shin and long foot, toes with their talons, the hips, a spine with its ribs and a tail that goes where there is room for it. For a hall of learning, a hunter's gate, a dragon's grave.
@@ -2850,6 +3125,18 @@ const houses = createHouseKit({ shapes: createUnitShapes() });
 const into = houses.site(houses.kitNew(), { seed: 9 });
 const { eaves } = deepWall(into, { wide: 12, deep: 9, high: 14, doorway: false, wall: 0x8f8a7e });
 crenellatedHead(into, { at: eaves.at, fits: eaves, broken: 0.2 }); // a fifth of its merlons have fallen
+```
+
+## The wreck of a ship or a boat: a keel, bare ribs and what is left of her planks
+
+`shipBones` of `geometry/towns/ship-bones.js`. What time leaves of a ship on a shore or on the bed of a sea that has gone: her keel and posts, her ribs, bare or broken off, and the strakes that still hold to them. The ribs follow the same lines a whole hull is planked on, so a wreck and a ship of one size are one ship.
+
+```js
+import { standing } from 'roamwright/geometry/props/craft.js';
+import { shipBones } from 'roamwright/geometry/towns/ship-bones.js';
+
+shipBones(into, { long: 22 }); // heeled a little on her bilge
+shipBones(into, { at: standing(12, 0, 4, 1.1), long: 7, planked: 0.2, broken: 0.5, weed: 0x3a3a24, bleached: 0xe0ddd0 }); // a boat above the tide
 ```
 
 ## To bring the hand of my own skeleton to a place

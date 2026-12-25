@@ -1,11 +1,15 @@
 /**
- * The tools of a trade, a smith's, a carpenter's and a digger's, as rows of `TOOLS` (tool-kinds.js): each a recipe of parts and how it is held.
+ * The tools of a trade, a smith's, a carpenter's, a digger's and a reaper's, as rows of `TOOLS` (tool-kinds.js): each a recipe of parts and how it is held.
  *
  * @level whole
  * @module
  */
 import { smithsTongs } from './held-parts.js';
-import { crossHead, haft } from './tool-parts.js';
+import { shaftPegs, sweptBlade } from './reaping-parts.js';
+import { collar, crossHead, haft, pole } from './tool-parts.js';
+
+const DULL_IRON = { color: 0x7d7a6c, of: 'plate' },
+  DULL_STEEL = { color: 0x7f8286, of: 'plate' };
 
 /** The rows, by name. */
 export const WORK_TOOLS = {
@@ -97,4 +101,36 @@ export const WORK_TOOLS = {
     hold: { r: 0.018, stow: 'back', reach: 0.8 },
   },
   tongs: { title: 'Tongs', recipe: { tongs: { part: smithsTongs } }, hold: { r: 0.014 } },
+  scythe: {
+    title: 'Scythe',
+    recipe: {
+      haft: {
+        part: haft,
+        seat: 0.02,
+        sides: 8,
+        wood: 0x6d5439,
+        rings: [
+          [-0.95, 0.014, 0.014],
+          [-0.6, 0.016, 0.016, 1, 0.012],
+          [0, 0.0165, 0.0165, 1, 0.03],
+          [0.5, 0.0165, 0.0165, 1, 0.012],
+          [0.98, 0.016, 0.018, 1, 0],
+          [1, 0.012, 0.014, 1, 0],
+        ],
+      },
+      pegs: { part: shaftPegs, wood: 0x5d4630 },
+      ring: { part: collar, on: 'haft.top', long: 0.05, steel: DULL_IRON },
+      blade: { part: sweptBlade, on: 'haft.top', steel: DULL_IRON },
+    },
+    hold: { r: 0.017, reach: 1.1, sling: true, up: true, plant: true },
+  },
+  sickle: {
+    title: 'Sickle',
+    recipe: {
+      haft: { part: pole, behind: 0.07, ahead: 0.09, wood: 0x5d4630 },
+      ring: { part: collar, on: 'haft.top', long: 0.02, steel: DULL_IRON },
+      blade: { part: sweptBlade, on: 'haft.top', reach: 0.17, deep: 0.034, bows: 1.3, thick: 0.004, turn: Math.PI, steel: DULL_STEEL },
+    },
+    hold: { r: 0.014, reach: 0.3, stow: 'belt' },
+  },
 };

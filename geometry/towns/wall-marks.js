@@ -17,12 +17,14 @@
  * wallDrawing(into, { at: front.at, up: 0.2, lines: boat, color: 0x7a2c1e });
  * handPrint(into, { at: front.at, aside: 1.2, up: 0.9 });
  * mossPatches(into, { at: front.at, fits: front, high: 2, count: 5 });
+ * mossPatches(into, { aside: 6, ahead: 2, round: 2, wide: 12.5, high: 7, count: 20 }); // all round a tower of 2 m
  * ```
  *
  * @level part
  * @need carved writing, a painted sign, a scrawl or moss on a wall
  * @module
  */
+import * as THREE from 'three';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { inFrame } from '../assemble.js';
 import { placedPart } from '../placed-part.js';
@@ -146,9 +148,33 @@ export const handPrint = placedPart('handPrint', { ...MARK, tall: [0.2, 0.02, 10
   return {};
 });
 
+// One cushion of moss, a metre across and one thick: a low cap whose edge is in the wall, no two of its nine points as far out. Its light is that of a
+// rounded thing, though it has nine faces.
+let cushion = null;
+function cushionShape() {
+  if (cushion) return cushion;
+  const points = [],
+    normals = [],
+    rim = Array.from({ length: 9 }, (_, i) => {
+      const angle = (i / 9) * Math.PI * 2,
+        far = 0.42 + 0.08 * Math.sin(i * 2.4);
+      return [Math.cos(angle) * far, Math.sin(angle) * far];
+    });
+  for (const [i, [x, y]] of rim.entries()) {
+    const [nextX, nextY] = rim[(i + 1) % rim.length];
+    points.push(0, 0, 1, x, y, -0.4, nextX, nextY, -0.4);
+    normals.push(0, 0, 1, x, y, 0.75, nextX, nextY, 0.75);
+  }
+  cushion = new THREE.BufferGeometry();
+  cushion.setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
+  cushion.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+  cushion.normalizeNormals();
+  return cushion;
+}
+
 /**
  * Moss on a wall: cushions of it in patches, thick at the foot where the damp is and ever fewer on the way up. It lies on a wall's front, its foot at
- * the joint.
+ * the joint, or all round a round one (`round` its radius, `wide` how far round it goes).
  */
 export const mossPatches = placedPart(
   'mossPatches',
@@ -158,6 +184,7 @@ export const mossPatches = placedPart(
     count: [9, 0, 2000], // patches
     size: [0.9, 0.05, 20, 'm'], // the broadest
     cushions: [7, 1, 60], // in each
+    round: [null, 0.1, 400, 'm'], // the radius of the round wall it lies on, the joint on its face; null, a flat one
     foot: [0.6, 0, 1], // the share of them in the lowest fifth
     out: [0.05, 0.004, 1, 'm'], // how thick
     colors: [[0x3c4a30, 0x46523a, 0x34402c]],
@@ -169,7 +196,13 @@ export const mossPatches = placedPart(
       wide = own.wide ?? fits?.wide ?? 4,
       chance = mulberry32(own.seed),
       tones = own.colors.map(color => paint(into, color)),
-      { rock } = into.shapes;
+      // out from the joint along the wall, bent round it where it is round
+      onWall = (x, y, across, tall, roll) => {
+        const bend = own.round ? x / own.round : 0;
+        return own.round
+          ? TRS(Math.sin(bend) * own.round, y, (Math.cos(bend) - 1) * own.round, across, tall, out, bend, 0, roll)
+          : TRS(x, y, 0, across, tall, out, 0, 0, roll);
+      };
     inFrame(into, own, () => {
       for (let i = 0; i < count; i++) {
         const broad = size * (0.45 + 0.55 * chance()),
@@ -182,17 +215,13 @@ export const mossPatches = placedPart(
             turn = k * GOLDEN,
             across = broad * (0.5 - 0.3 * from) * (0.7 + 0.6 * chance());
           into[own.stuff].add(
-            rock,
+            cushionShape(),
             shaded(tone, own.vary, chance),
-            TRS(
+            onWall(
               x + Math.cos(turn) * from * broad * 0.36,
               y + Math.sin(turn) * from * broad * 0.6,
-              0,
               across,
               across * (0.8 + 0.6 * chance()),
-              out * 2,
-              0,
-              0,
               chance() * 6,
             ),
           );

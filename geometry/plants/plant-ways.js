@@ -1,9 +1,10 @@
 /**
  * The ways a builder plants with a list of plants (`createPlantList`, `geometry/plants/plant-garden.js`): a hedge along a line, ivy up a wall, a
- * creeper hanging down one, a bush in flower in a bed, a small tree. Worker-safe.
+ * creeper hanging down one, a whole wall latticed with both, a bush in flower in a bed, a small tree. Worker-safe.
  * @module
  */
 import { dim } from '../../math/numbers/color.js';
+import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU, lerp } from '../../math/numbers/scalar.js';
 import { TRS } from '../primitives.js';
 
@@ -89,6 +90,51 @@ export function hangDown(plant, [x, y, z], turn, drop, { wide = 1, tone = AS_GRO
     const aside = i ? 0.1 * Math.sin(x * 5 + z * 3 + i * 2.4) : 0,
       tall = Math.min(1.3, Math.max(0.5, (drop - down) / 1.1));
     plant('trailer', tone, TRS(x + Math.cos(turn) * aside, y - down, z - Math.sin(turn) * aside, wide, tall, wide, turn));
+  }
+}
+
+/**
+ * Lattices a wall with creepers on both its faces: some hanging from its top by ones and threes, some that have come up from its foot to meet them.
+ * @param {(name: string, tone: number[], matrix: import('three').Matrix4) => void} plant - Takes each plant.
+ * @param {[number, number]} from - x and z of one end of the wall's middle line.
+ * @param {[number, number]} to - And of the other.
+ * @param {object} o
+ * @param {(x: number, z: number) => number} o.ground - Metres of the ground's height.
+ * @param {number} o.high - How high the wall stands, metres.
+ * @param {number} [o.thick=0.5] - Metres.
+ * @param {number} [o.hang=1.5] - How many places to a metre of a face something hangs from.
+ * @param {number} [o.climb=0.3] - How many come up its foot, to a metre.
+ * @param {number[][]} [o.tones=[AS_GROWN]] - What to multiply their colours by, one after another.
+ * @param {number} [o.seed=1]
+ */
+export function vinesOver(plant, from, to, { ground, high, thick = 0.5, hang = 1.5, climb = 0.3, tones = [AS_GROWN], seed = 1 }) {
+  const chance = mulberry32(seed),
+    [ax, az] = from,
+    [bx, bz] = to,
+    long = Math.hypot(bx - ax, bz - az),
+    [ux, uz] = [(bx - ax) / long, (bz - az) / long],
+    out = thick / 2;
+  for (const face of [-1, 1]) {
+    const [ox, oz] = [uz * face, -ux * face], // out of this face
+      turn = Math.atan2(ox, oz),
+      spot = off => {
+        const along = chance() * long;
+        return [ax + ux * along + ox * off, az + uz * along + oz * off];
+      },
+      tone = () => tones[Math.floor(chance() * tones.length)];
+    for (let i = 0; i < Math.round(long * climb); i++) {
+      const [x, z] = spot(out);
+      ivyUp(plant, [x, ground(x, z), z], turn, high * lerp(0.4, 0.95, chance()), { tone: tone() });
+    }
+    for (let i = 0; i < Math.round(long * hang); i++) {
+      const [x, z] = spot(out + 0.01),
+        drop = lerp(0.8, high, chance() ** 1.5),
+        colour = tone();
+      for (let strand = chance() < 0.3 ? 3 : 1; strand > 0; strand--) {
+        const [px, pz] = [x + ux * 0.14 * strand, z + uz * 0.14 * strand];
+        hangDown(plant, [px, ground(px, pz) + high + 0.03, pz], turn, drop * (1 - 0.18 * (strand - 1)), { tone: colour });
+      }
+    }
   }
 }
 

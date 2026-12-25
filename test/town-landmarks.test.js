@@ -11,6 +11,7 @@ import { weedTufts, climber } from '../geometry/towns/garden-parts.js';
 import { greatGate } from '../geometry/towns/gate-parts.js';
 import { createHouseKit } from '../geometry/towns/house-kit.js';
 import { createLandmarks } from '../geometry/towns/landmarks.js';
+import { stone } from '../geometry/props/rock-parts.js';
 import { doorSteps, drumMass, wallMass } from '../geometry/towns/stonework-parts.js';
 import { mulberry32 } from '../math/numbers/random.js';
 import { defineKind } from '../runtime/kinds/kinds.js';
@@ -32,7 +33,7 @@ const { raise } = createLandmarks({
   plants: () => createPlantList({ frame: houses.kitFrame }),
 });
 // Its rows raised in a town that stands `east` metres from the middle of its world: its own stone is told in the town's metres.
-function town(rows, east = 0) {
+function town(rows, east = 0, builders = {}) {
   const solids = [],
     kit = {
       kit: houses.kitNew(),
@@ -40,6 +41,7 @@ function town(rows, east = 0) {
       f: { world: (u, v) => [u + east, -v] },
       Y: u => u / 10, // it rises to the east
       solid: (...solid) => solids.push(solid),
+      ...builders,
       ...{ sp: { decks: [] }, doors: [], workers: [], orders: [] },
     };
   raise(kit, rows, mulberry32(3));
@@ -84,6 +86,17 @@ test('its steps, its people, its lamps and its trees are told to the town, each 
   const { trees } = orders.find(order => order.trees);
   close(trees[13], 5 - 0.09, 'a tree');
   assert.ok(orders.length > 1, 'its creeper is ordered too');
+});
+
+test('a standing stone goes into the rock of a town that has some, and into the near kit of one that has none', () => {
+  defineKind('house', 'testDolmen', { title: 'Standing stone for a test', recipe: { menhir: { part: stone, high: 3 } } });
+  const rock = new GB(),
+    row = { ...ROW, kind: 'testDolmen' },
+    points = kit => kit.kit.rubble.p.length;
+  const rocky = town([row], 0, { rock });
+  assert.ok(rock.p.length > 0);
+  assert.equal(points(rocky), 0);
+  assert.ok(points(town([row])) > 0);
 });
 
 test('what has sunk leans, its creeper with it, and carries nobody', () => {

@@ -30,8 +30,7 @@
 import { createArmReach } from './arm-reach.js';
 import { BRACE_PARTS } from './biped-posture.js';
 import { createHash } from '../math/numbers/random.js';
-import { kindsOf, toldKind } from '../runtime/kinds/kinds.js';
-import { FIGURE_ACTS, defineAct, startAct as startActIn } from './figure-acts.js';
+import { createActTable } from './act-table.js';
 import { createFigureArms } from './figure-arms.js';
 import { createFigureAtFurniture } from './figure-at-furniture.js';
 import { createBladeSlide } from './figure-blade-slide.js';
@@ -364,17 +363,7 @@ function createFigurePose({
   gaitVariety = GAIT_VARIETY,
   robed = ROBED_GAIT,
 } = {}) {
-  const table = { ...FIGURE_ACTS },
-    told = new Set();
-  for (const name in kindsOf('movement', { list: kinds })) actNamed(name);
-  // An act of the world's own, made when it is first asked for: it may be told after the page's people are there.
-  function actNamed(name) {
-    const act = toldKind('movement', name, kinds)?.act;
-    if (act && !told.has(act)) {
-      table[name] = Array.isArray(act) ? defineAct(...act) : act;
-      told.add(act);
-    }
-  }
+  const acts = createActTable(kinds);
   const flier = actor => isFlier(creatures, actor);
   const locomotion = createFigureLocomotion({
       ground,
@@ -473,11 +462,8 @@ function createFigurePose({
       takePose(a);
       motionOf(a).crawl = 0;
     },
-    acts: table,
-    startAct(a, name, delay = 0) {
-      actNamed(name);
-      return startActIn(a, name, delay, table);
-    },
+    acts: acts.table,
+    startAct: acts.startAct,
     gaze: gaze.gaze,
     heed: gaze.heed,
     setGaze: gaze.setGaze,

@@ -57,6 +57,20 @@ export const GRASSES = Object.freeze({
     greens: [0xa99b66, 0x9d9360, 0xb6a672, 0x8f8e5c],
     dead: [0xc4b083, 0xa8966c, 0xd2c194],
   },
+  // a shore's: tall broad blades, grey-green, that stand up stiff out of the blown sand
+  marram: {
+    blades: 120,
+    tall: [0.45, 1.05],
+    lean: [0.1, 0.55],
+    wide: 0.0052,
+    root: 0.17,
+    skirt: 46,
+    stalks: 8,
+    young: 26,
+    soil: 0xb5a78a,
+    greens: [0x7f8a5a, 0x8d9566, 0x737f55, 0x9a9b66],
+    dead: [0xc0ae7e, 0xa99a70, 0xcdbd92],
+  },
 });
 /** What a tussock is at each of its ages beside {@link PLAIN_GRASS}: counts, heights and leans as multiples of the form's own. */
 const AGES = Object.freeze([

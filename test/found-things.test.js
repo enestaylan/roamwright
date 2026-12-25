@@ -6,6 +6,14 @@ import { GB } from '../geometry/builder.js';
 import { plainUnitShapes } from '../geometry/primitives.js';
 import { flamesOf } from '../geometry/props/craft.js';
 import { tableCloth } from '../geometry/props/cloth-parts.js';
+import { card, cardSpill } from '../geometry/props/game-parts.js';
+import { openSatchel } from '../geometry/props/satchel-part.js';
+import { barbedSpine } from '../geometry/props/skeleton-parts.js';
+import { carryingPoles, underBlanket } from '../geometry/props/stretcher-parts.js';
+import { tassel } from '../geometry/props/tassel-parts.js';
+import { clothDoll, ragBeast } from '../geometry/props/toy-parts.js';
+import { holeThrough } from '../geometry/props/wall-hole.js';
+import { flake } from '../geometry/props/flake-part.js';
 import { bowStave } from '../geometry/props/tool-parts.js';
 import { crossedLegs, slungCloth } from '../geometry/props/folding-parts.js';
 import { severedHead } from '../geometry/props/remains.js';
@@ -174,4 +182,44 @@ test('a place that is gone stays empty and moves no other', () => {
     [all, some] = [laid(null), laid([4])];
   assert.equal(some.length, 5);
   assert.deepEqual(some[4].at.elements, all[5].at.elements);
+});
+
+for (const [name, part, own] of [
+  ['doll', clothDoll, {}],
+  ['hooded doll', clothDoll, { hood: true }],
+  ['beast of rags', ragBeast, { tooth: 0xffffff }],
+  ['open satchel', openSatchel, {}],
+  ['card with lines on it', card, { border: 0.1, face: 0x333333, lines: [[[-0.5, 0], [0.5, 0.5], [0.8, -0.2]]] }], // prettier-ignore
+  ['spill of cards', cardSpill, { marked: 0.5 }],
+  ['fish’s spine', barbedSpine, {}],
+  ['stretcher’s poles', carryingPoles, {}],
+  ['somebody under a blanket', underBlanket, {}],
+  ['tassel', tassel, {}],
+  ['hole through a wall', holeThrough, { fallen: 30 }],
+  ['flake', flake, {}],
+])
+  test(`a ${name} goes whole to where it is told, turned and moved, and is lighter from afar`, () => {
+    const at = new Matrix4().makeRotationY(Math.PI / 2).setPosition(10, 2, -5),
+      [here, there, far] = [{}, { at }, { detail: 2 }].map(more => made(into => part(into, { seed: 5, ...own, ...more }))),
+      moved = here.bounds.clone().applyMatrix4(at);
+    for (const end of ['min', 'max']) for (const k of [0, 1, 2]) near(there.bounds[end].getComponent(k), moved[end].getComponent(k), 1e-4);
+    assert.ok(far.triangles <= here.triangles, `${far.triangles} from afar, ${here.triangles} close by`);
+  });
+
+test('`false` leaves out what a doll wears, and `null` leaves it as it usually is', () => {
+  const [usual, none, bare] = [{}, { hair: null, cord: null, eyes: null }, { hair: false, cord: false, eyes: false }].map(
+    own => made(into => clothDoll(into, own)).triangles,
+  );
+  assert.equal(none, usual);
+  assert.ok(bare < usual / 1.5);
+});
+
+test('the lines on a card are only as broad as they are told, wherever on it they run', () => {
+  const plain = made(into => card(into, {})).triangles,
+    into = new GB();
+  card(into, { lines: [[[0.8, -0.8], [0.8, 0.8]]], line: 0.05 }); // prettier-ignore
+  const { position, index } = into.parts(false),
+    stroke = new Set(index.slice(plain * 3)),
+    across = [...stroke].map(i => position[i * 3]);
+  assert.ok(Math.max(...across) - Math.min(...across) < 0.05 * 0.068 * 1.01);
 });

@@ -92,8 +92,8 @@ import { buildHouse } from './house-kinds.js';
  * @typedef {object} Town
  * @property {object} kit Its near kit (`houses.kitNew()`).
  * @property {object} grey The builder of its stone that is seen from afar, and, where it has them, `wood` of its timber (`farWood` in a recipe),
- *   `stone` of rougher stone (`farStone`), `rock` of bare rock (`farRock`) and `earth` of
- *   bare ground (`farEarth`).
+ *   `stone` of rougher stone (`farStone`), `rock` of bare rock (`farRock`, and what a part puts into `rock`: a boulder, a standing stone) and
+ *   `earth` of bare ground (`farEarth`).
  * @property {object} [wood]
  * @property {object} [stone]
  * @property {object} [rock]
@@ -121,8 +121,12 @@ const BRAZIER = 0.5, // metres from the middle of a brazier, and of a tree, at w
 // How far the town's plan is turned in the world.
 const yawOf = ({ f }) => f.yaw ?? 0;
 
-// Those of them it has, by what a recipe calls them.
-const farOf = kit => Object.fromEntries(Object.entries(FAR).map(([name, stuff]) => [stuff, kit[name]]));
+// Those of them it has, by what a recipe calls them. Its rock is what a boulder or a standing stone is of too, for the near kit has only stone that is
+// laid in courses.
+const farOf = kit => ({
+  ...Object.fromEntries(Object.entries(FAR).map(([name, stuff]) => [stuff, kit[name]])),
+  ...(kit.rock && { rock: kit.rock }),
+});
 
 // Lays another frame over the builders that are the town's own while `draw` draws; null, none: what is drawn is told in the world's metres.
 function framed(kit, frame, draw) {

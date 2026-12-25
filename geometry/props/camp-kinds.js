@@ -1,11 +1,14 @@
 /**
- * The recipes of what a camp is pitched from: tents, a hearth, a cookfire with its pot, a log to sit on, a woodpile, each a row of parts.
+ * The recipes of what a camp is pitched from: tents, up and down, a hearth, a cookfire with its pot, a log to sit on, a woodpile, each a row of parts.
  * `pitchCamp` (camp.js) lays a whole one out.
  *
  * @level whole
  * @module
  */
+import { cover } from './bound-cloth.js';
 import { stoneHearth, trunk } from './hearth-parts.js';
+import { strayRopes } from './rope-parts.js';
+import { beamHeap } from './ruin-parts.js';
 import { firewood } from './small-parts.js';
 import { FIRE, STREET } from './street-kinds.js';
 
@@ -13,6 +16,15 @@ import { FIRE, STREET } from './street-kinds.js';
 export const CAMP = {
   ridgeTent: STREET.ridgeTent,
   wallTent: STREET.wallTent,
+  fallenTent: {
+    title: 'Tent knocked flat',
+    usual: { wide: 2.1, deep: 1.6, cloth: 0xb1a083, wood: 0x6b5137 },
+    recipe: {
+      poles: { part: beamHeap, count: 3, long: 2.6, thick: 0.065, raised: 0.55, charred: 0 },
+      canvas: { part: cover, over: 0.12, hangs: 0.12, splay: 3, lumps: 0.42, folds: 1.4, uneven: 0.5 },
+      ropes: { part: strayRopes },
+    },
+  },
   hearth: { title: 'Hearth', flame: FIRE, recipe: { hearth: { part: stoneHearth } } },
   cookfire: STREET.cookfire,
   logSeat: STREET.logSeat,

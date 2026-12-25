@@ -454,11 +454,12 @@ export const beamHeap = definePart(
     thick: [0.16, 0.02, 3, 'm'],
     wide: [2.6, 0, 60, 'm'], // over how much ground they lie
     raised: [1.1, 0, 30, 'm'], // how high the ends that are still up are
+    sunk: [0.03, 0, 5, 'm'], // how far the others lie in the ground, or in what covers it
     charred: [0.4, 0, 1],
     wood: [0x5a4632],
   },
   (into, own) => {
-    const { count, long, thick, wide, raised, charred, wood, detail, seed } = own,
+    const { count, long, thick, wide, raised, sunk, charred, wood, detail, seed } = own,
       chance = mulberry32(seed + 77),
       beams = [];
     for (let i = 0; i < count; i++) {
@@ -467,7 +468,7 @@ export const beamHeap = definePart(
         turn = chance() * TAU,
         tilt = Math.asin(Math.min(0.9, up / reach)),
         [x, z] = [(chance() - 0.5) * wide, (chance() - 0.5) * wide],
-        lying = TRS(x, up / 2 + thick / 2 - 0.03, z, 1, 1, 1, turn).multiply(new THREE.Matrix4().makeRotationZ(tilt));
+        lying = TRS(x, up / 2 + thick / 2 - sunk, z, 1, 1, 1, turn).multiply(new THREE.Matrix4().makeRotationZ(tilt));
       within(into, 'wood', { at: own.at ? own.at.clone().multiply(lying) : lying, bone: own.bone }, builder =>
         timber(
           builder,

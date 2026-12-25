@@ -11,11 +11,13 @@
  * places.forEach((place, i) => chain.setMatrixAt(i, place));
  * ```
  *
+ * A chain that runs over several points is `chainAlong`, and as a part of a recipe `linkedChain`.
+ *
  * @level part
  * @need a chain from a wall to a wrist, over a well or under a lamp
  * @module
  */
-import { Matrix4, Quaternion, TorusGeometry, Vector3 } from 'three';
+import { CurvePath, LineCurve3, Matrix4, Quaternion, TorusGeometry, Vector3 } from 'three';
 import { inFrame } from './assemble.js';
 import { placedPart } from './placed-part.js';
 import { TRS } from './primitives.js';
@@ -76,6 +78,53 @@ export function chainLinks(from, to, { pitch = 0.092, wide = 0.035, thick = 0.04
     );
   });
 }
+
+/**
+ * Where the links of a chain lie that runs over several points: round a body, over a bollard, heaped on a deck.
+ * @param {number[][]} line `[x, y, z]`, metres; the same point first and last closes it.
+ * @param {object} [o] `pitch`, `wide`, `thick` and `turn`, as `chainLinks` takes them.
+ * @returns {Matrix4[]} One for each link, spread evenly over the whole line.
+ */
+export function chainAlong(line, { pitch = 0.092, wide = 0.035, thick = 0.042, turn = 0.37 } = {}) {
+  const path = new CurvePath();
+  line.slice(1).forEach((to, i) => path.add(new LineCurve3(new Vector3(...line[i]), new Vector3(...to))));
+  const count = Math.max(1, Math.round(path.getLength() / pitch)),
+    half = (path.getLength() / count) * 0.605;
+  return Array.from({ length: count }, (_, i) => {
+    const share = (i + 0.5) / count;
+    return new Matrix4().compose(
+      path.getPointAt(share),
+      new Quaternion().setFromUnitVectors(UP, path.getTangentAt(share)).multiply(new Quaternion().setFromAxisAngle(UP, i * QUARTER + turn)),
+      new Vector3(wide, half, thick),
+    );
+  });
+}
+
+/** A chain as a part of a house, a thing or somebody's bonds, over the points its `line` gives. */
+export const linkedChain = placedPart(
+  'linkedChain',
+  {
+    line: [null], // `[aside, up, ahead]` metres, two points or more; the same first and last closes it
+    pitch: [0.092, 0.002, 10, 'm'], // from one link to the next
+    wide: [0.035, 0.001, 5, 'm'], // half a link's breadth
+    bar: [0.226, 0.01, 0.9], // its bar's thickness, as a share of that
+    iron: [0x454540],
+    other: [null], // the color of every other link; null, as the first
+    stuff: ['trim'],
+  },
+  (into, own) => {
+    const { pitch, wide, bar, iron, other, stuff } = own,
+      line = own.line.map(([x, y, z]) => [x * own.side, y, z]),
+      shape = linkShape(bar);
+    inFrame(into, own, () => {
+      chainAlong(line, { pitch, wide, thick: wide }).forEach((place, i) =>
+        into[stuff].add(shape, paint(into, i % 2 ? (other ?? iron) : iron), place),
+      );
+    });
+    shape.dispose();
+    return {};
+  },
+);
 
 /** A ring of iron as a part of a house or a thing, upright and open to the front: a door's, a quay's, or one link for `chainLinks` to place. */
 export const ironRing = placedPart(

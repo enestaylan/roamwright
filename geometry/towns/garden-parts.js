@@ -1,12 +1,12 @@
 /**
  * What grows about a building, as parts of its recipe: a creeper up its wall, weeds along a path, reeds at the water's edge, tubs with small trees and bushes on a roof, fruit
- * trees in tubs on a terrace, beds walled in stone, a clipped hedge. The plants themselves go into the site's `plant`, a list of plants (`createPlantList`, geometry/plants/plant-garden.js) that the
+ * trees in tubs on a terrace, beds walled in stone, a clipped hedge, weeds and flowers over a piece of ground. The plants themselves go into the site's `plant`, a list of plants (`createPlantList`, geometry/plants/plant-garden.js) that the
  * world grows with its others; without one the stems, tubs and walls stand alone. Worker-safe.
  *
  * ```js
  * import { createHouseKit, createUnitShapes } from 'roamwright';
  * import { createPlantList } from 'roamwright/geometry/plants/plant-garden.js';
- * import { climber, clippedHedge, fruitTub, planter, reedClumps, tubPlant, weedTufts } from 'roamwright/geometry/towns/garden-parts.js';
+ * import { climber, clippedHedge, fruitTub, grownPlants, planter, reedClumps, tubPlant, weedTufts } from 'roamwright/geometry/towns/garden-parts.js';
  *
  * const houses = createHouseKit({ shapes: createUnitShapes() });
  * const plant = createPlantList({ frame: houses.kitFrame });
@@ -18,11 +18,12 @@
  * planter(into, { ahead: 8, wide: 2.3, deep: 5 });
  * fruitTub(into, { ahead: 11, aside: 2, pair: true });
  * clippedHedge(into, { ahead: 13, long: 6 });
+ * grownPlants(into, { ahead: 18, wide: 6, round: true, grows: ['nettle', 'sedge'], count: 30 });
  * const orders = plant.orders(); // for the world's plants
  * ```
  *
  * @level part
- * @need ivy up a wall, weeds by a path, reeds by the water, plants in tubs or in walled beds beside a house, a clipped hedge
+ * @need ivy up a wall, weeds by a path, reeds by the water, plants in tubs or in walled beds beside a house, a clipped hedge, weeds or flowers over a piece of ground
  * @module
  */
 import { dim } from '../../math/numbers/color.js';
@@ -31,7 +32,7 @@ import { inFrame } from '../assemble.js';
 import { groundUnder, placedPart } from '../placed-part.js';
 import { broadened } from '../plants/plant-parts.js';
 import { tuftGeometry } from '../plants/plant-tuft.js';
-import { bedPlant, gardenTree, hedgeAlong, ivyUp, onLeaves } from '../plants/plant-ways.js';
+import { AS_GROWN, bedPlant, gardenTree, hedgeAlong, ivyUp, onLeaves } from '../plants/plant-ways.js';
 import { TRS, stick } from '../primitives.js';
 import { paint } from '../stuff.js';
 import { woodOf } from './front-parts.js';
@@ -343,5 +344,50 @@ export const clippedHedge = placedPart(
       });
     });
     return { solids: solidsOf(own, long, deep) };
+  },
+);
+
+/**
+ * Small plants that grow about a building: weeds in a broken court, dry sedge round a tower, a bed of flowers. They stand anywhere on a piece of
+ * ground, or in a ring round what stands in its middle, no two of one size, and go into the site's `plant`.
+ */
+export const grownPlants = placedPart(
+  'grownPlants',
+  {
+    grows: [['bush']], // the plants by their names in the world's list, chance taking one
+    wide: [4, 0, 400, 'm'], // the piece of ground; 0, all on the joint
+    deep: [null, 0, 400, 'm'], // null, as `wide`
+    round: [false], // it is round, or an oval
+    inner: [0, 0, 0.99], // the share of its breadth, from the middle, where nothing grows
+    count: [12, 1, 4000],
+    size: [0.6, 0.02, 20, 'm'], // the largest
+    least: [0.5, 0.02, 1], // the smallest, a share of that
+    tall: [1, 0.05, 10], // how high beside its breadth
+    leaf: [null], // a colour, or a list for chance to take from; null, as the plant grows
+    flowers: [null], // likewise, of a bush that blossoms; null, none does
+    flowering: [0.5, 0, 1], // the share of them in flower
+    vary: [0.15, 0, 1],
+  },
+  (into, own) => {
+    const { grows, wide, round, inner, size, least, vary } = own,
+      deep = own.deep ?? wide,
+      chance = mulberry32(own.seed),
+      plant = plantOf(into),
+      under = groundUnder(into, own),
+      any = told => shaded(paint(into, [told].flat()[Math.floor(chance() * [told].flat().length)]), vary, chance);
+    inFrame(into, own, () => {
+      for (let i = 0; i < own.count; i++) {
+        const angle = chance() * Math.PI * 2,
+          out = Math.sqrt(inner * inner + (1 - inner * inner) * chance()) / 2,
+          x = (round ? Math.sin(angle) * out : chance() - 0.5) * wide,
+          z = (round ? Math.cos(angle) * out : chance() - 0.5) * deep,
+          across = size * (least + (1 - least) * chance()),
+          name = grows[Math.floor(chance() * grows.length)],
+          matrix = TRS(x, under(x, z) - 0.02, z, across, across * own.tall * (0.85 + 0.3 * chance()), across, chance() * 6);
+        plant(name, own.leaf === null ? AS_GROWN : any(own.leaf), matrix);
+        if (own.flowers !== null && chance() < own.flowering) plant('blossom', any(own.flowers), matrix);
+      }
+    });
+    return {};
   },
 );

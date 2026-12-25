@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import { GB } from '../../geometry/builder.js';
 import { farFormMatrix, fitKitFarForm, placeFarForm } from '../../geometry/far-forms.js';
+import { lieOnGround, lyingProp } from '../../geometry/land/ground-lie.js';
 import { TRS, stick } from '../../geometry/primitives.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { movedWalker } from '../../motion/crowd-stander.js';
@@ -211,8 +212,11 @@ export function createCampPart(options) {
     place(x, y, z, yaw, plain, prop, form = 'box') {
       laid.push({ x, y, z, yaw, plain, prop, form, seed: laid.length * 7919 + 17 });
     },
-    put(x, z, yaw, prop, form = 'box') {
-      this.place(at.x0 + x, at.Y(x, z), at.z0 + z, yaw, false, prop, form);
+    // `foot`, `{ wide, deep }` in metres: it has so broad a foot that it lies as the ground runs under all of it (a waggon, a siege engine),
+    // near and far alike; without one it stands upright at the height of its middle
+    put(x, z, yaw, prop, form = 'box', foot = null) {
+      const lie = foot && lieOnGround(at.Y, x, z, yaw, foot);
+      this.place(at.x0 + x, lie ? lie.y : at.Y(x, z), at.z0 + z, yaw, false, lie ? lyingProp(prop, lie) : prop, form);
     },
     // `form`: how the look is drawn beyond the part's near range: a far form's name (geometry/far-forms.js FAR_FORMS), a
     // simpler prop of its own (built once in the kit and fitted to each look's bounds; its colours are its own), or null (not

@@ -6,7 +6,7 @@ import { createCleft } from '../geometry/towns/cleft-plan.js';
 import { createTownGround, townFrame, townMask, TOWN_GROUND_SHAPE } from '../geometry/towns/land-town-ground.js';
 import { KEPT, layTown } from '../geometry/towns/town-plan.js';
 import { createNoise } from '../math/numbers/noise.js';
-import { mulberry32 } from '../math/numbers/random.js';
+import { createHash, mulberry32 } from '../math/numbers/random.js';
 
 // A crooked cut from out past the mouth to its apex, bending twice.
 const spec = {
@@ -284,4 +284,51 @@ test("a port's ditch is dug before its wall, level-floored and steep-sided", () 
   assert.ok(Math.abs(at(f, 113, 100) - at(g, 113, 100) - 6) < 1e-9, 'across its floor');
   assert.equal(at(g, 119, 100), at(f, 119, 100), 'and the ground beyond its rim is untouched');
   assert.equal(at(g, 110, 190), at(f, 110, 190), 'as past its end');
+});
+
+test('no corner of the uneven ground stands through the paving behind a cleft harbour', () => {
+  const cleft = createCleft(spec),
+    { causeway, clear } = CLEFT_HARBOUR_DEFAULTS,
+    top = 24,
+    cell = 6, // metres between two points of the ground's own mesh, larger than the paving's cells
+    hash = createHash(),
+    height = (i, j) => top + 0.5 * hash(i, j, 77),
+    ground = (u, v) => {
+      if (cleft.measure(u, v).outside < causeway) return -9;
+      const [i, j] = [Math.floor(u / cell), Math.floor(v / cell)],
+        [a, b] = [u / cell - i, v / cell - j];
+      return a + b <= 1
+        ? height(i, j) + a * (height(i + 1, j) - height(i, j)) + b * (height(i, j + 1) - height(i, j))
+        : height(i + 1, j + 1) + (1 - a) * (height(i, j + 1) - height(i + 1, j + 1)) + (1 - b) * (height(i + 1, j) - height(i + 1, j + 1));
+    },
+    builders = { face: recorder(), stone: recorder(), wood: recorder() };
+  buildCleftHarbour(builders, cleft, { level: () => top, ground, water: 0 });
+  const { vertices } = builders.stone,
+    paving = [];
+  for (let i = 0; i < vertices.length; i += 3) {
+    const corners = vertices.slice(i, i + 3);
+    if (corners.every(([, y]) => y > top - 1)) paving.push(corners);
+  }
+  // the paving's height at a place: the highest of its triangles there, for on the inside of a bend its cells lie over one another
+  const pavedAt = (x, z) => {
+    let highest = -Infinity;
+    for (const [a, b, c] of paving) {
+      const area = (b[0] - a[0]) * (c[2] - a[2]) - (c[0] - a[0]) * (b[2] - a[2]),
+        p = ((x - a[0]) * (c[2] - a[2]) - (c[0] - a[0]) * (z - a[2])) / area,
+        q = ((b[0] - a[0]) * (z - a[2]) - (x - a[0]) * (b[2] - a[2])) / area;
+      if (p >= -1e-9 && q >= -1e-9 && p + q <= 1 + 1e-9) highest = Math.max(highest, a[1] * (1 - p - q) + b[1] * p + c[1] * q);
+    }
+    return highest;
+  };
+  let seen = 0;
+  for (let u = -90; u < 60; u += 0.9)
+    for (let v = 0; v < 190; v += 0.9) {
+      const { outside } = cleft.measure(u, v);
+      if (outside < causeway + 0.1 || outside > clear - 4) continue; // its outer edge is let into the ground
+      const over = pavedAt(u, -v) - ground(u, v);
+      if (over === -Infinity) continue;
+      seen++;
+      assert.ok(over > -1e-6, `the ground stands ${-over} m through the paving at ${u}, ${v}`);
+    }
+  assert.ok(seen > 2000, `the paving was looked at (${seen})`);
 });

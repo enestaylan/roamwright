@@ -4,5 +4,5 @@ export { POSED_BOUNDS_MARGIN, fitPosedBounds, measureBoneReach } from './posed-b
 export { createJointedFigure } from './jointed-figure.js';
 export { compileBoneAtlasAhead, createBoneAtlas } from './bone-atlas.js';
 export { companyMotion, legsMotion, restMotion, serpentMotion, swimMotion, wingsMotion } from './crowd-motion.js';
-export { bakeStrideFrames, posedSkinGeometry } from './posed-skin.js';
+export { bakeStrideFrames, posedSkinGeometry, posedSkinWork } from './posed-skin.js';
 export { PosedInstances, bindPoseTable, poseTableMaterials, posedGeometry, releasePosed } from './pose-table.js';

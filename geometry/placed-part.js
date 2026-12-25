@@ -46,6 +46,7 @@ export const PLACES = Object.freeze({
   ringFrom: [0, -7, 7, 'rad'], // where on the circle the first of them stands, from the front
   onGround: [false], // `up` is counted from the ground there, where the site says how high that is (`groundAt(x, z)`, metres over its own);
   // 'laid', and it is tipped as the ground runs, as a board or a slab lies
+  uncut: [false], // drawn as one mass of living rock or of earth, where its kit's builder would lay the courses of a wall over it
   places: [null], // a list of `[aside, up, ahead, turn, tip, roll]`, each counted from the place above; one may be cut short, or be a table of words
   // of the part's own that differ there: `{ aside: 3, high: 2 }`
 });
@@ -112,6 +113,20 @@ function toGround(frame, groundAt, laid) {
   elements[13] += groundAt(x, z);
 }
 
+// Has what the part writes into the builders of its stuffs (`stuff`, `ringStuff`) drawn as rock or earth.
+function uncutly(into, told, make) {
+  const stuffs = Object.keys(told).filter(word => /stuff$/i.test(word) && told[word]),
+    builders = [...new Set(into.box ? [into] : stuffs.map(word => into[told[word]]))];
+  if (!builders.length) throw new Error('What is `uncut` goes into a builder of its kit, said with `stuff`');
+  let build = () => make(into, told),
+    joints;
+  for (const builder of builders) {
+    const within = build;
+    build = () => builder.addUncut(() => (joints = within())) && joints;
+  }
+  return build();
+}
+
 /**
  * Makes a part that can stand in many places, as `definePart` makes one that stands in one.
  *
@@ -138,7 +153,7 @@ export function placedPart(name, takes, make) {
         told = { ...own, at: own.at ? moved.premultiply(own.at) : moved, seed: own.seed + nth, side, nth };
       if (own.onGround && into.groundAt) toGround(told.at, into.groundAt, own.onGround === 'laid');
       if (words) for (const word in words) if (!WORDS.includes(word)) told[word] = words[word];
-      made.push(make(into, told));
+      made.push(told.uncut ? uncutly(into, told, make) : make(into, told));
     }
     return made.length === 1 ? made[0] : made;
   });

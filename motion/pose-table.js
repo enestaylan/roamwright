@@ -4,6 +4,7 @@
  * positions and normals take, and finer than a fifth of a millimetre on a beast of three metres. Worker-safe.
  * @module
  */
+import { atOnce } from '../runtime/frames/in-steps.js';
 
 const PLACE = 16383, // the greatest 14-bit number
   FACING = 2047, // and the greatest of 11 bits
@@ -26,7 +27,25 @@ const PLACE = 16383, // the greatest 14-bit number
  *   goes with (motion/leg-weights.js). A card has few places for what a point brings along by itself.
  * @returns {PoseTable}
  */
-export function packPoseTable(poses, notes = null) {
+export const packPoseTable = (poses, notes = null) => atOnce(packPoseWork(poses, notes));
+
+/**
+ * The same as work in steps (runtime/frames/in-steps.js), two short ones for each pose: a dense body's poses, all packed in one go while the page draws,
+ * would hold a frame.
+ * @param {Array<{ position: Float32Array, normal: Int8Array }>} poses As `packPoseTable` takes them, and
+ * @param {ArrayLike<number> | null} [notes=null] these.
+ * @returns {Generator<void, PoseTable>}
+ * @example
+ * ```js
+ * import { packPoseWork } from 'roamwright/motion/pose-table.js';
+ * import { inBreaths } from 'roamwright/runtime/frames/in-steps.js';
+ * import { nextFrame } from 'roamwright/runtime/frames/frame-yield.js';
+ *
+ * const pose = { position: new Float32Array(9), normal: new Int8Array(9) };
+ * const table = await inBreaths(packPoseWork([pose, pose]), nextFrame);
+ * ```
+ */
+export function* packPoseWork(poses, notes = null) {
   const vertices = poses[0].position.length / 3,
     points = vertices * (poses.length + (notes ? 1 : 0)),
     width = Math.min(WIDEST, Math.max(1, vertices)),
@@ -34,15 +53,17 @@ export function packPoseTable(poses, notes = null) {
     data = new Uint32Array(width * height * 2),
     low = [Infinity, Infinity, Infinity],
     high = [-Infinity, -Infinity, -Infinity];
-  for (const { position } of poses)
+  for (const { position } of poses) {
     for (let i = 0; i < position.length; i++) {
       const axis = i % 3;
       if (position[i] < low[axis]) low[axis] = position[i];
       if (position[i] > high[axis]) high[axis] = position[i];
     }
+    yield;
+  }
   const span = low.map((least, axis) => (high[axis] > least ? high[axis] - least : 1));
   let to = 0;
-  for (const { position, normal } of poses)
+  for (const { position, normal } of poses) {
     for (let i = 0; i < position.length; i += 3) {
       const x = Math.round(((position[i] - low[0]) / span[0]) * PLACE),
         y = Math.round(((position[i + 1] - low[1]) / span[1]) * PLACE),
@@ -51,6 +72,8 @@ export function packPoseTable(poses, notes = null) {
       data[to++] = x | (y << 14) | ((z & 15) << 28);
       data[to++] = (z >> 4) | (facing << 10);
     }
+    yield;
+  }
   if (notes) for (let i = 0; i < vertices; i++, to += 2) data[to] = notes[i];
   if (!points) low.fill(0);
   return { data, width, height, vertices, low, span };

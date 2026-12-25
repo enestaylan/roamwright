@@ -4,7 +4,8 @@
  * @module
  */
 
-import { packPoseTable } from '../../motion/pose-table.js';
+import { packPoseTable, packPoseWork } from '../../motion/pose-table.js';
+import { inBreaths } from '../../runtime/frames/in-steps.js';
 import { createPoseBeasts } from './pose-beasts.js';
 import { bindPoseTable } from '../bodies/pose-table.js';
 
@@ -13,11 +14,13 @@ const STILL = 0.15, // m/s threshold below which a beast stands
 
 const arraysOf = ({ attributes: { position, normal } }) => ({ position: position.array, normal: normal.array });
 
-function bindFrames({ stand, walk, stride }) {
-  const poses = [stand, ...walk].map(arraysOf);
+const posesOf = ({ stand, walk }) => [stand, ...walk].map(arraysOf);
+
+function bindFrames(level) {
+  const { stand, walk, stride } = level;
   return {
     stand,
-    table: bindPoseTable(packPoseTable(poses)),
+    table: bindPoseTable(level.table ?? packPoseTable(posesOf(level))),
     paces: walk.length ? [{ first: 1, count: walk.length, stride }] : [{ first: 0, count: 1, stride }],
     fallen: -1,
     materials: null,
@@ -25,11 +28,31 @@ function bindFrames({ stand, walk, stride }) {
 }
 
 /**
+ * Packs the frames of a level a pose at a time, for a dense body whose beasts are raised while the page draws: `createFrameBeasts` packs what comes
+ * to it unpacked in one go.
+ * @template {{ stand: import('three').BufferGeometry, walk: import('three').BufferGeometry[] }} T
+ * @param {T} level - What `bakeStrideFrames` gave, or a whole level.
+ * @param {() => Promise<void>} breathe - Awaited between two poses.
+ * @returns {Promise<T & { table: import('../../motion/pose-table.js').PoseTable }>} The same with its `table`.
+ * @example
+ * ```js
+ * import { BoxGeometry } from 'three';
+ * import { packFrames } from 'roamwright/rendering/animals/frame-beasts.js';
+ * import { nextFrame } from 'roamwright/runtime/frames/frame-yield.js';
+ *
+ * const beast = new BoxGeometry(1, 1, 2);
+ * const { table } = await packFrames({ stand: beast, walk: [beast.clone()] }, nextFrame);
+ * ```
+ */
+export const packFrames = async (level, breathe) => ({ ...level, table: await inBreaths(packPoseWork(posesOf(level)), breathe) });
+
+/**
  * One level of detail of a frame-baked beast.
  * @typedef {object} FrameBeastLevel
  * @property {import('three').BufferGeometry} stand - The beast standing.
  * @property {import('three').BufferGeometry[]} walk - The moments of its stride, evenly round it; empty for one that does not walk.
  * @property {number} stride - Metres one stride covers at size 1.
+ * @property {import('../../motion/pose-table.js').PoseTable} [table] - Its poses packed beforehand (`packFrames`).
  * @property {number} [from=0] - Metres past which this level is drawn.
  * @property {number | (() => number)} [most] - How many it draws at most.
  * @property {import('three').Material | (() => import('three').Material)} [material] - Its own material; the host's without one.

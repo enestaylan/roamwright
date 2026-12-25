@@ -7,14 +7,17 @@
 import { book, bookRow, openBook, papers, scroll } from './book-parts.js';
 import { heapedCloth, rug, tableCloth } from './cloth-parts.js';
 import { sack } from './sacking.js';
+import { openSatchel } from './satchel-part.js';
 import { FITTED } from './craft.js';
-import { counters, pitBoard } from './game-parts.js';
+import { card, cardSpill, counters, pitBoard } from './game-parts.js';
 import { fish, roastFowl, slicedMeat } from './meal-parts.js';
+import { barbedSpine } from './skeleton-parts.js';
 import { candle, cheese, firewood, loaf } from './small-parts.js';
 import { clayTablet, rodBundle } from './writing-parts.js';
 import { spread } from './spread.js';
 import { CANDLE_FLAME, VESSELS } from './vessel-kinds.js';
 import { roundFood } from './round-food.js';
+import { clothDoll, ragBeast } from './toy-parts.js';
 import { STREET } from './street-kinds.js';
 
 /** @type {Object<string, { title: string, usual?: object, recipe: object }>} What lies about on a table or a shelf. */
@@ -42,6 +45,12 @@ export const SMALL = {
   fish: { title: 'Fish', recipe: { fish: { part: fish } } },
   roastFowl: { title: 'Roast fowl', recipe: { fowl: { part: roastFowl } } },
   slicedMeat: { title: 'Sliced meat', recipe: { slices: { part: slicedMeat } } },
+  fishSpine: { title: 'Fish spine', recipe: { spine: { part: barbedSpine } } },
+  satchel: { title: 'Open satchel', recipe: { bag: { part: openSatchel } } },
+  card: { title: 'Card', recipe: { card: { part: card } } },
+  cardSpill: { title: 'Spilled cards', recipe: { cards: { part: cardSpill } } },
+  doll: { title: 'Doll', recipe: { doll: { part: clothDoll } } },
+  ragBeast: { title: 'Beast of rags', recipe: { beast: { part: ragBeast } } },
   apple: STREET.apple,
   onion: { title: 'Onion', usual: { wide: 0.07, high: 0.07, color: 0xa87a3c }, recipe: { fruit: { part: roundFood, hollow: 0 } } },
   roll: {

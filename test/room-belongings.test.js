@@ -35,6 +35,13 @@ test('a coverlet rises over the body and lies on the bed beside it', () => {
   );
 });
 
+test('every corner of a dropped cloth says which way it looks, its middle too', () => {
+  const { R } = built(room => furnish(room, 'droppedCloth', { seed: 1 })),
+    { normal } = R.B.cloth.parts(false);
+  assert.ok(normal.length);
+  for (let i = 0; i < normal.length; i += 3) assert.ok(Math.hypot(normal[i], normal[i + 1], normal[i + 2]) > 0.9, `corner ${i / 3}`);
+});
+
 test('a dropped garment is highest inside its hem and differs by its seed', () => {
   const one = built(R => furnish(R, 'droppedCloth', { seed: 1 })).all,
     two = built(R => furnish(R, 'droppedCloth', { seed: 2 })).all;

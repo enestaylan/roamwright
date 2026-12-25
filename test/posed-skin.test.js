@@ -2,11 +2,12 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
 import { MIX_SLOTS } from '../motion/pose-mix.js';
-import { bakeStrideFrames, createFrameBeasts, posedSkinGeometry } from '../index.js';
+import { bakeStrideFrames, createFrameBeasts, packFrames, posedSkinGeometry, posedSkinWork } from '../index.js';
+import { packPoseTable } from '../motion/pose-table.js';
 
 // A two-bone stalk: a box from the ground to 2 m, its upper half weighted to a bone that bends at 1 m.
-function stalk() {
-  const geometry = new THREE.BoxGeometry(0.2, 2, 0.2, 1, 4, 1).translate(0, 1, 0),
+function stalk(rows = 4) {
+  const geometry = new THREE.BoxGeometry(0.2, 2, 0.2, 1, rows, 1).translate(0, 1, 0),
     position = geometry.attributes.position,
     index = new Uint16Array(position.count * 4),
     weight = new Float32Array(position.count * 4);
@@ -47,6 +48,31 @@ test('a skinned mesh bakes to where its bones leave it, sharing its other attrib
   assert.ok(Math.abs(normal.length() - 1) < 1e-5);
 });
 
+test('a dense skin is posed in short steps, into what it is posed into in one go, whatever its bones do meanwhile', async () => {
+  const { mesh, knee } = stalk(900),
+    { count } = mesh.geometry.attributes.position;
+  knee.rotation.z = 1;
+  mesh.updateMatrixWorld(true);
+  const { position, normal } = posedSkinGeometry(mesh).attributes,
+    work = posedSkinWork(mesh);
+  let steps = 1,
+    step = work.next();
+  for (; !step.done; step = work.next()) {
+    steps++;
+    knee.rotation.z += 0.3;
+    mesh.updateMatrixWorld(true);
+    mesh.skeleton.update();
+  }
+  assert.equal(steps, Math.ceil(count / 2048));
+  assert.ok(steps > 2, 'the skin is a dense one');
+  assert.deepEqual(step.value.attributes.position.array, position.array);
+  assert.deepEqual(step.value.attributes.normal.array, normal.array);
+  // and a stride of it gives frames back within each moment
+  let breaths = 0;
+  await bakeStrideFrames({ mesh, root: mesh, moments: 2, breathe: async () => breaths++, pose: () => {} });
+  assert.equal(breaths, 3 * steps);
+});
+
 test('a stride bakes to a stance and its moments, a frame given back after each', async () => {
   const { mesh, knee } = stalk();
   let breaths = 0;
@@ -61,6 +87,27 @@ test('a stride bakes to a stance and its moments, a frame given back after each'
   assert.equal(breaths, 5);
   assert.ok(Math.abs(top(frames.stand).max.y - 2) < 1e-5);
   assert.ok(top(frames.walk[1]).max.y < 1.2);
+});
+
+test('the frames of a beast are packed a pose at a time, into what they are packed into in one go', async () => {
+  const { mesh, knee } = stalk(),
+    frames = await bakeStrideFrames({ mesh, root: mesh, moments: 5, pose: (phase, moving) => (knee.rotation.z = moving ? phase : 0) }),
+    poses = [frames.stand, ...frames.walk].map(({ attributes: { position, normal } }) => ({
+      position: position.array,
+      normal: normal.array,
+    }));
+  let breaths = 0;
+  const packed = await packFrames({ ...frames, stride: 2 }, async () => breaths++);
+  assert.equal(breaths, 2 * poses.length, 'once each to find how far they reach, once each to pack them');
+  assert.deepEqual(packed.table, packPoseTable(poses));
+  assert.equal(packed.stride, 2);
+  // and the beasts are drawn from that table
+  const group = new THREE.Group(),
+    camera = { position: { x: 0, z: 0 } };
+  createFrameBeasts({ camera, material: () => new THREE.MeshStandardMaterial(), levels: [packed] })(group, 1);
+  const shader = { uniforms: {}, vertexShader: 'void main() {', fragmentShader: '' };
+  group.children[0].material.onBeforeCompile(shader, null);
+  assert.equal(shader.uniforms.poseTable.value.image.data, packed.table.data);
 });
 
 test('frame beasts draw each beast at its level and moment, as instances', async () => {

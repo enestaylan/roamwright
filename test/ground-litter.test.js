@@ -100,3 +100,15 @@ test('a potsherd is a metre wide, curved, thicker at the lip, and another by its
   assert.notDeepEqual(other.attributes.position.array, wall.attributes.position.array);
   assert.deepEqual(potsherd().attributes.position.array, wall.attributes.position.array);
 });
+
+test('a bare foot leaves its toes, the great one on the inner side of each', () => {
+  const at = [],
+    sink = { add: (shape, color, matrix) => at.push([matrix.elements[12], matrix.elements[14]]) },
+    steps = layFootprints(sink, { shape: null, line: [[0, 0], [0, 7]], ground: () => 0, wander: 0, apart: 0.3, bare: true }); // prettier-ignore
+  assert.equal(at.length, steps * 8);
+  for (let i = 0; i < steps; i++) {
+    const [heel, , , great, , , , small] = at.slice(i * 8);
+    assert.ok(Math.abs(great[0]) < Math.abs(small[0]), 'the great toe lies nearer the middle of the way');
+    assert.ok(great[1] > heel[1], 'ahead of the heel');
+  }
+});

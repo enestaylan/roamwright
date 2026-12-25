@@ -1,0 +1,53 @@
+/**
+ * The two materials of what is not dull: one that takes the light as metal, polished stone or something wet does, by the name of its look, and one that no
+ * light changes, for coals, a light in ice, or a shadow that goes by itself. Both take the colours of the builders' corners.
+ *
+ * ```js
+ * import { createShinyMaterial, createUnlitMaterial } from 'roamwright/rendering/materials/bright-materials.js';
+ *
+ * const coins = createShinyMaterial('struck'),
+ *   embers = createUnlitMaterial(),
+ *   shadow = createUnlitMaterial({ opacity: 0.24 });
+ * ```
+ *
+ * @level part
+ * @need coins, blades, crowns, polished stone, coals
+ * @module
+ */
+import { MeshBasicMaterial, MeshStandardMaterial } from 'three';
+import { nearestWord } from '../../runtime/kinds/nearest-word.js';
+
+/** How much of a metal each look is, and how rough: struck coin, a blade in use, polished stone, what is wet. */
+export const LOOKS = Object.freeze({
+  struck: { metalness: 0.72, roughness: 0.36 },
+  blade: { metalness: 0.25, roughness: 0.45 },
+  polished: { metalness: 0.21, roughness: 0.18 },
+  wet: { metalness: 0.52, roughness: 0.2 },
+});
+
+/**
+ * Makes one that shines.
+ * @param {string} [look='struck'] One of {@link LOOKS}.
+ * @param {object} [o]
+ * @param {number} [o.color] sRGB, for a mesh with no colours at its corners; they are read, if it is not said.
+ * @param {number} [o.glow] sRGB: what little light it gives back in the dark.
+ * @returns {MeshStandardMaterial}
+ */
+export function createShinyMaterial(look = 'struck', { color, glow } = {}) {
+  if (!Object.hasOwn(LOOKS, look)) throw new Error(`No look "${look}". Did you mean "${nearestWord(look, Object.keys(LOOKS))}"?`);
+  const own = color === undefined ? { vertexColors: true } : { color };
+  if (glow !== undefined) own.emissive = glow;
+  return new MeshStandardMaterial({ ...LOOKS[look], ...own });
+}
+
+/**
+ * Makes one that no light changes.
+ * @param {object} [o]
+ * @param {number} [o.color] sRGB, for a mesh with no colours at its corners; they are read, if it is not said.
+ * @param {number} [o.opacity] Under 1 it lets through what is behind it, and writes no depth. Nought too, for what fades in.
+ * @returns {MeshBasicMaterial}
+ */
+export function createUnlitMaterial({ color, opacity = 1 } = {}) {
+  const own = color === undefined ? { vertexColors: true } : { color };
+  return new MeshBasicMaterial(opacity < 1 ? { ...own, opacity, transparent: true, depthWrite: false } : own);
+}

@@ -37,6 +37,8 @@ import { TAU, clamp, lerp } from '../../math/numbers/scalar.js';
  *   Along a line, `out` is away from the line.
  * @property {number} [strays=0.1] Radians a look or a step strays from what was said.
  * @property {number} [up] Metres over the ground, as a row of `standThings` has it; sunk, where it is under nought.
+ * @property {(x: number, z: number) => number} [over] What lies on the ground there, metres from the set's origin: how high over the ground each is
+ *   put, `up` with it, on the side of a bank for one (`rowsHeight` of `earth-forms.js`).
  * @property {[number, number]} [stops]
  * @property {boolean} [onGround]
  * @property {object} [told] What each is told.
@@ -66,6 +68,8 @@ export function strewnRows({
   along,
   faces = 'any',
   strays = 0.1,
+  up = 0,
+  over,
   told,
   between = {},
   among = {},
@@ -90,7 +94,14 @@ export function strewnRows({
     const yaw = looks + (faces === 'any' ? 0 : (chance() - 0.5) * 2 * strays),
       at = { x: x + place.x, z: z + place.z };
     if (keeps(at.x, at.z) && !clear.some(way => fromLine(way.line, place) < way.wide / 2))
-      rows.push({ ...row, kind: kinds[i % kinds.length], ...at, yaw, told: own });
+      rows.push({
+        ...row,
+        ...((up || over) && { up: up + (over?.(at.x, at.z) ?? 0) }),
+        kind: kinds[i % kinds.length],
+        ...at,
+        yaw,
+        told: own,
+      });
   }
   return rows;
 }

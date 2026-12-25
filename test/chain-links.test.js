@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { ShaderLib, Vector3 } from 'three';
-import { chainLinks, ironRing, linkShape, ringAt } from '../geometry/chain-links.js';
+import { chainAlong, chainLinks, ironRing, linkedChain, linkShape, ringAt } from '../geometry/chain-links.js';
 import { createUnitShapes } from '../geometry/primitives.js';
 import { createHouseKit } from '../geometry/towns/house-kit.js';
 import { createFaintMaterial } from '../rendering/materials/faint-material.js';
@@ -44,4 +44,17 @@ test('what is barely there lets through what is behind it, and its shader thins 
   assert.match(shader.vertexShader, /vFaintUp = /);
   assert.match(shader.fragmentShader, /diffuseColor\.a \*= smoothstep/);
   assert.notEqual(createFaintMaterial().customProgramCacheKey(), material.customProgramCacheKey());
+});
+
+test('a chain runs over the points it is told, link after link, and is a part of a recipe too', () => {
+  const line = [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 0, 0]], // prettier-ignore
+    links = chainAlong(line, { pitch: 0.05 }),
+    gaps = links.slice(1).map((link, i) => middle(link).distanceTo(middle(links[i])));
+  assert.equal(links.length, Math.round((2 + Math.SQRT2) / 0.05));
+  assert.ok(Math.max(...gaps) < 0.06 && middle(links[0]).x < 0.03);
+  const houses = createHouseKit({ shapes: createUnitShapes() }),
+    kit = houses.kitNew();
+  linkedChain(houses.site(kit, {}), { line, pitch: 0.05, wide: 0.02, pair: true });
+  const xs = kit.trim.p.filter((_, i) => i % 3 === 0);
+  assert.ok(Math.abs(Math.min(...xs) + Math.max(...xs)) < 1e-6, 'and has its mirror');
 });

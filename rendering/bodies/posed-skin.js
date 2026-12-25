@@ -7,6 +7,7 @@
 
 import * as THREE from 'three';
 import { releaseArray } from '../../geometry/builder.js';
+import { atOnce, inBreaths } from '../../runtime/frames/in-steps.js';
 
 const _blend = new THREE.Matrix4(),
   _skin = new THREE.Matrix4(),
@@ -14,7 +15,8 @@ const _blend = new THREE.Matrix4(),
   _normalMatrix = new THREE.Matrix3(),
   _p = new THREE.Vector3(),
   _n = new THREE.Vector3(),
-  SKINNING = new Set(['skinIndex', 'skinWeight']);
+  SKINNING = new Set(['skinIndex', 'skinWeight']),
+  POINTS = 2048; // posed in one step: about a millisecond's work
 
 /**
  * The geometry of a skinned mesh in its present pose: each vertex moved by its bones' blended matrices, in the mesh's own
@@ -26,7 +28,15 @@ const _blend = new THREE.Matrix4(),
  * @param {THREE.SkinnedMesh} mesh - The skinned mesh, bound (`mesh.bind`) to its skeleton.
  * @returns {THREE.BufferGeometry} Plain geometry of position, normal and the mesh's other attributes, without skin weights.
  */
-export function posedSkinGeometry(mesh) {
+export const posedSkinGeometry = mesh => atOnce(posedSkinWork(mesh));
+
+/**
+ * The same as work in steps (runtime/frames/in-steps.js), one for each two thousand points: a moment of a dense skin, posed in one go while the page
+ * draws, would hold a frame. The pose is the one at its first step, whatever is done with the bones between two of them.
+ * @param {THREE.SkinnedMesh} mesh - As `posedSkinGeometry` takes it.
+ * @returns {Generator<void, THREE.BufferGeometry>}
+ */
+export function* posedSkinWork(mesh) {
   const source = mesh.geometry,
     position = source.attributes.position,
     normal = source.attributes.normal,
@@ -36,8 +46,9 @@ export function posedSkinGeometry(mesh) {
     positions = new Float32Array(count * 3),
     normals = normal ? new Float32Array(count * 3) : null;
   mesh.skeleton.update();
-  const boneMatrices = mesh.skeleton.boneMatrices;
+  const boneMatrices = mesh.skeleton.boneMatrices.slice();
   for (let i = 0; i < count; i++) {
+    if (i && i % POINTS === 0) yield;
     const blend = _blend.elements;
     blend.fill(0);
     for (let k = 0; k < 4; k++) {
@@ -74,27 +85,28 @@ export function posedSkinGeometry(mesh) {
 /**
  * A skinned creature's stance and the moments of one stride, baked as plain geometries (`posedSkinGeometry`) for
  * `createFrameBeasts`. `pose(phase, moving)` sets the creature's bones: `moving` false for the stance, true for the walk at
- * `phase` (0 to 1 round one full stride). The figure's root is updated after each pose. `breathe` is awaited after each bake,
- * so a dense skin's moments can be baked a frame at a time while a set is raised.
+ * `phase` (0 to 1 round one full stride). The figure's root is updated after each pose. `breathe` is awaited after each bake and,
+ * in a dense skin, within each (`posedSkinWork`), so that a set can be raised while the page draws: give it a breather that lets a frame go only
+ * when it is due (`createBreather`, runtime/loading/lazy-sets.js).
  * @param {object} options
  * @param {THREE.SkinnedMesh} options.mesh - The skin to bake (a far or remote skin, bound to the figure's bones).
  * @param {THREE.Object3D} options.root - The figure's root, updated before each bake.
  * @param {(phase: number, moving: boolean) => void} options.pose - Sets the bones for a moment of the stride, or the stance.
  * @param {number} [options.moments=8] - Moments baked round one stride.
- * @param {() => Promise<void>} [options.breathe] - Gives a frame back between bakes.
+ * @param {() => Promise<void>} [options.breathe] - Gives a frame back between two steps.
  * @returns {Promise<{ stand: THREE.BufferGeometry, walk: THREE.BufferGeometry[] }>}
  */
 export async function bakeStrideFrames({ mesh, root, pose, moments = 8, breathe = async () => {} }) {
   const bake = (phase, moving) => {
     pose(phase, moving);
     root.updateMatrixWorld(true);
-    return posedSkinGeometry(mesh);
+    return inBreaths(posedSkinWork(mesh), breathe);
   };
-  const stand = bake(0, false),
+  const stand = await bake(0, false),
     walk = [];
   await breathe();
   for (let k = 0; k < moments; k++) {
-    walk.push(bake(k / moments, true));
+    walk.push(await bake(k / moments, true));
     await breathe();
   }
   return { stand, walk };

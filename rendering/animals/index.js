@@ -32,7 +32,7 @@ export { limbedFlier } from './limbed-flier.js';
 export { posedBeast, stillLimbed } from './limbed-still.js';
 export { createSaurianFigure } from './saurian-figure.js';
 export { SCALED_HIDE, restHide, scaledHide } from './scaled-hide.js';
-export { createFrameBeasts } from './frame-beasts.js';
+export { createFrameBeasts, packFrames } from './frame-beasts.js';
 export { herdArrays } from './animal-herd-cast.js';
 export { HORSE_HERD, createHerdRenderer, createHerdSkins, stockHerd } from './crowd-herd.js';
 export { HERD_RUN_DRAW_DEFAULTS, bindRunLook, createHerdRunRenderer } from './herd-run.js';

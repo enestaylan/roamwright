@@ -14,7 +14,8 @@ import { clamp, lerp } from '../math/numbers/scalar.js';
 import { isSceneSeat, sceneSeat, stepMounts, stepWalksOn } from '../runtime/films/scene-script.js';
 import { createBodySpacing } from './body-spacing.js';
 import { createFigureContact } from './figure-contact.js';
-import { actOf, startAct } from './figure-acts.js';
+import { createActTable } from './act-table.js';
+import { actOf } from './figure-acts.js';
 import { createFeetForecast, createStageLog } from './gaze-forecast.js';
 import { FIGURE_POSES, LIE } from './figure-pose-table.js';
 import { sideToMount } from './figure-round-horse.js';
@@ -60,6 +61,7 @@ const turnTo = (x0, z0, x1, z1) => Math.atan2(x1 - x0, z1 - z0);
  *   prop that stands is and `propLegs` all a prop does (prop-forecast.js), of what was walked to already.
  */
 export function createSceneForecast({ ground, collide, heightAt, anchorAt = null, actors, locomotion = {}, combat = null }) {
+  const { startAct } = createActTable(locomotion.kinds);
   function open(event, opening) {
     const steps = [...(event.steps ?? [])].sort((a, b) => a[0] - b[0]);
     const lasts = Math.max(event.dur ?? 0, steps.length ? steps[steps.length - 1][0] : 0) + FORECAST_STEP;

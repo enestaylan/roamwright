@@ -15,6 +15,7 @@ import { armrests, backrest, cushion, legs, trestles } from './furniture-parts.j
 import { heldRail, panelling, shelving } from './shelf-parts.js';
 import { boardBox, ironBands, lid } from './box-parts.js';
 import { plankTop } from './plank-top.js';
+import { carryingPoles, underBlanket } from './stretcher-parts.js';
 import { ringSeat } from './ring-seat.js';
 import { roundFood } from './round-food.js';
 import { STREET } from './street-kinds.js';
@@ -206,5 +207,10 @@ export const FURNITURE = {
       bedding: { part: bedding, on: 'sling.beds', ...LAID, thick: 0.03 },
     },
   },
+  stretcher: { title: 'Stretcher', recipe: { poles: { part: carryingPoles }, sling: { part: sling, on: 'poles.slung', ...LAID } } },
   bedroll: { title: 'Bedroll', recipe: { roll: { part: bedroll } } },
+};
+FURNITURE.laidStretcher = {
+  title: 'Stretcher with somebody on it',
+  recipe: { ...FURNITURE.stretcher.recipe, body: { part: underBlanket, on: 'sling.beds' } },
 };

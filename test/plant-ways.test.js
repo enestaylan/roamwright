@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Vector3 } from 'three';
-import { bedPlant, climbing, gardenTree, hangDown, hedgeAlong, ivyUp, mulberry32, onLeaves } from '../index.js';
+import { bedPlant, climbing, gardenTree, hangDown, hedgeAlong, ivyUp, mulberry32, onLeaves, vinesOver } from '../index.js';
 
 // What a way of planting puts in a list, as [name, x, y, z] of each plant.
 const planted = plantWith => {
@@ -24,6 +24,24 @@ test('ivy climbs a wall as high as it is told, and a creeper hangs as far', () =
   assert.ok(ivy.length === 3 && ivy[0][2] < 1 && ivy.at(-1)[2] < 6);
   const hung = planted(plant => hangDown(plant, [0, 4, 0], 0, 3));
   assert.ok(hung.length >= 3 && hung[0][2] === 4 && hung.at(-1)[2] > 1);
+});
+
+test('creepers lattice both faces of a wall, off it by half its thickness, from its foot and from its top', () => {
+  const stood = planted(plant => vinesOver(plant, [0, 0], [0, 12], { ground: () => 2, high: 3, thick: 0.8, seed: 5 }));
+  assert.ok(stood.length > 60 && new Set(stood.map(([name]) => name)).size === 2);
+  for (const side of [-1, 1])
+    assert.ok(
+      stood.some(([, x]) => x * side > 0.35),
+      'on both faces',
+    );
+  for (const [name, x, y, z] of stood) {
+    assert.ok(Math.abs(x) > 0.2 && Math.abs(x) < 0.85 && z > -1 && z < 13, `${name} ${x} ${z}`);
+    assert.ok(y > 1.9 && y < 5.1);
+  }
+  assert.deepEqual(
+    planted(plant => vinesOver(plant, [0, 0], [6, 0], { ground: () => 0, high: 3, climb: 0, hang: 0 })),
+    [],
+  );
 });
 
 test('a bush of a bed has its flowers over it, where it has any', () => {

@@ -9,6 +9,7 @@ import { curtainRod, pegs } from '../geometry/props/hanging-parts.js';
 import { sward } from '../geometry/props/ground-parts.js';
 import { leafClump } from '../geometry/props/leaf-parts.js';
 import { hangingRope } from '../geometry/props/rope-parts.js';
+import { tassel } from '../geometry/props/tassel-parts.js';
 import { stoneHearth, trunk } from '../geometry/props/hearth-parts.js';
 import { THINGS, buildThing } from '../geometry/props/thing-kinds.js';
 import { startRoom } from '../geometry/rooms/room-frame.js';
@@ -56,7 +57,7 @@ const BEDDED = [stoneHearth, trunk],
       0,
       ...Object.values(recipe).map(({ part, sunk, founded }) => sunk ?? founded ?? (part.takes.founded ?? part.takes.sunk)?.[0] ?? 0),
     ),
-  HUNG = [curtainRod, hangingRope, pegs], // these hang from the origin
+  HUNG = [curtainRod, hangingRope, pegs, tassel], // these hang from the origin
   bedded = ({ recipe }) =>
     Object.values(recipe).some(({ part }) => 'sunk' in part.takes || 'founded' in part.takes || BEDDED.includes(part));
 

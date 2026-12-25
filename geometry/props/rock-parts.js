@@ -4,6 +4,7 @@
  *
  * ```js
  * const { top } = stone(into, { wide: 1.6, high: 0.9, made: 'boulder', stone: 0x7c776d });
+ * stone(into, { wide: 2.4, high: 6, deep: 2.2, made: 'block', wear: 0.5, relief: 0.08 }); // a standing stone, eaten by the weather
  * stones(into, { wide: 12, deep: 5, count: 80, groundAt });
  * ```
  *
@@ -20,10 +21,13 @@ import { C, TRS } from '../primitives.js';
 import { STONE_KINDS, stoneBody } from '../stone-body.js';
 import { enterStone } from '../stone-family.js';
 import { gravelStone, stoneShape } from '../stones.js';
+import { weatheredBody } from '../weathered-body.js';
 import { standAt, within } from './craft.js';
 
 const STONE = 0x8a8173,
   PLAINER = [{}, { chips: 1, stepped: 0 }, { chips: 0, stepped: 0, breaks: 4, skin: 4 }], // near, across a clearing, far
+  FINENESS = [11, 6, 2], // of a stone with relief, likewise
+  ROUND = 2.4, // how square a stone with relief is when it is worn quite round
   GRAVEL = 0.22, // metres: a strewn stone smaller than this is a piece of gravel
   BARS = 0.55, // metres: one larger than this is walked round
   FAMILIES = 5,
@@ -55,6 +59,8 @@ export const stone = definePart(
     made: ['boulder'],
     sunk: [0.12, 0, 0.9], // the share of it that is in the ground
     wear: [null, 0, 1], // how round its edges are; as its kind's, if not said
+    relief: [0, 0, 0.3], // how deep the weather has eaten hollows into its faces, a share of its least breadth: for one of many metres, whose breaks
+    // would be flat walls. At 0 it is a cut stone, with its breaks and chips
     lean: [0, -1.2, 1.2, 'radians'], // towards its front
     soil: [0.25, 0, 1], // how far the ground has browned its foot
     stone: [STONE],
@@ -63,25 +69,26 @@ export const stone = definePart(
     mossy: [0.5, 0, 1], // how much of its upper side that has taken
   },
   (into, own) => {
-    const { wide, made, sunk, lean, soil, mottled, mossy, detail, seed } = own,
+    const { wide, made, sunk, lean, soil, relief, mottled, mossy, detail, seed } = own,
       kind = kindOfStone(made),
       over = own.high ?? (wide * kind.high) / kind.long,
       deep = own.deep ?? (wide * kind.deep) / kind.long,
       whole = over / (1 - sunk),
       size = Math.max(wide, whole, deep),
       chance = mulberry32(seed),
-      { position, normal, color } = stoneBody(chance, {
-        ...kind,
-        ...PLAINER[detail],
-        ...(detail && kind.skin > 10 ? { skin: Math.round(kind.skin / (1 + detail * 2)) } : null),
-        ...(detail > 1 ? { breaks: Math.min(4, kind.breaks) } : null),
-        ...(own.wear === null ? null : { wear: own.wear }),
-        long: wide / size,
-        high: whole / size,
-        deep: deep / size,
-        foot: -whole / size / 2,
-        soil,
-      }),
+      wear = own.wear ?? kind.wear,
+      sizes = { long: wide / size, high: whole / size, deep: deep / size, soil },
+      { position, normal, color } = relief
+        ? weatheredBody(chance, { ...sizes, square: lerp(kind.square, ROUND, wear), relief, fineness: FINENESS[detail] })
+        : stoneBody(chance, {
+            ...kind,
+            ...PLAINER[detail],
+            ...(detail && kind.skin > 10 ? { skin: Math.round(kind.skin / (1 + detail * 2)) } : null),
+            ...(detail > 1 ? { breaks: Math.min(4, kind.breaks) } : null),
+            ...sizes,
+            wear,
+            foot: -whole / size / 2,
+          }),
       shape = new THREE.BufferGeometry();
     if (own.moss !== null) grown({ position, normal, color }, C(own.moss), C(own.stone), mossy);
     for (const [name, values] of Object.entries({ position, normal, color }))

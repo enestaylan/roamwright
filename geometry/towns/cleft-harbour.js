@@ -83,15 +83,8 @@ export const CLEFT_HARBOUR_DEFAULTS = Object.freeze({
 
 const DRESSED = 0.5; // the least cosine of a crease the faces keep sharp: the worked ledges' corners read, the rock's breaks soften
 const DEEP = 1.5; // metres the faces run on below the bed, so no gap shows at their foot
-const CELL_MIDDLES = [
-  [0, 1],
-  [1, 2],
-  [2, 3],
-  [3, 0],
-  [0, 2],
-  [1, 3],
-]; // the corners of a sheet's cell whose middles are held against the ground
 const APRON_BAND = 3; // metres across a band of the apron behind the causeway
+const CLEARED_EVERY = 0.5; // metres between the places where the apron is held against the ground: less than what is seen of a corner of it
 const RELIEF_EASE = 0.6; // how quickly the faces' breaking grows from the ledge and the rim toward the face's middle
 
 let sharedRing = null;
@@ -341,8 +334,13 @@ export function buildCleftHarbour(
       rows.push(row);
       tones.push(row.map((_, i) => dim(stoneTone, 0.9 + 0.1 * noise(i * 0.31, k * 0.7, 819))));
     }
+    const back = rows[0].map(point => [...point]);
     clearGround(rows, proud);
     creasedSheet(stone, rows, tones, { crease: 0.5 });
+    // where it has to begin over the causeway's back, a kerb stands between the two
+    for (let i = 0; i < to - from; i++)
+      if (rows[0][i][1] + rows[0][i + 1][1] > back[i][1] + back[i + 1][1])
+        creasedSheet(stone, [back.slice(i, i + 2), rows[0].slice(i, i + 2)], [tones[0].slice(i, i + 2), tones[0].slice(i, i + 2)]);
     for (let k = 0; k < bands; k++)
       for (let i = 0; i < to - from; i++) {
         const corners = [rows[k][i], rows[k][i + 1], rows[k + 1][i], rows[k + 1][i + 1]],
@@ -360,27 +358,38 @@ export function buildCleftHarbour(
       }
   }
 
-  // Lifts a sheet's cells that a ridge of the drawn ground would come through between their corners: the corners rise by as much
-  // as the ground stands over the cell's middle and the middles of its sides. The outer edge stays let into the ground.
+  // Lifts a sheet's cells that the drawn ground would come through anywhere: the ground's own triangles are larger than the cells and lie
+  // across them, so a corner or a ridge of it comes up between a cell's corners as well as at them. A cell's corners rise together by as much as
+  // the ground stands over its two triangles at worst. The outer edge stays let into the ground.
   function clearGround(rows, over) {
     const lifts = rows.map(row => new Float64Array(row.length));
     for (let k = 0; k + 1 < rows.length; k++)
       for (let i = 0; i + 1 < rows[k].length; i++) {
-        const corners = [
-          [k, i],
-          [k, i + 1],
-          [k + 1, i + 1],
-          [k + 1, i],
-        ];
-        let lift = 0;
-        for (const [a, b] of CELL_MIDDLES) {
-          const p = rows[corners[a][0]][corners[a][1]],
-            q = rows[corners[b][0]][corners[b][1]];
-          lift = Math.max(lift, ground((p[0] + q[0]) / 2, -(p[2] + q[2]) / 2) + over - (p[1] + q[1]) / 2);
-        }
-        for (const [row, column] of corners) if (row && row < rows.length - 1) lifts[row][column] = Math.max(lifts[row][column], lift);
+        const lift = groundOver(rows[k][i], rows[k][i + 1], rows[k + 1][i + 1], rows[k + 1][i]) + over;
+        if (lift <= 0) continue;
+        for (const row of [k, k + 1])
+          for (const column of [i, i + 1]) if (row < rows.length - 1) lifts[row][column] = Math.max(lifts[row][column], lift);
       }
     rows.forEach((row, k) => row.forEach((point, i) => (point[1] += lifts[k][i])));
+  }
+
+  // How far the ground stands at most over a sheet's cell, metres, negative where it lies under all of it. The cell's corners in turn round it;
+  // it is drawn as two triangles on either side of the first corner's diagonal (creased-sheet.js).
+  function groundOver(first, second, third, fourth) {
+    const wide = Math.max(Math.hypot(second[0] - first[0], second[2] - first[2]), Math.hypot(third[0] - fourth[0], third[2] - fourth[2])),
+      deep = Math.max(Math.hypot(fourth[0] - first[0], fourth[2] - first[2]), Math.hypot(third[0] - second[0], third[2] - second[2])),
+      count = Math.max(1, Math.ceil(Math.max(wide, deep) / CLEARED_EVERY));
+    let most = -Infinity;
+    for (let a = 0; a <= count; a++)
+      for (let b = 0; b <= count; b++) {
+        const across = a / count,
+          down = b / count,
+          [side, near] = across >= down ? [second, across - down] : [fourth, down - across],
+          far = Math.min(across, down),
+          at = axis => first[axis] * (1 - near - far) + side[axis] * near + third[axis] * far;
+        most = Math.max(most, ground(at(0), -at(2)) - at(1));
+      }
+    return most;
   }
 
   // The stairs cut down the faces from the causeway to the ledge, one about every `stairStep` metres along each side and none

@@ -1,23 +1,26 @@
 /**
  * What games are played with, on a table, a doorstep or the ground beside a fire: a board with rows of cups, in which seeds or stones are
- * counted round, and the round counters that are won and lost.
+ * counted round, the round counters that are won and lost, and cards of wood or paper with a picture on them.
  *
  * ```js
  * const into = new GeometryBuilder();
  * const { cups, beside } = pitBoard(into, { wide: 0.7, cups: 6, sown: [4, 0, 3, 5, 1, 0] });
  * counters(into, { at: beside.at, count: 6 }); // what one has won
+ * card(into, { at: beside.at, border: 0.08, face: 0x4b4d50, lines: [[[-0.6, 0.9], [-0.6, -0.4], [0.6, -0.4], [0.6, 0.9]]], ink: 0xd8d2c0 }); // a gate on it
  * console.log(cups.length); // 12: where each cup is, for a hand to reach into
  * ```
  *
  * @level part
- * @need a board game with cups and stones, or a pile of counters or coins
+ * @need a board game with cups and stones, a pile of counters or coins, or a playing card with a picture on it
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU } from '../../math/numbers/scalar.js';
 import { definePart } from '../assemble.js';
-import { C } from '../primitives.js';
+import { C, TRS } from '../primitives.js';
 import { joinersBench, standAt, within } from './craft.js';
+import { writeShared } from './shared-corners.js';
+import { flatPiece } from './timber.js';
 import { WOODEN } from './plank-top.js';
 import { hollow, sidesFor, turned } from './turned.js';
 
@@ -148,5 +151,105 @@ export const counters = definePart(
       top = [x, up + thick, z];
     }
     return { top: standAt(own, top, wide, wide) };
+  },
+);
+
+/**
+ * A card or a small painted board, lying: a face in its border, and on it a picture in `lines`, each a row of points, `[across, along]` from -1 to
+ * 1 within the border. It has rounded corners and lies along z, its top edge to -z. Joint: `top`.
+ */
+export const card = definePart(
+  'card',
+  {
+    wide: [0.068, 0.01, 3, 'm'],
+    deep: [0.108, 0.01, 4, 'm'],
+    thick: [0.005, 0.0003, 0.3, 'm'],
+    border: [0, 0, 0.45], // how broad, a share of its breadth
+    face: [null], // within the border; as the card, if not said
+    lines: [[]],
+    line: [0.05, 0.003, 0.6], // how broad each is, a share of the card's breadth
+    ink: [0x4a3826],
+    worn: [0.12, 0, 0.6], // how far one card's tone may be from another's
+    color: [0xc9b088],
+  },
+  (into, own) => {
+    const { wide, deep, thick, border, face, lines, line, ink, worn, detail, seed } = own,
+      tone = 1 + (mulberry32(seed)() - 0.5) * 2 * worn,
+      [hx, hz] = [wide / 2, deep / 2],
+      edge = border * wide,
+      OVER = Math.min(0.0004, thick * 0.1), // each layer lies so far over the one under it
+      corner = wide * 0.09,
+      rounded = inner => {
+        const [x, z] = [hx - inner, hz - inner];
+        if (detail) return [[x, z], [x, -z], [-x, -z], [-x, z]]; // prettier-ignore
+        const cut = corner;
+        return [[x - cut, z], [x, z - cut], [x, cut - z], [x - cut, -z], [cut - x, -z], [-x, cut - z], [-x, z - cut], [cut - x, z]]; // prettier-ignore
+      };
+    within(into, 'wood', own, builder => {
+      const flat = (outline, up, color) => {
+        const middle = [0, 1].map(k => outline.reduce((sum, corner) => sum + corner[k], 0) / outline.length),
+          corners = [middle, ...outline].map(([x, z]) => [x, up, z, 0, 1, 0, 1]);
+        writeShared(builder, corners, outline.flatMap((_, i) => [0, 1 + i, 1 + ((i + 1) % outline.length)]), color); // prettier-ignore
+      };
+      flatPiece(
+        builder,
+        rounded(0),
+        { low: 0, high: thick, ease: detail ? 0 : thick * 0.3 },
+        C(own.color).map(value => value * tone),
+      );
+      if (face !== null) flat(rounded(edge), thick + OVER, C(face));
+      if (detail > 1) return;
+      const half = (line * wide) / 2,
+        color = C(ink),
+        [ax, az] = [hx - edge, hz - edge];
+      for (const points of lines)
+        for (let i = 0; i + 1 < points.length; i++) {
+          // each stroke goes on by half its breadth, so that two meet in a corner
+          const [x0, z0, x1, z1] = [points[i][0] * ax, points[i][1] * az, points[i + 1][0] * ax, points[i + 1][1] * az],
+            long = Math.hypot(x1 - x0, z1 - z0) || 1,
+            [dx, dz] = [((x1 - x0) / long) * half, ((z1 - z0) / long) * half];
+          flat([[x1 + dx - dz, z1 + dz + dx], [x1 + dx + dz, z1 + dz - dx], [x0 - dx + dz, z0 - dz - dx], [x0 - dx - dz, z0 - dz + dx]], thick + 2 * OVER, color); // prettier-ignore
+        }
+    });
+    return { top: standAt(own, [0, thick, 0], wide, deep) };
+  },
+);
+
+/**
+ * Cards that have slid out of a bag or a hand over the ground, thick where they fell and thinner outward, one lying on another. They go out towards
+ * +z from the origin. Joint: `thick`, where they lie deepest.
+ */
+export const cardSpill = definePart(
+  'cardSpill',
+  {
+    count: [40, 1, 600],
+    reach: [1.1, 0.05, 20, 'm'], // how far the farthest slid
+    fan: [2, 0, 6.3, 'radians'], // how wide they went
+    heaped: [0.03, 0, 1, 'm'], // how high they lie where they fell
+    wide: [0.068, 0.01, 3, 'm'], // of one; `deep` and `thick` likewise
+    deep: [0.108, 0.01, 4, 'm'],
+    thick: [0.005, 0.0003, 0.3, 'm'],
+    marked: [0.12, 0, 1, 'share'], // of them that lie face up, with `lines` on them
+    lines: [[[[-0.6, -0.5], [0.1, 0.6], [0.6, -0.3]], [[-0.4, 0.2], [0.5, 0.35]]]], // prettier-ignore
+    ink: [0x4a3826],
+    colors: [[0xc9b088, 0xb99c70, 0xd4bf9a, 0xac8d62]],
+  },
+  (into, own) => {
+    const { count, reach, fan, heaped, wide, deep, thick, marked, lines, ink, colors, detail, seed } = own,
+      chance = mulberry32(seed);
+    within(into, 'wood', own, builder => {
+      for (let i = 0; i < count; i++) {
+        const far = chance() ** 1.4,
+          way = (chance() - 0.5) * fan,
+          lies = Math.floor(chance() * 1e6),
+          tips = () => (chance() - 0.5) * 0.16,
+          up = thick * 0.5 + heaped * (1 - far) + (i / count) * thick * 5;
+        card(builder, {
+          at: TRS(Math.sin(way) * far * reach, up, Math.cos(way) * far * reach, 1, 1, 1, chance() * TAU, tips(), tips()).clone(),
+          ...{ wide, deep, thick, detail, seed: lies, ink, color: colors[i % colors.length], lines: chance() < marked ? lines : [] },
+        });
+      }
+    });
+    return { thick: standAt(own, [0, heaped + thick * 5, 0], reach * 0.3) };
   },
 );

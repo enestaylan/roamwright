@@ -10,7 +10,7 @@ import { GB } from '../geometry/builder.js';
 import { createUnitShapes } from '../geometry/primitives.js';
 import { buildThing } from '../geometry/props/thing-kinds.js';
 import { standingGround } from '../geometry/standing-ground.js';
-import { windingBand } from '../geometry/towns/carved-parts.js';
+import { carvedCoil, windingBand } from '../geometry/towns/carved-parts.js';
 import { hungStrips } from '../geometry/towns/front-parts.js';
 import { KIT_KEYS } from '../geometry/towns/house-kit-frame.js';
 import { createHouseKit } from '../geometry/towns/house-kit.js';
@@ -191,6 +191,39 @@ test('a plank bridge rises from bank to bank on piles that reach the ground, and
   near(decks[0].y, 6, 'its deck');
   near(decks[0].s, 1, 'turned with it');
   near(decks[0].k, 0.1, 'and sloping');
+});
+
+test('a bridge may arch over with nothing under it, its rails on posts of their own', () => {
+  const { joints, corners } = built(into => plankBridge(into, { wide: 2, long: 16, rise: 3, piles: 0, rails: [1], posts: 9 }));
+  near(joints.ends[0].at.elements[13], 0, 'its end');
+  const [low, high] = span(corners, 1);
+  assert.ok(low > -1.2 && low < -0.3, `its foot at ${low}`);
+  assert.ok(high > 3.9 && high < 4.2, `its rail at ${high}`);
+  const { treads } = joints;
+  assert.ok(treads.length > 4 && treads[0].slope > 0.5 && treads.at(-1).slope < -0.5, 'one walks up it and down again');
+  near(Math.max(...treads.map(({ at }) => at.elements[13])), 3, 'to its middle', 0.1);
+});
+
+test('a stack of logs that burned is charred at one end only', () => {
+  const front = burnt => {
+    const kit = houses.kitNew();
+    logStack(houses.site(kit, { seed: 2 }), { long: 8, uneven: 0, count: 6, courses: 3, bearer: 0, burnt, bark: 0xffffff, char: 0 });
+    const { p, c } = kit.wood;
+    return [...c].flatMap((tone, i) => (i % 3 === 0 && tone < 0.1 ? [p[i]] : []));
+  };
+  assert.equal(front(0).length, 0);
+  const dark = front(1);
+  assert.ok(dark.length && Math.min(...dark) > 1.9 && Math.max(...dark) > 4, `${Math.min(...dark)}`);
+});
+
+test('a coil carved on a wall is as broad as it is told and stands out before it', () => {
+  const { corners, joints } = built(into => carvedCoil(into, { wide: 3, high: 2, turns: 2, thick: 0.4 }));
+  const [left, right] = span(corners, 0);
+  assert.ok(right - left > 2.8 && right - left < 3.05, `${right - left} m`);
+  assert.ok(span(corners, 1)[0] > -0.05 && span(corners, 1)[1] < 2.05);
+  near(joints.middle.at.elements[13], 1, 'its middle', 0.2);
+  const before = facing(into => carvedCoil(into, { wide: 3, rings: 0 }), 'stone').filter(([, , z]) => z > 0.1);
+  assert.ok(before.length && before.every(([, , , , , out]) => out > 0), 'its front looks out of the wall');
 });
 
 test('a house that has foundered leans over whole, about its own foot', () => {

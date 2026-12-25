@@ -186,13 +186,21 @@ export const holeMouth = definePart(
             z = -Math.sign(sin) * Math.abs(sin) ** power * reach(out, deep / 2);
           return [x, ground(x, z) + up * lip, z, color];
         }),
-      // what is dark in it lies a finger over the ground, well under its edge
-      middle = clamp(0.012 / lip, 0.05, 0.6),
+      // what is dark in it lies a finger over the ground, a wide one a little more, well under its edge, and follows the ground every pace
+      middle = clamp((0.012 + 0.01 * Math.max(0, wide - 3)) / lip, 0.05, 0.6),
+      paces = Math.max(1, Math.round(Math.min(wide, deep) / 2.4 / [1, 1.5, 3][detail])),
       bright = value => value / Math.max(...clay),
       shade = inside.reduce((sum, value) => sum + bright(value), 0) / clay.reduce((sum, value) => sum + bright(value), 0);
     within(into, 'clay', own, builder => {
       ringed(builder, [ring(4.5, -0.6, 0.92), ring(1.6, 0.75, 1.04), ring(0, 1, 0.98), ring(-1.5, middle, (1 + shade) / 2)], clay);
-      ringed(builder, [ring(-1.4, middle, 1), Array.from({ length: sides }, () => [0, ground(0, 0) + middle * lip, 0, 0.75])], inside);
+      const rim = ring(-1.4, middle, 1),
+        inward = Array.from({ length: paces }, (_, i) =>
+          rim.map(([x, , z]) => {
+            const share = 1 - (i + 1) / paces;
+            return [x * share, ground(x * share, z * share) + middle * lip, z * share, lerp(0.75, 1, share)];
+          }),
+        );
+      ringed(builder, [rim, ...inward], inside);
     });
     return {
       beside: [1, -1].map(side => standAt(own, [side * (wide / 2 + lip * 3), 0, 0], deep, wide, { turn: (side * Math.PI) / 2 })),

@@ -1,10 +1,11 @@
 /**
  * What lies about where nobody clears up, and what has stood too long: spoil tipped over a hollow, the wheel of a broken cart, stones laid for a
- * path, a street's cobbles, a mound of clay over a grave, a dead tree's limbs. Each is a part of a recipe, and those that lie on the ground follow it. Worker-safe.
+ * path or round a lawn, a street's cobbles, a mound of clay over a grave, a dead tree's limbs. Each is a part of a recipe, and those that lie on the
+ * ground follow it. Worker-safe.
  *
  * ```js
  * import { createHouseKit, createUnitShapes } from 'roamwright';
- * import { cartWheel, flagPath, graveMound, spoil } from 'roamwright/geometry/towns/rough-parts.js';
+ * import { cartWheel, flagPath, graveMound, kerbStones, spoil } from 'roamwright/geometry/towns/rough-parts.js';
  *
  * const houses = createHouseKit({ shapes: createUnitShapes() });
  * const into = houses.site(houses.kitNew(), { seed: 3 });
@@ -12,10 +13,11 @@
  * cartWheel(into, { aside: 2, up: 0.2, wide: 1.1, spokes: 9 });
  * flagPath(into, { points: [[0, 4], [1, 9], [4, 12]], wide: 1.6 });
  * graveMound(into, { ahead: -6, wide: 4.6, limb: 4 });
+ * kerbStones(into, { ahead: 20, points: [[-6, -4], [6, -4], [6, 4], [-6, 4]], gaps: [[0, -4, 2.4]] }); // round a lawn, a walk into it
  * ```
  *
  * @level part
- * @need a rubbish tip, a broken wheel, a path of flagstones, a street's cobbles or a burial mound beside a house
+ * @need a rubbish tip, a broken wheel, a path of flagstones, a kerb round a lawn, a street's cobbles or a burial mound beside a house
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';
@@ -31,6 +33,77 @@ import { shaded, stoneOf } from './stonework-parts.js';
 import { trodGround } from './yard-parts.js';
 
 const GOLDEN = 2.4; // radians from one thing thrown down to the next, so that no side of a tip stays bare
+
+/**
+ * A low kerb round a lawn, a bed or a yard, or along a path: lengths of dressed stone from point to point, left out where a way crosses it. Each
+ * length lies as high as the ground under its middle where it stands `onGround`.
+ */
+export const kerbStones = placedPart(
+  'kerbStones',
+  {
+    points: [
+      [
+        [-3, -2],
+        [3, -2],
+        [3, 2],
+        [-3, 2],
+      ],
+    ],
+    closed: [true], // whether the last point is joined to the first
+    gaps: [null], // where ways cross it: `[x, z, wide]`, each a round piece in which none is laid
+    long: [2.2, 0.1, 60, 'm'], // each length, about
+    wide: [0.24, 0.02, 10, 'm'],
+    high: [0.16, 0.01, 10, 'm'], // over the ground
+    sunk: [0.12, 0, 10, 'm'],
+    joint: [0.01, 0, 2, 'm'],
+    stone: [null],
+    vary: [0.1, 0, 1],
+    stuff: ['stone'],
+  },
+  (into, own) => {
+    const { points, gaps, wide, high, sunk, joint } = own,
+      chance = mulberry32(own.seed),
+      stone = stoneOf(into, own.stone),
+      under = groundUnder(into, own),
+      ends = own.closed ? [...points, points[0]] : points,
+      // what is left of the line from one point to the next once its gaps are cut: shares of it, in order
+      kept = ([ax, az], [bx, bz]) => {
+        const run = Math.hypot(bx - ax, bz - az);
+        let rest = [[0, run]];
+        for (const [x, z, across] of gaps ?? []) {
+          const along = ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / run,
+            aside = Math.abs((x - ax) * (bz - az) - (z - az) * (bx - ax)) / run,
+            half = Math.sqrt(Math.max(0, (across / 2) ** 2 - aside ** 2));
+          if (half)
+            rest = rest.flatMap(([from, to]) =>
+              [
+                [from, Math.min(to, along - half)],
+                [Math.max(from, along + half), to],
+              ].filter(([start, end]) => end - start > 0.05),
+            );
+        }
+        return rest.map(piece => piece.map(metres => metres / run));
+      };
+    inFrame(into, own, () => {
+      for (let i = 1; i < ends.length; i++) {
+        const [[ax, az], [bx, bz]] = [ends[i - 1], ends[i]],
+          run = Math.hypot(bx - ax, bz - az),
+          way = Math.atan2(-(bz - az), bx - ax);
+        if (run < 1e-6) continue;
+        for (const [from, to] of kept(ends[i - 1], ends[i])) {
+          const many = Math.max(1, Math.round(((to - from) * run) / own.long)),
+            length = ((to - from) * run) / many;
+          for (let j = 0; j < many; j++) {
+            const share = from + ((j + 0.5) / many) * (to - from),
+              [x, z] = [ax + (bx - ax) * share, az + (bz - az) * share];
+            into[own.stuff].box(x, under(x, z) - sunk, z, length - joint, sunk + high, wide, shaded(stone, own.vary, chance), way);
+          }
+        }
+      }
+    });
+    return {};
+  },
+);
 
 /** Spoil tipped out over a round piece of ground: earth and stones, with a share of boards and of broken pots, thinner towards its edge. */
 export const spoil = placedPart(

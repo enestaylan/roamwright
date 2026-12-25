@@ -49,7 +49,9 @@ export function standingGround(made) {
     solids.push(...(joints.solids ?? []).map(standing));
     treads.push(...(joints.treads ?? []).map(standing));
   };
-  const isPart = Array.isArray(made) || made.solids || made.treads;
+  // a whole may have a part called `solids` or `treads`: its joints are not places themselves
+  const lists = list => Array.isArray(list) && list.every(joint => joint.at),
+    isPart = Array.isArray(made) || lists(made.solids) || lists(made.treads);
   if (isPart) gather(made);
   else Object.values(made).forEach(gather);
   return { solids, treads };

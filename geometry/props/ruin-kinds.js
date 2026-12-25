@@ -1,5 +1,5 @@
 /**
- * The recipes of ruins: a length of broken wall, a corner of a house, the shell of one with its floor, the footings that are left of it, a
+ * The recipes of ruins: a length of broken wall, a hole through one, a corner of a house, the shell of one with its floor, the footings that are left of it, a
  * column snapped off or fallen.
  *
  * @level whole
@@ -7,9 +7,11 @@
  */
 import { beamHeap, brokenColumn, brokenWall, fallenDrums, houseShell } from './ruin-parts.js';
 import { stones } from './rock-parts.js';
+import { holeThrough } from './wall-hole.js';
 
 /** @type {Object<string, { title: string, usual?: object, recipe: object }>} What is left of buildings, by name. */
 export const RUINS = {
+  holeThrough: { title: 'Hole broken through a wall', recipe: { hole: { part: holeThrough } } },
   brokenWall: { title: 'Broken wall', recipe: { wall: { part: brokenWall } } },
   // two walls that hold each other up
   brokenCorner: {

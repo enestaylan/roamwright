@@ -44,6 +44,23 @@ function alongWay(line, wide, chance) {
   };
 }
 
+// What a sole presses in, by the sole's length: how far outward of its middle and ahead of it, how broad and how long. A shoe's heel and ball; a bare
+// foot's heel, its outer edge, its ball, and the toes from the great one outward.
+const SHOD = [
+    [0, -0.27, 0.36, 0.44],
+    [0, 0.18, 0.43, 0.62],
+  ],
+  BARE = [
+    [0, -0.32, 0.3, 0.38],
+    [0.08, -0.04, 0.22, 0.52],
+    [0, 0.21, 0.42, 0.28],
+    [-0.13, 0.42, 0.14, 0.19],
+    [-0.02, 0.44, 0.1, 0.14],
+    [0.06, 0.42, 0.09, 0.12],
+    [0.13, 0.38, 0.08, 0.11],
+    [0.19, 0.33, 0.07, 0.09],
+  ];
+
 /**
  * Strews small stones or cinders over an area, more of them small than large.
  *
@@ -137,20 +154,19 @@ export function footfalls(line, { step = 0.68, apart = 0.24, wander = 0.18, seed
  * @param {number[][]} options.line The way, `[x, z]` metres.
  * @param {(x: number, z: number) => number} options.ground The height of the ground.
  * @param {number} [options.long=0.28] A sole's length.
+ * @param {boolean} [options.bare=false] A bare foot's, with its toes.
+ * @param {number} [options.high=0.036] How thick each lies, half of it over the ground less a centimetre: a few millimetres for a wet print on a floor.
  * @param {number} [options.color=0x4b433c]
  * @returns {number} How many steps it was.
  */
-export function layFootprints(sink, { shape, line, ground, long = 0.28, color = 0x4b433c, ...way }) {
+export function layFootprints(sink, { shape, line, ground, long = 0.28, bare = false, high = 0.036, color = 0x4b433c, ...way }) {
   const falls = footfalls(line, way);
-  for (const { x, z, turn } of falls) {
+  for (const { x, z, turn, side } of falls) {
     const tone = C(color, 0.16, mulberry32(Math.round((x + z) * 1000)));
-    for (const [ahead, wide, deep] of [
-      [-0.27, 0.36, 0.44],
-      [0.18, 0.43, 0.62],
-    ]) {
-      const px = x + Math.sin(turn) * ahead * long,
-        pz = z + Math.cos(turn) * ahead * long;
-      sink.add(shape, tone, TRS(px, ground(px, pz) - 0.01, pz, wide * long, 0.036, deep * long, turn));
+    for (const [aside, ahead, wide, deep] of bare ? BARE : SHOD) {
+      const px = x + (Math.sin(turn) * ahead + Math.cos(turn) * aside * side) * long,
+        pz = z + (Math.cos(turn) * ahead - Math.sin(turn) * aside * side) * long;
+      sink.add(shape, tone, TRS(px, ground(px, pz) - 0.01, pz, wide * long, high, deep * long, turn));
     }
   }
   return falls.length;

@@ -41,6 +41,8 @@ export const logStack = placedPart(
     apart: [0.55, 0, 1], // from one bearer to the other, a share of the logs' length
     bark: [0x927457],
     vary: [0.12, 0, 1],
+    burnt: [0, 0, 1], // the share of them that a fire has charred at their front end
+    char: [0x403831],
     wood: [null], // the bearers'
     stuff: ['wood'],
     solid: [true],
@@ -50,6 +52,7 @@ export const logStack = placedPart(
       chance = mulberry32(own.seed),
       wide = count * thick,
       bark = paint(into, own.bark),
+      char = paint(into, own.char),
       timber = woodOf(into, own.wood),
       foot = bearer ? lifts : 0,
       rows = Math.min(count, courses);
@@ -59,21 +62,27 @@ export const logStack = placedPart(
         for (let i = 0; i < count - row; i++) {
           const each = long + uneven * chance(),
             from = (long - each) / 2 + (chance() - 0.5) * uneven - long / 2;
-          into[stuff].add(
-            into.shapes.cyl,
-            shaded(bark, own.vary, chance),
-            TRS(
-              from,
-              foot + thick * (0.5 + row * NESTED),
-              (i - (count - row - 1) / 2) * thick,
-              thick * 0.98,
-              each,
-              thick * 0.98,
-              0,
-              0,
-              -Math.PI / 2,
-            ),
-          );
+          const lay = (start, reach, across, color) =>
+            into[stuff].add(
+              into.shapes.cyl,
+              color,
+              TRS(
+                start,
+                foot + thick * (0.5 + row * NESTED),
+                (i - (count - row - 1) / 2) * thick,
+                across,
+                reach,
+                across,
+                0,
+                0,
+                -Math.PI / 2,
+              ),
+            );
+          lay(from, each, thick * 0.98, shaded(bark, own.vary, chance));
+          if (own.burnt && chance() < own.burnt) {
+            const reach = Math.min(each, 0.24 + 1.7 * chance());
+            lay(from + each - reach, reach + 0.01, thick, shaded(char, 0.32, chance)); // a little out of the bark it has eaten
+          }
         }
     });
     const high = foot + thick * (1 + (rows - 1) * NESTED);

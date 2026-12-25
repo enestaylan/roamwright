@@ -279,6 +279,7 @@ export const blade = definePart(
     return { tip: jointAt(own, long) };
   },
 );
+
 /**
  * A blade forged along a curve, ridged down the middle and ground to its edges. `line` is `[along, up, how broad]`, `up` the height of its
  * back over the middle of the hand; `thick` its thickness at the ridge. Joints: `tip`.

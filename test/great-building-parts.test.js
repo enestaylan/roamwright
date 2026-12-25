@@ -32,6 +32,7 @@ import { KIT_KEYS } from '../geometry/towns/house-kit-frame.js';
 import { createHouseKit } from '../geometry/towns/house-kit.js';
 import { domeRoof, gableRoof } from '../geometry/towns/house-parts.js';
 import * as markets from '../geometry/towns/market-parts.js';
+import * as refuse from '../geometry/towns/refuse-parts.js';
 import * as raked from '../geometry/towns/raked-parts.js';
 import * as roughs from '../geometry/towns/rough-parts.js';
 import * as roofs from '../geometry/towns/roof-parts.js';
@@ -122,7 +123,7 @@ const TOLD = {
   rakedWalls: { corners: 0 }, // which stone binds a corner goes by where it lies
   fossils: { fits: { wide: 4, high: 3 } }, // the face they stand out of
   tubPlant: { trees: 0 }, // a tree has more corners than a bush
-  mossPatches: { size: 0.05 }, // which rock a cushion is depends on where it lies
+  refuseHeap: { pots: 0, crates: 0, rags: 0 }, // which way each lies is by its own chance
   spoil: { boards: 0.6, pots: 0.4 }, // no two stones are turned alike, wherever they lie
   kitProp: { make: (kit, random, count = 2) => kit.wood.box(0, 0, 0, count, 1 + random(), 1, [1, 1, 1]) },
 };
@@ -136,6 +137,7 @@ const MODULES = [
   gates,
   gardens,
   roughs,
+  refuse,
   markets,
   arcades,
   walks,
@@ -153,7 +155,9 @@ const MODULES = [
   terraces,
   { placedThing },
 ];
-for (const [name, part] of MODULES.flatMap(partsOf))
+// what a loose stone is like depends on where it lies, and plants go to the world's list: each has a test of its own
+const APART = new Set(['riprap', 'grownPlants']);
+for (const [name, part] of MODULES.flatMap(partsOf).filter(([own]) => !APART.has(own)))
   test(`${name}: by itself, moved as it is told, and the same each time`, () => {
     const own = TOLD[name] ?? {},
       build = more => built(into => part(into, { ...own, ...more })),
@@ -166,6 +170,101 @@ for (const [name, part] of MODULES.flatMap(partsOf))
     const three = build({ row: 3, gap: 9 }).corners.length / corners.length; // each by its own chance, so not to the last corner
     assert.ok(three > 2.5 && three < 3.5, `three of them are ${three} times one`);
   });
+
+test('loose rock against a wall lies as far out and as high as it is told, all along it, and lower the farther out it is', () => {
+  const told = { long: 14, out: 4, high: 2.5, size: 1.2, sunk: 0.3 },
+    { corners } = built(into => blocks.riprap(into, told)),
+    [west, east] = span(corners, 0),
+    [back, front] = span(corners, 2),
+    highest = from => Math.max(...corners.filter((_, i) => i % 3 === 1 && corners[i + 1] > from));
+  assert.deepEqual(built(into => blocks.riprap(into, told)).corners, corners, 'the same each time');
+  assert.ok(west < -5.5 && west > -8.5 && east > 5.5 && east < 8.5, `from ${west} to ${east}`);
+  assert.ok(front > 2.5 && front < 5.5 && back > -1.5, `from ${back} to ${front}`);
+  assert.ok(highest(-9) < 3.6 && highest(3) < highest(-9) - 0.6, `${highest(-9)} at the wall, ${highest(3)} at its foot`);
+  assert.ok(built(into => blocks.riprap(into, { ...told, close: 0.5 })).corners.length < corners.length * 0.75, 'fewer, less close');
+});
+
+test('plants over a piece of ground keep to it, out of its middle, and go to the list of the world', () => {
+  const planted = told => {
+      const list = [],
+        kit = {
+          ...houses.kitNew(),
+          plant: (name, tone, matrix) => list.push({ name, tone, at: new Vector3().setFromMatrixPosition(matrix) }),
+        };
+      gardens.grownPlants(houses.site({ ...kit, groundAt: x => 0.1 * x }, { seed: 5 }), told);
+      return list;
+    },
+    ring = planted({ wide: 20, round: true, inner: 0.5, count: 200, grows: ['sedge', 'nettle'], onGround: true }),
+    outs = ring.map(({ at }) => Math.hypot(at.x, at.z));
+  assert.equal(ring.length, 200);
+  assert.deepEqual([...new Set(ring.map(({ name }) => name))].sort(), ['nettle', 'sedge']);
+  assert.ok(Math.min(...outs) >= 5 && Math.max(...outs) <= 10.001, `from ${Math.min(...outs)} to ${Math.max(...outs)}`);
+  assert.ok(
+    ring.every(({ at }) => Math.abs(at.y - 0.1 * at.x) < 0.05),
+    'each on its own ground',
+  );
+  const bed = planted({ count: 40, leaf: 0x4a6a34, flowers: [0x9a3a34, 0xc49a42], flowering: 1 });
+  assert.equal(bed.filter(({ name }) => name === 'blossom').length, 40);
+});
+
+test('a patch of another ground follows what it lies on, goes under at its edge and leaves clear what it is told', () => {
+  const ground = (x, z) => 0.05 * x + 0.02 * z,
+    build = more => {
+      const kit = houses.kitNew();
+      yards.laidGround(houses.site({ ...kit, groundAt: ground }, { seed: 5 }), {
+        wide: 12,
+        deep: 8,
+        out: 0.04,
+        under: 0.2,
+        onGround: true,
+        ...more,
+      });
+      return kit.cloth.p;
+    },
+    over = corners => {
+      const all = [];
+      for (let i = 0; i < corners.length; i += 3)
+        all.push({ x: corners[i], z: corners[i + 2], up: corners[i + 1] - ground(corners[i], corners[i + 2]) });
+      return all;
+    },
+    all = over(build());
+  assert.ok(
+    all.every(({ up }) => Math.abs(up - 0.04) < 1e-4 || Math.abs(up + 0.2) < 1e-4),
+    'over the ground or under it',
+  );
+  assert.ok(all.every(({ x, z }) => Math.abs(x) <= 6.001 && Math.abs(z) <= 4.001));
+  const cleared = over(build({ clear: [[1, 0, 3]] })).filter(({ x, z }) => Math.hypot(x - 1, z) < 1.49);
+  assert.ok(cleared.length && cleared.every(({ up }) => up < 0), 'nothing of it in the piece left clear');
+});
+
+test('a kerb goes all round, and is left out where a way crosses it', () => {
+  const points = [[-6, -4], [6, -4], [6, 4], [-6, 4]], // prettier-ignore
+    { corners: whole } = built(into => roughs.kerbStones(into, { points, long: 2 })),
+    { corners: open } = built(into => roughs.kerbStones(into, { points, long: 2, gaps: [[1, -4, 3]] })),
+    inWay = corners => corners.filter((x, i) => i % 3 === 0 && Math.abs(x - 1) < 1.45 && corners[i + 2] < -3).length;
+  near(whole.length / (36 * 3), 20, 'one length each two metres'); // of 40 m
+  assert.deepEqual(span(whole, 0).map(Math.round), [-6, 6]);
+  assert.ok(inWay(whole) > 0);
+  assert.equal(inWay(open), 0);
+});
+
+test('moss lies on a round wall as it does on a flat one', () => {
+  const { corners } = built(into => marks.mossPatches(into, { round: 3, wide: 18, high: 5, count: 60, size: 0.8, out: 0.05 }));
+  for (let i = 0; i < corners.length; i += 3) {
+    const out = Math.hypot(corners[i], corners[i + 2] + 3);
+    assert.ok(out > 2.95 && out < 3.12, `${out} metres from the middle of the tower`);
+  }
+  assert.ok(span(corners, 2)[0] < -5, 'on its far side too');
+});
+
+test('a part of a recipe may be called what its joints are', () => {
+  const joints = assemble(houses.site(houses.kitNew(), { seed: 5 }), {
+    treads: { part: stones.wallMass, wide: 2, deep: 1, high: 1, walked: true, row: 2, gap: 3 },
+    solids: { part: stones.wallMass, ahead: 5, wide: 1, deep: 1 },
+  });
+  const { solids, treads } = standingGround(joints);
+  assert.deepEqual([solids.length, treads.length], [3, 2]);
+});
 
 test('a mass of wall says where its faces and its top are, and what stops a walker', () => {
   const { joints, corners } = built(into =>
@@ -489,6 +588,26 @@ test('a wall in courses stops a visitor beside its opening, and not in it', () =
     if (points[i + 1] < 1.9 && points[i + 1] > 0.05) assert.ok(Math.abs(points[i]) > 0.6, `open at ${points[i]}, ${points[i + 1]}`);
 });
 
+test('the blocks beside a trimmed opening end at its edges, and a course lies over it', () => {
+  const into = houses.site(houses.kitNew(), { seed: 3 });
+  masonry.courseWall(into, { long: 10, high: 3, thick: 0.8, opening: [4, 6, 2.2], trimmed: true });
+  const { p: points } = into.stone,
+    edge = side => {
+      const reached = new Set();
+      for (let i = 0; i < points.length; i += 3)
+        if (points[i + 1] < 2.2 && Math.abs(points[i] - side) < 0.02) reached.add(Math.floor((points[i + 1] + 0.02) / 0.42));
+      return reached.size;
+    };
+  for (const side of [-1, 1]) assert.ok(edge(side) >= 5, `courses that reach ${side}: ${edge(side)}`);
+  let over = false;
+  for (let i = 0; i < points.length; i += 3) {
+    if (Math.abs(points[i]) >= 0.97) continue;
+    assert.ok(points[i + 1] > 1.8, `open at ${points[i]}, ${points[i + 1]}`);
+    over = true;
+  }
+  assert.ok(over || points.some((x, i) => i % 3 === 0 && Math.abs(x) < 2 && points[i + 1] > 2), 'spanned');
+});
+
 test('a dome told of no finial has a bare crown, however wide, and a pillar may have a head of its own color', () => {
   const crown = more => span(built(site => domeRoof(site, { wide: 9.6, look: { rise: 0.8, laid: 'stone' }, ...more })).corners, 1)[1],
     bare = crown({ finial: 0 });
@@ -601,6 +720,29 @@ test('a house may be told the level its floor is on, over water or over a drop',
   raiseHouses(set, [{ kind: 'pierhead', level: 2.4 }], houses, list);
   const [low] = span([...set.B.wall.p], 1);
   near(low, 2.4, 'its foot');
+});
+
+test('any part may be one mass of rock or earth, with no courses laid over it', () => {
+  const kit = houses.kitNew(),
+    site = houses.site(kit, { seed: 5 });
+  fronts.boss(site, { wide: 2, stuff: 'rubble' });
+  assert.ok(!kit.rubble.loose?.length);
+  const first = kit.rubble.count;
+  fronts.boss(site, { wide: 2, stuff: 'rubble', uncut: true, aside: 5 });
+  assert.deepEqual(kit.rubble.loose, [first, kit.rubble.count]);
+});
+
+test('a heap of rubbish lies on its bed of muck, with as much of each thing in it as it is told', () => {
+  const bare = { boards: 0, crates: 0, rags: 0, pots: 0, peelings: 0 },
+    heap = options => built(into => refuse.refuseHeap(into, { wide: 4, deep: 2.4, high: 0.7, ...options }));
+  const bed = heap(bare),
+    [low, top] = span(bed.corners, 1);
+  assert.ok(low < 0 && top > 0.55 && top < 0.85, `from ${low} to ${top}`);
+  assert.ok(span(bed.corners, 0)[1] < 2.4 && span(bed.corners, 2)[1] < 1.5, 'it stays within its measures');
+  near(bed.joints.top.at.elements[13], 0.7, 'the joint on its top');
+  assert.ok(Math.abs(bed.joints.top.rises(1.99, 0)) < 0.03, 'it runs out over the ground');
+  for (const word of Object.keys(bare)) assert.ok(heap({ ...bare, [word]: 5 }).corners.length > bed.corners.length, `${word} lie on it`);
+  assert.ok(span(heap({}).corners, 1)[1] < 1.6, 'nothing stands up out of it');
 });
 
 test('the stones of a fallen wall lie on its mound, and some of them are squared', () => {
@@ -898,4 +1040,22 @@ test('a fallen roof hangs from its plates down to the floor, and what gave way f
   assert.ok(span(corners, 1)[0] < 0.6 && span(corners, 1)[1] < 3.2);
   assert.ok(span(corners, 0)[1] < 3.6, 'no board stands far out over the eaves');
   assert.ok(count({ gone: 0 }) > count({ gone: 0.5 }) && count({ gone: 0.5 }) > count({ gone: 1 }));
+});
+
+test('a house one can walk into has its doorway where it is told, and stops nobody in it', () => {
+  const { joints, corners } = built(into =>
+      stones.hollowWalls(into, { wide: 8, deep: 6, high: 4, doorWide: 2, doorHigh: 3, doorAside: 1.5 }),
+    ),
+    { doorway, flanks, others, solids } = joints;
+  near(doorway.at.elements[12], 1.5, 'the doorway');
+  assert.equal(others.length, 3);
+  assert.deepEqual(
+    flanks.map(({ at, wide }) => [at.elements[12] - wide / 2, at.elements[12] + wide / 2].map(x => +x.toFixed(6))),
+    [
+      [2.5, 4],
+      [-4, 0.5],
+    ],
+  );
+  assert.ok(solids.every(({ at, wide, deep }) => Math.abs(at.elements[12] - 1.5) > wide / 2 || Math.abs(at.elements[14] - 2.8) > deep / 2));
+  assert.deepEqual(span(corners, 0).map(Math.round), [-4, 4]);
 });

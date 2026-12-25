@@ -10,7 +10,7 @@
  * @param {object} options
  * @param {(x: number, y: number, z: number) => boolean} [options.isWood] Returns true on wooden decks or timber floors.
  * @param {(x: number, y: number, z: number, out: { waterY: number, nearBank: boolean }) => void} [options.waterAt] Populates water surface elevation (`-Infinity` if dry) and whether `(x, z)` lies on a wet bank.
- * @param {(x: number, z: number) => boolean} [options.isStone] Returns true on paved stone or rock.
+ * @param {(x: number, z: number, y: number) => boolean} [options.isStone] Returns true on paved stone or rock, or on a floor laid over the ground at height `y`.
  * @param {(x: number, z: number) => boolean} [options.isAsh] Returns true on ash-covered ground.
  * @param {(x: number, z: number) => boolean} [options.isWet] Returns true when weather/moisture makes soil muddy.
  * @param {(x: number, z: number) => boolean} [options.isSand] Returns true on sandy/desert terrain.
@@ -52,7 +52,7 @@ export function createSurfaceClassifier({
     }
     surface.waterY = -Infinity;
 
-    if (isStone(x, z)) {
+    if (isStone(x, z, y)) {
       surface.kind = 'stone';
       surface.audioKind = 'stone';
       return surface;
