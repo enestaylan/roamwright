@@ -12,7 +12,7 @@ export { diffuseLocalLights, patchGroundPhotographicLight, patchMatteGroundLight
 export { worldNoiseGLSL } from './world-noise-glsl.js';
 export { driftNoiseGLSL } from './drift-noise-glsl.js';
 export { LEAF_CARD_SHADOW, leafCardCutout, leafShadowWind } from './leaf-card-texture.js';
-export { barkTexture, leafCardTexture, paintPlantTexturesBy, plantTexturesPainted } from './plant-textures.js';
+export { askForPlantTextures, barkTexture, leafCardTexture, paintPlantTexturesBy, plantTexturesPainted } from './plant-textures.js';
 export { paintPersonTexturesBy, personTexturesPainted } from './person-textures.js';
 export { POSED_HIDE } from './creature-hide.js';
 export { addFigureWound, WOUNDS } from './figure-wounds.js';
@@ -40,3 +40,4 @@ export { RETURNED_LIGHT_GLSL, layGroundGlow, setReturnedLight } from './returned
 export { installShadowDepth, setAsShadowPass, shadowDepthFor } from './shadow-depth.js';
 export { isStill, markStill, stillCastersFor } from './still-casters.js';
 export { createProjectedMaterial, projectedVaryings, surfaceRelief } from './surface-projection.js';
+export { createDullMaterial } from './dull-material.js';

@@ -24,6 +24,6 @@ export { ATMOSPHERE_GLSL } from './atmosphere.js';
 export { createCloudDome } from './cloud-dome.js';
 export { createCloudField } from './cloud-field.js';
 export { installHeightHaze } from './height-haze.js';
-export { createRainStreaks } from './rain-streaks.js';
+export { colourRain, createRainStreaks, RAIN_LIGHT } from './rain-streaks.js';
 export { createSkyPMREM } from './sky-pmrem.js';
 export { createSky } from './sky.js';

@@ -35,3 +35,16 @@ export function createCallPlaces({ reach = 150 } = {}) {
     },
   };
 }
+
+/** The hours at which the day breaks, as shares of a day: a cock is loudest then. */
+export const DAYBREAK = Object.freeze({ from: 0.21, to: 0.31 });
+
+/**
+ * How readily a beast calls at this hour.
+ * @param {{ day: number, night: number, dawn: number }} voice Its share of the calls by day, by night and as the day breaks.
+ * @param {{ time: number, day: number }} hour The time, 0 to 1 from midnight on, and how much of a day it is, 0 to 1.
+ * @param {typeof DAYBREAK} [daybreak=DAYBREAK] When the day breaks.
+ * @returns {number} Its share now.
+ */
+export const callShare = (voice, { time, day }, { from, to } = DAYBREAK) =>
+  time > from && time < to ? voice.dawn : voice.night + (voice.day - voice.night) * day;

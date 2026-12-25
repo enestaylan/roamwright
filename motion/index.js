@@ -211,3 +211,4 @@ export { planRoadWalkers } from './road-walkers.js';
 
 // ── Beasts as the cast of a film ─────────────────────────────────────────
 export * from './acting/index.js';
+export { heardAt, stoneUnder } from './space-conditions.js';

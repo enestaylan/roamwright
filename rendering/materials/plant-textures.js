@@ -31,6 +31,20 @@ export function paintPlantTexturesBy(request, { fine = false } = {}) {
   painter = request;
   fineLeaves = fine;
 }
+let askedFor = false;
+/**
+ * Asks for the textures every plant wears, the leaves and the bark, once: off the page where there is a worker.
+ * @param {((what: 'leaves' | 'fine leaves' | number) => Promise<any>) | null} request As {@link paintPlantTexturesBy} takes it.
+ * @param {object} [options] The same.
+ * @param {boolean} [options.fine=false] Leaves painted twice as fine.
+ */
+export function askForPlantTextures(request, options) {
+  if (askedFor) return;
+  askedFor = true;
+  if (request) paintPlantTexturesBy(request, options);
+  leafCardTexture();
+  barkTexture();
+}
 /** Kept when every plant texture asked for so far has its pixels. */
 export const plantTexturesPainted = () => Promise.all(painting.splice(0));
 

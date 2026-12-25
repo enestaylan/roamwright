@@ -2847,6 +2847,23 @@ groundAlbedo(10, 20, [0, 0, 0]); // the valley's ground as linear light
 
 **Gives back:** Writes the ground's colour at (x, z), in metres of the space the visitor is in, into `out` as linear red, green and blue, 0 to 1, and returns it.
 
+## Every shader of a picture made of several scenes and passes, compiled before the first frame
+
+`createSceneCompiles` of `rendering/loading/scene-compiles.js`. Everything a page's picture is drawn with, handed to the card's driver to compile in one go: the scene, what is laid over it, the depths and passes round it. What a compilation schedule calls to begin.
+
+```js
+import { createCompilationSchedule } from 'roamwright/rendering/loading/compilation-schedule.js';
+import { createSceneCompiles } from 'roamwright/rendering/loading/scene-compiles.js';
+import { createShaderWarmup } from 'roamwright/rendering/loading/shader-warmup.js';
+
+const warmup = createShaderWarmup({ renderer, scene, camera, postMaterials, useProgram }),
+  beginCompiles = createSceneCompiles({ renderer, scene, camera, warmup, onScreen: () => [names] }),
+  schedule = createCompilationSchedule({ renderer, scene, beginCompiles, putToUse, useProgram });
+await schedule.warmShaders(scene, { blocking: true });
+```
+
+**Gives back:** As `createCompilationSchedule` calls it. Once the land is `warmed`, what is built while the world is drawn is compiled a program at a time, unless it is `blocking`; `paced` is a slice of a few milliseconds at a time, so a loading bar can be drawn between.
+
 ## Fields that keep to the ground a farmer could work
 
 `createWorkedGround` of `geometry/land/worked-ground.js`. Where a land can be farmed, and what parcel lies there: fields only on the plain, clear of the shore, of rivers' banks, of higher ground, of sand and waste and of all that is built, dug or heaped. While a land is baked, `workAt` works a place out from the record of it (`land-site.js`) and leaves there how far it could be worked and how near a river is; those two numbers are kept in the sheet's `worked` channel, and `fieldAt` reads a place's parcel back from them between the sheet's points, as the ground's shader does, for whatever is planted in the fields.
@@ -3154,6 +3171,23 @@ if (parts) gesturePose(body, FIGURE_ACTS.bow, 0.6, parts, 1); // 0.6 s into a bo
 
 **Gives back:** Shared by every call; none before it begins and after its end.
 
+## One level of quality put to use over a whole picture, and a close view that asks for less
+
+`createPictureQuality` of `rendering/picture/picture-quality.js`. Draws a picture at the level of quality it is told: the sun's shadow, the passes over the picture, how far one sees and the size it is drawn at, all from one preset's figures. A close view, such as a film's in a courtyard, may ask for less while it lasts.
+
+```js
+import { createPictureQuality } from 'roamwright/rendering/picture/picture-quality.js';
+
+const figures = { grass: 0 },
+  quality = createPictureQuality({
+    ...{ figures, taken: ['grass'], camera, sun, shadows: { range: 90, every: 1 }, post },
+    apply: { resize },
+  });
+quality.draw({ shadow: 2048, range: 120, grass: 40, post: true }); // the sun casts, over 120 m, and figures.grass is 40
+```
+
+**Gives back:** `draw` puts a level's figures to use. A level the page takes by itself, in the middle of a visit, brings its figures and keeps the shading in use (`kept`, from `shading()`): the lighting, the shadows and the passes, any of which builds nearly every shader anew and holds the picture for seconds. `view` asks for a close view, which sees `far` metres, or for none; `leaveView` puts it off until a level is drawn again.
+
 ## One part many times: a pair, a row, or wherever a list says
 
 `placedPart` of `geometry/placed-part.js`. Parts that stand anywhere on a joint, once or many times over: a shift and a turn from the joint, a mirrored pair, a row, a ring, or a list of places. So a front takes four pillars, a rotunda sixteen, a street six lamps and a wall its windows from one line of a recipe, with no loop round it.
@@ -3201,6 +3235,17 @@ import { growArms } from 'roamwright/geometry/people/more-arms.js';
 
 const built = createFigureBuilder().buildBody({ garb: 'tunic' }, 7, 1);
 growArms(built, [1.43, 1.24], { bends: { left: -1, right: -1, bones: BONES }, fingers: 4 }); // the first height is that of the arms it has
+```
+
+## Plain painted things, or far stand-ins, with no texture
+
+`createDullMaterial` of `rendering/materials/dull-material.js`. The plainest material: dull, with no texture, in the colours of the builders' corners or in one of its own.
+
+```js
+import { createDullMaterial } from 'roamwright/rendering/materials/dull-material.js';
+
+const posts = createDullMaterial(),
+  farTrees = createDullMaterial({ roughness: 1 });
 ```
 
 ## Quality for phone and desk that fits itself to the device
@@ -3571,6 +3616,21 @@ const site = brazierFire({ x: 10, y: 2, z: 5 });
 ```
 
 **Gives back:** The site, for the world's list; anything else told goes on it too (`space`, `pool`, `wood`).
+
+## The floor underfoot and the sounds about, the same question in a land and in a room
+
+`stoneUnder` of `motion/space-conditions.js`. What it is like at a point of a space: the floor underfoot and the sounds about. A land asks its own samplers; a room or a set says it of the whole of itself.
+
+```js
+import { heardAt, stoneUnder } from 'roamwright/motion/space-conditions.js';
+
+const cellar = { id: 'cellar', paved: true, surf: 0 },
+  coast = { id: 'coast', pavedAt: (x, z) => x > 40, ambienceAt: (x, z, out) => Object.assign(out, { shore: 1, city: 0 }) };
+stoneUnder(cellar, 0, 0); // true
+heardAt(coast, 0, 0, {}).shore; // 1
+```
+
+**Gives back:** True on paving and rock.
 
 ## The foundations of a house or low walls laid bare on uneven ground, an old floor of heaved flagstones
 

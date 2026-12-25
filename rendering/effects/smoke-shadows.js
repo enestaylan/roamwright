@@ -55,6 +55,51 @@ function columnWeight(site) {
   return 0;
 }
 
+/** How low a sun casts such a shadow at all and from where it casts it whole (the sine of its height), and what share of it rain and dust take. */
+export const SMOKE_LIGHT = Object.freeze({ low: 0.01, high: 0.16, wet: 0.82, dust: 0.65 });
+
+/**
+ * How strongly the sun casts the shadows of smoke now.
+ * @param {{ sunDir: THREE.Vector3, day: number, wet?: number, dust?: number }} sky The sun's direction, how much of a day it is, how wet the
+ *   air and how thick its dust, each 0 to 1.
+ * @param {typeof SMOKE_LIGHT} [by=SMOKE_LIGHT] By what it is weakened.
+ * @returns {number} 0 to 1.
+ */
+export const smokeLight = ({ sunDir, day, wet = 0, dust = 0 }, by = SMOKE_LIGHT) =>
+  sstep(by.low, by.high, sunDir.y) * day * (1 - by.wet * wet) * (1 - by.dust * dust);
+
+/**
+ * Lays the shadows of smoke over a world each frame, from what is there of it.
+ *
+ * ```js
+ * const shadows = createSmokeShadows({ parent: scene, noise: createNoise(1).tfbm }),
+ *   update = smokeShadowsOver(shadows, { sites, eye: camera.position, sky, wind, ground: heightAt });
+ * shadows.build();
+ * update(); // each frame
+ * ```
+ *
+ * @param {ReturnType<typeof createSmokeShadows>} shadows
+ * @param {object} world Read at each frame.
+ * @param {object[]} world.sites The fires and columns of smoke, as `update` of the shadows takes them.
+ * @param {THREE.Vector3} world.eye Where the viewer is.
+ * @param {{ sunDir: THREE.Vector3, day: number, wet?: number, dust?: number }} world.sky As {@link smokeLight} takes it.
+ * @param {{ x: number, z: number, speed: number }} world.wind Where it blows, a unit vector, and metres a second.
+ * @param {(x: number, z: number) => number} world.ground The ground's height.
+ * @param {() => number} [world.waterLevel] Below which none is laid.
+ * @param {() => boolean} [world.roofed] Whether the viewer is under a roof, where there is none.
+ * @param {() => void} [world.before] Called before a frame that has shadows, for what `accept` asks by.
+ * @param {(site: object) => boolean} [world.accept] Which sites cast.
+ * @returns {() => void} Call it each frame.
+ */
+export function smokeShadowsOver(shadows, { sites, eye, sky, wind, ground, waterLevel, roofed = () => false, before = () => {}, accept }) {
+  return () => {
+    const sun = roofed() ? 0 : smokeLight(sky);
+    if (sun > 0.01) before();
+    const level = waterLevel ? waterLevel() : -Infinity;
+    shadows.update(sites, eye.x, eye.z, sky.sunDir, sun, wind.x * wind.speed, wind.z * wind.speed, ground, level, accept);
+  };
+}
+
 /**
  * Shadows on the ground under tall columns of smoke and under fires: one instanced mesh that darkens what is drawn under it
  * (multiply blend), a soft plume shape thrown opposite the sun and downwind, lying on the ground's slope. Each frame the columns
