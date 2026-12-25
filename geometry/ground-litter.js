@@ -76,6 +76,7 @@ const SHOD = [
  * @param {(x: number, z: number) => boolean} [options.but] Where none may lie.
  * @param {[number, number]} [options.size=[0.02, 0.12]] The smallest and the largest.
  * @param {number} [options.high=0.68] How high each is, times its breadth: under that for what is trodden into the ground.
+ * @param {number} [options.tip=1] How far one may be tipped over, radians: 0 for what lies flat, as dust, petals or leaves do.
  * @param {number[]} [options.colors] Taken by turns.
  * @param {number} [options.vary=0.28] How far the tone of one may be from another's.
  * @param {number} [options.seed=1]
@@ -92,6 +93,7 @@ export function strewGrit(
     but,
     size: [small, large] = [0.02, 0.12],
     high = 0.68,
+    tip = 1,
     colors = [0x6a6258],
     vary = 0.28,
     seed = 1,
@@ -103,9 +105,9 @@ export function strewGrit(
     const [x, z] = somewhere(),
       size = small + (large - small) * chance() ** 2,
       turn = chance() * TAU,
-      tip = chance();
+      tipped = chance() * tip;
     if (but?.(x, z)) continue;
-    sink.add(shape, C(colors[i % colors.length], vary, chance), TRS(x, ground(x, z), z, size, size * high, size * 0.82, turn, tip));
+    sink.add(shape, C(colors[i % colors.length], vary, chance), TRS(x, ground(x, z), z, size, size * high, size * 0.82, turn, tipped));
   }
 }
 

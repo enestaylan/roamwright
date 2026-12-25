@@ -162,10 +162,12 @@ export const hilt = definePart(
     cup: [false],
     iron: [IRON],
     leather: [LEATHER],
+    bands: [0, 0, 12], // darker rings round the grip: of a horn, or of the cord it is bound with
   },
   (into, own) => {
-    const { long, guard, cup, detail } = own,
+    const { long, guard, cup, bands, detail } = own,
       { iron, leather } = stuffsOf(into, own),
+      ringed = leather.map(part => part * 0.45),
       half = own.grip / 2,
       back = long - HAND_LONG,
       collar = guard ? 0.05 : BLADE_AT + 0.002; // with no guard the grip's end holds the blade
@@ -182,6 +184,12 @@ export const hilt = definePart(
             [-0.076 - back, 0.017, 0.017, iron],
             [-0.058 - back, 0.017, 0.017, iron],
             [-0.052 - back, half, half, leather],
+            ...Array.from({ length: bands }, (_, i) => -0.052 - back + ((i + 1) * (0.098 + back)) / (bands + 1)).flatMap(at => [
+              [at - 0.004, half, half, leather],
+              [at - 0.003, half * 1.07, half * 1.07, ringed],
+              [at + 0.003, half * 1.07, half * 1.07, ringed],
+              [at + 0.004, half, half, leather],
+            ]),
             [0.046, half, half, leather],
             [0.05, 0.012, 0.014, iron],
             ...(guard ? [] : [[collar, 0.013, 0.016, iron]]),
