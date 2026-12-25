@@ -4,6 +4,7 @@ export { createFigureBuilder } from './figure-body.js';
 export { weightFolds } from './figure-folds.js';
 export { toolCarried } from './figure-gear.js';
 export { severedHand } from './severed-hand.js';
+export { SEVERED, severHead } from './severed-head.js';
 export { shackles } from './shackles.js';
 export { boneHelm } from './figure-headwear.js';
 export { addFaceMask } from './figure-mask.js';

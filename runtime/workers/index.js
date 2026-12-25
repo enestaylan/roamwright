@@ -4,6 +4,7 @@ export { createLandBake } from './land-bake.js';
 export { createRegionPass } from './region-pass.js';
 export { createRegionPasses } from './region-pass-lay.js';
 export { createBodyOrders } from './figure-orders.js';
+export { createOnceEach } from './once-each.js';
 export { createPool } from './pool.js';
 export { bakeRowBands, cutRows } from './grid-rows.js';
 export { createHandOver } from './hand-over.js';

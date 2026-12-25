@@ -106,4 +106,33 @@ function* cattleWork(build = 'cow', detail = [2, 0], options = NO_ANIMAL_OPTIONS
  */
 const buildCattle = (...of) => atOnce(cattleWork(...of));
 
-export { buildCattle, cattleWork, rigCattle };
+/**
+ * One of them for a film's cast (motion/acting/cattle-acting.js moves it): a near and a far mesh on one skeleton.
+ *
+ * @param {{ build: string | object, h?: number }} look Its build and its size against that build's.
+ * @param {object} options
+ * @param {THREE.Material} options.material What it is drawn with.
+ * @param {[object, object]} options.skins Its near and its far skin's arrays (`cattleSkinsWork`).
+ * @param {object} [options.kit] What the world tells the animal kit.
+ * @param {number} [options.high=1.75] Metres one of size 1 stands.
+ * @returns {object} The figure: its `group`, `hi` and `lo`, its `height` and `kind`, and `rig`, the beast (`H`) with how far each half of it is down.
+ */
+function buildCattleFigure(look, { material, skins, kit = NO_ANIMAL_OPTIONS, high = 1.75 }) {
+  const beast = rigCattle(look.build, skins, kit),
+    near = beast.mesh,
+    far = new THREE.SkinnedMesh(beast.far, material),
+    group = new THREE.Group();
+  near.material = material;
+  far.bind(near.skeleton, near.bindMatrix);
+  far.castShadow = far.receiveShadow = true;
+  far.boundingSphere = near.boundingSphere;
+  far.visible = false;
+  group.add(near, far);
+  group.scale.setScalar(look.h || 1);
+  return {
+    ...{ group, hi: near, lo: far, armL: null, armR: null, height: high * (look.h || 1), kind: 'cattle' },
+    rig: { H: beast, hind: 0, fore: 0, fling: 0 },
+  };
+}
+
+export { buildCattle, buildCattleFigure, cattleWork, rigCattle };
