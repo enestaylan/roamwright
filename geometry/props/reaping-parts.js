@@ -16,9 +16,9 @@
  * @module
  */
 import { Matrix4 } from 'three';
-import { definePart, inFrame, jointAt } from '../assemble.js';
-import { rod } from '../rod.js';
-import { paint } from '../stuff.js';
+import { definePart, inFrame, jointAt } from '../builder/assemble.js';
+import { rod } from '../shapes/rod.js';
+import { paint } from '../builder/stuff.js';
 import { forgeBlade } from './forged-blade.js';
 
 const STEEL = 0xc3cbc8,

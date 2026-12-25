@@ -6,8 +6,8 @@ import {
   solveGarmentDrape,
   solveListenerPosture,
   solvePostureTransition,
-} from '../motion/biped-posture.js';
-import { solveRecumbentSlope, stepAhead } from '../motion/biped-lie-ground.js';
+} from '../motion/people/biped-posture.js';
+import { solveRecumbentSlope, stepAhead } from '../motion/people/biped-lie-ground.js';
 
 const LYING = { x: 0, z: 0, yaw: 0, fall: 1 },
   UPRIGHT = { seated: 0, kneeling: 0, lie: 0, fall: 1, go: 0, robe: false },

@@ -1,5 +1,6 @@
 /** Water: seas, shores, streams, falls and the wakes on them: what `roamwright` gives of them. @module */
 
+export { STONES_GLSL } from './shore-shaders.js';
 export {
   STILL_WATER_SHAPE,
   intoEdge,
@@ -43,3 +44,4 @@ export {
   waterPlane,
 } from './water-material.js';
 export { waterShape } from './water-shape.js';
+export { WATER_LAYER, WATER_ORDER, waterMesh } from './water-meshes.js';

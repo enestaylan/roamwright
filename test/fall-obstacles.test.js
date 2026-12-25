@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { standingPoints } from '../motion/body-fall.js';
-import { JOINT, JOINTS } from '../motion/body-joints.js';
-import { FallObstacles } from '../motion/fall-obstacles.js';
-import { PersonFall } from '../motion/person-fall.js';
+import { standingPoints } from '../motion/people/body-fall.js';
+import { JOINT, JOINTS } from '../motion/people/body-joints.js';
+import { FallObstacles } from '../motion/people/fall-obstacles.js';
+import { PersonFall } from '../motion/people/person-fall.js';
 
 // a wall that fills z > 0.6, as a world tells of it
 const wall = (x, z, r) => (z + r > 0.6 ? { x, z: 0.6 - r } : null);

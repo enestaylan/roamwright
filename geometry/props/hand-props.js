@@ -5,10 +5,10 @@
  */
 
 import { Matrix4 } from 'three';
-import { TRS, plainUnitShapes, stick } from '../primitives.js';
-import { definePart, inFrame } from '../assemble.js';
-import { rod } from '../rod.js';
-import { paint } from '../stuff.js';
+import { TRS, plainUnitShapes, stick } from '../builder/primitives.js';
+import { definePart, inFrame } from '../builder/assemble.js';
+import { rod } from '../shapes/rod.js';
+import { paint } from '../builder/stuff.js';
 import { within } from './craft.js';
 import { TAU } from '../../math/numbers/scalar.js';
 

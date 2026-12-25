@@ -1,18 +1,18 @@
 /**
- * Draws a running herd (motion/herd-run.js) of thousands of beasts cheaply: the few nearest the eye as live full figures on their
+ * Draws a running herd (motion/herds/herd-run.js) of thousands of beasts cheaply: the few nearest the eye as live full figures on their
  * bones, the next nearest from the middle skin's baked poses, and the rest of the herd from the far skin's, gathered light on a
- * grid (rendering/animals/animal-run-cast.js casts them). Each moving beast goes between the poses of its level's table in every frame (motion/pace-step.js).
+ * grid (rendering/animals/animal-run-cast.js casts them). Each moving beast goes between the poses of its level's table in every frame (motion/herds/pace-step.js).
  * @module
  */
 
 import * as THREE from 'three';
-import { placeAt, placement } from '../../geometry/placement.js';
-import { SCENE_HORSE_IDLE } from '../../motion/horse-action.js';
-import { horsePose } from '../../motion/animal-bearing.js';
-import { bakeHerdRunGround, herdRunGroundReader, visitHerdRunLooks } from '../../motion/herd-run-ground.js';
-import { HERD_RUN_CUE_KINDS, herdRunAt, herdRunLength, herdRunPathAt, herdRunState } from '../../motion/herd-run.js';
-import { PoseMix } from '../../motion/pose-mix.js';
-import { layPace, paceStep, standsStill, stepPace } from '../../motion/pace-step.js';
+import { placeAt, placement } from '../../geometry/builder/placement.js';
+import { SCENE_HORSE_IDLE } from '../../motion/animals/horse-action.js';
+import { horsePose } from '../../motion/animals/animal-bearing.js';
+import { bakeHerdRunGround, herdRunGroundReader, visitHerdRunLooks } from '../../motion/herds/herd-run-ground.js';
+import { HERD_RUN_CUE_KINDS, herdRunAt, herdRunLength, herdRunPathAt, herdRunState } from '../../motion/herds/herd-run.js';
+import { PoseMix } from '../../motion/bodies/pose-mix.js';
+import { layPace, paceStep, standsStill, stepPace } from '../../motion/herds/pace-step.js';
 import { poseTableMaterials, PosedInstances } from '../bodies/pose-table.js';
 import { updateInstanceMirrorBox } from '../mirrors/planar-water-fit.js';
 import { herdRunStills } from './herd-run-stills.js';

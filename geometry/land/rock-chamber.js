@@ -24,9 +24,9 @@
  */
 import { dim } from '../../math/numbers/color.js';
 import { clamp, lerp } from '../../math/numbers/scalar.js';
-import { sampleRockSheet } from '../creased-sheet.js';
-import { defaultValueNoise } from '../defaults.js';
-import { C } from '../primitives.js';
+import { sampleRockSheet } from '../shapes/creased-sheet.js';
+import { defaultValueNoise } from '../builder/defaults.js';
+import { C } from '../builder/primitives.js';
 import { CAVERN_ROCK_PALETTE, buildRockRoof, buildRockWall } from './cavern-rock.js';
 
 const UNEVEN = 0.05, // metres its stone rises and falls

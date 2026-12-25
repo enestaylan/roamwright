@@ -16,18 +16,19 @@ export const WORLD_SEARCH_CSS = `
 .ws-open[hidden] {
   display: none !important;
 }
+/* the search's own button is like those of the page's column (page-buttons.js), which then begins under it */
 .ws-open {
   position: fixed;
   z-index: 16;
-  left: calc(var(--sl, env(safe-area-inset-left, 0px)) + 8px);
+  left: calc(var(--sl, env(safe-area-inset-left, 0px)) + 10px);
   top: calc(var(--st, env(safe-area-inset-top, 0px)) + 10px);
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: var(--pb-size, 30px);
+  height: var(--pb-size, 30px);
   padding: 0;
   border: 1px solid var(--ws-line, ${themed('line')});
-  border-radius: 10px;
+  border-radius: 7px;
   background: var(--ws-panel, ${themed('paper')});
   color: var(--ws-text, ${themed('text')});
   cursor: pointer;
@@ -37,12 +38,15 @@ export const WORLD_SEARCH_CSS = `
   color: var(--ws-accent, ${themed('accent')});
 }
 .ws-open svg {
-  width: 20px;
-  height: 20px;
+  width: 16px;
+  height: 16px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.8;
+  stroke-width: 1.6;
   stroke-linecap: round;
+}
+:has(> .ws-open) > .pb-list {
+  --pb-top: calc(10px + var(--pb-size, 30px) + var(--pb-gap, 6px));
 }
 .ws-box {
   --ws-row-h: 36px;

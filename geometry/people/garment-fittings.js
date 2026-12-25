@@ -4,10 +4,10 @@
  * @module
  */
 import { cross, minus, unit } from '../../math/numbers/vectors.js';
-import { ROOT } from '../figure-bones.js';
+import { ROOT } from '../bodies/figure-bones.js';
 import { armShare } from './body-build.js';
-import { KIND, garmentTag } from '../garment-tags.js';
-import { C } from '../primitives.js';
+import { KIND, garmentTag } from '../bodies/garment-tags.js';
+import { C } from '../builder/primitives.js';
 
 const STUDS = { apart: 0.052, radius: 0.0062, high: 0.0036, near: 0.02 }, // metres; `near`: how far off its place a stud may sit
   BUTTONS = { apart: 0.062, radius: 0.0085, high: 0.004, inside: 0.014 },
@@ -41,7 +41,7 @@ function seat({ at, base, normal }, build, bones, i) {
 /**
  * A low dome on a seat, closed with a point.
  *
- * @param {import('../builder.js').GB} body The figure's builder.
+ * @param {import('../builder/builder.js').GB} body The figure's builder.
  * @param {{ p: number[], n: number[], follows: number[] }} at `seat`'s: the place, the way out and the bones.
  * @param {object} shape
  * @param {number} shape.radius Metres.
@@ -90,7 +90,7 @@ const metal = (body, amount) => (body.tv = garmentTag(amount, KIND.plate));
 /**
  * Rows of studs through the trunk of a garment, each row set between those over and under it.
  *
- * @param {import('../builder.js').GB} body The figure's builder.
+ * @param {import('../builder/builder.js').GB} body The figure's builder.
  * @param {object} made The garment as it lies on its wearer.
  * @param {object} build The wearer's build (`createBuild`).
  * @param {Function} bones The bones a point of the garment follows.
@@ -164,7 +164,7 @@ function addLock(body, { root, out, cutFrom, corners, light }, { build, bones },
  * The hair of a worn pelt, where it can be seen to stand: locks all over it and thickest along its edges, so that its outline is hair and not
  * a hem.
  *
- * @param {import('../builder.js').GB} body The figure's builder.
+ * @param {import('../builder/builder.js').GB} body The figure's builder.
  * @param {object} made The garment as it lies on its wearer.
  * @param {object} build The wearer's build (`createBuild`).
  * @param {Function} bones The bones a point of the garment follows.
@@ -199,7 +199,7 @@ function addLocks(body, made, build, bones, { colour, long = 1 }) {
 /**
  * Buttons down the left edge of a garment open before.
  *
- * @param {import('../builder.js').GB} body The figure's builder.
+ * @param {import('../builder/builder.js').GB} body The figure's builder.
  * @param {object} made The garment as it lies on its wearer.
  * @param {object} build The wearer's build (`createBuild`).
  * @param {Function} bones The bones a point of the garment follows.
@@ -236,7 +236,7 @@ function addButtons(body, made, build, bones, { colour }) {
 /**
  * The clasp of a cloak: a boss on each of its corners at the neck, and the chain between them.
  *
- * @param {import('../builder.js').GB} body The figure's builder.
+ * @param {import('../builder/builder.js').GB} body The figure's builder.
  * @param {object} made The garment as it lies on its wearer.
  * @param {object} build The wearer's build (`createBuild`).
  * @param {Function} bones The bones a point of the garment follows.

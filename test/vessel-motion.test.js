@@ -5,9 +5,9 @@ import { SHIP_PRESETS } from '../geometry/ships/ship-presets.js';
 import { createShipKit } from '../geometry/ships/ship-kit.js';
 import { createShipMeshes, stationShip } from '../rendering/ships/ship-meshes.js';
 import { mooredMatrix } from '../rendering/ships/moored-fleet.js';
-import { hullDimensions, hullPeriods } from '../motion/hull-hydrostatics.js';
-import { solveHullMotion, vesselDeckHeight } from '../motion/vessel-motion.js';
-import { createWaterRide } from '../motion/water-ride.js';
+import { hullDimensions, hullPeriods } from '../motion/ships/hull-hydrostatics.js';
+import { solveHullMotion, vesselDeckHeight } from '../motion/ships/vessel-motion.js';
+import { createWaterRide } from '../motion/ships/water-ride.js';
 
 test('solveHullMotion reuses output record and matches Euler deck displacement', () => {
   const record = {};

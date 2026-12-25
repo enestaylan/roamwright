@@ -5,7 +5,7 @@
  */
 import { clamp, lerp } from '../../math/numbers/scalar.js';
 import { cross, dot, unit } from '../../math/numbers/vectors.js';
-import { ROOT } from '../figure-bones.js';
+import { ROOT } from '../bodies/figure-bones.js';
 import { armShare } from './body-build.js';
 import { hullOf, reachOut } from '../../math/plane/taut-line.js';
 

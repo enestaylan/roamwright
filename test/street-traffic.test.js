@@ -5,10 +5,10 @@ import { parkingBays } from '../geometry/towns/street-markings.js';
 import { signalLenses } from '../geometry/towns/street-fittings.js';
 import { shapeOf } from '../geometry/vehicles/vehicle-build.js';
 import { VEHICLE_KINDS } from '../geometry/vehicles/vehicle-kinds.js';
-import { createSignals, SIGNAL } from '../motion/signal-phases.js';
-import { placeOn, roundThrough, streetLanes } from '../motion/street-lanes.js';
-import { junctionsAlong, ROUND_KINDS, stopsOn, wideRound } from '../motion/street-rounds.js';
-import { createStreetTraffic } from '../motion/street-traffic.js';
+import { createSignals, SIGNAL } from '../motion/towns/signal-phases.js';
+import { placeOn, roundThrough, streetLanes } from '../motion/towns/street-lanes.js';
+import { junctionsAlong, ROUND_KINDS, stopsOn, wideRound } from '../motion/towns/street-rounds.js';
+import { createStreetTraffic } from '../motion/towns/street-traffic.js';
 import { createStreetTrafficView, standingCars } from '../rendering/vehicles/street-traffic-view.js';
 
 let town, net, signals;

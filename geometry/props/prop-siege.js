@@ -5,7 +5,7 @@
  */
 
 import { TAU } from '../../math/numbers/scalar.js';
-import { C, TRS } from '../primitives.js';
+import { C, TRS } from '../builder/primitives.js';
 
 /** The timbers of a siege's works at the wall (sRGB hex). */
 export const SIEGE_WORKS = Object.freeze({ timber: Object.freeze([0x6a5038, 0x5a4430, 0x7a5e40]) });

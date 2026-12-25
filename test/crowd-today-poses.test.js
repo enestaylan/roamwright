@@ -2,14 +2,14 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Bone, Vector3 } from 'three';
 import { BICYCLE_AT } from '../geometry/vehicles/rider-on-bicycle.js';
-import { PERSON_SKELETON, bindBody } from '../geometry/skeleton.js';
+import { PERSON_SKELETON, bindBody } from '../geometry/bodies/skeleton.js';
 import { CROWD_BONE_OF, CROWD_CHEST } from '../geometry/people/crowd-weld.js';
 import { handGirth } from '../geometry/people/figure-limbs.js';
 import { posedHand } from '../geometry/people/hand-form.js';
-import { cyclePose, phonePose } from '../motion/crowd-today-poses.js';
-import { ANKLE, CHEST_AT, FOREARM, HEAD, HIPS, PALM, SHANK, SHOULDERS, THIGH, UPPER_ARM } from '../geometry/figure-bones.js';
-import { HAND_JOINTS, handOf, tapPose } from '../motion/figure-fingers.js';
-import { CRADLED, cradlePose, sidesOf } from '../motion/hand-grasp.js';
+import { cyclePose, phonePose } from '../motion/crowds/crowd-today-poses.js';
+import { ANKLE, CHEST_AT, FOREARM, HEAD, HIPS, PALM, SHANK, SHOULDERS, THIGH, UPPER_ARM } from '../geometry/bodies/figure-bones.js';
+import { HAND_JOINTS, handOf, tapPose } from '../motion/people/figure-fingers.js';
+import { CRADLED, cradlePose, sidesOf } from '../motion/people/hand-grasp.js';
 
 const rig = () => Array.from({ length: Math.max(17, CROWD_CHEST + 1) }, () => new Bone());
 

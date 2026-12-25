@@ -15,7 +15,7 @@ import {
 } from 'roamwright';
 
 import { campWalker } from 'roamwright/geometry/towns/camp-primitives.js';
-import { C } from 'roamwright/geometry/primitives.js';
+import { C } from 'roamwright/geometry/builder/primitives.js';
 import { tellLandHouses } from 'roamwright/geometry/towns/land-houses.js';
 
 tellLandHouses(['longhouse']);

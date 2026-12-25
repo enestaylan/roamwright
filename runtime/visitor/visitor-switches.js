@@ -27,7 +27,7 @@ export const FLY_WORDS = Object.freeze({
  * @param {() => boolean} options.isFlying
  * @param {(on: boolean) => void} options.turn Takes the visitor into the air, or sets them walking.
  * @param {() => boolean} [options.mayFly] Whether there is room to fly here.
- * @param {() => boolean} [options.mayWalk] Whether the ground is near enough to walk (`belongsInAir` in `motion/spaces.js`).
+ * @param {() => boolean} [options.mayWalk] Whether the ground is near enough to walk (`belongsInAir` in `motion/solids/spaces.js`).
  * @param {(words: string) => void} [options.tell] Shows a line to the visitor.
  * @param {HTMLElement | null} [options.button] It has the class `on` while the visitor flies.
  * @param {HTMLElement | null} [options.riseAndSink] The buttons to rise and to sink by, for a page of fingers: hidden while the visitor walks.

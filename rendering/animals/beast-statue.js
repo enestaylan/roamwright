@@ -6,12 +6,12 @@
 import * as THREE from 'three';
 import { EYE_TAG } from '../../geometry/animals/animal-skin.js';
 import { NO_ANIMAL_OPTIONS, animalNoise } from '../../geometry/animals/animal-options.js';
-import { geometryOf } from '../../geometry/builder.js';
+import { geometryOf } from '../../geometry/builder/builder.js';
 import { canineRig, canineWork } from '../../geometry/animals/canine-body.js';
 import { sstep } from '../../math/numbers/scalar.js';
-import { caninePose } from '../../motion/animal-canine-bearing.js';
-import { BONE, LEGS, bindRig } from '../../motion/quadruped.js';
-import { visitSkinnedVertices } from '../../motion/skin-vertices.js';
+import { caninePose } from '../../motion/animals/animal-canine-bearing.js';
+import { BONE, LEGS, bindRig } from '../../motion/animals/quadruped.js';
+import { visitSkinnedVertices } from '../../motion/bodies/skin-vertices.js';
 import { atOnce } from '../../runtime/frames/in-steps.js';
 
 // ════════════════════════════════════════════════════════════════════════

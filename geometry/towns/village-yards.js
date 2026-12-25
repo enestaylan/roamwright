@@ -8,7 +8,7 @@
 import { dim } from '../../math/numbers/color.js';
 import { pickR } from '../../math/numbers/random.js';
 import { lerp } from '../../math/numbers/scalar.js';
-import { sampleSurface } from '../sampled-surface.js';
+import { sampleSurface } from '../shapes/sampled-surface.js';
 
 /** The yards' colours: fence timber, the trodden mud (from dry to dark, and its puddles), a coop's roof, a patch's soil and its greens. */
 export const YARD_PALETTE = {

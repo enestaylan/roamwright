@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { createRainStreaks } from 'roamwright/rendering/sky/rain-streaks.js';
-import { createWind } from 'roamwright/motion/wind.js';
+import { createWind } from 'roamwright/motion/weather/wind.js';
 
 export function run(canvas) {
   const renderer = new THREE.WebGLRenderer({ canvas });

@@ -3,7 +3,7 @@
  * far by the eye's own distance from it, and none that is out of sight.
  * @module
  */
-import { instancedMesh, partitionInstances, splitInstanceVariants } from '../../geometry/instances.js';
+import { instancedMesh, partitionInstances, splitInstanceVariants } from '../../geometry/builder/instances.js';
 import { createPlantBatch, mergePlantModels } from './plant-batch.js';
 
 /**

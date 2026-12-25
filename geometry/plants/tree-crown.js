@@ -9,7 +9,7 @@ import { clamp, lerp } from '../../math/numbers/scalar.js';
 import { cross, unit } from '../../math/numbers/vectors.js';
 import { LEAF_CARD_TILES } from './leaf-atlas.js';
 import { writeLeafCard } from './leaf-cards.js';
-import { C } from '../primitives.js';
+import { C } from '../builder/primitives.js';
 
 const NEIGHBOURS = 1.5, // metres round a twig whose leaves decide which way it looks out of the crown
   SHADE_CELL = 0.7, // metres across a cell of the crown's shade

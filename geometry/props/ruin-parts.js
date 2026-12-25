@@ -17,8 +17,8 @@
 import * as THREE from 'three';
 import { mulberry32, pickR } from '../../math/numbers/random.js';
 import { TAU, clamp, lerp, sstep } from '../../math/numbers/scalar.js';
-import { definePart } from '../assemble.js';
-import { C, TRS } from '../primitives.js';
+import { definePart } from '../builder/assemble.js';
+import { C, TRS } from '../builder/primitives.js';
 import { standAt, within } from './craft.js';
 import { ringed } from './limb.js';
 import { stones } from './rock-parts.js';

@@ -1,10 +1,10 @@
 // What lies on a shore, and what stands round a middle or beside a way.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { GB } from '../geometry/builder.js';
+import { GB } from '../geometry/builder/builder.js';
 import { bole } from '../geometry/props/growth-parts.js';
 import { deadFronds, wrackLine } from '../geometry/props/shore-parts.js';
-import { scatteredPlaces } from '../geometry/scattered-places.js';
+import { scatteredPlaces } from '../geometry/ground/scattered-places.js';
 
 const cornersOf = builder => {
   const { array } = builder.build().getAttribute('position');

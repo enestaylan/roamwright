@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from 'three';
-import { releaseArray, retainUploadedArrays } from '../geometry/geometry-view.js';
+import { releaseArray, retainUploadedArrays } from '../geometry/meshes/geometry-view.js';
 import { shaderCutVariants } from '../rendering/measure/perf-probe-cuts.js';
 import { measureNearVertexOutputs, vertexOutputCuts } from '../rendering/measure/perf-probe-vertices.js';
 import {

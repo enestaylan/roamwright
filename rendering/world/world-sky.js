@@ -19,14 +19,15 @@ import { cloudTextureFills } from '../../math/textures/cloud-textures.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { clamp } from '../../math/numbers/scalar.js';
 import { fillPixels } from '../../math/textures/surface-textures.js';
-import { createWeather } from '../../motion/weather.js';
-import { createWind } from '../../motion/wind.js';
+import { createWeather } from '../../motion/weather/weather.js';
+import { createWind } from '../../motion/weather/wind.js';
 import { createFirstUse } from '../../runtime/loading/first-use.js';
 import { createCloudDome } from '../sky/cloud-dome.js';
 import { createCloudField } from '../sky/cloud-field.js';
 import { DEFAULT_DAY_SPACE } from '../sky/day-cycle-defaults.js';
 import { createDayCycle } from '../sky/day-cycle.js';
 import { installHeightHaze } from '../sky/height-haze.js';
+import { drawOvercast } from '../sky/overcast.js';
 import { createRainStreaks } from '../sky/rain-streaks.js';
 import { createSkyPMREM } from '../sky/sky-pmrem.js';
 import { createSky } from '../sky/sky.js';
@@ -167,7 +168,13 @@ export function createWorldSky({
         around.weather = spaceNow()?.weather ?? weather;
         around.x = camera.position.x;
         around.z = camera.position.z;
+        // and what a film calls for while it plays
+        around.rain = env.sceneRain;
+        around.rainComes = env.sceneRainComes;
+        around.ambientDust = env.sceneDust;
+        around.quiet = !!env.sceneCalm;
         stepWeather(env, seconds, clock, around);
+        env.wet = Math.max(env.wet, env.sceneOvercast ?? 0);
       },
       clouds: {
         ...day.clouds,
@@ -197,6 +204,8 @@ export function createWorldSky({
       getState: () => state,
     }),
     { env } = cycle,
+    lights = { sun: cycle.sun, hemi: cycle.hemi, scene },
+    veil = { cloud: 0, snow: 0, day: 1 }, // the cloud a film calls for
     rain = weather ? createRain({ scene, camera, sky: cycle, wind, random }) : null;
   env.flow = dayMinutes > 0;
 
@@ -212,8 +221,12 @@ export function createWorldSky({
       state.elapsed += seconds;
       state.frame++;
       programs.useAtFrameStart();
-      wind.update(state.elapsed, env.gust);
+      wind.update(state.elapsed, env.gust, env.sceneCalm);
       cycle.update(seconds);
+      veil.cloud = env.sceneOvercast;
+      veil.snow = env.sceneSnow;
+      veil.day = env.day;
+      drawOvercast(lights, veil);
       rain?.update(state.elapsed, rainDensity);
     },
     getHour: () => (((env.time % 1) + 1) % 1) * 24,

@@ -14,7 +14,7 @@
  * @module
  */
 
-import { definePart, needed } from '../assemble.js';
+import { definePart, needed } from '../builder/assemble.js';
 import { addLamps } from './vehicle-lamps.js';
 import { VEHICLE_FACE, VEHICLE_SIGN } from './vehicle-mesh.js';
 import { addBar, addMirrors, addPad, addTube } from './vehicle-parts.js';

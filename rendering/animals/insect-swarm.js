@@ -3,7 +3,7 @@
  * @module
  */
 
-import { createInsectFlight } from '../../motion/insect-flight.js';
+import { createInsectFlight } from '../../motion/animals/insect-flight.js';
 import { wingsMotion } from '../bodies/crowd-motion.js';
 import { createMovingCrowd } from './moving-crowd.js';
 
@@ -13,7 +13,7 @@ import { createMovingCrowd } from './moving-crowd.js';
  * @param {object} options.beat How the kind beats its wings (the row's `beat`).
  * @param {(motion: object) => import('three').Material} options.material Makes the hide this swarm's own motion moves.
  * @param {number} options.count
- * @param {string} options.manner A key of `FLIGHTS` (motion/insect-flight.js).
+ * @param {string} options.manner A key of `FLIGHTS` (motion/animals/insect-flight.js).
  * @param {ArrayLike<number>} options.anchors x, y, z of each place it keeps to.
  * @param {number} [options.spread] Metres of room about each.
  * @param {number} options.size The length of a body in metres, each a little its own.

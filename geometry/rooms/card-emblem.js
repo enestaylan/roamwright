@@ -228,7 +228,7 @@ function motifHash(value, seed) {
  * In `'upright'` orientation, the card stands centered at `center` in the XY plane with its painted face pointing
  * toward `+Z` (width along X, length along Y).
  *
- * @param {Pick<import('../builder.js').GB, 'raw'>} builder - Destination geometry builder.
+ * @param {Pick<import('../builder/builder.js').GB, 'raw'>} builder - Destination geometry builder.
  * @param {{
  *   sigil?: CardSigil,
  *   seed?: number,

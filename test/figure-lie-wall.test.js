@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { furnitureTop } from '../geometry/furniture-tops.js';
+import { furnitureTop } from '../geometry/props/furniture-tops.js';
 import { LOOK, people, pipeline, play, world } from './figure-stage.js';
 
 // A body posed dead beside a step in the ground (a wall) is laid where there is room for it, not up the step's face.

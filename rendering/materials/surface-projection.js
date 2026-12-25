@@ -52,15 +52,16 @@ export const softer = level => (level ? `, 1.4 * ${level}` : '');
  * their own origin, so a piece a few centimetres thick would otherwise read one sliver of texture at the tile's origin, where
  * a texture's seam (a plank joint, a mortar line) is most likely to fall, and draw it dark from end to end.
  * `level` (a GLSL float, 0 or 1), where given, turns the texture on its side on the upright faces: a beam's grain runs along it.
+ * `athwart` likewise turns it on the level faces, where the piece lies along x: the planks of a table's top run its length, not across it.
  *
  * @param {object} options
  * @param {number | string} options.scale Repeats of the texture in a metre.
  * @param {number | string} options.gain What its colour is multiplied by.
  */
-export const triplanarColor = ({ texture, scale, gain, height, level = '' }) => `/* glsl */
+export const triplanarColor = ({ texture, scale, gain, height, level = '', athwart = '' }) => `/* glsl */
       vec3 bw = abs(vLN); bw *= bw; bw /= (bw.x + bw.y + bw.z);
       vec3 tq = vL + vec3(vSeed, 0.0, vSeed * 0.618);
-      vec3 tx = texture2D(${texture}, ${turned('tq.zy', level)} * ${scale}${softer(level)}).rgb * bw.x + texture2D(${texture}, tq.xz * ${scale}).rgb * bw.y + texture2D(${texture}, ${turned('tq.xy', level)} * ${scale}${softer(level)}).rgb * bw.z;
+      vec3 tx = texture2D(${texture}, ${turned('tq.zy', level)} * ${scale}${softer(level)}).rgb * bw.x + texture2D(${texture}, ${turned('tq.xz', athwart)} * ${scale}).rgb * bw.y + texture2D(${texture}, ${turned('tq.xy', level)} * ${scale}${softer(level)}).rgb * bw.z;
       ${height} = dot(tx, vec3(0.333));
       diffuseColor.rgb *= tx * ${gain};`;
 

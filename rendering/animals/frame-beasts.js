@@ -4,7 +4,7 @@
  * @module
  */
 
-import { packPoseTable, packPoseWork } from '../../motion/pose-table.js';
+import { packPoseTable, packPoseWork } from '../../motion/bodies/pose-table.js';
 import { inBreaths } from '../../runtime/frames/in-steps.js';
 import { createPoseBeasts } from './pose-beasts.js';
 import { bindPoseTable } from '../bodies/pose-table.js';
@@ -33,7 +33,7 @@ function bindFrames(level) {
  * @template {{ stand: import('three').BufferGeometry, walk: import('three').BufferGeometry[] }} T
  * @param {T} level - What `bakeStrideFrames` gave, or a whole level.
  * @param {() => Promise<void>} breathe - Awaited between two poses.
- * @returns {Promise<T & { table: import('../../motion/pose-table.js').PoseTable }>} The same with its `table`.
+ * @returns {Promise<T & { table: import('../../motion/bodies/pose-table.js').PoseTable }>} The same with its `table`.
  * @example
  * ```js
  * import { BoxGeometry } from 'three';
@@ -52,7 +52,7 @@ export const packFrames = async (level, breathe) => ({ ...level, table: await in
  * @property {import('three').BufferGeometry} stand - The beast standing.
  * @property {import('three').BufferGeometry[]} walk - The moments of its stride, evenly round it; empty for one that does not walk.
  * @property {number} stride - Metres one stride covers at size 1.
- * @property {import('../../motion/pose-table.js').PoseTable} [table] - Its poses packed beforehand (`packFrames`).
+ * @property {import('../../motion/bodies/pose-table.js').PoseTable} [table] - Its poses packed beforehand (`packFrames`).
  * @property {number} [from=0] - Metres past which this level is drawn.
  * @property {number | (() => number)} [most] - How many it draws at most.
  * @property {import('three').Material | (() => import('three').Material)} [material] - Its own material; the host's without one.

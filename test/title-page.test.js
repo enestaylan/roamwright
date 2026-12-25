@@ -2,8 +2,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createControlsPanel, TOUCH_CONTROLS } from '../runtime/pages/key-guide.js';
-import { createLoadingBar } from '../runtime/loading/loading-page.js';
+import { createLoadingBar, loadingBarHtml } from '../runtime/loading/loading-page.js';
+import { titleHtml } from '../runtime/loading/title-markup.js';
 import { createTitlePage } from '../runtime/loading/title-page.js';
+import { createTitleWays } from '../runtime/loading/title-ways.js';
 import { fakePage } from '../tools/fake-page.mjs';
 
 const after = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
@@ -48,25 +50,35 @@ test('a way that fails says so and is offered again', async t => {
 
 test('a title of the page’s own markup is taken as it stands, and told where to', async t => {
   const { document: doc } = fakePage(),
-    [element, doors, button] = ['div', 'div', 'button'].map(tag => doc.createElement(tag)),
     seen = [],
     loading = { hide: () => seen.push('hide'), fail: text => seen.push(text) };
-  const title = createTitlePage({
-    standing: { element, doors },
-    ways: [{ name: 'North', button, go: (_, to) => (seen.push(to), false) }],
+  doc.body.innerHTML = titleHtml({
+    name: 'Haven',
+    ways: [
+      { name: 'North', value: 'north' },
+      { name: 'South', value: 'south' },
+    ],
+    search: { name: 'Search' },
+  });
+  const element = doc.body.querySelector('.tt-page'),
+    [north, south, search] = element.querySelectorAll('button');
+  const title = createTitleWays({
+    element,
+    ways: [{ name: 'North', value: 'north', note: 'Hills', go: (_, to) => (seen.push(to), false) }],
     loading,
     doc,
     fadeMs: 5,
   });
   t.after(() => title.dispose());
-  assert.equal(doc.getElementById('tt-style'), null);
-  assert.equal(button.textContent, 'North');
+  assert.equal(doc.getElementById('tt-style'), null, 'the page has its style');
+  assert.deepEqual([north.title, north.hidden, south.hidden, search.hidden], ['Hills', false, true, false]);
   assert.equal(await title.choose('North', 'the mill'), false);
-  assert.deepEqual([seen, doors.hidden, title.isOpen()], [['the mill', 'hide'], false, true]);
-  title.offer([{ name: 'Try again', button: doc.createElement('button'), go: () => {} }]);
-  assert.equal(button.hidden, true);
+  assert.deepEqual([seen, element.querySelector('.tt-ways').hidden, title.isOpen()], [['the mill', 'hide'], false, true]);
+  title.offer([{ name: 'Try again', go: () => {} }]);
+  assert.deepEqual([north.textContent, south.hidden], ['Try again', true], 'a button that stands unused takes it');
   assert.throws(() => title.choose('North'), /only: Try again/);
   assert.equal(await title.choose('Try again'), true);
+  assert.ok(element.classList.contains('gone'));
 });
 
 test('a finished job hands the bar to the next, and hides it where none comes', async () => {
@@ -85,18 +97,34 @@ test('a finished job hands the bar to the next, and hides it where none comes', 
   assert.equal(bar.element.hidden, true);
 });
 
-test('a bar of the page’s own markup is taken as it stands', () => {
-  const { document: doc } = fakePage(),
-    element = doc.createElement('div'),
-    placed = [];
-  element.innerHTML = '<span></span><div><i></i></div>';
-  const bar = createLoadingBar({ element, place: (_, isOver) => placed.push(isOver), isPanelOpen: () => true, overClass: 'over' });
-  bar.show(1, 4, 'The map');
-  assert.deepEqual(placed, [true]);
-  assert.ok(element.classList.contains('over'));
+test('a bar of the page’s own markup stands in its column until that goes or a panel covers it', () => {
+  const { document: doc } = fakePage();
+  doc.body.innerHTML = `<div class="column">${loadingBarHtml({ inline: true })}<p></p></div>`;
+  const [column] = doc.body.children,
+    [element, after] = column.children,
+    bar = createLoadingBar({ element }),
+    stands = () => [element.parentNode === column, element.classList.contains('ld-inline'), element.classList.contains('ld-over')];
+  bar.show(1, 4, 'The land');
+  assert.deepEqual(stands(), [true, true, false]);
+  bar.show(1, 4, 'The map', { over: true });
+  assert.deepEqual(stands(), [false, false, true]);
   bar.hideOver();
   assert.equal(element.hidden, true);
-  assert.equal(doc.getElementById('ld-style'), null);
+  bar.show(2, 4, 'The houses');
+  assert.deepEqual(
+    [stands(), column.children],
+    [
+      [true, true, false],
+      [element, after],
+    ],
+    'back in its place',
+  );
+  bar.lift();
+  assert.deepEqual(stands(), [false, false, false], 'over the page, before its column fades');
+  column.classList.add('gone');
+  bar.show(3, 4, 'The people');
+  assert.equal(stands()[0], false);
+  assert.equal(doc.getElementById('ld-style'), null, 'the page has its style');
 });
 
 test('the controls are the keys, or what a finger does where there are only fingers', t => {

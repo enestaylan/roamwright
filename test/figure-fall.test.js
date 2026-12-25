@@ -11,12 +11,12 @@ import {
   figureActor,
   geometryOf,
 } from '../index.js';
-import { BodyFall, standingPoints } from '../motion/body-fall.js';
-import { JOINT, JOINTS, LIMITS } from '../motion/body-joints.js';
-import { readPoints } from '../motion/figure-fall-bones.js';
-import { createSceneCombat } from '../motion/melee-combat.js';
-import { fightFx } from '../motion/melee-state.js';
-import { PersonFall } from '../motion/person-fall.js';
+import { BodyFall, standingPoints } from '../motion/people/body-fall.js';
+import { JOINT, JOINTS, LIMITS } from '../motion/people/body-joints.js';
+import { readPoints } from '../motion/people/figure-fall-bones.js';
+import { createSceneCombat } from '../motion/fights/melee-combat.js';
+import { fightFx } from '../motion/fights/melee-state.js';
+import { PersonFall } from '../motion/people/person-fall.js';
 
 const DT = 1 / 60,
   LOOK = { garb: 'tunic', cloak: 0x222222, h: 1, w: 1, skin: 0xb98f6e, hair: 0x2a2018, c1: 0x445566, c2: 0x332211, hairStyle: 'short' };

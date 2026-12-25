@@ -23,7 +23,7 @@ test('of a group of panels one is open at a time, and asking for it again shuts 
   const panels = createPanelGroup({
     panels: [
       { id: 'notes', title: 'Notes', buttons: [button] },
-      { id: 'atlas', title: 'Atlas', wide: true, bare: true },
+      { id: 'atlas', title: 'Atlas', size: 'wide', bare: true },
     ],
     elementId: id => `p-${id}`,
     mayOpen: () => hasRoom,

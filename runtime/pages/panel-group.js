@@ -4,7 +4,7 @@
  * caller's.
  *
  * ```js
- * const panels = createPanelGroup({ panels: [{ id: 'notes', title: 'Notes' }, { id: 'atlas', title: 'Atlas', wide: true }] });
+ * const panels = createPanelGroup({ panels: [{ id: 'notes', title: 'Notes' }, { id: 'atlas', title: 'Atlas', size: 'wide' }] });
  * panels.frame('notes').body.append('The last boat goes at dusk.');
  * panels.toggle('notes');
  * ```

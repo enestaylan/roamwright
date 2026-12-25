@@ -21,7 +21,7 @@ import {
 } from '../index.js';
 import { createNoise } from '../math/numbers/noise.js';
 import { createHash, mulberry32 } from '../math/numbers/random.js';
-import { C, createUnitShapes } from '../geometry/primitives.js';
+import { C, createUnitShapes } from '../geometry/builder/primitives.js';
 
 const flatGround = () => 0;
 const LIME = [0xd9d1b9, 0xcfc6ab, 0xe2dcc8, 0xc6bca0];

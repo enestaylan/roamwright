@@ -2,7 +2,7 @@
  * A world's sound, synthesised with the Web Audio API (nothing is loaded): an audio context made on the first unmute, a master
  * gain whose mute fades, looping beds of filtered noise (wind, water, a crowd, talk, rain, a distant battle) whose levels the
  * world sets, sounds placed in the world or somewhere round the listener, the listener carried with the camera, the walker's
- * footfalls by stride, and the synthesised voices of `sound-voices.js`, `sound-impacts.js` and `sound-calls.js`.
+ * footfalls by stride, and the synthesised voices of `sound-voices.js`, `sound-impacts.js`, `sound-powers.js` and `sound-calls.js`.
  *
  * Every voice does nothing while the soundscape cannot sound (`ready()`: muted, never unmuted, or a context the browser holds
  * suspended), so a muted page and a headless browser make no node and log no warning.
@@ -23,6 +23,7 @@
 import { callVoices } from './sound-calls.js';
 import { fallVoices } from './sound-falls.js';
 import { impactVoices } from './sound-impacts.js';
+import { powerVoices } from './sound-powers.js';
 import { soundVoices } from './sound-voices.js';
 import { createNoiseLoop, createSpatialPanner, placeListenerAt } from './spatial-audio.js';
 
@@ -266,7 +267,7 @@ export function createSoundscape({
       onTick(this, this.ctx.currentTime);
     },
   };
-  return Object.assign(sound, soundVoices, impactVoices, callVoices, fallVoices, voices);
+  return Object.assign(sound, soundVoices, impactVoices, powerVoices, callVoices, fallVoices, voices);
 }
 
 // One looping bed: the noise from a random rate, through its filter, into a gain that starts silent. It loops before the

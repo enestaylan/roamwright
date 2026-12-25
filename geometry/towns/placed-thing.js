@@ -15,8 +15,8 @@
  * @need a stool, a bed or a jar standing in a house's own recipe
  * @module
  */
-import { inFrame } from '../assemble.js';
-import { placedPart } from '../placed-part.js';
+import { inFrame } from '../builder/assemble.js';
+import { placedPart } from '../builder/placed-part.js';
 import { buildThing } from '../props/thing-kinds.js';
 import { uprightJoint } from './house-parts.js';
 

@@ -15,8 +15,8 @@ import { createCoast } from '../land/coastline.js';
 import { createLandWaters } from '../land/land-waters.js';
 import { createRasterGround } from './map-heights.js';
 import { climbToBridges, layMapStreets } from './map-streets.js';
-import { nearestPathPoint, pathBox, pathSections } from '../path-field.js';
-import { outlineDistance, outlineEdges } from '../shore-grid.js';
+import { nearestPathPoint, pathBox, pathSections } from '../ground/path-field.js';
+import { outlineDistance, outlineEdges } from '../ground/shore-grid.js';
 
 /** How a map's lines are laid into its heights, in metres unless said. */
 export const MAP_GROUND_SHAPE = {

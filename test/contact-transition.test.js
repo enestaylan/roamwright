@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createContactTransition } from 'roamwright/motion/contact-transition.js';
+import { createContactTransition } from 'roamwright/motion/people/contact-transition.js';
 
 test('reaches, transfers while holding contact and withdraws once', () => {
   const events = [];

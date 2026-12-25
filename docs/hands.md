@@ -30,7 +30,7 @@ An arm and its hand are one recipe, so what is said once goes to both. A tool st
 
 ```js
 import { GeometryBuilder } from 'roamwright';
-import { assemble } from 'roamwright/geometry/assemble.js';
+import { assemble } from 'roamwright/geometry/builder/assemble.js';
 import { arm } from 'roamwright/geometry/people/arm-part.js';
 import { hand } from 'roamwright/geometry/people/hand-part.js';
 import { buildTool } from 'roamwright/geometry/props/tool-kinds.js';

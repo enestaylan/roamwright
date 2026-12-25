@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { floodFloor } from '../motion/floor-flood.js';
-import { createPlayer } from '../motion/player.js';
-import { createSpaces } from '../motion/spaces.js';
+import { floodFloor } from '../motion/solids/floor-flood.js';
+import { createPlayer } from '../motion/visitor/player.js';
+import { createSpaces } from '../motion/solids/spaces.js';
 
 // A hall of 8 x 8 m parted by a wall with a doorway `door` metres wide, and a closed cell in its far corner.
 function hall(door) {

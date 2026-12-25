@@ -47,7 +47,7 @@ dev-engine: deps-base
 	@ROAMWRIGHT="$(ACTIVE_ROAMWRIGHT)" $(PYTHON) $(ROAMWRIGHT_SCRIPTS)/dev-engine.py
 
 check:
-	@sh scripts/check.sh
+	@sh $(ROAMWRIGHT_SCRIPTS)/check-app.sh
 
 serve: dev
 	@sh scripts/serve.sh $(PORT)

@@ -3,7 +3,7 @@ import test from 'node:test';
 import { furnish } from 'roamwright/geometry/rooms/furnish.js';
 import { createRoomChamber } from 'roamwright/geometry/rooms/room-chamber.js';
 import { createHouseKit } from 'roamwright/geometry/towns/house-kit.js';
-import { createUnitShapes } from 'roamwright/geometry/primitives.js';
+import { createUnitShapes } from 'roamwright/geometry/builder/primitives.js';
 import { createProps } from 'roamwright/geometry/props/props.js';
 import { createRoomKit } from 'roamwright/geometry/rooms/room-kit.js';
 import { createRoomRansacked } from 'roamwright/geometry/rooms/room-ransacked.js';

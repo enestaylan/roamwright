@@ -4,7 +4,7 @@
  *
  * ```js
  * import { GeometryBuilder } from 'roamwright';
- * import { assemble } from 'roamwright/geometry/assemble.js';
+ * import { assemble } from 'roamwright/geometry/builder/assemble.js';
  * import { foot } from 'roamwright/geometry/people/foot-part.js';
  * import { leg } from 'roamwright/geometry/people/leg-part.js';
  *
@@ -21,9 +21,9 @@
  */
 import { Matrix4 } from 'three';
 import { clamp, lerp } from '../../math/numbers/scalar.js';
-import { HIPS, LEG_L, SHANK, SHIN_L, THIGH } from '../figure-bones.js';
-import { definePart, jointAt } from '../assemble.js';
-import { C } from '../primitives.js';
+import { HIPS, LEG_L, SHANK, SHIN_L, THIGH } from '../bodies/figure-bones.js';
+import { definePart, jointAt } from '../builder/assemble.js';
+import { C } from '../builder/primitives.js';
 import { createBuild, shares } from './body-build.js';
 import { NEAR_NET, bodyNet } from './body-net.js';
 import { closeRim } from './close-rim.js';
@@ -68,7 +68,7 @@ function drawnOut(down, upper, lower) {
  * `skin` is its colour. `size` is times a grown man's; `build`, `muscle` and `gaunt` (starved) make it thicker or thinner, `fem` a woman's. `long` is
  * how far it is from the hip to the knee and from there to the ankle, before `size`. `bend` is how far the knee is bent, in radians.
  *
- * On a skeleton (geometry/skeleton.js): `bone` moves the thigh, `shin` the shin and `hips` what the thigh grows out of; those not named go with the
+ * On a skeleton (geometry/bodies/skeleton.js): `bone` moves the thigh, `shin` the shin and `hips` what the thigh grows out of; those not named go with the
  * thigh.
  *
  * Its open end at the hip is closed, for a doll or a statue, and lies hidden in whatever body it stands on.

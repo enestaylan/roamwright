@@ -10,8 +10,8 @@ import { dim } from '../../math/numbers/color.js';
 import { createNoise } from '../../math/numbers/noise.js';
 import { createHash } from '../../math/numbers/random.js';
 import { TAU, sstep } from '../../math/numbers/scalar.js';
-import { rockSheet } from '../creased-sheet.js';
-import { C as defaultColor, TRS as defaultTransform } from '../primitives.js';
+import { rockSheet } from '../shapes/creased-sheet.js';
+import { C as defaultColor, TRS as defaultTransform } from '../builder/primitives.js';
 
 let fallbackNoise = null;
 const defaultNoise = () => (fallbackNoise ??= createNoise().vnoise);
@@ -38,7 +38,7 @@ const _drum = new THREE.Matrix4();
  * so a ragged crest steps down without leaving a block floating over a gap in the preceding course; the course
  * just over an open `gap` is its lintel and spans it.
  *
- * @param {Pick<import('../builder.js').GB, 'box'>} stone - Destination stone geometry builder.
+ * @param {Pick<import('../builder/builder.js').GB, 'box'>} stone - Destination stone geometry builder.
  * @param {() => number} [random=Math.random] - Repeatable PRNG in `[0, 1)`.
  * @param {object} options
  * @param {number} options.x0 - Start X in metres.
@@ -51,6 +51,7 @@ const _drum = new THREE.Matrix4();
  * @param {number} [options.colorHex=0xb9a686] - Stone sRGB hex colour.
  * @param {number} [options.ragged=0] - Ruin wear amplitude (`0` intact, `0..1` ragged crest).
  * @param {[number, number, number] | null} [options.gap=null] - Optional open doorway `[from, to, height]` in metres along the wall, from its end with the smaller x (or z, where it runs more along z).
+ * @param {boolean} [options.trimmed=false] - Whether the blocks beside that doorway are cut to its edges; else they end where they fall, as in a wall broken through.
  * @param {number} [options.seed=1] - Crest wear hash seed.
  * @param {number} [options.course=ASHLAR_COURSE] - Course height in metres.
  * @param {(x: number, z: number, salt?: number) => number} [options.hash] - Seeded 2D hash in `[0, 1)`.
@@ -68,6 +69,7 @@ export function buildAshlarWall(stone, random = Math.random, options) {
     colorHex = 0xb9a686,
     ragged = 0,
     gap = null,
+    trimmed = false,
     seed = 1,
     course = ASHLAR_COURSE,
     hash = defaultHash(),
@@ -91,16 +93,24 @@ export function buildAshlarWall(stone, random = Math.random, options) {
     else if (along) stone.box(ax + cu, y + v, z0, lu, hv, thick, c);
     else stone.box(x0, y + v, az + cu, thick, hv, lu, c);
   };
+  const mid = trimmed ? course / 2 : 0; // how high up a course is judged to be over the opening or beside it
   let previousCourse = [];
   for (let row = 0, v = 0; v < height; row++, v += course) {
     const placed = [];
     let u = row % 2 ? -0.45 : 0;
     while (u < len) {
       const lu = 0.7 + random() * 0.55;
-      const left = Math.max(0, u);
-      const right = Math.min(len, u + lu);
+      let left = Math.max(0, u);
+      let right = Math.min(len, u + lu);
       u += lu;
-      if (right - left < 0.12 || v + course * 0.5 > top((left + right) / 2) || open((left + right) / 2, v + course / 2)) continue;
+      if (trimmed && gap && v + mid < gap[2]) {
+        // the block that reaches into the opening ends at its edge
+        if (left < gap[0] && right > gap[0]) right = gap[0];
+        else if (left < gap[1] && right > gap[1]) left = gap[1];
+      }
+      const cut = trimmed && (right === gap?.[0] || left === gap?.[1]);
+      if (right - left < (cut ? 0.02 : 0.12) || v + course * 0.5 > top((left + right) / 2) || open((left + right) / 2, v + course / 2))
+        continue;
       let supported = 0;
       for (const [start, end] of previousCourse) {
         if (end <= left) continue;
@@ -108,7 +118,7 @@ export function buildAshlarWall(stone, random = Math.random, options) {
         supported += Math.min(right, end) - Math.max(left, start);
       }
       // The course just over an opening is its lintel: it spans the gap, carried by the jambs either side.
-      if (gap && v >= gap[2] && v - course < gap[2]) supported += Math.max(0, Math.min(right, gap[1]) - Math.max(left, gap[0]));
+      if (gap && v + mid >= gap[2] && v + mid - course < gap[2]) supported += Math.max(0, Math.min(right, gap[1]) - Math.max(left, gap[0]));
       // A midpoint crest sample alone can leave both stones below skipped; half-span support prevents that floating block.
       if (row > 0 && supported * 2 < right - left) continue;
       place(left + 0.012, v + 0.012, right - left - 0.024, course - 0.024, thickness, color(colorHex, 0.07, random));
@@ -123,7 +133,7 @@ export function buildAshlarWall(stone, random = Math.random, options) {
  * Lay a rectangular floor of individually shaded, slightly tilted square flagstones over
  * `(x0, z0)..(x1, z1)` with their top faces at elevation `y`.
  *
- * @param {Pick<import('../builder.js').GB, 'box'>} stone - Destination stone geometry builder.
+ * @param {Pick<import('../builder/builder.js').GB, 'box'>} stone - Destination stone geometry builder.
  * @param {object} options
  * @param {number} options.x0 - Minimum X in metres.
  * @param {number} options.z0 - Minimum Z in metres.
@@ -152,7 +162,7 @@ export function buildFlagstones(stone, options) {
  * Build a fluted stone column drum (lying on its side) or broken standing column stump using a
  * creased `rockSheet` mesh with chipped ends, fluted hollows and rising damp shading.
  *
- * @param {Pick<import('../builder.js').GB, 'raw'>} wall - Destination dressed-stone geometry builder.
+ * @param {Pick<import('../builder/builder.js').GB, 'raw'>} wall - Destination dressed-stone geometry builder.
  * @param {() => number} [random=Math.random] - Repeatable PRNG in `[0, 1)`.
  * @param {object} options
  * @param {number} [options.x=0] - Column X position in metres.

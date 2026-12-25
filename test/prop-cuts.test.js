@@ -1,7 +1,7 @@
 /** What `timber.js`, `turned.js` and the small parts leave out because nobody would see it. */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { GB } from '../geometry/builder.js';
+import { GB } from '../geometry/builder/builder.js';
 import { scroll } from '../geometry/props/book-parts.js';
 import { timber } from '../geometry/props/timber.js';
 import { hollow, plainer, radiusAt, sidesFor } from '../geometry/props/turned.js';

@@ -313,7 +313,7 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 
 ### visitor
 
-`createWalkAndFly` of `motion/walk-and-fly.js`.
+`createWalkAndFly` of `motion/visitor/walk-and-fly.js`.
 
 | Option     | What it is                                                                       |
 | ---------- | -------------------------------------------------------------------------------- |
@@ -337,11 +337,12 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 
 `createWorldFilms` of `rendering/world/world-films.js`.
 
-| Option  | What it is                                                                                                                                                                                                         |
-| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `films` | Each its name; the place its rows are measured from, at the ground's height there; the camera's rows `[second, x, y, z, lookX, lookY, lookZ, cut?, lens?]` (`cameraKeyAt`); its lines, from which second to which. |
-| `words` | What is said round a film, in the world's language.                                                                                                                                                                |
-| `mount` | What the lines of a film are put into; the page's body unless given.                                                                                                                                               |
+| Option  | What it is                                                                                                                                                                                                                                                                                                                         |
+| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `films` | Each its name; the place its rows are measured from, at the ground's height there; the camera's rows `[second, x, y, z, lookX, lookY, lookZ, cut?, lens?]` (`cameraKeyAt`), which a film with a `cast` can do without; its lines, from which second to which; and who acts in it, for `createFilmStage`, with all else that takes. |
+| `stage` | More for that stage: `underfoot`, `performer`, `people` ...                                                                                                                                                                                                                                                                        |
+| `words` | What is said round a film, in the world's language.                                                                                                                                                                                                                                                                                |
+| `mount` | What the lines of a film are put into; the page's body unless given.                                                                                                                                                                                                                                                               |
 
 ### title
 
@@ -461,9 +462,9 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 
 `createPageButtons` of `runtime/pages/page-buttons.js`.
 
-| Option    | What it is                                                                                                                                                              |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `buttons` | From the top down: the name a screen reader says and a pointer shows, the sign as the `d` of an SVG path in a square of 24, what it does, and the key that does it too. |
+| Option    | What it is                                                                        |
+| --------- | --------------------------------------------------------------------------------- |
+| `buttons` | From the top down: rows of `PAGE_BUTTON_FIELDS`, each with `press`, what it does. |
 
 ### warm
 

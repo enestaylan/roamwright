@@ -5,10 +5,10 @@
  */
 
 import { Matrix4 } from 'three';
-import { boxFacePlacer, createBuilderFrame } from '../builder-frame.js';
-import { GB, sphereOf } from '../builder.js';
-import { HOUSE_KEYS, KIT_KEYS, tagGround } from '../house-kit-palette.js';
-import { TRS } from '../primitives.js';
+import { boxFacePlacer, createBuilderFrame } from '../builder/builder-frame.js';
+import { GB, sphereOf } from '../builder/builder.js';
+import { HOUSE_KEYS, KIT_KEYS, tagGround } from '../builder/house-kit-palette.js';
+import { TRS } from '../builder/primitives.js';
 import { TimberBuilder } from '../ships/ship-timber.js';
 import { dim } from '../../math/numbers/color.js';
 
@@ -89,9 +89,15 @@ export const facePut = boxFacePlacer;
 
 /**
  * Metres further down a level timber's tag is set (beside {@link createKitFrame}'s 1000 for a kit the gas does not wash): the
- * surface material turns such a piece's grain on its side.
+ * surface material turns such a piece's grain on its side. Twice as far for one that lies along x, whose level faces' grain turns too.
  */
 export const LEVEL_GRAIN = 4000;
+// How far down a level piece is tagged that runs (x, y, z) in the frame `M`.
+function levelTag(M, x, y, z) {
+  const e = M?.elements,
+    [east, south] = e ? [e[0] * x + e[4] * y + e[8] * z, e[2] * x + e[6] * y + e[10] * z] : [x, z];
+  return (Math.abs(east) > Math.abs(south) ? 2 : 1) * LEVEL_GRAIN;
+}
 // A builder for woodwork: a piece that lies along the ground's plane, half as long again as it is high, is tagged as level.
 class Woodwork extends GB {
   add(shape, color, transform) {
@@ -103,7 +109,7 @@ class Woodwork extends GB {
       long = Math.max(x, y, z),
       tall = Math.max(Math.abs(e[1]), Math.abs(e[5]), Math.abs(e[9])),
       ground = this.tv;
-    if (Math.abs(e[at + 1]) < long * 0.5 && long > tall * 1.5) this.tv = ground - LEVEL_GRAIN;
+    if (Math.abs(e[at + 1]) < long * 0.5 && long > tall * 1.5) this.tv = ground - levelTag(this.M, e[at], e[at + 1], e[at + 2]);
     super.add(shape, color, transform);
     this.tv = ground;
     return this;
@@ -112,7 +118,8 @@ class Woodwork extends GB {
   tagAlong([x, y, z]) {
     const e = this.M?.elements,
       up = e ? (e[1] * x + e[5] * y + e[9] * z) / Math.hypot(e[1], e[5], e[9]) : y;
-    return Math.abs(up) < 0.5 ? this.tv - LEVEL_GRAIN : this.tv;
+    if (Math.abs(up) >= 0.5) return this.tv;
+    return this.tv - levelTag(this.M, x, y, z);
   }
 }
 const builderOf = kind => (kind === 'timber' ? new TimberBuilder() : kind === 'wood' || kind === 'trim' ? new Woodwork() : new GB());

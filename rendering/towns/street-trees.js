@@ -9,7 +9,7 @@ import { partsGeometry } from '../../geometry/plants/foliage.js';
 import { BARKS } from '../../geometry/plants/bark-atlas.js';
 import { OAK } from '../../geometry/plants/tree-species.js';
 import { growTree } from '../../geometry/plants/tree-grow.js';
-import { instancedTwin } from '../../geometry/instances.js';
+import { instancedTwin } from '../../geometry/builder/instances.js';
 import { RENDER_LAYERS } from '../gpu/context.js';
 import { depthFirstMesh } from '../materials/depth-first.js';
 import { leafCardCutout } from '../materials/leaf-card-texture.js';

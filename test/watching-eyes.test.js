@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
 import { severedHead } from '../geometry/props/remains.js';
-import { createUnitShapes } from '../geometry/primitives.js';
+import { createUnitShapes } from '../geometry/builder/primitives.js';
 import { WATCHING_EYES, createWatchingEyes } from '../rendering/people/watching-eyes.js';
 
 const sink = () => {

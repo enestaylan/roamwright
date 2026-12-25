@@ -6,8 +6,8 @@
  */
 
 import * as THREE from 'three';
-import { CLOTH_BAND, CLOTH_HOLD } from '../../geometry/cloth-tags.js';
-import { CLOTH_WIND_GLSL } from '../../motion/cloth-wind.js';
+import { CLOTH_BAND, CLOTH_HOLD } from '../../geometry/cloth/cloth-tags.js';
+import { CLOTH_WIND_GLSL } from '../../motion/weather/cloth-wind.js';
 import { addShadowCut } from './shadow-depth.js';
 import { LOW_LIGHT_REFLECTANCE } from './low-light.js';
 import { patchMatteSurfaceLight, thinSurfaceLight } from './surface-light.js';
@@ -60,7 +60,7 @@ function castInWind(blowing) {
  * @param {object} [options.uniforms] Shared uniform wrappers (`uSunLight`, and when `lampWash` is true: `uNight`, `uGas`, `uGasWash`,
  *   `uLampMap`, `uLampR`).
  * @param {object | null} [options.wind=null] The shared wind's uniforms (`createWind`): with them, and `uniforms.uTime`, a cloth
- *   whose vertices are tagged (`clothTag`, motion/cloth-wind.js, in the attribute `aTag`) moves in it.
+ *   whose vertices are tagged (`clothTag`, motion/weather/cloth-wind.js, in the attribute `aTag`) moves in it.
  * @param {boolean} [options.lampWash=false] Include night street-lamp and window bounce reflected off paving below canopies.
  * @param {{ sky?: number, sun?: number }} [options.backlight] Backlit sky and sunlight transmission weights.
  * @param {boolean} [options.shadowedTranslucency=true] Gate backlit sunlight by `sunShadow()` (`installFarShadowShader`).

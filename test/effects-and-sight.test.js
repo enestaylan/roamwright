@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { createInstanceSight } from 'roamwright/motion/instance-sight.js';
+import { createInstanceSight } from 'roamwright/motion/solids/instance-sight.js';
 import { createTextureFills } from 'roamwright/rendering/gpu/texture-fills.js';
 import { glowLines } from 'roamwright/rendering/light/glow-lines.js';
 import { glowShell } from 'roamwright/rendering/light/glow-shell.js';

@@ -9,7 +9,7 @@
 
 import { TAU } from '../../math/numbers/scalar.js';
 import { doorAlong, middleDoor } from './house-kit-courtyard.js';
-import { C as defaultColor } from '../primitives.js';
+import { C as defaultColor } from '../builder/primitives.js';
 
 const WALL_H = 12,
   TALL = 1.12,

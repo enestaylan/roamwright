@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { GB } from '../geometry/builder.js';
-import { plainUnitShapes, stick } from '../geometry/primitives.js';
+import { GB } from '../geometry/builder/builder.js';
+import { plainUnitShapes, stick } from '../geometry/builder/primitives.js';
 import { triplanarColor } from '../rendering/materials/surface-projection.js';
 
 const U = plainUnitShapes();

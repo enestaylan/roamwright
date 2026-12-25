@@ -29,7 +29,7 @@ npm resolves the Three.js peer in a new project. Roamwright targets Three.js **0
 
 ## Examples
 
-Browse the examples on the [live showcase](https://enestaylan.github.io/roamwright/). `npx roamwright new` lays [a small place](https://enestaylan.github.io/roamwright/examples/small-place/index.html) to begin your own world with.
+Browse the examples on the [live showcase](https://enestaylan.github.io/roamwright/). `npx roamwright new` lays [a small place](https://enestaylan.github.io/roamwright/examples/small-place/index.html) to begin your own world with; `npx roamwright check` and `npx roamwright build` hold it to what a world is and make the page to publish.
 
 | Live example                                                                                   | What the example shows                                                                                                                                                                                                                                                                                                                                                                                                                                               | Source                                                  |
 | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
@@ -81,12 +81,13 @@ renderer.render(scene, camera);
 - **[How Roamwright is put together](docs/architecture.md):** the levels, how a component is varied, swapped or taken apart for a kind of your own, and what is not there yet.
 - **[Make a new kind](docs/make-a-new-kind.md):** one of the engine's with a word changed, a part swapped, or a part of yours.
 - **[Make a new people](docs/make-a-new-people.md):** people of your own, from their build, skin and faces to what they wear and how they move.
+- **[Make a film](docs/make-a-film.md):** people who come, speak, ride and fight in your world, told in rows, with a camera that finds its own pictures.
 - **[Make a wiki](docs/make-a-wiki.md):** your people, places and things as articles that link to each other, over your world and as plain pages.
 - **[Quality that fits the device](docs/quality.md):** what each part of a picture gains and what the eye loses by it, measured on a phone's picture.
 - **[From map data to a world](docs/map-data.md):** a real place from its heights, shores, streets and house plans.
 - **[API reference](https://enestaylan.github.io/roamwright/docs/):** every function, with links to the source.
 
-Import modules by path, for example `roamwright/geometry/builder.js`, or the common ones from `roamwright`.
+Import modules by path, for example `roamwright/geometry/builder/builder.js`, or the common ones from `roamwright`.
 
 ![How Roamwright is put together: six levels, each built from the one below (matter, a part, a whole, a place, a world, a page), and worlds that may enter at any level](https://raw.githubusercontent.com/enestaylan/roamwright/main/docs/levels.svg)
 
@@ -96,7 +97,7 @@ The modules, and what each folder may import:
 
 ## Static delivery
 
-After adding retained builds, use `precompressAssets` from `roamwright/scripts/precompress.mjs` with a predicate for immutable paths. The helper writes Brotli and gzip siblings. If the build persists an encoding cache, give it a dedicated directory outside the static output. Pass the same predicate to `verifyPublishedSite` as `precompressed` to check the decoded bytes.
+After adding retained builds, use `precompressAssets` from `roamwright/scripts/precompress.mjs` with a predicate for immutable paths. The helper writes a Brotli copy beside each: every browser that can run a world asks for it. If the build persists an encoding cache, give it a dedicated directory outside the static output. Pass the same predicate to `verifyPublishedSite` as `precompressed` to check the decoded bytes.
 
 Configure the host to serve the selected sibling with its content encoding, the original media type and `Vary: Accept-Encoding`. `verifyAssetDelivery` from `roamwright/scripts/verify-delivery.mjs` uses curl to compare served bytes and headers with the packaged output.
 

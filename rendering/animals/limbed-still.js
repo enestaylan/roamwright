@@ -1,9 +1,9 @@
 /**
- * A limbed beast held in one pose and drawn without its bones: bound, asleep, or dead where it fell. What moves by itself is motion/limbed-pose.js's.
+ * A limbed beast held in one pose and drawn without its bones: bound, asleep, or dead where it fell. What moves by itself is motion/animals/limbed-pose.js's.
  * @module
  */
 import * as THREE from 'three';
-import { setWing } from '../../motion/wing-beat.js';
+import { setWing } from '../../motion/animals/wing-beat.js';
 import { posedSkinGeometry } from '../bodies/posed-skin.js';
 
 const point = new THREE.Vector3(),

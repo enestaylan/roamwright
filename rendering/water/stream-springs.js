@@ -4,8 +4,8 @@
  */
 
 import * as THREE from 'three';
-import { GB } from '../../geometry/builder.js';
-import { TRS, createUnitShapes } from '../../geometry/primitives.js';
+import { GB } from '../../geometry/builder/builder.js';
+import { TRS, createUnitShapes } from '../../geometry/builder/primitives.js';
 
 /**
  * Put planned springheads and their soaked ground sheets (`planSprings`) into a scene group: for each spring, adds the

@@ -1,7 +1,7 @@
 #!/bin/sh
 # Shared built-app verification for worlds built on Roamwright:
 # optionally runs unit tests (unless CHECK_TESTED is non-empty), runs the publish-hygiene app check,
-# and syntax-checks every built `app/*.js` ESM file in parallel with `node --check`.
+# and compiles every built `app/*.js`, in one process: one a part took 40 s for 1300 parts.
 #
 # Config environment variables:
 #   CHECK_ROOT        repository root (default: current directory)
@@ -19,8 +19,17 @@ if [ -z "${CHECK_TESTED:-}" ]; then
   sh -c "${CHECK_TEST_CMD:-sh scripts/test.sh}"
 fi
 sh -c "${CHECK_VERIFY_CMD:-node scripts/verify-publish.mjs --app app index.html vendor}"
-TMP="$(mktemp -d "${TMPDIR:-/tmp}/roamwright-check.XXXXXX")"
-trap 'rm -rf "$TMP"' EXIT INT TERM
-for f in app/*.js; do cp "$f" "$TMP/$(basename "$f" .js).mjs"; done
-ls "$TMP"/*.mjs | xargs -P "$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)" -n 1 node --check
+node --experimental-vm-modules --no-warnings --input-type=module -e '
+import fs from "node:fs";
+import { SourceTextModule } from "node:vm";
+let broken = 0;
+for (const name of fs.readdirSync("app").filter(name => name.endsWith(".js"))) {
+  try {
+    new SourceTextModule(fs.readFileSync("app/" + name, "utf8"), { identifier: "app/" + name });
+  } catch (error) {
+    broken++;
+    console.error(error.stack.split("\n    at ")[0]);
+  }
+}
+process.exit(broken ? 1 : 0);'
 echo "check: script syntax and bundle minification OK"

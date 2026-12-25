@@ -5,11 +5,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Vector3 } from 'three';
-import { assemble, definePart, jointAt } from '../geometry/assemble.js';
-import { GB } from '../geometry/builder.js';
-import { placedPart, stand } from '../geometry/placed-part.js';
-import { createUnitShapes } from '../geometry/primitives.js';
-import { standingGround } from '../geometry/standing-ground.js';
+import { assemble, definePart, jointAt } from '../geometry/builder/assemble.js';
+import { GB } from '../geometry/builder/builder.js';
+import { placedPart, stand } from '../geometry/builder/placed-part.js';
+import { createUnitShapes } from '../geometry/builder/primitives.js';
+import { standingGround } from '../geometry/ground/standing-ground.js';
 import { stillFlame } from '../geometry/props/light-parts.js';
 import { placedThing } from '../geometry/towns/placed-thing.js';
 import { placedTool } from '../geometry/towns/placed-tool.js';
@@ -586,6 +586,26 @@ test('a wall in courses stops a visitor beside its opening, and not in it', () =
   const { p: points } = into.stone;
   for (let i = 0; i < points.length; i += 3)
     if (points[i + 1] < 1.9 && points[i + 1] > 0.05) assert.ok(Math.abs(points[i]) > 0.6, `open at ${points[i]}, ${points[i + 1]}`);
+});
+
+test('the blocks beside a trimmed opening end at its edges, and a course lies over it', () => {
+  const into = houses.site(houses.kitNew(), { seed: 3 });
+  masonry.courseWall(into, { long: 10, high: 3, thick: 0.8, opening: [4, 6, 2.2], trimmed: true });
+  const { p: points } = into.stone,
+    edge = side => {
+      const reached = new Set();
+      for (let i = 0; i < points.length; i += 3)
+        if (points[i + 1] < 2.2 && Math.abs(points[i] - side) < 0.02) reached.add(Math.floor((points[i + 1] + 0.02) / 0.42));
+      return reached.size;
+    };
+  for (const side of [-1, 1]) assert.ok(edge(side) >= 5, `courses that reach ${side}: ${edge(side)}`);
+  let over = false;
+  for (let i = 0; i < points.length; i += 3) {
+    if (Math.abs(points[i]) >= 0.97) continue;
+    assert.ok(points[i + 1] > 1.8, `open at ${points[i]}, ${points[i + 1]}`);
+    over = true;
+  }
+  assert.ok(over || points.some((x, i) => i % 3 === 0 && Math.abs(x) < 2 && points[i + 1] > 2), 'spanned');
 });
 
 test('a dome told of no finial has a bare crown, however wide, and a pillar may have a head of its own color', () => {

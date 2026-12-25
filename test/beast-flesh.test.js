@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from 'three';
-import { createCreatureField } from '../geometry/creature-field.js';
+import { createCreatureField } from '../geometry/bodies/creature-field.js';
 import { fleshBone } from '../geometry/animals/limbed-landmarks.js';
 import { HIDE } from '../geometry/animals/hide-tags.js';
 import { LIMBED_MANNERS, PROWLER, createLimbedFigure, limbedAtOnce, limbedPose } from '../index.js';

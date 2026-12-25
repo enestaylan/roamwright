@@ -5,9 +5,9 @@
  */
 import * as THREE from 'three';
 import { GeometryBuilder } from 'roamwright';
-import { rod } from 'roamwright/geometry/rod.js';
-import { jointsOf, skeletonOf } from 'roamwright/geometry/skeleton.js';
-import { createMovement } from 'roamwright/motion/movement.js';
+import { rod } from 'roamwright/geometry/shapes/rod.js';
+import { jointsOf, skeletonOf } from 'roamwright/geometry/bodies/skeleton.js';
+import { createMovement } from 'roamwright/motion/people/movement.js';
 import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
 
 const AT = { x: 0.4, z: 10.2 }, // metres

@@ -7,9 +7,9 @@ import {
   HORSE_STAMP_SECONDS,
   HORSE_TOSS_SECONDS,
   SCENE_HORSE_IDLE,
-} from '../motion/horse-action.js';
-import { createMountActions } from '../motion/mount-actions.js';
-import { BONE } from '../motion/quadruped.js';
+} from '../motion/animals/horse-action.js';
+import { createMountActions } from '../motion/people/mount-actions.js';
+import { BONE } from '../motion/animals/quadruped.js';
 
 const horse = () => {
   const bones = [];

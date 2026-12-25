@@ -6,3 +6,7 @@ export { createProjectilePool } from './scene-projectiles.js';
 export { DEFAULT_BEAM_COLORS, DEFAULT_BEAM_STYLE, DEFAULT_BEAM_STYLES, createEnergyBeams } from './scene-beams.js';
 export { createSceneProps } from './scene-props.js';
 export { createSceneFlash } from './scene-flash.js';
+export { createFightEffects } from './fight-effects.js';
+export { createFilmEffects } from './film-effects.js';
+export { FAIR_AIR, createFilmStage } from './film-stage.js';
+export { createScenePlayback } from './scene-playback.js';

@@ -18,8 +18,8 @@
  * @module
  */
 import { dim } from '../../math/numbers/color.js';
-import { definePart, inFrame } from '../assemble.js';
-import { C, TRS } from '../primitives.js';
+import { definePart, inFrame } from '../builder/assemble.js';
+import { C, TRS } from '../builder/primitives.js';
 import { facePut } from './house-kit-frame.js';
 import { litAt } from './house-kit-openings.js';
 import { colorOf, PLAIN_ROOF, PLAIN_WALL, SUNK, uprightJoint } from './house-parts.js';

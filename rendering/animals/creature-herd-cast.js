@@ -11,14 +11,14 @@ import { WITHERS } from '../../geometry/animals/canine-body.js';
 import { familyFor } from '../../geometry/animals/creature-names.js';
 import { creatureBuild, creatureManner, creatureSkin } from '../../geometry/animals/creature-kinds.js';
 import { HORN } from '../../geometry/animals/horny-taper.js';
-import { geometryOf } from '../../geometry/builder.js';
+import { geometryOf } from '../../geometry/builder/builder.js';
 import { BREEDS } from '../../geometry/animals/family-canine.js';
 import { HIDE } from '../../geometry/animals/hide-tags.js';
 import { limbedJoints } from '../../geometry/animals/limbed-landmarks.js';
 import { canineHerd } from './animal-canine-cast.js';
-import { castBeast, closeRound, strideTo } from '../../motion/animal-bearing.js';
-import { crawlPhase } from '../../motion/legless-pose.js';
-import { bindLimbed, limbedPose } from '../../motion/limbed-pose.js';
+import { castBeast, closeRound, strideTo } from '../../motion/animals/animal-bearing.js';
+import { crawlPhase } from '../../motion/animals/legless-pose.js';
+import { bindLimbed, limbedPose } from '../../motion/animals/limbed-pose.js';
 import { limbedFolds } from './wing-fold.js';
 
 const WET = 1.35, // the tag of a wet eye

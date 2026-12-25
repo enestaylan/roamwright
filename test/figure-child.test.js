@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { geometryOf } from '../geometry/builder.js';
+import { geometryOf } from '../geometry/builder/builder.js';
 import { createFigureBuilder } from '../geometry/people/figure-body.js';
 import { HEAD_PRESETS } from '../geometry/people/head-presets.js';
-import { figureActor } from '../motion/figure-pose.js';
+import { figureActor } from '../motion/people/figure-pose.js';
 import { createFigureAssembler } from '../rendering/people/figure-skeleton.js';
 
 const LOOK = { h: 0.72, w: 0.79, fem: 1, age: 0, garb: 'tunic', hairStyle: 'long' };

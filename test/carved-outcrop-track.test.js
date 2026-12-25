@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { GB } from '../geometry/builder.js';
+import { GB } from '../geometry/builder/builder.js';
 import { carvedOutcrop } from '../geometry/land/carved-outcrop.js';
-import { buildLogTrack } from '../geometry/timber-deck.js';
-import { deckTop } from '../motion/spaces.js';
+import { buildLogTrack } from '../geometry/props/timber-deck.js';
+import { deckTop } from '../motion/solids/spaces.js';
 
 test('a relief changes only the front of the stone and all its coordinates are finite', () => {
   const carve = reliefs => {

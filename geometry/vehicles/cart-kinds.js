@@ -12,7 +12,7 @@
  * @module
  */
 import { kindOf } from '../../runtime/kinds/kinds.js';
-import { assemble } from '../assemble.js';
+import { assemble } from '../builder/assemble.js';
 import { bench, tilt } from './cart-cover.js';
 import { collars, pole, shafts, yoke } from './cart-draught.js';
 import { axle, bed, frame, sides } from './cart-frame.js';
@@ -96,7 +96,7 @@ const CART = {
  * @typedef {object} CartKind
  * @property {string} [title] What people call it.
  * @property {Object<string, object>} recipe Its parts, as `assemble` takes them.
- * @property {Object<string, 'rolls' | 'steers' | 'gives'>} [moves] How its parts move when it goes (`splitMoving`, geometry/moving-parts.js): what
+ * @property {Object<string, 'rolls' | 'steers' | 'gives'>} [moves] How its parts move when it goes (`splitMoving`, geometry/builder/moving-parts.js): what
  *   `rolls` turns on its axle by the way it goes, what `steers` turns to where it is drawn, with all that stands on it, and what `gives` sways on its springs.
  * @property {Object<string, number>} [loads] What it carries and how often, for whoever loads it (`createVehicleProps`).
  * @property {string} [bears] The joint its load lies on, `'bed.deck'` if not said.
@@ -139,7 +139,7 @@ export const cartKind = (cart, list) => (typeof cart === 'string' ? kindOf('vehi
  * @param {string | CartKind} cart The name of one of `CARTS` or of a world's own (`defineKind('vehicle', ...)`), or a row like theirs.
  * @param {object} [options] As `assemble` takes them.
  * @param {import('../../runtime/kinds/kinds.js').KindList} [list] The world's own list of kinds, where a page has more than one world.
- * @returns {Object<string, Object<string, import('../assemble.js').Joint>>} The joints of each part.
+ * @returns {Object<string, Object<string, import('../builder/assemble.js').Joint>>} The joints of each part.
  */
 export function buildCart(into, cart, options, list) {
   return assemble(into, cartKind(cart, list).recipe, options);

@@ -14,9 +14,9 @@ import {
   placeActorAtHome,
   placeCastActor,
   settleCastPose,
-} from '../motion/cast-actors.js';
-import { createCastManager } from '../motion/cast-manager.js';
-import { HIPS, LIE, takePose } from '../motion/figure-pose-table.js';
+} from '../motion/films/cast-actors.js';
+import { createCastManager } from '../motion/films/cast-manager.js';
+import { POSE_HIPS, POSE_LIE, takePose } from '../motion/bodies/figure-pose-table.js';
 import { FAR_BODY, NEAR_BODY } from '../runtime/workers/figure-orders.js';
 import { createCastStage, createStandIn, uploadCastMeshes, warmFigureShaders } from '../rendering/films/cast-stage.js';
 import { FIGURE_HEIGHT, RIDER, createFigureAssembler, createFigureBuilder, geometryOf, rigHorseAtOnce } from '../index.js';
@@ -755,21 +755,21 @@ test('room homes settle seated, supine dead, face-down dead, and awake lying pos
   const { drinker, fallenBack, fallenFront, sleeper } = cast.actors;
   assert.equal(drinker.pose, 'sit');
   assert.deepEqual(drinker.seat, { y: 0.46, table: 0.76, foot: 0, tuckRobe: true, sp: 'inn' });
-  assert.equal(drinker.cur[HIPS], -0.5);
+  assert.equal(drinker.cur[POSE_HIPS], -0.5);
   assert.equal(drinker.unconscious, 0);
 
   assert.equal(fallenBack.pose, 'dead');
-  assert.equal(fallenBack.cur[LIE], 1);
+  assert.equal(fallenBack.cur[POSE_LIE], 1);
   assert.equal(fallenBack.fall, 1);
   assert.equal(fallenBack.unconscious, 1);
 
   assert.equal(fallenFront.pose, 'dead');
-  assert.equal(fallenFront.cur[LIE], 1);
+  assert.equal(fallenFront.cur[POSE_LIE], 1);
   assert.equal(fallenFront.fall, -1);
   assert.equal(fallenFront.unconscious, 1);
 
   assert.equal(sleeper.pose, 'lie');
-  assert.equal(sleeper.cur[LIE], 1);
+  assert.equal(sleeper.cur[POSE_LIE], 1);
   assert.equal(sleeper.fall, 1);
   assert.equal(sleeper.unconscious, 0);
 
@@ -780,5 +780,5 @@ test('room homes settle seated, supine dead, face-down dead, and awake lying pos
   assert.equal(drinker.active, true);
   assert.equal(drinker.pose, 'sit');
   assert.equal(drinker.seat.sp, 'inn');
-  assert.equal(drinker.cur[HIPS], -0.5);
+  assert.equal(drinker.cur[POSE_HIPS], -0.5);
 });

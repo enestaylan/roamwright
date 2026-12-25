@@ -9,8 +9,8 @@
 import { NO_ANIMAL_OPTIONS } from '../../geometry/animals/animal-options.js';
 import { cattleWork } from './animal-cattle-figure.js';
 import { packPose, skinArrays, weldOf } from './animal-herd-cast.js';
-import { strideFrames } from '../../motion/animal-bearing.js';
-import { packPoseTable } from '../../motion/pose-table.js';
+import { strideFrames } from '../../motion/animals/animal-bearing.js';
+import { packPoseTable } from '../../motion/bodies/pose-table.js';
 import { horseWork } from '../../geometry/animals/animal-horse-body.js';
 import { horseBuild } from '../../geometry/animals/horse-breeds.js';
 import { rigHorse } from './animal-horse-figure.js';
@@ -23,7 +23,7 @@ const SADDLE_CLOTH = 0x5a3a2e, // a brown cloth, unless the world gives its troo
 /**
  * A troop's saddled horse or ox cast as arrays: the skin's colours and tags, the beast standing (and, a horse, fallen) with how
  * high its back stands, and each pace's moments with how far one stride carries it and, at each moment, its back's rise and
- * pitch in every pose (`rises`, metres, and `pitches`, radians, for a rider to sit). All the poses are in one `table` (motion/pose-table.js): first the beast standing, then the fallen
+ * pitch in every pose (`rises`, metres, and `pitches`, radians, for a rider to sit). All the poses are in one `table` (motion/bodies/pose-table.js): first the beast standing, then the fallen
  * one (`fallen`, -1 where there is none), then each pace's row.
  * @param {{ beast: string, q: number, paces: number[][], pull?: number }} input beast: 'horse' or a cattle build ('ox'); q: the
  *   skin's detail (0 far, 1 middle, 2 full near); paces: [[speed in metres a second, moments], ...]; pull: 0 to 1, how hard it leans into its yoke as it goes.

@@ -1,7 +1,7 @@
 /** Rows of things out of one line of data, and how a set stands them: on its ground, at a height of their own, and in a visitor's way. */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { GB } from '../geometry/builder.js';
+import { GB } from '../geometry/builder/builder.js';
 import { strewnRows } from '../geometry/props/strewn-rows.js';
 import { standThings } from '../geometry/props/things-on-set.js';
 

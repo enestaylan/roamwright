@@ -19,8 +19,8 @@
  * @module
  */
 import { Matrix4, Vector3 } from 'three';
-import { assembleFitted, definePart } from '../assemble.js';
-import { GB } from '../builder.js';
+import { assembleFitted, definePart } from '../builder/assemble.js';
+import { GB } from '../builder/builder.js';
 import { standAt } from './craft.js';
 
 const QUARTER = Math.PI / 2,

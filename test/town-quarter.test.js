@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createHouseKit, createTownQuarter, distantRoofs, GeometryBuilder as GB, mulberry32, ordersOf, plotTaken } from '../index.js';
-import { defaultUnitShapes } from '../geometry/primitives.js';
+import { defaultUnitShapes } from '../geometry/builder/primitives.js';
 import { createProps } from '../geometry/props/props.js';
 
 function makePlan(extra = {}) {

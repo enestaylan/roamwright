@@ -15,8 +15,8 @@
  * @module
  */
 import * as THREE from 'three';
-import { GeometryBuilder } from '../../geometry/builder.js';
-import { C, stick } from '../../geometry/primitives.js';
+import { GeometryBuilder } from '../../geometry/builder/builder.js';
+import { C, stick } from '../../geometry/builder/primitives.js';
 
 /**
  * Makes it, about its middle and facing z.

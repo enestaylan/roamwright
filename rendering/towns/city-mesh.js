@@ -1,15 +1,15 @@
 /**
- * The faces of a town of today (`CityFaces`, geometry/city-surface.js) as three.js takes them: a geometry for a batch, or a mesh.
+ * The faces of a town of today (`CityFaces`, geometry/builder/city-surface.js) as three.js takes them: a geometry for a batch, or a mesh.
  * @module
  */
 
 import * as THREE from 'three';
-import { fillQuadIndices } from '../../geometry/quad-parts.js';
+import { fillQuadIndices } from '../../geometry/meshes/quad-parts.js';
 
 /**
  * Makes a geometry of whole faces, four corners to each and without an index, as `createPieceBatch` takes it.
  *
- * @param {ReturnType<import('../../geometry/city-surface.js').CityFaces['parts']>} parts The faces.
+ * @param {ReturnType<import('../../geometry/builder/city-surface.js').CityFaces['parts']>} parts The faces.
  * @returns {THREE.BufferGeometry} With `position`, `normal`, `aPaint`, `aAlong` and `aKind`, which `createCityMaterial` and
  *   `createCityGlass` read.
  */
@@ -28,7 +28,7 @@ export function cityGeometry({ position, normal, paint, along, kind, sphere }) {
 /**
  * Makes a mesh of its own of some faces, for what moves or stands outside a quarter's batches. It throws a shadow and takes one.
  *
- * @param {import('../../geometry/city-surface.js').CityFaces} faces The faces.
+ * @param {import('../../geometry/builder/city-surface.js').CityFaces} faces The faces.
  * @param {THREE.Material} material One of the town's own (`createCityMaterial`).
  * @returns {THREE.Mesh} The mesh.
  */

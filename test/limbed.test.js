@@ -4,8 +4,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from 'three';
-import { bindLimbChain, carried, turned } from '../motion/limb-chain.js';
-import { createLimbedGait } from '../motion/limbed-gait.js';
+import { bindLimbChain, carried, turnedAfter } from '../motion/bodies/limb-chain.js';
+import { createLimbedGait } from '../motion/animals/limbed-gait.js';
 import {
   LIMBED_MANNERS,
   PROWLER,
@@ -100,7 +100,7 @@ test('a limb brings its palm where it is told, however the body is turned, and a
       let q = body,
         p = root;
       for (let i = 0; i < 3; i++) {
-        q = turned(q, bones[i].quaternion.toArray());
+        q = turnedAfter(q, bones[i].quaternion.toArray());
         const way = carried(
           q,
           at[i + 1].map((v, c) => v - at[i][c]),

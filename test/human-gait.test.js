@@ -2,11 +2,11 @@
 // other foot lifts, and no two of them in step where they stand.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { bipedCycleStride, createBipedCycle } from 'roamwright/motion/biped-cycle.js';
-import { bindBody } from 'roamwright/geometry/skeleton.js';
-import { createFigureLocomotion } from 'roamwright/motion/figure-locomotion.js';
-import { gaitSpeed, measuredGait } from 'roamwright/motion/human-gait.js';
-import { standingWeight } from 'roamwright/motion/standing-weight.js';
+import { bipedCycleStride, createBipedCycle } from 'roamwright/motion/walking/biped-cycle.js';
+import { bindBody } from 'roamwright/geometry/bodies/skeleton.js';
+import { createFigureLocomotion } from 'roamwright/motion/walking/figure-locomotion.js';
+import { gaitSpeed, measuredGait } from 'roamwright/motion/walking/human-gait.js';
+import { standingWeight } from 'roamwright/motion/people/standing-weight.js';
 import { strideOf } from './gait-lab.js';
 
 const SIZE = 0.947, // the figure the lab walks

@@ -6,7 +6,7 @@
  * @module
  */
 
-import { C, createUnitShapes, stick } from '../primitives.js';
+import { C, createUnitShapes, stick } from '../builder/primitives.js';
 import { furnish } from './furnish.js';
 import { bar, put, shape } from './room-frame.js';
 

@@ -5,10 +5,10 @@ import { buildTodaysLook, todaysBodies, todaysCrowd } from '../geometry/people/c
 import { CROWD_CHEST } from '../geometry/people/crowd-weld.js';
 import { pressedBy, underCloth } from '../geometry/people/headwear-today.js';
 import { TODAY_LOOKS, peoplesOf, wardrobeOf } from '../geometry/people/looks-today.js';
-import { habitAt } from '../motion/crowd-idle.js';
+import { habitAt } from '../motion/people/crowd-idle.js';
 import { personToday } from './posed-people.js';
-import { faceAt, crowdFace } from '../motion/crowd-face.js';
-import { FORE_L, HEAD, LEG_L, LEG_R, ROOT, SHIN_L, SHIN_R, SHOULDERS } from '../geometry/figure-bones.js';
+import { crowdFaceAt, crowdFace } from '../motion/crowds/crowd-face.js';
+import { FORE_L, HEAD, LEG_L, LEG_R, ROOT, SHIN_L, SHIN_R, SHOULDERS } from '../geometry/bodies/figure-bones.js';
 
 const CAP_TOP = 1.812, // metres
   SKIN = 2, // the weld's palette: what is dyed as skin
@@ -178,12 +178,12 @@ test('eyes go to what is looked at, blink, and lie on the glass of a telephone',
   const face = crowdFace(),
     figure = { ph: 1.3 };
   let shut = 0;
-  for (let t = 0; t < 20; t += 0.05) if (faceAt(figure, t, { rest: 0.1 }, face).lids > 0.8) shut++;
+  for (let t = 0; t < 20; t += 0.05) if (crowdFaceAt(figure, t, { rest: 0.1 }, face).lids > 0.8) shut++;
   assert.ok(shut > 4 && shut < 60, `${shut} of 400 moments with shut eyes`);
-  assert.ok(faceAt({ ph: 1.3, heed: 1, heedYaw: 0.3 }, 1, {}, face).eyeYaw > 0.25);
-  assert.ok(faceAt(figure, 1, { focus: 'phone' }, face).eyePitch > 0.2);
+  assert.ok(crowdFaceAt({ ph: 1.3, heed: 1, heedYaw: 0.3 }, 1, {}, face).eyeYaw > 0.25);
+  assert.ok(crowdFaceAt(figure, 1, { focus: 'phone' }, face).eyePitch > 0.2);
   let open = 0;
-  for (let t = 0; t < 40; t += 0.05) open = Math.max(open, faceAt(figure, t, { focus: 'talk' }, face).jaw);
+  for (let t = 0; t < 40; t += 0.05) open = Math.max(open, crowdFaceAt(figure, t, { focus: 'talk' }, face).jaw);
   assert.ok(open > 0.02, 'nobody opens their mouth to talk');
 });
 

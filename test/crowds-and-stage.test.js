@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { createCrowdAlarms } from '../motion/crowd-alarms.js';
-import { createWalkFit, easeHeading, followRoutine } from '../motion/crowd-routine.js';
+import { createCrowdAlarms } from '../motion/crowds/crowd-alarms.js';
+import { createWalkFit, easeHeading, followRoutine } from '../motion/crowds/crowd-routine.js';
 import { detailLevel } from '../runtime/frames/detail-range.js';
-import { createSpaces } from '../motion/spaces.js';
+import { createSpaces } from '../motion/solids/spaces.js';
 import { createLightBudget, createShadowRedraw } from '../rendering/light/light-budget.js';
 import { createParticleEmitters, shakeOffset } from '../rendering/effects/particle-emitters.js';
 import { createFlock } from '../rendering/animals/flocks.js';
@@ -346,6 +346,13 @@ test('by night whoever is filmed is lit from one side, more than the ground, wit
   createStageLights({ ...lamp, fire }).update(p, l, false, 0, 1 / 60);
   assert.equal(Math.sign(lamp.fill.position.z), -side, 'a lamp near by has the key come from its side');
   assert.ok(lamp.fill.color.r / lamp.fill.color.b > night.fill.color.r / night.fill.color.b, 'and warms it');
+
+  const clouded = lights(),
+    closed = createStageLights({ ...clouded, cloudFill: 0x000000, cloudKey: 0x808080 });
+  closed.overcast(1);
+  closed.update(p, l, false, 0, 1 / 60);
+  assert.ok(clouded.rim.color.getHex() === 0, 'under a closed sky no moonlight stands behind them');
+  assert.ok(Math.abs(clouded.fill.color.r - clouded.fill.color.b) < 1e-6, 'and the key is grey');
 
   // a lens that looks past somebody at a wall: the key is held for them, and the wall gets less of it
   const wall = new THREE.Vector3(-1, 0, 0),

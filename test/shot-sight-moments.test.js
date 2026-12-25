@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { people, pipeline, play, world } from './figure-stage.js';
-import { ACT_PARTS, momentParts } from '../motion/figure-act-moments.js';
-import { startAct } from '../motion/figure-acts.js';
-import { SWAY_PARTS, keepSway, swayAt } from '../motion/sway-forecast.js';
-import { setFigurePose } from '../motion/figure-support.js';
+import { ACT_PARTS, momentParts } from '../motion/people/figure-act-moments.js';
+import { startAct } from '../motion/people/figure-acts.js';
+import { SWAY_PARTS, keepSway, swayAt } from '../motion/films/sway-forecast.js';
+import { setFigurePose } from '../motion/bodies/figure-support.js';
 import * as THREE from 'three';
-import { createSceneForecast } from '../motion/scene-forecast.js';
+import { createSceneForecast } from '../motion/films/scene-forecast.js';
 import { createShotMoments, restShapeOf } from '../rendering/camera/shot-sight-moments.js';
 
 const person = (id, more = {}) => ({

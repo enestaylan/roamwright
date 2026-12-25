@@ -10,8 +10,8 @@ import {
   geometryOf,
   mooredMatrix,
 } from '../index.js';
-import { gripPlace } from '../motion/figure-grip.js';
-import { ANKLE } from '../geometry/figure-bones.js';
+import { gripPlace } from '../motion/people/figure-grip.js';
+import { ANKLE } from '../geometry/bodies/figure-bones.js';
 
 function passenger(h) {
   const look = { h, w: 1, skin: 0xb98f6e, hair: 0x2a2018, c1: 0x445566, c2: 0x332211, hairStyle: 'short', garb: 'tunic', grip: true };

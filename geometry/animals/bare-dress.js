@@ -6,7 +6,7 @@
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';
 import { HIDE } from './hide-tags.js';
-import { C } from '../primitives.js';
+import { C } from '../builder/primitives.js';
 import { HORN } from './horny-taper.js';
 
 const POLISH = 0.35, // how horn takes the light

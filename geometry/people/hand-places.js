@@ -120,7 +120,7 @@ function givesWay(bones, place, hand) {
 /**
  * The bones a place of the sculpted hand follows.
  * @param {number[]} place
- * @param {object} hand - motion/figure-fingers.js, handOf.
+ * @param {object} hand - motion/people/figure-fingers.js, handOf.
  * @param {HandChain[]} chains
  * @returns {number[]} Up to four, each its number (the palm's is -1) and then its share.
  */

@@ -9,10 +9,10 @@ import * as THREE from 'three';
 import { dim } from '../../math/numbers/color.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { lerp, TAU } from '../../math/numbers/scalar.js';
-import { GB } from '../builder.js';
-import { defaultRockHash as defaultHash, sampleRockSheet } from '../creased-sheet.js';
-import { defaultValueNoise } from '../defaults.js';
-import { C as defaultColor, TRS as defaultTransform, defaultUnitShapes as defaultShapes } from '../primitives.js';
+import { GB } from '../builder/builder.js';
+import { defaultRockHash as defaultHash, sampleRockSheet } from '../shapes/creased-sheet.js';
+import { defaultValueNoise } from '../builder/defaults.js';
+import { C as defaultColor, TRS as defaultTransform, defaultUnitShapes as defaultShapes } from '../builder/primitives.js';
 import { jointed } from './strata-rocks.js';
 
 /** Default lime-crusted sandstone sRGB tones for underground chamber rock. */
@@ -32,7 +32,7 @@ function sampleStoneTone(x, y, z, k, vnoise, palette, color) {
  * Build a jointed living-rock chamber wall from `from` to `to` (`[x, z]` in metres) between elevations
  * `y0` and `y1`, facing along `normal` (`[nx, nz]`), leaving rectangular doorway cutouts in `doors`.
  *
- * @param {import('../builder.js').GB} builder - Destination geometry builder.
+ * @param {import('../builder/builder.js').GB} builder - Destination geometry builder.
  * @param {object} options
  * @param {[number, number]} options.from - Start point `[x, z]` in metres.
  * @param {[number, number]} options.to - End point `[x, z]` in metres.
@@ -103,7 +103,7 @@ export function buildRockWall(
  * Build a sagging living-rock chamber ceiling over the axis-aligned rectangle `(x0..x1, z0..z1)`
  * at nominal elevation `y`.
  *
- * @param {import('../builder.js').GB} builder - Destination geometry builder.
+ * @param {import('../builder/builder.js').GB} builder - Destination geometry builder.
  * @param {object} options
  * @param {number} options.x0 - Minimum X in metres.
  * @param {number} options.z0 - Minimum Z in metres.
@@ -154,7 +154,7 @@ export function domeReach(radius, gap, angle, options = {}) {
  * from a circular roof opening (`hole` radius) with a vertical shaft rising `through` metres, plus
  * the enclosing wall recessed across the entry passage bearing span `gap`.
  *
- * @param {import('../builder.js').GB} builder - Destination geometry builder.
+ * @param {import('../builder/builder.js').GB} builder - Destination geometry builder.
  * @param {object} options
  * @param {number} options.cx - Cavern centre X in metres.
  * @param {number} options.cz - Cavern centre Z in metres.
@@ -244,7 +244,7 @@ export function buildRockDome(builder, { cx, cz, floor, radius, height, hole, th
  * Append a cluster of leaning hexagonal mineral crystal prisms sprouting from `(x, y, z)` into
  * `builder`, with the primary crystal reaching `size` metres.
  *
- * @param {import('../builder.js').GB} builder - Destination geometry builder.
+ * @param {import('../builder/builder.js').GB} builder - Destination geometry builder.
  * @param {number} x - Cluster root X in metres.
  * @param {number} y - Cluster root Y in metres.
  * @param {number} z - Cluster root Z in metres.

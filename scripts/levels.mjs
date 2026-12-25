@@ -11,17 +11,10 @@
  *   node scripts/levels.mjs            checks the engine and its examples, which are worlds too
  *   node scripts/levels.mjs --lower    takes out of the list what is not imported any more
  *
- * A world checks itself with the same call:
- *
- * ```js
- * import { parse } from 'acorn';
- * import { runLevels } from 'roamwright/scripts/levels.mjs';
- *
- * process.exitCode = runLevels({ root: '.', engine: 'node_modules/roamwright', parse, worlds: ['src'], list: 'scripts/levels.yaml', args: process.argv.slice(2) });
- * ```
+ * A world checks itself with `npx roamwright check levels` (`check-world.mjs`).
  * @module
  */
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -49,7 +42,7 @@ const slashes = path => path.split(sep).join('/');
 
 const modulesOf = (root, folders) =>
   folders
-    .flatMap(folder => [...walkFiles(join(root, folder))])
+    .flatMap(folder => (statSync(join(root, folder)).isDirectory() ? walkFiles(join(root, folder)) : [join(root, folder)]))
     .filter(file => file.endsWith('.js'))
     .sort();
 
@@ -83,13 +76,15 @@ function importsOf(file, parse) {
  * @param {string} o.engine Where the engine lies, seen from `root`.
  * @param {(source: string, options: object) => object} o.parse An ESTree parser (`acorn.parse`).
  * @param {string[]} [o.modules=[]] Folders of `root` whose modules say their level: none of them may import upward.
- * @param {string[]} [o.worlds=[]] Folders of `root` that hold worlds: they take from the engine what says a need.
- * @returns {{ upward: Map<string, string>, inside: Map<string, string>, past: Map<string, string> }} What is told in the list, and where it stands first.
+ * @param {string[]} [o.worlds=[]] Folders and modules of `root` that are worlds: they take from the engine what says a need.
+ * @returns {{ upward: Map<string, string>, inside: Map<string, string>, past: Map<string, string>, absent: Map<string, string> }} What is told
+ *   in the list, and where it stands first; `absent` are the engine's modules a world names that this engine has not.
  */
 export function levelsPassed({ root, engine, parse, modules = [], worlds = [] }) {
   const upward = new Map(),
     inside = new Map(),
     past = new Map(),
+    absent = new Map(),
     faces = new Map(),
     given = new Map(),
     // what stands straight in one of the folders serves all of it, and the sums of math/ everybody
@@ -117,15 +112,14 @@ export function levelsPassed({ root, engine, parse, modules = [], worlds = [] })
     }
   }
   for (const file of modulesOf(root, worlds))
-    for (const { path, line } of importsOf(file, parse))
-      if (
-        path.startsWith(PACKAGE) &&
-        path.endsWith('.js') &&
-        !path.startsWith(SUMS) &&
-        !face(resolve(root, engine, path.slice(PACKAGE.length))).open
-      )
-        told(inside, path.slice(PACKAGE.length), file, line);
-  return { upward, inside, past };
+    for (const { path, line } of importsOf(file, parse)) {
+      if (!path.startsWith(PACKAGE) || !path.endsWith('.js') || path.startsWith(SUMS)) continue;
+      const name = path.slice(PACKAGE.length),
+        target = resolve(root, engine, name);
+      if (!existsSync(target)) told(absent, name, file, line);
+      else if (!face(target).open) told(inside, name, file, line);
+    }
+  return { upward, inside, past, absent };
 }
 
 const listText = list =>
@@ -145,8 +139,14 @@ const listText = list =>
  */
 export function runLevels({ list: path, args = [], out = console, ...reading }) {
   const file = join(reading.root, path),
-    found = levelsPassed(reading),
+    { absent, ...found } = levelsPassed(reading),
     write = list => writeFileSync(file, listText(list));
+  // a list lowered beside an engine that lacks what the world names (an older one, say) would lose rows that are still true
+  if (absent.size && args.some(arg => arg === '--lower' || arg === '--start')) {
+    for (const [name, place] of absent)
+      out.error(`levels: ${place}: ${name} is not in the engine at ${reading.engine}: the list is left as it is`);
+    return 1;
+  }
   if (args.includes('--start')) {
     if (existsSync(file)) throw new Error(`${path} is there already: it may only shrink (--lower)`);
     write(Object.fromEntries(Object.entries(found).map(([rule, keys]) => [rule, [...keys.keys()].sort()])));

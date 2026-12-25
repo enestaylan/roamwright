@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { GB } from 'roamwright/geometry/builder.js';
+import { GB } from 'roamwright/geometry/builder/builder.js';
 import { bedCanopy, bedLinen, linenCase } from 'roamwright/geometry/props/bedding.js';
 import { weld } from 'roamwright/geometry/props/shared-corners.js';
 

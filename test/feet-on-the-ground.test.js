@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createRequire } from 'node:module';
 import { Vector3 } from 'three';
-import { createLimbEase } from 'roamwright/motion/limb-ease.js';
-import { fightFx } from 'roamwright/motion/melee-state.js';
+import { createLimbEase } from 'roamwright/motion/bodies/limb-ease.js';
+import { fightFx } from 'roamwright/motion/fights/melee-state.js';
 import { LOOK, people, pipeline } from './figure-stage.js';
 
 const { createMovementJudge } = createRequire(import.meta.url)('roamwright/tools/movement-check.cjs');

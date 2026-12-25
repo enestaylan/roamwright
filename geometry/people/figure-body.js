@@ -12,13 +12,13 @@
  * @module
  */
 import { weightFolds } from './figure-folds.js';
-import { KIND, garmentTag } from '../garment-tags.js';
+import { KIND, garmentTag } from '../bodies/garment-tags.js';
 import { builtLook, isRightHanded } from './handedness.js';
-import { C, TRS, plainUnitShapes } from '../primitives.js';
-import { GB } from '../builder.js';
+import { C, TRS, plainUnitShapes } from '../builder/primitives.js';
+import { GB } from '../builder/builder.js';
 import { lerp } from '../../math/numbers/scalar.js';
 import { createHash, mulberry32 } from '../../math/numbers/random.js';
-import { bendingHands, handOf } from '../../motion/figure-fingers.js';
+import { bendingHands, handOf } from '../../motion/people/figure-fingers.js';
 import { loft, setCoarseness } from './figure-sculpt.js';
 import { SMOOTH } from './cloth-folds.js';
 import { buildHead } from './figure-head.js';
@@ -26,7 +26,7 @@ import { buildPerson, faceOf } from './figure-person.js';
 import { clothesOf } from './clothes-of.js';
 import { buildOf, dressPerson } from './person-dress.js';
 import { dressHead } from './figure-headwear.js';
-import { HIPS, SHIN_L, SHIN_R } from '../figure-bones.js';
+import { HIPS, SHIN_L, SHIN_R } from '../bodies/figure-bones.js';
 import { BELT_Y, trunkOf } from './figure-trunk.js';
 import { arms, shoulderOf } from './figure-arms.js';
 import { legs } from './figure-legs.js';

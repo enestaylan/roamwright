@@ -1,7 +1,7 @@
 // A beast hung by its legs, things that lean, and the slope of fallen rock round a cliff.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { GB } from '../geometry/builder.js';
+import { GB } from '../geometry/builder/builder.js';
 import { apronRows } from '../geometry/land/earth-forms.js';
 import { bole } from '../geometry/props/growth-parts.js';
 import { looseSaddle } from '../geometry/props/hand-props.js';

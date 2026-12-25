@@ -14,10 +14,10 @@ const { beam, daylight, turn, tail, brake, reverse, bright, dark, bowl } = VEHIC
 /**
  * Finds places on a body by the way round its corner and the height, as lamps are drawn.
  *
- * @param {ReturnType<typeof import('../cut-shell.js').createCutShell>} shell The body.
+ * @param {ReturnType<typeof import('../meshes/cut-shell.js').createCutShell>} shell The body.
  * @param {'front' | 'rear'} end Which end.
  * @param {number} length The body's length, metres.
- * @returns {(far: number, y: number) => import('../cut-shell.js').ShellPoint} The place.
+ * @returns {(far: number, y: number) => import('../meshes/cut-shell.js').ShellPoint} The place.
  */
 function roundTheCorner(shell, end, length) {
   return (far, y) => {
@@ -32,7 +32,7 @@ function roundTheCorner(shell, end, length) {
  *
  * @param {import('./vehicle-mesh.js').VehicleMesh} mesh What it is added to.
  * @param {object} o
- * @param {ReturnType<typeof import('../cut-shell.js').createCutShell>} o.shell The body.
+ * @param {ReturnType<typeof import('../meshes/cut-shell.js').createCutShell>} o.shell The body.
  * @param {number} o.length Its length, metres.
  * @param {(p: object, half: number, sink?: number) => number[]} o.lay Where a place of the shell comes to lie, so deep under the skin.
  * @param {object} o.drawn The kind's numbers: `beams`, `[far round, height, radius]` of each projecting lens; `strips`, lines of

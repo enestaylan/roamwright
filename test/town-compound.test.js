@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { GB } from '../geometry/builder.js';
+import { GB } from '../geometry/builder/builder.js';
 import { compoundLots, createTownCompounds } from '../geometry/towns/town-compound.js';
 import { insideOutline, layTown, outsideOutline } from '../geometry/towns/town-plan.js';
 import { townFrame, townMask } from '../geometry/towns/land-town-ground.js';

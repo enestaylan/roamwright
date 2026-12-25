@@ -9,7 +9,7 @@ import * as THREE from 'three';
 import { LEVEL_GRAIN } from '../../geometry/towns/house-kit-frame.js';
 import { LEAF_CARD_VERTEX_GLSL } from '../../geometry/plants/leaf-cards.js';
 import { WINDOW_DRESS_GLSL } from '../../geometry/towns/window-dress.js';
-import { TREE_SWAY_GLSL, WIND_SWAY_GLSL } from '../../motion/wind.js';
+import { TREE_SWAY_GLSL, WIND_SWAY_GLSL } from '../../motion/weather/wind.js';
 import { PANE_MIRROR_GLSL } from './facade-glass-material.js';
 import { createFigureStages } from './figure-stages.js';
 import { LEAF_CARD_SHADOW, leafShadowWind } from './leaf-card-texture.js';
@@ -49,7 +49,9 @@ const WALL_DRESS_ASSIGN = `
         #endif
 `;
 // Timber that lies along the ground's plane is tagged LEVEL_GRAIN further down (geometry/towns/house-kit-frame.js): its grain turns to run along it.
-const LEVEL_ASSIGN = ` vLevel = step(${(LEVEL_GRAIN / 2).toFixed(1)}, vWy); vWy -= ${LEVEL_GRAIN.toFixed(1)} * vLevel;`;
+const LEVEL_ASSIGN = ` vLevel = floor(vWy / ${LEVEL_GRAIN.toFixed(1)} + 0.5); vWy -= ${LEVEL_GRAIN.toFixed(1)} * vLevel;`, // 1 where it lies along z, 2 along x
+  LEVEL = 'min(vLevel, 1.0)',
+  ATHWART = 'step(1.5, vLevel)';
 const OWN_COLOUR = '#include <color_fragment>'; // where three.js lays a vertex's and an instance's colour on
 const DEFAULT_WALL_NIGHT = 0.6;
 const DEFAULT_WALL_NIGHT_SKY = [0.1, 0.13, 0.2];
@@ -254,8 +256,8 @@ ${roofColorGLSL({ scale: SCALE, gain: GAIN })}
       map = rockColor({ texture: 'uTex', scale: SCALE, gain: GAIN, fine: FINE, moss: MOSS, beds: TRI_BEDS });
     } else if (triPlain) {
       map = `/* glsl */
-${triplanarColor({ texture: 'uTex', scale: SCALE, gain: GAIN, height: 'gH', level: 'vLevel' })}
-float wallHeight = vWy - 1000.0 * step(500.0, vWy);${beddedRockGLSL(TRI_BEDS)}${fineGrainGLSL(FINE, 'vLevel')}${mossAndLichenGLSL({
+${triplanarColor({ texture: 'uTex', scale: SCALE, gain: GAIN, height: 'gH', level: LEVEL, athwart: ATHWART })}
+float wallHeight = vWy - 1000.0 * step(500.0, vWy);${beddedRockGLSL(TRI_BEDS)}${fineGrainGLSL(FINE, LEVEL, ATHWART)}${mossAndLichenGLSL({
         scale: SCALE,
         moss: MOSS,
         tagged: TRI_TAG,

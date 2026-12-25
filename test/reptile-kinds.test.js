@@ -11,7 +11,7 @@ import { herdArrays } from '../rendering/animals/animal-herd-cast.js';
 import { creatureHerd } from '../rendering/animals/creature-herd-cast.js';
 import { createHerdSkins } from '../rendering/animals/crowd-herd.js';
 import { createLimbedFigure } from '../rendering/animals/limbed-figure.js';
-import { limbedPose } from '../motion/limbed-pose.js';
+import { limbedPose } from '../motion/animals/limbed-pose.js';
 import { createKindList, defineKind } from '../runtime/kinds/kinds.js';
 import { Vector3 } from 'three';
 

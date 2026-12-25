@@ -5,12 +5,12 @@
 
 import * as THREE from 'three';
 import { NO_ANIMAL_OPTIONS } from '../../geometry/animals/animal-options.js';
-import { geometryOf } from '../../geometry/builder.js';
+import { geometryOf } from '../../geometry/builder/builder.js';
 import { cattleJoints, cattleSkinsWork } from '../../geometry/animals/cattle-body.js';
 import { cattleBuild } from '../../geometry/animals/cattle-breeds.js';
-import { CATTLE_HABITS } from '../../motion/cattle-habits.js';
-import { createSway } from '../../motion/creature-sway.js';
-import { BONE, bindRig, makeRig } from '../../motion/quadruped.js';
+import { CATTLE_HABITS } from '../../motion/animals/cattle-habits.js';
+import { createSway } from '../../motion/animals/creature-sway.js';
+import { BONE, bindRig, makeRig } from '../../motion/animals/quadruped.js';
 import { atOnce } from '../../runtime/frames/in-steps.js';
 
 const DEAD_HEAD = -1.05, // how far a dead one's head is turned on its neck about its length, radians: a cow's horn then lies along the ground
@@ -48,7 +48,7 @@ function grazing(joints, muzzle, slope, kind) {
 
 /**
  * A beast of cattle (a cow, a sheep, a camel, or a world's own build) on its own skeleton: its near and its far skin for one mesh, and the rig
- * that moves it; `horsePose` (motion/animal-bearing.js) gives it its bearing. The mesh has no material: a caller casts it
+ * that moves it; `horsePose` (motion/animals/animal-bearing.js) gives it its bearing. The mesh has no material: a caller casts it
  * (rendering/animals/animal-cattle-cast.js, rendering/animals/animal-herd-cast.js) or gives it one.
  * @param {string} build Its build's name.
  * @param {object[]} skins `cattleSkinsWork`'s (geometry/animals/cattle-body.js), of the same build and options: a worker shapes them, or the page in steps.
@@ -57,7 +57,7 @@ function grazing(joints, muzzle, slope, kind) {
  * @returns {{ mesh: THREE.SkinnedMesh, farMesh: THREE.SkinnedMesh | null, rig: object, near: THREE.BufferGeometry, far: THREE.BufferGeometry, s: Float32Array, grazeBend: number[], deadHead: number, cud: boolean, sway: object, maneSide: number }}
  *   s: the channels of its bearing; grazeBend: how its neck and head bend to graze; deadHead: how far its head is turned when it lies dead, a
  *   build's own (`deadHead`) where its head or horns are not a cow's; cud: that it chews; sway:
- *   its breath and its shoulder blades (motion/creature-sway.js).
+ *   its breath and its shoulder blades (motion/animals/creature-sway.js).
  */
 function rigCattle(build, skins, options = NO_ANIMAL_OPTIONS, apart = false) {
   const plan = cattleBuild(build, options),
@@ -106,4 +106,33 @@ function* cattleWork(build = 'cow', detail = [2, 0], options = NO_ANIMAL_OPTIONS
  */
 const buildCattle = (...of) => atOnce(cattleWork(...of));
 
-export { buildCattle, cattleWork, rigCattle };
+/**
+ * One of them for a film's cast (motion/acting/cattle-acting.js moves it): a near and a far mesh on one skeleton.
+ *
+ * @param {{ build: string | object, h?: number }} look Its build and its size against that build's.
+ * @param {object} options
+ * @param {THREE.Material} options.material What it is drawn with.
+ * @param {[object, object]} options.skins Its near and its far skin's arrays (`cattleSkinsWork`).
+ * @param {object} [options.kit] What the world tells the animal kit.
+ * @param {number} [options.high=1.75] Metres one of size 1 stands.
+ * @returns {object} The figure: its `group`, `hi` and `lo`, its `height` and `kind`, and `rig`, the beast (`H`) with how far each half of it is down.
+ */
+function buildCattleFigure(look, { material, skins, kit = NO_ANIMAL_OPTIONS, high = 1.75 }) {
+  const beast = rigCattle(look.build, skins, kit),
+    near = beast.mesh,
+    far = new THREE.SkinnedMesh(beast.far, material),
+    group = new THREE.Group();
+  near.material = material;
+  far.bind(near.skeleton, near.bindMatrix);
+  far.castShadow = far.receiveShadow = true;
+  far.boundingSphere = near.boundingSphere;
+  far.visible = false;
+  group.add(near, far);
+  group.scale.setScalar(look.h || 1);
+  return {
+    ...{ group, hi: near, lo: far, armL: null, armR: null, height: high * (look.h || 1), kind: 'cattle' },
+    rig: { H: beast, hind: 0, fore: 0, fling: 0 },
+  };
+}
+
+export { buildCattle, buildCattleFigure, cattleWork, rigCattle };

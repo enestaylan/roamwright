@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ARM_L, ARM_R, SHOULDERS } from '../geometry/figure-bones.js';
+import { ARM_L, ARM_R, SHOULDERS } from '../geometry/bodies/figure-bones.js';
 import { lookWith } from '../geometry/people/crowd-either.js';
 import { wornHead } from '../geometry/people/crowd-head.js';
 import { DEFAULT_CROWD_LOOKS } from '../geometry/people/crowd-looks.js';

@@ -8,7 +8,7 @@
 import { lerp } from '../../math/numbers/scalar.js';
 import { atOnce } from '../../runtime/frames/in-steps.js';
 import { kindOf, toldKind } from '../../runtime/kinds/kinds.js';
-import { assemble } from '../assemble.js';
+import { assemble } from '../builder/assemble.js';
 import { NO_ANIMAL_OPTIONS, hasBody } from './animal-options.js';
 import { DRAKE_MANNER } from './drake-build.js';
 import { drakeBuild, drakeNumbers } from './drake-breeds.js';
@@ -24,14 +24,14 @@ import { REPTILES } from './reptile-kinds.js';
 /**
  * @typedef {object} CreatureRow A kind of creature.
  * @property {string} title What it is called.
- * @property {Object<string, { part: Function, on?: string }>} [recipe] Its parts by name, as `assemble` (geometry/assemble.js) takes them.
+ * @property {Object<string, { part: Function, on?: string }>} [recipe] Its parts by name, as `assemble` (geometry/builder/assemble.js) takes them.
  * @property {string} [like] Or the name of another creature of parts that it is but for what it says here: its `told`, and how it `moves`.
  * @property {object} [told] With `like`: what that one is told to become this one, as `createCreature` takes it: `{ neck: { long: 4 }, horns: null }`.
  * @property {string | object} [breed] Or, for one that is like a dog, a cat, a horse, a cow or another that was measured in life, the numbers of its breed (`breedKind` of breeds.js), with `high` and `coat`; one like the drake has those of
  *   drake-breeds.js.
  * @property {import('./limbed-landmarks.js').LimbedBuild} [build] Or a whole body as numbers, for one that no parts make; `high`, metres to its top; and
  *   `dress`, what it wears, drawn into its skin (`limbedWork`). It is told the colours of its hide alone: `{ hide: { back: 0x553311 } }`.
- * @property {Partial<import('../../motion/limbed-pose.js').LimbedManner>} [moves] How it goes; what it does not say follows from its shape.
+ * @property {Partial<import('../../motion/animals/limbed-pose.js').LimbedManner>} [moves] How it goes; what it does not say follows from its shape.
  */
 
 /** The recipe of a hoofed beast that grazes, for kinds that change some of its parts. */
@@ -141,7 +141,7 @@ function gapOf(legs) {
  * @param {string} kind Its name.
  * @param {object} build What `creatureBuild` gives.
  * @param {import('../../runtime/kinds/kinds.js').KindList} [list] The world's own list of kinds.
- * @returns {import('../../motion/limbed-pose.js').LimbedManner} The manner.
+ * @returns {import('../../motion/animals/limbed-pose.js').LimbedManner} The manner.
  */
 export function creatureManner(kind, build, list) {
   const { moves = {}, build: whole, breed } = wholeRow(kind, list);

@@ -5,10 +5,10 @@
  * @module
  */
 
-import { geometryOf } from '../../geometry/builder.js';
-import { indexParts } from '../../geometry/index-parts.js';
-import { instancedMesh, instancedTwin, splitInstanceVariants } from '../../geometry/instances.js';
-import { stoneFamily } from '../../geometry/stone-family.js';
+import { geometryOf } from '../../geometry/builder/builder.js';
+import { indexParts } from '../../geometry/meshes/index-parts.js';
+import { instancedMesh, instancedTwin, splitInstanceVariants } from '../../geometry/builder/instances.js';
+import { stoneFamily } from '../../geometry/stones/stone-family.js';
 import { createPackedWood } from './packed-wood.js';
 
 /**

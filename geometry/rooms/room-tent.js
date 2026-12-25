@@ -5,7 +5,7 @@
  * shell, so that a world only lays the furniture. It stands apart from the room kit, so that only a room that is a tent loads it.
  * @module
  */
-import { C, createUnitShapes, stick } from '../primitives.js';
+import { C, createUnitShapes, stick } from '../builder/primitives.js';
 import { furnish } from './furnish.js';
 
 const DOOR = { wide: 2.2, high: 2.3 }, // metres: the way in through the canvas, inside the pavilion's flaps

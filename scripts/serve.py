@@ -7,6 +7,10 @@ the page that is no file (`location/harbour`, with no dot in its last part) is s
 same as the published site's 404 page (`scripts/site.mjs`): to the nearest folder above it that holds an `index.html`, so a
 second build served from a subfolder (a worktree, a published base such as `/world/`) keeps its own page.
 
+A site made to be published is served as its host serves it: a file with a Brotli copy beside it (`scripts/precompress.mjs`) is
+sent as that copy, byte for byte, and kept by the browser for good, since its name tells its contents. A browser that asks for no
+Brotli, as one does at an address of the network that is not https, gets the plain file.
+
 Environment, all optional:
     SERVE_ROUTE_PARAM   the query parameter a page reads its address from (default `r`; empty: no fallback, a plain 404)
     SERVE_ENTRY=<query> send every request for the page itself to `/?<query>`, whatever address was asked for, and keep
@@ -22,6 +26,7 @@ Environment, all optional:
                         network, so a phone on the same network can open it at the machine's address)
     SERVE_ALIAS         addresses served from another folder, comma-separated `/<prefix>/=<folder>` pairs relative to the
                         served folder (`/board/=.tools/board`): an address under the prefix is read from that folder
+    SERVE_HOME          where `/` alone sends a visitor (`/world/`), while that address holds a page
 """
 
 import gzip
@@ -39,6 +44,7 @@ INIT = os.environ.get("SERVE_INIT", "")
 REPORT = os.environ.get("SERVE_REPORT", "")
 REPORT_ADDRESS = "/__roamwright-report"
 HOST = os.environ.get("SERVE_HOST", "127.0.0.1")
+HOME = os.environ.get("SERVE_HOME", "")
 
 
 def parse_aliases(text):
@@ -77,13 +83,13 @@ _gzip_cache = {}
 _gzip_lock = threading.Lock()
 
 
-def client_accepts_gzip(header_value):
-    """Return True when an Accept-Encoding header permits gzip (excluding q=0)."""
+def client_accepts(header_value, *encodings):
+    """True when an Accept-Encoding header permits one of these encodings (excluding q=0)."""
     if not header_value:
         return False
     for item in header_value.split(","):
         parts = [part.strip() for part in item.split(";")]
-        if parts[0].lower() not in ("gzip", "x-gzip"):
+        if parts[0].lower() not in encodings:
             continue
         for param in parts[1:]:
             if param.lower().startswith("q="):
@@ -136,12 +142,14 @@ def gzip_bytes_for(file_path, stat_result):
 
 
 class Handler(SimpleHTTPRequestHandler):
+    lasting = False  # the file being sent is named by its contents
     protocol_version = "HTTP/1.1"  # connections are kept and reused: a page asks for about a hundred script parts at once
 
     def end_headers(self):
         # Every file is checked afresh on each load: a build replaces its scripts while the browser may still hold an old
         # entry script, which would ask for parts the new build no longer has and leave the page at its loading screen.
-        self.send_header("Cache-Control", "no-store" if ENTRY else "no-cache")
+        kept = "public, max-age=31536000, immutable" if self.lasting else "no-cache"
+        self.send_header("Cache-Control", "no-store" if ENTRY else kept)
         super().end_headers()
 
     def translate_path(self, path):
@@ -170,12 +178,32 @@ class Handler(SimpleHTTPRequestHandler):
             parts.pop()
         return "/"
 
+    def send_packed(self, target, send_body):
+        """The Brotli copy that lies beside a file, as it is."""
+        try:
+            packed = Path(target + ".br").read_bytes()
+        except OSError:
+            self.send_error(404, "File not found")
+            return
+        self.send_response(200)
+        self.send_header("Content-type", self.guess_type(target))
+        self.send_header("Content-Encoding", "br")
+        self.send_header("Vary", "Accept-Encoding")
+        self.send_header("Content-Length", str(len(packed)))
+        self.end_headers()
+        if send_body:
+            self.wfile.write(packed)
+
     def _serve_request(self, send_body):
+        self.lasting = False
         asked = urlsplit(self.path)
         path = asked.path
         last = path.rstrip("/").rsplit("/", 1)[-1]
         if ENTRY and path in ("/", "/index.html") and asked.query != ENTRY:
             self.redirect("/?" + ENTRY)
+            return
+        if HOME and path == "/" and os.path.isfile(os.path.join(self.translate_path(HOME), "index.html")):
+            self.redirect(HOME + ("?" + asked.query if asked.query else ""))
             return
         fs_path = self.translate_path(path)
         if ROUTE_PARAM and last and "." not in last and not os.path.exists(fs_path):
@@ -194,10 +222,13 @@ class Handler(SimpleHTTPRequestHandler):
                     target = candidate
                     break
 
+        accepted = self.headers.get("Accept-Encoding", "")
+        self.lasting = os.path.isfile(target) and os.path.isfile(target + ".br")
+        if self.lasting and "Range" not in self.headers and client_accepts(accepted, "br"):
+            self.send_packed(target, send_body)
+            return
         custom_page = os.path.basename(target) == "index.html" and (ENTRY or INIT)
-        compressed = (
-            os.path.isfile(target) and is_compressible_file(target) and client_accepts_gzip(self.headers.get("Accept-Encoding", ""))
-        )
+        compressed = os.path.isfile(target) and is_compressible_file(target) and client_accepts(accepted, "gzip", "x-gzip")
         if os.path.isfile(target) and "Range" not in self.headers and (compressed or custom_page):
             try:
                 stat_result = os.stat(target)
@@ -265,6 +296,8 @@ if __name__ == "__main__":
         if os.path.isfile("examples/index.html"):
             print(f"All examples:   {root}", flush=True)
             print(f"A small world:  {root}examples/small-world.html", flush=True)
+        else:
+            print(f"Open {root}", flush=True)
         try:
             server.serve_forever()
         except KeyboardInterrupt:

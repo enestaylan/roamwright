@@ -4,12 +4,13 @@
     python3 scripts/build.py          the page to send to visitors: script and styles minified, markup tightened
     python3 scripts/build.py --shader-sources   read JSON {path: js} on stdin, compact /* glsl */ templates to stdout
 
-src/manifest.yaml lists the style sheets and markup partials in the order they are joined, and optionally the bundle's
-entry points (`entries`, defaulting to `src/main.js`), land modules (`lands`), value-evaluated modules (`values`), and
-split-piece modules (`split`).
+src/manifest.yaml names the module that writes the page (`page`): its default export is the page and its style as text,
+`{ html, css }`, as roamwright/runtime/visitor/world-document.js gives them. It may also list the bundle's entry points
+(`entries`, defaulting to `src/main.js`), land modules (`lands`), value-evaluated modules (`values`), and split-piece
+modules (`split`).
 
 The script is real ES modules: the first entry imports every module, each module imports what it uses and exports what
-others use, and scripts/bundle.mjs bundles them into app/main.js. Lazy dynamic imports (`await import('./x.js')`) become
+others use, and scripts/bundle-world.mjs bundles them into app/main.js. Lazy dynamic imports (`await import('./x.js')`) become
 hashed parts (app/part-<hash>.js), preloaded together by `preload_parts`. Additional entries become worker bundles beside
 app/main.js, sharing common code in hashed parts. Three.js stays external under ../vendor/three/. Marked GLSL templates
 are compacted before Rollup and Terser finalize each chunk.
@@ -19,8 +20,6 @@ Environment, all optional:
     BUILD_TZ_OFFSET        Timezone offset in hours for @build:updated (default: 0)
     BUILD_TZ_LABEL         Timezone label suffix for @build:updated (default: UTC when offset is 0, else GMT+N)
     BUILD_PRELOAD_FN       Global function name emitted ahead of lazy part imports (default: preloadParts)
-    BUILD_BUNDLE_SCRIPT    Consumer bundler entry script relative to cwd (default: scripts/bundle.mjs)
-    BUILD_BROWSER_SCRIPTS  Consumer inline-script minifier relative to cwd (default: scripts/browser-scripts.mjs)
     BUNDLE_TIMES           1 prints each bundle stage's seconds and cache hits to stderr
     BUNDLE_CACHE           0 disables deterministic bundle-stage caching (default: shared Git build-cache/)
     BUNDLE_CACHE_DIR       Optional cache directory override, relative to the consumer root
@@ -96,9 +95,23 @@ def load_manifest(path):
     return data
 
 
-def join(names, src_dir=None):
-    base = SRC if src_dir is None else Path(src_dir)
-    return "".join((base / n).read_text() for n in names)
+def write_page(module, root=None):
+    """The page and its style as the world's own module writes them: (html, css)."""
+    script = "import(process.argv[1]).then(page => process.stdout.write(JSON.stringify(page.default)))"
+    cwd = ROOT if root is None else Path(root)
+    done = subprocess.run(
+        ["node", "--input-type=module", "-e", script, (cwd / module).resolve().as_uri()],
+        cwd=cwd,
+        capture_output=True,
+        text=True,
+        timeout=STEP_TIMEOUT,
+    )
+    if done.returncode:
+        sys.exit(f"build failed: {module} could not write the page\n{done.stderr}")
+    page = json.loads(done.stdout or "null")
+    if not page or not page.get("html") or not page.get("css"):
+        sys.exit(f"build failed: the default export of {module} is no page: it needs html and css")
+    return page["html"], page["css"]
 
 
 def esbuild(args, text=None, root=None):
@@ -119,12 +132,17 @@ def esbuild(args, text=None, root=None):
     return r.stdout
 
 
-def bundle_modules(options, bundle_script=None, root=None):
-    """Bundle the modules with esbuild through the consumer's scripts/bundle.mjs;
+def engine_script(name, root):
+    """A script of the engine, from the copy the world's own modules import: what they keep for one another is kept once."""
+    installed = root / "node_modules/roamwright/scripts" / name
+    return installed if installed.is_file() else Path(__file__).resolve().parent / name
+
+
+def bundle_modules(options, root=None):
+    """Bundle the modules with esbuild through scripts/bundle-world.mjs;
     False if it fails or cannot be run. The first entry point is the page's, the others the workers'."""
     cwd = ROOT if root is None else Path(root)
-    script = bundle_script or os.environ.get("BUILD_BUNDLE_SCRIPT", "scripts/bundle.mjs")
-    args = ["node", "--no-warnings", script]
+    args = ["node", "--no-warnings", engine_script("bundle-world.mjs", cwd)]
     try:
         r = subprocess.run(args, input=json.dumps(options), capture_output=True, text=True, timeout=STEP_TIMEOUT, cwd=cwd)
     except (OSError, subprocess.TimeoutExpired) as e:
@@ -345,7 +363,9 @@ def main():
     entries = manifest.get("entries") or ["src/main.js"]
     main_entry = Path(entries[0]).name
     worker_entries = tuple(Path(entry).name for entry in entries[1:])
-    css, page = join(manifest["styles"]), (SRC / "index.html").read_text()
+    if len(manifest.get("page", [])) != 1:
+        sys.exit("build failed: src/manifest.yaml names no page: give the module that writes it under `page:`")
+    page, css = write_page(manifest["page"][0])
     stage = ROOT / STAGE  # the build is written here, and swapped in for app/ when it is whole
     shutil.rmtree(stage, ignore_errors=True)
     meta = Path(tempfile.gettempdir()) / f"roamwright-meta-{os.getpid()}.json"
@@ -375,14 +395,14 @@ def main():
         for dependency in output["imports"]:
             if dependency.get("external") and not dependency["path"].startswith("../vendor/"):
                 sys.exit(f"build failed: {name} imports an unbundled dependency: {dependency['path']}")
-    page = page.replace("<!--@build:markup-->\n", join(manifest.get("markup", [])))
     iso, when = updated()
     page = page.replace("@build:updated-iso", iso).replace("@build:updated", when)
     css = esbuild(["--loader=css", "--minify"], css)
     if css is None:
         sys.exit("build failed: could not minify the style sheet")
-    browser_scripts = os.environ.get("BUILD_BROWSER_SCRIPTS", "scripts/browser-scripts.mjs")
-    page = subprocess.run(["node", browser_scripts], input=page, capture_output=True, text=True, cwd=ROOT, check=True).stdout
+    page = subprocess.run(
+        ["node", engine_script("browser-scripts.mjs", ROOT)], input=page, capture_output=True, text=True, cwd=ROOT, check=True
+    ).stdout
     page = tighten(page)
     (stage / "app.css").write_text(css)
     swap_in(stage, app)
@@ -397,8 +417,7 @@ def main():
     print(
         f"index.html and app/  minified  shared startup {len(scripts)} JS files ({len(first)} game), "
         f"{raw / 1024:.0f} KiB ({packed / 1024:.0f} KiB gzipped), and {later} game parts fetched when needed"
-        f"  from {len(list(SRC.rglob('*.js')))} modules, {len(manifest['styles'])} style sheets "
-        f"and {len(manifest.get('markup', []))} markup partials"
+        f"  from {len(list(SRC.rglob('*.js')))} modules, the page {len(page) / 1024:.0f} KiB and its style {len(css) / 1024:.0f} KiB"
     )
 
 

@@ -10,10 +10,10 @@
  * @need a hand cut off, lying about or thrown
  * @module
  */
-import { handOf, slackPose } from '../../motion/figure-fingers.js';
-import { definePart, inFrame } from '../assemble.js';
-import { TRS, plainUnitShapes } from '../primitives.js';
-import { paint } from '../stuff.js';
+import { handOf, slackPose } from '../../motion/people/figure-fingers.js';
+import { definePart, inFrame } from '../builder/assemble.js';
+import { TRS, plainUnitShapes } from '../builder/primitives.js';
+import { paint } from '../builder/stuff.js';
 import { posedHand } from './hand-form.js';
 import { handColour } from './limb-colour.js';
 

@@ -25,7 +25,7 @@
  */
 import { Matrix4 } from 'three';
 import { checkWholeRows } from '../../runtime/kinds/check-rows.js';
-import { standingGround } from '../standing-ground.js';
+import { standingGround } from '../ground/standing-ground.js';
 import { standing } from './craft.js';
 import { kindOf } from '../../runtime/kinds/kinds.js';
 import { THINGS, buildThing } from './thing-kinds.js';

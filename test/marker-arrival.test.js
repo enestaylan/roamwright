@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createMarkerArrival, sceneMarkersIn, underRoof } from '../motion/marker-arrival.js';
+import { createMarkerArrival, sceneMarkersIn, underRoof } from '../motion/visitor/marker-arrival.js';
 import { isMarkerFramed } from '../runtime/visitor/place-set-down.js';
 
 const ground = () => 1;

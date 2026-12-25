@@ -2,9 +2,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Vector3 } from 'three';
-import { FIGURE_ACTS, startAct } from '../motion/figure-acts.js';
-import { swingBody } from '../motion/melee-cuts.js';
-import { fightFx } from '../motion/melee-state.js';
+import { FIGURE_ACTS, startAct } from '../motion/people/figure-acts.js';
+import { swingBody } from '../motion/fights/melee-cuts.js';
+import { fightFx } from '../motion/fights/melee-state.js';
 import { DT, LOOK, people, pipeline, play, world } from './figure-stage.js';
 
 const person = people(),

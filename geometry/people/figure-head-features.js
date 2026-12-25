@@ -8,9 +8,9 @@ import * as THREE from 'three';
 import { dim } from '../../math/numbers/color.js';
 import { lerp, sstep, TAU } from '../../math/numbers/scalar.js';
 import { pickR } from '../../math/numbers/random.js';
-import { C } from '../primitives.js';
+import { C } from '../builder/primitives.js';
 import { faceAt } from './figure-face-grids.js';
-import { HEAD_BONES } from '../figure-bones.js';
+import { HEAD_BONES } from '../bodies/figure-bones.js';
 import { SEAM } from './head-shape.js';
 import { loft, triangle } from './figure-sculpt.js';
 

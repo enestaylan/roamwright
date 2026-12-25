@@ -7,7 +7,7 @@
 
 import * as THREE from 'three';
 import { fallReaches, waterfallArrays } from '../../geometry/land/waterfall.js';
-import { GRAVITY } from '../../motion/free-fall.js';
+import { GRAVITY } from '../../motion/physics/free-fall.js';
 
 /** The look of falling water: linear tones, and the order its meshes are drawn in over a river's ribbon. */
 export const FALLING_WATER_DEFAULTS = Object.freeze({

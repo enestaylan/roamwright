@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createRequire } from 'node:module';
 import { Quaternion, Vector3 } from 'three';
-import { FIGURE_ACTS } from '../motion/figure-acts.js';
-import { nodAt } from '../motion/listener-nod.js';
-import { nextSpeechStress, sampleSpeechCadence } from '../motion/speech-cadence.js';
-import { drawOf, wander } from '../motion/wander.js';
+import { FIGURE_ACTS } from '../motion/people/figure-acts.js';
+import { nodAt } from '../motion/people/listener-nod.js';
+import { nextSpeechStress, sampleSpeechCadence } from '../motion/people/speech-cadence.js';
+import { drawOf, wander } from '../motion/bodies/wander.js';
 import { DT, LOOK, people, pipeline, play, world } from './figure-stage.js';
 
 const tool = createRequire(import.meta.url),

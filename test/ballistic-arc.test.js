@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Vector3 } from 'three';
-import { sampleBallisticArc } from 'roamwright/motion/ballistic-arc.js';
+import { sampleBallisticArc } from 'roamwright/motion/physics/ballistic-arc.js';
 
 test('uses both endpoints and the gravity and duration in world units', () => {
   const a = new Vector3(1, 2, 0),
