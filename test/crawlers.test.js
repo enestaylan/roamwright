@@ -71,6 +71,7 @@ test('a crowd scatters from one place, each goes its own way to ground, and any 
   assert.ok(middle.some(spot => spot.x > 0.3) && middle.some(spot => spot.x < -0.3) && middle.some(spot => spot.z > 0.3));
   assert.ok(last.every(spot => spot.share === 0 && out(spot) >= 2 && out(spot) <= 4.5));
   assert.deepEqual(all(1), middle, 'the same again, though a later moment was asked for between');
+  assert.equal(createCrawlerScatterMotion({ sinks: 0 }).at(3, 60).share, 1, 'one that does not sink stays in sight');
   // headed the way it goes
   for (let i = 0; i < 40; i++) {
     const [now, next] = [1.2, 1.21].map(seconds => scatter.at(i, seconds)),

@@ -8,6 +8,7 @@ import { book, bookRow, openBook, papers, scroll } from './book-parts.js';
 import { boot } from './boot-part.js';
 import { heapedCloth, rug, tableCloth } from './cloth-parts.js';
 import { sack } from './sacking.js';
+import { marchPack } from './pack-parts.js';
 import { openSatchel } from './satchel-part.js';
 import { FITTED } from './craft.js';
 import { card, cardSpill, counters, pitBoard } from './game-parts.js';
@@ -17,6 +18,8 @@ import { barbedSpine } from './skeleton-parts.js';
 import { candle, cheese, firewood, loaf } from './small-parts.js';
 import { clayTablet, rodBundle } from './writing-parts.js';
 import { spread } from './spread.js';
+import { boundCloth } from './bound-cloth.js';
+import { torc } from './torc-part.js';
 import { CANDLE_FLAME, VESSELS } from './vessel-kinds.js';
 import { roundFood } from './round-food.js';
 import { clothDoll, ragBeast } from './toy-parts.js';
@@ -49,6 +52,15 @@ export const SMALL = {
   slicedMeat: { title: 'Sliced meat', recipe: { slices: { part: slicedMeat } } },
   fishSpine: { title: 'Fish spine', recipe: { spine: { part: barbedSpine } } },
   satchel: { title: 'Open satchel', recipe: { bag: { part: openSatchel } } },
+  pack: { title: 'Pack', recipe: { pack: { part: marchPack } } },
+  marchingPack: {
+    title: 'Marching pack',
+    recipe: {
+      pack: { part: marchPack },
+      roll: { part: boundCloth, on: 'pack.top', shape: 'roll', long: 0.5, wide: 0.17, cloth: 0x57503f, cord: 0x33271c },
+    },
+  },
+  torc: { title: 'Torc', recipe: { ring: { part: torc } } },
   card: { title: 'Card', recipe: { card: { part: card } } },
   cardSpill: { title: 'Spilled cards', recipe: { cards: { part: cardSpill } } },
   boot: { title: 'Boot', recipe: { boot: { part: boot } } },

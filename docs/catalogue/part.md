@@ -1560,6 +1560,23 @@ const head = new THREE.Mesh(geometryOf(creaturePart('wyvern', 'head')), creature
 
 **Gives back:** The material. **Shown by:** [small-world-life.js](../../examples/small-world-life.js).
 
+## A musician who plays a fiddle, a viol or a rebec under the chin
+
+`createFiddlePlaying` of `motion/people/fiddle-playing.js`. Someone who plays the fiddle: where the fiddle and its bow are from moment to moment, and where the two hands have to be. The body sits on the collarbone under the chin, the left hand closes at the head of the neck, and the bow goes over the strings in long strokes, a little uneven, as a player's are.
+
+```js
+import { createFiddlePlaying } from 'roamwright/motion/people/fiddle-playing.js';
+
+const playing = createFiddlePlaying({ stroke: 2.5 });
+playing.set(seconds, { left: 1, high: 1.43 }); // his left is +x here, and his shoulders are so high
+fiddle.matrix.multiplyMatrices(chest.matrixWorld, playing.fiddle); // a `fiddle` laid with its foot at the origin, and a `fiddleBow`
+bow.matrix.multiplyMatrices(chest.matrixWorld, playing.bow);
+reach(rightArm, playing.bowHand);
+reach(leftArm, playing.neckHand);
+```
+
+**Gives back:** Where both are and where the palms go, all kept and filled anew by `set`, which is told the moment, on which side the left is (1 for +x, -1 for -x) and how high the shoulders are.
+
 ## A narrow way split through rock, partly roofed, and a hewn wall across it
 
 `rockCleft` of `geometry/land/rock-cleft.js`. A cleft split through rock: broken slabs shoulder to shoulder on both its sides, ledges along their foot, higher ones behind, and a stretch where slabs that lean together close over it; and a wall across it, faced with such slabs.
@@ -1570,6 +1587,18 @@ import { rockCleft } from 'roamwright/geometry/land/rock-cleft.js';
 
 const slab = stoneShape('broken', { seed: 4 });
 rockCleft(into, slab, { halfWidth: z => 3 + Math.sin(z * 0.2), from: -40, to: 20, roofed: z => z < -10, tones: [0x6a6867, 0x81776b] });
+```
+
+## A pack on someone's back or on the ground by a fire
+
+`marchPack` of `geometry/props/pack-parts.js`. A soldier's or a traveller's pack: a soft sack that sags to its foot, drawn in under a flap that is buckled down before it, with straps to go over the shoulders behind and a pouch at each side it is told. A bedroll, a pan or a spade goes on its `top`, or at its `sides`.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { marchPack } from 'roamwright/geometry/props/pack-parts.js';
+
+const leather = new GeometryBuilder();
+const { top } = marchPack(leather, { wide: 0.4, high: 0.42, pouches: 'right' });
 ```
 
 ## A panel, a window, a tray, a canopy, a lamp, a seat or handlebars for a vehicle of my own
@@ -2327,6 +2356,19 @@ tieredRoof(into, { at: eaves.at, fits: eaves, rise: 3, laid: 'bark' });
 import { crag } from 'roamwright/geometry/props/crag-part.js';
 
 const { front, top } = crag(into, { wide: 14, high: 7, beds: 6, dip: 0.2, stone: 0x8f8a80 });
+```
+
+## A torc, an arm ring or a bangle of twisted wire
+
+`torc` of `geometry/props/torc-part.js`. A torc: a ring of metal strands twisted together, open on one side, with a knob on each of its ends, for an arm or a neck.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { torc } from 'roamwright/geometry/props/torc-part.js';
+
+const jewels = new GeometryBuilder();
+torc(jewels); // for an arm, of silver
+torc(jewels, { wide: 0.15, thick: 0.013, strands: 3, metal: 0xb8932f }); // for a neck, of gold
 ```
 
 ## A tower that leans over the roofs of its town

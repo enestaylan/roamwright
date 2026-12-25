@@ -1,4 +1,5 @@
-// Things a scene asks for by a row of data: a fiddle and its bow, what is shot, a boot, cast-off irons, a travois, a handcart, a roof tile by tile, an owl.
+// Things a scene asks for by a row of data: a fiddle and its bow, what is shot, a boot, cast-off irons, a travois, a handcart, a roof tile by tile, an owl,
+// a sack that stands open, a marching pack, a torc, a fire arrow; and how a fiddle is played.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Box3, MeshBasicMaterial, Vector3 } from 'three';
@@ -7,6 +8,7 @@ import { fiddle } from '../geometry/props/fiddle-parts.js';
 import { buildGroup } from '../geometry/props/thing-group.js';
 import { tiledSlope } from '../geometry/towns/tiled-slope.js';
 import { buildCart } from '../geometry/vehicles/cart-kinds.js';
+import { createFiddlePlaying } from '../motion/people/fiddle-playing.js';
 import { createHuntingBird } from '../rendering/animals/hunting-bird.js';
 
 /** What a builder was given: the box round it, its size and how many corners it has. */
@@ -99,4 +101,55 @@ test('a sack stands open with its grain in it, as high as it is told', () => {
   const open = rows({ thing: 'openSack', wide: 0.4, long: 0.5 });
   near(open.size.y, 0.5, 0.001, 'its height');
   assert.ok(open.corners > rows({ thing: 'sack', wide: 0.4, long: 0.5 }).corners, 'what is in it is drawn too');
+});
+
+test('a marching pack is as large as told, its flap before and its straps behind, and has the pouches it is told', () => {
+  const pack = more => rows({ thing: 'pack', wide: 0.4, high: 0.44, deep: 0.26, ...more });
+  near(pack().size.x, 0.4, 0.02, 'its breadth');
+  near(pack().size.y, 0.46, 0.02, 'its height');
+  assert.ok(pack().box.min.z < -0.19 && pack().box.max.z < 0.16, 'the shoulder straps stand out behind');
+  assert.ok(pack({ straps: 0 }).box.min.z > -0.15);
+  assert.ok(pack({ pouches: 'left' }).box.max.x > 0.24 && pack({ pouches: 'left' }).box.min.x > -0.22, 'one pouch, on the left');
+  assert.ok(rows({ thing: 'marchingPack' }).box.max.y > 0.6, 'a roll lies on it');
+});
+
+test('a torc is open on one side and as wide as told', () => {
+  const { size, box } = rows({ thing: 'torc', wide: 0.2, thick: 0.01, knob: 0 });
+  near(size.x, 0.21, 0.003, 'its breadth');
+  assert.ok(size.y < 0.012);
+  const wideOpen = rows({ thing: 'torc', wide: 0.2, thick: 0.01, knob: 0, gap: 3 }).box;
+  assert.ok(wideOpen.min.z > box.min.z + 0.05, 'the opening is behind');
+});
+
+test('a fire arrow has its tow behind its head', () => {
+  const plain = rows({ tool: 'arrow' }),
+    wrapped = rows({ tool: 'fireArrow' });
+  near(wrapped.size.z, plain.size.z, 0.001, 'as long as another');
+  assert.ok(wrapped.size.y > plain.size.y * 1.5);
+});
+
+test('a fiddle is played under the chin, its bow across the strings, on whichever side the left is', () => {
+  const playing = createFiddlePlaying(),
+    at = (seconds, left) => {
+      playing.set(seconds, { left, high: 1.4 });
+      const [x, y, z] = [0, 1, 2].map(k => new Vector3().setFromMatrixColumn(playing.bow, k));
+      return {
+        foot: new Vector3().setFromMatrixPosition(playing.fiddle),
+        hand: playing.bowHand.clone(),
+        neck: playing.neckHand.clone(),
+        x,
+        y,
+        z,
+      };
+    };
+  for (const left of [1, -1])
+    for (const seconds of [0, 0.4, 1.1, 1.9]) {
+      const { foot, hand, neck, x, y, z } = at(seconds, left);
+      assert.ok(foot.x * left > 0 && neck.x * left > foot.x * left, 'the neck goes out to the left');
+      assert.ok(foot.y > 1.4 && neck.z > foot.z + 0.2, 'from the chin forwards');
+      near(new Vector3().crossVectors(x, y).dot(z), 1, 1e-6, 'the bow is not mirrored');
+      assert.ok(hand.clone().addScaledVector(z, 0.6).x * left > hand.x * left, 'the bow points across to the left');
+    }
+  const far = [0, 0.3, 0.6, 0.9, 1.2, 1.5, 1.8, 2.1].map(seconds => at(seconds, 1).hand.x);
+  assert.ok(Math.max(...far) - Math.min(...far) > 0.2, 'it goes to and fro');
 });

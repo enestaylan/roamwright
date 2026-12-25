@@ -26,7 +26,7 @@ const BENDS_OVER = 3; // metres within which its way has bent as far as it does
  * @param {number[]} [options.pace=[0.9, 2.2]] The least and the most metres a second.
  * @param {number} [options.late=0.7] Within how many seconds each of them starts.
  * @param {number} [options.bend=0.8] How far a way may bend to either side, radians.
- * @param {number} [options.sinks=0.25] Over how many metres at its end one is gone into the ground.
+ * @param {number} [options.sinks=0.25] Over how many metres at its end one is gone into the ground; 0 for those that stop there and stay in sight.
  * @param {number} [options.seed=1]
  * @returns {{ count: number, at: (i: number, seconds: number, into?: object) => { x: number, z: number, yaw: number, share: number } }} Where one is: metres
  *   from the middle, the way it is headed, and how much of its size is still to be seen, 0 once it is gone. Given `into` it fills that one.
@@ -60,7 +60,7 @@ export function createCrawlerScatterMotion({
       into.x = Math.sin(angle) * away;
       into.z = Math.cos(angle) * away;
       into.yaw = angle + (away < BENDS_OVER ? Math.atan((run.bend / BENDS_OVER) * away) : 0); // headed the way its path runs, straight once it has bent
-      into.share = 1 - sstep(run.far - sinks, run.far, gone);
+      into.share = sinks ? 1 - sstep(run.far - sinks, run.far, gone) : 1;
       return into;
     },
   };

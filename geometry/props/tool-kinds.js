@@ -106,6 +106,7 @@ const dart = (title, { behind, ahead, thick, vanes, long, shape = 'broad' }) => 
   },
   hold: { r: thick / 2, bare: true },
 });
+const ARROW = dart('Arrow', { behind: 0.42, ahead: 0.36, thick: 0.009, vanes: 3, long: 0.14 });
 // A long shaft slung from the left hip to over the right shoulder.
 const ALONG_BACK = [0.04, 1.25, 0, 0.31, 0.95, -0.02, -0.02];
 const DULL_IRON = { color: 0x7d7a6c, of: 'plate' },
@@ -476,7 +477,16 @@ export const TOOLS = {
       turned: Math.PI / 2,
     },
   },
-  arrow: dart('Arrow', { behind: 0.42, ahead: 0.36, thick: 0.009, vanes: 3, long: 0.14 }),
+  arrow: ARROW,
+  // with tow wrapped behind its head, to be shot alight
+  fireArrow: {
+    title: 'Fire arrow',
+    recipe: {
+      ...ARROW.recipe,
+      shaft: { ...ARROW.recipe.shaft, leather: 0x2a1c12, rings: [[-1, 0.0045, 0.0045], [0.68, 0.0045, 0.0045], [0.7, 0.02, 0.02, 'leather'], [0.8, 0.031, 0.029, 'leather'], [0.9, 0.024, 0.026, 'leather'], [0.94, 0.007, 0.007, 'leather'], [1, 0.0045, 0.0045]] }, // prettier-ignore
+    },
+    hold: ARROW.hold,
+  },
   // a crossbow's: short and stout, with two vanes, so that it lies flat on the rail
   quarrel: dart('Quarrel', { behind: 0.17, ahead: 0.17, thick: 0.013, vanes: 2, long: 0.09, shape: 'bodkin' }),
   // by its neck, its body behind the hand
