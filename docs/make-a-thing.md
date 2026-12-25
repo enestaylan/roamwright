@@ -210,6 +210,8 @@ defineKind('thing', 'leaningPine', {
 });
 ```
 
+What a part's row says in a recipe stands: a word told of the whole does not change it, so that a cork is no wider for a wider jar. A word that is to differ from one of them to the next (how high, what color) belongs in `usual`, and is then changed by a row's `told`; or it is told by the part's name, `told: { trunk: { high: 9 } }`.
+
 ## Cloth, banners, ropes and nets
 
 What hangs moves with the wind where its builder keeps how each piece is held (`clothBuilder`) and its material is told the wind; in any other builder it hangs still. Its pole, its pegs and its frame stand still in both.

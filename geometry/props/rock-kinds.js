@@ -30,7 +30,7 @@ export const ROCK = {
     usual: { wide: 2.2, deep: 1.7, high: 0.6, least: 0.16, most: 0.7 },
     recipe: { heap: { part: stones, lay: 'heaped', count: 48, middle: 0.85 } },
   },
-  scree: { title: 'Scree', usual: { wide: 6, deep: 4, most: 0.9 }, recipe: { stones: { part: stones, count: 60 } }, bars: false },
+  scree: { title: 'Scree', usual: { wide: 6, deep: 4, most: 0.9, count: 60 }, recipe: { stones: { part: stones } }, bars: false },
   cairn: {
     title: 'Cairn',
     usual: { wide: 1.5, high: 0.95, least: 0.22, most: 0.5, made: 'field' },
@@ -38,8 +38,8 @@ export const ROCK = {
   },
   stoneRing: {
     title: 'Ring of stones',
-    usual: { wide: 1.2, least: 0.2, most: 0.3, made: 'field' },
-    recipe: { ring: { part: stones, lay: 'ring', count: 11 } },
+    usual: { wide: 1.2, least: 0.2, most: 0.3, count: 11, made: 'field' },
+    recipe: { ring: { part: stones, lay: 'ring' } },
     bars: false,
   },
   crag: { title: 'Crag', recipe: { crag: { part: crag } } },
