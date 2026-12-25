@@ -5,6 +5,7 @@
  * name the engine no longer exports, or an option it no longer takes, is found here.
  */
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -130,6 +131,8 @@ async function run(code) {
 }
 
 const GUIDE = 'docs/make-a-world.md';
+const OF_CHANGE = 30, // examples of the files a change touches, at the most
+  BY_CHANCE = 15; // of the others
 const pagesOf = folder =>
   readdirSync(new URL(`../${folder}/`, import.meta.url))
     .filter(file => file.endsWith('.md'))
@@ -191,21 +194,45 @@ test('what the docs name in their text is there', () => {
   }
 });
 
-for (const file of pages) {
-  // the guide's `place.js` is data and is read by `./place.js`
+const examples = []; // each `{ file, name, code }`
+// the guide's `place.js` is data and is read by `./place.js`
+for (const file of pages)
   for (const code of codeOf(read(file)).filter(each => !each.includes('\nexport const')))
-    test(`${file}: ${code.match(/^(?!import).*\w.*$/m)[0].slice(0, 70)}`, () => run(code));
-}
+    examples.push({ file, name: `${file}: ${code.match(/^(?!import).*\w.*$/m)[0].slice(0, 70)}`, code });
 
 for (const folder of ['geometry', 'math', 'motion', 'rendering', 'runtime'])
-  for (const file of readdirSync(new URL(`../${folder}/`, import.meta.url), { recursive: true }).filter(name => name.endsWith('.js'))) {
-    const source = read(`${folder}/${file}`);
+  for (const name of readdirSync(new URL(`../${folder}/`, import.meta.url), { recursive: true }).filter(name => name.endsWith('.js'))) {
+    const file = `${folder}/${name}`,
+      source = read(file);
     if (!source.includes('@example')) continue;
     for (const [comment] of source.matchAll(/\/\*\*[\s\S]*?\*\//g)) {
       const example = comment.replace(/^\s*\* ?/gm, '').match(/@example\n([\s\S]*?)(?=^@|\/$|$(?![\s\S]))/m)?.[1];
-      if (example) test(`${folder}/${file}`, () => run(example.replace(/^```.*$/gm, '')));
+      if (example) examples.push({ file, name: file, code: example.replace(/^```.*$/gm, '') });
     }
   }
+
+/** Few of `all`, the same ones for the same words: at most `OF_CHANGE` of the files that `words` names, and `BY_CHANCE` of the others. */
+function drawn(all, words) {
+  const rank = new Map(all.map((one, i) => [one, createHash('sha1').update(`${words} ${i}`).digest('hex')])),
+    [named, others] = [true, false].map(is =>
+      all.filter(one => words.split(' ').includes(one.file) === is).sort((a, b) => (rank.get(a) < rank.get(b) ? -1 : 1)),
+    );
+  return [...named.slice(0, OF_CHANGE), ...others.slice(0, BY_CHANCE)];
+}
+
+// EXAMPLES="<any word> <changed file> ...": a change's own check runs few of them; without it all are run
+const { EXAMPLES } = process.env;
+for (const { name, code } of EXAMPLES ? drawn(examples, EXAMPLES) : examples) test(name, () => run(code));
+
+test('a change runs its own examples and few others, the same for the same words', () => {
+  const { file } = examples.at(-1),
+    words = `a1b2 ${file}`,
+    few = drawn(examples, words);
+  assert.ok(few.length <= OF_CHANGE + BY_CHANCE && few.length > BY_CHANCE);
+  assert.ok(few.some(one => one.file === file));
+  assert.deepEqual(drawn(examples, words), few);
+  assert.notDeepEqual(drawn(examples, 'c3d4'), drawn(examples, 'a1b2'));
+});
 
 test('the acts the docs start are there, or told on the spot', () => {
   const missing = [];
