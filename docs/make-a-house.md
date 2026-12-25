@@ -81,7 +81,7 @@ What is larger than a house has its own parts beside the house's: `stonework-par
 - `garden-parts.js`: a creeper up a wall, weeds, reeds at the water's edge, tubs on a roof, fruit trees in tubs, beds walled in stone, a clipped hedge. The plants go into the site's `plant` (`createPlantList`), and `vinesOver` (`geometry/plants/plant-ways.js`) lattices both faces of a whole wall for it;
 - `fallen-roof.js`: a roof that has come down into the house, its boards hanging from the plates that still stand;
 - `refuse-parts.js`: a heap of rubbish in an alley: boards, broken crates, rags, sherds and peelings on muck;
-- `rough-parts.js`: what nobody clears up: tipped spoil, a cart's wheel, a flagged path, a street's cobbles, a burial mound, a dead limb or a root;
+- `rough-parts.js`: what nobody clears up: tipped spoil, a cart's wheel, a flagged path, an old road's heaved paving, a street's cobbles, a burial mound, a dead limb or a root;
 - `basin-parts.js`: a pool with its kerb and its tiles, which says where its water lies;
 - `market-parts.js`: a board on trestles and the odds and ends on it;
 - `arcade-parts.js`: a course on arches, with water in it or dry;

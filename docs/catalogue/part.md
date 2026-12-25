@@ -1902,19 +1902,20 @@ const { eaves } = logRing(into, { at: floor.at, fits: floor, high: 2.8, wall: 0x
 turfRoof(into, { at: eaves.at, fits: eaves, rise: 2.4, roof: 0x5a6b3c });
 ```
 
-## A rubbish tip, a broken wheel, a path of flagstones, a kerb round a lawn, a street's cobbles or a burial mound beside a house
+## A rubbish tip, a broken wheel, a path of flagstones, an old road's broken paving, a kerb round a lawn, a street's cobbles or a burial mound beside a house
 
 `kerbStones` of `geometry/towns/rough-parts.js`. What lies about where nobody clears up, and what has stood too long: spoil tipped over a hollow, the wheel of a broken cart, stones laid for a path or round a lawn, a street's cobbles, a mound of clay over a grave, a dead tree's limbs. Each is a part of a recipe, and those that lie on the ground follow it. Worker-safe.
 
 ```js
 import { createHouseKit, createUnitShapes } from 'roamwright';
-import { cartWheel, flagPath, graveMound, kerbStones, spoil } from 'roamwright/geometry/towns/rough-parts.js';
+import { cartWheel, flagPath, graveMound, heavedPaving, kerbStones, spoil } from 'roamwright/geometry/towns/rough-parts.js';
 
 const houses = createHouseKit({ shapes: createUnitShapes() });
 const into = houses.site(houses.kitNew(), { seed: 3 });
 spoil(into, { wide: 9, deep: 7, count: 60, onGround: true });
 cartWheel(into, { aside: 2, up: 0.2, wide: 1.1, spokes: 9 });
 flagPath(into, { points: [[0, 4], [1, 9], [4, 12]], wide: 1.6 });
+heavedPaving(into, { ahead: 24, lanes: 4, drifts: 0.3 }); // an old road, half under sand
 graveMound(into, { ahead: -6, wide: 4.6, limb: 4 });
 kerbStones(into, { ahead: 20, points: [[-6, -4], [6, -4], [6, 4], [-6, 4]], gaps: [[0, -4, 2.4]] }); // round a lawn, a walk into it
 ```
