@@ -5,6 +5,12 @@ export { buildChunkArrays, buildFineChunkArrays, chunkShapeError } from './terra
 export { heldAlong, RIVER_HOLDS } from './held-lines.js';
 export { createLand } from './land.js';
 export { ellipticalCover, firstEllipseAt } from './land-clearings.js';
+export { createLandGrowth, LAND_GROWTH } from './land-growth.js';
+export { DRY_LAND_PAINT, DRY_LAND_TONES } from './land-paint-dry.js';
+export { FIELD_PAINT, FIELD_USES } from './land-paint-fields.js';
+export { GREEN_LAND_PAINT, GREEN_LAND_TONES } from './land-paint-green.js';
+export { SLOPE_PAINT } from './land-paint-slope.js';
+export { createLandPainter, LAND_PAINTER } from './land-painter.js';
 export { createLandSheet, raisedWaterDepth } from './land-sheet.js';
 export {
   GROUND_GRAIN_METRES,
@@ -29,6 +35,7 @@ export { wearTops } from './worn-tops.js';
 export { createFieldHedges, FIELD_HEDGES } from './field-hedges.js';
 export { createEarthworks } from './land-earthworks.js';
 export { createDitchedGround } from './land-ditches.js';
+export { createLandSite, mostOf, UNFARMED, UNWORN } from './land-site.js';
 export { createLandSwells, SWELL_DEFAULTS } from './land-swells.js';
 export { colourOpenCountry, sheetSlope } from './open-country-colour.js';
 export { createOpenCountry, layOpenCountry, OPEN_COUNTRY } from './open-country.js';

@@ -635,6 +635,26 @@ lamps.update(1 / 60, 1 - sky.env.day); // each frame
 
 **Gives back:** `lamps`: where the flames are; `outlines`: the posts, for `addHouses`; `under` lets a material take their light before it is first drawn, and `shineOn` all lit materials below an object; `update` is told how dark it is, 0 by day to 1. **Ends:** `dispose()`. **Costs:** three draws and the points of light, however many lamps; one read of a texture for each point of a lit surface
 
+## The colours and covers of a land's ground from its data: meadow, desert, woods, scree, snow
+
+`createLandPainter` of `geometry/land/land-painter.js`. The ground of a land painted from its data: what grows and lies on each point of its sheet and in which colour, worked out from what the land's height function noted of the place (`land-site.js`). A land says which climate it has and where its woods, meadows, wastes, storm sand, screes, glaciers and snow lie; two painters take it from there, one for a dry land and one for a green one, and a third lays bare rock, scree and old snow by the slope once the heights are finished. The covers are the ones `createSheetGround` (`rendering/land/sheet-ground.js`) draws. Plain arithmetic, the same on a page and in a worker.
+
+```js
+import { createLandPainter } from 'roamwright/geometry/land/land-painter.js';
+import { createLandSite } from 'roamwright/geometry/land/land-site.js';
+import { createNoise } from 'roamwright/math/numbers/noise.js';
+
+const site = createLandSite();
+const painter = createLandPainter({ noise: createNoise(7), site });
+painter.layOut({ climate: 'temperate', waterLevel: 0, forests: [{ x: 0, z: 0, rx: 300, rz: 200 }] });
+
+const sheet = { colors: new Uint8Array(3), cover: new Uint8Array(4) };
+site.shore = 900; // metres inland
+painter.paint(sheet, 0, 40, 20, 12, 1); // point 0, at (40, 20), 12 m up, clear of the water: a wood's floor
+```
+
+**Gives back:** `layOut` takes a land; `paint(sheet, k, x, z, height, land)` writes the colour and cover of point k, `land` 0 at the water's edge to 1 clear of it; `slope` is `createLand`'s; `townCover` the cover's town channel of the place in the record. The others say how far a place lies in the land's waste, blown sand, town grass, woods, or in zones of one's own (`growthCover(zones, x, z)`).
+
 ## The ground plan of a buried town laid bare: streets, houses, canals, bridges
 
 `planBaredTown` of `geometry/towns/bared-town.js`. What is left of a town once the sand or the sea has gone from over it: a grid of blocks with the plans of their houses, a great building here and there that filled its block, canals beside every few streets between their banks, and the stubs of the bridges. Lines on the ground and nothing else, for `wallFeet` (`footing-parts.js`) and a road's builder. Plain arithmetic, for workers and the page alike.

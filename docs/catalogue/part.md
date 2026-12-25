@@ -3498,6 +3498,19 @@ const rings = landEdgeRings({
 
 **Gives back:** The mesh, in two groups.
 
+## The record a land of my own notes down each place in, for its colours, its rain and its fields to read
+
+`createLandSite` of `geometry/land/land-site.js`. The record of the place a land is working out: what lies there and how much of it. A land's height function fills it as it goes (its waters, `land-waters.js`, its towns, `towns/land-town-ground.js`, its earthworks, and the land itself), and what comes after reads it: the colours and covers (`land-painter.js`), the rain's rule (`land-clearings.js`) and the worked fields (`land-farms.js`). There is one record, written over at every point, because a land asks a million of them.
+
+```js
+import { createLandSite } from 'roamwright/geometry/land/land-site.js';
+
+const site = createLandSite();
+site.sand = 0.6; // the place the land is working out is sixty hundredths loose sand
+```
+
+**Gives back:** The record, a bare level plain with no water near it.
+
 ## The sails of a windmill, or the wheel of a watermill
 
 `windTurned` of `geometry/towns/mill-parts.js`. What the wind and the water turn: the sails of a windmill, on a shaft that stands out of a roof or a wall, and the wheel of a watermill, on one that stands out over its stream. Parts of a house as any other (house-parts.js); a kind that says in `moves` that they turn has them turned by `createHouseMovers`. `MILLS` (mill-kinds.js) has mills made with them. Worker-safe.
@@ -3814,3 +3827,19 @@ const shape = createCreatureShape();
 const { shoulders } = trunk(shape, { high: 2 });
 wings(shape, { at: shoulders.at, fits: shoulders, span: 14, fingers: 5 }); // a pair
 ```
+
+## Woods and meadows with ragged edges, that leave farms and hamlets free
+
+`createLandGrowth` of `geometry/land/land-growth.js`. Where a land's woods and meadows lie: ellipses in its data, whose edges run in lobes and bays and thin out, and which are held back from where people live and farm. The colours of the ground and what is planted on it read the same cover, so trees stand on a wood's floor. Plain arithmetic over seeded noise, the same on a page and in a worker.
+
+```js
+import { createLandGrowth } from 'roamwright/geometry/land/land-growth.js';
+import { createNoise } from 'roamwright/math/numbers/noise.js';
+
+const growth = createLandGrowth({ noise: createNoise(7).vnoise });
+const wood = { x: 0, z: 0, rx: 400, rz: 260 };
+growth.layOut({ hamlets: [{ x: 380, z: 0 }] });
+growth.cover([wood], 120, 40); // 1 in the wood, 0 out of it
+```
+
+**Gives back:** `layOut` takes a land's data and holds growth back from what stands there; `cover` says how far a place lies in one of some zones, 0 to 1.
