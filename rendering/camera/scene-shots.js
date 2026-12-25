@@ -78,21 +78,24 @@ export function trackOrigin(ev, anchor, actors, out, carriedAhead = null) {
  * @param {() => number} options.getDay Returns daylight share in `[0, 1]`.
  * @param {() => number} options.getElapsed Returns elapsed time in seconds.
  * @param {() => number} options.getFrame Returns current frame counter.
- * @param {(name: string, out: import('three').Vector3) => void} [options.resolveNamedTarget] Resolves named track targets (e.g. `'@…'`).
+ * @param {Record<string, () => import('three').Vector3>} [options.targets] What a camera row may look at by name in place of a point, each where it
+ *   is now (`{ '@ship': () => ship.position }`): what moves across the sky or the sea by itself.
  * @param {Function} [options.coverShot] Automatic closer-shot selector (`(ev, t, p, l, trackState) => fov`).
  * @param {(x: number, y: number, z: number) => boolean} [options.lensBlocked] Blocked-lens check for narrow pullback.
  * @param {(actor: object) => number} [options.actorHeadTop] Crown height sampler.
- * @param {() => { update: Function }} [options.getStageLights] Returns the scene stage-lights rig.
+ * @param {() => { update: Function, overcast: Function }} [options.makeStageLights] Makes the lights of the stage (`createStageLights`), once, for the first shot.
  * @param {{ update: Function }} [options.practicalFlame] Optional practical-flame tracker.
  * @param {(reach: number, frame: number, opts: object) => void} [options.focusOn] Optional depth-of-field focus updater.
- * @param {(x: number, z: number, radius: number, frame: number) => void} [options.setShadowFocus] Tightens the sun shadow box on closer shots.
+ * @param {{ x: number, z: number, r: number, frame: number }} [options.shadowFocus] The record the sun's shadow box is tightened by on closer shots: about where, how
+ *   wide, and in which frame it was asked for.
  * @param {() => void} [options.dropHistory] Clears temporal anti-aliasing history on camera cuts.
  * @param {() => void} [options.onCut] Called once the camera lands on a new cut.
  * @param {(actor: object) => { x: number, z: number }} [options.carriedAhead] How far the platform under an actor has moved since
  * the actor last travelled (the figures' `carriedAhead`): a camera that rides with the actor then keeps step with the platform however uneven the frames.
  * @param {number} [options.stageAspect] Reference framing aspect ratio (default `1.5`).
  * @param {object | null} [options.shotSight] Optional sight-line controller (`createShotSight`) or options object (`scene`, `renderer`, `crowds`, `resolveAnchor`, `heightAt`, `plantAround`, `getPropObject`, `bounds`) that steps blocked scripted shots cleanly aside.
- * @returns {{ shoot: (director: object, ev: object, dt: number) => void, triggerImpulse: (event: object) => void, clearImpulse: () => void, sight: object | null }}
+ * @returns {{ shoot: (director: object, ev: object, dt: number) => void, overcast: (share: number) => void, triggerImpulse: (event: object) => void, clearImpulse: () => void, sight: object | null }}
+ *   `overcast(share)` greys the stage's moonlight as cloud covers it, from 0 to 1.
  */
 export function createSceneShots({
   camera,
@@ -105,20 +108,27 @@ export function createSceneShots({
   getDay = () => 1,
   getElapsed = () => 0,
   getFrame = () => 0,
-  resolveNamedTarget,
+  targets = {},
   coverShot = () => 0,
   lensBlocked = () => false,
   actorHeadTop = defaultHeadTop,
-  getStageLights = null,
+  makeStageLights = null,
   practicalFlame = null,
   focusOn = null,
-  setShadowFocus = null,
+  shadowFocus = null,
   dropHistory = null,
   onCut = null,
   carriedAhead = null,
   stageAspect = STAGE_ASPECT,
   shotSight = null,
 }) {
+  function resolveNamedTarget(name, out) {
+    if (!targets[name]) throw new Error(`Unknown camera target ${name}: there is ${Object.keys(targets).join(', ') || 'none'}`);
+    out.copy(targets[name]());
+  }
+  let stageLights = null,
+    covered = 0; // the share of the sky that is clouded over
+
   const frameNarrow = createNarrowFraming({ blocked: lensBlocked, stageAspect }),
     cameraImpulse = createCameraImpulse(),
     sampleTrack = createCameraTrackSampler(resolveNamedTarget),
@@ -160,6 +170,11 @@ export function createSceneShots({
     sight?.clear();
   }
 
+  function overcast(share) {
+    covered = share;
+    stageLights?.overcast(share);
+  }
+
   function shoot(playback, scene, dt) {
     const space = getSpace(),
       baseFov = getBaseFov(),
@@ -191,12 +206,21 @@ export function createSceneShots({
     const day = getDay(),
       frame = getFrame();
     practicalFlame?.update(playback.l, space.id, !!space.indoors, day, getElapsed());
-    const jumped = getStageLights ? getStageLights().update(playback.p, playback.l, !!closer, day, dt, actorList) : false;
+    if (!stageLights && makeStageLights) {
+      stageLights = makeStageLights();
+      stageLights.overcast(covered);
+    }
+    const jumped = stageLights ? stageLights.update(playback.p, playback.l, !!closer, day, dt, actorList) : false;
     if (jumped) dropHistory?.();
     const reach = playback.p.distanceTo(playback.l);
     if (closer) {
       focusOn?.(reach, frame, { dt, snap: jumped, strength: 1 });
-      setShadowFocus?.(playback.l.x, playback.l.z, Math.max(SHADOW_LEAST, reach * SHADOW_SPAN + SHADOW_ROOM), frame);
+      if (shadowFocus) {
+        shadowFocus.x = playback.l.x;
+        shadowFocus.z = playback.l.z;
+        shadowFocus.r = Math.max(SHADOW_LEAST, reach * SHADOW_SPAN + SHADOW_ROOM);
+        shadowFocus.frame = frame;
+      }
     } else if (reach < MASTER_HEADROOM_NEAR) {
       focusOn?.(reach, frame, { dt, snap: jumped, strength: 0.46 * sstep(MASTER_HEADROOM_NEAR, 3.0, reach) });
     }
@@ -212,5 +236,5 @@ export function createSceneShots({
     if (jumped) onCut?.();
   }
 
-  return { shoot, triggerImpulse, clearImpulse, sight };
+  return { shoot, overcast, triggerImpulse, clearImpulse, sight };
 }

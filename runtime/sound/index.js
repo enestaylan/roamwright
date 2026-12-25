@@ -3,5 +3,5 @@
 export { createSoundscape } from './soundscape.js';
 export { createStrideFoley } from './foley-strides.js';
 export { createScriptFoley } from './foley-script.js';
-export { createSurfaceClassifier } from './foley-surface.js';
+export { createSurfaceClassifier, stillWaterAt } from './foley-surface.js';
 export { createWorldSound } from './world-sound.js';
