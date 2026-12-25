@@ -10,6 +10,7 @@ import { SMOOTH, creases, falls, folded, pouch, refined } from './cloth-folds.js
 import { WRIST, buildHands } from './figure-hands.js';
 import { wristShare } from './hand-skin.js';
 import { ARM_L, ARM_R, FORE_L, FORE_R, HAND_L, HAND_R, ROOT, SHOULDERS } from '../figure-bones.js';
+import { paint } from '../stuff.js';
 import { ARM_SHARE } from './figure-trunk.js';
 import { along, armGirth, edged } from './figure-limbs.js';
 
@@ -332,10 +333,11 @@ function arms(fig) {
       tint: wide ? (p, a, ring) => ring.shade || 1 : null,
     });
     if (clothed && look.garb === 'leather') shoulderWing(body, side * sx, capY, domeR, domeDeep, upper, fig.c1);
-    const bands = !lod && fig.kit.armBands?.(look, side);
+    const bands = !lod && look.armBands?.[side < 0 ? 'left' : 'right'];
     if (bands) {
-      // bands worn round the arm (createFigureBuilder, armBands): rings of metal or hide, each on the sleeve's nearest ring
-      const { heights, width, colour } = bands;
+      // bands worn round the arm (createFigureBuilder, `armBands`): of metal or hide, each on the sleeve's nearest ring
+      const { heights, width } = bands,
+        colour = paint(body, bands.colour);
       for (const y of heights) {
         const base = rings.reduce((nearest, row) => (Math.abs(row[0] - y) < Math.abs(nearest[0] - y) ? row : nearest));
         const band = [

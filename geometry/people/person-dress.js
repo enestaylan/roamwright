@@ -102,6 +102,8 @@ function dressPerson(fig, build) {
   return {
     wearer,
     outfit,
+    // what lies on the arms, for whatever goes round them (worn-bands.js)
+    sleeves: look.armBands ? pieces.filter(({ goes }) => goes !== 'cloak').map(({ made }) => made) : [],
     covered,
     beneath,
     trunk,

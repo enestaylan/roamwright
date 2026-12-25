@@ -30,7 +30,8 @@ function buildHands(fig) {
   body.tv = 1;
   const skin = handGround(fig, fig.skin),
     from = body.count / 3;
-  for (const { s: side, palm, first, pose } of handsOf(fig))
+  for (const { s: side, palm, first, pose } of handsOf(fig)) {
+    const rings = lod ? null : look.fingerRings?.[side < 0 ? 'left' : 'right'];
     hand(body, {
       at: wristAt(side, sx),
       bone: palm,
@@ -50,8 +51,9 @@ function buildHands(fig) {
       fingers: fig.hand.fingers,
       joints: fig.hand.joints,
       grip: pose,
-      rings: lod ? null : fig.hand.root.map((_, finger) => fig.kit.fingerBand?.(look, side, finger)),
+      rings: rings ? fig.hand.root.map((_, finger) => rings[finger] ?? null) : null,
     });
+  }
   stainHands(fig, from);
   body.tv = 0;
 }
