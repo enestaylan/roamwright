@@ -77,3 +77,4 @@ export {
 } from './sheet-surface.js';
 export { OUTER_COUNTRY_HEIGHTS, createOuterCountry } from './outer-country.js';
 export { LAID_MESH, SHEET_FIELD_READS, createSheetGround } from './sheet-ground.js';
+export { createGroundMarks } from './ground-marks.js';

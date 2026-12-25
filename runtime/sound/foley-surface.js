@@ -5,6 +5,20 @@
  * @module
  */
 
+const BANK = 0.35; // metres over still water within which the ground is wet
+
+/**
+ * What still water makes of the ground at a height: under it, at its bank, or neither. For a space with one level of water.
+ * @param {{ water?: number | boolean, waterLevel?: number }} space Its level is `water` itself, or `waterLevel` where `water` only says that there is some.
+ * @param {number} y The ground's height, metres.
+ * @param {{ waterY: number, nearBank: boolean }} out Takes the level where the ground lies under it, or that it is a bank.
+ */
+export function stillWaterAt({ water, waterLevel }, y, out) {
+  const level = typeof water === 'number' ? water : water && Number.isFinite(waterLevel) ? waterLevel : -Infinity;
+  if (level - y > 0.02) out.waterY = level;
+  else if (level - y > -BANK) out.nearBank = true;
+}
+
 /**
  * Creates a reusable surface classifier returning a shared `{ kind, audioKind, waterY }` record.
  * @param {object} options

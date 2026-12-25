@@ -37,6 +37,19 @@ const leather = paint(into, { color: 0x69493d, of: 'leather', worn: 0.4 }); // t
 
 **Gives back:** The linear colour. **Shown by:** [scenes.js](../../examples/scenes.js).
 
+## A hand that takes a thing where a hand would
+
+`holdOf` of `geometry/props/hold-of.js`. How a thing is taken in the hand, read off its shape, for one that nobody told it of: by its middle where a hand goes round it there, by its neck, its stem or its ring where that is the narrower, and in both arms where no hand goes round it at all.
+
+```js
+import { holdOf } from 'roamwright/geometry/props/hold-of.js';
+
+const staff = holdOf([0, 0, 0.02, 0.02, 0, -0.02, 0, 1.6, 0, -0.02, 0, -0.02, 0, 0, 0.02, 0, 1.6, 0]); // its corners, three to a triangle
+staff.cup.held; // 0.83 metres up it. On a mesh's `userData`, `createSceneProps` has the mesh held so
+```
+
+**Gives back:** What `createSceneProps` reads from an object's `userData`.
+
 ## A map baked over a stretch of ground, for its shader to read
 
 `bakeGroundMask` of `rendering/land/ground-maps.js`. Maps a land's ground is drawn from, baked over a stretch of it: a mask of what is paved, the distance to the nearest of many lanes, any number a shader asks for at a place. A map is given with its rectangle, the vector (x, z, 1 / width, 1 / depth) by which a shader finds its place on it: `(vWP.xz - rect.xy) * rect.zw`, 0 to 1 within.
