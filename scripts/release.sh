@@ -1,7 +1,8 @@
 #!/bin/sh
 # Release the engine from the maintainer checkout's `main`, once the verified work is merged there:
-#   make release                # the next patch version
-#   make release BUMP=minor     # or major
+#   make release                # the next version, by semantic versioning: scripts/release-kind.mjs reads from what changed since the
+#                               # last release whether it is a patch, a minor or a major one
+#   make release BUMP=major     # at least this kind (a behaviour that changed under the same names); it never lowers what it is
 #   make release-commit BUMP=   # its first half: the version, committed and tagged here, for a world to build on meanwhile
 #   make release-push           # its second: the checks, then GitHub
 # Checks the committer, formats (unless `make check` passed on the tree), lowers the counts of
@@ -18,7 +19,7 @@ case "${1:-}" in commit | push)
   shift
   ;;
 esac
-bump=${1:-patch}
+bump=${1:-}
 passed="$(git rev-parse --path-format=absolute --git-common-dir)/passed/check"
 part() { # part <its name> <command...>
   _part=$1 _since=$(date +%s)
@@ -26,7 +27,7 @@ part() { # part <its name> <command...>
   "$@" || return
   echo "release: $_part: $(($(date +%s) - _since)) s"
 }
-case "$bump" in patch | minor | major) ;; *)
+case "$bump" in "" | patch | minor | major) ;; *)
   echo "release: BUMP is patch, minor or major" >&2
   exit 2
   ;;
@@ -62,9 +63,10 @@ release_commit() {
     git status --short >&2
     exit 1
   }
+  kind=$(node scripts/release-kind.mjs --at-least="$bump")
   node scripts/readable.mjs --lower
   node scripts/catalogue.mjs --lower
-  version=$(npm version --no-git-tag-version "$bump" | tr -d v)
+  version=$(npm version --no-git-tag-version "$kind" | tr -d v)
   git commit -q -am "Release v$version"
   git tag -a "v$version" -m "Release v$version"
 }

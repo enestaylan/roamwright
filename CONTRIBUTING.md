@@ -67,10 +67,16 @@ What any world could use is built here, not in a world. `scripts/world-code.mjs`
 
 ## Maintainer releases
 
-Push tested changes as they are ready. Batch routine GitHub and npm releases into at most one per day. Check the latest registry version, its publication date and the commits since its tag before preparing a release. To try development code between releases, install a local tarball in a separate consumer checkout or pin a full Git commit SHA.
+Versions follow [semantic versioning](https://semver.org), and the release script decides the number from what changed since the last tag (`node scripts/release-kind.mjs`):
 
-1. Choose an unused semantic version. Update the manifest and lockfile together with `npm version --no-git-tag-version patch` (or use `minor` or `major`).
-2. Run the compatibility checks above, inspect `npm pack --dry-run`, and exercise the changed path in a consumer.
-3. Commit on top of current `main`, create an annotated `v<version>` tag, and push the commit and tag atomically.
-4. From the tagged checkout, run `npm pack`. Create the GitHub release with that tarball attached and publish the same tarball using `npm publish ./<tarball>.tgz --access public`.
-5. Verify the release and the exact version's registry integrity with `npm view roamwright@<version> dist.integrity`. In a clean consumer, install that version and exercise the changed path.
+| Kind      | When                                                                                                                                          |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| **major** | Something a world may use is gone or renamed: a module's path, an exported name, a documented option; or the same name now does another thing |
+| **minor** | Something was added and nothing is gone                                                                                                       |
+| **patch** | Neither: the same names, mended or faster                                                                                                     |
+
+The engine keeps no old names beside new ones, so a rename is a major release, not a deprecation. `BUMP=major` (or `minor`) raises the kind when a behaviour changed under the same names; nothing lowers it. The numbers mean this from 1.0.0 on.
+
+1. Merge the tested work into `main` and run `make release` from the maintainer checkout. It runs the checks, sets the version, tags it, pushes the commit and the tag together and creates the GitHub release.
+2. The tag's push publishes the release to npm (`.github/workflows/publish.yml`). A published tag is never moved, nor a version published twice.
+3. In a consumer, pin the new version and exercise what changed.

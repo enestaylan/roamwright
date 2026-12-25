@@ -15,7 +15,7 @@ help:
 	@echo "make docs          generate TypeDoc API reference into build/docs"
 	@echo "make docs-check    refuse a warning about it, once for the files it reads (make check does too)"
 	@echo "make check         run lint, unit tests, docs check, packed-consumer test, and npm pack --dry-run (once per clean tree; ONCE=0 reruns)"
-	@echo "make release       format, check, bump (BUMP=patch|minor|major), tag, push and create the GitHub release from main"
+	@echo "make release       format, check, bump by semantic versioning (scripts/release-kind.mjs; BUMP=minor|major raises it), tag, push and create the GitHub release from main"
 	@echo "make serve         serve interactive examples locally at http://localhost:$(PORT)/"
 	@echo "make clean         remove build/ and formatting caches"
 
