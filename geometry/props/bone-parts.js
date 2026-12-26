@@ -155,6 +155,7 @@ export const beastSkull = definePart(
     muzzle: [1, 0.3, 1.6], // how long its face is: 1 a horse's, 0.6 a dog's
     horns: [0, 0, 3, 'm'], // how long, 0 for none
     sweep: [0.5, -1, 1], // how far they turn up; under nought they hang
+    tines: [0, 0, 9], // how many points stand on each: an antler's
     fangs: [0, 0, 0.5], // a share of its length
     teeth: [0, 0, 60], // how many daggers hang along each side of its jaw
     tooth: [0.06, 0.005, 0.4], // how long they are, a share of its length
@@ -163,7 +164,7 @@ export const beastSkull = definePart(
     worn: [0.3, 0, 1],
   },
   (into, own) => {
-    const { long, wide, muzzle, horns, sweep, fangs, teeth, tooth, bones, horn, worn, detail, seed } = own,
+    const { long, wide, muzzle, horns, sweep, tines, fangs, teeth, tooth, bones, horn, worn, detail, seed } = own,
       chance = mulberry32(seed),
       color = C(bones),
       sides = [18, 12, 8][detail],
@@ -214,8 +215,18 @@ export const beastSkull = definePart(
           tone,
         );
       if (horns)
-        for (const side of [-1, 1])
-          spike([x0 + place(0.13), size * 0.33, side * size * wide * 0.08], [-0.12, 0.2, side * 0.94], horns, size * 0.13, sweep, C(horn));
+        for (const side of [-1, 1]) {
+          const [root, way] = [
+            [x0 + place(0.13), size * 0.33, side * size * wide * 0.08],
+            [-0.12, 0.2, side * 0.94],
+          ];
+          spike(root, way, horns, size * 0.13, sweep, C(horn));
+          for (let i = 0; i < tines; i++) {
+            const t = lerp(0.14, 0.86, i / Math.max(1, tines - 1)),
+              on = root.map((value, k) => value + way[k] * t * horns + (k === 1 ? sweep * t * t * horns * 0.8 : 0));
+            spike(on, [0.5, 0.75, side * 0.12], horns * (0.42 - 0.22 * t) * (0.85 + 0.3 * chance()), size * 0.07, 0.25, C(horn));
+          }
+        }
       for (const side of [-1, 1])
         for (let i = 0; i < teeth; i++) {
           const share = lerp(0.42, 0.95, (i + 0.5) / teeth),

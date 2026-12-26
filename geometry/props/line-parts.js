@@ -1,22 +1,24 @@
 /**
  * What is told by its lines alone: roots, withies or boughs that have grown or were bent into a shape of one's own; and fine strands slung from
- * place to place, spiders' threads, gossamer, blown fleece.
+ * place to place, spiders' threads, gossamer, blown fleece; and a web of vines sagging from one tree to the next.
  *
  * ```js
  * import { GeometryBuilder } from 'roamwright';
- * import { bentLimbs, slungThreads } from 'roamwright/geometry/props/line-parts.js';
+ * import { bentLimbs, slungThreads, vineWeb } from 'roamwright/geometry/props/line-parts.js';
  *
  * bentLimbs(new GeometryBuilder(), { limbs: [{ points: [[0, 0, 0], [0.1, 0.9, 0], [0.6, 1.4, 0]], thick: 0.12 }], bark: 0x382b22 });
+ * vineWeb(new GeometryBuilder(), { from: [-3, 4.4, 0], to: [3, 3.8, 0], ropes: 9 });
  * slungThreads(new GeometryBuilder(), { points: [[0, 2, 0], [3, 2.4, 1], [6, 2.1, 0]], strands: 3 });
  * ```
  *
  * @level part
- * @need roots, boughs or withies in a shape of my own; threads or webs slung between branches
+ * @need roots, boughs or withies in a shape of my own; threads or webs slung between branches; vines, creepers or lianas hung between two trees
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';
 import { lerp } from '../../math/numbers/scalar.js';
 import { definePart } from '../builder/assemble.js';
+import { lerp } from '../../math/numbers/scalar.js';
 import { C } from '../builder/primitives.js';
 import { within } from './craft.js';
 import { limb } from './limb.js';
@@ -77,6 +79,55 @@ export const slungThreads = definePart(
           }
       }
     });
+    return {};
+  },
+);
+
+/** A web of vines between two places: ropes that sag from the one to the other, one under another, and others that hang from them to the ground. No joints. */
+export const vineWeb = definePart(
+  'vineWeb',
+  {
+    from: [[-3, 4, 0]], // the topmost rope's ends, metres
+    to: [[3, 4, 0]],
+    ropes: [9, 0, 60],
+    drop: [3.4, 0, 20, 'm'], // from the topmost rope's ends to the lowest's
+    sag: [0.95, 0, 10, 'm'], // how far a rope's middle hangs under its ends, half as much more or less
+    hung: [8, 0, 60], // those that hang straight down
+    thick: [0.075, 0.01, 1, 'm'],
+    stray: [0.12, 0, 2, 'm'], // how far a rope wanders from its line
+    bark: [0x3a4030],
+    vary: [0.25, 0, 1],
+  },
+  (into, own) => {
+    const chance = mulberry32(own.seed),
+      off = far => (chance() - 0.5) * 2 * far,
+      { from, to, stray, thick, drop } = own,
+      along = t => from.map((value, axis) => lerp(value, to[axis], t)),
+      low = 0.02 + thick / 2,
+      line = (steps, at) => Array.from({ length: steps + 1 }, (_, i) => at(i / steps)),
+      ropes = Array.from({ length: own.ropes }, (_, i) => {
+        const under = (i / own.ropes) * drop,
+          sag = own.sag * (0.5 + chance());
+        return {
+          thick: thick * (0.7 + 0.6 * chance()),
+          tip: 0.8,
+          points: line(9, t => {
+            const [x, y, z] = along(t);
+            return [x + off(stray), Math.max(low, y - under - Math.sin(t * Math.PI) * sag + off(stray)), z + off(stray * 2)];
+          }),
+        };
+      }),
+      hung = Array.from({ length: own.hung }, () => {
+        const [x, y, z] = along(0.08 + 0.84 * chance()),
+          top = Math.max(low, y - own.sag * 0.6 - chance() * drop * 0.5);
+        return {
+          thick: thick * (0.6 + 0.4 * chance()),
+          tip: 0.35,
+          points: line(6, t => [x + off(stray * 1.3), lerp(top, low, t), z + off(stray * 1.3)]),
+        };
+      });
+    const { at, bone, bark, vary, detail, seed } = own;
+    bentLimbs(into, { at, bone, limbs: [...ropes, ...hung], bark, vary, detail, seed });
     return {};
   },
 );

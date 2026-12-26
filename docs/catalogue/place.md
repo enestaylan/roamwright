@@ -230,6 +230,21 @@ import { createLand } from 'roamwright/geometry/land/land.js';
 const land = createLand({ point: (sheet, k, x, z) => (sheet.heights[k] = 10 + 6 * Math.sin(x / 120) * Math.cos(z / 90)) });
 ```
 
+## A leaking dam, a failing dyke or spouts, moving and with their spray
+
+`createWaterJets` of `rendering/water/water-jets.js`. Jets of water out of a wall (`geometry/land/water-jet.js` says how each is thrown), with the mist where they strike, drawn in the materials of falling water, all of them in two draws.
+
+```js
+import * as THREE from 'three';
+import { createWaterJets } from 'roamwright/rendering/water/water-jets.js';
+
+const time = { value: 0 },
+  { strikes } = createWaterJets({ parent: new THREE.Group(), jets: [{ x: 0, y: 7, z: 2, speed: 3, thick: 0.5, foot: 0 }], time });
+time.value += 1 / 60; // each frame
+```
+
+**Gives back:** `strikes`: where each lands, how broad and with what speed. **Ends:** `dispose()`.
+
 ## A net of streets, with its crossings and building plots
 
 `planStreets` of `geometry/towns/street-plan.js`. Works out a street plan from its lines: where they meet, how far each street's own strip reaches before the junction begins, the rounded corners between two streets, and the blocks of building ground the streets enclose. Lines may cross at any angle, meet end to side, bend and end. Nothing is drawn here: `street-build.js` lays the streets and `city-lots.js` divides the blocks. Worker-safe.
@@ -984,6 +999,20 @@ console.log(set.solid); // for the colliders
 
 **Gives back:** The joints of each one's parts, by their names.
 
+## Geese or cranes flying over in a V
+
+`createBirdSkeins` of `rendering/animals/bird-skeins.js`. Long-necked birds that pass over in arrowheads, high and far off: cranes, geese, swans on their way. Each is a handful of triangles, seen from below as from above, and all the skeins of a sky are one draw. (Birds that wheel or perch: `createBirdFlock`, `bird-flock.js`.)
+
+```js
+import * as THREE from 'three';
+import { createBirdSkeins } from 'roamwright/rendering/animals/bird-skeins.js';
+
+const { update } = createBirdSkeins({ parent: new THREE.Group(), skeins: [{ x: 0, y: 60, z: -200, count: 11 }] });
+update(12.5); // each frame, the seconds that have passed
+```
+
+**Gives back:** `mesh`, `update`, `dispose`. **Ends:** `dispose()`.
+
 ## Grass and small plants, or a crop, thick about the walker
 
 `createTuftPatch` of `rendering/plants/plant-tuft-patch.js`. Small plants standing about the walker: grass and what grows in it, or a field's crop. The ground is a grid of cells, ring within ring (`SWARD_RINGS`), in each of which the caller's `place` stands a plant or none. The cells are filled and culled a tile at a time, so that what is behind the eye costs nothing, and all the tiles of a patch are one draw (`plant-batch.js`).
@@ -1303,6 +1332,17 @@ moored; // for `createMooredFleet`, which raises them all
 ```
 
 **Gives back:** moor(ship, x, y, z, ry, len, R, out) moors a vessel at (x, y, z), `ship` the name of her kind or her row (`Ship`, geometry/ships/ship-kinds.js; those of one name, or of one row, are drawn together, and `moored` has them under the name wherever the row is a kind's), her bow to `ry` as a prop's front (+z turned by ry), `len` metres long; a fishing boat is given `out`, the way from her berth to open water ([x, z], a metre long), to put out by day. It gives back her berth, which carries scaled hull dimensions (`len`, `beam`, `draught`, `weight`, `freeboard`, `underway`) so the fleet's motion rule scales naturally by hull size without reading mesh shape. noteMoorings() notes the vessels moored from then on, in place of mooring them, until the function it gives back is called: that returns the list, which can be sent to a page for its moorAll(list).
+
+## Still pools lying about on ice, rock or mud
+
+`createOpenPools` of `rendering/water/open-pools.js`. Pools that lie in the open and only mirror the sky: melt on an ice field, rain on a flat rock, brine on a salt pan. Each has a ragged outline of its own and thins out to nothing at its edge, so that it lies in the ground and not on it. All of them are one draw.
+
+```js
+import * as THREE from 'three';
+import { createOpenPools } from 'roamwright/rendering/water/open-pools.js';
+
+createOpenPools({ parent: new THREE.Group(), pools: [{ x: 0, y: 0.05, z: -12, wide: 14, deep: 9 }], sky: 0x8a96a0, depth: 0x4a5a64 });
+```
 
 ## Street lamps at night, whose light falls on what is about them
 
@@ -1699,6 +1739,18 @@ for (const { mesh, lo, near } of finish()) console.log(mesh.count, lo, near); //
 ```
 
 **Gives back:** `wall` lays one length from place to place; `finish` draws them all and gives back their cells, as `meshFarmCells` lists them.
+
+## Water spouting out of a cracked dam, a leaking wall, a spout or a burst pipe
+
+`waterJetArrays` of `geometry/land/water-jet.js`. Water that spouts out of a wall: where a dam leaks, a dyke fails, a pipe or a gargoyle lets go. Each jet leaves its hole at a speed and falls in an arc as a thrown thing does, spreading and tearing as it goes, round as seen from every side. Plain arrays, worker-safe; its marks are those of a waterfall (`waterfall.js`), so one material draws both. `createWaterJets` (`rendering/water/water-jets.js`) makes the meshes.
+
+```js
+import { waterJetArrays } from 'roamwright/geometry/land/water-jet.js';
+
+const { position, fall, index } = waterJetArrays([{ x: 0, y: 6, z: 0, speed: 4, thick: 0.4, foot: 0 }]);
+```
+
+**Gives back:** `fall` as `waterfallArrays` gives it: metres across, seconds since it left, how far it is broken, how whole; `strikes`, where each lands, how broad it is there and with what speed.
 
 ## Where a place of the data stands, and where one arrives at it
 

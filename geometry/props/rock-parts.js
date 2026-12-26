@@ -67,9 +67,10 @@ export const stone = definePart(
     mottled: [0.06, 0, 0.5], // how far its colour may be from that
     moss: [null], // the colour of what lies on it, moss or snow, if anything does
     mossy: [0.5, 0, 1], // how much of its upper side that has taken
+    stuff: ['rock'],
   },
   (into, own) => {
-    const { wide, made, sunk, lean, soil, relief, mottled, mossy, detail, seed } = own,
+    const { wide, made, sunk, lean, soil, relief, mottled, mossy, stuff, detail, seed } = own,
       kind = kindOfStone(made),
       over = own.high ?? (wide * kind.high) / kind.long,
       deep = own.deep ?? (wide * kind.deep) / kind.long,
@@ -97,7 +98,7 @@ export const stone = definePart(
     const { min, max } = shape.boundingBox,
       scale = over / ((max.y - min.y) * (1 - sunk));
     enterStone(shape, made);
-    within(into, 'rock', own, builder =>
+    within(into, stuff, own, builder =>
       builder.add(shape, C(own.stone, mottled, chance), TRS(0, -min.y * scale - (over * sunk) / (1 - sunk), 0, size, scale, size, 0, lean)),
     );
     return { top: standAt(own, [0, over, Math.sin(lean) * over], wide * 0.6, deep * 0.6) };

@@ -23,6 +23,7 @@ import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
 import { flatPose, handOf, pointPose, slackPose, spreadPose, tapPose } from '../../motion/people/figure-fingers.js';
 import { EARED, cradlePose, gripMiddle, shutPose } from '../../motion/people/hand-grasp.js';
 import { mulberry32 } from '../../math/numbers/random.js';
+import { builderOf } from '../props/craft.js';
 import { definePart } from '../builder/assemble.js';
 import { C } from '../builder/primitives.js';
 import { handGirth } from './figure-limbs.js';
@@ -156,7 +157,9 @@ export const hand = definePart(
     tapers: [0, 0, 1],
     fineness: [null],
   },
-  (into, own) => {
+  (given, own) => {
+    const into = builderOf(given, 'cloth'), // skin, in a kit or a room, is as matt as cloth
+      laid = given.box ? null : into.M;
     const { side, grip, build, age, fem, seed, detail, fits, bears, bone } = own;
     if (side !== 'left' && side !== 'right') throw new Error(`hand: side is "${side}", and may be "left" or "right"`);
     const left = side === 'left',
@@ -202,7 +205,7 @@ export const hand = definePart(
         for (let i = 0; i < mesh.at.length / 3; i++) point(mesh, i * 3, colour(i), bones(i));
         into.triangles(from, Uint32Array.from(left ? turnedRound(mesh.index) : mesh.index));
       };
-    into.M = frame;
+    into.M = laid ? laid.clone().multiply(frame ?? new Matrix4()) : frame;
     piece(
       made,
       i => under?.get(i) ?? handColour(skin, made.flush[i], made.facing[i * 3], made.rest[i * 3 + 1], tone),
@@ -221,7 +224,7 @@ export const hand = definePart(
         () => healed,
         i => scar.bones[i],
       );
-    into.M = null;
+    into.M = laid;
 
     const placed = ([u, v, z]) => [way * z, -u, JOINT - v],
       going = ([u, v, z]) => [way * z, -u, -v],

@@ -29,7 +29,6 @@ import { createDoorProps } from '../props/prop-door.js';
 import { paint } from '../builder/stuff.js';
 import { archLine } from './arch-line.js';
 import { facePut } from './house-kit-frame.js';
-import { kitSmudge, kitSoot, kitStain } from './house-kit-marks.js';
 import { uprightJoint } from './house-parts.js';
 import { shaded, stoneOf } from './stonework-parts.js';
 
@@ -481,50 +480,6 @@ export const hangingSign = placedPart(
     return {
       faces: [1, -1].map(side => uprightJoint(own, [(side * thick) / 2, -drop - high, middle], { wide, deep: high }, (side * Math.PI) / 2)),
     };
-  },
-);
-
-/**
- * The black that smoke has left on a wall over its openings: `columns` of soot from a height up, each its own height and pattern, dark over the
- * opening and gone at its head. The kit's stain material draws it over whatever the wall is made of.
- */
-export const wallSoot = placedPart(
-  'wallSoot',
-  {
-    columns: [[0]],
-    wide: [1.6, 0.05, 40, 'm'],
-    high: [3, 0.05, 60, 'm'], // how far it climbs
-    uneven: [0.4, 0, 1],
-    smudge: [0.5, 0, 1], // how much of its height is black all over, before it parts into streaks
-    coats: [1, 1, 8], // how often the smoke has lain on it: 1 a small fire's, 4 a room's that burned out
-  },
-  (into, own) => {
-    const { columns, wide, smudge } = own,
-      chance = mulberry32(own.seed);
-    inFrame(into, own, () => {
-      for (const u of columns) {
-        const height = own.high * (1 - own.uneven * chance());
-        for (let coat = 0; coat < own.coats; coat++) {
-          kitSoot(into.kit, ON_FACE, { u, bottom: 0, width: wide * (0.85 + 0.3 * chance()), height, seed: chance() });
-          if (smudge) kitSmudge(into.kit, ON_FACE, { u, bottom: 0, width: wide * 0.8, height: height * smudge });
-        }
-      }
-    });
-    return {};
-  },
-);
-
-/** Runoff down a wall from its ledges: `columns` of stains under a height, each its own length and pattern. */
-export const wallStains = placedPart(
-  'wallStains',
-  { columns: [[0]], wide: [0.7, 0.05, 40, 'm'], long: [1.4, 0.05, 60, 'm'], uneven: [0.5, 0, 1] },
-  (into, own) => {
-    const chance = mulberry32(own.seed);
-    inFrame(into, own, () => {
-      for (const u of own.columns)
-        kitStain(into.kit, ON_FACE, { u, top: 0, width: own.wide, height: own.long * (1 - own.uneven * chance()), seed: chance() });
-    });
-    return {};
   },
 );
 

@@ -22,6 +22,7 @@
 import { Matrix4 } from 'three';
 import { lerp } from '../../math/numbers/scalar.js';
 import { FOREARM, FORE_L, HAND_L, ROOT, SHOULDERS, UPPER_ARM } from '../bodies/figure-bones.js';
+import { builderOf } from '../props/craft.js';
 import { definePart, jointAt } from '../builder/assemble.js';
 import { C } from '../builder/primitives.js';
 import { armShare, createBuild, downArm, shares } from './body-build.js';
@@ -107,7 +108,9 @@ export const arm = definePart(
     chest: [null],
     bears: [1, 0.1, 40, 'times'],
   },
-  (into, own) => {
+  (given, own) => {
+    const into = builderOf(given, 'cloth'), // skin, in a kit or a room, is as matt as cloth
+      laid = given.box ? null : into.M;
     const { side, build, age, bend, bears, bone } = own;
     if (side !== 'left' && side !== 'right') throw new Error(`arm: side is "${side}", and may be "left" or "right"`);
     const way = side === 'left' ? -1 : 1, // which way along x it bends
@@ -158,7 +161,7 @@ export const arm = definePart(
           list.length > 2 ? list[1] / (list[1] + list[3]) : 1,
         );
       };
-    into.M = own.at;
+    into.M = laid ? laid.clone().multiply(own.at ?? new Matrix4()) : own.at;
     for (let i = 0; i < count; i++) put(i, normal.subarray(i * 3, i * 3 + 3));
     into.triangles(from, Uint32Array.from(corners));
     const highest = loop => loop.reduce((sum, i) => sum + at[i * 3 + 2], 0) / loop.length,
@@ -168,7 +171,7 @@ export const arm = definePart(
       middle: (place, facing) => into.raw(...place, ...facing, ...skin, chest),
       rounded: ROUNDED,
     });
-    into.M = null;
+    into.M = laid;
 
     const elbow = jointAt({ at: own.at, bone: fore }, size * upper, undefined, undefined, new Matrix4().makeRotationY(way * bend)),
       form = round?.map(far => far * size),

@@ -251,8 +251,12 @@ function sheet(position, name, own, size, index) {
   return geometry;
 }
 
-// The puffs' squares, each corner knowing its puff.
-function mistGeometry({ at, puff }) {
+/**
+ * The squares the mist's puffs are drawn on ({@link createFallMistMaterial}), each corner knowing its puff.
+ * @param {{ at: Float32Array, puff: Float32Array }} puffs - Where each is, and its size, its force (0 to 1) and two numbers of its own (0 to 1).
+ * @returns {THREE.BufferGeometry}
+ */
+export function fallMistGeometry({ at, puff }) {
   const count = at.length / 3,
     corners = new Float32Array(count * 12),
     places = new Float32Array(count * 12),
@@ -359,7 +363,7 @@ export function createWaterfalls({
     attribute(skin, 'aPlace', all(wet, 'place'), 2);
     add(skin, materials.wet, renderOrder - 3);
     add(sheet(all(water, 'position'), 'aFall', all(water, 'fall'), 4, joinedIndex(water)), materials.water, renderOrder);
-    add(mistGeometry({ at: all(mist, 'at'), puff: all(mist, 'puff') }), materials.mist, renderOrder + 1);
+    add(fallMistGeometry({ at: all(mist, 'at'), puff: all(mist, 'puff') }), materials.mist, renderOrder + 1);
   }
   return {
     reaches,
