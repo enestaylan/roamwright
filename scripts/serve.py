@@ -25,12 +25,18 @@ Environment, all optional:
     SERVE_HOST          the address to listen on (default 127.0.0.1, this machine alone; 0.0.0.0 opens it to the local
                         network, so a phone on the same network can open it at the machine's address)
     SERVE_ALIAS         addresses served from another folder, comma-separated `/<prefix>/=<folder>` pairs relative to the
-                        served folder (`/board/=.tools/board`): an address under the prefix is read from that folder
-    SERVE_HOME          where `/` alone sends a visitor (`/world/`), while that address holds a page
+                        served folder (`/board/=.tools/board`): an address under the prefix is read from that folder. Of
+                        several folders (`/world/=site/now|site/before`) the first that holds the file gives it, so that a page
+                        opened before a new build came still gets its own parts
+    SERVE_CERTIFICATE   a certificate file with its key beside it (`site.crt`, `site.key`): the same port answers https too. A phone
+                        needs it: Safari's engine, which every browser on an iPhone uses, runs the script of a page that came by
+                        plain http from the network many times slower
 """
 
 import gzip
 import os
+import socket
+import ssl
 import sys
 import threading
 import time
@@ -44,7 +50,7 @@ INIT = os.environ.get("SERVE_INIT", "")
 REPORT = os.environ.get("SERVE_REPORT", "")
 REPORT_ADDRESS = "/__roamwright-report"
 HOST = os.environ.get("SERVE_HOST", "127.0.0.1")
-HOME = os.environ.get("SERVE_HOME", "")
+CERTIFICATE = os.environ.get("SERVE_CERTIFICATE", "")
 
 
 def parse_aliases(text):
@@ -159,7 +165,8 @@ class Handler(SimpleHTTPRequestHandler):
         for prefix, folder in ALIASES:
             if bare == prefix.rstrip("/") or bare.startswith(prefix):
                 rest = bare[len(prefix) :] if bare.startswith(prefix) else ""
-                return super().translate_path("/" + folder.strip("/") + "/" + rest)
+                places = [super(Handler, self).translate_path("/" + one.strip("/") + "/" + rest) for one in folder.split("|")]
+                return next((place for place in places if os.path.exists(place)), places[0])
         return super().translate_path(path)
 
     def redirect(self, location):
@@ -201,9 +208,6 @@ class Handler(SimpleHTTPRequestHandler):
         last = path.rstrip("/").rsplit("/", 1)[-1]
         if ENTRY and path in ("/", "/index.html") and asked.query != ENTRY:
             self.redirect("/?" + ENTRY)
-            return
-        if HOME and path == "/" and os.path.isfile(os.path.join(self.translate_path(HOME), "index.html")):
-            self.redirect(HOME + ("?" + asked.query if asked.query else ""))
             return
         fs_path = self.translate_path(path)
         if ROUTE_PARAM and last and "." not in last and not os.path.exists(fs_path):
@@ -284,6 +288,31 @@ class Server(ThreadingHTTPServer):
     # once on a busy machine, and a page whose script part never arrives stays at its loading screen with no error.
     request_queue_size = 256
     daemon_threads = True
+    first_word_seconds = 60  # how long a connection may stand open without a word
+
+    def __init__(self, *args, **kwargs):
+        self.secure = None
+        if CERTIFICATE:
+            self.secure = ssl.create_default_context(ssl.Purpose.CLIENT_AUTH)
+            self.secure.load_cert_chain(CERTIFICATE, os.path.splitext(CERTIFICATE)[0] + ".key")
+        super().__init__(*args, **kwargs)
+
+    def finish_request(self, request, client_address):
+        """Answers one connection, on a thread of its own: https if its first byte begins a handshake, else http."""
+        if not self.secure:
+            return super().finish_request(request, client_address)
+        request.settimeout(self.first_word_seconds)
+        try:
+            shakes = request.recv(1, socket.MSG_PEEK) == b"\x16"
+            spoken = self.secure.wrap_socket(request, server_side=True) if shakes else request
+        except (OSError, ssl.SSLError):  # said nothing, or does not know the certificate
+            return None
+        spoken.settimeout(None)
+        try:
+            return super().finish_request(spoken, client_address)
+        finally:
+            if shakes:
+                spoken.close()
 
 
 if __name__ == "__main__":
