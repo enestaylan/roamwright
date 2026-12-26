@@ -27,6 +27,7 @@ export const POOL_PLANE = markSharedGeometry(new THREE.PlaneGeometry(2, 2).rotat
  *   bloodMap: () => THREE.CanvasTexture,
  *   bloodPoolMaterial: (roughness?: number) => THREE.MeshStandardMaterial,
  *   bloodPool: (roughness?: number) => THREE.Mesh,
+ *   bloodPools: (spots: object[], roughness?: number) => THREE.InstancedMesh,
  * }}
  */
 export function createBloodPool({ tfbm = createNoise(0).tfbm, size = 128, glossRoughness = 0.14 } = {}) {
@@ -66,5 +67,27 @@ export function createBloodPool({ tfbm = createNoise(0).tfbm, size = 128, glossR
     return pool;
   }
 
-  return { POOL_PLANE, bloodMap, bloodPoolMaterial, bloodPool };
+  /**
+   * Many of them in one draw, for a field or a road after a slaughter: `spots` are `{ x, y, z, wide, deep, turn, tint }`, `wide` and `deep` in metres
+   * of the whole plane (its pool fills a little over half of it), `tint` linear.
+   */
+  function bloodPools(spots, roughness = glossRoughness) {
+    const pools = new THREE.InstancedMesh(POOL_PLANE, bloodPoolMaterial(roughness), spots.length),
+      place = new THREE.Object3D(),
+      color = new THREE.Color();
+    spots.forEach(({ x, y, z, wide = 2, deep = wide, turn = 0, tint = [1, 1, 1] }, i) => {
+      place.position.set(x, y, z);
+      place.rotation.y = turn;
+      place.scale.set(wide / 2, 1, deep / 2);
+      place.updateMatrix();
+      pools.setMatrixAt(i, place.matrix);
+      pools.setColorAt(i, color.setRGB(...tint));
+    });
+    pools.renderOrder = 3;
+    pools.receiveShadow = true;
+    pools.computeBoundingSphere();
+    return pools;
+  }
+
+  return { bloodPools, POOL_PLANE, bloodMap, bloodPoolMaterial, bloodPool };
 }
