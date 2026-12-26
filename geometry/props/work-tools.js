@@ -101,6 +101,7 @@ export const WORK_TOOLS = {
         ],
       },
     },
+    hold: { r: 0.017, reach: 0.75 },
   },
   // a digger's: a point on one side, a chisel edge on the other
   pickaxe: {
