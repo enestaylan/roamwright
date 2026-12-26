@@ -227,6 +227,7 @@ function bulkheadAt(builder, { vessel, floor, wood }, z, high, openings) {
     reach = y => lines.inner(z, y) - WAINSCOT,
     levels = Array.from({ length: 13 }, (_, i) => lerp(floor, high, i / 12)),
     count = Math.ceil(Math.max(...levels.map(reach)) / PLANK);
+  backing(builder, { z, reach, levels, colour: dim(wood, 0.16), openings });
   for (let lane = -count; lane <= count; lane++) {
     const x = lane * PLANK,
       clear = levels.filter(y => reach(y) > Math.abs(x) - PLANK * 0.1);
@@ -246,5 +247,22 @@ function bulkheadAt(builder, { vessel, floor, wood }, z, high, openings) {
     piece(b, right, low, top);
     piece(a, b, low, gap.low);
     piece(a, b, gap.top, top);
+  }
+}
+
+// What closes the seams of a bulkhead and the corners by her sides, where daylight would come through her shell: a dark sheet in the middle of its boards,
+// as broad at every height as she is there, open where the bulkhead is.
+function backing(builder, { z, reach, levels, colour, openings }) {
+  const heights = [...new Set([levels[0] - 0.05, ...levels, ...openings.flatMap(({ low, top }) => [low, top])])].sort((a, b) => a - b);
+  for (let i = 1; i < heights.length; i++) {
+    const [low, top] = [heights[i - 1], heights[i]],
+      cuts = openings.filter(gap => gap.low < top - 1e-6 && gap.top > low + 1e-6).map(({ x, half }) => [x - half, x + half]),
+      edges = [null, ...cuts.flat(), null]; // null, her side
+    for (let k = 0; k < edges.length; k += 2) {
+      const [left, right] = [low, top].map(y => [edges[k] ?? -reach(y) - WAINSCOT, edges[k + 1] ?? reach(y) + WAINSCOT]),
+        corners = [[left[0], low, z], [left[1], low, z], [right[1], top, z], [right[0], top, z]]; // prettier-ignore
+      board(builder, corners, colour);
+      board(builder, [...corners].reverse(), colour);
+    }
   }
 }
