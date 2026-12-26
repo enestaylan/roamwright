@@ -23,6 +23,8 @@ import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU, lerp } from '../../math/numbers/scalar.js';
 import { standOnGround } from './on-ground.js';
 
+const LEANS_MOST = 1; // radians: on a face steeper than that none leans further, as one caught on a ledge
+
 /**
  * Many of one kind.
  *
@@ -108,7 +110,7 @@ export function strewThings(kit, rows, { groundAt, keeps = () => true, block = (
         seed: (seed + i * 7919) >>> 0,
         [word]: size,
         ...sizes,
-        ...(slope && { lean: slope.steep * lies }),
+        ...(slope && { lean: Math.min(slope.steep * lies, LEANS_MOST) }),
       });
       stand.push({ x, y, z, size, yaw, kind });
       if (size >= bars) block({ x, z, r: size * (row.stout ?? 0.42) });

@@ -96,6 +96,13 @@ test('things are strewn where they may stand, on the ground, and the large ones 
   assert.ok(shore.every(({ z }) => Math.abs(z) <= 2) && shore.some(({ x }) => x > 60) && shore.some(({ x }) => x < 40));
 });
 
+test('stones laid with a slope stand on a cliff too', () => {
+  const kit = houses.kitNew(),
+    cliff = { groundAt: x => (x > 0 ? 40 : 0) },
+    stand = strewThings(kit, [{ kind: 'rock', count: 20, wide: 6, least: 0.5, most: 2, lies: 1, seed: 5 }], cliff);
+  assert.ok(stand.length === 20 && stand.some(({ x, size }) => Math.abs(x) < size / 2), 'some of them at its brink');
+});
+
 test('a stone takes moss on its upper side alone, and shingle lies flat', () => {
   const bare = builders('rock'),
     mossed = builders('rock');
