@@ -1,5 +1,7 @@
 /**
  * The blocks a quarter of a town is drawn in, and how the mesh of each is set up.
+ *
+ * @level place
  * @module
  */
 

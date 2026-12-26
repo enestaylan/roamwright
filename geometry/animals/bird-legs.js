@@ -1,6 +1,8 @@
 /**
  * A bird's legs: the thigh and shank in their feathers, the bare tarsus in its scales, three toes before and one behind with their joints and claws, and the webs of a
  * bird that swims.
+ *
+ * @level part
  * @module
  */
 

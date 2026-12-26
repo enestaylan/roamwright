@@ -2,6 +2,8 @@
  * What is painted on a street and let into it: the line between the two ways, lane lines, crossings with their stop lines, bays for
  * standing cars, gullies along the kerbs and manhole covers. Thin faces for a material that lifts them off the road
  * (`rendering/towns/city-material.js`, `decal`). Worker-safe.
+ *
+ * @level place
  * @module
  */
 

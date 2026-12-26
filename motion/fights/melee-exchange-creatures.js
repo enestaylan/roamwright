@@ -1,5 +1,7 @@
 /**
  * Winged stoop and quadruped leap kinematics used by {@link motion/fights/melee-exchange!createMeleeExchanges | createMeleeExchanges}.
+ *
+ * @level part
  * @module
  */
 

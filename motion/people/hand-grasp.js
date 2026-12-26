@@ -4,6 +4,8 @@
  * in what it holds, however thick that is or whatever its form.
  *
  * Lengths and the frame are hand-bones.js's.
+ *
+ * @level part
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';

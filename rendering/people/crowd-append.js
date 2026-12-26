@@ -3,6 +3,8 @@
  * uploads contiguous pose-texture row bands, appends new member tints into reserved tail rows
  * (or grows the pose texture preserving existing rows verbatim), and grows only overflowed
  * instanced batches in place.
+ *
+ * @level place
  * @module
  */
 

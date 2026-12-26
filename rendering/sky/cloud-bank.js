@@ -3,6 +3,8 @@
  * edge on), each a round mass torn at its rim by drifting noise, dark along the bank's underside and paler over its heaped top,
  * lit from sky and sun by day or night, and thinned near the eye so a flight into it fogs over rather than filling the screen
  * with one flat billow. One instanced draw, no texture.
+ *
+ * @level part
  * @module
  */
 

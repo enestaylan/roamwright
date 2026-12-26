@@ -2,6 +2,8 @@
  * Beasts of the cattle kind as still geometries in their poses, standing, grazing or fallen, near and far, for a yoked team, a carcass or a picture
  * (living herds are motion/herds/pen-flocks.js and rendering/animals/crowd-herd.js): cast by a pool's workers, or over the page's frames where no pool is
  * given, never while a frame waits. A land that knows what its farms want orders them while it loads (`castFarmBeasts`); whatever else is asked for is cast when it is asked for.
+ *
+ * @level whole
  * @module
  */
 

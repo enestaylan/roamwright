@@ -1,6 +1,15 @@
 /**
  * What stands and lies along the lines of a map besides its houses: the water of its rivers, and its stone quays.
  * A lake's water is `waterShape` (rendering/water/water-shape.js) of its outline.
+ *
+ * ```js
+ * const quays = [{ line: [[-40, 0], [40, 0]], height: 1.8 }]; // the land lies on the left along the line
+ * const bollards = buildMapQuays(into, quays, { sea: 0 }); // into a geometry builder
+ * bollards[0]; // where the first stands, and the turn that looks out over the water
+ * ```
+ *
+ * @level place
+ * @need the stone quays of a place from its map, and the water of its rivers
  * @module
  */
 

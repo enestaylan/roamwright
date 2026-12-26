@@ -1,6 +1,8 @@
 /**
  * A walking bird cast in still poses for an instanced herd (animal-herd-cast.js), as a yard's hens are: its skin put through its bones at each
  * moment. Arithmetic only, so that a worker can cast it.
+ *
+ * @level place
  * @module
  */
 

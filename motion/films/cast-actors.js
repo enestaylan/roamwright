@@ -10,7 +10,7 @@
  * console.log(mira.x, mira.z, actorNameSeed('mira')); // 4 9, and the number her looks are drawn from, the same each time
  * ```
  *
- * @level part
+ * @level whole
  * @need a cast whose people have homes: on the ground, in a room, or aboard what moves
  * @module
  */

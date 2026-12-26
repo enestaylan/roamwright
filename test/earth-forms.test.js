@@ -1,17 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { GeometryBuilder } from '../index.js';
-import {
-  EARTH_FORM,
-  bankRows,
-  driftRows,
-  earthRowArrays,
-  layEarthRows,
-  layPosedRows,
-  moundRows,
-  rampRows,
-  ridgeRows,
-} from '../geometry/land/earth-forms.js';
+import { EARTH_FORM, bankRows, driftRows, moundRows, rampRows, ridgeRows } from '../geometry/land/earth-rows.js';
+import { earthRowArrays, layEarthRows, layPosedRows } from '../geometry/land/earth-forms.js';
 import { drowning } from '../geometry/land/earth-drowning.js';
 
 // A plain at 2 m with a long low swell across it.

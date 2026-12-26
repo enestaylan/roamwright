@@ -2,6 +2,8 @@
  * A tree of boxes over a mesh's triangles, for asking what a line of sight meets: `buildSightBvh` makes it, once a mesh
  * (`growSightBvh` a little at a time), `querySightBvh` asks it. Of a mesh as large as a city only the triangles near the lines to be asked are kept.
  * Pure: no Three.js, no DOM.
+ *
+ * @level matter
  * @module
  */
 import { coneHitsTriangle, createSightRay } from './sight-rays.js';

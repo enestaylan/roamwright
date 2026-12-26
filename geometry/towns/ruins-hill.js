@@ -2,6 +2,8 @@
  * Hilltop ruin builder: tumbled stone blocks, leaning tower remnants, wall-stump building footprints,
  * exposed older masonry courses along slumped flanks, near-range scree, and draped standing pools
  * and sinkhole mouths. Pure geometry assembly, worker-safe.
+ *
+ * @level place
  * @module
  */
 

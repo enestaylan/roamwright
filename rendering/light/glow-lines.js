@@ -1,5 +1,7 @@
 /**
  * Glowing lines a fixed number of pixels wide: the outline of a building at night, a drawn sign, a ward.
+ *
+ * @level part
  * @module
  */
 

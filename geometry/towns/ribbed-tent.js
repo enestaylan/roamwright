@@ -1,6 +1,8 @@
 /**
  * A long low tent over pairs of half-arches that stop short of meeting: bent poles, bone or whale rib, with worn cloth laid from
  * one to the next, a peak over the gap, one end closed and the other open.
+ *
+ * @level whole
  * @module
  */
 import { dim } from '../../math/numbers/color.js';

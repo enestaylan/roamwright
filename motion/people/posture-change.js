@@ -11,6 +11,8 @@
  * Everything is a time from the change on, kept on the actor: `low` (the posture its legs are held in, 'up' on its feet, 'down'
  * lying, crawling or hanging, null for one just set down), `changeT` (seconds since that changed, NaN when it is over), `wasLow`, `ahead` (how far before its own
  * place its hips are, figure units) and `footing` (where its feet stand).
+ *
+ * @level part
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';

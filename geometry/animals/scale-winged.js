@@ -1,5 +1,7 @@
 /**
  * Insects whose wings are covered in scales, their wings spread: a thick furred moth and a slim butterfly.
+ *
+ * @level part
  * @module
  */
 

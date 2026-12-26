@@ -1,5 +1,7 @@
 /**
  * The marks of a rat's coat: brown grizzled with black above, grey below, and the coarse hair that stands along its back.
+ *
+ * @level part
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';

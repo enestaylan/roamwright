@@ -1,6 +1,8 @@
 /**
  * What fills an opening in a room's wall (`wallRun`'s holes): a window of leaded panes in a timber frame, and a door of oak
  * planks, one leaf or a pair, shut in its frame or standing open into the room. Each is given as a hole's `fill` and built into the room's frame.
+ *
+ * @level part
  * @module
  */
 

@@ -1,6 +1,8 @@
 /**
  * Pieces of a place that are not built until somebody comes near or a scene needs them, and then in slices, so that no frame waits for
  * them.
+ *
+ * @level place
  * @module
  */
 

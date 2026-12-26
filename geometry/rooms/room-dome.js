@@ -2,6 +2,8 @@
  * A dome seen from under it, and the flat ceiling round its drum: coffered panels between ribs that stand proud of them, round-
  * headed windows of glass in the drum, and an open eye at the crown under a glazed lantern. Its windows and its eye are
  * openings of the room's baked light.
+ *
+ * @level part
  * @module
  */
 

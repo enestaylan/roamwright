@@ -2,6 +2,8 @@
  * Cliffside and coastal fortress architecture: a flagged curtain wall-walk with pierced and weathered merlons over a
  * corbel table, a buttressed keep citadel with an arched iron-strapped oak doorway and roof tower, and flared cylindrical
  * flanking towers with corbel rings, multi-level slits, and optional conical roofs. Worker-safe.
+ *
+ * @level place
  * @module
  */
 

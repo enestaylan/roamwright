@@ -2,6 +2,8 @@
  * Orbiting echelon flight for wings of large fliers: smooth circular rounds with slow breathing radius, vertical bob, terrain
  * clearance, optional overhead clearance, realistic bank angle from speed and radius, and staggered beat/glide cycles.
  * Worker-safe arithmetic only (no Three.js dependency) and zero per-frame allocations.
+ *
+ * @level place
  * @module
  */
 

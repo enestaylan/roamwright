@@ -3,6 +3,8 @@
  * ground's grain coordinates, and optionally a skirt that runs it on to a far reach ({@link geometry/land/terrain-extension! | geometry/land/terrain-extension})
  * so that from the air it ends in the haze rather than at a cliff of nothing. Each has an async form that breathes between
  * slices of its vertices and triangles, so a large ground never holds a frame. The world gives the material.
+ *
+ * @level place
  * @module
  */
 import * as THREE from 'three';

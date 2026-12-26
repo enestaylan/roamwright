@@ -2,6 +2,8 @@
  * The stand-ins scene-forecast.js walks a scene through with, in place of its cast: numbers with the fields the locomotion, the fights
  * and the spacing read of an actor, and a log of what each is doing.
  * Metres, radians and seconds.
+ *
+ * @level world
  * @module
  */
 import { groundWayOf } from './ground-forecast.js';

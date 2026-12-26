@@ -1,6 +1,8 @@
 /**
  * What gathers where water falls: the mist off the places it strikes, and the boulders beside it and in its pool. Laid out by
  * `geometry/land/waterfall.js`. Plain arrays, worker-safe.
+ *
+ * @level part
  * @module
  */
 

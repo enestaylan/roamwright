@@ -3,6 +3,8 @@
  * to `+half`, `v` from `0` to `depth`), stamps reserved grounds, wall margins, squares and arterial streets, and lays
  * wandering district lanes and cross-alleys that never run parallel inside a main street's frontage; a port's cleft
  * harbour (cleft-plan.js) is kept clear along its rims. Worker-safe.
+ *
+ * @level part
  * @module
  */
 

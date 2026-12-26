@@ -2,6 +2,8 @@
  * A wall lizard, one long from the end of its tail (z = -0.66) to its snout (z = 0.34): a flattened body in small round scales, a wedge of
  * a head under large plates, a whip of a tail in rings, nearly twice the body's length, and sprawling legs with long thin toes.
  * Proportions (a body of 6 to 7 cm, a tail 1.7 times it) are estimated from photographs.
+ *
+ * @level part
  * @module
  */
 

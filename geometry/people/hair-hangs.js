@@ -1,6 +1,8 @@
 /**
  * Hair that is gathered: a tail that hangs from its tie, a plait, a bun, and long hair worn in several thin plaits. Each is
  * made of the same locks as the rest of a person's hair (person-hair.js).
+ *
+ * @level part
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';

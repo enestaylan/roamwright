@@ -4,6 +4,8 @@
  * against an upright neighbour into a stepped crack line with spalled rubble, raises a squeezed-ground
  * berm skirt pushed out around the footprint, and pools a ring of standing water returned as a
  * still-water order (`{ mesh, mat: 'pool', shadow: false }`). Worker-safe.
+ *
+ * @level part
  * @module
  */
 

@@ -1,6 +1,8 @@
 /**
  * What stands on a cat's ear beside its shell (geometry/animals/animal-ear.js): the long pale hair that grows across the cup from its inner edge and shuts its
  * foot, and the little pocket of skin low on its outer edge. The hair is tufts, sheets the hide's material cuts into hairs.
+ *
+ * @level part
  * @module
  */
 import { hashNumber } from '../../math/numbers/random.js';

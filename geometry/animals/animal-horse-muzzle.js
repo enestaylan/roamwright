@@ -2,6 +2,8 @@
  * What is too fine on a horse's muzzle for its skin's own net (horse-skull.js): the two nostrils, each a soft comma with a rolled rim
  * round a dark inside, and the line of the mouth from one corner round the lips to the other. Both run out into the skin round them
  * and wear what it wears, so that nothing shows where they end.
+ *
+ * @level part
  * @module
  */
 

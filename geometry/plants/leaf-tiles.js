@@ -1,6 +1,8 @@
 /**
  * What each tile of the leaf atlas shows (geometry/plants/leaf-atlas.js paints them): the leaves of a twig as numbers, each kind's own shape,
  * size and way of sitting on its twig. Worker-safe: plain arithmetic.
+ *
+ * @level matter
  * @module
  */
 

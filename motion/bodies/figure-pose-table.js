@@ -5,6 +5,8 @@
  * A pose is nine targets, named by these places in its row: the upper arms forward (less is further forward and up), the arms
  * out from the sides, the trunk's lean forward, how far the body is down on the ground (0 standing, 1 lying), how far the
  * figure's origin is lowered (in figure units: a figure of full size stands 1.8 m), and the thighs forward. Angles are radians.
+ *
+ * @level matter
  * @module
  */
 

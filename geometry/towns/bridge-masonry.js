@@ -4,6 +4,8 @@
  * segmental-arch stream bridge with splayed wings, end posts and optional parapet colliders ({@link buildSegmentalBridge}); the
  * long many-arched river bridge is `arcade-bridge.js`'s.
  * Ground-height tags (`builder.tg` / `builder.tv`) are populated at footings so moss-aware stone shaders darken damp bases.
+ *
+ * @level part
  * @module
  */
 

@@ -1,4 +1,9 @@
-/** Lofted standing stones, a ring of megaliths and the sealed stone entrance to a mound. @module */
+/**
+ * Lofted standing stones, a ring of megaliths and the sealed stone entrance to a mound.
+ *
+ * @level place
+ * @module
+ */
 import { dim } from '../../math/numbers/color.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU } from '../../math/numbers/scalar.js';

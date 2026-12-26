@@ -2,6 +2,8 @@
  * How clothes of today look near by, as parts of a standard material's shader: the weave of each stuff, the seams, hems, stitches, plackets,
  * pockets, zips and ribs that a garment's own lines say run there (geometry/people/sewn-lines.js), and the creases where a body bends. All of
  * it is one height in millimetres, whose slope turns the light, and fades out as it grows finer than a pixel.
+ *
+ * @level part
  * @module
  */
 import { KIND, TAG_STEPS } from '../../geometry/bodies/garment-tags.js';

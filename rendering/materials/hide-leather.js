@@ -3,6 +3,8 @@
  * Its relief is of three sizes laid over each other: folds of the skin itself, which run round the neck and round each limb; the net of wrinkles that
  * parts it into uneven plates; and the scales or pores of each plate. Every size fades out by itself as it falls below a pixel, so that a body loses its
  * pores first, then its wrinkles, and last its folds, and never its tone. What stands out is worn pale and dusty, what lies deep is dark.
+ *
+ * @level matter
  * @module
  */
 import { FOLDED } from '../../geometry/animals/hide-tags.js';

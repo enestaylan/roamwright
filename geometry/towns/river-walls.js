@@ -1,6 +1,8 @@
 /**
  * Where a river's walls stand: the feet of the two walls of a river laid out by {@link geometry/land/land-waters!createLandWaters createLandWaters}, either side
  * of its line, for a world to stand a rock face on each where its terrain's cells are too coarse for a sheer face (a gorge).
+ *
+ * @level part
  * @module
  */
 

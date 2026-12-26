@@ -9,7 +9,7 @@
  * row(3.2 * seconds); // each frame: how far on the stroke is, radians
  * ```
  *
- * @level part
+ * @level place
  * @need a boatman who rows his boat himself
  * @module
  */

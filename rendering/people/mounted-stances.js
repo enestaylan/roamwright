@@ -17,7 +17,7 @@
  * }
  * ```
  *
- * @level part
+ * @level place
  * @need many riders on their mounts in one draw, seated, rising and getting down
  * @module
  */

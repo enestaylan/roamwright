@@ -1,6 +1,17 @@
 /**
  * The ground of a place made from map data (`openMapPlace`), drawn: the sheet in chunks that grow finer towards the eye, the country
  * round it, its waters, and its streets.
+ *
+ * ```js
+ * const heights = { values: Array.from({ length: 256 }, (_, k) => 30 - 2.2 * Math.floor(k / 16)), columns: 16, rows: 16, x0: -300, z0: -300, spacing: 40 };
+ * const place = await openMapPlace({ data: { heights, streets: [{ kind: 'main', line: [[-300, -40], [0, 20], [300, 0]] }] }, seed: 7 });
+ * const ground = drawPlaceGround(place, { parent: scene, camera, PieceBatch: createPieceBatch({ renderer, camera }) });
+ * await ground.ready;
+ * ground.update(seconds); // each frame
+ * ```
+ *
+ * @level place
+ * @need the ground, waters and streets of a place from its map, drawn
  * @module
  */
 

@@ -3,6 +3,8 @@
  * road with a fenced yard behind (`layVillageYards`), carts, goods and a bench at the crossroads, and shade trees beside some yards
  * and on the green. What a world's village has of its own (a landmark inn, boats drawn up on a shore) it lays through hooks.
  * Worker-safe: it fills a house kit's builders, a town's far parts and a quarter's specs, and makes no meshes.
+ *
+ * @level place
  * @module
  */
 

@@ -9,6 +9,8 @@
  * {@link buildCleftHarbour} lays all of it into geometry builders in a town's frame as its kit builders take it (x = u,
  * z = -v; land-town-ground.js), reading the town's ground for the height of each rim, and returns the causeways as walkable
  * decks. Worker-safe; deterministic for a seed.
+ *
+ * @level place
  * @module
  */
 

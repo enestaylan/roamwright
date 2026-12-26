@@ -1,4 +1,9 @@
-/** Lower-body support while a figure works with its hands. @module */
+/**
+ * Lower-body support while a figure works with its hands.
+ *
+ * @level matter
+ * @module
+ */
 
 const hands = new Set(['talk', 'reach', 'point', 'cast', 'guard', 'strike', 'fold', 'aim', 'shoot', 'read', 'write', 'warm', 'carry']);
 

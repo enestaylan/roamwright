@@ -1,5 +1,7 @@
 /**
  * The shape of a nose, and of the one eye of a being that has but one, for `geometry/people/head-shape.js`.
+ *
+ * @level part
  * @module
  */
 

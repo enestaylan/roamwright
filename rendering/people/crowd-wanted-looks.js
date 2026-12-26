@@ -2,6 +2,8 @@
  * The looks a crowd is waiting for: which people's bodies are wanted, how near whoever wears them is, and which of them the workers have
  * been asked for. Whoever may be seen wants theirs, but only so many are out with the workers at once, the nearest first: what else is
  * asked of the workers meanwhile, as the head of somebody near (crowd-heads.js), would otherwise wait until all have been made.
+ *
+ * @level place
  * @module
  */
 import { pending } from '../../runtime/workers/figure-orders.js';

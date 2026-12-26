@@ -1,6 +1,8 @@
 /**
  * Insects that go on foot, one body long: a dung beetle under its grooved wing cases and an ant with its elbowed feelers. Three legs
  * step while the other three stand. Proportions are estimated from photographs.
+ *
+ * @level part
  * @module
  */
 

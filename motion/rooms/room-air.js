@@ -1,6 +1,8 @@
 /**
  * The free air of a room, measured from what stands in it: a visitor who flies indoors passes over a table, under a lintel and
  * up into a dome, and is stopped by a wall, a lamp or a shelf, as each really stands. Nothing is set by hand for a room.
+ *
+ * @level place
  * @module
  */
 

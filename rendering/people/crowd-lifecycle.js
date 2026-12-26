@@ -2,6 +2,8 @@
  * Crowd prepare-and-batch lifecycle around `createCrowdBatches`: registers crowd groups,
  * caches shared distant/remote walk geometries, bakes their walk textures when the walker rig is
  * ready, and rebuilds instanced batches whenever the registered crowd count changes.
+ *
+ * @level place
  * @module
  */
 

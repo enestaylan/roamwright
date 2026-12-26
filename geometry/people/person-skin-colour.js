@@ -2,6 +2,8 @@
  * The colour of a person's skin at a place of the sculpted head (person-head.js up close, person-far.js from farther off): blood
  * near the surface at the cheeks, the nose, the ears and the lids, a paler brow, a cooler jaw, the red of the lips, what is drawn
  * on it and its old scars.
+ *
+ * @level part
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';

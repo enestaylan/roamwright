@@ -1,6 +1,8 @@
 /**
  * Lays the streets of a plan (`street-plan.js`): the carriageway with its fall to the gutters, strips for standing cars, kerbs that
  * drop where people cross, pavements, and the junctions with their rounded corners, all joined edge to edge. Worker-safe.
+ *
+ * @level place
  * @module
  */
 

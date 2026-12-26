@@ -2,6 +2,8 @@
  * The paddocks round a walled town, as plain numbers: a grid of fields square to its walls, each walled in drystone where its ground
  * is clear (off the roads, the water, the gates' tracks and the grounds outside them), with one field gate, and those not under the
  * plough grazed by a herd. Nothing here touches a page: a world lays the walls (wall-cells.js) and the herds.
+ *
+ * @level place
  * @module
  */
 

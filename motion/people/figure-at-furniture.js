@@ -6,6 +6,8 @@
  *
  * It works on the body as the frame has posed it, so it serves every pose, and costs nothing where no furniture is near.
  * Lengths are figure units unless named metres; a place's tops are furniture-tops.js's.
+ *
+ * @level part
  * @module
  */
 import { Vector3 } from 'three';

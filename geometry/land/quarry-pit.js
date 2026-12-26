@@ -1,4 +1,9 @@
-/** Bedded quarry benches fitted to the drawn ground, with openings into the wall. Worker-safe. @module */
+/**
+ * Bedded quarry benches fitted to the drawn ground, with openings into the wall. Worker-safe.
+ *
+ * @level place
+ * @module
+ */
 import { lerp, sstep, TAU } from '../../math/numbers/scalar.js';
 import { C, TRS } from '../builder/primitives.js';
 import { buildQuarryFace } from './quarry-face.js';

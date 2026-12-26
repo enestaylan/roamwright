@@ -3,6 +3,8 @@
  * gatehouses with corbelled fighting chambers, raised portcullises and folded timber leaves, plus arched grated
  * culverts where streams pass under the wall. Builds on `wall-runs.js` (`wallRun`) and `fort-parts.js` (`wallGateFrames`).
  * Worker-safe.
+ *
+ * @level place
  * @module
  */
 

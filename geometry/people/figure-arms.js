@@ -1,6 +1,8 @@
 /**
  * A person's arms: each one surface lofted from its shoulder down, bending smoothly at the elbow, its sleeve's cloth and cuff,
  * and the hands at their ends (figure-hands.js).
+ *
+ * @level part
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';

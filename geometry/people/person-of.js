@@ -2,6 +2,8 @@
  * Someone's face from the few words of their look: a woman's or a man's bones or a child's, their people's cast of them, a spread
  * of chances that is their own, and what the look says of them; how old they are, what weather has done to them, how their hair is cut.
  * What a world knows better of one person (a look's `person`) goes over it.
+ *
+ * @level part
  * @module
  */
 import { TAU, clamp, lerp, sstep } from '../../math/numbers/scalar.js';

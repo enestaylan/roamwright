@@ -11,7 +11,7 @@ import { foot } from 'roamwright/geometry/people/foot-part.js';
 import { hand } from 'roamwright/geometry/people/hand-part.js';
 import { leg } from 'roamwright/geometry/people/leg-part.js';
 import { head } from 'roamwright/geometry/people/head-part.js';
-import { buildTool } from 'roamwright/geometry/props/tool-kinds.js';
+import { buildTool } from 'roamwright/geometry/props/build-tool.js';
 
 const BENCH = { x: 5.6, z: 7.2, high: 0.78, wide: 2.1, deep: 0.6 }, // metres
   WOOD = [0.27, 0.17, 0.1],

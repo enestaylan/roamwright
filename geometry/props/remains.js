@@ -5,6 +5,8 @@
  * `beastSkull`, `ribRack`, `skull`, `femur`) write into any sink with a geometry builder's `add`, so a town's few charred
  * bones can stay in its merged kit while a trench of thousands is instanced. `strewFallen` lays a field's dead, thickest at its
  * middle. Worker-safe (no DOM or WebGL).
+ *
+ * @level part
  * @module
  */
 

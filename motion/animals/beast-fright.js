@@ -3,6 +3,8 @@
  * (stage-reactions.js). A horse under a rider, or held by one, shies on the spot with its head to the noise, throws its head up
  * if it is on its way, and close to a blast may rear; its rider keeps it there. A dog that is nobody's fighter runs off, stands
  * cowering for a while, and is itself again. Blows are the business of people: a horse among fighters does not mind each one.
+ *
+ * @level part
  * @module
  */
 import { TAU } from '../../math/numbers/scalar.js';

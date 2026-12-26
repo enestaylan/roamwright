@@ -1,6 +1,8 @@
 /**
  * What every sculpted creature is put together with (a horse, a dog, an ox): a store of the bodies already sculpted, one to a build whatever
  * its colours, and the skin coloured and laid before the parts a builder has drawn on it.
+ *
+ * @level part
  * @module
  */
 

@@ -4,6 +4,14 @@
  * toothed too, and one laid clear of them would bury what is built on the wall. So it lies on the foremost of them and bows only a
  * little into the gaps between, as a great wheel rolled along the wall would. Whatever is set on such a wall is seated by the same
  * ground. Plain arithmetic, the same on a page and in a worker.
+ *
+ * ```js
+ * const wall = rolledWall((x, z) => (x + 0.3 * z < 0 ? 12 : 0), 1, 0); // a wall that faces +x, in teeth where it runs aslant of the grid
+ * wall(0.5, 3); // the height there with the rolled face over it
+ * ```
+ *
+ * @level part
+ * @need a smooth face of rock before a land's own steep wall
  * @module
  */
 

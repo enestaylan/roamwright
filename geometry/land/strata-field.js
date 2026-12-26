@@ -1,5 +1,16 @@
 /**
  * Cliffs of layered rock on a grid of land: where they stand and what shape they have.
+ *
+ * ```js
+ * const field = createStrataField({ seed: 7, cells: 8, spacing: 4 }), // a land of eight cells a side, each four metres
+ *   points = 9 * 9,
+ *   heights = Float32Array.from({ length: points }, (_, i) => (i % 9 < 5 ? 0 : 24)); // a step 24 m high
+ * field.planCliffShape({ heights, colours: new Uint8Array(3 * points), normals: new Float32Array(3 * points), exposure: () => 2 });
+ * field.cliffMask(0, 0); // how much bare rock shows there
+ * ```
+ *
+ * @level place
+ * @need where cliffs of layered rock stand on a land, and their shape
  * @module
  */
 
@@ -37,7 +48,7 @@ import { createBedProfile } from './strata-beds.js';
  *
  * @param {object} o
  * @param {number} [o.seed=0] Which rock: the same seed, the same cliffs.
- * @param {object} o.cells The land's grid: how many cells, and how much rock shows at each.
+ * @param {object} o.cells How many cells the land's grid has along each side.
  * @param {number} o.spacing Metres between two of its points.
  * @param {number[]} [o.levels] Metres between the points of the rock, from near to far.
  * @param {[number, number]} [o.slopeRange] The slope at which rock begins to show and at which it is bare, rise over run.

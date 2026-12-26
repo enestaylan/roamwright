@@ -1,5 +1,7 @@
 /**
  * Makes a shape coarser for the distance by drawing its points together, no farther than would be seen.
+ *
+ * @level matter
  * @module
  */
 

@@ -3,6 +3,8 @@
  * now and then the head after them; a fly settles on it, and the skin shivers there and the tail is slapped to that side; it crops the grass
  * with a tug of the head to each mouthful and chews; and it blows for a while after a run. All but the breath is told by its seed and the clock alone, so a
  * beast is the same at a moment however it came there.
+ *
+ * @level part
  * @module
  */
 import { TAU, sstep } from '../../math/numbers/scalar.js';

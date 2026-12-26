@@ -1,6 +1,8 @@
 /**
  * The bones of a crowd's near hands (geometry/people/crowd-hands.js): from what somebody does, how each of their fingers lies in this frame. A hand
  * hangs slack and never quite still, opens as its owner speaks with it, types on a telephone's glass, or holds what it holds.
+ *
+ * @level place
  * @module
  */
 import * as THREE from 'three';

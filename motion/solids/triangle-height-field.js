@@ -2,6 +2,8 @@
  * A walkable height field over a triangle soup, for a solid the player can walk on and be stopped by, a moving one
  * included (query it in the solid's own frame). Faces are sorted into floors and cliffs by how steeply they stand, kept
  * packed ten numbers each, and listed by the cells of a square grid they cover, so a query reads only the faces near it.
+ *
+ * @level matter
  * @module
  */
 

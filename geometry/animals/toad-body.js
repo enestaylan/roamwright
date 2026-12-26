@@ -2,6 +2,8 @@
  * A toad, one long from its snout to its vent, sitting: a broad flabby body, a blunt wide head with the eyes high on it and the long
  * glands behind them, short arms turned in and long legs folded at its sides, warted all over. Legs and toes are laid on after, for they move far from where they are folded.
  * Proportions are estimated from photographs of the common toad.
+ *
+ * @level whole
  * @module
  */
 

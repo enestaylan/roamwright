@@ -3,6 +3,8 @@
  * (hair-cuts.js) and a beard. It grows in locks, each a narrow ribbon that leaves the skin at its root, falls as it is combed
  * and as its weight takes it, and lies on whatever it meets; the material (rendering/materials/person-strands.js) draws the single hairs
  * across each lock and lets its tips run out one by one. Plain numbers, so that a worker can grow it.
+ *
+ * @level part
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';

@@ -2,6 +2,8 @@
  * Where a biped's foot goes in a frame: planted it stays on its spot of the ground, in the air it swings as people's feet were
  * measured to (human-gait.js), turning on the spot it steps round, and standing it steps home once the weight is off it.
  * `actor.feet` is what an actor keeps of its feet (biped-stride.js).
+ *
+ * @level matter
  * @module
  */
 import { clamp, lerp } from '../../math/numbers/scalar.js';

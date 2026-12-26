@@ -1,5 +1,7 @@
 /**
  * The hedges, walls, ditches and orchard trees that part a farm's fields.
+ *
+ * @level place
  * @module
  */
 

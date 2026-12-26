@@ -15,6 +15,8 @@
  *   cut beside a muscle that stands higher than the line lies would run under the skin as a tunnel.
  * `k` is how far the part melts into what came before it, and `bone` is what it moves with: one bone, or one for each point (for a
  * ball, one for its top and one for its foot).
+ *
+ * @level matter
  * @module
  */
 

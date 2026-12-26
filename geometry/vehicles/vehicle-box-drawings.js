@@ -2,6 +2,8 @@
  * What is cut into the skin of a vehicle that is one box from its nose to its tail: a van, a lorry's cab and its load, a bus, a car of a
  * tram. All of it is lists of outlines in its kind's numbers (`vehicle-kinds.js`), seen from the side, from an end or round a corner.
  * Worker-safe.
+ *
+ * @level part
  * @module
  */
 

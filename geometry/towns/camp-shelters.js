@@ -3,6 +3,16 @@
  * an old footing, a bay of a market's street-long awning, an awning of reeds before a door, and the runs a ruin's wall and a kraal's
  * fence are made of. Each is built into a house kit's builders round the kit frame's origin, its front to +z, and takes its measures
  * and its colours from its own random stream, so copies of a look are alike and looks differ. Worker-safe.
+ *
+ * ```js
+ * const houses = createHouseKit({ shapes: createUnitShapes() }),
+ *   kit = houses.kitNew(),
+ *   { stoneFence } = createCampShelters();
+ * houses.kitAt(kit, 4, 0, 2, 0.3, false, stoneFence, mulberry32(3)); // at x 4, z 2, turned by 0.3
+ * ```
+ *
+ * @level place
+ * @need a shelter of rags, an awning over a street, a crumbled wall or a stone fence
  * @module
  */
 import { dim } from '../../math/numbers/color.js';

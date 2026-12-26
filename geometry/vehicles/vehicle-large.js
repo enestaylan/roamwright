@@ -1,6 +1,8 @@
 /**
  * The large vehicles of a town of today as rows of numbers: a van, a delivery lorry, a bus and the cars of a tram. They are of no maker
  * and carry no name. Places are metres behind the front of the vehicle and metres over the road. Worker-safe.
+ *
+ * @level whole
  * @module
  */
 

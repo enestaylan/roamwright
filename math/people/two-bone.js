@@ -1,6 +1,8 @@
 /**
  * A limb of two bones in one plane: a leg from hip to ankle, an arm from shoulder to hand. For an end point (forward, up) from
  * the root joint, it finds how far the first bone swings from hanging straight down and how far the middle joint bends.
+ *
+ * @level matter
  * @module
  */
 import { clamp } from '../numbers/scalar.js';

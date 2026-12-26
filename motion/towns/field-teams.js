@@ -1,5 +1,7 @@
 /**
  * Teams that work a field row by row: a plough, a harrow, a line of reapers.
+ *
+ * @level place
  * @module
  */
 

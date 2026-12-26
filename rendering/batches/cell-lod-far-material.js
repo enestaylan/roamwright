@@ -3,6 +3,8 @@
  * the slots whose cell is not showing its far copy (a table on the card, one entry a cell or a copy), so that one mesh draws
  * what is shown with no packing; a compact batch packs its visible copies instead and needs no patch. A casting batch's shadow
  * body is patched the same way, so a cell casts what it shows.
+ *
+ * @level matter
  * @module
  */
 import * as THREE from 'three';

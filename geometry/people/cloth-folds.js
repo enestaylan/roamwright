@@ -1,6 +1,8 @@
 /**
  * How cloth lies on a body: the fields of folds a loft is given by whoever builds a sleeve, a trouser leg, a tunic's body or a
  * skirt.
+ *
+ * @level matter
  * @module
  */
 import { TAU, clamp, sstep } from '../../math/numbers/scalar.js';

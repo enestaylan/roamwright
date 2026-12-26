@@ -4,6 +4,8 @@
  * it first. The horse stands where its rider left it (`beside`), or goes on
  * without them (loose-horse.js).
  * Metres, radians and seconds.
+ *
+ * @level world
  * @module
  */
 import { byTheStirrup, placeGettingDown, placeGettingUp, walkUp } from '../people/figure-mount-up.js';

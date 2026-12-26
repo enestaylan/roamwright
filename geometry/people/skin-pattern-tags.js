@@ -5,6 +5,8 @@
  * strictly above near-hair tags (`[3, 4)`). The figure vertex shader splits this range back into
  * plain skin smoothness (`vSk = 1`) plus a smooth per-vertex pattern weight (`vPat`), so triangles
  * bridging patterned skin and clothing never interpolate across eye or hair tag bands.
+ *
+ * @level matter
  * @module
  */
 

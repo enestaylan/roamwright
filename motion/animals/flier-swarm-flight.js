@@ -1,6 +1,8 @@
 /**
  * Small creatures in number: birds and bats that flap from perch to perch, and small animals that run about on the ground. It works
  * out where each is; `rendering/animals/flier-swarm.js` draws them.
+ *
+ * @level place
  * @module
  */
 

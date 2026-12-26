@@ -24,11 +24,11 @@ import { STREAM_FLOW_GLSL } from './stream-flow.js';
 import { glslFloat, glslVec3 } from '../gpu/glsl-literal.js';
 import { WATER_REFLECTION_TAP } from './water-reflection-taps.js';
 import { SEA_PLUME_PARS } from './sea-plume.js';
-import { applyWaterTurbidity } from './water-turbidity.js';
 import { coversBed } from '../picture/water-cover.js';
 import { HULL_WATER_FADE, HULL_WATER_PARS, HULL_WATER_VERTEX, HULL_WATER_VERTEX_PARS, hullWaterGlsl } from './hull-water.js';
 import { windWavesGlsl } from './water-waves.js';
 import { DEEP, FAR } from '../../geometry/land/stream.js';
+import { cloneWaterMaterial } from './water-variants.js';
 
 /** Default linear RGB colours and Beer-Lambert absorption for open water and streams. */
 export const DEFAULT_WATER_LOOK = Object.freeze({
@@ -42,7 +42,7 @@ export const DEFAULT_WATER_LOOK = Object.freeze({
   hull: [0.05, 0.042, 0.033],
 });
 
-/** Metres a second a stream's ripples run where it is level and its white water where it is steep, unless it says ({@link rippledStream}). */
+/** Metres a second a stream's ripples run where it is level and its white water where it is steep, unless it says ({@link rendering/water/water-variants!rippledStream rippledStream}). */
 export const STREAM_SPEED = Object.freeze([1.3, 3.4]);
 
 // How a wave bends the water's lookup into the planar mirror: less with distance (one over 1 + distance times the falloff),
@@ -380,71 +380,6 @@ ${hullWaterGlsl(look.hull)}
   return { waterMat, streamMat, waterMaterials };
 }
 
-const isRenderTargetUniform = v => Boolean(v?.isRenderTargetTexture || (Array.isArray(v) && v.some(x => x?.isRenderTargetTexture)));
-
-// Clone a water ShaderMaterial without feeding render-target textures (such as `uRefl`) into Three's
-// `UniformsUtils.clone`, which warns and nulls them; skipped uniforms are shared by reference.
-function cloneWaterMaterial(source, shareAll = false) {
-  const saved = source.uniforms,
-    shared = [];
-  if (shareAll) source.uniforms = {};
-  else {
-    const filtered = {};
-    for (const [key, entry] of Object.entries(saved)) {
-      if (isRenderTargetUniform(entry?.value)) shared.push([key, entry]);
-      else filtered[key] = entry;
-    }
-    if (shared.length) source.uniforms = filtered;
-  }
-  let variant;
-  try {
-    variant = source.clone();
-  } finally {
-    source.uniforms = saved;
-  }
-  if (shareAll) variant.uniforms = { ...saved };
-  else for (const [key, entry] of shared) variant.uniforms[key] = entry;
-  return coversBed(variant);
-}
-
-function trackWaterVariant(source, variant) {
-  const list = source._waterMaterials;
-  if (!list) return;
-  variant._waterMaterials = list;
-  list.push(variant);
-}
-
-// Preserve the live lighting, clock and wake uniforms when specializing a water material.
-function waterVariant(material) {
-  const variant = cloneWaterMaterial(material, true);
-  trackWaterVariant(material, variant);
-  return variant;
-}
-
-/**
- * Create a variant with its own linear RGB tint and optional inland turbidity (`applyWaterTurbidity`).
- * @param {THREE.ShaderMaterial} material The water it differs from.
- */
-export function tintedWater(material, tint, turbidity = null) {
-  const variant = waterVariant(material);
-  variant.uniforms.uTint = { value: new THREE.Color(...tint) };
-  return turbidity ? applyWaterTurbidity(variant, turbidity) : variant;
-}
-
-/**
- * Create a flowing stream variant with level and steep riffle speeds in metres per second; where a stream steepens the two patterns are
- * blended, so no seam opens across it however long the water has run.
- * @param {THREE.ShaderMaterial} material The stream's material.
- * @param {object} options
- * @param {number} options.speed How fast the ripples run where it is level, metres a second.
- * @param {number} [options.rapidSpeed] And where it is steep.
- */
-export function rippledStream(material, { speed, rapidSpeed = speed }) {
-  const variant = waterVariant(material);
-  variant.uniforms.uStreamSpeed = { value: new THREE.Vector2(speed, rapidSpeed) };
-  return variant;
-}
-
 /**
  * Horizontal open-water plane without a normal attribute so it shares one water program with streams and sea grids.
  * @param {number} width Metres along x.
@@ -487,54 +422,4 @@ export function sheetDepths(geometry, depthAt) {
   geometry.setAttribute('aBank', new THREE.BufferAttribute(bank, 4));
   geometry.deleteAttribute('normal');
   return geometry;
-}
-
-const SHARED = [
-  'uTime',
-  'uSunDir',
-  'uSunCol',
-  'uHorizon',
-  'uZenith',
-  'uLum',
-  'uDeep',
-  'uGust',
-  'uCloudField',
-  'uCloudSh',
-  'uWake',
-  'uWakeS',
-  'uRain',
-];
-
-/**
- * Clone open-water and stream materials for another land while sharing global lighting, wind and wake uniforms.
- * @param {THREE.ShaderMaterial} waterMat The first land's water.
- * @param {THREE.Texture} depth This land's map of depths.
- * @param {THREE.Vector4} rect The square it covers.
- * @param {number} level Its water's height, metres.
- * @param {object | null} [sea=null] Its sea's own uniforms, if it has a shore.
- * @returns {{ open: THREE.ShaderMaterial, stream: THREE.ShaderMaterial }} The two materials.
- */
-export function landWater(waterMat, depth, rect, level, sea = null) {
-  const make = (hasDepth, own) => {
-    const variant = cloneWaterMaterial(waterMat);
-    for (const uniformName of SHARED) {
-      if (waterMat.uniforms[uniformName]) variant.uniforms[uniformName] = waterMat.uniforms[uniformName];
-    }
-    variant.uniforms.uDepth = { value: depth };
-    variant.uniforms.uDepthR.value.copy(rect);
-    variant.uniforms.uLevel.value = level;
-    variant.uniforms.uReflLevel.value = level;
-    variant.uniforms.uHasDepth.value = hasDepth;
-    variant.uniforms.uRefl = { value: null };
-    if (own) {
-      variant.uniforms.uPlumeColor = { value: new THREE.Color() };
-      variant.uniforms.uPlumeAt = { value: new THREE.Vector4() };
-      variant.uniforms.uPlumeSize = { value: new THREE.Vector4(0, 0, 0, 0) }; // of no strength until setSeaPlume
-      Object.assign(variant.uniforms, own);
-      variant.defines = { SEA: '' };
-    }
-    trackWaterVariant(waterMat, variant);
-    return variant;
-  };
-  return { open: make(1, sea), stream: make(0) };
 }

@@ -1,5 +1,7 @@
 /**
  * Animals that lie where they lie (seals on a beach), each breathing in its own time and now and then turning its head to look about.
+ *
+ * @level place
  * @module
  */
 

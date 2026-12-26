@@ -1,6 +1,8 @@
 /**
  * A limb of three lengths brought to a place in space: the root stays in the body, the palm goes where it is told, and the elbow bends in the plane it was
  * sculpted in, however the body leans, rolls or rears. No Three.js: turns are quaternions [x, y, z, w], places [x, y, z] in the figure's own frame.
+ *
+ * @level matter
  * @module
  */
 import { clamp } from '../../math/numbers/scalar.js';

@@ -2,6 +2,8 @@
  * What someone wears, as the pieces their clothes are cut in (wardrobe.js), from the words of their look: what kind of clothes they
  * are (`garb`), their colours, and what goes with them. The cuts that are chosen are few, so that a street of people shares them
  * and each still differs from the next.
+ *
+ * @level whole
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';

@@ -2,6 +2,8 @@
  * Pure CPU interior light baker for enclosed architectural spaces (worker-safe, no Three.js dependency).
  * Computes per-vertex corner ambient occlusion, directional per-side window sky light with single-bounce
  * room fill, and box-occluded lamp/hearth irradiance using slab ray-casting.
+ *
+ * @level matter
  * @module
  */
 

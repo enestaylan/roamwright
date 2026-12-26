@@ -1,5 +1,7 @@
 /**
  * Shows and hides single copies of an instanced mesh, so that the hidden ones cost nothing.
+ *
+ * @level matter
  * @module
  */
 

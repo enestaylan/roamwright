@@ -1,6 +1,8 @@
 /**
  * An ape's head as a table for `beastSkull` (beast-skull.js), and what a build makes of it: how far the muzzle juts, how round the skull is, how the
  * ears are drawn out. Its measure is a chimpanzee's skull (primate-anatomy.js).
+ *
+ * @level part
  * @module
  */
 import { lerp } from '../../math/numbers/scalar.js';

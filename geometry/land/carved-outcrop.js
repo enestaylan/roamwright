@@ -1,6 +1,8 @@
 /**
  * An outcrop with a continuous dressed face. The back and the ends recede into the hill, while each hollow or ridge belongs to the
  * same stone as its bedding.
+ *
+ * @level part
  * @module
  */
 

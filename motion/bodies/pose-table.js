@@ -2,6 +2,8 @@
  * Many poses of one body in one table a graphics card can read: each point of each pose in two whole numbers of 32 bits, its place in
  * three times 14 bits of the box round all the poses and the way it faces in two times 11 (folded onto an octahedron). Half of what plain
  * positions and normals take, and finer than a fifth of a millimetre on a beast of three metres. Worker-safe.
+ *
+ * @level matter
  * @module
  */
 import { atOnce } from '../../runtime/frames/in-steps.js';

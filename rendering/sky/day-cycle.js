@@ -13,7 +13,7 @@
  */
 
 import * as THREE from 'three';
-import { acesToColor } from '../../math/numbers/color.js';
+import { acesToColor, luminanceOf } from '../../math/numbers/color.js';
 import { approachPhase } from '../../math/numbers/periodic.js';
 import { lerp, sstep } from '../../math/numbers/scalar.js';
 import { sampleAtmosphereHorizon } from './atmosphere.js';
@@ -26,17 +26,10 @@ import { horizonDip, layRidges, spaceRidges } from './far-ridges.js';
 import { layGroundGlow, setReturnedLight } from '../materials/returned-light.js';
 import { createDayShadowController } from '../shadows/shadow-alignment.js';
 import { updateMatteEnvironment } from '../materials/surface-light.js';
+import { createFireGlow } from './fire-glow.js';
 import { createTwilight } from './twilight.js';
 
 const wrapped = value => value - Math.floor(value);
-
-/**
- * Computes Rec. 709 relative luminance for a linear RGB `THREE.Color`.
- *
- * @param {import('three').Color} color A linear colour.
- * @returns {number} How bright it looks, 1 for white.
- */
-export const luminanceOf = color => 0.2126 * color.r + 0.7152 * color.g + 0.0722 * color.b;
 
 /**
  * Creates a self-contained day/night atmosphere, light, fog, cloud, and shadow driver bound to a Three.js scene.
@@ -121,10 +114,7 @@ export function createDayCycle({
   scene.add(sun);
   scene.add(sun.target);
 
-  // Kept permanently in the scene at intensity 0 when unused so toggling a below-horizon glow never recompiles shaders.
-  const glow = new THREE.DirectionalLight(0xff7a30, 0);
-  scene.add(glow);
-  scene.add(glow.target);
+  const { light: glow, burn } = createFireGlow(scene);
 
   const wholeFar = camera.far, // as the world set it: scenes and the fog draw it in
     fogFar = createFogFarClipper(camera);
@@ -149,7 +139,6 @@ export function createDayCycle({
   });
 
   // Pre-allocated scratch objects reused every frame.
-  const _glowDir = new THREE.Vector3();
   const _ov = new THREE.Color();
   const _bounce = new THREE.Color();
   const _pmremBounce = new THREE.Color();
@@ -416,20 +405,7 @@ export function createDayCycle({
       u.uThin.value = sstep(cloudCfg.closedSky[0], cloudCfg.closedSky[1], env.cloud + cloudCfg.lift) * (1 - wet);
     }
 
-    const fire = space.env?.glow;
-    glow.intensity = fire ? fire.i * (0.88 + 0.12 * Math.sin(elapsed * 7.3) * Math.sin(elapsed * 2.9)) : 0;
-    if (fire) {
-      _glowDir.set(fire.dir[0], fire.dir[1], fire.dir[2]).normalize();
-      glow.color.setRGB(fire.c[0], fire.c[1], fire.c[2]);
-      glow.target.position.copy(camera.position);
-      glow.position.copy(camera.position).addScaledVector(_glowDir, 100);
-      if (u) {
-        u.uGlowDir.value.copy(_glowDir);
-        u.uGlow.value.setRGB(fire.c[0], fire.c[1], fire.c[2]).multiplyScalar(fire.sky ?? 0.5);
-      }
-    } else if (u) {
-      u.uGlow.value.setRGB(0, 0, 0);
-    }
+    burn(space.env?.glow, elapsed, camera.position, u);
 
     if (u) {
       const enclosed = indoorRoom || !!space.flightRoom || !!space.ceiling;

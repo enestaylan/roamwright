@@ -1,6 +1,8 @@
 /**
  * Beasts of a host baked standing and at the moments of one stride (`bakeStrideFrames` of rendering/bodies/posed-skin.js), drawn from a table of
  * those poses by rendering/animals/pose-beasts.js: any skinned creature, by the hundred, in a few draws.
+ *
+ * @level place
  * @module
  */
 

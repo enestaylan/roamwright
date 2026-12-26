@@ -1,6 +1,8 @@
 /**
  * Props that carry others (a deck, a cart bed): each is advanced along its timed move ahead of its passengers, before the
  * actors' hands are posed and the ordinary props follow them.
+ *
+ * @level world
  * @module
  */
 

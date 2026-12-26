@@ -4,6 +4,8 @@
  * sky's share of the light leans to that colour at its own brightness, so shadows keep their depth and lose only the excess blue.
  * What is left keeps to the colours daylight can have, from a fire's red over white to a clear sky's blue: under a low sun a red
  * horizon and a blue height would else add up to violet, which no daylight is.
+ *
+ * @level matter
  * @module
  */
 

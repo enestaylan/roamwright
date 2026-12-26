@@ -2,6 +2,8 @@
  * Casts a small stock of horses that do not move, for places where many stand or lie: one skin that says what part of a coat each corner is
  * (geometry/animals/coat-shares.js), in a few poses, as arrays a worker can hand over. Each horse drawn from it wears a coat of its own
  * (rendering/animals/still-herd.js). One horse alone is cast into its place's builder instead (animal-horse-still.js).
+ *
+ * @level place
  * @module
  */
 import { NO_ANIMAL_OPTIONS } from '../../geometry/animals/animal-options.js';

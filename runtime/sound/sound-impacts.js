@@ -4,6 +4,8 @@
  * numbers and flags, cuts what it needs from the soundscape's noise, and is sent where the soundscape says (`out()`).
  *
  * They are methods of a soundscape made by `createSoundscape` (`this` is the soundscape) and do nothing while it cannot sound.
+ *
+ * @level matter
  * @module
  */
 

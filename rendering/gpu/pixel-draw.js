@@ -2,6 +2,7 @@
  * Shared 1x1 scissored offscreen/screen draw and vertex-layout key helpers used by pipeline
  * warm-up and pre-show GPU upload passes.
  *
+ * @level matter
  * @module
  */
 

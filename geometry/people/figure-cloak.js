@@ -1,5 +1,7 @@
 /**
  * A person's cloak: a heavy cape hanging from the shoulders on bones of its own, clear of what is worn under it.
+ *
+ * @level part
  * @module
  */
 import { TAU, lerp, sstep } from '../../math/numbers/scalar.js';

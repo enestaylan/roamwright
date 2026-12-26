@@ -2,6 +2,17 @@
  * Draws a town's vehicles: every kind in five levels of detail, all of one material, each level of a kind in one draw; near by with
  * panes one sees through and people in their seats. What stands and what drives is handed in each frame; nothing is made while it runs but
  * those people, one a frame at the start.
+ *
+ * ```js
+ * const { saloon } = VEHICLE_KINDS,
+ *   fleet = createVehicleFleet({ group: scene, uniforms: cityGlassUniforms(cityUniforms(), null), kinds: { saloon } });
+ * fleet.begin(camera); // each frame
+ * fleet.put('saloon', 4, 0, -10, 0, 0, { r: 0.5, g: 0.1, b: 0.1, metal: 0.4, roll: 0, steer: 0, lights: 0, signals: 0 });
+ * fleet.end();
+ * ```
+ *
+ * @level place
+ * @need many vehicles drawn at once, plainer the farther they are
  * @module
  */
 

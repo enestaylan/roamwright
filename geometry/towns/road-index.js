@@ -1,6 +1,8 @@
 /**
  * A land's roads indexed in square cells, for what must keep off them (a meadow's tufts, field walls) and what stands back from them
  * (a village's houses): built once for a land and kept while it stands.
+ *
+ * @level part
  * @module
  */
 

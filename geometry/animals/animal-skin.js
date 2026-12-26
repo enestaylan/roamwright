@@ -2,6 +2,8 @@
  * The skin of a beast (a dog, a horse): tubes lofted along a path in the body's upright plane, each ring with its own width, rise and
  * fall, so a ribcage, a tucked belly, a thigh or a muzzle is a list of stations; and the locks of a coat. Everything goes into a GB as
  * weighted vertices (GB.raw): x is the beast's side, y up, z its nose.
+ *
+ * @level matter
  * @module
  */
 

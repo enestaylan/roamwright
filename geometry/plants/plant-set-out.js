@@ -2,6 +2,8 @@
  * Places for plants a pace apart in the patch about the walker (`rendering/plants/plant-tuft-patch.js`): a fern, a cushion of moss, a length of
  * tide wrack. The patch's rings have cells of their own, so what stands by the cell changes from ring to ring, which grass can and a
  * plant known by itself cannot; these places are the same in every ring, one to a cell of the coarsest. Worker-safe.
+ *
+ * @level place
  * @module
  */
 import { SWARD_RINGS } from './sward.js';

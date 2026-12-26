@@ -1,6 +1,8 @@
 /**
  * The limb of a limbed beast (limbed-landmarks.js) as parts of its body's field (creature-field.js): the heads of its muscles with the cords they run out
  * into, its bones where they lie under the skin, its palm, and its digits knuckle by knuckle.
+ *
+ * @level part
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';

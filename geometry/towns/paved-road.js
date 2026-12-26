@@ -2,6 +2,8 @@
  * Paved stone highways: flagstone courses with raised kerbs following a terrain spline, far-distance
  * continuous paving strips, roadside milestones, monumental spanning arches, and roadside cedar avenues
  * (near/far tree geometry, layout and trunk radius). Pure geometry and layout builders; worker-safe.
+ *
+ * @level part
  * @module
  */
 

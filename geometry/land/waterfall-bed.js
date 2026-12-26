@@ -2,6 +2,8 @@
  * The rock a fall runs over, as `geometry/land/waterfall.js` follows the water down it: the ledges it is thrown off, how wide it lies
  * between them, and the knobs of rock that part it. Down a cliff the water hangs in the air and little of this touches it; down a
  * slope it is what breaks one sheet into a cascade. Worker-safe.
+ *
+ * @level part
  * @module
  */
 

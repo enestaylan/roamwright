@@ -1,5 +1,7 @@
 /**
  * Grows a whole tree of a species: its skeleton, wood and leaves, near and far from one form. Worker-safe.
+ *
+ * @level whole
  * @module
  */
 

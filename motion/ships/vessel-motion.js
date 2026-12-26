@@ -12,6 +12,8 @@
  *   Lewis, *Principles of Naval Architecture* (SNAME, Vol. III, Ch. 8);
  *   Faltinsen, *Sea Loads on Ships and Offshore Structures* (§3.2).
  * - Wind heel & outward turning heel: Rawson & Tupper (Vol. 1, Ch. 4) and IMO Weather Criterion.
+ *
+ * @level part
  * @module
  */
 import { clamp, sstep, TAU } from '../../math/numbers/scalar.js';

@@ -2,6 +2,8 @@
  * The bearing of a cat, a bear, a rat, an ape or a boar: what its body does on top of its gait (motion/animals/quadruped.js moves the legs), as animal-canine-bearing.js is a dog's. A cat
  * carries its head level and still, crouches low to stalk, sits upright on its haunches with its tail about its feet and washes; a bear swings its low head from
  * side to side as it walks and lifts its nose to the wind; a rat is never still, noses at everything, sits up and washes its face.
+ *
+ * @level part
  * @module
  */
 import { clamp, sstep, TAU } from '../../math/numbers/scalar.js';

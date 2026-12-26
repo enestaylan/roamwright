@@ -2,6 +2,8 @@
  * Thins a mesh to a number of triangles, keeping its shape: the edge whose loss moves the surface least goes first (the sum of
  * squared distances to the planes each point stands for, Garland and Heckbert's measure), in passes under a rising limit rather
  * than one at a time in order, so that a skin of tens of thousands of triangles is thinned in tens of milliseconds.
+ *
+ * @level matter
  * @module
  */
 

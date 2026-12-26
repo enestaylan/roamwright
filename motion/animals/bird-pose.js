@@ -3,6 +3,8 @@
  * how it leans, where the head is held, how the tail is spread, how each wing is opened, turned and bent, and where each foot stands. The neck
  * runs from the shoulders to wherever the head is, and each leg from its hip to wherever its foot is, so that a head can be held still in the air, and a foot on
  * the ground, while the trunk moves. Arithmetic only, with nothing allocated in a frame.
+ *
+ * @level part
  * @module
  */
 

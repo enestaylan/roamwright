@@ -1,6 +1,8 @@
 /**
  * A pitched district's defaults and the far version of its houses, apart from the town's houses (town-houses.js) that read them.
  * Worker-safe.
+ *
+ * @level place
  * @module
  */
 

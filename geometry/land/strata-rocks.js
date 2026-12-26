@@ -2,6 +2,8 @@
  * Instanced weathered boulders and bedded rock outcrops: wind-worn stones shaped from superquadric
  * noise lumps and dipping strata outcrops with jointed ledges, weathered caps and foot scree.
  * Pure geometry builders, worker-safe.
+ *
+ * @level part
  * @module
  */
 

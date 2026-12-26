@@ -1,6 +1,8 @@
 /**
  * The kinds of human head a figure's face is varied from (`HEAD_PRESETS`: man, woman, child, heavy, skull), and the skull that caps,
  * helmets, hoods and hair lie over (`SKULL`). A world adds heads of its own peoples beside these (figure-body.js, `heads`).
+ *
+ * @level part
  * @module
  */
 import { headFn } from './head-shape.js';

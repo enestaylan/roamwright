@@ -3,6 +3,8 @@
  * takes. The feet come down first, and knees and hips give by as much as the speed asks before the figure stands up into its
  * next pose. From higher than legs can take (LIMIT) nobody lands so: that is a fall (motion/people/figure-fall.js).
  * Metres, seconds, radians.
+ *
+ * @level part
  * @module
  */
 import { TAU, clamp, lerp, sstep } from '../../math/numbers/scalar.js';

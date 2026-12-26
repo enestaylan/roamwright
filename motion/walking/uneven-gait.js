@@ -10,6 +10,8 @@
  * the leg swung out round it and the heel of the other foot raised (Perry 1992, Gait Analysis, on limited knee flexion). The fit old
  * stand on a foot for 65.5 % of the stride where the young do for 62.3, in strides a tenth shorter (Winter and others 1990, Physical
  * Therapy 70, 340). How much of each goes with a share of lameness is an estimate.
+ *
+ * @level part
  * @module
  */
 const SPARED = 0.07, // the share of a stride a wholly spared leg stands less,

@@ -1,6 +1,8 @@
 /**
  * A shore crab: a shell one wide with teeth along its fore edge, eyes on stalks, two claws folded before it and four pairs of legs. It
  * runs to its side, so its side is what heads to +z and its face looks to +x. Proportions are estimated from photographs of Carcinus.
+ *
+ * @level part
  * @module
  */
 

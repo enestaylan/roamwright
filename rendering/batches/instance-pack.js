@@ -3,6 +3,8 @@
  * them, their upload, the bounds a planar mirror judges them by, and the three ways the passes other than the eye's draw them:
  * the shade that falls into view, a mirror that draws only what its water shows, and the coarse passes that see a batch in
  * another form.
+ *
+ * @level part
  * @module
  */
 import * as THREE from 'three';

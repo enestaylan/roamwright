@@ -25,7 +25,7 @@ import { cross } from '../../math/numbers/vectors.js';
 import { HEAD } from '../bodies/figure-bones.js';
 import { paint } from '../builder/stuff.js';
 import { aimedFrame } from '../builder/aimed-frame.js';
-import { part } from './figure-gear.js';
+import { part } from './gear-part.js';
 import { triangle } from '../shapes/sculpt.js';
 
 const FACETS = 6, // round a bar of metal

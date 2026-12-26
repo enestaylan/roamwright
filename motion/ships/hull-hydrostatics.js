@@ -9,6 +9,8 @@
  * - Pitch & heave periods: Bhattacharyya, *Dynamics of Marine Vehicles* (Ch. 2);
  *   Lewis, *Principles of Naval Architecture* (SNAME, Vol. III, Ch. 8);
  *   Faltinsen, *Sea Loads on Ships and Offshore Structures* (§3.2).
+ *
+ * @level matter
  * @module
  */
 import { clamp, TAU } from '../../math/numbers/scalar.js';

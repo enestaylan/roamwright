@@ -2,6 +2,8 @@
  * The pool falling water digs under itself: rounded, wider than the river that leaves it, and the banks of the first reach below
  * it, which wander where the flood has eaten them. The ground is cut by it (`geometry/land/land-waters.js`) and the river's ribbon
  * laid wide enough to fill it (`geometry/land/stream.js`). Plain numbers, worker-safe.
+ *
+ * @level part
  * @module
  */
 

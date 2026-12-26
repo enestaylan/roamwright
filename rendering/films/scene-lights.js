@@ -1,6 +1,8 @@
 /**
  * Scene stage-light rig creation (cool night fill/key spot, rim spot, warm fire bounce point light — created once before shader
  * compilation and dimmed to zero when unused) and nearest practical flame selection for filmed scenes. Zero per-frame allocations.
+ *
+ * @level world
  * @module
  */
 

@@ -1,5 +1,7 @@
 /**
  * The tones of a pile of beds for a ground painted by its points: a wave of the height paints every slope with one even stripe.
+ *
+ * @level matter
  * @module
  */
 

@@ -1,5 +1,7 @@
 /**
  * The body of a horse, a mule or an ass: its builds, its skin near and far, and the joints it moves by.
+ *
+ * @level whole
  * @module
  */
 

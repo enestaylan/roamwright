@@ -2,6 +2,8 @@
  * Draws a running herd (motion/herds/herd-run.js) of thousands of beasts cheaply: the few nearest the eye as live full figures on their
  * bones, the next nearest from the middle skin's baked poses, and the rest of the herd from the far skin's, gathered light on a
  * grid (rendering/animals/animal-run-cast.js casts them). Each moving beast goes between the poses of its level's table in every frame (motion/herds/pace-step.js).
+ *
+ * @level place
  * @module
  */
 

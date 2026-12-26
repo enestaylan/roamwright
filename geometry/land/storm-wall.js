@@ -3,6 +3,8 @@
  * concentric vertical strips following a circular arc with ground-conforming footings, scrolling UVs, and per-vertex
  * arc-end, layer-depth and ground-height attributes (so a material can thin the curtains where they meet the ground).
  * Worker-safe and free of Three.js.
+ *
+ * @level part
  * @module
  */
 

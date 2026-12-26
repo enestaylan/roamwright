@@ -1,6 +1,8 @@
 /**
  * The spurs of a limb's flank: the lines the crest sends down each side, laid out once and sorted into bins along the crest so
  * that a place asks only the few that could lie near it, and the distance from a place to the nearest of them.
+ *
+ * @level part
  * @module
  */
 import { clamp, lerp, sstep } from '../numbers/scalar.js';

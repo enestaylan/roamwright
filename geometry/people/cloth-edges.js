@@ -2,6 +2,8 @@
  * Evening the edges of a cloth that has come to rest, as a seam sewn double keeps them: an opened front falls in one long line and a
  * hem runs level. The wobble is taken out of the line and the line keeps its length, and the cloth just behind it goes along, so that
  * no piece of it is squeezed to a sliver.
+ *
+ * @level matter
  * @module
  */
 import { openEdges } from './cloth-cut.js';

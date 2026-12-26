@@ -2,6 +2,8 @@
  * A Delaunay triangulation of points in the plane: the triangles whose circumscribed circles hold no other point, which are the
  * best shaped the points allow. Points are added one at a time, each found by walking from the last one's triangle, so points
  * near one another in the list are quick to add.
+ *
+ * @level matter
  * @module
  */
 

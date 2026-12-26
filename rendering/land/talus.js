@@ -1,5 +1,7 @@
 /**
  * The look of broken stone on the ground's material, where no stones are laid.
+ *
+ * @level matter
  * @module
  */
 

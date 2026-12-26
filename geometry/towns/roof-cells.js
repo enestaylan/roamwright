@@ -2,6 +2,15 @@
  * A town's outline for an onlooker far off: its roofs and walls reduced to the tallest thing in each square of a coarse grid, each
  * in the nearest of a few colours, and its lit windows moved out onto the face of the block they would be buried in. What comes out
  * is plain numbers, small enough to be packed with a world's data. Worker-safe.
+ *
+ * ```js
+ * const { sample, roofs } = createRoofCells({ origin: { x: 100, z: 200 }, colours: [[0.6, 0.55, 0.45], [0.3, 0.2, 0.12]] });
+ * sample(103, 204, 14, 0.6, 0.55, 0.45); // each point of the town: its place, its height and its colour
+ * roofs(); // the tallest in each square
+ * ```
+ *
+ * @level matter
+ * @need a town seen from far off, from a handful of numbers
  * @module
  */
 

@@ -1,5 +1,7 @@
 /**
  * The two tiles a sky's clouds are cut from, worked out in code: a flat field of cover and a block of billows for volumetric clouds.
+ *
+ * @level matter
  * @module
  */
 

@@ -1,6 +1,8 @@
 /**
  * A body's skin shared out between the bones its builders do not name, once it is built, so that it folds smoothly at the
  * joints.
+ *
+ * @level part
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';

@@ -4,7 +4,8 @@ import * as THREE from 'three';
 import { SEA_PLUME_PARS, setSeaPlume } from '../rendering/water/sea-plume.js';
 import { seaParameters } from '../rendering/water/sea-shaders.js';
 import { createWakes } from '../rendering/water/wakes.js';
-import { createWaterMaterials, landWater } from '../rendering/water/water-material.js';
+import { createWaterMaterials } from '../rendering/water/water-material.js';
+import { landWater } from '../rendering/water/water-variants.js';
 
 const PLUME = { mouth: { x: 2, z: -4 }, direction: [0, 2], length: 20, halfWidths: [2, 8], color: [0.2, 0.1, 0.04], strength: 0.9 };
 

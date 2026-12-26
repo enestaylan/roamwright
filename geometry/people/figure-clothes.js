@@ -1,6 +1,8 @@
 /**
  * What a person wears over the body: the belt or a robe's sash, a cuirass with its pauldrons, furs, mantles and what hangs
  * from the belt (figure-skirts.js).
+ *
+ * @level part
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';

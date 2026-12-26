@@ -1,5 +1,7 @@
 /**
  * Specialized rock and mineral materials for subterranean and geological sets.
+ *
+ * @level matter
  * @module
  */
 

@@ -14,6 +14,8 @@
  *
  * Neighbours' speeds overlap: a body changes up past the last speed of its gait and down under the first, never to and fro between two at one pace.
  * A change is made over a stride, foot by foot. In a gait with a leading foreleg (a canter, a gallop) a turn is led by the foreleg on its inside.
+ *
+ * @level matter
  * @module
  */
 import { lerp, sstep, clamp } from '../../math/numbers/scalar.js';

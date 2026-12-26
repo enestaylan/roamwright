@@ -2,6 +2,8 @@
  * Towering vertical log palisade for villages and timber forts ({@link buildLogPalisade}), with an
  * optional deep roofed gate-tunnel passage and automatic village-perimeter layout helper
  * ({@link planVillagePalisade}) composable with `village-layout.js`. Worker-safe.
+ *
+ * @level place
  * @module
  */
 

@@ -1,5 +1,7 @@
 /**
  * Writes new particles into the buffers the graphics card reads, only those that changed.
+ *
+ * @level matter
  * @module
  */
 

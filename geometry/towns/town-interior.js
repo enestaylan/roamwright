@@ -1,5 +1,7 @@
 /**
  * Which cells of a town's plan lie inside its walls.
+ *
+ * @level part
  * @module
  */
 

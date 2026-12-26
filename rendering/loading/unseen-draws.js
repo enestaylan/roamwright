@@ -1,6 +1,8 @@
 /**
  * What is about to be shown is drawn a few frames with no size, in every pass. A program that is built and linked is not all a card
  * needs: it also fits it to what it draws into, and does so as it first draws, which holds that frame up for some tenths of a second.
+ *
+ * @level part
  * @module
  */
 import * as THREE from 'three';

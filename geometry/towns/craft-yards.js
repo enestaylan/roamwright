@@ -4,6 +4,8 @@
  * a rack hung with split fish or hides to dry. Each is built into a set of geometry builders named as a house kit's (`wood`, `stone`,
  * `trim`, `cloth`); where it stands and how it is turned are the caller's (a kit frame, or a builder's matrix). Worker-safe: no DOM,
  * no WebGL.
+ *
+ * @level place
  * @module
  */
 

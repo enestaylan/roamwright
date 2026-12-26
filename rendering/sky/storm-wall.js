@@ -2,6 +2,8 @@
  * Animated layered storm wall effect (sandstorm, dust wall, or blizzard curtain): concentric curved sheets displaced
  * downwind and torn by multi-scale drifting tiling noise, lit from sky and sun by day or night, with an inside-wall
  * dust-density readout for atmospheric thickening.
+ *
+ * @level part
  * @module
  */
 

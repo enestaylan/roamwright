@@ -1,6 +1,8 @@
 /**
  * The kinds of link two people's figures can be held together by, as `figure-links.js` carries them out and tools that check a
  * scene's words look them up.
+ *
+ * @level part
  * @module
  */
 import { clamp } from '../../math/numbers/scalar.js';

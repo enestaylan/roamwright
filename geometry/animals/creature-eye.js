@@ -5,6 +5,8 @@
  * coat that grows there, so that nothing shows where the eye ends and the head begins. The pupil is a disc, a slit, or the long level bar of a grazing animal
  * (creature-iris.js). Given bones for them, the ball turns in its socket and the upper lid comes down over it: the lid is a part of a sphere that turns
  * about the line through the two corners of the eye ({@link lidHinge}), its fold drawn after it.
+ *
+ * @level part
  * @module
  */
 

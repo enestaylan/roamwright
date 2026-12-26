@@ -4,6 +4,8 @@
  * the wall leans, thrown out again by every ledge. Each part of it knows how long ago it left the lip, so a material can run its
  * marks down at the speed the water has there, close together at the top and drawn out below.
  * Plain arrays, worker-safe.
+ *
+ * @level part
  * @module
  */
 

@@ -5,6 +5,8 @@
  *
  * The nearer the eye the more of the hair's locks are drawn, the broader the fewer (person-strands.js, hairShown): a head seen
  * from across a room costs a tenth of one that fills the frame, with no second mesh to keep.
+ *
+ * @level part
  * @module
  */
 import * as THREE from 'three';

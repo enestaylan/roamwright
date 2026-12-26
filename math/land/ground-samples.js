@@ -2,6 +2,8 @@
  * Points spread over a land's whole window, of three kinds a look check wants besides its towns: open country, coast and
  * road. Pure and worker-safe: the caller says where the ground is dry, where the settlements and ways are, and the
  * module lays a lattice over the window and keeps one point of each kind per block of it.
+ *
+ * @level matter
  * @module
  */
 

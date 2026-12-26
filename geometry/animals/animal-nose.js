@@ -2,6 +2,8 @@
  * A nose leather: the bare, wet pad at the tip of a short-muzzled beast's nose (a cat's, a fox's, a bear's), a rounded triangle
  * broadest at its top and pointed down, swelling out of the muzzle it sits on. Laid over the muzzle's surface from vertex colours and
  * one tag, so it needs no socket, and a worker can build it.
+ *
+ * @level part
  * @module
  */
 

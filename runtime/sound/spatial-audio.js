@@ -1,6 +1,8 @@
 /**
  * The pieces of sound in a world that do not depend on what is heard: a loop of noise to cut beds and voices from, a panner that
  * places a sound in the world, and the listener carried with the camera. `soundscape.js` builds a world's sound from them.
+ *
+ * @level matter
  * @module
  */
 

@@ -4,6 +4,8 @@
  * builder-registered doorway/gateway lights (`K.doors`: lanterns `[u, v, y, chain, rot]`, and fires `[u, v]` on the ground or
  * `[u, v, y]` standing on a structure at height `y`), rooftop hearth smoke sites, and distant city light point
  * arrays. Worker-safe.
+ *
+ * @level place
  * @module
  */
 

@@ -1,6 +1,8 @@
 /**
  * Withered leaves that a breeze sends over paving: each lies, skitters a little way in short hops as a gust takes it, turning as
  * it goes, and lies again. All of it is worked out from the seconds given, so a scene may be sought or shown again.
+ *
+ * @level place
  * @module
  */
 import * as THREE from 'three';

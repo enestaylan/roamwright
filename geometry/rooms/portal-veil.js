@@ -2,6 +2,8 @@
  * Pure typed-array geometry of a gateway's veil (`portalVeilArrays`): a flat round-headed arch, the shape of the opening between
  * two jambs under a semicircular head, laid out as rows of quads from its foot to its crown with uvs across it. Worker-safe and
  * free of Three.js.
+ *
+ * @level part
  * @module
  */
 

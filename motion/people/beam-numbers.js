@@ -1,5 +1,7 @@
 /**
  * How the round beams a falling body meets are written down (motion/people/body-beams.js gathers them, motion/people/body-fall.js is held out of them).
+ *
+ * @level part
  * @module
  */
 

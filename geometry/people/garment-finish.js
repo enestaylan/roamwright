@@ -2,6 +2,8 @@
  * What makes a draped garment (garment-sew.js) a worn one, and part of a figure: its edges turned in with a hem's thickness, the
  * shade in its hollows and the wear on its ridges and edges, the dust it gathers near the ground; the bones each of its points
  * follows; and what of it is hidden under what is worn over it left out.
+ *
+ * @level part
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';

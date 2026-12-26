@@ -2,6 +2,8 @@
  * Shared procedural fortification building blocks: radial and linear merlon rows, round towers with battered bases and
  * corbelled heads, town-frame battlements, iron portcullis lattices, sloped walkable ramp decks, and polyline gate framing.
  * Worker-safe: uses only geometry builders and unit transforms, with no DOM or WebGL globals.
+ *
+ * @level part
  * @module
  */
 

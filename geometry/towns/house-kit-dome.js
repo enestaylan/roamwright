@@ -4,6 +4,8 @@
  * limewashed plaster, and a lantern or finial at the crown. A look may make its smaller domes a house's low saucer. Shared by the
  * courtyard house's roof dome (house-kit-courtyard-roof.js), the domed building (house-kit-forms.js) and the round house
  * (house-parts.js's `domeRoof`); a town's far houses read the same form (town-houses.js). Worker-safe.
+ *
+ * @level part
  * @module
  */
 

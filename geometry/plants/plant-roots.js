@@ -2,6 +2,8 @@
  * Living tapering root and limb tubes with recursive branching along wandering 3D paths:
  * smooth twist-free swept tubes that sink gently into ground surfaces and sprout thinner
  * side roots along the parent's path. Pure geometry assembly into a `GB` builder; worker-safe.
+ *
+ * @level part
  * @module
  */
 

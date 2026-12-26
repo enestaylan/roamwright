@@ -2,6 +2,8 @@
  * How one beast of a host or of a running herd goes from pace to pace: its stride moves on by the ground it covers, whatever the pace, so a
  * change of pace is no jump to another moment of a stride; walk, trot and gallop flow into each other, into a halt and into what it does on
  * the way (a buck, a fall). It says which of its kind's cast poses show at a moment (motion/bodies/pose-mix.js). Allocates nothing; worker-safe.
+ *
+ * @level place
  * @module
  */
 

@@ -2,6 +2,8 @@
  * Procedural 2D Canvas sprite painters and ridge noise for parallax title backdrops:
  * multi-octave 1D value noise, sky gradients, cumulus cloud banks, sunlit mountain ranges with
  * snow bands, and a finishing wash/veil for legible foreground typography.
+ *
+ * @level page
  * @module
  */
 

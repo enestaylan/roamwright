@@ -3,6 +3,8 @@
  * same whatever way it came, however many workers built the blocks, in what order and at what frame rate. Kept margins and the far
  * budget's latch would keep what the way left; at rest both go, and the far budget goes to the nearest blocks of every quarter
  * (`createQuarterStream`).
+ *
+ * @level place
  * @module
  */
 

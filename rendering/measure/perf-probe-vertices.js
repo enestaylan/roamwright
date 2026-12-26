@@ -1,6 +1,8 @@
 /**
  * Prices the vertex-to-fragment outputs of the near meshes, and their screen-space triangle density. An opt-in measurement for the
  * self-measuring probe (`perf-probe.js`), not a production material variant.
+ *
+ * @level page
  * @module
  */
 

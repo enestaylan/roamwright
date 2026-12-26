@@ -1,6 +1,8 @@
 /**
  * Planted shrubs and tufts drawn as one: a stand of hundreds, or a whole land's, is one draw (`plant-batch.js`), each plant near or
  * far by the eye's own distance from it, and none that is out of sight.
+ *
+ * @level part
  * @module
  */
 import { instancedMesh, partitionInstances, splitInstanceVariants } from '../../geometry/builder/instances.js';

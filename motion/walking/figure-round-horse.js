@@ -1,6 +1,8 @@
 /**
  * A rider on foot goes round their horse, never through it: before its head to the left side it is mounted from, or past whichever end
  * is nearer on the way to somewhere beyond it. What is left of the way waits meanwhile (figure-locomotion.js).
+ *
+ * @level part
  * @module
  */
 import { clamp } from '../../math/numbers/scalar.js';

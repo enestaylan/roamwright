@@ -2,6 +2,8 @@
  * Three.js and GPU staging layer for a world's cast: placeholder groups, smooth-shaded
  * shader warm-up, worker body ordering, lazy figure and near-body raising/dropping, and
  * paced zero-drawRange GPU buffer uploads ahead of scene playback.
+ *
+ * @level world
  * @module
  */
 import * as THREE from 'three';

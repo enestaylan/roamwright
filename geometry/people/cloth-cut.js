@@ -2,6 +2,8 @@
  * Cutting a garment out of a body's mesh (body-net.js): the part of it on one side of a line, with the triangles the line crosses
  * clipped where it runs, so that a hem or a neck's edge is a clean seam and not the mesh's teeth. A cut is a function of a point
  * of the sculpted body: more than 0 where there is cloth, 0 along its edge.
+ *
+ * @level matter
  * @module
  */
 const NEAR = 0.3; // of an edge: a point this close to the line is moved onto it, so that no sliver is left

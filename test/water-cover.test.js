@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
 import { OCCLUSION_REACH } from '../rendering/picture/post-shaders.js';
-import { tintedWater } from '../rendering/water/water-material.js';
+import { tintedWater } from '../rendering/water/water-variants.js';
 import { coversBed, createWaterCover } from '../rendering/picture/water-cover.js';
 
 const drawnBy = (mesh, camera) => mesh.material.onBeforeRender(null, null, camera, mesh.geometry, mesh, null);

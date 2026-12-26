@@ -1,5 +1,7 @@
 /**
  * Optional inland water turbidity specialization for open-water shader variants.
+ *
+ * @level matter
  * @module
  */
 

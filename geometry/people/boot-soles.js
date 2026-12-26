@@ -1,5 +1,7 @@
 /**
  * The soles under a pair of boots: a welt a little wider than the foot, cut to its outline, and a heel.
+ *
+ * @level part
  * @module
  */
 import { sstep } from '../../math/numbers/scalar.js';

@@ -2,6 +2,8 @@
  * What a body tries to do as it falls: catch its balance, reach for what it lost, tread the air, put its arms out before the
  * ground. Fills the aims of motion/people/body-fall.js from the moment of the fall, by rules and not by clips, so a short fall and a
  * long one each act as long as they last. No Three.js; angles in radians, times in seconds.
+ *
+ * @level part
  * @module
  */
 import { clamp, sstep } from '../../math/numbers/scalar.js';

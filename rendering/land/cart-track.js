@@ -2,6 +2,14 @@
  * A rutted cart track: packed earth with a wandering edge, two wheel ruts that drift across the way as a pair, grass on the
  * crown between them, and puddles lying in the ruts after rain. And a foot trail worn by feet and hooves: no ruts, a packed
  * line where the feet fall, edges broken by tufts of grass.
+ *
+ * ```js
+ * const track = createCartTrackMaterial({ grit: texture }), // for a ribbon with `road` and `verge` to each point
+ *   trail = createFootTrailMaterial({ grit: texture });
+ * ```
+ *
+ * @level matter
+ * @need a rutted cart track or a foot trail over the ground
  * @module
  */
 

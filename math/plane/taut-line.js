@@ -1,5 +1,7 @@
 /**
  * A line drawn taut round points in a plane: what a belt, or cloth thrown over someone, first touches.
+ *
+ * @level matter
  * @module
  */
 /**

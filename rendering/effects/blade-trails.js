@@ -1,6 +1,8 @@
 /**
  * Pooled additive ribbon trails that follow the outer edge of swinging blades and fade out over
  * a brief lifetime without per-frame allocation.
+ *
+ * @level part
  * @module
  */
 

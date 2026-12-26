@@ -1,6 +1,8 @@
 /**
  * Combat reactions for actors not directly in a melee exchange: bystander flinches away from nearby
  * blows, asymmetric knee-buckling death collapses, and sustained bracing under beam impacts.
+ *
+ * @level part
  * @module
  */
 

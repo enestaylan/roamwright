@@ -14,6 +14,8 @@
  * | `burst`, `beam`, `shaft`, `column` | an effect |
  * | `height` | the place whose height it is, as a name or [name, metres over it]; `ground` is the ground there |
  * | `place`, `state`, `cue` | a place of the world, a state of the space, what a set listens for |
+ *
+ * @level matter
  * @module
  */
 const who = 'cast';

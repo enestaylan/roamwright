@@ -1,6 +1,8 @@
 /**
  * The head of a cloven-footed beast as parts of a body's field (geometry/bodies/creature-field.js): its own kind's skull (bovine-skull.js, caprine-skull.js,
  * camel-skull.js), hung at the poll in the size and at the slope the build carries it.
+ *
+ * @level part
  * @module
  */
 

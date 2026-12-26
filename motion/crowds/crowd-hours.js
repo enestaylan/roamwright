@@ -2,6 +2,8 @@
  * The hours a crowd keeps, by names a world gives. A crowd keeps the hours it is registered with (`hours`, `''` for everybody's
  * own) and a member may keep another's besides, as those who sell and buy keep a market's. A world answers one question, what
  * share of those who keep the hours of a name has gone in by now, and a feast, a watch or a noon rest is one more name.
+ *
+ * @level place
  * @module
  */
 

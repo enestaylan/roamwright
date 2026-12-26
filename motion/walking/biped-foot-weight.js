@@ -6,6 +6,8 @@
  *
  * It is kept with the feet (biped-stride.js): feet[24] is where the weight is, 1 all on the left leg and -1 on the right, and
  * feet[25] how fast it goes there.
+ *
+ * @level part
  * @module
  */
 const AT = 24,

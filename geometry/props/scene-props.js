@@ -1,6 +1,8 @@
 /**
  * Generic hand-held and carried scene prop geometry builders in metres, centred at the grip or
  * carry point so figures can hold, pass or set them down. Worker-safe (no DOM or WebGL).
+ *
+ * @level whole
  * @module
  */
 import { revolveProfile } from '../shapes/lathed-vessel.js';

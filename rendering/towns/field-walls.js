@@ -12,7 +12,7 @@
  * for (const { mesh, lo, near } of finish()) console.log(mesh.count, lo, near); // for the world's level of detail
  * ```
  *
- * @level whole
+ * @level place
  * @need walls of loose stone round fields, paddocks and farmyards
  * @module
  */

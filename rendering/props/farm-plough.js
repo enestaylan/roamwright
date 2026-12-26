@@ -2,6 +2,8 @@
  * Plough team and ploughman assembly: pairs two yoked oxen (`THREE.InstancedMesh`) with timber
  * plough gear (`geometry/props/prop-plough.js`) and lazily sculpts and poses the ploughman behind the
  * stilts when the camera first approaches within visibility range.
+ *
+ * @level place
  * @module
  */
 

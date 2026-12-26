@@ -5,6 +5,8 @@
  * It keeps where the visitor goes back to and the order of what happens (the dark, the space made ready, the visitor set down,
  * the view drawn until it is whole, the dark lifted), and gives the screen back when any of it fails. What a space is made of,
  * and what is shown when it is entered, is the world's.
+ *
+ * @level world
  * @module
  */
 

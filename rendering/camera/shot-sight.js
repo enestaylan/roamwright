@@ -4,6 +4,8 @@
  * (shot-sight-moments.js) and the set as it stands when the film opens (shot-sight-set.js), so the move is the same each time
  * the film is played or sought; the work is done behind the curtain and, a little a frame, during the shots before.
  * A shot that is clear stays exactly as it is written, and so does one the script marks as meant (camera-track.js's `isFramedCameraRow`).
+ *
+ * @level world
  * @module
  */
 import * as THREE from 'three';

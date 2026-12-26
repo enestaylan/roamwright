@@ -10,6 +10,8 @@
  *   half-width];
  * - `slope`: how far the face slopes down from level, radians, with the head carried at rest; `head`: its length;
  * - `dock`: where the tail leaves the croup; `tail`: its points below that, [height, place along the body, radius].
+ *
+ * @level part
  * @module
  */
 

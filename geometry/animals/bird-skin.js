@@ -1,6 +1,8 @@
 /**
  * The skin of a bird from the root of its bill to the coverts of its tail, one piece, and the contour feathers that lie over it like tiles, each following
  * the bones of the place it grows from.
+ *
+ * @level part
  * @module
  */
 

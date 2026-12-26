@@ -3,6 +3,8 @@
  * and monumental steps, caravan concourse inside a landward gate, garrison parade and drill
  * ground (kerbed perimeter, worn cobbles, practice pells, archery butts, barracks and reviewing
  * stand), and a spiral-carved victory column. Worker-safe (no DOM or WebGL).
+ *
+ * @level place
  * @module
  */
 import { dim } from '../../math/numbers/color.js';

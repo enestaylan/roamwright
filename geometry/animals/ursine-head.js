@@ -2,6 +2,8 @@
  * A brown bear's head as a table for `beastSkull` (beast-skull.js): a round skull near as broad as the head is long under its hair, a dished step at the
  * eyes, and a short deep muzzle a third as broad before it, near level; the eyes small, close together and looking ahead, the ears round, thick and
  * wide apart. Places are in lengths of the head; the proportions are read from photographs of living bears.
+ *
+ * @level part
  * @module
  */
 

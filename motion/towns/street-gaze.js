@@ -2,6 +2,8 @@
  * Where people of a street turn their heads for a reason of their own: up and down the road before they step onto it, over the goods in a window,
  * to whoever walks beside them. Each keeps one record, `gaze`, which is led there without a jerk; the crowd lays it over what else they look at
  * (rendering/people/crowd-minding.js).
+ *
+ * @level place
  * @module
  */
 import { drawOf } from '../bodies/wander.js';

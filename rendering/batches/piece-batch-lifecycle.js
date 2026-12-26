@@ -1,6 +1,8 @@
 /**
  * What happens to one piece of a {@link rendering/batches/piece-batch! | rendering/batches/piece-batch} after it is written: hidden, moved in the order of drawing,
  * taken out.
+ *
+ * @level matter
  * @module
  */
 

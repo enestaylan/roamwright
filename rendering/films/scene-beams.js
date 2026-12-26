@@ -2,6 +2,8 @@
  * Energy beam controller: manages cast-point gathering, arcing/writhing energy ribbons, rival
  * counter-beams meeting mid-air between casters, impact splashes, defensive wards, bloom boost,
  * and optional short-shot delegation to physical projectiles.
+ *
+ * @level world
  * @module
  */
 
@@ -9,43 +11,12 @@ import * as THREE from 'three';
 import { clamp, lerp } from '../../math/numbers/scalar.js';
 import { namedActor, placeGiven } from '../../runtime/films/scene-script.js';
 import { createEnergyStreamPool } from '../effects/energy-stream.js';
+import { DEFAULT_BEAM_STYLES, DEFAULT_BEAM_STYLE, DEFAULT_BEAM_COLORS } from './beam-styles.js';
 
 const GATHER = 0.35, // seconds energy draws in before leaving the caster (capped at 25% of duration)
   NEAR_GROUND = 3, // impact height below which ground dust is raised (metres)
   WINGED_BREATH = 1.7, // beam girth multiplier for winged/dragon casters
   SHADOW_RATE = 0.6; // particle emission share for dark-smoke streams
-
-/**
- * Default beam kinematics by kind: head speed (m/s), arc height share, lateral writhe (m), and flame flag.
- */
-export const DEFAULT_BEAM_STYLES = Object.freeze({
-  fire: { speed: 75, arc: 0.03, writhe: 0.45, flame: true },
-  ice: { speed: 130, arc: 0, writhe: 0.1 },
-  dark: { speed: 65, arc: -0.02, writhe: 0.8 },
-  violet: { speed: 80, arc: 0.02, writhe: 0.6 },
-  gold: { speed: 110, arc: 0.015, writhe: 0.25 },
-  shadow: { speed: 30, arc: 0.04, writhe: 0.5 },
-  earth: { speed: 22, arc: 0, writhe: 0.3 },
-});
-
-/**
- * Fallback kinematics when a beam kind is not listed in `styles`.
- */
-export const DEFAULT_BEAM_STYLE = Object.freeze({ speed: 95, arc: 0.02, writhe: 0.35 });
-
-/**
- * Generic linear RGB beam colour palette used when a world supplies no custom colour table.
- */
-export const DEFAULT_BEAM_COLORS = Object.freeze({
-  white: [1.0, 0.96, 0.9],
-  fire: [1.0, 0.55, 0.16],
-  ice: [0.65, 0.88, 1.0],
-  dark: [0.35, 0.16, 0.55],
-  violet: [0.72, 0.34, 0.95],
-  gold: [1.0, 0.82, 0.32],
-  shadow: [0.055, 0.062, 0.09],
-  earth: [0.65, 0.52, 0.36],
-});
 
 /**
  * Creates a pooled energy-beam manager bound to `scene`.

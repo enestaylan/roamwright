@@ -1,5 +1,7 @@
 /**
  * Which part of a mirror one square of water shows, so that no more than that is drawn.
+ *
+ * @level matter
  * @module
  */
 

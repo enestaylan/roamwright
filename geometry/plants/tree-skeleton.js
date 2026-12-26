@@ -2,6 +2,8 @@
  * The skeleton of a grown tree: a stem that feeds towards points of light, forks where the light parts it, and thickens from its tips
  * down by the pipe rule, so taper, forks and gaps are what growth leaves and never set by hand. After Runions, Lane and Prusinkiewicz,
  * "Modeling Trees with a Space Colonization Algorithm" (2007). Worker-safe: plain arithmetic.
+ *
+ * @level part
  * @module
  */
 

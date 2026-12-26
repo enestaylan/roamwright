@@ -2,6 +2,8 @@
  * Circular curtain fortification (intact or siege-breached): segmented ring curtain wall with crenellated parapet or
  * stepped rubble breaks, battered footing, intact (crenellated and optionally roofed) or ruined round towers with
  * protruding timbers, and a portcullis gatehouse. Worker-safe.
+ *
+ * @level place
  * @module
  */
 
