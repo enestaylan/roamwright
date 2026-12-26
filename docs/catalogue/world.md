@@ -47,6 +47,26 @@ stage.update(1 / 60); // each frame: the film goes on, and its camera moves
 
 **Gives back:** `playback.line` is what is said now, whose words shape the mouth of whoever speaks. `open` raises a film's cast and its things and sets its first second; `update` plays it on and answers whether it goes on; `close` puts everybody away and gives the hour back. **Ends:** `dispose()`.
 
+## A frame drawn through its passes, with mirrors and far shadows before it and names over it
+
+`createFramePicture` of `rendering/world/frame-picture.js`. One frame of a world on the screen: what stands is placed, mirrors and far shadows are drawn, then the scene through its passes, and the names over it. In the hidden frames of an arrival only the one heavy pass whose turn it is.
+
+```js
+import { createFramePicture } from 'roamwright/rendering/world/frame-picture.js';
+
+const draw = createFramePicture({
+  renderer,
+  scene,
+  camera,
+  post: { on: false }, // or createPostProcessing's
+  page: { elapsed: 0, arrivalFrame: -1 },
+  before: [() => scene.updateMatrixWorld()],
+});
+draw(1 / 60);
+```
+
+**Gives back:** Draws a frame, told the seconds since the last.
+
 ## A journey behind the dark, with a bar and words for each step
 
 `createGuidedJourneys` of `runtime/visitor/guided-journey.js`. A journey the visitor does not see the inside of: the bar says where it goes, the view darkens, the work is done step by step, they are told where they are and the dark lifts. When a step fails, the screen comes back and they are told that too.
@@ -178,6 +198,19 @@ createCrowdSystem({ scene, camera, orderCrowdLook: createBodyOrders(workers).ord
 
 **Gives back:** The pool of `createPool`, whose `pooled()` says whether there are workers.
 
+## An arrival behind the dark whose first view is spread over frames
+
+`movesPeople` of `runtime/frames/arrival-frames.js`. What each frame does behind the dark curtain of an arrival (`runtime/loading/arrival-stage.js`), so that no two heavy parts of the first view fall into one frame. Frames count from 0, where the visitor is set down; `ARRIVAL_AWAY` is the time before, while the place is being prepared, and any other number below 0 is a frame of no arrival, which does everything.
+
+```js
+import { drawnInArrival, movesPeople } from 'roamwright/runtime/frames/arrival-frames.js';
+
+drawnInArrival(1); // 'farShadow': of the hidden frames, the second draws only that
+movesPeople(1); // false: people are stepped from the third on
+```
+
+**Gives back:** Whether people, crowds, labels and effects are stepped in it.
+
 ## Another sky on another day: clear, veiled, a broken deck, tall heaps
 
 `createSkyKinds` of `rendering/sky/sky-kinds.js`. What kind of sky stands over a land: clear, veiled, a broken deck, fair heaps or tall ones. Each spell of some hours has one, picked by the land, the day and the hour, and it goes over into the next slowly; the same land at the same hour of the same day has the same sky. It holds no state and needs nothing of the page: what it gives is laid on the clouds' field, dome and sky by who asks.
@@ -193,6 +226,27 @@ const sky = skies.at(1, 12, 0.6, likely, {}); // land 1, day 12, a little after 
 ```
 
 **Gives back:** `kindAt(land, spell, likely)`, a spell's kind by name, and `at(land, day, hour, likely, out)`, which fills `out` with the sky's numbers.
+
+## Far shadows and the open sky's shade drawn by turns, never two in a frame
+
+`createShadeTurns` of `rendering/shadows/shade-turns.js`. The far shadow, the near one and the maps of the open sky by turns, so that no two of these heavy passes fall into one frame: not while the visitor walks, and not in the hidden frames of an arrival, where each has a frame of its own.
+
+```js
+import { createShadeTurns } from 'roamwright/rendering/shadows/shade-turns.js';
+
+const page = { arrivalFrame: -1 },
+  sun = { shadow: { autoUpdate: true, needsUpdate: false } };
+const followShade = createShadeTurns({
+  page,
+  sun,
+  far: (seconds, { defer }) => !defer, // createFarShadow's update: whether its map is drawn in this frame
+  sky: (seconds, { defer }) => {}, // createSkyOcclusion's update
+  isSkyPending: () => false,
+});
+followShade(1 / 60); // each frame, once the camera and the light stand
+```
+
+**Gives back:** Called once a frame.
 
 ## Films: the camera flies its own way while lines are read
 
@@ -334,6 +388,32 @@ guide.update(1 / 60, seconds); // each frame
 ```
 
 **Gives back:** `stand` sets a marker at each film whose space stands and has none; `refresh` shows those that can be played; `suggest` picks the next anew; `arrived` disarms them, so that a light is stepped into and never woken in; `letGo` forgets those of a space that is gone.
+
+## The order of all that a world does in a frame, and what of it rests unseen
+
+`createWorldLoop` of `runtime/frames/world-loop.js`. The frame of a whole world: who moves, what follows them, what is drawn, each a row in the order it is done, and each resting when nobody would see it: behind the dark of an arrival, in the steps of a film that is wound on, while a film is held still, under a panel, or while the page is hidden.
+
+```js
+import { createWorldLoop } from 'roamwright/runtime/frames/world-loop.js';
+
+const page = { mode: 'play', elapsed: 0, frame: 0, arrivalFrame: -1, panel: null },
+  told = [];
+const loop = createWorldLoop({
+  page,
+  modes: { play: seconds => told.push('the visitor') },
+  steps: [
+    seconds => told.push('the wind'),
+    { from: 'people', steps: [seconds => told.push('the crowd')] },
+    { isSeenOnly: true, steps: [seconds => told.push('the names over the houses')] },
+  ],
+  render: seconds => told.push('the picture'),
+  requestFrame: () => {},
+});
+loop.frame(0); // or requestAnimationFrame(loop.frame)
+loop.update(1 / 60); // one step by hand, for a check
+```
+
+**Gives back:** `frame`, `readings`, `rest` and `readOutSoon` as `createFrameLoop` gives them; `update` is one step of the world without its picture; `dispose()` stops listening to the page. **Ends:** `dispose()`.
 
 ## The sound and the dust of a film's people without placing any
 

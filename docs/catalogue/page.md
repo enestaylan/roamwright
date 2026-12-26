@@ -658,19 +658,6 @@ watch(); // each frame, after the lights are set
 
 **Gives back:** Asked once a frame, after the lights are set.
 
-## An arrival behind the dark whose first view is spread over frames
-
-`movesPeople` of `runtime/loading/arrival-frames.js`. What each frame does behind the dark curtain of an arrival (`runtime/loading/arrival-stage.js`), so that no two heavy parts of the first view fall into one frame. Frames count from 0, where the visitor is set down; `ARRIVAL_AWAY` is the time before, while the place is being prepared, and any other number below 0 is a frame of no arrival, which does everything.
-
-```js
-import { drawnInArrival, movesPeople } from 'roamwright/runtime/loading/arrival-frames.js';
-
-drawnInArrival(1); // 'farShadow': of the hidden frames, the second draws only that
-movesPeople(1); // false: people are stepped from the third on
-```
-
-**Gives back:** Whether people, crowds, labels and effects are stepped in it.
-
 ## Buttons on the page for what the keys do
 
 `createPageButtons` of `runtime/pages/page-buttons.js`. A column of small buttons at the page's left edge, one for each thing a key opens, so that a visitor with only fingers has them too. On a low page they shrink until all of them fit.

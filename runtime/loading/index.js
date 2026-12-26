@@ -1,7 +1,6 @@
 /** Coming to a place and seeing that it loads: the title, the bar, the dark, parts fetched and built late: what `roamwright` gives of them. @module */
 
 export { createVeiledArrival, stageArrival } from './arrival-stage.js';
-export { ARRIVAL_AWAY, defersFarShadow, defersSky, drawnInArrival, fitsQuarters, movesPeople } from './arrival-frames.js';
 export { createCurtain } from './curtain.js';
 export { createSpaceKeeper } from './space-keeper.js';
 export { runLoadingSteps } from './loading-steps.js';

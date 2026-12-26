@@ -21,7 +21,6 @@
  * @need a whole world from its data, in one call
  * @module
  */
-import * as THREE from 'three';
 import { checkHomes, homeOutlines, nearestOnRoads, planHomes } from '../../geometry/towns/home-rows.js';
 import { addHouses } from '../../motion/solids/house-solids.js';
 import { createSpaces } from '../../motion/solids/spaces.js';
@@ -30,7 +29,7 @@ import { createWalkAndFly } from '../../motion/visitor/walk-and-fly.js';
 import { checkRows, checkWholeRows } from '../../runtime/kinds/check-rows.js';
 import { checkOptions, partOf } from '../../runtime/kinds/check-options.js';
 import { watchContextLost } from '../../runtime/device/context-lost.js';
-import { createFrameLoop } from '../../runtime/frames/frame-loop.js';
+import { createWorldLoop } from '../../runtime/frames/world-loop.js';
 import { createLoadingBar } from '../../runtime/loading/loading-page.js';
 import { createTitlePage } from '../../runtime/loading/title-page.js';
 import { createFirstUse } from '../../runtime/loading/first-use.js';
@@ -50,6 +49,7 @@ import { standWorldPeople } from './world-people.js';
 import { createWorldPicture } from './world-picture.js';
 import { createWorldQuality } from './world-quality.js';
 import { createWorldSky } from './world-sky.js';
+import { worldSteps } from './world-steps.js';
 import { standWorldTrees } from './world-trees.js';
 import { createWorldWorkers } from './world-workers.js';
 
@@ -61,7 +61,6 @@ const LAST_STEPS = ['page', 'picture', 'first'], // of making a world, whatever 
   BREAST = 1.2, // metres over the ground at which a wall stops one who acts, and a film's lens
   FLIGHT = 12, // over the ground, where one begins on the wing
   FIRST_FRAMES = 3, // drawn behind the title, so that all is on the card when it opens
-  NOON = 12, // the hour of a world without a sky
   SHORE = 1.5, // metres over the sea from which trees grow
   VERGE = 7, // metres from the middle of a road
   CROWN = 3.5, // and from a house
@@ -70,8 +69,7 @@ const LAST_STEPS = ['page', 'picture', 'first'], // of making a world, whatever 
   DAY = [6, 19], // the hours it is light, for the key that turns the day
   NOON_AND_NIGHT = [11, 23];
 
-const UP = new THREE.Vector3(0.3, 0.9, 0.3).normalize(), // where the light comes from in a world without a sky
-  STILL_AIR = { day: 1, rain: 0 };
+const STILL_AIR = { day: 1, rain: 0 };
 
 const byNumber = (given, field) => (typeof given === 'number' || Array.isArray(given) ? { [field]: given } : given);
 const rowsOf = (part, field) => (Array.isArray(part?.[field]) ? part[field] : []); // an author's own, where there are any
@@ -476,37 +474,16 @@ export async function createWorld(options = {}) {
   }
 
   // ── The frame ──
-  let elapsed = 0,
-    isOver = false;
-  const moment = { hour: NOON, breeze: null }; // what the machines are told of it
-  const isBehind = () => world.title?.isOpen() && drawn >= FIRST_FRAMES;
+  let isOver = false;
+  const page = { mode: 'play', elapsed: 0, frame: 0 },
+    isBehind = () => world.title?.isOpen() && drawn >= FIRST_FRAMES;
   const makeLoop = () =>
-    createFrameLoop({
+    createWorldLoop({
+      page,
+      doc,
+      steps: worldSteps(world, { page, onFrame }),
       requestFrame: run => host.requestAnimationFrame(run),
-      isPaused: () => doc.hidden || isBehind() || isOver,
-      step(seconds) {
-        const { sky, visitor, films, people, trees, land, houses, machines, lamps, page, sound } = world;
-        elapsed += seconds;
-        if (!films?.update(seconds)) visitor?.update(seconds);
-        sky?.update(seconds);
-        land.update?.(elapsed);
-        houses?.update?.(elapsed, sky?.wind);
-        if (machines) {
-          moment.hour = sky?.getHour?.() ?? NOON;
-          moment.breeze = sky?.wind ?? null;
-          machines.update(elapsed, moment);
-        }
-        if (sky) {
-          houses?.light?.(1 - sky.env.day);
-          lamps?.update?.(seconds, 1 - sky.env.day);
-        }
-        people?.update(seconds, sky ? sky.env.lightDir : UP, sky?.getHour?.(), sky?.wind?.wind);
-        trees?.update();
-        onFrame(seconds, world);
-        page.update(seconds, sky ? sky.env.day : 1);
-        sound?.update(seconds);
-        return true;
-      },
+      isPaused: () => isBehind() || isOver,
       render(seconds) {
         if (world.picture) world.picture.draw(seconds);
         else renderer.render(scene, camera);
@@ -520,6 +497,7 @@ export async function createWorld(options = {}) {
   world.dispose = () => {
     if (isOver) return;
     isOver = true;
+    world.loop?.dispose();
     for (const each of undo) each();
     for (const each of ['page', 'title', 'films', 'visitor', 'picture', 'sky', 'lamps', 'machines']) world[each]?.dispose?.();
     world.people?.crowds?.dispose?.();

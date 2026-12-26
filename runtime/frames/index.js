@@ -1,9 +1,11 @@
 /** The frame loop, and work shared out so that no frame waits: pacing, budgets, long work in steps, what is measured: what `roamwright` gives of them. @module */
 
+export { ARRIVAL_AWAY, defersFarShadow, defersSky, drawnInArrival, fitsQuarters, movesPeople } from './arrival-frames.js';
 export { createNextTask } from './next-task.js';
 export { atOnce, inBreaths, isWork, overFrames } from './in-steps.js';
 export { createSteadyFrames } from './steady-frames.js';
 export { createFrameLoop, runFramesWhile } from './frame-loop.js';
+export { createWorldLoop } from './world-loop.js';
 export { whenIdle } from './when-idle.js';
 export { createFramePacingMonitor } from './frame-pacing.js';
 export { createPerfWatch, formatLongFrameAttribution, formatLongFrameMessage } from './perf-watch.js';
