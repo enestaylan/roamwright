@@ -7,7 +7,7 @@ import { standingGround } from '../geometry/ground/standing-ground.js';
 import { batteredPlatform } from '../geometry/towns/battered-parts.js';
 import { blindMass } from '../geometry/towns/blind-parts.js';
 import { fallenDome } from '../geometry/towns/dome-parts.js';
-import { KIT_KEYS } from '../geometry/towns/house-kit-frame.js';
+import { KIT_KEYS } from '../geometry/towns/house-kit-palette.js';
 import { createHouseKit } from '../geometry/towns/house-kit.js';
 import { createLandmarks } from '../geometry/towns/landmarks.js';
 import { stairFlight } from '../geometry/towns/masonry-parts.js';
