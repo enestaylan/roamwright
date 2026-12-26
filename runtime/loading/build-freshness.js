@@ -4,6 +4,14 @@
  * without interrupting active exploration (renews immediately on the title screen, or on return
  * from a long background stay; notifies once otherwise). An open page of an old build whose parts have left the site is
  * offered the renewal at once. Worker-safe: host enters via parameters.
+ *
+ * ```js
+ * console.log(extractBuildId('https://haven.example/app-1a2b3c4d5e/main.js')); // '1a2b3c4d5e'
+ * console.log(extractBuildId('http://localhost:8000/src/main.js')); // null: a page under work is not watched
+ * ```
+ *
+ * @level page
+ * @need an open page that takes up a new build without disturbing the visitor
  * @module
  */
 

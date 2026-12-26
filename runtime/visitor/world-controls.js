@@ -2,7 +2,23 @@
  * Generic first-person world input bindings: touch virtual joystick + look drag + tap picking,
  * mouse drag + Pointer Lock with release cooldown + double-click escape, keyboard movement key
  * tracking with double-Space flight toggle, and press-and-hold vertical flight buttons.
+ *
+ * ```js
+ * const keys = new Set(), // what is pressed, read by whoever moves the visitor
+ *   controls = createWorldControls({
+ *     canvas,
+ *     keys,
+ *     pad: { x: 0, y: 0, up: 0, joyId: -1, lookId: -1 },
+ *     isPlaying: () => true,
+ *     look: (across, up) => console.log('turned by', across, up),
+ *     onTap: (x, y) => console.log('pressed at', x, y),
+ *   });
+ * controls.dispose();
+ * ```
+ *
  * Worker-safe: all DOM targets and browser hosts enter via parameters.
+ * @level page
+ * @need walking and looking by keys, mouse or thumb
  * @module
  */
 

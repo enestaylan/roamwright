@@ -295,24 +295,6 @@ player.x; // 4
 
 **Gives back:** `eye`, `view`, `halt`, `whereabouts`, `goBack`, `standBy`, `gaze`, `takeOver`.
 
-## A visitor who walks and flies, on a desk and on a phone
-
-`createWalkAndFly` of `motion/visitor/walk-and-fly.js`. Going about a world in the first person, ready made: the player (`motion/visitor/player.js`) and the bindings (`runtime/visitor/world-controls.js`) joined, on foot or on the wing. W A S D or the arrows go, the mouse looks, Shift goes faster, F or Space twice changes between flying and walking, Space jumps or rises, Q sinks, Esc or a double click frees the mouse; on a touch screen a stick comes up under the left thumb; one button takes off and rises, another sinks and, at the ground, lands. `createKeyGuide` tells these keys on the page.
-
-```js
-import { createSpaces } from 'roamwright/motion/solids/spaces.js';
-import { createWalkAndFly } from 'roamwright/motion/visitor/walk-and-fly.js';
-import { createKeyGuide } from 'roamwright/runtime/pages/key-guide.js';
-
-const spaces = createSpaces({ id: 'town', flyable: true, ground: (x, z) => 0, bound: 400 });
-const visitor = createWalkAndFly({ camera, canvas, spaces });
-createKeyGuide();
-visitor.begin();
-visitor.update(1 / 60); // once a frame, the seconds since the last
-```
-
-**Gives back:** `update` moves the visitor and the camera, once a frame; `begin` sets off from where the camera is, on the wing unless told `false`; `arrive` sets them down in flight before a place, facing it, over what stands in between; `where` is the visitor, or the camera while nobody goes about. **Ends:** `dispose()`. **Shown by:** [modern-town.js](../../examples/modern-town.js).
-
 ## A visitor who walks, swims, climbs steps and flies
 
 `createPlayer` of `motion/visitor/player.js`. First-person walking and flight over terrain, water and raised surfaces.
@@ -363,6 +345,19 @@ createCrowdSystem({ scene, camera, orderCrowdLook: createBodyOrders(workers).ord
 ```
 
 **Gives back:** The pool of `createPool`, whose `pooled()` says whether there are workers.
+
+## An address for each place, that the browser's Back and Forward follow
+
+`parseRoutePath` of `runtime/pages/url-router.js`. Browser URL address bar and history router for explorable worlds: normalises paths under a site base folder, consumes `?r=<path>` fallback redirects, parses slugged route segments, defers deep link arrival behind a settle window, keeps `history` and `document.title` synchronized with the active view, and handles browser Back/Forward navigation. Worker-safe: host objects enter via parameters.
+
+```js
+import { parseRoutePath } from 'roamwright/runtime/pages/url-router.js';
+
+const to = parseRoutePath('location/the-old-mill');
+console.log(to.kind, to.id, to.is('old-mill')); // 'location' 'the-old-mill' true
+```
+
+**Gives back:** `kind`, `raw`, `id`, `term`, `is`.
 
 ## An arrival behind the dark whose first view is spread over frames
 
@@ -766,6 +761,19 @@ const { ms, calls } = await bench(20); // 16.7 ms or less: sixty frames a second
 
 **Gives back:** - `bench(20)`: `ms`, what a frame costs (the script's work or the card's, whichever takes longer), `fps`, and the script's share `cpu`, split into `update` and `draw` (handing over the calls); `calls`, `tris`, and the size in pixels `px`. - `stageTimes()`: `whole` and `script`, and for each part what the frame gains without it, in milliseconds: they need not add up. - `perfTest({ w, h, pr, only })`: a row for each view whose name holds `only`, at that size of screen (1728 x 1117 at 2).
 
+## What a page holds in memory, on a phone that nothing can be attached to
+
+`estimateMemory` of `rendering/gpu/memory-estimate.js`. Reckons what a page holds in memory, on the page and on the graphics card, for a report from a phone that cannot be looked into.
+
+```js
+import { estimateMemory } from 'roamwright/rendering/gpu/memory-estimate.js';
+
+const { meshes, textures } = estimateMemory(scene); // bytes; a walk through the whole scene, so never inside a frame
+console.log(`${Math.round((meshes + textures) / 1e6)} MB on the card`);
+```
+
+**Gives back:** `script`, `meshes`, `textures`, `targets`.
+
 ## What an address of a world leads to, and where an old one leads now
 
 `createSiteAddresses` of `runtime/pages/site-addresses.js`. The addresses of a world's scenes, places and people, and what stands behind each: which space a page raises for an address, on which land a space stands, where the address of a room or a scene that is gone leads now, and whether an address names nothing. It reads the world's own lists as they are at that moment, so a part fetched later is found too. `createSitePages` holds one; a world that has no pages of its own can make it alone. Worker-safe.
@@ -786,6 +794,23 @@ addresses.unknownPlace('location/atlantis'); // true
 ```
 
 **Gives back:** The addresses.
+
+## Which parts of a frame cost what
+
+`leastFrame` of `rendering/measure/part-costs.js`. What each part of a drawn scene costs the frame: the frame is measured whole, then again with one part hidden at a time, and each part's figure is what the frame gains without it. The parts need not add up to the whole (what one hides, another may have covered), and a gain no larger than the smallest parts read is the measurement's own noise. For finding what to make cheaper before anything is thinned: the dearest part is seldom the one that looks busiest.
+
+```js
+import * as THREE from 'three';
+import { leastFrame, partCosts } from 'roamwright/rendering/measure/part-costs.js';
+
+const hill = new THREE.Mesh(geometry, material);
+hill.name = 'hill';
+scene.add(hill);
+const { whole, parts } = await partCosts(scene, leastFrame(async () => ({ ms: hill.visible ? 9 : 6 }))); // `ms` is a bench of the page's
+console.log(whole, parts[0].name, parts[0].gain); // 9 'hill' 3: what the frame gains without it
+```
+
+**Gives back:** Milliseconds.
 
 ## Work done on other threads, so that the picture never waits
 

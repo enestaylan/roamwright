@@ -505,6 +505,25 @@ const mill = { form: 'waterMill', x: 0, y: 0, z: 0, w: 7, d: 9, h: 5, rise: 3, r
 const { kits } = houses.housesFromSpecs([mill]); // its wheel to its right, over the stream
 ```
 
+## A wood of many trees, in few draws, each tree lighter as it is farther
+
+`createPackedWood` of `rendering/plants/packed-wood.js`. Packed instanced wood for stands without a land-wide cell LOD (`standTreeCells` in `plant-cells.js`): the trees are parted into light cells, no mesh to a cell, and the trees in view are packed into one dynamic instanced mesh to a form for the eye, the cells whose shade falls into view into meshes of shade alone, and those a planar mirror's water shows into a mesh of the mirror's own. For the eye each tree changes its form by its own distance, over a moment (`packed-forms.js`).
+
+```js
+import * as THREE from 'three';
+import { createPackedWood, updatePackedWoods } from 'roamwright/rendering/plants/packed-wood.js';
+
+const matrices = new Float32Array(3 * 16),
+  colours = new Float32Array(3 * 3).fill(1),
+  at = new THREE.Matrix4();
+for (let i = 0; i < 3; i++) at.makeTranslation(i * 9, 0, -20).toArray(matrices, i * 16);
+const grove = new THREE.Group();
+createPackedWood({ matrices, colours }, [geometry, geometry.clone()], { material, group: grove, cell: 60, reach: [40] });
+updatePackedWoods(grove, camera); // each frame, before it is drawn
+```
+
+**Gives back:** `eyeMeshes`, `lightMesh`, `shadeMeshes`, `mirrorMeshes`, `update`.
+
 ## An animal, a monster or a breed of my own that walks, grazes and fights
 
 `createCreature` of `rendering/animals/creature-figure.js`. A creature of any kind (geometry/animals/creature-names.js) as something to put in a scene: one call from its name to a figure that moves.

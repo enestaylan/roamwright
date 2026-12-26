@@ -2,6 +2,15 @@
  * The sheet of a whole world: painted ground under it, the lands that can be flown framed on it as one shape, routes, places'
  * marks with something to tap on each, the visitor, and the names, the weightiest first and each lesser kind from its own zoom.
  * What the marks and names are is the world's own: they are given as lists.
+ *
+ * ```js
+ * const row = { x: 310, y: 120, desc: 'Three days by boat.', go: 'farIsle' }, // of the world's atlas
+ *   mark = atlasMark(row, { name: 'The Far Isle', kind: 'Island' }, { glyph: 'cities', room: 6, reach: 11 });
+ * console.log(mark.at.go, mark.reach); // what a tap on it tells, and how near the tap must be
+ * ```
+ *
+ * @level page
+ * @need the sheet of a whole world, with its places to tap and the names in their order
  * @module
  */
 import { atOnce } from '../../runtime/frames/in-steps.js';

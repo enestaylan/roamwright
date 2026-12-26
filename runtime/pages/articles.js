@@ -1,8 +1,15 @@
 /**
  * The text of an article: its sections and paragraphs, the `[[links]]` in it, and the same as plain words. What a wiki does with it is in
  * runtime/wiki/.
- * @module
+ *
+ * ```js
+ * const [{ paras }] = parseArticle('It stands on [[The Downs|the downs]].');
+ * console.log(plainArticleParagraph(paras[0])); // 'It stands on the downs.'
+ * ```
+ *
  * @level page
+ * @need short articles written as plain text, with links and headings
+ * @module
  */
 
 /** Matches inline wiki links written as `[[Target]]` or `[[Target|Shown words]]`. */

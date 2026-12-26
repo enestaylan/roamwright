@@ -30,6 +30,9 @@ import { ROAD_WIDTH } from './world-land.js';
 import { PLACE_KINDS, createWorldMap } from '../maps/world-map.js';
 import { PAGE_PARTS, WORLD_PARTS } from './world-parts.js';
 
+/** The visitor goes about by the page: its keys, its mouse, and what a thumb holds on a touched screen. */
+export { createWalkAndFly } from '../../motion/visitor/walk-and-fly.js';
+
 /** What a place's row holds: its name and where it is; what kind it is (a kind of the map) and a line about it, if any. */
 export const PLACE_FIELDS = Object.freeze({
   name: 'text', // on the map and in the search

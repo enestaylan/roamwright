@@ -64,6 +64,5 @@ inside:
   - rendering/vehicles/street-beams.js
   - rendering/vehicles/street-traffic-view.js
   - rendering/vehicles/vehicle-fleet.js
-  - runtime/frames/frame-yield.js
   - runtime/workers/worker-imports.js
 past: []

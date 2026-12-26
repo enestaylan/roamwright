@@ -3,6 +3,16 @@
  * mobile browser cannot lock orientation, safe-area inset deduplication, visual-viewport virtual
  * keyboard adjustment, pinch/double-tap zoom suppression, scroll preservation across turns, and
  * fullscreen toggling. Worker-safe: all browser objects enter via parameters.
+ *
+ * ```js
+ * const view = { rot: false, width: 0, height: 0 }, // kept by the frame, read by whoever draws
+ *   stage = createStageFrame({ view, isTouch: true, onResize: () => console.log(view.width, view.height) });
+ * stage.fit(); // by itself too, whenever the window changes
+ * stage.dispose(); // when the world is taken off the page
+ * ```
+ *
+ * @level page
+ * @need a page that fits a phone held either way, and goes full screen
  * @module
  */
 

@@ -1,7 +1,17 @@
 /**
  * Non-repeating random spot picker and clear-ground stand-off viewpoint solver for world search.
+ *
+ * ```js
+ * const wall = (x, z, r) => Math.abs(z - 3) < r + 0.5,
+ *   spot = findStandSpot({ target: { x: 0, z: 0 }, ground: () => 0, minDist: 4, maxDist: 8, blocked: wall });
+ * console.log(spot.x, spot.z, spot.yaw); // dry, open, and turned to it
+ * const picker = createSpotPicker();
+ * console.log(picker.pick('boatman', 3).total); // 3: each once before one comes again
+ * ```
+ *
  * Worker-safe: imports nothing of Three.js, DOM, or WebGL.
  * @level page
+ * @need a clear place to stand before what was looked for
  * @module
  */
 

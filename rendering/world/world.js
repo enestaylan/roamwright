@@ -25,7 +25,6 @@ import { checkHomes, homeOutlines, nearestOnRoads, planHomes } from '../../geome
 import { addHouses } from '../../motion/solids/house-solids.js';
 import { createSpaces } from '../../motion/solids/spaces.js';
 import { checkPeople } from '../../motion/towns/people-rows.js';
-import { createWalkAndFly } from '../../motion/visitor/walk-and-fly.js';
 import { checkRows, checkWholeRows } from '../../runtime/kinds/check-rows.js';
 import { checkOptions, partOf } from '../../runtime/kinds/check-options.js';
 import { watchContextLost } from '../../runtime/device/context-lost.js';
@@ -43,7 +42,7 @@ import { standHomes } from './world-homes.js';
 import { LAMP_FIELDS, standWorldLamps } from './world-lamps.js';
 import { ROAD_FIELDS, createWorldLand } from './world-land.js';
 import { standWorldMachines } from './world-machines.js';
-import { PLACE_FIELDS, createWorldPage, layPageGround } from './world-page.js';
+import { PLACE_FIELDS, createWalkAndFly, createWorldPage, layPageGround } from './world-page.js';
 import { PAGE_PARTS, WORLD_PARTS, WORLD_WORDS } from './world-parts.js';
 import { standWorldPeople } from './world-people.js';
 import { createWorldPicture } from './world-picture.js';

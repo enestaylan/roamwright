@@ -1,5 +1,14 @@
 /**
  * Watches a world while somebody visits it and writes down when it stalled, for how long and what held it.
+ *
+ * ```js
+ * const watch = createPerfWatch({ noteLog: (kind, text) => console.log(kind, text) });
+ * console.log(formatLongFrameMessage(2, 340, 'paintMap 280 ms'));
+ * watch.stop?.();
+ * ```
+ *
+ * @level page
+ * @need a note of each time the world stood still, and what held it
  * @module
  */
 
