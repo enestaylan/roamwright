@@ -122,7 +122,8 @@ def main():
         if fingerprint:
             stamp.write_text(fingerprint + "\n")
         revision = run("git", "rev-parse", "--short", "HEAD", cwd=source) if (source / ".git").exists() else ""
-        print(f"Using {packed['id']} from {selection} {revision}: {wrote}")
+        version = json.loads((source / "package.json").read_text())["version"]
+        print(f"Using roamwright@{version} from {selection} {revision}: {wrote}")
 
 
 if __name__ == "__main__":
