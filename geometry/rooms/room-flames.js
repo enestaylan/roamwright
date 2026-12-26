@@ -61,8 +61,9 @@ export function createRoomFlames({ shapes: unitShapes = createUnitShapes(), addS
    * @param {number} x - Where it burns, in the room's frame (y its height, metres).
    * @param {number} size - Its glow's height, metres.
    * @param {number} power - Its light, in units of a small fire.
-   * @param {{ round?: boolean, tint?: number[], siteLight?: number, lift?: number, clear?: number, bed?: object }} [options] - A round globe
+   * @param {{ round?: boolean, tint?: number[], siteLight?: number, lift?: number, out?: number[], clear?: number, bed?: object }} [options] - A round globe
    * rather than a tall flame, its linear colour, an optional override for its live point-light strength, its light-site lift in metres (0.04 m),
+   * how far that light stands from the flame over the floor (`out`, `[x, z]` metres),
    * how far the lamp's own case reaches round it (`clear`, metres), which throws no shadow, and the bed of coals it stands on (`bed`,
    * `burningIn`): then it is a fire of several tongues seated on them, which the world's effects keep alight as they do a hearth's.
    */
@@ -87,7 +88,13 @@ export function createRoomFlames({ shapes: unitShapes = createUnitShapes(), addS
       const { wide: across, heap, under } = options.bed;
       return void addSite(fireOnCoals({ ...site, y: y - under, wide: across, heap, pool: false, lift: under + lift }));
     }
-    addSite({ ...site, type: 'light', lift, ...(options.clear && { clear: options.clear + lift }) });
+    addSite({
+      ...site,
+      type: 'light',
+      lift,
+      ...(options.out && { out: options.out }),
+      ...(options.clear && { clear: options.clear + lift }),
+    });
   }
 
   /**
@@ -108,15 +115,18 @@ export function createRoomFlames({ shapes: unitShapes = createUnitShapes(), addS
    * @param {number} [options.light] - Its light in units of a small fire, of each flame where it has several; `siteLight` as a light of the moving world, where that is another.
    * @param {number} [options.siteLight]
    * @param {number} [options.lift] - How far over the flame that light stands, metres.
+   * @param {number} [options.out] - How far before the flame it stands, metres, the way the thing faces: for a flame so near a wall that the light would burn
+   *   the wall out to white.
    * @param {number[]} [options.tint] - Its flame's linear colour.
    * @param {number} [options.flameSize] - Its flame's height, metres.
    * @param {import('../../runtime/kinds/kinds.js').KindList} [list] - The world's own list, where a page has more than one world.
    * @returns {object} The joints of its parts.
    */
-  function lamp(room, name, { lit, light, siteLight, lift, tint, flameSize, ...options } = {}, list) {
+  function lamp(room, name, { lit, light, siteLight, lift, out, tint, flameSize, ...options } = {}, list) {
     const { recipe, flame: own = PLAIN } = kindOf('thing', name, { builtIn: THINGS, list }),
       burns = lit ?? own.lit ?? true,
       glows = Object.values(recipe).some(({ part }) => 'lit' in part.takes),
+      { yaw = 0 } = options,
       shades = room.occluders.length,
       joints = furnish(room, name, { ...(glows && { lit: burns }), ...options }, list);
     if (!burns) return joints;
@@ -130,6 +140,7 @@ export function createRoomFlames({ shapes: unitShapes = createUnitShapes(), addS
         tint: tint ?? own.tint,
         siteLight: siteLight ?? light ?? own.siteLight,
         lift: lift ?? own.lift,
+        out: out && [Math.sin(yaw) * out, Math.cos(yaw) * out],
         clear,
         bed,
       });

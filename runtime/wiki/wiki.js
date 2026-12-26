@@ -54,6 +54,7 @@ import { WIKI_WORDS } from './wiki-words.js';
  * @param {(error: Error) => void} [options.onFail] Told of a fetch that failed. The page says so itself.
  * @param {(body: HTMLElement) => void} [options.onDraw] Told when the page is drawn: to fill in pictures that are made here.
  * @param {(draw: () => void) => void} [options.openPanel] For a wiki in a panel of the world's: opens the panel if it is shut, and draws.
+ * @param {() => void} [options.closePanel] The same one's: shuts that panel, when the reader presses ×. Without it a wiki in a `root` has no ×.
  * @param {() => void} [options.onClose] Told when its own sheet is shut.
  * @param {Partial<typeof import('../pages/page-theme.js').PAGE_THEME>} [options.theme] Its colours, typefaces and sizes.
  * @param {Partial<typeof WIKI_WORDS>} [options.words] Its words, in the world's language.
@@ -158,7 +159,10 @@ export class Wiki {
     this.element.classList.add('rw-wiki');
     this.element.innerHTML =
       `<div class="rw-page"><div class="rw-top"><h2>${escapeHtml(say.title)}</h2><p></p>` +
-      `<button type="button" class="rw-close" data-close aria-label="${escapeHtml(say.close)}">×</button></div>` +
+      (this._isSheet || this._options.closePanel
+        ? `<button type="button" class="rw-close" data-close aria-label="${escapeHtml(say.close)}">×</button>`
+        : '') +
+      `</div>` +
       `<nav class="rw-tabs" aria-label="${escapeHtml(say.kinds)}"></nav>` +
       `<div class="rw-find"><input type="search" placeholder="${escapeHtml(say.search)}" aria-label="${escapeHtml(say.search)}" autocomplete="off" spellcheck="false"></div>` +
       `<div class="rw-views" role="group" aria-label="${escapeHtml(say.lists)}"></div>` +
@@ -402,6 +406,7 @@ export class Wiki {
     else if ('back' in link.dataset) {
       if (!this._address || !this._address.back()) this.open('wiki/' + this._tab, { step: false });
     } else if (this._isSheet) this.close();
+    else this._options.closePanel();
   }
 
   /** Takes it out of the page. */

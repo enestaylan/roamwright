@@ -123,3 +123,14 @@ export function createRoomMaterials({
   }
   return materials;
 }
+
+/**
+ * The materials of a world's rooms, made the first time a room asks for them.
+ *
+ * @param {() => object} told Gives what `createRoomMaterials` takes; called once, when the world has its own materials.
+ * @returns {() => object} Gives the materials.
+ */
+export function roomMaterialsWhenAsked(told) {
+  let made = null;
+  return () => (made ??= createRoomMaterials(told()));
+}

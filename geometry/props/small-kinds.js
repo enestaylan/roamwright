@@ -4,6 +4,8 @@
  * @level whole
  * @module
  */
+import { spreadMap } from './map-parts.js';
+import { fireIrons, leaningLadder, lectern, proppedPlate, standingGlobe, tallySlate, wallPanel } from './chamber-parts.js';
 import { book, bookRow, openBook, papers, scroll } from './book-parts.js';
 import { chart } from './chart-part.js';
 import { boot } from './boot-part.js';
@@ -40,8 +42,16 @@ export const SMALL = {
   scroll: { title: 'Scroll', recipe: { scroll: { part: scroll } } },
   papers: { title: 'Papers', recipe: { papers: { part: papers } } },
   chart: { title: 'Sea chart', recipe: { chart: { part: chart } } },
+  mapSheet: { title: 'Map spread out', recipe: { map: { part: spreadMap } } },
   clayTablet: { title: 'Clay tablet', recipe: { tablet: { part: clayTablet } } },
   scribers: { title: 'Bundle of scribers', recipe: { bundle: { part: rodBundle } } },
+  ladder: { title: 'Ladder that leans', bars: false, recipe: { ladder: { part: leaningLadder } } },
+  globe: { title: 'Globe in its ring', recipe: { globe: { part: standingGlobe } } },
+  lectern: { title: 'Lectern', recipe: { desk: { part: lectern } } },
+  wallPanel: { title: 'Panelled wall', bars: false, recipe: { panel: { part: wallPanel } } },
+  slate: { title: 'Slate of tallies', bars: false, recipe: { slate: { part: tallySlate } } },
+  fireIrons: { title: 'Poker and tongs', bars: false, recipe: { irons: { part: fireIrons } } },
+  proppedPlate: { title: 'Plate on its edge', recipe: { plate: { part: proppedPlate } } },
   easel: {
     title: 'Easel with a painting',
     recipe: { easel: { part: easel }, board: { part: paintedBoard, on: 'easel.ledge' } },

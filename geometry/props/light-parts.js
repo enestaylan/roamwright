@@ -1,5 +1,6 @@
 /**
- * What lamps and lanterns are put together from: a bracket on a wall, a lantern's body, a basket for a fire and a wick. Splayed legs, chains, coals
+ * What lamps and lanterns are put together from: a bracket on a wall, a lantern's body, a basket for a fire and a wick; a globe that
+ * glows with no fire in it, and a ring of jets. Splayed legs, chains, coals
  * and torches are in `fire-parts.js`; bowls, shafts and cups are `vessel` (vessel-parts.js). What burns gives back the joint `flame`, where its fire is: `lamp` (geometry/rooms/room-flames.js) lights a room from there, and any other fire or light can stand on it.
  *
  * ```js
@@ -13,17 +14,19 @@
  * ```
  *
  * @level part
- * @need a bracket on a wall, a lantern, a fire basket, a wick, or a flame that stands still, for a lamp of my own
+ * @need a bracket on a wall, a lantern, a fire basket, a wick, a glowing globe, a ring of gas jets, or a flame that stands still, for a lamp of my own
  * @module
  */
 import { Matrix4 } from 'three';
 import { TAU } from '../../math/numbers/scalar.js';
 import { definePart, inFrame } from '../builder/assemble.js';
 import { C } from '../builder/primitives.js';
-import { standAt, within } from './craft.js';
+import { joinersBench, standAt, standing, within } from './craft.js';
 import { IRON, spokes } from './fire-parts.js';
 import { timber } from './timber.js';
-import { bentRod, turned } from './turned.js';
+import { bentRod, sidesFor, turned } from './turned.js';
+
+const JET_CUP = [[0, -0.02], [0.03, -0.01], [0.05, 0.05], [0.042, 0.05], [0, 0.02]]; // prettier-ignore
 
 const BASKET_SIDE = [
   [1, 1],
@@ -307,6 +310,90 @@ export const glowStone = definePart(
       ].map(([out, up]) => [out, up * high - sunk]);
     within(into, 'glow', own, builder => turned(builder, outline, { sides }, light));
     return { glow: standAt(own, [0, high / 2 - sunk, 0]) };
+  },
+);
+
+/** A globe of glass or crystal that shines all through, with no fire to be seen, hung or set by its cap at the joint. Joint: `flame`, its middle. */
+export const glowGlobe = definePart(
+  'glowGlobe',
+  {
+    wide: [0.3, 0.02, 6, 'm'],
+    cap: [0.4, 0, 1, 'times'], // how broad the metal it is held by is beside it
+    lit: [true],
+    glass: [0xffe3bc], // as it shines,
+    dull: [0x8a8478], // and when it is out
+    color: [0x9b7a3c], // its cap
+  },
+  (into, own) => {
+    const { wide, cap, lit, glass, dull, color, detail } = own,
+      radius = wide / 2,
+      steps = detail ? 8 : 14,
+      ball = Array.from({ length: steps + 1 }, (_, i) => {
+        const angle = (i / steps) * Math.PI;
+        return [Math.sin(angle) * radius, -radius * 1.06 - Math.cos(angle) * radius];
+      }),
+      sides = sidesFor(radius, detail);
+    within(into, lit ? 'glow' : 'clear', own, builder => turned(builder, ball, { sides }, C(lit ? glass : dull)));
+    if (cap)
+      within(
+        into,
+        'iron',
+        own,
+        builder =>
+        turned(builder, [[radius * cap, -wide * 0.14], [radius * cap, -wide * 0.06], [radius * cap * 0.4, 0], [0, 0.01]], { sides }, C(color)), // prettier-ignore
+      );
+    return { flame: { ...standAt(own, [0, -radius * 1.06, 0]), clear: radius } };
+  },
+);
+
+/**
+ * A ring of small jets of gas or oil on spokes round a hub, hung by its hub or set on a shaft. Its jets shine by themselves and one light stands for
+ * them all. Joints: `flame`, over its middle, and `hub`, where it hangs.
+ */
+export const jetRing = definePart(
+  'jetRing',
+  {
+    wide: [2.4, 0.2, 20, 'm'], // from jet to jet
+    jets: [12, 3, 60],
+    thick: [0.045, 0.01, 0.4, 'm'],
+    lit: [true],
+    glass: [0xffc070], // the colour of the jets
+    color: [0x9b7a3c],
+  },
+  (into, own) => {
+    const { wide, jets, thick, lit, glass, color, detail } = own,
+      radius = wide / 2,
+      hub = wide * 0.14,
+      sides = sidesFor(hub, detail),
+      ends = Array.from({ length: jets }, (_, i) => [Math.cos((i / jets) * TAU), Math.sin((i / jets) * TAU)]);
+    within(into, 'iron', own, builder => {
+      const { board } = joinersBench(builder, { ...own, wear: 0.1 }, color),
+        ringed = reach =>
+          ends.forEach(([x, z], i) => {
+            const [toX, toZ] = ends[(i + 1) % jets];
+            board([x * reach, 0, z * reach], [toX * reach, 0, toZ * reach], thick, thick * 0.7);
+          });
+      turned(builder, [[0, -thick * 2.4], [hub * 0.3, -thick * 2], [hub, -thick * 0.6], [hub, thick * 0.6], [hub * 0.3, thick * 1.6], [0, thick * 1.8]], { sides }, C(color)); // prettier-ignore
+      ringed(radius * 0.94);
+      for (const [x, z] of ends) {
+        board([x * hub * 0.8, 0, z * hub * 0.8], [x * radius * 0.95, 0, z * radius * 0.95], thick * 0.8, thick * 0.8);
+        within(builder, 'iron', { at: standing(x * radius, 0, z * radius) }, cup =>
+          turned(cup, JET_CUP, { sides: detail ? 6 : 10 }, C(color)),
+        );
+      }
+    });
+    if (lit)
+      within(into, 'glow', own, builder => {
+        for (const [x, z] of ends)
+          within(
+            builder,
+            'glow',
+            { at: standing(x * radius, 0.045, z * radius) },
+            jet =>
+            turned(jet, [[0, 0], [0.024, 0.03], [0.015, 0.075], [0, 0.12]], { sides: detail ? 5 : 7 }, C(glass)), // prettier-ignore
+          );
+      });
+    return { flame: standAt(own, [0, 0.1, 0]), hub: standAt(own, [0, thick * 1.8, 0]) };
   },
 );
 

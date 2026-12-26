@@ -32,7 +32,7 @@ const SKIRT = { h: 0.18, d: 0.03 }, // the skirting board's height and how far i
  * @param {object} [options]
  * @param {(i: number, j: number, salt: number) => number} [options.hash] - A hash in [0, 1) of two whole numbers and a salt, which
  * gives each board, tile, panel and beam its own tone (the world's seeded hash keeps its rooms as they were).
- * @returns {object} `boards`, `tiles`, `wallRun`, `wainscot`, `posts`, `beamedCeiling` and `plainCeiling`.
+ * @returns {object} `boards`, `tiles`, `wallRun`, `wainscot`, `posts`, `beamedCeiling`, `plainCeiling` and `cofferedCeiling`.
  */
 export function createRoomSurfaces({ hash = createHash() } = {}) {
   /**
@@ -296,6 +296,35 @@ export function createRoomSurfaces({ hash = createHash() } = {}) {
   }
 
   /**
+   * A plastered ceiling in shallow coffers over a rectangle, its field at `height`: ribs from side to side both ways.
+   *
+   * @param {object} room The room.
+   * @param {number} x0 The rectangle's west edge, metres in the room's frame; x1, z0, z1 its other edges.
+   * @param {number} height Its underside between the ribs.
+   * @param {object} [options]
+   * @param {number} [options.tone=0xd8ccb4] The field's sRGB hex.
+   * @param {number} [options.rib=0xcfc4ac] The ribs'.
+   * @param {number[]} [options.every=[2, 2.5]] Metres from rib to rib, along x and along z.
+   * @param {number} [options.wide=0.18] How broad a rib is; `deep`, 0.16, how far it hangs.
+   */
+  function cofferedCeiling(
+    room,
+    x0,
+    x1,
+    z0,
+    z1,
+    height,
+    { tone = CEILING_PLASTER, rib = 0xcfc4ac, every: [alongX, alongZ] = [2, 2.5], wide = 0.18, deep = 0.16 } = {},
+  ) {
+    const color = C(rib);
+    plainCeiling(room, x0, x1, z0, z1, height, tone);
+    for (let x = x0 + alongX; x < x1 - 0.5; x += alongX)
+      put(room.B.plaster, room, x, height - deep, (z0 + z1) / 2, wide, deep, z1 - z0, color);
+    for (let z = z0 + alongZ; z < z1 - 0.5; z += alongZ)
+      put(room.B.plaster, room, (x0 + x1) / 2, height - deep, z, x1 - x0, deep, wide, color);
+  }
+
+  /**
    * Dry-laid irregular stone slab facing on a wall (`wallFrame`), from `start` to `end` along it and `y0` to `y1` high: thin
    * slabs set proud of the wall plane with subtle tilt and uneven course heights, leaving wall `holes` clear.
    *
@@ -453,5 +482,18 @@ export function createRoomSurfaces({ hash = createHash() } = {}) {
       }
   }
 
-  return { boards, tiles, wallRun, wainscot, posts, beamedCeiling, plainCeiling, slabFacing, slabWall, wallLedge, wallTiles };
+  return {
+    boards,
+    tiles,
+    wallRun,
+    wainscot,
+    posts,
+    beamedCeiling,
+    plainCeiling,
+    cofferedCeiling,
+    slabFacing,
+    slabWall,
+    wallLedge,
+    wallTiles,
+  };
 }

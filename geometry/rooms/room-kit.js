@@ -19,6 +19,7 @@ import { bar, barRound, occludeRoom, onWall, panel, put, shape, startRoom, topRo
 import { createRoomHearth } from './room-hearth.js';
 import { createRoomHewn } from './room-hewn.js';
 import { createRoomOpenings } from './room-openings.js';
+import { createRoomShell } from './room-shell.js';
 import { createRoomStairs } from './room-stairs.js';
 import { createRoomSurfaces } from './room-surfaces.js';
 
@@ -32,15 +33,17 @@ import { createRoomSurfaces } from './room-surfaces.js';
  * world coordinates with the room's id as its `space` (as `createFlameSources` reads them).
  * @returns {object} Every builder of a room, flat: the frame (`startRoom`, `put`, `shape`, `panel`, `bar`, `barRound`,
  * `occludeRoom`, `topRoom`, `wallFrame`, `onWall`, `wallBox`, `turn`), its surfaces (`boards`, `tiles`, `wallRun`, `wainscot`, `posts`,
- * `beamedCeiling`, `plainCeiling`, `slabFacing`, `slabWall`, `wallLedge`, `wallTiles`), its openings' fills (`glazed`,
- * `doorLeaf`), its lights (`lamp`, `flame`, `candleLedge`, `hearth`, `plainHearth`), its
- * dome (`dome`, `ceilingRound`), stairs (`stairFlight`, `stairBalustrade`, `flightHeight`, `spiralStair`),
+ * `beamedCeiling`, `plainCeiling`, `cofferedCeiling`, `slabFacing`, `slabWall`, `wallLedge`, `wallTiles`), its openings' fills (`glazed`,
+ * `doorLeaf`), all of these at once from rows of data (`shell`), its lights (`lamp`, `flame`, `candleLedge`, `hearth`, `plainHearth`), its
+ * dome (`dome`, `ceilingRound`), stairs (`stairFlight`, `stairBalustrade`, `stairSkirt`, `levelRail`, `flightHeight`, `spiralStair`),
  * passages cut through rock (`hewnPassage`, `passageAt`), an arcade (`arcade`, `pointedArch`, `lattice`), and what people leave about them (`coverlet`, `cards`, `laidCrossbow`). Its
  * furniture is the engine's things by name: `furnish` of `furnish.js`.
  */
 export function createRoomKit({ shapes = createUnitShapes(), hash = createHash(), addSite = () => {} } = {}) {
   const surfaces = createRoomSurfaces({ hash }),
-    flames = createRoomFlames({ shapes, addSite });
+    flames = createRoomFlames({ shapes, addSite }),
+    openings = createRoomOpenings({ shapes, hash }),
+    hearths = createRoomHearth({ shapes, addSite, flame: flames.flame });
   return {
     startRoom,
     put,
@@ -55,9 +58,10 @@ export function createRoomKit({ shapes = createUnitShapes(), hash = createHash()
     wallBox,
     turn,
     ...surfaces,
-    ...createRoomOpenings({ shapes, hash }),
+    ...openings,
     ...flames,
-    ...createRoomHearth({ shapes, addSite, flame: flames.flame }),
+    ...hearths,
+    ...createRoomShell({ ...surfaces, ...openings, ...hearths, ...flames }),
     ...createRoomDome({ shapes, hash, tiles: surfaces.tiles }),
     ...createRoomStairs({ shapes, hash }),
     ...createRoomHewn({ hash }),

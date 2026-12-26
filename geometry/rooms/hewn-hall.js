@@ -17,10 +17,49 @@
  * @module
  */
 import { createHash, mulberry32 } from '../../math/numbers/random.js';
+import { clamp, sstep } from '../../math/numbers/scalar.js';
 import { columnRock, jointedEnds } from '../land/column-rock.js';
 import { C } from '../builder/primitives.js';
 
 const LOOKS = [0.4, 1.3, 2.2]; // metres before a face from where it may be seen, through a break in its neighbour too
+
+// A pointed vault: how high it stands `off` metres from the middle of a way `half` wide.
+const vault = (off, half, high) => high * (1 - 0.55 * clamp(off / half, 0, 1) ** 1.7);
+
+/**
+ * The shape of a vaulted hall with an aisle behind a row of piers on either side, and a lower way on at each end: how high it is open over every point,
+ * for `hewnHall`. It runs along z, its middle at x 0.
+ *
+ * @param {object} told
+ * @param {{ half: number, high: number, south: number, north: number }} told.hall Half its breadth between the piers, its crown, its ends.
+ * @param {{ half: number, high: number, middle: number, vault: number }} told.aisle How far out the aisles reach, their crown, where each one's middle is
+ *   and half its vault's breadth.
+ * @param {{ every: number, half: number, ribs: number }} told.piers From pier to pier, half a pier's breadth, and how far a rib hangs between two.
+ * @param {{ south?: object, north?: object }} [told.ways] A way out of an end: `{ half, high, end }`.
+ * @returns {{ openAt: (x: number, z: number) => number, piers: number[] }} The height, 0 in the rock; and where the piers stand along it.
+ */
+export function nave({ hall, aisle, piers: { every, half: thick, ribs }, ways: { south, north } = {} }) {
+  const nearestPier = z => (Math.round(z / every - 0.5) + 0.5) * every,
+    piers = [];
+  for (let z = nearestPier(hall.north + 3); z < hall.south; z += every) piers.push(z);
+  const inWay = (way, off, high) => (off < way.half ? Math.max(high, vault(off, way.half, way.high)) : high);
+  return {
+    piers,
+    openAt(x, z) {
+      const off = Math.abs(x);
+      let high = 0;
+      if (z < hall.south && z > hall.north) {
+        const toPier = Math.abs(z - nearestPier(z));
+        if (off < hall.half) high = vault(off, hall.half, hall.high - ribs * sstep(ribs, 0, toPier));
+        if (off < aisle.half) high = Math.max(high, vault(Math.abs(off - aisle.middle), aisle.vault, aisle.high));
+        if (Math.abs(off - hall.half) < thick && toPier < thick) return 0;
+      }
+      if (south && z >= hall.south - 2 && z < south.end) high = inWay(south, off, high);
+      if (north && z <= hall.north + 2 && z > north.end) high = inWay(north, off, high);
+      return high;
+    },
+  };
+}
 
 /**
  * Hews a hall into a room's rock.
