@@ -174,6 +174,7 @@ async function evalInPage(driver, { script, address = '', quality = 'high', dsf 
  * @param {number} [options.height=1117]
  * @param {Array<object>} options.views List of `{ n, p: [x,y,z], at: [x,y,z], t, g, go, wait }`.
  * @param {string} [options.hideSelector] Overlay selectors hidden before capture: the card and the keys, unless given.
+ * @param {object} [options.storage] What the page remembers of an earlier visit (`applyStorage`): a quality, a setting.
  */
 async function captureViews(
   driver,
