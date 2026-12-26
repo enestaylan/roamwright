@@ -138,6 +138,7 @@ export { MOUNTAIN_COVER, createMountainCover } from './mountain-cover.js';
 export { gradeTrailCells, gradedTrailHeight } from './trail-grade.js';
 export { WORN_TRAIL, wornTrailLine, wornTrailWidth } from './worn-trail.js';
 export { carvedOutcrop } from './carved-outcrop.js';
+export { columnBlock, columnDrum } from './column-drums.js';
 export { CAP_NUMBERS, columnRock, joinRocks, jointedEnds } from './column-rock.js';
 export { FOOT_SCREE, footScree } from './foot-scree.js';
 export { STONE_NUMBERS, brokenRock, brokenSize, restStones } from '../stones/broken-rock.js';

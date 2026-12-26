@@ -112,8 +112,7 @@ def main():
         stamp.unlink(missing_ok=True)
         pack = ("npm", "pack", "--ignore-scripts", "--json")
         if asks_for(source / "package.json") == asks_for(installed_pkg):
-            (packed,) = json.loads(run(*pack, "--dry-run", cwd=source))
-            files = {file["path"] for file in packed["files"]}
+            files = set(json.loads(run("node", Path(__file__).with_name("packed-files.mjs"), source, cwd=source)))
             wrote = f"{lay_over(source, files, installed_pkg.parent)} of its {len(files)} files are new"
         else:
             (packed,) = json.loads(run(*pack, "--pack-destination", scratch, cwd=source))
