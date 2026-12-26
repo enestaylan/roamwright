@@ -73,13 +73,21 @@ export { buildSnowDrift, iceBody, layIceBody } from './ice-block.js';
 export {
   buildBurstIceBlocks,
   buildFallenIceBlocks,
+  buildFlungIce,
   buildFrozenFigure,
   buildFrozenFigures,
   buildIceBlock,
   buildIceFoot,
   buildPressureRidgeBlocks,
   buildPuddleIce,
+  buildRadialSplits,
 } from './ice-shards.js';
+export { COMBER_RIBS, comber } from './comber.js';
+export { GLASS_CUT_TONES, glassCut } from './glass-cut.js';
+export { heapRocks, lineRocks } from './rock-heaps.js';
+export { SHINGLE, planShingle } from './shingle.js';
+export { tilledBed } from './tilled-bed.js';
+export { TRAIL_CUTTING, trailCuttings } from './trail-cuttings.js';
 export { ICE_CREVASSE_DEFAULTS, buildIceCrevasse, crevasseWallSkin } from './ice-crevasse.js';
 export {
   FREEZE_SHEET_DEFAULTS,

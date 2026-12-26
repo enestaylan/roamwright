@@ -176,4 +176,35 @@ function ringPoints(reach, { x = 0, z = 0, count = 48 } = {}) {
   });
 }
 
-export { along, course, lineAt, nearestOn, passage, pointOfRow, ringPoints, sideBySide, wayThrough };
+/**
+ * Places along both sides of a boat's outline, pointed at either end: stones set in the shape of a ship, the ribs of a hull, a bed of flowers.
+ * @param {{ long: number, wide: number, count: number }} o - Metres from point to point and across its middle, and how many places a side has.
+ * @returns {{ aside: number, ahead: number, side: number, share: number, turn: number }[]} Each place, `aside` and `ahead` of its middle; its side, 1 or
+ *   -1; how far along it lies, 0 to 1; and how far the outline has turned from the way ahead there, radians. The two points are not among them.
+ */
+function boatLine({ long, wide, count }) {
+  return [-1, 1].flatMap(side =>
+    Array.from({ length: count }, (_, i) => {
+      const share = (i + 1) / (count + 1);
+      return {
+        ...{ aside: side * 2 * wide * share * (1 - share), ahead: (share - 0.5) * long, side, share },
+        turn: Math.atan((side * 2 * wide * (1 - 2 * share)) / long),
+      };
+    }),
+  );
+}
+/**
+ * Places one after another along a spiral, as many metres from each to the next: tiles in a floor, the steps of a dance, a queue that winds in.
+ * @param {{ from: number, to: number, grows: number, step: number }} o - Metres from the middle to the first place, and to where it ends; how many it
+ *   goes out by for each radian; and from place to place.
+ * @returns {{ x: number, z: number, angle: number }[]} Each place, and the bearing it lies on from the middle, radians from -z towards +x.
+ */
+function spiralPoints({ from, to, grows, step }) {
+  const places = [];
+  for (let angle = 0, reach = from; reach <= to; reach = from + angle * grows) {
+    places.push({ x: reach * Math.sin(angle), z: -reach * Math.cos(angle), angle });
+    angle += step / reach;
+  }
+  return places;
+}
+export { along, boatLine, course, lineAt, nearestOn, passage, pointOfRow, ringPoints, sideBySide, spiralPoints, wayThrough };

@@ -66,6 +66,25 @@ wickerBody(into, { wide: 0.5, high: 0.4 });
 sherds(into, { at: standing(1.4, 0, 0), wide: 0.5, flung: 1.6, color: 0xa8623c });
 ```
 
+## A beach of small stones, a river's gravel bar
+
+`planShingle` of `geometry/land/shingle.js`. Shingle by the thousand: small dark stones lying flat on a shore in the band the water wets and the bank it heaps, thick where one comes ashore and thinner beyond, as the wash sorts them. One instanced draw for a whole beach. Worker-safe.
+
+```js
+import { mulberry32 } from 'roamwright';
+import { planShingle } from 'roamwright/geometry/land/shingle.js';
+
+const { count, matrices, colours } = planShingle({
+  area: [-10, -10, 10, 10],
+  ground: (x, z) => z * 0.1,
+  level: 0,
+  count: 2000,
+  random: mulberry32(8),
+});
+```
+
+**Gives back:** How many lie there, and each one's matrix and linear colour.
+
 ## A bear skin or a fur over a bed, a bench or a floor
 
 `peltGeometry` of `geometry/animals/pelt.js`. A beast's skin spread flat, its legs slit and lying out to either side: thick fur, darker along the back, short locks lying towards the rump. It hangs over the edges of what it lies on, and humps over those who sleep under it.
@@ -1720,6 +1739,17 @@ gangplank(into, { to: [0, 1.4, -3.3], wide: 0.8, cleats: 7 });
 boardSteps(into, { high: 0.75, steps: 3 });
 ```
 
+## A ploughed field or a kitchen garden close by, with its ridges
+
+`tilledBed` of `geometry/land/tilled-bed.js`. A tilled bed: low ridges side by side over a piece of ground, planted rows between bare earth, for a field, a garden or what is left of one. It stays to be seen where the plants on it are too small to draw. One surface, laid on the ground. Worker-safe.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { tilledBed } from 'roamwright/geometry/land/tilled-bed.js';
+
+tilledBed(new GeometryBuilder(), { x: 0, z: 0, wide: 30, deep: 20, ground: () => 0 });
+```
+
 ## A pool, a basin or a fountain's trough in a court or a garden
 
 `kerbedPool` of `geometry/towns/basin-parts.js`. Water kept in a court: a pool with its kerb of dressed stone and its floor of glazed tiles. The water is a sheet of its own, for the page's own material lies on it: the joint `water` says where and how large (`addStillPool`, rendering/towns/ruins-fittings.js). Worker-safe.
@@ -2427,6 +2457,21 @@ roundTower(into, { aside: 9, pair: true, wide: 5, high: 9, loops: 6 });
 stairFlight(into, { ahead: -9, long: 6, rise: 3, wide: 4, cheek: 0.5 }); // up to its back
 ```
 
+## A wall of obsidian or black glass in a cliff, with shapes that move inside it
+
+`glassCut` of `geometry/land/glass-cut.js`. A cut through a vein of black glass in a mountainside: one upright polished face, thirty paces or so long, under a broken crest, with a smoky sheet behind it, steps of native rock that go back into the mountain, and blurred figures that seem to stand within the glass. Obsidian, jet, a wall of frozen magma. The rocks heaped at its ends and along its crest are the world's own: the function gives back where they belong. Worker-safe.
+
+```js
+import { GeometryBuilder, mulberry32 } from 'roamwright';
+import { glassCut } from 'roamwright/geometry/land/glass-cut.js';
+
+const [glass, smoke, shades, rock] = [1, 2, 3, 4].map(() => new GeometryBuilder());
+const { point, crest } = glassCut({ glass, smoke, shades, rock }, { x: 0, z: 0, ground: 12, high: 9, random: mulberry32(3) });
+console.log(point(0, 0, crest(0.5))); // the lip over its middle
+```
+
+**Gives back:** `point` is the place so far behind the face, along it and up in the world; `crest` the height of its lip at a share of its length, 0 to 1; `half` half that length.
+
 ## A wall of sorcery or energy that stands up across a road or before an army
 
 `createEnergyBreakers` of `rendering/effects/energy-breakers.js`. Two walls of light that break against each other: a spell raised over a road, a power let loose along a front, a reactor's leak. Each is a curtain with an irregular crest, veined where it flickers and dark at its foot, and they run to and fro against one another, so that where they cross keeps changing. One material, two draws, nothing allocated while they run.
@@ -3108,6 +3153,25 @@ cut.mesh.position.set(0, 2.6, 0); // the middle of the crystal
 
 **Gives back:** `mesh`, `dispose`. **Ends:** `dispose()`.
 
+## Many dead or sleeping beasts over hilly ground
+
+`layBodies` of `rendering/props/fallen-bodies.js`. The dead of an old battlefield, or beasts asleep, as copies of one posed body: each lies as it fell, on its own bearing, tipped with the slope of the ground it lies on, no two of one size or shade. One draw for all that share a shape. (`strewFallen` of geometry/props/remains.js lays a field of bodies built one by one; a crowd that moves is another matter.)
+
+```js
+import { BoxGeometry, MeshLambertMaterial } from 'three';
+import { mulberry32 } from 'roamwright';
+import { layBodies } from 'roamwright/rendering/props/fallen-bodies.js';
+
+layBodies({
+  parent: scene,
+  geometry: new BoxGeometry(1, 0.5, 4), // a posed body, lying along z
+  material: new MeshLambertMaterial({ vertexColors: true }),
+  places: [[0, 0], [9, 4]],
+  ground: (x, z) => 0.1 * x,
+  random: mulberry32(4),
+});
+```
+
 ## Many things set out in a row, strewn, heaped or stacked
 
 `spread` of `geometry/props/spread.js`. Sets things out where there is room for them: in a row on a shelf, strewn over a table, heaped in a bowl, in courses in a hold.
@@ -3225,6 +3289,20 @@ const atlas = createTreeImpostorAtlas([new THREE.ConeGeometry(1.4, 6)]); // a ro
 ```
 
 **Gives back:** Baked impostor atlas `{ texture, speciesTexture, mipmaps, width, height, tileSize, headings, columns, rowsPerColumn, species, dispose }`.
+
+## Outcrops and fallen rock along the uphill side of a mountain road
+
+`trailCuttings` of `geometry/land/trail-cuttings.js`. Where rock stands out over a trail that is cut into a slope: along each length of it, on the side where the ground goes up steeply, the outcrops the frost has loosened, the largest highest up and the rest falling towards the foot. Plain numbers, for a world to stand its own rocks on. Worker-safe.
+
+```js
+import { mulberry32 } from 'roamwright';
+import { trailCuttings } from 'roamwright/geometry/land/trail-cuttings.js';
+
+const ground = x => Math.max(0, x) * 0.8; // it rises to the east
+for (const { x, z, size } of trailCuttings([[0, 0], [0, -60]], { ground, random: mulberry32(2) })) console.log(x, z, size);
+```
+
+**Gives back:** Each outcrop's place, how large it is, the bearing of the trail there, the side it stands on, its course from the top, and the length of the trail it belongs to.
 
 ## People with four arms, or six
 
