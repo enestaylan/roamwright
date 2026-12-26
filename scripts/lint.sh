@@ -34,7 +34,7 @@ if [ "${1:-}" = --files ]; then
   node scripts/readable.mjs $judged --counts scripts/readable-counts.yaml &
   names=$! failed=0
   # shellcheck disable=SC2086
-  [ -z "$sources" ] || npx --yes eslint@10.15.0 $sources || failed=1
+  [ -z "$sources" ] || node "$ENGINE_ROOT/scripts/tool-once.mjs" eslint@10.15.0 $sources || failed=1
   wait $names || failed=1
   exit $failed
 fi
@@ -82,5 +82,5 @@ ESLINT_TARGETS="${LINT_ESLINT_TARGETS:-index.js geometry math motion rendering r
 set --
 for target in $ESLINT_TARGETS; do set -- "$@" --in "$target"; done
 node "$ENGINE_ROOT/scripts/unjudged.mjs" --passed "${FORMAT_CACHE:-.prettier-cache/cache}.passed" --as eslint@10.15.0 --only js,mjs,cjs "$@" \
-  --with eslint.config.mjs --with "$ENGINE_ROOT/scripts/eslint-config.mjs" -- npx --yes eslint@10.15.0 --no-warn-ignored
+  --with eslint.config.mjs --with "$ENGINE_ROOT/scripts/eslint-config.mjs" -- node "$ENGINE_ROOT/scripts/tool-once.mjs" eslint@10.15.0 --no-warn-ignored
 echo "lint: ESLint found nothing"
