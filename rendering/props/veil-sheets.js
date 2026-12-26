@@ -3,7 +3,7 @@
  * dim way through its middle. Each sheet is a `createPortalVeil` with a place and a sway of its own.
  *
  * ```js
- * import { createVeilSheets } from 'roamwright/rendering/effects/veil-sheets.js';
+ * import { createVeilSheets } from 'roamwright/rendering/props/veil-sheets.js';
  *
  * const look = { width: 3, color: [0.78, 0.83, 0.92], deep: [0.16, 0.18, 0.24], glow: 0.5, turn: 0.9 },
  *   { group, update } = createVeilSheets([
@@ -19,7 +19,7 @@
  * @module
  */
 import { createMovingProp } from '../props/moving-prop.js';
-import { createPortalVeil } from './portal-veil.js';
+import { createPortalVeil } from '../effects/portal-veil.js';
 
 const APART = 7; // seconds one sheet's mist is on from the last's, so that no two swirl alike
 

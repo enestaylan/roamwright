@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { GeometryBuilder } from 'roamwright';
 import { catenaryCanvas, contactShadowPad, contactShadowSkirt } from 'roamwright/geometry/cloth/catenary-canvas.js';
-import { buildCardEmblem, CARD_SIGILS } from 'roamwright/geometry/rooms/card-emblem.js';
+import { buildCardEmblem, CARD_SIGILS } from 'roamwright/geometry/props/card-emblem.js';
 
 function assertOutwardWinding(parts, label) {
   const { position, normal } = parts;

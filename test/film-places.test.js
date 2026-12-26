@@ -12,7 +12,7 @@ import { createFallenHerd, onItsSide } from '../rendering/animals/fallen-herd.js
 import { createHeldFlames } from '../rendering/effects/held-flames.js';
 import { createDriftingThreads, createSlungThreads } from '../rendering/effects/loose-threads.js';
 import { createPortalVeil } from '../rendering/effects/portal-veil.js';
-import { createVeilSheets } from '../rendering/effects/veil-sheets.js';
+import { createVeilSheets } from '../rendering/props/veil-sheets.js';
 import { laidWhereShown } from '../rendering/land/laid-on-ground.js';
 import { thingsOnGround } from '../rendering/land/things-on-ground.js';
 import { createMovingProp } from '../rendering/props/moving-prop.js';

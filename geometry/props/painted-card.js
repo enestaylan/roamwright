@@ -1,6 +1,6 @@
 /**
  * Painted cards as things: one with its sign on it, lying or standing, and a pack with its backs up. The painting itself is `buildCardEmblem` of
- * `geometry/rooms/card-emblem.js`; here it is told in the words and the 0xrrggbb colours of a row of data.
+ * `geometry/props/card-emblem.js`; here it is told in the words and the 0xrrggbb colours of a row of data.
  *
  * ```js
  * import { GeometryBuilder } from 'roamwright';
@@ -18,7 +18,7 @@
 import { definePart, inFrame } from '../builder/assemble.js';
 import { C } from '../builder/primitives.js';
 import { mulberry32 } from '../../math/numbers/random.js';
-import { CARD_SIGILS, buildCardEmblem } from '../rooms/card-emblem.js';
+import { CARD_SIGILS, buildCardEmblem } from './card-emblem.js';
 import { builderOf } from './craft.js';
 import { flatPiece } from './timber.js';
 

@@ -220,6 +220,7 @@ export const eel = definePart(
     sway: [0.05, 0, 2, 'm'], // how far it bends to a side
     back: [0x272d22],
     belly: [0x6a6a50],
+    eye: [0x0c0d0a],
   },
   (into, own) => {
     const { long, thick, sway, detail } = own,
@@ -266,7 +267,7 @@ export const eel = definePart(
         }
       const eyes = at(0.035);
       for (const side of [-1, 1])
-        builder.add(SHAPES.sph, C(0x0c0d0a), TRS(eyes[0] + side * girth(0.035) * 0.82, eyes[1] + girth(0.035) * 0.45, eyes[2], thick * 0.13, thick * 0.13, thick * 0.13)); // prettier-ignore
+        builder.add(SHAPES.sph, C(own.eye), TRS(eyes[0] + side * girth(0.035) * 0.82, eyes[1] + girth(0.035) * 0.45, eyes[2], thick * 0.13, thick * 0.13, thick * 0.13)); // prettier-ignore
     });
     return {};
   },

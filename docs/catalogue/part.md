@@ -542,7 +542,7 @@ flicker(hearth, 3.2); // how bright it is just then
 
 ## A card of a fortune teller's or a gambler's pack, with a sign of my own on it
 
-`paintedCard` of `geometry/props/painted-card.js`. Painted cards as things: one with its sign on it, lying or standing, and a pack with its backs up. The painting itself is `buildCardEmblem` of `geometry/rooms/card-emblem.js`; here it is told in the words and the 0xrrggbb colours of a row of data.
+`paintedCard` of `geometry/props/painted-card.js`. Painted cards as things: one with its sign on it, lying or standing, and a pack with its backs up. The painting itself is `buildCardEmblem` of `geometry/props/card-emblem.js`; here it is told in the words and the 0xrrggbb colours of a row of data.
 
 ```js
 import { GeometryBuilder } from 'roamwright';

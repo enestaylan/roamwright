@@ -528,10 +528,10 @@ const made = await orderVehicles(pool, { names: ['taxi', 'bus'] });
 
 ## A wave of mist or magic that comes down a passage, or a gate of light adrift
 
-`createVeilSheets` of `rendering/effects/veil-sheets.js`. Several sheets of mist as one: a wave of raw power that fills a passage and curls over, sheets one behind the other to give it depth, or a gate adrift with a dim way through its middle. Each sheet is a `createPortalVeil` with a place and a sway of its own.
+`createVeilSheets` of `rendering/props/veil-sheets.js`. Several sheets of mist as one: a wave of raw power that fills a passage and curls over, sheets one behind the other to give it depth, or a gate adrift with a dim way through its middle. Each sheet is a `createPortalVeil` with a place and a sway of its own.
 
 ```js
-import { createVeilSheets } from 'roamwright/rendering/effects/veil-sheets.js';
+import { createVeilSheets } from 'roamwright/rendering/props/veil-sheets.js';
 
 const look = { width: 3, color: [0.78, 0.83, 0.92], deep: [0.16, 0.18, 0.24], glow: 0.5, turn: 0.9 },
   { group, update } = createVeilSheets([

@@ -118,7 +118,7 @@ A door that is slammed, pages that fly out of a book, the moon on a floor, an ow
 | A crowd of spiders or rats that bursts apart and is gone        | `createCrawlerScatter`                        | `rendering/animals/crawler-pack.js`   |
 | A bird that stoops, strikes and climbs away with what it caught | `createHuntingBird`                           | `rendering/animals/hunting-bird.js`   |
 | Threads or webs, slung and drawn taut, or adrift and cut        | `createSlungThreads`, `createDriftingThreads` | `rendering/effects/loose-threads.js`  |
-| A wave of mist that curls over, a gate adrift                   | `createVeilSheets`                            | `rendering/effects/veil-sheets.js`    |
+| A wave of mist that curls over, a gate adrift                   | `createVeilSheets`                            | `rendering/props/veil-sheets.js`      |
 | A cut-off head that still blinks                                | `createBlinkingHead`                          | `rendering/people/blinking-head.js`   |
 | Fire in the hand, of wood or of all colours (`hues`)            | `createHeldFlames`                            | `rendering/effects/held-flames.js`    |
 
