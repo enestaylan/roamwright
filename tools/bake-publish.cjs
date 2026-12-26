@@ -147,7 +147,7 @@ async function runBakePublishCheck(
               ready: window[d].loadTimes.ready,
               reads: window.gridReads,
               writes: window.gridWrites,
-              build: document.querySelector('script[type=module][src]').src.match(/app-([0-9a-f]+)/)[1],
+              build: window.worldBuild,
               prefs: keys.map(k => localStorage.getItem(prefix ? `${prefix}:${k}` : k)),
               space: window[d].space.id,
             }),

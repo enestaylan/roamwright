@@ -191,7 +191,7 @@ test('no install writes through a node_modules or .venv that links to another ch
     bin = join(scratch, 'bin'),
     engine = join(scratch, 'engine');
   for (const dir of [bin, engine, join(main, 'node_modules/three'), join(main, '.venv/bin')]) mkdirSync(dir, { recursive: true });
-  writeFileSync(join(engine, 'package.json'), '{"name":"roamwright"}');
+  writeFileSync(join(engine, 'package.json'), '{"name":"roamwright","version":"1.0.0"}');
   // as npm and uv do: what stands in the folder goes, through a link too
   const stub = (name, text) => writeFileSync(join(bin, name), `#!/bin/sh\n${text}`, { mode: 0o755 });
   stub(
@@ -250,6 +250,8 @@ test('partitionOptionalEngine keeps land imports ahead of lazy feature groups', 
     ['roamwright/geometry/towns/ruins-walls.js', 'optional-lazy-arrival'],
     ['roamwright/rendering/measure/perf-probe.js', 'optional-lazy-diagnostics'],
     ['roamwright/rendering/maps/world-map.js', 'optional-lazy-map'],
+    ['roamwright/rendering/maps/map-works.js', 'optional-lazy-map'],
+    ['roamwright/runtime/wiki/wiki.js', 'optional-lazy-pages'],
     ['roamwright/runtime/graph/graph-page.js', 'optional-lazy-graph'],
     ['roamwright/runtime/graph/ties-layout.js', 'optional-lazy-graph'],
     ['roamwright/rendering/measure/part-costs.js', 'optional-lazy-diagnostics'],
