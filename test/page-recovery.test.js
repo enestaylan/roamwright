@@ -159,3 +159,25 @@ test('build renewal works without storage and does not repeat a title reload', a
   await askOnTitle(notingHost());
   assert.deepEqual(reloads, ['https://example.com/world/?b=222222']);
 });
+
+test('a picture lost while the page is not shown is renewed only when it is shown again, and on the same level', () => {
+  const said = [],
+    host = hostWith(),
+    doc = Object.assign(eventTarget(), { hidden: true }),
+    canvas = eventTarget();
+  watchContextLost({
+    canvas,
+    getQuality: () => 'medium',
+    isInWorld: () => true,
+    keepOnce: () => said.push('lowered'),
+    keepFit: () => said.push('lowered'),
+    hasManualChoice: () => null,
+    onRenew: () => said.push('renewed'),
+    host: Object.assign(host, { document: doc }),
+  });
+  canvas.dispatch('webglcontextlost');
+  assert.deepEqual(said, []);
+  doc.hidden = false;
+  doc.dispatch('visibilitychange');
+  assert.deepEqual(said, ['renewed']);
+});
