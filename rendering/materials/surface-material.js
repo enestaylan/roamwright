@@ -124,6 +124,8 @@ function defaultSurfaceUniforms() {
  * @param {[number, number, number]} [config.wallNightSky=[0.1, 0.13, 0.2]] Linear RGB night sky tint for vertical walls.
  * @param {number} [config.roofNightAdaptation=0.82] Low-light desaturation factor on roofs at night.
  * @param {number} [config.leafGlow=0.45] Forward-scattering sun glow strength on foliage edges.
+ * @param {() => boolean} [config.farLeaves] Asked as a leaf material is made (no by default): whether a crown of leaf cards keeps its leaves however small it is drawn, for a world that shows its
+ *   trees in full far off; without it they thin out where a card is smaller than its picture.
  * @param {boolean} [config.lampWash=false] Enable city street-lamp map and ambient wash sampling on walls and figures.
  * @param {boolean} [config.shadowedTranslucency=true] Gate backlit sunlight by `sunShadow()` (`installFarShadowShader`).
  * @param {{ uniforms: Record<string, { value: unknown }>, enabled?: boolean | (() => boolean), minRoughness?: number, dropPointShadows?: boolean } | null} [config.matteLight=null]
@@ -153,6 +155,7 @@ export function createSurfaceMaterialFactory({
   wallNightSky = DEFAULT_WALL_NIGHT_SKY,
   roofNightAdaptation = DEFAULT_ROOF_NIGHT_ADAPTATION,
   leafGlow = DEFAULT_LEAF_GLOW,
+  farLeaves = () => false,
   lampWash = false,
   shadowedTranslucency = true,
   matteLight = null,
@@ -257,7 +260,7 @@ ${tileRoofColorGLSL({ scale: SCALE, gain: GAIN })}
 ${roofColorGLSL({ scale: SCALE, gain: GAIN })}
       }`;
     } else if (leaf) {
-      map = foliageColorGLSL({ scale: SCALE });
+      map = foliageColorGLSL({ scale: SCALE, farLeaves: farLeaves() });
     } else if (triPlain && options.planked) {
       map = `${OWN_COLOUR}\n${timberColor({ texture: 'uTex', gain: GAIN })}`;
     } else if (rock) {

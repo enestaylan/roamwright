@@ -27,6 +27,7 @@ import { createSpaces } from '../../motion/solids/spaces.js';
 import { createWalkAndFly } from '../../motion/visitor/walk-and-fly.js';
 import { partOf } from '../../runtime/kinds/check-options.js';
 import { watchContextLost } from '../../runtime/device/context-lost.js';
+import { openedByHand } from '../../runtime/device/quality-store.js';
 import { createWorldLoop } from '../../runtime/frames/world-loop.js';
 import { createLoadingBar } from '../../runtime/loading/loading-page.js';
 import { createTitlePage } from '../../runtime/loading/title-page.js';
@@ -309,13 +310,21 @@ export async function createWorld(options = {}) {
   function makePicture() {
     const { sky } = world;
     if (!sky || !makes.picture) return;
-    const picture = (world.picture = makes.picture({ renderer, scene, camera, fxScene, sky }));
+    const picture = (world.picture = makes.picture({
+      renderer,
+      scene,
+      camera,
+      fxScene,
+      sky,
+      whole: !!openedByHand(id, { storage: host }),
+    }));
     const quality = (world.quality = makes.quality({
       renderer,
       sky,
       picture,
       camera,
       name: id,
+      renew: () => host.location.reload(), // behind the page's own loading, and not in the middle of a picture
       resize(to) {
         share = to;
         fitPage();

@@ -61,6 +61,7 @@ const DAY_LUMINANCE = -2.6, // the mean logarithm of a street's luminance by day
  * @param {THREE.Scene} options.fxScene What is laid over the scene: smoke, dust, sparks.
  * @param {{ env: object, skyMask: object }} options.sky What `createWorldSky` gave.
  * @param {boolean} [options.light=false] Fewer and smaller passes, for a phone.
+ * @param {boolean} [options.whole=false] Every pass at the picture's own size, for the level that holds nothing back; over `light`.
  * @param {object} [options.grade] Over {@link WORLD_GRADE}.
  * @param {object} [options.bloom] Over {@link WORLD_BLOOM}.
  * @param {object} [options.post] More for `createPostProcessing`.
@@ -68,10 +69,21 @@ const DAY_LUMINANCE = -2.6, // the mean logarithm of a street's luminance by day
  *   `size(width, height, pixelRatio)`; `draw(seconds)`; `materials()`, for warming; `post`, whose `scale` is the share of the screen's
  *   side the scene is drawn at; `pipeline`, all that `createPostProcessing` gave; `dispose()`.
  */
-export function createWorldPicture({ renderer, scene, camera, fxScene, sky, light = false, grade = {}, bloom = {}, post: more = {} }) {
+export function createWorldPicture({
+  renderer,
+  scene,
+  camera,
+  fxScene,
+  sky,
+  light = false,
+  whole = false,
+  grade = {},
+  bloom = {},
+  post: more = {},
+}) {
   const { env, skyMask } = sky,
     canvasSmooth = !!renderer.getContext().getContextAttributes?.()?.antialias,
-    passes = light ? LIGHT_PASSES : { occlusionSmallDepth: true };
+    passes = whole ? { wholePasses: true, raySteps: 64 } : light ? LIGHT_PASSES : { occlusionSmallDepth: true };
   const page = { frame: 0, elapsed: 0 };
   let contact = 1.4;
   const pipeline = createPostProcessing({
