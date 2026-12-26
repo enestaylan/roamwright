@@ -399,7 +399,9 @@ if [ -n "$SITED" ] && [ -n "${RUNNER_SITE_BUILT:-}" ]; then
     echo "$NAME: ~/$RUNNER_SITE_BUILT on $HOST did not build this page: build it there first (remote-make.sh)" >&2
     exit 1
   }
-  ssh "$HOST" "cd ~/$RUNNER_SITE_BUILT && rm -rf ~/$WORK/serve/$SITE_SUBDIR &&
+  # The old one is moved aside first: a run that is just ending may still write in it, and a folder that is written in cannot be removed.
+  ssh "$HOST" "cd ~/$RUNNER_SITE_BUILT && old=\$HOME/$WORK_DIR/tmp/old-site-\$\$ &&
+    { [ ! -e ~/$WORK/serve/$SITE_SUBDIR ] || mv ~/$WORK/serve/$SITE_SUBDIR \"\$old\"; } && { rm -rf \"\$old\" 2>/dev/null || :; } &&
     PATH=\$HOME/${RUNNER_SITE_BUILT%/*}/bin:/opt/homebrew/bin:\$PATH node $SITE_SCRIPT index.html ~/$WORK/serve/$SITE_SUBDIR >/dev/null" || {
     release_stage
     echo "$NAME: the site could not be written there ($SITE_SCRIPT in ~/$RUNNER_SITE_BUILT)" >&2
