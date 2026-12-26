@@ -1,10 +1,15 @@
 // A room's shell told as rows, tiers of benches round a floor, what a fight leaves, and the things that stand about a study, a council and a tavern.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { Group, Mesh, MeshBasicMaterial } from 'three';
+import { barredGate } from '../geometry/rooms/barred-gate.js';
 import { furnish } from '../geometry/rooms/furnish.js';
+import { hallwayRooms, sideRoomShell } from '../geometry/rooms/hallway-rooms.js';
+import { nave } from '../geometry/rooms/hewn-hall.js';
 import { createRoomKit } from '../geometry/rooms/room-kit.js';
 import { ringTiers } from '../geometry/rooms/ring-tiers.js';
 import { barricade, soakedStains, splinters } from '../geometry/rooms/room-wreck.js';
+import { lampsCanGoOut } from '../rendering/rooms/lamps-out.js';
 
 const kit = createRoomKit(),
   start = () => kit.startRoom('hall', { x: 100, z: -50 }),
@@ -123,4 +128,65 @@ test('the study, the council and the tavern have their things, each on its foot'
   furnish(plain, 'mapSheet', {});
   furnish(washed, 'mapSheet', { walls: 3, blots: 12 });
   assert.ok(drawn(washed).cloth.length > drawn(plain).cloth.length);
+});
+
+test('a hall has its dais, its corbelled ceiling, its hearth and its barred gate from rows', () => {
+  const room = start(),
+    spring = 3.4;
+  kit.shell(room, {
+    high: 4,
+    look: { of: 'stone', tone: 0x7a766c },
+    walls: [
+      { from: [-4, -4], to: [4, -4], gaps: [{ at: 4, wide: 2.4, high: 4.2, fill: barredGate({ spring: 3, battered: 0.5 }) }], high: 6 },
+      { from: [4, 4], to: [-4, 4], pilasters: { at: [1, 7], wide: 0.5, deep: 0.2, of: 'stone', tone: 0x6a665c } },
+    ],
+    floors: [{ x: [-4, 4], z: [-4, 4], y: 0, trodden: [{ from: [-3, 0], to: [3, 0], broad: 0.5 }] }],
+    ceilings: [{ x: [-4, 4], z: [-4, 4], y: spring + 1, corbels: { courses: 3, step: 0.3, high: 0.5 } }],
+    platforms: [{ x: [-3, -1], z: [-1, 1], high: 0.4, of: 'polished', steps: { east: 1 } }],
+    hearth: { wall: 1, at: 4, wide: 1.4, mantel: [{ thing: 'candlestick', x: 0.4, burns: true }] },
+  });
+  const stone = reach(room, 'stone');
+  assert.ok(stone.high[1] >= spring + 1 + 3 * 0.5 && stone.high[1] < 7, `the cap lies over the last course: ${stone.high[1]}`);
+  assert.ok(Math.abs(reach(room, 'polished').high[1] - 0.4) < 0.02);
+  // the gate's leaves and its bar reach across the opening, up to the crown of its arch
+  assert.ok(reach(room, 'wood').high[1] > 4.05 && drawn(room).metal.length > 0);
+});
+
+test('a hallway has a room behind each door, the last ones closed by the building', () => {
+  const doors = [{ x: -3, side: -1 }, { x: 0, side: -1 }, { x: 3, side: -1 }, { x: 1, side: 1 }], // prettier-ignore
+    cells = hallwayRooms({ doors, half: [5, 1], high: 2.8 }),
+    north = cells.filter(cell => cell.side === -1);
+  assert.equal(cells.length, 4);
+  for (const cell of cells) assert.ok(cell.lo < cell.door.x && cell.hi > cell.door.x);
+  assert.ok(north[0].hi <= north[1].lo + 1e-9 && north[1].hi <= north[2].lo + 1e-9);
+  const room = start();
+  kit.shell(room, sideRoomShell(cells[0], { window: { wide: 0.6, high: 0.8, sill: 1.1, window: { panes: [2, 2] } } }));
+  assert.equal(room.windows.length, 1);
+});
+
+test('lamps go out with their lights and their glow, and are lit again', () => {
+  const flame = new MeshBasicMaterial(),
+    uniforms = { uLampGlow: { value: 1 } },
+    group = new Group().add(new Mesh(undefined, flame), new Mesh()),
+    sites = [{ space: 'cellar' }, { space: 'street' }],
+    space = lampsCanGoOut({ id: 'cellar', group, tick: () => (uniforms.uLampGlow.value = 1) }, { materials: { flame, uniforms }, sites });
+  space.setState('dark');
+  space.tick(0.1);
+  assert.deepEqual([space.stateNow(), sites.length, uniforms.uLampGlow.value], ['dark', 1, 0.05]);
+  assert.deepEqual(group.children.map(mesh => mesh.visible), [false, true]); // prettier-ignore
+  space.setState('lit');
+  assert.deepEqual([space.stateNow(), sites.length, group.children[0].visible], ['lit', 2, true]);
+});
+
+test('a nave is open between its piers and closed in the rock', () => {
+  const hall = { half: 7, high: 16, south: 12, north: -40 },
+    { openAt, piers } = nave({
+      hall,
+      aisle: { half: 11, high: 8, middle: 9, vault: 3 },
+      piers: { every: 9, half: 1.5, ribs: 1.5 },
+      ways: { south: { half: 3, high: 7, end: 20 } },
+    });
+  assert.equal(openAt(0, 0) > 14, true);
+  assert.equal(openAt(7, piers[1]), 0, 'a pier stands there');
+  assert.ok(openAt(9, 0) > 7 && openAt(12, 0) === 0 && openAt(0, 18) > 6 && openAt(0, -45) === 0);
 });
