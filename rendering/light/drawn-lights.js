@@ -10,7 +10,7 @@
  * wisps.step(7); // in every frame, the seconds since they first showed
  * ```
  *
- * @level part
+ * @level place
  * @need a swarm of lights that gathers from many places and goes out in one
  * @module
  */

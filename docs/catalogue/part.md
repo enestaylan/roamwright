@@ -3470,20 +3470,6 @@ sling(into, { at: slung.at, fits: slung });
 const { neck } = underBlanket(into, { at: slung.at, cloth: 0x6d6654 }); // where a head goes, its face up
 ```
 
-## A swarm of lights that gathers from many places and goes out in one
-
-`createDrawnLights` of `rendering/light/drawn-lights.js`. Lights drawn from many places into one: sparks, wisps or souls that hang in threads between where they came from and a middle, then twist together, shrink into it and go out. Several swarms, each a little later than the last, come as waves.
-
-```js
-import { createDrawnLights } from 'roamwright/rendering/light/drawn-lights.js';
-
-const pointScale = { value: 800 }; // pixels to a metre, one metre from the eye
-const wisps = createDrawnLights({ sites: [[20, 3, 0], [-14, -2, 9]], count: 900, color: 0xc0d892, pointScale, random: Math.random, parent: scene });
-wisps.step(7); // in every frame, the seconds since they first showed
-```
-
-**Gives back:** The swarm, and what sets it for a second.
-
 ## A swarm that settles, rises and follows in a film
 
 `createSwarmActing` of `motion/acting/swarm-acting.js`. A swarm of small fliers as one of a film's cast: one actor is the whole swarm (rendering/animals/swarm-actor.js), which goes where the actor is sent. It is on the wing, or, of a kind that settles, down on its places until it is sent or told to `fly`.
