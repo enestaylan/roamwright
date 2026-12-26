@@ -117,9 +117,15 @@ export { SCREE_STONE_FORMS, WORN_STONE_FOOT, WORN_STONE_FORMS, wornStone } from 
 export { cragRock, createCragLibrary, createRockShapes, fallenStone, flatQuad, jointed } from './strata-rocks.js';
 export { MESA_CAP, MESA_CLIFF, buildMesaCap, buildMesaCliff } from './strata-mesa.js';
 export { drowning } from './earth-drowning.js';
-export { fileRowDecks } from './earth-decks.js';
+export { fileRidgeDecks, fileRowDecks, topDeck } from './earth-decks.js';
+export { REEF, mottledEarth, reefTone, risenTone, wornTone } from './earth-tones.js';
+export { GORGE_FACE, gorgeWalls } from './blind-gorge.js';
+export { besideLine, heapedRidge, settleEnds, wanderingLine } from './heaped-ridges.js';
+export { bowlRows, domeRows, flatHillRows, liftedRows } from './round-earth.js';
+export { SLUMPED_RAMP, slumpedRampRows } from './slumped-ramp.js';
 export { EARTH_FORM, apronRows, bankRows, rampRows, ridgeRows } from './earth-rows.js';
 export { earthRowArrays, layEarthRows, layPosedRows } from './earth-forms.js';
+export { knollTopAt, levelOver, lobedOutline } from './lobed-outline.js';
 export { KNOLL, KNOLL_PROFILE, knollRings, layKnoll } from './knoll.js';
 export { GROUND_PATCH_DEFAULTS, GROUND_PATCH_KINDS, createGroundPatchData, drapeGroundPatch, scatterPatchBits } from './ground-drape.js';
 export { planStreamBanks } from './stream-banks.js';

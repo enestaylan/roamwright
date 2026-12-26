@@ -28,16 +28,18 @@ gardenBasin(into, { ahead: 24, wide: 6 });
 const { bowls } = fountainTiers(into, { ahead: 24 }); // a great fountain's middle, two bowls one over the other
 ```
 
-## A bank for a road, a dismantled causeway, the rim of a crater, a pit on ground that is not cut
+## A bank for a road, a dismantled causeway, the rim of a crater, what a blast has burned, a trench with its spoil, a pit on ground that is not cut
 
-`earthBank` of `geometry/towns/earthwork-parts.js`. Earth that was dug, blown up or heaped, as parts that lie on a land's own ground: the bank of an old road, whole or broken into lengths, the rim of a crater, and the dark mouth of a hole where the ground itself is not cut.
+`earthBank` of `geometry/towns/earthwork-parts.js`. Earth that was dug, blown up or heaped, as parts that lie on a land's own ground: the bank of an old road, whole or broken into lengths, the rim of a crater, the burned ground of a blast, a trench between the banks of its own spoil, and the dark mouth of a hole where the ground itself is not cut.
 
 ```js
-import { craterRim, earthBank, holeMouth } from 'roamwright/geometry/towns/earthwork-parts.js';
+import { blastPit, craterRim, dugTrench, earthBank, holeMouth } from 'roamwright/geometry/towns/earthwork-parts.js';
 
 earthBank(into, { line: [[0, 0], [60, 20], [140, 10]], runs: [5, 9], gaps: [3, 6], groundAt });
 craterRim(into, { wide: 7, groundAt });
+blastPit(into, { wide: 12, groundAt });
 holeMouth(into, { wide: 0.9, deep: 1.7, groundAt });
+dugTrench(into, { line: [[-8, 0], [8, 0]], wide: 1.6, spoil: 'right', groundAt });
 ```
 
 ## A bare foot, in any skin
@@ -63,6 +65,18 @@ import { GeometryBuilder } from 'roamwright';
 import { barkCanoe } from 'roamwright/geometry/props/bark-canoe.js';
 
 barkCanoe(new GeometryBuilder(), { long: 4.4, wide: 0.96, torn: [0.42] }); // along z, a hole in it
+```
+
+## A barrow, the crater of a blast, a pit that burned, a low hill with a flat top
+
+`domeRows` of `geometry/land/round-earth.js`. Earth heaped or dug round a middle, as rows of points (geometry/land/earth-forms.js lays them): a barrow, a hill with a level top, a bowl a blast has left, a patch of ground a little higher than the land's. Each follows the ground it lies on and goes under it at its edge.
+
+```js
+import { bowlRows, domeRows } from 'roamwright/geometry/land/round-earth.js';
+
+const ground = (x, z) => 0.05 * x;
+const barrow = domeRows({ x: 0, z: 0, wide: 9, height: 2.2, ground });
+const crater = bowlRows({ x: 20, z: 0, wide: 7, ground, rings: [[0.5, 0.1], [0.8, 0.5], [1, -0.2]] });
 ```
 
 ## A basket's cane, a handle, a cork, what floats in a bowl, or the sherds of a broken jar
@@ -364,6 +378,20 @@ const { group, rig } = createSaurianFigure({ build: THEROPOD, manner: SAURIAN_MA
 breatheBound(group, { ribs: rig.bones.chest, gives: [rig.bones.neck, rig.bones.head] }); // once it hangs as it hangs
 const { poseActor } = createFigurePose({ creatures: { captive: createBoundActing() } });
 ```
+
+## A box canyon, a dead-end ravine, the walls of a quarry on a land with a hollow in it
+
+`gorgeWalls` of `geometry/land/blind-gorge.js`. The walls of a ravine that ends blind: one face of bedded rock up one side, round its closed end and down the other, its top at the edge of the land it was cut in, and what has fallen from it banked along its foot. The land's own ground is its floor.
+
+```js
+import { createNoise, GeometryBuilder } from 'roamwright';
+import { gorgeWalls } from 'roamwright/geometry/land/blind-gorge.js';
+
+const rock = new GeometryBuilder(), ground = (x, z) => (Math.abs(x) < 10 && z > -60 ? 0 : 9);
+const { line, scree } = await gorgeWalls(rock, { line: [[0, 0], [2, -30], [0, -60]], apart: 8, ground, noise: createNoise(7).vnoise });
+```
+
+**Gives back:** Its floor's middle as laid, for what stands on it; and the rows of what has fallen, for the land's own earth.
 
 ## A box of boards with a lid and iron on it, whose lid is a shape of its own that opens
 
@@ -1480,6 +1508,38 @@ shape.within(0, 0, 0); // true: rock
 ```
 
 **Gives back:** `within(x, y, z)`, whether there is rock; `cover`, how many metres of it at least lie round a point; `axisAt(y, out)`; `bench(x, z)`; `gate` with where it is (`at`); the `hollows`; `sheared(x, y, z)`, how far a point is on a sheared face, and `under(x, y, z)`, how near under a hollow's mouth, both 0 to 1.
+
+## A flood that comes over a plain, a burst dam, a great wave running up a shore
+
+`createSurgeFront` of `rendering/water/surge-front.js`. The front of a flood running over a land: a wall of churned water with a ragged lip and a crest that breaks white, falling back to deep water behind it, which thins out over the last of the way to its sides and to where it came from. Laid anew for each moment, in place.
+
+```js
+import { Scene } from 'three';
+import { createSurgeFront } from 'roamwright/rendering/water/surge-front.js';
+
+const scene = new Scene(), front = createSurgeFront({ from: -120, to: 120, back: -200, ground: (x, z) => 0.02 * z });
+scene.add(front.mesh);
+front.at(-40, { clock: 1.5, high: 9 }); // its lip has come to z = -40
+```
+
+**Gives back:** `at` lays it with its lip at that z, `high` metres over the land, wavering with `clock`, seconds; the water behind the lip lies no higher than `top`, level, as it fills a basin. `fade` is how much of it one sees.
+
+## A flood that comes up over ramps and banks, a causeway a tide covers
+
+`createPosedEarth` of `rendering/land/posed-earth.js`. Forms of heaped earth that a rising water takes: ramps, a road's bank, ridges, each laid once from its rows and set for any level of the water, with the decks filed from them. A form is settled into the land as the water nears and dives into it at the water's edge (geometry/land/earth-drowning.js).
+
+```js
+import { MeshBasicMaterial, Group } from 'three';
+import { rampRows } from 'roamwright/geometry/land/earth-rows.js';
+import { createPosedEarth } from 'roamwright/rendering/land/posed-earth.js';
+
+const ground = x => Math.max(0, 8 - x * 0.2), group = new Group(), earth = createPosedEarth(ground);
+earth.take('ramp', [rampRows({ from: [0, 0], to: [40, 0], wide: [8, 14], level: [8.2, 0], ground })], () => [0.5, 0.4, 0.3]);
+earth.mesh({ ramp: new MeshBasicMaterial({ vertexColors: true }) }, group);
+earth.at(3); // the water stands three metres high
+```
+
+**Gives back:** `take`, `mesh`, `ridges`, `at`.
 
 ## A floor of patterned stone in a temple, a hall or a tomb, whole or damaged
 
@@ -3070,6 +3130,18 @@ import { standing } from 'roamwright/geometry/props/craft.js';
 armsFrame(into, { wide: 2.4, count: 6 });
 practicePost(into, { at: standing(4, 0, 0) });
 cuirass(into, { at: standing(2, 0, 0), straps: 2 }); // on its back, its straps loose
+```
+
+## A ramp of heaped earth down from a height, a landslide one can walk
+
+`slumpedRampRows` of `geometry/land/slumped-ramp.js`. A ramp of earth as slides and feet leave it: heaped over the ground it runs down, coming to its height from under the brow it leans on, its edges and its toe ragged where they slump into the bed.
+
+```js
+import { createNoise } from 'roamwright';
+import { slumpedRampRows } from 'roamwright/geometry/land/slumped-ramp.js';
+
+const ground = x => Math.max(0, 12 - x * 0.2);
+const rows = slumpedRampRows({ from: [0, 0], to: [70, 0], wide: [10, 24], level: [12, 0], ground, noise: createNoise(7).vnoise });
 ```
 
 ## A renderer, a scene and a camera to begin a world with
@@ -4788,6 +4860,23 @@ onFrame(seconds => surf.tick(seconds));
 
 **Gives back:** `tick` moves it on by so many seconds.
 
+## Broad or far things that cast a shadow at the high levels only
+
+`createCastSwitch` of `rendering/shadows/cast-switch.js`. Casters that go into the sun's shadow map only while the quality level lets them: broad earth and a far camp, which a slow graphics card should draw once and not again for the sun. A mesh follows the level as it changes; under a watched root so does what is hung there later.
+
+```js
+import { Group, Mesh } from 'three';
+import { createCastSwitch } from 'roamwright/rendering/shadows/cast-switch.js';
+
+let high = true;
+const switched = createCastSwitch({ casts: () => high }), hill = switched.mesh(new Mesh()), camp = switched.under(new Group());
+high = false;
+switched.changed(); // when the level has changed
+console.log(hill.castShadow); // false
+```
+
+**Gives back:** `mesh(mesh)` and `under(root)` give back what they were given; one under a root casts again as it was made to, one given by itself always.
+
 ## Broken pottery lying about, on a rubbish heap, a ruin or the floor of a kitchen
 
 `potsherd` of `geometry/props/potsherd.js`. A broken piece of a pot's wall, as a shape to strew by the hundred: curved as the pot was, its edges snapped, a thicker lip on one from its rim. It is as wide as one metre and lies on its back, its lowest point at the origin.
@@ -5793,6 +5882,26 @@ const { buildBody } = createFigureBuilder({ finish: parts => mixSkin(parts, 0xd8
 const swimmer = buildBody({ bare: 1, skin: 0x2f4a78 }, 3, 0);
 ```
 
+## Palms a flood takes, a wood a blast lays flat
+
+`createFallingTrees` of `rendering/plants/falling-trees.js`. A stand of trees that a wind, a flood or a blast takes: they wave the harder it blows, then go over one after another, the way it runs, each as long about it as its height makes it, and lie. A few shapes are shared by all of them.
+
+```js
+import { MeshStandardMaterial, Scene } from 'three';
+import { DATE_PALM, growPalm } from 'roamwright/geometry/plants/plant-palm.js';
+import { createFallingTrees } from 'roamwright/rendering/plants/falling-trees.js';
+
+const palms = createFallingTrees({
+  grown: [7, 9].map(height => ({ height, parts: growPalm(height, { ...DATE_PALM, height }).near })),
+  material: new MeshStandardMaterial({ vertexColors: true }),
+  places: Array.from({ length: 12 }, (_, k) => [k * 6, 0, (k % 3) * 4]),
+});
+new Scene().add(palms.group);
+palms.at(2.5, 1); // two and a half seconds after it struck
+```
+
+**Gives back:** `at` sets them `run` seconds after the strike (before it, less than 0), waving with `wind`, 0 to 1. They go down towards +z of the group.
+
 ## People who keep hours, and change places at once when the visitor turns the clock
 
 `createDailyClock` of `motion/crowds/daily-clock.js`. Who is out of doors at which hour, and whether the visitor has just turned the clock.
@@ -6463,6 +6572,20 @@ import { ridgeCanvas } from 'roamwright/geometry/props/tent-parts.js';
 ridgeCanvas(into, { wide: 1.6, long: 2.4, high: 1.3, eaves: 0.3, door: 1.05, canvas: 0xd8d2c0 }); // low and pale, for one
 ```
 
+## The colour of a bank, of a ramp worn by feet, of an old reef's rock
+
+`mottledEarth` of `geometry/land/earth-tones.js`. The colours of heaped earth and of weathered rock by place, as what lays them asks for them: linear RGB at a corner.
+
+```js
+import { createNoise } from 'roamwright';
+import { mottledEarth, reefTone, wornTone } from 'roamwright/geometry/land/earth-tones.js';
+
+const { vnoise: noise } = createNoise(7);
+const bank = mottledEarth(0xae9672, { noise, edges: [0, 3] }); // for layEarthRows, layPosedRows
+const ramp = wornTone({ earth: 0xd3bc94, worn: 0xa8916c, drift: 0xd2b688, across: 20, noise });
+const reef = reefTone({ level: 12, noise }); // for layKnoll
+```
+
 ## The colours of crops, stubble, gardens and groves for the ground and for what grows on it
 
 `createFieldPaint` of `geometry/land/land-paint-fields.js`. The colours of a land's worked ground, laid over the plain's: each parcel by its use with a cast of its own, and the canals between the parcels. A part of `land-painter.js`, for the ground of a dry land and of a green one alike; the ground's shader and the crops that stand on it take the same uses.
@@ -6935,6 +7058,20 @@ const rings = landEdgeRings({
 
 **Gives back:** The mesh, in two groups.
 
+## The ragged outline of a reef, a tel or a butte, by its bearing
+
+`lobedOutline` of `geometry/land/lobed-outline.js`. The outline of a rise that weather has eaten into: an oval, drawn out along a bearing and lobed by noise, with the heads and the bays of an old reef or a tel. For what asks for a radius by its bearing: `knollRings`, `buildMesaCliff`, `flatHillRows`.
+
+```js
+import { createNoise } from 'roamwright';
+import { lobedOutline } from 'roamwright/geometry/land/lobed-outline.js';
+
+const radius = lobedOutline({ x: 0, z: 0, wide: 30, stretch: 1.4, bearing: 0.3, noise: createNoise(7).vnoise });
+console.log(radius(0), radius(Math.PI / 2));
+```
+
+**Gives back:** Its radius at an angle, radians from +x towards +z.
+
 ## The record a land of my own notes down each place in, for its colours, its rain and its fields to read
 
 `createLandSite` of `geometry/land/land-site.js`. The record of the place a land is working out: what lies there and how much of it. A land's height function fills it as it goes (its waters, `land-waters.js`, its towns, `towns/land-town-ground.js`, its earthworks, and the land itself), and what comes after reads it: the colours and covers (`land-painter.js`), the rain's rule (`land-clearings.js`) and the worked fields (`land-farms.js`). There is one record, written over at every point, because a land asks a million of them.
@@ -7126,6 +7263,18 @@ import { brokenTiles } from 'roamwright/geometry/props/broken-tiles.js';
 
 const leaf = [[[-0.2, 0], [0.1, 0.12], [0.1, -0.12]]]; // corners in metres about the middle of its tile
 brokenTiles(new GeometryBuilder(), { across: 9, along: 11, figure: leaf, groundAt: (x, z) => 0.1 * z });
+```
+
+## The two sides of a gully, a riverbank, a low ridge beside a road, a line that is not ruled
+
+`besideLine` of `geometry/land/heaped-ridges.js`. Rises that earth or sand has been left in along a line, given as rows of points (geometry/land/earth-forms.js lays them): a line that wanders off the straight, a line drawn beside another, and a ridge that comes up out of the plain, rises and falls, and dies into it at both its ends.
+
+```js
+import { createNoise } from 'roamwright';
+import { besideLine, heapedRidge } from 'roamwright/geometry/land/heaped-ridges.js';
+
+const { vnoise } = createNoise(7), ground = () => 0, gully = [[0, 0], [60, 12], [140, 0]];
+const sides = [-1, 1].map(side => heapedRidge({ line: besideLine(gully, side * 14), ground, height: 3, base: 9, noise: vnoise, seed: 20 + side }));
 ```
 
 ## The wall round a round court or an arena, with bays and pilasters

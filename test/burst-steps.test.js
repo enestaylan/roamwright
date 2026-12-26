@@ -1,6 +1,7 @@
 // Bursts that go on through a film, marks along a line that lies aslant, and the entries of a people who share what they are.
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { easedMoves } from '../math/numbers/eased-keys.js';
 import { burstSteps, frontSteps } from '../runtime/films/burst-steps.js';
 import { castGroup, personOf } from '../runtime/films/cast-rows.js';
 import { turnedMarks } from '../runtime/films/turned-marks.js';
@@ -52,4 +53,11 @@ test('the people of one place share what they are, and are listed with what is t
     title: 'The ford',
     who: [['ann', 'She runs the mill.'], ['bob', 'He comes by.', 'Bob in winter']], // prettier-ignore
   });
+});
+
+test('what is told to go goes there in its time, and a later order breaks in on an earlier one', () => {
+  const at = easedMoves([[2, 1, 5], [4, 2, 2], [5, 1, 9]], 1); // prettier-ignore
+  assert.deepEqual([at(0), at(2.5), at(3.5)], [1, 3, 5]);
+  assert.equal(at(5), 3.5, 'half on its way when it is called back');
+  assert.equal(at(9), 9);
 });

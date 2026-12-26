@@ -12,6 +12,7 @@ import { GB } from '../../geometry/builder/builder.js';
 import { farFormMatrix, fitKitFarForm, placeFarForm } from '../../geometry/builder/far-forms.js';
 import { lieOnGround, lyingProp } from '../../geometry/land/ground-lie.js';
 import { TRS, stick } from '../../geometry/builder/primitives.js';
+import { standThings } from '../../geometry/props/things-on-set.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { movedWalker } from '../../motion/crowds/crowd-stander.js';
 import { addFireSites } from '../light/flame-sources.js';
@@ -247,6 +248,25 @@ export function createCampPart(options) {
     },
     whenRaised(step) {
       raising.push(step);
+    },
+    // Things from rows of data (geometry/props/things-on-set.js), in the spot frame, shown and hidden with the part's own meshes: a trench,
+    // a cairn, a table. `seed` is their own chance, `detail` how finely they are made, `meshKit(kit, group)` makes the kit's meshes where
+    // some of it is to be drawn in the land's own rock.
+    stand(rows, { detail = 1, seed = 1, meshKit = (kit, into, breathe) => (kitStaticPaced ?? kitStatic)(kit, into, breathe) } = {}) {
+      this.whenRaised(async (into, breathe) => {
+        const kit = kitNew(),
+          random = mulberry32(seed);
+        for (const row of rows) {
+          kitAt(
+            kit,
+            ...[at.x0, 0, at.z0, 0, false],
+            made => standThings({ Y: at.Y, build: make => make(made, random), block() {} }, [row], { detail }),
+            random,
+          );
+          await breathe?.();
+        }
+        await meshKit(kit, into, breathe);
+      });
     },
     // A fire at (x, z) of the spot frame: `far` the distance it is still seen from at night; `up` metres over the ground its
     // flames burn (a torch's head on its pole), `light` its own strength (`createFlameSources`) and `lift` its light's height over

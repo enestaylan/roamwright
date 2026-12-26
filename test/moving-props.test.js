@@ -6,6 +6,7 @@ import { createStageProps } from 'roamwright/geometry/props/stage-props.js';
 import { createGlowCloud } from 'roamwright/rendering/light/glow-cloud.js';
 import { createLightPatches, restless } from 'roamwright/rendering/light/light-patches.js';
 import { createMovingProp } from 'roamwright/rendering/props/moving-prop.js';
+import { createPosedProp } from 'roamwright/rendering/props/posed-prop.js';
 import { createScatteredLeaves } from 'roamwright/rendering/props/scattered-leaves.js';
 
 const material = new MeshBasicMaterial();
@@ -80,4 +81,27 @@ test('a glow gathers, and the light it sheds with it', () => {
   update(4);
   assert.ok(light.power > 8 && light.power < 11 && light.reach === 6);
   assert.equal(group.children[0].scale.x, 1.9);
+});
+
+test('a part goes to a named pose when it is told, in its own time, and back from wherever it is', () => {
+  const block = b => b.box(0, 0, 0, 1, 1, 1, [1, 1, 1]),
+    { parts, go, set, update } = createPosedProp(
+      [
+        { name: 'box', build: block, poses: { up: { y: 2 }, tipped: { y: 2, roll: 1 } }, takes: 1 },
+        { name: 'lid', build: block, at: [0, 1, 0], poses: { off: { x: 3 } }, takes: 1, arcs: 0.5 },
+      ],
+      { material },
+    );
+  go('up');
+  update(0.5);
+  assert.deepEqual([parts.box.position.y, parts.lid.position.x], [1, 0]);
+  go('rest', 'box');
+  update(2);
+  assert.equal(parts.box.position.y, 0);
+  go('off');
+  update(0.5);
+  assert.deepEqual([parts.lid.position.x, parts.lid.position.y], [1.5, 0.5], 'over, not through');
+  set('tipped', 'box');
+  assert.equal(parts.box.rotation.z, 1);
+  assert.throws(() => go('open'), /"open"/);
 });

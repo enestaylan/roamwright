@@ -9,3 +9,4 @@ export { standPlaceTrees } from './place-trees.js';
 export { createShadeTrees } from './plant-shade-trees.js';
 export { createTreading } from './treading.js';
 export { createRegrowth } from './regrowth.js';
+export { createFallingTrees } from './falling-trees.js';

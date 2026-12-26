@@ -48,6 +48,30 @@ function numbered(track) {
 }
 
 /**
+ * Stands one part of a prop in its group, in a frame of its own that it moves in.
+ *
+ * @param {Group} group
+ * @param {{ build: any, at?: number[], faces?: number }} part As {@link MovingPart} has them.
+ * @param {{ material?: object, shadow?: boolean, houses?: object }} [options] As `createMovingProp` takes them.
+ * @returns {Group} What moves.
+ */
+export function standPart(group, { build, at = [0, 0, 0], faces = 0 }, { material, shadow = true, houses } = {}) {
+  const builder = new GeometryBuilder(),
+    stand = new Group(),
+    part = new Group();
+  if (build.isObject3D) part.add(build);
+  else {
+    if (typeof build === 'function') build(builder);
+    else buildGroup(builder, build, { houses });
+    builder.mesh(material, part, shadow);
+  }
+  stand.position.set(...at);
+  stand.rotation.y = faces;
+  group.add(stand.add(part));
+  return part;
+}
+
+/**
  * A part of it.
  *
  * @typedef {object} MovingPart
@@ -78,20 +102,8 @@ function numbered(track) {
 export function createMovingProp(parts, { material, shadow = true, houses } = {}) {
   const group = new Group(),
     pose = new Float64Array(WAYS.length),
-    made = parts.map(({ build, at = [0, 0, 0], faces = 0, track, drops, sways, shown }) => {
-      const builder = new GeometryBuilder(),
-        stand = new Group(),
-        part = new Group();
-      if (build.isObject3D) part.add(build);
-      else {
-        if (typeof build === 'function') build(builder);
-        else buildGroup(builder, build, { houses });
-        builder.mesh(material, part, shadow);
-      }
-      stand.position.set(...at);
-      stand.rotation.y = faces;
-      stand.add(part);
-      group.add(stand);
+    made = parts.map(({ track, drops, sways, shown, ...made }) => {
+      const part = standPart(group, made, { material, shadow, houses });
       const { after = 0, to = 0, high = 1, from, springs } = drops ?? {},
         fall = drops && createTopple({ height: high, to: Math.abs(to), from, springs });
       return { part, rows: track && numbered(track), swings: swingsOf(sways), fall, after, way: Math.sign(to), shown };

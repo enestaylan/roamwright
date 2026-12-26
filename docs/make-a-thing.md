@@ -626,7 +626,7 @@ Its rows take `against` a wall or a place in the room, `along` it from 0 to 1, `
 | `geometry/props/hoop-tent.js`        | `hoopTent`: a round tent of hides, whole, burnt or fallen                                                                                      |
 | `geometry/props/plains-tents.js`     | `feltTent` (a yurt)                                                                                                                            |
 | `geometry/props/bark-canoe.js`       | `barkCanoe`: ashore, whole or stove in                                                                                                         |
-| `geometry/towns/earthwork-parts.js`  | `earthBank`, `craterRim`, `holeMouth`                                                                                                          |
+| `geometry/towns/earthwork-parts.js`  | `earthBank`, `craterRim`, `blastPit`, `dugTrench`, `holeMouth`                                                                                 |
 | `geometry/props/footing-parts.js`    | `wallFeet`, `wornPaving`                                                                                                                       |
 | `geometry/towns/ship-bones.js`       | `shipBones`                                                                                                                                    |
 | `geometry/props/boarding-parts.js`   | `gangplank`, `boardSteps`                                                                                                                      |
