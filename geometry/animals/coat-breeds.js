@@ -173,12 +173,12 @@ function wearCoat(colour, { rows, body }, seed) {
  * corners carry colours and not shares is left as it is.
  * @param {import('three').InstancedMesh} mesh
  * @param {number} i Which of its instances.
- * @param {import('three').Color} colour
+ * @param {import('three').Color} colour Left as it is: a beast drawn in several skins wears it in each, and a coat packed over a packed one shines white.
  * @param {string} [kind] A row of `COATS`.
  * @param {number} [seed]
  */
 function wearStill(mesh, i, colour, kind = 'ox', seed = i + 1) {
-  mesh.setColorAt(i, mesh.geometry.attributes.aRest ? wearCoat(colour, { rows: COATS[kind], body: null }, seed) : colour);
+  mesh.setColorAt(i, mesh.geometry.attributes.aRest ? wearCoat(colour.clone(), { rows: COATS[kind], body: null }, seed) : colour);
 }
 
 /**

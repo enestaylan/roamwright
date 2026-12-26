@@ -2,7 +2,20 @@
 // and cut, sheets of mist, and a prop with a clock or a cue of its own.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { BoxGeometry, BufferAttribute, Euler, Group, Mesh, MeshBasicMaterial, Object3D, PerspectiveCamera, Vector3 } from 'three';
+import {
+  BoxGeometry,
+  BufferAttribute,
+  Color,
+  Euler,
+  Group,
+  InstancedMesh,
+  Mesh,
+  MeshBasicMaterial,
+  Object3D,
+  PerspectiveCamera,
+  Vector3,
+} from 'three';
+import { wearStill } from '../geometry/animals/coat-breeds.js';
 import { GeometryBuilder } from '../geometry/builder/builder.js';
 import { boulderCave } from '../geometry/land/boulder-cave.js';
 import { createStageProps } from '../geometry/props/stage-props.js';
@@ -134,6 +147,18 @@ test('the dead of a herd lie on their sides on the ground, no two shades alike',
   herd.update();
   assert.ok(parent.children.length > 0);
   herd.dispose();
+});
+
+test('a still beast wears the same coat in each of its skins, whichever is put on it first', () => {
+  const chosen = new Color(0x674e3b),
+    worn = () => {
+      const mesh = new InstancedMesh(new BoxGeometry(), material, 1);
+      mesh.geometry.setAttribute('aRest', mesh.geometry.attributes.position);
+      wearStill(mesh, 0, chosen, 'bison', 3);
+      return [...mesh.instanceColor.array];
+    };
+  assert.deepEqual(worn(), worn());
+  assert.equal(chosen.getHex(), 0x674e3b, 'the colour chosen for it stays');
 });
 
 test('slung threads sag and are drawn taut; drifting ones are gone once they are cut', () => {
