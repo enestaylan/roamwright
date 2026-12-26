@@ -1,9 +1,10 @@
 // Verifies that built and published static artifacts are minified, shader-compacted, free of
 // unbundled bare imports or sourcemaps, and restricted to the world's allowed publish allowlist.
 import { createHash } from 'node:crypto';
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, extname, join, relative } from 'node:path';
 import * as three from 'three';
+import { missingParts } from './lasting-parts.mjs';
 import { walkFiles } from './module-graph.mjs';
 import { verifyAssetEncodings } from './precompress.mjs';
 import { assertPagesFound, PAGE_DATES } from './sitemap.mjs';
@@ -32,7 +33,8 @@ export function assertJsMinified(filePath, { parse, sourceType = 'module' }) {
   if (sourceType === 'module') {
     for (const node of ast.body) {
       const spec = node.source?.value;
-      if (typeof spec === 'string' && !spec.startsWith('./') && !spec.startsWith('../')) {
+      // `~…` is a word of the page's import map (lasting-parts.mjs)
+      if (typeof spec === 'string' && !/^(?:\.{1,2}\/|~)/.test(spec)) {
         throw new Error(`${filePath}: contains unbundled module import '${spec}'`);
       }
     }
@@ -142,6 +144,13 @@ export function verifyAppBuild(appDir, indexHtml, vendorDir, { parse, requiredEn
   }
 }
 
+/** The words of a page's import map, each with the file it stands for, under the site at `base`. */
+function wordsOfPage(file, base) {
+  const map = readFileSync(file, 'utf8').match(/<script type="importmap">([^<]*)<\/script>/)?.[1];
+  const words = Object.entries(map ? JSON.parse(map).imports : {});
+  return Object.fromEntries(words.map(([word, address]) => [word, address.replace(base, '')]));
+}
+
 /**
  * Verifies a publish-only site directory (and optional Vercel prebuilt output wrapper).
  *
@@ -186,18 +195,7 @@ export function verifyPublishedSite(siteRoot, { allowedSiteFile, siteSubdir, rev
 
   const sub = join(siteRoot, siteSubdir);
   const version = assertJsonCompact(join(sub, 'version.json'));
-  const currentAppDir = join(sub, `app-${version.build}`);
-  if (!existsSync(currentAppDir) || !statSync(currentAppDir).isDirectory()) {
-    throw new Error(`${siteRoot}: missing current app directory app-${version.build}`);
-  }
-
   assertJsonCompact(join(sub, 'manifest.webmanifest'));
-  const history = existsSync(join(sub, 'builds.json')) ? assertJsonCompact(join(sub, 'builds.json')).builds : [];
-  const retainedEngine = new Set(history.filter(build => build.hash !== version.build).flatMap(build => build.engineFiles ?? []));
-  const currentEngine = new Set(history.find(build => build.hash === version.build)?.engineFiles);
-  if (existsSync(join(currentAppDir, 'files.json'))) assertJsonCompact(join(currentAppDir, 'files.json'));
-
-  assertCssMinified(join(currentAppDir, 'app.css'));
   assertJsMinified(join(sub, 'sw.js'), { parse, sourceType: 'script' });
   const threeDir = `three-r${revision}/`;
   if (!version.three?.startsWith(threeDir) || !/^three-[0-9a-f]{16}\.min\.js$/.test(version.three.slice(threeDir.length))) {
@@ -206,20 +204,37 @@ export function verifyPublishedSite(siteRoot, { allowedSiteFile, siteSubdir, rev
   const currentThree = basename(version.three);
   assertThreeSubset(join(sub, version.three), parse);
   checkThreeReferences(join(sub, 'sw.js'), currentThree);
+
+  // The builds share their folders. Where the site keeps earlier ones, its list says which files are the current one's.
+  const history = existsSync(join(sub, 'builds.json')) ? assertJsonCompact(join(sub, 'builds.json')).builds : [];
+  const ofBuild = history.find(build => build.hash === version.build)?.files; // none: all there is
+  const there = new Set(allFiles.map(file => relative(sub, file).split('\\').join('/')));
+  for (const build of history)
+    for (const file of build.files ?? []) if (!there.has(file)) throw new Error(`${sub}: ${file} of the build ${build.hash} is not there`);
+  const own = new Set(ofBuild ?? there);
+  const scripts = new Map();
   for (const file of allFiles) {
     if (precompressed && file.endsWith('.br')) continue;
     if (file.endsWith('.html')) checkThreeReferences(file, currentThree);
-    if (file.startsWith(currentAppDir + '/') && file.endsWith('.js')) {
-      checkThreeReferences(file, currentThree);
-      assertJsMinified(file, { parse });
+    // Old tabs still need their parts, engine and vendor. What they share belongs to the current build too.
+    const path = relative(sub, file).split('\\').join('/');
+    if (/^(?:parts|roamwright)\//.test(path) && own.has(path)) {
+      if (path.endsWith('.css')) assertCssMinified(file);
+      else {
+        checkThreeReferences(file, currentThree);
+        assertJsMinified(file, { parse });
+        scripts.set(path, readFileSync(file, 'utf8'));
+      }
     }
-    // Old tabs still need their engine and vendor. Shared modules belong to the current build too.
-    const path = relative(sub, file);
-    if (path.startsWith('roamwright/') && (!retainedEngine.has(path) || currentEngine.has(path))) checkThreeReferences(file, currentThree);
-    if (/^three-r\d+\/three(?:\.module|-[0-9a-f]{16})\.min\.js$/.test(path) && path !== version.three) {
-      assertJsMinified(file, { parse });
+    if (/^three-r\d+\/three(?:\.module|-[0-9a-f]{16})\.min\.js$/.test(path)) {
+      if (path !== version.three) assertJsMinified(file, { parse });
+      else scripts.set(path, '');
     }
   }
+  if (![...scripts.keys()].some(path => path.startsWith('parts/main-')))
+    throw new Error(`${siteRoot}: missing the page's own script in parts/`);
+  const missing = missingParts(scripts, wordsOfPage(join(sub, 'index.html'), `/${siteSubdir}/`));
+  if (missing.length) throw new Error(`${siteRoot}: the build asks for what is not there: ${missing.slice(0, 5).join('; ')}`);
 
   const sitemap = readFileSync(join(sub, 'sitemap.xml'), 'utf8').trim();
   if (sitemap.includes('\n')) throw new Error(`${siteRoot}/${siteSubdir}/sitemap.xml: XML is not compacted`);
