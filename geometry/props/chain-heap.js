@@ -27,7 +27,7 @@ import { bentRod } from './turned.js';
 const BAR = [4, 3, 3],
   BENDS = [8, 6, 4];
 
-/** The heap. */
+/** Strands of links thrown down one over another, as broad and as high as they are told. */
 export const chainHeap = definePart(
   'chainHeap',
   {
