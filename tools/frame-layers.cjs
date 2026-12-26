@@ -73,4 +73,41 @@ async function measureFrameLayers(game, classify, bench = frames => game.bench(f
   }
 }
 
-module.exports = { measureFrameLayers };
+/**
+ * Tells to which family of things a draw of the eye belongs. Passed to a page as text; must remain self-contained. What no sign gives
+ * away stays a family of its own: an unnamed standard material can be of a wagon, a rock or a ship.
+ *
+ * @param {object} game The page contract, for its `quarters`.
+ * @param {Record<string, object>} [kitMaterials] The materials the world's houses and streets are built with.
+ * @returns {(object: object, material: object) => string} The family of a mesh drawn with a material.
+ */
+function eyeFamily(game, kitMaterials) {
+  const kit = new Set(Object.values(kitMaterials ?? {}));
+  const houses = new Set();
+  for (const quarter of game.quarters ?? []) quarter.group?.traverse(object => houses.add(object));
+  return (object, material) => {
+    const attributes = object.geometry?.attributes ?? {},
+      key = material.customProgramCacheKey(),
+      uniforms = material.uniforms ?? {};
+    if (object.name === 'ground' || attributes.road) return 'terrain and roads';
+    if (attributes.aBank || uniforms.uDeep) return 'water';
+    if (attributes.skinIndex || attributes.aCrowdRows || /crowd|herd/i.test(object.name)) return 'crowds and herds';
+    if (attributes.aLeaf || attributes.aImpostorPos || attributes.aPlant) return 'foliage and ground cover';
+    if (houses.has(object) || kit.has(material) || /surf:(wall|roof)/.test(key)) return 'buildings and street kit';
+    if (material.isShaderMaterial || material.isMeshBasicMaterial || key === 'swarm') return 'sky and effects';
+    return 'other props and surfaces';
+  };
+}
+
+/**
+ * The classifier of {@link measureFrameLayers} for a page whose houses are built with materials of the world's own.
+ *
+ * @param {string} kit Where the page holds them, by name: `'WORLD.materials'` for `window.WORLD.materials`.
+ * @returns {string} The text of a function that takes the page contract, for `classifyLayer`.
+ */
+const eyeFamiliesWith = kit => {
+  const held = ['window', ...kit.split('.')].reduce((path, key) => `${path}?.[${JSON.stringify(key)}]`);
+  return `game => (${eyeFamily})(game, ${held})`;
+};
+
+module.exports = { eyeFamiliesWith, eyeFamily, measureFrameLayers };

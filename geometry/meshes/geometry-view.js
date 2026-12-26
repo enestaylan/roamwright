@@ -1,6 +1,14 @@
 /**
  * Turn builder arrays into BufferGeometry, and share a source geometry's buffers under a view's own identity.
  * Kept apart from the larger coloured-part builder so disposal can also find a view's source.
+ *
+ * ```js
+ * const crate = new THREE.BoxGeometry(1, 1, 1),
+ *   shared = geometryView(crate); // its own identity, the same buffers on the card
+ * ```
+ *
+ * @level matter
+ * @need one geometry's buffers shared by several meshes, or arrays made on a worker turned into a geometry
  * @module
  */
 import * as THREE from 'three';

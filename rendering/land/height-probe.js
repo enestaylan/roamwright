@@ -1,6 +1,14 @@
 /**
  * Asks the graphics card how high the ground, or whatever stands on it, is under a square of the world, for things no height function
  * knows.
+ *
+ * ```js
+ * const probe = createHeightProbe(renderer, scene, { layer: 9, size: 32, above: 110, below: 10 }),
+ *   top = await probe.measure(0, 0, 0, 12);
+ * ```
+ *
+ * @level part
+ * @need how high whatever stands at a place reaches, read off the graphics card
  * @module
  */
 

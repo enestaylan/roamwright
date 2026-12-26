@@ -1,5 +1,13 @@
 /**
  * The map of a farmed land as the ground's shader reads it, a few bytes to a square: what grows there, where a path runs.
+ *
+ * ```js
+ * const map = new Uint8Array(4 * 64 * 64);
+ * softenFieldCoverage(map, 64, 64); // the fields' edges no longer step from square to square
+ * ```
+ *
+ * @level part
+ * @need what grows on each square of a wide farmland, in a byte or two
  * @module
  */
 

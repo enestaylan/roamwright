@@ -1,6 +1,15 @@
 /**
  * Rows of baked grids, cut out to be sent from a worker and put back in their place on the page. A grid is a typed array of `rows`
  * rows, with any number of values to a row (a height, three of a normal, four of a cover).
+ *
+ * ```js
+ * const heights = new Float32Array(65 * 65),
+ *   band = cutRows([heights], 65, 0, 8); // on the worker
+ * pasteRows([heights], 65, 0, band); // on the page
+ * ```
+ *
+ * @level matter
+ * @need rows of a grid baked on a worker and put back in their place
  * @module
  */
 

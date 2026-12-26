@@ -328,6 +328,17 @@ const part = createGraphParts({ graph, parts: { chip: node => `<em>${node.name}<
 document.body.innerHTML = part.card(graph.nodes[0]); // its name, "The Wren sails behind Far Lantern", and its neighbours as given
 ```
 
+## A line or two from an article beside a thing or on a door
+
+`openingWords` of `runtime/wiki/opening-words.js`. The first words of an article for a small space: the sign a visitor reads on coming into a room, a card on a map. One or two whole sentences, that name what they are of.
+
+```js
+import { openingWords } from 'roamwright/runtime/wiki/opening-words.js';
+
+openingWords('Inside the Mill', ['# History\n\nThe [[mill|Mill]] grinds the corn of four farms. It burned down once; the wheel is new.']);
+// 'The Mill grinds the corn of four farms. It burned down once; the wheel is new.'
+```
+
 ## A list of a world's places, found by name, each with a way there
 
 `createPlaceList` of `rendering/maps/map-list.js`. A map's list of places: a card for each, in groups under headings, with a way there and a way to its mark on the sheet, and a field that finds them by near spelling and half-typed words. `createWorldMap` holds one; it can stand in any panel of a page's own.
@@ -697,6 +708,33 @@ back.step();
 ```
 
 **Gives back:** `step` says whether anything went; `mouseFreed` is called each time the mouse is no longer taken.
+
+## Figures on the screen that cost the page nothing to draw
+
+`attachPerfBoxWorker` of `rendering/measure/perf-box-worker.js`. Draws the performance box on a worker, so that measuring costs the page as little as it can.
+
+```js
+import { attachPerfBoxWorker } from 'roamwright/rendering/measure/perf-box-worker.js';
+
+attachPerfBoxWorker({ port: self }); // the whole of the worker's module
+```
+
+## Going from one land to another, each a page of its own
+
+`createCrossing` of `runtime/visitor/crossing.js`. Going from a page that holds one land to a page that holds another. A world too large for one page is held a land at a time: leaving for another land loads the page afresh, and a note kept for the next page says which land to raise, what to do on arriving, and what the visitor brings with them. The note stays until the visitor has arrived: a page that the browser loads again meanwhile (a phone short of memory, a picture the graphics card dropped) goes on to the same place.
+
+```js
+import { createCrossing } from 'roamwright/runtime/visitor/crossing.js';
+
+const crossing = createCrossing({
+  key: 'crossing',
+  carry: () => ({ seen: 3 }),
+  whereabouts: () => ({ land: 'coast' }),
+  open: land => location.assign(`/${land}/`),
+});
+```
+
+**Gives back:** `hold(land, arrival)`: leaves the note for this same page, which raises the land itself, should it be loaded again. `take()`: the note left for this page, with `tried`, how many pages began with it before. `arrived()`: the visitor stands in the world, and the note goes. `recall(note)`: remembers where the visitor stood on the lands they left. `stoodOn(land)`: that spot, if they have been there on this visit.
 
 ## Loading: the visitor sees what is being made and how far it has come
 

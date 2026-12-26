@@ -10,6 +10,15 @@
  *   border's colour and going over to the land's mean colour further out.
  *
  * `terrain-extension.js` is a third layout: rings that grow by a factor, joined to a mesh's own border vertices.
+ *
+ * ```js
+ * const sheet = { x0: -1000, z0: -1000, size: 2000 },
+ *   grid = landEdgeGrid({ sheet, groundAt: (x, z) => 12 + 0.002 * x, sea: 0 });
+ * landEdgeHeightAt(grid, 1600, 0); // the height of what is seen out there
+ * ```
+ *
+ * @level part
+ * @need country past a land's own sheet, so that no horizon is empty
  * @module
  */
 

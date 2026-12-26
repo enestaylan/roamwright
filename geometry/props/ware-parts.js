@@ -22,7 +22,7 @@ import { TAU } from '../../math/numbers/scalar.js';
 import { definePart } from '../builder/assemble.js';
 import { C, TRS } from '../builder/primitives.js';
 import { sampleSurface } from '../shapes/sampled-surface.js';
-import { standAt, within } from './craft.js';
+import { standAt, underOf, within } from './craft.js';
 import { bentRod, hollow, plainer, radiusAt, sidesFor, turned } from './turned.js';
 import { writeShared } from './shared-corners.js';
 import { vesselJoints } from './vessel-parts.js';
@@ -320,12 +320,14 @@ export const sherds = definePart(
     color: [0x9a6a47],
     spilled: [0x3a2c20],
     vary: [0.16, 0, 1],
+    groundAt: [null], // the ground's height by place, `(x, z) => y`, in the frame the whole is built in: `at` counts for it. Level if not said
   },
   (into, own) => {
     const { wide, left, count, flung, stain, vary, detail } = own,
       chance = mulberry32(own.seed),
       clay = C(own.color),
       half = wide / 2,
+      under = underOf(own),
       tone = () => dim(clay, 1 + (chance() - 0.5) * 2 * vary),
       // a piece of a round wall, `span` of its girth and so high, its outer face up; the inner is darker
       piece = (builder, at, span, high, around, up) => {
@@ -350,13 +352,14 @@ export const sherds = definePart(
       if (stain) {
         const sides = detail ? 9 : 16,
           soaked = C(own.spilled),
+          onEarth = (x, z) => [x, 0.004 + under(x, z), z],
           edge = k => {
             const angle = (k / sides) * TAU,
               reach = (stain / 2) * (0.72 + 0.28 * Math.sin(angle * 2 + own.seed) * Math.cos(angle * 3 + own.seed * 1.7));
-            return [Math.sin(angle) * reach, 0.004, Math.cos(angle) * reach * 0.8];
+            return onEarth(Math.sin(angle) * reach, Math.cos(angle) * reach * 0.8);
           };
         for (let k = 0; k < sides; k++)
-          for (const point of [[0, 0.004, 0], edge(k), edge(k + 1)]) builder.raw(...point, 0, 1, 0, ...soaked);
+          for (const point of [onEarth(0, 0), edge(k), edge(k + 1)]) builder.raw(...point, 0, 1, 0, ...soaked);
       }
       if (left) {
         // what still stands is ragged along its break
@@ -382,16 +385,11 @@ export const sherds = definePart(
         const angle = chance() * TAU,
           away = half * (left ? 1 : 0) + Math.sqrt(chance()) * (flung / 2 - half),
           size = 0.5 + 0.7 * chance(),
-          under = chance() < 0.35 ? Math.PI : 0, // some lie with the hollow up
-          span = 0.7 * size;
-        piece(
-          builder,
-          TRS(Math.sin(angle) * away, under ? (1 - Math.cos(span / 2)) * half + 0.008 : 0.008, Math.cos(angle) * away, 1, 1, 1, chance() * TAU, under).clone(), // prettier-ignore
-          span,
-          wide * 0.5 * size,
-          detail ? 2 : 4,
-          detail ? 1 : 3,
-        );
+          over = chance() < 0.35 ? Math.PI : 0, // some lie with the hollow up
+          span = 0.7 * size,
+          [x, z] = [Math.sin(angle) * away, Math.cos(angle) * away],
+          lies = 0.008 + under(x, z) + (over ? (1 - Math.cos(span / 2)) * half : 0);
+        piece(builder, TRS(x, lies, z, 1, 1, 1, chance() * TAU, over).clone(), span, wide * 0.5 * size, detail ? 2 : 4, detail ? 1 : 3);
       }
     });
     return { foot: standAt(own, [0, 0.008, 0], wide * 0.6, wide * 0.6) };

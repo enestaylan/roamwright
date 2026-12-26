@@ -326,6 +326,8 @@ function buildBody(kit, look, seed, lod) {
  * A man who is `bare` to the waist shows the muscles of his chest, belly, back and arms (body-muscles.js): a middling man's, or as
  * much of them as his `proportions` name by `muscle`.
  * A look's `scar`, `wound` and its person's `scars` lie where they are seen on the person, +x their left, whichever their hand is.
+ * `armBands` are bands of metal or hide round the arms of a near body, `{ left, right }`, each `{ heights, width, colour }`: their heights (figure units from the
+ * shoulder, so below 0) and how wide each is; `fingerRings` the rings on the first bones of the fingers, `{ left: { 1: 0xc8c4b8 } }`, by hand and finger, 0 the first.
  * A look with bodyFur grows a fine coat over its exposed trunk and limbs, leaving the face, hands and soles bare.
  * Optional anatomy on a look: `limbFolds` gives the signed forward bend, in figure metres,
  * halfway down each forearm and shin (left, right). Endpoints keep their solved hand and foot placements.
@@ -357,13 +359,9 @@ function buildBody(kit, look, seed, lod) {
  *   look's `item` names is one of the engine's tools (props/tool-kinds.js) or one this world has told of, what its `wears` names a garment
  *   (garment-kinds.js), and its `garb` a kind of clothes (clothes-of.js). Default the page's list.
  * @param {function(object): void} [kit.worn] - Builds what a look wears of the world's own before the arms, from the figure
- *   being built (`fig.body`, `fig.L`, `fig.lod`; figure-gear.js's part and carried-tools.js's aimedFrame help).
+ *   being built (`fig.body`, `fig.L`, `fig.lod`; figure-gear.js's part and builder/aimed-frame.js's aimedFrame help).
  * @param {function(object, object): void} [kit.finish] - A last touch to the built arrays (GB.parts) of a look, before its
  *   skin is shared between its bones: colours along a grain, say.
- * @param {function(object, number): ?{heights: number[], width: number, colour: number[]}} [kit.armBands] - Bands round an arm
- *   (side -1 the left, +1 the right) on a near body: at these heights down the arm (figure units from the shoulder), this wide.
- * @param {function(object, number, number): ?number[]} [kit.fingerBand] - The colour of a ring on a finger's first bone (side,
- *   then the finger, 0 the first), or nothing.
  * @param {function(object, object): void} [kit.bareSkull] - Builds what a skull look (`skull`) with no hair wears on its head,
  *   from the figure and its head (figure-headwear.js's boneHelm, say).
  * @param {Function} [kit.putParts] - `putParts` of person-parts.js, for a world whose looks or peoples have `parts` or `shoulders` of their own: the makers of persons,

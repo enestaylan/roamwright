@@ -2,6 +2,13 @@
  * Where everything stands in the world, worked out once a frame and only for what moved Update world transforms once before rendering
  * multiple passes. Compose a local matrix when its transform changes, then propagate changes through descendants. Reparenting also
  * invalidates the world transform. For manually managed matrices, set matrixWorldNeedsUpdate after editing the matrix directly.
+ *
+ * ```js
+ * trackWorldMatrices(scene);
+ * ```
+ *
+ * @level matter
+ * @need thousands of still things whose places are worked out once
  * @module
  */
 

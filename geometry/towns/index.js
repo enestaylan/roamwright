@@ -2,6 +2,7 @@
 
 export { cityRingArrays, cityRingGeometry, createCityRing } from './city-ring.js';
 export { riverWalls } from './river-walls.js';
+export { createTownFray, TOWN_FRAY } from './town-fray.js';
 export { createTownGround } from './land-town-ground.js';
 export { CLEFT_SHAPE, createCleft } from './cleft-plan.js';
 export { buildCleftHarbour, cleftNet, CLEFT_HARBOUR_DEFAULTS } from './cleft-harbour.js';
@@ -89,7 +90,7 @@ export { createCourtyardInn } from './town-courtyard-inn.js';
 export { createTownPalace } from './town-palace.js';
 export { createTownTemple, templeFacing } from './town-temple.js';
 export { AMPHITHEATRE_DEFAULTS, buildAmphitheatre } from './amphitheatre.js';
-export { MINARET, minaretParts, partsAt, SPIRE_TOWER, spireCap, spireTower, towerParts } from './town-minaret.js';
+export { layFarTower, MINARET, minaretParts, partsAt, SPIRE_TOWER, spireCap, spireTower, towerParts } from './town-minaret.js';
 export { createKitTowers } from './house-kit-towers.js';
 export {
   DRESS_LAYOUT,

@@ -12,6 +12,17 @@
  * so each is one program compiled once; variants of one sheet share the same uniform objects, so the maps they read are on
  * the card once. The ground's regional variants, compiled from its own program by defines, and patches laid into it after it is
  * made are `rendering/materials/land-variants.js`.
+ *
+ * ```js
+ * const ground = createLandMaterial({
+ *   parameters: { roughness: 1 },
+ *   fragment: { '#include <color_fragment>': 'diffuseColor.rgb *= 0.9;' },
+ *   cacheKey: 'meadow',
+ * });
+ * ```
+ *
+ * @level matter
+ * @need a ground's material built up in layers of your own GLSL
  * @module
  */
 

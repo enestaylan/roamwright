@@ -21,13 +21,13 @@ buildCart(into, 'tiltWagon', { tilt: { cloth: 0x7f9a8a, hoops: 7 }, foreWheels: 
 buildCart(into, 'cart', { wheels: { broken: 0.3 }, shafts: null }); // a wreck
 ```
 
-The kinds are `cart`, `wagon`, `tiltWagon` and `flatbed` as they stand unharnessed, and `oxCart`, `oxWagon`, `horseWagon` and `coach` as a team draws them. Each stands on the ground round the origin, its front to +z.
+The kinds are `cart`, `handcart` (for one person between its shafts, who draws it or, turned about, pushes it), `wagon`, `tiltWagon` and `flatbed` as they stand unharnessed, and `oxCart`, `oxWagon`, `horseWagon` and `coach` as a team draws them. Each stands on the ground round the origin, its front to +z.
 
 The props of a town load them too: `propVehicle(kit, random, 'wagon', { load: 'barrels' })` of `createProps` takes the same words, and `load` is `sacks`, `crates`, `barrels`, `stores`, `sheaves` or null.
 
 ## Make one of your own
 
-This handcart has wheels of planks. It is told to the engine once, and is then built, loaded and driven by its name.
+This little cart has wheels of planks. It is told to the engine once, and is then built, loaded and driven by its name.
 
 ```js
 import { GeometryBuilder } from 'roamwright';
@@ -37,7 +37,7 @@ import { buildCart } from 'roamwright/geometry/vehicles/cart-kinds.js';
 import { wheel } from 'roamwright/geometry/vehicles/cart-wheel.js';
 import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
 
-defineKind('vehicle', 'handcart', {
+defineKind('vehicle', 'plankCart', {
   recipe: {
     axle: { part: axle, high: 0.8, wide: 1 }, // it stands on wheels 0.8 m high
     wheels: { part: wheel, on: 'axle.ends', spokes: 0 },
@@ -48,7 +48,7 @@ defineKind('vehicle', 'handcart', {
   moves: { wheels: 'rolls' },
 });
 
-buildCart(new GeometryBuilder(), 'handcart', { wood: 0x8a6a48 });
+buildCart(new GeometryBuilder(), 'plankCart', { wood: 0x8a6a48 });
 ```
 
 To change one of the engine's, spread its recipe: `{ ...CARTS.wagon.recipe, bench: null }`.
@@ -274,11 +274,14 @@ The engine's own are rows of numbers, `SHIP_PRESETS`. To change one of its parts
 | `lateenMast`, `lateenYard`                     | `ship-lateen.js`          | `hull.deck`, `mast.yard`                  | `ahead`, `high`, `slung`; `sail`                                                                                                                                                                                                                |
 | `oars`, `steeringOars`, `tiller`, `anchors`    | `ship-fittings.js`        | `hull.sides`, `hull.stern`, `hull.stem`   | `banks`, `count`, `ahead`, `gap`, `reach`, `laid`; `binnacle`; `size`                                                                                                                                                                           |
 | `hatchway`, `deckhouse`, `capstan`, `windlass` | `ship-fittings.js`        | `deck.hatch`, `hull.deck`                 | `along`, `high`, `roof`; `ahead`                                                                                                                                                                                                                |
+| `lookoutBasket`, `sternSweep`                  | `ship-lookout.js`         | stood by `at`                             | `wide`, `high`, `hoops`; `long`, `blade`                                                                                                                                                                                                        |
 | `pinRails`, `pumps`, `ladder`, `bitts`         | `ship-deck-gear.js`       | `mast.foot`, `hull.fore`, `hull.stem`     | `side`                                                                                                                                                                                                                                          |
 | `fenders`, `nets`, `casks`, `coils`            | `ship-stores.js`          | `hull.rail`, `hull.deck`                  | `berth`; `ahead`                                                                                                                                                                                                                                |
 | `flag`, `sternLantern`, `ridingLight`          | `ship-stores.js`          | `mast.head`, `hull.stern`, `mast.foot`    | `flagColour`, `lanternColour`                                                                                                                                                                                                                   |
 | `hungShields`                                  | `ship-war-gear.js`        | `hull.rail`                               | `count`, `rows`, `side`, `run`, `drop`, `apart`, `out`, `round`, `tones`, `boss`                                                                                                                                                                |
 | `beastHead`                                    | `ship-war-gear.js`        | `hull.stem`                               | `size`, `rise`, `reach`, `ears`, `gape`, `mane`, `wood`, `muzzle`, `metal`, `eyes`                                                                                                                                                              |
+
+A ship at her berth or at anchor rides the water with all that is on her: `createRidingGroup` (`rendering/ships/riding-group.js`) is what is drawn with her, `createRidingDeck` (`motion/ships/riding-deck.js`) the deck a visitor stands on, by the same matrix, and `createMooringLines` (`rendering/ships/mooring-lines.js`) her hawsers, which slacken and draw taut as she moves.
 
 `joins` names a second joint, for what runs from one part to another: `{ part: stays, on: 'mizzen.head', joins: 'main.foot' }`. A mast and all that hangs on it can stand ashore as well, and an `anchor` can hang by itself.
 

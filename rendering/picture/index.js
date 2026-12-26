@@ -9,3 +9,4 @@ export { createEyeAdaptation } from './eye-adapt.js';
 export { createShotCuts } from './shot-cuts.js';
 export { createUnseenMoment } from './unseen-moment.js';
 export { coversBed } from './water-cover.js';
+export { createHeldRange, createPictureQuality, sizeShadowMap } from './picture-quality.js';
