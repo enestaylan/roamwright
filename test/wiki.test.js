@@ -411,6 +411,17 @@ test('an article waits for its text and says so; a reader who turned away is not
   assert.deepEqual(waits, [true, false, false]);
 });
 
+test('in a panel of the world’s the × shuts that panel, and there is none when nothing would', () => {
+  const host = stubHost();
+  let shut = 0;
+  const inPanel = more => createWiki({ ...saltmouth, host, address: false, root: host.document.createElement('div'), ...more });
+  const wiki = inPanel({ closePanel: () => shut++ });
+  assert.match(wiki.element.innerHTML, /data-close[^>]*>×</);
+  wiki.element.press({ close: '' });
+  assert.equal(shut, 1);
+  assert.doesNotMatch(inPanel().element.innerHTML, /data-close/);
+});
+
 test('a page opened at an article’s address is the wiki’s to open, a page of its own words and look', () => {
   const host = stubHost('#wiki/schiff/%D0%B7%D0%B0%D1%80%D1%8F');
   const catalog = createWikiCatalog(flotte);
