@@ -320,3 +320,36 @@ test('setIdleMs reschedules an active idle timer to release idle workers sooner'
   await new Promise(resolve => setTimeout(resolve, 60));
   assert.equal(pool.poolSize(), 0, 'idle worker terminated on shortened idle timeout');
 });
+
+test('a worn worker is let go when it rests, a fresh one starts, and what every worker was told is kept', async t => {
+  let started = 0;
+  const pool = createPool({
+    maxWorkers: 2,
+    wornMs: 5,
+    createWorker: () => {
+      const id = ++started;
+      let told = null;
+      return endpoint(t, {
+        id: () => id,
+        tell: value => {
+          told = value;
+        },
+        told: () => told,
+        work: () => new Promise(done => setTimeout(done, 12)),
+      });
+    },
+  });
+  await pool.run('work');
+  assert.equal(pool.poolSize(), 0, 'it had worked past its limit and had nothing left to do');
+  assert.equal(await pool.run('id'), 2, 'the next job starts a fresh one');
+
+  await pool.runOnEach('tell', 'ground');
+  await Promise.all([pool.run('work'), pool.run('work')]);
+  assert.deepEqual(await Promise.all([pool.run('told'), pool.run('told')]), ['ground', 'ground'], 'told workers stay');
+
+  const last = pool.run('work');
+  pool.renew();
+  assert.equal(pool.poolSize(), 1, 'one at rest goes at once, one at work when it is done');
+  await last;
+  assert.equal(pool.poolSize(), 0);
+});

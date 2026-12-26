@@ -36,6 +36,10 @@ export function workerCapacity(cores = globalThis.navigator?.hardwareConcurrency
  * @param {Worker[]} [options.initialWorkers] - Adopt already running workers.
  * @param {number} [options.maxWorkers] - Upper bound for an elastic pool.
  * @param {number} [options.idleMs] - Milliseconds before idle workers terminate.
+ * @param {number} [options.wornMs] - Milliseconds of work after which a worker is let go as soon as it has nothing left to do, and
+ *   the next job starts a fresh one. What finished jobs leave in a worker (what they built from, tables, a land's grids) is only
+ *   collected when the browser gets to it, and on a phone three workers so filled weigh more than the page. For a pool that grows
+ *   (`createWorker`); never, unless given. `setWornMs` changes it, `renew` lets all go so at once.
  * @param {(message: string) => void} [options.warn] - Receive worker startup and job failure messages.
  */
 export function createPool({
@@ -44,6 +48,7 @@ export function createPool({
   initialWorkers,
   maxWorkers = workerCapacity(),
   idleMs = 20000, // keep warm workers across short streaming lulls and flight turnarounds before releasing them
+  wornMs = Infinity,
   warn = message => console.warn(message),
 } = {}) {
   const slots = [];
@@ -54,6 +59,7 @@ export function createPool({
   let broken = !elastic && typeof startWorkers !== 'function',
     replyObservers = null,
     idleDelay = idleMs,
+    wornAfter = wornMs,
     idle = 0,
     held = 0;
 
@@ -63,12 +69,33 @@ export function createPool({
   /** Whether `run` can have this job done, by a worker or a little a frame by the page. */
   const takes = job => pooled() || onPage(job);
 
+  function end({ worker }) {
+    worker.onmessage = worker.onerror = worker.onmessageerror = null;
+    worker.terminate();
+  }
   function rest() {
-    for (const { worker } of slots) {
-      worker.onmessage = worker.onerror = worker.onmessageerror = null;
-      worker.terminate();
-    }
+    slots.forEach(end);
     slots.length = 0;
+  }
+  // Lets a worn worker go once it has nothing left to do. A fixed pool keeps its workers: nothing could start another.
+  function endWorn(slot) {
+    if (!slot.worn || slot.tasks.length || !elastic || !slots.includes(slot)) return;
+    slots.splice(slots.indexOf(slot), 1);
+    end(slot);
+  }
+  /**
+   * Let every worker go as soon as it has done the jobs it was given; jobs asked for from now on start fresh ones. For the end of a
+   * stage whose tables and grids the next has no use for.
+   */
+  function renew() {
+    for (const slot of [...slots]) {
+      slot.worn = true;
+      endWorn(slot);
+    }
+  }
+  /** Change after how many milliseconds of work a worker is let go at its next rest. */
+  function setWornMs(ms) {
+    if (ms > 0) wornAfter = ms;
   }
   function giveUp(reason) {
     if (broken) return;
@@ -80,7 +107,7 @@ export function createPool({
     for (const task of waiting) task.refuse(new Error('pool: ' + reason));
   }
   function attach(worker) {
-    const slot = { worker, tasks: [], holds: new Set() };
+    const slot = { worker, tasks: [], holds: new Set(), worked: 0, since: 0, told: false, worn: false };
     worker.onmessage = ({ data }) => finish(slot, data);
     worker.onerror = event => giveUp(event.message || 'a worker could not start');
     worker.onmessageerror = () => giveUp('an answer could not be read');
@@ -132,11 +159,16 @@ export function createPool({
     slot.holds.delete(name);
   }
   function finish(slot, answer) {
-    const task = slot.tasks.shift();
+    const task = slot.tasks.shift(),
+      now = performance.now();
+    slot.worked += now - slot.since;
+    slot.since = now;
+    if (slot.worked >= wornAfter && !slot.told) slot.worn = true;
     if (answer.error && task.prepares) spoil(slot, task.prepares);
     if (answer.error) task.refuse(refusal(task.job, answer.error));
     else if (task.spoiled) task.refuse(refusal(task.job, `its preparation, ${task.spoiled}, failed`));
     else task.keep(answer.result);
+    endWorn(slot);
     restWhenIdle();
     if (replyObservers) for (const observe of replyObservers) observe(answer);
   }
@@ -149,6 +181,7 @@ export function createPool({
         refuse(refusal(job, error.message));
         return;
       }
+      if (!slot.tasks.length) slot.since = performance.now();
       slot.tasks.push({ job, keep, refuse, cost, needs, prepares, spoiled: null });
       clearTimeout(idle);
     });
@@ -169,6 +202,11 @@ export function createPool({
   const unheard = () => {};
   const load = slot => slot.tasks.reduce((sum, task) => sum + task.cost, 0);
   // Costs include both running and queued jobs. Dispatch immediately, even when the main thread is busy.
+  // A worn worker is given nothing more while another can take it, so that it comes to its end.
+  const fresh = () => {
+    const unworn = slots.filter(slot => !slot.worn);
+    return unworn.length ? unworn : slots;
+  };
   const leastBusy = list => list.reduce((leastLoaded, candidate) => (load(candidate) < load(leastLoaded) ? candidate : leastLoaded));
   // Register the input to send once per worker before a job that names this preparation.
   function prepare(name, input, cost = 1) {
@@ -203,10 +241,11 @@ export function createPool({
   }
   function runOnWorker(job, input, transfer, needs, cost) {
     if (!awake().length) return noWorkers();
-    if (elastic && slots.every(slot => slot.tasks.length)) grow();
-    let least = leastBusy(slots);
+    if (elastic && slots.every(slot => slot.tasks.length || slot.worn)) grow();
+    const taking = fresh();
+    let least = leastBusy(taking);
     if (needs && !least.holds.has(needs)) {
-      const holding = slots.filter(slot => slot.holds.has(needs)),
+      const holding = taking.filter(slot => slot.holds.has(needs)),
         preparation = preparations.get(needs) ?? UNNAMED;
       if (holding.length && load(leastBusy(holding)) <= load(least) + preparation.cost) least = leastBusy(holding);
       else {
@@ -247,7 +286,13 @@ export function createPool({
       if (!awake().length) return noWorkers();
       while (elastic && slots.length < capacity) grow();
     }
-    return Promise.all(slots.map(slot => send(slot, job, input, [])));
+    return Promise.all(
+      slots.map(slot => {
+        slot.told = true; // later jobs work from what it was told, so it is not let go for its wear, only by renew or idleness
+        slot.worn = false;
+        return send(slot, job, input, []);
+      }),
+    );
   }
   if (!broken && initialWorkers) adopt(initialWorkers);
   /** Observe each incoming reply, including replies from workers created after subscription. */
@@ -267,10 +312,12 @@ export function createPool({
     prepare,
     prepareOnce,
     ready,
+    renew,
     run,
     runOnEach,
     runOrHere,
     setIdleMs,
+    setWornMs,
     spread,
     takes,
   };
