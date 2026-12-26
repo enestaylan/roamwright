@@ -178,7 +178,7 @@ test('no install writes through a node_modules or .venv that links to another ch
     bin = join(scratch, 'bin'),
     engine = join(scratch, 'engine');
   for (const dir of [bin, engine, join(main, 'node_modules/three'), join(main, '.venv/bin')]) mkdirSync(dir, { recursive: true });
-  writeFileSync(join(engine, 'package.json'), '{"name":"roamwright"}');
+  writeFileSync(join(engine, 'package.json'), '{"name":"roamwright","version":"1.0.0"}');
   // as npm and uv do: what stands in the folder goes, through a link too
   const stub = (name, text) => writeFileSync(join(bin, name), `#!/bin/sh\n${text}`, { mode: 0o755 });
   stub(
