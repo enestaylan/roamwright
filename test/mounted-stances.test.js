@@ -29,7 +29,7 @@ test('a rider sits astride and stands up in his stirrups', () => {
     }),
     seated = bounds(mesh.geometry.attributes.position),
     [standing] = mesh.geometry.morphAttributes.position.map(bounds),
-    foot = SADDLE.hip + SADDLE.astride[1] - SADDLE.hip;
+    foot = SADDLE.astride[1];
   assert.equal(close, null);
   assert.equal(mesh.count, 3);
   assert.ok(Math.abs(seated.low[1] - foot) < 0.08, `his soles at ${seated.low[1]}, asked for at ${foot}`);
