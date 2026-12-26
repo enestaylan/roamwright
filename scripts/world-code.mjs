@@ -108,6 +108,15 @@ function isAdapter(node, packaged) {
   return call.type === 'CallExpression' && packaged.has(call.callee.name) && ![...walkAstNodes(only)].some(({ type }) => STEERS.test(type));
 }
 
+// The names a declaration makes, those it takes out of an object or a list too: `const { origin: AT, ...rest } = HARBOUR`.
+function namesIn(pattern) {
+  if (!pattern) return [];
+  if (pattern.type === 'Identifier') return [pattern.name];
+  const inner = pattern.properties?.map(({ value, argument }) => value ?? argument) ??
+    pattern.elements ?? [pattern.left ?? pattern.argument];
+  return inner.flatMap(namesIn);
+}
+
 // The lines of `source` between two places that hold code: neither blank nor all comment.
 function codeLines(source, start, end) {
   let count = 0,
@@ -176,7 +185,7 @@ function readModule(text, { parse, isNamed, isData, targetOf, source = null }) {
       continue;
     }
     const made = statement.declaration ?? statement,
-      makes = made.type === 'VariableDeclaration' ? made.declarations.map(({ id }) => id.name) : [made.id?.name],
+      makes = made.type === 'VariableDeclaration' ? made.declarations.flatMap(({ id }) => namesIn(id)) : [made.id?.name],
       uses = new Set();
     let own = false;
     for (const node of walkAstNodes(statement)) {

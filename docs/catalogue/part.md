@@ -5312,6 +5312,19 @@ bakeSheetRows(sheet, 0, 129, (land, k, x, z) => (land.heights[k] = 8 + 4 * Math.
 bakeSheetNormals(sheet);
 ```
 
+## Far fields, some green and some ripe, as the colours of a plain
+
+`fieldPatchwork` of `geometry/land/field-patchwork.js`. The colours of a plain of fields seen from a height or from afar, where no crop stands on the ground: plots green or ripe, each its own, with the furrows faintly across them.
+
+```js
+import { createNoise } from 'roamwright/math/numbers/noise.js';
+import { fieldPatchwork } from 'roamwright/geometry/land/field-patchwork.js';
+
+const { fbm } = createNoise(7);
+const tint = fieldPatchwork({ fbm, plot: [43, 72], green: [65, 99, 48], ripe: [197, 153, 87] });
+tint(120, -40); // [red, green, blue], 0 to 255
+```
+
 ## Farmland parted into fields, each put to its use, with its yards and tracks
 
 `createFieldSurvey` of `geometry/towns/field-survey.js`. Parts a farmed land into parcels, as people have parted it over a long time, and says what each is put to.
@@ -5971,6 +5984,20 @@ const { buildBody } = createFigureBuilder({ finish: parts => mixSkin(parts, 0xd8
 const swimmer = buildBody({ bare: 1, skin: 0x2f4a78 }, 3, 0);
 ```
 
+## People round a fire who talk with one another, without a crowd or a film
+
+`settleToTalk` of `motion/people/fireside-talk.js`. People who sit in a round and talk: each looks from one to another, nods, and raises a hand when it is their turn. For figures that sit there already and do nothing else, as those far off round a camp's hearth; one that a crowd or a film moves has its own ways.
+
+```js
+import { Object3D } from 'three';
+import { settleToTalk, talkInTurn } from 'roamwright/motion/people/fireside-talk.js';
+
+const part = () => new Object3D();
+const sitter = { group: part(), head: part(), chest: part(), armL: part(), armR: part(), foreL: part(), foreR: part() };
+settleToTalk(sitter, { phase: 1.2 });
+talkInTurn(sitter, 12.5, { phase: 1.2 }); // each frame, with the seconds of the scene
+```
+
 ## People who keep hours, and change places at once when the visitor turns the clock
 
 `createDailyClock` of `motion/crowds/daily-clock.js`. Who is out of doors at which hour, and whether the visitor has just turned the clock.
@@ -6397,6 +6424,28 @@ ahead.finish(); // he is there
 
 **Gives back:** `step` builds one slice if there is time in the frame, `stepNow` one whatever the time; `ready` settles when it can be drawn; `between` builds it a slice at a time with the caller's own breaths between, and waits for that; `finish` builds all that is left.
 
+## Something of a scene that falls, hops, leans, grows or sways as its seconds go by
+
+`createTimedPose` of `motion/machines/timed-pose.js`. Where a thing is at a moment of its scene, told as rows and words: what comes down out of the sky and grows as it nears, a pillar of dust that leans and goes over, a sheet of hail that falls again and again, what is flung and hops before it rolls to rest, a shadow that sways. Each of its ways (`x`, `turn`, `size` and so on) is told by itself, and what is not told is left as it was. Any moment may be asked for, in any order. A prop of several parts, built and moved at once, is `createMovingProp`'s (`rendering/props/moving-prop.js`).
+
+```js
+import { Object3D } from 'three';
+import { createTimedPose } from 'roamwright/motion/machines/timed-pose.js';
+
+const star = new Object3D();
+const fall = createTimedPose(star, {
+  x: [[0, -40], [16, 150, 'even']],
+  y: [[0, 210], [16, 30, 'gathers']],
+  size: [[0, 0.7], [16, 3.3, 'gathers']],
+  turn: { pace: 0.4 }, // radians a second, without end
+  tip: { sways: [0.14, 1] },
+  shown: [0, 16],
+});
+fall(8); // half way
+```
+
+**Gives back:** Puts it there; answers whether it is seen. Nothing is moved while it is not.
+
 ## Something seen through mist or magic, half there
 
 `createFaintMaterial` of `rendering/materials/faint-material.js`. The material of what is barely there: a hill or a town seen through another world's air, a ghost of a house. It is lit as things are, takes the builders' colors, lets what is behind it through, and thins away towards its foot, so that it stands on nothing.
@@ -6626,6 +6675,18 @@ import { plainBody } from 'roamwright/geometry/vehicles/vehicle-plain-body.js';
 
 const into = { mesh: new VehicleMesh(), glass: new VehicleMesh(), level: 0 }; // as near as can be
 const shuttle = plainBody(into, { long: 5.2, wide: 1.9, high: 2.3, windows: 4, doors: 1, axles: [0.9, 4.2] });
+```
+
+## The broken, piled-up ice of a glacier's back or a frozen sea
+
+`layPressureRidges` of `geometry/land/pressure-ridges.js`. The ridges of a glacier or of sea ice under pressure: broken plates that overlap in short runs, each with the small ones it has thrown off beside it, many small and a few as large as a house, and smaller ones along the ice's own edge. Drawn with the material of ice (`createIceMaterial`).
+
+```js
+import { GB } from 'roamwright/geometry/builder/builder.js';
+import { layPressureRidges } from 'roamwright/geometry/land/pressure-ridges.js';
+
+const ice = new GB();
+const plates = [...layPressureRidges(ice, { ground: () => 0, ridges: { count: 6 } })].flat(); // a ridge at a time: a frame may be drawn between
 ```
 
 ## The campfires of an army or a crowd, seen from far off
@@ -7608,6 +7669,23 @@ movePart(at, 'rolls', wheels.places[0], { ...vehicleLie(), travel: 12 });
 const barrier = { boom: tips({ to: 1.2 }) }; // the `moves` of a kind: up as its state's `open` goes from 0 to 1
 ```
 
+## To stand on the bed of a river or a lake, with the water's surface overhead and silt in it
+
+`createWaterOverhead` of `rendering/effects/water-overhead.js`. Deep water seen from its bed: the ripples of the surface far overhead, lit only where the light falls almost straight down, their edges bent down into the bed so that no long view ends in the open, and the silt that drifts by with the current. For a scene on the floor of a river, a lake or a sea.
+
+```js
+import { MeshBasicMaterial, Scene } from 'three';
+import { createNoise } from 'roamwright/math/numbers/noise.js';
+import { createWaterOverhead } from 'roamwright/rendering/effects/water-overhead.js';
+
+const { fbm } = createNoise(7),
+  material = new MeshBasicMaterial({ vertexColors: true });
+const water = createWaterOverhead({ parent: new Scene(), material, fbm, level: 18, size: [160, 220] });
+water.update(12.5); // each frame, with the scene's seconds
+```
+
+**Gives back:** `group`, `update`.
+
 ## To stand or swim under the water of a shallow and see it close overhead
 
 `createWaterVeil` of `rendering/water/water-veil.js`. Water seen from within, near a shore: thin sheets one over another between the bed and the surface, each fainter and darker than the one above, that follow the bed and close to nothing where it rises out of the water. One draw. For a scene under the surface of a shallow, where the sea's own sheet is seen only from above.
@@ -7649,6 +7727,20 @@ walk.begin(go, manner, body);
 walk.go(body, go, manner);
 ```
 
+## Tongs, a staff or a rope that reaches from one moving thing to another
+
+`layBetween` of `motion/machines/held-between.js`. Lays something long from one place to another, whichever way that is and however far: tongs from the coin they hold to the hand that holds them, a staff from the ground to a fist, a rope to what it hauls. For what is built standing on its origin along y.
+
+```js
+import { Object3D, Vector3 } from 'three';
+import { layBetween } from 'roamwright/motion/machines/held-between.js';
+
+const tongs = new Object3D(); // 0.5 m long from its origin up
+layBetween(tongs, new Vector3(0, 1, 0), new Vector3(0.3, 1.2, 0), { long: 0.5 });
+```
+
+**Gives back:** Metres from the one to the other. Where that is nothing, it is left as it was.
+
 ## Trees that change to their far versions as the visitor moves, turns or looks through a long lens
 
 `createCoverFit` of `rendering/batches/cover-fit.js`. Fits a land's trees and scrub (`createCellLod`) to where the camera is: now and then as the visitor moves, at once when he turns or changes his lens, and held as they are while a scene's shot lasts, so that no tree changes in the middle of it.
@@ -7679,6 +7771,21 @@ wornAbout(0.4, 210, -80); // 0.4 or more: how far the ground is worn there
 ```
 
 **Gives back:** Takes how far a place is a town's ground by its walls alone (`townMask`, 1 at them to 0) and returns it with its tongues.
+
+## Walls that stop a visitor only while the camp or the barricade stands
+
+`createPassingSolids` of `motion/solids/passing-solids.js`. Walls that are there for a time only: of a camp that is struck, a barricade, a town before it burned. While they are not, nobody walks into them, and they stay in the space's list of what stops a visitor, so that nothing has to be looked for when they come back.
+
+```js
+import { createPassingSolids } from 'roamwright/motion/solids/passing-solids.js';
+
+const colliders = [];
+const walls = createPassingSolids(box => colliders.push(box));
+walls.file([{ x: 4, z: 0, hx: 3, hz: 0.4, rot: 0.2 }]);
+walls.show(false); // struck
+```
+
+**Gives back:** `file` adds walls, now or later, half their breadth and depth and their turn in radians; `show` says whether all of them stand.
 
 ## Water in turmoil over one spot of a pond or a mere: something sinks, drowns or rises there
 
