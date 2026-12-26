@@ -92,7 +92,9 @@ function pageOpenLine(label, result) {
 /**
  * Opens each address cold (a new browser context, nothing cached) and warm (the same context reloaded) on this build and
  * on a second, prints a line for each with `pageOpenLine` and writes them all to `page-open-<time>.json` in `driver.OUT`.
- * Arguments: `<rounds> <address...> [--stills]`; `--stills` keeps a still of each page as it was first drawn.
+ * Arguments: `<rounds> <address...> [--stills] [--phone | --width=1920]`; `--stills` keeps a still of each page as it was first drawn,
+ * `--phone` opens them on a phone held sideways, `--width` in another window. `--phone-script <file>` writes the watch to that file instead, for
+ * ios-sim.sh.
  *
  * @param {object} driver Page driver from `createPageDriver`.
  * @param {object} options
@@ -101,7 +103,13 @@ function pageOpenLine(label, result) {
  * @param {string} options.selector CSS selector of the page's panels.
  * @param {{width:number,height:number,deviceScaleFactor:number}} [options.screen] The desk's 4K screen by default.
  */
-async function runPageOpen(driver, { argv = [], base2 = '', selector, screen = { width: 1920, height: 1080, deviceScaleFactor: 2 } }) {
+async function runPageOpen(driver, { argv: words = [], base2 = '', selector, screen: asked }) {
+  const script = words.indexOf('--phone-script');
+  if (script >= 0) return fs.writeFileSync(words[script + 1], pageOpenScript({ selector, debugName: driver.contract }));
+  const width = Number(words.find(word => word.startsWith('--width='))?.slice(8) || 1920),
+    desk = { width, height: Math.round((width * 9) / 16), deviceScaleFactor: 2 },
+    screen = words.includes('--phone') ? { width: 932, height: 430, deviceScaleFactor: 3 } : (asked ?? desk),
+    argv = words.filter(word => word !== '--phone' && !word.startsWith('--width='));
   driver.longRun(3600);
   const stills = argv.includes('--stills'),
     args = argv.filter(word => word !== '--stills'),

@@ -1,5 +1,19 @@
 /**
  * Holds an even rate of frames on a device that cannot always keep up: an even 30 looks smoother than an uneven 45.
+ *
+ * ```js
+ * let scale = 1;
+ * const steady = createSteadyFrames({
+ *   ownScale: () => 1,
+ *   leastScale: () => 0.7,
+ *   setScale: to => (scale = to), // the world is drawn smaller inside the same picture
+ *   judged: () => true,
+ * });
+ * if (steady.frame(performance.now())) console.log('this refresh is drawn'); // asked at each refresh
+ * ```
+ *
+ * @level page
+ * @need an even rate of frames on a device that cannot always keep up
  * @module
  */
 

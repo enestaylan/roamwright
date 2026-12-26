@@ -1,5 +1,13 @@
 /**
  * Reckons what a page holds in memory, on the page and on the graphics card, for a report from a phone that cannot be looked into.
+ *
+ * ```js
+ * const { meshes, textures } = estimateMemory(scene); // bytes; a walk through the whole scene, so never inside a frame
+ * console.log(`${Math.round((meshes + textures) / 1e6)} MB on the card`);
+ * ```
+ *
+ * @level world
+ * @need what a page holds in memory, on a phone that nothing can be attached to
  * @module
  */
 

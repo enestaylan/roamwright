@@ -2,6 +2,14 @@
  * What was built on a land, drawn on its sheet: walls and towers, gates, quays, piers and moles, bridges and fords, the
  * stepped walls of a city's tiers, streets, and an arc of storm walling a land in. A world gathers these from what its
  * builders made (so the map and the world agree) and hands them in as a record.
+ *
+ * ```js
+ * const roads = [{ fine: [[0, 0], [10, 0], [20, 0], [30, 5]] }];
+ * console.log(roadHeadingNear(roads, 10, 2)); // the way the road runs there, for a ford or a bridge drawn over it
+ * ```
+ *
+ * @level page
+ * @need walls, quays, bridges and streets on a land's sheet
  * @module
  */
 import { TAU, sstep } from '../../math/numbers/scalar.js';

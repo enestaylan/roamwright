@@ -13,11 +13,13 @@ import { standingGround } from '../geometry/ground/standing-ground.js';
 import { stillFlame } from '../geometry/props/light-parts.js';
 import { placedThing } from '../geometry/towns/placed-thing.js';
 import { placedTool } from '../geometry/towns/placed-tool.js';
+import * as aged from '../geometry/towns/aged-parts.js';
 import * as arcades from '../geometry/towns/arcade-parts.js';
 import * as walks from '../geometry/towns/boardwalk-parts.js';
 import * as basins from '../geometry/towns/basin-parts.js';
 import * as belfries from '../geometry/towns/belfry-parts.js';
 import * as battered from '../geometry/towns/battered-parts.js';
+import * as blind from '../geometry/towns/blind-parts.js';
 import * as blocks from '../geometry/towns/block-parts.js';
 import { colossusFinger } from '../geometry/towns/colossus-finger.js';
 import { hutRanks } from '../geometry/towns/hut-ranks.js';
@@ -157,6 +159,9 @@ const MODULES = [
   belfries,
   terraces,
   { placedThing },
+  aged,
+  blind,
+  { batteredPlatform: battered.batteredPlatform },
 ];
 // what a loose stone is like depends on where it lies, and plants go to the world's list: each has a test of its own
 const APART = new Set(['riprap', 'grownPlants']);
@@ -743,7 +748,7 @@ test('a heap of rubbish lies on its bed of muck, with as much of each thing in i
   assert.ok(low < 0 && top > 0.55 && top < 0.85, `from ${low} to ${top}`);
   assert.ok(span(bed.corners, 0)[1] < 2.4 && span(bed.corners, 2)[1] < 1.5, 'it stays within its measures');
   near(bed.joints.top.at.elements[13], 0.7, 'the joint on its top');
-  assert.ok(Math.abs(bed.joints.top.rises(1.99, 0)) < 0.03, 'it runs out over the ground');
+  assert.ok(Math.abs(bed.joints.back.rises(1.99, 0)) < 0.03, 'it runs out over the ground');
   for (const word of Object.keys(bare)) assert.ok(heap({ ...bare, [word]: 5 }).corners.length > bed.corners.length, `${word} lie on it`);
   assert.ok(span(heap({}).corners, 1)[1] < 1.6, 'nothing stands up out of it');
 });

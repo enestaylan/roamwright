@@ -1,6 +1,14 @@
 /**
  * Keeps grids of numbers that take long to work out (heights, wear, shade) in the browser between visits, and throws them away when
  * the code that made them changes.
+ *
+ * ```js
+ * const grids = createGridCache({ database: 'haven', store: 'grids', revisions: { heights: 'a1' }, hintPrefix: 'haven:grid:' });
+ * console.log(grids.hasKept('heights')); // false on a first visit: work them out, then `keep` them
+ * ```
+ *
+ * @level page
+ * @need slow sums kept in the browser between visits
  * @module
  */
 

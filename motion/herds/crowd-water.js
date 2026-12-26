@@ -2,6 +2,17 @@
  * Daily watering treks for grazing herds and their herders: assigns a shore offset and departure lead
  * time per member, advances each member toward water and back smoothly on the daily clock, and
  * locates the nearest river or lake edge within walking reach.
+ *
+ * ```js
+ * const river = { fine: [[40, -30], [40, 0], [40, 30]] },
+ *   shore = waterNear(0, 0, 90, { rivers: [river] }), // the nearest water within 90 metres of the pasture
+ *   herd = [{ ax: 2, az: 1 }, { ax: -3, az: 4 }];
+ * if (shore) driveToWater(herd, { cx: 0, cz: 0, wx: shore.x, wz: shore.z, seed: 7 });
+ * console.log(herd[0].lead, herd[0].trips); // when it sets out, and how often in a day
+ * ```
+ *
+ * @level part
+ * @need a herd that goes down to the water and back, by the hour
  * @module
  */
 

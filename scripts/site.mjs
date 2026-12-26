@@ -8,7 +8,7 @@ import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } f
 import { basename, dirname, join, resolve } from 'node:path';
 import { bundleInlineScripts, bundleScript } from './browser-scripts.mjs';
 import { breadcrumbs, describePage, pageHead } from '../runtime/pages/page-head.js';
-import { landOfPage, liftBuild } from './start-script.mjs';
+import { landOfPage, liftBuild, stepsOfPage } from './start-script.mjs';
 import { missingParts, nameParts } from './lasting-parts.mjs';
 import { pictureSize } from './picture-size.mjs';
 import { datePages, PAGE_DATES, pageMark, sitemapText } from './sitemap.mjs';
@@ -214,6 +214,8 @@ function lastChange(repoRoot) {
  *   links, canonical }`). One with a `canonical` names that page's address as its own, and is left out of the sitemap.
  * @param {Record<string, string>} config.landParts Map from land id to land builder entry path.
  * @param {(path: string) => string} config.landOfPath Maps a route path to its land id.
+ * @param {(path: string) => number | null} [config.stepsOfPath] How many steps the loading bar counts until the visitor stands at an
+ *   address: written into its page, so that the first line has the right number. Null leaves it to `boot.steps` of the page.
  * @param {string} config.crossingStorageKey `sessionStorage` key for cross-land navigation.
  * @param {string[]} config.cleanDirs Top-level route directories wiped before regenerating.
  * @param {object} config.homeJsonLd Additional JSON-LD properties merged onto the root WebSite/VideoGame schema object.
@@ -247,6 +249,7 @@ export function buildStaticSite({
   pages,
   landParts,
   landOfPath,
+  stepsOfPath = () => null,
   crossingStorageKey,
   cleanDirs = [],
   homeJsonLd = {},
@@ -435,7 +438,7 @@ export function buildStaticSite({
   const landing = page.replace('</head>', () => `${preloads}<script>${landPreloads(JSON.stringify(landOfPath('')))}</script></head>`);
   const inlineCache = new Map();
   for (const entry of pages) {
-    let html = (entry.path ? landOfPage(still, landOfPath(entry.path)) : landing)
+    let html = (entry.path ? stepsOfPage(landOfPage(still, landOfPath(entry.path)), stepsOfPath(entry.path)) : landing)
       .replace(
         /<title>[^<]*<\/title>/,
         () => head(entry) + (entry.path ? '' : `<script>${tellBuild}${upToDate}</script>${importMap}`) + countVisits,

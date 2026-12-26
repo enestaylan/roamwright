@@ -1,5 +1,13 @@
 /**
  * Pushes that throw the things and people of a scene: a blast, a gust, a blow of the ground.
+ *
+ * ```js
+ * const feel = ({ x, z, strength }) => console.log(`a blow at ${x}, ${z}: ${strength}`);
+ * sceneImpulse(feel, 12, 0, -40, 0.6);
+ * ```
+ *
+ * @level part
+ * @need the ground shaking under a blow or a blast, felt by the camera
  * @module
  */
 

@@ -98,3 +98,27 @@ test('what is wrong is said in one line', t => {
   assert.throws(wrong({ entries: [{ name: 'Mill', x: 4, z: 1 }] }), /has no text kind/);
   assert.throws(wrong({ travel: null }), /it has no way to go there/);
 });
+
+test('it opens over a page of its own while that shows, under its button, and over the world after', t => {
+  const host = fakePage(),
+    make = (tag, given = {}) => Object.assign(host.document.createElement(tag), given),
+    title = make('div', { scrollTop: 10 }),
+    under = make('button', { offsetHeight: 40, offsetTop: 200, offsetParent: title }),
+    page = make('main');
+  Object.assign(title, { offsetTop: 5, offsetParent: page });
+  title.append(under);
+  page.append(title);
+  host.document.body.append(page);
+  let isTitle = true;
+  const { search } = searchOn(t, { host, over: () => (isTitle ? { page: title, under } : null) }),
+    { box } = search.box;
+  search.open();
+  assert.equal(box.parentNode, page);
+  assert.ok(box.classList.contains('over-title'));
+  assert.equal(box.style.getPropertyValue?.('--under') ?? box.style['--under'], '243px');
+  search.close();
+  isTitle = false;
+  search.open();
+  assert.equal(box.parentNode, host.document.body);
+  assert.ok(!box.classList.contains('over-title'));
+});

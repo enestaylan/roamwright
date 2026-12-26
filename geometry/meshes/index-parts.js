@@ -3,6 +3,8 @@
  * @module
  */
 
+import { letGo, roomier } from '../../math/numbers/array-room.js';
+
 function buildIndex(parts, count) {
   const attributes = Object.entries(parts).map(([name, data]) => {
     const strideBytes = data.byteLength / count;
@@ -39,6 +41,7 @@ function buildIndex(parts, count) {
     }
     index[vertex] = link - 1;
   }
+  letGo(buckets, links);
   return { attributes, originals, index, used };
 }
 
@@ -52,7 +55,7 @@ export function planIndexParts(parts) {
   const count = parts.position.length / 3;
   if (!count) return { first: new Uint32Array(0), index: new Uint16Array(0) };
   const { originals, used, index } = buildIndex(parts, count);
-  return { first: originals.slice(0, used), index };
+  return { first: roomier(originals, used), index };
 }
 
 /**
@@ -75,6 +78,7 @@ export function indexParts(parts) {
     }
     packed[name] = out;
   }
+  letGo(originals);
   return packed;
 }
 

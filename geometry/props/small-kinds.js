@@ -16,6 +16,7 @@ import { FITTED } from './craft.js';
 import { card, cardSpill, counters, pitBoard } from './game-parts.js';
 import { looseIrons } from './irons-part.js';
 import { fish, roastFowl, slicedMeat } from './meal-parts.js';
+import { easel, paintedBoard } from './easel-parts.js';
 import { barbedSpine } from './skeleton-parts.js';
 import { candle, cheese, firewood, loaf } from './small-parts.js';
 import { clayTablet, rodBundle } from './writing-parts.js';
@@ -39,6 +40,10 @@ export const SMALL = {
   chart: { title: 'Sea chart', recipe: { chart: { part: chart } } },
   clayTablet: { title: 'Clay tablet', recipe: { tablet: { part: clayTablet } } },
   scribers: { title: 'Bundle of scribers', recipe: { bundle: { part: rodBundle } } },
+  easel: {
+    title: 'Easel with a painting',
+    recipe: { easel: { part: easel }, board: { part: paintedBoard, on: 'easel.ledge' } },
+  },
   firewood: { title: 'Firewood', recipe: { logs: { part: firewood } } },
   candle: { title: 'Candle', flame: CANDLE_FLAME, recipe: { candle: { part: candle } } },
   dishCandle: {

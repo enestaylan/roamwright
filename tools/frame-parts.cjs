@@ -159,8 +159,17 @@ async function measurePointInPage([
   const setAnisotropy = plain => {
     const gl = renderer.getContext();
     for (const texture of filtered) {
-      renderer.state.bindTexture(gl.TEXTURE_2D, renderer.properties.get(texture).__webglTexture);
-      gl.texParameterf(gl.TEXTURE_2D, anisotropic.TEXTURE_MAX_ANISOTROPY_EXT, plain ? 1 : texture.anisotropy);
+      // a texture is bound as the kind it was made as: the card refuses any other, and the value would go to another texture
+      const target =
+        texture.isDataArrayTexture || texture.isCompressedArrayTexture
+          ? gl.TEXTURE_2D_ARRAY
+          : texture.isData3DTexture
+            ? gl.TEXTURE_3D
+            : texture.isCubeTexture
+              ? gl.TEXTURE_CUBE_MAP
+              : gl.TEXTURE_2D;
+      renderer.state.bindTexture(target, renderer.properties.get(texture).__webglTexture);
+      gl.texParameterf(target, anisotropic.TEXTURE_MAX_ANISOTROPY_EXT, plain ? 1 : texture.anisotropy);
     }
   };
   if (anisotropic && filtered.size)

@@ -1,7 +1,23 @@
 /**
  * Generic HUD frame controller: periodic whereabouts readout refresh, auto-expiring toast banner, and 24-hour day-clock formatting. Zero
  * per-frame allocations. The card of who or what was pressed is `runtime/pages/info-card.js`.
+ *
+ * ```js
+ * const line = document.createElement('p'),
+ *   hud = createHudFrame({
+ *     getLocName: () => line,
+ *     getLocWay: () => line,
+ *     getToast: () => line,
+ *     readWhereabouts: () => null,
+ *   });
+ * hud.toast('The last boat goes at dusk.', 3);
+ * hud.update(1 / 60); // each frame
+ * console.log(formatDayClock(0.75)); // '18:00'
+ * ```
+ *
  * Worker-safe: DOM elements enter via parameters.
+ * @level page
+ * @need the hour, the line that says where one is, and a passing message
  * @module
  */
 

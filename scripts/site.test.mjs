@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { computePreloads, partMark, shortFileList } from './site.mjs';
 import { retainBuilds } from './keep-builds.mjs';
-import { landOfPage, liftBuild } from './start-script.mjs';
+import { landOfPage, liftBuild, stepsOfPage } from './start-script.mjs';
 
 test('computePreloads tells what every visitor loads, the file of each further part, and what a land asks for ahead', () => {
   const files = {
@@ -79,6 +79,8 @@ test('liftBuild leaves a page that stands still from build to build, and a start
   assert.equal(one.page, two.page);
   assert.match(landOfPage(one.page, 'north'), /<title>x<\/title><script src="\/w\/start\.js" data-land="north"><\/script><\/head>/);
   assert.match(landOfPage(one.page, null), /<script src="\/w\/start\.js"><\/script>/);
+  assert.equal(stepsOfPage('<body class="x"><p>', 11), '<body data-arrival-steps="11" class="x"><p>');
+  assert.equal(stepsOfPage('<body>', null), '<body>');
   const said = [],
     window = {},
     document = { write: text => said.push(text) };

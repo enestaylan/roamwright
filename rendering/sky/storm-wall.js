@@ -319,6 +319,22 @@ ${footFade > 0 ? touchShader(footFade) : ''}
     return inside;
   }
 
+  // The same cloud over again, to be put, turned and scaled by itself, at no cost but a draw. With `shines`, a light's linear red, green and blue, it is
+  // lit from within by a material of its own, whose `uniforms` (uTime, uStrength) its owner sets.
+  function twin({ shines = null } = {}) {
+    const own = shines ? mat.clone() : mat,
+      copy = new THREE.Mesh(geo, own);
+    if (shines) {
+      own.uniforms.uNoise.value = noiseTexture;
+      own.uniforms.uLight.value.setRGB(...shines);
+      own.blending = THREE.AdditiveBlending;
+    }
+    copy.renderOrder = renderOrder + (shines ? 1 : 0);
+    copy.layers.mask = mesh.layers.mask;
+    copy.frustumCulled = Boolean(shines);
+    return copy;
+  }
+
   function dispose() {
     if (mesh.parent) mesh.parent.remove(mesh);
     geo.dispose();
@@ -326,5 +342,5 @@ ${footFade > 0 ? touchShader(footFade) : ''}
     noiseTexture.dispose();
   }
 
-  return { mesh, material: mat, geometry: geo, noiseTexture, update, setTint, setStrength, setRise, dispose };
+  return { mesh, material: mat, geometry: geo, noiseTexture, update, setTint, setStrength, setRise, twin, dispose };
 }

@@ -5,7 +5,7 @@ import { createControlsPanel, TOUCH_CONTROLS } from '../runtime/pages/key-guide.
 import { createLoadingBar, loadingBarHtml } from '../runtime/loading/loading-page.js';
 import { titleHtml } from '../runtime/loading/title-markup.js';
 import { createTitlePage } from '../runtime/loading/title-page.js';
-import { createTitleWays } from '../runtime/loading/title-ways.js';
+import { createTitleWays, uncoverWorld } from '../runtime/loading/title-ways.js';
 import { fakePage } from '../tools/fake-page.mjs';
 
 const after = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
@@ -145,4 +145,17 @@ test('what is wrong is said in one line', () => {
   assert.throws(ways([]), /ways is empty/);
   assert.throws(ways([{ name: 'Enter' }]), /"Enter" leads nowhere: give go, a function, or steps/);
   assert.throws(() => createControlsPanel({ host: fakePage(), controls: [['M']] }), /controls\[0\] \("M"\) has no text does/);
+});
+
+test('a title fades from over the world, whose buttons are there at once and whose keys are heard', async () => {
+  const { document: doc } = fakePage(),
+    [title, hud, canvas] = ['div', 'div', 'canvas'].map(tag => doc.createElement(tag)),
+    said = [];
+  doc.body.append(title, hud, canvas);
+  hud.hidden = true;
+  uncoverWorld({ title, hud, canvas, lift: () => said.push(hud.hidden), fadeMs: 10 });
+  assert.deepEqual([said, hud.hidden, !!title.hidden, title.classList.contains('gone')], [[true], false, false, true]);
+  assert.equal(doc.activeElement, canvas);
+  await after(20);
+  assert.equal(title.hidden, true);
 });
