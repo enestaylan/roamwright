@@ -154,7 +154,7 @@ test('a group stands each of its rows where it says, and tells the rest to the t
   near(new Vector3().setFromMatrixPosition(joints[1].body.rim.at).y, 10.16, 0.001);
   assert.equal(joints[2].blade, undefined, 'a blade in its scabbard is not built');
   assert.ok(bounds.max.y > 11 && bounds.max.y < 11.3);
-  assert.throws(() => buildGroup(new GB(), [{ at: [0, 0, 0] }]), /names no thing and no tool/);
+  assert.throws(() => buildGroup(new GB(), [{ at: [0, 0, 0] }]), /names no thing, no tool and no house/);
   assert.throws(() => buildGroup(new GB(), [{ tool: 'axe', sheathed: true }]), /nothing to be put into/);
 });
 

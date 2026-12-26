@@ -8,6 +8,15 @@
  * on a pool of workers through `runtime/workers/land-bake.js`), then its normals from the finished heights
  * ({@link bakeSheetNormals}). Nothing here knows what a land's channels mean but the water's depth, which the water's
  * material reads ({@link writeWaterDepth}).
+ *
+ * ```js
+ * const sheet = createLandSheet({ x0: -640, z0: -640, spacing: 10, stride: 129, cells: 32, channels: LAND_CHANNELS });
+ * bakeSheetRows(sheet, 0, 129, (land, k, x, z) => (land.heights[k] = 8 + 4 * Math.sin(x / 90)));
+ * bakeSheetNormals(sheet);
+ * ```
+ *
+ * @level part
+ * @need everything a land bakes once and then reads, in one square grid
  * @module
  */
 
@@ -279,4 +288,41 @@ export function raisedWaterDepth({ x0, z0, cols, rows, step, level, ground, shor
       writeWaterDepth(depth, j * cols + i, water, h, 1, true);
     }
   return depth;
+}
+
+/**
+ * The channels a land painted and farmed by the engine keeps (`land-painter.js`, `worked-ground.js`): its colour, what lies on it for
+ * the shader (loose sand, scrub, hardpan and gravel, trodden town ground), its signed mineral (salt crust above 128, talus below), how
+ * far it is a dead city's mound, the depth of its water ({@link writeWaterDepth}), and how far it could be worked, with its distance from
+ * a river. A sheet that is only drawn ({@link sheetBeyond}) has no water's depth and no fields.
+ */
+export const LAND_CHANNELS = Object.freeze({
+  colors: [Uint8Array, 3],
+  cover: [Uint8Array, 4],
+  mineral: [Uint8Array, 1],
+  tel: [Uint8Array, 1],
+  depth: [Uint8Array, 4],
+  worked: [Uint8Array, 2],
+});
+/** The channels of a sheet that is only drawn. */
+export const DRAWN_CHANNELS = Object.freeze({ ...LAND_CHANNELS, depth: null, worked: null });
+
+/**
+ * The frame of a coarser square sheet of the same ground on past one side of a land's own, its rows on the land's own points: for a
+ * country that has to be seen running on towards the horizon and is never walked.
+ * @param {{ x0: number, z0: number, spacing: number, size: number }} sheet - The land's own sheet.
+ * @param {object} options
+ * @param {number} options.reach - Metres it reaches out, and across.
+ * @param {number} options.middle - World Z of its middle beside the west or the east side, world X beside the north or the south.
+ * @param {'west' | 'east' | 'north' | 'south'} [options.side='west'] - The side it lies past; north is towards -Z.
+ * @param {number} [options.points=192] - Its cells to a side,
+ * @param {number} [options.cells=64] - and to a drawn chunk.
+ * @returns {{ cells: number, stride: number, spacing: number, x0: number, z0: number, size: number }} The frame, for `createLand`'s `beyond`.
+ */
+export function sheetBeyond(sheet, { reach, middle, side = 'west', points = 192, cells = 64 }) {
+  const { x0, z0, spacing, size } = sheet,
+    beside = corner => corner + Math.round((middle - reach / 2 - corner) / spacing) * spacing,
+    frame = { cells, stride: points + 1, spacing: reach / points, size: reach };
+  if (side === 'west' || side === 'east') return { ...frame, x0: side === 'west' ? x0 - reach : x0 + size, z0: beside(z0) };
+  return { ...frame, x0: beside(x0), z0: side === 'north' ? z0 - reach : z0 + size };
 }

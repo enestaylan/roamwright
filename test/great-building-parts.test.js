@@ -756,6 +756,11 @@ test('the stones of a fallen wall lie on its mound, and some of them are squared
   assert.ok(top({ rise: 2 })[0] < 0, 'its edge is in the ground');
   const faces = share => built(into => blocks.rubbleHeap(into, { count: 30, blocks: share })).corners.length;
   assert.ok(faces(1) < faces(0), 'a block has fewer faces than a broken stone');
+  const corner = even => {
+    const { corners } = built(into => blocks.rubbleHeap(into, { wide: 8, deep: 8, count: 400, size: 0.3, even }));
+    return corners.filter((x, i) => i % 3 === 0 && Math.abs(x) > 3 && Math.abs(corners[i + 2]) > 3).length;
+  };
+  assert.ok(corner(true) > 2 * corner(false), 'one that lies even reaches into its corners');
 });
 
 test('a hung cloth falls from its joint, as wide and as long as it is told', () => {

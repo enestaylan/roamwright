@@ -17,3 +17,4 @@ export { createEnergyStreamPool } from './energy-stream.js';
 export { createParticleBursts } from './particle-bursts.js';
 export { createParticleEmitters } from './particle-emitters.js';
 export { createRisingCoils } from './rising-coils.js';
+export { createSmokeShadows, smokeLight, smokeShadowsOver } from './smoke-shadows.js';

@@ -13,6 +13,7 @@ import { FITTED, LAID } from './craft.js';
 import { crossedLegs, slungCloth } from './folding-parts.js';
 import { armrests, backrest, cushion, legs, trestles } from './furniture-parts.js';
 import { heldRail, panelling, shelving } from './shelf-parts.js';
+import { boundCloth } from './bound-cloth.js';
 import { boardBox, ironBands, lid } from './box-parts.js';
 import { plankTop } from './plank-top.js';
 import { carryingPoles, underBlanket } from './stretcher-parts.js';
@@ -205,6 +206,24 @@ export const FURNITURE = {
       stead: { part: bedstead, headboard: 0, footboard: 0, post: 0.05 },
       sling: { part: sling, on: 'stead.beds', ...LAID },
       bedding: { part: bedding, on: 'sling.beds', ...LAID, thick: 0.03 },
+    },
+  },
+  // drawn behind a beast or a person, their shoulders at its narrow end: `poles.rises` is how high those are
+  travois: {
+    title: 'Travois',
+    recipe: {
+      poles: {
+        part: carryingPoles,
+        long: 2.2,
+        apart: 0.86,
+        thick: 0.05,
+        handles: 0.4,
+        up: 0.03,
+        rises: 0.72,
+        narrows: 0.34,
+        wood: 0x8a7350,
+      },
+      load: { part: boundCloth, on: 'poles.slung', shape: 'roll', long: 0.8, wide: 0.46, cloth: 0x5f4632, cord: 0x3b2c1f },
     },
   },
   stretcher: { title: 'Stretcher', recipe: { poles: { part: carryingPoles }, sling: { part: sling, on: 'poles.slung', ...LAID } } },

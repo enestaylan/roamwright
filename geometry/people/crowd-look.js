@@ -10,6 +10,8 @@ import { crowdArrays, hairSwings } from './crowd-weld.js';
 import { toolOf } from '../props/tool-kinds.js';
 
 const NEAR = 3; // the detail of a body near by (figure-body.js): a crowd's people are many, and none of them is a hero
+/** The levels of detail a crowd's look is built in, the nearest first. */
+export const LOOK_DETAILS = Object.freeze([NEAR, 1, 2]);
 
 // A look whose right hand is closed on the tool its gear has it hold.
 function closedOn(look, { pieces = CROWD_GEAR, kinds }) {

@@ -98,7 +98,7 @@ export const paintedBoard = definePart(
       const [under, over] = paints.map(paint => C(paint));
       for (let i = 0; i < many; i++) {
         const left = i * each - wide / 2,
-          to = Math.min(1, Math.max(0, lineAt(meets, (i + 0.5) / many) + (2 * chance() - 1) * rough)) * high;
+          to = Math.min(1, Math.max(0, lineAt(meets, (i + 0.5) / many, { level: true }) + (2 * chance() - 1) * rough)) * high;
         for (const [low, top, color] of [
           [0, to, under],
           [to, high, over],

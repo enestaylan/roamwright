@@ -11,6 +11,7 @@ export {
   seaShore,
   streamIntoStill,
   streamDying,
+  riverRibbon,
 } from './still-water.js';
 export { stirredWater } from './stirred-water.js';
 export { createWaterVeil, VEIL_SHEETS } from './water-veil.js';

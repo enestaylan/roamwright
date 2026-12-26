@@ -1,7 +1,12 @@
 /**
  * The colours of instances: a white one for a batch that has none of its own.
  *
+ * ```js
+ * const posts = whiteInstanceColor(new THREE.InstancedMesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial(), 12));
+ * ```
+ *
  * @level matter
+ * @need copies with no tint drawn by the program of tinted ones
  * @module
  */
 

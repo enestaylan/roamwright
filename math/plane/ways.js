@@ -169,20 +169,6 @@ function sideBySide(points, { first, step, side = 1 }) {
   return places;
 }
 /**
- * A line read as a graph: its second number where its first is `x`, straight between its points and level beyond its ends. Where a shore, a quay or a
- * roof's edge lies as one goes along it.
- * @param {number[][]} points - [x, z] points, x rising.
- * @param {number} x
- * @returns {number}
- */
-function lineAt(points, x) {
-  if (x <= points[0][0]) return points[0][1];
-  const next = points.findIndex(([at]) => x <= at);
-  if (next < 0) return points[points.length - 1][1];
-  const [[ax, az], [bx, bz]] = [points[next - 1], points[next]];
-  return lerp(az, bz, (x - ax) / (bx - ax));
-}
-/**
  * The points of a ring round a place, from its +z side towards +x: a line to go round an island by, or to stand things on round a hollow.
  * @param {number | [number, number]} reach - Metres from its middle: all round, or along x and along z.
  * @param {{ x?: number, z?: number, count?: number }} [o] - Its middle, and how many points it has (48).
@@ -227,4 +213,20 @@ function spiralPoints({ from, to, grows, step }) {
   }
   return places;
 }
+/**
+ * How far north or south a row of points lies at an `x`: a river's middle under a ford, a road's under a gate, a shore as one goes along it. Past its ends
+ * it goes on as its last step ran, or, `level`, stays at the height of the end.
+ * @param {number[][]} points - [x, z] points, at least two, each further along x than the one before.
+ * @param {number} x
+ * @param {{ level?: boolean }} [o]
+ * @returns {number} Its z.
+ */
+function lineAt(points, x, { level = false } = {}) {
+  const past = points.findIndex(([to]) => x <= to),
+    k = past < 0 ? points.length - 1 : Math.max(1, past),
+    [[ax, az], [bx, bz]] = points.slice(k - 1, k + 1),
+    at = level ? Math.min(bx, Math.max(ax, x)) : x;
+  return az + ((bz - az) * (at - ax)) / (bx - ax);
+}
+
 export { along, boatLine, course, lineAt, nearestAlong, nearestOn, passage, pointOfRow, ringPoints, sideBySide, spiralPoints, wayThrough };

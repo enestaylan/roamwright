@@ -2,6 +2,14 @@
  * The places effects come from: sites that a world's builders register (a mist over a marsh, a column of smoke, a fire, a lamp), each
  * `{ type, x, y, z, rate, space?, far?, hearth?, ... }`, and the schedule that each frame lets the sites near the viewer send up their
  * particles. And the vertical room a particle has in an enclosed space. No Three.js and no page: a worker or a test can run it.
+ *
+ * ```js
+ * const sites = [fireOnCoals({ x: 0, y: 0.6, z: 0 })],
+ *   schedule = createSiteSchedule();
+ * ```
+ *
+ * @level part
+ * @need the fires, smokes and mists of a town, only those near by at work
  * @module
  */
 

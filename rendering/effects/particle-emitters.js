@@ -1,5 +1,12 @@
 /**
  * What sends particles up without end: mist over the ground, columns of smoke, fires.
+ *
+ * ```js
+ * const emit = createParticleEmitters({ spawn, put });
+ * ```
+ *
+ * @level part
+ * @need a camp's fire, a chimney's smoke, mist over a marsh
  * @module
  */
 

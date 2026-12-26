@@ -1,6 +1,14 @@
 /**
  * The images every person's skin is drawn with (math/people/skin-textures.js), made once for the page and shared: by an application's
  * workers where it offers them (`paintPersonTexturesBy`), else here on first use.
+ *
+ * ```js
+ * paintPersonTexturesBy(what => pool.run('skin texture', what)); // or leave it out, and the page paints them
+ * await personTexturesPainted();
+ * ```
+ *
+ * @level matter
+ * @need the grain and the marks of skin, one image for everybody
  * @module
  */
 import * as THREE from 'three';

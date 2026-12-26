@@ -16,6 +16,21 @@
  * What is hidden is passed over, but for `drawNow`: objects about to be shown (a scene's cast, raised hidden behind its curtain) are drawn
  * into the pixel hidden as they are, and their shadows into a one-pixel target of each shadow map's formats, so the frame that first shows
  * them builds none of their pipelines.
+ *
+ * ```js
+ * const pipelines = createPipelineWarmup({
+ *   renderer,
+ *   scene,
+ *   camera,
+ *   target: () => null,
+ *   useProgram: program => program.getUniforms(),
+ * });
+ * pipelines.enqueue();
+ * await pipelines.flush();
+ * ```
+ *
+ * @level part
+ * @need a first frame that does not wait for the card to build what draws it
  * @module
  */
 

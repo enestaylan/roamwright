@@ -59,6 +59,7 @@ export const bole = definePart(
     lean: [0.04, 0, 1.4, 'radians'],
     towards: [null, -7, 7, 'radians'], // which way it leans, from +z towards +x; by chance if not said
     bends: [0.12, 0, 1.5, 'radians'], // how far it strays from straight
+    scars: [0, 0, 60], // rings round it, one over another, where a palm's leaves stood
     top: ['sawn'], // or 'snapped', torn off; 'whole', thinning out
     lies: [false], // felled or fallen: along x, its foot at the joint
     boughs: [0, 0, 40],
@@ -78,7 +79,10 @@ export const bole = definePart(
       sides = BOLE_SIDES[detail],
       byChance = chance() * TAU,
       turn = own.towards ?? byChance,
-      rows = Math.max(2, Math.min([9, 5, 3][detail], Math.ceil(high / (thick * 1.6)) + 2 - detail)),
+      scars = detail > 1 ? 0 : Math.round(own.scars),
+      rows = Math.max(2, scars * 2, Math.min([9, 5, 3][detail], Math.ceil(high / (thick * 1.6)) + 2 - detail)),
+      // in the hollow under a scar or on its lip
+      scarred = (share, lip, hollow) => (scars ? (Math.round(share * rows) % 2 ? lip : hollow) : 1),
       sunk = lies ? 0 : own.sunk,
       whole = top === 'whole',
       line = [[0, 0, 0], ...bentLine(chance, { long: high, steps: rows, curl: bends, yaw: turn, pitch: Math.PI / 2 - lean }).slice(1)],
@@ -114,7 +118,14 @@ export const bole = definePart(
         mossed = own.moss === null ? 0 : own.mossy,
         shares = Array.from({ length: rows + 1 }, (_, i) => i / rows),
         bare = mossed ? shares.findIndex(share => share > mossed) : 0,
-        ringAt = (share, lift = null) => ring(along(share), Math.max(girth(share), 0.002), footed(share), 0.86 + 0.24 * share, lift),
+        ringAt = (share, lift = null) =>
+          ring(
+            along(share),
+            Math.max(girth(share) * scarred(share, 1.05, 0.95), 0.002),
+            footed(share),
+            (0.86 + 0.24 * share) * scarred(share, 1.08, 0.8),
+            lift,
+          ),
         rings = shares.map(share => ringAt(share, share === 1 ? splinter : null));
       if (bare > 0) {
         const edge = torn.map((_, i) => (torn[(i * 3 + 1) % sides] - 0.5) * Math.min(thick * 1.4, (high / rows) * 0.4));

@@ -85,3 +85,21 @@ export function wornTrailWidth(s, seed = 0, shape = {}) {
     t = (along(s / wavelength, seed * 7 + 5) + along(s / (wavelength * 0.37), seed * 7 + 6) * 0.35) / 1.35;
   return least + (most - least) * (t * 0.5 + 0.5);
 }
+
+const treads = new WeakMap(); // each road's, worked out once
+/**
+ * A land's foot trails as their treads lie, for what keeps off them (trees, stones, a meadow's tufts): the line {@link wornTrailLine}
+ * wears off the surveyed one, and the trail's width where it is worn widest.
+ * @param {{ pts: number[][], w: number, foot?: boolean | object }[]} roads - The land's roads; one with `foot` is a trail, its value `true` or the options of `wornTrailLine`.
+ * @returns {{ pts: number[][], w: number }[]} Each trail's line and width in metres, the same objects each time it is asked.
+ */
+export function trailTreads(roads) {
+  return roads
+    .filter(road => road.foot)
+    .map(road => {
+      let tread = treads.get(road);
+      if (!tread)
+        treads.set(road, (tread = { pts: wornTrailLine(road.pts, road.foot === true ? {} : road.foot), w: road.w * WORN_TRAIL.width[1] }));
+      return tread;
+    });
+}

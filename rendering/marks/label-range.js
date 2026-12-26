@@ -1,5 +1,12 @@
 /**
  * From how far a name over somebody or something can be read, and which of several is the nearest.
+ *
+ * ```js
+ * const names = createLabelRange(30, 60);
+ * ```
+ *
+ * @level matter
+ * @need a name that is read near by and fades far off
  * @module
  */
 

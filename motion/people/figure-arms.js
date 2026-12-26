@@ -287,8 +287,8 @@ function createFigureArms({ gestureOf, letGo = () => null, seat, blade, flier = 
     }
     const freeHandL = act ? 1 - act[HAS_LEFT] : 1,
       freeHandR = act ? 1 - act[HAS_RIGHT] : 1;
-    if (!held && !a.shield) a.handL.rotation.x = gesture ? gesture[WL] * freeHandL : 0;
-    if (!held) a.handR.rotation.x = gesture ? gesture[WR] * freeHandR : 0;
+    if (!held && !a.shield) a.handL.rotation.x = (gesture ? gesture[WL] * freeHandL : 0) + (act ? act[WL] : 0);
+    if (!held) a.handR.rotation.x = (gesture ? gesture[WR] * freeHandR : 0) + (act ? act[WR] : 0);
     // both fists on a seated blade's hilt: each upper arm turns in to bring its fist to the middle (figure-seat.js)
     a.armL.rotation.y = work.bladeBoth ? work.turnInL : turnL;
     a.armR.rotation.y = work.bladeBoth ? -work.turnInR : turnR;
@@ -297,17 +297,19 @@ function createFigureArms({ gestureOf, letGo = () => null, seat, blade, flier = 
         ? 0
         : lerp(seated * WRIST_IN, said ? said[HL] : 0, upL) +
           easeL * (PALMS_BACK[0] + PALMS_BACK[1] * own) +
-          (gesture ? gesture[HL] * freeHandL : 0);
+          (gesture ? gesture[HL] * freeHandL : 0) +
+          (act ? act[HL] : 0);
     a.handR.rotation.y =
       flatR || work.seatBlade
         ? 0
         : lerp(-seated * WRIST_IN, said ? said[HR] : 0, upR) -
           easeR * (PALMS_BACK[0] + PALMS_BACK[1] * (1 - own)) +
-          (gesture ? gesture[HR] * freeHandR : 0); // a fist on a hilt stands thumb up
+          (gesture ? gesture[HR] * freeHandR : 0) +
+          (act ? act[HR] : 0); // a fist on a hilt stands thumb up
     a.foreL.rotation.x = work.foreL;
     a.foreR.rotation.x = work.foreR;
-    a.foreL.rotation.y = gesture && !flatL && !keepL ? gesture[TL] * freeHandL : 0;
-    a.foreR.rotation.y = gesture && !flatR && !work.seatBlade ? gesture[TR] * freeHandR : 0;
+    a.foreL.rotation.y = flatL || keepL ? 0 : (gesture ? gesture[TL] * freeHandL : 0) + (act ? act[TL] : 0);
+    a.foreR.rotation.y = flatR || work.seatBlade ? 0 : (gesture ? gesture[TR] * freeHandR : 0) + (act ? act[TR] : 0);
   }
   const BODY_DOWN = 1.555, // how far the trunk turns as the body goes down on the ground
     GUARD_WRIST = 0.32, // how far a guard turns a blade's point up,

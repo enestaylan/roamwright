@@ -9,6 +9,18 @@
  * site record the ground writes into. A port may have a cleft harbour cut through its ground in place of a quay (`cleft`,
  * cleft-plan.js), and a port walled to an outline may lay its ground only inside it (`outlineGround`), so the country beside
  * it keeps its own shape. Plain arithmetic over seeded noise, the same on a page and in a worker.
+ *
+ * ```js
+ * const { fbm, vnoise } = createNoise(7),
+ *   keep = { u: -90, v: 170, w: 40, d: 40, terrace: 2 },
+ *   plan = { yaw: 0, half: 160, depth: 220, quayHalf: 90, quay: 3, rise: 10, gates: [], keep },
+ *   frame = townFrame({ id: 'port', x: 0, z: 0, water: 0, plan }),
+ *   ground = createTownGround({ fbm, vnoise, site: createLandSite() });
+ * ground.groundAt(frame, ...frame.world(0, 80), 6); // metres, a street behind the quay
+ * ```
+ *
+ * @level part
+ * @need the ground of a walled town: its streets' level, its quay, its gates' aprons
  * @module
  */
 

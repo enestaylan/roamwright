@@ -209,7 +209,7 @@ export async function run(canvas) {
   const rng = mulberry32(7);
   // far enough before the camera that all of them are in the picture from head to foot
   const walkers = Array.from({ length: 10 }, (_, i) => penRound(rng, [-2.5 + i * 0.55, 6 + (i % 2) * 0.6, 0, 1.05, 0], 2));
-  crowd.addCrowd(walkers, [0xc02820, 0x284068, 0x9c6b30], 0, 6.3, 80, 'city');
+  crowd.addCrowd(walkers, { tones: [0xc02820, 0x284068, 0x9c6b30], x: 0, z: 6.3, range: 80, kind: 'city' });
   crowd.build();
   if (!crowd.poseTexture) throw new Error('Crowd system did not expose poseTexture');
   camera.updateMatrixWorld(true);
@@ -750,7 +750,7 @@ export async function run(canvas) {
     seed: 11,
     camera: troopCam,
     getTime: () => troopTime,
-    addCrowd: (list, tones, cx, cz, near, kind, _bodyId, spaceId) => troopCrowd.addCrowd(list, tones, cx, cz, near, kind, null, spaceId),
+    addCrowd: troopCrowd.addCrowd,
     standardOf: id => (id === 'north' ? [0x6e2824, 0xd4c298] : [0x24466b, 0xc8c0a8]),
     makeMounts: troopMounts.makeMounts,
     makeHerd: troopMounts.makeHerd,
@@ -990,7 +990,7 @@ export async function run(canvas) {
     spaceId: 'lane',
     camera: convoyCam,
     random: mulberry32(71),
-    addCrowd: (list, tones, cx, cz, near, kind, _beasts, spaceId) => convoyCrowd.addCrowd(list, tones, cx, cz, near, kind, null, spaceId),
+    addCrowd: convoyCrowd.addCrowd,
     loadAssets: () => ({
       makeMounts: convoyMounts.makeMounts,
       makeHerd: convoyMounts.makeHerd,

@@ -1,5 +1,14 @@
 /**
  * The skirt of broken stone at the foot of a land's cliffs.
+ *
+ * ```js
+ * const stride = 65,
+ *   heights = Float32Array.from({ length: stride * stride }, (_, k) => (k % stride < 30 ? 60 : 0)),
+ *   scree = screeApron({ heights, stride, spacing: 4, steep: 1.1 }); // how thickly it lies on each cell
+ * ```
+ *
+ * @level matter
+ * @need broken stone at the foot of a cliff
  * @module
  */
 

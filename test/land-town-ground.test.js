@@ -112,7 +112,7 @@ test("a port's ground never fills the bed of a river that runs by it, nor its cu
     waters = createLandWaters({ vnoise, site }),
     f = townFrame({ id: 'port', plan: { ...port, yaw: 0 }, x: 0, z: 0, water: 0 }),
     land = (x, z) => (z > 40 ? -4 : 3); // the sea lies before the port's front, inland the land stands 3 m up
-  waters.layOut({ rivers: [river], lakes: [], sea: 0, fordOf: () => undefined });
+  waters.layOut({ rivers: [river], lakes: [], sea: 0 });
   const [c] = waters.channels;
   let raised = 0;
   for (let i = 0; i < c.n; i++) {

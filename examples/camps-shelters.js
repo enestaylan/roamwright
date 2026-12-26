@@ -65,7 +65,7 @@ export function buildShelterLane({ worldGroup, groundAt, houseKit, kitMeshes, pr
       pace: i % 3 ? 0 : 0.8,
     }),
   );
-  addCrowd(folk, [0x7a6248, 0x5e4c3c, 0x8a7a62, 0x54584a], SHELTER_LANE.x, SHELTER_LANE.z, 200, 'city');
+  addCrowd(folk, { tones: [0x7a6248, 0x5e4c3c, 0x8a7a62, 0x54584a], x: SHELTER_LANE.x, z: SHELTER_LANE.z, range: 200, kind: 'city' });
   const eye = [SHELTER_LANE.x - 29, 0, SHELTER_LANE.z - 2];
   return {
     camp: {

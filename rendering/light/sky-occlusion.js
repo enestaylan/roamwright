@@ -1,5 +1,14 @@
 /**
  * Darkens what stands under a roof, an arch or trees by how much open sky it sees, from a small map drawn from above now and then.
+ *
+ * ```js
+ * const shade = createSkyOcclusionShader({ minimum: 0.2, underCover: 0.35 }),
+ *   wall = new THREE.MeshStandardMaterial();
+ * wall.onBeforeCompile = shader => shade.patch(shader); // its map is `createSkyOcclusion`'s to draw
+ * ```
+ *
+ * @level world
+ * @need shade under roofs, arches and trees
  * @module
  */
 

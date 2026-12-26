@@ -17,4 +17,7 @@ test('what no light changes hides what is behind it, unless it is told to let it
     shadow = createUnlitMaterial({ opacity: 0 });
   assert.ok(coals.depthWrite && !coals.transparent);
   assert.ok(!shadow.depthWrite && shadow.transparent && shadow.opacity === 0);
+  const thread = createUnlitMaterial({ color: 0xffffff, both: true, fog: false });
+  assert.equal(createUnlitMaterial({ gain: 3 }).color.r, 3);
+  assert.ok(coals.fog && !thread.fog && thread.side !== coals.side);
 });

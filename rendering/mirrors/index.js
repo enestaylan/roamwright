@@ -15,3 +15,5 @@ export { flushMirrorBounds, growMirrorBounds, initMirrorBounds, resetMirrorBound
 export { squaresOver } from './planar-reflection-options.js';
 export { createPlanarReflection } from './planar-reflection.js';
 export { boxShows, sphereShowsFor, updateInstanceMirrorBox, waterClipY } from './planar-water-fit.js';
+export { createMirroredWaters, MIRRORED_WATERS } from './mirrored-waters.js';
+export { mirrorTurns, MIST_DROP, withoutMist } from './mirror-pass.js';

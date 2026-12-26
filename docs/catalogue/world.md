@@ -28,6 +28,28 @@ loop.frame(0); // or requestAnimationFrame(loop.frame)
 
 **Gives back:** `readings`: `fps`, `ms` (a frame), `scriptMs` (the script's part of a frame), and the `seconds` and `frames` they were read over. `rest()` forgets when the last frame was, so the next only marks the time; `readOutSoon()` reads out at the next frame.
 
+## A cloud drawn over the sky for one scene
+
+`drawOvercast` of `rendering/sky/overcast.js`. A cloud drawn over the sky for a scene, on top of the day cycle's own weather. By night it hides the moon: its light goes, and the sky's turns from the moon's blue to a dim grey, so pale stone open to the sky is not lit as if by a moon. By day it hides the sun: the sun's shadow fades as the cloud closes, gone under a sky near-whole; and over snow or ice the light is thrown back and forth between the white ground and the cloud's base until the air itself is white (a whiteout).
+
+```js
+import { drawOvercast } from 'roamwright/rendering/sky/overcast.js';
+
+drawOvercast({ sun, hemi, scene }, { cloud: 0.8, day: 1 }); // each frame, after the day's own light
+```
+
+## A day that goes round: sun, moon, haze and shadow
+
+`createDayCycle` of `rendering/sky/day-cycle.js`. Full day/night lighting driver: advances the world clock and lunar age, positions the sun and moon, blends sky, fog, hemisphere, cloud, and ground-lift lighting across hours and weather, updates the sky dome and PMREM environment probe, and tracks a texel-snapped directional shadow frustum.
+
+```js
+import { createDayCycle } from 'roamwright/rendering/sky/day-cycle.js';
+
+const day = createDayCycle({ scene, camera });
+```
+
+**Gives back:** `env`, `sun`, `hemi`, `glow`, `shadowCfg`, `fitShadowCamera`, `openLight`, `update`, `dispose`, `SUN_STRENGTH`, `NOON_LIGHT`. **Ends:** `dispose()`.
+
 ## A film with people in it, told as data
 
 `createFilmStage` of `rendering/films/film-stage.js`. Films with people who act, from data alone: who is in one, where each stands, what they do and when. It dresses and raises the cast, makes the things they handle, performs every step of the script, films it (by the film's own camera, or by itself where it has none), and lets them be heard. Every part of it is an engine's own that can be had alone; this is all of them bound to one another.
@@ -47,6 +69,26 @@ stage.update(1 / 60); // each frame: the film goes on, and its camera moves
 
 **Gives back:** `playback.line` is what is said now, whose words shape the mouth of whoever speaks. `open` raises a film's cast and its things and sets its first second; `update` plays it on and answers whether it goes on; `close` puts everybody away and gives the hour back. **Ends:** `dispose()`.
 
+## A frame drawn through its passes, with mirrors and far shadows before it and names over it
+
+`createFramePicture` of `rendering/world/frame-picture.js`. One frame of a world on the screen: what stands is placed, mirrors and far shadows are drawn, then the scene through its passes, and the names over it. In the hidden frames of an arrival only the one heavy pass whose turn it is.
+
+```js
+import { createFramePicture } from 'roamwright/rendering/world/frame-picture.js';
+
+const draw = createFramePicture({
+  renderer,
+  scene,
+  camera,
+  post: { on: false }, // or createPostProcessing's
+  page: { elapsed: 0, arrivalFrame: -1 },
+  before: [() => scene.updateMatrixWorld()],
+});
+draw(1 / 60);
+```
+
+**Gives back:** Draws a frame, told the seconds since the last.
+
 ## A journey behind the dark, with a bar and words for each step
 
 `createGuidedJourneys` of `runtime/visitor/guided-journey.js`. A journey the visitor does not see the inside of: the bar says where it goes, the view darkens, the work is done step by step, they are told where they are and the dark lifts. When a step fails, the screen comes back and they are told that too.
@@ -63,6 +105,112 @@ journey({ name: 'the harbour', steps: [['Travelling to the harbour', () => {}]],
 ```
 
 **Gives back:** Resolves true once the dark begins to lift. `steps` are done in turn, the first once it is dark; the bar counts `count` of them, where more follow elsewhere. `arrived` is told at the end; a function may still say that nothing need be. With `lifts: false` the last step has brought the view back itself, and the bar and the dark are left to it.
+
+## A map, a list or a search that takes the visitor to a point, on this land or another
+
+`createLandTravel` of `runtime/visitor/land-travel.js`. Journeys to a point of a land: the dark, the crossing to another land where one is needed, the ground and houses made ready behind the dark, and the visitor set down facing what they came to see. A journey that crosses is noted, and taken up again on the far side.
+
+```js
+import { createLandTravel } from 'roamwright/runtime/visitor/land-travel.js';
+
+const { travel } = createLandTravel({ page, lands, notes, stand, journey, stage, prepare });
+travel({ land: 'north', x: 40, z: 12, lookX: 60, lookZ: 12, name: 'the mill' });
+```
+
+**Gives back:** `travelToMarker` ends where a scene's marker is well seen, sought from a point beside it.
+
+## A named place that a label, a map and an address all lead to
+
+`createPlaceTravel` of `runtime/visitor/place-travel.js`. Journeys to a named place, wherever it stands: at a point of a land that is there, on a land that must be raised first, or inside a space of its own (a ship, a cellar, a town of a few streets), which is entered on the way. A label, a choice on the map and a shared address all end at the same spot.
+
+```js
+import { createPlaceTravel } from 'roamwright/runtime/visitor/place-travel.js';
+
+const { travelTo } = createPlaceTravel({ page, spaces, isBuilt, current, ensure, pageOf, pathOf, land, view, journey, stand, enter, show });
+travelTo({ id: 'mill', name: 'The mill', x: 40, z: 12 });
+```
+
+**Gives back:** `travelTo(place, 'place')` calls that arrival at its end; `travelInto` goes to a place in a space; `spot` is where such a place stands, in the world's metres, and `setDownAt` where the visitor is set down there, the last three only where the view was framed anew.
+
+## A night lit by its own fires and lamps, only the nearest of them real lights
+
+`createFireLightWatch` of `rendering/light/fire-light-watch.js`. The night's own lights, watched for a world. Every flame that lights what is round it is a site in the world's list: a fire (`type: 'fire'`, which also sends up flames and smoke) or a light alone (`type: 'light'`: a lantern, a spell's glow), each known by its flame record (`createFlameSources`); and a world's street lamps may be watched as well. A few times a second the few that matter most, the nearest and strongest in view, are each handed one of a small set of real point lights made once at start-up, before any shader is compiled (`createLightBudget`). A light changing hands fades out and in again by intensity, and is never switched off; each frame it flickers with its flame. A fire on the ground that holds no real light lays a cheap pool of light round it instead (`createFirePools`), which fades as a real light takes it over, so a camp seen from the air still reads lit. Short flashes and a moving spell's light take their turn among the fires.
+
+```js
+import { createFireLightWatch } from 'roamwright/rendering/light/fire-light-watch.js';
+import { createFlameSources } from 'roamwright/rendering/light/flame-sources.js';
+
+const { sourceOf, flicker, hourShare } = createFlameSources(),
+  now = { elapsed: () => seconds, frame: () => frame, spaceId: () => 'world', ground: heightAt, openLight, direct },
+  watch = createFireLightWatch({
+    parent: scene,
+    camera,
+    sites,
+    flameOf: site => sourceOf(site, 'fire', 0.6),
+    flicker,
+    hourShare,
+    ...now,
+  });
+watch.build('high'); // before any shader is compiled
+```
+
+**Gives back:** `build(preset)` makes the lights (before any shader is compiled); `fitShadow(preset)` sizes the first light's shadow for a quality preset; `update(dt, night)` each frame (night: 0 by day, 1 at night); `watchLamps(list)`; `flash(x, y, z, tint, light, life)` a short light; `spell(r, g, b, { kind, reach })` a moving light with optional flame kind and reach in metres, returning `{ move(point, power), release() }`; `soon()` chooses again in the coming frame; `refreshShadow()` rescans lights and forces the point shadow to redraw on the next lit frame (e.g. after a scene places new cast members into an already-lit room); and `lead`, the brightest fire light now ({ position, intensity, on }).
+
+## A page that comes back when the graphics card has dropped it
+
+`watchContextLost` of `runtime/device/context-lost.js`. WebGL context-loss recovery controller: steps down quality for one visit when a visible page drops its GPU context, preserves manual Settings choices, ignores background-tab or pagehide losses, caps consecutive renewals per session, and reloads or renews the page in place. A page that is not shown is renewed only when it is shown again: renewed unseen, it would take from the page that is looked at. Worker-safe: canvas and browser host enter via parameters.
+
+```js
+import { watchContextLost } from 'roamwright/runtime/device/context-lost.js';
+
+const stop = watchContextLost({ canvas, getQuality, isInWorld, keepOnce, keepFit, hasManualChoice, onRenew, onReload });
+```
+
+**Gives back:** `dispose`. **Ends:** `dispose()`.
+
+## A page that measures itself, wound on to a second of a film and held there
+
+`createProbeFilm` of `runtime/frames/probe-world.js`. What only the world knows of a page that measures itself (`rendering/measure/perf-probe.js`): the films it can wind on and hold, its light, and changes of its own to try.
+
+```js
+import { createProbeFilm } from 'roamwright/runtime/frames/probe-world.js';
+
+const director = { ev: { id: 'arrival' }, t: 0, ready: true, ending: false, paused: false };
+const film = createProbeFilm({ director, page: { mode: 'scene' }, step: seconds => (director.t += seconds) });
+await film.seekScene(12); // twelve seconds in, without a picture between
+film.holdScene(true);
+```
+
+**Gives back:** `getScene`, `seekScene`, `holdScene`.
+
+## A reflection on misty water that stays sharp, and does not jump between two waters in a held shot
+
+`withoutMist` of `rendering/mirrors/mirror-pass.js`. What goes on round a mirror's own pass, and when it may change hands. The mist over water is lowered to where the light's folded path sees it and the picture's depth softening is let go, so the reflection is as sharp as the thing reflected; and in a scene the mirror stays with the water it was given to until a cut, so that a held shot never shows its reflection changing hands.
+
+```js
+import { mirrorTurns, withoutMist } from 'roamwright/rendering/mirrors/mirror-pass.js';
+
+const aroundRender = withoutMist({ mistNow: () => ({ level: 0, depth: 12, thick: 0.4 }), setMist, softness: sceneDepth.uSoft });
+// the reflection is made with { aroundRender }, and drawn once a frame:
+const render = mirrorTurns({ render: renderMirror, cuts, now: () => ({ space: 'harbour', enabled: true, frame }) });
+```
+
+**Gives back:** The reflection's `aroundRender`.
+
+## A sky with clouds, a sun and far ridges
+
+`createSky` of `rendering/sky/sky.js`. Render the sky and its depth mask from a cloud field and a cloud dome, sharing the coherent atmosphere function with height haze, painting parallax far-ridge silhouettes with pooled foot mist on open horizons, and drawing a lens-like Gaussian sun core with two atmospheric halos.
+
+```js
+import { createCloudDome } from 'roamwright/rendering/sky/cloud-dome.js';
+import { createCloudField } from 'roamwright/rendering/sky/cloud-field.js';
+import { createSky } from 'roamwright/rendering/sky/sky.js';
+
+const field = createCloudField(),
+  sky = createSky({ field, dome: createCloudDome({ renderer, field }) });
+```
+
+**Gives back:** `mesh`, the sky; `mask`, the same drawn black and white for the light shafts; and `dispose`. **Ends:** `dispose()`.
 
 ## A sky with its day and night, clouds, haze, wind and rain in one call
 
@@ -144,6 +292,23 @@ visitor.update(1 / 60); // once a frame, the seconds since the last
 
 **Gives back:** `update` moves the visitor and the camera, once a frame; `begin` sets off from where the camera is, on the wing unless told `false`; `arrive` sets them down in flight before a place, facing it, over what stands in between; `where` is the visitor, or the camera while nobody goes about. **Ends:** `dispose()`. **Shown by:** [modern-town.js](../../examples/modern-town.js).
 
+## A visitor who walks, swims, climbs steps and flies
+
+`createPlayer` of `motion/visitor/player.js`. First-person walking and flight over terrain, water and raised surfaces.
+
+```js
+import { createSpaces } from 'roamwright/motion/solids/spaces.js';
+import { createPlayer } from 'roamwright/motion/visitor/player.js';
+
+const spaces = createSpaces(
+    { id: 'meadow', bound: 500, waterLevel: -10 },
+    { deckCellSize: 24, colliderCellSize: 16, maxRadius: 1 },
+  ),
+  player = createPlayer(spaces);
+player.input.forward = 1;
+player.update(1 / 60);
+```
+
 ## A whole world from its data, in one call
 
 `createWorld` of `rendering/world/world.js`. A whole world in one call: from the data of a place its land, houses, trees and people, a sky with day, night and weather, the picture, someone to walk and fly there, sound, films, the page round it, and what keeps it fast (work on workers, a quality that fits the device, programs made ready before they are seen, frames that rest while nobody looks).
@@ -178,6 +343,19 @@ createCrowdSystem({ scene, camera, orderCrowdLook: createBodyOrders(workers).ord
 
 **Gives back:** The pool of `createPool`, whose `pooled()` says whether there are workers.
 
+## An arrival behind the dark whose first view is spread over frames
+
+`movesPeople` of `runtime/frames/arrival-frames.js`. What each frame does behind the dark curtain of an arrival (`runtime/loading/arrival-stage.js`), so that no two heavy parts of the first view fall into one frame. Frames count from 0, where the visitor is set down; `ARRIVAL_AWAY` is the time before, while the place is being prepared, and any other number below 0 is a frame of no arrival, which does everything.
+
+```js
+import { drawnInArrival, movesPeople } from 'roamwright/runtime/frames/arrival-frames.js';
+
+drawnInArrival(1); // 'farShadow': of the hidden frames, the second draws only that
+movesPeople(1); // false: people are stepped from the third on
+```
+
+**Gives back:** Whether people, crowds, labels and effects are stepped in it.
+
 ## Another sky on another day: clear, veiled, a broken deck, tall heaps
 
 `createSkyKinds` of `rendering/sky/sky-kinds.js`. What kind of sky stands over a land: clear, veiled, a broken deck, fair heaps or tall ones. Each spell of some hours has one, picked by the land, the day and the hour, and it goes over into the next slowly; the same land at the same hour of the same day has the same sky. It holds no state and needs nothing of the page: what it gives is laid on the clouds' field, dome and sky by who asks.
@@ -193,6 +371,50 @@ const sky = skies.at(1, 12, 0.6, likely, {}); // land 1, day 12, a little after 
 ```
 
 **Gives back:** `kindAt(land, spell, likely)`, a spell's kind by name, and `at(land, day, hour, likely, out)`, which fills `out` with the sky's numbers.
+
+## Clouds whose shadows lie under them
+
+`createCloudField` of `rendering/sky/cloud-field.js`. Where the clouds are: the one field that the sky draws them from and the ground takes their shadows from, so that a shadow lies under its cloud.
+
+```js
+import { createCloudField } from 'roamwright/rendering/sky/cloud-field.js';
+
+const field = createCloudField({ height: 1200 });
+```
+
+## Clouds with depth for a few thousand pixels a frame
+
+`createCloudDome` of `rendering/sky/cloud-dome.js`. Clouds with depth, drawn into a map of the sky a band at a time and only again when the sky has changed: the price of a cloudy sky is a few thousand pixels a frame, not the whole screen.
+
+```js
+import { createCloudDome } from 'roamwright/rendering/sky/cloud-dome.js';
+import { createCloudField } from 'roamwright/rendering/sky/cloud-field.js';
+
+const clouds = createCloudDome({ renderer, field: createCloudField() });
+```
+
+**Gives back:** `uniforms` and `sampleGLSL` for the sky's own shader to read the map with, and the functions that move the clouds on and draw the bands that are due. `setDetail(level)` says how finely; `prepare(levels)`, called after it while the world loads, has the other levels ready that a world may change to while it is watched. Both promise when the programs are ready. `isAtLevel()` says whether the clouds on show are drawn at the level asked for last.
+
+## Far shadows and the open sky's shade drawn by turns, never two in a frame
+
+`createShadeTurns` of `rendering/shadows/shade-turns.js`. The far shadow, the near one and the maps of the open sky by turns, so that no two of these heavy passes fall into one frame: not while the visitor walks, and not in the hidden frames of an arrival, where each has a frame of its own.
+
+```js
+import { createShadeTurns } from 'roamwright/rendering/shadows/shade-turns.js';
+
+const page = { arrivalFrame: -1 },
+  sun = { shadow: { autoUpdate: true, needsUpdate: false } };
+const followShade = createShadeTurns({
+  page,
+  sun,
+  far: (seconds, { defer }) => !defer, // createFarShadow's update: whether its map is drawn in this frame
+  sky: (seconds, { defer }) => {}, // createSkyOcclusion's update
+  isSkyPending: () => false,
+});
+followShade(1 / 60); // each frame, once the camera and the light stand
+```
+
+**Gives back:** Called once a frame.
 
 ## Films: the camera flies its own way while lines are read
 
@@ -233,6 +455,18 @@ spaces.space.ground(10, 20); // metres
 
 **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [modern-town.js](../../examples/modern-town.js).
 
+## Haze in the low ground and over the rim of the land
+
+`installHeightHaze` of `rendering/sky/height-haze.js`. Haze that lies in the low ground and thins with height, takes the sun's colour towards the sun and closes over the rim of the land. It takes the place of the fog of Three.js in every material.
+
+```js
+import { installHeightHaze } from 'roamwright/rendering/sky/height-haze.js';
+
+const haze = installHeightHaze(); // before any material with fog is compiled
+```
+
+**Gives back:** `setHaze`, `setMist` and `setClip` to call once a frame, `hazeData` (the numbers the shaders read) and `dispose`, which gives Three.js its own fog back. A second install before that throws. **Ends:** `dispose()`.
+
 ## Houses that nobody walks or flies through
 
 `addHouses` of `motion/solids/house-solids.js`. Houses that hold whoever goes about among them, from their footprints alone: a flyer is stopped at their walls and set on their roofs, and a walker walks round them, or over the roof they came down on.
@@ -247,18 +481,23 @@ const takeAway = addHouses(spaces, [{ points: [[0, 0], [8, 0], [8, 6], [0, 6]], 
 
 **Gives back:** Takes them all away again. **Shown by:** [modern-town.js](../../examples/modern-town.js), [small-world-town.js](../../examples/small-world-town.js).
 
-## One wind for the trees, the sails and the smoke
+## Rain that slants with the wind
 
-`createWind` of `motion/weather/wind.js`. Share the same horizontal wind between simulation code and shader effects.
+`createRainStreaks` of `rendering/sky/rain-streaks.js`. Falling rain round the viewer, in one draw.
 
 ```js
-import { createWind } from 'roamwright/motion/weather/wind.js';
+import * as THREE from 'three';
+import { createRainStreaks } from 'roamwright/rendering/sky/rain-streaks.js';
 
-const { wind, uniforms, update } = createWind({ speed: 1.5, direction: 0.4 });
-update(seconds, 0); // once a frame; `uniforms` go into any material that sways
+const rain = createRainStreaks({
+  capacity: 4000,
+  windUniforms: { uWind: { value: new THREE.Vector3() }, uWindDrift: { value: new THREE.Vector2() } },
+});
+scene.add(rain.mesh);
+rain.update(camera.position, 0, 0.7);
 ```
 
-**Gives back:** `wind` holds a unit direction (x, z), speed and gust. In the shader, `uWind.xy` is X/Z velocity, `uWind.z` is gust, `uWindAxis` is the fixed prevailing direction, and `uWindDrift` is accumulated displacement in metres. **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [from-map-meadow.js](../../examples/from-map-meadow.js).
+**Gives back:** `mesh`, `color`, `update`. **Shown by:** [modern-town.js](../../examples/modern-town.js), [scenes.js](../../examples/scenes.js).
 
 ## Setting the visitor down before a place, out of walls and facing it
 
@@ -281,6 +520,31 @@ face({ x: 12, z: 40, lookX: 0, lookZ: 0 });
 ```
 
 **Gives back:** - `stand({ x, z, yaw, y, pitch, fly })`: at a spot, as it says. `y` is the eye's own height, `fly` left out keeps how they go. - `face({ x, z, lookX, lookZ, up })`: clear of walls and turned to a point. `up`, for a flyer: metres higher, looking down at the point; or `{ y, pitch }`, the eye's own. - `spotOf(space, place, { flying, clear })`: where they stand before a place `off` from a space's origin, for `stand`; with `lookX`, `lookZ` where `frame` chose it. The place may say where to stand (`arrive`, from the origin), how high it is (`h`), whether one stands in it (`kind: 'district'`) and whether one comes flying (`fly`). - `eyeAt(space, x, z, { fly, up })`: where the eyes will be there, for whoever makes the view ready first.
+
+## Shade under roofs, arches and trees
+
+`createSkyOcclusionShader` of `rendering/light/sky-occlusion.js`. Darkens what stands under a roof, an arch or trees by how much open sky it sees, from a small map drawn from above now and then.
+
+```js
+import * as THREE from 'three';
+import { createSkyOcclusionShader } from 'roamwright/rendering/light/sky-occlusion.js';
+
+const shade = createSkyOcclusionShader({ minimum: 0.2, underCover: 0.35 }),
+  wall = new THREE.MeshStandardMaterial();
+wall.onBeforeCompile = shader => shade.patch(shader); // its map is `createSkyOcclusion`'s to draw
+```
+
+**Gives back:** Call `patch` in a material's `onBeforeCompile`; `more` is shader text put before the light is dimmed.
+
+## Shadows of hills and woods a kilometre off
+
+`createFarShadow` of `rendering/shadows/far-shadow.js`. A second, wider shadow map for the sun: hills, towns and woods far off throw shadows too, and the near map can stay sharp round the visitor.
+
+```js
+import { createFarShadow } from 'roamwright/rendering/shadows/far-shadow.js';
+
+const far = createFarShadow({ scene, camera, direction, ground: () => 0, config: { half: 900, depth: 3000 }, mapSize: 1024 });
+```
 
 ## Sound: wind, sea, rain, birds, talk and steps
 
@@ -335,6 +599,55 @@ guide.update(1 / 60, seconds); // each frame
 
 **Gives back:** `stand` sets a marker at each film whose space stands and has none; `refresh` shows those that can be played; `suggest` picks the next anew; `arrived` disarms them, so that a light is stepped into and never woken in; `letGo` forgets those of a space that is gone.
 
+## The light of the sky on everything, without a stall as the hours pass
+
+`createSkyPMREM` of `rendering/sky/sky-pmrem.js`. Incremental sky and cloud-dome PMREM baker. Allocates one persistent cube PMREM render target at boot so `scene.environment` is bound once (zero shader recompiles) and updates in place every few simulated minutes or smoothly across scripted `hour` glides (zero pops and zero runtime render-target allocations).
+
+```js
+import { createSkyPMREM } from 'roamwright/rendering/sky/sky-pmrem.js';
+
+const light = createSkyPMREM({ renderer, skyMaterial, dome });
+```
+
+## The order of all that a world does in a frame, and what of it rests unseen
+
+`createWorldLoop` of `runtime/frames/world-loop.js`. The frame of a whole world: who moves, what follows them, what is drawn, each a row in the order it is done, and each resting when nobody would see it: behind the dark of an arrival, in the steps of a film that is wound on, while a film is held still, under a panel, or while the page is hidden.
+
+```js
+import { createWorldLoop } from 'roamwright/runtime/frames/world-loop.js';
+
+const page = { mode: 'play', elapsed: 0, frame: 0, arrivalFrame: -1, panel: null },
+  told = [];
+const loop = createWorldLoop({
+  page,
+  modes: { play: seconds => told.push('the visitor') },
+  steps: [
+    seconds => told.push('the wind'),
+    { from: 'people', steps: [seconds => told.push('the crowd')] },
+    { isSeenOnly: true, steps: [seconds => told.push('the names over the houses')] },
+  ],
+  render: seconds => told.push('the picture'),
+  requestFrame: () => {},
+});
+loop.frame(0); // or requestAnimationFrame(loop.frame)
+loop.update(1 / 60); // one step by hand, for a check
+```
+
+**Gives back:** `frame`, `readings`, `rest` and `readOutSoon` as `createFrameLoop` gives them; `update` is one step of the world without its picture; `dispose()` stops listening to the page. **Ends:** `dispose()`.
+
+## The picture's passes, fetched beside the page and not before it
+
+`loadPostAddons` of `rendering/picture/post-addons.js`. The add-on of three.js that draws a picture's passes one after another, fetched while the visitor still chooses. A world whose add-on does not come is drawn without its glow, and not left standing.
+
+```js
+import { loadPostAddons } from 'roamwright/rendering/picture/post-addons.js';
+
+await loadPostAddons(() => import('three/addons/postprocessing/EffectComposer.js'));
+if (postAvailable) composer = new EffectComposer(renderer); // live names: read them once the promise is kept
+```
+
+**Gives back:** Kept once it is there or has failed: it never throws.
+
 ## The sound and the dust of a film's people without placing any
 
 `createSceneFoley` of `motion/films/scene-foley.js`. All that is heard and thrown up under the people of a film: their footfalls and hooves, the scuff of a lunge, the air past one who falls and the ground that meets them, the sound of each step of the script, and a battle a long way off. Made of `createStrideFoley`, `createScriptFoley` and `createSurfaceClassifier` (`runtime/sound/`), which can each be had alone.
@@ -381,6 +694,16 @@ sunMoon(0.5, 3, 0, sun, moon); // noon of the third day: `sun` points up
 
 **Gives back:** `hour` is the share of the day that has gone, 0 to 1 from midnight; `days` the days before it; `moonTurn` turns the moon's path, radians. **Shown by:** [small-world.js](../../examples/small-world.js).
 
+## Water that mirrors what stands about it
+
+`createPlanarReflection` of `rendering/mirrors/planar-reflection.js`. Screen-budgeted planar water reflection pass with multi-body ownership, terrain line-of-sight checks, hysteresis, scene cut locking and mist-floor hooks.
+
+```js
+import { createPlanarReflection } from 'roamwright/rendering/mirrors/planar-reflection.js';
+
+const mirror = createPlanarReflection({ renderer, scene, camera, now: () => ({ space: 'world', enabled: true, frame: 0 }) });
+```
+
 ## Weather that comes and goes
 
 `createWeather` of `motion/weather/weather.js`. Advance regional rain, dampness, dust and dawn mist for a world clock.
@@ -402,6 +725,25 @@ frame(1, 1, 0.25);
 ```
 
 **Shown by:** [scenes.js](../../examples/scenes.js).
+
+## What a frame costs, by script and by card, part by part and from fixed views
+
+`createFrameBench` of `rendering/measure/frame-bench.js`. What a frame of a world costs, whatever the screen shows: frames handed over back to back and the graphics card waited for once at the end; then the same with one part of the picture left out at a time; then from fixed views, by which a world's speed is told from one build to the next. The three are the `bench`, `stageTimes` and `perfTest` that the tools ask a page for (`tools/README.md`).
+
+```js
+import { createFrameBench } from 'roamwright/rendering/measure/frame-bench.js';
+
+const { bench } = createFrameBench({
+  page: { measuring: false },
+  step: seconds => {},
+  draw: () => renderer.render(scene, camera),
+  renderer,
+  cardDone: async () => ({ at: performance.now() }), // createGpuTiming's
+});
+const { ms, calls } = await bench(20); // 16.7 ms or less: sixty frames a second are within reach
+```
+
+**Gives back:** - `bench(20)`: `ms`, what a frame costs (the script's work or the card's, whichever takes longer), `fps`, and the script's share `cpu`, split into `update` and `draw` (handing over the calls); `calls`, `tris`, and the size in pixels `px`. - `stageTimes()`: `whole` and `script`, and for each part what the frame gains without it, in milliseconds: they need not add up. - `perfTest({ w, h, pr, only })`: a row for each view whose name holds `only`, at that size of screen (1728 x 1117 at 2).
 
 ## What an address of a world leads to, and where an old one leads now
 
