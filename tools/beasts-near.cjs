@@ -7,6 +7,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const { keepArraysInPage } = require('./geometry-hash.cjs');
 const { slugify } = require('./stills.cjs');
 const { writeContactSheet } = require('./contact-sheet.cjs');
 const { readyPageForSceneInPage, seekSceneInPage, startSceneInPage, waitSceneReady } = require('./scene-run.cjs');
@@ -189,7 +190,15 @@ function settleHerdBeastInPage({ debug, crowdIndex, memberIndex, hour }) {
   const sampleMesh = crowd.herd.all?.[0];
   if (!sampleMesh?.geometry) return null;
   const geo = sampleMesh.geometry;
-  if (!geo.boundingBox) geo.computeBoundingBox();
+  if (!geo.boundingBox) {
+    // measured from the numbers kept for it (keepArraysInPage): the page lets go of its own once the card has them
+    const at = geo.attributes.position,
+      store = at.data ?? at,
+      own = store.array;
+    store.array = own ?? window.arrayOf?.(at);
+    geo.computeBoundingBox();
+    store.array = own;
+  }
   const bb = geo.boundingBox;
   const s = g.s || 1;
   const x = Number.isFinite(g.gx) ? g.gx : approxX;
@@ -344,6 +353,7 @@ async function runBeastsNear(
     await driver.applyStorage(ctx, { quality: 'high', muted: '1' });
     const openPage = async address => {
       const page = await ctx.newPage();
+      await page.addInitScript(keepArraysInPage);
       page.on('pageerror', e => console.log('PAGE ERROR', e.message.slice(0, 300)));
       page.on('console', m => m.type() === 'error' && console.log('CONSOLE', m.text().slice(0, 300)));
       await driver.enter(page, driver.routeUrl(address), { titledMs: 180000 });
