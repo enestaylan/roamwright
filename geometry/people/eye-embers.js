@@ -14,18 +14,18 @@
  * @need embers or stones for eyes
  * @module
  */
-import { HEAD } from '../figure-bones.js';
-import { TRS, plainUnitShapes } from '../primitives.js';
-import { paint } from '../stuff.js';
-import { aimedFrame } from './carried-tools.js';
+import { HEAD } from '../bodies/figure-bones.js';
+import { TRS, plainUnitShapes } from '../builder/primitives.js';
+import { paint } from '../builder/stuff.js';
+import { aimedFrame } from '../builder/aimed-frame.js';
 import { part } from './figure-gear.js';
 
 /**
  * Builds them.
  *
- * @param {object} figure The figure being made.
+ * @param {object} figure The figure being made: its `body`, and `HY`, how high its head stands.
  * @param {object} [options]
- * @param {import('../stuff.js').Stuff} [options.colour]
+ * @param {import('../builder/stuff.js').Stuff} [options.colour]
  * @param {number[]} [options.at] Where the right one is, metres from the middle of the head: aside, up, forward.
  * @param {number[]} [options.size] How wide, high and deep each is.
  */

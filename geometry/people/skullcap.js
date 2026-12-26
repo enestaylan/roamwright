@@ -15,8 +15,8 @@
  * @module
  */
 
-import { definePart, inFrame, jointAt } from '../assemble.js';
-import { paint } from '../stuff.js';
+import { definePart, inFrame, jointAt } from '../builder/assemble.js';
+import { paint } from '../builder/stuff.js';
 import { loft } from './figure-sculpt.js';
 
 const CAP = [

@@ -6,15 +6,15 @@
  */
 
 import { TAU } from '../../math/numbers/scalar.js';
-import { GB } from '../builder.js';
-import { C, TRS, createUnitShapes, stick } from '../primitives.js';
+import { GB } from '../builder/builder.js';
+import { C, TRS, createUnitShapes, stick } from '../builder/primitives.js';
 
 let defaultShapes = null;
 const shapesOf = shapes => shapes || (defaultShapes ??= createUnitShapes());
 
 /**
  * Builds a feathered broadhead arrow `BufferGeometry` with vertex colours.
- * @param {object} [shapes] Optional shared unit shape table from {@link geometry/primitives!createUnitShapes | createUnitShapes}.
+ * @param {object} [shapes] Optional shared unit shape table from {@link geometry/builder/primitives!createUnitShapes | createUnitShapes}.
  * @returns {import('three').BufferGeometry} Built arrow geometry.
  */
 export function buildArrowGeometry(shapes) {
@@ -40,7 +40,7 @@ export function buildArrowGeometry(shapes) {
 
 /**
  * Builds a heavy steel-pointed crossbow quarrel `BufferGeometry` with vertex colours.
- * @param {object} [shapes] Optional shared unit shape table from {@link geometry/primitives!createUnitShapes | createUnitShapes}.
+ * @param {object} [shapes] Optional shared unit shape table from {@link geometry/builder/primitives!createUnitShapes | createUnitShapes}.
  * @returns {import('three').BufferGeometry} Built quarrel geometry.
  */
 export function buildQuarrelGeometry(shapes) {
@@ -64,7 +64,7 @@ export function buildQuarrelGeometry(shapes) {
 
 /**
  * Builds a balanced double-edged throwing knife `BufferGeometry` with cross-guard, grip, and pommel.
- * @param {object} [shapes] Optional shared unit shape table from {@link geometry/primitives!createUnitShapes | createUnitShapes}.
+ * @param {object} [shapes] Optional shared unit shape table from {@link geometry/builder/primitives!createUnitShapes | createUnitShapes}.
  * @returns {import('three').BufferGeometry} Built throwing knife geometry.
  */
 export function buildKnifeGeometry(shapes) {

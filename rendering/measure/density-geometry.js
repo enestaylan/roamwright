@@ -4,8 +4,8 @@
  */
 
 import * as THREE from 'three';
-import { attributeOver, attributeStore } from '../../geometry/geometry-view.js';
-import { clusterTriangleMesh } from '../../geometry/vertex-cluster.js';
+import { attributeOver, attributeStore } from '../../geometry/meshes/geometry-view.js';
+import { clusterTriangleMesh } from '../../geometry/meshes/vertex-cluster.js';
 import { copyDrawnRanges, sourceArrays } from './drawn-mesh-merge.js';
 import { mergeCompatibleGeometries } from './static-mesh-merge.js';
 

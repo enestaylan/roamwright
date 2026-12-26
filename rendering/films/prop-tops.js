@@ -1,12 +1,12 @@
 /**
  * The tops of a scene's own furniture: a table, a crate, a boat or a cart shown as a prop tells its place of its boards and of its
  * sides while it stands there or carries people, wherever it goes, so that they keep clear of it as they do of what is built
- * there (geometry/furniture-tops.js).
+ * there (geometry/props/furniture-tops.js).
  * @module
  */
 import { boardsInTriangles, newBoards, trianglesOf } from '../../geometry/rooms/board-tops.js';
 import { solidsInTriangles } from '../../geometry/rooms/solid-tops.js';
-import { takeTops } from '../../geometry/furniture-tops.js';
+import { takeTops } from '../../geometry/props/furniture-tops.js';
 import { atOnce } from '../../runtime/frames/in-steps.js';
 
 const PROP = Object.freeze({
@@ -53,7 +53,7 @@ function place(told, { position, quaternion, scale }) {
 
 /**
  * Keeps the tops of the props that stand about in the list of the place shown.
- * @param {() => ?import('../../geometry/furniture-tops.js').FurnitureTop[]} getTops The list of the place shown now.
+ * @param {() => ?import('../../geometry/props/furniture-tops.js').FurnitureTop[]} getTops The list of the place shown now.
  * @returns {{ read: (object: object) => void, readWork: (object: object) => Generator<void, void>, stand: (object: object) => void,
  *   follow: (object: object, stands: boolean) => void, takeAway: (object: object) => void }} `read(object)` finds the boards and
  *   the sides of a prop just made, beside those it tells of itself (`userData.tops`, laid out in its own frame at a scale of 1),

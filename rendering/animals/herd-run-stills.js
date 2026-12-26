@@ -4,8 +4,8 @@
  */
 
 import * as THREE from 'three';
-import { placeAt } from '../../geometry/placement.js';
-import { MIX_SLOTS, PoseMix } from '../../motion/pose-mix.js';
+import { placeAt } from '../../geometry/builder/placement.js';
+import { MIX_SLOTS, PoseMix } from '../../motion/bodies/pose-mix.js';
 import { posedGeometry, releasePosed } from '../bodies/pose-table.js';
 
 const MIX_AT = 19,

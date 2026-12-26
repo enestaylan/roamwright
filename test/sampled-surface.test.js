@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { GeometryBuilder } from 'roamwright';
-import { sampleSurface } from 'roamwright/geometry/sampled-surface.js';
+import { sampleSurface } from 'roamwright/geometry/shapes/sampled-surface.js';
 
 const normalsOf = (columns, rows, pointAt, options) => {
   const builder = new GeometryBuilder();

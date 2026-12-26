@@ -15,14 +15,14 @@
  * nearBody({ garb: 'tunic', c1: 0x4a5a66 }, 5).attributes.position.count > ferryman.lo.geometry.attributes.position.count; // true
  * ```
  *
- * A cast (motion/cast-manager.js) and a crowd (crowd-system.js) take `buildFigure` as it is. For one person in one call there is `createPerson` (person.js).
+ * A cast (motion/films/cast-manager.js) and a crowd (crowd-system.js) take `buildFigure` as it is. For one person in one call there is `createPerson` (person.js).
  *
  * @level whole
  * @need figures of my world's people for a cast or a crowd, from my own builder of bodies
  * @module
  */
-import { geometryOf } from '../../geometry/builder.js';
-import { releaseArray } from '../../geometry/geometry-view.js';
+import { geometryOf } from '../../geometry/builder/builder.js';
+import { releaseArray } from '../../geometry/meshes/geometry-view.js';
 import { nearGeometry } from './figure-near-skins.js';
 
 const FAR = 1, // the levels of detail a builder of bodies knows them by

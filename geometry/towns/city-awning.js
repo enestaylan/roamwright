@@ -4,7 +4,7 @@
  * @module
  */
 
-import { SIDE, SURFACE } from '../city-surface.js';
+import { SIDE, SURFACE } from '../builder/city-surface.js';
 import { LEVEL } from './city-window.js';
 
 const PALE = [0.72, 0.69, 0.6];

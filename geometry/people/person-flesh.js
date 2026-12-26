@@ -4,7 +4,7 @@
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';
-import { CHEST, HEAD, NECK, PELVIS, ROOT, SHOULDERS } from '../figure-bones.js';
+import { CHEST, HEAD, NECK, PELVIS, ROOT, SHOULDERS } from '../bodies/figure-bones.js';
 import { armShare, createBuild, downArm, shares } from './body-build.js';
 import { ARM_OUT, SHOULDER_AT } from './body-form.js';
 import { nippleAt } from './body-muscles.js';
@@ -13,12 +13,12 @@ import { IN, ankleOf, endLegs, fleshFeet, lightLegs } from './figure-feet.js';
 import { chestShare, footed } from './figure-skin.js';
 import { FLESH } from './flesh-mesh.js';
 import { thinned, tuck, uncovered } from './garment-finish.js';
-import { KIND, garmentTag } from '../garment-tags.js';
+import { KIND, garmentTag } from '../bodies/garment-tags.js';
 import { handGround, handsOf, stainHands } from './hand-poses.js';
 import { handSizeOf } from './figure-limbs.js';
 import { chartCode, handKind, handLines, narrowedArm, placedHand, wristOf } from './hand-skin.js';
 import { handColour, nailColour } from './limb-colour.js';
-import { divided } from '../mesh-divide.js';
+import { divided } from '../meshes/mesh-divide.js';
 import { neckFollow } from './neck-follow.js';
 import { BODY_SKIN, HEAD_AT, OPEN, low } from './neck-join.js';
 import { skinColour } from './person-skin-colour.js';

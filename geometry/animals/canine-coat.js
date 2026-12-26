@@ -11,7 +11,7 @@ import { FACE, GAPE, HINGE, STOP, canineHeadPlace, faceOf, tailLine } from './ca
 import { clawedHair } from './coat-lengths.js';
 import { BODY, POINTS, UNDER } from './coat-shares.js';
 import { COAT_FAR, LONG_COAT_FAR, coatTag } from './coat-tags.js';
-import { C } from '../primitives.js';
+import { C } from '../builder/primitives.js';
 
 const GAIN = 1.25, // a coat's colour is given as it looks; in the sun's exposure it needs this much to keep its form
   NOSE = [0.013, 0.012, 0.013],

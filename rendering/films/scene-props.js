@@ -8,12 +8,12 @@
 import * as THREE from 'three';
 import { placeWornProp } from '../people/worn-props.js';
 import { sstep } from '../../math/numbers/scalar.js';
-import { sampleBallisticArc } from '../../motion/ballistic-arc.js';
-import { cupShare, cupTaken, levelCups } from '../../motion/cup-in-hand.js';
-import { createPropCarry } from '../../motion/prop-carry.js';
+import { sampleBallisticArc } from '../../motion/physics/ballistic-arc.js';
+import { cupShare, cupTaken, levelCups } from '../../motion/people/cup-in-hand.js';
+import { createPropCarry } from '../../motion/people/prop-carry.js';
 import { advanceTranslation, createPropCarriers } from './prop-carriers.js';
-import { createPropContact } from '../../motion/prop-contact.js';
-import { createPropRoll } from '../../motion/prop-roll.js';
+import { createPropContact } from '../../motion/people/prop-contact.js';
+import { createPropRoll } from '../../motion/physics/prop-roll.js';
 import { createScenePropRemoval } from './scene-prop-removal.js';
 import { createPropSightline } from '../camera/prop-sightline.js';
 import { createPropTops } from './prop-tops.js';

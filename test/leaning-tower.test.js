@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Matrix4 } from 'three';
-import { GB } from '../geometry/builder.js';
+import { GB } from '../geometry/builder/builder.js';
 import { addLeaningTower } from '../geometry/towns/leaning-tower.js';
 
 const tower = { x: 3, y: 5, z: -2, radius: 2.4, height: 40, lean: 0.15 };

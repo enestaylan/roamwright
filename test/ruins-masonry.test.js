@@ -24,7 +24,7 @@ import {
   raiseMoundRuins,
   registerMoundRuins,
 } from '../index.js';
-import { TRS } from '../geometry/primitives.js';
+import { TRS } from '../geometry/builder/primitives.js';
 import { burningIn } from '../geometry/props/craft.js';
 import { buildThing } from '../geometry/props/thing-kinds.js';
 

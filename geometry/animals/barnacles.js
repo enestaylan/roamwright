@@ -16,7 +16,7 @@
 import { lerp } from '../../math/numbers/scalar.js';
 import { cross, unit } from '../../math/numbers/vectors.js';
 import { createHash } from '../../math/numbers/random.js';
-import { C } from '../primitives.js';
+import { C } from '../builder/primitives.js';
 import { shade } from './hide-colours.js';
 import { HIDE } from './hide-tags.js';
 

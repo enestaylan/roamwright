@@ -310,6 +310,28 @@ Its colours and letters are the page's to say, in CSS:
 
 [All of them](catalogue/lists.md#colors-and-letters-of-the-page), with what each is for.
 
+**A page that is there before any script,** for a site that is built and read by search engines, is written by [`worldDocument`](../runtime/visitor/world-document.js): the title with its ways in and its credits, the compass, the small map, the buttons, a scene's screen, the bar that says it is loading, and one style for all of it. You give the words, the colours and the pictures:
+
+```js
+import { PAGE_ICONS } from 'roamwright/runtime/pages/page-buttons.js';
+import { worldDocument } from 'roamwright/runtime/visitor/world-document.js';
+
+const page = worldDocument({
+  name: 'The valley',
+  theme: { accent: '#ffd577' },
+  look: { '--tt-ground': 'linear-gradient(#27424a, #0d181c)' },
+  title: {
+    sub: 'Ten houses and a hill',
+    ways: [{ id: 'enter', name: 'Come in' }],
+    credits: { line: 'After an old tale', open: 'Credits', paragraphs: [['Told after ', { work: 'The Valley' }, '.']] },
+  },
+  hud: { buttons: [{ id: 'b-map', name: 'Map', key: 'M', icon: PAGE_ICONS.map }] },
+  boot: { keep: 'valley', ready: 'valley' },
+});
+```
+
+`page` holds the text of both files, `html` and `css`. Make it the default export of a module, name that module under `page:` in `src/manifest.yaml`, and `scripts/build.py` writes `index.html` and `app/app.css` from it. `createTitleWays` then gives the title in the page its ways, and `createHudFrame`, `createCompassStrip`, `createWorldControls` and their fellows are handed the parts by their ids, which the head of `runtime/visitor/hud-markup.js` lists.
+
 ## 5. Add what is your own
 
 `build` is called once the rest stands and before anybody sees it, `onFrame` once a frame. What you add to `worldGroup` is drawn, lit and shadowed like the rest.
@@ -397,7 +419,7 @@ npx roamwright build
 npx roamwright serve site
 ```
 
-It makes `site/`: every page with all it loads, minified, the shaders too, and each file with a Brotli and a gzip copy beside it for a server that sends those. A page asks for its files by relative addresses, so upload the folder anywhere, as it is. Each build's files lie in a folder named by their contents, so they may be cached for good, and no visitor ever meets half of an old build and half of a new one. A page in a folder of its own is built with the rest. The build needs `esbuild`, which `package.json` names, and Python 3.10 or newer to make the shaders small.
+It makes `site/`: every page with all it loads, minified, the shaders too, and each file with a Brotli copy beside it for a server that sends those. A page asks for its files by relative addresses, so upload the folder anywhere, as it is. Each build's files lie in a folder named by their contents, so they may be cached for good, and no visitor ever meets half of an old build and half of a new one. A page in a folder of its own is built with the rest. The build needs `esbuild`, which `package.json` names, and Python 3.10 or newer to make the shaders small.
 
 A large world may put its page together from parts, so that each land is fetched when somebody goes there: a `src/manifest.yaml` lists the style sheets, the markup, the workers and the lands, and the same command builds it (`scripts/build.py` says how).
 

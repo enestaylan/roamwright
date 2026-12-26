@@ -2,9 +2,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Matrix4 } from 'three';
-import { GB } from '../geometry/builder.js';
-import { cutBuilderCells } from '../geometry/builder-cells.js';
-import { catenaryCanvas } from '../geometry/catenary-canvas.js';
+import { GB } from '../geometry/builder/builder.js';
+import { cutBuilderCells } from '../geometry/builder/builder-cells.js';
+import { catenaryCanvas } from '../geometry/cloth/catenary-canvas.js';
 import { standOnGround } from '../geometry/props/on-ground.js';
 import { buildThing } from '../geometry/props/thing-kinds.js';
 import { standThings } from '../geometry/props/things-on-set.js';

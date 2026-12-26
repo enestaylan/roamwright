@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
 import * as THREE from 'three';
-import { whiteInstanceColor } from '../geometry/instance-color.js';
-import { STILL_LAYER } from '../geometry/still-mark.js';
+import { whiteInstanceColor } from '../geometry/builder/instance-color.js';
+import { STILL_LAYER } from '../geometry/meshes/still-mark.js';
 import {
   bindKeyboardOrbit,
   createCrowdSystem,

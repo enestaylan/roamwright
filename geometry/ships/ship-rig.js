@@ -17,8 +17,8 @@
 import { dim } from '../../math/numbers/color.js';
 import { clamp } from '../../math/numbers/scalar.js';
 import { mixed } from '../../math/numbers/vectors.js';
-import { definePart, needed } from '../assemble.js';
-import { C, TRS, defaultUnitShapes, stick } from '../primitives.js';
+import { definePart, needed } from '../builder/assemble.js';
+import { C, TRS, defaultUnitShapes, stick } from '../builder/primitives.js';
 import { headKnee } from './ship-head.js';
 import { TAR } from './ship-planking.js';
 import { createFurledSails } from './ship-furled.js';

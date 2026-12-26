@@ -6,11 +6,11 @@ import { planQuarter } from '../geometry/towns/city-quarter.js';
 import { createCrowdDresser } from '../geometry/people/crowd-dresser.js';
 import { todaysCrowd } from '../geometry/people/crowd-today.js';
 import { TODAY_LOOKS, wardrobeOf } from '../geometry/people/looks-today.js';
-import { createSignals } from '../motion/signal-phases.js';
-import { streetLanes } from '../motion/street-lanes.js';
-import { createStreetRiders } from '../motion/street-riders.js';
-import { createStreetTraffic } from '../motion/street-traffic.js';
-import { createStreetWalkers } from '../motion/street-walkers.js';
+import { createSignals } from '../motion/towns/signal-phases.js';
+import { streetLanes } from '../motion/towns/street-lanes.js';
+import { createStreetRiders } from '../motion/towns/street-riders.js';
+import { createStreetTraffic } from '../motion/towns/street-traffic.js';
+import { createStreetWalkers } from '../motion/towns/street-walkers.js';
 import { createStreetBeastMaterial } from '../rendering/towns/street-people-material.js';
 import { ShaderLib } from 'three';
 

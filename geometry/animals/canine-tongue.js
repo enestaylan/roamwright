@@ -1,10 +1,10 @@
 /**
  * A canine's tongue as it can come out of its mouth: a thin broad blade that lies on the floor of the jaw behind the lower teeth, its back part moving with the
- * jaw and its front part with a bone of its own (motion/creature-tongue.js), which slides it out over the lip and lets it hang while the animal pants.
+ * jaw and its front part with a bone of its own (motion/animals/creature-tongue.js), which slides it out over the lip and lets it hang while the animal pants.
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';
-import { BONE } from '../../motion/quadruped.js';
+import { BONE } from '../../motion/animals/quadruped.js';
 import { dropped, faceOf } from './canine-landmarks.js';
 
 const ROWS = 16,
@@ -16,7 +16,7 @@ const ROWS = 16,
   RIM = 0.35, // and where that comes to as the tongue is put out: over the front of the lower lip
   OWN = [0.17, 0.275], // from where to where it goes over from the jaw's bone to its own
   HALF = 0.0112, // half its breadth, in lengths of the head
-  THICK = 0.0052, // at the middle; it swells as it is put out (motion/creature-tongue.js)
+  THICK = 0.0052, // at the middle; it swells as it is put out (motion/animals/creature-tongue.js)
   PINK = [0.42, 0.125, 0.115],
   DEEP = [0.2, 0.05, 0.05]; // its colour at the root and in the furrow down its middle
 
@@ -41,7 +41,7 @@ function tongueJoint(p, head) {
 /**
  * Draws the tongue of a canine that stands near.
  *
- * @param {import('../builder.js').GB} builder The animal being built, its frame in withers heights.
+ * @param {import('../builder/builder.js').GB} builder The animal being built, its frame in withers heights.
  * @param {object} p The animal's build.
  * @param {(x: number, up: number, along: number) => number[]} head The head's frame.
  */

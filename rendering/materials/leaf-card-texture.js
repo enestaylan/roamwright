@@ -5,7 +5,7 @@
  */
 import * as THREE from 'three';
 import { LEAF_CARD_VERTEX_GLSL, LEAF_TWIG } from '../../geometry/plants/leaf-cards.js';
-import { TREE_SWAY_GLSL, WIND_SWAY_GLSL } from '../../motion/wind.js';
+import { TREE_SWAY_GLSL, WIND_SWAY_GLSL } from '../../motion/weather/wind.js';
 import { leafCardTexture } from './plant-textures.js';
 import { addShadowCut } from './shadow-depth.js';
 

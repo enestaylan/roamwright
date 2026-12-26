@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { assemble, definePart, jointAt } from '../geometry/assemble.js';
-import { GB } from '../geometry/builder.js';
+import { assemble, definePart, jointAt } from '../geometry/builder/assemble.js';
+import { GB } from '../geometry/builder/builder.js';
 import { TOOLS, buildTool } from '../geometry/props/tool-kinds.js';
 import { crossHead, haft } from '../geometry/props/tool-parts.js';
 import { createKindList, defineKind } from '../runtime/kinds/kinds.js';
@@ -98,11 +98,11 @@ test('each level is used by itself, and asks for none above it', () => {
   const loads = (module, other) =>
     reach(new URL(`../geometry/${module}`, import.meta.url)).has(new URL(`../${other}`, import.meta.url).href);
   assert.ok(loads('props/tool-kinds.js', 'geometry/props/tool-parts.js'), 'a tool is made of parts');
-  for (const above of ['geometry/props/tool-kinds.js', 'geometry/assemble.js', 'runtime/kinds/kinds.js'])
-    assert.ok(!loads('builder.js', above), `a builder does not load ${above}`);
+  for (const above of ['geometry/props/tool-kinds.js', 'geometry/builder/assemble.js', 'runtime/kinds/kinds.js'])
+    assert.ok(!loads('builder/builder.js', above), `a builder does not load ${above}`);
   for (const above of ['geometry/props/tool-kinds.js', 'runtime/kinds/kinds.js']) {
     assert.ok(!loads('props/tool-parts.js', above), `a part does not load ${above}`);
-    assert.ok(!loads('assemble.js', above), `a recipe does not load ${above}`);
+    assert.ok(!loads('builder/assemble.js', above), `a recipe does not load ${above}`);
   }
   assert.ok(madeBy(into => haft(into)).position.length > 0, 'a part by itself');
   assert.ok(madeBy(into => assemble(into, HAMMER)).position.length > 0, 'a whole that no one was told of');

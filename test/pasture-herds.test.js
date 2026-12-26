@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { pastureHerds } from '../motion/pasture-herds.js';
+import { pastureHerds } from '../motion/herds/pasture-herds.js';
 
 const far = (beast, x, z) => Math.hypot(beast.ax - x, beast.az - z);
 

@@ -13,7 +13,7 @@
  */
 
 import { TAU } from '../../math/numbers/scalar.js';
-import { definePart, needed } from '../assemble.js';
+import { definePart, needed } from '../builder/assemble.js';
 import { jointOn } from './part-stuffs.js';
 import { addBar, addBox } from './vehicle-parts.js';
 import { BICYCLE_AT } from './rider-on-bicycle.js';

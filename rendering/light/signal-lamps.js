@@ -5,7 +5,7 @@
 
 import * as THREE from 'three';
 import { LENS_RADIUS, signalLenses } from '../../geometry/towns/street-fittings.js';
-import { SIGNAL } from '../../motion/signal-phases.js';
+import { SIGNAL } from '../../motion/towns/signal-phases.js';
 
 const COLOURS = [0xff2a16, 0xffa018, 0x1cff8a];
 const up = new THREE.Vector3(0, 1, 0);
@@ -15,7 +15,7 @@ const up = new THREE.Vector3(0, 1, 0);
  *
  * @param {object} options
  * @param {import('../../geometry/towns/street-fittings.js').Fitting[]} options.items What stands on the pavements (`planFittings`); of it the signals are lit.
- * @param {ReturnType<typeof import('../../motion/signal-phases.js').createSignals>} options.signals What they show.
+ * @param {ReturnType<typeof import('../../motion/towns/signal-phases.js').createSignals>} options.signals What they show.
  * @param {number} [options.strength=2.4] How bright a lens is.
  * @returns {{ mesh: THREE.InstancedMesh, update: (seconds: number) => void, dispose: () => void }} `update`, once a frame, changes the
  *   lenses that have to.

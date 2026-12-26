@@ -9,7 +9,7 @@
 
 import { mulberry32, pickR as defaultPick } from '../../math/numbers/random.js';
 import { clamp } from '../../math/numbers/scalar.js';
-import { C as defaultColor } from '../primitives.js';
+import { C as defaultColor } from '../builder/primitives.js';
 import { galleryParts as defaultGalleryParts, WIND_TOWER_HEIGHT } from './house-kit-courtyard-roof.js';
 import { HOUSE } from './town-plan.js';
 import { farPitched, NO_KIT, PITCHED_DEFAULTS } from './town-pitched.js';

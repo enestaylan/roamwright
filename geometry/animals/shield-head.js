@@ -20,7 +20,7 @@
 import { createHash } from '../../math/numbers/random.js';
 import { lerp, sstep } from '../../math/numbers/scalar.js';
 import { unit } from '../../math/numbers/vectors.js';
-import { C } from '../primitives.js';
+import { C } from '../builder/primitives.js';
 import { chain } from './arthropod-parts.js';
 import { barnacle } from './barnacles.js';
 import { blend, mottle, shade } from './hide-colours.js';

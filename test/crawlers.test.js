@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { CRAWLER_PACK_DEFAULTS, WALL_CRAWLER_DEFAULTS, createCrawlerPackMotion, createWallCrawlerMotion } from '../motion/crawler-pack.js';
+import {
+  CRAWLER_PACK_DEFAULTS,
+  WALL_CRAWLER_DEFAULTS,
+  createCrawlerPackMotion,
+  createWallCrawlerMotion,
+} from '../motion/animals/crawler-pack.js';
 import { mulberry32 } from '../math/numbers/random.js';
 
 const finiteArray = arr => arr.every(Number.isFinite);

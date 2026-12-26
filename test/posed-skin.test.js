@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { MIX_SLOTS } from '../motion/pose-mix.js';
+import { MIX_SLOTS } from '../motion/bodies/pose-mix.js';
 import { bakeStrideFrames, createFrameBeasts, packFrames, posedSkinGeometry, posedSkinWork } from '../index.js';
-import { packPoseTable } from '../motion/pose-table.js';
+import { packPoseTable } from '../motion/bodies/pose-table.js';
 
 // A two-bone stalk: a box from the ground to 2 m, its upper half weighted to a bone that bends at 1 m.
 function stalk(rows = 4) {

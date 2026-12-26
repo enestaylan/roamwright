@@ -4,9 +4,9 @@
  * @level part
  * @module
  */
-import { definePart } from '../assemble.js';
+import { definePart } from '../builder/assemble.js';
 import { bedLinen, linenCase } from './bedding.js';
-import { C } from '../primitives.js';
+import { C } from '../builder/primitives.js';
 import { joinersBench, standAt, within } from './craft.js';
 import { WOODEN } from './plank-top.js';
 

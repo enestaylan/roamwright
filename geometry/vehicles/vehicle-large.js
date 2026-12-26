@@ -310,7 +310,7 @@ export const LARGE_VEHICLES = Object.freeze({
     paint: 'lorry',
     street: { length: 7.7, width: 2.5, gains: 1.1, brakes: 1.9, pace: 11, often: 0.8 },
   },
-  // these go their rounds (`motion/street-rounds.js`)
+  // these go their rounds (`motion/towns/street-rounds.js`)
   bus: { title: 'Bus', recipe: motorRecipe(bus), paint: 'bus' },
   tramEnd: { title: 'End car of a tram', recipe: motorRecipe(tramEnd), paint: 'bus' },
   tramMiddle: { title: 'Middle car of a tram', recipe: motorRecipe(tramMiddle), paint: 'bus' },

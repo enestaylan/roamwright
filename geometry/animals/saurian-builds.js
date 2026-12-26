@@ -203,7 +203,7 @@ const WINGED_SAURIAN = {
 const LIES = { high: 0.33, roll: 1.5, neck: 0.1, tail: 0.02 };
 
 /**
- * How the two builds move, a `SaurianManner` (motion/saurian-pose.js) for each: `theropod` for `THEROPOD`, which seizes and rakes with its claws, and
+ * How the two builds move, a `SaurianManner` (motion/animals/saurian-pose.js) for each: `theropod` for `THEROPOD`, which seizes and rakes with its claws, and
  * `winged` for `WINGED_SAURIAN`, which folds its wings on the ground and beats them in the air. Hand one to `createSaurianFigure`.
  */
 const SAURIAN_MANNERS = {

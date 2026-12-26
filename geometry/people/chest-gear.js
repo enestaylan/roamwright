@@ -17,21 +17,21 @@
  *
  * Metres on a person of size 1 at rest, facing +z; `side` is -1 the left, +1 the right.
  *
- * @level part
+ * @level whole
  * @need straps, blades or a pendant on a person's breast
  * @module
  */
-import { CHEST } from '../figure-bones.js';
-import { paint } from '../stuff.js';
+import { CHEST } from '../bodies/figure-bones.js';
+import { paint } from '../builder/stuff.js';
 import { buildSheath, buildTool, toolOf } from '../props/tool-kinds.js';
-import { aimedFrame } from './carried-tools.js';
+import { aimedFrame } from '../builder/aimed-frame.js';
 import { part } from './figure-gear.js';
 import { triangle } from './figure-sculpt.js';
 
 /**
  * A strap from a shoulder across to the other hip, lying on whatever covers the breast. Two of them, one a little farther `off`, are crossed.
  *
- * @param {object} figure The figure being made.
+ * @param {object} figure The figure being made: its `body`, `leather` and `trunk`, the dressed breast's measures.
  * @param {object} [options]
  * @param {-1 | 1} [options.side] The shoulder it comes over.
  * @param {[number, number]} [options.from] Where it begins, to that side and up,
@@ -64,7 +64,7 @@ export function chestStrap(
 /**
  * A tool slung across the breast, its grip up by the shoulder.
  *
- * @param {object} figure The figure being made.
+ * @param {object} figure The figure being made: its `body`, `trunk`, `lod`, `kit`, and what its gear is of: `leather`, `metal`, `steel`.
  * @param {string} name Which (props/tool-kinds.js), of the engine's or told of by the world.
  * @param {object} [options]
  * @param {-1 | 1} [options.side] The shoulder its grip is at.

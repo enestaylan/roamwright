@@ -7,8 +7,8 @@
  */
 
 import * as THREE from 'three';
-import { geometryOf } from '../../geometry/builder.js';
-import { geometryView } from '../../geometry/geometry-view.js';
+import { geometryOf } from '../../geometry/builder/builder.js';
+import { geometryView } from '../../geometry/meshes/geometry-view.js';
 import { HIDE } from '../../geometry/animals/hide-tags.js';
 import { createEyeOrigin } from '../batches/eye-origin.js';
 

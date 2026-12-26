@@ -431,6 +431,6 @@ export function createSceneOnlyHost({ id, land, parent = land.group, createGroup
   };
   if (land.origin) space.origin = land.origin;
   if (land.ticks) space.ticks = land.ticks;
-  if (land.tops) space.tops = land.tops; // its furniture's go into the land's, shown with `group` (geometry/furniture-tops.js)
+  if (land.tops) space.tops = land.tops; // its furniture's go into the land's, shown with `group` (geometry/props/furniture-tops.js)
   return { space, group, ready };
 }

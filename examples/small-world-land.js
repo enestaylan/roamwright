@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { buildFenceRing, createSimpleWater, GeometryBuilder, scatterTrees, scatterTussocks } from 'roamwright';
 import { sstep } from 'roamwright/math/numbers/scalar.js';
-import { C, TRS } from 'roamwright/geometry/primitives.js';
+import { C, TRS } from 'roamwright/geometry/builder/primitives.js';
 import { createPlantBeds } from 'roamwright/rendering/plants/plant-beds.js';
 import { createSmallPlants } from 'roamwright/rendering/plants/plant-material.js';
 import { createHeightfieldMesh } from 'roamwright/geometry/land/heightfield.js';

@@ -1,26 +1,26 @@
 /**
  * A standing thing of stone that comes down: it leans, breaks across where it is weak, its pieces turn over as they fall, strike, go to
  * blocks and rubble by size, and what lies bears what comes after it. It heaps up and stays. How long that takes is its height's doing
- * (motion/topple.js, motion/broken-fall.js); the stones are the one maker's (geometry/stones.js).
+ * (motion/physics/topple.js, motion/physics/broken-fall.js); the stones are the one maker's (geometry/stones/stones.js).
  *
  * The meshes given are cut across once, the first time it goes; until then nothing is made. The frame's step allocates nothing but when
  * a piece breaks up.
  * @module
  */
 import * as THREE from 'three';
-import { brokenSize } from '../../geometry/broken-rock.js';
-import { cutMesh } from '../../geometry/cut-mesh.js';
-import { keepArrays } from '../../geometry/geometry-view.js';
-import { stoneShape } from '../../geometry/stones.js';
+import { brokenSize } from '../../geometry/stones/broken-rock.js';
+import { cutMesh } from '../../geometry/meshes/cut-mesh.js';
+import { keepArrays } from '../../geometry/meshes/geometry-view.js';
+import { stoneShape } from '../../geometry/stones/stones.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { clamp, lerp } from '../../math/numbers/scalar.js';
-import { BrokenFall } from '../../motion/broken-fall.js';
-import { toppling } from '../../motion/topple.js';
+import { BrokenFall } from '../../motion/physics/broken-fall.js';
+import { toppling } from '../../motion/physics/topple.js';
 
 /**
  * Defaults of `createBreakingThing`'s `look`: how many blocks and stones it can go to at most (`stones`), the smallest and the largest
  * across (`least`, `most`, metres; the largest is cut down to the piece it comes from); the share of a piece's bulk they fill
- * (`fills`: the rest was hollow, or is dust); what kind of stone they are (`made`, geometry/stones.js: 'block' for masonry, 'broken'
+ * (`fills`: the rest was hollow, or is dust); what kind of stone they are (`made`, geometry/stones/stones.js: 'block' for masonry, 'broken'
  * for what was carved of one stone); the speed at which a piece that strikes goes to them (`strength`, metres a second); and how far it
  * leans before it breaks across (`breaks`, radians).
  */
@@ -31,7 +31,7 @@ const LAGS = 0.35, // how much slower than its foot the top of a thing turns onc
   ROUGH_CUT = 0.18, // how far a break across is out of level, radians or so
   PLUG = 0.45, // the depth of the rough end put into a break, for half its breadth,
   IN_BREAK = [0.97, 1.2], // and how far out it goes in a round break and in a square one, for half their breadth: never past the skin
-  SHAPE = [1, 0.64, 0.76], // a stone's sizes for its length (geometry/stone-body.js)
+  SHAPE = [1, 0.64, 0.76], // a stone's sizes for its length (geometry/stones/stone-body.js)
   SETTLES = 1 / 30, // seconds a step, and
   SETTLES_IN = 12; // seconds at most, as one is laid down that fell before anybody looked
 const _matrix = new THREE.Matrix4(),
@@ -394,7 +394,7 @@ class BreakingThing {
  * Makes ready to bring down a thing of stone.
  * @param {object} options
  * @param {THREE.Mesh[]} options.meshes What is cut to pieces, as they stand in the world: one drawn before this is made has to have been
- *   told to keep its corners (geometry/geometry-view.js `keepArrays`).
+ *   told to keep its corners (geometry/meshes/geometry-view.js `keepArrays`).
  * @param {THREE.Object3D[]} [options.stands=options.meshes] What is hidden while the pieces are shown: the meshes, or what holds them.
  * @param {THREE.Object3D} options.parent Whose children the pieces become: they fall down its y.
  * @param {(x: number, z: number) => number} options.ground The height of what the pieces come down on, in that frame.

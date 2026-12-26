@@ -23,7 +23,7 @@
  */
 import { TAU, clamp, lerp, sstep } from '../../math/numbers/scalar.js';
 import { unit } from '../../math/numbers/vectors.js';
-import { C } from '../primitives.js';
+import { C } from '../builder/primitives.js';
 import { chain } from './arthropod-parts.js';
 import { blend, mottle, shade } from './hide-colours.js';
 import { HIDE, PUPIL, VEINS } from './hide-tags.js';

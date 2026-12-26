@@ -31,15 +31,15 @@ import {
   SEEK_STEP,
 } from 'roamwright';
 import { sstep } from 'roamwright/math/numbers/scalar.js';
-import { createWind } from 'roamwright/motion/wind.js';
-import { createWeather } from 'roamwright/motion/weather.js';
+import { createWind } from 'roamwright/motion/weather/wind.js';
+import { createWeather } from 'roamwright/motion/weather/weather.js';
 import { createRainStreaks } from 'roamwright/rendering/sky/rain-streaks.js';
-import { definePart, jointAt } from 'roamwright/geometry/assemble.js';
+import { definePart, jointAt } from 'roamwright/geometry/builder/assemble.js';
 import { createHeightfieldMesh } from 'roamwright/geometry/land/heightfield.js';
 import { TOOLS, bladeKind } from 'roamwright/geometry/props/tool-kinds.js';
 import { BLADE_LINES } from 'roamwright/geometry/props/tool-parts.js';
-import { rod } from 'roamwright/geometry/rod.js';
-import { paint } from 'roamwright/geometry/stuff.js';
+import { rod } from 'roamwright/geometry/shapes/rod.js';
+import { paint } from 'roamwright/geometry/builder/stuff.js';
 import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
 import { createFigureMaker } from 'roamwright/rendering/people/figure-maker.js';
 import { createLabelRange } from 'roamwright/rendering/marks/label-range.js';

@@ -4,10 +4,10 @@
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';
-import { ROOT } from '../figure-bones.js';
+import { ROOT } from '../bodies/figure-bones.js';
 import { armShare } from './body-build.js';
 import { layStrap } from './figure-straps.js';
-import { KIND, garmentTag } from '../garment-tags.js';
+import { KIND, garmentTag } from '../bodies/garment-tags.js';
 import { addSheet } from './laid-sheet.js';
 import { PART } from './sewn-lines.js';
 import { FREE, dim, softBox } from './soft-bag.js';
@@ -232,7 +232,7 @@ export const BAGS_TODAY = Object.freeze({
         behind: 0.14,
       });
     if (!place) return;
-    // behind the hip, out of the way of the arm that hangs there (motion/crowd-pose.js)
+    // behind the hip, out of the way of the arm that hangs there (motion/crowds/crowd-pose.js)
     const out = [side * 0.73, 0, -0.68];
     softBox(on, {
       middle: [place.at[0] + out[0] * 0.042, place.at[1] - 0.12, place.at[2] + out[2] * 0.042],

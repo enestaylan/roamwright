@@ -5,8 +5,8 @@
 
 import { smallFish } from '../../geometry/animals/fish-body.js';
 import { fishKind } from '../../geometry/animals/fish-kinds.js';
-import { SWIMS } from '../../motion/fish-swim.js';
-import { createShoal } from '../../motion/shoal-swim.js';
+import { SWIMS } from '../../motion/animals/fish-swim.js';
+import { createShoal } from '../../motion/animals/shoal-swim.js';
 import { swimMotion } from '../bodies/crowd-motion.js';
 import { createMovingCrowd } from './moving-crowd.js';
 

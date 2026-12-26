@@ -12,13 +12,13 @@
  * @module
  */
 import { weightFolds } from './figure-folds.js';
-import { KIND, garmentTag } from '../garment-tags.js';
+import { KIND, garmentTag } from '../bodies/garment-tags.js';
 import { builtLook, isRightHanded } from './handedness.js';
-import { C, TRS, plainUnitShapes } from '../primitives.js';
-import { GB } from '../builder.js';
+import { C, TRS, plainUnitShapes } from '../builder/primitives.js';
+import { GB } from '../builder/builder.js';
 import { lerp } from '../../math/numbers/scalar.js';
 import { createHash, mulberry32 } from '../../math/numbers/random.js';
-import { bendingHands, handOf } from '../../motion/figure-fingers.js';
+import { bendingHands, handOf } from '../../motion/people/figure-fingers.js';
 import { loft, setCoarseness } from './figure-sculpt.js';
 import { SMOOTH } from './cloth-folds.js';
 import { buildHead } from './figure-head.js';
@@ -26,7 +26,7 @@ import { buildPerson, faceOf } from './figure-person.js';
 import { clothesOf } from './clothes-of.js';
 import { buildOf, dressPerson } from './person-dress.js';
 import { dressHead } from './figure-headwear.js';
-import { HIPS, SHIN_L, SHIN_R } from '../figure-bones.js';
+import { HIPS, SHIN_L, SHIN_R } from '../bodies/figure-bones.js';
 import { BELT_Y, trunkOf } from './figure-trunk.js';
 import { arms, shoulderOf } from './figure-arms.js';
 import { legs } from './figure-legs.js';
@@ -359,7 +359,7 @@ function buildBody(kit, look, seed, lod) {
  *   look's `item` names is one of the engine's tools (props/tool-kinds.js) or one this world has told of, what its `wears` names a garment
  *   (garment-kinds.js), and its `garb` a kind of clothes (clothes-of.js). Default the page's list.
  * @param {function(object): void} [kit.worn] - Builds what a look wears of the world's own before the arms, from the figure
- *   being built (`fig.body`, `fig.L`, `fig.lod`; figure-gear.js's part and carried-tools.js's aimedFrame help).
+ *   being built (`fig.body`, `fig.L`, `fig.lod`; figure-gear.js's part and builder/aimed-frame.js's aimedFrame help).
  * @param {function(object, object): void} [kit.finish] - A last touch to the built arrays (GB.parts) of a look, before its
  *   skin is shared between its bones: colours along a grain, say.
  * @param {function(object, object): void} [kit.bareSkull] - Builds what a skull look (`skull`) with no hair wears on its head,

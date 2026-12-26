@@ -313,7 +313,7 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 
 ### visitor
 
-`createWalkAndFly` of `motion/walk-and-fly.js`.
+`createWalkAndFly` of `motion/visitor/walk-and-fly.js`.
 
 | Option     | What it is                                                                       |
 | ---------- | -------------------------------------------------------------------------------- |
@@ -462,9 +462,9 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 
 `createPageButtons` of `runtime/pages/page-buttons.js`.
 
-| Option    | What it is                                                                                                                                                              |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `buttons` | From the top down: the name a screen reader says and a pointer shows, the sign as the `d` of an SVG path in a square of 24, what it does, and the key that does it too. |
+| Option    | What it is                                                                        |
+| --------- | --------------------------------------------------------------------------------- |
+| `buttons` | From the top down: rows of `PAGE_BUTTON_FIELDS`, each with `press`, what it does. |
 
 ### warm
 

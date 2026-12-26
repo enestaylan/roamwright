@@ -4,10 +4,10 @@
  */
 import { TAU, clamp, lerp, sstep } from '../../math/numbers/scalar.js';
 import { mulberry32 } from '../../math/numbers/random.js';
-import { HANGS } from '../garment-tags.js';
+import { HANGS } from '../bodies/garment-tags.js';
 import { loft } from './figure-sculpt.js';
 import { SMOOTH, pipes, refined } from './cloth-folds.js';
-import { BELT, LEG_L, LEG_R, SHIN_L, SHIN_R, SHOULDERS } from '../figure-bones.js';
+import { BELT, LEG_L, LEG_R, SHIN_L, SHIN_R, SHOULDERS } from '../bodies/figure-bones.js';
 import { BELT_Y } from './figure-trunk.js';
 
 // What hangs from a person's belt (figure-clothes.js): a tunic's or a fur coat's skirts, a jerkin's, a robe or gown

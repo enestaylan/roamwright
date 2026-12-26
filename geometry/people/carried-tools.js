@@ -6,30 +6,16 @@
  * @module
  */
 import * as THREE from 'three';
-import { SHOULDERS } from '../figure-bones.js';
-import { heldAt } from '../../motion/hand-grasp.js';
+import { SHOULDERS } from '../bodies/figure-bones.js';
+import { aimedFrame } from '../builder/aimed-frame.js';
+import { heldAt } from '../../motion/people/hand-grasp.js';
 import { backLoops } from './back-loops.js';
 import { buildSheath, buildTool } from '../props/tool-kinds.js';
-import { paint } from '../stuff.js';
+import { paint } from '../builder/stuff.js';
 
 const LAID = [-0.05, 0.75], // what of a weapon, before and behind its grip, a back holds it up by
   SLACK = 0.004, //        and how far off the cloth its strap leaves it
   SLUNG = [0.15, 1.5, 0, -0.25, -0.95, -0.14, -0.02]; // slung across the back, hilt over the right shoulder (ToolHold, lies)
-
-/**
- * A frame that is aimed.
- *
- * @param {number[]} at Where its origin is.
- * @param {number[]} along The way its z runs.
- * @param {number[]} facing What its y is square to, as to its z: the way its x comes nearest to.
- * @returns {THREE.Matrix4} The frame.
- */
-export function aimedFrame(at, along, facing) {
-  const z = new THREE.Vector3(...along).normalize(),
-    y = new THREE.Vector3().crossVectors(z, new THREE.Vector3(...facing)).normalize(),
-    x = new THREE.Vector3().crossVectors(y, z);
-  return new THREE.Matrix4().makeBasis(x, y, z).setPosition(...at);
-}
 
 /**
  * What of a bearer's body a tool lies against.

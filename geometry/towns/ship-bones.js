@@ -16,8 +16,8 @@
  */
 import { mulberry32, pickR } from '../../math/numbers/random.js';
 import { clamp, lerp } from '../../math/numbers/scalar.js';
-import { definePart } from '../assemble.js';
-import { C } from '../primitives.js';
+import { definePart } from '../builder/assemble.js';
+import { C } from '../builder/primitives.js';
 import { standAt, underOf, within } from '../props/craft.js';
 import { shipLines } from '../ships/ship-lines.js';
 import { sweepTimber } from '../ships/ship-timber.js';

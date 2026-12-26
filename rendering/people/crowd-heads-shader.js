@@ -6,9 +6,9 @@
  */
 
 import { PAINTED_SKIN } from '../../geometry/people/crowd-weld.js';
-import { TAG_STEPS } from '../../geometry/garment-tags.js';
+import { TAG_STEPS } from '../../geometry/bodies/garment-tags.js';
 import { HAIR_FAR, HAIR_THIN } from '../../geometry/people/hair-tags.js';
-import { HAND_L, HAND_R, HEAD, SHOULDERS } from '../../geometry/figure-bones.js';
+import { HAND_L, HAND_R, HEAD, SHOULDERS } from '../../geometry/bodies/figure-bones.js';
 
 const DRAWN_IN = [0.35, 1], // the parts of a near head's coming in over which the plain one is drawn in
   UNDER = [0.12, -0.03], // where to: metres above the height it is cut off at, and behind the middle of the neck

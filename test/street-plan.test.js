@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { insetPolygon, insidePolygon, polygonArea } from '../math/plane/polygon.js';
-import { CityFaces } from '../geometry/city-surface.js';
+import { CityFaces } from '../geometry/builder/city-surface.js';
 import { drawQuarterLines } from '../geometry/towns/city-quarter.js';
 import { layCrossroads, layStreet, streetHeights } from '../geometry/towns/street-build.js';
 import { planStreets } from '../geometry/towns/street-plan.js';

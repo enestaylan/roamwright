@@ -14,7 +14,7 @@
  * @need the same face for somebody in all their clothes and years, and faces for everybody else
  * @module
  */
-import { actorNameSeed } from '../../motion/cast-actors.js';
+import { actorNameSeed } from '../../motion/films/cast-actors.js';
 
 const ANYONE = {}, // a person of whom nothing more is known than their look and their seed
   GARBS = new Set(['tunic', 'leather', 'armor', 'robe', 'gown', 'fur', 'skin']),
@@ -26,7 +26,7 @@ const ANYONE = {}, // a person of whom nothing more is known than their look and
   plain = look => GARBS.has(look.garb) && !WITHOUT.some(word => look[word]);
 
 /**
- * Gives them out. Whoever has a row is right-handed unless their look says otherwise; of all others about one in ten is left-handed by their seed (motion/body-side.js).
+ * Gives them out. Whoever has a row is right-handed unless their look says otherwise; of all others about one in ten is left-handed by their seed (motion/bodies/body-side.js).
  *
  * @param {Record<string, { name: string, look?: object }>} cast The people by id; their looks are changed in place.
  * @param {object} [known]

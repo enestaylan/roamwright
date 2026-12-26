@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { dim } from '../../math/numbers/color.js';
 import { TAU } from '../../math/numbers/scalar.js';
-import { C as defaultColor, TRS as defaultTransform } from '../primitives.js';
+import { C as defaultColor, TRS as defaultTransform } from '../builder/primitives.js';
 
 const OPENING = [0.012, 0.011, 0.01]; // recessed dark interior of arrow slits and doorways
 

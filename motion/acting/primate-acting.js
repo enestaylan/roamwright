@@ -5,7 +5,7 @@
  *
  * ```js
  * import { createPrimateActing } from 'roamwright/motion/acting/primate-acting.js';
- * import { createFigurePose } from 'roamwright/motion/figure-pose.js';
+ * import { createFigurePose } from 'roamwright/motion/people/figure-pose.js';
  *
  * const { poseActor } = createFigurePose({ creatures: { ape: createPrimateActing({ ground: (x, z) => 0 }) } });
  * ```
@@ -15,9 +15,9 @@
  * @module
  */
 import { clamp } from '../../math/numbers/scalar.js';
-import { caninePose } from '../animal-canine-bearing.js';
-import { LIE } from '../figure-pose-table.js';
-import { layOnSide } from '../figure-rest.js';
+import { caninePose } from '../animals/animal-canine-bearing.js';
+import { POSE_LIE } from '../bodies/figure-pose-table.js';
+import { layOnSide } from '../people/figure-rest.js';
 
 // How soon each gesture is made, a second.
 const EASE = { turn: 1.6, raise: 1.8, beckon: 6, roar: 5, climb: 5 },
@@ -47,7 +47,7 @@ export function createPrimateActing({ ground, squats = () => false, shows: { aft
       const gesture = (a.gesture ??= { prone: 0, raise: 0, beckon: 0, roar: 0, turn: 0, climb: 0, watched: 0 }),
         { pose } = a,
         toward = (name, on) => (gesture[name] = easeTo(gesture[name], on, Math.min(1, dt * EASE[name])));
-      gesture.prone = pose === 'dead' ? 0 : Math.min(1, a.cur?.[LIE] ?? 0);
+      gesture.prone = pose === 'dead' ? 0 : Math.min(1, a.cur?.[POSE_LIE] ?? 0);
       const watching = a.awake && a.watch && gesture.prone > LAID;
       gesture.watched = watching ? gesture.watched + dt : 0;
       toward('turn', watching && a.watch.group ? towards(a) : 0);
@@ -61,7 +61,7 @@ export function createPrimateActing({ ground, squats = () => false, shows: { aft
       a.pose = pose;
     },
     place(a, w, group) {
-      if (a.pose === 'dead') layOnSide(a, w, group, a.cur[LIE]);
+      if (a.pose === 'dead') layOnSide(a, w, group, a.cur[POSE_LIE]);
       else group.rotation.set(0, a.yaw, 0);
     },
   };

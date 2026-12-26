@@ -4,7 +4,7 @@
  */
 
 import * as THREE from 'three';
-import { attributeStore } from '../../geometry/geometry-view.js';
+import { attributeStore } from '../../geometry/meshes/geometry-view.js';
 import { BatchRuns } from './batch-runs.js';
 
 /** The number WebGL gives each kind of array a batch keeps. */

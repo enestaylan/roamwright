@@ -4,7 +4,7 @@
  *
  * ```js
  * import { createScorpionActing } from 'roamwright/motion/acting/scorpion-acting.js';
- * import { createFigurePose } from 'roamwright/motion/figure-pose.js';
+ * import { createFigurePose } from 'roamwright/motion/people/figure-pose.js';
  *
  * const { poseActor } = createFigurePose({ creatures: { scorpion: createScorpionActing() } });
  * ```
@@ -13,7 +13,7 @@
  * @need a scorpion near the camera that walks and stings
  * @module
  */
-import { LIE } from '../figure-pose-table.js';
+import { POSE_LIE } from '../bodies/figure-pose-table.js';
 
 const ROLLS_OVER = 0.5; // radians one that has died leans over
 
@@ -37,6 +37,6 @@ export const createScorpionActing = () => ({
   },
   place(a, w, group) {
     group.position.y = a.y; // a person's stance for a blow drops the hips further than a scorpion is tall
-    group.rotation.set(0, a.yaw, a.cur[LIE] * ROLLS_OVER, 'YXZ');
+    group.rotation.set(0, a.yaw, a.cur[POSE_LIE] * ROLLS_OVER, 'YXZ');
   },
 });

@@ -22,9 +22,9 @@
  * @module
  */
 import { cross } from '../../math/numbers/vectors.js';
-import { HEAD } from '../figure-bones.js';
-import { paint } from '../stuff.js';
-import { aimedFrame } from './carried-tools.js';
+import { HEAD } from '../bodies/figure-bones.js';
+import { paint } from '../builder/stuff.js';
+import { aimedFrame } from '../builder/aimed-frame.js';
 import { part } from './figure-gear.js';
 import { triangle } from './figure-sculpt.js';
 
@@ -138,7 +138,7 @@ function web(body, points, colour) {
 /**
  * One wing of metal at the temple: an arm, a leading edge with a claw at the elbow, ribs that fan out from there and webs between them.
  *
- * @param {object} figure The figure being made.
+ * @param {object} figure The figure being made: its `body`, and `HY`, how high its head stands.
  * @param {-1 | 1} side Which temple: -1 the left.
  * @param {object} [options]
  * @param {{ root: number[], elbow: number[], spur?: number[] | null, tips: number[][], back: number[] }} [options.joints] Where its joints are; the first of the `tips` ends

@@ -8,7 +8,7 @@
  */
 import * as THREE from 'three';
 import { sstep } from '../../math/numbers/scalar.js';
-import { createSceneForecast } from '../../motion/scene-forecast.js';
+import { createSceneForecast } from '../../motion/films/scene-forecast.js';
 import { WAITS } from '../gpu/buffer-read-back.js';
 import { createShotMoments, restShapeOf, shotsOf } from './shot-sight-moments.js';
 import { createSightSet } from './shot-sight-set.js';

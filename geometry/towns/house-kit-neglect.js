@@ -9,7 +9,7 @@ import { dim } from '../../math/numbers/color.js';
 import { mulberry32, pickR } from '../../math/numbers/random.js';
 import { facePut } from './house-kit-frame.js';
 import { kitSmudge, kitStain } from './house-kit-marks.js';
-import { C, stick } from '../primitives.js';
+import { C, stick } from '../builder/primitives.js';
 
 /** The colours of neglect, sRGB hex: `cloth` of canopies, `timber` of balconies, `daub` of the cross, and a spike's `iron` and `drip`. */
 export const NEGLECT_COLOURS = Object.freeze({

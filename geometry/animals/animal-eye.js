@@ -33,7 +33,7 @@ const TAU = Math.PI * 2;
 
 /**
  * Lays an eye on a face: nothing but vertex colours and one bone, so a worker can build it.
- * @param {import('../builder.js').GB} builder The builder, which keeps tags.
+ * @param {import('../builder/builder.js').GB} builder The builder, which keeps tags.
  * @param {AlmondEye} options
  */
 function almondEye(builder, options) {

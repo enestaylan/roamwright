@@ -1,7 +1,7 @@
 /** Static geometry for a partly tilled and irrigated field. Worker-safe. @module */
 import * as THREE from 'three';
 import { TAU } from '../../math/numbers/scalar.js';
-import { C as defaultColor, TRS as defaultTransform, stick } from '../primitives.js';
+import { C as defaultColor, TRS as defaultTransform, stick } from '../builder/primitives.js';
 
 const RUN = [2.4, 5], // metres of ridge heaped in one go, overlapping the last by OVERLAP, and the share of runs left as a gap
   OVERLAP = [0.35, 0.8],

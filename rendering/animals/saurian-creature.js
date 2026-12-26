@@ -3,7 +3,7 @@
  * @level whole
  * @module
  */
-import { saurianPose } from '../../motion/saurian-pose.js';
+import { saurianPose } from '../../motion/animals/saurian-pose.js';
 import { creatureMaterial } from './creature-material.js';
 import { createSaurianFigure } from './saurian-figure.js';
 

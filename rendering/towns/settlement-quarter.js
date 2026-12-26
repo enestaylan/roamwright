@@ -8,7 +8,7 @@
 
 import * as THREE from 'three';
 import { isPlain } from '../../geometry/towns/house-kit-pool.js';
-import { createGroundLookahead } from '../../motion/ground-lookahead.js';
+import { createGroundLookahead } from '../../motion/visitor/ground-lookahead.js';
 import { placeEach } from '../../runtime/kinds/kinds.js';
 import { fadingOf } from '../materials/material-lod.js';
 import { createBlockDissolve, DISSOLVE_MS } from './settlement-dissolve.js';

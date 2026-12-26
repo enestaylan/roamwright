@@ -4,13 +4,13 @@
  */
 import { sstep } from '../../math/numbers/scalar.js';
 import { HAIR_FAR } from './hair-tags.js';
-import { HANGS, KIND, garmentTag } from '../garment-tags.js';
-import { C, TRS, plainUnitShapes } from '../primitives.js';
+import { HANGS, KIND, garmentTag } from '../bodies/garment-tags.js';
+import { C, TRS, plainUnitShapes } from '../builder/primitives.js';
 import { growBeard } from './figure-beard.js';
 import { growHair } from './figure-hair.js';
 import { faceAt } from './figure-face-grids.js';
 import { SEAM } from './head-shape.js';
-import { HEAD } from '../figure-bones.js';
+import { HEAD } from '../bodies/figure-bones.js';
 import { SKULL } from './head-presets.js';
 import { capFn, loft, sculptMesh } from './figure-sculpt.js';
 import { addFaceMask } from './figure-mask.js';

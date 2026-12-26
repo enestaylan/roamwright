@@ -5,8 +5,8 @@ import { createLabelRange } from '../rendering/marks/label-range.js';
 import { createNameplateGroups } from '../rendering/marks/nameplate-groups.js';
 import { actorPlateAnchor, createNameplates, renderNameplateCanvas, wrapSubtitle } from '../rendering/marks/nameplates.js';
 import { createFigureBuilder } from '../geometry/people/figure-body.js';
-import { geometryOf } from '../geometry/builder.js';
-import { createFigurePose, figureActor } from '../motion/figure-pose.js';
+import { geometryOf } from '../geometry/builder/builder.js';
+import { createFigurePose, figureActor } from '../motion/people/figure-pose.js';
 import { createFigureAssembler } from '../rendering/people/figure-skeleton.js';
 
 function createStubCanvas() {

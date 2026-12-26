@@ -5,7 +5,7 @@ import { createWithdrawableTask } from 'roamwright/runtime/workers/withdrawable-
 import { createHandOver } from 'roamwright/runtime/workers/hand-over.js';
 import { createFirstUse } from 'roamwright/runtime/loading/first-use.js';
 import { createCompilationSchedule } from 'roamwright/rendering/loading/compilation-schedule.js';
-import { geometryView } from 'roamwright/geometry/builder.js';
+import { geometryView } from 'roamwright/geometry/builder/builder.js';
 import { disposeMeshRoots, disposeUniqueMeshRoots } from 'roamwright/rendering/gpu/dispose-meshes.js';
 
 test('concurrent demand pins an optional attempt, failed attempts and withdrawals can retry', async () => {

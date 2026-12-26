@@ -5,7 +5,7 @@
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';
-import { HEAD } from '../figure-bones.js';
+import { HEAD } from '../bodies/figure-bones.js';
 import { facingAt, farNet, fill, fillNostril, jawAt, lidLoop, skinAt, twoBones } from './far-face.js';
 import { farEarOf, farEye, lightEar } from './far-features.js';
 import { ROOTED, SHADOWED, falls, hang, jawed, lockAt, parted, raisedAt, shellOver } from './far-hair.js';
@@ -32,7 +32,7 @@ function openTo(height, mesh, index) {
 }
 
 /**
- * @param {import('../builder.js').GB} body - The body's builder.
+ * @param {import('../builder/builder.js').GB} body - The body's builder.
  * @param {import('./person-head.js').PersonLook} look
  * @param {import('./person-hair.js').HairLook} hair
  * @param {{ skin: function(number[], number[]): number[], hair: function(number[], number[]): number[], onBody: function(number[], number[]): number }} set - Set a point of the

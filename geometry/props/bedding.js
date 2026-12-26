@@ -3,8 +3,8 @@
  * @module
  */
 
-import { creasedSheet } from '../creased-sheet.js';
-import { sampleSurface } from '../sampled-surface.js';
+import { creasedSheet } from '../shapes/creased-sheet.js';
+import { sampleSurface } from '../shapes/sampled-surface.js';
 import { dim } from '../../math/numbers/color.js';
 import { sstep, TAU } from '../../math/numbers/scalar.js';
 import { weld } from './shared-corners.js';
@@ -59,7 +59,7 @@ const roundOf = (pillow, detail) => (detail ? (pillow && detail < 2 ? 16 : 8) : 
 /**
  * Append a seamed cushion above its base centre. Dimensions are in metres, yaw is in radians and tone is linear RGB.
  *
- * @param {import('../builder.js').GB} cloth The builder it goes into.
+ * @param {import('../builder/builder.js').GB} cloth The builder it goes into.
  * @param {object} options
  * @param {number} options.x Its middle; `y` its foot; `z` as `x`.
  * @param {number} options.y
@@ -107,7 +107,7 @@ function linenCase(cloth, { x, y, z, width, height, length, tone, yaw = 0, profi
  * is the top of the mattress. The mattress extends down by `tick` and the cover
  * hangs by `drop`. Dimensions are in metres, colours are linear RGB and yaw is in radians.
  *
- * @param {import('../builder.js').GB} cloth The builder it goes into.
+ * @param {import('../builder/builder.js').GB} cloth The builder it goes into.
  * @param {number} x The middle of the mattress's top, metres; `y` and `z` likewise.
  * @param {number} y
  * @param {number} z
@@ -177,7 +177,7 @@ function bedLinen(cloth, x, y, z, { width, length, tick, cover, drop, coverTone,
 /**
  * Append a two-sided cloth canopy between side rails at height y. Width and length are in metres.
  *
- * @param {import('../builder.js').GB} cloth The builder it goes into.
+ * @param {import('../builder/builder.js').GB} cloth The builder it goes into.
  * @param {object} options
  * @param {number} options.x Its middle, metres; `z` likewise.
  * @param {number} options.y The rails' height.

@@ -13,18 +13,18 @@
  * @module
  */
 import * as THREE from 'three';
-import { whiteInstanceColor } from '../../geometry/instance-color.js';
-import { hullDimensions, hullPeriods } from '../../motion/hull-hydrostatics.js';
-import { solveHullMotion } from '../../motion/vessel-motion.js';
-import { createShipHanging } from '../../motion/ship-hanging.js';
+import { whiteInstanceColor } from '../../geometry/builder/instance-color.js';
+import { hullDimensions, hullPeriods } from '../../motion/ships/hull-hydrostatics.js';
+import { solveHullMotion } from '../../motion/ships/vessel-motion.js';
+import { createShipHanging } from '../../motion/ships/ship-hanging.js';
 import { dim } from '../../math/numbers/color.js';
 import { sstep } from '../../math/numbers/scalar.js';
-import { GB, meshOf, padParts } from '../../geometry/builder.js';
-import { C } from '../../geometry/primitives.js';
+import { GB, meshOf, padParts } from '../../geometry/builder/builder.js';
+import { C } from '../../geometry/builder/primitives.js';
 import { hullOutline } from '../../geometry/people/hull-collar.js';
 import { canBeSent, shipNumbers } from '../../geometry/ships/ship-kinds.js';
 import { shipLines } from '../../geometry/ships/ship-lines.js';
-import { createShipOars, gripOf, oarMatrix, oarPorts, oarPose } from '../../geometry/ships/ship-oars.js';
+import { createShipOars, loomGrip, oarMatrix, oarPorts, oarPose } from '../../geometry/ships/ship-oars.js';
 import { YARD_APART } from '../../geometry/ships/ship-lateen.js';
 import { twinMaterial } from '../materials/material-lod.js';
 
@@ -194,7 +194,7 @@ export function createShipMeshes({ kit, materials = plainMaterials(), runOrHere 
           loom = new GB();
         shaftInto(shaft, _m.identity(), mine[0].outboard, colour);
         const typical = mine[mine.length >> 1].inboard;
-        loomInto(loom, _m.identity(), 1, mine[0].outboard, colour, gripOf(typical) / typical); // a metre long, stretched to each port's
+        loomInto(loom, _m.identity(), 1, mine[0].outboard, colour, loomGrip(typical) / typical); // a metre long, stretched to each port's
         return { mine, shafts: instanced(shaft, mine.length), looms: instanced(loom, mine.length) };
       });
     const pose = {};
@@ -218,7 +218,7 @@ export function createShipMeshes({ kit, materials = plainMaterials(), runOrHere 
 
 /**
  * Place a vessel in a stationary or co-moving frame driven by the unified naval-architecture motion rule
- * ({@link motion/vessel-motion! | motion/vessel-motion}). Yaw turns the bow from -Z towards -X.
+ * ({@link motion/ships/vessel-motion! | motion/ships/vessel-motion}). Yaw turns the bow from -Z towards -X.
  * Attach passengers and gear to `ship.group`. Sample `height` in the parent's frame after `update(time)`.
  * Rail and fitting obstacles stay in plan at the mean waterline, independent of swell.
  *
@@ -299,7 +299,7 @@ export function stationShip(
     rowing,
     strokePhase: 0,
     phaseOffset,
-    rollGain: 1, // a water of its own would roll her more (motion/water-ride.js)
+    rollGain: 1, // a water of its own would roll her more (motion/ships/water-ride.js)
   };
 
   function add(o) {

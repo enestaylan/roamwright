@@ -4,7 +4,7 @@
  * @module
  */
 
-import { C as defaultColor, createUnitShapes, TRS as defaultTransform } from '../primitives.js';
+import { C as defaultColor, createUnitShapes, TRS as defaultTransform } from '../builder/primitives.js';
 
 const DEFAULT_GATE = 4.5;
 const DEFAULT_WALL_HEIGHT = 2.6;

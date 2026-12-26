@@ -3,11 +3,11 @@ import { test } from 'node:test';
 import { carriedToday } from '../geometry/people/carried-today.js';
 import { crowdHead } from '../geometry/people/crowd-head.js';
 import { todaysBodies } from '../geometry/people/crowd-today.js';
-import { handOf, reachTo } from '../motion/arm-to-place.js';
-import { ON_LEAD, createDogsOnLeads, leadTo } from '../motion/dogs-on-leads.js';
-import { CrowdFigure } from '../motion/crowd-figure.js';
-import { HAND_L, HAND_R, HEAD } from '../geometry/figure-bones.js';
-import { THING, THING_GRIPS, sipAt } from '../motion/held-things.js';
+import { handOf, reachTo } from '../motion/people/arm-to-place.js';
+import { ON_LEAD, createDogsOnLeads, leadTo } from '../motion/towns/dogs-on-leads.js';
+import { CrowdFigure } from '../motion/crowds/crowd-figure.js';
+import { HAND_L, HAND_R, HEAD } from '../geometry/bodies/figure-bones.js';
+import { THING, THING_GRIPS, sipAt } from '../motion/crowds/held-things.js';
 import { personToday } from './posed-people.js';
 
 const buildBody = todaysBodies(),

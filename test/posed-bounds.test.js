@@ -3,7 +3,7 @@ import test from 'node:test';
 import * as THREE from 'three';
 import { createFigureAssembler, createFigureBuilder, geometryOf } from '../index.js';
 import { POSED_BOUNDS_MARGIN, measureBoneReach } from '../rendering/bodies/posed-bounds.js';
-import { bindOf } from '../motion/skin-about-mesh.js';
+import { bindOf } from '../motion/bodies/skin-about-mesh.js';
 
 const LOOK = { garb: 'tunic', h: 1.1, w: 1, skin: 0xb98f6e, hair: 0x2a2018, c1: 0x445566, c2: 0x332211, hairStyle: 'short', item: 'spear' };
 const material = new THREE.MeshStandardMaterial({ vertexColors: true });

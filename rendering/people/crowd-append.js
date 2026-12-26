@@ -7,7 +7,7 @@
  */
 
 import * as THREE from 'three';
-import { geometryView } from '../../geometry/builder.js';
+import { geometryView } from '../../geometry/builder/builder.js';
 import { CROWD_TINT_FLOATS } from '../../geometry/people/crowd-own.js';
 import { CROWD_BONES } from '../../geometry/people/crowd-weld.js';
 import { atOnce } from '../../runtime/frames/in-steps.js';

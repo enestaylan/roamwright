@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Matrix4, Scene, Texture } from 'three';
 import { particleNoise } from '../math/textures/particle-noise.js';
-import { createDailyClock } from '../motion/daily-clock.js';
+import { createDailyClock } from '../motion/crowds/daily-clock.js';
 import { createParticleSystem } from '../rendering/effects/particles.js';
 import { createParticleEmitters } from '../rendering/effects/particle-emitters.js';
 import { mulberry32 } from '../math/numbers/random.js';

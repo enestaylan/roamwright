@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createCreatureField } from '../geometry/creature-field.js';
+import { createCreatureField } from '../geometry/bodies/creature-field.js';
 import { skinFrom, skinNet } from '../geometry/animals/creature-skin.js';
 import { atOnce } from '../runtime/frames/in-steps.js';
 

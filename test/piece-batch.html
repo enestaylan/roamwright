@@ -7,8 +7,8 @@
 <pre id="result">Running</pre>
 <script type="module">
   import * as THREE from 'three';
-  import { quadParts } from '../geometry/quad-parts.js';
-  import { GB, geometryOf } from '../geometry/builder.js';
+  import { quadParts } from '../geometry/meshes/quad-parts.js';
+  import { GB, geometryOf } from '../geometry/builder/builder.js';
   import { createPieceBatch } from '../rendering/batches/piece-batch.js';
 
   const { fadingOf } = await import('../rendering/materials/material-lod.js');

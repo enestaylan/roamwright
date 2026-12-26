@@ -15,9 +15,9 @@
  * @need a torn banner on the spear somebody carries
  * @module
  */
-import { heldAt } from '../../motion/hand-grasp.js';
-import { ITEM_R } from '../figure-bones.js';
-import { paint } from '../stuff.js';
+import { heldAt } from '../../motion/people/hand-grasp.js';
+import { ITEM_R } from '../bodies/figure-bones.js';
+import { paint } from '../builder/stuff.js';
 import { triangle } from './figure-sculpt.js';
 
 /** The cloth where it is measured from the pole outward: [how far out, how far along the pole from the hand its upper edge is, and its lower]. */
@@ -31,9 +31,9 @@ const CLOTH = [
 /**
  * Builds it.
  *
- * @param {object} figure The figure being made, with a tool in the right hand.
+ * @param {object} figure The figure being made: its `body`, and `sx`, how far out its arms hang.
  * @param {object} [options]
- * @param {Array<import('../stuff.js').Stuff>} [options.bands] The colours of its bands, from the upper edge down: as many as there are bands.
+ * @param {Array<import('../builder/stuff.js').Stuff>} [options.bands] The colours of its bands, from the upper edge down: as many as there are bands.
  * @param {number[][]} [options.cloth] Its form, metres: rows from the pole outward, each `[out, top, foot]`.
  * @param {number} [options.torn] How far back a band's lower corner has torn at the outer edge,
  * @param {number} [options.tongue] and how much farther every other band still reaches.

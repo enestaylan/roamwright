@@ -18,12 +18,12 @@ import {
   refreshTroopOpponents,
   standTroop,
   stepTroopMember,
-} from '../../motion/troop-director.js';
-import { applyTroopCue } from '../../motion/troop-cues.js';
-import { createTroopSpacing } from '../../motion/troop-spacing.js';
-import { treadTroop } from '../../motion/troop-steps.js';
+} from '../../motion/troops/troop-director.js';
+import { applyTroopCue } from '../../motion/troops/troop-cues.js';
+import { createTroopSpacing } from '../../motion/troops/troop-spacing.js';
+import { treadTroop } from '../../motion/troops/troop-steps.js';
 import { atOnce, inBreaths } from '../../runtime/frames/in-steps.js';
-import { TROOP_VOLLEY_DEFAULTS } from '../../motion/troop-volleys.js';
+import { TROOP_VOLLEY_DEFAULTS } from '../../motion/troops/troop-volleys.js';
 import { createTroopVolleys } from './troop-volleys.js';
 
 const _tint = new THREE.Color();
@@ -518,7 +518,7 @@ export function createTroopDirector({
     };
   }
 
-  // A scene's cue to a host's troops (motion/troop-cues.js); a volley loosed on command needs the host's shafts.
+  // A scene's cue to a host's troops (motion/troops/troop-cues.js); a volley loosed on command needs the host's shafts.
   function cue(setId, step, anchor) {
     const host = hosts.get(setId);
     if (!host) return;

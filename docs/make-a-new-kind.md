@@ -41,7 +41,7 @@ defineKind('house', 'boathouse', { title: 'Boathouse', form: 'gable' }); // or a
 defineKind('ship', 'blackCog', { ...SHIP_PRESETS.cog, hull: 0x23262a });
 ```
 
-`crowds.addCrowd(list, { tones, x, z, range, kind: 'dyers' })` then has them on the street, and in [`createWorld`](make-a-world.md) a person's `kind` and a house's `form` name them. The color of their hands is painted into the bodies that all of them share, so it costs no draw and no time in a frame. The rows' other words are told in `motion/crowd-kinds.js` (peoples), `motion/cast-kinds.js` and `motion/crowd-beasts.js` (creatures), `geometry/towns/house-kit.js` (houses) and `geometry/ships/ship-kinds.js` (ships).
+`crowds.addCrowd(list, { tones, x, z, range, kind: 'dyers' })` then has them on the street, and in [`createWorld`](make-a-world.md) a person's `kind` and a house's `form` name them. The color of their hands is painted into the bodies that all of them share, so it costs no draw and no time in a frame. The rows' other words are told in `motion/crowds/crowd-kinds.js` (peoples), `motion/bodies/cast-kinds.js` and `motion/herds/crowd-beasts.js` (creatures), `geometry/towns/house-kit.js` (houses) and `geometry/ships/ship-kinds.js` (ships).
 
 ## Swap a part, or make one
 
@@ -49,10 +49,10 @@ A tool is a _recipe_: a table of parts by name, each with the joint it stands on
 
 ```js
 import { GeometryBuilder } from 'roamwright';
-import { definePart, inFrame, jointAt } from 'roamwright/geometry/assemble.js';
+import { definePart, inFrame, jointAt } from 'roamwright/geometry/builder/assemble.js';
 import { buildTool } from 'roamwright/geometry/props/tool-kinds.js';
 import { haft } from 'roamwright/geometry/props/tool-parts.js';
-import { paint } from 'roamwright/geometry/stuff.js';
+import { paint } from 'roamwright/geometry/builder/stuff.js';
 import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
 
 const rakeHead = definePart(
@@ -142,7 +142,7 @@ motion.startAct(actor, 'hail');
 
 ## What a part keeps to
 
-A part is a plain function, `(into, options) => joints`, made with `definePart` (`geometry/assemble.js`).
+A part is a plain function, `(into, options) => joints`, made with `definePart` (`geometry/builder/assemble.js`).
 
 - **Measures.** Metres and radians, Y up. A part goes out from its joint along +z, as a blade points and a figure faces.
 - **Place.** It is told `at`, the frame it stands in, and `bone`, what moves it. `fits` is the joint itself, with how `wide` and how `deep` it is there.

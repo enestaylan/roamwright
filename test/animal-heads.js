@@ -9,18 +9,18 @@
 //   light=sun, shade or night     t=0 the moment of its bearing, in seconds     far=0..2 the detail it is drawn at     clay unpainted
 //   cost=200     also times that many frames of the first view, and gives the milliseconds of one
 import * as THREE from 'three';
-import { BONE } from 'roamwright/motion/quadruped.js';
+import { BONE } from 'roamwright/motion/animals/quadruped.js';
 import { breedOf } from 'roamwright/geometry/animals/animal-canine-breeds.js';
 import { buildCanine } from 'roamwright/rendering/animals/animal-canine-figure.js';
 import { buildCattle } from 'roamwright/rendering/animals/animal-cattle-figure.js';
 import { canineBodies } from 'roamwright/geometry/animals/canine-body.js';
 import { cattleBuild } from 'roamwright/geometry/animals/cattle-breeds.js';
 import { cattleJoints } from 'roamwright/geometry/animals/cattle-body.js';
-import { caninePose } from 'roamwright/motion/animal-canine-bearing.js';
+import { caninePose } from 'roamwright/motion/animals/animal-canine-bearing.js';
 import { createClothTextures } from 'roamwright/math/textures/cloth-textures.js';
-import { canineHabit } from 'roamwright/motion/canine-habits.js';
+import { canineHabit } from 'roamwright/motion/animals/canine-habits.js';
 import { createNoise } from 'roamwright/math/numbers/noise.js';
-import { horsePose } from 'roamwright/motion/animal-bearing.js';
+import { horsePose } from 'roamwright/motion/animals/animal-bearing.js';
 import { createSurfaceMaterialFactory } from 'roamwright/rendering/materials/surface-material.js';
 import { pixelTexture } from 'roamwright/rendering/gpu/textures.js';
 import { HEADS } from './animal-looks.js';

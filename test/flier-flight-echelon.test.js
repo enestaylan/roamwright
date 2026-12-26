@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createEchelonPatrol } from '../motion/flier-flight-echelon.js';
+import { createEchelonPatrol } from '../motion/animals/flier-flight-echelon.js';
 
 test('createEchelonPatrol.prepare stages order, build, and async onBuild once when inside view', async () => {
   let orders = 0,

@@ -11,10 +11,10 @@ import {
   buildSegmentalBridge,
   buildStoneBridge,
 } from '../geometry/towns/bridge-masonry.js';
-import { GB } from '../geometry/builder.js';
+import { GB } from '../geometry/builder/builder.js';
 import { layRoads } from '../rendering/land/road-ribbons.js';
 import { DEFAULT_TRAFFIC_OXEN, createRoadTrafficRenderer } from '../rendering/vehicles/road-traffic.js';
-import { ROAD_TRAFFIC, createRoadTraffic } from '../motion/road-traffic.js';
+import { ROAD_TRAFFIC, createRoadTraffic } from '../motion/towns/road-traffic.js';
 import { spacedCurve } from '../math/plane/curve.js';
 import { mulberry32 } from '../math/numbers/random.js';
 

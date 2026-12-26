@@ -18,8 +18,8 @@
  */
 import { cross, unit } from '../../math/numbers/vectors.js';
 import { TAU } from '../../math/numbers/scalar.js';
-import { KIND, garmentTag } from '../garment-tags.js';
-import { paint } from '../stuff.js';
+import { KIND, garmentTag } from '../bodies/garment-tags.js';
+import { paint } from '../builder/stuff.js';
 import { armShare, downArm, shares } from './body-build.js';
 
 const ROUND = 20, // corners round an arm,
@@ -59,7 +59,7 @@ const middleOf = points =>
  * @param {number} options.down How far down the limb it is, in the measure the points have.
  * @param {number} options.wide How wide it is, metres.
  * @param {number} [options.thick=0.003] How far it stands off.
- * @param {import('../stuff.js').Stuff} options.colour A plain colour is metal.
+ * @param {import('../builder/stuff.js').Stuff} options.colour A plain colour is metal.
  * @param {number} [options.sides=20] Corners round it.
  * @param {number} [options.near] How far to either side points still count.
  * @returns {boolean} False where there was nothing to put it round.
@@ -168,7 +168,7 @@ function armPoints({ at, base, index, bones }, side, fem, { heights, width }) {
 /**
  * The bands a look has round its arms (`armBands`), on a person's own skin and the clothes over it.
  *
- * @param {object} fig The figure being made.
+ * @param {object} fig The figure being made: its `body` and its look, `L`.
  * @param {Array<{ at: ArrayLike<number>, base: ArrayLike<number>, index: ArrayLike<number>, bones?: number[][] }>} surfaces The skin, and each piece of clothing as it is drawn (`drawnCloth`), with where
  *   each point is on the sculpted body, and what it follows if that is not the body's own there.
  * @param {0 | 1} fem Which body that is.
@@ -189,7 +189,7 @@ export function addArmBands(fig, surfaces, fem) {
 /**
  * The rings on the fingers of one hand of a look (`fingerRings`).
  *
- * @param {object} fig The figure being made.
+ * @param {object} fig The figure being made: its `body`, its look, `L`, and the build of its `hand`.
  * @param {object} made The hand as it was made: `at`, `rest` and `bones` of its points (hand-skin.js).
  * @param {-1 | 1} side -1 the left.
  */

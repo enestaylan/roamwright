@@ -4,10 +4,10 @@
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';
 import { mulberry32 } from '../../math/numbers/random.js';
-import { C } from '../primitives.js';
+import { C } from '../builder/primitives.js';
 import { loft } from './figure-sculpt.js';
 import { SMOOTH, creases, falls, folded, pouch, refined } from './cloth-folds.js';
-import { BOOT_HEEL, BOOT_TOE, HIPS, LEG_L, LEG_R, SHIN_L, SHIN_R } from '../figure-bones.js';
+import { BOOT_HEEL, BOOT_TOE, HIPS, LEG_L, LEG_R, SHIN_L, SHIN_R } from '../bodies/figure-bones.js';
 import { HORIZ } from './figure-gear.js';
 import { ANKLE, IN, ankleOf, buildFoot } from './figure-feet.js';
 import { along, edged, legGirth } from './figure-limbs.js';

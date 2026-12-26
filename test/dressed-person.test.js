@@ -10,8 +10,8 @@ import { cloakBones, finished, putOn } from '../geometry/people/garment-finish.j
 import { outfitOf } from '../geometry/people/outfit.js';
 import { PATTERNS } from '../geometry/people/wardrobe.js';
 import { createFigureBuilder } from '../index.js';
-import { ARM_R, FORE_R, HAND_R, LEG_L, LEG_R, ROOT, SHIN_L, SHIN_R } from '../geometry/figure-bones.js';
-import { handOf } from '../motion/figure-fingers.js';
+import { ARM_R, FORE_R, HAND_R, LEG_L, LEG_R, ROOT, SHIN_L, SHIN_R } from '../geometry/bodies/figure-bones.js';
+import { handOf } from '../motion/people/figure-fingers.js';
 import { FACES } from './person-faces.js';
 
 const { buildBody } = createFigureBuilder({ faces: FACES }),

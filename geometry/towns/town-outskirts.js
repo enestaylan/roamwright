@@ -9,9 +9,9 @@
 import { dim } from '../../math/numbers/color.js';
 import { mulberry32, pickR } from '../../math/numbers/random.js';
 import { TAU } from '../../math/numbers/scalar.js';
-import { GB } from '../builder.js';
+import { GB } from '../builder/builder.js';
 import { gateFrame } from './land-town-ground.js';
-import { C, TRS, defaultUnitShapes, stick } from '../primitives.js';
+import { C, TRS, defaultUnitShapes, stick } from '../builder/primitives.js';
 import { townFacing } from './town-works.js';
 
 /** Default clearances, colours and thresholds for {@link createTownOutskirts}. */

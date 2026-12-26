@@ -14,8 +14,8 @@
  */
 import { mulberry32 } from '../../math/numbers/random.js';
 import { sstep } from '../../math/numbers/scalar.js';
-import { planPeople } from '../../motion/people-rows.js';
-import { planRoadWalkers } from '../../motion/road-walkers.js';
+import { planPeople } from '../../motion/towns/people-rows.js';
+import { planRoadWalkers } from '../../motion/towns/road-walkers.js';
 import { createBodyOrders } from '../../runtime/workers/figure-orders.js';
 import { createCrowdSystem } from '../people/crowd-system.js';
 

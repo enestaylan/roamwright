@@ -4,7 +4,7 @@
  * @module
  */
 
-import { defaultValueNoise } from '../defaults.js';
+import { defaultValueNoise } from '../builder/defaults.js';
 
 /**
  * Compute the height offset (in metres) of an impact crater's ragged bowl and thrown-earth lip at

@@ -1,7 +1,7 @@
 // A world's map, whole, on the least of a page: what a world gives it, what it shows, its keys, its card and its ways.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createSpaces } from '../motion/spaces.js';
+import { createSpaces } from '../motion/solids/spaces.js';
 import { createPlaceList } from '../rendering/maps/map-list.js';
 import { landTint, makeMapLand } from '../rendering/maps/map-land.js';
 import { createMapWarmer } from '../rendering/maps/map-warmer.js';

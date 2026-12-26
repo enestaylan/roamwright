@@ -8,7 +8,7 @@ import { garment, hangAhead, seedOf } from '../geometry/people/garment-fit.js';
 import { garmentFromText, netFromText } from '../geometry/people/garment-data.js';
 import { hungFrom } from '../geometry/people/garment-sew.js';
 import { netAhead } from '../geometry/people/body-net.js';
-import { numbersAsText, textAsNumbers } from '../geometry/number-text.js';
+import { numbersAsText, textAsNumbers } from '../geometry/meshes/number-text.js';
 import { cutsOf } from '../geometry/people/outfit.js';
 import { BEARDS, CUTS } from '../geometry/people/hair-cuts.js';
 import { measuresOf } from '../geometry/people/face-measures.js';
@@ -17,7 +17,7 @@ import { light, personOf } from '../geometry/people/person-of.js';
 import { GARMENTS } from '../geometry/people/garment-kinds.js';
 import { createKindList, defineKind } from '../runtime/kinds/kinds.js';
 import { createFigureBuilder } from '../index.js';
-import { FORE_R } from '../geometry/figure-bones.js';
+import { FORE_R } from '../geometry/bodies/figure-bones.js';
 
 const GARBS = ['tunic', 'leather', 'armor', 'robe', 'gown', 'fur', 'skin'];
 

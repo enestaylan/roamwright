@@ -9,7 +9,7 @@ import { CUTS, scalp } from '../geometry/people/hair-cuts.js';
 import { STRAND } from '../geometry/people/hair-ribbon.js';
 import { fromAfar, growPersonHair, shortnessOf } from '../geometry/people/person-hair.js';
 import { HAIR_FAR } from '../geometry/people/hair-tags.js';
-import { C } from '../geometry/primitives.js';
+import { C } from '../geometry/builder/primitives.js';
 import { mulberry32 } from '../math/numbers/random.js';
 import { createHair } from '../rendering/people/hair.js';
 import { LOOK, buildBody } from './figure-stage.js';

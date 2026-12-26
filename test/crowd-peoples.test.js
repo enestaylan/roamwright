@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { ARM_BONES, CLOAK, HAND_R } from '../geometry/figure-bones.js';
+import { ARM_BONES, CLOAK, HAND_R } from '../geometry/bodies/figure-bones.js';
 import { CROWD_BONES, CROWD_MORE, hairSwings } from '../geometry/people/crowd-weld.js';
 import { madeOfOthers, toBeSent } from '../geometry/people/people-look.js';
 import { hand } from '../geometry/people/hand-part.js';

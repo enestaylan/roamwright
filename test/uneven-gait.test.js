@@ -54,7 +54,7 @@ function walked(walks, { lame = null, pace = 1, hand = 'right', seed = 0.3, seco
   // over whole strides, or the share a foot stands would hang on where the watch began
   const mean = list => list.reduce((sum, v) => sum + v, 0) / list.length,
     stride = leg => (leg.landed.at(-1) - leg.landed[0]) / (leg.landed.length - 1);
-  // by the body's own sides, whichever way its bones are named (motion/body-side.js)
+  // by the body's own sides, whichever way its bones are named (motion/bodies/body-side.js)
   const [left, right] = (hand === 'right' ? legs : [...legs].reverse()).map(leg => ({
     stance: (leg.whole.stands - leg.first.stands) / (leg.whole.frames - leg.first.frames),
     knee: leg.bends,

@@ -1,6 +1,6 @@
 /** A beam plough with a forged share and optional draft yoke. @module */
 import * as THREE from 'three';
-import { box, C, stick, TRS } from '../primitives.js';
+import { box, C, stick, TRS } from '../builder/primitives.js';
 
 /**
  * A plough's look: its oak and its iron (sRGB), and how far the oak's colour may stray.

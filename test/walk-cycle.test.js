@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { ankleOffset } from 'roamwright/motion/biped-leg.js';
-import { createBipedStride } from 'roamwright/motion/biped-stride.js';
-import { FIGURE_STRIDE } from 'roamwright/motion/figure-stride.js';
-import { createHumanStride, gaitSpeed } from 'roamwright/motion/human-gait.js';
+import { ankleOffset } from 'roamwright/motion/walking/biped-leg.js';
+import { createBipedStride } from 'roamwright/motion/walking/biped-stride.js';
+import { FIGURE_STRIDE } from 'roamwright/motion/walking/figure-stride.js';
+import { createHumanStride, gaitSpeed } from 'roamwright/motion/walking/human-gait.js';
 
 // a person's legs in figure units (1.9 high), walking on flat ground with the engine's own stride
 const rig = { hipHeight: 0.93, thigh: 0.46, shin: 0.389, ankleHeight: 0.085, ballOffset: 0.125, heelOffset: 0.055, toes: 0.075 };

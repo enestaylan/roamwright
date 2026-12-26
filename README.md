@@ -87,7 +87,7 @@ renderer.render(scene, camera);
 - **[From map data to a world](docs/map-data.md):** a real place from its heights, shores, streets and house plans.
 - **[API reference](https://enestaylan.github.io/roamwright/docs/):** every function, with links to the source.
 
-Import modules by path, for example `roamwright/geometry/builder.js`, or the common ones from `roamwright`.
+Import modules by path, for example `roamwright/geometry/builder/builder.js`, or the common ones from `roamwright`.
 
 ![How Roamwright is put together: six levels, each built from the one below (matter, a part, a whole, a place, a world, a page), and worlds that may enter at any level](https://raw.githubusercontent.com/enestaylan/roamwright/main/docs/levels.svg)
 
@@ -97,7 +97,7 @@ The modules, and what each folder may import:
 
 ## Static delivery
 
-After adding retained builds, use `precompressAssets` from `roamwright/scripts/precompress.mjs` with a predicate for immutable paths. The helper writes Brotli and gzip siblings. If the build persists an encoding cache, give it a dedicated directory outside the static output. Pass the same predicate to `verifyPublishedSite` as `precompressed` to check the decoded bytes.
+After adding retained builds, use `precompressAssets` from `roamwright/scripts/precompress.mjs` with a predicate for immutable paths. The helper writes a Brotli copy beside each: every browser that can run a world asks for it. If the build persists an encoding cache, give it a dedicated directory outside the static output. Pass the same predicate to `verifyPublishedSite` as `precompressed` to check the decoded bytes.
 
 Configure the host to serve the selected sibling with its content encoding, the original media type and `Vary: Accept-Encoding`. `verifyAssetDelivery` from `roamwright/scripts/verify-delivery.mjs` uses curl to compare served bytes and headers with the packaged output.
 

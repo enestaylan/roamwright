@@ -1,6 +1,6 @@
 // What the tests of the animals' bodies ask of a skin, and a figure walked for some seconds.
 import assert from 'node:assert/strict';
-import { horsePose } from '../motion/animal-bearing.js';
+import { horsePose } from '../motion/animals/animal-bearing.js';
 
 export const maxOf = array => array.reduce((m, v) => (v > m ? v : m), -Infinity);
 

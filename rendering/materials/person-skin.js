@@ -79,7 +79,7 @@ const vec = v => `vec3(${v.map(literal).join(', ')})`;
 const DECLARATIONS = `/* glsl */
 #define LIT_FROM ${literal(LOOK.from)}
 uniform sampler2D uSkinGrain, uFaceChart, uFaceMarks;
-uniform vec4 uIris; // a colour of the iris for the mood, and how far it stands in the place of its own (motion/iris-moods.js)
+uniform vec4 uIris; // a colour of the iris for the mood, and how far it stands in the place of its own (iris-moods.js)
 uniform vec4 uFacePaint; // the colour of what is drawn on this face, and whether anything is (1), or its cuts are open ones too (2)
 varying vec4 vFace;
 varying float vFlesh;

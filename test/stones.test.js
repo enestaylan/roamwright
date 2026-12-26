@@ -1,16 +1,16 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { GB } from '../geometry/builder.js';
-import { placeInstances } from '../geometry/instances.js';
-import { TRS, createUnitShapes } from '../geometry/primitives.js';
+import { GB } from '../geometry/builder/builder.js';
+import { placeInstances } from '../geometry/builder/instances.js';
+import { TRS, createUnitShapes } from '../geometry/builder/primitives.js';
 import { mulberry32 } from '../math/numbers/random.js';
-import { bodyReach, boxBody } from '../geometry/convex-cut.js';
-import { STONE_KINDS } from '../geometry/stone-body.js';
-import { chipEdges } from '../geometry/stone-edges.js';
-import { stoneFamily, stoneIndexAt } from '../geometry/stone-family.js';
-import { settleStones, settleStonesUnder } from '../geometry/stone-rest.js';
-import { gravelStone, stoneShape } from '../geometry/stones.js';
+import { bodyReach, boxBody } from '../geometry/meshes/convex-cut.js';
+import { STONE_KINDS } from '../geometry/stones/stone-body.js';
+import { chipEdges } from '../geometry/stones/stone-edges.js';
+import { stoneFamily, stoneIndexAt } from '../geometry/stones/stone-family.js';
+import { settleStones, settleStonesUnder } from '../geometry/stones/stone-rest.js';
+import { gravelStone, stoneShape } from '../geometry/stones/stones.js';
 import { beddedOutcrop, wornStone } from '../geometry/land/strata-rocks.js';
 
 const trianglesOf = geometry => geometry.attributes.position.count / 3;

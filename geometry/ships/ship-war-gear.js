@@ -18,9 +18,9 @@
  */
 import { dim } from '../../math/numbers/color.js';
 import { lerp } from '../../math/numbers/scalar.js';
-import { definePart } from '../assemble.js';
-import { C, TRS, defaultUnitShapes, stick } from '../primitives.js';
-import { sampleSurface } from '../sampled-surface.js';
+import { definePart } from '../builder/assemble.js';
+import { C, TRS, defaultUnitShapes, stick } from '../builder/primitives.js';
+import { sampleSurface } from '../shapes/sampled-surface.js';
 import { aboard, shipUnder } from './ship-vessel.js';
 
 const BRONZE = 0xb68b4a,

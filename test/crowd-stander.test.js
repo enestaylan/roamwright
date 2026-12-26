@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { STANDER_SIZE, pacer, stander } from '../motion/crowd-stander.js';
+import { STANDER_SIZE, pacer, stander } from '../motion/crowds/crowd-stander.js';
 import { mulberry32 } from '../math/numbers/random.js';
 
 test('a stander stands where it is put, its phase and then its size drawn from the stream', () => {

@@ -1,7 +1,7 @@
 /**
  * The materials of a town of today: one for everything of its houses and streets that is not glass, and one for what is painted on the
  * road, which lies over it. Bricks, joints, patches, stains and puddles are worked out by the pixel in metres, so nothing repeats and
- * nothing is loaded. The faces come from `CityFaces` (`geometry/city-surface.js`).
+ * nothing is loaded. The faces come from `CityFaces` (`geometry/builder/city-surface.js`).
  * @module
  */
 

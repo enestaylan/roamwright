@@ -5,7 +5,7 @@
  */
 
 import { dim } from '../../math/numbers/color.js';
-import { C, TRS } from '../primitives.js';
+import { C, TRS } from '../builder/primitives.js';
 import { facePut, ROUND_TOWER, TOWN_HOUSE_METRICS } from './house-kit-frame.js';
 import { createCharredForms } from './house-kit-charred.js';
 import { HOUSES, buildHouse, placeWords } from './house-kinds.js';

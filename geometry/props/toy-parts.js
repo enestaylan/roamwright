@@ -18,8 +18,8 @@
 import { Matrix4 } from 'three';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU } from '../../math/numbers/scalar.js';
-import { definePart } from '../assemble.js';
-import { C, TRS } from '../primitives.js';
+import { definePart } from '../builder/assemble.js';
+import { C, TRS } from '../builder/primitives.js';
 import { standAt, within } from './craft.js';
 import { limb } from './limb.js';
 import { bentRod, sidesFor, turned } from './turned.js';

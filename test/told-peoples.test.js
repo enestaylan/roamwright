@@ -5,7 +5,7 @@ import { reshapeFlesh, reshapeLimb, reshapeTrunk } from '../geometry/animals/lim
 import { proportionsOf } from '../geometry/people/body-proportions.js';
 import { giantBuild } from '../geometry/people/giant-build.js';
 import { giveKnownPeople } from '../geometry/people/known-people.js';
-import { actorNameSeed } from '../motion/cast-actors.js';
+import { actorNameSeed } from '../motion/films/cast-actors.js';
 import { openingWords, withoutLinks } from '../runtime/wiki/opening-words.js';
 
 test('a giant has what goes with a few measures, and any other he is told', () => {

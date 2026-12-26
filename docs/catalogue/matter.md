@@ -12,10 +12,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 ## A broken block's bare corners, for stones drawn by the hundred or at rest on ground of your own
 
-`brokenRock` of `geometry/broken-rock.js`. Broken rock as it falls and lies: blocks parted along flat joints with their corners chipped, many small to few large, sunk in what they lie on and leaning on one another. Pure arithmetic, worker-safe.
+`brokenRock` of `geometry/stones/broken-rock.js`. Broken rock as it falls and lies: blocks parted along flat joints with their corners chipped, many small to few large, sunk in what they lie on and leaning on one another. Pure arithmetic, worker-safe.
 
 ```js
-import { brokenRock } from 'roamwright/geometry/broken-rock.js';
+import { brokenRock } from 'roamwright/geometry/stones/broken-rock.js';
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
 
 const { position, normal, height } = brokenRock(mulberry32(7), { flat: 0.5 }); // the corners of one block, a metre across
@@ -37,11 +37,11 @@ createFarMaterial().isMeshLambertMaterial; // true
 
 ## A color for a part, or a stuff with its wear
 
-`paint` of `geometry/stuff.js`. The colour of a part, and what it is made of where that is said.
+`paint` of `geometry/builder/stuff.js`. The colour of a part, and what it is made of where that is said.
 
 ```js
-import { GeometryBuilder } from 'roamwright';
-import { paint } from 'roamwright/geometry/stuff.js';
+import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
+import { paint } from 'roamwright/geometry/builder/stuff.js';
 
 const into = new GeometryBuilder();
 const leather = paint(into, { color: 0x69493d, of: 'leather', worn: 0.4 }); // the color a shape of this builder takes
@@ -90,10 +90,10 @@ scene.add(frescoes);
 
 ## A rock with a level top, to sit on or to lay something on
 
-`levelStone` of `geometry/level-stone.js`. A rock with a level top to sit, stand or lay something on, cut from any stone's shape.
+`levelStone` of `geometry/stones/level-stone.js`. A rock with a level top to sit, stand or lay something on, cut from any stone's shape.
 
 ```js
-import { levelStone } from 'roamwright/geometry/level-stone.js';
+import { levelStone } from 'roamwright/geometry/stones/level-stone.js';
 
 const seat = levelStone(geometry, { size: [2, 2.6, 1.8], over: -0.4, top: 0.6 });
 ```
@@ -143,10 +143,10 @@ const grainAt = (u, v) => tfbm(u, v, 8, 3, 11);
 
 ## How a vehicle lies on its way, on slopes and round bends
 
-`layOnWay` of `motion/vehicle-rolling.js`. How a vehicle that is drawn or driven lies on its way: its body along the line between its axles, on the slope there, its foremost axle turned to where it is drawn, and a little rocking on a rough road. All of it follows from the way and the metres gone, so that a scene can be wound back. Worker-safe.
+`layOnWay` of `motion/vehicles/vehicle-rolling.js`. How a vehicle that is drawn or driven lies on its way: its body along the line between its axles, on the slope there, its foremost axle turned to where it is drawn, and a little rocking on a rough road. All of it follows from the way and the metres gone, so that a scene can be wound back. Worker-safe.
 
 ```js
-import { layOnWay, pointOnVehicle, straightWay, vehicleLie } from 'roamwright/motion/vehicle-rolling.js';
+import { layOnWay, pointOnVehicle, straightWay, vehicleLie } from 'roamwright/motion/vehicles/vehicle-rolling.js';
 
 const road = straightWay((x, z) => Math.sin(z / 9) * 0.5);
 const lie = layOnWay(ahead => road(20 + ahead), { fore: 1.2, aft: -1.2, drawn: 3.4 }, 20, vehicleLie());
@@ -157,10 +157,10 @@ const lantern = pointOnVehicle(lie, { side: 0.9, up: 1.8, ahead: 1 });
 
 ## One skinned body from two, or what of it goes with a bone
 
-`shareOn` of `geometry/people/skinned-arrays.js`. Work on a skinned body's arrays (geometry/builder.js, `parts`) once it is built: how much of a point follows some bones, and one body's points put after another's. Plain arithmetic, for the workers.
+`shareOn` of `geometry/people/skinned-arrays.js`. Work on a skinned body's arrays (geometry/builder/builder.js, `parts`) once it is built: how much of a point follows some bones, and one body's points put after another's. Plain arithmetic, for the workers.
 
 ```js
-import { HEAD } from 'roamwright/geometry/figure-bones.js';
+import { HEAD } from 'roamwright/geometry/bodies/figure-bones.js';
 import { createFigureBuilder } from 'roamwright/geometry/people/figure-body.js';
 import { appended, shareOn } from 'roamwright/geometry/people/skinned-arrays.js';
 
@@ -182,18 +182,6 @@ import { createCountryGroundMaterial } from 'roamwright/rendering/land/country-g
 const { uniforms, packedShadowGLSL } = createCloudField(),
   grain = new DataTexture(new Uint8Array(4), 1, 1),
   ground = createCountryGroundMaterial({ grain, clouds: { uniforms, shadeGLSL: packedShadowGLSL } });
-```
-
-## Paint, tattoos or a pattern on the skin of a body
-
-`mixSkin` of `geometry/people/skin-paint.js`. Colour laid on the bare skin of a body that is built already: a paler front, the grain of bark, coils drawn round the arms, hands of another stuff. It goes into the colours of the points, so it costs a frame nothing, and it is as fine as the points are; what must be fine near by is a pattern of the skin's own material (skin-pattern-tags.js).
-
-```js
-import { createFigureBuilder } from 'roamwright/geometry/people/figure-body.js';
-import { frontShare, mixSkin } from 'roamwright/geometry/people/skin-paint.js';
-
-const { buildBody } = createFigureBuilder({ finish: parts => mixSkin(parts, 0xd8c38e, frontShare({ breadth: 1 })) });
-const swimmer = buildBody({ bare: 1, skin: 0x2f4a78 }, 3, 0);
 ```
 
 ## The inside of a building of an open place, lit by its own lamps and windows
@@ -253,6 +241,18 @@ const random = mulberry32(7),
   bed = groundBed({ rings: 6, sides: 24, reach: [4, 5], random, rise: d => 0.04 * (1 - d), tint: () => [0.3, 0.28, 0.25] }),
   shards = strewShards({ count: 200, reach: [4, 5], random, tint: () => [0.4, 0.38, 0.33] });
 ```
+
+## To lay a thing along a line, one side of it turned as you want
+
+`aimedFrame` of `geometry/builder/aimed-frame.js`. A frame that points along something: a blade by the way it hangs, a crest by the way it stands.
+
+```js
+import { aimedFrame } from 'roamwright/geometry/builder/aimed-frame.js';
+
+const hanging = aimedFrame([0.2, 1, 0], [0, -1, 0.1], [1, 0, 0]); // from the hip down and a little forward
+```
+
+**Gives back:** The frame.
 
 ## Wood that takes the light and shows its grain
 

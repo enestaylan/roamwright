@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { assemble, definePart, jointAt } from '../geometry/assemble.js';
+import { assemble, definePart, jointAt } from '../geometry/builder/assemble.js';
 
 const block = definePart('block', { size: [0.2, 0.01, 1, 'm'] }, (into, own) => {
   into.push(own.size);

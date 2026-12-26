@@ -13,13 +13,13 @@
  *
  * A pattern is a function of a point of the body at rest (metres on one of size 1, facing +z): one that gives a share is for `mixSkin`, one that gives a factor for `tintSkin`.
  *
- * @level matter
+ * @level part
  * @need paint, tattoos or a pattern on the skin of a body
  * @module
  */
 import { sstep } from '../../math/numbers/scalar.js';
-import { FORE_L, FORE_R, HAND_L, HAND_R } from '../figure-bones.js';
-import { C } from '../primitives.js';
+import { FORE_L, FORE_R, HAND_L, HAND_R } from '../bodies/figure-bones.js';
+import { C } from '../builder/primitives.js';
 import { PLAIN_SKIN_TAG, skinPatternTag } from './skin-pattern-tags.js';
 
 const FULL = 255, // a colour's channel at its brightest

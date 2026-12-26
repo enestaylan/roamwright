@@ -5,7 +5,7 @@
  * @module
  */
 import { neighboursOf } from './cloth-drape.js';
-import { numbersAsText, textAsNumbers } from '../number-text.js';
+import { numbersAsText, textAsNumbers } from '../meshes/number-text.js';
 
 const PER_METRE = 8192, // the fineness places are kept to
   FACING = 1000; // and the ways out

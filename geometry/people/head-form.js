@@ -8,7 +8,7 @@
  * @module
  */
 import { drawnToFace, drawnToSides } from './face-depths.js';
-import { createCreatureField } from '../creature-field.js';
+import { createCreatureField } from '../bodies/creature-field.js';
 
 /** The ball of each eye, and the lids that lie over it. */
 const EYE = {

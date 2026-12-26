@@ -112,7 +112,7 @@ A fish's words are in `FISH_WORDS` (`geometry/animals/fish-kinds.js`), an insect
 An insect that is ridden, or seen from close by, is put together from `insect-parts.js`: `insectChest`, `insectHead`, `insectLimb`, `ringedTail` and `clearWing`. `shell-saddle.js` has seats for its riders, `shield-head.js` a flat head that is all mouth, and `barnacles.js` what grows on it. Each writes into one skin:
 
 ```js
-import { geometryOf } from 'roamwright/geometry/builder.js';
+import { geometryOf } from 'roamwright/geometry/builder/builder.js';
 import { HideBuilder } from 'roamwright/geometry/animals/hide-builder.js';
 import { clearWing, insectLimb, ringedTail } from 'roamwright/geometry/animals/insect-parts.js';
 import { shellPad } from 'roamwright/geometry/animals/shell-saddle.js';
@@ -219,7 +219,7 @@ The comment over each part, in `creature-parts.js`, `creature-wings.js` and `cre
 
 ## How it moves
 
-Nothing need be said: the legs, whatever their count, step in a wave from the hindmost on, and their stride comes from their length and from how fast the beast goes. A row's `moves` changes how: `stride`, `lift`, `sway`, `crouch`, `rear` and the others of `LimbedManner` (`motion/limbed-pose.js`).
+Nothing need be said: the legs, whatever their count, step in a wave from the hindmost on, and their stride comes from their length and from how fast the beast goes. A row's `moves` changes how: `stride`, `lift`, `sway`, `crouch`, `rear` and the others of `LimbedManner` (`motion/animals/limbed-pose.js`).
 
 What it does is the second word of `move`:
 

@@ -6,10 +6,10 @@
 
 import * as THREE from 'three';
 import { TODAY_TONES, wardrobeOf } from '../../geometry/people/looks-today.js';
-import { createDogsOnLeads } from '../../motion/dogs-on-leads.js';
-import { createStreetRiders } from '../../motion/street-riders.js';
-import { createStreetWalkers } from '../../motion/street-walkers.js';
-import { createSpaces } from '../../motion/spaces.js';
+import { createDogsOnLeads } from '../../motion/towns/dogs-on-leads.js';
+import { createStreetRiders } from '../../motion/towns/street-riders.js';
+import { createStreetWalkers } from '../../motion/towns/street-walkers.js';
+import { createSpaces } from '../../motion/solids/spaces.js';
 import { createHash } from '../../math/numbers/random.js';
 import { overFrames } from '../../runtime/frames/in-steps.js';
 import { createStreetPeople } from './street-people.js';
@@ -37,8 +37,8 @@ function drawnBy(shares, hash) {
  * @param {ReturnType<typeof import('../../geometry/towns/street-plan.js').planStreets>} o.plan The streets.
  * @param {(x: number, z: number) => number} o.heightAt The ground's height, metres.
  * @param {object[]} [o.items] What stands on the pavements: people sit on its benches.
- * @param {object} o.signals The traffic lights (motion/signal-phases.js).
- * @param {object} o.traffic What drives (motion/street-traffic.js).
+ * @param {object} o.signals The traffic lights (motion/towns/signal-phases.js).
+ * @param {object} o.traffic What drives (motion/towns/street-traffic.js).
  * @param {(id: number) => object} o.poseOf Where a vehicle was drawn last (rendering/vehicles/street-traffic-view.js).
  * @param {number} o.count How many walk.
  * @param {number} [o.seed=0] The same seed gives the same people.
@@ -47,11 +47,11 @@ function drawnBy(shares, hash) {
  * @param {'warm'|'cool'|'cold'|'wet'} [o.season]
  * @param {'office'|'shops'|'homes'} [o.quarter]
  * @param {Partial<Record<'children'|'young'|'grown'|'old', number>>} [o.ages]
- * @param {string | Record<string, number>} [o.people='city'] What people they are: one of `PEOPLES` (motion/crowd-kinds.js), or of the world's own
+ * @param {string | Record<string, number>} [o.people='city'] What people they are: one of `PEOPLES` (motion/crowds/crowd-kinds.js), or of the world's own
  *   (`defineKind('people', ...)`); or several, each with how many of them there are beside the others: `{ city: 5, weavers: 1 }`. They go in the clothes
  *   of the town, with their own bodies, skins, walk and ways.
  * @param {import('../../runtime/kinds/kinds.js').KindList} [o.kinds] The world's own list of kinds, where a page has more than one world.
- * @param {() => ?{ x: number, z: number, speed: number, gust: number }} [o.getWind] The wind in the streets, which their hanging hair answers (motion/wind.js).
+ * @param {() => ?{ x: number, z: number, speed: number, gust: number }} [o.getWind] The wind in the streets, which their hanging hair answers (motion/weather/wind.js).
  * @param {number} [o.heads=8] How many of the nearest have a head of their own; 0 for none.
  * @param {number} [o.range=1200] Metres from the middle of the town within which its people are moved and drawn.
  * @param {number} [o.casts=70] Metres within which they throw shadows.

@@ -18,7 +18,7 @@
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';
-import { C } from '../primitives.js';
+import { C } from '../builder/primitives.js';
 import { blend, mottle, shade } from './hide-colours.js';
 import { HIDE } from './hide-tags.js';
 

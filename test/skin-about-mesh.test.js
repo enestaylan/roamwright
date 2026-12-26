@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { skinAboutMesh } from '../motion/skin-about-mesh.js';
+import { skinAboutMesh } from '../motion/bodies/skin-about-mesh.js';
 
 // A two-bone limb skinned on a mesh standing at `place`, its second bone bent: the point at its tip, as the shader would place
 // it in the mesh's space (`applyBoneTransform`), and the bone matrices the shader is given.

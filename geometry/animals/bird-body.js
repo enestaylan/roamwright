@@ -1,6 +1,6 @@
 /**
  * A bird whole, at a level of detail, as arrays for a geometry with an index: one skin from the bill to the tail under its feathers, the wings both folded and open (the pose
- * shows one or the other: motion/bird-pose.js), tail and legs, each point following its bones.
+ * shows one or the other: motion/animals/bird-pose.js), tail and legs, each point following its bones.
  * @module
  */
 
@@ -119,4 +119,3 @@ export function birdSpeck(kind, look) {
   }, otherSide);
   return mesh.arrays();
 }
-export { birdFrame };

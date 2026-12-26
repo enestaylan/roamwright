@@ -5,12 +5,12 @@ import { buildCanineAtOnce } from 'roamwright/rendering/animals/animal-canine-fi
 import { createFishFigure } from 'roamwright/rendering/animals/fish-figure.js';
 import { createScorpionFigure } from 'roamwright/rendering/animals/scorpion-figure.js';
 import { fishKind } from 'roamwright/geometry/animals/fish-kinds.js';
-import { swimFish } from 'roamwright/motion/fish-swim.js';
+import { swimFish } from 'roamwright/motion/animals/fish-swim.js';
 import { createToadFigure } from 'roamwright/rendering/animals/toad-figure.js';
 import { createLivestockCache } from 'roamwright/rendering/animals/farm-livestock.js';
-import { horsePose } from 'roamwright/motion/animal-bearing.js';
-import { caninePose } from 'roamwright/motion/animal-canine-bearing.js';
-import { GB as GeometryBuilder } from 'roamwright/geometry/builder.js';
+import { horsePose } from 'roamwright/motion/animals/animal-bearing.js';
+import { caninePose } from 'roamwright/motion/animals/animal-canine-bearing.js';
+import { GB as GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
 import { membrane } from 'roamwright/geometry/animals/membrane.js';
 
 import { lizardBody } from 'roamwright/geometry/animals/lizard-body.js';

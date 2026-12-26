@@ -15,7 +15,7 @@
  * @module
  */
 
-import { definePart } from '../assemble.js';
+import { definePart } from '../builder/assemble.js';
 import { jointOn } from './part-stuffs.js';
 import { DRIVES } from './vehicle-inside.js';
 import { VEHICLE_FACE } from './vehicle-mesh.js';

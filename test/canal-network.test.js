@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { mulberry32 } from '../math/numbers/random.js';
-import { GB } from '../geometry/builder.js';
+import { GB } from '../geometry/builder/builder.js';
 import { CANAL_NETWORK, canalFootprints, canalReachRuns, canalSampleAt, createCanalNetwork } from '../geometry/towns/canal-network.js';
 import { buildCanalStreetBridge } from '../geometry/towns/canal-structures.js';
 import { townFrame } from '../geometry/towns/land-town-ground.js';

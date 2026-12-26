@@ -17,8 +17,8 @@
  * @need a closed helm with a mesh over the eyes and a neck guard
  * @module
  */
-import { HEAD } from '../figure-bones.js';
-import { paint } from '../stuff.js';
+import { HEAD } from '../bodies/figure-bones.js';
+import { paint } from '../builder/stuff.js';
 import { loft } from './figure-sculpt.js';
 
 const FRONT = Math.PI / 2, // the way the face looks, as an angle round the head
@@ -47,11 +47,11 @@ function hung(point, angle, [height]) {
 /**
  * Builds it.
  *
- * @param {object} figure The figure being made.
+ * @param {object} figure The figure being made: its `body`, `lod`, and `HY`, how high its head stands.
  * @param {object} [options] Each of the rows below may be told in part; the rest of it stays.
- * @param {import('../stuff.js').Stuff} [options.metal] The plates: the figure's own metal if not said,
- * @param {import('../stuff.js').Stuff} [options.edge] the rim over the brow, where it is rubbed,
- * @param {import('../stuff.js').Stuff} [options.mesh] and what closes the slit.
+ * @param {import('../builder/stuff.js').Stuff} [options.metal] The plates: the figure's own metal if not said,
+ * @param {import('../builder/stuff.js').Stuff} [options.edge] the rim over the brow, where it is rubbed,
+ * @param {import('../builder/stuff.js').Stuff} [options.mesh] and what closes the slit.
  * @param {number} [options.shadow] How bright every other lame is beside its neighbours, so that they can be told apart.
  * @param {object} [options.rim] The rim over the brow: `band`, `flare` (how much wider its foot is) and `round` (how far it goes to either side, radians).
  * @param {object} [options.slit] The mesh: so many upright `bars`, so far `apart` and so `thick` (radians), and a `cross` bar.

@@ -7,10 +7,10 @@
  */
 
 import { clamp, lerp, sstep, TAU } from '../../math/numbers/scalar.js';
-import { defaultRockHash as defaultHash, rockSheet, rockSheetWork } from '../creased-sheet.js';
+import { defaultRockHash as defaultHash, rockSheet, rockSheetWork } from '../shapes/creased-sheet.js';
 import { atOnce } from '../../runtime/frames/in-steps.js';
-import { defaultValueNoise } from '../defaults.js';
-import { C as defaultColor, TRS as defaultTransform, defaultUnitShapes } from '../primitives.js';
+import { defaultValueNoise } from '../builder/defaults.js';
+import { C as defaultColor, TRS as defaultTransform, defaultUnitShapes } from '../builder/primitives.js';
 import { jointed } from './strata-rocks.js';
 
 /** Default weathered desert sandstone sRGB tones for bedded rock outcrops. */
@@ -56,7 +56,7 @@ export function outcropReach(seed, bearing, options = {}) {
 /**
  * Build the concave talus apron and scattered fallen blocks ringing the foot of an outcrop.
  *
- * @param {import('../builder.js').GB} builder - Destination geometry builder.
+ * @param {import('../builder/builder.js').GB} builder - Destination geometry builder.
  * @param {(x: number, z: number) => number} ground - World ground elevation sampler `(x, z) => y` in metres.
  * @param {object} spec - Outcrop specification (`x`, `z`, optional `dust` and `tones`).
  * @param {object} options
@@ -133,7 +133,7 @@ export function buildTalusApron(builder, ground, spec, { foot, height, key, gap,
  * rounded dusty cap, vertical varnish streaks, optional carved recess `gap(angle, up)`, and an
  * optional talus apron with fallen blocks.
  *
- * @param {import('../builder.js').GB} builder - Destination geometry builder.
+ * @param {import('../builder/builder.js').GB} builder - Destination geometry builder.
  * @param {(x: number, z: number) => number} ground - World ground elevation sampler `(x, z) => y` in metres.
  * @param {object} spec
  * @param {number} spec.x - Outcrop centre world X in metres.

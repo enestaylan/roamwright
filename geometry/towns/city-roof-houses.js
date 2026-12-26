@@ -4,9 +4,9 @@
  * @module
  */
 
-import { SIDE, SURFACE } from '../city-surface.js';
+import { SIDE, SURFACE } from '../builder/city-surface.js';
 import { LEVEL } from './city-window.js';
-import { C } from '../primitives.js';
+import { C } from '../builder/primitives.js';
 
 const STEEL = C(0x8f9494),
   DARK = [0.02, 0.021, 0.022],

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { BICYCLE_AT } from '../geometry/vehicles/rider-on-bicycle.js';
-import { outlineDistance } from '../geometry/panel-outlines.js';
+import { outlineDistance } from '../geometry/meshes/panel-outlines.js';
 import { SEATED_LOOKS, seatPerson } from '../geometry/people/seated-person.js';
 import { buildVehicle, shapeOf } from '../geometry/vehicles/vehicle-build.js';
 import { VEHICLE_KINDS, VEHICLE_PAINTS, drivenKinds } from '../geometry/vehicles/vehicle-kinds.js';

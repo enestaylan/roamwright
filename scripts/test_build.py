@@ -6,20 +6,30 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from build import imported, load_manifest, minify_glsl, tighten, updated
+from build import imported, load_manifest, minify_glsl, tighten, updated, write_page
 
 
 class BuildScriptTest(unittest.TestCase):
     def test_manifest_yaml_preserves_section_lists(self):
         with tempfile.TemporaryDirectory() as tmp:
             p = Path(tmp) / "manifest.yaml"
-            p.write_text(
-                "# comment\nstyles:\n  - styles/base.css\n  - styles/hud.css\nmarkup:\n  - markup/title.html\nentries:\n  - src/main.js\n"
-            )
+            p.write_text("# comment\npage:\n  - src/page.js\nlands:\n  - src/north.js\n  - src/south.js\nentries:\n  - src/main.js\n")
             self.assertEqual(
                 load_manifest(p),
-                {"styles": ["styles/base.css", "styles/hud.css"], "markup": ["markup/title.html"], "entries": ["src/main.js"]},
+                {"page": ["src/page.js"], "lands": ["src/north.js", "src/south.js"], "entries": ["src/main.js"]},
             )
+
+    def test_the_page_is_what_the_worlds_module_writes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            module = Path(tmp) / "page.mjs"
+            module.write_text("export default { html: '<p>Haven</p>', css: 'p { color: red; }' };\n")
+            self.assertEqual(write_page("page.mjs", root=tmp), ("<p>Haven</p>", "p { color: red; }"))
+            module.write_text("export default { html: '<p>Haven</p>' };\n")
+            with self.assertRaisesRegex(SystemExit, "it needs html and css"):
+                write_page("page.mjs", root=tmp)
+            module.write_text("throw new Error('no words');\n")
+            with self.assertRaisesRegex(SystemExit, "could not write the page"):
+                write_page("page.mjs", root=tmp)
 
     def test_directive_continues_into_library_source(self):
         (prefix,) = minify_glsl(["/* glsl */\n  #if ( NUM_RECT_AREA_LIGHTS > 0 )"])

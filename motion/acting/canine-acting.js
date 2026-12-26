@@ -4,7 +4,7 @@
  *
  * ```js
  * import { createCanineActing } from 'roamwright/motion/acting/canine-acting.js';
- * import { createFigurePose } from 'roamwright/motion/figure-pose.js';
+ * import { createFigurePose } from 'roamwright/motion/people/figure-pose.js';
  *
  * const { poseActor } = createFigurePose({ creatures: { wolf: createCanineActing({ ground: (x, z) => 0 }) } });
  * ```
@@ -13,9 +13,9 @@
  * @need a dog, a wolf or a great cat of my own that acts in a film
  * @module
  */
-import { caninePose } from '../animal-canine-bearing.js';
-import { LIE } from '../figure-pose-table.js';
-import { layOnSide } from '../figure-rest.js';
+import { caninePose } from '../animals/animal-canine-bearing.js';
+import { POSE_LIE } from '../bodies/figure-pose-table.js';
+import { layOnSide } from '../people/figure-rest.js';
 
 /**
  * How such animals bear themselves in a cast, in the shape `createFigurePose` takes of a kind of creature.
@@ -30,5 +30,5 @@ export const createCanineActing = ({ ground, flees = 7 }) => ({
   bearing(a, w, dt, t, watch) {
     w.bob = caninePose(a, dt, t, w.blow, ground, watch);
   },
-  place: (a, w, group) => layOnSide(a, w, group, a.cur[LIE]),
+  place: (a, w, group) => layOnSide(a, w, group, a.cur[POSE_LIE]),
 });

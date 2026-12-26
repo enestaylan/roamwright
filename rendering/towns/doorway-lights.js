@@ -50,7 +50,7 @@ export const DOORWAY_LOOK = Object.freeze({
  * @param {(id: string) => boolean} options.isBuilt
  * @param {() => object} options.getSpace The space the visitor is in.
  * @param {{ add: Function }} options.root What holds the lights of a space with no group of its own.
- * @param {Map<string, number[]>} options.outlines Each building's outline by its place's id (`geometry/outline-segments.js`),
+ * @param {Map<string, number[]>} options.outlines Each building's outline by its place's id (`geometry/meshes/outline-segments.js`),
  *   and `options.shines` those whose walls glow.
  * @param {Map<string, number[]>} options.shines
  * @param {Record<string, object | object[] | string>} [options.bodies] By place, the building behind its doorway where that is

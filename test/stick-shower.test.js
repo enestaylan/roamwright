@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { stickShower } from '../geometry/stick-shower.js';
+import { stickShower } from '../geometry/props/stick-shower.js';
 import { mulberry32 } from '../math/numbers/random.js';
 
 const GREY = [0.4, 0.4, 0.4],
