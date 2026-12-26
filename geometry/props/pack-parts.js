@@ -111,7 +111,7 @@ export const marchPack = definePart(
           }
         }
       }
-      writeShared(builder, corners, triangles.toReversed(), lid);
+      writeShared(builder, corners, triangles, lid);
       for (const side of POUCHES[own.pouches] ?? [])
         bag(builder, [side * wide * 0.52, high * 0.12, 0.02], [wide * 0.3, high * 0.42, deep * 0.6], SAGS, made, hide);
       if (!straps) return;

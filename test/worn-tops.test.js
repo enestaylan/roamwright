@@ -115,5 +115,5 @@ test('the same ground wears the same way twice, and wrong grids are refused', ()
   assert.deepEqual(one, two);
   assert.throws(() => wearTops(one, WIDTH + 1, all(), { spacing: SPACING, falls: FALLS, cap: CAP }), /square width/);
   assert.throws(() => wearTops(one, WIDTH, all(), { spacing: 0, falls: FALLS, cap: CAP }), /spacing/);
-  assert.throws(() => wearTops(one, WIDTH, all(), { spacing: SPACING, falls: FALLS }), /cap/);
+  assert.throws(() => wearTops(one, WIDTH, all(), { spacing: SPACING, falls: FALLS, cap: null }), /cap/);
 });
