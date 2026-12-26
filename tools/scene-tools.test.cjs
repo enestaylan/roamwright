@@ -2,7 +2,7 @@
 // whether an arrival faces its marker, and how the source of an older commit is laid out.
 'use strict';
 const assert = require('node:assert/strict');
-const { execFileSync } = require('node:child_process');
+const { execFileSync, spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -11,6 +11,8 @@ const { createAuditPlanner } = require('./scene-audit-plan.cjs');
 const { phoneScript } = require('./scene-held.cjs');
 const { parseSceneViews } = require('./scene-look.cjs');
 const { diff, parseSceneSeekArgs } = require('./scene-seek.cjs');
+
+const hasGit = spawnSync('git', ['--version']).status === 0; // a copy sent to another machine is made without it
 
 function folderWith(t, files) {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'scene-tools-')));
@@ -113,8 +115,8 @@ test('an arrival is kept as it is judged: framed, turned away, or before no mark
   assert.deepEqual(boxes.map(([from, to]) => to - from), [100, 100, 100, 30]); // prettier-ignore
 });
 
-test('the source of an older commit has what was there then, and nothing that came since', async t => {
-  const { reachesAny, sideBySide, sinceCommit, sourceAt, virtualSourceAt } = await import('./tree-at-commit.mjs'),
+test('the source of an older commit has what was there then, and nothing that came since', { skip: !hasGit && 'no git here' }, async t => {
+  const { sinceCommit, sourceAt, virtualSourceAt } = await import('./tree-at-commit.mjs'),
     tree = folderWith(t, { 'src/kept.js': 'kept', 'src/told.js': 'before', 'src/gone.js': 'gone' }),
     git = (...args) => execFileSync('git', ['-C', tree, '-c', 'user.name=Test', '-c', 'user.email=test@example.com', ...args], { encoding: 'utf8' }).trim(); // prettier-ignore
   git('init', '-q');
@@ -140,7 +142,11 @@ test('the source of an older commit has what was there then, and nothing that ca
     assert.deepEqual([...overrides].map(([file, text]) => [file, text && String(text)]), [['new.js', null], ['gone.js', 'gone'], ['told.js', 'before']]); // prettier-ignore
     return root;
   });
-  const importers = new Map([['a', ['b']], ['b', ['c', 'a']]]); // prettier-ignore
+});
+
+test('what a module reaches is followed through its importers, and jobs run no more at once than they are allowed', async () => {
+  const { reachesAny, sideBySide } = await import('./tree-at-commit.mjs'),
+    importers = new Map([['a', ['b']], ['b', ['c', 'a']]]); // prettier-ignore
   assert.deepEqual([reachesAny(['a'], importers, new Set(['c'])), reachesAny(['c'], importers, new Set(['a']))], [true, false]);
   let running = 0,
     most = 0;

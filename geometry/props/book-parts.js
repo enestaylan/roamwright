@@ -192,9 +192,11 @@ export const openBook = definePart(
     leather: [LEATHERS[0]],
     paper: [PAPER],
     ink: [0x2a221a],
+    gilt: [null], // the outer edge of its pages, where that is gilded
+    corners: [null], // the metal its cover's corners are bound with, where they are
   },
   (into, own) => {
-    const { wide, long, thick, lines, leather, paper, ink, detail, seed } = own,
+    const { wide, long, thick, lines, leather, paper, ink, gilt, corners, detail, seed } = own,
       half = wide / 2,
       cover = 0.005,
       chance = mulberry32(seed),
@@ -210,6 +212,15 @@ export const openBook = definePart(
           C(leather),
         );
         pageBank(builder, side * half, long, page, detail ? 3 : 8, C(paper));
+        // a plate `size` metres wide and as high as `high`, its middle at x, from one z to another
+        const plate = (x, low, high, size, from, to, color) =>
+          timber(builder, [side * x, (low + high) / 2, from], [side * x, (low + high) / 2, to], { wide: size, thick: high - low, across: [1, 0, 0], step: 1, end: 1 }, C(color)); // prettier-ignore
+        if (gilt !== null) plate(half, cover, page(1) - 0.001, 0.002, -long / 2 + 0.001, long / 2 - 0.001, gilt);
+        if (corners !== null)
+          for (const end of [-1, 1]) {
+            const [near, far] = [(end * long) / 2 - end * 0.018, (end * long) / 2 + end * 0.009];
+            plate(half * 1.03 - 0.01, -0.0015, cover + 0.0025, 0.027, Math.min(near, far), Math.max(near, far), corners);
+          }
         const written = (from, to, z) => {
           const across = share => [side * half * share, page(share) + 0.0004, z],
             line = { wide: 0.004, thick: 0.0006, ease: 0, step: 1 };
