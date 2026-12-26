@@ -354,6 +354,18 @@ import { attachWorker } from 'roamwright/runtime/workers/worker.js';
 attachWorker({ port: self, jobs: { double: ({ value }) => value * 2 } });
 ```
 
+## Arrays that never stand twice in memory
+
+`roomier` of `math/numbers/array-room.js`. Typed arrays that grow and end without waiting for the collector. An array that outgrew its room, or whose work is over, stays in memory until the browser next collects, and a browser counts such arrays late: a builder that doubles its room holds two and three times what it needs, and a phone ends a page for it. These hand the memory back at once.
+
+```js
+import { letGo, roomier } from 'roamwright/math/numbers/array-room.js';
+
+let heights = new Float32Array(1024);
+heights = roomier(heights, 4096); // the numbers carried over; the old array is empty now
+letGo(heights);
+```
+
 ## Awnings, tents and sails that show their weave and let the sun through
 
 `createClothMaterial` of `rendering/materials/cloth-material.js`. Woven architectural cloth material (awnings, tents, sails, banners) with triplanar weave and crumple relief, distance-faded normal perturbation, backlit translucency, and optional street-lamp bounce at night.

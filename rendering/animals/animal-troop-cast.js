@@ -8,12 +8,13 @@
 
 import { NO_ANIMAL_OPTIONS } from '../../geometry/animals/animal-options.js';
 import { cattleWork } from './animal-cattle-figure.js';
-import { packPose, skinArrays, weldOf } from './animal-herd-cast.js';
-import { strideFrames } from '../../motion/animals/animal-bearing.js';
+import { packPose, skinArrays, weldedPose, weldOf } from './animal-herd-cast.js';
+import { castBeast, strideFrames } from '../../motion/animals/animal-bearing.js';
 import { packPoseTable } from '../../motion/bodies/pose-table.js';
 import { horseWork } from '../../geometry/animals/animal-horse-body.js';
 import { horseBuild } from '../../geometry/animals/horse-breeds.js';
 import { rigHorse } from './animal-horse-figure.js';
+import { letGo } from '../../math/numbers/array-room.js';
 import { atOnce } from '../../runtime/frames/in-steps.js';
 
 const SADDLE_CLOTH = 0x5a3a2e, // a brown cloth, unless the world gives its troops their own (`troop` of animal-options.js)
@@ -51,26 +52,34 @@ function* troopWork({ beast, q: quality, paces, pull = 0 }, options = NO_ANIMAL_
       : yield* cattleWork(beast, [quality, quality], options);
   horse.graze = 0;
   horse.rig.seed = POSE_SEED;
-  const stood = yield* strideFrames(horse, 0, 1),
-    weld = weldOf(horse.far), // the skin's repeated points drawn once (animal-herd-cast.js)
-    stand = packPose(stood.frames[0], weld),
+  const weld = weldOf(horse.far), // the skin's repeated points drawn once (animal-herd-cast.js), and each pose welded as it is cast
+    cast = beastNow => {
+      const pose = castBeast(beastNow),
+        { position, normal } = pose.attributes;
+      if (!weld) return pose;
+      const lighter = weldedPose(pose, weld);
+      letGo(position.array, normal.array);
+      return lighter;
+    },
+    stood = yield* strideFrames(horse, 0, 1, { cast }),
+    stand = packPose(stood.frames[0]),
     poses = [stand],
     rises = [stood.rises[0]],
     pitches = [0],
     rows = [];
   if (beast === 'horse') {
-    poses.push(packPose((yield* strideFrames(horse, 0, 1, { down: true })).frames[0], weld));
+    poses.push(packPose((yield* strideFrames(horse, 0, 1, { down: true, cast })).frames[0]));
     rises.push(0);
     pitches.push(0);
   }
   horse.pull = pull;
   for (const [speed, moments] of paces) {
     horse.rig.seed = POSE_SEED;
-    const { frames, stride, ...backs } = yield* strideFrames(horse, speed, moments, { round: true });
+    const { frames, stride, ...backs } = yield* strideFrames(horse, speed, moments, { cast, round: true });
     rows.push({ first: poses.length, count: moments, stride });
     rises.push(...backs.rises);
     pitches.push(...backs.pitches);
-    for (const frame of frames) poses.push(packPose(frame, weld));
+    for (const frame of frames) poses.push(packPose(frame));
   }
   return {
     ...skinArrays(horse, horse.far, weld),

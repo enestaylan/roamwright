@@ -6,6 +6,7 @@
  * @module
  */
 
+import { roomier } from '../../math/numbers/array-room.js';
 import { sphereOf } from '../meshes/geometry-view.js';
 
 /** What a face can be made of, as the number its corners carry; `rendering/towns/city-material.js` draws each. */
@@ -59,11 +60,6 @@ export function skyShare({ gap, rise }, height) {
   return over <= 0 ? 1 : 1 - over / Math.hypot(over, gap);
 }
 
-const grown = (array, room) => {
-  const roomier = new array.constructor(room);
-  roomier.set(array);
-  return roomier;
-};
 const share = value => Math.max(0, Math.min(255, Math.round(value * 255)));
 
 /**
@@ -128,11 +124,11 @@ export class CityFaces {
   claim() {
     if ((this.faces + 1) * CORNERS * 3 > this.position.length) {
       const room = this.faces * 2 * CORNERS;
-      this.position = grown(this.position, room * 3);
-      this.normal = grown(this.normal, room * 4);
-      this.paint = grown(this.paint, room * 4);
-      this.along = grown(this.along, room * 2);
-      this.kind = grown(this.kind, room * 4);
+      this.position = roomier(this.position, room * 3);
+      this.normal = roomier(this.normal, room * 4);
+      this.paint = roomier(this.paint, room * 4);
+      this.along = roomier(this.along, room * 2);
+      this.kind = roomier(this.kind, room * 4);
     }
     return this.faces++ * CORNERS;
   }
