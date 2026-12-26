@@ -105,7 +105,8 @@ function createFigureArms({ gestureOf, letGo = () => null, seat, blade, flier = 
     work.twist += act[TWIST];
   }
   const BLOW_FELT = 0.002; // a blow weighing less than this is over
-  // A blow, a parry or a stagger from the combat layer (a fight's, as the actor's `fx_`) shapes the body while it lasts.
+  // A blow, a parry or a stagger from the combat layer (a fight's, as the actor's `fx_`) shapes the body while it lasts, out of
+  // the turn, the lean and the reach the body has already: a light one takes little of them, or the hands would start in one frame.
   function blowArms(a, w, strike) {
     const blow = (w.blow = a.fx_ && a.fx_.w > BLOW_FELT ? a.fx_ : strike);
     if (!blow) return;
@@ -114,8 +115,8 @@ function createFigureArms({ gestureOf, letGo = () => null, seat, blade, flier = 
     w.armL = lerp(w.armL, blow.la, left);
     w.outR = lerp(w.outR, blow.outR, blow.w);
     w.outL = lerp(w.outL, blow.outL, left);
-    w.twist = blow.tw * blow.w;
-    w.lean = blow.lean * blow.w;
+    w.twist = lerp(w.twist, blow.tw, blow.w);
+    w.lean = lerp(w.lean, blow.lean, blow.w);
   }
   const CARRYING_SWING = 0.12, // how much of their swing arms keep that carry a load and that hold something at rest
     RESTING_SWING = 0.12,
