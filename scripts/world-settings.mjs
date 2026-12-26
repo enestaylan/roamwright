@@ -20,6 +20,7 @@
  * split: # folders whose own folders get a row each in the table of the shape
  * lists: # where what is still to mend is kept, by the check (checks/<check>.yaml)
  *   code: scripts/code-counts.yaml
+ * tools: tools/tool.cjs # the driver and the values of its own that the ready tools take (`npx roamwright tool`, run-tool.cjs)
  * build:
  *   site: site # the folder that `roamwright build` fills
  *   opening: opening.html # the markup that says a page opens, or false for none
@@ -39,7 +40,7 @@ const { parseYaml } = createRequire(import.meta.url)('../tools/yaml.cjs');
 
 /** The file at a world's root that says what is otherwise than found. */
 export const SETTINGS_FILE = 'roamwright.yaml';
-const KNOWN = ['code', 'data', 'layers', 'names', 'source', 'generic', 'readable', 'shapeCalls', 'split', 'lists', 'build'];
+const KNOWN = ['code', 'data', 'layers', 'names', 'source', 'generic', 'readable', 'shapeCalls', 'split', 'lists', 'tools', 'build'];
 const BESIDE = new Set(['node_modules', 'scripts', 'tools', 'test', 'tests', 'docs', 'checks']); // folders that are no part of a world
 const MAKES = /^(?:Function|Class)Declaration$|^(?:Function|ArrowFunction)Expression$/;
 
@@ -86,7 +87,7 @@ function dataAt(root, code) {
  *
  * @param {string} root The world's folder.
  * @returns {{ root: string, code: string[], data: string[], layers: string[], names: () => Set<string>, source: ?RegExp, generic: string[], readable: string[],
- *   shapeCalls: string[], split: string[], lists: Record<string, string>, build: { site: string, opening?: string | false, ahead?: string, revisions?: string } }} The fields of the file
+ *   shapeCalls: string[], split: string[], lists: Record<string, string>, tools: ?string, build: { site: string, opening?: string | false, ahead?: string, revisions?: string } }} The fields of the file
  *   above; `names` gathers those of the data too, when it is called.
  * @throws {Error} For a field there is not, with those there are.
  */
@@ -114,6 +115,7 @@ export function worldSettings(root) {
     shapeCalls: listOf(said.shapeCalls),
     split: listOf(said.split),
     lists: { ...Object.fromEntries(['levels', 'code', 'shape', 'readable'].map(check => [check, `checks/${check}.yaml`])), ...said.lists },
+    tools: said.tools ?? null,
     build,
   };
 }

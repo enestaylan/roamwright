@@ -7,10 +7,13 @@
  * - `npx roamwright serve [port] [folder]` serves it.
  * - `npx roamwright check` holds it to being a thin world (`check-world.mjs`).
  * - `npx roamwright build` makes the page to publish (`build-world.mjs`).
+ * - `npx roamwright tool [name] [words ...]` runs a ready tool on the served page: a still, a sweep of hours, what a frame costs. Without a name it
+ *   lists them all (`tools/tool-table.cjs`).
  * @module
  */
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
+import { createRequire } from 'node:module';
 import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, writeFileSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -77,6 +80,15 @@ async function serve(given) {
   return status ?? 0;
 }
 
+// `runTool` ends the process by itself, with the tool's own status
+async function tool(given) {
+  const { worldSettings } = await import('./world-settings.mjs'),
+    require = createRequire(import.meta.url),
+    { tools } = worldSettings(process.cwd());
+  await require('../tools/run-tool.cjs').runTool(tools ? require(resolve(tools)) : {}, given);
+  return process.exitCode;
+}
+
 const COMMANDS = {
   new([folder]) {
     const files = layWorld(folder);
@@ -89,6 +101,7 @@ const COMMANDS = {
   serve,
   check: async given => (await import('./check-world.mjs')).checkWorld(process.cwd(), given),
   build: async given => (await import('./build-world.mjs')).buildWorld(process.cwd(), given),
+  tool,
 };
 
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
