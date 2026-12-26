@@ -47,7 +47,7 @@ export function buildTool(into, tool, options, { stuffs, list } = {}) {
  * Builds what a tool is put into, where the tool itself would stand, and gives back how far along it the mouth and the point are.
  *
  * @param {object} into The builder.
- * @param {import('./blade-kind.js').ToolKind} tool Its row, with a `sheath`.
+ * @param {import('./blade-kind.js').ToolKind} tool Its row, with a `sheath`; how long and wide its blade is comes from its `recipe`.
  * @param {object} [options] `at`, `bone`, `detail` and the stuffs' colours; those its part does not take are left aside.
  * @returns {{ mouth: number, tip: number }} Metres from the middle of the grip.
  */

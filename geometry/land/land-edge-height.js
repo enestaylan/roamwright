@@ -8,7 +8,9 @@
 
 /**
  * The square of a grid a place lies in.
- * @param {import('./land-edge.js').LandEdgeGrid} grid - {@link geometry/land/land-edge!landEdgeGrid landEdgeGrid}'s.
+ * @param {import('./land-edge.js').LandEdgeGrid} grid - {@link geometry/land/land-edge!landEdgeGrid landEdgeGrid}'s. Of it are read where its
+ *   sheet begins (`x0`, `z0`), how far it goes on past that (`reach`), its finest squares' size in metres (`fine`), how many of those a coarse square
+ *   holds along a side (`unit`), how many coarse squares it has along one (`side`), and which a square is cut into or stands for (`quarters`, `cell`).
  * @param {number} x
  * @param {number} z
  * @returns {number} Its number in `within` and `begins`; -1 off the grid.
