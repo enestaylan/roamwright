@@ -1,7 +1,13 @@
 /**
  * What colours a bare hide: noise in three dimensions, a blend of two linear colours, and marks laid over it.
  *
+ * ```js
+ * const [dark, pale] = [[0.05, 0.04, 0.03], [0.2, 0.16, 0.12]];
+ * blend(dark, pale, mottle(0.1 * 9, 0.4 * 9, 0.2 * 9)); // the colour at a place of the hide: marks a ninth of a metre across
+ * ```
+ *
  * @level matter
+ * @need the mottled colour of a bare hide
  * @module
  */
 

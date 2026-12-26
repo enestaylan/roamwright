@@ -3,7 +3,16 @@
  * far off, plain houses nearer, and near the viewer its houses built in detail a block at a time. The nearest tiles are asked for first,
  * and each comes to stand over as many frames as it needs.
  *
+ * ```js
+ * const heights = { values: Array.from({ length: 256 }, (_, k) => 30 - 2.2 * Math.floor(k / 16)), columns: 16, rows: 16, x0: -300, z0: -300, spacing: 40 };
+ * const footprints = [{ outline: [[0, 0], [9, 0], [9, 7], [0, 7]], height: 6 }];
+ * const place = await openMapPlace({ data: { heights, footprints }, seed: 7 });
+ * const town = standPlaceTown(place, { parent: scene, camera, stream: { PieceBatch: createPieceBatch({ renderer, camera }) } });
+ * town.update(); // each frame
+ * ```
+ *
  * @level place
+ * @need the houses of a place from its map, stood where the viewer goes
  * @module
  */
 

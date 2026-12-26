@@ -4,7 +4,13 @@
  * builder, is an emitter of the room's baked light (`R.lamps`), and is handed to the world as a light site (`addSite`, in the shape
  * `createFlameSources` reads), so the world can give the nearest of them a real light.
  *
+ * ```js
+ * const room = startRoom('vault', { x: 0, z: 0 });
+ * lightReaching(room, [0, 3.2, 0], { far: 4, light: 0.5 }); // as through a rift: half a lit room's light four metres off
+ * ```
+ *
  * @level place
+ * @need candles, lamps and torches in a room, and light from nowhere to be seen
  * @module
  */
 import { dim } from '../../math/numbers/color.js';

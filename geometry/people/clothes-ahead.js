@@ -3,7 +3,13 @@
  * somebody who wears them is first made: the bodies' meshes and all the garments seen far off by the sex they are cut for, and each
  * garment seen near by itself (garment-data.js reads them).
  *
+ * ```js
+ * const parts = clothesAhead(DEFAULT_CROWD_LOOKS); // when the world is built: what makes each part, by its name
+ * const fetchClothes = createClothesFetch(async () => parts); // in a worker, for `crowdJobs({ fetches: [fetchClothes] })`
+ * ```
+ *
  * @level whole
+ * @need the clothes of a world's people hung when it is built, not when they are first seen
  * @module
  */
 import { netAhead, netName } from './body-net.js';

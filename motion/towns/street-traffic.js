@@ -3,7 +3,14 @@
  * lights, for people on a crossing and where another street goes first, and enters a junction only when it can leave it again. Trams and
  * buses go their rounds and wait at stops. The same seed and the same steps give the same traffic.
  *
+ * ```js
+ * const { plan } = planQuarter({ seed: 7 });
+ * const traffic = createStreetTraffic({ net: streetLanes(plan), signals: createSignals(plan), count: 40, seed: 7 });
+ * traffic.update(1 / 60, seconds); // each frame
+ * ```
+ *
  * @level place
+ * @need cars that drive about a town, keep their distance and stop at the lights
  * @module
  */
 

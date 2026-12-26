@@ -2,7 +2,12 @@
  * A tower of the first age of tall houses for a town of today: it steps back as it rises, ribs of stone run up between its windows from
  * the street to each step, and a crown of smaller steps carries a mast. A maker for `planQuarter({ landmarks })`. Worker-safe.
  *
+ * ```js
+ * const { walls, glass } = buildSteppedTower({ x: 0, z: 0, size: [38, 34], height: 180 }); // or a maker for `planQuarter({ landmarks })`
+ * ```
+ *
  * @level whole
+ * @need a stepped tower with a mast in a town of today
  * @module
  */
 

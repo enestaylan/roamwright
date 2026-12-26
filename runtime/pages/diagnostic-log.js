@@ -2,7 +2,14 @@
  * A log a visitor can send in: what went wrong and when, kept in the browser between visits and never longer than a set number of
  * lines.
  *
+ * ```js
+ * const { noteLog, readLog } = createDiagnosticLog({ storageKey: 'my-world-log' });
+ * noteLog('warn', 'the light was slow to come');
+ * readLog('warn'); // from this visit and those before
+ * ```
+ *
  * @level page
+ * @need a log a visitor can send in when something went wrong
  * @module
  */
 

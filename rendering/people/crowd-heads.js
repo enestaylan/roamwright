@@ -6,7 +6,16 @@
  * (`order`), sent to the card one a frame, come in grain by grain while the plain head is drawn in under them (crowd-heads-shader.js),
  * and are let go when others need the room.
  *
+ * ```js
+ * const heads = createCrowdHeads({
+ *   scene,
+ *   createMaterials: () => ({ flesh: material, hair: material }), // those of a person
+ *   order: async () => null, // has a head made of a look: a worker's `crowdJobs` do it
+ * });
+ * ```
+ *
  * @level place
+ * @need a real face on whoever of a crowd stands near
  * @module
  */
 

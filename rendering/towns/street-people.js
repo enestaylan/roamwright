@@ -2,7 +2,17 @@
  * The people of a town of today as one crowd: their looks (geometry/people/crowd-today.js), made on workers, the materials they are drawn with
  * under the town's lamps, and for the few nearest the eye a head of their own (crowd-heads.js).
  *
+ * ```js
+ * // `pool` are workers that do `todayJobs()`; `paintStreetPeople(pool)` had them paint skin and cloth
+ * const { addCrowd, build } = createStreetPeople({
+ *   ...{ uniforms: cityUniforms(), pool, city: 'american', scene, camera, renderer, groundAt, spaceKit: spaces },
+ *   ...{ getTime: () => seconds, getFrame: () => frame, getLightDir: () => direction },
+ * });
+ * // `addCrowd(people, { x, z, range })` for each crowd, then `build()`
+ * ```
+ *
  * @level place
+ * @need a crowd of today's people, in the clothes of their city
  * @module
  */
 

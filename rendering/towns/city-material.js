@@ -3,7 +3,15 @@
  * road, which lies over it. Bricks, joints, patches, stains and puddles are worked out by the pixel in metres, so nothing repeats and
  * nothing is loaded. The faces come from `CityFaces` (`geometry/builder/city-surface.js`).
  *
+ * ```js
+ * const uniforms = cityUniforms(),
+ *   walls = createCityMaterial(uniforms),
+ *   markings = createCityMaterial(uniforms, { over: true }); // paint, which lies over the road
+ * uniforms.uWet.value = 1; // it has rained
+ * ```
+ *
  * @level matter
+ * @need brick, stone, paint and asphalt for a town of today, wet or dry
  * @module
  */
 

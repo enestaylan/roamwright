@@ -2,7 +2,12 @@
  * A great domed hall for a town of today: a square of tall windows, half domes leaning on it from four sides, a ring of small windows
  * under the great dome, and four slender towers with galleries. A maker for `planQuarter({ landmarks })`. Worker-safe.
  *
+ * ```js
+ * const { walls, glass } = buildDomedHall({ x: 0, z: 0, size: [60, 50], height: 42 }); // or a maker for `planQuarter({ landmarks })`
+ * ```
+ *
  * @level whole
+ * @need a great domed hall in a town of today
  * @module
  */
 

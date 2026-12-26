@@ -2,7 +2,13 @@
  * Lamp light on walls, as geometry: each spot a fan of triangles on a wall's face, brightest at the lamp and none at its edge, in
  * rings that fall off fast and then slowly. Drawn added to what is there (`createLampWashMaterial`). Worker-safe.
  *
+ * ```js
+ * const spots = [0, 2, 0, 1, 0, 3, 1, 0.5, 1]; // a lamp two metres up a wall that faces +x, its light three metres wide
+ * lampWashArrays(spots, [1, 0.5, 0.25]);
+ * ```
+ *
  * @level matter
+ * @need lamp light on walls as geometry
  * @module
  */
 

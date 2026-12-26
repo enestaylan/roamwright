@@ -4,7 +4,14 @@
  * laid out what bars a walker's way and what its baked light is worked out from (windows, lamps and the boxes that block
  * light). The surfaces, the openings, the lights and the furniture of `createRoomKit` all build into such a room.
  *
+ * ```js
+ * const room = startRoom('cell', { x: 20, z: 5 });
+ * put(room.B.wood, room, 1.2, 0, 0.4, 0.5, 0.45, 0.5, [0.14, 0.07, 0.03]); // a stool half a metre wide, by the room's own metres
+ * bar(room, 1.2, 0.4, 0.25, 0.25); // which nobody walks through
+ * ```
+ *
  * @level part
+ * @need a thing of my own set in a room, against its wall or in its way
  * @module
  */
 

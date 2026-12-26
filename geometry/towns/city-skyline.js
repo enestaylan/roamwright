@@ -1,7 +1,14 @@
 /**
  * What stands round a quarter of a town of today: where the quarter ends, and the houses beyond it and over its river. Worker-safe.
  *
+ * ```js
+ * const quarter = planQuarter({ seed: 7 }),
+ *   bounds = quarterBounds(quarter.plan);
+ * const beyond = skylineHouses({ seed: 7, bounds }); // for `createCityQuarterView`
+ * ```
+ *
  * @level place
+ * @need the rest of a town of today, seen round its quarter and over its river
  * @module
  */
 

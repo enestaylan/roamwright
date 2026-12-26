@@ -1,7 +1,21 @@
 /**
  * The river of a town of today: its water with the sky and the town mirrored in it, and the walls and the ground on both its banks.
  *
+ * ```js
+ * const uniforms = cityUniforms(),
+ *   river = createCityRiver({
+ *     renderer,
+ *     scene,
+ *     camera,
+ *     group: scene,
+ *     material: createCityMaterial(uniforms),
+ *     bounds: quarterBounds(planQuarter({ seed: 7 }).plan),
+ *   });
+ * river.draw(seconds, 0); // each frame, with the frame's number
+ * ```
+ *
  * @level world
+ * @need the river of a town of today, with the town mirrored in it
  * @module
  */
 

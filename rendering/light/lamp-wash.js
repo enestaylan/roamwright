@@ -2,7 +2,14 @@
  * Lamp light on walls, drawn: the fans of `lampWashArrays` added to what is drawn there, so they brighten the stone round each lamp,
  * and only by night.
  *
+ * ```js
+ * const wash = createLampWashMaterial({ night: { value: 1 } }), // one for all of them
+ *   spots = [0, 2, 0, 1, 0, 3, 1, 0.5, 1]; // a lamp two metres up a wall that faces +x
+ * scene.add(lampWashMesh(lampWashArrays(spots, [1, 0.5, 0.25]), wash));
+ * ```
+ *
  * @level part
+ * @need the light of lamps on a town's walls by night
  * @module
  */
 

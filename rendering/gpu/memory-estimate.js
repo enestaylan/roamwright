@@ -1,7 +1,12 @@
 /**
  * Reckons what a page holds in memory, on the page and on the graphics card, for a report from a phone that cannot be looked into.
  *
+ * ```js
+ * const { meshes, textures, targets } = estimateMemory(scene); // bytes, in idle time
+ * ```
+ *
  * @level page
+ * @need how much memory a page holds, on it and on the graphics card
  * @module
  */
 

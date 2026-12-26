@@ -3,7 +3,23 @@
  * within ring (`SWARD_RINGS`), in each of which the caller's `place` stands a plant or none. The cells are filled and culled a
  * tile at a time, so that what is behind the eye costs nothing, and all the tiles of a patch are one draw (`plant-batch.js`).
  *
+ * ```js
+ * const { tuftPatch } = createTuftPatch({
+ *   camera,
+ *   scene,
+ *   currentSpace: () => 'land',
+ *   density: () => 42,
+ *   plants: ['grass'],
+ *   plantGeometry: () => geometry,
+ *   batchMaterial: () => material,
+ *   hash: createHash(3),
+ * });
+ * const meadow = tuftPatch(() => 'land', groundAt, () => true); // a plant in every cell; the third says what stands where
+ * meadow.update(); // each frame
+ * ```
+ *
  * @level place
+ * @need grass and small plants, or a crop, thick about the walker
  * @module
  */
 import { SCATTER_TILES, createScatterTiles } from '../../geometry/land/scatter-tiles.js';

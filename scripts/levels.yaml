@@ -2,43 +2,6 @@
 # `inside` a module of the engine that a world takes though its folder's face does not name it and it says no @need, `past` one that another
 # folder takes so, `relayed` a name a module gives on that another makes. Never added to: `--lower` takes out what is gone.
 upward: []
-inside:
-  - geometry/animals/canine-ears.js
-  - geometry/maps/map-works.js
-  - geometry/props/furniture-parts.js
-  - geometry/props/props.js
-  - geometry/rooms/room-frame.js
-  - geometry/towns/camp-shelters.js
-  - geometry/towns/city-skyline.js
-  - geometry/towns/landmark-hall.js
-  - geometry/towns/landmark-tower.js
-  - geometry/towns/tram-line.js
-  - motion/ships/boat-sailing.js
-  - motion/towns/street-lanes.js
-  - motion/towns/street-rounds.js
-  - motion/towns/street-traffic.js
-  - rendering/animals/creature-herd-cast.js
-  - rendering/land/place-ground.js
-  - rendering/light/signal-lamps.js
-  - rendering/plants/plant-tuft-patch.js
-  - rendering/shadows/still-sun-shadow.js
-  - rendering/towns/city-ferry.js
-  - rendering/towns/city-glass.js
-  - rendering/towns/city-light.js
-  - rendering/towns/city-material.js
-  - rendering/towns/city-mesh.js
-  - rendering/towns/city-picture.js
-  - rendering/towns/city-quarter-view.js
-  - rendering/towns/city-river.js
-  - rendering/towns/city-wet-mirror.js
-  - rendering/towns/place-town.js
-  - rendering/towns/plain-houses.js
-  - rendering/towns/street-life.js
-  - rendering/towns/street-light-map.js
-  - rendering/towns/street-people.js
-  - rendering/towns/street-trees.js
-  - rendering/vehicles/street-beams.js
-  - rendering/vehicles/street-traffic-view.js
-  - rendering/vehicles/vehicle-fleet.js
+inside: []
 past: []
 relayed: []

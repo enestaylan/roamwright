@@ -1,7 +1,13 @@
 /**
  * The layers of a rock: how thick each is, how hard and of what colour.
  *
+ * ```js
+ * const { bedAt, bedProfile } = createBedProfile({ seed: 7, bedRange: [-20, 180], bandThickness: [16, 40] });
+ * bedProfile.hard[bedAt(40)]; // how hard the layer 40 m up is, 0 to 1
+ * ```
+ *
  * @level matter
+ * @need the layers of a rock, thick and thin, hard and soft
  * @module
  */
 

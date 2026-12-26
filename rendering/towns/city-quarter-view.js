@@ -3,7 +3,20 @@
  * the streets under them, all in a handful of draws. Houses are made as they are wanted, one at a time. One form passes into the next
  * pixel by pixel over a stretch of distance, so nobody who moves sees a house change.
  *
+ * ```js
+ * const uniforms = cityUniforms(),
+ *   view = createCityQuarterView({
+ *     Batch: createPieceBatch({ renderer, camera }),
+ *     group: scene,
+ *     quarter: planQuarter({ seed: 7 }),
+ *     uniforms,
+ *     glassUniforms: cityGlassUniforms(uniforms, null),
+ *   });
+ * view.update(camera.position); // each frame
+ * ```
+ *
  * @level place
+ * @need a quarter of a town of today drawn, near and far
  * @module
  */
 

@@ -2,7 +2,15 @@
  * The sun's shadow of a town that stands still with people and vehicles moving in it: the shadow of what stands is drawn once and
  * kept, and each frame only what moves is drawn over a copy of it.
  *
+ * ```js
+ * const sun = new THREE.DirectionalLight(),
+ *   shadows = createStillSunShadow(renderer, sun);
+ * shadows.moves(barrier); // told once of each thing that moves
+ * shadows.begin(); // each frame, before anything is drawn
+ * ```
+ *
  * @level world
+ * @need a sun's shadow drawn once for what stands, and each frame for what moves
  * @module
  */
 

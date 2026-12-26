@@ -3,7 +3,14 @@
  * all as see-through decals in the kit's `stain` builder. Each decal's vertex colour is not a colour: it carries (across, down,
  * pattern) for the material that draws the kit's stains. Worker-safe and stateless.
  *
+ * ```js
+ * const kit = createHouseKit({ shapes: createUnitShapes() }).kitNew();
+ * kitWear(kit, 3, 2); // where boots have passed: three metres by two
+ * kitTilled(kit, 1, 0.05, 6, 5, 1.2); // a bed of dug earth
+ * ```
+ *
  * @level matter
+ * @need stains, soot and wear on walls and before doors
  * @module
  */
 

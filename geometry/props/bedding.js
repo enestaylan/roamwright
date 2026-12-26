@@ -1,7 +1,13 @@
 /**
  * What lies on a bed: the mattress, a cover, pillows and a canopy.
  *
+ * ```js
+ * const linen = [0.7, 0.66, 0.58];
+ * bedLinen(into, 0, 0.55, 0, { width: 1.1, length: 1.9, tick: 0.16, cover: 1.4, drop: 0.2, linen, ticking: linen, coverTone: linen });
+ * ```
+ *
  * @level part
+ * @need a mattress, a cover and pillows on a bed
  * @module
  */
 

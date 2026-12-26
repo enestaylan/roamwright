@@ -1,7 +1,14 @@
 /**
  * An oak-like broadleaf about eight metres tall, near and far, and its arrays for a worker to hand over. Worker-safe.
  *
+ * ```js
+ * const { broadleaf } = createBroadleaf(),
+ *   { near, far } = broadleaf(1); // one of its forms, as parts
+ * partsGeometry(near);
+ * ```
+ *
  * @level whole
+ * @need an oak for woods and meadows, near and far
  * @module
  */
 

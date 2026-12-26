@@ -144,6 +144,18 @@ faces.walls.position; // plain arrays
 
 **Gives back:** Its faces; it has no panes. **Shown by:** [modern-town-landmarks.js](../../examples/modern-town-landmarks.js), [modern-town.js](../../examples/modern-town.js).
 
+## A great domed hall in a town of today
+
+`buildDomedHall` of `geometry/towns/landmark-hall.js`. A great domed hall for a town of today: a square of tall windows, half domes leaning on it from four sides, a ring of small windows under the great dome, and four slender towers with galleries. A maker for `planQuarter({ landmarks })`. Worker-safe.
+
+```js
+import { buildDomedHall } from 'roamwright/geometry/towns/landmark-hall.js';
+
+const { walls, glass } = buildDomedHall({ x: 0, z: 0, size: [60, 50], height: 42 }); // or a maker for `planQuarter({ landmarks })`
+```
+
+**Gives back:** Its faces, the panes apart, as `buildHouse` gives a house's. **Shown by:** [modern-town-landmarks.js](../../examples/modern-town-landmarks.js).
+
 ## A horn, an ear or a hoof by itself
 
 `beastPart` of `geometry/animals/breed-parts.js`. Parts of a four-legged beast to be had alone, cut from the beast itself: an ear, a horn, a hoof. Any breed's, or one's told by a world: a ram's horn to blow, a bull's horns over a door, a horse's hoof for a farrier. Each comes about the place where it was cut, in metres, the beast's nose to +z.
@@ -188,6 +200,16 @@ houses.genHouse(kit, { x: 0, y: 0, z: 0, w: 9, d: 7, h: 5.6, rot: 0, form: 'gabl
 ```
 
 **Gives back:** The kit's frame (`kitFrame`, `kitPush`, `kitPop`, `kitNew`, `kitAt`, `facePut`, `HOUSE_KEYS`, `KIT_KEYS`, `kitCounts`); `genHouse(kit, spec)`, builds one house into a kit; `buildInto(builder, name, { seed, parts, ...words })`, a kind made of parts into one builder, where it stands, for a prop that is drawn in one piece and one material, and gives back its joints: the words go to whichever parts take them, and `parts` says something of one by its name; `site(kit, spec)`, where parts are built by themselves (house-parts.js); `farShape(town, spec, place)`, tells a town's far version the blocks of a kind made of parts and gives their ids, null for any other house, and `farDome(spec)`, the blocks a domed hall is seen as from afar over its walls (`farHallDome`, roof-parts.js); `builtInForm(spec)`, the form whose far shape that has; `knowsForm(form)`, whether it is one of the kit's or of the kinds told by now; `footprint(spec)`, how `wide`, `deep` and `high` it stands and whether `round`; `movingParts(spec)`, those of its parts that move, each with its frame; `farDress(spec, part, floor)`, the window dressing of a far part of it (the numbers of `packFarDress`, window-dress.js: its far version shows the windows it builds near), null for none; `housesFromSpecs(specs, frames, build)`, builds many into a fresh kit as a worker would; `tagKit(kit, spec)`; its lit windows (`takeLitWindows`, `litWindowCount`, `addLitWindows`, `litAt`); and every part, to build with outside a house (`kitWindow`, `kitDoor`, `kitBarrel`, `kitShop`, `kitGable`, `kitChimney`, `kitFinial`, `kitBody`, `propWashing`, the courtyard parts, `forms`, `builds`, `extras`, `palette`, `courtyard`). **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [from-map-town.js](../../examples/from-map-town.js).
+
+## A house round a court, with its door where I want it
+
+`middleDoor` of `geometry/towns/house-kit-courtyard.js`. A courtyard house (form `courtyard` of the house kit): a flat-roofed block of mud brick under render, a tower of six faces, or four wings round an open court; storeys marked by the ends of their floor beams; small windows low down and screened ones above; a carved door; the parapet with its spouts; and on the roof a terrace with a room, a wind tower, a ribbed dome, an awning, washing and jars, reached by a stair up the outside. What a far version shows (the blocks, the room, the tower and the dome) is in the spec, so near and far are the same house. Worker-safe. Its spec, beside the kit's (x, z, w, d, h, ry): `n` storeys; `col` the render's colour and `brick` the brick's; `fired`, the plinth's and sills' colours if not the palette's; `bare` (0..1), how much render has fallen away (over a half: bare brick); `party` [back, +x, -x], how high neighbours cover those faces; `found`, metres of foundation; `doorK`, the front's bay with the door (`doorAlong`); `shop`, `loadingBay`, `screens` (the share of upper windows screened), `awning` (the terrace's share), `buttress`, `stair` (the face, 2 or 3, of a stair up the outside), `crenel`; `hex` for a six-faced tower; `court` [w, d] for wings round a court; and on the roof `gallery` ({x, z, w, h, d, cap}), `up` [x, z, w, d, height] (a room), `wind` [x, z, base] and `windH` (a wind tower; `WIND_TOWER_HEIGHT` when left out), `dome` [x, z, r, base, drum] and `rc` (its colour), with `domeLook` (house-kit-dome.js's BUILT_DOME keys) a built dome and with `domeStone` laid in stone; `watchTower` (a roof kept clear).
+
+```js
+import { middleDoor } from 'roamwright/geometry/towns/house-kit-courtyard.js';
+
+const house = { form: 'courtyard', x: 0, z: 0, w: 9, d: 8, h: 6, n: 2, doorK: middleDoor(9) }; // the spec of a house kit's house
+```
 
 ## A house, a shop, an office or a tower of today from its footprint
 
@@ -266,6 +288,16 @@ driver.position; // metres from the hip joints, facing +z
 ```
 
 **Gives back:** A figure facing +z with its hip joints at the origin, metres; its colours are linear.
+
+## A playing card or a tarot card with a sigil on it
+
+`buildCardEmblem` of `geometry/rooms/card-emblem.js`. Procedural playing, tarot and heraldic card-face geometry. Builds ornate bordered card faces, corner pips, title cartouches, and a central sigil purely from layered coloured triangles with zero external textures or Three.js dependencies. The sigil is drawn by a caller's function through the card's own drawing helpers (see `a few plain heraldic sigils come as presets in {@link CARD_SIGILS`.
+
+```js
+import { CARD_SIGILS, buildCardEmblem } from 'roamwright/geometry/rooms/card-emblem.js';
+
+buildCardEmblem(into, { sigil: CARD_SIGILS.tower, width: 0.07, length: 0.12, thickness: 0.001 }); // into a geometry builder
+```
 
 ## A prop of a film or a play from rows of data, one that changes while it is seen, or a light with no body
 
@@ -374,6 +406,18 @@ const into = houses.site(houses.kitNew(), { seed: 3 });
 placedTool(into, { kind: 'spear', tip: -0.1, row: 5, gap: 0.28 }); // five in a row, each leaning back
 placedTool(into, { kind: 'knife', up: 0.8, ahead: 1, lies: true, told: { leather: 0x3a2a1c } }); // on a table
 ```
+
+## A stepped tower with a mast in a town of today
+
+`buildSteppedTower` of `geometry/towns/landmark-tower.js`. A tower of the first age of tall houses for a town of today: it steps back as it rises, ribs of stone run up between its windows from the street to each step, and a crown of smaller steps carries a mast. A maker for `planQuarter({ landmarks })`. Worker-safe.
+
+```js
+import { buildSteppedTower } from 'roamwright/geometry/towns/landmark-tower.js';
+
+const { walls, glass } = buildSteppedTower({ x: 0, z: 0, size: [38, 34], height: 180 }); // or a maker for `planQuarter({ landmarks })`
+```
+
+**Gives back:** Its faces, the panes apart, as `buildHouse` gives a house's. **Shown by:** [modern-town-landmarks.js](../../examples/modern-town-landmarks.js).
 
 ## A stick doll, a charm of twigs, a scarecrow no longer than a hand
 
@@ -553,6 +597,21 @@ const houses = createHouseKit({ shapes: createUnitShapes() });
 const into = houses.site(houses.kitNew(), { seed: 3 });
 placedMachine(into, { kind: 'ballista', up: 6, row: 3, gap: 12, state: LOOSED, told: { detail: 1 } });
 ```
+
+## An oak for woods and meadows, near and far
+
+`createBroadleaf` of `geometry/plants/plant-broadleaf.js`. An oak-like broadleaf about eight metres tall, near and far, and its arrays for a worker to hand over. Worker-safe.
+
+```js
+import { partsGeometry } from 'roamwright/geometry/plants/foliage.js';
+import { createBroadleaf } from 'roamwright/geometry/plants/plant-broadleaf.js';
+
+const { broadleaf } = createBroadleaf(),
+  { near, far } = broadleaf(1); // one of its forms, as parts
+partsGeometry(near);
+```
+
+**Gives back:** `broadleaf(variant = 0)`: `{ near, far }` parts for `partsGeometry`, its foot at the origin; `broadleafArrays(variant = 0)`: the near tree as transferable arrays (`partsArrays`). Each variant grows from its own seed in one of the species' forms.
 
 ## An owl or a hawk that stoops on a mouse and carries it off
 
@@ -753,6 +812,20 @@ const { buildBody } = createFigureBuilder({
   },
 });
 ```
+
+## The clothes of a world's people hung when it is built, not when they are first seen
+
+`clothesAhead` of `geometry/people/clothes-ahead.js`. Everything the clothes of a world's people hang from, and the nets of their heads, sorted into parts a world makes when it is built and a worker fetches when somebody who wears them is first made: the bodies' meshes and all the garments seen far off by the sex they are cut for, and each garment seen near by itself (garment-data.js reads them).
+
+```js
+import { clothesAhead, createClothesFetch } from 'roamwright/geometry/people/clothes-ahead.js';
+import { DEFAULT_CROWD_LOOKS } from 'roamwright/geometry/people/crowd-looks.js';
+
+const parts = clothesAhead(DEFAULT_CROWD_LOOKS); // when the world is built: what makes each part, by its name
+const fetchClothes = createClothesFetch(async () => parts); // in a worker, for `crowdJobs({ fetches: [fetchClothes] })`
+```
+
+**Gives back:** What makes each part: texts by name, for garment-data.js's keepMade.
 
 ## The great buildings of a town from a list, with their guards, lamps, steps and gardens
 

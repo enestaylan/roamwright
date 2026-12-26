@@ -122,6 +122,7 @@ const ARRIVAL_BUILDERS = new Set([
   'ruins-masonry.js',
   'ruins-walls.js',
   'scatter-instances.js',
+  'still-pool.js',
   'troop-director.js',
   'troop-mounts.js',
   'troop-standards.js',

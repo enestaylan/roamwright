@@ -3,7 +3,15 @@
  * mesh a flock, the wings beaten in the vertex shader. Each beats while it climbs or holds its height and glides on held wings as it comes down, and banks into
  * its turn as far as its speed round it asks.
  *
+ * ```js
+ * const shape = atOnce(limbedFlier(DRAKE, { manner: DRAKE_MANNER, level: 3 })), // the engine's drake, seen from afar
+ *   flock = createFlock({ count: 6, size: 2, look: { shape, beat: 0.8, soar: true }, time: { value: 0 }, lens: camera, random: mulberry32(3) });
+ * scene.add(flock.mesh);
+ * flock.update(0, 50, 0, 20, 4, seconds); // each frame: round what they fly, how wide, and how much they climb
+ * ```
+ *
  * @level place
+ * @need dragons or winged lizards far off in the sky
  * @module
  */
 

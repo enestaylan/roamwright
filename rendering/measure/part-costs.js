@@ -7,7 +7,13 @@
  * A part is a visible child of `root` that holds something drawn; a child that holds many meshes under several children is
  * measured child by child, and parts of one name are hidden and measured together.
  *
+ * ```js
+ * const measure = leastFrame(async frames => ({ ms: 12 })); // in place of this, `bench` of `createFrameBench`
+ * const { whole, parts } = await partCosts(scene, measure); // the dearest first, with what the frame gains without each
+ * ```
+ *
  * @level page
+ * @need which part of a picture costs the most time
  * @module
  */
 

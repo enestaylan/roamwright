@@ -126,7 +126,10 @@ travel({ land: 'north', x: 40, z: 12, lookX: 60, lookZ: 12, name: 'the mill' });
 ```js
 import { createPlaceTravel } from 'roamwright/runtime/visitor/place-travel.js';
 
-const { travelTo } = createPlaceTravel({ page, spaces, isBuilt, current, ensure, pageOf, pathOf, land, view, journey, stand, enter, show });
+const { travelTo } = createPlaceTravel({
+  ...{ page, spaces, isBuilt, current, ensure, pageOf, pathOf, land, view, journey, stand, enter, show },
+  ...{ first: 'world', beside: 2, isInside: place => place.space !== undefined },
+});
 travelTo({ id: 'mill', name: 'The mill', x: 40, z: 12 });
 ```
 
@@ -257,6 +260,35 @@ clearView(); // true: it stood in the oak, and stands beside it now
 
 **Gives back:** Steps the camera clear; answers whether it had to move.
 
+## A sun's shadow drawn once for what stands, and each frame for what moves
+
+`createStillSunShadow` of `rendering/shadows/still-sun-shadow.js`. The sun's shadow of a town that stands still with people and vehicles moving in it: the shadow of what stands is drawn once and kept, and each frame only what moves is drawn over a copy of it.
+
+```js
+import * as THREE from 'three';
+import { createStillSunShadow } from 'roamwright/rendering/shadows/still-sun-shadow.js';
+
+const sun = new THREE.DirectionalLight(),
+  shadows = createStillSunShadow(renderer, sun);
+shadows.moves(barrier); // told once of each thing that moves
+shadows.begin(); // each frame, before anything is drawn
+```
+
+**Gives back:** `moves` tells of a mesh that moves; `begin`, once a frame before anything is drawn, has the moving shadows drawn anew with the next picture; `cloud`, when the hour changes, tells whether the sun stands behind closed cloud: it then casts no shadow, and none is drawn or read. No program is built anew for it. **Ends:** `dispose()`. **Shown by:** [modern-town-people.js](../../examples/modern-town-people.js), [modern-town.js](../../examples/modern-town.js).
+
+## A town of today brought to the screen, with its dark corners and the glow of its lamps
+
+`createCityPicture` of `rendering/towns/city-picture.js`. How a town of today is brought to the screen: the engine's chain of passes, for the dark where things meet, the glow of lamps at night and smooth edges, gathered over several frames.
+
+```js
+import { createCityPicture } from 'roamwright/rendering/towns/city-picture.js';
+
+const picture = createCityPicture({ renderer, scene, camera });
+picture.draw(seconds); // each frame, in place of `renderer.render`
+```
+
+**Gives back:** `draw` draws a frame, `size` fits the passes to the canvas. **Shown by:** [modern-town.js](../../examples/modern-town.js).
+
 ## A visitor who is handed to a film and set down again after it
 
 `createFilmVisitor` of `motion/films/film-visitor.js`. The visitor of a world that shows films: what the director asks of them (`runtime/films/scene-director.js`, its `visitor`). They let go of what they hold down as a film begins, are remembered where they stood, set down there again or beside the film's place after it, and have their own view back.
@@ -290,6 +322,24 @@ const spaces = createSpaces(
 player.input.forward = 1;
 player.update(1 / 60);
 ```
+
+## A wet street that mirrors the town over it
+
+`createWetStreetMirror` of `rendering/towns/city-wet-mirror.js`. The street as its wet ground mirrors it: the engine's flat mirror (`planar-reflection.js`) laid at the level of the road, for the material of a town of today.
+
+```js
+import { planQuarter } from 'roamwright/geometry/towns/city-quarter.js';
+import { quarterBounds } from 'roamwright/geometry/towns/city-skyline.js';
+import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
+import { createWetStreetMirror } from 'roamwright/rendering/towns/city-wet-mirror.js';
+
+const uniforms = cityUniforms(),
+  bounds = quarterBounds(planQuarter({ seed: 7 }).plan),
+  mirror = createWetStreetMirror({ renderer, scene, camera, uniforms, bounds });
+mirror.draw(0, true, 0); // before each frame: the road's height, whether it is wet, and the frame's number
+```
+
+**Gives back:** `draw`, before each frame: `level`, the road's height in metres near the viewer; `on`, whether the ground is wet and the viewer near enough to see it. `size`, when the screen's size has changed. **Ends:** `dispose()`. **Shown by:** [modern-town.js](../../examples/modern-town.js).
 
 ## A world's slow work done by workers
 
@@ -536,6 +586,36 @@ guide.update(1 / 60, seconds); // each frame
 
 **Gives back:** `stand` sets a marker at each film whose space stands and has none; `refresh` shows those that can be played; `suggest` picks the next anew; `arrived` disarms them, so that a light is stepped into and never woken in; `letGo` forgets those of a space that is gone.
 
+## The height one stands at on bridges, quays and stairs over the ground
+
+`createDeckSurface` of `motion/solids/deck-surface.js`. How high one stands where there may be floors over the ground: bridges, quays, stairs, platforms.
+
+```js
+import { createDeckSurface } from 'roamwright/motion/solids/deck-surface.js';
+
+const decks = [{ x: 0, z: 0, hx: 3, hz: 7, y: 3, k: 0, c: 1, s: 0 }]; // a bridge three metres up
+const heightAt = createDeckSurface(decks, groundAt, { x0: -20, z0: -20, size: 40, cellSize: 4 });
+heightAt(1, -2); // 3
+```
+
+## The light of a town of today: a clear day, a wet one, a night
+
+`createCityLight` of `rendering/towns/city-light.js`. The light of a town of today: a clear day, a wet one and a night, each with its sky, its sun and what the panes mirror.
+
+```js
+import { createNoise } from 'roamwright/math/numbers/noise.js';
+import { cityGlassUniforms } from 'roamwright/rendering/towns/city-glass.js';
+import { createCityLight } from 'roamwright/rendering/towns/city-light.js';
+import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
+
+const uniforms = cityUniforms(),
+  light = createCityLight({ scene, renderer, noise: createNoise(5), uniforms, glassUniforms: cityGlassUniforms(uniforms, null) });
+light.set({ rain: false, night: true });
+light.follow(camera); // each frame
+```
+
+**Gives back:** `way` leads to the sun; `set` changes the hour and returns what the river needs of it; `tell` says what time it is, hours, past midnight 24 and over, by which windows go on and off; `follow` keeps the shadows round what is looked at, and is true when they were drawn anew. **Shown by:** [modern-town.js](../../examples/modern-town.js).
+
 ## The light of the sky on everything, without a stall as the hours pass
 
 `createSkyPMREM` of `rendering/sky/sky-pmrem.js`. Incremental sky and cloud-dome PMREM baker. Allocates one persistent cube PMREM render target at boot so `scene.environment` is bound once (zero shader recompiles) and updates in place every few simulated minutes or smoothly across scripted `hour` glides (zero pops and zero runtime render-target allocations).
@@ -572,18 +652,66 @@ loop.update(1 / 60); // one step by hand, for a check
 
 **Gives back:** `frame`, `readings`, `rest` and `readOutSoon` as `createFrameLoop` gives them; `update` is one step of the world without its picture; `dispose()` stops listening to the page. **Ends:** `dispose()`.
 
+## The people of a town of today: they walk, shop, wait, cross, sit and talk
+
+`createStreetLife` of `rendering/towns/street-life.js`. All who are about on foot and on bicycles in a town of today, as one call: people who walk, alone and with a friend, shop, wait, cross, sit and talk, the riders of what is ridden, and the dogs some go out with. The town gives its plan, its traffic and whose city it is.
+
+```js
+import { planQuarter } from 'roamwright/geometry/towns/city-quarter.js';
+import { createSignals } from 'roamwright/motion/towns/signal-phases.js';
+import { streetLanes } from 'roamwright/motion/towns/street-lanes.js';
+import { createStreetTraffic } from 'roamwright/motion/towns/street-traffic.js';
+import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
+import { createStreetLife } from 'roamwright/rendering/towns/street-life.js';
+
+const { plan, heightAt, fittings } = planQuarter({ seed: 7 }),
+  signals = createSignals(plan),
+  traffic = createStreetTraffic({ net: streetLanes(plan), signals, count: 4, seed: 7 });
+const life = createStreetLife({
+  ...{ plan, heightAt, items: fittings.items, signals, traffic, poseOf: () => null, count: 40, seed: 7 }, // `poseOf` as `createStreetTrafficView` gives it
+  ...{ city: 'turkish', season: 'warm', pool, uniforms: cityUniforms(), group: scene, scene, renderer, camera, sun },
+});
+life.update(dt, seconds, false); // each frame, after the traffic's; false by day
+```
+
+**Gives back:** `walkers.on` tells the traffic who is on a crossing. `update`, once a frame after the traffic's, moves and draws them, and is true once every one of their bodies is made and the card is ready for their heads and their dogs. **Shown by:** [modern-town-people.js](../../examples/modern-town-people.js).
+
 ## The picture's passes, fetched beside the page and not before it
 
 `loadPostAddons` of `rendering/picture/post-addons.js`. The add-on of three.js that draws a picture's passes one after another, fetched while the visitor still chooses. A world whose add-on does not come is drawn without its glow, and not left standing.
 
 ```js
-import { loadPostAddons } from 'roamwright/rendering/picture/post-addons.js';
+import { EffectComposer, loadPostAddons, postAvailable } from 'roamwright/rendering/picture/post-addons.js';
 
 await loadPostAddons(() => import('three/addons/postprocessing/EffectComposer.js'));
-if (postAvailable) composer = new EffectComposer(renderer); // live names: read them once the promise is kept
+const composer = postAvailable ? new EffectComposer(renderer) : null; // live names: read them once the promise is kept
 ```
 
 **Gives back:** Kept once it is there or has failed: it never throws.
+
+## The river of a town of today, with the town mirrored in it
+
+`createCityRiver` of `rendering/towns/city-river.js`. The river of a town of today: its water with the sky and the town mirrored in it, and the walls and the ground on both its banks.
+
+```js
+import { planQuarter } from 'roamwright/geometry/towns/city-quarter.js';
+import { quarterBounds } from 'roamwright/geometry/towns/city-skyline.js';
+import { cityUniforms, createCityMaterial } from 'roamwright/rendering/towns/city-material.js';
+import { createCityRiver } from 'roamwright/rendering/towns/city-river.js';
+
+const uniforms = cityUniforms(),
+  river = createCityRiver({
+    renderer,
+    scene,
+    camera,
+    group: scene,
+    material: createCityMaterial(uniforms),
+    bounds: quarterBounds(planQuarter({ seed: 7 }).plan),
+  });
+river.draw(seconds, 0); // each frame, with the frame's number
+```
+
+**Gives back:** `wakes`: what follows a hull's wake (`createCityFerry` takes the whole river); `light` gives the water the hour's sky, `draw` its mirror, each frame. **Shown by:** [modern-town.js](../../examples/modern-town.js).
 
 ## The sound and the dust of a film's people without placing any
 

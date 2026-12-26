@@ -2,7 +2,20 @@
  * Vehicles that move: up to n of one kind, each drawn again from one set of instanced meshes, its wheels turning on their axles by the
  * ground it has covered and its foremost axle turned to where it is drawn (a road's traffic, an army's train).
  *
+ * ```js
+ * const shapes = createUnitShapes(),
+ *   houseKit = createHouseKit({ shapes }),
+ *   { movingVehicle } = createProps({ houseKit, shapes, vnoise: createNoise(5).vnoise, hash: createHash(5) }),
+ *   { kitInstanced } = createHouseKitMeshes({ materials: createHouseKitMaterials() });
+ * const { makeVehicles } = createVehicleTrains({ kitNew: houseKit.kitNew, kitInstanced, movingVehicle }),
+ *   train = makeVehicles(scene, 4, 'oxWagon', mulberry32(7)); // up to four of them
+ * train.begin(); // each frame
+ * train.vehicle(0, 0, 0, 0, 1.5 * seconds); // where one is, its turn, and the metres it has rolled
+ * train.end();
+ * ```
+ *
  * @level place
+ * @need carts and wagons that roll along a road
  * @module
  */
 

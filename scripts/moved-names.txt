@@ -76,6 +76,7 @@ rendering/people/crowd-update.js rendering/people/crowd-register.js registerCrow
 rendering/people/figure-shield.js motion/fights/shield-hold.js shieldHeld
 rendering/people/figure-skeleton.js geometry/bodies/figure-bones.js FIGURE_HEIGHT RIDER
 rendering/people/figure-skeleton.js rendering/people/figure-near-skins.js NO_SKIN
+rendering/towns/ruins-fittings.js rendering/water/still-pool.js addStillPool
 rendering/water/water-waves.js motion/weather/wind-waves.js WATER_GUST_GLSL WATER_WARP_GLSL WAVE_TILE WIND_WAVES WIND_WAVE_VARIANCE waterGust waterWarp waveDrift
 rendering/world/world-page.js rendering/maps/place-kinds.js PLACE_FIELDS
 runtime/films/caption-place.js runtime/films/caption-slots.js CAPTION_PLACES CAPTION_PLACE_DEFAULTS projectScreenFaces captionSlotRect chooseCaptionPlace

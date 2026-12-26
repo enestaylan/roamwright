@@ -1,7 +1,14 @@
 /**
  * The face of a figure drawn from its features: brow, eyes, nose, lips, jaw, ears' roots, and the marks of age and scars.
  *
+ * ```js
+ * const face = headFn({ ...HEAD_PRESETS.woman, nose: 1.2 }),
+ *   at = new THREE.Vector3();
+ * face(new THREE.Vector3(0, 0, 1), at, {}); // where the face lies straight ahead, metres from the head's middle
+ * ```
+ *
  * @level part
+ * @need a face sculpted from its features
  * @module
  */
 

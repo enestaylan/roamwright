@@ -34,7 +34,8 @@ import { createFootShadows } from 'roamwright/rendering/shadows/contact-shadows.
 import { createPloughTeam } from 'roamwright/rendering/props/farm-plough.js';
 import { standing } from 'roamwright/geometry/props/craft.js';
 import { buildThing } from 'roamwright/geometry/props/thing-kinds.js';
-import { addStillPool, addWallLantern } from 'roamwright/rendering/towns/ruins-fittings.js';
+import { addStillPool } from 'roamwright/rendering/water/still-pool.js';
+import { addWallLantern } from 'roamwright/rendering/towns/ruins-fittings.js';
 import { TRS } from 'roamwright/geometry/builder/primitives.js';
 import { createPavedGroundMaterial } from 'roamwright/rendering/land/paved-ground.js';
 import { layPavedRoad } from 'roamwright/rendering/towns/paved-road.js';

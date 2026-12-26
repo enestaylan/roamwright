@@ -2,7 +2,13 @@
  * What the crowd updater keeps for people who mind one another: the record of the member at hand, with where they look, and the
  * step that lays their sidestep and glance over their routine (motion/crowds/crowd-company.js); how they turn, and the ground they stand on.
  *
+ * ```js
+ * const people = [{ active: true, group: { visible: true }, x: 1, y: 0, z: 0 }];
+ * peopleNear({ eye, space: { id: 'world', ground: groundAt }, actors: people, within: 10 }); // where their feet are, and how tall they are
+ * ```
+ *
  * @level place
+ * @need who stands near a point, of the actors and of the crowds
  * @module
  */
 import { clamp, sstep } from '../../math/numbers/scalar.js';

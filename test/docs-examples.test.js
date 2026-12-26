@@ -14,6 +14,7 @@ import * as THREE from 'three';
 import * as engine from '../index.js';
 import { fakePage } from '../tools/fake-page.mjs';
 import { GB } from '../geometry/builder/builder.js';
+import { startRoom } from '../geometry/rooms/room-frame.js';
 import { createKitFrame } from '../geometry/towns/house-kit-frame.js';
 import { createCrowdLookBuilder } from '../geometry/people/crowd-look.js';
 import { FIGURE_ACTS } from '../motion/people/figure-acts.js';
@@ -22,13 +23,17 @@ import { standWorldPeople } from '../rendering/world/world-people.js';
 import * as place from '../examples/small-place/place.js';
 import { WORLD_FILES, layWorld } from '../scripts/roamwright.mjs';
 import { LOOK, people } from './figure-stage.js';
-import { card, contextOf, crowdsOf, skyOf, withoutCard } from './world-around.js';
+import { contextOf, crowdsOf, rendererOf, skyOf, withoutCard } from './world-around.js';
 
 const read = file => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
 const Script = Object.getPrototypeOf(async () => {}).constructor;
 
 let world = null; // the last that an example made
 const makeWorld = async options => (world = await createWorld(withoutCard(options)));
+
+// Who does nothing, whatever is asked of them; and uniforms that take any value.
+const nobody = () => new Proxy(() => {}, { get: (_, name) => (name === 'then' || typeof name === 'symbol' ? undefined : nobody()) }),
+  valuesOf = () => new Proxy({}, { get: (kept, name) => (kept[name] ??= { value: Object.assign(new THREE.Vector4(), { setRGB() {} }) }) });
 
 // What a page around an example has. Each is made anew for every example.
 const groundAt = () => 0,
@@ -53,7 +58,7 @@ const AROUND = {
     return engine.createPassageRoute([engine.createPassageSurface(engine.buildPassage({ stations }))]);
   },
   actor: () => people()(LOOK),
-  renderer: () => ({ getContext: card, shadowMap: {}, render() {}, domElement: { height: 800 } }),
+  renderer: () => rendererOf(),
   camera: () => new THREE.PerspectiveCamera(),
   geometry: () => new THREE.BoxGeometry(),
   material: () => new THREE.MeshStandardMaterial(),
@@ -80,6 +85,42 @@ const AROUND = {
   render: () => () => {},
   quality: () => null,
   picture: () => ({}),
+  // what most pages have made by themselves
+  dt: () => 1 / 60,
+  frame: () => 1,
+  heightAt: () => groundAt,
+  room: () => startRoom('room', { x: 0, z: 0 }),
+  sun: () => new THREE.DirectionalLight(),
+  hemi: () => new THREE.HemisphereLight(),
+  openLight: () => new THREE.PointLight(),
+  direction: () => new THREE.Vector3(0.3, 0.9, 0.3),
+  dome: () => new THREE.Mesh(),
+  skyMaterial: () => ({ uniforms: valuesOf() }),
+  fxScene: () => new THREE.Scene(),
+  skyMask: () => new THREE.Mesh(),
+  rock: () => new THREE.Texture(),
+  stone: () => new THREE.Texture(),
+  weave: () => new THREE.Texture(),
+  crumple: () => new THREE.Texture(),
+  tree: () => new THREE.ConeGeometry().setAttribute('color', new THREE.BufferAttribute(new Float32Array(300), 3)),
+  sea: () => ({ uniforms: valuesOf() }),
+  uniforms: () => valuesOf(),
+  river: () => ({ level: -4.2, wide: 190, edge: 0, wakes: nobody() }),
+  water: () => ({ material: { uniforms: valuesOf() } }),
+  harbour: () => new THREE.Group(),
+  matrix: () => new THREE.Matrix4(),
+  rigging: () => new THREE.Object3D(),
+  hinge: () => new THREE.Object3D(),
+  player: () => ({ x: 0, z: 0 }),
+  wind: () => ({ x: 1, z: 0, speed: 2 }),
+  env: () => ({ ...skyOf().env, fog: new THREE.Color(), ambIntensity: 0.5 }),
+  sites: () => [],
+  cuts: () => [],
+  pool: () => ({ pooled: () => false, run: async () => [{ data: new Uint8Array(2), width: 1, height: 1 }] }),
+  self: () => ({ addEventListener() {}, postMessage() {} }),
+  state: () => ({ quality: 'high' }),
+  store: () => ({ keptChoice: () => null, keptFit: () => null, keptOnce: () => null, keptScale: () => null }),
+  sceneDepth: () => ({ uSoft: { value: 0 } }),
   // the guides'
   place: () => place,
   jug: () => ({
@@ -94,9 +135,20 @@ const AROUND = {
   createWorld: () => makeWorld,
 };
 
+// And what only a page of a world's own can do is done by nobody here.
+for (const name of [
+  ...['spawn', 'put', 'emit', 'pools', 'emitters', 'schedule', 'fx', 'flush', 'direct', 'bar', 'layGround', 'goTo', 'openingView', 'post'],
+  ...['createComposer', 'getFrame', 'postMaterials', 'useProgram', 'putToUse', 'names', 'renderMirror', 'setMist', 'drawnSize'],
+  ...['deviceQuality', 'applyQuality', 'setDrawScale', 'warmShaders', 'getQuality', 'isInWorld', 'keepOnce', 'keepFit', 'hasManualChoice'],
+  ...['onRenew', 'onReload', 'page', 'lands', 'notes', 'stand', 'journey', 'stage', 'prepare', 'isBuilt', 'current', 'ensure', 'pageOf'],
+  ...['pathOf', 'view', 'enter', 'show', 'arrival'],
+])
+  AROUND[name] = nobody;
+
 // These need a card to draw on: what they are given is what stands in for them.
 const CARDLESS = {
   'rendering/world/world.js': { createWorld: makeWorld },
+  'rendering/gpu/context.js': { createRenderContext: () => contextOf() },
   'rendering/world/world-sky.js': { createWorldSky: skyOf },
   'rendering/world/world-quality.js': { createWorldQuality: () => ({ start() {}, settle() {}, timing: null }) },
   'rendering/world/world-people.js': { standWorldPeople: options => standWorldPeople({ ...options, createCrowds: crowdsOf() }) },
@@ -126,7 +178,7 @@ async function run(code) {
     if (all) names.set(all, module);
     else
       for (const name of some.split(',').map(word => word.trim())) {
-        assert.ok(module[name], `${path} exports no ${name}`);
+        assert.ok(name in module, `${path} exports no ${name}`);
         names.set(name, module[name]);
       }
   }
@@ -137,7 +189,8 @@ async function run(code) {
       if (AROUND[word]) names.set(word, AROUND[word]());
       else if (engine[word]) names.set(word, engine[word]);
     }
-  await new Script(...names.keys(), `'use strict';\n${body}`)(...names.values());
+  // in a block of its own: what an example makes stands before what the page has
+  await new Script(...names.keys(), `'use strict';\n{${body}\n}`)(...names.values());
 }
 
 const GUIDE = 'docs/make-a-world.md';
@@ -162,6 +215,9 @@ beforeEach(() => {
     cancelAnimationFrame: clearTimeout,
     location,
     history,
+    window: globalThis,
+    innerWidth: 1280,
+    innerHeight: 800,
     devicePixelRatio: 1,
   });
 });

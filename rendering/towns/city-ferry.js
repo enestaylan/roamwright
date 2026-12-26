@@ -1,7 +1,13 @@
 /**
  * The ferry of a town of today, which crosses its river and back, and the landings she lies at.
  *
+ * ```js
+ * const ferry = createCityFerry({ group: scene, uniforms: cityUniforms(), x: 20, river }); // `river` as `createCityRiver` gives it
+ * ferry.update(1 / 60, seconds, camera); // each frame
+ * ```
+ *
  * @level place
+ * @need a ferry that crosses the river of a town of today
  * @module
  */
 

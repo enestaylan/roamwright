@@ -2,7 +2,26 @@
  * A street dug up for repair: a dark hollow ringed by a lip of thrown earth, spoil heaps, the lifted cobbles stacked by the hole,
  * crates, a plank, a shovel, a pick and a barrow. Its centre is the hole; it is built round the origin, as meshes.
  *
+ * ```js
+ * const shapes = createUnitShapes(),
+ *   { vnoise } = createNoise(5),
+ *   houses = createHouseKit({ shapes }),
+ *   meshes = createHouseKitMeshes({ materials: createHouseKitMaterials() }),
+ *   { propCrates } = createProps({ houseKit: houses, shapes, vnoise, hash: createHash(5) });
+ * const { propDig } = createPropDig({
+ *   shapes,
+ *   vnoise,
+ *   materials: { rock: material, stone: material, wood: material },
+ *   kitNew: houses.kitNew,
+ *   kitAt: houses.kitAt,
+ *   kitStatic: meshes.kitStatic,
+ *   propCrates,
+ * });
+ * scene.add(propDig(mulberry32(5)));
+ * ```
+ *
  * @level place
+ * @need a street dug up for repair
  * @module
  */
 

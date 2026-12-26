@@ -1,15 +1,7 @@
 /** Towns: houses near and far, streets, lamps, doorways, ruins, and a town of today: what `roamwright` gives of them. @module */
 
 export { MOUND_RUINS_LOD, raiseMoundRuins, registerMoundRuins } from './ruins-mound.js';
-export {
-  FLAME_DEFAULTS,
-  LIGHT_POOL,
-  addFlame,
-  addLightPool,
-  addStillPool,
-  addWallLantern,
-  createLightPoolTexture,
-} from './ruins-fittings.js';
+export { FLAME_DEFAULTS, LIGHT_POOL, addFlame, addLightPool, addWallLantern, createLightPoolTexture } from './ruins-fittings.js';
 export { createFountainWater, fountainFalls } from './fountain-water.js';
 export { createAvenueHandover, farRoadPavingMaterial, layPavedRoad, layRoadAvenue } from './paved-road.js';
 export { meshFarmCells, scatterFarmLots } from './farm-cells.js';

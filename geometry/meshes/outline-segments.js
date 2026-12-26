@@ -1,7 +1,14 @@
 /**
  * Collects the edges of buildings and props that may be drawn as glowing lines round them.
  *
+ * ```js
+ * const lines = createOutlineRecorder(); // while a world is built
+ * lines.path('gate', [[0, 0, 0], [0, 3, 0], [2, 3, 0], [2, 0, 0]]);
+ * lines.outlines.get('gate'); // the two ends of each line, six numbers
+ * ```
+ *
  * @level matter
+ * @need glowing lines round a house or a thing
  * @module
  */
 

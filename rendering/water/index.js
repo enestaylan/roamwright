@@ -13,6 +13,7 @@ export {
   streamDying,
   riverRibbon,
 } from './still-water.js';
+export { addStillPool } from './still-pool.js';
 export { setSeaPlume } from './sea-plume.js';
 export { createSimpleWater } from './water-simple.js';
 export { meshStreamBanks } from './stream-banks.js';

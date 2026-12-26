@@ -1,7 +1,13 @@
 /**
  * Puts field walls into the world square by square, their stones near the eye and a plain ridge far off.
  *
+ * ```js
+ * const { cells, wall } = createWallCells({ ground: groundAt, random: mulberry32(5) });
+ * wall([10, 10], [40, 10], 1.1); // from one place to another, a metre and a bit high
+ * ```
+ *
  * @level place
+ * @need drystone walls laid over the fields, near and far
  * @module
  */
 

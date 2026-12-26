@@ -2,7 +2,19 @@
  * All who are about on foot and on bicycles in a town of today, as one call: people who walk, alone and with a friend, shop, wait, cross, sit and
  * talk, the riders of what is ridden, and the dogs some go out with. The town gives its plan, its traffic and whose city it is.
  *
+ * ```js
+ * const { plan, heightAt, fittings } = planQuarter({ seed: 7 }),
+ *   signals = createSignals(plan),
+ *   traffic = createStreetTraffic({ net: streetLanes(plan), signals, count: 4, seed: 7 });
+ * const life = createStreetLife({
+ *   ...{ plan, heightAt, items: fittings.items, signals, traffic, poseOf: () => null, count: 40, seed: 7 }, // `poseOf` as `createStreetTrafficView` gives it
+ *   ...{ city: 'turkish', season: 'warm', pool, uniforms: cityUniforms(), group: scene, scene, renderer, camera, sun },
+ * });
+ * life.update(dt, seconds, false); // each frame, after the traffic's; false by day
+ * ```
+ *
  * @level world
+ * @need the people of a town of today: they walk, shop, wait, cross, sit and talk
  * @module
  */
 

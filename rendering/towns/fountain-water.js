@@ -7,7 +7,7 @@
  * @module
  */
 import { Vector3 } from 'three';
-import { addStillPool } from './ruins-fittings.js';
+import { addStillPool } from '../water/still-pool.js';
 import { createFallingWaterSheets } from '../water/falling-water.js';
 
 const CLOSE = 0.02; // metres the basin's water goes in under its kerb

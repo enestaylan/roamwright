@@ -1,7 +1,13 @@
 /**
  * Tells the browser which modules a part of the page will want, so that they load side by side and not one after another.
  *
+ * ```js
+ * const preload = createModulePreloader('https://example.org/scripts/main.js');
+ * preload(['town.js', 'crowd.js']);
+ * ```
+ *
  * @level matter
+ * @need the scripts of a part asked for side by side, before they are wanted
  * @module
  */
 

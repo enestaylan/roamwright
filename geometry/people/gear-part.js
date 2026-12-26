@@ -1,7 +1,13 @@
 /**
  * A part of what a person wears or carries, laid on a bone: shapes, rods and tubes in a frame of its own on the body.
  *
+ * ```js
+ * const pole = part(into, HAND_R, new THREE.Matrix4()); // into the figure's builder
+ * pole.rod([[0, 0.015, 0.015, [0.14, 0.07, 0.03]], [1.8, 0.012, 0.012, [0.14, 0.07, 0.03]]]); // rings along z: where, how thick, how broad, its colour
+ * ```
+ *
  * @level part
+ * @need a thing of my own on a figure's bone: a standard, a strap, a trophy
  * @module
  */
 import { Matrix4 } from 'three';

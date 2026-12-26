@@ -3,7 +3,13 @@
  * shape sets out a little after the first, skims the ground at its own pace, swaying, and shrinks away at the end of its way. All
  * are one instanced draw.
  *
+ * ```js
+ * const step = createGroundStream({ geometry, material, parent: scene, ground: groundAt, random: mulberry32(3), x: 20, z: -50, width: 40, count: 30, start: 10, end: 40 });
+ * step(seconds); // each frame
+ * ```
+ *
  * @level part
+ * @need shadows, rats or husks that pour over the ground and are gone
  * @module
  */
 

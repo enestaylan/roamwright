@@ -388,6 +388,20 @@ sky.stop(url => (curtain.style.backgroundImage = `url(${url})`)); // its last fr
 
 **Gives back:** `freeze`, `stop`.
 
+## A log a visitor can send in when something went wrong
+
+`createDiagnosticLog` of `runtime/pages/diagnostic-log.js`. A log a visitor can send in: what went wrong and when, kept in the browser between visits and never longer than a set number of lines.
+
+```js
+import { createDiagnosticLog } from 'roamwright/runtime/pages/diagnostic-log.js';
+
+const { noteLog, readLog } = createDiagnosticLog({ storageKey: 'my-world-log' });
+noteLog('warn', 'the light was slow to come');
+readLog('warn'); // from this visit and those before
+```
+
+**Gives back:** `noteLog` adds an entry, `readLog(kind)` gives them all or those of one kind, `clearLog` empties the log, `save` writes it at once, `setLogPlace` takes a function that says where the visitor is, and `beforeLogRead` one that is called before the log is read.
+
 ## A map with search, legend, ways to every place and a small one in the corner
 
 `createWorldMap` of `rendering/maps/world-map.js`. A world's map, whole: the sheet of its land that is dragged, pinched and tapped, a card for whatever was picked with a way there, a legend whose rows are switches, a list of places found by name, and a small round map in the corner that turns with the visitor. A world gives it its land, its places and its visitor.
@@ -799,6 +813,18 @@ const crossing = createCrossing({
 
 **Gives back:** `hold(land, arrival)`: leaves the note for this same page, which raises the land itself, should it be loaded again. `take()`: the note left for this page, with `tried`, how many pages began with it before. `arrived()`: the visitor stands in the world, and the note goes. `recall(note)`: remembers where the visitor stood on the lands they left. `stoodOn(land)`: that spot, if they have been there on this visit.
 
+## How much memory a page holds, on it and on the graphics card
+
+`estimateMemory` of `rendering/gpu/memory-estimate.js`. Reckons what a page holds in memory, on the page and on the graphics card, for a report from a phone that cannot be looked into.
+
+```js
+import { estimateMemory } from 'roamwright/rendering/gpu/memory-estimate.js';
+
+const { meshes, textures, targets } = estimateMemory(scene); // bytes, in idle time
+```
+
+**Gives back:** `script`, `meshes`, `textures`, `targets`.
+
 ## Loading: the visitor sees what is being made and how far it has come
 
 `createLoadingBar` of `runtime/loading/loading-page.js`. The bar that shows how far a long job has come: "2 of 5 · Raising the cities" over a line two fifths full. It stands wherever the page is waiting: in the title's column while that shows, in the middle of the page once it has gone, over a panel. A job that ends hands the bar on, so that a chain of loads leaves no blank screen between them and is told as one, with one count (`arrival-count.js`); a job that fails gives its place to one line that says so.
@@ -1152,6 +1178,19 @@ console.log(rows, items[1].x, items[1].row);
 ```
 
 **Gives back:** `items`, `rows`.
+
+## Which part of a picture costs the most time
+
+`leastFrame` of `rendering/measure/part-costs.js`. What each part of a drawn scene costs the frame: the frame is measured whole, then again with one part hidden at a time, and each part's figure is what the frame gains without it. The parts need not add up to the whole (what one hides, another may have covered), and a gain no larger than the smallest parts read is the measurement's own noise. For finding what to make cheaper before anything is thinned: the dearest part is seldom the one that looks busiest.
+
+```js
+import { leastFrame, partCosts } from 'roamwright/rendering/measure/part-costs.js';
+
+const measure = leastFrame(async frames => ({ ms: 12 })); // in place of this, `bench` of `createFrameBench`
+const { whole, parts } = await partCosts(scene, measure); // the dearest first, with what the frame gains without each
+```
+
+**Gives back:** Milliseconds.
 
 ## Who is linked to whom, drawn in an article or a page of one's own
 

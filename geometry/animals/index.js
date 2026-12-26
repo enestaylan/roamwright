@@ -60,6 +60,7 @@ export { wingBones } from './limbed-wing.js';
 export { kitOf, NO_ANIMAL_OPTIONS, cachePerOptions, animalNoise } from './animal-options.js';
 export { COATS, coatBySeed, packCoat, wearCoat, wearStill } from './coat-breeds.js';
 export { SHAPES } from './animal-shapes.js';
+export { CANINE_EARS } from './canine-ears.js';
 export { canineEyeLost } from './canine-face.js';
 export { horseWork, HABITS, SEAT, horseParts, jointsAt } from './animal-horse-body.js';
 export { horseLandmarks } from './horse-landmarks.js';
