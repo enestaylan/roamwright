@@ -116,7 +116,7 @@ const steps = [
 | What is done to them | `recoil`, `flinch`, `struck`, `seized`, `stumble`                                                                                         |
 | With the whole body  | `leap`, `vault`, `riseInStirrups`, `stay`                                                                                                 |
 
-`halt` holds an open palm out to somebody: no nearer. `haltAct({ high, seconds, left, up })` (`motion/people/figure-acts.js`) makes another of it, held over the head to a column.
+`halt` holds an open palm out to somebody: no nearer. `haltAct({ high, seconds, left, up })` (`motion/people/define-act.js`) makes another of it, held over the head to a column.
 
 One who holds a knife and does `throw` to somebody throws the knife, and it lodges there.
 

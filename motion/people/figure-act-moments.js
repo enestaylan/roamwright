@@ -152,7 +152,7 @@ const _when = new Float32Array(LEADS.length);
 /**
  * Fills an array with the parts of an act at a moment of it.
  * @param {Float32Array} parts - Filled in place: ACT_PARTS values.
- * @param {object} A - The act (figure-acts.js, defineAct).
+ * @param {object} A - The act (define-act.js, defineAct).
  * @param {number} u - The share of its time, 0 to 1.
  */
 function momentParts(parts, A, u) {

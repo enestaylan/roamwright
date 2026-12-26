@@ -37,7 +37,7 @@ const STOOP = {
 // the hand at the hilt of a blade on the hip, the shoulder brought round to it
 const AT_HILT = { ra: -0.35, fr: -1.5, ry: -1.1, twist: 0.2, sink: -0.03, weight: -0.45 };
 
-/** Builds the named acts (figure-acts.js, defineAct). */
+/** Builds the named acts (define-act.js, defineAct). */
 export function thingActs(defineAct) {
   return {
     // a blade bared by half its length and no further, held there as long as whoever draws it thinks better of it or is stopped, and

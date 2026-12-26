@@ -1066,10 +1066,10 @@ for (const fits of hinges) leaf(wall, { at: fits.at, fits, iron: 0x2f3033 }); //
 
 ## A gesture of my own that a person does once
 
-`defineAct` of `motion/people/figure-acts.js`. A one-off gesture or blow passes through moments with anticipation, follow-through, and shoulder-to-elbow-to-wrist lag while keeping exact cue, sheath, and grasp timing. Its moments name the parts of a gesture (figure-gestures.js): angles in radians, the hips' sink and shift in figure units.
+`defineAct` of `motion/people/define-act.js`. A one-off gesture or blow passes through moments with anticipation, follow-through, and shoulder-to-elbow-to-wrist lag while keeping exact cue, sheath, and grasp timing. Its moments name the parts of a gesture (figure-gestures.js): angles in radians, the hips' sink and shift in figure units.
 
 ```js
-import { defineAct } from 'roamwright/motion/people/figure-acts.js';
+import { defineAct } from 'roamwright/motion/people/define-act.js';
 
 const nod = defineAct(1.2, 'right', [[0.4, { nod: 0.3 }]]);
 // a person does it by its name, in a film and alone: defineKind('movement', 'nod', { title: 'Nod', act: nod })
@@ -1672,6 +1672,19 @@ const ash = groundBed({ rings: 5, sides: 20, reach: [3, 3], random: mulberry32(2
 prop.position.set(12, groundAt(12, 4), 4);
 prop.userData.tick();
 ```
+
+## A person does one of the known acts by its name
+
+`actOf` of `motion/people/figure-acts.js`. The acts any person can do, by name, and how one is begun and followed as it goes: what is under way passes into what comes after it. How an act is made is define-act.js.
+
+```js
+import { actOf, startAct } from 'roamwright/motion/people/figure-acts.js';
+
+startAct(actor, 'halt');
+const parts = actOf(actor, dt); // each frame: the parts of the act (gesture-parts.js), or null when none is under way
+```
+
+**Gives back:** Its parts as an array of ACT_PARTS values (the arms' as values to take, as far as HAS_LEFT and HAS_RIGHT say; the rest as amounts to add; GRASP the radius of what the right hand holds), shared by every call; or null if it is over or has not begun.
 
 ## A place on a beast's body where it holds a thing or carries a rider
 

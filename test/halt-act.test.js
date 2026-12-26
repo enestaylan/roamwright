@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Vector3 } from 'three';
-import { FIGURE_ACTS, haltAct, startAct } from '../motion/people/figure-acts.js';
+import { haltAct } from '../motion/people/define-act.js';
+import { FIGURE_ACTS, startAct } from '../motion/people/figure-acts.js';
 import { people, pipeline, play, world } from './figure-stage.js';
 
 const person = people();
