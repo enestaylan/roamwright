@@ -31,6 +31,13 @@ test('a module of the engine by its way there, an index that gives a name on, an
   assert.equal(withMovedNames('{@link geometry/a/wall!course | course}', { names }), '{@link geometry/a/stone!course | course}');
 });
 
+test('what one line becomes stands as deep as it stood, as in the script of a page', () => {
+  assert.equal(
+    withMovedNames("<script>\n    import { wall, course } from 'roamwright/geometry/a/wall.js';\n    build();", { names }),
+    "<script>\n    import { wall } from 'roamwright/geometry/a/wall.js';\n    import { course } from 'roamwright/geometry/a/stone.js';\n    build();",
+  );
+});
+
 test('what did not move stays as it is written, and a module never imports from itself', () => {
   for (const [text, at] of [
     ["import {\n  wall,\n} from 'roamwright/geometry/a/wall.js';", null],

@@ -48,7 +48,7 @@ export function withMovedNames(text, { names, at = null }) {
     for (let step = 0; step < 9 && names.get(from)?.has(name); step++) from = names.get(from).get(name);
     return from;
   };
-  const parted = (whole, list, path, inner, write) => {
+  const parted = (whole, { list, path, inner, indent, write }) => {
     const module = path.startsWith(PACKAGE)
       ? path.slice(PACKAGE.length)
       : at !== null && path.startsWith('.')
@@ -68,14 +68,28 @@ export function withMovedNames(text, { names, at = null }) {
         const way = posix.relative(posix.dirname(at ?? ''), to);
         return write(went.join(', '), path.startsWith(PACKAGE) ? PACKAGE + to : way.startsWith('.') ? way : `./${way}`);
       })
-      .join('\n');
+      .join(`\n${indent}`);
   };
+  // what the line it stands on begins with, so that a page's script keeps its shape
+  const indentAt = (whole, place) => whole.slice(whole.lastIndexOf('\n', place - 1) + 1, place).match(/^[ \t]*/)[0];
   return text
-    .replace(STATIC, (whole, word, list, quote, path) =>
-      parted(whole, list, path, /\s+as\s+/, (went, way) => `${word} { ${went} } from ${quote}${way}${quote};`),
+    .replace(STATIC, (whole, word, list, quote, path, place, all) =>
+      parted(whole, {
+        list,
+        path,
+        inner: /\s+as\s+/,
+        indent: indentAt(all, place),
+        write: (went, way) => `${word} { ${went} } from ${quote}${way}${quote};`,
+      }),
     )
-    .replace(LAZY, (whole, word, list, quote, path) =>
-      parted(whole, list, path, ':', (went, way) => `${word} { ${went} } = await import(${quote}${way}${quote});`),
+    .replace(LAZY, (whole, word, list, quote, path, place, all) =>
+      parted(whole, {
+        list,
+        path,
+        inner: ':',
+        indent: indentAt(all, place),
+        write: (went, way) => `${word} { ${went} } = await import(${quote}${way}${quote});`,
+      }),
     )
     .replace(LINK, (whole, module, name) => `${placeOf(`${module}.js`, name).slice(0, -'.js'.length)}!${name}`);
 }
