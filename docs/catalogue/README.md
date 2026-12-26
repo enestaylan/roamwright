@@ -145,6 +145,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a mast, a jib, sheer-legs or a cage for a crane or a lift of my own](part.md#a-mast-a-jib-sheer-legs-or-a-cage-for-a-crane-or-a-lift-of-my-own): `mast`
 - [a mast, a sail or a ship's rigging, aboard or ashore](part.md#a-mast-a-sail-or-a-ships-rigging-aboard-or-ashore): `mast`
 - [a material for a creature, its hair or its scales](part.md#a-material-for-a-creature-its-hair-or-its-scales): `creatureMaterial`
+- [a meadow that is trodden bare where a camp stands and grows over again when it has gone](part.md#a-meadow-that-is-trodden-bare-where-a-camp-stands-and-grows-over-again-when-it-has-gone): `createRegrowth`
 - [a narrow way split through rock, partly roofed, and a hewn wall across it](part.md#a-narrow-way-split-through-rock-partly-roofed-and-a-hewn-wall-across-it): `rockCleft`
 - [a painter at work out of doors: an easel, a painting half done](part.md#a-painter-at-work-out-of-doors-an-easel-a-painting-half-done): `easel`
 - [a panel, a window, a tray, a canopy, a lamp, a seat or handlebars for a vehicle of my own](part.md#a-panel-a-window-a-tray-a-canopy-a-lamp-a-seat-or-handlebars-for-a-vehicle-of-my-own): `tray`
@@ -365,6 +366,7 @@ One thing by itself: a person, a horse, a house, a ship, a tree. Take it as it i
 - [the vehicles of a street of today, and one of my own among them](whole.md#the-vehicles-of-a-street-of-today-and-one-of-my-own-among-them): `vehicleKind`
 - [to change one part of a ship there is, or to know a ship of parts by her measures](whole.md#to-change-one-part-of-a-ship-there-is-or-to-know-a-ship-of-parts-by-her-measures): `shipRecipe`
 - [to stop a visitor at the walls and pillars of a building and let them up its steps](whole.md#to-stop-a-visitor-at-the-walls-and-pillars-of-a-building-and-let-them-up-its-steps): `standingGround`
+- [walls of loose stone round fields, paddocks and farmyards](whole.md#walls-of-loose-stone-round-fields-paddocks-and-farmyards): `createFieldWalls`
 - [water that takes the light of the hour, the rain and the wind](whole.md#water-that-takes-the-light-of-the-hour-the-rain-and-the-wind): `lightInWater`
 
 ## Groups and places
@@ -398,7 +400,9 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [cliffs that are rock and not a stretched slope](place.md#cliffs-that-are-rock-and-not-a-stretched-slope): `createCliffFaces`
 - [country that runs on past my land, to the horizon](place.md#country-that-runs-on-past-my-land-to-the-horizon): `createWildCountry`
 - [cranes, gates, bridges or engines that work by themselves in a place of my own](place.md#cranes-gates-bridges-or-engines-that-work-by-themselves-in-a-place-of-my-own): `createMachines`
+- [farms scattered over a country, each at the end of a track of its own](place.md#farms-scattered-over-a-country-each-at-the-end-of-a-track-of-its-own): `planFarmsteads`
 - [furniture and small things on a stage, from a list, with what stops a visitor](place.md#furniture-and-small-things-on-a-stage-from-a-list-with-what-stops-a-visitor): `standThings`
+- [grass over the open country of a world that has no fields there](place.md#grass-over-the-open-country-of-a-world-that-has-no-fields-there): `createOpenGrass`
 - [ground from a function that gives its height](place.md#ground-from-a-function-that-gives-its-height): `createHeightfieldMesh`
 - [how far any point lies from the shore](place.md#how-far-any-point-lies-from-the-shore): `createShoreGrid`
 - [many of one thing strewn about, in a ring or along a line, from one row of data](place.md#many-of-one-thing-strewn-about-in-a-ring-or-along-a-line-from-one-row-of-data): `strewnRows`

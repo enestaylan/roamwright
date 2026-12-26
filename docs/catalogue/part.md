@@ -1554,6 +1554,23 @@ const head = new THREE.Mesh(geometryOf(creaturePart('wyvern', 'head')), creature
 
 **Gives back:** The material. **Shown by:** [small-world-life.js](../../examples/small-world-life.js).
 
+## A meadow that is trodden bare where a camp stands and grows over again when it has gone
+
+`createRegrowth` of `rendering/plants/regrowth.js`. Ground that is bare for a time and then grown over again: the strips a camp, a market or a field of battle keeps clear while it stands. The grass over each is laid afresh as it is trodden bare or grows again, and only there.
+
+```js
+import { indexRoads } from 'roamwright/geometry/towns/road-index.js';
+import { createRegrowth } from 'roamwright/rendering/plants/regrowth.js';
+
+const index = indexRoads([]); // what the grass keeps off
+const patch = { refresh: (x0, z0, x1, z1) => console.log('laid again', x0, z0, x1, z1) }; // a tuft patch
+const camp = { from: 3, strips: [{ w: 40, pts: [[0, 0], [60, 0]] }] };
+const settle = createRegrowth({ index, patch, groups: [camp], margin: 4 });
+settle(({ from }) => from <= 2); // whether each stands: on the second day the camp has not come yet
+```
+
+**Gives back:** Asks of each whether it stands now, and lays again the grass of those that have come or gone.
+
 ## A narrow way split through rock, partly roofed, and a hewn wall across it
 
 `rockCleft` of `geometry/land/rock-cleft.js`. A cleft split through rock: broken slabs shoulder to shoulder on both its sides, ledges along their foot, higher ones behind, and a stretch where slabs that lean together close over it; and a wall across it, faced with such slabs.

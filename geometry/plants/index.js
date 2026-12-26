@@ -19,6 +19,7 @@ export { AS_GROWN, bedPlant, climbing, gardenTree, hangDown, hedgeAlong, ivyUp, 
 export { SHADE_DRIFTS, SHADE_PLANTS } from './shade-kinds.js';
 export { SHRUBS } from './shrub-kinds.js';
 export { TUSSOCK_STAND, gatherTussocks } from './tussock-stand.js';
+export { OPEN_GRASS, createOpenGrass } from './open-grass.js';
 export { SWARD_GROWTH, SWARD_RINGS, createSward, layLitter, tintTuft } from './sward.js';
 export { DEFAULT_CROP_STANDS, FARM_CROPS, createCropPlacer } from './farm-crops.js';
 export { BARK_METRES, BARK_TONE, BARKS, barkPixels } from './bark-atlas.js';
