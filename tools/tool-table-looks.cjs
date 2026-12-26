@@ -312,6 +312,19 @@ module.exports = {
     run: 'runViewportCheck',
     take: () => ({}),
   },
+  visitor: {
+    about:
+      'the lands as one who comes by chance sees them: stands drawn at random, by day, dusk, night and rain, on one sheet; or one held, to see what moves',
+    use: "[--seed=1] [--lands=a,b] [--each=2] [--only=3,7] [--name=visitor] | '--at=[{ land, x, z, up, yaw, pitch, hour, rain }]' [--still=120]",
+    kind: 'look',
+    second: true,
+    long: 1500,
+    from: 'visitor.cjs',
+    run: 'runVisitor',
+    // `routes`, the world's: the address each of its lands is opened at
+    take: (argv, { env }) => ({ argv, base2: env('BASE2') }),
+    passed: Boolean,
+  },
   'warm-light': {
     about: 'the warm light in night stills: lanterns, fires and lit windows',
     use: '<still.jpg> ...',

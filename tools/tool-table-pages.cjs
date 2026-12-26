@@ -70,4 +70,17 @@ module.exports = {
     take: words => ({ address: words.find(word => !word.startsWith('--')), goes: list(words, 'go')?.map(seek => ({ seek })) }),
     passed: Boolean,
   },
+  'search-finds': {
+    about: 'whether whoever the search leads to stands there and can be seen',
+    use:
+      '<space,space | all> [--each=<spots of a name>] [--pages=2] [--scene] [--take=<at most>] [--seed=<n>] [--still=<every n-th>] ' +
+      '[--targets=actor,crowd] [--who=<ref,ref>]',
+    kind: 'look',
+    long: 3600,
+    from: 'search-finds.cjs',
+    run: 'runSearchFinds',
+    // `routes`, the world's: the address each of its lands is opened at
+    take: argv => ({ argv }),
+    passed: Boolean,
+  },
 };

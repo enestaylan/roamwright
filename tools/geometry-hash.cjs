@@ -3,7 +3,7 @@
 // skinned humanoid figure hashing (`runFigureHash`), and full cast & mount hashing (`runBeastHash`).
 'use strict';
 const crypto = require('crypto');
-const fs = require('fs');
+const files = require('fs');
 const path = require('path');
 const { startSceneInPage } = require('./scene-run.cjs');
 
