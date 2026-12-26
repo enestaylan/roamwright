@@ -31,7 +31,7 @@ const CLOTH = [
 /**
  * Builds it.
  *
- * @param {object} figure The figure being made: its `body`, and `sx`, how far out its arms hang.
+ * @param {object} figure The figure being made: its `body`, `sx`, how far out its arms hang, and the `tool` it holds, whose pole the cloth is on.
  * @param {object} [options]
  * @param {Array<import('../builder/stuff.js').Stuff>} [options.bands] The colours of its bands, from the upper edge down: as many as there are bands.
  * @param {number[][]} [options.cloth] Its form, metres: rows from the pole outward, each `[out, top, foot]`.
