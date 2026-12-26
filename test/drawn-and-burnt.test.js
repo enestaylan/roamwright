@@ -1,10 +1,11 @@
 // Lights drawn together, a hole that cools, surf far off, a crown laid down and a builder that keeps a way clear.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Matrix4, Vector3 } from 'three';
+import { Group, Matrix4, Vector3 } from 'three';
 import { keptSink } from '../geometry/builder/kept-sink.js';
 import { laidCrown } from '../geometry/plants/laid-crown.js';
 import { mulberry32 } from '../math/numbers/random.js';
+import { createBlownOff } from '../rendering/effects/blown-off.js';
 import { createBurntHole } from '../rendering/effects/burnt-hole.js';
 import { surfSpray } from '../rendering/effects/surf-spray.js';
 import { createDrawnLights } from '../rendering/light/drawn-lights.js';
@@ -42,4 +43,18 @@ test('a kept way stays clear', () => {
     sink = keptSink({ add: (shape, tone, at) => kept.push(at.elements[12]) }, x => Math.abs(x) > 1);
   for (const x of [-2, 0, 0.5, 3]) sink.add(null, null, new Matrix4().makeTranslation(x, 0, 0));
   assert.deepEqual(kept, [-2, 3]);
+});
+
+test('what the wind blows off draws away faster and faster, is lost to sight, and can be put back', () => {
+  const group = new Group(),
+    dust = createBlownOff(group, { up: 1, gains: 0.5, lasts: 4 });
+  dust.step(1);
+  assert.equal(group.position.length(), 0, 'it hangs until it is sent');
+  dust.set(true);
+  dust.step(2);
+  assert.deepEqual(group.position.toArray(), [0, 2, 2]);
+  dust.step(2);
+  assert.ok(!group.visible && dust.isGone());
+  dust.set(false);
+  assert.ok(group.visible && group.position.length() === 0);
 });
