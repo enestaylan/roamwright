@@ -1076,7 +1076,7 @@ test('a house one can walk into has its doorway where it is told, and stops nobo
 test('a stain of several strips begins raggedly under its joint, and one of a single strip along the whole of it', () => {
   const tops = told => {
     const into = createHouseKit({ shapes: createUnitShapes() }).site(createHouseKit({ shapes: createUnitShapes() }).kitNew(), { seed: 4 });
-    fronts.wallStains(into, { columns: [0], wide: 3, long: 8, ...told });
+    marks.wallStains(into, { columns: [0], wide: 3, long: 8, ...told });
     const { position } = into.kit.stain.parts(false),
       heights = [];
     // a mark is two triangles, its upper corners the third and the fifth

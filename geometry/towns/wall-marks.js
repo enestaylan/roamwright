@@ -1,13 +1,13 @@
 /**
  * What is cut, scratched or painted on a wall: rows of signs that nobody can read any more, a drawing told as its strokes, the print of a hand; and
- * the moss that grows there.
+ * the moss that grows there, the soot over an opening that smoke came out of and the runoff under a ledge or out of a joint.
  * Each lies on a wall's face, its front to +z, and is a thin layer of flat strokes. It is built into a house's site (`houseKit.site`).
  * Worker-safe.
  *
  * ```js
  * import { createHouseKit, createUnitShapes } from 'roamwright';
  * import { wallMass } from 'roamwright/geometry/towns/stonework-parts.js';
- * import { handPrint, mossPatches, signRows, wallDrawing } from 'roamwright/geometry/towns/wall-marks.js';
+ * import { handPrint, mossPatches, signRows, wallDrawing, wallSoot, wallStains } from 'roamwright/geometry/towns/wall-marks.js';
  *
  * const houses = createHouseKit({ shapes: createUnitShapes() });
  * const into = houses.site(houses.kitNew(), { seed: 4 });
@@ -18,10 +18,12 @@
  * handPrint(into, { at: front.at, aside: 1.2, up: 0.9 });
  * mossPatches(into, { at: front.at, fits: front, high: 2, count: 5 });
  * mossPatches(into, { aside: 6, ahead: 2, round: 2, wide: 12.5, high: 7, count: 20 }); // all round a tower of 2 m
+ * wallSoot(into, { at: front.at, up: 1, high: 1, coats: 3 }); // over a window that burned
+ * wallStains(into, { at: front.at, up: 1.8, columns: [-0.8, 0.8], wide: 1, strips: 5, ragged: 0.2 }); // out of a joint that weeps
  * ```
  *
  * @level part
- * @need carved writing, a painted sign, a scrawl or moss on a wall
+ * @need carved writing, a painted sign, a scrawl, moss, soot or runoff on a wall
  * @module
  */
 import * as THREE from 'three';
@@ -30,8 +32,11 @@ import { inFrame } from '../builder/assemble.js';
 import { placedPart } from '../builder/placed-part.js';
 import { TRS } from '../builder/primitives.js';
 import { paint } from '../builder/stuff.js';
+import { facePut } from './house-kit-frame.js';
+import { kitSmudge, kitSoot, kitStain } from './house-kit-marks.js';
 import { shaded } from './stonework-parts.js';
 
+const ON_FACE = facePut(0, 0, 0);
 const GOLDEN = Math.PI * (3 - Math.sqrt(5)); // from one cushion of moss to the next, so that they lie all round
 const MARK = {
   thick: [0.03, 0.002, 2, 'm'], // how broad a stroke is
@@ -226,6 +231,71 @@ export const mossPatches = placedPart(
             ),
           );
         }
+      }
+    });
+    return {};
+  },
+);
+
+/**
+ * The black that smoke has left on a wall over its openings: `columns` of soot from a height up, each its own height and pattern, dark over the
+ * opening and gone at its head. The kit's stain material draws it over whatever the wall is made of.
+ */
+export const wallSoot = placedPart(
+  'wallSoot',
+  {
+    columns: [[0]],
+    wide: [1.6, 0.05, 40, 'm'],
+    high: [3, 0.05, 60, 'm'], // how far it climbs
+    uneven: [0.4, 0, 1],
+    smudge: [0.5, 0, 1], // how much of its height is black all over, before it parts into streaks
+    coats: [1, 1, 8], // how often the smoke has lain on it: 1 a small fire's, 4 a room's that burned out
+  },
+  (into, own) => {
+    const { columns, wide, smudge } = own,
+      chance = mulberry32(own.seed);
+    inFrame(into, own, () => {
+      for (const u of columns) {
+        const height = own.high * (1 - own.uneven * chance());
+        for (let coat = 0; coat < own.coats; coat++) {
+          kitSoot(into.kit, ON_FACE, { u, bottom: 0, width: wide * (0.85 + 0.3 * chance()), height, seed: chance() });
+          if (smudge) kitSmudge(into.kit, ON_FACE, { u, bottom: 0, width: wide * 0.8, height: height * smudge });
+        }
+      }
+    });
+    return {};
+  },
+);
+
+/** Runoff down a wall from its ledges: `columns` of stains under a height, each its own length and pattern. */
+export const wallStains = placedPart(
+  'wallStains',
+  {
+    columns: [[0]],
+    wide: [0.7, 0.05, 40, 'm'],
+    long: [1.4, 0.05, 60, 'm'],
+    uneven: [0.5, 0, 1],
+    strips: [1, 1, 12], // side by side in each stain: more, for what weeps out of a joint here and there and not from the length of a ledge
+    ragged: [0, 0, 1], // how far down some of them begin, a share of its length
+  },
+  (into, own) => {
+    const chance = mulberry32(own.seed);
+    inFrame(into, own, () => {
+      const { wide, long, strips, ragged, uneven } = own,
+        run = (u, top, width, height) => kitStain(into.kit, ON_FACE, { u, top, width, height, seed: chance() });
+      for (const u of own.columns) {
+        if (strips === 1) run(u, 0, wide, long * (1 - uneven * chance()));
+        else
+          for (let i = 0; i < strips; i++) {
+            const outer = Math.abs((2 * i) / (strips - 1) - 1), // the middle of it begins highest and runs furthest
+              top = ragged * long * 0.25 * (outer + chance());
+            run(
+              u + ((i + 0.5) / strips - 0.5) * wide,
+              -top,
+              (wide / strips) * (0.7 + 0.9 * chance()),
+              (long - top) * (1 - uneven * 0.5 * (outer + chance())),
+            );
+          }
       }
     });
     return {};

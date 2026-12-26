@@ -4,10 +4,10 @@ import test from 'node:test';
 import { Vector3 } from 'three';
 import { createUnitShapes } from '../geometry/builder/primitives.js';
 import { buildHouse } from '../geometry/towns/house-kinds.js';
-import { wallSoot } from '../geometry/towns/front-parts.js';
 import { KIT_KEYS } from '../geometry/builder/house-kit-palette.js';
 import { createHouseKit } from '../geometry/towns/house-kit.js';
 import { fossils, rakedShape, rakedWalls } from '../geometry/towns/raked-parts.js';
+import { wallSoot } from '../geometry/towns/wall-marks.js';
 import { boarding } from '../geometry/towns/woodwork-parts.js';
 
 const houses = createHouseKit({ shapes: createUnitShapes() });

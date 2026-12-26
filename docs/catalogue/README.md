@@ -417,7 +417,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [broken pottery lying about, on a rubbish heap, a ruin or the floor of a kitchen](part.md#broken-pottery-lying-about-on-a-rubbish-heap-a-ruin-or-the-floor-of-a-kitchen): `potsherd`
 - [buildings that stop a flier exactly where they are drawn, their doors and arches open](part.md#buildings-that-stop-a-flier-exactly-where-they-are-drawn-their-doors-and-arches-open): `bakeSolidShell`
 - [carved pieces for armies on a map, or pawns of a game of war](part.md#carved-pieces-for-armies-on-a-map-or-pawns-of-a-game-of-war): `carvedPawn`
-- [carved writing, a painted sign, a scrawl or moss on a wall](part.md#carved-writing-a-painted-sign-a-scrawl-or-moss-on-a-wall): `signRows`
+- [carved writing, a painted sign, a scrawl, moss, soot or runoff on a wall](part.md#carved-writing-a-painted-sign-a-scrawl-moss-soot-or-runoff-on-a-wall): `signRows`
 - [cast-off shackles, leg irons on the floor of a cell or a slave pen](part.md#cast-off-shackles-leg-irons-on-the-floor-of-a-cell-or-a-slave-pen): `looseIrons`
 - [cattle and sheep that stand still as cattle do, in one draw](part.md#cattle-and-sheep-that-stand-still-as-cattle-do-in-one-draw): `castArrays`
 - [clothes with nobody in them, or on a body of my own](part.md#clothes-with-nobody-in-them-or-on-a-body-of-my-own): `clothes`
@@ -492,6 +492,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [shadows, rats or husks that pour over the ground and are gone](part.md#shadows-rats-or-husks-that-pour-over-the-ground-and-are-gone): `createGroundStream`
 - [shafts of sunlight, and the dazzle of looking into the sun](part.md#shafts-of-sunlight-and-the-dazzle-of-looking-into-the-sun): `createSunInPicture`
 - [shafts, a pole, a yoke or collars for a beast to pull by](part.md#shafts-a-pole-a-yoke-or-collars-for-a-beast-to-pull-by): `pole`
+- [shelves along a wall, or a counter's panelled front](part.md#shelves-along-a-wall-or-a-counters-panelled-front): `shelving`
 - [shields along a ship's side, or a beast's head carved on her stem](part.md#shields-along-a-ships-side-or-a-beasts-head-carved-on-her-stem): `hungShields`
 - [ships sailing past in the distance, or something adrift on the water](part.md#ships-sailing-past-in-the-distance-or-something-adrift-on-the-water): `createShipsPassing`
 - [small farms in open country, their fields ending in no straight edge and their yards left free](part.md#small-farms-in-open-country-their-fields-ending-in-no-straight-edge-and-their-yards-left-free): `createFarmPlots`

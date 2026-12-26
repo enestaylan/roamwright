@@ -1,7 +1,16 @@
 /**
  * Shelves, the panelled front of a counter and the rail before it. Each stands upright at its joint, x across and its front to +z.
  *
+ * ```js
+ * import { GeometryBuilder } from 'roamwright';
+ * import { shelving } from 'roamwright/geometry/props/shelf-parts.js';
+ *
+ * const { boards } = shelving({ wood: new GeometryBuilder() }, { wide: 3, high: 2.2, shelves: 5, bays: 2, back: false });
+ * console.log(boards.length); // where what stands on them goes
+ * ```
+ *
  * @level part
+ * @need shelves along a wall, or a counter's panelled front
  * @module
  */
 import { Matrix4 } from 'three';

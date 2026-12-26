@@ -11,7 +11,7 @@ import * as THREE from 'three';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { lerp, TAU } from '../../math/numbers/scalar.js';
 import { moved } from '../../math/numbers/vectors.js';
-import { buildSnowDrift, iceBody, layIceBody } from './ice-block.js';
+import { buildSnowDrift, iceBody, layIceBody } from '../stones/ice-block.js';
 import { iceFacet } from './ice-cliff.js';
 import {
   C as defaultColor,
@@ -26,7 +26,7 @@ const LOTS_PASSED = 23; // numbers of the caller's stream that a block has alway
 
 /**
  * Emit a block of broken glacier ice at `(x, y, z)` in the cliff frame with scale `(sx, sy, sz)` and ice skin channel triple `tone`:
- * parted, chipped, its edges melted round, snow on its top ({@link geometry/land/ice-block! | geometry/land/ice-block}).
+ * parted, chipped, its edges melted round, snow on its top ({@link geometry/stones/ice-block! | geometry/stones/ice-block}).
  *
  * @param {Pick<import('../builder/builder.js').GB, 'raw'>} builder - Destination geometry builder.
  * @param {{ x: number, z: number }} origin - Cliff world origin.

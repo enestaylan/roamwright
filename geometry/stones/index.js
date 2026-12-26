@@ -11,3 +11,4 @@ export { drawStonesWith, meshWithStones, partStones } from './loose-stones.js';
 export { STAIN_SKIN_DEFAULTS, stainSkin, stainTowerFaces, stainWallFaces, stainWallNearPoints } from './stone-skin.js';
 export { chipEdges, cutAlong } from './stone-edges.js';
 export { beddedCrag } from './bedded-crag.js';
+export { buildSnowDrift, iceBody, layIceBody } from './ice-block.js';

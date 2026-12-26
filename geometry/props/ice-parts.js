@@ -21,7 +21,7 @@ import { TAU, lerp, sstep } from '../../math/numbers/scalar.js';
 import { definePart } from '../builder/assemble.js';
 import { placedPart } from '../builder/placed-part.js';
 import { TRS } from '../builder/primitives.js';
-import { iceBody, layIceBody } from '../land/ice-block.js';
+import { iceBody, layIceBody } from '../stones/ice-block.js';
 import { sampleSurface } from '../shapes/sampled-surface.js';
 import { standAt, within } from './craft.js';
 

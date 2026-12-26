@@ -4366,14 +4366,14 @@ const pieces = new GeometryBuilder();
 carvedPawn(pieces, { origin: [0, 0.8, 0], kind: 'cavalry', height: 0.165, color: [0.24, 0.07, 0.05], yaw: 0.2 });
 ```
 
-## Carved writing, a painted sign, a scrawl or moss on a wall
+## Carved writing, a painted sign, a scrawl, moss, soot or runoff on a wall
 
-`signRows` of `geometry/towns/wall-marks.js`. What is cut, scratched or painted on a wall: rows of signs that nobody can read any more, a drawing told as its strokes, the print of a hand; and the moss that grows there. Each lies on a wall's face, its front to +z, and is a thin layer of flat strokes. It is built into a house's site (`houseKit.site`). Worker-safe.
+`signRows` of `geometry/towns/wall-marks.js`. What is cut, scratched or painted on a wall: rows of signs that nobody can read any more, a drawing told as its strokes, the print of a hand; and the moss that grows there, the soot over an opening that smoke came out of and the runoff under a ledge or out of a joint. Each lies on a wall's face, its front to +z, and is a thin layer of flat strokes. It is built into a house's site (`houseKit.site`). Worker-safe.
 
 ```js
 import { createHouseKit, createUnitShapes } from 'roamwright';
 import { wallMass } from 'roamwright/geometry/towns/stonework-parts.js';
-import { handPrint, mossPatches, signRows, wallDrawing } from 'roamwright/geometry/towns/wall-marks.js';
+import { handPrint, mossPatches, signRows, wallDrawing, wallSoot, wallStains } from 'roamwright/geometry/towns/wall-marks.js';
 
 const houses = createHouseKit({ shapes: createUnitShapes() });
 const into = houses.site(houses.kitNew(), { seed: 4 });
@@ -4384,6 +4384,8 @@ wallDrawing(into, { at: front.at, up: 0.2, lines: boat, color: 0x7a2c1e });
 handPrint(into, { at: front.at, aside: 1.2, up: 0.9 });
 mossPatches(into, { at: front.at, fits: front, high: 2, count: 5 });
 mossPatches(into, { aside: 6, ahead: 2, round: 2, wide: 12.5, high: 7, count: 20 }); // all round a tower of 2 m
+wallSoot(into, { at: front.at, up: 1, high: 1, coats: 3 }); // over a window that burned
+wallStains(into, { at: front.at, up: 1.8, columns: [-0.8, 0.8], wide: 1, strips: 5, ragged: 0.2 }); // out of a joint that weeps
 ```
 
 ## Cast-off shackles, leg irons on the floor of a cell or a slave pen
@@ -5448,6 +5450,18 @@ import { pole, yoke } from 'roamwright/geometry/vehicles/cart-draught.js';
 const harness = new GeometryBuilder();
 const { tip } = pole(harness, { long: 3.4, high: 1.3 });
 const { beasts } = yoke(harness, { at: tip.at, beasts: 2 }); // where the oxen stand
+```
+
+## Shelves along a wall, or a counter's panelled front
+
+`shelving` of `geometry/props/shelf-parts.js`. Shelves, the panelled front of a counter and the rail before it. Each stands upright at its joint, x across and its front to +z.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { shelving } from 'roamwright/geometry/props/shelf-parts.js';
+
+const { boards } = shelving({ wood: new GeometryBuilder() }, { wide: 3, high: 2.2, shelves: 5, bays: 2, back: false });
+console.log(boards.length); // where what stands on them goes
 ```
 
 ## Shields along a ship's side, or a beast's head carved on her stem
