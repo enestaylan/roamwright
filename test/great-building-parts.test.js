@@ -1073,6 +1073,22 @@ test('a house one can walk into has its doorway where it is told, and stops nobo
   assert.deepEqual(span(corners, 0).map(Math.round), [-4, 4]);
 });
 
+test('a stain of several strips begins raggedly under its joint, and one of a single strip along the whole of it', () => {
+  const tops = told => {
+    const into = createHouseKit({ shapes: createUnitShapes() }).site(createHouseKit({ shapes: createUnitShapes() }).kitNew(), { seed: 4 });
+    marks.wallStains(into, { columns: [0], wide: 3, long: 8, ...told });
+    const { position } = into.kit.stain.parts(false),
+      heights = [];
+    // a mark is two triangles, its upper corners the third and the fifth
+    for (let i = 0; i < position.length; i += 18) heights.push(position[i + 7]);
+    return heights;
+  };
+  assert.deepEqual(tops({}), [0]);
+  const ragged = tops({ strips: 6, ragged: 0.6 });
+  assert.equal(ragged.length, 6);
+  assert.ok(new Set(ragged.map(y => y.toFixed(2))).size > 3 && ragged.every(y => y <= 0 && y > -5));
+});
+
 test("a colossus's finger stands as long as it is told, leans where it is told, and is thickest at the ground", () => {
   const upright = built(into => colossusFinger(into, { long: 12, thick: 2.6, sunk: 2, curls: 0 })),
     [low, high] = span(upright.corners, 1),

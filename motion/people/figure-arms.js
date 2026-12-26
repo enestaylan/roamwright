@@ -108,17 +108,21 @@ function createFigureArms({ gestureOf, letGo = () => null, seat, blade, flier = 
     work.twist += act[TWIST];
   }
   const BLOW_FELT = 0.002; // a blow weighing less than this is over
-  // A blow, a parry or a stagger from the combat layer (a fight's, as the actor's `fx_`) shapes the body while it lasts.
-  function blowArms(a, w, strike) {
-    const blow = (w.blow = a.fx_ && a.fx_.w > BLOW_FELT ? a.fx_ : strike);
+  // A blow, a parry or a stagger from the combat layer (a fight's, as the actor's `fx_`) shapes the body while it lasts, out of
+  // the turn, the lean and the reach the body has already: a light one takes little of them, or the hands would start in one frame.
+  function blowArms(a, work, strike) {
+    const blow = (work.blow = a.fx_ && a.fx_.w > BLOW_FELT ? a.fx_ : strike);
+    work.thrownL = work.thrownR = 0;
     if (!blow) return;
     const left = blow.w * blow.lw;
-    w.armR = lerp(w.armR, blow.ra, blow.w);
-    w.armL = lerp(w.armL, blow.la, left);
-    w.outR = lerp(w.outR, blow.outR, blow.w);
-    w.outL = lerp(w.outL, blow.outL, left);
-    w.twist = blow.tw * blow.w;
-    w.lean = blow.lean * blow.w;
+    work.thrownR = (blow.ra - work.armR) * blow.w;
+    work.thrownL = (blow.la - work.armL) * left;
+    work.armR += work.thrownR;
+    work.armL += work.thrownL;
+    work.outR = lerp(work.outR, blow.outR, blow.w);
+    work.outL = lerp(work.outL, blow.outL, left);
+    work.twist = lerp(work.twist, blow.tw, blow.w);
+    work.lean = lerp(work.lean, blow.lean, blow.w);
   }
   const CARRYING_SWING = 0.12, // how much of their swing arms keep that carry a load and that hold something at rest
     RESTING_SWING = 0.12,
@@ -249,8 +253,19 @@ function createFigureArms({ gestureOf, letGo = () => null, seat, blade, flier = 
     // leg that is free, whose shoulder is the higher
     const idleL = gesture ? idles(gesture[FL], gesture[LZ], gesture[LY]) : 1,
       idleR = gesture ? idles(gesture[FR], -gesture[RZ], gesture[RY]) : 1,
-      easeL = idleL * a.standing * sstep(0.35, 0.05, Math.abs(work.armL)) * (1 - work.holding * (work.restArm === LEFT)),
-      easeR = idleR * a.standing * sstep(0.35, 0.05, Math.abs(work.armR)) * (1 - work.holding * (work.restArm !== LEFT)),
+      // a blow takes an arm out of its ease by its own weight: judged by where the blow has thrown the arm, all of it would go in a few frames
+      easeL =
+        idleL *
+        a.standing *
+        sstep(0.35, 0.05, Math.abs(work.armL - work.thrownL)) *
+        (1 - work.holding * (work.restArm === LEFT)) *
+        (blow ? 1 - blow.w * blow.lw : 1),
+      easeR =
+        idleR *
+        a.standing *
+        sstep(0.35, 0.05, Math.abs(work.armR - work.thrownR)) *
+        (1 - work.holding * (work.restArm !== LEFT)) *
+        (blow ? 1 - blow.w : 1),
       own = (a.seed * 7.9) % 1,
       loose = 1 - SETTLED * work.upright;
     work.armL -= easeL * loose * HANGS[0] * (own - 0.4 + Math.max(0, work.weight)) + easeL * work.stoop * (1 - work.go);

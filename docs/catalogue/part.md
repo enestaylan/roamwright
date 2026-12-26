@@ -2072,6 +2072,19 @@ fieldstoneWall(into, { round: 14, open: 3 }); // once round a yard, open to the 
 barredGate(into, { ahead: 14, wide: 2.8, ajar: 0.7 });
 ```
 
+## A lump of ice, or icicles under an eave
+
+`iceBlock` of `geometry/props/ice-parts.js`. Ice by the piece: a block of it half sunk in the ground, and icicles along an edge. Both go into a builder drawn with `createIceMaterial` (`rendering/land/ice-material.js`), whose colours are no colours: how white a place is with rime, how much dirt is in it, how stained it is, each 0 to 1.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { iceBlock, icicles } from 'roamwright/geometry/props/ice-parts.js';
+
+const into = { ice: new GeometryBuilder() };
+iceBlock(into, { wide: 5, high: 2.6, deep: 4, dirt: 0.4 });
+icicles(into, { wide: 6, up: 4, count: 20, long: 1.8 }); // under the edge of a roof
+```
+
 ## A machine that stands still, half open or let down, in one shape with what is round it
 
 `assembleAs` of `geometry/builder/posed-build.js`. A whole whose parts can move, built as it stands at one moment: a bridge half drawn up, an engine wound, a hook let down. For what never moves in a picture; it is then part of what it is built into, and costs nothing of its own. Worker-safe.
@@ -2744,6 +2757,17 @@ stoneHearth(kit, { at: standing(4, groundAt(4, 7), 7) });
 trunk(kit, { at: standing(5.4, groundAt(5.4, 7), 7, 1.2), long: 1.8, bark: 0x1e1a17 });
 ```
 
+## A ring to chain somebody to, to moor a boat or tie a horse
+
+`ringBolt` of `geometry/props/ring-bolt.js`. An iron ring on an eye that is let into stone or wood: what a prisoner, a boat, a bull or a hawser is made fast to, on a wall's top, on a quay, in a stable's floor. Its eye stands at the joint, and the ring has fallen over to one side; hung from a wall it is turned to look out of it.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { ringBolt } from 'roamwright/geometry/props/ring-bolt.js';
+
+ringBolt(new GeometryBuilder(), { wide: 0.45, thick: 0.08, plate: 0.3 });
+```
+
 ## A river along a line
 
 `streamGeometry` of `geometry/land/stream.js`. Build river ribbons from a centreline, a water level and a sampled bed.
@@ -3209,6 +3233,7 @@ import { windingStair } from 'roamwright/geometry/towns/winding-stair.js';
 const houses = createHouseKit({ shapes: createUnitShapes() });
 const into = houses.site(houses.kitNew(), { seed: 3 });
 windingStair(into, { up: 0.1, high: 13, turns: 3.6, metal: 0xad8f6f }); // it hangs from the vault, its foot off the floor
+windingStair(into, { wide: 3, high: 5.6, turns: 1.7, pierced: true, above: 1.2, metal: 0x34302e }); // of iron gratings, up through a floor
 ```
 
 ## A skeleton of my own proportions for a movement to turn: a child, a giant, a puppet, four arms
@@ -4366,14 +4391,14 @@ const pieces = new GeometryBuilder();
 carvedPawn(pieces, { origin: [0, 0.8, 0], kind: 'cavalry', height: 0.165, color: [0.24, 0.07, 0.05], yaw: 0.2 });
 ```
 
-## Carved writing, a painted sign, a scrawl or moss on a wall
+## Carved writing, a painted sign, a scrawl, moss, soot or runoff on a wall
 
-`signRows` of `geometry/towns/wall-marks.js`. What is cut, scratched or painted on a wall: rows of signs that nobody can read any more, a drawing told as its strokes, the print of a hand; and the moss that grows there. Each lies on a wall's face, its front to +z, and is a thin layer of flat strokes. It is built into a house's site (`houseKit.site`). Worker-safe.
+`signRows` of `geometry/towns/wall-marks.js`. What is cut, scratched or painted on a wall: rows of signs that nobody can read any more, a drawing told as its strokes, the print of a hand; and the moss that grows there, the soot over an opening that smoke came out of and the runoff under a ledge or out of a joint. Each lies on a wall's face, its front to +z, and is a thin layer of flat strokes. It is built into a house's site (`houseKit.site`). Worker-safe.
 
 ```js
 import { createHouseKit, createUnitShapes } from 'roamwright';
 import { wallMass } from 'roamwright/geometry/towns/stonework-parts.js';
-import { handPrint, mossPatches, signRows, wallDrawing } from 'roamwright/geometry/towns/wall-marks.js';
+import { handPrint, mossPatches, signRows, wallDrawing, wallSoot, wallStains } from 'roamwright/geometry/towns/wall-marks.js';
 
 const houses = createHouseKit({ shapes: createUnitShapes() });
 const into = houses.site(houses.kitNew(), { seed: 4 });
@@ -4384,6 +4409,8 @@ wallDrawing(into, { at: front.at, up: 0.2, lines: boat, color: 0x7a2c1e });
 handPrint(into, { at: front.at, aside: 1.2, up: 0.9 });
 mossPatches(into, { at: front.at, fits: front, high: 2, count: 5 });
 mossPatches(into, { aside: 6, ahead: 2, round: 2, wide: 12.5, high: 7, count: 20 }); // all round a tower of 2 m
+wallSoot(into, { at: front.at, up: 1, high: 1, coats: 3 }); // over a window that burned
+wallStains(into, { at: front.at, up: 1.8, columns: [-0.8, 0.8], wide: 1, strips: 5, ragged: 0.2 }); // out of a joint that weeps
 ```
 
 ## Cast-off shackles, leg irons on the floor of a cell or a slave pen
@@ -5318,15 +5345,16 @@ import { createNoise } from 'roamwright/math/numbers/noise.js';
 const waters = createLandWaters({ vnoise: createNoise(7).vnoise, site: createLandSite() });
 ```
 
-## Roots, boughs or withies in a shape of my own; threads or webs slung between branches
+## Roots, boughs or withies in a shape of my own; threads or webs slung between branches; vines, creepers or lianas hung between two trees
 
-`bentLimbs` of `geometry/props/line-parts.js`. What is told by its lines alone: roots, withies or boughs that have grown or were bent into a shape of one's own; and fine strands slung from place to place, spiders' threads, gossamer, blown fleece.
+`bentLimbs` of `geometry/props/line-parts.js`. What is told by its lines alone: roots, withies or boughs that have grown or were bent into a shape of one's own; and fine strands slung from place to place, spiders' threads, gossamer, blown fleece; and a web of vines sagging from one tree to the next.
 
 ```js
 import { GeometryBuilder } from 'roamwright';
-import { bentLimbs, slungThreads } from 'roamwright/geometry/props/line-parts.js';
+import { bentLimbs, slungThreads, vineWeb } from 'roamwright/geometry/props/line-parts.js';
 
 bentLimbs(new GeometryBuilder(), { limbs: [{ points: [[0, 0, 0], [0.1, 0.9, 0], [0.6, 1.4, 0]], thick: 0.12 }], bark: 0x382b22 });
+vineWeb(new GeometryBuilder(), { from: [-3, 4.4, 0], to: [3, 3.8, 0], ropes: 9 });
 slungThreads(new GeometryBuilder(), { points: [[0, 2, 0], [3, 2.4, 1], [6, 2.1, 0]], strands: 3 });
 ```
 
@@ -5447,6 +5475,18 @@ import { pole, yoke } from 'roamwright/geometry/vehicles/cart-draught.js';
 const harness = new GeometryBuilder();
 const { tip } = pole(harness, { long: 3.4, high: 1.3 });
 const { beasts } = yoke(harness, { at: tip.at, beasts: 2 }); // where the oxen stand
+```
+
+## Shelves along a wall, or a counter's panelled front
+
+`shelving` of `geometry/props/shelf-parts.js`. Shelves, the panelled front of a counter and the rail before it. Each stands upright at its joint, x across and its front to +z.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { shelving } from 'roamwright/geometry/props/shelf-parts.js';
+
+const { boards } = shelving({ wood: new GeometryBuilder() }, { wide: 3, high: 2.2, shelves: 5, bays: 2, back: false });
+console.log(boards.length); // where what stands on them goes
 ```
 
 ## Shields along a ship's side, or a beast's head carved on her stem

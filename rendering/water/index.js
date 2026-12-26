@@ -46,5 +46,7 @@ export {
 } from './water-material.js';
 export { landWater, rippledStream, tintedWater } from './water-variants.js';
 export { waterShape } from './water-shape.js';
+export { createOpenPools } from './open-pools.js';
+export { createWaterJets } from './water-jets.js';
 export { WATER_LAYER, WATER_ORDER, waterMesh } from './water-meshes.js';
 export { createReefSurf } from './reef-surf.js';
