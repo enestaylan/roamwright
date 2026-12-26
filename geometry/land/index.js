@@ -83,7 +83,6 @@ export {
   emitGridCell,
   iceFacet,
 } from './ice-cliff.js';
-export { buildSnowDrift, iceBody, layIceBody } from './ice-block.js';
 export {
   buildBurstIceBlocks,
   buildFallenIceBlocks,

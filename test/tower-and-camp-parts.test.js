@@ -20,6 +20,7 @@ import { windowRows } from '../geometry/towns/front-parts.js';
 import { flagFloor } from '../geometry/towns/masonry-parts.js';
 import { cartWheel } from '../geometry/towns/rough-parts.js';
 import { SLAB_HEADS, standingSlab } from '../geometry/towns/slab-parts.js';
+import { GeometryBuilder } from '../index.js';
 import { windingStair } from '../geometry/towns/winding-stair.js';
 import { createGhostChains } from '../rendering/effects/ghost-chains.js';
 import { createWallSheen } from '../rendering/effects/wall-sheen.js';
@@ -51,6 +52,30 @@ test('a winding stair climbs its whole height within its breadth, and hangs wher
     corners(into => windingStair(into, told)),
     made,
   );
+});
+
+test('a winding stair may have gratings for treads, a newel that stands over its top, and stop a visitor', () => {
+  const told = { high: 5.6, wide: 3, turns: 1.7, rail: 0.9 };
+  let solids;
+  const whole = corners(into => windingStair(into, told)),
+    grated = corners(into => (solids = windingStair(into, { ...told, pierced: true, above: 1.5, solid: true }).solids));
+  assert.ok(grated.length > whole.length * 1.5);
+  assert.ok(Math.abs(reach(grated, 1)[1] - 7.1) < 1e-3 && reach(grated, 0)[1] < 1.75);
+  assert.equal(solids.length, 1);
+  assert.equal(
+    windingStair(
+      createHouseKit({ shapes: createUnitShapes() }).site(createHouseKit({ shapes: createUnitShapes() }).kitNew(), { seed: 3 }),
+      told,
+    ).solids,
+    undefined,
+  );
+});
+
+test('a winding stair goes into a bare table of builders as into a house kit', () => {
+  const trim = new GeometryBuilder(),
+    told = { high: 5.6, wide: 3, turns: 1.7, pierced: true };
+  windingStair({ trim }, told);
+  assert.equal(trim.parts(false).position.length, corners(into => windingStair(into, told)).length);
 });
 
 test('a floor laid in a bed shows nothing under it in its joints, and keeps its level', () => {

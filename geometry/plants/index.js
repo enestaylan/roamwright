@@ -29,7 +29,16 @@ export { growTree } from './tree-grow.js';
 export * from './tree-species.js';
 export { LEAF_CARD_TILES } from './leaf-tiles.js';
 export { leafCardAtlas, leafCardCoverage } from './leaf-atlas.js';
-export { addLeafCards, LEAF_CARD_BASE, LEAF_CARD_VERTEX_GLSL, LEAF_TWIG, leafCardCode, leafCardUv, writeLeafCard } from './leaf-cards.js';
+export {
+  addLeafCards,
+  addTipSprays,
+  LEAF_CARD_BASE,
+  LEAF_CARD_VERTEX_GLSL,
+  LEAF_TWIG,
+  leafCardCode,
+  leafCardUv,
+  writeLeafCard,
+} from './leaf-cards.js';
 export { DATE_PALM, DATE_PALM_FORMS, growPalm } from './plant-palm.js';
 export { TOPPLED_TREE, toppledTree } from './toppled-tree.js';
 export { montaneTree } from './montane-woods.js';

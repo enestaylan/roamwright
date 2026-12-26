@@ -31,6 +31,7 @@ export const distantFigure = definePart(
   {
     high: [1.78, 0.3, 30, 'm'], // to the top of its head
     broad: [1, 0.4, 2.5], // beside what is usual at its height
+    flung: [0, 0, 1], // how far its arms and legs are thrown out from it: the dead, once `tip` has laid them down
     skirt: [0, 0, 1], // how far down its legs the coat reaches: 1 to the ground
     skin: [0x8d8674],
     cloth: [0x57554b],
@@ -42,7 +43,7 @@ export const distantFigure = definePart(
     iron: [0x5b4332], // the spear's point
   },
   (into, own) => {
-    const { high, broad, skirt, helm, spear, shield, gear, iron, detail } = own,
+    const { high, broad, flung, skirt, helm, spear, shield, gear, iron, detail } = own,
       chance = mulberry32(own.seed),
       up = share => share * high,
       out = share => share * high * broad,
@@ -52,11 +53,14 @@ export const distantFigure = definePart(
       hand = [out(-0.2), up(0.6), out(0.09)];
     within(into, 'cloth', own, builder => {
       for (const side of [-1, 1]) {
-        const stride = side * chance() * out(0.05);
+        const stride = side * chance() * out(0.05),
+          thrown = flung && flung * (0.4 + 0.6 * chance()),
+          foot = side * out(0.085 + thrown * 0.24);
         if (skirt < 0.9)
-          limb(builder, [[side * out(0.085), 0, stride], [side * out(0.06), up(0.5), 0]], { thick: out(0.1), tip: 1.15, sides, chance }, hose); // prettier-ignore
-        const elbow = [side * out(0.2), up(0.62), -out(0.01)],
-          palm = side < 0 ? hand : [side * out(0.17), up(0.52), out(shield ? 0.12 : 0.05)];
+          limb(builder, [[foot, 0, stride], [side * out(0.06), up(0.5), 0]], { thick: out(0.1), tip: 1.15, sides, chance }, hose); // prettier-ignore
+        const elbow = [side * out(0.2 + thrown * 0.08), up(0.62 + thrown * 0.18), -out(0.01)],
+          held = side < 0 ? hand : [side * out(0.17), up(0.52), out(shield ? 0.12 : 0.05)],
+          palm = [held[0] + side * out(thrown * 0.24), held[1] + up(thrown * 0.42), held[2]];
         limb(builder, [[side * out(0.125), up(0.8), 0], elbow, palm], { thick: out(0.075), tip: 0.7, sides, chance }, coat);
       }
       turned(

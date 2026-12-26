@@ -24,6 +24,7 @@ import { Matrix4 } from 'three';
 import { nearestWord } from '../../runtime/kinds/nearest-word.js';
 import { seedOfText } from '../../math/numbers/random.js';
 import { atOnce, isWork } from '../../runtime/frames/in-steps.js';
+import { layFrame } from './builder-frame.js';
 
 // What every part is told beside its own parameters: the frame it stands in, the bone it follows, how finely it is made (0 near, 1 in the
 // middle, 2 far), its chance, the joint it stands on, and a second one, of another part, that it runs to.
@@ -113,11 +114,17 @@ export function needed(fits, has, words) {
 /**
  * Builds in the frame a part was told, on the bone it was told, and leaves the builder as it was.
  *
- * @param {object} into The builder.
+ * @param {object} into The builder; or a table of them by stuff, a room's or a house kit's, each of which then has the frame laid within its own.
  * @param {{ at?: Matrix4 | null, bone?: number }} own What the part was told.
  * @param {() => void} build Writes into the builder, its joint at the origin.
  */
 export function inFrame(into, { at = null, bone = 0 }, build) {
+  if (!into.box && !('M' in into)) {
+    const takeOff = [...new Set(Object.values(into))].filter(builder => builder?.box).map(builder => layFrame(builder, at));
+    build();
+    for (const off of takeOff) off();
+    return;
+  }
   const { M, bone: before } = into;
   into.M = at;
   into.bone = bone;

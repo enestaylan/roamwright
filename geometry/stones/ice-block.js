@@ -9,7 +9,7 @@
 
 import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU, lerp, sstep } from '../../math/numbers/scalar.js';
-import { stoneBody } from '../stones/stone-body.js';
+import { stoneBody } from './stone-body.js';
 
 const FAMILY = 7; // blocks of each size: laid turned, tilted and drawn out, no two look alike
 // How a block of each size is made: crumbs to a man's knee, blocks to twice his height, and those as large as a house.

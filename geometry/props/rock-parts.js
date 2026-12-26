@@ -97,9 +97,10 @@ export const stone = definePart(
     level: [0, 0, 0.9], // how much of its height is sheared off, so that its top is level; `high` is what is left
     falls: [0, 0, 4], // metres down for each metre to its right that the cut slopes, beyond the level part
     fallsFrom: [0, -40, 40, 'm'], // from where on: right of its middle, or left of it under 0
+    stuff: ['rock'],
   },
   (into, own) => {
-    const { wide, made, sunk, lean, soil, relief, mottled, mossy, detail, seed } = own,
+    const { wide, made, sunk, lean, soil, relief, mottled, mossy, stuff, detail, seed } = own,
       kind = kindOfStone(made),
       over = own.high ?? (wide * kind.high) / kind.long,
       deep = own.deep ?? (wide * kind.deep) / kind.long,
@@ -129,7 +130,7 @@ export const stone = definePart(
       scale = over / (tall * (1 - sunk));
     if (own.level) sheared(shape, x => min.y + tall - (own.falls * Math.max(0, x * size - own.fallsFrom)) / scale);
     enterStone(shape, made);
-    within(into, 'rock', own, builder =>
+    within(into, stuff, own, builder =>
       builder.add(shape, C(own.stone, mottled, chance), TRS(0, -min.y * scale - (over * sunk) / (1 - sunk), 0, size, scale, size, 0, lean)),
     );
     return { top: standAt(own, [0, over, Math.sin(lean) * over], wide * 0.6, deep * 0.6) };

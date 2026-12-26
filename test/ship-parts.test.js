@@ -43,7 +43,7 @@ function sumOf(parts) {
 const BEFORE = {
   cog: 'f25a35d6e242 d6bd2c869872',
   rowingBoat: '1614f6d9267a 176f6850d990',
-  longboat: '268b5b3215ad 7c88c2287829',
+  longboat: 'ddfb7f99b566 7c88c2287829', // near, her oars lie between thole pins, where a galley's have ports
   threeMaster: '90884d47769c 7e7c3bc2c28c',
   galley: 'cc78bf1c0c75 47e0a3eea172',
 };
