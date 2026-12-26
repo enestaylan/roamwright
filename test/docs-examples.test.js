@@ -182,7 +182,10 @@ async function run(code) {
         names.set(name, module[name]);
       }
   }
-  const body = code.replace(/^import .*$/gm, '').replaceAll('import.meta.url', "'file:///world.js'");
+  const body = code
+    .replace(/^import .*$/gm, '')
+    .replace(/^export /gm, '')
+    .replaceAll('import.meta.url', "'file:///world.js'");
   // the text around an example names the function it shows; and what a page around it has
   for (const word of new Set(body.replaceAll('...', ' ').match(/(?<![.\w'])[a-zA-Z]\w*/g)))
     if (!names.has(word) && !new RegExp(`(?:const|let|function)\\s+(?:\\{[^}]*)?\\b${word}\\b`).test(body)) {

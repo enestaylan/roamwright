@@ -6089,12 +6089,15 @@ crenellatedHead(into, { at: eaves.at, fits: eaves, broken: 0.2 }); // a fifth of
 `createFountainWater` of `rendering/towns/fountain-water.js`. The water of a fountain of bowls: still in its basin and in each bowl, and let down between them in round sheets that foam where they land. It takes the joints of the engine's stonework as they are (`gardenBasin`, `fountainTiers`).
 
 ```js
+import { createHouseKit, createUnitShapes } from 'roamwright';
 import { fountainTiers, gardenBasin } from 'roamwright/geometry/towns/terrace-parts.js';
 import { createFountainWater } from 'roamwright/rendering/towns/fountain-water.js';
 
+const houses = createHouseKit({ shapes: createUnitShapes() }),
+  into = houses.site(houses.kitNew(), { seed: 3 });
 const { water } = gardenBasin(into, { wide: 6 }),
   { bowls } = fountainTiers(into);
-const fountain = createFountainWater(scene, { basin: water, bowls, material: pondWater });
+const fountain = createFountainWater(scene, { basin: water, bowls }); // `material`: the world's own water
 // each frame
 fountain.setTime(seconds);
 ```
