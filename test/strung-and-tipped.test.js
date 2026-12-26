@@ -8,6 +8,7 @@ import { looseSaddle } from '../geometry/props/hand-props.js';
 import { strungBeast } from '../geometry/props/strung-beast.js';
 import { standThings } from '../geometry/props/things-on-set.js';
 import { standing } from '../geometry/props/craft.js';
+import { createKindList, defineKind } from '../runtime/kinds/kinds.js';
 
 const boundsOf = builder => {
   const geometry = builder.build();
@@ -27,8 +28,14 @@ test('a strung beast hangs straight down from its joint, however that leans', ()
 });
 
 test('a row leans its thing to its front by `tip`, and to its side by `roll`', () => {
-  const list = { post: { title: 'Post', recipe: { post: { part: bole, high: 3, thick: 0.1, flare: 0, lean: 0, bends: 0, sunk: 0 } } } },
-    boundsAt = row => {
+  const list = createKindList();
+  defineKind(
+    'thing',
+    'post',
+    { title: 'Post', recipe: { post: { part: bole, high: 3, thick: 0.1, flare: 0, lean: 0, bends: 0, sunk: 0 } } },
+    { list },
+  );
+  const boundsAt = row => {
       const wood = new GB();
       standThings({ Y: () => 3, block() {}, build: draw => draw({ wood }, () => 0.5) }, [{ kind: 'post', ...row }], { list });
       return boundsOf(wood);
