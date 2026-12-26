@@ -266,6 +266,21 @@ day.toggle(); // Night
 
 **Gives back:** `toggle` says whether it was turned; `show` brings the button to where the visitor is, each time they come to another place.
 
+## A land raised behind the bar, with its times kept and a failure told
+
+`createWorldStart` of `runtime/loading/world-start.js`. The start of a world whose lands are raised one to a page: the steps of the chosen land done behind the bar, each timed and the slow ones written down, a failure told, and what the visitor came for done once they are in.
+
+```js
+import { nextFrame } from 'roamwright/runtime/frames/frame-yield.js';
+import { arriveBy, createWorldStart } from 'roamwright/runtime/loading/world-start.js';
+
+const start = createWorldStart({ stepsOf: land => [['Laying the land', () => layGround(land)]], progress: bar.show, drawn: nextFrame });
+if (await start.raise('north')) arriveBy({ city: ({ id }) => goTo(id) }, arrival, 'north', openingView);
+start.times; // [['Laying the land', 412], …], and `ready`, the whole wait
+```
+
+**Gives back:** `raise` resolves false where the land could not be raised; the wait is told from `since` on.
+
 ## A large graph that opens at once, laid out by the build
 
 `packGraph` of `runtime/graph/graph-pack.js`. A graph as a build writes it out and a page reads it: thousands of nodes, each with the place the build laid it out at (`layoutInput` and `layOutGraph`), and tens of thousands of links, whose few kinds, words and sources are named once each and pointed at by number. Plain data, for a module of its own that is fetched when the graph first opens. What the page shows of the kinds (names, colours) is not in it.
@@ -669,19 +684,6 @@ watch(); // each frame, after the lights are set
 
 **Gives back:** Asked once a frame, after the lights are set.
 
-## An arrival behind the dark whose first view is spread over frames
-
-`movesPeople` of `runtime/loading/arrival-frames.js`. What each frame does behind the dark curtain of an arrival (`runtime/loading/arrival-stage.js`), so that no two heavy parts of the first view fall into one frame. Frames count from 0, where the visitor is set down; `ARRIVAL_AWAY` is the time before, while the place is being prepared, and any other number below 0 is a frame of no arrival, which does everything.
-
-```js
-import { drawnInArrival, movesPeople } from 'roamwright/runtime/loading/arrival-frames.js';
-
-drawnInArrival(1); // 'farShadow': of the hidden frames, the second draws only that
-movesPeople(1); // false: people are stepped from the third on
-```
-
-**Gives back:** Whether people, crowds, labels and effects are stepped in it.
-
 ## Buttons on the page for what the keys do
 
 `createPageButtons` of `runtime/pages/page-buttons.js`. A column of small buttons at the page's left edge, one for each thing a key opens, so that a visitor with only fingers has them too. On a low page they shrink until all of them fit.
@@ -736,7 +738,7 @@ const crossing = createCrossing({
 
 ## Loading: the visitor sees what is being made and how far it has come
 
-`createLoadingBar` of `runtime/loading/loading-page.js`. The bar that shows how far a long job has come: "2 of 5 · Raising the cities" over a line two fifths full. It stands wherever the page is waiting: in the title's column while that shows, in the middle of the page once it has gone, over a panel. A job that ends hands the bar on, so that a chain of loads leaves no blank screen between them, and a job that fails gives its place to one line that says so.
+`createLoadingBar` of `runtime/loading/loading-page.js`. The bar that shows how far a long job has come: "2 of 5 · Raising the cities" over a line two fifths full. It stands wherever the page is waiting: in the title's column while that shows, in the middle of the page once it has gone, over a panel. A job that ends hands the bar on, so that a chain of loads leaves no blank screen between them and is told as one, with one count (`arrival-count.js`); a job that fails gives its place to one line that says so.
 
 ```js
 import { createLoadingBar } from 'roamwright/runtime/loading/loading-page.js';
@@ -748,7 +750,7 @@ await loading.run([
 ]);
 ```
 
-**Gives back:** `show` moves the bar to a step, counted from 1, with `over` over a panel that is about to open; `lift` puts one that is shown over the page before its column fades; `handOn` ends a job that another may follow, and `hideHanded` takes the bar away where none did; `hideOver` hides one that stands over a panel, for when that panel shuts; `run` does the steps in turn, each after its words can be seen, and hands the bar on, or says which step failed and throws its error. **Ends:** `dispose()`.
+**Gives back:** `show` moves the bar to a job's step, counted from 1, with `over` over a panel that is about to open; `isLast` is the count's (`createArrivalCount`): the job that ends an arrival; `lift` puts one that is shown over the page before its column fades; `handOn` ends a job that another may follow, and `hideHanded` takes the bar away where none did; `hideOver` hides one that stands over a panel, for when that panel shuts; `run` does the steps in turn, each after its words can be seen, and hands the bar on, or says which step failed and throws its error. **Ends:** `dispose()`.
 
 ## Meeting the one who was looked for: from how far, past whom, on a roof or in the air
 
@@ -807,6 +809,22 @@ document.body.innerHTML = chartHtml({
 ```
 
 **Gives back:** HTML; an empty chart where nothing has a value.
+
+## One bar and one count over all that is done until the visitor stands where they chose to go
+
+`createArrivalCount` of `runtime/loading/arrival-count.js`. One count for a whole arrival. Many jobs follow each other from the choice of a place to the moment the visitor stands there: a land is left, a page is loaded, the land is raised, a journey ends. Each counts its own steps from one; the visitor is told of a single row of them, "4 of 9", that only ever rises, across the load of a page and also where a page was lost and loaded again.
+
+```js
+import { createArrivalCount } from 'roamwright/runtime/loading/arrival-count.js';
+
+const count = createArrivalCount();
+count.step(1, 6, 'Crossing the sea'); // { step: 1, steps: 6, share: 0.17 }: whoever begins an arrival says how many it takes
+count.step(1, 2, 'Laying the land'); // { step: 2, steps: 6, share: 0.33 }: another job, the same count
+count.step(2, 2, 'Raising the town'); // step 3
+count.step(1, 2, 'Going to the quay', { isLast: true }); // step 5: the last job ends the row, whatever was left out
+```
+
+**Gives back:** - `step` takes a job's own count and gives the arrival's: the step, how many there are, and how full the bar is, from 0 to 1. The same words again are the same step. Where a job needs more steps than are left, their number grows and the bar goes on from where it stands; with `isLast` the job is the arrival's last, and the count goes on to where only its steps are left. - `told` keeps the line the visitor reads, for the next page to begin with; `end` closes the count: the next step is the first of another.
 
 ## One look for everything that stands round the world
 
