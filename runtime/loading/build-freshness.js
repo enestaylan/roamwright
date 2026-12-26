@@ -168,7 +168,7 @@ export function watchBuildFreshness({
     if (nav?.serviceWorker && serviceWorkerUrl) {
       swTimer = host.setTimeout(() => nav.serviceWorker.register(serviceWorkerUrl).catch(() => {}), workerAfterMs);
     }
-    pollTimer = host.setInterval(() => ask(), askEveryMs);
+    pollTimer = host.setInterval(() => doc?.hidden || ask(), askEveryMs); // a tab nobody looks at asks as they return
     doc?.addEventListener?.('visibilitychange', onVisibility);
   }
 

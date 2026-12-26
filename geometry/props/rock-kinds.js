@@ -27,14 +27,14 @@ export const ROCK = {
   },
   rubble: {
     title: 'Rubble',
-    usual: { wide: 2.2, deep: 1.7, high: 0.6, least: 0.16, most: 0.7 },
-    recipe: { heap: { part: stones, lay: 'heaped', count: 48, middle: 0.85 } },
+    usual: { wide: 2.2, deep: 1.7, high: 0.6, least: 0.16, most: 0.7, count: 48 },
+    recipe: { heap: { part: stones, lay: 'heaped', middle: 0.85 } },
   },
   scree: { title: 'Scree', usual: { wide: 6, deep: 4, most: 0.9, count: 60 }, recipe: { stones: { part: stones } }, bars: false },
   cairn: {
     title: 'Cairn',
-    usual: { wide: 1.5, high: 0.95, least: 0.22, most: 0.5, made: 'field' },
-    recipe: { heap: { part: stones, lay: 'heaped', count: 60, middle: 0.8 } },
+    usual: { wide: 1.5, high: 0.95, least: 0.22, most: 0.5, count: 60, made: 'field' },
+    recipe: { heap: { part: stones, lay: 'heaped', middle: 0.8 } },
   },
   stoneRing: {
     title: 'Ring of stones',

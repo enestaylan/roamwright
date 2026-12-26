@@ -1,6 +1,6 @@
 /**
  * The recipes of what a wood is strewn with: stumps, dead and fallen trees, driftwood, roots, mushrooms, tufts of
- * grass and the nests of ants, each a row of parts.
+ * grass, dry palm fronds and the nests of ants, each a row of parts.
  *
  * ```js
  * standGrown(kit, 'snag', { x: 4, z: 2, high: 5 }); // what grows, and no beds or shelves fetched with it
@@ -14,7 +14,7 @@
  */
 import { bole, bough, cap, root, rootPlate, stalk } from './growth-parts.js';
 import { antNest, sward } from './ground-parts.js';
-import { leafClump } from './leaf-parts.js';
+import { leafClump, palmFrond } from './leaf-parts.js';
 import { deadFronds } from './shore-parts.js';
 import { spread } from './spread.js';
 import { standFrom } from './stand-from.js';
@@ -99,6 +99,7 @@ export const GROWTH = {
   },
   root: { title: 'Root', usual: { long: 2.4, thick: 0.18 }, recipe: { root: { part: root, forks: 2 } }, bars: false },
   grassTufts: { title: 'Tufts of grass', usual: { flowers: 0.2 }, recipe: { grass: { part: sward } }, bars: false },
+  palmFrond: { title: 'Dry palm frond', recipe: { frond: { part: palmFrond } }, bars: false },
   antNest: { title: "Ants' nest", recipe: { nest: { part: antNest } }, bars: false },
   mushroom: { title: 'Mushroom', recipe: { stalk: { part: stalk }, cap: { part: cap, on: 'stalk.top', high: 0.03 } }, bars: false },
 };

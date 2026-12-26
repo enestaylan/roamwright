@@ -4,7 +4,8 @@
 // error while it rose: the run stops that land there, naming it), does not stand within its deadline, or reuses a land
 // material through a program variant the land did not warm.
 // A world whose `sets` debug handle has `prepare(id)` (async) has it run before each set is raised, outside the measured
-// window: the work a scene does behind its curtain before it raises the set (warming the set's pipelines), as a visitor sees the set.
+// window: the end of the visitor's own arrival, whose dark would let a set hold frames nobody sees, and the work a scene does behind its curtain
+// before it raises the set (warming the set's pipelines), as a visitor sees the set.
 // With `--compare=<addr:id,id;...>`, judges only the named sets beside a reference build (`<ENV>_BASE2`), the two by turns in
 // one browser, so both meet the same load: a busy host only ever adds to a frame, so the shortest of a set's longest frames is
 // its own, and no quiet is needed (judgeHeld). Fails sets that newly hold or newly reuse a land material through an unwarmed
