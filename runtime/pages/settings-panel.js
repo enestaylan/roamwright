@@ -308,14 +308,16 @@ export const QUALITY_WORDS = Object.freeze({
     `Automatic follows what your device holds, and changes with it. A level you choose is kept until you change it. Suggested for this device: ${suggested}.`,
   automatic: suggested => `Automatic (${suggested})`,
   reduced: parts => `Reduced now: ${parts.slice(0, 3).join(', ')}${parts.length > 3 ? ` and ${parts.length - 3} more` : ''}.`,
-  levels: Object.freeze({ low: 'Low', medium: 'Medium', high: 'High' }),
+  levels: Object.freeze({ low: 'Low', medium: 'Medium', high: 'High', ultra: 'Ultra' }),
 });
 
 /**
  * The row for the quality: Automatic first, then each level. A level chosen by hand stays until the visitor changes it.
  *
  * @param {{ chosenQuality: () => string | null, chooseQuality: (level: string | null) => void, suggestedQuality: () => string,
- *   reducedNow?: () => string[] }} quality What `createQualityFit` gives; null stands for Automatic. `reducedNow`: what the picture has at
+ *   recommendedQuality?: () => string, reducedNow?: () => string[] }} quality What `createQualityFit` gives; null stands for Automatic, which
+ *   is named by the level it draws with (`suggestedQuality`). The note names what would suit the device (`recommendedQuality`), which may be
+ *   one that Automatic never takes. `reducedNow`: what the picture has at
  *   less than its fullest now, in words, the most missed first (`reduced` of `createQualityLadder`); the row then says so in one line.
  * @param {object} [options]
  * @param {Partial<typeof QUALITY_WORDS>} [options.words] `levels` may name others than low, medium and high.
@@ -323,21 +325,22 @@ export const QUALITY_WORDS = Object.freeze({
  * @returns {object} A row for {@link createSettings}, by the id `quality`.
  */
 export function qualitySetting(
-  { chosenQuality, chooseQuality, suggestedQuality, reducedNow = () => [] },
+  { chosenQuality, chooseQuality, suggestedQuality, recommendedQuality = suggestedQuality, reducedNow = () => [] },
   { words = {}, onChoose = () => {} } = {},
 ) {
   const say = { ...QUALITY_WORDS, ...words },
-    suggested = () => say.levels[suggestedQuality()] ?? suggestedQuality();
+    wordOf = level => say.levels[level] ?? level,
+    recommended = () => wordOf(recommendedQuality());
   return {
     id: 'quality',
     name: say.name,
     note() {
       const parts = reducedNow();
-      return parts.length ? `${say.note(suggested())} ${say.reduced(parts)}` : say.note(suggested());
+      return parts.length ? `${say.note(recommended())} ${say.reduced(parts)}` : say.note(recommended());
     },
     kind: 'choice',
     choices: () => [
-      { value: null, name: say.automatic(suggested()) },
+      { value: null, name: say.automatic(wordOf(suggestedQuality())) },
       ...Object.entries(say.levels).map(([value, name]) => ({ value, name })),
     ],
     get: chosenQuality,

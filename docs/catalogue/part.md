@@ -565,6 +565,18 @@ if (isUnseen(performance.now())) drawMore(); // asked once a frame
 
 **Gives back:** Asked once a frame with the frame's time in milliseconds; the first of several frames is never such a moment.
 
+## A check that the highest quality level holds nothing back
+
+`levelFaults` of `runtime/device/level-faults.js`. Says what is wrong with the figures of a world's quality levels: whether the highest, which holds nothing back, really has every figure and none at less than the level below it, and whether anything but the visitor's hand could take it.
+
+```js
+import assert from 'node:assert/strict';
+import { levelFaults } from 'roamwright/runtime/device/level-faults.js';
+
+const levels = { high: { trees: 75, shadowEvery: 2 }, ultra: { trees: 400, shadowEvery: 1 } };
+assert.deepEqual(levelFaults({ levels, fuller: { trees: 'more', shadowEvery: 'less' }, automatic: ['low', 'medium', 'high'] }), []);
+```
+
 ## A city's or a fort's wall with a sloping face, in bays and courses; a platform or a hill raised by hand, its sides sloping
 
 `batteredWall` of `geometry/towns/battered-parts.js`. A wall whose outer face leans back as it goes up: the curtain of a city or a fort, a terrace, the foot of a tower. Its face is laid in courses of their own colors, between ribs of stone that part it into bays, so that its stains break at the joints and it does not look like one slab. And a platform whose four sides slope: the revetments a palace stands on, a hill raised by hand. Worker-safe.
@@ -2447,7 +2459,7 @@ const page = { state, post, store, emit, noteLog: console.log },
 fit.startQuality();
 ```
 
-**Gives back:** `cardTime` is called round each drawn frame, `chooseQuality` when a visitor picks a preset by hand; `levelNow` is the level in use, a preset or one of the ladder's; the rest starts, stops and reads the fit.
+**Gives back:** `cardTime` is called round each drawn frame, `chooseQuality` when a visitor picks a preset by hand; `levelNow` is the level in use, a preset or one of the ladder's; `suggestedQuality` the preset Automatic draws with, and `recommendedQuality` what to tell a visitor would suit the device, which may be the one of `offers`; the rest starts, stops and reads the fit.
 
 ## A pilaster, a cornice or a beam seated in a cliff's face
 
@@ -5264,7 +5276,7 @@ quality.settle(); // once the first pictures have been drawn: from here the fram
 const loop = createFrameLoop({ step, render, fit: quality.timing });
 ```
 
-**Gives back:** `start()`, `settle()`, `rest()` after a resize; `timing` for `createFrameLoop`; `getName()`, `getLevel()` with its figures, and `levelNow()`, which names a ladder's too; `suggestedQuality()`, `chosenQuality()`, `chooseQuality(name | null)` and `reducedNow()`, for `qualitySetting`; `cardTime()`; `hold(who, held)`; `store`.
+**Gives back:** `start()`, `settle()`, `rest()` after a resize; `timing` for `createFrameLoop`; `getName()`, `getLevel()` with its figures, and `levelNow()`, which names a ladder's too; `suggestedQuality()`, `recommendedQuality()`, `chosenQuality()`, `chooseQuality(name | null)` and `reducedNow()`, for `qualitySetting`; `cardTime()`; `hold(who, held)`; `store`.
 
 ## Reed walls and thatch for a hut
 
