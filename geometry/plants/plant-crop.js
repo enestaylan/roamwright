@@ -5,6 +5,7 @@
  */
 import { TAU, lerp } from '../../math/numbers/scalar.js';
 import { linear } from './plant-parts.js';
+import { foot } from './plant-tuft.js';
 
 /**
  * How many parts a crop's tuft has in each ring, as `TUFT_DETAIL` (`geometry/plants/plant-tuft.js`): `stalks`, `leaves`, `ear` (points of its
@@ -52,13 +53,6 @@ const STRAW = [linear(0xcdb67e), linear(0xb9a06a), linear(0xdac996)],
     pale: linear(0x93a9dc),
     boll: linear(0xb39a5c),
   };
-
-// A place within `spread` of a tuft's middle.
-function foot(rng, spread) {
-  const angle = rng() * TAU,
-    reach = Math.sqrt(rng()) * spread;
-  return [Math.cos(angle) * reach, 0, Math.sin(angle) * reach];
-}
 
 // Standing corn of either sort: stalks that carry a hanging ear, the leaves dying on them.
 function corn(shape, { stalks, leaves, ear, awns, canopy }, rng, { spread, tallest }, kind) {

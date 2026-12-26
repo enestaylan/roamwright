@@ -41,7 +41,7 @@ geometry/towns/town-houses.js geometry/towns/house-kit-frame.js TOWN_HOUSE_METRI
 math/land/mountain-ranges.js math/land/mountain-ranges-shape.js RANGE_SHAPE crestOf
 motion/animals/bird-pose.js geometry/animals/bird-frame.js BIRD_BONES
 motion/animals/limbed-pose.js motion/animals/limbed-binding.js bindLimbed
-motion/animals/quadruped.js motion/animals/quadruped-rig.js BONE QUADRUPED_BONES EYE_BONES LEGS MANE_BONES bindRig makeRig rememberBoneRest restoreBoneRest
+motion/animals/quadruped.js motion/animals/quadruped-rig.js BONE QUADRUPED_BONES LEGS MANE_BONES bindRig makeRig rememberBoneRest restoreBoneRest
 motion/animals/saurian-pose.js motion/animals/saurian-binding.js bindSaurian
 motion/bodies/body-side.js geometry/people/handedness.js LEFT_HANDED builtLook isRightHanded
 motion/crowds/crowd-hold.js geometry/bodies/figure-bones.js BEARER_POLE

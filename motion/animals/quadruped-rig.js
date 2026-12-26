@@ -12,7 +12,7 @@ import { createTrunk } from './trunk-sway.js';
 /**
  * The skeleton of a beast on four legs, by numbers. `BONE` names the bones ("L" is the left side), `LEGS` holds the first bone of each
  * leg (fore left, fore right, hind left, hind right), `QUADRUPED_BONES` is how many a beast with all of them has and `MANE_BONES` how many hang
- * its mane. `EYE_BONES` is how many more a head has whose eyes and lids move.
+ * its mane.
  */
 const BONE = {
     ...{ root: 0, hips: 1, chest: 2, neck: 3, neck2: 4, head: 5, jaw: 6, earL: 7, earR: 8, lip: 9, tail: 26, crest: 29 },
@@ -22,7 +22,6 @@ const BONE = {
   },
   MANE_BONES = 5,
   QUADRUPED_BONES = 41, // how many a creature with all of them has
-  EYE_BONES = 4,
   LEGS = [10, 14, 18, 22],
   PARENT = [
     -1, 0, 0, 2, 3, 4, 5, 5, 5, 5, 2, 10, 11, 12, 2, 14, 15, 16, 1, 18, 19, 20, 1, 22, 23, 24, 1, 26, 27, 2, 2, 4, 2, 2, 2, 3, 4, 31, 31, 5,
@@ -174,4 +173,4 @@ function restoreBoneRest(bone) {
   return true;
 }
 
-export { BONE, EYE_BONES, IDLE_FOLD, LEGS, MANE_BONES, QUADRUPED_BONES, bindRig, makeRig, rememberBoneRest, restoreBoneRest };
+export { BONE, IDLE_FOLD, LEGS, MANE_BONES, QUADRUPED_BONES, bindRig, makeRig, rememberBoneRest, restoreBoneRest };

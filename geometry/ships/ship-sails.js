@@ -17,13 +17,6 @@ const HEMP = [0.36, 0.3, 0.2],
   SPAR = 0x7d6850; // oiled fir, greyed by the weather
 /** The colour of a vessel's masts and yards, linear: her spec's `spar`, or that of common fir. */
 const sparOf = spec => C(spec.spar ?? SPAR);
-/**
- * A mast's own sail colour where it has one (a ship refitted with canvas taken from other vessels), else the vessel's.
- * @param {object} spec - The vessel.
- * @param {object} mast - One of her masts.
- * @returns {number} sRGB hex.
- */
-const sailOf = (spec, mast) => mast.sail ?? spec.sail;
 /** How broad a bolt of sailcloth is, and the doubled strip where two are sewn together, in metres. */
 const CLOTH = 0.66,
   SEAM = 0.035;
@@ -200,4 +193,4 @@ export function createShipSails({ hash = createHash() } = {}) {
   return { sewnSail, squareSail };
 }
 
-export { CLEW_GIVE, CLOTH, HANG, HEMP, PUFF, SEAM, sailOf, sparOf };
+export { CLEW_GIVE, CLOTH, HANG, HEMP, PUFF, SEAM, sparOf };

@@ -4,18 +4,14 @@
  * @module
  */
 
-import { ROOM, SIDE, SURFACE } from '../builder/city-surface.js';
+import { ROOM, SIDE, SURFACE, wearPart } from '../builder/city-surface.js';
 import { HALL_SHADES, buildDoorLeaf, buildSteps } from './city-doors.js';
 import { pierceWall } from './city-facade-windows.js';
 import { buildShopFronts } from './city-shops.js';
-import { LEVEL, addPane, buildWindow } from './city-window.js';
+import { LEVEL, addPane, frontSides, buildWindow } from './city-window.js';
 
 const PLAIN_DOOR = { width: 1.05, height: 2.25 }; // metres
 const LEAF = { high: 0.62, gap: 0.018 }; // metres: a sheet of a loading door, and the seam under it
-const use = (work, part, wear = work.dress.wear) =>
-  work.walls.use(work.dress[part].surface, work.dress[part].colour, wear, work.dress.seed);
-const frontSides = level => (level === LEVEL.near ? SIDE.noBack : SIDE.front);
-
 function homeFront(work, wall, top) {
   const { walls, dress, style, level } = work,
     { length } = wall,
@@ -37,23 +33,23 @@ function homeFront(work, wall, top) {
       bay,
     });
   }
-  use(work, 'wall');
+  wearPart(work, 'wall');
   if (level === LEVEL.far) walls.panel(0, 0, length, top);
   else pierceWall(walls, [0, length], [0, top], holes, dress.wear);
   for (const hole of holes) {
     if (hole.door) {
       if (level !== LEVEL.far) {
-        use(work, 'trim');
+        wearPart(work, 'trim');
         walls.recess([hole.u0, hole.u1], [hole.v0, hole.v1], [-0.35, 0]);
         buildDoorLeaf(work, hole, -0.3);
-        use(work, 'trim');
+        wearPart(work, 'trim');
         const broad = 0.2;
         walls.slab([hole.u0 - broad, hole.u0], [raised, hole.v1 + 0.1], [0, 0.09], frontSides(level));
         walls.slab([hole.u1, hole.u1 + broad], [raised, hole.v1 + 0.1], [0, 0.09], frontSides(level));
         walls.slab([hole.u0 - broad - 0.1, hole.u1 + broad + 0.1], [hole.v1 + 0.1, hole.v1 + 0.32], [0, 0.3], SIDE.noBack);
         buildSteps(work, [hole.u0 - 0.15, hole.u1 + 0.15], raised);
       } else {
-        use(work, 'door');
+        wearPart(work, 'door');
         walls.panel(hole.u0, 0, hole.u1, hole.v1, 0.02);
       }
       continue;
@@ -69,12 +65,12 @@ function homeFront(work, wall, top) {
     };
     buildWindow(work, hole, room, { over: 'lintel', pick: 0.8 });
     if (level === LEVEL.near && dress.seed % 5 < 2) {
-      use(work, 'iron');
+      wearPart(work, 'iron');
       for (let u = hole.u0 + 0.1; u < hole.u1; u += 0.13)
         walls.slab([u - 0.008, u + 0.008], [hole.v0 + 0.02, hole.v1 - 0.02], [0.03, 0.045], SIDE.front + SIDE.left + SIDE.right);
     }
   }
-  use(work, 'trim');
+  wearPart(work, 'trim');
   if (level !== LEVEL.far) {
     const door = holes[doorBay];
     walls.slab([0, door.u0 - 0.2], [0, 0.5], [0, 0.06], SIDE.noBack);
@@ -99,7 +95,7 @@ function lobbyFront(work, wall, top) {
       seed: dress.seed,
       colour: HALL_SHADES[2],
     };
-  use(work, 'wall');
+  wearPart(work, 'wall');
   walls.slab([0, length], [high, top], [-0.4, 0.06], SIDE.noBack);
   for (let i = 0; i <= count; i++) {
     const [u0, u1] = [Math.max(0, pitch * i - half), Math.min(length, pitch * i + half)];
@@ -109,7 +105,7 @@ function lobbyFront(work, wall, top) {
     const [u0, u1] = [pitch * i + half, pitch * (i + 1) - half];
     addPane(glass, [u0, u1], [0.12, high], -0.3, room);
     if (level === LEVEL.far) continue;
-    use(work, 'frame');
+    wearPart(work, 'frame');
     walls.slab([u0, u1], [0, 0.14], [-0.4, -0.22], SIDE.front + SIDE.top);
     walls.slab([u0, u1], [2.75, 2.85], [-0.4, -0.22], SIDE.front + SIDE.top + SIDE.bottom);
     const lights = i === doors ? 4 : 3;
@@ -122,7 +118,7 @@ function lobbyFront(work, wall, top) {
       const u = u0 + ((u1 - u0) * (k + 0.5)) / lights;
       walls.slab([u + (k % 2 ? -0.32 : 0.28), u + (k % 2 ? -0.28 : 0.32)], [0.8, 1.7], [-0.22, -0.14], SIDE.noBack);
     }
-    use(work, 'trim');
+    wearPart(work, 'trim');
     walls.slab([u0 - 0.6, u1 + 0.6], [3.05, 3.3], [-0.3, 2.1], SIDE.noBack);
     walls.use(SURFACE.lamp, [1, 0.86, 0.66], 0, dress.seed);
     for (let k = 0; k < 3; k++) {
@@ -169,13 +165,13 @@ function dockFront(work, wall, top) {
         half = door ? 0.6 : Math.min(1.75, pitch * 0.42);
       return { u0: pitch * (i + 0.5) - half, u1: pitch * (i + 0.5) + half, v0: 0.02, v1: door ? 2.7 : top - 0.95, door };
     });
-  use(work, 'wall');
+  wearPart(work, 'wall');
   if (level === LEVEL.far) walls.panel(0, 0, length, top);
   else pierceWall(walls, [0, length], [0, top], holes);
   holes.forEach((hole, i) => {
     const { u0, u1, v0, v1 } = hole;
     if (level === LEVEL.far) {
-      use(work, 'door');
+      wearPart(work, 'door');
       walls.panel(u0, v0, u1, v1, 0.02);
       return;
     }
@@ -190,9 +186,9 @@ function dockFront(work, wall, top) {
       else walls.panel(u0, v0, u1, v1, -0.28);
     }
     walls.shade = 1;
-    use(work, 'trim');
+    wearPart(work, 'trim');
     walls.slab([u0 - 0.2, u1 + 0.2], [v1, v1 + 0.34], [0, 0.06], frontSides(level));
-    use(work, 'iron');
+    wearPart(work, 'iron');
     if (level === LEVEL.near && !hole.door) for (const u of [u0 - 0.12, u1 + 0.12]) walls.drum([u, 0, 0.16], 0.9, [0.08, 0.08], 6);
   });
 }
@@ -208,7 +204,7 @@ function courtFront(work, wall, top) {
       v0: i ? 1.25 : 0.1,
       v1: Math.min(top - 0.5, 2.5),
     }));
-  use(work, 'wall');
+  wearPart(work, 'wall');
   if (level === LEVEL.far) walls.panel(0, 0, wall.length, top);
   else pierceWall(walls, [0, wall.length], [0, top], holes, dress.wear);
   holes.forEach((hole, i) => {

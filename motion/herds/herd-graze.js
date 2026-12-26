@@ -17,7 +17,7 @@
 import { TAU, clamp } from '../../math/numbers/scalar.js';
 import { restLying } from './crowd-herd.js';
 import { walkRound } from '../crowds/crowd-routine.js';
-import { layHerd, spineGap, spineOf } from './herd-layout.js';
+import { drawn, layHerd, spineGap, spineOf } from './herd-layout.js';
 
 /** How a grazing herd stands and moves when a caller gives nothing else (metres, seconds). */
 export const HERD_GRAZE_DEFAULTS = Object.freeze({
@@ -56,8 +56,6 @@ const STEPS = 20, // times the herd moves on before it is back where it began: a
   SPREADS = 26, // metres about as far as others take it up,
   TAKEN = 6, // and metres a second at which it passes from one to the next
   LOOK = [2.6, 6.5]; // seconds a head stays up
-
-const drawn = ([least, most], share) => least + (most - least) * share;
 
 /**
  * Lays out a herd at graze.

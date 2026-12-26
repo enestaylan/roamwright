@@ -315,6 +315,14 @@ function stick(builder, start, end, radius, color, geometry = cyl6) {
   builder.add(geometry, color, m.compose(at.set(start[0], start[1], start[2]), turn, size.set(radius, len, radius)));
 }
 
+/**
+ * A colour as builders take it, whichever way it was told.
+ *
+ * @param {number | number[]} color sRGB hex, or linear already.
+ * @returns {number[]} Linear, 0 to 1.
+ */
+export const colorOf = color => (Array.isArray(color) ? color : linearColour(color));
+
 let sharedUnitShapes = null;
 /** Return a lazily created shared library of default unit scenery shapes. */
 export const defaultUnitShapes = () => (sharedUnitShapes ??= createUnitShapes());

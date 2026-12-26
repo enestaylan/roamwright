@@ -38,8 +38,16 @@ const plainMaterials = () => {
   const plain = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 });
   return { wood: plain, cloth: plain, glass: new THREE.MeshStandardMaterial({ vertexColors: true, emissive: 0x332211 }) };
 };
-// Runs the work on the page, when no worker pool is given.
-const runHere = (job, inputOf, here) => Promise.resolve().then(here);
+/**
+ * Runs the work on the page, where no pool of workers is given.
+ *
+ * @param {string} job What a pool would call it.
+ * @param {() => object} inputOf What a pool would be sent.
+ * @param {() => T} here The work itself.
+ * @returns {Promise<T>}
+ * @template T
+ */
+export const runHere = (job, inputOf, here) => Promise.resolve().then(here);
 
 /**
  * Makes the meshes of a ship kit's ships.

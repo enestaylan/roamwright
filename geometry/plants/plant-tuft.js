@@ -240,8 +240,14 @@ const PLANTS = {
   },
   ...CROP_GROWERS,
 };
-// A place within `spread` of a tuft's middle.
-function foot(rng, spread) {
+/**
+ * A place within a tuft, where one of its stalks stands.
+ *
+ * @param {() => number} rng Draws from 0 to 1.
+ * @param {number} spread Metres from its middle.
+ * @returns {number[]} `[x, 0, z]` from there.
+ */
+export function foot(rng, spread) {
   const angle = rng() * TAU,
     reach = Math.sqrt(rng()) * spread;
   return [Math.cos(angle) * reach, 0, Math.sin(angle) * reach];

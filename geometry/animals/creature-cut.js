@@ -35,8 +35,14 @@ const DARK = 0.35, // how light the face of a cut is, of the hide about it
   LEVEL = 0.85, // how far a cut is laid level
   SPLINTER = 0.03; // a piece the cut went through is left out when it is less than this share of the part: the root of a spine whose tip is elsewhere
 
-// The bone that has the most of a corner.
-function boneOf({ skinIndex, skinWeight }, corner) {
+/**
+ * The bone that has the most of a corner.
+ *
+ * @param {{ skinIndex: ArrayLike<number>, skinWeight: ArrayLike<number> }} skin Four bones and their shares for each corner.
+ * @param {number} corner
+ * @returns {number}
+ */
+export function boneOf({ skinIndex, skinWeight }, corner) {
   let most = corner * 4;
   for (let k = most + 1; k < corner * 4 + 4; k++) if (skinWeight[k] > skinWeight[most]) most = k;
   return skinIndex[most];

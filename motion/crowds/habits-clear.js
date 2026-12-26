@@ -23,6 +23,7 @@ import {
   SHOULDERS,
   UPPER_ARM,
 } from '../../geometry/bodies/figure-bones.js';
+import { times } from '../people/arm-to-place.js';
 import { outerHand, wayOnto } from '../people/hands-meet.js';
 
 const CELL = 0.03, // metres between two places the surface is known at
@@ -168,7 +169,6 @@ function turn(x, y, z) {
     [sy, -sx * cy, cx * cy],
   ];
 }
-const times = (a, b) => b.map(col => [0, 1, 2].map(k => a[0][k] * col[0] + a[1][k] * col[1] + a[2][k] * col[2]));
 // An arm bent to reach `goal`, its elbow out along `pole` (of unit length, across the way there): the upper arm's basis, how far the elbow is
 // folded, and where the elbow is.
 function reachTo(shoulder, goal, pole) {

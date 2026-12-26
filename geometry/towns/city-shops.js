@@ -9,8 +9,8 @@ import { createHash, mulberry32 } from '../../math/numbers/random.js';
 import { buildAwning } from './city-awning.js';
 import { HALL_SHADES, buildDoorLeaf } from './city-doors.js';
 import { pierceWall } from './city-facade-windows.js';
-import { ROOM, SIDE, SURFACE, wallFrame } from '../builder/city-surface.js';
-import { LEVEL, addPane } from './city-window.js';
+import { ROOM, SIDE, SURFACE, wallFrame, wearPart } from '../builder/city-surface.js';
+import { LEVEL, addPane, frontSides } from './city-window.js';
 import { GOODS, SHOP_TRADES, nameShop } from './shop-trades.js';
 import { layWriting, textWidth } from './sign-letters.js';
 
@@ -92,9 +92,6 @@ export function divideShops({ dress, chance, trades }, length, side) {
   return { entry, at, units };
 }
 
-const use = (work, part, wear = work.dress.wear) =>
-  work.walls.use(work.dress[part].surface, work.dress[part].colour, wear, work.dress.seed);
-const frontSides = level => (level === LEVEL.near ? SIDE.noBack : SIDE.front);
 const bright = ([red, green, blue]) => red + green + blue > 0.9;
 
 // The writing on a sign, as large as its place lets it be.
@@ -123,7 +120,7 @@ function buildBlade(work, { u0, u1, unit, light, deal: { badge } }, foot) {
     u = chance(unit, 12, 45) < 0.5 ? u0 + 0.14 : u1 - 0.14,
     out = 0.32 + half,
     thick = 0.07;
-  use(work, 'iron');
+  wearPart(work, 'iron');
   walls.bar([u, foot + high + 0.05, 0], [u, foot + high + 0.05, out + half], 0.02);
   walls.slab([u - thick, u + thick], [foot, foot + high], [out - half, out + half], SIDE.all - SIDE.left - SIDE.right);
   walls.use(SURFACE.lamp, light.colour, DIM.box, dress.seed);
@@ -154,7 +151,7 @@ function buildShopDoor(work, at, low, room) {
   const { walls, glass, level, dress } = work,
     end = at + DOOR.width,
     front = [-0.13, -0.05];
-  use(work, 'frame');
+  wearPart(work, 'frame');
   for (const u of [at, end - 0.06]) walls.slab([u, u + 0.06], [0.02, DOOR.height], front, SIDE.front + SIDE.left + SIDE.right);
   walls.slab([at, end], [DOOR.height - 0.07, DOOR.height], front, SIDE.front + SIDE.top + SIDE.bottom);
   walls.slab([at, end], [0.02, 0.2], front, SIDE.front + SIDE.top);
@@ -214,7 +211,7 @@ function buildShop(work, shop, top) {
       seed: goods,
       colour: HALL_SHADES[seed % 4],
     };
-  use(work, 'trim');
+  wearPart(work, 'trim');
   for (const u of [u0, u1 - PILASTER]) {
     walls.slab([u, u + PILASTER], [0, fascia[0]], [-0.3, 0.05], SIDE.noBack);
     if (level !== LEVEL.near) continue;
@@ -222,14 +219,14 @@ function buildShop(work, shop, top) {
     walls.slab([u - 0.015, u + PILASTER + 0.015], [fascia[0] - 0.16, fascia[0]], [0, 0.085], SIDE.noBack);
   }
   if (sign === 'box') walls.use(SURFACE.lamp, light.colour, DIM.box, dress.seed);
-  else use(work, 'fascia', dress.wear * 0.6);
+  else wearPart(work, 'fascia', dress.wear * 0.6);
   walls.slab([u0 + 0.01, u1 - 0.01], fascia, [-0.3, 0.12], SIDE.noBack);
-  use(work, 'trim');
+  wearPart(work, 'trim');
   walls.slab([u0 - 0.03, u1 + 0.03], [fascia[1], top], [-0.3, 0.2], SIDE.noBack);
   if (shut) buildShutter(work, [left, right], fascia[0], seed);
   else {
     addPane(glass, [left, right], [low, fascia[0]], -0.12, room);
-    use(work, 'fascia', dress.wear * 0.7);
+    wearPart(work, 'fascia', dress.wear * 0.7);
     for (const [a, b] of [
       [left, doorAt],
       [doorAt + DOOR.width, right],
@@ -244,7 +241,7 @@ function buildShop(work, shop, top) {
     }
     if (level !== LEVEL.far) {
       const panes = Math.max(1, Math.round((right - left) / 1.7));
-      use(work, 'frame');
+      wearPart(work, 'frame');
       for (let i = 0; i <= panes; i++) {
         const u = left + ((right - left) * i) / panes;
         if (u > doorAt - 0.1 && u < doorAt + DOOR.width + 0.1) continue;
@@ -262,7 +259,7 @@ function buildShop(work, shop, top) {
     const lamps = Math.max(2, Math.round((u1 - u0) / 1.6));
     for (let i = 0; i < lamps; i++) {
       const u = u0 + ((u1 - u0) * (i + 0.5)) / lamps;
-      use(work, 'iron');
+      wearPart(work, 'iron');
       walls.bar([u, fascia[1] + 0.02, 0.1], [u, fascia[1] + 0.14, 0.42], 0.012);
       walls.slab([u - 0.07, u + 0.07], [fascia[1] + 0.06, fascia[1] + 0.14], [0.36, 0.5], SIDE.all - SIDE.bottom);
       walls.use(SURFACE.lamp, [1, 0.78, 0.5], 0, dress.seed);
@@ -287,7 +284,7 @@ export function buildShopFronts(work, wall, top) {
   if (level !== LEVEL.far) walls.panel(0, 0, length, top, -0.42);
   for (const unit of units) buildShop(work, unit, top);
   if (!entry) return;
-  use(work, 'wall');
+  wearPart(work, 'wall');
   const hole = { u0: at + 0.3, u1: at + entry - 0.3, v0: 0.14, v1: 2.85 };
   if (level === LEVEL.far) {
     walls.panel(at, 0, at + entry, top);
@@ -296,7 +293,7 @@ export function buildShopFronts(work, wall, top) {
   pierceWall(walls, [at, at + entry], [0, top], [hole]);
   walls.recess([hole.u0, hole.u1], [hole.v0, hole.v1], [-0.35, 0]);
   buildDoorLeaf(work, hole, -0.28);
-  use(work, 'trim');
+  wearPart(work, 'trim');
   walls.slab([hole.u0 - 0.1, hole.u1 + 0.1], [0, 0.14], [0, 0.25], SIDE.noBack);
   walls.slab([hole.u0 - 0.16, hole.u1 + 0.16], [hole.v1, hole.v1 + 0.2], [0, 0.1], SIDE.noBack);
 }

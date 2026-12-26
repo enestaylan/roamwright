@@ -68,7 +68,14 @@ function turn([x, y, z]) {
     [sy, -sx * cy, cx * cy],
   ];
 }
-const times = (a, b) => b.map(col => [0, 1, 2].map(k => a[0][k] * col[0] + a[1][k] * col[1] + a[2][k] * col[2]));
+/**
+ * One turn after another, each the three columns of its matrix.
+ *
+ * @param {number[][]} a The turn that comes last.
+ * @param {number[][]} b The one before it.
+ * @returns {number[][]}
+ */
+export const times = (a, b) => b.map(col => [0, 1, 2].map(k => a[0][k] * col[0] + a[1][k] * col[1] + a[2][k] * col[2]));
 
 /**
  * Where a row of angles brings a hand.
