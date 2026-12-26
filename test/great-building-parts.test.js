@@ -30,7 +30,7 @@ import * as fronts from '../geometry/towns/front-parts.js';
 import * as gardens from '../geometry/towns/garden-parts.js';
 import * as gates from '../geometry/towns/gate-parts.js';
 import { buildHouse } from '../geometry/towns/house-kinds.js';
-import { KIT_KEYS } from '../geometry/towns/house-kit-frame.js';
+import { KIT_KEYS } from '../geometry/builder/house-kit-palette.js';
 import { createHouseKit } from '../geometry/towns/house-kit.js';
 import { domeRoof, gableRoof } from '../geometry/towns/house-parts.js';
 import * as markets from '../geometry/towns/market-parts.js';

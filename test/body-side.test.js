@@ -19,7 +19,8 @@ import { HAND_R, HEAD } from '../geometry/bodies/figure-bones.js';
 import { TOOLS } from '../geometry/props/tool-kinds.js';
 import { MARKS } from '../geometry/people/face-marks.js';
 import { crowdArrays } from '../geometry/people/crowd-weld.js';
-import { CROWD_POSE_WIDTH, crowdRig } from '../rendering/people/crowd-rig.js';
+import { CROWD_POSE_WIDTH } from '../geometry/people/crowd-own.js';
+import { crowdRig } from '../rendering/people/crowd-rig.js';
 import { DT, LOOK, buildBody, material, people, pipeline, play, stage, world } from './figure-stage.js';
 
 const { assembleFigure } = createFigureAssembler({

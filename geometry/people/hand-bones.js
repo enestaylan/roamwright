@@ -33,7 +33,7 @@ const KNUCKLES = [
     [0.77, 0.76, 0.95],
   ];
 /** The bones of the middle finger, from the knuckle out, the last with the flesh of its tip. */
-const JOINTS = [0.046, 0.0285, 0.0225];
+const HAND_JOINTS = [0.046, 0.0285, 0.0225];
 /** The thumb's root, beside the wrist. */
 const THUMB_AT = [0.012, -0.652, 0.019];
 /** Its bones: the one in the ball of the thumb, and the two that are seen. */
@@ -266,7 +266,7 @@ function setThumb(pose, hand, ways) {
 export {
   FINGERS,
   FINGER_FLESH,
-  JOINTS,
+  HAND_JOINTS,
   THUMB,
   THUMB_AT,
   THUMB_FLESH,

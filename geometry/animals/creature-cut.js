@@ -6,7 +6,7 @@
  * import * as THREE from 'three';
  * import { creaturePart } from 'roamwright/geometry/animals/creature-cut.js';
  * import { creatureMaterial } from 'roamwright/rendering/animals/creature-material.js';
- * import { geometryOf } from 'roamwright/geometry/builder/builder.js';
+ * import { geometryOf } from 'roamwright/geometry/meshes/geometry-view.js';
  *
  * const trophy = new THREE.Mesh(geometryOf(creaturePart('dragon', 'head', { hide: { back: 0x30382c } })), creatureMaterial(true));
  * ```
@@ -18,6 +18,7 @@
 import { nearestWord } from '../../runtime/kinds/nearest-word.js';
 import { creatureAtOnce, creatureBuild } from './creature-kinds.js';
 import { limbedBones } from './limbed-landmarks.js';
+import { boneOf } from './corner-bone.js';
 
 /** The bones of each part that may be had alone; of a pair the right one, but for `wings`. */
 const PARTS = {
@@ -34,13 +35,6 @@ const PARTS = {
 const DARK = 0.35, // how light the face of a cut is, of the hide about it
   LEVEL = 0.85, // how far a cut is laid level
   SPLINTER = 0.03; // a piece the cut went through is left out when it is less than this share of the part: the root of a spine whose tip is elsewhere
-
-// The bone that has the most of a corner.
-function boneOf({ skinIndex, skinWeight }, corner) {
-  let most = corner * 4;
-  for (let k = most + 1; k < corner * 4 + 4; k++) if (skinWeight[k] > skinWeight[most]) most = k;
-  return skinIndex[most];
-}
 
 const edgeKey = (a, b) => (a < b ? `${a} ${b}` : `${b} ${a}`);
 

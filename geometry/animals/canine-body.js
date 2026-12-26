@@ -5,14 +5,15 @@
  */
 
 import * as THREE from 'three';
-import { BONE, LEGS, MANE_BONES, makeRig } from '../../motion/animals/quadruped.js';
+import { BONE, LEGS, MANE_BONES, makeRig } from '../../motion/animals/quadruped-rig.js';
 import { atOnce } from '../../runtime/frames/in-steps.js';
 import { breedOf } from './animal-canine-breeds.js';
 import { NO_ANIMAL_OPTIONS, animalNoise } from './animal-options.js';
 import { BEAST_KIN, kinFace, kinHide, kinMarks, kinPupils } from './beast-kin.js';
 import { GB } from '../builder/builder.js';
 import { caninePlan } from './canine-anatomy.js';
-import { canineCoat, canineHide } from './canine-coat.js';
+import { canineHide } from './canine-coat.js';
+import { canineCoat } from './canine-colours.js';
 import { canineEyes, canineFace, pupilsOf } from './canine-face.js';
 import { hangEyes } from './creature-eye.js';
 import { tongueJoint } from './canine-tongue.js';

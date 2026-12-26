@@ -7,10 +7,11 @@
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
 import { animalNoise, NO_ANIMAL_OPTIONS } from './animal-options.js';
-import { beastHide, mix } from './beast-coat.js';
+import { beastHide } from './beast-coat.js';
 import { COAT_FAR, LONG_COAT_FAR } from './coat-tags.js';
 import { C } from '../builder/primitives.js';
 import { limbsOf } from './limbed-landmarks.js';
+import { mixInto } from '../../math/numbers/vectors.js';
 
 const WOLF_HAIR = 0.034, // the body hair of a coat of `fur` 1, in the beast's own heights (coat-lengths.js)
   LONG = 0.045, // metres from which a coat is a long one, in tufts
@@ -114,14 +115,14 @@ function creatureCoat(build, detail, options = NO_ANIMAL_OPTIONS) {
   function marks(col, at) {
     // on the head the marks run out over the brow, and the dark of the back over the crown
     const brow = at.face ? sstep(0.62, 0.2, at.along) : 1;
-    if (at.face && told.back !== null) mix(col, dark, 0.8 * at.face * brow * sstep(-0.1, 0.05, at.up));
+    if (at.face && told.back !== null) mixInto(col, dark, 0.8 * at.face * brow * sstep(-0.1, 0.05, at.up));
     if (pattern && brow) {
       const within = clamp(pattern(at, told.scale, seed) / SOFT, -1, 1),
         ragged = detail > 1 ? 0.5 * (fbm(at.z * 60, at.y * 60 + at.x * 40, 1, seed) - 0.5) : 0;
-      mix(col, markColour, told.marked * sstep(-0.35, 0.35, within + ragged) * brow);
+      mixInto(col, markColour, told.marked * sstep(-0.35, 0.35, within + ragged) * brow);
     }
     const own = onNeck(at.x, at.y, at.z, at.ny);
-    if (own) mix(col, maneColour, own);
+    if (own) mixInto(col, maneColour, own);
   }
   const numbers = {
       pale: told.belly === null ? 0.55 : 1,
@@ -229,7 +230,7 @@ function withHooves(cover, hooves) {
         shoe = onHoof(x, y, z);
       if (!shoe) return within;
       const horny = sstep(shoe.high, 0.86 * shoe.high, y);
-      mix(
+      mixInto(
         col,
         shoe.color.map(v => v * lerp(1.35, 0.9, y / shoe.high) * (0.9 + 0.2 * Math.sin(y * 420) ** 2)),
         horny,

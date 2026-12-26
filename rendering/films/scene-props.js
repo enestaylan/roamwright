@@ -9,20 +9,18 @@ import * as THREE from 'three';
 import { placeWornProp } from '../people/worn-props.js';
 import { sstep } from '../../math/numbers/scalar.js';
 import { sampleBallisticArc } from '../../motion/physics/ballistic-arc.js';
-import { cupShare, cupTaken, levelCups } from '../../motion/people/cup-in-hand.js';
 import { createPropCarry } from '../../motion/people/prop-carry.js';
 import { advanceTranslation, createPropCarriers } from './prop-carriers.js';
 import { createPropContact } from '../../motion/people/prop-contact.js';
 import { createPropRoll } from '../../motion/physics/prop-roll.js';
 import { createScenePropRemoval } from './scene-prop-removal.js';
 import { createPropSightline } from '../camera/prop-sightline.js';
+import { propRecord } from './prop-record.js';
 import { createPropTops } from './prop-tops.js';
+import { cupInHand, tellHand, vesselInHand } from './drink-in-hand.js';
 import { overFrames } from '../../runtime/frames/in-steps.js';
 
-const SMALL_GRIP = 0.012, // default finger grip radius in metres
-  MOUTH = new THREE.Vector3(0, 0.1, 0.09), // mouth offset from head bone in figure units
-  BEFORE_PALM = 0.5,
-  UP = new THREE.Vector3(0, 1, 0);
+const UP = new THREE.Vector3(0, 1, 0);
 
 /**
  * Creates a named scene prop registry bound to `scene` and actor hand/IK helpers.
@@ -79,12 +77,6 @@ export function createSceneProps({
   const props = {},
     propList = [],
     propOrders = new Map(),
-    _mouth = new THREE.Vector3(),
-    _palm = new THREE.Vector3(),
-    _arm = new THREE.Vector3(),
-    _neck = new THREE.Vector3(),
-    _wide = new THREE.Vector3(),
-    _turn = new THREE.Matrix4(),
     _catchPoint = new THREE.Vector3(),
     _elbow = new THREE.Vector3(),
     _vecScratch = new THREE.Vector3(),
@@ -99,56 +91,13 @@ export function createSceneProps({
     propTops.read(obj);
     if (!obj.name) obj.name = name;
     scene?.add(obj);
-    props[name] = {
-      obj,
-      made: obj.quaternion.clone(), // how it is turned as it is made: so it lies again whenever a scene begins
-      spin,
-      tw: null,
-      s: 1,
-      bone: null,
-      hand: null,
-      left: false,
-      onForearm: false,
-      taken: false,
-      takenOther: false,
-      warmed: false,
-      warming: false,
-      contact: null,
-      guided: false,
-      carrier: false,
-      worn: null,
-      replaces: null,
-      tick: obj.userData.tick || null,
-      roll: null,
-      rollRest: 0,
-      light: null,
-      lightSpec: obj.userData.light || null,
-      vessel: obj.userData.vessel || null,
-      cup: obj.userData.cup || null,
-      cupWith: null, // whose hand has been told that it holds this cup, and which
-      cupLeft: false,
-      twoHanded: !!obj.userData.twoHanded,
-      carrySpan: obj.userData.carrySpan || 0,
-      carryGrips: obj.userData.carryGrips || null,
-      carryOffset: obj.userData.carryOffset || null,
-      carryYaw: obj.userData.carryYaw || 0,
-      grip: obj.userData.grip || obj.userData.vessel?.thin || SMALL_GRIP,
-    };
+    props[name] = propRecord(obj, spin);
+
     if (propList.length) propList.push(props[name]);
     return props[name];
   }
 
   const { remove, syncCarryingProp } = createScenePropRemoval({ props, propList, propOrders, hide });
-
-  // Tells the hand a cup is in that it holds one, and the hand it was in that it does not.
-  function tellHand(prop) {
-    if (!prop.cup) return;
-    const holder = prop.obj.visible && !prop.onForearm ? prop.hand : null;
-    if (prop.cupWith && (prop.cupWith !== holder || prop.cupLeft !== prop.left)) cupTaken(prop.cupWith, prop.cupLeft, null);
-    prop.cupWith = holder;
-    prop.cupLeft = prop.left;
-    if (holder) cupTaken(holder, prop.left, (prop.cup.held - prop.cup.foot) * prop.s);
-  }
 
   function letGo(prop) {
     prop.bone = null;
@@ -364,42 +313,6 @@ export function createSceneProps({
     p.tw = { x0: o.position.x, y0: o.position.y, z0: o.position.z, s0: o.scale.x, x, y, z, s, t: 0, dur };
   }
 
-  // A cup stands in the hand along the way from its little finger to its thumb, its handle, if it has one, out of the palm.
-  function cupInHand(prop) {
-    const wrist = prop.left ? prop.hand.handL : prop.hand.handR,
-      hand = wrist.matrixWorld;
-    levelCups(prop.hand, 0); // (a hand that reaches has moved since its figure was posed)
-    inHand(prop.hand, prop.grip * prop.s, prop.obj.position, prop.left);
-    _neck
-      .setFromMatrixColumn(hand, 2)
-      .normalize()
-      .lerp(UP, 1 - cupShare(prop.hand, prop.left))
-      .normalize();
-    _palm.setFromMatrixColumn(hand, 0).multiplyScalar(prop.left ? 1 : -1);
-    _palm.addScaledVector(_neck, -_palm.dot(_neck)).normalize();
-    _wide.crossVectors(_palm, _neck);
-    prop.obj.quaternion.setFromRotationMatrix(_turn.makeBasis(_palm, _neck, _wide));
-    prop.obj.position.addScaledVector(_neck, -prop.cup.held * prop.s);
-  }
-
-  function vesselInHand(prop, a) {
-    const hand = a.handR.matrixWorld,
-      object = prop.obj,
-      { wide, tall, thin } = prop.vessel;
-    _palm.setFromMatrixColumn(hand, 0).normalize().negate();
-    _arm.setFromMatrixColumn(hand, 1).normalize();
-    a.head.updateWorldMatrix(false, false);
-    a.head.localToWorld(_mouth.copy(MOUTH)).sub(object.position).normalize();
-    _neck.copy(_mouth).addScaledVector(_palm, -_mouth.dot(_palm));
-    const aside = _neck.length();
-    if (aside < BEFORE_PALM) _neck.addScaledVector(_wide.setFromMatrixColumn(hand, 2).normalize(), BEFORE_PALM - aside);
-    _neck.normalize();
-    _wide.crossVectors(_neck, _palm);
-    object.quaternion.setFromRotationMatrix(_turn.makeBasis(_wide, _neck, _palm));
-    const below = Math.hypot(tall * _neck.dot(_arm), wide * _wide.dot(_arm));
-    object.position.addScaledVector(_arm, (below - thin) * prop.s);
-  }
-
   function positionForRelease(p) {
     // A supported load leaves from the position drawn across both hands or on the forearm.
     if (p.hand && !p.onForearm && !(p.twoHanded && p.hand.pose === 'carry')) inHand(p.hand, p.grip * p.s, p.obj.position, p.left);
@@ -508,7 +421,7 @@ export function createSceneProps({
             else if (prop.hand === c.from) c.turn.copy(prop.obj.quaternion);
             else prop.obj.quaternion.slerp(c.turn, 1 - sstep(0.55, 1, u));
           }
-        } else if (prop.cup && wrist) cupInHand(prop);
+        } else if (prop.cup && wrist) cupInHand(prop, inHand);
         else if (prop.vessel && prop.hand.head) vesselInHand(prop, prop.hand);
         else if (!prop.spin) prop.obj.quaternion.setFromAxisAngle(UP, prop.hand.yaw);
       } else if (prop.roll) {

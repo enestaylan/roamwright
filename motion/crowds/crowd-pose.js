@@ -43,8 +43,6 @@ import { turnForearm, walkBones } from './crowd-bones.js';
 import { poseMoreArms } from './crowd-more-arms.js';
 import { cyclePose, phonePose } from './crowd-today-poses.js';
 
-export { WELL_ARM, WELL_CRANK, WELL_STAND, windlass };
-
 // Whoever is off their feet, or in the thick of a fight, does not start at a blast.
 const NO_START = new Set(['sit', 'kneel', 'ground', 'ride', 'cycle', 'hang', 'writhe', 'crank', 'fight']);
 // How far one member's walk strays from its style, as shares either way (and radians for `lean`): no two of a crowd walk alike.

@@ -14,7 +14,7 @@ import { disposeMeshRoots, drawnGeometry } from '../gpu/dispose-meshes.js';
 import { FAR_BODY, NEAR_BODY, pending } from '../../runtime/workers/figure-orders.js';
 import { dropNearSkins, giveNearSkins } from '../people/figure-near-skins.js';
 import { createCastKinds, statureOf } from '../../motion/bodies/cast-kinds.js';
-import { NO_SKIN } from '../people/figure-skeleton.js';
+import { NO_SKIN } from '../people/figure-near-skins.js';
 
 const DEFAULT_CAST_SLICE_MS = 4.5;
 // Track uploaded geometries by object identity rather than geometry.userData: Three.js BufferGeometry.clone() copies

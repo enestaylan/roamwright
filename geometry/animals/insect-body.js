@@ -4,7 +4,11 @@
  * @module
  */
 
-import { HIDE, HideBuilder, PUPIL, beadEyes, blend, chain, clamp, legsOf, mottle, shade, sstep, walkingLegs } from './arthropod-parts.js';
+import { HIDE, PUPIL } from './hide-tags.js';
+import { HideBuilder } from './hide-builder.js';
+import { beadEyes, chain, legsOf, walkingLegs } from './arthropod-parts.js';
+import { blend, mottle, shade } from './hide-colours.js';
+import { clamp, sstep } from '../../math/numbers/scalar.js';
 import { C } from '../builder/primitives.js';
 
 /** The six legs of a beetle: where each stands, reaches and steps, in the body's own lengths. */

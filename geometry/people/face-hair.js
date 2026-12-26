@@ -7,7 +7,7 @@ import { unitInPlace } from '../../math/numbers/vectors.js';
 import { HEAD, HEAD_BONES } from '../bodies/figure-bones.js';
 import { SEEDS, STRAND, drawLock, layLock } from './hair-ribbon.js';
 import { BROW, EYE } from './head-form.js';
-import { along, lidEdge } from './head-mesh.js';
+import { along, lidEdge } from './head-mesh-folds.js';
 import { headNear } from './head-near.js';
 
 const BROW_HAIRS = 620,

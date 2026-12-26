@@ -6,7 +6,7 @@
 
 import * as THREE from 'three';
 import { NO_ANIMAL_OPTIONS } from '../../geometry/animals/animal-options.js';
-import { geometryView } from '../../geometry/builder/builder.js';
+import { geometryView } from '../../geometry/meshes/geometry-view.js';
 import { placeAt, placement } from '../../geometry/builder/placement.js';
 import { sstep } from '../../math/numbers/scalar.js';
 import { troopWork } from '../animals/animal-troop-cast.js';

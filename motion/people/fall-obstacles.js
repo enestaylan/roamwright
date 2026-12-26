@@ -9,7 +9,7 @@
  * @module
  */
 import { gatherBeams } from './body-beams.js';
-import { JOINT, JOINTS, THICK } from './body-joints.js';
+import { JOINT, JOINTS, THICK } from './body-segments.js';
 
 const WALL_HIGH = 1.3, // metres over the ground up to which a wall is taken to stand for one who comes from above it,
   LOW_FALL = 3, // and up to which it stands for one whose fall began no higher than this: they have flown over nothing

@@ -14,15 +14,16 @@
  */
 
 import * as THREE from 'three';
-import { geometryOf } from '../../geometry/builder/builder.js';
+import { geometryOf } from '../../geometry/meshes/geometry-view.js';
 import { NO_ANIMAL_OPTIONS } from '../../geometry/animals/animal-options.js';
-import { HABITS, SEAT, horseLandmarks, horseParts, jointsAt } from '../../geometry/animals/animal-horse-body.js';
+import { HABITS, SEAT, horseParts, jointsAt } from '../../geometry/animals/animal-horse-body.js';
+import { horseLandmarks } from '../../geometry/animals/horse-landmarks.js';
 import { WITHERS, horseBuild } from '../../geometry/animals/horse-breeds.js';
 import { coatOf, maneSide } from '../../geometry/animals/animal-horse-coat.js';
 import { ironsOf } from '../../geometry/animals/animal-horse-tack.js';
 import { createSway } from '../../motion/animals/creature-sway.js';
 import { hangIrons } from '../../motion/people/figure-astride.js';
-import { bindRig, makeRig } from '../../motion/animals/quadruped.js';
+import { bindRig, makeRig } from '../../motion/animals/quadruped-rig.js';
 
 /**
  * A horse on its own skeleton, with a saddle, its cloth and a bridle when it is ridden: a near and a far skin for one mesh

@@ -23,10 +23,11 @@ import {
   sampleCurvedPath,
   stepLocomotionMomentum,
 } from './path-steering.js';
-import { cycleDelta } from '../../math/numbers/periodic.js';
-import { TAU, clamp } from '../../math/numbers/scalar.js';
+
+import { clamp } from '../../math/numbers/scalar.js';
 import { ANKLE, BALL, HIPS as HIP, SHANK, THIGH } from '../../geometry/bodies/figure-bones.js';
 import { acrossOf } from '../bodies/body-side.js';
+import { TOP_PACE, isStationaryObstacle, LIGHT, TAKES_LOAD, loadOf, paced, turnBetween } from './walk-sums.js';
 
 /**
  * @param {Object<string, {flier?: boolean}>} creatures A world's creatures by kind.
@@ -58,16 +59,12 @@ const TELEPORT = 1.6, // metres in one frame treated as a new placement
   BODY_RADIUS = 0.32, // metres a walker keeps from what it may not walk through
   HEEL = 0.055, // the heel behind the ankle, in figure units,
   TOES = 0.075; // and what of the toes lies before the ball of the foot, to where they press last
-/**
- * Metres a second, taken over a whole move, that nobody is sent faster than: a person afoot, a rider, and any other kind by
- * name (a kind not named is not held back).
- * @type {Object<string, number>}
- */
-const TOP_PACE = { afoot: 4.6, mounted: 9.5 };
+
 const FLAT = () => 0,
   NOTHING_IN_THE_WAY = () => false,
   PLAIN = () => 'plain',
   NO_CREATURES = {};
+
 /**
  * The locomotion of a world's people and beasts. An actor's `x`, `z`, `yaw`, `fixY` (a height a scene holds it at, or
  * null to stand on the ground), `sinkIn` (metres it treads down into soft ground), `move`, `turn`, `spin`, `speed`, `fwd`, `side`, `slope`, `px`, `pz`, `y` and its stride's
@@ -185,21 +182,6 @@ function createFigureLocomotion({
   }
 
   const flier = actor => isFlier(creatures, actor);
-  function isStationaryObstacle(other, self) {
-    return (
-      other !== self &&
-      other.active &&
-      other.space === self.space &&
-      !(other.primary && other.primary.inScene) &&
-      other.speed < 0.25 &&
-      !other.move &&
-      other.pose !== 'dead' &&
-      other.pose !== 'lie' &&
-      other.pose !== 'prone' &&
-      !other.link &&
-      (!self.hosting || self.hosting.subject !== other)
-    );
-  }
 
   function canPassHere(x, z) {
     return !collide(x, z, BODY_RADIUS);
@@ -226,14 +208,6 @@ function createFigureLocomotion({
     foot: tuning.foot,
     pace: tuning.pace,
   });
-
-  // How heavy what an actor carries is, of a grown body's weight: another in its arms or on its shoulder, or whatever a pose has it
-  // carry before it, which may be a stool or a chest.
-  const HAULS = { carry: 1, shoulderCarry: 1, drag: 0.7, travois: 0.6, acrossBack: 1 },
-    ARMFUL = 0.4,
-    LIGHT = 0.01,
-    TAKES_LOAD = 4; // a second, how soon the legs go under a load
-  const loadOf = a => (a.hosting ? (HAULS[a.hosting.kind] ?? 0) : a.pose === 'carry' ? ARMFUL : 0);
 
   // An actor's own gait: the style its scene gives it (`walks`, `lame`) or its world's own, varied by its own draw, held in by a
   // robe; resolved when that changes, not each frame.
@@ -276,13 +250,6 @@ function createFigureLocomotion({
     return solveStride(a, dt, legLength, lean, sink, hipZ, stanceL, stanceR, free, list, gaitOf(a), ms.sideSigned, moved, ms.intends);
   }
 
-  // The share of the way covered at share k of the time, with a ramp up over the first `into` and down over the last `out` of it.
-  function paced(k, into, out) {
-    const top = 1 / (1 - into / 2 - out / 2);
-    if (k < into) return (top * k * k) / (2 * into);
-    if (k > 1 - out) return 1 - (top * (1 - k) * (1 - k)) / (2 * out);
-    return top * (k - into / 2);
-  }
   // A walk for actor a to (x, z), to be there in dur seconds, at height y if given. how.back: without turning to face the way
   // (a step back, a sidestep); how.on: another walk follows at once, so this one does not slow to a halt; how.after: seconds
   // before it begins; how.ride: carried there by something that moves (a boat, a wagon), keeping time with it and standing still.
@@ -528,14 +495,5 @@ function createFigureLocomotion({
   }
   return { carriedAhead, faceTo, gaitChanged, gaitOf, motionOf, newMove, setCarrier, stride, travel };
 }
-/**
- * The smallest turn from one heading to another, in radians (to the left is more).
- * @param {number} from - Radians.
- * @param {number} to - Radians.
- * @returns {number} Radians, between -π and π.
- */
-function turnBetween(from, to) {
-  return cycleDelta(from, to, TAU);
-}
 
-export { TOP_PACE, createFigureLocomotion, turnBetween };
+export { createFigureLocomotion };

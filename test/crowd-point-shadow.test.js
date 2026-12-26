@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
 import { boundPointCasters } from '../rendering/people/crowd-point-shadow.js';
-import { CROWD_BONES, CROWD_POSE_WIDTH } from '../rendering/people/crowd-rig.js';
+import { CROWD_BONES } from '../geometry/people/crowd-weld.js';
+import { CROWD_POSE_WIDTH } from '../geometry/people/crowd-own.js';
 import { castCrowdShadow, createCrowdBatch, growCrowdBatch } from '../rendering/people/crowd-skinning.js';
 
 test('point light faces test the posed shadow members, including a new upload after growth', () => {

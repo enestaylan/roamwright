@@ -18,7 +18,7 @@
 import { heldAt } from '../../motion/people/hand-grasp.js';
 import { ITEM_R } from '../bodies/figure-bones.js';
 import { paint } from '../builder/stuff.js';
-import { triangle } from './figure-sculpt.js';
+import { triangle } from '../shapes/sculpt.js';
 
 /** The cloth where it is measured from the pole outward: [how far out, how far along the pole from the hand its upper edge is, and its lower]. */
 const CLOTH = [

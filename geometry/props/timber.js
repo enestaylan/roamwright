@@ -7,6 +7,7 @@
  * @module
  */
 import { writeShared } from './shared-corners.js';
+import { cross, unit } from '../../math/numbers/vectors.js';
 
 const END_GRAIN = 0.74, // how bright a sawn end is beside the board's side
   UNEVEN = 0.05, // how far a board's tone wanders along it, either way
@@ -31,12 +32,6 @@ const SECTION = [
     [-1, 1],
     [-1, -1],
   ];
-
-const unit = v => {
-  const long = Math.hypot(v[0], v[1], v[2]) || 1;
-  return [v[0] / long, v[1] / long, v[2] / long];
-};
-const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 
 // A tone for a place along a board, the same each time for the same board.
 const unevenAt = (seed, i) => {

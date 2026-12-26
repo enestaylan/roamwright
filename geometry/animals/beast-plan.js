@@ -4,7 +4,7 @@
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
-import { BONE, QUADRUPED_BONES } from '../../motion/animals/quadruped.js';
+import { BONE, QUADRUPED_BONES } from '../../motion/animals/quadruped-rig.js';
 import { beastHeadFrame, hung } from './beast-skull.js';
 import { mirrorBone } from './quadruped-bones.js';
 

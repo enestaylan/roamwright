@@ -9,7 +9,7 @@
 //   light=sun, shade or night     t=0 the moment of its bearing, in seconds     far=0..2 the detail it is drawn at     clay unpainted
 //   cost=200     also times that many frames of the first view, and gives the milliseconds of one
 import * as THREE from 'three';
-import { BONE } from 'roamwright/motion/animals/quadruped.js';
+import { BONE } from 'roamwright/motion/animals/quadruped-rig.js';
 import { breedOf } from 'roamwright/geometry/animals/animal-canine-breeds.js';
 import { buildCanine } from 'roamwright/rendering/animals/animal-canine-figure.js';
 import { buildCattle } from 'roamwright/rendering/animals/animal-cattle-figure.js';

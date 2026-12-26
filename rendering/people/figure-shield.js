@@ -84,5 +84,3 @@ function createShields({ material, radius = 0.36 }) {
 }
 
 export { createShields };
-/** It stands in `motion/fights/shield-hold.js` now; the names stay here for release 0.487.0 alone. */
-export { shieldHeld } from '../../motion/fights/shield-hold.js';

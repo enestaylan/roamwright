@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createFarTerrain, FAR_TERRAIN_KINDS } from '../geometry/land/far-terrain.js';
-import { groundSkirtGeometry, groundSkirtGeometryAsync, groundSquareArrays, groundSquareGeometry } from '../geometry/land/ground-square.js';
+import { groundSkirtGeometry, groundSkirtGeometryAsync, groundSquareGeometry } from '../geometry/land/ground-square.js';
+import { groundSquareArrays } from '../geometry/land/ground-square-arrays.js';
 
 const ground = Object.freeze([105, 88, 79]);
 const grid = {
