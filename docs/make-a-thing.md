@@ -388,6 +388,27 @@ function frame(seconds) {
 
 The light of each facet winds down into a dark hole; the stone itself is a `turnedMass` with as many sides. The bow is an arch of shards that part from each other as one walks by.
 
+## Hands that open, and light out of them
+
+```js
+import { Matrix4, Scene } from 'three';
+import { createOpeningHands } from 'roamwright/rendering/effects/opening-hands.js';
+import { createLightShafts, shaftsAbout } from 'roamwright/rendering/light/light-shafts.js';
+
+const scene = new Scene();
+const hands = createOpeningHands({ count: 2, color: 0x7d8f86, arm: { gaunt: 0.5 }, pairs: true, veins: { color: 0xffe2a0 }, parent: scene });
+const rays = createLightShafts({ shafts: shaftsAbout({ count: 7, out: 3, from: 12, long: [9, 16], wide: 2 }), count: 2, parent: scene });
+const place = new Matrix4();
+function frame(seconds) {
+  for (let i = 0; i < 2; i++) {
+    rays.set(i, place.makeTranslation(i * 40, 0, 0));
+    hands.set(i, place.multiply(new Matrix4().makeScale(90, 90, 90)), 0.5 + 0.5 * Math.sin(seconds + i)); // the wrist stands at the place
+  }
+}
+```
+
+The hand is the one people have (`hand`, `arm`), bent on the graphics card from `closed` over `through` to `open`, each a grip that `hand` takes. `shine` changes the light of either.
+
 ## Mist that closes in, snow on the wind
 
 ```js
@@ -513,6 +534,8 @@ Its rows take `against` a wall or a place in the room, `along` it from 0 to 1, `
 | `geometry/props/growth-parts.js`    | `bole`, `bough`, `root`, `rootPlate`, `stalk`, `cap`                                                                |
 | `geometry/props/ground-parts.js`    | `sward`, `antNest`, `mudPile`                                                                                       |
 | `geometry/props/laid-stones.js`     | `stoneLine`, `stoneVein`, `dryWall`: along a line, on the ground wherever it goes                                   |
+| `geometry/props/litter-parts.js`    | `woodLitter`: splinters, torn twigs and dry needles on the ground of a wood                                         |
+| `geometry/props/plank-door.js`      | `plankDoor`, `roundLight`: a door shut in its frame, and a round window with a metal rim                            |
 | `geometry/props/line-parts.js`      | `bentLimbs`, `slungThreads`: roots, withies and webs told by their lines alone                                      |
 | `geometry/props/beaten-way.js`      | `beatenWay`, `wayRags`: the way an army has trodden, and what it has let fall                                       |
 | `geometry/props/distant-figure.js`  | `distantFigure`: one of a host, by the thousand                                                                     |
@@ -524,7 +547,7 @@ Its rows take `against` a wall or a place in the room, `along` it from 0 to 1, `
 | `geometry/props/boarding-parts.js`  | `gangplank`, `boardSteps`                                                                                           |
 | `geometry/props/leaf-parts.js`      | `leafClump`, `palmFrond`                                                                                            |
 | `geometry/props/hanging-parts.js`   | `hanging`, `flag`, `pole`, `polePair`, `curtainRod`, `postFrame`, `pegs`                                            |
-| `geometry/props/rope-parts.js`      | `rope`, `hangingRope`, `ropeCoil`, `net`, `netHeap`, `strayRopes`                                                   |
+| `geometry/props/rope-parts.js`      | `rope`, `hangingRope`, `ropeTurns`, `ropeCoil`, `net`, `netHeap`, `strayRopes`                                      |
 | `geometry/props/plait-parts.js`     | `plait`, `wrap`                                                                                                     |
 | `geometry/props/round-paint.js`     | `roundPaint`                                                                                                        |
 | `geometry/props/laid-cloth.js`      | `laidCloth`                                                                                                         |
