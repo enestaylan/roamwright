@@ -5,12 +5,12 @@
  * ```js
  * import * as THREE from 'three';
  * import { mulberry32 } from 'roamwright/math/numbers/random.js';
- * import { createSilkFall, createWebOver } from 'roamwright/rendering/props/spider-silk.js';
+ * import { LYING_PERSON, createSilkFall, createWebOver, overLying } from 'roamwright/rendering/props/spider-silk.js';
  *
  * const material = new THREE.MeshBasicMaterial({ color: 0xdde6f6, transparent: true, opacity: 0.42, side: THREE.DoubleSide });
  * const silk = createSilkFall({ count: 170, material, random: mulberry32(250) });
  * const web = createWebOver({
- *   over: (u, v) => [u, 0.4 * Math.sqrt(1 - v * v * 0.98), v * 0.5],
+ *   over: overLying(LYING_PERSON),
  *   material,
  *   random: mulberry32(256),
  * });
@@ -23,8 +23,8 @@
  * @need a spiders' lair, or someone wrapped in web
  * @module
  */
-import { BufferAttribute, BufferGeometry, Mesh, PlaneGeometry } from 'three';
-import { TAU, clamp, sstep } from '../../math/numbers/scalar.js';
+import { BufferAttribute, BufferGeometry, DoubleSide, Mesh, MeshLambertMaterial, PlaneGeometry } from 'three';
+import { TAU, clamp, lerp, sstep } from '../../math/numbers/scalar.js';
 
 // Threads as ribbons a few millimetres wide, two triangles to a stretch: `count` stretches, all to be laid with `layStretch`.
 function ribbons(count) {
@@ -114,6 +114,37 @@ export function createSilkFall({
   };
 }
 
+/** Someone on their back, their head at -x: the outline {@link overLying} takes, for one 1.9 metres long. */
+export const LYING_PERSON = Object.freeze([
+  Object.freeze([-1.02, 0.16, 0.15]), // the crown of the head
+  Object.freeze([-0.84, 0.3, 0.17]),
+  Object.freeze([-0.66, 0.36, 0.42]), // the shoulders
+  Object.freeze([-0.4, 0.4, 0.48]),
+  Object.freeze([-0.1, 0.37, 0.44]),
+  Object.freeze([0.2, 0.31, 0.36]),
+  Object.freeze([0.52, 0.27, 0.31]),
+  Object.freeze([0.84, 0.21, 0.26]),
+  Object.freeze([1.02, 0.2, 0.2]), // the feet
+]);
+
+/**
+ * The shape of what lies along x on the ground, rounded across, for {@link createWebOver}.
+ *
+ * @param {readonly (readonly number[])[]} outline Places along it, the lowest x first, each `[x, how high it is there, half how wide]`, metres.
+ * @param {number} [hangs=0.12] How far out from its sides what lies over it comes to the ground, metres.
+ * @returns {(u: number, v: number) => number[]} The point of it at `u` metres along and `v` across, -1 to 1.
+ */
+export function overLying(outline, hangs = 0.12) {
+  return (u, v) => {
+    const past = outline.findIndex(([x]) => x > u),
+      next = past < 0 ? outline.length - 1 : Math.max(1, past),
+      [before, after] = [outline[next - 1], outline[next]],
+      share = clamp((u - before[0]) / (after[0] - before[0]), 0, 1),
+      [high, wide] = [1, 2].map(word => lerp(before[word], after[word], share));
+    return [u, Math.max(0.015, high * Math.sqrt(Math.max(0, 1 - v * v * 0.98)) + 0.03), v * (wide + hangs)];
+  };
+}
+
 /**
  * A web over something that lies on the ground, told by the shape of what it covers.
  *
@@ -123,9 +154,11 @@ export function createSilkFall({
  * @param {number} [web.long=2.04] - Metres it covers, along.
  * @param {number} [web.count=620] - How many strands.
  * @param {import('three').Material} web.material - The strands', drawn from both sides.
- * @param {import('three').Material | null} [web.skin=null] - The finer stuff's under them, whose opacity the caller moves; without it there is none.
+ * @param {{ color: number, opacity: number } | null} [web.skin=null] - The finer stuff's under them, lit as cloth is: its colour, sRGB, and how much of it there is
+ *   once it is all grown; without it there is none.
  * @param {() => number} web.random - Numbers from 0 to 1.
- * @returns {{ mesh: Mesh, update: (share: number) => void }} The web, and what shows so much of it, 0 to 1.
+ * @returns {{ mesh: Mesh, update: (share: number, grown?: number) => void }} The web, and what shows so much of its strands, 0 to 1, and of its skin (`grown`, as
+ *   much as of the strands if not said).
  */
 export function createWebOver({ over, long = 2.04, count = 620, material, skin = null, random }) {
   const parts = 4,
@@ -149,12 +182,19 @@ export function createWebOver({ over, long = 2.04, count = 620, material, skin =
     }
   }
   mesh.frustumCulled = false;
+  let film = null;
   if (skin) {
-    const film = new PlaneGeometry(long + 0.04, 2, 30, 14),
-      { position } = film.attributes;
+    film = new MeshLambertMaterial({ color: skin.color, transparent: true, depthWrite: false, side: DoubleSide });
+    const sheet = new PlaneGeometry(long + 0.04, 2, 30, 14),
+      { position } = sheet.attributes;
     for (let i = 0; i < position.count; i++) position.setXYZ(i, ...over(position.getX(i), position.getY(i)));
-    film.computeVertexNormals();
-    mesh.add(new Mesh(film, skin));
+    sheet.computeVertexNormals();
+    mesh.add(new Mesh(sheet, film));
   }
-  return { mesh, update: share => geometry.setDrawRange(0, Math.floor(count * share) * parts * 6) };
+  function update(share, grown = share) {
+    geometry.setDrawRange(0, Math.floor(count * share) * parts * 6);
+    if (film) film.opacity = skin.opacity * grown;
+  }
+  update(1);
+  return { mesh, update };
 }

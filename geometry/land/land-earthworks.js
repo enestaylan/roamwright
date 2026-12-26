@@ -7,6 +7,16 @@
  * A land hands its earthworks over once ({@link Earthworks.layOut}) and then asks the height at each point of its bake
  * ({@link Earthworks.heightAt}); what the earthworks made of the place is left in {@link Earthworks.work} for the land's
  * colours. The finer meshes laid over them are `land-ditches.js` and `land-mound-faces.js`.
+ *
+ * ```js
+ * const { fbm, vnoise } = createNoise(7),
+ *   earthworks = createEarthworks({ fbm, vnoise });
+ * earthworks.layOut({ tels: [{ x: 0, z: 0, r: 90, h: 14 }] }, () => 20);
+ * earthworks.heightAt(0, 0, 20); // the ground of twenty metres with the mound on it
+ * ```
+ *
+ * @level part
+ * @need a mound of old settlements, a barrow, a banked road or a quarry on a land's ground
  * @module
  */
 

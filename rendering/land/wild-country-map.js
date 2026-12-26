@@ -4,7 +4,15 @@
  * are a dozen layers of noise at every pixel otherwise; the ground's shader reads them here, and what is finer from a small tile of
  * chance, the grain. A second layer holds the country itself as it looks from far off, for the pixels as wide as a point of the map, and a
  * third the middle of it with its points closer together.
+ *
+ * ```js
+ * const country = createWildCountry({ noise: createNoise(7) }),
+ *   tones = { lush: [62, 74, 38], dry: [122, 104, 66], floor: [44, 46, 28], strength: 0.6 },
+ *   map = createWildCountryMap({ country, worldSeed: 7, tones, map: { centre: [0, 0], reach: 6000 } });
+ * ```
+ *
  * @level place
+ * @need wild country to the horizon at the price of one small map
  * @module
  */
 import * as THREE from 'three';

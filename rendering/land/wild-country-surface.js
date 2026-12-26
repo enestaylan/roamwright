@@ -4,7 +4,15 @@
  * gathered in some reaches and missing in others. For ground that has no map of its own, as past the edge of a land. Every part fades
  * into its own mean before a pixel grows too wide for it, so nothing shimmers and nothing changes as the eye climbs. Where a pixel is as
  * wide as a point of the country's map, the whole of it is read there, drawn already.
+ *
+ * ```js
+ * const country = createWildCountry({ noise: createNoise(7) }),
+ *   tones = { lush: [62, 74, 38], dry: [122, 104, 66], floor: [44, 46, 28], strength: 0.6 },
+ *   glsl = wildCountryGLSL({ country, worldSeed: 7, tones, map: { centre: [0, 0], reach: 6000 } });
+ * ```
+ *
  * @level matter
+ * @need woods, heath and farms on ground too far off for anything to stand on it
  * @module
  */
 

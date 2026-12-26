@@ -4,7 +4,7 @@
  *
  * ```js
  * const people = planRoadWalkers({ count: 20, roads: [{ line: [[-50, 0], [50, 0]], width: 6 }], random: mulberry32(7) });
- * crowds.addCrowd(people, [0x8c4b3a, 0x4c6c7c], 0, 0, 300, 'city');
+ * crowds.addCrowd(people, { tones: [0x8c4b3a, 0x4c6c7c], x: 0, z: 0, range: 300, kind: 'city' });
  * ```
  *
  * @level part

@@ -16,7 +16,7 @@ const DEFAULT_HEAD_CLEARANCE = 0.35; // metres above member top where the label 
  * @param {() => THREE.Camera} config.getCamera - Returns the active camera.
  * @param {() => number} config.getFrame - Returns the current frame counter.
  * @param {number} [config.headClearance=0.35] - Vertical offset (metres) above a member's height for frustum testing.
- * @returns {{ groupList: object[], attachGroup: (group: object, def: object) => object, considerMember: (anchor: object, x: number, y: number, z: number, height: number) => void, clearGroups: () => void }}
+ * @returns {{ groupList: object[], attachGroup: (group: object, def: object) => object, considerMember: (anchor: object, x: number, y: number, z: number, height: number) => void, releaseGroup: (group: object) => void, clearGroups: () => void }}
  */
 export function createNameplateGroups({ labelRange, getCamera, getFrame, headClearance = DEFAULT_HEAD_CLEARANCE }) {
   const groupList = [];
@@ -74,11 +74,22 @@ export function createNameplateGroups({ labelRange, getCamera, getFrame, headCle
   }
 
   /**
+   * Takes the anchor of a group that is let go, if it has one.
+   *
+   * @param {object} group - Crowd or flock object {@link attachGroup} was handed.
+   */
+  function releaseGroup(group) {
+    const at = groupList.indexOf(group.bodyPlate);
+    if (at >= 0) groupList.splice(at, 1);
+    group.bodyPlate = null;
+  }
+
+  /**
    * Removes all registered group anchors.
    */
   function clearGroups() {
     groupList.length = 0;
   }
 
-  return { groupList, attachGroup, considerMember, clearGroups };
+  return { groupList, attachGroup, considerMember, releaseGroup, clearGroups };
 }

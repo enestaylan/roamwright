@@ -1,6 +1,14 @@
 /**
  * Shader programs put to use before they are needed. A driver finishes a program only when it is first used, which can hold a frame
  * for tens of milliseconds; here that happens a few at a time, behind other work.
+ *
+ * ```js
+ * const { useAtFrameStart } = createFirstUse({ renderer });
+ * useAtFrameStart(); // at the head of each frame
+ * ```
+ *
+ * @level part
+ * @need shaders put to use a few at a time, so that none holds a frame
  * @module
  */
 

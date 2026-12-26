@@ -1,5 +1,12 @@
 /**
  * Tells whether trees or rocks drawn as instances stand between the camera and what it films.
+ *
+ * ```js
+ * const sight = createInstanceSight();
+ * ```
+ *
+ * @level part
+ * @need a camera that does not film into a tree
  * @module
  */
 

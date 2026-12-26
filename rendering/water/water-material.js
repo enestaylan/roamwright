@@ -1,5 +1,18 @@
 /**
  * Shader materials and vertex attributes for open water and flowing streams.
+ *
+ * ```js
+ * const walls = seaParameters({ moleCount: 0, quayCount: 0, moleReach: 0, moleWidth: 0 }),
+ *   { waterMat, streamMat } = createWaterMaterials({
+ *     depthRect: new THREE.Vector4(-500, -500, 1000, 1000),
+ *     level: 0,
+ *     seaParameters: walls,
+ *     wakes: createWakes(),
+ *   });
+ * ```
+ *
+ * @level part
+ * @need a sea, a lake or a stream one can see into
  * @module
  */
 

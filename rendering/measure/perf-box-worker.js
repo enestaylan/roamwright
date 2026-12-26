@@ -1,5 +1,12 @@
 /**
  * Draws the performance box on a worker, so that measuring costs the page as little as it can.
+ *
+ * ```js
+ * attachPerfBoxWorker({ port: self }); // the whole of the worker's module
+ * ```
+ *
+ * @level page
+ * @need figures on the screen that cost the page nothing to draw
  * @module
  */
 

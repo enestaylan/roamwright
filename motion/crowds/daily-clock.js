@@ -1,5 +1,14 @@
 /**
  * Who is out of doors at which hour, and whether the visitor has just turned the clock.
+ *
+ * ```js
+ * let frame = 0,
+ *   hour = 0.3;
+ * const clock = createDailyClock({ getFrame: () => frame, getHour: () => hour });
+ * ```
+ *
+ * @level part
+ * @need people who keep hours, and change places at once when the visitor turns the clock
  * @module
  */
 
