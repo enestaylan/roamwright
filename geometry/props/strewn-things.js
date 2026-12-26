@@ -58,7 +58,7 @@ const LEANS_MOST = 1; // radians: on a face steeper than that none leans further
  * @param {Object<string, import('../builder/builder.js').GB>} kit A house kit's builders, by stuff.
  * @param {StrewnRow[]} rows
  * @param {object} land
- * @param {(x: number, z: number) => number} land.groundAt The height of the ground, metres.
+ * @param {(x: number, z: number) => number} land.groundAt The height of the ground, metres. Where it is no number there is no ground, and nothing is stood.
  * @param {(x: number, z: number, size: number) => boolean} [land.keeps] Whether one so large may stand there.
  * @param {(solid: { x: number, z: number, r: number }) => void} [land.block] Told those that stop a visitor.
  * @returns {{ x: number, y: number, z: number, size: number, yaw: number, kind: string }[]} Where each of them stands.
@@ -98,8 +98,8 @@ export function strewThings(kit, rows, { groundAt, keeps = () => true, block = (
         sizes = Object.fromEntries(
           Object.entries(by).map(([name, share]) => [name, size * (share[1] ? lerp(share[0], share[1], chance()) : share)]),
         );
-      if (!keeps(x, z, size)) continue;
       const y = groundAt(x, z) - sunk;
+      if (!Number.isFinite(slope ? y + slope.steep : y) || !keeps(x, z, size)) continue;
       standOnGround(kit, kind, {
         shade: false,
         ...row.told,

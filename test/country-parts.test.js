@@ -101,6 +101,8 @@ test('stones laid with a slope stand on a cliff too', () => {
     cliff = { groundAt: x => (x > 0 ? 40 : 0) },
     stand = strewThings(kit, [{ kind: 'rock', count: 20, wide: 6, least: 0.5, most: 2, lies: 1, seed: 5 }], cliff);
   assert.ok(stand.length === 20 && stand.some(({ x, size }) => Math.abs(x) < size / 2), 'some of them at its brink');
+  const half = strewThings(houses.kitNew(), [{ kind: 'rock', count: 20, wide: 6, lies: 1, seed: 5 }], { groundAt: x => (x > 0 ? NaN : 0) });
+  assert.ok(half.length > 0 && half.length < 20 && half.every(({ x }) => x < 0), 'none where there is no ground');
 });
 
 test('a stone takes moss on its upper side alone, and shingle lies flat', () => {
