@@ -4,8 +4,8 @@
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';
-import { mix } from './bird-mesh.js';
 import { swineHead } from './swine-head.js';
+import { mixInto } from '../../math/numbers/vectors.js';
 
 const EYE = swineHead().eye,
   BRISTLED_TO = 0.56, // how far down the head the cheeks' bristles grow, in its lengths
@@ -30,15 +30,15 @@ const fromEye = (across, up, along, before = 0.8) => {
 function swineMarks(col, { y, z, face, across, up, along, fbm }, { dark, pale, bright, seed }, p) {
   const frost = Math.abs(p.agouti),
     grain = fbm(z * 24, y * 24 + 5, 2, seed + 1);
-  mix(col, pale, 0.4 * frost * sstep(0.5, 0.75, grain) * (1 - face));
+  mixInto(col, pale, 0.4 * frost * sstep(0.5, 0.75, grain) * (1 - face));
   if (!face) return;
   const x = Math.abs(across),
     speck = fbm(across * 34 + 11, along * 26 + up * 20, 2, seed + 7),
     bridge = sstep(0.2, 0.04, x) * sstep(0.12, 0.36, along) * sstep(0.84, 0.55, along) * sstep(-0.05, 0.08, up),
     cheek = sstep(0.08, 0.3, along + 0.12 * speck) * sstep(0.74, 0.5, along) * sstep(0.1, -0.12, up),
     away = fromEye(across, up, along);
-  mix(col, bright, face * frost * lerp(0.15, 0.7, sstep(0.3, 0.7, speck)) * Math.max(0.4 * bridge, 0.8 * cheek));
-  mix(col, dark, face * Math.max(0.7 * sstep(4.4, 1.5, away + 1.2 * speck), 0.75 * sstep(0.7, BARE_FROM, along)));
+  mixInto(col, bright, face * frost * lerp(0.15, 0.7, sstep(0.3, 0.7, speck)) * Math.max(0.4 * bridge, 0.8 * cheek));
+  mixInto(col, dark, face * Math.max(0.7 * sstep(4.4, 1.5, away + 1.2 * speck), 0.75 * sstep(0.7, BARE_FROM, along)));
 }
 
 /**

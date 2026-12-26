@@ -1,5 +1,7 @@
 /**
  * How far a shot may step aside to see whom it is about (shot-sight-solver.js), and in what words it says that it cannot.
+ *
+ * @level matter
  * @module
  */
 

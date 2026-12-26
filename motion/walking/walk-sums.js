@@ -1,6 +1,8 @@
 /**
  * What a walk is reckoned with: how far along it is at a moment, the smallest turn between two headings, how heavy what a walker carries
  * is, and who stands in the way, and how fast nobody is sent.
+ *
+ * @level matter
  * @module
  */
 

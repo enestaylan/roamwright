@@ -1,5 +1,7 @@
 /**
  * What a limbed beast is measured for before it can move (limbed-pose.js): its limbs, its knuckles, its mouth, and how high it stands.
+ *
+ * @level part
  * @module
  */
 

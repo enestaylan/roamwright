@@ -28,6 +28,7 @@ import { shipLines } from '../../geometry/ships/ship-lines.js';
 import { createShipOars, loomGrip, oarMatrix, oarPorts, oarPose } from '../../geometry/ships/ship-oars.js';
 import { YARD_APART } from '../../geometry/ships/ship-lateen.js';
 import { twinMaterial } from '../materials/material-lod.js';
+import { runHere } from '../../runtime/workers/run-here.js';
 
 const { loomInto, shaftInto } = createShipOars();
 const _stretch = new THREE.Matrix4(),
@@ -38,16 +39,6 @@ const plainMaterials = () => {
   const plain = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 });
   return { wood: plain, cloth: plain, glass: new THREE.MeshStandardMaterial({ vertexColors: true, emissive: 0x332211 }) };
 };
-/**
- * Runs the work on the page, where no pool of workers is given.
- *
- * @param {string} job What a pool would call it.
- * @param {() => object} inputOf What a pool would be sent.
- * @param {() => T} here The work itself.
- * @returns {Promise<T>}
- * @template T
- */
-export const runHere = (job, inputOf, here) => Promise.resolve().then(here);
 
 /**
  * Makes the meshes of a ship kit's ships.

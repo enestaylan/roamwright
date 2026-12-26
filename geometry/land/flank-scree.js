@@ -1,5 +1,7 @@
 /**
  * Broken rock heaped against the faces of a range, as steep as it lies.
+ *
+ * @level part
  * @module
  */
 

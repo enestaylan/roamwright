@@ -1,5 +1,7 @@
 /**
  * What a scene keeps of one of its props (scene-props.js): where it is held, how it moves, and what its maker said of it.
+ *
+ * @level matter
  * @module
  */
 const SMALL_GRIP = 0.012; // default finger grip radius in metres

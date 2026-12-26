@@ -1,5 +1,7 @@
 /**
  * How something to drink from is held (scene-props.js): a cup level in the hand that carries it, a vessel turned to the mouth.
+ *
+ * @level part
  * @module
  */
 import * as THREE from 'three';

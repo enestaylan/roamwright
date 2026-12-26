@@ -4,7 +4,6 @@ geometry/animals/arthropod-parts.js geometry/animals/hide-builder.js HideBuilder
 geometry/animals/arthropod-parts.js geometry/animals/hide-colours.js blend mottle shade
 geometry/animals/arthropod-parts.js geometry/animals/hide-tags.js HIDE PUPIL
 geometry/animals/arthropod-parts.js math/numbers/scalar.js clamp lerp sstep
-geometry/animals/beast-coat.js geometry/animals/bird-mesh.js mix
 geometry/animals/canine-coat.js geometry/animals/canine-colours.js canineCoat
 geometry/animals/canine-skull.js geometry/animals/canine-landmarks.js GAPE
 geometry/animals/creature-parts.js geometry/animals/creature-tail.js tail
@@ -59,6 +58,7 @@ rendering/batches/instance-pack.js rendering/mirrors/mirror-bounds.js resetMirro
 rendering/camera/scene-coverage.js rendering/camera/coverage-poses.js DEFAULT_POSE_SHOTS
 rendering/camera/shot-sight-solver.js rendering/camera/shot-sight-bounds.js SHOT_SIGHT_BOUNDS
 rendering/loading/pre-show.js rendering/loading/pre-show-collect.js collectSubtreeTextures geometryByteSize textureByteSize
+rendering/maps/world-map.js rendering/maps/place-kinds.js PLACE_KINDS
 rendering/marks/nameplates.js rendering/marks/nameplate-canvas.js DEFAULT_PLATE_BACKDROP DEFAULT_PLATE_FONTS renderNameplateCanvas wrapSubtitle
 rendering/materials/material-lod.js geometry/builder/instance-color.js whiteInstanceColor
 rendering/materials/still-casters.js geometry/meshes/still-mark.js STILL_LAYER
@@ -75,5 +75,6 @@ rendering/people/figure-shield.js motion/fights/shield-hold.js shieldHeld
 rendering/people/figure-skeleton.js geometry/bodies/figure-bones.js FIGURE_HEIGHT RIDER
 rendering/people/figure-skeleton.js rendering/people/figure-near-skins.js NO_SKIN
 rendering/water/water-waves.js motion/weather/wind-waves.js WATER_GUST_GLSL WATER_WARP_GLSL WAVE_TILE WIND_WAVES WIND_WAVE_VARIANCE waterGust waterWarp waveDrift
+rendering/world/world-page.js rendering/maps/place-kinds.js PLACE_FIELDS
 runtime/films/caption-place.js runtime/films/caption-slots.js CAPTION_PLACES CAPTION_PLACE_DEFAULTS projectScreenFaces captionSlotRect chooseCaptionPlace
 runtime/visitor/place-set-down.js runtime/visitor/marker-framing.js MARKER_ARRIVAL_DEFAULTS projectCameraNdc isMarkerFramed arriveFacingMarker

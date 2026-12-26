@@ -1,5 +1,7 @@
 /**
  * Which corner of the picture is free for a caption: the faces turned to the lens as boxes on the screen, the slots a caption can stand in, and the best of them.
+ *
+ * @level matter
  * @module
  */
 

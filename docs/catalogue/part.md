@@ -2309,6 +2309,23 @@ const { poseActor } = createFigurePose({ creatures: { wasps: createSwarmActing({
 
 **Gives back:** `motion`, `place`.
 
+## A tail, for a beast of my own
+
+`tail` of `geometry/animals/creature-tail.js`. A creature's tail, for a body put together from parts (creature-parts.js).
+
+```js
+import { trunk } from 'roamwright/geometry/animals/creature-parts.js';
+import { buildOfShape, createCreatureShape } from 'roamwright/geometry/animals/creature-shape.js';
+import { tail } from 'roamwright/geometry/animals/creature-tail.js';
+
+const shape = createCreatureShape();
+const { dock } = trunk(shape, { high: 1.4 }); // metres; the dock is where a tail stands
+tail(shape, { at: dock.at, fits: dock, long: 0.9, brush: 0.2 });
+const build = buildOfShape(shape);
+```
+
+**Shown by:** [small-world-creatures.js](../../examples/small-world-creatures.js).
+
 ## A tanner's, a dyer's or a lime burner's pit, or a kerbed pool
 
 `soakingPit` of `geometry/towns/pit-parts.js`. A pit let into the ground and kerbed with stones, full of water, bark liquor, lime or dye, a pole left in it: a tanner's or a dyer's yard is a few of them in a row. Built into a house's site (`houseKit.site`). Worker-safe.
@@ -2446,9 +2463,9 @@ const { boughs, roots } = bole(into, { high: 5, thick: 0.4, boughs: 6, roots: 5,
 for (const fits of boughs) bough(into, { at: fits.at, fits, forks: 3 });
 ```
 
-## A trunk, a neck, a head, legs or a tail, for a beast of my own
+## A trunk, a neck, a head or legs, for a beast of my own
 
-`trunk` of `geometry/animals/creature-parts.js`. What a creature's body is put together from: a trunk, a neck, a head, legs, a tail. Each is told in plain words and metres, writes its bones and its flesh into a creature's shape (creature-shape.js), and gives back the places where others stand on it. What lies on the skin (horns, hooves, a mane, a coat) is in creature-wear.js.
+`trunk` of `geometry/animals/creature-parts.js`. What a creature's body is put together from: a trunk, a neck, a head, legs, and a tail (creature-tail.js). Each is told in plain words and metres, writes its bones and its flesh into a creature's shape (creature-shape.js), and gives back the places where others stand on it. What lies on the skin (horns, hooves, a mane, a coat) is in creature-wear.js.
 
 ```js
 import { leg, trunk } from 'roamwright/geometry/animals/creature-parts.js';
@@ -2826,7 +2843,7 @@ const lying = [...fallenDrift({ count: 40, x: [-12, -4], z: [-24, 24], groundAt,
 
 ## Bones lying about over an open ground
 
-`strewBones` of `geometry/props/bone-field.js`. Bones lying loose over ground where many have died or been eaten: a battlefield years after, a beast's lair, the floor under a tower. Long bones and skulls, each of a shade of its own; near or far they are one drawn batch. (A few bones on a floor are the kind `strewnBones`; a heap is `emberBoneHeap` or `ashBoneMound`, geometry/props/remains.js.)
+`strewBones` of `geometry/props/bone-field.js`. Bones lying loose over ground where many have died or been eaten: a battlefield years after, a beast's lair, the floor under a tower. Long bones and skulls, each of a shade of its own; near or far they are one drawn batch. (A few bones on a floor are the kind `strewnBones`; a heap is `emberBoneHeap` or `ashBoneMound`, geometry/props/bone-heaps.js.)
 
 ```js
 import { mulberry32 } from 'roamwright/math/numbers/random.js';

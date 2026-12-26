@@ -66,13 +66,13 @@ export function jointed(n, steps, ramp = 0.7) {
  * outcrops from optional form/seed tables.
  *
  * @param {object} [options]
- * @param {ReadonlyArray<object | object[]>} [options.stoneForms] - Loose stone form descriptors (defaults to {@link WORN_STONE_FORMS}).
+ * @param {ReadonlyArray<object | object[]>} [options.stoneForms] - Loose stone form descriptors (defaults to {@link geometry/land/worn-stone!WORN_STONE_FORMS | WORN_STONE_FORMS}).
  *   A list among them is one family of unlike stones ({@link geometry/land/worn-stone!mixedStones | mixedStones}), laid side by side.
- * @param {readonly object[]} [options.screeForms] - Outcrop foot scree descriptors (defaults to {@link SCREE_STONE_FORMS}).
- * @param {readonly number[]} [options.outcropSeeds] - Seeds for the outcrop variants (defaults to {@link OUTCROP_SEEDS}).
+ * @param {readonly object[]} [options.screeForms] - Outcrop foot scree descriptors (defaults to {@link geometry/land/worn-stone!SCREE_STONE_FORMS | SCREE_STONE_FORMS}).
+ * @param {readonly number[]} [options.outcropSeeds] - Seeds for the outcrop variants (defaults to {@link geometry/land/bedded-outcrop!OUTCROP_SEEDS | OUTCROP_SEEDS}).
  * @param {number} [options.foot=-0.3] - Flat underside clip height for worn stones in metres.
  * @param {typeof GB} [options.Builder] - Geometry builder class.
- * @param {Partial<typeof OUTCROP_SHAPE>} [options.shape] - Overrides to {@link OUTCROP_SHAPE}.
+ * @param {Partial<typeof import('./bedded-outcrop.js').OUTCROP_SHAPE>} [options.shape] - Overrides to {@link geometry/land/bedded-outcrop!OUTCROP_SHAPE | OUTCROP_SHAPE}.
  * @returns {{
  *   stones: import('three').BufferGeometry[],
  *   farStones: import('three').BufferGeometry[],

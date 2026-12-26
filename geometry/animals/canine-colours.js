@@ -1,5 +1,7 @@
 /**
  * The colours of a canine's coat, skin and mouth, from its look and its breed.
+ *
+ * @level matter
  * @module
  */
 

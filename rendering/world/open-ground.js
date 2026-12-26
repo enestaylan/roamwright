@@ -1,5 +1,7 @@
 /**
  * Where the trees of a whole world may stand (world.js).
+ *
+ * @level place
  * @module
  */
 import { nearestOnRoads } from '../../geometry/towns/home-rows.js';

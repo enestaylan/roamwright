@@ -8,7 +8,7 @@
 import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU, lerp } from '../../math/numbers/scalar.js';
 import { CROP_DETAIL, CROP_GROWERS } from './plant-crop.js';
-import { createPlantShape, linear, STALK_PARTS } from './plant-parts.js';
+import { createPlantShape, linear, STALK_PARTS, stalkFoot } from './plant-parts.js';
 
 /** A tuft's own size, in tuft-local metres: an instance scales it to the height and breadth its place gives it. */
 export const TUFT_SHAPE = Object.freeze({
@@ -73,12 +73,12 @@ const LEAF_HUES = [
 
 const PLANTS = {
   grass(shape, { leaves, mat, thatch, stalks, bends }, rng, { spread, tallest }) {
-    const crowns = Array.from({ length: 8 }, () => foot(rng, spread)),
+    const crowns = Array.from({ length: 8 }, () => stalkFoot(rng, spread)),
       // most leaves spring from a crown, a third from anywhere between: a sward closes over, but in bunches
       place = () => {
-        if (rng() < 0.36) return foot(rng, spread);
+        if (rng() < 0.36) return stalkFoot(rng, spread);
         const crown = crowns[(rng() * crowns.length) | 0],
-          [x, , z] = foot(rng, 0.09);
+          [x, , z] = stalkFoot(rng, 0.09);
         return [crown[0] + x, 0, crown[2] + z];
       };
     for (let i = 0; i < leaves; i++) {
@@ -103,7 +103,7 @@ const PLANTS = {
     for (let i = 0; i < mat; i++) {
       const hue = LEAF_HUES[(rng() * LEAF_HUES.length) | 0];
       shape.blade({
-        at: foot(rng, spread),
+        at: stalkFoot(rng, spread),
         heading: rng() * TAU,
         high: lerp(0.1, 0.3, rng()),
         out: lerp(0.05, 0.15, rng()), // short, or where the grass is low they would lie on the soil like cut straw
@@ -132,16 +132,16 @@ const PLANTS = {
   // Cropped or starved grass: a stand scales it to a hand's height or less, so that how far a leaf leans is told in its height, and
   // none lies longer than it is tall as a tall sward's low growth would.
   turf(shape, { leaves, bends, broad = 1 }, rng, { spread, tallest }) {
-    const tufts = Array.from({ length: 13 }, () => [...foot(rng, spread), lerp(0.55, 1, rng())]);
+    const tufts = Array.from({ length: 13 }, () => [...stalkFoot(rng, spread), lerp(0.55, 1, rng())]);
     for (let i = 0; i < leaves; i++) {
       const [mx, , mz, vigour] = tufts[(rng() * tufts.length) | 0],
-        [x, , z] = foot(rng, 0.045),
+        [x, , z] = stalkFoot(rng, 0.045),
         alone = rng() < 0.25,
         high = tallest * vigour * lerp(0.35, 1, rng()),
         sere = rng() < 0.28,
         hue = sere ? SERE : LEAF_HUES[(rng() * LEAF_HUES.length) | 0];
       shape.blade({
-        at: alone ? foot(rng, spread) : [mx + x, 0, mz + z],
+        at: alone ? stalkFoot(rng, spread) : [mx + x, 0, mz + z],
         heading: alone ? rng() * TAU : Math.atan2(x, z) + (rng() - 0.5) * 1.2,
         high,
         out: high * TURF_HIGH * lerp(0.05, 0.75, rng()),
@@ -155,13 +155,13 @@ const PLANTS = {
   },
   bunch(shape, { crowns, leaves, thatch, stalks, bends }, rng, { spread, tallest }) {
     // no two bunches of a size: each has fewer leaves, and shorter, than the one before it
-    const middles = Array.from({ length: crowns }, () => foot(rng, spread)),
+    const middles = Array.from({ length: crowns }, () => stalkFoot(rng, spread)),
       bunchOf = () => (rng() ** 1.8 * crowns) | 0,
       sizeOf = k => lerp(1, 0.42, k / (crowns - 1));
     for (let i = 0; i < leaves; i++) {
       const bunch = bunchOf(),
         middle = middles[bunch],
-        [x, , z] = foot(rng, 0.055 * sizeOf(bunch)),
+        [x, , z] = stalkFoot(rng, 0.055 * sizeOf(bunch)),
         long = rng(),
         high = tallest * lerp(0.35, 1, long ** 0.9) * sizeOf(bunch),
         hue = WIRY_HUES[(rng() * WIRY_HUES.length) | 0],
@@ -183,7 +183,7 @@ const PLANTS = {
     // the dead leaves of other years, matted round each crown
     for (let i = 0; i < thatch; i++) {
       const middle = middles[bunchOf()],
-        [x, , z] = foot(rng, 0.07);
+        [x, , z] = stalkFoot(rng, 0.07);
       shape.blade({
         at: [middle[0] + x, 0, middle[2] + z],
         heading: Math.atan2(x, z) + (rng() - 0.5),
@@ -198,13 +198,13 @@ const PLANTS = {
     }
     for (let i = 0; i < stalks; i++) {
       const middle = middles[bunchOf()],
-        [x, , z] = foot(rng, 0.04);
+        [x, , z] = stalkFoot(rng, 0.04);
       panicle(shape, [middle[0] + x, 0, middle[2] + z], rng, tallest, i, bends);
     }
   },
   litter(shape, { stones, straws }, rng, { spread }) {
     for (let i = 0; i < stones; i++) {
-      const at = foot(rng, spread),
+      const at = stalkFoot(rng, spread),
         size = lerp(0.006, 0.026, rng() ** 2),
         hue = [0.8, 1, 1.25][i % 3],
         colour = [hue, hue * 0.97, hue * 0.93],
@@ -226,7 +226,7 @@ const PLANTS = {
     }
     for (let i = 0; i < straws; i++)
       shape.blade({
-        at: foot(rng, spread),
+        at: stalkFoot(rng, spread),
         heading: rng() * TAU,
         high: lerp(0.004, 0.02, rng()),
         out: lerp(0.05, 0.16, rng()),
@@ -240,18 +240,6 @@ const PLANTS = {
   },
   ...CROP_GROWERS,
 };
-/**
- * A place within a tuft, where one of its stalks stands.
- *
- * @param {() => number} rng Draws from 0 to 1.
- * @param {number} spread Metres from its middle.
- * @returns {number[]} `[x, 0, z]` from there.
- */
-export function foot(rng, spread) {
-  const angle = rng() * TAU,
-    reach = Math.sqrt(rng()) * spread;
-  return [Math.cos(angle) * reach, 0, Math.sin(angle) * reach];
-}
 // A flowering stalk of grass, overtopping the leaves: by turns an open panicle (cocksfoot, meadow grass) and a close spike
 // (timothy, foxtail). The part numbers over STALK_PARTS make it one of those a place shows only a share of.
 function panicle(shape, at, rng, tallest, i, bends) {

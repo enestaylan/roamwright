@@ -1,5 +1,7 @@
 /**
  * Which close shot suits a pose: how near, how high and from which side one who sits, kneels, sleeps or fights is shown.
+ *
+ * @level matter
  * @module
  */
 

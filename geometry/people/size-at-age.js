@@ -1,5 +1,7 @@
 /**
  * How large a part of a body is at an age beside a grown one's, from a few ages and what it measures at each.
+ *
+ * @level matter
  * @module
  */
 import { lerp } from '../../math/numbers/scalar.js';

@@ -24,7 +24,7 @@ import { familyOf } from './creature-names.js';
 import { BREEDS as CANINES, breedSkins as furred } from './family-canine.js';
 import { BREEDS as HOOFED, breedSkins as hoofed } from './family-hoofed.js';
 import { HORN } from './horny-taper.js';
-import { boneOf } from './creature-cut.js';
+import { boneOf } from './corner-bone.js';
 
 const CORONET = 0.066, // where a hoof is cut, of the beast's height
   FIELDS = { position: 3, normal: 3, color: 3, aTag: 1 };

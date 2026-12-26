@@ -1,5 +1,7 @@
 /**
  * Windows in a wall of a town of today: the wall pierced for them, the rooms behind, bays that stand out and loggias that stand back.
+ *
+ * @level part
  * @module
  */
 

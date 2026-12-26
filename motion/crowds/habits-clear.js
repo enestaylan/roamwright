@@ -7,7 +7,7 @@
 import { clamp } from '../../math/numbers/scalar.js';
 import { solveTwoBone } from '../../math/people/two-bone.js';
 import { CROWD_CHEST } from '../../geometry/people/crowd-weld.js';
-import { minus, cross, dot, moved, unit } from '../../math/numbers/vectors.js';
+import { minus, cross, dot, moved, unit, joinedTurns } from '../../math/numbers/vectors.js';
 import {
   BELT,
   CHEST,
@@ -23,7 +23,6 @@ import {
   SHOULDERS,
   UPPER_ARM,
 } from '../../geometry/bodies/figure-bones.js';
-import { times } from '../people/arm-to-place.js';
 import { outerHand, wayOnto } from '../people/hands-meet.js';
 
 const CELL = 0.03, // metres between two places the surface is known at
@@ -250,7 +249,7 @@ function armIn([armX, armY, armZ, bend, wristX, twist = 0, palm = 0], side, brea
   const shoulder = [side * breadth, SHOULDERS, 0],
     upper = turn(armX, side * armY, side * armZ),
     elbow = moved(shoulder, upper[1], -UPPER_ARM),
-    lower = times(upper, turn(bend, side * twist, 0)),
+    lower = joinedTurns(upper, turn(bend, side * twist, 0)),
     wrist = moved(elbow, lower[1], -FOREARM);
   return {
     side,
@@ -258,7 +257,7 @@ function armIn([armX, armY, armZ, bend, wristX, twist = 0, palm = 0], side, brea
     elbow,
     out: elbowOut(shoulder, elbow, wrist),
     wrist,
-    hand: times(lower, turn(wristX, side * palm, 0)),
+    hand: joinedTurns(lower, turn(wristX, side * palm, 0)),
     behind: wrist[2] < 0,
     large,
   };
@@ -269,7 +268,7 @@ function rowAt(goal, habit, { side, shoulder, out, hand, behind }, body) {
   const [armX, armY, armZ, , , twist = 0] = habit,
     reach = clearReach({ shoulder, goal, pole: out, side, behind }, body),
     [x, y, z] = reach.upper,
-    [held, turned, laid] = handHeld(times(reach.upper, turn(-reach.folded, 0, 0)), hand, side * twist);
+    [held, turned, laid] = handHeld(joinedTurns(reach.upper, turn(-reach.folded, 0, 0)), hand, side * twist);
   return [
     ...asLike([Math.atan2(-z[1], z[2]), side * Math.asin(clamp(z[0], -1, 1)), side * Math.atan2(-y[0], x[0])], [armX, armY, armZ]),
     -reach.folded,

@@ -2,6 +2,8 @@
  * A falling body by numbers: its seventeen points, the bones between them, what each weighs and how thick it is, and how far each joint
  * goes. The segments' shares of the weight are Dempster's, as Winter's Biomechanics and Motor Control of Human Movement gives them, from memory; the limits are common
  * ranges of motion.
+ *
+ * @level matter
  * @module
  */
 

@@ -4,8 +4,8 @@
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
-import { mix } from './bird-mesh.js';
 import { felineHead } from './feline-head.js';
+import { mixInto } from '../../math/numbers/vectors.js';
 
 const WHITE = [0.72, 0.68, 0.6],
   PLAIN = [1, 0.2, 0], // how much of its bars a skin leaves out, far to near: its points stand too wide apart to draw them, and it takes their mean colour
@@ -28,7 +28,7 @@ const both = Math.min,
 function mark(col, dark, at, within, how, mean) {
   const own = at.part < 0 ? 0 : at.part > 0 ? 1 : sstep(-SOFT, SOFT, within);
   at.within = either(at.within, within);
-  mix(col, dark, how * lerp(own, mean, PLAIN[at.detail]));
+  mixInto(col, dark, how * lerp(own, mean, PLAIN[at.detail]));
 }
 
 /**
@@ -55,7 +55,7 @@ function felineMarks(col, at, coat, build) {
         leg * sstep(0.34, 0.26, y + edge),
         sstep(0.72, 0.56, y + edge) * (1 - 0.6 * leg),
       );
-    mix(col, WHITE, build.patched * white);
+    mixInto(col, WHITE, build.patched * white);
     if (white > 0.5) return;
   }
   if (face) return felineFace(col, at, coat, build, how);
@@ -123,9 +123,9 @@ function felineFace(col, at, { dark, pale, seed, body }, build, how) {
       sstep(eyeAlong - 0.16, eyeAlong - 0.06, along), // a tiger's white brow
     cheek = great * sstep(0.2, 0.28, x) * sstep(0.12, 0.0, up),
     bridge = sstep(eyeAlong + 0.02, eyeAlong + 0.1, along) * sstep(0.1, 0.05, x) * sstep(low, low + 0.06, up);
-  mix(col, to, face * white * Math.max(muzzle, chin, lerp(0.8, 0.35, great) * round, over, beneath * (1 - 0.6 * great), 0.8 * cheek));
+  mixInto(col, to, face * white * Math.max(muzzle, chin, lerp(0.8, 0.35, great) * round, over, beneath * (1 - 0.6 * great), 0.8 * cheek));
   // the hair of the bridge is the shortest there is, and the warmest in colour
-  mix(
+  mixInto(
     col,
     body.map((v, i) => v * [1.05, 0.88, 0.74][i]),
     0.6 * face * bridge,
@@ -139,14 +139,14 @@ function felineFace(col, at, { dark, pale, seed, body }, build, how) {
           0.006,
           Math.hypot(x - lerp(eyeAcross - 0.75 * eyeSize, 0.115, down), 0.7 * (up - lerp(eyeUp - 0.45 * eyeSize, 0.05, down))),
         ) * sstep(1, 0.45, down);
-    mix(col, dark, 0.8 * face * tear);
+    mixInto(col, dark, 0.8 * face * tear);
   }
   if (build.patched) {
     const blaze =
         sstep(0.03, -0.01, x - 0.02 - 0.3 * Math.max(0, along - eyeAlong + 0.02) + 0.06 * wander + 0.04 * ragged) *
         sstep(0.45, 0.62, along),
       below = sstep(low + 0.06, low + 0.02, up + 0.12 * wander + 0.05 * ragged) * sstep(0.3, 0.5, along);
-    mix(col, WHITE, face * build.patched * Math.max(below, blaze));
+    mixInto(col, WHITE, face * build.patched * Math.max(below, blaze));
     if (Math.max(blaze, below) > 0.5) return;
   }
   if (!how) return;

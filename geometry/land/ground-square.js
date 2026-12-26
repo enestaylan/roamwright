@@ -246,7 +246,7 @@ export function deepenSeaFloor(geometry, { centerX, centerZ, size, sea, slope = 
 }
 
 /**
- * Wraps a typed-array pack returned by {@link groundSquareArrays} back into a `THREE.BufferGeometry`.
+ * Wraps a typed-array pack returned by {@link geometry/land/ground-square-arrays!groundSquareArrays | groundSquareArrays} back into a `THREE.BufferGeometry`.
  * @param {{ position: Float32Array, normal: Float32Array, uv: Float32Array, color: Float32Array, index: ArrayLike<number> | null }} arrays
  * @returns {THREE.BufferGeometry}
  */

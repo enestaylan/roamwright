@@ -1,5 +1,7 @@
 /**
  * What a saurian is measured for before it can move (saurian-pose.js): its legs, its tail, its jaws and how high it stands.
+ *
+ * @level part
  * @module
  */
 

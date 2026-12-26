@@ -1,6 +1,8 @@
 /**
  * Which of a crowd's draws a person is in this frame (crowd-update.js): one of the near ones, bent bone by bone, by how close they are; a
  * light one far off; or, in a press or a great mass, that of the whole press.
+ *
+ * @level place
  * @module
  */
 import { CROWD_FAR_FRAMES, CROWD_FAR_SIT, CROWD_FAR_STILL, CROWD_FAR_STILLS } from './crowd-rig.js';

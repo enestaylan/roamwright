@@ -1,5 +1,7 @@
 /**
  * Where the beasts and the wagons of a camp stand: horses along a picket line, and wagons drawn up as a fort or a park.
+ *
+ * @level place
  * @module
  */
 

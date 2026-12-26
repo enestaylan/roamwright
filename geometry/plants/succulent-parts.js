@@ -1,5 +1,7 @@
 /**
  * What a succulent is grown from: a thorn, a thick toothed leaf, a mast of flowers and a ribbed column.
+ *
+ * @level part
  * @module
  */
 

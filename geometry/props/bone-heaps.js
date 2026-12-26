@@ -1,5 +1,7 @@
 /**
  * Bones by the heap: a mound of ash and bone, one that still glows, and charred bones strewn over the ground.
+ *
+ * @level part
  * @module
  */
 

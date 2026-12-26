@@ -4,8 +4,7 @@
  * @module
  */
 import { TAU, lerp } from '../../math/numbers/scalar.js';
-import { linear } from './plant-parts.js';
-import { foot } from './plant-tuft.js';
+import { linear, stalkFoot } from './plant-parts.js';
 
 /**
  * How many parts a crop's tuft has in each ring, as `TUFT_DETAIL` (`geometry/plants/plant-tuft.js`): `stalks`, `leaves`, `ear` (points of its
@@ -58,7 +57,7 @@ const STRAW = [linear(0xcdb67e), linear(0xb9a06a), linear(0xdac996)],
 function corn(shape, { stalks, leaves, ear, awns, canopy }, rng, { spread, tallest }, kind) {
   const { long, broad, awn, colours: grains, nod: nods } = EARS[kind];
   for (let i = 0; i < stalks; i++) {
-    const at = foot(rng, spread),
+    const at = stalkFoot(rng, spread),
       heading = rng() * TAU,
       high = tallest * lerp(0.8, 1.0, rng()),
       nod = lerp(nods[0], nods[1], rng()), // ripe ears hang, each by its own weight
@@ -115,7 +114,7 @@ function corn(shape, { stalks, leaves, ear, awns, canopy }, rng, { spread, talle
     }
   }
   for (let i = 0; i < canopy; i++) {
-    const at = foot(rng, spread);
+    const at = stalkFoot(rng, spread);
     shape.blade({
       at: [at[0], tallest * lerp(0.5, 0.74, rng()), at[2]],
       heading: rng() * TAU,
@@ -129,7 +128,7 @@ function corn(shape, { stalks, leaves, ear, awns, canopy }, rng, { spread, talle
     });
   }
   for (let i = 0; i < leaves; i++) {
-    const at = foot(rng, spread);
+    const at = stalkFoot(rng, spread);
     shape.blade({
       at: [at[0], tallest * lerp(0.12, 0.6, rng()), at[2]],
       heading: rng() * TAU,
@@ -152,7 +151,7 @@ export const CROP_GROWERS = Object.freeze({
   // Wands with small leaves close up them, forking only at the top: a flower that lasts a morning on some, on others the round boll.
   flax(shape, { stalks, leaves, heads, petals, canopy }, rng, { spread, tallest }) {
     for (let i = 0; i < stalks; i++) {
-      const at = foot(rng, spread),
+      const at = stalkFoot(rng, spread),
         heading = rng() * TAU,
         way = [Math.sin(heading), Math.cos(heading)],
         high = tallest * lerp(0.74, 1, rng()),
@@ -220,7 +219,7 @@ export const CROP_GROWERS = Object.freeze({
       }
     }
     for (let i = 0; i < canopy; i++) {
-      const at = foot(rng, spread);
+      const at = stalkFoot(rng, spread);
       shape.blade({
         at: [at[0], tallest * lerp(0.4, 0.7, rng()), at[2]],
         heading: rng() * TAU,
@@ -237,7 +236,7 @@ export const CROP_GROWERS = Object.freeze({
   // Cut straws leaning as the sickle left them, what fell, and the first green of the weeds that had stood in the corn's shade.
   stubble(shape, { straws, litter, weeds }, rng, { spread, tallest }) {
     for (let i = 0; i < straws; i++) {
-      const at = foot(rng, spread),
+      const at = stalkFoot(rng, spread),
         heading = rng() * TAU,
         lean = lerp(0, 0.12, rng() ** 2),
         high = tallest * lerp(0.6, 1, rng());
@@ -249,7 +248,7 @@ export const CROP_GROWERS = Object.freeze({
     }
     for (let i = 0; i < litter; i++)
       shape.blade({
-        at: foot(rng, spread),
+        at: stalkFoot(rng, spread),
         heading: rng() * TAU,
         high: lerp(0.02, 0.12, rng()),
         out: lerp(0.1, 0.36, rng()),
@@ -260,7 +259,7 @@ export const CROP_GROWERS = Object.freeze({
         light: [0.4, 0.55],
       });
     for (let i = 0; i < weeds; i++) {
-      const at = foot(rng, spread),
+      const at = stalkFoot(rng, spread),
         part = shape.newPart(),
         green = linear([0x64793c, 0x718545, 0x586b38][i % 3]);
       for (let k = 0; k < 5; k++)

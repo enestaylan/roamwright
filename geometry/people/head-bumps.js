@@ -1,12 +1,14 @@
 /**
  * The small forms a face is modelled with: a rise that falls away on both sides, and two surfaces that melt into each other.
+ *
+ * @level matter
  * @module
  */
 
 import { clamp, lerp } from '../../math/numbers/scalar.js';
 
 /** How many of its widths from its middle a rise is taken to be flat: a head asks for thousands of them. */
-const FAR = 3.2;
+const FAR = 3.2; // breadths from its middle past which a bump is nothing: a head asks for these thousands of times
 /**
  * A rise that falls away on both sides.
  *

@@ -25,7 +25,7 @@ import { createRangeLayout } from './mountain-ranges-limbs.js';
  * when reproducing a landscape because each landform’s seed depends on its index.
  * @param {number} [seed] - World seed for the ridges, spurs and surface detail.
  * @param {object} [options]
- * @param {Partial<typeof RANGE_SHAPE>} [options.shape] - Replaces any of {@link RANGE_SHAPE}'s figures (a nested one whole).
+ * @param {Partial<typeof RANGE_SHAPE>} [options.shape] - Replaces any of {@link math/land/mountain-ranges-shape!RANGE_SHAPE | RANGE_SHAPE}'s figures (a nested one whole).
  * @example
  * ```js
  * import { createMountainRanges } from 'roamwright/math/land/mountain-ranges.js';

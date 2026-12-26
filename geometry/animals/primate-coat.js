@@ -4,7 +4,7 @@
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';
-import { mix } from './bird-mesh.js';
+import { mixInto } from '../../math/numbers/vectors.js';
 
 // how bare the face is at a place of the head: all before a line from the brow round the cheeks
 const bareFace = ({ across, up, along }) =>
@@ -33,11 +33,11 @@ function primateMarks(col, { x, y, z, face, across, up, along, detail, fbm }, { 
   // a hide in patches, brown and tan, or grey and black
   if (build.mottle) {
     const patch = sstep(0.5, 0.62, fbm(z * 6 + x * 3 + 9, y * 6 - x * 2, 3, seed + 5));
-    mix(col, pale, build.mottle * patch);
-    mix(col, dark, build.mottle * 0.8 * sstep(0.5, 0.62, fbm(z * 5 - 4, y * 5 + x * 5, 3, seed + 8)));
+    mixInto(col, pale, build.mottle * patch);
+    mixInto(col, dark, build.mottle * 0.8 * sstep(0.5, 0.62, fbm(z * 5 - 4, y * 5 + x * 5, 3, seed + 8)));
   }
   // what hair a starved one has left, over its shoulders, is dark
-  if (build.gaunt) mix(col, dark, 0.85 * build.gaunt * (1 - face) * sstep(0.1, 0.26, z) * sstep(0.68, 0.82, y));
+  if (build.gaunt) mixInto(col, dark, 0.85 * build.gaunt * (1 - face) * sstep(0.1, 0.26, z) * sstep(0.68, 0.82, y));
   if (!face) return;
   const bare = face * Math.max(bareFace({ across, up, along }), build.fur < 0.5 ? 0.6 : 0),
     skin = leatherOf(build),
@@ -53,7 +53,7 @@ function primateMarks(col, { x, y, z, face, across, up, along, detail, fbm }, { 
         : 0;
   for (let i = 0; i < 3; i++)
     col[i] += (skin[i] * (1 - 0.45 * creased) * (0.85 + 0.3 * fbm(across * 9, up * 9 + along * 5, 2, seed)) - col[i]) * bare;
-  mix(col, body, 0.15 * bare);
+  mixInto(col, body, 0.15 * bare);
 }
 
 /**

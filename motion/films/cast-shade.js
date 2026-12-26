@@ -1,5 +1,7 @@
 /**
  * The soft shade on the ground under one of a film's cast: beneath the feet, along a body that lies, under a horse and its rider.
+ *
+ * @level part
  * @module
  */
 import { COUPLINGS } from '../people/figure-couplings.js';

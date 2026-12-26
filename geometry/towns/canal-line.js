@@ -1,5 +1,7 @@
 /**
  * A canal as a line through a town: a place along it, and the strip a town plan keeps free for it.
+ *
+ * @level part
  * @module
  */
 

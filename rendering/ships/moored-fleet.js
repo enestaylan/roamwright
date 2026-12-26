@@ -17,7 +17,7 @@ import { oneOf } from '../../geometry/ships/ship-kit.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { along as pointAlong } from '../../math/plane/ways.js';
 import { twinMaterial } from '../materials/material-lod.js';
-import { runHere } from './ship-meshes.js';
+import { runHere } from '../../runtime/workers/run-here.js';
 
 const _m = new THREE.Matrix4(),
   _q = new THREE.Quaternion(),

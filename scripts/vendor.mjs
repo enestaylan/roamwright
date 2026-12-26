@@ -125,6 +125,7 @@ const ARRIVAL_BUILDERS = new Set([
   'troop-mounts.js',
   'troop-standards.js',
   'vehicle-train.js',
+  'wagon-camp.js',
 ]);
 
 // The small animals: bodies, how each moves, and the crowds of them.
@@ -143,13 +144,13 @@ function lazyEngineGroup(id) {
     SMALL_ANIMALS.test(name) ||
     name === 'plated-body.js' ||
     name === 'cliff-sheets.js' ||
-    /^quadruped(-gaits|-legs)?\.js$/.test(name) ||
+    /^quadruped(-gaits|-legs|-rig)?\.js$/.test(name) ||
     name === 'plant-roots.js'
   ) {
     return 'optional-lazy-wildlife';
   }
   if (name === 'perf-probe.js' || name === 'part-costs.js') return 'optional-lazy-diagnostics';
-  if (name === 'world-map.js') return 'optional-lazy-map';
+  if (name === 'world-map.js' || name === 'place-kinds.js') return 'optional-lazy-map';
   if (/^(graph|ties)(-|\.js$)/.test(name)) return 'optional-lazy-graph';
   return 'optional-lazy-scenes';
 }

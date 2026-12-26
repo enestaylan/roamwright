@@ -1,5 +1,7 @@
 /**
  * The data of a whole world as its author writes it (world.js): what is left out filled in, and what is wrong told in one line.
+ *
+ * @level world
  * @module
  */
 import { checkHomes } from '../../geometry/towns/home-rows.js';
@@ -9,7 +11,7 @@ import { checkOptions } from '../../runtime/kinds/check-options.js';
 import { MACHINE_FIELDS } from '../machines/machine-fields.js';
 import { LAMP_FIELDS } from './world-lamps.js';
 import { ROAD_FIELDS } from './world-land.js';
-import { PLACE_FIELDS } from './world-page.js';
+import { PLACE_FIELDS } from '../maps/place-kinds.js';
 import { WORLD_PARTS } from './world-parts.js';
 
 const DATA = ['name', 'seed', 'roads', 'places', 'start', 'styles', 'kinds', 'keys', 'words', 'canvas', 'host', 'build', 'onFrame'],

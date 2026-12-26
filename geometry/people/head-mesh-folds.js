@@ -1,5 +1,7 @@
 /**
  * The lines a face's mesh follows (head-mesh.js): the edge of each lid, the fold over it, the wing of the nose and where the lips roll in.
+ *
+ * @level part
  * @module
  */
 

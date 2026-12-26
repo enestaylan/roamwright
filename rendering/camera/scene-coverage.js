@@ -93,7 +93,7 @@ const offFacing = (bearing, facing) => Math.abs(wrapRadians(bearing - facing));
  * @param {() => number} [options.getDaylight] Returns daylight share in `[0, 1]`.
  * @param {() => number} [options.getElapsed] Returns simulation time in seconds.
  * @param {() => number} [options.getFrame] Returns monotonic frame counter.
- * @param {Record<string, string>} [options.poseShots] Pose-to-shot-kind table (defaults to {@link DEFAULT_POSE_SHOTS}).
+ * @param {Record<string, string>} [options.poseShots] Pose-to-shot-kind table (defaults to {@link rendering/camera/coverage-poses!DEFAULT_POSE_SHOTS | DEFAULT_POSE_SHOTS}).
  * @param {string[]} [options.skipKinds] Actor kinds excluded from automatic close-ups (default `['dragon', 'raven']`).
  * @param {number} [options.opening=4.6] Seconds a film opens on its own camera before the first cut-in: as long as a title card stands over it.
  * @returns {object} Coverage controller exposing `actorHeadTop`, `lensBlocked`, `clearSight`, `crowded`, `clearCoverage`, `coverCue`, `coverPose`, `coverQuiet`, `coverArrival`, and `coverShot`.

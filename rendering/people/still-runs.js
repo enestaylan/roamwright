@@ -1,6 +1,8 @@
 /**
  * What a draw of resting bodies shows and keeps (cast-still.js): the runs of the bodies in it that are shown, and the arrays let go once
  * the GPU has them.
+ *
+ * @level part
  * @module
  */
 

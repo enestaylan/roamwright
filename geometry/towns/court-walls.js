@@ -1,6 +1,8 @@
 /**
  * A length of the wall round a court: a stepped plinth, masonry laid in lifts with the holes of its scaffold, a walk behind merlons, and
  * piers on the inside.
+ *
+ * @level part
  * @module
  */
 

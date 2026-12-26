@@ -105,7 +105,7 @@ const DIAGONAL_PARTNER = [3, 2, 1, 0];
  * they are solved as if it stood, so the feet the legs hold go up over it (a beast thrown on its back); dy lowers it to lie on its
  * back.
  *
- * @param {object} rig The beast's rig ({@link makeRig}).
+ * @param {object} rig The beast's rig ({@link motion/animals/quadruped-rig!makeRig | makeRig}).
  */
 function stepRig(rig, placement, deltaSeconds, pose = _free) {
   const scale = placement.s,

@@ -1,5 +1,7 @@
 /**
  * The budget of a world that paces nothing: every step runs at once (frame-budget.js is the one that spreads them over frames).
+ *
+ * @level matter
  * @module
  */
 
