@@ -5,12 +5,13 @@
  */
 
 import * as THREE from 'three';
-import { geometryOf, padParts } from '../../geometry/builder/builder.js';
+import { geometryOf } from '../../geometry/meshes/geometry-view.js';
+import { padParts } from '../../geometry/meshes/part-ops.js';
 import { indexParts } from '../../geometry/meshes/index-parts.js';
-import { KIT_KEYS } from '../../geometry/towns/house-kit-frame.js';
+import { KIT_KEYS } from '../../geometry/builder/house-kit-palette.js';
 import { meshWithStones } from '../../geometry/stones/loose-stones.js';
 import { markStill } from '../../geometry/meshes/still-mark.js';
-import { whiteInstanceColor } from '../materials/material-lod.js';
+import { whiteInstanceColor } from '../../geometry/builder/instance-color.js';
 import { createStainMaterial } from '../materials/stain-material.js';
 import { createHandOver } from '../../runtime/workers/hand-over.js';
 import { reserveCellBatch } from '../batches/cell-batch.js';

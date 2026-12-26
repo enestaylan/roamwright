@@ -5,7 +5,7 @@
 
 import * as THREE from 'three';
 import { lerp } from '../../math/numbers/scalar.js';
-import { geometryView } from '../../geometry/builder/builder.js';
+import { geometryView } from '../../geometry/meshes/geometry-view.js';
 import { TRS } from '../../geometry/builder/primitives.js';
 import { STREAM_BANKS } from '../../geometry/land/stream-banks.js';
 

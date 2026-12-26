@@ -4,7 +4,8 @@
  */
 
 import * as THREE from 'three';
-import { CROWD_BONES, CROWD_POSE_WIDTH } from './crowd-rig.js';
+import { CROWD_BONES } from '../../geometry/people/crowd-weld.js';
+import { CROWD_POSE_WIDTH } from '../../geometry/people/crowd-own.js';
 
 const projection = new THREE.Matrix4();
 const frustum = new THREE.Frustum();

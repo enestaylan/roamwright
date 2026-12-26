@@ -7,7 +7,7 @@
  */
 
 import { clamp, lerp } from '../../math/numbers/scalar.js';
-import { BIRD_BONE, BIRD_BONES, PRIMARIES, TAIL_FEATHERS, sideBone } from '../../geometry/animals/bird-frame.js';
+import { BIRD_BONE, PRIMARIES, TAIL_FEATHERS, sideBone } from '../../geometry/animals/bird-frame.js';
 
 /** The numbers of a pose. Metres and radians; +x is the first side. */
 export const POSE = Object.freeze({
@@ -483,5 +483,3 @@ export function standPose(frame, pose) {
   }
   return pose;
 }
-
-export { BIRD_BONES };

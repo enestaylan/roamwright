@@ -4,7 +4,7 @@
  * @module
  */
 import { sstep } from '../../math/numbers/scalar.js';
-import { BONE, rememberBoneRest } from './quadruped.js';
+import { BONE, rememberBoneRest } from './quadruped-rig.js';
 
 const OVER = 0.1, // how far it is raised to clear the teeth, as a share of its way out
   HANGS = 0.95, // how far its front is bent down over the lip, radians

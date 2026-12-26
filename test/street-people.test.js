@@ -5,7 +5,8 @@ import { CARRIED_TODAY, carriedToday } from '../geometry/people/carried-today.js
 import { planQuarter } from '../geometry/towns/city-quarter.js';
 import { createCrowdDresser } from '../geometry/people/crowd-dresser.js';
 import { todaysCrowd } from '../geometry/people/crowd-today.js';
-import { TODAY_LOOKS, wardrobeOf } from '../geometry/people/looks-today.js';
+import { TODAY_LOOKS } from '../geometry/people/looks-today.js';
+import { wardrobeOf } from '../geometry/people/peoples-today.js';
 import { createSignals } from '../motion/towns/signal-phases.js';
 import { streetLanes } from '../motion/towns/street-lanes.js';
 import { createStreetRiders } from '../motion/towns/street-riders.js';

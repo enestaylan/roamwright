@@ -6,7 +6,11 @@
  */
 
 import { unit } from '../../math/numbers/vectors.js';
-import { HIDE, HideBuilder, PUPIL, blend, clamp, legsOf, lerp, mottle, shade, sstep } from './arthropod-parts.js';
+import { HIDE, PUPIL } from './hide-tags.js';
+import { HideBuilder } from './hide-builder.js';
+import { blend, mottle, shade } from './hide-colours.js';
+import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
+import { legsOf } from './arthropod-parts.js';
 import { C } from '../builder/primitives.js';
 
 /** The four legs of a lizard: where each stands, reaches and steps, in the body's own lengths. */

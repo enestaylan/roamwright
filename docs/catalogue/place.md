@@ -160,6 +160,24 @@ plan.nodes.length; // 5: one crossing and four ends
 
 **Gives back:** `nodes`: `{ x, z, legs, corners }`, each corner with the points of its `kerb`, those of the house fronts behind it (`front`) and the ways from the kerb to the land at its two ends (`land`). `legs`: the streets between two junctions, each the line's numbers with its `way`, `from` and `to` (numbers of nodes), `cut` (metres each junction takes of it), `crossings` (`[from, to]` in metres along it where people cross near each end, or null) and `sections`. `blocks`: `{ outline, legs, outer }`, counter-clockwise seen from above, `legs` the street along each side; `outer` is the ground outside all of them. Throws where two junctions lie too near each other for the street between them. **Shown by:** [modern-town.js](../../examples/modern-town.js).
 
+## A picket line before a camp
+
+`buildPicketLine` of `geometry/towns/wagon-camp.js`. Where the beasts and the wagons of a camp stand: horses along a picket line, and wagons drawn up as a fort or a park.
+
+```js
+import { buildPicketLine } from 'roamwright/geometry/towns/wagon-camp.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+
+const shelters = [],
+  sentries = await buildPicketLine({
+    zone: { x: 0, z: 0, width: 200, depth: 40 }, // metres
+    random: mulberry32(6),
+    onShelter: (x, z, yaw, look) => shelters.push({ x, z, yaw, look }),
+  });
+```
+
+**Gives back:** Sentries and walkers along the picket line. **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js).
+
 ## A range of mountains
 
 `createMountainRanges` of `math/land/mountain-ranges.js`. Add seeded hills, ridges and escarpments to a terrain height function. `createMountainRanges` samples relief and loose rock for the same location.
@@ -202,6 +220,18 @@ furnishRoom(room, 'diningHall', { wide: 6, deep: 5, style: { wood: 0x5a4030 } })
 ```
 
 **Gives back:** What stands where, and where in the world a flame burns, `[x, y, z]`, for the page's lamps. **Shown by:** [scenes-room.js](../../examples/scenes-room.js).
+
+## A running herd's look, shared by several herds
+
+`bindRunLook` of `rendering/animals/herd-run-poses.js`. What a running herd's look is drawn from: its cast poses put on the card, a table a level (rendering/bodies/pose-table.js).
+
+```js
+import { bindRunLook } from 'roamwright/rendering/animals/herd-run-poses.js';
+
+const lookOf = arrays => bindRunLook(arrays); // `arrays` from a worker's `runArrays`: bound once, however many herds draw from it
+```
+
+**Gives back:** Each level's standing geometry (`stand`, and in `stands` how many ways it stands: the first poses of its table), the table itself and its rows of poses for the paces and the cues.
 
 ## A sky, a storm on the horizon, a bank of cloud or a gateway of a realm unlike the land
 
@@ -578,7 +608,7 @@ const rows = [
 
 ```js
 import { canineWork } from 'roamwright/geometry/animals/canine-body.js';
-import { geometryOf } from 'roamwright/geometry/builder/builder.js';
+import { geometryOf } from 'roamwright/geometry/meshes/geometry-view.js';
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
 import { creatureMaterial } from 'roamwright/rendering/animals/creature-material.js';
 import { createPrimateTroop } from 'roamwright/rendering/animals/primate-troop.js';

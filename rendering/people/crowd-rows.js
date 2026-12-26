@@ -19,7 +19,7 @@ import {
 } from '../../geometry/people/crowd-own.js';
 import { CROWD_BONES } from '../../geometry/people/crowd-weld.js';
 import { crowdStride } from '../../motion/walking/crowd-stride.js';
-import { CROWD_POSE_WIDTH } from './crowd-rig.js';
+import { CROWD_POSE_WIDTH } from '../../geometry/people/crowd-own.js';
 
 const _cc = new THREE.Color(),
   _grey = new THREE.Color(0x9a958c);

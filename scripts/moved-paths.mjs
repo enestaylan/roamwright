@@ -8,6 +8,8 @@
 //   --check                                            # writes nothing, and exits 1 when a file names an old path
 //   --move <table>                                     # first moves the modules a table of the same form names, with git, and keeps its rows
 //
+// A name that went to another module while its old one stayed is taken from there by the same run (moved-names.mjs, moved-names.txt).
+//
 // What it has rewritten it formats too.
 //
 // For a branch that was open while modules moved: merge, and run it before you mend a conflict by hand. Git carries the branch's edits to
@@ -30,11 +32,12 @@ import {
 import { tmpdir } from 'node:os';
 import { dirname, join, posix, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { readNames, withMovedNames } from './moved-names.mjs';
 
 const AREAS = 'geometry|math|motion|rendering|runtime';
 const READ = /\.(?:[cm]?js|md|html|css|sh|py|ya?ml|json|txt|mk)$/;
 const LOCKS = /(?:^|\/)package-lock\.json$/;
-const TABLE = /(?:^|\/)moved-modules\.txt$/;
+const TABLE = /(?:^|\/)moved-(?:modules|names)\.txt$/;
 const PRETTIER = 'prettier@3.6.2'; // as scripts/format.sh
 // a relative module path in quotes, with the word of an import before it, and one written from the engine's root, with its ending or
 // without (a link: `geometry/land/dune!`); a page of docs/ writes its links `](../geometry/...)`
@@ -153,11 +156,12 @@ const OWN = realpathSync(fileURLToPath(new URL('../', import.meta.url)));
 
 // Where each module of this engine stands today, whatever its path was.
 function modulesOf(engine) {
-  const kept = join(engine, 'scripts/moved-modules.txt'),
-    moves = existsSync(kept) ? readMoves(readFileSync(kept, 'utf8')) : new Map(),
+  const tableOf = (name, read) => (existsSync(join(engine, name)) ? read(readFileSync(join(engine, name), 'utf8')) : new Map()),
+    moves = tableOf('scripts/moved-modules.txt', readMoves),
     modules = new Set(filesOf(engine).filter(file => new RegExp(`^(?:${AREAS})/.*\\.js$`).test(file))),
     known = new Map();
   return {
+    names: tableOf('scripts/moved-names.txt', readNames),
     folders: new Set([...modules].map(module => posix.dirname(module))),
     moved: path => {
       if (!known.has(path)) known.set(path, movedTo(path, modules, moves));
@@ -173,7 +177,7 @@ function modulesOf(engine) {
  */
 export function pathsOfToday() {
   const options = modulesOf(OWN);
-  return text => withMovedPaths(text, options).text;
+  return text => withMovedNames(withMovedPaths(text, options).text, options);
 }
 
 // The checkout that holds this engine, when it stands in a world's.
@@ -229,7 +233,7 @@ function run(args) {
     table = args.includes('--move') ? args[args.indexOf('--move') + 1] : null,
     engine = OWN;
   if (table) moveModules(engine, table, join(engine, 'scripts/moved-modules.txt'));
-  const { folders, moved } = modulesOf(engine),
+  const { folders, moved, names } = modulesOf(engine),
     named = args.filter(arg => arg !== '--check' && arg !== '--move' && arg !== table).map(tree => realpathSync(resolve(tree))),
     trees = named.length ? named : [engine, worldAround(engine)].filter(Boolean);
   let changed = 0,
@@ -241,7 +245,11 @@ function run(args) {
       if (!READ.test(file) || LOCKS.test(file) || TABLE.test(file)) continue;
       const path = join(tree, file),
         text = readFileSync(path, 'utf8'),
-        anew = side => withMovedPaths(side, { moved, at: isEngine ? file : null, folders }),
+        at = isEngine ? file : null,
+        anew = side => {
+          const { text: placed, lost } = withMovedPaths(side, { moved, at, folders });
+          return { text: withMovedNames(placed, { names, at }), lost };
+        },
         { text: out, lost } = anew(mergedAnew(tree, file, text, side => anew(side).text) ?? text);
       for (const gone of new Set(lost)) console.log(`no module ${gone}: ${relative(process.cwd(), path)}`);
       without += lost.length;

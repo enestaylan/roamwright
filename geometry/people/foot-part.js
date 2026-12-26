@@ -16,12 +16,13 @@
 import { Matrix4 } from 'three';
 import { lerp, sstep } from '../../math/numbers/scalar.js';
 import { definePart, jointAt } from '../builder/assemble.js';
-import { C } from '../builder/primitives.js';
+import { colorOf } from '../builder/primitives.js';
 import { openEdges } from './cloth-cut.js';
 import { closeRim } from './close-rim.js';
 import { SHIN, footColour, footShares, placedFoot } from './foot-place.js';
 import { nailColour } from './limb-colour.js';
 import { ovalEnd } from './limb-end.js';
+import { sizeAtAge } from './size-at-age.js';
 
 // How long a foot is at an age, beside a grown one (years, times): it is done growing before its owner is
 const GROWS = [
@@ -38,20 +39,13 @@ const GROWS = [
   WOMAN = { size: 0.92, broad: 0.95 },
   CLOSED = 0.006; // how far the closed shin stands out
 
-const colourOf = colour => (Array.isArray(colour) ? colour : C(colour));
-
 /**
  * How long a foot is at an age, beside a grown man's.
  *
  * @param {number} years How old.
  * @returns {number} Times a grown one's size.
  */
-function footSizeAt(years) {
-  const next = GROWS.findIndex(([age]) => age > years);
-  if (next < 0) return 1;
-  const [[from, small], [to, large]] = [GROWS[next - 1], GROWS[next]];
-  return lerp(small, large, (years - from) / (to - from));
-}
+const footSizeAt = years => sizeAtAge(GROWS, years);
 
 /**
  * A foot. It hangs from its ankle, upright (+y up the shin), and its toes point to +z: put it at a leg's end, or stand it on the ground with
@@ -97,8 +91,8 @@ export const foot = definePart(
         bend: own.bend,
         round: fits?.round ?? (fits?.wide ? ovalEnd(fits.wide / 2, fits.deep / 2) : null),
       }),
-      skin = colourOf(own.skin),
-      nail = own.nail === null ? nailColour(skin) : colourOf(own.nail),
+      skin = colorOf(own.skin),
+      nail = own.nail === null ? nailColour(skin) : colorOf(own.nail),
       tone = [0, 0, 0],
       row = (list, i) => [list[i * 3], list[i * 3 + 1], list[i * 3 + 2]],
       // the skin goes with the shin at its end and with the ball before it, and with the foot between; a nail with its toe

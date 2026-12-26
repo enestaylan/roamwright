@@ -6,19 +6,10 @@
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
 import { NOSE_HOLE, ONE_EYE } from './head-features.js';
 import { BACK, FRONT, MIDDLE, NOSE_OUT, NOSE_WIDE, SQUARE, WIDTH, sampled } from './head-profile.js';
+import { HALF, CROWN, JAW, SEAM, LID_TOP, LID_LOW, LID_ABOVE, LID_BELOW, FURROWS } from './head-lines.js';
+import { FAR, bump, smoothMax } from './head-bumps.js';
 
-// Rounded horizontal slices close at the crown and shift forward toward the chin.
-// Sculpt features in millimetres relative to eye level, then return metres.
 const MILLIMETRE = 0.001,
-  HALF = 118, // from the middle up to the crown, and down to the underside of the chin
-  CROWN = 45, // above this the slices close into the dome of the skull
-  JAW = -85, // below this (the angle of the jaw) they close into the chin
-  SEAM = -67, // where the lips meet
-  LID_TOP = 3.2, // the rows of the face's grid that are laid along the edges of the upper and the lower lid,
-  LID_LOW = -6, //   and the rows above and below them where the grid lies level again
-  LID_ABOVE = 17,
-  LID_BELOW = -16,
-  FURROWS = [40, 49, 58], // the heights of the furrows of an aged brow
   UNDER_STEPS = 3, // times a point is drawn in toward the skull to find what lies under it: its surface is no sphere
   SCAR_WIDE = 1.7, // millimetres across an old scar's seam, unless the look says
   SCAR_SHADE = 0.14, // how much a millimetre of a scar's seam darkens the skin in it (a crease holds shadow)
@@ -27,23 +18,13 @@ const MILLIMETRE = 0.001,
   HEALED_DEEP = 2.4, // once healed (faceFeatures.healed), how far the scar lies sunk where the flesh was torn, and how high its edges and
   HEALED_RIDGE = 0.9; //   the cords of scar tissue across it stand
 
-// Head sampling evaluates these rises thousands of times. Skip the negligible tails.
-const FAR = 3.2;
-function bump(v, at, wide) {
-  const scaledOffset = (v - at) / wide;
-  return scaledOffset > FAR || scaledOffset < -FAR ? 0 : Math.exp(-scaledOffset * scaledOffset);
-}
 function blob(x, y, ax, ay, wx, wy) {
   const dx = (x - ax) / wx,
     dy = (y - ay) / wy,
     distanceSquared = dx * dx + dy * dy;
   return distanceSquared > FAR * FAR ? 0 : Math.exp(-distanceSquared);
 }
-// The larger of two heights, rounded where they meet.
-function smoothMax(firstValue, secondValue, blendWidth) {
-  const h = clamp(0.5 + (firstValue - secondValue) / (2 * blendWidth), 0, 1);
-  return lerp(secondValue, firstValue, h) + blendWidth * h * (1 - h);
-}
+
 // How far a point lies from the line a-b, to which side of it (positive to the outside of the face), and how far along.
 function fromLine(x, y, ax, ay, bx, by, out) {
   const dx = bx - ax,
@@ -511,4 +492,4 @@ function headFn(features = {}, fine = false) {
   return sampleHead;
 }
 
-export { NOSE_HOLE, ONE_EYE, FURROWS, LID_ABOVE, LID_BELOW, LID_LOW, LID_TOP, SEAM, headFn };
+export { headFn };

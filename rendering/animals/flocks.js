@@ -7,7 +7,7 @@
 
 import * as THREE from 'three';
 import { TAU, sstep } from '../../math/numbers/scalar.js';
-import { geometryOf, releaseArray } from '../../geometry/builder/builder.js';
+import { geometryOf, releaseArray } from '../../geometry/meshes/geometry-view.js';
 import { placeBankedAt, placement } from '../../geometry/builder/placement.js';
 import { createEyeOrigin } from '../batches/eye-origin.js';
 

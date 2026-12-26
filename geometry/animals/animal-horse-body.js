@@ -5,7 +5,8 @@
 
 import * as THREE from 'three';
 import { C } from '../builder/primitives.js';
-import { GB, geometryOf } from '../builder/builder.js';
+import { GB } from '../builder/builder.js';
+import { geometryOf } from '../meshes/geometry-view.js';
 import { indexParts } from '../meshes/index-parts.js';
 import { NO_ANIMAL_OPTIONS, animalNoise } from './animal-options.js';
 import { face, horseEyes } from './animal-horse-face.js';
@@ -17,8 +18,8 @@ import { bonesAt, createBodyStore, hideOn, withSkin } from './creature-body.js';
 import { WITHERS, horseBuild } from './horse-breeds.js';
 import { hangEyes } from './creature-eye.js';
 import { horsePlan } from './horse-anatomy.js';
-import { headFrame, headPlace, horseLandmarks, manePivots } from './horse-landmarks.js';
-import { BONE, LEGS } from '../../motion/animals/quadruped.js';
+import { headFrame, headPlace, manePivots } from './horse-landmarks.js';
+import { BONE, LEGS } from '../../motion/animals/quadruped-rig.js';
 import { atOnce } from '../../runtime/frames/in-steps.js';
 
 // A horse: its body sculpted as one skin (horse-anatomy.js, creature-skin.js), and what is laid on it: its eyes and ears, its long hair, its tack.
@@ -77,7 +78,7 @@ const HABITS = {
 };
 
 /**
- * The bones' joints and the hooves, in metres. A bone its creature does without is left out of the skeleton (motion/animals/quadruped.js).
+ * The bones' joints and the hooves, in metres. A bone its creature does without is left out of the skeleton (motion/animals/quadruped-rig.js).
  *
  * @param {object} landmarks The places on its body (`horseLandmarks`), as [up, ahead].
  * @param {object} build The animal's build.
@@ -263,4 +264,4 @@ function horseGeometry(hex, { cloth = 0x6a2a26, tack = true, build = 'horse', lo
   return geometryOf(indexParts(horseParts(hex, { cloth, tack, build: horseBuild(build, kit), detail: lod, marked: false, kit })));
 }
 
-export { HABITS, SEAT, bodyOf as horseBodyOf, horseGeometry, horseLandmarks, horseParts, horseWork, jointsAt, riderHorseWork };
+export { HABITS, SEAT, bodyOf as horseBodyOf, horseGeometry, horseParts, horseWork, jointsAt, riderHorseWork };

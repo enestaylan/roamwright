@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { createCaptionPlacer } from '../runtime/films/caption-place.js';
 import {
   CAPTION_PLACES,
   CAPTION_PLACE_DEFAULTS,
   captionSlotRect,
   chooseCaptionPlace,
-  createCaptionPlacer,
   projectScreenFaces,
-} from '../runtime/films/caption-place.js';
+} from '../runtime/films/caption-slots.js';
 
 const DESK = { width: 1280, height: 720 };
 const PHONE = { width: 932, height: 430 };

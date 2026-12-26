@@ -2,7 +2,15 @@
  * Low outcrops of bedded rock: beds of uneven height parted by joints into blocks, a soft bed worn back under a hard one, and what
  * broke off them lying on their ledges and about their feet. Pure geometry builders, worker-safe.
  *
+ * ```js
+ * import { beddedOutcrop } from 'roamwright/geometry/land/bedded-outcrop.js';
+ *
+ * const near = beddedOutcrop(11),
+ *   far = beddedOutcrop(11, true); // the same one, coarser
+ * ```
+ *
  * @level matter
+ * @need a low outcrop of bedded rock
  * @module
  */
 

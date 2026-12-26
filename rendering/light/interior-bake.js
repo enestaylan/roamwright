@@ -7,7 +7,7 @@
  */
 
 import * as THREE from 'three';
-import { releaseArray } from '../../geometry/builder/builder.js';
+import { releaseArray } from '../../geometry/meshes/geometry-view.js';
 import {
   INTERIOR_BAKE_CHUNK_VERTICES,
   INTERIOR_BAKE_SLICE_MS,

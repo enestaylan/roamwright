@@ -5,7 +5,7 @@
  */
 
 import { lerp } from '../../math/numbers/scalar.js';
-import { BONE, LEGS } from '../../motion/animals/quadruped.js';
+import { BONE, LEGS } from '../../motion/animals/quadruped-rig.js';
 
 // the hair lies thicker on the limb the longer the coat is
 const under = (p, share = 1) => 0.0045 * share * Math.min(1.6, p.fur);

@@ -6,7 +6,7 @@
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
 import { LOWER_LIP, SEAM, UPPER_LIP } from './head-form.js';
-import { along } from './head-mesh.js';
+import { along } from './head-mesh-folds.js';
 import { scarAt } from './face-marks.js';
 
 const MOUTH = SEAM[SEAM.length - 1][0],

@@ -3,8 +3,8 @@
  * the body below the nape, or as a skin function says), and the masses of hair (shells over the skull) built that way.
  * @module
  */
-import { createHairShells, massOf as createMass, placeHairShell, roundPole } from './hair-shell.js';
-import { POINT, packHairPatch } from './hair-patch.js';
+import { createHairShells, massOf as createMass, placeHairShell } from './hair-shell.js';
+import { packHairPatch } from './hair-patch.js';
 import { sstep } from '../../math/numbers/scalar.js';
 import { HEAD, JAW, ROOT } from '../bodies/figure-bones.js';
 import { SKULL } from './head-presets.js';
@@ -64,4 +64,4 @@ function growMass(fig, head, shell, colour) {
   const { points, triangles } = placeHairShell(shell, head.place, colour);
   hairPatch(fig.body, points, triangles);
 }
-export { POINT, growMass, hairPatch, massOf, roundPole, shellOf };
+export { growMass, hairPatch, massOf, shellOf };

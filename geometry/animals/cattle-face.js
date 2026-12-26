@@ -7,7 +7,7 @@
 import { lerp } from '../../math/numbers/scalar.js';
 import { uniformSpline } from '../../math/plane/curve.js';
 import { unit } from '../../math/numbers/vectors.js';
-import { BONE } from '../../motion/animals/quadruped.js';
+import { BONE } from '../../motion/animals/quadruped-rig.js';
 import { earShell } from './animal-ear.js';
 import { EYE_TAG } from './animal-skin.js';
 import { headKind, headMarks } from './cattle-head-marks.js';
