@@ -22,7 +22,7 @@ export { beastStatueWork, createBeastStatue } from './beast-statue.js';
 export { beastHeadWork, layStillBeast, stillBeastWork } from './still-beast.js';
 export { FROZEN_BEASTS, buildFrozenBeast, buildFrozenHerd } from './ice-herds.js';
 export { createFlierShapes, createSwarm } from './flier-swarm.js';
-export { CARPET_LEVELS, canineStrideSteps, createCanineStrideCast, createCarpetSwarm } from './flier-carpet.js';
+export { CARPET_LEVELS, canineStrideSteps, createCanineStrideCast, createCarpetSwarm, swarmCoat } from './flier-carpet.js';
 export { createCrawlerMill, createCrawlerPack, createCrawlerStream, createWallCrawlers } from './crawler-pack.js';
 export { createWalkerCrowd } from './walker-crowd.js';
 export { createSerpentCrowd, createSerpentSwarm } from './serpent-crowd.js';
