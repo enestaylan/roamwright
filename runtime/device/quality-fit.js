@@ -5,7 +5,7 @@
  */
 
 import { createQualityPatience } from './quality-patience.js';
-import { LEVELS, presetOf } from './quality-store.js';
+import { BY_HAND, LEVELS, presetOf } from './quality-store.js';
 
 const HELD_BACK = 2.5, // frames that come this many times slower than they cost are held back by the browser (a page not in front, a power saver), not by the work
   ROOM = 0.8, // a preset that costs less than this share of a frame holds the target with room to spare
@@ -36,8 +36,23 @@ const HELD_BACK = 2.5, // frames that come this many times slower than they cost
   CEILING_MS = 180000, // a drawn size that missed the target is not tried again for this long: the miss may have been a passing load
   HELD_MS = 60000, // a level that has held for so long is where the next page opens, and what was missed before is forgotten
   SETTLE_MS = 3000, // allow uploads and shader compilation to settle after reconfiguration
+  AMPLE_VERDICTS = 8, // verdicts in a row with clear room at the highest preset before one taken by hand only is suggested: some twenty seconds
   LEVEL_SETTLE_MS = 500, // a step on a ladder has little of either
   ARRIVAL_SETTLE_MS = 10000; // initial asset uploads may take longer than a preset change
+
+const OFFER_SHARE = 0.35; // of a frame, that the highest preset may take where one that holds nothing back is suggested
+
+/**
+ * What a page may suggest and never take by itself, for `createQualityFit`'s `offers`: on a desktop the level that holds nothing back, on
+ * a phone or a tablet nothing, whatever its frames show.
+ *
+ * @param {import('./device.js').Device} device What the page is on.
+ * @param {{ level?: string, share?: number }} [options] The level, and the share of a frame the highest preset of Automatic may take, by
+ *   both the card and the script.
+ * @returns {{ level: string, share: number } | null}
+ */
+export const offerFor = (device, { level = BY_HAND.at(-1), share = OFFER_SHARE } = {}) =>
+  device.kind === 'desktop' && !device.handheld ? { level, share } : null;
 
 /**
  * Fits the quality preset (and, optionally, the share of the picture the world is drawn at) to what the device holds, by timing
@@ -59,6 +74,8 @@ const HELD_BACK = 2.5, // frames that come this many times slower than they cost
  *   what would hold a frame: a change of its shaders.
  * - A preset above the one guessed for the device is on trial while the page is shown: a page that is lost meanwhile (a phone short of
  *   memory) has the next one stay below it (`keepTrial` and `keptTooMuch` of the store).
+ * - A preset of `byHand` stands above them all and is no step of the fit: `chooseQuality` alone puts it to use, nothing is stepped down or drawn
+ *   smaller while it is, and no slow frame counts against it. The fit may say that the device has room for one (`offers`), and no more.
  *
  * @param {object} options
  * @param {boolean} [options.adaptiveResolution=true] False fits presets at the application's native output size only (saved
@@ -69,6 +86,12 @@ const HELD_BACK = 2.5, // frames that come this many times slower than they cost
  *   largest first.
  * @param {string[]} [options.scaledPresets=['medium']] The presets drawn smaller before the fit steps down (a preset chosen by
  *   hand always is); each is also tried from below at its smallest share, then drawn larger as frames allow.
+ * @param {readonly string[]} [options.byHand=BY_HAND] The presets that only the visitor's own choice takes.
+ * @param {(name: string) => void} [options.renew] Loads the page again where the visitor stands, behind its loading bar. With it a preset of
+ *   `byHand` is taken and left by a new page, the choice already kept, so that a page is built whole for the one or the other.
+ * @param {{ level: string, share: number } | null} [options.offers] A preset of `byHand` that may be suggested, never taken by the page: where
+ *   the highest preset costs less than this share of a frame, by both the card and the script, for some twenty seconds. {@link offerFor}
+ *   gives it for a desktop, and none for a phone or a tablet.
  * The other options bind the application: its state, post-processing, the card's fences, the kept choices, and its callbacks.
  * @param {object} options.state The world's settings as they are now, with the preset in use.
  * @param {object} options.post The finishing passes the timed frame goes through.
@@ -97,7 +120,8 @@ const HELD_BACK = 2.5, // frames that come this many times slower than they cost
  * @param {(name: string, value: any) => void} options.emit Tells the page of a change.
  * @param {(kind: string, text: string) => void} options.noteLog Writes a line into the diagnostic log.
  * @returns {object} `cardTime` is called round each drawn frame, `chooseQuality` when a visitor picks a preset by hand; `levelNow` is the
- *   level in use, a preset or one of the ladder's; the rest starts, stops and reads the fit.
+ *   level in use, a preset or one of the ladder's; `suggestedQuality` the preset Automatic draws with, and `recommendedQuality` what to tell a
+ *   visitor would suit the device, which may be the one of `offers`; the rest starts, stops and reads the fit.
  */
 export function createQualityFit({
   state,
@@ -122,11 +146,15 @@ export function createQualityFit({
   slowFps = 57,
   scales = [1, 0.85, 0.75, 0.67],
   scaledPresets = ['medium'],
+  byHand = BY_HAND,
+  renew = null,
+  offers = null,
 }) {
   const frameMs = 1000 / targetFps;
   const { keepChoice, keepFit, keepScale, keptChoice, keptFit, keptOnce, keptScale } = store;
   let levels = ladder?.orders.card ?? LEVELS; // every level from the lowest, in the order of the side that is slow
   const patience = createQualityPatience();
+  const isByHand = level => byHand.includes(level);
   const isPreset = level => presetOf(level) === level;
   const fit = {
     level: null, // the level in use: the state's preset, or one of the ladder's above it
@@ -149,6 +177,8 @@ export function createQualityFit({
     next: 0, // when the next frame is timed
     slow: 0, // verdicts in a row that the preset is too heavy, and that it leaves room
     roomy: 0,
+    ample: 0, // verdicts in a row with clear room at the highest preset
+    offered: offers && store.keptOffer?.() === offers.level, // whether the device was seen to have room for the preset of `offers`
     steady: 0, // verdicts with every frame in time since the last that was too heavy, whatever the frames seemed to cost
     scaleAt: 0, // the index in scales of the share the world is drawn at
     scaleTop: 0, // the largest share worth trying for now (its index), and when the larger ones may be tried again
@@ -218,12 +248,12 @@ export function createQualityFit({
   }
   // May the fit draw the world smaller rather than step down? Where post-processing draws it, at a preset scaled by choice, or
   // at a preset chosen by hand.
-  const scalable = () => adaptiveResolution && post.on && (!!fit.chosen || scaledPresets.includes(state.quality));
+  const scalable = () => adaptiveResolution && post.on && !isByHand(levelNow()) && (!!fit.chosen || scaledPresets.includes(state.quality));
   function rest(settles = SETTLE_MS) {
     fit.timing = null;
     fit.costs.length = 0;
     fit.frames = 0;
-    fit.slow = fit.roomy = fit.steady = 0;
+    fit.slow = fit.roomy = fit.steady = fit.ample = 0;
     fit.wanted = null;
     fit.next = fit.settledAt = performance.now() + settles;
   }
@@ -251,21 +281,24 @@ export function createQualityFit({
     fit.chosen = chosen;
     fit.running = holders.size === 0;
     const name = keptOnce(true) ?? fit.chosen ?? fit.suggested;
-    fit.scaleAt = adaptiveResolution ? Math.max(0, scales.indexOf(keptScale(name))) : 0;
+    fit.scaleAt = adaptiveResolution && !isByHand(name) ? Math.max(0, scales.indexOf(keptScale(name))) : 0;
     if (adaptiveResolution) setDrawScale(scales[fit.scaleAt], true);
     fit.level = name;
     applyQuality(name);
     fit.whole = name === levels[0];
     rest();
   }
-  // The preset suggested for this device.
+  // The preset Automatic draws with on this device, and what the visitor is told would suit it.
   const suggestedQuality = () => presetOf(fit.suggested);
+  const recommendedQuality = () => (fit.offered ? offers.level : suggestedQuality());
   // A preset chosen by hand is kept in the browser and holds on every later visit, whatever the device is found to hold and
   // whichever build is out; null goes back to following the device.
   function chooseQuality(name) {
     fit.chosen = name;
     keepChoice(name);
-    change(name ?? fit.suggested);
+    const to = name ?? fit.suggested;
+    if (renew && isByHand(to) !== isByHand(levelNow())) renew(to);
+    else change(to);
   }
   // How long the graphics card worked on the frame timed last, in milliseconds; null until one has been timed.
   const cardTime = () => fit.card ?? null;
@@ -342,6 +375,10 @@ export function createQualityFit({
         // where the wait stops the script, the time between the two waits is the script's work and then the card's
         card = cardBlocks() ? after.at - before.at - script : after.at - (before.prompt ? timing.began : before.at);
       fit.card = Math.max(0, card);
+      if (isByHand(levelNow())) {
+        fit.next = now + PROBE_MS; // the card's time is told, and nothing follows from it
+        return;
+      }
       verdict({ cost: Math.max(script, card), card, script }, now);
     });
   }
@@ -365,6 +402,19 @@ export function createQualityFit({
   }
   // The level in use has not been seen to hold yet.
   const isUnproven = () => (fit.rose || fit.fell) && !fit.proven;
+  // Whether the device has room for the preset that is only suggested: seen on the highest preset alone, drawn whole. Frames that miss
+  // the target there take the word back.
+  function weighOffer(at, cost, isLate, fps) {
+    if (!offers || at !== levels.length - 1 || fit.scaleAt > 0) return;
+    fit.ample = cost < frameMs * offers.share && fps >= slowFps ? fit.ample + 1 : 0;
+    const has = !isLate && (fit.offered || fit.ample >= AMPLE_VERDICTS);
+    if (has === fit.offered) return;
+    fit.ample = 0;
+    store.keepOffer?.(has ? offers.level : null);
+    if (has && store.keptOffer?.() === null) return; // a page was lost with it lately
+    fit.offered = has;
+    emit('quality', state.quality); // only the suggestion shown beside it changes
+  }
   // Frames too slow for the preset: a performance problem in the page's log, with what was measured and what the fit does.
   function slowNoted(cost, fps, at) {
     const down = levels[below(at, cost)];
@@ -464,6 +514,7 @@ export function createQualityFit({
       : Math.max(0, fit.slow - 1); // under a load at the limit every third second or so is in time, and does not undo the late ones
     const isLate = isSlow && fit.slow >= (isUnproven() ? UNPROVEN_VERDICTS : VERDICTS);
     fit.roomy = cost < frameMs * ROOM ? fit.roomy + 1 : 0;
+    weighOffer(at, read, isLate, fps);
     if (isSlow && fit.wanted?.up) fit.wanted = null; // the room it was to fill is gone
     if (isSlow) fit.steady = 0;
     else if (fps >= slowFps) fit.steady++;
@@ -522,6 +573,7 @@ export function createQualityFit({
     levelNow,
     probeDue,
     probed,
+    recommendedQuality,
     settleQuality,
     startQuality,
     suggestedQuality,

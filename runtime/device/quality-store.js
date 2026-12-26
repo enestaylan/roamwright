@@ -3,8 +3,12 @@
  * @module
  */
 
-/** Ordered quality preset names from lowest to highest. */
+/** Ordered quality preset names from lowest to highest: those a page may take by itself. */
 export const LEVELS = ['low', 'medium', 'high'];
+/** The presets above them that only the visitor's own hand takes: no guess, fit, trial or address opens a page on one. */
+export const BY_HAND = Object.freeze(['ultra']);
+/** Every preset a visitor may choose, from the lowest. */
+export const CHOICES = Object.freeze([...LEVELS, ...BY_HAND]);
 /**
  * The preset a level belongs to: a ladder names its levels by the one below them (`medium+card3`), and to a visitor they are that preset.
  *
@@ -13,6 +17,24 @@ export const LEVELS = ['low', 'medium', 'high'];
  */
 export const presetOf = level => level.split('+')[0];
 
+/**
+ * The preset taken by hand only that the next store of this name opens its page with, or null: the visitor's own choice, unless this one
+ * page is to open with another. It reads and changes nothing else, so a module that must know before the store is made may ask it.
+ *
+ * @param {string} namespace As for {@link createQualityStore}.
+ * @param {{ byHand?: readonly string[], storage?: object }} [options] As there.
+ * @returns {string | null}
+ */
+export function openedByHand(namespace, { byHand = BY_HAND, storage = globalThis } = {}) {
+  try {
+    if (storage.sessionStorage.getItem(`${namespace}:quality-once`)) return null;
+    const chosen = storage.localStorage.getItem(`${namespace}:quality`);
+    return byHand.includes(chosen) ? chosen : null;
+  } catch {
+    return null; // no storage: no choice was kept
+  }
+}
+
 const TOO_MUCH_MS = 7 * 24 * 60 * 60 * 1000; // how long a preset a page was lost with is not tried again by itself
 
 /**
@@ -20,6 +42,7 @@ const TOO_MUCH_MS = 7 * 24 * 60 * 60 * 1000; // how long a preset a page was los
  * browser storage under `<namespace>:quality*` keys.
  *
  * A manual choice holds until the visitor makes another or takes it back (`keepChoice(null)`); without one the page follows the device.
+ * A preset of `byHand` is kept as a choice and as nothing else: read as a fit, a trial, a page's own level or a query parameter it is no level.
  *
  * On a performance-aimed device (`device.aim === 'performance'`), `keptFit()` is never below `performanceDefault`, so that a single
  * heavy view cannot trap later visits on a lower preset; what was found to hold above it is where the next visit starts. A `?q=<level>` query parameter (when `query` is passed) seeds the one-visit
@@ -33,31 +56,44 @@ const TOO_MUCH_MS = 7 * 24 * 60 * 60 * 1000; // how long a preset a page was los
  * @param {string} [options.queryParam='q'] Query parameter name checked for a one-visit preset override.
  * @param {string[]} [options.levels=LEVELS] The levels it may keep, the lowest first: the presets, and a ladder's between them (`names` of
  *   {@link runtime/device/quality-ladder!createQualityLadder | createQualityLadder}).
+ * @param {readonly string[]} [options.byHand=BY_HAND] The presets above them that only the visitor's own choice opens a page with.
  * @param {object} [options.storage=globalThis] Host exposing `localStorage` and `sessionStorage`.
  * @returns {{ keepChoice: (name: string | null) => void, keepFit: (name: string | null) => void, keepOnce: (name: string) => void,
  *   keepScale: (name: string, scale: number) => void, keptChoice: () => string | null, keptFit: () => string | null,
  *   keptOnce: (taken?: boolean) => string | null, keptScale: (name: string) => number, keepTrial: (name: string | null) => void,
- *   keepTooMuch: (name: string) => void, keptTooMuch: () => string | null,
- *   opensAt: string | null }} `keepTrial(name)` marks a preset as being tried while its
+ *   keepTooMuch: (name: string) => void, keptTooMuch: () => string | null, keepOffer: (name: string | null) => void,
+ *   keptOffer: () => string | null, opensAt: string | null }} `keepTrial(name)` marks a preset as being tried while its
  *   page is shown, null when it is hidden or left: a page lost meanwhile leaves the mark, and the next store in the tab reads the
  *   preset as too much for the device. `keptTooMuch()` gives that preset for a week: another version of the world, or fewer other pages open, may fit.
+ *   `keepOffer(name)` keeps that a preset of `byHand` may be suggested here, null that it may not: a word for the settings, which opens no
+ *   page. One a page was lost with is not offered for that week either.
  *   `opensAt` is the preset no page opens below by itself, if there is one.
  */
 export function createQualityStore(
   namespace,
-  { device = null, performanceDefault = 'medium', query = null, queryParam = 'q', levels = LEVELS, storage = globalThis } = {},
+  {
+    device = null,
+    performanceDefault = 'medium',
+    query = null,
+    queryParam = 'q',
+    levels = LEVELS,
+    byHand = BY_HAND,
+    storage = globalThis,
+  } = {},
 ) {
   const ONCE = `${namespace}:quality-once`, // in the tab's own storage: the preset its next page opens with, whatever is kept
     CHOSEN = `${namespace}:quality`,
     FITTED = `${namespace}:quality-fit`,
     SCALE = `${namespace}:quality-scale`,
     TRIAL = `${namespace}:quality-trial`, // in the tab's own storage: the preset on trial while its page is shown
-    TOO_MUCH = `${namespace}:quality-too-much`; // the preset a page was lost with, and when
+    TOO_MUCH = `${namespace}:quality-too-much`, // the preset a page was lost with, and when
+    OFFER = `${namespace}:quality-offer`, // the preset taken by hand only that this device has room for ...
+    OFFER_LOST = `${namespace}:quality-offer-lost`; // ... and one a page was lost with, and when
 
-  function read(key) {
+  function read(key, among = levels) {
     try {
       const kept = storage.localStorage.getItem(key);
-      return levels.includes(kept) ? kept : null;
+      return among.includes(kept) ? kept : null;
     } catch {
       return null; // no storage (a private window)
     }
@@ -99,7 +135,7 @@ export function createQualityStore(
     }
   }
   const keepChoice = name => write(CHOSEN, name),
-    keptChoice = () => read(CHOSEN);
+    keptChoice = () => read(CHOSEN, [...levels, ...byHand]);
   const opensAt = device?.aim === 'performance' ? levels.indexOf(performanceDefault) : -1, // no page opens below it by itself
     keptFit = () => (opensAt < 0 ? read(FITTED) : levels[Math.max(opensAt, levels.indexOf(read(FITTED)))]),
     keepFit = name => write(FITTED, name);
@@ -114,15 +150,21 @@ export function createQualityStore(
     }
   }
   // A page was lost with this preset (its memory, or the card's picture): it is not tried again by itself for a while.
-  const keepTooMuch = name => write(TOO_MUCH, JSON.stringify({ name, at: Date.now() }));
-  function keptTooMuch() {
+  const keepTooMuch = name => write(byHand.includes(name) ? OFFER_LOST : TOO_MUCH, JSON.stringify({ name, at: Date.now() }));
+  function lostLately(key, among) {
     try {
-      const kept = JSON.parse(storage.localStorage.getItem(TOO_MUCH)),
+      const kept = JSON.parse(storage.localStorage.getItem(key)),
         age = Date.now() - kept?.at;
-      return levels.includes(kept?.name) && age >= 0 && age < TOO_MUCH_MS ? kept.name : null;
+      return among.includes(kept?.name) && age >= 0 && age < TOO_MUCH_MS ? kept.name : null;
     } catch {
       return null;
     }
+  }
+  const keptTooMuch = () => lostLately(TOO_MUCH, levels),
+    keepOffer = name => write(OFFER, name);
+  function keptOffer() {
+    const name = read(OFFER, byHand);
+    return name === lostLately(OFFER_LOST, byHand) ? null : name;
   }
   try {
     const lost = storage.sessionStorage.getItem(TRIAL); // still there: the page before this one in the tab was never left
@@ -138,12 +180,14 @@ export function createQualityStore(
   return {
     keepChoice,
     keepFit,
+    keepOffer,
     keepOnce,
     keepScale,
     keepTooMuch,
     keepTrial,
     keptChoice,
     keptFit,
+    keptOffer,
     keptOnce,
     keptScale,
     keptTooMuch,

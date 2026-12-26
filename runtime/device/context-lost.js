@@ -5,16 +5,16 @@
  * Worker-safe: canvas and browser host enter via parameters.
  * @module
  */
-import { LEVELS, presetOf } from './quality-store.js';
+import { CHOICES, presetOf } from './quality-store.js';
 
 /**
  * Returns the next lower quality preset in `levels`, or the lowest if already at the bottom; from a level of a ladder, the preset it stands on.
  *
  * @param {string} name Current quality level name.
- * @param {ReadonlyArray<string>} [levels=LEVELS] Ordered preset names from lowest to highest.
+ * @param {ReadonlyArray<string>} [levels=CHOICES] Ordered preset names from lowest to highest.
  * @returns {string}
  */
-export function lowerQualityLevel(name, levels = LEVELS) {
+export function lowerQualityLevel(name, levels = CHOICES) {
   return levels.includes(name) ? levels[Math.max(0, levels.indexOf(name) - 1)] : presetOf(name);
 }
 
@@ -33,7 +33,7 @@ export function lowerQualityLevel(name, levels = LEVELS) {
  * @param {() => void} [options.onReload] Reloads the page when not yet in the world (defaults to `location.reload()`).
  * @param {(message: string, seconds: number) => void} [options.onNotify] Displays a user-facing notice.
  * @param {(category: string, message: string) => void} [options.onLog] Records a diagnostic log note.
- * @param {ReadonlyArray<string>} [options.levels=LEVELS]
+ * @param {ReadonlyArray<string>} [options.levels=CHOICES]
  * @param {string} [options.storageKey='roamwright:context-renews'] Session storage key counting renewals.
  * @param {number} [options.maxRenews=3] Maximum automatic renewals in one tab session. The count lives in session storage:
  *   where the browser denies storage every loss is renewed, and nothing counts.
@@ -53,7 +53,7 @@ export function watchContextLost({
   onReload,
   onNotify = () => {},
   onLog = () => {},
-  levels = LEVELS,
+  levels = CHOICES,
   storageKey = 'roamwright:context-renews',
   maxRenews = 3,
   restoreWaitMs = 1500,

@@ -8,7 +8,7 @@ export { standHomes } from './world-homes.js';
 export { ROAD_FIELDS, createWorldLand } from './world-land.js';
 export { WORLD_CLOTHES, standWorldPeople } from './world-people.js';
 export { createWorldPicture } from './world-picture.js';
-export { PHONE_FRAME, PHONE_LEVELS, PHONE_STEPS, QUALITY_LEVELS, createWorldQuality } from './world-quality.js';
+export { PHONE_FRAME, PHONE_LEVELS, PHONE_STEPS, QUALITY_FULLER, QUALITY_LEVELS, createWorldQuality } from './world-quality.js';
 export { createWorldSky } from './world-sky.js';
 export { WORLD_TREES, standWorldTrees } from './world-trees.js';
 export { createWorldWorkers } from './world-workers.js';

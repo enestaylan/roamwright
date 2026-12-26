@@ -86,6 +86,7 @@ import { createUpscale, sizeUpscale } from './post-upscale.js';
  * @property {PostRecord} post - The chain's record.
  * @property {PostGrade} grade - The grade's uniforms.
  * @property {import('./post-particles.js').SceneDepth} sceneDepth - What the particles read to fade into the scene.
+ * @property {boolean} wholePasses - Whether what is otherwise worked out at half size is at the picture's own.
  * @property {object} dof - The depth of field's state (`dof.js`).
  * @property {object} eyeAdaptation - The eye's adaptation (`eye-adapt.js`).
  * @property {object} temporalAA - The temporal anti-aliasing (`taa.js`).
@@ -114,6 +115,8 @@ import { createUpscale, sizeUpscale } from './post-upscale.js';
  * @param {object} [o.temporalAA] What smooths edges over several frames (`createTemporalAA`).
  * @param {boolean} [o.shareSpriteSizePrograms=true] Whether particles that shrink with distance and those that do not share a program.
  * @param {boolean} [o.halfResParticles=false] Whether particles are drawn at half the size.
+ * @param {boolean} [o.wholePasses=false] Whether the shade of corners, the light shafts and the lens's blur are worked out at every pixel of
+ *   the picture rather than at half its size: finer at outlines, and four times their cost.
  * @param {boolean} [o.occlusionSmallDepth=false] Whether the ambient occlusion reads a depth of its own size (`post-small-depth.js`), half
  *   the picture's and for a very large one a third: the same to the eye but at outlines a pixel broad, and much the cheaper there.
  * @param {boolean} [o.fastUpscale=false] Whether a smaller picture is brought to the screen by the cheaper way.
@@ -142,6 +145,7 @@ export function createPostProcessing({
   grade: gradeLook = {},
   shareSpriteSizePrograms = true,
   halfResParticles = false,
+  wholePasses = false,
   occlusionSmallDepth = false,
   fastUpscale = false,
   raySteps = 30,
@@ -196,7 +200,8 @@ export function createPostProcessing({
     eyeAdaptation,
     temporalAA,
     halfResParticles,
-    occlusionSmallDepth: occlusionSmallDepth && renderer.extensions.has('EXT_color_buffer_float'),
+    wholePasses,
+    occlusionSmallDepth: occlusionSmallDepth && !wholePasses && renderer.extensions.has('EXT_color_buffer_float'),
   };
   const drawParticles = (passRenderer, target) => drawParticlesOver(chain, passRenderer, target);
   // The target the particles draw into on their own (the half-size one) or null, and a draw run with their materials set as

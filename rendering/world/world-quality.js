@@ -16,9 +16,9 @@
 import { createDeviceQuality, resolveDevicePresets } from '../../runtime/device/device-quality.js';
 import { readDevice } from '../../runtime/device/device.js';
 import { createGpuTiming } from '../../runtime/frames/gpu-timing.js';
-import { createQualityFit } from '../../runtime/device/quality-fit.js';
+import { createQualityFit, offerFor } from '../../runtime/device/quality-fit.js';
 import { createLevelFigures, createQualityLadder } from '../../runtime/device/quality-ladder.js';
-import { createQualityStore, presetOf } from '../../runtime/device/quality-store.js';
+import { BY_HAND, LEVELS, createQualityStore, presetOf } from '../../runtime/device/quality-store.js';
 import { createUnseenMoment } from '../picture/unseen-moment.js';
 
 /**
@@ -83,12 +83,53 @@ const deskFigures = createQualityLadder({ steps: DESK_STEPS }).figuresOf;
  * reaches; `clouds`: a level of `CLOUD_LEVELS`; `detail`: how far out people keep their detail, 1 the farthest; `crowd`: the
  * share of the people shown; `rain`: the share of its streaks; `occlusion`: whether what stands close is shaded at all; `every` and
  * `nightEvery`: the frames between two drawings of the sun's shadows, `glowEvery` and `eyeEvery`: of the glow and of the eye's getting used
- * to the light, 1 for each frame.
+ * to the light, 1 for each frame. `ultra` holds nothing back that the eye can see, whatever a frame then costs: it is written out whole, never
+ * laid over another, and only the visitor's own choice takes it (docs/quality.md).
  */
 export const QUALITY_LEVELS = Object.freeze({
   low: { post: false, contact: 0, shadow: 0, range: 85, clouds: 'low', detail: 0.72, crowd: 0.5, rain: 0.5 },
   medium: { post: true, taa: true, crowd: 1, detail: 1, ...deskFigures('medium') },
   high: { post: true, taa: true, crowd: 1, detail: 1, ...deskFigures('high') },
+  ultra: {
+    post: true,
+    taa: true,
+    crowd: 1,
+    detail: 16,
+    glowEvery: 1,
+    eyeEvery: 1,
+    shadow: 8192,
+    range: 240,
+    every: 1,
+    nightEvery: 1,
+    contact: 1.4,
+    occlusion: true,
+    clouds: 'ultra',
+    rain: 1,
+    screen: 1,
+    world: 1,
+    fog: null,
+  },
+});
+const CLOUDS = ['low', 'medium', 'high', 'ultra'];
+/** For each figure of a level, which way of it shows more, as `levelFaults` of runtime/device/level-faults.js asks. A world with figures of its own adds theirs. */
+export const QUALITY_FULLER = Object.freeze({
+  post: 'on',
+  taa: 'on',
+  crowd: 'more',
+  detail: 'more',
+  glowEvery: 'less',
+  eyeEvery: 'less',
+  shadow: 'more',
+  range: 'more',
+  every: 'less',
+  nightEvery: 'less',
+  contact: 'more',
+  occlusion: 'on',
+  clouds: (one, other) => CLOUDS.indexOf(one) >= CLOUDS.indexOf(other),
+  rain: 'more',
+  screen: 'more',
+  world: 'more',
+  fog: 'off', // a haze that closes the view
 });
 /** What is otherwise on a phone, level by level; its Medium is where the last settings of {@link PHONE_STEPS} stand. */
 export const PHONE_LEVELS = Object.freeze({ low: { screen: 0.75, world: 0.8 } });
@@ -182,12 +223,14 @@ const PARTS = {
  *   view, and nobody sees it come.
  * @param {() => string[]} [options.idle] The names of the parts with nothing to give up where the visitor is now.
  * @param {import('../../runtime/device/device.js').Device} [options.device] What it is shown on, as `readDevice` tells it; read from the browser unless given.
+ * @param {(name: string) => void} [options.renew] Loads the page again, by which the level that holds nothing back is taken and left
+ *   (`createQualityFit`); without it the level changes where it is.
  * @param {() => void} [options.warm] Compiles what a new level draws with, before it is drawn.
  * @param {(level: object, name: string) => void} [options.onLevel] What else is to follow the level.
  * @param {(name: string) => void} [options.onChange] Told of the level drawn at and of a new suggestion.
  * @returns {object} `start()`, `settle()`, `rest()` after a resize; `timing` for `createFrameLoop`; `getName()`, `getLevel()` with its figures, and `levelNow()`, which
  *   names a ladder's too;
- *   `suggestedQuality()`, `chosenQuality()`, `chooseQuality(name | null)` and `reducedNow()`, for `qualitySetting`; `cardTime()`; `hold(who, held)`;
+ *   `suggestedQuality()`, `recommendedQuality()`, `chosenQuality()`, `chooseQuality(name | null)` and `reducedNow()`, for `qualitySetting`; `cardTime()`; `hold(who, held)`;
  *   `store`.
  * @throws {TypeError} In one line, for a level that is not there.
  */
@@ -204,6 +247,7 @@ export function createWorldQuality({
   camera,
   idle,
   device = readDevice(),
+  renew = null,
   warm = () => {},
   onLevel = () => {},
   onChange = () => {},
@@ -219,8 +263,13 @@ export function createWorldQuality({
       ...more.filter(({ name: added }) => !aimed.steps.some(step => step.name === added)),
     ],
     parts = createQualityLadder({ ...aimed, steps, ...rest }),
-    onLadder = Object.fromEntries(names.map(each => [each, parts.figuresOf(each)])),
-    presets = resolveDevicePresets(over(over(QUALITY_LEVELS, onLadder), levels), device, over(over(PHONE_LEVELS, onLadder), phone)),
+    onLadder = Object.fromEntries(LEVELS.map(each => [each, parts.figuresOf(each)])),
+    // a part of the world's own that has no word on the levels taken by hand is there at its fullest
+    whole = Object.assign({}, ...more.map(({ settings }) => settings[0])),
+    base = Object.fromEntries(
+      names.map(each => [each, BY_HAND.includes(each) ? { ...whole, ...QUALITY_LEVELS[each] } : QUALITY_LEVELS[each]]),
+    ),
+    presets = resolveDevicePresets(over(over(base, onLadder), levels), device, over(over(PHONE_LEVELS, onLadder), phone)),
     ladder = own ? parts : null,
     state = { quality: level ?? 'medium' },
     { sun, shadowCfg, fitShadowCamera, setFogFar } = sky.cycle,
@@ -275,6 +324,9 @@ export function createWorldQuality({
     emit: (_, to) => onChange(to),
     noteLog: () => {},
     adaptiveResolution: false,
+    byHand: BY_HAND,
+    renew,
+    offers: offerFor(device),
   });
 
   return {
@@ -291,6 +343,7 @@ export function createWorldQuality({
     levelNow: fit.levelNow,
     getLevel: () => drawn ?? presets[state.quality],
     suggestedQuality: fit.suggestedQuality,
+    recommendedQuality: fit.recommendedQuality,
     chosenQuality: fit.chosenQuality,
     chooseQuality: fit.chooseQuality,
     reducedNow: () => parts.reduced(fit.levelNow()),
