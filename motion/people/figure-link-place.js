@@ -1,5 +1,7 @@
 /**
  * What every placing of a linked body shares: where a joint of it is brought to, how it is turned, and a hand laid on it.
+ *
+ * @level part
  * @module
  */
 import { Euler, Quaternion, Vector3 } from 'three';

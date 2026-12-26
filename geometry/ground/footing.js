@@ -3,6 +3,8 @@
  * rotated rectangular footprint without allocating intermediate arrays, returning the lowest and highest ground
  * elevations plus sunken foundation (`foot`) and raised platform (`top`) elevations so no slope shows daylight under a
  * plinth or buries a floor. Worker-safe.
+ *
+ * @level matter
  * @module
  */
 

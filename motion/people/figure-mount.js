@@ -4,6 +4,8 @@
  * reins run to the rider's fists. A rider can be put on foot, with the horse standing beside them to be mounted
  * (figure-mount-up.js). The horse is the engine's (rendering/animals/animal-horse-figure.js, motion/animals/animal-bearing.js): an actor's
  * `mount` is { y: the saddle's height in metres, H: the horse's figure }. Speeds are metres a second, angles radians.
+ *
+ * @level part
  * @module
  */
 import * as THREE from 'three';

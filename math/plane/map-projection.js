@@ -16,6 +16,8 @@
  * There and back again gives the same place to well under a millimetre within a few hundred kilometres. What the sheet does not
  * show is that the globe falls away under it: 8 m at 10 km and, by the square of the distance, 785 m at 100 km. Heights are taken
  * as they are given, over the sea.
+ *
+ * @level matter
  * @module
  */
 

@@ -2,6 +2,8 @@
  * Setting a cell's own meshes to the choice its copies were given: its near mesh (and an unbatched far copy, where it has one)
  * draws the copies of its tier, from the cell's own buffers while it draws all of them or none, and from a packed copy of
  * those it does while it draws some; and packing what a compact far batch or an impostor batch draws from the cells it holds.
+ *
+ * @level part
  * @module
  */
 import * as THREE from 'three';

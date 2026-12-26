@@ -1,5 +1,7 @@
 /**
  * The kinds of succulent `geometry/plants/plant-succulent.js` grows, each a row of numbers. A world adds its own beside them. Worker-safe.
+ *
+ * @level whole
  * @module
  */
 import { linear } from './plant-parts.js';

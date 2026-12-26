@@ -3,6 +3,8 @@
  * the clouds to strike a point below, cracks there, and draws back up whipping as it goes, as a god's storm, a spell's bonds or
  * a titan's flail would. All the chains are one instanced mesh of a link; a chain at rest draws nothing. The caller sends each
  * strike (`strike`) and is told when it lands (`onStrike`), to raise its spray, dust or thunder; `update(seconds)` moves them.
+ *
+ * @level part
  * @module
  */
 

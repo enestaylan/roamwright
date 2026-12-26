@@ -2,6 +2,8 @@
  * The shaders of post-processing (post.js): light shafts, ambient occlusion, bloom's blur, the final pass that puts them together with
  * tone mapping and the grade, and the two halves of the upscale. The bloom's blur and the grade are written from the caller's options
  * (post.js), since they bake their figures in.
+ *
+ * @level part
  * @module
  */
 

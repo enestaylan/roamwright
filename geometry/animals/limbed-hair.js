@@ -2,6 +2,8 @@
  * The hair of a great beast (limbed-body.js): a mane that falls round its neck in tufts, and stiff bristles over its back. Hair grows in tufts: some locks
  * leave the skin side by side, fall as their own weight takes them over the neck and the shoulder (creature-hair.js), and draw together lower down, so
  * that they hang in ropes, thick at the root and thin to nothing at the tip. No lock is alone, and none is a string.
+ *
+ * @level part
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';

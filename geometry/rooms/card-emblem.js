@@ -3,6 +3,13 @@
  * Builds ornate bordered card faces, corner pips, title cartouches, and a central sigil purely from layered coloured triangles
  * with zero external textures or Three.js dependencies. The sigil is drawn by a caller's function through the card's own
  * drawing helpers (see {@link CardSigil}); a few plain heraldic sigils come as presets in {@link CARD_SIGILS}.
+ *
+ * ```js
+ * buildCardEmblem(into, { sigil: CARD_SIGILS.tower, width: 0.07, length: 0.12, thickness: 0.001 }); // into a geometry builder
+ * ```
+ *
+ * @level whole
+ * @need a playing card or a tarot card with a sigil on it
  * @module
  */
 

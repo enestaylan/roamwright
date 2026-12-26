@@ -9,6 +9,8 @@
  *
  * All of it is drawn from the crumple field the garments already read (`uCrumple`, its blue channel a tile of soft ridges), and
  * every scale of it is gone before it would be finer than a pixel.
+ *
+ * @level matter
  * @module
  */
 import { HAIR_FAR, HAIR_THIN } from '../../geometry/people/hair-tags.js';

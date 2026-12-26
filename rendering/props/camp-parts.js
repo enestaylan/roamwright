@@ -2,6 +2,8 @@
  * Staged camp parts for large encampments: static unique props drawn as far forms beyond their near range and raised
  * in full on approach, repeated props (tents, shelters, wagons, horses) drawn via an instanced near/far window
  * (`createInstanceWindow`), instanced rampart stakes, and era/visibility switching with fire-site management.
+ *
+ * @level place
  * @module
  */
 

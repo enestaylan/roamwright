@@ -4,6 +4,8 @@
  * closes where it began. The face gives back the room before it without a second draw of the scene: each pixel follows the view
  * reflected off the moving surface to the floor, wall or vault it meets, past the room's lights and past the people standing
  * there, who show as the dim, wavering shapes a bad mirror makes of them. It hides whatever is put through it, from both sides.
+ *
+ * @level part
  * @module
  */
 import * as THREE from 'three';

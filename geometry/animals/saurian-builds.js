@@ -1,6 +1,8 @@
 /**
  * Saurians to begin from: a head, a big theropod as one is reconstructed (a long tail level behind it, short arms, a heavy skull), and one with wings
  * of skin for its forelimbs. A world's own are rows of the same numbers, or these with some of them changed.
+ *
+ * @level part
  * @module
  */
 import { reshapeHead } from './saurian-head.js';

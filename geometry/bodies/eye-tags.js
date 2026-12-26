@@ -1,5 +1,7 @@
 /**
  * The tags a deep eye (creature-iris.js) carries for the figure's material to read (rendering/materials/eye-dark.js).
+ *
+ * @level matter
  * @module
  */
 

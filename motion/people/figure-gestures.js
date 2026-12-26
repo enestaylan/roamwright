@@ -5,6 +5,8 @@
  * cradled on bent arms; a pointing arm goes out straight while the other hand rests; a crossbow is levelled, hands are held to
  * a fire, a page is read. Every channel moves on a damped spring with proximal-to-distal lag so shoulders lead elbows and
  * wrists in natural arcs. Angles are radians; lengths figure units (a figure of full size stands 1.8 m).
+ *
+ * @level part
  * @module
  */
 import { stepGestureSprings } from '../bodies/action-dynamics.js';

@@ -1,4 +1,9 @@
-/** An open sap running into a roofed drift. The contact fields read these very triangles. @module */
+/**
+ * An open sap running into a roofed drift. The contact fields read these very triangles.
+ *
+ * @level part
+ * @module
+ */
 import { dim } from '../../math/numbers/color.js';
 import { createHash } from '../../math/numbers/random.js';
 import { GB } from '../builder/builder.js';

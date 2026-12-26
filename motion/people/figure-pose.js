@@ -25,6 +25,8 @@
  * `headYaw`, `headPitch`, `headYawV`, `headPitchV`, `headWait`, `lookYaw`, `lookPitch`, `eyeYaw`, `eyePitch`, `hairX`, `hairXV`,
  * `hairZ`, `hairZV`, `gearX`, `gearXV`, `fwdWas`, `bowPull`, `loosed`, `hooked`, `bowHum`, `mounting`, `beside`, `effort`,
  * `fallSided` (whether that side has been read against the ground for room), `shoulders`, `unconscious`, `link`, `hosting`, `carryingProp`, `gearTaken` (0, false or null unless said). figureActor makes one.
+ *
+ * @level whole
  * @module
  */
 import { createArmReach } from '../bodies/arm-reach.js';
@@ -43,7 +45,8 @@ import { createFigureGestures } from './figure-gestures.js';
 import { createFigureHead } from './figure-head.js';
 import { createFigureLegs } from './figure-legs.js';
 import { createFigureLinks } from './figure-links.js';
-import { createFigureLocomotion, isFlier } from '../walking/figure-locomotion.js';
+import { createFigureLocomotion } from '../walking/figure-locomotion.js';
+import { isFlier } from '../walking/walk-sums.js';
 import { TOP_PACE } from '../walking/walk-sums.js';
 import { FIGURE_STRIDE } from '../walking/figure-stride.js';
 import { GAIT_STYLES, GAIT_VARIETY, ROBED_GAIT } from '../walking/gait-styles.js';

@@ -2,6 +2,8 @@
  * Keeps the spaces of a world of which a page holds one land: a room or a vision is built when it is first gone to and let go
  * when it is left, one at a time and behind the loading bar, and another land is a crossing to another page
  * (`runtime/visitor/crossing.js`).
+ *
+ * @level page
  * @module
  */
 import { runLoadingSteps } from './loading-steps.js';

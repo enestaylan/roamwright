@@ -1,6 +1,8 @@
 /**
  * Street furniture a city's builders set out: gas valves where the mains rise, benches and wells. Each is built into a house kit's
  * builders round the kit frame's origin, its front to +z. Worker-safe.
+ *
+ * @level place
  * @module
  */
 

@@ -1,5 +1,7 @@
 /**
  * Cracked and cobbled patterns: how far a point is from the edge of its cell, in a pattern of jittered cells that tiles.
+ *
+ * @level matter
  * @module
  */
 

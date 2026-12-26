@@ -1,5 +1,7 @@
 /**
  * Where a builder puts what is added to it: a stack of frames one inside another, the frame of a part, and the four faces of a box.
+ *
+ * @level matter
  * @module
  */
 

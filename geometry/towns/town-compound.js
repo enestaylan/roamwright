@@ -1,6 +1,8 @@
 /**
  * Circular self-contained town compounds: a perimeter wall and gate around inward-facing houses, an open hub and an optional
  * well pool. The lots join the ordinary town-house pipeline; the wall and well use the same town-frame builders and colliders.
+ *
+ * @level place
  * @module
  */
 

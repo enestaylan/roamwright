@@ -2,6 +2,8 @@
  * One column of a cliff's face: the points from the land's top, over the worn brow, down the rock and out over the scree at its foot.
  * What the rock does there is `geometry/land/cliff-rock.js`'s; where the column stands, `geometry/land/cliff-rim.js`'s. For
  * `geometry/land/cliff-faces.js`. Plain arithmetic, the same on a page and in a worker.
+ *
+ * @level part
  * @module
  */
 

@@ -2,6 +2,8 @@
  * Street lamps by the hundred, instanced: a post of iron with a lantern on it (a floor and a rim under its cap, four bars between them
  * and the burner), the mantle glowing in each lantern, its sooty panes, and the points of light that carry the lamps' glow into the
  * distance. By day the mantles are ash and the panes dark glass; by night (a uniform from 0 to 1) they glow.
+ *
+ * @level place
  * @module
  */
 

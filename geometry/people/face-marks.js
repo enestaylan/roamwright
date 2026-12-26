@@ -3,6 +3,8 @@
  * (rendering/materials/person-skin.js): a line's edge is finer than the net of the skin, whose points alone would leave it a smear.
  * The image lies on the face's own coordinates (person-head.js, `aFace`): round the head from the one ear to the other, and up it.
  * Plain numbers, so that a worker can draw it.
+ *
+ * @level matter
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';

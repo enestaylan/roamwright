@@ -2,6 +2,8 @@
  * Terraced retaining-wall masonry body: coursed ashlar and repair-patched wall face, paved upper walk, stepped footing
  * and string courses, runoff stains, wall weeds, buttresses, drainage spouts, open parapets, street lamps, and square
  * pyramid-roofed end towers. Pairs with `fort-terrace-plan.js` and `fort-terrace-gates.js`. Worker-safe.
+ *
+ * @level place
  * @module
  */
 

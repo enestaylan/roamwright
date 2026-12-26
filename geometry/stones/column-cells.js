@@ -1,6 +1,8 @@
 /**
  * The plan of a columnar rock: cooling columns seen from their ends, five- to seven-sided cells that leave no gap between them.
  * Pure arithmetic, worker-safe.
+ *
+ * @level matter
  * @module
  */
 

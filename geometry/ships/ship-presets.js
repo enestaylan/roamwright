@@ -3,6 +3,8 @@
  * sailing boat, a shallow-draught clinker longboat under oars and a single square sail, a three-masted ship, and a galley under
  * oars. A world tells its own kinds with `defineKind('ship', name, spec)`; these are starting points, in metres in the
  * ship's frame (middle on the waterline, bow to -z, starboard +x), colours as sRGB hex.
+ *
+ * @level whole
  * @module
  */
 

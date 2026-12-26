@@ -2,6 +2,8 @@
  * Melee exchange choreography: single blows (human cuts, mounted flank strikes, beast leaps, and
  * winged stoops), steel-on-steel hit-stop compression, defender recoil and pushback, blade trails,
  * and post-pose contact IK locking weapons and shields at the shared clash point.
+ *
+ * @level part
  * @module
  */
 

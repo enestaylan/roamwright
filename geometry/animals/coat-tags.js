@@ -5,6 +5,8 @@
  * skin (geometry/animals/creature-locks.js) says besides which corner of the tuft it is, so that its sheet can be cut into hairs. A sheep's fleece has a tag of
  * its own. A figure's own material alone reads all this; a crowd's bodies, whose tags are whole steps, are too far to show a coat's hairs and carry
  * its smoothness, `COAT_FAR`, instead.
+ *
+ * @level matter
  * @module
  */
 import { clamp } from '../../math/numbers/scalar.js';

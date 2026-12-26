@@ -1,6 +1,8 @@
 /**
  * The dark a vehicle leaves on the road under it, where the sky does not reach, deepest where its tyres touch. One flat thing each, all
  * in one draw; the light of its lamps on the road is `street-beams.js`' work.
+ *
+ * @level whole
  * @module
  */
 

@@ -3,6 +3,8 @@
  * panel on a wall and a bar with the shelves behind it. Each is laid in a room's frame (`startRoom` of `room-frame.js`)
  * and, but for the painting, bars the way as far as it reaches. They stand apart from the room kit, so that only a room that
  * wants one loads it.
+ *
+ * @level place
  * @module
  */
 

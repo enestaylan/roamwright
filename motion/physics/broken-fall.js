@@ -5,6 +5,8 @@
  *
  * How much stone springs back and how rough it is are estimates; the rest is gravity.
  * No Three.js; metres, seconds and radians.
+ *
+ * @level part
  * @module
  */
 import { clamp } from '../../math/numbers/scalar.js';

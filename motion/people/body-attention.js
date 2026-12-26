@@ -6,6 +6,8 @@
  * The facing a script gave stays the measure: nobody turns further from it than `BODY_ATTENTION.most`, whoever has been set with
  * their back to the rest keeps it, and as soon as the script asks something of the body that has a direction (to aim, to
  * reach, to sit), it is given its facing back. Angles are radians, times seconds.
+ *
+ * @level part
  * @module
  */
 import { cycleDelta } from '../../math/numbers/periodic.js';

@@ -1,5 +1,7 @@
 /**
  * A door's leaf of planks bound with black iron, hung in a doorway a world builds. Worker-safe.
+ *
+ * @level part
  * @module
  */
 

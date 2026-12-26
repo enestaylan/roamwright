@@ -1,5 +1,7 @@
 /**
  * Puts the players of a scene back as they were when it began, for a scene that is started again or wound back.
+ *
+ * @level whole
  * @module
  */
 

@@ -1,6 +1,8 @@
 /**
  * What the people of a town of today are drawn with: their clothes by how they are sewn (clothes-surface.js), and everything about them lit
  * by the street lamps by night.
+ *
+ * @level part
  * @module
  */
 

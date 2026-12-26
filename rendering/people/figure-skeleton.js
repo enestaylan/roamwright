@@ -2,6 +2,8 @@
  * A person's skeleton and the figure put together on it (createFigureAssembler): the bones every figure is skinned to
  * (geometry/bodies/figure-bones.js), the near and far meshes of its body (geometry/people/figure-body.js) bound to them, the grips of its hands,
  * and the mount it rides.
+ *
+ * @level whole
  * @module
  */
 import * as THREE from 'three';

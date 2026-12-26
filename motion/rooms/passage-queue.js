@@ -1,4 +1,9 @@
-/** Single-file movement through a narrow passage, in metres along its floor. @module */
+/**
+ * Single-file movement through a narrow passage, in metres along its floor.
+ *
+ * @level place
+ * @module
+ */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
 
 const RAMP = 0.64, // seconds to brake or set off

@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { assemble, definePart, jointAt } from '../geometry/builder/assemble.js';
 import { GB } from '../geometry/builder/builder.js';
-import { TOOLS, buildTool } from '../geometry/props/tool-kinds.js';
+import { TOOLS } from '../geometry/props/tool-kinds.js';
+import { buildTool } from '../geometry/props/build-tool.js';
 import { crossHead, haft } from '../geometry/props/tool-parts.js';
 import { createKindList, defineKind } from '../runtime/kinds/kinds.js';
 

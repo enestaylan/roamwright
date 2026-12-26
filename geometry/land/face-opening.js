@@ -5,6 +5,8 @@
  * the floor is the broadest and the crown a thin overhanging lip (where a point of it finds no face, over the top or across a
  * gully, it keeps the depth of the opening's middle); its normals turn in toward the middle, so its floor catches
  * the light from above, its walls the light from the side and its crown none, as a recess's would. Worker-safe.
+ *
+ * @level part
  * @module
  */
 

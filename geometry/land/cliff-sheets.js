@@ -8,6 +8,8 @@
  *    beds, vertical buttresses and gullies, grassy ledges, a tapering upland plateau, an analytical
  *    floor profile for flyers, and a carved switchback cliff stair (`buildSwitchbackStair`).
  * Pure geometry builders; worker-safe.
+ *
+ * @level part
  * @module
  */
 

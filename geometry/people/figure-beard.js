@@ -1,6 +1,8 @@
 /**
  * A beard grown from the skin: the face's own surface, where a beard grows, pushed out by the length of the hair and hanging a
  * little, in strands. It follows the jaw and the corners of the mouth as the skin under it does.
+ *
+ * @level part
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';

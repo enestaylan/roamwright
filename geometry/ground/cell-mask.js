@@ -1,5 +1,7 @@
 /**
  * A yes or no for every cell of a grid, one bit to each.
+ *
+ * @level matter
  * @module
  */
 

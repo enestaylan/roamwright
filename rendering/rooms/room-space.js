@@ -2,6 +2,8 @@
  * Finishing a room laid out with the room kit (`createRoomKit`): its builders meshed with the room's light baked in, its glass
  * and flames, the dust in its air, and the space a visitor enters (where they may walk and fly, its floors and ceilings, its
  * ways in, what bars the way, and the room's light following the hour while it is ticked), handed to the world to register.
+ *
+ * @level place
  * @module
  */
 

@@ -2,6 +2,8 @@
  * Underground and vaulted stone-hall masonry builders: coursed stone walls with lintelled doorways
  * and walk colliders, flagstone floors with optional cutouts, beam-and-slab flat ceilings, ribbed
  * barrel vaults, eight-sided chambers, and corbelled stone roofs. Worker-safe.
+ *
+ * @level place
  * @module
  */
 

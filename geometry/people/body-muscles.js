@@ -8,6 +8,8 @@
  * goes down to a flat wrist.
  *
  * A point is told by where it is on the sculpted body, so that what is worn over the skin goes out and in with it.
+ *
+ * @level part
  * @module
  */
 import { bell, clamp, sstep } from '../../math/numbers/scalar.js';

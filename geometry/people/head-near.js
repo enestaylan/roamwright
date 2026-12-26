@@ -1,6 +1,8 @@
 /**
  * The sculpted head (head-form.js) as what grows on it asks for it, tens of thousands of times a head: measured once on a lattice about it,
  * each point of which is kept the first time it is wanted, and read between them.
+ *
+ * @level part
  * @module
  */
 import { headForm } from './head-form.js';

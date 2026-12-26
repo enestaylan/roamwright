@@ -23,6 +23,8 @@
  * (its thigh thin, its legs set close, its stifle free of the body); a dog's 0.84, 0.55, 0.26; a rat's and a bear's hocks are low, for
  * they walk on the whole sole of the foot; a cat's hip 0.80, stifle 0.55 (forward under the belly), hock 0.30. Each kind's own numbers
  * are beside its slices.
+ *
+ * @level part
  * @module
  */
 

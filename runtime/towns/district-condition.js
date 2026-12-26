@@ -1,5 +1,7 @@
 /**
  * Occupancy, access and isolated fires on one district clock.
+ *
+ * @level place
  * @module
  */
 import { planDistrictFire } from './district-fire.js';

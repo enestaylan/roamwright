@@ -1,6 +1,8 @@
 /**
  * The light of a town's street lamps on what stands and moves under them (its people): read from the map of the lamps' light over the
  * ground that the town's own surfaces read (city-material.js).
+ *
+ * @level matter
  * @module
  */
 

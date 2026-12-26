@@ -1,6 +1,8 @@
 /**
  * Divides a block of a street plan into the plots houses stand on: rows along every street, shoulder to shoulder, the corner houses
  * turned to both streets, a yard left in the middle where the block is deep enough; or one plot for the whole block. Worker-safe.
+ *
+ * @level whole
  * @module
  */
 

@@ -2,6 +2,8 @@
  * What stands somewhere, however little of it is drawn just now. Level of detail hides a mesh, or fills it with other copies,
  * by where the camera is; whoever asks what another camera would meet there (shot-sight-set.js) asks here instead. Those that
  * hide things tell it once, as they make them; it keeps nothing alive.
+ *
+ * @level matter
  * @module
  */
 

@@ -2,6 +2,8 @@
  * The bodies of vehicles of today as two forms that a grid can be laid on: the body itself, with its nose, its flanks and its tail, and
  * the cabin that stands on it. Each is a box with rounded edges bent by a few curves in numbers: how high, how broad, how far the ends
  * bulge, where a crease runs along a flank. A vehicle faces +z; places along it are metres behind its front. Worker-safe.
+ *
+ * @level part
  * @module
  */
 

@@ -3,10 +3,9 @@
  * opening comments of the modules, so that the pages cannot fall behind the code.
  *
  *   node scripts/catalogue.mjs           writes the pages
- *   node scripts/catalogue.mjs --check   refuses pages that are behind, a component half described, and a new module without its level
- *   node scripts/catalogue.mjs --lower   writes the counts of modules without a level that have fallen into the list
+ *   node scripts/catalogue.mjs --check   refuses pages that are behind, a component half described, and a module without its level
  *
- * A module says its level in one line of its opening comment; one that a world can take by itself also says what it is needed for, and
+ * Each module says its level in one line of its opening comment; one that a world can take by itself also says what it is needed for, and
  * then stands in the catalogue. The smallest call that runs belongs in the same comment, or in an `@example`:
  *
  *   @level whole                          one of: matter, part, whole, place, world, page
@@ -17,19 +16,13 @@
  * @module
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { walkFiles } from './module-graph.mjs';
 import { worldListsPage } from './world-lists.mjs';
 
-const { parseYaml } = createRequire(import.meta.url)('../tools/yaml.cjs');
-
 const FOLDERS = ['geometry', 'math', 'motion', 'rendering', 'runtime'];
 const PAGES = 'docs/catalogue';
-const COUNTS = 'scripts/catalogue-counts.yaml';
-const COUNTS_HEAD =
-  '# How many modules of each folder do not say their level yet (`@level`, scripts/catalogue.mjs). A count may only fall.\n';
 const MOST_EXAMPLES = 2; // named for one component
 
 /** The six levels, each built from the one before it: the page's title, and what stands on it. */
@@ -113,9 +106,12 @@ export function readComponent(path, source) {
     ),
   ];
   const found = { path, level, need, exported, wrong };
-  if (level !== null && !LEVELS[level]) wrong.push(`${path}: @level ${level || 'is empty'}: it is one of ${ORDER.join(', ')}`);
+  if (level === null)
+    wrong.push(
+      `${path}: it says no level: add a line "@level <${ORDER.join('|')}>" to its opening comment (what stands on which: docs/architecture.md)`,
+    );
+  else if (!LEVELS[level]) wrong.push(`${path}: @level ${level || 'is empty'}: it is one of ${ORDER.join(', ')}`);
   if (need === null) return found;
-  if (level === null) wrong.push(`${path}: it says @need and no level: add a line "@level <${ORDER.join('|')}>" to its opening comment`);
   const exampled = [...source.matchAll(/\/\*\*[\s\S]*?\*\//g)]
       .map(([comment]) => tagText(plain(comment).replaceAll('```js', ''), 'example'))
       .find(Boolean),
@@ -269,18 +265,6 @@ export function cataloguePages(components, examples, from) {
   return Object.fromEntries(Object.entries(pages).map(([name, text]) => [name, text + '\n']));
 }
 
-/**
- * Counts what is left to do.
- *
- * @param {ReturnType<typeof readComponents>} components
- * @returns {Record<string, number>} How many modules of each folder say no level.
- */
-export function countUnlevelled(components) {
-  const counts = Object.fromEntries(FOLDERS.map(folder => [folder, 0]));
-  for (const { path, level } of components) if (level === null) counts[path.split('/')[0]]++;
-  return counts;
-}
-
 function main(root, mode) {
   const components = readComponents(root),
     examples = readdirSync(join(root, 'examples'), { recursive: true })
@@ -288,14 +272,7 @@ function main(root, mode) {
       .sort()
       .map(name => ({ name, source: readFileSync(join(root, 'examples', name), 'utf8') })),
     pages = { ...cataloguePages(components, examples, importPaths(root, components)), 'lists.md': worldListsPage(root, components) + '\n' },
-    counts = countUnlevelled(components),
-    kept = existsSync(join(root, COUNTS)) ? parseYaml(readFileSync(join(root, COUNTS), 'utf8')) : {},
     failed = components.flatMap(({ wrong }) => wrong);
-  for (const folder of FOLDERS)
-    if (counts[folder] > (kept[folder] ?? Infinity))
-      failed.push(
-        `${folder}/: ${counts[folder]} modules say no level, ${kept[folder]} did: add a line " * @level <${ORDER.join('|')}>" to the opening comment of each new one (what stands on which level: docs/architecture.md)`,
-      );
   if (mode === '--check') {
     for (const [name, text] of Object.entries(pages)) {
       const file = join(root, PAGES, name);
@@ -310,11 +287,7 @@ function main(root, mode) {
     console.error(failed.map(line => `catalogue: ${line}`).join('\n'));
     return 1;
   }
-  if (mode === '--lower') writeFileSync(join(root, COUNTS), COUNTS_HEAD + FOLDERS.map(folder => `${folder}: ${counts[folder]}\n`).join(''));
-  const listed = components.filter(({ need }) => need).length;
-  console.log(
-    `catalogue: ${listed} components; ${Object.values(counts).reduce((sum, count) => sum + count, 0)} modules left to say their level`,
-  );
+  console.log(`catalogue: ${components.filter(({ need }) => need).length} components; each module says its level`);
   return 0;
 }
 

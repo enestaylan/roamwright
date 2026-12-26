@@ -12,6 +12,8 @@
  * - then how it goes with the wind, `1 + limber + loose`, below zero for a stalk. The whole part of what follows the 1 is how limber
  *   the plant is, in `LIMBER_STEPS`ths of a blade of grass: it bends as one from its root, so that what touches moves together. The
  *   fraction is how far the vertex swings by itself about the foot of its own part, in `LOOSE_MOST`s of a metre: nothing at the foot.
+ *
+ * @level matter
  * @module
  */
 import * as THREE from 'three';

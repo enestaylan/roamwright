@@ -1,6 +1,8 @@
 /**
  * A house kit's arrays as meshes: one mesh to a kind, instanced copies of them, or the cells of a cut kit as batches that cull cell by
  * cell and are written to the graphics card a frame's share at a time.
+ *
+ * @level part
  * @module
  */
 

@@ -1,6 +1,8 @@
 /**
  * Pure geometry array builders for concentric cylindrical dust curtains and atmospheric veil sheets.
  * Worker-safe (no Three.js or DOM imports).
+ *
+ * @level part
  * @module
  */
 

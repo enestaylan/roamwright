@@ -3,6 +3,8 @@
  * over its joints, the veins under the skin of the back, and the nails in their folds. It is laid out in millimetres: `a` across
  * the hand toward the thumb, `b` down it from above the wrist; each finger lies in it straight, with room for its sides
  * (geometry/people/hand-form.js says where each point of a hand lies in it).
+ *
+ * @level matter
  * @module
  */
 import { createNoise } from '../numbers/noise.js';

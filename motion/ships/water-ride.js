@@ -3,6 +3,8 @@
  * every hull to the unified naval-architecture motion solver ({@link motion/ships/vessel-motion! | motion/ships/vessel-motion}).
  * A boat rises with the waves drawn under her at her place and time, rolling and pitching at the natural
  * periods her beam, length, draught and weight give her.
+ *
+ * @level part
  * @module
  */
 import { solveHullMotion } from './vessel-motion.js';

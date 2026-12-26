@@ -3,6 +3,8 @@
  * Three.js's `InstancedMesh.computeBoundingBox` and `computeBoundingSphere`, without copying each instance's matrix into a
  * `Matrix4` and each corner into a `Vector3` (a far batch of tens of thousands of copies held its builder's task 10-20 ms
  * over Three's loops).
+ *
+ * @level matter
  * @module
  */
 

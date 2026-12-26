@@ -1,6 +1,8 @@
 /**
  * What the skin and the glass of a town's vehicles share in their shaders: how a copy is placed, its wheels turned and its body leant,
  * and what a polished thing in a street sees. Used by `vehicle-material.js`.
+ *
+ * @level matter
  * @module
  */
 

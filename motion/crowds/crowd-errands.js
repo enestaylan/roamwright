@@ -1,6 +1,8 @@
 /**
  * A settlement's errands: a few of its walkers sent through its gates in pairs that pass each other, and porters carrying loads
  * between a waterfront's goods and its stores. They change a planner's plain records in place (`crowd-routine.js`).
+ *
+ * @level place
  * @module
  */
 import { walkRound } from './crowd-routine.js';

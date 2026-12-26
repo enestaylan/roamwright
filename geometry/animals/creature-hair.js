@@ -1,6 +1,8 @@
 /**
  * Long hair on a creature's body (creature-field.js): each strand is rooted in the skin and falls as hair falls, bending over under its own
  * weight and lying on whatever of the body it meets, never through it. A strand is drawn as a thin ribbon running out to a point.
+ *
+ * @level part
  * @module
  */
 

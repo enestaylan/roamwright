@@ -2,6 +2,8 @@
  * Pre-allocated instanced ballistic projectile pool for arrows, crossbow quarrels, and thrown
  * knives: arcs under gravity and wind, emits flight glints, shudders on impact, and remains
  * lodged in moving actors, shields, or ground with zero playback allocations.
+ *
+ * @level world
  * @module
  */
 

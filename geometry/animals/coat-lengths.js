@@ -2,6 +2,8 @@
  * How long the short hair of a beast is from its nose to its rump, for the tag of its skin (geometry/animals/coat-tags.js): a coat covers the whole of it, finest
  * at the lips, short on the face and the legs, and grows longer over the neck, the back and the hump by soft passages. The tufts that stand off the skin
  * (geometry/animals/creature-locks.js) come on top of it.
+ *
+ * @level matter
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';

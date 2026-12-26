@@ -2,6 +2,8 @@
  * How small animals fly about a place, each in its own way and none of them leaving it. A path is two journeys laid on one another, each
  * from one scattered point to the next: a slow one over the whole room of the swarm and a quick short one, by which flies hang and dart,
  * moths jink and butterflies bob. Where one is at a time is worked out from the time alone, so a film may start at any moment of it.
+ *
+ * @level place
  * @module
  */
 

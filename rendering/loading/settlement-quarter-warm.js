@@ -5,6 +5,8 @@
  * driver build its pipeline for each target at the first block's draw, after entry, about 70 ms a program and a target on a first
  * visit. Drawn here, those are built behind the screen. A second into play the triangles are hidden: a quarter raised later has its
  * pipelines built already, or built as its first block is.
+ *
+ * @level place
  * @module
  */
 

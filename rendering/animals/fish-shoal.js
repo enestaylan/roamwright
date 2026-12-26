@@ -1,5 +1,7 @@
 /**
  * Small fish that swim in the vertex shader: a crowd of them wherever they are put, and a shoal that goes as one along a path.
+ *
+ * @level whole
  * @module
  */
 

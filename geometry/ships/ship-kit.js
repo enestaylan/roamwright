@@ -1,6 +1,8 @@
 /**
  * The ship kit: every vessel of a world built from a spec by the same hull, rig and fittings, near plank by plank or far as a
  * light hull of the same lines and colours. Plain geometry builders, so Web Workers and the page build the same arrays.
+ *
+ * @level whole
  * @module
  */
 import * as THREE from 'three';

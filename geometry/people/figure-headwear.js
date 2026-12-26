@@ -1,5 +1,7 @@
 /**
  * What is worn on a head and what grows out of it besides hair: hoods, helmets and hats, horns, antlers, tusks.
+ *
+ * @level part
  * @module
  */
 import { sstep } from '../../math/numbers/scalar.js';

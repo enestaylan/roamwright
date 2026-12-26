@@ -1,6 +1,8 @@
 /**
  * How a wing of skin lies when it is shut. It is sculpted spread, so its folded shape is a turn for every bone of it: found once, from the way each length
  * goes when spread and the way it goes shut.
+ *
+ * @level part
  * @module
  */
 import * as THREE from 'three';

@@ -1,5 +1,7 @@
 /**
  * The flowers and weeds `geometry/plants/plant-herb.js` grows, each a row of numbers. A world adds its own beside them. Worker-safe.
+ *
+ * @level whole
  * @module
  */
 import { linear } from './plant-parts.js';

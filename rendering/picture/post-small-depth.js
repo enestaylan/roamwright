@@ -2,6 +2,8 @@
  * The scene's depth made small, for an ambient occlusion that is worked out at that size anyway: it reads the depth up to seventeen
  * times a pixel all over a patch of the picture, and out of a large picture nearly every one of those reads goes past the card's cache.
  * It is half the size of the picture, and a third where the picture is very large: shade that soft shows no more in finer pixels.
+ *
+ * @level part
  * @module
  */
 

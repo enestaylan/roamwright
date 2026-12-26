@@ -8,6 +8,8 @@
  *
  * {@link netPlan} works out where every knot hangs (the same for building and for a scene that hangs things on the net);
  * {@link buildRigging} builds it into one geometry builder. Worker-safe; deterministic for a seed.
+ *
+ * @level place
  * @module
  */
 

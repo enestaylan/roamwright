@@ -1,5 +1,7 @@
 /**
  * Scaffolds of timber and poles, to stand on or to build at.
+ *
+ * @level part
  * @module
  */
 

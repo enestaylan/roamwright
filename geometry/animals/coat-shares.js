@@ -2,6 +2,8 @@
  * What part of a coat each corner of a beast's skin is, for a skin that many beasts of many colours wear. In place of a colour a hair corner has three
  * shares: how light it is, whether it belongs to the dark points or to the pale parts, and how soon it turns white on a beast with white on it; beside
  * them, for the pattern to lie still on a body that moves, where the corner was before the beast was posed. Bare skin, horn and eyes keep their colours.
+ *
+ * @level matter
  * @module
  */
 

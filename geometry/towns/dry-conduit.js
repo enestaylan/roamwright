@@ -2,6 +2,8 @@
  * A raised conduit on piers, run dry: a channel's bed with low sides, silt dried in it, carried on square stone piers at a
  * bay's spacing, each pier a solid. Laid along one axis of a town pass's frame (`u` across, `v` along, placed at (u, y, -v)),
  * the channel level and the piers standing from below the ground to its bed. Worker-safe.
+ *
+ * @level part
  * @module
  */
 

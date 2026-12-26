@@ -3,6 +3,8 @@
  * leg that bears it, the tail swings against every step and drags behind every turn, the head is held still by the neck. It guards, strikes with either
  * arm in turn or with its jaws, seizes with one hand and hurls what it holds, fights to keep its feet, goes over on its side, and gets up.
  * No Three.js: only the bones' own turns are written.
+ *
+ * @level part
  * @module
  */
 import { clamp, lerp, sstep, stepTowards, TAU } from '../../math/numbers/scalar.js';

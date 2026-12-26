@@ -9,6 +9,8 @@
  * Hills narrower than the squares they are read on are smoothed over them, or they would stand as shards.
  *
  * Plain arithmetic, for a worker or a page; the first points are the square's own edge, so the two meshes meet point for point.
+ *
+ * @level place
  * @module
  */
 

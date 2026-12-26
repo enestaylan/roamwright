@@ -23,7 +23,7 @@ import { layFrame } from '../builder/builder-frame.js';
 import { TRS } from '../builder/primitives.js';
 import { builderOf } from './craft.js';
 import { buildThing } from './thing-kinds.js';
-import { buildSheath, buildTool, toolOf } from './tool-kinds.js';
+import { buildSheath, buildTool, toolOf } from './build-tool.js';
 
 const _along = new Vector3(),
   _across = new Vector3(),

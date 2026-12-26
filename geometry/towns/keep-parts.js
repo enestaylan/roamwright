@@ -21,8 +21,8 @@ import { dim } from '../../math/numbers/color.js';
 import { definePart, inFrame } from '../builder/assemble.js';
 import { C } from '../builder/primitives.js';
 import { facePut } from './house-kit-frame.js';
-import { litAt } from './house-kit-openings.js';
 import { slopedSides } from './battered-parts.js';
+import { litAt } from './window-dress.js';
 import { colorOf, PLAIN_ROOF, PLAIN_WALL, SUNK, uprightJoint } from './house-parts.js';
 
 const BELOW_GROUND = 1.2, // metres the walls go below the lowest ground under them, so that a slope never shows a gap

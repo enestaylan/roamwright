@@ -3,6 +3,8 @@
  * mid-wall half-round towers, monumental recessed pointed-arch portal gateway, two-storey interior domed room ranges
  * fronted by pointed-arch arcades, lit room doorways, entry steps and walkable decks, arcade lanterns, court well and
  * caravan loads. Worker-safe.
+ *
+ * @level place
  * @module
  */
 

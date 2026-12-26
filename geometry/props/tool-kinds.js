@@ -1,20 +1,10 @@
 /**
  * The engine's tools and weapons and whatever else a hand holds, each a recipe of parts (tool-parts.js, held-parts.js) and how it is
- * carried; and the calls that build one: one of these, or a world's own (`defineKind('tool', name, row)`, runtime/kinds/kinds.js).
- *
- * ```js
- * const into = new GeometryBuilder();
- * buildTool(into, 'hammer', { wood: 0x3f6fae, head: { size: 1.4 } });
- * const hammer = into.build();
- * ```
+ * carried. `buildTool` (build-tool.js) builds one of these, or a world's own (`defineKind('tool', name, row)`, runtime/kinds/kinds.js).
  *
  * @level whole
- * @need a tool or a weapon, as it is or with a part changed
  * @module
  */
-import { Matrix4 } from 'three';
-import { kindOf } from '../../runtime/kinds/kinds.js';
-import { assemble } from '../builder/assemble.js';
 import { arrowHead, fletching } from './arrow-parts.js';
 import { fiddle, fiddleBow } from './fiddle-parts.js';
 import { closedBook, coiledLine, cupTray, grapnelHooks, pipeBowl, starPoints, tankard } from './held-parts.js';
@@ -36,59 +26,7 @@ import {
   scabbard,
 } from './tool-parts.js';
 import { WORK_TOOLS } from './work-tools.js';
-
-/**
- * How a tool is carried and used.
- *
- * @typedef {object} ToolHold
- * @property {number} [r] Half the thickness of its grip, metres: the hand closes on that.
- * @property {'hip' | 'belt' | 'back'} [stow] Where it is worn until it is drawn: at the left hip, in a sheath at each side of the belt, across the
- *   back. A tool without one stays in the hand.
- * @property {boolean} [both] One in each hand. @property {boolean} [left] In the left hand. @property {boolean} [flat] On the open palm.
- * @property {boolean} [bow] An archer's (figure-bow.js). @property {boolean} [bare] Carried bare: never put away, and nothing to put it in.
- * @property {boolean} [sling] Slung on the arm when the hands are needed. @property {boolean} [up] Kept upright however the hand turns.
- * @property {boolean} [plant] Its foot rests on the ground. @property {boolean} [level] Kept level.
- * @property {number[]} [rest] The arm at rest with it: raised, bent, turned; radians.
- * @property {number} [supportGrip] Where the other hand takes it, metres from the first.
- * @property {number[]} [lies] Where it lies across the back, if not as a sword does: `[x, y, out, dx, dy, dz over a cloak, dz over bare cloth]`,
- *   the grip's middle and the way it runs. @property {number} [turned] How far it is turned about its length there, radians.
- * @property {number[]} [loops] Of the harness it lies in on the back: how far along it each loop is, metres. @property {number} [hide] Their colour.
- * @property {{ from: number, to: number, off: number, half: number }} [head] What of it a back must clear: along it, how far it stands out, and
- *   half its breadth.
- * @property {number} [reach] In a fight: how far past the hand it strikes, metres. A blade's is its own length. 0.6 where it is not told.
- * @property {string[] | ((strike: number, seed: number) => string)} [cuts] The cuts it is swung in, by turns, of `DEFAULT_CUTS`
- *   (motion/fights/melee-cuts.js) or of the fights' own; or a function that chooses one.
- * @property {boolean} [heavy] Whether its blows drive a guard back: those of more than 1.15 m of reach do.
- * @property {boolean} [couched] Fought with as a spear is: held in both hands on guard, thrust, and warded off with its shaft.
- * @property {'arrow' | 'quarrel' | 'knife'} [shoots] What leaves it, or is thrown for it, when a scene shoots from who holds it.
- *
- * @typedef {object} ToolKind
- * @property {string} [title] What it is called, for a search and a caption.
- * @property {Object<string, { part: Function, on?: string }>} [recipe] Its parts (geometry/builder/assemble.js). In a scabbard only the part named `hilt`
- *   is seen.
- * @property {ToolHold} [hold] How it is carried.
- * @property {{ part: Function }} [sheath] What it is put into, at the hip or the belt: told how `long` and `wide` the `blade` is.
- */
-
-/**
- * The row of a blade in a hilt: a sword, a knife, a great sword of stone.
- *
- * @param {string} title What it is called.
- * @param {object} own What the `blade` part is told (`long`, `wide`, `steel`, `line`), and of its hilt `guard`, `cup` and `hilt`, how far that
- *   reaches behind the hand.
- * @param {ToolHold} hold How it is carried. One worn at the hip has a scabbard, one at the belt a sheath, one on the back neither.
- * @returns {ToolKind} The row.
- */
-export const bladeKind = (title, { guard, cup, hilt: long, ...own }, hold) => ({
-  title,
-  recipe: {
-    hilt: { part: hilt, ...(guard !== undefined && { guard }), ...(cup && { cup }), ...(long && { long }) },
-    blade: { part: blade, on: 'hilt.blade', ...own },
-  },
-  hold: { reach: own.long + 0.05, ...hold },
-  ...(!hold.bare && SHEATHS[hold.stow] && { sheath: SHEATHS[hold.stow] }),
-});
-const SHEATHS = { hip: { part: scabbard }, belt: { part: scabbard, soft: true } };
+import { bladeKind } from './blade-kind.js';
 // A blade forged along a curve, by its back's height over the hand.
 const curved = (title, line, { guard = 0.09, ...hold } = {}) => ({
   title,
@@ -117,7 +55,7 @@ const STANDING = { sling: true, up: true, plant: true };
 
 /**
  * The engine's own, by the name a look's `item`, a crowd's `gear` or a scene calls them.
- * @type {Object<string, ToolKind>}
+ * @type {Object<string, import('./blade-kind.js').ToolKind>}
  */
 export const TOOLS = {
   sword: bladeKind('Sword', { long: 0.9, wide: 0.05, guard: 0.15 }, { r: 0.015, stow: 'hip' }),
@@ -517,50 +455,3 @@ export const TOOLS = {
   },
   book: { title: 'Book', recipe: { book: { part: closedBook } }, hold: { flat: true, left: true, rest: [0.12, -1.62, 0.85] } },
 };
-
-/**
- * A tool's row by its name.
- *
- * @param {string} name One of `TOOLS` or a world's own.
- * @param {import('../../runtime/kinds/kinds.js').KindList} [list] The world's own list of kinds, where a page has more than one world.
- * @returns {ToolKind} Its row.
- */
-export const toolOf = (name, list) => kindOf('tool', name, { builtIn: TOOLS, list });
-
-/**
- * Builds a tool, the middle of its grip at the origin and its working end towards +z.
- *
- * @param {object} into The builder.
- * @param {string | ToolKind} tool Its name, or its row.
- * @param {object} [options] As `assemble` takes them: `at`, `bone`, `detail`, a stuff's colour, a part by its name.
- * @param {object} [more]
- * @param {Object<string, number | number[]>} [more.stuffs] The stuffs of whoever carries it (`wood`, `steel`, `leather`, `iron`, `metal`), for what the
- *   tool's row does not colour itself.
- * @param {import('../../runtime/kinds/kinds.js').KindList} [more.list] The world's own list of kinds, where a page has more than one world.
- * @returns {Object<string, Object<string, import('../builder/assemble.js').Joint>>} The joints of each part.
- */
-export function buildTool(into, tool, options, { stuffs, list } = {}) {
-  const { recipe, hold } = typeof tool === 'string' ? toolOf(tool, list) : tool;
-  return assemble(into, recipe, options, { ...stuffs, ...(hold?.r && { grip: 2 * hold.r }) });
-}
-
-/**
- * Builds what a tool is put into, where the tool itself would stand, and gives back how far along it the mouth and the point are.
- *
- * @param {object} into The builder.
- * @param {ToolKind} tool Its row, with a `sheath`.
- * @param {object} [options] `at`, `bone`, `detail` and the stuffs' colours; those its part does not take are left aside.
- * @returns {{ mouth: number, tip: number }} Metres from the middle of the grip.
- */
-export function buildSheath(into, { recipe, sheath }, options = {}) {
-  const { part, ...own } = sheath,
-    { long = own.line ? Math.max(...own.line.map(([along]) => along)) : blade.takes.long[0], wide = blade.takes.wide[0] } = recipe.blade,
-    told = Object.fromEntries(
-      Object.entries({ long, wide, ...options }).filter(([key]) => key in part.takes || ['at', 'bone', 'detail'].includes(key)),
-    );
-  part(into, { ...told, ...own });
-  return { mouth: 0.06, tip: 0.06 + long };
-}
-
-/** @returns {Matrix4} The frame of a blade that lies flat on the ground: the breadth of it, and of its guard, across. */
-export const lyingFlat = () => new Matrix4().makeRotationZ(Math.PI / 2);

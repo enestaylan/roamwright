@@ -1,5 +1,7 @@
 /**
  * A body dragged along the ground by a limb: by one ankle, by one arm or both wrists in one hand, or between two people.
+ *
+ * @level part
  * @module
  */
 import { Vector3 } from 'three';

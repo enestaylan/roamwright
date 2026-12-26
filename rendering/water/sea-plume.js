@@ -2,7 +2,7 @@
  * Suspended sediment in the open sea off a river's mouth.
  *
  * ```js
- * setSeaPlume(sea, { mouth: [0, 0], direction: [1, 0], length: 900, halfWidths: [40, 260], color: [0.2, 0.16, 0.1] });
+ * setSeaPlume(sea, { mouth: { x: 0, z: 0 }, direction: [1, 0], length: 900, halfWidths: [40, 260], color: [0.2, 0.16, 0.1] });
  * ```
  *
  * @level matter

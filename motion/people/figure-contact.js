@@ -1,4 +1,9 @@
-/** Hand contact, anticipation and timed responses between figures. @module */
+/**
+ * Hand contact, anticipation and timed responses between figures.
+ *
+ * @level part
+ * @module
+ */
 import { ANSWER, stepBackOf } from './figure-acts.js';
 
 const STEP_BACK_TIME = 0.5; // seconds a step back takes

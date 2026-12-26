@@ -3,6 +3,8 @@
  * four corners, and timbers swept along a curve (keel, stem, wales, rails) in one piece rather than in straight lengths. What the
  * builder notes is read by the timber surface (rendering/materials/timber-surface.js), which draws grain, seams and fastenings by it; any
  * other material leaves it unread. Plain arrays, for workers and the page alike.
+ *
+ * @level matter
  * @module
  */
 import { cross, unit } from '../../math/numbers/vectors.js';

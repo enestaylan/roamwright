@@ -1,5 +1,7 @@
 /**
  * Halt-head lowering, lying, and poultry pecking motion curves (worker-safe, no Three.js).
+ *
+ * @level place
  * @module
  */
 

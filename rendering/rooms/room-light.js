@@ -4,6 +4,8 @@
  * how shut-in a corner it is), then blended afresh each frame for the hour (window light against lamp light), so a room keeps
  * its world's hour without ever being lit twice. Dust hangs in its air and shows only where the sun comes in by a window
  * (`createSunbeamMotes`), parted by whoever walks through it.
+ *
+ * @level place
  * @module
  */
 

@@ -1,5 +1,7 @@
 /**
  * Finds the vertices of a shape that are exactly alike and keeps each once.
+ *
+ * @level matter
  * @module
  */
 

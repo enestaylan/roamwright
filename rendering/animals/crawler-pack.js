@@ -2,6 +2,8 @@
  * Crowds of small crawlers and how they go: a pack that runs about a moving place (`createCrawlerPack`), a stream that pours along a
  * heading (`createCrawlerStream`), a crowd that mills on a patch of ground (`createCrawlerMill`), some that dash along the walls of a
  * passage and wait (`createWallCrawlers`), and a crowd that bursts apart and goes to ground (`createCrawlerScatter`). All are drawn by one crowd of walkers (rendering/animals/walker-crowd.js), which steps their legs.
+ *
+ * @level place
  * @module
  */
 import * as THREE from 'three';

@@ -2,6 +2,8 @@
  * One's own face and girth (crowd-own.js) on points that are made for them alone, as the near head of one of a crowd is (crowd-head.js): what the
  * crowd's vertex shader does to the body all of a look share (rendering/people/crowd-own-shader.js, OWN_BODY), measure for measure, so that the head
  * one has near by is the head one had from afar. A change to either is made in both.
+ *
+ * @level part
  * @module
  */
 

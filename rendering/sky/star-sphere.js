@@ -2,6 +2,8 @@
  * A sky of strange stars (`createStarSphere`): a sphere drawn round the viewer behind everything, with stars in two sizes, glowing
  * swirls of nebula, and optional suns and worlds drawn as discs in the same pass (no mesh per body): the night of an alien world,
  * a void between worlds, the sky seen through a hole in a warren.
+ *
+ * @level part
  * @module
  */
 

@@ -1,5 +1,7 @@
 /**
  * Convex bodies cut by planes: how a stone parts along its joints and loses its corners. Pure arithmetic, worker-safe.
+ *
+ * @level matter
  * @module
  */
 

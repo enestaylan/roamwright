@@ -4,6 +4,8 @@
  * ragged wet line, a bloom of salt over it, streaks where water has run down, paint worn off to the wood. It reads the marks the
  * ship kit's timber builder leaves on each vertex (geometry/ships/ship-timber.js), through the surface materials' `planked` option
  * (surface-material.js), and the grain sheet of math/textures/surface-textures.js (`timberGrain`).
+ *
+ * @level matter
  * @module
  */
 import { TIMBER_MARKS } from '../../geometry/ships/ship-timber.js';

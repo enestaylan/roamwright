@@ -1,6 +1,8 @@
 /**
  * The net of the sculpted head (head-mesh.js) as text, so that a world has it made when it is built and the first person met does not
  * wait for it (garment-data.js keeps it by its name).
+ *
+ * @level part
  * @module
  */
 import { apartBy, summed } from './garment-data.js';

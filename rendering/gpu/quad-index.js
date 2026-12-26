@@ -1,5 +1,7 @@
 /**
  * One list of triangles shared by everything built of four-cornered faces, which then need none of their own.
+ *
+ * @level matter
  * @module
  */
 

@@ -3,6 +3,8 @@
  * edge and not through it, or hangs before it. An arm sent over waits at the edge until it is high enough, so that how fast it
  * rises changes when it is over and never how deep it is in the wood; one that comes back is over the edge again before it drops.
  * Lengths are figure units unless named metres.
+ *
+ * @level part
  * @module
  */
 import { Quaternion, Vector3 } from 'three';

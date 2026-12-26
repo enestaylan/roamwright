@@ -2,6 +2,8 @@
  * Builds the skin of an animal without hair: lofted bodies and limbs, fins and wings, plates, eyes and bristles, each point with the
  * chart its scales or grains are drawn by (`aHide`, geometry/animals/hide-tags.js), its colour, the bones it follows and, for a crowd whose legs
  * a shader moves, the limb it belongs to (`aLimb`). Arithmetic only, so a worker may run it; `parts()` hands over plain arrays.
+ *
+ * @level matter
  * @module
  */
 

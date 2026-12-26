@@ -1,5 +1,7 @@
 /**
  * Tubes along a curved path: a trunk, a tentacle, a pipe, a rope.
+ *
+ * @level matter
  * @module
  */
 

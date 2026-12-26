@@ -1,6 +1,8 @@
 /**
  * The people of a town of today for the engine's crowd (`createCrowdSystem`): the bodies of their looks (looks-today.js), dressed and with
  * what they carry, and which of them do what.
+ *
+ * @level whole
  * @module
  */
 

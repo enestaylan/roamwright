@@ -1,6 +1,8 @@
 /**
  * Generic walled-port quarter, keep, street-sand drift, avenue palm, waterfront and distant-roof
  * builders for town passes. Worker-safe (no DOM or WebGL).
+ *
+ * @level place
  * @module
  */
 import { dim } from '../../math/numbers/color.js';

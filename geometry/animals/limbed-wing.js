@@ -1,6 +1,8 @@
 /**
  * A wing as a limbed beast carries it, beside its limbs and not in place of one: an arm rooted behind the shoulder, with flesh on it as on any other limb,
  * whose fingers have grown out into struts with sheets of skin between them (saurian-wing.js draws those).
+ *
+ * @level part
  * @module
  */
 

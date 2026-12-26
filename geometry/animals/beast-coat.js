@@ -1,6 +1,8 @@
 /**
  * The coat of a clawed beast (geometry/animals/beast-kin.js): the colour of its skin at each point, which way the hair lies there and how long it grows. The
  * marks of a kind (a cat's bars, a tiger's stripes, a bear's pale muzzle, a rat's bare tail) are `marks`, laid between the ground colours and the face.
+ *
+ * @level part
  * @module
  */
 import { hashNumber } from '../../math/numbers/random.js';

@@ -6,6 +6,8 @@
  * defineKind('creature', 'fox', { title: 'Fox', street: { ...STREET_BEAST_KINDS.dog, tints: [0xc8703a], heel: undefined } });
  * defineKind('creature', 'yard goose', { title: 'Goose', breed: 'goose', street: { ...STREET_BEAST_KINDS.hen, build: 'yard goose', tints: [0xffffff] } });
  * ```
+ *
+ * @level place
  * @module
  */
 

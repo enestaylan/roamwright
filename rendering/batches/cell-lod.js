@@ -18,6 +18,8 @@
  * and the choice of what each cell shows (`cell-lod-tiers.js`), setting meshes to the choice and packing the batches
  * (`cell-lod-swap.js`), and telling the batches and the table of it (`cell-lod-shown.js`). This factory holds the level of
  * detail's state and puts the steps in order.
+ *
+ * @level part
  * @module
  */
 import { createNearShade } from './instance-pack.js';

@@ -1,5 +1,7 @@
 /**
  * The shapes of the ears of dogs, wolves, foxes and their kin, breed by breed.
+ *
+ * @level part
  * @module
  */
 

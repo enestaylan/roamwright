@@ -1,6 +1,14 @@
 /**
  * What the plain houses of a settlement are drawn with, as they stand past the reach of their detail (`createTowns`): walls that
  * paint their own windows, doors and timber where the house near by has them, and roofs in its colour.
+ *
+ * ```js
+ * const night = { value: 0 }, // 1 when it is dark
+ *   plain = createPlainHouseMaterials({ night }); // `walls`, `roofs`, `gables` and `distant`, for `standPlaceTown({ plain })`
+ * ```
+ *
+ * @level part
+ * @need houses far off that light their windows by night
  * @module
  */
 

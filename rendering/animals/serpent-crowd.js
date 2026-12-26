@@ -1,6 +1,8 @@
 /**
  * A crowd of snakes, each on a path of its own that its whole body follows: told where to go, it winds its way there; told to rise, it
  * lifts its neck and looks. And a swarm of them that pours after a moving place.
+ *
+ * @level place
  * @module
  */
 

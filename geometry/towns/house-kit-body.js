@@ -1,5 +1,7 @@
 /**
  * The body of a house kit's building: its storeys, jetties, carriage arch, openings, timber framing and balcony. Worker-safe.
+ *
+ * @level whole
  * @module
  */
 

@@ -2,6 +2,8 @@
  * A round shield strapped on a figure's left hand (createShields): a board dished outward, faced with painted hide, an iron
  * rim and a domed iron boss over the fist that holds its grip. It hangs at the side, face out, and comes up before the body as
  * its bearer fights (whoever poses the arm turns it; motion/fights/shield-hold.js turns the board in the hand).
+ *
+ * @level part
  * @module
  */
 import * as THREE from 'three';

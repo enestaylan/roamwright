@@ -1,6 +1,8 @@
 /**
  * Organic troop formations, staggered march timing, and line-on-line melee offsets. Pure scalar math with zero Three.js dependencies
  * and zero per-frame allocations (all callers pass a reusable output record).
+ *
+ * @level place
  * @module
  */
 

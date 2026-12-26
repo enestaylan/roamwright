@@ -1,6 +1,8 @@
 /**
  * How a person's trunk behaves between the great movements: the small shifts of one who sits still, the turn of one who listens, the
  * change from one posture to another.
+ *
+ * @level part
  * @module
  */
 

@@ -1,6 +1,8 @@
 /**
  * A cross of whole trunks (`boundCross`), an upright and a crossbeam each of several hewn timbers bound side by side, lashed
  * where they meet, and the great spike that holds a body on it (`forgedSpike`). Pure geometry, worker-safe.
+ *
+ * @level part
  * @module
  */
 import { createNoise } from '../../math/numbers/noise.js';

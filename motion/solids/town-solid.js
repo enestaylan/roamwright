@@ -2,6 +2,8 @@
  * The houses of a town as solids for whoever flies among them, from the parts the town is drawn of from afar (a wall, a roof, a
  * dome: `createTowns`). Only the squares about the flier are made into faces, as they come near, and let go again behind them:
  * a town of thousands of houses holds next to nothing for it.
+ *
+ * @level place
  * @module
  */
 import { TRS } from '../../geometry/builder/primitives.js';

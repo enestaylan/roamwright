@@ -1,6 +1,8 @@
 /**
  * A raked heap of hay. Its cut grass hangs in overlapping forkfuls around a settling core, with sun-bleached tips on the skirt and
  * darker stems under each overhang. Worker-safe.
+ *
+ * @level whole
  * @module
  */
 

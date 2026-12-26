@@ -1,6 +1,8 @@
 /**
  * Trees of the plant kit, each returning `{ near, far }` parts for `partsGeometry`, with its foot at the origin: the broadleaf,
  * conifer, burnt tree, thorn tree, park acacia and cedar. Worker-safe.
+ *
+ * @level whole
  * @module
  */
 

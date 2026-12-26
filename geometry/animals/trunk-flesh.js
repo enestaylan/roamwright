@@ -2,6 +2,8 @@
  * What shows of a limbed beast's trunk through its hide, as parts of the body's field (creature-field.js) laid on the loft of its build: the two long muscles
  * of the back with the row of the spine between them, the ribs, the broad sheets that tie each limb to the body, the cords of the neck, the haunch bone and
  * the hollow before it, and the folds of a loose skin.
+ *
+ * @level part
  * @module
  */
 import { clamp, lerp } from '../../math/numbers/scalar.js';

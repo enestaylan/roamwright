@@ -1,6 +1,8 @@
 /**
  * An absolute-time falling light, spray and breaking wave. The camera never
  * owns the effect. Its only job is projecting the world positions.
+ *
+ * @level part
  * @module
  */
 import * as THREE from 'three';

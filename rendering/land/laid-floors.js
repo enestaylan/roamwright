@@ -2,6 +2,8 @@
  * The floors laid over a land: where trodden earth, a dried pan or a camp's ground lies, and whether it is there to be seen, so
  * that what grows on the land keeps off it. A set lays its own floor as it is raised and takes it away with it; nothing that
  * grows need be told how wide a set is.
+ *
+ * @level part
  * @module
  */
 

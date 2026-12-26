@@ -1,5 +1,7 @@
 /**
  * The quad a post-processing pass draws with: one plane covering the screen, and the camera that frames it.
+ *
+ * @level part
  * @module
  */
 import * as THREE from 'three';

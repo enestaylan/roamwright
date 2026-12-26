@@ -2,6 +2,8 @@
  * One body for all the people of a look that differ in what they wear: a look names groups of choices (`either`: braids or a shaven head,
  * a pelt or none), a body is built with each, and what they have in common is kept once. Every point says in which choices it is not
  * seen, and the crowd's vertex shader leaves those out by the person's own row (geometry/people/crowd-own.js): many figures in one draw.
+ *
+ * @level part
  * @module
  */
 

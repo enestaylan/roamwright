@@ -4,6 +4,8 @@
  * about the vertical and then rx and rz in Three.js's 'YXZ' order, as TRS(x, y, z, s, s, s, ry, rx, rz) composes it, without its Euler
  * angles and quaternion on the way. The placement is an object the caller makes once and fills in for each instance: numbers handed
  * over one by one to a function the engine does not take into its caller whole are made anew at every call.
+ *
+ * @level matter
  * @module
  */
 

@@ -1,6 +1,8 @@
 /**
  * A saurian's wings: forelimbs whose fingers have grown out into struts, with a sheet of leather between each two, and from the last of them and the arm
  * to the flank. Sculpted open, as in flight. A sheet's points hang between the bones either side of it, so that it folds as the fingers close.
+ *
+ * @level part
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';

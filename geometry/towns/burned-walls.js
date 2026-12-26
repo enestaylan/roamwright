@@ -6,7 +6,7 @@
  *
  * ```js
  * import { sootWalls } from 'roamwright/geometry/towns/burned-walls.js';
- * import { gateFrame } from 'roamwright/geometry/towns/land-town-ground.js';
+ * import { gateFrame } from 'roamwright/geometry/towns/town-frame.js';
  *
  * sootWalls(town, random, { outline: plan.outline, gates: plan.gates.map(gate => gateFrame(plan, gate)), stone: C(plan.wall) });
  * ```

@@ -1,6 +1,8 @@
 /**
  * What a sown field grows, a tuft to a cell: wheat and barley in ear, flax in flower and in seed, and the stubble the reapers leave.
  * Handed out by `geometry/plants/plant-tuft.js`, which grows the sward's own tufts. Worker-safe.
+ *
+ * @level part
  * @module
  */
 import { TAU, lerp } from '../../math/numbers/scalar.js';

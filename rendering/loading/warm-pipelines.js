@@ -50,10 +50,7 @@ import {
   warmable,
   warmDrawRange,
 } from './warm-pipeline-parts.js';
-import { createNextTask } from '../../runtime/frames/next-task.js';
-
-const FENCE_GIVE_UP_MS = 4000; // a fence not passed by then is not waited for (a page in the background, a lost context)
-const FENCE_POLL_MS = 2; // milliseconds between non-blocking fence checks while a pipeline builds
+import { createFenceWait } from '../gpu/gpu-fence.js';
 
 /**
  * Create the pipeline warm-up of one scene: queues one representative per linked (target format, program, vertex layout) or full-screen
@@ -78,7 +75,7 @@ export function createPipelineWarmup({
   layer = RENDER_LAYERS.warmDraw,
 }) {
   const intoFor = rootScene => targetOrDefault(targetOf?.(rootScene), target);
-  const nextTask = createNextTask(); // checks a fence on the next task without a nested setTimeout floor
+  const passed = createFenceWait();
   const warmMask = 1 << layer;
   let gl = null; // the context, taken at the first draw: until then the renderer may still be a stand-in
   const drawn = new Set(); // the (target format, programs, layout) combinations already queued or handed over
@@ -100,25 +97,7 @@ export function createPipelineWarmup({
   function cardPassed() {
     const waiting = fence;
     fence = null;
-    return passedFence(waiting);
-  }
-
-  // Resolves once the card passed `waiting`, asked without blocking: at once when there is none.
-  function passedFence(waiting) {
-    if (!waiting) return Promise.resolve();
-    return new Promise(resolve => {
-      const since = performance.now();
-      const ask = () => {
-        const passed = gl.clientWaitSync(waiting, 0, 0) !== gl.TIMEOUT_EXPIRED;
-        if (!passed && performance.now() - since < FENCE_GIVE_UP_MS) {
-          setTimeout(ask, FENCE_POLL_MS);
-          return;
-        }
-        gl.deleteSync(waiting);
-        resolve();
-      };
-      nextTask(ask);
-    });
+    return passed(gl, waiting);
   }
 
   // The lights are collected by `enqueue`; a light shown or hidden since changes the programs Three picks, so the view's
@@ -477,7 +456,7 @@ export function createPipelineWarmup({
     for (let i = 0; i < items.length; i++) if (handOverObject(items[i])) count++;
     const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
     gl.flush();
-    return passedFence(sync).then(() => count);
+    return passed(gl, sync).then(() => count);
   }
 
   /** Drop what is queued: nothing more is drawn once the draw in flight has been passed by the card. What was dropped can be queued again. */

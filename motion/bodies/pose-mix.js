@@ -2,6 +2,8 @@
  * Which poses of a table (motion/bodies/pose-table.js) one body shows at this moment, and how much of each: a stride or an act is a row of
  * poses, and between two of them the body goes on along a curve, so no frame repeats the last and no joint changes its speed at a corner.
  * Allocates nothing; worker-safe.
+ *
+ * @level matter
  * @module
  */
 

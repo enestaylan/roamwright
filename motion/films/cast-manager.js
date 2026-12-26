@@ -2,6 +2,8 @@
  * Cast manager for a procedural world: enlists actors and multi-home echoes, manages home
  * placement across ground anchors, interior spaces and moving frames, coordinates worker
  * prefetching and LOD switching, emits contact shadows, and drives the per-frame actor loop.
+ *
+ * @level world
  * @module
  */
 import { createHash } from '../../math/numbers/random.js';

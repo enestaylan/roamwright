@@ -1,5 +1,7 @@
 /**
  * What hangs from a person's belt: a tunic's or a fur coat's skirts, a jerkin's, a robe or a gown, ragged or whole.
+ *
+ * @level part
  * @module
  */
 import { TAU, clamp, lerp, sstep } from '../../math/numbers/scalar.js';

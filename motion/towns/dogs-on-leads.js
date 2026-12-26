@@ -2,6 +2,8 @@
  * Dogs that go out on a lead: each keeps a little ahead of its owner on the side of the hand that holds it, runs on and hangs back within the
  * length of the lead, and noses about or sits when they stop. It moves records of the crowd's herds (`rendering/animals/crowd-herd.js`), and tells each
  * owner where the far end of the lead is (`motion/crowds/held-things.js`).
+ *
+ * @level place
  * @module
  */
 import { wrapRadians } from '../../math/numbers/periodic.js';

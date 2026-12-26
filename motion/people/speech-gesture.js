@@ -6,6 +6,8 @@
  *
  * The body does not move all at once either: the trunk turns into it first, then the upper arm, the elbow and the forearm's
  * turn come after one another, and the wrist trails.
+ *
+ * @level part
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';

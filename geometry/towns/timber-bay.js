@@ -1,5 +1,7 @@
 /**
  * A bay of a timber shed or hall, to be set one after another.
+ *
+ * @level part
  * @module
  */
 

@@ -1,6 +1,8 @@
 /**
  * The shoulders and back a head stands on, as long hair meets them: one rounded form, in the head's millimetres, that hair is
  * laid over and falls before or behind.
+ *
+ * @level part
  * @module
  */
 const TOP = -132, // the height of the foot of the neck,

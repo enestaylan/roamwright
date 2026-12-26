@@ -1,5 +1,7 @@
 /**
  * A person's ear, shaped as a shell and set on the side of the head.
+ *
+ * @level part
  * @module
  */
 

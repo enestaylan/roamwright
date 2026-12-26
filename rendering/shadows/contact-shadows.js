@@ -1,6 +1,8 @@
 /**
  * The dark spot under whatever stands on the ground, in one draw for them all: without it a foot seems to float where the sun's shadow
  * is too coarse to hold it down.
+ *
+ * @level part
  * @module
  */
 

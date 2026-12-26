@@ -1,6 +1,8 @@
 /**
  * The clawed beasts that go on the canine's skeleton with bodies of their own (canine-body.js puts them together): what each kin's shape, face, coat
  * and gait are. A build names its kin by `kin` (geometry/animals/animal-canine-breeds.js); one that names none is a canine.
+ *
+ * @level part
  * @module
  */
 import { lerp } from '../../math/numbers/scalar.js';

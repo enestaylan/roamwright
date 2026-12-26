@@ -2,6 +2,8 @@
  * Monumental recessed pointed-arch portal gateway (for walled inns, compounds, and palace fronts) and its lighting
  * descriptors: projecting piers, deep pointed arch with stepped shaded vault tiers, moulded frame, glazed tile frieze,
  * crenellated crown, and open or shut timber doors. Worker-safe.
+ *
+ * @level part
  * @module
  */
 

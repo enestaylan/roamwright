@@ -1,6 +1,8 @@
 /**
  * The old wounds of a great beast (limbed-body.js): welts of bare pale skin that stand a little out of the hide, some alone, some three side by side as claws
  * leave them. Each is a narrow strip laid on the body's own field, sunk at its edges, that moves with the skin under it.
+ *
+ * @level part
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';

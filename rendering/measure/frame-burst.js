@@ -1,5 +1,7 @@
 /**
  * Opt-in attribution for visible frame gaps. Ordinary visits never install these wrappers.
+ *
+ * @level page
  * @module
  */
 

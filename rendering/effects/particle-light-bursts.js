@@ -1,5 +1,7 @@
 /**
  * The flash and the sparks of a burst, as particles; no real light is lit.
+ *
+ * @level part
  * @module
  */
 

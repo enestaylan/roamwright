@@ -17,6 +17,8 @@
  * or standing, the head raised to look ahead) and `lame` (the leg: 1 the body's right, -1 its left).
  * And how somebody holds himself where he stands: `upright` (0 to 1: how far the knee that bears is straightened, the shoulders set back,
  * the arms let down by the sides and the chin carried as `chin` has it in the walk), nothing in the plain gait.
+ *
+ * @level matter
  * @module
  */
 import { createHash } from '../../math/numbers/random.js';

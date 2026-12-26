@@ -2,6 +2,8 @@
  * Whose turn it is to speak among people who talk together: one speaks, the others listen and look at them, and the word goes
  * round. A talk is a plain record on each who shares it (`talk`), and whose turn it is follows from the clock and the talk's own
  * number, so no one keeps track of anybody else.
+ *
+ * @level part
  * @module
  */
 import { fraction, lerp, sstep } from '../../math/numbers/scalar.js';

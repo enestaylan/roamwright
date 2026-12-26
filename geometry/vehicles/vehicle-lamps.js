@@ -1,6 +1,8 @@
 /**
  * What lies behind the glass of a car's lamps: projecting lenses in their rings, the strip that burns by day, the lamps for turning,
  * and at the rear the bars of light behind the red. Worker-safe.
+ *
+ * @level part
  * @module
  */
 

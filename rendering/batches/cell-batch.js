@@ -1,5 +1,7 @@
 /**
  * Many cells of a place in one draw: their geometry side by side in one buffer, each cell still culled by itself.
+ *
+ * @level matter
  * @module
  */
 

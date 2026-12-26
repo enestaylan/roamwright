@@ -1,6 +1,8 @@
 /**
  * Leaf cards under a material: cut out of the shared leaf atlas (`leafCardTexture`, plant-textures.js), and their shadow cut the
  * same way.
+ *
+ * @level matter
  * @module
  */
 import * as THREE from 'three';

@@ -1,6 +1,8 @@
 /**
  * The mesh a bird is drawn into: shared points that follow one or two bones, coloured and tagged for a figure's material, as plain arrays that a worker can
  * hand over; and the one feather every row of plumage is made of.
+ *
+ * @level matter
  * @module
  */
 

@@ -1,6 +1,8 @@
 /**
  * Places told from another place: a point of a frame turned about a spot of the ground, and the ground read from a spot of its own.
  * Pure and worker-safe.
+ *
+ * @level matter
  * @module
  */
 

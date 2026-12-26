@@ -3,6 +3,8 @@
  * on the ledges, a crew at their posts. Each keeps a seat given in the vehicle's own frame, so that all of them go round a bend
  * together. It is ticked after the vehicle has been moved, which may be after the cast was posed: the figures are taken along by
  * what the seat has moved since, and no one is a frame behind the plank they stand on. Metres, seconds and radians.
+ *
+ * @level whole
  * @module
  */
 import * as THREE from 'three';

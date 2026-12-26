@@ -1,6 +1,8 @@
 /**
  * How long a fall takes and how fast it ends: gravity against the drag of the air, which grows with the square of the speed.
  * Metres, seconds, metres a second.
+ *
+ * @level matter
  * @module
  */
 

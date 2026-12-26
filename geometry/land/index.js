@@ -32,7 +32,8 @@ export {
   vertexNormalsInSlices,
 } from './ground-square.js';
 export { createFarTerrain, FAR_TERRAIN_KINDS } from './far-terrain.js';
-export { createLandWaters, LAND_WATERS_SHAPE } from './land-waters.js';
+export { createLandWaters } from './land-waters.js';
+export { LAND_WATERS_SHAPE } from './land-waters-shape.js';
 export { createRaggedCover, createThinning, RAGGED_ZONE, ZONE_THINNING } from './ragged-zones.js';
 export { RAGGED_OUTLINE, RAGGED_PATCH, createRaggedPatches, lakeReach, raggedBound, raggedReach } from './ragged-outline.js';
 export { CARVED_FLANKS, carveFlanks } from './carved-flanks.js';
@@ -50,7 +51,8 @@ export { buildShoreCliff, SHORE_CLIFF_DEFAULTS, shoreCliffWork } from './shore-c
 export { createDryBasin } from './land-dry-basin.js';
 export { CLIFF_FACE_SHAPE, createCliffFaces } from './cliff-faces.js';
 export { WALL_RELIEF, createWallRelief } from './wall-relief.js';
-export { landEdgeGrid, landEdgeHeightAt, landEdgeSeam, landEdgeTones } from './land-edge.js';
+export { landEdgeGrid, landEdgeSeam, landEdgeTones } from './land-edge.js';
+export { landEdgeHeightAt } from './land-edge-height.js';
 export { RIVER_RUN_SHAPE, runRiverOn } from './river-run.js';
 export { COAST_SHAPE, createCoast } from './coastline.js';
 export { COAST_WANDER, createCoastWander, createHeldWander, createShoreBend, SHORE_BEND } from './coast-wander.js';
@@ -117,7 +119,8 @@ export { cragRock, createCragLibrary, createRockShapes, fallenStone, flatQuad, j
 export { MESA_CAP, MESA_CLIFF, buildMesaCap, buildMesaCliff } from './strata-mesa.js';
 export { drowning } from './earth-drowning.js';
 export { fileRowDecks } from './earth-decks.js';
-export { EARTH_FORM, apronRows, bankRows, earthRowArrays, layEarthRows, layPosedRows, rampRows, ridgeRows } from './earth-forms.js';
+export { EARTH_FORM, apronRows, bankRows, rampRows, ridgeRows } from './earth-rows.js';
+export { earthRowArrays, layEarthRows, layPosedRows } from './earth-forms.js';
 export { KNOLL, KNOLL_PROFILE, knollRings, layKnoll } from './knoll.js';
 export { GROUND_PATCH_DEFAULTS, GROUND_PATCH_KINDS, createGroundPatchData, drapeGroundPatch, scatterPatchBits } from './ground-drape.js';
 export { planStreamBanks } from './stream-banks.js';

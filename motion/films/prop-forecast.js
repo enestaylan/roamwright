@@ -4,6 +4,8 @@
  * that stands or is on its way is; where a held, worn or thrown one is depends on a body, which rendering/camera/shot-sight-props.js
  * works out from the legs. What rolls or is tied goes its own way and is not foretold.
  * Pure: no Three.js, no DOM. Metres, radians and seconds.
+ *
+ * @level world
  * @module
  */
 import { clamp, lerp } from '../../math/numbers/scalar.js';

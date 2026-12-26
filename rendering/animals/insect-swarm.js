@@ -1,5 +1,7 @@
 /**
  * A swarm of insects, bats or other small fliers on their own wings: near ones with every leg, far ones a light body with four wings.
+ *
+ * @level place
  * @module
  */
 

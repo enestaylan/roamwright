@@ -3,6 +3,8 @@
  * (motion/films/prop-forecast.js) read against the bodies foretold for the same second, by the same rules as scene-props.js puts the
  * real ones where they are.
  * Metres, radians and seconds.
+ *
+ * @level world
  * @module
  */
 import * as THREE from 'three';

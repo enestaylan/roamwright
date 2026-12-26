@@ -3,6 +3,8 @@
  * a crossbeam left here and there, the last charred planks at the quay's foot; and fallen beams with their char strewn over a
  * quay's apron. Built into a town pass (`wood`, `stone`) in its frame of `u` along the quay, `v` out from it, placed at
  * (u, y, -v) save the pier, which runs out along +z from the quay's face as a harbour's piers do. Worker-safe.
+ *
+ * @level place
  * @module
  */
 

@@ -1,5 +1,7 @@
 /**
  * Stand-ins that make the graphics card ready for a crowd before the first person is in sight, so that nobody's arrival holds a frame.
+ *
+ * @level place
  * @module
  */
 

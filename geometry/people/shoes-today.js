@@ -1,6 +1,8 @@
 /**
  * Shoes of today: an upper drawn over the foot from toe to heel, a sole with a wall and a tread that stand on the ground, and for a boot
  * the shaft up the ankle. Built by a few numbers for each kind, so that nobody walks in a sock of leather.
+ *
+ * @level part
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';

@@ -3,6 +3,8 @@
  * point just out of the gate, or a gate's own, each leaving the way out along it where it says, as a path meets a road. Both
  * measure a place by how far `out` of the gate it lies and how far `across` the way out (positive to the left of it), and
  * wander each track a little by where the gate stands (`gu`, `gv` in its town's frame). Worker-safe.
+ *
+ * @level part
  * @module
  */
 import { sstep } from '../../math/numbers/scalar.js';

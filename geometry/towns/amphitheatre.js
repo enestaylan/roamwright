@@ -2,6 +2,8 @@
  * An amphitheatre: an elliptical outer wall of arcaded storeys round a cavea of stepped stone seating that falls to a walled
  * arena, with gateways through the wall and the seats on the long and short axes. Every part is a box set on the ellipse, so it
  * goes into any geometry builder with the stone of the town it stands in.
+ *
+ * @level place
  * @module
  */
 

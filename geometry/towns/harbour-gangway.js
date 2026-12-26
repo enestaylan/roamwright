@@ -1,4 +1,9 @@
-/** Timber boarding ramps between a quay and a vessel. @module */
+/**
+ * Timber boarding ramps between a quay and a vessel.
+ *
+ * @level part
+ * @module
+ */
 import { dim } from '../../math/numbers/color.js';
 import { addRampDeck } from '../ground/ramp-deck.js';
 

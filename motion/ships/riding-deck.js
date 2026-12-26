@@ -3,9 +3,7 @@
  * up, down and over with it. Told where it is now and how high its floors are in its own frame, it says how high they are in the world.
  *
  * ```js
- * import { Matrix4 } from 'three';
- *
- * const matrix = new Matrix4(); // where she rides, set each frame
+ * const matrix = new THREE.Matrix4(); // where she rides, set each frame
  * const deck = createRidingDeck(matrix, { half: [2.4, 14], heightAt: (x, z) => (z < -9 ? 3.1 : 1.8) }); // her forecastle and her waist
  * deck(1.2, -10); // metres, or -Infinity beside her
  * ```

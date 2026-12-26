@@ -1,6 +1,8 @@
 /** Ground support on the assembled figure, after its ordinary pose.
  * The solve runs in unscaled, yaw-local figure units. The contacts stay
  * in world metres, including on a child's rig or a narrow build.
+ *
+ * @level part
  * @module
  */
 import { Euler, Quaternion, Vector3 } from 'three';

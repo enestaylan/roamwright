@@ -2,6 +2,8 @@
  * A figure fixed in one attitude, as plain geometry: oarsmen at their benches, the fallen of a battle, the people of a city turned to
  * stone. A figure is built as any other is, its bones are set once, and its skin is worked out where they leave it; what comes back is
  * drawn many times over as instances, with no bones to move.
+ *
+ * @level place
  * @module
  */
 

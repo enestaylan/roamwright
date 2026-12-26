@@ -3,6 +3,8 @@
  * spreads where it lies, a neck in folds, fore flippers laid out at its sides and the hind ones together behind. The whole is one skin
  * with wet and dry patches; tusks, lidded eyes (`socketEye`) and full-length curved whiskers are set in after. A walrus is 3.15 m
  * (bulls) or 2.77 m (cows) long at Foxe Basin (COSEWIC's report); the rest of the proportions are estimated from photographs.
+ *
+ * @level whole
  * @module
  */
 

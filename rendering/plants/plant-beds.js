@@ -1,6 +1,8 @@
 /**
  * Plants by name, set out where a caller says: a reed bed, a wood's undergrowth, a garden's borders, pots on a sill. Each name is one of
  * `PLANT_NAMES` (`geometry/plants/plant-models.js`), grown once for all the beds of a world and drawn as `standPlants` draws a stand.
+ *
+ * @level place
  * @module
  */
 import * as THREE from 'three';

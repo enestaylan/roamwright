@@ -1,5 +1,7 @@
 /**
  * Feet that stay where they are set down, for figures and creatures that have not a person's or a beast's own gait.
+ *
+ * @level matter
  * @module
  */
 

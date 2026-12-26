@@ -2,6 +2,8 @@
  * The patterns clothes of today are cut by, as kinds of garment beside the engine's older ones (garment-kinds.js): cut straight
  * from the breast to the hem where those are drawn in at the waist, close at the shoulder and the sleeve, closed by a collar at the
  * neck, with their seams told to the material (sewn-lines.js). A look says what someone wears by their names and numbers.
+ *
+ * @level part
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';

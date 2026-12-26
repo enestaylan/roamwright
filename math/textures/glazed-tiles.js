@@ -1,6 +1,8 @@
 /**
  * A picture fired on square tiles: the grout between them, a glaze that thins towards each tile's edge, no two tiles quite one
  * colour, crazing, chipped corners and lost faces that show the clay, grime low down and streaks where rain runs. Worker-safe.
+ *
+ * @level matter
  * @module
  */
 import { sstep } from '../numbers/scalar.js';

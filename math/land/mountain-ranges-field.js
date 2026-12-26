@@ -2,6 +2,8 @@
  * The height field of mountain relief: the metres each limb of the layout raises the ground at a place, as a range with its
  * spurs, valleys, apron and beds, or as the smooth swell it is where it is not broken enough to be one, and the loose rock
  * (scree and wash) of that place.
+ *
+ * @level part
  * @module
  */
 import { clamp, lerp, sstep } from '../numbers/scalar.js';

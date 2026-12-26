@@ -2,6 +2,8 @@
  * Instanced crowd batch management: caches crowd materials, warms near-figure shaders ahead of need, orders welded look geometries from a
  * worker pool, bakes distant/remote gait walk textures, and allocates the per-person pose texture and instanced draw/shadow batches. The
  * optional depth pass rejects hidden fragments before the much more expensive colour pass.
+ *
+ * @level place
  * @module
  */
 

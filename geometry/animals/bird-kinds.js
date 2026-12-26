@@ -6,6 +6,8 @@
  * species in Cramp & Simmons, The Birds of the Western Palearctic, and in Ferguson-Lees & Christie, Raptors of the World (condor and
  * vulture); the hen's are a laying hen's of about two kilograms. How the trunk, neck and head share what is left, the toes and the shapes of bill and
  * wing are estimates made beside photographs.
+ *
+ * @level part
  * @module
  */
 

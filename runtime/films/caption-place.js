@@ -5,6 +5,8 @@
  *
  * Worker-safe and DOM-free: reads plain camera/bone matrices and pixel rectangles, writing into reusable scratch buffers
  * with zero per-frame allocations.
+ *
+ * @level world
  * @module
  */
 

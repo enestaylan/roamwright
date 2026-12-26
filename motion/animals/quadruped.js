@@ -10,6 +10,8 @@
  * (geometry/animals/creature-skin.js) has more: the ribs, which breathe; a third to its neck; a shoulder blade each side, which its foreleg
  * hangs from; five along the crest that hang its mane, one its forelock, and a fourth to its tail. A canine's skeleton, that of the clawed beasts
  * on it, and those of the horses and the cattle have four more on their heads: the eyeballs and the upper lids.
+ *
+ * @level part
  * @module
  */
 

@@ -4,6 +4,8 @@
  * output as worker-safe `GB.parts(true)` typed arrays ready for `crowdArrays`. A crowd's look names its pieces
  * (`gear: ['swordBelt', 'roundShield']`), and a world may add pieces of its own beside `CROWD_GEAR`. A tool is named among them too: one
  * in the hand by its name alone (`'axe'`), and one put away with where it is, `{ tool: 'bow', on: 'back' }`.
+ *
+ * @level whole
  * @module
  */
 

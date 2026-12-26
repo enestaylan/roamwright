@@ -3,6 +3,8 @@
  * `createSwarmFlight`, while `manner: 'crawl'` drives ground-following instanced loops via `createCrawlFlight`; and the binding of a
  * flier's shape to the graphics card, shared by every swarm of a kind. A shape is handed over as its arrays: nose to +z, in metres,
  * wings spread level, `aW` at each corner how far out along its wing it lies from the hinge (0 on the body).
+ *
+ * @level place
  * @module
  */
 

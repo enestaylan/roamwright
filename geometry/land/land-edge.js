@@ -23,6 +23,7 @@
  */
 
 import { clamp, sstep } from '../../math/numbers/scalar.js';
+import { squareTriangles } from './land-edge-height.js';
 
 /** The shape of the country past a land's edge, in metres unless said. Its lists give a size of square up to so many metres past the land. */
 export const LAND_EDGE_SHAPE = {
@@ -372,76 +373,6 @@ export function landEdgeSeam(grid, { heightAt, groundAt, covered = () => false, 
     height[k] += more * (1 - sstep(0, seam, past));
   }
   return grid;
-}
-
-/**
- * The square of a grid a place lies in.
- * @param {LandEdgeGrid} grid - {@link landEdgeGrid}'s.
- * @param {number} x
- * @param {number} z
- * @returns {number} Its number in `within` and `begins`; -1 off the grid.
- */
-export function landEdgeCellAt({ x0, z0, reach, fine, unit, side, quarters, cell }, x, z) {
-  const most = side * unit,
-    i = (x - x0 + reach) / fine,
-    j = (z - z0 + reach) / fine;
-  if (!(i >= 0 && j >= 0 && i <= most && j <= most)) return -1;
-  const column = Math.min(side - 1, Math.floor(i / unit)),
-    row = Math.min(side - 1, Math.floor(j / unit));
-  let square = row * side + column,
-    u = i / unit - column, // where in the square the place lies, 0 to 1 each way
-    v = j / unit - row;
-  while (quarters[square]) {
-    const east = u >= 0.5 ? 1 : 0,
-      south = v >= 0.5 ? 1 : 0;
-    square = quarters[square] + east + 2 * south;
-    u = 2 * u - east;
-    v = 2 * v - south;
-  }
-  return cell[square];
-}
-
-// The triangles of square `k`, facing up, given to `put` as the indices of their points: two where only its corners stand round it,
-// else a fan from the point its ring begins with, which then stands between two corners.
-function squareTriangles({ rings, begins }, k, put) {
-  const from = begins[k],
-    end = begins[k + 1];
-  if (end - from === 4) {
-    put(rings[from], rings[from + 1], rings[from + 3]);
-    put(rings[from + 3], rings[from + 1], rings[from + 2]);
-  } else for (let i = from + 1; i + 1 < end; i++) put(rings[from], rings[i], rings[i + 1]);
-}
-
-/**
- * The grid's height at a place, on the triangles {@link landEdgeArrays} draws, so a test of the outer land (is this sea, how
- * high does a camera stand) agrees with what is seen there.
- * @param {LandEdgeGrid} grid - {@link landEdgeGrid}'s.
- * @param {number} x
- * @param {number} z
- * @returns {number} NaN off the grid, and within the sheet where the grid has no height.
- */
-export function landEdgeHeightAt(grid, x, z) {
-  const { points, height } = grid,
-    k = landEdgeCellAt(grid, x, z);
-  if (k < 0) return NaN;
-  let best = -Infinity, // how far inside the triangle nearest to holding the place it lies: rounding may leave it just outside all
-    found = NaN;
-  squareTriangles(grid, k, (cornerA, cornerB, cornerC) => {
-    const ax = points[2 * cornerA],
-      az = points[2 * cornerA + 1],
-      ux = points[2 * cornerB] - ax,
-      uz = points[2 * cornerB + 1] - az,
-      vx = points[2 * cornerC] - ax,
-      vz = points[2 * cornerC + 1] - az,
-      area = ux * vz - uz * vx,
-      s = ((x - ax) * vz - (z - az) * vx) / area,
-      t = ((z - az) * ux - (x - ax) * uz) / area,
-      inside = Math.min(s, t, 1 - s - t);
-    if (inside <= best) return;
-    best = inside;
-    found = height[cornerA] + (height[cornerB] - height[cornerA]) * s + (height[cornerC] - height[cornerA]) * t;
-  });
-  return found;
 }
 
 /**

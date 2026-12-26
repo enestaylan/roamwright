@@ -1,6 +1,15 @@
 /**
  * The windows of a town of today: every pane shows a furnished room that has no geometry, with curtains or blinds of its own, and
  * mirrors the sky over the houses opposite. By night some are alight. The panes come from `CityFaces` with a `ROOM` for a surface.
+ *
+ * ```js
+ * const glassUniforms = cityGlassUniforms(cityUniforms(), texture), // the sky the panes mirror
+ *   windows = createCityGlass(glassUniforms);
+ * glassUniforms.uAwake.value = awakeAt(21.5); // how many rooms are alight at half past nine
+ * ```
+ *
+ * @level part
+ * @need windows with a furnished room behind each, for a town of today
  * @module
  */
 

@@ -11,6 +11,8 @@
  * ```
  *
  * On the page `createStreetPeople` (rendering/towns/street-people.js) asks for them.
+ *
+ * @level whole
  * @module
  */
 

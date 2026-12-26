@@ -3,6 +3,8 @@
  * pool finds the low places first, so its edge runs ahead along the joints of a paving and leaves the raised stones as islands
  * till it is deep enough; its rim stands up round and catches the light. The drops swell where they gather, let go, and fall as
  * slowly as they are told to; each sends a ring over the pool.
+ *
+ * @level part
  * @module
  */
 import * as THREE from 'three';

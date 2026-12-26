@@ -1,6 +1,8 @@
 /**
  * What the plans of the clawed beasts share (feline-anatomy.js, ursine-anatomy.js, murine-anatomy.js): their paws, the line of a tail, the
  * places a crowd of joints hangs from, and how fine the net over a body must be where its eyes, its nose and its toes are.
+ *
+ * @level part
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';

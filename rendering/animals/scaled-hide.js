@@ -3,6 +3,8 @@
  * and of its own shade, larger along the body than across it. They are cut in the body as it stands at rest, so a neck that
  * bends or a leg that folds carries its scales with it. An old carcass shows its ribs under them. One material draws both hide
  * and bare skin: a skin has its scales shallow and small. Units are metres.
+ *
+ * @level matter
  * @module
  */
 import * as THREE from 'three';

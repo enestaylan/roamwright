@@ -3,6 +3,8 @@
  * barrel hung between its limbs, the bones that show at the hips and the tail, the flank's hollow, the neck with its dewlap, the udder, a
  * camel's hump, a sheep's fleece. In withers heights, hooves at y = 0 and nose to +z. The limbs are in cattle-limbs.js and the head in
  * cattle-skull.js.
+ *
+ * @level part
  * @module
  */
 

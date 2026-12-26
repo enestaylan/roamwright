@@ -1,5 +1,7 @@
 /**
  * Hats, packs and swords that are not part of a figure's skin and follow one of its bones.
+ *
+ * @level part
  * @module
  */
 

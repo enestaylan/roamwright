@@ -1,6 +1,8 @@
 /**
  * Where the stones lie that fell from a steep face: found from the ground alone, gathered at the foot of the face and sorted as a
  * slope sorts them. Pure arithmetic, for the page or a worker.
+ *
+ * @level part
  * @module
  */
 

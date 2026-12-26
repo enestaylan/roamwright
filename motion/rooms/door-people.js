@@ -2,6 +2,8 @@
  * The people of a world as its doors know them: who is in the room and where their walk takes them (`createDoorBodies`), for the
  * doors' swing (`door-swing.js`), and the hand a person lays on the leaf that opens for them (`createDoorHands`). Neither makes
  * anything in a frame once each person has been met.
+ *
+ * @level place
  * @module
  */
 import * as THREE from 'three';

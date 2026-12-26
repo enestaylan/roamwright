@@ -7,7 +7,7 @@
  * @module
  */
 import { Vector3 } from 'three';
-import { addStillPool } from './ruins-fittings.js';
+import { addStillPool } from '../water/still-pool.js';
 import { createFallingWaterSheets } from '../water/falling-water.js';
 
 const CLOSE = 0.02; // metres the basin's water goes in under its kerb
@@ -39,9 +39,15 @@ export function fountainFalls(waters) {
  * Lays the water of a fountain and lets it fall.
  *
  * @example
+ * import { createHouseKit, createUnitShapes } from 'roamwright';
+ * import { fountainTiers, gardenBasin } from 'roamwright/geometry/towns/terrace-parts.js';
+ * import { createFountainWater } from 'roamwright/rendering/towns/fountain-water.js';
+ *
+ * const houses = createHouseKit({ shapes: createUnitShapes() }),
+ *   into = houses.site(houses.kitNew(), { seed: 3 });
  * const { water } = gardenBasin(into, { wide: 6 }),
  *   { bowls } = fountainTiers(into);
- * const fountain = createFountainWater(scene, { basin: water, bowls, material: pondWater });
+ * const fountain = createFountainWater(scene, { basin: water, bowls }); // `material`: the world's own water
  * // each frame
  * fountain.setTime(seconds);
  *

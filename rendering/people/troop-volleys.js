@@ -2,6 +2,8 @@
  * Instanced arrow/javelin volley pool bound to `createVolleyState`, warming its shader
  * asynchronously before drawing and firing optional impact-dust and launch-foley callbacks
  * with zero per-frame allocations.
+ *
+ * @level place
  * @module
  */
 

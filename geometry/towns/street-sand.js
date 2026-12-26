@@ -5,6 +5,8 @@
  * The atlas from `paintTown` keeps R + G = 255 everywhere inside the walls (paving and beaten earth share each texel).
  * `sandStreets` lowers both together by the sand's depth s, so the shortfall `1 - R - G` reads back as s in a ground shader
  * and a town without sand reads 0 and draws as before. No new texture, channel or program is needed.
+ *
+ * @level place
  * @module
  */
 

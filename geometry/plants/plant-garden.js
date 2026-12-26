@@ -2,6 +2,8 @@
  * The plants of a planned town's gardens: the blossom that opens over a bush, and the list a builder on a worker gathers them in,
  * by name and by place. They are grown by the growers every plant is (`geometry/plants/plant-models.js`) and stood by
  * `rendering/plants/plant-beds.js`. Worker-safe.
+ *
+ * @level whole
  * @module
  */
 

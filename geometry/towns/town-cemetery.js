@@ -3,6 +3,8 @@
  * rows of stone-kerbed graves (some wind-scoured open with exposed skeletons, others under intact
  * or broken slabs with standing, leaning or fallen headstones), house tombs along the back side,
  * scattered bones between rows, and wind-driven sand banked against the walls. Worker-safe.
+ *
+ * @level place
  * @module
  */
 import { dim } from '../../math/numbers/color.js';

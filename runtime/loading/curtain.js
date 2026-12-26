@@ -1,5 +1,7 @@
 /**
  * The dark drawn over the page while the visitor is moved: faded in and out, or cut to at once.
+ *
+ * @level world
  * @module
  */
 

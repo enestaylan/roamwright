@@ -1,6 +1,15 @@
 /**
  * The trees in the pavements of a town of today: slender, pruned high over the walk, with mottled bark, grown by the kit's own rule
  * (`geometry/plants/tree-grow.js`).
+ *
+ * ```js
+ * const { fittings } = planQuarter({ seed: 7 }),
+ *   trees = createStreetTrees({ trees: fittings.trees, group: scene, uniforms: cityUniforms(), seed: 7 });
+ * trees.update(camera.position); // each frame
+ * ```
+ *
+ * @level place
+ * @need the trees along the pavements of a town of today
  * @module
  */
 

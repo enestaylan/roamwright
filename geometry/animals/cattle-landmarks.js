@@ -1,6 +1,8 @@
 /**
  * Where the joints, the poll and the tail of a build of cattle are, and the frame its head hangs in (geometry/animals/cattle-breeds.js, cattle-kinds.js).
  * In withers heights, hooves at y = 0, nose to +z.
+ *
+ * @level part
  * @module
  */
 

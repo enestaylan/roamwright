@@ -1,6 +1,8 @@
 /**
  * The mesh a detailed one casts its shade with: a coarser run of corners over the same points. A shadow map's texel is centimetres
  * broad, so a face's folds and lashes cost it a great deal and show nowhere.
+ *
+ * @level matter
  * @module
  */
 
