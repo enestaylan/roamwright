@@ -4,6 +4,14 @@
  * pass is skipped and costs nothing. The picture is gathered at half size, each pixel from a disk of samples as wide as its circle of
  * confusion, each sample counting only as far as its own circle reaches this pixel (so a sharp subject does not smear over the blurred
  * ground behind it); the final pass mixes that in by the circle.
+ *
+ * ```js
+ * const lens = createDepthOfField();
+ * lens.focusOn(4.5); // metres, each frame the shot asks for it
+ * ```
+ *
+ * @level part
+ * @need a lens that is sharp on one face and soft behind it
  * @module
  */
 

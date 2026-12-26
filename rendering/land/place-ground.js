@@ -5,6 +5,7 @@
  */
 
 import * as THREE from 'three';
+import { groundBatches } from '../batches/ground-batch.js';
 import { terrainChunks } from '../../geometry/land/terrain-chunks.js';
 import { overFrames } from '../../runtime/frames/in-steps.js';
 import { createOpenGroundMaterial } from './open-ground.js';
@@ -95,11 +96,7 @@ export function drawPlaceGround(
   const { area, heightAt } = place,
     updateChunks = terrainChunks(parent, place.sheet, ground, {
       camera,
-      createBatch: material => {
-        const batch = new PieceBatch(material);
-        batch.castShadow = batch.receiveShadow = true;
-        return batch;
-      },
+      createBatch: groundBatches(PieceBatch),
       distances,
       held: [...heldUnder(place.rivers, place.sheet.spacing)],
       initialPosition: from.position,

@@ -1,6 +1,13 @@
 /**
  * The sounds of a fall through the air, methods of a soundscape as those of sound-voices.js are: the air that rushes past a
  * body, and the cry of somebody who falls awake. Both grow with the speed of the fall and stop short as it ends.
+ *
+ * ```js
+ * const gain = rushOfAir(22); // at twenty-two metres a second
+ * ```
+ *
+ * @level matter
+ * @need the air rushing past somebody who falls
  * @module
  */
 

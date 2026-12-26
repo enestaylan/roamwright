@@ -1,5 +1,12 @@
 /**
  * Parts a farmed land into parcels, as people have parted it over a long time, and says what each is put to.
+ *
+ * ```js
+ * const survey = createFieldSurvey({ noise: createNoise(7).vnoise, height: () => 15 });
+ * ```
+ *
+ * @level part
+ * @need farmland parted into fields, each put to its use, with its yards and tracks
  * @module
  */
 

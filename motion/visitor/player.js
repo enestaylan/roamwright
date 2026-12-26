@@ -1,5 +1,18 @@
 /**
  * First-person walking and flight over terrain, water and raised surfaces.
+ *
+ * ```js
+ * const spaces = createSpaces(
+ *     { id: 'meadow', bound: 500, waterLevel: -10 },
+ *     { deckCellSize: 24, colliderCellSize: 16, maxRadius: 1 },
+ *   ),
+ *   player = createPlayer(spaces);
+ * player.input.forward = 1;
+ * player.update(1 / 60);
+ * ```
+ *
+ * @level world
+ * @need a visitor who walks, swims, climbs steps and flies
  * @module
  */
 

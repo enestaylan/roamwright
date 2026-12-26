@@ -3,6 +3,18 @@
  * leaving for another land loads the page afresh, and a note kept for the next page says which land to raise, what to do on
  * arriving, and what the visitor brings with them. The note stays until the visitor has arrived: a page that the browser loads
  * again meanwhile (a phone short of memory, a picture the graphics card dropped) goes on to the same place.
+ *
+ * ```js
+ * const crossing = createCrossing({
+ *   key: 'crossing',
+ *   carry: () => ({ seen: 3 }),
+ *   whereabouts: () => ({ land: 'coast' }),
+ *   open: land => location.assign(`/${land}/`),
+ * });
+ * ```
+ *
+ * @level page
+ * @need going from one land to another, each a page of its own
  * @module
  */
 

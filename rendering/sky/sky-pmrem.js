@@ -3,6 +3,13 @@
  * Allocates one persistent cube PMREM render target at boot so `scene.environment` is bound once
  * (zero shader recompiles) and updates in place every few simulated minutes or smoothly across
  * scripted `hour` glides (zero pops and zero runtime render-target allocations).
+ *
+ * ```js
+ * const light = createSkyPMREM({ renderer, skyMaterial, dome });
+ * ```
+ *
+ * @level world
+ * @need the light of the sky on everything, without a stall as the hours pass
  * @module
  */
 

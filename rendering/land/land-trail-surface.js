@@ -1,5 +1,12 @@
 /**
  * Dry stream beds and the trails herds tread, drawn on the ground's material from a small baked map.
+ *
+ * ```js
+ * const marks = createTrailMarks({ bounds: { x0: 0, z0: 0, x1: 600, z1: 400 } });
+ * ```
+ *
+ * @level part
+ * @need herd trails and dry stream beds drawn on a ground finer than its mesh
  * @module
  */
 

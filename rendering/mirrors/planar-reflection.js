@@ -1,6 +1,13 @@
 /**
  * Screen-budgeted planar water reflection pass with multi-body ownership, terrain line-of-sight
  * checks, hysteresis, scene cut locking and mist-floor hooks.
+ *
+ * ```js
+ * const mirror = createPlanarReflection({ renderer, scene, camera, now: () => ({ space: 'world', enabled: true, frame: 0 }) });
+ * ```
+ *
+ * @level world
+ * @need water that mirrors what stands about it
  * @module
  */
 

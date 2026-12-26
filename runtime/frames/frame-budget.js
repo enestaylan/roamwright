@@ -1,6 +1,13 @@
 /**
  * Shares what a frame has to spare among jobs that would rather be done now than later: uploads, small builds, detail near the eye.
  * Each asks before it runs, and is refused when the frame is full.
+ *
+ * ```js
+ * const budget = createFrameBudget();
+ * ```
+ *
+ * @level matter
+ * @need small jobs done in what a frame has to spare
  * @module
  */
 

@@ -1,6 +1,15 @@
 /**
  * Where the voices of a country come from: herds in their pens, a farm's dog and cock. Each place is put down once, as its beasts are, and
  * calls now and then while the listener is near, so that a low is heard from the herd that stands there and not from an empty field.
+ *
+ * ```js
+ * const places = createCallPlaces();
+ * places.add('meadow', 40, 12, 'low');
+ * places.pick('meadow', 0, 0, Math.random); // the place that calls now
+ * ```
+ *
+ * @level part
+ * @need a cow heard from the herd that stands there
  * @module
  */
 
@@ -35,3 +44,16 @@ export function createCallPlaces({ reach = 150 } = {}) {
     },
   };
 }
+
+/** The hours at which the day breaks, as shares of a day: a cock is loudest then. */
+export const DAYBREAK = Object.freeze({ from: 0.21, to: 0.31 });
+
+/**
+ * How readily a beast calls at this hour.
+ * @param {{ day: number, night: number, dawn: number }} voice Its share of the calls by day, by night and as the day breaks.
+ * @param {{ time: number, day: number }} hour The time, 0 to 1 from midnight on, and how much of a day it is, 0 to 1.
+ * @param {typeof DAYBREAK} [daybreak=DAYBREAK] When the day breaks.
+ * @returns {number} Its share now.
+ */
+export const callShare = (voice, { time, day }, { from, to } = DAYBREAK) =>
+  time > from && time < to ? voice.dawn : voice.night + (voice.day - voice.night) * day;

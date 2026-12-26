@@ -2,7 +2,7 @@
  * A ship's timber as one ready material: the look of timber-surface.js on its own grain sheet, for a world that builds its ships with the
  * ship kit and has no materials of its own to fit it into.
  *
- * @level matter
+ * @level part
  * @need wood that takes the light and shows its grain
  * @module
  */

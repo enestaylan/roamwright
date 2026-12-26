@@ -3,6 +3,22 @@
  * grounds its scenes are played on, roads, the channels of streams, farmland, water, the land's own edge). What wears or
  * roughens the ground reads it: erosion (`erosion.js`) and the relief near the eye (`land-near-relief.js`) each touch
  * only what it leaves wild, each with its own reach.
+ *
+ * ```js
+ * const stride = 65,
+ *   far = new Float32Array(stride * stride).fill(400),
+ *   wild = wildness({
+ *     grid: { x0: 0, z0: 0, spacing: 10, stride, rows: stride },
+ *     ...{ heights: new Float32Array(stride * stride).fill(20), waterLevel: 0, roadDistance: far, riverDistance: far },
+ *     ...{
+ *       clear: { places: 40, sites: 20 },
+ *       reach: { above: [1, 6], road: [8, 60], river: [6, 40], place: [20, 90], site: [10, 50], edge: [0, 40] },
+ *     },
+ *   });
+ * ```
+ *
+ * @level part
+ * @need how far each place lies from what people built, for what wears or roughens the ground
  * @module
  */
 
