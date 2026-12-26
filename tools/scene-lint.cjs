@@ -84,13 +84,13 @@ const DEFAULT_VERBS = Object.freeze({
   rideTag: 'ride',
   fall: 'fall', // [t, 'fall', who, start, { to, outcome, ... }]
   act: 'act',
-  handReach: { give: 1.3, take: 1.3, punch: 2.6, stay: 1.2 },
+  handReach: { give: 1.3, take: 1.3, punch: 2.6, shieldDrive: 1.65, leftPalm: 1.55, stay: 1.2 },
   prop: 'prop',
   propHand: 'hand',
   propMove: 'to',
   propLay: 'lay',
   propHide: 'hide',
-  propDrop: ['hide', 'lay', 'throw', 'to', 'show'],
+  propDrop: ['hide', 'lay', 'throw', 'roll', 'to', 'show'],
   strike: ['attack', 'spring', 'duel'],
   // [t, 'burst', kind, where, count, size, speed]
   burst: 'burst',
