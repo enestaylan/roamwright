@@ -3,7 +3,7 @@ import test from 'node:test';
 import * as THREE from 'three';
 import { GB } from '../geometry/builder/builder.js';
 import { drawStonesWith, partStones } from '../geometry/stones/loose-stones.js';
-import { KIT_KEYS } from '../geometry/towns/house-kit-frame.js';
+import { KIT_KEYS } from '../geometry/builder/house-kit-palette.js';
 import { TRS } from '../geometry/builder/primitives.js';
 import { MASS_KIND, enterStone, looseStones, stonesNoted } from '../geometry/stones/stone-family.js';
 import { settleStonesUnder } from '../geometry/stones/stone-rest.js';

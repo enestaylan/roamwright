@@ -10,7 +10,7 @@ import { pending } from '../../runtime/workers/figure-orders.js';
 import { createBodySpacing } from '../crowds/body-spacing.js';
 import { createCastKinds } from '../bodies/cast-kinds.js';
 import { createPoseSpare } from './cast-pose-spare.js';
-import { COUPLINGS } from '../people/figure-couplings.js';
+import { shadeUnder } from './cast-shade.js';
 import { createHeadlessStage } from './cast-stage-headless.js';
 import { createLimbEase } from '../bodies/limb-ease.js';
 import {
@@ -362,33 +362,6 @@ export function createCastManager({
     }
   }
 
-  function emitContactShadow(a, squared) {
-    const { footShade } = castKind(a.kind);
-    if (!onFootShade || a.home?.on || (a.link && !COUPLINGS[a.link.kind].standing) || footShade === 'none') return;
-    const sy = a.group.scale.y;
-    if (a.mount) {
-      const hx = Math.sin(a.yaw) * 0.52,
-        hz = Math.cos(a.yaw) * 0.52;
-      onFootShade(a.x + hx, a.y, a.z + hz, 1.35, squared, 0.92);
-      onFootShade(a.x - hx, a.y, a.z - hz, 1.35, squared, 0.92);
-    } else if (a.pose === 'dead' || a.pose === 'lie' || a.pose === 'prone') {
-      const dir = (a.fall || 1) * 0.42 * sy,
-        bx = Math.sin(a.yaw) * dir,
-        bz = Math.cos(a.yaw) * dir;
-      onFootShade(a.x - bx * 0.5, a.y, a.z - bz * 0.5, sy * 1.15, squared, 1.05);
-      onFootShade(a.x - bx * 1.65, a.y, a.z - bz * 1.65, sy * 1.05, squared, 0.95);
-    } else if (footShade === 'wide') {
-      onFootShade(a.x, a.y, a.z, sy * 1.45, squared, 0.95);
-    } else {
-      onFootShade(a.x, a.y, a.z, sy * (a.pose === 'sit' || a.pose === 'sittalk' ? 1.18 : 1), squared);
-    }
-    const extraMount = a.loose || a.beside;
-    if (extraMount?.H?.mesh?.parent) {
-      const mp = extraMount.H.mesh.position;
-      onFootShade(mp.x, mp.y, mp.z, 1.55, squared, 0.9);
-    }
-  }
-
   function updateActors(dt, unseen = false) {
     const t = getElapsed(),
       lens = getDetailLens(),
@@ -437,7 +410,7 @@ export function createCastManager({
         if (a.stilled) (still.hide ?? still.wake)(a); // and out of sight
         continue;
       }
-      emitContactShadow(a, squared);
+      if (onFootShade) shadeUnder(a, squared, castKind(a.kind).footShade, onFootShade);
       const casts = distance <= castLimit * scale;
       if (a.castsShadow !== casts) castFrom(a, casts);
       if (capped && a.lo && !a.inScene) seenAt.push(distance);

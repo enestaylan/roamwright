@@ -6,6 +6,12 @@
  * format-matched offscreen target), and shadow-caster activation across frames so showing a
  * complex object or streamed region does not stall a frame.
  *
+ * ```js
+ * const preShow = createPreShow({ renderer, scene, camera });
+ * ```
+ *
+ * @level part
+ * @need a house raised while somebody walks by, with no frame lost to it
  * @module
  */
 
@@ -27,8 +33,6 @@ import {
   textureHasData,
 } from './pre-show-collect.js';
 import { nextFrame } from '../../runtime/frames/frame-yield.js';
-
-export { collectSubtreeTextures, geometryByteSize, textureByteSize };
 
 const DEFAULT_BYTES_PER_FRAME = 4e6;
 const DEFAULT_MESHES_PER_FRAME = 2;

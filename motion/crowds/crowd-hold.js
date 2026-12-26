@@ -7,9 +7,6 @@
 
 import { lerp } from '../../math/numbers/scalar.js';
 
-/** It stands in `geometry/bodies/figure-bones.js` now; the names stay here for release 0.487.0 alone. */
-export { BEARER_POLE } from '../../geometry/bodies/figure-bones.js';
-
 // Right arm Euler angles (radians) holding a pole upright before the right chest.
 const HOLD_ARM = [0.25, 0.2];
 const HOLD_FORE = -2.1;

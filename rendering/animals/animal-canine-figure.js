@@ -6,14 +6,14 @@
 
 import * as THREE from 'three';
 import { SHAPES } from '../../geometry/animals/animal-shapes.js';
-import { geometryOf } from '../../geometry/builder/builder.js';
+import { geometryOf } from '../../geometry/meshes/geometry-view.js';
 import { NO_ANIMAL_OPTIONS } from '../../geometry/animals/animal-options.js';
 import { canineBodies, canineRig } from '../../geometry/animals/canine-body.js';
 import { canineEyeLost } from '../../geometry/animals/canine-face.js';
-import { BONE, bindRig } from '../../motion/animals/quadruped.js';
+import { BONE, bindRig } from '../../motion/animals/quadruped-rig.js';
 
 // ════════════════════════════════════════════════════════════════════════
-//  A canine, built on the four-legged skeleton (motion/animals/quadruped.js): a wolf, a herding dog, a lapdog, a cur, a cat, a bear,
+//  A canine, built on the four-legged skeleton (motion/animals/quadruped-rig.js): a wolf, a herding dog, a lapdog, a cur, a cat, a bear,
 //  each from its breed's numbers (geometry/animals/animal-canine-breeds.js). Its body is built in geometry/animals/canine-body.js (on a
 //  pool's workers where it can be); here it is put together on its skeleton.
 // ════════════════════════════════════════════════════════════════════════

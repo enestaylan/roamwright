@@ -5,6 +5,7 @@
  * @module
  */
 import { horseWork } from './animal-horse-body.js';
+import { HOOFED } from './breed-families.js';
 import { cattleSkinsWork } from './cattle-body.js';
 
 /** How finely the near and the far skin of a horse or an ox are made. */
@@ -12,7 +13,8 @@ export const BREED_DETAIL = Object.freeze([2, 0]);
 /** The colour of a saddle cloth that is not told, sRGB hex. */
 export const PLAIN_CLOTH = 0x6a2a26;
 
-export { HOOFED as BREEDS } from './breed-families.js';
+/** The family's kinds, as every family gives them to `creature-families.js`. */
+export const BREEDS = HOOFED;
 
 const SKINS = {
   *horse({ numbers, coat, tack, options }) {

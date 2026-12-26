@@ -18,27 +18,18 @@ import { addRoundTower, CITY_WALL } from './fort-parts.js';
 import { enclosureSide } from './fort-enclosure.js';
 import { wallFace } from './fort-wall-face.js';
 import { createGreatWalls } from './fort-great-walls.js';
-
-export { CITY_WALL };
+import { COURT_T, PARAPET_T, COURT_WALK, PLINTH, courtRun } from './court-walls.js';
 
 const { height: WALL_H, thickness: WALL_T, tower: TOWER, gate: GATE, gateHead: GATE_HEAD } = CITY_WALL;
-const { courtThickness: COURT_T, parapetThickness: PARAPET_T } = CITY_WALL;
+
 const GATE_SPRING = 3.4, // arch spring height above ground on a round-towered wall, metres
   GATE_POINT = 0.3; // pointed arch crown lift ratio
 const GATE_LIT = { out: 1.8, side: 1.2, down: 3.6, clear: 4.2 }; // gate brazier & lantern offsets in metres
 const COURT_LIT = { side: 1.6, out: 2.2, lamp: 3.3 };
 const TOWER_FLOOR = { round: 0.3, square: 0.5 }; // a tower's top floor over its shaft (a round head's lip, square trim), metres
-const COURT_BAY = 7, // spacing between interior counterforts in metres
-  COURT_WALK = 1.7, // walk depth below parapet top in metres
-  MERLON = 1.3,
-  CRENEL = 0.8,
-  CRENEL_SILL = 0.9,
-  PLINTH = 1.1,
-  COURT_GATE = 3, // half-width of court gateway in metres
-  PIER = 1.5,
-  PUTLOG = 0.16;
-const LIFTS = [0, 0.38, 0.72], // masonry lift boundaries as shares of height between plinth and walk
-  SOOT = [0.05, 0.045, 0.04];
+
+const COURT_GATE = 3, // half-width of court gateway in metres
+  PIER = 1.5;
 
 /**
  * Creates a town-frame fortification kit bound to a world's ground sampler, collision hooks, unit shapes, and house-kit
@@ -64,6 +55,7 @@ const LIFTS = [0, 0.38, 0.72], // masonry lift boundaries as shares of height be
  *   courtWall: (K: object, u: number, v: number, w: number, d: number, h: number, col: number[], deep?: number, gateSide?: number) => void,
  *   quayGate: (K: object, u: number, v: number, y: number) => void,
  *   curtain: (K: object, u0: number, v0: number, u1: number, v1: number, col: number[]) => void,
+ *   gateHead: (K: object, u: number, v: number, col: number[]) => void,
  *   roundTower: (K: object, u: number, v: number, col: number[], h: number, size: number, deep: number) => void,
  *   tower: (K: object, u: number, v: number, col: number[], h?: number, size?: number, deep?: number) => void,
  *   ownGateMouth: (plan: object) => { open: number, front: number, head: number },
@@ -180,6 +172,12 @@ export function createCityFortification(options = {}) {
     return y + height + TOWER_FLOOR.square;
   }
 
+  // the wall over a passage between two towers with a flat head, its lintel a lighter band; the wall runs along v
+  function gateHead(K, u, v, col) {
+    const y = K.Y(u, v);
+    K.stone.box(u, y + GATE_HEAD, -v, CITY_WALL.gatehouseThickness, WALL_H - 2.4, GATE + 0.6, dim(col, 0.9));
+    K.stone.box(u, y + 5.2, -v, WALL_T + 1, 0.5, GATE + 0.2, dim(col, 1.08));
+  }
   function gateArch(K, u, v, y, ang, col) {
     const c = Math.cos(ang);
     const s = Math.sin(ang);
@@ -315,65 +313,6 @@ export function createCityFortification(options = {}) {
     for (const [a, b, side, at] of sides) wallSide(kit, a, b, col, gate(side, at));
   }
 
-  function courtRun(kit, a, b, top, foot, col, from, to, seed) {
-    const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
-    const d = [(b[0] - a[0]) / len, (b[1] - a[1]) / len];
-    const n = [d[1], -d[0]];
-    const ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
-    const at = (s, o) => [a[0] + d[0] * s + n[0] * o, a[1] + d[1] * s + n[1] * o];
-    const box = (s, o, y, sx, sy, sz, c) => {
-      const [u, v] = at(s, o);
-      kit.stone.box(u, y, -v, sx, sy, sz, c, ang);
-    };
-    const walk = top - COURT_WALK;
-    const face = COURT_T / 2;
-    const edge = face - PARAPET_T / 2;
-    const bays = Math.max(1, Math.round((to - from) / COURT_BAY));
-    const step = (to - from) / bays;
-    const merlons = Math.max(1, Math.round(step / (MERLON + CRENEL)));
-    for (let i = 0; i < bays; i++) {
-      const pieceStart = from + i * step;
-      const pieceMiddle = pieceStart + step / 2;
-      const pieceLength = step + 0.02;
-      const k = (i * 7 + seed * 3) % 5;
-      const tone = dim(col, 0.9 + 0.035 * k);
-      const sampleGround = o => Math.min(Math.max(kit.Y(...at(pieceMiddle, o)), foot), walk - 3);
-      const gOut = sampleGround(face + 1.2);
-      const gIn = sampleGround(-face - 1.2);
-      const base = Math.max(gOut, gIn) + PLINTH;
-      // Stepped plinth following ground height on each face
-      for (const [o, g] of [
-        [face, gOut],
-        [-face, gIn],
-      ]) {
-        box(pieceMiddle, o, foot, pieceLength, g + PLINTH - foot, 0.8, dim(col, 0.8));
-        box(pieceMiddle, o, g + PLINTH, pieceLength, 0.22, 0.42, dim(col, 0.86));
-      }
-      // Wall built in masonry lifts with putlog scaffolding holes along each lift seam
-      LIFTS.forEach((share, j) => {
-        const y0 = j ? base + (walk - base) * share : foot;
-        const y1 = j + 1 < LIFTS.length ? base + (walk - base) * LIFTS[j + 1] : walk;
-        if (y1 <= y0) return;
-        box(pieceMiddle, 0, y0, pieceLength, y1 - y0, COURT_T, dim(tone, 0.93 + 0.07 * ((k + j * 3) % 3)));
-        if (j)
-          for (const p of [-0.26, 0.26])
-            for (const o of [-face, face]) box(pieceMiddle + p * step, o, y0 + 0.35, PUTLOG, PUTLOG, 0.04, SOOT);
-      });
-      box(pieceMiddle, 0, walk - 0.26, pieceLength, 0.26, COURT_T + 0.24, dim(col, 1.05)); // string course under wall-walk
-      box(pieceMiddle, edge, walk, pieceLength, COURT_WALK - CRENEL_SILL, PARAPET_T, tone);
-      box(pieceMiddle, edge, top - CRENEL_SILL, pieceLength, 0.08, PARAPET_T + 0.08, dim(col, 1.08));
-      for (let q = 0; q < merlons; q++) {
-        const sm = pieceStart + ((q + 0.5) * step) / merlons;
-        box(sm, edge, top - CRENEL_SILL, MERLON, CRENEL_SILL - 0.1, PARAPET_T, tone);
-        box(sm, edge, top - 0.1, MERLON + 0.1, 0.12, PARAPET_T + 0.1, dim(col, 1.08));
-      }
-      if (i + 1 < bays) {
-        box(pieceStart + step, -face - 0.45, foot, 1.1, walk - 0.3 - foot, 0.9, dim(tone, 0.95));
-        box(pieceStart + step, -face - 0.45, walk - 0.3, 1.25, 0.3, 1.05, dim(col, 1.04));
-      }
-    }
-  }
-
   function courtGate(kit, a, b, top, foot, col) {
     const ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
     const u = (a[0] + b[0]) / 2;
@@ -449,7 +388,7 @@ export function createCityFortification(options = {}) {
           ]
         : [[corner, len - corner]];
       for (const [s0, s1] of parts) {
-        courtRun(kit, start, end, top, foot, col, s0, s1, side);
+        courtRun(kit, { a: start, b: end, top, foot, col, from: s0, to: s1, seed: side });
         wallSolid(kit, ...along((s0 + s1) / 2), (s1 - s0) / 2 + 0.7, COURT_T / 2, ang);
       }
       if (gate) {
@@ -502,5 +441,5 @@ export function createCityFortification(options = {}) {
     kit.doors.push({ lamps: [[u, v, spring + radius - GATE_LIT.down, GATE_LIT.down, 0]], fires: [] });
   }
 
-  return { cityKit, cityWalls, courtWall, quayGate, curtain, roundTower, tower, ownGateMouth, noteGate };
+  return { cityKit, cityWalls, courtWall, quayGate, curtain, gateHead, roundTower, tower, ownGateMouth, noteGate };
 }

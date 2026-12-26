@@ -21,7 +21,7 @@ import { createKitFrame } from '../geometry/towns/house-kit-frame.js';
 import { fitKitFarForm } from '../geometry/builder/far-forms.js';
 import { isCoat } from '../geometry/animals/coat-tags.js';
 import { stillHorses, stillHorsesWork } from '../rendering/animals/animal-horse-still.js';
-import { LEGS } from '../motion/animals/quadruped.js';
+import { LEGS } from '../motion/animals/quadruped-rig.js';
 import { atOnce } from '../runtime/frames/in-steps.js';
 import { createKindList, defineKind } from '../runtime/kinds/kinds.js';
 import { maxOf, assertSkin, assertGeometry, pose } from './skin-checks.js';

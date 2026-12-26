@@ -15,7 +15,7 @@ import { wayOn } from './head-frame.js';
 import { EYE } from './horse-landmarks.js';
 import { muzzle } from './animal-horse-muzzle.js';
 import { veins, whiskers } from './animal-horse-skin-lines.js';
-import { BONE } from '../../motion/animals/quadruped.js';
+import { BONE } from '../../motion/animals/quadruped-rig.js';
 
 const SEGMENTS = [6, 12, 20],
   EAR_LAY = 2.2, // its hair lies from the root to the tip

@@ -1,6 +1,17 @@
 /**
  * The levels a crowd draws its people at: the handover distances between the near, medium and light rigged forms and the
  * shared walker beyond, widened by a zoomed camera's magnification (capped for the nearer forms).
+ *
+ * ```js
+ * import * as THREE from 'three';
+ * import { crowdLens, crowdLevel } from 'roamwright/rendering/people/crowd-levels.js';
+ *
+ * const lens = crowdLens(new THREE.PerspectiveCamera(50)),
+ *   level = crowdLevel(12 ** 2, 0, lens); // 12 m away: 3 is the finest, 0 the far form
+ * ```
+ *
+ * @level matter
+ * @need how finely somebody is drawn at a distance, as a crowd does it
  * @module
  */
 

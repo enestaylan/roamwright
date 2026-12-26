@@ -2,13 +2,14 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
 import { createFigureBuilder } from '../geometry/people/figure-body.js';
-import { geometryOf } from '../geometry/builder/builder.js';
+import { geometryOf } from '../geometry/meshes/geometry-view.js';
 import { CROWD_CHEST } from '../geometry/people/crowd-weld.js';
 import { CrowdFigure } from '../motion/crowds/crowd-figure.js';
 import { createCrowdPoser, crowdMotion } from '../motion/crowds/crowd-pose.js';
 import { HIPS, SHANK, THIGH } from '../geometry/bodies/figure-bones.js';
 import { createKindList, defineKind } from '../runtime/kinds/kinds.js';
-import { CROWD_POSE_WIDTH, crowdRig } from '../rendering/people/crowd-rig.js';
+import { CROWD_POSE_WIDTH } from '../geometry/people/crowd-own.js';
+import { crowdRig } from '../rendering/people/crowd-rig.js';
 import { createFigureAssembler } from '../rendering/people/figure-skeleton.js';
 
 const { buildBody } = createFigureBuilder();

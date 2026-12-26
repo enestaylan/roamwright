@@ -1,5 +1,12 @@
 /**
  * Remembers which preset a visitor chose, or was found to suit the device, from one visit to the next.
+ *
+ * ```js
+ * const store = createQualityStore('meadow');
+ * ```
+ *
+ * @level matter
+ * @need a visitor's choice of quality, kept for the next visit
  * @module
  */
 

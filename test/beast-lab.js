@@ -1,7 +1,8 @@
 // Reads the joints and the feet of a posed four-legged animal over its stride, as a gait laboratory does: for the tests that hold every kind to
 // measured gaits, and by hand (node test/beast-lab.js [kind ...]) to see the numbers.
 import { BufferGeometry, Group, SkinnedMesh, Vector3 } from 'three';
-import { HABITS, horseLandmarks, jointsAt } from '../geometry/animals/animal-horse-body.js';
+import { HABITS, jointsAt } from '../geometry/animals/animal-horse-body.js';
+import { horseLandmarks } from '../geometry/animals/horse-landmarks.js';
 import { WITHERS, horseBuild } from '../geometry/animals/horse-breeds.js';
 import { canineRig } from '../geometry/animals/canine-body.js';
 import { cattleJoints } from '../geometry/animals/cattle-body.js';
@@ -11,7 +12,7 @@ import { horsePose } from '../motion/animals/animal-bearing.js';
 import { caninePose } from '../motion/animals/animal-canine-bearing.js';
 import { CATTLE_HABITS } from '../motion/animals/cattle-habits.js';
 import { createSway } from '../motion/animals/creature-sway.js';
-import { BONE, LEGS, bindRig, makeRig } from '../motion/animals/quadruped.js';
+import { BONE, LEGS, bindRig, makeRig } from '../motion/animals/quadruped-rig.js';
 import { SOLE } from '../motion/animals/quadruped-legs.js';
 
 export const DT = 1 / 120;

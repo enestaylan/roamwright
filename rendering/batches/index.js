@@ -1,7 +1,8 @@
 /** Many things in few draws: detail by distance, cells, pieces and copies of one mesh, trees as pictures: what `roamwright` gives of them. @module */
 
 export { computeInstancedBox, computeInstancedSphere } from './instanced-bounds.js';
-export { TILE_POINTS, TILE_TRIANGLES, tileGeometry, tiledMesh, tileInstances, tileMeshes, tileMeshesPaced } from './frustum-tiles.js';
+export { TILE_POINTS, TILE_TRIANGLES } from '../../geometry/meshes/triangle-tiles.js';
+export { tileGeometry, tiledMesh, tileInstances, tileMeshes, tileMeshesPaced } from './frustum-tiles.js';
 export { scatterInstances, scatterTreeGrove, scatterTrees, scatterTussocks } from './scatter-instances.js';
 export { bakeTreeImpostorRow } from './tree-impostor-row.js';
 export { createTreeImpostorAtlas, treeImpostorAtlasBakedBy, treeImpostorAtlasOfRows } from './tree-impostor-atlas.js';
@@ -27,3 +28,5 @@ export {
   shadeMesh,
 } from './instance-pack.js';
 export { INDEX_BYTES } from './piece-batch-pack.js';
+export { groundBatches } from './ground-batch.js';
+export { raiseNearAndFar } from './near-and-far.js';

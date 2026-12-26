@@ -11,14 +11,14 @@
  * picture.draw(dt);
  * ```
  *
- * @level part
+ * @level world
  * @module
  */
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { choosePostPipeline } from '../../runtime/device/device-quality.js';
 import { createPostProcessing } from '../picture/post.js';
-import { createSunInPicture } from '../sky/sun-in-picture.js';
+import { createFramePicture } from './frame-picture.js';
 
 /** How the finished picture is graded, as `createPostProcessing` takes it: shadows a little blue, lights a little warm. */
 export const WORLD_GRADE = Object.freeze({
@@ -84,9 +84,8 @@ export function createWorldPicture({
   const { env, skyMask } = sky,
     canvasSmooth = !!renderer.getContext().getContextAttributes?.()?.antialias,
     passes = whole ? { wholePasses: true, raySteps: 64 } : light ? LIGHT_PASSES : { occlusionSmallDepth: true };
-  let frame = 0,
-    contact = 1.4,
-    seconds = 0;
+  const page = { frame: 0, elapsed: 0 };
+  let contact = 1.4;
   const pipeline = createPostProcessing({
       ...passes,
       ...more,
@@ -95,7 +94,7 @@ export function createWorldPicture({
       camera,
       fxScene,
       skyMask,
-      getFrame: () => frame,
+      getFrame: () => page.frame,
       createComposer: target => new EffectComposer(renderer, target),
       referenceLogLuminance: DAY_LUMINANCE,
       expectedLogLuminance: () => NIGHT_LUMINANCE + (DAY_LUMINANCE - NIGHT_LUMINANCE) * env.day,
@@ -105,7 +104,10 @@ export function createWorldPicture({
       grade: { ...WORLD_GRADE, ...grade },
     }),
     { post, drawOverlay, drawParticles, postMaterials, setPost, sizePost } = pipeline,
-    aimSun = createSunInPicture(camera),
+    drawFrame = createFramePicture({
+      ...{ renderer, scene, camera, post, page, env, drawParticles, drawOverlay },
+      isExposed: true,
+    }),
     buffer = new THREE.Vector2();
 
   return {
@@ -126,21 +128,10 @@ export function createWorldPicture({
       renderer.getDrawingBufferSize(buffer);
       if (post.composer) sizePost(buffer.x, buffer.y);
     },
-    draw(passed) {
-      frame++;
-      seconds = (seconds + passed) % 60;
-      renderer.info.reset();
-      if (post.on) {
-        const { uniforms } = post.final;
-        aimSun(post, env);
-        uniforms.uTime.value = seconds;
-        if (uniforms.uExposure) uniforms.uExposure.value = renderer.toneMappingExposure;
-        post.composer.render(passed);
-      } else {
-        renderer.render(scene, camera);
-        drawParticles(renderer, null);
-      }
-      drawOverlay();
+    draw(seconds) {
+      page.frame++;
+      page.elapsed += seconds;
+      drawFrame(seconds);
     },
     dispose: () => setPost(false, 0, false),
   };

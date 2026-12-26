@@ -12,6 +12,7 @@
  * colourOpenCountry({ sheet, tones, at: (x, z, out) => Object.assign(out, { wood: 0, lush: 1 }), own: () => 1 }); // a meadow, lush all over
  * ```
  * @level place
+ * @need the lush, the parched and the shaded reaches of open country in the ground's own colours
  * @module
  */
 

@@ -10,6 +10,7 @@ export {
   addWallLantern,
   createLightPoolTexture,
 } from './ruins-fittings.js';
+export { createFountainWater, fountainFalls } from './fountain-water.js';
 export { createAvenueHandover, farRoadPavingMaterial, layPavedRoad, layRoadAvenue } from './paved-road.js';
 export { meshFarmCells, scatterFarmLots } from './farm-cells.js';
 export { createHouseKitMaterials, createHouseKitMeshes } from './house-kit-meshes.js';

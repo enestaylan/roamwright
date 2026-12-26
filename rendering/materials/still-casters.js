@@ -1,5 +1,13 @@
 /**
  * Static shadow-caster layer markers and per-renderer point-shadow cache revision tracking.
+ *
+ * ```js
+ * const table = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial());
+ * stillCastersFor(renderer).markStill(table); // a cached lamp's shadow keeps it
+ * ```
+ *
+ * @level matter
+ * @need a lamp's shadow of what never moves, drawn once
  * @module
  */
 
@@ -81,4 +89,4 @@ const defaultCasters = createStillCasters();
  */
 const { still, isStill, keptAway } = defaultCasters;
 
-export { STILL_LAYER, createStillCasters, isStill, keptAway, placeOf, still, stillCastersFor };
+export { createStillCasters, isStill, keptAway, placeOf, still, stillCastersFor };

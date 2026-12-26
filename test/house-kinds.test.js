@@ -6,7 +6,7 @@ import test from 'node:test';
 import { Group, Matrix4, Vector3 } from 'three';
 import { definePart, inFrame } from '../geometry/builder/assemble.js';
 import { createUnitShapes } from '../geometry/builder/primitives.js';
-import { KIT_KEYS } from '../geometry/towns/house-kit-frame.js';
+import { KIT_KEYS } from '../geometry/builder/house-kit-palette.js';
 import { GeometryBuilder } from '../geometry/builder/builder.js';
 import { buildGroup } from '../geometry/props/thing-group.js';
 import { wallMass } from '../geometry/towns/stonework-parts.js';

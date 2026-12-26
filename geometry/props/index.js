@@ -45,11 +45,8 @@ export {
   FALLEN_FIELD,
   RIB_RACK,
   SEVERED_HEAD,
-  ashBoneMound,
   beastSkull,
-  charredBoneScatter,
   createRemains,
-  emberBoneHeap,
   femur,
   longBone,
   ribRack,
@@ -57,6 +54,7 @@ export {
   skull,
   strewFallen,
 } from './remains.js';
+export { ashBoneMound, charredBoneScatter, emberBoneHeap } from './bone-heaps.js';
 export { buildArrowGeometry, buildKnifeGeometry, buildQuarrelGeometry } from './projectile-shapes.js';
 export { timber } from './timber.js';
 export { buildLogTrack, buildTimberDeck } from './timber-deck.js';

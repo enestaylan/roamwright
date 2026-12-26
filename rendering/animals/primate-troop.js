@@ -4,7 +4,7 @@
  *
  * ```js
  * import { canineWork } from 'roamwright/geometry/animals/canine-body.js';
- * import { geometryOf } from 'roamwright/geometry/builder/builder.js';
+ * import { geometryOf } from 'roamwright/geometry/meshes/geometry-view.js';
  * import { mulberry32 } from 'roamwright/math/numbers/random.js';
  * import { creatureMaterial } from 'roamwright/rendering/animals/creature-material.js';
  * import { createPrimateTroop } from 'roamwright/rendering/animals/primate-troop.js';
@@ -25,7 +25,7 @@ import * as THREE from 'three';
 import { NO_ANIMAL_OPTIONS } from '../../geometry/animals/animal-options.js';
 import { canineRig } from '../../geometry/animals/canine-body.js';
 import { caninePose } from '../../motion/animals/animal-canine-bearing.js';
-import { bindRig } from '../../motion/animals/quadruped.js';
+import { bindRig } from '../../motion/animals/quadruped-rig.js';
 
 const STEP = 0.1, // the longest step of its clock, seconds
   REACH = new THREE.Sphere(new THREE.Vector3(0, 0.8, 0), 1.7), // about one of them at size 1, however it sits

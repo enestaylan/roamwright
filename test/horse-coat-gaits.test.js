@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { coatOf } from '../geometry/animals/animal-horse-coat.js';
 import { Vector3 } from 'three';
-import { BONE } from '../motion/animals/quadruped.js';
+import { BONE } from '../motion/animals/quadruped-rig.js';
 import { rigHorseAtOnce } from '../rendering/animals/animal-horse-figure.js';
 import { horsePose } from '../motion/animals/animal-bearing.js';
 import { createFigureMount, riderLean } from '../motion/people/figure-mount.js';

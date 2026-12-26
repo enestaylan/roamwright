@@ -26,18 +26,7 @@ import {
   paintCumulusSprite,
   paintMountainRange,
   paintSkyGradient,
-  ridgeNoise,
 } from './title-backdrop-sprites.js';
-
-export {
-  DEFAULT_BACKDROP_VEIL,
-  applyBackdropFinish,
-  createCanvasSprite,
-  paintCumulusSprite,
-  paintMountainRange,
-  paintSkyGradient,
-  ridgeNoise,
-};
 
 const CLEAR_MORNING = [
   { kind: 'sky' },

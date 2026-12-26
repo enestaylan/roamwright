@@ -5,13 +5,13 @@
  */
 import { BufferAttribute } from 'three';
 import { sstep } from '../../math/numbers/scalar.js';
-import { LEGS } from './quadruped.js';
+import { LEGS } from './quadruped-rig.js';
 
 const UPPER = 0.6; // of its upper bone, how much counts: that bone's flesh lies on the trunk
 
 /**
  * Gives a skin the attribute `aLeg`: the number of a leg, 0 to 3, and 4 times how far the point goes with it, 0 to 255.
- * @param {import('three').BufferGeometry} skin Bound to a skeleton of motion/animals/quadruped.js.
+ * @param {import('three').BufferGeometry} skin Bound to a skeleton of motion/animals/quadruped-rig.js.
  * @returns {import('three').BufferGeometry} The same.
  */
 export function markLegs(skin) {

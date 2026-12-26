@@ -2,11 +2,12 @@
 
 export { createWorld } from './world.js';
 export { PAGE_PARTS, WORLD_PARTS, WORLD_WORDS } from './world-parts.js';
-export { PAGE_WORDS, PLACE_FIELDS, createWorldPage } from './world-page.js';
+export { PAGE_WORDS, createWorldPage } from './world-page.js';
 export { FILM_WORDS, createWorldFilms } from './world-films.js';
 export { standHomes } from './world-homes.js';
 export { ROAD_FIELDS, createWorldLand } from './world-land.js';
 export { WORLD_CLOTHES, standWorldPeople } from './world-people.js';
+export { createFramePicture } from './frame-picture.js';
 export { createWorldPicture } from './world-picture.js';
 export { PHONE_FRAME, PHONE_LEVELS, PHONE_STEPS, QUALITY_FULLER, QUALITY_LEVELS, createWorldQuality } from './world-quality.js';
 export { createWorldSky } from './world-sky.js';

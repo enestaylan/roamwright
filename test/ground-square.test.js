@@ -2,17 +2,15 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
 import { SRGB2LIN } from '../math/numbers/color.js';
+import { GROUND_GRAIN_METRES, groundSquareArrays, shadeGroundPoints } from '../geometry/land/ground-square-arrays.js';
 import {
-  GROUND_GRAIN_METRES,
   GROUND_SQUARE_SLICES,
   deepenSeaFloor,
   groundGeometryFromArrays,
   groundSkirtGeometry,
   groundSkirtGeometryAsync,
-  groundSquareArrays,
   groundSquareGeometry,
   groundSquareGeometryAsync,
-  shadeGroundPoints,
   vertexNormalsInSlices,
 } from '../geometry/land/ground-square.js';
 

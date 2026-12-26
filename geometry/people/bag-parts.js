@@ -15,7 +15,7 @@
 import { Matrix4, Vector3 } from 'three';
 import { KIND, garmentTag } from '../bodies/garment-tags.js';
 import { definePart, inFrame, jointAt } from '../builder/assemble.js';
-import { C } from '../builder/primitives.js';
+import { colorOf } from '../builder/primitives.js';
 import { loft } from './figure-sculpt.js';
 import { AS_LAID } from './laid-sheet.js';
 import { dim, softBox } from './soft-bag.js';
@@ -49,8 +49,6 @@ const LEATHER = 0x5a4a34,
   // the satchel's rings are laid out with its front along +x
   FRONT_ON = new Matrix4().makeBasis(new Vector3(0, 0, 1), new Vector3(0, 1, 0), new Vector3(-1, 0, 0));
 
-const colourOf = colour => (Array.isArray(colour) ? colour : C(colour));
-
 /**
  * A pouch on two loops. `form` is how broad, high and deep it is, and `size` how many times as large all of it; `drop` how far its top hangs under the belt's middle; `stuff` what it is made
  * of, a name of `KIND` (garment-tags.js); `flap` its flap's colour, and `button` that of what holds it, 0 for none.
@@ -72,8 +70,8 @@ const pouch = definePart(
     const [wide, high, deep] = own.form,
       { size } = own,
       frame = (own.at ?? new Matrix4()).clone().scale(new Vector3(size, size, size)),
-      colour = colourOf(own.colour),
-      flap = own.flap === null ? dim(colour, FLAP.dark) : colourOf(own.flap),
+      colour = colorOf(own.colour),
+      flap = own.flap === null ? dim(colour, FLAP.dark) : colorOf(own.flap),
       tag = garmentTag(0.2, KIND[own.stuff]),
       far = own.detail > 0,
       on = { body: into, build: AS_LAID, far },
@@ -96,7 +94,7 @@ const pouch = definePart(
         into.box((side * wide * LOOPS.apart) / 2, -own.drop - 0.012, LOOPS.thick, LOOPS.wide, own.drop + 0.034, LOOPS.thick, flap);
       if (own.button) {
         into.tv = garmentTag(0, KIND.plate);
-        into.box(0, closes + 0.008, deep + FLAP.out * 2, 0.014, 0.014, 0.005, colourOf(own.button));
+        into.box(0, closes + 0.008, deep + FLAP.out * 2, 0.014, 0.014, 0.005, colorOf(own.button));
       }
     });
     return {
@@ -117,7 +115,7 @@ const satchel = definePart(
   { colour: [LEATHER], buckle: [BRASS], size: [1, 0.2, 60, 'times'], clear: [0, 0, 1, 'm'] },
   (into, own) => {
     const { bone, detail, size } = own,
-      leather = colourOf(own.colour),
+      leather = colorOf(own.colour),
       hide = garmentTag(0.3, KIND.leather),
       { rings, flap, square } = SATCHEL,
       out = SATCHEL.out + own.clear / size,
@@ -145,7 +143,7 @@ const satchel = definePart(
       );
       into.bone = bone;
       if (!detail) into.tv = garmentTag(0, KIND.plate);
-      into.box(out + 0.057, flap + 0.012, 0, 0.01, 0.03, 0.026, colourOf(own.buckle));
+      into.box(out + 0.057, flap + 0.012, 0, 0.01, 0.03, 0.026, colorOf(own.buckle));
       if (!detail) into.tv = hide;
       const [[inset, y], [toX, toY]] = STRAPS,
         x = inset + own.clear / size;

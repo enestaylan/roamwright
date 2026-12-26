@@ -8,6 +8,13 @@
  *   slope and a short slip face, and smaller ones riding them.
  *
  * Plain arithmetic over seeded noise, the same on a page and in a worker.
+ *
+ * ```js
+ * const dunes = createDuneField({ vnoise: createNoise(7).vnoise, hash2: createHash(7) });
+ * ```
+ *
+ * @level part
+ * @need dunes laid by one wind, in a sand sea or thinly over a plain
  * @module
  */
 

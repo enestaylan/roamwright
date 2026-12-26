@@ -1,5 +1,14 @@
 /**
  * What a running herd's look is drawn from: its cast poses put on the card, a table a level (rendering/bodies/pose-table.js).
+ *
+ * ```js
+ * import { bindRunLook } from 'roamwright/rendering/animals/herd-run-poses.js';
+ *
+ * const lookOf = arrays => bindRunLook(arrays); // `arrays` from a worker's `runArrays`: bound once, however many herds draw from it
+ * ```
+ *
+ * @level place
+ * @need a running herd's look, shared by several herds
  * @module
  */
 

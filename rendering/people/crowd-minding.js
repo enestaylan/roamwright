@@ -146,3 +146,17 @@ export function createCrowdMinding({ isBlocked }) {
 
   return { here, begin, mind };
 }
+
+/**
+ * What someone's eyes are on: who stands about with a telephone in their hand looks at it (crowd-pose.js).
+ *
+ * @param {{ look?: object, holds?: object }} variant Their look, and what they hold.
+ * @param {string} focus What they are at. @param {number} speed Metres a second.
+ * @returns {string} `focus`, or `calls` or `phone`.
+ */
+export const minds = ({ look, holds }, focus, speed) =>
+  holds?.ear && (focus === 'phone' || (focus === 'wait' && speed < 0.2))
+    ? 'calls'
+    : look?.phone && focus !== 'talk' && speed < 0.2
+      ? 'phone'
+      : focus;

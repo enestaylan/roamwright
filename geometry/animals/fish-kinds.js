@@ -19,7 +19,7 @@
  * @need a fish of my own
  * @module
  */
-import { nearestWord } from '../../runtime/kinds/nearest-word.js';
+import { knownWords, nearestWord } from '../../runtime/kinds/nearest-word.js';
 import { NO_ANIMAL_OPTIONS, lineOf } from './animal-options.js';
 import { CATFISH, SHARK, SHOALER } from './fish-breeds.js';
 
@@ -58,10 +58,6 @@ const SHAPE = ['deep', 'wide', 'tail', 'fins', 'barbels'],
   COAT = { color: 'flank', back: 'back', belly: 'belly', fin: 'fin', mouth: 'mouth', iris: 'iris' },
   TAIL = -0.55; // the fins whose root lies behind this, on the average, are the tail's
 
-function known(what, words, all) {
-  for (const word in words) if (!all.includes(word)) throw new Error(`${what} has no "${word}". Did you mean "${nearestWord(word, all)}"?`);
-}
-
 /**
  * The colours a coat gives a fish.
  *
@@ -69,7 +65,7 @@ function known(what, words, all) {
  * @returns {object} The words of a form's `colours`.
  */
 export function fishColours(coat = {}) {
-  known("A fish's coat", coat, Object.keys(COAT));
+  knownWords("A fish's coat", coat, Object.keys(COAT));
   return Object.fromEntries(Object.entries(coat).map(([word, colour]) => [COAT[word], colour]));
 }
 
@@ -144,7 +140,7 @@ export function fishKind(kind, options = NO_ANIMAL_OPTIONS) {
     if (typeof breed === 'object' && !said.has(breed)) {
       said.add(breed);
       const { like: _, coat: within, ...words } = breed;
-      known('A breed of fish', words, FISH_WORDS);
+      knownWords('A breed of fish', words, FISH_WORDS);
       long = words.long ?? long * (words.size ?? 1);
       for (const word of SHAPE) if (word in words) shape[word] = (shape[word] ?? 1) * words[word];
       Object.assign(colours, fishColours(within));

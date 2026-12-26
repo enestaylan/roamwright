@@ -15,7 +15,7 @@ import { whiskers } from './beast-whiskers.js';
 import { squareTo } from './creature-body.js';
 import { earHair } from './ear-hair.js';
 import { lidHinge, socketEye } from './creature-eye.js';
-import { BONE, LEGS } from '../../motion/animals/quadruped.js';
+import { BONE, LEGS } from '../../motion/animals/quadruped-rig.js';
 import { wayOn } from './head-frame.js';
 
 /** Linear colours of a canine's face: `TOOTH`, `IVORY` and `HORN` for its teeth and claws; the others its eyes'. */

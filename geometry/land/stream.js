@@ -1,7 +1,7 @@
 /**
  * Build river ribbons from a centreline, a water level and a sampled bed.
  *
- * @level place
+ * @level part
  * @need a river along a line
  * @module
  */

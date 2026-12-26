@@ -9,8 +9,10 @@ import * as THREE from 'three';
 import { dim } from '../../math/numbers/color.js';
 import { lerp, sstep, TAU } from '../../math/numbers/scalar.js';
 import { OVER, bind, fall, fallShape, farHair } from './figure-hair-far.js';
-import { layFall, nearFall, nearFallRings, nearTie } from './figure-hair-hangs.js';
-import { growMass, hairPatch, massOf, roundPole, shellOf } from './figure-hair-patch.js';
+import { layFall, nearFall, nearTie } from './figure-hair-hangs.js';
+import { nearFallRings } from './hair-gathers.js';
+import { growMass, hairPatch, massOf, shellOf } from './figure-hair-patch.js';
+import { roundPole } from './hair-shell.js';
 import { drawLock, hangLock, layLock } from './hair-locks.js';
 
 /** How the skin at the hairline darkens towards the hair's colour: `roots` how much of it, `skin` how strongly. */

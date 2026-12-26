@@ -1,4 +1,14 @@
-/** Suspended sediment in the open sea off a river's mouth. @module */
+/**
+ * Suspended sediment in the open sea off a river's mouth.
+ *
+ * ```js
+ * setSeaPlume(sea, { mouth: [0, 0], direction: [1, 0], length: 900, halfWidths: [40, 260], color: [0.2, 0.16, 0.1] });
+ * ```
+ *
+ * @level matter
+ * @need brown water where a river runs into the sea
+ * @module
+ */
 import { clamp } from '../../math/numbers/scalar.js';
 
 /**

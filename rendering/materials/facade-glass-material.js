@@ -1,6 +1,13 @@
 /**
  * Exterior building glass, doorway lamp, and live-flame material with Fresnel sky reflection
  * and procedural interior-mapped rooms visible behind lit panes at night.
+ *
+ * ```js
+ * const glass = createFacadeGlassMaterial();
+ * ```
+ *
+ * @level matter
+ * @need windows with rooms behind them at night
  * @module
  */
 

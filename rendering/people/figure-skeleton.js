@@ -74,7 +74,7 @@ import {
 import { FollowingBone, armOut } from '../../motion/bodies/arm-follow.js';
 import { NeckBone } from '../../motion/bodies/neck-turn.js';
 import { hangFolds, poseFolds } from '../../motion/people/figure-folds.js';
-import { isRightHanded } from '../../motion/bodies/body-side.js';
+import { isRightHanded } from '../../geometry/people/handedness.js';
 import { HABITS } from '../../motion/people/crowd-idle.js';
 import { figureBody, habitsClear } from '../../motion/crowds/habits-clear.js';
 import { spreadHandTurn } from './forearm-turn.js';
@@ -437,4 +437,4 @@ function createFigureAssembler({ material, head, kinds, mount } = {}) {
   return { assembleFigure: (look, kind, far, near, seed) => assembleFigure(own, ofPeople(look, kinds), kind, far, near, seed) };
 }
 
-export { FIGURE_HEIGHT, NO_SKIN, RIDER, createFigureAssembler };
+export { createFigureAssembler };

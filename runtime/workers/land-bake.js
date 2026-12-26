@@ -7,6 +7,13 @@
  * finished grids are kept between visits (`grid-cache.js`).
  *
  * A world writes its lands' stages with these; its worker entries answer the jobs with `cutRows`.
+ *
+ * ```js
+ * const bake = createLandBake({ pool, yieldFrame: () => new Promise(requestAnimationFrame) });
+ * ```
+ *
+ * @level part
+ * @need a land's ground baked on every core
  * @module
  */
 

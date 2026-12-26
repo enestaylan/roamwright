@@ -13,6 +13,7 @@ import { carryingPoles, underBlanket } from '../geometry/props/stretcher-parts.j
 import { tassel } from '../geometry/props/tassel-parts.js';
 import { clothDoll, ragBeast } from '../geometry/props/toy-parts.js';
 import { holeThrough } from '../geometry/props/wall-hole.js';
+import { waterskin } from '../geometry/props/waterskin-part.js';
 import { flake } from '../geometry/props/flake-part.js';
 import { bowStave } from '../geometry/props/tool-parts.js';
 import { crossedLegs, slungCloth } from '../geometry/props/folding-parts.js';
@@ -151,7 +152,7 @@ test('a group stands each of its rows where it says, and tells the rest to the t
   near(new Vector3().setFromMatrixPosition(joints[1].body.rim.at).y, 10.16, 0.001);
   assert.equal(joints[2].blade, undefined, 'a blade in its scabbard is not built');
   assert.ok(bounds.max.y > 11 && bounds.max.y < 11.3);
-  assert.throws(() => buildGroup(new GB(), [{ at: [0, 0, 0] }]), /names no thing and no tool/);
+  assert.throws(() => buildGroup(new GB(), [{ at: [0, 0, 0] }]), /names no thing, no tool and no house/);
   assert.throws(() => buildGroup(new GB(), [{ tool: 'axe', sheathed: true }]), /nothing to be put into/);
 });
 
@@ -197,6 +198,7 @@ for (const [name, part, own] of [
   ['tassel', tassel, {}],
   ['hole through a wall', holeThrough, { fallen: 30 }],
   ['flake', flake, {}],
+  ['waterskin', waterskin, {}],
 ])
   test(`a ${name} goes whole to where it is told, turned and moved, and is lighter from afar`, () => {
     const at = new Matrix4().makeRotationY(Math.PI / 2).setPosition(10, 2, -5),
@@ -222,4 +224,16 @@ test('the lines on a card are only as broad as they are told, wherever on it the
     stroke = new Set(index.slice(plain * 3)),
     across = [...stroke].map(i => position[i * 3]);
   assert.ok(Math.max(...across) - Math.min(...across) < 0.05 * 0.068 * 1.01);
+});
+
+test('a chart lies flat within its sheet, its ends lifting a little, and is drawn on with as many shores as it is told', () => {
+  const made = told => {
+      const into = new GB();
+      return { top: buildThing(into, 'chart', told).chart.top, box: new Box3().setFromArray(into.parts(true).position), into };
+    },
+    { box } = made({ wide: 1.2, deep: 0.8, curl: 0.02 });
+  assert.ok(Math.abs(box.max.x - 0.6) < 1e-6 && Math.abs(box.max.z - 0.4) < 1e-6);
+  assert.ok(box.min.y > -1e-6 && box.max.y > 0.01 && box.max.y < 0.025);
+  const size = told => made(told).into.parts(true).position.length;
+  assert.ok(size({ coasts: 3 }) > size({ coasts: 1 }) && size({ sailed: false }) < size({}) && size({ points: 0 }) < size({}));
 });

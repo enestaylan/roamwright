@@ -3,16 +3,23 @@
  * standing or grazing, so that it stands as cattle stand: weight off a hind leg, ears and tail at rest. One model of each build is
  * made where it is first wanted (a worker casting a land's herds, or the page a little a frame), for each world's options: its near
  * skin for the beasts close by, its middle and its far one for the rest. Nothing here touches the page, so a worker can do all of it.
+ *
+ * ```js
+ * const [cow] = castArrays({ build: 'cow', casts: [[true]] }); // one that grazes, as arrays, on the page or on a worker
+ * ```
+ *
+ * @level part
+ * @need cattle and sheep that stand still as cattle do, in one draw
  * @module
  */
 
 import * as THREE from 'three';
 import { NO_ANIMAL_OPTIONS, cachePerOptions } from '../../geometry/animals/animal-options.js';
-import { geometryOf } from '../../geometry/builder/builder.js';
+import { geometryOf } from '../../geometry/meshes/geometry-view.js';
 import { cattleSkinsWork } from '../../geometry/animals/cattle-body.js';
 import { cattleWork } from './animal-cattle-figure.js';
 import { castBeast, horsePose } from '../../motion/animals/animal-bearing.js';
-import { BONE, LEGS } from '../../motion/animals/quadruped.js';
+import { BONE, LEGS } from '../../motion/animals/quadruped-rig.js';
 import { atOnce } from '../../runtime/frames/in-steps.js';
 
 const modelsOf = cachePerOptions(),

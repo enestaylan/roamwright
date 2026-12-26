@@ -8,7 +8,8 @@
 
 import { Matrix4 } from 'three';
 import { insertPartGroups } from '../meshes/part-ranges.js';
-import { KIT_KEYS, kitCounts } from './house-kit-frame.js';
+import { KIT_KEYS } from '../builder/house-kit-palette.js';
+import { kitCounts } from './house-kit-frame.js';
 
 const UNMOVED = new Matrix4();
 

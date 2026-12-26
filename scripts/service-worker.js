@@ -4,19 +4,22 @@
  * @module
  */
 
-// The static-site builder fills in this configuration before minifying the worker.
-const { build, base, cachePrefix, first, parts, scenes, partEngineFiles, vendor } = __SERVICE_WORKER__;
+// The static-site builder fills in this configuration before minifying the worker (site.mjs: `shortFileList` writes the last four, and
+// `partMark` is its function).
+const { build, base, cachePrefix, shell, files: names, first, marks, needs } = __SERVICE_WORKER__;
+const partMark = __PART_MARK__;
 const FILES = cachePrefix + '-files',
   PAGES = cachePrefix + '-pages',
-  BUILDS = base + 'kept-builds',
-  VENDOR_HISTORY = base + 'kept-vendor',
+  BUILDS = base + 'kept-files',
   USED = base + 'used-parts',
   BUILDS_KEPT = 2,
   NETWORK_WAIT_MS = 4000,
-  APP = base + 'app-' + build + '/',
-  appBuild = path => path.slice(base.length).match(/^app-([0-9a-f]+)\//)?.[1],
-  isVendor = path => /^(?:three-r\d+|roamwright)\//.test(path.slice(base.length)),
-  partAt = new Map(Object.entries(parts).map(([part, files]) => [APP + files[0], part]));
+  paths = names.split(' ').map(name => base + (name.includes('/') ? name : `parts/part-${name}.js`)),
+  // A file named by its content. (`app-<build>/`: the folder of a build's own that sites had before `parts/`.)
+  isLasting = path => /^(?:parts|three-r\d+|roamwright|app-[0-9a-f]+)\//.test(path.slice(base.length)),
+  partAt = new Map(marks.split(' ').map((mark, index) => [paths[first + index], mark])),
+  neededBy = needs.split(',').map(numbers => (numbers ? numbers.split(' ').map(number => parseInt(number, 36)) : [])),
+  pathOf = request => new URL(request.url).pathname;
 
 self.addEventListener('install', event => {
   self.skipWaiting();
@@ -26,48 +29,40 @@ self.addEventListener('install', event => {
 async function install() {
   const [files, pages] = await Promise.all([caches.open(FILES), caches.open(PAGES)]);
   const [used, before, builds] = await Promise.all([readList(pages, USED), adoptParts(files), readList(pages, BUILDS)]);
-  // Only parts this visitor used in another build are fetched again. On the first install,
+  // Only parts this visitor used in another build are fetched again, and of them only the files that are new. On the first install,
   // the browser's HTTP cache supplies the optional files that arrived before takeover.
-  const wanted = new Set(first);
-  for (const part of used) {
-    for (const file of parts[part] ?? []) wanted.add(APP + file);
-    for (const path of partEngineFiles[part] ?? []) wanted.add(path);
-  }
-  for (const part of [...used, ...before]) {
-    for (const file of scenes[part] ?? []) wanted.add(APP + file);
-  }
+  const wanted = new Set(paths.slice(0, first));
+  for (const path of filesOfParts(used)) wanted.add(path);
   const saved = await putFiles(files, wanted);
   const missing = saved.find(result => result.status === 'rejected');
   // Keep the active build's offline HTML if its replacement cannot be installed yet.
   if (missing) throw missing.reason;
-  await Promise.all([noteUsed(before), keepPages(pages, builds.length > 0 && builds.at(-1) !== build)]);
+  await Promise.all([noteUsed(before), keepPages(pages, builds.at(-1)?.shell !== shell)]);
+}
+
+// The files of these parts, each with all it imports. (A worker of the folders before noted a part by its whole name.)
+function filesOfParts(used) {
+  const opened = new Set(used.map(part => (part.includes('/') ? partMark(part) : part)));
+  const reached = new Set([...paths.keys()].filter(index => opened.has(partAt.get(paths[index]))));
+  for (const index of reached) for (const needed of neededBy[index - first]) reached.add(needed); // a set is walked to what joins it
+  return [...reached].map(index => paths[index]);
 }
 
 self.addEventListener('activate', event => {
   event.waitUntil(pruneFiles().then(() => self.clients.claim()));
 });
 
+// A lasting file stays for as long as one of the builds kept names it: this one, and the one before for the tabs still on it.
 async function pruneFiles() {
   const [files, pages] = await Promise.all([caches.open(FILES), caches.open(PAGES)]);
-  const [builds, vendorHistory, keys] = await Promise.all([readList(pages, BUILDS), readList(pages, VENDOR_HISTORY), files.keys()]);
-  const kept = [...builds.filter(id => id !== build), build].slice(-BUILDS_KEPT);
-  const previous = kept.length > 1 ? kept[0] : null;
-  const pathOf = request => new URL(request.url).pathname;
-  // The libraries of the build before stay with it, so that tabs still on that build can continue.
-  const previousVendor = vendorHistory.find(entry => entry.build === previous)?.paths ?? [];
-  const activeVendor = new Set([...previousVendor, ...vendor]);
-  const history = [...(previous ? [{ build: previous, paths: previousVendor }] : []), { build, paths: vendor }];
+  const [builds, keys, pageKeys] = await Promise.all([readList(pages, BUILDS), files.keys(), pages.keys()]);
+  const kept = [...builds.filter(entry => entry.build !== build), { build, shell, paths }].slice(-BUILDS_KEPT);
+  const named = new Set(kept.flatMap(entry => entry.paths));
   await Promise.all([
     pages.put(BUILDS, jsonResponse(kept)),
-    pages.put(VENDOR_HISTORY, jsonResponse(history)),
-    ...keys
-      .filter(request => {
-        const path = pathOf(request);
-        if (!path.startsWith(base)) return false;
-        const id = appBuild(path);
-        return id ? !kept.includes(id) : isVendor(path) && !activeVendor.has(path);
-      })
-      .map(request => files.delete(request)),
+    ...keys.filter(request => !named.has(pathOf(request))).map(request => files.delete(request)),
+    // A worker from before a folder was a lasting one kept its files among the pages.
+    ...pageKeys.filter(request => isLasting(pathOf(request))).map(request => pages.delete(request)),
   ]);
 }
 
@@ -76,7 +71,7 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== self.location.origin || !url.pathname.startsWith(base)) return;
   const path = url.pathname;
-  event.respondWith(appBuild(path) || isVendor(path) ? cacheImmutable(event, path) : networkFirst(event, path));
+  event.respondWith(isLasting(path) ? cacheImmutable(event, path) : networkFirst(event, path));
 });
 
 async function cacheImmutable(event, path) {
@@ -88,24 +83,14 @@ async function cacheImmutable(event, path) {
   const answer = await fetch(request, { cache: 'force-cache' });
   if (answer.ok) {
     const part = partAt.get(path);
-    const stored = files.put(request, answer.clone());
-    const extras = part
-      ? [
-          noteUsed([part]),
-          putFiles(
-            files,
-            (scenes[part] ?? []).map(file => APP + file),
-          ),
-        ]
-      : [];
-    event.waitUntil(Promise.allSettled([stored, ...extras]));
+    event.waitUntil(Promise.allSettled([files.put(request, answer.clone()), part && noteUsed([part])]));
   }
   return answer;
 }
 
-function putFiles(cache, paths) {
+function putFiles(cache, wanted) {
   return Promise.allSettled(
-    [...paths].map(async path => {
+    [...wanted].map(async path => {
       if (!(await cache.match(path))) await cache.add(new Request(path, { cache: 'force-cache' }));
     }),
   );
@@ -123,33 +108,29 @@ async function adoptFile(files, path) {
   }
 }
 
+// Takes what the browser's own cache holds of this build, and says which parts the visitor has opened. Asking for a file so never
+// fetches it.
 async function adoptParts(files) {
-  const found = await Promise.all(
-    Object.entries(parts).map(async ([part, [entry]]) => ((await adoptFile(files, APP + entry)) ? part : null)),
-  );
-  const before = found.filter(Boolean);
-  // Probe actual HTTP cache entries, including the engine's shared chunks. Probing a
-  // dependency of a visited part does not download it if the browser never fetched it.
-  const toAdopt = new Set([...vendor, ...before.flatMap(part => parts[part].map(file => APP + file))]);
-  for (const path of first) toAdopt.delete(path);
-  await Promise.all([...toAdopt].map(path => adoptFile(files, path)));
-  return before;
+  const held = new Set();
+  await Promise.all(paths.slice(first).map(async path => (await adoptFile(files, path)) && held.add(path)));
+  return [...partAt].filter(([path]) => held.has(path)).map(([, part]) => part);
 }
 
 async function keepPages(pages, refresh) {
   const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-  const paths = new Set([
+  const wanted = new Set([
     base,
     base + 'start.js',
     ...clients.map(client => new URL(client.url).pathname).filter(path => path.startsWith(base)),
   ]);
+  // The other pages stand still from build to build (they load start.js) for as long as the page they are all made from does.
   if (refresh) {
     for (const request of await pages.keys()) {
       const response = await pages.match(request);
-      if (response?.headers.get('content-type')?.startsWith('text/html')) paths.add(new URL(request.url).pathname);
+      if (response?.headers.get('content-type')?.startsWith('text/html')) wanted.add(pathOf(request));
     }
   }
-  await Promise.allSettled([...paths].map(path => pages.add(path)));
+  await Promise.allSettled([...wanted].map(path => pages.add(path)));
 }
 
 function jsonResponse(value) {
