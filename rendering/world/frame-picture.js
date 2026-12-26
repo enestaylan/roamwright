@@ -30,7 +30,7 @@ const GRAIN_SECONDS = 60; // after which the time told to the last pass begins a
  * @param {THREE.PerspectiveCamera} options.camera
  * @param {object} options.post The passes after the scene (`post` of `createPostProcessing`): `on`, `composer`, `final`, `bloom`, `sceneRT`.
  * @param {{ elapsed: number, arrivalFrame?: number }} options.page The world's seconds, and which hidden frame of an arrival it is.
- * @param {object | null} [options.env=null] The sky's figures, for the sun in the lens; without them the lens is left as it is.
+ * @param {object | null} [options.env=null] The environment, as the sky tells it (its light, the hour, the dazzle), for the sun in the lens; without them the lens is left as it is.
  * @param {() => boolean} [options.isUnderSky] False in a closed room, where the sun is not in the lens.
  * @param {Array<() => void>} [options.before=[]] Before any pass, the hidden ones too: matrices, what is packed to the view.
  * @param {Array<() => void>} [options.passes=[]] Passes of a whole picture that come before the scene: a mirror, the water in a hull.

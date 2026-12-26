@@ -84,6 +84,32 @@ journey({ name: 'the harbour', steps: [['Travelling to the harbour', () => {}]],
 
 **Gives back:** Resolves true once the dark begins to lift. `steps` are done in turn, the first once it is dark; the bar counts `count` of them, where more follow elsewhere. `arrived` is told at the end; a function may still say that nothing need be. With `lifts: false` the last step has brought the view back itself, and the bar and the dark are left to it.
 
+## A map, a list or a search that takes the visitor to a point, on this land or another
+
+`createLandTravel` of `runtime/visitor/land-travel.js`. Journeys to a point of a land: the dark, the crossing to another land where one is needed, the ground and houses made ready behind the dark, and the visitor set down facing what they came to see. A journey that crosses is noted, and taken up again on the far side.
+
+```js
+import { createLandTravel } from 'roamwright/runtime/visitor/land-travel.js';
+
+const { travel } = createLandTravel({ page, lands, notes, stand, journey, stage, prepare });
+travel({ land: 'north', x: 40, z: 12, lookX: 60, lookZ: 12, name: 'the mill' });
+```
+
+**Gives back:** `travelToMarker` ends where a scene's marker is well seen, sought from a point beside it.
+
+## A named place that a label, a map and an address all lead to
+
+`createPlaceTravel` of `runtime/visitor/place-travel.js`. Journeys to a named place, wherever it stands: at a point of a land that is there, on a land that must be raised first, or inside a space of its own (a ship, a cellar, a town of a few streets), which is entered on the way. A label, a choice on the map and a shared address all end at the same spot.
+
+```js
+import { createPlaceTravel } from 'roamwright/runtime/visitor/place-travel.js';
+
+const { travelTo } = createPlaceTravel({ page, spaces, isBuilt, current, ensure, pageOf, pathOf, land, view, journey, stand, enter, show });
+travelTo({ id: 'mill', name: 'The mill', x: 40, z: 12 });
+```
+
+**Gives back:** `travelTo(place, 'place')` calls that arrival at its end; `travelInto` goes to a place in a space; `spot` is where such a place stands, in the world's metres, and `setDownAt` where the visitor is set down there, the last three only where the view was framed anew.
+
 ## A sky with its day and night, clouds, haze, wind and rain in one call
 
 `createWorldSky` of `rendering/world/world-sky.js`. The whole sky of a world as one part: sun, moon and stars, drifting clouds, the haze over the land, wind, weather and the rain it brings, all by one clock. Made of `createDayCycle`, `createSky`, `createCloudDome`, `installHeightHaze`, `createWeather` and `createRainStreaks`, each of which can be had by itself.
@@ -415,6 +441,19 @@ loop.update(1 / 60); // one step by hand, for a check
 
 **Gives back:** `frame`, `readings`, `rest` and `readOutSoon` as `createFrameLoop` gives them; `update` is one step of the world without its picture; `dispose()` stops listening to the page. **Ends:** `dispose()`.
 
+## The picture's passes, fetched beside the page and not before it
+
+`loadPostAddons` of `rendering/picture/post-addons.js`. The add-ons of three.js that draw a picture's passes one after another (`three/addons/postprocessing/`), fetched while the visitor still chooses. A world whose add-ons do not come is drawn without its glow, and not left standing.
+
+```js
+import { loadPostAddons } from 'roamwright/rendering/picture/post-addons.js';
+
+await loadPostAddons();
+if (postAvailable) composer = new EffectComposer(renderer); // live names: read them once the promise is kept
+```
+
+**Gives back:** Kept once they are there or have failed: it never throws.
+
 ## The sound and the dust of a film's people without placing any
 
 `createSceneFoley` of `motion/films/scene-foley.js`. All that is heard and thrown up under the people of a film: their footfalls and hooves, the scuff of a lunge, the air past one who falls and the ground that meets them, the sound of each step of the script, and a battle a long way off. Made of `createStrideFoley`, `createScriptFoley` and `createSurfaceClassifier` (`runtime/sound/`), which can each be had alone.
@@ -482,6 +521,25 @@ frame(1, 1, 0.25);
 ```
 
 **Shown by:** [scenes.js](../../examples/scenes.js).
+
+## What a frame costs, by script and by card, part by part and from fixed views
+
+`createFrameBench` of `rendering/measure/frame-bench.js`. What a frame of a world costs, whatever the screen shows: frames handed over back to back and the graphics card waited for once at the end; then the same with one part of the picture left out at a time; then from fixed views, by which a world's speed is told from one build to the next. The three are the `bench`, `stageTimes` and `perfTest` that the tools ask a page for (`tools/README.md`).
+
+```js
+import { createFrameBench } from 'roamwright/rendering/measure/frame-bench.js';
+
+const { bench } = createFrameBench({
+  page: { measuring: false },
+  step: seconds => {},
+  draw: () => renderer.render(scene, camera),
+  renderer,
+  cardDone: async () => ({ at: performance.now() }), // createGpuTiming's
+});
+const { ms, calls } = await bench(20); // 16.7 ms or less: sixty frames a second are within reach
+```
+
+**Gives back:** - `bench(20)`: `ms`, what a frame costs (the script's work or the card's, whichever takes longer), `fps`, and the script's share `cpu`, split into `update` and `draw` (handing over the calls); `calls`, `tris`, and the size in pixels `px`. - `stageTimes()`: `whole` and `script`, and for each part what the frame gains without it, in milliseconds: they need not add up. - `perfTest({ w, h, pr, only })`: a row for each view whose name holds `only`, at that size of screen (1728 x 1117 at 2).
 
 ## What an address of a world leads to, and where an old one leads now
 

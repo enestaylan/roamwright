@@ -330,6 +330,20 @@ const page = worldDocument({
 });
 ```
 
+**One bar for one arrival.** Leaving a land, loading the next page, raising its ground and the last journey are jobs that each count from one. The visitor is told of one row of steps, which only rises. Say in `boot.steps.place` how many an arrival takes, give the bar the same key as the page, and tell it which job begins the arrival and which ends it:
+
+```js
+import { createArrivalCount } from 'roamwright/runtime/loading/arrival-count.js';
+import { createLoadingBar } from 'roamwright/runtime/loading/loading-page.js';
+
+// in the page's text: boot: { keep: 'valley', ready: 'valley', steps: { place: 9 } }
+const bar = createLoadingBar({ element: document.getElementById('load'), count: createArrivalCount({ key: 'valley:arrival' }) });
+bar.show(1, 9, 'Crossing the pass', { isWhole: true }); // "1 of 9", before the page is left; the next page goes on from there
+bar.show(1, 2, 'Going to the mill', { isLast: true }); // "8 of 9"
+```
+
+A page that is lost on the way and loaded again goes on where the bar stood.
+
 `page` holds the text of both files, `html` and `css`. Make it the default export of a module, name that module under `page:` in `src/manifest.yaml`, and `scripts/build.py` writes `index.html` and `app/app.css` from it. `createTitleWays` then gives the title in the page its ways, and `createHudFrame`, `createCompassStrip`, `createWorldControls` and their fellows are handed the parts by their ids, which the head of `runtime/visitor/hud-markup.js` lists.
 
 ## 5. Add what is your own

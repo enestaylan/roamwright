@@ -1,7 +1,8 @@
 /**
  * The bar that shows how far a long job has come: "2 of 5 · Raising the cities" over a line two fifths full. It stands wherever the
- * page is waiting: in the title's column while that shows, in the middle of the page once it has gone, over a panel. A job that ends hands the bar on, so that a chain
- * of loads leaves no blank screen between them, and a job that fails gives its place to one line that says so.
+ * page is waiting: in the title's column while that shows, in the middle of the page once it has gone, over a panel. A job that ends hands
+ * the bar on, so that a chain of loads leaves no blank screen between them and is told as one, with one count (`arrival-count.js`); a job
+ * that fails gives its place to one line that says so.
  *
  * ```js
  * const loading = createLoadingBar();
@@ -16,6 +17,7 @@
  * @module
  */
 import { painted } from '../frames/frame-yield.js';
+import { createArrivalCount } from './arrival-count.js';
 import { runLoadingSteps } from './loading-steps.js';
 import { addPageStyle, pageElement, themed, themedShare } from '../pages/page-theme.js';
 
@@ -99,21 +101,24 @@ export const LOADING_WORDS = Object.freeze({
  * @param {HTMLElement} [options.element] A bar that stands in the page's own markup already, so that it can be seen before any script
  *   runs (`loadingBarHtml`): its first `span` takes the words and its first `i` the width. Without it the bar is made, with its style. One that
  *   is `ld-inline` stands in its column while that shows and no panel covers it, else over the page, and comes back to its place.
+ * @param {ReturnType<typeof createArrivalCount>} [options.count] What makes one count of the jobs that follow each other; with a `key` it goes
+ *   on over the load of a page.
  * @param {number} [options.handOnMs=900] How long a finished job's bar waits for a job that takes it over.
  * @param {() => boolean} [options.isPanelOpen] Whether a panel lies under the bar now; it looks for an open `createPanelFrame` unless given.
  * @param {Partial<typeof LOADING_WORDS>} [options.words]
  * @param {HTMLElement} [options.mount]
  * @param {Document} [options.doc]
- * @returns {{ element: HTMLElement, show: (step: number, steps: number, text: string, options?: { over?: boolean }) => void,
+ * @returns {{ element: HTMLElement, show: (step: number, steps: number, text: string, options?: { over?: boolean, isWhole?: boolean, isLast?: boolean }) => void,
  *   fail: (text: string) => void, lift: () => void, hide: () => void, handOn: () => void, hideHanded: () => void, hideOver: () => void,
- *   run: (steps: Array<[string, () => any]>, options?: object) => Promise<void>, dispose: () => void }} `show` moves the bar to a step,
- *   counted from 1, with `over` over a panel that is about to open; `lift` puts one that is shown over the page before its column fades;
+ *   run: (steps: Array<[string, () => any]>, options?: object) => Promise<void>, dispose: () => void }} `show` moves the bar to a job's
+ *   step, counted from 1, with `over` over a panel that is about to open; `isWhole` and `isLast` are the count's (`createArrivalCount`); `lift` puts one that is shown over the page before its column fades;
  *   `handOn` ends a job that another may follow, and `hideHanded` takes the bar away where none did; `hideOver` hides one that
  *   stands over a panel, for when that panel shuts; `run` does the steps in turn, each after its words can be seen, and hands the bar on,
  *   or says which step failed and throws its error.
  */
 export function createLoadingBar({
   element = null,
+  count = createArrivalCount(),
   handOnMs = 900,
   isPanelOpen = null,
   words = {},
@@ -143,24 +148,31 @@ export function createLoadingBar({
     element.classList.toggle('ld-inline', host === column);
   }
 
-  function show(step, steps, text, { over = false } = {}) {
+  function show(step, steps, text, { over = false, isWhole = false, isLast = false } = {}) {
+    const all = count.step(step, steps, text, { isWhole, isLast }),
+      line = say.step(all.step, all.steps, text);
+    write(line, all.share, over);
+    count.told(line);
+  }
+  function write(line, share, over = false) {
     clearTimeout(hiding);
     isHanded = false;
     const isOver = over || isPanelOpen();
     if (column) stand(!isOver);
     element.classList.remove('ld-failed');
     element.classList.toggle('ld-over', isOver);
-    label.textContent = say.step(step, steps, text);
-    fill.style.width = `${(100 * step) / steps}%`;
+    label.textContent = line;
+    fill.style.width = `${100 * share}%`;
     element.hidden = false;
   }
   function fail(text) {
-    show(0, 1, '');
+    count.end();
+    write(text, 0);
     element.classList.add('ld-failed');
-    label.textContent = text;
   }
   function hide() {
     clearTimeout(hiding);
+    count.end();
     isHanded = false;
     element.hidden = true;
     element.classList.remove('ld-over');
@@ -172,7 +184,7 @@ export function createLoadingBar({
   }
   async function run(steps, options = {}) {
     let doing = '';
-    const progress = (step, count, text) => show(step, count, (doing = text));
+    const progress = (step, of, text) => show(step, of, (doing = text));
     try {
       await runLoadingSteps(steps, { progress, drawn: painted, ...options });
     } catch (error) {

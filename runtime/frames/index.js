@@ -11,6 +11,7 @@ export { createFramePacingMonitor } from './frame-pacing.js';
 export { createPerfWatch, formatLongFrameAttribution, formatLongFrameMessage } from './perf-watch.js';
 export { createPerfBoxState, formatPerfBoxLines } from './perf-box-text.js';
 export { HELD_OVER_MS, createFrameSampler, formatFrameStalls, measureScenePlayback, summarizeFrameStalls } from './perf-probe.js';
+export { createProbeFilm } from './probe-world.js';
 export { updateNearGroups } from './detail-range.js';
 export { isFarForm, noteFarForm, noteStanding, standingCopies, standsUnseen } from './detail-forms.js';
 export { createFrameBudget } from './frame-budget.js';

@@ -1,6 +1,7 @@
 /** Coming to a place and seeing that it loads: the title, the bar, the dark, parts fetched and built late: what `roamwright` gives of them. @module */
 
 export { createVeiledArrival, stageArrival } from './arrival-stage.js';
+export { createArrivalCount } from './arrival-count.js';
 export { createCurtain } from './curtain.js';
 export { createSpaceKeeper } from './space-keeper.js';
 export { runLoadingSteps } from './loading-steps.js';
@@ -19,6 +20,6 @@ export { createFetchedPart } from './fetched-part.js';
 export { createPageFirst } from './page-first.js';
 export { extractBuildId, watchBuildFreshness } from './build-freshness.js';
 export { createFirstUse } from './first-use.js';
-export { BOOT_WORDS, bootPage, bootScripts, startFirstWorker } from './page-boot.js';
+export { BOOT_STEPS, BOOT_WORDS, bootPage, bootScripts, startFirstWorker } from './page-boot.js';
 export { TITLE_CSS } from './title-style.js';
 export { createTitleWays } from './title-ways.js';
