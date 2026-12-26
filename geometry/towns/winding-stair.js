@@ -21,7 +21,7 @@ import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU } from '../../math/numbers/scalar.js';
 import { inFrame } from '../builder/assemble.js';
 import { placedPart } from '../builder/placed-part.js';
-import { TRS } from '../builder/primitives.js';
+import { TRS, createUnitShapes } from '../builder/primitives.js';
 import { paint } from '../builder/stuff.js';
 import { uprightJoint } from './house-parts.js';
 import { shaded } from './stonework-parts.js';
@@ -60,7 +60,8 @@ export const windingStair = placedPart(
       apart = (TAU / own.steps) * half,
       bars = Math.max(3, Math.round(long / (detail ? 0.2 : 0.11)));
     inFrame(into, own, () => {
-      builder.add(into.shapes.cyl16, metal, TRS(0, 0, 0, newel, high + above, newel));
+      const { cyl16 } = into.shapes ?? createUnitShapes(); // a bare table of builders has none of its own
+      builder.add(cyl16, metal, TRS(0, 0, 0, newel, high + above, newel));
       for (let i = 0; i < count; i++) {
         const angle = from + (i / own.steps) * TAU,
           y = (i * high) / count,

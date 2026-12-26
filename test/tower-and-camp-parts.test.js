@@ -20,6 +20,7 @@ import { windowRows } from '../geometry/towns/front-parts.js';
 import { flagFloor } from '../geometry/towns/masonry-parts.js';
 import { cartWheel } from '../geometry/towns/rough-parts.js';
 import { SLAB_HEADS, standingSlab } from '../geometry/towns/slab-parts.js';
+import { GeometryBuilder } from '../index.js';
 import { windingStair } from '../geometry/towns/winding-stair.js';
 import { createGhostChains } from '../rendering/effects/ghost-chains.js';
 import { createWallSheen } from '../rendering/effects/wall-sheen.js';
@@ -68,6 +69,13 @@ test('a winding stair may have gratings for treads, a newel that stands over its
     ).solids,
     undefined,
   );
+});
+
+test('a winding stair goes into a bare table of builders as into a house kit', () => {
+  const trim = new GeometryBuilder(),
+    told = { high: 5.6, wide: 3, turns: 1.7, pierced: true };
+  windingStair({ trim }, told);
+  assert.equal(trim.parts(false).position.length, corners(into => windingStair(into, told)).length);
 });
 
 test('a floor laid in a bed shows nothing under it in its joints, and keeps its level', () => {
