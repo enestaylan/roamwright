@@ -27,3 +27,4 @@ export { tapsAt } from './crowd-today-poses.js';
 export { crowdFace, crowdFaceAt } from './crowd-face.js';
 export { createCrowdAlarms } from './crowd-alarms.js';
 export { holdAt, crowdHold } from './crowd-hold.js';
+export { streetCrowd } from './street-crowd.js';

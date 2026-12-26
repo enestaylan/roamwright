@@ -5405,9 +5405,9 @@ shadeKnot(shades, { members: [[0, 0, 1], [1.8, 4, 0.83]], tones: { hem: 0xdfe5ea
 console.log(shades.count / 3); // corners
 ```
 
-## Grass and flowers on a mound, a roof or a plot, and the nest of ants; a heap of mud that slumps
+## Grass and flowers on a mound, a roof or a plot, and the nest of ants; a heap of mud that slumps; a stain of blood, soot or mud on a deck or a floor
 
-`sward` of `geometry/props/ground-parts.js`. What grows and is thrown up on open ground: tufts of grass with flowers among them, over a mound or on the level, the nest of a colony of ants with its runs, and a heap of wet earth.
+`sward` of `geometry/props/ground-parts.js`. What grows and is thrown up on open ground: tufts of grass with flowers among them, over a mound or on the level, the nest of a colony of ants with its runs, a heap of wet earth, and what has run or been trodden into a floor.
 
 ```js
 import { graveMound } from 'roamwright/geometry/props/grave-parts.js';
@@ -6450,6 +6450,18 @@ const { top } = drumMass(into, { wide: 5, high: 6 }); // a broken round tower
 brokenCrown(into, { at: top.at, fits: top });
 rubbleHeap(into, { ahead: 4, wide: 3 });
 riprap(into, { ahead: 12, long: 30 }); // along a breakwater
+```
+
+## Stocks or a pillory on a square, in a court or before a gaol
+
+`stocks` of `geometry/props/stocks-part.js`. Stocks and a pillory: two posts with a board of two halves between them, closed round a neck and two wrists, or round ankles.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { stocks } from 'roamwright/geometry/props/stocks-part.js';
+
+stocks(new GeometryBuilder(), { up: 1.45 }); // a pillory one stands in
+stocks(new GeometryBuilder(), { up: 0.4, holes: [[-0.5, 0.12], [-0.2, 0.12], [0.2, 0.12], [0.5, 0.12]] }); // four ankles
 ```
 
 ## Stone, plaster, brick, wood, roofs and people's clothes, all of one family

@@ -1230,6 +1230,19 @@ const wall = [
 fromWall(0, 0); // metres, less than nought inside
 ```
 
+## Lanes that wind between huts or tents, and which way each door faces
+
+`bentLanes` of `geometry/ground/bent-lanes.js`. Lanes that wind through a quarter nobody planned: families of them, each on its own bearing, as far apart as told and bent by slow waves. Asked at a place it says how far the nearest lane is and which way a door there looks out onto it.
+
+```js
+import { bentLanes } from 'roamwright/geometry/ground/bent-lanes.js';
+
+const lanes = bentLanes([{ every: 23, half: 1.5, turn: 0.3, seed: 1.3 }, { every: 37, half: 1.4, turn: 1.87, seed: 4.1 }]);
+lanes(12, -40); // null in a lane; else the bearing a house there faces, to the first family's nearest
+```
+
+**Gives back:** The turn of a door there, onto the first family's nearest; null in any of the lanes.
+
 ## Many bodies that writhe, struggle or turn in their sleep, each in its own time
 
 `stirringFigures` of `rendering/people/stirring-figures.js`. Many figures that stir where they are bound: the dead writhing in a gate, sleepers who turn, a host in chains. One body in two attitudes (posed-figure.js), and each of its copies goes from the one to the other and back in its own time. The graphics card mixes the two, so a hundred of them cost the script nothing in a frame.
@@ -1402,6 +1415,24 @@ console.log(near.length); // who stands within 40 metres of a point
 ```
 
 **Gives back:** Where their feet are, metres.
+
+## People walking up and down a street, thick along its market, and buyers standing at the stalls
+
+`streetCrowd` of `motion/crowds/street-crowd.js`. Who is in a street: people going both ways along it, thicker over some stretches than over others, and those who stand at the stalls on either side.
+
+```js
+import { mulberry32 } from 'roamwright';
+import { campWalker } from 'roamwright/geometry/towns/camp-primitives.js';
+import { streetCrowd } from 'roamwright/motion/crowds/street-crowd.js';
+
+const folk = streetCrowd({
+  ...{ from: [0, 0], to: [120, 0], wide: 9, walker: campWalker, random: mulberry32(3) },
+  spans: [[0, 40, 6], [40, 90, 2], [90, 120, 6]], // a walker for every 6 m, and one for every 2 along the market
+  stands: [{ from: 40, to: 90, every: 3, out: [2.4, 3.6] }],
+});
+```
+
+**Gives back:** What `walker` made, the walkers of all the spans first.
 
 ## Rock faces on the steep walls of a land's mesas, with its roads and rivers left as they run
 
