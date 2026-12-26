@@ -12,8 +12,9 @@ import { splitMoving } from '../geometry/builder/moving-parts.js';
 import { createUnitShapes } from '../geometry/builder/primitives.js';
 import { createProps } from '../geometry/props/props.js';
 import { axle, bed, sides } from '../geometry/vehicles/cart-frame.js';
-import { shafts } from '../geometry/vehicles/cart-draught.js';
+import { paddedHarness, shafts } from '../geometry/vehicles/cart-draught.js';
 import { CARTS, buildCart } from '../geometry/vehicles/cart-kinds.js';
+import { panelRow } from '../geometry/vehicles/coach-fittings.js';
 import { facePatches, roofSheets } from '../geometry/vehicles/coach-wear.js';
 import { wheel } from '../geometry/vehicles/cart-wheel.js';
 import { movePart } from '../motion/machines/part-moves.js';
@@ -273,9 +274,23 @@ test('soot lies on a coach’s side and not past it, sheets on its roof, and a p
   const roof = new GB();
   roofSheets(roof, { wide: 2, long: 6, over: 0.05, askew: 0 });
   near(Math.max(...corners(roof).map(({ x }) => x)), 1.05, 0.06);
+  const rich = new GB();
+  panelRow(rich, { long: 3, up: 0.4, high: 0.4 });
+  for (const { x, y } of corners(rich)) assert.ok(Math.abs(x) < 1.6 && y > 0.3 && y < 0.9, `${x} ${y}`);
   const { recipe, moves } = CARTS.oxWagon;
   assert.deepEqual(
     splitMoving(() => new GB(), { ...recipe, bench: null }, moves, { seed: 4 }).map(({ name }) => name),
     ['', 'fore', 'foreWheels'],
   );
+});
+
+test('a padded collar sits on the neck of a horse that stands lower than its wagon', () => {
+  const harness = new GB(),
+    horse = new Matrix4().makeTranslation(0.8, -0.5, 4),
+    { neck } = paddedHarness(harness, { horse, tip: [0, 1, 4.6], bar: [0, 0.5, 2.3] });
+  assert.deepEqual(
+    placeOf(neck).map(value => Math.round(value * 100) / 100),
+    [0.8, 0.81, 4.68],
+  );
+  near(Math.min(...corners(harness).map(({ y }) => y)), 0.44, 0.04, 'its lowest is the foot of the collar');
 });

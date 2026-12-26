@@ -55,19 +55,20 @@ To change one of the engine's, spread its recipe: `{ ...CARTS.wagon.recipe, benc
 
 ## The parts
 
-| Part      | File in `geometry/vehicles/` | What stands on it                 | What it takes, besides wood and iron                                |
-| --------- | ---------------------------- | --------------------------------- | ------------------------------------------------------------------- |
-| `wheel`   | `cart-wheel.js`              | `hub`                             | `high`, `thick`, `spokes`, `dish`, `hub`, `cap`, `broken`           |
-| `axle`    | `cart-frame.js`              | `ends` for wheels, `front`, `bed` | `wide`, `high`, `thick`                                             |
-| `frame`   | `cart-frame.js`              | `fore` and `aft` for axles, `bed` | `axles`, `track`, `bolster`, `thick`                                |
-| `bed`     | `cart-frame.js`              | `deck`, `front`, `edge`           | `long`, `wide`, `planks`, `gone` (of a wreck)                       |
-| `sides`   | `cart-frame.js`              | `top`, `front`                    | `high`, `boards`, `gap`, `staves`, `flare`, `front`, `tail`, `gone` |
-| `shafts`  | `cart-draught.js`            | `tip`                             | `long`, `wide`, `high`, `narrows`, `propped`                        |
-| `pole`    | `cart-draught.js`            | `tip`, `bar`                      | `long`, `high`, `reaches`, `bar`, `bars`                            |
-| `yoke`    | `cart-draught.js`            | `beasts`                          | `beasts`, `apart`, `over`, `bow`                                    |
-| `collars` | `cart-draught.js`            | `beasts`                          | `apart`, `back`, `drop`, `leather`                                  |
-| `tilt`    | `cart-cover.js`              | `crown`                           | `high`, `hoops`, `over`, `cloth`, `rope`                            |
-| `bench`   | `cart-cover.js`              | `seat`                            | `wide`, `deep`, `back`, `high`                                      |
+| Part            | File in `geometry/vehicles/` | What stands on it                 | What it takes, besides wood and iron                                |
+| --------------- | ---------------------------- | --------------------------------- | ------------------------------------------------------------------- |
+| `wheel`         | `cart-wheel.js`              | `hub`                             | `high`, `thick`, `spokes`, `dish`, `hub`, `cap`, `broken`           |
+| `axle`          | `cart-frame.js`              | `ends` for wheels, `front`, `bed` | `wide`, `high`, `thick`                                             |
+| `frame`         | `cart-frame.js`              | `fore` and `aft` for axles, `bed` | `axles`, `track`, `bolster`, `thick`                                |
+| `bed`           | `cart-frame.js`              | `deck`, `front`, `edge`           | `long`, `wide`, `planks`, `gone` (of a wreck)                       |
+| `sides`         | `cart-frame.js`              | `top`, `front`                    | `high`, `boards`, `gap`, `staves`, `flare`, `front`, `tail`, `gone` |
+| `shafts`        | `cart-draught.js`            | `tip`                             | `long`, `wide`, `high`, `narrows`, `propped`                        |
+| `pole`          | `cart-draught.js`            | `tip`, `bar`                      | `long`, `high`, `reaches`, `bar`, `bars`                            |
+| `yoke`          | `cart-draught.js`            | `beasts`                          | `beasts`, `apart`, `over`, `bow`                                    |
+| `collars`       | `cart-draught.js`            | `beasts`                          | `apart`, `back`, `drop`, `leather`                                  |
+| `paddedHarness` | `cart-draught.js`            | `neck`                            | `horse`, `neck`, `tip`, `side`, `bar`, `tree`                       |
+| `tilt`          | `cart-cover.js`              | `crown`                           | `high`, `hoops`, `over`, `cloth`, `rope`                            |
+| `bench`         | `cart-cover.js`              | `seat`                            | `wide`, `deep`, `back`, `high`                                      |
 
 A coach has these besides:
 
@@ -78,6 +79,7 @@ A coach has these besides:
 | `coachRoof`   | `coach-body.js`              | `top`                                                              | `rise`, `round`, `over`, `cloth`                                                                      |
 | `coachDoor`   | `coach-fittings.js`          | `step`, `sill`                                                     | `ahead`, `wide`, `high`, `window`                                                                     |
 | `coachWindow` | `coach-fittings.js`          | `pane`                                                             | `ahead`, `up`, `wide`, `high`, `glass`                                                                |
+| `panelRow`    | `coach-fittings.js`          |                                                                    | `count`, `long`, `up`, `high`, `lozenge`, `paint`, `gilt`                                             |
 | `coachLamp`   | `coach-fittings.js`          | `flame`                                                            | `high`, `proud`, `lit`                                                                                |
 | `boxSeat`     | `coach-fittings.js`          | `seat`, `foot`                                                     | `wide`, `long`, `up`, `high`, `deep`                                                                  |
 | `coachBoot`   | `coach-fittings.js`          | `lid`                                                              | `wide`, `long`, `high`, `up`, `leather`                                                               |

@@ -1,21 +1,22 @@
 /**
- * The two materials of what is not dull: one that takes the light as metal, polished stone or something wet does, by the name of its look, and one that no
- * light changes, for coals, a light in ice, or a shadow that goes by itself. Both take the colours of the builders' corners.
+ * Three plain materials: one for what is dull, as hide, cloth and earth; one that takes the light as metal, polished stone or something wet does, by the name of its look, and one that no
+ * light changes, for coals, a light in ice, or a shadow that goes by itself. All take the colours of the builders' corners.
  *
  * ```js
- * import { createShinyMaterial, createUnlitMaterial } from 'roamwright/rendering/materials/bright-materials.js';
+ * import { createMatteMaterial, createShinyMaterial, createUnlitMaterial } from 'roamwright/rendering/materials/bright-materials.js';
  *
  * const coins = createShinyMaterial('struck'),
  *   embers = createUnlitMaterial(),
+ *   rats = createMatteMaterial(), // the cheapest that takes the light
  *   shadow = createUnlitMaterial({ opacity: 0.24 }),
  *   threads = createUnlitMaterial({ color: 0xdde6f6, opacity: 0.4, both: true });
  * ```
  *
  * @level part
- * @need coins, blades, crowns, polished stone, obsidian, coals
+ * @need fur, sacks, earth, coins, blades, crowns, polished stone, obsidian, coals
  * @module
  */
-import { DoubleSide, MeshBasicMaterial, MeshStandardMaterial } from 'three';
+import { DoubleSide, MeshBasicMaterial, MeshLambertMaterial, MeshStandardMaterial } from 'three';
 import { nearestWord } from '../../runtime/kinds/nearest-word.js';
 
 /** How much of a metal each look is, and how rough: struck coin, a blade in use, hammered iron left in the weather, polished stone, what is wet, blown glass, black glass
@@ -30,6 +31,21 @@ export const LOOKS = Object.freeze({
   obsidian: { metalness: 0.38, roughness: 0.23 },
   lacquer: { metalness: 0.05, roughness: 0.45 },
 });
+
+/**
+ * Makes one that is dull: it takes the light and gives none of it back as a gleam, the cheapest to draw of all that do.
+ * @param {object} [o]
+ * @param {number} [o.color] sRGB, for a mesh with no colours at its corners; they are read, if it is not said.
+ * @param {number} [o.opacity=1] Under 1 what is behind it is seen through it.
+ * @param {boolean} [o.both=false] Seen from both sides, as cloth is.
+ * @returns {MeshLambertMaterial}
+ */
+export function createMatteMaterial({ color, opacity = 1, both = false } = {}) {
+  const own = color === undefined ? { vertexColors: true } : { color };
+  if (opacity < 1) Object.assign(own, { opacity, transparent: true });
+  if (both) own.side = DoubleSide;
+  return new MeshLambertMaterial(own);
+}
 
 /**
  * Makes one that shines.
