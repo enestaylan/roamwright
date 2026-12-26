@@ -1,6 +1,7 @@
 /**
  * Lines and rings of a map given the wander of real ones, from a few points and a seed: a shore, a cliff's rim, the outline of a mesa with its buttresses
- * and bays; what fell from them, fanned out below; and a line cut into even steps. Plain arithmetic with no state, so that a world's data may hold the few
+ * and bays; what fell from them, fanned out below; and a line cut into even steps or an oval
+ * into slices. Plain arithmetic with no state, so that a world's data may hold the few
  * points and take the rest from here, the same in a page, a worker and Node.
  *
  * ```js
@@ -116,4 +117,23 @@ export const steppedLine = (line, most, longOf = ([ax, ay], [bx, by]) => Math.hy
     const from = line[i],
       pieces = Math.ceil(longOf(from, to) / most);
     return Array.from({ length: pieces }, (_, k) => from.map((value, axis) => value + ((to[axis] - value) * k) / pieces));
+  });
+
+/**
+ * An oval as slices across its breadth, each a box as deep as the oval is there: what keeps a flyer or a walker out of an outcrop or a mound without an
+ * outline to reckon with.
+ * @param {object} oval
+ * @param {number} [oval.x=0] Its middle; `y` likewise.
+ * @param {number} [oval.y=0]
+ * @param {number} oval.rx Half its breadth.
+ * @param {number} oval.ry Half its depth.
+ * @param {number} oval.slice Metres from one slice to the next.
+ * @param {number} [oval.ends=0] Metres left out at either end, where an outcrop is low.
+ * @param {number} [oval.lap=0] How far each reaches over the next.
+ * @returns {number[][]} `[x, y, half its breadth, half its depth]` each.
+ */
+export const slicedOval = ({ x = 0, y = 0, rx, ry, slice, ends = 0, lap = 0 }) =>
+  Array.from({ length: Math.floor((2 * (rx - ends)) / slice) + 1 }, (_, i) => {
+    const out = -rx + ends + i * slice;
+    return [x + out, y, slice / 2 + lap, ry * Math.sqrt(1 - (out / rx) ** 2)];
   });

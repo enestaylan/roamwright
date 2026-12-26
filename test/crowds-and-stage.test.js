@@ -500,6 +500,30 @@ test('moving sources track their position without displacing a stationary cubema
   assert.equal(budget.lights[1].position.x, 3);
 });
 
+test('after a cut the lights stand at once with the flames of the new view', () => {
+  const camera = new THREE.PerspectiveCamera(),
+    budget = createLightBudget({ parent: new THREE.Group(), count: 2, strength: s => s.power, flicker: () => 1 }),
+    row = [0, -4, -40, -44].map(z => ({ x: 0, y: 0, z, r: 1, g: 1, b: 1, reach: 10, held: -1, power: 3 })),
+    lookFrom = z => {
+      camera.position.z = z;
+      camera.updateMatrixWorld();
+      budget.begin(camera);
+      for (const flame of row) budget.consider(flame, 0, 0, z, 1);
+      budget.settle();
+      budget.fadeLights(1 / 60, 0, 1);
+      return row.map(({ held }) => (held < 0 ? 0 : budget.lights[held].intensity));
+    };
+  budget.cut();
+  assert.deepEqual(lookFrom(3), [3, 3, 0, 0]);
+  budget.cut();
+  assert.equal(budget.due(0), true, 'it does not wait its turn');
+  assert.deepEqual(lookFrom(-37), [0, 0, 3, 3]);
+  assert.ok(
+    lookFrom(3).every(shown => shown < 3),
+    'without a cut they fade',
+  );
+});
+
 test('a lane opens through a crowd as somebody walks it, widest at its line, and all is forgotten at a calm', () => {
   const s = createSpaces({ id: 'world' }),
     alarms = createCrowdAlarms({ steer: s.steer }),

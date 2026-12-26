@@ -103,7 +103,7 @@ export function hourShadow(hourShare, source, night, [from, to] = SHADOW_DUSK) {
  *   shadow for a quality preset; `update(dt, night)` each frame (night: 0 by day, 1 at night); `watchLamps(list)`; `flash(x, y, z,
  *   tint, light, life)` a short light; `spell(r, g, b, { kind, reach })` a moving light with optional flame kind and reach in
  *   metres, returning `{ move(point, power), release() }`; `soon()` chooses again
- *   in the coming frame; `refreshShadow()` rescans lights and forces the point shadow to redraw on the next lit frame (e.g.
+ *   in the coming frame; `cut()` chooses now, every light at once at its full, for a camera that has jumped (a film's cut); `refreshShadow()` rescans lights and forces the point shadow to redraw on the next lit frame (e.g.
  *   after a scene places new cast members into an already-lit room); and `lead`, the brightest fire light now ({ position,
  *   intensity, on }).
  */
@@ -137,7 +137,8 @@ export function createFireLightWatch({
   let budget = null,
     pools = null,
     lamps = null,
-    shadowDirty = false;
+    shadowDirty = false,
+    hour = 0; // the last `night` it was told
   const lead = { position: new THREE.Vector3(), intensity: 0, on: false };
   const strength = (rec, night) => rec.power * hourShare(rec, night);
   // The shadow is six draws of what moves round the flame over the picture of what stands still: only while the light is up, at
@@ -201,7 +202,17 @@ export function createFireLightWatch({
     budget?.soon();
   }
 
+  // Called when the camera already stands on its new view: the very frame of the cut is lit by the new view's flames.
+  function cut() {
+    if (!budget) return;
+    camera.updateMatrixWorld();
+    shadowDirty = true;
+    budget.cut();
+    update(0, hour);
+  }
+
   function update(dt, night) {
+    hour = night;
     if (budget.due(dt)) choose(night);
     const t = elapsed(),
       lights = budget.lights,
@@ -270,6 +281,7 @@ export function createFireLightWatch({
     flash,
     spell,
     soon,
+    cut,
     refreshShadow,
     lead,
     watchLamps(list) {

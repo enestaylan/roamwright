@@ -12,7 +12,7 @@ import * as THREE from 'three';
  * A budget of real point lights for many small sources (flames, lanterns, a spell's glow). A few times a second the sources that
  * matter most, the nearest and strongest in view, are each handed one of a small set of point lights made once, before any shader
  * is compiled. A light changing hands fades out and in again by intensity and is never switched off (switching a light off
- * recompiles every material). The first light may cast shadows: it goes to the source that matters most once that clearly
+ * recompiles every material); after `cut()`, for an eye that has jumped, the lights are all at once where they belong. The first light may cast shadows: it goes to the source that matters most once that clearly
  * outranks the one it holds. Sources too far for a light may still be kept, nearest first, as `pools` for a cheaper stand-in.
  *
  * A source is a record the caller keeps: x, y, z (metres), r, g, b (linear colour), `power` (intensity at full), `reach`
@@ -64,7 +64,8 @@ export function createLightBudget({
     poolD = new Float64Array(poolCount);
   let strongestFixed = null;
   let scanT = 0,
-    round = 0;
+    round = 0,
+    afresh = false; // the eye has jumped: nothing it saw before holds a light
   const sphere = new THREE.Sphere(),
     frustum = new THREE.Frustum(),
     viewProjection = new THREE.Matrix4();
@@ -97,6 +98,7 @@ export function createLightBudget({
   // Starts a round of choosing, seen through `camera`.
   function begin(camera) {
     round++;
+    if (afresh) for (let i = 0; i < count; i++) if (held[i]) release(i);
     strongestFixed = null;
     picked.length = 0;
     pools.length = 0;
@@ -183,6 +185,8 @@ export function createLightBudget({
       record.held = i;
       aim(lights[i], record);
     }
+    if (afresh) for (let i = 0; i < count; i++) level[i] = held[i] ? 1 : 0;
+    afresh = false;
   }
   // Whether a round of choosing is due after deltaSeconds.
   function due(deltaSeconds) {
@@ -193,6 +197,12 @@ export function createLightBudget({
   }
   // Chooses again in the coming frame (a flash should not wait its turn).
   function soon() {
+    scanT = 0;
+  }
+  // Chooses afresh in the coming frame, every light at once as bright as it will be: a film has cut, or the visitor stands somewhere
+  // else, and a light that faded from the old view's flames to the new one's would be seen to jump.
+  function cut() {
+    afresh = true;
     scanT = 0;
   }
   // Fades the lights towards this round's choosing and flickers them, at clock t; returns the index of the brightest light whose
@@ -218,7 +228,7 @@ export function createLightBudget({
     return lead;
   }
 
-  return { lights, held, picked, pools, begin, consider, settle, due, soon, fadeLights };
+  return { lights, held, picked, pools, begin, consider, settle, due, soon, cut, fadeLights };
 }
 
 /**
