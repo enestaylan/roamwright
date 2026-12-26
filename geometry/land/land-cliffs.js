@@ -19,7 +19,7 @@
  * @module
  */
 import { sstep } from '../../math/numbers/scalar.js';
-import { outlineDistance, outlineEdges } from '../shore-grid.js';
+import { outlineDistance, outlineEdges } from '../ground/shore-grid.js';
 import { createCliffFaces } from './cliff-faces.js';
 
 /** The figures of {@link createLandCliffs}: metres, unless they say otherwise. */

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { packCellMask, cellIsSet } from 'roamwright/geometry/cell-mask.js';
+import { packCellMask, cellIsSet } from 'roamwright/geometry/ground/cell-mask.js';
 
 test('packed cells cross row and byte boundaries and transfer between threads', () => {
   const source = packCellMask(5, 3, i => [0, 7, 8, 14].includes(i));

@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 import { cycleDelta } from '../../math/numbers/periodic.js';
 import { TAU, clamp } from '../../math/numbers/scalar.js';
-import { birdActsState, poseBirdDoing } from '../../motion/bird-acts.js';
+import { birdActsState, poseBirdDoing } from '../../motion/animals/bird-acts.js';
 import { createBirdFigure } from './bird-figure.js';
 import { creatureMaterial } from './creature-material.js';
 

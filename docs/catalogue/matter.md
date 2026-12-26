@@ -12,10 +12,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 ## A broken block's bare corners, for stones drawn by the hundred or at rest on ground of your own
 
-`brokenRock` of `geometry/broken-rock.js`. Broken rock as it falls and lies: blocks parted along flat joints with their corners chipped, many small to few large, sunk in what they lie on and leaning on one another. Pure arithmetic, worker-safe.
+`brokenRock` of `geometry/stones/broken-rock.js`. Broken rock as it falls and lies: blocks parted along flat joints with their corners chipped, many small to few large, sunk in what they lie on and leaning on one another. Pure arithmetic, worker-safe.
 
 ```js
-import { brokenRock } from 'roamwright/geometry/broken-rock.js';
+import { brokenRock } from 'roamwright/geometry/stones/broken-rock.js';
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
 
 const { position, normal, height } = brokenRock(mulberry32(7), { flat: 0.5 }); // the corners of one block, a metre across
@@ -57,11 +57,11 @@ const palette = {
 
 ## A color for a part, or a stuff with its wear
 
-`paint` of `geometry/stuff.js`. The colour of a part, and what it is made of where that is said.
+`paint` of `geometry/builder/stuff.js`. The colour of a part, and what it is made of where that is said.
 
 ```js
-import { GeometryBuilder } from 'roamwright';
-import { paint } from 'roamwright/geometry/stuff.js';
+import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
+import { paint } from 'roamwright/geometry/builder/stuff.js';
 
 const into = new GeometryBuilder();
 const leather = paint(into, { color: 0x69493d, of: 'leather', worn: 0.4 }); // the color a shape of this builder takes
@@ -126,13 +126,14 @@ const lake = { x: 0, z: 0, rx: 120, rz: 80 },
 
 ## A lamp's shadow of what never moves, drawn once
 
-`markStill` of `rendering/materials/still-casters.js`. Static shadow-caster layer markers and per-renderer point-shadow cache revision tracking.
+`stillCastersFor` of `rendering/materials/still-casters.js`. Static shadow-caster layer markers and per-renderer point-shadow cache revision tracking.
 
 ```js
 import * as THREE from 'three';
-import { markStill } from 'roamwright/rendering/materials/still-casters.js';
+import { stillCastersFor } from 'roamwright/rendering/materials/still-casters.js';
 
-const table = markStill(new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial()));
+const table = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial());
+stillCastersFor(renderer).markStill(table); // a cached lamp's shadow keeps it
 ```
 
 ## A lit window or a lamp's glass, for next to nothing
@@ -161,11 +162,11 @@ const paved = bakeGroundMask({ x: -25, z: -25, width: 50, depth: 50, step: 0.5 }
 
 ## A model put together from coloured parts, as one mesh
 
-`GeometryBuilder` of `geometry/builder.js`. Build static or skinned triangle geometry from coloured parts. Workers can produce attribute arrays for a renderer on the main thread.
+`GeometryBuilder` of `geometry/builder/builder.js`. Build static or skinned triangle geometry from coloured parts. Workers can produce attribute arrays for a renderer on the main thread.
 
 ```js
 import * as THREE from 'three';
-import { GeometryBuilder } from 'roamwright/geometry/builder.js';
+import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
 
 const b = new GeometryBuilder();
 b.box(0, 0, 0, 4, 2.4, 3, [0.3, 0.24, 0.16]); // four metres by three, on the ground
@@ -230,10 +231,10 @@ const swell = createLandSwells({ noise: createNoise(7).fbm, swells: true });
 
 ## A rock with a level top, to sit on or to lay something on
 
-`levelStone` of `geometry/level-stone.js`. A rock with a level top to sit, stand or lay something on, cut from any stone's shape.
+`levelStone` of `geometry/stones/level-stone.js`. A rock with a level top to sit, stand or lay something on, cut from any stone's shape.
 
 ```js
-import { levelStone } from 'roamwright/geometry/level-stone.js';
+import { levelStone } from 'roamwright/geometry/stones/level-stone.js';
 
 const seat = levelStone(geometry, { size: [2, 2.6, 1.8], over: -0.4, top: 0.6 });
 ```
@@ -311,11 +312,11 @@ const canvas = createClothMaterial({ weaveTexture: weave, crumpleTexture: crumpl
 
 ## Boulders in a wall's mesh drawn as rock, not cut into its courses
 
-`drawStonesWith` of `geometry/loose-stones.js`. Loose stones among what is built. A material made for walls lays its courses and joints over whatever is drawn with it, so that a boulder heaped into the same shape as a wall, or the stones round a hearth, stood there cut into blocks. Told which material natural rock has beside a wall's own, a builder's stones are drawn with that one.
+`drawStonesWith` of `geometry/stones/loose-stones.js`. Loose stones among what is built. A material made for walls lays its courses and joints over whatever is drawn with it, so that a boulder heaped into the same shape as a wall, or the stones round a hearth, stood there cut into blocks. Told which material natural rock has beside a wall's own, a builder's stones are drawn with that one.
 
 ```js
 import * as THREE from 'three';
-import { drawStonesWith } from 'roamwright/geometry/loose-stones.js';
+import { drawStonesWith } from 'roamwright/geometry/stones/loose-stones.js';
 
 const masonry = new THREE.MeshStandardMaterial({ vertexColors: true }),
   rock = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 });
@@ -363,13 +364,27 @@ random(); // from 0 to 1; the next call gives the next number, and seed 7 always
 
 ## Copies with no tint drawn by the program of tinted ones
 
-`whiteInstanceColor` of `geometry/instance-color.js`. The colours of instances: a white one for a batch that has none of its own.
+`whiteInstanceColor` of `geometry/builder/instance-color.js`. The colours of instances: a white one for a batch that has none of its own.
 
 ```js
 import * as THREE from 'three';
-import { whiteInstanceColor } from 'roamwright/geometry/instance-color.js';
+import { whiteInstanceColor } from 'roamwright/geometry/builder/instance-color.js';
 
 const posts = whiteInstanceColor(new THREE.InstancedMesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial(), 12));
+```
+
+## Fallen or stacked drums of columnar basalt
+
+`columnBlock` of `geometry/land/column-drums.js`. Columns of basalt broken off and thrown down: one drum of a column, and a block split off a cliff along its columns, its drums stacked, its top a fracture. For what has fallen; a cliff or a mountain of standing columns is column-rock.js. Worker-safe: no page.
+
+```js
+import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
+import { columnBlock } from 'roamwright/geometry/land/column-drums.js';
+import { TRS } from 'roamwright/geometry/builder/primitives.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+
+const rock = new GeometryBuilder();
+columnBlock(rock, { at: TRS(0, -1, 0, 1, 1, 1, 0, 0.2, 0), wide: 4, deep: 3, high: 14, random: mulberry32(7) }); // a shard on end, leaning
 ```
 
 ## Furrows, young rows and ripe corn on the ground without a blade of geometry
@@ -418,10 +433,10 @@ const grainAt = (u, v) => tfbm(u, v, 8, 3, 11);
 
 ## How a vehicle lies on its way, on slopes and round bends
 
-`layOnWay` of `motion/vehicle-rolling.js`. How a vehicle that is drawn or driven lies on its way: its body along the line between its axles, on the slope there, its foremost axle turned to where it is drawn, and a little rocking on a rough road. All of it follows from the way and the metres gone, so that a scene can be wound back. Worker-safe.
+`layOnWay` of `motion/vehicles/vehicle-rolling.js`. How a vehicle that is drawn or driven lies on its way: its body along the line between its axles, on the slope there, its foremost axle turned to where it is drawn, and a little rocking on a rough road. All of it follows from the way and the metres gone, so that a scene can be wound back. Worker-safe.
 
 ```js
-import { layOnWay, pointOnVehicle, straightWay, vehicleLie } from 'roamwright/motion/vehicle-rolling.js';
+import { layOnWay, pointOnVehicle, straightWay, vehicleLie } from 'roamwright/motion/vehicles/vehicle-rolling.js';
 
 const road = straightWay((x, z) => Math.sin(z / 9) * 0.5);
 const lie = layOnWay(ahead => road(20 + ahead), { fore: 1.2, aft: -1.2, drawn: 3.4 }, 20, vehicleLie());
@@ -432,10 +447,10 @@ const lantern = pointOnVehicle(lie, { side: 0.9, up: 1.8, ahead: 1 });
 
 ## How far a place lies from a road, or a road laid into a grid of the ground
 
-`nearestPathPoint` of `geometry/path-field.js`. Measure the distance to a path or bake a sampled route into row-major terrain grids.
+`nearestPathPoint` of `geometry/ground/path-field.js`. Measure the distance to a path or bake a sampled route into row-major terrain grids.
 
 ```js
-import { nearestPathPoint, pathBox } from 'roamwright/geometry/path-field.js';
+import { nearestPathPoint, pathBox } from 'roamwright/geometry/ground/path-field.js';
 
 const line = [
     [0, 0],
@@ -451,10 +466,10 @@ if (nearestPathPoint(road, 100, 60, 80, near)) near.d; // metres from the road
 
 ## How far a point is from a crag, a tower or a wall, for whatever must not fly into it
 
-`solidRound` of `motion/solid-field.js`. How far a point lies from a solid, inside or out: a signed distance baked from the solid's own closed mesh onto a grid, and plain shapes for towers and walls. What moves among solids is kept out of them by it (`motion/keep-out.js`). Pure arithmetic, worker-safe.
+`solidRound` of `motion/solids/solid-field.js`. How far a point lies from a solid, inside or out: a signed distance baked from the solid's own closed mesh onto a grid, and plain shapes for towers and walls. What moves among solids is kept out of them by it (`motion/solids/keep-out.js`). Pure arithmetic, worker-safe.
 
 ```js
-import { solidRound } from 'roamwright/motion/solid-field.js';
+import { solidRound } from 'roamwright/motion/solids/solid-field.js';
 
 const tower = solidRound({ x: 0, z: 0, r: 6, y0: 0, y1: 30 });
 tower.distance(10, 5, 0); // four metres off
@@ -488,6 +503,20 @@ await cardDone();
 ```
 
 **Gives back:** `cardBlocks`, `cardDone`, `cardWork`, `timeCard`.
+
+## Lawns and gravel walks on a town's ground, as the shares of a map
+
+`lawnAt` of `geometry/land/lawn-map.js`. What a map of lawns holds at a place: turf that stops a little short of what bounds the lawn, and the gravel walks across it, each with a soft edge about as wide as a texel of the map. For the bake of a town's ground. Worker-safe: no Three.js.
+
+```js
+import { lawnAt } from 'roamwright/geometry/land/lawn-map.js';
+
+const lawn = { r: [0, 0, 8, 6], w: [[0, 6, 0, -2]] }; // 16 m by 12 m, a walk up its middle
+lawnAt(lawn, 3, 1).turf; // 1: on the grass
+lawnAt(lawn, 0.4, 1).walk; // 1: on the gravel
+```
+
+**Gives back:** Each 0 to 1.
 
 ## Leaves and bark for every plant of a page
 
@@ -523,11 +552,11 @@ installLocalLightCulling(); // once, before the first material is compiled
 
 ## One geometry's buffers shared by several meshes, or arrays made on a worker turned into a geometry
 
-`geometryView` of `geometry/geometry-view.js`. Turn builder arrays into BufferGeometry, and share a source geometry's buffers under a view's own identity. Kept apart from the larger coloured-part builder so disposal can also find a view's source.
+`geometryView` of `geometry/meshes/geometry-view.js`. Turn builder arrays into BufferGeometry, and share a source geometry's buffers under a view's own identity. Kept apart from the larger coloured-part builder so disposal can also find a view's source.
 
 ```js
 import * as THREE from 'three';
-import { geometryView } from 'roamwright/geometry/geometry-view.js';
+import { geometryView } from 'roamwright/geometry/meshes/geometry-view.js';
 
 const crate = new THREE.BoxGeometry(1, 1, 1),
   shared = geometryView(crate); // its own identity, the same buffers on the card
@@ -535,10 +564,10 @@ const crate = new THREE.BoxGeometry(1, 1, 1),
 
 ## One skinned body from two, or what of it goes with a bone
 
-`shareOn` of `geometry/people/skinned-arrays.js`. Work on a skinned body's arrays (geometry/builder.js, `parts`) once it is built: how much of a point follows some bones, and one body's points put after another's. Plain arithmetic, for the workers.
+`shareOn` of `geometry/people/skinned-arrays.js`. Work on a skinned body's arrays (geometry/builder/builder.js, `parts`) once it is built: how much of a point follows some bones, and one body's points put after another's. Plain arithmetic, for the workers.
 
 ```js
-import { HEAD } from 'roamwright/geometry/figure-bones.js';
+import { HEAD } from 'roamwright/geometry/bodies/figure-bones.js';
 import { createFigureBuilder } from 'roamwright/geometry/people/figure-body.js';
 import { appended, shareOn } from 'roamwright/geometry/people/skinned-arrays.js';
 
@@ -672,10 +701,10 @@ const gain = rushOfAir(22); // at twenty-two metres a second
 
 ## The box, cylinder, cone and stone that everything is put together from
 
-`createUnitShapes` of `geometry/primitives.js`. Unit meshes, transforms and colour helpers for assembling models with a geometry builder.
+`createUnitShapes` of `geometry/builder/primitives.js`. Unit meshes, transforms and colour helpers for assembling models with a geometry builder.
 
 ```js
-import { box, createUnitShapes } from 'roamwright/geometry/primitives.js';
+import { box, createUnitShapes } from 'roamwright/geometry/builder/primitives.js';
 
 const { box, cyl } = createUnitShapes(); // each one metre across, to be stretched
 ```
@@ -780,10 +809,10 @@ const random = mulberry32(7),
 
 ## Thousands of still things whose places are worked out once
 
-`trackWorldMatrices` of `motion/world-matrices.js`. Where everything stands in the world, worked out once a frame and only for what moved Update world transforms once before rendering multiple passes. Compose a local matrix when its transform changes, then propagate changes through descendants. Reparenting also invalidates the world transform. For manually managed matrices, set matrixWorldNeedsUpdate after editing the matrix directly.
+`trackWorldMatrices` of `motion/bodies/world-matrices.js`. Where everything stands in the world, worked out once a frame and only for what moved Update world transforms once before rendering multiple passes. Compose a local matrix when its transform changes, then propagate changes through descendants. Reparenting also invalidates the world transform. For manually managed matrices, set matrixWorldNeedsUpdate after editing the matrix directly.
 
 ```js
-import { trackWorldMatrices } from 'roamwright/motion/world-matrices.js';
+import { trackWorldMatrices } from 'roamwright/motion/bodies/world-matrices.js';
 
 trackWorldMatrices(scene);
 ```
@@ -828,10 +857,10 @@ const country = createWildCountry({ noise: createNoise(7) }),
 
 ## Wool, leather or mail told apart on one figure's clothes
 
-`garmentTag` of `geometry/garment-tags.js`. What each point of a figure's clothes is made of, as one number its material reads.
+`garmentTag` of `geometry/bodies/garment-tags.js`. What each point of a figure's clothes is made of, as one number its material reads.
 
 ```js
-import { KIND, garmentTag } from 'roamwright/geometry/garment-tags.js';
+import { KIND, garmentTag } from 'roamwright/geometry/bodies/garment-tags.js';
 
 const cloak = garmentTag(KIND.wool); // the number every point of the cloak carries
 ```

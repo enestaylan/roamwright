@@ -17,9 +17,9 @@
  * @module
  */
 import { Matrix4 } from 'three';
-import { inFrame } from '../assemble.js';
-import { GeometryBuilder } from '../builder.js';
-import { placedPart } from '../placed-part.js';
+import { inFrame } from '../builder/assemble.js';
+import { GeometryBuilder } from '../builder/builder.js';
+import { placedPart } from '../builder/placed-part.js';
 import { builderOf } from '../props/craft.js';
 import { buildTool } from '../props/tool-kinds.js';
 

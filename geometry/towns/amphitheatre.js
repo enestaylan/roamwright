@@ -8,8 +8,8 @@
 import { dim } from '../../math/numbers/color.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU } from '../../math/numbers/scalar.js';
-import { GB } from '../builder.js';
-import { C as defaultColor } from '../primitives.js';
+import { GB } from '../builder/builder.js';
+import { C as defaultColor } from '../builder/primitives.js';
 
 /** Default proportions in metres, and the colour of the stone. */
 export const AMPHITHEATRE_DEFAULTS = Object.freeze({
@@ -38,6 +38,8 @@ export const AMPHITHEATRE_DEFAULTS = Object.freeze({
   /** Sandstone, in sRGB, and its jitter. */
   stone: 0xc9b089,
   jitter: 0.06,
+  /** The arena's floor, raked sand level with `at.y`, in sRGB; none is laid if null. */
+  floor: null,
   /** Metres the wall's footings reach below the lowest ground under them. */
   sink: 1.2,
 });
@@ -128,6 +130,13 @@ export function buildAmphitheatre(builder = new GB(), at, options = {}) {
       }
     }
     ring(settings.arena + 0.02, fromAngle, toAngle, 0.9, at.y - 0.4, at.y + podium + (gate ? -podium + 0.6 : 0.9), shade(0.9)); // the podium
+  }
+  if (settings.floor !== null) {
+    const sand = color(settings.floor, 0.03, random),
+      reach = settings.arena * 1.02, // to under the podium
+      rim = b => world(rx * reach * Math.cos((b * TAU) / bays), rz * reach * Math.sin((b * TAU) / bays));
+    for (let b = 0; b < bays; b++)
+      for (const [x, z] of [[at.x, at.z], rim(b + 1), rim(b)]) builder.raw(x, at.y + 0.02, z, 0, 1, 0, ...sand); // prettier-ignore
   }
   return { builder, arena: { rx: arenaX, rz: arenaZ }, gates, top: wallTop };
 }

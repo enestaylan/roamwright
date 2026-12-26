@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Group, InstancedMesh, Matrix4, MeshStandardMaterial } from 'three';
-import { STONE_FEET, STONE_GATHERING, gatherAtStones, strewStoneFeet } from '../geometry/stone-feet.js';
-import { wornStone } from '../geometry/worn-stone.js';
+import { STONE_FEET, STONE_GATHERING, gatherAtStones, strewStoneFeet } from '../geometry/stones/stone-feet.js';
+import { wornStone } from '../geometry/land/worn-stone.js';
 import { mulberry32 } from '../math/numbers/random.js';
 
 const slope = x => x * 0.3; // rises to the east

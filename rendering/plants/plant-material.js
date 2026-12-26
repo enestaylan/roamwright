@@ -24,7 +24,7 @@ import { SHADE_PLANTS } from '../../geometry/plants/shade-kinds.js';
 import { marshGeometry } from '../../geometry/plants/plant-marsh.js';
 import { MARSH_PLANTS } from '../../geometry/plants/marsh-kinds.js';
 import { BED_PLANTS, bedGeometry } from '../../geometry/plants/plant-vegetable.js';
-import { WIND_SWAY_GLSL } from '../../motion/wind.js';
+import { WIND_SWAY_GLSL } from '../../motion/weather/wind.js';
 import { PRESSED_ANY, createPressedDiscs, pressedDiscsPars, pressedOverGLSL, pressedStandingGLSL } from './pressed-cover.js';
 import { patchMatteSurfaceLight, thinSurfaceLight } from '../materials/surface-light.js';
 

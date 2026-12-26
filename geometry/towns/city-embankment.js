@@ -5,8 +5,8 @@
  * @module
  */
 
-import { SIDE, SURFACE, wallFrame } from '../city-surface.js';
-import { C } from '../primitives.js';
+import { SIDE, SURFACE, wallFrame } from '../builder/city-surface.js';
+import { C } from '../builder/primitives.js';
 
 const FOOT = 2.2; // metres the wall goes down under the water
 const COPING = Object.freeze({ low: -0.12, high: 0.34, back: -0.42, front: 0.08 });
@@ -141,7 +141,7 @@ function layDrain(faces, u, v) {
 /**
  * Builds a stretch of the wall.
  *
- * @param {import('../city-surface.js').CityFaces} faces Where the faces go.
+ * @param {import('../builder/city-surface.js').CityFaces} faces Where the faces go.
  * @param {number[]} from `[x, z]` of its beginning, metres; the water lies to the right of who walks from it to the end.
  * @param {number[]} to `[x, z]` of its end.
  * @param {object} o

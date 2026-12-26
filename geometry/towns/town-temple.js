@@ -8,7 +8,7 @@
 
 import { TAU } from '../../math/numbers/scalar.js';
 import { doorAlong, middleDoor } from './house-kit-courtyard.js';
-import { C as defaultColor } from '../primitives.js';
+import { C as defaultColor } from '../builder/primitives.js';
 
 /** A broad, shallow step: its rise and tread in metres. */
 const STEP = { rise: 0.45, tread: 1.8 };

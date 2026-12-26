@@ -6,7 +6,7 @@
  */
 import { dim } from '../../math/numbers/color.js';
 import { clamp, sstep } from '../../math/numbers/scalar.js';
-import { C } from '../primitives.js';
+import { C } from '../builder/primitives.js';
 import { TIMBER_MARKS, board, sweepTimber } from './ship-timber.js';
 
 const RUN_OUT = 1.6, // metres over which each end of it closes with her side

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createIrrigatedFields } from '../geometry/irrigated-fields.js';
+import { createIrrigatedFields } from '../geometry/plants/irrigated-fields.js';
 import { createFarmPlots } from '../geometry/land/farm-plots.js';
 import { createLandSite } from '../geometry/land/land-site.js';
 import { createHeldSwells, createLandSwells } from '../geometry/land/land-swells.js';

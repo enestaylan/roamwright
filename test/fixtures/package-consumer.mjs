@@ -1,18 +1,18 @@
 import assert from 'node:assert/strict';
-import { insertPartGroups } from 'roamwright/geometry/part-ranges.js';
-import { PointBuckets } from 'roamwright/geometry/point-buckets.js';
-import { createDeckSurface } from 'roamwright/motion/deck-surface.js';
+import { insertPartGroups } from 'roamwright/geometry/meshes/part-ranges.js';
+import { PointBuckets } from 'roamwright/geometry/ground/point-buckets.js';
+import { createDeckSurface } from 'roamwright/motion/solids/deck-surface.js';
 import { rectangleCorners, rectanglesOverlap } from 'roamwright/math/plane/rectangles.js';
-import { cutBuilderCells } from 'roamwright/geometry/builder-cells.js';
-import { createBuilderFrame } from 'roamwright/geometry/builder-frame.js';
+import { cutBuilderCells } from 'roamwright/geometry/builder/builder-cells.js';
+import { createBuilderFrame } from 'roamwright/geometry/builder/builder-frame.js';
 import { fillRowBands } from 'roamwright/runtime/workers/grid-rows.js';
 import { BufferGeometry, MeshBasicMaterial, Vector3 } from 'three';
 import { CueCursor } from 'roamwright/runtime/films/cue-cursor.js';
 import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
 import { createCameraTrackSampler } from 'roamwright/rendering/camera/camera-track.js';
 import { conversationBearings, ensureHeadroom } from 'roamwright/rendering/camera/stage-framing.js';
-import { naturalEyelidClosure, solvePostureTransition } from 'roamwright/motion/biped-posture.js';
-import { formationSlot, marchTiming, meleeOffset } from 'roamwright/motion/formation.js';
+import { naturalEyelidClosure, solvePostureTransition } from 'roamwright/motion/people/biped-posture.js';
+import { formationSlot, marchTiming, meleeOffset } from 'roamwright/motion/troops/formation.js';
 import {
   actorNameSeed,
   addFenceRing,
@@ -118,7 +118,7 @@ import {
   stormWallGeometry,
   stormWallNoise,
 } from 'roamwright';
-import { geometryOf } from 'roamwright/geometry/builder.js';
+import { geometryOf } from 'roamwright/geometry/builder/builder.js';
 import { createScatterTiles } from 'roamwright/geometry/land/scatter-tiles.js';
 import { buildEar } from 'roamwright/geometry/people/ear.js';
 import { headFn } from 'roamwright/geometry/people/head-shape.js';
@@ -207,11 +207,11 @@ for (const padded of [false, true]) {
 }
 
 import { createEnergyStreamPool } from 'roamwright/rendering/effects/energy-stream.js';
-import { revolveProfile } from 'roamwright/geometry/lathed-vessel.js';
+import { revolveProfile } from 'roamwright/geometry/shapes/lathed-vessel.js';
 import { buildPlankedFloor } from 'roamwright/geometry/towns/planked-floor.js';
-import { hullPeriods } from 'roamwright/motion/hull-hydrostatics.js';
-import { solveHullMotion, vesselDeckHeight } from 'roamwright/motion/vessel-motion.js';
-import { createShipHanging, pendulumLag } from 'roamwright/motion/ship-hanging.js';
+import { hullPeriods } from 'roamwright/motion/ships/hull-hydrostatics.js';
+import { solveHullMotion, vesselDeckHeight } from 'roamwright/motion/ships/vessel-motion.js';
+import { createShipHanging, pendulumLag } from 'roamwright/motion/ships/ship-hanging.js';
 const streams = createEnergyStreamPool({ capacity: 1 });
 assert.ok(streams.acquire());
 streams.dispose();

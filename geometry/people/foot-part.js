@@ -15,8 +15,8 @@
  */
 import { Matrix4 } from 'three';
 import { lerp, sstep } from '../../math/numbers/scalar.js';
-import { definePart, jointAt } from '../assemble.js';
-import { C } from '../primitives.js';
+import { definePart, jointAt } from '../builder/assemble.js';
+import { C } from '../builder/primitives.js';
 import { openEdges } from './cloth-cut.js';
 import { closeRim } from './close-rim.js';
 import { SHIN, footColour, footShares, placedFoot } from './foot-place.js';

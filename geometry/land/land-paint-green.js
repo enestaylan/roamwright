@@ -42,8 +42,14 @@ export const GREEN_LAND_PAINT = Object.freeze({
 });
 
 /**
- * Makes the painter of a green land's ground. The parameters are those of `createDryGround` (`land-paint-dry.js`), and:
+ * Makes the painter of a green land's ground.
  * @param {object} context - What `createLandPainter` shares between its parts.
+ * @param {(x: number, z: number, octaves: number, seed: number) => number} context.fbm - Seeded fractal noise, 0 to 1.
+ * @param {import('./land-site.js').LandSite} context.site - What the height function noted of the place.
+ * @param {ReturnType<import('./land-paint-fields.js').createFieldPaint>} context.fields - The worked ground's painter.
+ * @param {(zones: object[], x: number, z: number) => number} context.cover - How far a place lies in woods or meadows.
+ * @param {(zones: object[], x: number, z: number) => number} context.within - How far it lies in plain ellipses.
+ * @param {object} context.laid - The land laid out: its sea and its zones.
  * @param {typeof GREEN_LAND_TONES} context.greens - The land's colours.
  * @param {(x: number, z: number) => { cover: number, melt: number }} context.glacierAt - How far a place lies in glacier ice, and how thin its snow is there.
  * @param {(x: number, z: number) => number} context.greenAt - How far it is grass grown inside a town's walls.

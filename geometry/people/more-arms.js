@@ -3,7 +3,7 @@
  * person's own arms once more, with their skin, their sleeves and their hands, on bones of its own.
  *
  * ```js
- * import { BONES } from 'roamwright/geometry/figure-bones.js';
+ * import { BONES } from 'roamwright/geometry/bodies/figure-bones.js';
  * import { createFigureBuilder } from 'roamwright/geometry/people/figure-body.js';
  * import { growArms } from 'roamwright/geometry/people/more-arms.js';
  *
@@ -15,7 +15,7 @@
  * @need people with four arms, or six
  * @module
  */
-import { ARM_BONES, ARM_L, ARM_R, FORE_L, FORE_R, HAND_L, HAND_R, MOST_PAIRS, OPEN_L, OPEN_R, SHOULDERS } from '../figure-bones.js';
+import { ARM_BONES, ARM_L, ARM_R, FORE_L, FORE_R, HAND_L, HAND_R, MOST_PAIRS, OPEN_L, OPEN_R, SHOULDERS } from '../bodies/figure-bones.js';
 import { appended, cornersOf, shareOn } from './skinned-arrays.js';
 
 const HALF = 0.5,

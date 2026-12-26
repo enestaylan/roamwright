@@ -4,7 +4,7 @@
  * @module
  */
 
-import { SIDE, SURFACE, skyShare } from '../city-surface.js';
+import { SIDE, SURFACE, skyShare } from '../builder/city-surface.js';
 
 /** Levels of detail: `near` has every bar, `middle` depth without bars, `far` panes laid on a plain wall. */
 export const LEVEL = Object.freeze({ near: 0, middle: 1, far: 2 });
@@ -16,8 +16,8 @@ const FAR_LIFT = 0.03; // metres a far pane lies off its wall
 /**
  * What the parts of one front share while it is built.
  * @typedef {object} HouseWork
- * @property {import('../city-surface.js').CityFaces} walls Everything that is not glass.
- * @property {import('../city-surface.js').CityFaces} glass The panes.
+ * @property {import('../builder/city-surface.js').CityFaces} walls Everything that is not glass.
+ * @property {import('../builder/city-surface.js').CityFaces} glass The panes.
  * @property {object} dress The house's own colours (`dressHouse`, city-styles.js).
  * @property {import('./city-styles.js').CityStyle} style Its row.
  * @property {number} level One of {@link LEVEL}.
@@ -29,7 +29,7 @@ const FAR_LIFT = 0.03; // metres a far pane lies off its wall
 /**
  * Adds a pane with the room behind it.
  *
- * @param {import('../city-surface.js').CityFaces} glass The panes, its frame set.
+ * @param {import('../builder/city-surface.js').CityFaces} glass The panes, its frame set.
  * @param {number[]} across The pane's left and right, metres along the wall.
  * @param {number[]} up Its foot and top.
  * @param {number} out How far out of the wall it stands.

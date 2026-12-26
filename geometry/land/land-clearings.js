@@ -20,7 +20,7 @@
  */
 
 import { sstep } from '../../math/numbers/scalar.js';
-import { nearestPathPoint, pathBox, pathSections } from '../path-field.js';
+import { nearestPathPoint, pathBox, pathSections } from '../ground/path-field.js';
 import { mostOf, UNWORN } from './land-site.js';
 
 /**

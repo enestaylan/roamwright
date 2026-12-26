@@ -6,7 +6,7 @@
  * whatever is planted in the fields.
  *
  * ```js
- * import { createIrrigatedFields } from 'roamwright/geometry/irrigated-fields.js';
+ * import { createIrrigatedFields } from 'roamwright/geometry/plants/irrigated-fields.js';
  * import { createFarmPlots } from 'roamwright/geometry/land/farm-plots.js';
  * import { createLandSite } from 'roamwright/geometry/land/land-site.js';
  * import { createWorkedGround } from 'roamwright/geometry/land/worked-ground.js';
@@ -48,7 +48,7 @@ const NO_WATERS = Object.freeze({ bankDistance: () => Infinity, onDryBank: () =>
 /**
  * Makes a land's worked ground.
  * @param {object} options
- * @param {ReturnType<import('../irrigated-fields.js').createIrrigatedFields>} options.fields - The parcels.
+ * @param {ReturnType<import('../plants/irrigated-fields.js').createIrrigatedFields>} options.fields - The parcels.
  * @param {ReturnType<import('./farm-plots.js').createFarmPlots>} options.plots - The land's farms.
  * @param {import('./land-site.js').LandSite} options.site - The record of the place at hand.
  * @param {object[]} [options.frames] - The frames cities lay their fields by, read as they stand when asked.

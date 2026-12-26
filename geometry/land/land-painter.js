@@ -74,8 +74,8 @@ const NO_BASIN = Object.freeze({ gravel: 0, silt: 0, salt: 0, rock: 0, shade: 1,
  * @param {import('./land-site.js').LandSite} options.site - The record the land's height function fills.
  * @param {object} [options.basin] - What lies on the ground of the land's dry basin (`createDryBasin`'s `ground`), where it has one.
  * @param {object} [options.field] - What its fields say of the parcel under a place (`createIrrigatedFields`' `field`), where it has any.
- * @param {Partial<typeof DRY_LAND_TONES>} [options.tones] - Changes to a dry land's colours ({@link DRY_LAND_TONES}),
- * @param {Partial<typeof GREEN_LAND_TONES>} [options.greens] - and to a green one's ({@link GREEN_LAND_TONES}).
+ * @param {Partial<typeof DRY_LAND_TONES>} [options.tones] - Changes to a dry land's colours ({@link geometry/land/land-paint-dry!DRY_LAND_TONES | DRY_LAND_TONES}),
+ * @param {Partial<typeof GREEN_LAND_TONES>} [options.greens] - and to a green one's ({@link geometry/land/land-paint-green!GREEN_LAND_TONES | GREEN_LAND_TONES}).
  * @param {Record<string, { tone: number[], cover: number }>} [options.uses] - What the uses of a field's parcels look like (`FIELD_USES`).
  * @param {{ dry?: object, green?: object, slope?: object, field?: object, growth?: object } & Partial<typeof LAND_PAINTER>} [options.shape] -
  *   Changes to {@link LAND_PAINTER}, and to the figures of its parts by name.

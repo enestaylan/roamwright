@@ -28,7 +28,7 @@
 import { poolBank } from './fall-pool.js';
 import { lakeReach } from './ragged-outline.js';
 import { lerp, sstep } from '../../math/numbers/scalar.js';
-import { nearestPathPoint } from '../path-field.js';
+import { nearestPathPoint } from '../ground/path-field.js';
 import { riverChannel } from './river-channel.js';
 
 /**

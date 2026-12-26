@@ -1,16 +1,16 @@
 /**
  * A scripted film's shots as they will be, moment by moment, for shot-sight-solver.js: where the camera of each shot stands and
- * looks, who stands where and in what pose (motion/scene-forecast.js), and what of the set is near. Nothing here is read off the
+ * looks, who stands where and in what pose (motion/films/scene-forecast.js), and what of the set is near. Nothing here is read off the
  * live scene, so the moments of a shot are the same whenever they are asked for.
  * Metres, radians and seconds.
  * @module
  */
 import * as THREE from 'three';
 import { TAU, clamp, lerp } from '../../math/numbers/scalar.js';
-import { fallSideWithRoom, solveCrawlSlope, solveRecumbentSlope } from '../../motion/biped-lie-ground.js';
-import { gazeOf } from '../../motion/gaze-forecast.js';
-import { trunkOnTheWay } from '../../motion/ground-forecast.js';
-import { poseShapeAt } from '../../motion/pose-shapes.js';
+import { fallSideWithRoom, solveCrawlSlope, solveRecumbentSlope } from '../../motion/people/biped-lie-ground.js';
+import { gazeOf } from '../../motion/films/gaze-forecast.js';
+import { trunkOnTheWay } from '../../motion/films/ground-forecast.js';
+import { poseShapeAt } from '../../motion/people/pose-shapes.js';
 import { cameraKeyAt, isFramedCameraRow } from './camera-track.js';
 import { RIDER } from '../people/figure-skeleton.js';
 import { createPropStances } from './shot-sight-props.js';

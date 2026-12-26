@@ -4,7 +4,7 @@
  * @level whole
  * @module
  */
-import { limbedPose } from '../../motion/limbed-pose.js';
+import { limbedPose } from '../../motion/animals/limbed-pose.js';
 import { creatureMaterial } from './creature-material.js';
 import { createLimbedFigure } from './limbed-figure.js';
 

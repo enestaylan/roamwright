@@ -22,7 +22,7 @@
 
 import { clamp } from '../../math/numbers/scalar.js';
 import { gridCell, triangleWeights } from './grid-sample.js';
-import { nearestPathPoint } from '../path-field.js';
+import { nearestPathPoint } from '../ground/path-field.js';
 
 /**
  * The shape of the finer ground, in metres unless said. Pass any of these to {@link createDitchedGround} to change it.

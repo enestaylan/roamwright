@@ -6,9 +6,9 @@
  */
 
 import * as THREE from 'three';
-import { drawAsFamily } from '../../geometry/instances.js';
-import { markStill } from '../../geometry/still-mark.js';
-import { enterStone, stoneFamily } from '../../geometry/stone-family.js';
+import { drawAsFamily } from '../../geometry/builder/instances.js';
+import { markStill } from '../../geometry/meshes/still-mark.js';
+import { enterStone, stoneFamily } from '../../geometry/stones/stone-family.js';
 
 const WHITE = 1;
 // The tag a piece's vertices carry (`aTag`, read by the kit's weathered surfaces as `position.y - aTag`, its height up a wall): a

@@ -7,9 +7,9 @@
 
 import { pickR } from '../../math/numbers/random.js';
 import { TAU } from '../../math/numbers/scalar.js';
-import { GB } from '../builder.js';
-import { C as defaultColor, TRS as defaultTransform, defaultUnitShapes } from '../primitives.js';
-import { gravelStone } from '../stones.js';
+import { GB } from '../builder/builder.js';
+import { C as defaultColor, TRS as defaultTransform, defaultUnitShapes } from '../builder/primitives.js';
+import { gravelStone } from '../stones/stones.js';
 
 /**
  * Default palettes (sRGB hex), feature counts and drape geometry settings for {@link buildHillRuin}.

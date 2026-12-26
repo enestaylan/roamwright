@@ -7,9 +7,9 @@
  */
 
 import { dim } from '../../math/numbers/color.js';
-import { C as defaultColor } from '../primitives.js';
+import { C as defaultColor } from '../builder/primitives.js';
 import { addBattlement, addPortcullis } from './fort-parts.js';
-import { addRampDeck } from '../ramp-deck.js';
+import { addRampDeck } from '../ground/ramp-deck.js';
 
 const WALL_H = 11.5; // curtain height from ground to wall-walk, in metres
 const WALL_T = 4.6;

@@ -9,7 +9,7 @@
  */
 
 import { clamp, lerp } from '../../math/numbers/scalar.js';
-import { sampleSurface } from '../sampled-surface.js';
+import { sampleSurface } from '../shapes/sampled-surface.js';
 
 /** The shape of the earth forms, in metres unless said. */
 export const EARTH_FORM = Object.freeze({

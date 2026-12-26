@@ -14,8 +14,8 @@
  * @need a rack for arms or cloaks against a wall, a post to strike at
  * @module
  */
-import { definePart } from '../assemble.js';
-import { C } from '../primitives.js';
+import { definePart } from '../builder/assemble.js';
+import { C } from '../builder/primitives.js';
 import { joinersBench, standAt, within } from './craft.js';
 import { IRON } from './fire-parts.js';
 import { timber } from './timber.js';

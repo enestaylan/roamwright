@@ -70,7 +70,7 @@ function fallStrand(field, root, start, { length, steps, weight, off, comb = nul
 
 /**
  * Draws a strand as a ribbon, or as a tuft: a sheet as broad at its tip as at its middle, which the hide's material cuts into hairs.
- * @param {import('../builder.js').GB} builder
+ * @param {import('../builder/builder.js').GB} builder
  * @param {{ points: number[][], outs: number[][] }} strand
  * @param {object} o
  * @param {number} o.half Half its width where it is widest.

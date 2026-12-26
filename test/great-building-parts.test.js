@@ -5,11 +5,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Vector3 } from 'three';
-import { assemble, definePart, jointAt } from '../geometry/assemble.js';
-import { GB } from '../geometry/builder.js';
-import { placedPart, stand } from '../geometry/placed-part.js';
-import { createUnitShapes } from '../geometry/primitives.js';
-import { standingGround } from '../geometry/standing-ground.js';
+import { assemble, definePart, jointAt } from '../geometry/builder/assemble.js';
+import { GB } from '../geometry/builder/builder.js';
+import { placedPart, stand } from '../geometry/builder/placed-part.js';
+import { createUnitShapes } from '../geometry/builder/primitives.js';
+import { standingGround } from '../geometry/ground/standing-ground.js';
 import { stillFlame } from '../geometry/props/light-parts.js';
 import { placedThing } from '../geometry/towns/placed-thing.js';
 import { placedTool } from '../geometry/towns/placed-tool.js';

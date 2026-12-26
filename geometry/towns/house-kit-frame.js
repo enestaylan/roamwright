@@ -5,10 +5,10 @@
  */
 
 import { Matrix4 } from 'three';
-import { boxFacePlacer, createBuilderFrame } from '../builder-frame.js';
-import { GB, sphereOf } from '../builder.js';
-import { HOUSE_KEYS, KIT_KEYS, tagGround } from '../house-kit-palette.js';
-import { TRS } from '../primitives.js';
+import { boxFacePlacer, createBuilderFrame } from '../builder/builder-frame.js';
+import { GB, sphereOf } from '../builder/builder.js';
+import { HOUSE_KEYS, KIT_KEYS, tagGround } from '../builder/house-kit-palette.js';
+import { TRS } from '../builder/primitives.js';
 import { TimberBuilder } from '../ships/ship-timber.js';
 import { dim } from '../../math/numbers/color.js';
 

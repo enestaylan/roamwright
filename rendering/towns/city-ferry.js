@@ -3,9 +3,9 @@
  * @module
  */
 
-import { CityFaces } from '../../geometry/city-surface.js';
+import { CityFaces } from '../../geometry/builder/city-surface.js';
 import { FERRY, LANDING, layFerry, layLanding } from '../../geometry/vehicles/ferry.js';
-import { createFerryRun } from '../../motion/ferry-run.js';
+import { createFerryRun } from '../../motion/ships/ferry-run.js';
 import { cityUniforms, createCityMaterial } from './city-material.js';
 import { cityMesh } from './city-mesh.js';
 

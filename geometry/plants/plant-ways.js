@@ -6,7 +6,7 @@
 import { dim } from '../../math/numbers/color.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU, lerp } from '../../math/numbers/scalar.js';
-import { TRS } from '../primitives.js';
+import { TRS } from '../builder/primitives.js';
 
 const HEDGE_LONG = 1.9, // metres of a hedge one clipped plant fills, and the breadth and height it stands at as grown
   HEDGE_WIDE = 1.1,

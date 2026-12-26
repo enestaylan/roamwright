@@ -17,7 +17,7 @@
  */
 
 import * as THREE from 'three';
-import { WATER_GUST_GLSL, WATER_WARP_GLSL } from '../../motion/wind-waves.js';
+import { WATER_GUST_GLSL, WATER_WARP_GLSL } from '../../motion/weather/wind-waves.js';
 import { FOAM_GLSL, SEA_WAVES, pileRowsGlsl, seaBody, seaOpacity } from './sea-shaders.js';
 import { RAIN_GLSL, RAIN_PARS } from './rain-rings.js';
 import { STREAM_FLOW_GLSL } from './stream-flow.js';

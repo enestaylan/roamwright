@@ -3,7 +3,7 @@ import test from 'node:test';
 import { GeometryBuilder, buildCanineAtOnce, buildCattle, rigHorseAtOnce } from '../index.js';
 import { tube } from '../geometry/animals/animal-skin.js';
 import { haunchStations } from '../geometry/animals/animal-haunch.js';
-import { LEGS } from '../motion/quadruped.js';
+import { LEGS } from '../motion/animals/quadruped.js';
 
 const coat = (col, x, y, z, nx, ny) => {
   col[0] = col[1] = col[2] = 0.5;

@@ -2,7 +2,8 @@
  * Static shadow-caster layer markers and per-renderer point-shadow cache revision tracking.
  *
  * ```js
- * const table = markStill(new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial()));
+ * const table = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial());
+ * stillCastersFor(renderer).markStill(table); // a cached lamp's shadow keeps it
  * ```
  *
  * @level matter
@@ -10,7 +11,7 @@
  * @module
  */
 
-import { STILL_LAYER } from '../../geometry/still-mark.js';
+import { STILL_LAYER } from '../../geometry/meshes/still-mark.js';
 
 /**
  * Hash a 4x4 matrix's translation, rotation and scale into a scalar signature for caster invalidation.
@@ -83,9 +84,9 @@ function stillCastersFor(renderer, options) {
 const defaultCasters = createStillCasters();
 /**
  * The tracker of a page with one renderer. `still`: its cached shadow (`kept` once it is captured, `round` the capture it is, `sum`
- * the casters it holds); `markStill(object)` puts an object among the still casters, `isStill(object)` tells whether it is one, and
+ * the casters it holds); `isStill(object)` tells whether an object is among them (`markStill` of geometry/meshes/still-mark.js puts it there), and
  * `keptAway(object, as)` whether the cached shadow already holds it as it stands (`as`: its {@link placeOf} or a batch's revision).
  */
-const { still, markStill, isStill, keptAway } = defaultCasters;
+const { still, isStill, keptAway } = defaultCasters;
 
-export { STILL_LAYER, createStillCasters, isStill, keptAway, markStill, placeOf, still, stillCastersFor };
+export { STILL_LAYER, createStillCasters, isStill, keptAway, placeOf, still, stillCastersFor };

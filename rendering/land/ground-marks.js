@@ -19,7 +19,7 @@
 
 import * as THREE from 'three';
 import { TAU, clamp, sstep } from '../../math/numbers/scalar.js';
-import { TRS } from '../../geometry/primitives.js';
+import { TRS } from '../../geometry/builder/primitives.js';
 import { pixelTexture } from '../gpu/textures.js';
 
 /**

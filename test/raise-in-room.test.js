@@ -1,7 +1,7 @@
 /** A kind of house raised in a room stands where its row says, in the room's own surfaces, bars the way, shades the light, and leaves the builders be. */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createUnitShapes } from '../geometry/primitives.js';
+import { createUnitShapes } from '../geometry/builder/primitives.js';
 import { raiseInRoom } from '../geometry/towns/room-houses.js';
 import { put, startRoom } from '../geometry/rooms/room-frame.js';
 import { createHouseKit } from '../geometry/towns/house-kit.js';

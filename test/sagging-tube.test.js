@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Vector3 } from 'three';
-import { createSaggingTube } from 'roamwright/geometry/sagging-tube.js';
+import { createSaggingTube } from 'roamwright/geometry/shapes/sagging-tube.js';
 test('tube joins spans with one ring, follows moved ends and retains its arrays', () => {
   const segments = 4,
     sides = 4,

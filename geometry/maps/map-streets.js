@@ -10,7 +10,7 @@
 import { spacedCurve } from '../../math/plane/curve.js';
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
 import { stretchCrossing } from '../../math/plane/polygon.js';
-import { nearestPathPoint, pathBox, pathSections } from '../path-field.js';
+import { nearestPathPoint, pathBox, pathSections } from '../ground/path-field.js';
 import { planBridgeFrame } from '../towns/road-bridges.js';
 
 /**

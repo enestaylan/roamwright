@@ -3,7 +3,7 @@ import test from 'node:test';
 import { readMapFeatures } from '../geometry/maps/map-features.js';
 import { cleanLine, closeShore, joinLines, uncrossRing } from '../geometry/maps/map-outlines.js';
 import { polygonArea } from '../math/plane/polygon.js';
-import { ringContains } from '../geometry/path-field.js';
+import { ringContains } from '../geometry/ground/path-field.js';
 import { createMapProjection } from '../math/plane/map-projection.js';
 
 const square = [

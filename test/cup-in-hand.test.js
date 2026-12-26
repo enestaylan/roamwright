@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Object3D, Vector3 } from 'three';
-import { cupShare, cupStands, cupTaken, levelCups } from '../motion/cup-in-hand.js';
+import { cupShare, cupStands, cupTaken, levelCups } from '../motion/people/cup-in-hand.js';
 
 // An arm's last two bones, the forearm turned any way.
 function someone(turn) {

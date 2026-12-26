@@ -22,7 +22,7 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 - [a ground's material built up in layers of your own GLSL](matter.md#a-grounds-material-built-up-in-layers-of-your-own-glsl): `createLandMaterial`
 - [a hand that takes a thing where a hand would](matter.md#a-hand-that-takes-a-thing-where-a-hand-would): `holdOf`
 - [a lake, a snowfield or a patch of ice whose edge is not drawn with compasses](matter.md#a-lake-a-snowfield-or-a-patch-of-ice-whose-edge-is-not-drawn-with-compasses): `lakeReach`
-- [a lamp's shadow of what never moves, drawn once](matter.md#a-lamps-shadow-of-what-never-moves-drawn-once): `markStill`
+- [a lamp's shadow of what never moves, drawn once](matter.md#a-lamps-shadow-of-what-never-moves-drawn-once): `stillCastersFor`
 - [a lit window or a lamp's glass, for next to nothing](matter.md#a-lit-window-or-a-lamps-glass-for-next-to-nothing): `glowMesh`
 - [a map baked over a stretch of ground, for its shader to read](matter.md#a-map-baked-over-a-stretch-of-ground-for-its-shader-to-read): `bakeGroundMask`
 - [a model put together from coloured parts, as one mesh](matter.md#a-model-put-together-from-coloured-parts-as-one-mesh): `GeometryBuilder`
@@ -42,6 +42,7 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 - [brown water where a river runs into the sea](matter.md#brown-water-where-a-river-runs-into-the-sea): `setSeaPlume`
 - [chance that falls the same way on every visit](matter.md#chance-that-falls-the-same-way-on-every-visit): `mulberry32`
 - [copies with no tint drawn by the program of tinted ones](matter.md#copies-with-no-tint-drawn-by-the-program-of-tinted-ones): `whiteInstanceColor`
+- [fallen or stacked drums of columnar basalt](matter.md#fallen-or-stacked-drums-of-columnar-basalt): `columnBlock`
 - [furrows, young rows and ripe corn on the ground without a blade of geometry](matter.md#furrows-young-rows-and-ripe-corn-on-the-ground-without-a-blade-of-geometry): `fieldSurfaceGLSL`
 - [hills that throw their shadow over a wide land when the sun is low](matter.md#hills-that-throw-their-shadow-over-a-wide-land-when-the-sun-is-low): `bakeHorizonAngles`
 - [hills, stains and patterns that are the same on every visit](matter.md#hills-stains-and-patterns-that-are-the-same-on-every-visit): `createNoise`
@@ -50,6 +51,7 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 - [how far a point is from a crag, a tower or a wall, for whatever must not fly into it](matter.md#how-far-a-point-is-from-a-crag-a-tower-or-a-wall-for-whatever-must-not-fly-into-it): `solidRound`
 - [how high the ground stands between the points it was baked at](matter.md#how-high-the-ground-stands-between-the-points-it-was-baked-at): `gridTriangleHeight`
 - [how long the graphics card works on a frame](matter.md#how-long-the-graphics-card-works-on-a-frame): `createGpuTiming`
+- [lawns and gravel walks on a town's ground, as the shares of a map](matter.md#lawns-and-gravel-walks-on-a-towns-ground-as-the-shares-of-a-map): `lawnAt`
 - [leaves and bark for every plant of a page](matter.md#leaves-and-bark-for-every-plant-of-a-page): `askForPlantTextures`
 - [leaves and bark painted on a worker](matter.md#leaves-and-bark-painted-on-a-worker): `plantPixels`
 - [many lamps in a street, of which each wall is lit only by those that reach it](matter.md#many-lamps-in-a-street-of-which-each-wall-is-lit-only-by-those-that-reach-it): `installLocalLightCulling`
@@ -86,6 +88,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a balustrade round a terrace or a roof, an urn, a stone bench, a garden pool with a fountain](part.md#a-balustrade-round-a-terrace-or-a-roof-an-urn-a-stone-bench-a-garden-pool-with-a-fountain): `balustrade`
 - [a bank for a road, a dismantled causeway, the rim of a crater, a pit on ground that is not cut](part.md#a-bank-for-a-road-a-dismantled-causeway-the-rim-of-a-crater-a-pit-on-ground-that-is-not-cut): `earthBank`
 - [a bare foot, in any skin](part.md#a-bare-foot-in-any-skin): `foot`
+- [a bark canoe, a skin boat or a light boat of hide over ribs, whole or stove in](part.md#a-bark-canoe-a-skin-boat-or-a-light-boat-of-hide-over-ribs-whole-or-stove-in): `barkCanoe`
 - [a basket's cane, a handle, a cork, what floats in a bowl, or the sherds of a broken jar](part.md#a-baskets-cane-a-handle-a-cork-what-floats-in-a-bowl-or-the-sherds-of-a-broken-jar): `wickerBody`
 - [a bear skin or a fur over a bed, a bench or a floor](part.md#a-bear-skin-or-a-fur-over-a-bed-a-bench-or-a-floor): `peltGeometry`
 - [a beast of a film that carries somebody in its claw or its jaws](part.md#a-beast-of-a-film-that-carries-somebody-in-its-claw-or-its-jaws): `createClawHold`
@@ -108,6 +111,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a branch, a tooth, a tusk or a rope along a line of my own](part.md#a-branch-a-tooth-a-tusk-or-a-rope-along-a-line-of-my-own): `bentLine`
 - [a broken rainbow, a shimmering sky, light in shards over a gate](part.md#a-broken-rainbow-a-shimmering-sky-light-in-shards-over-a-gate): `createBrokenBow`
 - [a broken wall, a house without its roof, a broken column of my own](part.md#a-broken-wall-a-house-without-its-roof-a-broken-column-of-my-own): `brokenWall`
+- [a cabin, a store or a shrine of logs or driftwood, and a walk of branches laid over mud](part.md#a-cabin-a-store-or-a-shrine-of-logs-or-driftwood-and-a-walk-of-branches-laid-over-mud): `logWalls`
 - [a camera for a film that says none](part.md#a-camera-for-a-film-that-says-none): `openMaster`
 - [a camera that does not film into a tree](part.md#a-camera-that-does-not-film-into-a-tree): `createInstanceSight`
 - [a camp's fire, a chimney's smoke, mist over a marsh](part.md#a-camps-fire-a-chimneys-smoke-mist-over-a-marsh): `createParticleEmitters`
@@ -141,12 +145,14 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a doll or a thing that is one of the cast](part.md#a-doll-or-a-thing-that-is-one-of-the-cast): `createPlainFigure`
 - [a doll, a puppet's body, or a toy animal of cloth and fur](part.md#a-doll-a-puppets-body-or-a-toy-animal-of-cloth-and-fur): `clothDoll`
 - [a dome on a tower, a gatepost or a rotunda; a dome of stained glass, from outside or within](part.md#a-dome-on-a-tower-a-gatepost-or-a-rotunda-a-dome-of-stained-glass-from-outside-or-within): `capDome`
+- [a door, a gate or a shutter that opens and shuts on a cue](part.md#a-door-a-gate-or-a-shutter-that-opens-and-shuts-on-a-cue): `createCalledDoor`
 - [a dragon far off that costs next to nothing](part.md#a-dragon-far-off-that-costs-next-to-nothing): `wearRemoteSkin`
 - [a dragon that flies, lands and fights in a film](part.md#a-dragon-that-flies-lands-and-fights-in-a-film): `createWingedActing`
 - [a drawn shadow, a burn, a dark opening, or a line drawn in the sand or on a wall while somebody watches](part.md#a-drawn-shadow-a-burn-a-dark-opening-or-a-line-drawn-in-the-sand-or-on-a-wall-while-somebody-watches): `createLaidShapes`
 - [a drawn shore that strays into headlands, bays and coves](part.md#a-drawn-shore-that-strays-into-headlands-bays-and-coves): `createCoastWander`
 - [a face, in any skin and of any cast](part.md#a-face-in-any-skin-and-of-any-cast): `face`
 - [a farm or a house in ruins, its roof fallen in](part.md#a-farm-or-a-house-in-ruins-its-roof-fallen-in): `fallenRoof`
+- [a figure or a line of boulders laid out on the ground: a stone serpent, an alignment, the edge of a plot; a rough wall against the wind; a vein of quartz over rock](part.md#a-figure-or-a-line-of-boulders-laid-out-on-the-ground-a-stone-serpent-an-alignment-the-edge-of-a-plot-a-rough-wall-against-the-wind-a-vein-of-quartz-over-rock): `stoneLine`
 - [a figure, a mark or a stain painted on a tree, a post or a column](part.md#a-figure-a-mark-or-a-stain-painted-on-a-tree-a-post-or-a-column): `roundPaint`
 - [a fireplace in a hall, a kitchen or an inn, with its mantel and its hood](part.md#a-fireplace-in-a-hall-a-kitchen-or-an-inn-with-its-mantel-and-its-hood): `chimneyBreast`
 - [a first frame that does not wait for the card to build what draws it](part.md#a-first-frame-that-does-not-wait-for-the-card-to-build-what-draws-it): `createPipelineWarmup`
@@ -199,11 +205,13 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a lid, a shelf, a board or a table's top of planks](part.md#a-lid-a-shelf-a-board-or-a-tables-top-of-planks): `plankTop`
 - [a light in the sky over the horizon, to one side of the world](part.md#a-light-in-the-sky-over-the-horizon-to-one-side-of-the-world): `createLightCurtain`
 - [a lighthouse, a round tower that swells and narrows, or splintered rock about its foot](part.md#a-lighthouse-a-round-tower-that-swells-and-narrows-or-splintered-rock-about-its-foot): `turnedMass`
+- [a long bridge or causeway of stone that climbs over an abyss, and a gate of two leaning piers under a lintel](part.md#a-long-bridge-or-causeway-of-stone-that-climbs-over-an-abyss-and-a-gate-of-two-leaning-piers-under-a-lintel): `easedProfile`
+- [a lookout's basket on a mast, a tower or a tree; a steering sweep over the stern of a ship, a boat or a raft](part.md#a-lookouts-basket-on-a-mast-a-tower-or-a-tree-a-steering-sweep-over-the-stern-of-a-ship-a-boat-or-a-raft): `lookoutBasket`
 - [a low wall of piled stones round a yard or beside a lane, or an iron gate in one](part.md#a-low-wall-of-piled-stones-round-a-yard-or-beside-a-lane-or-an-iron-gate-in-one): `fieldstoneWall`
 - [a machine that stands still, half open or let down, in one shape with what is round it](part.md#a-machine-that-stands-still-half-open-or-let-down-in-one-shape-with-what-is-round-it): `assembleAs`
 - [a many-legged beast of my own that acts in a film](part.md#a-many-legged-beast-of-my-own-that-acts-in-a-film): `createLimbedActing`
 - [a market pitch with cast-off goods on an old door](part.md#a-market-pitch-with-cast-off-goods-on-an-old-door): `trestleBoard`
-- [a mask, a bandage or a padded cap that nobody wears yet](part.md#a-mask-a-bandage-or-a-padded-cap-that-nobody-wears-yet): `faceMask`
+- [a mask, a bandage, a dressing or a padded cap that nobody wears yet](part.md#a-mask-a-bandage-a-dressing-or-a-padded-cap-that-nobody-wears-yet): `faceMask`
 - [a mast, a jib, sheer-legs or a cage for a crane or a lift of my own](part.md#a-mast-a-jib-sheer-legs-or-a-cage-for-a-crane-or-a-lift-of-my-own): `mast`
 - [a mast, a sail or a ship's rigging, aboard or ashore](part.md#a-mast-a-sail-or-a-ships-rigging-aboard-or-ashore): `mast`
 - [a material for a creature, its hair or its scales](part.md#a-material-for-a-creature-its-hair-or-its-scales): `creatureMaterial`
@@ -213,9 +221,11 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a part of a ship that the engine has not, written by myself](part.md#a-part-of-a-ship-that-the-engine-has-not-written-by-myself): `aboard`
 - [a part of my own, and a whole put together from parts](part.md#a-part-of-my-own-and-a-whole-put-together-from-parts): `definePart`
 - [a patch of rock, rubble or ash, or a few boulders, put down on any ground for as long as they are shown](part.md#a-patch-of-rock-rubble-or-ash-or-a-few-boulders-put-down-on-any-ground-for-as-long-as-they-are-shown): `layOnGround`
+- [a pergola, an arbour, a covered walk or a vine on a trellis in a garden or before a house](part.md#a-pergola-an-arbour-a-covered-walk-or-a-vine-on-a-trellis-in-a-garden-or-before-a-house): `pergola`
 - [a picture finished as a film is: glow, shade in the corners, a grade](part.md#a-picture-finished-as-a-film-is-glow-shade-in-the-corners-a-grade): `createPostProcessing`
 - [a picture that fits its page and no more pixels than the device can draw](part.md#a-picture-that-fits-its-page-and-no-more-pixels-than-the-device-can-draw): `createViewportSizer`
 - [a picture that keeps its frame rate on every device](part.md#a-picture-that-keeps-its-frame-rate-on-every-device): `createQualityFit`
+- [a pilaster, a cornice or a beam seated in a cliff's face](part.md#a-pilaster-a-cornice-or-a-beam-seated-in-a-cliffs-face): `wallSeat`
 - [a pillar of light over a place the visitor may go to](part.md#a-pillar-of-light-over-a-place-the-visitor-may-go-to): `createWaypointBeacons`
 - [a place on a beast's body where it holds a thing or carries a rider](part.md#a-place-on-a-beasts-body-where-it-holds-a-thing-or-carries-a-rider): `addSocket`
 - [a plait, a garland or a braided chain, and a band wound round a post or a tree](part.md#a-plait-a-garland-or-a-braided-chain-and-a-band-wound-round-a-post-or-a-tree): `plait`
@@ -242,6 +252,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a rope, a line for washing or pennants, a coil, a net](part.md#a-rope-a-line-for-washing-or-pennants-a-coil-a-net): `rope`
 - [a round hall: tiers of seats about a floor, and a cone of a roof with a smoke hole](part.md#a-round-hall-tiers-of-seats-about-a-floor-and-a-cone-of-a-roof-with-a-smoke-hole): `staveCone`
 - [a round roof for a barn or a boathouse, a net of strands and stones under a vault](part.md#a-round-roof-for-a-barn-or-a-boathouse-a-net-of-strands-and-stones-under-a-vault): `barrelRoof`
+- [a round tent of hides, a wigwam or a bender, whole, burnt or fallen in](part.md#a-round-tent-of-hides-a-wigwam-or-a-bender-whole-burnt-or-fallen-in): `hoopTent`
 - [a round tower of stone that is seen from close by, or climbed past](part.md#a-round-tower-of-stone-that-is-seen-from-close-by-or-climbed-past): `coursedTower`
 - [a round wall of logs, a ring of boulders or a roof of turf](part.md#a-round-wall-of-logs-a-ring-of-boulders-or-a-roof-of-turf): `boulderRing`
 - [a rubbish tip, a broken wheel, a path of flagstones, a kerb round a lawn, a street's cobbles or a burial mound beside a house](part.md#a-rubbish-tip-a-broken-wheel-a-path-of-flagstones-a-kerb-round-a-lawn-a-streets-cobbles-or-a-burial-mound-beside-a-house): `kerbStones`
@@ -264,6 +275,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a squat tower of rough slabs, a broch, a hunched or bowed wall, fossils in a stone face](part.md#a-squat-tower-of-rough-slabs-a-broch-a-hunched-or-bowed-wall-fossils-in-a-stone-face): `rakedWalls`
 - [a stack of logs, or the blocks and shores under a ship on the slip](part.md#a-stack-of-logs-or-the-blocks-and-shores-under-a-ship-on-the-slip): `logStack`
 - [a stain, a burn, a pool or a drawn shadow of any outline on the ground](part.md#a-stain-a-burn-a-pool-or-a-drawn-shadow-of-any-outline-on-the-ground): `laidOutlines`
+- [a stair or a walk up and round a natural hill, a path cut into a hillside with its retaining walls](part.md#a-stair-or-a-walk-up-and-round-a-natural-hill-a-path-cut-into-a-hillside-with-its-retaining-walls): `hillStair`
 - [a stretcher, or somebody asleep or sick under a blanket](part.md#a-stretcher-or-somebody-asleep-or-sick-under-a-blanket): `carryingPoles`
 - [a swarm that settles, rises and follows in a film](part.md#a-swarm-that-settles-rises-and-follows-in-a-film): `createSwarmActing`
 - [a tanner's, a dyer's or a lime burner's pit, or a kerbed pool](part.md#a-tanners-a-dyers-or-a-lime-burners-pit-or-a-kerbed-pool): `soakingPit`
@@ -275,19 +287,22 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a tor, a stack or a stretch of cliff that stands by itself](part.md#a-tor-a-stack-or-a-stretch-of-cliff-that-stands-by-itself): `crag`
 - [a tower that leans over the roofs of its town](part.md#a-tower-that-leans-over-the-roofs-of-its-town): `addLeaningTower`
 - [a town of single stones in one draw, each hidden or taken out by itself](part.md#a-town-of-single-stones-in-one-draw-each-hidden-or-taken-out-by-itself): `createPieceBatch`
+- [a trodden road, a drove or a causeway of mud over a plain or a flood, with ragged edges](part.md#a-trodden-road-a-drove-or-a-causeway-of-mud-over-a-plain-or-a-flood-with-ragged-edges): `beatenWay`
 - [a trunk, a bough, a root, a stalk or a cap, for a plant or a dead tree of my own](part.md#a-trunk-a-bough-a-root-a-stalk-or-a-cap-for-a-plant-or-a-dead-tree-of-my-own): `bole`
 - [a trunk, a neck, a head, legs or a tail, for a beast of my own](part.md#a-trunk-a-neck-a-head-legs-or-a-tail-for-a-beast-of-my-own): `trunk`
 - [a tuft of a plain's or a dry land's grass, near and far](part.md#a-tuft-of-a-plains-or-a-dry-lands-grass-near-and-far): `tussockGeometry`
 - [a walk of boards on piles round a pond or along a bank](part.md#a-walk-of-boards-on-piles-round-a-pond-or-along-a-bank): `boardwalk`
 - [a wall of dressed stone, a buttress, a round tower, an arched gateway, a long stair, a paved floor, a parapet with merlons, spikes on a wall against climbers](part.md#a-wall-of-dressed-stone-a-buttress-a-round-tower-an-arched-gateway-a-long-stair-a-paved-floor-a-parapet-with-merlons-spikes-on-a-wall-against-climbers): `courseWall`
 - [a wall, a roof, a door or a chimney for a house of my own kind](part.md#a-wall-a-roof-a-door-or-a-chimney-for-a-house-of-my-own-kind): `drumWall`
-- [a well, a drinking trough, a bale of straw, straw on a stable's floor](part.md#a-well-a-drinking-trough-a-bale-of-straw-straw-on-a-stables-floor): `wellCurb`
+- [a well whose bucket goes up and down](part.md#a-well-whose-bucket-goes-up-and-down): `createWellGear`
+- [a well, a drinking trough, a bale of straw, straw on a stable's floor, a plough left standing](part.md#a-well-a-drinking-trough-a-bale-of-straw-straw-on-a-stables-floor-a-plough-left-standing): `wellCurb`
 - [a wheel for a car, a cart with an engine or a machine that drives, or a chassis with two, three or more of them](part.md#a-wheel-for-a-car-a-cart-with-an-engine-or-a-machine-that-drives-or-a-chassis-with-two-three-or-more-of-them): `roadWheel`
 - [a wheel of wood, for a cart, a barrow or a wall to lean on](part.md#a-wheel-of-wood-for-a-cart-a-barrow-or-a-wall-to-lean-on): `wheel`
 - [a whole land's ground: turf, rock, fields, trails, a paved town, a camp, a lake's shore, and the plain past its border](part.md#a-whole-lands-ground-turf-rock-fields-trails-a-paved-town-a-camp-a-lakes-shore-and-the-plain-past-its-border): `createSettledGround`
 - [a windlass, a rope, a hook with its load or a counterweight for a machine of my own](part.md#a-windlass-a-rope-a-hook-with-its-load-or-a-counterweight-for-a-machine-of-my-own): `trestles`
 - [a wing, a feather or a bird's head by itself](part.md#a-wing-a-feather-or-a-birds-head-by-itself): `birdPart`
 - [a wood seen from afar, each tree one picture of itself](part.md#a-wood-seen-from-afar-each-tree-one-picture-of-itself): `bakeTreeImpostorRow`
+- [a wooden jetty or a pier on piles, sound or broken off](part.md#a-wooden-jetty-or-a-pier-on-piles-sound-or-broken-off): `timberJetty`
 - [an ape that beckons, roars, climbs and shows what it holds](part.md#an-ape-that-beckons-roars-climbs-and-shows-what-it-holds): `createPrimateActing`
 - [an aqueduct from a pump house, a walk on arches between two buildings](part.md#an-aqueduct-from-a-pump-house-a-walk-on-arches-between-two-buildings): `arcadeWay`
 - [an arm, with a hand on it](part.md#an-arm-with-a-hand-on-it): `arm`
@@ -297,7 +312,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [an insect, a spider or a swarm of my own](part.md#an-insect-a-spider-or-a-swarm-of-my-own): `insectCrowd`
 - [an iron cap to put on and take off](part.md#an-iron-cap-to-put-on-and-take-off): `skullcap`
 - [an open bag or satchel standing on the ground or held in two arms](part.md#an-open-bag-or-satchel-standing-on-the-ground-or-held-in-two-arms): `openSatchel`
-- [an ornament to crown a back, a gate or a chest with, or bands of metal round its posts](part.md#an-ornament-to-crown-a-back-a-gate-or-a-chest-with-or-bands-of-metal-round-its-posts): `sunburst`
+- [an ornament to crown a back, a gate or a chest with, or bands of metal round its posts; a badge, a token or a brooch like a wheel](part.md#an-ornament-to-crown-a-back-a-gate-or-a-chest-with-or-bands-of-metal-round-its-posts-a-badge-a-token-or-a-brooch-like-a-wheel): `sunburst`
 - [an ox or a sheep that grazes, tosses its horns, goes down and dies in a film](part.md#an-ox-or-a-sheep-that-grazes-tosses-its-horns-goes-down-and-dies-in-a-film): `createCattleActing`
 - [another head, hand, arm, leg or foot for a person, or horns, a tail and wings beside them](part.md#another-head-hand-arm-leg-or-foot-for-a-person-or-horns-a-tail-and-wings-beside-them): `putParts`
 - [beasts or soldiers lying where they fell at the foot of a cliff](part.md#beasts-or-soldiers-lying-where-they-fell-at-the-foot-of-a-cliff): `fallenDrift`
@@ -329,7 +344,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [fog or blown snow that closes round a place](part.md#fog-or-blown-snow-that-closes-round-a-place): `createMistWalls`
 - [footprints in dust, ash or snow; grit and cinders over a plain; the broken edge of a hole](part.md#footprints-in-dust-ash-or-snow-grit-and-cinders-over-a-plain-the-broken-edge-of-a-hole): `strewGrit`
 - [footprints, scorched and bloodied earth](part.md#footprints-scorched-and-bloodied-earth): `createGroundMarks`
-- [grass and flowers on a mound, a roof or a plot, and the nest of ants](part.md#grass-and-flowers-on-a-mound-a-roof-or-a-plot-and-the-nest-of-ants): `sward`
+- [grass and flowers on a mound, a roof or a plot, and the nest of ants; a heap of mud that slumps](part.md#grass-and-flowers-on-a-mound-a-roof-or-a-plot-and-the-nest-of-ants-a-heap-of-mud-that-slumps): `sward`
 - [ground trodden by a camp, burnt by a siege or rutted by carts](part.md#ground-trodden-by-a-camp-burnt-by-a-siege-or-rutted-by-carts): `createCampWear`
 - [hair or a beard on a head made of parts](part.md#hair-or-a-beard-on-a-head-made-of-parts): `hair`
 - [hair, a beard, brows and lashes on any head](part.md#hair-a-beard-brows-and-lashes-on-any-head): `createHair`
@@ -338,7 +353,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [how far each place lies from what people built, for what wears or roughens the ground](part.md#how-far-each-place-lies-from-what-people-built-for-what-wears-or-roughens-the-ground): `wildness`
 - [how high whatever stands at a place reaches, read off the graphics card](part.md#how-high-whatever-stands-at-a-place-reaches-read-off-the-graphics-card): `createHeightProbe`
 - [ivy up a wall, weeds by a path, reeds by the water, plants in tubs or in walled beds beside a house, a clipped hedge, weeds or flowers over a piece of ground](part.md#ivy-up-a-wall-weeds-by-a-path-reeds-by-the-water-plants-in-tubs-or-in-walled-beds-beside-a-house-a-clipped-hedge-weeds-or-flowers-over-a-piece-of-ground): `climber`
-- [leaves on a tree or a shrub of my own](part.md#leaves-on-a-tree-or-a-shrub-of-my-own): `leafClump`
+- [leaves on a tree or a shrub of my own, a dry palm frond on the ground](part.md#leaves-on-a-tree-or-a-shrub-of-my-own-a-dry-palm-frond-on-the-ground): `leafClump`
 - [levels of quality between Medium and High, one small part of the picture at a time](part.md#levels-of-quality-between-medium-and-high-one-small-part-of-the-picture-at-a-time): `createQualityLadder`
 - [light winding in the faces of a crystal, a gate or a gem as large as a house](part.md#light-winding-in-the-faces-of-a-crystal-a-gate-or-a-gem-as-large-as-a-house): `createFacetLights`
 - [many things set out in a row, strewn, heaped or stacked](part.md#many-things-set-out-in-a-row-strewn-heaped-or-stacked): `spread`
@@ -360,6 +375,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [quality for phone and desk that fits itself to the device](part.md#quality-for-phone-and-desk-that-fits-itself-to-the-device): `createWorldQuality`
 - [reed walls and thatch for a hut](part.md#reed-walls-and-thatch-for-a-hut): `reedWall`
 - [rivers in valleys of their own and lakes in basins, cut into a land](part.md#rivers-in-valleys-of-their-own-and-lakes-in-basins-cut-into-a-land): `createLandWaters`
+- [roots, boughs or withies in a shape of my own; threads or webs slung between branches](part.md#roots-boughs-or-withies-in-a-shape-of-my-own-threads-or-webs-slung-between-branches): `bentLimbs`
 - [rows of windows, a gate of two leaves, a balcony or barred shutters on a wall](part.md#rows-of-windows-a-gate-of-two-leaves-a-balcony-or-barred-shutters-on-a-wall): `windowRows`
 - [sea shells, on a beach, an altar or a sill](part.md#sea-shells-on-a-beach-an-altar-or-a-sill): `fanShell`
 - [seats, a dashboard and a steering wheel, or the inside of a bus](part.md#seats-a-dashboard-and-a-steering-wheel-or-the-inside-of-a-bus): `carSeats`
@@ -390,20 +406,25 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [the body of a van, a cab, a shuttle or a bus of my own from a few measures](part.md#the-body-of-a-van-a-cab-a-shuttle-or-a-bus-of-my-own-from-a-few-measures): `plainBody`
 - [the colours of crops, stubble, gardens and groves for the ground and for what grows on it](part.md#the-colours-of-crops-stubble-gardens-and-groves-for-the-ground-and-for-what-grows-on-it): `createFieldPaint`
 - [the country and the sea past a land's edge, as meshes](part.md#the-country-and-the-sea-past-a-lands-edge-as-meshes): `landEdgeMesh`
+- [the ends of a long bridge, down to its banks](part.md#the-ends-of-a-long-bridge-down-to-its-banks): `bridgeDecks`
 - [the fire and the light of a brazier that stands in the open](part.md#the-fire-and-the-light-of-a-brazier-that-stands-in-the-open): `brazierFire`
 - [the fires, smokes and mists of a town, only those near by at work](part.md#the-fires-smokes-and-mists-of-a-town-only-those-near-by-at-work): `fireOnCoals`
 - [the floor underfoot and the sounds about, the same question in a land and in a room](part.md#the-floor-underfoot-and-the-sounds-about-the-same-question-in-a-land-and-in-a-room): `stoneUnder`
+- [the foot of a cliff, the way a slope falls, the first spot on a way that is as I want it](part.md#the-foot-of-a-cliff-the-way-a-slope-falls-the-first-spot-on-a-way-that-is-as-i-want-it): `fallOfGround`
 - [the foundations of a house or low walls laid bare on uneven ground, an old floor of heaved flagstones](part.md#the-foundations-of-a-house-or-low-walls-laid-bare-on-uneven-ground-an-old-floor-of-heaved-flagstones): `wallFeet`
 - [the frame on which a film cuts, so that nothing drags behind it](part.md#the-frame-on-which-a-film-cuts-so-that-nothing-drags-behind-it): `createShotCuts`
 - [the great gate of a palace or a hall, with its fanlight and arch](part.md#the-great-gate-of-a-palace-or-a-hall-with-its-fanlight-and-arch): `greatGate`
 - [the ground a visitor stands on, its cover, colour and water, asked of a baked land](part.md#the-ground-a-visitor-stands-on-its-cover-colour-and-water-asked-of-a-baked-land): `createLandReaders`
 - [the ground of a walled town: its streets' level, its quay, its gates' aprons](part.md#the-ground-of-a-walled-town-its-streets-level-its-quay-its-gates-aprons): `townFrame`
 - [the ground's chunks drawn as one mesh, late in the frame where houses and trees cover much of it](part.md#the-grounds-chunks-drawn-as-one-mesh-late-in-the-frame-where-houses-and-trees-cover-much-of-it): `groundBatches`
+- [the height of a ship's deck, a raft or a platform under somebody's feet while it rides and rolls](part.md#the-height-of-a-ships-deck-a-raft-or-a-platform-under-somebodys-feet-while-it-rides-and-rolls): `createRidingDeck`
 - [the keys and the stick a visitor walks and flies by](part.md#the-keys-and-the-stick-a-visitor-walks-and-flies-by): `createPad`
 - [the look of one of my people, with what their row says of all of them](part.md#the-look-of-one-of-my-people-with-what-their-row-says-of-all-of-them): `ofPeople`
 - [the parts of a machine that move, each apart, round the axis it turns on](part.md#the-parts-of-a-machine-that-move-each-apart-round-the-axis-it-turns-on): `splitMoving`
 - [the plain past a land's border, or a face, a wall or a ditch of a land's own earth, as a mesh](part.md#the-plain-past-a-lands-border-or-a-face-a-wall-or-a-ditch-of-a-lands-own-earth-as-a-mesh): `groundRingsMesh`
 - [the record a land of my own notes down each place in, for its colours, its rain and its fields to read](part.md#the-record-a-land-of-my-own-notes-down-each-place-in-for-its-colours-its-rain-and-its-fields-to-read): `createLandSite`
+- [the ropes a ship, a boat or a balloon is tied up by, which follow it as it rides](part.md#the-ropes-a-ship-a-boat-or-a-balloon-is-tied-up-by-which-follow-it-as-it-rides): `createMooringLines`
+- [the ruins of a burned house: corners of its walls and the rafters of its roof](part.md#the-ruins-of-a-burned-house-corners-of-its-walls-and-the-rafters-of-its-roof): `wallCorner`
 - [the runnelled cliff face of a mound, finer than the land's mesh can hold it](part.md#the-runnelled-cliff-face-of-a-mound-finer-than-the-lands-mesh-can-hold-it): `createMoundFaces`
 - [the sails of a windmill, or the wheel of a watermill](part.md#the-sails-of-a-windmill-or-the-wheel-of-a-watermill): `windTurned`
 - [the same thing standing in many places at one draw, solid or half seen through the air](part.md#the-same-thing-standing-in-many-places-at-one-draw-solid-or-half-seen-through-the-air): `standCopies`
@@ -415,6 +436,8 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [the watered fields round a walled city or along a river](part.md#the-watered-fields-round-a-walled-city-or-along-a-river): `createIrrigatedFields`
 - [the wave and the foam behind a boat under way](part.md#the-wave-and-the-foam-behind-a-boat-under-way): `createWakes`
 - [the wreck of a ship or a boat: a keel, bare ribs and what is left of her planks](part.md#the-wreck-of-a-ship-or-a-boat-a-keel-bare-ribs-and-what-is-left-of-her-planks): `shipBones`
+- [things of my own standing on a ship, a cart or a lift that ride with it](part.md#things-of-my-own-standing-on-a-ship-a-cart-or-a-lift-that-ride-with-it): `createRidingGroup`
+- [thousands of soldiers or people on the horizon, far too many to draw as people](part.md#thousands-of-soldiers-or-people-on-the-horizon-far-too-many-to-draw-as-people): `distantFigure`
 - [to bring the hand of my own skeleton to a place](part.md#to-bring-the-hand-of-my-own-skeleton-to-a-place): `leanFor`
 - [to fit out a ship of my own: a hatch, a deckhouse, a capstan, a tiller, anchors, oars](part.md#to-fit-out-a-ship-of-my-own-a-hatch-a-deckhouse-a-capstan-a-tiller-anchors-oars): `capstan`
 - [to have my own skeleton walk, run, sit, fall, reach or make a gesture](part.md#to-have-my-own-skeleton-walk-run-sit-fall-reach-or-make-a-gesture): `createMovement`
@@ -602,13 +625,14 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [a card that says who or what I pressed](page.md#a-card-that-says-who-or-what-i-pressed): `createInfoCard`
 - [a card, a link or an article of a wiki in a page of my own](page.md#a-card-a-link-or-an-article-of-a-wiki-in-a-page-of-my-own): `createWikiParts`
 - [a chart of a world's numbers, in an article or on a page](page.md#a-chart-of-a-worlds-numbers-in-an-article-or-on-a-page): `createChart`
+- [a compass, a small map, buttons and a stick at the edges of the view, there before any script](page.md#a-compass-a-small-map-buttons-and-a-stick-at-the-edges-of-the-view-there-before-any-script): `hudHtml`
 - [a corner that tells the keys, or a panel that explains the controls](page.md#a-corner-that-tells-the-keys-or-a-panel-that-explains-the-controls): `createKeyGuide`
 - [a drawing of my own in a wiki, in an article or as a page of a tab](page.md#a-drawing-of-my-own-in-a-wiki-in-an-article-or-as-a-page-of-a-tab): `figureOf`
 - [a drawing of my own in an article, as wide as there is room](page.md#a-drawing-of-my-own-in-an-article-as-wide-as-there-is-room): `createPageDrawing`
 - [a family tree as text a build can write](page.md#a-family-tree-as-text-a-build-can-write): `treeHtml`
 - [a family tree, or an organisation, in an article or on a page](page.md#a-family-tree-or-an-organisation-in-an-article-or-on-a-page): `createTree`
 - [a film's caption that never lies over a face](page.md#a-films-caption-that-never-lies-over-a-face): `createCaptionKeeper`
-- [a film's title, captions and curtains on the page](page.md#a-films-title-captions-and-curtains-on-the-page): `createSceneScreen`
+- [a film's title card, captions, curtains, player's bar and skip button over the picture](page.md#a-films-title-card-captions-curtains-players-bar-and-skip-button-over-the-picture): `createSceneScreen`
 - [a graph of what is already written in a wiki](page.md#a-graph-of-what-is-already-written-in-a-wiki): `graphOfWiki`
 - [a graph on a canvas of one's own](page.md#a-graph-on-a-canvas-of-ones-own): `createGraphPainter`
 - [a graph that visitors search and walk](page.md#a-graph-that-visitors-search-and-walk): `createGraphPage`
@@ -620,6 +644,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [a list of films to watch, by their groups](page.md#a-list-of-films-to-watch-by-their-groups): `createFilmList`
 - [a living sky behind the title: clouds, mountains, ships, beasts](page.md#a-living-sky-behind-the-title-clouds-mountains-ships-beasts): `createTitleBackdrop`
 - [a map with search, legend, ways to every place and a small one in the corner](page.md#a-map-with-search-legend-ways-to-every-place-and-a-small-one-in-the-corner): `createWorldMap`
+- [a page that says it is loading, and helps itself when a script does not come](page.md#a-page-that-says-it-is-loading-and-helps-itself-when-a-script-does-not-come): `bootScripts`
 - [a page with map, search, settings and controls, all at once](page.md#a-page-with-map-search-settings-and-controls-all-at-once): `createWorldPage`
 - [a panel over the world that opens with a key and shuts with Esc](page.md#a-panel-over-the-world-that-opens-with-a-key-and-shuts-with-esc): `createPanelFrame`
 - [a part of the page that is fetched when it is first used](page.md#a-part-of-the-page-that-is-fetched-when-it-is-first-used): `createFetchedPart`
@@ -631,6 +656,8 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [a search that is fetched when it is first opened, and loses no letter typed meanwhile](page.md#a-search-that-is-fetched-when-it-is-first-opened-and-loses-no-letter-typed-meanwhile): `createSearchDoor`
 - [a small map of a place or a journey, in an article](page.md#a-small-map-of-a-place-or-a-journey-in-an-article): `createPlaceMap`
 - [a timeline of a world's events, in an article or on a page](page.md#a-timeline-of-a-worlds-events-in-an-article-or-on-a-page): `createTimeline`
+- [a title of the page's own markup that leads into the world](page.md#a-title-of-the-pages-own-markup-that-leads-into-the-world): `createTitleWays`
+- [a title page in the page's own markup, there before any script](page.md#a-title-page-in-the-pages-own-markup-there-before-any-script): `titleHtml`
 - [a title: the first page, with the way into the world](page.md#a-title-the-first-page-with-the-way-into-the-world): `createTitlePage`
 - [a wiki of a world, whose articles know their places](page.md#a-wiki-of-a-world-whose-articles-know-their-places): `createWorldWiki`
 - [a wiki of a world: its people, places and things, linked both ways](page.md#a-wiki-of-a-world-its-people-places-and-things-linked-both-ways): `createWiki`
@@ -653,6 +680,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [the dates of a world that counts its own years](page.md#the-dates-of-a-world-that-counts-its-own-years): `createCalendar`
 - [the houses of a town on a map](page.md#the-houses-of-a-town-on-a-map): `townPlots`
 - [the line under a person's name](page.md#the-line-under-a-persons-name): `personLine`
+- [the whole page of a world from its words, there before any script](page.md#the-whole-page-of-a-world-from-its-words-there-before-any-script): `worldDocument`
 - [to drag, pinch and press a drawing](page.md#to-drag-pinch-and-press-a-drawing): `createGraphPointer`
 - [to know what in a drawing was pressed](page.md#to-know-what-in-a-drawing-was-pressed): `nodeAtPoint`
 - [to move over a drawing and come closer to a part of it](page.md#to-move-over-a-drawing-and-come-closer-to-a-part-of-it): `createGraphCamera`

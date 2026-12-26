@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createIrisMoods } from '../motion/iris-moods.js';
+import { createIrisMoods } from '../motion/people/iris-moods.js';
 
 const run = (iris, mood, seconds) => {
   for (let t = 0; t < seconds; t += 0.05) iris.ease(mood, 0.05);

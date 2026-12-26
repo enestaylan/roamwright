@@ -15,7 +15,7 @@
  * @need the skull of a great bird or a beaked lizard, the bones of a wing or a tail on the ground
  * @module
  */
-import { TRS, stick } from '../primitives.js';
+import { TRS, stick } from '../builder/primitives.js';
 
 /**
  * The skull of a beast or a reptile with a long parted beak, lying at (x, y, z): its round braincase, an eye socket on either side, and the two

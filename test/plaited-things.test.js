@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Vector3 } from 'three';
-import { GB } from '../geometry/builder.js';
+import { GB } from '../geometry/builder/builder.js';
 import { cover } from '../geometry/props/bound-cloth.js';
 import { standing } from '../geometry/props/craft.js';
 import { hungThing } from '../geometry/props/hung-thing.js';

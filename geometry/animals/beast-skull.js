@@ -4,7 +4,7 @@
  * A table's lengths are the head's own: 1 is from the back of the skull to the tip of the nose.
  * @module
  */
-import { BONE } from '../../motion/quadruped.js';
+import { BONE } from '../../motion/animals/quadruped.js';
 
 /**
  * @typedef {object} BeastHead Places are [across, out from the line of the face, along it]; a spindle's have a radius after them.

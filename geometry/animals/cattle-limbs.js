@@ -1,11 +1,11 @@
 /**
- * The fore and hind limb of cattle, sheep, goats, bison and camels as parts of a field (geometry/creature-field.js), from the shoulder blade and
+ * The fore and hind limb of cattle, sheep, goats, bison and camels as parts of a field (geometry/bodies/creature-field.js), from the shoulder blade and
  * the croup down to the two toes: for the left side, which the field mirrors. In withers heights.
  * @module
  */
 
 import { lerp } from '../../math/numbers/scalar.js';
-import { BONE, LEGS } from '../../motion/quadruped.js';
+import { BONE, LEGS } from '../../motion/animals/quadruped.js';
 
 const mid = (a, b, t, dy = 0, dz = 0) => [lerp(a[0], b[0], t) + dy, lerp(a[1], b[1], t) + dz];
 

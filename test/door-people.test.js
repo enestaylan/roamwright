@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
 import { createDoorBodies, createDoorHands, createDoorSwing } from '../index.js';
-import { createArmReach } from '../motion/arm-reach.js';
+import { createArmReach } from '../motion/bodies/arm-reach.js';
 
 const person = more => ({ kind: 'human', space: 'hall', x: 0, y: 0, z: 0, move: null, group: { visible: true, scale: { y: 1 } }, ...more });
 

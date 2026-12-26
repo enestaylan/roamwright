@@ -5,6 +5,132 @@
  * @module
  */
 
+import { themed, themedShare } from '../pages/page-theme.js';
+
+/**
+ * The style of a compass at the head of the page: the points and ticks on its top row, the marks of places near by and of the waypoint under
+ * them, and under those the name and distance of the mark nearest the middle. `cs-compass` is the clipping element, `cs-strip` the one that
+ * scrolls in it.
+ */
+export const COMPASS_CSS = `
+.cs-compass {
+  position: absolute;
+  top: calc(var(--st, 0px) + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(300px, 46cqw);
+  height: 38px;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent);
+}
+.cs-strip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 38px;
+  white-space: nowrap;
+  will-change: transform;
+}
+.cs-strip > span {
+  position: absolute;
+  top: 0;
+  width: 40px;
+  margin-left: -20px;
+  text-align: center;
+  font: 600 12px/22px ${themed('font')};
+  letter-spacing: 0.08em;
+  color: ${themed('dim')};
+  text-shadow: 0 1px 3px #000;
+}
+.cs-strip > span.c {
+  color: ${themed('text')};
+  font-size: 13px;
+}
+.cs-strip > span.n {
+  color: ${themed('warm')};
+}
+.cs-strip > i {
+  position: absolute;
+  top: 8px;
+  width: 1px;
+  height: 6px;
+  background: ${themedShare('text', 40)};
+}
+/* the heading: a small notch at the top of the middle */
+.cs-compass::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 0;
+  height: 0;
+  border: 4px solid transparent;
+  border-top-color: ${themed('accent')};
+  transform: translateX(-50%);
+}
+/* a mark: a small diamond at its bearing, larger for a city, the waypoint's in its own colour */
+.cs-strip > .mk {
+  position: absolute;
+  top: 21px;
+  width: 0;
+  height: 0;
+}
+.cs-strip > .mk::before {
+  content: '';
+  position: absolute;
+  left: -2.5px;
+  top: -2.5px;
+  width: 5px;
+  height: 5px;
+  transform: rotate(45deg);
+  background: ${themed('text')};
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55);
+  opacity: 0.8;
+}
+.cs-strip > .mk:is(.city, .wp)::before {
+  left: -3.5px;
+  top: -3.5px;
+  width: 7px;
+  height: 7px;
+}
+.cs-strip > .mk.wp::before {
+  background: ${themed('warm')};
+}
+.cs-strip > .mk:is(.wp, .on)::before {
+  opacity: 1;
+}
+.cs-strip > .mk > b {
+  display: none;
+  position: absolute;
+  top: 4px;
+  left: 0;
+  transform: translateX(-50%);
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font: 500 10.5px/13px ${themed('font')};
+  letter-spacing: 0.02em;
+  color: ${themed('text')};
+  text-shadow:
+    0 0 2px #000,
+    0 1px 3px #000;
+}
+.cs-strip > .mk.on > b {
+  display: block;
+}
+.cs-strip > .mk.wp > b {
+  color: ${themed('warm')};
+}
+@container page (max-width: 600px) {
+  .cs-compass {
+    left: calc(50% - 22px);
+    width: min(170px, 38cqw);
+  }
+}
+`;
+
 /**
  * Eight compass point labels in clockwise order starting at north.
  * @type {ReadonlyArray<string>}

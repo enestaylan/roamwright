@@ -6,10 +6,10 @@
  */
 
 import * as THREE from 'three';
-import { GB, geometryOf } from '../../geometry/builder.js';
-import { indexParts } from '../../geometry/index-parts.js';
-import { whiteInstanceColor } from '../../geometry/instance-color.js';
-import { C, TRS } from '../../geometry/primitives.js';
+import { GB, geometryOf } from '../../geometry/builder/builder.js';
+import { indexParts } from '../../geometry/meshes/index-parts.js';
+import { whiteInstanceColor } from '../../geometry/builder/instance-color.js';
+import { C, TRS } from '../../geometry/builder/primitives.js';
 import { litShare } from '../../math/light/lit-share.js';
 import { sstep, TAU } from '../../math/numbers/scalar.js';
 import { createLightPoints } from '../light/light-points.js';

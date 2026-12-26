@@ -2,14 +2,14 @@
 import assert from 'node:assert/strict';
 import test, { mock } from 'node:test';
 import * as THREE from 'three';
-import { createFilmVisitor } from '../motion/film-visitor.js';
+import { createFilmVisitor } from '../motion/films/film-visitor.js';
 import { createClearView } from '../rendering/camera/clear-view.js';
 import { createScenePlayback } from '../rendering/films/scene-playback.js';
 import { createPressedDiscs } from '../rendering/plants/pressed-cover.js';
 import { createTreading } from '../rendering/plants/treading.js';
 import { checkFilm, filmLength, filmThings, lineAt } from '../runtime/films/film-rows.js';
 import { anchoredHomes, sceneClearing } from '../runtime/films/scene-clearings.js';
-import { SCENE_SCREEN_PARTS, createSceneScreen } from '../runtime/films/scene-screen.js';
+import { SCENE_SCREEN_CSS, SCENE_SCREEN_PARTS, createSceneScreen, sceneScreenHtml } from '../runtime/films/scene-screen.js';
 import { fakePage } from '../tools/fake-page.mjs';
 
 const bread = steps => ({ name: 'Bread', cast: { ann: { p: [0, 0] }, bo: { p: [2, 0] } }, steps });
@@ -60,20 +60,22 @@ test('a town is told the spots of a film, and of the homes that stand at a place
   assert.deepEqual(anchoredHomes(undefined, 'land'), []);
 });
 
-test('a screen makes its own elements, shows a film’s words and takes them away', () => {
+test('a page without a screen gets one, which shows a film’s words and takes them away', () => {
   mock.timers.enable({ apis: ['setTimeout'] });
   try {
     const host = fakePage(),
       { body } = host.document,
       opened = mock.fn(),
       screen = createSceneScreen({ host, mark: film => film.no, source: film => film.tale, onOpen: opened }),
-      root = body.querySelector('.sn-root'),
-      caption = root.querySelector('.sn-caption');
-    assert.equal(root.hidden, true);
+      { part } = screen,
+      caption = part('caption');
+    assert.equal(host.document.getElementById('sc-style').textContent.includes(SCENE_SCREEN_CSS), true);
+    assert.equal(part('root').hidden, true);
+    assert.equal(part('skip'), null, 'a button that would leave nothing');
     screen.open({ no: 'IV', title: 'The ford', where: 'Below the mill', tale: 'The miller’s tale' });
-    assert.equal(root.hidden, false);
+    assert.equal(part('root').hidden, false);
     assert.ok(body.classList.contains('in-scene'));
-    assert.deepEqual(['.sn-mark', 'h2', '.sn-where', '.sn-source'].map(at => root.querySelector(at).textContent), ['IV', 'The ford', 'Below the mill', 'The miller’s tale']); // prettier-ignore
+    assert.deepEqual(['mark', 'title', 'where', 'source'].map(name => part(name).textContent), ['IV', 'The ford', 'Below the mill', 'The miller’s tale']); // prettier-ignore
     assert.equal(opened.mock.callCount(), 1);
 
     screen.caption('Nobody had crossed.');
@@ -86,29 +88,41 @@ test('a screen makes its own elements, shows a film’s words and takes them awa
     screen.showCaption('Sought.');
     assert.deepEqual([caption.textContent, caption.classList.contains('on')], ['Sought.', true]);
     screen.setCurtain(true);
-    assert.ok(root.querySelector('.sn-seek').classList.contains('on'));
+    assert.ok(part('seek').classList.contains('on'));
     screen.cardOut();
     screen.afresh();
-    assert.deepEqual([caption.textContent, root.querySelector('.sn-card').classList.contains('out')], ['', false]);
+    assert.deepEqual([caption.textContent, part('card').classList.contains('out')], ['', false]);
     screen.close();
-    assert.deepEqual([root.hidden, body.classList.contains('in-scene')], [true, false]);
+    assert.deepEqual([part('root').hidden, body.classList.contains('in-scene')], [true, false]);
     screen.dispose();
-    assert.equal(body.querySelector('.sn-root'), null);
+    assert.equal(host.document.getElementById('sc-root'), null);
   } finally {
     mock.timers.reset();
   }
 });
 
-test('a page that has its own elements is asked for them, and one it has not is passed over', () => {
+test('a page that was built with a screen keeps it: the same parts, and nothing put in', () => {
   const host = fakePage(),
-    asked = new Set(),
-    title = host.document.createElement('h1'),
-    screen = createSceneScreen({ host, element: part => (asked.add(part), part === 'title' ? title : null) });
+    doc = host.document,
+    skipped = mock.fn();
+  doc.body.innerHTML = `<div id="hud"></div>${sceneScreenHtml({ skip: 'Leave' })}`;
+  const root = doc.getElementById('sc-root'),
+    screen = createSceneScreen({ host, onSkip: skipped });
+  assert.deepEqual(SCENE_SCREEN_PARTS.filter(name => !screen.part(name)), []); // prettier-ignore
   screen.open({ title: 'The ford' });
+  assert.deepEqual([screen.part('root') === root, root.hidden, doc.getElementById('hud').hidden], [true, false, true]);
+  screen.part('skip').click();
+  assert.equal(skipped.mock.callCount(), 1);
   screen.close();
-  assert.equal(title.textContent, 'The ford');
-  assert.ok([...asked].every(part => SCENE_SCREEN_PARTS.includes(part)));
-  assert.equal(host.document.body.querySelector('.sn-root'), null);
+  screen.dispose();
+  screen.part('skip').click();
+  assert.equal(skipped.mock.callCount(), 1);
+  assert.deepEqual([doc.getElementById('hud').hidden, doc.getElementById('sc-root') === root, doc.getElementById('sc-style')], [false, true, null]); // prettier-ignore
+
+  const bare = fakePage(),
+    put = createSceneScreen({ host: bare, onSkip: skipped, words: { skip: 'Leave <it>' } });
+  assert.deepEqual(SCENE_SCREEN_PARTS.filter(name => !put.part(name)), []); // prettier-ignore
+  assert.ok(put.part('skip').textContent.startsWith('Leave &lt;it&gt;'));
 });
 
 test('a visitor lets go of what they hold for a film, and is where they were after it', () => {

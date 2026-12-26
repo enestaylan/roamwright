@@ -35,7 +35,7 @@
 import { lerp, sstep } from '../../math/numbers/scalar.js';
 import { createHash } from '../../math/numbers/random.js';
 import { COAST_WANDER, createCoastWander } from './coast-wander.js';
-import { outlineDistance, outlineEdges } from '../shore-grid.js';
+import { outlineDistance, outlineEdges } from '../ground/shore-grid.js';
 
 /** How far a coast strays from its outline, in metres unless said. */
 export const COAST_SHAPE = {

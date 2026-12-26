@@ -5,7 +5,7 @@ import { crowdHead } from '../geometry/people/crowd-head.js';
 import { todaysBodies, todaysCrowd } from '../geometry/people/crowd-today.js';
 import { TODAY_LOOKS } from '../geometry/people/looks-today.js';
 import { createCrowdHeads, crowdHeadsAtFirst } from '../rendering/people/crowd-heads.js';
-import { crowdFace, faceAt } from '../motion/crowd-face.js';
+import { crowdFace, crowdFaceAt } from '../motion/crowds/crowd-face.js';
 import { drawHeadsIn } from '../rendering/people/crowd-heads-shader.js';
 import { CROWD_POSE_WIDTH } from '../rendering/people/crowd-rig.js';
 import { applyCrowdSkinning } from '../rendering/people/crowd-skinning.js';
@@ -206,7 +206,7 @@ test('a body’s plain head is drawn in whether or not a build has squeezed the 
 });
 
 test('a face at rest is uneven, and each has their own', () => {
-  const at = (ph, focus) => ({ ...faceAt({ ph }, 3, { focus }, crowdFace()) }),
+  const at = (ph, focus) => ({ ...crowdFaceAt({ ph }, 3, { focus }, crowdFace()) }),
     all = Array.from({ length: 40 }, (_, i) => at(i * 1.37));
   assert.ok(new Set(all.map(({ corners }) => corners.toFixed(5))).size > 20, 'no two mouths alike');
   assert.ok(all.some(({ uneven }) => Math.abs(uneven) > 0.0004));

@@ -63,6 +63,17 @@ createChart({
 
 **Shown by:** [small-world-wiki.js](../../examples/small-world-wiki.js).
 
+## A compass, a small map, buttons and a stick at the edges of the view, there before any script
+
+`hudHtml` of `runtime/visitor/hud-markup.js`. What a visitor has at the edges of the view while they walk or fly: the compass and the name of the place at the head, the column of buttons at the left, the small map and the quality at the right, the stick and the two buttons to rise and sink on a touched screen, the keys in a corner, the cross-hair, the waypoint, the ways out of a place and back from a journey, a short message and a box of numbers. All of it as text, for a page whose markup is there before any script, and one style.
+
+```js
+import { hudHtml } from 'roamwright/runtime/visitor/hud-markup.js';
+import { PAGE_ICONS } from 'roamwright/runtime/pages/page-buttons.js';
+
+const markup = hudHtml({ buttons: [{ id: 'b-map', name: 'Map', key: 'M', icon: PAGE_ICONS.map }] });
+```
+
 ## A corner that tells the keys, or a panel that explains the controls
 
 `createKeyGuide` of `runtime/pages/key-guide.js`. The keys and the mouse, told in a corner of the page for those who have them: two columns, the keys and what they do. It brings its own style, themed through `--kg-*` custom properties, takes no clicks, and is not shown where there is only a finger.
@@ -165,9 +176,9 @@ captions.cut(); // when its camera cuts
 
 **Gives back:** `update` makes no new object.
 
-## A film's title, captions and curtains on the page
+## A film's title card, captions, curtains, player's bar and skip button over the picture
 
-`createSceneScreen` of `runtime/films/scene-screen.js`. What stands on the page over a film: its title card, the book or tale it comes from, its captions, the curtain its script draws and the one its player seeks behind. It makes these itself, or uses those a page has: `element` answers each by its part.
+`createSceneScreen` of `runtime/films/scene-screen.js`. What stands over the picture while a scene plays: the line that says where it comes from, its card (a mark, a name and a place), the caption, the curtain its script draws and the one its player seeks behind, the player's bar and the button that leaves it. `createSceneScreen` shows, changes and hides them. A page that is there before any script has them already, as `sceneScreenHtml` and `SCENE_SCREEN_CSS` write them (`worldDocument` puts both in); on any other page the screen puts the same markup and style in itself.
 
 ```js
 import { createSceneScreen } from 'roamwright/runtime/films/scene-screen.js';
@@ -178,7 +189,7 @@ screen.caption('Nobody had crossed since the thaw.');
 screen.close();
 ```
 
-**Gives back:** `caption` changes the words after a breath, if they are `stillShowing` by then, and `showCaption` at once (a seek); `afresh` stands the card there again with no caption, as at a film's start; `fade` is the curtain of the film's own script and `setCurtain` the one it is sought behind. **Ends:** `dispose()`.
+**Gives back:** `part` gives the element of one of `SCENE_SCREEN_PARTS`; `caption` changes the words after a breath, if they are `stillShowing` by then, and `showCaption` at once (a seek); `afresh` stands the card there again with no caption, as at a film's start; `fade` is the curtain of the film's own script and `setCurtain` the one it is sought behind; `dispose` leaves the page as it was. **Ends:** `dispose()`.
 
 ## A graph of what is already written in a wiki
 
@@ -369,6 +380,18 @@ map.update(seconds); // once a frame
 
 **Gives back:** `show` picks a place on its sheet; `setDay` tells it how light the day is, 0 to 1; `opened` is called by a page that opens a frame of its own; `key` works a key pressed while it is open, for a page that hears them itself. **Ends:** `dispose()`. **Costs:** One sheet of at most 512 x 512 points, painted while loading; the small map eight times a second; the open one each frame. **Shown by:** [modern-town.js](../../examples/modern-town.js).
 
+## A page that says it is loading, and helps itself when a script does not come
+
+`bootScripts` of `runtime/loading/page-boot.js`. The first script of a page, written into it and run before the world's own has arrived: it shows the loading bar at once for an address inside the world or a crossing from another part of it, and a moment later on the title where the world's script is still on its way. If that script, or a part of it, does not come (a build was replaced while the page loaded, the browser held an old one that asks for parts no longer there, or there is no network), the page is loaded afresh once, past the browser's own copies; if that fails too it says so instead of waiting forever. It also starts one of the world's workers, so that its code is there when the world asks for it.
+
+```js
+import { bootScripts } from 'roamwright/runtime/loading/page-boot.js';
+
+const { first, last } = bootScripts({ keep: 'haven', ready: 'haven', panels: ['map', 'wiki'] }); // for the head, and the end of the body
+```
+
+**Gives back:** `first` is for the page's head, `last` for the end of its body, before the world's script.
+
 ## A page with map, search, settings and controls, all at once
 
 `createWorldPage` of `rendering/world/world-page.js`. What stands on the page of a world: its map, its search, its settings, its controls and the buttons that open them, each the engine's own unless its author says otherwise, all shut until the visitor is in.
@@ -540,6 +563,31 @@ createTimeline({
 
 **Shown by:** [small-world-wiki.js](../../examples/small-world-wiki.js).
 
+## A title of the page's own markup that leads into the world
+
+`createTitleWays` of `runtime/loading/title-ways.js`. The ways into a world from a title that stands in the page's own markup (`titleHtml`), where it is seen before any script has run: its buttons, the bar that shows the world being made once one is pressed, and the title's end. `createTitlePage` makes a title and gives it these.
+
+```js
+import { titleHtml } from 'roamwright/runtime/loading/title-markup.js';
+import { createTitleWays } from 'roamwright/runtime/loading/title-ways.js';
+
+document.body.insertAdjacentHTML('beforeend', titleHtml({ name: 'Haven', ways: [{ name: 'Enter' }] }));
+const title = createTitleWays({ element: document.getElementById('title'), ways: [{ name: 'Enter', steps: [['The land', () => {}]] }] });
+title.choose('Enter'); // what a click on the button does
+```
+
+**Gives back:** `choose` takes a way by its name and resolves true once the visitor is in; `offer` puts other ways in place of these; `leave` fades the title away without one. **Ends:** `dispose()`.
+
+## A title page in the page's own markup, there before any script
+
+`titleHtml` of `runtime/loading/title-markup.js`. The title page as text and one style: the world's name with a line over it and one under it, the parts it has in a numbered column, the ways in, its search, what is to be credited, the keys, and the bar that tells how far the world has come. A build writes it into the page, where it is seen before any script has run and read by a search engine; `createTitlePage` writes the same into a page that has none.
+
+```js
+import { titleHtml } from 'roamwright/runtime/loading/title-markup.js';
+
+const markup = titleHtml({ name: 'Haven', sub: 'A small town by the water', ways: [{ id: 'enter', name: 'Enter' }] });
+```
+
 ## A title: the first page, with the way into the world
 
 `createTitlePage` of `runtime/loading/title-page.js`. The page a world begins on: its name, the ways into it, and the bar that shows the world being made once one is chosen. When it stands, the title fades away; when it could not be made, the title says so and offers its ways again.
@@ -555,7 +603,7 @@ const title = createTitlePage({
 title.choose('Enter'); // what a click on the button does
 ```
 
-**Gives back:** `choose` takes a way by its name and resolves true once the visitor is in; `offer` puts other ways in place of these; `leave` fades the title away without one. **Ends:** `dispose()`.
+**Gives back:** As `createTitleWays` gives it: `choose` takes a way by its name and resolves true once the visitor is in; `offer` puts other ways in place of these; `leave` fades the title away without one. **Ends:** `dispose()`.
 
 ## A wiki of a world, whose articles know their places
 
@@ -625,7 +673,7 @@ movesPeople(1); // false: people are stepped from the third on
 
 ## Buttons on the page for what the keys do
 
-`createPageButtons` of `runtime/pages/page-buttons.js`. A column of small buttons at the page's left edge, one for each thing a key opens, so that a visitor with only fingers has them too.
+`createPageButtons` of `runtime/pages/page-buttons.js`. A column of small buttons at the page's left edge, one for each thing a key opens, so that a visitor with only fingers has them too. On a low page they shrink until all of them fit.
 
 ```js
 import { PAGE_ICONS, createPageButtons } from 'roamwright/runtime/pages/page-buttons.js';
@@ -677,7 +725,7 @@ const crossing = createCrossing({
 
 ## Loading: the visitor sees what is being made and how far it has come
 
-`createLoadingBar` of `runtime/loading/loading-page.js`. The bar that shows how far a long job has come: "2 of 5 · Raising the cities" over a line two fifths full. It stands wherever the page is waiting: in the title's column, in the middle of a dark page, over a panel. A job that ends hands the bar on, so that a chain of loads leaves no blank screen between them, and a job that fails gives its place to one line that says so.
+`createLoadingBar` of `runtime/loading/loading-page.js`. The bar that shows how far a long job has come: "2 of 5 · Raising the cities" over a line two fifths full. It stands wherever the page is waiting: in the title's column while that shows, in the middle of the page once it has gone, over a panel. A job that ends hands the bar on, so that a chain of loads leaves no blank screen between them, and a job that fails gives its place to one line that says so.
 
 ```js
 import { createLoadingBar } from 'roamwright/runtime/loading/loading-page.js';
@@ -689,7 +737,7 @@ await loading.run([
 ]);
 ```
 
-**Gives back:** `show` moves the bar to a step, counted from 1; `handOn` ends a job that another may follow, and `hideHanded` takes the bar away where none did; `hideOver` hides one that stands over a panel, for when that panel shuts; `run` does the steps in turn, each after its words can be seen, and hands the bar on, or says which step failed and throws its error. **Ends:** `dispose()`.
+**Gives back:** `show` moves the bar to a step, counted from 1, with `over` over a panel that is about to open; `lift` puts one that is shown over the page before its column fades; `handOn` ends a job that another may follow, and `hideHanded` takes the bar away where none did; `hideOver` hides one that stands over a panel, for when that panel shuts; `run` does the steps in turn, each after its words can be seen, and hands the bar on, or says which step failed and throws its error. **Ends:** `dispose()`.
 
 ## Meeting the one who was looked for: from how far, past whom, on a roof or in the air
 
@@ -812,7 +860,7 @@ settings.value('Names over places'); // true, until the visitor switches it off
 ```js
 import { createPanelGroup } from 'roamwright/runtime/pages/panel-group.js';
 
-const panels = createPanelGroup({ panels: [{ id: 'notes', title: 'Notes' }, { id: 'atlas', title: 'Atlas', wide: true }] });
+const panels = createPanelGroup({ panels: [{ id: 'notes', title: 'Notes' }, { id: 'atlas', title: 'Atlas', size: 'wide' }] });
 panels.frame('notes').body.append('The last boat goes at dusk.');
 panels.toggle('notes');
 ```
@@ -860,6 +908,25 @@ line({ race: 'Human', role: 'Miller' }); // 'Miller'
 ```
 
 **Gives back:** `detail`: what follows the people: the role, or a faction in its place.
+
+## The whole page of a world from its words, there before any script
+
+`worldDocument` of `runtime/visitor/world-document.js`. The page of a world, whole, as text: its head, its title, what stands at the edges of the view, a scene's screen, the script that says it is loading, and the one style that dresses them. A build calls it and writes the two texts beside the world's script (`scripts/build.py` does, for the module the manifest names under `page:`), so that the title and the bar are seen before any script has run, and a search engine reads them. A world gives its words, its colours, its typefaces and its pictures.
+
+```js
+import { PAGE_ICONS } from 'roamwright/runtime/pages/page-buttons.js';
+import { worldDocument } from 'roamwright/runtime/visitor/world-document.js';
+
+const { html, css } = worldDocument({
+  name: 'Haven',
+  theme: { accent: '#ffb25a' },
+  title: { sub: 'A small town by the water', ways: [{ id: 'enter', name: 'Enter' }] },
+  hud: { buttons: [{ id: 'b-map', name: 'Map', key: 'M', icon: PAGE_ICONS.map }] },
+  boot: { keep: 'haven', ready: 'haven' },
+});
+```
+
+**Gives back:** `html`, `css`.
 
 ## To drag, pinch and press a drawing
 

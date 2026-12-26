@@ -10,9 +10,9 @@
 import { dim } from '../../math/numbers/color.js';
 import { createHash } from '../../math/numbers/random.js';
 import { clamp, lerp } from '../../math/numbers/scalar.js';
-import { rockSheet } from '../creased-sheet.js';
-import { defaultValueNoise } from '../defaults.js';
-import { C } from '../primitives.js';
+import { rockSheet } from '../shapes/creased-sheet.js';
+import { defaultValueNoise } from '../builder/defaults.js';
+import { C } from '../builder/primitives.js';
 import { bar, occludeRoom, put } from './room-frame.js';
 import { jointed } from '../land/strata-rocks.js';
 

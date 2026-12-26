@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { hullPeriods } from '../motion/hull-hydrostatics.js';
-import { createWaterRide } from '../motion/water-ride.js';
-import { WATER_GUST_GLSL, WATER_WARP_GLSL, WAVE_TILE, WIND_WAVES, waterGust, waterWarp } from '../motion/wind-waves.js';
+import { hullPeriods } from '../motion/ships/hull-hydrostatics.js';
+import { createWaterRide } from '../motion/ships/water-ride.js';
+import { WATER_GUST_GLSL, WATER_WARP_GLSL, WAVE_TILE, WIND_WAVES, waterGust, waterWarp } from '../motion/weather/wind-waves.js';
 import { mooredMatrix } from '../rendering/ships/moored-fleet.js';
 import { windWavesGlsl } from '../rendering/water/water-waves.js';
 

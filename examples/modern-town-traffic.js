@@ -4,12 +4,12 @@
  * @module
  */
 
-import { CityFaces } from 'roamwright/geometry/city-surface.js';
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
 import { layTramLine } from 'roamwright/geometry/towns/tram-line.js';
-import { createSignals } from 'roamwright/motion/signal-phases.js';
-import { streetLanes } from 'roamwright/motion/street-lanes.js';
-import { junctionsAlong, ROUND_KINDS, stopsOn, wideRound } from 'roamwright/motion/street-rounds.js';
-import { createStreetTraffic } from 'roamwright/motion/street-traffic.js';
+import { createSignals } from 'roamwright/motion/towns/signal-phases.js';
+import { streetLanes } from 'roamwright/motion/towns/street-lanes.js';
+import { junctionsAlong, ROUND_KINDS, stopsOn, wideRound } from 'roamwright/motion/towns/street-rounds.js';
+import { createStreetTraffic } from 'roamwright/motion/towns/street-traffic.js';
 import { createCityMaterial } from 'roamwright/rendering/towns/city-material.js';
 import { createSignalLamps } from 'roamwright/rendering/light/signal-lamps.js';
 import { createStreetTrafficView, standingBicycles, standingCars } from 'roamwright/rendering/vehicles/street-traffic-view.js';

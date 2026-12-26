@@ -3,7 +3,7 @@
  * @module
  */
 
-import { viewSource } from '../../geometry/geometry-view.js';
+import { viewSource } from '../../geometry/meshes/geometry-view.js';
 
 // Materials and geometries shared across spaces (e.g. room-kit materials, cached stride casts, pooled shapes),
 // kept in WeakSets rather than on `userData` so `.clone()` never inherits the shared mark.

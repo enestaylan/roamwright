@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { MOODS, createFigureHead } from '../motion/figure-head.js';
+import { MOODS, createFigureHead } from '../motion/people/figure-head.js';
 
 const part = () => ({ position: { set() {} }, rotation: { x: 0, y: 0, z: 0 } });
 const actor = (pose, mood) => ({

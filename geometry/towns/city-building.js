@@ -21,7 +21,7 @@
 
 import { createHash, mulberry32 } from '../../math/numbers/random.js';
 import { insetPolygon } from '../../math/plane/polygon.js';
-import { CityFaces, OPEN_SKY, wallFrame } from '../city-surface.js';
+import { CityFaces, OPEN_SKY, wallFrame } from '../builder/city-surface.js';
 import { buildFront, divideFront } from './city-facade.js';
 import { buildGroundFloor } from './city-ground-floor.js';
 import { blockDepth } from './city-lots.js';

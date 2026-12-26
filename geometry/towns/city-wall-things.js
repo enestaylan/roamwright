@@ -6,11 +6,11 @@
  */
 
 import { mulberry32 } from '../../math/numbers/random.js';
-import { SIDE, SURFACE } from '../city-surface.js';
+import { SIDE, SURFACE } from '../builder/city-surface.js';
 import { LEVEL } from './city-window.js';
 import { SHOP_TRADES, nameShop } from './shop-trades.js';
 import { layWriting, textWidth } from './sign-letters.js';
-import { C } from '../primitives.js';
+import { C } from '../builder/primitives.js';
 
 const CABLE = [0.05, 0.05, 0.052],
   ZINC = C(0x868b8b),

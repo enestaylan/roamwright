@@ -4,7 +4,7 @@
  * @module
  */
 
-import { releaseRetainedArrays } from '../../geometry/geometry-view.js';
+import { releaseRetainedArrays } from '../../geometry/meshes/geometry-view.js';
 import { mergeDrawnMeshes } from './drawn-mesh-merge.js';
 import { meshWeight, nearSingleMeshes } from './perf-probe-meshes.js';
 import { mergeStaticMeshes, staticMeshMergeEligible } from './static-mesh-merge.js';

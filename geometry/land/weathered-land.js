@@ -68,7 +68,7 @@ function flanksOf(wild, width, { strips = [], places = [] }, { spacing, origin: 
  * @param {() => number} options.random - The rain's own random stream (`mulberry32(seed)`).
  * @param {object} [options.flanks] - Changes to how flanks are cut (`CARVED_FLANKS`).
  * @param {object} [options.rain=LAND_RAIN] - The rain.
- * @param {Partial<typeof WORN_TOPS>} [options.tops] - Changes to how round tops are worn ({@link WORN_TOPS}).
+ * @param {Partial<typeof WORN_TOPS>} [options.tops] - Changes to how round tops are worn ({@link geometry/land/worn-tops!WORN_TOPS | WORN_TOPS}).
  * @param {{ line: number[][], clear: number }[]} [options.strips] - The roads, off which the rain's wear is taken again.
  * @param {{ strips?: { line: number[][], clear: number }[], places?: [number, number, number][], fade?: number }} [options.uncut] - The roads and places ([x, z, metres]) no mountain is cut near, and how far past them it is cut whole ({@link FLANK_FADE}).
  * @returns {Float32Array} The same heights.

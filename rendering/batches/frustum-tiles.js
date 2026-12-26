@@ -1,5 +1,5 @@
 /**
- * A large static mesh drawn in tiles that the frustum test culls one by one (`geometry/triangle-tiles.js` splits it). Every tile
+ * A large static mesh drawn in tiles that the frustum test culls one by one (`geometry/meshes/triangle-tiles.js` splits it). Every tile
  * is its own geometry with its own bounds, but all of them read the source's attribute buffers and one reordered index, each
  * through its own draw range: the card holds the vertices and the triangles once, as before the split.
  *
@@ -15,7 +15,7 @@
  */
 
 import * as THREE from 'three';
-import { TILE_POINTS, TILE_TRIANGLES, tilePoints, tileTrianglesWork } from '../../geometry/triangle-tiles.js';
+import { TILE_POINTS, TILE_TRIANGLES, tilePoints, tileTrianglesWork } from '../../geometry/meshes/triangle-tiles.js';
 import { atOnce, inBreaths } from '../../runtime/frames/in-steps.js';
 
 export { TILE_POINTS, TILE_TRIANGLES };

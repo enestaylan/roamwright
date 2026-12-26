@@ -1,6 +1,6 @@
 /**
  * A person's skeleton and the figure put together on it (createFigureAssembler): the bones every figure is skinned to
- * (geometry/figure-bones.js), the near and far meshes of its body (geometry/people/figure-body.js) bound to them, the grips of its hands,
+ * (geometry/bodies/figure-bones.js), the near and far meshes of its body (geometry/people/figure-body.js) bound to them, the grips of its hands,
  * and the mount it rides.
  * @module
  */
@@ -11,8 +11,8 @@ import { headSizeOf } from '../../geometry/people/head-traits.js';
 import { ofPeople } from '../../geometry/people/people-look.js';
 import { BOW, TIP_BACK, bowGrip } from '../../geometry/people/figure-bow.js';
 import { headOffset, proportionsOf } from '../../geometry/people/body-proportions.js';
-import { bendingHands, handOf } from '../../motion/figure-fingers.js';
-import { hangFingers, newGrip } from '../../motion/figure-grip.js';
+import { bendingHands, handOf } from '../../motion/people/figure-fingers.js';
+import { hangFingers, newGrip } from '../../motion/people/figure-grip.js';
 import { fitPosedBounds } from '../bodies/posed-bounds.js';
 import {
   ANKLE,
@@ -70,16 +70,16 @@ import {
   UPPER_ARM,
   FIGURE_HEIGHT,
   RIDER,
-} from '../../geometry/figure-bones.js';
-import { FollowingBone, armOut } from '../../motion/arm-follow.js';
-import { NeckBone } from '../../motion/neck-turn.js';
-import { hangFolds, poseFolds } from '../../motion/figure-folds.js';
-import { isRightHanded } from '../../motion/body-side.js';
-import { HABITS } from '../../motion/crowd-idle.js';
-import { figureBody, habitsClear } from '../../motion/habits-clear.js';
+} from '../../geometry/bodies/figure-bones.js';
+import { FollowingBone, armOut } from '../../motion/bodies/arm-follow.js';
+import { NeckBone } from '../../motion/bodies/neck-turn.js';
+import { hangFolds, poseFolds } from '../../motion/people/figure-folds.js';
+import { isRightHanded } from '../../motion/bodies/body-side.js';
+import { HABITS } from '../../motion/people/crowd-idle.js';
+import { figureBody, habitsClear } from '../../motion/crowds/habits-clear.js';
 import { spreadHandTurn } from './forearm-turn.js';
-import { skinAboutMesh } from '../../motion/skin-about-mesh.js';
-import { createIrisMoods } from '../../motion/iris-moods.js';
+import { skinAboutMesh } from '../../motion/bodies/skin-about-mesh.js';
+import { createIrisMoods } from '../../motion/people/iris-moods.js';
 import { WOUNDS } from '../materials/figure-wounds.js';
 import { NO_SKIN, giveNearSkins, hangHeadSkins } from './figure-near-skins.js';
 
@@ -89,7 +89,7 @@ import { NO_SKIN, giveNearSkins, hangHeadSkins } from './figure-near-skins.js';
 const CLOAK_AT = [0, 1.47, -0.03],
   CLOAK_SEAT = [0, 0.95, -0.12], // the lower cape's hinge: where the cape falls onto the seat, behind it
   BELT_AT = 1.03,
-  KNOWN_FELT = 0.5, // of the plain face's movements for a feeling, how much a known person's makes (motion/figure-head.js)
+  KNOWN_FELT = 0.5, // of the plain face's movements for a feeling, how much a known person's makes (motion/people/figure-head.js)
   JAW_AT = [1.655, -0.005]; // the jaw's hinge: height and depth
 const HIDDEN = 0.001; // the scale of a bone whose part is not shown: too small to see, never zero
 // The middle of an archer's grip on the bow, from the bone of what the bow hand holds (figure-bow.js).
@@ -141,7 +141,7 @@ function skeleton(near, hold, bends, hand) {
   bone[BROW_R].position.set(near.browP[0], near.browP[1] - HEAD_JOINT[1], near.browP[2] - HEAD_JOINT[2]);
   bone[EYE_L].position.set(-near.eyeP[0], near.eyeP[1] - HEAD_JOINT[1], near.eyeP[2] - HEAD_JOINT[2]);
   bone[EYE_R].position.set(near.eyeP[0], near.eyeP[1] - HEAD_JOINT[1], near.eyeP[2] - HEAD_JOINT[2]);
-  // the legs hang from the root, not from the hips: the hips' turn and list move the legs' joints (motion/biped-leg.js)
+  // the legs hang from the root, not from the hips: the hips' turn and list move the legs' joints (motion/walking/biped-leg.js)
   // without turning the legs, which are solved from joint to planted sole
   bone[ROOT].add(bone[PELVIS], bone[CHEST], bone[LEG_L], bone[LEG_R]);
   bone[PELVIS].add(bone[BELT]);
@@ -240,7 +240,7 @@ function assembleFigure(own, look, kind, far, near, seed) {
   ]);
   if (folds) poseFolds(folds);
   far.moreArms?.at.forEach((_, place) => (bone[far.moreArms.from + place * far.moreArms.each].parent.rotation.z = armOut(place)));
-  // the figure is made with its strong hand on its left (motion/body-side.js): a right-handed one is its mirror image, the bones with it
+  // the figure is made with its strong hand on its left (motion/bodies/body-side.js): a right-handed one is its mirror image, the bones with it
   if (rightHanded) mesh.scale.x = farMesh.scale.x = -1;
   bone[LIDS].rotation.x = -far.lidA;
   if (hold && hold.stow) {
@@ -249,7 +249,7 @@ function assembleFigure(own, look, kind, far, near, seed) {
   }
   const hands = handSizeOf(look),
     kept = hold && hold.r && !hold.stow ? hold.r : 0, // the radius of what a hand holds for good, which it is closed on from the start
-    // the grips of the hands whose fingers bend (motion/figure-grip.js): open, but for a hand that holds something for good
+    // the grips of the hands whose fingers bend (motion/people/figure-grip.js): open, but for a hand that holds something for good
     gripR = bends.right >= 0 ? newGrip(bone, bends.right, { side: 1, hand, girth: hands, radius: hold && hold.left ? 0 : kept }) : null,
     gripL =
       bends.left >= 0 ? newGrip(bone, bends.left, { side: -1, hand, girth: hands, radius: hold?.left || hold?.both ? kept : 0 }) : null;
@@ -294,7 +294,7 @@ function assembleFigure(own, look, kind, far, near, seed) {
   }
   const iris = far.known && look.person?.irisBy ? createIrisMoods(look.person.irisBy) : null; // eyes that change with the mood
   for (const m of headSkins) Object.assign(m.userData, { wear: applyActorWear, iris: iris?.tint });
-  // A child's head: larger for the body, about the neck. The head's scale is the pose's every frame (motion/figure-head.js,
+  // A child's head: larger for the body, about the neck. The head's scale is the pose's every frame (motion/people/figure-head.js,
   // `headSize`); the hair that hangs from the nape is scaled with it here, after binding, and moved to where the larger head's
   // nape is.
   // A known person's is as large as such a head is: a tall man's little larger than a short one's.
@@ -351,7 +351,7 @@ function assembleFigure(own, look, kind, far, near, seed) {
     toesL: bone[TOE_L],
     toesR: bone[TOE_R],
     robe,
-    moreArms: far.moreArms // the arms past the first two, the left one of a pair before the right one; their bones follow the first two's (motion/arm-follow.js)
+    moreArms: far.moreArms // the arms past the first two, the left one of a pair before the right one; their bones follow the first two's (motion/bodies/arm-follow.js)
       ? far.moreArms.at.map((_, place) =>
           bone.slice(far.moreArms.from + place * far.moreArms.each, far.moreArms.from + place * far.moreArms.each + ARM_BONES),
         )
@@ -430,7 +430,7 @@ function assembleFigure(own, look, kind, far, near, seed) {
  *   (`horse`), from the look and its far body; its mesh is hung under the figure.
  * @returns {{assembleFigure: function(object, string, object, ?object, number=): object}} assembleFigure(look, kind, far, near,
  *   seed): the figure, its group, meshes, bones, grips and mount; `near` may be null until the near body has come; the seed
- *   draws which hand is its own (motion/body-side.js), and without one it is the right.
+ *   draws which hand is its own (motion/bodies/body-side.js), and without one it is the right.
  */
 function createFigureAssembler({ material, head, kinds, mount } = {}) {
   const own = { material, head, kinds, mount };

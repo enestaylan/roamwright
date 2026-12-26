@@ -10,7 +10,7 @@
  */
 import { mulberry32 } from '../../math/numbers/random.js';
 import { lerp, sstep } from '../../math/numbers/scalar.js';
-import { HEAD, HEAD_JOINT, LIDS } from '../figure-bones.js';
+import { HEAD, HEAD_JOINT, LIDS } from '../bodies/figure-bones.js';
 import { BROW, EYE, headForm } from './head-form.js';
 import { along } from './head-mesh.js';
 import { CUTS } from './hair-cuts.js';
@@ -25,7 +25,7 @@ import { addFlesh } from './person-flesh.js';
 import { buildPersonHead, ownSkin } from './person-head.js';
 import { personOf } from './person-of.js';
 import { complexion } from './person-skin-colour.js';
-import { shadeIndex } from '../shade-index.js';
+import { shadeIndex } from '../meshes/shade-index.js';
 import { shoulderForm } from './shoulder-form.js';
 
 const HELM_RIM = 20, // how high a helmet's lower rim lies on the head (millimetres; figure-headwear.js)

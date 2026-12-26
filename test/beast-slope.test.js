@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { placeAt } from '../geometry/placement.js';
-import { slopeUnder } from '../motion/beast-slope.js';
+import { placeAt } from '../geometry/builder/placement.js';
+import { slopeUnder } from '../motion/animals/beast-slope.js';
 
 test('a beast on a slope lies along it whichever way it faces, both its fore and its hind feet on the ground', () => {
   const ground = (x, z) => 0.4 * x - 0.2 * z;

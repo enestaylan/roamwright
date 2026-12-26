@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { GB } from '../geometry/builder.js';
+import { GB } from '../geometry/builder/builder.js';
 import { STONE_STAIR_DEFAULTS, stoneStairFlight } from '../geometry/towns/stone-stairs.js';
 
 test('stoneStairFlight builds grounded treads with cheek walls and collider callbacks', () => {

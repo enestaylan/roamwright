@@ -1,13 +1,15 @@
 // The local server (scripts/serve.py): gzip, the page's address fallback, a subfolder's own page, and the simulator's entry.
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { request } from 'node:https';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { brotliCompressSync } from 'node:zlib';
 
 const serveScript = fileURLToPath(new URL('../scripts/serve.py', import.meta.url));
 const site = mkdtempSync(join(tmpdir(), 'roamwright-serve-'));
@@ -58,6 +60,61 @@ test('an address that is no file goes back to the page as ?r=, to the nearest fo
   assert.equal(res.headers.get('location'), '/second/?r=deep/market');
   res = await get(base + '/missing.js');
   assert.equal(res.status, 404, 'a missing file (with a dot) is a plain 404');
+});
+
+test('a site made to be published is served as its host does: the Brotli copies as they are, kept for good', async () => {
+  const code = 'export const five = 5;\n'.repeat(30);
+  mkdirSync(join(site, '.made', 'app-1'), { recursive: true });
+  writeFileSync(join(site, '.made', 'index.html'), '<!doctype html>published');
+  writeFileSync(join(site, '.made', 'app-1', 'main.js'), code);
+  writeFileSync(join(site, '.made', 'app-1', 'main.js.br'), brotliCompressSync(code));
+  const made = await serve({ SERVE_ALIAS: '/world/=.made' });
+  assert.match(await (await get(made + '/index.html')).text(), /app\/main\.js/, 'the folder keeps its own page');
+  assert.equal((await get(made + '/world/')).headers.get('cache-control'), 'no-cache');
+  let res = await get(made + '/world/app-1/main.js', { 'Accept-Encoding': 'gzip, br' });
+  assert.equal(res.headers.get('content-encoding'), 'br');
+  assert.equal(Number(res.headers.get('content-length')), brotliCompressSync(code).length);
+  assert.match(res.headers.get('cache-control'), /immutable/);
+  assert.match(res.headers.get('content-type'), /javascript/);
+  assert.equal(await res.text(), code);
+  res = await get(made + '/world/app-1/main.js', { 'Accept-Encoding': 'gzip' });
+  assert.equal(res.headers.get('content-encoding'), 'gzip', 'a browser that asks for no Brotli gets none');
+  assert.equal(await res.text(), code);
+  mkdirSync(join(site, '.before'));
+  writeFileSync(join(site, '.before', 'index.html'), '<!doctype html>before');
+  writeFileSync(join(site, '.before', 'old.js'), 'old');
+  const two = await serve({ SERVE_ALIAS: '/world/=.made|.before' });
+  assert.match(await (await get(two + '/world/')).text(), /published/);
+  assert.equal(await (await get(two + '/world/old.js')).text(), 'old', 'a page of the build before still gets its parts');
+});
+
+test('with a certificate, one port answers http and https', async () => {
+  const at = name => join(site, name);
+  execFileSync(
+    'openssl',
+    [
+      'req',
+      '-x509',
+      '-newkey',
+      'rsa:2048',
+      '-nodes',
+      '-days',
+      '2',
+      '-subj',
+      '/CN=localhost',
+      '-keyout',
+      at('own.key'),
+      '-out',
+      at('own.crt'),
+    ],
+    { stdio: 'ignore' },
+  );
+  const both = await serve({ SERVE_CERTIFICATE: at('own.crt') });
+  assert.equal((await get(both + '/app/main.js')).status, 200);
+  const asked = request(both.replace('http:', 'https:') + '/app/main.js', { rejectUnauthorized: false, agent: false }).end();
+  const [answer] = await once(asked, 'response');
+  assert.equal(answer.statusCode, 200);
+  assert.match(Buffer.concat(await answer.toArray()).toString(), /answer = 42/);
 });
 
 test('the fallback can be turned off', async () => {

@@ -5,8 +5,8 @@
 //   angles=0,40,90   a view to each (degrees round, 0 the front), aty the height looked at (millimetres from the pupils),
 //   half   half the height framed (millimetres), dist the eye's distance (millimetres), up how far above it stands
 import * as THREE from 'three';
-import { C } from '../geometry/primitives.js';
-import { geometryOf } from '../geometry/geometry-view.js';
+import { C } from '../geometry/builder/primitives.js';
+import { geometryOf } from '../geometry/meshes/geometry-view.js';
 import { headMesh } from '../geometry/people/head-mesh.js';
 import { browsOf } from '../geometry/people/face-hair.js';
 import { growPersonHair, rootsOf } from '../geometry/people/person-hair.js';

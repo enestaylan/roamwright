@@ -5,7 +5,7 @@
  *
  * ```js
  * import { createSaurianActing } from 'roamwright/motion/acting/saurian-acting.js';
- * import { createFigurePose } from 'roamwright/motion/figure-pose.js';
+ * import { createFigurePose } from 'roamwright/motion/people/figure-pose.js';
  *
  * const { poseActor } = createFigurePose({ creatures: { raptor: createSaurianActing({ ground: (x, z) => 0 }) } });
  * ```
@@ -16,8 +16,8 @@
  */
 import * as THREE from 'three';
 import { TAU, sstep } from '../../math/numbers/scalar.js';
-import { flightAttitude } from '../flight-attitude.js';
-import { saurianPose } from '../saurian-pose.js';
+import { flightAttitude } from '../animals/flight-attitude.js';
+import { saurianPose } from '../animals/saurian-pose.js';
 import { createPoseWords, strikesNow } from './pose-words.js';
 
 /** The poses each word of a reptile on two legs answers to. */

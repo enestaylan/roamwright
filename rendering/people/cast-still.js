@@ -1,11 +1,11 @@
 /** The people of a scene who rest far off, drawn together: each pose is worked out once and kept, so a hundred cost one draw. @module */
 import * as THREE from 'three';
-import { releaseArray } from '../../geometry/geometry-view.js';
+import { releaseArray } from '../../geometry/meshes/geometry-view.js';
 import { HAIR_NEAR } from '../../geometry/people/hair-tags.js';
 import { detached, horseOf, lighterOf, releaseHorse, ridden } from './cast-still-sources.js';
 import { clearFigureState } from '../materials/figure-wounds.js';
 import { twinMaterial } from '../materials/material-lod.js';
-import { isMirrored } from '../../motion/body-side.js';
+import { isMirrored } from '../../motion/bodies/body-side.js';
 
 // ════════════════════════════════════════════════════════════════════════
 //  A gathered cast's far bodies drawn as one: a muster, a camp's company, the people round a well. Each body that stands at

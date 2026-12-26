@@ -17,8 +17,8 @@
  */
 import { dim } from '../../math/numbers/color.js';
 import { mulberry32 } from '../../math/numbers/random.js';
-import { definePart } from '../assemble.js';
-import { C, TRS, defaultUnitShapes, stick } from '../primitives.js';
+import { definePart } from '../builder/assemble.js';
+import { C, TRS, defaultUnitShapes, stick } from '../builder/primitives.js';
 import { beam, jointOn, sideJoint, turned, within, woodOf } from '../vehicles/part-stuffs.js';
 import { LEFT, MACHINE_STUFFS, UP } from './gear-parts.js';
 

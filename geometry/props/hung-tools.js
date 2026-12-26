@@ -18,8 +18,8 @@
  */
 import { Matrix4, Vector3 } from 'three';
 import { mulberry32 } from '../../math/numbers/random.js';
-import { definePart } from '../assemble.js';
-import { GB } from '../builder.js';
+import { definePart } from '../builder/assemble.js';
+import { GB } from '../builder/builder.js';
 import { standAt, within } from './craft.js';
 import { buildTool, lyingFlat, toolOf } from './tool-kinds.js';
 

@@ -4,7 +4,7 @@
  * it is one height in millimetres, whose slope turns the light, and fades out as it grows finer than a pixel.
  * @module
  */
-import { KIND, TAG_STEPS } from '../../geometry/garment-tags.js';
+import { KIND, TAG_STEPS } from '../../geometry/bodies/garment-tags.js';
 import { PART, SEWN } from '../../geometry/people/sewn-lines.js';
 
 const float = value => value.toFixed(4);

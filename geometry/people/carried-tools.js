@@ -6,11 +6,11 @@
  * @module
  */
 import * as THREE from 'three';
-import { SHOULDERS } from '../figure-bones.js';
-import { heldAt } from '../../motion/hand-grasp.js';
+import { SHOULDERS } from '../bodies/figure-bones.js';
+import { heldAt } from '../../motion/people/hand-grasp.js';
 import { backLoops } from './back-loops.js';
 import { buildSheath, buildTool } from '../props/tool-kinds.js';
-import { paint } from '../stuff.js';
+import { paint } from '../builder/stuff.js';
 
 const LAID = [-0.05, 0.75], // what of a weapon, before and behind its grip, a back holds it up by
   SLACK = 0.004, //        and how far off the cloth its strap leaves it

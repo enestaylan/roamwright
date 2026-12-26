@@ -6,7 +6,7 @@
  * @module
  */
 import { kindOf } from '../../runtime/kinds/kinds.js';
-import { contactShadowPad } from '../catenary-canvas.js';
+import { contactShadowPad } from '../cloth/catenary-canvas.js';
 import { buildFrom } from './barrel-kind.js';
 import { standing } from './craft.js';
 import { roomOf } from './spread.js';
@@ -18,7 +18,7 @@ const SHADE_REACH = 1.35, // how far the shade goes beside the thing's own bread
 /**
  * Whether what a kit builds stands upright: an overturned wagon's goods have no shade laid flat under them.
  *
- * @param {Object<string, import('../builder.js').GB>} kit The kit's builders.
+ * @param {Object<string, import('../builder/builder.js').GB>} kit The kit's builders.
  * @returns {boolean} True where it stands, or leans a little.
  */
 export const standsUpright = kit => !kit.wood.M || kit.wood.M.elements[5] > UPRIGHT;
@@ -27,7 +27,7 @@ export const standsUpright = kit => !kit.wood.M || kit.wood.M.elements[5] > UPRI
  * Stands a thing on the ground, its soft shade under it.
  *
  * @param {Object<string, { title: string, usual?: object, recipe: object }>} recipes The recipes to look in: `STREET`, or all the `THINGS`.
- * @param {Object<string, import('../builder.js').GB>} kit As `standOnGround` takes it; `name`, `options` and `list` likewise.
+ * @param {Object<string, import('../builder/builder.js').GB>} kit As `standOnGround` takes it; `name`, `options` and `list` likewise.
  * @param {string} name Which thing.
  * @param {object} [options] What it is told. And:
  * @param {number} [options.x=0] Metres, in the kit's frame; `y` up and `z` likewise.

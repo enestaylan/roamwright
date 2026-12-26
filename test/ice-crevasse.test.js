@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { mulberry32 } from '../math/numbers/random.js';
-import { GB } from '../geometry/builder.js';
+import { GB } from '../geometry/builder/builder.js';
 import { createIceCliffField } from '../geometry/land/ice-cliff.js';
 import { ICE_CREVASSE_DEFAULTS, buildIceCrevasse, crevasseWallSkin } from '../geometry/land/ice-crevasse.js';
 import { buildFrozenFigures } from '../geometry/land/ice-shards.js';

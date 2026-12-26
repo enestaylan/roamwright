@@ -8,8 +8,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DEFAULT_CROWD_LOOKS } from '../geometry/people/crowd-looks.js';
 import { HOME_FIELDS } from '../geometry/towns/home-rows.js';
-import { PEOPLES } from '../motion/crowd-kinds.js';
-import { PERSON_FIELDS } from '../motion/people-rows.js';
+import { PEOPLES } from '../motion/crowds/crowd-kinds.js';
+import { PERSON_FIELDS } from '../motion/towns/people-rows.js';
 import { LAMP_FIELDS } from '../rendering/world/world-lamps.js';
 import { ROAD_FIELDS } from '../rendering/world/world-land.js';
 import { PLACE_KINDS } from '../rendering/maps/world-map.js';
@@ -23,7 +23,7 @@ const ROWS = [
   ['A house', '`houses`', HOME_FIELDS, 'HOME_FIELDS', 'geometry/towns/home-rows.js'],
   ['A lamp', '`lamps`, or `lamps.list`', LAMP_FIELDS, 'LAMP_FIELDS', 'rendering/world/world-lamps.js'],
   ['A place', '`places`', PLACE_FIELDS, 'PLACE_FIELDS', 'rendering/world/world-page.js'],
-  ['A person', '`people`, or `people.list`', PERSON_FIELDS, 'PERSON_FIELDS', 'motion/people-rows.js'],
+  ['A person', '`people`, or `people.list`', PERSON_FIELDS, 'PERSON_FIELDS', 'motion/towns/people-rows.js'],
 ];
 const KINDS = { text: 'words', points: '`[[x, z], ...]`', line: '`[[x, z], ...]`, two or more', object: 'an object' };
 const code = word => `\`${word}\``;

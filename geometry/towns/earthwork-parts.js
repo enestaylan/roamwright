@@ -16,9 +16,9 @@
  */
 import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU, clamp, lerp, sstep } from '../../math/numbers/scalar.js';
-import { definePart } from '../assemble.js';
+import { definePart } from '../builder/assemble.js';
 import { bankRows, layEarthRows, ridgeRows } from '../land/earth-forms.js';
-import { C } from '../primitives.js';
+import { C } from '../builder/primitives.js';
 import { standAt, underOf, within } from '../props/craft.js';
 import { ringed, unround } from '../props/limb.js';
 

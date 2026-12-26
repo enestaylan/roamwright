@@ -33,7 +33,7 @@ const FRINGE = { count: 34, half: 0.032, up: 0.985 }; // the tufts of a furred r
 /**
  * Draws the hair of an ear and its pocket.
  *
- * @param {import('../builder.js').GB} builder The beast being built.
+ * @param {import('../builder/builder.js').GB} builder The beast being built.
  * @param {import('./animal-ear.js').EarShell} shell The ear.
  * @param {object} o
  * @param {number} o.side 1 for the ear at x > 0, else -1.

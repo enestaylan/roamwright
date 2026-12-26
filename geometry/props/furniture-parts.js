@@ -6,9 +6,9 @@
  * @module
  */
 import { Matrix4, Quaternion, Vector3 } from 'three';
-import { definePart } from '../assemble.js';
+import { definePart } from '../builder/assemble.js';
 import { linenCase } from './bedding.js';
-import { C } from '../primitives.js';
+import { C } from '../builder/primitives.js';
 import { BEHIND, BESIDE, FACES, joinersBench, OVER, standAt, UNDER, within } from './craft.js';
 import { GAP, WOODEN } from './plank-top.js';
 import { plainer, turned } from './turned.js';

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createTownCemetery, GeometryBuilder as GB, mulberry32, TOWN_CEMETERY_DEFAULTS } from '../index.js';
-import { defaultUnitShapes } from '../geometry/primitives.js';
+import { defaultUnitShapes } from '../geometry/builder/primitives.js';
 
 function makeKit(cemetery) {
   return {

@@ -11,7 +11,7 @@
  *   are given back after.
  * @param {object} o
  * @param {?import('three').Matrix4} o.at The frame it is written in.
- * @param {Map<number, number>} o.moves The caller's bone for each of the figure's (geometry/figure-bones.js).
+ * @param {Map<number, number>} o.moves The caller's bone for each of the figure's (geometry/bodies/figure-bones.js).
  * @param {number} [o.rest] The caller's bone for any other; what `moves` has for the figure's first, if not said.
  * @param {() => void} build Writes into the builder.
  */

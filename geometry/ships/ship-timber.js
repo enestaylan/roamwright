@@ -6,7 +6,7 @@
  * @module
  */
 import { cross, unit } from '../../math/numbers/vectors.js';
-import { GB } from '../builder.js';
+import { GB } from '../builder/builder.js';
 
 /**
  * The marks a piece of timber carries in the vertex attribute `aTag`: `along.z`, `along.y` and `along.x` the axis its grain runs

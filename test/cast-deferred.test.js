@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Skeleton, SkinnedMesh } from 'three';
 import { createStandIn } from '../rendering/films/cast-stage.js';
-import { createCastManager } from '../motion/cast-manager.js';
+import { createCastManager } from '../motion/films/cast-manager.js';
 
 test('unvisited actors enlist once, at their own home or on direct lookup, with the original pose index', () => {
   let hall = false;

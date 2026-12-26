@@ -6,7 +6,7 @@
  */
 
 import * as THREE from 'three';
-import { placeBankedAt, placement } from '../../geometry/placement.js';
+import { placeBankedAt, placement } from '../../geometry/builder/placement.js';
 import { createSmallFish } from '../animals/fish-shoal.js';
 import { createThrownWater } from '../water/thrown-water.js';
 

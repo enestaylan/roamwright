@@ -9,11 +9,11 @@ import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
 import { unit } from '../../math/numbers/vectors.js';
 import { atOnce } from '../../runtime/frames/in-steps.js';
 import { createBodyStore } from './creature-body.js';
-import { createCreatureField } from '../creature-field.js';
+import { createCreatureField } from '../bodies/creature-field.js';
 import { HideBuilder } from './hide-builder.js';
 import { blend, mottle, shade } from './hide-colours.js';
 import { HIDE, PUPIL } from './hide-tags.js';
-import { C } from '../primitives.js';
+import { C } from '../builder/primitives.js';
 
 const BONES = ['body', 'head', 'throat', 'armR', 'handR', 'thighR', 'shinR', 'footR', 'armL', 'handL', 'thighL', 'shinL', 'footL'],
   BONE = Object.fromEntries(BONES.map((n, i) => [n, i])),

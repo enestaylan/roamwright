@@ -1,6 +1,6 @@
 /**
  * Machines that work by themselves where they stand: cranes, gates, bridges, lifts, engines of war, each by the hour, the wind or its own round
- * (motion/machine-work.js). All of one make are drawn together, each part of them once, so ten cranes cost the draws of one.
+ * (motion/machines/machine-work.js). All of one make are drawn together, each part of them once, so ten cranes cost the draws of one.
  *
  * ```js
  * const works = createMachines({
@@ -21,13 +21,13 @@
  */
 import { DynamicDrawUsage, Euler, Group, InstancedMesh, Matrix4, MeshStandardMaterial, Sphere, Vector3 } from 'three';
 import { TAU } from '../../math/numbers/scalar.js';
-import { GeometryBuilder } from '../../geometry/builder.js';
-import { footOutlines } from '../../geometry/foot-outlines.js';
+import { GeometryBuilder } from '../../geometry/builder/builder.js';
+import { footOutlines } from '../../geometry/ground/foot-outlines.js';
 import { machineKind } from '../../geometry/machines/machine-kinds.js';
-import { splitMoving } from '../../geometry/moving-parts.js';
-import { machineState, workOf } from '../../motion/machine-work.js';
-import { movementOf } from '../../motion/part-moves.js';
-import { poseParts } from '../../motion/pose-parts.js';
+import { splitMoving } from '../../geometry/builder/moving-parts.js';
+import { machineState, workOf } from '../../motion/machines/machine-work.js';
+import { movementOf } from '../../motion/machines/part-moves.js';
+import { poseParts } from '../../motion/machines/pose-parts.js';
 import { checkWholeRows } from '../../runtime/kinds/check-rows.js';
 import { MACHINE_FIELDS } from './machine-fields.js';
 
@@ -233,10 +233,10 @@ function cornersOf(into, frame) {
  * Machines at work.
  * @typedef {object} Machines
  * @property {Group} group What they are drawn in; nothing is worked out while it is hidden.
- * @property {{ kind: string, name: string, also?: string[], x: number, y: number, z: number, yaw: number, wide: number, state: import('../../motion/machine-work.js').MachineState }[]} machines Each one, how wide a round it
+ * @property {{ kind: string, name: string, also?: string[], x: number, y: number, z: number, yaw: number, wide: number, state: import('../../motion/machines/machine-work.js').MachineState }[]} machines Each one, how wide a round it
  *   takes up on the ground, and what it does now: who has given it no work writes in its `state` themselves, before `update`.
  * @property {{ points: number[][], y0: number, y1: number, stands?: () => boolean }[]} outlines What a walker bumps into, for `addHouses`
- *   (motion/house-solids.js); a leaf only while it is shut.
+ *   (motion/solids/house-solids.js); a leaf only while it is shut.
  * @property {(seconds: number, clock?: { hour?: number, breeze?: object }) => void} update Shows them as they are so many seconds on; `clock` is the hour of the day and the wind
  *   (`createWind`), noon and a light breeze unless given.
  * @property {() => void} dispose

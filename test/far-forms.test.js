@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { FAR_FORMS, farFormArrays, farFormMatrix, fitFarForm, fitKitFarForm, placeFarForm } from 'roamwright/geometry/far-forms.js';
+import { FAR_FORMS, farFormArrays, farFormMatrix, fitFarForm, fitKitFarForm, placeFarForm } from 'roamwright/geometry/builder/far-forms.js';
 import { createHouseKit } from 'roamwright/geometry/towns/house-kit.js';
-import { createUnitShapes } from 'roamwright/geometry/primitives.js';
+import { createUnitShapes } from 'roamwright/geometry/builder/primitives.js';
 import { createInstanceWindow, farFormGeometry, inFrame, paddedFrame } from 'roamwright/rendering/batches/instance-window.js';
 
 test('every far form is a few triangles inside the unit bounds, wound outward', () => {

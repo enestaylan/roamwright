@@ -8,10 +8,10 @@
  */
 
 import { lerp, sstep as smooth } from '../../math/numbers/scalar.js';
-import { rockSheetWork } from '../creased-sheet.js';
+import { rockSheetWork } from '../shapes/creased-sheet.js';
 import { atOnce } from '../../runtime/frames/in-steps.js';
-import { defaultValueNoise } from '../defaults.js';
-import { C as defaultColor } from '../primitives.js';
+import { defaultValueNoise } from '../builder/defaults.js';
+import { C as defaultColor } from '../builder/primitives.js';
 
 const CLEAR = 0.5; // metres: the steps in which a hollow of the face is brought out until the land behind it is covered
 

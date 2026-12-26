@@ -29,7 +29,7 @@ const TURN = 64, // locks between two yields
  * shaggy flank.
  *
  * @returns {Generator<void, void>} Drawn in steps (`runtime/frames/in-steps.js`).
- * @param {import('../builder.js').GB} builder The builder, its frame in the creature's own lengths.
+ * @param {import('../builder/builder.js').GB} builder The builder, its frame in the creature's own lengths.
  * @param {object} skin A skin of `skinFrom` (`geometry/animals/creature-skin.js`).
  * @param {object} o
  * @param {number} o.count How many locks.

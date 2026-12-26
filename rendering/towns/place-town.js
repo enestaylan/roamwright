@@ -9,7 +9,7 @@ import * as THREE from 'three';
 import { createHouseKit } from '../../geometry/towns/house-kit.js';
 import { raiseMapBuildings } from '../../geometry/maps/map-buildings.js';
 import { createOldHouses, standOldHouses } from '../../geometry/maps/map-old-houses.js';
-import { createUnitShapes } from '../../geometry/primitives.js';
+import { createUnitShapes } from '../../geometry/builder/primitives.js';
 import { distantRoofs } from '../../geometry/towns/town-quarter.js';
 import { createFrameBudget } from '../../runtime/frames/frame-budget.js';
 import { nextFrame } from '../../runtime/frames/frame-yield.js';

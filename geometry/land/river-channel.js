@@ -6,7 +6,7 @@
 
 import { spacedCurve } from '../../math/plane/curve.js';
 import { lerp } from '../../math/numbers/scalar.js';
-import { pathBox, pathSections } from '../path-field.js';
+import { pathBox, pathSections } from '../ground/path-field.js';
 import { fallReaches } from './waterfall.js';
 
 const EASE_SPACING = 12; // metres between the points a river's valley is eased by

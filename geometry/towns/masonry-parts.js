@@ -22,10 +22,10 @@
  */
 import { dim } from '../../math/numbers/color.js';
 import { mulberry32 } from '../../math/numbers/random.js';
-import { inFrame } from '../assemble.js';
-import { placedPart } from '../placed-part.js';
-import { TRS } from '../primitives.js';
-import { paint } from '../stuff.js';
+import { inFrame } from '../builder/assemble.js';
+import { placedPart } from '../builder/placed-part.js';
+import { TRS } from '../builder/primitives.js';
+import { paint } from '../builder/stuff.js';
 import { addRoundTower } from './fort-parts.js';
 import { facePut } from './house-kit-frame.js';
 import { uprightJoint } from './house-parts.js';
@@ -323,7 +323,9 @@ export const stairFlight = placedPart(
     rise: [3, 0.05, 1000, 'm'],
     count: [null, 1, 4000], // null, steps some 0.18 m high
     sunk: [0.4, 0, 400, 'm'], // how far each goes on under the foot of the flight
+    nosing: [0, 0, 2, 'm'], // how long the worn, paler lip at each step's edge is, 0 for none
     cheek: [0, 0, 20, 'm'], // how thick the walls at its sides are, 0 for none
+    cheekAt: [[-1, 1]], // which sides have one: -1 the left as one looks down it, 1 the right
     tall: [0.9, 0, 40, 'm'], // how high they stand over the steps, their coping with them
     footed: [false], // they go down to the ground, as the sides of a stair that stands free do
     piece: [1.8, 0.1, 40, 'm'], // how long each block of theirs is: they climb block by block
@@ -338,7 +340,7 @@ export const stairFlight = placedPart(
     walked: [false], // whether it carries a walker
   },
   (into, own) => {
-    const { wide, long, rise, sunk, cheek, tall, coping, out, vary } = own,
+    const { wide, long, rise, sunk, nosing, cheek, cheekAt, tall, coping, out, vary } = own,
       chance = mulberry32(own.seed),
       stone = stoneOf(into, own.stone),
       side = own.cheekStone === null ? stone : stoneOf(into, own.cheekStone),
@@ -357,12 +359,15 @@ export const stairFlight = placedPart(
         footY: -sunk,
         color: () => shaded(stone, vary, chance),
       });
+      if (nosing)
+        for (let i = 0; i < steps; i++)
+          builder.box(0, (rise * (i + 1)) / steps - 0.04, (long * i) / steps + nosing / 2 - 0.01, wide, 0.05, nosing, dim(stone, 1.12));
       if (!cheek) return;
       for (let i = 0; i < pieces; i++) {
         const z = ((i + 0.5) * long) / pieces,
           over = (rise * (i + 1)) / pieces + tall - coping, // over the highest step beside it
           under = own.footed ? over + sunk : Math.min(over, tall + rise / pieces + 0.4);
-        for (const s of [-1, 1]) {
+        for (const s of cheekAt) {
           const x = (s * (wide + cheek)) / 2;
           builder.box(x, over - under, z, cheek, under, long / pieces, shaded(side, vary, chance));
           if (coping) builder.box(x, over, z, cheek + out * 2, coping, long / pieces - 0.01, shaded(top, vary, chance));
@@ -373,7 +378,7 @@ export const stairFlight = placedPart(
       top: uprightJoint(own, [0, rise, long], { wide }),
       treads: own.walked ? [uprightJoint(own, [0, rise / 2, long / 2], { wide, deep: long, slope: rise / long })] : [],
       solids:
-        cheek && own.solid ? [1, -1].map(s => uprightJoint(own, [(s * (wide + cheek)) / 2, 0, long / 2], { wide: cheek, deep: long })) : [],
+        cheek && own.solid ? cheekAt.map(s => uprightJoint(own, [(s * (wide + cheek)) / 2, 0, long / 2], { wide: cheek, deep: long })) : [],
     };
   },
 );

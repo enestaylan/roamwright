@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { layPace, paceStep, standsStill, stepPace } from '../motion/pace-step.js';
-import { MIX_SLOTS, PoseMix, mixOf } from '../motion/pose-mix.js';
+import { layPace, paceStep, standsStill, stepPace } from '../motion/herds/pace-step.js';
+import { MIX_SLOTS, PoseMix, mixOf } from '../motion/bodies/pose-mix.js';
 
 const FRAME = 1 / 60,
   // pose 0 stands; a walk of 1.6 m a stride, a gallop of 4.8 m; a buck

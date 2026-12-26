@@ -5,9 +5,9 @@
  * One shared instance: `setCoarseness(level)` sets how coarse every loft and sculpt is cut until it is set again.
  * @module
  */
-import { createSculptor, triangle } from '../sculpt.js';
+import { createSculptor, triangle } from '../shapes/sculpt.js';
 import { sstep } from '../../math/numbers/scalar.js';
-import { garmentTag } from '../garment-tags.js';
+import { garmentTag } from '../bodies/garment-tags.js';
 
 const sculptor = createSculptor({
   vertexTag(builder, ring, angle, options, tag) {

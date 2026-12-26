@@ -59,7 +59,7 @@ const IDLE = Object.freeze({});
  *   geometry/animals/creature-cut.js has.
  * @param {import('../../runtime/kinds/kinds.js').KindList} [options.kinds] The world's own kinds.
  * @returns {Promise<object>} Its `group`, its `height` in metres and what else its body has, and `move(dt, act, ground)`: `dt` seconds since the last frame, `act` what it does now (`LimbedAct` of
- *   motion/limbed-pose.js: `{ graze: true }`, `{ strike: true }`, `{ dead: true }`), `ground` the ground's height at x and z.
+ *   motion/animals/limbed-pose.js: `{ graze: true }`, `{ strike: true }`, `{ dead: true }`), `ground` the ground's height at x and z.
  * @example
  * import { createCreature } from 'roamwright/rendering/animals/creature-figure.js';
  *

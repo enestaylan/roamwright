@@ -9,7 +9,7 @@
 import { createNoise } from '../../math/numbers/noise.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { clamp, sstep } from '../../math/numbers/scalar.js';
-import { sampleRockSheet } from '../creased-sheet.js';
+import { sampleRockSheet } from '../shapes/creased-sheet.js';
 
 /** Default shape of the ice in a floor's hollows. Metres; `tilt` in radians. */
 export const ICE_GLAZE = Object.freeze({

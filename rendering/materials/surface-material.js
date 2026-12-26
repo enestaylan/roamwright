@@ -17,7 +17,7 @@ import * as THREE from 'three';
 import { LEVEL_GRAIN } from '../../geometry/towns/house-kit-frame.js';
 import { LEAF_CARD_VERTEX_GLSL } from '../../geometry/plants/leaf-cards.js';
 import { WINDOW_DRESS_GLSL } from '../../geometry/towns/window-dress.js';
-import { TREE_SWAY_GLSL, WIND_SWAY_GLSL } from '../../motion/wind.js';
+import { TREE_SWAY_GLSL, WIND_SWAY_GLSL } from '../../motion/weather/wind.js';
 import { PANE_MIRROR_GLSL } from './facade-glass-material.js';
 import { createFigureStages } from './figure-stages.js';
 import { LEAF_CARD_SHADOW, leafShadowWind } from './leaf-card-texture.js';

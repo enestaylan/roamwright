@@ -1,18 +1,20 @@
 /**
- * What only pleases the eye: a sunburst, rays round a disc over a rail, to crown a chair's back, a gate or a chest, and metal bands round
- * its posts.
+ * What only pleases the eye: a sunburst, rays round a disc over a rail, to crown a chair's back, a gate or a chest; metal bands round
+ * its posts; and a small wheel of metal, a token, a badge or a brooch.
  *
  * ```js
  * sunburst(into, { wide: 1.4, reach: 0.5, heart: 0x4f8a79 }); // or a row of a recipe: { part: sunburst, on: 'back.crest' }
+ * wheelToken(into, { wide: 0.11, spokes: 6 }); // it lies flat
  * ```
  *
  * @level part
- * @need an ornament to crown a back, a gate or a chest with, or bands of metal round its posts
+ * @need an ornament to crown a back, a gate or a chest with, or bands of metal round its posts; a badge, a token or a brooch like a wheel
  * @module
  */
 import { TAU } from '../../math/numbers/scalar.js';
-import { definePart } from '../assemble.js';
-import { C, TRS, defaultUnitShapes } from '../primitives.js';
+import { definePart } from '../builder/assemble.js';
+import { C, TRS, defaultUnitShapes } from '../builder/primitives.js';
+import { sweepTube } from '../shapes/swept-tube.js';
 import { within } from './craft.js';
 
 /** Half a sun rising from a rail as broad as what it stands on, every other ray long. */
@@ -75,6 +77,39 @@ export const postBands = definePart(
       tall = own.tall ?? fits?.high ?? 1;
     within(into, of, own, builder => {
       for (const share of bands) builder.box(0, Math.min(tall - band, Math.max(0, share * tall - band / 2)), 0, wide, band, deep, C(color));
+    });
+    return {};
+  },
+);
+
+/** A small wheel of metal with its spokes and a hub of another color, lying flat, its foot on the joint. No joints. */
+export const wheelToken = definePart(
+  'wheelToken',
+  {
+    wide: [0.11, 0.01, 4, 'm'],
+    thick: [0.014, 0.001, 0.5, 'm'], // of its rim
+    spokes: [6, 2, 40],
+    hub: [0.2, 0, 0.8, 'times'], // how broad beside the whole
+    color: [0xa98a44],
+    heart: [0x5a4a2a],
+    of: ['iron'],
+  },
+  (into, own) => {
+    const { wide, thick, spokes, hub, color, heart, of, detail } = own,
+      out = (wide - thick) / 2,
+      sides = detail ? 12 : 28,
+      rim = Array.from({ length: sides + 1 }, (_, i) => [Math.sin((i * TAU) / sides) * out, thick / 2, Math.cos((i * TAU) / sides) * out]);
+    within(into, of, own, builder => {
+      const metal = C(color),
+        { cyl16: drum } = defaultUnitShapes();
+      sweepTube(builder, rim, { sides: detail ? 4 : 8, color: metal, radius: () => thick / 2 });
+      for (let i = 0; i < spokes; i++) {
+        const angle = (i * TAU) / spokes;
+        builder.box(
+          ...[(Math.sin(angle) * out) / 2, thick * 0.2, (Math.cos(angle) * out) / 2, thick * 0.55, thick * 0.6, out, metal, angle],
+        );
+      }
+      if (hub) builder.add(drum, C(heart), TRS(0, 0, 0, wide * hub, thick * 1.2, wide * hub));
     });
     return {};
   },

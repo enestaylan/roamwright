@@ -21,9 +21,9 @@
 import { dim } from '../../math/numbers/color.js';
 import { lerp } from '../../math/numbers/scalar.js';
 import { mixed } from '../../math/numbers/vectors.js';
-import { definePart } from '../assemble.js';
-import { C } from '../primitives.js';
-import { sampleSurface as surf } from '../sampled-surface.js';
+import { definePart } from '../builder/assemble.js';
+import { C } from '../builder/primitives.js';
+import { sampleSurface as surf } from '../shapes/sampled-surface.js';
 import { IRON } from './ship-hull.js';
 import { shipStations as stations } from './ship-lines.js';
 import { BLEACH, createShipPlanking } from './ship-planking.js';

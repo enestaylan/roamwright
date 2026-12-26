@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createCrowdCompany, turnToRegard } from '../motion/crowd-company.js';
+import { createCrowdCompany, turnToRegard } from '../motion/crowds/crowd-company.js';
 import { registerCrowd } from '../rendering/people/crowd-register.js';
 
 const STEP = 1 / 60;

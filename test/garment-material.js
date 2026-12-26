@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { garmentTag, KIND } from 'roamwright/geometry/garment-tags.js';
+import { garmentTag, KIND } from 'roamwright/geometry/bodies/garment-tags.js';
 import { skinPatternTag } from 'roamwright/geometry/people/skin-pattern-tags.js';
 import { HAIR_LIE, HAIR_PARS, HAIR_SHEEN, HAIR_STRANDS, smoothOf } from 'roamwright/rendering/materials/hair-strands.js';
 import { garmentShader } from 'roamwright/rendering/materials/garment-material.js';

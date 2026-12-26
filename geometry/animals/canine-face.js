@@ -15,7 +15,7 @@ import { whiskers } from './beast-whiskers.js';
 import { squareTo } from './creature-body.js';
 import { earHair } from './ear-hair.js';
 import { lidHinge, socketEye } from './creature-eye.js';
-import { BONE, LEGS } from '../../motion/quadruped.js';
+import { BONE, LEGS } from '../../motion/animals/quadruped.js';
 import { wayOn } from './head-frame.js';
 
 /** Linear colours of a canine's face: `TOOTH`, `IVORY` and `HORN` for its teeth and claws; the others its eyes'. */
@@ -103,7 +103,7 @@ function eyeSet(build, way, { at, look, r }, side) {
 }
 
 /**
- * What the bones of the eyes are set by (motion/creature-eyes.js), left and right: where the ball turns, `at`, and the line its upper lid turns about.
+ * What the bones of the eyes are set by (motion/animals/creature-eyes.js), left and right: where the ball turns, `at`, and the line its upper lid turns about.
  *
  * @param {object} build The animal's build.
  * @param {Function} head The head's frame.
@@ -204,7 +204,7 @@ function ears(builder, build, coat, detail, head) {
 /**
  * A tooth or a claw: a cone bent a little towards `bend`, from its root to its point.
  *
- * @param {import('../builder.js').GB} builder The animal being built.
+ * @param {import('../builder/builder.js').GB} builder The animal being built.
  * @param {number[]} root The middle of its root.
  * @param {number[]} way The unit way it grows.
  * @param {object} options
@@ -296,7 +296,7 @@ function claws(builder, landmarks, missing) {
 }
 
 /**
- * @param {import('../builder.js').GB} builder The canine being built, its frame in withers heights.
+ * @param {import('../builder/builder.js').GB} builder The canine being built, its frame in withers heights.
  * @param {object} options
  * @param {object} options.look Its look.
  * @param {object} options.landmarks Its landmarks; null for a head alone.

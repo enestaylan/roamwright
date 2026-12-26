@@ -6,7 +6,7 @@
  */
 
 import { dim } from '../../math/numbers/color.js';
-import { C, createUnitShapes } from '../primitives.js';
+import { C, createUnitShapes } from '../builder/primitives.js';
 import { bar, occludeRoom, onWall, put, shape, wallBox } from './room-frame.js';
 
 const IRON = [0.05, 0.045, 0.04],

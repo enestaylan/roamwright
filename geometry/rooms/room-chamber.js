@@ -8,7 +8,7 @@
 
 import { dim } from '../../math/numbers/color.js';
 import { TAU } from '../../math/numbers/scalar.js';
-import { C } from '../primitives.js';
+import { C } from '../builder/primitives.js';
 import { furnish } from './furnish.js';
 import { bar, put, topRoom } from './room-frame.js';
 

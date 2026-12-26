@@ -5,7 +5,7 @@
  */
 
 import * as THREE from 'three';
-import { attributeOver, attributeStore } from '../../geometry/geometry-view.js';
+import { attributeOver, attributeStore } from '../../geometry/meshes/geometry-view.js';
 import { geometryMergeLayout, mergedGroup } from './static-mesh-merge.js';
 
 function arrayType(gl, type) {

@@ -16,7 +16,7 @@ import * as THREE from 'three';
 import { createNoise } from '../../math/numbers/noise.js';
 import { createHash, mulberry32 } from '../../math/numbers/random.js';
 import { partsGeometry } from '../../geometry/plants/foliage.js';
-import { TRS as defaultTransform } from '../../geometry/primitives.js';
+import { TRS as defaultTransform } from '../../geometry/builder/primitives.js';
 import { createPlantTints } from '../../geometry/plants/plant-tints.js';
 import { createTrees } from '../../geometry/plants/plant-trees.js';
 import { broadened } from '../../geometry/plants/plant-parts.js';

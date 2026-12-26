@@ -9,7 +9,7 @@ import { loft } from './figure-sculpt.js';
 import { SMOOTH, creases, falls, folded, pouch, refined } from './cloth-folds.js';
 import { WRIST, buildHands } from './figure-hands.js';
 import { wristShare } from './hand-skin.js';
-import { ARM_L, ARM_R, FORE_L, FORE_R, HAND_L, HAND_R, ROOT, SHOULDERS } from '../figure-bones.js';
+import { ARM_L, ARM_R, FORE_L, FORE_R, HAND_L, HAND_R, ROOT, SHOULDERS } from '../bodies/figure-bones.js';
 import { ARM_SHARE } from './figure-trunk.js';
 import { along, armGirth, edged } from './figure-limbs.js';
 

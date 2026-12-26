@@ -5,8 +5,8 @@
  */
 
 import * as THREE from 'three';
-import { defaultUnitShapes } from '../../geometry/primitives.js';
-import { GeometryBuilder } from '../../geometry/builder.js';
+import { defaultUnitShapes } from '../../geometry/builder/primitives.js';
+import { GeometryBuilder } from '../../geometry/builder/builder.js';
 import { flamesOf, standing } from '../../geometry/props/craft.js';
 import { buildThing } from '../../geometry/props/thing-kinds.js';
 import { fireOnCoals } from '../../runtime/towns/effect-sites.js';

@@ -5,7 +5,7 @@
  */
 
 import { lerp, sstep } from '../../math/numbers/scalar.js';
-import { BONE } from '../../motion/quadruped.js';
+import { BONE } from '../../motion/animals/quadruped.js';
 import { onSkin, sheet, strap, taut } from './creature-drape.js';
 
 /** The linear colour of the blanket under a pack. */
@@ -25,8 +25,8 @@ const BLANKET = [0.46, 0.4, 0.32],
   LASHED = [-0.11, 0.09]; // and the ropes round the sacks
 
 /**
- * @param {import('../builder.js').GB} builder The camel being built, its frame in withers heights.
- * @param {object} field The camel's body (geometry/creature-field.js).
+ * @param {import('../builder/builder.js').GB} builder The camel being built, its frame in withers heights.
+ * @param {object} field The camel's body (geometry/bodies/creature-field.js).
  * @param {number} detail The detail, 0 far to 2 near.
  * @param {{ blanket?: number[], rugs?: number[][] }} [colours] Of the blanket and of the two rugs, linear [r, g, b].
  */

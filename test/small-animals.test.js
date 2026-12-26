@@ -16,11 +16,11 @@ import { SPIDER_GAIT, SPIDER_LEGS, spiderBody } from '../geometry/animals/spider
 import { toadAtOnce, toadJoints } from '../geometry/animals/toad-body.js';
 import { FLIERS } from '../geometry/animals/flier-rows.js';
 import { FLIER_BODIES } from '../geometry/animals/winged-insects.js';
-import { legAt } from '../motion/crawler-legs.js';
-import { SWIMS, beatsAt, swimFish, sweepAt } from '../motion/fish-swim.js';
-import { FLIGHTS, createInsectFlight } from '../motion/insect-flight.js';
-import { SerpentPath } from '../motion/serpent-path.js';
-import { createShoal } from '../motion/shoal-swim.js';
+import { legAt } from '../motion/animals/crawler-legs.js';
+import { SWIMS, beatsAt, swimFish, sweepAt } from '../motion/animals/fish-swim.js';
+import { FLIGHTS, createInsectFlight } from '../motion/animals/insect-flight.js';
+import { SerpentPath } from '../motion/animals/serpent-path.js';
+import { createShoal } from '../motion/animals/shoal-swim.js';
 import { createCrawlerMill, createCrawlerPack, createCrawlerStream, createWallCrawlers } from '../rendering/animals/crawler-pack.js';
 import { hideStages } from '../rendering/materials/creature-hide.js';
 import { wingsMotion } from '../rendering/bodies/crowd-motion.js';

@@ -6,7 +6,7 @@
  * import * as THREE from 'three';
  * import { creaturePart } from 'roamwright/geometry/animals/creature-cut.js';
  * import { creatureMaterial } from 'roamwright/rendering/animals/creature-material.js';
- * import { geometryOf } from 'roamwright/geometry/builder.js';
+ * import { geometryOf } from 'roamwright/geometry/builder/builder.js';
  *
  * const trophy = new THREE.Mesh(geometryOf(creaturePart('dragon', 'head', { hide: { back: 0x30382c } })), creatureMaterial(true));
  * ```
@@ -211,7 +211,7 @@ function close({ position, normal, color }, from, line) {
  * @param {object} [options]
  * @param {number} [options.level=3] How fine it is: 1 far off to 3 near.
  * @param {import('../../runtime/kinds/kinds.js').KindList} [options.kinds] The world's own kinds.
- * @returns {object} The arrays for `geometryOf` (geometry/builder.js), in metres.
+ * @returns {object} The arrays for `geometryOf` (geometry/builder/builder.js), in metres.
  */
 export function creaturePart(kind, part, told, { level = 3, kinds } = {}) {
   const build = creatureBuild(kind, told, kinds),

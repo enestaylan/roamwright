@@ -8,10 +8,10 @@
  */
 import * as THREE from 'three';
 import { sstep } from '../../math/numbers/scalar.js';
-import { C, stick } from '../primitives.js';
+import { C, stick } from '../builder/primitives.js';
 import { loft } from './figure-sculpt.js';
-import { heldAt } from '../../motion/hand-grasp.js';
-import { ITEM_L, ITEM_R, STOWED, STRING_DOWN, STRING_UP } from '../figure-bones.js';
+import { heldAt } from '../../motion/people/hand-grasp.js';
+import { ITEM_L, ITEM_R, STOWED, STRING_DOWN, STRING_UP } from '../bodies/figure-bones.js';
 
 /** The measures of a bow, metres: from the grip to a tip, how far it is bent, how thick its stave and its string are. */
 const BOW = {

@@ -4,7 +4,7 @@
  * @module
  */
 
-import { ROOM, SIDE, SURFACE } from '../city-surface.js';
+import { ROOM, SIDE, SURFACE } from '../builder/city-surface.js';
 import { LEVEL, addPane } from './city-window.js';
 
 /** The colours of what hangs behind the panes of a lowest storey, linear. */

@@ -5,7 +5,7 @@
  */
 
 import * as THREE from 'three';
-import { releaseArray } from '../../geometry/geometry-view.js';
+import { releaseArray } from '../../geometry/meshes/geometry-view.js';
 
 /**
  * An attribute of its own on the same array: the GPU's upload lets go of the body's, not of this

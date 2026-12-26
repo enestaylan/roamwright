@@ -1,6 +1,6 @@
 /**
  * What stands about a farmyard, a stable or an inn's court: a well with its curb of stones and its windlass, a trough of stone or of planks, a
- * bale of straw or hay in its cords, and straw strewn over a floor.
+ * bale of straw or hay in its cords, straw strewn over a floor, and a plough.
  *
  * ```js
  * import { GeometryBuilder } from 'roamwright';
@@ -14,15 +14,16 @@
  * ```
  *
  * @level part
- * @need a well, a drinking trough, a bale of straw, straw on a stable's floor
+ * @need a well, a drinking trough, a bale of straw, straw on a stable's floor, a plough left standing
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU } from '../../math/numbers/scalar.js';
-import { definePart } from '../assemble.js';
-import { C } from '../primitives.js';
-import { sampleSurface } from '../sampled-surface.js';
+import { definePart } from '../builder/assemble.js';
+import { C } from '../builder/primitives.js';
+import { sampleSurface } from '../shapes/sampled-surface.js';
 import { joinersBench, standAt, within } from './craft.js';
+import { buildPlough } from './prop-plough.js';
 import { flatPiece } from './timber.js';
 import { bentRod, sidesFor, turned } from './turned.js';
 
@@ -285,15 +286,16 @@ export const strewnStraw = definePart(
     deep: [2, 0.2, 120, 'm'],
     high: [0.05, 0.005, 1, 'm'],
     bed: [true], // whether it covers the floor, or lies in single stalks
+    round: [false], // whether that is a round heap, `high` in its middle, as hay thrown down for a horse, or even over a stall
     stalks: [60, 0, 6000],
     long: [0.32, 0.03, 2, 'm'], // a stalk
     straw: [STRAW],
   },
   (into, own) => {
-    const { wide, deep, high, bed, long, detail } = own,
+    const { wide, deep, high, bed, round, long, detail } = own,
       chance = mulberry32(own.seed),
       color = C(own.straw),
-      cell = [0.32, 0.7, 1.6][detail] ?? 1.6,
+      cell = Math.min([0.32, 0.7, 1.6][detail] ?? 1.6, round ? wide / 7 : Infinity),
       columns = Math.min(64, Math.max(3, Math.round(wide / cell))),
       rows = Math.min(64, Math.max(3, Math.round(deep / cell))),
       shade = () => toned(color, 0.72 + chance() * 0.42);
@@ -307,6 +309,13 @@ export const strewnStraw = definePart(
             const rim = u === 0 || v === 0 || u === 1 || v === 1,
               inward = rim ? chance() * 0.35 : 0,
               reach = 1 - (inward * cell) / Math.max(wide, deep);
+            if (round) {
+              // the square's rings become the heap's
+              const [across, along] = [2 * u - 1, 2 * v - 1],
+                out = Math.max(Math.abs(across), Math.abs(along)),
+                off = (out && out / Math.hypot(across, along)) * reach * (0.9 + 0.2 * chance());
+              return [(across * off * wide) / 2, rim ? 0.002 : high * (1 - out ** 1.6) * (0.8 + 0.3 * chance()), (along * off * deep) / 2];
+            }
             return [(u - 0.5) * wide * reach, rim ? 0.002 : high * (0.35 + 0.65 * chance()), (v - 0.5) * deep * reach];
           },
           shade,
@@ -331,5 +340,21 @@ export const strewnStraw = definePart(
       }
     });
     return { top: standAt(own, [0, high, 0], wide, deep) };
+  },
+);
+
+/** A plough of crooked timbers with a forged share, unyoked, its share at its place and its beam to its front. Joint: `beam`, where a yoke is made fast. */
+export const plough = definePart(
+  'plough',
+  {
+    wood: [0x746044], // its beam and handles
+    dark: [0x57432e], // its stock and sole, of heartwood
+    grip: [0x9d815a], // where hands have worn the handles
+    iron: [0x55514a],
+  },
+  (into, own) => {
+    const { wood, dark, grip, iron } = own;
+    within(into, 'wood', own, builder => buildPlough(builder, { tones: { oak: wood, heartwood: dark, grip, iron } }));
+    return { beam: standAt(own, [0, 0.56, 0.92], 0.93, 0.1) };
   },
 );

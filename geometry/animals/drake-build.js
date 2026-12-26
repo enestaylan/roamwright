@@ -160,7 +160,7 @@ const DRAKE = {
   hide: { back: 0x4a4038, belly: 0x9a8a6e, mark: 0x241f1b, eye: 0xc08a20, scales: [60, 130], wet: 0.25 },
 };
 
-/** How it moves on the ground (`LimbedManner`, motion/limbed-pose.js). */
+/** How it moves on the ground (`LimbedManner`, motion/animals/limbed-pose.js). */
 const DRAKE_MANNER = {
   stride: 0.85,
   lift: 0.12,

@@ -10,7 +10,7 @@ import { unit } from '../../math/numbers/vectors.js';
 import { HideBuilder } from './hide-builder.js';
 import { blend, mottle, shade } from './hide-colours.js';
 import { HIDE, PUPIL } from './hide-tags.js';
-import { C } from '../primitives.js';
+import { C } from '../builder/primitives.js';
 
 /**
  * Kinds of snake as numbers, in shares of the length (estimated from photographs): `girth` its half-thickness, `head` how much wider the

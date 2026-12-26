@@ -13,9 +13,9 @@
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';
-import { definePart } from '../assemble.js';
-import { C } from '../primitives.js';
-import { sampleSurface } from '../sampled-surface.js';
+import { definePart } from '../builder/assemble.js';
+import { C } from '../builder/primitives.js';
+import { sampleSurface } from '../shapes/sampled-surface.js';
 import { within } from './craft.js';
 
 /** A fan shell lying on its rim, its hinge to the back: ribs run out from there, and it is domed between. */

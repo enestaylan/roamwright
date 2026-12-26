@@ -5,7 +5,7 @@
  * @module
  */
 
-import { packCellMask } from '../cell-mask.js';
+import { packCellMask } from '../ground/cell-mask.js';
 import { paintInterior } from './town-interior.js';
 import { SQUARE, STREET, stampLine } from './town-plan.js';
 

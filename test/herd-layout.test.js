@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { mulberry32 } from '../math/numbers/random.js';
 import { TAU } from '../math/numbers/scalar.js';
-import { HERD_LAYOUT_DEFAULTS, layHerd, spineGap, spineOf } from '../motion/herd-layout.js';
+import { HERD_LAYOUT_DEFAULTS, layHerd, spineGap, spineOf } from '../motion/herds/herd-layout.js';
 
 // A herd on a round meadow, so many square metres to each beast
 const onMeadow = (count, seed = 5, options = {}) => {

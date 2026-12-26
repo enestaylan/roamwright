@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import { Color, DirectionalLight, PerspectiveCamera, Vector3 } from 'three';
 import { createHeldRange, createPictureQuality, sizeShadowMap } from '../rendering/picture/picture-quality.js';
 import { createSceneCompiles } from '../rendering/loading/scene-compiles.js';
-import { heardAt, isRoom, roofOver, stoneUnder } from '../motion/space-conditions.js';
+import { heardAt, isRoom, roofOver, stoneUnder } from '../motion/solids/space-conditions.js';
 import { smokeLight, smokeShadowsOver } from '../rendering/effects/smoke-shadows.js';
 import { colourRain } from '../rendering/sky/rain-streaks.js';
-import { askBy, createPad } from '../motion/walk-keys.js';
+import { askBy, createPad } from '../motion/visitor/walk-keys.js';
 import { createShadowMiddle } from '../rendering/shadows/shadow-middle.js';
 import { callShare } from '../runtime/sound/call-places.js';
 

@@ -3,7 +3,7 @@
  *
  * ```js
  * import * as THREE from 'three';
- * import { GeometryBuilder } from 'roamwright/geometry/builder.js';
+ * import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
  * import { buildTwigDoll } from 'roamwright/geometry/props/twig-doll.js';
  *
  * const doll = new GeometryBuilder();
@@ -16,7 +16,7 @@
  * @module
  */
 import { TorusGeometry } from 'three';
-import { C, TRS, stick } from '../primitives.js';
+import { C, TRS, stick } from '../builder/primitives.js';
 
 /** The usual doll: how high it stands in metres, and its colours, sRGB. */
 export const TWIG_DOLL = Object.freeze({ high: 0.24, twig: 0x72583a, twine: 0x403522, dark: 0x211d17 });

@@ -1,8 +1,8 @@
 /** A boarding bridge with a fixed hinge and a shoe that follows a rolling deck. @module */
 import * as THREE from 'three';
-import { GB } from '../../geometry/builder.js';
+import { GB } from '../../geometry/builder/builder.js';
 import { buildGangway } from '../../geometry/towns/harbour-gangway.js';
-import { flattenInPlace } from '../../geometry/part-ops.js';
+import { flattenInPlace } from '../../geometry/meshes/part-ops.js';
 
 /**
  * Place a single span between two level or gently inclined landings. Supply rigid transforms

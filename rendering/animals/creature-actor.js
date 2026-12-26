@@ -9,7 +9,7 @@
 import { creatureOf, creatureSkins } from '../../geometry/animals/creature-families.js';
 import { sstep } from '../../math/numbers/scalar.js';
 import { createPoseWords, strikesNow } from '../../motion/acting/pose-words.js';
-import { flightAttitude } from '../../motion/flight-attitude.js';
+import { flightAttitude } from '../../motion/animals/flight-attitude.js';
 import { overFrames } from '../../runtime/frames/in-steps.js';
 import { createCreature } from './creature-figure.js';
 
