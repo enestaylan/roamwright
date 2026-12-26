@@ -68,12 +68,13 @@ const point = new THREE.Vector3(),
  * @param {THREE.InstancedMesh} mesh Of one link, a ring about its middle, open toward +z.
  * @param {number} first Which of its instances is the span's first.
  * @param {number} links How many the span has.
- * @param {THREE.Vector3} from Its ends, in the mesh's own space.
- * @param {THREE.Vector3} to
- * @param {number} drop How far its middle hangs under the straight line, metres.
- * @param {number} stretch How far each link is drawn along the chain, times its breadth.
+ * @param {object} span
+ * @param {THREE.Vector3} span.from Its ends, in the mesh's own space.
+ * @param {THREE.Vector3} span.to
+ * @param {number} span.drop How far its middle hangs under the straight line, metres.
+ * @param {number} span.stretch How far each link is drawn along the chain, times its breadth.
  */
-export function layLinks(mesh, first, links, from, to, drop, stretch) {
+export function layLinks(mesh, first, links, { from, to, drop, stretch }) {
   const length = from.distanceTo(to);
   for (let k = 0; k < links; k++) {
     const u = (k + 0.5) / links;
@@ -123,6 +124,7 @@ export function createHangingChain({
   if (parent) parent.add(mesh);
   const from = new THREE.Vector3(),
     to = new THREE.Vector3();
+  const span = { from, to, drop: 0, stretch };
   let count = 0;
   return {
     mesh,
@@ -133,7 +135,8 @@ export function createHangingChain({
     },
     addSpan() {
       if (count + links > capacity) return;
-      layLinks(mesh, count, links, from, to, Math.max(sag[0], sag[1] - from.distanceTo(to) * sag[2]), stretch);
+      span.drop = Math.max(sag[0], sag[1] - from.distanceTo(to) * sag[2]);
+      layLinks(mesh, count, links, span);
       count += links;
     },
     finish() {

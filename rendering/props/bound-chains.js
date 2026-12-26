@@ -54,6 +54,7 @@ export function createBoundChains({ parent, material, bonds, pitch = 0.32, link 
     shape = new TorusGeometry(round, bar, 6, 12).scale(narrow, 1, 1),
     from = new Vector3(),
     to = new Vector3(),
+    outer = { from, to, drop: 0, stretch: long }, // the span to a captive, told afresh for each and never made anew
     linksOver = metres => Math.max(2, Math.ceil(metres / pitch));
 
   const chains = bonds.map(({ hold, through, reach, name = 'Chain' }) => {
@@ -63,7 +64,7 @@ export function createBoundChains({ parent, material, bonds, pitch = 0.32, link 
     mesh.name = name;
     mesh.frustumCulled = false; // it goes where its captive goes
     mesh.instanceMatrix.setUsage(DynamicDrawUsage);
-    if (through) layLinks(mesh, 0, behind, from.fromArray(hold), to.fromArray(through), TAUT, long);
+    if (through) layLinks(mesh, 0, behind, { from: from.fromArray(hold), to: to.fromArray(through), drop: TAUT, stretch: long });
     mesh.count = behind;
     parent.add(mesh);
     return { mesh, hold, behind, before, last: new Vector3(Infinity, 0, 0) };
@@ -79,7 +80,10 @@ export function createBoundChains({ parent, material, bonds, pitch = 0.32, link 
         dz = last.z - z;
       if (dx * dx + dy * dy + dz * dz < STILL * STILL) return;
       last.set(x, y, z);
-      layLinks(mesh, behind, before, from.fromArray(hold), last, Math.min(slack, Math.max(0, y - over)), long);
+      outer.from.fromArray(hold);
+      outer.to = last;
+      outer.drop = Math.min(slack, Math.max(0, y - over));
+      layLinks(mesh, behind, before, outer);
       collar.position.copy(last);
       collar.rotation.set(tilt, yaw, 0, 'YXZ');
       collar.scale.set(ring / narrow, ring, ring); // round again
