@@ -7,7 +7,7 @@
  * import { mulberry32 } from 'roamwright';
  * import { createFieldWalls } from 'roamwright/rendering/towns/field-walls.js';
  *
- * const { wall, finish } = createFieldWalls({ parent: scene, ground: () => 0, random: mulberry32(4), stone, far, drain: far });
+ * const { wall, finish } = createFieldWalls({ parent: scene, ground: () => 0, random: mulberry32(4), stone: material, far: material, drain: material });
  * wall([0, 0], [4.5, 0], 1.1); // from place to place, 1.1 m high
  * for (const { mesh, lo, near } of finish()) console.log(mesh.count, lo, near); // for the world's level of detail
  * ```

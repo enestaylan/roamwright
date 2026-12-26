@@ -5,12 +5,12 @@
  * `strewGrit` of `geometry/land/ground-litter.js`.
  *
  * ```js
- * import { createUnitShapes, GB } from 'roamwright';
+ * import { createUnitShapes, GeometryBuilder } from 'roamwright';
  * import { heapRocks, lineRocks } from 'roamwright/geometry/land/rock-heaps.js';
  *
  * const { rock } = createUnitShapes(),
  *   ground = () => 0,
- *   stones = new GB();
+ *   stones = new GeometryBuilder();
  * heapRocks(stones, { shape: rock, ground, count: 26, reach: 12, wide: [2, 5], high: 9 });
  * lineRocks(stones, { shape: rock, ground, line: [[-30, -20], [0, -24], [30, -20]], every: 3, wide: [3, 5], deep: 4, high: [6, 10] });
  * ```

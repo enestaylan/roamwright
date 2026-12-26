@@ -8,8 +8,8 @@
  *
  * const houses = createHouseKit({ shapes: createUnitShapes() });
  * const into = houses.site(houses.kitNew(), { seed: 3 });
- * const { solids } = blindMass(into, { wide: 30, deep: 38, high: 26, wall: 0x686964, places: [[0, 0, 0], [22, 0, 6, 0.4]] });
- * console.log(solids.length); // what bars a walker
+ * const masses = blindMass(into, { wide: 30, deep: 38, high: 26, wall: 0x686964, places: [[0, 0, 0], [22, 0, 6, 0.4]] });
+ * console.log(masses.length, masses[0].solids); // one of each place, and what bars a walker there
  * ```
  *
  * @level part

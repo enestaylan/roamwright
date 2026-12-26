@@ -147,7 +147,7 @@ export const CARRIED = {
   slungPack: {
     title: 'Pack hanging by its strap',
     usual: { wide: 0.36, high: 0.32, deep: 0.17, leather: 0x6b5a3c, lid: 0x57482f, strap: 0x33261a },
-    recipe: { pack: { part: marchPack, flap: 0.5, straps: 0 }, strap: { part: strapThrough, on: 'pack.top', leather: 0x33261a, broad: 0.028, through: [[-0.17, -0.04, 0], [-0.12, 0.14, 0], [-0.008, 0.26, 0], [0.008, 0.26, 0], [0.12, 0.14, 0], [0.17, -0.04, 0]], out: [0, 0, 1] } }, // prettier-ignore
+    recipe: { pack: { part: marchPack, flap: 0.5, straps: 0 }, strap: { part: strapThrough, on: 'pack.top', leather: 0x33261a, broad: 0.028, through: [[-0.17, -0.04, 0], [-0.12, 0.14, 0], [0, 0.262, 0], [0.12, 0.14, 0], [0.17, -0.04, 0]], out: [0, 0, 1] } }, // prettier-ignore
   },
   handledCrate: {
     title: 'Crate with a handle',

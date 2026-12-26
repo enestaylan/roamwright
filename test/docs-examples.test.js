@@ -15,6 +15,7 @@ import * as engine from '../index.js';
 import { fakePage } from '../tools/fake-page.mjs';
 import { todayJobs } from '../geometry/people/crowd-today-jobs.js';
 import { GB } from '../geometry/builder/builder.js';
+import { oarPorts } from '../geometry/ships/ship-oars.js';
 import { startRoom } from '../geometry/rooms/room-frame.js';
 import { createKitFrame } from '../geometry/towns/house-kit-frame.js';
 import { createCrowdLookBuilder } from '../geometry/people/crowd-look.js';
@@ -45,6 +46,22 @@ const AROUND = {
   panel: () => document.body,
   scene: () => new THREE.Scene(),
   seconds: () => 1.5,
+  onFrame: () => work => work(1.5),
+  assert: () => assert,
+  beetles: () => ({ begin() {}, place() {}, end() {} }),
+  town: () => ({ stone: new GB(), Y: groundAt }),
+  plan: () => ({
+    ...{ depth: 60, wall: 0x8a8072, gates: [{ side: 'back', u: 0 }] },
+    outline: [
+      { a: [-40, 60], b: [40, 60] },
+      { a: [40, 60], b: [40, 0] },
+    ],
+  }),
+  body: () => Object.assign(new THREE.BoxGeometry(), { userData: { grip: { hands: [0, 0.9, 0.4] } } }),
+  boat: () => ({
+    group: new THREE.Group(),
+    ports: oarPorts({ oars: { banks: [0.6], n: 1, z: 0, gap: 1, reach: [0.6, 2] } }, { frame: () => [0.7], uAt: () => 0 }),
+  }),
   night: () => 0,
   eye: () => ({ x: 0, y: 1.6, z: 0 }),
   barrier: () => new THREE.Object3D(),

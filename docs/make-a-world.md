@@ -455,5 +455,5 @@ For this small place (ten houses, a street, twenty people, day and night, and a 
 
 |                                                      | Lines you write |   Files |
 | ---------------------------------------------------- | --------------: | ------: |
-| This guide: the files as they are laid, data and all |              69 |       4 |
+| This guide: the files as they are laid, data and all |              68 |       4 |
 | The goal                                             |       up to 150 | up to 5 |

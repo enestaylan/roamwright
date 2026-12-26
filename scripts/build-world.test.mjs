@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, posix } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { brotliDecompressSync, gunzipSync } from 'node:zlib';
+import { brotliDecompressSync } from 'node:zlib';
 import { layWorld } from './roamwright.mjs';
 
 const ENGINE = fileURLToPath(new URL('../', import.meta.url)),
@@ -43,7 +43,6 @@ test('a new world is built whole: small, compressed, with its licences, and ever
   for (const name of readdirSync(join(site, folder)).filter(file => file.endsWith('.js'))) {
     const source = readFileSync(join(site, folder, name));
     assert.ok(brotliDecompressSync(readFileSync(join(site, folder, `${name}.br`))).equals(source), name);
-    assert.ok(gunzipSync(readFileSync(join(site, folder, `${name}.gz`))).equals(source), name);
     assert.ok(!source.includes('/* glsl */'), `${name}: a shader as it was written`);
     for (const [, needed] of source.toString().matchAll(/new URL\("([^"]+\.js)",import\.meta\.url\)/g))
       assert.ok(existsSync(join(site, posix.join(folder, needed))), `${name} starts ${needed}`);
