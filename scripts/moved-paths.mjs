@@ -207,10 +207,24 @@ function moveModules(engine, table, kept) {
 function format(engine, tree, files) {
   const config = join(engine, '.prettierrc.yaml');
   if (!files.length || !existsSync(config)) return;
-  const said = spawnSync('npx', ['--yes', PRETTIER, '--config', config, '--write', '--ignore-unknown', '--log-level', 'warn', ...files], {
-    cwd: tree,
-    stdio: ['ignore', 'ignore', 'inherit'],
-  });
+  const said = spawnSync(
+    process.execPath,
+    [
+      join(import.meta.dirname, 'tool-once.mjs'),
+      PRETTIER,
+      '--config',
+      config,
+      '--write',
+      '--ignore-unknown',
+      '--log-level',
+      'warn',
+      ...files,
+    ],
+    {
+      cwd: tree,
+      stdio: ['ignore', 'ignore', 'inherit'],
+    },
+  );
   if (said.status !== 0) console.error('moved-paths: the rewritten files are not formatted: run make format');
 }
 

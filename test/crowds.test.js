@@ -283,8 +283,7 @@ test('crowd batches, herd renderer, visibility, and updater drive an end-to-end 
     herdPoses: herdSkins.herdPoses,
   });
   const { beastsAbout } = createStreetBeasts({
-    addCrowd: (list, tones, cx, cz, range, kind, beasts, sp) =>
-      registerCrowd(crowds, list, { tones, x: cx, z: cz, range, kind, beasts, space: sp, groundAt: () => 0 }),
+    addCrowd: (list, told) => registerCrowd(crowds, list, { ...told, groundAt: () => 0 }),
     herdLook: herdSkins.herdLook,
   });
 
@@ -949,7 +948,7 @@ test("a creature of a world's own goes about its streets, and one that no row se
   const beasts = createStreetBeasts({
       kinds,
       herdLook: (build, coat, { levels }) => ({ build, coat, levels }),
-      addCrowd: (list, tints, _x, _z, _range, kind, look) => crowds.push({ n: list.length, tints, kind, look }),
+      addCrowd: (list, { tones: tints, kind, beasts: look }) => crowds.push({ n: list.length, tints, kind, look }),
     }),
     folk = [{ sp: 1.2, len: 30, ax: 0, az: 0, dx: 30, dz: 0, bx: 30, bz: 0 }];
   beasts.streetBeasts(folk, mulberry32(4), { fox: 3, dog: 0, cat: 2 }, 0, 0, 100, 'world');

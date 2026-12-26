@@ -43,8 +43,8 @@ test('a face follows the person across outfits, a beard and different body seeds
   }
 });
 
-test("a world's kit is asked what it adds: paint, its own wear, bands on the arm, the skin's tone and a last touch", () => {
-  const asked = { worn: 0, finish: 0, bands: [] };
+test("a world's kit is asked what it adds: paint, its own wear and a last touch", () => {
+  const asked = { worn: 0, finish: 0 };
   const { buildBody } = createFigureBuilder({
     paints: { blue: { colour: [0, 0, 1], at: () => 1 } },
     worn: fig => {
@@ -55,19 +55,26 @@ test("a world's kit is asked what it adds: paint, its own wear, bands on the arm
       asked.finish++;
       assert.ok(parts.position.length > 0 && L.tattoo === 'blue');
     },
-    armBands: (L, side) => {
-      asked.bands.push(side);
-      return { heights: [-0.5], width: 0.01, colour: [1, 1, 1] };
-    },
   });
   const painted = buildBody({ ...LOOK, tattoo: 'blue' }, 7, 0);
   assert.equal(asked.worn, 1);
   assert.equal(asked.finish, 1);
-  assert.deepEqual(asked.bands.sort(), [-1, 1]); // once for each arm of the near body
-  buildBody({ ...LOOK, tattoo: 'blue' }, 7, 1);
-  assert.equal(asked.bands.length, 2); // a far body has no bands
   const plain = createFigureBuilder().buildBody(LOOK, 7, 0);
-  assert.ok(vertices(painted) > vertices(plain)); // the bands are geometry of their own
+  assert.equal(vertices(painted), vertices(plain)); // paint is colour, not geometry
+});
+
+test('a look has bands on its arms and rings on its fingers, near by only', () => {
+  const { buildBody } = createFigureBuilder(),
+    band = { heights: [-0.5, -0.52], width: 0.01, colour: 0xc8c4b8 },
+    more = (look, lod = 0) => vertices(buildBody({ ...LOOK, ...look }, 7, lod)) - vertices(buildBody(LOOK, 7, lod)),
+    one = more({ armBands: { left: band } });
+  assert.ok(one > 0);
+  assert.equal(more({ armBands: { left: band, right: band } }), 2 * one);
+  assert.equal(more({ armBands: { left: band } }, 1), 0);
+  assert.ok(more({ fingerRings: { left: { 1: 0xc8c4b8 } } }) >= 0);
+  const plain = buildBody(LOOK, 7, 0).parts,
+    ringed = buildBody({ ...LOOK, fingerRings: { left: { 1: 0xc8c4b8 } } }, 7, 0).parts;
+  assert.ok(!sameArrays(plain.color, ringed.color));
 });
 
 test("a world's own blade is carried, stowed on the back where its row says, and laid loose", () => {

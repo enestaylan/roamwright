@@ -7,14 +7,15 @@
  *
  * const coins = createShinyMaterial('struck'),
  *   embers = createUnlitMaterial(),
- *   shadow = createUnlitMaterial({ opacity: 0.24 });
+ *   shadow = createUnlitMaterial({ opacity: 0.24 }),
+ *   threads = createUnlitMaterial({ color: 0xdde6f6, opacity: 0.4, both: true });
  * ```
  *
  * @level part
  * @need coins, blades, crowns, polished stone, coals
  * @module
  */
-import { MeshBasicMaterial, MeshStandardMaterial } from 'three';
+import { DoubleSide, MeshBasicMaterial, MeshStandardMaterial } from 'three';
 import { nearestWord } from '../../runtime/kinds/nearest-word.js';
 
 /** How much of a metal each look is, and how rough: struck coin, a blade in use, polished stone, what is wet. */
@@ -45,9 +46,14 @@ export function createShinyMaterial(look = 'struck', { color, glow } = {}) {
  * @param {object} [o]
  * @param {number} [o.color] sRGB, for a mesh with no colours at its corners; they are read, if it is not said.
  * @param {number} [o.opacity] Under 1 it lets through what is behind it, and writes no depth. Nought too, for what fades in.
+ * @param {boolean} [o.fog=true] Whether fog takes it.
+ * @param {boolean} [o.both=false] Seen from both sides, as a thread, a web or a pane is.
+ * @param {number} [o.gain=1] How many times its colour it shines; over 1 it blooms, as a flame behind glass does.
  * @returns {MeshBasicMaterial}
  */
-export function createUnlitMaterial({ color, opacity = 1 } = {}) {
-  const own = color === undefined ? { vertexColors: true } : { color };
-  return new MeshBasicMaterial(opacity < 1 ? { ...own, opacity, transparent: true, depthWrite: false } : own);
+export function createUnlitMaterial({ color, opacity = 1, fog = true, both = false, gain = 1 } = {}) {
+  const own = { fog, ...(both && { side: DoubleSide }), ...(color === undefined ? { vertexColors: true } : { color }) };
+  const material = new MeshBasicMaterial(opacity < 1 ? { ...own, opacity, transparent: true, depthWrite: false } : own);
+  material.color.multiplyScalar(gain);
+  return material;
 }

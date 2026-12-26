@@ -109,6 +109,41 @@ function alongLine(line, spacing) {
 }
 
 /**
+ * The rows of the slope of fallen rock a cliff, a butte or a tower of rock stands on all round: steep against its foot, and dying into the
+ * plain with spurs and gullies down it. What lies or stands on it is lifted by `up`.
+ *
+ * @param {object} o Metres, the middle at `x`, `z`.
+ * @param {number} o.x
+ * @param {number} o.z
+ * @param {(bearing: number) => number} o.radius How far out the cliff's foot is on a bearing, radians from +x towards +z.
+ * @param {number} o.height How high it reaches up the cliff.
+ * @param {(x: number, z: number) => number} o.ground The ground's height at a place.
+ * @param {number} [o.out=2] How far out it goes, times the cliff's own radius there.
+ * @param {(x: number, z: number) => number} [o.noise] 0 to 1, smooth: its spurs. None, and it is even.
+ * @param {number} [o.round=72] Rows round it.
+ * @param {number} [o.across=9] Points from its foot in to the cliff.
+ * @returns {{ rows: number[][][], up: (x: number, z: number) => number }} Its rows for `layEarthRows`, and how far it lies over the ground at a place.
+ */
+export function apronRows({ x, z, radius, height, ground, out = 2, noise = () => 0.5, round = 72, across = 9 }) {
+  const up = (px, pz) => {
+      const bearing = Math.atan2(pz - z, px - x),
+        share = Math.hypot(px - x, pz - z) / radius(bearing),
+        near = Math.min(1, Math.max(0, (out - share) / (out - 0.98)));
+      return height * (0.75 + 0.5 * noise(Math.cos(bearing) * 2.2 + 9, Math.sin(bearing) * 2.2)) * near ** 1.7;
+    },
+    rows = Array.from({ length: round + 1 }, (_, k) => {
+      const bearing = (k / round) * Math.PI * 2,
+        reach = radius(bearing);
+      return Array.from({ length: across }, (__, j) => {
+        const far = reach * lerp(out, 0.96, j / (across - 1)),
+          [px, pz] = [x + Math.cos(bearing) * far, z + Math.sin(bearing) * far];
+        return [px, ground(px, pz) + (j ? up(px, pz) : -EARTH_FORM.sink), pz];
+      });
+    });
+  return { rows, up };
+}
+
+/**
  * The rows of a bank carrying a road along a line: its crown `crown` metres wide at `height` over the ground evened out along
  * the line (so it runs level over small rises and hollows), never less than `least` over the ground, its sides `flank` metres
  * wide down to the ground.

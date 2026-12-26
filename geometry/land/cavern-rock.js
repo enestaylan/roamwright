@@ -39,43 +39,64 @@ function sampleStoneTone(x, y, z, k, vnoise, palette, color) {
  * @param {number} options.y0 - Floor elevation in metres.
  * @param {number} options.y1 - Ceiling elevation in metres.
  * @param {[number, number]} options.normal - Inward horizontal normal `[nx, nz]`.
- * @param {Array<[number, number, number]>} [options.doors=[]] - Cutouts as `[fromFraction, toFraction, doorHeight]`.
+ * @param {Array<[number, number, number, number?]>} [options.doors=[]] - Cutouts as `[fromFraction, toFraction, doorHeight, sillHeight]`; without a sill, down to `y0`.
+ * @param {number} [options.arch=1] - The share of a doorway's height at which its sides turn into its arch; 1, a square head.
+ * @param {number} [options.trim=0] - Metres round a doorway over which the rock is dressed even, so that the walls beyond it meet its edge; it
+ *   then meets the floor even too, with no light under it.
+ * @param {number} [options.cell=1.1] - Metres between the points of its sheet: larger for what is seen from afar.
+ * @param {(tone: number[], y: number) => number[]} [options.stain] - What the rock's colour is at a height: wet at its foot, sooted at its head.
  * @param {(x: number, z: number, salt: number) => number} [options.noise] - Value noise sampler in `[0, 1)`.
  * @param {readonly number[]} [options.palette=CAVERN_ROCK_PALETTE] - Rock sRGB hex palette.
  * @param {Function} [options.color] - Linear RGB colour helper (`C`).
  */
-export function buildRockWall(builder, { from, to, y0, y1, normal, doors = [], ...options }) {
+export function buildRockWall(
+  builder,
+  { from, to, y0, y1, normal, doors = [], arch = 1, trim = 0, cell = 1.1, stain = tone => tone, ...options },
+) {
   const vnoise = options.noise ?? defaultValueNoise();
   const palette = options.palette ?? CAVERN_ROCK_PALETTE;
   const color = options.color ?? defaultColor;
   const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
   const cuts = [0, ...doors.flatMap(([from, to]) => [from, to]), 1];
-  const part = (u0, u1, low, high) => {
-    if (u1 - u0 < 0.002 || high - low < 0.05) return;
+  // how high a doorway's head is over the floor, so far through its breadth
+  const headOf = (height, across) => height * (arch + (1 - arch) * Math.sqrt(Math.max(0, 1 - (2 * across - 1) ** 2)));
+  // how far a place of the wall is from the nearest doorway's edge, metres
+  const fromDoors = (t, y) =>
+    doors.reduce((least, [opens, closes, height, sill = 0]) => {
+      const aside = Math.max(opens - t, t - closes, 0) * length,
+        over = y - y0 - headOf(height, Math.min(1, Math.max(0, (t - opens) / (closes - opens))));
+      return Math.min(least, Math.hypot(aside, Math.max(0, over, sill - (y - y0))));
+    }, Infinity);
+  const part = (u0, u1, lowAt, high) => {
+    if (u1 - u0 < 0.002 || high - lowAt(0.5) < 0.05) return;
+    const least = arch < 1 && lowAt(0.5) > y0 ? 12 : 1; // an arch is round
     const at = (u, v) => {
       const t = lerp(u0, u1, u);
       const x = lerp(from[0], to[0], t);
       const z = lerp(from[1], to[1], t);
-      const y = lerp(low, high, v);
-      const edge = Math.min(1, t * length, (1 - t) * length, (y - y0) * 2 + 0.2);
+      const y = lerp(lowAt(u), high, v);
+      const edge = Math.min(1, t * length, (1 - t) * length, (y - y0) * 2 + (trim ? 0 : 0.2), trim ? fromDoors(t, y) / trim : 1);
       const out =
         (0.55 * (jointed(vnoise(t * length * 0.22, y * 0.3, 992), 3) - 0.5) + 0.25 * (vnoise(t * length * 0.9, y * 0.9, 993) - 0.5)) * edge;
       return [x + normal[0] * out, y, z + normal[1] * out];
     };
     sampleRockSheet(
       builder,
-      Math.max(1, Math.round(((u1 - u0) * length) / 1.1)),
-      Math.max(1, Math.round((high - low) / 1.1)),
+      Math.max(least, Math.round(((u1 - u0) * length) / cell)),
+      Math.max(1, Math.round((high - lowAt(0.5)) / cell)),
       at,
       (u, v) => {
         const p = at(u, v);
-        return sampleStoneTone(p[0], p[1], p[2], 0.75 + 0.35 * v, vnoise, palette, color);
+        return stain(sampleStoneTone(p[0], p[1], p[2], 0.75 + 0.35 * v, vnoise, palette, color), p[1]);
       },
-      normal[0] * (to[1] - from[1]) - normal[1] * (to[0] - from[0]) > 0,
+      { inside: normal[0] * (to[1] - from[1]) - normal[1] * (to[0] - from[0]) > 0 },
     );
   };
-  for (let k = 0; k < cuts.length - 1; k += 2) part(cuts[k], cuts[k + 1], y0, y1);
-  for (const [from, to, height] of doors) part(from, to, y0 + height, y1);
+  for (let k = 0; k < cuts.length - 1; k += 2) part(cuts[k], cuts[k + 1], () => y0, y1);
+  for (const [from, to, height, sill = 0] of doors) {
+    part(from, to, across => y0 + headOf(height, across), y1);
+    if (sill) part(from, to, () => y0, y0 + sill);
+  }
 }
 
 /**
@@ -90,11 +111,12 @@ export function buildRockWall(builder, { from, to, y0, y1, normal, doors = [], .
  * @param {number} options.z1 - Maximum Z in metres.
  * @param {number} options.y - Nominal roof height in metres.
  * @param {number} [options.sag=0.9] - Maximum downward hang in metres.
+ * @param {number} [options.cell=1.6] - Metres between the points of its sheet.
  * @param {(x: number, z: number, salt: number) => number} [options.noise] - Value noise sampler in `[0, 1)`.
  * @param {readonly number[]} [options.palette=CAVERN_ROCK_PALETTE] - Rock sRGB hex palette.
  * @param {Function} [options.color] - Linear RGB colour helper (`C`).
  */
-export function buildRockRoof(builder, { x0, z0, x1, z1, y, sag = 0.9, ...options }) {
+export function buildRockRoof(builder, { x0, z0, x1, z1, y, sag = 0.9, cell = 1.6, ...options }) {
   const vnoise = options.noise ?? defaultValueNoise();
   const palette = options.palette ?? CAVERN_ROCK_PALETTE;
   const color = options.color ?? defaultColor;
@@ -103,7 +125,7 @@ export function buildRockRoof(builder, { x0, z0, x1, z1, y, sag = 0.9, ...option
     const z = lerp(z0, z1, v);
     return [x, y - sag * jointed(vnoise(x * 0.16, z * 0.16, 994), 3) + 0.3 * vnoise(x * 0.6, z * 0.6, 995), z];
   };
-  sampleRockSheet(builder, Math.max(2, Math.round((x1 - x0) / 1.6)), Math.max(2, Math.round((z1 - z0) / 1.6)), at, (u, v) => {
+  sampleRockSheet(builder, Math.max(2, Math.round((x1 - x0) / cell)), Math.max(2, Math.round((z1 - z0) / cell)), at, (u, v) => {
     const p = at(u, v);
     return sampleStoneTone(p[0], p[1], p[2], 0.55, vnoise, palette, color);
   });

@@ -7,6 +7,9 @@ import { Group, Matrix4, Vector3 } from 'three';
 import { definePart, inFrame } from '../geometry/builder/assemble.js';
 import { createUnitShapes } from '../geometry/builder/primitives.js';
 import { KIT_KEYS } from '../geometry/builder/house-kit-palette.js';
+import { GeometryBuilder } from '../geometry/builder/builder.js';
+import { buildGroup } from '../geometry/props/thing-group.js';
+import { wallMass } from '../geometry/towns/stonework-parts.js';
 import * as court from '../geometry/towns/courtyard-parts.js';
 import { HOUSES } from '../geometry/towns/house-kinds.js';
 import * as keeps from '../geometry/towns/keep-parts.js';
@@ -333,4 +336,36 @@ test("the one mesh of a town's distant roofs leaves out the ledge, the collar an
     bare = count({ box: hall.box.slice(0, 1), dome: hall.dome });
   assert.ok(count(hall) - bare <= 24, `${count(hall) - bare} triangles for its drum`);
   assert.equal(count(told('flat')), count({ box: hall.box.slice(0, 1) }));
+});
+
+test('a kind goes into one builder, where that stands, for a prop drawn in one piece', () => {
+  const kinds = createKindList(),
+    houses = createHouseKit({ shapes, kinds }),
+    built = (told, stands) => {
+      const builder = new GeometryBuilder();
+      if (stands) builder.M = new Matrix4().makeTranslation(...stands);
+      houses.buildInto(builder, 'dais', told);
+      builder.M = null;
+      const geometry = builder.build();
+      geometry.computeBoundingBox();
+      return geometry.boundingBox;
+    };
+  defineKind('house', 'dais', { usual: { wide: 3 }, recipe: { floor: { part: wallMass, deep: 2, high: 0.4, sunk: 0 } } }, { list: kinds });
+  assert.deepEqual(built().max.toArray().map(Math.fround), [1.5, 0.4, 1].map(Math.fround));
+  assert.ok(Math.abs(built({ wide: 5 }).max.x - 2.5) < 1e-6, 'its own words are over what is usual');
+  assert.ok(Math.abs(built({ parts: { floor: { high: 1 } } }).max.y - 1) < 1e-6, 'and a part is told by its name');
+  assert.ok(Math.abs(built({}, [10, 0, 0]).min.x - 8.5) < 1e-6, 'it stands where the builder does');
+  assert.ok(Math.abs(built().min.x + 1.5) < 1e-6, 'and leaves the kit as it was');
+  const among = (row, given = { houses }) => {
+    const builder = new GeometryBuilder();
+    buildGroup(builder, [row], given);
+    const geometry = builder.build();
+    geometry.computeBoundingBox();
+    return geometry.boundingBox;
+  };
+  assert.ok(
+    Math.abs(among({ house: 'dais', at: [0, 1, 0], size: 0.5 }).max.y - 1.2) < 1e-6,
+    'a row of a group among things, at half its size',
+  );
+  assert.throws(() => among({ house: 'dais' }, {}), /give the kit/);
 });

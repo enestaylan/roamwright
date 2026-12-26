@@ -27,7 +27,7 @@ import { createHouseKitRoofs } from './house-kit-roofs.js';
 import { bodyChoices, createHouseKitBody } from './house-kit-body.js';
 import { roundTowerOpenings } from './drum-openings.js';
 import { createHouseKitForms } from './house-kit-forms.js';
-import { HOUSES, checkHouse } from './house-kinds.js';
+import { HOUSES, buildHouse, checkHouse } from './house-kinds.js';
 import { createHouseShapes } from './house-shapes.js';
 import { createHouseKitExtras } from './house-kit-extras.js';
 import { createCourtyardParts } from './house-kit-courtyard-parts.js';
@@ -114,7 +114,9 @@ const withMeasures = style => ({ ...Object.fromEntries(MEASURES.map(key => [key,
  * @param {boolean} [o.movingApart=false] - Parts that move are left out of the houses, because `createHouseMovers` (rendering/towns/house-movers.js)
  * draws them. Else they are built with the house and stand still.
  * @returns {object} The kit's frame (`kitFrame`, `kitPush`, `kitPop`, `kitNew`, `kitAt`, `facePut`, `HOUSE_KEYS`, `KIT_KEYS`, `kitCounts`);
- * `genHouse(kit, spec)`, builds one house into a kit; `site(kit, spec)`, where parts are built by themselves (house-parts.js);
+ * `genHouse(kit, spec)`, builds one house into a kit; `buildInto(builder, name, { seed, parts, ...words })`, a kind made of parts into one builder, where it
+ * stands, for a prop that is drawn in one piece and one material, and gives back its joints: the words go to whichever parts take them, and `parts` says
+ * something of one by its name; `site(kit, spec)`, where parts are built by themselves (house-parts.js);
  * `farShape(town, spec, place)`, tells a town's far version the blocks of a kind made of parts and gives their ids, null for any other house, and
  * `farDome(spec)`, the blocks a domed hall is seen as from afar over its walls (`farHallDome`, roof-parts.js); `builtInForm(spec)`, the form whose far shape that has; `knowsForm(form)`, whether it is one of the kit's or of the kinds told by now; `footprint(spec)`, how `wide`, `deep` and `high` it stands and whether `round`;
  * `movingParts(spec)`, those of its parts that move, each with its frame; `farDress(spec, part, floor)`, the window dressing of a far part of it (the
@@ -250,6 +252,21 @@ export function createHouseKit({
     return row ? recipes.movingParts(spec, row) : [];
   }
   const site = (kit, spec = {}) => recipes.site(kit, houseFor({ x: 0, z: 0, seed: 1, ...spec }), { running: true });
+  function buildInto(builder, name, { seed = 1, parts, ...words } = {}) {
+    const { recipe, usual } = kindOf('house', name, { builtIn: HOUSES, list: kinds }),
+      { M: before } = builder,
+      outer = kitFrame.clone(),
+      kit = Object.fromEntries([...KIT_KEYS, 'flame', 'polished'].map(key => [key, builder]));
+    if (before) kitFrame.copy(before);
+    else kitFrame.identity();
+    builder.M = kitFrame;
+    try {
+      return buildHouse(site(kit, { seed }), recipe, { seed, parts }, { usual: { ...usual, ...words } });
+    } finally {
+      builder.M = before;
+      kitFrame.copy(outer);
+    }
+  }
   function houseFor(spec) {
     return houseOf(spec, mulberry32(spec.seed), styleOf(spec.style));
   }
@@ -467,6 +484,7 @@ export function createHouseKit({
     kitBody,
     propWashing: more.propWashing,
     genHouse,
+    buildInto,
     site,
     footprint,
     movingParts,

@@ -12,6 +12,7 @@ export { defaultValueNoise, defaultFractalNoise } from './defaults.js';
 export { layFrame, boxFacePlacer, createBuilderFrame } from './builder-frame.js';
 export { HOUSE_PALETTE, tagGround, HOUSE_KEYS, KIT_KEYS, COURTYARD_PALETTE, KIT_LUMP } from './house-kit-palette.js';
 export { ROOM, SIDE, SURFACE, CityFaces, OPEN_SKY, wallFrame, skyShare } from './city-surface.js';
+export { aimedFrame } from './aimed-frame.js';
 export { cutBuilderCells } from './builder-cells.js';
 export { placeBankedAt, placement, placeAt } from './placement.js';
 export { whiteInstanceColor } from './instance-color.js';

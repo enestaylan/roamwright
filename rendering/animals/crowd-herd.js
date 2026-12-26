@@ -7,7 +7,7 @@
  * import { creatureHerd } from 'roamwright/rendering/animals/creature-herd-cast.js';
  *
  * const herdSkins = createHerdSkins({ creatures: creatureHerd });
- * const look = herdSkins.herdLook('grazer'); // any kind of creature, by its name: `addCrowd(members, colors, x, z, far, 'herd', look)`
+ * const look = herdSkins.herdLook('grazer'); // any kind of creature, by its name: `addCrowd(members, { tones, x, z, range, kind: 'herd', beasts: look })`
  * ```
  *
  * @level place

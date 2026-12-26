@@ -133,7 +133,7 @@ defineKind('house', 'testGate', {
 
 test('a piece of building stands in a room as a thing does, in the room’s own surfaces', () => {
   const room = startRoom('hall', { x: 100, z: 50 });
-  const [joints] = raiseInRoom(room, [{ kind: 'testGate', x: 3, y: 0.5, z: -4, yaw: Math.PI / 2 }], houses);
+  const [joints] = raiseInRoom(room, [{ kind: 'testGate', x: 3, y: 0.5, z: -4, turn: Math.PI / 2 }], houses);
   assert.ok(room.B.polished.count > 0 && room.B.plaster.count > 0);
   assert.equal(room.solid.length, 3);
   near(room.solid[0].x, 103, 'a post lies across the turn');

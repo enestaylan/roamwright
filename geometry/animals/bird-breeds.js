@@ -209,6 +209,22 @@ export const BIRD_BREEDS = Object.freeze({
       },
     },
   },
+  // a wood owl: a great round head on hardly any neck, eyes that look ahead, broad wings that turn the air in silence
+  owl: {
+    title: 'owl',
+    breed: {
+      ...{ like: 'hawk', mass: 0.48, span: 0.96, wing: 0.27, chord: 0.215, area: 0.18, hand: 'round', secondaries: 12 },
+      ...{ tail: 0.165, fork: -0.07, tailWide: 0.034, trunk: 0.165 },
+      ...{ head: [0.058, 0.042, 0.042], neck: 0.038, neckWide: 1.18, stout: 1.12, eye: 0.23 },
+      ...{ bill: { length: 0.017, depth: 0.014, width: 0.011, hook: 0.9, gonys: 0.04 } },
+      ...{ tarsus: 0.05, toe: 0.042, shank: 0.06, stand: 1.15, carry: 0.5, dihedral: 0.08, air: 8, habit: 'row', silent: true },
+    },
+    coat: {
+      ...{ color: 0x8f7655, belly: 0xc9b896, throat: 0xd6c8a8, back: 0x7c6444, head: 0x9a8260, wing: 0x7f6747, flight: 0x5a4a36 },
+      ...{ tail: 0x7a6447, tailBand: 0x54452f, bars: 0xb8a37e, under: 0xd8cbae, fringe: 0xbfa87f, speckle: 0x4d3d2a, edge: 0.55, shine: 0 },
+      ...{ ring: 0xd9ccb0, cere: 0xb9a67f, horn: 0x8f8250, leg: 0xc4b593, iris: 0x1a120c },
+    },
+  },
   stork: {
     title: 'stork',
     breed: {

@@ -4,6 +4,17 @@
  * floor slopes, lies level or is cut in rough steps, and its walls and low arched roof are one sheet of chisel-scarred rock that
  * narrows, widens, lowers or rises from station to station. Each builds into a room started with `startRoom`, in its frame, and
  * notes the rock round it as light-blocking boxes and its walls as what bars a walker's way.
+ *
+ * ```js
+ * import { createRoomHewn } from 'roamwright/geometry/rooms/room-hewn.js';
+ *
+ * const { hewnPassage } = createRoomHewn(),
+ *   stations = [{ x: 0, z: 0, floor: 0, half: 1, height: 2.4 }, { x: 0, z: 9, floor: -3, half: 1, height: 2.4, steps: 14 }];
+ * hewnPassage(room, { stations }); // a stair of fourteen steps, three metres down
+ * ```
+ *
+ * @level part
+ * @need a stair, a tunnel or a niche cut through rock
  * @module
  */
 

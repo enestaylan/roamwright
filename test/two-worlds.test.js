@@ -61,7 +61,7 @@ test('two worlds on one page do not leak into the crowds, the streets and the se
   );
   const shore = openWorld(salt),
     bog = openWorld(moss),
-    add = ({ system }, kind) => system.addCrowd([walker()], [0x7a5540], 0, 0, 200, kind);
+    add = ({ system }, kind) => system.addCrowd([walker()], { tones: [0x7a5540], x: 0, z: 0, range: 200, kind });
   add(shore, 'divers');
   add(shore, 'keepers');
   add(bog, 'keepers');

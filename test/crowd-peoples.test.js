@@ -32,7 +32,7 @@ async function street(kinds, names, wind = null) {
     getLightDir: () => way,
     updaterOptions: { getWind: () => wind },
   });
-  names.forEach((name, i) => system.addCrowd(walkers(i * 2 - 2), [0x8c4b3a], 0, 0, 60, name));
+  names.forEach((name, i) => system.addCrowd(walkers(i * 2 - 2), { tones: [0x8c4b3a], x: 0, z: 0, range: 60, kind: name }));
   system.build();
   for (const variant of system.batches.batches.variants) if (variant?.size) system.batches.wantLook(variant);
   await system.batches.raiseWantedLooks();

@@ -15,6 +15,7 @@ export {
 export { createCrowdVisibility } from './crowd-visibility.js';
 export { createCrowdBatches } from './crowd-batches.js';
 export { bakeCrowdWalks } from './crowd-walks.js';
+export { createFarCrowdMaterial } from './crowd-far-material.js';
 export { createCrowdUpdater } from './crowd-update.js';
 export { registerCrowd, registerCrowdPaced } from './crowd-register.js';
 export { createCrowdLifecycle } from './crowd-lifecycle.js';
@@ -36,5 +37,6 @@ export { createTroopVolleys } from './troop-volleys.js';
 export { createTroopDirector } from './troop-director.js';
 export { TIED_ROPE_DEFAULTS, createTiedRope } from './tied-rope.js';
 export { WATCHING_EYES, createWatchingEyes } from './watching-eyes.js';
+export { createFigureMaker } from './figure-maker.js';
 export { dropNearSkins, giveNearSkins, nearGeometry } from './figure-near-skins.js';
 export { placeWornProp } from './worn-props.js';

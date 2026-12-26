@@ -6,7 +6,7 @@
  * ```js
  * const crowds = createCrowdSystem({ scene, camera, renderer, getTime: () => seconds, getLightDir: () => new THREE.Vector3(0, 1, 0) });
  * const porter = { ...walkRound([{ x: 0, z: 0, w: 2 }, { x: 30, z: 0 }], 1.2), role: 'carry' };
- * crowds.addCrowd([porter], [0x8c4b3a], 0, 0, 200, 'city');
+ * crowds.addCrowd([porter], { tones: [0x8c4b3a], x: 0, z: 0, range: 200, kind: 'city' });
  * crowds.build();
  * crowds.updateCrowds(); // once a frame
  * ```
@@ -17,7 +17,6 @@
  */
 
 import * as THREE from 'three';
-import { geometryOf } from '../../geometry/meshes/geometry-view.js';
 import { farCrowdFigure } from '../../geometry/people/crowd-far.js';
 import { createCrowdLookBuilder } from '../../geometry/people/crowd-look.js';
 import { createFigureBuilder } from '../../geometry/people/figure-body.js';
@@ -31,6 +30,7 @@ import { createCrowdHeads } from './crowd-heads.js';
 import { createCrowdUpdater } from './crowd-update.js';
 import { registerCrowd } from './crowd-register.js';
 import { createCrowdVisibility } from './crowd-visibility.js';
+import { createFigureMaker } from './figure-maker.js';
 import { createFigureAssembler } from './figure-skeleton.js';
 
 /**
@@ -137,10 +137,7 @@ export function createCrowdSystem({
     const { buildBody } = createFigureBuilder({ kinds, putParts });
     if (!figureBuilder) {
       const { assembleFigure } = createFigureAssembler({ material: figureMaterial, kinds });
-      figureBuilder = (look, lookSeed, _near, bodies) => {
-        const far = bodies?.[0] || buildBody(look, lookSeed, 1);
-        return assembleFigure(look, 'human', { ...far, geo: geometryOf(far.parts) }, null);
-      };
+      figureBuilder = createFigureMaker({ buildBody, assembleFigure }).buildFigure;
     }
     if (!lookBuilder) lookBuilder = createCrowdLookBuilder({ buildBody, kinds });
   }
@@ -179,21 +176,15 @@ export function createCrowdSystem({
   const resolvedAlarms = alarms ?? createCrowdAlarms(steer ? { steer } : {});
 
   const groundForCrowd = (_spaceId, x, z) => groundAt(x, z);
-  function addCrowd(list, tones, cx, cz, range, kind, beasts = null, sp = defaultSpace.id, options = undefined) {
-    return registerCrowd(crowds, list, {
-      tones,
-      x: cx,
-      z: cz,
-      range,
-      kind,
-      beasts,
-      people: beasts ? null : batches.peopleOf(kind),
-      space: sp,
-      groundAt: groundForCrowd,
+  const addCrowd = (list, { beasts = null, space: home = defaultSpace.id, ...told }) =>
+    registerCrowd(crowds, list, {
       ...(hash ? { hash } : {}),
-      ...options,
+      groundAt: groundForCrowd,
+      people: beasts ? null : batches.peopleOf(told.kind),
+      beasts,
+      space: home,
+      ...told,
     });
-  }
 
   const { streetBeasts, beastsAbout, beastsLed } = createStreetBeasts({
     addCrowd,
