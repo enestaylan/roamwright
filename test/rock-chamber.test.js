@@ -50,3 +50,13 @@ test('its walls stop a visitor and its ways do not; a sill leaves rock under a w
   assert.ok(over.some(({ at }) => at[0] > -0.6 && Math.abs(at[2]) < 1.5 && at[1] < 3));
   assert.ok(!over.some(({ at }) => at[0] > -0.6 && Math.abs(at[2]) < 1.5 && at[1] > 3.2 && at[1] < 5.9));
 });
+
+test('its floor goes on under its walls as far as it is told', () => {
+  const reach = told =>
+    Math.min(
+      ...faces({ ...HALL, ...told })
+        .list.filter(({ at, faces: normal }) => normal[1] > 0.9 && at[1] < 3.1)
+        .map(({ at }) => at[0]),
+    );
+  assert.ok(reach({}) > -20 && reach({ under: 1.5 }) < -20.5);
+});

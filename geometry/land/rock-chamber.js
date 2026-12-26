@@ -69,6 +69,8 @@ const SIDES = Object.freeze({
  * @param {number} [chamber.sag=0.5] Metres its roof hangs lower at most; null, it is open to what is over it, as a shaft is.
  * @param {number} [chamber.foot] The height its walls go down to, under water for one; its floor's if not said.
  * @param {boolean} [chamber.paved=true] Whether it has a floor of its own; without one there is water in it, or another floor.
+ * @param {number} [chamber.under=0] Metres that floor goes on under its walls, whose foot runs in and out: for a chamber with light behind its rock, or none
+ *   beside it that shares a side.
  * @param {readonly number[]} [chamber.rock] The rock's colours, sRGB: two, four or eight.
  * @param {number} [chamber.ground] The colour of the floor, trodden smooth; the first of the rock's if not said.
  * @param {{ to: number, color: number }} [chamber.damp] The colour of what is wet or slimed at the foot of its walls, and up to what height.
@@ -89,6 +91,7 @@ export function rockChamber(
     sag = 0.5,
     foot = floor,
     paved = true,
+    under = 0,
     rock = CAVERN_ROCK_PALETTE,
     ground = rock[0],
     damp,
@@ -139,7 +142,7 @@ export function rockChamber(
     }
   }
   if (sag !== null) buildRockRoof(into, { ...bounds, y: floor + high, sag, cell: cell * 1.5, palette: rock });
-  if (paved) trodden(into, { ...bounds, floor, cell, tone: C(ground) });
+  if (paved) trodden(into, { x0: x0 - under, x1: x1 + under, z0: z0 - under, z1: z1 + under, floor, cell, tone: C(ground) });
   return { solids };
 }
 
