@@ -81,7 +81,15 @@ export const boot = definePart(
         dark = dim(leather, 0.32),
         sole = paint(builder, own.sole),
         frame = builder.M?.clone() ?? new Matrix4(),
-        put = (local, rings) => rod(builder, { detail, at: frame.clone().multiply(local) }, rings, sides),
+        // each end domed a little, so that its light is that of a face that looks outward
+        tip = ([along, , , color, aside = 0], out) => [along + out * 0.012 * long, 0.003 * long, 0.003 * long, color, aside],
+        put = (local, rings) =>
+          rod(
+            builder,
+            { detail, at: frame.clone().multiply(local) },
+            detail ? rings : [tip(rings[0], -1), ...rings, tip(rings.at(-1), 1)],
+            sides,
+          ),
         foot = new Matrix4().makeRotationY(inward).setPosition(0, 0, heel);
       put(
         foot,

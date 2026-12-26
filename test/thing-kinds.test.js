@@ -7,9 +7,13 @@ import { GB } from '../geometry/builder/builder.js';
 import { standAt, within } from '../geometry/props/craft.js';
 import { curtainRod, pegs } from '../geometry/props/hanging-parts.js';
 import { sward } from '../geometry/props/ground-parts.js';
-import { leafClump } from '../geometry/props/leaf-parts.js';
+import { leafClump, palmFrond } from '../geometry/props/leaf-parts.js';
 import { hangingRope } from '../geometry/props/rope-parts.js';
+import { sprig } from '../geometry/props/sprig-part.js';
 import { tassel } from '../geometry/props/tassel-parts.js';
+import { torc } from '../geometry/props/torc-part.js';
+import { woundBand } from '../geometry/props/worn-parts.js';
+import { plough } from '../geometry/props/farmyard-parts.js';
 import { stoneHearth, trunk } from '../geometry/props/hearth-parts.js';
 import { THINGS, buildThing } from '../geometry/props/thing-kinds.js';
 import { startRoom } from '../geometry/rooms/room-frame.js';
@@ -48,7 +52,7 @@ function measured({ position, normal, index }) {
 }
 
 // What is driven into the ground, or lies bedded in it, goes a little under it.
-const BEDDED = [stoneHearth, trunk],
+const BEDDED = [stoneHearth, trunk, plough], // a plough's share is in the soil
   // roots go down into it as far as they are thick, and rock further than a stake
   deep = ({ recipe }) => (Object.values(recipe).some(({ part }) => 'groundAt' in part.takes || 'roots' in part.takes) ? -1.1 : -0.35),
   // a pole goes down as far as it is told
@@ -57,7 +61,7 @@ const BEDDED = [stoneHearth, trunk],
       0,
       ...Object.values(recipe).map(({ part, sunk, founded }) => sunk ?? founded ?? (part.takes.founded ?? part.takes.sunk)?.[0] ?? 0),
     ),
-  HUNG = [curtainRod, hangingRope, pegs, tassel], // these hang from the origin
+  HUNG = [curtainRod, hangingRope, pegs, tassel, sprig, torc, woundBand], // these hang from the origin, or are worn round it
   bedded = ({ recipe }) =>
     Object.values(recipe).some(({ part }) => 'sunk' in part.takes || 'founded' in part.takes || BEDDED.includes(part));
 
@@ -68,14 +72,16 @@ for (const [name, thing] of Object.entries(THINGS)) {
       { low } = measured(near),
       { inward } = measured(madeOf(name, name === 'armsRack' ? { arms: null } : {})); // a sword's edges are rounded by their normals alone
     assert.ok(near.position.every(Number.isFinite) && near.color.every(value => value >= 0 && value <= 1));
-    if (!Object.values(thing.recipe).some(({ part }) => HUNG.includes(part)))
+    // a dry frond is stiff: it lies on its curled edges, its rib a few centimetres clear
+    if (!Object.values(thing.recipe).some(({ part }) => HUNG.includes(part) || part === palmFrond))
       assert.ok(
         low[1] < 0.01 && low[1] > (bedded(thing) || deep(thing) < -1 ? Math.min(deep(thing), -driven(thing) - 0.05) : -0.01),
         `its foot is at ${low[1]}`,
       );
     // both faces of a leaf are lit as the clump it hangs in is, and both of a blade as the ground it grows on
     const leaves = Object.values(thing.recipe).some(({ part }) => part === leafClump || part === sward);
-    assert.ok(leaves || inward <= near.drawn / 300, `${inward} faces look inward`); // a pinched seam in a cushion may
+    const folds = name === 'openSack' ? 14 : near.drawn / 300; // a pinched seam in a cushion may, and the crease under a sack's rolled rim
+    assert.ok(leaves || inward <= folds, `${inward} faces look inward`);
     assert.ok(madeOf(name, { detail: 2 }).drawn <= near.drawn);
     assert.deepEqual(madeOf(name).position, near.position, 'the same seed makes the same thing');
   });
