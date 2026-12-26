@@ -591,7 +591,7 @@ Its rows take `against` a wall or a place in the room, `along` it from 0 to 1, `
 | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | `geometry/props/furniture-parts.js`  | `legs`, `trestles`, `backrest`, `armrests`, `cushion`                                                                                          |
 | `geometry/props/plank-top.js`        | `plankTop`                                                                                                                                     |
-| `geometry/props/box-parts.js`        | `boardBox`, `lid`, `ironBands`                                                                                                                 |
+| `geometry/props/box-parts.js`        | `boardBox`, `lid`, `lidHandle`, `ironBands`                                                                                                    |
 | `geometry/props/door-leaf.js`        | `plankLeaf`                                                                                                                                    |
 | `geometry/props/casework-parts.js`   | `doors`, `drawers`                                                                                                                             |
 | `geometry/props/shelf-parts.js`      | `shelving`, `panelling`, `heldRail`                                                                                                            |

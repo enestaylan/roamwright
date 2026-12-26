@@ -30,6 +30,7 @@ import { createFarTerrain } from '../../geometry/land/far-terrain.js';
 import { refineHeightfield } from '../../geometry/land/heightfield.js';
 import { createCityRing } from '../../geometry/towns/city-ring.js';
 import { landscapeCover } from '../land/landscape-cover.js';
+import { createMatteMaterial } from '../materials/bright-materials.js';
 import { markSolid } from '../towns/standing-solids.js';
 import { waterPlane } from '../water/water-material.js';
 import { waterShape } from '../water/water-shape.js';
@@ -213,7 +214,18 @@ export function createCountryside({ ground: groundMaterial, water, stone, city, 
     return mesh;
   }
 
-  const sea = (group, { width, depth, ...where }) => sheet(group, waterPlane(width, depth), where),
+  // a level bed far under open water, which it takes its colour from
+  function layBed(group, { x, z, y = level }, { under, color, over = [x, z, OPEN_SEA, OPEN_SEA] }) {
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(over[2], over[3]).rotateX(-Math.PI / 2), createMatteMaterial({ color }));
+    mesh.position.set(over[0], y - under, over[1]);
+    mesh.receiveShadow = true;
+    group.add(mesh);
+  }
+
+  const sea = (group, { width, depth, bed, ...where }) => {
+      if (bed) layBed(group, where, bed);
+      return sheet(group, waterPlane(width, depth), where);
+    },
     shoreSea = (group, { outline, ...where }) => sheet(group, waterShape(outline), where);
 
   return { ground, groundAsync, groundFromArrays, skirt, refine, sea, shoreSea };

@@ -7,6 +7,7 @@ import { fallenDrift } from '../geometry/land/fallen-drift.js';
 import { groundBed, strewShards } from '../geometry/land/ground-bed.js';
 import { rockSlide } from '../geometry/land/rock-slide.js';
 import { createUnitShapes } from '../geometry/builder/primitives.js';
+import { lid, lidHandle } from '../geometry/props/box-parts.js';
 import { boilingPit, dryingRack, peggedHide } from '../geometry/props/hunters-camp.js';
 import { pressedFruit } from '../geometry/props/pressed-fruit.js';
 import { spitRoast } from '../geometry/props/spit-roast.js';
@@ -179,4 +180,11 @@ test('things thrown leave the hand, bounce lower each time, and lie as told', ()
   assert.ok(highest(0.37, 0.69) > highest(0.71, 0.91));
   update(5);
   assert.deepEqual([...thing.position.toArray(), thing.rotation.x, thing.rotation.y], [1, 0.01, 2, 0, 0.4]);
+});
+
+test('a lid opens about the hinge at its back, and its handle stands on it', () => {
+  const { at } = lid(new GeometryBuilder(), { at: new THREE.Matrix4(), wide: 0.3, deep: 0.2, thick: 0.02 }).top,
+    { grip } = lidHandle(new GeometryBuilder(), { at }),
+    place = new THREE.Vector3().setFromMatrixPosition(grip.at);
+  assert.ok(Math.abs(place.x) < 1e-6 && Math.abs(place.y - 0.066) < 1e-6 && Math.abs(place.z - 0.1) < 0.01, place.toArray().join());
 });
