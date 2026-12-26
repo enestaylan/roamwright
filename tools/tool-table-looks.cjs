@@ -77,6 +77,15 @@ module.exports = {
     from: 'geometry-hash.cjs',
     run: 'runFigureHash',
   },
+  lab: {
+    about: 'one thing alone on a page of its own (a person, a ship, a tree), from the source modules with no build',
+    use: "<page> <name> [width height] '<query>' ... | '[{ n, ... }]' | @<shots.json> [--engine=<path of another engine, from the page>]",
+    kind: 'look',
+    from: 'lab-stills.cjs',
+    run: 'runLabStills',
+    // `folder` and `pages`, the world's: where the pages lie, and the size and the chance each is laid out for
+    take: words => require('./lab-stills.cjs').parseLabWords(words),
+  },
   'fly-at': {
     about: "flies the page's own visitor at solids from all sides, and says where each flight ended",
     use: "'<json: { address: [[name, x, y, z], ...], ... }>' [folder for the stills]",

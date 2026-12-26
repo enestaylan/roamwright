@@ -8,7 +8,7 @@ const { phoneContextOptions } = require('./stills.cjs');
 
 const QUALITIES = ['low', 'medium', 'high'];
 
-async function checkProfile(driver, browser, { label, contextOptions, addresses }) {
+async function checkProfile(driver, browser, { label, contextOptions, addresses, materials }) {
   const context = await browser.newContext(contextOptions);
   const page = await context.newPage();
   const errors = [];
@@ -24,7 +24,7 @@ async function checkProfile(driver, browser, { label, contextOptions, addresses 
       await page.waitForTimeout(800);
       for (const quality of QUALITIES) {
         const result = await page.evaluate(
-          ([debug, qualityName]) => {
+          ([debug, qualityName, more]) => {
             const game = window[debug];
             const THREE = game.THREE;
             game.holdQuality();
@@ -37,44 +37,44 @@ async function checkProfile(driver, browser, { label, contextOptions, addresses 
             const note = (mat, sample) => {
               if (!mat || !mat.isMaterial) return;
               let info = matInfo.get(mat);
-              if (!info) matInfo.set(mat, (info = { plain: false, instanced: false, tinted: false, skinned: false, attrs: new Set() }));
+              if (!info) matInfo.set(mat, (info = { plain: false, instanced: false, tinted: false, skinned: false, attrs: new Map() }));
               if (sample) {
                 if (sample.isSkinnedMesh) info.skinned = true;
                 else if (sample.isInstancedMesh) {
                   info.instanced = true;
                   if (sample.instanceColor) info.tinted = true;
                 } else info.plain = true;
-                for (const name of Object.keys(sample.geometry?.attributes ?? {})) info.attrs.add(name);
+                for (const [name, { itemSize }] of Object.entries(sample.geometry?.attributes ?? {}))
+                  info.attrs.set(name, Math.max(itemSize, info.attrs.get(name) ?? 0));
               } else {
                 info.plain = true;
               }
             };
 
-            for (const mat of Object.values(game.KMAT ?? {})) note(mat, null);
-            const shadowMaterials = new Set();
+            const kept = more && more.split('.').reduce((holder, name) => holder?.[name], window);
+            for (const mat of Object.values(kept ?? {})) note(mat, null);
+            gl.getExtension('WEBGL_multi_draw'); // a material of many shapes in one call asks for it; the first such mesh turns it on
+            const shadowMaterials = new Map(); // each with a geometry that casts through it
             game.scene.traverse(obj => {
               if (!(obj.isMesh || obj.isPoints || obj.isLine) || !obj.material) return;
               for (const mat of [].concat(obj.material)) note(mat, obj);
-              if (obj.customDepthMaterial) shadowMaterials.add(obj.customDepthMaterial);
-              if (obj.customDistanceMaterial) shadowMaterials.add(obj.customDistanceMaterial);
+              if (obj.customDepthMaterial) shadowMaterials.set(obj.customDepthMaterial, obj.geometry);
+              if (obj.customDistanceMaterial) shadowMaterials.set(obj.customDistanceMaterial, obj.geometry);
             });
 
             function buildProbeGeo(attrs, withNormal) {
               const geometry = new THREE.BufferGeometry();
               geometry.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 1, 0, 0, 0, 1, 0], 3));
               if (withNormal) geometry.setAttribute('normal', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 0, 0, 1], 3));
-              geometry.setAttribute('color', new THREE.Float32BufferAttribute([1, 1, 1, 1, 1, 1, 1, 1, 1], 3));
-              geometry.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1], 2));
-              for (const name of attrs) {
-                if (name === 'position' || name === 'normal' || name === 'color' || name === 'uv') continue;
-                if (name === 'aDress' || name === 'skinIndex' || name === 'skinWeight') {
-                  geometry.setAttribute(name, new THREE.Float32BufferAttribute(new Float32Array(12), 4));
-                } else if (name === 'aDressDrum') {
-                  geometry.setAttribute(name, new THREE.Float32BufferAttribute(new Float32Array(9), 3));
-                } else {
-                  geometry.setAttribute(name, new THREE.Float32BufferAttribute(new Float32Array(3), 1));
-                }
-              }
+              // with as many parts as the meshes' own have: a shader that reads a colour's fourth is not given three
+              const sizes = new Map([['color', attrs.size ? 3 : 4], ['uv', 2], ...attrs]);
+              sizes.delete('position');
+              sizes.delete('normal');
+              for (const [name, size] of sizes)
+                geometry.setAttribute(
+                  name,
+                  new THREE.Float32BufferAttribute(new Float32Array(3 * size).fill(name === 'color' ? 1 : 0), size),
+                );
               return geometry;
             }
 
@@ -124,9 +124,9 @@ async function checkProfile(driver, browser, { label, contextOptions, addresses 
             }
 
             // Also compile custom shadow depth / distance materials captured from scene casters.
-            const shadowGeo = buildProbeGeo(new Set(['aLeaf', 'aTag', 'aNear']), true);
-            disposables.push(shadowGeo);
-            for (const sm of shadowMaterials) {
+            for (const [sm, { attributes }] of shadowMaterials) {
+              const shadowGeo = buildProbeGeo(new Map(Object.entries(attributes).map(([name, { itemSize }]) => [name, itemSize])), true);
+              disposables.push(shadowGeo);
               addMesh(shadowGeo, sm, false, false);
               addMesh(shadowGeo, sm, true, false);
             }
@@ -161,7 +161,7 @@ async function checkProfile(driver, browser, { label, contextOptions, addresses 
               failed,
             };
           },
-          [driver.contract, quality],
+          [driver.contract, quality, materials],
         );
 
         totalCompiled += result.programsTotal;
@@ -183,21 +183,25 @@ async function checkProfile(driver, browser, { label, contextOptions, addresses 
  * Has the card compile every program of these places, as a desk and as a phone, at each quality.
  *
  * @param {object} driver Page driver from `createPageDriver`.
- * @param {{ addresses?: string[] }} [options]
+ * @param {object} [options]
+ * @param {string[]} [options.addresses=['']]
+ * @param {string} [options.materials] Where the page keeps materials that no mesh of the scene may wear yet, from its window (`APP.materials`).
  * @returns {Promise<boolean>} Whether every program links and the page said no error.
  */
-async function runShaderCompile(driver, { addresses = [''] } = {}) {
+async function runShaderCompile(driver, { addresses = [''], materials = '' } = {}) {
   const browser = await driver.chromium.launch({ executablePath: driver.shell, ...driver.GPU });
   try {
     const desk = await checkProfile(driver, browser, {
       label: 'desk',
       contextOptions: { viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 },
       addresses,
+      materials,
     });
     const phone = await checkProfile(driver, browser, {
       label: 'phone',
       contextOptions: { ...phoneContextOptions(), screen: { width: 932, height: 430 } },
       addresses,
+      materials,
     });
     const allFailures = [...desk.failures, ...phone.failures];
     const allErrors = [...desk.errors, ...phone.errors];
