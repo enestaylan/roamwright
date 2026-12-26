@@ -1086,6 +1086,20 @@ buildThing(into, 'chair', { at: standing(2, 0, -1, Math.PI / 2) }); // two metre
 
 **Gives back:** A frame of its own. **Shown by:** [camps-shelters.js](../../examples/camps-shelters.js).
 
+## The plan of a maze, whole or in ruins, for hedges or walls
+
+`mazeWalls` of `math/plane/maze.js`. The plan of a maze: the walls left standing between the cells of a grid, every cell reached by one way and as many blind ends as the carving leaves; or of its ruin, where time has breached some of them. What the walls are, hedges, courses of stone or ditches, is for whoever builds it.
+
+```js
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+import { mazeWalls } from 'roamwright/math/plane/maze.js';
+
+const hedges = mazeWalls({ cols: 14, rows: 9, cell: 3, random: mulberry32(8) }); // [[x0, z0, x1, z1], ...]
+const ruin = mazeWalls({ x0: -20, z0: 5, cols: 12, rows: 6, cell: 5, breach: 0.15, mouth: 0.3, random: mulberry32(8) });
+```
+
+**Gives back:** Each wall that stands, one cell long: `[x0, z0, x1, z1]`. **Shown by:** [camps-shelters.js](../../examples/camps-shelters.js).
+
 ## The same picture lit the short way on a phone
 
 `createLeanLit` of `rendering/light/lean-lit.js`. A lean lit program for the near surfaces of a performance-aimed preset (a phone's): the sun with a cheap shadow, the sky's hemisphere and ambient light, an optional analytic sky and ground environment, dimmable point and spot lights, and the material's own colour and emissive stages, drawn without the physical material's specular, image-based light, normal perturbation and multi-tap shadow filtering.

@@ -224,6 +224,7 @@ export const hideTent = definePart(
         },
         (u, v) =>
           dim(hide, tones[Math.floor(u * hides) % hides] * (outline(v)[1] > high * (1 - smoke) ? 0.5 : v < 1 / (rows + 1) ? 0.8 : 1)),
+        { flip: true }, // its outer side is its front, and takes the light
       );
       sampleSurface(
         cloth,
@@ -235,6 +236,7 @@ export const hideTent = definePart(
           return place((u * 2 - 1) * half, share, 0.05);
         },
         flap,
+        { flip: true },
       );
     });
     if (poles)
