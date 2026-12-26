@@ -2381,6 +2381,19 @@ const { poseActor } = createFigurePose({ creatures: { shark: createSwimmerActing
 
 **Gives back:** `motion`, `place`.
 
+## A sharp shadow under the people a film looks at
+
+`createShadowMiddle` of `rendering/shadows/shadow-middle.js`. Where the sun's near shadow is laid: about the viewer, or about what a film looks at while it is near enough to be all in one map.
+
+```js
+import { createShadowMiddle } from 'roamwright/rendering/shadows/shadow-middle.js';
+
+const middleOf = createShadowMiddle({ eye: camera.position, ground: () => 0 });
+middleOf({ range: 90, focus: { x: 40, z: 0, r: 12, frame: 7 } }, 8); // about the forty metres off that a shot was set on
+```
+
+**Gives back:** Give it the shadow's `range` in metres, the `focus` with its radius `r` and the `frame` it was named in, and the frame now. It gives a point on the ground, always the same object.
+
 ## A sheet of cloth the wind has torn loose
 
 `createLooseCloth` of `rendering/props/loose-cloth.js`. A sheet of cloth torn loose and carried by the wind: a tent off its pegs, a sail out of its bolt-ropes, a shawl. It bellies out and ripples, trailing what is left of its cords.
@@ -4505,6 +4518,23 @@ const createBatch = groundBatches(PieceBatch, { renderOrder: 3 }); // for terrai
 ```
 
 **Gives back:** Makes a material's batch, as `terrainChunks` takes it.
+
+## The keys and the stick a visitor walks and flies by
+
+`createPad` of `motion/walk-keys.js`. What a visitor asks for by the keys they hold and the thumbs on the glass, as `createPlayer`'s `input` takes it: which way, how fast, up or down, a jump. W A S D or the arrows go, Shift hurries, Space or E rises, Q or C sinks.
+
+```js
+import { createPlayer, createSpaces } from 'roamwright';
+import { askBy, createPad } from 'roamwright/motion/walk-keys.js';
+
+const { input, update } = createPlayer(createSpaces({ id: 'meadow', bound: 500 })),
+  keys = new Set(['KeyW', 'ShiftLeft']),
+  pad = createPad();
+askBy(input, keys, pad); // straight on, at a run
+update(1 / 60);
+```
+
+**Gives back:** The stick, -1 to 1 to the right (`x`) and downwards (`y`), the finger on it (`joyId`, -1 for none) and where that came down (`x0`, `y0`, pixels); the finger that looks about (`lookId`) and where it was last (`lx`, `ly`); `up`, the button that climbs (1) or sinks (-1); `lockFail`, whether the browser refused to hold the mouse; `mouseDown`, and where and when it was pressed (`downX`, `downY`, pixels, `downT`, milliseconds), since a short press that stays there is a click.
 
 ## The look of one of my people, with what their row says of all of them
 

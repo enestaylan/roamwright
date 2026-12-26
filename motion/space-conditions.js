@@ -44,3 +44,24 @@ export function heardAt(space, x, z, out) {
   out.region = '';
   return out;
 }
+
+/**
+ * The height of the roof over a point. Some interiors include an open yard with its own flight limit; only a physical roof counts.
+ * @param {{ roofHeight?: (x: number, z: number) => number, ceiling?: (x: number, z: number) => number }} space
+ * @param {number} x Metres.
+ * @param {number} z Metres.
+ * @returns {number | null} In metres; null under the open sky.
+ */
+export function roofOver(space, x, z) {
+  const roof = (space.roofHeight ?? space.ceiling)?.(x, z);
+  return Number.isFinite(roof) ? roof : null;
+}
+
+/**
+ * Whether a space is a room, lit by its own light and not by the sky.
+ * @param {object} space
+ * @param {boolean} [space.flyable] Whether it is flown in: a land, never a room.
+ * @param {{ amb?: unknown, indoor?: boolean }} [space.env] The light of its own: its `amb`ient light, or only that it lies `indoor`s.
+ * @returns {boolean} True for a room.
+ */
+export const isRoom = ({ flyable, env }) => !flyable && !!(env && (env.amb || env.indoor));

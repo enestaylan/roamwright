@@ -3,9 +3,11 @@ import assert from 'node:assert/strict';
 import { Color, DirectionalLight, PerspectiveCamera, Vector3 } from 'three';
 import { createHeldRange, createPictureQuality, sizeShadowMap } from '../rendering/picture/picture-quality.js';
 import { createSceneCompiles } from '../rendering/loading/scene-compiles.js';
-import { heardAt, stoneUnder } from '../motion/space-conditions.js';
+import { heardAt, isRoom, roofOver, stoneUnder } from '../motion/space-conditions.js';
 import { smokeLight, smokeShadowsOver } from '../rendering/effects/smoke-shadows.js';
 import { colourRain } from '../rendering/sky/rain-streaks.js';
+import { askBy, createPad } from '../motion/walk-keys.js';
+import { createShadowMiddle } from '../rendering/shadows/shadow-middle.js';
 import { callShare } from '../runtime/sound/call-places.js';
 
 const HIGH = { shadow: 2048, range: 120, shadowEvery: 2, post: true, contact: 0.5, grass: 40, detail: 1, clouds: 6, fogFar: 900 },
@@ -174,4 +176,30 @@ test('a beast calls by its hours', () => {
   assert.equal(callShare(cock, { time: 0.25, day: 0.3 }), 1.4);
   assert.equal(callShare(cock, { time: 0.5, day: 1 }), 0.2);
   assert.equal(callShare(cock, { time: 0, day: 0 }), 0);
+});
+
+test('a shadow is laid about the viewer, or about a shot while it is named and fits', () => {
+  const eye = { x: 5, y: 3, z: 0 },
+    middleOf = createShadowMiddle({ eye, ground: x => (x > 100 ? NaN : 1) }),
+    focus = { x: 40, z: 2, r: 12, frame: 7 };
+  assert.deepEqual({ ...middleOf({ range: 90, focus }, 9) }, { x: 40, y: 1, z: 2 });
+  assert.equal(middleOf({ range: 90, focus }, 10).x, 5, 'named too long ago');
+  assert.equal(middleOf({ range: 10, focus }, 7).x, 5, 'wider than the shadow');
+  assert.equal(middleOf({ range: 900, focus: { ...focus, x: 200 } }, 7).y, 3, 'no ground there: as high as the eye');
+});
+
+test('a room has a roof and a light of its own', () => {
+  assert.equal(roofOver({ ceiling: () => 4 }, 0, 0), 4);
+  assert.equal(roofOver({ roofHeight: () => Infinity }, 0, 0), null);
+  assert.deepEqual([isRoom({ env: { amb: 1 } }), isRoom({ env: { amb: 1 }, flyable: true }), isRoom({})], [true, false, false]);
+});
+
+test('keys and stick ask a player for the same things', () => {
+  const input = { fly: true },
+    pad = createPad();
+  askBy(input, new Set(['KeyW', 'ArrowUp', 'KeyA', 'KeyE', 'Space', 'ShiftRight']), pad);
+  assert.deepEqual(input, { fly: true, right: -1, forward: 1, run: true, jump: true, up: 1 });
+  Object.assign(pad, { x: 0.6, y: -0.8, up: -1 });
+  askBy(input, new Set(), pad);
+  assert.deepEqual(input, { fly: true, right: 0.6, forward: 0.8, run: true, jump: false, up: -1 });
 });
