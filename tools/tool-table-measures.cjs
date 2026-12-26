@@ -16,6 +16,24 @@ const frames = {
     run: 'runBuildAb',
     take: ([rounds], { env, driver }) => ({ rounds: num(rounds), bases: [driver.BASE, env('BASE2')] }),
   },
+  'walk-ride': {
+    about: 'the frames a visitor sees walking, riding or flying, each long one with what held it and what the grass uploaded meanwhile',
+    use: "[walk | ride | fly] ['x,z' | 'x,z;x,z;...' | here] [quality=high] [address] [hour, 0 to 1]",
+    from: 'walk-ride.cjs',
+    run: 'runWalkRide',
+    take: ([mode, at, quality, address, hour]) => ({ mode, at, quality, address, hour: num(hour) }),
+  },
+  'map-open': {
+    about: 'how long the map holds a frame as it opens, the first time and the second',
+    use:
+      '<address> ... [--rounds=3] [--wait=2.5] [--limit=33] [--no-fail] [--quality=high] [--width=1920] [--dsf=2] ' +
+      '[--trigger=key | button] [--trace=<file>] [--stills=<prefix>] | --phone-script=<file> [--wait=3]',
+    second: true,
+    from: 'map-open.cjs',
+    run: 'runMapOpen',
+    take: toBoth,
+    passed: Boolean,
+  },
   'opening-bench': {
     about: 'the opening view: what a frame costs, and what each stage of its making',
     use: '[quality=high]',
@@ -122,6 +140,14 @@ const loading = {
     run: 'runArrivalProbe',
     take: toBoth,
   },
+  'arrival-held': {
+    about: 'the long frames after a place is entered, each with the pipelines first drawn in it and the script that held it',
+    use:
+      '<address> [--rounds=3] [--over=30] [--watch=6] [--quality=high] [--fresh[=n]] [--draws[=all]] [--marks=1] [--groups=1] ' +
+      '[--culled=<group>] [--trace=<file>]',
+    from: 'arrival-held.cjs',
+    run: 'runArrivalHeld',
+  },
   'cold-set': {
     about: "a scene's set fetched for the first time over a slow line",
     use: '<address> <fast4g | slow4g | none> <set> ...',
@@ -184,6 +210,15 @@ const loading = {
     from: 'load-audit.cjs',
     run: 'runReady',
     take: (argv, { env }) => ({ argv, base2: env('BASE2'), quality: env('QUALITY') }),
+  },
+  'shader-compile': {
+    about: 'whether every program of a place links: as a desk and as a phone, at each quality, in every variant a mesh may ask for',
+    use: '[address ...]',
+    kind: 'look',
+    from: 'shader-compile.cjs',
+    run: 'runShaderCompile',
+    take: argv => ({ addresses: argv.length ? argv : undefined }),
+    passed: Boolean,
   },
   'shader-arrival': {
     about: 'the programs linked, and those missed at the first draw, on first and later visits to the published page',

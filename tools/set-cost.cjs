@@ -17,29 +17,21 @@
 
 const fs = require('fs');
 const path = require('path');
-const { formatHeldFrames, measuredWindows, nameHeldDraws, readHeldTrace, summarizeHeldFrames } = require('./trace-held.cjs');
+const {
+  HELD_TRACE_CATEGORIES,
+  formatHeldFrames,
+  measuredWindows,
+  nameHeldDraws,
+  readHeldTrace,
+  summarizeHeldFrames,
+} = require('./trace-held.cjs');
 const { formatPipelines, watchPipelines } = require('./pipeline-watch.cjs');
 const { loadRenewShaders, renewalFlags, saltFor } = require('./shader-renewal.cjs');
 const { INFO_CARD_PARTS } = require('../runtime/pages/info-card.js');
 
 // What --trace records: the page's main thread, compositor and frames, V8's collections, and the GPU process's own work
 // (ANGLE's calls, the command buffer service), so a held frame can be followed into the process that held it.
-const TRACE_CATEGORIES = [
-  'devtools.timeline',
-  'disabled-by-default-devtools.timeline',
-  'disabled-by-default-devtools.timeline.frame',
-  'disabled-by-default-v8.cpu_profiler',
-  'disabled-by-default-v8.gc',
-  'v8.execute',
-  'blink',
-  'blink.user_timing',
-  'cc',
-  'viz',
-  'gpu',
-  'gpu.angle',
-  'disabled-by-default-gpu.service',
-  'toplevel',
-];
+const TRACE_CATEGORIES = [...HELD_TRACE_CATEGORIES, 'disabled-by-default-v8.cpu_profiler', 'v8.execute'];
 
 /**
  * Parses CLI arguments `[address[,address2,...]] [id,id,...] [--spaces=id,id,...] [--order=declared|reverse|<seed>] [--trace=<file>]

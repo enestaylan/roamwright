@@ -89,7 +89,9 @@ async function runNamed({ driver: made, values = {} } = {}, words = process.argv
   return process.exitCode || (line.passed && !line.passed(result) ? 1 : 0);
 }
 
-const defaultDriver = () => require('./page-driver.cjs').createPageDriver({ base: DEFAULT_BASE });
+// what a world installs for itself lies in its own folder
+const defaultDriver = () =>
+  require('./page-driver.cjs').createPageDriver({ base: DEFAULT_BASE, playwright: [path.join(process.cwd(), 'node_modules/playwright')] });
 
 /** Runs what the command line names, says in a line what failed, and ends: a page that is still open keeps no command waiting. */
 async function runTool(world, argv) {

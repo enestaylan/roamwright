@@ -51,12 +51,16 @@ test('a street of ten houses and twenty people from its data alone', async () =>
     'each stands on the ground',
   );
   assert.equal(world.visitor.going(), 'walk');
+  assert.equal(globalThis.ROAMWRIGHT.state.mode, 'title', 'a ready tool waits for the first picture');
   run(4);
   assert.equal(drawn, 3, 'the first frame marks the time, the others are drawn');
+  assert.equal(globalThis.ROAMWRIGHT.state.mode, 'play');
+  assert.equal(globalThis.ROAMWRIGHT.world, world);
   for (const part of ['map', 'search', 'controls', 'guide', 'buttons', 'sound']) assert.ok(world[part], part);
   await world.search.go(world.search.entries.find(({ name }) => name === 'The western hill'));
   assert.equal(world.visitor.going(), 'fly');
   world.dispose();
+  assert.equal(globalThis.ROAMWRIGHT, undefined);
   assert.equal(world.worldGroup.children.length, 0);
 });
 

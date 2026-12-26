@@ -68,7 +68,10 @@ function createPageDriver({
   function findPlaywright() {
     if (process.env[env + '_PW']) return process.env[env + '_PW']; // named outright: taken as it is (a test names a stand-in)
     const found = [...playwright, ...npxCached('playwright')].find(place => fs.existsSync(path.join(place, 'package.json')));
-    if (!found) throw new Error(`No Playwright found: install it where the driver is told to look, or set ${env}_PW`);
+    if (!found)
+      throw new Error(
+        `No Playwright found: npm install --save-dev playwright && npx playwright install chromium-headless-shell, or set ${env}_PW`,
+      );
     return found;
   }
   function findShell() {
@@ -87,11 +90,7 @@ function createPageDriver({
       }
     }
     found.sort((a, b) => b.version[0] - a.version[0] || b.version[2] - a.version[2] || b.version[3] - a.version[3]);
-    if (!found.length)
-      throw new Error(
-        `No headless shell found: run \`npx @puppeteer/browsers install chrome-headless-shell@stable --path ~/.cache/puppeteer\`, or set ${env}_SHELL`,
-      );
-    return found[0].shell;
+    return found[0]?.shell; // none: Playwright starts the one it installed, or says how to get it
   }
   const chromium = require(findPlaywright()).chromium,
     shell = findShell(),
