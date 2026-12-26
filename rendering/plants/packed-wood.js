@@ -5,6 +5,19 @@
  * For the eye each tree changes its form by its own distance, over a moment (`packed-forms.js`).
  *
  * Buffers are uploaded at most once per frame before shadow, mirror and eye passes run (`updatePackedWoods`).
+ *
+ * ```js
+ * const matrices = new Float32Array(3 * 16),
+ *   colours = new Float32Array(3 * 3).fill(1),
+ *   at = new THREE.Matrix4();
+ * for (let i = 0; i < 3; i++) at.makeTranslation(i * 9, 0, -20).toArray(matrices, i * 16);
+ * const grove = new THREE.Group();
+ * createPackedWood({ matrices, colours }, [geometry, geometry.clone()], { material, group: grove, cell: 60, reach: [40] });
+ * updatePackedWoods(grove, camera); // each frame, before it is drawn
+ * ```
+ *
+ * @level whole
+ * @need a wood of many trees, in few draws, each tree lighter as it is farther
  * @module
  */
 import * as THREE from 'three';

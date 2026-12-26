@@ -4,6 +4,19 @@
  * whenever the map view changes, keeping coastlines, peaks, trees, dunes, and routes crisp at any zoom.
  * Supports off-thread pre-rendering (`warm`) via a one-shot `OffscreenCanvas` Web Worker so the first
  * map opening draws a ready `ImageBitmap` without stalling main-thread or GPU frames.
+ *
+ * ```js
+ * const relief = createAtlasRelief({
+ *   sheetWidth: 400,
+ *   sheetHeight: 300,
+ *   lands: () => [{ poly: [[40, 40], [300, 60], [260, 240], [60, 200]] }],
+ *   relief: () => [{ kind: 'range', pts: [[90, 90], [200, 120]], w: 20 }],
+ * });
+ * console.log(typeof relief.warm); // paints it ahead, away from the page's own thread
+ * ```
+ *
+ * @level page
+ * @need coasts, mountains and woods on the sheet of a whole world
  * @module
  */
 import { buildAtlasMarks, shadeTerrainPixel } from '../../runtime/maps/map-relief.js';

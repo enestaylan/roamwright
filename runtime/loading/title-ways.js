@@ -164,3 +164,26 @@ export function createTitleWays({
     },
   };
 }
+
+/**
+ * Fades a title from over a world that stands, for a page that enters it by more than its title's ways, as after a crossing that shows none:
+ * the buttons round the world are there at once, and its keys are heard.
+ *
+ * ```js
+ * uncoverWorld({ title: document.getElementById('title'), hud: document.getElementById('hud'), canvas });
+ * ```
+ *
+ * @param {object} options
+ * @param {HTMLElement} options.title
+ * @param {HTMLElement} options.hud What stands over the world.
+ * @param {HTMLElement} options.canvas The world's, which takes the keys.
+ * @param {() => void} [options.lift] Takes out of the title what outlasts it, as a loading bar that a next job takes over.
+ * @param {number} [options.fadeMs=900] After which it is out of the page.
+ */
+export function uncoverWorld({ title, hud, canvas, lift = () => {}, fadeMs = 900 }) {
+  title.classList.add('gone');
+  lift();
+  hud.hidden = false;
+  canvas.focus();
+  setTimeout(() => (title.hidden = true), fadeMs);
+}

@@ -22,7 +22,7 @@ import { roundFood } from './round-food.js';
 import { spread } from './spread.js';
 import { standFrom } from './stand-from.js';
 import { awning, stallFrame } from './stall-parts.js';
-import { ridgeCanvas } from './tent-parts.js';
+import { hideTent, ridgeCanvas } from './tent-parts.js';
 import { bail, staveBody, vessel } from './vessel-parts.js';
 
 const SILVER = 0xb9bbbd,
@@ -233,6 +233,12 @@ export const STREET = {
     title: 'Wall tent',
     usual: { wide: 4.2, long: 5.2, high: 2.5 },
     recipe: { tent: { part: ridgeCanvas, eaves: 0.95, door: 1.75, ropes: 1.15 } },
+  },
+  tipi: { title: 'Tipi', usual: { wide: 5, high: 5.6 }, recipe: { tent: { part: hideTent } } },
+  domeTent: {
+    title: 'Dome tent',
+    usual: { wide: 4.4, high: 3 },
+    recipe: { tent: { part: hideTent, round: 1, poles: 5, out: 0.6, door: 1.3 } },
   },
   cookfire: {
     title: 'Cookfire',

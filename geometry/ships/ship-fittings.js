@@ -100,7 +100,7 @@ export const anchors = fitting(
 
 /**
  * Her oars, `count` a side in each of `banks` (the heights of their ports over the water), the first `ahead` of her middle and the rest `gap` metres apart abaft
- * it; `reach` is how far an oar goes inboard and outboard of its port, where it is a boat's. They lie with their blades on the water; `laid`, a pair lies along the thwarts of a boat, and the
+ * it; `reach` is how far an oar goes inboard and outboard of its port, where it is a boat's: she has thole pins on her side where a galley has ports. They lie with their blades on the water; `laid`, a pair lies along the thwarts of a boat, and the
  * thole pins wait for them. `moving` leaves them out, to be drawn apart and pull (rendering/ships/ship-meshes.js).
  */
 export const oars = fitting(
@@ -296,17 +296,19 @@ function laidInto(parts, { lines, waist, rail }, thole, moving) {
   }
 }
 
-// A galley's oar ports, a dark square in her side for every oar of every bank; and, unless `moving` (a ship whose oars are
+// A galley's oar ports, a dark square in her side for every oar of every bank, or a boat's thole pins (`reach`); and, unless `moving` (a ship whose oars are
 // drawn as instances that pull, ship-oars.js), the oars themselves lying with their blades on the water.
 function sweepsInto(parts, vessel, oars, moving, colour) {
   const { lines } = vessel,
-    { banks, n, z: z0, gap } = oars;
+    { banks, n, z: z0, gap, reach } = oars;
   banks.forEach((y, bank) => {
     for (let i = 0; i < n; i++) {
       const z = z0 + i * gap + bank * gap * 0.5,
         [x, py, pz] = lines.frame(z, lines.uAt(z, y));
       for (const s of [-1, 1])
-        parts.iron.add(defaultUnitShapes().box, [0.02, 0.018, 0.016], TRS(s * (x + 0.01), py - 0.14, pz, 0.06, 0.28, 0.24));
+        if (reach)
+          parts.deck.add(defaultUnitShapes().cyl6, dim(colour, 0.7), TRS(s * (x - 0.03), py - 0.04, pz + 0.05, 0.035, 0.18, 0.035));
+        else parts.iron.add(defaultUnitShapes().box, [0.02, 0.018, 0.016], TRS(s * (x + 0.01), py - 0.14, pz, 0.06, 0.28, 0.24));
     }
   });
   if (!moving) restingOars(parts.deck, { ...vessel, oars }, lines, colour);

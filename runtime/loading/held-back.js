@@ -5,6 +5,16 @@
  * puts the fields back into the very objects everybody holds. Read from its source, the data is whole from the start.
  *
  * Until it is back, a held text is an empty string (so its record still says it has one), and anything else held is missing.
+ *
+ * ```js
+ * const places = { mill: { name: 'The Old Mill', desc: 'It grinds for the whole shore.' } },
+ *   texts = holdBack(places, ['*.desc']); // exported beside `places`: the build puts these fields into a part of their own
+ * await texts.load(); // everything is there, whether it was held or not
+ * console.log(places.mill.desc, texts.whole);
+ * ```
+ *
+ * @level page
+ * @need long texts that are fetched after the page has shown
  * @module
  */
 

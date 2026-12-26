@@ -8,7 +8,7 @@
  *
  * `--pb-size` is the most a button measures, `--pb-gap` the room between two, `--pb-top` where the column begins.
  *
- * @level page
+ * @level world
  * @need buttons on the page for what the keys do
  * @module
  */

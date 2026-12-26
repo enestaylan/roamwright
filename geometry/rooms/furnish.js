@@ -201,3 +201,30 @@ export function furnish(room, name, { x = 0, y = 0, z = 0, yaw = 0, on, bars, ..
     }
   return joints;
 }
+
+/**
+ * Sets down a room's things from rows of data, one after another.
+ *
+ * ```js
+ * furnishRows(room, [
+ *   { thing: 'table', x: 1, z: 0.5, wide: 1.6 },
+ *   { thing: 'stool', places: [[0.2, 1.1], [1.8, 1.1], [1, -0.2, Math.PI]] }, // x, z and yaw
+ *   { thing: 'jug', y: 0.76, places: [{ x: 0.7, z: 0.5, color: 0x8a5a3a }, { x: 1.2, z: 0.4 }] },
+ * ]);
+ * furnishRows(room, [{ thing: 'hangingLamp', y: 2.2, ceiling: 2.8, places: [[-1, 0], [1, 0]] }], kit.lamp); // lamps, by the room kit
+ * ```
+ *
+ * @param {object} room The room, as `startRoom` gives it.
+ * @param {({ thing: string, places?: (number[] | object)[] } & object)[]} rows Each names a thing and tells what `furnish` takes of it. With `places` one
+ *   stands at each: `[x, z, yaw]`, or what is its own.
+ * @param {(room: object, name: string, options: object) => any} [put=furnish] What sets one down: a room kit's `lamp`, for things that burn.
+ * @returns {any[]} What `put` gives back for each, in their order.
+ */
+export function furnishRows(room, rows, put = furnish) {
+  return rows.flatMap(({ thing, places = [{}], ...told }) =>
+    places.map(place => {
+      const own = Array.isArray(place) ? { x: place[0], z: place[1], yaw: place[2] ?? told.yaw ?? 0 } : place;
+      return put(room, thing, { ...told, ...own });
+    }),
+  );
+}

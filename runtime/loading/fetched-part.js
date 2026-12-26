@@ -14,6 +14,7 @@
  * @template Part
  * @param {object} options
  * @param {() => Promise<Part>} options.fetch Fetches the part and makes it.
+ * @param {() => Part | null} [options.here] Gives the part where it came by another way, as one made ahead in an idle moment.
  * @param {(waiting: boolean) => void} [options.onWait] Told when a wait for it begins and when it is over.
  * @param {(error: Error) => void} [options.onFail] Told why it could not be fetched; without it the error is thrown where nobody waits.
  * @param {() => boolean} [options.isWanted] Asked when the part has come: false when the visitor has gone elsewhere, and nothing is done with it.
@@ -23,7 +24,7 @@
  * const wiki = createFetchedPart({ fetch: () => import('./my-wiki.js').then(({ makeWiki }) => makeWiki()) });
  * const openWiki = () => wiki.use(page => page.open()); // for a button
  */
-export function createFetchedPart({ fetch, onWait, onFail, isWanted = () => true }) {
+export function createFetchedPart({ fetch, here = () => null, onWait, onFail, isWanted = () => true }) {
   let part = null,
     isComing = false,
     asked = null;
@@ -46,12 +47,13 @@ export function createFetchedPart({ fetch, onWait, onFail, isWanted = () => true
     if (isWanted()) asked(part);
   }
 
+  const isHere = () => !!(part ??= here());
   return {
     get isHere() {
-      return !!part;
+      return isHere();
     },
     use(ask) {
-      if (part) return ask(part);
+      if (isHere()) return ask(part);
       asked = ask;
       if (!isComing) bring();
     },

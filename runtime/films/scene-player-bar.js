@@ -12,7 +12,23 @@
  * DOM elements enter through `root` and `createElement`; nothing is read from the layout each frame, and `update` writes to
  * the page only when the shown second or the scrubber's place changes. Class names are prefixed `spb-`; `scene-player-style.js`
  * dresses them in the page's look.
+ *
+ * ```js
+ * let second = 0,
+ *   isPaused = false;
+ * const bar = createScenePlayerBar({
+ *   root: panel,
+ *   duration: () => 90,
+ *   time: () => second,
+ *   paused: () => isPaused,
+ *   onToggle: () => (isPaused = !isPaused),
+ *   onSeek: to => (second = to),
+ * });
+ * bar.update(1 / 60); // each frame
+ * ```
+ *
  * @level page
+ * @need play, pause and a scrubber under a film
  * @module
  */
 import { formatSceneTime } from './scene-seek.js';

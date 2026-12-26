@@ -24,6 +24,7 @@ export {
   zoomMap,
   zoomToCluster,
 } from './map-state.js';
+export { PICK_WORDS, PLACE_ZOOMS, leadsThere, pickOfMark, pickOfPlace, wayWords, zoomOn } from './map-picks.js';
 export { COMPASS_WINDS, describeMapSpot, findLandAtAtlas, formatSpotCard, isOnLand, landOffCentre } from './map-spot.js';
 export {
   brokenCoast,

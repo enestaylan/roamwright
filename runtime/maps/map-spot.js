@@ -1,6 +1,15 @@
 /**
  * Pure map coordinate containment, atlas-to-land lookup, and nearest-place spot descriptions.
+ *
+ * ```js
+ * const haven = { id: 'haven', name: 'The Haven', x0: -200, z0: -200, size: 400 },
+ *   spot = describeMapSpot({ land: haven, x: 60, z: 0, namedPlaces: [{ name: 'Low Haven', x: 0, z: 0 }] });
+ * console.log(isOnLand(haven, 60, 0), spot.where); // true, and which way from Low Haven it lies
+ * ```
+ *
  * Worker-safe: imports nothing of Three.js or the DOM.
+ * @level page
+ * @need what a bare spot of a map is, told by the place it lies near
  * @module
  */
 import { TAU } from '../../math/numbers/scalar.js';

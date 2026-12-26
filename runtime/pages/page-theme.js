@@ -10,7 +10,7 @@
  * ```
  *
  * @module
- * @level page
+ * @level world
  * @need one look for everything that stands round the world
  */
 

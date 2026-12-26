@@ -10,6 +10,41 @@ What stands round the world on the screen: its keys, its search, its panels.
 
 Level 6 of 6; made of: [A world](world.md). [All needs](README.md).
 
+## A button that leads back after a journey
+
+`createWayBack` of `runtime/visitor/way-back.js`. Timed "way back" return offer after fast travel: remembers the visitor's prior spot, shows a temporary button when the journey moved farther than `nearDistance`, and invokes `onReturn(spot)` when clicked. Worker-safe: DOM button and timers enter via parameters.
+
+```js
+import { createWayBack } from 'roamwright/runtime/visitor/way-back.js';
+
+const button = document.createElement('button'),
+  way = createWayBack({ getButton: () => button, onReturn: spot => console.log('back to', spot.x, spot.z) });
+way.offer({ land: 'haven', x: 0, z: 0 }, 'haven', 300, 400); // shown for five seconds: it was farther than 60 metres
+way.trigger();
+```
+
+**Gives back:** `offer`, `hide`, `trigger`, `bind`.
+
+## A card that says what a place is, how far off it is, and takes me there
+
+`createPlaceCards` of `runtime/visitor/place-cards.js`. The card of a place: what it is, how far off, the way there, and more to read. A visitor who is there already is told so and offered no way: they stand where one arrives at it, or were just set down at it.
+
+```js
+import { createInfoCard } from 'roamwright/runtime/pages/info-card.js';
+import { createPlaceCards } from 'roamwright/runtime/visitor/place-cards.js';
+
+const cards = createPlaceCards({
+  card: createInfoCard(),
+  visitor: () => ({ space: 'haven', x: 0, z: 9 }),
+  kindOf: place => (place.kind === 'mill' ? 'Mill' : 'Place'),
+  travel: place => console.log('to ' + place.name),
+});
+cards.show({ id: 'mill', name: 'The Old Mill', kind: 'mill', desc: 'It grinds for the whole shore.', x: 40, z: -20, ax: 44, az: -12 });
+// "The Old Mill · Mill · 49 paces away", with its way there
+```
+
+**Gives back:** `show` shows a place's card: `at` is where its name stands if not where it does, and `hasArrived` says that the visitor was just set down at it, whatever the distance to its middle. `arrivedAt` is the name of the place they were last set down at, until they have gone some paces: a gate can be nearer to another landmark than to the city it serves.
+
 ## A card that says who or what I pressed
 
 `createInfoCard` of `runtime/pages/info-card.js`. The card that says who or what a visitor has pressed: a name, a line under it, a tag in a colour, a portrait that may come later, some words, and buttons (go there, read on). It goes by itself after a while.
@@ -62,6 +97,33 @@ createChart({
 ```
 
 **Shown by:** [small-world-wiki.js](../../examples/small-world-wiki.js).
+
+## A clear place to stand before what was looked for
+
+`createSpotPicker` of `runtime/search/world-search-spot.js`. Non-repeating random spot picker and clear-ground stand-off viewpoint solver for world search.
+
+```js
+import { createSpotPicker, findStandSpot } from 'roamwright/runtime/search/world-search-spot.js';
+
+const wall = (x, z, r) => Math.abs(z - 3) < r + 0.5,
+  spot = findStandSpot({ target: { x: 0, z: 0 }, ground: () => 0, minDist: 4, maxDist: 8, blocked: wall });
+console.log(spot.x, spot.z, spot.yaw); // dry, open, and turned to it
+const picker = createSpotPicker();
+console.log(picker.pick('boatman', 3).total); // 3: each once before one comes again
+```
+
+**Gives back:** `pick`, `exportState`, `importState`, `reset`.
+
+## A compass at the head of the page, with the places near by on it
+
+`compassStripHtml` of `runtime/visitor/compass-strip.js`. Scrolling HUD compass strip with bearing-separated landmark marks, waypoint marker, and centre-aligned active mark caption. Zero per-frame allocations once built.
+
+```js
+import { compassStripHtml } from 'roamwright/runtime/visitor/compass-strip.js';
+
+const strip = document.createElement('div');
+strip.innerHTML = compassStripHtml({ pxPerDeg: 2 }); // three turns of points and ticks; `createCompassStrip` scrolls it
+```
 
 ## A compass, a small map, buttons and a stick at the edges of the view, there before any script
 
@@ -253,6 +315,40 @@ const page = createGraphPage({
 page.choose('lantern');
 ```
 
+## A journey that ends face to face with someone, wherever they stand
+
+`beforeSomeone` of `runtime/visitor/before-someone.js`. A visitor taken to someone: the spot a few paces before them, and, once there, the look at them, from the air where they stand on a roof or a ledge that nobody can walk to.
+
+```js
+import { beforeSomeone, lookAtSomeone } from 'roamwright/runtime/visitor/before-someone.js';
+
+const miller = { x: 40, z: -20, yaw: 0 }; // facing south, towards +z
+beforeSomeone(miller); // { x: 40, z: -16, lookX: 40, lookZ: -20 }: where the visitor is set down, and what they look at
+const eyes = { x: 40, y: 1.7, z: -16 };
+lookAtSomeone(eyes, { ...miller, y: 0, height: 1.8 }, { floor: 1.7 }); // { fly: false, y: 1.7, pitch: -0.12 }
+lookAtSomeone(eyes, { ...miller, y: 9, height: 1.8 }, { floor: 1.7, mayFly: true }); // y: 10.7: up at the roof they stand on
+```
+
+**Gives back:** `x`, `z`, `lookX`, `lookZ`.
+
+## A journey that goes on after the page of another land has loaded
+
+`createJourneyStore` of `runtime/visitor/journey.js`. Cross-land journey persistence and arrival-handler registry.
+
+```js
+import { createJourneyStore } from 'roamwright/runtime/visitor/journey.js';
+
+const kept = new Map(),
+  store = { getItem: key => kept.get(key) ?? null, setItem: (key, text) => kept.set(key, text), removeItem: key => kept.delete(key) },
+  journeys = createJourneyStore({ getStorage: () => store });
+journeys.onArrival('place', id => console.log('arrived at ' + id));
+journeys.note({ land: 'haven', x: 40, z: -20, aim: { kind: 'place', id: 'mill' } }); // before the page is left
+const journey = journeys.take('haven', 40, -20); // on the page that comes after it
+if (journey?.aim) journeys.arrive(journey.aim);
+```
+
+**Gives back:** `arrive` gives back what its kind's act returned: a promise, where the place is not ready until it is kept.
+
 ## A key and a button for flying or walking, and for day or night
 
 `createDaySwitch` of `runtime/visitor/visitor-switches.js`. What a visitor turns by a key or a button: flying or walking, day or night. Each knows when it may not be turned and says why in a few words, and shows on its button how it stands.
@@ -388,6 +484,20 @@ sky.stop(url => (curtain.style.backgroundImage = `url(${url})`)); // its last fr
 
 **Gives back:** `freeze`, `stop`.
 
+## A map in a panel, panned, pinched and tapped, with a small one beside the world
+
+`createMapPanel` of `rendering/maps/map-panel.js`. A map panel: a world sheet (an atlas of the known lands), the sheet of the land the visitor can fly, and a list of places, behind three tabs; a canvas that pans, pinches, zooms and is tapped; a card for what was picked; and the mini-map drawn while the panel is shut. The panel owns its record and its view and decides what each gesture does; the world paints its sheets, names its places and says what a pick is, through hooks.
+
+```js
+import { createMapPanel } from 'roamwright/rendering/maps/map-panel.js';
+
+const map = createMapPanel({ worldSheet: { w: 2000, h: 1300 }, firstView: 'region' });
+map.state.layers.roads = true; // its record: which sheet, where, how near, what is picked and what is shown
+console.log(map.view, map.state.zoom);
+```
+
+**Gives back:** The panel: `state`, `view`, `attach`, `bind`, `setView`, `fit`, `predictWorldView`, `open`, `opened`, `update`, `tap`, `select`, `zoom`, `resetView` and `dispose`; `showWorld(x, y, zoom)` opens the world's sheet about a point of it, and `showLand(land, place, zoom)` a land's about a place (`{ x, z, kind }`), as near as its kind is looked at unless `zoom` says. **Ends:** `dispose()`.
+
 ## A map with search, legend, ways to every place and a small one in the corner
 
 `createWorldMap` of `rendering/maps/world-map.js`. A world's map, whole: the sheet of its land that is dragged, pinched and tapped, a card for whatever was picked with a way there, a legend whose rows are switches, a list of places found by name, and a small round map in the corner that turns with the visitor. A world gives it its land, its places and its visitor.
@@ -405,6 +515,100 @@ map.update(seconds); // once a frame
 ```
 
 **Gives back:** `show` picks a place on its sheet; `setDay` tells it how light the day is, 0 to 1; `opened` is called by a page that opens a frame of its own; `key` works a key pressed while it is open, for a page that hears them itself. **Ends:** `dispose()`. **Costs:** One sheet of at most 512 x 512 points, painted while loading; the small map eight times a second; the open one each frame. **Shown by:** [modern-town.js](../../examples/modern-town.js).
+
+## A map's card that says what was picked and offers the way there
+
+`pickOfPlace` of `runtime/maps/map-picks.js`. What a visitor picked on a map, as the map's card tells it: a place of a land, a mark of the sheet that shows the whole world, or a bare spot of ground; whether there is a way there, what its button says, and how near the sheet opens on it.
+
+```js
+import { leadsThere, pickOfMark, pickOfPlace, wayWords } from 'roamwright/runtime/maps/map-picks.js';
+
+const mill = { name: 'The Old Mill', kind: 'landmark', x: 40, z: -20, ax: 44, az: -12, desc: 'It grinds for the whole shore.' },
+  picked = pickOfPlace(mill, 'haven', 'Landmark');
+leadsThere(picked); // true: the place says where one arrives
+wayWords(picked); // 'Travel here'
+const isle = pickOfMark({ x: 310, y: 120, name: 'The Far Isle', kind: 'Island', go: 'farIsle' });
+leadsThere(isle); // true: it leads to a place
+```
+
+## A map's place, zoom and layers as plain data
+
+`createMapState` of `runtime/maps/map-state.js`. The record a map panel keeps, and the rules that move it: which view is open, where each sheet is centred and how far it is zoomed, what is picked, and which layers are shown. Plain data, so a world's tests and tools can read it.
+
+```js
+import { createMapState, panMap, showMapLayers, toggleMapLayer, zoomMap } from 'roamwright/runtime/maps/map-state.js';
+
+const map = Object.assign(createMapState({ view: 'region', land: { id: 'haven', x0: -200, z0: -200, size: 400 } }), { w: 600, h: 400 });
+showMapLayers(map, ['roads', 'cities']);
+zoomMap(map, 1.6);
+panMap(map, 30, 0);
+console.log(map.zoom, map.cx, toggleMapLayer(map, 'roads')); // the last: false, they are hidden now
+```
+
+**Gives back:** The panel's record.
+
+## A note of each time the world stood still, and what held it
+
+`formatLongFrameMessage` of `runtime/frames/perf-watch.js`. Watches a world while somebody visits it and writes down when it stalled, for how long and what held it.
+
+```js
+import { createPerfWatch, formatLongFrameMessage } from 'roamwright/runtime/frames/perf-watch.js';
+
+const watch = createPerfWatch({ noteLog: (kind, text) => console.log(kind, text) });
+console.log(formatLongFrameMessage(2, 340, 'paintMap 280 ms'));
+watch.stop?.();
+```
+
+## A page of its own for every place, scene and person of a world
+
+`createSitePages` of `runtime/wiki/site-pages.js`. Site page catalog, slugification, inter-page link graph, fast tab-title lookup, and path-to-land resolution for explorable worlds and their static-site generator.
+
+```js
+import { createSitePages } from 'roamwright/runtime/wiki/site-pages.js';
+
+const site = createSitePages({
+  site: 'Haven',
+  siteTitle: 'Haven, a shore to walk',
+  siteDesc: 'Ten houses and a quay.',
+  getEvents: () => [],
+  getCharacters: () => ({}),
+  getLocations: () => [{ id: 'mill', name: 'The Old Mill', kind: 'landmark', x: 40, z: -20, desc: 'It grinds for the whole shore.' }],
+  lands: ['world'],
+  defaultLand: 'world',
+});
+console.log(site.pageTitle('location/the-old-mill')); // 'The Old Mill · Haven'
+```
+
+## A page of text or a map that opens at once, with the world raised only when it is needed
+
+`createPageFirst` of `runtime/loading/page-first.js`. Lets a page of text, a map or a list open at once, while the world behind it waits to be built until something asks for it.
+
+```js
+import { createPageFirst } from 'roamwright/runtime/loading/page-first.js';
+
+const pages = createPageFirst({
+  pageKinds: ['map', 'wiki'],
+  raise: async (land, path) => (console.log('raising ' + land, path), true),
+});
+console.log(pages.isPage('map'), pages.isPage('location/mill')); // true false: the map needs no world behind it
+```
+
+**Gives back:** `isPage(path)`: the address is a page; `opens(path)`: it can be followed as things stand (a page, or any address once a land stands); `stands()`: a land has been raised; `need(land, path)`: raises `land` for `path` unless a land stands or rises, resolving true once one stands and false if the raise failed; `landRaised()`: records a land the world raised its own way (a button on its title, an address of a place), so no need raises another.
+
+## A page that fits a phone held either way, and goes full screen
+
+`createStageFrame` of `runtime/pages/stage-frame.js`. Responsive viewport framing for mobile and tablet worlds: landscape rotation fallback when a mobile browser cannot lock orientation, safe-area inset deduplication, visual-viewport virtual keyboard adjustment, pinch/double-tap zoom suppression, scroll preservation across turns, and fullscreen toggling. Worker-safe: all browser objects enter via parameters.
+
+```js
+import { createStageFrame } from 'roamwright/runtime/pages/stage-frame.js';
+
+const view = { rot: false, width: 0, height: 0 }, // kept by the frame, read by whoever draws
+  stage = createStageFrame({ view, isTouch: true, onResize: () => console.log(view.width, view.height) });
+stage.fit(); // by itself too, whenever the window changes
+stage.dispose(); // when the world is taken off the page
+```
+
+**Gives back:** `fit`, `refit`, `fullScreenElement`, `requestFullScreen`, `toggleFullScreen`, `dispose`. **Ends:** `dispose()`.
 
 ## A page that says it is loading, and helps itself when a script does not come
 
@@ -445,6 +649,28 @@ notes.open();
 ```
 
 **Gives back:** `body` is the sheet, to append to; `head` holds the heading, and what a panel wants beside it. **Ends:** `dispose()`.
+
+## A panel that is fetched when it first opens, with the wait told and a failure too
+
+`createFetchedPanel` of `runtime/loading/fetched-panel.js`. A panel whose contents are a part of their own (a wiki, a graph, a map, a long list), fetched when the panel first opens: the bar over it while they are on their way, a line in it where they did not come, and the drawing told too where the first one takes a moment.
+
+```js
+import { createFetchedPanel } from 'roamwright/runtime/loading/fetched-panel.js';
+import { createLoadingBar } from 'roamwright/runtime/loading/loading-page.js';
+import { createPanelFrame } from 'roamwright/runtime/pages/panel-frame.js';
+
+const frame = createPanelFrame({ title: 'What happened here', onOpen: () => stories.open() }),
+  stories = createFetchedPanel({
+    frame,
+    fetch: async () => ['The flood', 'The long night'], // a module of its own, by `import()`
+    draw: list => frame.body.replaceChildren(list.join(', ')),
+    bar: createLoadingBar(),
+    words: { loading: 'Loading the stories', failed: 'The stories did not arrive. Close this and open it to try again.' },
+  });
+frame.open();
+```
+
+**Gives back:** `open` is what the panel does as it opens; `use` does something else with what stands in it, once it is here and the panel is still open; `isHere` tells whether it is.
 
 ## A part of the page that is fetched when it is first used
 
@@ -631,6 +857,33 @@ title.choose('Enter'); // what a click on the button does
 
 **Gives back:** As `createTitleWays` gives it: `choose` takes a way by its name and resolves true once the visitor is in; `offer` puts other ways in place of these; `leave` fades the title away without one. **Ends:** `dispose()`.
 
+## A tool or a journey that goes on once something else has happened
+
+`until` of `runtime/frames/wait-until.js`. Waits until something is so, looking now and then, and no longer than it is told.
+
+```js
+import { until } from 'roamwright/runtime/frames/wait-until.js';
+
+let isOpen = false;
+setTimeout(() => (isOpen = true), 30);
+await until(() => isOpen, { every: 10 }); // true, some 30 milliseconds on
+await until(() => false, { every: 10, most: 50 }); // false: it never came
+```
+
+**Gives back:** Whether it was so in the end.
+
+## A visitor set down facing what they came to see
+
+`sceneMarkersIn` of `motion/visitor/marker-arrival.js`. Where a visitor is set down so that they face the marker of a scene to be watched near the place they go to: a space's own way in, or a place's, is kept where its marker is already in the middle of the view, and moved round it where it is not (`arriveFacingMarker` in `runtime/visitor/marker-framing.js`).
+
+```js
+import { sceneMarkersIn } from 'roamwright/motion/visitor/marker-arrival.js';
+
+const well = { id: 'well', ground: () => 0, origin: { x: 0, z: 0 }, group: {} },
+  marks = sceneMarkersIn(well, [{ space: 'well', pos: { x: 6, z: -9 } }], { spaces: { well }, where: () => null });
+console.log(marks.length); // 1: where its marker stands, on the ground of that space
+```
+
 ## A wiki of a world, whose articles know their places
 
 `createWorldWiki` of `runtime/wiki/world-wiki.js`. A world's wiki, joined to the world: its articles know where they are by the names of the world's places and people, lead there and are found by the world's search, and the wiki itself is fetched only when somebody opens it. What it shows and how is `createWiki`'s (`runtime/wiki/wiki.js`).
@@ -684,17 +937,84 @@ watch(); // each frame, after the lights are set
 
 **Gives back:** Asked once a frame, after the lights are set.
 
-## Buttons on the page for what the keys do
+## An arrival whose first view is whole when the dark lifts
 
-`createPageButtons` of `runtime/pages/page-buttons.js`. A column of small buttons at the page's left edge, one for each thing a key opens, so that a visitor with only fingers has them too. On a low page they shrink until all of them fit.
+`stageArrival` of `runtime/loading/arrival-stage.js`. Arriving in a place behind a dark curtain: everything the first view needs is built and drawn once before the curtain lifts, spread over frames so that none of them holds the page.
 
 ```js
-import { PAGE_ICONS, createPageButtons } from 'roamwright/runtime/pages/page-buttons.js';
+import { stageArrival } from 'roamwright/runtime/loading/arrival-stage.js';
 
-createPageButtons({ buttons: [{ name: 'Settings', icon: PAGE_ICONS.settings, press: () => {} }] });
+await stageArrival({
+  prepare: [() => console.log('the near houses'), () => console.log('the ground in full')],
+  place: () => console.log('the visitor stands there'),
+  settleFrames: 2,
+  yieldFrame: async () => {},
+}); // now the curtain may lift
 ```
 
-**Gives back:** Hide it with `element.hidden`. **Ends:** `dispose()`.
+**Gives back:** Number of settle frames yielded after `place()`.
+
+## An even rate of frames on a device that cannot always keep up
+
+`createSteadyFrames` of `runtime/frames/steady-frames.js`. Holds an even rate of frames on a device that cannot always keep up: an even 30 looks smoother than an uneven 45.
+
+```js
+import { createSteadyFrames } from 'roamwright/runtime/frames/steady-frames.js';
+
+let scale = 1;
+const steady = createSteadyFrames({
+  ownScale: () => 1,
+  leastScale: () => 0.7,
+  setScale: to => (scale = to), // the world is drawn smaller inside the same picture
+  judged: () => true,
+});
+if (steady.frame(performance.now())) console.log('this refresh is drawn'); // asked at each refresh
+```
+
+**Gives back:** `pace` is its state, to read: `halved`, `scale` (0 while the preset's own).
+
+## An open page that takes up a new build without disturbing the visitor
+
+`extractBuildId` of `runtime/loading/build-freshness.js`. Published build freshness watcher: reads the build's id from the page, registers the service worker once settled, polls `version.json`, and renews open tabs without interrupting active exploration (renews immediately on the title screen, or on return from a long background stay; notifies once otherwise). An open page of an old build whose parts have left the site is offered the renewal at once. Worker-safe: host enters via parameters.
+
+```js
+import { extractBuildId } from 'roamwright/runtime/loading/build-freshness.js';
+
+console.log(extractBuildId('https://haven.example/app-1a2b3c4d5e/main.js')); // '1a2b3c4d5e'
+console.log(extractBuildId('http://localhost:8000/src/main.js')); // null: a page under work is not watched
+```
+
+## Coasts, mountains and woods on the sheet of a whole world
+
+`createAtlasRelief` of `rendering/maps/map-relief.js`. Cached 2D cartographic atlas relief painter and baked terrain-sheet renderer. Builds vector relief once from pure data (`buildAtlasMarks`) and repaints an offscreen canvas whenever the map view changes, keeping coastlines, peaks, trees, dunes, and routes crisp at any zoom. Supports off-thread pre-rendering (`warm`) via a one-shot `OffscreenCanvas` Web Worker so the first map opening draws a ready `ImageBitmap` without stalling main-thread or GPU frames.
+
+```js
+import { createAtlasRelief } from 'roamwright/rendering/maps/map-relief.js';
+
+const relief = createAtlasRelief({
+  sheetWidth: 400,
+  sheetHeight: 300,
+  lands: () => [{ poly: [[40, 40], [300, 60], [260, 240], [60, 200]] }],
+  relief: () => [{ kind: 'range', pts: [[90, 90], [200, 120]], w: 20 }],
+});
+console.log(typeof relief.warm); // paints it ahead, away from the page's own thread
+```
+
+**Gives back:** `getCanvas`, `getVoyages`, `getMarks`, `warm`, `clearCache`.
+
+## Coasts, ranges and woods of a drawn map as plain points, for a worker or a test
+
+`routeLength` of `runtime/maps/map-relief.js`. Pure cartographic relief generation and terrain-sheet pixel shading: coastline fractalisation, mountain-range peak placement, forest/dune scatter, route midpoints, and hillshaded or parchment terrain-grid colours. Worker-safe: imports nothing of Three.js or the DOM.
+
+```js
+import { buildAtlasMarks, routeLength } from 'roamwright/runtime/maps/map-relief.js';
+
+const marks = buildAtlasMarks({
+  lands: [{ poly: [[40, 40], [300, 60], [260, 240], [60, 200]] }],
+  relief: [{ kind: 'range', pts: [[90, 90], [200, 120]], w: 20 }],
+});
+console.log(Object.keys(marks), routeLength([[0, 0], [30, 40]])); // 50
+```
 
 ## Esc that puts away whatever lies over the world, the topmost first
 
@@ -752,6 +1072,21 @@ await loading.run([
 
 **Gives back:** `show` moves the bar to a job's step, counted from 1, with `over` over a panel that is about to open; `isLast` is the count's (`createArrivalCount`): the job that ends an arrival; `lift` puts one that is shown over the page before its column fades; `handOn` ends a job that another may follow, and `hideHanded` takes the bar away where none did; `hideOver` hides one that stands over a panel, for when that panel shuts; `run` does the steps in turn, each after its words can be seen, and hands the bar on, or says which step failed and throws its error. **Ends:** `dispose()`.
 
+## Long texts that are fetched after the page has shown
+
+`holdBack` of `runtime/loading/held-back.js`. Data whose bulk is left out of a page's first scripts and fetched when it is asked for. A module of values exports the whole of its data and, beside it, a `holdBack` of what may come later: the build (`scripts/bundle.mjs`) writes the data out without those fields, puts them into a part of their own, and exports in the hold's place one that fetches the part and puts the fields back into the very objects everybody holds. Read from its source, the data is whole from the start.
+
+```js
+import { holdBack } from 'roamwright/runtime/loading/held-back.js';
+
+const places = { mill: { name: 'The Old Mill', desc: 'It grinds for the whole shore.' } },
+  texts = holdBack(places, ['*.desc']); // exported beside `places`: the build puts these fields into a part of their own
+await texts.load(); // everything is there, whether it was held or not
+console.log(places.mill.desc, texts.whole);
+```
+
+**Gives back:** The hold: whether everything is there, and the promise of it.
+
 ## Meeting the one who was looked for: from how far, past whom, on a roof or in the air
 
 `standRange` of `runtime/search/search-arrival.js`. What a visitor needs at the end of a search, when the one they looked for may have moved, stands among others, sits on a roof or flies: which of several is nearest, from how far each sort of thing is seen well, who stands in the way, and where one meets a flyer. The spot itself is found by `findStandSpot`.
@@ -768,6 +1103,22 @@ findStandSpot({ target: people[0], ground: () => 0, minDist, maxDist, targetHeig
 
 **Gives back:** For `findStandSpot`.
 
+## Names found though they are misspelt or half typed
+
+`createWorldSearchIndex` of `runtime/search/world-search.js`. Generic world search index and fuzzy matcher with typo, accent, and apostrophe tolerance.
+
+```js
+import { createWorldSearchIndex } from 'roamwright/runtime/search/world-search.js';
+
+const index = createWorldSearchIndex([
+  { id: 'mill', name: 'The Old Mill', kind: 'Mill', aliases: [], spots: [{ x: 40, z: -20 }] },
+  { id: 'inn', name: 'The Grey Goose', kind: 'Inn', aliases: ['tavern'], spots: [{ x: 4, z: 9 }] },
+]);
+console.log(index.search('tavrn').matches.length + index.search('mil').matches.length);
+```
+
+**Gives back:** `entries`, `byId`, `search`.
+
 ## Names on a drawing that never cover each other
 
 `createLabelPlacer` of `runtime/graph/graph-labels.js`. Names on a drawing, placed so that none covers another, nor a mark that is kept clear: each goes to the right of its mark, else to its left, else under it, else it is left out. The most important is asked for first, and so always has its place.
@@ -783,6 +1134,20 @@ if (side) console.log(labels.left, labels.top); // 10, 43
 labels.place(104, 50, 6, 200); // 0: no side of it is free
 ```
 
+## Names on a drawn map that keep clear of one another
+
+`spacedCaps` of `rendering/maps/map-labels.js`. Collision-avoiding 2D map label placement. Offer names in descending priority order: each takes the first candidate spot clear of reserved marks and previously placed names, or is skipped (unless `must: true`, in which case it takes the least-overlapping in-bounds spot, over marks before over another name).
+
+```js
+import { createMapLabelSet, spacedCaps } from 'roamwright/rendering/maps/map-labels.js';
+
+const names = createMapLabelSet(canvas.getContext('2d'), 600, 400, 1);
+names.keep(120, 90, 8); // a mark that no name may cover
+names.beside('Low Haven', 120, 90, 13, { must: true });
+names.on(spacedCaps('The Downs'), 300, 200, 15); // "T H E  D O W N S"
+names.flush(); // last, over all that was painted
+```
+
 ## Names over people and places that cost no frame when the first is seen
 
 `namesToWarm` of `rendering/loading/name-warmup.js`. A hidden name of each kind (one that shrinks with distance, as over a person, and one that does not, as over a place), so that both of their programs and pipelines are made with the rest while a page starts, and not on the frame the first name is seen.
@@ -794,6 +1159,19 @@ for (const name of namesToWarm()) scene.add(name);
 ```
 
 **Gives back:** To be put where the names are drawn: never seen, marked `userData.warmWhenEmpty` for the warm-up.
+
+## Names over the world that keep clear of the buttons
+
+`createHudRoom` of `runtime/pages/hud-room.js`. Periodic HUD bounding-box tracker so world-space labels, nameplates, and waypoints avoid overlapping interface chrome without forcing browser layout every frame.
+
+```js
+import { createHudRoom } from 'roamwright/runtime/pages/hud-room.js';
+
+const room = createHudRoom({ getElement: id => document.getElementById(id), rightColumn: ['minimap', 'buttons'], readEvery: 0.5 });
+console.log(Object.keys(room)); // read again now and then, not in every frame
+```
+
+**Gives back:** `room`, `read`, `update`, `overlaps`, `overlapsAll`.
 
 ## Numbers of a world side by side, as text a build can write
 
@@ -826,15 +1204,22 @@ count.step(1, 2, 'Going to the quay', { isLast: true }); // step 5: the last job
 
 **Gives back:** - `step` takes a job's own count and gives the arrival's: the step, how many there are, and how full the bar is, from 0 to 1. The same words again are the same step. Where a job needs more steps than are left, their number grows and the bar goes on from where it stands; with `isLast` the job is the arrival's last, and the count goes on to where only its steps are left. - `told` keeps the line the visitor reads, for the next page to begin with; `end` closes the count: the next step is the first of another.
 
-## One look for everything that stands round the world
+## One way for tools and tests to find a world's scenes and places
 
-`applyPageTheme` of `runtime/pages/page-theme.js`. The look that everything round a world shares (its map, panels, title, wiki, graphs): a few colours, two typefaces, sizes and spacing. A page reads each as a custom property `--rw-<name>` with the default beside it, so that nothing has to be set, one word recolours every page, and a world's own stylesheet can set the same properties instead.
+`sceneInGroup` of `runtime/pages/page-contract.js`. The small, world-neutral surface shared by a built page and Roamwright's headless tools.
 
 ```js
-import { applyPageTheme } from 'roamwright/runtime/pages/page-theme.js';
+import { createPageContract, sceneInGroup } from 'roamwright/runtime/pages/page-contract.js';
 
-applyPageTheme(document.body, { accent: '#ffb25a', display: 'Georgia, serif' });
+const contract = createPageContract({
+  scenes: [{ id: 'flood', space: 'haven', duration: 40, label: 'The flood', group: 'story:1' }],
+  places: [{ id: 'mill', at: { x: 40, z: -20 }, label: 'The Old Mill' }],
+  startScene: scene => console.log('playing ' + scene.label),
+});
+console.log(contract.findPlace('mill').label, sceneInGroup(contract.findScene('flood'), 'story')); // true
 ```
+
+**Gives back:** Whether the scene is in the requested group.
 
 ## Pages that a search engine finds and describes
 
@@ -861,6 +1246,46 @@ import { standsAt } from 'roamwright/runtime/films/story-time.js';
 const inn = { from: { book: 1, chapter: 4 }, until: { book: 2, chapter: 9 } };
 standsAt(inn, { book: 1, chapter: 7 }); // true
 ```
+
+## Play, pause and a scrubber under a film
+
+`createScenePlayerBar` of `runtime/films/scene-player-bar.js`. A scene player's bar: play and pause, ten seconds back and forward, a scrubber showing the scene's length and where it stands (a click or a drag to any moment), and the time. Mouse, touch and pen through pointer events; keys through `handleKey`, which the host calls from its own key handler (Space, the left and right arrows, Home).
+
+```js
+import { createScenePlayerBar } from 'roamwright/runtime/films/scene-player-bar.js';
+
+let second = 0,
+  isPaused = false;
+const bar = createScenePlayerBar({
+  root: panel,
+  duration: () => 90,
+  time: () => second,
+  paused: () => isPaused,
+  onToggle: () => (isPaused = !isPaused),
+  onSeek: to => (second = to),
+});
+bar.update(1 / 60); // each frame
+```
+
+**Gives back:** `update`, `handleKey`, `wake`, `reset`, `dispose`. **Ends:** `dispose()`. **Shown by:** [scenes.js](../../examples/scenes.js).
+
+## Portraits for lists and cards, taken only of who is on screen
+
+`createPortraitGallery` of `rendering/pages/portrait-gallery.js`. Portraits for the lists and cards of a page: a painted picture where there is one, else a photograph from the portrait studio, taken one at a time and only for the cards that are on screen.
+
+```js
+import { createPortraitGallery } from 'roamwright/rendering/pages/portrait-gallery.js';
+
+const portraits = createPortraitGallery({
+  renderer,
+  loadFaces: async () => ({ FACES: {}, FACE_OF: {} }), // painted pictures, where there are any
+  withActor: async (id, take) => take({ group: scene, height: 1.8 }), // else a figure stands for its photograph
+  painted: async () => {},
+});
+console.log(typeof portraits);
+```
+
+**Gives back:** Whether the painted pictures are there; their fetch; the painted picture of an id as a data URL, or ''; any picture of an id, or '' when there is none or `current` says it is no longer wanted; and the watch over the elements of `body` with `data-portrait`, each replaced by its picture once seen.
 
 ## Settings: a list of options that the visitor sets and the world remembers
 
@@ -896,6 +1321,45 @@ panels.toggle('notes');
 
 **Gives back:** `toggle` opens a panel, or shuts it where it is open; `frame` is what stands round it; `whenOpens` and `beforeAny` are for the modules that own what is in a panel, or what has to go before one opens. **Ends:** `dispose()`.
 
+## Short articles written as plain text, with links and headings
+
+`parseArticle` of `runtime/pages/articles.js`. The text of an article: its sections and paragraphs, the `[[links]]` in it, and the same as plain words. What a wiki does with it is in runtime/wiki/.
+
+```js
+import { parseArticle, plainArticleParagraph } from 'roamwright/runtime/pages/articles.js';
+
+const [{ paras }] = parseArticle('It stands on [[The Downs|the downs]].');
+console.log(plainArticleParagraph(paras[0])); // 'It stands on the downs.'
+```
+
+## Slow sums kept in the browser between visits
+
+`createGridCache` of `runtime/workers/grid-cache.js`. Keeps grids of numbers that take long to work out (heights, wear, shade) in the browser between visits, and throws them away when the code that made them changes.
+
+```js
+import { createGridCache } from 'roamwright/runtime/workers/grid-cache.js';
+
+const grids = createGridCache({ database: 'haven', store: 'grids', revisions: { heights: 'a1' }, hintPrefix: 'haven:grid:' });
+console.log(grids.hasKept('heights')); // false on a first visit: work them out, then `keep` them
+```
+
+**Gives back:** `hasKept(name)` answers at once; `takeKept(name, arrays)` fills the arrays and tells whether it could; `keep` stores them. None of them throws where the browser refuses storage.
+
+## The browser's Back closing a panel instead of leaving the world
+
+`createPanelHistory` of `runtime/pages/panel-history.js`. The steps of browser history a panel over a running world takes, for a router that writes one address at a time (`createUrlRouter`): opening a panel is a step, so the browser's Back closes it instead of leaving the site; closing it by its own button takes that step back, so opening and closing leaves no dead steps behind; and the place under the open panel is kept for the tab, so a page reloaded with the panel open can return to it. It is kept in session storage and not in the step's own state: a server that answers a panel's address with a redirect (a folder's missing slash, a page served for every address) makes the browser drop that state on a reload. Worker-safe: the host enters via parameters.
+
+```js
+import { createPanelHistory } from 'roamwright/runtime/pages/panel-history.js';
+
+let open = null;
+const steps = createPanelHistory({ getPanel: () => open, inWorld: () => true, shownPath: () => 'location/mill' });
+open = 'wiki';
+console.log(steps.next().push); // true: the panel is a step of its own
+```
+
+**Gives back:** `next(stepped)` answers the router's `consumeHistoryMode`: a new step when a panel has opened over the world or the open one turned a page (`stepped`); it also takes back a closed panel's steps. The state it records is `{ over, steps, page }`: the path under the panel, how many steps the panel has taken, and whether this one is a page turned within it. `moved()`: the browser went back or forward by itself and the panels were set to match, so nothing is a new step.
+
 ## The dates of a world that counts its own years
 
 `createCalendar` of `runtime/graph/calendar.js`. A world's own reckoning of time: which units it has, how many of one make the next, what their parts are called, and how a date is written. It gives a timeline its marks at round dates. Without one, time is a number.
@@ -912,6 +1376,58 @@ tides.ticks(10, 12, 6); // round dates between the years 10 and 12, at most six
 ```
 
 **Shown by:** [small-world-wiki.js](../../examples/small-world-wiki.js).
+
+## The files of a part fetched side by side, before it asks for them
+
+`createModulePreloader` of `runtime/loading/module-preload.js`. Tells the browser which modules a part of the page will want, so that they load side by side and not one after another.
+
+```js
+import { createModulePreloader } from 'roamwright/runtime/loading/module-preload.js';
+
+const preload = createModulePreloader('https://haven.example/app/main.js');
+preload(['./map.js', './map-sheets.js']); // once: asked for again, nothing is added
+```
+
+**Gives back:** Asks for the files; one asked for before is not asked for again.
+
+## The frame rate and what it costs, in a corner of the page
+
+`createPerfBox` of `rendering/measure/perf-box.js`. A small box in the corner of the page with the frame rate and what it costs.
+
+```js
+import { createPerfBox } from 'roamwright/rendering/measure/perf-box.js';
+
+const box = createPerfBox({
+  canvas: () => document.createElement('canvas'),
+  textElement: () => document.body.appendChild(document.createElement('pre')),
+  workerUrl: () => null, // without a worker it writes the lines itself
+  measureMemory: () => null,
+});
+console.log(typeof box);
+```
+
+**Gives back:** `show`, `dispose`. **Ends:** `dispose()`.
+
+## The hour, the line that says where one is, and a passing message
+
+`formatDayClock` of `runtime/pages/hud-frame.js`. Generic HUD frame controller: periodic whereabouts readout refresh, auto-expiring toast banner, and 24-hour day-clock formatting. Zero per-frame allocations. The card of who or what was pressed is `runtime/pages/info-card.js`.
+
+```js
+import { createHudFrame, formatDayClock } from 'roamwright/runtime/pages/hud-frame.js';
+
+const line = document.createElement('p'),
+  hud = createHudFrame({
+    getLocName: () => line,
+    getLocWay: () => line,
+    getToast: () => line,
+    readWhereabouts: () => null,
+  });
+hud.toast('The last boat goes at dusk.', 3);
+hud.update(1 / 60); // each frame
+console.log(formatDayClock(0.75)); // '18:00'
+```
+
+**Gives back:** Zero-padded 24-hour clock string (e.g. `'09:30'`).
 
 ## The houses of a town on a map
 
@@ -937,6 +1453,66 @@ line({ race: 'Human', role: 'Miller' }); // 'Miller'
 ```
 
 **Gives back:** `detail`: what follows the people: the role, or a faction in its place.
+
+## The names of places over the world, clear of the page and of one another
+
+`createPlaceNames` of `rendering/marks/place-names.js`. Floating 3D world-space place-name sprites with staggered canvas creation and next-frame GPU texture upload (preventing first-frame hitches), priority + distance sorting with zero per-frame allocations, HUD-margin and other-label avoidance, terrain/skyline occlusion, and smooth opacity fading.
+
+```js
+import { createPlaceNames } from 'roamwright/rendering/marks/place-names.js';
+
+const names = createPlaceNames({
+  camera,
+  renderer,
+  getLocations: () => [{ id: 'mill', name: 'The Old Mill', kind: 'landmark', x: 40, z: -20 }],
+  getSpace: () => spaces.space,
+  getSpaces: () => spaces.spaces,
+  isBuilt: () => true,
+  isShown: () => true,
+  getViewport: () => ({ width: 1280, height: 720 }),
+  getHudBounds: () => ({ top: 60, rightLeft: 1200, rightBottom: 300 }),
+});
+console.log(names.pending()); // names still to be drawn, one in a frame
+```
+
+**Gives back:** `tags`, `update`, `pending`, `refresh`, `releaseSpace`, `dispose`. **Ends:** `dispose()`.
+
+## The sheet of a whole world, with its places to tap and the names in their order
+
+`atlasMark` of `rendering/maps/map-world-sheet.js`. The sheet of a whole world: painted ground under it, the lands that can be flown framed on it as one shape, routes, places' marks with something to tap on each, the visitor, and the names, the weightiest first and each lesser kind from its own zoom. What the marks and names are is the world's own: they are given as lists.
+
+```js
+import { atlasMark } from 'roamwright/rendering/maps/map-world-sheet.js';
+
+const row = { x: 310, y: 120, desc: 'Three days by boat.', go: 'farIsle' }, // of the world's atlas
+  mark = atlasMark(row, { name: 'The Far Isle', kind: 'Island' }, { glyph: 'cities', room: 6, reach: 11 });
+console.log(mark.at.go, mark.reach); // what a tap on it tells, and how near the tap must be
+```
+
+## The sheet of one land: its ground, roads, houses, places and people, at any zoom
+
+`lineMissesView` of `rendering/maps/map-land-sheet.js`. The sheet of a land that can be flown: painted from its baked ground, with its rivers and roads, the footprints of its buildings, what a world built on it, its places, its scene marks gathered where they crowd, the people in it, and the visitor. The mini-map is the same sheet, close in and bare.
+
+```js
+import { lineMissesView } from 'roamwright/rendering/maps/map-land-sheet.js';
+
+const view = { x0: 0, z0: 0, k: 2, w: 600, h: 400 }; // its corner in metres, pixels to a metre, and its size
+console.log(lineMissesView(view, [900, 900, 950, 990], 4)); // true: a road out there paints nothing on it
+```
+
+## The signs, letters and compass of a drawn map
+
+`drawPeak` of `rendering/maps/map-glyphs.js`. Cartographic 2D canvas glyphs, lettering, compass rose, scale bar, and sheet notes shared by world sheets, land sheets, mini-maps, legends, and gazetteers.
+
+```js
+import { drawMapCompass, drawMapGlyph, drawMapLabel, drawPeak } from 'roamwright/rendering/maps/map-glyphs.js';
+
+const pen = canvas.getContext('2d');
+drawPeak(pen, 80, 60, 14);
+drawMapGlyph(pen, 'cities', 120, 90, 1.2);
+drawMapLabel(pen, 'Low Haven', 120, 108, 13, { italic: true });
+drawMapCompass(pen, 20, 20, 1);
+```
 
 ## The whole page of a world from its words, there before any script
 
@@ -1004,24 +1580,30 @@ zoomGraphAt(camera, 2, { px: 320, py: 180, width: 640, height: 360 }); // twice 
 
 **Gives back:** `x`, `y`, `scale`, `fitScale`.
 
-## To say what each key does, and when
+## Walls, quays, bridges and streets on a land's sheet
 
-`createKeyTable` of `runtime/pages/key-table.js`. What the keys of a page do, as a table: a row for each key, with the moments in which it counts, so that a page says its keys in one place and none of them acts behind a film, a panel or a field that is written in.
+`roadHeadingNear` of `rendering/maps/map-works.js`. What was built on a land, drawn on its sheet: walls and towers, gates, quays, piers and moles, bridges and fords, the stepped walls of a city's tiers, streets, and an arc of storm walling a land in. A world gathers these from what its builders made (so the map and the world agree) and hands them in as a record.
 
 ```js
-import { createKeyTable } from 'roamwright/runtime/pages/key-table.js';
+import { roadHeadingNear } from 'roamwright/rendering/maps/map-works.js';
 
-const keys = createKeyTable({
-  now: () => 'world',
-  rows: [
-    { key: 'KeyM', in: 'world panel', does: () => console.log('the map') },
-    { key: '/', in: 'world', does: () => console.log('the search') },
-  ],
-});
-addEventListener('keydown', keys.press);
+const roads = [{ fine: [[0, 0], [10, 0], [20, 0], [30, 5]] }];
+console.log(roadHeadingNear(roads, 10, 2)); // the way the road runs there, for a ford or a bridge drawn over it
 ```
 
-**Gives back:** `press` says whether a row took the key; the browser then does nothing with it. A key held down counts once, unless its row `repeats`. Keys pressed in a field, or with Ctrl, Alt or Meta, are the field's and the browser's.
+**Gives back:** `dx`.
+
+## What a bare spot of a map is, told by the place it lies near
+
+`isOnLand` of `runtime/maps/map-spot.js`. Pure map coordinate containment, atlas-to-land lookup, and nearest-place spot descriptions.
+
+```js
+import { describeMapSpot, isOnLand } from 'roamwright/runtime/maps/map-spot.js';
+
+const haven = { id: 'haven', name: 'The Haven', x0: -200, z0: -200, size: 400 },
+  spot = describeMapSpot({ land: haven, x: 60, z: 0, namedPlaces: [{ name: 'Low Haven', x: 0, z: 0 }] });
+console.log(isOnLand(haven, 60, 0), spot.where); // true, and which way from Low Haven it lies
+```
 
 ## What happened in order, or the stops of a journey, as text a build can write
 
@@ -1074,6 +1656,20 @@ nearPlaces({ nodes: [quay, square], at: quay.place, apart: [quay] }); // [{ node
 
 **Gives back:** Such as `44 m north-west`.
 
+## What went wrong on a visitor's device, kept to be read later
+
+`createDiagnosticLog` of `runtime/pages/diagnostic-log.js`. A log a visitor can send in: what went wrong and when, kept in the browser between visits and never longer than a set number of lines.
+
+```js
+import { createDiagnosticLog } from 'roamwright/runtime/pages/diagnostic-log.js';
+
+const log = createDiagnosticLog({ storageKey: 'haven:log' });
+log.noteLog('error', 'the mill could not be raised');
+console.log(log.readLog('error').length); // kept over the next visits too
+```
+
+**Gives back:** `noteLog` adds an entry, `readLog(kind)` gives them all or those of one kind, `clearLog` empties the log, `save` writes it at once, `setLogPlace` takes a function that says where the visitor is, and `beforeLogRead` one that is called before the log is read.
+
 ## When things were, side by side
 
 `layOutTimeline` of `runtime/graph/timeline-layout.js`. Where everything stands on a timeline: along it by when it was, one row under the other where two would lie on each other. What finds no room in the rows there are is a mark, until one comes closer. Plain numbers, for a drawing of one's own; `timeline.js` draws it.
@@ -1089,6 +1685,18 @@ console.log(rows, items[1].x, items[1].row);
 ```
 
 **Gives back:** `items`, `rows`.
+
+## Where the visitor is, in words
+
+`bearingOf` of `runtime/maps/whereabouts.js`. Pure geographic whereabouts calculation: compass bearings, human-readable distance rounding, place-of-note resolution within cities, districts, landmarks, and regions, and directional descriptions ("340 m north-east of …"). Zero per-frame allocations. Worker-safe.
+
+```js
+import { bearingOf, distanceText, inSentence, roundedDistance } from 'roamwright/runtime/maps/whereabouts.js';
+
+console.log(bearingOf(10, 0), distanceText(roundedDistance(343)), inSentence('The Old Mill')); // 90 '340 m' 'the Old Mill'
+```
+
+**Gives back:** Bearing in degrees `[0, 360)`.
 
 ## Who is linked to whom, drawn in an article or a page of one's own
 
@@ -1145,6 +1753,27 @@ createTies({
   links: [{ from: 'orla', says: 'taught', to: 'tam' }, { from: 'tam', says: 'married', to: 'isa' }],
 });
 ```
+
+## Who or what a visitor pressed in the world
+
+`createScreenPicker` of `rendering/marks/screen-pick.js`. What a tap on the world meets: the nearest person whose figure is under it, else the name of a place in the air, else nothing. It goes by where each stands on the screen, so that a figure of a few pixels can still be pressed; nothing is made for a tap.
+
+```js
+import * as THREE from 'three';
+import { createScreenPicker } from 'roamwright/rendering/marks/screen-pick.js';
+
+const tap = createScreenPicker({
+  camera: new THREE.PerspectiveCamera(60, 16 / 9),
+  view: () => ({ width: 1280, height: 720 }),
+  actors: () => [{ name: 'Old Peer', x: 0, y: 0, z: -9, dist: 9, height: 1.8, group: { visible: true } }],
+  onActor: ({ name }) => console.log(name),
+  onNothing: () => console.log('nobody'),
+});
+tap(640, 360); // "Old Peer"
+tap(5, 5); // "nobody"
+```
+
+**Gives back:** Takes the tap, from the stage's left and top, and gives what it met.
 
 ## Who or what is linked to a thing, and which things a word finds
 

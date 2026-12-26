@@ -51,7 +51,8 @@ const BESIDE_EVENT = { x: 5, z: 6 }; // metres from the marker of a place that i
  * @param {{ stand: (at: object) => void, spotOf: (space: object, place: TravelPlace, options: object) => object, fly: (isFlying: boolean) => void }}
  *   options.stand By `createVisitorStand`, and what brings the visitor into flight.
  * @param {(id: string, options: { stand: () => any }) => Promise<any>} options.enter Goes into a space, and stands the visitor there.
- * @param {(place: TravelPlace, at: { x: number, z: number }, isBrief: boolean) => void} options.show Shows a place's card.
+ * @param {(place: TravelPlace, options: { at?: { x: number, z: number }, hasArrived: boolean }) => void} options.show Shows the card of the
+ *   place the visitor was set down at, as `createPlaceCards`' `show` does; `at` is where it stands within a space of its own.
  * @param {Record<string, (place: TravelPlace, show: () => void) => void>} [options.kinds={}] Journeys of their own, by a place's `kind`: to
  *   what does not stand still.
  * @param {() => void} [options.onChoose] Called where no land stands yet, before one is raised for the journey.
@@ -120,7 +121,7 @@ export function createPlaceTravel({
       const line = told.crossing(place.name);
       onCross(line, land);
       journey({ name: place.name, steps: [[line, () => ensure(land, byAddress(place))]], count: 2, lifts: false });
-    } else if (kinds[place.kind]) kinds[place.kind](place, () => show(place, place, true));
+    } else if (kinds[place.kind]) kinds[place.kind](place, () => show(place, { hasArrived: true }));
     else travelToApproach(place, land, arrival);
   }
 
@@ -139,7 +140,7 @@ export function createPlaceTravel({
     if (place.fly && within.flyable) fly(true);
     const ready = within.arriveAt?.(place);
     stand(spotOf(within, place, { flying: page.fly, clear: true }));
-    show(place, spot(place), true);
+    show(place, { at: spot(place), hasArrived: true });
     return ready;
   }
   function travelInto(place) {

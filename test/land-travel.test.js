@@ -105,7 +105,7 @@ test('a place is gone to by where it stands: beside it, into its space, over a c
   inside.travelTo(cask);
   await inside.done();
   assert.deepEqual(inside.names(), ['journey', 'ensure', 'go in', 'stand', 'show']);
-  assert.deepEqual(inside.seen.at(-1), ['show', cask, { x: 102, z: 3 }, true]);
+  assert.deepEqual(inside.seen.at(-1), ['show', cask, { at: { x: 102, z: 3 }, hasArrived: true }]);
 
   const away = havenOn();
   away.travelTo({ id: 'quay', name: 'the quay', land: 'south', x: 1, z: 1 });

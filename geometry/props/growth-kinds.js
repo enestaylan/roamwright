@@ -13,6 +13,7 @@
  * @module
  */
 import { bole, bough, cap, root, rootPlate, stalk } from './growth-parts.js';
+import { silkNest } from './silk-nest-part.js';
 import { antNest, sward } from './ground-parts.js';
 import { leafClump, palmFrond } from './leaf-parts.js';
 import { deadFronds } from './shore-parts.js';
@@ -36,6 +37,12 @@ export const GROWTH = {
     title: 'Dead tree',
     usual: { high: 7, thick: 0.42, boughs: 7, roots: 5, top: 'whole' },
     recipe: { trunk: { part: bole, bends: 0.35 }, footing: ROOTS, limbs: LIMBS },
+  },
+  // one that a brood of caterpillars has stripped and hung with silk
+  nestedTree: {
+    title: 'Dead tree hung with silk nests',
+    usual: { high: 5, thick: 0.4, boughs: 6, roots: 5, top: 'whole' },
+    recipe: { trunk: { part: bole, bends: 0.35 }, footing: ROOTS, limbs: LIMBS, nests: { part: silkNest, on: 'trunk.boughs' } },
   },
   leafTree: {
     title: 'Tree in leaf',

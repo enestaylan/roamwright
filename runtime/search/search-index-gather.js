@@ -35,6 +35,32 @@ export const nameKey = text =>
     .trim();
 
 /**
+ * A place as a row of a list has room for it: without the words that say more than where it is, and where it is still long, only what stands
+ * before its first comma.
+ *
+ * @param {string} text "The quay at Low Haven, some weeks earlier"
+ * @param {{ without?: RegExp, most?: number, least?: number }} [options] `without`: what is left out; the letters a row holds (38), and how
+ *   many must be left when it is cut (6).
+ * @returns {string}
+ */
+export function shortPlace(text, { without = /(?!)/, most = 38, least = 6 } = {}) {
+  const whole = plainQuotes(text).replace(without, '').trim(),
+    head = whole.split(',')[0].trim();
+  return whole.length > most && head.length >= least ? head : whole;
+}
+
+/**
+ * The sort of a thing by the first rule that holds for it.
+ *
+ * @template T
+ * @param {ReadonlyArray<[sort: string, holds: (thing: T) => unknown]>} rules In the order they are asked.
+ * @param {T} thing
+ * @param {string} other Where none holds.
+ * @returns {string}
+ */
+export const firstRule = (rules, thing, other) => rules.find(([, holds]) => holds(thing))?.[0] ?? other;
+
+/**
  * From a place's middle towards where one arrives at it, by `most` metres at the most: out of its walls, still before it.
  * @param {number} x
  * @param {number} z

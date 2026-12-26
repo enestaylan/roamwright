@@ -1,5 +1,12 @@
 /**
  * Runs a piece of work when the page has nothing better to do, and no later than it is told.
+ *
+ * ```js
+ * whenIdle(() => console.log('the map is made ready, though nobody asked for it yet'), { timeout: 2000 });
+ * ```
+ *
+ * @level matter
+ * @need work that waits until the page has a moment to spare
  * @module
  */
 

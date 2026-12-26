@@ -98,6 +98,8 @@ function keepSeen(host, name, picker) {
  * @param {() => number} [options.random]
  * @param {object} [options.words] {@link WORLD_SEARCH_WORDS} and the words of `createWorldSearchBox`.
  * @param {HTMLElement} [options.mount] What it is put into; the page's body unless given.
+ * @param {() => ({ page: HTMLElement, under: HTMLElement } | null)} [options.over] The page of its own that it opens over just now, as a title
+ *   that shows before the world does, and the button of that page it opens under; null while it opens over the world.
  * @param {object} [options.host=globalThis] The browser's window.
  * @returns {{ box: object, entries: object[], open: (typed?: string) => void, close: () => void, toggle: () => void, isOpen: () => boolean,
  *   go: (entry: object, spot?: object) => Promise<void>, another: () => void, arrived: (to: object) => void, isBannerShown: () => boolean,
@@ -123,6 +125,7 @@ export function createWorldSearch({
   words = {},
   host = globalThis,
   mount = host.document.body,
+  over = () => null,
 }) {
   const leads = travel ?? (visitor?.arrive ? to => visitor.arrive(to) : null);
   if (!leads) throw new TypeError('createWorldSearch: it has no way to go there: give it a visitor with arrive(), or travel(to)');
@@ -154,6 +157,7 @@ export function createWorldSearch({
     onOpen() {
       takePage(doc, api);
       if (doc.pointerLockElement) doc.exitPointerLock();
+      layOver(box.box, over(), mount);
       onOpen();
     },
     onClose() {
@@ -217,6 +221,21 @@ export function createWorldSearch({
   box.box.addEventListener('keydown', event => event.stopPropagation()); // the world behind hears no key
   opener?.addEventListener('click', onButton);
   return api;
+}
+
+// How far down `host` an element ends, by the layout's own measures: a page turned on its side for a phone keeps them.
+function bottomOf(element, host, scrolled) {
+  let y = element.offsetHeight - scrolled;
+  for (let at = element; at && at !== host; at = at.offsetParent) y += at.offsetTop;
+  return y;
+}
+const UNDER = 8; // pixels between the button and the box
+/** Lays the box over a page of its own, under a button there, or back over the world. */
+function layOver(box, page, mount) {
+  const host = page ? page.page.parentNode : mount;
+  if (box.parentNode !== host) host.append(box);
+  box.classList.toggle('over-title', !!page);
+  if (page) box.style.setProperty('--under', `${bottomOf(page.under, host, page.page.scrollTop) + UNDER}px`);
 }
 
 /** The magnifying glass at the top left of the page. */

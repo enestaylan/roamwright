@@ -1,6 +1,15 @@
 /**
  * Events between the parts of a page that do not know one another: one part says that something happened, others listen for it by
  * name.
+ *
+ * ```js
+ * const { emit, on } = createEvents();
+ * on('land:raised', land => console.log(land + ' stands'));
+ * emit('land:raised', 'haven');
+ * ```
+ *
+ * @level world
+ * @need one part of the page telling the others that something happened
  * @module
  */
 
