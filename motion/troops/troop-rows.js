@@ -46,7 +46,7 @@ export const troopsInLine = (name, lanes, { x, faceX, standard = -1, like }) =>
  * @param {number} told.seconds
  * @param {number} told.faceX
  * @param {number} [told.spread=1] How much further apart their lanes are there.
- * @param {...*} [told.more] What the order takes besides.
+ * @param {Array<*>} [told.more=[]] What the order takes besides.
  * @returns {Array[]} The events: `[second, 'cue', set, 'go', troop, x, z, seconds, faceX, z, ...more]`.
  */
 export const ordersInTurn = ({ set, troop, lanes, at, apart, inTurn = Infinity, only, x, seconds, faceX, spread = 1, more = [] }) =>
