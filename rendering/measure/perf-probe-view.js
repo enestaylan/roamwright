@@ -21,11 +21,34 @@ import { setObjectsDrawn } from './perf-probe-cuts.js';
 /**
  * Measures the view the page shows and writes it into the log, part by part.
  *
- * @param {object} tools What `runSelfProbe` was given with its defaults filled in, `sampler`, by `createFrameSampler`,
- *   and `release`, which ends what is held for a measurement.
+ * @param {object} options What `runSelfProbe` was given, with its defaults filled in, and the two that it makes.
+ * @param {object} options.sampler What `createFrameSampler` gave.
+ * @param {{ mode: string, quality: string, measuring?: boolean }} options.state Live engine state.
+ * @param {() => number} options.getFrame Counts drawn frames, excluding simulation steps during a seek.
+ * @param {THREE.Scene} options.scene Active world scene.
+ * @param {THREE.Camera} options.camera Active view camera.
+ * @param {THREE.WebGLRenderer} options.renderer Active renderer.
+ * @param {object} options.post Post-processing state (`on`, `samples`, `taa`, `scale`, `bloom`, `aoScene`).
+ * @param {(on: boolean, samples: number, taa: boolean) => void} options.setPost Rebuilds the post-processing pipeline.
+ * @param {object} options.mirror Planar reflection state (`off`, `cam`, `rt`).
+ * @param {Record<string, unknown>} options.quality Active preset figures (`mirror`, `worldLeast`).
+ * @param {() => number | null} options.cardTime Returns last GPU frame time from quality fit (ms) or `null`.
+ * @param {(w: number, h?: number, pr?: number) => void} options.holdSize Locks or releases viewport size.
+ * @param {() => void} options.resize Applies viewport / post-processing sizing.
+ * @param {() => number} options.viewportWidth Current viewport width in CSS pixels.
+ * @param {() => number} options.viewportHeight Current viewport height in CSS pixels.
+ * @param {(kind: string, text: string) => void} options.noteLog Diagnostic log writer.
+ * @param {() => HTMLElement | null} [options.hudElement] Returns the HUD root element toggled during the full probe.
+ * @param {(frames?: number) => Promise<{ ms: number, cpu: number, update: number, draw: number, calls: number, tris: number, px: string }>} options.bench Back-to-back GPU-fenced frame benchmark.
+ * @param {Array<[string, string, string]>} [options.groundDefineCuts=[]] Optional `[defineName, cacheKey, label]` tuples for ground shader breakdown.
+ * @param {(ms: number) => Promise<void>} [options.wait] Async sleep helper in milliseconds.
+ * @param {() => number} [options.clock] Monotonic clock in milliseconds.
+ * @param {number} [options.rebuiltMs=2000] Settle wait after rebuilding a shader/pipeline in milliseconds.
+ * @param {number} [options.fitSeconds=8] Seconds to sample `cardTime` alongside displayed FPS at the end of the full probe.
+ * @param {() => void} options.release Ends what is held for a measurement.
  * @returns {Promise<void>}
  */
-export async function measureWholeView(tools) {
+export async function measureWholeView(options) {
   const {
     sampler,
     state,
@@ -51,7 +74,7 @@ export async function measureWholeView(tools) {
     rebuiltMs,
     fitSeconds,
     release,
-  } = tools;
+  } = options;
   const { shown, shownWithout, byTurns } = sampler;
   await bench(6);
   const whole = await bench(20),
