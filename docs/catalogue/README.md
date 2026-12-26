@@ -462,6 +462,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [a graph on a canvas of one's own](page.md#a-graph-on-a-canvas-of-ones-own): `createGraphPainter`
 - [a graph that visitors search and walk](page.md#a-graph-that-visitors-search-and-walk): `createGraphPage`
 - [a key and a button for flying or walking, and for day or night](page.md#a-key-and-a-button-for-flying-or-walking-and-for-day-or-night): `createDaySwitch`
+- [a land raised behind the bar, with its times kept and a failure told](page.md#a-land-raised-behind-the-bar-with-its-times-kept-and-a-failure-told): `createWorldStart`
 - [a large graph that opens at once, laid out by the build](page.md#a-large-graph-that-opens-at-once-laid-out-by-the-build): `packGraph`
 - [a large search index, small on its way to the visitor](page.md#a-large-search-index-small-on-its-way-to-the-visitor): `packSearchIndex`
 - [a legend, a search's results or a card beside a drawing](page.md#a-legend-a-searchs-results-or-a-card-beside-a-drawing): `createGraphParts`

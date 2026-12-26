@@ -23,3 +23,4 @@ export { createFirstUse } from './first-use.js';
 export { BOOT_STEPS, BOOT_WORDS, bootPage, bootScripts, startFirstWorker } from './page-boot.js';
 export { TITLE_CSS } from './title-style.js';
 export { createTitleWays } from './title-ways.js';
+export { arrivalTarget, arriveBy, createWorldStart, SLOW_START } from './world-start.js';

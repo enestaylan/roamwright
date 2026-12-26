@@ -266,6 +266,21 @@ day.toggle(); // Night
 
 **Gives back:** `toggle` says whether it was turned; `show` brings the button to where the visitor is, each time they come to another place.
 
+## A land raised behind the bar, with its times kept and a failure told
+
+`createWorldStart` of `runtime/loading/world-start.js`. The start of a world whose lands are raised one to a page: the steps of the chosen land done behind the bar, each timed and the slow ones written down, a failure told, and what the visitor came for done once they are in.
+
+```js
+import { nextFrame } from 'roamwright/runtime/frames/frame-yield.js';
+import { arriveBy, createWorldStart } from 'roamwright/runtime/loading/world-start.js';
+
+const start = createWorldStart({ stepsOf: land => [['Laying the land', () => layGround(land)]], progress: bar.show, drawn: nextFrame });
+if (await start.raise('north')) arriveBy({ city: ({ id }) => goTo(id) }, arrival, 'north', openingView);
+start.times; // [['Laying the land', 412], …], and `ready`, the whole wait
+```
+
+**Gives back:** `raise` resolves false where the land could not be raised; the wait is told from `since` on.
+
 ## A large graph that opens at once, laid out by the build
 
 `packGraph` of `runtime/graph/graph-pack.js`. A graph as a build writes it out and a page reads it: thousands of nodes, each with the place the build laid it out at (`layoutInput` and `layOutGraph`), and tens of thousands of links, whose few kinds, words and sources are named once each and pointed at by number. Plain data, for a module of its own that is fetched when the graph first opens. What the page shows of the kinds (names, colours) is not in it.
