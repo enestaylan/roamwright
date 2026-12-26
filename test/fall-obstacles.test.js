@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { standingPoints } from '../motion/people/body-fall.js';
-import { JOINT, JOINTS } from '../motion/people/body-joints.js';
+import { JOINT, JOINTS } from '../motion/people/body-segments.js';
 import { FallObstacles } from '../motion/people/fall-obstacles.js';
 import { PersonFall } from '../motion/people/person-fall.js';
 

@@ -23,7 +23,7 @@
  */
 import { InstancedMesh, Mesh, MeshStandardMaterial } from 'three';
 import { ANKLE, HIPS, SHANK, THIGH } from '../../geometry/bodies/figure-bones.js';
-import { geometryOf } from '../../geometry/builder/builder.js';
+import { geometryOf } from '../../geometry/meshes/geometry-view.js';
 import { TAU } from '../../math/numbers/scalar.js';
 import { createFigureAssembler } from './figure-skeleton.js';
 import { posedFigureGeometry } from './posed-figure.js';

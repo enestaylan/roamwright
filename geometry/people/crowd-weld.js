@@ -212,7 +212,7 @@ const UINT16_LIMIT = 65535;
  * @param {number[]} [options.paint] The linear colour of what is painted on the skin, as strongly as `body.aPaint` says.
  * @param {?{ colour: number[], from: number, to: number }} [options.hands] The linear colour of hands of another skin than the rest, and which points are theirs.
  * @param {?{ from: number, to: number }} [options.made] Which points are parts of its people's own (person-parts.js): the colours of these are no marker.
- * @param {number} [options.short=0] How short the hair is, 0 to 1 (person-hair.js, `shortnessOf`): short locks are drawn on it, long ones on hair that falls.
+ * @param {number} [options.short=0] How short the hair is, 0 to 1 (hair-choice.js, `shortnessOf`): short locks are drawn on it, long ones on hair that falls.
  * @param {boolean} [options.swings=false] Whether hanging hair swings (`hairSwings`).
  * @param {boolean} [options.supple=false] Keeps the third and fourth bone of what follows more than two (a skirt between the thighs) as `aMore`:
  *   the bones, then their shares. Otherwise such a point follows its first bone and its second.

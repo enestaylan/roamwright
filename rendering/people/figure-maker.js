@@ -21,7 +21,7 @@
  * @need figures of my world's people for a cast or a crowd, from my own builder of bodies
  * @module
  */
-import { geometryOf } from '../../geometry/builder/builder.js';
+import { geometryOf } from '../../geometry/meshes/geometry-view.js';
 import { releaseArray } from '../../geometry/meshes/geometry-view.js';
 import { nearGeometry } from './figure-near-skins.js';
 

@@ -6,13 +6,11 @@
  * @module
  */
 import * as THREE from 'three';
-import { GROUND_GRAIN_METRES, groundSquareArrays, shadeGroundPoints } from './ground-square-arrays.js';
+import { shadeGroundPoints } from './ground-square-arrays.js';
 import { createFarTerrain } from './far-terrain.js';
 import { createShoreOutland } from './shore-outland.js';
 import { terrainExtension } from './terrain-extension.js';
 import { sstep } from '../../math/numbers/scalar.js';
-
-export { GROUND_GRAIN_METRES, groundSquareArrays, shadeGroundPoints };
 
 /** How much is done between two breaths of the async forms. */
 export const GROUND_SQUARE_SLICES = Object.freeze({
@@ -248,7 +246,7 @@ export function deepenSeaFloor(geometry, { centerX, centerZ, size, sea, slope = 
 }
 
 /**
- * Wraps a typed-array pack returned by {@link groundSquareArrays} back into a `THREE.BufferGeometry`.
+ * Wraps a typed-array pack returned by {@link geometry/land/ground-square-arrays!groundSquareArrays | groundSquareArrays} back into a `THREE.BufferGeometry`.
  * @param {{ position: Float32Array, normal: Float32Array, uv: Float32Array, color: Float32Array, index: ArrayLike<number> | null }} arrays
  * @returns {THREE.BufferGeometry}
  */

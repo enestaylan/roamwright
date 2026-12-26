@@ -8,7 +8,8 @@
 
 import { TAU, lerp, sstep } from '../../math/numbers/scalar.js';
 import { bodyReach, boxBody, cornerKey, cutBody, faceArea } from '../meshes/convex-cut.js';
-import { chipEdges, cutAlong, stepBody, unit } from './stone-edges.js';
+import { chipEdges, cutAlong, stepBody } from './stone-edges.js';
+import { unit } from '../../math/numbers/vectors.js';
 
 /**
  * What made a stone, as the numbers of {@link stoneBody}:

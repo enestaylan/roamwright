@@ -8,7 +8,7 @@ import { cattleLandmarks } from '../geometry/animals/cattle-landmarks.js';
 import { horsePose } from '../motion/animals/animal-bearing.js';
 import { CATTLE_HABITS } from '../motion/animals/cattle-habits.js';
 import { HORSE_LIE_SECONDS, HORSE_RISE_SECONDS } from '../motion/animals/horse-action.js';
-import { BONE } from '../motion/animals/quadruped.js';
+import { BONE } from '../motion/animals/quadruped-rig.js';
 import { buildCattle } from '../rendering/animals/animal-cattle-figure.js';
 import { stockHerd } from '../rendering/animals/crowd-herd.js';
 

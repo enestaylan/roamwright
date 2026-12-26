@@ -26,16 +26,9 @@ import {
   tendQuarterBatches,
 } from './settlement-quarter-parts.js';
 import { blockReach } from '../../runtime/towns/settlement-reach.js';
+import { unpaced } from '../../runtime/frames/unpaced-budget.js';
 
 const PADDED = true;
-// A budget that runs every step at once, for a world that paces nothing.
-const unpaced = {
-  task: step =>
-    function runAtOnce(...args) {
-      step.apply(this, args);
-      return true;
-    },
-};
 
 /**
  * The streaming of settlements' detailed blocks, bound to a world's house kit, materials, renderer and clock.

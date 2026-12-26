@@ -8,7 +8,8 @@ import { handGirth } from '../geometry/people/figure-limbs.js';
 import { posedHand } from '../geometry/people/hand-form.js';
 import { cyclePose, phonePose } from '../motion/crowds/crowd-today-poses.js';
 import { ANKLE, CHEST_AT, FOREARM, HEAD, HIPS, PALM, SHANK, SHOULDERS, THIGH, UPPER_ARM } from '../geometry/bodies/figure-bones.js';
-import { HAND_JOINTS, handOf, tapPose } from '../motion/people/figure-fingers.js';
+import { handOf, tapPose } from '../motion/people/figure-fingers.js';
+import { HAND_JOINTS } from '../geometry/people/hand-bones.js';
 import { CRADLED, cradlePose, sidesOf } from '../motion/people/hand-grasp.js';
 
 const rig = () => Array.from({ length: Math.max(17, CROWD_CHEST + 1) }, () => new Bone());

@@ -4,7 +4,7 @@
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';
-import { BONE } from '../../motion/animals/quadruped.js';
+import { BONE } from '../../motion/animals/quadruped-rig.js';
 import { dropped, faceOf } from './canine-landmarks.js';
 
 const ROWS = 16,

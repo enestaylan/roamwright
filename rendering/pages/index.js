@@ -4,12 +4,12 @@ export {
   DEFAULT_BACKDROP_VEIL,
   applyBackdropFinish,
   createCanvasSprite,
-  createTitleBackdrop,
   paintCumulusSprite,
   paintMountainRange,
   paintSkyGradient,
   ridgeNoise,
-} from './title-backdrop.js';
+} from './title-backdrop-sprites.js';
+export { createTitleBackdrop } from './title-backdrop.js';
 export { TITLE_LAYERS } from './title-layers.js';
 export {
   drawWingedBeast,

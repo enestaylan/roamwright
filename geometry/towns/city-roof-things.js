@@ -5,7 +5,7 @@
  */
 
 import { buildLiftHouse, buildStairHead } from './city-roof-houses.js';
-import { ROOM, SIDE, SURFACE } from '../builder/city-surface.js';
+import { ROOM, SIDE, SURFACE, wearPart } from '../builder/city-surface.js';
 import { LEVEL, addPane } from './city-window.js';
 
 const GREY = [0.36, 0.37, 0.37],
@@ -13,8 +13,6 @@ const GREY = [0.36, 0.37, 0.37],
   BLACK = [0.03, 0.03, 0.03],
   STAVES = [0.2, 0.13, 0.085],
   POT = [0.42, 0.2, 0.12];
-
-const use = ({ walls, dress }, part, wear = dress.wear) => walls.use(dress[part].surface, dress[part].colour, wear, dress.seed);
 
 function waterTank(work, pick) {
   const { walls, dress, level } = work,
@@ -190,7 +188,7 @@ export function buildChimney(work, [u, v, out], high, pots) {
     deep = 0.22 + pots * 0.17;
   walls.use(SURFACE.brick, dress.wall.surface === SURFACE.brick ? dress.wall.colour : [0.27, 0.13, 0.09], 0.9, dress.seed);
   walls.slab([u - half, u + half], [v, v + high], [out - deep, out + deep], SIDE.all - SIDE.bottom);
-  use(work, 'trim', 0.8);
+  wearPart(work, 'trim', 0.8);
   walls.slab([u - half - 0.07, u + half + 0.07], [v + high - 0.12, v + high + 0.06], [out - deep - 0.07, out + deep + 0.07], SIDE.all);
   if (level === LEVEL.far) return;
   walls.use(SURFACE.paint, POT, 0.8, dress.seed);
@@ -211,9 +209,9 @@ export function buildDormer(work, middle, foot, room) {
     [low, high] = [foot + 0.42, foot + 2.15],
     front = -0.3,
     back = -1.5;
-  use(work, 'slate');
+  wearPart(work, 'slate');
   walls.slab([middle - half, middle + half], [low, high], [back, front], SIDE.left + SIDE.right);
-  use(work, 'trim', work.dress.wear * 0.6);
+  wearPart(work, 'trim', work.dress.wear * 0.6);
   walls.panel(middle - half, low, middle + half, high, front);
   addPane(glass, [middle - half + 0.16, middle + half - 0.16], [low + 0.2, high - 0.2], front + 0.02, {
     ...room,
@@ -223,10 +221,10 @@ export function buildDormer(work, middle, foot, room) {
     height: 2.5,
   });
   if (level !== LEVEL.far) {
-    use(work, 'frame');
+    wearPart(work, 'frame');
     walls.slab([middle - 0.03, middle + 0.03], [low + 0.2, high - 0.2], [front, front + 0.05], SIDE.noBack);
     walls.slab([middle - half + 0.1, middle + half - 0.1], [low + 0.95, low + 1], [front, front + 0.045], SIDE.noBack);
   }
-  use(work, 'roof');
+  wearPart(work, 'roof');
   walls.slab([middle - half - 0.14, middle + half + 0.14], [high, high + 0.1], [back - 0.3, front + 0.16], SIDE.all);
 }

@@ -5,7 +5,9 @@ import { GB } from '../geometry/builder/builder.js';
 import { buildHillRuin, HILL_RUIN } from '../geometry/towns/ruins-hill.js';
 import { buildMoundRuins, buildMoundWalls, createMoundRuins, MOUND_RUINS } from '../geometry/towns/ruins-mound.js';
 import { buildRubbleHeap, scatterRubble } from '../geometry/towns/ruins-rubble.js';
-import { beddedOutcrop, createRockShapes, flatQuad, jointed, wornStone } from '../geometry/land/strata-rocks.js';
+import { beddedOutcrop } from '../geometry/land/bedded-outcrop.js';
+import { createRockShapes, flatQuad, jointed } from '../geometry/land/strata-rocks.js';
+import { wornStone } from '../geometry/land/worn-stone.js';
 import {
   avenueBoleRadius,
   buildAvenueCedar,

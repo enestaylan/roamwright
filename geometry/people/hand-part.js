@@ -20,17 +20,18 @@
  */
 import { Matrix4, Vector3 } from 'three';
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
-import { HAND_JOINTS, flatPose, handOf, pointPose, slackPose, spreadPose, tapPose } from '../../motion/people/figure-fingers.js';
+import { flatPose, handOf, pointPose, slackPose, spreadPose, tapPose } from '../../motion/people/figure-fingers.js';
 import { EARED, cradlePose, gripMiddle, shutPose } from '../../motion/people/hand-grasp.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { definePart } from '../builder/assemble.js';
 import { C } from '../builder/primitives.js';
 import { handGirth } from './figure-limbs.js';
-import { FINGERS, chainOf } from './hand-bones.js';
+import { FINGERS, HAND_JOINTS, chainOf } from './hand-bones.js';
 import { handScars, scarColour } from './hand-scars.js';
 import { JOINT, handKind, handSkin, turnedRound } from './hand-skin.js';
 import { ovalEnd } from './limb-end.js';
 import { handColour, nailColour } from './limb-colour.js';
+import { sizeAtAge } from './size-at-age.js';
 
 const FINENESS = ['near', 'far', 'light'], // by the level of detail
   RINGED = [0.027, 0.0315], // from where to where down a finger from its knuckle a ring lies on it (metres),
@@ -57,12 +58,7 @@ const AGES = [20, 80];
  * @param {number} years
  * @returns {number}
  */
-function handSizeAt(years) {
-  const next = GROWS.findIndex(([age]) => age > years);
-  if (next < 0) return 1;
-  const [[from, small], [to, large]] = [GROWS[next - 1], GROWS[next]];
-  return lerp(small, large, (years - from) / (to - from));
-}
+const handSizeAt = years => sizeAtAge(GROWS, years);
 
 /**
  * The years that a look of figure-body.js means by its age.

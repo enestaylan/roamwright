@@ -32,7 +32,7 @@ import { FLESH } from './flesh-mesh.js';
 import { BROW, EYE, SEAM } from './head-form.js';
 import { HAIR_WORDS, headLook } from './head-look.js';
 import { outward } from './head-mesh-ease.js';
-import { along } from './head-mesh.js';
+import { along } from './head-mesh-folds.js';
 import { headNear } from './head-near.js';
 import { PaintedHead, frameAt, nodded } from './head-paint.js';
 import { headWarp } from './head-traits.js';

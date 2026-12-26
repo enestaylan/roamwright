@@ -6,7 +6,8 @@
  */
 
 import * as THREE from 'three';
-import { GB, geometryView, meshOf } from '../../geometry/builder/builder.js';
+import { GB, meshOf } from '../../geometry/builder/builder.js';
+import { geometryView } from '../../geometry/meshes/geometry-view.js';
 import { TRS } from '../../geometry/builder/primitives.js';
 import { createInstanceVisibility } from '../../geometry/builder/instance-visibility.js';
 import { createTownSolid } from '../../motion/solids/town-solid.js';

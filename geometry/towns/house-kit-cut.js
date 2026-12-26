@@ -4,9 +4,9 @@
  * @module
  */
 
-import { sphereOf } from '../builder/builder.js';
+import { sphereOf } from '../meshes/geometry-view.js';
 import { cutBuilderCells } from '../builder/builder-cells.js';
-import { KIT_KEYS } from './house-kit-frame.js';
+import { KIT_KEYS } from '../builder/house-kit-palette.js';
 
 const SMALL = 0.75; // metres, measured on the part's longest axis
 /**
@@ -16,12 +16,12 @@ const SMALL = 0.75; // metres, measured on the part's longest axis
  * @param {number} cs - The cells' side, in metres.
  * @param {boolean} [smallApart=true] - Whether small parts go in cells of their own.
  * @param {boolean} [indexed=false] - Share matching vertex records within each cell, keeping triangle order and bounds.
- * @returns {Array<Array<{small: boolean, parts: object, sphere: object}>>} A list of cells to each of {@link geometry/towns/house-kit-frame!KIT_KEYS | KIT_KEYS}.
+ * @returns {Array<Array<{small: boolean, parts: object, sphere: object}>>} A list of cells to each of {@link geometry/builder/house-kit-palette!KIT_KEYS | KIT_KEYS}.
  */
 export const cutKit = (B, cs, smallApart = true, indexed = false) =>
   KIT_KEYS.map(k => cutBuilderCells(B[k], cs, smallApart && k !== 'glass' && k !== 'stain' ? SMALL : 0, indexed));
 /**
- * Kits already gathered by cells (one kit's arrays to a cell, each in {@link geometry/towns/house-kit-frame!KIT_KEYS | KIT_KEYS}'s order) in {@link cutKit}'s shape, nothing set apart as small.
+ * Kits already gathered by cells (one kit's arrays to a cell, each in {@link geometry/builder/house-kit-palette!KIT_KEYS | KIT_KEYS}'s order) in {@link cutKit}'s shape, nothing set apart as small.
  * @param {Array<object[]>} kits - Each cell's arrays, a kind to each.
  * @returns {Array<Array<{small: boolean, parts: object, sphere: object}>>}
  */

@@ -14,7 +14,8 @@ export { MOUND_RUINS, buildMoundRuins, buildMoundSherds, buildMoundWalls, create
 export { RUBBLE_HEAP, RUBBLE_SCATTER, buildRubbleHeap, createRubbleStone, scatterRubble } from './ruins-rubble.js';
 export { RUIN_WALL, buildRuinWall, coursedWall, tumbleBlock } from './ruins-walls.js';
 export { DEFAULT_SCORCH_PALETTE, addEmberSkin, buildBreachFan, buildRubbleMound } from './ruins-breach.js';
-export { CRATER_PALETTE, buildCraterBowl, buildFallenBoulder, craterDip } from './ruins-crater.js';
+export { CRATER_PALETTE, buildCraterBowl, buildFallenBoulder } from './ruins-crater.js';
+export { craterDip } from '../land/crater-profile.js';
 export { roadRibbon } from './road-ribbon.js';
 export { bridgeSpanPath, bridgeSpanPaths, planBridgeFrame, planRoadBridges } from './road-bridges.js';
 export {
@@ -75,7 +76,8 @@ export { townLots } from './town-lots.js';
 export { compoundLots, createTownCompounds } from './town-compound.js';
 export { paintTown } from './town-ground.js';
 export { sandDriftShape, sandStreets, streetDrifts } from './street-sand.js';
-export { TOWN_HOUSE_METRICS, createTownHouses } from './town-houses.js';
+export { TOWN_HOUSE_METRICS } from './house-kit-frame.js';
+export { createTownHouses } from './town-houses.js';
 export { PITCHED_DEFAULTS } from './town-pitched.js';
 export { farCharredRoof, kitCharredRoof } from './house-kit-charred.js';
 export { BURNED_DEFAULTS, BURNED_RUIN_HEIGHT, BURNED_WALL_SHADE, buildFireAftermath, burnHouse, kitScorched } from './town-burned.js';
@@ -114,24 +116,17 @@ export {
 } from './window-dress.js';
 export { ROUND_TOWER } from './house-kit-frame.js';
 export { CANAL, canalRuns, createRoadCanal } from './road-canal.js';
-export { CANAL_NETWORK, canalFootprints, canalReachRuns, canalSampleAt, createCanalNetwork } from './canal-network.js';
+export { CANAL_NETWORK, canalReachRuns, createCanalNetwork } from './canal-network.js';
+export { canalFootprints, canalSampleAt } from './canal-line.js';
 export { alongRim, createTownGarden } from './town-garden.js';
 export { createWallRuns } from './wall-runs.js';
-export {
-  PALISADE_DEFAULTS,
-  addBattlement,
-  addMerlonRow,
-  addPortcullis,
-  addRadialMerlons,
-  addRampDeck,
-  addRoundTower,
-  buildLogPalisade,
-  planVillagePalisade,
-  wallGateFrames,
-} from './fort-parts.js';
+export { PALISADE_DEFAULTS, buildLogPalisade, planVillagePalisade } from './fort-palisade.js';
+export { addBattlement, addMerlonRow, addPortcullis, addRadialMerlons, addRoundTower, wallGateFrames } from './fort-parts.js';
+export { addRampDeck } from '../ground/ramp-deck.js';
 export { addLeaningTower } from './leaning-tower.js';
 export { createGreatWalls, greatGateMouth } from './fort-great-walls.js';
-export { CITY_WALL, createCityFortification } from './fort-city-walls.js';
+export { CITY_WALL } from './fort-parts.js';
+export { createCityFortification } from './fort-city-walls.js';
 export { FOOTING, isFaced, wallFace } from './fort-wall-face.js';
 export { STONE_STAIR_DEFAULTS, stoneStairFlight } from './stone-stairs.js';
 export { buildPortalGateway, portalGatewayLights } from './fort-portal.js';
@@ -160,21 +155,17 @@ export { CRANE_EDGE, HARBOUR_WATERFRONT, bollardsAlong, craneX, createHarbourKit
 export {
   CAMP_DEFAULTS,
   RAMPART_DEFAULTS,
-  RING_CAMP_DEFAULTS,
-  buildArmyCamp,
   buildCampRampart,
-  buildPicketLine,
-  buildRingCamp,
-  buildScatterCamp,
   buildTentLines,
-  buildWagonCamp,
   buildWagonLine,
   campFootprintStrip,
   campWalker,
   createCampGround,
   inCamp,
   routeCampLooks,
-} from './camp-layout.js';
+} from './camp-primitives.js';
+export { RING_CAMP_DEFAULTS, buildArmyCamp, buildRingCamp, buildScatterCamp } from './camp-layout.js';
+export { buildPicketLine, buildWagonCamp } from './wagon-camp.js';
 export { RIVERSIDE_PALETTE, createRiversideKit } from './riverside-kit.js';
 export { colonnade, columnStack, plainColumn } from './portico.js';
 export { BURNED_QUAY, burnedPier, quayDebris } from './burned-quay.js';

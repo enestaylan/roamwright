@@ -7,6 +7,7 @@
 
 import { lerp, sstep } from '../../math/numbers/scalar.js';
 import { SPEAR_GUARD } from './figure-spear-shield.js';
+import { sineHashOfThree } from '../../math/numbers/random.js';
 
 // Row indices: right upper arm, right out, right elbow, wrist (or spear shaft pitch), trunk twist,
 // trunk lean, hip sink, hip forward shift, plus optional left-arm indices for two-handed polearms.
@@ -127,11 +128,6 @@ const BACK = 0.64,
 
 const _row = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 
-function defaultCutHash(x, y, salt) {
-  const s = Math.sin(x * 127.1 + y * 311.7 + salt * 74.7) * 43758.5453123;
-  return s - Math.floor(s);
-}
-
 /**
  * Picks the cut `actor` strikes its `strikeIndex`-th blow in: one of those its weapon's row names (`hold.cuts`, geometry/props/tool-kinds.js).
  * @param {{ seed?: number, hold?: object | null }} actor Who strikes.
@@ -139,7 +135,7 @@ function defaultCutHash(x, y, salt) {
  * @param {(x: number, y: number, salt: number) => number} [hash] Deterministic `[0, 1)` hash function.
  * @returns {string} Cut key in {@link DEFAULT_CUTS}.
  */
-export function pickCut(actor, strikeIndex, hash = defaultCutHash) {
+export function pickCut(actor, strikeIndex, hash = sineHashOfThree) {
   const cuts = actor?.hold?.cuts ?? ANY_CUTS,
     seed = actor?.seed || 0;
   return typeof cuts === 'function'

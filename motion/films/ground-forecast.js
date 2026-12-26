@@ -6,7 +6,8 @@
  */
 import { clamp, sstep } from '../../math/numbers/scalar.js';
 import { ARRIVES, FIGHTS, HASTE, POSTURES, UP } from '../people/figure-ground-change.js';
-import { OFF_THE_GROUND, follow } from '../people/ground-change.js';
+import { OFF_THE_GROUND } from '../people/ground-change.js';
+import { follow } from '../people/ground-paths.js';
 import { AT, GROUND_WAYS } from '../people/ground-ways.js';
 
 const HIPS_OFF = 0.93; // how far behind its own place the hips of a body on its back lie, and before it on its face (pose-shapes.js)

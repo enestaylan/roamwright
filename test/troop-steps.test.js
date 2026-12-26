@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { geometryOf } from '../geometry/builder/builder.js';
+import { geometryOf } from '../geometry/meshes/geometry-view.js';
 import { createFigureBuilder } from '../geometry/people/figure-body.js';
 import { createCrowdAlarms } from '../motion/crowds/crowd-alarms.js';
 import { CrowdFigure } from '../motion/crowds/crowd-figure.js';
@@ -11,7 +11,8 @@ import { followRoutine } from '../motion/crowds/crowd-routine.js';
 import { CROWD_RUN, MARCH_PACE, crowdStride } from '../motion/walking/crowd-stride.js';
 import { createHumanStride, gaitSpeed } from '../motion/walking/human-gait.js';
 import { TREAD, treadTroop } from '../motion/troops/troop-steps.js';
-import { CROWD_POSE_WIDTH, crowdRig } from '../rendering/people/crowd-rig.js';
+import { CROWD_POSE_WIDTH } from '../geometry/people/crowd-own.js';
+import { crowdRig } from '../rendering/people/crowd-rig.js';
 import { createFigureAssembler } from '../rendering/people/figure-skeleton.js';
 
 const FRAME = 1 / 60;

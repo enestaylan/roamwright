@@ -4,7 +4,11 @@
  * @module
  */
 
-import { HIDE, HideBuilder, PUPIL, blend, chain, legsOf, lerp, mottle, shade, sstep, walkingLegs } from './arthropod-parts.js';
+import { HIDE, PUPIL } from './hide-tags.js';
+import { HideBuilder } from './hide-builder.js';
+import { blend, mottle, shade } from './hide-colours.js';
+import { chain, legsOf, walkingLegs } from './arthropod-parts.js';
+import { lerp, sstep } from '../../math/numbers/scalar.js';
 import { C } from '../builder/primitives.js';
 
 const swap = ([x, y, z]) => [z, y, x];

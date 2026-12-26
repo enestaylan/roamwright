@@ -15,11 +15,11 @@
 
 import * as THREE from 'three';
 import { NO_ANIMAL_OPTIONS, cachePerOptions } from '../../geometry/animals/animal-options.js';
-import { geometryOf } from '../../geometry/builder/builder.js';
+import { geometryOf } from '../../geometry/meshes/geometry-view.js';
 import { cattleSkinsWork } from '../../geometry/animals/cattle-body.js';
 import { cattleWork } from './animal-cattle-figure.js';
 import { castBeast, horsePose } from '../../motion/animals/animal-bearing.js';
-import { BONE, LEGS } from '../../motion/animals/quadruped.js';
+import { BONE, LEGS } from '../../motion/animals/quadruped-rig.js';
 import { atOnce } from '../../runtime/frames/in-steps.js';
 
 const modelsOf = cachePerOptions(),

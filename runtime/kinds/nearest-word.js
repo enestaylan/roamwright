@@ -102,3 +102,16 @@ export function nearestWord(word, known) {
   }
   return nearest;
 }
+
+/**
+ * Refuses a word that nobody knows, and tells the one most like it.
+ *
+ * @param {string} what Whose words they are, as the message begins.
+ * @param {object} words What was told, by word.
+ * @param {string[]} known The words there are.
+ * @throws {Error}
+ */
+export function knownWords(what, words, known) {
+  for (const word in words)
+    if (!known.includes(word)) throw new Error(`${what} has no "${word}". Did you mean "${nearestWord(word, known)}"?`);
+}

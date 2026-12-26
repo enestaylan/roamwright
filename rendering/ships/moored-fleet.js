@@ -6,7 +6,7 @@
  * @module
  */
 import * as THREE from 'three';
-import { geometryOf } from '../../geometry/builder/builder.js';
+import { geometryOf } from '../../geometry/meshes/geometry-view.js';
 import { hullOutline } from '../../geometry/people/hull-collar.js';
 import { canBeSent, shipKind, shipNumbers } from '../../geometry/ships/ship-kinds.js';
 import { shipLines } from '../../geometry/ships/ship-lines.js';
@@ -17,6 +17,7 @@ import { oneOf } from '../../geometry/ships/ship-kit.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { along as pointAlong } from '../../math/plane/ways.js';
 import { twinMaterial } from '../materials/material-lod.js';
+import { runHere } from '../../runtime/workers/run-here.js';
 
 const _m = new THREE.Matrix4(),
   _q = new THREE.Quaternion(),
@@ -71,8 +72,6 @@ function showLevel(meshes, count) {
   }
   meshes[0].instanceMatrix.needsUpdate = meshes[0].instanceColor.needsUpdate = true;
 }
-// Runs the work on the page, when no worker pool is given.
-const runHere = (job, inputOf, here) => Promise.resolve().then(here);
 
 /**
  * Makes a harbour's fleet: the vessels moored (motion/ships/moorings.js) raised as instances, and ridden each frame.

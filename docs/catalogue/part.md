@@ -465,7 +465,7 @@ flicker(hearth, 3.2); // how bright it is just then
 
 ```js
 import { incisedColumnArrays } from 'roamwright/geometry/towns/incised-column.js';
-import { geometryOf } from 'roamwright/geometry/builder/builder.js';
+import { geometryOf } from 'roamwright/geometry/meshes/geometry-view.js';
 const post = geometryOf(incisedColumnArrays({ height: 3.4, grooves: 3, seed: 7 }));
 ```
 
@@ -962,6 +962,21 @@ const wander = createCoastWander({ noise: createNoise(7), hard: 0.6 });
 ```
 
 **Gives back:** `swingAt`: the headlands and wide bays, about -1 to 1 and to be multiplied by `headland[1]`; `rockAt`: how rocky the shore is, 0 to 1, on a headland (its `swing`) more than in a bay; `detailAt`: metres the shore's finer shape moves it, for that rock.
+
+## A face alone, for a mask or a relief
+
+`faceSculpt` of `geometry/people/face-grid.js`. The grid a head is sculpted on: rows by height and columns by angle round from the front, crowded where a face needs them (the lids, the nose, the lips). Behind the face only some of the rows go on, joined to the rest without a gap.
+
+```js
+import { faceSculpt } from 'roamwright/geometry/people/face-grid.js';
+import { FACE_COARSE } from 'roamwright/geometry/people/figure-face-grids.js';
+import { HEAD_PRESETS } from 'roamwright/geometry/people/head-presets.js';
+import { headFn } from 'roamwright/geometry/people/head-shape.js';
+
+const { P, N, idx } = faceSculpt(headFn(HEAD_PRESETS.man, false), FACE_COARSE); // positions, normals and triangles
+```
+
+**Gives back:** Positions, normals, channels and triangles.
 
 ## A face, in any skin and of any cast
 
@@ -1501,6 +1516,20 @@ standingSlab(into, { wide: 0.7, high: 1.1, thick: 0.14, lean: 0.06 }); // an old
 standingSlab(into, { aside: 4, wide: 1.2, high: 1.7, head: 'shouldered', thick: 0.16 }); // the back of a throne
 ```
 
+## A heap of bones and ash
+
+`ashBoneMound` of `geometry/props/bone-heaps.js`. Bones by the heap: a mound of ash and bone, one that still glows, and charred bones strewn over the ground.
+
+```js
+import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
+import { createUnitShapes } from 'roamwright/geometry/builder/primitives.js';
+import { ashBoneMound } from 'roamwright/geometry/props/bone-heaps.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+
+const builder = new GeometryBuilder();
+ashBoneMound(builder, createUnitShapes(), mulberry32(4), { x: 0, z: 0, radius: 2, heightAt: () => 0 }); // metres
+```
+
 ## A heap of rubbish in an alley, behind a kitchen or under a window
 
 `refuseHeap` of `geometry/towns/refuse-parts.js`. What a street throws out: a heap of household rubbish under a wall, with what is still to be known in it. Boards off broken crates, rags, pots in pieces and the peelings of a kitchen lie over one another on a bed of trodden muck. A part of a recipe, as those of rough-parts.js, where `spoil` is earth and stones dug out of the ground. Worker-safe.
@@ -1997,7 +2026,7 @@ shrouds(pole, { at: flagstaff.head.at, fits: flagstaff.head });
 import * as THREE from 'three';
 import { creaturePart } from 'roamwright/geometry/animals/creature-cut.js';
 import { creatureMaterial } from 'roamwright/rendering/animals/creature-material.js';
-import { geometryOf } from 'roamwright/geometry/builder/builder.js';
+import { geometryOf } from 'roamwright/geometry/meshes/geometry-view.js';
 
 const head = new THREE.Mesh(geometryOf(creaturePart('wyvern', 'head')), creatureMaterial(true)); // true: a bare hide
 ```
@@ -2239,6 +2268,19 @@ const beacons = createWaypointBeacons({ camera, ground: () => 0, heightProbe: as
 ```
 
 **Gives back:** `favour` names the beacon drawn first however crowded (the one the visitor is led to), or none. **Shown by:** [scenes.js](../../examples/scenes.js).
+
+## A place along a canal, and which way it runs there
+
+`canalSampleAt` of `geometry/towns/canal-line.js`. A canal as a line through a town: a place along it, and the strip a town plan keeps free for it.
+
+```js
+import { canalSampleAt } from 'roamwright/geometry/towns/canal-line.js';
+
+const canal = [[0, 0], [60, 0], [90, 40]], // prettier-ignore
+  { u, v, ang } = canalSampleAt(canal, 70); // 70 m from its beginning
+```
+
+**Gives back:** `u`, `v`, `du`, `dv`, `nu`, `nv`, `ang`, `s`.
 
 ## A place on a beast's body where it holds a thing or carries a rider
 
@@ -3109,6 +3151,23 @@ const { poseActor } = createFigurePose({ creatures: { wasps: createSwarmActing({
 
 **Gives back:** `motion`, `place`.
 
+## A tail, for a beast of my own
+
+`tail` of `geometry/animals/creature-tail.js`. A creature's tail, for a body put together from parts (creature-parts.js).
+
+```js
+import { trunk } from 'roamwright/geometry/animals/creature-parts.js';
+import { buildOfShape, createCreatureShape } from 'roamwright/geometry/animals/creature-shape.js';
+import { tail } from 'roamwright/geometry/animals/creature-tail.js';
+
+const shape = createCreatureShape();
+const { dock } = trunk(shape, { high: 1.4 }); // metres; the dock is where a tail stands
+tail(shape, { at: dock.at, fits: dock, long: 0.9, brush: 0.2 });
+const build = buildOfShape(shape);
+```
+
+**Shown by:** [small-world-creatures.js](../../examples/small-world-creatures.js).
+
 ## A tanner's, a dyer's or a lime burner's pit, or a kerbed pool
 
 `soakingPit` of `geometry/towns/pit-parts.js`. A pit let into the ground and kerbed with stones, full of water, bark liquor, lime or dye, a pole left in it: a tanner's or a dyer's yard is a few of them in a row. Built into a house's site (`houseKit.site`). Worker-safe.
@@ -3297,9 +3356,9 @@ const { boughs, roots } = bole(into, { high: 5, thick: 0.4, boughs: 6, roots: 5,
 for (const fits of boughs) bough(into, { at: fits.at, fits, forks: 3 });
 ```
 
-## A trunk, a neck, a head, legs or a tail, for a beast of my own
+## A trunk, a neck, a head or legs, for a beast of my own
 
-`trunk` of `geometry/animals/creature-parts.js`. What a creature's body is put together from: a trunk, a neck, a head, legs, a tail. Each is told in plain words and metres, writes its bones and its flesh into a creature's shape (creature-shape.js), and gives back the places where others stand on it. What lies on the skin (horns, hooves, a mane, a coat) is in creature-wear.js.
+`trunk` of `geometry/animals/creature-parts.js`. What a creature's body is put together from: a trunk, a neck, a head, legs, and a tail (creature-tail.js). Each is told in plain words and metres, writes its bones and its flesh into a creature's shape (creature-shape.js), and gives back the places where others stand on it. What lies on the skin (horns, hooves, a mane, a coat) is in creature-wear.js.
 
 ```js
 import { leg, trunk } from 'roamwright/geometry/animals/creature-parts.js';
@@ -3783,7 +3842,7 @@ const burst = createParticleBursts({ spawn, put, pools, groundColor: () => [0.3,
 
 ## Bones lying about over an open ground
 
-`strewBones` of `geometry/props/bone-field.js`. Bones lying loose over ground where many have died or been eaten: a battlefield years after, a beast's lair, the floor under a tower. Long bones and skulls, each of a shade of its own; near or far they are one drawn batch. (A few bones on a floor are the kind `strewnBones`; a heap is `emberBoneHeap` or `ashBoneMound`, geometry/props/remains.js.)
+`strewBones` of `geometry/props/bone-field.js`. Bones lying loose over ground where many have died or been eaten: a battlefield years after, a beast's lair, the floor under a tower. Long bones and skulls, each of a shade of its own; near or far they are one drawn batch. (A few bones on a floor are the kind `strewnBones`; a heap is `emberBoneHeap` or `ashBoneMound`, geometry/props/bone-heaps.js.)
 
 ```js
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
@@ -4507,7 +4566,9 @@ storm.shine(restless(2.5)); // each frame, with the seconds
 `poseMoreArms` of `motion/crowds/crowd-more-arms.js`. The further arms of a crowd's people (geometry/people/more-arms.js), posed after everything else of them is: each does what the first arm of the other side does, as a figure's own does (arm-follow.js), so that no pose of a crowd has to know of them.
 
 ```js
-import { CROWD_BONES, CROWD_POSE_WIDTH, crowdRig } from 'roamwright/rendering/people/crowd-rig.js';
+import { CROWD_BONES } from 'roamwright/geometry/people/crowd-weld.js';
+import { CROWD_POSE_WIDTH } from 'roamwright/geometry/people/crowd-own.js';
+import { crowdRig } from 'roamwright/rendering/people/crowd-rig.js';
 import { walkBones } from 'roamwright/motion/crowds/crowd-bones.js';
 import { poseMoreArms } from 'roamwright/motion/crowds/crowd-more-arms.js';
 import { createPerson } from 'roamwright/rendering/people/person.js';
@@ -4918,6 +4979,20 @@ function frame(seconds) {
   snow.position.x = (snow.position.x + seconds * 7) % 20;
 }
 ```
+
+## Somebody who stands or paces about a camp
+
+`inCamp` of `geometry/towns/camp-primitives.js`. Low-level encampment geometry primitives: local camp transforms, open-ground clearance, footprint strips, look routing, pitched tent grids, wagon lines, and fortified earthen ramparts with stakes. Worker-safe (no Three.js imports).
+
+```js
+import { campWalker, inCamp } from 'roamwright/geometry/towns/camp-primitives.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+
+const [x, z] = inCamp({ x: 40, z: -20, turn: 0.4 }, 6, -2), // 6 m to the camp's right and 2 m back from its middle
+  sentry = campWalker(mulberry32(3), x, z, { dx: 12, pace: 0.8 });
+```
+
+**Shown by:** [camps-longhouse.js](../../examples/camps-longhouse.js), [camps-shelters.js](../../examples/camps-shelters.js).
 
 ## Something laid over the ground that is fine up close and costs little far off, without a jump between the two
 

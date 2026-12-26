@@ -5,12 +5,12 @@
 
 import * as THREE from 'three';
 import { NO_ANIMAL_OPTIONS } from '../../geometry/animals/animal-options.js';
-import { geometryOf } from '../../geometry/builder/builder.js';
+import { geometryOf } from '../../geometry/meshes/geometry-view.js';
 import { cattleJoints, cattleSkinsWork } from '../../geometry/animals/cattle-body.js';
 import { cattleBuild } from '../../geometry/animals/cattle-breeds.js';
 import { CATTLE_HABITS } from '../../motion/animals/cattle-habits.js';
 import { createSway } from '../../motion/animals/creature-sway.js';
-import { BONE, bindRig, makeRig } from '../../motion/animals/quadruped.js';
+import { BONE, bindRig, makeRig } from '../../motion/animals/quadruped-rig.js';
 import { atOnce } from '../../runtime/frames/in-steps.js';
 
 const DEAD_HEAD = -1.05, // how far a dead one's head is turned on its neck about its length, radians: a cow's horn then lies along the ground

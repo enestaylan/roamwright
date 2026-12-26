@@ -17,18 +17,6 @@ import {
   rounded,
 } from '../../motion/weather/wind-waves.js';
 
-/** They stand in `motion/weather/wind-waves.js` now; the names stay here for release 0.487.0 alone. */
-export {
-  WATER_GUST_GLSL,
-  WATER_WARP_GLSL,
-  WAVE_TILE,
-  WIND_WAVES,
-  WIND_WAVE_VARIANCE,
-  waterGust,
-  waterWarp,
-  waveDrift,
-} from '../../motion/weather/wind-waves.js';
-
 // How much of a wave the pixel resolves: all of it while the wave is over RESOLVED_PIXELS pixel footprints long, none once
 // it is under GONE_PIXELS, in a straight ramp between (cheaper than the shader's smooth OW(), and stricter: a wave a few
 // pixels long beats with its neighbours into a checker of pixel-sized cells, so its slope goes to the roughness instead).

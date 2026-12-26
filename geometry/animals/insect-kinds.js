@@ -21,7 +21,7 @@
  * @need an insect, a spider or a swarm of my own
  * @module
  */
-import { nearestWord } from '../../runtime/kinds/nearest-word.js';
+import { knownWords, nearestWord } from '../../runtime/kinds/nearest-word.js';
 import { atOnce } from '../../runtime/frames/in-steps.js';
 import { NO_ANIMAL_OPTIONS, lineOf } from './animal-options.js';
 import { CRAB_COLOURS, CRAB_GAIT, crabBody } from './crab-body.js';
@@ -71,10 +71,6 @@ export const INSECT_BREEDS = Object.freeze({
 export const INSECT_WORDS = Object.freeze(['long', 'size', 'stout', 'wing', 'rate', 'glide', 'bob']);
 const WINGED = ['wing', 'rate', 'glide', 'bob'];
 
-function known(what, words, all) {
-  for (const word in words) if (!all.includes(word)) throw new Error(`${what} has no "${word}". Did you mean "${nearestWord(word, all)}"?`);
-}
-
 /**
  * The colours a coat gives one of these.
  *
@@ -86,7 +82,7 @@ export function insectInCoat(insect, coat) {
   if (!coat) return insect;
   const { color, ...parts } = coat,
     { colours, main } = BODIES[insect.body];
-  known(`The coat of a ${insect.body}`, parts, ['color', ...Object.keys(colours)]);
+  knownWords(`The coat of a ${insect.body}`, parts, ['color', ...Object.keys(colours)]);
   return { ...insect, colours: { ...insect.colours, ...(color !== undefined && { [main]: color }), ...parts } };
 }
 
@@ -114,7 +110,7 @@ export function insectKind(kind, options = NO_ANIMAL_OPTIONS) {
     if (typeof breed === 'object' && !said.has(breed)) {
       said.add(breed);
       const { like: _, coat: within, ...told } = breed;
-      known(`A breed of ${body}`, told, words);
+      knownWords(`A breed of ${body}`, told, words);
       const { long: length, size = 1, stout = 1, wing = 1, rate = 1, ...flight } = told;
       out = { ...out, ...flight, long: length ?? out.long * size, stout: out.stout * stout, wing: out.wing * wing, rate: out.rate * rate };
       out = insectInCoat(out, within);

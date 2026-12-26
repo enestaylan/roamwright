@@ -14,7 +14,7 @@ import { carvedPawn } from '../geometry/props/map-pawns.js';
 import { clampedStaff, wingedVane } from '../geometry/props/winged-vane.js';
 import { createRemains } from '../geometry/props/remains.js';
 import { TRAVOIS, buildTravois, buildTravoisStraps } from '../geometry/props/travois.js';
-import { KIT_KEYS } from '../geometry/towns/house-kit-frame.js';
+import { KIT_KEYS } from '../geometry/builder/house-kit-palette.js';
 import { createHouseKit } from '../geometry/towns/house-kit.js';
 import { windowRows } from '../geometry/towns/front-parts.js';
 import { flagFloor } from '../geometry/towns/masonry-parts.js';
