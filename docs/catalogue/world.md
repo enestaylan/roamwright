@@ -110,6 +110,21 @@ travelTo({ id: 'mill', name: 'The mill', x: 40, z: 12 });
 
 **Gives back:** `travelTo(place, 'place')` calls that arrival at its end; `travelInto` goes to a place in a space; `spot` is where such a place stands, in the world's metres, and `setDownAt` where the visitor is set down there, the last three only where the view was framed anew.
 
+## A page that measures itself, wound on to a second of a film and held there
+
+`createProbeFilm` of `runtime/frames/probe-world.js`. What only the world knows of a page that measures itself (`rendering/measure/perf-probe.js`): the films it can wind on and hold, its light, and changes of its own to try.
+
+```js
+import { createProbeFilm } from 'roamwright/runtime/frames/probe-world.js';
+
+const director = { ev: { id: 'arrival' }, t: 0, ready: true, ending: false, paused: false };
+const film = createProbeFilm({ director, page: { mode: 'scene' }, step: seconds => (director.t += seconds) });
+await film.seekScene(12); // twelve seconds in, without a picture between
+film.holdScene(true);
+```
+
+**Gives back:** `getScene`, `seekScene`, `holdScene`.
+
 ## A sky with its day and night, clouds, haze, wind and rain in one call
 
 `createWorldSky` of `rendering/world/world-sky.js`. The whole sky of a world as one part: sun, moon and stars, drifting clouds, the haze over the land, wind, weather and the rain it brings, all by one clock. Made of `createDayCycle`, `createSky`, `createCloudDome`, `installHeightHaze`, `createWeather` and `createRainStreaks`, each of which can be had by itself.

@@ -10,6 +10,7 @@
  * ```
  *
  * @level world
+ * @need a page that measures itself, wound on to a second of a film and held there
  * @module
  */
 import { stepUntil, tryByTurns } from './perf-probe.js';
