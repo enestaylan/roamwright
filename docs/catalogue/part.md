@@ -5165,6 +5165,19 @@ bakeSheetRows(sheet, 0, 129, (land, k, x, z) => (land.heights[k] = 8 + 4 * Math.
 bakeSheetNormals(sheet);
 ```
 
+## Far fields, some green and some ripe, as the colours of a plain
+
+`fieldPatchwork` of `geometry/land/field-patchwork.js`. The colours of a plain of fields seen from a height or from afar, where no crop stands on the ground: plots green or ripe, each its own, with the furrows faintly across them.
+
+```js
+import { createNoise } from 'roamwright/math/numbers/noise.js';
+import { fieldPatchwork } from 'roamwright/geometry/land/field-patchwork.js';
+
+const { fbm } = createNoise(7);
+const tint = fieldPatchwork({ fbm, plot: [43, 72], green: [65, 99, 48], ripe: [197, 153, 87] });
+tint(120, -40); // [red, green, blue], 0 to 255
+```
+
 ## Farmland parted into fields, each put to its use, with its yards and tracks
 
 `createFieldSurvey` of `geometry/towns/field-survey.js`. Parts a farmed land into parcels, as people have parted it over a long time, and says what each is put to.
@@ -6459,6 +6472,18 @@ const into = { mesh: new VehicleMesh(), glass: new VehicleMesh(), level: 0 }; //
 const shuttle = plainBody(into, { long: 5.2, wide: 1.9, high: 2.3, windows: 4, doors: 1, axles: [0.9, 4.2] });
 ```
 
+## The broken, piled-up ice of a glacier's back or a frozen sea
+
+`layPressureRidges` of `geometry/land/pressure-ridges.js`. The ridges of a glacier or of sea ice under pressure: broken plates that overlap in short runs, each with the small ones it has thrown off beside it, many small and a few as large as a house, and smaller ones along the ice's own edge. Drawn with the material of ice (`createIceMaterial`).
+
+```js
+import { GB } from 'roamwright/geometry/builder/builder.js';
+import { layPressureRidges } from 'roamwright/geometry/land/pressure-ridges.js';
+
+const ice = new GB();
+const plates = [...layPressureRidges(ice, { ground: () => 0, ridges: { count: 6 } })].flat(); // a ridge at a time: a frame may be drawn between
+```
+
 ## The campfires of an army or a crowd, seen from far off
 
 `distantFires` of `geometry/props/distant-fires.js`. The fires of a great camp seen from far off: a small flame each, hundreds of them in one mesh, laid on the ground where people sit. They are only what is seen of a fire from hundreds of metres away: one that is come near to is a `cookfire` with its effects and light (docs/make-a-thing.md). Worker-safe.
@@ -7411,6 +7436,23 @@ movePart(at, 'rolls', wheels.places[0], { ...vehicleLie(), travel: 12 });
 
 const barrier = { boom: tips({ to: 1.2 }) }; // the `moves` of a kind: up as its state's `open` goes from 0 to 1
 ```
+
+## To stand on the bed of a river or a lake, with the water's surface overhead and silt in it
+
+`createWaterOverhead` of `rendering/water/water-overhead.js`. Deep water seen from its bed: the ripples of the surface far overhead, lit only where the light falls almost straight down, their edges bent down into the bed so that no long view ends in the open, and the silt that drifts by with the current. For a scene on the floor of a river, a lake or a sea.
+
+```js
+import { MeshBasicMaterial, Scene } from 'three';
+import { createNoise } from 'roamwright/math/numbers/noise.js';
+import { createWaterOverhead } from 'roamwright/rendering/water/water-overhead.js';
+
+const { fbm } = createNoise(7),
+  material = new MeshBasicMaterial({ vertexColors: true });
+const water = createWaterOverhead({ parent: new Scene(), material, fbm, level: 18, size: [160, 220] });
+water.update(12.5); // each frame, with the scene's seconds
+```
+
+**Gives back:** `group`, `update`.
 
 ## To stand or swim under the water of a shallow and see it close overhead
 
