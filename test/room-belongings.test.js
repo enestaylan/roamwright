@@ -73,3 +73,24 @@ test('a laid crossbow points the way it is turned, and takes a shot', () => {
   const loaded = built(R => kit.laidCrossbow(R, 0, 0.8, 0, { shot: 0x996644 }));
   assert.ok(loaded.points.cloth.length > along.points.cloth.length);
 });
+
+test('a pallet lies on the floor, shelves hang where they are put and a loose door is as large as it is made', () => {
+  const pallet = built(room => furnish(room, 'pallet', { wide: 0.9, long: 2, seed: 2 })).all;
+  assert.ok(span(pallet, 1)[0] > -0.03 && span(pallet, 1)[1] < 0.5, 'low, on the floor');
+  assert.ok(span(pallet, 0)[1] - span(pallet, 0)[0] > 0.8 || span(pallet, 2)[1] - span(pallet, 2)[0] > 0.8);
+  const shelves = built(room => furnish(room, 'wallShelves', { wide: 1.4, deep: 0.26, high: 0.75, seed: 2 })).all;
+  assert.ok(Math.abs(span(shelves, 0)[1] - span(shelves, 0)[0] - 1.4) < 0.15);
+  assert.ok(span(shelves, 1)[1] - span(shelves, 1)[0] < 1);
+  const door = built(room => furnish(room, 'looseDoor', { wide: 0.9, high: 2, seed: 2 })).all;
+  assert.ok(door.length > 0);
+});
+
+test('shutters that are shut close the whole window, with less of its light in the room', () => {
+  const wall = shutters =>
+      built(R => kit.wallRun(R, [3, -2.5], [3, 2.5], 3, [{ at: 2.5, w: 1.2, h: 1.3, sill: 0.9, fill: kit.glazed({ shutters }) }])),
+    shut = wall('shut'),
+    open = wall(true),
+    // how many points of the woodwork stand before the opening itself
+    before = ({ points }) => points.wood.filter(([, y, z]) => Math.abs(z) < 0.5 && y > 1 && y < 2.1).length;
+  assert.ok(before(shut) > before(open));
+});

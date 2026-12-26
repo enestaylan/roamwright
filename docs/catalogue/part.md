@@ -655,6 +655,22 @@ const levels = { high: { trees: 75, shadowEvery: 2 }, ultra: { trees: 400, shado
 assert.deepEqual(levelFaults({ levels, fuller: { trees: 'more', shadowEvery: 'less' }, automatic: ['low', 'medium', 'high'] }), []);
 ```
 
+## A city that burns below, and its light on every wall and roof
+
+`createFarFires` of `rendering/light/far-fires.js`. The glow of a few great fires on everything within sight of them: a quarter that burns under a castle, a line of beacons, a ship alight in a harbour. Each fire adds its light to what a material gives off, turned toward it and falling off with distance. It throws no shadow and takes no light of the budget, so it is for fires that stand above what they light, and reach a town rather than a room.
+
+```js
+import * as THREE from 'three';
+import { createFarFires } from 'roamwright/rendering/light/far-fires.js';
+
+const fires = createFarFires({ count: 3 });
+const walls = fires.light(new THREE.MeshStandardMaterial({ color: 0x8a8378 }));
+fires.set(0, { x: 40, y: 9, z: -20, power: 8 });
+fires.flicker(1.5); // each frame, by the clock
+```
+
+**Gives back:** `light` lets them light a material, whatever else patches it, and gives it back; `set` lights the fire i at `{ x, y, z, power }`, with `pace` its two beats in radians a second and `phase`; `flicker` moves them all on to the clock t, seconds.
+
 ## A city's or a fort's wall with a sloping face, in bays and courses; a platform or a hill raised by hand, its sides sloping
 
 `batteredWall` of `geometry/towns/battered-parts.js`. A wall whose outer face leans back as it goes up: the curtain of a city or a fort, a terrace, the foot of a tower. Its face is laid in courses of their own colors, between ribs of stone that part it into bays, so that its stains break at the joints and it does not look like one slab. And a platform whose four sides slope: the revetments a palace stands on, a hill raised by hand. Worker-safe.
@@ -3705,6 +3721,22 @@ rent.update(13, 0.5); // half torn open
 
 **Gives back:** `update` sets it to a moment; `open` (0 shut, 1 whole) lets it tear open or heal. **Ends:** `dispose()`.
 
+## A temple or a guildhall set beside its street, and the ground of a town's plan that no house may take
+
+`plotOnStreet` of `math/plane/plots.js`. The plots of a town's plan: a building set beside its street and turned to it, the ground each one keeps free of houses, and the ground a town gained when a stretch of its wall was moved. Plain arithmetic with no state, so that a world's data hold the few measures and take the rest from here. A plan's points are `[u, v]`, u east and v north; a building's `rot` turns it from facing south.
+
+```js
+import { groundGained, plotGround, plotOnStreet } from 'roamwright/math/plane/plots.js';
+
+const street = [[0, 0], [40, 60]];
+const shrine = { id: 'shrine', ...plotOnStreet(street, { along: 30, side: 'left', back: 14 }), w: 12, d: 16, garden: [-30, 20, 14, 10] };
+const kept = plotGround([shrine]); // its own ground, paved, and its garden's
+const outline = [[0, 0], [90, 0], [90, 80], [0, 80]];
+const strips = groundGained({ outline, earlier: [[90, 0], [70, 30], [90, 80]] }); // what the wall took in there
+```
+
+**Gives back:** `u`, `v`, `rot`.
+
 ## A temple, a palace or a great hall: walls with bands, pillars, steps before the door, a roof of solid stone
 
 `wallMass` of `geometry/towns/stonework-parts.js`. The stonework of a great building: a mass of wall with its bands, the four walls of a house one can walk into, a drum with its bands, a pillar, a flight of steps before a door, a wall round a yard with its piers, a solid wedge for a roof of slabs. Single stones, laid or fallen, are in block-parts.js. They are few large shapes, for palaces, temples and halls that are seen from all over a town, and stand among the house's own parts (house-parts.js) in one recipe. Each stands upright on its joint, its front to +z, and is built into a house's site (`houseKit.site`). Worker-safe.
@@ -6219,6 +6251,21 @@ const sheet = { x0: -1000, z0: -1000, size: 2000 },
   beyond = landEdgeMesh(grid, new THREE.MeshStandardMaterial({ vertexColors: true }));
 ```
 
+## The depth of a sea or a flood before a coast of my own, for the water's material
+
+`waterDepthMap` of `rendering/water/depth-map.js`. The map a water's material reads its bed from, out of the depth channel of a sheet (`raisedWaterDepth`, or a baked land's own), and where that map lies: for a sea before a coast of its own, a flood, a lake raised by a dam.
+
+```js
+import { raisedWaterDepth } from 'roamwright/geometry/land/land-sheet.js';
+import { waterDepthMap } from 'roamwright/rendering/water/depth-map.js';
+
+const grid = { x0: -60, z0: 0, cols: 61, rows: 41, step: 2 };
+const bytes = raisedWaterDepth({ ...grid, level: 0.5, ground: (x, z) => 2 - z / 10, sea: true });
+const { depth, rect } = waterDepthMap(bytes, grid); // the uniforms uDepth and uDepthR of a water's material
+```
+
+**Gives back:** The texture, the offset and scale that take a place of the world into it, and the corner its first texel begins at.
+
 ## The dried dead in a net, on a gallows or along a desert road, seen from some way off
 
 `layDriedBody` of `geometry/props/dried-body.js`. A body dried to old leather in a few rags, hung by the neck or lying across what caught it: the dead of a gallows, a net or a desert, seen from some metres away. Dozens of them go into one mesh. One that is come near to is a figure of the engine's own people (docs/make-a-new-people.md).
@@ -6556,7 +6603,7 @@ faceSculpt(headFn(HEAD_PRESETS.skull), net); // its points, their normals and it
 
 ## The outline of a mesa, a cliff's edge or a shore that wanders, or a fan of scree, from a few points
 
-`wanderedRing` of `math/plane/drawn-edges.js`. Lines and rings of a map given the wander of real ones, from a few points and a seed: a shore, a cliff's rim, the outline of a mesa with its buttresses and bays; what fell from them, fanned out below; and a line cut into even steps. Plain arithmetic with no state, so that a world's data may hold the few points and take the rest from here, the same in a page, a worker and Node.
+`wanderedRing` of `math/plane/drawn-edges.js`. Lines and rings of a map given the wander of real ones, from a few points and a seed: a shore, a cliff's rim, the outline of a mesa with its buttresses and bays; what fell from them, fanned out below; and a line cut into even steps or an oval into slices. Plain arithmetic with no state, so that a world's data may hold the few points and take the rest from here, the same in a page, a worker and Node.
 
 ```js
 import { fannedSpots, steppedLine, wanderedLine, wanderedRing } from 'roamwright/math/plane/drawn-edges.js';
@@ -7159,6 +7206,26 @@ const surface = createIrrigatedFieldSurface({ cities: 2, worldSeed: 7 });
 ```
 
 **Gives back:** `pars`: the declarations and helpers the fields need in the fragment shader's head; `fields`: the fields under a pixel, for the ground's `map_fragment`, which expects `landUv`, `slopes` (the slope map's texel), `spanX` and `spanY` (the ground the pixel spans to its right and upward, taken outside every branch), `cityAt`, the detail samples `d2` and `d3`, `fleck` and `grit`, and `gTH`; `water`: for once the normal and roughness are set, the sky in a canal's still water; `uniforms(frames, { windDrift, sky, grid, rainfed })`: the uniform values the cities' frames fill, `grid` whether the land lays fields of its own (fieldsAt's `grid`), `rainfed` whether its fields go unwatered (a grass headland where a canal would run, no basin about a tree).
+
+## Waves that break on the beach of a small bay, and run up its sand
+
+`createBeachSurf` of `rendering/water/beach-surf.js`. The beaches of a bay whose shore is a formula: the swash runs up the sand and drains back over wet, glossy sand with a lace of foam at its front and a tide line at its highest reach, and the swell breaks into white water over the last metres of the shoals, in time with the swash. For a place of its own whose ground is one mesh; a whole land's sea has its surf in its water (`sea-shaders.js`).
+
+```js
+import * as THREE from 'three';
+import { createBeachSurf } from 'roamwright/rendering/water/beach-surf.js';
+
+const surf = createBeachSurf({
+  coast: x => 40 + 6 * Math.sin(x / 30), // the shore's z at x: the sea lies beyond it
+  groundAt: (x, z) => (40 - z) * 0.08,
+  uniforms: { uTime: { value: 0 }, uNight: { value: 0 } },
+});
+const sand = surf.sand(new THREE.MeshStandardMaterial({ vertexColors: true })); // its mesh carries `aBeach`, from surf.beachAt
+const bay = new THREE.Group();
+surf.breakers(bay, [[-200, -20], [20, 200]]); // none before the quay between them
+```
+
+**Gives back:** `beachAt` is how much of the shore a point so many metres inland is, for the ground's `aBeach`; `sand` lays the swash into the ground's standard material, before anything else patches it; `breakers(parent, [[from, to], ...], dress)` lays the white water along those stretches of the shore, its material handed to `dress` first.
 
 ## What grows on each square of a wide farmland, in a byte or two
 
