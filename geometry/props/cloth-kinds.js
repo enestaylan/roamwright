@@ -132,7 +132,11 @@ export const CLOTH = {
   noose: { title: 'Rope with a loop at its end', recipe: { rope: { part: hangingRope, end: 'loop' } } },
   shroud: { title: 'Body in its shroud', recipe: { body: { part: boundCloth } } },
   bundle: { title: 'Bundle tied at its neck', recipe: { cloth: { part: boundCloth, shape: 'bundle', long: 0.75 } } },
-  packedBedroll: { title: 'Bedroll in its straps', recipe: { cloth: { part: boundCloth, shape: 'roll', long: 0.62, cloth: 0x6a5a48 } } },
+  packedBedroll: {
+    title: 'Bedroll in its straps',
+    usual: { long: 0.62, cloth: 0x6a5a48 },
+    recipe: { cloth: { part: boundCloth, shape: 'roll' } },
+  },
   coveredGoods: {
     title: 'Goods under a tarpaulin',
     usual: { wide: 1.6, deep: 1.1 },

@@ -1,7 +1,8 @@
 /**
  * WebGL context-loss recovery controller: steps down quality for one visit when a visible page
  * drops its GPU context, preserves manual Settings choices, ignores background-tab or pagehide
- * losses, caps consecutive renewals per session, and reloads or renews the page in place.
+ * losses, caps consecutive renewals per session, and reloads or renews the page in place. A page that is not shown
+ * is renewed only when it is shown again: renewed unseen, it would take from the page that is looked at.
  * Worker-safe: canvas and browser host enter via parameters.
  * @module
  */
@@ -74,6 +75,12 @@ export function watchContextLost({
     leaving = true;
   };
 
+  // One lost unseen is no sign of a card too weak, so it is not counted.
+  function renewUnseen() {
+    if (!isInWorld()) (onReload ?? (() => host.location?.reload?.()))();
+    else onRenew();
+  }
+
   function renew() {
     let renews = 0;
     try {
@@ -111,8 +118,18 @@ export function watchContextLost({
       if (!hasManualChoice()) keepFit(next);
       if (next !== quality) keepTooMuch(quality);
     }
-    host.setTimeout(renew, restoreWaitMs);
+    if (unseen) whenShown(renewUnseen);
+    else host.setTimeout(renew, restoreWaitMs);
   };
+
+  function whenShown(then) {
+    const look = () => {
+      if (doc.hidden) return;
+      doc.removeEventListener('visibilitychange', look);
+      then();
+    };
+    doc.addEventListener('visibilitychange', look);
+  }
 
   win?.addEventListener?.('pagehide', onPageHide);
   canvas?.addEventListener?.('webglcontextlost', onLost);

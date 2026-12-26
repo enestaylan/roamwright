@@ -109,7 +109,7 @@ export {
 export { MESA_CAP, MESA_CLIFF, buildMesaCap, buildMesaCliff } from './strata-mesa.js';
 export { drowning } from './earth-drowning.js';
 export { fileRowDecks } from './earth-decks.js';
-export { EARTH_FORM, bankRows, earthRowArrays, layEarthRows, layPosedRows, rampRows, ridgeRows } from './earth-forms.js';
+export { EARTH_FORM, apronRows, bankRows, earthRowArrays, layEarthRows, layPosedRows, rampRows, ridgeRows } from './earth-forms.js';
 export { KNOLL, KNOLL_PROFILE, knollRings, layKnoll } from './knoll.js';
 export { GROUND_PATCH_DEFAULTS, GROUND_PATCH_KINDS, createGroundPatchData, drapeGroundPatch, scatterPatchBits } from './ground-drape.js';
 export { planStreamBanks } from './stream-banks.js';
@@ -130,6 +130,7 @@ export { MOUNTAIN_COVER, createMountainCover } from './mountain-cover.js';
 export { gradeTrailCells, gradedTrailHeight } from './trail-grade.js';
 export { WORN_TRAIL, wornTrailLine, wornTrailWidth } from './worn-trail.js';
 export { carvedOutcrop } from './carved-outcrop.js';
+export { columnBlock, columnDrum } from './column-drums.js';
 export { CAP_NUMBERS, columnRock, joinRocks, jointedEnds } from './column-rock.js';
 export { FOOT_SCREE, footScree } from './foot-scree.js';
 export { STONE_NUMBERS, brokenRock, brokenSize, restStones } from '../stones/broken-rock.js';

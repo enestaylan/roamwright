@@ -81,10 +81,17 @@ What is larger than a house has its own parts beside the house's: `stonework-par
 - `fallen-roof.js`: a roof that has come down into the house, its boards hanging from the plates that still stand;
 - `refuse-parts.js`: a heap of rubbish in an alley: boards, broken crates, rags, sherds and peelings on muck;
 - `rough-parts.js`: what nobody clears up: tipped spoil, a cart's wheel, a flagged path, a street's cobbles, a burial mound, a dead limb or a root;
+- `slope-parts.js`: the ways up a hill: a stair with landings at its corners and its parapet, and a path cut into the slope between two low walls;
+- `arbour-parts.js`: a pergola over a walk, with what climbs on it;
+- `burned-parts.js`: what a fire leaves standing: a broken corner of two walls, and charred rafters with the last of the roof on them;
+- `bridge-landings.js`: how a long bridge (`arcade-bridge.js`) comes down to its banks, and the decks that carry a visitor over it;
 - `basin-parts.js`: a pool with its kerb and its tiles, which says where its water lies;
 - `market-parts.js`: a board on trestles and the odds and ends on it;
 - `arcade-parts.js`: a course on arches, with water in it or dry;
 - `cliff-parts.js`: a town cut into rock: the hill's rock walls, and the galleries on their face;
+- `causeway-parts.js`: a raised way of slabs on piers, its crowns and hollows eased (`slabWay`), and a gate of two leaning piers under a lintel (`leaningGate`);
+- `log-parts.js`: walls of logs or driftwood (`logWalls`) and a walk of branches (`branchWalk`);
+- `timber-jetty.js`: a jetty on piles, sound or broken off (`timberJetty`);
 - `boardwalk-parts.js`: a walk of boards on piles along a bank or round a pond;
 - `terrace-parts.js`: a balustrade round a terrace, urns, a stone bench, a garden basin with its fountain;
 - `belfry-parts.js`: a bell under its beam, a hatch over the head of a stair;
@@ -162,6 +169,8 @@ Far away a part is told `detail: 2`, and says its blocks itself: `into.far.add('
 
 In [`createWorld`](make-a-world.md) a row names the house as its `form`, and what moves of it turns in the world's wind. A house kit of your own builds houses that stand still. One made with `movingApart: true` leaves what moves out of its houses, and `createHouseMovers` (`rendering/towns/house-movers.js`) draws it. All the sails of one shape are one draw for each material, however many mills there are. `examples/small-world-mill.js` is the mill above, in the street of the small world.
 
+A leaf that a script opens, in a film or for one who may come in, is a group of your own on the joint of its hinge, and `createCalledDoor` (`motion/rooms/called-door.js`) swings it: `const door = createCalledDoor({ width: 2 }, angle => (hinge.rotation.y = angle))`, then `door.open()` on the cue, `door.open(0)` to let it fall to, and `door.tick(seconds)` each frame.
+
 ## Inside a room
 
 `raiseInRoom` (`geometry/towns/room-houses.js`) stands the same kinds in a room (`startRoom`), written into the room's own surfaces: a partition, a gallery, built-in woodwork. What stops a walker comes from its parts; `shades` names the boxes that keep the room's baked light from what is behind them.
@@ -195,4 +204,14 @@ const kit = houses.kitNew();
 const into = houses.site(kit, { x: 4, z: 2, rot: 0.3, seed: 5 });
 boxWall(into, { wide: 6, deep: 4, high: 3, storeys: 1, wall: 0xb9ae98 }); // no roof on it yet
 wallDoor(into, { color: 0x3f6fae }); // and a blue door
+```
+
+A roof that is stood upon, or seen from close by, is laid tile by tile with `tiledSlope` (`geometry/towns/tiled-slope.js`), a hole through it where you say:
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { tiledSlope } from 'roamwright/geometry/towns/tiled-slope.js';
+
+const roof = new GeometryBuilder();
+tiledSlope(roof, { wide: 9, long: 4.6, pitch: 0.54, hole: { x: 1, up: 2.6, wide: 2, long: 1.6 } }); // its eaves at the origin, falling to the front
 ```

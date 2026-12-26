@@ -1,6 +1,6 @@
 /**
  * What the sick and the hurt are carried on: two poles with the bars that hold them apart, and somebody who lies under a blanket, seen by the
- * shape of it: for a stretcher, a hospital's cots, a camp asleep.
+ * shape of it: for a stretcher, a hospital's cots, a camp asleep. Risen at one end and drawn together there, the poles are a travois.
  *
  * ```js
  * import { GeometryBuilder } from 'roamwright';
@@ -36,41 +36,46 @@ export const carryingPoles = definePart(
     thick: [0.044, 0.01, 0.3, 'm'],
     handles: [0.32, 0, 2, 'm'], // how much of each end is left for the hands
     up: [0.075, 0, 2, 'm'], // how high the poles' middle is
+    rises: [0, 0, 4, 'm'], // how much higher their ends to +z are than those that drag on the ground: a travois
+    narrows: [1, 0, 3, 'times'], // and how far apart they are there, beside the other end
     wood: [0x6b5137],
     cord: [0x8a7650], // the bars are lashed on with; false for none
   },
   (into, own) => {
-    const { long, apart, thick, handles, up, cord, detail, seed } = own,
+    const { long, apart, thick, handles, up, rises, narrows, cord, detail, seed } = own,
       chance = mulberry32(seed),
       wood = C(own.wood),
       inner = long / 2 - handles,
+      highAt = z => up + rises * (z / long + 0.5),
+      halfAt = z => (apart / 2) * (1 + (narrows - 1) * (z / long + 0.5)),
       wander = () => (chance() - 0.5) * thick * 0.5;
     within(into, 'wood', own, builder => {
       const sides = detail ? 5 : 8;
       for (const side of [-1, 1]) {
-        const at = z => [(side * apart) / 2 + wander(), up + wander(), z];
+        const at = z => [side * halfAt(z) + wander(), highAt(z) + wander(), z];
         limb(builder, [at(-long / 2), at(-long / 6), at(long / 6), at(long / 2)], { thick, tip: 0.85, sides, chance }, wood);
       }
       for (const end of [-1, 1]) {
-        const z = end * inner;
-        limb(builder, [[-apart / 2 - thick, up - thick * 0.8, z], [apart / 2 + thick, up - thick * 0.8, z]], { thick: thick * 0.8, tip: 0.9, sides, chance }, wood); // prettier-ignore
+        const z = end * inner,
+          half = halfAt(z),
+          y = highAt(z);
+        limb(builder, [[-half - thick, y - thick * 0.8, z], [half + thick, y - thick * 0.8, z]], { thick: thick * 0.8, tip: 0.9, sides, chance }, wood); // prettier-ignore
         if (cord !== false && !detail)
           for (const side of [-1, 1])
             for (const lean of [-1, 1]) {
-              const [x, r] = [(side * apart) / 2, thick * 0.72];
+              const [x, r] = [side * half, thick * 0.72];
               bentRod(
                 builder,
-                [[x + lean * r, up + r * 0.4, z - r], [x, up + r, z], [x - lean * r, up + r * 0.4, z + r], [x, up - r * 2.1, z]], // prettier-ignore
+                [[x + lean * r, y + r * 0.4, z - r], [x, y + r, z], [x - lean * r, y + r * 0.4, z + r], [x, y - r * 2.1, z]], // prettier-ignore
                 { thick: thick * 0.22, sides: 4, closed: true, twist: 0.3 },
                 C(cord),
               );
             }
       }
     });
-    return {
-      slung: standAt(own, [0, up, 0], apart, inner * 2),
-      ends: [-1, 1].map(end => standAt(own, [0, up, (end * long) / 2], apart)),
-    };
+    const slung = standAt(own, [0, highAt(0), 0], halfAt(0) * 2, inner * 2);
+    if (rises) slung.at.multiply(new Matrix4().makeRotationX(-Math.atan2(rises, long)));
+    return { slung, ends: [-1, 1].map(end => standAt(own, [0, highAt((end * long) / 2), (end * long) / 2], halfAt((end * long) / 2) * 2)) };
   },
 );
 

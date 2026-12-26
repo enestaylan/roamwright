@@ -13,7 +13,6 @@ import { LEAF_CARD_TILES } from './leaf-atlas.js';
 import { leafCardCode, writeLeafCard } from './leaf-cards.js';
 import { C } from '../builder/primitives.js';
 import { rootFlare, skinLimb } from './tree-wood.js';
-export { fallenPalmFrond } from './plant-palm-frond.js';
 
 const GOLDEN = 2.39996,
   FROND = LEAF_CARD_TILES.frond;

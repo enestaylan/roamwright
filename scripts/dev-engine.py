@@ -112,18 +112,18 @@ def main():
         stamp.unlink(missing_ok=True)
         pack = ("npm", "pack", "--ignore-scripts", "--json")
         if asks_for(source / "package.json") == asks_for(installed_pkg):
-            (packed,) = json.loads(run(*pack, "--dry-run", cwd=source))
-            files = {file["path"] for file in packed["files"]}
+            files = set(json.loads(run("node", Path(__file__).with_name("packed-files.mjs"), source, cwd=source)))
             wrote = f"{lay_over(source, files, installed_pkg.parent)} of its {len(files)} files are new"
         else:
             (packed,) = json.loads(run(*pack, "--pack-destination", scratch, cwd=source))
             install = "npm install --include=dev --no-save --package-lock=false --ignore-scripts --no-audit --no-fund".split()
             subprocess.run([*install, scratch / packed["filename"]], cwd=ROOT, check=True)
             wrote = "installed"
+        version = json.loads((source / "package.json").read_text())["version"]
         if fingerprint:
             stamp.write_text(fingerprint + "\n")
         revision = run("git", "rev-parse", "--short", "HEAD", cwd=source) if (source / ".git").exists() else ""
-        print(f"Using {packed['id']} from {selection} {revision}: {wrote}")
+        print(f"Using roamwright@{version} from {selection} {revision}: {wrote}")
 
 
 if __name__ == "__main__":

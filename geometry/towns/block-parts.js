@@ -236,6 +236,7 @@ export const rubbleHeap = placedPart(
     core: [0, 0, 1], // how much of its breadth one low mass fills, with the others on it; 0 for none
     blocks: [0, 0, 1], // the share of them that are squared
     rise: [0, 0, 60, 'm'], // how high the mound is that they lie on, 0 for none
+    even: [false], // all over the oblong and as thick at its edge as in its middle, as sherds on a flat roof or chips on a floor
     bed: [null], // its color; null, the stones'; false where something else draws the mound and these only lie on it
     bedStuff: [null], // the kit's builder it goes into; null, the stones'
     stone: [null],
@@ -271,7 +272,8 @@ export const rubbleHeap = placedPart(
       if (core) into[own.stuff].add(rock, stone, TRS(0, -0.29, 0, wide * core, wide * core * 0.39, deep * core, chance() * 6));
       for (let i = 0; i < count; i++) {
         const angle = chance() * Math.PI * 2,
-          off = chance(),
+          off = own.even ? 1 : chance(),
+          [x, z] = own.even ? [chance() - 0.5, chance() - 0.5] : [(Math.sin(angle) * off) / 2, (Math.cos(angle) * off) / 2],
           across = size * (0.35 + 0.65 * chance()),
           squared = blocks > 0 && chance() < blocks,
           up = swell(off) - own.sunk,
@@ -280,16 +282,7 @@ export const rubbleHeap = placedPart(
         into[own.stuff].add(
           squared ? into.shapes.box : rock,
           color,
-          TRS(
-            (Math.sin(angle) * off * wide) / 2,
-            up,
-            (Math.cos(angle) * off * deep) / 2,
-            across,
-            tall,
-            across * (0.6 + 0.5 * chance()),
-            angle,
-            squared ? (chance() - 0.5) * 0.8 : 0,
-          ),
+          TRS(x * wide, up, z * deep, across, tall, across * (0.6 + 0.5 * chance()), angle, squared ? (chance() - 0.5) * 0.8 : 0),
         );
       }
     });
