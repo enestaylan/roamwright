@@ -16,7 +16,7 @@ export const rendererOf = (onDraw = () => {}) => {
       getPixelRatio: () => 1,
       getClearAlpha: () => 1,
       getClearColor: to => to,
-      compile: () => new Set(),
+      compile: scene => (scene.traverse(() => {}), new Set()), // it goes through what it is given, as three's does
       compileAsync: async scene => scene,
       render: onDraw,
       coordinateSystem: THREE.WebGLCoordinateSystem,

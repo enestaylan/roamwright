@@ -13,6 +13,7 @@ import test, { afterEach, beforeEach } from 'node:test';
 import * as THREE from 'three';
 import * as engine from '../index.js';
 import { fakePage } from '../tools/fake-page.mjs';
+import { todayJobs } from '../geometry/people/crowd-today-jobs.js';
 import { GB } from '../geometry/builder/builder.js';
 import { startRoom } from '../geometry/rooms/room-frame.js';
 import { createKitFrame } from '../geometry/towns/house-kit-frame.js';
@@ -38,6 +39,7 @@ const nobody = () => new Proxy(() => {}, { get: (_, name) => (name === 'then' ||
 // What a page around an example has. Each is made anew for every example.
 const groundAt = () => 0,
   roads = [{ line: [[-50, 0], [50, 0]] }]; // prettier-ignore
+const todays = todayJobs();
 const AROUND = {
   canvas: () => document.querySelector('canvas'),
   panel: () => document.body,
@@ -116,7 +118,12 @@ const AROUND = {
   env: () => ({ ...skyOf().env, fog: new THREE.Color(), ambIntensity: 0.5 }),
   sites: () => [],
   cuts: () => [],
-  pool: () => ({ pooled: () => false, run: async () => [{ data: new Uint8Array(2), width: 1, height: 1 }] }),
+  // workers that do their jobs at once, where the page is
+  pool: () => ({
+    pooled: () => false,
+    poolSize: () => 0,
+    run: async (job, input) => (todays[job] ? todays[job](input) : [{ data: new Uint8Array(2), width: 1, height: 1 }]),
+  }),
   self: () => ({ addEventListener() {}, postMessage() {} }),
   state: () => ({ quality: 'high' }),
   store: () => ({ keptChoice: () => null, keptFit: () => null, keptOnce: () => null, keptScale: () => null }),
