@@ -73,6 +73,7 @@
     "scripts/format.sh",
     "scripts/lint.sh",
     "scripts/unjudged.mjs",
+    "scripts/tool-once.mjs",
     "scripts/check-app.sh",
     "scripts/run-tests.mjs",
     "scripts/files-at-once.mjs",
