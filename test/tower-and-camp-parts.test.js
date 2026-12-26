@@ -16,6 +16,7 @@ import { createRemains } from '../geometry/props/remains.js';
 import { TRAVOIS, buildTravois, buildTravoisStraps } from '../geometry/props/travois.js';
 import { KIT_KEYS } from '../geometry/towns/house-kit-frame.js';
 import { createHouseKit } from '../geometry/towns/house-kit.js';
+import { windowRows } from '../geometry/towns/front-parts.js';
 import { flagFloor } from '../geometry/towns/masonry-parts.js';
 import { cartWheel } from '../geometry/towns/rough-parts.js';
 import { SLAB_HEADS, standingSlab } from '../geometry/towns/slab-parts.js';
@@ -216,4 +217,21 @@ test('a vane spans what it is told, and its staff ends where it turns', () => {
     assert.ok(Math.abs(right - left - span) < span * 0.03, `${right - left} for ${span}`);
   }
   drawnBy(metal => assert.equal(clampedStaff({ metal }, { high: 2 }).tip.at.elements[13], 2));
+});
+
+test('a pointed window fills the height it is told, as a round and a square one do, and stands under its own head', () => {
+  const headOf = arched =>
+      corners(into => windowRows(into, { columns: [0], sills: [1], wide: 1, high: 4, arched, coarse: true, empty: true })),
+    [square, round, pointed] = [false, true, 'pointed'].map(headOf);
+  // each ring stands a frame's breadth round its opening
+  for (const made of [square, round, pointed]) assert.ok(Math.abs(reach(made, 1)[1] - 5.1) < 0.12, `${reach(made, 1)[1]}`);
+  const widthAt = (points, share) => {
+    const [least, most] = [4 + share, 5.3];
+    let wide = 0;
+    for (let i = 0; i < points.length; i += 3)
+      if (points[i + 1] > least && points[i + 1] < most) wide = Math.max(wide, Math.abs(points[i]));
+    return wide;
+  };
+  assert.ok(widthAt(pointed, 0.8) < widthAt(square, 0.8), 'a lancet narrows to its point');
+  assert.notDeepEqual(pointed, round);
 });
