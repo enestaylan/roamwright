@@ -23,7 +23,7 @@
  * @need a spiders' lair, or someone wrapped in web
  * @module
  */
-import { BufferAttribute, BufferGeometry, Mesh, PlaneGeometry } from 'three';
+import { BufferAttribute, BufferGeometry, DoubleSide, Mesh, MeshLambertMaterial, PlaneGeometry } from 'three';
 import { TAU, clamp, lerp, sstep } from '../../math/numbers/scalar.js';
 
 // Threads as ribbons a few millimetres wide, two triangles to a stretch: `count` stretches, all to be laid with `layStretch`.
@@ -154,9 +154,11 @@ export function overLying(outline, hangs = 0.12) {
  * @param {number} [web.long=2.04] - Metres it covers, along.
  * @param {number} [web.count=620] - How many strands.
  * @param {import('three').Material} web.material - The strands', drawn from both sides.
- * @param {import('three').Material | null} [web.skin=null] - The finer stuff's under them, whose opacity the caller moves; without it there is none.
+ * @param {{ color: number, opacity: number } | null} [web.skin=null] - The finer stuff's under them, lit as cloth is: its colour, sRGB, and how much of it there is
+ *   once it is all grown; without it there is none.
  * @param {() => number} web.random - Numbers from 0 to 1.
- * @returns {{ mesh: Mesh, update: (share: number) => void }} The web, and what shows so much of it, 0 to 1.
+ * @returns {{ mesh: Mesh, update: (share: number, grown?: number) => void }} The web, and what shows so much of its strands, 0 to 1, and of its skin (`grown`, as
+ *   much as of the strands if not said).
  */
 export function createWebOver({ over, long = 2.04, count = 620, material, skin = null, random }) {
   const parts = 4,
@@ -180,12 +182,19 @@ export function createWebOver({ over, long = 2.04, count = 620, material, skin =
     }
   }
   mesh.frustumCulled = false;
+  let film = null;
   if (skin) {
-    const film = new PlaneGeometry(long + 0.04, 2, 30, 14),
-      { position } = film.attributes;
+    film = new MeshLambertMaterial({ color: skin.color, transparent: true, depthWrite: false, side: DoubleSide });
+    const sheet = new PlaneGeometry(long + 0.04, 2, 30, 14),
+      { position } = sheet.attributes;
     for (let i = 0; i < position.count; i++) position.setXYZ(i, ...over(position.getX(i), position.getY(i)));
-    film.computeVertexNormals();
-    mesh.add(new Mesh(film, skin));
+    sheet.computeVertexNormals();
+    mesh.add(new Mesh(sheet, film));
   }
-  return { mesh, update: share => geometry.setDrawRange(0, Math.floor(count * share) * parts * 6) };
+  function update(share, grown = share) {
+    geometry.setDrawRange(0, Math.floor(count * share) * parts * 6);
+    if (film) film.opacity = skin.opacity * grown;
+  }
+  update(1);
+  return { mesh, update };
 }

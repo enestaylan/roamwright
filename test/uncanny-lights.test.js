@@ -65,12 +65,13 @@ test('silk comes down to its own lengths, and a web spreads over what it covers'
   assert.ok(lowest() >= 1 && lowest() < 1.5);
 
   const over = (u, v) => [u, 0.5 - 0.4 * Math.abs(v), v * 0.4],
-    web = createWebOver({ over, count: 50, material, skin: material, random: mulberry32(2) }),
+    web = createWebOver({ over, count: 50, material, skin: { color: 0xffffff, opacity: 0.4 }, random: mulberry32(2) }),
     { min, max } = new THREE.Box3().setFromObject(web.mesh);
   assert.ok(max.y <= 0.51 && min.y >= 0.09 && max.x < 1.1);
   web.update(0);
   assert.equal(web.mesh.geometry.drawRange.count, 0);
-  web.update(1);
+  web.update(1, 0.5);
+  assert.equal(web.mesh.children[0].material.opacity, 0.2, 'its skin is half grown');
   assert.equal(web.mesh.geometry.drawRange.count, web.mesh.geometry.index.count);
 });
 
