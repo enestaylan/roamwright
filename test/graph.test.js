@@ -447,8 +447,10 @@ test('no two modules put their stylesheet under one id, which would leave the se
   const folder = new URL('../runtime/', import.meta.url);
   const holders = new Map();
   for (const file of readdirSync(folder, { recursive: true }).filter(name => name.endsWith('.js'))) {
-    const ids = readFileSync(new URL(file, folder), 'utf8').matchAll(/getElementById\('([\w-]*style)'\)|addPageStyle\([\w.]+, '([\w-]+)'/g);
-    for (const [, looked, added] of ids) holders.set(looked ?? added, new Set(holders.get(looked ?? added)).add(file));
+    const code = readFileSync(new URL(file, folder), 'utf8').replace(/^ *\/\*\*[^]*?\*\//gm, ''); // the examples in the docs add none
+    // whoever adds the same sheet under its id shares it; another sheet under that id would be left out
+    const ids = code.matchAll(/getElementById\('([\w-]*style)'\)|addPageStyle\([\w.]+, '([\w-]+)', (\w+)/g);
+    for (const [, looked, added, sheet = file] of ids) holders.set(looked ?? added, new Set(holders.get(looked ?? added)).add(sheet));
   }
   assert.ok(holders.has('rw-wiki-style') && holders.has('kg-style'), 'both ways of adding one are read');
   for (const [id, files] of holders) assert.equal(files.size, 1, `${id}: ${[...files].join(', ')}`);
