@@ -1,7 +1,18 @@
 /**
  * Bones by the heap: a mound of ash and bone, one that still glows, and charred bones strewn over the ground.
  *
+ * ```js
+ * import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
+ * import { createUnitShapes } from 'roamwright/geometry/builder/primitives.js';
+ * import { ashBoneMound } from 'roamwright/geometry/props/bone-heaps.js';
+ * import { mulberry32 } from 'roamwright/math/numbers/random.js';
+ *
+ * const builder = new GeometryBuilder();
+ * ashBoneMound(builder, createUnitShapes(), mulberry32(4), { x: 0, z: 0, radius: 2, heightAt: () => 0 }); // metres
+ * ```
+ *
  * @level part
+ * @need a heap of bones and ash
  * @module
  */
 

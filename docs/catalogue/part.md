@@ -870,6 +870,21 @@ drawStrokes(1.5); // the hull, and half of the mast
 
 **Gives back:** Seen from both sides, unlit; it hides nothing behind it and casts no shadow.
 
+## A face alone, for a mask or a relief
+
+`faceSculpt` of `geometry/people/face-grid.js`. The grid a head is sculpted on: rows by height and columns by angle round from the front, crowded where a face needs them (the lids, the nose, the lips). Behind the face only some of the rows go on, joined to the rest without a gap.
+
+```js
+import { faceSculpt } from 'roamwright/geometry/people/face-grid.js';
+import { FACE_COARSE } from 'roamwright/geometry/people/figure-face-grids.js';
+import { HEAD_PRESETS } from 'roamwright/geometry/people/head-presets.js';
+import { headFn } from 'roamwright/geometry/people/head-shape.js';
+
+const { P, N, idx } = faceSculpt(headFn(HEAD_PRESETS.man, false), FACE_COARSE); // positions, normals and triangles
+```
+
+**Gives back:** Positions, normals, channels and triangles.
+
 ## A face, in any skin and of any cast
 
 `face` of `geometry/people/face-part.js`. A face by itself, with the skull and the neck it goes on into: the one sculpted head everybody in the engine has, in any skin, of any age, build and cast. The seed makes it somebody's, and a few words of its traits a whole people's. Its eyes and its hair are parts of their own (eye-part.js, hair-part.js), which stand on its joints; head-part.js puts all of them together.
@@ -1332,6 +1347,20 @@ import { wheel } from 'roamwright/geometry/vehicles/cart-wheel.js';
 const yard = new GeometryBuilder();
 const { ends } = tub(yard, { long: 1.9, wide: 1.2 });
 for (const fits of ends) wheel(yard, { at: fits.at, fits, spokes: 0 });
+```
+
+## A heap of bones and ash
+
+`ashBoneMound` of `geometry/props/bone-heaps.js`. Bones by the heap: a mound of ash and bone, one that still glows, and charred bones strewn over the ground.
+
+```js
+import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
+import { createUnitShapes } from 'roamwright/geometry/builder/primitives.js';
+import { ashBoneMound } from 'roamwright/geometry/props/bone-heaps.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+
+const builder = new GeometryBuilder();
+ashBoneMound(builder, createUnitShapes(), mulberry32(4), { x: 0, z: 0, radius: 2, heightAt: () => 0 }); // metres
 ```
 
 ## A heap of rubbish in an alley, behind a kitchen or under a window
@@ -1880,6 +1909,19 @@ const seat = wallSeat(wall, { x: 0, z: 0, nx: 0, nz: -1 }, { wide: 4, low: 5, hi
 ```
 
 **Gives back:** How many metres in from the foot the rock begins at the nearest and the farthest, measured at the stone's middle where it bends, and the radians it is turned by. None, where some of it has no wall behind it.
+
+## A place along a canal, and which way it runs there
+
+`canalSampleAt` of `geometry/towns/canal-line.js`. A canal as a line through a town: a place along it, and the strip a town plan keeps free for it.
+
+```js
+import { canalSampleAt } from 'roamwright/geometry/towns/canal-line.js';
+
+const canal = [[0, 0], [60, 0], [90, 40]], // prettier-ignore
+  { u, v, ang } = canalSampleAt(canal, 70); // 70 m from its beginning
+```
+
+**Gives back:** `u`, `v`, `du`, `dv`, `nu`, `nv`, `ang`, `s`.
 
 ## A place on a beast's body where it holds a thing or carries a rider
 
@@ -3837,6 +3879,20 @@ function frame(seconds) {
   snow.position.x = (snow.position.x + seconds * 7) % 20;
 }
 ```
+
+## Somebody who stands or paces about a camp
+
+`inCamp` of `geometry/towns/camp-primitives.js`. Low-level encampment geometry primitives: local camp transforms, open-ground clearance, footprint strips, look routing, pitched tent grids, wagon lines, and fortified earthen ramparts with stakes. Worker-safe (no Three.js imports).
+
+```js
+import { campWalker, inCamp } from 'roamwright/geometry/towns/camp-primitives.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+
+const [x, z] = inCamp({ x: 40, z: -20, turn: 0.4 }, 6, -2), // 6 m to the camp's right and 2 m back from its middle
+  sentry = campWalker(mulberry32(3), x, z, { dx: 12, pace: 0.8 });
+```
+
+**Shown by:** [camps-longhouse.js](../../examples/camps-longhouse.js), [camps-shelters.js](../../examples/camps-shelters.js).
 
 ## Something seen through mist or magic, half there
 

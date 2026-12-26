@@ -22,11 +22,20 @@ export const DIAGONAL = Math.SQRT2;
  * @param {ArrayLike<number>} land.share How much of a flank each point is, 0 to 1.
  * @param {ArrayLike<number>} land.low The lowest ground near each, metres.
  * @param {ArrayLike<number>} land.mask How far each may be changed, 0 to 1.
- * @param {typeof import('./carved-flanks.js').CARVED_FLANKS.scree} scree How far up the rock reaches and how steep it lies.
- * @param {{ spacing: number, origin: number[], noise: Function }} grid How the grid lies: metres between two points, where the first is.
+ * @param {typeof import('./carved-flanks.js').CARVED_FLANKS.scree} scree How the rock lies, as `CARVED_FLANKS` tells it.
+ * @param {number} scree.reach The share of the face's height it reaches up.
+ * @param {number} scree.most The most it does so, metres.
+ * @param {number} scree.lies How steep it lies, metres up for each across.
+ * @param {number[]} scree.fans The same three of the low fans before it: their height as a share of the scree's, the most in metres, and their slope.
+ * @param {object} grid How the grid lies.
+ * @param {number} grid.spacing Metres between two points.
+ * @param {number[]} grid.origin `[x, z]` of the first, metres.
+ * @param {Function} grid.noise Smooth noise of a place, 0 to 1.
  */
-export function layScree({ heights, width, points, share, low, mask }, { reach, most, lies, fans }, { spacing, origin, noise }) {
-  const [part, highest, gentle] = fans,
+export function layScree({ heights, width, points, share, low, mask }, scree, grid) {
+  const { reach, most, lies, fans } = scree,
+    { spacing, origin, noise } = grid,
+    [part, highest, gentle] = fans,
     heap = new Float32Array(heights.length).fill(-Infinity),
     fan = heap.slice();
   for (const k of points) {

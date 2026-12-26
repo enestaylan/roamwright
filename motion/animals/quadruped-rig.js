@@ -1,7 +1,19 @@
 /**
  * The skeleton a hound and a horse share: its bones by number, a rig made of them, bound to a skin, and where each bone rests.
  *
+ * ```js
+ * import * as THREE from 'three';
+ * import { BONE, QUADRUPED_BONES, rememberBoneRest, restoreBoneRest } from 'roamwright/motion/animals/quadruped-rig.js';
+ *
+ * const bones = Array.from({ length: QUADRUPED_BONES }, () => new THREE.Bone()), // a beast's own are its rig's `bones`
+ *   jaw = bones[BONE.jaw];
+ * rememberBoneRest(jaw);
+ * jaw.position.y -= 0.02; // metres
+ * restoreBoneRest(jaw); // back to where it was
+ * ```
+ *
  * @level matter
+ * @need a bone of a beast by its name, to hang something on or to move
  * @module
  */
 

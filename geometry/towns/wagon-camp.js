@@ -1,7 +1,20 @@
 /**
  * Where the beasts and the wagons of a camp stand: horses along a picket line, and wagons drawn up as a fort or a park.
  *
+ * ```js
+ * import { buildPicketLine } from 'roamwright/geometry/towns/wagon-camp.js';
+ * import { mulberry32 } from 'roamwright/math/numbers/random.js';
+ *
+ * const shelters = [],
+ *   sentries = await buildPicketLine({
+ *     zone: { x: 0, z: 0, width: 200, depth: 40 }, // metres
+ *     random: mulberry32(6),
+ *     onShelter: (x, z, yaw, look) => shelters.push({ x, z, yaw, look }),
+ *   });
+ * ```
+ *
  * @level place
+ * @need a picket line before a camp
  * @module
  */
 

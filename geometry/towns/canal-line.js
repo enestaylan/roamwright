@@ -1,7 +1,15 @@
 /**
  * A canal as a line through a town: a place along it, and the strip a town plan keeps free for it.
  *
+ * ```js
+ * import { canalSampleAt } from 'roamwright/geometry/towns/canal-line.js';
+ *
+ * const canal = [[0, 0], [60, 0], [90, 40]], // prettier-ignore
+ *   { u, v, ang } = canalSampleAt(canal, 70); // 70 m from its beginning
+ * ```
+ *
  * @level part
+ * @need a place along a canal, and which way it runs there
  * @module
  */
 

@@ -38,6 +38,8 @@ export const placeOf = at => (at ? ORIGIN.setFromMatrixPosition(at).toArray() : 
 /**
  * A joint at a place of the shape, its way out turned up from the nose by `up` radians.
  *
+ * @param {number[]} at `[x, y, z]`: metres to its left, up and to its nose.
+ * @param {object} [size] `up`, and the sizes the joint is given.
  * @returns {object} The joint, with its place `at` and the sizes it was given.
  */
 export const jointOf = ([x, y, z], { up = 0, ...size }) => ({
