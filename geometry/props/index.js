@@ -5,31 +5,6 @@ export { TOOLS } from './tool-kinds.js';
 export { bladeKind } from './blade-kind.js';
 export { buildSheath, buildTool, lyingFlat, toolOf } from './build-tool.js';
 export { STONE_BIT, hookedKind, stoneAxeKind, sweptKind, warHammerKind, woundGrip } from './weapon-kinds.js';
-export {
-  WATERSKIN_SIZE,
-  buildBlanketDecoy,
-  buildBoneWhistle,
-  buildBreachingCharge,
-  buildCarriedChild,
-  buildClayBomb,
-  buildClayBrick,
-  buildConchShell,
-  buildEel,
-  buildFestivalMask,
-  buildFoldedCloth,
-  buildFuseCoil,
-  buildFuseCord,
-  buildGlassVial,
-  buildGoblet,
-  GOBLET_HELD,
-  buildHideBundle,
-  buildMunitionsCrate,
-  buildOpenBook,
-  buildPlainStone,
-  buildSeveredHead,
-  buildTravelPack,
-  buildWaterskin,
-} from './scene-props.js';
 export { createStageProps } from './stage-props.js';
 export { MINE_PROPS_DEFAULTS, createMineProps } from './prop-mine.js';
 export { STOOK, createStook } from './prop-stook.js';

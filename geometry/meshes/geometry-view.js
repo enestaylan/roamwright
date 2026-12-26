@@ -221,7 +221,7 @@ function attributeStore(attribute) {
 
 /**
  * Has a mesh keep its own copy of its corners after its first draw, which a mesh of a builder else lets go: for what is cut to
- * pieces later (rendering/props/breaking-thing.js). Call it before the mesh is first drawn.
+ * pieces later (rendering/props/breaking-thing.js), or set on other ground (rendering/land/things-on-ground.js). Call it before the mesh is first drawn.
  *
  * @param {THREE.Mesh} mesh
  * @returns {THREE.Mesh} The same mesh.

@@ -84,13 +84,13 @@ const DEFAULT_VERBS = Object.freeze({
   rideTag: 'ride',
   fall: 'fall', // [t, 'fall', who, start, { to, outcome, ... }]
   act: 'act',
-  handReach: { give: 1.3, take: 1.3, punch: 2.6, stay: 1.2 },
+  handReach: { give: 1.3, take: 1.3, punch: 2.6, shieldDrive: 1.65, leftPalm: 1.55, stay: 1.2 },
   prop: 'prop',
   propHand: 'hand',
   propMove: 'to',
   propLay: 'lay',
   propHide: 'hide',
-  propDrop: ['hide', 'lay', 'throw', 'to', 'show'],
+  propDrop: ['hide', 'lay', 'throw', 'roll', 'to', 'show'],
   strike: ['attack', 'spring', 'duel'],
   // [t, 'burst', kind, where, count, size, speed]
   burst: 'burst',
@@ -125,6 +125,7 @@ function parseSceneLintArgs(argv) {
  * @param {object} event Scene definition (`{ id, dur, cast, steps, cam, camOn, narration }`).
  * @param {object} [options]
  * @param {(id: string, cast: object) => boolean} [options.isOnFoot] Returns true when the cast member is on foot (default: always true).
+ * @param {(id: string) => boolean} [options.takesRoom] False for one that others may stand in the midst of, as a cloud of butterflies (default: always true).
  * @param {(id: string) => string | undefined} [options.actorKind] Returns a non-human creature kind if applicable (default: undefined).
  * @param {(id: string, cast: object) => Iterable<string>} [options.actorActions] Act names the actor can play; omitted disables act-name checks.
  * @param {(id: string, cast: object) => Iterable<string>} [options.actorPoses] Pose names the actor can hold; omitted, or null for
@@ -140,6 +141,7 @@ function lintScene(
   event,
   {
     isOnFoot = () => true,
+    takesRoom = () => true,
     actorKind = () => undefined,
     actorActions,
     actorPoses,
@@ -279,7 +281,8 @@ function lintScene(
       if (!carried && shown[who] !== false && Number.isFinite(far)) {
         const walking = walkingNow(who);
         const kind = actorKind(who);
-        if (walking && s[5] < cfg.shiftTime && far > cfg.shiftFar)
+        // the short end of a walk they are on already is no slide
+        if (walking && s[5] < cfg.shiftTime && far > cfg.shiftFar && !(Math.abs(t - busy[who]) < 0.05 && pace <= cfg.run))
           say('SLIDE', t, `${who} is moved ${far.toFixed(1)} m in ${s[5]} s: too short a time to walk it`);
         else if (walking && pace > cfg.sprint) say('FAST', t, `${who} is sent ${far.toFixed(1)} m in ${s[5]} s (${pace.toFixed(1)} m/s)`);
         else if (walking && pace > cfg.run) say('RUN', t, `${who} runs ${far.toFixed(1)} m in ${s[5]} s (${pace.toFixed(1)} m/s)`);
@@ -325,9 +328,10 @@ function lintScene(
         say('CHARGE', t, `${who} strikes at ${s[3]} from ${far.toFixed(1)} m: ${runIn.toFixed(1)} s of running in first`);
     }
     // Those who have come to rest stand clear of each other.
-    if (known && (verb === v.move[0] || verb === v.place)) {
+    if (known && (verb === v.move[0] || verb === v.place) && takesRoom(who)) {
       for (const other in at) {
-        if (other === who || shown[other] === false || shown[who] === false || coupled.has(who) || coupled.has(other)) continue;
+        if (other === who || !takesRoom(other) || shown[other] === false || shown[who] === false || coupled.has(who) || coupled.has(other))
+          continue;
         if (flatPoses.has(pose[other]) || flatPoses.has(pose[who])) continue;
         if ((busy[other] ?? 0) > t + (verb === v.move[0] ? s[5] : 0)) continue;
         if (apart(who, other) < cfg.standApart) say('OVERLAP', t, `${who} comes to stand ${apart(who, other).toFixed(2)} m from ${other}`);
@@ -636,6 +640,7 @@ function lintMarkers(scenes, { markerOf = defaultMarkerOf, limits = {}, only = [
  * @param {boolean} [options.errorsOnly=false] When true, keep only findings in `errors`.
  * @param {Set<string>} [options.errors=DEFAULT_ERRORS] Finding kinds that fail the check.
  * @param {(id: string, cast: object) => boolean} [options.isOnFoot] Passed through to `lintScene`.
+ * @param {(id: string) => boolean} [options.takesRoom] Passed through to `lintScene`.
  * @param {(id: string) => string | undefined} [options.actorKind] Passed through to `lintScene`.
  * @param {(id: string, cast: object) => Iterable<string>} [options.actorActions] Passed through to `lintScene`.
  * @param {(id: string, cast: object) => Iterable<string>} [options.actorPoses] Passed through to `lintScene`.
@@ -658,6 +663,7 @@ function lintCatalog(
     errorsOnly = false,
     errors = DEFAULT_ERRORS,
     isOnFoot,
+    takesRoom,
     actorKind,
     actorActions,
     actorPoses,
@@ -682,6 +688,7 @@ function lintCatalog(
     found: [
       ...lintScene(event, {
         isOnFoot,
+        takesRoom,
         actorKind,
         actorActions,
         actorPoses,

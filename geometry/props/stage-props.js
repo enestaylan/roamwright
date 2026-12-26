@@ -28,6 +28,12 @@ import { buildGroup } from './thing-group.js';
 // Builds a prop's shapes into a group: a function writes into builders, rows are stood as things and tools, with what shines by itself and what is of
 // clear glass apart.
 function shaped(group, build, { material, glow, clear, shadow, houses }) {
+  if (build.isBufferGeometry) {
+    const mesh = new THREE.Mesh(build, material());
+    mesh.castShadow = mesh.receiveShadow = shadow;
+    group.add(mesh);
+    return;
+  }
   const builder = new GB(),
     flame = glow ? new GB() : builder,
     glass = clear ? new GB() : builder,
@@ -36,8 +42,13 @@ function shaped(group, build, { material, glow, clear, shadow, houses }) {
   else buildGroup(stuffs, build, { houses });
   if (glow && flame.count) flame.mesh(glow(), group, false);
   if (builder.count) builder.mesh(material(), group, shadow);
-  if (clear && glass.count)
-    glass.mesh(new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: clear, depthWrite: false }), group, false);
+  if (clear && glass.count) {
+    const pane =
+      typeof clear === 'function'
+        ? clear()
+        : new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: clear, depthWrite: false });
+    glass.mesh(pane, group, false);
+  }
 }
 
 /**
@@ -81,26 +92,33 @@ export function hingedLeaves({ leaf, apart, up = 0 }) {
  * @param {() => THREE.Material} [options.glow] What is drawn with that shines by itself in a prop told as rows: a lantern's panes, a flame. Without it they
  * take the light as the rest does.
  * @param {{ buildInto: Function }} [options.houses] The world's house kit (`createHouseKit`), for rows that name a kind of house: a leaning wall, a roof.
- * @param {number} [options.clear] How much of the light clear glass stops, 0 to 1. Without it glass is drawn as the rest is.
+ * @param {number | (() => THREE.Material)} [options.clear] How much of the light clear glass stops, 0 to 1, or what it is drawn with: `createShinyMaterial('glass',
+ * { opacity: 0.86 })` catches the light. Without it glass is drawn as the rest is.
  * @param {(again: () => void) => void} [options.onEnd] Told of each prop that changes, with what starts it over: call `again`
  * when a scene ends, so that the next one finds the prop as new. Without it a prop runs on.
  * @param {boolean} [options.shadow=true] Whether solid props cast a shadow.
  * @param {boolean} [options.atOnce=true] Whether a prop that changes is set as at 0 seconds straight away and at each new start,
  * rather than first when it is ticked.
- * @returns {{ solid: Function, since: Function, shed: Function }}
+ * @param {(name: string, run: () => void) => void} [options.onCue] Has `run` called when a scene gives the cue of that name, for `sinceCue`.
+ * @returns {{ solid: Function, since: Function, shed: Function, moving: Function, sinceCue: Function }}
  *
  * `solid(name, build, meta)`: a maker of a prop in one piece.
  *
  * `since(group, step)`: a prop that changes with the seconds it has been shown.
  *
  * `shed(name, light)`: a maker of a light with no body.
+ *
+ * `moving(name, make, how)`: a maker of a prop that has an `update` of its own.
+ *
+ * `sinceCue(name)`: how long ago a scene cued something.
  */
-export function createStageProps({ material, glow, clear, houses, onEnd = () => {}, shadow = true, atOnce = true }) {
+export function createStageProps({ material, glow, clear, houses, onEnd = () => {}, onCue = () => {}, shadow = true, atOnce = true }) {
   /**
    * A prop drawn in one piece.
    * @param {string} name What it is, for whoever inspects the scene.
-   * @param {object[] | ((builder: GB, stuffs: Object<string, GB>) => void)} build Its things and tools as rows (`buildGroup`), or what adds its shapes to a
-   *   builder; in metres about the place it is held or stands. Give `stuffs` to the makers of things where a part of one shines or is of clear glass.
+   * @param {object[] | THREE.BufferGeometry | ((builder: GB, stuffs: Object<string, GB>) => void)} build Its things and tools as rows (`buildGroup`), or what adds its shapes to a
+   *   builder; in metres about the place it is held or stands. Give `stuffs` to the makers of things where a part of one shines or is of clear glass. A
+   *   geometry made already, by a worker, is shared by all that are made of it.
    * @param {object} [meta] What goes into its `userData`, such as `grip`, the radius a hand closes on.
    * @returns {() => THREE.Group} Makes one.
    */
@@ -150,5 +168,44 @@ export function createStageProps({ material, glow, clear, houses, onEnd = () => 
     };
   }
 
-  return { solid, since, shed };
+  /**
+   * A prop made of something that has an `update` of its own: fire, loose cloth, pages that turn, a patch of light.
+   * @param {string} name What it is, for whoever inspects the scene.
+   * @param {() => { group?: THREE.Object3D, mesh?: THREE.Object3D, update?: (seconds: number, dt: number) => void, light?: object }} make Makes it, and
+   *   says what light it sheds.
+   * @param {object} [how] What it is told besides; the rest goes into its `userData`, as `solid`'s `meta` does.
+   * @param {number} [how.turn=0] How far it is turned in the prop, radians.
+   * @param {() => THREE.Object3D} [how.with] Makes what stands still beside it.
+   * @param {boolean} [how.steps=false] Whether its `update` is told only the seconds since it was last called, as `createHeldFlames`' is.
+   * @returns {() => THREE.Group} Makes one.
+   */
+  function moving(name, make, { turn = 0, with: still, steps = false, ...meta } = {}) {
+    return () => {
+      const { group, mesh, update, light } = make(),
+        prop = new THREE.Group();
+      prop.add(...[group, mesh, still?.()].filter(Boolean));
+      prop.children[0].rotation.y = turn;
+      prop.name = name;
+      Object.assign(prop.userData, meta, light && { light });
+      return update ? since(prop, steps ? (_, dt) => update(dt) : update) : prop;
+    };
+  }
+
+  /**
+   * The seconds since something was cued: a thread cut, a door told to open.
+   * @param {string} name As the cue names it (`onCue`).
+   * @returns {(dt: number) => number} Asked each frame, with that frame's seconds: under 0 before the cue, and again once the scene has ended.
+   */
+  function sinceCue(name) {
+    let gone = -1;
+    onCue(name, () => {
+      gone = 0;
+    });
+    onEnd(() => {
+      gone = -1;
+    });
+    return dt => (gone < 0 ? gone : (gone += dt));
+  }
+
+  return { solid, since, shed, moving, sinceCue };
 }

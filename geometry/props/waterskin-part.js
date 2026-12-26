@@ -1,6 +1,6 @@
 /**
  * A skin for water or wine, lying where it was put down: the hide of a small beast sewn along its sides, a neck of horn with its stopper, and the
- * cord it is carried by. The one a figure holds upright in its hand is `buildWaterskin` in `geometry/props/scene-props.js`.
+ * cord it is carried by. The one a figure holds upright in its hand is the thing `heldWaterskin`.
  *
  * ```js
  * import { GeometryBuilder } from 'roamwright';

@@ -245,6 +245,15 @@ test('an easel holds a board on its ledge, and stands on three feet', () => {
   assert.ok(whole.max.y > 1.5);
 });
 
+test('an open book has gilt on its pages and metal on its corners only where they are told', () => {
+  const [plain, gilded, bound] = [{}, { gilt: 0xb58b41 }, { corners: 0x91784a }].map(told =>
+    made(into => buildThing(into, 'openBook', told)),
+  );
+  assert.ok(gilded.triangles > plain.triangles && bound.triangles > plain.triangles);
+  near(gilded.size.y, plain.size.y, 1e-6);
+  assert.ok(bound.size.x > plain.size.x && bound.size.z > plain.size.z, 'the corners reach round the cover');
+});
+
 test('a grip has the rings it is told', () => {
   const [plain, ringed] = [0, 4].map(bands => made(into => hilt(into, { bands })));
   assert.ok(ringed.triangles > plain.triangles);

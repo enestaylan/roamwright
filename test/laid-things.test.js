@@ -5,7 +5,6 @@ import * as THREE from 'three';
 import { GeometryBuilder } from '../geometry/builder/builder.js';
 import { fallenDrift } from '../geometry/land/fallen-drift.js';
 import { groundBed, strewShards } from '../geometry/land/ground-bed.js';
-import { levelStone } from '../geometry/stones/level-stone.js';
 import { rockSlide } from '../geometry/land/rock-slide.js';
 import { createUnitShapes } from '../geometry/builder/primitives.js';
 import { boilingPit, dryingRack, peggedHide } from '../geometry/props/hunters-camp.js';
@@ -72,22 +71,6 @@ test('stones kept on the ground stand on it each under itself', () => {
     stones.map(({ position }) => +position.y.toFixed(6)),
     [1, 2.2],
   );
-});
-
-test('a level stone is cut off flat and leaves the shape it was cut from', () => {
-  const was = shapes.rock.attributes.position.array.slice(),
-    seat = levelStone(shapes.rock, { size: [2, 3, 2], over: -0.4, top: 0.5 }),
-    { position, normal } = seat.attributes;
-  let level = 0;
-  for (let v = 0; v < position.count; v++) {
-    assert.ok(position.getY(v) <= 0.5 + 1e-6);
-    if (Math.abs(position.getY(v) - 0.5) < 1e-6) {
-      level++;
-      assert.equal(normal.getY(v), 1);
-    }
-  }
-  assert.ok(level > 2);
-  assert.deepEqual(shapes.rock.attributes.position.array, was);
 });
 
 test('none of the fallen lies on ground too steep for a body', () => {

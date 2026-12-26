@@ -7,6 +7,7 @@ export {
   HERD_RUN_CUE_KINDS,
   HERD_RUN_DEFAULTS,
   HERD_RUN_KIND,
+  herdNearest,
   herdRunAt,
   herdRunState,
   herdRunStill,

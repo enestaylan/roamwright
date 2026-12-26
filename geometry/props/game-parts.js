@@ -17,7 +17,8 @@
 import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU } from '../../math/numbers/scalar.js';
 import { definePart } from '../builder/assemble.js';
-import { C, TRS } from '../builder/primitives.js';
+import { C, TRS, plainUnitShapes } from '../builder/primitives.js';
+import { sampleSurface } from '../shapes/sampled-surface.js';
 import { joinersBench, standAt, within } from './craft.js';
 import { writeShared } from './shared-corners.js';
 import { flatPiece } from './timber.js';
@@ -253,3 +254,41 @@ export const cardSpill = definePart(
     return { thick: standAt(own, [0, heaped + thick * 5, 0], reach * 0.3) };
   },
 );
+
+/** A knucklebone, thrown as a die: a waisted bone with a knob at each corner, lying along x, its foot at the joint. */
+export const knucklebone = definePart('knucklebone', { long: [0.061, 0.005, 1, 'm'], bone: [0xb3a686], pits: [0x5a4c38] }, (into, own) => {
+  const { long, bone, pits, detail, seed } = own,
+    chance = mulberry32(seed),
+    unit = long / 0.061,
+    high = 0.0155 * unit,
+    ivory = C(bone, 0.06, chance),
+    [round, along] = [[18, 14], [12, 8], [8, 5]][detail], // prettier-ignore
+    // its half breadth and half height from end to end: broad at the knobs, drawn in at the waist
+    form = share => [0.0125 + 0.005 * Math.abs(2 * share - 1) ** 1.6, 0.0105 + 0.0045 * Math.abs(2 * share - 1) ** 1.8];
+  within(into, 'clay', own, builder => {
+    sampleSurface(
+      builder,
+      round,
+      along,
+      (u, v) => {
+        const angle = u * TAU,
+          x = (0.5 - 0.5 * Math.cos(v * Math.PI)) * 2 - 1,
+          [half, tall] = form((x + 1) / 2),
+          shut = Math.sqrt(Math.max(0, 1 - Math.abs(x) ** 7)),
+          // two knobs at either end, a groove between them above and below
+          groove = 1 - 0.3 * Math.abs(x) ** 1.5 * Math.exp(-((Math.sin(angle) / 0.35) ** 2)),
+          [across, up] = [Math.sin(angle), Math.cos(angle)];
+        return [
+          x * 0.0305 * unit,
+          high + Math.sign(up) * Math.abs(up) ** 0.75 * tall * groove * shut * unit,
+          -Math.sign(across) * Math.abs(across) ** 0.8 * half * shut * unit,
+        ];
+      },
+      (u, v) => ivory.map(value => value * (0.9 + 0.1 * Math.sin(u * 30) * Math.sin(v * 17))),
+      { blend: true },
+    );
+    if (detail < 2)
+        for (const side of [-1, 1]) builder.add(plainUnitShapes().sph, C(pits), TRS(side * 0.0135 * unit, high * 1.72, 0, 0.007 * unit, 0.0035 * unit, 0.007 * unit)); // prettier-ignore
+  });
+  return {};
+});
