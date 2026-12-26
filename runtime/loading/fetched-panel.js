@@ -36,8 +36,9 @@ export const FETCHED_PANEL_WORDS = Object.freeze({
  * @param {() => Promise<Part>} options.fetch Fetches what stands in it and makes it. One that failed is fetched again at the next opening.
  * @param {() => Part | null} [options.here] Gives it where it came by another way, as one made ahead in an idle moment.
  * @param {(part: Part) => void} [options.draw] Draws it, each time the panel opens.
- * @param {{ show: (step: number, steps: number, text: string, options: { over: boolean }) => void, hide: () => void, hideOver: () => void }}
- *   options.bar The page's loading bar (`createLoadingBar`).
+ * @param {{ show: (step: number, steps: number, text: string, options: { over: boolean }) => void, hide: () => void, hideOver: () => void,
+ *   handOn: () => void, hideHanded: () => void }} options.bar The page's loading bar (`createLoadingBar`). What the part waits for as it
+ *   is first drawn goes on in the same count.
  * @param {Partial<typeof FETCHED_PANEL_WORDS>} [options.words]
  * @param {(kind: 'error', text: string) => void} [options.log] The page's log.
  * @param {(act: () => void) => void} [options.nextFrame]
@@ -56,7 +57,8 @@ export function createFetchedPanel({
 }) {
   const say = { ...FETCHED_PANEL_WORDS, ...words };
   let line = null,
-    isDrawn = false;
+    isDrawn = false,
+    isHandedOn = false;
   function tell(text) {
     line?.remove();
     line = text ? pageElement(frame.body.ownerDocument, 'p', { className: 'pf-note', textContent: text }) : null;
@@ -68,9 +70,12 @@ export function createFetchedPanel({
     onWait(isWaiting) {
       tell(isWaiting ? say.waiting : '');
       if (isWaiting) bar.show(1, say.drawing ? 2 : 1, say.loading, { over: true });
+      else if ((isHandedOn = frame.isOpen())) bar.handOn();
       else bar.hide();
     },
     onFail(error) {
+      isHandedOn = false;
+      bar.hide();
       tell(say.failed);
       log('error', `${say.loading}: it could not be fetched: ${error.message}`);
     },
@@ -84,11 +89,18 @@ export function createFetchedPanel({
     isDrawn = true;
     draw(made);
   }
+  // The bar goes once the part is drawn, unless the part has taken it over for a wait of its own.
+  const use = ask =>
+    part.use(made => {
+      ask(made);
+      if (isHandedOn) bar.hideHanded();
+      isHandedOn = false;
+    });
   return {
     get isHere() {
       return part.isHere;
     },
-    open: () => part.use(drawIt),
-    use: part.use,
+    open: () => use(drawIt),
+    use,
   };
 }
