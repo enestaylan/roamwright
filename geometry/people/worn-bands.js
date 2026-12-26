@@ -26,6 +26,7 @@ const ROUND = 20, // corners round an arm,
   FINGER_ROUND = 14, // and round a finger
   REACH = 0.03, // how far to both sides of a band a limb's direction is taken from, metres
   NEAR = 0.008, // and the points it lies on, at least
+  BETWEEN = 6, // into so many parts each edge of a mesh is cut to measure it
   SMOOTHED = 2, // how often each corner is evened with its neighbours, so that a fold makes no dent in metal
   // the section of a band: how far from its middle, as a share of half its width, and how far out, as a share of its thickness
   SECTION = [
@@ -41,7 +42,13 @@ const ROUND = 20, // corners round an arm,
  * @typedef {{ at: number[], bones: number[], down: number }} LimbPoint Where it is, the bones it follows (bone, share, bone, share …), how far down the limb it lies.
  */
 
-const middleOf = points => [0, 1, 2].map(k => points.reduce((sum, { at }) => sum + at[k], 0) / points.length);
+// The middle of all they reach to: their mean would lie where a mesh has most points.
+const middleOf = points =>
+  [0, 1, 2].map(k => {
+    let [low, high] = [Infinity, -Infinity];
+    for (const { at } of points) [low, high] = [Math.min(low, at[k]), Math.max(high, at[k])];
+    return (low + high) / 2;
+  });
 
 /**
  * Builds one.
@@ -99,7 +106,7 @@ export function bandRound(into, points, { down, wide, thick = 0.003, colour, sid
   for (let ring = 0; ring + 1 < SECTION.length; ring++)
     for (let i = 0; i < sides; i++) {
       const [a, b] = [ring * sides + i, ring * sides + ((i + 1) % sides)];
-      index.push(a, a + sides, b, b, a + sides, b + sides);
+      index.push(a, b, a + sides, b, b + sides, a + sides);
     }
   into.triangles(first, index);
   into.tv = before;
@@ -132,12 +139,38 @@ function cornersOf(points, middle, [aside, ahead], sides) {
   });
 }
 
+/** The points of a surface on one arm near its bands, and what lies between them along its triangles: a sleeve's few points are not all of its folds. */
+function armPoints({ at, base, index, bones }, side, fem, { heights, width }) {
+  const near = width + 2 * REACH,
+    own = Array.from({ length: at.length / 3 }, (_, i) => {
+      const [x, y] = [base[i * 3], base[i * 3 + 1]];
+      if (x * side <= 0 || armShare(x, y, fem) <= 0.5) return null;
+      const down = downArm(x, y, fem);
+      if (!heights.some(height => Math.abs(down + height) < near)) return null;
+      return { at: [at[i * 3], at[i * 3 + 1], at[i * 3 + 2]], bones: bones?.[i] ?? shares(x, y, fem, true), down };
+    }),
+    found = own.filter(Boolean);
+  for (let corner = 0; corner < index.length; corner++) {
+    const [a, b] = [own[index[corner]], own[index[corner % 3 === 2 ? corner - 2 : corner + 1]]];
+    if (!a || !b) continue;
+    for (let step = 1; step < BETWEEN; step++) {
+      const t = step / BETWEEN;
+      found.push({
+        at: a.at.map((v, k) => v + (b.at[k] - v) * t),
+        bones: t < 0.5 ? a.bones : b.bones,
+        down: a.down + (b.down - a.down) * t,
+      });
+    }
+  }
+  return found;
+}
+
 /**
  * The bands a look has round its arms (`armBands`), on a person's own skin and the clothes over it.
  *
  * @param {object} fig The figure being made.
- * @param {Array<{ at: ArrayLike<number>, base: ArrayLike<number> }>} surfaces The skin, and each piece of clothing as it lies on them, with where each point is on the
- *   sculpted body.
+ * @param {Array<{ at: ArrayLike<number>, base: ArrayLike<number>, index: ArrayLike<number>, bones?: number[][] }>} surfaces The skin, and each piece of clothing as it is drawn (`drawnCloth`), with where
+ *   each point is on the sculpted body, and what it follows if that is not the body's own there.
  * @param {0 | 1} fem Which body that is.
  */
 export function addArmBands(fig, surfaces, fem) {
@@ -148,13 +181,7 @@ export function addArmBands(fig, surfaces, fem) {
   ]) {
     const told = look.armBands?.[hand];
     if (!told) continue;
-    const points = [];
-    for (const { at, base } of surfaces)
-      for (let i = 0; i < at.length; i += 3) {
-        const [x, y] = [base[i], base[i + 1]];
-        if (x * side > 0 && armShare(x, y, fem) > 0.5)
-          points.push({ at: [at[i], at[i + 1], at[i + 2]], bones: shares(x, y, fem, true), down: downArm(x, y, fem) });
-      }
+    const points = surfaces.flatMap(surface => armPoints(surface, side, fem, told));
     for (const height of told.heights) bandRound(body, points, { down: -height, wide: told.width, colour: told.colour });
   }
 }

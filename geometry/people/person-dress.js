@@ -12,6 +12,7 @@ import { proportionsOf } from './body-proportions.js';
 import { handSizeOf } from './figure-limbs.js';
 import { TO_GROUND, dress } from './dressing.js';
 import { headSizeOf, neckOf } from './head-traits.js';
+import { drawnCloth } from './garment-finish.js';
 import { garmentOf } from './garment-kinds.js';
 import { createWearer } from './garment-sew.js';
 import { dressedNear, outfitOf } from './outfit.js';
@@ -103,7 +104,11 @@ function dressPerson(fig, build) {
     wearer,
     outfit,
     // what lies on the arms, for whatever goes round them (worn-bands.js)
-    sleeves: look.armBands ? pieces.filter(({ goes }) => goes !== 'cloak').map(({ made }) => made) : [],
+    sleeves: look.armBands
+      ? pieces
+          .filter(({ goes, finish }) => goes !== 'cloak' && finish.kept.length)
+          .map(({ made, finish }) => drawnCloth(made, build, finish))
+      : [],
     covered,
     beneath,
     trunk,

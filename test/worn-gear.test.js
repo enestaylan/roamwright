@@ -111,6 +111,37 @@ test('a person with a face of their own has the bands and rings of their look to
   assert.equal(more({ fingerRings: { left: { 1: silver }, right: { 0: silver, 3: silver } } }), 168);
 });
 
+test('a band lies on the sleeve as it is drawn and faces out', () => {
+  const { buildBody } = createFigureBuilder(),
+    band = { heights: [-0.35, -0.5, -0.6], width: 0.01, colour: { color: 0xcecabd, of: 'plate' } };
+  for (const garb of ['robe', 'leather', 'armor']) {
+    const look = { person: {}, garb, skin: 0xb98f6e, fem: 1 },
+      three = (values, i) => Array.from(values.slice(i * 3, i * 3 + 3)),
+      all = ({ position }) => Array.from({ length: position.length / 3 }, (_, i) => three(position, i)),
+      bare = all(buildBody(look, 3, 0).parts),
+      drawn = new Set(bare.map(String)),
+      { position, normal, index } = buildBody({ ...look, armBands: { left: band, right: band } }, 3, 0).parts,
+      banded = all({ position }).map(at => !drawn.has(String(at))),
+      arm = bare.filter(([x, y]) => Math.abs(x) > 0.08 && y < 1.3 && y > 0.6);
+    let checked = 0;
+    for (let t = 0; t < index.length; t += 3) {
+      const corners = [0, 1, 2].map(k => index[t + k]);
+      if (!corners.every(i => banded[i])) continue;
+      const [a, b, c] = corners.map(i => three(position, i)),
+        [u, v] = [b.map((value, k) => value - a[k]), c.map((value, k) => value - a[k])],
+        facing = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]],
+        told = three(normal, corners[0]);
+      assert.ok(facing.reduce((sum, value, k) => sum + value * told[k], 0) >= -1e-9, `${garb}: a side of a band faces in`);
+      assert.ok(
+        Math.min(...arm.map(p => Math.hypot(...p.map((value, k) => value - a[k])))) < 0.04,
+        `${garb}: a band beside the arm, at ${a}`,
+      );
+      checked++;
+    }
+    assert.equal(checked, 720);
+  }
+});
+
 test('rare gear is fetched with the first who wears it, once, and asked for again after a failure', async () => {
   let asked = 0;
   const built = [],
