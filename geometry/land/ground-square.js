@@ -6,13 +6,11 @@
  * @module
  */
 import * as THREE from 'three';
-import { GROUND_GRAIN_METRES, groundSquareArrays, shadeGroundPoints } from './ground-square-arrays.js';
+import { shadeGroundPoints } from './ground-square-arrays.js';
 import { createFarTerrain } from './far-terrain.js';
 import { createShoreOutland } from './shore-outland.js';
 import { terrainExtension } from './terrain-extension.js';
 import { sstep } from '../../math/numbers/scalar.js';
-
-export { GROUND_GRAIN_METRES, groundSquareArrays, shadeGroundPoints };
 
 /** How much is done between two breaths of the async forms. */
 export const GROUND_SQUARE_SLICES = Object.freeze({

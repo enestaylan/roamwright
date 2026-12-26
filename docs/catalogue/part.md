@@ -376,7 +376,7 @@ openMaster({ ann: { p: [-1, 0], face: [1, 0] }, bob: { p: [1, 0], face: [-1, 0] 
 
 ```js
 import { incisedColumnArrays } from 'roamwright/geometry/towns/incised-column.js';
-import { geometryOf } from 'roamwright/geometry/builder/builder.js';
+import { geometryOf } from 'roamwright/geometry/meshes/geometry-view.js';
 const post = geometryOf(incisedColumnArrays({ height: 3.4, grooves: 3, seed: 7 }));
 ```
 
@@ -1499,7 +1499,7 @@ shrouds(pole, { at: flagstaff.head.at, fits: flagstaff.head });
 import * as THREE from 'three';
 import { creaturePart } from 'roamwright/geometry/animals/creature-cut.js';
 import { creatureMaterial } from 'roamwright/rendering/animals/creature-material.js';
-import { geometryOf } from 'roamwright/geometry/builder/builder.js';
+import { geometryOf } from 'roamwright/geometry/meshes/geometry-view.js';
 
 const head = new THREE.Mesh(geometryOf(creaturePart('wyvern', 'head')), creatureMaterial(true)); // true: a bare hide
 ```
@@ -3014,7 +3014,9 @@ plates(into, { at: skin.at, fits: skin, front: 0.45, rear: 0.6 });
 `poseMoreArms` of `motion/crowds/crowd-more-arms.js`. The further arms of a crowd's people (geometry/people/more-arms.js), posed after everything else of them is: each does what the first arm of the other side does, as a figure's own does (arm-follow.js), so that no pose of a crowd has to know of them.
 
 ```js
-import { CROWD_BONES, CROWD_POSE_WIDTH, crowdRig } from 'roamwright/rendering/people/crowd-rig.js';
+import { CROWD_BONES } from 'roamwright/geometry/people/crowd-weld.js';
+import { CROWD_POSE_WIDTH } from 'roamwright/geometry/people/crowd-own.js';
+import { crowdRig } from 'roamwright/rendering/people/crowd-rig.js';
 import { walkBones } from 'roamwright/motion/crowds/crowd-bones.js';
 import { poseMoreArms } from 'roamwright/motion/crowds/crowd-more-arms.js';
 import { createPerson } from 'roamwright/rendering/people/person.js';

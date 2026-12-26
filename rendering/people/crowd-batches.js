@@ -23,9 +23,10 @@ import { createCrowdDresser, lookSeed } from '../../geometry/people/crowd-dresse
 import { DEFAULT_CROWD_HAIR, DEFAULT_CROWD_LOOKS, DEFAULT_CROWD_SKINS } from '../../geometry/people/crowd-looks.js';
 import { CROWD_BONES, CROWD_DYE, CROWD_PANTS, hairSwings } from '../../geometry/people/crowd-weld.js';
 import { madeOfOthers, toBeSent } from '../../geometry/people/people-look.js';
-import { CROWD_POSE_WIDTH, crowdRig } from './crowd-rig.js';
+import { CROWD_POSE_WIDTH } from '../../geometry/people/crowd-own.js';
+import { crowdRig } from './crowd-rig.js';
 import { drawHeadsIn } from './crowd-heads-shader.js';
-import { CROWD_POSE_ROWS, foldOf, planCrowdRows, planCrowdRowsAppend } from './crowd-rows.js';
+import { planCrowdRows, planCrowdRowsAppend } from './crowd-rows.js';
 import {
   appendBatchSteps,
   canAppendGroups,
@@ -42,8 +43,6 @@ import { createCrowdWarmFigure, createFarCrowdWarmFigures } from './crowd-warm.j
 import { bakeCrowdWalks } from './crowd-walks.js';
 
 const defaultHash = createHash(42);
-
-export { CROWD_POSE_ROWS, foldOf };
 
 // How those of a look hold themselves (motion/crowds/crowd-pose.js): what is on their back, how far out an arm hangs beside a bag, the habits of their hands.
 const ownWays = (look, near, breadth) => ({

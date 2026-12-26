@@ -4,7 +4,7 @@
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';
-import { mix } from './beast-coat.js';
+import { mix } from './bird-mesh.js';
 import { swineHead } from './swine-head.js';
 
 const EYE = swineHead().eye,

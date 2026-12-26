@@ -8,7 +8,11 @@
  */
 
 import { unit } from '../../math/numbers/vectors.js';
-import { HIDE, HideBuilder, PUPIL, blend, chain, clamp, lerp, mottle, pelt, shade, sstep } from './arthropod-parts.js';
+import { HIDE, PUPIL } from './hide-tags.js';
+import { HideBuilder } from './hide-builder.js';
+import { blend, mottle, shade } from './hide-colours.js';
+import { chain, pelt } from './arthropod-parts.js';
+import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
 import { squareTo } from './creature-body.js';
 import { socketEye } from './creature-eye.js';
 import { createCreatureField } from '../bodies/creature-field.js';

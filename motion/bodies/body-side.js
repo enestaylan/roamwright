@@ -13,9 +13,6 @@
  */
 import { Quaternion } from 'three';
 
-/** Which hand is whose, and a look as its body is built, stand in `geometry/people/handedness.js` now; the names stay here for release 0.487.0 alone. */
-export { LEFT_HANDED, builtLook, isRightHanded } from '../../geometry/people/handedness.js';
-
 /**
  * The sign that takes a sideways measure of the world to the frame an actor's bones are posed in, and back: -1 for a
  * right-handed one, whose meshes are mirrored, 1 for a left-handed one.

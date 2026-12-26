@@ -5,9 +5,6 @@
 
 import { LIMB_FOLDS } from '../../geometry/people/figure-folds.js';
 
-/** It stands in `geometry/people/figure-folds.js` now; the names stay here for release 0.487.0 alone. */
-export { weightFolds } from '../../geometry/people/figure-folds.js';
-
 /**
  * Hang the intermediate skin bones on their respective limbs, after the figure's finger bones.
  *

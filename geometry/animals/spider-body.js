@@ -5,7 +5,11 @@
  * @module
  */
 
-import { HIDE, HideBuilder, beadEyes, blend, chain, clamp, legsOf, mottle, pelt, shade, sstep, walkingLegs } from './arthropod-parts.js';
+import { HIDE } from './hide-tags.js';
+import { HideBuilder } from './hide-builder.js';
+import { beadEyes, chain, legsOf, pelt, walkingLegs } from './arthropod-parts.js';
+import { blend, mottle, shade } from './hide-colours.js';
+import { clamp, sstep } from '../../math/numbers/scalar.js';
 import { C } from '../builder/primitives.js';
 
 /** The eight legs of a spider: where each stands, reaches and steps, in the body's own lengths. */

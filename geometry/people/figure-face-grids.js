@@ -3,7 +3,7 @@
  * face lies on them.
  * @module
  */
-import { CHANNELS, faceAt, faceGrid, faceSculpt } from './face-grid.js';
+import { faceGrid } from './face-grid.js';
 import { FURROWS, LID_ABOVE, LID_BELOW, LID_LOW, LID_TOP, SEAM } from './head-lines.js';
 
 // The rows of a face from the chin up. Those named for the lips' seam, the lids and an aged brow's furrows are where the
@@ -81,4 +81,4 @@ function withSkullDetail(grid) {
   return detail;
 }
 
-export { CHANNELS, FACE, FACE_LIGHT, FACE_COARSE, FACE_OLD, FACE_ONE, faceAt, faceGrid, faceSculpt, withSkullDetail };
+export { FACE, FACE_LIGHT, FACE_COARSE, FACE_OLD, FACE_ONE, withSkullDetail };

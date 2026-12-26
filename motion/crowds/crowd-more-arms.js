@@ -3,7 +3,9 @@
  * other side does, as a figure's own does (arm-follow.js), so that no pose of a crowd has to know of them.
  *
  * ```js
- * import { CROWD_BONES, CROWD_POSE_WIDTH, crowdRig } from 'roamwright/rendering/people/crowd-rig.js';
+ * import { CROWD_BONES } from 'roamwright/geometry/people/crowd-weld.js';
+import { CROWD_POSE_WIDTH } from 'roamwright/geometry/people/crowd-own.js';
+import { crowdRig } from 'roamwright/rendering/people/crowd-rig.js';
  * import { walkBones } from 'roamwright/motion/crowds/crowd-bones.js';
  * import { poseMoreArms } from 'roamwright/motion/crowds/crowd-more-arms.js';
  * import { createPerson } from 'roamwright/rendering/people/person.js';

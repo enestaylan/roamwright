@@ -11,7 +11,7 @@ import { WITHERS } from '../../geometry/animals/canine-body.js';
 import { familyFor } from '../../geometry/animals/creature-names.js';
 import { creatureBuild, creatureManner, creatureSkin } from '../../geometry/animals/creature-kinds.js';
 import { HORN } from '../../geometry/animals/horny-taper.js';
-import { geometryOf } from '../../geometry/builder/builder.js';
+import { geometryOf } from '../../geometry/meshes/geometry-view.js';
 import { BREEDS } from '../../geometry/animals/family-canine.js';
 import { HIDE } from '../../geometry/animals/hide-tags.js';
 import { limbedJoints } from '../../geometry/animals/limbed-landmarks.js';

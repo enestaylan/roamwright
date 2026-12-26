@@ -4,7 +4,7 @@
  * @module
  */
 import * as THREE from 'three';
-import { geometryOf } from '../../geometry/builder/builder.js';
+import { geometryOf } from '../../geometry/meshes/geometry-view.js';
 import { limbedSkins } from '../../geometry/animals/limbed-body.js';
 import { frontOf, limbedJoints } from '../../geometry/animals/limbed-landmarks.js';
 import { bindCastMotion } from '../../motion/films/cast-rewind.js';

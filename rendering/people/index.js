@@ -1,6 +1,7 @@
 /** People: one person, a figure held still, crowds and troops: what `roamwright` gives of them. @module */
 
-export { FIGURE_HEIGHT, RIDER, createFigureAssembler } from './figure-skeleton.js';
+export { FIGURE_HEIGHT, RIDER } from '../../geometry/bodies/figure-bones.js';
+export { createFigureAssembler } from './figure-skeleton.js';
 export { createShields } from './figure-shield.js';
 export { createStillCast } from './cast-still.js';
 export {
@@ -14,7 +15,8 @@ export {
 export { createCrowdVisibility } from './crowd-visibility.js';
 export { createCrowdBatches } from './crowd-batches.js';
 export { bakeCrowdWalks } from './crowd-walks.js';
-export { createCrowdUpdater, registerCrowd, registerCrowdPaced } from './crowd-update.js';
+export { createCrowdUpdater } from './crowd-update.js';
+export { registerCrowd, registerCrowdPaced } from './crowd-register.js';
 export { createCrowdLifecycle } from './crowd-lifecycle.js';
 export { planCrowdRows, planCrowdRowsAppend } from './crowd-rows.js';
 export { growCrowdBatch, growCrowdCapacity } from './crowd-skinning.js';

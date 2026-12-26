@@ -5,7 +5,7 @@
  * One shared instance: `setCoarseness(level)` sets how coarse every loft and sculpt is cut until it is set again.
  * @module
  */
-import { createSculptor, triangle } from '../shapes/sculpt.js';
+import { createSculptor } from '../shapes/sculpt.js';
 import { sstep } from '../../math/numbers/scalar.js';
 import { garmentTag } from '../bodies/garment-tags.js';
 
@@ -87,4 +87,4 @@ function snoutFn(wd, ht, len, muz) {
     ch[1] = 1;
   };
 }
-export { capFn, loft, sculptMesh, setCoarseness, snoutFn, triangle };
+export { capFn, loft, sculptMesh, setCoarseness, snoutFn };

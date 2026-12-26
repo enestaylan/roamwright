@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { geometryOf } from '../geometry/builder/builder.js';
+import { geometryOf } from '../geometry/meshes/geometry-view.js';
 import { farCrowdArrays, farCrowdFigure } from '../geometry/people/crowd-far.js';
 import { createCrowdLookBuilder } from '../geometry/people/crowd-look.js';
 import { createFigureBuilder } from '../geometry/people/figure-body.js';
@@ -10,7 +10,9 @@ import { CROWD_PRESS_DEFAULTS, markCrowdPress } from '../motion/crowds/crowd-pre
 import { crowdPose } from '../motion/crowds/crowd-pose.js';
 import { createCrowdAlarms } from '../motion/crowds/crowd-alarms.js';
 import { createCrowdBatches } from '../rendering/people/crowd-batches.js';
-import { createCrowdUpdater, crowdLens, crowdLevel, registerCrowd } from '../rendering/people/crowd-update.js';
+import { createCrowdUpdater } from '../rendering/people/crowd-update.js';
+import { crowdLens, crowdLevel } from '../rendering/people/crowd-levels.js';
+import { registerCrowd } from '../rendering/people/crowd-register.js';
 import { createCrowdVisibility } from '../rendering/people/crowd-visibility.js';
 import { createFigureAssembler } from '../rendering/people/figure-skeleton.js';
 

@@ -13,20 +13,7 @@
  * @module
  */
 import { bodyActs } from './figure-body-acts.js';
-import {
-  ACT_PARTS,
-  AT,
-  GRASP,
-  HAND_SHAPE,
-  HAND_SHAPES,
-  HAS_LEFT,
-  HAS_RIGHT,
-  HIPS_TURN,
-  easeFrom,
-  easeOf,
-  momentParts,
-  paces,
-} from './figure-act-moments.js';
+import { ACT_PARTS, AT, HAND_SHAPES, easeFrom, easeOf, momentParts, paces } from './figure-act-moments.js';
 import { thingActs } from './figure-thing-acts.js';
 import { isAway } from './figure-put-away.js';
 import { clamp, sstep } from '../../math/numbers/scalar.js';
@@ -606,18 +593,4 @@ function partsOf(run) {
   return _now;
 }
 
-export {
-  ANSWER,
-  FIGURE_ACTS,
-  GRASP,
-  HAND_SHAPE,
-  HAND_SHAPES,
-  HAS_LEFT,
-  HAS_RIGHT,
-  HIPS_TURN,
-  STEP_BACK,
-  actOf,
-  defineAct,
-  startAct,
-  stepBackOf,
-};
+export { ANSWER, FIGURE_ACTS, STEP_BACK, actOf, defineAct, startAct, stepBackOf };

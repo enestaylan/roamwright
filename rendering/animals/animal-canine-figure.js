@@ -6,7 +6,7 @@
 
 import * as THREE from 'three';
 import { SHAPES } from '../../geometry/animals/animal-shapes.js';
-import { geometryOf } from '../../geometry/builder/builder.js';
+import { geometryOf } from '../../geometry/meshes/geometry-view.js';
 import { NO_ANIMAL_OPTIONS } from '../../geometry/animals/animal-options.js';
 import { canineBodies, canineRig } from '../../geometry/animals/canine-body.js';
 import { canineEyeLost } from '../../geometry/animals/canine-face.js';

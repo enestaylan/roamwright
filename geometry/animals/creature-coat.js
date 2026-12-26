@@ -7,7 +7,8 @@
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
 import { animalNoise, NO_ANIMAL_OPTIONS } from './animal-options.js';
-import { beastHide, mix } from './beast-coat.js';
+import { beastHide } from './beast-coat.js';
+import { mix } from './bird-mesh.js';
 import { COAT_FAR, LONG_COAT_FAR } from './coat-tags.js';
 import { C } from '../builder/primitives.js';
 import { limbsOf } from './limbed-landmarks.js';

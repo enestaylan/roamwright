@@ -4,7 +4,7 @@
  * @module
  */
 import * as THREE from 'three';
-import { geometryOf } from '../../geometry/builder/builder.js';
+import { geometryOf } from '../../geometry/meshes/geometry-view.js';
 import { frontOf } from '../../geometry/animals/limbed-landmarks.js';
 import { saurianSkins } from '../../geometry/animals/saurian-body.js';
 import { saurianJoints } from '../../geometry/animals/saurian-landmarks.js';

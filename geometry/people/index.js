@@ -53,7 +53,7 @@ export {
 } from './crowd-own.js';
 export { BOW, TIP_BACK, bowGrip } from './figure-bow.js';
 export {
-  JOINTS,
+  HAND_JOINTS,
   THUMB,
   alongFingers,
   chainOf,

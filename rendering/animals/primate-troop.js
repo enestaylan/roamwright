@@ -4,7 +4,7 @@
  *
  * ```js
  * import { canineWork } from 'roamwright/geometry/animals/canine-body.js';
- * import { geometryOf } from 'roamwright/geometry/builder/builder.js';
+ * import { geometryOf } from 'roamwright/geometry/meshes/geometry-view.js';
  * import { mulberry32 } from 'roamwright/math/numbers/random.js';
  * import { creatureMaterial } from 'roamwright/rendering/animals/creature-material.js';
  * import { createPrimateTroop } from 'roamwright/rendering/animals/primate-troop.js';

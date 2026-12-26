@@ -19,7 +19,7 @@
  * @module
  */
 import * as THREE from 'three';
-import { geometryOf } from '../../geometry/builder/builder.js';
+import { geometryOf } from '../../geometry/meshes/geometry-view.js';
 import { createFigureBuilder } from '../../geometry/people/figure-body.js';
 import { lookOf, ofPeople } from '../../geometry/people/people-look.js';
 import { putParts } from '../../geometry/people/person-parts.js';

@@ -5,7 +5,7 @@
  * @module
  */
 
-import { geometryOf } from '../../geometry/builder/builder.js';
+import { geometryOf } from '../../geometry/meshes/geometry-view.js';
 import { indexParts } from '../../geometry/meshes/index-parts.js';
 import { instancedMesh, instancedTwin, splitInstanceVariants } from '../../geometry/builder/instances.js';
 import { stoneFamily } from '../../geometry/stones/stone-family.js';

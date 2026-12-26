@@ -17,7 +17,7 @@ import * as THREE from 'three';
 import { NO_ANIMAL_OPTIONS } from '../../geometry/animals/animal-options.js';
 import { canineRig, canineWork } from '../../geometry/animals/canine-body.js';
 import { SKIN_FLIERS, skinWings } from '../../geometry/animals/skin-flier.js';
-import { geometryOf } from '../../geometry/builder/builder.js';
+import { geometryOf } from '../../geometry/meshes/geometry-view.js';
 import { BONE, LEGS, bindRig } from '../../motion/animals/quadruped-rig.js';
 import { posedSkinGeometry } from '../bodies/posed-skin.js';
 

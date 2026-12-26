@@ -6,7 +6,8 @@
 import { lerp, sstep } from '../../math/numbers/scalar.js';
 import { HANGS, garmentTag } from '../bodies/garment-tags.js';
 import { C, TRS, plainUnitShapes } from '../builder/primitives.js';
-import { loft, triangle } from './figure-sculpt.js';
+import { loft } from './figure-sculpt.js';
+import { triangle } from '../shapes/sculpt.js';
 import { SMOOTH } from './cloth-folds.js';
 import { ARM_L, ARM_R, CAPE_L, CAPE_R } from '../bodies/figure-bones.js';
 import { BELT_Y } from './figure-trunk.js';

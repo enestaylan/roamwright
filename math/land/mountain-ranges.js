@@ -15,8 +15,6 @@ import { createRangeFlank } from './mountain-ranges-flank.js';
 import { createRangeField } from './mountain-ranges-field.js';
 import { createRangeLayout } from './mountain-ranges-limbs.js';
 
-export { RANGE_SHAPE, crestOf } from './mountain-ranges-shape.js';
-
 /**
  * Build a reusable field of mountain relief, from its parts: the crest lines (`mountain-ranges-crest.js`), their spurs
  * (`mountain-ranges-spurs.js`), the flanks of rock (`mountain-ranges-flank.js`), the height field that joins them

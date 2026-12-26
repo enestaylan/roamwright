@@ -7,12 +7,12 @@
  */
 
 import * as THREE from 'three';
-import { geometryView } from '../../geometry/builder/builder.js';
+import { geometryView } from '../../geometry/meshes/geometry-view.js';
 import { CROWD_TINT_FLOATS } from '../../geometry/people/crowd-own.js';
 import { CROWD_BONES } from '../../geometry/people/crowd-weld.js';
 import { atOnce } from '../../runtime/frames/in-steps.js';
 import { RENDER_LAYERS } from '../gpu/context.js';
-import { CROWD_POSE_WIDTH } from './crowd-rig.js';
+import { CROWD_POSE_WIDTH } from '../../geometry/people/crowd-own.js';
 import { foldOf } from './crowd-rows.js';
 import { boundPointCasters } from './crowd-point-shadow.js';
 import { castCrowdShadow, createCrowdBatch, growCrowdBatch, growCrowdCapacity } from './crowd-skinning.js';

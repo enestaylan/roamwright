@@ -6,7 +6,7 @@
  * import * as THREE from 'three';
  * import { beastPart } from 'roamwright/geometry/animals/breed-parts.js';
  * import { creatureMaterial } from 'roamwright/rendering/animals/creature-material.js';
- * import { geometryOf } from 'roamwright/geometry/builder/builder.js';
+ * import { geometryOf } from 'roamwright/geometry/meshes/geometry-view.js';
  *
  * const horn = new THREE.Mesh(geometryOf(beastPart('goat', 'horn')), creatureMaterial());
  * ```

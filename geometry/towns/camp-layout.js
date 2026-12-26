@@ -10,31 +10,7 @@ import { TAU } from '../../math/numbers/scalar.js';
 import { grazeHerd } from '../../motion/herds/herd-graze.js';
 import { stander as makeStander } from '../../motion/crowds/crowd-stander.js';
 import { gatherKnots, seedAt } from '../../motion/crowds/crowd-gather.js';
-import {
-  CAMP_DEFAULTS,
-  RAMPART_DEFAULTS,
-  buildCampRampart,
-  buildTentLines,
-  buildWagonLine,
-  campFootprintStrip,
-  campWalker,
-  createCampGround,
-  inCamp,
-  routeCampLooks,
-} from './camp-primitives.js';
-
-export {
-  CAMP_DEFAULTS,
-  RAMPART_DEFAULTS,
-  buildCampRampart,
-  buildTentLines,
-  buildWagonLine,
-  campFootprintStrip,
-  campWalker,
-  createCampGround,
-  inCamp,
-  routeCampLooks,
-};
+import { CAMP_DEFAULTS, buildTentLines, campWalker, inCamp } from './camp-primitives.js';
 
 /** Default geometry and counts for a circular nomad or tribal camp (`buildRingCamp`), in metres. */
 export const RING_CAMP_DEFAULTS = Object.freeze({

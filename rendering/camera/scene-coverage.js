@@ -6,7 +6,7 @@
 
 import * as THREE from 'three';
 import { wrapRadians } from '../../math/numbers/periodic.js';
-import { FIGURE_HEIGHT } from '../people/figure-skeleton.js';
+import { FIGURE_HEIGHT } from '../../geometry/bodies/figure-bones.js';
 import { backlitGlarePenalty, bystanderEdgePenalty, conversationBearings, ensureHeadroom, masterHoldsReveal } from './stage-framing.js';
 import { DEFAULT_POSE_SHOTS } from './coverage-poses.js';
 

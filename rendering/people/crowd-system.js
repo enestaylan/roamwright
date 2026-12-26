@@ -17,7 +17,7 @@
  */
 
 import * as THREE from 'three';
-import { geometryOf } from '../../geometry/builder/builder.js';
+import { geometryOf } from '../../geometry/meshes/geometry-view.js';
 import { farCrowdFigure } from '../../geometry/people/crowd-far.js';
 import { createCrowdLookBuilder } from '../../geometry/people/crowd-look.js';
 import { createFigureBuilder } from '../../geometry/people/figure-body.js';
@@ -28,7 +28,8 @@ import { createCrowdPoser } from '../../motion/crowds/crowd-pose.js';
 import { createCrowdBatches } from './crowd-batches.js';
 import { createHerdRenderer, createHerdSkins } from '../animals/crowd-herd.js';
 import { createCrowdHeads } from './crowd-heads.js';
-import { createCrowdUpdater, registerCrowd } from './crowd-update.js';
+import { createCrowdUpdater } from './crowd-update.js';
+import { registerCrowd } from './crowd-register.js';
 import { createCrowdVisibility } from './crowd-visibility.js';
 import { createFigureAssembler } from './figure-skeleton.js';
 

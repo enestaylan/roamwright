@@ -8,15 +8,8 @@ import { TAU } from '../../math/numbers/scalar.js';
 import { CrowdFigure } from '../../motion/crowds/crowd-figure.js';
 import { crowdMotion } from '../../motion/crowds/crowd-pose.js';
 import { crowdStride } from '../../motion/walking/crowd-stride.js';
-import {
-  CROWD_FAR_CYCLE,
-  CROWD_FAR_FRAMES,
-  CROWD_FAR_SIT,
-  CROWD_FAR_SPEEDS,
-  CROWD_FAR_STILL,
-  CROWD_FAR_STILLS,
-  CROWD_POSE_WIDTH,
-} from './crowd-rig.js';
+import { CROWD_FAR_CYCLE, CROWD_FAR_FRAMES, CROWD_FAR_SIT, CROWD_FAR_SPEEDS, CROWD_FAR_STILL, CROWD_FAR_STILLS } from './crowd-rig.js';
+import { CROWD_POSE_WIDTH } from '../../geometry/people/crowd-own.js';
 import { bakeCrowdFrame } from './crowd-skinning.js';
 
 /**

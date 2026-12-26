@@ -5,8 +5,9 @@
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';
 import { STRANDS } from './hair-tags.js';
-import { CHANNELS, faceGrid, faceSculpt } from './figure-face-grids.js';
-import { POINT, hairPatch } from './figure-hair-patch.js';
+import { CHANNELS, faceGrid, faceSculpt } from './face-grid.js';
+import { POINT } from './hair-patch.js';
+import { hairPatch } from './figure-hair-patch.js';
 import { SEAM } from './head-lines.js';
 
 /** How far into the ground where a beard grows its edge lies, in the face's own measure of it (0 to 1). */

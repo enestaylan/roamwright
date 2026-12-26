@@ -5,10 +5,10 @@
  * @module
  */
 
-import { geometryView } from '../../geometry/builder/builder.js';
+import { geometryView } from '../../geometry/meshes/geometry-view.js';
 import { farCrowdFigure } from '../../geometry/people/crowd-far.js';
 import { createBreather } from '../../runtime/loading/lazy-sets.js';
-import { registerCrowd, registerCrowdPaced } from './crowd-update.js';
+import { registerCrowd, registerCrowdPaced } from './crowd-register.js';
 
 // A breather that never gives a frame back: batching paced with nothing to pace it.
 const unpaced = () => createBreather({ behindBar: () => true });

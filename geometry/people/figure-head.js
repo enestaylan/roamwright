@@ -7,7 +7,8 @@
 import * as THREE from 'three';
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
 import { C, TRS, plainUnitShapes } from '../builder/primitives.js';
-import { CHANNELS, FACE, FACE_LIGHT, FACE_COARSE, FACE_OLD, FACE_ONE, faceAt, faceSculpt, withSkullDetail } from './figure-face-grids.js';
+import { CHANNELS, faceAt, faceSculpt } from './face-grid.js';
+import { FACE, FACE_LIGHT, FACE_COARSE, FACE_OLD, FACE_ONE, withSkullDetail } from './figure-face-grids.js';
 import { HEAD_BONES } from '../bodies/figure-bones.js';
 import { headFn } from './head-shape.js';
 import { LID_ABOVE, LID_LOW, LID_TOP, SEAM } from './head-lines.js';

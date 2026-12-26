@@ -20,8 +20,6 @@ import { wallFace } from './fort-wall-face.js';
 import { createGreatWalls } from './fort-great-walls.js';
 import { COURT_T, PARAPET_T, COURT_WALK, PLINTH, courtRun } from './court-walls.js';
 
-export { CITY_WALL };
-
 const { height: WALL_H, thickness: WALL_T, tower: TOWER, gate: GATE, gateHead: GATE_HEAD } = CITY_WALL;
 
 const GATE_SPRING = 3.4, // arch spring height above ground on a round-towered wall, metres

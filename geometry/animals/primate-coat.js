@@ -4,7 +4,7 @@
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';
-import { mix } from './beast-coat.js';
+import { mix } from './bird-mesh.js';
 
 // how bare the face is at a place of the head: all before a line from the brow round the cheeks
 const bareFace = ({ across, up, along }) =>

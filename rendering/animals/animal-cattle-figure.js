@@ -5,7 +5,7 @@
 
 import * as THREE from 'three';
 import { NO_ANIMAL_OPTIONS } from '../../geometry/animals/animal-options.js';
-import { geometryOf } from '../../geometry/builder/builder.js';
+import { geometryOf } from '../../geometry/meshes/geometry-view.js';
 import { cattleJoints, cattleSkinsWork } from '../../geometry/animals/cattle-body.js';
 import { cattleBuild } from '../../geometry/animals/cattle-breeds.js';
 import { CATTLE_HABITS } from '../../motion/animals/cattle-habits.js';

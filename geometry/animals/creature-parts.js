@@ -1,5 +1,5 @@
 /**
- * What a creature's body is put together from: a trunk, a neck, a head, legs, a tail. Each is told in plain words and metres, writes its bones and its flesh
+ * What a creature's body is put together from: a trunk, a neck, a head, legs, and a tail (creature-tail.js). Each is told in plain words and metres, writes its bones and its flesh
  * into a creature's shape (creature-shape.js), and gives back the places where others stand on it. What lies on the skin (horns, hooves, a mane, a coat) is in
  * creature-wear.js.
  *
@@ -17,7 +17,7 @@
  * ```
  *
  * @level part
- * @need a trunk, a neck, a head, legs or a tail, for a beast of my own
+ * @need a trunk, a neck, a head or legs, for a beast of my own
  * @module
  */
 import { Matrix4, Vector3 } from 'three';

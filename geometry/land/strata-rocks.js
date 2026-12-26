@@ -6,12 +6,10 @@
  */
 
 import { sstep } from '../../math/numbers/scalar.js';
-import { OUTCROP_SEEDS, OUTCROP_SHAPE, beddedOutcrop } from './bedded-outcrop.js';
+import { OUTCROP_SEEDS, beddedOutcrop } from './bedded-outcrop.js';
 import { GB } from '../builder/builder.js';
 import { stoneShape } from '../stones/stones.js';
 import { EDGE_CHIPS, SCREE_STONE_FORMS, SKIN_FACES, WORN_STONE_FOOT, WORN_STONE_FORMS, mixedStones, wornStone } from './worn-stone.js';
-
-export { OUTCROP_SEEDS, OUTCROP_SHAPE, SCREE_STONE_FORMS, WORN_STONE_FOOT, WORN_STONE_FORMS, beddedOutcrop, wornStone };
 
 const _u = [0, 0, 0];
 const _v = [0, 0, 0];

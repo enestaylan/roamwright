@@ -3,7 +3,7 @@
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';
-import { mix } from './beast-coat.js';
+import { mix } from './bird-mesh.js';
 
 /**
  * The marks of a rat's coat at a point: a dark back, a pale belly, bare pink feet, ears and tail, laid over its colour in place.

@@ -6,7 +6,8 @@
  */
 
 import * as THREE from 'three';
-import { GB, geometryOf } from '../../geometry/builder/builder.js';
+import { GB } from '../../geometry/builder/builder.js';
+import { geometryOf } from '../../geometry/meshes/geometry-view.js';
 import { indexParts } from '../../geometry/meshes/index-parts.js';
 import { whiteInstanceColor } from '../../geometry/builder/instance-color.js';
 import { C, TRS } from '../../geometry/builder/primitives.js';

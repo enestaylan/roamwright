@@ -7,7 +7,7 @@
  */
 
 import * as THREE from 'three';
-import { geometryOf } from '../../geometry/builder/builder.js';
+import { geometryOf } from '../../geometry/meshes/geometry-view.js';
 import { NO_ANIMAL_OPTIONS } from '../../geometry/animals/animal-options.js';
 import { canineRig, canineWork } from '../../geometry/animals/canine-body.js';
 import { caninePose } from '../../motion/animals/animal-canine-bearing.js';

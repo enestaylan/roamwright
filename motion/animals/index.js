@@ -26,6 +26,7 @@ export { bindHockFoot, bindPlantedLimb, createPlantedGait, stepPlantedLimb } fro
 export { SWIMS, beatsAt, sweepAt, swimFish, swimmerRig } from './fish-swim.js';
 export { scorpionGait } from './scorpion-gait.js';
 export { BONE, LEGS, MANE_BONES, QUADRUPED_BONES, makeRig, rememberBoneRest, restoreBoneRest, bindRig } from './quadruped-rig.js';
+export { stepRig } from './quadruped.js';
 export { alongCurve, curveWay, turnsAtMost } from './beast-way.js';
 export {
   advanceHorsePath,

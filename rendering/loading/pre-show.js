@@ -28,8 +28,6 @@ import {
 } from './pre-show-collect.js';
 import { nextFrame } from '../../runtime/frames/frame-yield.js';
 
-export { collectSubtreeTextures, geometryByteSize, textureByteSize };
-
 const DEFAULT_BYTES_PER_FRAME = 4e6;
 const DEFAULT_MESHES_PER_FRAME = 2;
 const DEFAULT_TEXTURES_PER_FRAME = 1;

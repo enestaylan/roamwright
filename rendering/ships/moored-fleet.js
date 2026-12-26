@@ -6,7 +6,7 @@
  * @module
  */
 import * as THREE from 'three';
-import { geometryOf } from '../../geometry/builder/builder.js';
+import { geometryOf } from '../../geometry/meshes/geometry-view.js';
 import { hullOutline } from '../../geometry/people/hull-collar.js';
 import { canBeSent, shipKind, shipNumbers } from '../../geometry/ships/ship-kinds.js';
 import { shipLines } from '../../geometry/ships/ship-lines.js';

@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { EYE_TAG } from '../../geometry/animals/animal-skin.js';
 import { NO_ANIMAL_OPTIONS, animalNoise } from '../../geometry/animals/animal-options.js';
-import { geometryOf } from '../../geometry/builder/builder.js';
+import { geometryOf } from '../../geometry/meshes/geometry-view.js';
 import { canineRig, canineWork } from '../../geometry/animals/canine-body.js';
 import { sstep } from '../../math/numbers/scalar.js';
 import { caninePose } from '../../motion/animals/animal-canine-bearing.js';

@@ -4,7 +4,7 @@
  */
 
 import * as THREE from 'three';
-import { geometryView } from '../../geometry/builder/builder.js';
+import { geometryView } from '../../geometry/meshes/geometry-view.js';
 import { createCrowdBatch } from './crowd-skinning.js';
 
 /**

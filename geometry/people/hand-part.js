@@ -20,13 +20,13 @@
  */
 import { Matrix4, Vector3 } from 'three';
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
-import { HAND_JOINTS, flatPose, handOf, pointPose, slackPose, spreadPose, tapPose } from '../../motion/people/figure-fingers.js';
+import { flatPose, handOf, pointPose, slackPose, spreadPose, tapPose } from '../../motion/people/figure-fingers.js';
 import { EARED, cradlePose, gripMiddle, shutPose } from '../../motion/people/hand-grasp.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { definePart } from '../builder/assemble.js';
 import { C } from '../builder/primitives.js';
 import { handGirth } from './figure-limbs.js';
-import { FINGERS, chainOf } from './hand-bones.js';
+import { FINGERS, HAND_JOINTS, chainOf } from './hand-bones.js';
 import { handScars, scarColour } from './hand-scars.js';
 import { JOINT, handKind, handSkin, turnedRound } from './hand-skin.js';
 import { ovalEnd } from './limb-end.js';

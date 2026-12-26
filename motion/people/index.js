@@ -21,7 +21,7 @@ export { IDLE, habitAt, idleLife, idleSway, standsIdle, weightAt } from './crowd
 export { joinTalks, shareTalk, speakerAt } from './crowd-talk.js';
 export { createPropContact } from './prop-contact.js';
 export { CRADLED, EARED, heldAt, sidesOf, cradlePose, gripMiddle, shutPose } from './hand-grasp.js';
-export { handOf, jointsOf, bendingHands, HAND_JOINTS, flatPose, pointPose, slackPose, spreadPose, tapPose } from './figure-fingers.js';
+export { handOf, jointsOf, bendingHands, flatPose, pointPose, slackPose, spreadPose, tapPose } from './figure-fingers.js';
 export { gripOf, handFor, reachTo } from './arm-to-place.js';
 export { outerHand, wayOnto } from './hands-meet.js';
 export { COUPLINGS, comeToHold } from './figure-couplings.js';

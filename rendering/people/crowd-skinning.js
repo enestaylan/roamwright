@@ -5,9 +5,9 @@
  */
 
 import * as THREE from 'three';
-import { geometryView } from '../../geometry/builder/builder.js';
+import { geometryView } from '../../geometry/meshes/geometry-view.js';
 import { lerp } from '../../math/numbers/scalar.js';
-import { CROWD_POSE_WIDTH } from './crowd-rig.js';
+import { CROWD_POSE_WIDTH } from '../../geometry/people/crowd-own.js';
 import { RENDER_LAYERS } from '../gpu/context.js';
 import { LOCKS_UNTOLD } from '../materials/living-surface.js';
 import { OWN_BODY, ownColours } from './crowd-own-shader.js';

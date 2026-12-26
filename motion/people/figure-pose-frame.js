@@ -37,7 +37,7 @@ import {
   stanceOf,
 } from '../bodies/figure-pose-table.js';
 import { LEFT, RIGHT } from './figure-arms.js';
-import { HAS_LEFT, HAS_RIGHT } from './figure-acts.js';
+import { HAS_LEFT, HAS_RIGHT } from './figure-act-moments.js';
 import { bowInHands } from './figure-bow-draw.js';
 import { RISEN_AFTER, changePosture } from './posture-change.js';
 import { mounting, placeMounting } from './figure-mount-up.js';

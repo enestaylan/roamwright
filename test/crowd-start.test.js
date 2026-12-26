@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { geometryOf } from '../geometry/builder/builder.js';
+import { geometryOf } from '../geometry/meshes/geometry-view.js';
 import { createFigureBuilder } from '../geometry/people/figure-body.js';
 import { createCrowdAlarms } from '../motion/crowds/crowd-alarms.js';
 import { CrowdFigure } from '../motion/crowds/crowd-figure.js';
 import { createCrowdPoser, crowdMotion } from '../motion/crowds/crowd-pose.js';
-import { CROWD_POSE_WIDTH, crowdRig } from '../rendering/people/crowd-rig.js';
+import { CROWD_POSE_WIDTH } from '../geometry/people/crowd-own.js';
+import { crowdRig } from '../rendering/people/crowd-rig.js';
 import { createFigureAssembler } from '../rendering/people/figure-skeleton.js';
 
 const PEOPLE = Array.from({ length: 40 }, (_, i) => i * 2.37); // their phases

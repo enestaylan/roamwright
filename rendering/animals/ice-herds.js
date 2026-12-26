@@ -7,7 +7,7 @@
 
 import * as THREE from 'three';
 import { NO_ANIMAL_OPTIONS, cachePerOptions } from '../../geometry/animals/animal-options.js';
-import { geometryOf } from '../../geometry/builder/builder.js';
+import { geometryOf } from '../../geometry/meshes/geometry-view.js';
 import { canineRig, canineWork } from '../../geometry/animals/canine-body.js';
 import { C, TRS } from '../../geometry/builder/primitives.js';
 import { mulberry32 } from '../../math/numbers/random.js';

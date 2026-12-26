@@ -29,7 +29,7 @@ import { createHash as createSeedHash } from '../math/numbers/random.js';
 import { createBroadleaf } from '../geometry/plants/plant-broadleaf.js';
 import { createPlantTints } from '../geometry/plants/plant-tints.js';
 import { createTrees } from '../geometry/plants/plant-trees.js';
-import { KIT_KEYS } from '../geometry/towns/house-kit-frame.js';
+import { KIT_KEYS } from '../geometry/builder/house-kit-palette.js';
 import { changing, changingOf, fadingOf, handOverOf, handOverShadow, reachOf } from '../rendering/materials/material-lod.js';
 import { createHandOver } from '../runtime/workers/hand-over.js';
 

@@ -4,7 +4,7 @@
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
-import { mix } from './beast-coat.js';
+import { mix } from './bird-mesh.js';
 import { felineHead } from './feline-head.js';
 
 const WHITE = [0.72, 0.68, 0.6],

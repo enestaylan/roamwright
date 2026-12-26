@@ -18,8 +18,6 @@ import { builtDomeForm } from './house-kit-dome.js';
 import { TOWN_HOUSE_METRICS } from './house-kit-frame.js';
 import { ROOF_ROOM } from './window-dress.js';
 
-export { TOWN_HOUSE_METRICS };
-
 const STOREY = TOWN_HOUSE_METRICS.storey; // nominal storey height in metres
 const PARAPET = TOWN_HOUSE_METRICS.parapet; // rooftop parapet height in metres
 const ROUND_SHARE = 0.45; // a round house's radius is this share of its lot's shorter side

@@ -492,4 +492,4 @@ function headFn(features = {}, fine = false) {
   return sampleHead;
 }
 
-export { NOSE_HOLE, ONE_EYE, headFn };
+export { headFn };

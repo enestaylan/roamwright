@@ -1,5 +1,19 @@
 /**
  * A creature's tail, for a body put together from parts (creature-parts.js).
+ *
+ * ```js
+ * import { trunk } from 'roamwright/geometry/animals/creature-parts.js';
+ * import { buildOfShape, createCreatureShape } from 'roamwright/geometry/animals/creature-shape.js';
+ * import { tail } from 'roamwright/geometry/animals/creature-tail.js';
+ *
+ * const shape = createCreatureShape();
+ * const { dock } = trunk(shape, { high: 1.4 }); // metres; the dock is where a tail stands
+ * tail(shape, { at: dock.at, fits: dock, long: 0.9, brush: 0.2 });
+ * const build = buildOfShape(shape);
+ * ```
+ *
+ * @level part
+ * @need a tail, for a beast of my own
  * @module
  */
 

@@ -4,7 +4,7 @@ import test from 'node:test';
 import * as THREE from 'three';
 import { gardenBoundary } from '../geometry/plants/garden-boundary.js';
 import { createHouseKit } from '../geometry/towns/house-kit.js';
-import { KIT_KEYS } from '../geometry/towns/house-kit-frame.js';
+import { KIT_KEYS } from '../geometry/builder/house-kit-palette.js';
 import { createPlantList, GARDEN_PLANT_SEEN } from '../geometry/plants/plant-garden.js';
 import { createUnitShapes } from '../geometry/builder/primitives.js';
 import { alongRim, createTownGarden } from '../geometry/towns/town-garden.js';

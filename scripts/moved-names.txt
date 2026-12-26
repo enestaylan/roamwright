@@ -1,26 +1,80 @@
 # Names that went to another module while their old one stayed: old module, new module, the names. moved-paths.mjs reads it.
+geometry/animals/animal-horse-body.js geometry/animals/horse-landmarks.js horseLandmarks
+geometry/animals/arthropod-parts.js geometry/animals/hide-builder.js HideBuilder
+geometry/animals/arthropod-parts.js geometry/animals/hide-colours.js blend mottle shade
+geometry/animals/arthropod-parts.js geometry/animals/hide-tags.js HIDE PUPIL
+geometry/animals/arthropod-parts.js math/numbers/scalar.js clamp lerp sstep
+geometry/animals/beast-coat.js geometry/animals/bird-mesh.js mix
 geometry/animals/canine-coat.js geometry/animals/canine-colours.js canineCoat
+geometry/animals/canine-skull.js geometry/animals/canine-landmarks.js GAPE
 geometry/animals/creature-parts.js geometry/animals/creature-tail.js tail
+geometry/animals/saurian-head.js geometry/animals/beast-skull.js beastHeadPlace
+geometry/builder/builder.js geometry/meshes/geometry-view.js geometryOf geometryView releaseArray sphereOf viewSource
+geometry/builder/builder.js geometry/meshes/part-ops.js flatNormals padParts
+geometry/builder/builder.js geometry/meshes/still-mesh.js stillMesh
+geometry/land/ground-square.js geometry/land/ground-square-arrays.js GROUND_GRAIN_METRES groundSquareArrays shadeGroundPoints
+geometry/land/strata-rocks.js geometry/land/bedded-outcrop.js OUTCROP_SEEDS OUTCROP_SHAPE beddedOutcrop
+geometry/land/strata-rocks.js geometry/land/worn-stone.js SCREE_STONE_FORMS WORN_STONE_FOOT WORN_STONE_FORMS wornStone
+geometry/people/figure-face-grids.js geometry/people/face-grid.js CHANNELS faceAt faceGrid faceSculpt
+geometry/people/figure-hair-hangs.js geometry/people/hair-gathers.js nearFallRings
+geometry/people/figure-hair-patch.js geometry/people/hair-patch.js POINT
+geometry/people/figure-hair-patch.js geometry/people/hair-shell.js roundPole
+geometry/people/figure-sculpt.js geometry/shapes/sculpt.js triangle
 geometry/people/head-mesh.js geometry/people/head-mesh-folds.js lidEdge
+geometry/people/head-shape.js geometry/people/head-features.js NOSE_HOLE ONE_EYE
 geometry/people/head-shape.js geometry/people/head-lines.js FURROWS LID_ABOVE LID_BELOW LID_LOW LID_TOP
 geometry/people/looks-today.js geometry/people/peoples-today.js TODAY_TONES TODAY_PEOPLES GREY_HAIR wardrobeOf peoplesOf
 geometry/people/person-hair.js geometry/people/hair-choice.js beardOf cutOf shortnessOf
+geometry/plants/leaf-atlas.js geometry/plants/leaf-tiles.js LEAF_CARD_TILES TILES_ACROSS
+geometry/plants/plant-palm.js geometry/plants/plant-palm-frond.js fallenPalmFrond
 geometry/props/remains.js geometry/props/bone-heaps.js charredBoneScatter ashBoneMound emberBoneHeap
+geometry/stones/stone-edges.js math/numbers/vectors.js unit
+geometry/towns/camp-layout.js geometry/towns/camp-primitives.js CAMP_DEFAULTS RAMPART_DEFAULTS buildCampRampart buildTentLines buildWagonLine campFootprintStrip campWalker createCampGround inCamp routeCampLooks
 geometry/towns/camp-layout.js geometry/towns/wagon-camp.js buildPicketLine buildWagonCamp
 geometry/towns/canal-network.js geometry/towns/canal-line.js canalSampleAt canalFootprints
 geometry/towns/city-facade.js geometry/towns/city-facade-windows.js pierceWall
+geometry/towns/fort-city-walls.js geometry/towns/fort-parts.js CITY_WALL
+geometry/towns/fort-parts.js geometry/ground/ramp-deck.js addRampDeck
+geometry/towns/fort-parts.js geometry/towns/fort-palisade.js PALISADE_DEFAULTS buildLogPalisade planVillagePalisade
+geometry/towns/house-kit-frame.js geometry/builder/house-kit-palette.js HOUSE_KEYS KIT_KEYS
+geometry/towns/ruins-crater.js geometry/land/crater-profile.js craterDip
+geometry/towns/town-houses.js geometry/towns/house-kit-frame.js TOWN_HOUSE_METRICS
+math/land/mountain-ranges.js math/land/mountain-ranges-shape.js RANGE_SHAPE crestOf
+motion/animals/bird-pose.js geometry/animals/bird-frame.js BIRD_BONES
 motion/animals/limbed-pose.js motion/animals/limbed-binding.js bindLimbed
 motion/animals/quadruped.js motion/animals/quadruped-rig.js BONE QUADRUPED_BONES EYE_BONES LEGS MANE_BONES bindRig makeRig rememberBoneRest restoreBoneRest
 motion/animals/saurian-pose.js motion/animals/saurian-binding.js bindSaurian
+motion/bodies/body-side.js geometry/people/handedness.js LEFT_HANDED builtLook isRightHanded
+motion/crowds/crowd-hold.js geometry/bodies/figure-bones.js BEARER_POLE
+motion/crowds/crowd-pose.js motion/walking/body-poses.js WELL_ARM WELL_CRANK WELL_STAND windlass
 motion/fights/melee-exchange.js motion/fights/melee-flank.js flankOf sideOn
 motion/people/body-joints.js motion/people/body-segments.js JOINT JOINTS MASS THICK DRAG BONES LIMITS
+motion/people/figure-acts.js motion/people/figure-act-moments.js GRASP HAND_SHAPE HAND_SHAPES HAS_LEFT HAS_RIGHT HIPS_TURN
+motion/people/figure-fingers.js geometry/people/hand-bones.js HAND_JOINTS
+motion/people/figure-folds.js geometry/people/figure-folds.js weightFolds
 motion/people/ground-change.js motion/people/ground-paths.js follow
 motion/walking/figure-locomotion.js motion/walking/walk-sums.js TOP_PACE turnBetween
+rendering/animals/herd-run.js rendering/animals/herd-run-poses.js bindRunLook
+rendering/batches/frustum-tiles.js geometry/meshes/triangle-tiles.js TILE_POINTS TILE_TRIANGLES
+rendering/batches/instance-pack.js rendering/mirrors/mirror-bounds.js resetMirrorBounds
 rendering/camera/scene-coverage.js rendering/camera/coverage-poses.js DEFAULT_POSE_SHOTS
 rendering/camera/shot-sight-solver.js rendering/camera/shot-sight-bounds.js SHOT_SIGHT_BOUNDS
+rendering/loading/pre-show.js rendering/loading/pre-show-collect.js collectSubtreeTextures geometryByteSize textureByteSize
+rendering/marks/nameplates.js rendering/marks/nameplate-canvas.js DEFAULT_PLATE_BACKDROP DEFAULT_PLATE_FONTS renderNameplateCanvas wrapSubtitle
+rendering/materials/material-lod.js geometry/builder/instance-color.js whiteInstanceColor
+rendering/materials/still-casters.js geometry/meshes/still-mark.js STILL_LAYER
+rendering/pages/title-backdrop.js rendering/pages/title-backdrop-sprites.js DEFAULT_BACKDROP_VEIL applyBackdropFinish createCanvasSprite paintCumulusSprite paintMountainRange paintSkyGradient ridgeNoise
+rendering/people/crowd-batches.js rendering/people/crowd-rows.js CROWD_POSE_ROWS foldOf
 rendering/people/crowd-batches.js rendering/people/crowd-walks.js bakeCrowdWalks
+rendering/people/crowd-rig.js geometry/people/crowd-geometry.js arraysOf crowdFigure crowdGeometry
+rendering/people/crowd-rig.js geometry/people/crowd-own.js CROWD_POSE_WIDTH
+rendering/people/crowd-rig.js geometry/people/crowd-weld.js CROWD_BONES CROWD_CHEST CROWD_DYE CROWD_PANTS
 rendering/people/crowd-skinning.js rendering/people/crowd-far-batches.js createFarCrowdPair buildFarCrowdBatches createMassPacer
 rendering/people/crowd-update.js rendering/people/crowd-levels.js crowdLens crowdLevel
 rendering/people/crowd-update.js rendering/people/crowd-register.js registerCrowd registerCrowdPaced
+rendering/people/figure-shield.js motion/fights/shield-hold.js shieldHeld
+rendering/people/figure-skeleton.js geometry/bodies/figure-bones.js FIGURE_HEIGHT RIDER
+rendering/people/figure-skeleton.js rendering/people/figure-near-skins.js NO_SKIN
+rendering/water/water-waves.js motion/weather/wind-waves.js WATER_GUST_GLSL WATER_WARP_GLSL WAVE_TILE WIND_WAVES WIND_WAVE_VARIANCE waterGust waterWarp waveDrift
 runtime/films/caption-place.js runtime/films/caption-slots.js CAPTION_PLACES CAPTION_PLACE_DEFAULTS projectScreenFaces captionSlotRect chooseCaptionPlace
 runtime/visitor/place-set-down.js runtime/visitor/marker-framing.js MARKER_ARRIVAL_DEFAULTS projectCameraNdc isMarkerFramed arriveFacingMarker
