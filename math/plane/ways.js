@@ -1,6 +1,6 @@
 /**
  * Ways something moves along, sampled by distance (roads through their points, smooth closed courses, passages between two
- * places), and the point and heading at so many metres along one. Pure arithmetic in metres on the ground plane, [x, z].
+ * places), the point and heading at so many metres along one, places by turns on either side of a line, and a line read as a graph. Pure arithmetic in metres on the ground plane, [x, z].
  * @module
  */
 import { lerp } from '../numbers/scalar.js';
@@ -150,19 +150,83 @@ function pointOfRow(points, share) {
     [a, b] = [points[before], points[before + 1]];
   return [a[0] + (b[0] - a[0]) * past, a[1] + (b[1] - a[1]) * past];
 }
-
 /**
- * How far north or south a row of points lies at an `x`: a river's middle under a ford, a road's under a gate. Past its ends it goes on as its
- * last step ran.
- * @param {number[][]} points - [x, z] points, at least two, each further along x than the one before.
- * @param {number} x
- * @returns {number} Its z.
+ * A place every so often along each straight of a line, by turns on either side of it: lamp posts, trees, watch fires, milestones.
+ * @param {number[][]} points - [x, z] points, metres.
+ * @param {{ first: number, step: number, side?: number }} o - Metres from the beginning of each straight to its first place, from one to the next, and
+ *   the side the first is on: 1, or -1 for the other.
+ * @returns {{ x: number, z: number, outX: number, outZ: number }[]} Each on the line itself, with the unit way out from there to its side.
  */
-function lineAt(points, x) {
-  const past = points.findIndex(([to]) => x <= to),
-    k = past < 0 ? points.length - 1 : Math.max(1, past),
-    [[ax, az], [bx, bz]] = points.slice(k - 1, k + 1);
-  return az + ((bz - az) * (x - ax)) / (bx - ax);
+function sideBySide(points, { first, step, side = 1 }) {
+  const places = [];
+  let to = side;
+  for (let i = 0; i + 1 < points.length; i++) {
+    const [[ax, az], [bx, bz]] = [points[i], points[i + 1]],
+      long = Math.hypot(bx - ax, bz - az),
+      [dx, dz] = [(bx - ax) / long, (bz - az) / long];
+    for (let at = first; at < long; at += step, to = -to) places.push({ x: ax + dx * at, z: az + dz * at, outX: -dz * to, outZ: dx * to });
+  }
+  return places;
+}
+/**
+ * The points of a ring round a place, from its +z side towards +x: a line to go round an island by, or to stand things on round a hollow.
+ * @param {number | [number, number]} reach - Metres from its middle: all round, or along x and along z.
+ * @param {{ x?: number, z?: number, count?: number }} [o] - Its middle, and how many points it has (48).
+ * @returns {number[][]} [x, z] points, the first not said again at the end.
+ */
+function ringPoints(reach, { x = 0, z = 0, count = 48 } = {}) {
+  const [alongX, alongZ] = typeof reach === 'number' ? [reach, reach] : reach;
+  return Array.from({ length: count }, (_, i) => {
+    const angle = (i / count) * 2 * Math.PI;
+    return [x + alongX * Math.sin(angle), z + alongZ * Math.cos(angle)];
+  });
 }
 
-export { along, course, lineAt, nearestAlong, nearestOn, passage, pointOfRow, wayThrough };
+/**
+ * Places along both sides of a boat's outline, pointed at either end: stones set in the shape of a ship, the ribs of a hull, a bed of flowers.
+ * @param {{ long: number, wide: number, count: number }} o - Metres from point to point and across its middle, and how many places a side has.
+ * @returns {{ aside: number, ahead: number, side: number, share: number, turn: number }[]} Each place, `aside` and `ahead` of its middle; its side, 1 or
+ *   -1; how far along it lies, 0 to 1; and how far the outline has turned from the way ahead there, radians. The two points are not among them.
+ */
+function boatLine({ long, wide, count }) {
+  return [-1, 1].flatMap(side =>
+    Array.from({ length: count }, (_, i) => {
+      const share = (i + 1) / (count + 1);
+      return {
+        ...{ aside: side * 2 * wide * share * (1 - share), ahead: (share - 0.5) * long, side, share },
+        turn: Math.atan((side * 2 * wide * (1 - 2 * share)) / long),
+      };
+    }),
+  );
+}
+/**
+ * Places one after another along a spiral, as many metres from each to the next: tiles in a floor, the steps of a dance, a queue that winds in.
+ * @param {{ from: number, to: number, grows: number, step: number }} o - Metres from the middle to the first place, and to where it ends; how many it
+ *   goes out by for each radian; and from place to place.
+ * @returns {{ x: number, z: number, angle: number }[]} Each place, and the bearing it lies on from the middle, radians from -z towards +x.
+ */
+function spiralPoints({ from, to, grows, step }) {
+  const places = [];
+  for (let angle = 0, reach = from; reach <= to; reach = from + angle * grows) {
+    places.push({ x: reach * Math.sin(angle), z: -reach * Math.cos(angle), angle });
+    angle += step / reach;
+  }
+  return places;
+}
+/**
+ * How far north or south a row of points lies at an `x`: a river's middle under a ford, a road's under a gate, a shore as one goes along it. Past its ends
+ * it goes on as its last step ran, or, `level`, stays at the height of the end.
+ * @param {number[][]} points - [x, z] points, at least two, each further along x than the one before.
+ * @param {number} x
+ * @param {{ level?: boolean }} [o]
+ * @returns {number} Its z.
+ */
+function lineAt(points, x, { level = false } = {}) {
+  const past = points.findIndex(([to]) => x <= to),
+    k = past < 0 ? points.length - 1 : Math.max(1, past),
+    [[ax, az], [bx, bz]] = points.slice(k - 1, k + 1),
+    at = level ? Math.min(bx, Math.max(ax, x)) : x;
+  return az + ((bz - az) * (at - ax)) / (bx - ax);
+}
+
+export { along, boatLine, course, lineAt, nearestAlong, nearestOn, passage, pointOfRow, ringPoints, sideBySide, spiralPoints, wayThrough };

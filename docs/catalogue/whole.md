@@ -882,6 +882,21 @@ for (const { x, y, z, halfWide, halfDeep } of standingGround(steps).treads) cons
 
 **Gives back:** In the order they were built.
 
+## Walls of loose stone round fields, paddocks and farmyards
+
+`createFieldWalls` of `rendering/towns/field-walls.js`. The drystone walls of a country's fields and yards, laid length by length over its ground: near the eye stone by stone, from afar a plain ridge, in square cells that are each drawn as one. What `createWallCells` (geometry/towns/wall-cells.js) gathers and `meshFarmCells` (farm-cells.js) draws, for a world that lays its own walls.
+
+```js
+import { mulberry32 } from 'roamwright';
+import { createFieldWalls } from 'roamwright/rendering/towns/field-walls.js';
+
+const { wall, finish } = createFieldWalls({ parent: scene, ground: () => 0, random: mulberry32(4), stone, far, drain: far });
+wall([0, 0], [4.5, 0], 1.1); // from place to place, 1.1 m high
+for (const { mesh, lo, near } of finish()) console.log(mesh.count, lo, near); // for the world's level of detail
+```
+
+**Gives back:** `wall` lays one length from place to place; `finish` draws them all and gives back their cells, as `meshFarmCells` lists them.
+
 ## Water that takes the light of the hour, the rain and the wind
 
 `lightInWater` of `rendering/water/water-light.js`. The day on a land's waters, once a frame: the sun and the sky they mirror, the rain and the gusts on them, and the light within them.
