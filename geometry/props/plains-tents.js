@@ -93,7 +93,7 @@ export const poleTent = definePart(
               panel = panels[Math.floor(((((angle * poles) / TAU + 0.5) % poles) + poles) % poles)] ?? 1;
             return dyed(hide, panel * lerp(1, 0.42, sstep(1 - smoked, 1, up / high)) * (0.86 + 0.14 * sstep(0, 0.5, up)));
           },
-          { back: inside },
+          { flip: true, back: inside },
         );
       if (!doorWide) return between(() => 0, () => TAU, 0, high, poles * each); // prettier-ignore
       between(doorAt, up => TAU - doorAt(up), 0, doorHigh, poles * each);
@@ -165,13 +165,13 @@ export const feltTent = definePart(
             return ring(r * (1 + 0.006 * Math.sin(u * TAU * 11)), up)(u);
           },
           color,
-          { back: dyed(felt, 0.4) },
+          { flip: true, back: dyed(felt, 0.4) },
         );
       turned(3, v => [half + 0.03 * Math.sin(v * Math.PI), v * wall], (u, v) => piece(u, lerp(0.8, 1, sstep(0, 0.35, v)))); // prettier-ignore
       turned(5, roofAt, (u, v) => piece(u + 0.08, 0.95 - 0.35 * sstep(0.8, 1, v)));
       turned(
         1,
-        v => [half + eaves, wall - 0.06 - v * 0.14],
+        v => [half + eaves, wall - 0.2 + v * 0.14],
         u => piece(u + 0.08, 0.8),
       ); // the edge of the roof's felt
       const rope = (points, thick) => limb(builder, points, { thick, tip: 1, sides: detail ? 3 : 5, chance }, band);

@@ -17,7 +17,7 @@ function builtOf(part, told) {
     joints = part(builder, { seed: 3, ...told }),
     geometry = builder.build();
   geometry.computeBoundingBox();
-  return { joints, box: geometry.boundingBox, corners: geometry.attributes.position.count };
+  return { joints, geometry, box: geometry.boundingBox, corners: geometry.attributes.position.count };
 }
 const hill = (x, z) => 0.3 * x + 0.1 * z,
   line = [[-6, 0], [0, 2], [6, 0]]; // prettier-ignore
@@ -73,6 +73,18 @@ test('the tents of the plains stand as high as they are told, each open to its f
   assert.ok(Math.abs(yurt.box.max.y - 2.7) < 0.3);
   assert.ok(Math.abs(yurt.box.max.x - 3) < 0.4);
   for (const [{ joints }, half] of [[tipi, 2.5], [yurt, 3.05]]) assert.ok(Math.abs(joints.door.at.elements[14] - half) < 0.01); // prettier-ignore
+  // the hide is what one sees from without, and its dark side from within
+  for (const { geometry } of [tipi, yurt]) {
+    const { position, normal, color } = geometry.attributes,
+      tones = { out: [], in: [] };
+    for (let i = 0; i < position.count; i++) {
+      const [x, y, z] = [position.getX(i), position.getY(i), position.getZ(i)],
+        faces = (x * normal.getX(i) + z * normal.getZ(i)) / Math.hypot(x, z);
+      if (y > 0.5 && y < 1.2 && z < -1.5) tones[faces > 0.8 ? 'out' : faces < -0.8 ? 'in' : 'none']?.push(color.getX(i));
+    }
+    const [without, inside] = ['out', 'in'].map(side => tones[side].sort((a, b) => a - b)[tones[side].length >> 1]);
+    assert.ok(without > inside * 1.5, `${without} without, ${inside} within`);
+  }
   const pegged = builtOf(feltTent, { wide: 6, pegs: 6 });
   assert.ok(pegged.box.max.x > 4 && pegged.corners > yurt.corners);
 });

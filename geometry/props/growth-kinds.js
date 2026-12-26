@@ -68,7 +68,7 @@ export const GROWTH = {
     usual: { high: 6.5, thick: 0.46 },
     recipe: {
       trunk: { part: bole, narrows: 0.62, flare: 0.35, bends: 0.25, lean: 0.12, scars: 14, bark: 0x857b69 },
-      crown: { part: deadFronds, on: 'trunk.top', count: 9, long: 2, wide: 0.5, out: 0.8, droops: 0.85, frond: 0x8a7d62 },
+      crown: { part: deadFronds, on: 'trunk.top', count: 15, long: 2.3, wide: 0.6, out: 1, droops: 0.5, frond: 0x8a7d62 },
     },
   },
   fallenPalm: {
