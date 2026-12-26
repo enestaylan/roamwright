@@ -33,7 +33,11 @@ function opened(address, { kept = {}, html = havenPage().html } = {}) {
     waits,
     moved,
     location: { ...new URL(address, 'https://haven.test'), replace: to => moved.push(to) },
-    sessionStorage: { getItem: key => kept[key] ?? null, setItem: (key, value) => (kept[key] = value) },
+    sessionStorage: {
+      getItem: key => kept[key] ?? null,
+      setItem: (key, value) => (kept[key] = value),
+      removeItem: key => delete kept[key],
+    },
     performance: { getEntriesByType: () => [{ type: 'reload' }] },
     setTimeout: (work, after) => waits.push([after, work]),
   });
@@ -49,6 +53,7 @@ const boot = (host, given = {}) =>
     keepsPanel: ['wiki'],
     base: '/haven/',
     words: BOOT_WORDS,
+    steps: { place: 9, panel: 2 },
     times: { show: 200, wait: 6000, giveUp: 20000 },
     ...given,
   });
@@ -99,18 +104,18 @@ test('a button needs a sign, and tells its key', () => {
 test('the bar says at once what an address opens, and on the title only while the script is late', () => {
   const place = opened('/haven/place/quay');
   boot(place);
-  assert.deepEqual(said(place), [BOOT_WORDS.place, true]);
+  assert.deepEqual(said(place), [`1 of 9 · ${BOOT_WORDS.place}`, true]);
   const map = opened('/haven/?r=map');
   boot(map);
-  assert.deepEqual(said(map), [BOOT_WORDS.panel, false]);
+  assert.deepEqual(said(map), [`1 of 2 · ${BOOT_WORDS.panel}`, false]);
   const crossed = opened('/haven/map', { kept: { 'haven:crossing': '{}' } });
   boot(crossed);
-  assert.deepEqual(said(crossed), [BOOT_WORDS.crossing, true]);
+  assert.deepEqual(said(crossed), [`1 of 9 · ${BOOT_WORDS.crossing}`, true]);
   const title = opened('/haven/');
   boot(title);
   assert.deepEqual(said(title), ['', false]);
   title.waits.find(([after]) => after === 200)[1]();
-  assert.deepEqual(said(title), [BOOT_WORDS.loading, false]);
+  assert.deepEqual(said(title), [`1 of 2 · ${BOOT_WORDS.loading}`, false]);
 });
 
 test('a panel reloaded over a place goes back to the place, but for one that stays', () => {
@@ -119,7 +124,7 @@ test('a panel reloaded over a place goes back to the place, but for one that sta
     wiki = opened('/haven/wiki', under('wiki'));
   boot(map);
   boot(wiki);
-  assert.deepEqual([said(map)[0], said(wiki)[0]], [BOOT_WORDS.place, BOOT_WORDS.panel]);
+  assert.deepEqual([said(map)[0], said(wiki)[0]], [`1 of 9 · ${BOOT_WORDS.place}`, `1 of 2 · ${BOOT_WORDS.panel}`]);
 });
 
 test('a script that does not come has the page loaded afresh once, and then it says so', () => {
@@ -160,5 +165,5 @@ test('the scripts stand by themselves in the page, and nothing in them ends them
   assert.deepEqual(host.pool, []);
   const page = opened('/haven/place/quay');
   new Function('window', `with (window) {${bootScripts({ keep: 'haven', ready: 'haven' }).last.replace(/<\/?script>/g, '')}}`)(page);
-  assert.equal(said(page)[0], BOOT_WORDS.place);
+  assert.equal(said(page)[0], `1 of 2 · ${BOOT_WORDS.place}`);
 });

@@ -10,6 +10,8 @@ export { worldDocument } from './world-document.js';
 export { createWayBack } from './way-back.js';
 export { createGuidedJourneys } from './guided-journey.js';
 export { createVisitorStand } from './visitor-stand.js';
+export { createLandTravel, TRAVEL_WORDS } from './land-travel.js';
+export { createPlaceTravel } from './place-travel.js';
 export { placeSpot } from './place-spot.js';
 export { createJourneyStore } from './journey.js';
 export {
