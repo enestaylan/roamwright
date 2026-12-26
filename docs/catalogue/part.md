@@ -2118,6 +2118,28 @@ update(seconds); // from when it begins to give way
 
 **Gives back:** The floor, and what puts its pieces where they are so long after it began to go.
 
+## A room or a cavern in living rock, with ways out of it, and what of it stops a visitor
+
+`rockChamber` of `geometry/land/rock-chamber.js`. A chamber in living rock: four walls with the ways out of them, a floor worn by feet and a roof that hangs, each as rough as rock breaks. Several that share a side make a hold under the ground, and `hewnPassage` (room-hewn.js) runs from one's way out to the next one's. Worker-safe.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { rockChamber } from 'roamwright/geometry/land/rock-chamber.js';
+
+const rock = new GeometryBuilder();
+// a hall 20 m long with an arched way to the east, and the water-worn cave it opens on
+const { solids } = rockChamber(rock, {
+  ...{ x0: -20, x1: 0, z0: -4, z1: 4, floor: 3, high: 5 },
+  ways: [{ side: 'east', from: -2, to: 2, high: 3 }],
+});
+rockChamber(rock, {
+  ...{ x0: 0, x1: 40, z0: -20, z1: 20, floor: 3, high: 14, damp: { to: 6, color: 0x2a3026 } },
+  ways: [{ side: 'west', from: -2, to: 2, high: 3 }],
+});
+```
+
+**Gives back:** What stops a visitor: its walls, not its ways.
+
 ## A rope that hangs between two places, or lies coiled down
 
 `hangRope` of `geometry/ships/ship-ropes.js`. Round things swept along a line, for the ship kit: masts and yards that taper, ropes that hang by their own weight between the two places they are made fast, line coiled down on a deck or hung in a coil on a pin, a sail bundled along its yard, casks. Plain arrays, for workers and the page alike.
@@ -2382,6 +2404,21 @@ import { beastSkull } from 'roamwright/geometry/props/bone-parts.js';
 beastSkull(into, { long: 0.5, horns: 0.35 });
 ```
 
+## A slaughtered sheep, a goat or game hung up by its hind legs
+
+`strungBeast` of `geometry/props/strung-beast.js`. A dead beast strung up by its hind legs: a sheep or a goat at a butcher's, a hare or a deer from the hunt, an offering on a pole. It hangs straight down from its joint, whatever way that looks.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { bole } from 'roamwright/geometry/props/growth-parts.js';
+import { strungBeast } from 'roamwright/geometry/props/strung-beast.js';
+
+const into = new GeometryBuilder(),
+  { top } = bole(into, { high: 4, thick: 0.14, lean: 0.4 });
+strungBeast(into, { at: top.at, drop: 0.5, hide: 0x8a7e68, horns: 0.2 });
+strungBeast(into, { long: 0.32, legs: 1.5, drop: 0.1, hide: 0x7a6448 }); // a hare
+```
+
 ## A spider's web across a street, a gorge or a ruined tower, seen from below or from far off
 
 `buildHungWeb` of `geometry/animals/hung-web.js`. A great web hung between two high places: its rim slung from one to the other in two sagging lines, spokes to a hub that is off its middle, rings of thread that hang a little between the spokes, drops of rain on its lower rim, and by chance something wrapped up in it.
@@ -2494,6 +2531,20 @@ hillStair(into, { onGround: true, points: [[20, 4], [10, 9], [4, 2]], parapet: 0
 const round = Array.from({ length: 48 }, (_, i) => [Math.sin(i / 7.64) * 13, Math.cos(i / 7.64) * 13]);
 benchedPath(into, { onGround: true, points: round, closed: true, gaps: [[12, 7, 4]] });
 ```
+
+## A stair, a tunnel or a niche cut through rock
+
+`createRoomHewn` of `geometry/rooms/room-hewn.js`. Passages cut through living rock inside a room: a stair hewn down into the dark, the low tunnel it ends in, the niches cut in its walls for whatever is kept there. A passage follows a line of stations through the room's frame; between two stations its floor slopes, lies level or is cut in rough steps, and its walls and low arched roof are one sheet of chisel-scarred rock that narrows, widens, lowers or rises from station to station. Each builds into a room started with `startRoom`, in its frame, and notes the rock round it as light-blocking boxes and its walls as what bars a walker's way.
+
+```js
+import { createRoomHewn } from 'roamwright/geometry/rooms/room-hewn.js';
+
+const { hewnPassage } = createRoomHewn(),
+  stations = [{ x: 0, z: 0, floor: 0, half: 1, height: 2.4 }, { x: 0, z: 9, floor: -3, half: 1, height: 2.4, steps: 14 }];
+hewnPassage(room, { stations }); // a stair of fourteen steps, three metres down
+```
+
+**Gives back:** `hewnPassage`, `passageAt`.
 
 ## A stretcher, or somebody asleep or sick under a blanket
 
@@ -3944,6 +3995,16 @@ const into = { mesh: new VehicleMesh(), glass: new VehicleMesh(), level: 0 }; //
 const shuttle = plainBody(into, { long: 5.2, wide: 1.9, high: 2.3, windows: 4, doors: 1, axles: [0.9, 4.2] });
 ```
 
+## The canvas of a tent of my own, with its poles, doorway and ropes
+
+`ridgeCanvas` of `geometry/props/tent-parts.js`. What a tent is made from: canvas over a ridge pole, sagging in catenaries between the poles, with stitched seams, a doorway with its flaps tied back, and guy ropes to pegs.
+
+```js
+import { ridgeCanvas } from 'roamwright/geometry/props/tent-parts.js';
+
+ridgeCanvas(into, { wide: 1.6, long: 2.4, high: 1.3, eaves: 0.3, door: 1.05, canvas: 0xd8d2c0 }); // low and pale, for one
+```
+
 ## The ends of a long bridge, down to its banks
 
 `bridgeDecks` of `geometry/towns/bridge-landings.js`. How a long bridge comes down to its banks: at each end a causeway with its parapets, falling from the bridge's deck to the ground, and the abutment it lands on, with wing walls splayed into the bank. For a bridge of `buildArcadeBridge` or any other on such a frame; and the decks a visitor walks on over all of it. Worker-safe.
@@ -4210,6 +4271,17 @@ beakedSkull(into, shapes, { x: 0, y: 0, z: 0, yaw: 0.6, tone, dark: [0.05, 0.04,
 fingerBones(into, shapes, { x: 1, z: 0, yaw: 0, tone, groundAt: () => 0 });
 ```
 
+## The tide line of a beach, its dry weed and broken shell; the dead crown of a fallen palm
+
+`wrackLine` of `geometry/props/shore-parts.js`. What the sea and the wind leave on a shore: the strand of weed and shell along the line a tide reached, and the dead crown of a palm that fell.
+
+```js
+import { wrackLine } from 'roamwright/geometry/props/shore-parts.js';
+
+wrackLine(into, { lines: [[[-30, 2], [0, 0], [30, 3]]], groundAt }); // dark weed at the line itself
+wrackLine(into, { lines: [[[-30, 1], [0, -1], [30, 2]]], wide: 0.12, gone: 0.4, weed: 0x928468, shells: 1.2, groundAt }); // and shell a stride below
+```
+
 ## The walls, the battlements or the great door of a castle
 
 `deepWall` of `geometry/towns/keep-parts.js`. The parts of a keep, the great tower of an old stronghold: thick walls between buttresses with few openings set deep in them, a battered foot, a crenellated head on corbels, a walk of leads, and a great arched door over low steps. Parts of a house as those of house-parts.js; a wall or a gatehouse of your own takes the head and the door as well. Worker-safe.
@@ -4429,7 +4501,7 @@ const { scree, hollow } = coverAt({ heights, spacing: 8, stride }, 32 * stride +
 
 ## Where to stand many things by chance, or in rows, with the way between them kept free
 
-`scatteredPlaces` of `geometry/ground/scattered-places.js`. Where many things stand on open ground: strewn over it by chance, or in the ragged rows of a town's plots. Each place has what chance gave it, so that the thing that stands there can be turned, sized or left out by it.
+`scatteredPlaces` of `geometry/ground/scattered-places.js`. Where many things stand on open ground: strewn over it by chance, round a middle or beside a way and thicker near it, or in the ragged rows of a town's plots. Each place has what chance gave it, so that the thing that stands there can be turned, sized or left out by it.
 
 ```js
 import { griddedPlaces, scatteredPlaces } from 'roamwright/geometry/ground/scattered-places.js';
@@ -4437,6 +4509,8 @@ import { griddedPlaces, scatteredPlaces } from 'roamwright/geometry/ground/scatt
 const road = x => 4 * Math.sin(x / 20);
 for (const { x, z, turn, share } of scatteredPlaces({ count: 60, area: [-50, -40, 50, 40], but: (x, z) => Math.abs(z - road(x)) < 5 }))
   console.log('a stone', x, z, 'turned', turn, 'and', 0.5 + share, 'm large');
+const thicket = scatteredPlaces({ count: 90, round: { from: 6, to: 40, towards: 0.4 }, tries: 12, but: (x, z) => x > 20 }); // the sea to the east
+const woods = scatteredPlaces({ count: 200, beside: { line: [[0, 0], [40, 90], [30, 200]], from: 12, to: 55, towards: 0.3 } }); // to its right
 const plots = griddedPlaces({ columns: 9, rows: 5, apart: [16, 14], loose: [2, 3], kept: 0.9 });
 ```
 

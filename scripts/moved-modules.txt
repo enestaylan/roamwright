@@ -1156,3 +1156,4 @@ geometry/laid-outlines.js geometry/shapes/laid-outlines.js
 motion/act-table.js motion/people/act-table.js
 motion/film-visitor.js motion/films/film-visitor.js
 motion/scene-foley.js motion/films/scene-foley.js
+geometry/plants/plant-palm-frond.js geometry/shapes/fallen-frond.js

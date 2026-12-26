@@ -98,6 +98,16 @@ test('the walls of a house say where a walker stops, and leave him its door', ()
   assert.ok(joints.solids.length >= 5, 'four walls, one of them in two for the door');
 });
 
+test('a shell nobody walks into is dark inside as far up as it is told', () => {
+  // the corners of the dark, half a hand inside the walls
+  const top = gloom =>
+    made(into => houseShell(into, { wide: 8, deep: 6, high: 9, thick: 0.5, door: 0, gloom })).spots.filter(
+      ([x, y, z]) => Math.abs(Math.abs(x) - 3.45) < 1e-4 && Math.abs(Math.abs(z) - 2.45) < 1e-4 && Math.abs(y - 4.5) < 1e-4,
+    ).length;
+  assert.equal(top(0), 0);
+  assert.ok(top(0.5) >= 4);
+});
+
 test('a column snaps where it is told, and goes into the ground as far', () => {
   const { low, high } = made(into => brokenColumn(into, { high: 3, wide: 0.8, founded: 0.5 }));
   near(low[1], -0.5, 1e-6, 'its foot');
