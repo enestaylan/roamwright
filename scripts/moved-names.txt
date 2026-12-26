@@ -1,0 +1,26 @@
+# Names that went to another module while their old one stayed: old module, new module, the names. moved-paths.mjs reads it.
+geometry/animals/canine-coat.js geometry/animals/canine-colours.js canineCoat
+geometry/animals/creature-parts.js geometry/animals/creature-tail.js tail
+geometry/people/head-mesh.js geometry/people/head-mesh-folds.js lidEdge
+geometry/people/head-shape.js geometry/people/head-lines.js FURROWS LID_ABOVE LID_BELOW LID_LOW LID_TOP
+geometry/people/looks-today.js geometry/people/peoples-today.js TODAY_TONES TODAY_PEOPLES GREY_HAIR wardrobeOf peoplesOf
+geometry/people/person-hair.js geometry/people/hair-choice.js beardOf cutOf shortnessOf
+geometry/props/remains.js geometry/props/bone-heaps.js charredBoneScatter ashBoneMound emberBoneHeap
+geometry/towns/camp-layout.js geometry/towns/wagon-camp.js buildPicketLine buildWagonCamp
+geometry/towns/canal-network.js geometry/towns/canal-line.js canalSampleAt canalFootprints
+geometry/towns/city-facade.js geometry/towns/city-facade-windows.js pierceWall
+motion/animals/limbed-pose.js motion/animals/limbed-binding.js bindLimbed
+motion/animals/quadruped.js motion/animals/quadruped-rig.js BONE QUADRUPED_BONES EYE_BONES LEGS MANE_BONES bindRig makeRig rememberBoneRest restoreBoneRest
+motion/animals/saurian-pose.js motion/animals/saurian-binding.js bindSaurian
+motion/fights/melee-exchange.js motion/fights/melee-flank.js flankOf sideOn
+motion/people/body-joints.js motion/people/body-segments.js JOINT JOINTS MASS THICK DRAG BONES LIMITS
+motion/people/ground-change.js motion/people/ground-paths.js follow
+motion/walking/figure-locomotion.js motion/walking/walk-sums.js TOP_PACE turnBetween
+rendering/camera/scene-coverage.js rendering/camera/coverage-poses.js DEFAULT_POSE_SHOTS
+rendering/camera/shot-sight-solver.js rendering/camera/shot-sight-bounds.js SHOT_SIGHT_BOUNDS
+rendering/people/crowd-batches.js rendering/people/crowd-walks.js bakeCrowdWalks
+rendering/people/crowd-skinning.js rendering/people/crowd-far-batches.js createFarCrowdPair buildFarCrowdBatches createMassPacer
+rendering/people/crowd-update.js rendering/people/crowd-levels.js crowdLens crowdLevel
+rendering/people/crowd-update.js rendering/people/crowd-register.js registerCrowd registerCrowdPaced
+runtime/films/caption-place.js runtime/films/caption-slots.js CAPTION_PLACES CAPTION_PLACE_DEFAULTS projectScreenFaces captionSlotRect chooseCaptionPlace
+runtime/visitor/place-set-down.js runtime/visitor/marker-framing.js MARKER_ARRIVAL_DEFAULTS projectCameraNdc isMarkerFramed arriveFacingMarker
