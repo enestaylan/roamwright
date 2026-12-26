@@ -9,6 +9,14 @@
  * Further off, where the land's mesh is drawn at its first coarser level, a lighter copy of the face is laid over whichever
  * of the two meshes stands higher, so that the land need not be held at its finest there. What walks on the mound stands
  * on the face ({@link MoundFaces.heightAt}). Typed arrays only, the same on a page and in a worker.
+ *
+ * ```js
+ * const { fbm, vnoise } = createNoise(7),
+ *   faces = createMoundFaces({ vnoise, hash2: createHash(7), earthworks: createEarthworks({ fbm, vnoise }) });
+ * ```
+ *
+ * @level part
+ * @need the runnelled cliff face of a mound, finer than the land's mesh can hold it
  * @module
  */
 

@@ -2,6 +2,14 @@
  * The two textures every plant is drawn with, one of each to a page: the leaf atlas its leaf cards are cut out of
  * (geometry/plants/leaf-atlas.js) and the barks its wood wears (geometry/plants/bark-atlas.js). Their pixels are drawn in code: by an
  * application's workers where it offers them (`paintPlantTexturesBy`), else here on first use.
+ *
+ * ```js
+ * askForPlantTextures(what => pool.run('plant texture', what), { fine: true });
+ * await plantTexturesPainted();
+ * ```
+ *
+ * @level matter
+ * @need leaves and bark for every plant of a page
  * @module
  */
 import * as THREE from 'three';
@@ -30,6 +38,20 @@ const painting = [];
 export function paintPlantTexturesBy(request, { fine = false } = {}) {
   painter = request;
   fineLeaves = fine;
+}
+let askedFor = false;
+/**
+ * Asks for the textures every plant wears, the leaves and the bark, once: off the page where there is a worker.
+ * @param {((what: 'leaves' | 'fine leaves' | number) => Promise<any>) | null} request As {@link paintPlantTexturesBy} takes it.
+ * @param {object} [options] The same.
+ * @param {boolean} [options.fine=false] Leaves painted twice as fine.
+ */
+export function askForPlantTextures(request, options) {
+  if (askedFor) return;
+  askedFor = true;
+  if (request) paintPlantTexturesBy(request, options);
+  leafCardTexture();
+  barkTexture();
 }
 /** Kept when every plant texture asked for so far has its pixels. */
 export const plantTexturesPainted = () => Promise.all(painting.splice(0));

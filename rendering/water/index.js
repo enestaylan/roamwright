@@ -11,6 +11,7 @@ export {
   seaShore,
   streamIntoStill,
   streamDying,
+  riverRibbon,
 } from './still-water.js';
 export { setSeaPlume } from './sea-plume.js';
 export { createSimpleWater } from './water-simple.js';

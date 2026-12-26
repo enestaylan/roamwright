@@ -6,6 +6,13 @@
  * cell is (`land-wildness.js`), so what is built and laid out keeps its level.
  *
  * Plain arithmetic over seeded noise, the same on a page and in a worker; nothing here allocates.
+ *
+ * ```js
+ * const relief = createNearRelief({ vnoise: createNoise(7).vnoise, hash2: createHash(7) });
+ * ```
+ *
+ * @level matter
+ * @need sheep tracks, tussocks and half-sunk stones on wild ground underfoot
  * @module
  */
 

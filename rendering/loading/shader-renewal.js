@@ -3,6 +3,13 @@
  * load as a later visit does. Installed before the world loads, this renames main in every shader with the salt (the same work, other
  * text), so that no cache can serve it, and with `parallel` asks the driver for parallel shader compilation. The function must stand
  * on its own with nothing from this module: Playwright tools also inject its source into a page.
+ *
+ * ```js
+ * renewShaders({ salt: Date.now() % 1e6 }); // before the world loads
+ * ```
+ *
+ * @level part
+ * @need a first visit's compiling measured again on a browser that knows the page
  * @module
  */
 

@@ -1,5 +1,14 @@
 /**
  * Decides when shaders are compiled: all at once behind a loading screen, and a few at a time once somebody walks about.
+ *
+ * ```js
+ * const beginCompiles = root => renderer.compileAsync(root, camera, scene),
+ *   schedule = createCompilationSchedule({ renderer, scene, beginCompiles, putToUse: async () => {}, useProgram: () => {} });
+ * await schedule.warmShaders(scene, { blocking: true });
+ * ```
+ *
+ * @level part
+ * @need shaders all built behind the loading bar, and a few at a time after it
  * @module
  */
 

@@ -1,5 +1,13 @@
 /**
  * The size the picture is drawn at: the page's size, the screen's density and the most pixels a device can afford.
+ *
+ * ```js
+ * const viewport = createViewportSizer({ renderer, width: () => innerWidth, height: () => innerHeight, budget: 3.7e6 });
+ * viewport.resize();
+ * ```
+ *
+ * @level part
+ * @need a picture that fits its page and no more pixels than the device can draw
  * @module
  */
 

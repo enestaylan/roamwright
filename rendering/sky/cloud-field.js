@@ -1,6 +1,13 @@
 /**
  * Where the clouds are: the one field that the sky draws them from and the ground takes their shadows from, so that a shadow lies
  * under its cloud.
+ *
+ * ```js
+ * const field = createCloudField({ height: 1200 });
+ * ```
+ *
+ * @level world
+ * @need clouds whose shadows lie under them
  * @module
  */
 

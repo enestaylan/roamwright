@@ -4,6 +4,13 @@
  * losses, caps consecutive renewals per session, and reloads or renews the page in place. A page that is not shown
  * is renewed only when it is shown again: renewed unseen, it would take from the page that is looked at.
  * Worker-safe: canvas and browser host enter via parameters.
+ *
+ * ```js
+ * const stop = watchContextLost({ canvas, getQuality, isInWorld, keepOnce, keepFit, hasManualChoice, onRenew, onReload });
+ * ```
+ *
+ * @level world
+ * @need a page that comes back when the graphics card has dropped it
  * @module
  */
 import { LEVELS, presetOf } from './quality-store.js';

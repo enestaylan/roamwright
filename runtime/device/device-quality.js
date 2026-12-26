@@ -1,6 +1,14 @@
 /**
  * The first guess at how much a device can draw, made before any frame is timed, and the choices that follow from it: the presets
  * offered, how the picture is finished, when the ground is drawn.
+ *
+ * ```js
+ * const { deviceQuality } = createDeviceQuality({ renderer, device: readDevice() });
+ * deviceQuality(); // 'low', 'medium' or 'high'
+ * ```
+ *
+ * @level part
+ * @need a first guess at what a device can draw
  * @module
  */
 
