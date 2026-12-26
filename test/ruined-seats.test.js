@@ -6,6 +6,10 @@ import { GeometryBuilder } from '../geometry/builder/builder.js';
 import { windDrift } from '../geometry/land/wind-drift.js';
 import { clawScores, ringInstrument, smashedThrone, steppedDais } from '../geometry/props/ruined-seats.js';
 import { raggedFigure } from '../geometry/props/ragged-figure.js';
+import { heldCaptive } from '../geometry/props/held-captive.js';
+import { groundRoot, rootWall } from '../geometry/plants/root-wall.js';
+import { createNoise } from '../math/numbers/noise.js';
+import { mulberry32 } from '../math/numbers/random.js';
 import { createCloudLid } from '../rendering/sky/cloud-lid.js';
 import { metalDome, wroughtCrown } from '../geometry/towns/metal-dome.js';
 import { causewayHeights, causewayPiece } from '../geometry/towns/paved-causeway.js';
@@ -95,4 +99,25 @@ test('a lid of cloud is not drawn while it is open', () => {
   assert.ok(lid.mesh.visible && lid.mesh.material.opacity === 0.6 && lid.mesh.material.color.b > 0.29);
   lid.close(0, new Color());
   assert.equal(lid.mesh.visible, false);
+});
+
+test('a wall of roots runs from one place to the other, and its near face takes more than a far one', () => {
+  const grown = way => {
+      const crowns = new GeometryBuilder();
+      return boxOf(into =>
+        rootWall(into, crowns, { from: [0, 0], to: [12, 0], height: 6, way, random: mulberry32(3), noise: createNoise(3) }),
+      );
+    },
+    [near, far] = [grown(1), grown(0)];
+  assert.ok(near.box.min.x < 0.1 && near.box.max.x > 11.9 && near.box.max.y > 5);
+  assert.ok(near.count > 1.5 * far.count);
+  const lying = boxOf(into =>
+    groundRoot(into, { x: 0, z: 0, turn: 0, length: 12, radius: 0.3, depth: 1, random: mulberry32(8), groundAt: () => 2 }),
+  );
+  assert.ok(lying.box.min.y > 1.2 && lying.box.max.y < 2.8 && lying.box.max.x > 5);
+});
+
+test('a captive strains out of the wall, as tall as it is told, and is held from behind it', () => {
+  const { box } = boxOf(into => heldCaptive(into, { size: 2, up: 1, horned: 0, seed: 2 }));
+  assert.ok(box.max.y > 2.2 && box.max.y < 2.7 && box.min.z < -0.7 && box.max.z > 0.5);
 });
