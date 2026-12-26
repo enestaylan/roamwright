@@ -61,7 +61,7 @@ export function roofOver(space, x, z) {
  * Whether a space is a room, lit by its own light and not by the sky.
  * @param {object} space
  * @param {boolean} [space.flyable] Whether it is flown in: a land, never a room.
- * @param {{ amb?: unknown, indoor?: boolean }} [space.env] The light of its own: its `amb`ient light, or only that it lies `indoor`s.
+ * @param {{ amb?: unknown, indoor?: boolean }} [space.env] Its environment (`env` for short), the light of its own: its `amb`ient light, or only that it lies `indoor`s.
  * @returns {boolean} True for a room.
  */
 export const isRoom = ({ flyable, env }) => !flyable && !!(env && (env.amb || env.indoor));
