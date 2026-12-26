@@ -3,21 +3,11 @@
  * @module
  */
 
-import {
-  HIDE,
-  HideBuilder,
-  PUPIL,
-  beadEyes,
-  blend,
-  chain,
-  clamp,
-  lerp,
-  mottle,
-  pelt,
-  shade,
-  sstep,
-  walkingLegs,
-} from './arthropod-parts.js';
+import { HIDE, PUPIL } from './hide-tags.js';
+import { HideBuilder } from './hide-builder.js';
+import { beadEyes, chain, pelt, walkingLegs } from './arthropod-parts.js';
+import { blend, mottle, shade } from './hide-colours.js';
+import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
 import { VEINS } from './hide-tags.js';
 import { FLIERS, coloured, legLook, wings } from './flier-rows.js';
 

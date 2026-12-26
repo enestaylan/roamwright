@@ -295,6 +295,24 @@ player.x; // 4
 
 **Gives back:** `eye`, `view`, `halt`, `whereabouts`, `goBack`, `standBy`, `gaze`, `takeOver`.
 
+## A visitor who walks and flies, on a desk and on a phone
+
+`createWalkAndFly` of `motion/visitor/walk-and-fly.js`. Going about a world in the first person, ready made: the player (`motion/visitor/player.js`) and the bindings (`runtime/visitor/world-controls.js`) joined, on foot or on the wing. W A S D or the arrows go, the mouse looks, Shift goes faster, F or Space twice changes between flying and walking, Space jumps or rises, Q sinks, Esc or a double click frees the mouse; on a touch screen a stick comes up under the left thumb; one button takes off and rises, another sinks and, at the ground, lands. `createKeyGuide` tells these keys on the page.
+
+```js
+import { createSpaces } from 'roamwright/motion/solids/spaces.js';
+import { createWalkAndFly } from 'roamwright/motion/visitor/walk-and-fly.js';
+import { createKeyGuide } from 'roamwright/runtime/pages/key-guide.js';
+
+const spaces = createSpaces({ id: 'town', flyable: true, ground: (x, z) => 0, bound: 400 });
+const visitor = createWalkAndFly({ camera, canvas, spaces });
+createKeyGuide();
+visitor.begin();
+visitor.update(1 / 60); // once a frame, the seconds since the last
+```
+
+**Gives back:** `update` moves the visitor and the camera, once a frame; `begin` sets off from where the camera is, on the wing unless told `false`; `arrive` sets them down in flight before a place, facing it, over what stands in between; `where` is the visitor, or the camera while nobody goes about. **Ends:** `dispose()`. **Shown by:** [modern-town.js](../../examples/modern-town.js).
+
 ## A visitor who walks, swims, climbs steps and flies
 
 `createPlayer` of `motion/visitor/player.js`. First-person walking and flight over terrain, water and raised surfaces.
@@ -387,6 +405,18 @@ const sky = skies.at(1, 12, 0.6, likely, {}); // land 1, day 12, a little after 
 ```
 
 **Gives back:** `kindAt(land, spell, likely)`, a spell's kind by name, and `at(land, day, hour, likely, out)`, which fills `out` with the sky's numbers.
+
+## Buttons on the page for what the keys do
+
+`createPageButtons` of `runtime/pages/page-buttons.js`. A column of small buttons at the page's left edge, one for each thing a key opens, so that a visitor with only fingers has them too. On a low page they shrink until all of them fit.
+
+```js
+import { PAGE_ICONS, createPageButtons } from 'roamwright/runtime/pages/page-buttons.js';
+
+createPageButtons({ buttons: [{ name: 'Settings', icon: PAGE_ICONS.settings, press: () => {} }] });
+```
+
+**Gives back:** Hide it with `element.hidden`. **Ends:** `dispose()`.
 
 ## Clouds whose shadows lie under them
 
@@ -496,6 +526,30 @@ const takeAway = addHouses(spaces, [{ points: [[0, 0], [8, 0], [8, 6], [0, 6]], 
 ```
 
 **Gives back:** Takes them all away again. **Shown by:** [modern-town.js](../../examples/modern-town.js), [small-world-town.js](../../examples/small-world-town.js).
+
+## One look for everything that stands round the world
+
+`applyPageTheme` of `runtime/pages/page-theme.js`. The look that everything round a world shares (its map, panels, title, wiki, graphs): a few colours, two typefaces, sizes and spacing. A page reads each as a custom property `--rw-<name>` with the default beside it, so that nothing has to be set, one word recolours every page, and a world's own stylesheet can set the same properties instead.
+
+```js
+import { applyPageTheme } from 'roamwright/runtime/pages/page-theme.js';
+
+applyPageTheme(document.body, { accent: '#ffb25a', display: 'Georgia, serif' });
+```
+
+## One part of the page telling the others that something happened
+
+`createEvents` of `runtime/pages/events.js`. Events between the parts of a page that do not know one another: one part says that something happened, others listen for it by name.
+
+```js
+import { createEvents } from 'roamwright/runtime/pages/events.js';
+
+const { emit, on } = createEvents();
+on('land:raised', land => console.log(land + ' stands'));
+emit('land:raised', 'haven');
+```
+
+**Gives back:** `on`, `onFor`, `releaseListeners`, `emit`.
 
 ## Rain that slants with the wind
 
@@ -709,6 +763,46 @@ sunMoon(0.5, 3, 0, sun, moon); // noon of the third day: `sun` points up
 ```
 
 **Gives back:** `hour` is the share of the day that has gone, 0 to 1 from midnight; `days` the days before it; `moonTurn` turns the moon's path, radians. **Shown by:** [small-world.js](../../examples/small-world.js).
+
+## To say what each key does, and when
+
+`createKeyTable` of `runtime/pages/key-table.js`. What the keys of a page do, as a table: a row for each key, with the moments in which it counts, so that a page says its keys in one place and none of them acts behind a film, a panel or a field that is written in.
+
+```js
+import { createKeyTable } from 'roamwright/runtime/pages/key-table.js';
+
+const keys = createKeyTable({
+  now: () => 'world',
+  rows: [
+    { key: 'KeyM', in: 'world panel', does: () => console.log('the map') },
+    { key: '/', in: 'world', does: () => console.log('the search') },
+  ],
+});
+addEventListener('keydown', keys.press);
+```
+
+**Gives back:** `press` says whether a row took the key; the browser then does nothing with it. A key held down counts once, unless its row `repeats`. Keys pressed in a field, or with Ctrl, Alt or Meta, are the field's and the browser's.
+
+## Walking and looking by keys, mouse or thumb
+
+`createWorldControls` of `runtime/visitor/world-controls.js`. Generic first-person world input bindings: touch virtual joystick + look drag + tap picking, mouse drag + Pointer Lock with release cooldown + double-click escape, keyboard movement key tracking with double-Space flight toggle, and press-and-hold vertical flight buttons.
+
+```js
+import { createWorldControls } from 'roamwright/runtime/visitor/world-controls.js';
+
+const keys = new Set(), // what is pressed, read by whoever moves the visitor
+  controls = createWorldControls({
+    canvas,
+    keys,
+    pad: { x: 0, y: 0, up: 0, joyId: -1, lookId: -1 },
+    isPlaying: () => true,
+    look: (across, up) => console.log('turned by', across, up),
+    onTap: (x, y) => console.log('pressed at', x, y),
+  });
+controls.dispose();
+```
+
+**Gives back:** `dispose`, `resetDoubleSpace`. **Ends:** `dispose()`.
 
 ## Water that mirrors what stands about it
 

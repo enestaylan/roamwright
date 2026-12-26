@@ -17,7 +17,7 @@
 import { Matrix4 } from 'three';
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
 import { definePart, jointAt } from '../builder/assemble.js';
-import { C } from '../builder/primitives.js';
+import { colorOf } from '../builder/primitives.js';
 import { ballAt } from './person-eyes.js';
 
 const BALL = 0.012, // the radius of a grown one (metres)
@@ -38,8 +38,6 @@ const BALL = 0.012, // the radius of a grown one (metres)
   // a pupil that is no round: half its breadth and height as shares of the ball's radius
   PUPILS = { slit: [0.07, 0.38], bar: [0.34, 0.1] },
   LID = { from: 0.05, to: 0.42, dark: 0.45 }; // between which heights the upper lid shades the ball, and how much
-
-const colourOf = colour => (Array.isArray(colour) ? colour : C(colour));
 
 /**
  * The ball of an eye, its middle at the joint, looking along +z.
@@ -69,8 +67,8 @@ export const eye = definePart(
           .join(' or ')}`,
       );
     const radius = own.radius ?? (fits?.wide ? fits.wide / 2 : BALL),
-      iris = colourOf(own.iris ?? fits?.iris ?? 0x5b4124),
-      white = colourOf(own.white),
+      iris = colorOf(own.iris ?? fits?.iris ?? 0x5b4124),
+      white = colorOf(own.white),
       segments = SEGMENTS[detail],
       [aside, up] = own.gaze,
       turned = new Matrix4().makeRotationY(aside).multiply(new Matrix4().makeRotationX(-up)),

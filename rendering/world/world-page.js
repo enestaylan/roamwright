@@ -27,20 +27,24 @@ import { createWorldSearch } from '../../runtime/search/world-search-page.js';
 import { kindEntries } from '../../runtime/search/world-search.js';
 import { createWorldWiki } from '../../runtime/wiki/world-wiki.js';
 import { ROAD_WIDTH } from './world-land.js';
-import { PLACE_KINDS, createWorldMap } from '../maps/world-map.js';
+import { PLACE_FIELDS, PLACE_KINDS } from '../maps/place-kinds.js';
+import { createWorldMap } from '../maps/world-map.js';
 import { PAGE_PARTS, WORLD_PARTS } from './world-parts.js';
 
-/** The visitor goes about by the page: its keys, its mouse, and what a thumb holds on a touched screen. */
-export { createWalkAndFly } from '../../motion/visitor/walk-and-fly.js';
-
-/** What a place's row holds: its name and where it is; what kind it is (a kind of the map) and a line about it, if any. */
-export const PLACE_FIELDS = Object.freeze({
-  name: 'text', // on the map and in the search
-  x: 'number', // where it is, metres
-  z: 'number', // north is -z
-  'kind?': Object.keys(PLACE_KINDS), // its sign on the map: `landmark` unless given; a `region` and a `district` are written across the ground
-  'desc?': 'text', // a line about it, on its card
-});
+/**
+ * A canvas that fills the page, for a world whose page has none.
+ *
+ * @param {Document} doc The page.
+ * @param {string} name What it is called to one who hears the page read.
+ * @returns {HTMLCanvasElement}
+ */
+export function newCanvas(doc, name) {
+  const canvas = doc.createElement('canvas');
+  canvas.tabIndex = 0;
+  canvas.setAttribute('aria-label', name);
+  doc.body.append(canvas);
+  return canvas;
+}
 
 /**
  * Lays the ground of the page, before anything stands on it: no scrolling, the safe edges, the world's canvas from edge to edge.
@@ -73,7 +77,7 @@ export const PAGE_WORDS = Object.freeze({
  * @param {object} options.spaces A `createSpaces`.
  * @param {object | null} [options.visitor=null] A `createWalkAndFly`; without one the search needs a `travel` of its own to be there.
  * @param {{ groundAt: Function, seaLevel: number | null, size: number }} options.land What `createWorldLand` gave.
- * @param {object[]} [options.places=[]] Rows of {@link PLACE_FIELDS}.
+ * @param {object[]} [options.places=[]] Rows of {@link rendering/maps/place-kinds!PLACE_FIELDS | PLACE_FIELDS}.
  * @param {{ line: number[][], name?: string }[]} [options.roads=[]]
  * @param {object[]} [options.homes=[]] What `planHomes` gave.
  * @param {object[]} [options.people=[]] Rows of `PERSON_FIELDS`: the search finds those who have a name.

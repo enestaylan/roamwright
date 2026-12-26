@@ -4,7 +4,7 @@
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
-import { beastHeadFrame, beastHeadPlace, beastSkull, headEyes, hung } from './beast-skull.js';
+import { beastHeadFrame, beastSkull, headEyes, hung } from './beast-skull.js';
 import { squareTo } from './creature-body.js';
 import { socketEye } from './creature-eye.js';
 import { wayOn } from './head-frame.js';
@@ -258,4 +258,4 @@ function reshapeHead(table, { wide = 1, deep = 1, teeth = 1, eye = 1, snout = 1,
   };
 }
 
-export { reshapeHead, hangs, lipAt, lipFront, saurianEyes, saurianFace, saurianSkull, tooth, beastHeadPlace };
+export { reshapeHead, hangs, lipAt, lipFront, saurianEyes, saurianFace, saurianSkull, tooth };

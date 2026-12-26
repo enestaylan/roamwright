@@ -3,7 +3,7 @@ import test from 'node:test';
 import { clamp, sstep } from 'roamwright/math/numbers/scalar.js';
 import { createNoise } from 'roamwright/math/numbers/noise.js';
 import { createHash } from 'roamwright/math/numbers/random.js';
-import { RANGE_SHAPE, crestOf } from 'roamwright/math/land/mountain-ranges.js';
+import { RANGE_SHAPE, crestOf } from 'roamwright/math/land/mountain-ranges-shape.js';
 import { createRangeCrest } from 'roamwright/math/land/mountain-ranges-crest.js';
 import { createRangeSpurs } from 'roamwright/math/land/mountain-ranges-spurs.js';
 import { createRangeFlank } from 'roamwright/math/land/mountain-ranges-flank.js';

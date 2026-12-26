@@ -5,7 +5,7 @@
  */
 import * as THREE from 'three';
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
-import { JOINT } from './body-joints.js';
+import { JOINT } from './body-segments.js';
 import { acrossOf, mirrorTurn } from '../bodies/body-side.js';
 import { HEAD_JOINT, HIPS } from '../../geometry/bodies/figure-bones.js';
 import { turnPalms } from './figure-crawl.js';
@@ -58,7 +58,7 @@ export const FALLING_BONES = [
 /** Whether a figure has the bones a fall needs: a person's. */
 export const canFall = a => !!(a.chest && a.legL && a.shinL && a.footL && a.foreL && a.handL && a.head && a.root);
 
-// The bones on the side of the body's left and right as its weights have them (body-joints.js): the rig's own names, or for a
+// The bones on the side of the body's left and right as its weights have them (body-segments.js): the rig's own names, or for a
 // right-handed body, whose frame is mirrored (body-side.js), each the other's.
 const NAMES = ENDS.map(([, name]) => name),
   OTHER_NAMES = NAMES.map(name => name.replace(/[LR]$/, side => (side === 'L' ? 'R' : 'L'))),

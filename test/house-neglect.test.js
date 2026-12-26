@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createHouseKit, createHouseNeglect, createUnitShapes } from '../index.js';
-import { KIT_KEYS } from '../geometry/towns/house-kit-frame.js';
+import { KIT_KEYS } from '../geometry/builder/house-kit-palette.js';
 
 const shapes = createUnitShapes(),
   { neglect, ironSpikes } = createHouseNeglect({ shapes }),

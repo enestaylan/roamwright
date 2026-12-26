@@ -9,7 +9,8 @@ import { createJourneyStore } from '../runtime/visitor/journey.js';
 import { slugify } from '../runtime/pages/site-addresses.js';
 import { createSitePages, pageCard } from '../runtime/wiki/site-pages.js';
 import { createWikiCatalog } from '../runtime/wiki/wiki-catalog.js';
-import { createTitleBackdrop, ridgeNoise } from '../rendering/pages/title-backdrop.js';
+import { createTitleBackdrop } from '../rendering/pages/title-backdrop.js';
+import { ridgeNoise } from '../rendering/pages/title-backdrop-sprites.js';
 
 test('scene flash pulses exposure, bloom boost, light spill, dark dips, and clears cleanly', () => {
   const renderer = { toneMappingExposure: 1.0 };

@@ -19,7 +19,7 @@ export {
 export { createFetchedPart } from './fetched-part.js';
 export { FETCHED_PANEL_WORDS, createFetchedPanel } from './fetched-panel.js';
 export { createPageFirst } from './page-first.js';
-export { extractBuildId, watchBuildFreshness } from './build-freshness.js';
+export { extractBuildId, publishedBuild, watchBuildFreshness } from './build-freshness.js';
 export { createFirstUse } from './first-use.js';
 export { BOOT_STEPS, BOOT_WORDS, bootPage, bootScripts, startFirstWorker } from './page-boot.js';
 export { TITLE_CSS } from './title-style.js';

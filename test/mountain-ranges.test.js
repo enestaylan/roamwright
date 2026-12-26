@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { RANGE_SHAPE, createMountainRanges, crestOf } from 'roamwright/math/land/mountain-ranges.js';
+import { RANGE_SHAPE, crestOf } from 'roamwright/math/land/mountain-ranges-shape.js';
+import { createMountainRanges } from 'roamwright/math/land/mountain-ranges.js';
 import { createRockTexture } from 'roamwright/math/textures/rock-texture.js';
 import { cellEdge } from 'roamwright/math/textures/cell-edge.js';
 import { createHash } from 'roamwright/math/numbers/random.js';

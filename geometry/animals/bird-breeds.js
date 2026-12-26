@@ -18,7 +18,7 @@
  * @need a kind of bird of my own
  * @module
  */
-import { nearestWord } from '../../runtime/kinds/nearest-word.js';
+import { knownWords, nearestWord } from '../../runtime/kinds/nearest-word.js';
 import { toldKind } from '../../runtime/kinds/kinds.js';
 import { NO_ANIMAL_OPTIONS } from './animal-options.js';
 import { birdFrame } from './bird-frame.js';
@@ -281,10 +281,6 @@ const LENGTHS = ['length', 'span', 'wing', 'chord', 'tail', 'tailWide', 'trunk',
 /** What a breed of bird may say of itself: the numbers of `BirdKind` (bird-kinds.js), and `size`, how many times as large it is as the one it is like, and `neck`, metres. */
 export const BIRD_WORDS = Object.freeze(['size', 'neck', ...LENGTHS, ...SHAPES]);
 
-function known(what, words, all) {
-  for (const word in words) if (!all.includes(word)) throw new Error(`${what} has no "${word}". Did you mean "${nearestWord(word, all)}"?`);
-}
-
 // The same bird larger or smaller: its weight goes by the cube of that and its wings by the square, so that a larger one beats them more slowly.
 function resized(row, size) {
   const out = { ...row, bill: { ...row.bill }, head: row.head.map(v => v * size) };
@@ -300,8 +296,8 @@ const neckOf = ({ length, tail, bill, head, trunk }) => length - tail - bill.len
 
 // One that is like another. What follows from what it says and is not said goes along: its whole length with its tail and its neck, its wing with its span.
 function bred(like, { like: _, size = 1, neck, high: _high, coat: _coat, ...own }) {
-  known('A breed of bird', own, BIRD_WORDS);
-  if (own.bill) known("A bird's bill", own.bill, BILL);
+  knownWords('A breed of bird', own, BIRD_WORDS);
+  if (own.bill) knownWords("A bird's bill", own.bill, BILL);
   const from = size === 1 ? like : resized(like, size),
     row = { ...from, ...own, bill: { ...from.bill, ...own.bill }, plumage: { ...from.plumage, ...own.plumage } };
   if (own.span && !own.wing) row.wing *= own.span / from.span;
@@ -322,7 +318,7 @@ export function birdInCoat(row, coat) {
   if (!coat) return row;
   const { color, ...parts } = coat,
     plumage = { ...row.plumage };
-  known("A bird's coat", parts, PLUMAGE_WORDS);
+  knownWords("A bird's coat", parts, PLUMAGE_WORDS);
   if (color !== undefined) {
     for (const name of [...FEATHER_COLOURS, ...MARKS]) delete plumage[name];
     plumage.base = color;

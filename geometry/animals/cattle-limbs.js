@@ -5,7 +5,7 @@
  */
 
 import { lerp } from '../../math/numbers/scalar.js';
-import { BONE, LEGS } from '../../motion/animals/quadruped.js';
+import { BONE, LEGS } from '../../motion/animals/quadruped-rig.js';
 
 const mid = (a, b, t, dy = 0, dz = 0) => [lerp(a[0], b[0], t) + dy, lerp(a[1], b[1], t) + dz];
 

@@ -1,12 +1,13 @@
 /**
- * Holds the levels apart (docs/architecture.md): each is built from the ones below it, through what they give to everybody. Three imports are
+ * Holds the levels apart (docs/architecture.md): each is built from the ones below it, through what they give to everybody. Four things are
  * refused, and those from before the check stand in a list that may only shrink:
  *
  * - `upward`: a module that takes from a level above its own (`@level` in the opening comments), as a wall that knew of streets;
  * - `inside`: a world that takes a module of the engine that says no `@need`, and so is the inside of some component. (The sums of `math/`
  *   are nobody's inside.)
  * - `past`: a module of the engine that takes from another folder what is no part of that folder's public face: its `index.js` does not name
- *   it, and it says no `@need`.
+ *   it, and it says no `@need`;
+ * - `relayed`: a module that gives on a name another makes. Only an `index.js` does; whoever needs the name takes it from its maker.
  *
  *   node scripts/levels.mjs            checks the engine and its examples, which are worlds too
  *   node scripts/levels.mjs --lower    takes out of the list what is not imported any more
@@ -28,15 +29,16 @@ export const LEVELS = ['matter', 'part', 'whole', 'place', 'world', 'page'];
 const PACKAGE = 'roamwright/',
   SUMS = `${PACKAGE}math/`;
 const DECLARATIONS = new Set(['ImportDeclaration', 'ExportNamedDeclaration', 'ExportAllDeclaration', 'ImportExpression']);
-const LIST_HEAD = `# Imports from before the check of the levels (roamwright's scripts/levels.mjs), each to be mended: \`upward\` is from a level above,
+const LIST_HEAD = `# What is from before the check of the levels (roamwright's scripts/levels.mjs), each to be mended: \`upward\` is from a level above,
 # \`inside\` a module of the engine that a world takes though it says no @need, \`past\` one that another folder takes though it is no part of
-# its own folder's face. Never added to: \`--lower\` takes out what is gone.
+# its own folder's face, \`relayed\` a name a module gives on that another makes. Never added to: \`--lower\` takes out what is gone.
 `;
 const TO_DO = {
   upward: 'pass it in from above, or move what both need down a level; if the level it says is wrong, say the right one',
   inside:
     'take the component it belongs to, or give it a face in the engine: @level, @need and its smallest example in the opening comment',
   past: "take what its folder gives, or make it a part of the face: name it in the folder's index.js",
+  relayed: 'take the export out, and import the name where it is needed from the module that makes it',
 };
 const slashes = path => path.split(sep).join('/');
 
@@ -68,8 +70,22 @@ function importsOf(file, parse) {
   return found;
 }
 
+// The names a module gives on and does not make, with the line of each.
+function relayedBy(file, parse) {
+  const { body } = parse(readFileSync(file, 'utf8'), { sourceType: 'module', ecmaVersion: 'latest', locations: true }),
+    taken = new Set(body.flatMap(node => (node.type === 'ImportDeclaration' ? node.specifiers.map(({ local }) => local.name) : [])));
+  return body.flatMap(node => {
+    const line = node.loc.start.line;
+    if (node.type === 'ExportAllDeclaration') return [{ name: '*', line }];
+    if (node.type !== 'ExportNamedDeclaration') return [];
+    return node.specifiers
+      .filter(({ local }) => node.source || taken.has(local.name))
+      .map(({ exported }) => ({ name: exported.name ?? exported.value, line }));
+  });
+}
+
 /**
- * Finds the imports that pass a level by.
+ * Finds the imports that pass a level by, and the names a module gives on for another.
  *
  * @param {object} o
  * @param {string} o.root The repository that is checked.
@@ -77,13 +93,14 @@ function importsOf(file, parse) {
  * @param {(source: string, options: object) => object} o.parse An ESTree parser (`acorn.parse`).
  * @param {string[]} [o.modules=[]] Folders of `root` whose modules say their level: none of them may import upward.
  * @param {string[]} [o.worlds=[]] Folders and modules of `root` that are worlds: they take from the engine what says a need.
- * @returns {{ upward: Map<string, string>, inside: Map<string, string>, past: Map<string, string>, absent: Map<string, string> }} What is told
+ * @returns {{ upward: Map<string, string>, inside: Map<string, string>, past: Map<string, string>, relayed: Map<string, string>, absent: Map<string, string> }} What is told
  *   in the list, and where it stands first; `absent` are the engine's modules a world names that this engine has not.
  */
 export function levelsPassed({ root, engine, parse, modules = [], worlds = [] }) {
   const upward = new Map(),
     inside = new Map(),
     past = new Map(),
+    relayed = new Map(),
     absent = new Map(),
     faces = new Map(),
     given = new Map(),
@@ -103,6 +120,8 @@ export function levelsPassed({ root, engine, parse, modules = [], worlds = [] })
       return given.get(folder) !== null && !given.get(folder).has(target) && !face(target).open;
     };
   for (const file of modulesOf(root, modules).map(module => resolve(module))) {
+    if (basename(file) !== 'index.js')
+      for (const { name, line } of relayedBy(file, parse)) told(relayed, `${slashes(relative(root, file))}!${name}`, file, line);
     for (const { path, line } of importsOf(file, parse)) {
       const target = path.startsWith('.') ? resolve(dirname(file), path) : null;
       if (!target) continue;
@@ -119,7 +138,7 @@ export function levelsPassed({ root, engine, parse, modules = [], worlds = [] })
       if (!existsSync(target)) told(absent, name, file, line);
       else if (!face(target).open) told(inside, name, file, line);
     }
-  return { upward, inside, past, absent };
+  return { upward, inside, past, relayed, absent };
 }
 
 const listText = list =>

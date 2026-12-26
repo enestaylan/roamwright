@@ -18,7 +18,8 @@ import {
   sampleCurvedPath,
   stepLocomotionMomentum,
 } from 'roamwright/motion/walking/path-steering.js';
-import { makeRig, stepRig } from 'roamwright/motion/animals/quadruped.js';
+import { stepRig } from 'roamwright/motion/animals/quadruped.js';
+import { makeRig } from 'roamwright/motion/animals/quadruped-rig.js';
 
 const rig = { hipHeight: 1, thigh: 0.5, shin: 0.48, ankleHeight: 0.07, heelOffset: 0.04, ballOffset: 0.11 };
 const foot = {

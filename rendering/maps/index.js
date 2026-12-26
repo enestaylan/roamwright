@@ -38,3 +38,4 @@ export { createMapPanel } from './map-panel.js';
 export { createPlaceList } from './map-list.js';
 export { createWorldMap } from './world-map.js';
 export { PLACE_MAP_WORDS, createPlaceMap, layOutPlaceMap, placeMapFigure, placeMapHtml } from './place-map.js';
+export { PLACE_FIELDS } from './place-kinds.js';

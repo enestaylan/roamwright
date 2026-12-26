@@ -9,7 +9,7 @@ import { Matrix4, Vector3 } from 'three';
 import { TRS } from '../builder/primitives.js';
 import { buildHouse, overUsual, placeWords } from './house-kinds.js';
 import { farBlocks, houseSite } from './house-site.js';
-import { KIT_KEYS } from './house-kit-frame.js';
+import { KIT_KEYS } from '../builder/house-kit-palette.js';
 
 const GROUNDED = 1; // metres over the floor under which a block's foot stands on the ground
 const corner = new Vector3();

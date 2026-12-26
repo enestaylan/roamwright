@@ -8,7 +8,7 @@
  * emit('land:raised', 'haven');
  * ```
  *
- * @level page
+ * @level world
  * @need one part of the page telling the others that something happened
  * @module
  */

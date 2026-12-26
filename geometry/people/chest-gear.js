@@ -26,7 +26,7 @@ import { paint } from '../builder/stuff.js';
 import { buildSheath, buildTool, toolOf } from '../props/tool-kinds.js';
 import { aimedFrame } from '../builder/aimed-frame.js';
 import { part } from './figure-gear.js';
-import { triangle } from './figure-sculpt.js';
+import { triangle } from '../shapes/sculpt.js';
 
 /**
  * A strap from a shoulder across to the other hip, lying on whatever covers the breast. Two of them, one a little farther `off`, are crossed.

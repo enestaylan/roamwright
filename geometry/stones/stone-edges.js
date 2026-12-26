@@ -96,6 +96,3 @@ export function stepBody(body, random) {
     low = cutBody(side, bed, top - lerp(0.16, 0.62, down) * (top + bodyReach(side, [0, -1, 0])));
   return { bodies: [high, low].filter(part => part.length > 3), joint: [joint, away], bed: [bed] };
 }
-
-// Kept here too until the stones themselves take it from the maths.
-export { unit };

@@ -61,7 +61,8 @@ export { kitOf, NO_ANIMAL_OPTIONS, cachePerOptions, animalNoise } from './animal
 export { COATS, coatBySeed, packCoat, wearCoat, wearStill } from './coat-breeds.js';
 export { SHAPES } from './animal-shapes.js';
 export { canineEyeLost } from './canine-face.js';
-export { horseWork, HABITS, SEAT, horseLandmarks, horseParts, jointsAt } from './animal-horse-body.js';
+export { horseWork, HABITS, SEAT, horseParts, jointsAt } from './animal-horse-body.js';
+export { horseLandmarks } from './horse-landmarks.js';
 export { horseBuild, WITHERS } from './horse-breeds.js';
 export { coatOf, maneSide, horseCoats } from './animal-horse-coat.js';
 export { ironsOf } from './animal-horse-tack.js';

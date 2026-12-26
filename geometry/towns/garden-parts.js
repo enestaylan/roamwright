@@ -348,8 +348,8 @@ export const clippedHedge = placedPart(
 );
 
 /**
- * Small plants that grow about a building: weeds in a broken court, dry sedge round a tower, a bed of flowers. They stand anywhere on a piece of
- * ground, or in a ring round what stands in its middle, no two of one size, and go into the site's `plant`.
+ * Small plants that grow about a building: weeds in a broken court, dry sedge round a tower, a bed of flowers, bushes in fruit. They stand anywhere on a piece
+ * of ground, or in a ring round what stands in its middle, no two of one size, and go into the site's `plant`.
  */
 export const grownPlants = placedPart(
   'grownPlants',
@@ -366,6 +366,9 @@ export const grownPlants = placedPart(
     leaf: [null], // a colour, or a list for chance to take from; null, as the plant grows
     flowers: [null], // likewise, of a bush that blossoms; null, none does
     flowering: [0.5, 0, 1], // the share of them in flower
+    fruit: [null], // the colours of the fruit that hangs in each; null, none does
+    fruits: [7, 0, 200], // of it, in each
+    berry: [0.09, 0.005, 1, 'm'], // across one
     vary: [0.15, 0, 1],
   },
   (into, own) => {
@@ -386,6 +389,11 @@ export const grownPlants = placedPart(
           matrix = TRS(x, under(x, z) - 0.02, z, across, across * own.tall * (0.85 + 0.3 * chance()), across, chance() * 6);
         plant(name, own.leaf === null ? AS_GROWN : any(own.leaf), matrix);
         if (own.flowers !== null && chance() < own.flowering) plant('blossom', any(own.flowers), matrix);
+        for (let k = 0; own.fruit !== null && k < own.fruits; k++) {
+          const [round, off] = [chance() * Math.PI * 2, across * (0.28 + 0.16 * chance())],
+            up = across * own.tall * (0.25 + 0.5 * chance());
+          into.cloth.add(into.shapes.sph, any(own.fruit), TRS(x + Math.sin(round) * off, under(x, z) + up, z + Math.cos(round) * off, own.berry, own.berry, own.berry)); // prettier-ignore
+        }
       }
     });
     return {};

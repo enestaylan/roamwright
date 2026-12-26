@@ -3,7 +3,7 @@ import test from 'node:test';
 import { BoxGeometry, InstancedMesh, Matrix4, MeshBasicMaterial, Scene, Vector3 } from 'three';
 import { createNoise, createUnitShapes, GeometryBuilder, geometryOf, mulberry32 } from '../index.js';
 import { cardOnly } from '../geometry/rooms/card-only.js';
-import { geometryView, sphereOf } from '../geometry/builder/builder.js';
+import { geometryView, sphereOf } from '../geometry/meshes/geometry-view.js';
 import { attributeStore, boxOf } from '../geometry/meshes/geometry-view.js';
 import { createInstanceVisibility } from '../geometry/builder/instance-visibility.js';
 import { trackWorldMatrices } from '../motion/bodies/world-matrices.js';

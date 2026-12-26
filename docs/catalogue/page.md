@@ -874,7 +874,7 @@ await until(() => false, { every: 10, most: 50 }); // false: it never came
 
 ## A visitor set down facing what they came to see
 
-`sceneMarkersIn` of `motion/visitor/marker-arrival.js`. Where a visitor is set down so that they face the marker of a scene to be watched near the place they go to: a space's own way in, or a place's, is kept where its marker is already in the middle of the view, and moved round it where it is not (`arriveFacingMarker` in `runtime/visitor/place-set-down.js`).
+`sceneMarkersIn` of `motion/visitor/marker-arrival.js`. Where a visitor is set down so that they face the marker of a scene to be watched near the place they go to: a space's own way in, or a place's, is kept where its marker is already in the middle of the view, and moved round it where it is not (`arriveFacingMarker` in `runtime/visitor/marker-framing.js`).
 
 ```js
 import { sceneMarkersIn } from 'roamwright/motion/visitor/marker-arrival.js';
@@ -883,24 +883,6 @@ const well = { id: 'well', ground: () => 0, origin: { x: 0, z: 0 }, group: {} },
   marks = sceneMarkersIn(well, [{ space: 'well', pos: { x: 6, z: -9 } }], { spaces: { well }, where: () => null });
 console.log(marks.length); // 1: where its marker stands, on the ground of that space
 ```
-
-## A visitor who walks and flies, on a desk and on a phone
-
-`createWalkAndFly` of `motion/visitor/walk-and-fly.js`. Going about a world in the first person, ready made: the player (`motion/visitor/player.js`) and the bindings (`runtime/visitor/world-controls.js`) joined, on foot or on the wing. W A S D or the arrows go, the mouse looks, Shift goes faster, F or Space twice changes between flying and walking, Space jumps or rises, Q sinks, Esc or a double click frees the mouse; on a touch screen a stick comes up under the left thumb; one button takes off and rises, another sinks and, at the ground, lands. `createKeyGuide` tells these keys on the page.
-
-```js
-import { createSpaces } from 'roamwright/motion/solids/spaces.js';
-import { createWalkAndFly } from 'roamwright/motion/visitor/walk-and-fly.js';
-import { createKeyGuide } from 'roamwright/runtime/pages/key-guide.js';
-
-const spaces = createSpaces({ id: 'town', flyable: true, ground: (x, z) => 0, bound: 400 });
-const visitor = createWalkAndFly({ camera, canvas, spaces });
-createKeyGuide();
-visitor.begin();
-visitor.update(1 / 60); // once a frame, the seconds since the last
-```
-
-**Gives back:** `update` moves the visitor and the camera, once a frame; `begin` sets off from where the camera is, on the wing unless told `false`; `arrive` sets them down in flight before a place, facing it, over what stands in between; `where` is the visitor, or the camera while nobody goes about. **Ends:** `dispose()`. **Shown by:** [modern-town.js](../../examples/modern-town.js).
 
 ## A wiki of a world, whose articles know their places
 
@@ -993,7 +975,7 @@ if (steady.frame(performance.now())) console.log('this refresh is drawn'); // as
 
 ## An open page that takes up a new build without disturbing the visitor
 
-`extractBuildId` of `runtime/loading/build-freshness.js`. Published build freshness watcher: extracts the content-hashed build id from the running script URL, registers the service worker once settled, polls `version.json`, and renews open tabs without interrupting active exploration (renews immediately on the title screen, or on return from a long background stay; notifies once otherwise). An open page of an old build whose parts have left the site is offered the renewal at once. Worker-safe: host enters via parameters.
+`extractBuildId` of `runtime/loading/build-freshness.js`. Published build freshness watcher: reads the build's id from the page, registers the service worker once settled, polls `version.json`, and renews open tabs without interrupting active exploration (renews immediately on the title screen, or on return from a long background stay; notifies once otherwise). An open page of an old build whose parts have left the site is offered the renewal at once. Worker-safe: host enters via parameters.
 
 ```js
 import { extractBuildId } from 'roamwright/runtime/loading/build-freshness.js';
@@ -1001,18 +983,6 @@ import { extractBuildId } from 'roamwright/runtime/loading/build-freshness.js';
 console.log(extractBuildId('https://haven.example/app-1a2b3c4d5e/main.js')); // '1a2b3c4d5e'
 console.log(extractBuildId('http://localhost:8000/src/main.js')); // null: a page under work is not watched
 ```
-
-## Buttons on the page for what the keys do
-
-`createPageButtons` of `runtime/pages/page-buttons.js`. A column of small buttons at the page's left edge, one for each thing a key opens, so that a visitor with only fingers has them too. On a low page they shrink until all of them fit.
-
-```js
-import { PAGE_ICONS, createPageButtons } from 'roamwright/runtime/pages/page-buttons.js';
-
-createPageButtons({ buttons: [{ name: 'Settings', icon: PAGE_ICONS.settings, press: () => {} }] });
-```
-
-**Gives back:** Hide it with `element.hidden`. **Ends:** `dispose()`.
 
 ## Coasts, mountains and woods on the sheet of a whole world
 
@@ -1233,30 +1203,6 @@ count.step(1, 2, 'Going to the quay', { isLast: true }); // step 5: the last job
 ```
 
 **Gives back:** - `step` takes a job's own count and gives the arrival's: the step, how many there are, and how full the bar is, from 0 to 1. The same words again are the same step. Where a job needs more steps than are left, their number grows and the bar goes on from where it stands; with `isLast` the job is the arrival's last, and the count goes on to where only its steps are left. - `told` keeps the line the visitor reads, for the next page to begin with; `end` closes the count: the next step is the first of another.
-
-## One look for everything that stands round the world
-
-`applyPageTheme` of `runtime/pages/page-theme.js`. The look that everything round a world shares (its map, panels, title, wiki, graphs): a few colours, two typefaces, sizes and spacing. A page reads each as a custom property `--rw-<name>` with the default beside it, so that nothing has to be set, one word recolours every page, and a world's own stylesheet can set the same properties instead.
-
-```js
-import { applyPageTheme } from 'roamwright/runtime/pages/page-theme.js';
-
-applyPageTheme(document.body, { accent: '#ffb25a', display: 'Georgia, serif' });
-```
-
-## One part of the page telling the others that something happened
-
-`createEvents` of `runtime/pages/events.js`. Events between the parts of a page that do not know one another: one part says that something happened, others listen for it by name.
-
-```js
-import { createEvents } from 'roamwright/runtime/pages/events.js';
-
-const { emit, on } = createEvents();
-on('land:raised', land => console.log(land + ' stands'));
-emit('land:raised', 'haven');
-```
-
-**Gives back:** `on`, `onFor`, `releaseListeners`, `emit`.
 
 ## One way for tools and tests to find a world's scenes and places
 
@@ -1633,46 +1579,6 @@ zoomGraphAt(camera, 2, { px: 320, py: 180, width: 640, height: 360 }); // twice 
 ```
 
 **Gives back:** `x`, `y`, `scale`, `fitScale`.
-
-## To say what each key does, and when
-
-`createKeyTable` of `runtime/pages/key-table.js`. What the keys of a page do, as a table: a row for each key, with the moments in which it counts, so that a page says its keys in one place and none of them acts behind a film, a panel or a field that is written in.
-
-```js
-import { createKeyTable } from 'roamwright/runtime/pages/key-table.js';
-
-const keys = createKeyTable({
-  now: () => 'world',
-  rows: [
-    { key: 'KeyM', in: 'world panel', does: () => console.log('the map') },
-    { key: '/', in: 'world', does: () => console.log('the search') },
-  ],
-});
-addEventListener('keydown', keys.press);
-```
-
-**Gives back:** `press` says whether a row took the key; the browser then does nothing with it. A key held down counts once, unless its row `repeats`. Keys pressed in a field, or with Ctrl, Alt or Meta, are the field's and the browser's.
-
-## Walking and looking by keys, mouse or thumb
-
-`createWorldControls` of `runtime/visitor/world-controls.js`. Generic first-person world input bindings: touch virtual joystick + look drag + tap picking, mouse drag + Pointer Lock with release cooldown + double-click escape, keyboard movement key tracking with double-Space flight toggle, and press-and-hold vertical flight buttons.
-
-```js
-import { createWorldControls } from 'roamwright/runtime/visitor/world-controls.js';
-
-const keys = new Set(), // what is pressed, read by whoever moves the visitor
-  controls = createWorldControls({
-    canvas,
-    keys,
-    pad: { x: 0, y: 0, up: 0, joyId: -1, lookId: -1 },
-    isPlaying: () => true,
-    look: (across, up) => console.log('turned by', across, up),
-    onTap: (x, y) => console.log('pressed at', x, y),
-  });
-controls.dispose();
-```
-
-**Gives back:** `dispose`, `resetDoubleSpace`. **Ends:** `dispose()`.
 
 ## Walls, quays, bridges and streets on a land's sheet
 

@@ -3,7 +3,7 @@
  * @module
  */
 import * as THREE from 'three';
-import { hang, knot, nearFallRings, plait } from './hair-gathers.js';
+import { hang, knot, plait } from './hair-gathers.js';
 import { LAID, laidAt } from './figure-hair-far.js';
 import { POINT } from './hair-patch.js';
 import { sstep, TAU } from '../../math/numbers/scalar.js';
@@ -176,4 +176,4 @@ function nearTie(patch, fig, head, style, mass) {
       );
 }
 
-export { layFall, nearFall, nearFallRings, nearTie };
+export { layFall, nearFall, nearTie };

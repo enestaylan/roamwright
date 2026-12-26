@@ -1,8 +1,7 @@
-# Imports from before the check of the levels (roamwright's scripts/levels.mjs), each to be mended: `upward` is from a level above,
+# What is from before the check of the levels (roamwright's scripts/levels.mjs), each to be mended: `upward` is from a level above,
 # `inside` a module of the engine that a world takes though it says no @need, `past` one that another folder takes though it is no part of
-# its own folder's face. Never added to: `--lower` takes out what is gone.
+# its own folder's face, `relayed` a name a module gives on that another makes. Never added to: `--lower` takes out what is gone.
 upward:
-  - rendering/world/world-films.js > runtime/pages/page-theme.js
   - rendering/world/world.js > rendering/world/world-page.js
   - rendering/world/world.js > runtime/loading/loading-page.js
   - rendering/world/world.js > runtime/loading/title-page.js
@@ -22,7 +21,6 @@ inside:
   - geometry/rooms/room-frame.js
   - geometry/ships/ship-kit.js
   - geometry/towns/bridge-masonry.js
-  - geometry/towns/camp-primitives.js
   - geometry/towns/camp-shelters.js
   - geometry/towns/city-skyline.js
   - geometry/towns/landmark-hall.js
@@ -66,3 +64,4 @@ inside:
   - rendering/vehicles/vehicle-fleet.js
   - runtime/workers/worker-imports.js
 past: []
+relayed: []

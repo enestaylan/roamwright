@@ -17,7 +17,7 @@
  * ```
  *
  * Worker-safe: all DOM targets and browser hosts enter via parameters.
- * @level page
+ * @level world
  * @need walking and looking by keys, mouse or thumb
  * @module
  */

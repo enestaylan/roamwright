@@ -306,8 +306,9 @@ export async function bundleApp({
     );
     if (dependencies.size) byAppFile[basename(file)] = [...dependencies].sort();
   }
+  const homes = Object.fromEntries(Object.entries(outputs).map(([file, { home }]) => [basename(file), home]));
   await timed('writing out', () => {
-    writeFileSync(join(options.outdir, 'roamwright.json'), JSON.stringify({ ...engine.manifest, threeFile, byAppFile }));
+    writeFileSync(join(options.outdir, 'roamwright.json'), JSON.stringify({ ...engine.manifest, threeFile, byAppFile, homes }));
     pruneEngine(engine.manifest.files);
     if (metafilePath) writeFileSync(metafilePath, JSON.stringify({ outputs }));
   });

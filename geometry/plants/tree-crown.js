@@ -7,7 +7,7 @@
 
 import { clamp, lerp } from '../../math/numbers/scalar.js';
 import { cross, unit } from '../../math/numbers/vectors.js';
-import { LEAF_CARD_TILES } from './leaf-atlas.js';
+import { LEAF_CARD_TILES } from './leaf-tiles.js';
 import { writeLeafCard } from './leaf-cards.js';
 import { C } from '../builder/primitives.js';
 

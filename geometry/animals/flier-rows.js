@@ -4,7 +4,9 @@
  * @module
  */
 
-import { HIDE, legsOf, lerp } from './arthropod-parts.js';
+import { HIDE } from './hide-tags.js';
+import { legsOf } from './arthropod-parts.js';
+import { lerp } from '../../math/numbers/scalar.js';
 import { eased } from './hide-builder.js';
 import { C } from '../builder/primitives.js';
 

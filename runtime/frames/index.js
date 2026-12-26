@@ -16,5 +16,6 @@ export { createProbeFilm } from './probe-world.js';
 export { updateNearGroups } from './detail-range.js';
 export { isFarForm, noteFarForm, noteStanding, standingCopies, standsUnseen } from './detail-forms.js';
 export { createFrameBudget } from './frame-budget.js';
+export { unpaced } from './unpaced-budget.js';
 export { nextFrame, nextFrameOrTurn, painted, watchFrames } from './frame-yield.js';
 export { createGpuTiming } from './gpu-timing.js';

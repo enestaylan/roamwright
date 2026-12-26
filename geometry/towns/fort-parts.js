@@ -12,9 +12,6 @@ import { TRS } from '../builder/primitives.js';
 const DEFAULT_LOOP_COLOR = [0.03, 0.028, 0.025];
 const DEFAULT_IRON_COLOR = [0.05, 0.048, 0.045];
 
-export { PALISADE_DEFAULTS, buildLogPalisade, planVillagePalisade } from './fort-palisade.js';
-export { addRampDeck } from '../ground/ramp-deck.js';
-
 /**
  * Shared city-wall and court-wall dimensions in metres used by `createCityFortification`.
  */

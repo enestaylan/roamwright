@@ -7,7 +7,7 @@
  */
 
 import * as THREE from 'three';
-import { releaseArray, sphereOf } from '../../geometry/builder/builder.js';
+import { releaseArray, sphereOf } from '../../geometry/meshes/geometry-view.js';
 import { geometryView } from '../../geometry/meshes/geometry-view.js';
 import { createCrawlFlight, createSwarmFlight } from '../../motion/animals/flier-swarm-flight.js';
 import { markSharedGeometry } from '../gpu/dispose-meshes.js';

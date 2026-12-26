@@ -8,8 +8,6 @@
 import { clamp, lerp } from '../../math/numbers/scalar.js';
 import { boughOf, TILES, TILES_ACROSS, tileLeaves } from './leaf-tiles.js';
 
-export { LEAF_CARD_TILES, TILES_ACROSS } from './leaf-tiles.js';
-
 // ════════════════════════════════════════════════════════════════════════
 //  The leaf atlas: tiles of leaves drawn in code, each texel two bytes, its leaf's tone (dark at its foot and edges,
 //  lighter along its blade) and its coverage. Its mipmaps keep each tile's share of covered texels, so a card far off, whose

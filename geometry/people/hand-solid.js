@@ -7,7 +7,7 @@
  * palm from the little finger to the first.
  * @module
  */
-import { clamp, sstep } from '../../math/numbers/scalar.js';
+import { clamp, sstep, melted } from '../../math/numbers/scalar.js';
 import { cross, dot, unit } from '../../math/numbers/vectors.js';
 import { FINGER_FLESH, THUMB_FLESH, alongFingers } from './hand-bones.js';
 
@@ -85,11 +85,6 @@ const PALM = [
   FAR = 0.03, // from where on a finger is only known to be far,
   THICKEST = 0.012, // and how thick it is at most
   IN_PALM = 0.022; // how far back into the palm a finger's form goes
-
-const melted = (a, b, k) => {
-  const h = Math.max(k - Math.abs(a - b), 0) / k;
-  return Math.min(a, b) - h * h * k * 0.25;
-};
 
 // A value of a table's column at a place of its first one, along a curve through its rows.
 function along(rows, at, column) {

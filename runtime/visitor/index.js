@@ -16,13 +16,6 @@ export { placeSpot } from './place-spot.js';
 export { beforeSomeone, lookAtSomeone } from './before-someone.js';
 export { PLACE_CARD_WORDS, createPlaceCards } from './place-cards.js';
 export { createJourneyStore } from './journey.js';
-export {
-  MARKER_ARRIVAL_DEFAULTS,
-  SET_DOWN_DEFAULTS,
-  arriveFacingMarker,
-  clearEyeFromObstacles,
-  isMarkerFramed,
-  placeSetDown,
-  projectCameraNdc,
-} from './place-set-down.js';
+export { SET_DOWN_DEFAULTS, clearEyeFromObstacles, placeSetDown } from './place-set-down.js';
+export { MARKER_ARRIVAL_DEFAULTS, arriveFacingMarker, isMarkerFramed, projectCameraNdc } from './marker-framing.js';
 export { findClearExit, stepDoorwayTrigger } from './doorways.js';

@@ -17,7 +17,7 @@
  * Give it the page's orbit camera (`orbit`) and it rests while the visitor goes about; pressing W, A, S or D sets off from where the
  * camera is, and `end` hands the view back.
  *
- * @level page
+ * @level world
  * @need a visitor who walks and flies, on a desk and on a phone
  * @module
  */
