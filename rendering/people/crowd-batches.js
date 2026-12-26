@@ -9,15 +9,15 @@ import * as THREE from 'three';
 import { crowdGeometry } from '../../geometry/people/crowd-geometry.js';
 import { TAU } from '../../math/numbers/scalar.js';
 import { createHash } from '../../math/numbers/random.js';
-import { EYE_R, HEAD } from '../../geometry/figure-bones.js';
-import { heldAt } from '../../motion/hand-grasp.js';
-import { HABITS } from '../../motion/crowd-idle.js';
-import { armsOut, crowdBody, habitsClear } from '../../motion/habits-clear.js';
-import { holdsOf } from '../../motion/held-things.js';
-import { CrowdFigure } from '../../motion/crowd-figure.js';
-import { peopleOf } from '../../motion/crowd-kinds.js';
-import { crowdMotion } from '../../motion/crowd-pose.js';
-import { crowdStride } from '../../motion/crowd-stride.js';
+import { EYE_R, HEAD } from '../../geometry/bodies/figure-bones.js';
+import { heldAt } from '../../motion/people/hand-grasp.js';
+import { HABITS } from '../../motion/people/crowd-idle.js';
+import { armsOut, crowdBody, habitsClear } from '../../motion/crowds/habits-clear.js';
+import { holdsOf } from '../../motion/crowds/held-things.js';
+import { CrowdFigure } from '../../motion/crowds/crowd-figure.js';
+import { peopleOf } from '../../motion/crowds/crowd-kinds.js';
+import { crowdMotion } from '../../motion/crowds/crowd-pose.js';
+import { crowdStride } from '../../motion/walking/crowd-stride.js';
 import { atOnce } from '../../runtime/frames/in-steps.js';
 import { createWantedLooks } from './crowd-wanted-looks.js';
 import { createCrowdDresser, lookSeed } from '../../geometry/people/crowd-dresser.js';
@@ -53,7 +53,7 @@ const defaultHash = createHash(42);
 
 export { CROWD_POSE_ROWS, foldOf };
 
-// How those of a look hold themselves (motion/crowd-pose.js): what is on their back, how far out an arm hangs beside a bag, the habits of their hands.
+// How those of a look hold themselves (motion/crowds/crowd-pose.js): what is on their back, how far out an arm hangs beside a bag, the habits of their hands.
 const ownWays = (look, near, breadth) => ({
   laden: !!look.laden,
   out: look.beside ? armsOut(near, breadth) : null,
@@ -115,7 +115,7 @@ export function bakeCrowdWalks(geos, variant, crowdPose) {
  * @param {number[]} [config.hair=DEFAULT_CROWD_HAIR] Default hair hex palette.
  * @param {(x: number, y: number, salt?: number) => number} [config.hash] Seeded 2D hash for look and palette picking.
  * @param {import('../../runtime/kinds/kinds.js').KindList} [config.kinds] The world's own list of kinds, where a page has more than one world: a crowd's
- *   people (`motion/crowd-kinds.js`) is read there, or on the page's list.
+ *   people (`motion/crowds/crowd-kinds.js`) is read there, or on the page's list.
  * @param {Record<string, string[]>} [config.byRole=DEFAULT_CROWD_ROLES] Civilians' looks by the part they play.
  * @param {string} [config.bearer=DEFAULT_CROWD_BEARER] The bearer's look where a people has none of its own.
  * @param {((group: object, member: object, index: number, pick: Function) => number)|null} [config.pickLook=null] Picks a look, in place of

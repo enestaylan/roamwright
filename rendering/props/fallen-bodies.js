@@ -23,8 +23,8 @@
  * @module
  */
 import * as THREE from 'three';
-import { placeInstances } from '../../geometry/instances.js';
-import { TRS } from '../../geometry/primitives.js';
+import { placeInstances } from '../../geometry/builder/instances.js';
+import { TRS } from '../../geometry/builder/primitives.js';
 import { TAU } from '../../math/numbers/scalar.js';
 
 const UP = new THREE.Vector3(0, 1, 0),

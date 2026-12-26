@@ -2,8 +2,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Box3, Matrix4, Vector3 } from 'three';
-import { GB } from '../geometry/builder.js';
-import { plainUnitShapes } from '../geometry/primitives.js';
+import { GB } from '../geometry/builder/builder.js';
+import { plainUnitShapes } from '../geometry/builder/primitives.js';
 import { flamesOf } from '../geometry/props/craft.js';
 import { tableCloth } from '../geometry/props/cloth-parts.js';
 import { card, cardSpill } from '../geometry/props/game-parts.js';

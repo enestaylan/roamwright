@@ -13,8 +13,8 @@
  * @need a ploughed field or a kitchen garden close by, with its ridges
  * @module
  */
-import { C } from '../primitives.js';
-import { sampleSurface } from '../sampled-surface.js';
+import { C } from '../builder/primitives.js';
+import { sampleSurface } from '../shapes/sampled-surface.js';
 
 /**
  * Lays it.

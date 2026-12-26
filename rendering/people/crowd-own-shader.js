@@ -6,9 +6,9 @@
 
 import { MIDDLE, OWN_AT } from '../../geometry/people/crowd-own.js';
 import { PAINTED_SKIN, PAINT_AT } from '../../geometry/people/crowd-weld.js';
-import { TAG_STEPS } from '../../geometry/garment-tags.js';
+import { TAG_STEPS } from '../../geometry/bodies/garment-tags.js';
 import { HAIR_FAR, HAIR_THIN } from '../../geometry/people/hair-tags.js';
-import { ARM_L, ARM_R, FOREARM, FORE_L, FORE_R, HAND_L, HAND_R, HEAD, SHOULDERS, UPPER_ARM } from '../../geometry/figure-bones.js';
+import { ARM_L, ARM_R, FOREARM, FORE_L, FORE_R, HAND_L, HAND_R, HEAD, SHOULDERS, UPPER_ARM } from '../../geometry/bodies/figure-bones.js';
 
 const SHOWN = `((int(aPalette) >> ${PAINT_AT}) & 255)`, // how much of their skin shows under paint, or how short their hair is, of 255
   SECOND = 4, // the palette's slot of the second colour (crowd-weld.js)

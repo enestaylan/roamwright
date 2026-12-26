@@ -6,7 +6,7 @@
 import { dim } from '../../math/numbers/color.js';
 import { pickR } from '../../math/numbers/random.js';
 import { clamp } from '../../math/numbers/scalar.js';
-import { C, TRS, without } from '../primitives.js';
+import { C, TRS, without } from '../builder/primitives.js';
 import { facePut } from './house-kit-frame.js';
 import { kitBoards } from './house-kit-boards.js';
 import { createDoorstep } from './house-kit-doorstep.js';

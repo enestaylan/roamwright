@@ -9,9 +9,9 @@ import { dim } from '../../math/numbers/color.js';
 import { TAU, lerp, sstep } from '../../math/numbers/scalar.js';
 import { mixed } from '../../math/numbers/vectors.js';
 import { craterDip as defaultCraterDip } from '../land/crater-profile.js';
-import { defaultValueNoise } from '../defaults.js';
-import { C as defaultColor, TRS as defaultTransform, defaultUnitShapes } from '../primitives.js';
-import { sampleSurface } from '../sampled-surface.js';
+import { defaultValueNoise } from '../builder/defaults.js';
+import { C as defaultColor, TRS as defaultTransform, defaultUnitShapes } from '../builder/primitives.js';
+import { sampleSurface } from '../shapes/sampled-surface.js';
 
 const BOWL_ROUND = 64;
 const BOWL_OUT = 20;
@@ -35,7 +35,7 @@ export { defaultCraterDip as craterDip };
  * sloped ground, ringed by ejected stones.
  *
  * @param {object} options
- * @param {{ earth: import('../builder.js').GB, rock: import('../builder.js').GB }} options.builders - Destination builders.
+ * @param {{ earth: import('../builder/builder.js').GB, rock: import('../builder/builder.js').GB }} options.builders - Destination builders.
  * @param {() => number} [options.random=Math.random] - Repeatable PRNG in `[0, 1)`.
  * @param {(x: number, z: number) => number} [options.ground] - Surface height sampler `(x, z) => y`.
  * @param {number} [options.x=0] - Crater centre X in metres.
@@ -143,7 +143,7 @@ export function buildCraterBowl(options) {
  * collider, ground scorch scar, and impact crater bowl ({@link buildCraterBowl}).
  *
  * @param {object} options
- * @param {{ basalt: import('../builder.js').GB, earth?: import('../builder.js').GB, rock?: import('../builder.js').GB }} options.builders - Destination builders.
+ * @param {{ basalt: import('../builder/builder.js').GB, earth?: import('../builder/builder.js').GB, rock?: import('../builder/builder.js').GB }} options.builders - Destination builders.
  * @param {() => number} [options.random=Math.random] - Repeatable PRNG in `[0, 1)`.
  * @param {(x: number, z: number) => number} [options.ground] - Surface height sampler `(x, z) => y`.
  * @param {number} [options.x=0] - Impact X in metres.

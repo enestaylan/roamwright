@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createDismount } from '../motion/dismount.js';
+import { createDismount } from '../motion/people/dismount.js';
 
 const seat = { x: 2, y: 1.6, z: 6, rx: -0.2, ry: 3.1, rz: 0.35 };
 const ground = { x: 0, z: 5.8, ry: -3, negativeY: 0.5, positiveY: 0.65 };

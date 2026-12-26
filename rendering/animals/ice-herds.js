@@ -7,15 +7,15 @@
 
 import * as THREE from 'three';
 import { NO_ANIMAL_OPTIONS, cachePerOptions } from '../../geometry/animals/animal-options.js';
-import { geometryOf } from '../../geometry/builder.js';
+import { geometryOf } from '../../geometry/builder/builder.js';
 import { canineRig, canineWork } from '../../geometry/animals/canine-body.js';
-import { C, TRS } from '../../geometry/primitives.js';
+import { C, TRS } from '../../geometry/builder/primitives.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { clamp, lerp } from '../../math/numbers/scalar.js';
-import { castBeast, strideFrames } from '../../motion/animal-bearing.js';
-import { caninePose } from '../../motion/animal-canine-bearing.js';
+import { castBeast, strideFrames } from '../../motion/animals/animal-bearing.js';
+import { caninePose } from '../../motion/animals/animal-canine-bearing.js';
 import { castArrays } from './animal-cattle-cast.js';
-import { BONE, bindRig } from '../../motion/quadruped.js';
+import { BONE, bindRig } from '../../motion/animals/quadruped.js';
 import { atOnce } from '../../runtime/frames/in-steps.js';
 import { cattleWork } from './animal-cattle-figure.js';
 
@@ -120,7 +120,7 @@ function castOf(kind, detail, fallen, options) {
 
 /**
  * One beast stopped in its stride, or fallen, standing at (x, y, z).
- * @param {import('../../geometry/builder.js').GB} builder Where it is laid.
+ * @param {import('../../geometry/builder/builder.js').GB} builder Where it is laid.
  * @param {() => number} random Draws what is not given of `pitch`, `roll`, `moment`, `girth` and `tone`, in that order.
  * @param {object} options
  * @param {number} options.x Metres; `y` is under its hooves, or under the flank it lies on.
@@ -172,7 +172,7 @@ export function buildFrozenBeast(builder, random, { x, y, z, colour, look = {}, 
 /**
  * A running herd in the wall of a crevasse (`buildIceCrevasse`'s `wallSampleAt`): some with their shoulders out of the ice, the rest behind it,
  * taking its colour the deeper they are.
- * @param {import('../../geometry/builder.js').GB} builder
+ * @param {import('../../geometry/builder/builder.js').GB} builder
  * @param {object} options
  * @param {(s: number, side: -1 | 1, yFrac: number) => { x: number, y: number, z: number, nx: number, nz: number, ang: number }} options.wallSampleAt
  * @param {number} [options.s0] The stretch of the wall it runs through, metres along it.

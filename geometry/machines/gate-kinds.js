@@ -5,8 +5,8 @@
  * @level whole
  * @module
  */
-import { opens } from '../../motion/machine-work.js';
-import { slews, swings, tips, winds } from '../../motion/part-moves.js';
+import { opens } from '../../motion/machines/machine-work.js';
+import { slews, swings, tips, winds } from '../../motion/machines/part-moves.js';
 import { barrierPost, boom, deck, gateway, grille, leaf, pier } from './gate-parts.js';
 import { drum, rope } from './gear-parts.js';
 

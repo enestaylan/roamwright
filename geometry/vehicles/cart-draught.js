@@ -14,8 +14,8 @@
  */
 import { Vector3 } from 'three';
 import { dim } from '../../math/numbers/color.js';
-import { definePart } from '../assemble.js';
-import { C, stick } from '../primitives.js';
+import { definePart } from '../builder/assemble.js';
+import { C, stick } from '../builder/primitives.js';
 import { acrossAt, beam, jointOn, within, woodOf } from './part-stuffs.js';
 
 const PROP_AT = 0.66, // where along the shafts the sticks hang that hold an empty cart up

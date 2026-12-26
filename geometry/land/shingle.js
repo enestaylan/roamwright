@@ -20,7 +20,7 @@
  * @module
  */
 import { pickR } from '../../math/numbers/random.js';
-import { C } from '../primitives.js';
+import { C } from '../builder/primitives.js';
 import { planScatterInstances } from './scatter-instances.js';
 
 /** What it is like: metres over the water where it begins, where it is still wet and where it ends; a stone's size; and its colours, sRGB hex. */

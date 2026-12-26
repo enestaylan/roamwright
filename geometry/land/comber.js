@@ -17,7 +17,7 @@
  */
 import { mulberry32 } from '../../math/numbers/random.js';
 import { sstep } from '../../math/numbers/scalar.js';
-import { C } from '../primitives.js';
+import { C } from '../builder/primitives.js';
 
 const TROUGH = 0.08, // metres the ends lie under the level it rises from
   SINK = 19, // metres its ends lag behind its middle
@@ -55,7 +55,7 @@ export const COMBER_RIBS = [
 /**
  * Lays one along z, running to +x, its middle at the builder's origin and one metre high.
  *
- * @param {import('../builder.js').GB} builder The builder it goes into.
+ * @param {import('../builder/builder.js').GB} builder The builder it goes into.
  * @param {object} [options]
  * @param {Array<[number, number, number]>} [options.ribs] Its section, as {@link COMBER_RIBS}.
  * @param {number} [options.long=224] Metres from end to end.

@@ -5,7 +5,7 @@ import { createHouseKit } from '../geometry/towns/house-kit.js';
 import { createOldHouses } from '../geometry/maps/map-old-houses.js';
 import { openMapPlace } from '../geometry/maps/map-place.js';
 import { riverSurface } from '../geometry/maps/map-works.js';
-import { createUnitShapes } from '../geometry/primitives.js';
+import { createUnitShapes } from '../geometry/builder/primitives.js';
 import { drawPlaceGround } from '../rendering/land/place-ground.js';
 import { standPlaceTown } from '../rendering/towns/place-town.js';
 import { standPlaceTrees } from '../rendering/plants/place-trees.js';

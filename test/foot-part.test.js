@@ -2,12 +2,12 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { Matrix4, Vector3 } from 'three';
-import { GeometryBuilder } from '../geometry/builder.js';
-import { FOOT_L, FOOT_R, SHIN_L, SHIN_R, TOE_L, TOE_R } from '../geometry/figure-bones.js';
+import { GeometryBuilder } from '../geometry/builder/builder.js';
+import { FOOT_L, FOOT_R, SHIN_L, SHIN_R, TOE_L, TOE_R } from '../geometry/bodies/figure-bones.js';
 import { createFigureBuilder } from '../geometry/people/figure-body.js';
 import { foot, footSizeAt } from '../geometry/people/foot-part.js';
 import { openEdges } from '../geometry/people/cloth-cut.js';
-import { C } from '../geometry/primitives.js';
+import { C } from '../geometry/builder/primitives.js';
 
 function madeBy(told, builder = new GeometryBuilder()) {
   const joints = foot(builder, told),

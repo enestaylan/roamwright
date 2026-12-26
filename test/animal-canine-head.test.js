@@ -5,7 +5,7 @@ import { breedOf } from '../geometry/animals/animal-canine-breeds.js';
 import { WITHERS, canineBodies, canineBodyOf, canineHeadWork, canineRig } from '../geometry/animals/canine-body.js';
 import { canineEyes } from '../geometry/animals/canine-face.js';
 import { HINGE, STOP, canineHeadFrame, canineHeadPlace, canineLandmarks, faceOf } from '../geometry/animals/canine-landmarks.js';
-import { BONE } from '../motion/quadruped.js';
+import { BONE } from '../motion/animals/quadruped.js';
 import { atOnce } from '../runtime/frames/in-steps.js';
 
 for (const breed of ['wolf', 'hound', 'streetDog']) {

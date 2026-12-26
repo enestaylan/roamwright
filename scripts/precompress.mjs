@@ -1,32 +1,26 @@
-// Precompress immutable assets after the current and retained builds have been assembled.
+// Precompress immutable assets with Brotli after the current and retained builds have been assembled. Every browser that can run a
+// world's page asks for Brotli, so there is no second form.
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { copyFile, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { join, relative, sep } from 'node:path';
 import { promisify } from 'node:util';
-import { brotliCompress, brotliDecompressSync, constants, gunzipSync, gzip } from 'node:zlib';
+import { brotliCompress, brotliDecompressSync, constants } from 'node:zlib';
 import { walkFilesAsync } from './module-graph.mjs';
 
-const encodings = [
-  {
-    suffix: '.br',
-    compress: promisify(brotliCompress),
-    options: { params: { [constants.BROTLI_PARAM_QUALITY]: 11 } },
-    decompress: brotliDecompressSync,
-  },
-  { suffix: '.gz', compress: promisify(gzip), options: { level: 9 }, decompress: gunzipSync },
-];
+const compress = promisify(brotliCompress);
+const OPTIONS = { params: { [constants.BROTLI_PARAM_QUALITY]: 11 } };
 
-function matchesSource(encoded, source, encoding) {
+function matchesSource(encoded, source) {
   try {
-    return encoding.decompress(encoded, { maxOutputLength: Math.max(1, source.length) }).equals(source);
+    return brotliDecompressSync(encoded, { maxOutputLength: Math.max(1, source.length) }).equals(source);
   } catch {
     return false;
   }
 }
 
 /**
- * Writes Brotli 11 and gzip 9 sidecars for selected site-relative paths. Identical
+ * Writes a Brotli 11 copy (`.br`) beside each of the selected site-relative paths. Identical
  * sources across retained builds share compression work. An optional cache lives
  * outside the site, is owned by this build, and keeps only its current digests. The
  * encoders run on Node's thread pool: UV_THREADPOOL_SIZE sets how many at once.
@@ -39,27 +33,19 @@ function matchesSource(encoded, source, encoding) {
 export async function precompressAssets(root, includesAsset, { cacheDir, concurrency = 8 } = {}) {
   const files = (await walkFilesAsync(root)).filter(file => includesAsset(relative(root, file).split(sep).join('/')));
   // Include encoder options in the key so old files cannot survive a setting change.
-  const settings = JSON.stringify(encodings.map(({ options }) => options));
+  const settings = JSON.stringify(OPTIONS);
   const sources = new Map();
   if (cacheDir) await mkdir(cacheDir, { recursive: true });
   let next = 0;
   let compressed = 0;
 
-  async function writeEncodings(source, output, digest) {
-    const cache = cacheDir && join(cacheDir, digest);
-    const cached = cache && (await Promise.all(encodings.map(({ suffix }) => readFile(cache + suffix).catch(() => null))));
-    if (cached && encodings.every((encoding, index) => cached[index] && matchesSource(cached[index], source, encoding))) {
-      await Promise.all(encodings.map(({ suffix }, index) => writeFile(output + suffix, cached[index])));
-      return;
-    }
+  async function writeCompressed(source, output, digest) {
+    const cache = cacheDir && join(cacheDir, `${digest}.br`);
+    const cached = cache && (await readFile(cache).catch(() => null));
+    if (cached && matchesSource(cached, source)) return writeFile(output, cached);
     compressed++;
-    await Promise.all(
-      encodings.map(async ({ suffix, compress, options }) => {
-        const bytes = await compress(source, options);
-        await writeFile(output + suffix, bytes);
-        if (cache) await copyFile(output + suffix, cache + suffix);
-      }),
-    );
+    await writeFile(output, await compress(source, OPTIONS));
+    if (cache) await copyFile(output, cache);
   }
 
   async function worker() {
@@ -69,10 +55,9 @@ export async function precompressAssets(root, includesAsset, { cacheDir, concurr
       const digest = createHash('sha256').update(settings).update(source).digest('hex');
       const existing = sources.get(digest);
       if (existing) {
-        const original = await existing;
-        await Promise.all(encodings.map(({ suffix }) => copyFile(original + suffix, file + suffix)));
+        await copyFile(`${await existing}.br`, `${file}.br`);
       } else {
-        const ready = writeEncodings(source, file, digest).then(() => file);
+        const ready = writeCompressed(source, `${file}.br`, digest).then(() => file);
         sources.set(digest, ready);
         await ready;
       }
@@ -82,7 +67,7 @@ export async function precompressAssets(root, includesAsset, { cacheDir, concurr
   await Promise.all(Array.from({ length: Math.min(concurrency, files.length) }, worker));
   if (cacheDir) {
     for (const name of await readdir(cacheDir)) {
-      const digest = /^([a-f0-9]{64})\.(?:br|gz)$/.exec(name)?.[1];
+      const digest = /^([a-f0-9]{64})\.br$/.exec(name)?.[1];
       if (digest && !sources.has(digest)) await rm(join(cacheDir, name));
     }
   }
@@ -90,14 +75,10 @@ export async function precompressAssets(root, includesAsset, { cacheDir, concurr
 }
 
 /**
- * Checks that both sidecars exist and decode to the exact original bytes.
+ * Checks that the Brotli copy exists and decodes to the exact original bytes.
  *
  * @param {string} file Path of the uncompressed asset.
  */
 export function verifyAssetEncodings(file) {
-  const source = readFileSync(file);
-  for (const encoding of encodings) {
-    const sidecar = file + encoding.suffix;
-    if (!matchesSource(readFileSync(sidecar), source, encoding)) throw new Error(`${sidecar}: does not decode to ${file}`);
-  }
+  if (!matchesSource(readFileSync(`${file}.br`), readFileSync(file))) throw new Error(`${file}.br: does not decode to ${file}`);
 }

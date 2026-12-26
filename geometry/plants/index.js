@@ -32,3 +32,19 @@ export { addLeafCards, LEAF_CARD_BASE, LEAF_CARD_VERTEX_GLSL, LEAF_TWIG, leafCar
 export { DATE_PALM, DATE_PALM_FORMS, fallenPalmFrond, growPalm } from './plant-palm.js';
 export { TOPPLED_TREE, toppledTree } from './toppled-tree.js';
 export { montaneTree } from './montane-woods.js';
+export { createIrrigatedFields, IRRIGATED_FIELDS } from './irrigated-fields.js';
+export {
+  broadened,
+  DARK_MASS_PART,
+  DRIFT_LIGHT,
+  DRIFT_PART,
+  LIMBER_STEPS,
+  LOOSE_MOST,
+  MASS_PART,
+  SPRAY_APART,
+  STALK_PARTS,
+} from './plant-parts.js';
+export { gardenBoundary } from './garden-boundary.js';
+export { partsGeometry } from './foliage.js';
+export { createPlantTints } from './plant-tints.js';
+export { createTrees } from './plant-trees.js';

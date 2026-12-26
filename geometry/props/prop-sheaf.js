@@ -7,8 +7,8 @@
 import * as THREE from 'three';
 import { TAU } from '../../math/numbers/scalar.js';
 import { dim } from '../../math/numbers/color.js';
-import { C, stick } from '../primitives.js';
-import { createSculptor } from '../sculpt.js';
+import { C, stick } from '../builder/primitives.js';
+import { createSculptor } from '../shapes/sculpt.js';
 
 /**
  * A sheaf builder bound to a world's noise and sculptor.

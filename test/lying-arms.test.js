@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { furnitureTop, offTop } from '../geometry/furniture-tops.js';
+import { furnitureTop, offTop } from '../geometry/props/furniture-tops.js';
 import { DT, people, pipeline, play, world } from './figure-stage.js';
 
 const person = people(),

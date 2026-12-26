@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
 import { createFigureAssembler } from '../index.js';
-import { fallSeconds } from '../motion/free-fall.js';
-import { HorseFall } from '../motion/horse-fall.js';
-import { BONE, LEGS } from '../motion/quadruped.js';
+import { fallSeconds } from '../motion/physics/free-fall.js';
+import { HorseFall } from '../motion/animals/horse-fall.js';
+import { BONE, LEGS } from '../motion/animals/quadruped.js';
 import { rigHorseAtOnce } from '../rendering/animals/animal-horse-figure.js';
 import { DT, LOOK, material, people, pipeline, play, stage, world } from './figure-stage.js';
 

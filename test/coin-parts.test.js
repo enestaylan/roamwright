@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Vector3 } from 'three';
-import { GeometryBuilder } from '../geometry/builder.js';
+import { GeometryBuilder } from '../geometry/builder/builder.js';
 import { coinHeap, coinShape, layBacking, layCoin, layCoinRows, strewCoins } from '../geometry/props/coin-parts.js';
 
 // A sink that keeps where each coin lies and which way it looks.

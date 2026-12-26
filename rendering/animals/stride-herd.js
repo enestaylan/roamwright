@@ -6,7 +6,7 @@
  * import * as THREE from 'three';
  * import { saurianAtOnce } from 'roamwright/geometry/animals/saurian-body.js';
  * import { SAURIAN_MANNERS, THEROPOD } from 'roamwright/geometry/animals/saurian-builds.js';
- * import { saurianMoment } from 'roamwright/motion/saurian-pose.js';
+ * import { saurianMoment } from 'roamwright/motion/animals/saurian-pose.js';
  * import { creatureMaterial } from 'roamwright/rendering/animals/creature-material.js';
  * import { createSaurianFigure } from 'roamwright/rendering/animals/saurian-figure.js';
  * import { createStrideHerd } from 'roamwright/rendering/animals/stride-herd.js';

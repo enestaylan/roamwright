@@ -13,7 +13,7 @@
  * @need a boatman who rows his boat himself
  * @module
  */
-import { stillMesh } from '../../geometry/still-mesh.js';
+import { stillMesh } from '../../geometry/meshes/still-mesh.js';
 import { loomPoint, MIDSTROKE, oarPose } from '../../geometry/ships/ship-oars.js';
 import { gripHoldingMatrix } from './posed-figure.js';
 

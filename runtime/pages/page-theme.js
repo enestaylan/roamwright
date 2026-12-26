@@ -63,16 +63,45 @@ export const colorAt = index => KIND_COLORS[index] ?? OTHER_COLOR;
 export const themed = name => `var(--rw-${name}, ${PAGE_THEME[name]})`;
 
 /**
+ * A property of the look thinned, for what only tints or edges something.
+ *
+ * @param {keyof typeof PAGE_THEME} name Its name.
+ * @param {number} percent How much of it, 0 to 100.
+ * @returns {string}
+ */
+export const themedShare = (name, percent) => `color-mix(in srgb, ${themed(name)} ${percent}%, transparent)`;
+
+/** Each property of a theme as a declaration: `--rw-accent: #ffb25a;`. */
+function declareTheme(theme) {
+  const lines = [];
+  for (const [name, value] of Object.entries(theme)) {
+    if (!(name in PAGE_THEME)) throw new Error(`the page theme has no '${name}': it has ${Object.keys(PAGE_THEME).join(', ')}`);
+    lines.push([`--rw-${name}`, value]);
+  }
+  return lines;
+}
+
+/**
+ * The look as a rule of a stylesheet, for a page whose style is written before any script runs (`world-document.js`).
+ *
+ * @param {string} selector What has it: `:root` for the whole page, `.tt-page` for the title alone.
+ * @param {Partial<typeof PAGE_THEME>} [theme={}] What differs from the default.
+ * @param {Record<string, string>} [more={}] Other custom properties, by their full names (`--tt-ground`).
+ * @returns {string} The rule, or nothing where neither says anything.
+ */
+export function themeRule(selector, theme = {}, more = {}) {
+  const lines = [...declareTheme(theme), ...Object.entries(more)];
+  return lines.length ? `${selector} {\n${lines.map(([name, value]) => `  ${name}: ${value};\n`).join('')}}\n` : '';
+}
+
+/**
  * Gives an element, and all in it, a look of its own.
  *
  * @param {HTMLElement} element The page, or the whole document's body.
  * @param {Partial<typeof PAGE_THEME>} [theme={}] What differs from the default.
  */
 export function applyPageTheme(element, theme = {}) {
-  for (const [name, value] of Object.entries(theme)) {
-    if (!(name in PAGE_THEME)) throw new Error(`the page theme has no '${name}': it has ${Object.keys(PAGE_THEME).join(', ')}`);
-    element.style.setProperty(`--rw-${name}`, value);
-  }
+  for (const [name, value] of declareTheme(theme)) element.style.setProperty(name, value);
 }
 
 /**

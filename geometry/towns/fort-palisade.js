@@ -8,7 +8,7 @@
 import { dim } from '../../math/numbers/color.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { clamp, lerp, TAU } from '../../math/numbers/scalar.js';
-import { C, TRS, defaultUnitShapes } from '../primitives.js';
+import { C, TRS, defaultUnitShapes } from '../builder/primitives.js';
 
 // Projects each gate onto its nearest palisade leg, returning snapped coordinates, tangent and outward normal.
 function snapPalisadeGates(wall, gates) {

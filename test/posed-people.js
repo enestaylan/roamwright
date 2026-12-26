@@ -3,17 +3,17 @@
  * @module
  */
 import * as THREE from 'three';
-import { geometryOf } from '../geometry/builder.js';
+import { geometryOf } from '../geometry/builder/builder.js';
 import { buildTodaysLook, todaysCrowd } from '../geometry/people/crowd-today.js';
 import { handSizeOf } from '../geometry/people/figure-limbs.js';
 import { createFigureBuilder } from '../geometry/people/figure-body.js';
 import { TODAY_LOOKS } from '../geometry/people/looks-today.js';
-import { HABITS } from '../motion/crowd-idle.js';
-import { armsOut, crowdBody, habitsClear } from '../motion/habits-clear.js';
-import { holdsOf } from '../motion/held-things.js';
-import { EYE_R } from '../geometry/figure-bones.js';
-import { CrowdFigure } from '../motion/crowd-figure.js';
-import { createCrowdPoser, crowdMotion } from '../motion/crowd-pose.js';
+import { HABITS } from '../motion/people/crowd-idle.js';
+import { armsOut, crowdBody, habitsClear } from '../motion/crowds/habits-clear.js';
+import { holdsOf } from '../motion/crowds/held-things.js';
+import { EYE_R } from '../geometry/bodies/figure-bones.js';
+import { CrowdFigure } from '../motion/crowds/crowd-figure.js';
+import { createCrowdPoser, crowdMotion } from '../motion/crowds/crowd-pose.js';
 import { CROWD_POSE_WIDTH, crowdRig } from '../rendering/people/crowd-rig.js';
 import { createFigureAssembler } from '../rendering/people/figure-skeleton.js';
 

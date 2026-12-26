@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { sootWalls } from '../geometry/towns/burned-walls.js';
-import { GB } from '../geometry/builder.js';
+import { GB } from '../geometry/builder/builder.js';
 import { mulberry32 } from '../math/numbers/random.js';
 
 const outline = [

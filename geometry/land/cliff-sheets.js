@@ -13,10 +13,10 @@
 
 import { dim } from '../../math/numbers/color.js';
 import { lerp, sstep } from '../../math/numbers/scalar.js';
-import { GB } from '../builder.js';
-import { defaultRockHash as defaultHash, rockSheet, sampleRockSheet } from '../creased-sheet.js';
-import { defaultValueNoise } from '../defaults.js';
-import { C as defaultColor, TRS as defaultTransform, defaultUnitShapes } from '../primitives.js';
+import { GB } from '../builder/builder.js';
+import { defaultRockHash as defaultHash, rockSheet, sampleRockSheet } from '../shapes/creased-sheet.js';
+import { defaultValueNoise } from '../builder/defaults.js';
+import { C as defaultColor, TRS as defaultTransform, defaultUnitShapes } from '../builder/primitives.js';
 import { buildOutcrop } from './rock-sheets.js';
 import { jointed } from './strata-rocks.js';
 

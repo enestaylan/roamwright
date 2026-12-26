@@ -6,9 +6,9 @@
  */
 import * as THREE from 'three';
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
-import { C, TRS, plainUnitShapes } from '../primitives.js';
+import { C, TRS, plainUnitShapes } from '../builder/primitives.js';
 import { CHANNELS, FACE, FACE_LIGHT, FACE_COARSE, FACE_OLD, FACE_ONE, faceAt, faceSculpt, withSkullDetail } from './figure-face-grids.js';
-import { HEAD_BONES } from '../figure-bones.js';
+import { HEAD_BONES } from '../bodies/figure-bones.js';
 import { LID_ABOVE, LID_LOW, LID_TOP, SEAM, headFn } from './head-shape.js';
 import { browsAndLashes, ear, eyeballs, neck, oneEye, teeth } from './figure-head-features.js';
 import { BEARD_EDGE, beardKind } from './figure-beard.js';
@@ -52,7 +52,7 @@ function ownHead(look, fem, build, age, vary) {
     traits.fat = Math.max(0, build - 1.12) * (look.garb === 'fur' || look.garb === 'armor' || own ? 0.5 : 1.7);
     if (traits.fat || kind === 'child') traits.hollow = 0; // a child's cheeks are full
   }
-  if (look.scar) traits.scar = look.scar; // on the side it is seen on (motion/body-side.js, builtLook)
+  if (look.scar) traits.scar = look.scar; // on the side it is seen on (motion/bodies/body-side.js, builtLook)
   if (look.wound) traits.wound = look.wound;
   if (look.healed) traits.healed = true; // the wound has closed into a scar
   return { kind, H: { ...traits, ...look.head } };

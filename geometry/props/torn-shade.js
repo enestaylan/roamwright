@@ -16,7 +16,7 @@
  * @need ghosts, wraiths or shadows that run over the ground
  * @module
  */
-import { C } from '../primitives.js';
+import { C } from '../builder/primitives.js';
 
 const AROUND = 10, // corners round a fold of the mantle
   // each fold from the face back: how far ahead its middle is, how high, its half breadth and its half height, metres
@@ -46,7 +46,7 @@ const AROUND = 10, // corners round a fold of the mantle
 /**
  * Lays several of them into one shape.
  *
- * @param {import('../builder.js').GB} builder The builder they go into.
+ * @param {import('../builder/builder.js').GB} builder The builder they go into.
  * @param {object} [options]
  * @param {Array<[number, number, number]>} [options.members] Each `[aside, back, size]`: metres to its left, metres behind, and its size beside the
  *   first's 1. One alone unless told.

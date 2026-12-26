@@ -1,5 +1,5 @@
 /**
- * The surface of earth laid in rows (geometry/land/earth-forms.js) filed as decks (motion/spaces.js `deckTop`), so a body stands on what is drawn.
+ * The surface of earth laid in rows (geometry/land/earth-forms.js) filed as decks (motion/solids/spaces.js `deckTop`), so a body stands on what is drawn.
  * @module
  */
 

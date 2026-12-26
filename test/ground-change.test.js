@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
 import { createFigureAssembler, createFigureBuilder, createFigurePose, figureActor, geometryOf, isFalling } from '../index.js';
-import { JOINT, JOINTS } from '../motion/body-joints.js';
-import { readPoints } from '../motion/figure-fall-bones.js';
+import { JOINT, JOINTS } from '../motion/people/body-joints.js';
+import { readPoints } from '../motion/people/figure-fall-bones.js';
 
 const DT = 1 / 60,
   LOOK = { garb: 'tunic', cloak: 0x222222, h: 1, w: 1, skin: 0xb98f6e, hair: 0x2a2018, c1: 0x445566, c2: 0x332211, hairStyle: 'short' };

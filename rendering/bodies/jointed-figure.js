@@ -4,7 +4,7 @@
  */
 
 import * as THREE from 'three';
-import { skinAboutMesh } from '../../motion/skin-about-mesh.js';
+import { skinAboutMesh } from '../../motion/bodies/skin-about-mesh.js';
 
 /**
  * @typedef {object} JointedFigureOptions

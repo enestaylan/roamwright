@@ -1,5 +1,5 @@
 /**
- * The wind waves of open water and streams (motion/wind-waves.js) as the shaders work them out: the slopes a pixel can resolve, the
+ * The wind waves of open water and streams (motion/weather/wind-waves.js) as the shaders work them out: the slopes a pixel can resolve, the
  * rest of them as roughness, and how high the long ones lift the water.
  * @module
  */
@@ -15,9 +15,9 @@ import {
   WAVE_TILE,
   WIND_WAVES,
   rounded,
-} from '../../motion/wind-waves.js';
+} from '../../motion/weather/wind-waves.js';
 
-/** They stand in `motion/wind-waves.js` now; the names stay here for release 0.487.0 alone. */
+/** They stand in `motion/weather/wind-waves.js` now; the names stay here for release 0.487.0 alone. */
 export {
   WATER_GUST_GLSL,
   WATER_WARP_GLSL,
@@ -27,7 +27,7 @@ export {
   waterGust,
   waterWarp,
   waveDrift,
-} from '../../motion/wind-waves.js';
+} from '../../motion/weather/wind-waves.js';
 
 // How much of a wave the pixel resolves: all of it while the wave is over RESOLVED_PIXELS pixel footprints long, none once
 // it is under GONE_PIXELS, in a straight ramp between (cheaper than the shader's smooth OW(), and stricter: a wave a few

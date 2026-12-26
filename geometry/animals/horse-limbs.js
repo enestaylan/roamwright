@@ -5,7 +5,7 @@
  */
 
 import { lerp } from '../../math/numbers/scalar.js';
-import { BONE, LEGS } from '../../motion/quadruped.js';
+import { BONE, LEGS } from '../../motion/animals/quadruped.js';
 import { FORE, HIND } from './horse-landmarks.js';
 
 /**

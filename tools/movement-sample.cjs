@@ -118,16 +118,16 @@ function createMovementSampler(app, { caption = () => null, screen = { width: in
       loose: !link && !actor.mount && !actor.seat && !rises && !rides,
       upright: !dead && !off.has(actor.pose) && !off.has(actor.support),
       living: !dead,
-      still: Boolean(actor.def?.look?.skull), // the unliving draw no breath and look round at nothing (motion/figure-pose-frame.js)
+      still: Boolean(actor.def?.look?.skull), // the unliving draw no breath and look round at nothing (motion/people/figure-pose-frame.js)
       lame: Boolean(actor.uneven),
-      unmirrored: actor.rightHanded === false, // the bones named L are on its right (motion/body-side.js)
+      unmirrored: actor.rightHanded === false, // the bones named L are on its right (motion/bodies/body-side.js)
       onGuard: actor.pose === 'guard', // the knees kept bent, on whatever way
       fights: Boolean(actor.act?.A.blow || actor.act?.A.hurls || actor.fx_?.busy),
       with: held,
     };
   }
 
-  // The legs of a four-legged animal, an actor's own or its mount's, by the bones of its rig (motion/quadruped.js).
+  // The legs of a four-legged animal, an actor's own or its mount's, by the bones of its rig (motion/animals/quadruped.js).
   function beastOf(actor, ground) {
     const own = [actor.rig, actor.rig?.H?.rig, actor.H?.rig].find(isRig),
       rig = own ?? (isRig(actor.mount?.H?.rig) ? actor.mount.H.rig : null);

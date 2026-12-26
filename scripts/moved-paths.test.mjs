@@ -174,14 +174,14 @@ test('after a merge, a file both sides changed keeps the edits of both, and a tr
   copyFileSync(fileURLToPath(new URL('./moved-paths.mjs', import.meta.url)), join(engine, 'scripts/moved-paths.mjs'));
   if (git('init', '-q', '-b', 'main').status !== 0) return t.skip('git does not run here');
   put('geometry/index.js', '');
-  put('geometry/rod.js', '// a rod\n');
+  put('geometry/wand.js', '// a wand\n');
   put('geometry/mound.js', '// a mound\n');
   put('geometry/house.js', `import './mound.js';\n${body}// high\n`);
   put('geometry/shed.js', `import './mound.js';\n${body}// high\n`);
   commit('before');
   git('switch', '-qc', 'lane');
-  put('geometry/house.js', `import './mound.js';\nimport './rod.js';\n${body}// high\n`);
-  put('geometry/shed.js', `import './mound.js';\nimport './rod.js';\n${body}// low\n`);
+  put('geometry/house.js', `import './mound.js';\nimport './wand.js';\n${body}// high\n`);
+  put('geometry/shed.js', `import './mound.js';\nimport './wand.js';\n${body}// low\n`);
   commit('the lane');
   git('switch', '-q', 'main');
   for (const [name, end] of [
@@ -198,7 +198,7 @@ test('after a merge, a file both sides changed keeps the edits of both, and a tr
   assert.notEqual(git('merge', 'main').status, 0);
   spawnSync(process.execPath, [join(engine, 'scripts/moved-paths.mjs'), engine]);
   const read = name => readFileSync(join(engine, `geometry/towns/${name}.js`), 'utf8'),
-    imports = "import '../land/mound.js';\nimport '../rod.js';\n";
+    imports = "import '../land/mound.js';\nimport '../wand.js';\n";
   assert.equal(read('house'), `${imports}${body}// high\n`);
   assert.equal(read('shed'), `${imports}${body}<<<<<<< this branch\n// low\n=======\n// higher\n>>>>>>> merged in\n`);
 });

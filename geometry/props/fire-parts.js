@@ -19,8 +19,8 @@
 import { Matrix4 } from 'three';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU } from '../../math/numbers/scalar.js';
-import { definePart } from '../assemble.js';
-import { C } from '../primitives.js';
+import { definePart } from '../builder/assemble.js';
+import { C } from '../builder/primitives.js';
 import { standAt, within } from './craft.js';
 import { bentRod, sidesFor, turned } from './turned.js';
 

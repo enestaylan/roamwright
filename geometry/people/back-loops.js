@@ -4,9 +4,9 @@
  * @module
  */
 import { clamp } from '../../math/numbers/scalar.js';
-import { inFrame } from '../assemble.js';
-import { TRS, plainUnitShapes } from '../primitives.js';
-import { rod } from '../rod.js';
+import { inFrame } from '../builder/assemble.js';
+import { TRS, plainUnitShapes } from '../builder/primitives.js';
+import { rod } from '../shapes/rod.js';
 
 const SHAPES = plainUnitShapes(),
   // metres: half a loop's length along the haft, its rims, how far off the haft and how thick it is, how broad its patch, and how far off

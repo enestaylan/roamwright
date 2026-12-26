@@ -6,7 +6,7 @@
  */
 
 import { HIDE, HideBuilder, beadEyes, blend, chain, clamp, legsOf, mottle, pelt, shade, sstep, walkingLegs } from './arthropod-parts.js';
-import { C } from '../primitives.js';
+import { C } from '../builder/primitives.js';
 
 /** The eight legs of a spider: where each stands, reaches and steps, in the body's own lengths. */
 export const SPIDER_LEGS = legsOf([

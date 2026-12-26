@@ -23,7 +23,8 @@
  * @need furniture and small things on a stage, from a list, with what stops a visitor
  * @module
  */
-import { standingGround } from '../standing-ground.js';
+import { Matrix4 } from 'three';
+import { standingGround } from '../ground/standing-ground.js';
 import { standing } from './craft.js';
 import { buildThing } from './thing-kinds.js';
 
@@ -37,6 +38,8 @@ import { buildThing } from './thing-kinds.js';
  * @property {number} [up=0] Metres over the ground, on a table for one.
  * @property {number} [level] The height it stands or hangs at itself, where that is not told from the ground: under a bough, over water.
  * @property {boolean} [onGround] It follows the set's ground all over: stones strewn over a slope, a nest's runs. Its parts take `groundAt`.
+ * @property {number} [lies] How far it reaches along its own x from where it stands, metres, for what lies there: a felled trunk, a beam, a wall that
+ *   came down. It is tipped so that its far end is on the ground too.
  * @property {number} [yaw=0] Which way its front looks, radians from +z towards +x.
  * @property {[number, number] | true} [stops] Half the breadth and half the depth of what one walks round, or `true` for what its own parts say
  *   stops one (their `solids`: a ruin's walls, not its doorway); none if not said.
@@ -56,8 +59,9 @@ import { buildThing } from './thing-kinds.js';
 export function standThings(set, rows, { detail = 1, list } = {}) {
   const made = [];
   set.build((kit, random) => {
-    for (const { kind, x = 0, z = 0, up = 0, level, onGround, yaw = 0, stops, told } of rows) {
+    for (const { kind, x = 0, z = 0, up = 0, level, onGround, lies, yaw = 0, stops, told } of rows) {
       const at = standing(x, (level ?? set.Y(x, z)) + up, z, yaw);
+      if (lies) at.multiply(new Matrix4().makeRotationZ(slopeUnder(set, x, z, yaw, lies)));
       made.push(buildThing(kit, kind, { at, detail, seed: 1 + random() * 1e6, ...(onGround && { groundAt: set.Y }), ...told }, list));
       if (stops === true) for (const solid of standingGround(made.at(-1)).solids) set.block(blocks(solid));
       else if (stops) set.block({ x, z, hx: stops[0], hz: stops[1], ...(yaw && { rot: yaw }) });
@@ -66,5 +70,7 @@ export function standThings(set, rows, { detail = 1, list } = {}) {
   return made;
 }
 
+// How far the ground rises from a place to another so far along a thing's own x, radians.
+const slopeUnder = ({ Y }, x, z, yaw, far) => Math.atan2(Y(x + Math.cos(yaw) * far, z - Math.sin(yaw) * far) - Y(x, z), far);
 const blocks = ({ x, z, halfWide, halfDeep, turn, round }) =>
   round ? { x, z, r: halfWide } : { x, z, hx: halfWide, hz: halfDeep, ...(turn && { rot: turn }) };

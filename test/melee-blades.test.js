@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
 import { createLimbEase } from '../index.js';
-import { createMeleeDuels } from '../motion/melee-duels.js';
-import { createMeleeExchanges } from '../motion/melee-exchange.js';
-import { turnFighter } from '../motion/melee-reach.js';
+import { createMeleeDuels } from '../motion/fights/melee-duels.js';
+import { createMeleeExchanges } from '../motion/fights/melee-exchange.js';
+import { turnFighter } from '../motion/fights/melee-reach.js';
 import { LOOK, people, pipeline } from './figure-stage.js';
 
 const FRAME = 1 / 30,

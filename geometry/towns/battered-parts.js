@@ -23,11 +23,11 @@
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';
-import { inFrame } from '../assemble.js';
-import { placedPart } from '../placed-part.js';
-import { TRS } from '../primitives.js';
+import { inFrame } from '../builder/assemble.js';
+import { placedPart } from '../builder/placed-part.js';
+import { TRS } from '../builder/primitives.js';
 import { dim } from '../../math/numbers/color.js';
-import { paint } from '../stuff.js';
+import { paint } from '../builder/stuff.js';
 import { uprightJoint } from './house-parts.js';
 import { shaded, solidsOf, stoneOf, wallOf } from './stonework-parts.js';
 

@@ -17,7 +17,7 @@
  * @module
  */
 import { dim } from '../../math/numbers/color.js';
-import { placedPart } from '../placed-part.js';
+import { placedPart } from '../builder/placed-part.js';
 import { wallMass, wallOf, wedgeCap } from './stonework-parts.js';
 
 /**

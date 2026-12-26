@@ -15,9 +15,9 @@
  * @module
  */
 import * as THREE from 'three';
-import { GB } from '../../geometry/builder.js';
-import { C } from '../../geometry/primitives.js';
-import { sampleSurface } from '../../geometry/sampled-surface.js';
+import { GB } from '../../geometry/builder/builder.js';
+import { C } from '../../geometry/builder/primitives.js';
+import { sampleSurface } from '../../geometry/shapes/sampled-surface.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 
 const CLEAR = 0.03, // metres the lowest lies over the bed

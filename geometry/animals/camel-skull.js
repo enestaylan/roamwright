@@ -1,11 +1,11 @@
 /**
- * A camel's head as parts of a field (geometry/creature-field.js), in the head's own lengths from the poll: across, out from the line of the face, down
+ * A camel's head as parts of a field (geometry/bodies/creature-field.js), in the head's own lengths from the poll: across, out from the line of the face, down
  * along it. The brow is high and broad with a heavy shelf of bone over the eye, the face falls from it to a narrower nose, and the muzzle swells again into
  * the split upper lip, which hangs over the loose lower one.
  * @module
  */
 
-import { BONE } from '../../motion/quadruped.js';
+import { BONE } from '../../motion/animals/quadruped.js';
 import { eyeSocket, headMarks } from './cattle-head-marks.js';
 
 const { head: HEAD, jaw: JAW, lip: LIP } = BONE;

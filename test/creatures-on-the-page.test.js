@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { GB as GeometryBuilder } from '../geometry/builder.js';
+import { GB as GeometryBuilder } from '../geometry/builder/builder.js';
 import { mulberry32 } from '../math/numbers/random.js';
 import { castWork } from '../rendering/animals/animal-cattle-cast.js';
 import { stillHorses } from '../rendering/animals/animal-horse-still.js';

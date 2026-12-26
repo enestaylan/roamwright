@@ -15,9 +15,9 @@
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';
-import { definePart, jointAt } from '../assemble.js';
-import { C, TRS, plainUnitShapes } from '../primitives.js';
-import { paint } from '../stuff.js';
+import { definePart, jointAt } from '../builder/assemble.js';
+import { C, TRS, plainUnitShapes } from '../builder/primitives.js';
+import { paint } from '../builder/stuff.js';
 import { within } from './craft.js';
 
 const SHAPES = plainUnitShapes(),

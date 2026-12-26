@@ -17,8 +17,8 @@
  * @module
  */
 import { Color, DoubleSide, Mesh, MeshBasicMaterial } from 'three';
-import { laidOutlines } from '../../geometry/laid-outlines.js';
-import { drawnLine, finerStroke } from '../../geometry/drawn-line.js';
+import { laidOutlines } from '../../geometry/shapes/laid-outlines.js';
+import { drawnLine, finerStroke } from '../../geometry/shapes/drawn-line.js';
 
 /**
  * Lays flat shapes as one mesh of its own material: change `mesh.material.opacity` or `.color` to let it come, glow and fade.

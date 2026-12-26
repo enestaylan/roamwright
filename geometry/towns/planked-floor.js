@@ -11,7 +11,7 @@ import { sineHashOfThree } from '../../math/numbers/random.js';
  * Lay parallel tongue-and-groove floorboards across a rectangular footprint, subdividing each board along its run so
  * sagged bowls, settled rooms, or cambered decks stay watertight with bevelled dark seams and staggered butt joints.
  *
- * @param {Pick<import('../builder.js').GB, 'raw'>} builder - Destination geometry builder.
+ * @param {Pick<import('../builder/builder.js').GB, 'raw'>} builder - Destination geometry builder.
  * @param {{xMin: number, xMax: number, zMin: number, zMax: number}} bounds - Floor rectangle in builder space (metres).
  * @param {(x: number, z: number) => number} heightAt - Floor top height at `(x, z)` in metres.
  * @param {{

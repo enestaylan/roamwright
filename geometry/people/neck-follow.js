@@ -1,5 +1,5 @@
 /**
- * What the skin of a neck follows as the head turns, by where it is: the head, the neck's own bone (motion/neck-turn.js) or the chest.
+ * What the skin of a neck follows as the head turns, by where it is: the head, the neck's own bone (motion/bodies/neck-turn.js) or the chest.
  * One rule for whatever lies there (the flesh of a near head, the plainer one farther off, short hair, the body's own skin), so that
  * all of it goes together.
  *

@@ -9,10 +9,10 @@
 
 import { mulberry32 } from '../../math/numbers/random.js';
 import { clamp, lerp, sstep, TAU } from '../../math/numbers/scalar.js';
-import { defaultValueNoise } from '../defaults.js';
+import { defaultValueNoise } from '../builder/defaults.js';
 import { computeGridNormals, emitGridCell } from './ice-cliff.js';
-import { addRampDeck } from '../ramp-deck.js';
-import { C, TRS, defaultUnitShapes } from '../primitives.js';
+import { addRampDeck } from '../ground/ramp-deck.js';
+import { C, TRS, defaultUnitShapes } from '../builder/primitives.js';
 
 /** Default ice crevasse proportions (metres) and band/cavern parameters. */
 export const ICE_CREVASSE_DEFAULTS = Object.freeze({

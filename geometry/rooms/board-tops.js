@@ -1,13 +1,13 @@
 /**
  * Finds the boards in what was built: the flat faces that look up at the height of a table, a bench, a counter or a crate, so that
- * people keep out of every piece of furniture and no builder has to say where it set one (geometry/furniture-tops.js).
+ * people keep out of every piece of furniture and no builder has to say where it set one (geometry/props/furniture-tops.js).
  *
  * A face counts where its triangles lie level and side by side in the mesh and fill a rectangle or a round; planks laid beside
  * each other are one board. It reads the corners while the mesh still holds them, once.
  * @module
  */
 import { Matrix4, Vector3 } from 'three';
-import { furnitureTop, setTops, topsWithin } from '../furniture-tops.js';
+import { furnitureTop, setTops, topsWithin } from '../props/furniture-tops.js';
 import { atOnce, inBreaths } from '../../runtime/frames/in-steps.js';
 
 const BOARD = Object.freeze({
@@ -75,7 +75,7 @@ function facesOfTriangles(triangles) {
  * @param {object} faces What `facesOf` or `facesOfTriangles` gives.
  * @param {(x: number, z: number) => number} groundAt The height of the ground they stand on.
  * @yields {void} Every few thousand triangles.
- * @returns {Generator<void, import('../furniture-tops.js').FurnitureTop[]>} In the world.
+ * @returns {Generator<void, import('../props/furniture-tops.js').FurnitureTop[]>} In the world.
  */
 function* boardsWork({ count, at, facing }, groundAt) {
   const boards = [];
@@ -330,10 +330,10 @@ function amongBoards(tops, boards) {
 
 /**
  * The boards nobody told of yet, of those found, a step at a time.
- * @param {import('../furniture-tops.js').FurnitureTop[]} boards Those found.
- * @param {import('../furniture-tops.js').FurnitureTop[]} byHand Those told of.
+ * @param {import('../props/furniture-tops.js').FurnitureTop[]} boards Those found.
+ * @param {import('../props/furniture-tops.js').FurnitureTop[]} byHand Those told of.
  * @yields {void}
- * @returns {Generator<void, import('../furniture-tops.js').FurnitureTop[]>} What is left of `boards`.
+ * @returns {Generator<void, import('../props/furniture-tops.js').FurnitureTop[]>} What is left of `boards`.
  */
 export function* newBoards(boards, byHand) {
   const near = amongBoards(byHand, boards);
@@ -349,7 +349,7 @@ export function* newBoards(boards, byHand) {
  * @param {ArrayLike<number>} triangles Nine numbers each, metres in the world, in the order they were built.
  * @param {(x: number, z: number) => number} groundAt The height of the floor there.
  * @yields {void}
- * @returns {Generator<void, import('../furniture-tops.js').FurnitureTop[]>}
+ * @returns {Generator<void, import('../props/furniture-tops.js').FurnitureTop[]>}
  */
 export const boardsInTriangles = (triangles, groundAt) => boardsWork(facesOfTriangles(triangles), groundAt);
 
@@ -369,7 +369,7 @@ function* topsWork(into, root, { groundAt, host = null }) {
 /**
  * Tells a place of the boards in what was built there. A mesh is read once, and one that no longer holds its corners not at all;
  * a board that was already told of by hand stays as it was told.
- * @param {import('../furniture-tops.js').FurnitureTop[] | undefined} into The place's tops; without them nothing is read.
+ * @param {import('../props/furniture-tops.js').FurnitureTop[] | undefined} into The place's tops; without them nothing is read.
  * @param {import('three').Object3D} root What was built.
  * @param {object} options
  * @param {(x: number, z: number) => number} options.groundAt The height of the ground there.
@@ -380,7 +380,7 @@ export const readTops = (into, root, options) => atOnce(topsWork(into, root, opt
 
 /**
  * `readTops` for what rises in a world that is being drawn: a set's one mesh may hold so many corners that reading them holds a frame.
- * @param {import('../furniture-tops.js').FurnitureTop[] | undefined} into As `readTops`'s, and so `root` and `options`.
+ * @param {import('../props/furniture-tops.js').FurnitureTop[] | undefined} into As `readTops`'s, and so `root` and `options`.
  * @param {import('three').Object3D} root
  * @param {object} options
  * @param {() => Promise<unknown>} breathe Gives a frame back when one is due (`createBreather`).

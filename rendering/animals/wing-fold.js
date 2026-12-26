@@ -66,7 +66,7 @@ function turnOf(from, up, to, out) {
 }
 
 /**
- * The turns of a wing's bones, spread and shut, for motion/wing-beat.js.
+ * The turns of a wing's bones, spread and shut, for motion/animals/wing-beat.js.
  *
  * @param {object} options
  * @param {Object<string, [number[], string | null]>} options.joints The skeleton: where each bone begins, in metres, by its name with `L` or `R` after it.
@@ -76,7 +76,7 @@ function turnOf(from, up, to, out) {
  *   skeleton, without their side.
  * @param {Object<string, [number[], number[]]>} [options.folded] For any of `arm`, `fore`, `hand` and `wing1` to `wing4` that lies otherwise than a perched
  *   reptile's: the way it goes when shut and the way its upper face looks, for the right wing.
- * @param {number} [options.gather=0.16] How much of the sheet to the flank is left to see when it is shut, as `setWing` of motion/wing-beat.js has it.
+ * @param {number} [options.gather=0.16] How much of the sheet to the flank is left to see when it is shut, as `setWing` of motion/animals/wing-beat.js has it.
  * @returns {Object<string, { open: number[], closed: number[] }>} Each bone's own turn, a quaternion, by its name on the skeleton.
  */
 export function wingFolds({ joints, tips, hip, named = {}, folded, gather = 0.16 }) {
@@ -114,7 +114,7 @@ export function wingFolds({ joints, tips, hip, named = {}, folded, gather = 0.16
  *
  * @param {import('../../geometry/animals/limbed-landmarks.js').LimbedBuild} build The beast as numbers.
  * @param {Object<string, [number[], string | null]>} joints Its skeleton (`limbedJoints`).
- * @param {import('../../motion/limbed-pose.js').LimbedManner} manner How it moves: `wing.gather` is read.
+ * @param {import('../../motion/animals/limbed-pose.js').LimbedManner} manner How it moves: `wing.gather` is read.
  * @returns {Object<string, { open: number[], closed: number[] }> | null} As `wingFolds` gives them, of all its pairs; null for a beast without wings.
  */
 export function limbedFolds({ wings, hip }, joints, manner) {

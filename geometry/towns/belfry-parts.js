@@ -17,11 +17,11 @@
  * @module
  */
 import { dim } from '../../math/numbers/color.js';
-import { inFrame } from '../assemble.js';
-import { placedPart } from '../placed-part.js';
-import { TRS } from '../primitives.js';
+import { inFrame } from '../builder/assemble.js';
+import { placedPart } from '../builder/placed-part.js';
+import { TRS } from '../builder/primitives.js';
 import { turned } from '../props/turned.js';
-import { paint } from '../stuff.js';
+import { paint } from '../builder/stuff.js';
 import { woodOf } from './front-parts.js';
 import { uprightJoint } from './house-parts.js';
 

@@ -14,7 +14,7 @@
  * @need a thing with a broad foot on a slope
  * @module
  */
-import { TRS } from '../primitives.js';
+import { TRS } from '../builder/primitives.js';
 
 const TRIED = 5; // places tried along each side of the foot
 

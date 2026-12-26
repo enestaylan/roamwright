@@ -9,7 +9,7 @@
  */
 
 import * as THREE from 'three';
-import { paddedColour } from '../../geometry/geometry-view.js';
+import { paddedColour } from '../../geometry/meshes/geometry-view.js';
 import { vertexLayoutKey } from '../gpu/pixel-draw.js';
 
 /** Milliseconds of play the warming triangles are still drawn for. */

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { COMPANY_FLIGHT_DEFAULTS, createCompanyFlight, rideCameraRows } from '../motion/company-flight.js';
+import { COMPANY_FLIGHT_DEFAULTS, createCompanyFlight, rideCameraRows } from '../motion/animals/company-flight.js';
 
 function sampleFlight() {
   return createCompanyFlight({

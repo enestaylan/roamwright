@@ -14,19 +14,19 @@
  */
 
 import * as THREE from 'three';
-import { geometryOf } from '../../geometry/builder.js';
+import { geometryOf } from '../../geometry/builder/builder.js';
 import { NO_ANIMAL_OPTIONS } from '../../geometry/animals/animal-options.js';
 import { HABITS, SEAT, horseLandmarks, horseParts, jointsAt } from '../../geometry/animals/animal-horse-body.js';
 import { WITHERS, horseBuild } from '../../geometry/animals/horse-breeds.js';
 import { coatOf, maneSide } from '../../geometry/animals/animal-horse-coat.js';
 import { ironsOf } from '../../geometry/animals/animal-horse-tack.js';
-import { createSway } from '../../motion/creature-sway.js';
-import { hangIrons } from '../../motion/figure-astride.js';
-import { bindRig, makeRig } from '../../motion/quadruped.js';
+import { createSway } from '../../motion/animals/creature-sway.js';
+import { hangIrons } from '../../motion/people/figure-astride.js';
+import { bindRig, makeRig } from '../../motion/animals/quadruped.js';
 
 /**
  * A horse on its own skeleton, with a saddle, its cloth and a bridle when it is ridden: a near and a far skin for one mesh
- * (`horsePose` of motion/animal-bearing.js shows the one that suits the distance), and the rig that moves it.
+ * (`horsePose` of motion/animals/animal-bearing.js shows the one that suits the distance), and the rig that moves it.
  * Use [2, 0] for a rider. Its high-detail group's visibility selects the skin without restarting the stride.
  * Use [q, q] to cast a column at one detail level and share the geometry between both slots.
  * Pass speed in metres per second to `horsePose` to blend walk, trot, canter and gallop. Add its return
@@ -45,7 +45,7 @@ import { bindRig, makeRig } from '../../motion/quadruped.js';
  * @param {import('../../geometry/animals/animal-options.js').AnimalKitOptions} [options.options]
  * @param {boolean} [options.apart=false] Whether the far skin has a mesh of its own on the same bones, `farMesh`, for a figure that shows one or the other.
  * @returns {{ mesh: THREE.SkinnedMesh, farMesh: THREE.SkinnedMesh | null, rig: object, near: THREE.BufferGeometry, far: THREE.BufferGeometry, seat: number, girth: number, irons: { hung: THREE.Vector3[], now: THREE.Vector3[] } | null, s: Float32Array, grazeBend: number[] }}
- *   seat: how high its rider sits, metres; girth: how thick its barrel is against a riding horse's; irons: where its stirrups' treads are (`hangIrons` of motion/figure-astride.js); s: the channels of its bearing; grazeBend: the neck and head angles to crop grass.
+ *   seat: how high its rider sits, metres; girth: how thick its barrel is against a riding horse's; irons: where its stirrups' treads are (`hangIrons` of motion/people/figure-astride.js); s: the channels of its bearing; grazeBend: the neck and head angles to crop grass.
  */
 function rigHorse(material, { hex, cloth, tack, build, marked, detail, parts, options = NO_ANIMAL_OPTIONS, apart = false }) {
   const plan = horseBuild(build, options),

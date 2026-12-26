@@ -7,7 +7,7 @@ import { createParticleWriter } from './particle-writer.js';
 import * as THREE from 'three';
 import { createNoise } from '../../math/numbers/noise.js';
 import { particleNoise } from '../../math/textures/particle-noise.js';
-import { WIND_GUST_GLSL } from '../../motion/wind.js';
+import { WIND_GUST_GLSL } from '../../motion/weather/wind.js';
 import { ATMOSPHERE_GLSL } from '../sky/atmosphere.js';
 import { glslFloat, glslVec3 } from '../gpu/glsl-literal.js';
 

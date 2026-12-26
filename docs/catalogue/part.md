@@ -52,6 +52,17 @@ foot(into, { skin: 0x3f6fae, side: 'left', toes: 4 });
 
 **Shown by:** [scenes-bench.js](../../examples/scenes-bench.js).
 
+## A bark canoe, a skin boat or a light boat of hide over ribs, whole or stove in
+
+`barkCanoe` of `geometry/props/bark-canoe.js`. A canoe of bark sewn over ribs, as it lies ashore or floats: a skin in strips with its seams, gunwales lashed along both sides, a keel inside, close ribs and thwarts, and both its ends turned up. One that has been stove in is torn through its belly.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { barkCanoe } from 'roamwright/geometry/props/bark-canoe.js';
+
+barkCanoe(new GeometryBuilder(), { long: 4.4, wide: 0.96, torn: [0.42] }); // along z, a hole in it
+```
+
 ## A basket's cane, a handle, a cork, what floats in a bowl, or the sherds of a broken jar
 
 `wickerBody` of `geometry/props/ware-parts.js`. What else is on a shelf's pots and baskets: a body woven of cane, a handle and a cork; and a pot in pieces. The bodies of pots and casks are in `vessel-parts.js`.
@@ -163,7 +174,7 @@ coals(kit, { at: new Matrix4(), wide: 0.9, heap: 0.12, count: 30, lit: false });
 `axle` of `geometry/vehicles/cart-frame.js`. What a cart or a wagon stands and is loaded on: its axles, the frame that holds them together, the bed of planks, and the sides round it. Worker-safe.
 
 ```js
-import { GeometryBuilder } from 'roamwright';
+import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
 import { axle, bed, sides } from 'roamwright/geometry/vehicles/cart-frame.js';
 
 const cart = new GeometryBuilder();
@@ -219,7 +230,7 @@ spokedWheel(into, { radius: 0.3, spokes: 12 }); // it stands on the ground, by i
 `forgeBlade` of `geometry/props/forged-blade.js`. A blade forged along a line: ridged down the middle and ground to an edge on either side. A sword, straight or curved, a spear's head, an axe's bit; and whatever else is thin and runs along a line, a feather's vane or a pennon.
 
 ```js
-import { GeometryBuilder } from 'roamwright';
+import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
 import { forgeBlade } from 'roamwright/geometry/props/forged-blade.js';
 
 const into = new GeometryBuilder();
@@ -243,7 +254,7 @@ const { tip } = piecedBlade(into, { long: 1.2, wide: 0.07, pieces: 26, tones: [0
 `pitBoard` of `geometry/props/game-parts.js`. What games are played with, on a table, a doorstep or the ground beside a fire: a board with rows of cups, in which seeds or stones are counted round, the round counters that are won and lost, and cards of wood or paper with a picture on them.
 
 ```js
-import { GeometryBuilder } from 'roamwright';
+import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
 import { card, counters, pitBoard } from 'roamwright/geometry/props/game-parts.js';
 
 const into = new GeometryBuilder();
@@ -315,7 +326,7 @@ stones(into, { wide: 12, deep: 5, count: 80, groundAt });
 ```js
 import { SAURIAN_MANNERS, THEROPOD } from 'roamwright/geometry/animals/saurian-builds.js';
 import { breatheBound, createBoundActing } from 'roamwright/motion/acting/stirring.js';
-import { createFigurePose } from 'roamwright/motion/figure-pose.js';
+import { createFigurePose } from 'roamwright/motion/people/figure-pose.js';
 import { creatureMaterial } from 'roamwright/rendering/animals/creature-material.js';
 import { createSaurianFigure } from 'roamwright/rendering/animals/saurian-figure.js';
 
@@ -390,6 +401,20 @@ brokenWall(into, { long: 8, high: 3.2, fallen: 0.5, openings: [[3, 4.4, 0, 2.2]]
 brokenColumn(into, { at: standing(6, 0, 2), high: 2.6, wide: 0.9 });
 ```
 
+## A cabin, a store or a shrine of logs or driftwood, and a walk of branches laid over mud
+
+`logWalls` of `geometry/towns/log-parts.js`. What is laid up of round logs and branches: the walls of a cabin, crossed at their corners, with an opening cut through them, and the beams over it; and a walk of branches side by side over mud. Both are parts of a recipe. Worker-safe.
+
+```js
+import { createHouseKit, createUnitShapes } from 'roamwright';
+import { branchWalk, logWalls } from 'roamwright/geometry/towns/log-parts.js';
+
+const houses = createHouseKit({ shapes: createUnitShapes() });
+const into = houses.site(houses.kitNew(), { seed: 3 });
+logWalls(into, { wide: 6, deep: 9, high: 3, door: 1.9, doorHigh: 2.1, round: 1, beams: 9 });
+branchWalk(into, { ahead: 4.6, long: 9.5, onGround: true });
+```
+
 ## A camera for a film that says none
 
 `openMaster` of `rendering/camera/open-master.js`. The camera of a film that tells none: it stands back far enough to have the whole cast in the picture, before the most of their faces, and drifts a little. The closer shots (`createSceneCoverage`) then cut in to whoever does something.
@@ -409,7 +434,7 @@ openMaster({ ann: { p: [-1, 0], face: [1, 0] }, bob: { p: [1, 0], face: [-1, 0] 
 
 ```js
 import { incisedColumnArrays } from 'roamwright/geometry/towns/incised-column.js';
-import { geometryOf } from 'roamwright/geometry/builder.js';
+import { geometryOf } from 'roamwright/geometry/builder/builder.js';
 const post = geometryOf(incisedColumnArrays({ height: 3.4, grooves: 3, seed: 7 }));
 ```
 
@@ -417,11 +442,11 @@ const post = geometryOf(incisedColumnArrays({ height: 3.4, grooves: 3, seed: 7 }
 
 ## A chain from a wall to a wrist, over a well or under a lamp
 
-`linkShape` of `geometry/chain-links.js`. Chains, link by link: where each link of one lies from its one end to its other, every other one turned on its side, for an instanced mesh of one link. A wall of irons, a well's chain and a drawbridge's are a few lines and one draw.
+`linkShape` of `geometry/shapes/chain-links.js`. Chains, link by link: where each link of one lies from its one end to its other, every other one turned on its side, for an instanced mesh of one link. A wall of irons, a well's chain and a drawbridge's are a few lines and one draw.
 
 ```js
 import { InstancedMesh, MeshStandardMaterial } from 'three';
-import { chainLinks, linkShape } from 'roamwright/geometry/chain-links.js';
+import { chainLinks, linkShape } from 'roamwright/geometry/shapes/chain-links.js';
 
 const places = chainLinks([0, 2, 0], [0.3, 0.6, 0.1], { slack: 0.05 });
 const chain = new InstancedMesh(linkShape(), new MeshStandardMaterial(), places.length);
@@ -536,7 +561,7 @@ laidCloth(into, { wide: 1.4, deep: 0.9, cloth: 0x5a2430, worn: 0.7, pegs: true, 
 `coachBody` of `geometry/vehicles/coach-body.js`. The body of a coach, a carriage or a caravan: a box of posts and rails with a floor, panels, shutters or curtains between the posts, and its roof. Worker-safe.
 
 ```js
-import { GeometryBuilder } from 'roamwright';
+import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
 import { coachBody, coachRoof } from 'roamwright/geometry/vehicles/coach-body.js';
 
 const yard = new GeometryBuilder();
@@ -596,10 +621,10 @@ windTower(into, { at: eaves.at, fits: eaves, x: -7, z: 6 }); // or in a recipe: 
 
 ## A crane, a gate or an engine that works by itself
 
-`machineState` of `motion/machine-work.js`. What machines do by themselves: a crane that lifts and lowers all day, a gate that opens in the morning, an engine that is wound and let go. Each is a function of the moment alone, `(state, reach) => void`: it reads the clock in `state` and writes there what the machine does now, which its parts move by (motion/part-moves.js). So a film can go back, and two pages show the same. A kind has one in its row's `works`, or a list of them; one of your own is written the same way. Nothing here makes anything new in a frame. Worker-safe.
+`machineState` of `motion/machines/machine-work.js`. What machines do by themselves: a crane that lifts and lowers all day, a gate that opens in the morning, an engine that is wound and let go. Each is a function of the moment alone, `(state, reach) => void`: it reads the clock in `state` and writes there what the machine does now, which its parts move by (motion/machines/part-moves.js). So a film can go back, and two pages show the same. A kind has one in its row's `works`, or a list of them; one of your own is written the same way. Nothing here makes anything new in a frame. Worker-safe.
 
 ```js
-import { hoists, machineState } from 'roamwright/motion/machine-work.js';
+import { hoists, machineState } from 'roamwright/motion/machines/machine-work.js';
 
 const work = hoists({ up: 6, turn: 1.6 }), state = machineState(3);
 const reach = { lift: 5 };
@@ -617,7 +642,7 @@ const drawbridge = state => void (state.open = state.hour > 7 && state.hour < 19
 `nailingTimber` of `geometry/props/nailed-cross.js`. Whole timbers that something great is nailed to, and what holds it there: a timber run through the points it has to pass, spikes driven into it, chains wound round a neck and drawn to a beam. A cross in the shape of an X, a wrack for a whale, a gibbet for a giant.
 
 ```js
-import { GeometryBuilder } from 'roamwright/geometry/builder.js';
+import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
 import { chainRound, chainTo, nailingTimber } from 'roamwright/geometry/props/nailed-cross.js';
 
 const into = new GeometryBuilder();
@@ -650,11 +675,11 @@ ringSeat(into, { radius: 6, arc: 2.4, high: 0.45, back: 0.5 }); // the middle of
 
 ## A curved sheet from a formula: a sail, a vault, a slide
 
-`sampleSurface` of `geometry/sampled-surface.js`. Tessellate a parametric sheet into triangles with smooth normals for a geometry builder.
+`sampleSurface` of `geometry/shapes/sampled-surface.js`. Tessellate a parametric sheet into triangles with smooth normals for a geometry builder.
 
 ```js
 import { GeometryBuilder } from 'roamwright';
-import { sampleSurface } from 'roamwright/geometry/sampled-surface.js';
+import { sampleSurface } from 'roamwright/geometry/shapes/sampled-surface.js';
 
 const ground = new GeometryBuilder();
 sampleSurface(ground, 8, 8, (u, v) => [16 * u, 2 * Math.sin(u * Math.PI), 16 * v], [0.3, 0.5, 0.2]);
@@ -663,11 +688,11 @@ const parts = ground.parts(); // 128 triangles
 
 ## A dead beast that lies on the ground, neither sunk in it nor over it
 
-`layOnSide` of `motion/figure-rest.js`. Where a figure rests on its side. A body turned over about the line it stands on would sink or float by whatever its lowest point comes to: how far that lies below the figure's origin once it is rolled belongs to the body (a paw's reach to the side, a flank's depth), so it is read from the figure's own points, as it stands, and kept for its geometry.
+`layOnSide` of `motion/people/figure-rest.js`. Where a figure rests on its side. A body turned over about the line it stands on would sink or float by whatever its lowest point comes to: how far that lies below the figure's origin once it is rolled belongs to the body (a paw's reach to the side, a flank's depth), so it is read from the figure's own points, as it stands, and kept for its geometry.
 
 ```js
 import * as THREE from 'three';
-import { layOnSide } from 'roamwright/motion/figure-rest.js';
+import { layOnSide } from 'roamwright/motion/people/figure-rest.js';
 
 const body = new THREE.Mesh(new THREE.BoxGeometry(0.4, 1.8, 0.3)),
   group = new THREE.Group().add(body);
@@ -731,7 +756,7 @@ bulwarks(yard, { at: ship.rail.at, fits: ship.rail });
 
 ```js
 import { createCanineActing } from 'roamwright/motion/acting/canine-acting.js';
-import { createFigurePose } from 'roamwright/motion/figure-pose.js';
+import { createFigurePose } from 'roamwright/motion/people/figure-pose.js';
 
 const { poseActor } = createFigurePose({ creatures: { wolf: createCanineActing({ ground: (x, z) => 0 }) } });
 ```
@@ -780,6 +805,21 @@ const posts = pillar(into, { aside: 9, pair: true, square: true, high: 2 });
 for (const post of posts) capDome(into, { at: post.top.at, fits: post.top, over: 0.05 });
 ```
 
+## A door, a gate or a shutter that opens and shuts on a cue
+
+`createCalledDoor` of `motion/rooms/called-door.js`. A door that a script opens and shuts, with nobody's hand on it: the leaf of a house that lets in whom it chooses, a gate a guard has open in a film. It gathers way, slows before it is as far as it goes and comes to its frame softly, and a wide leaf goes more slowly than a narrow one, as every door of the engine's (`door-swing.js`). It is told by a share, so a cue needs no angle. Pure: it says how far the leaf stands open, and whoever drew it turns it.
+
+```js
+import { createCalledDoor } from 'roamwright/motion/rooms/called-door.js';
+
+const door = createCalledDoor({ width: 1.2 }, angle => (hinge.rotation.y = angle));
+door.open(); // on a cue; `door.open(0.4)` leaves it ajar, `door.open(0)` lets it fall to
+door.tick(dt); // each frame
+door.reset(); // shut at once, for a scene that starts again
+```
+
+**Gives back:** `open` says how far it is to stand open from then on, 0 to 1; `tick` moves it and answers whether it moved; `reset` shuts it at once.
+
 ## A dragon far off that costs next to nothing
 
 `wearRemoteSkin` of `rendering/animals/remote-skin.js`. A third, lightest skin for a great beast, worn while it is a small thing in the picture.
@@ -805,7 +845,7 @@ wear(camera.position.distanceTo(beast.group.position), beast.group.scale.y); // 
 
 ```js
 import { createWingedActing } from 'roamwright/motion/acting/winged-acting.js';
-import { createFigurePose } from 'roamwright/motion/figure-pose.js';
+import { createFigurePose } from 'roamwright/motion/people/figure-pose.js';
 
 const { poseActor } = createFigurePose({ creatures: { dragon: createWingedActing({ ground: (x, z) => 0 }) } });
 ```
@@ -856,6 +896,21 @@ const houses = createHouseKit({ shapes: createUnitShapes() });
 const into = houses.site(houses.kitNew(), { seed: 2 });
 const { solids } = fallenRoof(into, { wide: 7, deep: 9, high: 2.4, gone: 0.4 }); // both of its slopes, on the ground of a ruin
 console.log(solids.length);
+```
+
+## A figure or a line of boulders laid out on the ground: a stone serpent, an alignment, the edge of a plot; a rough wall against the wind; a vein of quartz over rock
+
+`stoneLine` of `geometry/props/laid-stones.js`. What is laid out over the ground in a line: boulders that somebody rolled together into the body of a beast, with moss and cobbles between them; a rough wall of them to break the wind; and a vein of paler stone that runs over bare rock. Each lies on the ground wherever that goes.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { dryWall, stoneLine, stoneVein } from 'roamwright/geometry/props/laid-stones.js';
+
+const into = new GeometryBuilder();
+const points = Array.from({ length: 13 }, (_, i) => [0.5 * Math.sin(i * 0.8), -i / 2]);
+stoneLine(into, { points, from: 0.04, to: 0.53, head: 0.9 }); // a serpent, its head at the far end
+stoneVein(into, { points: [[-3, 1], [3, 2.6]] });
+dryWall(into, { points: [[-3, 4], [0, 5], [3, 4]], high: 1.1 });
 ```
 
 ## A figure, a mark or a stain painted on a tree, a post or a column
@@ -1019,11 +1074,11 @@ roundFood(new GeometryBuilder(), { wide: 0.09, high: 0.08, color: 0xc77f2a });
 
 ## A further arm that goes as the first two do
 
-`FollowingBone` of `motion/arm-follow.js`. How the further arms of somebody with more than two go (geometry/people/more-arms.js): each does what the first arm of the other side does, less far and further out from the body. In a stride it then swings against the arm above it, and in a gesture the lower pair answers the upper one. Who poses a figure turns its first two arms alone.
+`FollowingBone` of `motion/bodies/arm-follow.js`. How the further arms of somebody with more than two go (geometry/people/more-arms.js): each does what the first arm of the other side does, less far and further out from the body. In a stride it then swings against the arm above it, and in a gesture the lower pair answers the upper one. Who poses a figure turns its first two arms alone.
 
 ```js
 import { createPerson } from 'roamwright/rendering/people/person.js';
-import { FollowingBone, armOut } from 'roamwright/motion/arm-follow.js';
+import { FollowingBone, armOut } from 'roamwright/motion/bodies/arm-follow.js';
 
 const { figure } = createPerson({ garb: 'tunic' }, { detail: 1 }),
   shoulder = figure.armL.parent;
@@ -1067,7 +1122,7 @@ const { usual } = garmentOf('surcoat'); // what it is like, by its name
 `gateway` of `geometry/machines/gate-parts.js`. What shuts a way and opens it: the posts of a gateway, a leaf of planks or of bars, a portcullis, the deck of a bridge that is drawn up or turned aside, a barrier's boom. Worker-safe.
 
 ```js
-import { GeometryBuilder } from 'roamwright';
+import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
 import { gateway, leaf } from 'roamwright/geometry/machines/gate-parts.js';
 
 const wall = new GeometryBuilder();
@@ -1077,10 +1132,10 @@ for (const fits of hinges) leaf(wall, { at: fits.at, fits, iron: 0x2f3033 }); //
 
 ## A gesture of my own that a person does once
 
-`defineAct` of `motion/figure-acts.js`. A one-off gesture or blow passes through moments with anticipation, follow-through, and shoulder-to-elbow-to-wrist lag while keeping exact cue, sheath, and grasp timing. Its moments name the parts of a gesture (figure-gestures.js): angles in radians, the hips' sink and shift in figure units.
+`defineAct` of `motion/people/figure-acts.js`. A one-off gesture or blow passes through moments with anticipation, follow-through, and shoulder-to-elbow-to-wrist lag while keeping exact cue, sheath, and grasp timing. Its moments name the parts of a gesture (figure-gestures.js): angles in radians, the hips' sink and shift in figure units.
 
 ```js
-import { defineAct } from 'roamwright/motion/figure-acts.js';
+import { defineAct } from 'roamwright/motion/people/figure-acts.js';
 
 const nod = defineAct(1.2, 'right', [[0.4, { nod: 0.3 }]]);
 // a person does it by its name, in a film and alone: defineKind('movement', 'nod', { title: 'Nod', act: nod })
@@ -1117,7 +1172,7 @@ cutFace(into, { at: face.at, fits: face, wide: 1.6, high: 2.2 });
 
 ```js
 import { createSaurianActing } from 'roamwright/motion/acting/saurian-acting.js';
-import { createFigurePose } from 'roamwright/motion/figure-pose.js';
+import { createFigurePose } from 'roamwright/motion/people/figure-pose.js';
 
 const { poseActor } = createFigurePose({ creatures: { raptor: createSaurianActing({ ground: (x, z) => 0 }) } });
 ```
@@ -1158,7 +1213,7 @@ hewnHall(room, { openAt, area: { x0: -9, x1: 9, z0: -18, z1: 18 }, roof: 11, roc
 `severedHand` of `geometry/people/severed-hand.js`. A hand cut off, for a scene that shows one lying about or thrown: a part, its grip at the origin.
 
 ```js
-import { GeometryBuilder } from 'roamwright';
+import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
 import { severedHand } from 'roamwright/geometry/people/severed-hand.js';
 
 const into = new GeometryBuilder();
@@ -1187,7 +1242,7 @@ haft(into, { at: held.at });
 `haft` of `geometry/props/tool-parts.js`. What tools and weapons are put together from: a haft or a hilt for the hand, and what stands on its end. The middle of the grip is the origin and +z the way to the working end, as in a hand; x is the way a blade's flats face, and y runs across the knuckles, edge to edge.
 
 ```js
-import { GeometryBuilder } from 'roamwright';
+import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
 import { haft } from 'roamwright/geometry/props/tool-parts.js';
 
 const into = new GeometryBuilder();
@@ -1227,7 +1282,7 @@ for (const fits of ends) wheel(yard, { at: fits.at, fits, spokes: 0 });
 
 ## A heap of fallen rock, a wrecked tower's stones, a wall of crags round a hollow, the stone lip of a trench
 
-`heapRocks` of `geometry/land/rock-heaps.js`. Rocks by the dozen where they stand together: tumbled about a middle and highest there, as a fallen tower, a wreck or a crag's foot leaves them; or shoulder to shoulder along a line, as the wall of a canyon, the seam of a cliff or the lip of a trench. Each is given to a sink with `add(geometry, color, matrix)`: a builder, or the instances of `createRemains` (`geometry/props/remains.js`). What lies singly over open ground is `strewGrit` of `geometry/ground-litter.js`.
+`heapRocks` of `geometry/land/rock-heaps.js`. Rocks by the dozen where they stand together: tumbled about a middle and highest there, as a fallen tower, a wreck or a crag's foot leaves them; or shoulder to shoulder along a line, as the wall of a canyon, the seam of a cliff or the lip of a trench. Each is given to a sink with `add(geometry, color, matrix)`: a builder, or the instances of `createRemains` (`geometry/props/remains.js`). What lies singly over open ground is `strewGrit` of `geometry/land/ground-litter.js`.
 
 ```js
 import { createUnitShapes, GB } from 'roamwright';
@@ -1322,7 +1377,7 @@ breachedWall(into, { random: mulberry32(67) });
 `hull` of `geometry/ships/ship-hull.js`. A vessel's hull and her rudder. The hull is her planking (ship-planking.js), her transom (ship-stern.js), keel, stem and sternpost, the posts she carries over her rail (ship-head.js), her wales and skids. Her joints carry her lines (ship-lines.js) to all that stands on her: deck, castles, masts, oars and gear ask her how high and how broad she is where they stand.
 
 ```js
-import { GeometryBuilder } from 'roamwright';
+import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
 import { hull } from 'roamwright/geometry/ships/ship-hull.js';
 
 const yard = new GeometryBuilder();
@@ -1406,7 +1461,7 @@ const { uniforms, shadowGLSL } = createCloudField(),
 
 ```js
 import { GeometryBuilder } from 'roamwright';
-import { assemble } from 'roamwright/geometry/assemble.js';
+import { assemble } from 'roamwright/geometry/builder/assemble.js';
 import { foot } from 'roamwright/geometry/people/foot-part.js';
 import { leg } from 'roamwright/geometry/people/leg-part.js';
 
@@ -1458,6 +1513,38 @@ const { top } = turnedMass(site, { shape: [[9, 0], [8, 1], [5.4, 18], [7.4, 19],
 shards(site, { count: 40, wide: 26, inner: 9, high: 6, falls: 0.7 });
 ```
 
+## A long bridge or causeway of stone that climbs over an abyss, and a gate of two leaning piers under a lintel
+
+`easedProfile` of `geometry/towns/causeway-parts.js`. A way of great stones over nothing: a bridge or a causeway of slabs that climbs and falls as its profile says, on masses of masonry that go down out of sight, with no parapet unless one is told; and a gate of two piers that lean together under one lintel. Both are parts of a recipe. Worker-safe.
+
+```js
+import { createHouseKit, createUnitShapes } from 'roamwright';
+import { easedProfile, leaningGate, slabWay } from 'roamwright/geometry/towns/causeway-parts.js';
+
+const houses = createHouseKit({ shapes: createUnitShapes() });
+const into = houses.site(houses.kitNew(), { seed: 3 });
+const points = [[0, 14], [-110, 20.5], [-210, 8.5]]; // so high, so far along it
+slabWay(into, { points, wide: 7.7, piers: 24 });
+leaningGate(into, { ahead: -210, up: 8.5, wide: 9, high: 7.8 });
+console.log(easedProfile(points)(-55)); // the height underfoot, for whoever walks on it
+```
+
+**Gives back:** How high it is there.
+
+## A lookout's basket on a mast, a tower or a tree; a steering sweep over the stern of a ship, a boat or a raft
+
+`lookoutBasket` of `geometry/props/ship-lookout.js`. What a ship's people rig up for themselves: a wide basket about a mast for a lookout, higher or broader than any crow's nest she was built with, and a long sweep over her stern to steer her by. Neither asks for a hull of the engine's: each stands wherever it is put, so that a tree, a tower or a raft can have one.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { standing } from 'roamwright/geometry/props/craft.js';
+import { lookoutBasket, sternSweep } from 'roamwright/geometry/props/ship-lookout.js';
+
+const into = new GeometryBuilder();
+lookoutBasket(into, { at: standing(0, 17, 0), wide: 2.6 }); // its floor seventeen metres up
+sternSweep(into, { from: [0, 3.4, 8], to: [0, -0.8, 13] }); // from the helmsman's hands to under the water
+```
+
 ## A low wall of piled stones round a yard or beside a lane, or an iron gate in one
 
 `fieldstoneWall` of `geometry/towns/yard-bound-parts.js`. What bounds a yard nobody has cared for: a low wall of field stones piled without mortar, and a gate of iron bars under a hoop. Each is a part of a recipe; the wall follows the ground it is piled on. Worker-safe.
@@ -1474,12 +1561,12 @@ barredGate(into, { ahead: 14, wide: 2.8, ajar: 0.7 });
 
 ## A machine that stands still, half open or let down, in one shape with what is round it
 
-`assembleAs` of `geometry/posed-build.js`. A whole whose parts can move, built as it stands at one moment: a bridge half drawn up, an engine wound, a hook let down. For what never moves in a picture; it is then part of what it is built into, and costs nothing of its own. Worker-safe.
+`assembleAs` of `geometry/builder/posed-build.js`. A whole whose parts can move, built as it stands at one moment: a bridge half drawn up, an engine wound, a hook let down. For what never moves in a picture; it is then part of what it is built into, and costs nothing of its own. Worker-safe.
 
 ```js
 import { GeometryBuilder } from 'roamwright';
 import { GATES } from 'roamwright/geometry/machines/gate-kinds.js';
-import { assembleAs } from 'roamwright/geometry/posed-build.js';
+import { assembleAs } from 'roamwright/geometry/builder/posed-build.js';
 
 const { recipe, moves } = GATES.barrier;
 assembleAs(new GeometryBuilder(), recipe, moves, {}, { open: 0.5 });
@@ -1493,7 +1580,7 @@ assembleAs(new GeometryBuilder(), recipe, moves, {}, { open: 0.5 });
 
 ```js
 import { createLimbedActing } from 'roamwright/motion/acting/limbed-acting.js';
-import { createFigurePose } from 'roamwright/motion/figure-pose.js';
+import { createFigurePose } from 'roamwright/motion/people/figure-pose.js';
 
 const { poseActor } = createFigurePose({ creatures: { troll: createLimbedActing({ ground: (x, z) => 0 }) } });
 ```
@@ -1514,18 +1601,19 @@ const { top } = trestleBoard(into, { wide: 2.6, deep: 1.1 });
 oddWares(into, { at: top.at, wide: 2.4, count: 5 });
 ```
 
-## A mask, a bandage or a padded cap that nobody wears yet; blood or wine soaked into a shirt; a skull broken in
+## A mask, a bandage, a dressing or a padded cap that nobody wears yet; blood or wine soaked into a shirt; a skull broken in
 
 `faceMask` of `geometry/props/worn-parts.js`. What a head wears, made to lie, hang or be worn by itself: a mask with what is painted on it and where it is cracked, a strip of cloth wound round a brow, a padded cap sewn of gores; and what a body bears: a stain in its shirt, a wound in its skull. A person's own hat and mask are fitted to the head (`people/`); these are things, to be found on a table, at a belt or on a body that is not the engine's.
 
 ```js
 import { GeometryBuilder } from 'roamwright';
-import { faceMask, goredCap, soakedStain, woundBand } from 'roamwright/geometry/props/worn-parts.js';
+import { dressing, faceMask, goredCap, soakedStain, woundBand } from 'roamwright/geometry/props/worn-parts.js';
 
 const into = new GeometryBuilder();
 faceMask(into, { color: 0xe4ddcf, marks: [{ points: [[0.6, 0], [0.66, -0.5]], wide: 0.09, color: 0xa31d19 }] }); // one red stroke on a cheek
 goredCap(into, { gores: 12, cloth: 0xb03a4a, other: 0xd8b45a });
 woundBand(into, { turns: 3, stain: 0x6a3a2c });
+dressing(into, { towards: 0.7, stain: 0x7a6048 }); // under its turns, over one side of the face
 soakedStain(into, { wide: 0.05, aside: 0.1, color: 0x692327 }); // on a shirt, over the ribs
 ```
 
@@ -1534,7 +1622,7 @@ soakedStain(into, { wide: 0.05, aside: 0.1, color: 0x692327 }); // on a shirt, o
 `mast` of `geometry/machines/lifting-parts.js`. What holds a load up in the air: sheer-legs on a quay, a mast and the jib that turns on it, of timber or of a lattice of iron, and the guides and the cage of a lift. Each says with its `hook` or `cage` joint how far its load can go up. Worker-safe.
 
 ```js
-import { GeometryBuilder } from 'roamwright';
+import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
 import { jib, mast } from 'roamwright/geometry/machines/lifting-parts.js';
 
 const site = new GeometryBuilder();
@@ -1547,7 +1635,7 @@ jib(site, { at: top.at, long: 18, lattice: true, wood: 0xc79a2c });
 `mast` of `geometry/ships/ship-rig.js`. A square rig as parts: a mast with its top and topmast, its yards with their sails and running rigging (braces, lifts, sheets) brought down to the rail, its shrouds set up with deadeyes, the fife rail at its foot, its stays, and a bowsprit. A lateen's are in ship-lateen.js. A mast may stand on a hull or by itself ashore, as a flagstaff or a crane's: its ropes then come down to the ground about it.
 
 ```js
-import { GeometryBuilder } from 'roamwright';
+import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
 import { mast, shrouds, yard } from 'roamwright/geometry/ships/ship-rig.js';
 
 const pole = new GeometryBuilder();
@@ -1566,7 +1654,7 @@ shrouds(pole, { at: flagstaff.head.at, fits: flagstaff.head });
 import * as THREE from 'three';
 import { creaturePart } from 'roamwright/geometry/animals/creature-cut.js';
 import { creatureMaterial } from 'roamwright/rendering/animals/creature-material.js';
-import { geometryOf } from 'roamwright/geometry/builder.js';
+import { geometryOf } from 'roamwright/geometry/builder/builder.js';
 
 const head = new THREE.Mesh(geometryOf(creaturePart('wyvern', 'head')), creatureMaterial(true)); // true: a bare hide
 ```
@@ -1595,7 +1683,7 @@ settle(({ from }) => from <= 2); // whether each stands: on the second day the c
 `rockCleft` of `geometry/land/rock-cleft.js`. A cleft split through rock: broken slabs shoulder to shoulder on both its sides, ledges along their foot, higher ones behind, and a stretch where slabs that lean together close over it; and a wall across it, faced with such slabs.
 
 ```js
-import { stoneShape } from 'roamwright/geometry/stones.js';
+import { stoneShape } from 'roamwright/geometry/stones/stones.js';
 import { rockCleft } from 'roamwright/geometry/land/rock-cleft.js';
 
 const slab = stoneShape('broken', { seed: 4 });
@@ -1635,7 +1723,7 @@ lamp(into, { at: front.at, pair: 0.9 });
 
 ```js
 import { GeometryBuilder } from 'roamwright';
-import { definePart } from 'roamwright/geometry/assemble.js';
+import { definePart } from 'roamwright/geometry/builder/assemble.js';
 import { hull } from 'roamwright/geometry/ships/ship-hull.js';
 import { buildShip } from 'roamwright/geometry/ships/ship-kinds.js';
 import { aboard, shipUnder } from 'roamwright/geometry/ships/ship-vessel.js';
@@ -1653,12 +1741,12 @@ buildShip(new GeometryBuilder(), { recipe: { hull: { part: hull, long: 12 }, che
 
 ## A part of my own, and a whole put together from parts
 
-`definePart` of `geometry/assemble.js`. Parts, and wholes put together from them. A part is a plain function that writes its shape into a builder at the place it is told, and gives back its joints: the places where other parts stand on it. A recipe is a table of parts by name, each with the joint it stands on, and `assemble` builds a whole from one. Both run in a worker as on the page, and nothing of them is alive in a frame.
+`definePart` of `geometry/builder/assemble.js`. Parts, and wholes put together from them. A part is a plain function that writes its shape into a builder at the place it is told, and gives back its joints: the places where other parts stand on it. A recipe is a table of parts by name, each with the joint it stands on, and `assemble` builds a whole from one. Both run in a worker as on the page, and nothing of them is alive in a frame.
 
 ```js
 import * as THREE from 'three';
-import { GeometryBuilder } from 'roamwright';
-import { assemble, definePart, jointAt } from 'roamwright/geometry/assemble.js';
+import { assemble, definePart, jointAt } from 'roamwright/geometry/builder/assemble.js';
+import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
 
 const knob = definePart('knob', { size: [0.05, 0.01, 1, 'm'], wood: [0x6b5236] }, (into, { at, size, wood }) => {
   into.M = at;
@@ -1766,11 +1854,11 @@ console.log(water.wide, water.deep); // of the sheet to lay at water.at
 
 ## A pose of a figure that sits, kneels, rides, hangs or lies
 
-`sitPose` of `motion/body-poses.js`. What a body does that stays where it is, as poses of any skeleton (geometry/skeleton.js): sit on a seat or on the ground, kneel and tend a fire, ride, hang, turn a crank, go down on the knees and lie fallen. A pose writes the turns of the bones and the root's place; lengths and places are the body's own. The crowd's people and a movement had alone (movement.js) are posed by the same functions.
+`sitPose` of `motion/walking/body-poses.js`. What a body does that stays where it is, as poses of any skeleton (geometry/bodies/skeleton.js): sit on a seat or on the ground, kneel and tend a fire, ride, hang, turn a crank, go down on the knees and lie fallen. A pose writes the turns of the bones and the root's place; lengths and places are the body's own. The crowd's people and a movement had alone (movement.js) are posed by the same functions.
 
 ```js
-import { bindBody, skeletonOf } from 'roamwright/geometry/skeleton.js';
-import { sitPose } from 'roamwright/motion/body-poses.js';
+import { bindBody, skeletonOf } from 'roamwright/geometry/bodies/skeleton.js';
+import { sitPose } from 'roamwright/motion/walking/body-poses.js';
 
 const body = bindBody(skeletonOf({ high: 4 })); // a giant
 sitPose(body, 0, 0.5); // breath at rest, looking half to one side
@@ -1791,11 +1879,11 @@ const pot = into.build();
 
 ## A pot, a tankard or a carved cup
 
-`revolveProfile` of `geometry/lathed-vessel.js`. Build revolved vessels, hooped stave tankards, curved handles, and carved tabletop pieces for a geometry builder.
+`revolveProfile` of `geometry/shapes/lathed-vessel.js`. Build revolved vessels, hooped stave tankards, curved handles, and carved tabletop pieces for a geometry builder.
 
 ```js
 import { GeometryBuilder } from 'roamwright';
-import { revolveProfile } from 'roamwright/geometry/lathed-vessel.js';
+import { revolveProfile } from 'roamwright/geometry/shapes/lathed-vessel.js';
 
 const pottery = new GeometryBuilder();
 revolveProfile(pottery, [[0, 0], [0.08, 0], [0.12, 0.14], [0.07, 0.26], [0.09, 0.3]], {
@@ -1822,7 +1910,7 @@ pouch(new GeometryBuilder(), { colour: 0x7a4a2a, form: [0.14, 0.12, 0.05] });
 `shackles` of `geometry/people/shackles.js`. The irons a prisoner wears: a strap round the waist, cuffs on wrists and ankles, and a press that holds the jaw shut.
 
 ```js
-import { GeometryBuilder } from 'roamwright';
+import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
 import { shackles } from 'roamwright/geometry/people/shackles.js';
 
 const into = new GeometryBuilder();
@@ -1872,11 +1960,11 @@ practicePost(into, { at: standing(4, 0, 0) });
 
 ## A rod: a haft, a pipe, a stem, round or flat, thick or thin along its length
 
-`rod` of `geometry/rod.js`. A rod of rings along a part's own way out: a haft, a hilt, a blade, a pipe's stem.
+`rod` of `geometry/shapes/rod.js`. A rod of rings along a part's own way out: a haft, a hilt, a blade, a pipe's stem.
 
 ```js
-import { GeometryBuilder } from 'roamwright';
-import { rod } from 'roamwright/geometry/rod.js';
+import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
+import { rod } from 'roamwright/geometry/shapes/rod.js';
 
 const into = new GeometryBuilder();
 rod(into, {}, [[0, 0.02, 0.02, [0.4, 0.3, 0.2]], [0.6, 0.012, 0.012, [0.4, 0.3, 0.2]]]);
@@ -1927,7 +2015,7 @@ update(seconds); // from when it begins to give way
 `hangRope` of `geometry/ships/ship-ropes.js`. Round things swept along a line, for the ship kit: masts and yards that taper, ropes that hang by their own weight between the two places they are made fast, line coiled down on a deck or hung in a coil on a pin, a sail bundled along its yard, casks. Plain arrays, for workers and the page alike.
 
 ```js
-import { GeometryBuilder } from 'roamwright';
+import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
 import { coilDown, hangRope } from 'roamwright/geometry/ships/ship-ropes.js';
 
 const line = new GeometryBuilder();
@@ -1979,6 +2067,19 @@ const into = houses.site(houses.kitNew(), { seed: 2 });
 const { top } = hollowWalls(into, { wide: 14, deep: 20, high: 5, doorWide: 4, doorHigh: 3.6 });
 barrelRoof(into, { at: top.at, fits: top, rise: 5, ribs: 6 });
 vaultNet(into, { ahead: 30, wide: 10, rise: 3, long: 24 });
+```
+
+## A round tent of hides, a wigwam or a bender, whole, burnt or fallen in
+
+`hoopTent` of `geometry/props/hoop-tent.js`. A round tent of hides on bent poles, as people build who carry it on their backs: poles stuck in the ground in a ring, bent in at the shoulder and tied together at the crown, and hides hung between them, open at the front. One that has been burnt and thrown down shows its poles.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { hoopTent } from 'roamwright/geometry/props/hoop-tent.js';
+
+const into = new GeometryBuilder();
+hoopTent(into, { wide: 3.9, high: 2.5 });
+hoopTent(into, { wide: 3.9, high: 2.5, burnt: 0.45, gone: 0.3, fallen: 0.8, seed: 3 });
 ```
 
 ## A round tower of stone that is seen from close by, or climbed past
@@ -2043,7 +2144,7 @@ heapedCloth(new GeometryBuilder(), { wide: 0.9, deep: 0.6, high: 0.18, cloth: 0x
 
 ```js
 import { createScorpionActing } from 'roamwright/motion/acting/scorpion-acting.js';
-import { createFigurePose } from 'roamwright/motion/figure-pose.js';
+import { createFigurePose } from 'roamwright/motion/people/figure-pose.js';
 
 const { poseActor } = createFigurePose({ creatures: { scorpion: createScorpionActing() } });
 ```
@@ -2071,7 +2172,7 @@ drift(1 / 60); // each frame, with its seconds
 
 ```js
 import { createSwimmerActing } from 'roamwright/motion/acting/swimmer-acting.js';
-import { createFigurePose } from 'roamwright/motion/figure-pose.js';
+import { createFigurePose } from 'roamwright/motion/people/figure-pose.js';
 
 const { poseActor } = createFigurePose({ creatures: { shark: createSwimmerActing({ kinds: { shark: { tips: 1.17, shakes: 0.15 } } }) } });
 ```
@@ -2137,10 +2238,10 @@ cover(into, { at: lid.top.at, fits: lid.top, hangs: 0.4, cloth: 0x2b2a33 });
 
 ## A skeleton of my own proportions for a movement to turn: a child, a giant, a puppet, four arms
 
-`skeletonOf` of `geometry/skeleton.js`. A skeleton told by the names of its bones and the lengths between them, and nothing else of the body: what every movement (motion/movement.js) and every pose of a crowd is told. A child, a giant, a puppet and somebody with four arms are each one such row.
+`skeletonOf` of `geometry/bodies/skeleton.js`. A skeleton told by the names of its bones and the lengths between them, and nothing else of the body: what every movement (motion/people/movement.js) and every pose of a crowd is told. A child, a giant, a puppet and somebody with four arms are each one such row.
 
 ```js
-import { bindBody, jointsOf, skeletonOf } from 'roamwright/geometry/skeleton.js';
+import { bindBody, jointsOf, skeletonOf } from 'roamwright/geometry/bodies/skeleton.js';
 
 const fourArmed = skeletonOf({ high: 2.4, arm: 1.1, shoulders: [1.43, 1.2] }), // 2.4 m, longer arms, and two pairs of them
   joints = jointsOf(fourArmed); // { name, on, at }: what to make bones or groups of, and where each stands on the one that carries it
@@ -2230,11 +2331,11 @@ hullCradle(into, { ahead: 9, long: 14, wide: 4 }); // for a hull 14 m long that 
 
 ## A stain, a burn, a pool or a drawn shadow of any outline on the ground
 
-`laidOutlines` of `geometry/laid-outlines.js`. Flat shapes from their outlines, lying on the ground or on a wall in one shape: a cast shadow drawn by hand, a stain, a burn, a pool, the dark of an opening. Each outline may bend inward, and has a height of its own, so that one lies over another.
+`laidOutlines` of `geometry/shapes/laid-outlines.js`. Flat shapes from their outlines, lying on the ground or on a wall in one shape: a cast shadow drawn by hand, a stain, a burn, a pool, the dark of an opening. Each outline may bend inward, and has a height of its own, so that one lies over another.
 
 ```js
 import { DoubleSide, Mesh, MeshBasicMaterial } from 'three';
-import { laidOutlines, raggedRing } from 'roamwright/geometry/laid-outlines.js';
+import { laidOutlines, raggedRing } from 'roamwright/geometry/shapes/laid-outlines.js';
 
 const black = new MeshBasicMaterial({ color: 0x140e10, transparent: true, opacity: 0.55, depthWrite: false });
 const shadow = new Mesh(laidOutlines([[[0, 0], [0.4, -0.1], [0.5, 0.2], [0.1, 0.1]]], { up: 0.012 }), black);
@@ -2264,7 +2365,7 @@ const { neck } = underBlanket(into, { at: slung.at, cloth: 0x6d6654 }); // where
 
 ```js
 import { createSwarmActing } from 'roamwright/motion/acting/swarm-acting.js';
-import { createFigurePose } from 'roamwright/motion/figure-pose.js';
+import { createFigurePose } from 'roamwright/motion/people/figure-pose.js';
 
 const { poseActor } = createFigurePose({ creatures: { wasps: createSwarmActing({ settles: () => true }) } });
 ```
@@ -2383,6 +2484,19 @@ const { rounds, porch } = addLeaningTower(stone, { x: 0, z: 0, radius: 2.5, heig
 ```
 
 **Gives back:** What a visitor bumps into, in the builder's frame: the sunk plinth and its overhang at a walker's height, and the door's jambs.
+
+## A trodden road, a drove or a causeway of mud over a plain or a flood, with ragged edges
+
+`beatenWay` of `geometry/props/beaten-way.js`. Ways that feet and hooves have made: a broad strip of trodden earth, paler or redder than the land beside it, whose edges are ragged and whose middle lies a little higher. It lies on level ground, or floats on a flood; the clods and rags that come away from its sides are a part of their own, so that a scene may let them drift.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { beatenWay, wayRags } from 'roamwright/geometry/props/beaten-way.js';
+
+const told = { long: 118, wide: 5.4, spreads: 0.02, wanders: 0.8, earth: 0x8f6150 };
+beatenWay(new GeometryBuilder(), told);
+wayRags(new GeometryBuilder(), { ...told, side: -1 });
+```
 
 ## A trunk, a bough, a root, a stalk, a cap or a nest of silk, for a plant or a dead tree of my own
 
@@ -2537,7 +2651,7 @@ for (const wheel of wheels) roadWheel(into, { at: wheel.at, fits: wheel });
 
 ```js
 import * as THREE from 'three';
-import { GeometryBuilder } from 'roamwright';
+import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
 import { wheel } from 'roamwright/geometry/vehicles/cart-wheel.js';
 
 const yard = new GeometryBuilder();
@@ -2574,7 +2688,7 @@ const { uniforms, packedShadowGLSL } = createCloudField(),
 `trestles` of `geometry/machines/gear-parts.js`. What turns, hangs and pulls in a machine: drums and the trestles they turn in, a wheel that men tread, blocks, ropes and chains, a hook with what it carries, a counterweight. A gate, a crane, a mill and an engine of war take them alike. Worker-safe.
 
 ```js
-import { GeometryBuilder } from 'roamwright';
+import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
 import { drum, trestles } from 'roamwright/geometry/machines/gear-parts.js';
 
 const yard = new GeometryBuilder();
@@ -2613,13 +2727,27 @@ const wing = new THREE.Mesh(birdGeometry(birdPart({ like: 'hawk', size: 3 }, 'wi
 
 **Gives back:** Its arrays, for `birdGeometry`.
 
+## A wooden jetty or a pier on piles, sound or broken off
+
+`timberJetty` of `geometry/towns/timber-jetty.js`. A jetty of timber on piles, sound or wrecked: bays of planks between two rows of mooring piles, and past the last sound one, where a storm or a fire has had the rest, splintered boards that hang down, leaning piles broken off over the water and planks that drift.
+
+```js
+import { createHouseKit, createUnitShapes } from 'roamwright';
+import { timberJetty } from 'roamwright/geometry/towns/timber-jetty.js';
+
+const houses = createHouseKit({ shapes: createUnitShapes() });
+const into = houses.site(houses.kitNew(), { seed: 4 });
+timberJetty(into, { bays: 4 }); // out over the water to +z
+timberJetty(into, { aside: 20, bays: 1, lost: 3, water: 1.8 });
+```
+
 ## An ape that beckons, roars, climbs and shows what it holds
 
 `createPrimateActing` of `motion/acting/primate-acting.js`. An ape (rendering/animals/primate-figure.js) as one of a film's cast. It walks on its knuckles, sits and strikes as its body does of itself; what else a scene asks by a pose is here: `reach`, it lifts one knuckle and beckons; `roar`; `climb`; lying down, it lies on its belly, and one that lies awake and is told whom to `watch` turns its head to them, waits, and then holds up what is in its fist for them to see. Dead, it lies on its side.
 
 ```js
 import { createPrimateActing } from 'roamwright/motion/acting/primate-acting.js';
-import { createFigurePose } from 'roamwright/motion/figure-pose.js';
+import { createFigurePose } from 'roamwright/motion/people/figure-pose.js';
 
 const { poseActor } = createFigurePose({ creatures: { ape: createPrimateActing({ ground: (x, z) => 0 }) } });
 ```
@@ -2647,7 +2775,7 @@ const { end } = arcadeWay(into, { at: front.at, high: 8, long: 30, spans: 3, wat
 
 ```js
 import { GeometryBuilder } from 'roamwright';
-import { assemble } from 'roamwright/geometry/assemble.js';
+import { assemble } from 'roamwright/geometry/builder/assemble.js';
 import { arm } from 'roamwright/geometry/people/arm-part.js';
 import { hand } from 'roamwright/geometry/people/hand-part.js';
 
@@ -2665,7 +2793,7 @@ assemble(into, { arm: { part: arm, bend: 0.6 }, hand: { part: hand, on: 'arm.wri
 `mangonelFrame` of `geometry/machines/siege-parts.js`. What the engines of a siege are made of: the frames of a trebuchet and a mangonel, the arm, the sling and the shot they throw, a great bow's stand, stock and arms, a tower that is rolled to a wall, a ram's house and its log. All face +z, where they throw and strike. Worker-safe.
 
 ```js
-import { GeometryBuilder } from 'roamwright';
+import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
 import { mangonelFrame, throwingArm } from 'roamwright/geometry/machines/siege-parts.js';
 
 const camp = new GeometryBuilder();
@@ -2746,14 +2874,15 @@ const { mouth } = openSatchel(into, { wide: 0.36 });
 scroll(into, { at: mouth.at, long: 0.3 });
 ```
 
-## An ornament to crown a back, a gate or a chest with, or bands of metal round its posts
+## An ornament to crown a back, a gate or a chest with, or bands of metal round its posts; a badge, a token or a brooch like a wheel
 
-`sunburst` of `geometry/props/ornament-parts.js`. What only pleases the eye: a sunburst, rays round a disc over a rail, to crown a chair's back, a gate or a chest, and metal bands round its posts.
+`sunburst` of `geometry/props/ornament-parts.js`. What only pleases the eye: a sunburst, rays round a disc over a rail, to crown a chair's back, a gate or a chest; metal bands round its posts; and a small wheel of metal, a token, a badge or a brooch.
 
 ```js
-import { sunburst } from 'roamwright/geometry/props/ornament-parts.js';
+import { sunburst, wheelToken } from 'roamwright/geometry/props/ornament-parts.js';
 
 sunburst(into, { wide: 1.4, reach: 0.5, heart: 0x4f8a79 }); // or a row of a recipe: { part: sunburst, on: 'back.crest' }
+wheelToken(into, { wide: 0.11, spokes: 6 }); // it lies flat
 ```
 
 ## An ox or a sheep that grazes, tosses its horns, goes down and dies in a film
@@ -2762,7 +2891,7 @@ sunburst(into, { wide: 1.4, reach: 0.5, heart: 0x4f8a79 }); // or a row of a rec
 
 ```js
 import { createCattleActing } from 'roamwright/motion/acting/cattle-acting.js';
-import { createFigurePose } from 'roamwright/motion/figure-pose.js';
+import { createFigurePose } from 'roamwright/motion/people/figure-pose.js';
 
 const { poseActor } = createFigurePose({ creatures: { ox: createCattleActing({ ground: (x, z) => 0 }) } });
 ```
@@ -2771,10 +2900,10 @@ const { poseActor } = createFigurePose({ creatures: { ox: createCattleActing({ g
 
 ## Another head, hand, arm, leg or foot for a person, or horns, a tail and wings beside them
 
-`putParts` of `geometry/people/person-parts.js`. What a person is put together from: the trunk, and on its joints the head, the arms with their hands and the legs with their feet. A people's row (motion/crowd-kinds.js) or a single look has `parts`: another part in the place of any of these, words for the engine's own (a hand with three fingers), null for none, or parts beside them, each on the joint it names. The body is built as it always is, what stands in for one of its parts takes that one's place on its bones, and everything else is the person's own: clothes, face, size, and the way they move.
+`putParts` of `geometry/people/person-parts.js`. What a person is put together from: the trunk, and on its joints the head, the arms with their hands and the legs with their feet. A people's row (motion/crowds/crowd-kinds.js) or a single look has `parts`: another part in the place of any of these, words for the engine's own (a hand with three fingers), null for none, or parts beside them, each on the joint it names. The body is built as it always is, what stands in for one of its parts takes that one's place on its bones, and everything else is the person's own: clothes, face, size, and the way they move.
 
 ```js
-import { BONES } from 'roamwright/geometry/figure-bones.js';
+import { BONES } from 'roamwright/geometry/bodies/figure-bones.js';
 import { createFigureBuilder } from 'roamwright/geometry/people/figure-body.js';
 import { hand } from 'roamwright/geometry/people/hand-part.js';
 import { putParts } from 'roamwright/geometry/people/person-parts.js';
@@ -2806,7 +2935,7 @@ const lying = [...fallenDrift({ count: 40, x: [-12, -4], z: [-24, 24], groundAt,
 
 ```js
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
-import { createUnitShapes } from 'roamwright/geometry/primitives.js';
+import { createUnitShapes } from 'roamwright/geometry/builder/primitives.js';
 import { strewBones } from 'roamwright/geometry/props/bone-field.js';
 
 strewBones(into, createUnitShapes(), { x: 0, z: 0, outer: 20, count: 300, groundAt, random: mulberry32(7) });
@@ -2825,11 +2954,11 @@ bookRow(into, { wide: 0.8 });
 
 ## Broken pottery lying about, on a rubbish heap, a ruin or the floor of a kitchen
 
-`potsherd` of `geometry/potsherd.js`. A broken piece of a pot's wall, as a shape to strew by the hundred: curved as the pot was, its edges snapped, a thicker lip on one from its rim. It is as wide as one metre and lies on its back, its lowest point at the origin.
+`potsherd` of `geometry/props/potsherd.js`. A broken piece of a pot's wall, as a shape to strew by the hundred: curved as the pot was, its edges snapped, a thicker lip on one from its rim. It is as wide as one metre and lies on its back, its lowest point at the origin.
 
 ```js
-import { strewGrit } from 'roamwright/geometry/ground-litter.js';
-import { potsherd } from 'roamwright/geometry/potsherd.js';
+import { strewGrit } from 'roamwright/geometry/land/ground-litter.js';
+import { potsherd } from 'roamwright/geometry/props/potsherd.js';
 import { createRemains } from 'roamwright/geometry/props/remains.js';
 
 const heap = createRemains();
@@ -2945,7 +3074,7 @@ update(seconds); // from the throw on
 `coachDoor` of `geometry/vehicles/coach-fittings.js`. What makes a body into a coach: its doors and windows, the lamps, the box its driver sits on, a boot, and a rail for what lies on the roof. Each finds its place on the joint it stands on, and has one by itself. Worker-safe.
 
 ```js
-import { GeometryBuilder } from 'roamwright';
+import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
 import { coachBody } from 'roamwright/geometry/vehicles/coach-body.js';
 import { boxSeat, coachDoor, roofRail } from 'roamwright/geometry/vehicles/coach-fittings.js';
 
@@ -2985,13 +3114,13 @@ scene.add(createMistWalls({ high: 18, head: 6, rings: [{ radius: 32, opacity: 0.
 
 ## Footprints or a horse's hoofprints in dust, ash or snow; grit and cinders over a plain; the broken edge of a hole
 
-`strewGrit` of `geometry/ground-litter.js`. What lies loose on open ground, laid piece by piece on whatever shape the ground has: the prints of those who walked or rode over it, grit and cinders, and the broken slabs round the lip of a hole. Each is given to a sink with `add(geometry, color, matrix)`: a builder, or the instances of `createRemains` (`geometry/props/remains.js`), which draw thousands of them as one.
+`strewGrit` of `geometry/land/ground-litter.js`. What lies loose on open ground, laid piece by piece on whatever shape the ground has: the prints of those who walked or rode over it, grit and cinders, and the broken slabs round the lip of a hole. Each is given to a sink with `add(geometry, color, matrix)`: a builder, or the instances of `createRemains` (`geometry/props/remains.js`), which draw thousands of them as one.
 
 ```js
 import { createUnitShapes } from 'roamwright';
-import { layFootprints, strewGrit } from 'roamwright/geometry/ground-litter.js';
+import { layFootprints, strewGrit } from 'roamwright/geometry/land/ground-litter.js';
 import { createRemains } from 'roamwright/geometry/props/remains.js';
-import { gravelStone } from 'roamwright/geometry/stones.js';
+import { gravelStone } from 'roamwright/geometry/stones/stones.js';
 
 const ground = (x, z) => 0.2 * Math.sin(x) * Math.cos(z),
   pieces = createRemains();
@@ -3013,9 +3142,9 @@ shadeKnot(shades, { members: [[0, 0, 1], [1.8, 4, 0.83]], tones: { hem: 0xdfe5ea
 console.log(shades.count / 3); // corners
 ```
 
-## Grass and flowers on a mound, a roof or a plot, and the nest of ants
+## Grass and flowers on a mound, a roof or a plot, and the nest of ants; a heap of mud that slumps
 
-`sward` of `geometry/props/ground-parts.js`. What grows and is thrown up on open ground: tufts of grass with flowers among them, over a mound or on the level, and the nest of a colony of ants with its runs.
+`sward` of `geometry/props/ground-parts.js`. What grows and is thrown up on open ground: tufts of grass with flowers among them, over a mound or on the level, the nest of a colony of ants with its runs, and a heap of wet earth.
 
 ```js
 import { graveMound } from 'roamwright/geometry/props/grave-parts.js';
@@ -3211,12 +3340,12 @@ plates(into, { at: skin.at, fits: skin, front: 0.45, rear: 0.6 });
 
 ## More than two arms on one of a crowd
 
-`poseMoreArms` of `motion/crowd-more-arms.js`. The further arms of a crowd's people (geometry/people/more-arms.js), posed after everything else of them is: each does what the first arm of the other side does, as a figure's own does (arm-follow.js), so that no pose of a crowd has to know of them.
+`poseMoreArms` of `motion/crowds/crowd-more-arms.js`. The further arms of a crowd's people (geometry/people/more-arms.js), posed after everything else of them is: each does what the first arm of the other side does, as a figure's own does (arm-follow.js), so that no pose of a crowd has to know of them.
 
 ```js
 import { CROWD_BONES, CROWD_POSE_WIDTH, crowdRig } from 'roamwright/rendering/people/crowd-rig.js';
-import { walkBones } from 'roamwright/motion/crowd-bones.js';
-import { poseMoreArms } from 'roamwright/motion/crowd-more-arms.js';
+import { walkBones } from 'roamwright/motion/crowds/crowd-bones.js';
+import { poseMoreArms } from 'roamwright/motion/crowds/crowd-more-arms.js';
 import { createPerson } from 'roamwright/rendering/people/person.js';
 
 const rig = crowdRig(createPerson({ garb: 'tunic', shoulders: [1.43, 1.24] }, { detail: 1 }).figure),
@@ -3240,12 +3369,12 @@ tell({}, 'bite'); // { strike: true, dead: false }
 
 ## My own skeleton to nod, bow, wave, throw or do an act of my own
 
-`gestureAt` of `motion/body-gesture.js`. An act of the hands and the back (figure-acts.js: a nod, a bow, a throw, a drink, or a world's own) laid on any skeleton (geometry/skeleton.js). What it says of the left and the right arm, the first pair does, and each further pair after it a moment later. A near figure's muscles have the same acts for themselves, with what is in the hands (figure-pose.js, startAct).
+`gestureAt` of `motion/people/body-gesture.js`. An act of the hands and the back (figure-acts.js: a nod, a bow, a throw, a drink, or a world's own) laid on any skeleton (geometry/bodies/skeleton.js). What it says of the left and the right arm, the first pair does, and each further pair after it a moment later. A near figure's muscles have the same acts for themselves, with what is in the hands (figure-pose.js, startAct).
 
 ```js
-import { bindBody, skeletonOf } from 'roamwright/geometry/skeleton.js';
-import { gestureAt, gesturePose } from 'roamwright/motion/body-gesture.js';
-import { FIGURE_ACTS } from 'roamwright/motion/figure-acts.js';
+import { bindBody, skeletonOf } from 'roamwright/geometry/bodies/skeleton.js';
+import { gestureAt, gesturePose } from 'roamwright/motion/people/body-gesture.js';
+import { FIGURE_ACTS } from 'roamwright/motion/people/figure-acts.js';
 
 const body = bindBody(skeletonOf({ shoulders: [1.43, 1.2] })), // four arms
   parts = gestureAt(FIGURE_ACTS.bow, 0.6);
@@ -3256,12 +3385,12 @@ if (parts) gesturePose(body, FIGURE_ACTS.bow, 0.6, parts, 1); // 0.6 s into a bo
 
 ## One part many times: a pair, a row, or wherever a list says
 
-`placedPart` of `geometry/placed-part.js`. Parts that stand anywhere on a joint, once or many times over: a shift and a turn from the joint, a mirrored pair, a row, a ring, or a list of places. So a front takes four pillars, a rotunda sixteen, a street six lamps and a wall its windows from one line of a recipe, with no loop round it.
+`placedPart` of `geometry/builder/placed-part.js`. Parts that stand anywhere on a joint, once or many times over: a shift and a turn from the joint, a mirrored pair, a row, a ring, or a list of places. So a front takes four pillars, a rotunda sixteen, a street six lamps and a wall its windows from one line of a recipe, with no loop round it.
 
 ```js
 import { GeometryBuilder } from 'roamwright';
-import { jointAt } from 'roamwright/geometry/assemble.js';
-import { placedPart } from 'roamwright/geometry/placed-part.js';
+import { jointAt } from 'roamwright/geometry/builder/assemble.js';
+import { placedPart } from 'roamwright/geometry/builder/placed-part.js';
 
 const bollard = placedPart('bollard', { high: [0.9, 0.2, 3, 'm'] }, (into, own) => {
   into.M = own.at;
@@ -3309,7 +3438,7 @@ for (const { x, z, size } of trailCuttings([[0, 0], [0, -60]], { ground, random:
 `growArms` of `geometry/people/more-arms.js`. Further pairs of arms, for a people whose row says at which heights its `shoulders` are: [1.43, 1.2] is somebody with four arms. Each pair is the person's own arms once more, with their skin, their sleeves and their hands, on bones of its own.
 
 ```js
-import { BONES } from 'roamwright/geometry/figure-bones.js';
+import { BONES } from 'roamwright/geometry/bodies/figure-bones.js';
 import { createFigureBuilder } from 'roamwright/geometry/people/figure-body.js';
 import { growArms } from 'roamwright/geometry/people/more-arms.js';
 
@@ -3346,6 +3475,18 @@ const kit = houses.kitNew(); // the builders of the kit: `wood`, `wall`, `stone`
 const into = houses.site(kit, { x: 3, z: 1, seed: 8 });
 const { eaves } = reedWall(into, { wide: 4, deep: 3.4, high: 2.3 });
 thatchRoof(into, { at: eaves.at, fits: eaves, rise: 1.9 });
+```
+
+## Roots, boughs or withies in a shape of my own; threads or webs slung between branches
+
+`bentLimbs` of `geometry/props/line-parts.js`. What is told by its lines alone: roots, withies or boughs that have grown or were bent into a shape of one's own; and fine strands slung from place to place, spiders' threads, gossamer, blown fleece.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { bentLimbs, slungThreads } from 'roamwright/geometry/props/line-parts.js';
+
+bentLimbs(new GeometryBuilder(), { limbs: [{ points: [[0, 0, 0], [0.1, 0.9, 0], [0.6, 1.4, 0]], thick: 0.12 }], bark: 0x382b22 });
+slungThreads(new GeometryBuilder(), { points: [[0, 2, 0], [3, 2.4, 1], [6, 2.1, 0]], strands: 3 });
 ```
 
 ## Rows of windows, a gate of two leaves, a balcony or barred shutters on a wall
@@ -3406,7 +3547,7 @@ const beforePasses = (post, env) => aimSun(post, env); // each frame, given what
 `pole` of `geometry/vehicles/cart-draught.js`. What a cart or a wagon is drawn by: a pair of shafts for one beast, a pole for a team, the yoke of oxen and the collars and traces of horses. Each gives the places where its beasts stand. Worker-safe.
 
 ```js
-import { GeometryBuilder } from 'roamwright';
+import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
 import { pole, yoke } from 'roamwright/geometry/vehicles/cart-draught.js';
 
 const harness = new GeometryBuilder();
@@ -3431,12 +3572,12 @@ beastHead(warship, { at: stem.at, fits: stem, size: 1.4, ears: 0.3 });
 
 ## Ships sailing past in the distance, or something adrift on the water
 
-`createShipsPassing` of `motion/afloat.js`. What moves on the water by itself: ships that go by far off, one after another and over again, and a thing adrift that comes and goes about its place. Each is worked out from the time alone, so that a film may begin anywhere in it.
+`createShipsPassing` of `motion/ships/afloat.js`. What moves on the water by itself: ships that go by far off, one after another and over again, and a thing adrift that comes and goes about its place. Each is worked out from the time alone, so that a film may begin anywhere in it.
 
 ```js
 import { Object3D } from 'three';
-import { createAdrift, createShipsPassing } from 'roamwright/motion/afloat.js';
-import { hullDimensions, hullPeriods } from 'roamwright/motion/hull-hydrostatics.js';
+import { createAdrift, createShipsPassing } from 'roamwright/motion/ships/afloat.js';
+import { hullDimensions, hullPeriods } from 'roamwright/motion/ships/hull-hydrostatics.js';
 
 const ships = [new Object3D(), new Object3D()],
   spec = { L: 12, beam: 3, draught: 1.6 }; // half her length and half her breadth
@@ -3490,7 +3631,7 @@ skinsOf('moth') === skinsOf('moth'); // true: one order, one promise
 `tankard` of `geometry/props/held-parts.js`. Parts of what is held that is neither haft nor blade: a pipe's bowl, a tankard, a tray, a book, tongs, a throwing star's points, a grapnel and its line. In the frame of the hand, as tool-parts.js says.
 
 ```js
-import { GeometryBuilder } from 'roamwright';
+import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
 import { tankard } from 'roamwright/geometry/props/held-parts.js';
 
 const into = new GeometryBuilder();
@@ -3663,9 +3804,23 @@ greatGate(into, { at: front.at, aside: 5.4, wide: 2, high: 2.8, parts: { bars: n
 archway(into, { ahead: 20, wide: 8, deep: 4, high: 9, clear: 6 }); // the way in through the wall before it
 ```
 
+## The height of a ship's deck, a raft or a platform under somebody's feet while it rides and rolls
+
+`createRidingDeck` of `motion/ships/riding-deck.js`. The deck of something that rides, as one walks on it: a ship at her berth, a raft, a lift, the howdah of a beast. Whoever stands there goes up, down and over with it. Told where it is now and how high its floors are in its own frame, it says how high they are in the world.
+
+```js
+import { createRidingDeck } from 'roamwright/motion/ships/riding-deck.js';
+
+const matrix = new Matrix4(); // where she rides, set each frame
+const deck = createRidingDeck(matrix, { half: [2.4, 14], heightAt: (x, z) => (z < -9 ? 3.1 : 1.8) }); // her forecastle and her waist
+deck(player.x, player.z); // metres, or -Infinity beside her
+```
+
+**Gives back:** The height of the floor over a place of the world, metres; -Infinity where there is none.
+
 ## The look of one of my people, with what their row says of all of them
 
-`ofPeople` of `geometry/people/people-look.js`. What the row of a people (motion/crowd-kinds.js) says of the bodies of its people: the words all of them share, and the heads they have. Whoever builds, stands up or moves somebody of theirs asks here, so that a people is told once and is the same in a crowd and in a film.
+`ofPeople` of `geometry/people/people-look.js`. What the row of a people (motion/crowds/crowd-kinds.js) says of the bodies of its people: the words all of them share, and the heads they have. Whoever builds, stands up or moves somebody of theirs asks here, so that a people is told once and is the same in a crowd and in a film.
 
 ```js
 import { ofPeople } from 'roamwright/geometry/people/people-look.js';
@@ -3677,11 +3832,11 @@ const look = ofPeople({ people: 'fullers', garb: 'tunic' }); // `w: 1.1` and blu
 
 ## The parts of a machine that move, each apart, round the axis it turns on
 
-`splitMoving` of `geometry/moving-parts.js`. A whole whose parts move, taken apart along its joints: what stands still in one builder, and each part that moves in one of its own, built round the axis it turns on. What stands on a moving part goes with it, as the pole with an axle that steers. A renderer draws each as one instanced mesh for all wholes of a kind; nothing of this runs in a frame. Worker-safe.
+`splitMoving` of `geometry/builder/moving-parts.js`. A whole whose parts move, taken apart along its joints: what stands still in one builder, and each part that moves in one of its own, built round the axis it turns on. What stands on a moving part goes with it, as the pole with an axle that steers. A renderer draws each as one instanced mesh for all wholes of a kind; nothing of this runs in a frame. Worker-safe.
 
 ```js
-import { GeometryBuilder } from 'roamwright';
-import { splitMoving } from 'roamwright/geometry/moving-parts.js';
+import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
+import { splitMoving } from 'roamwright/geometry/builder/moving-parts.js';
 import { CARTS } from 'roamwright/geometry/vehicles/cart-kinds.js';
 
 const parts = splitMoving(() => new GeometryBuilder(), CARTS.cart.recipe, { wheels: 'rolls' });
@@ -3712,6 +3867,19 @@ const rings = landEdgeRings({
 
 **Gives back:** The mesh, in two groups.
 
+## The ropes a ship, a boat or a balloon is tied up by, which follow it as it rides
+
+`createMooringLines` of `rendering/ships/mooring-lines.js`. The hawsers a ship is made fast by: each from a bollard, which stands still, to a place on her rail, which rides and rolls with her. They are drawn anew as she moves, and not at all from so far off that nobody sees a rope.
+
+```js
+import { createMooringLines } from 'roamwright/rendering/ships/mooring-lines.js';
+
+const lines = createMooringLines(harbour, { leads: [{ from: [12, 2.8, 7.4], to: [2.1, 3.2, -9] }], name: 'The Gull' });
+lines.update(matrix, camera.position); // each frame, with where she rides
+```
+
+**Gives back:** `update` lays them to where she rides now.
+
 ## The sails of a windmill, or the wheel of a watermill
 
 `windTurned` of `geometry/towns/mill-parts.js`. What the wind and the water turn: the sails of a windmill, on a shaft that stands out of a roof or a wall, and the wheel of a watermill, on one that stands out over its stream. Parts of a house as any other (house-parts.js); a kind that says in `moves` that they turn has them turned by `createHouseMovers`. `MILLS` (mill-kinds.js) has mills made with them. Worker-safe.
@@ -3734,7 +3902,7 @@ defineKind('house', 'towerMill', { title: 'Tower mill', recipe: { ...HOUSES.roun
 ```js
 import { InstancedMesh, MeshStandardMaterial } from 'three';
 import { createUnitShapes } from 'roamwright';
-import { griddedPlaces } from 'roamwright/geometry/scattered-places.js';
+import { griddedPlaces } from 'roamwright/geometry/ground/scattered-places.js';
 import { standCopies } from 'roamwright/rendering/batches/stand-copies.js';
 
 const places = griddedPlaces({ columns: 6, rows: 4, apart: [12, 12] }).map(({ x, z, turn, share }) => ({ x, z, turn, size: [1, 1 + share, 1] }));
@@ -3746,11 +3914,11 @@ standCopies([posts], places, { opacity: 0.5 });
 
 ## The shape of a line drawn by hand in sand, on a wall or on a page, with what the point pushed up beside it
 
-`drawnLine` of `geometry/drawn-line.js`. A line as a hand draws it: a finger in the sand, a dagger's point on a wall, chalk on a floor, a pen on a page. It is one shape whose corners follow the hand, so that the first of them are the line half drawn (`createDrawnLine`, rendering/land/laid-marks.js, shows it so).
+`drawnLine` of `geometry/shapes/drawn-line.js`. A line as a hand draws it: a finger in the sand, a dagger's point on a wall, chalk on a floor, a pen on a page. It is one shape whose corners follow the hand, so that the first of them are the line half drawn (`createDrawnLine`, rendering/land/laid-marks.js, shows it so).
 
 ```js
 import { Mesh, MeshBasicMaterial } from 'three';
-import { drawnLine } from 'roamwright/geometry/drawn-line.js';
+import { drawnLine } from 'roamwright/geometry/shapes/drawn-line.js';
 
 const strokes = [[[-0.2, 0, 0], [0, 0, 0.1], [0.2, 0, 0]], [[0, 0, 0.1], [0, 0, -0.2]]]; // a hull, then its mast
 const line = new Mesh(drawnLine(strokes, { thick: 0.02, color: [0.2, 0.13, 0.06] }), new MeshBasicMaterial({ vertexColors: true }));
@@ -3821,13 +3989,38 @@ shipBones(into, { long: 22 }); // heeled a little on her bilge
 shipBones(into, { at: standing(12, 0, 4, 1.1), long: 7, planked: 0.2, broken: 0.5, weed: 0x3a3a24, bleached: 0xe0ddd0 }); // a boat above the tide
 ```
 
-## To bring the hand of my own skeleton to a place
+## Things of my own standing on a ship, a cart or a lift that ride with it
 
-`leanFor` of `motion/body-reach.js`. A hand of any skeleton brought to a place (geometry/skeleton.js): the elbow falls out and down as an arm's does, the palm comes to the place and not the wrist, and a place too far or too low has the back and the knees go with it. Numbers only, and nothing new made in a frame. A near figure's hand, on bones of three.js in the world, is `createArmReach` (figure-reach.js).
+`createRidingGroup` of `rendering/ships/riding-group.js`. What stands aboard something that rides and goes with it: the great bow on a fore deck, casks, a lookout's basket. Built in the frame of the ship, in a group that takes her matrix each frame, instead of being moved piece by piece.
 
 ```js
-import { bindBody, skeletonOf } from 'roamwright/geometry/skeleton.js';
-import { leanFor, reachTo } from 'roamwright/motion/body-reach.js';
+import { createRidingGroup } from 'roamwright/rendering/ships/riding-group.js';
+
+const { group, ride } = createRidingGroup(harbour, matrix, 'The Gull rigging'); // `matrix` is where she rides
+group.add(rigging);
+ride(); // each frame, after her matrix was set
+```
+
+**Gives back:** The group to fill, and what says that the matrix is another.
+
+## Thousands of soldiers or people on the horizon, far too many to draw as people
+
+`distantFigure` of `geometry/props/distant-figure.js`. Somebody too far off for a face: what is left of a soldier, a pilgrim or a herdsman at eighty metres and more, in some two hundred triangles. Thousands of them, each a copy of one of a few, stand for the host behind the ranks one can see.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { distantFigure } from 'roamwright/geometry/props/distant-figure.js';
+
+distantFigure(new GeometryBuilder(), { high: 1.8, cloth: 0x57554b, helm: 0x4e5148, spear: 3.4 });
+```
+
+## To bring the hand of my own skeleton to a place
+
+`leanFor` of `motion/walking/body-reach.js`. A hand of any skeleton brought to a place (geometry/bodies/skeleton.js): the elbow falls out and down as an arm's does, the palm comes to the place and not the wrist, and a place too far or too low has the back and the knees go with it. Numbers only, and nothing new made in a frame. A near figure's hand, on bones of three.js in the world, is `createArmReach` (figure-reach.js).
+
+```js
+import { bindBody, skeletonOf } from 'roamwright/geometry/bodies/skeleton.js';
+import { leanFor, reachTo } from 'roamwright/motion/walking/body-reach.js';
 
 const body = bindBody(skeletonOf({ high: 1.9 })),
   cup = [0.25, 0.9, 0.5]; // metres from where it stands
@@ -3858,12 +4051,12 @@ anchor(quay, { at: new Matrix4().makeTranslation(8, 3, 0), size: 1.6 }); // one 
 
 ## To have my own skeleton walk, run, sit, fall, reach or make a gesture
 
-`createMovement` of `motion/movement.js`. A movement to be had alone, for any skeleton (geometry/skeleton.js): a walk, a run, a stand, a gesture, sitting, riding, a fall, a hand that reaches. It is told the skeleton's names and lengths, and how fast, how large, how heavy and in what mood; a longer leg then steps longer and slower by itself. The pose is worked out from the time alone, so it can be wound back, and nothing new is made in a frame.
+`createMovement` of `motion/people/movement.js`. A movement to be had alone, for any skeleton (geometry/bodies/skeleton.js): a walk, a run, a stand, a gesture, sitting, riding, a fall, a hand that reaches. It is told the skeleton's names and lengths, and how fast, how large, how heavy and in what mood; a longer leg then steps longer and slower by itself. The pose is worked out from the time alone, so it can be wound back, and nothing new is made in a frame.
 
 ```js
 import * as THREE from 'three';
-import { jointsOf, skeletonOf } from 'roamwright/geometry/skeleton.js';
-import { createMovement } from 'roamwright/motion/movement.js';
+import { jointsOf, skeletonOf } from 'roamwright/geometry/bodies/skeleton.js';
+import { createMovement } from 'roamwright/motion/people/movement.js';
 
 const troll = skeletonOf({ high: 3, arm: 1.3 }),
   figure = new THREE.Group(),
@@ -3881,28 +4074,28 @@ const walk = createMovement('walk', { skeleton: troll, bones, weight: 0.6, mood:
 
 ## To know where a walker bumps into a shape
 
-`footOutlines` of `geometry/foot-outlines.js`. What of a shape stands in a walker's way: the outlines on the ground of all that is between their knees and the top of their head, each piece that stands apart from the others by itself. So one goes through between the posts of a gate and under a crane's jib, and round its feet. Worker-safe.
+`footOutlines` of `geometry/ground/foot-outlines.js`. What of a shape stands in a walker's way: the outlines on the ground of all that is between their knees and the top of their head, each piece that stands apart from the others by itself. So one goes through between the posts of a gate and under a crane's jib, and round its feet. Worker-safe.
 
 ```js
-import { GeometryBuilder } from 'roamwright';
-import { footOutlines } from 'roamwright/geometry/foot-outlines.js';
+import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
+import { footOutlines } from 'roamwright/geometry/ground/foot-outlines.js';
 
 const posts = new GeometryBuilder();
 for (const x of [-2, 2]) posts.box(x, 0, 0, 0.4, 3, 0.4, [1, 1, 1]);
 footOutlines(posts.p); // two, each round a post
 ```
 
-**Gives back:** Each piece's outline as `[x, z]` points and its foot and top, as `addHouses` takes them (motion/house-solids.js).
+**Gives back:** Each piece's outline as `[x, z]` points and its foot and top, as `addHouses` takes them (motion/solids/house-solids.js).
 
 ## To know where the hook, the leaf or the wheel of a machine is now
 
-`poseParts` of `motion/pose-parts.js`. Where each moving part of a whole is at a moment, by what the whole does: the parts of `splitMoving` (geometry/moving-parts.js), each moved as its kind says and carried by the one it stands on, and the ropes between them. What draws them only copies the frames. It makes nothing new in a frame. Worker-safe.
+`poseParts` of `motion/machines/pose-parts.js`. Where each moving part of a whole is at a moment, by what the whole does: the parts of `splitMoving` (geometry/builder/moving-parts.js), each moved as its kind says and carried by the one it stands on, and the ropes between them. What draws them only copies the frames. It makes nothing new in a frame. Worker-safe.
 
 ```js
-import { GeometryBuilder } from 'roamwright';
-import { splitMoving } from 'roamwright/geometry/moving-parts.js';
+import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
+import { splitMoving } from 'roamwright/geometry/builder/moving-parts.js';
 import { CARTS } from 'roamwright/geometry/vehicles/cart-kinds.js';
-import { poseParts } from 'roamwright/motion/pose-parts.js';
+import { poseParts } from 'roamwright/motion/machines/pose-parts.js';
 
 const moves = { fore: 'steers', wheels: 'rolls' };
 const posed = poseParts(splitMoving(() => new GeometryBuilder(), CARTS.wagon.recipe, moves));
@@ -3914,15 +4107,15 @@ posed.parts[1].frames[0]; // where its fore axle is now
 
 ## To move the parts of a machine or a vehicle that I draw myself
 
-`tips` of `motion/part-moves.js`. How each moving part of a whole is turned or shifted in a frame, by what the whole does. A kind says in `moves` how each of its parts moves (`splitMoving`, geometry/moving-parts.js): by a word, `'rolls'`; by one of the movements here with numbers of its own, `swings({ to: 2 })`; or by a function of what the whole does, `state => radians`, by which the part turns about the way out of its joint, as a mill's sails by the wind. They keep nothing of their own and make nothing new. Worker-safe.
+`tips` of `motion/machines/part-moves.js`. How each moving part of a whole is turned or shifted in a frame, by what the whole does. A kind says in `moves` how each of its parts moves (`splitMoving`, geometry/builder/moving-parts.js): by a word, `'rolls'`; by one of the movements here with numbers of its own, `swings({ to: 2 })`; or by a function of what the whole does, `state => radians`, by which the part turns about the way out of its joint, as a mill's sails by the wind. They keep nothing of their own and make nothing new. Worker-safe.
 
 ```js
 import * as THREE from 'three';
-import { GeometryBuilder } from 'roamwright';
-import { splitMoving } from 'roamwright/geometry/moving-parts.js';
+import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
+import { splitMoving } from 'roamwright/geometry/builder/moving-parts.js';
 import { CARTS } from 'roamwright/geometry/vehicles/cart-kinds.js';
-import { movePart, tips } from 'roamwright/motion/part-moves.js';
-import { vehicleLie } from 'roamwright/motion/vehicle-rolling.js';
+import { movePart, tips } from 'roamwright/motion/machines/part-moves.js';
+import { vehicleLie } from 'roamwright/motion/vehicles/vehicle-rolling.js';
 
 const [, wheels] = splitMoving(() => new GeometryBuilder(), CARTS.cart.recipe, { wheels: 'rolls' });
 const at = new THREE.Matrix4().copy(wheels.places[0].at);
@@ -3957,11 +4150,11 @@ defineKind('tool', 'sledge', { title: 'Sledge', recipe: { ...TOOLS.hammer.recipe
 
 ## To walk many figures of my own skeleton, told how fast each goes and where in its stride it is
 
-`walkManner` of `motion/body-walk.js`. The walk and the run of any skeleton (geometry/skeleton.js), standing still between them: from how fast it goes and the share of the stride it is in, the hips over the bearing foot, the measured legs (biped-cycle.js), the shoulders against the hips and every arm against its leg. It keeps nothing between frames, so a scene can be wound back, and makes nothing new in one. The crowd's people walk by it (crowd-pose.js), and so does a movement had alone (movement.js); a near figure's feet, which remember where they stand, are the stride of biped-stride.js on the same curves.
+`walkManner` of `motion/walking/body-walk.js`. The walk and the run of any skeleton (geometry/bodies/skeleton.js), standing still between them: from how fast it goes and the share of the stride it is in, the hips over the bearing foot, the measured legs (biped-cycle.js), the shoulders against the hips and every arm against its leg. It keeps nothing between frames, so a scene can be wound back, and makes nothing new in one. The crowd's people walk by it (crowd-pose.js), and so does a movement had alone (movement.js); a near figure's feet, which remember where they stand, are the stride of biped-stride.js on the same curves.
 
 ```js
-import { bindBody, skeletonOf } from 'roamwright/geometry/skeleton.js';
-import { createBodyWalk, walkManner, walkNow } from 'roamwright/motion/body-walk.js';
+import { bindBody, skeletonOf } from 'roamwright/geometry/bodies/skeleton.js';
+import { createBodyWalk, walkManner, walkNow } from 'roamwright/motion/walking/body-walk.js';
 
 const body = bindBody(skeletonOf({ high: 1 })), // a child
   walk = createBodyWalk(body.rig),
@@ -4011,10 +4204,10 @@ const { scree, hollow } = coverAt({ heights, spacing: 8, stride }, 32 * stride +
 
 ## Where to stand many things by chance, or in rows, with the way between them kept free
 
-`scatteredPlaces` of `geometry/scattered-places.js`. Where many things stand on open ground: strewn over it by chance, or in the ragged rows of a town's plots. Each place has what chance gave it, so that the thing that stands there can be turned, sized or left out by it.
+`scatteredPlaces` of `geometry/ground/scattered-places.js`. Where many things stand on open ground: strewn over it by chance, or in the ragged rows of a town's plots. Each place has what chance gave it, so that the thing that stands there can be turned, sized or left out by it.
 
 ```js
-import { griddedPlaces, scatteredPlaces } from 'roamwright/geometry/scattered-places.js';
+import { griddedPlaces, scatteredPlaces } from 'roamwright/geometry/ground/scattered-places.js';
 
 const road = x => 4 * Math.sin(x / 20);
 for (const { x, z, turn, share } of scatteredPlaces({ count: 60, area: [-50, -40, 50, 40], but: (x, z) => Math.abs(z - road(x)) < 5 }))
@@ -4069,7 +4262,7 @@ wings(shape, { at: shoulders.at, fits: shoulders, span: 14, fingers: 5 }); // a 
 ```js
 import { MeshLambertMaterial } from 'three';
 import { mulberry32 } from 'roamwright';
-import { stickShower } from 'roamwright/geometry/stick-shower.js';
+import { stickShower } from 'roamwright/geometry/props/stick-shower.js';
 import { createRisingCoils } from 'roamwright/rendering/effects/rising-coils.js';
 
 const planks = stickShower(mulberry32(3), { colour: () => [0.3, 0.2, 0.1], size: [14, 6, 14] });

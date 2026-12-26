@@ -24,10 +24,10 @@
  */
 import { Matrix4 } from 'three';
 import { mulberry32 } from '../../math/numbers/random.js';
-import { inFrame } from '../assemble.js';
-import { groundUnder, placedPart } from '../placed-part.js';
-import { TRS } from '../primitives.js';
-import { paint } from '../stuff.js';
+import { inFrame } from '../builder/assemble.js';
+import { groundUnder, placedPart } from '../builder/placed-part.js';
+import { TRS } from '../builder/primitives.js';
+import { paint } from '../builder/stuff.js';
 import { buildSegmentalBridge } from './bridge-masonry.js';
 import { woodOf } from './front-parts.js';
 import { uprightJoint } from './house-parts.js';

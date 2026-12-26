@@ -59,7 +59,7 @@ import { resolveCellLodOptions } from './cell-lod-options.js';
  * @property {{ value: THREE.Texture | null }} shown - The table, as the uniform the far materials and the far shadow body share.
  * @property {Array<THREE.InstancedMesh>} nearBatches - The near batches of a compact level of detail.
  * @property {Array<THREE.InstancedMesh | null>} lightBatches - Beside each, the batch that draws its copies a little way off on
- *   lighter wood, where the model has a lighter twin (`geometry/geometry-view.js`).
+ *   lighter wood, where the model has a lighter twin (`geometry/meshes/geometry-view.js`).
  * @property {Array<THREE.Vector3>} nearPackedAt - Where the eye was when each was packed.
  * @property {Array<Array<object>>} nearMembers - For each, the cells packed into it.
  * @property {Array<THREE.InstancedMesh>} mirrorBatches - The batches a planar mirror draws in their place.

@@ -7,9 +7,9 @@
 
 import { dim } from '../../math/numbers/color.js';
 import { lerp } from '../../math/numbers/scalar.js';
-import { addRampDeck } from '../ramp-deck.js';
+import { addRampDeck } from '../ground/ramp-deck.js';
 import { createCourtyardParts } from './house-kit-courtyard-parts.js';
-import { plainUnitShapes, TRS } from '../primitives.js';
+import { plainUnitShapes, TRS } from '../builder/primitives.js';
 
 let towerArch;
 

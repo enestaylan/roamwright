@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { GB } from '../geometry/builder.js';
+import { GB } from '../geometry/builder/builder.js';
 import { comber } from '../geometry/land/comber.js';
 import { shadeKnot } from '../geometry/props/torn-shade.js';
 import { shipLines } from '../geometry/ships/ship-lines.js';

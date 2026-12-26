@@ -19,9 +19,9 @@
  */
 import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU } from '../../math/numbers/scalar.js';
-import { definePart } from '../assemble.js';
-import { C } from '../primitives.js';
-import { sampleSurface } from '../sampled-surface.js';
+import { definePart } from '../builder/assemble.js';
+import { C } from '../builder/primitives.js';
+import { sampleSurface } from '../shapes/sampled-surface.js';
 import { joinersBench, standAt, within } from './craft.js';
 import { flatPiece } from './timber.js';
 import { bentRod, sidesFor, turned } from './turned.js';

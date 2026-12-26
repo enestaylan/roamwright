@@ -5,9 +5,9 @@
  */
 import { dim } from '../../math/numbers/color.js';
 import { lerp, sstep } from '../../math/numbers/scalar.js';
-import { HEAD } from '../figure-bones.js';
+import { HEAD } from '../bodies/figure-bones.js';
 import { addSheet } from './laid-sheet.js';
-import { C, stick, TRS } from '../primitives.js';
+import { C, stick, TRS } from '../builder/primitives.js';
 import { VEIL } from './scarves-today.js';
 import { PART } from './sewn-lines.js';
 

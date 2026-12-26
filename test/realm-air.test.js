@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
 import { strewBones } from '../geometry/props/bone-field.js';
-import { createUnitShapes } from '../geometry/primitives.js';
+import { createUnitShapes } from '../geometry/builder/primitives.js';
 import { mulberry32 } from '../math/numbers/random.js';
 import { createRealmAir } from '../rendering/world/realm-air.js';
 import { standTrees } from '../rendering/plants/stand-trees.js';

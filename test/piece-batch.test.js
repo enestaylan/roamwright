@@ -5,9 +5,9 @@ import { batchCells } from '../rendering/batches/cell-batch.js';
 import { createPieceBatch, TIGHT } from '../rendering/batches/piece-batch.js';
 import { bufferOf } from '../rendering/batches/piece-batch-pack.js';
 import { quadIndexFor } from '../rendering/gpu/quad-index.js';
-import { quadIndices } from '../geometry/quad-parts.js';
-import { GB, geometryOf } from '../geometry/builder.js';
-import { cutBuilderCells } from '../geometry/builder-cells.js';
+import { quadIndices } from '../geometry/meshes/quad-parts.js';
+import { GB, geometryOf } from '../geometry/builder/builder.js';
+import { cutBuilderCells } from '../geometry/builder/builder-cells.js';
 
 function createMockGl() {
   let nextId = 1;

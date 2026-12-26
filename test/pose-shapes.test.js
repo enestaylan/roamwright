@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Quaternion, Vector3 } from 'three';
 import { people, pipeline, play, world } from './figure-stage.js';
-import { FIGURE_POSES } from '../motion/figure-pose-table.js';
-import { setFigurePose } from '../motion/figure-support.js';
-import { handHoldOf, poseShapeAt } from '../motion/pose-shapes.js';
-import { postureOf, postureUnderWay } from '../motion/posture-change.js';
+import { FIGURE_POSES } from '../motion/bodies/figure-pose-table.js';
+import { setFigurePose } from '../motion/bodies/figure-support.js';
+import { handHoldOf, poseShapeAt } from '../motion/people/pose-shapes.js';
+import { postureOf, postureUnderWay } from '../motion/people/posture-change.js';
 
 test('a body told from its pose has its head, hips and shoulders where the posed figure has them', () => {
   const person = people();

@@ -1,11 +1,11 @@
-/** What lies loose on the ground: geometry/ground-litter.js. */
+/** What lies loose on the ground: geometry/land/ground-litter.js. */
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Vector3 } from 'three';
-import { footfalls, layFootprints, layHoofprints, lipStones, strewGrit } from '../geometry/ground-litter.js';
-import { potsherd } from '../geometry/potsherd.js';
+import { footfalls, layFootprints, layHoofprints, lipStones, strewGrit } from '../geometry/land/ground-litter.js';
+import { potsherd } from '../geometry/props/potsherd.js';
 import { hewnFace, rockCleft } from '../geometry/land/rock-cleft.js';
-import { createUnitShapes } from '../geometry/primitives.js';
+import { createUnitShapes } from '../geometry/builder/primitives.js';
 
 const { sph, rock } = createUnitShapes(),
   ground = (x, z) => 0.1 * x + 0.05 * z;

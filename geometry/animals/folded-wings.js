@@ -4,16 +4,16 @@
  * @module
  */
 import { clamp } from '../../math/numbers/scalar.js';
-import { BONE } from '../../motion/quadruped.js';
+import { BONE } from '../../motion/animals/quadruped.js';
 import { membrane } from './membrane.js';
-import { sweepTube } from '../swept-tube.js';
+import { sweepTube } from '../shapes/swept-tube.js';
 
 const SKIN = 0.95, // the coat tag of bare skin
   SIDES = [3, 5, 7],
   CUTS = [2, 5, 9];
 
 /**
- * @param {import('../builder.js').GB} builder The beast being built, its frame in withers heights.
+ * @param {import('../builder/builder.js').GB} builder The beast being built, its frame in withers heights.
  * @param {object} landmarks Its landmarks.
  * @param {number[]} leather Their colour, linear.
  * @param {number} detail The detail.

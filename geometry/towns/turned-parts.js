@@ -18,10 +18,10 @@
  */
 import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU, lerp } from '../../math/numbers/scalar.js';
-import { inFrame } from '../assemble.js';
-import { revolveProfile } from '../lathed-vessel.js';
-import { placedPart } from '../placed-part.js';
-import { paint } from '../stuff.js';
+import { inFrame } from '../builder/assemble.js';
+import { revolveProfile } from '../shapes/lathed-vessel.js';
+import { placedPart } from '../builder/placed-part.js';
+import { paint } from '../builder/stuff.js';
 import { uprightJoint } from './house-parts.js';
 import { shaded, wallOf } from './stonework-parts.js';
 

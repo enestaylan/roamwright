@@ -6,7 +6,7 @@
  * ```js
  * import { MeshLambertMaterial } from 'three';
  * import { mulberry32 } from 'roamwright';
- * import { stickShower } from 'roamwright/geometry/stick-shower.js';
+ * import { stickShower } from 'roamwright/geometry/props/stick-shower.js';
  * import { createRisingCoils } from 'roamwright/rendering/effects/rising-coils.js';
  *
  * const planks = stickShower(mulberry32(3), { colour: () => [0.3, 0.2, 0.1], size: [14, 6, 14] });

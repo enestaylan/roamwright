@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { BODY_GAP, HORSES_GAP, standingApart } from '../motion/melee-reach.js';
+import { BODY_GAP, HORSES_GAP, standingApart } from '../motion/fights/melee-reach.js';
 
 const rider = (x, over = {}) => ({ x, z: 0, speed: 0, mount: {}, ...over });
 

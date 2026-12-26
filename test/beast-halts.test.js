@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { HORSE_STAMP_SECONDS, poseHorseAction } from '../motion/horse-action.js';
-import { horsePose } from '../motion/animal-bearing.js';
+import { HORSE_STAMP_SECONDS, poseHorseAction } from '../motion/animals/horse-action.js';
+import { horsePose } from '../motion/animals/animal-bearing.js';
 import { rigHorseAtOnce } from '../rendering/animals/animal-horse-figure.js';
 import { beast } from './beast-lab.js';
 

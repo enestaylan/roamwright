@@ -178,7 +178,7 @@ const SIX_HANDED = {
 };
 
 /**
- * How the two builds move, a `LimbedManner` (motion/limbed-pose.js) for each: `prowler` for `PROWLER`, which stalks low and rears to rake, and `sixHanded` for
+ * How the two builds move, a `LimbedManner` (motion/animals/limbed-pose.js) for each: `prowler` for `PROWLER`, which stalks low and rears to rake, and `sixHanded` for
  * `SIX_HANDED`, which goes level and heavy. Hand one to `createLimbedFigure`.
  */
 const LIMBED_MANNERS = {

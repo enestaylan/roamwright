@@ -9,8 +9,8 @@
 import { dim } from '../../math/numbers/color.js';
 import { pickR as defaultPick } from '../../math/numbers/random.js';
 import { TAU } from '../../math/numbers/scalar.js';
-import { C as defaultColor, createUnitShapes, TRS as defaultTransform } from '../primitives.js';
-import { addRampDeck } from '../ramp-deck.js';
+import { C as defaultColor, createUnitShapes, TRS as defaultTransform } from '../builder/primitives.js';
+import { addRampDeck } from '../ground/ramp-deck.js';
 import { createHouseKit } from './house-kit.js';
 import { HOUSE, STREET } from './town-plan.js';
 

@@ -4,7 +4,7 @@
  */
 
 import * as THREE from 'three';
-import { boxOf } from '../../geometry/geometry-view.js';
+import { boxOf } from '../../geometry/meshes/geometry-view.js';
 
 const WAVE_X = 0.1,
   WAVE_Y = 0.16,

@@ -6,9 +6,9 @@
  */
 
 import * as THREE from 'three';
-import { geometryView } from '../../geometry/builder.js';
-import { TRS } from '../../geometry/primitives.js';
-import { TROOP_VOLLEY_DEFAULTS, createVolleyState } from '../../motion/troop-volleys.js';
+import { geometryView } from '../../geometry/builder/builder.js';
+import { TRS } from '../../geometry/builder/primitives.js';
+import { TROOP_VOLLEY_DEFAULTS, createVolleyState } from '../../motion/troops/troop-volleys.js';
 
 const _shaftColor = new THREE.Color(0xcab58a);
 const _darkShaftColor = new THREE.Color(0x9a8260);

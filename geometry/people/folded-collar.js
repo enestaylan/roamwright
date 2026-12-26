@@ -8,7 +8,7 @@ import { lerp, sstep } from '../../math/numbers/scalar.js';
 import { cross, dot, minus, moved, unit } from '../../math/numbers/vectors.js';
 import { armShare } from './body-build.js';
 import { neckLine } from './neck-line.js';
-import { garmentTag, KIND } from '../garment-tags.js';
+import { garmentTag, KIND } from '../bodies/garment-tags.js';
 import { addSheet } from './laid-sheet.js';
 import { liesOver } from './lies-over.js';
 import { PART } from './sewn-lines.js';

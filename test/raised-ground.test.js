@@ -1,9 +1,9 @@
 /** What stands on ground that is not level or is raised by hand: a platform with its stair, a bridge on piers, a landmark set level, a fallen dome. */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { GB } from '../geometry/builder.js';
-import { createUnitShapes } from '../geometry/primitives.js';
-import { standingGround } from '../geometry/standing-ground.js';
+import { GB } from '../geometry/builder/builder.js';
+import { createUnitShapes } from '../geometry/builder/primitives.js';
+import { standingGround } from '../geometry/ground/standing-ground.js';
 import { batteredPlatform } from '../geometry/towns/battered-parts.js';
 import { blindMass } from '../geometry/towns/blind-parts.js';
 import { fallenDome } from '../geometry/towns/dome-parts.js';

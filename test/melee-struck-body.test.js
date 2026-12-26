@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createHash } from '../math/numbers/random.js';
-import { createSceneCombat } from '../motion/melee-combat.js';
-import { fightFx } from '../motion/melee-state.js';
+import { createSceneCombat } from '../motion/fights/melee-combat.js';
+import { fightFx } from '../motion/fights/melee-state.js';
 import { DT, LOOK, people, pipeline, play, stage, world } from './figure-stage.js';
 
 const person = people();

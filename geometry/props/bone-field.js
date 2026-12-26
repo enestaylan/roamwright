@@ -5,7 +5,7 @@
  *
  * ```js
  * import { mulberry32 } from 'roamwright/math/numbers/random.js';
- * import { createUnitShapes } from 'roamwright/geometry/primitives.js';
+ * import { createUnitShapes } from 'roamwright/geometry/builder/primitives.js';
  * import { strewBones } from 'roamwright/geometry/props/bone-field.js';
  *
  * strewBones(into, createUnitShapes(), { x: 0, z: 0, outer: 20, count: 300, groundAt, random: mulberry32(7) });
@@ -17,7 +17,7 @@
  */
 import { TAU } from '../../math/numbers/scalar.js';
 import { dim } from '../../math/numbers/color.js';
-import { C } from '../primitives.js';
+import { C } from '../builder/primitives.js';
 import { femur, skull } from './remains.js';
 
 const SOCKET = 0x1e1c1a, // what is dark in a skull

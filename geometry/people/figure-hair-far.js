@@ -5,7 +5,7 @@
  * @module
  */
 import { sstep, TAU } from '../../math/numbers/scalar.js';
-import { TRS, plainUnitShapes } from '../primitives.js';
+import { TRS, plainUnitShapes } from '../builder/primitives.js';
 import { SKULL } from './head-presets.js';
 import { capFn, loft, sculptMesh } from './figure-sculpt.js';
 

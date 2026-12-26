@@ -6,7 +6,7 @@ import { placeMapFigure } from '../rendering/maps/place-map.js';
 import { createWorldPage } from '../rendering/world/world-page.js';
 import { createWorldWiki } from '../runtime/wiki/world-wiki.js';
 import { createWikiCatalog } from '../runtime/wiki/wiki-catalog.js';
-import { createSpaces } from '../motion/spaces.js';
+import { createSpaces } from '../motion/solids/spaces.js';
 import { fakePage } from '../tools/fake-page.mjs';
 
 const KINDS = [{ id: 'place', name: 'Place' }, { id: 'person', name: 'Person' }], // prettier-ignore

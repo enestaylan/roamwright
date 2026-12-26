@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { createFigureSway } from '../motion/figure-sway.js';
+import { createFigureSway } from '../motion/people/figure-sway.js';
 
 test('wind and acceleration swing both long hair and worn gear', () => {
   const { sway } = createFigureSway({

@@ -17,7 +17,7 @@
  */
 
 import * as THREE from 'three';
-import { stoneShape } from '../../geometry/stones.js';
+import { stoneShape } from '../../geometry/stones/stones.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { lerp, sstep, TAU } from '../../math/numbers/scalar.js';
 

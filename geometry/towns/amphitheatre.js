@@ -8,8 +8,8 @@
 import { dim } from '../../math/numbers/color.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU } from '../../math/numbers/scalar.js';
-import { GB } from '../builder.js';
-import { C as defaultColor } from '../primitives.js';
+import { GB } from '../builder/builder.js';
+import { C as defaultColor } from '../builder/primitives.js';
 
 /** Default proportions in metres, and the colour of the stone. */
 export const AMPHITHEATRE_DEFAULTS = Object.freeze({

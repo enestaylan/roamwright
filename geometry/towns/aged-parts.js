@@ -20,9 +20,9 @@
  */
 import { dim } from '../../math/numbers/color.js';
 import { mulberry32 } from '../../math/numbers/random.js';
-import { inFrame } from '../assemble.js';
-import { placedPart } from '../placed-part.js';
-import { paint } from '../stuff.js';
+import { inFrame } from '../builder/assemble.js';
+import { placedPart } from '../builder/placed-part.js';
+import { paint } from '../builder/stuff.js';
 import { shaded, stoneOf } from './stonework-parts.js';
 
 /** Old wash on a face: paler where it has faded in broad patches, and dark in streaks from the wall's head, where the rain runs. */

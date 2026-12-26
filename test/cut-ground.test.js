@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { GB } from '../geometry/builder.js';
+import { GB } from '../geometry/builder/builder.js';
 import { glassCut } from '../geometry/land/glass-cut.js';
 import { buildFlungIce, buildRadialSplits } from '../geometry/land/ice-shards.js';
 import { planShingle } from '../geometry/land/shingle.js';

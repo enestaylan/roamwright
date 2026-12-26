@@ -16,8 +16,8 @@
  * @need a wall of obsidian or black glass in a cliff, with shapes that move inside it
  * @module
  */
-import { C } from '../primitives.js';
-import { sampleSurface } from '../sampled-surface.js';
+import { C } from '../builder/primitives.js';
+import { sampleSurface } from '../shapes/sampled-surface.js';
 
 /** Its colours, sRGB hex: the glass and its flaws, the smoke behind it dark and light, the figures and their edges, and the rock with its seams. */
 export const GLASS_CUT_TONES = Object.freeze({

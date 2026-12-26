@@ -2,7 +2,7 @@
  * Rocks by the dozen where they stand together: tumbled about a middle and highest there, as a fallen tower, a wreck or a crag's foot leaves them; or
  * shoulder to shoulder along a line, as the wall of a canyon, the seam of a cliff or the lip of a trench. Each is given to a sink with
  * `add(geometry, color, matrix)`: a builder, or the instances of `createRemains` (`geometry/props/remains.js`). What lies singly over open ground is
- * `strewGrit` of `geometry/ground-litter.js`.
+ * `strewGrit` of `geometry/land/ground-litter.js`.
  *
  * ```js
  * import { createUnitShapes, GB } from 'roamwright';
@@ -21,7 +21,7 @@
  */
 import { mulberry32 } from '../../math/numbers/random.js';
 import { along, wayThrough } from '../../math/plane/ways.js';
-import { C, TRS } from '../primitives.js';
+import { C, TRS } from '../builder/primitives.js';
 
 const GOLDEN = Math.PI * (3 - Math.sqrt(5)); // radians: turned by it, one after another lies where none is yet
 

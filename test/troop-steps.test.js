@@ -1,16 +1,16 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { geometryOf } from '../geometry/builder.js';
+import { geometryOf } from '../geometry/builder/builder.js';
 import { createFigureBuilder } from '../geometry/people/figure-body.js';
-import { createCrowdAlarms } from '../motion/crowd-alarms.js';
-import { CrowdFigure } from '../motion/crowd-figure.js';
-import { createCrowdPoser, crowdMotion } from '../motion/crowd-pose.js';
-import { bindBody } from '../geometry/skeleton.js';
-import { followRoutine } from '../motion/crowd-routine.js';
-import { CROWD_RUN, MARCH_PACE, crowdStride } from '../motion/crowd-stride.js';
-import { createHumanStride, gaitSpeed } from '../motion/human-gait.js';
-import { TREAD, treadTroop } from '../motion/troop-steps.js';
+import { createCrowdAlarms } from '../motion/crowds/crowd-alarms.js';
+import { CrowdFigure } from '../motion/crowds/crowd-figure.js';
+import { createCrowdPoser, crowdMotion } from '../motion/crowds/crowd-pose.js';
+import { bindBody } from '../geometry/bodies/skeleton.js';
+import { followRoutine } from '../motion/crowds/crowd-routine.js';
+import { CROWD_RUN, MARCH_PACE, crowdStride } from '../motion/walking/crowd-stride.js';
+import { createHumanStride, gaitSpeed } from '../motion/walking/human-gait.js';
+import { TREAD, treadTroop } from '../motion/troops/troop-steps.js';
 import { CROWD_POSE_WIDTH, crowdRig } from '../rendering/people/crowd-rig.js';
 import { createFigureAssembler } from '../rendering/people/figure-skeleton.js';
 

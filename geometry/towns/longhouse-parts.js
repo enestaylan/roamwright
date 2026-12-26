@@ -18,8 +18,8 @@
  */
 import { dim } from '../../math/numbers/color.js';
 import { clamp, lerp } from '../../math/numbers/scalar.js';
-import { definePart, inFrame } from '../assemble.js';
-import { C, stick, TRS } from '../primitives.js';
+import { definePart, inFrame } from '../builder/assemble.js';
+import { C, stick, TRS } from '../builder/primitives.js';
 import { colorOf, PLAIN_ROOF, PLAIN_WALL, SUNK, uprightJoint } from './house-parts.js';
 import { buildLonghouseHearth } from './longhouse-hearth.js';
 

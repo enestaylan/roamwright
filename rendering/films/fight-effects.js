@@ -17,7 +17,7 @@
  * @module
  */
 import { clamp } from '../../math/numbers/scalar.js';
-import { fightFx } from '../../motion/melee-state.js';
+import { fightFx } from '../../motion/fights/melee-state.js';
 
 const SHAFT_HEARD = { shield: 95, body: 85, ground: 85 }; // metres
 const GLINTS = { most: 2, each: 40 }; // motes off a shaft's head in one frame, and in a second

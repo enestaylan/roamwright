@@ -9,7 +9,7 @@ import { headSizeOf } from '../geometry/people/head-traits.js';
 import { ontoBody } from '../geometry/people/neck-join.js';
 import { haft } from '../geometry/props/tool-parts.js';
 import { createKindList, defineKind } from '../runtime/kinds/kinds.js';
-import { FORE_R } from '../geometry/figure-bones.js';
+import { FORE_R } from '../geometry/bodies/figure-bones.js';
 import { FACES } from './person-faces.js';
 
 const HEAD = 0.232, // metres: how tall the sculpted head is from chin to crown

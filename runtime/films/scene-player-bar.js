@@ -5,12 +5,13 @@
  *
  * The bar asks the host for the clock and tells it what was chosen; it never seeks itself (see `scene-seek.js`). A drag
  * previews the moment under the finger and asks for one seek when it is let go, since a seek may take a moment.
- * While playing and left alone for `idleSeconds` the bar gets the class `idle` (the host's style fades it out); the pointer moved or
+ * While playing and left alone for `idleSeconds` the bar gets the class `idle` (its style fades it out); the pointer moved or
  * pressed anywhere on the page, and any key the host hands over, bring it back. Given `ready`, the bar is hidden until the scene stands
  * ready and again when it ends, and hears no key meanwhile.
  *
  * DOM elements enter through `root` and `createElement`; nothing is read from the layout each frame, and `update` writes to
- * the page only when the shown second or the scrubber's place changes. Class names are prefixed `spb-` for the host's style.
+ * the page only when the shown second or the scrubber's place changes. Class names are prefixed `spb-`; `scene-player-style.js`
+ * dresses them in the page's look.
  * @level page
  * @module
  */
@@ -22,7 +23,7 @@ const PLACE_STEP = 0.001; // the least share of the length the scrubber moves by
  * Builds a scene player's bar into `root` (emptied first).
  *
  * @param {object} options
- * @param {HTMLElement} options.root The bar's container; it gets the classes `paused`, `seeking`, `idle` and `dragging`.
+ * @param {HTMLElement} options.root The bar's container, `spb-bar` for its style; it gets the classes `paused`, `seeking`, `idle` and `dragging`.
  * @param {() => number} options.duration The scene's length in seconds.
  * @param {() => number} options.time The scene's current second.
  * @param {() => boolean} options.paused Whether the scene is paused.

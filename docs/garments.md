@@ -33,7 +33,7 @@ A whole is a recipe. A belt goes round all that is worn at the `waist`; hands, f
 
 ```js
 import { GeometryBuilder } from 'roamwright';
-import { assemble } from 'roamwright/geometry/assemble.js';
+import { assemble } from 'roamwright/geometry/builder/assemble.js';
 import { pouch } from 'roamwright/geometry/people/bag-parts.js';
 import { belt } from 'roamwright/geometry/people/belt-part.js';
 import { face } from 'roamwright/geometry/people/face-part.js';
@@ -78,7 +78,7 @@ What no number says is a `cut` of your own: a function from its numbers to a pat
 | Word                                                            | Of               | Notes                                                                                                                   |
 | --------------------------------------------------------------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | `cut`                                                           | garment          | `shirt`, `tunic`, `robe`, `coat`, `waistcoat`, `hose`, `boots`, `kilt`, `cloak`, `cape`, `jack`, `hauberk`, `cuirass` … |
-| `colour`, `cloth`, `aged`                                       | garment          | `0xrrggbb`; what it is made of, a name of `KIND` (`geometry/garment-tags.js`); 0 new to 1 worn                          |
+| `colour`, `cloth`, `aged`                                       | garment          | `0xrrggbb`; what it is made of, a name of `KIND` (`geometry/bodies/garment-tags.js`); 0 new to 1 worn                   |
 | `hem`, `sleeve`, `drop`, `collar`                               | garment          | metres on a body 1.8 m tall: the height it ends at, how far down the arm, how deep at the neck, how high it stands      |
 | `wide`, `flare`, `arms`, `ragged`, `belted`, `cuffs`            | garment          | times the body's girth; 0 to 1; yes or no                                                                               |
 | `buttons`, `studs`, `clasp`                                     | garment          | their colour                                                                                                            |

@@ -21,8 +21,8 @@
  */
 import { dim } from '../../math/numbers/color.js';
 import { clamp } from '../../math/numbers/scalar.js';
-import { definePart, inFrame, needed } from '../assemble.js';
-import { C, TRS, defaultUnitShapes, stick } from '../primitives.js';
+import { definePart, inFrame, needed } from '../builder/assemble.js';
+import { C, TRS, defaultUnitShapes, stick } from '../builder/primitives.js';
 import { IRON } from './ship-hull.js';
 import { createShipOars } from './ship-oars.js';
 import { HEMP, sparOf } from './ship-sails.js';

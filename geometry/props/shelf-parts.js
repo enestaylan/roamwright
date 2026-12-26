@@ -5,8 +5,8 @@
  * @module
  */
 import { Matrix4 } from 'three';
-import { definePart } from '../assemble.js';
-import { C } from '../primitives.js';
+import { definePart } from '../builder/assemble.js';
+import { C } from '../builder/primitives.js';
 import { BESIDE, FACES, joinersBench, OVER, standAt, within } from './craft.js';
 import { timber } from './timber.js';
 import { turned } from './turned.js';

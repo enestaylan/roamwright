@@ -7,11 +7,11 @@
 
 import * as THREE from 'three';
 import { NO_ANIMAL_OPTIONS } from '../../geometry/animals/animal-options.js';
-import { geometryOf } from '../../geometry/builder.js';
+import { geometryOf } from '../../geometry/builder/builder.js';
 import { canineRig, canineWork } from '../../geometry/animals/canine-body.js';
-import { castBeast } from '../../motion/animal-bearing.js';
-import { caninePose } from '../../motion/animal-canine-bearing.js';
-import { BONE, bindRig } from '../../motion/quadruped.js';
+import { castBeast } from '../../motion/animals/animal-bearing.js';
+import { caninePose } from '../../motion/animals/animal-canine-bearing.js';
+import { BONE, bindRig } from '../../motion/animals/quadruped.js';
 
 const STEP = 1 / 30,
   TURN = 12; // steps between two yields
@@ -138,7 +138,7 @@ function* beastHeadWork({ look, long = 0.5, detail = 2, flesh = [0.16, 0.035, 0.
 
 /**
  * Lays a beast of `stillBeastWork`'s into a builder with the colours of its own coat.
- * @param {import('../../geometry/builder.js').GB} builder
+ * @param {import('../../geometry/builder/builder.js').GB} builder
  * @param {THREE.BufferGeometry} beast
  * @param {THREE.Matrix4} at Where it stands.
  * @param {number} [tone] How pale it is against the one that was made.

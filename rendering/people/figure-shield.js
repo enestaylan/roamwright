@@ -1,12 +1,12 @@
 /**
  * A round shield strapped on a figure's left hand (createShields): a board dished outward, faced with painted hide, an iron
  * rim and a domed iron boss over the fist that holds its grip. It hangs at the side, face out, and comes up before the body as
- * its bearer fights (whoever poses the arm turns it; motion/shield-hold.js turns the board in the hand).
+ * its bearer fights (whoever poses the arm turns it; motion/fights/shield-hold.js turns the board in the hand).
  * @module
  */
 import * as THREE from 'three';
-import { C } from '../../geometry/primitives.js';
-import { GB } from '../../geometry/builder.js';
+import { C } from '../../geometry/builder/primitives.js';
+import { GB } from '../../geometry/builder/builder.js';
 
 const DISH = 0.05, // how far its middle stands out before its edge
   BOARD = 0.016, // the board's thickness
@@ -84,5 +84,5 @@ function createShields({ material, radius = 0.36 }) {
 }
 
 export { createShields };
-/** It stands in `motion/shield-hold.js` now; the names stay here for release 0.487.0 alone. */
-export { shieldHeld } from '../../motion/shield-hold.js';
+/** It stands in `motion/fights/shield-hold.js` now; the names stay here for release 0.487.0 alone. */
+export { shieldHeld } from '../../motion/fights/shield-hold.js';

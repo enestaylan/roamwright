@@ -3,7 +3,7 @@
  * to a beam. A cross in the shape of an X, a wrack for a whale, a gibbet for a giant.
  *
  * ```js
- * import { GeometryBuilder } from 'roamwright/geometry/builder.js';
+ * import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
  * import { chainRound, chainTo, nailingTimber } from 'roamwright/geometry/props/nailed-cross.js';
  *
  * const into = new GeometryBuilder();
@@ -16,10 +16,10 @@
  * @need a cross or a rack that a giant or a dragon hangs on, with its spikes and chains
  * @module
  */
-import { chainAlong, chainLinks, linkShape } from '../chain-links.js';
+import { chainAlong, chainLinks, linkShape } from '../shapes/chain-links.js';
 import { TAU } from '../../math/numbers/scalar.js';
-import { C } from '../primitives.js';
-import { sweepTube } from '../swept-tube.js';
+import { C } from '../builder/primitives.js';
+import { sweepTube } from '../shapes/swept-tube.js';
 import { forgedSpike } from './bound-cross.js';
 
 const WOOD = 0x655142,
@@ -49,7 +49,7 @@ export function nailingTimber(builder, points, { radii = points.map(() => 0.7), 
  * @param {object} builder A geometry builder.
  * @param {number[]} middle The middle of its ring, metres.
  * @param {number} round How far its links are from there, metres.
- * @param {object} [options] `iron`, its colour, sRGB, and what else `chainAlong` of geometry/chain-links.js takes; a link is 0.31 m on from the last, as a dragon needs.
+ * @param {object} [options] `iron`, its colour, sRGB, and what else `chainAlong` of geometry/shapes/chain-links.js takes; a link is 0.31 m on from the last, as a dragon needs.
  */
 export function chainRound(builder, middle, round, { iron = IRON, ...link } = {}) {
   const [x, y, z] = middle,
@@ -62,7 +62,7 @@ export function chainRound(builder, middle, round, { iron = IRON, ...link } = {}
  *
  * @param {object} builder A geometry builder.
  * @param {number[]} from Its one end, metres. @param {number[]} to Its other.
- * @param {object} [options] `iron`, its colour, sRGB, and what else `chainLinks` of geometry/chain-links.js takes, `slack` first of all.
+ * @param {object} [options] `iron`, its colour, sRGB, and what else `chainLinks` of geometry/shapes/chain-links.js takes, `slack` first of all.
  */
 export function chainTo(builder, from, to, { iron = IRON, ...link } = {}) {
   hang(builder, chainLinks(from, to, { ...GREAT_LINK, ...link }), iron);

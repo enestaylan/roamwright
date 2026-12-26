@@ -194,3 +194,12 @@ export {
   nearestOnRoads,
   planHomes,
 } from './home-rows.js';
+export { BEEHIVE_STORE, buildBeehiveStore, buildBeehiveStoreRow } from './beehive-store.js';
+export { standHousesAlong } from './house-plots.js';
+export { STREET_LEVELS } from './street-kinds.js';
+export { MARKINGS, parkingBays } from './street-markings.js';
+export { LENS_RADIUS, signalLenses, lampLight, bicycleStands } from './street-fittings.js';
+export { LEVEL } from './city-window.js';
+export { buildEmbankment } from './city-embankment.js';
+export { GOODS } from './shop-trades.js';
+export { houseGlows } from './city-shops.js';

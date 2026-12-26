@@ -15,7 +15,7 @@
  * @need the walls of a town that was burned or sacked
  * @module
  */
-import { stainSkin, stainWallFaces } from '../stone-skin.js';
+import { stainSkin, stainWallFaces } from '../stones/stone-skin.js';
 import { CITY_WALL } from './fort-city-walls.js';
 
 /** How it climbs, metres unless said otherwise; `wall` is the wall's own measures, as `CITY_WALL` has them. */

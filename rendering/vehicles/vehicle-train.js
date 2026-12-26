@@ -5,10 +5,10 @@
  */
 
 import * as THREE from 'three';
-import { splitMoving } from '../../geometry/moving-parts.js';
-import { poseParts } from '../../motion/pose-parts.js';
-import { layOnWay, vehicleLie } from '../../motion/vehicle-rolling.js';
-import { jointOnVehicle, reachOf } from '../../motion/vehicle-reach.js';
+import { splitMoving } from '../../geometry/builder/moving-parts.js';
+import { poseParts } from '../../motion/machines/pose-parts.js';
+import { layOnWay, vehicleLie } from '../../motion/vehicles/vehicle-rolling.js';
+import { jointOnVehicle, vehicleReach } from '../../motion/vehicles/vehicle-reach.js';
 
 const LEVEL = Object.freeze(vehicleLie()); // how one lies that stands level
 
@@ -62,7 +62,7 @@ export function createVehicleTrains({ kitNew, kitInstanced, movingVehicle }) {
       posed = poseParts(made),
       parts = made.map((part, i) => drawnPart(part, posed.parts[i], n, group)),
       meshes = parts.flatMap(({ cast, plain }) => [...cast, ...plain]),
-      reach = reachOf(made);
+      reach = vehicleReach(made);
 
     function draw(casts) {
       body.makeRotationFromEuler(lean.set(lie.pitch, lie.yaw, lie.roll)).setPosition(lie.x, lie.y, lie.z);

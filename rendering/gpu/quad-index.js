@@ -4,7 +4,7 @@
  */
 
 import { GLBufferAttribute } from 'three';
-import { fillQuadIndices } from '../../geometry/quad-parts.js';
+import { fillQuadIndices } from '../../geometry/meshes/quad-parts.js';
 
 const INDEX_BYTES = 4;
 const BYTES_PER_FACE = 6 * INDEX_BYTES;

@@ -1,6 +1,6 @@
 /** Bedded quarry benches fitted to the drawn ground, with openings into the wall. Worker-safe. @module */
 import { lerp, sstep, TAU } from '../../math/numbers/scalar.js';
-import { C, TRS } from '../primitives.js';
+import { C, TRS } from '../builder/primitives.js';
 import { buildQuarryFace } from './quarry-face.js';
 
 const FACE_FOOT = 0.6, // metres the drawn ground has risen over a bench's level where its face stands: its rise starts behind the face

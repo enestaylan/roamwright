@@ -5,7 +5,7 @@
  *
  * ```js
  * import { createLimbedActing } from 'roamwright/motion/acting/limbed-acting.js';
- * import { createFigurePose } from 'roamwright/motion/figure-pose.js';
+ * import { createFigurePose } from 'roamwright/motion/people/figure-pose.js';
  *
  * const { poseActor } = createFigurePose({ creatures: { troll: createLimbedActing({ ground: (x, z) => 0 }) } });
  * ```
@@ -15,8 +15,8 @@
  * @module
  */
 import { sstep } from '../../math/numbers/scalar.js';
-import { LIE } from '../figure-pose-table.js';
-import { limbedPose } from '../limbed-pose.js';
+import { POSE_LIE } from '../bodies/figure-pose-table.js';
+import { limbedPose } from '../animals/limbed-pose.js';
 import { createPoseWords, strikesNow } from './pose-words.js';
 
 /** The poses each word of a limbed beast answers to. */
@@ -65,7 +65,7 @@ export function createLimbedActing({ ground, words = LIMBED_WORDS, holds = nobod
       tell(act, a.pose);
       act.strike ||= strikesNow(a);
       act.carry ||= !!a.hosting || held;
-      act.dead ||= (a.cur?.[LIE] ?? 0) > LAID;
+      act.dead ||= (a.cur?.[POSE_LIE] ?? 0) > LAID;
       act.climb = a.pose === 'climb' ? 1 : 0;
       // in the jaws of what bears it it hangs; of itself in the air it leaps
       act.limp = placed && borne(a);

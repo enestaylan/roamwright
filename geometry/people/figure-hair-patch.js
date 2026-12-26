@@ -6,7 +6,7 @@
 import { createHairShells, massOf as createMass, placeHairShell, roundPole } from './hair-shell.js';
 import { POINT, packHairPatch } from './hair-patch.js';
 import { sstep } from '../../math/numbers/scalar.js';
-import { HEAD, JAW, ROOT } from '../figure-bones.js';
+import { HEAD, JAW, ROOT } from '../bodies/figure-bones.js';
 import { SKULL } from './head-presets.js';
 import { sculptMesh } from './figure-sculpt.js';
 

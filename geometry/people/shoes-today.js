@@ -4,8 +4,8 @@
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
-import { SHIN_L, SHIN_R } from '../figure-bones.js';
-import { KIND, garmentTag } from '../garment-tags.js';
+import { SHIN_L, SHIN_R } from '../bodies/figure-bones.js';
+import { KIND, garmentTag } from '../bodies/garment-tags.js';
 import { addSheet } from './laid-sheet.js';
 import { PART } from './sewn-lines.js';
 
@@ -41,7 +41,7 @@ const ends = (t, point) => Math.min(1 - clamp(1 - t / 0.16, 0, 1) ** 2.4, 1 - cl
  * Puts a pair of shoes on someone.
  *
  * @param {object} on What a pattern's `lay` is given (person-dress.js).
- * @param {import('../builder.js').GB} on.body The figure's builder.
+ * @param {import('../builder/builder.js').GB} on.body The figure's builder.
  * @param {object} on.build The wearer's build.
  * @param {object} on.clothing What the look says of them: `kind` (`SHOES_TODAY`), and any of the kind's numbers to have otherwise.
  * @param {boolean} on.far Whether they are seen from afar only.

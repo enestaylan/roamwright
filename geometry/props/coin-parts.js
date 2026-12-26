@@ -21,9 +21,9 @@
 import { LatheGeometry, Matrix4, Quaternion, Vector2, Vector3 } from 'three';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU, lerp } from '../../math/numbers/scalar.js';
-import { definePart } from '../assemble.js';
-import { C } from '../primitives.js';
-import { sampleSurface } from '../sampled-surface.js';
+import { definePart } from '../builder/assemble.js';
+import { C } from '../builder/primitives.js';
+import { sampleSurface } from '../shapes/sampled-surface.js';
 import { standAt, within } from './craft.js';
 import { ringed } from './limb.js';
 
@@ -208,7 +208,7 @@ function arcWay(wide, deep, from, to, steps = 48) {
 
 /**
  * Lays the cloth or the skin that rows of coins are sewn or pressed on, a little within them, so that nobody sees through between two of them.
- * @param {import('../builder.js').GB} builder
+ * @param {import('../builder/builder.js').GB} builder
  * @param {object} backing
  * @param {number[][]} backing.stations As {@link layCoinRows} takes them, from the lowest up or from the highest down.
  * @param {number[]} backing.color Linear.

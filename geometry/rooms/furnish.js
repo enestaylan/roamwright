@@ -14,7 +14,7 @@
  * @module
  */
 import { Vector3 } from 'three';
-import { furnitureTop } from '../furniture-tops.js';
+import { furnitureTop } from '../props/furniture-tops.js';
 import { standing } from '../props/craft.js';
 import { kindOf } from '../../runtime/kinds/kinds.js';
 import { THINGS, buildThing } from '../props/thing-kinds.js';
@@ -141,7 +141,7 @@ const barred = (room, x, z) =>
  * @param {number} [options.z=0]
  * @param {number} [options.yaw=0] Which way its front looks, radians from south towards east.
  * @param {number} [options.detail] How coarse it is made, where that is not the room's own `detail`.
- * @param {import('../assemble.js').Joint} [options.on] What it stands on: a joint of another thing, `table.board.top`.
+ * @param {import('../builder/assemble.js').Joint} [options.on] What it stands on: a joint of another thing, `table.board.top`.
  * @param {boolean} [options.bars] Whether it bars a walker's way. A thing large enough to does, if it stands on no other and does not hang.
  * @param {import('../../runtime/kinds/kinds.js').KindList} [list] The world's own list, where a page has more than one world.
  * @returns {object} The joints of its parts, for `on`.

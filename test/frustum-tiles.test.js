@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { tilePoints, tileTriangles } from '../geometry/triangle-tiles.js';
+import { tilePoints, tileTriangles } from '../geometry/meshes/triangle-tiles.js';
 import { tileGeometry, tiledMesh, tileInstances, tileMeshes, tileMeshesPaced } from '../rendering/batches/frustum-tiles.js';
 
 // A square grid of `n` cells a side, `size` metres across, finer towards one side as a land's edge grid is.

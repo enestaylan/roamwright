@@ -15,7 +15,7 @@ import { wayOn } from './head-frame.js';
 import { EYE } from './horse-landmarks.js';
 import { muzzle } from './animal-horse-muzzle.js';
 import { veins, whiskers } from './animal-horse-skin-lines.js';
-import { BONE } from '../../motion/quadruped.js';
+import { BONE } from '../../motion/animals/quadruped.js';
 
 const SEGMENTS = [6, 12, 20],
   EAR_LAY = 2.2, // its hair lies from the root to the tip
@@ -54,7 +54,7 @@ function horseEyes(build, head) {
 }
 
 /**
- * @param {import('../builder.js').GB} builder The horse being built, its frame in withers heights.
+ * @param {import('../builder/builder.js').GB} builder The horse being built, its frame in withers heights.
  * @param {object} options
  * @param {object} options.build Its build.
  * @param {object} options.coat

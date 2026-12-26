@@ -67,7 +67,7 @@ export function paddocksKeepOff({ frame, keep, yards = [], tracks = [], yardKeep
  * @param {(i: number, j: number, salt: number) => number} readers.hash - A repeatable 0..1 for a field's or corner's place.
  * @param {() => number} readers.random - A repeatable stream, for the beasts.
  * @returns {{ walls: Array<{ a: number[], b: number[], height: number }>, fields: number, herds: Map<string, object[]> }}
- *   `walls` its lengths of wall; `fields` how many fields there are; `herds` by build, each a pen for `penFlocks` (motion/pen-flocks.js)
+ *   `walls` its lengths of wall; `fields` how many fields there are; `herds` by build, each a pen for `penFlocks` (motion/herds/pen-flocks.js)
  *   (`{ x, y, z, animals }`, an animal `[x, y, z, yaw, size, coat, grazing]`), with `room` to each animal for its collider.
  */
 export function planPaddocks(spec, frame, { clear, dry, ploughed, ground, hash, random }) {

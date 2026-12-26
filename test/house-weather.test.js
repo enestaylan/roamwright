@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createHouseKit } from '../geometry/towns/house-kit.js';
-import { createUnitShapes } from '../geometry/primitives.js';
+import { createUnitShapes } from '../geometry/builder/primitives.js';
 import { roofAge } from '../geometry/towns/roof-age.js';
 import { dressKey, windowDress } from '../geometry/towns/window-dress.js';
 

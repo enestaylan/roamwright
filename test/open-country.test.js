@@ -2,13 +2,21 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { createOpenGrass, OPEN_GRASS } from '../geometry/plants/open-grass.js';
+import { OPEN_GRASS, createOpenGrass } from '../geometry/plants/open-grass.js';
 import { planFarmsteads } from '../geometry/towns/farmstead-plan.js';
 import { paddocksKeepOff } from '../geometry/towns/paddock-plan.js';
 import { indexRoads } from '../geometry/towns/road-index.js';
-import { mulberry32 } from '../math/numbers/random.js';
+import { createHash, mulberry32 } from '../math/numbers/random.js';
 import { createRegrowth } from '../rendering/plants/regrowth.js';
 import { createFieldWalls } from '../rendering/towns/field-walls.js';
+import { describe, it } from 'node:test';
+import { createOpenCountry, layOpenCountry } from '../geometry/land/open-country.js';
+import { createWildCountry } from '../geometry/land/wild-country.js';
+import { IRRIGATED_FIELDS, createIrrigatedFields } from '../geometry/plants/irrigated-fields.js';
+import { colourOpenCountry, sheetSlope } from '../geometry/land/open-country-colour.js';
+import { createFieldHedges } from '../geometry/land/field-hedges.js';
+import { wildCountryDrawnGLSL, wildCountryGLSL, wildCountryMapGLSL } from '../rendering/land/wild-country-surface.js';
+import { createNoise } from '../math/numbers/noise.js';
 
 const road = { w: 5, pts: [[-300, 0], [300, 0]] }, // prettier-ignore
   noise = (x, z, seed) => 0.5 + 0.5 * Math.sin(x * 1.9 + z * 2.3 + seed);

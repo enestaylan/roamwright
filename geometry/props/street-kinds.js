@@ -258,7 +258,7 @@ export const STREET = {
 /**
  * Stands one of a street's things on the ground, as `standOnGround` (on-ground.js) does any thing, without bringing the others with it.
  *
- * @param {Object<string, import('../builder.js').GB>} kit A house kit's builders, by stuff.
+ * @param {Object<string, import('../builder/builder.js').GB>} kit A house kit's builders, by stuff.
  * @param {string} name One of `STREET`.
  * @param {object} [options] As `standOnGround` takes them: `x`, `y`, `z`, `yaw`, `shade`, and what the thing is told.
  * @param {import('../../runtime/kinds/kinds.js').KindList} [list] The world's own list, where a page has more than one world.

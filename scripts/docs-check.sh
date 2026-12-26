@@ -9,7 +9,7 @@
 # What a module does not export cannot be linked: write its name in backticks.
 set -eu
 cd "$(dirname "$0")/.."
-sources="index.js geometry/*.js geometry/*/*.js math/*.js math/*/*.js motion/*.js rendering/*.js rendering/*/*.js runtime/*.js runtime/*/*.js docs/*.md docs/catalogue/*.md"
+sources="index.js geometry/*.js geometry/*/*.js math/*.js math/*/*.js motion/*.js motion/*/*.js rendering/*.js rendering/*/*.js runtime/*.js runtime/*/*.js docs/*.md docs/catalogue/*.md"
 if [ "${1:-}" = --build ]; then
   # the pages' 5,800 files are written only for a link to a heading, which TypeDoc looks for in what it wrote
   # shellcheck disable=SC2086 # a list of patterns

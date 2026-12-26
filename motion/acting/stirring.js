@@ -5,7 +5,7 @@
  * ```js
  * import { SAURIAN_MANNERS, THEROPOD } from 'roamwright/geometry/animals/saurian-builds.js';
  * import { breatheBound, createBoundActing } from 'roamwright/motion/acting/stirring.js';
- * import { createFigurePose } from 'roamwright/motion/figure-pose.js';
+ * import { createFigurePose } from 'roamwright/motion/people/figure-pose.js';
  * import { creatureMaterial } from 'roamwright/rendering/animals/creature-material.js';
  * import { createSaurianFigure } from 'roamwright/rendering/animals/saurian-figure.js';
  *

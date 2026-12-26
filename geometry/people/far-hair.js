@@ -4,7 +4,7 @@
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
-import { HAIR, HEAD } from '../figure-bones.js';
+import { HAIR, HEAD } from '../bodies/figure-bones.js';
 import { HAIR_FAR, thinHair } from './hair-tags.js';
 import { outward } from './head-mesh-ease.js';
 import { fromAfar } from './person-hair.js';

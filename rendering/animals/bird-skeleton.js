@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { BIRD_BONES } from '../../geometry/animals/bird-frame.js';
 
 /**
- * A bird's bones for a skinned mesh, written whole by `poseBird` (motion/bird-pose.js) in place of a tree of Three.js bones: its feathers alone are some thirty bones, which need
+ * A bird's bones for a skinned mesh, written whole by `poseBird` (motion/animals/bird-pose.js) in place of a tree of Three.js bones: its feathers alone are some thirty bones, which need
  * no objects of their own.
  */
 export class BirdSkeleton extends THREE.Skeleton {

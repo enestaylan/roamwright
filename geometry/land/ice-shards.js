@@ -11,7 +11,12 @@ import { lerp, TAU } from '../../math/numbers/scalar.js';
 import { moved } from '../../math/numbers/vectors.js';
 import { buildSnowDrift, iceBody, layIceBody } from './ice-block.js';
 import { iceFacet } from './ice-cliff.js';
-import { C as defaultColor, TRS as defaultTransform, defaultUnitShapes as defaultShapes, stick as defaultStick } from '../primitives.js';
+import {
+  C as defaultColor,
+  TRS as defaultTransform,
+  defaultUnitShapes as defaultShapes,
+  stick as defaultStick,
+} from '../builder/primitives.js';
 
 const _frame = new THREE.Matrix4();
 
@@ -21,7 +26,7 @@ const LOTS_PASSED = 23; // numbers of the caller's stream that a block has alway
  * Emit a block of broken glacier ice at `(x, y, z)` in the cliff frame with scale `(sx, sy, sz)` and ice skin channel triple `tone`:
  * parted, chipped, its edges melted round, snow on its top ({@link geometry/land/ice-block! | geometry/land/ice-block}).
  *
- * @param {Pick<import('../builder.js').GB, 'raw'>} builder - Destination geometry builder.
+ * @param {Pick<import('../builder/builder.js').GB, 'raw'>} builder - Destination geometry builder.
  * @param {{ x: number, z: number }} origin - Cliff world origin.
  * @param {() => number} random - Deterministic PRNG in `[0, 1)`.
  * @param {object} options
@@ -49,7 +54,7 @@ const CRUMBS = Object.freeze([2, 7]); // the fewest and the most crumbs at the f
  * What lies at the foot of a large block of ice: crumbs of every size that came off it, most of them small and near, and the snow
  * blown into its lee. It draws lots of its own from where it lies.
  *
- * @param {Pick<import('../builder.js').GB, 'raw'>} builder - Destination geometry builder.
+ * @param {Pick<import('../builder/builder.js').GB, 'raw'>} builder - Destination geometry builder.
  * @param {{ x: number, z: number }} origin - World origin of the local frame.
  * @param {(x: number, z: number) => number} ground - Local ground elevation sampler `(x, z) => y` in metres.
  * @param {{ x: number, z: number, size: number, tone: [number, number, number] }} block - Where the block lies, local metres, how
@@ -92,7 +97,7 @@ export function buildIceFoot(builder, origin, ground, { x, z, size, tone }, { le
  * directly before the plug opening.
  *
  * @param {ReturnType<import('./ice-cliff.js').createIceCliffField>} field - Ice cliff surface field.
- * @param {Pick<import('../builder.js').GB, 'raw'>} builder - Destination geometry builder.
+ * @param {Pick<import('../builder/builder.js').GB, 'raw'>} builder - Destination geometry builder.
  * @param {{ x: number, z: number }} origin - Cliff world origin.
  * @param {object} options
  * @param {(x: number, z: number) => number} options.ground - Local ground elevation sampler `(x, z) => y` in metres.
@@ -128,7 +133,7 @@ export function buildFallenIceBlocks(field, builder, origin, { ground, random = 
  * Scatter stained ice shards flung outward across the ground when a cliff's plug bursts open.
  *
  * @param {ReturnType<import('./ice-cliff.js').createIceCliffField>} field - Ice cliff surface field.
- * @param {Pick<import('../builder.js').GB, 'raw'>} builder - Destination geometry builder.
+ * @param {Pick<import('../builder/builder.js').GB, 'raw'>} builder - Destination geometry builder.
  * @param {{ x: number, z: number }} origin - Cliff world origin.
  * @param {object} options
  * @param {(x: number, z: number) => number} options.ground - Local ground elevation sampler `(x, z) => y` in metres.
@@ -193,7 +198,7 @@ const RIDGE_BREAKS = Object.freeze([2.3, 0.3]);
  * @param {Array<{ from: [number, number], to: [number, number], bend: number }>} faults - The faults in local metres: `from`
  *   is where a ridge stands whole and `to` where it has broken up, each `[x, z]`; `bend` is how far its course wanders from
  *   the straight line between them, as a share of that line's length (0 keeps it straight).
- * @param {Pick<import('../builder.js').GB, 'raw'>} builder - Destination geometry builder.
+ * @param {Pick<import('../builder/builder.js').GB, 'raw'>} builder - Destination geometry builder.
  * @param {{ x: number, z: number }} origin - Local frame's world origin.
  * @param {object} options
  * @param {(x: number, z: number) => number} options.ground - Local ground elevation sampler `(x, z) => y` in metres.
@@ -288,7 +293,7 @@ const way = (pitch, turn) => [Math.sin(pitch) * Math.sin(turn), Math.cos(pitch),
 /**
  * Emit a dark, twisted silhouette figure trapped in ice around its hips at `(x, y, z)`.
  *
- * @param {import('../builder.js').GB} builder - Destination geometry builder.
+ * @param {import('../builder/builder.js').GB} builder - Destination geometry builder.
  * @param {() => number} random - Deterministic PRNG in `[0, 1)`.
  * @param {object} options
  * @param {number} options.x - World X in metres.
@@ -335,7 +340,7 @@ export function buildFrozenFigure(builder, random, { x, y, z, flesh, ...options 
  * burial depth and kept clear of the central plug opening. Beasts in ice are `rendering/animals/ice-herds.js`.
  *
  * @param {ReturnType<import('./ice-cliff.js').createIceCliffField>} field - Ice cliff surface field.
- * @param {import('../builder.js').GB} builder - Destination geometry builder.
+ * @param {import('../builder/builder.js').GB} builder - Destination geometry builder.
  * @param {{ x: number, z: number }} origin - Cliff world origin.
  * @param {object} options
  * @param {(x: number, z: number) => number} options.ground - Local ground elevation sampler `(x, z) => y` in metres.
@@ -374,7 +379,7 @@ export function buildFrozenFigures(field, builder, origin, { ground, random = mu
  * Emit a ragged polygonal sheet of thin puddle ice lying flat on the ground at `(x, z)` with
  * nominal radius `radius` metres (clear in its centre, frosted white at its rim).
  *
- * @param {Pick<import('../builder.js').GB, 'raw'>} builder - Destination geometry builder.
+ * @param {Pick<import('../builder/builder.js').GB, 'raw'>} builder - Destination geometry builder.
  * @param {{ x: number, z: number }} origin - World origin offset `{ x, z }`.
  * @param {(x: number, z: number) => number} ground - Local ground elevation sampler `(x, z) => y` in metres.
  * @param {() => number} random - Deterministic PRNG in `[0, 1)`.

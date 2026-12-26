@@ -7,9 +7,9 @@
 import { NO_ANIMAL_OPTIONS } from '../../geometry/animals/animal-options.js';
 import { horseWork } from '../../geometry/animals/animal-horse-body.js';
 import { horseBuild } from '../../geometry/animals/horse-breeds.js';
-import { indexParts } from '../../geometry/index-parts.js';
+import { indexParts } from '../../geometry/meshes/index-parts.js';
 import { rigHorse } from './animal-horse-figure.js';
-import { castBeast, horsePose } from '../../motion/animal-bearing.js';
+import { castBeast, horsePose } from '../../motion/animals/animal-bearing.js';
 import { packPose, skinArrays } from './animal-herd-cast.js';
 
 const SETTLE = 40, // moments a horse is given to come to rest in a pose

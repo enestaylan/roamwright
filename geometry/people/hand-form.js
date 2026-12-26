@@ -12,13 +12,13 @@ import { cross, dot, unit } from '../../math/numbers/vectors.js';
 import { THUMB_WAY, alongFingers, chainOf } from './hand-bones.js';
 import { atOnce } from '../../runtime/frames/in-steps.js';
 import { neighboursOf } from './cloth-drape.js';
-import { creatureNet, latticeLines, settle } from '../creature-net.js';
+import { creatureNet, latticeLines, settle } from '../bodies/creature-net.js';
 import { cutMesh } from './cloth-cut.js';
 import { PLAIN, careFor, chartPlace, chartRow, flushOf, ofKind, sharesOf } from './hand-places.js';
 import { boneFrame, cordsOf, handSolid } from './hand-solid.js';
 import { plainHand } from './hand-plain.js';
-import { relax, turnEdges } from '../mesh-even.js';
-import { thinMesh } from '../mesh-thin.js';
+import { relax, turnEdges } from '../meshes/mesh-even.js';
+import { thinMesh } from '../meshes/mesh-thin.js';
 
 const ASIDE = 0.2, // a field stands on both sides of its middle plane: the hand is this far to one, and drawn there alone
   SPACING = 0.0021,
@@ -227,7 +227,7 @@ function laidOut(field, hand, chains, form) {
 const SCULPTED = new WeakMap(); // by the hand: its form at each fineness, and its skin before it is thinned
 /**
  * A hand sculpted: made once for each fineness.
- * @param {object} of - Its fingers and their bones (motion/figure-fingers.js, handOf).
+ * @param {object} of - Its fingers and their bones (motion/people/figure-fingers.js, handOf).
  * @param {keyof typeof FINENESS} fineness
  * @returns {{ at: Float64Array, normal: Float64Array, index: Uint32Array, shares: number[][], chains: object[], ways: number[][] }} `at` in the arm's frame.
  */
@@ -293,7 +293,7 @@ function turn(from, to, thumb) {
 
 /**
  * A sculpted hand brought into a pose.
- * @param {object} of - The hand: its fingers and their bones (motion/figure-fingers.js, handOf).
+ * @param {object} of - The hand: its fingers and their bones (motion/people/figure-fingers.js, handOf).
  * @param {{ way: Float32Array }} pose - One of figure-fingers.js's.
  * @param {keyof typeof FINENESS} [fineness]
  * @param {import('./hand-places.js').HandKind} [kind]

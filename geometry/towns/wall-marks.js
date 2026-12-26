@@ -26,10 +26,10 @@
  */
 import * as THREE from 'three';
 import { mulberry32 } from '../../math/numbers/random.js';
-import { inFrame } from '../assemble.js';
-import { placedPart } from '../placed-part.js';
-import { TRS } from '../primitives.js';
-import { paint } from '../stuff.js';
+import { inFrame } from '../builder/assemble.js';
+import { placedPart } from '../builder/placed-part.js';
+import { TRS } from '../builder/primitives.js';
+import { paint } from '../builder/stuff.js';
 import { shaded } from './stonework-parts.js';
 
 const GOLDEN = Math.PI * (3 - Math.sqrt(5)); // from one cushion of moss to the next, so that they lie all round

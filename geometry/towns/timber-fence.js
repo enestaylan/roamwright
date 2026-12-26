@@ -7,8 +7,8 @@
 import * as THREE from 'three';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU } from '../../math/numbers/scalar.js';
-import { GB } from '../builder.js';
-import { C } from '../primitives.js';
+import { GB } from '../builder/builder.js';
+import { C } from '../builder/primitives.js';
 
 /**
  * Default dimensions, vertical rail offsets (metres), timber sRGB colours, colour jitter and material roughness
