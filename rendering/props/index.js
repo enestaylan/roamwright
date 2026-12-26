@@ -24,3 +24,4 @@ export { FALLEN_BEAST_DEFAULTS, placeFallenBeasts } from './camp-layout.js';
 export { MARKET_HOURS_DEFAULTS, createMarketHours, stallDayRank } from './market-hours.js';
 export { createVeilSheets } from './veil-sheets.js';
 export { createPosedProp } from './posed-prop.js';
+export { createStoodGroup } from './stood-group.js';

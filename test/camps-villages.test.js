@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { createStoodGroup } from '../rendering/props/stood-group.js';
 import * as THREE from 'three';
 import {
   CAMP_PART_DEFAULTS,
@@ -358,4 +359,26 @@ test('a camp part stands things from rows of data on its own ground, in its own 
     middle = box.getCenter(new THREE.Vector3());
   assert.ok(Math.hypot(middle.x - 104, middle.z + 44) < 0.6, 'it stands at its place of the frame');
   assert.ok(Math.abs(box.min.y - 7) < 0.4 && box.max.y > 7.3, 'and on the ground there');
+});
+
+test('things and houses from rows stand in one group that is hung nowhere yet, a few made between two frames', async () => {
+  const calls = [],
+    set = {
+      Y: () => 0,
+      build: make => make({}, () => 0.5),
+      block() {},
+      finishPaced: async (breathe, group, enter) => calls.push(['finished', group.name, enter]),
+    },
+    group = await createStoodGroup(
+      set,
+      {
+        name: 'the camp',
+        buildings: [{ kind: 'tower' }, { kind: 'gable' }],
+        raiseHouses: (_, [{ kind }]) => calls.push(kind),
+        more: into => calls.push(into.name),
+      },
+      async () => calls.push('frame'),
+    );
+  assert.deepEqual(calls, ['tower', 'frame', 'gable', 'frame', 'the camp', ['finished', 'the camp', false]]);
+  assert.equal(group.parent, null);
 });

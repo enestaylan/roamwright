@@ -1831,6 +1831,18 @@ trees.update(camera.position); // each frame
 
 **Gives back:** `update`, once a frame: draws those near the eye in full and the rest lightly. **Shown by:** [modern-town.js](../../examples/modern-town.js).
 
+## Things and houses from rows of data in one group that is shown, hidden or moved as one
+
+`createStoodGroup` of `rendering/props/stood-group.js`. What rows of data stand on a set, in one group of its own: houses and things together, made a few at a time so that frames can be drawn between them. For a scene's set to show, to hide and to hang where it will.
+
+```js
+import { createStoodGroup } from 'roamwright/rendering/props/stood-group.js';
+
+const group = await createStoodGroup(set, { name: 'the camp', things: [{ kind: 'cookfire' }, { kind: 'stool', x: 1.6 }] }, breathe);
+```
+
+**Gives back:** The group, hung nowhere yet.
+
 ## Tiers of benches round a floor, for a council, a lecture or a play
 
 `ringTiers` of `geometry/rooms/ring-tiers.js`. Tiers of benches round an open floor, as in a council's chamber, a lecture hall or a small theatre: broad steps that rise away from the middle, a bench on each from aisle to aisle, and a panelled back behind the highest.
