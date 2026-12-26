@@ -85,6 +85,9 @@ What is larger than a house has its own parts beside the house's: `stonework-par
 - `market-parts.js`: a board on trestles and the odds and ends on it;
 - `arcade-parts.js`: a course on arches, with water in it or dry;
 - `cliff-parts.js`: a town cut into rock: the hill's rock walls, and the galleries on their face;
+- `causeway-parts.js`: a raised way of slabs on piers, its crowns and hollows eased (`slabWay`), and a gate of two leaning piers under a lintel (`leaningGate`);
+- `log-parts.js`: walls of logs or driftwood (`logWalls`) and a walk of branches (`branchWalk`);
+- `timber-jetty.js`: a jetty on piles, sound or broken off (`timberJetty`);
 - `boardwalk-parts.js`: a walk of boards on piles along a bank or round a pond;
 - `terrace-parts.js`: a balustrade round a terrace, urns, a stone bench, a garden basin with its fountain;
 - `belfry-parts.js`: a bell under its beam, a hatch over the head of a stair;
@@ -161,6 +164,8 @@ Far away a part is told `detail: 2`, and says its blocks itself: `into.far.add('
 `moves` names the parts that turn, each with a function that is told `{ time, wind, gust, run, water, phase }` and gives radians about the part's joint. `run` is how many metres of wind have gone by; what the wind drives follows that, because `wind * time` would leap with each gust. `windTurned(rate)` is such a function, and this is one of your own: `({ time, gust, phase }) => 0.2 * gust * Math.sin(time * 2 + phase)`, a sign that swings.
 
 In [`createWorld`](make-a-world.md) a row names the house as its `form`, and what moves of it turns in the world's wind. A house kit of your own builds houses that stand still. One made with `movingApart: true` leaves what moves out of its houses, and `createHouseMovers` (`rendering/towns/house-movers.js`) draws it. All the sails of one shape are one draw for each material, however many mills there are. `examples/small-world-mill.js` is the mill above, in the street of the small world.
+
+A leaf that a script opens, in a film or for one who may come in, is a group of your own on the joint of its hinge, and `createCalledDoor` (`motion/rooms/called-door.js`) swings it: `const door = createCalledDoor({ width: 2 }, angle => (hinge.rotation.y = angle))`, then `door.open()` on the cue, `door.open(0)` to let it fall to, and `door.tick(seconds)` each frame.
 
 ## Inside a room
 
