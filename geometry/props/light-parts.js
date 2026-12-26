@@ -312,7 +312,8 @@ export const glowStone = definePart(
 
 /**
  * A flame that stands still and shines by itself: for one of many lights far apart, or seen from far, where a moving fire (`flames.js`) would cost
- * more than it shows. A house kit puts it with its lit windows, so that it shines as they do. Its joint: `flame`, its middle.
+ * more than it shows. A house kit puts it with its lit windows, so that it shines as they do, by night; one that was given a builder of its own for
+ * flames (`flame`), in there. Its joint: `flame`, its middle.
  */
 export const stillFlame = definePart(
   'stillFlame',
@@ -330,7 +331,7 @@ export const stillFlame = definePart(
     placed.at.multiply(new Matrix4().makeRotationX(lean));
     const shape = builder =>
       turned(builder, [[0, 0], [half, high * 0.24], [half * 0.62, high * 0.56], [0, high]], { sides: detail ? 5 : 7 }, C(color).map(channel => channel * bright)); // prettier-ignore
-    if (into.glass) inFrame(into, placed, () => shape(into.glass));
+    if (into.glass && !into.flame) inFrame(into, placed, () => shape(into.glass));
     else within(into, 'glow', placed, shape);
     return { flame: standAt(placed, [0, high * 0.4, 0]) };
   },

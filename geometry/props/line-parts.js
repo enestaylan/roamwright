@@ -29,13 +29,14 @@ export const bentLimbs = definePart(
     limbs: [[]], // `{ points: [[x, y, z], ...], thick, tip }` each: metres across at its foot, and at its tip a share of that
     thick: [0.1, 0.004, 6, 'm'], // where one does not say
     tip: [0.4, 0, 2],
+    of: ['wood'], // what they are of, 'polished' for ivory
     bark: [0x56422e],
     vary: [0.12, 0, 1],
   },
   (into, own) => {
     const chance = mulberry32(own.seed),
       bark = C(own.bark);
-    within(into, 'wood', own, builder => {
+    within(into, own.of, own, builder => {
       for (const { points, thick = own.thick, tip = own.tip } of own.limbs) {
         const tone = 1 + (chance() - 0.5) * 2 * own.vary;
         limb(builder, points, { thick, tip, sides: [7, 5, 3][own.detail], chance }, bark.map(value => value * tone)); // prettier-ignore

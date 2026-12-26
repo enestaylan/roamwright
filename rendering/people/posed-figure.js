@@ -82,6 +82,9 @@ export const FIGURE_ATTITUDES = {
  * @property {number} [bow=0] - How far the trunk alone is bent forward over the hips.
  * @property {number} [lean=0] - The body's pitch forward.
  * @property {number} [nod=0] - The head's pitch forward.
+ * @property {number} [aside=0] - The head's turn to its left.
+ * @property {number} [gape=0] - How far the mouth hangs open (a moan is about 0.3).
+ * @property {boolean} [shut=false] - The lids closed.
  */
 
 /**
@@ -129,6 +132,9 @@ export function* posedFigureWork(figure, attitude = {}, { headless = false, head
       bow = 0,
       lean = 0,
       nod = 0,
+      aside = 0,
+      gape = 0,
+      shut = false,
     } = attitude;
   figure.armL.rotation.set(arms[0], 0, spread[0]);
   figure.armR.rotation.set(arms[1], 0, spread[1]);
@@ -148,7 +154,9 @@ export function* posedFigureWork(figure, attitude = {}, { headless = false, head
     figure.chest.position.set(0, HIPS + waist * Math.cos(bow / 2), waist * Math.sin(bow / 2));
   }
   figure.root.rotation.x = lean;
-  figure.head.rotation.x = nod;
+  figure.head.rotation.set(nod, aside, 0);
+  figure.jaw.rotation.x = gape;
+  if (shut && figure.lid) figure.lid.rotation.x = 0;
   figure.group.updateMatrixWorld(true);
   mesh.skeleton.update();
   const source = mesh.geometry,

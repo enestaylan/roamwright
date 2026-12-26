@@ -5,6 +5,7 @@ export { buildGameBoard, buildSpilledPieces } from './board-game.js';
 export { createRoomKit } from './room-kit.js';
 export { createRoomChamber } from './room-chamber.js';
 export { createRoomRansacked } from './room-ransacked.js';
+export { pitchRidgeTent } from './room-ridge-tent.js';
 export { createRoomTent } from './room-tent.js';
 export { createRoomShipboard } from './room-shipboard.js';
 export { createRoomStonework } from './room-stonework.js';

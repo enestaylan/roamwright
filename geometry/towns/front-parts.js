@@ -20,6 +20,7 @@
  * @need rows of windows, a gate of two leaves, a balcony or barred shutters on a wall
  * @module
  */
+import { IcosahedronGeometry } from 'three';
 import { dim } from '../../math/numbers/color.js';
 import { createHash, mulberry32 } from '../../math/numbers/random.js';
 import { inFrame } from '../builder/assemble.js';
@@ -425,6 +426,9 @@ export const wallRoundel = placedPart(
   },
 );
 
+let roundest = null;
+const smoothSphere = () => (roundest ??= new IcosahedronGeometry(0.5, 4));
+
 /** A rounded boss: a knob, a finial, the body of a carved beast. Its joint: `top`. */
 export const boss = placedPart(
   'boss',
@@ -434,13 +438,16 @@ export const boss = placedPart(
     deep: [null, 0.01, 60, 'm'],
     stone: [null],
     vary: [0, 0, 1],
+    smooth: [false], // for a large one that is seen from near
     stuff: ['trim'],
   },
   (into, own) => {
     const { wide } = own,
       high = own.high ?? wide,
       color = shaded(stoneOf(into, own.stone), own.vary, mulberry32(own.seed));
-    inFrame(into, own, () => into[own.stuff].add(into.shapes.sph, color, TRS(0, 0, 0, wide, high, own.deep ?? wide)));
+    inFrame(into, own, () =>
+      into[own.stuff].add(own.smooth ? smoothSphere() : into.shapes.sph, color, TRS(0, 0, 0, wide, high, own.deep ?? wide)),
+    );
     return { top: uprightJoint(own, [0, high / 2, 0]) };
   },
 );

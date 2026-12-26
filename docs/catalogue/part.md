@@ -565,6 +565,25 @@ const post = geometryOf(incisedColumnArrays({ height: 3.4, grooves: 3, seed: 7 }
 
 **Gives back:** `position`, `normal`, `color`, `index`.
 
+## A chain between two things that both move
+
+`createHangingChain` of `rendering/props/hanging-chain.js`. A chain of iron links hanging between points (`createHangingChain`): one instanced mesh of a link, drawn along every span between `begin()` and `finish()`, each link turned along the span's sagging curve and the alternate ones a quarter round, so the chain reads as links and not a rod. The caller writes a span's ends into `from` and `to` and calls `addSpan()`: nothing is made in a frame.
+
+```js
+import * as THREE from 'three';
+import { createHangingChain } from 'roamwright/rendering/props/hanging-chain.js';
+
+const chain = createHangingChain({ parent: new THREE.Group(), spans: 1 });
+// each frame, between two things that move
+chain.begin();
+chain.from.set(0, 2, 0);
+chain.to.set(1.5, 1.2, 0);
+chain.addSpan();
+chain.finish();
+```
+
+**Gives back:** `mesh`, `from`, `to`, `begin`, `addSpan`, `finish`, `dispose`. **Ends:** `dispose()`.
+
 ## A chain from a wall to a wrist, over a well or under a lamp
 
 `linkShape` of `geometry/shapes/chain-links.js`. Chains, link by link: where each link of one lies from its one end to its other, every other one turned on its side, for an instanced mesh of one link. A wall of irons, a well's chain and a drawbridge's are a few lines and one draw.
@@ -593,6 +612,23 @@ chains.visible = true; // while the spell is worked
 ```
 
 **Gives back:** All of them.
+
+## A chain to a collar or a wrist of somebody who walks about, a hound on its chain, captives before a wagon
+
+`createBoundChains` of `rendering/props/bound-chains.js`. Chains that hold somebody who walks: from a beam, a wall or a post to the collar of a captive, a hound or a mooring that moves, sagging as much as their slack lets them. Each is one instanced mesh of one link, and only a chain whose captive has moved is laid anew, so that a dozen of them cost a frame next to nothing. (One between two things that both move is `createHangingChain`, hanging-chain.js.) What stands still (irons on a wall) is `chainLinks` (geometry/shapes/chain-links.js).
+
+```js
+import * as THREE from 'three';
+import { createBoundChains } from 'roamwright/rendering/props/bound-chains.js';
+
+const yard = new THREE.Group(),
+  iron = new THREE.MeshStandardMaterial({ color: 0x6c6974, metalness: 0.6, roughness: 0.5 }),
+  chains = createBoundChains({ parent: yard, material: iron, bonds: [{ hold: [0, 2.2, 0], reach: 6 }] });
+// each frame, with where the hound's neck is, in the yard's space
+chains.bind(0, 3, 0.7, 2, { round: 0.14, tilt: 0.45 });
+```
+
+**Gives back:** `bind(i, x, y, z, collar)` lays the chain `i` to a place in `parent`'s space, its ring there turned by `collar`: `{ round, yaw, tilt }`, times a link's size and radians. `free(i)` leaves of it only what runs on behind its hold. **Ends:** `dispose()`.
 
 ## A change of the picture that nobody sees happen
 
@@ -1790,6 +1826,20 @@ const { fireSite } = buildLonghouseHearth({ stone, wood }, { x: 2, z: -1 }); // 
 ```
 
 **Gives back:** `bounds`, `fireSite`. **Shown by:** [camps-longhouse.js](../../examples/camps-longhouse.js).
+
+## A hill, a keep or a great block of obsidian, jet or ice, broken in curving planes
+
+`glassMount` of `geometry/land/glass-mount.js`. A mass of black glass as large as a hall or a hill: obsidian as it breaks, in curving planes that meet in sharp edges, rippled where they were struck, some corners crushed white, and one broad face left dull by the weather. Worker-safe.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { glassMount } from 'roamwright/geometry/land/glass-mount.js';
+
+const glass = new GeometryBuilder();
+glassMount(glass, { wide: 40, high: 18, deep: 42, seed: 3 }); // its weathered face to +z
+```
+
+**Gives back:** The middle of the face's foot, or of its front where it has none.
 
 ## A hole broken through a wall, with its bricks lying before it
 
@@ -4687,7 +4737,7 @@ layCoinRows(into, { stations: [[0, 0.046, 0.047], [-0.14, 0.038, 0.04], [-0.24, 
 coinHeap(into, { wide: 0.7, deep: 0.45, high: 0.06, count: 90 }); // what fills a chest
 ```
 
-## Coins, blades, crowns, polished stone, coals
+## Coins, blades, crowns, polished stone, obsidian, coals
 
 `createShinyMaterial` of `rendering/materials/bright-materials.js`. The two materials of what is not dull: one that takes the light as metal, polished stone or something wet does, by the name of its look, and one that no light changes, for coals, a light in ice, or a shadow that goes by itself. Both take the colours of the builders' corners.
 
