@@ -43,6 +43,7 @@ export const courseWall = placedPart(
     high: [3, 0.2, 60, 'm'],
     thick: [0.6, 0.05, 20, 'm'],
     course: [0.42, 0.05, 4, 'm'],
+    block: [0.975, 0.1, 40, 'm'], // how long a stone is, one with another
     ragged: [0, 0, 1], // how far its top has fallen
     opening: [null], // `[from, to, high]`, metres from its left end
     trimmed: [false], // whether its blocks are cut to the opening's edges, or end where they end as in a wall that was broken through
@@ -55,7 +56,7 @@ export const courseWall = placedPart(
     solid: [true],
   },
   (into, own) => {
-    const { long, high, thick, course, ragged, opening, trimmed, coping, out, vary } = own,
+    const { long, high, thick, course, block, ragged, opening, trimmed, coping, out, vary } = own,
       stone = stoneOf(into, own.stone),
       up = high - coping,
       half = long / 2;
@@ -68,6 +69,7 @@ export const courseWall = placedPart(
         height: up,
         thickness: thick,
         course,
+        block,
         ragged,
         gap: opening,
         trimmed,

@@ -595,6 +595,17 @@ test('a wall in courses stops a visitor beside its opening, and not in it', () =
     if (points[i + 1] < 1.9 && points[i + 1] > 0.05) assert.ok(Math.abs(points[i]) > 0.6, `open at ${points[i]}, ${points[i + 1]}`);
 });
 
+test('a wall in courses has fewer stones the longer they are, and one dark core behind each course', () => {
+  const boxes = told => {
+    const into = houses.site(houses.kitNew(), { seed: 3 });
+    masonry.courseWall(into, { long: 24, high: 1.6, course: 0.8, thick: 0.6, ...told });
+    return into.stone.p.length / 108;
+  };
+  const [usual, long] = [boxes({}), boxes({ block: 3 })];
+  assert.ok(usual > 46 && usual < 58, `a metre each: ${usual}`);
+  assert.ok(long > 16 && long < 22, `three metres each: ${long}`);
+});
+
 test('the blocks beside a trimmed opening end at its edges, and a course lies over it', () => {
   const into = houses.site(houses.kitNew(), { seed: 3 });
   masonry.courseWall(into, { long: 10, high: 3, thick: 0.8, opening: [4, 6, 2.2], trimmed: true });
