@@ -22,6 +22,8 @@ test('a figure on the horizon is as high as it is told, few triangles, and holds
   assert.ok(Math.abs(new Vector3().setFromMatrixPosition(joints.top.at).y - 2.07) < 1e-6);
   const bare = boundsOf(into => distantFigure(into, { high: 2 }));
   assert.ok(Math.abs(bare.box.max.y - 1.99) < 0.02);
+  const dead = boundsOf(into => distantFigure(into, { high: 2, flung: 1 }));
+  assert.ok(dead.box.max.x - dead.box.min.x > 1.3 * (bare.box.max.x - bare.box.min.x), 'its arms and legs are thrown out');
 });
 
 test('a beaten way runs as far as it is told, wanders, and its rags lie along one side', () => {

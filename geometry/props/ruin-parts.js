@@ -26,7 +26,6 @@ import { writeShared } from './shared-corners.js';
 import { timber } from './timber.js';
 
 const LIMESTONE = 0xa99a80,
-  JOINT = 0.02, // metres between two blocks
   EDGE = 0.7; // how far an eased edge looks away from its face
 
 // What a wall takes, which a house shell hands on to its four.
@@ -36,6 +35,9 @@ const MASONRY = {
   fallen: [0.45, 0, 1], // how far it has come down: 0 whole, 1 to its lowest courses
   course: [0.34, 0.03, 5, 'm'],
   block: [0.8, 0.05, 12, 'm'], // how long a block is, about
+  joint: [0.02, 0, 0.5, 'm'], // between two blocks
+  ease: [0.022, 0, 0.5, 'm'], // how much of their edges has worn off
+  proud: [0.02, 0, 1, 'm'], // how much farther out one block may stand than the next
   stone: [LIMESTONE], // a colour, or a list of them
   mottled: [0.09, 0, 0.5],
   charred: [0, 0, 1], // how black the fire left it
@@ -81,20 +83,45 @@ function face(sheet, [x0, x1, y0, y1], out, ease, tone, spot, way, sharp) {
 }
 
 /**
- * A wall of blocks along x, broken down. No block hangs over a gap: each lies on others, or is the lintel of an opening. Joints: `ends`,
+ * A wall of blocks along x, broken down as far as it is told, or at its ends alone. No block hangs over a gap: each lies on others, or is the lintel of an opening. Joints: `ends`,
  * two; `foot`, the ground before it and behind it; `solids`, the stretches of it that stand, each with how high.
  */
 export const brokenWall = definePart(
   'brokenWall',
-  { long: [6, 0.3, 400, 'm'], openings: [[]], ...MASONRY }, // openings: `[from, to, sill, top]` each, metres from its left end and from the ground
+  {
+    long: [6, 0.3, 400, 'm'],
+    openings: [[]], // `[from, to, sill, top]` each, metres from its left end and from the ground
+    torn: [[0, 0]], // metres over which its left and its right end have broken down in steps, from its whole height to its footing: a breach
+    ...MASONRY,
+  },
   (into, own) => {
-    const { long, openings, high, thick, fallen, course, block, mottled, charred, damp, dampTo, founded, litter, stuff, detail, seed } =
-        own,
+    const {
+        long,
+        openings,
+        torn,
+        joint,
+        proud,
+        high,
+        thick,
+        fallen,
+        course,
+        block,
+        mottled,
+        charred,
+        damp,
+        dampTo,
+        founded,
+        litter,
+        stuff,
+        detail,
+        seed,
+      } = own,
       chance = mulberry32(seed),
       tones = [own.stone].flat(),
       coarse = [1, 1.5, 3][detail], // from afar, fewer and larger blocks
       [step, reach] = [course * coarse, block * coarse],
-      stands = crest(chance, fallen),
+      whole = crest(chance, fallen),
+      stands = share => whole(share) * Math.min(...torn.map((far, i) => (far ? clamp((Math.abs(i - share) * long) / far, 0, 1) : 1))),
       half = long / 2,
       sheet = { corners: [], triangles: [] },
       cores = [],
@@ -104,11 +131,13 @@ export const brokenWall = definePart(
         const soot = charred * (0.45 + 0.55 * chance()) * sstep(-0.3, 0.6, low / high + chance() * 0.4),
           bright = (0.93 + 0.12 * chance()) * (1 - damp * sstep(dampTo, -0.1, low)) * (1 - 0.88 * soot),
           tone = C(tones.length > 1 ? pickR(chance, tones) : tones[0], mottled, chance).map(value => value * bright),
-          loose = bareTop && chance() < 0.35 ? 0.12 : 0, // lying askew on the broken edge
-          [front, back] = [0, 1].map(() => thick / 2 - 0.02 * chance() * Math.min(1, course * 3) + loose * thick * (chance() - 0.5)),
+          loose = bareTop && chance() < 0.35 && (fallen > 0 || top < rows.at(-1).top) ? 0.12 : 0, // lying askew on the broken edge
+          [front, back] = [0, 1].map(
+            () => thick / 2 - proud * chance() * Math.min(1, course * 3) + loose * Math.min(thick, 4) * (chance() - 0.5),
+          ),
           skew = loose * (chance() - 0.5) * 0.6,
-          ease = Math.min(0.022, step * 0.12),
-          box = [from + JOINT / 2 - half, to - JOINT / 2 - half, low + JOINT / 2, top - JOINT / 2],
+          ease = Math.min(own.ease, step * 0.12),
+          box = [from + joint / 2 - half, to - joint / 2 - half, low + joint / 2, top - joint / 2],
           middle = (box[0] + box[1]) / 2,
           swing = (x, z) => [x, z + (x - middle) * skew];
         face(sheet, box, front, ease, tone, (x, y, z) => { const [a, b] = swing(x, z); return [a, y, b]; }, (x, y, z) => [x, y, z], detail > 0); // prettier-ignore
@@ -243,16 +272,17 @@ export const houseShell = definePart(
     deep: [5.5, 0.5, 200, 'm'],
     door: [1.2, 0, 20, 'm'], // how wide, 0 for none
     doorHigh: [2.1, 0.2, 20, 'm'],
+    doorAside: [null, -100, 100, 'm'], // how far to the right of the middle; by chance if not said
     windows: [2, 0, 40], // in each storey, in its side walls and at the back; at the front too, where it has no door
     storeys: [1, 1, 40], // rows of them over each other
     gloom: [0, 0, 1], // how much of its height is dark inside, so that its windows are black holes from afar: for one nobody walks into
     ...MASONRY,
   },
   (into, own) => {
-    const { wide, deep, door, doorHigh, windows, storeys, gloom, high, thick, block, stone, stuff, seed, detail } = own,
+    const { wide, deep, door, doorHigh, doorAside, windows, storeys, gloom, high, thick, block, stone, stuff, seed, detail } = own,
       tall = high / storeys,
       chance = mulberry32(seed),
-      aside = (chance() - 0.5) * Math.max(0, wide - door - 2) * 0.6,
+      aside = doorAside ?? (chance() - 0.5) * Math.max(0, wide - door - 2) * 0.6,
       frame = own.at ?? new THREE.Matrix4(),
       words = Object.fromEntries(Object.keys(MASONRY).map(word => [word, own[word]])),
       solids = [];

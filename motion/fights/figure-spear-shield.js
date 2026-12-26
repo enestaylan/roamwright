@@ -26,6 +26,10 @@ const SPEAR_GUARD = [0.1, -0.4, -0.75, -0.2, -0.3, 0.06, -0.06, 0, -0.4, -0.25, 
   SPEAR_ACROSS = -0.45, // how far a guard turns the shaft in the fist across the body, toward the left shoulder
   UPRIGHT = -Math.PI / 2; // the pitch of a shaft held upright
 
+// How far one fights, 0 to 1: wholly in a guard, a strike or a blow of a fight. Who only shies from a blow beside them (blow.shy) brings the arms
+// up and lets them down by the weight of the start itself: held up to its last frame, they would drop from rest in one.
+const fighting = (a, blow) => (a.pose === 'guard' || a.pose === 'strike' ? 1 : !blow ? 0 : blow.shy ? blow.w : 1);
+
 /**
  * ── The spear: carried upright, fought with in both hands ── A spear stands upright in the hand at rest; in a fight (a guard, a
  * strike, a blow) it comes down level into both hands, the point at the foe, and a blow's row (blow.wrist, blow.across) aims the
@@ -38,8 +42,7 @@ const SPEAR_GUARD = [0.1, -0.4, -0.75, -0.2, -0.3, 0.06, -0.06, 0, -0.4, -0.25, 
  */
 function spearHeld(a, work, trunk) {
   const blow = work.blow,
-    fighting = a.pose === 'guard' || a.pose === 'strike' || !!blow,
-    k = (a.couch += ((fighting ? 1 : 0) - a.couch) * work.easeK),
+    k = (a.couch += (fighting(a, blow) - a.couch) * work.easeK),
     guard = k * (blow ? 1 - blow.w : 1); // the guard, where no blow shapes the arms
   if (guard > FELT) {
     work.armR = lerp(work.armR, SPEAR_GUARD[0], guard);
@@ -78,8 +81,7 @@ const SHIELD_GUARD = [-0.6, -0.25, -0.9],
  */
 function shieldArm(a, work) {
   const blow = work.blow,
-    fighting = a.pose === 'guard' || a.pose === 'strike' || !!blow,
-    k = (a.shieldUp += ((fighting ? 1 : 0) - a.shieldUp) * work.easeK),
+    k = (a.shieldUp += (fighting(a, blow) - a.shieldUp) * work.easeK),
     hold = k * (blow && blow.cover < 0 ? 1 - blow.w : 1),
     up = blow && blow.cover > 0 ? blow.w : 0;
   if (hold > FELT) {

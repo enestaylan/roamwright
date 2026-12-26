@@ -1,6 +1,7 @@
 // A chamber in living rock: closed but for its ways, its rock turned to whoever stands in it, and its walls told as what stops one.
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { BufferAttribute, BufferGeometry, DoubleSide, Mesh, MeshBasicMaterial, Raycaster, Vector3 } from 'three';
 import { GeometryBuilder } from '../index.js';
 import { rockChamber } from '../geometry/land/rock-chamber.js';
 
@@ -49,4 +50,36 @@ test('its walls stop a visitor and its ways do not; a sill leaves rock under a w
   }).list;
   assert.ok(over.some(({ at }) => at[0] > -0.6 && Math.abs(at[2]) < 1.5 && at[1] < 3));
   assert.ok(!over.some(({ at }) => at[0] > -0.6 && Math.abs(at[2]) < 1.5 && at[1] > 3.2 && at[1] < 5.9));
+});
+
+test('its floor goes on under its walls as far as it is told', () => {
+  const reach = told =>
+    Math.min(
+      ...faces({ ...HALL, ...told })
+        .list.filter(({ at, faces: normal }) => normal[1] > 0.9 && at[1] < 3.1)
+        .map(({ at }) => at[0]),
+    );
+  assert.ok(reach({}) > -20 && reach({ under: 1.5 }) < -20.5);
+});
+
+test('its second skin faces the chamber farther out than its walls, and leaves its ways open', () => {
+  const plain = faces(HALL).list.length,
+    { list } = faces({ ...HALL, skin: 0.6 }),
+    skin = list.slice(plain),
+    middle = [-10, 5.5, 0];
+  assert.ok(skin.length > 0);
+  for (const { at, faces: normal } of skin)
+    assert.ok(
+      at.reduce((sum, part, axis) => sum + (middle[axis] - part) * normal[axis], 0) > 0,
+      `the skin at ${at.map(part => part.toFixed(1))} looks out`,
+    );
+  // from the middle of the way no sheet stands before the visitor; beside it and over it one does
+  const rock = new GeometryBuilder();
+  rockChamber(rock, { ...HALL, skin: 0.6 });
+  const { position } = rock.parts(false),
+    shape = new BufferGeometry().setAttribute('position', new BufferAttribute(new Float32Array(position.slice(plain * 9)), 3)),
+    mesh = new Mesh(shape, new MeshBasicMaterial({ side: DoubleSide })),
+    meets = (y, z) => new Raycaster(new Vector3(-1, y, z), new Vector3(1, 0, 0)).intersectObject(mesh).length;
+  assert.equal(meets(4.5, 0.3), 0);
+  assert.ok(meets(7, 0.3) > 0 && meets(4.5, 3.1) > 0);
 });

@@ -59,7 +59,7 @@ test('it asks for this engine, and its page finds the packages', () => {
     { imports } = JSON.parse(read('index.html').match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]);
   assert.equal(name, 'my-valley');
   assert.deepEqual(dependencies, { roamwright: `^${own.version}`, three: own.peerDependencies.three });
-  assert.deepEqual(devDependencies, { esbuild: own.devDependencies.esbuild });
+  assert.equal(devDependencies, undefined); // what `build` makes the page with comes with the engine
   mkdirSync(join(folder, 'node_modules'));
   symlinkSync(engine, join(folder, 'node_modules/roamwright'));
   symlinkSync(join(engine, 'node_modules/three'), join(folder, 'node_modules/three'));

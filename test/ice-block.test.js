@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { buildSnowDrift, iceBody } from '../geometry/land/ice-block.js';
+import { buildSnowDrift, iceBody } from '../geometry/stones/ice-block.js';
 import { buildIceBlock, buildIceFoot } from '../geometry/land/ice-shards.js';
 import { mulberry32 } from '../math/numbers/random.js';
 

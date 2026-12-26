@@ -38,7 +38,7 @@ export const WORLD_FILES = Object.freeze(['index.html', 'place.js', 'world.js'])
 export function layWorld(folder) {
   if (!folder || folder.startsWith('-')) throw new Error(`roamwright new: name the folder to make: ${USE}`);
   if (existsSync(folder) && readdirSync(folder).length) throw new Error(`roamwright new: ${folder} is not empty: name a new folder`);
-  const { version, peerDependencies, devDependencies } = JSON.parse(read('package.json')),
+  const { version, peerDependencies } = JSON.parse(read('package.json')),
     files = {
       ...Object.fromEntries(WORLD_FILES.map(name => [name, read(SOURCE + name)])),
       'package.json': `${JSON.stringify(
@@ -48,7 +48,6 @@ export function layWorld(folder) {
           type: 'module',
           scripts: { start: 'roamwright serve', check: 'roamwright check', build: 'roamwright build' },
           dependencies: { roamwright: `^${version}`, ...peerDependencies },
-          devDependencies: { esbuild: devDependencies.esbuild }, // what `build` makes the page with
         },
         null,
         2,
