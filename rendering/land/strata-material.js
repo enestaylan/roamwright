@@ -1,5 +1,16 @@
 /**
  * The look of bedded rock: beds of different stone, dust, crust, lichen and snow.
+ *
+ * ```js
+ * const palette = {
+ *     ...{ dark: [0.12, 0.08, 0.06], light: [0.42, 0.32, 0.22], iron: [0.3, 0.12, 0.06], shale: [0.1, 0.09, 0.09] },
+ *     ...{ dust: [0.45, 0.36, 0.25], lichen: [0.2, 0.2, 0.12], crust: [0.5, 0.45, 0.38], snow: [0.85, 0.88, 0.92] },
+ *   },
+ *   { material, depth } = createStrataMaterial({ texture: rock, palette });
+ * ```
+ *
+ * @level matter
+ * @need a cliff of bedded rock, with dust, lichen and snow on it
  * @module
  */
 

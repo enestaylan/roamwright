@@ -1,6 +1,13 @@
 /**
  * Create the Three.js renderer, scenes and camera used by a Roamwright world, and define
  * the default Three.js visibility layer numbers shared across rendering passes.
+ *
+ * ```js
+ * const { renderer, scene, camera } = createRenderContext(document.querySelector('canvas'));
+ * ```
+ *
+ * @level part
+ * @need a renderer, a scene and a camera to begin a world with
  * @module
  */
 

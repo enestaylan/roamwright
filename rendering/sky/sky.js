@@ -2,6 +2,14 @@
  * Render the sky and its depth mask from a cloud field and a cloud dome, sharing the coherent
  * atmosphere function with height haze, painting parallax far-ridge silhouettes with pooled foot
  * mist on open horizons, and drawing a lens-like Gaussian sun core with two atmospheric halos.
+ *
+ * ```js
+ * const field = createCloudField(),
+ *   sky = createSky({ field, dome: createCloudDome({ renderer, field }) });
+ * ```
+ *
+ * @level world
+ * @need a sky with clouds, a sun and far ridges
  * @module
  */
 

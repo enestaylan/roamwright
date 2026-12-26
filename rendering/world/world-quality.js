@@ -13,6 +13,7 @@
  * @need quality for phone and desk that fits itself to the device
  * @module
  */
+import { sizeShadowMap } from '../picture/picture-quality.js';
 import { createDeviceQuality, resolveDevicePresets } from '../../runtime/device/device-quality.js';
 import { readDevice } from '../../runtime/device/device.js';
 import { createGpuTiming } from '../../runtime/frames/gpu-timing.js';
@@ -234,12 +235,7 @@ export function createWorldQuality({
   function apply(to) {
     const preset = (state.quality = presetOf(to)),
       now = (drawn = figuresOf(to));
-    sun.castShadow = now.shadow > 0;
-    if (now.shadow && sun.shadow.mapSize.x !== now.shadow) {
-      sun.shadow.mapSize.set(now.shadow, now.shadow);
-      sun.shadow.map?.dispose();
-      sun.shadow.map = null;
-    }
+    sizeShadowMap(sun, now.shadow);
     shadowCfg.range = now.range;
     shadowCfg.every = now.every ?? 1;
     shadowCfg.nightEvery = now.nightEvery ?? shadowCfg.every;

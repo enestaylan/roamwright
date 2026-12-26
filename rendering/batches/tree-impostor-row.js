@@ -1,5 +1,13 @@
 /**
  * Rasterize one real tree prototype into an impostor-atlas row, with no renderer or shader state.
+ *
+ * ```js
+ * const oak = { geometry: tree, silhouette: 'round', crownColor: [0.1, 0.16, 0.05], trunkColor: [0.14, 0.1, 0.07] },
+ *   { rgba, species } = bakeTreeImpostorRow(oak, { headings: 8, tileSize: 64 }); // on a worker
+ * ```
+ *
+ * @level part
+ * @need a wood seen from afar, each tree one picture of itself
  * @module
  */
 

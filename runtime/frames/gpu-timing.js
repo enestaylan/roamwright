@@ -1,5 +1,13 @@
 /**
  * Per-renderer WebGL2 fence and timer queries for measuring frame cost.
+ *
+ * ```js
+ * const { cardDone } = createGpuTiming(renderer);
+ * await cardDone();
+ * ```
+ *
+ * @level matter
+ * @need how long the graphics card works on a frame
  * @module
  */
 

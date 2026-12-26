@@ -1,5 +1,19 @@
 /**
  * Keeps the ground along a line (a river's banks) in a fine mesh further from the eye than the open country round it.
+ *
+ * ```js
+ * const held = heldAlong(
+ *   [
+ *     [0, 0],
+ *     [400, 60],
+ *     [900, 40],
+ *   ],
+ *   { reach: 40 },
+ * ); // `held` of `terrainChunks`
+ * ```
+ *
+ * @level part
+ * @need a river's banks kept fine from further off than the open country
  * @module
  */
 

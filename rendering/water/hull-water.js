@@ -8,6 +8,13 @@
  * Nothing is registered: a hull is any object with `userData.afloat = { outline }` (`hullOutline`), her frame's height 0 at her
  * waterline and her bow to -z, or an instanced mesh of such hulls, as a ship kit's ships and a moored fleet's are. One drawn up on
  * a beach, or standing on nothing but land, has no sheet at her waterline and gets none.
+ *
+ * ```js
+ * const collars = createHullWater({ scene, camera, elapsed: () => performance.now() / 1000 });
+ * ```
+ *
+ * @level part
+ * @need a ship that lies in the water, not on the picture of it
  * @module
  */
 import * as THREE from 'three';

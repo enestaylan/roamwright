@@ -1,5 +1,12 @@
 /**
  * One burst of particles for each blow, step, splash and spell: what is thrown, how fast, and in which colour.
+ *
+ * ```js
+ * const burst = createParticleBursts({ spawn, put, pools, groundColor: () => [0.3, 0.25, 0.2] });
+ * ```
+ *
+ * @level part
+ * @need blood, dust, sparks and splashes thrown out at one moment
  * @module
  */
 

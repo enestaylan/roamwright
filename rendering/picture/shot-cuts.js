@@ -1,6 +1,13 @@
 /**
  * Tells the frame on which the picture jumps to another view, for everything that follows the camera slowly and must not lag behind a
  * cut.
+ *
+ * ```js
+ * const cuts = createShotCuts({ camera });
+ * ```
+ *
+ * @level part
+ * @need the frame on which a film cuts, so that nothing drags behind it
  * @module
  */
 

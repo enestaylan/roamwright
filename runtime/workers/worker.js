@@ -1,5 +1,12 @@
 /**
  * Handle named jobs on the worker side of the Roamwright pool protocol.
+ *
+ * ```js
+ * attachWorker({ port: self, jobs: { double: ({ value }) => value * 2 } });
+ * ```
+ *
+ * @level matter
+ * @need a worker that does named jobs for the page
  * @module
  */
 import { atOnce, isWork } from '../frames/in-steps.js';
