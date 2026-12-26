@@ -6,7 +6,7 @@
  */
 
 import * as THREE from 'three';
-import { BONE, LEGS, MANE_BONES } from '../../motion/animals/quadruped.js';
+import { BONE, LEGS, MANE_BONES } from '../../motion/animals/quadruped-rig.js';
 import { NO_ANIMAL_OPTIONS, animalNoise } from './animal-options.js';
 import { GB } from '../builder/builder.js';
 import { cattlePlan } from './cattle-anatomy.js';
@@ -140,7 +140,7 @@ function* cattleSkinsWork(build = 'cow', detail = [2, 0], options = NO_ANIMAL_OP
 }
 
 /**
- * The bones' joints and the feet of a build, in metres, as `makeRig` (motion/animals/quadruped.js) takes them, and where the end of its muzzle
+ * The bones' joints and the feet of a build, in metres, as `makeRig` (motion/animals/quadruped-rig.js) takes them, and where the end of its muzzle
  * is; `lids`, what its eyes are set by (`setEyes`, motion/animals/creature-eyes.js).
  *
  * @param {object} build The animal's build.

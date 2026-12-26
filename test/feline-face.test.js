@@ -8,7 +8,7 @@ import { PUPIL_TAG } from '../geometry/bodies/eye-tags.js';
 import { HAIR_NEAR } from '../geometry/people/hair-tags.js';
 import { caninePose } from '../motion/animals/animal-canine-bearing.js';
 import { blinkAt } from '../motion/animals/creature-eyes.js';
-import { BONE } from '../motion/animals/quadruped.js';
+import { BONE } from '../motion/animals/quadruped-rig.js';
 import { breadthAt, headOf, outlineOf } from './head-measures.js';
 
 // A cat, a black leopard and a tiger; each with what is known of its kind: how wide the open eye is and how far the two stand apart, how far the nose is

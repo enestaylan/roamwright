@@ -13,7 +13,7 @@ import { putParts } from './person-parts.js';
 import { HAIR_TODAY } from './hair-today.js';
 import { overCloth } from './hair-over-cloth.js';
 import { pressedBy, underCloth } from './headwear-today.js';
-import { GREY_HAIR, peoplesOf, wardrobeOf } from './looks-today.js';
+import { GREY_HAIR, peoplesOf, wardrobeOf } from './peoples-today.js';
 import { HEAD } from '../bodies/figure-bones.js';
 import { THING_GRIPS } from '../../motion/crowds/held-things.js';
 import { todaysGarments } from './wardrobe-today.js';
@@ -115,7 +115,7 @@ const PARTS = 4;
  *
  * @param {object} [options]
  * @param {readonly import('./looks-today.js').TodayLook[]} [options.looks] Who they are, with how often each is met (`weight`):
- *   `wardrobeOf` (looks-today.js) chooses them for a city.
+ *   `wardrobeOf` (peoples-today.js) chooses them for a city.
  * @param {string} [options.city] Whose skins and hair they have (`peoplesOf`).
  * @param {import('../../runtime/kinds/kinds.js').KindList} [options.kinds] The world's own list of kinds, where a page has more than one world.
  * @returns {{ looks: Array<[string, object]>, byRole: Object<string, string[]>, pickSkinHair: Function,

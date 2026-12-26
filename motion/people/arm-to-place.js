@@ -5,7 +5,7 @@
  * @module
  */
 import { clamp } from '../../math/numbers/scalar.js';
-import { cross, unit } from '../../math/numbers/vectors.js';
+import { cross, unit, joinedTurns } from '../../math/numbers/vectors.js';
 import { FOREARM, SHOULDERS, UPPER_ARM } from '../../geometry/bodies/figure-bones.js';
 import { gripMiddle, sidesOf } from './hand-grasp.js';
 
@@ -68,7 +68,6 @@ function turn([x, y, z]) {
     [sy, -sx * cy, cx * cy],
   ];
 }
-const times = (a, b) => b.map(col => [0, 1, 2].map(k => a[0][k] * col[0] + a[1][k] * col[1] + a[2][k] * col[2]));
 
 /**
  * Where a row of angles brings a hand.
@@ -82,8 +81,8 @@ const times = (a, b) => b.map(col => [0, 1, 2].map(k => a[0][k] * col[0] + a[1][
  */
 export function handOf([armX, armY, armZ, bend, wristX, twist = 0, palm = 0], side, breadth, grip = gripOf()) {
   const upper = turn([armX, side * armY, side * armZ]),
-    lower = times(upper, turn([bend, side * twist, 0])),
-    hand = times(lower, turn([wristX, side * palm, 0])),
+    lower = joinedTurns(upper, turn([bend, side * twist, 0])),
+    hand = joinedTurns(lower, turn([wristX, side * palm, 0])),
     base = [side * breadth, SHOULDERS, 0];
   return {
     at: base.map((v, k) => v - UPPER_ARM * upper[1][k] - FOREARM * lower[1][k] - side * grip.in * hand[0][k] - grip.down * hand[1][k]),

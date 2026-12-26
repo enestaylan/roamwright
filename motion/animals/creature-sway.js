@@ -8,7 +8,7 @@
 
 import { clamp } from '../../math/numbers/scalar.js';
 import { windedBy } from './hoofed-ease.js';
-import { BONE, MANE_BONES, rememberBoneRest } from './quadruped.js';
+import { BONE, MANE_BONES, rememberBoneRest } from './quadruped-rig.js';
 
 const HUNG = MANE_BONES + 1, // the mane's bones and the forelock's
   STIFF = 46, // a lock's spring, per second squared,

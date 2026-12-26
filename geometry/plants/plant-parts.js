@@ -17,7 +17,7 @@
 import * as THREE from 'three';
 import { dim } from '../../math/numbers/color.js';
 import { mulberry32 } from '../../math/numbers/random.js';
-import { clamp, lerp } from '../../math/numbers/scalar.js';
+import { clamp, lerp, TAU } from '../../math/numbers/scalar.js';
 import { cross, moved, unit } from '../../math/numbers/vectors.js';
 
 /** The part numbers from this one on are the stalks of a tuft, of which a place shows only a share (`aGrow.y`). */
@@ -454,4 +454,17 @@ export function broadened(geometry, { coloured = false } = {}) {
   for (const name of Object.keys(made.attributes)) if (name !== 'position' && name !== 'normal') made.deleteAttribute(name);
   if (coloured) made.setAttribute('color', new THREE.BufferAttribute(lit, 3));
   return made;
+}
+
+/**
+ * A place within a tuft, where one of its stalks stands.
+ *
+ * @param {() => number} rng Draws from 0 to 1.
+ * @param {number} spread Metres from its middle.
+ * @returns {number[]} `[x, 0, z]` from there.
+ */
+export function stalkFoot(rng, spread) {
+  const angle = rng() * TAU,
+    reach = Math.sqrt(rng()) * spread;
+  return [Math.cos(angle) * reach, 0, Math.sin(angle) * reach];
 }

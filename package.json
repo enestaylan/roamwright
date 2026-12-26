@@ -1,6 +1,6 @@
 {
   "name": "roamwright",
-  "version": "9.1.0",
+  "version": "10.1.0",
   "description": "A generic procedural worldbuilding engine for Three.js, which perfects the capabilities required to create a world: land and water, towns, people and animals, weather, sound and a visitor who walks and flies.",
   "keywords": [
     "threejs",
@@ -85,6 +85,8 @@
     "scripts/layers.mjs",
     "scripts/levels.mjs",
     "scripts/moved-modules.txt",
+    "scripts/moved-names.mjs",
+    "scripts/moved-names.txt",
     "scripts/moved-paths.mjs",
     "scripts/readable.mjs",
     "scripts/readable-rules.mjs",

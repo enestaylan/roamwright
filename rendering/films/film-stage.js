@@ -20,7 +20,8 @@
  * @module
  */
 import * as THREE from 'three';
-import { GeometryBuilder, geometryOf } from '../../geometry/builder/builder.js';
+import { GeometryBuilder } from '../../geometry/builder/builder.js';
+import { geometryOf } from '../../geometry/meshes/geometry-view.js';
 import { familyFor } from '../../geometry/animals/creature-names.js';
 import { riderHorseWork } from '../../geometry/animals/animal-horse-body.js';
 import { holdOf } from '../../geometry/props/hold-of.js';

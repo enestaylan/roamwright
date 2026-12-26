@@ -3,7 +3,8 @@ import test from 'node:test';
 import * as THREE from 'three';
 import { createHandOver } from '../runtime/workers/hand-over.js';
 import { mockRenderer } from './mock-renderer.js';
-import { collectSubtreeTextures, createPreShow, geometryByteSize, textureByteSize } from '../rendering/loading/pre-show.js';
+import { collectSubtreeTextures, geometryByteSize, textureByteSize } from '../rendering/loading/pre-show-collect.js';
+import { createPreShow } from '../rendering/loading/pre-show.js';
 
 function makeBoxGeometry(floats = 72) {
   const g = new THREE.BufferGeometry();

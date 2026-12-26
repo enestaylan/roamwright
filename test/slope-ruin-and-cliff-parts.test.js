@@ -16,7 +16,7 @@ import { buildAmphitheatre } from '../geometry/towns/amphitheatre.js';
 import * as arbours from '../geometry/towns/arbour-parts.js';
 import { bridgeDecks, buildBridgeLandings } from '../geometry/towns/bridge-landings.js';
 import * as burned from '../geometry/towns/burned-parts.js';
-import { KIT_KEYS } from '../geometry/towns/house-kit-frame.js';
+import { KIT_KEYS } from '../geometry/builder/house-kit-palette.js';
 import { createHouseKit } from '../geometry/towns/house-kit.js';
 import { stairFlight } from '../geometry/towns/masonry-parts.js';
 import * as slopes from '../geometry/towns/slope-parts.js';

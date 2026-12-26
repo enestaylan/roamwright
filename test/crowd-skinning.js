@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { MIDDLE } from 'roamwright/geometry/people/crowd-own.js';
-import { CROWD_POSE_WIDTH } from 'roamwright/rendering/people/crowd-rig.js';
+import { CROWD_POSE_WIDTH } from 'roamwright/geometry/people/crowd-own.js';
 import {
   applyCrowdSkinning,
   bakeCrowdFrame,

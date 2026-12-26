@@ -4,7 +4,7 @@
  * @module
  */
 
-import { ROOM, SIDE, SURFACE } from '../builder/city-surface.js';
+import { ROOM, SIDE, SURFACE, wearPart } from '../builder/city-surface.js';
 import { LEVEL, addPane } from './city-window.js';
 
 /** The colours of what hangs behind the panes of a lowest storey, linear. */
@@ -14,9 +14,6 @@ export const HALL_SHADES = Object.freeze([
   [0.3, 0.42, 0.46],
   [0.55, 0.5, 0.3],
 ]);
-
-const use = (work, part, wear = work.dress.wear) =>
-  work.walls.use(work.dress[part].surface, work.dress[part].colour, wear, work.dress.seed);
 
 /**
  * Builds a door with its panels, its frame and a light over it, filling a hole down to the ground.
@@ -29,14 +26,14 @@ export function buildDoorLeaf(work, { u0, u1, v0, v1 }, back) {
   const { walls, glass, dress, level } = work,
     light = v1 - 0.5,
     double = u1 - u0 > 1.5;
-  use(work, 'frame');
+  wearPart(work, 'frame');
   walls.slab([u0, u0 + 0.08], [v0, v1], [back - 0.02, back + 0.05], SIDE.front + SIDE.right);
   walls.slab([u1 - 0.08, u1], [v0, v1], [back - 0.02, back + 0.05], SIDE.front + SIDE.left);
   walls.slab([u0, u1], [light, light + 0.08], [back - 0.02, back + 0.05], SIDE.front + SIDE.top + SIDE.bottom);
   walls.slab([u0, u1], [v1 - 0.07, v1], [back - 0.02, back + 0.05], SIDE.front + SIDE.bottom);
   const hall = { kind: ROOM.stair, u: u0, v: v0, width: u1 - u0 + 0.6, height: v1 - v0 + 0.4, seed: dress.seed, colour: HALL_SHADES[0] };
   addPane(glass, [u0 + 0.08, u1 - 0.08], [light + 0.08, v1 - 0.07], back, hall);
-  use(work, 'door', dress.wear * 0.7);
+  wearPart(work, 'door', dress.wear * 0.7);
   walls.panel(u0 + 0.08, v0, u1 - 0.08, light, back);
   if (level !== LEVEL.near) return;
   const leaves = double ? 2 : 1,
@@ -54,7 +51,7 @@ export function buildDoorLeaf(work, { u0, u1, v0, v1 }, back) {
     walls.use(SURFACE.metal, [0.5, 0.42, 0.24], 0.2, dress.seed);
     const knob = leaf ? left + 0.1 : left + wide - 0.12;
     walls.slab([knob - 0.02, knob + 0.02], [v0 + 0.95, v0 + 1.1], [back, back + 0.08], SIDE.noBack);
-    use(work, 'door', dress.wear * 0.7);
+    wearPart(work, 'door', dress.wear * 0.7);
   }
   if (double) walls.slab([(u0 + u1) / 2 - 0.02, (u0 + u1) / 2 + 0.02], [v0, light], [back, back + 0.03], SIDE.noBack);
 }
@@ -69,13 +66,13 @@ export function buildDoorLeaf(work, { u0, u1, v0, v1 }, back) {
 export function buildSteps(work, [u0, u1], high) {
   const { walls, level } = work,
     count = Math.max(1, Math.round(high / 0.17));
-  use(work, 'trim');
+  wearPart(work, 'trim');
   for (let i = 0; i < count; i++) {
     const depth = 0.3 * (count - i);
     walls.slab([u0, u1], [(high * i) / count, (high * (i + 1)) / count], [0, depth], SIDE.noBack);
   }
   if (count < 3 || level === LEVEL.far) return;
-  use(work, 'iron');
+  wearPart(work, 'iron');
   const run = 0.3 * count;
   for (const u of [u0 + 0.06, u1 - 0.06]) {
     walls.bar([u, 0.9, run - 0.12], [u, high + 0.9, 0.12], 0.02);

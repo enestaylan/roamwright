@@ -1,14 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {
-  MARKER_ARRIVAL_DEFAULTS,
-  SET_DOWN_DEFAULTS,
-  arriveFacingMarker,
-  clearEyeFromObstacles,
-  isMarkerFramed,
-  placeSetDown,
-  projectCameraNdc,
-} from '../runtime/visitor/place-set-down.js';
+import { SET_DOWN_DEFAULTS, clearEyeFromObstacles, placeSetDown } from '../runtime/visitor/place-set-down.js';
+import { MARKER_ARRIVAL_DEFAULTS, arriveFacingMarker, isMarkerFramed, projectCameraNdc } from '../runtime/visitor/marker-framing.js';
 
 const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} != ${b}`);
 const from = { x: 0, z: 40, yaw: 0.3 };

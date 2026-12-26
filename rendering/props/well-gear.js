@@ -22,7 +22,7 @@ import { GB, meshOf } from '../../geometry/builder/builder.js';
 import { C } from '../../geometry/builder/primitives.js';
 import { bentRod, turned } from '../../geometry/props/turned.js';
 import { bail, staveBody } from '../../geometry/props/vessel-parts.js';
-import { WELL_ARM, WELL_CRANK, windlass } from '../../motion/crowds/crowd-pose.js';
+import { WELL_ARM, WELL_CRANK, windlass } from '../../motion/walking/body-poses.js';
 
 const HAND = 0.24, // metres of the crank's grip
   SWAY = { pace: 1.7, far: 0.02, turn: 0.4 }, // how the bucket swings and spins on its rope: radians a second, metres, radians a second

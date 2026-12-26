@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { createHouseKit, createUnitShapes } from '../index.js';
-import { EVERY_KIND, KIT_KEYS } from '../geometry/towns/house-kit-frame.js';
+import { EVERY_KIND } from '../geometry/towns/house-kit-frame.js';
+import { KIT_KEYS } from '../geometry/builder/house-kit-palette.js';
 import {
   BOARDS,
   DRESS_FOOT,

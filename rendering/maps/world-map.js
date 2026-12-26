@@ -38,6 +38,7 @@ import { createPlaceList } from './map-list.js';
 import { createMapPanel } from './map-panel.js';
 import { createMapWarmer } from './map-warmer.js';
 import { WORLD_MAP_CSS } from './world-map-style.js';
+import { PLACE_KINDS } from './place-kinds.js';
 
 /** What the map says, each word to be replaced by a world's own. */
 export const WORLD_MAP_WORDS = Object.freeze({
@@ -58,9 +59,6 @@ export const WORLD_MAP_WORDS = Object.freeze({
   here: 'you are here',
   water: 'Water',
 });
-
-/** The kinds a place may be of, with what the card and the list call them. `region` and `district` are written across the ground. */
-export const PLACE_KINDS = Object.freeze({ city: 'Town', landmark: 'Landmark', district: 'Quarter', region: 'Country' });
 
 /** The legend's rows of a land's sheet; a row whose land has nothing of its kind is left out. */
 export const LAND_LEGEND = Object.freeze([
@@ -159,7 +157,7 @@ function layMap(doc, frame, say, { atlas, mini, mount }) {
  *   and square of ground, its water, roads, rivers and houses.
  * @param {object} [options.spaces] The world's `createSpaces`: `land` then needs no height function and no size.
  * @param {{ name: string, x: number, z: number, kind?: string, desc?: string, enter?: boolean, group?: string }[]} [options.places=[]]
- *   `kind` one of {@link PLACE_KINDS}, a landmark unless given; `enter` lights it as a door; `group` its heading in the list.
+ *   `kind` one of {@link rendering/maps/place-kinds!PLACE_KINDS | PLACE_KINDS}, a landmark unless given; `enter` lights it as a door; `group` its heading in the list.
  * @param {object | (() => { x: number, z: number, yaw: number })} [options.visitor] Where the visitor is, or what `createWalkAndFly` gave.
  * @param {(to: { x: number, z: number, name: string, place: object | null }) => void} [options.travel] Takes the visitor there; the visitor's
  *   own `arrive` unless given. Without either, nothing offers a way.

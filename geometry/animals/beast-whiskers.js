@@ -6,7 +6,7 @@
 import { hashNumber } from '../../math/numbers/random.js';
 import { TAU, lerp } from '../../math/numbers/scalar.js';
 import { cross, unit } from '../../math/numbers/vectors.js';
-import { BONE } from '../../motion/animals/quadruped.js';
+import { BONE } from '../../motion/animals/quadruped-rig.js';
 import { reachSkin } from './creature-drape.js';
 
 /** The tag of a stiff hair, a whisker or a lash: it takes the light as hair does and has none of a coat's strands. */

@@ -7,7 +7,7 @@
  */
 
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
-import { BONE, QUADRUPED_BONES, LEGS } from '../../motion/animals/quadruped.js';
+import { BONE, QUADRUPED_BONES, LEGS } from '../../motion/animals/quadruped-rig.js';
 import { cattleHeadFrame, cattleLandmarks, tailLine } from './cattle-landmarks.js';
 import { foreLeg, hindLeg } from './cattle-limbs.js';
 import { headMarks } from './cattle-head-marks.js';

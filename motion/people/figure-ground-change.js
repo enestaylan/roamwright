@@ -9,7 +9,8 @@ import { sstep } from '../../math/numbers/scalar.js';
 import { FALLING_BONES, KeptPose, canFall, readHinges, readPoints, writeBones } from './figure-fall-bones.js';
 import { CHEST_AT, HIPS } from '../../geometry/bodies/figure-bones.js';
 import { FIGURE_POSES, LEGS_FREE, POSE_LIE } from '../bodies/figure-pose-table.js';
-import { JOINT, JOINTS, trunkAxes } from './body-joints.js';
+import { trunkAxes } from './body-joints.js';
+import { JOINT, JOINTS } from './body-segments.js';
 import { GroundChange } from './ground-change.js';
 import { GROUND_WAYS } from './ground-ways.js';
 

@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { intersectsSphere } from './cell-lod-frustum.js';
 import { RENDER_LAYERS } from '../gpu/context.js';
-import { growMirrorBounds, resetMirrorBounds } from '../mirrors/mirror-bounds.js';
+import { growMirrorBounds } from '../mirrors/mirror-bounds.js';
 import { shadowDepthFor } from '../materials/shadow-depth.js';
 
 const SHADE_FALL = 30, // metres below a cell's foot its shade may still fall, on falling ground
@@ -154,7 +154,6 @@ export function commitMirrorBounds(mesh) {
  * @param {number} r - Its radius, metres.
  */
 export const growBounds = (mesh, x, y, z, r) => growMirrorBounds(mesh, x, y - r, z, r, r * 2);
-export { resetMirrorBounds };
 
 /**
  * How far from the eye a model is drawn on its lighter wood.

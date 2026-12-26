@@ -6,10 +6,10 @@
  * @module
  */
 
-import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
+import { lerp } from '../../math/numbers/scalar.js';
 import { mixed, unit } from '../../math/numbers/vectors.js';
-import { HideBuilder } from './hide-builder.js';
-import { blend, mottle, shade } from './hide-colours.js';
+
+import { shade } from './hide-colours.js';
 import { HIDE, PUPIL } from './hide-tags.js';
 
 /**
@@ -287,5 +287,3 @@ export function pelt(builder, at, r, { count, length, color, bone = 0, limb = 0,
     );
   }
 }
-
-export { HIDE, HideBuilder, PUPIL, blend, clamp, lerp, mottle, shade, sstep };

@@ -4,8 +4,8 @@
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';
-import { mix } from './beast-coat.js';
 import { ursineHead } from './ursine-head.js';
+import { mixInto } from '../../math/numbers/vectors.js';
 
 const EYE = ursineHead().eye,
   BROW = { along: 0.44, up: 0.2 },
@@ -24,16 +24,16 @@ const EYE = ursineHead().eye,
 function ursineMarks(col, { y, z, face, across, up, along, fbm }, { body, dark, pale, seed }, p) {
   if (!face) {
     const frost = p.agouti * sstep(0.7, 0.95, y) * sstep(0.45, 0.7, fbm(z * 7, y * 7, 2, seed)); // tips bleached by the sun
-    mix(col, pale, 0.35 * frost);
+    mixInto(col, pale, 0.35 * frost);
     return;
   }
   const muzzle = sstep(0.54, 0.7, along + 0.25 * (0.1 - up)),
     to = p.mask < 0 ? [0, 1, 2].map(i => body[i] * 1.35 + [0.1, 0.075, 0.045][i]) : dark;
-  mix(col, to, face * Math.abs(p.mask) * muzzle);
+  mixInto(col, to, face * Math.abs(p.mask) * muzzle);
   // the skin about an eye is dark, and so is the hair before it
   const past = along - EYE.at[2],
     away = Math.hypot(Math.abs(across) - EYE.at[0], up - EYE.at[1], (past > 0 ? 0.6 : 0.9) * past) / EYE.r;
-  mix(col, dark, 0.75 * face * sstep(2.6, 1.1, away));
+  mixInto(col, dark, 0.75 * face * sstep(2.6, 1.1, away));
 }
 
 /**

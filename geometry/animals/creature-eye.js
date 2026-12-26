@@ -9,7 +9,7 @@
  */
 
 import { lerp, sstep, TAU } from '../../math/numbers/scalar.js';
-import { BONE } from '../../motion/animals/quadruped.js';
+import { BONE } from '../../motion/animals/quadruped-rig.js';
 import { reachSkin } from './creature-drape.js';
 import { deepIris, plainIris } from './creature-iris.js';
 
@@ -252,7 +252,7 @@ function lidHinge({ at, r, face, up, side, open: [wide, high, low], tilt = 0, dr
 }
 
 /**
- * Hangs the eyeballs and the upper lids of a beast on their bones (motion/animals/quadruped.js).
+ * Hangs the eyeballs and the upper lids of a beast on their bones (motion/animals/quadruped-rig.js).
  *
  * @param {number[][]} joints Its joints by the numbers of `BONE`, written into: those of a head without such eyes lie on the head's.
  * @param {{ at: number[], lid: object, look?: number[] }[] | null | undefined} eyes The left one and the right one: the ball's middle, `lidHinge`'s hinge and,

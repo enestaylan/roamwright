@@ -4,7 +4,7 @@
  */
 
 import * as THREE from 'three';
-import { geometryView } from '../../geometry/builder/builder.js';
+import { geometryView } from '../../geometry/meshes/geometry-view.js';
 import { TRS } from '../../geometry/builder/primitives.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { createNoise } from '../../math/numbers/noise.js';

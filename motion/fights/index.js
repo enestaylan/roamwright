@@ -20,7 +20,8 @@ export {
 export { createStruckDown, isFalling } from './struck-down.js';
 export { createMeleeDuels } from './melee-duels.js';
 export { createMeleeReactions } from './melee-reactions.js';
-export { createMeleeExchanges, flankOf, sideOn } from './melee-exchange.js';
+export { createMeleeExchanges } from './melee-exchange.js';
+export { flankOf, sideOn } from './melee-flank.js';
 export {
   AT_HORSE_GAP,
   BODY_GAP,

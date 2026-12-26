@@ -6,7 +6,7 @@
  * @module
  */
 
-import { BONE } from '../../motion/animals/quadruped.js';
+import { BONE } from '../../motion/animals/quadruped-rig.js';
 import { EYE, FACE, NOSTRIL, headFrame } from './horse-landmarks.js';
 
 /**

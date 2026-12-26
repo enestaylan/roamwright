@@ -6,7 +6,8 @@ import { createPieceBatch, TIGHT } from '../rendering/batches/piece-batch.js';
 import { bufferOf } from '../rendering/batches/piece-batch-pack.js';
 import { quadIndexFor } from '../rendering/gpu/quad-index.js';
 import { quadIndices } from '../geometry/meshes/quad-parts.js';
-import { GB, geometryOf } from '../geometry/builder/builder.js';
+import { GB } from '../geometry/builder/builder.js';
+import { geometryOf } from '../geometry/meshes/geometry-view.js';
 import { cutBuilderCells } from '../geometry/builder/builder-cells.js';
 
 function createMockGl() {
