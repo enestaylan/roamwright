@@ -6141,6 +6141,20 @@ const pools = { uniforms, emitters, schedule, sites, fx, flush },
 updateEffects(1 / 60);
 ```
 
+## Smoke, sparks or spray that goes on through a film, at many places or along a front that moves, without a loop
+
+`burstSteps` of `runtime/films/burst-steps.js`. The bursts of a film that go on for a while: smoke off a row of fires, spirits that circle somebody, the spray and the silt along a wave that runs over the land. Told once with its beat, its places and what changes on the way, in place of a loop over seconds. Each gives rows of a scene's script (`scene-script.js`), to be put among the others.
+
+```js
+import { burstSteps, frontSteps } from 'roamwright/runtime/films/burst-steps.js';
+
+burstSteps({ kind: 'smoke', from: 4, to: 9, every: 1.5, at: [[0, 2, 0], [6, 2, 1]], count: 10, size: 2 }); // by turns off two fires
+// a wall of water, 12 m high at first and 3 m at last, comes 200 m nearer in ten seconds
+frontSteps({ kind: 'spray', from: 20, to: 30, every: 0.8, marks: [[20, -200], [30, 0]], along: [-40, 0, 40], over: [12, 3], count: 50, size: [6, 3], speed: [12, 7] });
+```
+
+**Gives back:** The steps: `[second, 'burst', kind, where, count, size, speed]`.
+
 ## Snow, grit or spores that drift past the camera
 
 `createSpecks` of `rendering/effects/blown-specks.js`. Specks that hang in air or in water, or are blown through it: snow on the wind, the grit a river carries. They fill a box, as one cloud of points; with `wrap` the cloud can be blown along x without end.
@@ -6883,6 +6897,21 @@ const [still, wheels] = parts; // `wheels.places`, where each is put back
 ```
 
 **Gives back:** What stands still first, then each moving part after the one it stands on, and the ropes last.
+
+## The people and cameras of a film told along a hall, a shore or a street that lies aslant
+
+`turnedMarks` of `runtime/films/turned-marks.js`. The marks of a film played where nothing lies east and west: a temple's axis, a shore, a street. Its people, bursts and cameras are told along that line and across it, and come out as the film's own metres east and south, written to the hundredth.
+
+```js
+import { turnedMarks } from 'roamwright/runtime/films/turned-marks.js';
+
+const hall = turnedMarks({ turn: 0.35 }); // the hall runs so far round from east
+hall.spot(8, 0.4); // where somebody stands, 8 m along it and 0.4 m to its right
+hall.lens(-3, 1.6, 2); // a camera there, 1.6 m over the film's own ground
+hall.over(5, 1.2, 0); // a burst there, 1.2 m over the ground under it
+```
+
+**Gives back:** The marks: on the ground, `[x, z]`; in the air, `[x, height, z]`; and so high over the ground of that place, `[x, ['ground', height], z]`.
 
 ## The plain past a land's border, or a face, a wall or a ditch of a land's own earth, as a mesh
 

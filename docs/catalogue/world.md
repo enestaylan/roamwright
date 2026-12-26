@@ -725,6 +725,23 @@ life.update(dt, seconds, false); // each frame, after the traffic's; false by da
 
 **Gives back:** `walkers.on` tells the traffic who is on a crossing. `update`, once a frame after the traffic's, moves and draws them, and is true once every one of their bodies is made and the card is ready for their heads and their dogs. **Shown by:** [modern-town-people.js](../../examples/modern-town-people.js).
 
+## The people of one place in the cast, what they share told once, and a list of them for the page of who is who
+
+`personOf` of `runtime/films/cast-rows.js`. The entries of a cast that share what they are: the people of one city, one company, one book. What they share is told once, and each has its own name, part and look; and a list of them for a page of who is who, with what the cast already tells of each.
+
+```js
+import { castGroup, personOf } from 'roamwright/runtime/films/cast-rows.js';
+
+const villager = personOf({ race: 'Human', faction: 'village' }),
+  cast = {
+    ann: villager('Ann', 'The miller', 'She runs the mill by the ford.', { garb: 'tunic' }),
+    bob: villager('Bob', 'A pedlar', 'He comes by in spring.', { garb: 'coat' }, { faction: 'road' }),
+  };
+castGroup({ title: 'The ford', cast, who: ['ann', ['bob', 'Bob, in his winter coat']] });
+```
+
+**Gives back:** An entry: what somebody is called, what they are in a line, what is told of them, how they look, and what of the shared is different.
+
 ## The picture's passes, fetched beside the page and not before it
 
 `loadPostAddons` of `rendering/picture/post-addons.js`. The add-on of three.js that draws a picture's passes one after another, fetched while the visitor still chooses. A world whose add-on does not come is drawn without its glow, and not left standing.
