@@ -2,6 +2,23 @@
  * A river's line carried on past the ground it was drawn for. A land draws a river to its edge; the country past that edge goes on
  * (`land-edge.js`), and so does the river: upstream to a source in rising ground, downstream to the sea or out of sight, in bends
  * as wide as its water makes them, its level following the ground.
+ *
+ * ```js
+ * const river = {
+ *     id: 'beck',
+ *     width: 12,
+ *     pts: [
+ *       [0, 0],
+ *       [300, 40],
+ *     ],
+ *     level: [40, 30],
+ *   },
+ *   mouth = { metres: 900, toward: [1, 0] },
+ *   long = runRiverOn(river, { mouth, ground: () => 20, sea: 0, vnoise: createNoise(7).vnoise });
+ * ```
+ *
+ * @level part
+ * @need a river that goes on past the edge of the ground it was drawn for
  * @module
  */
 

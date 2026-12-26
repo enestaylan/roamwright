@@ -61,7 +61,7 @@ test('its water never climbs, its marks keep to its length and what was drawn ke
   const [from, to] = longer.own,
     channel = river => {
       const waters = createLandWaters({ vnoise, site: {} });
-      waters.layOut({ rivers: [river], lakes: [], sea: 0, fordOf: () => undefined });
+      waters.layOut({ rivers: [river], lakes: [], sea: 0 });
       return waters.channels[0];
     },
     whole = channel(longer),

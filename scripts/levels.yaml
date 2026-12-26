@@ -16,7 +16,6 @@ inside:
   - geometry/plants/plant-tints.js
   - geometry/plants/plant-trees.js
   - geometry/plants/sward.js
-  - geometry/builder/primitives.js
   - geometry/props/furniture-parts.js
   - geometry/props/prop-stone-trees.js
   - geometry/props/props.js
@@ -25,7 +24,6 @@ inside:
   - geometry/towns/bridge-masonry.js
   - geometry/towns/camp-shelters.js
   - geometry/towns/city-skyline.js
-  - geometry/towns/land-town-ground.js
   - geometry/towns/landmark-hall.js
   - geometry/towns/landmark-tower.js
   - geometry/towns/tram-line.js
@@ -36,12 +34,9 @@ inside:
   - motion/towns/street-rounds.js
   - motion/towns/street-traffic.js
   - rendering/animals/creature-herd-cast.js
-  - rendering/batches/piece-batch.js
   - rendering/land/place-ground.js
   - rendering/light/signal-lamps.js
   - rendering/loading/unseen-draws.js
-  - rendering/marks/label-range.js
-  - rendering/marks/waypoint-beacons.js
   - rendering/materials/leaf-card-texture.js
   - rendering/people/tied-rope.js
   - rendering/plants/place-trees.js
@@ -50,7 +45,6 @@ inside:
   - rendering/plants/plant-tuft-patch.js
   - rendering/shadows/shadow-alignment.js
   - rendering/shadows/still-sun-shadow.js
-  - rendering/sky/rain-streaks.js
   - rendering/towns/city-ferry.js
   - rendering/towns/city-glass.js
   - rendering/towns/city-light.js
@@ -69,9 +63,7 @@ inside:
   - rendering/vehicles/street-beams.js
   - rendering/vehicles/street-traffic-view.js
   - rendering/vehicles/vehicle-fleet.js
-  - runtime/frames/frame-budget.js
   - runtime/frames/frame-yield.js
-  - runtime/workers/hand-over.js
   - runtime/workers/worker-imports.js
 past: []
 relayed: []

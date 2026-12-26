@@ -28,3 +28,5 @@ export {
   shadeMesh,
 } from './instance-pack.js';
 export { INDEX_BYTES } from './piece-batch-pack.js';
+export { groundBatches } from './ground-batch.js';
+export { raiseNearAndFar } from './near-and-far.js';

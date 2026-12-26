@@ -14,6 +14,15 @@
  * A material is adopted once (`createLeanLit().adopt`); the switch (`set`) picks the lean or the material's own program for
  * every adopted material and every variant made from one (`material-lod.js` reads a base's patch and key when it compiles),
  * each with a program key of its own. A desk never turns it on, so its programs keep their bytes.
+ *
+ * ```js
+ * const lean = createLeanLit(),
+ *   wall = lean.adopt(new THREE.MeshStandardMaterial());
+ * lean.set(true, [scene]);
+ * ```
+ *
+ * @level matter
+ * @need the same picture lit the short way on a phone
  * @module
  */
 

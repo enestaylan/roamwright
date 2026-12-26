@@ -5,6 +5,13 @@
  * brightness, and a second texel follows it over time; the final pass reads that one (tEye). The eye adapts only round what the hour
  * leads one to expect (ref, from the sun's height), and by a part of the difference, held within a stop or so: night stays night and
  * noon noon, as they were graded; what changes is a dark room, a bright sky.
+ *
+ * ```js
+ * const { adaptEye } = createEyeAdaptation();
+ * ```
+ *
+ * @level part
+ * @need an eye that opens in a dark room and closes in the sun
  * @module
  */
 

@@ -1,5 +1,19 @@
 /**
  * What feet and blows leave on the ground: prints, scorched and bloodied earth, thrown stones, all faded after a while.
+ *
+ * ```js
+ * const marks = createGroundMarks({
+ *   parent: scene,
+ *   ground: () => 0,
+ *   groundColor: () => [0.3, 0.26, 0.2],
+ *   noise: createNoise(7).tfbm,
+ * });
+ * marks.build();
+ * marks.addMark('fire', 0, 0, 0, 2);
+ * ```
+ *
+ * @level part
+ * @need footprints, scorched and bloodied earth
  * @module
  */
 

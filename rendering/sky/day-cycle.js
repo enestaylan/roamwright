@@ -2,6 +2,13 @@
  * Full day/night lighting driver: advances the world clock and lunar age, positions the sun and moon,
  * blends sky, fog, hemisphere, cloud, and ground-lift lighting across hours and weather, updates the
  * sky dome and PMREM environment probe, and tracks a texel-snapped directional shadow frustum.
+ *
+ * ```js
+ * const day = createDayCycle({ scene, camera });
+ * ```
+ *
+ * @level world
+ * @need a day that goes round: sun, moon, haze and shadow
  * @module
  */
 

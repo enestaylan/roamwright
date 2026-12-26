@@ -1,5 +1,12 @@
 /**
  * Makes lamps and fires cheaper to draw by passing over those that are dark, too far or behind the surface.
+ *
+ * ```js
+ * installLocalLightCulling(); // once, before the first material is compiled
+ * ```
+ *
+ * @level matter
+ * @need many lamps in a street, of which each wall is lit only by those that reach it
  * @module
  */
 

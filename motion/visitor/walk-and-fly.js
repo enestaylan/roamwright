@@ -24,18 +24,9 @@
 import { createPlayer } from './player.js';
 import { spaceFlightExtent } from '../solids/spaces.js';
 import { createTouchParts, createWorldControls } from '../../runtime/visitor/world-controls.js';
+import { askBy, createPad } from './walk-keys.js';
 
-const WAYS = {
-  KeyW: [0, 1],
-  ArrowUp: [0, 1],
-  KeyS: [0, -1],
-  ArrowDown: [0, -1],
-  KeyD: [1, 0],
-  ArrowRight: [1, 0],
-  KeyA: [-1, 0],
-  ArrowLeft: [-1, 0],
-};
-const HURRY = 0.92; // how far out the stick is pushed, of all its way, for the fast pace
+const SETS_OFF = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD']);
 const ARRIVAL = Object.freeze({
   stand: 20, // metres short of a place, and as many more as it is high
   above: 9, // the eye over the place's foot at the least; half as high as a place that is taller
@@ -100,7 +91,7 @@ export function createWalkAndFly({
   const doc = host.document;
   const { player, input, update, applyCamera, look, liftOff } = createPlayer(spaces, { ...VISITOR_PACE, ...pace });
   const keys = new Set();
-  const pad = { x: 0, y: 0, x0: 0, y0: 0, lx: 0, ly: 0, up: 0, joyId: -1, lookId: -1, downX: 0, downY: 0, downT: 0 };
+  const pad = createPad();
   const { stick, knob, lift, rise, sink } = createTouchParts(doc, root),
     isTouched = host.matchMedia?.('(hover: none) and (pointer: coarse)').matches ?? true;
   const facing = camera.position.clone();
@@ -214,7 +205,7 @@ export function createWalkAndFly({
       const written = event.target?.closest?.('input, textarea, select') || event.ctrlKey || event.metaKey || event.altKey;
       if (written || onKey(event) === true) return true;
       if (event.code === 'KeyF' && !event.repeat) begin(!input.fly);
-      else if (!going && event.code.startsWith('Key') && event.code in WAYS) begin();
+      else if (!going && SETS_OFF.has(event.code)) begin();
       return !going;
     },
     joystick: { container: stick, knob },
@@ -231,16 +222,7 @@ export function createWalkAndFly({
     where,
     update(seconds) {
       if (!going) return;
-      const held = (...codes) => codes.some(code => keys.has(code));
-      input.right = pad.x;
-      input.forward = -pad.y;
-      for (const code of keys) {
-        input.right += WAYS[code]?.[0] ?? 0;
-        input.forward += WAYS[code]?.[1] ?? 0;
-      }
-      input.jump = held('Space');
-      input.up = pad.up + (held('Space', 'KeyE') ? 1 : 0) - (held('KeyQ', 'KeyC') ? 1 : 0);
-      input.run = held('ShiftLeft', 'ShiftRight') || Math.hypot(pad.x, pad.y) > HURRY;
+      askBy(input, keys, pad);
       update(seconds);
       if (input.fly && pad.up < 0 && isDown()) change(false); // a finger has no key to walk by
       applyCamera(camera);

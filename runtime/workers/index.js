@@ -12,3 +12,4 @@ export { createWithdrawableTask } from './withdrawable-task.js';
 export { workerImports } from './worker-imports.js';
 export { attachWorker } from './worker.js';
 export { runHere } from './run-here.js';
+export { bakeLandInOrder } from './land-shaping.js';

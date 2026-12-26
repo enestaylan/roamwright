@@ -1,5 +1,12 @@
 /**
  * Unit meshes, transforms and colour helpers for assembling models with a geometry builder.
+ *
+ * ```js
+ * const { box, cyl } = createUnitShapes(); // each one metre across, to be stretched
+ * ```
+ *
+ * @level matter
+ * @need the box, cylinder, cone and stone that everything is put together from
  * @module
  */
 

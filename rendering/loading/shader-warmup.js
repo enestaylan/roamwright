@@ -1,5 +1,13 @@
 /**
  * Has the shaders of a scene built before it is shown, so that nobody waits for them in the middle of a frame.
+ *
+ * ```js
+ * const warmup = createShaderWarmup({ renderer, scene, camera, useProgram: program => program.getUniforms() });
+ * await warmup.compiled(scene, camera, scene);
+ * ```
+ *
+ * @level part
+ * @need every shader of a group ready before the group is shown
  * @module
  */
 
