@@ -14,8 +14,8 @@
  */
 import { mulberry32 } from '../../math/numbers/random.js';
 import { sstep } from '../../math/numbers/scalar.js';
-import { planPeople } from '../../motion/people-rows.js';
-import { planRoadWalkers } from '../../motion/road-walkers.js';
+import { planPeople } from '../../motion/towns/people-rows.js';
+import { planRoadWalkers } from '../../motion/towns/road-walkers.js';
 import { createBodyOrders } from '../../runtime/workers/figure-orders.js';
 import { createCrowdSystem } from '../people/crowd-system.js';
 
@@ -100,14 +100,20 @@ export function standWorldPeople({
     hourWas = null,
     isTurned = false;
   for (const { list: person, x, z, reach, kind: theirs, uniform, clothes: dyes } of own.people)
-    crowds.addCrowd(person, dyes, x, z, reach + SEEN_WITHIN, theirs, null, undefined, { uniform });
+    crowds.addCrowd(person, { tones: dyes, x, z, range: reach + SEEN_WITHIN, kind: theirs, uniform });
   if (walkers.length) {
     let [x0, x1, z0, z1] = [Infinity, -Infinity, Infinity, -Infinity];
     for (const { ax, az, bx, bz } of walkers) {
       [x0, x1] = [Math.min(x0, ax, bx), Math.max(x1, ax, bx)];
       [z0, z1] = [Math.min(z0, az, bz), Math.max(z1, az, bz)];
     }
-    crowds.addCrowd(walkers, clothes, (x0 + x1) / 2, (z0 + z1) / 2, Math.hypot(x1 - x0, z1 - z0) / 2 + SEEN_WITHIN, kind);
+    crowds.addCrowd(walkers, {
+      tones: clothes,
+      x: (x0 + x1) / 2,
+      z: (z0 + z1) / 2,
+      range: Math.hypot(x1 - x0, z1 - z0) / 2 + SEEN_WITHIN,
+      kind,
+    });
   }
   let share = 1,
     detail = 1,

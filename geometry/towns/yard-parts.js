@@ -24,17 +24,17 @@
 import { dim } from '../../math/numbers/color.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU } from '../../math/numbers/scalar.js';
-import { inFrame } from '../assemble.js';
-import { hungCloth, slackLine } from '../hung-cloth.js';
-import { groundUnder, placedPart } from '../placed-part.js';
+import { inFrame } from '../builder/assemble.js';
+import { hungCloth, slackLine } from '../cloth/hung-cloth.js';
+import { groundUnder, placedPart } from '../builder/placed-part.js';
 import { nearestWord } from '../../runtime/kinds/nearest-word.js';
-import { TRS } from '../primitives.js';
-import { sampleSurface } from '../sampled-surface.js';
-import { paint } from '../stuff.js';
+import { TRS } from '../builder/primitives.js';
+import { sampleSurface } from '../shapes/sampled-surface.js';
+import { paint } from '../builder/stuff.js';
 import { uprightJoint } from './house-parts.js';
 import { shaded } from './stonework-parts.js';
 import { kitTilled, kitWear } from './house-kit-marks.js';
-import { CLOTH_HOLD, clothTag } from '../cloth-tags.js';
+import { CLOTH_HOLD, clothTag } from '../cloth/cloth-tags.js';
 
 /**
  * What a part was told to make: a function, or the name of one in the `props` of the kit it is built into, so that a recipe may be plain data and

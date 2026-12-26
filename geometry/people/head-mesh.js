@@ -8,7 +8,7 @@ import { delaunay } from '../../math/plane/delaunay.js';
 import { bell, clamp, lerp, sstep } from '../../math/numbers/scalar.js';
 import { madeAhead } from './garment-data.js';
 import { headAsText, headFromText } from './head-mesh-text.js';
-import { turnEdges } from '../mesh-even.js';
+import { turnEdges } from '../meshes/mesh-even.js';
 import { BROW, EYE, LOWER_LIP, NOSTRIL, SEAM, UPPER_LIP, WING, headForm } from './head-form.js';
 import { outward, spreadHollow, stretch } from './head-mesh-ease.js';
 

@@ -237,6 +237,13 @@ test('stage frame and world controls handle rotation, keyboard, touch and double
   assert.equal(view.rot, true);
   assert.equal(body.classList.contains('turned'), true);
   assert.ok(resized >= 1);
+  // turned on its side, the window still tells the upright width: the layout's is taken
+  root.clientWidth = 844;
+  root.clientHeight = 340;
+  win.innerHeight = 340;
+  stage.refit();
+  assert.deepEqual([view.width, view.height, view.rot], [844, 340, false]);
+  assert.equal(body.style.width, '');
   stage.dispose();
 
   const canvas = makeEl('canvas');
@@ -331,7 +338,9 @@ test('url router follows a path at once or after arrival, holding the address ba
   assert.equal(shown.at(-1), '/title');
   router.follow('location/pier', { afterArrival: true });
   assert.deepEqual(went, ['events'], 'not yet');
+  assert.ok(router.isArriving(), 'still on the way there');
   tick();
+  assert.ok(!router.isArriving(), 'there');
   assert.deepEqual(went, ['events', 'location/pier'], 'followed on the next active poll');
 });
 

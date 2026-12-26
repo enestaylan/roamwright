@@ -7,7 +7,7 @@
 
 import { unit } from '../../math/numbers/vectors.js';
 import { HIDE, HideBuilder, PUPIL, blend, clamp, legsOf, lerp, mottle, shade, sstep } from './arthropod-parts.js';
-import { C } from '../primitives.js';
+import { C } from '../builder/primitives.js';
 
 /** The four legs of a lizard: where each stands, reaches and steps, in the body's own lengths. */
 export const LIZARD_LEGS = legsOf(

@@ -2,11 +2,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Matrix4, Vector3 } from 'three';
-import { GB } from '../geometry/builder.js';
+import { GB } from '../geometry/builder/builder.js';
 import { wellCurb, windlass } from '../geometry/props/farmyard-parts.js';
 import { shield } from '../geometry/props/shield-parts.js';
 import { buildThing } from '../geometry/props/thing-kinds.js';
-import { createUnitShapes } from '../geometry/primitives.js';
+import { createUnitShapes } from '../geometry/builder/primitives.js';
 import { createHouseKit } from '../geometry/towns/house-kit.js';
 import { raiseHouses } from '../geometry/towns/raised-houses.js';
 import { cobbles, heavedPaving } from '../geometry/towns/rough-parts.js';

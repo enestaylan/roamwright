@@ -28,13 +28,13 @@
  */
 import { dim } from '../../math/numbers/color.js';
 import { mulberry32 } from '../../math/numbers/random.js';
-import { inFrame } from '../assemble.js';
-import { groundUnder, placedPart } from '../placed-part.js';
+import { inFrame } from '../builder/assemble.js';
+import { groundUnder, placedPart } from '../builder/placed-part.js';
 import { broadened } from '../plants/plant-parts.js';
 import { tuftGeometry } from '../plants/plant-tuft.js';
 import { AS_GROWN, bedPlant, gardenTree, hedgeAlong, ivyUp, onLeaves } from '../plants/plant-ways.js';
-import { TRS, stick } from '../primitives.js';
-import { paint } from '../stuff.js';
+import { TRS, stick } from '../builder/primitives.js';
+import { paint } from '../builder/stuff.js';
 import { woodOf } from './front-parts.js';
 import { uprightJoint } from './house-parts.js';
 import { shaded, solidsOf, stoneOf, wallMass } from './stonework-parts.js';

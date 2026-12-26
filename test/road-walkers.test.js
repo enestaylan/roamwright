@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { mulberry32 } from '../math/numbers/random.js';
-import { planRoadWalkers } from '../motion/road-walkers.js';
+import { planRoadWalkers } from '../motion/towns/road-walkers.js';
 
 const roads = [{ line: [[-60, 0], [60, 0]] }]; // prettier-ignore
 

@@ -1,11 +1,11 @@
 /**
  * The hands of a body of the plain kind (figure-body.js), in the body's own skin: the hand everybody has (hand-part.js) at the end of each
  * arm, as finely as the body is built. The hands of the cast's people who hold something by a grip, or are handed something in a scene, have
- * fingers that bend: a bone to each bone of each finger, which the grip closes and opens (motion/figure-grip.js).
+ * fingers that bend: a bone to each bone of each finger, which the grip closes and opens (motion/people/figure-grip.js).
  * @module
  */
 import { Matrix4 } from 'three';
-import { FORE_L, FORE_R, HAND_L, HAND_R, SHOULDERS } from '../figure-bones.js';
+import { FORE_L, FORE_R, HAND_L, HAND_R, SHOULDERS } from '../bodies/figure-bones.js';
 import { handSizeOf } from './figure-limbs.js';
 import { hand, yearsOf } from './hand-part.js';
 import { handGround, handsOf, stainHands } from './hand-poses.js';
@@ -30,7 +30,8 @@ function buildHands(fig) {
   body.tv = 1;
   const skin = handGround(fig, fig.skin),
     from = body.count / 3;
-  for (const { s: side, palm, first, pose } of handsOf(fig))
+  for (const { s: side, palm, first, pose } of handsOf(fig)) {
+    const rings = lod ? null : look.fingerRings?.[side < 0 ? 'left' : 'right'];
     hand(body, {
       at: wristAt(side, sx),
       bone: palm,
@@ -50,8 +51,9 @@ function buildHands(fig) {
       fingers: fig.hand.fingers,
       joints: fig.hand.joints,
       grip: pose,
-      rings: lod ? null : fig.hand.root.map((_, finger) => fig.kit.fingerBand?.(look, side, finger)),
+      rings: rings ? fig.hand.root.map((_, finger) => rings[finger] ?? null) : null,
     });
+  }
   stainHands(fig, from);
   body.tv = 0;
 }

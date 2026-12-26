@@ -195,7 +195,7 @@ export function planHomes({
 }
 
 /**
- * The outlines of planned houses, for `addHouses` (motion/house-solids.js) and a map.
+ * The outlines of planned houses, for `addHouses` (motion/solids/house-solids.js) and a map.
  *
  * @param {object[]} homes What `planHomes` gave.
  * @returns {{ points: number[][], y0: number, y1: number }[]} The four corners of each, and the heights of its foot and its ridge.

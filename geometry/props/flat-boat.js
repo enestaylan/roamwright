@@ -15,9 +15,9 @@
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';
 import { mulberry32 } from '../../math/numbers/random.js';
-import { definePart } from '../assemble.js';
-import { C, TRS, defaultUnitShapes, stick } from '../primitives.js';
-import { sampleSurface } from '../sampled-surface.js';
+import { definePart } from '../builder/assemble.js';
+import { C, TRS, defaultUnitShapes, stick } from '../builder/primitives.js';
+import { sampleSurface } from '../shapes/sampled-surface.js';
 import { standAt, within } from './craft.js';
 
 /** The boat, its bottom's middle at the joint, its bow to +z. Joints: `inside`, the middle of its bottom boards; `seats`, on each thwart. */

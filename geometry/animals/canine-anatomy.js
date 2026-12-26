@@ -6,11 +6,11 @@
  */
 
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
-import { BONE, BONES } from '../../motion/quadruped.js';
+import { BONE, QUADRUPED_BONES } from '../../motion/animals/quadruped.js';
 import { foreLeg, hindLeg } from './canine-limbs.js';
 import { canineHeadFrame, canineLandmarks, dropped, faceOf, tailLine } from './canine-landmarks.js';
 import { canineSkull } from './canine-skull.js';
-import { createCreatureField } from '../creature-field.js';
+import { createCreatureField } from '../bodies/creature-field.js';
 import { mirrorBone } from './quadruped-bones.js';
 
 const GASKIN = 1.3, // a dog's shank is fuller below the stifle than a cat's
@@ -292,7 +292,7 @@ function caninePlan(build, severed = false) {
   return {
     field,
     landmarks,
-    bones: BONES,
+    bones: QUADRUPED_BONES,
     mirror: mirrorBone,
     spacing: {
       x: x => (x < 0.07 * k ? 0.0052 * Math.max(0.8, k) : x < 0.15 ? 0.0068 : 0.011),

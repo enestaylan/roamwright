@@ -32,11 +32,11 @@ import {
 } from 'roamwright';
 import { horseGeometry } from 'roamwright/geometry/animals/animal-horse-body.js';
 import { createHeightfieldMesh } from 'roamwright/geometry/land/heightfield.js';
-import { C, TRS } from 'roamwright/geometry/primitives.js';
+import { C, TRS } from 'roamwright/geometry/builder/primitives.js';
 import { createProps } from 'roamwright/geometry/props/props.js';
 import { createStoneTreeProps } from 'roamwright/geometry/props/prop-stone-trees.js';
 import { sstep } from 'roamwright/math/numbers/scalar.js';
-import { createWind } from 'roamwright/motion/wind.js';
+import { createWind } from 'roamwright/motion/weather/wind.js';
 import { initExample } from './stage.js';
 import { LONGHOUSE_VILLAGE, buildLonghouseVillage } from './camps-longhouse.js';
 import { LOST_HOUSE, OLD_QUARRY, SHELTER_LANE, buildLostHouse, buildOldQuarry, buildShelterLane } from './camps-shelters.js';
@@ -291,7 +291,13 @@ for (const ng of space.nearGroups) {
   if (ng.far) ng.far.visible = false;
   ng.raise?.();
 }
-addCrowd([...army.folk, ...supplyGuards, ...picketFolk], [0x6e4338, 0x524c44, 0x745842, 0x453d36], CITY.x, CITY.z, 320, 'camp');
+addCrowd([...army.folk, ...supplyGuards, ...picketFolk], {
+  tones: [0x6e4338, 0x524c44, 0x745842, 0x453d36],
+  x: CITY.x,
+  z: CITY.z,
+  range: 320,
+  kind: 'camp',
+});
 
 // ── 2. Mountain village of round stone-footed timber huts (generic default `layHamlet` + `buildRoundHut`) ──
 const villageKit = houseKit.kitNew();
@@ -328,7 +334,7 @@ for (const [dx, dz, fn, fire] of [
   if (fire) addFlame(worldGroup, { x: px, y: groundAt(px, pz) + 0.24, z: pz, size: 0.3, shapes });
 }
 kitMeshes.kitStatic(villageKit, worldGroup);
-addCrowd(villageOut.folk, [0x6e5e4a, 0x564c3e, 0x7c6a52, 0x4c5442], VILLAGE.x, VILLAGE.z, 260, 'city');
+addCrowd(villageOut.folk, { tones: [0x6e5e4a, 0x564c3e, 0x7c6a52, 0x4c5442], x: VILLAGE.x, z: VILLAGE.z, range: 260, kind: 'city' });
 
 // ── 3. Nomad ring camp with tents, central fire, horse line, well, troughs and grazing herd ──
 const ringKit = houseKit.kitNew();
@@ -385,16 +391,15 @@ const GATHERING = {
 ringPut(RING.x - 37, RING.z + 14, -0.25, (B, r) => buildRibbedTent(B, r, GATHERING), mulberry32(seed * 61 + 5));
 kitMeshes.kitStatic(ringKit, worldGroup);
 addHorseLine(ringOut.horseSpots, worldGroup);
-addCrowd(ringOut.folk, [0x82644a, 0x6e523a, 0x9c8668, 0x5a463a], RING.x, RING.z, 260, 'camp');
-addCrowd(
-  ringOut.herd,
-  [0x9a6a4c, 0x80553c, 0xbfa07c, 0xddd3c0],
-  ringOut.pasture[0],
-  ringOut.pasture[1],
-  280,
-  'herd',
-  herdSkins.herdLook('cow'),
-);
+addCrowd(ringOut.folk, { tones: [0x82644a, 0x6e523a, 0x9c8668, 0x5a463a], x: RING.x, z: RING.z, range: 260, kind: 'camp' });
+addCrowd(ringOut.herd, {
+  tones: [0x9a6a4c, 0x80553c, 0xbfa07c, 0xddd3c0],
+  x: ringOut.pasture[0],
+  z: ringOut.pasture[1],
+  range: 280,
+  kind: 'herd',
+  beasts: herdSkins.herdLook('cow'),
+});
 
 // ── 4. Palisaded longhouse village with overhanging eaves, beehive brick stores and roofed gate tunnel ──
 const longhouseOut = buildLonghouseVillage({

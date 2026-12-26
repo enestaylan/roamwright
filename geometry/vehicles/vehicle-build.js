@@ -16,7 +16,7 @@
  */
 
 import { Vector3 } from 'three';
-import { assemble } from '../assemble.js';
+import { assemble } from '../builder/assemble.js';
 import { vehicleKind } from './vehicle-kinds.js';
 import { VEHICLE_FACE, VEHICLE_LEVELS, VehicleMesh } from './vehicle-mesh.js';
 

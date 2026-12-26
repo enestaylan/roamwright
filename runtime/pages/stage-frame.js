@@ -14,6 +14,7 @@ const SIDE_CHECK_MS = 1000;
 const LAYOUT_SLACK = 1;
 const TYPING_ROOM = 240;
 const TURN_HOLD_MS = 900;
+const PHONE_SHAPE = 1.35; // no phone's window is nearer to a square, unless half of it has not turned yet
 
 /**
  * Creates a stage viewport controller that keeps the game frame sized to the visible window on
@@ -156,8 +157,15 @@ export function createStageFrame({
 
   const visual = win.visualViewport;
   const tabletViewport = isTouch && !isPhone ? visual : null;
-  const frameWidth = () => Math.round(tabletViewport?.width || win.innerWidth);
-  const frameHeight = () => Math.round(tabletViewport?.height || win.innerHeight);
+  const shapeOf = (wide, high) => Math.max(wide, high) / Math.max(1, Math.min(wide, high));
+  // As a phone is turned, its window can go on telling the old width beside the new height; the page's own layout is right by then.
+  const isHalfTurned = () =>
+    isPhone &&
+    !!root?.clientWidth &&
+    shapeOf(win.innerWidth, win.innerHeight) < PHONE_SHAPE &&
+    shapeOf(root.clientWidth, root.clientHeight) >= PHONE_SHAPE;
+  const frameWidth = () => Math.round(tabletViewport?.width || (isHalfTurned() ? root.clientWidth : win.innerWidth));
+  const frameHeight = () => Math.round(tabletViewport?.height || (isHalfTurned() ? root.clientHeight : win.innerHeight));
 
   function fit() {
     const wide = editFrame?.wide ?? frameWidth();

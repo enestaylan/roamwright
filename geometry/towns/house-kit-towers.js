@@ -4,7 +4,7 @@
  * @module
  */
 
-import { C, TRS } from '../primitives.js';
+import { C, TRS } from '../builder/primitives.js';
 import { towerParts } from './town-minaret.js';
 
 /** How much a tower's stone and cap colours vary from one tower to the next. */

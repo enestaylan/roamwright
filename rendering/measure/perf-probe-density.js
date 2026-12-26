@@ -5,7 +5,7 @@
  */
 
 import * as THREE from 'three';
-import { releaseRetainedArrays } from '../../geometry/geometry-view.js';
+import { releaseRetainedArrays } from '../../geometry/meshes/geometry-view.js';
 import { frustumForTrial, frustumGroupsForTrial, simplifyForScreen } from './density-geometry.js';
 import { copyDrawnRanges } from './drawn-mesh-merge.js';
 import { createDrawWorkMeter } from './perf-probe-draws.js';

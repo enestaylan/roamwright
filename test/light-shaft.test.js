@@ -2,8 +2,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Group, Vector3 } from 'three';
-import { GeometryBuilder } from '../geometry/builder.js';
-import { createUnitShapes } from '../geometry/primitives.js';
+import { GeometryBuilder } from '../geometry/builder/builder.js';
+import { createUnitShapes } from '../geometry/builder/primitives.js';
 import { barbedSpine } from '../geometry/props/skeleton-parts.js';
 import { grownPlants } from '../geometry/towns/garden-parts.js';
 import { createHouseKit } from '../geometry/towns/house-kit.js';

@@ -6,7 +6,7 @@
  */
 
 import * as THREE from 'three';
-import { whiteInstanceColor } from '../../geometry/instance-color.js';
+import { whiteInstanceColor } from '../../geometry/builder/instance-color.js';
 import { dropNearSkins } from './figure-near-skins.js';
 import { twinMaterial } from '../materials/material-lod.js';
 import {
@@ -26,8 +26,8 @@ import {
   OPEN_R,
   PELVIS,
   ROOT,
-} from '../../geometry/figure-bones.js';
-import { acrossOf } from '../../motion/body-side.js';
+} from '../../geometry/bodies/figure-bones.js';
+import { acrossOf } from '../../motion/bodies/body-side.js';
 import { atOnce } from '../../runtime/frames/in-steps.js';
 import { standInGeometry } from '../loading/stand-ins.js';
 
@@ -309,6 +309,19 @@ export function posedFigureLevels(levels, material, place) {
   figure.position.set(x, y, z);
   figure.rotation.set(pitch, yaw, 0, 'YXZ');
   return figure;
+}
+
+/**
+ * Where a posed figure's hands are once it stands somewhere, for what it holds: a spear, a rail, a rope's end.
+ * @param {THREE.BufferGeometry} geometry - A posed figure's geometry, with its `userData.grip`.
+ * @param {number[]} place - `[x, y, z, yaw]`, as {@link placePosedFigures} takes it.
+ * @returns {number[]} The middle of its two hands, `[x, y, z]`, in the same space.
+ */
+export function handsAt(geometry, [x, y, z, yaw = 0]) {
+  const [hx, hy, hz] = geometry.userData.grip.hands,
+    sin = Math.sin(yaw),
+    cos = Math.cos(yaw);
+  return [x + hx * cos + hz * sin, y + hy, z - hx * sin + hz * cos];
 }
 
 /**

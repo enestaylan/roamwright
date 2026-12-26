@@ -63,7 +63,7 @@ export function numbersOf(breed, kit, options, fallback, above = []) {
 }
 
 /**
- * Whether a kind's row says what its body is. One with a cast's or a street's words alone (motion/cast-kinds.js) leaves the kit's breed of that name as it is.
+ * Whether a kind's row says what its body is. One with a cast's or a street's words alone (motion/bodies/cast-kinds.js) leaves the kit's breed of that name as it is.
  *
  * @param {object} [row] The row, as `defineKind` was told it.
  * @returns {boolean} Whether it has a `breed`, a `recipe` or a `build`, or is `like` one that has.

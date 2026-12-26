@@ -2,18 +2,19 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
 import { HALF_BARREL } from '../rendering/animals/animal-horse-still.js';
-import { sideToMount } from '../motion/figure-round-horse.js';
+import { sideToMount } from '../motion/walking/figure-round-horse.js';
 import { trackOrigin } from '../rendering/camera/scene-shots.js';
 import { FIGURE_HEIGHT, RIDER, createFigureAssembler, figureActor, geometryOf, rigHorseAtOnce } from '../index.js';
-import { FIGURE_POSES, HIPS, LIE, POSE_PARTS, easePose, stanceOf, takePose } from '../motion/figure-pose-table.js';
-import { FIGURE_ACTS, actOf, defineAct, startAct } from '../motion/figure-acts.js';
-import { DRIFT_MODE_SCALES } from '../motion/biped-posture.js';
-import { ANKLE } from '../geometry/figure-bones.js';
-import { flatPose, handOf, pointPose, spreadPose } from '../motion/figure-fingers.js';
-import { shutPose } from '../motion/hand-grasp.js';
+import { FIGURE_POSES, POSE_HIPS, POSE_LIE, POSE_PARTS, easePose, stanceOf, takePose } from '../motion/bodies/figure-pose-table.js';
+import { defineAct } from '../motion/people/define-act.js';
+import { FIGURE_ACTS, actOf, startAct } from '../motion/people/figure-acts.js';
+import { DRIFT_MODE_SCALES } from '../motion/people/biped-posture.js';
+import { ANKLE } from '../geometry/bodies/figure-bones.js';
+import { flatPose, handOf, pointPose, spreadPose } from '../motion/people/figure-fingers.js';
+import { shutPose } from '../motion/people/hand-grasp.js';
 import { createKindList, defineKind } from '../runtime/kinds/kinds.js';
-import { TOP_PACE } from '../motion/figure-locomotion.js';
-import { BONE } from '../motion/quadruped.js';
+import { TOP_PACE } from '../motion/walking/figure-locomotion.js';
+import { BONE } from '../motion/animals/quadruped.js';
 import movementCheck from '../tools/movement-check.cjs';
 import { DT, LOOK, buildBody, material, people, pipeline, play, stage, world } from './figure-stage.js';
 
@@ -122,7 +123,7 @@ test('a pose is taken at once, or eased toward as a spring: no jump, and settled
   for (let j = 0; j < POSE_PARTS; j++) assert.ok(Math.abs(a.cur[j] - from[j]) <= Math.abs(to[j] - from[j]) + 1e-9);
   for (let s = 0; s < 240; s++) easePose(a, to, DT);
   for (let j = 0; j < POSE_PARTS; j++) assert.ok(Math.abs(a.cur[j] - to[j]) < 0.01, `part ${j}`);
-  assert.ok(FIGURE_POSES.dead[LIE] === 1 && FIGURE_POSES.sit[HIPS] < FIGURE_POSES.idle[HIPS]);
+  assert.ok(FIGURE_POSES.dead[POSE_LIE] === 1 && FIGURE_POSES.sit[POSE_HIPS] < FIGURE_POSES.idle[POSE_HIPS]);
 });
 
 // A world's own list with one act in it: the right arm raised so far within so many seconds.
@@ -634,7 +635,7 @@ test('carry posture counterbalances weight backward, lowers hips and turns forea
     a = person();
   a.pose = 'carry';
   play(motion, [a], 2, clock);
-  assert.ok(a.cur[HIPS] < -0.005, `carry hips ${a.cur[HIPS]}`);
+  assert.ok(a.cur[POSE_HIPS] < -0.005, `carry hips ${a.cur[POSE_HIPS]}`);
   assert.ok(a.chest.rotation.x < -0.06, `carry waist counterbalance ${a.chest.rotation.x}`);
   assert.ok(a.armL.rotation.y > 0.15 && a.armR.rotation.y < -0.15, `carry forearms inward ${a.armL.rotation.y}, ${a.armR.rotation.y}`);
   assert.ok(a.foreL.rotation.x < -1.1 && a.foreR.rotation.x < -1.1, `carry elbows bent ${a.foreL.rotation.x}, ${a.foreR.rotation.x}`);

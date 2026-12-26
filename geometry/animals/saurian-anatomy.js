@@ -4,7 +4,7 @@
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
-import { createCreatureField } from '../creature-field.js';
+import { createCreatureField } from '../bodies/creature-field.js';
 import { SAURIAN as S, SAURIAN_BONES, mirrorSaurian, saurianLandmarks } from './saurian-landmarks.js';
 import { saurianSkull, saurianFace } from './saurian-head.js';
 import { saurianFlesh } from './saurian-flesh.js';

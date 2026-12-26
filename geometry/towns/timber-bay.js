@@ -3,7 +3,7 @@
  * @module
  */
 
-import { C, stick } from '../primitives.js';
+import { C, stick } from '../builder/primitives.js';
 
 /**
  * Adds a pitched-roof timber bay with plank or cloth infill to a building kit.

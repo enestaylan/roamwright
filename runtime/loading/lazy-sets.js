@@ -281,10 +281,12 @@ export function createLazySets({ build, unfetched: tellUnfetched = () => {} }) {
  *   Y: (x: number, z: number) => number,
  *   block: (s: object) => number,
  *   build: (parts: Function) => void,
+ *   drawnBy: (chance: () => number) => object,
  *   solid: object[],
  *   finish: (group?: object, enter?: boolean) => void,
  *   finishPaced: (breathe: () => Promise<unknown>, group?: object, enter?: boolean) => Promise<void>,
  * }}
+ *   `drawnBy` gives the same set drawn by another chance: what is built with it neither moves what comes after nor is moved by what came before.
  *   `finishPaced` is `finish` for a set raised in a world that is being drawn: a breath (`createBreather`) between the kit's kinds, the rock
  *   and the colliders, where the whole set's meshes made at once would hold a frame.
  */
@@ -310,14 +312,16 @@ export function createSetFrame({
     rock.ox = origin.x;
     rock.oz = origin.z;
   }
-  return {
+  const buildBy = chance => parts => placeKit(kit, origin.x, 0, origin.z, 0, false, parts, chance);
+  const frame = {
     O: origin,
     B: kit,
     rock,
     rng,
     Y: (x, z) => space.ground(origin.x + x, origin.z + z),
     block: s => solid.push({ ...s, x: origin.x + s.x, z: origin.z + s.z }),
-    build: parts => placeKit(kit, origin.x, 0, origin.z, 0, false, parts, rng),
+    build: buildBy(rng),
+    drawnBy: chance => ({ ...frame, rng: chance, build: buildBy(chance) }),
     solid,
     finish(group = space.group, enter = true) {
       meshKit(kit, group);
@@ -332,6 +336,7 @@ export function createSetFrame({
       if (enter) addSolids(space, solid);
     },
   };
+  return frame;
 }
 
 /**
@@ -431,6 +436,6 @@ export function createSceneOnlyHost({ id, land, parent = land.group, createGroup
   };
   if (land.origin) space.origin = land.origin;
   if (land.ticks) space.ticks = land.ticks;
-  if (land.tops) space.tops = land.tops; // its furniture's go into the land's, shown with `group` (geometry/furniture-tops.js)
+  if (land.tops) space.tops = land.tops; // its furniture's go into the land's, shown with `group` (geometry/props/furniture-tops.js)
   return { space, group, ready };
 }

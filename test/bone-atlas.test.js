@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Bone, BufferGeometry, Group, MeshBasicMaterial, MeshDepthMaterial, Skeleton, SkinnedMesh } from 'three';
 import { compileBoneAtlasAhead, createBoneAtlas } from '../rendering/bodies/bone-atlas.js';
-import { skinAboutMesh } from '../motion/skin-about-mesh.js';
+import { skinAboutMesh } from '../motion/bodies/skin-about-mesh.js';
 
 function rig(material) {
   const group = new Group(),

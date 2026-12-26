@@ -5,7 +5,7 @@
  *
  * ```js
  * import { createHouseKit, createUnitShapes } from 'roamwright';
- * import { ironRing } from 'roamwright/geometry/chain-links.js';
+ * import { ironRing } from 'roamwright/geometry/shapes/chain-links.js';
  * import { roundWall } from 'roamwright/geometry/towns/round-wall-parts.js';
  *
  * const houses = createHouseKit({ shapes: createUnitShapes() });
@@ -19,8 +19,8 @@
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';
-import { inFrame } from '../assemble.js';
-import { placedPart } from '../placed-part.js';
+import { inFrame } from '../builder/assemble.js';
+import { placedPart } from '../builder/placed-part.js';
 import { uprightJoint } from './house-parts.js';
 import { shaded, stoneOf } from './stonework-parts.js';
 

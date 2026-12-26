@@ -4,12 +4,12 @@ A person's head stands on a neck that turns, nods and tilts as a real one does. 
 
 ## At which level you use it
 
-| You have                                                 | You do                                                                                                                                            |
-| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| a person of the engine (`createFigureBuilder`, a crowd)  | nothing. Turn `figure.head`; `bones[NECK]` follows by itself                                                                                      |
-| a person whose neck should be long, short, thick or bent | name it in the look's `proportions`: `neckLong`, `neck` (its girth) and `neckLean`, each 1 for a middling person                                  |
-| a body of your own on your own bones                     | hang a `NeckBone` (`motion/neck-turn.js`) beside the head's bone, and share the skin's weights by `neckFollow` (`geometry/people/neck-follow.js`) |
-| a body whose bones are matrices in an array or a texture | `neckBetween(chest, head, out)` writes the neck's                                                                                                 |
+| You have                                                 | You do                                                                                                                                                   |
+| -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| a person of the engine (`createFigureBuilder`, a crowd)  | nothing. Turn `figure.head`; `bones[NECK]` follows by itself                                                                                             |
+| a person whose neck should be long, short, thick or bent | name it in the look's `proportions`: `neckLong`, `neck` (its girth) and `neckLean`, each 1 for a middling person                                         |
+| a body of your own on your own bones                     | hang a `NeckBone` (`motion/bodies/neck-turn.js`) beside the head's bone, and share the skin's weights by `neckFollow` (`geometry/people/neck-follow.js`) |
+| a body whose bones are matrices in an array or a texture | `neckBetween(chest, head, out)` writes the neck's                                                                                                        |
 
 ## The smallest call
 
@@ -30,8 +30,8 @@ On bones of your own, in a rig bound in the engine's units (a figure 1.8 m tall)
 
 ```js
 import * as THREE from 'three';
-import { CHEST_AT, HEAD_JOINT } from 'roamwright/geometry/figure-bones.js';
-import { NeckBone } from 'roamwright/motion/neck-turn.js';
+import { CHEST_AT, HEAD_JOINT } from 'roamwright/geometry/bodies/figure-bones.js';
+import { NeckBone } from 'roamwright/motion/bodies/neck-turn.js';
 
 const chest = new THREE.Bone(),
   head = new THREE.Bone(),

@@ -11,10 +11,10 @@ import {
   buildSegmentalBridge,
   buildStoneBridge,
 } from '../geometry/towns/bridge-masonry.js';
-import { GB } from '../geometry/builder.js';
+import { GB } from '../geometry/builder/builder.js';
 import { layRoads } from '../rendering/land/road-ribbons.js';
 import { DEFAULT_TRAFFIC_OXEN, createRoadTrafficRenderer } from '../rendering/vehicles/road-traffic.js';
-import { ROAD_TRAFFIC, createRoadTraffic } from '../motion/road-traffic.js';
+import { ROAD_TRAFFIC, createRoadTraffic } from '../motion/towns/road-traffic.js';
 import { spacedCurve } from '../math/plane/curve.js';
 import { mulberry32 } from '../math/numbers/random.js';
 
@@ -434,7 +434,7 @@ test('createRoadTrafficRenderer registers crowds, lazily raises beasts/vehicles,
     spaceId: 'valley',
     camera,
     random: mulberry32(55),
-    addCrowd: (list, tones, cx, cz, near, kind, beasts, spaceId) => {
+    addCrowd: (list, { tones, space: spaceId }) => {
       const rec = { list, tones, spaceId };
       crowds.push(rec);
       return rec;
@@ -543,7 +543,7 @@ test('createRoadTrafficRenderer draws only what its loader can build, and needs 
       group,
       camera,
       random: mulberry32(55),
-      addCrowd: (list, tones, cx, cz, near, kind, beasts, spaceId) => {
+      addCrowd: (list, { tones, space: spaceId }) => {
         const record = { list, tones, spaceId };
         crowds.push(record);
         return record;

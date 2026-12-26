@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
 import { createFigureAssembler, createFigureBuilder, createFigurePose, figureActor, geometryOf } from '../index.js';
-import { setFigurePose } from '../motion/figure-support.js';
-import { createFigureContact } from '../motion/figure-contact.js';
-import { stanceOf, FIGURE_POSES, TRUNK } from '../motion/figure-pose-table.js';
+import { setFigurePose } from '../motion/bodies/figure-support.js';
+import { createFigureContact } from '../motion/people/figure-contact.js';
+import { stanceOf, FIGURE_POSES, POSE_TRUNK } from '../motion/bodies/figure-pose-table.js';
 
 const DT = 1 / 60;
 const LOOK = { garb: 'tunic', h: 1, w: 1, skin: 0xb98f6e, hair: 0x2a2018, c1: 0x445566, c2: 0x332211, hairStyle: 'short' };
@@ -67,8 +67,8 @@ test('chained tasks preserve support but release on travel and explicit rises', 
     for (const task of ['talk', 'point', 'reach']) {
       setFigurePose(a, task);
       assert.equal(a.support, base);
-      assert.deepEqual(stanceOf(a).slice(TRUNK), FIGURE_POSES[base].slice(TRUNK));
-      assert.deepEqual(stanceOf(a).slice(0, TRUNK), FIGURE_POSES[task].slice(0, TRUNK));
+      assert.deepEqual(stanceOf(a).slice(POSE_TRUNK), FIGURE_POSES[base].slice(POSE_TRUNK));
+      assert.deepEqual(stanceOf(a).slice(0, POSE_TRUNK), FIGURE_POSES[task].slice(0, POSE_TRUNK));
     }
     setFigurePose(a, 'idle');
     assert.equal(a.support, null);

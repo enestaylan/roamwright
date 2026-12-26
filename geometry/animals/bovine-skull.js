@@ -1,10 +1,10 @@
 /**
- * The heads of cattle and bison as parts of a field (geometry/creature-field.js), in the head's own lengths from the poll: across, out from the line of the
+ * The heads of cattle and bison as parts of a field (geometry/bodies/creature-field.js), in the head's own lengths from the poll: across, out from the line of the
  * face, down along it. A broad flat brow between the eyes, a long straight face that narrows under them, a deep jaw, and the wide wet muzzle.
  * @module
  */
 
-import { BONE } from '../../motion/quadruped.js';
+import { BONE } from '../../motion/animals/quadruped.js';
 import { eyeSocket, headMarks } from './cattle-head-marks.js';
 
 const { head: HEAD, jaw: JAW, lip: LIP } = BONE;

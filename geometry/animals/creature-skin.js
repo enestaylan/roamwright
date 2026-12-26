@@ -4,10 +4,10 @@
  * @module
  */
 
-import { creatureNet, latticeLines, settle, touch } from '../creature-net.js';
-import { relax, turnEdges } from '../mesh-even.js';
-import { thinMesh } from '../mesh-thin.js';
-import { SHARES, skinWeights } from '../skin-weights.js';
+import { creatureNet, latticeLines, settle, touch } from '../bodies/creature-net.js';
+import { relax, turnEdges } from '../meshes/mesh-even.js';
+import { thinMesh } from '../meshes/mesh-thin.js';
+import { SHARES, skinWeights } from '../bodies/skin-weights.js';
 
 const SHADE_REACH = [0.02, 0.05, 0.1, 0.17], // how far out along its normal a point looks for the body closing over it
   SHADE_FADE = 0.6, // how much less each further look tells

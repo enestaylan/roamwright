@@ -6,8 +6,8 @@
  */
 
 import { clamp } from '../../math/numbers/scalar.js';
-import { defaultFractalNoise } from '../defaults.js';
-import { C as defaultColor, TRS as defaultTransform, defaultUnitShapes } from '../primitives.js';
+import { defaultFractalNoise } from '../builder/defaults.js';
+import { C as defaultColor, TRS as defaultTransform, defaultUnitShapes } from '../builder/primitives.js';
 import { buildRubbleHeap } from './ruins-rubble.js';
 
 /**
@@ -49,7 +49,7 @@ function blockColour(hue, rng, course, top, cfg, color) {
  * Emit one (or occasionally two broken halves of a) masonry block tumbled off course `course` onto
  * the ground beside a wall.
  *
- * @param {Pick<import('../builder.js').GB, 'box'>} builder - Destination stone geometry builder.
+ * @param {Pick<import('../builder/builder.js').GB, 'box'>} builder - Destination stone geometry builder.
  * @param {() => number} [random=Math.random] - Repeatable PRNG in `[0, 1)`.
  * @param {object} options
  * @param {number} options.x - Wall-axis position X in local metres.
@@ -94,7 +94,7 @@ export function tumbleBlock(builder, random = Math.random, options) {
  * stepping its courses to `heightAt(u)` (`u` in `[0, 1]`), shifting loose crest blocks and tumbling
  * missing upper blocks beside the wall.
  *
- * @param {Pick<import('../builder.js').GB, 'box'>} builder - Destination stone geometry builder.
+ * @param {Pick<import('../builder/builder.js').GB, 'box'>} builder - Destination stone geometry builder.
  * @param {() => number} [random=Math.random] - Repeatable PRNG in `[0, 1)`.
  * @param {object} options
  * @param {number} options.ax - Start X in local metres.
@@ -183,7 +183,7 @@ export function coursedWall(builder, random = Math.random, options) {
  * tallest near its corners, strewn with foot rubble via {@link geometry/towns/ruins-rubble!buildRubbleHeap | buildRubbleHeap}, and optionally
  * appending standing-stretch box colliders into `solid`.
  *
- * @param {Pick<import('../builder.js').GB, 'box' | 'add'>} builder - Destination stone geometry builder.
+ * @param {Pick<import('../builder/builder.js').GB, 'box' | 'add'>} builder - Destination stone geometry builder.
  * @param {() => number} [random=Math.random] - Repeatable PRNG in `[0, 1)`.
  * @param {object} options
  * @param {number} options.ax - Start X in local metres.

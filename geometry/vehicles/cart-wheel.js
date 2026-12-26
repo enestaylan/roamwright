@@ -16,8 +16,8 @@ import { Matrix4 } from 'three';
 import { dim } from '../../math/numbers/color.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU } from '../../math/numbers/scalar.js';
-import { definePart, jointAt } from '../assemble.js';
-import { C } from '../primitives.js';
+import { definePart, jointAt } from '../builder/assemble.js';
+import { C } from '../builder/primitives.js';
 import { acrossAt, beam, turned, within } from './part-stuffs.js';
 
 const TYRE = 0.017, // metres: how thick the iron is

@@ -6,7 +6,7 @@
  * @module
  */
 
-import { C, TRS, stick } from '../primitives.js';
+import { C, TRS, stick } from '../builder/primitives.js';
 
 /** Bark, dead wood, the torn earth of the root plate and caught weed (sRGB hex). */
 export const TOPPLED_TREE = Object.freeze({ bark: 0x5e5345, dead: 0x75695a, earth: 0x6a5b45, weed: 0x4b5536 });

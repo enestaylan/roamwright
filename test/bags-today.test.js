@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { todaysBodies } from '../geometry/people/crowd-today.js';
 import { TODAY_LOOKS } from '../geometry/people/looks-today.js';
-import { FORE_L, FORE_R, HAND_L, HAND_R, ROOT } from '../geometry/figure-bones.js';
+import { FORE_L, FORE_R, HAND_L, HAND_R, ROOT } from '../geometry/bodies/figure-bones.js';
 import { personToday } from './posed-people.js';
 
 const buildBody = todaysBodies(),

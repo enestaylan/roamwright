@@ -24,7 +24,7 @@
  */
 import { kindOf, kindsOf } from '../../runtime/kinds/kinds.js';
 import { atOnce } from '../../runtime/frames/in-steps.js';
-import { assembleWork } from '../assemble.js';
+import { assembleWork } from '../builder/assemble.js';
 import { SHIP_PRESETS } from './ship-presets.js';
 import { hull } from './ship-hull.js';
 import { numbersOf, shipRecipe } from './ship-recipe.js';
@@ -65,7 +65,7 @@ export const shipKinds = list => kindsOf('ship', { builtIn: SHIP_PRESETS, list }
  *
  * @param {Ship} ship Which.
  * @param {import('../../runtime/kinds/kinds.js').KindList} [list] The world's own list, where a page has more than one world.
- * @returns {object} Her numbers, for `shipLines`, `hullDimensions` (motion/hull-hydrostatics.js) and `oarPorts`.
+ * @returns {object} Her numbers, for `shipLines`, `hullDimensions` (motion/ships/hull-hydrostatics.js) and `oarPorts`.
  */
 export const shipNumbers = (ship, list) => numbersOf(shipKind(ship, list));
 
@@ -95,7 +95,7 @@ function recipeOf(row) {
  *   she lies against a quay, where her fenders hang: 1 starboard, -1 port, 2 either, 0 none), `riding` (false for no riding light), `moving` (her oars left
  *   out, to pull), `flagColour`, `lanternColour`, `hash`. What a part's row says for itself stands against these.
  * @param {import('../../runtime/kinds/kinds.js').KindList} [list] The world's own list, where a page has more than one world.
- * @returns {Object<string, Object<string, import('../assemble.js').Joint>>} The joints of each part.
+ * @returns {Object<string, Object<string, import('../builder/assemble.js').Joint>>} The joints of each part.
  */
 export const buildShip = (into, ship, options, list) => atOnce(buildShipWork(into, ship, options, list));
 

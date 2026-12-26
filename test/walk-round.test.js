@@ -7,9 +7,9 @@ import {
   assignHarbourPorters,
   giveSettlementErrands,
   staffGateTravellers,
-} from 'roamwright/motion/crowd-errands.js';
-import { followRoutine, keptOffStage, routeNear, walkRound } from 'roamwright/motion/crowd-routine.js';
-import { pacer, stander } from 'roamwright/motion/crowd-stander.js';
+} from 'roamwright/motion/crowds/crowd-errands.js';
+import { followRoutine, keptOffStage, routeNear, walkRound } from 'roamwright/motion/crowds/crowd-routine.js';
+import { pacer, stander } from 'roamwright/motion/crowds/crowd-stander.js';
 import { gateFrame } from 'roamwright/geometry/towns/land-town-ground.js';
 
 test('a retraced route visits both ends, holds at its stops, and wraps', () => {

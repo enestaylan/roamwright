@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from 'three';
 import { createHouseKit } from '../geometry/towns/house-kit.js';
-import { createUnitShapes } from '../geometry/primitives.js';
+import { createUnitShapes } from '../geometry/builder/primitives.js';
 import { createProps } from '../geometry/props/props.js';
 import { createNoise } from '../math/numbers/noise.js';
 import { createHash, mulberry32 } from '../math/numbers/random.js';
-import { CrowdFigure } from '../motion/crowd-figure.js';
+import { CrowdFigure } from '../motion/crowds/crowd-figure.js';
 import { createHouseKitMaterials, createHouseKitMeshes } from '../rendering/towns/house-kit-meshes.js';
 import { createTroopMounts, TROOP_HORSE_COATS, TROOP_HORSE_PACES, TROOP_MOUNT_KINDS } from '../rendering/people/troop-mounts.js';
 import {

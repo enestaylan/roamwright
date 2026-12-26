@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { HAS_RIGHT, actOf, defineAct, startAct } from '../motion/figure-acts.js';
-import { FR, NOD, RA } from '../motion/gesture-parts.js';
+import { defineAct } from '../motion/people/define-act.js';
+import { HAS_RIGHT, actOf, startAct } from '../motion/people/figure-acts.js';
+import { FR, NOD, RA } from '../motion/people/gesture-parts.js';
 
 const ACTS = {
   hold: defineAct(4, 'right', [

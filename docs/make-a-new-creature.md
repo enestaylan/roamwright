@@ -107,6 +107,26 @@ const swarm = createInsectSwarm({ ...insectCrowd('marsh hornet'), count: 30, man
 
 A fish's words are in `FISH_WORDS` (`geometry/animals/fish-kinds.js`), an insect's, a spider's and a crab's in `INSECT_WORDS` (`insect-kinds.js`): lengths in metres, the rest in shares of the one it is like. `insectCrowd` gives a crowd on foot its kind as well: spread it into `createCrawlerStream`, `createCrawlerMill` and the others of `rendering/animals/crawler-pack.js`.
 
+### A great insect or a sea monster
+
+An insect that is ridden, or seen from close by, is put together from `insect-parts.js`: `insectChest`, `insectHead`, `insectLimb`, `ringedTail` and `clearWing`. `shell-saddle.js` has seats for its riders, `shield-head.js` a flat head that is all mouth, and `barnacles.js` what grows on it. Each writes into one skin:
+
+```js
+import { geometryOf } from 'roamwright/geometry/builder/builder.js';
+import { HideBuilder } from 'roamwright/geometry/animals/hide-builder.js';
+import { clearWing, insectLimb, ringedTail } from 'roamwright/geometry/animals/insect-parts.js';
+import { shellPad } from 'roamwright/geometry/animals/shell-saddle.js';
+
+const builder = new HideBuilder();
+ringedTail(builder, { from: [0, 1, 0], to: [0, 1.2, -3], thick: [0.3, 0.06], rings: 10, hues: [0x5e5030, 0x46385a], rim: 0x10161a });
+for (const side of [-1, 1]) {
+  insectLimb(builder, { joints: [[side * 0.2, 0.9, 0], [side * 0.7, 1.3, 0.3], [side * 0.8, 0, 0.4]], thick: [0.06, 0.04, 0.012], colour: 0x22342c, spines: 4 });
+  clearWing(builder, { side, hinge: [0.25, 1.2, -0.1], long: 2.5, wide: 0.6, hues: { wing: 0xb9c4bb, knob: 0x18261f, spar: 0x22342c } });
+}
+shellPad(builder, { at: [0, 1.35, -0.3], long: 0.3, wide: 0.3, colour: 0x34271c, rim: 0x5a4430 });
+const geometry = geometryOf(builder.parts({ skinned: false, limbs: true })); // each point of a wing carries how far out it lies, to beat it by
+```
+
 ## A new dragon, snake or other reptile
 
 A kind may be `like` another of parts, with only what is `told` otherwise:
@@ -199,7 +219,7 @@ The comment over each part, in `creature-parts.js`, `creature-wings.js` and `cre
 
 ## How it moves
 
-Nothing need be said: the legs, whatever their count, step in a wave from the hindmost on, and their stride comes from their length and from how fast the beast goes. A row's `moves` changes how: `stride`, `lift`, `sway`, `crouch`, `rear` and the others of `LimbedManner` (`motion/limbed-pose.js`).
+Nothing need be said: the legs, whatever their count, step in a wave from the hindmost on, and their stride comes from their length and from how fast the beast goes. A row's `moves` changes how: `stride`, `lift`, `sway`, `crouch`, `rear` and the others of `LimbedManner` (`motion/animals/limbed-pose.js`).
 
 What it does is the second word of `move`:
 
@@ -273,7 +293,7 @@ import { createHerdSkins } from 'roamwright/rendering/animals/crowd-herd.js';
 const skins = createHerdSkins({ creatures: creatureHerd });
 const members = grazeHerd(mulberry32(6), { count: 7, x: 20, z: 8, radius: 11, body: [2.2, 0.8] }); // body: its length and breadth, metres
 const look = skins.herdLook('grazer');
-// crowd.addCrowd(members, [0xffffff, 0xeadfd2], 20, 8, 340, 'herd', look);
+// crowd.addCrowd(members, { tones: [0xffffff, 0xeadfd2], x: 20, z: 8, range: 340, kind: 'herd', beasts: look });
 ```
 
 `addCrowd` is of `createCrowdSystem`. Give that the same `herdSkins: skins`, and `herdMaterial: () => creatureMaterial()` (`rendering/animals/creature-material.js`), by which the herd has its hair. The colours are laid over the coat: white leaves it as it is.

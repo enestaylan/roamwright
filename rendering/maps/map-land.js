@@ -7,7 +7,7 @@
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
 import { createNoise } from '../../math/numbers/noise.js';
-import { spaceFlightExtent } from '../../motion/spaces.js';
+import { spaceFlightExtent } from '../../motion/solids/spaces.js';
 import { checkRows } from '../../runtime/kinds/check-rows.js';
 import { paintSpaceSheet } from './map-relief.js';
 

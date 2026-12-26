@@ -1,11 +1,11 @@
 /**
- * Draws bodies from a table of poses (motion/pose-table.js), each instance from its own mix of them (motion/pose-mix.js), in the picture and
+ * Draws bodies from a table of poses (motion/bodies/pose-table.js), each instance from its own mix of them (motion/bodies/pose-mix.js), in the picture and
  * in every shadow alike: a herd of any size in one draw, and no two of it at one moment of a stride.
  * @module
  */
 
 import * as THREE from 'three';
-import { MIX_CODE, MIX_SLOTS } from '../../motion/pose-mix.js';
+import { MIX_CODE, MIX_SLOTS } from '../../motion/bodies/pose-mix.js';
 import { LEG_ATTRIBUTES, LegInstances, legDeclarations, legUniforms, legsOverBody } from './pose-legs.js';
 import { onCardOnly } from '../gpu/textures.js';
 
@@ -47,7 +47,7 @@ const mixPoses = /* glsl */ `
 
 /**
  * Puts a table on the card.
- * @param {import('../../motion/pose-table.js').PoseTable} table Its numbers are let go once they are there.
+ * @param {import('../../motion/bodies/pose-table.js').PoseTable} table Its numbers are let go once they are there.
  * @returns {{ texture: THREE.DataTexture, vertices: number, low: THREE.Vector3, span: THREE.Vector3 }}
  */
 export function bindPoseTable({ data, width, height, vertices, low, span }) {
@@ -145,7 +145,7 @@ export class PosedInstances extends THREE.InstancedMesh {
   /**
    * Writes the mix of one instance.
    * @param {number} slot Which instance.
-   * @param {import('../../motion/pose-mix.js').PoseMix} mix
+   * @param {import('../../motion/bodies/pose-mix.js').PoseMix} mix
    * @param {boolean} casts Whether that one throws a shadow.
    */
   setMix(slot, mix, casts) {

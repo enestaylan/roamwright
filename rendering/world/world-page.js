@@ -19,7 +19,9 @@ import { clamp, lerp } from '../../math/numbers/scalar.js';
 import { checkWholeRows } from '../../runtime/kinds/check-rows.js';
 import { checkOptions, partOf } from '../../runtime/kinds/check-options.js';
 import { WALK_AND_FLY_KEYS, createControlsPanel, createKeyGuide } from '../../runtime/pages/key-guide.js';
+import { PAGE_BASE_CSS } from '../../runtime/pages/page-base.js';
 import { PAGE_ICONS, createPageButtons } from '../../runtime/pages/page-buttons.js';
+import { addPageStyle } from '../../runtime/pages/page-theme.js';
 import { createSettings, daySettings, qualitySetting } from '../../runtime/pages/settings-panel.js';
 import { createWorldSearch } from '../../runtime/search/world-search-page.js';
 import { kindEntries } from '../../runtime/search/world-search.js';
@@ -36,6 +38,13 @@ export const PLACE_FIELDS = Object.freeze({
   'kind?': Object.keys(PLACE_KINDS), // its sign on the map: `landmark` unless given; a `region` and a `district` are written across the ground
   'desc?': 'text', // a line about it, on its card
 });
+
+/**
+ * Lays the ground of the page, before anything stands on it: no scrolling, the safe edges, the world's canvas from edge to edge.
+ *
+ * @param {Document} doc
+ */
+export const layPageGround = doc => addPageStyle(doc, 'pg-style', PAGE_BASE_CSS);
 
 const NEAREST_REACH = 90, // metres from the middle of the small map to its rim, at the least and at the most
   FARTHEST_REACH = 400;

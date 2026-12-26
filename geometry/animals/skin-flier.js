@@ -11,7 +11,7 @@ import { unit } from '../../math/numbers/vectors.js';
 import { HIDE, HideBuilder, PUPIL, blend, chain, clamp, lerp, mottle, pelt, shade, sstep } from './arthropod-parts.js';
 import { squareTo } from './creature-body.js';
 import { socketEye } from './creature-eye.js';
-import { createCreatureField } from '../creature-field.js';
+import { createCreatureField } from '../bodies/creature-field.js';
 import { coloured } from './flier-rows.js';
 import { VEINS } from './hide-tags.js';
 

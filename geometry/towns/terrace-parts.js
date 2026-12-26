@@ -22,11 +22,11 @@
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';
-import { inFrame } from '../assemble.js';
-import { placedPart } from '../placed-part.js';
+import { inFrame } from '../builder/assemble.js';
+import { placedPart } from '../builder/placed-part.js';
 import { bedPlant } from '../plants/plant-ways.js';
 import { turned } from '../props/turned.js';
-import { paint } from '../stuff.js';
+import { paint } from '../builder/stuff.js';
 import { uprightJoint } from './house-parts.js';
 import { shaded, solidsOf, stoneOf } from './stonework-parts.js';
 
@@ -278,7 +278,7 @@ export const gardenBasin = placedPart(
 /**
  * The middle of a great fountain: a pedestal, a shaft, and bowls one over another, each spilling into the one below, under a finial. It stands in
  * a basin's water (`gardenBasin`). Its joints: `bowls`, one for each from the lowest, at the face of the water in it: `wide` is that water, `lip`
- * the breadth of the bowl's rim and `over` how high the rim stands above it. `createFountainWater` (rendering/water/fountain-water.js) lays the
+ * the breadth of the bowl's rim and `over` how high the rim stands above it. `createFountainWater` (rendering/towns/fountain-water.js) lays the
  * water in them and lets it fall.
  */
 export const fountainTiers = placedPart(

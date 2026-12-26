@@ -1,10 +1,10 @@
 /**
- * The recipes of what stands about a farmyard, each a row of parts: a well with a bucket on its rope, a trough, a bale, straw on a floor, a punt on the bank of its pond.
+ * The recipes of what stands about a farmyard, each a row of parts: a well with a bucket on its rope, a trough, a bale, straw on a floor, a plough, a punt on the bank of its pond.
  *
  * @level whole
  * @module
  */
-import { bale, strewnStraw, trough, wellCurb, windlass } from './farmyard-parts.js';
+import { bale, plough, strewnStraw, trough, wellCurb, windlass } from './farmyard-parts.js';
 import { flatBoat } from './flat-boat.js';
 import { VESSELS } from './vessel-kinds.js';
 
@@ -22,4 +22,5 @@ export const FARMYARD = {
   strawBale: { title: 'Bale of straw', recipe: { bale: { part: bale } } },
   punt: { title: 'Punt drawn up on a bank', recipe: { hull: { part: flatBoat } } },
   straw: { title: 'Straw on a floor', recipe: { straw: { part: strewnStraw } } },
+  plough: { title: 'Plough', recipe: { plough: { part: plough } } },
 };

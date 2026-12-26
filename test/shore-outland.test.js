@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createShoreBend } from '../geometry/land/coast-wander.js';
-import { measureOutline, traceZero } from '../geometry/outline-measure.js';
+import { measureOutline, traceZero } from '../geometry/ground/outline-measure.js';
 import { createShoreOutland } from '../geometry/land/shore-outland.js';
 import { createNoise } from '../math/numbers/noise.js';
 

@@ -14,7 +14,9 @@
  */
 import { Matrix4 } from 'three';
 import { kindOf } from '../../runtime/kinds/kinds.js';
-import { assemble } from '../assemble.js';
+import { assemble } from '../builder/assemble.js';
+import { arrowHead, fletching } from './arrow-parts.js';
+import { fiddle, fiddleBow } from './fiddle-parts.js';
 import { closedBook, coiledLine, cupTray, grapnelHooks, pipeBowl, starPoints, tankard } from './held-parts.js';
 import {
   BLADE_LINES,
@@ -55,14 +57,14 @@ import { WORK_TOOLS } from './work-tools.js';
  *   half its breadth.
  * @property {number} [reach] In a fight: how far past the hand it strikes, metres. A blade's is its own length. 0.6 where it is not told.
  * @property {string[] | ((strike: number, seed: number) => string)} [cuts] The cuts it is swung in, by turns, of `DEFAULT_CUTS`
- *   (motion/melee-cuts.js) or of the fights' own; or a function that chooses one.
+ *   (motion/fights/melee-cuts.js) or of the fights' own; or a function that chooses one.
  * @property {boolean} [heavy] Whether its blows drive a guard back: those of more than 1.15 m of reach do.
  * @property {boolean} [couched] Fought with as a spear is: held in both hands on guard, thrust, and warded off with its shaft.
  * @property {'arrow' | 'quarrel' | 'knife'} [shoots] What leaves it, or is thrown for it, when a scene shoots from who holds it.
  *
  * @typedef {object} ToolKind
  * @property {string} [title] What it is called, for a search and a caption.
- * @property {Object<string, { part: Function, on?: string }>} [recipe] Its parts (geometry/assemble.js). In a scabbard only the part named `hilt`
+ * @property {Object<string, { part: Function, on?: string }>} [recipe] Its parts (geometry/builder/assemble.js). In a scabbard only the part named `hilt`
  *   is seen.
  * @property {ToolHold} [hold] How it is carried.
  * @property {{ part: Function }} [sheath] What it is put into, at the hip or the belt: told how `long` and `wide` the `blade` is.
@@ -94,6 +96,17 @@ const curved = (title, line, { guard = 0.09, ...hold } = {}) => ({
   hold: { r: 0.013, stow: 'hip', reach: line.at(-1)[0] + 0.05, ...hold },
   ...(!hold.bare && { sheath: { part: scabbard, soft: hold.stow === 'belt', line } }),
 });
+// What a bow shoots, held at the middle of its shaft.
+const dart = (title, { behind, ahead, thick, vanes, long, shape = 'broad' }) => ({
+  title,
+  recipe: {
+    shaft: { part: haft, behind, ahead, seat: 0.004, rings: [[-1, thick / 2, thick / 2], [1, thick / 2, thick / 2]] }, // prettier-ignore
+    head: { part: arrowHead, on: 'shaft.top', shape },
+    fletching: { part: fletching, on: 'shaft.foot', vanes, long, shaft: thick, turn: vanes === 2 ? Math.PI / 2 : 0 }, // prettier-ignore
+  },
+  hold: { r: thick / 2, bare: true },
+});
+const ARROW = dart('Arrow', { behind: 0.42, ahead: 0.36, thick: 0.009, vanes: 3, long: 0.14 });
 // A long shaft slung from the left hip to over the right shoulder.
 const ALONG_BACK = [0.04, 1.25, 0, 0.31, 0.95, -0.02, -0.02];
 const DULL_IRON = { color: 0x7d7a6c, of: 'plate' },
@@ -464,6 +477,21 @@ export const TOOLS = {
       turned: Math.PI / 2,
     },
   },
+  arrow: ARROW,
+  // with tow wrapped behind its head, to be shot alight
+  fireArrow: {
+    title: 'Fire arrow',
+    recipe: {
+      ...ARROW.recipe,
+      shaft: { ...ARROW.recipe.shaft, leather: 0x2a1c12, rings: [[-1, 0.0045, 0.0045], [0.68, 0.0045, 0.0045], [0.7, 0.02, 0.02, 'leather'], [0.8, 0.031, 0.029, 'leather'], [0.9, 0.024, 0.026, 'leather'], [0.94, 0.007, 0.007, 'leather'], [1, 0.0045, 0.0045]] }, // prettier-ignore
+    },
+    hold: ARROW.hold,
+  },
+  // a crossbow's: short and stout, with two vanes, so that it lies flat on the rail
+  quarrel: dart('Quarrel', { behind: 0.17, ahead: 0.17, thick: 0.013, vanes: 2, long: 0.09, shape: 'bodkin' }),
+  // by its neck, its body behind the hand
+  fiddle: { title: 'Fiddle', recipe: { body: { part: fiddle, by: 'neck' } }, hold: { r: 0.013, bare: true } },
+  fiddleBow: { title: 'Fiddle’s bow', recipe: { bow: { part: fiddleBow } }, hold: { r: 0.009, bare: true } },
   pipe: {
     title: 'Pipe',
     recipe: {
@@ -509,7 +537,7 @@ export const toolOf = (name, list) => kindOf('tool', name, { builtIn: TOOLS, lis
  * @param {Object<string, number | number[]>} [more.stuffs] The stuffs of whoever carries it (`wood`, `steel`, `leather`, `iron`, `metal`), for what the
  *   tool's row does not colour itself.
  * @param {import('../../runtime/kinds/kinds.js').KindList} [more.list] The world's own list of kinds, where a page has more than one world.
- * @returns {Object<string, Object<string, import('../assemble.js').Joint>>} The joints of each part.
+ * @returns {Object<string, Object<string, import('../builder/assemble.js').Joint>>} The joints of each part.
  */
 export function buildTool(into, tool, options, { stuffs, list } = {}) {
   const { recipe, hold } = typeof tool === 'string' ? toolOf(tool, list) : tool;

@@ -5,11 +5,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Vector3 } from 'three';
-import { assemble, definePart, jointAt } from '../geometry/assemble.js';
-import { GB } from '../geometry/builder.js';
-import { placedPart, stand } from '../geometry/placed-part.js';
-import { createUnitShapes } from '../geometry/primitives.js';
-import { standingGround } from '../geometry/standing-ground.js';
+import { assemble, definePart, jointAt } from '../geometry/builder/assemble.js';
+import { GB } from '../geometry/builder/builder.js';
+import { placedPart, stand } from '../geometry/builder/placed-part.js';
+import { createUnitShapes } from '../geometry/builder/primitives.js';
+import { standingGround } from '../geometry/ground/standing-ground.js';
 import { stillFlame } from '../geometry/props/light-parts.js';
 import { placedThing } from '../geometry/towns/placed-thing.js';
 import { placedTool } from '../geometry/towns/placed-tool.js';
@@ -754,6 +754,11 @@ test('the stones of a fallen wall lie on its mound, and some of them are squared
   assert.ok(top({ rise: 2 })[0] < 0, 'its edge is in the ground');
   const faces = share => built(into => blocks.rubbleHeap(into, { count: 30, blocks: share })).corners.length;
   assert.ok(faces(1) < faces(0), 'a block has fewer faces than a broken stone');
+  const corner = even => {
+    const { corners } = built(into => blocks.rubbleHeap(into, { wide: 8, deep: 8, count: 400, size: 0.3, even }));
+    return corners.filter((x, i) => i % 3 === 0 && Math.abs(x) > 3 && Math.abs(corners[i + 2]) > 3).length;
+  };
+  assert.ok(corner(true) > 2 * corner(false), 'one that lies even reaches into its corners');
 });
 
 test('a hung cloth falls from its joint, as wide and as long as it is told', () => {

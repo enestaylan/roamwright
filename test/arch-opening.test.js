@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createCourtyardParts } from '../geometry/towns/house-kit-courtyard-parts.js';
-import { plainUnitShapes } from '../geometry/primitives.js';
+import { plainUnitShapes } from '../geometry/builder/primitives.js';
 
 const RING = 0.26,
   SPRING = 2.6;

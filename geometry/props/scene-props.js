@@ -3,9 +3,9 @@
  * carry point so figures can hold, pass or set them down. Worker-safe (no DOM or WebGL).
  * @module
  */
-import { revolveProfile } from '../lathed-vessel.js';
+import { revolveProfile } from '../shapes/lathed-vessel.js';
 import * as THREE from 'three';
-import { C, TRS, createFigureUnitShapes, defaultUnitShapes, stick } from '../primitives.js';
+import { C, TRS, createFigureUnitShapes, defaultUnitShapes, stick } from '../builder/primitives.js';
 import { sackStanding } from './prop-sacks.js';
 
 let fallbackHead = null;
@@ -218,7 +218,7 @@ export function buildClayBomb(builder, { clay = 0x6c513e, strap = 0x3a2a1e, wax 
   builder.add(shapes.sph, C(clay), TRS(0, -0.012, 0.018, 0.088, 0.092, 0.088));
   builder.add(shapes.cyl16, sCol, TRS(0, -0.012, 0.018, 0.093, 0.018, 0.093));
   builder.add(shapes.cyl16, sCol, TRS(0, -0.012, 0.018, 0.093, 0.018, 0.093, 0, 0, Math.PI / 2));
-  builder.add(shapes.cyl6, C(wax), TRS(0, 0.078, 0.018, 0.024, 0.016, 0.024));
+  builder.add(shapes.cyl6, C(wax), TRS(0, 0.036, 0.018, 0.024, 0.016, 0.024));
 }
 
 /**

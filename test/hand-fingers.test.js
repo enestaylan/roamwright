@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { posedHand } from '../geometry/people/hand-form.js';
 import { createFigureBuilder } from '../geometry/people/figure-body.js';
-import { flatPose, handOf, slackPose } from '../motion/figure-fingers.js';
-import { gripMiddle, shutPose } from '../motion/hand-grasp.js';
+import { flatPose, handOf, slackPose } from '../motion/people/figure-fingers.js';
+import { gripMiddle, shutPose } from '../motion/people/hand-grasp.js';
 
 const COUNTS = [2, 3, 5, 6],
   apart = (a, b) => Math.hypot(...a.map((v, k) => v - b[k]));

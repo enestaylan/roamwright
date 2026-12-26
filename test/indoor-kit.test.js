@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { BoxGeometry, Color, Group, Mesh, MeshStandardMaterial, Raycaster, Vector3 } from 'three';
-import { GB } from '../geometry/builder.js';
+import { GB } from '../geometry/builder/builder.js';
 import { createIndoorKit, darkVeil } from '../rendering/rooms/indoor-kit.js';
 import { bakeRoomMeshesAsync } from '../rendering/rooms/room-light.js';
 

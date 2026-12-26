@@ -19,9 +19,9 @@
  */
 import { dim } from '../../math/numbers/color.js';
 import { lerp } from '../../math/numbers/scalar.js';
-import { definePart, needed } from '../assemble.js';
-import { clothBuilder } from '../hung-cloth.js';
-import { C, defaultUnitShapes, stick, without } from '../primitives.js';
+import { definePart, needed } from '../builder/assemble.js';
+import { clothBuilder } from '../cloth/hung-cloth.js';
+import { C, defaultUnitShapes, stick, without } from '../builder/primitives.js';
 import { createFurledSails } from './ship-furled.js';
 import { hangRope, sweepRound } from './ship-ropes.js';
 import { CLOTH, HEMP, PUFF, SEAM, createShipSails, sparOf } from './ship-sails.js';

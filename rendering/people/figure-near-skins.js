@@ -8,7 +8,7 @@
  * @module
  */
 import * as THREE from 'three';
-import { HEAD } from '../../geometry/figure-bones.js';
+import { HEAD } from '../../geometry/bodies/figure-bones.js';
 import { hairShown } from '../materials/person-strands.js';
 import { marksTexture } from '../materials/person-textures.js';
 

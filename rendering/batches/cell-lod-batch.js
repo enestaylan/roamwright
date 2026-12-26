@@ -5,7 +5,7 @@
  * @module
  */
 import * as THREE from 'three';
-import { geometryView, lighterTwin } from '../../geometry/geometry-view.js';
+import { geometryView, lighterTwin } from '../../geometry/meshes/geometry-view.js';
 import { RENDER_LAYERS } from '../gpu/context.js';
 import { initMirrorBounds } from '../mirrors/mirror-bounds.js';
 import { createTreeImpostorBatch, createTreeImpostorMaterial } from './tree-impostor.js';

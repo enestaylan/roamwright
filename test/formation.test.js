@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { mulberry32 } from '../math/numbers/random.js';
-import { formationSlot, marchTiming, meleeOffset } from '../motion/formation.js';
+import { formationSlot, marchTiming, meleeOffset } from '../motion/troops/formation.js';
 
 test('formationSlot breaks rigid grids deterministically without allocations', () => {
   const rngA = mulberry32(42);

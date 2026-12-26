@@ -10,7 +10,7 @@ import { kindOf } from '../../runtime/kinds/kinds.js';
 import { burningIn } from '../props/craft.js';
 import { fireOnCoals } from '../../runtime/towns/effect-sites.js';
 import { THINGS } from '../props/thing-kinds.js';
-import { C, createUnitShapes } from '../primitives.js';
+import { C, createUnitShapes } from '../builder/primitives.js';
 import { furnish } from './furnish.js';
 import { shape, wallBox } from './room-frame.js';
 

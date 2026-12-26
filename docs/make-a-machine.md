@@ -21,13 +21,13 @@ buildCart(into, 'tiltWagon', { tilt: { cloth: 0x7f9a8a, hoops: 7 }, foreWheels: 
 buildCart(into, 'cart', { wheels: { broken: 0.3 }, shafts: null }); // a wreck
 ```
 
-The kinds are `cart`, `wagon`, `tiltWagon` and `flatbed` as they stand unharnessed, and `oxCart`, `oxWagon`, `horseWagon` and `coach` as a team draws them. Each stands on the ground round the origin, its front to +z.
+The kinds are `cart`, `handcart` (for one person between its shafts, who draws it or, turned about, pushes it), `wagon`, `tiltWagon` and `flatbed` as they stand unharnessed, and `oxCart`, `oxWagon`, `horseWagon` and `coach` as a team draws them. Each stands on the ground round the origin, its front to +z.
 
 The props of a town load them too: `propVehicle(kit, random, 'wagon', { load: 'barrels' })` of `createProps` takes the same words, and `load` is `sacks`, `crates`, `barrels`, `stores`, `sheaves` or null.
 
 ## Make one of your own
 
-This handcart has wheels of planks. It is told to the engine once, and is then built, loaded and driven by its name.
+This little cart has wheels of planks. It is told to the engine once, and is then built, loaded and driven by its name.
 
 ```js
 import { GeometryBuilder } from 'roamwright';
@@ -37,7 +37,7 @@ import { buildCart } from 'roamwright/geometry/vehicles/cart-kinds.js';
 import { wheel } from 'roamwright/geometry/vehicles/cart-wheel.js';
 import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
 
-defineKind('vehicle', 'handcart', {
+defineKind('vehicle', 'plankCart', {
   recipe: {
     axle: { part: axle, high: 0.8, wide: 1 }, // it stands on wheels 0.8 m high
     wheels: { part: wheel, on: 'axle.ends', spokes: 0 },
@@ -48,7 +48,7 @@ defineKind('vehicle', 'handcart', {
   moves: { wheels: 'rolls' },
 });
 
-buildCart(new GeometryBuilder(), 'handcart', { wood: 0x8a6a48 });
+buildCart(new GeometryBuilder(), 'plankCart', { wood: 0x8a6a48 });
 ```
 
 To change one of the engine's, spread its recipe: `{ ...CARTS.wagon.recipe, bench: null }`.
@@ -96,7 +96,7 @@ A kind's `moves` names the parts that move. `rolls` turns a part on its axle by 
 ```js
 import { Group } from 'three';
 import { createHouseKit } from 'roamwright/geometry/towns/house-kit.js';
-import { createUnitShapes } from 'roamwright/geometry/primitives.js';
+import { createUnitShapes } from 'roamwright/geometry/builder/primitives.js';
 import { createProps } from 'roamwright/geometry/props/props.js';
 import { createNoise } from 'roamwright/math/numbers/noise.js';
 import { createHash, mulberry32 } from 'roamwright/math/numbers/random.js';
@@ -123,7 +123,7 @@ wagons.end();
 
 `wagons.beasts` has the places of the team before the wagon's middle, so that whoever draws oxen or horses knows where they go. `createRoadTrafficRenderer` does all of this for a land's roads: a convoy's members are `'walker'`, `'rider'` or a vehicle by its kind, and as many oxen walk before it as its yoke has room for.
 
-How a vehicle lies on its way is `layOnWay` of `motion/vehicle-rolling.js`. It is worked out from the way and the metres gone, so a scene can be wound back. The same module has `straightWay(heightAt, { x, z, heading })`, a straight road over your ground, and `pointOnVehicle(lie, { side, up, ahead })`, where a point of the vehicle is: `follow` returns the `lie`, so a rope can be tied to a pole's tip.
+How a vehicle lies on its way is `layOnWay` of `motion/vehicles/vehicle-rolling.js`. It is worked out from the way and the metres gone, so a scene can be wound back. The same module has `straightWay(heightAt, { x, z, heading })`, a straight road over your ground, and `pointOnVehicle(lie, { side, up, ahead })`, where a point of the vehicle is: `follow` returns the `lie`, so a rope can be tied to a pole's tip.
 
 ## One by itself
 
@@ -151,7 +151,7 @@ carriage.nodes.wheels[0].visible = false; // it lost a wheel
 carriage.follow(ahead => ({ x: 0, y: 0, z: 30 + ahead }), 30); // each frame: thirty metres on
 ```
 
-`nodes` has the moving parts by name, one for each place, and `nodes.still` the rest. `joints` are measured in the node their part moves with. `move({ travel: 3 })` rolls the wheels where the carriage stands. For a renderer of your own, `splitMoving(newInto, recipe, moves)` (`geometry/moving-parts.js`) builds what stands still and each moving part apart; its `places` say which part each stands `on`, `at` which place in it, and how `high` it is there.
+`nodes` has the moving parts by name, one for each place, and `nodes.still` the rest. `joints` are measured in the node their part moves with. `move({ travel: 3 })` rolls the wheels where the carriage stands. For a renderer of your own, `splitMoving(newInto, recipe, moves)` (`geometry/builder/moving-parts.js`) builds what stands still and each moving part apart; its `places` say which part each stands `on`, `at` which place in it, and how `high` it is there.
 
 ## A vehicle of today
 
@@ -276,11 +276,14 @@ The engine's own are rows of numbers, `SHIP_PRESETS`. To change one of its parts
 | `lateenMast`, `lateenYard`                     | `ship-lateen.js`          | `hull.deck`, `mast.yard`                  | `ahead`, `high`, `slung`; `sail`                                                                                                                                                                                                                |
 | `oars`, `steeringOars`, `tiller`, `anchors`    | `ship-fittings.js`        | `hull.sides`, `hull.stern`, `hull.stem`   | `banks`, `count`, `ahead`, `gap`, `reach`, `laid`; `binnacle`; `size`                                                                                                                                                                           |
 | `hatchway`, `deckhouse`, `capstan`, `windlass` | `ship-fittings.js`        | `deck.hatch`, `hull.deck`                 | `along`, `high`, `roof`; `ahead`                                                                                                                                                                                                                |
+| `lookoutBasket`, `sternSweep`                  | `ship-lookout.js`         | stood by `at`                             | `wide`, `high`, `hoops`; `long`, `blade`                                                                                                                                                                                                        |
 | `pinRails`, `pumps`, `ladder`, `bitts`         | `ship-deck-gear.js`       | `mast.foot`, `hull.fore`, `hull.stem`     | `side`                                                                                                                                                                                                                                          |
 | `fenders`, `nets`, `casks`, `coils`            | `ship-stores.js`          | `hull.rail`, `hull.deck`                  | `berth`; `ahead`                                                                                                                                                                                                                                |
 | `flag`, `sternLantern`, `ridingLight`          | `ship-stores.js`          | `mast.head`, `hull.stern`, `mast.foot`    | `flagColour`, `lanternColour`                                                                                                                                                                                                                   |
 | `hungShields`                                  | `ship-war-gear.js`        | `hull.rail`                               | `count`, `rows`, `side`, `run`, `drop`, `apart`, `out`, `round`, `tones`, `boss`                                                                                                                                                                |
 | `beastHead`                                    | `ship-war-gear.js`        | `hull.stem`                               | `size`, `rise`, `reach`, `ears`, `gape`, `mane`, `wood`, `muzzle`, `metal`, `eyes`                                                                                                                                                              |
+
+A ship at her berth or at anchor rides the water with all that is on her: `createRidingGroup` (`rendering/ships/riding-group.js`) is what is drawn with her, `createRidingDeck` (`motion/ships/riding-deck.js`) the deck a visitor stands on, by the same matrix, and `createMooringLines` (`rendering/ships/mooring-lines.js`) her hawsers, which slacken and draw taut as she moves.
 
 `joins` names a second joint, for what runs from one part to another: `{ part: stays, on: 'mizzen.head', joins: 'main.foot' }`. A mast and all that hangs on it can stand ashore as well, and an `anchor` can hang by itself.
 
@@ -307,7 +310,7 @@ In a scene of your own it is `createMachines({ parent, groundAt, machines })` (`
 ```js
 import { GeometryBuilder } from 'roamwright';
 import { buildMachine } from 'roamwright/geometry/machines/machine-kinds.js';
-import { LOOSED } from 'roamwright/motion/machine-work.js';
+import { LOOSED } from 'roamwright/motion/machines/machine-work.js';
 
 const camp = new GeometryBuilder();
 buildMachine(camp, 'trebuchet', { wood: 0x5c4a36 }, { state: LOOSED }); // its arm up, its stone gone
@@ -335,8 +338,8 @@ A well with a windlass, for a farm. The bucket goes down as far as you say and c
 ```js
 import { drum, rope, trestles } from 'roamwright/geometry/machines/gear-parts.js';
 import { kibble } from 'roamwright/geometry/machines/mine-parts.js';
-import { hoists } from 'roamwright/motion/machine-work.js';
-import { winds } from 'roamwright/motion/part-moves.js';
+import { hoists } from 'roamwright/motion/machines/machine-work.js';
+import { winds } from 'roamwright/motion/machines/part-moves.js';
 import { createMachines } from 'roamwright/rendering/machines/machines.js';
 import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
 
@@ -360,7 +363,7 @@ To change one of the engine's, spread its row and its recipe: `{ ...MACHINES.cra
 
 ### What a part does
 
-`moves` says how each part follows the state of the machine, a word or a movement with measures of its own (`motion/part-moves.js`). What stands on a part goes with it.
+`moves` says how each part follows the state of the machine, a word or a movement with measures of its own (`motion/machines/part-moves.js`). What stands on a part goes with it.
 
 | Movement                     | What it does                                                         | It follows          |
 | ---------------------------- | -------------------------------------------------------------------- | ------------------- |
@@ -378,7 +381,7 @@ To change one of the engine's, spread its row and its recipe: `{ ...MACHINES.cra
 
 `told` is `{ from, to }`, how far at `open` 0 and 1 (radians, or metres for what slides), or a function of the state.
 
-`works` says what the machine does by itself, from the moment alone, so that a scene can be wound back (`motion/machine-work.js`): `hoists({ up, hold, down, rest, turn })`, `opens({ hours: [6, 20], takes })` or `opens({ every, stays, takes })`, `strikes({ every })`, `looses({ winds, waits })`, `goesToAndFro({ far, pace })`, a list of them, or a function of your own that writes in the state: `state => void (state.open = state.wind > 8 ? 0 : 1)`. With `works: null` you write in `machines[0].state` yourself. A kind's `bars` names the parts that stop a walker while it is shut.
+`works` says what the machine does by itself, from the moment alone, so that a scene can be wound back (`motion/machines/machine-work.js`): `hoists({ up, hold, down, rest, turn })`, `opens({ hours: [6, 20], takes })` or `opens({ every, stays, takes })`, `strikes({ every })`, `looses({ winds, waits })`, `goesToAndFro({ far, pace })`, a list of them, or a function of your own that writes in the state: `state => void (state.open = state.wind > 8 ? 0 : 1)`. With `works: null` you write in `machines[0].state` yourself. A kind's `bars` names the parts that stop a walker while it is shut.
 
 ### Its parts
 

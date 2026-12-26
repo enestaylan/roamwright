@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { measureFrameLayers } = require('./frame-layers.cjs');
+const { eyeFamiliesWith, eyeFamily, measureFrameLayers } = require('./frame-layers.cjs');
 
 test('eye exclusions leave reflected objects and shadow casters in their own passes', async () => {
   const eye = {},
@@ -75,4 +75,25 @@ test('eye exclusions leave reflected objects and shadow casters in their own pas
   );
   assert.equal(game.mirror.off, false);
   assert.deepEqual([list.push, renderer.render, renderer.shadowMap.render], original);
+});
+
+test('a draw is told by its family, and the world`s own house materials by where the page holds them', () => {
+  const of = key => ({ customProgramCacheKey: () => key }),
+    mesh = (attributes = {}, name = '') => ({ name, geometry: { attributes } }),
+    house = {},
+    game = { quarters: [{ group: { traverse: visit => visit(house) } }] },
+    family = eyeFamily(game);
+  assert.equal(family(mesh({}, 'ground'), of('')), 'terrain and roads');
+  assert.equal(family(mesh({ aBank: {} }), of('')), 'water');
+  assert.equal(family(mesh({}, 'the crowd'), of('')), 'crowds and herds');
+  assert.equal(family(mesh({ aLeaf: {} }), of('')), 'foliage and ground cover');
+  assert.equal(family(house, of('')), 'buildings and street kit');
+  assert.equal(family(mesh(), of('surf:wall:1')), 'buildings and street kit');
+  assert.equal(family(mesh(), { ...of(''), isShaderMaterial: true }), 'sky and effects');
+  const plaster = of('surf:tri');
+  assert.equal(family(mesh(), plaster), 'other props and surfaces');
+  const text = eyeFamiliesWith('MINE.materials'),
+    ofPage = window => new Function('window', `return (${text})`)(window)({ quarters: [] });
+  assert.equal(ofPage({ MINE: { materials: { plaster } } })(mesh(), plaster), 'buildings and street kit');
+  assert.equal(ofPage({})(mesh(), plaster), 'other props and surfaces');
 });

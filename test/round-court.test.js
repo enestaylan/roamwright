@@ -7,7 +7,7 @@ import { archLeaf } from '../geometry/towns/gate-parts.js';
 import { archWall } from '../geometry/towns/masonry-parts.js';
 import { roundWall } from '../geometry/towns/round-wall-parts.js';
 import { fountainTiers, gardenBasin } from '../geometry/towns/terrace-parts.js';
-import { createFountainWater, fountainFalls } from '../rendering/water/fountain-water.js';
+import { createFountainWater, fountainFalls } from '../rendering/towns/fountain-water.js';
 
 const houses = createHouseKit({ shapes: createUnitShapes() });
 function built(make) {

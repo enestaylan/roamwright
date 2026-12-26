@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { SHELTER_RUNS, createCampShelters } from 'roamwright/geometry/towns/camp-shelters.js';
 import { createHouseKit } from 'roamwright/geometry/towns/house-kit.js';
-import { C, createUnitShapes } from 'roamwright/geometry/primitives.js';
+import { C, createUnitShapes } from 'roamwright/geometry/builder/primitives.js';
 import { createProps } from 'roamwright/geometry/props/props.js';
 import { createNoise } from 'roamwright/math/numbers/noise.js';
 import { createHash, mulberry32 } from 'roamwright/math/numbers/random.js';

@@ -5,22 +5,22 @@ import { Euler, Matrix4, MeshBasicMaterial, Vector3 } from 'three';
 import { createMovingWhole } from '../rendering/vehicles/moving-whole.js';
 import { mulberry32, createHash } from '../math/numbers/random.js';
 import { createNoise } from '../math/numbers/noise.js';
-import { assemble } from '../geometry/assemble.js';
-import { GB } from '../geometry/builder.js';
+import { assemble } from '../geometry/builder/assemble.js';
+import { GB } from '../geometry/builder/builder.js';
 import { createHouseKit } from '../geometry/towns/house-kit.js';
-import { splitMoving } from '../geometry/moving-parts.js';
-import { createUnitShapes } from '../geometry/primitives.js';
+import { splitMoving } from '../geometry/builder/moving-parts.js';
+import { createUnitShapes } from '../geometry/builder/primitives.js';
 import { createProps } from '../geometry/props/props.js';
 import { axle, bed, sides } from '../geometry/vehicles/cart-frame.js';
 import { shafts } from '../geometry/vehicles/cart-draught.js';
 import { CARTS, buildCart } from '../geometry/vehicles/cart-kinds.js';
 import { wheel } from '../geometry/vehicles/cart-wheel.js';
-import { movePart } from '../motion/part-moves.js';
-import { jointOnVehicle } from '../motion/vehicle-reach.js';
-import { ROLLING, layOnWay, pointOnVehicle, straightWay, vehicleLie } from '../motion/vehicle-rolling.js';
+import { movePart } from '../motion/machines/part-moves.js';
+import { jointOnVehicle } from '../motion/vehicles/vehicle-reach.js';
+import { ROLLING, layOnWay, pointOnVehicle, straightWay, vehicleLie } from '../motion/vehicles/vehicle-rolling.js';
 import { createKindList, defineKind } from '../runtime/kinds/kinds.js';
 
-const HANDCART = {
+const PLANK_CART = {
   axle: { part: axle, high: 0.8, wide: 1 },
   wheels: { part: wheel, on: 'axle.ends', spokes: 0 },
   bed: { part: bed, on: 'axle.bed', long: 1.4, wide: 0.8 },
@@ -70,12 +70,12 @@ test('a wheel by itself stands on the ground, and a broken one has lost a share 
   assert.throws(() => wheel(new GB(), { high: 900 }), /high/);
 });
 
-test('a handcart of ones own is a recipe of the same parts', () => {
+test('a cart of ones own is a recipe of the same parts', () => {
   const into = new GB(),
-    joints = assemble(into, HANDCART, { wood: 0x8a6a48 });
+    joints = assemble(into, PLANK_CART, { wood: 0x8a6a48 });
   assert.equal(joints.wheels.length, 2);
   near(lowest(corners(into)), 0, 0.02);
-  assert.throws(() => assemble(new GB(), HANDCART, { wheles: { high: 2 } }), /wheles/);
+  assert.throws(() => assemble(new GB(), PLANK_CART, { wheles: { high: 2 } }), /wheles/);
 });
 
 // All corners of the parts of a whole that moves, put back in their places.
@@ -209,8 +209,8 @@ test('props load a vehicle with what is usual for it, or what is asked, of a kin
   for (const load of ['sacks', 'crates', 'sheaves']) assert.ok(built((kit, random) => propCart(kit, random, { load })) > bare, load);
   assert.throws(() => built((kit, random) => propCart(kit, random, { load: 'stars' })), /no load "stars"/);
   assert.throws(() => built((kit, random) => propVehicle(kit, random, 'sledge')), /sledge/);
-  defineKind('vehicle', 'handcart', { recipe: HANDCART, moves: { wheels: 'rolls' } }, { list });
-  assert.ok(built((kit, random) => propVehicle(kit, random, 'handcart')) > 300);
+  defineKind('vehicle', 'plankCart', { recipe: PLANK_CART, moves: { wheels: 'rolls' } }, { list });
+  assert.ok(built((kit, random) => propVehicle(kit, random, 'plankCart')) > 300);
 });
 
 test('one vehicle by itself: a node for each part that moves, its wheels one shape, turned by the way it has gone', () => {

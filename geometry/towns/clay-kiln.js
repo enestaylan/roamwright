@@ -5,14 +5,14 @@
 
 import { TAU } from '../../math/numbers/scalar.js';
 import { dim } from '../../math/numbers/color.js';
-import { sampleSurface } from '../sampled-surface.js';
+import { sampleSurface } from '../shapes/sampled-surface.js';
 
 /**
  * Build a weathered clay updraft kiln in local coordinates, with its stokehole
  * facing +z and flue open overhead. Width, height and the linear clay colour
  * describe the finished shell; its inner surface is soot-dark.
  *
- * @param {import('../builder.js').GB} kit The builder it goes into.
+ * @param {import('../builder/builder.js').GB} kit The builder it goes into.
  * @param {object} [o]
  * @param {number} [o.radius=2] Metres from its middle to its wall.
  */

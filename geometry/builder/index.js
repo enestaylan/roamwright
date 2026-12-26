@@ -1,0 +1,17 @@
+/** The builder everything is put together with: unit shapes, parts and wholes made of them, parts that move, colours, and copies of one model: what `roamwright` gives of them. @module */
+
+export { assemble, definePart, inFrame, jointAt } from './assemble.js';
+export { paint } from './stuff.js';
+export { GeometryBuilder, flatNormals, geometryOf, padParts } from './builder.js';
+export { createUnitShapes, createFigureUnitShapes, goredDomeGeometry } from './primitives.js';
+export { createShapeBatches, placeInstances, splitInstanceVariants } from './instances.js';
+export { FAR_FORMS, farFormArrays, farFormMatrix, fitFarForm, fitKitFarForm, placeFarForm } from './far-forms.js';
+export { defaultValueNoise, defaultFractalNoise } from './defaults.js';
+export { layFrame, boxFacePlacer, createBuilderFrame } from './builder-frame.js';
+export { HOUSE_PALETTE, tagGround, HOUSE_KEYS, KIT_KEYS, COURTYARD_PALETTE, KIT_LUMP } from './house-kit-palette.js';
+export { ROOM, SIDE, SURFACE, CityFaces, OPEN_SKY, wallFrame, skyShare } from './city-surface.js';
+export { aimedFrame } from './aimed-frame.js';
+export { cutBuilderCells } from './builder-cells.js';
+export { placeBankedAt, placement, placeAt } from './placement.js';
+export { whiteInstanceColor } from './instance-color.js';
+export { createInstanceVisibility } from './instance-visibility.js';

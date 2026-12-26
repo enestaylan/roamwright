@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
 import { createSceneProps, furnitureTop, offTop } from '../index.js';
-import { cupTaken } from '../motion/cup-in-hand.js';
+import { cupTaken } from '../motion/people/cup-in-hand.js';
 import { DT, LOOK, people, pipeline, play, world } from './figure-stage.js';
 
 const person = people(),

@@ -17,9 +17,9 @@ import {
 } from 'roamwright';
 import { oneOf } from 'roamwright/geometry/ships/ship-kit.js';
 import { YARD_STOWED } from 'roamwright/geometry/ships/ship-lateen.js';
-import { createBoatSailing, openWaterCourse } from 'roamwright/motion/boat-sailing.js';
-import { hullDimensions, hullPeriods } from 'roamwright/motion/hull-hydrostatics.js';
-import { createWind } from 'roamwright/motion/wind.js';
+import { createBoatSailing, openWaterCourse } from 'roamwright/motion/ships/boat-sailing.js';
+import { hullDimensions, hullPeriods } from 'roamwright/motion/ships/hull-hydrostatics.js';
+import { createWind } from 'roamwright/motion/weather/wind.js';
 import { createBirdFlock } from 'roamwright/rendering/animals/bird-flock.js';
 import { createCreature } from 'roamwright/rendering/animals/creature-figure.js';
 import { creatureMaterial } from 'roamwright/rendering/animals/creature-material.js';
@@ -91,17 +91,31 @@ export function buildSmallWorldLife({ world, rocks, worldGroup, rng, noise, hash
     inTown: (x, z) => Math.abs(x) < 26 && z > -36 && z < 12,
     walkers: 28,
   });
-  addCrowd(marketFolk, [0x8c4b3a, 0x4c6c7c, 0x7b6b4b, 0xa88b5a, 0x5c5b6c, 0x6a7a5a], 0, -14, 340, 'city');
+  addCrowd(marketFolk, { tones: [0x8c4b3a, 0x4c6c7c, 0x7b6b4b, 0xa88b5a, 0x5c5b6c, 0x6a7a5a], x: 0, z: -14, range: 340, kind: 'city' });
   streetBeasts(marketFolk, rng, { dog: 3, cat: 1 }, 0, -14, 240, 'world');
 
   const { x: px, z: pz } = world.pasture,
     cattle = grazeHerd(rng, { count: 10, x: px + 4, z: pz - 2, radius: 13, size: 0.9, spread: 0.16, young: 0.3, inside: x => x > px - 3 });
-  addCrowd(cattle, [0x9a6a4c, 0x80553c, 0xbfa07c, 0xddd3c0], world.pasture.x, world.pasture.z, 340, 'herd', herdSkins.herdLook('cow'));
+  addCrowd(cattle, {
+    tones: [0x9a6a4c, 0x80553c, 0xbfa07c, 0xddd3c0],
+    x: world.pasture.x,
+    z: world.pasture.z,
+    range: 340,
+    kind: 'herd',
+    beasts: herdSkins.herdLook('cow'),
+  });
   const sheep = grazeHerd(rng, {
     ...{ count: 8, x: px - 12, z: pz + 5, radius: 9, size: 0.7, spread: 0.12, roam: 2.2 },
     ...{ body: [0.6, 0.28], room: [0.9, 2.4], lane: [1.5, 4], inside: x => x < px - 9 },
   });
-  addCrowd(sheep, [0xf2ece0, 0xe6dfd0], world.pasture.x - 8, world.pasture.z + 7, 340, 'herd', herdSkins.herdLook('sheep'));
+  addCrowd(sheep, {
+    tones: [0xf2ece0, 0xe6dfd0],
+    x: world.pasture.x - 8,
+    z: world.pasture.z + 7,
+    range: 340,
+    kind: 'herd',
+    beasts: herdSkins.herdLook('sheep'),
+  });
   // And beasts of this world's own (small-world-creatures.js), between the fence and the shore; with a chance of their own, so that nothing else moves for them.
   const own = mulberry32(6),
     clear = (x, z) =>
@@ -113,7 +127,14 @@ export function buildSmallWorldLife({ world, rocks, worldGroup, rng, noise, hash
       ...{ count: 7, x: px + 4, z: pz + 26, radius: 17, aspect: 0.6, size: 0.96, spread: 0.12, young: 0.2, roam: 2 },
       ...{ body: [2.2, 0.8], room: [3, 6], inside: clear },
     });
-  addCrowd(oxen, [0xffffff, 0xeadfd2, 0xd2c6b8], px + 4, pz + 26, 340, 'herd', herdSkins.herdLook('moorox'));
+  addCrowd(oxen, {
+    tones: [0xffffff, 0xeadfd2, 0xd2c6b8],
+    x: px + 4,
+    z: pz + 26,
+    range: 340,
+    kind: 'herd',
+    beasts: herdSkins.herdLook('moorox'),
+  });
   crowdSystem.build();
   let hound = null; // until its body is made
   createCreature('moorhound').then(made => worldGroup.add((hound = made).group));

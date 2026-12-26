@@ -20,11 +20,11 @@
  * @need a dome on a tower, a gatepost or a rotunda; a dome of stained glass, from outside or within
  * @module
  */
-import { inFrame } from '../assemble.js';
-import { placedPart } from '../placed-part.js';
-import { TRS } from '../primitives.js';
-import { sampleSurface } from '../sampled-surface.js';
-import { paint } from '../stuff.js';
+import { inFrame } from '../builder/assemble.js';
+import { placedPart } from '../builder/placed-part.js';
+import { TRS } from '../builder/primitives.js';
+import { sampleSurface } from '../shapes/sampled-surface.js';
+import { paint } from '../builder/stuff.js';
 import { uprightJoint } from './house-parts.js';
 
 const PLAIN_METAL = 0x676e66;

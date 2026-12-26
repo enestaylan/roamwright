@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Vector3 } from 'three';
-import { caninePose } from '../motion/animal-canine-bearing.js';
+import { caninePose } from '../motion/animals/animal-canine-bearing.js';
 import { buildCanineAtOnce } from '../rendering/animals/animal-canine-figure.js';
 
 // Contacts in order through one stride: at a trot a dog's forepaw stays down a little longer than the hind paw it lands with (tools/beast-gaits.cjs). Upper case for forepaws, lower case for hind paws.

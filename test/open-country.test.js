@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { createOpenCountry, layOpenCountry } from '../geometry/land/open-country.js';
 import { createWildCountry } from '../geometry/land/wild-country.js';
-import { createIrrigatedFields, IRRIGATED_FIELDS } from '../geometry/irrigated-fields.js';
+import { createIrrigatedFields, IRRIGATED_FIELDS } from '../geometry/plants/irrigated-fields.js';
 import { colourOpenCountry, sheetSlope } from '../geometry/land/open-country-colour.js';
 import { createFieldHedges } from '../geometry/land/field-hedges.js';
 import { wildCountryDrawnGLSL, wildCountryGLSL, wildCountryMapGLSL } from '../rendering/land/wild-country-surface.js';

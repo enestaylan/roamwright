@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
-import { makeRig, stepRig, LEGS } from 'roamwright/motion/quadruped.js';
-import { sampleSurface } from 'roamwright/geometry/sampled-surface.js';
+import { makeRig, stepRig, LEGS } from 'roamwright/motion/animals/quadruped.js';
+import { sampleSurface } from 'roamwright/geometry/shapes/sampled-surface.js';
 import { erodeHeightfield } from 'roamwright/geometry/land/erosion.js';
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
 

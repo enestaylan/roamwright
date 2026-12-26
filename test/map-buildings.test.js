@@ -6,7 +6,7 @@ import { mendMapData } from '../geometry/maps/map-check.js';
 import { fillStreets } from '../geometry/maps/map-infill.js';
 import { createMapGround } from '../geometry/maps/map-ground.js';
 import { createOldHouses, standOldHouses } from '../geometry/maps/map-old-houses.js';
-import { createUnitShapes } from '../geometry/primitives.js';
+import { createUnitShapes } from '../geometry/builder/primitives.js';
 import { createNoise } from '../math/numbers/noise.js';
 import { rectanglesOverlap } from '../math/plane/rectangles.js';
 

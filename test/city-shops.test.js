@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { stairOf, buildEmbankment } from '../geometry/towns/city-embankment.js';
 import { planQuarter } from '../geometry/towns/city-quarter.js';
 import { GLOW, houseGlows, shopsOf } from '../geometry/towns/city-shops.js';
-import { CityFaces, SURFACE } from '../geometry/city-surface.js';
+import { CityFaces, SURFACE } from '../geometry/builder/city-surface.js';
 import { GOODS, SHOP_PLACES, SHOP_TRADES, dealTrades, nameShop } from '../geometry/towns/shop-trades.js';
 import { layWriting, textWidth, writeText } from '../geometry/towns/sign-letters.js';
 import { glowTexels } from '../math/light/lamp-texels.js';

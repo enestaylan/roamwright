@@ -4,7 +4,7 @@
  */
 
 import { dim } from '../../math/numbers/color.js';
-import { TRS } from '../primitives.js';
+import { TRS } from '../builder/primitives.js';
 import { facePut } from './house-kit-frame.js';
 import { kitDecal } from './house-kit-marks.js';
 import { agedRidge, agedSlope, roofAge } from './roof-age.js';

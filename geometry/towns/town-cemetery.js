@@ -6,8 +6,8 @@
  * @module
  */
 import { dim } from '../../math/numbers/color.js';
-import { GB } from '../builder.js';
-import { C, TRS, defaultUnitShapes } from '../primitives.js';
+import { GB } from '../builder/builder.js';
+import { C, TRS, defaultUnitShapes } from '../builder/primitives.js';
 import { createTombProps } from '../props/prop-tombs.js';
 
 /** Layout, material and draw-distance defaults for {@link createTownCemetery}. */

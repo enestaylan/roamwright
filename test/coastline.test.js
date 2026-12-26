@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createCoast } from '../geometry/land/coastline.js';
-import { measureOutline, traceZero } from '../geometry/outline-measure.js';
+import { measureOutline, traceZero } from '../geometry/ground/outline-measure.js';
 import { createNoise } from '../math/numbers/noise.js';
 
 const noise = createNoise(7),

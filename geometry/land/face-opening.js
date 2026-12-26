@@ -46,7 +46,7 @@ export function faceAt(height, x, z, y, { nx, nz, reach = 40, step = 0.5 }) {
 
 /**
  * Lay an opening into the face of `height` into a geometry builder, as vertex-coloured triangles.
- * @param {Pick<import('../builder.js').GB, 'raw'>} builder - Where its triangles go.
+ * @param {Pick<import('../builder/builder.js').GB, 'raw'>} builder - Where its triangles go.
  * @param {(x: number, z: number) => number} height - The ground the face belongs to, as its mesh is drawn.
  * @param {object} opening
  * @param {number} opening.x - A point near the face below the opening's middle, in metres.

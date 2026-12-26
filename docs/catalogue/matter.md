@@ -12,10 +12,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 ## A broken block's bare corners, for stones drawn by the hundred or at rest on ground of your own
 
-`brokenRock` of `geometry/broken-rock.js`. Broken rock as it falls and lies: blocks parted along flat joints with their corners chipped, many small to few large, sunk in what they lie on and leaning on one another. Pure arithmetic, worker-safe.
+`brokenRock` of `geometry/stones/broken-rock.js`. Broken rock as it falls and lies: blocks parted along flat joints with their corners chipped, many small to few large, sunk in what they lie on and leaning on one another. Pure arithmetic, worker-safe.
 
 ```js
-import { brokenRock } from 'roamwright/geometry/broken-rock.js';
+import { brokenRock } from 'roamwright/geometry/stones/broken-rock.js';
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
 
 const { position, normal, height } = brokenRock(mulberry32(7), { flat: 0.5 }); // the corners of one block, a metre across
@@ -23,13 +23,25 @@ const { position, normal, height } = brokenRock(mulberry32(7), { flat: 0.5 }); /
 
 **Gives back:** Three corners a triangle.
 
-## A color for a part, or a stuff with its wear
+## A cheap material for the people of a crowd who are far off
 
-`paint` of `geometry/stuff.js`. The colour of a part, and what it is made of where that is said.
+`createFarCrowdMaterial` of `rendering/people/crowd-far-material.js`. What a crowd's people are drawn with from so far off that neither the weave of their clothes nor a gloss on them can be told: the plain light of day on the colours of their clothes, which costs a part of what cloth and skin do. They cast and take shadows and stand in the fog as the near ones do, and darken in the rain with them.
 
 ```js
-import { GeometryBuilder } from 'roamwright';
-import { paint } from 'roamwright/geometry/stuff.js';
+import { createFarCrowdMaterial } from 'roamwright/rendering/people/crowd-far-material.js';
+
+const damp = { value: 0 }; // 0 dry to 1 soaked, the world's own weather
+const createFarMaterial = () => createFarCrowdMaterial({ damp }); // for `createCrowdSystem`
+createFarMaterial().isMeshLambertMaterial; // true
+```
+
+## A color for a part, or a stuff with its wear
+
+`paint` of `geometry/builder/stuff.js`. The colour of a part, and what it is made of where that is said.
+
+```js
+import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
+import { paint } from 'roamwright/geometry/builder/stuff.js';
 
 const into = new GeometryBuilder();
 const leather = paint(into, { color: 0x69493d, of: 'leather', worn: 0.4 }); // the color a shape of this builder takes
@@ -78,10 +90,10 @@ scene.add(frescoes);
 
 ## A rock with a level top, to sit on or to lay something on
 
-`levelStone` of `geometry/level-stone.js`. A rock with a level top to sit, stand or lay something on, cut from any stone's shape.
+`levelStone` of `geometry/stones/level-stone.js`. A rock with a level top to sit, stand or lay something on, cut from any stone's shape.
 
 ```js
-import { levelStone } from 'roamwright/geometry/level-stone.js';
+import { levelStone } from 'roamwright/geometry/stones/level-stone.js';
 
 const seat = levelStone(geometry, { size: [2, 2.6, 1.8], over: -0.4, top: 0.6 });
 ```
@@ -115,6 +127,20 @@ random(); // from 0 to 1; the next call gives the next number, and seed 7 always
 
 **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [camps-longhouse.js](../../examples/camps-longhouse.js).
 
+## Fallen or stacked drums of columnar basalt
+
+`columnBlock` of `geometry/land/column-drums.js`. Columns of basalt broken off and thrown down: one drum of a column, and a block split off a cliff along its columns, its drums stacked, its top a fracture. For what has fallen; a cliff or a mountain of standing columns is column-rock.js. Worker-safe: no page.
+
+```js
+import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
+import { columnBlock } from 'roamwright/geometry/land/column-drums.js';
+import { TRS } from 'roamwright/geometry/builder/primitives.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+
+const rock = new GeometryBuilder();
+columnBlock(rock, { at: TRS(0, -1, 0, 1, 1, 1, 0, 0.2, 0), wide: 4, deep: 3, high: 14, random: mulberry32(7) }); // a shard on end, leaning
+```
+
 ## Hills, stains and patterns that are the same on every visit
 
 `createNoise` of `math/numbers/noise.js`. Seeded two-dimensional noise for terrain heights and seamless textures.
@@ -131,10 +157,10 @@ const grainAt = (u, v) => tfbm(u, v, 8, 3, 11);
 
 ## How a vehicle lies on its way, on slopes and round bends
 
-`layOnWay` of `motion/vehicle-rolling.js`. How a vehicle that is drawn or driven lies on its way: its body along the line between its axles, on the slope there, its foremost axle turned to where it is drawn, and a little rocking on a rough road. All of it follows from the way and the metres gone, so that a scene can be wound back. Worker-safe.
+`layOnWay` of `motion/vehicles/vehicle-rolling.js`. How a vehicle that is drawn or driven lies on its way: its body along the line between its axles, on the slope there, its foremost axle turned to where it is drawn, and a little rocking on a rough road. All of it follows from the way and the metres gone, so that a scene can be wound back. Worker-safe.
 
 ```js
-import { layOnWay, pointOnVehicle, straightWay, vehicleLie } from 'roamwright/motion/vehicle-rolling.js';
+import { layOnWay, pointOnVehicle, straightWay, vehicleLie } from 'roamwright/motion/vehicles/vehicle-rolling.js';
 
 const road = straightWay((x, z) => Math.sin(z / 9) * 0.5);
 const lie = layOnWay(ahead => road(20 + ahead), { fore: 1.2, aft: -1.2, drawn: 3.4 }, 20, vehicleLie());
@@ -143,12 +169,26 @@ const lantern = pointOnVehicle(lie, { side: 0.9, up: 1.8, ahead: 1 });
 
 **Gives back:** `lie`.
 
-## One skinned body from two, or what of it goes with a bone
+## Lawns and gravel walks on a town's ground, as the shares of a map
 
-`shareOn` of `geometry/people/skinned-arrays.js`. Work on a skinned body's arrays (geometry/builder.js, `parts`) once it is built: how much of a point follows some bones, and one body's points put after another's. Plain arithmetic, for the workers.
+`lawnAt` of `geometry/land/lawn-map.js`. What a map of lawns holds at a place: turf that stops a little short of what bounds the lawn, and the gravel walks across it, each with a soft edge about as wide as a texel of the map. For the bake of a town's ground. Worker-safe: no Three.js.
 
 ```js
-import { HEAD } from 'roamwright/geometry/figure-bones.js';
+import { lawnAt } from 'roamwright/geometry/land/lawn-map.js';
+
+const lawn = { r: [0, 0, 8, 6], w: [[0, 6, 0, -2]] }; // 16 m by 12 m, a walk up its middle
+lawnAt(lawn, 3, 1).turf; // 1: on the grass
+lawnAt(lawn, 0.4, 1).walk; // 1: on the gravel
+```
+
+**Gives back:** Each 0 to 1.
+
+## One skinned body from two, or what of it goes with a bone
+
+`shareOn` of `geometry/people/skinned-arrays.js`. Work on a skinned body's arrays (geometry/builder/builder.js, `parts`) once it is built: how much of a point follows some bones, and one body's points put after another's. Plain arithmetic, for the workers.
+
+```js
+import { HEAD } from 'roamwright/geometry/bodies/figure-bones.js';
 import { createFigureBuilder } from 'roamwright/geometry/people/figure-body.js';
 import { appended, shareOn } from 'roamwright/geometry/people/skinned-arrays.js';
 
@@ -229,6 +269,18 @@ const random = mulberry32(7),
   bed = groundBed({ rings: 6, sides: 24, reach: [4, 5], random, rise: d => 0.04 * (1 - d), tint: () => [0.3, 0.28, 0.25] }),
   shards = strewShards({ count: 200, reach: [4, 5], random, tint: () => [0.4, 0.38, 0.33] });
 ```
+
+## To lay a thing along a line, one side of it turned as you want
+
+`aimedFrame` of `geometry/builder/aimed-frame.js`. A frame that points along something: a blade by the way it hangs, a crest by the way it stands.
+
+```js
+import { aimedFrame } from 'roamwright/geometry/builder/aimed-frame.js';
+
+const hanging = aimedFrame([0.2, 1, 0], [0, -1, 0.1], [1, 0, 0]); // from the hip down and a little forward
+```
+
+**Gives back:** The frame.
 
 ## Wood that takes the light and shows its grain
 

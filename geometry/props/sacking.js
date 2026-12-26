@@ -6,8 +6,8 @@
  */
 import { dim } from '../../math/numbers/color.js';
 import { mulberry32 } from '../../math/numbers/random.js';
-import { definePart } from '../assemble.js';
-import { C } from '../primitives.js';
+import { definePart } from '../builder/assemble.js';
+import { C } from '../builder/primitives.js';
 import { standAt, UNDER, within } from './craft.js';
 import { sackLying, sackStanding } from './prop-sacks.js';
 import { timber } from './timber.js';
@@ -56,7 +56,7 @@ export const foldedCloth = definePart(
   },
 );
 
-/** A sack of grain, its mouth gathered and tied: standing, or on its side with its mouth to +x. Joint: `top` of one that lies. */
+/** A sack of grain, its mouth gathered and tied: standing, or on its side with its mouth to +x; or standing open, its rim rolled down. Joint: `top` of one that lies. */
 export const sack = definePart(
   'sack',
   {
@@ -64,13 +64,17 @@ export const sack = definePart(
     long: [0.82, 0.05, 4, 'm'], // from its bottom to its mouth
     high: [0.32, 0.03, 3, 'm'], // of one that lies, pressed flat by its weight
     lying: [false],
+    open: [false], // of one that stands
     cloth: [0x8a7a5a],
+    grain: [0xcdb27a], // what is seen in an open one
   },
   (into, own) => {
-    const { wide, long, high, lying, cloth } = own,
+    const { wide, long, high, lying, open, cloth, grain } = own,
       place = { x: 0, y: 0, z: 0, ry: 0, wide };
     within(into, 'cloth', own, builder =>
-      lying ? sackLying(builder, C(cloth), { ...place, long, high }) : sackStanding(builder, C(cloth), { ...place, tall: long }),
+      lying
+        ? sackLying(builder, C(cloth), { ...place, long, high })
+        : sackStanding(builder, C(cloth), { ...place, tall: long, grain: open ? C(grain) : null }),
     );
     return lying ? { top: standAt(own, [0, high * 0.9, 0], long * 0.6, wide * 0.7) } : {};
   },

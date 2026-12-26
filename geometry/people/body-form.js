@@ -6,12 +6,12 @@
  * the shoulders and arms to the ground (a cloak).
  *
  * Metres, for a person 1.8 m tall: x to the side, y up from the soles, z forward. Only the side x > 0 is given. The joints are
- * where every figure's are (geometry/figure-bones.js).
+ * where every figure's are (geometry/bodies/figure-bones.js).
  * @module
  */
-import { createCreatureField } from '../creature-field.js';
+import { createCreatureField } from '../bodies/creature-field.js';
 import { lerp } from '../../math/numbers/scalar.js';
-import { SHOULDERS } from '../figure-bones.js';
+import { SHOULDERS } from '../bodies/figure-bones.js';
 
 /** How far out from the side the arms of the sculpted body are held (radians). */
 const ARM_OUT = 0.7;

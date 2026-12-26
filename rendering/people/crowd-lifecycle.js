@@ -5,13 +5,27 @@
  * @module
  */
 
-import { geometryView } from '../../geometry/builder.js';
+import { geometryView } from '../../geometry/builder/builder.js';
 import { farCrowdFigure } from '../../geometry/people/crowd-far.js';
 import { createBreather } from '../../runtime/loading/lazy-sets.js';
 import { registerCrowd, registerCrowdPaced } from './crowd-update.js';
 
 // A breather that never gives a frame back: batching paced with nothing to pace it.
 const unpaced = () => createBreather({ behindBar: () => true });
+
+/**
+ * @typedef {object} CrowdTold What is told of a crowd as it is added, beside its members.
+ * @property {number[]} tones The colours of their clothes or coats (sRGB hex).
+ * @property {number} x The middle of the crowd, metres.
+ * @property {number} z And along the other way.
+ * @property {number} range How far from its middle it is drawn, metres.
+ * @property {string} kind Whom it is made of, which gives their walk and bearing.
+ * @property {object | null} [beasts] The skins of a herd (`herdLook`); none for people.
+ * @property {string} [space] The id of the space it lives in.
+ * @property {string} [uniform] Whose looks they wear, where that is another kind's.
+ * @property {number} [press] How close they stand: 0 open, 1 a front rank, 2 a packed press.
+ * @property {boolean} [pressShadow] Whether a packed press casts shadows.
+ */
 
 /**
  * Create a page-scoped crowd prepare-and-batch lifecycle bound to a crowd batch manager and list.
@@ -23,9 +37,11 @@ const unpaced = () => createBreather({ behindBar: () => true });
  * @param {(spaceId: string, x: number, z: number) => number} [config.groundAt] - Ground elevation sampler by space id.
  * @param {(x: number, y: number, salt?: number) => number} [config.hash] - Seeded 2D hash forwarded to `registerCrowd`.
  * @param {string} [config.defaultSpace='world'] - Default space id for `addCrowd`.
+ * @param {(crowd: object) => void} [config.letGo] - Called with each crowd of a space that is released, for what the world hung on it: its herd's buffers
+ *   (`releaseHerd` of `createHerdRenderer`), its label (`releaseGroup` of `createNameplateGroups`).
  * @returns {{
- *   addCrowd: (list: object[], tones: number[], cx: number, cz: number, range: number, kind: string, beasts?: object | null, space?: string, options?: object) => object,
- *   addCrowdPaced: (list: object[], tones: number[], cx: number, cz: number, range: number, kind: string, beasts?: object | null, space?: string, options?: object, breathe?: () => Promise<unknown>, slice?: number) => Promise<object>,
+ *   addCrowd: (list: object[], told: CrowdTold) => object,
+ *   addCrowdPaced: (list: object[], told: CrowdTold & { breathe?: () => Promise<unknown>, slice?: number }) => Promise<object>,
  *   prepareCrowds: () => import('three').BufferGeometry[],
  *   prepareWhenReady: (walkerOrdered?: () => Promise<unknown> | null | undefined) => Promise<import('three').BufferGeometry[]> | null,
  *   batchCrowds: () => object,
@@ -41,54 +57,23 @@ export function createCrowdLifecycle({
   groundAt = () => 0,
   hash = undefined,
   defaultSpace = 'world',
+  letGo = null,
 }) {
   let farFigures = null;
 
-  function addCrowd(list, tones, cx, cz, range, kind, beasts = null, space = defaultSpace, options = undefined) {
-    return registerCrowd(crowds, list, {
-      tones,
-      x: cx,
-      z: cz,
-      range,
-      kind,
-      beasts,
-      people: beasts ? null : batchManager.peopleOf(kind),
-      space,
-      groundAt,
-      ...(hash ? { hash } : {}),
-      ...options,
-    });
-  }
+  const registered = ({ beasts = null, space = defaultSpace, ...told }) => ({
+    ...(hash ? { hash } : {}),
+    groundAt,
+    people: beasts ? null : batchManager.peopleOf(told.kind),
+    beasts,
+    space,
+    ...told,
+  });
 
-  function addCrowdPaced(
-    list,
-    tones,
-    cx,
-    cz,
-    range,
-    kind,
-    beasts = null,
-    space = defaultSpace,
-    options = undefined,
-    breathe = async () => {},
-    slice = 1000,
-  ) {
-    return registerCrowdPaced(crowds, list, {
-      tones,
-      x: cx,
-      z: cz,
-      range,
-      kind,
-      beasts,
-      people: beasts ? null : batchManager.peopleOf(kind),
-      space,
-      groundAt,
-      ...(hash ? { hash } : {}),
-      ...options,
-      breathe,
-      slice,
-    });
-  }
+  const addCrowd = (list, told) => registerCrowd(crowds, list, registered(told));
+
+  const addCrowdPaced = (list, { breathe = async () => {}, slice = 1000, ...told }) =>
+    registerCrowdPaced(crowds, list, { ...registered(told), breathe, slice });
 
   function hasPressCrowd() {
     for (let i = 0; i < crowds.length; i++) {
@@ -214,6 +199,7 @@ export function createCrowdLifecycle({
     let removed = 0;
     for (let i = crowds.length - 1; i >= 0; i--)
       if (crowds[i].space === space) {
+        letGo?.(crowds[i]);
         crowds.splice(i, 1);
         removed++;
       }

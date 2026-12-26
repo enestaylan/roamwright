@@ -6,9 +6,9 @@
  */
 
 import * as THREE from 'three';
-import { GB } from '../../geometry/builder.js';
+import { GB } from '../../geometry/builder/builder.js';
 import { wearStill } from '../../geometry/animals/coat-breeds.js';
-import { TRS, createUnitShapes } from '../../geometry/primitives.js';
+import { TRS, createUnitShapes } from '../../geometry/builder/primitives.js';
 import { ploughGear } from '../../geometry/props/prop-plough.js';
 import { posedFigureGeometry } from '../people/posed-figure.js';
 

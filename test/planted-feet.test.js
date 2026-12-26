@@ -1,7 +1,7 @@
 // A planted foot stays on its spot of the ground, whatever moves the body over it: a walk, a turn, a step back, a blow, a push.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createFigureLocomotion } from '../motion/figure-locomotion.js';
+import { createFigureLocomotion } from '../motion/walking/figure-locomotion.js';
 
 const DT = 1 / 30,
   SIZE = 0.93, // a man's height against the figure's

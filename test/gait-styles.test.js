@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { GAIT_STYLES, GAIT_VARIETY, PLAIN_GAIT, ROBED_GAIT, createGait, resolveGait } from 'roamwright/motion/gait-styles.js';
-import { createBipedStride } from 'roamwright/motion/biped-stride.js';
-import { FIGURE_STRIDE } from 'roamwright/motion/figure-stride.js';
+import { GAIT_STYLES, GAIT_VARIETY, PLAIN_GAIT, ROBED_GAIT, createGait, resolveGait } from 'roamwright/motion/walking/gait-styles.js';
+import { createBipedStride } from 'roamwright/motion/walking/biped-stride.js';
+import { FIGURE_STRIDE } from 'roamwright/motion/walking/figure-stride.js';
 
 test('the plain style unvaried is the plain walk, and a robe alone gives its own shares', () => {
   assert.deepEqual(resolveGait(createGait(), GAIT_STYLES.plain, 0.37, null, {}), { ...PLAIN_GAIT });

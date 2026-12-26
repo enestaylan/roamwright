@@ -10,8 +10,8 @@ import { dim } from '../../math/numbers/color.js';
 import { createNoise } from '../../math/numbers/noise.js';
 import { createHash } from '../../math/numbers/random.js';
 import { TAU, sstep } from '../../math/numbers/scalar.js';
-import { rockSheet } from '../creased-sheet.js';
-import { C as defaultColor, TRS as defaultTransform } from '../primitives.js';
+import { rockSheet } from '../shapes/creased-sheet.js';
+import { C as defaultColor, TRS as defaultTransform } from '../builder/primitives.js';
 
 let fallbackNoise = null;
 const defaultNoise = () => (fallbackNoise ??= createNoise().vnoise);
@@ -38,7 +38,7 @@ const _drum = new THREE.Matrix4();
  * so a ragged crest steps down without leaving a block floating over a gap in the preceding course; the course
  * just over an open `gap` is its lintel and spans it.
  *
- * @param {Pick<import('../builder.js').GB, 'box'>} stone - Destination stone geometry builder.
+ * @param {Pick<import('../builder/builder.js').GB, 'box'>} stone - Destination stone geometry builder.
  * @param {() => number} [random=Math.random] - Repeatable PRNG in `[0, 1)`.
  * @param {object} options
  * @param {number} options.x0 - Start X in metres.
@@ -133,7 +133,7 @@ export function buildAshlarWall(stone, random = Math.random, options) {
  * Lay a rectangular floor of individually shaded, slightly tilted square flagstones over
  * `(x0, z0)..(x1, z1)` with their top faces at elevation `y`.
  *
- * @param {Pick<import('../builder.js').GB, 'box'>} stone - Destination stone geometry builder.
+ * @param {Pick<import('../builder/builder.js').GB, 'box'>} stone - Destination stone geometry builder.
  * @param {object} options
  * @param {number} options.x0 - Minimum X in metres.
  * @param {number} options.z0 - Minimum Z in metres.
@@ -162,7 +162,7 @@ export function buildFlagstones(stone, options) {
  * Build a fluted stone column drum (lying on its side) or broken standing column stump using a
  * creased `rockSheet` mesh with chipped ends, fluted hollows and rising damp shading.
  *
- * @param {Pick<import('../builder.js').GB, 'raw'>} wall - Destination dressed-stone geometry builder.
+ * @param {Pick<import('../builder/builder.js').GB, 'raw'>} wall - Destination dressed-stone geometry builder.
  * @param {() => number} [random=Math.random] - Repeatable PRNG in `[0, 1)`.
  * @param {object} options
  * @param {number} [options.x=0] - Column X position in metres.

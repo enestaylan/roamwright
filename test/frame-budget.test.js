@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createFrameBudget } from 'roamwright/runtime/frames/frame-budget.js';
-import { createGroundLookahead } from 'roamwright/motion/ground-lookahead.js';
-import { joinParts } from 'roamwright/geometry/part-ranges.js';
+import { createGroundLookahead } from 'roamwright/motion/visitor/ground-lookahead.js';
+import { joinParts } from 'roamwright/geometry/meshes/part-ranges.js';
 
 test('separate producers share one allowance and a deadline, including failed work', () => {
   let clock = 0;
@@ -81,7 +81,7 @@ test('ordered geometry ranges keep position and padded attribute bytes', () => {
 });
 
 test('exact indexing round-trips triangle order and all attribute bytes, including seams', async () => {
-  const { indexParts, planIndexParts } = await import('roamwright/geometry/index-parts.js');
+  const { indexParts, planIndexParts } = await import('roamwright/geometry/meshes/index-parts.js');
   const raw = {
     position: new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0]),
     color: new Uint8Array([1, 2, 3, 2, 2, 3, 3, 2, 3, 1, 2, 3, 9, 2, 3, 2, 2, 3]),
@@ -106,8 +106,8 @@ test('exact indexing round-trips triangle order and all attribute bytes, includi
 
 test('instance visibility preserves every transform and tint across repeated swaps', async () => {
   const T = await import('three');
-  const { createInstanceVisibility } = await import('roamwright/geometry/instance-visibility.js');
-  const { partitionInstances } = await import('roamwright/geometry/instances.js');
+  const { createInstanceVisibility } = await import('roamwright/geometry/builder/instance-visibility.js');
+  const { partitionInstances } = await import('roamwright/geometry/builder/instances.js');
   const mesh = new T.InstancedMesh(new T.BoxGeometry(), new T.MeshBasicMaterial(), 4);
   for (let i = 0; i < 4; i++) {
     mesh.setMatrixAt(i, new T.Matrix4().makeTranslation(i * 10, 0, 0));

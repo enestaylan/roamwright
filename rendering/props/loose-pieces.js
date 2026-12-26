@@ -1,11 +1,11 @@
 /**
  * Things put together of many parts that come down in those parts: the beams and boards of a roof, the courses of a wall, the tiles over
  * them. Each part is let go when its turn comes, falls and tumbles as the box it fills, strikes and stays where it comes to lie, and what
- * lies bears what comes after it (motion/broken-fall.js). The frame's step allocates nothing.
+ * lies bears what comes after it (motion/physics/broken-fall.js). The frame's step allocates nothing.
  * @module
  */
 import * as THREE from 'three';
-import { BrokenFall } from '../../motion/broken-fall.js';
+import { BrokenFall } from '../../motion/physics/broken-fall.js';
 
 const SETTLES = 1 / 30, // seconds a step, and
   SETTLES_IN = 12; // seconds at most, as they are laid down that fell before anybody looked

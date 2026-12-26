@@ -12,7 +12,7 @@
 import { hashNumber, mulberry32 } from '../../math/numbers/random.js';
 import { sstep } from '../../math/numbers/scalar.js';
 import { polygonArea } from '../../math/plane/polygon.js';
-import { ringContains } from '../path-field.js';
+import { ringContains } from '../ground/path-field.js';
 
 /**
  * A rectangle of a building's plan. Its front is the side towards +Z before the turn, so it looks along `(sin rot, cos rot)`.

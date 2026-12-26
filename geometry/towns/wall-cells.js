@@ -3,9 +3,9 @@
  * @module
  */
 
-import { GB } from '../builder.js';
+import { GB } from '../builder/builder.js';
 import { drystoneFarShape, planDrystoneWall } from './drystone-wall.js';
-import { TRS } from '../primitives.js';
+import { TRS } from '../builder/primitives.js';
 
 /**
  * Lengths of drystone wall gathered into square cells of the land, each cell holding the stones of its walls (a matrix and a

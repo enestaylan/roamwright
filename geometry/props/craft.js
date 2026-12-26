@@ -14,8 +14,8 @@
  */
 import { Matrix4, Vector3 } from 'three';
 import { mulberry32 } from '../../math/numbers/random.js';
-import { layFrame } from '../builder-frame.js';
-import { C } from '../primitives.js';
+import { layFrame } from '../builder/builder-frame.js';
+import { C } from '../builder/primitives.js';
 import { flatPiece, timber } from './timber.js';
 
 const SLENDER = 0.1; // metres: a leg or a rail thinner than this shows no change of light along half a metre of it
@@ -25,11 +25,12 @@ const BUILDERS = Object.freeze({
   wood: ['wood'],
   iron: ['metal', 'trim', 'cloth'],
   cloth: ['cloth'],
-  clay: ['cloth'],
+  clay: ['clay', 'cloth'], // earth and earthenware: matt, unless there is a builder for what the land is made of
   leaf: ['leaf', 'cloth', 'wood'], // matt as cloth is, with no grain of wood in it
   stone: ['stone', 'cloth'],
   rock: ['rock', 'rubble', 'stone', 'cloth'], // as it lies in the open: no builder that lays courses over it, where there is another
   polished: ['polished', 'metal', 'trim'],
+  clear: ['clear', 'cloth'], // glass one sees through, where somebody has a builder for it: `solid` of stage-props.js
   glow: ['flame', 'cloth'], // what shines by itself, where a room has a builder for its flames
 });
 
@@ -37,8 +38,8 @@ const BUILDERS = Object.freeze({
  * The builder a stuff is written into.
  *
  * @param {object} into One builder for all that is made, or a table of them by stuff, as a room (`room.B`) and a house kit have.
- * @param {'wood' | 'iron' | 'cloth' | 'clay' | 'leaf' | 'stone' | 'polished' | 'glow'} stuff The stuff.
- * @returns {import('../builder.js').GB} Its builder.
+ * @param {'wood' | 'iron' | 'cloth' | 'clay' | 'leaf' | 'stone' | 'polished' | 'clear' | 'glow'} stuff The stuff.
+ * @returns {import('../builder/builder.js').GB} Its builder.
  */
 export function builderOf(into, stuff) {
   if (into.box) return into;
@@ -54,7 +55,7 @@ export function builderOf(into, stuff) {
  * @param {object} into As `builderOf` takes it.
  * @param {string} stuff As `builderOf` takes it.
  * @param {{ at?: Matrix4, bone?: number }} own What the part was told.
- * @param {(builder: import('../builder.js').GB) => void} write Writes the shape.
+ * @param {(builder: import('../builder/builder.js').GB) => void} write Writes the shape.
  */
 export function within(into, stuff, { at, bone }, write) {
   const builder = builderOf(into, stuff),
@@ -68,6 +69,23 @@ export function within(into, stuff, { at, bone }, write) {
 }
 
 /**
+ * Writes a body of rock or earth that is no stone of a family: a vein, the face of a torn-up root. A kit's builder for walls lays its joints
+ * over what is drawn with it; this is drawn as natural rock is, beside the stones there (`addUncut`).
+ *
+ * @param {object} into As `builderOf` takes it.
+ * @param {{ at?: Matrix4, bone?: number }} own What the part was told.
+ * @param {(builder: import('../builder/builder.js').GB) => void} write Writes the shape.
+ */
+export function withinRock(into, own, write) {
+  within(into, 'rock', own, builder => {
+    const { apart } = builder;
+    builder.apart = true; // stones are told from walls only where no corners are shared
+    builder.addUncut(() => write(builder));
+    builder.apart = apart;
+  });
+}
+
+/**
  * A place on a part for another to stand on, upright: x across it, y up, z to its front.
  *
  * @param {{ at?: Matrix4, bone?: number }} own What the part was told.
@@ -77,7 +95,7 @@ export function within(into, stuff, { at, bone }, write) {
  * @param {object} [more]
  * @param {number} [more.turn=0] Its turn about the upright, radians.
  * @param {number} [more.high] Metres of room over it.
- * @returns {import('../assemble.js').Joint & { high?: number }} The joint.
+ * @returns {import('../builder/assemble.js').Joint & { high?: number }} The joint.
  */
 export function standAt({ at, bone }, [x, y, z], wide, deep, { turn = 0, high } = {}) {
   const frame = new Matrix4().makeRotationY(turn).setPosition(x, y, z);
@@ -160,7 +178,7 @@ export const OVER = [[0, 1, 0]],
 /**
  * A joiner's bench: lays boards of one wood, each with a tone of its own, its edges as worn as the thing is.
  *
- * @param {import('../builder.js').GB} builder The builder of the wood.
+ * @param {import('../builder/builder.js').GB} builder The builder of the wood.
  * @param {{ seed: number, detail: number, wear: number }} own What the part was told.
  * @param {number} color The wood, 0xrrggbb.
  * @returns {{ board: Function, flat: Function, chance: () => number }} `board(from, to, wide, thick, more)` and `flat(outline, low, high, more)`,

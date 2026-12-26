@@ -4,11 +4,11 @@ import { EYE_TAG } from '../geometry/animals/animal-skin.js';
 import { beastEyes } from '../geometry/animals/beast-face.js';
 import { whiskerRoots } from '../geometry/animals/beast-whiskers.js';
 import { canineBodies, canineRig, WITHERS } from '../geometry/animals/canine-body.js';
-import { PUPIL_TAG } from '../geometry/eye-tags.js';
+import { PUPIL_TAG } from '../geometry/bodies/eye-tags.js';
 import { HAIR_NEAR } from '../geometry/people/hair-tags.js';
-import { caninePose } from '../motion/animal-canine-bearing.js';
-import { blinkAt } from '../motion/creature-eyes.js';
-import { BONE } from '../motion/quadruped.js';
+import { caninePose } from '../motion/animals/animal-canine-bearing.js';
+import { blinkAt } from '../motion/animals/creature-eyes.js';
+import { BONE } from '../motion/animals/quadruped.js';
 import { breadthAt, headOf, outlineOf } from './head-measures.js';
 
 // A cat, a black leopard and a tiger; each with what is known of its kind: how wide the open eye is and how far the two stand apart, how far the nose is

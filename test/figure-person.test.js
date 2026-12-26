@@ -2,14 +2,14 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
 import { createFigureBuilder } from '../index.js';
-import { HEAD, JAW, LIDS } from '../geometry/figure-bones.js';
+import { HEAD, JAW, LIDS } from '../geometry/bodies/figure-bones.js';
 import { giveNearSkins, hangHeadSkins, nearGeometry } from '../rendering/people/figure-near-skins.js';
 import { hairShown } from '../rendering/materials/person-strands.js';
 import { FACES } from './person-faces.js';
 
 const LOOK = { garb: 'tunic', h: 1, w: 1, skin: 0xb98f6e, hair: 0x2a2018, c1: 0x445566, c2: 0x332211, hairStyle: 'short' },
   JAW_AT = [1.655, -0.005], // the jaw's hinge (rendering/people/figure-skeleton.js)
-  GAPE = 0.3, // the furthest a jaw hangs (radians, motion/figure-head.js)
+  GAPE = 0.3, // the furthest a jaw hangs (radians, motion/people/figure-head.js)
   TORN = 4, // times its length: the corner of a mouth stands three
   SLACK = 0.002, // metres by which any edge may lengthen unnoticed
   NECK = 1.5, // the skin under this is the neck's and the body's (metres)

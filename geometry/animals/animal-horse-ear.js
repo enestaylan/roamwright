@@ -39,7 +39,7 @@ function shapeAt(t) {
 }
 
 /**
- * @param {import('../builder.js').GB} builder
+ * @param {import('../builder/builder.js').GB} builder
  * @param {object} options In the lengths of the builder's frame.
  * @param {number[]} options.base The middle of its root, on the head.
  * @param {number[]} options.up A unit direction along it,

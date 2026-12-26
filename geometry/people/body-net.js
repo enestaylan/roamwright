@@ -5,9 +5,9 @@
  */
 import { atOnce } from '../../runtime/frames/in-steps.js';
 import { bodyForm } from './body-form.js';
-import { creatureNet, latticeLines, settle } from '../creature-net.js';
+import { creatureNet, latticeLines, settle } from '../bodies/creature-net.js';
 import { madeAhead, netAsText, netFromText } from './garment-data.js';
-import { relax, turnEdges } from '../mesh-even.js';
+import { relax, turnEdges } from '../meshes/mesh-even.js';
 
 /** Metres between the points of the body that a person seen near by is made from: whoever asks for this one shares it. */
 const NEAR_NET = 0.018;

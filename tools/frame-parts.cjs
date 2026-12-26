@@ -2,7 +2,7 @@
 // switched on/off on one page, optional moving flight delta, and per-material hide gains.
 'use strict';
 const { captureOverdraw } = require('./frame-overdraw.cjs');
-const { measureFrameLayers } = require('./frame-layers.cjs');
+const { eyeFamily, measureFrameLayers } = require('./frame-layers.cjs');
 const { createPassCapture } = require('./frame-passes.cjs');
 const { phoneContextOptions } = require('./stills.cjs');
 const { seekSceneInPage } = require('./scene-run.cjs');
@@ -276,7 +276,8 @@ function parseFramePartsArgs(argv, { routes = {}, envQuality = '', envSize = '' 
  *
  * @param {object} driver Page driver from `createPageDriver`.
  * @param {object} options Parsed options from `parseFramePartsArgs`. `sceneAt` seeks a scene to that second before measuring and preserves its lighting. For layer timings, a world may supply a self-contained
- * `classifyLayer(game)` returning `(object, material) => name` to group eye draws. The default groups materials by name or type.
+ * `classifyLayer(game)`, or its text, returning `(object, material) => name` to group eye draws. The default tells ground, water, people,
+ * plants, houses and effects apart (`eyeFamily`); `eyeFamiliesWith(place)` does so with the world's own house materials.
  */
 async function measureFrameParts(
   driver,
@@ -294,7 +295,7 @@ async function measureFrameParts(
     everyMaker = false,
     overdraw = false,
     layers = false,
-    classifyLayer = () => (object, material) => material.name || material.type,
+    classifyLayer = eyeFamily,
   },
 ) {
   const browser = await driver.chromium.launch({ executablePath: driver.shell, ...driver.GPU });

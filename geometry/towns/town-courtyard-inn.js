@@ -9,9 +9,9 @@
 import { dim } from '../../math/numbers/color.js';
 import { createHash, pickR as defaultPick } from '../../math/numbers/random.js';
 import { TAU } from '../../math/numbers/scalar.js';
-import { C as defaultColor, createUnitShapes, TRS as defaultTransform } from '../primitives.js';
+import { C as defaultColor, createUnitShapes, TRS as defaultTransform } from '../builder/primitives.js';
 import { addMerlonRow, addRoundTower } from './fort-parts.js';
-import { addRampDeck } from '../ramp-deck.js';
+import { addRampDeck } from '../ground/ramp-deck.js';
 import { buildPortalGateway, portalGatewayLights } from './fort-portal.js';
 import { createHouseKit } from './house-kit.js';
 import { ARCADE_BAY, ARCADE_WALK, createTownWorks, DEFAULT_TOWN_PROPS, placeInTown } from './town-works.js';

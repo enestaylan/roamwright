@@ -6,13 +6,13 @@ import { createCrowdSystem } from 'roamwright/rendering/people/crowd-system.js';
 import { createOrbitCamera } from 'roamwright/rendering/camera/orbit-camera.js';
 import { createParticleNoiseTexture, createParticleSystem } from 'roamwright/rendering/effects/particles.js';
 import { scatterTrees, scatterTussocks } from 'roamwright/rendering/batches/scatter-instances.js';
-import { stillMesh } from 'roamwright/geometry/still-mesh.js';
+import { stillMesh } from 'roamwright/geometry/meshes/still-mesh.js';
 import { buildFenceRing } from 'roamwright/geometry/towns/timber-fence.js';
 import { createCityFortification } from 'roamwright/geometry/towns/fort-city-walls.js';
 import { createHouseKit } from 'roamwright/geometry/towns/house-kit.js';
 import { townFrame } from 'roamwright/geometry/towns/land-town-ground.js';
-import { createUnitShapes } from 'roamwright/geometry/primitives.js';
-import { GB } from 'roamwright/geometry/builder.js';
+import { createUnitShapes } from 'roamwright/geometry/builder/primitives.js';
+import { GB } from 'roamwright/geometry/builder/builder.js';
 import { buildTool } from 'roamwright/geometry/props/tool-kinds.js';
 import { buildBarnDoors, buildHaystacks, buildStonePile } from 'roamwright/geometry/towns/farm-props.js';
 import { buildHillRuin } from 'roamwright/geometry/towns/ruins-hill.js';
@@ -26,7 +26,7 @@ import { buildMesaCap, buildMesaCliff } from 'roamwright/geometry/land/strata-me
 import { layEarthRows, rampRows, ridgeRows } from 'roamwright/geometry/land/earth-forms.js';
 import { knollRings, layKnoll } from 'roamwright/geometry/land/knoll.js';
 import { cragRock, createRockShapes, fallenStone } from 'roamwright/geometry/land/strata-rocks.js';
-import { createShapeBatches, instancedMesh } from 'roamwright/geometry/instances.js';
+import { createShapeBatches, instancedMesh } from 'roamwright/geometry/builder/instances.js';
 import { shrubGeometry } from 'roamwright/geometry/plants/plant-shrub.js';
 import { SHRUBS } from 'roamwright/geometry/plants/shrub-kinds.js';
 import { createSmallPlants } from 'roamwright/rendering/plants/plant-material.js';
@@ -35,7 +35,7 @@ import { createPloughTeam } from 'roamwright/rendering/props/farm-plough.js';
 import { standing } from 'roamwright/geometry/props/craft.js';
 import { buildThing } from 'roamwright/geometry/props/thing-kinds.js';
 import { addStillPool, addWallLantern } from 'roamwright/rendering/towns/ruins-fittings.js';
-import { TRS } from 'roamwright/geometry/primitives.js';
+import { TRS } from 'roamwright/geometry/builder/primitives.js';
 import { createPavedGroundMaterial } from 'roamwright/rendering/land/paved-ground.js';
 import { layPavedRoad } from 'roamwright/rendering/towns/paved-road.js';
 import { planSprings } from 'roamwright/geometry/land/stream-springs.js';
@@ -56,7 +56,7 @@ import { createProps } from 'roamwright/geometry/props/props.js';
 import { createTroopDirector } from 'roamwright/rendering/people/troop-director.js';
 import { createTroopMounts } from 'roamwright/rendering/people/troop-mounts.js';
 import { createTroopStandards } from 'roamwright/rendering/people/troop-standards.js';
-import { penRound } from 'roamwright/motion/pen-flocks.js';
+import { penRound } from 'roamwright/motion/herds/pen-flocks.js';
 import { createNoise } from 'roamwright/math/numbers/noise.js';
 import { createHash, mulberry32 } from 'roamwright/math/numbers/random.js';
 import { createStoneHalls } from 'roamwright/geometry/rooms/room-halls.js';
@@ -74,7 +74,7 @@ import { createCrystalMaterial } from 'roamwright/rendering/land/rock-materials.
 import { createIceMaterial, createIceSheetTexture } from 'roamwright/rendering/land/ice-material.js';
 import { createDustCurtain } from 'roamwright/rendering/sky/curtain-sheets.js';
 import { createFallingWaterSheets, createWaterfalls } from 'roamwright/rendering/water/falling-water.js';
-import { placeInstances } from 'roamwright/geometry/instances.js';
+import { placeInstances } from 'roamwright/geometry/builder/instances.js';
 import { addFlame } from 'roamwright/rendering/towns/ruins-fittings.js';
 import { buildArchBridge, buildSegmentalBridge } from 'roamwright/geometry/towns/bridge-masonry.js';
 import { SPIDER_GAIT, spiderBody } from 'roamwright/geometry/animals/spider-body.js';
@@ -209,7 +209,7 @@ export async function run(canvas) {
   const rng = mulberry32(7);
   // far enough before the camera that all of them are in the picture from head to foot
   const walkers = Array.from({ length: 10 }, (_, i) => penRound(rng, [-2.5 + i * 0.55, 6 + (i % 2) * 0.6, 0, 1.05, 0], 2));
-  crowd.addCrowd(walkers, [0xc02820, 0x284068, 0x9c6b30], 0, 6.3, 80, 'city');
+  crowd.addCrowd(walkers, { tones: [0xc02820, 0x284068, 0x9c6b30], x: 0, z: 6.3, range: 80, kind: 'city' });
   crowd.build();
   if (!crowd.poseTexture) throw new Error('Crowd system did not expose poseTexture');
   camera.updateMatrixWorld(true);
@@ -750,7 +750,7 @@ export async function run(canvas) {
     seed: 11,
     camera: troopCam,
     getTime: () => troopTime,
-    addCrowd: (list, tones, cx, cz, near, kind, _bodyId, spaceId) => troopCrowd.addCrowd(list, tones, cx, cz, near, kind, null, spaceId),
+    addCrowd: troopCrowd.addCrowd,
     standardOf: id => (id === 'north' ? [0x6e2824, 0xd4c298] : [0x24466b, 0xc8c0a8]),
     makeMounts: troopMounts.makeMounts,
     makeHerd: troopMounts.makeHerd,
@@ -990,7 +990,7 @@ export async function run(canvas) {
     spaceId: 'lane',
     camera: convoyCam,
     random: mulberry32(71),
-    addCrowd: (list, tones, cx, cz, near, kind, _beasts, spaceId) => convoyCrowd.addCrowd(list, tones, cx, cz, near, kind, null, spaceId),
+    addCrowd: convoyCrowd.addCrowd,
     loadAssets: () => ({
       makeMounts: convoyMounts.makeMounts,
       makeHerd: convoyMounts.makeHerd,

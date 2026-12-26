@@ -12,7 +12,7 @@
  */
 import { Matrix4 } from 'three';
 import { kindOf } from '../../runtime/kinds/kinds.js';
-import { assembleFitted } from '../assemble.js';
+import { assembleFitted } from '../builder/assemble.js';
 import { staveBody } from './vessel-parts.js';
 
 /**

@@ -7,7 +7,7 @@
 
 /**
  * Lays a nose leather on a muzzle.
- * @param {import('../builder.js').GB} builder The builder, which keeps tags.
+ * @param {import('../builder/builder.js').GB} builder The builder, which keeps tags.
  * @param {object} o In the lengths of the head it is laid on.
  * @param {number[]} o.at The middle of its foot, on the muzzle's surface.
  * @param {number[]} o.face The unit direction the muzzle's front faces.

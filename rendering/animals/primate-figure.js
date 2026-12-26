@@ -18,7 +18,7 @@
  * @module
  */
 import { NO_ANIMAL_OPTIONS } from '../../geometry/animals/animal-options.js';
-import { LEGS } from '../../motion/quadruped.js';
+import { LEGS } from '../../motion/animals/quadruped.js';
 import { addSocket } from '../bodies/sockets.js';
 import { buildCanine } from './animal-canine-figure.js';
 

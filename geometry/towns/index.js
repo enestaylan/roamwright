@@ -89,7 +89,7 @@ export { createCourtyardInn } from './town-courtyard-inn.js';
 export { createTownPalace } from './town-palace.js';
 export { createTownTemple, templeFacing } from './town-temple.js';
 export { AMPHITHEATRE_DEFAULTS, buildAmphitheatre } from './amphitheatre.js';
-export { MINARET, minaretParts, partsAt, SPIRE_TOWER, spireCap, spireTower, towerParts } from './town-minaret.js';
+export { layFarTower, MINARET, minaretParts, partsAt, SPIRE_TOWER, spireCap, spireTower, towerParts } from './town-minaret.js';
 export { createKitTowers } from './house-kit-towers.js';
 export {
   DRESS_LAYOUT,
@@ -192,3 +192,12 @@ export {
   nearestOnRoads,
   planHomes,
 } from './home-rows.js';
+export { BEEHIVE_STORE, buildBeehiveStore, buildBeehiveStoreRow } from './beehive-store.js';
+export { standHousesAlong } from './house-plots.js';
+export { STREET_LEVELS } from './street-kinds.js';
+export { MARKINGS, parkingBays } from './street-markings.js';
+export { LENS_RADIUS, signalLenses, lampLight, bicycleStands } from './street-fittings.js';
+export { LEVEL } from './city-window.js';
+export { buildEmbankment } from './city-embankment.js';
+export { GOODS } from './shop-trades.js';
+export { houseGlows } from './city-shops.js';

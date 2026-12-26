@@ -5,12 +5,12 @@
  */
 
 import * as THREE from 'three';
-import { BONE, LEGS, MANE_BONES, makeRig } from '../../motion/quadruped.js';
+import { BONE, LEGS, MANE_BONES, makeRig } from '../../motion/animals/quadruped.js';
 import { atOnce } from '../../runtime/frames/in-steps.js';
 import { breedOf } from './animal-canine-breeds.js';
 import { NO_ANIMAL_OPTIONS, animalNoise } from './animal-options.js';
 import { BEAST_KIN, kinFace, kinHide, kinMarks, kinPupils } from './beast-kin.js';
-import { GB } from '../builder.js';
+import { GB } from '../builder/builder.js';
 import { caninePlan } from './canine-anatomy.js';
 import { canineCoat, canineHide } from './canine-coat.js';
 import { canineEyes, canineFace, pupilsOf } from './canine-face.js';
@@ -31,7 +31,7 @@ const WITHERS = 1.42, // a canine's withers in model units, before the figure's 
   COARSE = [1.75, 1.4],
   LOCKS = [0, 0, 3250]; // the tufts of a wolf's coat at each
 
-// How a canine's legs go, and its gaits (motion/quadruped-gaits.js), held to those measured in dogs (tools/beast-gaits.cjs). A walk in lateral
+// How a canine's legs go, and its gaits (motion/animals/quadruped-gaits.js), held to those measured in dogs (tools/beast-gaits.cjs). A walk in lateral
 // sequence, a trot on the diagonals, a gallop with both flights. Its wrist gives back under weight and folds far in the air.
 const HABITS = {
   fore: { heel4: 0.62, fold4: 0.35, sink: 0, give: 0.3, glide: 0.22, behind: -0.03, spread: 0.05, clear: 0.03, ease: 0.97, sole: 0.035 },
@@ -289,7 +289,7 @@ function locksOf(hide) {
 }
 
 /**
- * The arrays of a canine's two meshes, [far, near], as `geometryOf` (geometry/builder.js) takes them, the near one at detail `near`: 2 a
+ * The arrays of a canine's two meshes, [far, near], as `geometryOf` (geometry/builder/builder.js) takes them, the near one at detail `near`: 2 a
  * figure's, 1 the middle skin a herd's nearest few wear (rendering/animals/animal-canine-cast.js), 0 the far arrays standing for both. In steps
  * (runtime/frames/in-steps.js): a build's first animal is sculpted, which is long work.
  * @param {{ breed?: string, missingForeleg?: number }} look Its look: its breed, a missing foreleg's side (-1 or +1), and its colours c1, c2 and c3
@@ -395,8 +395,8 @@ function canineRig(look, options = NO_ANIMAL_OPTIONS) {
       : pupilsOf(build, canineHeadFrame(landmarks, build)).map(({ at, r }) => ({ at, r: r * 0.26 }));
   rig.breed = build;
   rig.gape = kin ? kin.head(build).gape : GAPE;
-  rig.lids = lids; // what its upper lids turn about (motion/creature-eyes.js)
-  rig.tongue = tongue; // the way it comes out (motion/creature-tongue.js)
+  rig.lids = lids; // what its upper lids turn about (motion/animals/creature-eyes.js)
+  rig.tongue = tongue; // the way it comes out (motion/animals/creature-tongue.js)
   if (kin) rig.belly = kin.belly(landmarks, build) * WITHERS;
   return { rig, joints, pupils: pupils.map(({ at, r }) => ({ at: at.map(v => v * WITHERS), r: r * WITHERS })) };
 }

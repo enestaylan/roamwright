@@ -7,7 +7,7 @@
  * @module
  */
 import { TAU } from '../../math/numbers/scalar.js';
-import { C } from '../primitives.js';
+import { C } from '../builder/primitives.js';
 import { ROUND_TOWER } from './house-kit-frame.js';
 import { DRUM_WINDOW_LIGHT } from './window-dress.js';
 

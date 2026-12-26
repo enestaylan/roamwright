@@ -3,7 +3,7 @@ import { dim } from '../../math/numbers/color.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU } from '../../math/numbers/scalar.js';
 import { loft } from '../people/figure-sculpt.js';
-import { C, TRS, defaultUnitShapes } from '../primitives.js';
+import { C, TRS, defaultUnitShapes } from '../builder/primitives.js';
 
 function standingStone(builder, x, y, z, height, width, depth, yaw, leanX, leanZ, stoneColor, random) {
   const matrix = builder.M;

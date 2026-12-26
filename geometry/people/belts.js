@@ -3,8 +3,8 @@
  * @level part
  * @module
  */
-import { KIND, garmentTag } from '../garment-tags.js';
-import { C, TRS, plainUnitShapes } from '../primitives.js';
+import { KIND, garmentTag } from '../bodies/garment-tags.js';
+import { C, TRS, plainUnitShapes } from '../builder/primitives.js';
 import { layStrap } from './figure-straps.js';
 import { addBeltCharms } from './trinkets.js';
 import { BELT_AT } from './wardrobe.js';

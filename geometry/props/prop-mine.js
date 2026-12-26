@@ -9,7 +9,7 @@
  */
 
 import { dim } from '../../math/numbers/color.js';
-import { C, TRS, defaultUnitShapes, stick } from '../primitives.js';
+import { C, TRS, defaultUnitShapes, stick } from '../builder/primitives.js';
 
 /** Default proportions and materials of a mine's works (metres, sRGB hex, linear RGB and radians). */
 export const MINE_PROPS_DEFAULTS = Object.freeze({

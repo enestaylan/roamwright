@@ -8,8 +8,8 @@
  * @module
  */
 import * as THREE from 'three';
-import { lighterTwin } from '../../geometry/geometry-view.js';
-import { partitionInstances } from '../../geometry/instances.js';
+import { lighterTwin } from '../../geometry/meshes/geometry-view.js';
+import { partitionInstances } from '../../geometry/builder/instances.js';
 import { createPaddedFrustum, FRUSTUM_OUTSIDE, testSphere } from '../batches/cell-lod-frustum.js';
 import { noteFarForm, noteStanding } from '../../runtime/frames/detail-forms.js';
 import { createEyeForms } from './packed-forms.js';

@@ -28,7 +28,6 @@ export {
   createWaterfalls,
   createWetRockMaterial,
 } from './falling-water.js';
-export { createFountainWater, fountainFalls } from './fountain-water.js';
 export { createRiverFalls } from './river-falls.js';
 export { lightInWater, lightWaters } from './water-light.js';
 export { FOAM_GLSL, SHORE_GLSL, SWELL_GLSL, seaParameters, shoreBed } from './sea-shaders.js';

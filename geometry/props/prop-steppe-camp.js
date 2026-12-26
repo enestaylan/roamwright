@@ -7,8 +7,8 @@
 
 import { TAU } from '../../math/numbers/scalar.js';
 import { dim } from '../../math/numbers/color.js';
-import { hungCloth } from '../hung-cloth.js';
-import { C, TRS, stick } from '../primitives.js';
+import { hungCloth } from '../cloth/hung-cloth.js';
+import { C, TRS, stick } from '../builder/primitives.js';
 
 /** The camp's bone, felt band, smoke hole, door, poles, burnt manes and hearth (sRGB hex). */
 export const STEPPE_CAMP = Object.freeze({

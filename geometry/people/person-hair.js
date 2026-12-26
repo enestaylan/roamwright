@@ -7,7 +7,7 @@
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
 import { cross } from '../../math/numbers/vectors.js';
-import { CHEST, HAIR, HEAD, HEAD_BONES, NECK } from '../figure-bones.js';
+import { CHEST, HAIR, HEAD, HEAD_BONES, NECK } from '../bodies/figure-bones.js';
 import { FleshMesh, STRANDS } from './flesh-mesh.js';
 import { growBrows, growLashes } from './face-hair.js';
 import { BEARDS, CUTS, beard, scalp } from './hair-cuts.js';

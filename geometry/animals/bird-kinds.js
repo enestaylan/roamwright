@@ -1,6 +1,6 @@
 /**
  * Kinds of bird as rows of measurements of the living animal, in metres and kilograms. Everything a bird is drawn and flown by comes of its row: the
- * frame (bird-frame.js), the skin and feathers (bird-body.js), the poses (motion/bird-pose.js) and the beat of its wings.
+ * frame (bird-frame.js), the skin and feathers (bird-body.js), the poses (motion/animals/bird-pose.js) and the beat of its wings.
  *
  * Mass, whole length, span, wing (wrist to the tip of the folded wing), tail, bill (culmen) and tarsus are the middle of the ranges given for each
  * species in Cramp & Simmons, The Birds of the Western Palearctic, and in Ferguson-Lees & Christie, Raptors of the World (condor and

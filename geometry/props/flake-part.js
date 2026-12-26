@@ -14,8 +14,8 @@
  */
 import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU } from '../../math/numbers/scalar.js';
-import { definePart, jointAt } from '../assemble.js';
-import { C } from '../primitives.js';
+import { definePart, jointAt } from '../builder/assemble.js';
+import { C } from '../builder/primitives.js';
 import { within } from './craft.js';
 
 /**

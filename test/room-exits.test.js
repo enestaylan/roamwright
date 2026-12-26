@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createRoomExits } from 'roamwright/motion/room-exits.js';
+import { createRoomExits } from 'roamwright/motion/rooms/room-exits.js';
 
 function world(reach) {
   const visitor = { x: 0, y: 1.6, z: 0 },

@@ -12,9 +12,9 @@
  * @module
  */
 
-import { CityFaces, SIDE, SURFACE } from '../city-surface.js';
+import { CityFaces, SIDE, SURFACE } from '../builder/city-surface.js';
 import { LEVEL } from './city-window.js';
-import { C } from '../primitives.js';
+import { C } from '../builder/primitives.js';
 
 const STEEL = C(0xa9b0b2),
   DARK = C(0x39434a),
@@ -156,7 +156,7 @@ export function buildSuspensionBridge(
 }
 
 /**
- * What carries whoever walks over the bridge, as `addHouses` (motion/house-solids.js) takes houses: its deck in short level lengths.
+ * What carries whoever walks over the bridge, as `addHouses` (motion/solids/house-solids.js) takes houses: its deck in short level lengths.
  *
  * @param {import('./city-quarter.js').Landmark} spec As {@link buildSuspensionBridge} takes it.
  * @param {object} [options]

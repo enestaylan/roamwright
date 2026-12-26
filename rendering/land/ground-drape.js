@@ -7,11 +7,11 @@
  */
 
 import * as THREE from 'three';
-import { defaultFractalNoise } from '../../geometry/defaults.js';
+import { defaultFractalNoise } from '../../geometry/builder/defaults.js';
 import { createGroundPatchData, drapeGroundPatch } from '../../geometry/land/ground-drape.js';
-import { drawAsFamily, drawAsFamilyWork } from '../../geometry/instances.js';
-import { gravelStone } from '../../geometry/stones.js';
-import { TRS as defaultTransform } from '../../geometry/primitives.js';
+import { drawAsFamily, drawAsFamilyWork } from '../../geometry/builder/instances.js';
+import { gravelStone } from '../../geometry/stones/stones.js';
+import { TRS as defaultTransform } from '../../geometry/builder/primitives.js';
 import { inBreaths } from '../../runtime/frames/in-steps.js';
 import { crustGLSL as CRUST_GLSL } from '../materials/crust.js';
 import { defaultGrainTexture } from './paved-ground.js';

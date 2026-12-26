@@ -19,11 +19,11 @@
  * @need a cabin, a hold or an oar deck that one can go down into, under the decks of a ship
  * @module
  */
+import { Matrix4 } from 'three';
 import { dim } from '../../math/numbers/color.js';
 import { lerp } from '../../math/numbers/scalar.js';
-import { definePart } from '../assemble.js';
-import { C } from '../primitives.js';
-import { standAt, within } from '../props/craft.js';
+import { definePart, jointAt } from '../builder/assemble.js';
+import { C } from '../builder/primitives.js';
 import { mastPole } from './ship-spars.js';
 import { TIMBER_MARKS, board, markTimber, sweepTimber } from './ship-timber.js';
 import { aboard, jointAboard, shipUnder } from './ship-vessel.js';
@@ -96,7 +96,7 @@ export const rowersBench = definePart(
     const { wide, deep, high, thick, stretcher, wood } = own,
       seat = C(wood),
       frame = own.frame === null ? dim(seat, 0.8) : C(own.frame);
-    within(into, 'wood', own, builder => {
+    aboard(into, { frame: own.at, bone: own.bone }, ({ deck: builder }) => {
       builder.box(0, high - thick, 0, wide, thick, deep, seat);
       const under = high - thick,
         posts = Math.max(1, Math.round(wide / 1.2));
@@ -111,7 +111,7 @@ export const rowersBench = definePart(
       if (up > 0.03) builder.box(0, 0, ahead, broad, up, 0.17, dim(seat, 0.84));
       builder.box(0, Math.max(0, up - 0.02), ahead + 0.13, broad, 0.22, 0.035, dim(seat, 0.95), 0, 0.5); // leaning away from whoever pushes on it
     });
-    return { seat: standAt(own, [0, high, 0], wide, deep) };
+    return { seat: jointAt(own, 0, wide, deep, new Matrix4().makeTranslation(0, high, 0)) };
   },
 );
 

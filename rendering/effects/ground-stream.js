@@ -6,7 +6,7 @@
  */
 
 import * as THREE from 'three';
-import { TRS } from '../../geometry/primitives.js';
+import { TRS } from '../../geometry/builder/primitives.js';
 import { sstep } from '../../math/numbers/scalar.js';
 
 const LAG = 3.9, // seconds the last of them sets out after the first, most of them soon

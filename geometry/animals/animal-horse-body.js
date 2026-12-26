@@ -4,9 +4,9 @@
  */
 
 import * as THREE from 'three';
-import { C } from '../primitives.js';
-import { GB, geometryOf } from '../builder.js';
-import { indexParts } from '../index-parts.js';
+import { C } from '../builder/primitives.js';
+import { GB, geometryOf } from '../builder/builder.js';
+import { indexParts } from '../meshes/index-parts.js';
 import { NO_ANIMAL_OPTIONS, animalNoise } from './animal-options.js';
 import { face, horseEyes } from './animal-horse-face.js';
 import { coatAt, coatOf, horsePlaces, sharedCoat } from './animal-horse-coat.js';
@@ -18,19 +18,19 @@ import { WITHERS, horseBuild } from './horse-breeds.js';
 import { hangEyes } from './creature-eye.js';
 import { horsePlan } from './horse-anatomy.js';
 import { headFrame, headPlace, horseLandmarks, manePivots } from './horse-landmarks.js';
-import { BONE, LEGS } from '../../motion/quadruped.js';
+import { BONE, LEGS } from '../../motion/animals/quadruped.js';
 import { atOnce } from '../../runtime/frames/in-steps.js';
 
 // A horse: its body sculpted as one skin (horse-anatomy.js, creature-skin.js), and what is laid on it: its eyes and ears, its long hair, its tack.
 // The skeleton faces +z with hooves at y=0. Workers build these arrays before the renderer attaches them to the bones.
 const SEAT = 1.02; // the saddle's seat, in withers heights
 
-// How a horse's legs go, and its gaits (motion/quadruped-gaits.js), held to those measured in horses (tools/beast-gaits.cjs): a walk of four beats, a trot
+// How a horse's legs go, and its gaits (motion/animals/quadruped-gaits.js), held to those measured in horses (tools/beast-gaits.cjs): a walk of four beats, a trot
 // on the diagonals, a canter of three beats, a gallop of four with one flight. Weight comes sooner and stays longer on the forelegs, which carry more of it.
 const HABITS = {
   fore: { heel4: 0.85, fold4: 0.72, sink: 0.2, glide: 0.2, behind: -0.04, ease: 0.97 },
   // paired: the stifle and hock bend together, the cannon kept about parallel to the thigh, which swings at most thigh radians
-  // forward of its rest (motion/quadruped-legs.js)
+  // forward of its rest (motion/animals/quadruped-legs.js)
   hind: { heel3: 0, fold3: 0.45, heel4: 0.6, fold4: 0.6, sink: 0.18, glide: 0, behind: -0.1, paired: true, thigh: 0.55, ease: 0.97 },
   // Keep the shoulder low enough for the first forefoot to take weight at full reach.
   crouch: 0.04,
@@ -77,7 +77,7 @@ const HABITS = {
 };
 
 /**
- * The bones' joints and the hooves, in metres. A bone its creature does without is left out of the skeleton (motion/quadruped.js).
+ * The bones' joints and the hooves, in metres. A bone its creature does without is left out of the skeleton (motion/animals/quadruped.js).
  *
  * @param {object} landmarks The places on its body (`horseLandmarks`), as [up, ahead].
  * @param {object} build The animal's build.

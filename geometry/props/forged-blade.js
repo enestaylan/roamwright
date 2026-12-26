@@ -38,7 +38,7 @@ export function curveThrough(points, steps) {
 /**
  * Forges a blade along a line, each side two slopes from the ridge down to its edges.
  *
- * @param {import('../builder.js').GB} builder The builder; the blade follows the bone set in it.
+ * @param {import('../builder/builder.js').GB} builder The builder; the blade follows the bone set in it.
  * @param {number[][]} points The line, each `[x, y, z, how broad]`, from the hilt to the point.
  * @param {object} options
  * @param {number[]} options.steel Its linear colour. A body's builder may know it as a stuff (`tags`), and the ground edge is then of the same.

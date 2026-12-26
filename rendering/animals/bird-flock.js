@@ -1,6 +1,6 @@
 /**
  * Flocks of birds of a kind (geometry/animals/bird-kinds.js): feathered and near, or a speck in the sky, each instance by how far off it is. Every bird is skinned on the graphics card
- * from two rows of its kind's poses (motion/bird-rows.js) and flown by motion/bird-flight.js.
+ * from two rows of its kind's poses (motion/animals/bird-rows.js) and flown by motion/animals/bird-flight.js.
  *
  * ```js
  * const gulls = createBirdFlock({ count: 9, kind: 'gull', lens: camera, random: mulberry32(7) });
@@ -14,12 +14,12 @@
  */
 
 import * as THREE from 'three';
-import { placeBankedAt, placement } from '../../geometry/placement.js';
+import { placeBankedAt, placement } from '../../geometry/builder/placement.js';
 import { birdBody, birdSpeck, birdWork } from '../../geometry/animals/bird-body.js';
 import { BIRD_BONES, birdFrame } from '../../geometry/animals/bird-frame.js';
 import { birdKind } from '../../geometry/animals/bird-breeds.js';
-import { createBirdFlight } from '../../motion/bird-flight.js';
-import { ROW, ROW_LENGTH, birdRows } from '../../motion/bird-rows.js';
+import { createBirdFlight } from '../../motion/animals/bird-flight.js';
+import { ROW, ROW_LENGTH, birdRows } from '../../motion/animals/bird-rows.js';
 import { overFrames } from '../../runtime/frames/in-steps.js';
 import { birdGeometry } from './bird-geometry.js';
 import { createEyeOrigin } from '../batches/eye-origin.js';

@@ -18,8 +18,8 @@
  */
 import { Vector3 } from 'three';
 import { lerp } from '../../math/numbers/scalar.js';
-import { C } from '../primitives.js';
-import { definePart } from '../assemble.js';
+import { C } from '../builder/primitives.js';
+import { definePart } from '../builder/assemble.js';
 import { HORN, taper } from './horny-taper.js';
 
 const PIECES = [14, 6, 3], // of a horn along it, near, in the middle and far off,

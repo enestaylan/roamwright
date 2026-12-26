@@ -7,7 +7,7 @@
  * @module
  */
 
-import { markStill } from '../../geometry/still-mark.js';
+import { markStill } from '../../geometry/meshes/still-mark.js';
 import { seedOfText } from '../../math/numbers/random.js';
 import * as THREE from 'three';
 import { bakeInteriorLightBuffers, prepareInteriorBake } from '../../math/light/interior-bake.js';

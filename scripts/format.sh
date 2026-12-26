@@ -53,7 +53,7 @@ prettier() { # prettier --check|--write: of the files whose content has not pass
   node "$ENGINE_ROOT/scripts/unjudged.mjs" --passed "$PASSED" --as prettier@3.6.2 \
     --only js,mjs,cjs,jsx,ts,mts,cts,tsx,json,jsonc,json5,geojson,webmanifest,importmap,css,scss,less,html,htm,vue,md,mdx,yaml,yml,graphql,. \
     --with "$PRETTIER_CONFIG" --with .prettierignore --with .gitignore --with .editorconfig -- \
-    npx --yes prettier@3.6.2 --config "$PRETTIER_CONFIG" "$1" --ignore-unknown --log-level warn
+    node "$ENGINE_ROOT/scripts/tool-once.mjs" prettier@3.6.2 --config "$PRETTIER_CONFIG" "$1" --ignore-unknown --log-level warn
 }
 
 if [ "${1:-}" = "--check" ]; then

@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { buildTodaysLook, todaysBodies, todaysCrowd } from '../geometry/people/crowd-today.js';
 import { TODAY_LOOKS } from '../geometry/people/looks-today.js';
 import { createFigureBuilder } from '../geometry/people/figure-body.js';
-import { FOREARM, FORE_L, FORE_R, SHOULDERS, UPPER_ARM } from '../geometry/figure-bones.js';
+import { FOREARM, FORE_L, FORE_R, SHOULDERS, UPPER_ARM } from '../geometry/bodies/figure-bones.js';
 
 const SKIN = 2, // the weld's palette
   WRIST = SHOULDERS - UPPER_ARM - FOREARM;

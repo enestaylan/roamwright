@@ -6,7 +6,7 @@
  */
 
 import * as THREE from 'three';
-import { measureRoomAir } from '../../motion/room-air.js';
+import { measureRoomAir } from '../../motion/rooms/room-air.js';
 import { nextFrameOrTurn } from '../../runtime/frames/frame-yield.js';
 import { createRoomDoors } from './room-doors.js';
 import { bakeRoomMeshesAsync, computeIndoorBounds, createRoomLightRuntime, seedOfId } from './room-light.js';

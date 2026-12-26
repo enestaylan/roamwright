@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from 'three';
 import { mulberry32 } from '../math/numbers/random.js';
-import { CrowdFigure } from '../motion/crowd-figure.js';
+import { CrowdFigure } from '../motion/crowds/crowd-figure.js';
 import {
   TROOP_EASE,
   TROOP_SADDLE,
@@ -16,12 +16,12 @@ import {
   standTroop,
   stepTroopMember,
   troopSlot,
-} from '../motion/troop-director.js';
-import { applyTroopCue } from '../motion/troop-cues.js';
-import { troopMemberLift } from '../motion/troop-lift.js';
-import { treadTroop } from '../motion/troop-steps.js';
-import { createTroopSpacing } from '../motion/troop-spacing.js';
-import { createVolleyState } from '../motion/troop-volleys.js';
+} from '../motion/troops/troop-director.js';
+import { applyTroopCue } from '../motion/troops/troop-cues.js';
+import { troopMemberLift } from '../motion/troops/troop-lift.js';
+import { treadTroop } from '../motion/troops/troop-steps.js';
+import { createTroopSpacing } from '../motion/troops/troop-spacing.js';
+import { createVolleyState } from '../motion/troops/troop-volleys.js';
 import { createTroopDirector } from '../rendering/people/troop-director.js';
 import { createTroopVolleys } from '../rendering/people/troop-volleys.js';
 
@@ -365,7 +365,7 @@ test('createTroopDirector raises opposing troops, steps cues, emits foley/dust a
     seed: 17,
     camera,
     getTime: () => elapsed,
-    addCrowd: (list, tones, cx, cz, near, kind, bodyId, spaceId) => {
+    addCrowd: (list, { tones, x: cx, z: cz, range: near, kind, body: bodyId, space: spaceId }) => {
       for (let i = 0; i < list.length; i++) list[i] = new CrowdFigure(list[i]);
       crowdsAdded.push({ list, tones, cx, cz, near, kind, bodyId, spaceId });
     },

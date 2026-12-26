@@ -39,10 +39,10 @@ import {
   SHIN_R,
   SHOULDERS,
   UPPER_ARM,
-} from '../figure-bones.js';
-import { definePart } from '../assemble.js';
-import { KIND, garmentTag } from '../garment-tags.js';
-import { C } from '../primitives.js';
+} from '../bodies/figure-bones.js';
+import { definePart } from '../builder/assemble.js';
+import { KIND, garmentTag } from '../bodies/garment-tags.js';
+import { C } from '../builder/primitives.js';
 import { createBuild } from './body-build.js';
 import { headOffset, proportionsOf } from './body-proportions.js';
 import { dress } from './dressing.js';

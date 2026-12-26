@@ -9,9 +9,9 @@
 
 import { dim } from '../../math/numbers/color.js';
 import { pickR } from '../../math/numbers/random.js';
-import { hungCloth } from '../hung-cloth.js';
-import { C, TRS, defaultUnitShapes, stick } from '../primitives.js';
-import { sampleSurface } from '../sampled-surface.js';
+import { hungCloth } from '../cloth/hung-cloth.js';
+import { C, TRS, defaultUnitShapes, stick } from '../builder/primitives.js';
+import { sampleSurface } from '../shapes/sampled-surface.js';
 
 /**
  * Default colours of the yards, sRGB hex: fresh-cut and weathered timber, the tarred ways a hull slides down, cut log ends,

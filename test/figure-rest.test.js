@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { restOnSide } from '../motion/figure-rest.js';
+import { restOnSide } from '../motion/people/figure-rest.js';
 
 // A beast standing at its origin: its paws on the ground, a finger's width to each side, its flank a hand's depth out from a
 // spine half a metre up. Its points are kept as single precision, so the lift is checked to a micrometre.

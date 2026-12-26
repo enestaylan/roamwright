@@ -6,8 +6,8 @@
 import { dim } from '../../math/numbers/color.js';
 import { createNoise } from '../../math/numbers/noise.js';
 import { TAU } from '../../math/numbers/scalar.js';
-import { C, TRS, box, defaultUnitShapes, stick } from '../primitives.js';
-import { sampleSurface } from '../sampled-surface.js';
+import { C, TRS, box, defaultUnitShapes, stick } from '../builder/primitives.js';
+import { sampleSurface } from '../shapes/sampled-surface.js';
 
 /**
  * Default proportions, mesh resolution and straw colours (sRGB hex) for stacked farmyard haystacks built by
@@ -69,7 +69,7 @@ export const FARM_BARN_DOORS = Object.freeze({
  * Build one or more tall farmyard haystacks (by default a pair side by side) with weathered, bulging straw bodies and loose
  * projecting straw wisps into a geometry builder.
  *
- * @param {Pick<import('../builder.js').GB, 'raw' | 'add'>} builder - Destination geometry builder (e.g. a kit's cloth builder).
+ * @param {Pick<import('../builder/builder.js').GB, 'raw' | 'add'>} builder - Destination geometry builder (e.g. a kit's cloth builder).
  * @param {() => number} [random=Math.random] - Repeatable random stream in `[0, 1)`.
  * @param {object} [options]
  * @param {(x: number, z: number, seed: number) => number} [options.noise] - Seeded value noise (`createNoise().vnoise`).
@@ -109,7 +109,7 @@ export function buildHaystacks(builder, random = Math.random, options = {}) {
  * Build a low mound of field-cleared stones into a geometry builder, piling stones higher toward the middle and scattering
  * them wider around the base.
  *
- * @param {Pick<import('../builder.js').GB, 'add'>} builder - Destination geometry builder (e.g. a kit's wall/stone builder).
+ * @param {Pick<import('../builder/builder.js').GB, 'add'>} builder - Destination geometry builder (e.g. a kit's wall/stone builder).
  * @param {() => number} [random=Math.random] - Repeatable random stream in `[0, 1)`.
  * @param {object} [options]
  * @param {import('three').BufferGeometry} [options.rock] - Unit broken stone geometry (defaults to `defaultUnitShapes().rock`).
@@ -135,7 +135,7 @@ export function buildStonePile(builder, random = Math.random, options = {}) {
  * Build a pair of vertical-planked, diagonally braced double barn doors framed by heavy jamb posts
  * and a lintel into a wood geometry builder.
  *
- * @param {Pick<import('../builder.js').GB, 'box' | 'add'>} builder - Destination wood geometry builder.
+ * @param {Pick<import('../builder/builder.js').GB, 'box' | 'add'>} builder - Destination wood geometry builder.
  * @param {() => number} [random=Math.random] - Repeatable random stream in `[0, 1)`.
  * @param {object} [options]
  * @param {number} [options.depth=5.9] - Barn depth in metres used to position the door face when `z` is omitted.

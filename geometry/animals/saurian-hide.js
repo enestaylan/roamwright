@@ -8,7 +8,7 @@ import { beastHeadPlace, headEyes } from './beast-skull.js';
 import { blend, mottle, shade } from './hide-colours.js';
 import { HIDE, folded } from './hide-tags.js';
 import { bendOf } from './limb-flesh.js';
-import { C } from '../primitives.js';
+import { C } from '../builder/primitives.js';
 import { hangs } from './saurian-head.js';
 
 /**

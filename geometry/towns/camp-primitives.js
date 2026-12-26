@@ -6,10 +6,10 @@
  */
 
 import { TAU } from '../../math/numbers/scalar.js';
-import { pacer } from '../../motion/crowd-stander.js';
-import { C as defaultColor, stick } from '../primitives.js';
+import { pacer } from '../../motion/crowds/crowd-stander.js';
+import { C as defaultColor, stick } from '../builder/primitives.js';
 import { indexRoads } from './road-index.js';
-import { sampleSurface } from '../sampled-surface.js';
+import { sampleSurface } from '../shapes/sampled-surface.js';
 
 /** Default spacing, gap probabilities and sun-bleached sailcloth palette for camp layouts. */
 export const CAMP_DEFAULTS = Object.freeze({

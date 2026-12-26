@@ -9,7 +9,7 @@
  */
 
 import { lerp, sstep, TAU } from '../../math/numbers/scalar.js';
-import { BONE } from '../../motion/quadruped.js';
+import { BONE } from '../../motion/animals/quadruped.js';
 import { reachSkin } from './creature-drape.js';
 import { deepIris, plainIris } from './creature-iris.js';
 
@@ -84,7 +84,7 @@ const LASHES = 38,
   FOLD = { from: 0.7, out: 1.012, bulge: 0.05, rows: 6 }; // the third lid: how far round to the inner corner it begins (radians to either side), how far out it lies
 
 /**
- * @param {import('../builder.js').GB} builder
+ * @param {import('../builder/builder.js').GB} builder
  * @param {SocketEye} options
  */
 function socketEye(builder, options) {
@@ -252,13 +252,13 @@ function lidHinge({ at, r, face, up, side, open: [wide, high, low], tilt = 0, dr
 }
 
 /**
- * Hangs the eyeballs and the upper lids of a beast on their bones (motion/quadruped.js).
+ * Hangs the eyeballs and the upper lids of a beast on their bones (motion/animals/quadruped.js).
  *
  * @param {number[][]} joints Its joints by the numbers of `BONE`, written into: those of a head without such eyes lie on the head's.
  * @param {{ at: number[], lid: object, look?: number[] }[] | null | undefined} eyes The left one and the right one: the ball's middle, `lidHinge`'s hinge and,
  *   for eyes at the sides of a head, the way each looks.
  * @param {(place: number[]) => number[]} place Where a point of the builder's frame is among the joints.
- * @returns {object[] | undefined} What `setEyes` (motion/creature-eyes.js) turns them by: each lid's hinge, and `look`.
+ * @returns {object[] | undefined} What `setEyes` (motion/animals/creature-eyes.js) turns them by: each lid's hinge, and `look`.
  */
 function hangEyes(joints, eyes, place) {
   for (let i = 0; i < 2; i++) {

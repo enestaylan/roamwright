@@ -2,19 +2,19 @@
  * The near heads and hands of a crowd: the few people nearest the eye are drawn with the head and the hands a known person has
  * (geometry/people/figure-person.js: skin, eyes, the strands of the hair, fingers that bend: crowd-hands.js), and everybody else with their body's
  * plain ones. Each head stands on its body's own row of the poses,
- * so that it goes with every step; it blinks, looks and speaks (motion/crowd-face.js). Heads are made elsewhere when somebody comes near
+ * so that it goes with every step; it blinks, looks and speaks (motion/crowds/crowd-face.js). Heads are made elsewhere when somebody comes near
  * (`order`), sent to the card one a frame, come in grain by grain while the plain head is drawn in under them (crowd-heads-shader.js),
  * and are let go when others need the room.
  * @module
  */
 
 import * as THREE from 'three';
-import { geometryOf } from '../../geometry/builder.js';
+import { geometryOf } from '../../geometry/builder/builder.js';
 import { CROWD_BONES, CROWD_CHEST, crowdJoint } from '../../geometry/people/crowd-weld.js';
 import { HEAD_AT } from '../../geometry/people/neck-join.js';
-import { BONES, BROW_L, BROW_R, EYE_L, EYE_R, HEAD, JAW, LIDS, MOUTH_L, MOUTH_R, NECK } from '../../geometry/figure-bones.js';
-import { neckBetween } from '../../motion/neck-turn.js';
-import { crowdFace, faceAt } from '../../motion/crowd-face.js';
+import { BONES, BROW_L, BROW_R, EYE_L, EYE_R, HEAD, JAW, LIDS, MOUTH_L, MOUTH_R, NECK } from '../../geometry/bodies/figure-bones.js';
+import { neckBetween } from '../../motion/bodies/neck-turn.js';
+import { crowdFace, crowdFaceAt } from '../../motion/crowds/crowd-face.js';
 import { CROWD_POSE_WIDTH } from './crowd-rig.js';
 import { HAND_BONES, crowdHandsState, poseCrowdHands } from './crowd-hands.js';
 import { comesIn, headAndArms } from './crowd-heads-shader.js';
@@ -133,7 +133,7 @@ export function createCrowdHeads({
     seen.row = row;
     seen.d2 = away;
     seen.focus = focus;
-    // (the rig stands posed as this one of the crowd until the next is drawn; its frame is mirrored: motion/body-side.js)
+    // (the rig stands posed as this one of the crowd until the next is drawn; its frame is mirrored: motion/bodies/body-side.js)
     seen.yaw = -(bones[HEAD].rotation.y + bones[CROWD_CHEST].rotation.y);
     for (let i = 0; i < 16; i++) seen.place[i] = matrices[at + i];
   }
@@ -322,7 +322,7 @@ export function createCrowdHeads({
     // how much of the hair is drawn is told by where this bone is (figure-near-skins.js)
     skeleton.bones[HEAD].matrixWorld.multiplyMatrices(root.matrix, _head).multiply(_up);
     seen.rest = slot.kept.head.rest;
-    poseFace(slot, faceAt(seen.g, t, seen, slot.face), seen.variant);
+    poseFace(slot, crowdFaceAt(seen.g, t, seen, slot.face), seen.variant);
     skeleton.boneTexture.needsUpdate = true;
   }
 

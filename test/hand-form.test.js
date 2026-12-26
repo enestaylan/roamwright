@@ -7,12 +7,12 @@ import { FINENESS, posedHand } from '../geometry/people/hand-form.js';
 import { handKind, handSkin } from '../geometry/people/hand-skin.js';
 import { ovalEnd } from '../geometry/people/limb-end.js';
 import { CROWD_BONE_OF, CROWD_CHEST } from '../geometry/people/crowd-weld.js';
-import { PERSON_SKELETON, bindBody } from '../geometry/skeleton.js';
+import { PERSON_SKELETON, bindBody } from '../geometry/bodies/skeleton.js';
 import { HAND_CHART, handChart } from '../math/people/hand-chart.js';
-import { phonePose } from '../motion/crowd-today-poses.js';
-import { CHEST_AT, FORE_R, HAND_R, SHOULDERS, FOREARM, UPPER_ARM } from '../geometry/figure-bones.js';
-import { HAND_JOINTS, HAND_LIES, flatPose, handOf, laidPose, pointPose, slackPose, tapPose } from '../motion/figure-fingers.js';
-import { CRADLED, EARED, cradlePose, gripMiddle, roomAbout, shutPose, sidesOf } from '../motion/hand-grasp.js';
+import { phonePose } from '../motion/crowds/crowd-today-poses.js';
+import { CHEST_AT, FORE_R, HAND_R, SHOULDERS, FOREARM, UPPER_ARM } from '../geometry/bodies/figure-bones.js';
+import { HAND_JOINTS, HAND_LIES, flatPose, handOf, laidPose, pointPose, slackPose, tapPose } from '../motion/people/figure-fingers.js';
+import { CRADLED, EARED, cradlePose, gripMiddle, roomAbout, shutPose, sidesOf } from '../motion/people/hand-grasp.js';
 
 const hand = handOf(HAND_JOINTS),
   copied = pose => ({ way: pose.way.slice(), curl: pose.curl.slice() }),

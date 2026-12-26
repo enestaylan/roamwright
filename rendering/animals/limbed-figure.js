@@ -1,14 +1,14 @@
 /**
  * A limbed beast as something to put in a scene: its far and near skins on one skeleton, and the state it is moved from. The skins are
- * geometry/animals/limbed-body.js's, the movement motion/limbed-pose.js's.
+ * geometry/animals/limbed-body.js's, the movement motion/animals/limbed-pose.js's.
  * @module
  */
 import * as THREE from 'three';
-import { geometryOf } from '../../geometry/builder.js';
+import { geometryOf } from '../../geometry/builder/builder.js';
 import { limbedSkins } from '../../geometry/animals/limbed-body.js';
 import { frontOf, limbedJoints } from '../../geometry/animals/limbed-landmarks.js';
-import { bindCastMotion } from '../../motion/cast-rewind.js';
-import { bindLimbed } from '../../motion/limbed-pose.js';
+import { bindCastMotion } from '../../motion/films/cast-rewind.js';
+import { bindLimbed } from '../../motion/animals/limbed-pose.js';
 import { atOnce } from '../../runtime/frames/in-steps.js';
 import { createJointedFigure } from '../bodies/jointed-figure.js';
 import { limbedFolds } from './wing-fold.js';
@@ -18,7 +18,7 @@ import { limbedFolds } from './wing-fold.js';
  *
  * @param {object} o
  * @param {import('../../geometry/animals/limbed-landmarks.js').LimbedBuild} o.build The beast as numbers.
- * @param {import('../../motion/limbed-pose.js').LimbedManner} o.manner How it moves.
+ * @param {import('../../motion/animals/limbed-pose.js').LimbedManner} o.manner How it moves.
  * @param {object} [o.colours] sRGB hex over the build's own.
  * @param {Function} [o.dress] What it wears (`limbedWork`).
  * @param {[object, object]} [o.prepared] Its [far, near] skins as a worker made them; made here if not given.

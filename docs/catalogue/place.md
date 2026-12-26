@@ -41,12 +41,12 @@ const { flames, solid } = pitchCamp(kit, { x: 40, z: -12, tents: 5, groundAt });
 
 ```js
 import * as THREE from 'three';
-import { walkRound } from 'roamwright';
+import { walkRound } from 'roamwright/motion/crowds/crowd-routine.js';
 import { createCrowdSystem } from 'roamwright/rendering/people/crowd-system.js';
 
 const crowds = createCrowdSystem({ scene, camera, renderer, getTime: () => seconds, getLightDir: () => new THREE.Vector3(0, 1, 0) });
 const porter = { ...walkRound([{ x: 0, z: 0, w: 2 }, { x: 30, z: 0 }], 1.2), role: 'carry' };
-crowds.addCrowd([porter], [0x8c4b3a], 0, 0, 200, 'city');
+crowds.addCrowd([porter], { tones: [0x8c4b3a], x: 0, z: 0, range: 200, kind: 'city' });
 crowds.build();
 crowds.updateCrowds(); // once a frame
 ```
@@ -102,11 +102,11 @@ console.log(room.solid.length); // its two pillars
 
 ## A herd at graze
 
-`grazeHerd` of `motion/herd-graze.js`. A herd at graze, at any number (`layHerd`): it moves on over its pasture together, a step or two at a time with the head down, all facing much the same way, yet no two at one moment; now and then one lifts its head, and those about it one after another; for a while it stands and some lie down; the young keep to their mothers' sides. Each beast is a crowd member on a timed round (motion/crowd-routine.js), drawn by the crowd's herds (rendering/animals/crowd-herd.js). Arithmetic only, worker-safe.
+`grazeHerd` of `motion/herds/herd-graze.js`. A herd at graze, at any number (`layHerd`): it moves on over its pasture together, a step or two at a time with the head down, all facing much the same way, yet no two at one moment; now and then one lifts its head, and those about it one after another; for a while it stands and some lie down; the young keep to their mothers' sides. Each beast is a crowd member on a timed round (motion/crowds/crowd-routine.js), drawn by the crowd's herds (rendering/animals/crowd-herd.js). Arithmetic only, worker-safe.
 
 ```js
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
-import { grazeHerd } from 'roamwright/motion/herd-graze.js';
+import { grazeHerd } from 'roamwright/motion/herds/herd-graze.js';
 
 const cattle = grazeHerd(mulberry32(7), { count: 12, x: 0, z: 0, radius: 20 });
 cattle.length; // the grown and their young, for `addCrowd` with the kind 'herd'
@@ -123,7 +123,7 @@ import { createHerdSkins } from 'roamwright/rendering/animals/crowd-herd.js';
 import { creatureHerd } from 'roamwright/rendering/animals/creature-herd-cast.js';
 
 const herdSkins = createHerdSkins({ creatures: creatureHerd });
-const look = herdSkins.herdLook('grazer'); // any kind of creature, by its name: `addCrowd(members, colors, x, z, far, 'herd', look)`
+const look = herdSkins.herdLook('grazer'); // any kind of creature, by its name: `addCrowd(members, { tones, x, z, range, kind: 'herd', beasts: look })`
 ```
 
 **Shown by:** [small-world-life.js](../../examples/small-world-life.js).
@@ -343,7 +343,7 @@ wood.total; // how many found a place
 import * as THREE from 'three';
 import { saurianAtOnce } from 'roamwright/geometry/animals/saurian-body.js';
 import { SAURIAN_MANNERS, THEROPOD } from 'roamwright/geometry/animals/saurian-builds.js';
-import { saurianMoment } from 'roamwright/motion/saurian-pose.js';
+import { saurianMoment } from 'roamwright/motion/animals/saurian-pose.js';
 import { creatureMaterial } from 'roamwright/rendering/animals/creature-material.js';
 import { createSaurianFigure } from 'roamwright/rendering/animals/saurian-figure.js';
 import { createStrideHerd } from 'roamwright/rendering/animals/stride-herd.js';
@@ -367,7 +367,7 @@ const herdOf800 = herd.make(new THREE.Group(), 800); // rendering/animals/frame-
 
 ## Birds over a harbour or a field
 
-`createBirdFlock` of `rendering/animals/bird-flock.js`. Flocks of birds of a kind (geometry/animals/bird-kinds.js): feathered and near, or a speck in the sky, each instance by how far off it is. Every bird is skinned on the graphics card from two rows of its kind's poses (motion/bird-rows.js) and flown by motion/bird-flight.js.
+`createBirdFlock` of `rendering/animals/bird-flock.js`. Flocks of birds of a kind (geometry/animals/bird-kinds.js): feathered and near, or a speck in the sky, each instance by how far off it is. Every bird is skinned on the graphics card from two rows of its kind's poses (motion/animals/bird-rows.js) and flown by motion/animals/bird-flight.js.
 
 ```js
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
@@ -456,7 +456,7 @@ const { wood, lush } = wild.at(5200, -8100, {}); // anywhere, however far, with 
 
 ## Cranes, gates, bridges or engines that work by themselves in a place of my own
 
-`createMachines` of `rendering/machines/machines.js`. Machines that work by themselves where they stand: cranes, gates, bridges, lifts, engines of war, each by the hour, the wind or its own round (motion/machine-work.js). All of one make are drawn together, each part of them once, so ten cranes cost the draws of one.
+`createMachines` of `rendering/machines/machines.js`. Machines that work by themselves where they stand: cranes, gates, bridges, lifts, engines of war, each by the hour, the wind or its own round (motion/machines/machine-work.js). All of one make are drawn together, each part of them once, so ten cranes cost the draws of one.
 
 ```js
 import { createMachines } from 'roamwright/rendering/machines/machines.js';
@@ -515,10 +515,10 @@ scene.add(land);
 
 ## How far any point lies from the shore
 
-`createShoreGrid` of `geometry/shore-grid.js`. Measure signed distance to a land outline directly or bake distances for repeated shoreline queries.
+`createShoreGrid` of `geometry/ground/shore-grid.js`. Measure signed distance to a land outline directly or bake distances for repeated shoreline queries.
 
 ```js
-import { createShoreGrid } from 'roamwright/geometry/shore-grid.js';
+import { createShoreGrid } from 'roamwright/geometry/ground/shore-grid.js';
 
 const shore = createShoreGrid();
 shore.layOutShore(-8, -8, 1, 17);
@@ -549,7 +549,7 @@ const rows = [
 
 ```js
 import { canineWork } from 'roamwright/geometry/animals/canine-body.js';
-import { geometryOf } from 'roamwright/geometry/builder.js';
+import { geometryOf } from 'roamwright/geometry/builder/builder.js';
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
 import { creatureMaterial } from 'roamwright/rendering/animals/creature-material.js';
 import { createPrimateTroop } from 'roamwright/rendering/animals/primate-troop.js';
@@ -586,18 +586,18 @@ carveFlanks(heights, width, mask, { spacing: 8, noise: vnoise, hash: createHash(
 
 ## One person as you want them, among many
 
-`planPeople` of `motion/people-rows.js`. People told one by one: a row of data says where somebody stands, where they walk and how they look, and becomes what a crowd system takes. Each is a crowd of one, in a uniform of their own, so that their colors are theirs and nobody else's, and a lower quality leaves them out last.
+`planPeople` of `motion/towns/people-rows.js`. People told one by one: a row of data says where somebody stands, where they walk and how they look, and becomes what a crowd system takes. Each is a crowd of one, in a uniform of their own, so that their colors are theirs and nobody else's, and a lower quality leaves them out last.
 
 ```js
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
-import { planPeople } from 'roamwright/motion/people-rows.js';
+import { planPeople } from 'roamwright/motion/towns/people-rows.js';
 import { createCrowdSystem } from 'roamwright/rendering/people/crowd-system.js';
 
 const rows = [{ name: 'The smith', x: 4, z: -7, hair: 0x2a5fd0, build: 1.2 }, { x: -20, z: 1, walk: [[30, 1]], look: 'basket' }];
 const { people, kinds } = planPeople({ rows, random: mulberry32(7) });
 const crowds = createCrowdSystem({ scene, camera, renderer, kinds });
 for (const { list, clothes, x, z, reach, kind, uniform } of people)
-  crowds.addCrowd(list, clothes, x, z, reach + 300, kind, null, undefined, { uniform });
+  crowds.addCrowd(list, { tones: clothes, x, z, range: reach + 300, kind, uniform });
 ```
 
 **Gives back:** `people`: a crowd for each, `reach` how far from (x, z) they go; `kinds`: the list for the crowd system, the one given with these people's own words over it.
@@ -618,11 +618,11 @@ people.update(1 / 60, sky.env.lightDir); // each frame
 
 ## Rocks and buildings that nobody flies into, for as long as their space stands
 
-`markSolid` of `rendering/towns/standing-solids.js`. What nobody flies into in the spaces of a world: its great rocks and its buildings, each kept in the registry of solids (`motion/keep-out.js`) for as long as its space stands. A rock is taken as filled, by distances baked from its mesh (`motion/solid-field.js`); a building stops a flyer with its own drawn faces (`motion/solid-shell.js`), so its doors, gates and courts are open. Walkers have their own walls and floors on all of them.
+`markSolid` of `rendering/towns/standing-solids.js`. What nobody flies into in the spaces of a world: its great rocks and its buildings, each kept in the registry of solids (`motion/solids/keep-out.js`) for as long as its space stands. A rock is taken as filled, by distances baked from its mesh (`motion/solids/solid-field.js`); a building stops a flyer with its own drawn faces (`motion/solids/solid-shell.js`), so its doors, gates and courts are open. Walkers have their own walls and floors on all of them.
 
 ```js
 import * as THREE from 'three';
-import { createKeepOut } from 'roamwright/motion/keep-out.js';
+import { createKeepOut } from 'roamwright/motion/solids/keep-out.js';
 import { createStandingSolids, markSolid } from 'roamwright/rendering/towns/standing-solids.js';
 
 const wall = markSolid(new THREE.Mesh(geometry, material));
@@ -648,6 +648,25 @@ lamps.update(1 / 60, 1 - sky.env.day); // each frame
 
 **Gives back:** `lamps`: where the flames are; `outlines`: the posts, for `addHouses`; `under` lets a material take their light before it is first drawn, and `shineOn` all lit materials below an object; `update` is told how dark it is, 0 by day to 1. **Ends:** `dispose()`. **Costs:** three draws and the points of light, however many lamps; one read of a texture for each point of a lit surface
 
+## The bodies of my people and beasts made on a worker, not in a frame
+
+`crowdJobs` of `geometry/people/crowd-jobs.js`. The bodies of a world's people and beasts made on a worker: some tenths of a second to a look, which no frame has.
+
+```js
+import { riderHorseWork } from 'roamwright/geometry/animals/animal-horse-body.js';
+import { canineWork } from 'roamwright/geometry/animals/canine-body.js';
+import { crowdJobs } from 'roamwright/geometry/people/crowd-jobs.js';
+
+// people alone need no options; here with beasts of the world's own, and a horse under whoever rides one
+const jobs = crowdJobs({
+  beasts: { hound: look => canineWork(look) },
+  beside: { horse: look => look.horse && riderHorseWork(look) },
+});
+// in the worker: attachWorker({ port: self, jobs }); (runtime/workers/worker.js)
+```
+
+**Gives back:** The jobs by name, for `attachWorker`: each gives its arrays, a promise of them, or work in steps.
+
 ## The ground plan of a buried town laid bare: streets, houses, canals, bridges
 
 `planBaredTown` of `geometry/towns/bared-town.js`. What is left of a town once the sand or the sea has gone from over it: a grid of blocks with the plans of their houses, a great building here and there that filled its block, canals beside every few streets between their banks, and the stubs of the bridges. Lines on the ground and nothing else, for `wallFeet` (`footing-parts.js`) and a road's builder. Plain arithmetic, for workers and the page alike.
@@ -663,13 +682,27 @@ wallFeet(into, { lines: town.banks, wide: 0.8, high: [0.35, 0.45], groundAt });
 
 **Gives back:** Lines of walls, of canal banks, of the middles of canal beds, and across the bridges' stubs.
 
+## The same face for somebody in all their clothes and years, and faces for everybody else
+
+`giveKnownPeople` of `geometry/people/known-people.js`. The heads and bodies of a whole cast at once: everybody who can have one gets a face of their own from their seed and the words of their look, and whoever a world knows more of has that in every guise, the same person in each.
+
+```js
+import { giveKnownPeople } from 'roamwright/geometry/people/known-people.js';
+
+const cast = { ada: { name: 'Ada', look: { garb: 'robe', skin: 0xb98f6e, h: 1 } }, ada_old: { name: 'Ada', look: { garb: 'fur', skin: 0xb98f6e, h: 0.97 } } };
+giveKnownPeople(cast, { rows: { ada: { age: 0.6, traits: { nose: 1.3 } } }, called: { Ada: 'ada' } });
+cast.ada_old.look.person.age; // 0.6, and her `faceSeed` is that of `ada`
+```
+
+**Gives back:** The same cast.
+
 ## Townspeople about their day, planned
 
-`planTownsfolk` of `motion/crowd-town.js`. Town pedestrian and twilight utility-crew planners: generates stallholders, well-goers, porters, terraced-avenue errand walkers, and twilight valve/station crews from town street-life records and layout predicates.
+`planTownsfolk` of `motion/towns/crowd-town.js`. Town pedestrian and twilight utility-crew planners: generates stallholders, well-goers, porters, terraced-avenue errand walkers, and twilight valve/station crews from town street-life records and layout predicates.
 
 ```js
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
-import { planTownsfolk } from 'roamwright/motion/crowd-town.js';
+import { planTownsfolk } from 'roamwright/motion/towns/crowd-town.js';
 
 const people = planTownsfolk({
   rng: mulberry32(7),
@@ -728,7 +761,7 @@ placeSpot({ off: [4, -10], arrive: [4, 2] }, { x: 100, z: 200 }); // { x: 104, z
 
 ```js
 import { createHouseKit, createUnitShapes } from 'roamwright';
-import { createWind } from 'roamwright/motion/wind.js';
+import { createWind } from 'roamwright/motion/weather/wind.js';
 import { createHouseKitMeshes } from 'roamwright/rendering/towns/house-kit-meshes.js';
 import { createHouseMovers } from 'roamwright/rendering/towns/house-movers.js';
 
