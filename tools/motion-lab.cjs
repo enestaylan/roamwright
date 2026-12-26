@@ -5,6 +5,7 @@
 //   const { createStandardScenarios, runMotionLab } = require('roamwright/tools/motion-lab.cjs');
 //   await runMotionLab(driver, { scenarios: createStandardScenarios({ primary: 'scout', partner: 'guard' }), args });
 'use strict';
+const { createHorseScenarios } = require('./motion-lab-horse.cjs');
 
 const DEFAULT_VIEWS = Object.freeze({
   SIDE: { from: [0, 1.0, 5.2], look: [0, 0.95, 0], fov: 30 },
@@ -503,4 +504,20 @@ async function runMotionLab(
   }
 }
 
-module.exports = { DEFAULT_VIEWS, createStandardScenarios, parseMotionLabArgs, runMotionLab };
+/**
+ * The bench as a world runs it by name (tool-table.cjs): the standard scenarios with the world's own people and things, and those of a horse where it names a rider.
+ *
+ * @param {object} driver Page driver from `createPageDriver`.
+ * @param {object} options
+ * @param {string[]} options.argv The words.
+ * @param {string} options.primary Who moves, as in {@link createStandardScenarios}, like `partner`, `handoverProp` and `carryProp`.
+ * @param {string} [options.rider] Someone with a mount.
+ * @param {{ address?: string, space?: string, at?: string, off?: [number, number], time?: number }} [options.stage] The open ground they stand on.
+ */
+function runLab(driver, { argv, rider, stage, ...people }) {
+  const scenarios = { ...createStandardScenarios(people), ...(rider && createHorseScenarios({ rider, leader: people.primary })) };
+  if (stage) for (const scenario of Object.values(scenarios)) Object.assign(scenario, stage);
+  return runMotionLab(driver, { scenarios, argv, ...(stage && { defaultAnchor: stage }) });
+}
+
+module.exports = { DEFAULT_VIEWS, createStandardScenarios, parseMotionLabArgs, runLab, runMotionLab };

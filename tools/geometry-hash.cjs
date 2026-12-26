@@ -150,7 +150,8 @@ function focusCrowdTargetInPage({ debug, ax, az }) {
  * @returns {Record<string, string>}
  */
 function hashCrowdMeshesInPage({ debug, meshPrefix = 'Crowd ', standardMeshName = 'host-standards', skipAttributes = ['aCrowdRows'] }) {
-  const app = window[debug];
+  const app = window[debug],
+    arrayOf = window.arrayOf ?? (attribute => attribute?.array);
   const out = {};
   const skip = new Set(skipAttributes);
   const hash = (h, a) => {
@@ -166,7 +167,7 @@ function hashCrowdMeshesInPage({ debug, meshPrefix = 'Crowd ', standardMeshName 
       n = 0;
     for (const k of Object.keys(g.attributes).sort()) {
       if (skip.has(k)) continue;
-      const a = g.attributes[k].array;
+      const a = arrayOf(g.attributes[k]);
       if (!a) {
         n = -1;
         break;
@@ -178,11 +179,40 @@ function hashCrowdMeshesInPage({ debug, meshPrefix = 'Crowd ', standardMeshName 
       out[o.name + ' ' + Object.keys(out).length] = 'released, ' + (g.index ? g.index.count / 3 : 0) + ' tris';
       return;
     }
-    h = hash(h, g.index?.array);
+    h = hash(h, arrayOf(g.index));
     const key = o.name + (o.name === standardMeshName ? ' ' + Object.keys(out).filter(k => k.startsWith(standardMeshName)).length : '');
     out[key] = h.toString(16) + ' (' + n + (g.index ? ', ' + g.index.count / 3 + ' tris' : '') + ')';
   });
   return out;
+}
+
+/**
+ * Keeps the numbers of every attribute the page lets go of once they stand on the card (`releaseArray`, geometry/meshes/geometry-view.js), and
+ * gives `window.arrayOf(attribute)`: its numbers, held by the page or kept here, or null. The release notes on its attribute how many `bytes`
+ * went to the card just before it drops them, and that is where they are taken. Passed to `addInitScript`; must remain self-contained.
+ */
+function keepArraysInPage() {
+  const kept = new WeakMap(),
+    keep = owner => ArrayBuffer.isView(owner.array) && kept.set(owner, owner.array);
+  Object.defineProperty(Object.prototype, 'bytes', {
+    configurable: true,
+    get: () => undefined,
+    set(first) {
+      let bytes = first;
+      const owner = this;
+      keep(owner);
+      Object.defineProperty(owner, 'bytes', {
+        configurable: true,
+        enumerable: true,
+        get: () => bytes,
+        set(next) {
+          bytes = next;
+          keep(owner);
+        },
+      });
+    },
+  });
+  window.arrayOf = attribute => attribute?.array ?? kept.get(attribute?.data ?? attribute) ?? null;
 }
 
 /**
@@ -193,7 +223,8 @@ function hashCrowdMeshesInPage({ debug, meshPrefix = 'Crowd ', standardMeshName 
  * @returns {string[]}
  */
 function hashFiguresInPage({ debug, kind = 'human' }) {
-  const app = window[debug];
+  const app = window[debug],
+    arrayOf = window.arrayOf ?? (attribute => attribute.array);
   app.director.paused = true;
   const hash = geo => {
     let h = 2166136261,
@@ -203,7 +234,12 @@ function hashFiguresInPage({ debug, kind = 'human' }) {
       n += bytes.length;
       for (let i = 0; i < bytes.length; i++) h = Math.imul(h ^ bytes[i], 16777619);
     };
-    for (const name of ['position', 'skinIndex', 'skinWeight']) if (geo.attributes[name]?.array?.length) eat(geo.attributes[name].array);
+    for (const name of ['position', 'skinIndex', 'skinWeight']) {
+      if (!geo.attributes[name]) continue;
+      const array = arrayOf(geo.attributes[name]);
+      if (!array) return `${name}-let-go`; // the hash of nothing would be alike for all
+      eat(array);
+    }
     return (h >>> 0).toString(16).padStart(8, '0') + ':' + n;
   };
   return Object.values(app.actors)
@@ -233,7 +269,8 @@ function hashFiguresInPage({ debug, kind = 'human' }) {
  * @returns {string[]}
  */
 function hashBeastsInPage({ debug }) {
-  const app = window[debug];
+  const app = window[debug],
+    arrayOf = window.arrayOf ?? (attribute => attribute.array);
   app.director.paused = true;
   const hash = geo => {
     let h = 2166136261,
@@ -243,9 +280,15 @@ function hashBeastsInPage({ debug }) {
       n += bytes.length;
       for (let i = 0; i < bytes.length; i++) h = Math.imul(h ^ bytes[i], 16777619);
     };
-    for (const name of ['position', 'skinIndex', 'skinWeight', 'color'])
-      if (geo.attributes[name]?.array?.length) eat(geo.attributes[name].array);
-    if (geo.index?.array) eat(geo.index.array);
+    for (const [name, attribute] of [
+      ...['position', 'skinIndex', 'skinWeight', 'color'].map(key => [key, geo.attributes[key]]),
+      ['index', geo.index],
+    ]) {
+      if (!attribute) continue;
+      const array = arrayOf(attribute);
+      if (!array) return `${name}-let-go`; // the hash of nothing would be alike for all
+      eat(array);
+    }
     return (h >>> 0).toString(16).padStart(8, '0') + ':' + n;
   };
   const meshesOf = a => {
@@ -266,6 +309,7 @@ async function openHashPage(driver, address) {
   const browser = await driver.chromium.launch({ executablePath: driver.shell, ...driver.GPU });
   const page = await browser.newPage({ viewport: { width: 960, height: 600 } });
   await driver.applyStorage(page, { quality: 'high', muted: '1' });
+  await page.addInitScript(keepArraysInPage);
   page.on('pageerror', e => console.log('PAGE ERROR', e.message.slice(0, 200)));
   await driver.enter(page, driver.routeUrl(address), { titledMs: 180000 });
   await page.waitForTimeout(2500);
@@ -349,6 +393,7 @@ module.exports = {
   hashBeastsInPage,
   hashCrowdMeshesInPage,
   hashFiguresInPage,
+  keepArraysInPage,
   parseGroundHashArgs,
   parseHashSceneArgs,
   prepareCrowdHashInPage,

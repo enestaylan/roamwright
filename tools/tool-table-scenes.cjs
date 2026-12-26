@@ -2,13 +2,56 @@
 // tool-table.cjs. `routeFor` is the world's: from a scene `{ id, space, group }` to the address it is raised from; without it a scene is
 // raised from where the title leads.
 'use strict';
-const { num } = require('./tool-words.cjs');
+const { num, option, plain } = require('./tool-words.cjs');
 
 const routed = (argv, { driver }) => ({ argv, routeFor: driver.routeForScene });
 const passed = ok => !!ok;
 
 /** @type {Record<string, import('./tool-table.cjs').ToolLine>} */
 module.exports = {
+  'beasts-near': {
+    about: 'the animals of the world close by, from the height of the eye: side, front and three-quarter',
+    use: '[kind ...] [--scene <id> --at <seconds>] [--hour=0.42] [--prefix=beasts-near] [--sheet] [--list]',
+    kind: 'look',
+    from: 'beasts-near.cjs',
+    run: 'runBeastsNear',
+    given: { catalog: {} },
+    // `catalog` and `defaultKinds`, the world's: where each of its kinds lives
+    take: (argv, { driver }) => ({ argv, routeForScene: driver.routeForScene }),
+  },
+  'face-light': {
+    about: 'how well the faces of a film are read: each beside the brightness of its ground, by numbers, with a few stills',
+    use: '[--moments=10] [--stills=3] <id> ...',
+    kind: 'look',
+    from: 'face-light.cjs',
+    run: 'runFaceLight',
+    take: (words, { driver }) => ({
+      ids: plain(words),
+      moments: num(option(words, 'moments')),
+      stills: num(option(words, 'stills')),
+      routeFor: driver.routeForScene,
+    }),
+    passed,
+  },
+  'lens-scan': {
+    about: 'what stands before the camera in a film: ropes, walls, ground, shoulders; with --beside the same on a second build first',
+    use: "[--part=1/3] [--only=id,id] [--step=0.1] [--times=1] [--why] [--beside] | --stills='[{ film, t, label }]' [--sheet=lens-sheet.jpg]",
+    kind: 'look',
+    second: true,
+    from: 'lens-scan.cjs',
+    run: 'runLensLook',
+    take: (argv, { driver, env }) => ({ argv, routeFor: driver.routeForScene, base2: env('BASE2') }),
+  },
+  'motion-lab': {
+    about: 'how a figure moves, step by step on open ground: walks, runs, gifts, blows, poses, a horse',
+    use: "<scenario | '{ cast, steps, dur, view }'> ... [--trace] | --list",
+    kind: 'look',
+    from: 'motion-lab.cjs',
+    run: 'runLab',
+    // `primary`, `partner`, `rider` and what they hand over, and the `stage` they stand on, are the world's
+    take: argv => ({ argv }),
+    passed: status => !status,
+  },
   scene: {
     about: 'stills of one scene at given seconds',
     use: '<address> <id or words of its title> <second> ...',

@@ -6,6 +6,7 @@
  * over a film says more than any single moment.
  */
 'use strict';
+const { readyPageForSceneInPage, startSceneInPage, waitSceneReady } = require('./scene-run.cjs');
 
 const FACE = {
   least: 14, // pixels a face must be tall to be judged
@@ -133,4 +134,75 @@ function faceLight(moments) {
   };
 }
 
-module.exports = { FACE, faceLight, readFacesInPage, unread };
+// A page of its own for each film, and a second try: one that never came up costs its own film, not the others.
+async function withPage(driver, browser, name, use) {
+  for (let left = 2; left--; ) {
+    const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
+    page.on('pageerror', error => console.log('PAGE', error.message.slice(0, 200)));
+    try {
+      await driver.applyStorage(page, { quality: 'high' });
+      return await use(page);
+    } catch (error) {
+      console.log(`${name}: ${left ? 'once more, after' : 'FAILED,'} ${String(error.message).slice(0, 160)}`);
+    } finally {
+      await page.close().catch(() => {});
+    }
+  }
+  return null;
+}
+
+/**
+ * Reads the faces of films on a built page and prints a row for each, then its moments as JSON (`FACES ...`). Stills are `face-<id>-<second>.jpg`.
+ *
+ * @param {object} driver The page driver.
+ * @param {object} options
+ * @param {string[]} options.ids The films.
+ * @param {(scene: object) => string} [options.routeFor] The address a scene is raised from.
+ * @param {number} [options.moments=10] How many, spread over each film.
+ * @param {number} [options.stills=3] How many of them are kept as a still.
+ * @returns {Promise<boolean>} Whether every film was read.
+ */
+async function runFaceLight(driver, { ids, routeFor = () => '', moments = 10, stills = 3 }) {
+  if (!ids.length) throw new Error('name the films whose faces are read');
+  const browser = await driver.chromium.launch({ executablePath: driver.shell, ...driver.GPU }),
+    debug = driver.contract,
+    known = await withPage(driver, browser, 'the list of films', async page => {
+      await driver.enter(page, driver.routeUrl(''), { titledMs: 180000 });
+      return page.evaluate(([d, want]) => window[d].scenes.filter(one => want.includes(one.id)), [debug, ids]);
+    }),
+    unknown = ids.filter(id => !known?.some(scene => scene.id === id));
+  if (unknown.length) throw new Error(`no page, or no films called ${unknown.join(', ')}`);
+
+  async function read(page, scene) {
+    await driver.enter(page, driver.routeUrl(routeFor(scene)), { titledMs: 180000 });
+    await page.evaluate(readyPageForSceneInPage, { debug, keepHud: false });
+    await page.evaluate(startSceneInPage, { debug, id: scene.id });
+    if (!(await waitSceneReady(page, debug))) throw new Error('the film did not prepare');
+    const long = await page.evaluate(d => window[d].director.ev.dur, debug),
+      seen = [];
+    for (let i = 0; i < moments; i++) {
+      const at = ((i + 0.5) * long) / moments;
+      seen.push(...(await page.evaluate(readFacesInPage, { debug, times: [at], face: FACE })));
+      if (stills && i % Math.ceil(moments / stills) === Math.floor(moments / stills / 2))
+        await page.screenshot({ path: `${driver.OUT}/face-${scene.id}-${Math.round(at)}.jpg`, type: 'jpeg', quality: 80 });
+    }
+    return seen;
+  }
+  let all = true;
+  for (const scene of ids.map(id => known.find(one => one.id === id))) {
+    const seen = await withPage(driver, browser, scene.id, page => read(page, scene));
+    if (!seen) {
+      all = false;
+      continue;
+    }
+    const row = faceLight(seen);
+    console.log(
+      `${scene.id}: day ${row.day}, ${row.unread} of ${row.faces} faces unread, face ${row.face} on ${row.ground}, picture ${row.picture}, its top ${row.top}`,
+    );
+    console.log('FACES', JSON.stringify({ id: scene.id, ...row, moments: seen }));
+  }
+  await driver.closeBrowser(browser);
+  return all;
+}
+
+module.exports = { FACE, faceLight, readFacesInPage, runFaceLight, unread };
