@@ -448,6 +448,20 @@ places.forEach((place, i) => chain.setMatrixAt(i, place));
 
 **Gives back:** A new one.
 
+## A chain of light or of a spell, thrown over a land or round somebody
+
+`createGhostChains` of `rendering/effects/ghost-chains.js`. Great chains drawn in the air by a power, translucent and without weight: across a valley, over a whole land, round somebody who is bound. Each runs in a high arc from its one end to its other, link by link, all in one draw. A chain of iron is `linkedChain` (geometry/shapes/chain-links.js).
+
+```js
+import { createGhostChains } from 'roamwright/rendering/effects/ghost-chains.js';
+
+const chains = createGhostChains([{ from: [0, 1, 2], to: [0, 3, 70], arch: 4.5 }], { color: [0.22, 0.32, 0.38] });
+scene.add(chains);
+chains.visible = true; // while the spell is worked
+```
+
+**Gives back:** All of them.
+
 ## A change of the picture that nobody sees happen
 
 `createUnseenMoment` of `rendering/picture/unseen-moment.js`. Tells the moments at which a picture may change without anybody seeing it change: while the lens turns fast, and at a cut.
@@ -913,6 +927,24 @@ const { grip, bridge } = fiddle(into, { wood: 0x7c4a26 }); // its foot, where a 
 fiddleBow(into, { at: grip.at }); // lying along its neck
 ```
 
+## A field littered with bones, or a mound of bones and skulls under a throne or a gate
+
+`litterBones` of `geometry/props/littered-bones.js`. Bones by the hundred: single ones littered over a wide ground, and a mound of them with skulls among them, that something may stand on. Both go into any sink that takes a shape and its place: a kit's builder, or `createRemains`, which draws them as instances. A few bones strewn about are the thing `strewnBones` (docs/make-a-thing.md).
+
+```js
+import { createUnitShapes } from 'roamwright';
+import { scatteredPlaces } from 'roamwright/geometry/ground/scattered-places.js';
+import { boneMound, litterBones } from 'roamwright/geometry/props/littered-bones.js';
+import { createRemains } from 'roamwright/geometry/props/remains.js';
+
+const bones = createRemains();
+const shapes = createUnitShapes();
+const colorOf = () => [0.7, 0.66, 0.56];
+litterBones(bones, shapes, scatteredPlaces({ count: 900, area: [-20, -8, 20, 8] }), { colorOf });
+boneMound(bones, shapes, { x: 0, z: 30, wide: 8, rise: 0.6, colorOf });
+console.log(bones.count);
+```
+
 ## A figure or a line of boulders laid out on the ground: a stone serpent, an alignment, the edge of a plot; a rough wall against the wind; a vein of quartz over rock
 
 `stoneLine` of `geometry/props/laid-stones.js`. What is laid out over the ground in a line: boulders that somebody rolled together into the body of a beast, with moss and cobbles between them; a rough wall of them to break the wind; and a vein of paler stone that runs over bare rock. Each lies on the ground wherever that goes.
@@ -1332,6 +1364,20 @@ import { wheel } from 'roamwright/geometry/vehicles/cart-wheel.js';
 const yard = new GeometryBuilder();
 const { ends } = tub(yard, { long: 1.9, wide: 1.2 });
 for (const fits of ends) wheel(yard, { at: fits.at, fits, spokes: 0 });
+```
+
+## A headstone, a tablet or the back of a stone throne with a round, pointed or shouldered head
+
+`standingSlab` of `geometry/towns/slab-parts.js`. One slab of stone that stands on edge, its head cut to a shape and its rim bevelled: a headstone, a boundary stone, the high back of a stone throne, a tablet on a wall. A slab with a square head and no more is a `wallMass` (stonework-parts.js).
+
+```js
+import { createHouseKit, createUnitShapes } from 'roamwright';
+import { standingSlab } from 'roamwright/geometry/towns/slab-parts.js';
+
+const houses = createHouseKit({ shapes: createUnitShapes() });
+const into = houses.site(houses.kitNew(), { seed: 3 });
+standingSlab(into, { wide: 0.7, high: 1.1, thick: 0.14, lean: 0.06 }); // an old headstone, leaning back
+standingSlab(into, { aside: 4, wide: 1.2, high: 1.7, head: 'shouldered', thick: 0.16 }); // the back of a throne
 ```
 
 ## A heap of rubbish in an alley, behind a kitchen or under a window
@@ -4152,6 +4198,20 @@ lines.update(matrix, camera.position); // each frame, with where she rides
 ```
 
 **Gives back:** `update` lays them to where she rides now.
+
+## The ropes, plates and cooling cracks of a lava field
+
+`layLavaFlow` of `geometry/land/lava-flow.js`. What makes cooled lava of a dark ground: pahoehoe ropes that lie bent over it, broken plates tilted out of the crust, and the open cracks it cooled along, all on the ground's own height, low enough to be walked over. The ground's shape and colour are the land's; this is what catches the light on it.
+
+```js
+import { createUnitShapes } from 'roamwright';
+import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
+import { layLavaFlow } from 'roamwright/geometry/land/lava-flow.js';
+
+const flow = new GeometryBuilder();
+layLavaFlow(flow, createUnitShapes(), { groundAt: (x, z) => 0.2 * Math.sin(x * 0.3), wide: 60, deep: 60, seed: 7 });
+const geometry = flow.build();
+```
 
 ## The ruins of a burned house: corners of its walls and the rafters of its roof
 

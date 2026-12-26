@@ -1,16 +1,21 @@
 /** What stands in a tower and in a wrecked room, and what lies round a great camp: a winding stair, a floor's bed, a broken wheel, bones and far fires. */
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { Matrix4 } from 'three';
 import { GB } from '../geometry/builder/builder.js';
 import { createUnitShapes } from '../geometry/builder/primitives.js';
+import { layLavaFlow } from '../geometry/land/lava-flow.js';
 import { asPlaces, roundPlaces } from '../geometry/ground/scattered-places.js';
 import { distantFires } from '../geometry/props/distant-fires.js';
-import { createRemains, litterBones } from '../geometry/props/remains.js';
+import { boneMound, litterBones } from '../geometry/props/littered-bones.js';
+import { createRemains } from '../geometry/props/remains.js';
 import { KIT_KEYS } from '../geometry/towns/house-kit-frame.js';
 import { createHouseKit } from '../geometry/towns/house-kit.js';
 import { flagFloor } from '../geometry/towns/masonry-parts.js';
 import { cartWheel } from '../geometry/towns/rough-parts.js';
+import { SLAB_HEADS, standingSlab } from '../geometry/towns/slab-parts.js';
 import { windingStair } from '../geometry/towns/winding-stair.js';
+import { createGhostChains } from '../rendering/effects/ghost-chains.js';
 
 const shapes = createUnitShapes(),
   houses = createHouseKit({ shapes });
@@ -20,8 +25,9 @@ function corners(build) {
   return KIT_KEYS.flatMap(kind => [...kit[kind].p]);
 }
 const reach = (points, axis) => {
-  const values = points.filter((_, i) => i % 3 === axis);
-  return [Math.min(...values), Math.max(...values)];
+  let [least, most] = [Infinity, -Infinity];
+  for (let i = axis; i < points.length; i += 3) [least, most] = [Math.min(least, points[i]), Math.max(most, points[i])];
+  return [least, most];
 };
 
 test('a winding stair climbs its whole height within its breadth, and hangs where it is told', () => {
@@ -79,4 +85,60 @@ test('bones and far fires lie on the ground, one at each place', () => {
   distantFires(flames, shapes, places, { groundAt });
   const ups = reach([...flames.p], 1);
   assert.ok(ups[0] >= 1.9 && ups[1] <= 9, String(ups));
+});
+
+test('a mound of bones is highest in its middle and stays within its breadth', () => {
+  const told = { x: 5, wide: 8, deep: 6, rise: 1, colorOf: () => [1, 1, 1], seed: 4 },
+    bones = createRemains(),
+    drawn = [];
+  boneMound(bones, shapes, told);
+  boneMound({ add: (shape, tone, place) => drawn.push(place.elements.slice(12, 15)) }, shapes, told);
+  assert.equal(drawn.length, bones.count);
+  const ups = held => drawn.filter(([x, , z]) => held(Math.hypot(x - 5, z))).map(([, y]) => y),
+    near = ups(off => off < 0.8),
+    far = ups(off => off > 3);
+  const mean = values => values.reduce((sum, value) => sum + value, 0) / values.length;
+  assert.ok(mean(near) > mean(far) + 0.5, `${mean(near)} in the middle, ${mean(far)} at the edge`);
+  assert.ok(drawn.every(([x, , z]) => Math.hypot((x - 5) / 4, z / 3) < 1.6));
+});
+
+test('a standing slab has its height and breadth under every head, and refuses one it does not know', () => {
+  for (const head of [...SLAB_HEADS, 'square']) {
+    const made = corners(into => standingSlab(into, { wide: 1.2, high: 1.7, thick: 0.16, head, sunk: 0 })),
+      [low, high] = reach(made, 1),
+      [left, right] = reach(made, 0),
+      [back, front] = reach(made, 2);
+    assert.ok(Math.abs(low) < 0.03 && Math.abs(high - 1.7) < 0.04, `${head}: from ${low} to ${high}`);
+    assert.ok(Math.abs(right - left - 1.2) < 0.02 && Math.abs(front - back - 0.16) < 1e-6, `${head}: ${right - left}, ${front - back}`);
+  }
+  assert.throws(() => corners(into => standingSlab(into, { head: 'onion' })), RangeError);
+});
+
+test('ghost chains run from end to end in an arc, all in one draw', () => {
+  const mesh = createGhostChains([
+      { from: [0, 1, 0], to: [0, 1, 40], arch: 5 },
+      { from: [3, 0, 0], to: [30, 0, 0] },
+    ]),
+    place = new Matrix4(),
+    ups = [];
+  for (let i = 0; i < mesh.count; i++) {
+    mesh.getMatrixAt(i, place);
+    ups.push(place.elements[13]);
+  }
+  assert.ok(mesh.count > 80 && Math.abs(Math.max(...ups) - 6) < 0.1);
+  assert.ok(mesh.material.transparent && !mesh.material.defines);
+});
+
+test('lava lies on its ground, within its field, the same each time', () => {
+  const groundAt = x => x * 0.1,
+    lay = more => {
+      const flow = new GB();
+      layLavaFlow(flow, shapes, { groundAt, wide: 40, deep: 30, out: 20, seed: 7, ...more });
+      return [...flow.p];
+    },
+    made = lay();
+  assert.deepEqual(lay(), made);
+  for (let i = 0; i < made.length; i += 3) assert.ok(Math.abs(made[i + 1] - made[i] * 0.1) < 0.75, 'on the ground');
+  assert.ok(reach(made, 0)[1] < 40 && reach(made, 2)[1] < 35);
+  assert.ok(lay({ shape: { plates: 0 } }).length < made.length);
 });
