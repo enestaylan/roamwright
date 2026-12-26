@@ -28,7 +28,7 @@ const PUFFS = 5; // where one strikes
  * @param {THREE.Object3D | null} [options.parent] - What the meshes join.
  * @param {object[]} options.jets - As `waterJetArrays` takes them: where each leaves its hole, its `speed`, `thick`, `foot` and `turn`.
  * @param {{ value: number }} [options.time] - The clock, seconds.
- * @param {Partial<typeof FALLING_WATER_DEFAULTS>} [options.look] - Changes to {@link FALLING_WATER_DEFAULTS}: silt in the water, for one.
+ * @param {Partial<typeof FALLING_WATER_DEFAULTS>} [options.look] - Changes to {@link rendering/water/falling-water!FALLING_WATER_DEFAULTS | FALLING_WATER_DEFAULTS}: silt in the water, for one.
  * @param {import('./falling-water.js').FallMaterials} [options.materials] - What they are drawn with, in place of `time` and `look`.
  * @returns {{ meshes: THREE.Mesh[], strikes: object[], dispose: () => void }} `strikes`: where each lands, how broad and with what speed.
  */
