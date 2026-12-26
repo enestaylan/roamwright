@@ -18,6 +18,7 @@ import { createMovingCrowd } from './moving-crowd.js';
  * @param {number} [options.spread] Metres of room about each.
  * @param {number} options.size The length of a body in metres, each a little its own.
  * @param {number} [options.seed]
+ * @param {number} [options.round] Metres: somebody so thick stands in its middle, and it flies round about them.
  * @param {number} [options.glide] The share of the time it holds its wings still; `options.bob` how far a beat throws its body, in its lengths.
  * @param {{ x: number, y: number, z: number }} options.eye The viewer's place in the world, read each frame.
  * @param {number} [options.within] Metres from the eye within which one has its full skin; by its size when left out.
@@ -35,11 +36,12 @@ export function createInsectSwarm({
   seed = 1,
   glide = 0,
   bob = 0,
+  round = 0,
   eye,
   within = size * 90,
 }) {
   const motion = wingsMotion(beat),
-    { fly } = createInsectFlight({ count, manner, anchors, spread, seed, beat, size, glide, bob }),
+    { fly } = createInsectFlight({ count, manner, anchors, spread, seed, beat, size, glide, bob, round }),
     numbers = [0, 0, 0, 0],
     sizes = Float32Array.from({ length: count }, (_, i) => size * (0.88 + 0.24 * ((i * 0.618) % 1)));
   const crowd = createMovingCrowd({

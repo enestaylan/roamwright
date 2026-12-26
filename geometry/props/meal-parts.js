@@ -1,19 +1,21 @@
 /**
- * What is cooked and served: a fish, a roast fowl, cut meat. Each lies on whatever it is put on, a dish, a grill or a board.
+ * What is cooked and served: a fish, a roast fowl or its leg, cut or dried meat, and the fork it is taken with. Each lies on whatever it is put on, a dish, a grill or a board.
  *
  * ```js
  * import { GeometryBuilder } from 'roamwright';
- * import { fish, roastFowl } from 'roamwright/geometry/props/meal-parts.js';
+ * import { drumstick, fish, roastFowl } from 'roamwright/geometry/props/meal-parts.js';
  *
  * const into = new GeometryBuilder();
  * fish(into, { long: 0.3, skin: 0x8a9298 });
  * roastFowl(into, {});
+ * drumstick(into, { long: 0.18 }); // for a hand, its middle at the bone
  * ```
  *
  * @level part
- * @need a fish, a roast bird or slices of meat for a table or a market's board
+ * @need a fish, a roast bird or slices of meat for a table or a market's board; a drumstick or a strip of dried meat in a hand
  * @module
  */
+import { Matrix4 } from 'three';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { definePart } from '../builder/assemble.js';
 import { C } from '../builder/primitives.js';
@@ -109,10 +111,10 @@ export const roastFowl = definePart(
   {
     long: [0.2, 0.04, 1.2, 'm'],
     skin: [0x7c4623],
-    bone: [0xd9c9a4],
+    bones: [0xd9c9a4],
   },
   (into, own) => {
-    const { long, skin, bone, detail } = own,
+    const { long, skin, bones, detail } = own,
       color = C(skin),
       sides = detail ? 6 : 12;
     within(into, 'cloth', own, builder => {
@@ -131,7 +133,7 @@ export const roastFowl = definePart(
       for (const side of [-1, 1]) {
         limb([[0.08, 0.26, side * 0.2], [0.16, 0.4, side * 0.23], [0.24, 0.42, side * 0.2]], 0.17, color); // prettier-ignore
         limb([[0.2, 0.42, side * 0.21], [0.34, 0.36, side * 0.15], [0.46, 0.33, side * 0.11]], 0.1, color); // prettier-ignore
-        limb([[0.44, 0.335, side * 0.115], [0.56, 0.31, side * 0.09]], 0.045, C(bone)); // prettier-ignore
+        limb([[0.44, 0.335, side * 0.115], [0.56, 0.31, side * 0.09]], 0.045, C(bones)); // prettier-ignore
         limb([[-0.22, 0.3, side * 0.24], [-0.02, 0.2, side * 0.32], [-0.2, 0.17, side * 0.33]], 0.09, color); // prettier-ignore
       }
     });
@@ -181,5 +183,150 @@ export const slicedMeat = definePart(
       }
     });
     return { top: standAt(own, [0, high, 0], wide, deep) };
+  },
+);
+
+/** A strip of dried meat or a piece torn from one, along z from its joint: flat, ridged with the grain, ragged at both ends. No joints. */
+export const driedMeat = definePart(
+  'driedMeat',
+  {
+    long: [0.12, 0.01, 1.5, 'm'],
+    wide: [0.032, 0.004, 0.5, 'm'],
+    thick: [0.011, 0.001, 0.2, 'm'],
+    curls: [0.12, 0, 1], // how far its middle stands out of the straight, a share of its length
+    color: [0x5a2c1e],
+  },
+  (into, own) => {
+    const { long, wide, thick, curls, color, detail, seed } = own,
+      chance = mulberry32(seed),
+      rings = detail ? 4 : 9,
+      sides = detail ? 6 : 12,
+      grain = Array.from({ length: sides }, () => 0.84 + 0.3 * chance()),
+      corners = [],
+      triangles = [];
+    for (let i = 0; i <= rings; i++) {
+      const share = i / rings,
+        full = Math.min(1, 0.3 + Math.sin(Math.PI * share) * 1.6) * (0.86 + 0.2 * chance()),
+        [x, y] = [(chance() - 0.5) * wide * 0.12, Math.sin(Math.PI * share) * curls * long];
+      for (let k = 0; k < sides; k++) {
+        const angle = (k / sides) * Math.PI * 2,
+          [a, b] = [Math.cos(angle), Math.sin(angle)],
+          torn = i === 0 || i === rings ? (grain[k] - 1) * wide * 1.1 : 0;
+        corners.push([
+          x + (a * wide * full * grain[k]) / 2,
+          y + (b * thick * full * grain[k]) / 2,
+          share * long + torn,
+          a * 0.4,
+          b,
+          0,
+          grain[k],
+        ]);
+        if (!i) continue;
+        const [low, next] = [(i - 1) * sides + k, (i - 1) * sides + ((k + 1) % sides)];
+        triangles.push(low, next, next + sides, low, next + sides, low + sides);
+      }
+    }
+    for (const [ring, way] of [
+      [0, -1],
+      [rings, 1],
+    ]) {
+      const middle = corners.length;
+      corners.push([0, corners[ring * sides][1], (ring / rings) * long, 0, 0, way, 1.25]);
+      for (let k = 0; k < sides; k++) {
+        const pair = [ring * sides + k, ring * sides + ((k + 1) % sides)];
+        triangles.push(middle, ...(way < 0 ? pair.reverse() : pair));
+      }
+    }
+    within(into, 'cloth', own, builder => writeShared(builder, corners, triangles, C(color)));
+    return {};
+  },
+);
+
+/** A leg of a roast fowl, along z: the end of its bone behind the joint, where a hand holds it, its meat before. Joint: `tip`. */
+export const drumstick = definePart(
+  'drumstick',
+  {
+    long: [0.2, 0.03, 1.5, 'm'],
+    skin: [0x7c4623],
+    bones: [0xd2c3a0],
+  },
+  (into, own) => {
+    const { at, bone, long, skin, bones, detail } = own,
+      lies = new Matrix4().makeRotationX(Math.PI / 2),
+      sides = detail ? 7 : 14,
+      from = -0.2 * long;
+    within(into, 'cloth', { at: at ? at.clone().multiply(lies) : lies, bone }, builder => {
+      const up = profile => profile.map(([radius, share, tone = 1]) => [radius * long, from + share * long, tone]);
+      turned(builder, up([[0, 0], [0.034, 0.004], [0.044, 0.03], [0.034, 0.06], [0.021, 0.09], [0.02, 0.4]]), { sides: detail ? 5 : 8, drawn: angle => 1 + 0.22 * Math.cos(2 * angle) }, C(bones)); // prettier-ignore
+      turned(
+        builder,
+        up([[0.018, 0.34, 0.7], [0.042, 0.4, 0.75], [0.085, 0.52, 0.95], [0.135, 0.68, 1.1], [0.152, 0.8, 1.12], [0.128, 0.91, 1], [0.07, 0.98, 0.9], [0, 1, 0.85]]), // prettier-ignore
+        { sides, drawn: (angle, height) => 1 + 0.07 * Math.sin(3 * angle + height * 60) },
+        C(skin),
+      );
+    });
+    return { tip: standAt(own, [0, 0, 0.8 * long]) };
+  },
+);
+
+/** A long fork for lifting meat, along z from behind the hand that holds it at the joint. Joint: `tip`, between its tines. */
+export const meatFork = definePart(
+  'meatFork',
+  {
+    long: [0.24, 0.04, 2.5, 'm'],
+    thick: [0.008, 0.001, 0.1, 'm'],
+    tines: [2, 1, 6],
+    apart: [0.024, 0, 0.6, 'm'], // from the first to the last, at their points
+    metal: [0xc3c7cc],
+  },
+  (into, own) => {
+    const { long, thick, tines, apart, metal, detail } = own,
+      neck = long * 0.42,
+      tip = long * 0.71,
+      sides = detail ? 4 : 8;
+    within(into, 'metal', own, builder => {
+      bentRod(builder, [[0, 0, -long * 0.29], [0, 0, -long * 0.27], [0, 0, neck]], { thick, sides }, C(metal)); // prettier-ignore
+      for (let i = 0; i < tines; i++) {
+        const x = tines > 1 ? (i / (tines - 1) - 0.5) * apart : 0;
+        bentRod(builder, [[0, 0, neck - thick], [x * 0.7, 0, neck + long * 0.05], [x, 0, neck + long * 0.1], [x, 0, tip]], { thick: thick * 0.6, sides }, C(metal)); // prettier-ignore
+      }
+    });
+    return { tip: standAt(own, [0, 0, tip - long * 0.06]) };
+  },
+);
+
+/** The lower half of a crust of baked clay, broken open: what was cooked in it lies in its hollow, along x. Joint: `inside`. */
+export const clayCrust = definePart(
+  'clayCrust',
+  {
+    long: [0.17, 0.02, 3, 'm'],
+    wide: [0.085, 0.01, 2, 'm'],
+    high: [0.034, 0.005, 1, 'm'],
+    thick: [0.007, 0.001, 0.2, 'm'],
+    clay: [0x9b5437],
+  },
+  (into, own) => {
+    const { long, wide, high, thick, clay, detail, seed } = own,
+      chance = mulberry32(seed),
+      sides = detail ? 10 : 22,
+      broken = Array.from({ length: sides }, () => 0.74 + 0.36 * chance()),
+      corners = [],
+      triangles = [];
+    // from under its middle up its outside, over the broken edge and down inside
+    const rings = [[0, 0, 0.8], [0.55, 0.05, 0.85], [0.85, 0.4, 0.95], [1, 1, 1], [1 - (2 * thick) / wide, 1, 1.25], [0.7, 0.42, 0.75], [0.4, 0.2, 0.68], [0, 0.18, 0.65]]; // prettier-ignore
+    rings.forEach(([out, up, tone], ring) => {
+      const inside = ring > 3;
+      for (let k = 0; k < sides; k++) {
+        const angle = (k / sides) * Math.PI * 2,
+          [a, b] = [Math.sin(angle), Math.cos(angle)],
+          lean = ring === 3 || ring === 4 ? 0.9 : 0.4 + 0.6 * (1 - up);
+        corners.push([(a * out * long) / 2, up * high * (up === 1 ? broken[k] : 1), (b * out * wide) / 2, (inside ? -a : a) * (1 - lean), inside || ring === 3 ? lean : -lean, (inside ? -b : b) * (1 - lean), tone]); // prettier-ignore
+        if (!ring) continue;
+        const [low, next] = [(ring - 1) * sides + k, (ring - 1) * sides + ((k + 1) % sides)];
+        triangles.push(low, next, next + sides, low, next + sides, low + sides);
+      }
+    });
+    within(into, 'stone', own, builder => writeShared(builder, corners, triangles, C(clay)));
+    return { inside: standAt(own, [0, high * 0.45, 0], long * 0.7, wide * 0.7) };
   },
 );

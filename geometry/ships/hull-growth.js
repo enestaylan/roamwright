@@ -33,7 +33,7 @@ const FRONT = new Vector3(0, 0, 1),
     [0.36, 0.2, 0.2],
   ];
 
-/** The shells. */
+/** Barnacles in clusters on both sides of a hull, thickest where the sea reaches her most; each lies as the plank under it does. No joints. */
 export const hullShells = definePart(
   'hullShells',
   {
@@ -78,20 +78,20 @@ export const hullShells = definePart(
             out.set(above[1] - here[1], here[0] - above[0], (here[0] - ahead[0]) * 1).normalize();
             turn.setFromUnitVectors(FRONT, out.set(out.x * hand, out.y, out.z).normalize());
             frame.compose(spot.set(hand * here[0], here[1], here[2]), turn, new Vector3(size, size, size));
-            rings.forEach(([round, high, bright], r) => {
+            rings.forEach(([round, high, bright], ring) => {
               for (let j = 0; j < sides; j++) {
-                const a = ((j + (r % 2) * 0.5) / sides) * TAU,
+                const a = ((j + (ring % 2) * 0.5) / sides) * TAU,
                   rough = round * (1 + 0.16 * Math.sin(a * 3 + k));
                 spot.set(Math.sin(a) * rough, Math.cos(a) * rough, high * 1.3).applyMatrix4(frame);
                 out
-                  .set(Math.sin(a) * 0.8, Math.cos(a) * 0.8, r > 1 ? 0.3 : 0.6)
+                  .set(Math.sin(a) * 0.8, Math.cos(a) * 0.8, ring > 1 ? 0.3 : 0.6)
                   .applyQuaternion(turn)
                   .normalize();
                 corners.push([spot.x, spot.y, spot.z, out.x, out.y, out.z, bright]);
-                if (!r) continue;
+                if (!ring) continue;
                 const next = (j + 1) % sides,
-                  [p, q] = [(r - 1) * sides + j, (r - 1) * sides + next];
-                triangles.push(p, r * sides + next, q, p, r * sides + j, r * sides + next);
+                  [p, q] = [(ring - 1) * sides + j, (ring - 1) * sides + next];
+                triangles.push(p, ring * sides + next, q, p, ring * sides + j, ring * sides + next);
               }
             });
             writeShared(builder, corners, triangles, dim(C(k % 4 ? shell : pale), 0.82 + 0.36 * chance()));
