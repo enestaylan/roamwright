@@ -6,8 +6,8 @@ import { woodLitter } from '../geometry/props/litter-parts.js';
 import { slungThreads } from '../geometry/props/line-parts.js';
 import { plankDoor, roundLight } from '../geometry/props/plank-door.js';
 import { ropeTurns } from '../geometry/props/rope-parts.js';
-import { hullShells } from '../geometry/ships/hull-growth.js';
-import { cableBitt, cableCheeks } from '../geometry/ships/ship-cable.js';
+import { hullShells } from '../geometry/props/hull-growth.js';
+import { cableBitt, cableCheeks } from '../geometry/props/ship-cable.js';
 import { shipLines } from '../geometry/ships/ship-lines.js';
 import { createAnchorCable } from '../rendering/ships/anchor-cable.js';
 

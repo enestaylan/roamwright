@@ -5,7 +5,7 @@
  * ```js
  * import { GeometryBuilder } from 'roamwright';
  * import { standing } from 'roamwright/geometry/props/craft.js';
- * import { cableBitt, cableCheeks } from 'roamwright/geometry/ships/ship-cable.js';
+ * import { cableBitt, cableCheeks } from 'roamwright/geometry/props/ship-cable.js';
  *
  * const into = new GeometryBuilder();
  * const { lead } = cableCheeks(into, { at: standing(4, 2.9, 0, Math.PI / 2) }); // out over +x
@@ -19,9 +19,9 @@
 import { Matrix4 } from 'three';
 import { definePart } from '../builder/assemble.js';
 import { C } from '../builder/primitives.js';
-import { joinersBench, standAt, within } from '../props/craft.js';
-import { ropeTurns } from '../props/rope-parts.js';
-import { bentRod, sidesFor } from '../props/turned.js';
+import { joinersBench, standAt, within } from './craft.js';
+import { ropeTurns } from './rope-parts.js';
+import { bentRod, sidesFor } from './turned.js';
 
 const OAK = 0x664838,
   HEMP = 0x9a825f;

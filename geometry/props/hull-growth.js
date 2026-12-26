@@ -4,7 +4,7 @@
  *
  * ```js
  * import { GeometryBuilder } from 'roamwright';
- * import { hullShells } from 'roamwright/geometry/ships/hull-growth.js';
+ * import { hullShells } from 'roamwright/geometry/props/hull-growth.js';
  * import { shipLines } from 'roamwright/geometry/ships/ship-lines.js';
  *
  * const into = new GeometryBuilder(), lines = shipLines({ L: 16, beam: 3.8, draught: 2.4, waist: 2 });
@@ -21,8 +21,8 @@ import { TAU, lerp } from '../../math/numbers/scalar.js';
 import { dim } from '../../math/numbers/color.js';
 import { definePart } from '../builder/assemble.js';
 import { C } from '../builder/primitives.js';
-import { within } from '../props/craft.js';
-import { writeShared } from '../props/shared-corners.js';
+import { within } from './craft.js';
+import { writeShared } from './shared-corners.js';
 
 const FRONT = new Vector3(0, 0, 1),
   // from its foot to its mouth and down into it: how wide, how far out, how bright

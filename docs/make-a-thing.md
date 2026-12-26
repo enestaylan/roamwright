@@ -655,7 +655,7 @@ Its rows take `against` a wall or a place in the room, `along` it from 0 to 1, `
 | `geometry/props/broken-tiles.js`     | `brokenTiles`: a floor heaved up and cracked, some of it gone                                                                          |
 | `geometry/props/scales-part.js`      | `pairOfScales`: a merchant's scales, which tip                                                                                         |
 | `geometry/props/stick-nest.js`       | `stickNest`: a great bird's nest of sticks                                                                                             |
-| `geometry/plants/hung-bark.js`       | `hungBark`: strips of bark that hang from a bole                                                                                       |
+| `geometry/props/hung-bark.js`        | `hungBark`: strips of bark that hang from a bole                                                                                       |
 | `geometry/props/creeping-vine.js`    | `creepingVine`: runners over the ground with their fruit; it gives back where its leaves stand                                         |
 | `geometry/props/splintered-mass.js`  | `splinteredMass`: what hangs in the air of a giant, a moon or a berg that burst                                                        |
 | `geometry/props/bone-arch.js`        | `buildBoneArch`: a gate heaped of bones, by its `archLine`; bones loose about its feet                                                 |

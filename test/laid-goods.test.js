@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Box3, Vector3 } from 'three';
 import { GeometryBuilder } from '../geometry/builder/builder.js';
-import { hungBark } from '../geometry/plants/hung-bark.js';
+import { hungBark } from '../geometry/props/hung-bark.js';
 import { brokenTiles } from '../geometry/props/broken-tiles.js';
 import { lashedCover } from '../geometry/props/lashed-cover.js';
 import { stones } from '../geometry/props/rock-parts.js';

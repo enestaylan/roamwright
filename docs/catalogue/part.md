@@ -462,12 +462,12 @@ branchWalk(into, { ahead: 4.6, long: 9.5, onGround: true });
 
 ## A cable's way over a rail and the post it is made fast on: a fairlead, a roller, a bitt with rope wound round it
 
-`cableCheeks` of `geometry/ships/ship-cable.js`. Where a cable goes over a ship's side and is made fast: two cheeks of oak that stand out over the rail with a roller between them, and a bitt inboard with the cable's turns on it. A quay, a well's head or a tower's hoist can have them as well.
+`cableCheeks` of `geometry/props/ship-cable.js`. Where a cable goes over a ship's side and is made fast: two cheeks of oak that stand out over the rail with a roller between them, and a bitt inboard with the cable's turns on it. A quay, a well's head or a tower's hoist can have them as well.
 
 ```js
 import { GeometryBuilder } from 'roamwright';
 import { standing } from 'roamwright/geometry/props/craft.js';
-import { cableBitt, cableCheeks } from 'roamwright/geometry/ships/ship-cable.js';
+import { cableBitt, cableCheeks } from 'roamwright/geometry/props/ship-cable.js';
 
 const into = new GeometryBuilder();
 const { lead } = cableCheeks(into, { at: standing(4, 2.9, 0, Math.PI / 2) }); // out over +x
@@ -4319,11 +4319,11 @@ barnacle(builder, { at: [0, 1, 0], out: [0, 1, 0], size: 0.05, colour: 0x9c9886 
 
 ## Barnacles, mussels or other growth on the hull of a ship that has long been at sea
 
-`hullShells` of `geometry/ships/hull-growth.js`. What the sea has set on a hull: shells in clusters along the waterline, each a small cone with its mouth open, turned as the planks under it turn. They follow a ship's lines, so that they sit on her whatever her shape.
+`hullShells` of `geometry/props/hull-growth.js`. What the sea has set on a hull: shells in clusters along the waterline, each a small cone with its mouth open, turned as the planks under it turn. They follow a ship's lines, so that they sit on her whatever her shape.
 
 ```js
 import { GeometryBuilder } from 'roamwright';
-import { hullShells } from 'roamwright/geometry/ships/hull-growth.js';
+import { hullShells } from 'roamwright/geometry/props/hull-growth.js';
 import { shipLines } from 'roamwright/geometry/ships/ship-lines.js';
 
 const into = new GeometryBuilder(), lines = shipLines({ L: 16, beam: 3.8, draught: 2.4, waist: 2 });
@@ -4801,11 +4801,11 @@ const survey = createFieldSurvey({ noise: createNoise(7).vnoise, height: () => 1
 
 ## Fibres or rags of bark hanging from a tree
 
-`hungBark` of `geometry/plants/hung-bark.js`. Bark that peels: long pale fibres that hang in loops and rags from the lower bole of a tree, as on a cedar, a melaleuca or an old birch.
+`hungBark` of `geometry/props/hung-bark.js`. Bark that peels: long pale fibres that hang in loops and rags from the lower bole of a tree, as on a cedar, a melaleuca or an old birch.
 
 ```js
 import { GeometryBuilder } from 'roamwright';
-import { hungBark } from 'roamwright/geometry/plants/hung-bark.js';
+import { hungBark } from 'roamwright/geometry/props/hung-bark.js';
 
 hungBark(new GeometryBuilder(), { high: 1.4, girth: 0.22, strips: 9 });
 ```

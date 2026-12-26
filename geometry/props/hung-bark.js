@@ -3,7 +3,7 @@
  *
  * ```js
  * import { GeometryBuilder } from 'roamwright';
- * import { hungBark } from 'roamwright/geometry/plants/hung-bark.js';
+ * import { hungBark } from 'roamwright/geometry/props/hung-bark.js';
  *
  * hungBark(new GeometryBuilder(), { high: 1.4, girth: 0.22, strips: 9 });
  * ```
@@ -16,7 +16,7 @@ import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU } from '../../math/numbers/scalar.js';
 import { definePart } from '../builder/assemble.js';
 import { C, stick } from '../builder/primitives.js';
-import { within } from '../props/craft.js';
+import { within } from './craft.js';
 
 /** The strips about one bole, its foot on the joint. No joints. */
 export const hungBark = definePart(
