@@ -80,7 +80,7 @@ const deskFigures = createQualityLadder({ steps: DESK_STEPS }).figuresOf;
 /**
  * What each level changes. `post`, `taa` and `samples`: the passes over the picture and how its edges are smoothed; `contact`: the
  * shadows in corners; `shadow`: the side of the sun's shadow map in texels, 0 for none, and `range`: how far round the visitor it
- * reaches; `clouds`: a level of `CLOUD_LEVELS`; `detail`: how far out people keep their detail, 1 the farthest; `crowd`: the
+ * reaches; `clouds`: a level of `CLOUD_LEVELS`; `detail`: how far out people keep their detail, 1 as on High; `crowd`: the
  * share of the people shown; `rain`: the share of its streaks; `occlusion`: whether what stands close is shaded at all; `every` and
  * `nightEvery`: the frames between two drawings of the sun's shadows, `glowEvery` and `eyeEvery`: of the glow and of the eye's getting used
  * to the light, 1 for each frame. `ultra` holds nothing back that the eye can see, whatever a frame then costs: it is written out whole, never

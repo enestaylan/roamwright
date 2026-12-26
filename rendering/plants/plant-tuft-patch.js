@@ -24,7 +24,7 @@ const FULL = 42, // what `density` says where nothing is spared
  * @param {THREE.Object3D} options.scene - Where the patch's meshes are added (on layer 1).
  * @param {() => unknown} options.currentSpace - The space the camera is in, compared with each patch's `home()`.
  * @param {() => number} options.density - How far the quality lets the plants stand: 42 the whole way, 0 not at all.
- * @param {number} [options.reach=1] - How many times as far as they say the rings stand.
+ * @param {readonly number[]} [options.reach=[1]] - How many times as far as it says each ring stands, from the inmost; the last holds for those after it.
  * @param {number} [options.overGround=45] - Metres over the ground above which nothing is drawn: from the air the ground's own colour stands for it.
  * @param {(name: string, detail: number) => THREE.BufferGeometry | null} options.plantGeometry - The geometry of the plant called `name` for the
  *   ring `detail`, in the layout of `geometry/plants/plant-parts.js`, or null where it is not seen so far off.
@@ -42,7 +42,7 @@ export function createTuftPatch({
   scene,
   currentSpace,
   density,
-  reach: stretch = 1,
+  reach: stretch = [1],
   overGround = 45,
   plants,
   plantGeometry,
@@ -89,7 +89,7 @@ export function createTuftPatch({
    * which tells what stands (`plant-batch.js`).
    */
   function tuftPatch(home, ground, place, asked = SWARD_RINGS) {
-    const rings = stretch === 1 ? asked : asked.map(ring => ({ ...ring, reach: ring.reach * stretch })),
+    const rings = asked.map((ring, k) => ({ ...ring, reach: ring.reach * (stretch[k] ?? stretch.at(-1)) })),
       models = modelsFor(rings.length),
       batch = createPlantBatch({
         models,
