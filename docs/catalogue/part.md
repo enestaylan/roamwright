@@ -1992,6 +1992,19 @@ gangplank(into, { to: [0, 1.4, -3.3], wide: 0.8, cleats: 7 });
 boardSteps(into, { high: 0.75, steps: 3 });
 ```
 
+## A point so far along a street and so far to its side, with the height of the ground there
+
+`sidedWay` of `math/plane/sided-way.js`. A street's middle line with the ground's height along it, asked for any point beside it: a lane's, a gutter's, a landing place to its right.
+
+```js
+import { sidedWay } from 'roamwright/math/plane/sided-way.js';
+
+const street = sidedWay([[0, 0], [60, 0], [80, 30]], [2, 3.5, 3]);
+street.at(20, 2.5); // [20, -2.5, 2.5]: 20 m along it, 2.5 m to its right, and the ground there
+```
+
+**Gives back:** `[u, v, height]` so many metres along it and `side` metres to the right of its way, u to the right of v as x is of y; past either end it runs on as its last leg does, at that end's height.
+
 ## A pool, a basin or a fountain's trough in a court or a garden
 
 `kerbedPool` of `geometry/towns/basin-parts.js`. Water kept in a court: a pool with its kerb of dressed stone and its floor of glazed tiles. The water is a sheet of its own, for the page's own material lies on it: the joint `water` says where and how large (`addStillPool`, rendering/towns/ruins-fittings.js). Worker-safe.
@@ -3660,6 +3673,26 @@ cut.mesh.position.set(0, 2.6, 0); // the middle of the crystal
 ```
 
 **Gives back:** `mesh`, `dispose`. **Ends:** `dispose()`.
+
+## Many riders on their mounts in one draw, seated, rising and getting down
+
+`createMountedCompany` of `rendering/people/mounted-stances.js`. A company in the saddle, drawn as one: every rider of the same look, seated astride with his soles where the stirrups are, rising as the mount comes down, standing on a slope with one knee more bent than the other, and tucked for the leap off. Each stance is a figure fixed in it (posed-figure.js), and the draw goes from one to the next by how much of each it is told. The one rider the lens is close to may be a mesh of his own, finely made.
+
+```js
+import { createMountedCompany, SADDLE } from 'roamwright/rendering/people/mounted-stances.js';
+
+export function ridersOf(buildBody, look) {
+  const { mesh } = createMountedCompany({
+    ...{ count: 12, look, seed: 3, buildBody, saddle: { ...SADDLE, hip: 1.1 } },
+    seated: { bow: 0.3, arms: -0.6, fore: -0.5 },
+    stances: [{ reach: [0.3, 0.3], bow: 0.1, arms: 0.1, fore: -0.7 }], // up in the stirrups
+  });
+  mesh.setMorphAt(0, { morphTargetInfluences: [0.5] }); // the first half risen
+  return mesh; // its instances are set as any other's
+}
+```
+
+**Gives back:** Neither is culled by its bounds; `close` is set by its own matrix.
 
 ## Many things set out in a row, strewn, heaped or stacked
 

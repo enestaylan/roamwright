@@ -5,6 +5,13 @@ import { groundSpan, steppedLengths } from '../geometry/ground/stepped-lengths.j
 import { easedKeys } from '../math/numbers/eased-keys.js';
 import { cellRuns } from '../math/plane/cell-runs.js';
 import { fannedSpots, steppedLine, wanderedLine, wanderedRing } from '../math/plane/drawn-edges.js';
+import { sidedWay } from '../math/plane/sided-way.js';
+
+test('a point beside a street lies to its right, at the height of the ground there', () => {
+  const street = sidedWay([[0, 0], [60, 0], [60, 30]], [2, 5, 3]); // prettier-ignore
+  assert.deepEqual(street.at(20, 2.5), [20, -2.5, 3]);
+  assert.deepEqual(street.at(75), [60, 15, 4]);
+});
 
 test('a wandered line keeps to its way within its reach and ends where it did', () => {
   const line = wanderedLine([[0, 0], [100, 0]], { step: 1, reach: 3, seed: 5 }); // prettier-ignore
