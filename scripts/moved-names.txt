@@ -26,7 +26,6 @@ geometry/people/head-shape.js geometry/people/head-lines.js FURROWS LID_ABOVE LI
 geometry/people/looks-today.js geometry/people/peoples-today.js TODAY_TONES TODAY_PEOPLES GREY_HAIR wardrobeOf peoplesOf
 geometry/people/person-hair.js geometry/people/hair-choice.js beardOf cutOf shortnessOf
 geometry/plants/leaf-atlas.js geometry/plants/leaf-tiles.js LEAF_CARD_TILES TILES_ACROSS
-geometry/plants/plant-palm.js geometry/plants/plant-palm-frond.js fallenPalmFrond
 geometry/props/remains.js geometry/props/bone-heaps.js charredBoneScatter ashBoneMound emberBoneHeap
 geometry/stones/stone-edges.js math/numbers/vectors.js unit
 geometry/towns/camp-layout.js geometry/towns/camp-primitives.js CAMP_DEFAULTS RAMPART_DEFAULTS buildCampRampart buildTentLines buildWagonLine campFootprintStrip campWalker createCampGround inCamp routeCampLooks
