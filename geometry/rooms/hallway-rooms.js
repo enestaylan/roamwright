@@ -70,22 +70,22 @@ export function hallwayRooms({ doors, half: [long, broad], high, deep = 2.8, wal
  * @returns {object} What `shell` takes.
  */
 export function sideRoomShell(cell, { look = {}, window: pane, partition = 0.16, boards = {}, beams = {}, hash = createHash() } = {}) {
-  const { lo, hi, side, near, deep, h, seed, west, east, wall } = cell,
+  const { lo: left, hi: right, side, near, deep, h, seed, west, east, wall } = cell,
     far = side * (near + deep),
     close = side * near,
     // each wall has the room on its right
     run = (from, to, more = {}) => ({ ...(side < 0 ? { from, to } : { from: to, to: from }), ...more }),
-    at = pane && (hash(seed, 1, 9901) < 0.5 ? 0.9 : hi - lo - 0.9),
+    at = pane && (hash(seed, 1, 9901) < 0.5 ? 0.9 : right - left - 0.9),
     ends = [Math.min(close, far), Math.max(close, far)];
   return {
     high: h,
     look,
     walls: [
-      run([lo, far], [hi, far], { gaps: pane ? [{ ...pane, at: side < 0 ? at : hi - lo - at }] : [] }),
-      east ? run([hi, far], [hi, close]) : { ...run([hi, close], [hi, far]), thick: partition },
-      ...(west ? [run([lo, close], [lo, far])] : []),
+      run([left, far], [right, far], { gaps: pane ? [{ ...pane, at: side < 0 ? at : right - left - at }] : [] }),
+      east ? run([right, far], [right, close]) : { ...run([right, close], [right, far]), thick: partition },
+      ...(west ? [run([left, close], [left, far])] : []),
     ],
-    floors: [{ x: [lo, hi], z: side < 0 ? [ends[0], ends[1] + wall] : [ends[0] - wall, ends[1]], ...boards }],
-    ceilings: [{ x: [lo, hi], z: ends, beams }],
+    floors: [{ x: [left, right], z: side < 0 ? [ends[0], ends[1] + wall] : [ends[0] - wall, ends[1]], ...boards }],
+    ceilings: [{ x: [left, right], z: ends, beams }],
   };
 }

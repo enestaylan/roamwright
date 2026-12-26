@@ -61,6 +61,22 @@ function pilasters(room, frame, high, { at, wide = 0.7, deep = 0.24, of = 'stone
   }
 }
 
+// Courses of stone stepping in from the four walls, each over the one below, to a flat cap.
+function corbelled(room, { x: [x0, x1], z: [z0, z1], y, courses = 5, step = 0.34, high = 0.5, tone = 0x7a766c, of = 'stone' }) {
+  const stone = C(tone),
+    [midX, midZ, wide, deep] = [(x0 + x1) / 2, (z0 + z1) / 2, x1 - x0, z1 - z0],
+    lay = (x, up, z, across, tall, along, shade) => put(room.B[of], room, x, up, z, across, tall, along, dim(stone, shade));
+  for (let i = 0; i < courses; i++) {
+    const [inset, up, shade] = [step * (i + 1), y + i * high, 0.9 - i * 0.04];
+    for (const side of [-1, 1]) {
+      lay(midX, up, side < 0 ? z0 + inset / 2 : z1 - inset / 2, wide, high, inset, shade);
+      lay(side < 0 ? x0 + inset / 2 : x1 - inset / 2, up, midZ, inset, high, deep, shade);
+    }
+  }
+  lay(midX, y + courses * high, midZ, wide, 0.4, deep, 0.62);
+  room.maxTopY = Math.max(room.maxTopY, y + courses * high + 0.4);
+}
+
 const TOWARDS = { east: [1, 0], west: [-1, 0], south: [0, 1], north: [0, -1] };
 
 // A raised floor, and the steps up to it on the sides that have them.
@@ -110,11 +126,16 @@ export function createRoomShell(kit) {
     return frame;
   }
 
-  function ceiling(room, { x, z, y, beams, coffers, tone }, high) {
+  function ceiling(room, { x, z, y, beams, coffers, corbels, tone, of }, high) {
     const at = [...x, ...z, y ?? high];
-    if (beams) kit.beamedCeiling(room, ...at, beams);
+    if (corbels) corbelled(room, { x, z, y: y ?? high, tone, ...corbels });
+    else if (beams) kit.beamedCeiling(room, ...at, beams);
     else if (coffers) kit.cofferedCeiling(room, ...at, { tone, ...coffers });
-    else kit.plainCeiling(room, ...at, tone);
+    else if (of) {
+      const [[x0, x1], [z0, z1]] = [x, z];
+      put(room.B[of], room, (x0 + x1) / 2, at[4], (z0 + z1) / 2, x1 - x0, 0.3, z1 - z0, C(tone));
+      room.maxTopY = Math.max(room.maxTopY, at[4]);
+    } else kit.plainCeiling(room, ...at, tone);
   }
 
   function floor(room, { x, z, y = 0, wood, chequer, trodden, ...laid }) {
@@ -147,7 +168,9 @@ export function createRoomShell(kit) {
    *   colours in turn (`chequer: [a, b]`), `size` metres each, `of` a surface of the room's, with a `border` and `rings: { radius, tones }` round the middle.
    * @param {object[]} [told.platforms] Raised floors, a dais or a stage: `{ x: [from, to], z: [from, to], high, of, tone }`, with `steps` up to it, how many on
    *   which side: `{ west: 1 }`.
-   * @param {object[]} [told.ceilings] Each `{ x, z, y }`, with `beams` as `beamedCeiling` takes them, `coffers` as `cofferedCeiling`, or plain, of a `tone`.
+   * @param {object[]} [told.ceilings] Each `{ x, z, y }`, with `beams` as `beamedCeiling` takes them, `coffers` as `cofferedCeiling`;
+   *   `corbels: { courses, step, high }`, stone stepping in to a flat cap from `y` up; or plain, of a `tone`, a slab of a surface where one is
+   *   told (`of: 'stone'`).
    * @param {object} [told.hearth] The number of its `wall`, `at` how many metres along it, what `hearth` takes, and what stands on its `mantel`: rows of
    *   `{ thing, x }`, `x` from its middle, with `burns` where it is lit.
    * @returns {object[]} The walls' frames, in their order: a ledge or a banner is hung on one.
