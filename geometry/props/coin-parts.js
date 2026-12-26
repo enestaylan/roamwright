@@ -82,6 +82,31 @@ export function layCoin(sink, { at, out = [0, 1, 0], wide = 0.03, thick = 1, tur
 }
 
 /**
+ * Lays coins about a place as they were dropped, no two at one slant.
+ * @param {{ add: Function }} sink A geometry builder or another holder of instances.
+ * @param {object} options Metres.
+ * @param {number} options.x The middle of where they lie.
+ * @param {number} options.z
+ * @param {number} [options.reach=0.5] How far from there the outermost lie, along x and along z.
+ * @param {number} [options.count=5]
+ * @param {(x: number, z: number) => number} options.ground The height of what they lie on.
+ * @param {number} [options.wide=0.03]
+ * @param {number[]} [options.colors] sRGB hex: one of them to each.
+ * @param {number} [options.vary=0.14] How much lighter or darker one is than the next.
+ * @param {number} [options.sides] How round they are.
+ * @param {number} [options.seed=1]
+ */
+export function strewCoins(sink, { x, z, reach = 0.5, count = 5, ground, wide = 0.03, colors = GOLD, vary = 0.14, sides, seed = 1 }) {
+  const chance = mulberry32(seed),
+    off = most => (chance() * 2 - 1) * most;
+  for (let i = 0; i < count; i++) {
+    const [cx, cz] = [x + off(reach), z + off(reach)],
+      color = C(colors[i % colors.length], vary, chance);
+    layCoin(sink, { at: [cx, ground(cx, cz) + wide * 0.25, cz], out: [off(0.2), 1, off(0.2)], wide, turn: off(3), sides, color });
+  }
+}
+
+/**
  * Lays coins in rows round something that runs along y, each row half a coin on from the one before, and each coin leaning as the round narrows
  * there. For what lies along another way, the sink's own frame (`M`) is turned.
  * @param {{ add: Function }} sink
