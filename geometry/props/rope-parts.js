@@ -78,13 +78,14 @@ export function ropeAlong(builder, points, { thick, detail = 0, slack = () => 0 
 }
 
 /**
- * A rope from its joint to another: `joins`, a joint of another part, or `to`, a place in its own frame. Joint: `hangs`, places along it, level,
+ * A rope from its joint to another: `joins`, a joint of another part, or `to`, a place in its own frame; or one that lies `through` places. Joint: `hangs`, places along it, level,
  * x along the rope, each with how freely it swings there (`slack`).
  */
 export const rope = definePart(
   'rope',
   {
     to: [null], // `[x, y, z]` metres, where it joins no other part
+    through: [null], // or the places it lies along, `[x, y, z]` metres each, from its one end to its other
     sag: [null, 0, 40, 'm'], // how far its middle hangs under the straight line; a fifteenth of its length, if not said
     thick: [0.022, 0.001, 1, 'm'],
     cord: [HEMP],
@@ -92,10 +93,14 @@ export const rope = definePart(
     loose: [1, 0, 1.5], // how readily the wind takes it, 0 for a taut stay
   },
   (into, own) => {
-    const { joins, thick, cord, hangs, loose, detail } = own,
-      frame = own.at ?? new Matrix4(),
+    const { joins, through, thick, cord, hangs, loose, detail } = own;
+    if (through) {
+      within(into, 'cloth', own, builder => ropeAlong(builder, through, { thick, detail }, C(cord)));
+      return { hangs: [] };
+    }
+    const frame = own.at ?? new Matrix4(),
       to = joins ? new Vector3().setFromMatrixPosition(joins.at).applyMatrix4(frame.clone().invert()).toArray() : own.to;
-    if (!to) throw new Error("A rope runs to another part, `joins: 'mast.top'`, or to a place, `to: [x, y, z]`");
+    if (!to) throw new Error("A rope runs to another part, `joins: 'mast.top'`, to a place, `to: [x, y, z]`, or `through` several");
     const long = Math.hypot(...to),
       sag = own.sag ?? long / 15,
       swings = share => 4 * share * (1 - share) * loose * Math.min(1, sag * 4),

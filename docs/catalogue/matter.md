@@ -88,18 +88,6 @@ scene.add(frescoes);
 
 **Gives back:** One mesh, that takes shadows and casts none.
 
-## A rock with a level top, to sit on or to lay something on
-
-`levelStone` of `geometry/stones/level-stone.js`. A rock with a level top to sit, stand or lay something on, cut from any stone's shape.
-
-```js
-import { levelStone } from 'roamwright/geometry/stones/level-stone.js';
-
-const seat = levelStone(geometry, { size: [2, 2.6, 1.8], over: -0.4, top: 0.6 });
-```
-
-**Gives back:** The rock, its feet about the origin.
-
 ## A sheet of water, clear at its edge and dark where it is deep
 
 `createSimpleWater` of `rendering/water/water-simple.js`. Lightweight single-plane procedural water without planar reflections: vertex-coloured depth tinting from a caller-supplied bed depth function plus animated gentle surface wave shimmer.

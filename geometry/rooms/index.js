@@ -1,7 +1,7 @@
 /** Rooms and what they are furnished with: what `roamwright` gives of them. @module */
 
 export { cardOnly } from './card-only.js';
-export { buildGameBoard, buildKnuckleDie, buildSpilledPieces } from './board-game.js';
+export { buildGameBoard, buildSpilledPieces } from './board-game.js';
 export { createRoomKit } from './room-kit.js';
 export { createRoomChamber } from './room-chamber.js';
 export { createRoomRansacked } from './room-ransacked.js';

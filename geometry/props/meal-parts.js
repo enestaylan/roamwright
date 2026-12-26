@@ -1,5 +1,5 @@
 /**
- * What is cooked and served: a fish, a roast fowl, cut meat. Each lies on whatever it is put on, a dish, a grill or a board.
+ * What is cooked and served: a fish, a roast fowl, cut meat, a joint on its bone. Each lies on whatever it is put on, a dish, a grill or a board.
  *
  * ```js
  * import { GeometryBuilder } from 'roamwright';
@@ -11,14 +11,17 @@
  * ```
  *
  * @level part
- * @need a fish, a roast bird or slices of meat for a table or a market's board
+ * @need a fish, a roast bird, a joint of meat or slices of it for a table, a fist or a market's board
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';
+import { TAU } from '../../math/numbers/scalar.js';
 import { definePart } from '../builder/assemble.js';
 import { C } from '../builder/primitives.js';
+import { sampleSurface } from '../shapes/sampled-surface.js';
 import { standAt, within } from './craft.js';
 import { writeShared } from './shared-corners.js';
+import { limb, unround } from './limb.js';
 import { bentRod, turned } from './turned.js';
 import { flatPiece } from './timber.js';
 
@@ -181,5 +184,58 @@ export const slicedMeat = definePart(
       }
     });
     return { top: standAt(own, [0, high, 0], wide, deep) };
+  },
+);
+
+/**
+ * A joint of meat on its bone, a leg or a rib, as it is held in a fist and eaten from: it runs along +z from the bone's bare end, where the joint is.
+ * `eaten` is how much of its upper side is torn off it, showing the flesh.
+ */
+export const meatOnBone = definePart(
+  'meatOnBone',
+  {
+    long: [0.4, 0.04, 4, 'm'], // the meat; the bone sticks out `bare` before it
+    wide: [0.14, 0.02, 2, 'm'],
+    high: [0.12, 0.02, 2, 'm'],
+    bare: [0.1, 0, 1, 'm'],
+    bone: [0.024, 0.004, 0.3, 'm'], // through its shaft
+    thickest: [0.62, 0.1, 0.9], // how far along it is broadest, a share: far out on a haunch, in the middle of a cut
+    eaten: [0.35, 0, 1],
+    skin: [0x3a2418],
+    flesh: [0x6d3a28],
+    ivory: [0xd6c8a8],
+  },
+  (into, own) => {
+    const { long, wide, high, bare, bone, thickest, eaten, skin, flesh, ivory, detail, seed } = own,
+      chance = mulberry32(seed),
+      [steps, sides] = [[16, 12], [9, 8], [5, 6]][detail], // prettier-ignore
+      swell = unround(chance, 0.16, 2),
+      [hide, red, pale] = [C(skin), C(flesh), C(ivory)],
+      // a rounded lump from nothing to nothing, broadest where it says
+      stout = share => Math.max(0.02, Math.sin(Math.PI * share ** (Math.log(0.5) / Math.log(thickest)))) ** 0.7,
+      at = (u, v) => {
+        const angle = u * TAU,
+          up = Math.cos(angle),
+          out = stout(v) * swell(angle + v * 1.3),
+          torn = eaten * Math.max(0, up - 0.35) * Math.max(0, 1 - ((v - thickest) / 0.3) ** 2); // a bite out of the top
+        return [(Math.sin(angle) * wide * out) / 2, ((up * (1 - torn * 0.9) * high + high * 0.07) * out) / 2, bare + v * long];
+      };
+    within(into, 'cloth', own, builder => {
+      limb(builder, [[0, 0, -0.01], [0, 0, bare * 0.5], [0, 0, bare + long * 0.3]], { thick: bone, tip: 1.1, sides: sides >> 1 || 4, chance }, pale); // prettier-ignore
+      turned(builder, [[0, -bone * 0.7], [bone * 0.72, -bone * 0.4], [bone * 0.78, bone * 0.2], [bone * 0.45, bone * 0.7]], { sides: 8, flat: 0.8 }, pale.map(v => v * 0.86)); // prettier-ignore
+      sampleSurface(
+        builder,
+        sides,
+        steps,
+        at,
+        (u, v) => {
+          const open = eaten * Math.max(0, Math.cos(u * TAU) - 0.35) * Math.max(0, 1 - ((v - thickest) / 0.3) ** 2) > 0.09,
+            tone = 0.82 + 0.36 * chance();
+          return (open ? red : hide).map(value => value * tone);
+        },
+        { blend: true },
+      );
+    });
+    return {};
   },
 );

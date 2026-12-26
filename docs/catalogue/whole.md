@@ -144,6 +144,27 @@ faces.walls.position; // plain arrays
 
 **Gives back:** Its faces; it has no panes. **Shown by:** [modern-town-landmarks.js](../../examples/modern-town-landmarks.js), [modern-town.js](../../examples/modern-town.js).
 
+## A herd killed at a cliff's foot, or beasts dead on a field
+
+`onItsSide` of `rendering/animals/fallen-herd.js`. A herd that lies dead where it fell: many of one beast over on their sides at the foot of a cliff or over a field, each in its own shade of the coat, its full skin near the lens and plainer ones farther off.
+
+```js
+import { createFallenHerd, onItsSide } from 'roamwright/rendering/animals/fallen-herd.js';
+
+const herd = createFallenHerd({
+  skins: { mid: onItsSide(middle), far: onItsSide(plain), near: async () => onItsSide(await full()) },
+  lying: { count: 84, x: [-12, -5], z: [-24, 25], groundAt }, // as `fallenDrift` takes it
+  color: 0x674e3b,
+  coat: 'bison',
+  material,
+  camera,
+  parent: group,
+});
+herd.update(); // each frame it is shown
+```
+
+**Gives back:** The same.
+
 ## A horn, an ear or a hoof by itself
 
 `beastPart` of `geometry/animals/breed-parts.js`. Parts of a four-legged beast to be had alone, cut from the beast itself: an ear, a horn, a hoof. Any breed's, or one's told by a world: a ram's horn to blow, a bull's horns over a door, a horse's hoof for a farrier. Each comes about the place where it was cut, in metres, the beast's nose to +z.
@@ -284,11 +305,11 @@ const plain = new MeshStandardMaterial({ vertexColors: true }),
 scene.add(supper());
 ```
 
-**Gives back:** `solid(name, build, meta)`: a maker of a prop in one piece. `since(group, step)`: a prop that changes with the seconds it has been shown. `shed(name, light)`: a maker of a light with no body.
+**Gives back:** `solid(name, build, meta)`: a maker of a prop in one piece. `since(group, step)`: a prop that changes with the seconds it has been shown. `shed(name, light)`: a maker of a light with no body. `moving(name, make, how)`: a maker of a prop that has an `update` of its own. `sinceCue(name)`: how long ago a scene cued something.
 
 ## A prop that opens, slides or drops by itself in a scene: a door, a lid, a ramp
 
-`createMovingProp` of `rendering/props/moving-prop.js`. A prop some parts of which move by themselves while it is seen: a door that opens and is slammed, a ship's ramp run out and let fall, a lid, a drawer. Each part is a list of things or a shape of its own, and the way it goes is rows of data.
+`createMovingProp` of `rendering/props/moving-prop.js`. A prop some parts of which move by themselves while it is seen: a door that opens and is slammed, a ship's ramp run out and let fall, a lid, a drawer, what hangs and swings. Each part is a list of things or a shape of its own, and the way it goes is rows of data.
 
 ```js
 import { MeshStandardMaterial } from 'three';
@@ -324,6 +345,20 @@ buildTool(into, 'corsairBlade');
 ```
 
 **Gives back:** The row.
+
+## A severed head, a mask or an oracle's head that looks about and blinks
+
+`createBlinkingHead` of `rendering/people/blinking-head.js`. A cut-off head that has not stopped living: it blinks in its own time, wherever it is carried or has come to rest. The shape is `severHead`'s (geometry/people/severed-head.js) and is made once for all of the same `name`.
+
+```js
+import { createBlinkingHead } from 'roamwright/rendering/people/blinking-head.js';
+
+const head = createBlinkingHead({ skin: 0x8a7a70, hair: 0x2a2220 }, { name: 'the oracle', eyes: 0xc9c3ae, smile: 0xcfc8b4, material, nth: 2 });
+scene.add(head.group);
+head.update(secondsItHasBeenShown);
+```
+
+**Gives back:** `update` is told how long it has been seen.
 
 ## A ship or a boat of my own, built from parts
 
@@ -434,7 +469,7 @@ looseTool(into, { tool: 'sword', leans: 1.2, down: 'head' }); // on its point
 
 ## A table, a chest, a jug: any furniture or small thing, as it is or with a part changed
 
-`buildThing` of `geometry/props/thing-kinds.js`. The engine's things by name, and the one call that builds one of them, or a world's own. Their recipes are in furniture-kinds.js, vessel-kinds.js, small-kinds.js, goods-kinds.js, light-kinds.js, camp-kinds.js, cookshop-kinds.js, hall-kinds.js, street-kinds.js, cloth-kinds.js, remains-kinds.js, ruin-kinds.js, rock-kinds.js and growth-kinds.js, made of the parts in the `-parts.js` modules beside them.
+`buildThing` of `geometry/props/thing-kinds.js`. The engine's things by name, and the one call that builds one of them, or a world's own. Their recipes are in furniture-kinds.js, vessel-kinds.js, small-kinds.js, goods-kinds.js, light-kinds.js, camp-kinds.js, carried-kinds.js, cookshop-kinds.js, hall-kinds.js, street-kinds.js, cloth-kinds.js, remains-kinds.js, ruin-kinds.js, rock-kinds.js and growth-kinds.js, made of the parts in the `-parts.js` modules beside them.
 
 ```js
 import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
@@ -490,6 +525,24 @@ const made = await orderVehicles(pool, { names: ['taxi', 'bus'] });
 ```
 
 **Gives back:** The jobs by name, for `attachWorker`. **Shown by:** [modern-town-traffic.js](../../examples/modern-town-traffic.js), [modern-town.js](../../examples/modern-town.js).
+
+## A wave of mist or magic that comes down a passage, or a gate of light adrift
+
+`createVeilSheets` of `rendering/effects/veil-sheets.js`. Several sheets of mist as one: a wave of raw power that fills a passage and curls over, sheets one behind the other to give it depth, or a gate adrift with a dim way through its middle. Each sheet is a `createPortalVeil` with a place and a sway of its own.
+
+```js
+import { createVeilSheets } from 'roamwright/rendering/effects/veil-sheets.js';
+
+const look = { width: 3, color: [0.78, 0.83, 0.92], deep: [0.16, 0.18, 0.24], glow: 0.5, turn: 0.9 },
+  { group, update } = createVeilSheets([
+    { look: { ...look, height: 2.7, curl: 1.15 } },
+    { at: [0, 0, -0.5], look: { ...look, height: 2.4, curl: 0.9, opacity: 0.7 }, sways: { x: [0.05, 0.9] } },
+  ]);
+scene.add(group);
+update(seconds);
+```
+
+**Gives back:** `group`, `update`.
 
 ## A windmill or a watermill
 
@@ -704,6 +757,26 @@ scene.add(createScorpionFigure({ length: 0.1, shell: 0x715336, plate: 0x866941, 
 
 **Gives back:** The jointed figure with its near mesh `hi`, its far one `lo` (hidden), and `step`, which walks it.
 
+## Rocks or things strewn over whatever ground a scene is shown on
+
+`thingsOnGround` of `rendering/land/things-on-ground.js`. Things and stones strewn over ground that is not known when they are made, as a film's are that is shown on any land: rows of data, all in one draw, each thing brought to the height of the ground under it whenever the whole is moved.
+
+```js
+import { thingsOnGround } from 'roamwright/rendering/land/things-on-ground.js';
+
+const clearing = thingsOnGround(
+  [
+    { thing: 'rock', at: [-5, 0, -1], turn: 0.4, made: 'wind', wide: 2.6, high: 2.3 },
+    { thing: 'boulder', at: [4, 0, 2], wide: 1.4 },
+  ],
+  { material, groundAt },
+);
+clearing.position.set(120, groundAt(120, 40), 40);
+clearing.userData.tick(); // each frame it is shown
+```
+
+**Gives back:** With its `userData.tick`.
+
 ## Several things as one: an armful, a load on a back, a laid table, a hoard
 
 `buildGroup` of `geometry/props/thing-group.js`. Several things and tools as one: what somebody carries in their arms or on their back, a laid table, what is thrown into a pit. Each is a row of data that names it, says where it is and what differs of it.
@@ -828,7 +901,7 @@ looks[place][1].gear; // ['torch']
 
 ## The severed head of a person of my own
 
-`severHead` of `geometry/people/severed-head.js`. The head of somebody of the cast, cut off: his own face, sculpted from his own look, its sockets empty and its hair as he wore it. A nameless one, for a heap or a spike, is `severedHead` of geometry/props/remains.js.
+`severHead` of `geometry/people/severed-head.js`. The head of somebody of the cast, cut off: his own face, sculpted from his own look, its sockets empty or its eyes dull, and its hair as he wore it. A nameless one, for a heap or a spike, is `severedHead` of geometry/props/remains.js.
 
 ```js
 import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
@@ -836,6 +909,8 @@ import { severHead } from 'roamwright/geometry/people/severed-head.js';
 
 const head = new GeometryBuilder();
 severHead(head, { head: { preset: 'skull' }, skin: 0x6b4e35, hair: 0x7a5a3c }, { name: 'the hunter' });
+// cut off a while ago, its eyes half open
+severHead(new GeometryBuilder(), { skin: 0x8a7a70, hair: 0x2a2220 }, { name: 'the sailor', preset: 'long', eyes: 0x9a9a92, lips: 0x6a5550 });
 ```
 
 ## The vehicles of a street of today, and one of my own among them

@@ -82,26 +82,3 @@ function seeded(seed = 41) {
   let s = seed;
   return () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
 }
-
-/**
- * Adds one knucklebone cast as a die: a waisted bone with a knob at each corner, centred.
- * @param {object} gb Geometry builder.
- * @param {object} [o]
- * @param {[number, number, number]} [o.at] Its centre.
- * @param {number} [o.yaw=0]
- * @param {number} [o.bone=0xb3a686] sRGB hex.
- * @param {() => number} [o.random] Uniform `[0, 1)` source for the bone's own tone.
- * @param {object} [o.shapes] Shared unit shapes.
- */
-export function buildKnuckleDie(gb, { at: [x, y, z] = [0, 0, 0], yaw = 0, bone = 0xb3a686, random, shapes = defaultUnitShapes() } = {}) {
-  const c = Math.cos(yaw),
-    n = Math.sin(yaw);
-  gb.add(shapes.sph, C(bone, 0.06, random), TRS(x, y, z, 0.044, 0.026, 0.028, 0, yaw, 0));
-  for (const s of [-1, 1])
-    for (const r of [-1, 1])
-      gb.add(
-        shapes.sph,
-        C(bone, 0.08, random),
-        TRS(x + s * 0.019 * c + r * 0.008 * n, y + r * 0.003, z - s * 0.019 * n + r * 0.008 * c, 0.023, 0.028, 0.021, 0, yaw, 0),
-      );
-}
