@@ -142,6 +142,21 @@ export function besideAloft({ x, y, z }, isOpen, { away = 6, above = 2.2, sides 
 }
 
 /**
+ * A spot told from a room's own middle, in the metres of the world it lies in: one that would lie far beyond the room's walls is taken for
+ * such a one, and any other for one told in the world's metres already.
+ *
+ * @param {{ x: number, z: number }} spot
+ * @param {{ origin?: { x: number, z: number }, cx?: number, cz?: number, bound?: number, bx?: number, bz?: number }} room Where its own metres
+ *   begin, its middle if that is elsewhere, and how far it reaches.
+ * @param {number} [spare=50] Metres beyond its reach that still count as within.
+ * @returns {{ x: number, z: number }}
+ */
+export function fromRoomsMiddle({ x, z }, { origin, cx = origin?.x, cz = origin?.z, bx, bz, bound }, spare = 50) {
+  const reach = Math.max(bound ?? bx ?? 1e6, bound ?? bz ?? 1e6) + spare;
+  return origin && Math.hypot(x - cx, z - cz) > reach ? { x: x + origin.x, z: z + origin.z } : { x, z };
+}
+
+/**
  * Brings a spot within the edge of a land, where a visitor can stand before it.
  *
  * @param {{ x: number, z: number }} spot

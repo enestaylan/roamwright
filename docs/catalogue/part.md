@@ -403,6 +403,21 @@ limb(wood, bentLine(chance, { long: 2, steps: 5, rise: 0.6 }), { thick: 0.12, ch
 
 **Gives back:** Its points, `steps + 1` of them.
 
+## A bridge wherever a road crosses a river
+
+`planRoadBridges` of `geometry/towns/road-bridges.js`. Road-over-river bridge crossing planner: finds where road polylines cross an outflow or named stream, computes each bridge's centre, elevation, orientation, and span frame, and emits walkable deck records so roads can ride cleanly over the decks.
+
+```js
+import { planRoadBridges } from 'roamwright/geometry/towns/road-bridges.js';
+
+const road = { w: 6, fine: [[0, -20], [0, -10], [0, 0], [0, 10], [0, 20]] }, // sampled points [x, z], in metres
+  river = { w: 8, fine: [[-20, 0], [-10, 0], [0, 0], [10, 0], [20, 0]] },
+  { bridge } = planRoadBridges({ roads: [road], rivers: [river], ground: () => 2, decks: [] });
+if (bridge) console.log(bridge.x, bridge.z, bridge.len); // its middle and its length
+```
+
+**Gives back:** `bridge`, `bridges`.
+
 ## A broken rainbow, a shimmering sky, light in shards over a gate
 
 `createBrokenBow` of `rendering/sky/broken-bow.js`. A rainbow in pieces: shards of coloured light in an arch across the sky, each faded at its edges and standing at a depth of its own, so that they part from each other as one walks by. It sways and breathes, slowly. One draw, no texture.
@@ -521,6 +536,21 @@ const post = geometryOf(incisedColumnArrays({ height: 3.4, grooves: 3, seed: 7 }
 ```
 
 **Gives back:** `position`, `normal`, `color`, `index`.
+
+## A cast whose people have homes: on the ground, in a room, or aboard what moves
+
+`actorNameSeed` of `motion/films/cast-actors.js`. Pure cast actor records, deterministic name seeding, home placement (ground anchors, interior spaces, moving reference frames and orbits), and scene-state transitions. Free of Three.js so workers and Node tests can evaluate actor placement directly.
+
+```js
+import { actorNameSeed, homesOf, placeCastActor } from 'roamwright/motion/films/cast-actors.js';
+
+const homes = homesOf({ home: [{ at: 'mill' }, { in: 'cellar', d: [1, 0] }] }); // two: whoever has more than one is met at each
+const mira = { home: homes[0], x: 0, z: 0, yaw: 0 };
+placeCastActor(mira, 4, 9, Math.PI);
+console.log(mira.x, mira.z, actorNameSeed('mira')); // 4 9, and the number her looks are drawn from, the same each time
+```
+
+**Gives back:** Unsigned 32-bit integer seed.
 
 ## A chain from a wall to a wrist, over a well or under a lamp
 
@@ -1668,6 +1698,20 @@ const { fireSite } = buildLonghouseHearth({ stone, wood }, { x: 2, z: -1 }); // 
 ```
 
 **Gives back:** `bounds`, `fireSite`. **Shown by:** [camps-longhouse.js](../../examples/camps-longhouse.js).
+
+## A herd that goes down to the water and back, by the hour
+
+`driveToWater` of `motion/herds/crowd-water.js`. Daily watering treks for grazing herds and their herders: assigns a shore offset and departure lead time per member, advances each member toward water and back smoothly on the daily clock, and locates the nearest river or lake edge within walking reach.
+
+```js
+import { driveToWater, waterNear } from 'roamwright/motion/herds/crowd-water.js';
+
+const river = { fine: [[40, -30], [40, 0], [40, 30]] },
+  shore = waterNear(0, 0, 90, { rivers: [river] }), // the nearest water within 90 metres of the pasture
+  herd = [{ ax: 2, az: 1 }, { ax: -3, az: 4 }];
+if (shore) driveToWater(herd, { cx: 0, cz: 0, wx: shore.x, wz: shore.z, seed: 7 });
+console.log(herd[0].lead, herd[0].trips); // when it sets out, and how often in a day
+```
 
 ## A hole broken through a wall, with its bricks lying before it
 
@@ -4170,6 +4214,25 @@ console.log(heap.count);
 
 **Gives back:** Its corners with their normals, and its bounding box.
 
+## Buildings one can enter, told by a soft light on their edges
+
+`createDoorwayLights` of `rendering/towns/doorway-lights.js`. The ways into buildings whose insides are spaces of their own, shown by the buildings themselves: a building's outline is drawn as a soft line of light, which from the air marks it out among the roofs and dims as the visitor comes close, and a faint glow hangs down its walls from it, so the building shines a little, brighter at its edges; both breathe slowly, as a lamp's flame does. A pillar of light can stand beside the doorway, rising over the building. The doorway takes a visitor inside, on foot or flying in to it, and so does the building itself, wherever they walk into its walls or fly through them or its roof (`runtime/towns/building-bodies.js`).
+
+```js
+import { createDoorwayLights } from 'roamwright/rendering/towns/doorway-lights.js';
+
+const doors = createDoorwayLights({
+  places: [{ id: 'mill', enter: 'cellar', x: 40, z: -20, door: [0, 4] }],
+  spaces: { world: spaces.space },
+  isBuilt: id => id === 'world',
+  getSpace: () => spaces.space,
+  root: scene,
+});
+console.log(typeof doors);
+```
+
+**Gives back:** `build()` raises the lights of what stands now; `update()` runs each frame; `disarm()` as the visitor arrives anywhere, so that nobody is taken straight back through a door; `release(id)` when a space is let go, its lights with it; `buildingWithin(distance)` is the nearest place whose door is open and whose walls can be gone into, that many metres about the visitor or nearer.
+
 ## Buildings that stop a flier exactly where they are drawn, their doors and arches open
 
 `bakeSolidShell` of `motion/solids/solid-shell.js`. Buildings as they are drawn, for whoever flies among them: the faces of their own meshes, kept in squares of the ground, and how far a point is from the nearest. What is drawn stops a flier and nothing else does, so a door, an arch, a lane and a gate are open and a wall or a roof is not, without a number set by hand. For rock, whose broken face is best met at a distance, a baked field is the lighter way (`motion/solids/solid-field.js`). Pure arithmetic, worker-safe.
@@ -5074,6 +5137,23 @@ const { buildBody } = createFigureBuilder({ finish: parts => mixSkin(parts, 0xd8
 const swimmer = buildBody({ bare: 1, skin: 0x2f4a78 }, 3, 0);
 ```
 
+## People of a crowd who make way for one another and look up as one passes
+
+`peopleNear` of `rendering/people/crowd-minding.js`. What the crowd updater keeps for people who mind one another: the record of the member at hand, with where they look, and the step that lays their sidestep and glance over their routine (motion/crowds/crowd-company.js); how they turn, and the ground they stand on.
+
+```js
+import { peopleNear } from 'roamwright/rendering/people/crowd-minding.js';
+
+const near = peopleNear({
+  eye: { x: 0, z: 0 },
+  space: { id: 'world', ground: () => 0 },
+  crowds: [{ list: [{ x: 3, z: 4, height: 1.7 }] }],
+});
+console.log(near.length); // who stands within 40 metres of a point
+```
+
+**Gives back:** Where their feet are, metres.
+
 ## People who keep hours, and change places at once when the visitor turns the clock
 
 `createDailyClock` of `motion/crowds/daily-clock.js`. Who is out of doors at which hour, and whether the visitor has just turned the clock.
@@ -5848,6 +5928,17 @@ ground.groundAt(frame, ...frame.world(0, 80), 6); // metres, a street behind the
 
 **Shown by:** [small-world-town.js](../../examples/small-world-town.js).
 
+## The ground shaking under a blow or a blast, felt by the camera
+
+`sceneImpulse` of `motion/physics/scene-impulse.js`. Pushes that throw the things and people of a scene: a blast, a gust, a blow of the ground.
+
+```js
+import { sceneImpulse } from 'roamwright/motion/physics/scene-impulse.js';
+
+const feel = ({ x, z, strength }) => console.log(`a blow at ${x}, ${z}: ${strength}`);
+sceneImpulse(feel, 12, 0, -40, 0.6);
+```
+
 ## The ground's chunks drawn as one mesh, late in the frame where houses and trees cover much of it
 
 `groundBatches` of `rendering/batches/ground-batch.js`. The batch a land's ground is drawn from (`terrain-chunks.js`): one mesh for all the chunks of a material, that casts and takes shadows.
@@ -6290,6 +6381,20 @@ reachTo(body, body.right, cup);
 ```
 
 **Gives back:** Radians forward.
+
+## To find the soldiers or the horses of one sort among a scene's troops
+
+`holdsSort` of `motion/troops/troop-find.js`. Finds someone in a scene's troops: the troops that hold a body, a kind or a beast, and their members who have come on.
+
+```js
+import { TROOP_UNSEEN } from 'roamwright/motion/troops/troop-director.js';
+import { holdsSort, shownMembers } from 'roamwright/motion/troops/troop-find.js';
+
+const guard = { name: 'guard', spec: { body: 'spearman' }, list: [{ home: 0, ax: 4, az: 9 }, { home: 1, ax: 30, az: 2 }] },
+  hidden = { name: 'reserve', spec: { body: 'spearman' }, list: [{ home: TROOP_UNSEEN, ax: 5, az: 9 }] };
+const spearmen = [guard, hidden].filter(troop => holdsSort(troop, 'spearman'));
+shownMembers(spearmen).length; // 2: the reserve has not come on
+```
 
 ## To fit out a ship of my own: a hatch, a deckhouse, a capstan, a tiller, anchors, oars
 

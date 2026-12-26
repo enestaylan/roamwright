@@ -60,8 +60,10 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 - [lawns and gravel walks on a town's ground, as the shares of a map](matter.md#lawns-and-gravel-walks-on-a-towns-ground-as-the-shares-of-a-map): `lawnAt`
 - [leaves and bark for every plant of a page](matter.md#leaves-and-bark-for-every-plant-of-a-page): `askForPlantTextures`
 - [leaves and bark painted on a worker](matter.md#leaves-and-bark-painted-on-a-worker): `plantPixels`
+- [long work that lets the page draw between its steps](matter.md#long-work-that-lets-the-page-draw-between-its-steps): `nextFrame`
 - [many lamps in a street, of which each wall is lit only by those that reach it](matter.md#many-lamps-in-a-street-of-which-each-wall-is-lit-only-by-those-that-reach-it): `installLocalLightCulling`
 - [one geometry's buffers shared by several meshes, or arrays made on a worker turned into a geometry](matter.md#one-geometrys-buffers-shared-by-several-meshes-or-arrays-made-on-a-worker-turned-into-a-geometry): `geometryView`
+- [one long piece of work spread over frames, or done at once where nobody waits](matter.md#one-long-piece-of-work-spread-over-frames-or-done-at-once-where-nobody-waits): `atOnce`
 - [one skinned body from two, or what of it goes with a bone](matter.md#one-skinned-body-from-two-or-what-of-it-goes-with-a-bone): `shareOn`
 - [open country in one mesh: turf, bare ground and rock, near by and from the air](matter.md#open-country-in-one-mesh-turf-bare-ground-and-rock-near-by-and-from-the-air): `createCountryGroundMaterial`
 - [rows of a grid baked on a worker and put back in their place](matter.md#rows-of-a-grid-baked-on-a-worker-and-put-back-in-their-place): `cutRows`
@@ -88,6 +90,7 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 - [windows with rooms behind them at night](matter.md#windows-with-rooms-behind-them-at-night): `createFacadeGlassMaterial`
 - [woods, heath and farms on ground too far off for anything to stand on it](matter.md#woods-heath-and-farms-on-ground-too-far-off-for-anything-to-stand-on-it): `wildCountryGLSL`
 - [wool, leather or mail told apart on one figure's clothes](matter.md#wool-leather-or-mail-told-apart-on-one-figures-clothes): `garmentTag`
+- [work that waits until the page has a moment to spare](matter.md#work-that-waits-until-the-page-has-a-moment-to-spare): `whenIdle`
 
 ## Parts
 
@@ -121,6 +124,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a bracelet, a bound sleeve or a ring on somebody](part.md#a-bracelet-a-bound-sleeve-or-a-ring-on-somebody): `bandRound`
 - [a bracket on a wall, a lantern, a fire basket, a wick, or a flame that stands still, for a lamp of my own](part.md#a-bracket-on-a-wall-a-lantern-a-fire-basket-a-wick-or-a-flame-that-stands-still-for-a-lamp-of-my-own): `bracket`
 - [a branch, a tooth, a tusk or a rope along a line of my own](part.md#a-branch-a-tooth-a-tusk-or-a-rope-along-a-line-of-my-own): `bentLine`
+- [a bridge wherever a road crosses a river](part.md#a-bridge-wherever-a-road-crosses-a-river): `planRoadBridges`
 - [a broken rainbow, a shimmering sky, light in shards over a gate](part.md#a-broken-rainbow-a-shimmering-sky-light-in-shards-over-a-gate): `createBrokenBow`
 - [a broken wall, a house without its roof, a broken column of my own](part.md#a-broken-wall-a-house-without-its-roof-a-broken-column-of-my-own): `brokenWall`
 - [a cabin, a hold or an oar deck that one can go down into, under the decks of a ship](part.md#a-cabin-a-hold-or-an-oar-deck-that-one-can-go-down-into-under-the-decks-of-a-ship): `roomBelow`
@@ -130,6 +134,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a camp's fire, a chimney's smoke, mist over a marsh](part.md#a-camps-fire-a-chimneys-smoke-mist-over-a-marsh): `createParticleEmitters`
 - [a candle, a lantern, a torch or a hearth that gives light](part.md#a-candle-a-lantern-a-torch-or-a-hearth-that-gives-light): `createFlameSources`
 - [a carved pillar](part.md#a-carved-pillar): `incisedColumnArrays`
+- [a cast whose people have homes: on the ground, in a room, or aboard what moves](part.md#a-cast-whose-people-have-homes-on-the-ground-in-a-room-or-aboard-what-moves): `actorNameSeed`
 - [a chain from a wall to a wrist, over a well or under a lamp](part.md#a-chain-from-a-wall-to-a-wrist-over-a-well-or-under-a-lamp): `linkShape`
 - [a chain of light or of a spell, thrown over a land or round somebody](part.md#a-chain-of-light-or-of-a-spell-thrown-over-a-land-or-round-somebody): `createGhostChains`
 - [a change of the picture that nobody sees happen](part.md#a-change-of-the-picture-that-nobody-sees-happen): `createUnseenMoment`
@@ -211,6 +216,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a heap of fallen rock, a wrecked tower's stones, a wall of crags round a hollow, the stone lip of a trench](part.md#a-heap-of-fallen-rock-a-wrecked-towers-stones-a-wall-of-crags-round-a-hollow-the-stone-lip-of-a-trench): `heapRocks`
 - [a heap of rubbish in an alley, behind a kitchen or under a window](part.md#a-heap-of-rubbish-in-an-alley-behind-a-kitchen-or-under-a-window): `refuseHeap`
 - [a hearth for the middle of a hall](part.md#a-hearth-for-the-middle-of-a-hall): `buildLonghouseHearth`
+- [a herd that goes down to the water and back, by the hour](part.md#a-herd-that-goes-down-to-the-water-and-back-by-the-hour): `driveToWater`
 - [a hole broken through a wall, with its bricks lying before it](part.md#a-hole-broken-through-a-wall-with-its-bricks-lying-before-it): `holeThrough`
 - [a hole torn in the air that someone comes or goes through](part.md#a-hole-torn-in-the-air-that-someone-comes-or-goes-through): `createAirRent`
 - [a hollow with a ridge at its back, to camp or to build in](part.md#a-hollow-with-a-ridge-at-its-back-to-camp-or-to-build-in): `createRidgedHollow`
@@ -386,6 +392,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [books on a shelf of my own, a scroll, papers, a bunch of feathers](part.md#books-on-a-shelf-of-my-own-a-scroll-papers-a-bunch-of-feathers): `bookRow`
 - [breakers over a reef or a bar at a river's mouth](part.md#breakers-over-a-reef-or-a-bar-at-a-rivers-mouth): `createReefSurf`
 - [broken pottery lying about, on a rubbish heap, a ruin or the floor of a kitchen](part.md#broken-pottery-lying-about-on-a-rubbish-heap-a-ruin-or-the-floor-of-a-kitchen): `potsherd`
+- [buildings one can enter, told by a soft light on their edges](part.md#buildings-one-can-enter-told-by-a-soft-light-on-their-edges): `createDoorwayLights`
 - [buildings that stop a flier exactly where they are drawn, their doors and arches open](part.md#buildings-that-stop-a-flier-exactly-where-they-are-drawn-their-doors-and-arches-open): `bakeSolidShell`
 - [carved pieces for armies on a map, or pawns of a game of war](part.md#carved-pieces-for-armies-on-a-map-or-pawns-of-a-game-of-war): `carvedPawn`
 - [carved writing, a painted sign, a scrawl or moss on a wall](part.md#carved-writing-a-painted-sign-a-scrawl-or-moss-on-a-wall): `signRows`
@@ -447,6 +454,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [one wind for the trees, the sails and the smoke](part.md#one-wind-for-the-trees-the-sails-and-the-smoke): `createWind`
 - [outcrops and fallen rock along the uphill side of a mountain road](part.md#outcrops-and-fallen-rock-along-the-uphill-side-of-a-mountain-road): `trailCuttings`
 - [paint, tattoos or a pattern on the skin of a body](part.md#paint-tattoos-or-a-pattern-on-the-skin-of-a-body): `mixSkin`
+- [people of a crowd who make way for one another and look up as one passes](part.md#people-of-a-crowd-who-make-way-for-one-another-and-look-up-as-one-passes): `peopleNear`
 - [people who keep hours, and change places at once when the visitor turns the clock](part.md#people-who-keep-hours-and-change-places-at-once-when-the-visitor-turns-the-clock): `createDailyClock`
 - [people with four arms, or six](part.md#people-with-four-arms-or-six): `growArms`
 - [places a land keeps as they are, off which its fields and its rain stay](part.md#places-a-land-keeps-as-they-are-off-which-its-fields-and-its-rain-stay): `createClearings`
@@ -502,6 +510,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [the great gate of a palace or a hall, with its fanlight and arch](part.md#the-great-gate-of-a-palace-or-a-hall-with-its-fanlight-and-arch): `greatGate`
 - [the ground a visitor stands on, its cover, colour and water, asked of a baked land](part.md#the-ground-a-visitor-stands-on-its-cover-colour-and-water-asked-of-a-baked-land): `createLandReaders`
 - [the ground of a walled town: its streets' level, its quay, its gates' aprons](part.md#the-ground-of-a-walled-town-its-streets-level-its-quay-its-gates-aprons): `townFrame`
+- [the ground shaking under a blow or a blast, felt by the camera](part.md#the-ground-shaking-under-a-blow-or-a-blast-felt-by-the-camera): `sceneImpulse`
 - [the ground's chunks drawn as one mesh, late in the frame where houses and trees cover much of it](part.md#the-grounds-chunks-drawn-as-one-mesh-late-in-the-frame-where-houses-and-trees-cover-much-of-it): `groundBatches`
 - [the height of a ship's deck, a raft or a platform under somebody's feet while it rides and rolls](part.md#the-height-of-a-ships-deck-a-raft-or-a-platform-under-somebodys-feet-while-it-rides-and-rolls): `createRidingDeck`
 - [the keys and the stick a visitor walks and flies by](part.md#the-keys-and-the-stick-a-visitor-walks-and-flies-by): `createPad`
@@ -533,6 +542,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [things of my own standing on a ship, a cart or a lift that ride with it](part.md#things-of-my-own-standing-on-a-ship-a-cart-or-a-lift-that-ride-with-it): `createRidingGroup`
 - [thousands of soldiers or people on the horizon, far too many to draw as people](part.md#thousands-of-soldiers-or-people-on-the-horizon-far-too-many-to-draw-as-people): `distantFigure`
 - [to bring the hand of my own skeleton to a place](part.md#to-bring-the-hand-of-my-own-skeleton-to-a-place): `leanFor`
+- [to find the soldiers or the horses of one sort among a scene's troops](part.md#to-find-the-soldiers-or-the-horses-of-one-sort-among-a-scenes-troops): `holdsSort`
 - [to fit out a ship of my own: a hatch, a deckhouse, a capstan, a tiller, anchors, oars](part.md#to-fit-out-a-ship-of-my-own-a-hatch-a-deckhouse-a-capstan-a-tiller-anchors-oars): `capstan`
 - [to have my own skeleton walk, run, sit, fall, reach or make a gesture](part.md#to-have-my-own-skeleton-walk-run-sit-fall-reach-or-make-a-gesture): `createMovement`
 - [to know where a walker bumps into a shape](part.md#to-know-where-a-walker-bumps-into-a-shape): `footOutlines`
@@ -592,6 +602,7 @@ One thing by itself: a person, a horse, a house, a ship, a tree. Take it as it i
 - [a tool or a weapon, as it is or with a part changed](whole.md#a-tool-or-a-weapon-as-it-is-or-with-a-part-changed): `buildTool`
 - [a town's vehicles, my own among them, made without holding up the page](whole.md#a-towns-vehicles-my-own-among-them-made-without-holding-up-the-page): `vehicleJobs`
 - [a windmill or a watermill](whole.md#a-windmill-or-a-watermill): `tellMills`
+- [a wood of many trees, in few draws, each tree lighter as it is farther](whole.md#a-wood-of-many-trees-in-few-draws-each-tree-lighter-as-it-is-farther): `createPackedWood`
 - [an animal, a monster or a breed of my own that walks, grazes and fights](whole.md#an-animal-a-monster-or-a-breed-of-my-own-that-walks-grazes-and-fights): `createCreature`
 - [an ape that holds something in its fist](whole.md#an-ape-that-holds-something-in-its-fist): `createPrimateFigure`
 - [an engine on a wall or a crane on a quay in a building's own recipe](whole.md#an-engine-on-a-wall-or-a-crane-on-a-quay-in-a-buildings-own-recipe): `placedMachine`
@@ -700,6 +711,7 @@ What holds for the whole of it: sky, weather, sound, the visitor who walks and f
 - [a named place that a label, a map and an address all lead to](world.md#a-named-place-that-a-label-a-map-and-an-address-all-lead-to): `createPlaceTravel`
 - [a night lit by its own fires and lamps, only the nearest of them real lights](world.md#a-night-lit-by-its-own-fires-and-lamps-only-the-nearest-of-them-real-lights): `createFireLightWatch`
 - [a page that comes back when the graphics card has dropped it](world.md#a-page-that-comes-back-when-the-graphics-card-has-dropped-it): `watchContextLost`
+- [a page that measures itself on a phone, or wherever no tool reaches](world.md#a-page-that-measures-itself-on-a-phone-or-wherever-no-tool-reaches): `runSelfProbe`
 - [a page that measures itself, wound on to a second of a film and held there](world.md#a-page-that-measures-itself-wound-on-to-a-second-of-a-film-and-held-there): `createProbeFilm`
 - [a reflection on misty water that stays sharp, and does not jump between two waters in a held shot](world.md#a-reflection-on-misty-water-that-stays-sharp-and-does-not-jump-between-two-waters-in-a-held-shot): `withoutMist`
 - [a sky with clouds, a sun and far ridges](world.md#a-sky-with-clouds-a-sun-and-far-ridges): `createSky`
@@ -711,8 +723,10 @@ What holds for the whole of it: sky, weather, sound, the visitor who walks and f
 - [a visitor who walks, swims, climbs steps and flies](world.md#a-visitor-who-walks-swims-climbs-steps-and-flies): `createPlayer`
 - [a whole world from its data, in one call](world.md#a-whole-world-from-its-data-in-one-call): `createWorld`
 - [a world's slow work done by workers](world.md#a-worlds-slow-work-done-by-workers): `createWorldWorkers`
+- [an address for each place, that the browser's Back and Forward follow](world.md#an-address-for-each-place-that-the-browsers-back-and-forward-follow): `parseRoutePath`
 - [an arrival behind the dark whose first view is spread over frames](world.md#an-arrival-behind-the-dark-whose-first-view-is-spread-over-frames): `movesPeople`
 - [another sky on another day: clear, veiled, a broken deck, tall heaps](world.md#another-sky-on-another-day-clear-veiled-a-broken-deck-tall-heaps): `createSkyKinds`
+- [buttons on the page for what the keys do](world.md#buttons-on-the-page-for-what-the-keys-do): `createPageButtons`
 - [clouds whose shadows lie under them](world.md#clouds-whose-shadows-lie-under-them): `createCloudField`
 - [clouds with depth for a few thousand pixels a frame](world.md#clouds-with-depth-for-a-few-thousand-pixels-a-frame): `createCloudDome`
 - [far shadows and the open sky's shade drawn by turns, never two in a frame](world.md#far-shadows-and-the-open-skys-shade-drawn-by-turns-never-two-in-a-frame): `createShadeTurns`
@@ -720,6 +734,8 @@ What holds for the whole of it: sky, weather, sound, the visitor who walks and f
 - [ground to stand on, decks, walls and the edge of the world](world.md#ground-to-stand-on-decks-walls-and-the-edge-of-the-world): `createSpaces`
 - [haze in the low ground and over the rim of the land](world.md#haze-in-the-low-ground-and-over-the-rim-of-the-land): `installHeightHaze`
 - [houses that nobody walks or flies through](world.md#houses-that-nobody-walks-or-flies-through): `addHouses`
+- [one look for everything that stands round the world](world.md#one-look-for-everything-that-stands-round-the-world): `applyPageTheme`
+- [one part of the page telling the others that something happened](world.md#one-part-of-the-page-telling-the-others-that-something-happened): `createEvents`
 - [rain that slants with the wind](world.md#rain-that-slants-with-the-wind): `createRainStreaks`
 - [setting the visitor down before a place, out of walls and facing it](world.md#setting-the-visitor-down-before-a-place-out-of-walls-and-facing-it): `createVisitorStand`
 - [shade under roofs, arches and trees](world.md#shade-under-roofs-arches-and-trees): `createSkyOcclusionShader`
@@ -733,19 +749,27 @@ What holds for the whole of it: sky, weather, sound, the visitor who walks and f
 - [the sound and the dust of a film's people without placing any](world.md#the-sound-and-the-dust-of-a-films-people-without-placing-any): `createSceneFoley`
 - [the state one film plays by, shared by all that play it](world.md#the-state-one-film-plays-by-shared-by-all-that-play-it): `createScenePlayback`
 - [the way of the sun and the moon through a day](world.md#the-way-of-the-sun-and-the-moon-through-a-day): `createSunMoonCycle`
+- [to say what each key does, and when](world.md#to-say-what-each-key-does-and-when): `createKeyTable`
+- [walking and looking by keys, mouse or thumb](world.md#walking-and-looking-by-keys-mouse-or-thumb): `createWorldControls`
 - [water that mirrors what stands about it](world.md#water-that-mirrors-what-stands-about-it): `createPlanarReflection`
 - [weather that comes and goes](world.md#weather-that-comes-and-goes): `createWeather`
 - [what a frame costs, by script and by card, part by part and from fixed views](world.md#what-a-frame-costs-by-script-and-by-card-part-by-part-and-from-fixed-views): `createFrameBench`
+- [what a page holds in memory, on a phone that nothing can be attached to](world.md#what-a-page-holds-in-memory-on-a-phone-that-nothing-can-be-attached-to): `estimateMemory`
 - [what an address of a world leads to, and where an old one leads now](world.md#what-an-address-of-a-world-leads-to-and-where-an-old-one-leads-now): `createSiteAddresses`
+- [which parts of a frame cost what](world.md#which-parts-of-a-frame-cost-what): `leastFrame`
 - [work done on other threads, so that the picture never waits](world.md#work-done-on-other-threads-so-that-the-picture-never-waits): `createPool`
 
 ## A page
 
 What stands round the world on the screen: its keys, its search, its panels.
 
+- [a button that leads back after a journey](page.md#a-button-that-leads-back-after-a-journey): `createWayBack`
+- [a card that says what a place is, how far off it is, and takes me there](page.md#a-card-that-says-what-a-place-is-how-far-off-it-is-and-takes-me-there): `createPlaceCards`
 - [a card that says who or what I pressed](page.md#a-card-that-says-who-or-what-i-pressed): `createInfoCard`
 - [a card, a link or an article of a wiki in a page of my own](page.md#a-card-a-link-or-an-article-of-a-wiki-in-a-page-of-my-own): `createWikiParts`
 - [a chart of a world's numbers, in an article or on a page](page.md#a-chart-of-a-worlds-numbers-in-an-article-or-on-a-page): `createChart`
+- [a clear place to stand before what was looked for](page.md#a-clear-place-to-stand-before-what-was-looked-for): `createSpotPicker`
+- [a compass at the head of the page, with the places near by on it](page.md#a-compass-at-the-head-of-the-page-with-the-places-near-by-on-it): `compassStripHtml`
 - [a compass, a small map, buttons and a stick at the edges of the view, there before any script](page.md#a-compass-a-small-map-buttons-and-a-stick-at-the-edges-of-the-view-there-before-any-script): `hudHtml`
 - [a corner that tells the keys, or a panel that explains the controls](page.md#a-corner-that-tells-the-keys-or-a-panel-that-explains-the-controls): `createKeyGuide`
 - [a drawing of my own in a wiki, in an article or as a page of a tab](page.md#a-drawing-of-my-own-in-a-wiki-in-an-article-or-as-a-page-of-a-tab): `figureOf`
@@ -757,6 +781,8 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [a graph of what is already written in a wiki](page.md#a-graph-of-what-is-already-written-in-a-wiki): `graphOfWiki`
 - [a graph on a canvas of one's own](page.md#a-graph-on-a-canvas-of-ones-own): `createGraphPainter`
 - [a graph that visitors search and walk](page.md#a-graph-that-visitors-search-and-walk): `createGraphPage`
+- [a journey that ends face to face with someone, wherever they stand](page.md#a-journey-that-ends-face-to-face-with-someone-wherever-they-stand): `beforeSomeone`
+- [a journey that goes on after the page of another land has loaded](page.md#a-journey-that-goes-on-after-the-page-of-another-land-has-loaded): `createJourneyStore`
 - [a key and a button for flying or walking, and for day or night](page.md#a-key-and-a-button-for-flying-or-walking-and-for-day-or-night): `createDaySwitch`
 - [a land raised behind the bar, with its times kept and a failure told](page.md#a-land-raised-behind-the-bar-with-its-times-kept-and-a-failure-told): `createWorldStart`
 - [a large graph that opens at once, laid out by the build](page.md#a-large-graph-that-opens-at-once-laid-out-by-the-build): `packGraph`
@@ -766,10 +792,18 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [a list of a world's places, found by name, each with a way there](page.md#a-list-of-a-worlds-places-found-by-name-each-with-a-way-there): `createPlaceList`
 - [a list of films to watch, by their groups](page.md#a-list-of-films-to-watch-by-their-groups): `createFilmList`
 - [a living sky behind the title: clouds, mountains, ships, beasts](page.md#a-living-sky-behind-the-title-clouds-mountains-ships-beasts): `createTitleBackdrop`
+- [a map in a panel, panned, pinched and tapped, with a small one beside the world](page.md#a-map-in-a-panel-panned-pinched-and-tapped-with-a-small-one-beside-the-world): `createMapPanel`
 - [a map with search, legend, ways to every place and a small one in the corner](page.md#a-map-with-search-legend-ways-to-every-place-and-a-small-one-in-the-corner): `createWorldMap`
+- [a map's card that says what was picked and offers the way there](page.md#a-maps-card-that-says-what-was-picked-and-offers-the-way-there): `pickOfPlace`
+- [a map's place, zoom and layers as plain data](page.md#a-maps-place-zoom-and-layers-as-plain-data): `createMapState`
+- [a note of each time the world stood still, and what held it](page.md#a-note-of-each-time-the-world-stood-still-and-what-held-it): `formatLongFrameMessage`
+- [a page of its own for every place, scene and person of a world](page.md#a-page-of-its-own-for-every-place-scene-and-person-of-a-world): `createSitePages`
+- [a page of text or a map that opens at once, with the world raised only when it is needed](page.md#a-page-of-text-or-a-map-that-opens-at-once-with-the-world-raised-only-when-it-is-needed): `createPageFirst`
+- [a page that fits a phone held either way, and goes full screen](page.md#a-page-that-fits-a-phone-held-either-way-and-goes-full-screen): `createStageFrame`
 - [a page that says it is loading, and helps itself when a script does not come](page.md#a-page-that-says-it-is-loading-and-helps-itself-when-a-script-does-not-come): `bootScripts`
 - [a page with map, search, settings and controls, all at once](page.md#a-page-with-map-search-settings-and-controls-all-at-once): `createWorldPage`
 - [a panel over the world that opens with a key and shuts with Esc](page.md#a-panel-over-the-world-that-opens-with-a-key-and-shuts-with-esc): `createPanelFrame`
+- [a panel that is fetched when it first opens, with the wait told and a failure too](page.md#a-panel-that-is-fetched-when-it-first-opens-with-the-wait-told-and-a-failure-too): `createFetchedPanel`
 - [a part of the page that is fetched when it is first used](page.md#a-part-of-the-page-that-is-fetched-when-it-is-first-used): `createFetchedPart`
 - [a place for each of many things, near what it is linked to](page.md#a-place-for-each-of-many-things-near-what-it-is-linked-to): `layOutGraph`
 - [a plain page for each article, for search engines and without WebGL](page.md#a-plain-page-for-each-article-for-search-engines-and-without-webgl): `wikiPages`
@@ -782,39 +816,65 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [a title of the page's own markup that leads into the world](page.md#a-title-of-the-pages-own-markup-that-leads-into-the-world): `createTitleWays`
 - [a title page in the page's own markup, there before any script](page.md#a-title-page-in-the-pages-own-markup-there-before-any-script): `titleHtml`
 - [a title: the first page, with the way into the world](page.md#a-title-the-first-page-with-the-way-into-the-world): `createTitlePage`
+- [a tool or a journey that goes on once something else has happened](page.md#a-tool-or-a-journey-that-goes-on-once-something-else-has-happened): `until`
+- [a visitor set down facing what they came to see](page.md#a-visitor-set-down-facing-what-they-came-to-see): `sceneMarkersIn`
 - [a wiki of a world, whose articles know their places](page.md#a-wiki-of-a-world-whose-articles-know-their-places): `createWorldWiki`
 - [a wiki of a world: its people, places and things, linked both ways](page.md#a-wiki-of-a-world-its-people-places-and-things-linked-both-ways): `createWiki`
 - [a word in the log where a broken light would draw the world black](page.md#a-word-in-the-log-where-a-broken-light-would-draw-the-world-black): `createLightWatch`
-- [buttons on the page for what the keys do](page.md#buttons-on-the-page-for-what-the-keys-do): `createPageButtons`
+- [an arrival whose first view is whole when the dark lifts](page.md#an-arrival-whose-first-view-is-whole-when-the-dark-lifts): `stageArrival`
+- [an even rate of frames on a device that cannot always keep up](page.md#an-even-rate-of-frames-on-a-device-that-cannot-always-keep-up): `createSteadyFrames`
+- [an open page that takes up a new build without disturbing the visitor](page.md#an-open-page-that-takes-up-a-new-build-without-disturbing-the-visitor): `extractBuildId`
+- [coasts, mountains and woods on the sheet of a whole world](page.md#coasts-mountains-and-woods-on-the-sheet-of-a-whole-world): `createAtlasRelief`
+- [coasts, ranges and woods of a drawn map as plain points, for a worker or a test](page.md#coasts-ranges-and-woods-of-a-drawn-map-as-plain-points-for-a-worker-or-a-test): `routeLength`
 - [Esc that puts away whatever lies over the world, the topmost first](page.md#esc-that-puts-away-whatever-lies-over-the-world-the-topmost-first): `createStepBack`
 - [figures on the screen that cost the page nothing to draw](page.md#figures-on-the-screen-that-cost-the-page-nothing-to-draw): `attachPerfBoxWorker`
 - [going from one land to another, each a page of its own](page.md#going-from-one-land-to-another-each-a-page-of-its-own): `createCrossing`
 - [loading: the visitor sees what is being made and how far it has come](page.md#loading-the-visitor-sees-what-is-being-made-and-how-far-it-has-come): `createLoadingBar`
+- [long texts that are fetched after the page has shown](page.md#long-texts-that-are-fetched-after-the-page-has-shown): `holdBack`
 - [meeting the one who was looked for: from how far, past whom, on a roof or in the air](page.md#meeting-the-one-who-was-looked-for-from-how-far-past-whom-on-a-roof-or-in-the-air): `standRange`
+- [names found though they are misspelt or half typed](page.md#names-found-though-they-are-misspelt-or-half-typed): `createWorldSearchIndex`
 - [names on a drawing that never cover each other](page.md#names-on-a-drawing-that-never-cover-each-other): `createLabelPlacer`
+- [names on a drawn map that keep clear of one another](page.md#names-on-a-drawn-map-that-keep-clear-of-one-another): `spacedCaps`
 - [names over people and places that cost no frame when the first is seen](page.md#names-over-people-and-places-that-cost-no-frame-when-the-first-is-seen): `namesToWarm`
+- [names over the world that keep clear of the buttons](page.md#names-over-the-world-that-keep-clear-of-the-buttons): `createHudRoom`
 - [numbers of a world side by side, as text a build can write](page.md#numbers-of-a-world-side-by-side-as-text-a-build-can-write): `chartHtml`
 - [one bar and one count over all that is done until the visitor stands where they chose to go](page.md#one-bar-and-one-count-over-all-that-is-done-until-the-visitor-stands-where-they-chose-to-go): `createArrivalCount`
-- [one look for everything that stands round the world](page.md#one-look-for-everything-that-stands-round-the-world): `applyPageTheme`
+- [one way for tools and tests to find a world's scenes and places](page.md#one-way-for-tools-and-tests-to-find-a-worlds-scenes-and-places): `sceneInGroup`
 - [pages that a search engine finds and describes](page.md#pages-that-a-search-engine-finds-and-describes): `describePage`
 - [places that stand only at some chapters of a story](page.md#places-that-stand-only-at-some-chapters-of-a-story): `standsAt`
+- [play, pause and a scrubber under a film](page.md#play-pause-and-a-scrubber-under-a-film): `createScenePlayerBar`
+- [portraits for lists and cards, taken only of who is on screen](page.md#portraits-for-lists-and-cards-taken-only-of-who-is-on-screen): `createPortraitGallery`
 - [settings: a list of options that the visitor sets and the world remembers](page.md#settings-a-list-of-options-that-the-visitor-sets-and-the-world-remembers): `createSettings`
 - [several panels, of which one is open at a time](page.md#several-panels-of-which-one-is-open-at-a-time): `createPanelGroup`
+- [short articles written as plain text, with links and headings](page.md#short-articles-written-as-plain-text-with-links-and-headings): `parseArticle`
+- [slow sums kept in the browser between visits](page.md#slow-sums-kept-in-the-browser-between-visits): `createGridCache`
+- [the browser's Back closing a panel instead of leaving the world](page.md#the-browsers-back-closing-a-panel-instead-of-leaving-the-world): `createPanelHistory`
 - [the dates of a world that counts its own years](page.md#the-dates-of-a-world-that-counts-its-own-years): `createCalendar`
+- [the files of a part fetched side by side, before it asks for them](page.md#the-files-of-a-part-fetched-side-by-side-before-it-asks-for-them): `createModulePreloader`
+- [the frame rate and what it costs, in a corner of the page](page.md#the-frame-rate-and-what-it-costs-in-a-corner-of-the-page): `createPerfBox`
+- [the hour, the line that says where one is, and a passing message](page.md#the-hour-the-line-that-says-where-one-is-and-a-passing-message): `formatDayClock`
 - [the houses of a town on a map](page.md#the-houses-of-a-town-on-a-map): `townPlots`
 - [the line under a person's name](page.md#the-line-under-a-persons-name): `personLine`
+- [the names of places over the world, clear of the page and of one another](page.md#the-names-of-places-over-the-world-clear-of-the-page-and-of-one-another): `createPlaceNames`
+- [the sheet of a whole world, with its places to tap and the names in their order](page.md#the-sheet-of-a-whole-world-with-its-places-to-tap-and-the-names-in-their-order): `atlasMark`
+- [the sheet of one land: its ground, roads, houses, places and people, at any zoom](page.md#the-sheet-of-one-land-its-ground-roads-houses-places-and-people-at-any-zoom): `lineMissesView`
+- [the signs, letters and compass of a drawn map](page.md#the-signs-letters-and-compass-of-a-drawn-map): `drawPeak`
 - [the whole page of a world from its words, there before any script](page.md#the-whole-page-of-a-world-from-its-words-there-before-any-script): `worldDocument`
 - [to drag, pinch and press a drawing](page.md#to-drag-pinch-and-press-a-drawing): `createGraphPointer`
 - [to know what in a drawing was pressed](page.md#to-know-what-in-a-drawing-was-pressed): `nodeAtPoint`
 - [to move over a drawing and come closer to a part of it](page.md#to-move-over-a-drawing-and-come-closer-to-a-part-of-it): `createGraphCamera`
-- [to say what each key does, and when](page.md#to-say-what-each-key-does-and-when): `createKeyTable`
+- [walls, quays, bridges and streets on a land's sheet](page.md#walls-quays-bridges-and-streets-on-a-lands-sheet): `roadHeadingNear`
+- [what a bare spot of a map is, told by the place it lies near](page.md#what-a-bare-spot-of-a-map-is-told-by-the-place-it-lies-near): `isOnLand`
 - [what happened in order, or the stops of a journey, as text a build can write](page.md#what-happened-in-order-or-the-stops-of-a-journey-as-text-a-build-can-write): `timelineListHtml`
 - [what is written of a name, what links to it and which links are dead](page.md#what-is-written-of-a-name-what-links-to-it-and-which-links-are-dead): `createWikiCatalog`
 - [what lies near a place, in words](page.md#what-lies-near-a-place-in-words): `wayBetween`
+- [what went wrong on a visitor's device, kept to be read later](page.md#what-went-wrong-on-a-visitors-device-kept-to-be-read-later): `createDiagnosticLog`
 - [when things were, side by side](page.md#when-things-were-side-by-side): `layOutTimeline`
+- [where the visitor is, in words](page.md#where-the-visitor-is-in-words): `bearingOf`
 - [who is linked to whom, drawn in an article or a page of one's own](page.md#who-is-linked-to-whom-drawn-in-an-article-or-a-page-of-ones-own): `createGraphView`
 - [who knows whom, as text a build can write](page.md#who-knows-whom-as-text-a-build-can-write): `tiesHtml`
 - [who knows whom, in an article or on a page](page.md#who-knows-whom-in-an-article-or-on-a-page): `createTies`
+- [who or what a visitor pressed in the world](page.md#who-or-what-a-visitor-pressed-in-the-world): `createScreenPicker`
 - [who or what is linked to a thing, and which things a word finds](page.md#who-or-what-is-linked-to-a-thing-and-which-things-a-word-finds): `createGraph`
 - [who stands where in a drawing of who knows whom](page.md#who-stands-where-in-a-drawing-of-who-knows-whom): `layOutTies`
 - [who stands where in a family tree or an organisation](page.md#who-stands-where-in-a-family-tree-or-an-organisation): `layOutTree`

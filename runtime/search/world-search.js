@@ -1,7 +1,17 @@
 /**
  * Generic world search index and fuzzy matcher with typo, accent, and apostrophe tolerance.
+ *
+ * ```js
+ * const index = createWorldSearchIndex([
+ *   { id: 'mill', name: 'The Old Mill', kind: 'Mill', aliases: [], spots: [{ x: 40, z: -20 }] },
+ *   { id: 'inn', name: 'The Grey Goose', kind: 'Inn', aliases: ['tavern'], spots: [{ x: 4, z: 9 }] },
+ * ]);
+ * console.log(index.search('tavrn').matches.length + index.search('mil').matches.length);
+ * ```
+ *
  * Worker-safe: imports nothing of Three.js, DOM, or WebGL.
  * @level page
+ * @need names found though they are misspelt or half typed
  * @module
  */
 import { allowedEdits, editDistance } from '../kinds/nearest-word.js';
