@@ -7,10 +7,8 @@
  *
  * const playing = createFiddlePlaying({ stroke: 2.5 });
  * playing.set(seconds, { left: 1, high: 1.43 }); // his left is +x here, and his shoulders are so high
- * fiddle.matrix.multiplyMatrices(chest.matrixWorld, playing.fiddle); // a `fiddle` laid with its foot at the origin, and a `fiddleBow`
- * bow.matrix.multiplyMatrices(chest.matrixWorld, playing.bow);
- * reach(rightArm, playing.bowHand);
- * reach(leftArm, playing.neckHand);
+ * // by the chest's own matrix: `playing.fiddle` lays a `fiddle` whose foot is at its origin, `playing.bow` a `fiddleBow`; the right hand goes to
+ * // `playing.bowHand` and the left to `playing.neckHand`
  * ```
  *
  * All of it is told in the frame the arms hang in: y up, +z the way the player faces, metres.

@@ -87,16 +87,17 @@ const BEARS = 3,
  *   forearm's turn), wl, wr (the wrist's bend) and hl, hr (the hand's turn): gesture-parts.js.
  * @param {?Array<number|function(object): void>} [cue] - [share of the time, what happens to the actor then], and as many as two
  *   more for a second.
- * @param {?[number, number, number]} [grasp] - [from, to, radius]: between these shares of the time the act's hand (the left
+ * @param {object} [hand] What the act's hand has to do with a thing, or the shape it is held in when it is empty.
+ * @param {?[number, number, number]} [hand.grasp] - [from, to, radius]: between these shares of the time the act's hand (the left
  *   for an act of the left arm alone, else the right) is closed on something of that radius (metres), which it lets go after.
- * @param {?{out: number, at: number[]}} [slide] - For an act that draws a blade out of its sheath along its length (out: 1)
+ * @param {?{out: number, at: number[]}} [hand.slide] - For an act that draws a blade out of its sheath along its length (out: 1)
  *   or puts it back (out: -1): when the hand reaches, has the hilt, has the blade out (or home) and is the act's own again, as
  *   shares of the time (at: [from, grip, out, free]; figure-blade-slide.js). A blade drawn only in part has `most`, the share of
  *   it that clears the scabbard, and `home`: [from, to], when it goes back in, the hand on the hilt all the while.
- * @param {?('open'|'flat'|'spread'|'point')} [handShape] - Optional empty-hand finger shape held during the act.
+ * @param {?('open'|'flat'|'spread'|'point')} [hand.handShape] - Optional empty-hand finger shape held during the act.
  * @returns {object} The act.
  */
-export function defineAct(seconds, arms, moments, cue, grasp, slide = null, handShape = null) {
+export function defineAct(seconds, arms, moments, cue = null, { grasp = null, slide = null, handShape = null } = {}) {
   const precision = !!(slide || grasp),
     brisk = seconds <= 1.4,
     shapeIndex = handShape ? HAND_SHAPES.indexOf(handShape) : 0,
@@ -117,8 +118,8 @@ export function defineAct(seconds, arms, moments, cue, grasp, slide = null, hand
     moments: table,
     paces: paces(table),
     bears: clamp(BEARS / (moments[0][0] * seconds), BEARS_FROM[0], BEARS_FROM[1]),
-    cue: cue || null,
-    grasp: grasp || null,
+    cue,
+    grasp,
     handShape: shapeIndex > 0 ? shapeIndex : 0,
   };
 }
@@ -155,8 +156,6 @@ export function haltAct({ seconds = 2.8, left = false, high = 0.35, up = 0.4 } =
       [1 - 0.62 / seconds, held(0.05, { nod: -0.02, lean: -0.02 })],
     ],
     null,
-    null,
-    null,
-    'flat',
+    { handShape: 'flat' },
   );
 }

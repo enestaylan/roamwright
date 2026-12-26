@@ -52,8 +52,7 @@ export function thingActs(defineAct) {
         [0.76, AT_HILT],
       ],
       [0.1, a => (a.drawn = true), 0.76, a => (a.drawn = false)],
-      null,
-      { out: 1, most: 0.45, at: [0.02, 0.1, 0.17, 0.88], home: [0.62, 0.76] },
+      { slide: { out: 1, most: 0.45, at: [0.02, 0.1, 0.17, 0.88], home: [0.62, 0.76] } },
     ),
     // what is carried in the hand and slung on the back (its hold's `sling`): over the shoulder with it, and back for it
     sheatheSlung: defineAct(
@@ -105,9 +104,7 @@ export function thingActs(defineAct) {
         [0.6, { ra: -0.15, fr: -0.25, rz: 0.16 }],
       ],
       [0.22, a => sendThing(a, 'fall')],
-      null,
-      null,
-      'spread',
+      { handShape: 'spread' },
     ),
   };
 }

@@ -4,7 +4,7 @@
  *
  * ```js
  * startAct(actor, 'halt');
- * const parts = actOf(actor, dt); // each frame: the parts of the act (gesture-parts.js), or null when none is under way
+ * const parts = actOf(actor, 1 / 60); // each frame, by the seconds gone: the parts of the act (gesture-parts.js), or null when none is under way
  * ```
  *
  * @level part
@@ -107,8 +107,7 @@ const FIGURE_ACTS = {
       [0.85, GUARD],
     ],
     [0.4, blade],
-    null,
-    { out: 1, at: [0.1, 0.4, 0.68, 0.86] },
+    { slide: { out: 1, at: [0.1, 0.4, 0.68, 0.86] } },
   ),
   // and one carried on the back: the hand goes over the shoulder for it
   drawBack: defineAct(
@@ -120,8 +119,7 @@ const FIGURE_ACTS = {
       [0.88, GUARD],
     ],
     [0.49, blade],
-    null,
-    { out: 1, at: [0.12, 0.49, 0.63, 0.82] },
+    { slide: { out: 1, at: [0.12, 0.49, 0.63, 0.82] } },
   ),
   sheathe: defineAct(
     1.1,
@@ -132,8 +130,7 @@ const FIGURE_ACTS = {
       [0.7, { ra: -0.35, fr: -1.5, ry: -1.1, twist: 0.2, nod: 0.2, weight: -0.4 }],
     ],
     [0.62, bare],
-    null,
-    { out: -1, at: [0.15, 0.4, 0.62, 0.82] },
+    { slide: { out: -1, at: [0.15, 0.4, 0.62, 0.82] } },
   ),
   sheatheBack: defineAct(
     1.2,
@@ -144,8 +141,7 @@ const FIGURE_ACTS = {
       [0.7, { ra: -2.75, fr: -2.2, lean: 0.05, twist: -0.12, tilt: 0.1, nod: 0.08, weight: 0.35 }],
     ],
     [0.66, bare],
-    null,
-    { out: -1, at: [0.15, 0.5, 0.66, 0.85] },
+    { slide: { out: -1, at: [0.15, 0.5, 0.66, 0.85] } },
   ),
   // down to a load, and up with it on the forearms; and the other way
   lift: defineAct(
@@ -246,9 +242,7 @@ const FIGURE_ACTS = {
       [0.82, { ...arms(-1.25, -0.8, 0.04), lean: 0.14, bend: 0.1, nod: -0.1, weight: -0.5, stepR: -0.24 }],
     ],
     null,
-    null,
-    null,
-    'flat',
+    { handShape: 'flat' },
   ),
   // a blow with the fist: cocked at the shoulder behind a raised guard, then straight out with the body behind it
   // (the other fist stays low before the chest: both hands thrown up beside the head read as a child's "boo"); the striking hand
@@ -277,7 +271,7 @@ const FIGURE_ACTS = {
       [0.72, { ra: -0.9, fr: -1.4, la: -0.45, fl: -1.75, ly: 0.4, twist: 0.1, lean: 0.03, sink: -0.03, weight: -0.2, stepL: 0.16 }],
     ],
     null,
-    [0.05, 0.9, FIST],
+    { grasp: [0.05, 0.9, FIST] },
   ),
   // Brace on the rear foot, drive the shield with the shoulder and recover behind it.
   shieldDrive: defineAct(0.78, 'both', [
@@ -295,9 +289,7 @@ const FIGURE_ACTS = {
       [0.77, { la: -1, fl: -0.84, ra: -0.25, fr: -1.2, twist: -0.14, lean: 0.07, weight: -0.3, stepL: 0.14 }],
     ],
     null,
-    null,
-    null,
-    'flat',
+    { handShape: 'flat' },
   ),
   // a backhanded slap with the left hand, the back of it leading: the arm drawn across the chest to the far shoulder, the trunk
   // wound with it, then flung out across the other's face at its height and let fall (answered by `struck`)
@@ -310,9 +302,7 @@ const FIGURE_ACTS = {
       [0.72, { la: -0.9, fl: -0.55, lz: -0.4, ly: 0.2, twist: -0.15, lean: 0.02, weight: -0.3 }],
     ],
     null,
-    null,
-    null,
-    'flat',
+    { handShape: 'flat' },
   ),
   // a grab at someone across a table or a gap: lunged forward from the waist, both hands out and closed on their clothes at
   // the chest, held there, then let go slowly and the body drawn back upright (the arms raised past the bend of the waist, so
@@ -326,7 +316,7 @@ const FIGURE_ACTS = {
       [0.95, { ...arms(-0.55, -0.9, 0, 0), bend: 0.25, nod: -0.1 }],
     ],
     null,
-    [0.08, 0.8, 0.02],
+    { grasp: [0.08, 0.8, 0.02] },
   ),
   // and the one seized: pulled forward off balance toward the hands at their chest, their own hands up to the wrists that hold
   // them, the head drawn back from the face so close
@@ -349,9 +339,7 @@ const FIGURE_ACTS = {
       [0.78, { ra: -0.94, fr: -1.22, ry: 0.22, nod: 0.32 }],
     ],
     null,
-    null,
-    null,
-    'flat',
+    { handShape: 'flat' },
   ),
   // the cup to the mouth, the head going back with it
   drink: defineAct(2.4, 'right', [

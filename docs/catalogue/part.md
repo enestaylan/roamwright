@@ -1569,10 +1569,8 @@ import { createFiddlePlaying } from 'roamwright/motion/people/fiddle-playing.js'
 
 const playing = createFiddlePlaying({ stroke: 2.5 });
 playing.set(seconds, { left: 1, high: 1.43 }); // his left is +x here, and his shoulders are so high
-fiddle.matrix.multiplyMatrices(chest.matrixWorld, playing.fiddle); // a `fiddle` laid with its foot at the origin, and a `fiddleBow`
-bow.matrix.multiplyMatrices(chest.matrixWorld, playing.bow);
-reach(rightArm, playing.bowHand);
-reach(leftArm, playing.neckHand);
+// by the chest's own matrix: `playing.fiddle` lays a `fiddle` whose foot is at its origin, `playing.bow` a `fiddleBow`; the right hand goes to
+// `playing.bowHand` and the left to `playing.neckHand`
 ```
 
 **Gives back:** Where both are and where the palms go, all kept and filled anew by `set`, which is told the moment, on which side the left is (1 for +x, -1 for -x) and how high the shoulders are.
@@ -1681,7 +1679,7 @@ prop.userData.tick();
 import { actOf, startAct } from 'roamwright/motion/people/figure-acts.js';
 
 startAct(actor, 'halt');
-const parts = actOf(actor, dt); // each frame: the parts of the act (gesture-parts.js), or null when none is under way
+const parts = actOf(actor, 1 / 60); // each frame, by the seconds gone: the parts of the act (gesture-parts.js), or null when none is under way
 ```
 
 **Gives back:** Its parts as an array of ACT_PARTS values (the arms' as values to take, as far as HAS_LEFT and HAS_RIGHT say; the rest as amounts to add; GRASP the radius of what the right hand holds), shared by every call; or null if it is over or has not begun.
