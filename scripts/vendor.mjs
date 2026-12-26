@@ -1,6 +1,7 @@
 // Self-hosted Three.js and Roamwright engine vendor bundling helpers.
 // Bundles the locked Three.js core module and tree-shaken Roamwright groups (engine, worker, jobs, optional)
 // into `vendor/` so a world update can reuse cached engine and Three.js bundles across deployments.
+import { createHash } from 'node:crypto';
 import { copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path';
@@ -149,8 +150,10 @@ function lazyEngineGroup(id) {
     return 'optional-lazy-wildlife';
   }
   if (name === 'perf-probe.js' || name === 'part-costs.js') return 'optional-lazy-diagnostics';
-  if (name === 'world-map.js') return 'optional-lazy-map';
+  // What a title opens before any land stands: its map, and the pages of words. Neither may bring the scenes' builders along.
+  if (/^roamwright\/[^/]+\/maps\//.test(id)) return 'optional-lazy-map';
   if (/^(graph|ties)(-|\.js$)/.test(name)) return 'optional-lazy-graph';
+  if (/^roamwright\/runtime\/(?:films\/film-list|graph\/|search\/|wiki\/)/.test(id)) return 'optional-lazy-pages';
   return 'optional-lazy-scenes';
 }
 
@@ -158,7 +161,7 @@ function lazyEngineGroup(id) {
  * Assigns non-startup, non-worker engine subpaths into optional vendor groups:
  * - `optional-land-<i>`: reached solely by land `i` and imported statically by it
  * - `optional`: statically imported by a land and shared across more than one land
- * - `optional-lazy-*`: dynamically reached features, grouped by subsystem
+ * - `optional-lazy-*`: dynamically reached features, grouped by subsystem (`-map` and `-pages`: what a title opens over no land)
  *
  * What a land and the jobs of a worker both build with becomes `optional-work` (scripts/bundle.mjs).
  *
@@ -230,6 +233,15 @@ export function engineGroup(id, { startup, workerStartup, workerJobs, jobGroups 
   if (workerJobs.has(id)) return startup.has(id) ? 'jobs' : (jobGroups?.get(id) ?? 'work');
   return startup.has(id) ? 'engine' : (optionalGroups?.get(id) ?? 'optional');
 }
+
+/**
+ * What stands before an engine module's exports where many modules share a file: the module's own, whatever others the world uses. By
+ * their places in a list, one module more gave all after it, and every file that imports them, other names.
+ *
+ * @param {string} id Engine subpath.
+ * @returns {string}
+ */
+export const exportPrefix = id => `m${createHash('sha256').update(id).digest('hex').slice(0, 5)}_`;
 
 async function linkEngineGroups({ directory, groups, shaders, revision, rollup, terser, resolveModule, threeUrl }) {
   const entryPrefix = 'engine-group:';
@@ -315,6 +327,7 @@ async function linkEngineGroups({ directory, groups, shaders, revision, rollup, 
       chunkFileNames: '[name]-[hash].js',
       hashCharacters: 'hex',
       hoistTransitiveImports: false,
+      minifyInternalExports: false, // as in app-parts.mjs: one export more renames no other
       manualChunks: id => chunkFor.get(id),
       plugins: [
         minifiedChunks(
@@ -399,15 +412,16 @@ export async function buildRoamwright(
   const root = dirname(resolveModule('roamwright'));
   const directory = 'vendor/' + ENGINE_FOLDER;
   const modules = new Map(
-    [...all].sort().map((id, index) => [
+    [...all].sort().map(id => [
       id,
       {
         id,
-        prefix: `m${index}_`,
+        prefix: exportPrefix(id),
         group: engineGroup(id, { startup, workerStartup, workerJobs, jobGroups, optionalGroups }),
       },
     ]),
   );
+  if (new Set([...modules.values()].map(({ prefix }) => prefix)).size < modules.size) throw new Error('two engine modules have one prefix');
   const discover = async () => {
     const sources = new Map([...modules.values()].map(m => [resolveModule(m.id), m]));
     const api = await esbuild.build({

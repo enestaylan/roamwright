@@ -6,7 +6,8 @@ import { runInNewContext } from 'node:vm';
 const template = readFileSync(new URL('./service-worker.js', import.meta.url), 'utf8');
 const origin = 'https://example.test';
 const base = '/world/';
-const appPath = build => base + 'app-' + build + '/';
+const partPath = (name, build) => `${base}parts/part-${name}${build}.js`; // a part whose content each build changes
+const LASTS = base + 'parts/part-1a57.js'; // one that no build changes
 const vendorPath = build => base + 'roamwright/' + build + '/';
 const pathname = input => new URL(input.url ?? input, origin).pathname;
 
@@ -29,7 +30,7 @@ function createSite() {
     if (!online) throw new Error('offline');
     wire.push(path);
     const response = missing.has(path) ? new Response(null, { status: 503 }) : live(path);
-    if (response.ok && (path.includes('/app-') || path.includes('/roamwright/'))) httpCache.set(path, response.clone());
+    if (response.ok && (path.includes('/parts/') || path.includes('/roamwright/'))) httpCache.set(path, response.clone());
     return response;
   };
   const caches = {
@@ -49,27 +50,23 @@ function createSite() {
       };
     },
   };
-  function deploy(build) {
-    const app = appPath(build);
+  function deploy(build, { shell = 'shell' } = {}) {
     const engine = vendorPath(build);
     const config = {
       build,
       base,
       cachePrefix: 'test',
-      first: [app + 'main.js', engine + 'startup.js'],
-      parts: { land: ['land.js', 'land-shared.js'], played: ['played.js'], untouched: ['untouched.js'] },
-      scenes: { land: ['scene-catalog.js'] },
-      partEngineFiles: {
-        land: [engine + 'land.js', engine + 'shared.js'],
-        played: [engine + 'played.js', engine + 'shared.js'],
-        untouched: [engine + 'untouched.js'],
-      },
-      vendor: ['startup.js', 'shared.js', 'land.js', 'played.js', 'untouched.js'].map(file => engine + file),
+      shell,
+      files: [`f1${build}`, `roamwright/${build}/startup.js`, `1a${build}`, `5e${build}`, `b1${build}`, `0e${build}`, '1a57']
+        .concat(['land', 'shared', 'played'].map(name => `roamwright/${build}/${name}.js`))
+        .join(' '),
+      first: 2,
+      parts: { land: [2, 3, 6, 7, 8], played: [4, 8, 9], untouched: [5] },
     };
     live = path =>
-      path === base || path === base + 'location/harbour/'
+      path === base || path === base + 'start.js' || path === base + 'location/harbour/'
         ? new Response(build + ':' + path, { headers: { 'content-type': 'text/html; charset=utf-8' } })
-        : path.startsWith(app) || path.startsWith(engine)
+        : path === LASTS || (path.startsWith(base + 'parts/') && path.includes(build)) || path.startsWith(engine)
           ? new Response(path)
           : new Response(null, { status: 404 });
     const events = new Map();
@@ -110,23 +107,27 @@ function createSite() {
   return { deploy, wire, httpCache, stores, fetch, missing, goOffline: () => (online = false) };
 }
 
+const LAND = build => partPath('1a', build),
+  SHARED = build => partPath('5e', build),
+  PLAYED = build => partPath('b1', build),
+  UNTOUCHED = build => partPath('0e', build);
+
 test('first install reads optional chunks from the HTTP cache without downloading them', async () => {
   const site = createSite();
   const worker = site.deploy('aaaa');
-  const app = appPath('aaaa');
   const engine = vendorPath('aaaa');
-  for (const file of [app + 'land.js', app + 'land-shared.js', engine + 'land.js', engine + 'shared.js']) await site.fetch(file);
+  for (const file of [LAND('aaaa'), SHARED('aaaa'), LASTS, engine + 'land.js', engine + 'shared.js']) await site.fetch(file);
   site.wire.length = 0;
   await worker.activate();
 
   const files = site.stores.get('test-files');
-  assert.ok(files.has(engine + 'land.js'));
-  assert.ok(files.has(engine + 'shared.js'));
-  assert.ok(files.has(app + 'scene-catalog.js'));
-  assert.ok(files.has(app + 'land-shared.js'));
-  assert.ok(!files.has(engine + 'played.js'));
-  assert.ok(!files.has(app + 'untouched.js'));
-  assert.ok(site.wire.every(path => !path.includes('land') && !path.includes('untouched') && !path.includes('played')));
+  for (const file of [LAND('aaaa'), SHARED('aaaa'), LASTS, engine + 'land.js', engine + 'shared.js']) assert.ok(files.has(file), file);
+  assert.ok(!files.has(engine + 'played.js') && !files.has(UNTOUCHED('aaaa')));
+  assert.deepEqual(
+    site.wire.sort(),
+    [base, base + 'start.js', partPath('f1', 'aaaa'), engine + 'startup.js'].sort(),
+    'only what every visitor needs is asked of the network: nothing of a land ahead of its visit',
+  );
 
   // This file finished during takeover and missed the install probe.
   await site.fetch(engine + 'played.js');
@@ -135,75 +136,80 @@ test('first install reads optional chunks from the HTTP cache without downloadin
   assert.ok(files.has(engine + 'played.js'));
   site.httpCache.clear();
   assert.ok((await worker.load(engine + 'played.js')).ok);
-  assert.ok((await worker.load(app + 'land.js')).ok);
+  assert.ok((await worker.load(LAND('aaaa'))).ok);
   assert.ok((await worker.load(base, { mode: 'navigate' })).ok);
 });
 
-test('updates restore visited parts and pages and remove the third-oldest vendor and app files', async () => {
+test('an update fetches what changed of the visited parts, once, and leaves out the build before the last', async () => {
   const site = createSite();
   const a = site.deploy('aaaa');
   await a.activate();
   await a.load(base + 'location/harbour/', { mode: 'navigate' });
-  await Promise.all([a.load(appPath('aaaa') + 'land.js'), a.load(appPath('aaaa') + 'played.js'), a.load(vendorPath('aaaa') + 'played.js')]);
+  await Promise.all([LAND('aaaa'), PLAYED('aaaa'), LASTS, vendorPath('aaaa') + 'played.js'].map(path => a.load(path)));
   const pages = site.stores.get('test-pages');
-  // The old deployment recorded the land under its earlier module name.
-  pages.set(base + 'used-parts', new Response(JSON.stringify(['land', 'played'])));
+  const visited = () =>
+    pages
+      .get(base + 'location/harbour/')
+      .clone()
+      .text();
 
   for (const build of ['bbbb', 'cccc']) {
-    const worker = site.deploy(build);
+    const shell = build === 'cccc' ? 'another' : 'shell';
+    const worker = site.deploy(build, { shell });
     site.wire.length = 0;
     await worker.activate();
     const files = site.stores.get('test-files');
-    assert.ok(files.has(appPath(build) + 'land-shared.js'));
-    assert.ok(files.has(appPath(build) + 'scene-catalog.js'));
-    assert.ok(files.has(appPath(build) + 'played.js'));
-    assert.ok(files.has(vendorPath(build) + 'shared.js'));
-    assert.ok(files.has(vendorPath(build) + 'played.js'));
-    assert.ok(!site.wire.some(path => path.includes('untouched')));
-    assert.equal(
-      await pages
-        .get(base + 'location/harbour/')
-        .clone()
-        .text(),
-      build + ':' + base + 'location/harbour/',
-    );
-    if (build === 'cccc') {
-      assert.ok(![...files.keys()].some(path => path.includes('aaaa')));
-      assert.ok(files.has(appPath('bbbb') + 'main.js'));
-      assert.ok(files.has(vendorPath('bbbb') + 'played.js'));
-      site.goOffline();
-      site.httpCache.clear();
-      const count = site.wire.length;
-      assert.ok((await worker.load(appPath(build) + 'played.js')).ok);
-      assert.ok((await worker.load(vendorPath(build) + 'played.js')).ok);
-      assert.equal(
-        await (await worker.load(base + 'location/harbour/', { mode: 'navigate' })).text(),
-        build + ':' + base + 'location/harbour/',
-      );
-      assert.equal(site.wire.length, count);
-    }
+    for (const file of [LAND(build), SHARED(build), PLAYED(build), vendorPath(build) + 'shared.js', vendorPath(build) + 'played.js'])
+      assert.ok(files.has(file), file);
+    assert.ok(!site.wire.includes(UNTOUCHED(build)));
+    assert.ok(files.has(LASTS) && !site.wire.includes(LASTS), 'a part that did not change is not asked for again');
+    assert.equal(new Set(site.wire).size, site.wire.length, 'nothing is asked for twice');
+    // pages stand still from build to build: they come again only when the page they are all made from has changed
+    assert.equal(await visited(), (shell === 'shell' ? 'aaaa' : build) + ':' + base + 'location/harbour/');
   }
+  const files = site.stores.get('test-files');
+  assert.ok(![...files.keys()].some(path => path.includes('aaaa')));
+  assert.ok(files.has(partPath('f1', 'bbbb')) && files.has(vendorPath('bbbb') + 'played.js'), 'the build before stays for the tabs on it');
+  const worker = site.deploy('cccc', { shell: 'another' });
+  site.goOffline();
+  site.httpCache.clear();
+  const count = site.wire.length;
+  for (const file of [PLAYED('cccc'), LASTS, vendorPath('cccc') + 'played.js']) assert.ok((await worker.load(file)).ok);
+  assert.equal(await (await worker.load(base + 'location/harbour/', { mode: 'navigate' })).text(), 'cccc:' + base + 'location/harbour/');
+  assert.equal(site.wire.length, count);
+});
+
+test('what a worker of the folders before kept is cleared away', async () => {
+  const site = createSite();
+  const worker = site.deploy('aaaa');
+  site.stores.set('test-files', new Map([[base + 'app-0000/main.js', new Response('old')]]));
+  site.stores.set('test-pages', new Map([[partPath('f1', 'aaaa'), new Response('kept as a page')]]));
+  await worker.activate();
+  assert.deepEqual([...site.stores.get('test-files').keys()].sort(), [partPath('f1', 'aaaa'), vendorPath('aaaa') + 'startup.js'].sort());
+  assert.ok(!site.stores.get('test-pages').has(partPath('f1', 'aaaa')));
 });
 
 test('an incomplete update leaves the offline page on its previous build and can be retried', async () => {
   const site = createSite();
   const first = site.deploy('aaaa');
   await first.activate();
-  await first.load(appPath('aaaa') + 'played.js');
+  await first.load(PLAYED('aaaa'));
   const next = site.deploy('bbbb');
   const required = vendorPath('bbbb') + 'played.js';
   const pages = site.stores.get('test-pages');
+  const keptBuilds = async () =>
+    (
+      await pages
+        .get(base + 'kept-files')
+        .clone()
+        .json()
+    ).map(({ build }) => build);
   site.missing.add(required);
   await assert.rejects(next.activate(), /missing/);
   assert.equal(await pages.get(base).clone().text(), 'aaaa:' + base);
-  assert.deepEqual(
-    await pages
-      .get(base + 'kept-builds')
-      .clone()
-      .json(),
-    ['aaaa'],
-  );
+  assert.deepEqual(await keptBuilds(), ['aaaa']);
   site.missing.delete(required);
   await next.activate();
   assert.equal(await pages.get(base).clone().text(), 'bbbb:' + base);
+  assert.deepEqual(await keptBuilds(), ['aaaa', 'bbbb']);
 });

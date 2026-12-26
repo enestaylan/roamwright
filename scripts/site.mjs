@@ -1,5 +1,5 @@
 // Static site generator for worlds built on Roamwright.
-// Copies content-hashed app bundles, Three.js, and Roamwright bundles into a publish directory,
+// Copies the app's parts, Three.js, and Roamwright bundles into a publish directory, each named by its content (lasting-parts.mjs),
 // writes one SEO-annotated HTML page per world route, generates modulepreload tags, manifest,
 // icons, service worker, sitemap.xml, robots.txt, root redirect index.html, and SPA 404.html.
 import { execFileSync } from 'node:child_process';
@@ -9,11 +9,15 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { bundleInlineScripts, bundleScript } from './browser-scripts.mjs';
 import { breadcrumbs, describePage, pageHead } from '../runtime/pages/page-head.js';
 import { landOfPage, liftBuild } from './start-script.mjs';
+import { missingParts, nameParts } from './lasting-parts.mjs';
 import { pictureSize } from './picture-size.mjs';
 import { datePages, PAGE_DATES, pageMark, sitemapText } from './sitemap.mjs';
 import { escapeHtml } from '../runtime/pages/html-text.js';
 import { PAGE_CARD_PLACE } from '../runtime/loading/title-markup.js';
 import { pageCard } from '../runtime/wiki/site-pages.js';
+
+/** The folder of a site that holds the app's parts of every build that is kept, each under the name of its content. */
+export const PARTS_FOLDER = 'parts';
 
 /**
  * Whether a page is kept out of search engines: its first path segment is one of `unlisted` (a settings or controls
@@ -45,42 +49,36 @@ export function demoteSiteHeading(html, className) {
 }
 
 /**
- * Computes startup modulepreload tags, per-land preload script, service-worker initial files,
- * lazy parts map, and per-land scene script lists from `parts.json` and `roamwright.json`.
+ * Computes startup modulepreload tags, per-land preload script and the service worker's lists from `parts.json` and `roamwright.json`.
  *
  * @param {object} options
  * @param {Record<string, string[]>} options.imports Parsed `app/parts.json`.
  * @param {{ files: string[], preload: string[], byAppFile?: Record<string, string[]> }} options.engine Parsed `app/roamwright.json`.
+ * @param {string} options.library Three.js, as `addressOf` knows it.
  * @param {string} options.base Base URL path (e.g. `'/world/'`).
- * @param {string} options.appDir Content-hashed app folder name (e.g. `'app-0123456789/'`).
- * @param {string} options.library URL of self-hosted Three.js module.
+ * @param {(file: string) => string} options.addressOf The address of a file under the site: of the app by its name, of the engine by its path.
  * @param {Record<string, string>} options.landParts Map from land id to land builder entry path in `imports`.
  * @param {string} options.crossingStorageKey `sessionStorage` key recording an active cross-land transition.
  * @param {string} [options.addonsPart='node_modules/three/examples/jsm/postprocessing/EffectComposer.js']
- * @param {string} [options.sceneScriptPrefix='data/scene-scripts/']
- * @param {(part: string) => string | null} [options.landPartForScene] Maps a scene-script part key to its land builder part key.
- * @returns {{ preloads: string, landPreloads: (land: string) => string, firstFiles: string[], laterParts: Record<string, string[]>, landScenes: Record<string, string[]>, partEngineFiles: Record<string, string[]> }} `landPreloads` takes the land as
- *   a JavaScript expression, and gives the source of the script that fetches its parts.
+ * @returns {{ preloads: string, landPreloads: (land: string) => string, first: string[], later: Record<string, string[]> }} `landPreloads`
+ *   takes the land as a JavaScript expression, and gives the source of the script that fetches its parts. `first` holds the addresses
+ *   every visitor needs, `later` those that each further part needs besides, its own first.
  */
 export function computePreloads({
   imports,
   engine,
-  base,
-  appDir,
   library,
+  base,
+  addressOf,
   landParts,
   crossingStorageKey,
   addonsPart = 'node_modules/three/examples/jsm/postprocessing/EffectComposer.js',
-  sceneScriptPrefix = 'data/scene-scripts/',
-  landPartForScene = null,
 }) {
-  const href = file => `${base}${appDir}${file}`;
-  const engineURL = file => base + file;
   const page = imports['main.js'];
   const lands = {};
   for (const [land, part] of Object.entries(landParts)) {
     if (!imports[part]) throw new Error(`parts.json names no part for ${part}`);
-    lands[land] = imports[part].filter(file => !page.includes(file)).map(href);
+    lands[land] = imports[part].filter(file => !page.includes(file)).map(file => base + addressOf(file));
   }
   const landPreloads = land =>
     `(()=>{const parts=${JSON.stringify(lands)};let land=/[?&]r=/.test(location.search)?null:${land};try{land=JSON.parse(sessionStorage.getItem(${JSON.stringify(crossingStorageKey)})).land}catch{}for(const href of parts[land]??[])document.head.appendChild(Object.assign(document.createElement("link"),{rel:"modulepreload",href}))})()`;
@@ -89,45 +87,80 @@ export function computePreloads({
   const entryFiles = Object.keys(imports)
     .filter(isEntry)
     .flatMap(part => imports[part]);
-  const addons = imports[addonsPart] ?? [];
-  const entryScripts = [...new Set([...page, ...entryFiles, ...addons])];
-  const engineFilesFor = files => files.flatMap(file => engine.byAppFile?.[file] ?? []).map(engineURL);
-  const first = new Set([
-    library,
-    ...engine.preload.map(engineURL),
-    ...engineFilesFor(entryScripts),
-    ...entryScripts.map(href),
-    href('app.css'),
-  ]);
-
-  const landScenes = {};
-  if (landPartForScene) {
-    for (const part of Object.keys(imports).filter(p => p.startsWith(sceneScriptPrefix))) {
-      const land = landPartForScene(part);
-      if (land) (landScenes[land] ??= []).push(...imports[part].filter(file => !page.includes(file)));
-    }
-  }
-
-  const laterParts = Object.fromEntries(
+  const withEngine = files => [...files, ...files.flatMap(file => engine.byAppFile?.[file] ?? [])];
+  const startup = [...page, ...entryFiles, ...(imports[addonsPart] ?? [])];
+  const first = new Set([library, ...engine.preload, ...withEngine(startup), 'app.css'].map(addressOf));
+  const later = Object.fromEntries(
     Object.entries(imports)
-      .filter(([part, files]) => !isEntry(part) && !first.has(href(files[0])))
-      .map(([part, files]) => [part, files.filter(file => !first.has(href(file)))]),
+      .filter(([part, files]) => !isEntry(part) && !first.has(addressOf(files[0])))
+      .map(([part, files]) => [part, [...new Set(withEngine(files).map(addressOf))].filter(address => !first.has(address))]),
   );
-  const partEngineFiles = {};
-  for (const part of Object.keys(laterParts)) {
-    const files = [...new Set(engineFilesFor(imports[part]))].filter(file => !first.has(file));
-    if (files.length) partEngineFiles[part] = files;
-  }
-
   return {
-    preloads: [library, ...engine.preload.map(engineURL), ...page.map(href)].map(h => `<link rel="modulepreload" href="${h}">`).join(''),
+    preloads: [library, ...engine.preload, ...page].map(file => `<link rel="modulepreload" href="${base}${addressOf(file)}">`).join(''),
     landPreloads,
-    firstFiles: [...first],
-    laterParts,
-    landScenes,
-    partEngineFiles,
+    first: [...first],
+    later,
   };
 }
+
+/**
+ * The service worker's list, short: it is read at every new build. Each file is named once, those of the lasting folder by their names'
+ * ends alone, and a part is the numbers of its files. `readFileList` in service-worker.js reads it.
+ *
+ * @param {object} options
+ * @param {string[]} options.files Every file of the build, by its path under the site.
+ * @param {string[]} options.first Those every visitor needs.
+ * @param {Record<string, string[]>} options.later Those each further part needs besides.
+ * @returns {{ files: string, first: number, parts: Record<string, number[]> }} `first`: so many of the files, from the start on, are those
+ *   every visitor needs.
+ */
+export function shortFileList({ files, first, later }) {
+  const all = [...new Set([...first, ...Object.values(later).map(([own]) => own), ...files])];
+  const at = new Map(all.map((file, index) => [file, index]));
+  const PART = new RegExp(`^${PARTS_FOLDER}/part-([0-9a-f]+)\\.js$`);
+  return {
+    files: all.map(file => file.match(PART)?.[1] ?? file).join(' '),
+    first: first.length,
+    parts: Object.fromEntries(Object.entries(later).map(([part, needs]) => [part, needs.map(file => at.get(file))])),
+  };
+}
+
+/**
+ * Reads a built app, the engine's files and Three.js, and gives each its lasting address in the site.
+ *
+ * @param {object} options
+ * @param {string} options.app The built `app/`.
+ * @param {string} options.vendorDir The world's `vendor/`.
+ * @param {object} options.engine Parsed `app/roamwright.json`.
+ * @param {string} options.threeDir The folder of this release of Three.js in the site.
+ * @returns {ReturnType<typeof nameParts> & { addressOf: (file: string) => string }} `addressOf` takes a file of the app by its name, and of
+ *   the engine and Three.js by its path under `vendor/`.
+ */
+function placeParts({ app, vendorDir, engine, threeDir }) {
+  const files = new Map();
+  const put = (path, from, given) => files.set(path, { code: readFileSync(from, 'utf8'), ...given });
+  const plain = file => basename(file).replace(/(?:-[0-9a-f]{8,})?\.(?:js|css)$/, '');
+  for (const name of readdirSync(app).sort())
+    if (/\.(?:js|css)$/.test(name))
+      put(`app/${name}`, join(app, name), { home: engine.homes[name] ?? name, folder: PARTS_FOLDER, name: plain(name) });
+  for (const file of engine.files)
+    put(`vendor/${file}`, join(vendorDir, file), { home: `engine:${plain(file)}`, folder: dirname(file), name: plain(file) });
+  const three = engine.threeFile;
+  put(`vendor/three/${three}`, join(vendorDir, 'three', three), { home: 'three', address: threeDir + three });
+  // The build names its entries as they are, and every other part by its content.
+  const page = ['app/main.js'];
+  const workers = [...files.keys()].filter(path => /^app\/[^/]+(?<!-[0-9a-f]{8})\.js$/.test(path) && !page.includes(path));
+  const placed = nameParts({ files, page, workers });
+  const missing = missingParts(placed.code, placed.words);
+  if (missing.length) throw new Error(`the site names files it does not have: ${missing.slice(0, 5).join('; ')}`);
+  return {
+    ...placed,
+    addressOf: file => placed.addresses.get(files.has(`app/${file}`) ? `app/${file}` : `vendor/${file}`),
+  };
+}
+
+const BUILD_TIME = /<time\b[^>]*>[^<]*<\/time>/; // when the page was built is no change of it
+const shortHash = text => createHash('sha256').update(text).digest('hex').slice(0, 10);
 
 // The day the world's sources last changed, or today where git cannot say.
 function lastChange(repoRoot) {
@@ -155,7 +188,6 @@ function lastChange(repoRoot) {
  *   links, canonical }`). One with a `canonical` names that page's address as its own, and is left out of the sitemap.
  * @param {Record<string, string>} config.landParts Map from land id to land builder entry path.
  * @param {(path: string) => string} config.landOfPath Maps a route path to its land id.
- * @param {(part: string) => string | null} [config.landPartForScene] Maps a scene-script part key to its land builder part key.
  * @param {string} config.crossingStorageKey `sessionStorage` key for cross-land navigation.
  * @param {string[]} config.cleanDirs Top-level route directories wiped before regenerating.
  * @param {object} config.homeJsonLd Additional JSON-LD properties merged onto the root WebSite/VideoGame schema object.
@@ -178,7 +210,7 @@ function lastChange(repoRoot) {
  * @param {string[]} [config.unlisted=[]] Top-level paths kept out of the sitemap and written `noindex, follow` (`isUnlisted`).
  * @param {string} [config.siteHeading=''] Class of the landing page's own `<h1>` in the built page, written as a `<p>` on
  *   every other page so each has one top-level heading (`demoteSiteHeading`).
- * @returns {{ pageCount: number, appDir: string, partCount: number, hash: string }}
+ * @returns {{ pageCount: number, partCount: number, hash: string }}
  */
 export function buildStaticSite({
   built,
@@ -189,7 +221,6 @@ export function buildStaticSite({
   pages,
   landParts,
   landOfPath,
-  landPartForScene = null,
   crossingStorageKey,
   cleanDirs = [],
   homeJsonLd = {},
@@ -212,56 +243,38 @@ export function buildStaticSite({
   const url = p => origin + base + (p ? p + '/' : '');
   let page = readFileSync(built, 'utf8');
   const app = join(dirname(resolve(built)), 'app');
-  const PARTS_LIST = 'parts.json';
-  const BUILD_ONLY = new Set([PARTS_LIST, 'roamwright.json']);
-  const parts = readdirSync(app)
-    .filter(f => !BUILD_ONLY.has(f))
-    .sort();
   if (!page.includes('"./app/main.js"') || !page.includes('"./app/app.css"')) {
     throw new Error(`${built} does not name ./app/main.js and ./app/app.css: is it the built page?`);
   }
-  const digest = createHash('sha1');
-  for (const part of parts) digest.update(part).update(readFileSync(join(app, part)));
-  const hash = digest.digest('hex').slice(0, 10);
-  const appDir = `app-${hash}/`;
-  page = page.replaceAll('"./app/', `"${base}${appDir}`);
-
   const threeDir = `three-r${revision}/`;
   const engine = JSON.parse(readFileSync(join(app, 'roamwright.json'), 'utf8'));
-  const library = `${base}${threeDir}${engine.threeFile}`;
-  const { preloads, landPreloads, firstFiles, laterParts, landScenes, partEngineFiles } = computePreloads({
-    imports: JSON.parse(readFileSync(join(app, PARTS_LIST), 'utf8')),
+  const { code, words, addressOf } = placeParts({ app, vendorDir, engine, threeDir });
+  page = page.replace(/"\.\/app\/([^"]+)"/g, (whole, file) => `"${base}${addressOf(file)}"`);
+  const library = `three/${engine.threeFile}`;
+  const { preloads, landPreloads, first, later } = computePreloads({
+    imports: JSON.parse(readFileSync(join(app, 'parts.json'), 'utf8')),
     engine,
-    base,
-    appDir,
     library,
+    base,
+    addressOf,
     landParts,
     crossingStorageKey,
-    landPartForScene,
   });
+  // Every content-named file and the page that asks for them: a build is another one when any of these is.
+  const hash = shortHash([...code.keys()].sort().join() + page.replace(BUILD_TIME, ''));
+  // Before anything that loads a module: a browser takes no map after that.
+  const importMap = `<script type="importmap">${JSON.stringify({ imports: Object.fromEntries(Object.entries(words).map(([word, file]) => [word, base + file])) })}</script>`;
 
   mkdirSync(outDir, { recursive: true });
   for (const f of readdirSync(outDir)) {
-    if (/^(?:app-[0-9a-f]+|three-r\d+)$/.test(f)) rmSync(join(outDir, f), { recursive: true, force: true });
+    if (/^(?:app-[0-9a-f]+|three-r\d+|roamwright|parts)$/.test(f)) rmSync(join(outDir, f), { recursive: true, force: true });
   }
   for (const d of cleanDirs) rmSync(join(outDir, d), { recursive: true, force: true });
-  cpSync(app, join(outDir, appDir), { recursive: true, filter: f => !BUILD_ONLY.has(basename(f)) && !f.endsWith('.js') });
-  for (const part of parts.filter(part => part.endsWith('.js'))) {
-    const code = readFileSync(join(app, part), 'utf8');
-    writeFileSync(
-      join(outDir, appDir, part),
-      code.replaceAll('"../vendor/three/', `"../${threeDir}`).replaceAll('"../vendor/roamwright/', '"../roamwright/'),
-    );
+  for (const [address, text] of code) {
+    mkdirSync(dirname(join(outDir, address)), { recursive: true });
+    writeFileSync(join(outDir, address), text);
   }
-  rmSync(join(outDir, threeDir), { recursive: true, force: true });
-  mkdirSync(join(outDir, threeDir));
-  for (const name of [engine.threeFile, 'LICENSE']) cpSync(join(vendorDir, 'three', name), join(outDir, threeDir, name));
-  rmSync(join(outDir, 'roamwright'), { recursive: true, force: true });
-  for (const file of engine.files) {
-    const target = join(outDir, file);
-    mkdirSync(dirname(target), { recursive: true });
-    writeFileSync(target, readFileSync(join(vendorDir, file), 'utf8').replaceAll('"../../three/', `"../../${threeDir}`));
-  }
+  cpSync(join(vendorDir, 'three/LICENSE'), join(outDir, threeDir, 'LICENSE'));
   cpSync(join(enginePackageDir, 'licenses'), join(outDir, 'licenses/roamwright'), { recursive: true });
   cpSync(join(enginePackageDir, 'LICENSE'), join(outDir, 'licenses/roamwright/LICENSE'));
 
@@ -364,17 +377,20 @@ export function buildStaticSite({
 
   const card = p => pageCard(p, { base, siteName });
 
-  writeFileSync(join(outDir, 'version.json'), JSON.stringify({ build: hash, three: threeDir + engine.threeFile }));
+  // The landing page holds all of its build, so that nothing waits for one more answer. The thousands of others stand still from one
+  // build to the next: they load the start script.
+  const START = 'start.js';
+  const { page: still, start } = liftBuild(page, { appFolder: `${base}${PARTS_FOLDER}/`, src: base + START, links: importMap + preloads });
+  const tellBuild = `window.worldBuild=${JSON.stringify(hash)};`;
+
+  writeFileSync(join(outDir, 'version.json'), JSON.stringify({ build: hash, three: addressOf(library) }));
   const worker = readFileSync(new URL('./service-worker.js', import.meta.url), 'utf8').replace('__SERVICE_WORKER__', () =>
     JSON.stringify({
       build: hash,
       base,
       cachePrefix: serviceWorker.cachePrefix ?? `roamwright:${base}`,
-      first: firstFiles,
-      parts: laterParts,
-      scenes: landScenes,
-      partEngineFiles,
-      vendor: [library, ...engine.files.map(file => base + file)],
+      shell: shortHash(still),
+      ...shortFileList({ files: [...code.keys()], first, later }),
     }),
   );
   writeFileSync(join(outDir, 'sw.js'), bundleScript(esbuild, worker));
@@ -384,19 +400,18 @@ export function buildStaticSite({
     : '';
   const upToDate = `fetch(${JSON.stringify(base + 'version.json')},{cache:"no-store"}).then(r=>r.json()).then(v=>{if(v.build!==${JSON.stringify(hash)}&&!location.search.includes("b="+v.build)){const q=new URLSearchParams(location.search);q.set("b",v.build);location.replace(location.pathname+"?"+q)}}).catch(()=>{})`;
 
-  // The landing page holds all of its build, so that nothing waits for one more answer. The thousands of others stand still from one
-  // build to the next: they load the start script.
-  const START = 'start.js';
-  const { page: still, start } = liftBuild(page, { appFolder: appDir, src: base + START, links: preloads });
   writeFileSync(
     join(outDir, START),
-    bundleScript(esbuild, [upToDate, start, landPreloads('document.currentScript.dataset.land')].join('\n')),
+    bundleScript(esbuild, [tellBuild, upToDate, start, landPreloads('document.currentScript.dataset.land')].join('\n')),
   );
   const landing = page.replace('</head>', () => `${preloads}<script>${landPreloads(JSON.stringify(landOfPath('')))}</script></head>`);
   const inlineCache = new Map();
   for (const entry of pages) {
     let html = (entry.path ? landOfPage(still, landOfPath(entry.path)) : landing)
-      .replace(/<title>[^<]*<\/title>/, () => head(entry) + (entry.path ? '' : `<script>${upToDate}</script>`) + countVisits)
+      .replace(
+        /<title>[^<]*<\/title>/,
+        () => head(entry) + (entry.path ? '' : `<script>${tellBuild}${upToDate}</script>${importMap}`) + countVisits,
+      )
       .replace(PAGE_CARD_PLACE, () => card(entry));
     if (entry.path) html = demoteSiteHeading(html, siteHeading);
     const dir = join(outDir, entry.path);
@@ -422,5 +437,5 @@ export function buildStaticSite({
       inlineCache,
     ),
   );
-  return { pageCount: pages.length, appDir, partCount: parts.length, hash };
+  return { pageCount: pages.length, partCount: code.size, hash };
 }
