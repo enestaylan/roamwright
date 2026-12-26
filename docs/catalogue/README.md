@@ -431,7 +431,6 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [an ape that beckons, roars, climbs and shows what it holds](part.md#an-ape-that-beckons-roars-climbs-and-shows-what-it-holds): `createPrimateActing`
 - [an aqueduct from a pump house, a walk on arches between two buildings](part.md#an-aqueduct-from-a-pump-house-a-walk-on-arches-between-two-buildings): `arcadeWay`
 - [an arm, with a hand on it](part.md#an-arm-with-a-hand-on-it): `arm`
-- [an army's camp with its lines of tents, its cookfires and its rampart, in props of my own](part.md#an-armys-camp-with-its-lines-of-tents-its-cookfires-and-its-rampart-in-props-of-my-own): `createCampLines`
 - [an engine of war of my own](part.md#an-engine-of-war-of-my-own): `mangonelFrame`
 - [an eye that opens in a dark room and closes in the sun](part.md#an-eye-that-opens-in-a-dark-room-and-closes-in-the-sun): `createEyeAdaptation`
 - [an eye, in a face or by itself](part.md#an-eye-in-a-face-or-by-itself): `eye`
@@ -784,6 +783,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [a wood](place.md#a-wood): `scatterTrees`
 - [a wood of many trees, in few draws, each tree lighter as it is farther](place.md#a-wood-of-many-trees-in-few-draws-each-tree-lighter-as-it-is-farther): `createPackedWood`
 - [an army or a herd of great beasts, hundreds of them](place.md#an-army-or-a-herd-of-great-beasts-hundreds-of-them): `createStrideHerd`
+- [an army's camp with its lines of tents, its cookfires and its rampart, in props of my own](place.md#an-armys-camp-with-its-lines-of-tents-its-cookfires-and-its-rampart-in-props-of-my-own): `createCampLines`
 - [beasts grazing in pens and about a village](place.md#beasts-grazing-in-pens-and-about-a-village): `pastureHerds`
 - [birds over a harbour or a field](place.md#birds-over-a-harbour-or-a-field): `createBirdFlock`
 - [boats that put out from their berths, sail a lake or a bay, and come home](place.md#boats-that-put-out-from-their-berths-sail-a-lake-or-a-bay-and-come-home): `openWaterCourse`

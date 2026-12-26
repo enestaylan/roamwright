@@ -5,7 +5,7 @@
  * ```js
  * import { MeshBasicMaterial, Scene } from 'three';
  * import { createNoise } from 'roamwright/math/numbers/noise.js';
- * import { createWaterOverhead } from 'roamwright/rendering/water/water-overhead.js';
+ * import { createWaterOverhead } from 'roamwright/rendering/effects/water-overhead.js';
  *
  * const { fbm } = createNoise(7),
  *   material = new MeshBasicMaterial({ vertexColors: true });
@@ -21,7 +21,10 @@ import { Group } from 'three';
 import { GB } from '../../geometry/builder/builder.js';
 import { sampleSurface } from '../../geometry/shapes/sampled-surface.js';
 import { sstep } from '../../math/numbers/scalar.js';
-import { createSpecks } from '../effects/blown-specks.js';
+import { createSpecks } from './blown-specks.js';
+
+/** The silt that drifts by, as `createSpecks` takes it. */
+const SILT = { box: [50, 13, 122], count: 3600, low: 2, size: 0.017, color: 0xb6b997, opacity: 0.42 };
 
 /**
  * @param {object} options
@@ -70,8 +73,7 @@ export function createWaterOverhead({
     { blend: true, flip: true },
   );
   surface.mesh(material, group, false);
-  const drift =
-    silt && createSpecks({ box: [50, 13, 122], count: 3600, low: 2, size: 0.017, color: 0xb6b997, opacity: 0.42, seed: seed + 1, ...silt });
+  const drift = silt && createSpecks({ ...SILT, seed: seed + 1, ...silt });
   if (drift) group.add(drift);
   parent.add(group);
   return {

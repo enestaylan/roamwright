@@ -797,6 +797,17 @@ const herdOf800 = herd.make(new THREE.Group(), 800); // rendering/animals/frame-
 
 **Gives back:** `ready` bakes it, once, a step at a time, with `breathe` between them; `make` then puts `count` of them into a group and gives what moves each.
 
+## An army's camp with its lines of tents, its cookfires and its rampart, in props of my own
+
+`createCampLines` of `rendering/props/camp-lines.js`. An army's camp in a world's own props: its tents in a few looks, its cookfires, some of them brighter and seen from farther off, its woodpiles and gate fires, and the bank with its posts and stakes round a fortified one. Laid out by `buildArmyCamp` and put into the parts of a camp (`createCampPart`).
+
+```js
+import { createCampLines } from 'roamwright/rendering/props/camp-lines.js';
+
+const lines = createCampLines({ cookfire, woodpile, earth: rock, timber: wood, stakes: stakeInstances });
+const folk = lines.layCamp({ at, open }, { part, looks: 4, farFire: 900, farEvery: 6, tent, rows: 5 });
+```
+
 ## Beasts grazing in pens and about a village
 
 `pastureHerds` of `motion/herds/pasture-herds.js`. The herds of the pastures about a place, gathered into one crowd for each kind of beast: a herd inside a round pen's rails, one spread in a wide ring about something, or beasts loose each at a spot of its own. Every beast is a crowd member at graze (motion/herds/herd-graze.js, motion/herds/pen-flocks.js), for a crowd registry to draw. Arithmetic only, worker-safe.

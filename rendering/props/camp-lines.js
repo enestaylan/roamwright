@@ -9,7 +9,7 @@
  * const folk = lines.layCamp({ at, open }, { part, looks: 4, farFire: 900, farEvery: 6, tent, rows: 5 });
  * ```
  *
- * @level part
+ * @level place
  * @need an army's camp with its lines of tents, its cookfires and its rampart, in props of my own
  * @module
  */

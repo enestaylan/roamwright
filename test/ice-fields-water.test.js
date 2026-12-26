@@ -1,12 +1,12 @@
 // The piled-up ice of a glacier's back (geometry/land/pressure-ridges.js), the colours of far fields (geometry/land/field-patchwork.js) and deep water seen
-// from its bed (rendering/water/water-overhead.js).
+// from its bed (rendering/effects/water-overhead.js).
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Group, MeshBasicMaterial } from 'three';
 import { GB } from '../geometry/builder/builder.js';
 import { fieldPatchwork } from '../geometry/land/field-patchwork.js';
 import { layPressureRidges } from '../geometry/land/pressure-ridges.js';
-import { createWaterOverhead } from '../rendering/water/water-overhead.js';
+import { createWaterOverhead } from '../rendering/effects/water-overhead.js';
 
 test('the plates of a glacier leave a lane free, and the first ridge lies where it is told', () => {
   const ice = new GB(),

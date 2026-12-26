@@ -4530,17 +4530,6 @@ assemble(into, { arm: { part: arm, bend: 0.6 }, hand: { part: hand, on: 'arm.wri
 
 **Shown by:** [scenes-bench.js](../../examples/scenes-bench.js).
 
-## An army's camp with its lines of tents, its cookfires and its rampart, in props of my own
-
-`createCampLines` of `rendering/props/camp-lines.js`. An army's camp in a world's own props: its tents in a few looks, its cookfires, some of them brighter and seen from farther off, its woodpiles and gate fires, and the bank with its posts and stakes round a fortified one. Laid out by `buildArmyCamp` and put into the parts of a camp (`createCampPart`).
-
-```js
-import { createCampLines } from 'roamwright/rendering/props/camp-lines.js';
-
-const lines = createCampLines({ cookfire, woodpile, earth: rock, timber: wood, stakes: stakeInstances });
-const folk = lines.layCamp({ at, open }, { part, looks: 4, farFire: 900, farEvery: 6, tent, rows: 5 });
-```
-
 ## An engine of war of my own
 
 `mangonelFrame` of `geometry/machines/siege-parts.js`. What the engines of a siege are made of: the frames of a trebuchet and a mangonel, the arm, the sling and the shot they throw, a great bow's stand, stock and arms, a tower that is rolled to a wall, a ram's house and its log. All face +z, where they throw and strike. Worker-safe.
@@ -7450,12 +7439,12 @@ const barrier = { boom: tips({ to: 1.2 }) }; // the `moves` of a kind: up as its
 
 ## To stand on the bed of a river or a lake, with the water's surface overhead and silt in it
 
-`createWaterOverhead` of `rendering/water/water-overhead.js`. Deep water seen from its bed: the ripples of the surface far overhead, lit only where the light falls almost straight down, their edges bent down into the bed so that no long view ends in the open, and the silt that drifts by with the current. For a scene on the floor of a river, a lake or a sea.
+`createWaterOverhead` of `rendering/effects/water-overhead.js`. Deep water seen from its bed: the ripples of the surface far overhead, lit only where the light falls almost straight down, their edges bent down into the bed so that no long view ends in the open, and the silt that drifts by with the current. For a scene on the floor of a river, a lake or a sea.
 
 ```js
 import { MeshBasicMaterial, Scene } from 'three';
 import { createNoise } from 'roamwright/math/numbers/noise.js';
-import { createWaterOverhead } from 'roamwright/rendering/water/water-overhead.js';
+import { createWaterOverhead } from 'roamwright/rendering/effects/water-overhead.js';
 
 const { fbm } = createNoise(7),
   material = new MeshBasicMaterial({ vertexColors: true });

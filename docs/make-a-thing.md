@@ -112,7 +112,7 @@ A door that is slammed, pages that fly out of a book, the moon on a floor, an ow
 | What falls, hops, leans, grows or sways as the seconds go by    | `createTimedPose`                             | `motion/machines/timed-pose.js`       |
 | The heaved ridges at the edge of an ice field                   | `layPressureRidges`                           | `geometry/land/pressure-ridges.js`    |
 | Far fields told as colours of the ground                        | `fieldPatchwork`                              | `geometry/land/field-patchwork.js`    |
-| Deep water seen from its bed                                    | `createWaterOverhead`                         | `rendering/water/water-overhead.js`   |
+| Deep water seen from its bed                                    | `createWaterOverhead`                         | `rendering/effects/water-overhead.js` |
 | An army's camp, its lines, fires and rampart, in my own props   | `createCampLines`                             | `rendering/props/camp-lines.js`       |
 | Walls in the way only while a camp or a barricade stands        | `createPassingSolids`                         | `motion/solids/passing-solids.js`     |
 | Tongs, a staff or a rope between two moving things              | `layBetween`                                  | `motion/machines/held-between.js`     |
