@@ -353,3 +353,24 @@ test('a worn worker is let go when it rests, a fresh one starts, and what every 
   await last;
   assert.equal(pool.poolSize(), 0);
 });
+
+test('successors fetch their scripts beside the workers of a stage, are given nothing, and take over at its end', async t => {
+  let started = 0;
+  const fetched = [];
+  const pool = createPool({
+    maxWorkers: 2,
+    createWorker: () => {
+      const id = ++started;
+      return endpoint(t, { id: () => id }, { city: async () => (fetched.push(id), { jobs: { city: () => id } }) });
+    },
+  });
+  const rows = [pool.run('id'), pool.run('id')];
+  pool.successors(['city']);
+  assert.equal(pool.poolSize(), 4, 'they come on top of the most it may have');
+  assert.deepEqual(await Promise.all([...rows, pool.run('id'), pool.run('id')]), [1, 2, 1, 2], 'the stage goes on with its own');
+  pool.renew();
+  assert.equal(pool.poolSize(), 2);
+  assert.deepEqual(await Promise.all([pool.run('city'), pool.run('city')]), [3, 4]);
+  assert.deepEqual(fetched, [3, 4], 'each script once, before it was asked for');
+  assert.equal(started, 4);
+});
