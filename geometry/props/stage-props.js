@@ -46,6 +46,7 @@ export function hingedLeaves({ leaf, apart, up = 0 }) {
  * @param {object} options
  * @param {() => THREE.Material} options.material What a solid prop is drawn with, asked for when the prop is built (a page's
  * materials may not be made yet when its modules load).
+ * @param {number} [options.clear] How much of the light clear glass stops, 0 to 1. Without it glass is drawn as the rest is.
  * @param {(again: () => void) => void} [options.onEnd] Told of each prop that changes, with what starts it over: call `again`
  * when a scene ends, so that the next one finds the prop as new. Without it a prop runs on.
  * @param {boolean} [options.shadow=true] Whether solid props cast a shadow.
@@ -59,20 +60,28 @@ export function hingedLeaves({ leaf, apart, up = 0 }) {
  *
  * `shed(name, light)`: a maker of a light with no body.
  */
-export function createStageProps({ material, onEnd = () => {}, shadow = true, atOnce = true }) {
+export function createStageProps({ material, clear, onEnd = () => {}, shadow = true, atOnce = true }) {
   /**
    * A prop drawn in one piece.
    * @param {string} name What it is, for whoever inspects the scene.
-   * @param {(builder: GB) => void} build Adds its shapes, in metres about the place it is held or stands.
+   * @param {(builder: GB, stuffs: { wood: GB, cloth: GB, clear: GB }) => void} build Adds its shapes, in metres about the place it is held or stands. Give `stuffs`
+   *   to the makers of things where a part of one is of clear glass.
    * @param {object} [meta] What goes into its `userData`, such as `grip`, the radius a hand closes on.
    * @returns {() => THREE.Group} Makes one.
    */
   function solid(name, build, meta) {
     return () => {
       const builder = new GB(),
+        glass = clear ? new GB() : builder,
         group = new THREE.Group();
-      build(builder);
+      build(builder, { wood: builder, cloth: builder, clear: glass });
       builder.mesh(material(), group, shadow);
+      if (clear && glass.count)
+        glass.mesh(
+          new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: clear, depthWrite: false }),
+          group,
+          false,
+        );
       group.name = name;
       Object.assign(group.userData, meta);
       return group;
