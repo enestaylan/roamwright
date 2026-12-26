@@ -32,6 +32,16 @@ const BAR_STAND_IN = 0.08;
 // folds lighter than the wood program draws the same colour (at 200 m by day a curtain's luma ~25 near, ~18 for its stand-in at
 // 1), so the stand-in is lifted to read as the near cloth from the middle distance.
 const SHELL_CLOTH = 1.35;
+// A half-round shape drawn up to a lancet: each side the arc about the foot of the other, as wide as before.
+function lancetOf(round) {
+  const drawn = round.clone(),
+    { position } = drawn.attributes;
+  for (let i = 0; i < position.count; i++) {
+    const out = Math.hypot(position.getX(i), position.getY(i));
+    if (out > 1e-6) position.setY(i, 2 * out * Math.sqrt(Math.max(0, 1 - (Math.abs(position.getX(i) / out / 2) + 0.5) ** 2)));
+  }
+  return drawn;
+}
 // The arch's glass: a half disc of radius 0.5 on its diameter, facing +z.
 const ARCH_GLASS = new THREE.CircleGeometry(0.5, ARCH_SEGMENTS, 0, Math.PI);
 // The arch's ring (a frame's head, or a stone arch): half an annulus of outer radius 0.5 on its springing line, z from -0.5 to
@@ -63,6 +73,12 @@ const ARCH_RING = (() => {
   g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
   return g;
 })();
+// The heads a window may have, by what `arched` says: how high each is beside the window's breadth, its glass and its ring.
+const HEADS = {
+  round: { rise: 0.5, glass: ARCH_GLASS, ring: ARCH_RING },
+  pointed: { rise: Math.sqrt(0.75), glass: lancetOf(ARCH_GLASS), ring: lancetOf(ARCH_RING) },
+};
+
 // The roll each of a window's choices takes when it has its own (kitWindow's o.pick), by the place-hash index it otherwise uses.
 const PICK_SALT = {
   1: SALT.curtain,
@@ -81,7 +97,7 @@ const PICK_SALT = {
  * @param {import('three').Matrix4} o.kitFrame - The kit's frame (`createKitFrame`).
  * @param {object} o.palette - The house palette (`HOUSE_PALETTE`'s keys).
  * @returns {object} `kitWindow(kit, put, u, y, w, h, o)`, a window in a wall (its glass, curtains or a shutter behind it, frame,
- * sill, stain, lintel, shutters, a flower box; with `o.arched`, a half-round head within its h, if h leaves light under
+ * sill, stain, lintel, shutters, a flower box; with `o.arched`, a half-round head (or, at 'pointed', a lancet's) within its h, if h leaves light under
  * it); `kitDoor(kit, house, put, u, o)`, a door with panels, frame, steps and now and then a canopy; `kitBarrel(kit, put, u, out, scale, random)`; `kitShop(kit, house, put, u, w)`, a shop front with its awning;
  * `takeLitWindows(from)`, the lit windows low enough to light the street noted since the last call (each [x, z, facing x,
  * facing z, width]); `litWindowCount()`; `addLitWindows(windows, at)`, notes windows built elsewhere (a worker).
@@ -206,8 +222,9 @@ export function createHouseKitOpenings({ U: shapes, kitFrame, palette }) {
   function kitWindow(kit, put, u, y, width, openingHeight, options) {
     const frameWidth = 0.09,
       frameColour = options.frame,
-      archRadius = options.arched && openingHeight - width / 2 >= ARCH_MIN_LIGHT ? width / 2 : 0, // the arch's radius, 0 for a square head
-      lightsHeight = openingHeight - archRadius; // the square-headed lights' height, under the arch's springing
+      head = HEADS[options.arched === true ? 'round' : options.arched],
+      archRise = head && openingHeight - width * head.rise >= ARCH_MIN_LIGHT ? width * head.rise : 0, // 0 for a square head
+      lightsHeight = openingHeight - archRise; // the square-headed lights' height, under the arch's springing
     const s = u * 0.731 + y * 0.317 + (put.halfWidth || 0) * 0.113 + (put.face || 0) * 0.21,
       // a window of a house's body takes its choices from its own rolls (options.pick, window-dress.js), which its far version paints
       // too; any other from where it is
@@ -230,7 +247,7 @@ export function createHouseKitOpenings({ U: shapes, kitFrame, palette }) {
       glassU = u - (inner * width) / 4,
       glassHeight = curtained ? lightsHeight * (1 - VALANCE) : lightsHeight;
     put(kit.glass, shapes.quad, lit || BLACK, glassU, y, 0.035, glassWidth, glassHeight, 1);
-    if (archRadius) put(kit.glass, ARCH_GLASS, lit || BLACK, u, y + lightsHeight, 0.035, width, width, 1);
+    if (archRise) put(kit.glass, head.glass, lit || BLACK, u, y + lightsHeight, 0.035, width, width, 1);
     if (curtained) {
       drawnCurtains({ chance, curtainWidth, put, kit, u, width, y, lightsHeight, glassHeight, glassWidth });
     } else if (inner) {
@@ -254,10 +271,10 @@ export function createHouseKitOpenings({ U: shapes, kitFrame, palette }) {
     } else {
       windowFrame({ put, kit, frameColour, u, width, frameWidth, y, lightsHeight });
     }
-    if (archRadius)
+    if (archRise)
       put(
         kit.trim,
-        ARCH_RING,
+        head.ring,
         frameColour,
         u,
         y + lightsHeight,
@@ -275,8 +292,8 @@ export function createHouseKitOpenings({ U: shapes, kitFrame, palette }) {
         height: Math.min(0.5 + lightsHeight * 0.45, options.drop ?? 0.62),
         seed: u * 0.731 + y * 0.317 + put.halfWidth * 0.113 + put.face * 0.21,
       });
-    if (options.lintel && archRadius)
-      put(kit.stone, ARCH_RING, options.lintel, u, y + lightsHeight, 0.05, width + 0.62, width + 0.62, 0.1); // a stone arch
+    if (options.lintel && archRise)
+      put(kit.stone, head.ring, options.lintel, u, y + lightsHeight, 0.05, width + 0.62, width + 0.62, 0.1); // a stone arch
     else if (options.lintel) put(kit.stone, shapes.boxF, options.lintel, u, y + lightsHeight + frameWidth, 0.05, width + 0.44, 0.2, 0.1);
     if (options.shut) {
       // shutters belong to a block's shell (wood), not its small parts: a house keeps them in the middle distance as near and far
