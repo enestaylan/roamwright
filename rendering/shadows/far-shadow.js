@@ -1,6 +1,13 @@
 /**
  * A second, wider shadow map for the sun: hills, towns and woods far off throw shadows too, and the near map can stay sharp round the
  * visitor.
+ *
+ * ```js
+ * const far = createFarShadow({ scene, camera, direction, ground: () => 0, config: { half: 900, depth: 3000 }, mapSize: 1024 });
+ * ```
+ *
+ * @level world
+ * @need shadows of hills and woods a kilometre off
  * @module
  */
 

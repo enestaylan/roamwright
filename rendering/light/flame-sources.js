@@ -1,6 +1,15 @@
 /**
  * What gives light by burning: candles, lamps, torches, hearths and fires, each with its colour, strength and flicker, for the few
  * real lights a scene can afford.
+ *
+ * ```js
+ * const { sourceOf, flicker } = createFlameSources(),
+ *   hearth = sourceOf(createFireSite({ x: 0, y: 0.4, z: 0, size: 0.6 }), 'fire', 0.5);
+ * flicker(hearth, 3.2); // how bright it is just then
+ * ```
+ *
+ * @level part
+ * @need a candle, a lantern, a torch or a hearth that gives light
  * @module
  */
 

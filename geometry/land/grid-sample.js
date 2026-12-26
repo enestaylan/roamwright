@@ -6,6 +6,15 @@
  * A grid's frame is `{ x0, z0, spacing, stride, rows }`: the world coordinates of its first point, the metres between
  * points, the points to a row (along X) and the number of rows (along Z). Point (i, j) is at index `j * stride + i`.
  * A cell is split along the diagonal from its corner along X to its corner along Z, as `terrainChunks` draws it.
+ *
+ * ```js
+ * const grid = { x0: 0, z0: 0, spacing: 10, stride: 3, rows: 3 },
+ *   heights = new Float32Array([0, 0, 0, 0, 5, 0, 0, 0, 0]);
+ * gridTriangleHeight(grid, heights, 12, 12); // as the mesh is drawn there
+ * ```
+ *
+ * @level matter
+ * @need how high the ground stands between the points it was baked at
  * @module
  */
 

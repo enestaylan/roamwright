@@ -4,3 +4,4 @@ export { createShadowCasterCulling } from './shadow-caster-bounds.js';
 export { ContactShadows, createFootShadows } from './contact-shadows.js';
 export { DEFAULT_SHADOW_STILLNESS, createDayShadowController } from './shadow-alignment.js';
 export { withShadowRead } from './shadow-filter.js';
+export { createShadowMiddle } from './shadow-middle.js';

@@ -4,6 +4,13 @@
  * through its own draw range: the card holds the vertices and the triangles once, as before the split.
  *
  * The tiles share their buffers, so they are made, drawn and let go of together: disposing one disposes the buffers of all.
+ *
+ * ```js
+ * const plain = tiledMesh(new THREE.PlaneGeometry(900, 900, 200, 200), new THREE.MeshStandardMaterial());
+ * ```
+ *
+ * @level part
+ * @need one wide still mesh of which only what is in view is drawn
  * @module
  */
 

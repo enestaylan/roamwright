@@ -1,6 +1,13 @@
 /**
  * Hands buffers to the graphics card a part at a time, so that a large mesh that has just been built does not hold the frame that
  * first draws it.
+ *
+ * ```js
+ * const handOver = createHandOver({ painted: () => new Promise(requestAnimationFrame), frameShare: () => 2e6 });
+ * ```
+ *
+ * @level part
+ * @need a large mesh sent to the graphics card over several frames
  * @module
  */
 

@@ -1,5 +1,13 @@
 /**
  * The pixels of the plant textures (rendering/materials/plant-textures.js) as work for a worker. Worker-safe: plain arithmetic.
+ *
+ * ```js
+ * const jobs = { 'plant texture': plantPixels }; // for `attachWorker`, asked for by `paintPlantTexturesBy`
+ * plantPixels(0); // the pixels of the first bark
+ * ```
+ *
+ * @level matter
+ * @need leaves and bark painted on a worker
  * @module
  */
 

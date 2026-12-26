@@ -3,6 +3,13 @@
  * height toward the hills, as a prairie or a farmed plain lifts to a range's foothills. Held level where the caller asks
  * (under towns, fords and farmsteads), and zero on average, so a land's sea level, shore and settlements stay where they are.
  * Pure arithmetic over a noise function the land passes in: worker-safe, free of Three.js.
+ *
+ * ```js
+ * const swell = createLandSwells({ noise: createNoise(7).fbm, swells: true });
+ * ```
+ *
+ * @level matter
+ * @need a plain that rolls, and is level under its towns
  * @module
  */
 
@@ -38,5 +45,34 @@ export function createLandSwells({ noise, swells = {} }) {
     const amplitude = height * (1 + (rise - 1) * grown) * sstep(0, from, inland);
     const wave = 2 * (noise(x * scale, z * scale, octaves, seed) - 0.5);
     return wave * amplitude * (1 - clamp(held, 0, 1));
+  };
+}
+
+/**
+ * A land's swells held level about the places people built: metres about each kind of place kept wholly level, and past them the
+ * swells coming back. So a yard, a ford's approach or a hamlet never stands on a slope the swells made.
+ * @param {object} options
+ * @param {(x: number, z: number, octaves: number, seed: number) => number} options.noise - As {@link createLandSwells} takes it.
+ * @param {Partial<typeof SWELL_DEFAULTS> | null} options.swells - The land's swells; a land that names none has none.
+ * @param {[{ x: number, z: number }[] | undefined, number][]} options.holds - The kinds of places, each its places and the metres about them kept level.
+ * @param {number} [options.fade=160] - Metres past those over which the swells return.
+ * @returns {((x: number, z: number, inland: number, held?: number) => number) | null} As {@link createLandSwells} returns it, `held` what else keeps
+ * the place level; null without swells.
+ */
+export function createHeldSwells({ noise, swells, holds, fade = 160 }) {
+  if (!swells) return null;
+  const swellAt = createLandSwells({ noise, swells }),
+    places = holds.flatMap(([list = [], metres]) => list.map(({ x, z }) => [x, z, metres])),
+    reach = Math.max(0, ...holds.map(([, metres]) => metres)) + fade;
+  return function heldSwellAt(x, z, inland, held = 0) {
+    let most = held;
+    for (let i = 0; i < places.length && most < 1; i++) {
+      const [atX, atZ, metres] = places[i],
+        dx = x - atX,
+        dz = z - atZ;
+      if (Math.abs(dx) > reach || Math.abs(dz) > reach) continue;
+      most = Math.max(most, sstep(metres + fade, metres, Math.hypot(dx, dz)));
+    }
+    return swellAt(x, z, inland, most);
   };
 }

@@ -27,7 +27,7 @@ test('it stands in the room, turned, and a walker and the light are kept off', (
   const room = startRoom('cell', { x: 500, z: -20 });
   raiseInRoom(
     room,
-    [{ kind: 'testScreen', x: 1, z: -2, y: 0.5, yaw: Math.PI / 2, shades: [[0, 0, 0, 3, 2.4, 0.2]], stops: [[0, 1, 0.5, 0.1]] }],
+    [{ kind: 'testScreen', x: 1, z: -2, y: 0.5, turn: Math.PI / 2, shades: [[0, 0, 0, 3, 2.4, 0.2]], stops: [[0, 1, 0.5, 0.1]] }],
     houses,
   );
   assert.deepEqual(boundsOf(room.B.wood), [500.9, 0.5, -23.5, 501.1, 2.9, -20.5]);

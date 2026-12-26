@@ -6,6 +6,13 @@
  * bends any ground by it: a place whose ground is a formula, with a shore that would run dead straight for as far as it is
  * asked, is asked a little to one side of where one stands, and its shore, its beach and the colours along it wander together.
  * {@link createHeldWander} wears any drawn rim the same way, a scarp's or a terrace's, but near what must keep its ground.
+ *
+ * ```js
+ * const wander = createCoastWander({ noise: createNoise(7), hard: 0.6 });
+ * ```
+ *
+ * @level part
+ * @need a drawn shore that strays into headlands, bays and coves
  * @module
  */
 

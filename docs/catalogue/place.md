@@ -128,6 +128,33 @@ const look = herdSkins.herdLook('grazer'); // any kind of creature, by its name:
 
 **Shown by:** [small-world-life.js](../../examples/small-world-life.js).
 
+## A land of a million points baked in seconds, with its wear, its horizon and its woods each on a core of its own
+
+`bakeLandInOrder` of `runtime/workers/land-shaping.js`. The order a land's ground is baked in, so that every core has work from the first row to the last: its rows and those of its further sheet on all workers, then the wear of its hills on one while the others let their rows go, then the horizon's angles on one and its open country on another while the page works out the normals. Each stage is a job of a pool's worker, or done here where there is no pool or the job is refused (`land-bake.js`); the land says what each of them is.
+
+```js
+import { bakeLandInOrder } from 'roamwright/runtime/workers/land-shaping.js';
+
+const heights = new Float32Array(64 * 64),
+  onPage = { rowsOnPool: async () => false, rowsOnPage: async (rows, bake) => bake(0, rows), stage: async (job, input, here) => here() };
+await bakeLandInOrder(onPage, {
+  rows: [{ job: 'rows', input: {}, rows: 64, grids: [heights], bake: (from, to) => heights.fill(12, from * 64, to * 64) }],
+  wear: { job: 'wear', input: { heights }, here: () => heights, into: heights },
+});
+```
+
+**Gives back:** Once every grid is whole and the workers have let go.
+
+## A land's ground from two or three functions of your own
+
+`createLand` of `geometry/land/land.js`. A land's baked ground from a world's shape functions: one main sheet that every builder, walker and map of the land reads (`land-sheet.js`), and any coarser sheets that carry the ground on past its edge, which are only drawn. The world says what a point of ground is (`point`: its height and whatever channels it names, a colour, a cover, a water depth), what must be worked out once before the first row (`prepare`), what a slope does to a point's channels once the heights are finished (`slope`), and how its horizon angles are traced (`horizon`); this module owns everything else of the sheets' life: laying them out, baking their rows (on a pool's workers, `runtime/workers/land-bake.js`, or on the page: the same arithmetic), finishing their normals and horizon angles, the fixed order their arrays are kept and handed over in, and letting go.
+
+```js
+import { createLand } from 'roamwright/geometry/land/land.js';
+
+const land = createLand({ point: (sheet, k, x, z) => (sheet.heights[k] = 10 + 6 * Math.sin(x / 120) * Math.cos(z / 90)) });
+```
+
 ## A net of streets, with its crossings and building plots
 
 `planStreets` of `geometry/towns/street-plan.js`. Works out a street plan from its lines: where they meet, how far each street's own strip reaches before the junction begins, the rounded corners between two streets, and the blocks of building ground the streets enclose. Lines may cross at any angle, meet end to side, bend and end. Nothing is drawn here: `street-build.js` lays the streets and `city-lots.js` divides the blocks. Worker-safe.
@@ -174,21 +201,6 @@ place.faults; // what in the map cannot be so, each in words
 ```
 
 **Gives back:** The place, its ground baked. **Shown by:** [from-map.js](../../examples/from-map.js).
-
-## A river along a line
-
-`streamGeometry` of `geometry/land/stream.js`. Build river ribbons from a centreline, a water level and a sampled bed.
-
-```js
-import { streamGeometry } from 'roamwright/geometry/land/stream.js';
-
-const channel = [[0, 0], [1, 8], [3, 16]];
-const water = streamGeometry(channel, 4, t => 3 - t, [2.4, 1.8, 1.2]);
-// Pass water to a mesh using the stream material, then dispose it on removal.
-water.dispose();
-```
-
-**Gives back:** An owned BufferGeometry with position, flow, current and bank attributes for the stream material.
 
 ## A room furnished by its use, in a style of my own
 
@@ -306,7 +318,7 @@ const [falls] = addFalls(new THREE.Group(), { rivers: [{ points, levels, width: 
 console.log(falls.length); // 1
 ```
 
-**Gives back:** Puts the falls of rivers that are seen together into `parent`, one mesh of each kind for them all, and returns the reaches where each river falls, for its ribbon to give way there: `rivers` as `createWaterfalls` takes them, `ground` the rock's height at a place, `clock` the uniform with the water's time, and `shape` changes to the shape of the falls.
+**Gives back:** Puts the falls of rivers that are seen together into `parent`, one mesh of each kind for them all, and returns the reaches where each river falls, for its ribbon to give way there: `rivers` as `createWaterfalls` takes them (a river may give its water's `surface` at a share of its line, 0 to 1, in place of `levels`, and need give no `seed`), `ground` the rock's height at a place, `clock` the uniform with the water's time, and `shape` changes to the shape of the falls.
 
 ## A whole quarter of a town of today
 
@@ -513,6 +525,36 @@ scene.add(land);
 
 **Gives back:** The ground, with vertex colours and `receiveShadow` set; sample it with `heightfieldSampler`. **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [scenes.js](../../examples/scenes.js).
 
+## Ground many kilometres wide, fine underfoot and coarse far off
+
+`terrainChunks` of `geometry/land/terrain-chunks.js`. Render a heightfield in chunks and change each chunk’s mesh resolution as the camera moves.
+
+```js
+import * as THREE from 'three';
+import { terrainChunks } from 'roamwright/geometry/land/terrain-chunks.js';
+
+const update = terrainChunks(scene, land, material, { camera, createBatch: with_ => new THREE.BatchedMesh(64, 1e6, 2e6, with_) });
+// each frame
+update();
+```
+
+## How far any place lies from a town's wall or a lake's shore
+
+`polyField` of `geometry/ground/outline-grid.js`. How far any place is from a closed outline on the ground (a city's wall, a lake's shore), worked out once on a grid and then read.
+
+```js
+import { polyField } from 'roamwright/geometry/ground/outline-grid.js';
+
+const wall = [
+    [-200, -150],
+    [220, -160],
+    [240, 170],
+    [-190, 180],
+  ],
+  fromWall = polyField(wall, 10, 60); // read sixty metres round it and more
+fromWall(0, 0); // metres, less than nought inside
+```
+
 ## How far any point lies from the shore
 
 `createShoreGrid` of `geometry/ground/shore-grid.js`. Measure signed distance to a land outline directly or bake distances for repeated shoreline queries.
@@ -563,6 +605,23 @@ troop.shift({ x: 0, z: 0 }, 0, camera.position); // each frame
 ```
 
 **Gives back:** What is drawn of them, and what sets each in its place and lets it live. On a moving deck the eye and the spots share the hull's frame.
+
+## Mountains and hills worn by rain and weather, with the roads and places on them left as built
+
+`weatherLand` of `geometry/land/weathered-land.js`. What weather makes of a land's finished heights, all of it in one call: its mountains' flanks cut by their own water (`carved-flanks.js`), the rain's gullies and what it lays down at their feet (`erosion.js`), and the tops rounded (`worn-tops.js`). What people built is left: no mountain is cut near a kept place or a road, and the rain's wear is taken off the roads again.
+
+```js
+import { weatherLand } from 'roamwright/geometry/land/weathered-land.js';
+import { createHash, mulberry32 } from 'roamwright/math/numbers/random.js';
+import { createNoise } from 'roamwright/math/numbers/noise.js';
+
+const width = 65,
+  heights = Float32Array.from({ length: width * width }, (_, k) => 120 * Math.sin((Math.PI * (k % width)) / 64)),
+  wild = new Float32Array(width * width).fill(1); // how far each point may be worn, 0 to 1
+weatherLand(heights, width, wild, { spacing: 8, noise: createNoise(7).vnoise, hash: createHash(7), random: mulberry32(7) });
+```
+
+**Gives back:** The same heights.
 
 ## Mountains with gullies, broken crests and scree at their foot
 
@@ -616,6 +675,21 @@ people.update(1 / 60, sky.env.lightDir); // each frame
 
 **Gives back:** `ready` is kept once they stand: until then `update` does nothing; by its hour of the day most of those along the roads go in at night, and those of the list stay. `follow` takes a level of `createWorldQuality`: the share of the people shown, and how far out they keep their detail.
 
+## Rock faces on the steep walls of a land's mesas, with its roads and rivers left as they run
+
+`createLandCliffs` of `geometry/land/land-cliffs.js`. The cliffs of a land's benches, and of the mesas in its dry basin, as rock: which walls are too steep for the points of its sheet, and where each of them is given a face (`cliff-faces.js`). What people cut or built keeps its ground: no rim is worked where a road climbs the wall or a river falls over it, a wall's foot is left where a road runs along it, and so is every wall the land names.
+
+```js
+import { createLandCliffs } from 'roamwright/geometry/land/land-cliffs.js';
+import { createHash } from 'roamwright/math/numbers/random.js';
+import { createNoise } from 'roamwright/math/numbers/noise.js';
+
+const cliffs = createLandCliffs({ vnoise: createNoise(7).vnoise, hash2: createHash(7) });
+cliffs.has({ benches: [{ lip: 4 }] }); // true: a wall 8 m through is steeper than a sheet can show
+```
+
+**Gives back:** `has` says whether a land (its `benches`, and a `desert`) has cliffs that are given faces. `layFaces` lays them over its baked sheet: `land` its data (`benches`, `roads`, `rivers`, and `keptWalls`, the places whose walls keep the land's own ground, each [x, z, metres round it, metres over the wall's foot, or none for the whole of it]), `worn` the metres weather has worn the rims (`land-benches.js`); the faces survive structured cloning. `laying` notes that a land's faces are being laid, `adopted` settling once they are, and `standOn` then stands copies of models (`matrices`, sixteen numbers each) on them.
+
 ## Rocks and buildings that nobody flies into, for as long as their space stands
 
 `markSolid` of `rendering/towns/standing-solids.js`. What nobody flies into in the spaces of a world: its great rocks and its buildings, each kept in the registry of solids (`motion/solids/keep-out.js`) for as long as its space stands. A rock is taken as filled, by distances baked from its mesh (`motion/solids/solid-field.js`); a building stops a flyer with its own drawn faces (`motion/solids/solid-shell.js`), so its doors, gates and courts are open. Walkers have their own walls and floors on all of them.
@@ -633,6 +707,21 @@ release('vale'); // when its space goes
 ```
 
 **Gives back:** The same.
+
+## Seas, lakes, rivers and harbours that mirror what stands over them
+
+`createMirroredWaters` of `rendering/mirrors/mirrored-waters.js`. The waters a planar reflection is offered, of a whole land or of a single coast: how each is sampled (`planar-water-bodies.js`), from how far and how high its reflection still counts, and what it is weighed by against the others in view. Hand it the reflection's own `registerWater`; from then on the mirror belongs, frame by frame, to the water that fills most of the view.
+
+```js
+import { createMirroredWaters } from 'roamwright/rendering/mirrors/mirrored-waters.js';
+import { createPlanarReflection } from 'roamwright/rendering/mirrors/planar-reflection.js';
+
+const { registerWater } = createPlanarReflection({ camera, renderer, scene, drawnSize }),
+  mirrored = createMirroredWaters({ registerWater, materials: () => [water.material] });
+mirrored.openWater({ id: 'bay', space: 'coast', level: 0, uniforms: water.material.uniforms, minX: -900, maxX: 900, minZ: 0, maxZ: 1400, groundAt });
+```
+
+**Gives back:** `landWaters` offers all of the land's, once it is baked: its `sea` level, and the uniforms of its `open` water and of its `streams`. `openWater` offers one water by itself, a coast, a harbour or a flood: `id`, the `space` it lies in, `level` in metres where it is sampled, `levelNow` its level now for one that rises, `stands` whether it stands at all now, its `uniforms`, more `materials` of its own, `minX`, `maxX`, `minZ` and `maxZ` where it is looked for, a point every `step` metres, where `groundAt` lies under it, and none further than `maxCellDistance` metres from the eye (0 for no limit).
 
 ## Street lamps at night, whose light falls on what is about them
 
@@ -667,6 +756,73 @@ const jobs = crowdJobs({
 
 **Gives back:** The jobs by name, for `attachWorker`: each gives its arrays, a promise of them, or work in steps.
 
+## The coast of a land from a few points set down by hand
+
+`createCoast` of `geometry/land/coastline.js`. A coast from a few hand-placed points. A land's outline drawn by hand is a polygon: straight for a kilometre, then a corner. `createCoast` answers the signed distance to the shore that nature would have made of it: corners worn round, headlands where the rock is hard and curved bays between them, small coves in rocky shores and long gentle lines on low sandy ones, skerries off the points, sand spits along the beaches, and a widened mouth with its bars where a river comes out.
+
+```js
+import { createCoast } from 'roamwright/geometry/land/coastline.js';
+import { createNoise } from 'roamwright/math/numbers/noise.js';
+
+const coast = createCoast({
+  noise: createNoise(7),
+  outlines: [
+    [
+      [-900, -900],
+      [900, -900],
+      [900, 900],
+      [-900, 900],
+    ],
+  ],
+  area: { x0: -1500, z0: -1500, size: 3000 },
+});
+coast.distanceAt(0, 0); // metres from the shore, more than nought on land
+```
+
+**Gives back:** `distanceAt`: metres inland of the shore (negative out to sea); `rockAt`: how rocky the shore is there, 0 to 1; `drawnAt`: the distance to the outline as it was drawn.
+
+## The colours and covers of a land's ground from its data: meadow, desert, woods, scree, snow
+
+`createLandPainter` of `geometry/land/land-painter.js`. The ground of a land painted from its data: what grows and lies on each point of its sheet and in which colour, worked out from what the land's height function noted of the place (`land-site.js`). A land says which climate it has and where its woods, meadows, wastes, storm sand, screes, glaciers and snow lie; two painters take it from there, one for a dry land and one for a green one, and a third lays bare rock, scree and old snow by the slope once the heights are finished. The covers are the ones `createSheetGround` (`rendering/land/sheet-ground.js`) draws. Plain arithmetic, the same on a page and in a worker.
+
+```js
+import { createLandPainter } from 'roamwright/geometry/land/land-painter.js';
+import { createLandSite } from 'roamwright/geometry/land/land-site.js';
+import { createNoise } from 'roamwright/math/numbers/noise.js';
+
+const site = createLandSite();
+const painter = createLandPainter({ noise: createNoise(7), site });
+painter.layOut({ climate: 'temperate', waterLevel: 0, forests: [{ x: 0, z: 0, rx: 300, rz: 200 }] });
+
+const sheet = { colors: new Uint8Array(3), cover: new Uint8Array(4) };
+site.shore = 900; // metres inland
+painter.paint(sheet, 0, 40, 20, 12, 1); // point 0, at (40, 20), 12 m up, clear of the water: a wood's floor
+```
+
+**Gives back:** `layOut` takes a land; `paint(sheet, k, x, z, height, land)` writes the colour and cover of point k, `land` 0 at the water's edge to 1 clear of it; `slope` is `createLand`'s; `townCover` the cover's town channel of the place in the record. The others say how far a place lies in the land's waste, blown sand, town grass, woods, or in zones of one's own (`growthCover(zones, x, z)`).
+
+## The country round a land running on to the horizon as the land's own ground does
+
+`createLandPastEdge` of `geometry/land/land-past-edge.js`. The country past the edge of a land, kept while the land is (`land-edge.js`): the land's own height function goes on past its sheet, so its coasts, ranges and rivers run out as they ran within it. The grid is laid out before the land's heights are worn, by a worker or here, and joined to the finished sheet when it is first asked for. Where the land has a further sheet of its own (`sheetBeyond`), the grid lies just under its rim and well under the rest of it.
+
+```js
+import { createLandPastEdge } from 'roamwright/geometry/land/land-past-edge.js';
+
+const groundAt = (x, z) => 20 + 15 * Math.sin(x / 700) * Math.cos(z / 900),
+  sheet = { id: 'home', x0: 0, z0: 0, size: 2048, spacing: 8 },
+  past = createLandPastEdge({
+    sheet,
+    sea: () => 0,
+    groundAt,
+    shoreAt: () => 900,
+    sheetHeightAt: groundAt,
+    toneAt: here => Object.assign(here, { colors: [120, 130, 80], cover: [0, 90, 0, 0] }),
+  });
+past.heightAt(-300, 500); // the ground 300 m past the western edge
+```
+
+**Gives back:** `layOut` makes the grid of the land laid out, plain data with its `tones` for the ground's shader (`aEdgeTone`, `aEdgeCover`), on a page or in a worker; `take` has one that a worker made taken for the land `id`. `grid` is the grid joined to the finished sheet, laid out here where none was taken, and `heightAt` its ground, NaN within the land's sheet and off the grid.
+
 ## The ground plan of a buried town laid bare: streets, houses, canals, bridges
 
 `planBaredTown` of `geometry/towns/bared-town.js`. What is left of a town once the sand or the sea has gone from over it: a grid of blocks with the plans of their houses, a great building here and there that filled its block, canals beside every few streets between their banks, and the stubs of the bridges. Lines on the ground and nothing else, for `wallFeet` (`footing-parts.js`) and a road's builder. Plain arithmetic, for workers and the page alike.
@@ -681,6 +837,19 @@ wallFeet(into, { lines: town.banks, wide: 0.8, high: [0.35, 0.45], groundAt });
 ```
 
 **Gives back:** Lines of walls, of canal banks, of the middles of canal beds, and across the bridges' stubs.
+
+## The lush, the parched and the shaded reaches of open country in the ground's own colours
+
+`colourOpenCountry` of `geometry/land/open-country-colour.js`. The tones of a land's open country laid over its sheet's own: lush and parched by the lie of the land and its soil, and the shaded floor of its woods (`open-country.js` says where each lies). What must keep its own colour (trodden, tilled, sandy, white, a face of rock) is the caller's to say. Plain arithmetic, for a worker as for the page.
+
+```js
+import { colourOpenCountry } from 'roamwright/geometry/land/open-country-colour.js';
+
+const colors = new Uint8Array(9 * 3).fill(120),
+  sheet = { heights: new Float32Array(9), colors, stride: 3, spacing: 4, x0: 0, z0: 0 },
+  tones = { lush: [72, 94, 48], dry: [146, 134, 86], floor: [46, 60, 40], strength: 0.6 };
+colourOpenCountry({ sheet, tones, at: (x, z, out) => Object.assign(out, { wood: 0, lush: 1 }), own: () => 1 }); // a meadow, lush all over
+```
 
 ## The same face for somebody in all their clothes and years, and faces for everybody else
 
@@ -754,6 +923,22 @@ placeSpot({ off: [4, -10], arrive: [4, 2] }, { x: 100, z: 200 }); // { x: 104, z
 ```
 
 **Gives back:** Metres; null without a spot or an anchor.
+
+## Wild country to the horizon at the price of one small map
+
+`createWildCountryMap` of `rendering/land/wild-country-map.js`. The slow part of a wild country (`wild-country-surface.js`) drawn once into a small map on the card: how lush the ground lies, how well it suits a wood, how far it lies in a farmed reach and how its fields' lines bend. All change over tens to hundreds of metres, and are a dozen layers of noise at every pixel otherwise; the ground's shader reads them here, and what is finer from a small tile of chance, the grain. A second layer holds the country itself as it looks from far off, for the pixels as wide as a point of the map, and a third the middle of it with its points closer together.
+
+```js
+import { createWildCountry } from 'roamwright/geometry/land/wild-country.js';
+import { createNoise } from 'roamwright/math/numbers/noise.js';
+import { createWildCountryMap } from 'roamwright/rendering/land/wild-country-map.js';
+
+const country = createWildCountry({ noise: createNoise(7) }),
+  tones = { lush: [62, 74, 38], dry: [122, 104, 66], floor: [44, 46, 28], strength: 0.6 },
+  map = createWildCountryMap({ country, worldSeed: 7, tones, map: { centre: [0, 0], reach: 6000 } });
+```
+
+**Gives back:** `uniforms` are the ground shader's; `drawWith` has the map drawn just before `material` first is. **Ends:** `dispose()`.
 
 ## Windmills whose sails turn in the wind
 

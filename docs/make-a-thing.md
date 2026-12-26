@@ -145,7 +145,7 @@ standOnGround(kit, 'barrel', { x: 6, z: 2.4 });
 standOnGround(kit, 'crate', { x: 6.8, z: 2.2, case: { shut: false }, lid: null }); // open: you see into it
 ```
 
-`standThings(set, rows)` (`geometry/props/things-on-set.js`) stands many on a set from rows of data, each on the ground under it, with what stops a visitor, as `raiseHouses` does with houses. A row with `lies: 4` reaches so many metres along its own x, a felled trunk or a beam, and is tipped until its far end is on the ground too. `set.drawnBy(chance)` is the same set drawn by numbers of its own: what stands in it moves nothing that comes after.
+`standThings(set, rows)` (`geometry/props/things-on-set.js`) stands many on a set from rows of data, each on the ground under it, with what stops a visitor, as `raiseHouses` does with houses. A row of either says the way its front looks as `turn`, and one with a word that is none of a row's is refused by its number, with the words there are: what the thing itself is told goes into `told`, a house's into `parts`. A row may lean its thing too: `tip` to its front and `roll` to its left, in radians, for a log down a slope or a wagon on a broken wheel. One with `lies: 4` reaches so many metres along its own x, a felled trunk or a beam, and is rolled until its far end is on the ground too. `set.drawnBy(chance)` is the same set drawn by numbers of its own: what stands in it moves nothing that comes after.
 
 `strewnRows` (`geometry/props/strewn-rows.js`) makes such rows out of one line of data: so many of a thing strewn round a place, in a ring or along a line, each turned and sized by its own chance. (What open country sheds by itself, boulders and scrub, is `strewThings`, further down.)
 
@@ -246,6 +246,8 @@ defineKind('thing', 'leaningPine', {
   recipe: { trunk, footing, limbs: { ...limbs, forks: 1 } },
 });
 ```
+
+What a part's row says in a recipe stands: a word told of the whole does not change it, so that a cork is no wider for a wider jar. A word that is to differ from one of them to the next (how high, what color) belongs in `usual`, and is then changed by a row's `told`; or it is told by the part's name, `told: { trunk: { high: 9 } }`.
 
 ## Cloth, banners, ropes and nets
 

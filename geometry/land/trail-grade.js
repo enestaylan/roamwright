@@ -1,5 +1,14 @@
 /**
  * Levels the ground under a footpath, as feet and the people who keep it do.
+ *
+ * ```js
+ * const frame = { x0: 0, z0: 0, spacing: 4, stride: 65 },
+ *   fine = Array.from({ length: 80 }, (_, i) => [20 + 2 * i, 20 + i]),
+ *   treads = gradeTrailCells([{ fine, grade: 0.18, w: 1.4 }], frame, x => 10 + 0.1 * x);
+ * ```
+ *
+ * @level matter
+ * @need a footpath that is level across and climbs evenly
  * @module
  */
 

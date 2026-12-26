@@ -1,6 +1,13 @@
 /**
  * Tells a page what kind of device it is on, once and in one shape. Everything that behaves differently on a phone takes this
  * description as an option in place of testing the screen for itself.
+ *
+ * ```js
+ * const { handheld } = readDevice();
+ * ```
+ *
+ * @level matter
+ * @need whether the page is on a phone, asked once
  * @module
  */
 
