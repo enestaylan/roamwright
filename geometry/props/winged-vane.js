@@ -44,31 +44,31 @@ export const wingedVane = definePart(
     tooth: [0x7d7a74],
   },
   (into, own) => {
-    const U = shapesOf(into),
+    const units = shapesOf(into),
       iron = C(own.iron),
       tooth = C(own.tooth),
       size = own.span / 1.84,
       put = (builder, shape, tone, x, y, z, wide, high, deep, ...turned) =>
         builder.add(shape, tone, TRS(x * size, y * size, z * size, wide * size, high * size, deep * size, ...turned));
     within(into, 'iron', own, builder => {
-      put(builder, U.sph, iron, 0, 0.12, 0, 0.26, 0.34, 0.6); // its body lies along the wind
-      put(builder, U.sph, iron, 0, 0.3, 0.36, 0.25, 0.25, 0.3);
-      for (const [up, high, pitch] of [[0.325, 0.05, 0.3], [0.425, 0.05, -0.12]]) put(builder, U.box, iron, 0, up, 0.465, 0.2, high, 0.21, 0, pitch); // prettier-ignore
+      put(builder, units.sph, iron, 0, 0.12, 0, 0.26, 0.34, 0.6); // its body lies along the wind
+      put(builder, units.sph, iron, 0, 0.3, 0.36, 0.25, 0.25, 0.3);
+      for (const [up, high, pitch] of [[0.325, 0.05, 0.3], [0.425, 0.05, -0.12]]) put(builder, units.box, iron, 0, up, 0.465, 0.2, high, 0.21, 0, pitch); // prettier-ignore
       for (let i = 0; i < own.teeth; i++) {
         const x = own.teeth > 1 ? -0.08 + (i / (own.teeth - 1)) * 0.16 : 0;
-        put(builder, U.cone6, tooth, x, 0.345, 0.57, 0.024, 0.05, 0.024);
-        put(builder, U.cone6, tooth, x * 0.9, 0.405, 0.575, 0.024, 0.05, 0.024, 0, Math.PI);
+        put(builder, units.cone6, tooth, x, 0.345, 0.57, 0.024, 0.05, 0.024);
+        put(builder, units.cone6, tooth, x * 0.9, 0.405, 0.575, 0.024, 0.05, 0.024, 0, Math.PI);
       }
       for (const side of [-1, 1]) {
-        put(builder, U.cone6, iron, side * 0.08, 0.5, 0.3, 0.05, 0.2, 0.05, 0, -0.5, side * -0.3); // a horn
+        put(builder, units.cone6, iron, side * 0.08, 0.5, 0.3, 0.05, 0.2, 0.05, 0, -0.5, side * -0.3); // a horn
         const shoulder = [side * 0.1 * size, 0.3 * size, 0.08 * size],
           points = WING.map(([x, y, z]) => [side * x * 0.92 * size, y * 0.92 * size, z * 0.92 * size]);
         for (let i = 1; i < points.length; i++)
           for (const [x, y, z] of [shoulder, points[i - 1], points[i]]) builder.raw(x, y, z, 0, 1, 0, ...iron);
         for (const i of [0, 2, 4, 6]) stick(builder, shoulder, points[i], 0.035 * size, iron);
       }
-      put(builder, U.taper, iron, 0, 0.26, -0.28, 0.1, 0.75, 0.1, 0, -QUARTER - 0.15);
-      put(builder, U.cone6, iron, 0, 0.16, -0.98, 0.16, 0.26, 0.05, 0, -QUARTER - 0.15); // the barb of its tail
+      put(builder, units.taper, iron, 0, 0.26, -0.28, 0.1, 0.75, 0.1, 0, -QUARTER - 0.15);
+      put(builder, units.cone6, iron, 0, 0.16, -0.98, 0.16, 0.26, 0.05, 0, -QUARTER - 0.15); // the barb of its tail
     });
     return { head: standAt(own, [0, 0.4 * size, 0.5 * size], 0.2 * size, 0.2 * size) };
   },
@@ -84,14 +84,14 @@ export const clampedStaff = definePart(
     iron: [0x35343a],
   },
   (into, own) => {
-    const U = shapesOf(into),
+    const units = shapesOf(into),
       { high, thick, clamps } = own,
       iron = C(own.iron);
     within(into, 'iron', own, builder => {
-      builder.add(U.cyl6, iron, TRS(0, 0, 0, thick, high, thick));
+      builder.add(units.cyl6, iron, TRS(0, 0, 0, thick, high, thick));
       for (const up of clamps) {
         builder.box(0, up, -0.02, thick * 4, 0.09, 0.14, iron);
-        for (const side of [-1, 1]) builder.add(U.cyl6, iron, TRS(side * thick * 1.4, up + 0.045, 0.06, 0.05, 0.03, 0.05, 0, QUARTER)); // a bolt's head
+        for (const side of [-1, 1]) builder.add(units.cyl6, iron, TRS(side * thick * 1.4, up + 0.045, 0.06, 0.05, 0.03, 0.05, 0, QUARTER)); // a bolt's head
       }
     });
     return { tip: standAt(own, [0, high, 0], thick, thick) };

@@ -2898,6 +2898,21 @@ roundTower(into, { aside: 9, pair: true, wide: 5, high: 9, loops: 6 });
 stairFlight(into, { ahead: -9, long: 6, rise: 3, wide: 4, cheek: 0.5 }); // up to its back
 ```
 
+## A wall or a fence that steps with the ground, or how uneven the ground is under something
+
+`steppedLengths` of `geometry/ground/stepped-lengths.js`. What stands over uneven ground in pieces: a straight run cut into lengths that each step with the ground under it, a wall, a fence, a row of palings; and how far the ground rises and falls under something with a level foot, to bed it by or to leave it out.
+
+```js
+import { groundSpan, steppedLengths } from 'roamwright/geometry/ground/stepped-lengths.js';
+
+const groundAt = (x, z) => 0.1 * x + 0.02 * z;
+const rows = steppedLengths([0, 0], [30, 8], 4).map(({ x, z, turn, long }) => ({ kind: 'fieldWall', x, z, turn, parts: { wall: { long } } }));
+const [low, high] = groundSpan(groundAt, { x: 12, z: 3, wide: 2, deep: 1.2, turn: 0.4 });
+const isLevel = high - low < 0.3;
+```
+
+**Gives back:** The middle of each, and its turn: its own x runs along the way.
+
 ## A wall, a gate or a court sheathed in the light of a power
 
 `createWallSheen` of `rendering/effects/wall-sheen.js`. A sheen of light that stands over a line on the ground, as a power does over the walls it guards: brightest at its foot and fading to nothing at its head, over every side of a court or along one wall. It adds light and hides nothing. One draw.

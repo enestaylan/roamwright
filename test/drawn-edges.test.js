@@ -1,6 +1,7 @@
 /** Lines and outlines drawn from a few points, the ground between two outlines, and keys followed in time. */
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { groundSpan, steppedLengths } from '../geometry/ground/stepped-lengths.js';
 import { easedKeys } from '../math/numbers/eased-keys.js';
 import { cellRuns } from '../math/plane/cell-runs.js';
 import { fannedSpots, steppedLine, wanderedLine, wanderedRing } from '../math/plane/drawn-edges.js';
@@ -47,4 +48,12 @@ test('keys are met at their times, eased between, and held at both ends', () => 
   assert.deepEqual(easedKeys(keys, 4), [0, 2]);
   assert.deepEqual(easedKeys(keys, -5), [0, -20]);
   assert.deepEqual(easedKeys(keys, 50), [30, 2]);
+});
+
+test('a run is cut into even lengths end to end, and the ground under a foot is measured as it is turned', () => {
+  const lengths = steppedLengths([0, 0], [0, 10], 4);
+  assert.deepEqual(lengths.map(({ z }) => +z.toFixed(3)), [1.667, 5, 8.333]); // prettier-ignore
+  assert.ok(lengths.every(({ long, turn }) => Math.abs(long - 10 / 3) < 1e-9 && Math.abs(turn + Math.PI / 2) < 1e-9));
+  const [low, high] = groundSpan(x => x, { x: 5, z: 0, wide: 4, deep: 1, turn: Math.PI / 2 });
+  assert.ok(Math.abs(high - low - 1) < 1e-9);
 });
