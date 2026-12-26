@@ -16,7 +16,7 @@
  * @module
  */
 import { stainSkin, stainWallFaces } from '../stones/stone-skin.js';
-import { CITY_WALL } from './fort-city-walls.js';
+import { CITY_WALL } from './fort-parts.js';
 
 /** How it climbs, metres unless said otherwise; `wall` is the wall's own measures, as `CITY_WALL` has them. */
 export const WALL_SOOT = Object.freeze({
