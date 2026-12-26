@@ -94,7 +94,7 @@ export const vessel = definePart(
     lip: [0, 0, 1, 'times'], // how far its rim is drawn out in front, to pour
     closed: [false], // nothing is seen of its inside
     full: [0, 0, 1], // how high what is in it stands
-    of: ['clay'], // the stuff, whose builder it goes into: 'iron', 'wood', 'stone', 'polished' or 'cloth' likewise
+    of: ['clay'], // the stuff, whose builder it goes into: 'iron', 'wood', 'stone', 'polished' or 'cloth' likewise; 'clear' for glass, through which what is in it shows
     wear: [0.3, 0, 1], // how far a hand's work strays from round
     color: [CLAY],
     drink: [0x4a2416],
@@ -116,7 +116,16 @@ export const vessel = definePart(
     within(into, of, own, builder =>
       turned(builder, open ? hollow(foot, thick, detail) : [...foot, [0, high, 0.9]], { sides, flat, drawn }, C(color)),
     );
-    if (full && open)
+    if (full && open && of === 'clear')
+      within(into, 'cloth', own, builder => {
+        const top = high * full,
+          body = [...profile.filter(([, y]) => y < top), [radiusAt(profile, top), top]].map(([radius, y]) => [
+            Math.max(0.0005, radius - thick * 1.2),
+            Math.max(thick, y),
+          ]);
+        turned(builder, [[0, thick], ...body, [0, top]], { sides, flat }, C(drink));
+      });
+    else if (full && open)
       within(into, 'cloth', own, builder => {
         const y = Math.min(high * full, high - thick) || thick,
           radius = Math.max(0.002, radiusAt(profile, y) - thick * 0.8);
