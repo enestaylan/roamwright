@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { GeometryBuilder } from '../geometry/builder/builder.js';
 import { shroudedFigure } from '../geometry/people/shrouded-figure.js';
 import { standing } from '../geometry/props/craft.js';
+import { stickNest } from '../geometry/props/stick-nest.js';
 import { creepingVine } from '../geometry/props/creeping-vine.js';
 import { clayCrust, driedMeat, drumstick, meatFork } from '../geometry/props/meal-parts.js';
 
@@ -44,4 +45,10 @@ test('what a hand holds of a meal lies along z from its joint', () => {
   assert.ok(Math.abs(built(meatFork, { long: 0.24 }).max.z - 0.17) < 0.005);
   const crust = built(clayCrust, { long: 0.17, wide: 0.085 });
   assert.ok(crust.max.x < 0.086 && crust.max.z < 0.044 && crust.min.y >= 0);
+});
+
+test('a nest of sticks is as wide and high as it is told, and its hollow lies within the rim', () => {
+  const { min, max, joints } = built(stickNest, { wide: 2.8, high: 0.8, deep: 0.25, unruly: 0 });
+  assert.ok(max.x < 1.65 && max.x > 1.3 && max.y > 0.75 && max.y < 1.05 && min.y > -0.1);
+  assert.ok(Math.abs(joints.hollow.at.elements[13] - 0.6) < 1e-6 && joints.hollow.wide < joints.rim.wide);
 });
