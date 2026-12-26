@@ -1,21 +1,20 @@
 /**
- * A one-off gesture or blow passes through moments with anticipation, follow-through, and
- * shoulder-to-elbow-to-wrist lag while keeping exact cue, sheath, and grasp timing. Its moments name the parts of a gesture
- * (figure-gestures.js): angles in radians, the hips' sink and shift in figure units.
+ * The acts any person can do, by name, and how one is begun and followed as it goes: what is under way passes into what comes
+ * after it. How an act is made is define-act.js.
  *
  * ```js
- * const nod = defineAct(1.2, 'right', [[0.4, { nod: 0.3 }]]);
- * // a person does it by its name, in a film and alone: defineKind('movement', 'nod', { title: 'Nod', act: nod })
+ * startAct(actor, 'halt');
+ * const parts = actOf(actor, 1 / 60); // each frame, by the seconds gone: the parts of the act (gesture-parts.js), or null when none is under way
  * ```
  *
  * @level part
- * @need a gesture of my own that a person does once
+ * @need a person does one of the known acts by its name
  * @module
  */
+import { defineAct, haltAct } from './define-act.js';
 import { bodyActs } from './figure-body-acts.js';
 import {
   ACT_PARTS,
-  AT,
   GRASP,
   HAND_SHAPE,
   HAND_SHAPES,
@@ -25,108 +24,13 @@ import {
   easeFrom,
   easeOf,
   momentParts,
-  paces,
 } from './figure-act-moments.js';
 import { thingActs } from './figure-thing-acts.js';
 import { isAway } from './figure-put-away.js';
-import { clamp, sstep } from '../../math/numbers/scalar.js';
+import { sstep } from '../../math/numbers/scalar.js';
 import { tellUnknown } from '../../runtime/kinds/check-options.js';
-import {
-  BEND,
-  FL,
-  FR,
-  LA,
-  LEAN,
-  LY,
-  LZ,
-  NOD,
-  PARTS,
-  RA,
-  RY,
-  RZ,
-  SHIFT,
-  SHRUG,
-  SINK,
-  STEP_L,
-  STEP_R,
-  TILT,
-  TURN,
-  TWIST,
-  WEIGHT,
-} from './gesture-parts.js';
-
-const PART = {
-  la: LA,
-  ra: RA,
-  lz: LZ,
-  rz: RZ,
-  fl: FL,
-  fr: FR,
-  ly: LY,
-  ry: RY,
-  lean: LEAN,
-  nod: NOD,
-  turn: TURN,
-  tilt: TILT,
-  twist: TWIST,
-  sink: SINK,
-  shift: SHIFT,
-  shrug: SHRUG,
-  bend: BEND,
-  weight: WEIGHT,
-  stepL: STEP_L,
-  stepR: STEP_R,
-};
 
 const _now = new Float32Array(ACT_PARTS);
-// How briskly an act throws the weight from leg to leg, a spring's rate a second: so that it is over by the first moment, within
-// what a stander brings it over with for a step and a fifth of a second. An estimate.
-const BEARS = 3,
-  BEARS_FROM = [7.5, 14];
-
-/**
- * An act, as a table of acts holds it.
- * @param {number} seconds - How long it takes.
- * @param {'left'|'right'|'both'|'none'} arms - The arms it has: those it sets outright (the rest of its parts it adds).
- * @param {Array<[number, Object<string, number>]>} moments - [share of the time, { part: value }], the parts named la, ra,
- *   lz, rz, fl, fr, ly, ry, lean, nod, turn, tilt, twist, sink, shift, shrug, bend, weight, stepL, stepR (gesture-parts.js).
- * @param {?Array<number|function(object): void>} [cue] - [share of the time, what happens to the actor then], and as many as two
- *   more for a second.
- * @param {?[number, number, number]} [grasp] - [from, to, radius]: between these shares of the time the act's hand (the left
- *   for an act of the left arm alone, else the right) is closed on something of that radius (metres), which it lets go after.
- * @param {?{out: number, at: number[]}} [slide] - For an act that draws a blade out of its sheath along its length (out: 1)
- *   or puts it back (out: -1): when the hand reaches, has the hilt, has the blade out (or home) and is the act's own again, as
- *   shares of the time (at: [from, grip, out, free]; figure-blade-slide.js). A blade drawn only in part has `most`, the share of
- *   it that clears the scabbard, and `home`: [from, to], when it goes back in, the hand on the hilt all the while.
- * @param {?('open'|'flat'|'spread'|'point')} [handShape] - Optional empty-hand finger shape held during the act.
- * @returns {object} The act.
- */
-function defineAct(seconds, arms, moments, cue, grasp, slide = null, handShape = null) {
-  const precision = !!(slide || grasp),
-    brisk = seconds <= 1.4,
-    shapeIndex = handShape ? HAND_SHAPES.indexOf(handShape) : 0,
-    table = moments.map(([at, parts]) => {
-      const moment = new Float32Array(PARTS + 1);
-      moment[AT] = at;
-      for (const name in parts) moment[PART[name]] = parts[name];
-      return moment;
-    });
-  return {
-    slide,
-    seconds,
-    left: arms === 'both' || arms === 'left' ? 1 : 0,
-    right: arms === 'both' || arms === 'right' ? 1 : 0,
-    anticipation: precision ? 0 : brisk ? 0.052 : 0.036,
-    overshoot: precision ? 0.025 : brisk ? 0.068 : 0.042,
-    distalLag: precision ? 0.014 : brisk ? 0.036 : 0.028,
-    moments: table,
-    paces: paces(table),
-    bears: clamp(BEARS / (moments[0][0] * seconds), BEARS_FROM[0], BEARS_FROM[1]),
-    cue: cue || null,
-    grasp: grasp || null,
-    handShape: shapeIndex > 0 ? shapeIndex : 0,
-  };
-}
 // Both arms alike: upper arms to `arm`, elbows to `elbow`, out from the sides by `out`, turned in by `turn`.
 const arms = (arm, elbow, out = 0, turn = 0) => ({ la: arm, ra: arm, fl: elbow, fr: elbow, lz: -out, rz: out, ly: turn, ry: -turn });
 const GUARD = { ra: -0.42, fr: -1.25 }, // a blade held ready: before the belt, the elbow bent (the guard, figure-pose-table.js)
@@ -203,8 +107,7 @@ const FIGURE_ACTS = {
       [0.85, GUARD],
     ],
     [0.4, blade],
-    null,
-    { out: 1, at: [0.1, 0.4, 0.68, 0.86] },
+    { slide: { out: 1, at: [0.1, 0.4, 0.68, 0.86] } },
   ),
   // and one carried on the back: the hand goes over the shoulder for it
   drawBack: defineAct(
@@ -216,8 +119,7 @@ const FIGURE_ACTS = {
       [0.88, GUARD],
     ],
     [0.49, blade],
-    null,
-    { out: 1, at: [0.12, 0.49, 0.63, 0.82] },
+    { slide: { out: 1, at: [0.12, 0.49, 0.63, 0.82] } },
   ),
   sheathe: defineAct(
     1.1,
@@ -228,8 +130,7 @@ const FIGURE_ACTS = {
       [0.7, { ra: -0.35, fr: -1.5, ry: -1.1, twist: 0.2, nod: 0.2, weight: -0.4 }],
     ],
     [0.62, bare],
-    null,
-    { out: -1, at: [0.15, 0.4, 0.62, 0.82] },
+    { slide: { out: -1, at: [0.15, 0.4, 0.62, 0.82] } },
   ),
   sheatheBack: defineAct(
     1.2,
@@ -240,8 +141,7 @@ const FIGURE_ACTS = {
       [0.7, { ra: -2.75, fr: -2.2, lean: 0.05, twist: -0.12, tilt: 0.1, nod: 0.08, weight: 0.35 }],
     ],
     [0.66, bare],
-    null,
-    { out: -1, at: [0.15, 0.5, 0.66, 0.85] },
+    { slide: { out: -1, at: [0.15, 0.5, 0.66, 0.85] } },
   ),
   // down to a load, and up with it on the forearms; and the other way
   lift: defineAct(
@@ -280,6 +180,7 @@ const FIGURE_ACTS = {
     [0.33, { ra: -0.5, fr: -0.2, rz: -0.12, lean: 0.22, twist: 0.12, nod: 0.16, weight: -0.4 }],
     [0.51, { ra: -0.55, fr: -0.13, rz: -0.12, lean: 0.25, twist: 0.14, nod: 0.18, weight: -0.4 }],
   ]),
+  halt: haltAct(),
   beckon: defineAct(1.7, 'right', [
     [0.25, { ra: -1.2, fr: -0.5 }],
     [0.45, { ra: -1.15, fr: -1.9 }],
@@ -341,9 +242,7 @@ const FIGURE_ACTS = {
       [0.82, { ...arms(-1.25, -0.8, 0.04), lean: 0.14, bend: 0.1, nod: -0.1, weight: -0.5, stepR: -0.24 }],
     ],
     null,
-    null,
-    null,
-    'flat',
+    { handShape: 'flat' },
   ),
   // a blow with the fist: cocked at the shoulder behind a raised guard, then straight out with the body behind it
   // (the other fist stays low before the chest: both hands thrown up beside the head read as a child's "boo"); the striking hand
@@ -372,7 +271,7 @@ const FIGURE_ACTS = {
       [0.72, { ra: -0.9, fr: -1.4, la: -0.45, fl: -1.75, ly: 0.4, twist: 0.1, lean: 0.03, sink: -0.03, weight: -0.2, stepL: 0.16 }],
     ],
     null,
-    [0.05, 0.9, FIST],
+    { grasp: [0.05, 0.9, FIST] },
   ),
   // Brace on the rear foot, drive the shield with the shoulder and recover behind it.
   shieldDrive: defineAct(0.78, 'both', [
@@ -390,9 +289,7 @@ const FIGURE_ACTS = {
       [0.77, { la: -1, fl: -0.84, ra: -0.25, fr: -1.2, twist: -0.14, lean: 0.07, weight: -0.3, stepL: 0.14 }],
     ],
     null,
-    null,
-    null,
-    'flat',
+    { handShape: 'flat' },
   ),
   // a backhanded slap with the left hand, the back of it leading: the arm drawn across the chest to the far shoulder, the trunk
   // wound with it, then flung out across the other's face at its height and let fall (answered by `struck`)
@@ -405,9 +302,7 @@ const FIGURE_ACTS = {
       [0.72, { la: -0.9, fl: -0.55, lz: -0.4, ly: 0.2, twist: -0.15, lean: 0.02, weight: -0.3 }],
     ],
     null,
-    null,
-    null,
-    'flat',
+    { handShape: 'flat' },
   ),
   // a grab at someone across a table or a gap: lunged forward from the waist, both hands out and closed on their clothes at
   // the chest, held there, then let go slowly and the body drawn back upright (the arms raised past the bend of the waist, so
@@ -421,7 +316,7 @@ const FIGURE_ACTS = {
       [0.95, { ...arms(-0.55, -0.9, 0, 0), bend: 0.25, nod: -0.1 }],
     ],
     null,
-    [0.08, 0.8, 0.02],
+    { grasp: [0.08, 0.8, 0.02] },
   ),
   // and the one seized: pulled forward off balance toward the hands at their chest, their own hands up to the wrists that hold
   // them, the head drawn back from the face so close
@@ -444,9 +339,7 @@ const FIGURE_ACTS = {
       [0.78, { ra: -0.94, fr: -1.22, ry: 0.22, nod: 0.32 }],
     ],
     null,
-    null,
-    null,
-    'flat',
+    { handShape: 'flat' },
   ),
   // the cup to the mouth, the head going back with it
   drink: defineAct(2.4, 'right', [
@@ -606,18 +499,4 @@ function partsOf(run) {
   return _now;
 }
 
-export {
-  ANSWER,
-  FIGURE_ACTS,
-  GRASP,
-  HAND_SHAPE,
-  HAND_SHAPES,
-  HAS_LEFT,
-  HAS_RIGHT,
-  HIPS_TURN,
-  STEP_BACK,
-  actOf,
-  defineAct,
-  startAct,
-  stepBackOf,
-};
+export { ANSWER, FIGURE_ACTS, GRASP, HAND_SHAPE, HAND_SHAPES, HAS_LEFT, HAS_RIGHT, HIPS_TURN, STEP_BACK, actOf, startAct, stepBackOf };

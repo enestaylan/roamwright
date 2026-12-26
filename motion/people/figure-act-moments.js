@@ -13,6 +13,8 @@ import {
   BEND,
   FL,
   FR,
+  HL,
+  HR,
   LA,
   LEAN,
   LY,
@@ -28,9 +30,13 @@ import {
   STEP_L,
   STEP_R,
   TILT,
+  TL,
+  TR,
   TURN,
   TWIST,
   WEIGHT,
+  WL,
+  WR,
 } from './gesture-parts.js';
 
 const ARM_PARTS = [LA, RA, LZ, RZ, FL, FR, LY, RY], // the parts an act sets outright, for the arms it has; the rest it adds to
@@ -66,7 +72,7 @@ const HIPS = 0,
 for (const p of [SHIFT, SINK, WEIGHT]) STRETCH[p] = HIPS;
 for (const p of [LEAN, BEND, TWIST, SHRUG]) STRETCH[p] = TRUNK;
 for (const p of [LA, RA, LZ, RZ]) STRETCH[p] = ARMS;
-for (const p of [FL, FR, LY, RY]) STRETCH[p] = DISTAL;
+for (const p of [FL, FR, LY, RY, TL, TR, HL, HR, WL, WR]) STRETCH[p] = DISTAL;
 for (const p of [NOD, TURN, TILT]) STRETCH[p] = HEAD;
 
 // each arm's own parts, and where the array says how far the act has that arm
@@ -146,7 +152,7 @@ const _when = new Float32Array(LEADS.length);
 /**
  * Fills an array with the parts of an act at a moment of it.
  * @param {Float32Array} parts - Filled in place: ACT_PARTS values.
- * @param {object} A - The act (figure-acts.js, defineAct).
+ * @param {object} A - The act (define-act.js, defineAct).
  * @param {number} u - The share of its time, 0 to 1.
  */
 function momentParts(parts, A, u) {

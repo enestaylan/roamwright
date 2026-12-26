@@ -11,6 +11,7 @@ export {
   posePloughman,
 } from './farm-plough.js';
 export { CAMP_PART_DEFAULTS, buildCampFarForms, createCampPart, keepCampEra, stakeInstances, standCampProps } from './camp-parts.js';
+export { createDraggedLoads, undersideOf } from './dragged-loads.js';
 export { HANGING_CHAIN_DEFAULTS, createHangingChain, defaultChainMaterial, defaultLinkGeometry } from './hanging-chain.js';
 export { LASHING_CHAINS_DEFAULTS, createLashingChains, lashPhase, lashPoint } from './lashing-chains.js';
 export { CRUMBLE, createCrumble } from './crumble.js';

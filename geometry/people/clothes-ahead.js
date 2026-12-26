@@ -6,7 +6,7 @@
  */
 import { netAhead, netName } from './body-net.js';
 import { clothesOf } from './clothes-of.js';
-import { madeAhead } from './garment-data.js';
+import { keepMade, madeAhead } from './garment-data.js';
 import { SKIRT_NET, aheadName, hangAhead } from './garment-fit.js';
 import { COARSE, FAR, FINE } from './garment-sew.js';
 import { headAhead, headName } from './head-mesh.js';
@@ -93,4 +93,34 @@ function clothesAhead(looks, kinds) {
   );
 }
 
-export { clothesAhead, partsFor };
+/**
+ * Fetches the parts of the clothes a world hung when it was built ({@link clothesAhead}), each once, for whoever is about to be dressed in them: one of `fetches` of
+ * `crowdJobs` (crowd-jobs.js). A part that does not come is hung by the worker itself, and asked for again by the next who wears it.
+ *
+ * @param {() => Promise<Record<string, () => Promise<object>>>} load Gives what fetches each part, by its name.
+ * @param {import('../../runtime/kinds/kinds.js').KindList} [kinds] - As partsFor's.
+ * @returns {(look: object, seed: number, lods: number[]) => Promise<void> | null} Null for one who is dressed in none: a beast, or a body without a `person`.
+ */
+function createClothesFetch(load, kinds) {
+  const fetched = new Map();
+  let parts = null;
+  function fetchPart(name) {
+    if (!fetched.has(name))
+      fetched.set(
+        name,
+        parts[name]().then(keepMade, () => fetched.delete(name)),
+      );
+    return fetched.get(name);
+  }
+  async function fetchAll(look, seed, lods) {
+    parts ??= await load();
+    await Promise.all(
+      partsFor(look, look.faceSeed ?? seed, lods, kinds)
+        .filter(name => parts[name])
+        .map(fetchPart),
+    );
+  }
+  return (look, seed, lods) => (look.kind || !look.person ? null : fetchAll(look, seed, lods));
+}
+
+export { clothesAhead, createClothesFetch, partsFor };
