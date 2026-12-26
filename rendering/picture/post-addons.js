@@ -1,9 +1,9 @@
 /**
- * The add-ons of three.js that draw a picture's passes one after another (`three/addons/postprocessing/`), fetched while the visitor still
- * chooses. A world whose add-ons do not come is drawn without its glow, and not left standing.
+ * The add-on of three.js that draws a picture's passes one after another, fetched while the visitor still chooses. A world whose add-on does
+ * not come is drawn without its glow, and not left standing.
  *
  * ```js
- * await loadPostAddons();
+ * await loadPostAddons(() => import('three/addons/postprocessing/EffectComposer.js'));
  * if (postAvailable) composer = new EffectComposer(renderer); // live names: read them once the promise is kept
  * ```
  *
@@ -18,13 +18,15 @@ export let EffectComposer;
 export let postAvailable = false;
 
 /**
- * Fetches them.
+ * Fetches it.
  *
- * @returns {Promise<void>} Kept once they are there or have failed: it never throws.
+ * @param {() => Promise<{ EffectComposer: Function }>} fetchPasses Imports the add-on: written in the page's own code, so that its build puts the
+ *   file beside the page.
+ * @returns {Promise<void>} Kept once it is there or has failed: it never throws.
  */
-export async function loadPostAddons() {
+export async function loadPostAddons(fetchPasses) {
   try {
-    ({ EffectComposer } = await import('three/addons/postprocessing/EffectComposer.js'));
+    ({ EffectComposer } = await fetchPasses());
     postAvailable = true;
   } catch (error) {
     console.warn('Post-processing addons could not be loaded; rendering without bloom.', error);

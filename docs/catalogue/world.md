@@ -443,16 +443,16 @@ loop.update(1 / 60); // one step by hand, for a check
 
 ## The picture's passes, fetched beside the page and not before it
 
-`loadPostAddons` of `rendering/picture/post-addons.js`. The add-ons of three.js that draw a picture's passes one after another (`three/addons/postprocessing/`), fetched while the visitor still chooses. A world whose add-ons do not come is drawn without its glow, and not left standing.
+`loadPostAddons` of `rendering/picture/post-addons.js`. The add-on of three.js that draws a picture's passes one after another, fetched while the visitor still chooses. A world whose add-on does not come is drawn without its glow, and not left standing.
 
 ```js
 import { loadPostAddons } from 'roamwright/rendering/picture/post-addons.js';
 
-await loadPostAddons();
+await loadPostAddons(() => import('three/addons/postprocessing/EffectComposer.js'));
 if (postAvailable) composer = new EffectComposer(renderer); // live names: read them once the promise is kept
 ```
 
-**Gives back:** Kept once they are there or have failed: it never throws.
+**Gives back:** Kept once it is there or has failed: it never throws.
 
 ## The sound and the dust of a film's people without placing any
 
