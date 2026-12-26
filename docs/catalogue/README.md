@@ -643,9 +643,13 @@ What holds for the whole of it: sky, weather, sound, the visitor who walks and f
 - [a cloud drawn over the sky for one scene](world.md#a-cloud-drawn-over-the-sky-for-one-scene): `drawOvercast`
 - [a day that goes round: sun, moon, haze and shadow](world.md#a-day-that-goes-round-sun-moon-haze-and-shadow): `createDayCycle`
 - [a film with people in it, told as data](world.md#a-film-with-people-in-it-told-as-data): `createFilmStage`
+- [a frame drawn through its passes, with mirrors and far shadows before it and names over it](world.md#a-frame-drawn-through-its-passes-with-mirrors-and-far-shadows-before-it-and-names-over-it): `createFramePicture`
 - [a journey behind the dark, with a bar and words for each step](world.md#a-journey-behind-the-dark-with-a-bar-and-words-for-each-step): `createGuidedJourneys`
+- [a map, a list or a search that takes the visitor to a point, on this land or another](world.md#a-map-a-list-or-a-search-that-takes-the-visitor-to-a-point-on-this-land-or-another): `createLandTravel`
+- [a named place that a label, a map and an address all lead to](world.md#a-named-place-that-a-label-a-map-and-an-address-all-lead-to): `createPlaceTravel`
 - [a night lit by its own fires and lamps, only the nearest of them real lights](world.md#a-night-lit-by-its-own-fires-and-lamps-only-the-nearest-of-them-real-lights): `createFireLightWatch`
 - [a page that comes back when the graphics card has dropped it](world.md#a-page-that-comes-back-when-the-graphics-card-has-dropped-it): `watchContextLost`
+- [a page that measures itself, wound on to a second of a film and held there](world.md#a-page-that-measures-itself-wound-on-to-a-second-of-a-film-and-held-there): `createProbeFilm`
 - [a reflection on misty water that stays sharp, and does not jump between two waters in a held shot](world.md#a-reflection-on-misty-water-that-stays-sharp-and-does-not-jump-between-two-waters-in-a-held-shot): `withoutMist`
 - [a sky with clouds, a sun and far ridges](world.md#a-sky-with-clouds-a-sun-and-far-ridges): `createSky`
 - [a sky with its day and night, clouds, haze, wind and rain in one call](world.md#a-sky-with-its-day-and-night-clouds-haze-wind-and-rain-in-one-call): `createWorldSky`
@@ -656,9 +660,11 @@ What holds for the whole of it: sky, weather, sound, the visitor who walks and f
 - [a visitor who walks, swims, climbs steps and flies](world.md#a-visitor-who-walks-swims-climbs-steps-and-flies): `createPlayer`
 - [a whole world from its data, in one call](world.md#a-whole-world-from-its-data-in-one-call): `createWorld`
 - [a world's slow work done by workers](world.md#a-worlds-slow-work-done-by-workers): `createWorldWorkers`
+- [an arrival behind the dark whose first view is spread over frames](world.md#an-arrival-behind-the-dark-whose-first-view-is-spread-over-frames): `movesPeople`
 - [another sky on another day: clear, veiled, a broken deck, tall heaps](world.md#another-sky-on-another-day-clear-veiled-a-broken-deck-tall-heaps): `createSkyKinds`
 - [clouds whose shadows lie under them](world.md#clouds-whose-shadows-lie-under-them): `createCloudField`
 - [clouds with depth for a few thousand pixels a frame](world.md#clouds-with-depth-for-a-few-thousand-pixels-a-frame): `createCloudDome`
+- [far shadows and the open sky's shade drawn by turns, never two in a frame](world.md#far-shadows-and-the-open-skys-shade-drawn-by-turns-never-two-in-a-frame): `createShadeTurns`
 - [films: the camera flies its own way while lines are read](world.md#films-the-camera-flies-its-own-way-while-lines-are-read): `createWorldFilms`
 - [ground to stand on, decks, walls and the edge of the world](world.md#ground-to-stand-on-decks-walls-and-the-edge-of-the-world): `createSpaces`
 - [haze in the low ground and over the rim of the land](world.md#haze-in-the-low-ground-and-over-the-rim-of-the-land): `installHeightHaze`
@@ -671,11 +677,14 @@ What holds for the whole of it: sky, weather, sound, the visitor who walks and f
 - [sound: wind, water, a crowd, footsteps, with no recordings](world.md#sound-wind-water-a-crowd-footsteps-with-no-recordings): `createSoundscape`
 - [the films of a world to be found by walking up to them](world.md#the-films-of-a-world-to-be-found-by-walking-up-to-them): `createStoryGuide`
 - [the light of the sky on everything, without a stall as the hours pass](world.md#the-light-of-the-sky-on-everything-without-a-stall-as-the-hours-pass): `createSkyPMREM`
+- [the order of all that a world does in a frame, and what of it rests unseen](world.md#the-order-of-all-that-a-world-does-in-a-frame-and-what-of-it-rests-unseen): `createWorldLoop`
+- [the picture's passes, fetched beside the page and not before it](world.md#the-pictures-passes-fetched-beside-the-page-and-not-before-it): `loadPostAddons`
 - [the sound and the dust of a film's people without placing any](world.md#the-sound-and-the-dust-of-a-films-people-without-placing-any): `createSceneFoley`
 - [the state one film plays by, shared by all that play it](world.md#the-state-one-film-plays-by-shared-by-all-that-play-it): `createScenePlayback`
 - [the way of the sun and the moon through a day](world.md#the-way-of-the-sun-and-the-moon-through-a-day): `createSunMoonCycle`
 - [water that mirrors what stands about it](world.md#water-that-mirrors-what-stands-about-it): `createPlanarReflection`
 - [weather that comes and goes](world.md#weather-that-comes-and-goes): `createWeather`
+- [what a frame costs, by script and by card, part by part and from fixed views](world.md#what-a-frame-costs-by-script-and-by-card-part-by-part-and-from-fixed-views): `createFrameBench`
 - [what an address of a world leads to, and where an old one leads now](world.md#what-an-address-of-a-world-leads-to-and-where-an-old-one-leads-now): `createSiteAddresses`
 - [work done on other threads, so that the picture never waits](world.md#work-done-on-other-threads-so-that-the-picture-never-waits): `createPool`
 
@@ -698,6 +707,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [a graph on a canvas of one's own](page.md#a-graph-on-a-canvas-of-ones-own): `createGraphPainter`
 - [a graph that visitors search and walk](page.md#a-graph-that-visitors-search-and-walk): `createGraphPage`
 - [a key and a button for flying or walking, and for day or night](page.md#a-key-and-a-button-for-flying-or-walking-and-for-day-or-night): `createDaySwitch`
+- [a land raised behind the bar, with its times kept and a failure told](page.md#a-land-raised-behind-the-bar-with-its-times-kept-and-a-failure-told): `createWorldStart`
 - [a large graph that opens at once, laid out by the build](page.md#a-large-graph-that-opens-at-once-laid-out-by-the-build): `packGraph`
 - [a large search index, small on its way to the visitor](page.md#a-large-search-index-small-on-its-way-to-the-visitor): `packSearchIndex`
 - [a legend, a search's results or a card beside a drawing](page.md#a-legend-a-searchs-results-or-a-card-beside-a-drawing): `createGraphParts`
@@ -724,7 +734,6 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [a wiki of a world, whose articles know their places](page.md#a-wiki-of-a-world-whose-articles-know-their-places): `createWorldWiki`
 - [a wiki of a world: its people, places and things, linked both ways](page.md#a-wiki-of-a-world-its-people-places-and-things-linked-both-ways): `createWiki`
 - [a word in the log where a broken light would draw the world black](page.md#a-word-in-the-log-where-a-broken-light-would-draw-the-world-black): `createLightWatch`
-- [an arrival behind the dark whose first view is spread over frames](page.md#an-arrival-behind-the-dark-whose-first-view-is-spread-over-frames): `movesPeople`
 - [buttons on the page for what the keys do](page.md#buttons-on-the-page-for-what-the-keys-do): `createPageButtons`
 - [Esc that puts away whatever lies over the world, the topmost first](page.md#esc-that-puts-away-whatever-lies-over-the-world-the-topmost-first): `createStepBack`
 - [figures on the screen that cost the page nothing to draw](page.md#figures-on-the-screen-that-cost-the-page-nothing-to-draw): `attachPerfBoxWorker`
@@ -734,6 +743,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [names on a drawing that never cover each other](page.md#names-on-a-drawing-that-never-cover-each-other): `createLabelPlacer`
 - [names over people and places that cost no frame when the first is seen](page.md#names-over-people-and-places-that-cost-no-frame-when-the-first-is-seen): `namesToWarm`
 - [numbers of a world side by side, as text a build can write](page.md#numbers-of-a-world-side-by-side-as-text-a-build-can-write): `chartHtml`
+- [one bar and one count over all that is done until the visitor stands where they chose to go](page.md#one-bar-and-one-count-over-all-that-is-done-until-the-visitor-stands-where-they-chose-to-go): `createArrivalCount`
 - [one look for everything that stands round the world](page.md#one-look-for-everything-that-stands-round-the-world): `applyPageTheme`
 - [pages that a search engine finds and describes](page.md#pages-that-a-search-engine-finds-and-describes): `describePage`
 - [places that stand only at some chapters of a story](page.md#places-that-stand-only-at-some-chapters-of-a-story): `standsAt`
