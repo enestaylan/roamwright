@@ -98,9 +98,11 @@ export function createRoomShell(kit) {
   const filling = ({ window, door, fill }) => fill ?? (window ? kit.glazed(window) : door ? kit.doorLeaf(door) : undefined);
 
   function wall(room, row, { high, look }) {
-    const { from, to, gaps = [], panels = [], posts, pilasters: piers, high: own = high, ...rest } = row,
+    const { from, to, gaps = [], panels = [], posts, pilasters: piers, inner = false, high: own = high, ...rest } = row,
+      lit = room.windows.length,
       holes = gaps.map(gap => ({ at: gap.at, w: gap.wide, h: gap.high, sill: gap.sill ?? 0, fill: filling(gap) })),
       frame = kit.wallRun(room, from, to, own, holes, { ...look, ...rest, ...(rest.of && { gb: room.B[rest.of] }) });
+    if (inner) room.windows.length = lit;
     for (const { along: [start, end] = [0, frame.len], high: up = 1, wood } of [panels].flat())
       kit.wainscot(room, frame, start, end, up, holes, wood);
     if (posts) kit.posts(room, frame, posts.at, own, posts.wood);
@@ -139,7 +141,7 @@ export function createRoomShell(kit) {
    * @param {object[]} [told.walls] Each `{ from: [x, z], to: [x, z] }`, the room on its right, with a look of its own where it has one, its `high`
    *   and `base`; its `gaps`: `{ at, wide, high, sill, window | door }`, `at` the metres along it of the gap's middle, `window` as `glazed` and `door`
    *   as `doorLeaf` take them, or a `fill` of the caller's; its `panels`, one or several of `{ along: [start, end], high, wood }`; its `posts`: `{ at: [...], wood }`;
-   *   and its `pilasters`: `{ at: [...], wide, deep, of, tone }`.
+   *   its `pilasters`: `{ at: [...], wide, deep, of, tone }`; and `inner`, where no daylight comes in by its gaps: what lies behind has windows of its own.
    * @param {object[]} [told.floors] Each `{ x: [from, to], z: [from, to], y }`: boards, of a `wood`, with what else `boards` takes, and `trodden`: the
    *   ways they are worn pale along, `{ from: [x, z], to: [x, z], broad }`; or tiles of one or two
    *   colours in turn (`chequer: [a, b]`), `size` metres each, `of` a surface of the room's, with a `border` and `rings: { radius, tones }` round the middle.
