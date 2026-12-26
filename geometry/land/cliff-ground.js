@@ -2,6 +2,8 @@
  * The ground about the faces of cliffs: which columns lie over a place, the height of the face there, and how far the land's own
  * points are drawn lower so that none of the old wall stands out through the rock. For `geometry/land/cliff-faces.js`. Plain
  * arithmetic, the same on a page and in a worker.
+ *
+ * @level place
  * @module
  */
 

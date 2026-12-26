@@ -1,6 +1,8 @@
 /**
  * A canine's fore and hind limb as parts of a field (creature-field.js), from the shoulder blade and the croup to the claws' roots: for the left
  * side, which the field mirrors. In withers heights.
+ *
+ * @level part
  * @module
  */
 

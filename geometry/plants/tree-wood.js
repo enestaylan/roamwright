@@ -2,6 +2,8 @@
  * The wood of a grown tree: each limb one skin from its foot to its tip, so no joint shows, swollen where it leaves its parent, the
  * bole flared into roots that run out and down under the ground. Each vertex tells the shader where on the bark it lies (`aBark`,
  * rendering/materials/bark-color.js). Worker-safe: plain arithmetic.
+ *
+ * @level part
  * @module
  */
 

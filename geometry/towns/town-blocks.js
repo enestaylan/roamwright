@@ -4,6 +4,8 @@
  * canals along its edge; those that run within a few degrees of its longest are squared to it, the next longest group to its
  * own, so a block reads as one or two grids, its lanes winding between squared houses, not as many plots each turned to its
  * own way. Worker-safe.
+ *
+ * @level place
  * @module
  */
 

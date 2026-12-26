@@ -2,6 +2,8 @@
  * A column (or any upright round shaft) that crumbles where it stands: its stone turns to chunks that let go from the top
  * down, fall under their weight, tumbling and wearing away to dust as they go, and settle in a low heap round its foot. One
  * instanced mesh, built once; the frame's update writes the chunks' matrices and allocates nothing.
+ *
+ * @level part
  * @module
  */
 import * as THREE from 'three';

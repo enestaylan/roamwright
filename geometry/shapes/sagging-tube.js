@@ -1,5 +1,7 @@
 /**
  * A rope, a cable or a hose that hangs between two points which may move.
+ *
+ * @level matter
  * @module
  */
 

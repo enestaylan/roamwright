@@ -2,6 +2,8 @@
  * The way of a beast that turns as it walks: no four-legged animal spins on the spot, so its round of halts (motion/crowds/crowd-routine.js), laid
  * out as straight legs, is walked in curves. Each leg leaves its halt the way the beast stands there, bends round to the next, runs straight,
  * and bends into the way it will stand: the shortest such line of two arcs and a straight between them. Worker-safe.
+ *
+ * @level part
  * @module
  */
 import { wrapRadians } from '../../math/numbers/periodic.js';

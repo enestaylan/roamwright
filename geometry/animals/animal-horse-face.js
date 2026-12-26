@@ -1,6 +1,8 @@
 /**
  * What a horse's head has beside its skin (animal-horse-body.js): the eyes in the sockets the skull leaves for them (a withered
  * horse's are empty), and the ears.
+ *
+ * @level part
  * @module
  */
 

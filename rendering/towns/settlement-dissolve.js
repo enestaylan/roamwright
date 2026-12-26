@@ -3,6 +3,8 @@
  * finished while one batch is dissolving waits and goes in together with the next. A block let go waits, drawn as it stands, for the
  * batch dissolving out before it, then is drawn in its kinds' dissolving-out materials (from a share of 1 to 0) and is let go of once
  * it is gone.
+ *
+ * @level place
  * @module
  */
 

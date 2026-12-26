@@ -1,6 +1,8 @@
 /**
  * The house kit's builders, one per material, and the frame its parts are placed in: kitPush and kitPop move it, facePut places on a
  * wall. Worker-safe: no DOM, no WebGL.
+ *
+ * @level matter
  * @module
  */
 

@@ -1,6 +1,17 @@
 /**
  * The rounds of a town's trams and buses: which lanes one goes by, where it stops, and what goes there. Pure arithmetic on a plan and
  * its lanes; `street-traffic.js` drives them.
+ *
+ * ```js
+ * const { plan } = planQuarter({ seed: 7 }),
+ *   net = streetLanes(plan),
+ *   round = wideRound(net, junctionsAlong(plan, plan.legs[0].line));
+ * const stops = stopsOn(net, round, ROUND_KINDS.bus.length);
+ * // `createStreetTraffic({ rounds: [{ kind: ROUND_KINDS.bus, count: 3, round, stops }] })` sends three of them round
+ * ```
+ *
+ * @level place
+ * @need the round of a tram or a bus through a town, and its stops
  * @module
  */
 

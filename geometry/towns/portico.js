@@ -4,6 +4,8 @@
  * portico's roof back to its hall). The stylobate or podium under them, and the stairs up to it, stay the caller's: they differ
  * by building. Built into any builder with `add(geometry, color, matrix)` and `box(x, y, z, w, h, d, color)` (y the bottom),
  * in a frame of `u` across, `y` up and `v` along, placed at (u, y, -v). Worker-safe (no DOM or WebGL).
+ *
+ * @level part
  * @module
  */
 

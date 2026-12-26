@@ -1,5 +1,7 @@
 /**
  * Keeps the sun's shadow map still under a moving viewer and a turning sun, so that the edges of shadows do not crawl.
+ *
+ * @level world
  * @module
  */
 

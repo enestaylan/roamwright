@@ -1,6 +1,8 @@
 /**
  * Pure map view framing, sizing, zoom bounds, marker hit-testing, marker clustering, and
  * orthogonal rectangle-union outlining. Worker-safe: imports nothing of Three.js or the DOM.
+ *
+ * @level page
  * @module
  */
 import { clamp } from '../../math/numbers/scalar.js';

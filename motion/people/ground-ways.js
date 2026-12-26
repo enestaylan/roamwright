@@ -2,6 +2,8 @@
  * The ways between lying and standing (motion/people/ground-change.js goes them): where the hips, the trunk, the hands and the feet are at
  * each share of the way up. Lengths are in figure units (a person 1.8 m tall), angles in radians. The times of single parts are
  * estimates; no measured course of somebody getting up was at hand.
+ *
+ * @level matter
  * @module
  */
 /** In a table, in place of a value: as the body lies. */

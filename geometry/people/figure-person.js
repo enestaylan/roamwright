@@ -6,6 +6,8 @@
  *
  * What hides or replaces a face (a mask, a bare skull, tusks) is still fitted to the plain head (figure-head.js), and a look
  * that wears one has that head.
+ *
+ * @level part
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';

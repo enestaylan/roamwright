@@ -206,7 +206,7 @@ floorHatch(into, { aside: 1.5, wide: 1, open: 1 }); // its leaf thrown right bac
 ```js
 import { GeometryBuilder } from 'roamwright';
 import { beltWith } from 'roamwright/geometry/people/belt-part.js';
-import { buildTool } from 'roamwright/geometry/props/tool-kinds.js';
+import { buildTool } from 'roamwright/geometry/props/build-tool.js';
 
 const into = new GeometryBuilder();
 const { belt } = beltWith(into, { colour: 0x33261a, pouch: { colour: 0x7a4a2a } });
@@ -282,20 +282,6 @@ lateenYard(boat, { at: yard.at, fits: yard, sail: 0x9c3b2a });
 ```
 
 **Shown by:** [from-map-town.js](../../examples/from-map-town.js), [small-world-life.js](../../examples/small-world-life.js).
-
-## A boatman who rows his boat himself
-
-`createRower` of `rendering/people/rower.js`. A man at the oars of a small boat: one posed figure that holds the grips of both looms and goes with them, stroke by stroke, with no bones to move.
-
-```js
-import { createRower } from 'roamwright/rendering/people/rower.js';
-
-// `boat.ports` are her two oars' (geometry/ships/ship-oars.js), `body` a figure posed as FIGURE_ATTITUDES.rowing
-const row = createRower({ parent: boat.group, geometry: body, material, ports: boat.ports });
-row(3.2 * seconds); // each frame: how far on the stroke is, radians
-```
-
-**Gives back:** Moves him to where the stroke has come to, by the same phase and orders as the oars. It allocates three short lists a call.
 
 ## A bone, a rib cage, a skeleton of my own
 
@@ -536,21 +522,6 @@ const post = geometryOf(incisedColumnArrays({ height: 3.4, grooves: 3, seed: 7 }
 ```
 
 **Gives back:** `position`, `normal`, `color`, `index`.
-
-## A cast whose people have homes: on the ground, in a room, or aboard what moves
-
-`actorNameSeed` of `motion/films/cast-actors.js`. Pure cast actor records, deterministic name seeding, home placement (ground anchors, interior spaces, moving reference frames and orbits), and scene-state transitions. Free of Three.js so workers and Node tests can evaluate actor placement directly.
-
-```js
-import { actorNameSeed, homesOf, placeCastActor } from 'roamwright/motion/films/cast-actors.js';
-
-const homes = homesOf({ home: [{ at: 'mill' }, { in: 'cellar', d: [1, 0] }] }); // two: whoever has more than one is met at each
-const mira = { home: homes[0], x: 0, z: 0, yaw: 0 };
-placeCastActor(mira, 4, 9, Math.PI);
-console.log(mira.x, mira.z, actorNameSeed('mira')); // 4 9, and the number her looks are drawn from, the same each time
-```
-
-**Gives back:** Unsigned 32-bit integer seed.
 
 ## A chain from a wall to a wrist, over a well or under a lamp
 
@@ -1075,6 +1046,20 @@ const { P, N, idx } = faceSculpt(headFn(HEAD_PRESETS.man, false), FACE_COARSE); 
 ```
 
 **Gives back:** Positions, normals, channels and triangles.
+
+## A face sculpted from its features
+
+`headFn` of `geometry/people/head-shape.js`. The face of a figure drawn from its features: brow, eyes, nose, lips, jaw, ears' roots, and the marks of age and scars.
+
+```js
+import * as THREE from 'three';
+import { HEAD_PRESETS } from 'roamwright/geometry/people/head-presets.js';
+import { headFn } from 'roamwright/geometry/people/head-shape.js';
+
+const face = headFn({ ...HEAD_PRESETS.woman, nose: 1.2 }),
+  at = new THREE.Vector3();
+face(new THREE.Vector3(0, 0, 1), at, {}); // where the face lies straight ahead, metres from the head's middle
+```
 
 ## A face, in any skin and of any cast
 
@@ -1699,20 +1684,6 @@ const { fireSite } = buildLonghouseHearth({ stone, wood }, { x: 2, z: -1 }); // 
 
 **Gives back:** `bounds`, `fireSite`. **Shown by:** [camps-longhouse.js](../../examples/camps-longhouse.js).
 
-## A herd that goes down to the water and back, by the hour
-
-`driveToWater` of `motion/herds/crowd-water.js`. Daily watering treks for grazing herds and their herders: assigns a shore offset and departure lead time per member, advances each member toward water and back smoothly on the daily clock, and locates the nearest river or lake edge within walking reach.
-
-```js
-import { driveToWater, waterNear } from 'roamwright/motion/herds/crowd-water.js';
-
-const river = { fine: [[40, -30], [40, 0], [40, 30]] },
-  shore = waterNear(0, 0, 90, { rivers: [river] }), // the nearest water within 90 metres of the pasture
-  herd = [{ ax: 2, az: 1 }, { ax: -3, az: 4 }];
-if (shore) driveToWater(herd, { cx: 0, cz: 0, wx: shore.x, wz: shore.z, seed: 7 });
-console.log(herd[0].lead, herd[0].trips); // when it sets out, and how often in a day
-```
-
 ## A hole broken through a wall, with its bricks lying before it
 
 `holeThrough` of `geometry/props/wall-hole.js`. Where something has gone through a wall: a hole with the broken ends of its courses, the dark behind it, and its bricks on the ground before it.
@@ -2215,6 +2186,17 @@ const head = new THREE.Mesh(geometryOf(creaturePart('wyvern', 'head')), creature
 
 **Gives back:** The material. **Shown by:** [small-world-life.js](../../examples/small-world-life.js).
 
+## A mattress, a cover and pillows on a bed
+
+`bedLinen` of `geometry/props/bedding.js`. What lies on a bed: the mattress, a cover, pillows and a canopy.
+
+```js
+import { bedLinen } from 'roamwright/geometry/props/bedding.js';
+
+const linen = [0.7, 0.66, 0.58];
+bedLinen(into, 0, 0.55, 0, { width: 1.1, length: 1.9, tick: 0.16, cover: 1.4, drop: 0.2, linen, ticking: linen, coverTone: linen });
+```
+
 ## A meadow that is trodden bare where a camp stands and grows over again when it has gone
 
 `createRegrowth` of `rendering/plants/regrowth.js`. Ground that is bare for a time and then grown over again: the strips a camp, a market or a field of battle keeps clear while it stands. The grass over each is laid afresh as it is trodden bare or grows again, and only there.
@@ -2582,9 +2564,20 @@ street.at(20, 2.5); // [20, -2.5, 2.5]: 20 m along it, 2.5 m to its right, and t
 
 **Gives back:** `[u, v, height]` so many metres along it and `side` metres to the right of its way, u to the right of v as x is of y; past either end it runs on as its last leg does, at that end's height.
 
+## A pool of still, dark water in a basin or a hollow
+
+`addStillPool` of `rendering/water/still-pool.js`. Still water or another liquid lying flat in a basin, a spring or a hollow: dark and glossy, one mesh, without waves or a mirror.
+
+```js
+import { addStillPool } from 'roamwright/rendering/water/still-pool.js';
+
+addStillPool(scene, { x: 4, y: 0.3, z: -2, width: 3.2, depth: 2.4 }); // a round one
+addStillPool(scene, { x: 9, y: 0.3, z: -2, width: 3, depth: 5, square: true, material }); // within a kerb, in the page's own water
+```
+
 ## A pool, a basin or a fountain's trough in a court or a garden
 
-`kerbedPool` of `geometry/towns/basin-parts.js`. Water kept in a court: a pool with its kerb of dressed stone and its floor of glazed tiles. The water is a sheet of its own, for the page's own material lies on it: the joint `water` says where and how large (`addStillPool`, rendering/towns/ruins-fittings.js). Worker-safe.
+`kerbedPool` of `geometry/towns/basin-parts.js`. Water kept in a court: a pool with its kerb of dressed stone and its floor of glazed tiles. The water is a sheet of its own, for the page's own material lies on it: the joint `water` says where and how large (`addStillPool`, rendering/water/still-pool.js). Worker-safe.
 
 ```js
 import { createHouseKit, createUnitShapes } from 'roamwright';
@@ -3244,6 +3237,30 @@ strungBeast(into, { at: top.at, drop: 0.5, hide: 0x8a7e68, horns: 0.2 });
 strungBeast(into, { long: 0.32, legs: 1.5, drop: 0.1, hide: 0x7a6448 }); // a hare
 ```
 
+## A sleeping gallery on a flat roof
+
+`galleryParts` of `geometry/towns/house-kit-courtyard-roof.js`. What stands on a courtyard house's roof: a wind tower, a ribbed dome on its drum (or a built one, in a look of its town's), a room set back from the front, an open sleeping gallery, and the terrace's awning, washing, jars and pigeon cote. Worker-safe.
+
+```js
+import { galleryParts } from 'roamwright/geometry/towns/house-kit-courtyard-roof.js';
+
+const [wall, cap] = [[0.42, 0.34, 0.24], [0.3, 0.24, 0.17]];
+galleryParts({ x: 0, z: 0, w: 4, h: 2.4, d: 3, cap }, wall, (x, y, z, w, h, d, colour) => into.box(x, y, z, w, h, d, colour));
+```
+
+## A smooth face of rock before a land's own steep wall
+
+`rolledWall` of `geometry/land/kept-wall.js`. The wall of a height field's own ground, as a rock face laid before it stands where that wall is kept: rolled smooth. The triangles of a sheer wall that runs aslant of its grid stand in teeth, each as wide as a cell; a face that followed them would be toothed too, and one laid clear of them would bury what is built on the wall. So it lies on the foremost of them and bows only a little into the gaps between, as a great wheel rolled along the wall would. Whatever is set on such a wall is seated by the same ground. Plain arithmetic, the same on a page and in a worker.
+
+```js
+import { rolledWall } from 'roamwright/geometry/land/kept-wall.js';
+
+const wall = rolledWall((x, z) => (x + 0.3 * z < 0 ? 12 : 0), 1, 0); // a wall that faces +x, in teeth where it runs aslant of the grid
+wall(0.5, 3); // the height there with the rolled face over it
+```
+
+**Gives back:** Its height with the wall's rolled face over it.
+
 ## A spider's web across a street, a gorge or a ruined tower, seen from below or from far off
 
 `buildHungWeb` of `geometry/animals/hung-web.js`. A great web hung between two high places: its rim slung from one to the other in two sagging lines, spokes to a hub that is off its middle, rings of thread that hang a little between the spokes, drops of rain on its lower rim, and by chance something wrapped up in it.
@@ -3399,6 +3416,19 @@ const { poseActor } = createFigurePose({ creatures: { wasps: createSwarmActing({
 
 **Gives back:** `motion`, `place`.
 
+## A table, a seat or a bed of my own, joined from legs, a back, arms and cushions
+
+`trestles` of `geometry/props/furniture-parts.js`. What tables and seats are joined from: legs with their rails, a trestle, a top of planks, a back, arms and a cushion. Each stands upright at its joint, x across and its front to +z, and gives back the joints the next part stands on.
+
+```js
+import { cushion, trestles } from 'roamwright/geometry/props/furniture-parts.js';
+
+const { top } = trestles(into, { wide: 1.8, deep: 0.8, high: 0.72 }); // into a geometry builder
+cushion(into, { at: top.at, wide: 0.4, deep: 0.4, thick: 0.1 }); // on what lies over them
+```
+
+**Shown by:** [scenes-room.js](../../examples/scenes-room.js).
+
 ## A tail, for a beast of my own
 
 `tail` of `geometry/animals/creature-tail.js`. A creature's tail, for a body put together from parts (creature-parts.js).
@@ -3476,6 +3506,50 @@ assemble(into, {
 });
 hungThing(into, { thing: THINGS.jug, by: 'foot' }); // by itself, upside down
 ```
+
+## A thing of my own on a figure's bone: a standard, a strap, a trophy
+
+`part` of `geometry/people/gear-part.js`. A part of what a person wears or carries, laid on a bone: shapes, rods and tubes in a frame of its own on the body.
+
+```js
+import * as THREE from 'three';
+import { HAND_R } from 'roamwright/geometry/bodies/figure-bones.js';
+import { part } from 'roamwright/geometry/people/gear-part.js';
+
+const pole = part(into, HAND_R, new THREE.Matrix4()); // into the figure's builder
+pole.rod([[0, 0.015, 0.015, [0.14, 0.07, 0.03]], [1.8, 0.012, 0.012, [0.14, 0.07, 0.03]]]); // rings along z: where, how thick, how broad, its colour
+```
+
+**Gives back:** The part, each method returning it again.
+
+## A thing of my own set in a room, against its wall or in its way
+
+`startRoom` of `geometry/rooms/room-frame.js`. A room in the making, and the placing helpers every room builder shares: a room is laid out in its own frame (metres east along x and south along z of its origin, y up from its floor) into one geometry builder per surface, and gathers as it is laid out what bars a walker's way and what its baked light is worked out from (windows, lamps and the boxes that block light). The surfaces, the openings, the lights and the furniture of `createRoomKit` all build into such a room.
+
+```js
+import { bar, put, startRoom } from 'roamwright/geometry/rooms/room-frame.js';
+
+const room = startRoom('cell', { x: 20, z: 5 });
+put(room.B.wood, room, 1.2, 0, 0.4, 0.5, 0.45, 0.5, [0.14, 0.07, 0.03]); // a stool half a metre wide, by the room's own metres
+bar(room, 1.2, 0.4, 0.25, 0.25); // which nobody walks through
+```
+
+**Gives back:** The room: `{ id, O, g, detail, solid, fireboxes, windows, lamps, occluders, doors, wallSpans, tops, maxTopY, B }`, `B` its builders by surface. **Shown by:** [scenes-room.js](../../examples/scenes-room.js).
+
+## A thing set on a beast's head, by the head's own lengths
+
+`beastHeadFrame` of `geometry/animals/beast-skull.js`. The head of a clawed beast (a cat, a bear, a rat) or of a reptile as parts of a field (creature-field.js), from a table of its own measurements: the crown, the cheeks, the brow and the socket, the muzzle with its lips and its nose, and the lower jaw hanging open on its hinge with the mouth between. A table's lengths are the head's own: 1 is from the back of the skull to the tip of the nose.
+
+```js
+import { beastHeadFrame, hung } from 'roamwright/geometry/animals/beast-skull.js';
+
+const head = { long: 0.42, slope: 0.5, gape: 0.4, hinge: [0, -0.1, 0.2] }; // of the beast's build, as `poll`, where its neck meets the skull
+const place = beastHeadFrame({ poll: [1.05, 0.8] }, head);
+place(0, 0.1, 0.6); // on the bridge of the nose, however the head hangs
+place(...hung(head, 0, -0.1, 0.8)); // on the lower jaw, which is sculpted open
+```
+
+**Gives back:** The frame.
 
 ## A thing with a broad foot on a slope
 
@@ -3565,6 +3639,20 @@ const PieceBatch = createPieceBatch({ renderer, camera });
 ```
 
 **Gives back:** A mesh constructor. Create one instance per batch material. **Shown by:** [from-map-town.js](../../examples/from-map-town.js), [from-map.js](../../examples/from-map.js).
+
+## A town's own directions on a land: along its front, inland from it, out of its gates
+
+`townFrame` of `geometry/towns/town-frame.js`. A town's own frame on a land: `u` along its front, `v` inland from it, the frame of each of its gates, and how far a place lies in or about the town. Plain arithmetic, the same on a page and in a worker.
+
+```js
+import { townFrame } from 'roamwright/geometry/towns/town-frame.js';
+
+const plan = { yaw: 0.3, half: 160, depth: 220, quayHalf: 90, quay: 3, rise: 10, gates: [] },
+  frame = townFrame({ id: 'port', x: 400, z: -200, water: 0, plan });
+const [x, z] = frame.world(0, 80); // eighty metres inland of the middle of its front
+```
+
+**Shown by:** [small-world-town.js](../../examples/small-world-town.js).
 
 ## A travois, a drag sledge of poles for a wounded or a sleeping person
 
@@ -4170,6 +4258,19 @@ import { strewBones } from 'roamwright/geometry/props/bone-field.js';
 strewBones(into, createUnitShapes(), { x: 0, z: 0, outer: 20, count: 300, groundAt, random: mulberry32(7) });
 ```
 
+## Bones, splinters or spent arrows flying through the air
+
+`stickShower` of `geometry/props/stick-shower.js`. A sheet of short sticks with knobs at their ends, thrown every way through the air: bones, splinters, spent arrows, a storm's litter. One sheet is one geometry, to be drawn many times over, staggered, as it falls.
+
+```js
+import { stickShower } from 'roamwright/geometry/props/stick-shower.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+
+const sheet = stickShower(mulberry32(4), { count: 60, size: [10, 6, 4], colour: () => [0.5, 0.45, 0.36] }); // drawn many times over, staggered
+```
+
+**Gives back:** The sheet, coloured by vertex.
+
 ## Books on a shelf of my own, a scroll, papers, a bunch of feathers
 
 `bookRow` of `geometry/props/book-parts.js`. What is written and read: books shut, open and in a row, scrolls, papers and quills. Each lies or stands at its joint, its front to +z.
@@ -4213,25 +4314,6 @@ console.log(heap.count);
 ```
 
 **Gives back:** Its corners with their normals, and its bounding box.
-
-## Buildings one can enter, told by a soft light on their edges
-
-`createDoorwayLights` of `rendering/towns/doorway-lights.js`. The ways into buildings whose insides are spaces of their own, shown by the buildings themselves: a building's outline is drawn as a soft line of light, which from the air marks it out among the roofs and dims as the visitor comes close, and a faint glow hangs down its walls from it, so the building shines a little, brighter at its edges; both breathe slowly, as a lamp's flame does. A pillar of light can stand beside the doorway, rising over the building. The doorway takes a visitor inside, on foot or flying in to it, and so does the building itself, wherever they walk into its walls or fly through them or its roof (`runtime/towns/building-bodies.js`).
-
-```js
-import { createDoorwayLights } from 'roamwright/rendering/towns/doorway-lights.js';
-
-const doors = createDoorwayLights({
-  places: [{ id: 'mill', enter: 'cellar', x: 40, z: -20, door: [0, 4] }],
-  spaces: { world: spaces.space },
-  isBuilt: id => id === 'world',
-  getSpace: () => spaces.space,
-  root: scene,
-});
-console.log(typeof doors);
-```
-
-**Gives back:** `build()` raises the lights of what stands now; `update()` runs each frame; `disarm()` as the visitor arrives anywhere, so that nobody is taken straight back through a door; `release(id)` when a space is let go, its lights with it; `buildingWithin(distance)` is the nearest place whose door is open and whose walls can be gone into, that many metres about the visitor or nearer.
 
 ## Buildings that stop a flier exactly where they are drawn, their doors and arches open
 
@@ -4358,7 +4440,8 @@ const { isSeen } = createVisibilityQueries({ renderer, camera, frame: () => fram
 `landEdgeGrid` of `geometry/land/land-edge.js`. Land past a land's edge, so that no horizon is empty. Two things, each plain arrays that the caller makes meshes of:
 
 ```js
-import { landEdgeGrid, landEdgeHeightAt } from 'roamwright/geometry/land/land-edge.js';
+import { landEdgeHeightAt } from 'roamwright/geometry/land/land-edge-height.js';
+import { landEdgeGrid } from 'roamwright/geometry/land/land-edge.js';
 
 const sheet = { x0: -1000, z0: -1000, size: 2000 },
   grid = landEdgeGrid({ sheet, groundAt: (x, z) => 12 + 0.002 * x, sea: 0 });
@@ -4784,6 +4867,19 @@ coat(shape, { color: 0x6b4a32, back: 0x35261c, long: 0.07 });
 
 **Shown by:** [small-world-creatures.js](../../examples/small-world-creatures.js).
 
+## Houses far off that light their windows by night
+
+`createPlainHouseMaterials` of `rendering/towns/plain-houses.js`. What the plain houses of a settlement are drawn with, as they stand past the reach of their detail (`createTowns`): walls that paint their own windows, doors and timber where the house near by has them, and roofs in its colour.
+
+```js
+import { createPlainHouseMaterials } from 'roamwright/rendering/towns/plain-houses.js';
+
+const night = { value: 0 }, // 1 when it is dark
+  plain = createPlainHouseMaterials({ night }); // `walls`, `roofs`, `gables` and `distant`, for `standPlaceTown({ plain })`
+```
+
+**Gives back:** For `standPlaceTown`'s `plain`, or a `Town`'s walls and roofs, `createTowns`' gables and its mesh for the distance. **Shown by:** [from-map-town.js](../../examples/from-map-town.js).
+
 ## How far each place lies from what people built, for what wears or roughens the ground
 
 `wildness` of `geometry/land/land-wildness.js`. How wild each point of a land's grid is: how far it lies from what people built and laid out (towns and landmarks, the grounds its scenes are played on, roads, the channels of streams, farmland, water, the land's own edge). What wears or roughens the ground reads it: erosion (`erosion.js`) and the relief near the eye (`land-near-relief.js`) each touch only what it leaves wild, each with its own reach.
@@ -4897,26 +4993,6 @@ layBodies({
   random: mulberry32(4),
 });
 ```
-
-## Many riders on their mounts in one draw, seated, rising and getting down
-
-`createMountedCompany` of `rendering/people/mounted-stances.js`. A company in the saddle, drawn as one: every rider of the same look, seated astride with his soles where the stirrups are, rising as the mount comes down, standing on a slope with one knee more bent than the other, and tucked for the leap off. Each stance is a figure fixed in it (posed-figure.js), and the draw goes from one to the next by how much of each it is told. The one rider the lens is close to may be a mesh of his own, finely made.
-
-```js
-import { createMountedCompany, SADDLE } from 'roamwright/rendering/people/mounted-stances.js';
-
-export function ridersOf(buildBody, look) {
-  const { mesh } = createMountedCompany({
-    ...{ count: 12, look, seed: 3, buildBody, saddle: { ...SADDLE, hip: 1.1 } },
-    seated: { bow: 0.3, arms: -0.6, fore: -0.5 },
-    stances: [{ reach: [0.3, 0.3], bow: 0.1, arms: 0.1, fore: -0.7 }], // up in the stirrups
-  });
-  mesh.setMorphAt(0, { morphTargetInfluences: [0.5] }); // the first half risen
-  return mesh; // its instances are set as any other's
-}
-```
-
-**Gives back:** Neither is culled by its bounds; `close` is set by its own matrix.
 
 ## Many things set out in a row, strewn, heaped or stacked
 
@@ -5098,19 +5174,6 @@ import { tiledMesh } from 'roamwright/rendering/batches/frustum-tiles.js';
 const plain = tiledMesh(new THREE.PlaneGeometry(900, 900, 200, 200), new THREE.MeshStandardMaterial());
 ```
 
-## One wind for the trees, the sails and the smoke
-
-`createWind` of `motion/weather/wind.js`. Share the same horizontal wind between simulation code and shader effects.
-
-```js
-import { createWind } from 'roamwright/motion/weather/wind.js';
-
-const { wind, uniforms, update } = createWind({ speed: 1.5, direction: 0.4 });
-update(seconds, 0); // once a frame; `uniforms` go into any material that sways
-```
-
-**Gives back:** `wind` holds a unit direction (x, z), speed and gust. In the shader, `uWind.xy` is X/Z velocity, `uWind.z` is gust, `uWindAxis` is the fixed prevailing direction, and `uWindDrift` is accumulated displacement in metres. **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [from-map-meadow.js](../../examples/from-map-meadow.js).
-
 ## Outcrops and fallen rock along the uphill side of a mountain road
 
 `trailCuttings` of `geometry/land/trail-cuttings.js`. Where rock stands out over a trail that is cut into a slope: along each length of it, on the side where the ground goes up steeply, the outcrops the frost has loosened, the largest highest up and the rest falling towards the foot. Plain numbers, for a world to stand its own rocks on. Worker-safe.
@@ -5136,23 +5199,6 @@ import { frontShare, mixSkin } from 'roamwright/geometry/people/skin-paint.js';
 const { buildBody } = createFigureBuilder({ finish: parts => mixSkin(parts, 0xd8c38e, frontShare({ breadth: 1 })) });
 const swimmer = buildBody({ bare: 1, skin: 0x2f4a78 }, 3, 0);
 ```
-
-## People of a crowd who make way for one another and look up as one passes
-
-`peopleNear` of `rendering/people/crowd-minding.js`. What the crowd updater keeps for people who mind one another: the record of the member at hand, with where they look, and the step that lays their sidestep and glance over their routine (motion/crowds/crowd-company.js); how they turn, and the ground they stand on.
-
-```js
-import { peopleNear } from 'roamwright/rendering/people/crowd-minding.js';
-
-const near = peopleNear({
-  eye: { x: 0, z: 0 },
-  space: { id: 'world', ground: () => 0 },
-  crowds: [{ list: [{ x: 3, z: 4, height: 1.7 }] }],
-});
-console.log(near.length); // who stands within 40 metres of a point
-```
-
-**Gives back:** Where their feet are, metres.
 
 ## People who keep hours, and change places at once when the visitor turns the clock
 
@@ -5337,6 +5383,20 @@ useAtFrameStart(); // at the head of each frame
 ```
 
 **Gives back:** `useAtFrameStart()` at the start of each frame; `putToUse(programs, signal)` gives a promise kept when they have been used; `schedule`, `useProgram` and `hasWaiting` are the steps it is made of.
+
+## Shadows, rats or husks that pour over the ground and are gone
+
+`createGroundStream` of `rendering/effects/ground-stream.js`. A stream of shapes that pours over the ground for a while and is gone: shadows before an army, blown husks, a run of rats. Each shape sets out a little after the first, skims the ground at its own pace, swaying, and shrinks away at the end of its way. All are one instanced draw.
+
+```js
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+import { createGroundStream } from 'roamwright/rendering/effects/ground-stream.js';
+
+const step = createGroundStream({ geometry, material, parent: scene, ground: groundAt, random: mulberry32(3), x: 20, z: -50, width: 40, count: 30, start: 10, end: 40 });
+step(seconds); // each frame
+```
+
+**Gives back:** Steps the stream to the second `t`. It allocates nothing.
 
 ## Shafts of sunlight, and the dazzle of looking into the sun
 
@@ -5787,7 +5847,7 @@ console.log(bridgeDecks(frame, { ground, ramp: 30 }).length); // 3: the span and
 ```js
 import { GeometryBuilder } from 'roamwright';
 import { fletching } from 'roamwright/geometry/props/arrow-parts.js';
-import { buildTool } from 'roamwright/geometry/props/tool-kinds.js';
+import { buildTool } from 'roamwright/geometry/props/build-tool.js';
 
 const into = new GeometryBuilder();
 buildTool(into, 'arrow', { fletching: { color: 0x8f3a2a } }); // held at its middle, its point ahead
@@ -5911,11 +5971,12 @@ readers.heightAt(100, 60); // 1
 
 ## The ground of a walled town: its streets' level, its quay, its gates' aprons
 
-`townFrame` of `geometry/towns/land-town-ground.js`. A walled town's ground, in the town's own frame: `u` along its front (a port's waterfront), `v` inland from it.
+`createTownGround` of `geometry/towns/land-town-ground.js`. A walled town's ground, in the town's own frame: `u` along its front (a port's waterfront), `v` inland from it.
 
 ```js
 import { createLandSite } from 'roamwright/geometry/land/land-site.js';
-import { createTownGround, townFrame } from 'roamwright/geometry/towns/land-town-ground.js';
+import { createTownGround } from 'roamwright/geometry/towns/land-town-ground.js';
+import { townFrame } from 'roamwright/geometry/towns/town-frame.js';
 import { createNoise } from 'roamwright/math/numbers/noise.js';
 
 const { fbm, vnoise } = createNoise(7),
@@ -5925,8 +5986,6 @@ const { fbm, vnoise } = createNoise(7),
   ground = createTownGround({ fbm, vnoise, site: createLandSite() });
 ground.groundAt(frame, ...frame.world(0, 80), 6); // metres, a street behind the quay
 ```
-
-**Shown by:** [small-world-town.js](../../examples/small-world-town.js).
 
 ## The ground shaking under a blow or a blast, felt by the camera
 
@@ -5958,9 +6017,10 @@ const createBatch = groundBatches(PieceBatch, { renderOrder: 3 }); // for terrai
 `createRidingDeck` of `motion/ships/riding-deck.js`. The deck of something that rides, as one walks on it: a ship at her berth, a raft, a lift, the howdah of a beast. Whoever stands there goes up, down and over with it. Told where it is now and how high its floors are in its own frame, it says how high they are in the world.
 
 ```js
+import * as THREE from 'three';
 import { createRidingDeck } from 'roamwright/motion/ships/riding-deck.js';
 
-const matrix = new Matrix4(); // where she rides, set each frame
+const matrix = new THREE.Matrix4(); // where she rides, set each frame
 const deck = createRidingDeck(matrix, { half: [2.4, 14], heightAt: (x, z) => (z < -9 ? 3.1 : 1.8) }); // her forecastle and her waist
 deck(player.x, player.z); // metres, or -Infinity beside her
 ```
@@ -5985,6 +6045,34 @@ update(1 / 60);
 
 **Gives back:** The stick, -1 to 1 to the right (`x`) and downwards (`y`), the finger on it (`joyId`, -1 for none) and where that came down (`x0`, `y0`, pixels); the finger that looks about (`lookId`) and where it was last (`lx`, `ly`); `up`, the button that climbs (1) or sinks (-1); `lockFail`, whether the browser refused to hold the mouse; `mouseDown`, and where and when it was pressed (`downX`, `downY`, pixels, `downT`, milliseconds), since a short press that stays there is a click.
 
+## The legs, feelers, eyes and hairs of an animal in a shell
+
+`chain` of `geometry/animals/arthropod-parts.js`. What animals in a shell are made of: legs in three links that a foot can hold to the ground, plates, eyes, feelers and hairs, laid down by a HideBuilder with both ways of moving them (`limb` for a crowd's shader, `bone` for a skeleton of its own).
+
+```js
+import { beadEyes, chain } from 'roamwright/geometry/animals/arthropod-parts.js';
+import { HideBuilder } from 'roamwright/geometry/animals/hide-builder.js';
+
+const body = new HideBuilder();
+chain(body, [[0.04, 0.2, 0.3], [0.1, 0.3, 0.45], [0.12, 0.26, 0.6]], [0.008, 0.005, 0.002], { color: [0.05, 0.03, 0.02] }); // a feeler
+beadEyes(body, [[0.05, 0.2, 0.32, 0.015]]); // on both sides
+```
+
+## The light of lamps on a town's walls by night
+
+`createLampWashMaterial` of `rendering/light/lamp-wash.js`. Lamp light on walls, drawn: the fans of `lampWashArrays` added to what is drawn there, so they brighten the stone round each lamp, and only by night.
+
+```js
+import { lampWashArrays } from 'roamwright/geometry/towns/lamp-wash.js';
+import { createLampWashMaterial, lampWashMesh } from 'roamwright/rendering/light/lamp-wash.js';
+
+const wash = createLampWashMaterial({ night: { value: 1 } }), // one for all of them
+  spots = [0, 2, 0, 1, 0, 3, 1, 0.5, 1]; // a lamp two metres up a wall that faces +x
+scene.add(lampWashMesh(lampWashArrays(spots, [1, 0.5, 0.25]), wash));
+```
+
+**Gives back:** The material.
+
 ## The look of one of my people, with what their row says of all of them
 
 `ofPeople` of `geometry/people/people-look.js`. What the row of a people (motion/crowds/crowd-kinds.js) says of the bodies of its people: the words all of them share, and the heads they have. Whoever builds, stands up or moves somebody of theirs asks here, so that a people is told once and is the same in a crowd and in a film.
@@ -5996,6 +6084,22 @@ import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
 defineKind('people', 'fullers', { title: 'Fullers', look: { build: 1.1, hands: { skin: 0x3f6fae } }, face: { man: { nose: 1.3 } } });
 const look = ofPeople({ people: 'fullers', garb: 'tunic' }); // `w: 1.1` and blue hands, and the tunic it was told
 ```
+
+## The net a face is sculpted on, near or far
+
+`withSkullDetail` of `geometry/people/figure-face-grids.js`. The grids a face is sculpted on: its rows from the chin up and its columns across, near and far, and where a point of the face lies on them.
+
+```js
+import { faceSculpt } from 'roamwright/geometry/people/face-grid.js';
+import { FACE, withSkullDetail } from 'roamwright/geometry/people/figure-face-grids.js';
+import { HEAD_PRESETS } from 'roamwright/geometry/people/head-presets.js';
+import { headFn } from 'roamwright/geometry/people/head-shape.js';
+
+const net = withSkullDetail(FACE); // that of a face near by, with the back of the head as fine
+faceSculpt(headFn(HEAD_PRESETS.skull), net); // its points, their normals and its triangles
+```
+
+**Gives back:** The finer grid, made once.
 
 ## The outline of a mesa, a cliff's edge or a shore that wanders, or a fan of scree, from a few points
 
@@ -6266,7 +6370,7 @@ for (const { at } of bays) ironRing(into, { at, up: 1.2, ahead: 0.1 }); // on it
 
 ```js
 import { sootWalls } from 'roamwright/geometry/towns/burned-walls.js';
-import { gateFrame } from 'roamwright/geometry/towns/land-town-ground.js';
+import { gateFrame } from 'roamwright/geometry/towns/town-frame.js';
 
 sootWalls(town, random, { outline: plan.outline, gates: plan.gates.map(gate => gateFrame(plan, gate)), stone: C(plan.wall) });
 ```
@@ -6290,12 +6394,15 @@ crenellatedHead(into, { at: eaves.at, fits: eaves, broken: 0.2 }); // a fifth of
 `createFountainWater` of `rendering/towns/fountain-water.js`. The water of a fountain of bowls: still in its basin and in each bowl, and let down between them in round sheets that foam where they land. It takes the joints of the engine's stonework as they are (`gardenBasin`, `fountainTiers`).
 
 ```js
+import { createHouseKit, createUnitShapes } from 'roamwright';
 import { fountainTiers, gardenBasin } from 'roamwright/geometry/towns/terrace-parts.js';
 import { createFountainWater } from 'roamwright/rendering/towns/fountain-water.js';
 
+const houses = createHouseKit({ shapes: createUnitShapes() }),
+  into = houses.site(houses.kitNew(), { seed: 3 });
 const { water } = gardenBasin(into, { wide: 6 }),
   { bowls } = fountainTiers(into);
-const fountain = createFountainWater(scene, { basin: water, bowls, material: pondWater });
+const fountain = createFountainWater(scene, { basin: water, bowls }); // `material`: the world's own water
 // each frame
 fountain.setTime(seconds);
 ```
@@ -6366,6 +6473,16 @@ import { distantFigure } from 'roamwright/geometry/props/distant-figure.js';
 distantFigure(new GeometryBuilder(), { high: 1.8, cloth: 0x57554b, helm: 0x4e5148, spear: 3.4 });
 ```
 
+## Timbers of a wreck on a shore
+
+`brokenTimber` of `geometry/ships/ship-wreckage.js`. What a broken ship leaves on a shore: beams, planks and ribs, each worn, a little sprung and splintered where it gave way. Plain arrays, for workers and the page alike.
+
+```js
+import { brokenTimber } from 'roamwright/geometry/ships/ship-wreckage.js';
+
+brokenTimber(into, [0, 0.1, 0], [3.2, 0.3, 0.8], { breadth: 0.22, depth: 0.14, colour: [0.1, 0.08, 0.06], seed: 4 });
+```
+
 ## To bring the hand of my own skeleton to a place
 
 `leanFor` of `motion/walking/body-reach.js`. A hand of any skeleton brought to a place (geometry/bodies/skeleton.js): the elbow falls out and down as an arm's does, the palm comes to the place and not the wrist, and a place too far or too low has the back and the knees go with it. Numbers only, and nothing new made in a frame. A near figure's hand, on bones of three.js in the world, is `createArmReach` (figure-reach.js).
@@ -6381,20 +6498,6 @@ reachTo(body, body.right, cup);
 ```
 
 **Gives back:** Radians forward.
-
-## To find the soldiers or the horses of one sort among a scene's troops
-
-`holdsSort` of `motion/troops/troop-find.js`. Finds someone in a scene's troops: the troops that hold a body, a kind or a beast, and their members who have come on.
-
-```js
-import { TROOP_UNSEEN } from 'roamwright/motion/troops/troop-director.js';
-import { holdsSort, shownMembers } from 'roamwright/motion/troops/troop-find.js';
-
-const guard = { name: 'guard', spec: { body: 'spearman' }, list: [{ home: 0, ax: 4, az: 9 }, { home: 1, ax: 30, az: 2 }] },
-  hidden = { name: 'reserve', spec: { body: 'spearman' }, list: [{ home: TROOP_UNSEEN, ax: 5, az: 9 }] };
-const spearmen = [guard, hidden].filter(troop => holdsSort(troop, 'spearman'));
-shownMembers(spearmen).length; // 2: the reserve has not come on
-```
 
 ## To fit out a ship of my own: a hatch, a deckhouse, a capstan, a tiller, anchors, oars
 
@@ -6633,6 +6736,21 @@ familyOf('hawk'); // 'bird'; null for a name that is nobody's
 ```
 
 **Gives back:** `'canine'`, `'hoofed'`, `'bird'`, `'fish'`, `'insect'`, `'saurian'`, or `'limbed'` for one of parts; null if it comes from no body that is known.
+
+## Windows with a furnished room behind each, for a town of today
+
+`awakeAt` of `rendering/towns/city-glass.js`. The windows of a town of today: every pane shows a furnished room that has no geometry, with curtains or blinds of its own, and mirrors the sky over the houses opposite. By night some are alight. The panes come from `CityFaces` with a `ROOM` for a surface.
+
+```js
+import { awakeAt, cityGlassUniforms, createCityGlass } from 'roamwright/rendering/towns/city-glass.js';
+import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
+
+const glassUniforms = cityGlassUniforms(cityUniforms(), texture), // the sky the panes mirror
+  windows = createCityGlass(glassUniforms);
+glassUniforms.uAwake.value = awakeAt(21.5); // how many rooms are alight at half past nine
+```
+
+**Gives back:** The share of rooms alight at home, then in offices, 0 to 1: homes fill towards evening and go to bed round midnight, offices empty as they do, but for who works late and who cleans. **Shown by:** [modern-town.js](../../examples/modern-town.js).
 
 ## Winged monkeys, or an ape with a bat's wings
 

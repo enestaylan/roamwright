@@ -4,6 +4,8 @@
  * heading, and clamping each body to the terrain below it (its steps come of the way it goes, rendering/animals/walker-crowd.js). Beside the pack,
  * {@link createWallCrawlerMotion} drives crawlers that dash a little way along a vertical wall and wait. Worker-safe
  * arithmetic only (no Three.js dependency) and zero per-frame allocations.
+ *
+ * @level place
  * @module
  */
 

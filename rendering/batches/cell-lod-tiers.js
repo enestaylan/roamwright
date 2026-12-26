@@ -4,6 +4,8 @@
  * The choice is written into the cell's record (`cell-lod-cell.js`); the edges it is made from are measured by
  * `cell-lod-edges.js`, the meshes are set to it by `cell-lod-swap.js`, and the batches and the table are told by
  * `cell-lod-shown.js`.
+ *
+ * @level part
  * @module
  */
 import {

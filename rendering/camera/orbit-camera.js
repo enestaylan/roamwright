@@ -1,6 +1,8 @@
 /**
  * Reusable orbit and showcase camera controller with ground clearance clamping, adaptive portrait
  * field of view, keyboard orbit/zoom bindings, and named viewpoint switching.
+ *
+ * @level world
  * @module
  */
 

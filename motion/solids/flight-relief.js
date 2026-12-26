@@ -3,6 +3,8 @@
  * to the flyer as `flight.relief` (`resolveFlightCeiling` in `motion/solids/spaces.js`), so down in a gorge the flight ceiling clears the gorge's walls
  * and the place can be seen whole, while over open country far from high ground the ceiling stays where it was. Pure and
  * worker-safe: plain arithmetic over typed arrays.
+ *
+ * @level matter
  * @module
  */
 

@@ -3,6 +3,8 @@
  * a shelter, a yurt or a horse a few pixels across), so that a camp of a thousand of them costs a few thousand triangles
  * beyond its near ground and not millions. A form is unit-sized (x and z from -0.5 to 0.5, y from 0 to 1) and fitted to its
  * model's bounds and colour (`fitFarForm`, `farFormMatrix`). Pure arrays, no renderer.
+ *
+ * @level part
  * @module
  */
 

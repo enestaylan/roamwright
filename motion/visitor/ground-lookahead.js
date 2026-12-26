@@ -1,5 +1,7 @@
 /**
  * Guesses where somebody on foot will be in a moment, so that what lies there can be built before they come.
+ *
+ * @level matter
  * @module
  */
 

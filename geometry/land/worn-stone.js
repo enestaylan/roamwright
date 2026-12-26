@@ -1,6 +1,8 @@
 /**
  * Loose stones long in the weather, worn round between the flats where they broke: the common stones of a land's open ground, and the
  * smaller ones about an outcrop's foot. Pure geometry builders, worker-safe.
+ *
+ * @level matter
  * @module
  */
 

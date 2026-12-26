@@ -2,6 +2,8 @@
  * The dead of a battlefield: a soldier on the ground, a lofted body rather than blocks (its dead horses are
  * rendering/animals/animal-horse-still.js's); and the arms strewn over the field, javelins stuck where they fell and shields lying flat.
  * Worker-safe.
+ *
+ * @level place
  * @module
  */
 

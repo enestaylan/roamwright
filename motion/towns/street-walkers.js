@@ -2,6 +2,8 @@
  * The people of a town of today on foot: they go along the pavements and round the corners, wait at the kerb for their light or for
  * a gap, cross, stop before a shop or over a telephone, sit on the benches and stand and talk. It moves the figures of an ordinary crowd
  * (`rendering/people/crowd-system.js`) as their keeper; the crowd draws them, and lets them step round one another.
+ *
+ * @level place
  * @module
  */
 

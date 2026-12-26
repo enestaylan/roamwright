@@ -1,6 +1,17 @@
 /**
  * Shows a town's traffic (`motion/towns/street-traffic.js`) and the cars that stand in its bays with a fleet of vehicles: each on its axles
  * along its way, in its own paint, its lamps by day and night, a tram as cars one behind another.
+ *
+ * ```js
+ * const { plan, heightAt } = planQuarter({ seed: 7 }),
+ *   traffic = createStreetTraffic({ net: streetLanes(plan), signals: createSignals(plan), count: 4, seed: 7 }),
+ *   fleet = createVehicleFleet({ group: scene, uniforms: cityGlassUniforms(cityUniforms(), null) }),
+ *   view = createStreetTrafficView({ fleet, traffic, standing: standingCars(plan, { heightAt, seed: 7 }), heightAt });
+ * view.update(camera, seconds, false); // each frame, after the traffic's own
+ * ```
+ *
+ * @level place
+ * @need a town's traffic and its parked cars, drawn
  * @module
  */
 

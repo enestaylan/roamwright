@@ -2,6 +2,8 @@
  * A bear's build as the parts of a field (creature-field.js), in withers heights, paws at y = 0 and nose to +z: a brown bear of 1.05 m at the hump, 1.9 m
  * from its nose to its rump, with a head of 40 cm, a forepaw 14 cm broad with claws of 7 cm and a hind foot 26 cm long that it sets down whole, heel
  * and all, as a man does. Where the flesh lies between those is an estimate by eye from photographs.
+ *
+ * @level part
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';

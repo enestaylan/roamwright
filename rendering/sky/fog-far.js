@@ -1,6 +1,8 @@
 /**
  * Fog seen from the air: how thick it may be so that the land below stays visible, and how near the far plane may be drawn once the
  * fog hides what lies beyond.
+ *
+ * @level world
  * @module
  */
 

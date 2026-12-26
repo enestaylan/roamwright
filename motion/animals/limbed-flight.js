@@ -2,6 +2,8 @@
  * How a limbed beast with wings (geometry/animals/limbed-wing.js) flies: when it beats them and when it glides, how it leans into a turn, noses up and down, folds
  * for a stoop, flares to strike, and falls. What it makes of a frame is a few numbers on the beast's own state, which `limbedPose` puts into the trunk and
  * the limbs; the wings themselves are set here. No Three.js.
+ *
+ * @level part
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';

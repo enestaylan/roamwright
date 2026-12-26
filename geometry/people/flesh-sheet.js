@@ -1,6 +1,8 @@
 /**
  * Sheets of a near head's flesh that are not part of its skin (flesh-mesh.js): the lids' edges, the shell of a nostril, the
  * insides of the mouth, each a net of points in rows.
+ *
+ * @level matter
  * @module
  */
 import { outward } from './head-mesh-ease.js';

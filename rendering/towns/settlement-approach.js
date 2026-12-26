@@ -5,6 +5,8 @@
  * up for them (`createSettlementSwitch` waits while it is `pending`). A journey or a scene that sets the visitor down near one waits
  * for it (`nearDetailAt`). Once the visitor has long been far away they are let go, and built again on the next approach. A place only
  * names how its near meshes are made (`buildOnApproach`).
+ *
+ * @level place
  * @module
  */
 

@@ -1,5 +1,7 @@
 /**
  * Where the stones that fell from a cliff lie.
+ *
+ * @level part
  * @module
  */
 

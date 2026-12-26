@@ -1,6 +1,8 @@
 /**
  * Fire that runs along a held blade: a sorcerous sword alight in a fighter's hand, its burst kind thrown out at points along
  * the blade every frame for as long as it burns, so the flames go wherever the blade swings. Allocates nothing while it runs.
+ *
+ * @level part
  * @module
  */
 

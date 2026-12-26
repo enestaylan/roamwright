@@ -2,6 +2,8 @@
  * Offscreen 3D portrait studio for rendering character and creature headshots to cached image data
  * URLs over a soft radial studio backdrop. Preserves and restores the actor's scene parent,
  * transform, visibility, LOD flags, and renderer target/clear state cleanly.
+ *
+ * @level page
  * @module
  */
 import * as THREE from 'three';

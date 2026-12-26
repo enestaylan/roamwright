@@ -3,6 +3,8 @@
  * kit's ruin), and the rest still stand with soot climbing their walls above their windows and doors, and no light in any of
  * them. A district asks for it by its style's `burned` (`createTownHouses`); each house is decided from its own seed, so the
  * town's random stream, and every other house and district, stay as they were. Worker-safe.
+ *
+ * @level whole
  * @module
  */
 

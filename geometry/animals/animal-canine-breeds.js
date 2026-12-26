@@ -12,6 +12,8 @@
  * wild one's lips, cheeks, brows and throat are), grizzle (a muzzle
  * flecked with grey), mange (bare patches), scars, withered (0 to 1: one long dead whose body still goes: the flesh gone from under its hide, the
  * hide split over sinew and bone, the sockets of its eyes empty).
+ *
+ * @level part
  * @module
  */
 

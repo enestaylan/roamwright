@@ -1,6 +1,8 @@
 /**
  * Someone dressed as a figure's builder asks for it (figure-body.js): their own build (body-build.js), what their look says they wear, put on
  * (dressing.js), and what that leaves bare of them; with the measures of the dressed body, which what is carried is hung on by (figure-gear.js).
+ *
+ * @level whole
  * @module
  */
 import { armShare, createBuild } from './body-build.js';

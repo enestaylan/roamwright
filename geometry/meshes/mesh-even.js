@@ -1,6 +1,8 @@
 /**
  * Evens the triangles of a mesh lying on a smooth surface, so that light runs over it without a facet or a streak: the edge two triangles
  * share is turned where the other way across them makes better shaped ones, and each point is drawn along the surface to the middle of those round it.
+ *
+ * @level matter
  * @module
  */
 import { dot } from '../../math/numbers/vectors.js';

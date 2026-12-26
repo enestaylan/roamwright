@@ -1,6 +1,8 @@
 /**
  * A wheel of a vehicle of today: a tyre with its walls and its tread, a rim with spokes one looks through, and the brake behind them.
  * Worker-safe.
+ *
+ * @level part
  * @module
  */
 

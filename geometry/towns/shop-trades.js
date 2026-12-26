@@ -1,6 +1,8 @@
 /**
  * What shops sell and what they call themselves: a sign says what stands on the shelves, and no two shops close to one another sell the
  * same. Worker-safe.
+ *
+ * @level part
  * @module
  */
 

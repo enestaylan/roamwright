@@ -2,6 +2,8 @@
  * A scene's stage: what its first second sets (its cast where the script puts them, its air, its clock and first steps) and what
  * its end clears (everything its steps changed in the world). The director begins and ends scenes with them; the scene player's
  * seek rewinds with both, so a scene taken back to its start stands as it stood when it began.
+ *
+ * @level world
  * @module
  */
 import { sstep } from '../../math/numbers/scalar.js';

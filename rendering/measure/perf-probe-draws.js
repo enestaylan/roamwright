@@ -1,6 +1,8 @@
 /**
  * What the near meshes' draws cost in WebGL calls (submissions, program binds, uniform uploads), and same-content trials that change
  * only that per-draw work, for the self-measuring probe (`perf-probe.js`).
+ *
+ * @level page
  * @module
  */
 

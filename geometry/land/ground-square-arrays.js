@@ -2,6 +2,8 @@
  * Three-free typed-array builder for a square of ground and its optional horizon skirt ({@link geometry/land/terrain-extension! | geometry/land/terrain-extension}):
  * lets Web Workers compute large ground heightfields without loading Three.js, returning transferable typed arrays that match
  * `groundSquareGeometry` and `groundSkirtGeometry` ({@link geometry/land/ground-square! | geometry/land/ground-square}).
+ *
+ * @level matter
  * @module
  */
 import { SRGB2LIN } from '../../math/numbers/color.js';

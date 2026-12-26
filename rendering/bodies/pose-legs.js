@@ -1,6 +1,8 @@
 /**
  * What a drawn beast has beside the poses of its body (rendering/bodies/pose-table.js): each of its legs goes by itself, at its own place in the cast
  * stride and with its foot where that stands (motion/animals/herd-feet.js), and the whole beast is bent along its way.
+ *
+ * @level matter
  * @module
  */
 

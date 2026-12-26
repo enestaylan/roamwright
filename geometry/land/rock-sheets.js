@@ -3,6 +3,8 @@
  * with horizontal sedimentary beds, vertical joint fissures, wind-scoured basal notches, desert
  * varnish streaks, dusty crowns and surrounding talus aprons with fallen blocks.
  * Pure geometry assembly into a `GB` builder; worker-safe.
+ *
+ * @level part
  * @module
  */
 

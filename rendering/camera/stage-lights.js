@@ -1,6 +1,8 @@
 /**
  * The lights and the framing of a played scene: faces that can be read by night, edges that stand out, and the same shot on a narrow
  * screen.
+ *
+ * @level world
  * @module
  */
 

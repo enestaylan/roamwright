@@ -3,6 +3,8 @@
  * running out along a line of points, with copings, battlements, walkable decks, sea-piled armour rubble, and round
  * fire-basket lighthouses flanking every harbour mouth or ending a straight mole.
  * Worker-safe.
+ *
+ * @level place
  * @module
  */
 

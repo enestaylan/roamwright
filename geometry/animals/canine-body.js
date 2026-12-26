@@ -1,6 +1,8 @@
 /**
  * A canine (rendering/animals/animal-canine-figure.js puts it on its skeleton): its body sculpted as one skin from its build (canine-anatomy.js), and what
  * is laid on it: its eyes, ears, teeth and claws, and the locks of a long coat. Arithmetic only, so a pool's workers can build it ahead of need.
+ *
+ * @level part
  * @module
  */
 

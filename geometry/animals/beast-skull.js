@@ -2,6 +2,16 @@
  * The head of a clawed beast (a cat, a bear, a rat) or of a reptile as parts of a field (creature-field.js), from a table of its own measurements: the crown, the
  * cheeks, the brow and the socket, the muzzle with its lips and its nose, and the lower jaw hanging open on its hinge with the mouth between.
  * A table's lengths are the head's own: 1 is from the back of the skull to the tip of the nose.
+ *
+ * ```js
+ * const head = { long: 0.42, slope: 0.5, gape: 0.4, hinge: [0, -0.1, 0.2] }; // of the beast's build, as `poll`, where its neck meets the skull
+ * const place = beastHeadFrame({ poll: [1.05, 0.8] }, head);
+ * place(0, 0.1, 0.6); // on the bridge of the nose, however the head hangs
+ * place(...hung(head, 0, -0.1, 0.8)); // on the lower jaw, which is sculpted open
+ * ```
+ *
+ * @level part
+ * @need a thing set on a beast's head, by the head's own lengths
  * @module
  */
 import { BONE } from '../../motion/animals/quadruped-rig.js';

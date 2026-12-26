@@ -3,6 +3,8 @@
  * them in the morning, each stall on its own deterministic rank of the day. Stalls flip only while
  * out of view or when the clock jumps, and nearby covered stalls are drawn in instanced meshes
  * pre-allocated with their space so shader programs warm behind the loading bar.
+ *
+ * @level place
  * @module
  */
 import { stallCover as ropedCanvas } from '../../geometry/props/stall-cover.js';

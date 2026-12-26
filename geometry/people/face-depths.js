@@ -2,6 +2,8 @@
  * How far forward each place of a face lies, from cheek to cheek and brow to chin, how far out its sides stand before the ears, and the
  * drawing of a sculpted solid onto those depths and breadths. The solid (head-form.js) gives the face its undercuts, its lids and the wings of its nose; this gives it a real face's
  * measured run from one form into the next, which blended parts alone leave in ridges and valleys.
+ *
+ * @level matter
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';

@@ -3,6 +3,8 @@
  * place of colours (geometry/animals/coat-shares.js) and where they were at rest, so that patches lie still on a body that walks; the instance's colour carries
  * the coat. Bare skin, horn and eyes are drawn in the colours they have. A beast drawn alone has its colours on its corners, and beside them those of its
  * patches; a skin with neither is drawn as it always was. A patch ends in the hairs that lie over its edge, on the one skin and on the other.
+ *
+ * @level matter
  * @module
  */
 import { COAT_PAINT, PATCH_WHOLE } from '../../geometry/animals/coat-paint.js';

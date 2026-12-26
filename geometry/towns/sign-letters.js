@@ -1,5 +1,7 @@
 /**
  * Writing on signs: the Latin capitals drawn with one pen, as wide and as fine as a sign wants them. Worker-safe.
+ *
+ * @level matter
  * @module
  */
 

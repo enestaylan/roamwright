@@ -1,6 +1,8 @@
 /**
  * What bursts of water and vapour look like in the particle system: the drops and mist of something thrown into a sea or a ford,
  * and breath or steam in the cold. `createParticleBursts` takes both kinds from here.
+ *
+ * @level part
  * @module
  */
 

@@ -1,6 +1,8 @@
 /**
  * Shade trees of courtyards, gardens, estates and village greens: the caller's own grown trees, planted one by one where a builder
  * asked, each turned, stretched and tinted its own way.
+ *
+ * @level part
  * @module
  */
 

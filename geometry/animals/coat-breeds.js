@@ -3,6 +3,8 @@
  * how pale its belly and muzzle, how much of it is white, and what is drawn over it. A herd's beasts share one skin whose corners say what part of a
  * coat they are (geometry/animals/coat-shares.js); a coat is packed into the instance's own colour, and painted on it (rendering/materials/coat-marks.js) or, for a beast
  * that is drawn alone, on its corners (geometry/animals/coat-paint.js).
+ *
+ * @level matter
  * @module
  */
 import { hashNumber } from '../../math/numbers/random.js';

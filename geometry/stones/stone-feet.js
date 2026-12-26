@@ -1,6 +1,8 @@
 /**
  * What has come off the great stones of a place and lies about their feet: chips of the same rock, the most of them on the downhill
  * side, so that no boulder stands on bare ground as if it had been set down there this morning.
+ *
+ * @level part
  * @module
  */
 

@@ -2,6 +2,8 @@
  * Buildings as solids a visitor can go into: the body of each, from the outline its builder set down or from its plan, and the
  * rule that tells a visitor who goes in on purpose from one who brushes along a wall, skims a roof or is set down beside it.
  * Worker-safe: imports nothing of Three.js or the DOM.
+ *
+ * @level whole
  * @module
  */
 import { hullOf } from '../../math/plane/taut-line.js';

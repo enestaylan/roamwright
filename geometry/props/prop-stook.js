@@ -1,5 +1,7 @@
 /**
  * Sheaves set up to dry in a cornfield.
+ *
+ * @level whole
  * @module
  */
 

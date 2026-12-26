@@ -3,6 +3,8 @@
  * whatever sky is already there, so a world can have two suns at noon, or moons by day, without giving up its own sky's light
  * and haze. A sun adds its burning disc and halo to the sky behind it; a world covers it, lit on its side towards the first sun.
  * Drawn at the far plane after the sky, so anything nearer hides them.
+ *
+ * @level part
  * @module
  */
 

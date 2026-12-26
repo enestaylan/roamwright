@@ -4,6 +4,8 @@
  * wall's own colour (the brick face, drawn in the town's stone builder), while the core's dressed stone shows where a faced
  * wall shows it, in a projecting footing course, the coping and merlons, and a string course round each tower, all in the
  * town's grey builder. Worker-safe.
+ *
+ * @level matter
  * @module
  */
 

@@ -1,6 +1,8 @@
 /**
  * Lines drawn into a map of heights along curves: the creases a face and a hand are given by their use (skin-textures.js, hand-chart.js).
  * Plain arrays.
+ *
+ * @level matter
  * @module
  */
 import { clamp, sstep } from '../numbers/scalar.js';

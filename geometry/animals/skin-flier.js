@@ -4,6 +4,8 @@
  * scallops between the fingertips with folds fanning from the elbow and a closed seam tucked into the shoulder. A form gives the bones of
  * its right wing as [out, ahead] of the shoulder and how the wings beat (`wingsMotion`). A bat's proportions are estimated from
  * photographs; the lizard's are its world's.
+ *
+ * @level part
  * @module
  */
 

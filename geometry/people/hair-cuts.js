@@ -1,6 +1,8 @@
 /**
  * Where hair grows on the sculpted head, and the cuts it is worn in. A place is given in the head's millimetres (head-form.js);
  * each zone answers how thick the hair stands there, 0 to 1, and thins out toward its edge as hair does.
+ *
+ * @level part
  * @module
  */
 import { bell, clamp, lerp, sstep } from '../../math/numbers/scalar.js';

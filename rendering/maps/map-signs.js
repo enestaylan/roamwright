@@ -1,6 +1,8 @@
 /**
  * High-contrast map overlay signs drawn last over every map sheet: the picked-place pulsing pin
  * and the visitor's breathing position beacon with directional sight cone.
+ *
+ * @level page
  * @module
  */
 import { TAU } from '../../math/numbers/scalar.js';

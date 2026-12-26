@@ -1,6 +1,8 @@
 /**
  * The moves a film's shot may make when it steps aside (shot-sight-solver.js): which there are, what they turn about, and how one is
  * laid on a camera. Lengths are metres, angles radians. Pure: no Three.js objects.
+ *
+ * @level world
  * @module
  */
 import { clamp } from '../../math/numbers/scalar.js';

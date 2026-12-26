@@ -1,6 +1,8 @@
 /**
  * Water-body registration and reflection-owner selection for planar reflection.
  * Kept apart from the render pass so a space can release its own candidates cleanly.
+ *
+ * @level world
  * @module
  */
 import { distanceToBounds, normalizePairArray, resolveWaterBody, smoothStep } from './planar-reflection-options.js';

@@ -11,7 +11,7 @@
  * console.log(herd[0].lead, herd[0].trips); // when it sets out, and how often in a day
  * ```
  *
- * @level part
+ * @level place
  * @need a herd that goes down to the water and back, by the hour
  * @module
  */

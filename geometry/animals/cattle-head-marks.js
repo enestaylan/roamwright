@@ -13,6 +13,8 @@
  * | camel  | 0.41                | 0.43             | 0.24                  | 0.27                |
  *
  * (`test/cattle-heads.test.js` measures the finished heads against them.)
+ *
+ * @level part
  * @module
  */
 

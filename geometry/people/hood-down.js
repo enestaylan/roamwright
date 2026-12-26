@@ -1,6 +1,8 @@
 /**
  * A hood thrown back: a bag of cloth, open above, that hangs from the garment's neck down the upper back and lies about the neck in a soft
  * roll. It is sewn to the garment's own edge and lies on the garment as that hangs on its wearer.
+ *
+ * @level part
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';

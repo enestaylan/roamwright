@@ -3,6 +3,8 @@
  * added together in its red, and the windows near the street, each a soft patch on the paving before it, brightest near the wall, in
  * its green (windows built in detail, laid as they are built) or its blue (far houses' windows likely to be lit, laid from the start).
  * The ground, the walls and the people read it through the uniforms it is bound to.
+ *
+ * @level place
  * @module
  */
 

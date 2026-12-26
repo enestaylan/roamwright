@@ -3,6 +3,8 @@
  * heads reached by flights of steps from the walk, interior stairs up from the ground, and vaulted gatehouses with
  * lintels, soffit ribs, murder holes, raised portcullises, and iron-bound timber doors. Every walk, tower head and
  * stair flight registers a walkable deck so visitors can walk the whole rampart circuit. Worker-safe.
+ *
+ * @level place
  * @module
  */
 

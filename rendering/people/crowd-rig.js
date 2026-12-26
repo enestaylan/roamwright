@@ -1,6 +1,8 @@
 /**
  * Crowd figure GPU geometry and lightweight 17-bone Euler skeleton rig for instanced crowd
  * pose-texture skinning.
+ *
+ * @level place
  * @module
  */
 

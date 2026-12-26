@@ -1,5 +1,7 @@
 /**
  * What the triangles of a vehicle are gathered in, and what a face of one can be. Worker-safe.
+ *
+ * @level matter
  * @module
  */
 

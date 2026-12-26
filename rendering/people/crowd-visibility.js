@@ -1,6 +1,8 @@
 /**
  * Frustum, planar-reflection, and directional shadow-box visibility tests for instanced crowds,
  * reusing internal scratch matrices and vectors with zero per-frame allocations.
+ *
+ * @level place
  * @module
  */
 

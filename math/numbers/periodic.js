@@ -1,5 +1,7 @@
 /**
  * Sums on a circle: phases that run from 0 to 1 and start again, and angles, always by the shorter way round.
+ *
+ * @level matter
  * @module
  */
 

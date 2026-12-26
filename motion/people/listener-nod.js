@@ -4,6 +4,8 @@
  * up; and from its highest to its lowest a nod is 0.07 radians (arXiv 2607.12329, nods of listeners in talk between two).
  *
  * Worked out from the clock and the person alone: nothing is kept between frames, and no two people nod together.
+ *
+ * @level part
  * @module
  */
 import { drawOf } from '../bodies/wander.js';

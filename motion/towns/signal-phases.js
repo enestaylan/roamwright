@@ -1,6 +1,8 @@
 /**
  * Traffic lights by the clock: at each junction that has them the streets that face each other go together, one pair after another, and
  * people cross a street while its own traffic waits. What they show is read off the time, so nothing has to be kept.
+ *
+ * @level place
  * @module
  */
 

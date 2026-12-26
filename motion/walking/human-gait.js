@@ -5,6 +5,8 @@
  * A stride goes from one landing of a foot to its next, u from 0 to 1. Angles are in degrees in the measured tables, as they
  * were published, and in radians in what is made of them. Speed is dimensionless, `v / sqrt(g * leg)`, by which short and tall
  * people walk alike (Alexander 1989).
+ *
+ * @level matter
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';

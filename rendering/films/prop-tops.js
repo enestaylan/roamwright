@@ -2,6 +2,8 @@
  * The tops of a scene's own furniture: a table, a crate, a boat or a cart shown as a prop tells its place of its boards and of its
  * sides while it stands there or carries people, wherever it goes, so that they keep clear of it as they do of what is built
  * there (geometry/props/furniture-tops.js).
+ *
+ * @level world
  * @module
  */
 import { boardsInTriangles, newBoards, trianglesOf } from '../../geometry/rooms/board-tops.js';

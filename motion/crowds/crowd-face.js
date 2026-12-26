@@ -2,6 +2,8 @@
  * The face of one of a crowd seen from near by: the blink, the eyes that go to what is looked at before the head does and rest on
  * one point of it after another, and the mouth of whoever's turn it is to speak (crowd-idle.js). All from the clock and the
  * figure's own phase `ph`, so that nothing is kept between frames. Plain numbers.
+ *
+ * @level part
  * @module
  */
 

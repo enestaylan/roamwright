@@ -6,6 +6,8 @@
  * figure's rig, which banks into turns, dips on push-off and settles on halts, and plants feet across flat ground, stairs, and
  * slopes. Lengths in the stride are figure units (a figure of full size is 1.9 high; multiply by its scale for metres); places
  * and speeds are metres and metres a second.
+ *
+ * @level whole
  * @module
  */
 import { createCastKinds } from '../bodies/cast-kinds.js';
@@ -27,14 +29,7 @@ import {
 import { clamp } from '../../math/numbers/scalar.js';
 import { ANKLE, BALL, HIPS as HIP, SHANK, THIGH } from '../../geometry/bodies/figure-bones.js';
 import { acrossOf } from '../bodies/body-side.js';
-import { TOP_PACE, isStationaryObstacle, LIGHT, TAKES_LOAD, loadOf, paced, turnBetween } from './walk-sums.js';
-
-/**
- * @param {Object<string, {flier?: boolean}>} creatures A world's creatures by kind.
- * @param {{ kind: string }} actor
- * @returns {boolean} Whether the actor is of a kind that flies.
- */
-export const isFlier = (creatures, actor) => !!creatures[actor.kind]?.flier;
+import { TOP_PACE, isFlier, isStationaryObstacle, LIGHT, TAKES_LOAD, loadOf, paced, turnBetween } from './walk-sums.js';
 
 const TURN_RATE = 4.6, // radians a second someone turns on the move, at most
   TURN_STILL = 3.2, // and on the spot, a step at a time

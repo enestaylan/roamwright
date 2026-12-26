@@ -1,5 +1,7 @@
 /**
  * The short hair of a near face (person-hair.js): the brows, each person's in a line of their own, and the lashes along the lids.
+ *
+ * @level part
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';

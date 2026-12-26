@@ -1,6 +1,8 @@
 /**
  * A near head's neck fitted to the body it stands on: the near one is modelled as a neck is, broad where it goes over into the back, and the plainer
  * body of a crowd has it narrower there, with a collar as close as that. Whatever of the near neck stands out of the body goes in to it.
+ *
+ * @level part
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';

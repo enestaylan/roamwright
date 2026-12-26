@@ -8,6 +8,8 @@
  * const { data, width, height } = letterTexels(); // one byte a texel: over 128 is on a stroke
  * LETTERS.indexOf('7'); // the cell of that figure, counted along the rows from the lowest
  * ```
+ *
+ * @level matter
  * @module
  */
 

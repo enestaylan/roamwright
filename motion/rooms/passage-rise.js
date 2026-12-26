@@ -1,4 +1,9 @@
-/** Roll from knees to soles over the last two planted toes. @module */
+/**
+ * Roll from knees to soles over the last two planted toes.
+ *
+ * @level part
+ * @module
+ */
 import { Quaternion, Vector3 } from 'three';
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
 import { solveTwoBone } from '../../math/people/two-bone.js';

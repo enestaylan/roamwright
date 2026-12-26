@@ -4,6 +4,8 @@
  *
  * Places in a step are metres from the scene's anchor; a height or a point is written as `runtime/films/scene-script.js` reads it.
  * An actor, a prop or a place is named by its id.
+ *
+ * @level world
  * @module
  */
 import * as THREE from 'three';

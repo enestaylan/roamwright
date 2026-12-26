@@ -1,6 +1,8 @@
 /**
  * Straps laid round someone over what they wear: a belt, a baldric. Each is pulled taut, so that it bridges the hollows between the
  * folds and does not sink into them (the hull of what it goes round), and has the thickness and the edges of hide.
+ *
+ * @level part
  * @module
  */
 import { clamp, lerp } from '../../math/numbers/scalar.js';

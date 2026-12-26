@@ -1,6 +1,8 @@
 /**
  * A bird's open wing: the arm and hand under their small feathers, thick at the leading edge, the rows of coverts over the quills, and the flight feathers one by one, each
  * on its own bone; and its tail.
+ *
+ * @level part
  * @module
  */
 

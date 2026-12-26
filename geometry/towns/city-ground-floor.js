@@ -1,6 +1,8 @@
 /**
  * The lowest storey of a house in a town of today: the shops (`city-shops.js`), front doors with their steps, the glass
  * halls of offices, and the gates of stores. Worker-safe.
+ *
+ * @level part
  * @module
  */
 

@@ -128,7 +128,7 @@ export function raiseHouses(set, rows, { kitPush, kitPop, site }, list) {
  * A stage in a town's own frame, for `raiseHouses` and `standThings`: x runs along the town's front as its `u`, and z out of the town, against its `v`,
  * so that a row stands where the town's plan says, whatever way the town looks.
  *
- * @param {import('./land-town-ground.js').TownFrame} town Its frame (`townFrame`).
+ * @param {import('./town-frame.js').TownFrame} town Its frame (`townFrame`).
  * @param {object} options
  * @param {object} options.kit What is built into.
  * @param {(x: number, z: number) => number} options.ground The land's height at a place of the world, metres.

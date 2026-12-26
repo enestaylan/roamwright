@@ -1,6 +1,8 @@
 /**
  * Keeps ambient occlusion off what lies under water. Water is see-through and leaves the scene's depth to the bed, so the occlusion
  * worked out from that depth would darken the creases of a drowned boulder over the water's own light, as blurred lines on its face.
+ *
+ * @level part
  * @module
  */
 import * as THREE from 'three';

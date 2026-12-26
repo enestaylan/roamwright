@@ -1,5 +1,7 @@
 /**
  * Carries a load in both hands: the thing goes between them and the hands follow its grips.
+ *
+ * @level part
  * @module
  */
 

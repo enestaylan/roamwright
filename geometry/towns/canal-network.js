@@ -6,6 +6,8 @@
  * protruding older stonework stubs where a canal cut an older street grid. All water surfaces go into one
  * sheet ordered with the town's pool material by default.
  * Worker-safe: pure geometry builders with no DOM, WebGL or Three.js imports.
+ *
+ * @level place
  * @module
  */
 

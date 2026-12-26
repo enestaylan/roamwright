@@ -1,6 +1,8 @@
 /**
  * How the many start at a blast: each a moment after it, by their own quickness, they duck with their knees giving, the shoulders
  * up and the arms before them, and are soon themselves again. Nobody leaves their place for it: that is an alarm (crowd-alarms.js).
+ *
+ * @level part
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';

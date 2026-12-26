@@ -9,7 +9,7 @@
  * ```
  *
  * Worker-safe: imports nothing of Three.js or the DOM.
- * @level part
+ * @level place
  * @need to find the soldiers or the horses of one sort among a scene's troops
  * @module
  */

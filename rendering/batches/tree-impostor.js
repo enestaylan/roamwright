@@ -1,6 +1,8 @@
 /**
  * Eight-heading real-prototype tree impostor material and instanced billboard renderer.
  * Blends real-tree atlas captures toward analytic species silhouettes at small mip levels.
+ *
+ * @level part
  * @module
  */
 

@@ -2,6 +2,8 @@
  * A horse's build as the parts of a field (creature-field.js): its bones where they show, the muscle groups that lie over them, and the
  * hollows between, in withers heights (a horse a metre and a half at the withers is 1 high), hooves at y = 0 and nose to +z. The limbs are
  * in horse-limbs.js, the head in horse-skull.js.
+ *
+ * @level part
  * @module
  */
 

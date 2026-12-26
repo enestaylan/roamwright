@@ -37,7 +37,7 @@ import {
   wallAt,
   wallGateFrames,
 } from '../index.js';
-import { townFrame } from '../geometry/towns/land-town-ground.js';
+import { townFrame } from '../geometry/towns/town-frame.js';
 import { PLANT_NAMES } from '../geometry/plants/plant-models.js';
 import { C, TRS } from '../geometry/builder/primitives.js';
 import { dim } from '../math/numbers/color.js';

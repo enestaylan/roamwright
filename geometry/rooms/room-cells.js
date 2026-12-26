@@ -3,6 +3,8 @@
  * floor to the next. Each box knows its floor under a point and the ceiling over it, so a space's `ground` and `ceiling` can be
  * read from the plan. Boxes on different storeys must not overlap in plan: a space's colliders stand on the plan alone.
  * Worker-safe.
+ *
+ * @level place
  * @module
  */
 

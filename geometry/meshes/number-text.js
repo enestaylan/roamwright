@@ -1,6 +1,8 @@
 /**
  * Whole numbers as text: each a character, those near nought the shortest ones, so that measures written as small differences can be
  * kept in a script and squeeze well on their way to the page.
+ *
+ * @level matter
  * @module
  */
 const FIRST = 35, // the character nought is written as: past the quotation mark

@@ -1,5 +1,7 @@
 /**
  * The stone sides and quays of a town's canals.
+ *
+ * @level place
  * @module
  */
 

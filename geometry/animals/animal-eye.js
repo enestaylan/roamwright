@@ -3,6 +3,8 @@
  * rim round a round iris, a pupil that is a slit (a cat's, a fox's) or a disc, and a small glint of the sky. It is set at a point of a
  * face and faces a direction of its own, its rim lying in the face's surface and the eyeball swelling out from it, so it needs no
  * socket cut in the head: it is laid over a smooth face. Any feline, a fox, an owl's face or a raptor's takes it.
+ *
+ * @level part
  * @module
  */
 

@@ -1,6 +1,8 @@
 /**
  * Shared centreline for a trench and the drift at its foot. Distances follow the
  * graded bed, before laying down loose stones and sills.
+ *
+ * @level part
  * @module
  */
 import { createCentripetalProfile } from '../../math/plane/curve.js';

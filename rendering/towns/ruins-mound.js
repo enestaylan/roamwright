@@ -2,6 +2,8 @@
  * Two-LOD async mound-ruins streamer: raises near (full walls and sherds) and far (lighter walls
  * alone) ruin meshes on approach via a worker pass or synchronous builder, warms their shaders and
  * hands them to the GPU before showing them, aborting cleanly if the parent space unloads mid-build.
+ *
+ * @level place
  * @module
  */
 

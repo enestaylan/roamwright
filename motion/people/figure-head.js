@@ -3,6 +3,8 @@
  * works while its owner speaks (to the words of the caption being shown, if any); the head turns to whoever holds the stage
  * and the shoulders rise with each breath, harder after a run or a fight. Both steps read the frame's work record
  * (figure-pose.js). Angles are radians, lengths figure units.
+ *
+ * @level part
  * @module
  */
 import { clamp } from '../../math/numbers/scalar.js';

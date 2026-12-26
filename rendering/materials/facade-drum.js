@@ -4,6 +4,8 @@
  * ring's facet, whether the ground storey's windows stand and each window's light are the tower's own (window-dress.js's
  * packDrumDress). The drum's facets are the near tower's (a cylinder of sixteen, its first edge at +z, its middle turned the
  * way the house is), so each window stands where its near build turns it to.
+ *
+ * @level part
  * @module
  */
 

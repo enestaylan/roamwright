@@ -2,6 +2,8 @@
  * A rider's leg down the side of their horse: the thigh and the knee that put the ball of the foot on the stirrup's tread,
  * whatever the rider's size, the length of the leathers and the lean of the trunk. Angles are radians; lengths are figure
  * units, but for the irons' own (metres).
+ *
+ * @level part
  * @module
  */
 import * as THREE from 'three';

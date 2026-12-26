@@ -1,5 +1,7 @@
 /**
  * Where each foot of a biped is in its stride: on the ground or how far through its swing, and how far to the side it steps.
+ *
+ * @level matter
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';

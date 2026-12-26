@@ -5,6 +5,8 @@
  * forearms and hands (Putnam 1993, Journal of Biomechanics 26 Supplement 1, 125), and the head goes ahead of the hands, for the
  * eyes are on a thing about half a second before the hand is (Land, Mennie and Rusted 1999, Perception 28, 1311), unless it is
  * thrown about by a blow.
+ *
+ * @level part
  * @module
  */
 import { distalLagTime } from '../bodies/action-dynamics.js';

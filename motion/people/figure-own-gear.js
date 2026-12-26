@@ -1,6 +1,8 @@
 /**
  * A figure's own gear in its hands: a blade drawn for a fight and put away after it, kept through a fall, let fall by a dead
  * hand and taken up again on rising, and what a scene takes from it and gives back.
+ *
+ * @level part
  * @module
  */
 import * as THREE from 'three';

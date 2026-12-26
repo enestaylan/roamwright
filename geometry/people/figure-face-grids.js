@@ -1,6 +1,14 @@
 /**
  * The grids a face is sculpted on: its rows from the chin up and its columns across, near and far, and where a point of the
  * face lies on them.
+ *
+ * ```js
+ * const net = withSkullDetail(FACE); // that of a face near by, with the back of the head as fine
+ * faceSculpt(headFn(HEAD_PRESETS.skull), net); // its points, their normals and its triangles
+ * ```
+ *
+ * @level part
+ * @need the net a face is sculpted on, near or far
  * @module
  */
 import { faceGrid } from './face-grid.js';

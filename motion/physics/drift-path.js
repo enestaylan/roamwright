@@ -4,6 +4,8 @@
  * it along a pair of rails hand over hand: a hand holds one place on its rail while the body is drawn past it, then lets go and
  * reaches ahead, and the pull shows in the body's pace. Both are drivers for {@link motion/people/weightless!createWeightless |
  * createWeightless}. Plain numbers, no Three.js.
+ *
+ * @level matter
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';

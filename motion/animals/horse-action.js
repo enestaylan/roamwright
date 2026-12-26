@@ -2,6 +2,8 @@
  * Scene cues laid over the ordinary quadruped gait: a rear, a founder, a stamp, a buck, a head toss and a start at a noise. Distances in a pose are
  * relative to the horse's leg length. A buck and a toss are laid over any pace, so a running herd's stallions can buck and fling
  * their heads as they go.
+ *
+ * @level part
  * @module
  */
 import { clamp, lerp, sstep, TAU } from '../../math/numbers/scalar.js';

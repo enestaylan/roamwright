@@ -3,6 +3,8 @@
  * their crowns, last year's thatch lying at their feet, flowering stalks that a place raises or not), the bunch grass of dry land
  * (wiry leaves in a few close crowns, bare soil between) and the litter of bare soil; and with them the tufts a sown field is made of
  * (`geometry/plants/plant-crop.js`). Drawn by `rendering/plants/plant-material.js`, planted by `rendering/plants/plant-tuft-patch.js`. Worker-safe.
+ *
+ * @level part
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';

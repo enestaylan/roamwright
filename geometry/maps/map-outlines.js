@@ -3,6 +3,8 @@
  * number, outlines that cross themselves and a shore cut into pieces, each of which would tear a hole in what is built of it.
  *
  * Points are `[x, z]` in metres, X to the east and Z to the south. An outline is a ring of points without its first one repeated.
+ *
+ * @level place
  * @module
  */
 

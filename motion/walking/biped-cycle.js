@@ -1,6 +1,8 @@
 /**
  * A person's stride without memory, for the many: each frame is worked out from the share of the stride alone, by the same
  * measured curves as a near figure's (human-gait.js, biped-stride.js), so that near and far people walk alike.
+ *
+ * @level matter
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';

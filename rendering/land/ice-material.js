@@ -3,6 +3,8 @@
  * refracted internal crack layers, milky cloud, surface rime, dirt/stain vertex-colour channels,
  * derivative micro-relief cups, internal blue-cyan glow, optional height-based mist fade, and a
  * transparent clear-ice variant.
+ *
+ * @level matter
  * @module
  */
 

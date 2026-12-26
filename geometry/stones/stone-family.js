@@ -1,6 +1,8 @@
 /**
  * Which shapes are stones, and which stones are of one family: a builder that is handed one stone of a family lays, at each place,
  * the one that belongs there, so that no two neighbours are the same stone and no caller has to choose.
+ *
+ * @level matter
  * @module
  */
 

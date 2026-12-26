@@ -3,6 +3,8 @@
  * A cat of four legs is one, and so is an animal of six hands, one that goes on three legs, or a heavy one that walks upright with its arms free.
  * Lengths are in hip heights, feet at y = 0 and nose to +z, as every other creature is sculpted. The bones of the middle are the saurian's, in the same
  * order, so that its skull, eyes, fangs and ridge serve both.
+ *
+ * @level part
  * @module
  */
 import { SAURIAN_BONES } from './saurian-landmarks.js';

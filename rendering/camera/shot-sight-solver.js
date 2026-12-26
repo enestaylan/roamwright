@@ -4,6 +4,8 @@
  * looks at, up or down, nearer) and held for the whole shot. A clear shot is left exactly as it is.
  *
  * Every choice follows from the shot's moments alone, so it is the same each time. Pure: no Three.js objects.
+ *
+ * @level world
  * @module
  */
 import { hashNumber } from '../../math/numbers/random.js';

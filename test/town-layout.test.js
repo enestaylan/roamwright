@@ -22,7 +22,7 @@ import {
   townFacing,
   townLots,
 } from '../index.js';
-import { townFrame } from '../geometry/towns/land-town-ground.js';
+import { townFrame } from '../geometry/towns/town-frame.js';
 import { rectanglePenetration } from '../math/plane/rectangles.js';
 import { alignmentGap, alignmentOf, townBlocks } from '../geometry/towns/town-blocks.js';
 

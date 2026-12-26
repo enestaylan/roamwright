@@ -2,6 +2,8 @@
  * A hull's planking: strakes that run fair from stem to sternpost and narrow toward her ends as her side does, laid flush (carvel)
  * or lapped (clinker); the straight-planked sides of her castles standing on that (her transom is ship-stern.js's); and the heavy timbers bent round her,
  * her wales, the moulding her castles stand on, her cap rail and the brackets where a castle's rail comes down to her waist. Bow to -z, the waterline at y 0, metres.
+ *
+ * @level part
  * @module
  */
 import { dim } from '../../math/numbers/color.js';

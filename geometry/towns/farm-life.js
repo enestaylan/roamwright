@@ -1,5 +1,7 @@
 /**
  * What work leaves in the fields by the season: stooks, sheaves, heaps, tools.
+ *
+ * @level place
  * @module
  */
 

@@ -1,5 +1,7 @@
 /**
  * How large the circles round a group of points may be before they meet, for spacing people, trees or tents once as they are laid out.
+ *
+ * @level matter
  * @module
  */
 

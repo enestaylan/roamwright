@@ -3,6 +3,8 @@
  * on its hinge so that lips and mouth are a true opening its bone can shut, the hollow of the throat behind, sockets and gill slits.
  *
  * A fish is measured in halves of its length: its snout at z = 1, the tips of its tail at -1, its middle line at y = 0.
+ *
+ * @level part
  * @module
  */
 

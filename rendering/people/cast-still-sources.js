@@ -1,6 +1,8 @@
 /**
  * What a still cast (rendering/people/cast-still.js) bakes besides a far body's own arrays: a lighter body as the workers built it, and a
  * rider's horse, its far skin held from the horse's raising until it is baked and both its skins let go after.
+ *
+ * @level whole
  * @module
  */
 

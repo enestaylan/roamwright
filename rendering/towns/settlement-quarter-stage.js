@@ -4,6 +4,7 @@
  * and routes every GPU upload through `preShow.prepare(..., { uploads })` so near houses are
  * resident on the GPU before the arrival veil lifts.
  *
+ * @level place
  * @module
  */
 

@@ -1,6 +1,8 @@
 /**
  * A canine's head as parts of a field (creature-field.js): the domed skull with the jaw's muscles over it, the cheek bones, the brow and the
  * socket, the muzzle with its hanging lip and its bare nose, and the lower jaw hanging open on its hinge, the hollow of the mouth between.
+ *
+ * @level part
  * @module
  */
 

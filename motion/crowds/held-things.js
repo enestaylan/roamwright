@@ -3,6 +3,8 @@
  * the ground with every other step, a child's carriage pushed by its bar, a dog's lead. The arms are brought to what they hold once for each look
  * (`holdsOf`, arm-to-place.js); each frame they are set to that (`holdThings`), and what stands on a bone of its own, on the ground or between two
  * places, is put where the hand is by then (`placeThing`).
+ *
+ * @level part
  * @module
  */
 import { lerp, sstep, TAU } from '../../math/numbers/scalar.js';

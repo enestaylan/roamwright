@@ -1,6 +1,8 @@
 /**
  * The legends beside a map's sheets: rows of a glyph and a label (each row of a land's legend a switch for the layer it
  * names), the colours of a land's ground read off its own sheet, and the first names of its rivers or roads.
+ *
+ * @level page
  * @module
  */
 import { clamp } from '../../math/numbers/scalar.js';

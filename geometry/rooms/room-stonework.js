@@ -2,6 +2,8 @@
  * Heavy stone cut by hand inside a room: rough-hewn sheets for its walls, floors and roofs, walls of great blocks with a
  * round-headed arch through them, plates with worn signs etched in them, and heaps of dust and rubble. Each builds into a room
  * started with `startRoom`, in its frame. It stands apart from the room kit, so that only a room that wants it loads it.
+ *
+ * @level part
  * @module
  */
 

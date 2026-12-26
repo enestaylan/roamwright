@@ -2,7 +2,7 @@
  * What the steps of one person's frame hand on to each other (figure-pose-frame.js): one record, filled anew for each person, and
  * whether a body is between two postures.
  *
- * @level matter
+ * @level part
  * @module
  */
 

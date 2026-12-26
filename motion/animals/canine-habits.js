@@ -1,6 +1,8 @@
 /**
  * What a canine does by itself when it stands and nothing holds it (animal-canine-bearing.js poses it): it looks about, noses at the ground, pants,
  * shakes itself from the ears back; and one at its ease sits down for a while, scratches itself behind the ear with a hind foot, or stretches and yawns.
+ *
+ * @level part
  * @module
  */
 

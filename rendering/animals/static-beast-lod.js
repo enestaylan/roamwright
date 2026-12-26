@@ -4,6 +4,8 @@
  * across multiple coat groups, switches with a hysteresis band so none flickers, loads and warms the
  * near skin lazily without blocking a frame (drawing the middle skin meanwhile), and skips matrix uploads
  * on frames where the near set is unchanged.
+ *
+ * @level place
  * @module
  */
 

@@ -5,6 +5,8 @@
  *
  * The wing's stroke follows what is filmed of birds in level flight (Tobalske, J. Exp. Biol. 210, 2007): the wing comes down held out and its tip bent up by the air, and goes
  * up flexed at elbow and wrist with the hand trailing. How wide the stroke is, is an estimate by mass between a pigeon's and a vulture's.
+ *
+ * @level part
  * @module
  */
 

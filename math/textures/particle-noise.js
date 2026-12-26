@@ -1,5 +1,7 @@
 /**
  * The one sheet of noise that smoke, dust and flames are cut from.
+ *
+ * @level matter
  * @module
  */
 

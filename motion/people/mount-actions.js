@@ -1,4 +1,9 @@
-/** Scene-directed movement of an existing mount and transfers out of its saddle. @module */
+/**
+ * Scene-directed movement of an existing mount and transfers out of its saddle.
+ *
+ * @level part
+ * @module
+ */
 import * as THREE from 'three';
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
 import { BONE, rememberBoneRest, restoreBoneRest } from '../animals/quadruped-rig.js';

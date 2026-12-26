@@ -2,6 +2,8 @@
  * People and carts on one street: the carriageway a road's convoys follow through a town is kept free of the town's walkers and
  * standers, and people of the town walk along its two footways, out through a gate and back. Plain data in metres, worked out once
  * when a crowd is planned: nobody is watched for on the way.
+ *
+ * @level place
  * @module
  */
 import { spacedCurve } from '../../math/plane/curve.js';

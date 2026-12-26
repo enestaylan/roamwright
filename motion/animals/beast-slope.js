@@ -1,6 +1,8 @@
 /**
  * How a beast of a crowd lies to the ground it stands on: tipped nose up or nose down along the slope from its hind feet to its fore
  * feet, where one drawn level would stand with its quarters in the hill and its forefeet in the air.
+ *
+ * @level part
  * @module
  */
 import { cycleDelta } from '../../math/numbers/periodic.js';

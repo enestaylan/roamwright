@@ -1,6 +1,8 @@
 /**
  * One window of a house of today at three levels of detail: its hole in the wall, the pane that shows a room, the frame with its bars,
  * the sill and what stands over it. Worker-safe.
+ *
+ * @level part
  * @module
  */
 

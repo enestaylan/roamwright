@@ -2,6 +2,8 @@
  * What some houses of a house kit carry beside the common run, and the clutter of streets a kit builds near the viewer like a house. A
  * spec names one (`build: 'washing'`, `extra: 'belvedere'`) rather than handing over a function, so that a worker can build such a
  * house too. Worker-safe.
+ *
+ * @level whole
  * @module
  */
 

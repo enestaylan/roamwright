@@ -1,5 +1,7 @@
 /**
  * The beasts of a running herd that have come to a halt, each kept at the place it will stop so that nothing jumps when it does.
+ *
+ * @level place
  * @module
  */
 

@@ -2,6 +2,8 @@
  * Worker-safe ledger of market-stall placements `[x, y, z, yaw]` recorded while a town or
  * region pass builds stalls in a kit frame. Passes take their newly recorded notes at completion
  * and hand them to the page's market-hours controller (`rendering/props/market-hours.js`).
+ *
+ * @level place
  * @module
  */
 

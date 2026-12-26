@@ -13,7 +13,7 @@ import {
   createStreetLamps,
   GeometryBuilder,
 } from 'roamwright';
-import { townFrame } from 'roamwright/geometry/towns/land-town-ground.js';
+import { townFrame } from 'roamwright/geometry/towns/town-frame.js';
 import { createProps } from 'roamwright/geometry/props/props.js';
 import { createHouseMovers } from 'roamwright/rendering/towns/house-movers.js';
 import { addHouses } from 'roamwright/motion/solids/house-solids.js';

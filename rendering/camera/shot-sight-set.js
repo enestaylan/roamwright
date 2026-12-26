@@ -2,6 +2,8 @@
  * The set as a line of sight meets it: the meshes that stand near a film's shots, as shot-sight-lines.js asks them. A mesh's
  * points are read where they are, in memory or back from the graphics card, one mesh at a time behind the curtain, and only the
  * triangles near the shots are kept, until the film ends.
+ *
+ * @level world
  * @module
  */
 import * as THREE from 'three';

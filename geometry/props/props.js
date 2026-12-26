@@ -3,6 +3,17 @@
  * bound to the world's unit shapes, noise, hash, sculptor and horse, and to the frame and palette of its house kit, so that every prop
  * is built into the kit's builders like a house. Worker-safe: a worker's builders reach the same props.
  * What turns, lifts or throws is a machine (geometry/machines/).
+ *
+ * ```js
+ * const shapes = createUnitShapes(),
+ *   { vnoise } = createNoise(5),
+ *   houseKit = createHouseKit({ shapes }),
+ *   props = createProps({ houseKit, shapes, vnoise, hash: createHash(5) });
+ * props.haycock; // each builds into a house kit's builders: its own comment says what it takes
+ * ```
+ *
+ * @level place
+ * @need everything that stands about a camp, a market, a quay, a farm or a road, from one call
  * @module
  */
 

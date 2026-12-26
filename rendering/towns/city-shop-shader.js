@@ -2,6 +2,8 @@
  * What the shops of a town of today sell, as shader text: shelves of folded clothes, tins and cartons, books, bottles, crockery, bread,
  * flowers, shoes or lamps, a rail of clothes, crates of fruit, and the show in the window, all worked out by the pixel for rooms that
  * have no geometry (`city-glass.js`). Nothing bears a name.
+ *
+ * @level part
  * @module
  */
 

@@ -1,5 +1,7 @@
 /**
  * Lamps and windows seen from afar as points of light with a soft halo: a whole town at night in one draw.
+ *
+ * @level place
  * @module
  */
 

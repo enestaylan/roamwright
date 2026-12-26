@@ -1,5 +1,7 @@
 /**
  * Fades to black and back that keep to a scene's own clock, so that pausing the scene pauses the fade.
+ *
+ * @level world
  * @module
  */
 

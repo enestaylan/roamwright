@@ -1,5 +1,7 @@
 /**
  * What a person's arms and legs share: how thick a limb is for a build, and the rings a limb is lofted through.
+ *
+ * @level part
  * @module
  */
 import { clamp, lerp } from '../../math/numbers/scalar.js';

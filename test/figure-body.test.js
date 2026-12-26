@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createBodyOrders, createFigureAssembler, createFigureBuilder, geometryOf, GeometryBuilder } from '../index.js';
-import { bladeKind, buildTool, lyingFlat } from '../geometry/props/tool-kinds.js';
+import { bladeKind } from '../geometry/props/blade-kind.js';
+import { buildTool, lyingFlat } from '../geometry/props/build-tool.js';
 import { createKindList, defineKind } from '../runtime/kinds/kinds.js';
 import { EYE_L } from '../geometry/bodies/figure-bones.js';
 import { handOf } from '../motion/people/figure-fingers.js';

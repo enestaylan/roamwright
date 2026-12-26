@@ -5,6 +5,8 @@
  * a beast beside another it knows; within a band some stand flank to flank and some keep their distance; between bands lie lanes and
  * open ground; a few beasts stand off by themselves; the young stand at their mothers' sides. Each body is as long and as broad as it
  * is, however it is turned, and no two are in one place.
+ *
+ * @level place
  * @module
  */
 import { createNoise } from '../../math/numbers/noise.js';

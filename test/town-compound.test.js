@@ -3,7 +3,7 @@ import test from 'node:test';
 import { GB } from '../geometry/builder/builder.js';
 import { compoundLots, createTownCompounds } from '../geometry/towns/town-compound.js';
 import { insideOutline, layTown, outsideOutline } from '../geometry/towns/town-plan.js';
-import { townFrame, townMask } from '../geometry/towns/land-town-ground.js';
+import { townFrame, townMask } from '../geometry/towns/town-frame.js';
 import { townLots } from '../geometry/towns/town-lots.js';
 import { mulberry32 } from '../math/numbers/random.js';
 

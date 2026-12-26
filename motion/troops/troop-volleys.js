@@ -3,6 +3,8 @@
  * launches between opposing troops, volleys loosed on command (a crossbow line's quarrels, each
  * at a man of its own), parabolic arc flight (`sampleBallisticArc`), ground-stick duration, and
  * recycling with zero Three.js dependencies and zero per-frame allocations.
+ *
+ * @level place
  * @module
  */
 

@@ -4,6 +4,8 @@
  * together; a sheep, a goat and a bison go from the trot to a gallop. `quartersFirst`: they get up
  * hind legs first; `lieDepth`: how far the back comes down when they lie, against the leg; `graze`: how far a forefoot steps out, against the leg,
  * and the forehand is let down, radians, to reach the grass; `trunk`: how far haunch and chest roll and turn over the legs (motion/animals/trunk-sway.js); `nod`: how far the neck goes up and down with each step of a walk, radians, with the croup (`nodWith` 1) or the withers (0).
+ *
+ * @level part
  * @module
  */
 const WALK = [0.25, 0.75, 0, 0.5],

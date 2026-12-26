@@ -1,6 +1,8 @@
 /**
  * The colours every plant of the kit is made of: bark or stone mottled from place to place, foliage darker underneath and inside, and
  * the drift of a stand's colour from grove to grove. A crown's leaves are cards (leaf-cards.js). Worker-safe.
+ *
+ * @level matter
  * @module
  */
 

@@ -1,5 +1,7 @@
 /**
  * What is laid on a garment once that is made, a collar or a hood, holds off whatever is worn over it: a strap runs over it and not through.
+ *
+ * @level part
  * @module
  */
 import { armShare } from './body-build.js';

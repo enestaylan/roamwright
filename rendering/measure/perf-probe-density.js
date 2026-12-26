@@ -1,6 +1,8 @@
 /**
  * Prices sub-pixel simplification and off-screen triangle submission by displayed-frame turns. An opt-in diagnostic, never a
  * camera-dependent production geometry path.
+ *
+ * @level page
  * @module
  */
 

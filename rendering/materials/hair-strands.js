@@ -1,5 +1,7 @@
 /**
  * Hair on a body, drawn as strands by the shader: their tone, their sheen and which way they lie, without a strand of geometry.
+ *
+ * @level matter
  * @module
  */
 

@@ -2,6 +2,8 @@
  * Camp walk-grid setup and soldier/camp-dweller routine planner: builds a walk grid around
  * tents, cookfires, and colliders, partitions a camp between main and detached divisions,
  * and compiles standing, sitting, fire-tending, and path-found walking routines.
+ *
+ * @level place
  * @module
  */
 

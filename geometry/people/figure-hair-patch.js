@@ -1,6 +1,8 @@
 /**
  * Hair laid on a figure as patches of points and triangles, each point weighted to the figure's bones (between the head and
  * the body below the nape, or as a skin function says), and the masses of hair (shells over the skull) built that way.
+ *
+ * @level part
  * @module
  */
 import { createHairShells, massOf as createMass, placeHairShell } from './hair-shell.js';

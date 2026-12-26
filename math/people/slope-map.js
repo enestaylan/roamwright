@@ -1,5 +1,7 @@
 /**
  * The slopes of a map of heights as bytes, as the skin's images hold them (skin-textures.js, hand-chart.js).
+ *
+ * @level matter
  * @module
  */
 import { clamp, toByte } from '../numbers/scalar.js';

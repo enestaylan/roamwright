@@ -2,6 +2,8 @@
  * The rim of a cliff, traced and surveyed on a land's sheet: a column every few metres along it, each with the way out of the rock,
  * where the land's own wall begins and ends there, and how far a face may be laid. For `geometry/land/cliff-faces.js`. Plain
  * arithmetic, the same on a page and in a worker.
+ *
+ * @level place
  * @module
  */
 

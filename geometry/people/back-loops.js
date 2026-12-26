@@ -1,6 +1,8 @@
 /**
  * The loops of a harness a hafted weapon is carried in on the back: each a sleeve of hide about the haft with a foot down to the back,
  * where a patch sews it on. They stay there when the weapon is drawn out of them.
+ *
+ * @level part
  * @module
  */
 import { clamp } from '../../math/numbers/scalar.js';

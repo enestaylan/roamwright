@@ -3,6 +3,8 @@
  * hatch, cargo stowed in the hold, windows across the stern and round portlights in the side. Each is laid in a room's frame
  * (`startRoom` of `room-frame.js`), the hull running along z with its stern at the greater z. They stand apart from the room kit,
  * so that only a room aboard loads them.
+ *
+ * @level place
  * @module
  */
 

@@ -3,6 +3,8 @@
  * the bed and die out, and the odd crease between two facets stands open; nowhere is there a net of lines drawn over something smooth. It holds how the face slopes rather
  * than how high it stands, so that a surface can be lit by it at any distance: far off, the card's own smaller copies of the tile average
  * the slopes away instead of turning them into a stipple.
+ *
+ * @level matter
  * @module
  */
 import { clamp, sstep } from '../numbers/scalar.js';

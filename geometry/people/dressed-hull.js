@@ -2,6 +2,8 @@
  * Someone as they stand dressed, arms and all, as what is thrown over them touches them: at every height a line drawn taut round
  * them (taut-line.js), so that a cloak spans the hollow of a back and the gap between an arm and a side, as cloth does, and never
  * falls in among the clothes under it.
+ *
+ * @level part
  * @module
  */
 import { hullOf, reachOut } from '../../math/plane/taut-line.js';

@@ -3,6 +3,8 @@
  * body's width apart at stand, on the march, and in melee without per-frame allocations. Uses a
  * pre-allocated flat spatial hash grid and persistent per-member separation offsets `(sepX, sepZ)`
  * so overtaking ranks slip cleanly past one another instead of snapping across centres.
+ *
+ * @level place
  * @module
  */
 

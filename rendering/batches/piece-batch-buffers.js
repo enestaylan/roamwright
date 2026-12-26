@@ -1,5 +1,7 @@
 /**
  * The memory of a {@link rendering/batches/piece-batch! | rendering/batches/piece-batch}: how its buffers grow, close up and are copied without a pause.
+ *
+ * @level matter
  * @module
  */
 

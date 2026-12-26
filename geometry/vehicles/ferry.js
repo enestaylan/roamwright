@@ -2,6 +2,8 @@
  * A river ferry of today and the landing she lies at, made of a town's own faces (`city-surface.js`): a double-ended hull, a saloon with
  * windows all round that are alight by night, an open upper deck with a rail, a wheelhouse and a mast. She has no name and no mark.
  * Worker-safe.
+ *
+ * @level whole
  * @module
  */
 

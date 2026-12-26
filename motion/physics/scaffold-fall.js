@@ -1,5 +1,7 @@
 /**
  * A scaffold that comes down: a platform on its legs that goes over its ladder's foot.
+ *
+ * @level part
  * @module
  */
 import { createTopple } from './topple.js';

@@ -1,6 +1,8 @@
 /**
  * What people of today have about them beside their clothes: what is in their hands, a phone, and what is on their heads (headwear-today.js), for the figures of a
  * crowd (`crowd-today.js`) as parts that `crowdArrays` welds to a body.
+ *
+ * @level part
  * @module
  */
 

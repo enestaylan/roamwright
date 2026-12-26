@@ -2,6 +2,8 @@
  * The figures of a painted procession: soldiers, horsemen, a ruler on a throne with those who wait on one, gift bearers and
  * galleys, all in profile facing right, and the borders that run over and under them. Each is laid on a sheet opened with
  * `createOutlinedPainting`, on the line it stands on. Worker-safe.
+ *
+ * @level matter
  * @module
  */
 

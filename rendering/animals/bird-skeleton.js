@@ -1,5 +1,7 @@
 /**
  * The bones of a bird as one array of matrices, and the mesh they move.
+ *
+ * @level part
  * @module
  */
 

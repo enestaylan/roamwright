@@ -3,6 +3,8 @@
  * and the peaks and saddles along it. A limb is one straight stretch of a range's crest (laid out by
  * `mountain-ranges-limbs.js`), in its own frame: u metres along it from its start and v metres across it, before the range's
  * warp moves the whole shape.
+ *
+ * @level part
  * @module
  */
 import { clamp, lerp, sstep } from '../numbers/scalar.js';

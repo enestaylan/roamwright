@@ -1,5 +1,21 @@
 /**
  * The river of a town of today: its water with the sky and the town mirrored in it, and the walls and the ground on both its banks.
+ *
+ * ```js
+ * const uniforms = cityUniforms(),
+ *   river = createCityRiver({
+ *     renderer,
+ *     scene,
+ *     camera,
+ *     group: scene,
+ *     material: createCityMaterial(uniforms),
+ *     bounds: quarterBounds(planQuarter({ seed: 7 }).plan),
+ *   });
+ * river.draw(seconds, 0); // each frame, with the frame's number
+ * ```
+ *
+ * @level world
+ * @need the river of a town of today, with the town mirrored in it
  * @module
  */
 
@@ -12,7 +28,8 @@ import { createPlanarReflection } from '../mirrors/planar-reflection.js';
 import { squaresOver } from '../mirrors/planar-reflection-options.js';
 import { seaParameters } from '../water/sea-shaders.js';
 import { createWakes } from '../water/wakes.js';
-import { createWaterMaterials, landWater, REFLECTION_SMEAR, reflectionBendAt, sheetDepths, waterPlane } from '../water/water-material.js';
+import { createWaterMaterials, REFLECTION_SMEAR, reflectionBendAt, sheetDepths, waterPlane } from '../water/water-material.js';
+import { landWater } from '../water/water-variants.js';
 
 const CELL = 48; // metres a side of the squares the mirror asks whether the river shows in
 

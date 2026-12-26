@@ -3,6 +3,8 @@
  * windows, removable central ice plug with jagged rim teeth, hollow backing cavity with internal
  * crack veils and socket, fallen and burst ice blocks, brittle puddle sheets, and entombed silhouette
  * figures. Pure geometry assembly into `GB` builders; worker-safe.
+ *
+ * @level part
  * @module
  */
 

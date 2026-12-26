@@ -1,5 +1,7 @@
 /**
  * Where a beast's two ears stand on its skull, from the table of its head (beast-skull.js), in the shape `earShell` (animal-ear.js) draws them.
+ *
+ * @level part
  * @module
  */
 import { cross, unit } from '../../math/numbers/vectors.js';

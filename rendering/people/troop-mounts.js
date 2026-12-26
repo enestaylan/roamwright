@@ -1,6 +1,8 @@
 /**
  * Instanced troop mounts, baggage cattle herds, lances, and ox-drawn wagons: poses cast on worker pools
  * or over the page's frames, drawn by rendering/animals/pose-beasts.js, and rider seat-bounce/lean readouts.
+ *
+ * @level place
  * @module
  */
 

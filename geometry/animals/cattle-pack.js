@@ -1,6 +1,8 @@
 /**
  * A caravan's load on a camel, laid on its own skin (geometry/animals/creature-drape.js): a striped blanket over the hump, a wooden saddle of two
  * crossed pairs of poles before and behind it, a stuffed sack down each side, a rolled rug lashed over each, and the girths that hold it all.
+ *
+ * @level part
  * @module
  */
 

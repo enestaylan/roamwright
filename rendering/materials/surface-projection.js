@@ -1,6 +1,8 @@
 /**
  * Lays a texture over any shape by metres and not by its own coordinates, so that stones and planks keep their size, with relief and
  * dust at its foot.
+ *
+ * @level matter
  * @module
  */
 

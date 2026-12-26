@@ -4,6 +4,8 @@
  * bear's, a hanging drop ear). Its inner face is a shallow cup, deepest near the base; its back is the cup's outside; the rim and the
  * tip thin to nothing, so the shell closes on itself and only its base, buried in the head, stays open. The tip leans towards the
  * front or back, and the blade leans outwards, each by a share of its height.
+ *
+ * @level part
  * @module
  */
 

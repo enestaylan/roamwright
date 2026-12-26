@@ -1,6 +1,8 @@
 /**
  * The hair of a head seen from farther off (person-far.js): what hangs from it, and, for one seen in a crowd near by, the shell of
  * hair and beard over the skin.
+ *
+ * @level part
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';

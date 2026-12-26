@@ -2,6 +2,8 @@
  * Where a crawling leg's joints are at a moment of its stride, as the crowd's shader works it out (rendering/bodies/crowd-motion.js
  * `legsMotion`): the foot goes back under the body exactly as fast as the body goes forward, so it stays where it was set down, then is
  * carried on ahead. For animals on a skeleton of their own, and for measuring how well feet hold the ground.
+ *
+ * @level part
  * @module
  */
 

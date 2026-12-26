@@ -1,5 +1,14 @@
 /**
  * How high one stands where there may be floors over the ground: bridges, quays, stairs, platforms.
+ *
+ * ```js
+ * const decks = [{ x: 0, z: 0, hx: 3, hz: 7, y: 3, k: 0, c: 1, s: 0 }]; // a bridge three metres up
+ * const heightAt = createDeckSurface(decks, groundAt, { x0: -20, z0: -20, size: 40, cellSize: 4 });
+ * heightAt(1, -2); // 3
+ * ```
+ *
+ * @level world
+ * @need the height one stands at on bridges, quays and stairs over the ground
  * @module
  */
 

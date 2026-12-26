@@ -3,6 +3,8 @@
  * smooth march easing, line-on-line melee pockets, casualties and recovery, opponent engagement
  * and volley targeting, and scene cue dispatch (`go`, `fight`, `fall`, `rise`, `role`, `show`,
  * `hide`). Zero Three.js dependencies and zero per-frame allocations.
+ *
+ * @level place
  * @module
  */
 

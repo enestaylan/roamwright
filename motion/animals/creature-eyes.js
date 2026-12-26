@@ -3,6 +3,8 @@
  * the next in quick jumps and rest between, ahead of the head; and the lids blink, now and then slowly, as a cat at its ease does. The eyes at the sides
  * of a hoofed beast's head also turn about the way they look, so that the bar of the pupil stays level as the head goes down to the grass. All of it is
  * a function of the time and the beast's own seed, so a pose asked for twice is the same.
+ *
+ * @level part
  * @module
  */
 import * as THREE from 'three';

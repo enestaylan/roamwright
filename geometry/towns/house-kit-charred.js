@@ -3,6 +3,8 @@
  * any spec whose `ruin` is under 1). Or a house whose pitched roof burned: charred rafters over the bare wall heads, with the
  * house open to the sky under them. A spec asks for that with `charred: true` (town-burned.js's `burnHouse` sets it), in the
  * forms `gable`, `hip` and `tower`. Near they are built with the house kit, far as instanced blocks. Worker-safe.
+ *
+ * @level whole
  * @module
  */
 

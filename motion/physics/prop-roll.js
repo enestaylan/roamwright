@@ -1,5 +1,7 @@
 /**
  * Rolls a barrel or a wheel along the ground, turning as far as it goes.
+ *
+ * @level matter
  * @module
  */
 

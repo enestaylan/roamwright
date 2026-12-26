@@ -2,6 +2,8 @@
  * A hand's skin on a figure's body: the sculpted hand (hand-form.js) in its pose, on the bones of the arm it ends, in its owner's skin.
  * Everybody's hand is this one: a known person's, in living flesh beside their head's (person-flesh.js), and that of a body of the plain
  * kind (figure-hands.js), near by and far off.
+ *
+ * @level part
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';

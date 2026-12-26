@@ -2,6 +2,8 @@
  * Carried troop standards: instanced pole and flag meshes built per faction/body, tracked into
  * the standard-bearer's posed right fist while standing or riding, and toppled flat onto sloped
  * terrain when the bearer falls.
+ *
+ * @level place
  * @module
  */
 
