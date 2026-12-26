@@ -42,7 +42,7 @@ import * as raked from '../geometry/towns/raked-parts.js';
 import * as roughs from '../geometry/towns/rough-parts.js';
 import * as roofs from '../geometry/towns/roof-parts.js';
 import * as stones from '../geometry/towns/stonework-parts.js';
-import { raiseHouses, townStage } from '../geometry/towns/raised-houses.js';
+import { houseAlone, raiseHouses, townStage } from '../geometry/towns/raised-houses.js';
 import { townFrame } from '../geometry/towns/town-frame.js';
 import { strewBones } from '../geometry/props/remains.js';
 import * as masonry from '../geometry/towns/masonry-parts.js';
@@ -601,6 +601,29 @@ test('a wall in courses stops a visitor beside its opening, and not in it', () =
   const { p: points } = into.stone;
   for (let i = 0; i < points.length; i += 3)
     if (points[i + 1] < 1.9 && points[i + 1] > 0.05) assert.ok(Math.abs(points[i]) > 0.6, `open at ${points[i]}, ${points[i + 1]}`);
+});
+
+test('a house built alone stands at the origin, also while a set is being built elsewhere', () => {
+  defineKind('house', 'lonelyGate', { title: 'Lonely gate', recipe: { wall: { part: stones.wallMass, wide: 2, deep: 1, high: 3 } } });
+  const middle = kit => {
+      const { p } = kit.wall,
+        xs = p.filter((_, i) => i % 3 === 0);
+      return (Math.min(...xs) + Math.max(...xs)) / 2;
+    },
+    set = createSetFrame({
+      space: { ground: () => 0 },
+      origin: { x: 100, z: 40 },
+      createKit: houses.kitNew,
+      placeKit: (kit, x, y, z, yaw, plain, build, chance) => houses.kitAt(kit, x, y, z, yaw, false, build, chance),
+    });
+  let gate;
+  set.build(kit => {
+    gate = houseAlone(houses, 'lonelyGate');
+    raiseHouses(set, [{ kind: 'lonelyGate', x: 5 }], houses);
+    assert.ok(Math.abs(middle(kit) - 105) < 1e-3, `the set's own at ${middle(kit)}`);
+  });
+  assert.ok(Math.abs(middle(gate)) < 1e-6);
+  assert.ok(Math.abs(middle(houseAlone(houses, 'lonelyGate', { parts: { wall: { wide: 4 } } }))) < 1e-6);
 });
 
 test('a wall in courses has fewer stones the longer they are, and one dark core behind each course', () => {
