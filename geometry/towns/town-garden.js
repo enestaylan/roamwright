@@ -17,7 +17,7 @@ import { standing } from '../props/craft.js';
 import { GROWTH } from '../props/growth-kinds.js';
 import { gardenBoundary } from '../plants/garden-boundary.js';
 import { kitTilled as defaultKitTilled, kitWear } from './house-kit-marks.js';
-import { fallenPalmFrond } from '../plants/plant-palm.js';
+import { fallenPalmFrond } from '../shapes/palm-frond.js';
 import { createPlantList as defaultCreatePlantList } from '../plants/plant-garden.js';
 import { AS_GROWN, bedPlant, gardenTree, hangDown } from '../plants/plant-ways.js';
 import { C as defaultColor, createUnitShapes, TRS as defaultTransform } from '../builder/primitives.js';

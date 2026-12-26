@@ -7,4 +7,5 @@ export { triangle, createSculptor } from './sculpt.js';
 export { createSaggingTube } from './sagging-tube.js';
 export { weatheredBody } from './weathered-body.js';
 export { drawnLine, finerStroke } from './drawn-line.js';
+export { fallenPalmFrond } from './palm-frond.js';
 export { laidOutlines, raggedRing } from './laid-outlines.js';

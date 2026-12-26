@@ -18,7 +18,7 @@ import { mulberry32, pickR } from '../../math/numbers/random.js';
 import { TAU, lerp } from '../../math/numbers/scalar.js';
 import { definePart } from '../builder/assemble.js';
 import { creasedSheet } from '../shapes/creased-sheet.js';
-import { fallenPalmFrond } from '../plants/plant-palm-frond.js';
+import { fallenPalmFrond } from '../shapes/palm-frond.js';
 import { C, TRS } from '../builder/primitives.js';
 import { layFrame } from '../builder/builder-frame.js';
 import { underOf, within } from './craft.js';

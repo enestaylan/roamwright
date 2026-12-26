@@ -2171,6 +2171,20 @@ const burn = new Mesh(laidOutlines([raggedRing(0.2, { seed: 4 })]), black);
 
 **Gives back:** With its places and which way they look.
 
+## A stair, a tunnel or a niche cut through rock
+
+`createRoomHewn` of `geometry/rooms/room-hewn.js`. Passages cut through living rock inside a room: a stair hewn down into the dark, the low tunnel it ends in, the niches cut in its walls for whatever is kept there. A passage follows a line of stations through the room's frame; between two stations its floor slopes, lies level or is cut in rough steps, and its walls and low arched roof are one sheet of chisel-scarred rock that narrows, widens, lowers or rises from station to station. Each builds into a room started with `startRoom`, in its frame, and notes the rock round it as light-blocking boxes and its walls as what bars a walker's way.
+
+```js
+import { createRoomHewn } from 'roamwright/geometry/rooms/room-hewn.js';
+
+const { hewnPassage } = createRoomHewn(),
+  stations = [{ x: 0, z: 0, floor: 0, half: 1, height: 2.4 }, { x: 0, z: 9, floor: -3, half: 1, height: 2.4, steps: 14 }];
+hewnPassage(room, { stations }); // a stair of fourteen steps, three metres down
+```
+
+**Gives back:** `hewnPassage`, `passageAt`.
+
 ## A stretcher, or somebody asleep or sick under a blanket
 
 `carryingPoles` of `geometry/props/stretcher-parts.js`. What the sick and the hurt are carried on: two poles with the bars that hold them apart, and somebody who lies under a blanket, seen by the shape of it: for a stretcher, a hospital's cots, a camp asleep.
@@ -3444,6 +3458,16 @@ import { plainBody } from 'roamwright/geometry/vehicles/vehicle-plain-body.js';
 
 const into = { mesh: new VehicleMesh(), glass: new VehicleMesh(), level: 0 }; // as near as can be
 const shuttle = plainBody(into, { long: 5.2, wide: 1.9, high: 2.3, windows: 4, doors: 1, axles: [0.9, 4.2] });
+```
+
+## The canvas of a tent of my own, with its poles, doorway and ropes
+
+`ridgeCanvas` of `geometry/props/tent-parts.js`. What a tent is made from: canvas over a ridge pole, sagging in catenaries between the poles, with stitched seams, a doorway with its flaps tied back, and guy ropes to pegs.
+
+```js
+import { ridgeCanvas } from 'roamwright/geometry/props/tent-parts.js';
+
+ridgeCanvas(into, { wide: 1.6, long: 2.4, high: 1.3, eaves: 0.3, door: 1.05, canvas: 0xd8d2c0 }); // low and pale, for one
 ```
 
 ## The fire and the light of a brazier that stands in the open
