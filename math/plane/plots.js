@@ -30,8 +30,9 @@ import { cellRuns } from './cell-runs.js';
  * @param {number} told.back Metres from the street's middle to the building's: half the street, half the building and what lies between.
  * @returns {{ u: number, v: number, rot: number }}
  */
-export function plotOnStreet([[u0, v0], [u1, v1]], { along, side, back }) {
-  const way = Math.atan2(v1 - v0, u1 - u0),
+export function plotOnStreet(street, { along, side, back }) {
+  const [[u0, v0], [u1, v1]] = street,
+    way = Math.atan2(v1 - v0, u1 - u0),
     hand = side === 'left' ? -1 : 1;
   // a building turned by `rot` faces (sin rot, -cos rot)
   return {

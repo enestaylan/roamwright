@@ -1,4 +1,4 @@
-node_modules/
+node_modules
 /build/
 *.tgz
 .DS_Store

@@ -79,12 +79,22 @@ function surfStrip({ origin, level, coast, groundAt }, x0, x1) {
  * @param {{ x: number, z: number }} [bay.origin] Where the bay stands in the world.
  * @param {number} [bay.exposed=0.65] How open it is to the swell: 1 the open sea, 0.03 a harbour behind its mole.
  * @param {number[]} [bay.beach] Metres inland of the coast between which the shore's reach fades out.
+ * @param {number} [bay.foam=0xd6dcd8] The white water's colour.
  * @returns {{ beachAt: (inland: number) => number, sand: (material: THREE.Material) => THREE.Material, breakers: Function }} `beachAt` is how much
  *   of the shore a point so many metres inland is, for the ground's `aBeach`; `sand` lays the swash into the ground's standard material, before
  *   anything else patches it; `breakers(parent, [[from, to], ...], dress)` lays the white water along those stretches of the shore, its material
  *   handed to `dress` first.
  */
-export function createBeachSurf({ coast, groundAt, uniforms, level = 0, origin = { x: 0, z: 0 }, exposed = 0.65, beach = [34, 18] }) {
+export function createBeachSurf({
+  coast,
+  groundAt,
+  uniforms,
+  level = 0,
+  origin = { x: 0, z: 0 },
+  exposed = 0.65,
+  beach = [34, 18],
+  foam = 0xd6dcd8,
+}) {
   function sand(material) {
     material.onBeforeCompile = shader => {
       Object.assign(shader.uniforms, {
@@ -126,7 +136,7 @@ export function createBeachSurf({ coast, groundAt, uniforms, level = 0, origin =
   // The white water over the shoals: a strip along each beach on the bay's surface, its depth taken from the ground under it, white where the crests
   // break (the sea's own surf, sea-shaders.js SEA_WAVES, without the walls).
   function whiteWater() {
-    const material = new THREE.MeshStandardMaterial({ color: 0xd6dcd8, roughness: 0.55, transparent: true, depthWrite: false });
+    const material = new THREE.MeshStandardMaterial({ color: foam, roughness: 0.55, transparent: true, depthWrite: false });
     material.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, { uTime: uniforms.uTime, uSeaO: { value: new THREE.Vector2(origin.x, origin.z) } });
       sh.vertexShader = sh.vertexShader
