@@ -77,6 +77,30 @@ module.exports = {
     from: 'geometry-hash.cjs',
     run: 'runFigureHash',
   },
+  rooms: {
+    about: 'the rooms behind the doors, each by day and by night, opened by its own address',
+    use: "<prefix> [width=932] [height=430] [quality=medium] ['<room>,<room>'] ['<hour>,<hour>', 0 to 1]",
+    kind: 'look',
+    from: 'room-stills.cjs',
+    run: 'runRoomStills',
+    // `listRooms` and `folder`, the world's: what finds every room in the page, and what stands before a room's id in its address
+    take: ([prefix, width, height, quality, rooms, hours]) => ({
+      prefix,
+      width: num(width),
+      height: num(height),
+      quality,
+      rooms: rooms?.split(',').filter(Boolean),
+      hours,
+    }),
+  },
+  'sound-levels': {
+    about: "how loud the engine's voices and beds are, each alone, from its source modules with no build",
+    use: `'[{"voice":"low","strength":2.2,"metres":60},{"bed":"wind","level":0.03}]' [takes=6]`,
+    kind: 'look',
+    from: 'sound-levels.cjs',
+    run: 'runSoundLevels',
+    take: ([sounds, takes]) => ({ sounds: sounds && JSON.parse(sounds), takes: num(takes) }),
+  },
   lab: {
     about: 'one thing alone on a page of its own (a person, a ship, a tree), from the source modules with no build',
     use: "<page> <name> [width height] '<query>' ... | '[{ n, ... }]' | @<shots.json> [--engine=<path of another engine, from the page>]",
