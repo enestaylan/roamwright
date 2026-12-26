@@ -10,6 +10,13 @@
  * Nothing here imports Three.js or a browser global, so a worker lays out the same land and bakes its share of the rows.
  * The sheets are drawn by `terrainChunks` (`terrain-chunks.js`) under a ground material made with `createLandMaterial`
  * (`rendering/land/land-material.js`).
+ *
+ * ```js
+ * const land = createLand({ point: (sheet, k, x, z) => (sheet.heights[k] = 10 + 6 * Math.sin(x / 120) * Math.cos(z / 90)) });
+ * ```
+ *
+ * @level place
+ * @need a land's ground from two or three functions of your own
  * @module
  */
 

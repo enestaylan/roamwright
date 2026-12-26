@@ -6,6 +6,12 @@
  * format-matched offscreen target), and shadow-caster activation across frames so showing a
  * complex object or streamed region does not stall a frame.
  *
+ * ```js
+ * const preShow = createPreShow({ renderer, scene, camera });
+ * ```
+ *
+ * @level part
+ * @need a house raised while somebody walks by, with no frame lost to it
  * @module
  */
 

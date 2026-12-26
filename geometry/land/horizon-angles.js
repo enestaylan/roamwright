@@ -1,6 +1,14 @@
 /**
  * Precomputes 8-azimuth terrain horizon elevation angles (by default out to 740 m) for km-scale low-sun mountain shadows.
  * Pure math/geometry helper safe to run inside Web Workers with zero Three.js dependencies.
+ *
+ * ```js
+ * const stride = 65,
+ *   angles = bakeHorizonAngles(new Float32Array(stride * stride), stride, stride, 8);
+ * ```
+ *
+ * @level matter
+ * @need hills that throw their shadow over a wide land when the sun is low
  * @module
  */
 

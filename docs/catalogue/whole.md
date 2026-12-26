@@ -187,7 +187,7 @@ const kit = houses.kitNew(); // a builder for each material: wall, wood, stone, 
 houses.genHouse(kit, { x: 0, y: 0, z: 0, w: 9, d: 7, h: 5.6, rot: 0, form: 'gable', style: 'farm', col: [0.7, 0.6, 0.5], rc: [0.3, 0.1, 0.1], seed: 3 });
 ```
 
-**Gives back:** The kit's frame (`kitFrame`, `kitPush`, `kitPop`, `kitNew`, `kitAt`, `facePut`, `HOUSE_KEYS`, `KIT_KEYS`, `kitCounts`); `genHouse(kit, spec)`, builds one house into a kit; `site(kit, spec)`, where parts are built by themselves (house-parts.js); `farShape(town, spec, place)`, tells a town's far version the blocks of a kind made of parts and gives their ids, null for any other house, and `farDome(spec)`, the blocks a domed hall is seen as from afar over its walls (`farHallDome`, roof-parts.js); `builtInForm(spec)`, the form whose far shape that has; `knowsForm(form)`, whether it is one of the kit's or of the kinds told by now; `footprint(spec)`, how `wide`, `deep` and `high` it stands and whether `round`; `movingParts(spec)`, those of its parts that move, each with its frame; `farDress(spec, part, floor)`, the window dressing of a far part of it (the numbers of `packFarDress`, window-dress.js: its far version shows the windows it builds near), null for none; `housesFromSpecs(specs, frames, build)`, builds many into a fresh kit as a worker would; `tagKit(kit, spec)`; its lit windows (`takeLitWindows`, `litWindowCount`, `addLitWindows`, `litAt`); and every part, to build with outside a house (`kitWindow`, `kitDoor`, `kitBarrel`, `kitShop`, `kitGable`, `kitChimney`, `kitFinial`, `kitBody`, `propWashing`, the courtyard parts, `forms`, `builds`, `extras`, `palette`, `courtyard`). **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [from-map-town.js](../../examples/from-map-town.js).
+**Gives back:** The kit's frame (`kitFrame`, `kitPush`, `kitPop`, `kitNew`, `kitAt`, `facePut`, `HOUSE_KEYS`, `KIT_KEYS`, `kitCounts`); `genHouse(kit, spec)`, builds one house into a kit; `buildInto(builder, name, { seed, parts, ...words })`, a kind made of parts into one builder, where it stands, for a prop that is drawn in one piece and one material, and gives back its joints: the words go to whichever parts take them, and `parts` says something of one by its name; `site(kit, spec)`, where parts are built by themselves (house-parts.js); `farShape(town, spec, place)`, tells a town's far version the blocks of a kind made of parts and gives their ids, null for any other house, and `farDome(spec)`, the blocks a domed hall is seen as from afar over its walls (`farHallDome`, roof-parts.js); `builtInForm(spec)`, the form whose far shape that has; `knowsForm(form)`, whether it is one of the kit's or of the kinds told by now; `footprint(spec)`, how `wide`, `deep` and `high` it stands and whether `round`; `movingParts(spec)`, those of its parts that move, each with its frame; `farDress(spec, part, floor)`, the window dressing of a far part of it (the numbers of `packFarDress`, window-dress.js: its far version shows the windows it builds near), null for none; `housesFromSpecs(specs, frames, build)`, builds many into a fresh kit as a worker would; `tagKit(kit, spec)`; its lit windows (`takeLitWindows`, `litWindowCount`, `addLitWindows`, `litAt`); and every part, to build with outside a house (`kitWindow`, `kitDoor`, `kitBarrel`, `kitShop`, `kitGable`, `kitChimney`, `kitFinial`, `kitBody`, `propWashing`, the courtyard parts, `forms`, `builds`, `extras`, `palette`, `courtyard`). **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [from-map-town.js](../../examples/from-map-town.js).
 
 ## A house, a shop, an office or a tower of today from its footprint
 
@@ -266,6 +266,48 @@ driver.position; // metres from the hip joints, facing +z
 ```
 
 **Gives back:** A figure facing +z with its hip joints at the origin, metres; its colours are linear.
+
+## A prop of a film or a play from rows of data, one that changes while it is seen, or a light with no body
+
+`createStageProps` of `geometry/props/stage-props.js`. The props a scene brings with it: a thing built once each time it is asked for, a thing that changes by itself while it is on stage, and a light that stands or is carried without a body of its own. Each is a group with what a stage reads of it in its `userData`: `tick(dt)` called every frame it is seen, `light` the light it sheds, and whatever a hand wants to know of it.
+
+```js
+import { createStageProps } from 'roamwright/geometry/props/stage-props.js';
+import { createUnlitMaterial } from 'roamwright/rendering/materials/bright-materials.js';
+import { MeshStandardMaterial } from 'three';
+
+const plain = new MeshStandardMaterial({ vertexColors: true }),
+  unlit = createUnlitMaterial(),
+  { solid } = createStageProps({ material: () => plain, glow: () => unlit }),
+  // rows of things and tools, as `buildGroup` takes them; what burns in them shines by itself
+  supper = solid('Bread and a light', [{ thing: 'loaf' }, { thing: 'lantern', at: [0.3, 0, 0] }]);
+scene.add(supper());
+```
+
+**Gives back:** `solid(name, build, meta)`: a maker of a prop in one piece. `since(group, step)`: a prop that changes with the seconds it has been shown. `shed(name, light)`: a maker of a light with no body.
+
+## A prop that opens, slides or drops by itself in a scene: a door, a lid, a ramp
+
+`createMovingProp` of `rendering/props/moving-prop.js`. A prop some parts of which move by themselves while it is seen: a door that opens and is slammed, a ship's ramp run out and let fall, a lid, a drawer. Each part is a list of things or a shape of its own, and the way it goes is rows of data.
+
+```js
+import { MeshStandardMaterial } from 'three';
+import { lid } from 'roamwright/geometry/props/box-parts.js';
+import { createMovingProp } from 'roamwright/rendering/props/moving-prop.js';
+
+const material = new MeshStandardMaterial({ vertexColors: true });
+const { group, update } = createMovingProp(
+  [
+    { build: [{ thing: 'chest', lid: null }] },
+    { build: into => lid(into, { wide: 0.95, deep: 0.52 }), at: [0, 0.46, -0.26], track: [[0, {}], [1.2, { tip: -1.4 }], [6, {}], [6.3, { tip: 0 }]] },
+  ],
+  { material },
+);
+scene.add(group);
+update(3); // seconds from its beginning
+```
+
+**Gives back:** The prop, its parts in their order, and what puts them where they are so long after its beginning; any moment may be asked for, in any order.
 
 ## A scimitar, a billhook, a stone axe or a war hammer with my own measures
 
@@ -528,6 +570,22 @@ const into = houses.site(houses.kitNew(), { seed: 3 });
 placedMachine(into, { kind: 'ballista', up: 6, row: 3, gap: 12, state: LOOSED, told: { detail: 1 } });
 ```
 
+## An owl or a hawk that stoops on a mouse and carries it off
+
+`createHuntingBird` of `rendering/animals/hunting-bird.js`. A bird of prey that hunts across a picture once: it leaves its perch on a few beats, glides down without a sound, strikes with its feet before it, and climbs away with what it caught.
+
+```js
+import { MeshLambertMaterial } from 'three';
+import { createHuntingBird } from 'roamwright/rendering/animals/hunting-bird.js';
+
+const material = new MeshLambertMaterial({ vertexColors: true }); // or the world's own for figures (createFigureMaterial)
+const { group, update } = createHuntingBird({ kind: 'owl', material, far: 24 });
+scene.add(group);
+update(3.4); // seconds since it left; it goes along +z
+```
+
+**Gives back:** The bird, what puts it where it is so long after it left, and whether it is out of the picture by then.
+
 ## Dead fish or other small animals that lie where they were put
 
 `layFish` of `rendering/animals/laid-beasts.js`. Small animals that do not move: a catch of fish on a bank, spiders hung to dry, a dead toad. Many of a kind are one draw.
@@ -555,6 +613,25 @@ effects.update(1 / 60); // each frame, after the camera stands
 ```
 
 **Gives back:** `burst(kind, x, y, z, count, size, speed)`; `scar`, what a burst of a kind leaves on the ground there; `marks` (`createGroundMarks`); `sites`, the smokes and fires that go on; `shaken`, the record a shake of the camera is written into; `motes`, for `createFightEffects`.
+
+## Figures of my world's people for a cast or a crowd, from my own builder of bodies
+
+`createFigureMaker` of `rendering/people/figure-maker.js`. People's figures from whatever builds their bodies and whatever puts them on bones: a body for near by and one for far off on one skeleton, made here or by a worker beforehand, and the near one later where it was left out.
+
+```js
+import * as THREE from 'three';
+import { createFigureBuilder } from 'roamwright/geometry/people/figure-body.js';
+import { createFigureMaker } from 'roamwright/rendering/people/figure-maker.js';
+import { createFigureAssembler } from 'roamwright/rendering/people/figure-skeleton.js';
+
+const cloth = new THREE.MeshStandardMaterial({ vertexColors: true });
+const { buildFigure, nearBody } = createFigureMaker({ ...createFigureBuilder(), ...createFigureAssembler({ material: cloth }) });
+const ferryman = buildFigure({ garb: 'tunic', c1: 0x4a5a66 }, 5, false); // for now only the body seen from afar
+scene.add(ferryman.group);
+nearBody({ garb: 'tunic', c1: 0x4a5a66 }, 5).attributes.position.count > ferryman.lo.geometry.attributes.position.count; // true
+```
+
+**Gives back:** `buildFigure` makes a figure: `near` false leaves the near body for later, and `bodies` are those a worker has made already, the far one first; what is not among them is built here. `nearBody` gives the near body's geometry for a figure that was made without it, from what a worker `built` or built here. **Shown by:** [scenes.js](../../examples/scenes.js).
 
 ## How high a creature of my own stands in a film, how far it is seen and how fast it goes
 
@@ -661,6 +738,38 @@ const [plate, bread, sword] = buildGroup(into, [
 
 **Gives back:** The joints of each one's parts, by their names, in the rows' order.
 
+## Something dragged on a chain behind a horse, a cart or a person
+
+`createDraggedLoads` of `rendering/props/dragged-loads.js`. Loads dragged over the ground on chains behind whatever pulls them: a log behind a horse, a sledge's stones, a carcass, a boat's anchor. Each lies on its own underside, rocks from side to side with the way it has come, and stands on the ground under it, however that slopes.
+
+```js
+import * as THREE from 'three';
+import { createDraggedLoads } from 'roamwright/rendering/props/dragged-loads.js';
+
+const horse = new THREE.Group(),
+  log = new THREE.CylinderGeometry(0.2, 0.25, 2, 10).rotateX(Math.PI / 2),
+  drawn = createDraggedLoads({ parent: horse, geometry: log, material: new THREE.MeshStandardMaterial({ color: 0x5a4632 }), many: 1, hitch: [0.3, 1, -0.6] });
+// each frame, once the horse stands where it is going
+drawn.drag(horse.position.x, horse.position.z, (x, z) => 0);
+```
+
+## Straps, blades or a pendant on a person's breast
+
+`chestStrap` of `geometry/people/chest-gear.js`. What is worn before the breast: straps across it that follow the clothes, tools slung there with or without their sheaths, a pendant on a cord. Each is built onto a figure that is being made, from `worn` of `createFigureBuilder` (figure-body.js).
+
+```js
+import { chestStrap, pendant, slungAtChest } from 'roamwright/geometry/people/chest-gear.js';
+import { createFigureBuilder } from 'roamwright/geometry/people/figure-body.js';
+
+const { buildBody } = createFigureBuilder({
+  worn(figure) {
+    for (const side of [-1, 1]) chestStrap(figure, { side, off: side < 0 ? 0.008 : 0.005 });
+    slungAtChest(figure, 'knife', { side: 1 });
+    pendant(figure, { colour: 0xc4b393 });
+  },
+});
+```
+
 ## The great buildings of a town from a list, with their guards, lamps, steps and gardens
 
 `createLandmarks` of `geometry/towns/landmarks.js`. Raises the great buildings of a town from rows of data: each a kind of house on a plot, turned as its row says, built into the town's batches, and what comes of it told to the town: what stops a visitor, the steps and floors that carry one, who waits before it, the lamps and fires, the trees of its garden, and how it has sunk since it was built. A world gives its kit, its plots and its own props once. Worker-safe.
@@ -699,7 +808,7 @@ const waiting = [{ aside: 2, ahead: 8 }];
 raise(town, [{ plot: 'market', kind: 'countingHouse', seed: 4, turn: Math.PI / 2, waiting, lamps: [[1.4, 3, 5, 0]] }], mulberry32(9));
 ```
 
-**Gives back:** Raises a list of them, in its order; `random` is the stream their people are drawn from.
+**Gives back:** Raises a list of them, in its order; `random` is the stream their people are drawn from. It refuses, before anything is built, a row with a word that is not one of a landmark's.
 
 ## The head of a killed beast, or its skin with the head on
 

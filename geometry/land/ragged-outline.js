@@ -5,6 +5,14 @@
  * set of such shapes: a whole body inside, a band at its edge where the snow thins, dirties and breaks into patches over the
  * ground, and broken bits lying off the body beyond it. Pure arithmetic over a value noise the world passes in: worker-safe,
  * deterministic for a seed.
+ *
+ * ```js
+ * const lake = { x: 0, z: 0, rx: 120, rz: 80 },
+ *   within = lakeReach(lake, 100, 20, { noise: createNoise(7).vnoise, ragged: 0.3 }) < 1;
+ * ```
+ *
+ * @level matter
+ * @need a lake, a snowfield or a patch of ice whose edge is not drawn with compasses
  * @module
  */
 

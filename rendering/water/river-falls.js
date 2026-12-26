@@ -10,6 +10,14 @@
 import { createFallMaterials, createWaterfalls } from './falling-water.js';
 import { meshStreamBanks } from './stream-banks.js';
 
+// A river told by its water's `surface` along its line, as a ribbon is, with its levels point by point; and each river's falls
+// broken otherwise than the next one's.
+const leveled = (river, at) => ({
+  ...river,
+  levels: river.levels ?? river.points.map((_, k) => river.surface(k / (river.points.length - 1))),
+  seed: river.seed ?? 31 * (at + 1),
+});
+
 /**
  * Makes what puts the falls of rivers into a scene.
  * @param {object} options
@@ -23,7 +31,8 @@ import { meshStreamBanks } from './stream-banks.js';
  *   ground: (x: number, z: number) => number, clock: { value: number },
  *   shape?: Partial<typeof import('../../geometry/land/waterfall.js').WATERFALL_SHAPE> }) => import('../../geometry/land/waterfall.js').FallReach[][]}
  *   Puts the falls of rivers that are seen together into `parent`, one mesh of each kind for them all, and returns the reaches where
- *   each river falls, for its ribbon to give way there: `rivers` as {@link rendering/water/falling-water!createWaterfalls} takes them,
+ *   each river falls, for its ribbon to give way there: `rivers` as {@link rendering/water/falling-water!createWaterfalls} takes them
+ *   (a river may give its water's `surface` at a share of its line, 0 to 1, in place of `levels`, and need give no `seed`),
  *   `ground` the rock's height at a place, `clock` the uniform with the water's time, and `shape` changes to the shape of the falls.
  * @example
  * ```js
@@ -44,7 +53,15 @@ export function createRiverFalls({ noise, stone, colours, layer }) {
   const ofClocks = new WeakMap(); // the materials of each clock
   return (parent, { rivers, ground, clock, shape }) => {
     if (!ofClocks.has(clock)) ofClocks.set(clock, createFallMaterials({ time: clock }));
-    const { reaches, stones } = createWaterfalls({ parent, rivers, ground, shape, noise, layer, materials: ofClocks.get(clock) });
+    const { reaches, stones } = createWaterfalls({
+      parent,
+      rivers: rivers.map(leveled),
+      ground,
+      shape,
+      noise,
+      layer,
+      materials: ofClocks.get(clock),
+    });
     if (stones.length)
       meshStreamBanks({
         plans: [{ stones, logs: [] }],

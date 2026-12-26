@@ -1,5 +1,17 @@
 /**
  * Falling rain round the viewer, in one draw.
+ *
+ * ```js
+ * const rain = createRainStreaks({
+ *   capacity: 4000,
+ *   windUniforms: { uWind: { value: new THREE.Vector3() }, uWindDrift: { value: new THREE.Vector2() } },
+ * });
+ * scene.add(rain.mesh);
+ * rain.update(camera.position, 0, 0.7);
+ * ```
+ *
+ * @level world
+ * @need rain that slants with the wind
  * @module
  */
 
@@ -18,6 +30,32 @@ const NEAR_SHARE = 0.7, // of the drops fall in the near volume; the rest stand 
   FAR_LENGTH = 2.2, // times a near streak's: a far one stands for a handful of drops falling together
   FAR_STRENGTH = 0.8, // of a near drop's opacity
   FOCUS = [1.2, 3.4]; // metres from the eye between which a drop comes in: nearer ones pass out of focus, or they are white bars
+
+/** What falling rain takes its colour from: the shares of haze and lamplight, and by night a sheen (linear) that shows it before a dark wall. */
+export const RAIN_LIGHT = Object.freeze({ haze: 0.4, lamps: 0.09, sheen: Object.freeze([0.2464, 0.266, 0.3024]) });
+
+/**
+ * Colours falling rain by the sky it falls from, the haze it falls through and the lamps it falls past.
+ * @param {THREE.Color} color The streaks' own (`createRainStreaks().color`), which takes it.
+ * @param {THREE.Color} sky The light of the sky.
+ * @param {{ day: number, night: number, fog: THREE.Color }} hour How much of a day and of a night it is, 0 to 1, and the haze's colour.
+ * @param {THREE.Color} lamps The light of the town's lamps.
+ * @param {typeof RAIN_LIGHT} [by=RAIN_LIGHT] How much of each it takes.
+ * @returns {THREE.Color} `color`.
+ */
+export function colourRain(color, sky, { day, night, fog }, lamps, { haze, lamps: lit, sheen } = RAIN_LIGHT) {
+  color
+    .copy(sky)
+    .multiplyScalar(0.35 + 0.65 * day)
+    .lerp(fog, haze)
+    .multiplyScalar(0.55 + 0.9 * day);
+  const share = lit * night,
+    dark = 1 - day;
+  color.r = Math.max(color.r + lamps.r * share, sheen[0] * dark);
+  color.g = Math.max(color.g + lamps.g * share, sheen[1] * dark);
+  color.b = Math.max(color.b + lamps.b * share, sheen[2] * dark);
+  return color;
+}
 
 /**
  * One camera-centred instanced draw for falling rain: near drops as fine short streaks, and round them, in a volume some three

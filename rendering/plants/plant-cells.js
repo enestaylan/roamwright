@@ -109,15 +109,16 @@ function standReach(matrices, triangles, share = 1) {
  * @param {object} options
  * @param {THREE.Material} options.material - What they are drawn with.
  * @param {THREE.Object3D} options.group - Where the meshes are added.
+ * @param {THREE.Object3D} [options.updatedWith=options.group] - The group `updatePackedWoods` is called for, where `group` is a part of it that is shown and hidden by itself.
  * @param {number} [options.cell] - Metres to a cell's side.
  * @param {number[]} [options.reach] - Metres from a cell's edge within which each form but the last is drawn; both by how thick the
  *   stand is when left out (`standReach`).
  * @param {number} [options.share=1] - The stand's share of its wood (`standReach`).
  * @returns {object} The packed wood (`createPackedWood`), to be updated for the eye.
  */
-function standTreeCells(arrays, forms, { material, group, share = 1, ...o }) {
+function standTreeCells(arrays, forms, { material, group, updatedWith = group, share = 1, ...o }) {
   const { cell, reach } = o.reach ? { cell: STAND_CELL, ...o } : standReach(arrays.matrices, forms.map(trianglesOf), share);
-  return createPackedWood(arrays, forms, { material, group, cell, reach });
+  return createPackedWood(arrays, forms, { material, group, updatedWith, cell, reach });
 }
 
 /**

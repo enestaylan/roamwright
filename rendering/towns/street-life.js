@@ -143,7 +143,7 @@ export function createStreetLife({
   for (const { figures } of [walkers, riders])
     for (const kind of Object.keys(shares)) {
       const theirs = figures.filter((_figure, i) => kindOf(i) === kind);
-      if (theirs.length) crowd.addCrowd(theirs, TODAY_TONES, middle[0], middle[1], range, kind);
+      if (theirs.length) crowd.addCrowd(theirs, { tones: TODAY_TONES, x: middle[0], z: middle[1], range, kind });
     }
   crowd.beastsLed('dog', dogs.figures, middle[0], middle[1], range);
   // they have been about for a while, and the traffic with them

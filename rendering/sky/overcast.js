@@ -3,6 +3,13 @@
  * the sky's turns from the moon's blue to a dim grey, so pale stone open to the sky is not lit as if by a moon. By day it hides
  * the sun: the sun's shadow fades as the cloud closes, gone under a sky near-whole; and over snow or ice the light is thrown back
  * and forth between the white ground and the cloud's base until the air itself is white (a whiteout).
+ *
+ * ```js
+ * drawOvercast({ sun, hemi, scene }, { cloud: 0.8, day: 1 }); // each frame, after the day's own light
+ * ```
+ *
+ * @level world
+ * @need a cloud drawn over the sky for one scene
  * @module
  */
 

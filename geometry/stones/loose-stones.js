@@ -2,6 +2,15 @@
  * Loose stones among what is built. A material made for walls lays its courses and joints over whatever is drawn with it, so that a
  * boulder heaped into the same shape as a wall, or the stones round a hearth, stood there cut into blocks. Told which material natural
  * rock has beside a wall's own, a builder's stones are drawn with that one.
+ *
+ * ```js
+ * const masonry = new THREE.MeshStandardMaterial({ vertexColors: true }),
+ *   rock = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 });
+ * drawStonesWith(masonry, rock);
+ * ```
+ *
+ * @level matter
+ * @need boulders in a wall's mesh drawn as rock, not cut into its courses
  * @module
  */
 

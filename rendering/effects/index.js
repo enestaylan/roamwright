@@ -19,3 +19,4 @@ export { createBurntHole } from './burnt-hole.js';
 export { createOpeningHands } from './opening-hands.js';
 export { surfSpray } from './surf-spray.js';
 export { createBlownOff } from './blown-off.js';
+export { createSmokeShadows, smokeLight, smokeShadowsOver } from './smoke-shadows.js';

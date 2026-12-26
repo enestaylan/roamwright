@@ -1,5 +1,14 @@
 /**
  * Render a heightfield in chunks and change each chunk’s mesh resolution as the camera moves.
+ *
+ * ```js
+ * const update = terrainChunks(scene, land, material, { camera, createBatch: with_ => new THREE.BatchedMesh(64, 1e6, 2e6, with_) });
+ * // each frame
+ * update();
+ * ```
+ *
+ * @level place
+ * @need ground many kilometres wide, fine underfoot and coarse far off
  * @module
  */
 

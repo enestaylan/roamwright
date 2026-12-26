@@ -122,14 +122,16 @@ const steps = [
 ];
 ```
 
-| What for             | Acts                                                                                                                              |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| To one another       | `bow`, `nod`, `shake`, `shrug`, `beckon`, `behold`, `cheer`, `give`, `take`, `drink`, `raise`, `handsOnHips`, `coverEars`, `wipe` |
-| With what lies there | `pickUp`, `putDown`, `letFall`, `lift`, `setDown`, `reachDown`, `pullCord`, `patBelly`, `castOffCloak`                            |
-| With a weapon        | `draw`, `drawHalf`, `drawBack`, `drawSlung`, `sheathe`, `sheatheBack`, `sheatheSlung`, `loose`, `looseBow`, `throw`               |
-| Blows                | `push`, `punch`, `backhand`, `leftPalm`, `kick`, `shieldDrive`, `seize`                                                           |
-| What is done to them | `recoil`, `flinch`, `struck`, `seized`, `stumble`                                                                                 |
-| With the whole body  | `leap`, `vault`, `riseInStirrups`, `stay`                                                                                         |
+| What for             | Acts                                                                                                                                      |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| To one another       | `bow`, `nod`, `shake`, `shrug`, `beckon`, `halt`, `behold`, `cheer`, `give`, `take`, `drink`, `raise`, `handsOnHips`, `coverEars`, `wipe` |
+| With what lies there | `pickUp`, `putDown`, `letFall`, `lift`, `setDown`, `reachDown`, `pullCord`, `patBelly`, `castOffCloak`                                    |
+| With a weapon        | `draw`, `drawHalf`, `drawBack`, `drawSlung`, `sheathe`, `sheatheBack`, `sheatheSlung`, `loose`, `looseBow`, `throw`                       |
+| Blows                | `push`, `punch`, `backhand`, `leftPalm`, `kick`, `shieldDrive`, `seize`                                                                   |
+| What is done to them | `recoil`, `flinch`, `struck`, `seized`, `stumble`                                                                                         |
+| With the whole body  | `leap`, `vault`, `riseInStirrups`, `stay`                                                                                                 |
+
+`halt` holds an open palm out to somebody: no nearer. `haltAct({ high, seconds, left, up })` (`motion/people/define-act.js`) makes another of it, held over the head to a column.
 
 One who holds a knife and does `throw` to somebody throws the knife, and it lodges there.
 

@@ -44,7 +44,6 @@ motion/fights/melee-exchange-creatures.js: long-calls 1
 motion/people/biped-posture.js: long-calls 1
 motion/people/body-fall.js: long-calls 1
 motion/people/body-joints.js: long-calls 1
-motion/people/figure-acts.js: long-calls 1
 motion/physics/ballistic-arc.js: long-calls 2
 motion/rooms/passage-rise.js: long-calls 1
 motion/ships/ship-hanging.js: long-calls 1

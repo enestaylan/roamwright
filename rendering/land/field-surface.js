@@ -1,6 +1,18 @@
 /**
  * The surface of worked land in the ground's shader: furrows, young rows, ripe corn, mown and grazed grass, drawn on the ground as
  * colour and relief without a blade of geometry.
+ *
+ * ```js
+ * const glsl = fieldSurfaceGLSL({
+ *   read: 'vec2 plan = vWP.xz; vec4 lot = texture2D(uLots, plan / 512.0);',
+ *   ...{ dirt: ['vec3(.05,.03,.02)', 'vec3(.12,.08,.05)'], straw: ['vec3(.3,.22,.08)', 'vec3(.5,.38,.16)'] },
+ *   ...{ pasture: ['vec3(.05,.08,.02)', 'vec3(.1,.15,.05)'], standing: ['vec3(.35,.25,.08)', 'vec3(.6,.45,.18)'] },
+ *   baked: 'vec3(1.0)',
+ * }); // a step of a ground's fragment shader
+ * ```
+ *
+ * @level matter
+ * @need furrows, young rows and ripe corn on the ground without a blade of geometry
  * @module
  */
 

@@ -107,6 +107,16 @@ function capsUnder(start, width, [reach, fall], spacing) {
   };
 }
 
+/** How round the weather leaves a hilltop, as {@link wearTops} takes it: a mesa and a mountain steep on all sides keep their height but for their point. */
+export const WORN_TOPS = Object.freeze({
+  falls: Object.freeze([
+    [12, 2, 5],
+    [24, 6, 11],
+    [48, 16, 24],
+  ]),
+  cap: Object.freeze([18, 8]),
+});
+
 /**
  * Round the tops of a heightfield in place.
  * @param {Float32Array | Float64Array | number[]} heights - Row-major elevations in metres, indexed by row × width + column.
@@ -114,14 +124,14 @@ function capsUnder(start, width, [reach, fall], spacing) {
  * @param {ArrayLike<number>} mask - One influence per vertex, 0 to 1: the wear fades out below 0.35, and 0 keeps the vertex.
  * @param {object} options - How round the tops are to be.
  * @param {number} options.spacing - Metres between vertices.
- * @param {[number, number, number?][]} options.falls - Metres off a top, how far the ground may have fallen there on the side that
+ * @param {[number, number, number?][]} [options.falls] - Metres off a top, how far the ground may have fallen there on the side that
  *   falls the least, and how far on the mean of all sides (any way, if it is not given): that is what wears a horn on a narrow crest.
- * @param {[number, number]} options.cap - The round cap a summit keeps: the metres it reaches from its middle, and how far it falls
+ * @param {[number, number]} [options.cap] - The round cap a summit keeps: the metres it reaches from its middle, and how far it falls
  *   there. No ground is worn lower than the caps that fitted under it.
  * @param {number} [options.turns=60] - Most turns of wear; a land without pointed tops takes one.
  * @returns {number} How many turns were taken.
  */
-export function wearTops(heights, width, mask, { spacing, falls, cap, turns = 60 }) {
+export function wearTops(heights, width, mask, { spacing, falls = WORN_TOPS.falls, cap = WORN_TOPS.cap, turns = 60 }) {
   if (heights.length !== width * width || mask.length !== heights.length)
     throw new RangeError('height and mask grids must match the square width');
   if (!(spacing > 0) || !falls?.length || !(cap?.[0] > 0)) throw new RangeError('spacing, falls and a cap are needed');

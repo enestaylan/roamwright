@@ -1,6 +1,16 @@
 /**
  * Finds, while the world is shown, the best preset the device can hold: it times the graphics card once a second and moves a step down
  * or up.
+ *
+ * ```js
+ * const page = { state, post, store, emit, noteLog: console.log },
+ *   card = createGpuTiming(renderer),
+ *   fit = createQualityFit({ ...page, ...card, deviceQuality, applyQuality, setDrawScale, warmShaders });
+ * fit.startQuality();
+ * ```
+ *
+ * @level part
+ * @need a picture that keeps its frame rate on every device
  * @module
  */
 
