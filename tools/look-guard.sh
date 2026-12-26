@@ -15,7 +15,6 @@ OUT="${LOOK_OUT:?LOOK_OUT is required}"
 RUNNER="${LOOK_RUNNER:-$TOOLS/runner.sh}"
 PREFIX="${LOOK_RUNNER_PREFIX:-RUNNER}"
 MEASURE_SCRIPT="${LOOK_MEASURE_SCRIPT:-look-guard.cjs}"
-COMPARE_SCRIPT="${LOOK_COMPARE_SCRIPT:-$TOOLS/look-guard-compare.cjs}"
 BASELINE="${LOOK_BASELINE:-$TOOLS/look-baseline.yaml}"
 
 MODE=""
@@ -58,4 +57,4 @@ env \
   "${PREFIX}_BASE2=$BASE2" \
   "$RUNNER" "$MEASURE_SCRIPT" "$COMMIT" $FILTERS
 
-node "$COMPARE_SCRIPT" "$OUT/look.yaml" "$BASELINE" "$MODE"
+node "$(dirname "$0")/run-tool.cjs" look-verdict "$OUT/look.yaml" "$BASELINE" "$MODE" "--say=$NAME.sh keep"

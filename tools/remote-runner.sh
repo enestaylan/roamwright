@@ -26,6 +26,8 @@
 #   RUNNER_TURN_WAIT      seconds a gate's or ship's run waits for this Mac's turn (default 1800), and a lane's while the line stands: no
 #                         turn taken or given back on either Mac (default 1200)
 #   RUNNER_SHELL_ROOT     optional extra headless shell root directory to search on the local Mac
+#   RUNNER_TABLE          the file of the world's tools that runs one by its name (run-tool.cjs; default tool.cjs): asked for a tool that is no
+#                         file, as "sweep" or "sweep.cjs"
 #   RUNNER_EXTRA          optional folder of extra *.cjs scripts copied alongside tools
 #   RUNNER_SOURCE_TOOLS   optional tool filenames whose pages import the world's source modules, not the built page
 #   RUNNER_SOURCE_DIRS    repository folders those tools need on the remote Mac (shipped only for them)
@@ -140,6 +142,13 @@ carry_engine_tools() {
     { [ ! -f "$engine/rendering/loading/shader-renewal.js" ] || cp "$engine/rendering/loading/shader-renewal.js" "$1/node_modules/roamwright/rendering/loading/"; }
 }
 
+# is_file_tool <name>: a script of the world's or of the caller's; any other name is one of the table's, which TABLE runs
+TABLE="${RUNNER_TABLE:-tool.cjs}"
+is_file_tool() {
+  case "$1" in "" | -* | */*) return 0 ;; esac
+  [ -f "$TOOLS/$1" ] || { [ -n "${RUNNER_EXTRA:-}" ] && [ -f "$RUNNER_EXTRA/$1" ]; } || [ ! -f "$TOOLS/$TABLE" ]
+}
+
 # Runs the tool locally on this Mac against a temporary HTTP server on an ephemeral port.
 run_here() {
   eval "ENV_SHELL=\"\${${ENV_PREFIX}_SHELL:-}\""
@@ -227,6 +236,7 @@ run_here() {
   [ -n "${RUNNER_EXTRA:-}" ] && cp "$RUNNER_EXTRA"/*.cjs "$TMP_HERE/tools/"
   echo "$NAME: on this Mac (the M1 Max), $1"
   shift
+  is_file_tool "${1:-}" || set -- "$TABLE" "$@"
   # A run that is not a gate's gives this Mac to a gate or a priority run the moment one asks and runs again after it
   # (turn-queue.sh turn_run_yielding); its output follows when the run that finished ends.
   turn_run_yielding "$TURN_HERE" "$turn_wait" "" "" sh -c 'cd "$1" && shift && exec env "$@"' run-here "$TMP_HERE/tools" \
@@ -445,6 +455,7 @@ if [ -n "${RUNNER_PW_CARRY:-}" ]; then
   shell_folder=$(printf '%s\n' $browsers | grep '^chromium_headless_shell-' | head -1)
   SHELL_THERE="\$HOME/$WORK_DIR/pw/browsers/$shell_folder/chrome-headless-shell-mac-arm64/chrome-headless-shell"
 fi
+is_file_tool "${1:-}" || set -- "$TABLE" "$@"
 TOOL_FILE=$(printf '%s' "${1:-}" | sed "s/'/'\\\\''/g")
 ARGS=""
 for a in "$@"; do ARGS="$ARGS '$(printf '%s' "$a" | sed "s/'/'\\\\''/g")'"; done

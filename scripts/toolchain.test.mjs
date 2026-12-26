@@ -152,10 +152,14 @@ test('dev-engine.py writes only the files that differ from the installed package
   const make = () => {
     const env = { ...process.env, ROAMWRIGHT: engine, npm_config_offline: 'true', npm_config_cache: join(tree, 'cache') };
     const run = spawnSync('python3', [join(SCRIPTS_DIR, 'dev-engine.py')], { cwd: tree, encoding: 'utf8', env });
-    assert.equal(run.status, 0, run.stdout + run.stderr);
+    assert.deepEqual([run.status, run.stderr], [0, ''], run.stdout + run.stderr);
     return run.stdout;
   };
-  assert.match(make(), /: 2 of its 4 files are new/);
+  assert.match(
+    make(),
+    /^Using roamwright@1\.0\.0 from .*: 2 of its 4 files are new\n$/,
+    'a fresh copy ends without an error, its last line said',
+  );
   assert.equal(statSync(join(held, 'a.js')).ino, before);
   assert.deepEqual(readdirSync(held, { recursive: true }).sort(), [
     'a.js',
@@ -169,6 +173,15 @@ test('dev-engine.py writes only the files that differ from the installed package
   ]);
   assert.equal(readFileSync(join(held, 'lib/b.js'), 'utf8'), 'two');
   assert.match(make(), /: 0 of its 4 files are new/);
+  // an engine kept in git names its commit, and one that has not changed since is not laid again
+  const git = (...words) => assert.equal(spawnSync('git', words, { cwd: engine }).status, 0, words.join(' '));
+  git('init', '-q');
+  git('add', '-A');
+  git('-c', 'user.name=a', '-c', 'user.email=a@example.com', '-c', 'commit.gpgsign=false', 'commit', '-q', '--no-verify', '-m', 'engine');
+  assert.match(make(), / [0-9a-f]{7,}: 0 of its 4 files are new\n$/);
+  assert.equal(make(), '');
+  put(engine, { 'a.js': 'another' });
+  assert.match(make(), /: 1 of its 4 files are new/);
 });
 
 test('no install writes through a node_modules or .venv that links to another checkout', t => {
