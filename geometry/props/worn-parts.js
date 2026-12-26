@@ -1,27 +1,28 @@
 /**
  * What a head wears, made to lie, hang or be worn by itself: a mask with what is painted on it and where it is cracked, a strip of cloth wound round
- * a brow, a padded cap sewn of gores. A person's own hat and mask are fitted to the head (`people/`); these are things, to be found on a table, at a
+ * a brow, a padded cap sewn of gores; and what a body bears: a stain in its shirt, a wound in its skull. A person's own hat and mask are fitted to the head (`people/`); these are things, to be found on a table, at a
  * belt or on a body that is not the engine's.
  *
  * ```js
  * import { GeometryBuilder } from 'roamwright';
- * import { dressing, faceMask, goredCap, woundBand } from 'roamwright/geometry/props/worn-parts.js';
+ * import { dressing, faceMask, goredCap, soakedStain, woundBand } from 'roamwright/geometry/props/worn-parts.js';
  *
  * const into = new GeometryBuilder();
  * faceMask(into, { color: 0xe4ddcf, marks: [{ points: [[0.6, 0], [0.66, -0.5]], wide: 0.09, color: 0xa31d19 }] }); // one red stroke on a cheek
  * goredCap(into, { gores: 12, cloth: 0xb03a4a, other: 0xd8b45a });
  * woundBand(into, { turns: 3, stain: 0x6a3a2c });
  * dressing(into, { towards: 0.7, stain: 0x7a6048 }); // under its turns, over one side of the face
+ * soakedStain(into, { wide: 0.05, aside: 0.1, color: 0x692327 }); // on a shirt, over the ribs
  * ```
  *
  * @level part
- * @need a mask, a bandage, a dressing or a padded cap that nobody wears yet
+ * @need a mask, a bandage, a dressing or a padded cap that nobody wears yet; blood or wine soaked into a shirt; a skull broken in
  * @module
  */
 import { sstep, TAU } from '../../math/numbers/scalar.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { definePart } from '../builder/assemble.js';
-import { C } from '../builder/primitives.js';
+import { C, TRS, defaultUnitShapes } from '../builder/primitives.js';
 import { sampleSurface } from '../shapes/sampled-surface.js';
 import { standAt, within } from './craft.js';
 import { writeShared } from './shared-corners.js';
@@ -358,6 +359,73 @@ export const goredCap = definePart(
         dome(jewel, [0, high * 0.02, (deep / 2) * (1 - swell * 0.3)], high * 0.16, high * 0.11 + (deep / 2) * swell * 0.3, false);
     });
     return { crown: standAt(own, [0, high * 0.7, 0]), front: standAt(own, [0, high * 0.02, deep / 2]) };
+  },
+);
+
+/**
+ * What has soaked into cloth that lies on a round body: ragged at its rim, with darker threads that run away from its middle. It lies in the plane of
+ * the joint, facing +z, and follows a chest `round` across, whose own middle is `aside` from it.
+ */
+export const soakedStain = definePart(
+  'soakedStain',
+  {
+    wide: [0.04, 0.002, 3, 'm'],
+    high: [2.13, 0.05, 20], // how many times as high as wide: it runs down the cloth
+    slant: [0.27, -2, 2], // how far that runs off to the side, a share of its height
+    aside: [0, -3, 3, 'm'], // how far to the wearer's left of the middle of the chest it lies
+    round: [2, 0, 40, '1/m'], // how much the cloth falls back to the sides: a chest's; 0 lies flat
+    color: [0x692327],
+    vary: [0.08, 0, 1],
+  },
+  (into, own) => {
+    const { wide, high, slant, aside, round, color, vary, detail } = own,
+      chance = mulberry32(own.seed),
+      points = detail ? 20 : 48,
+      half = wide / 2,
+      corners = [],
+      triangles = [];
+    const lay = (x, y, tone) => corners.push([x, y, -round * x * (2 * aside + x), 2 * round * (aside + x), 0, 1, tone]);
+    lay(0, 0, 1);
+    for (let i = 0; i < points; i++) {
+      const angle = (i / points) * TAU,
+        reach = half * (0.9 + 0.23 * Math.sin(3 * angle) + 0.11 * Math.sin(7 * angle) + 0.17 * chance()),
+        up = high * reach * Math.sin(angle);
+      lay(reach * Math.cos(angle) + up * slant, up, 1 + vary * (chance() * 2 - 1));
+      triangles.push(0, 1 + i, 1 + ((i + 1) % points));
+    }
+    within(into, 'cloth', own, builder => writeShared(builder, corners, triangles, C(color)));
+    return { middle: standAt(own, [0, 0, 0]) };
+  },
+);
+
+/**
+ * A skull that was broken in and has healed so, or not at all: a hollow, with plates of bone pushed over one another at its lower rim. It faces +z, its
+ * middle at the joint; turn it to the side of the head it is on.
+ */
+export const brokenSkull = definePart(
+  'brokenSkull',
+  {
+    wide: [0.151, 0.01, 3, 'm'],
+    high: [0.16, 0.01, 3, 'm'],
+    deep: [0.028, 0.002, 1, 'm'],
+    plates: [3, 0, 40],
+    flesh: [0x2c2022],
+    bone: [0x887267],
+  },
+  (into, own) => {
+    const { wide, high, deep, plates, flesh, bone } = own,
+      { rock } = defaultUnitShapes(),
+      size = [wide * 0.457, high * 0.644, deep * 0.9];
+    within(into, 'cloth', own, builder => {
+      builder.add(rock, C(flesh), TRS(0, 0, 0, wide, high, deep));
+      for (let i = 0; i < plates; i++) {
+        const off = i - (plates - 1) / 2,
+          tone = C(bone).map(value => value * (off ? 0.6 : 1)),
+          place = [off * wide * 0.27, -high * 0.375 + off * high * 0.08, deep * 0.36];
+        builder.add(rock, tone, TRS(...place, ...size, -off * 0.27, 0.29, -off * 0.4));
+      }
+    });
+    return { middle: standAt(own, [0, 0, 0]) };
   },
 );
 

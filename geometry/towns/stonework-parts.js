@@ -1,6 +1,6 @@
 /**
  * The stonework of a great building: a mass of wall with its bands, the four walls of a house one can walk into, a drum with its bands, a pillar, a flight of steps before a door, a wall
- * round a yard with its piers. Single stones, laid or fallen, are in block-parts.js. They are few large shapes, for palaces, temples and halls that are seen from
+ * round a yard with its piers, a solid wedge for a roof of slabs. Single stones, laid or fallen, are in block-parts.js. They are few large shapes, for palaces, temples and halls that are seen from
  * all over a town, and stand among the house's own parts (house-parts.js) in one recipe. Each stands upright on its joint, its front to +z,
  * and is built into a house's site (`houseKit.site`). Worker-safe.
  *
@@ -18,7 +18,7 @@
  * ```
  *
  * @level part
- * @need a temple, a palace or a great hall: walls with bands, pillars, steps before the door
+ * @need a temple, a palace or a great hall: walls with bands, pillars, steps before the door, a roof of solid stone
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';
@@ -429,5 +429,38 @@ export const gableWall = placedPart(
       color = wallOf(into, own.wall);
     inFrame(into, own, () => into[own.stuff].add(into.shapes.gable, color, TRS(0, 0, 0, wide, rise, thick)));
     return { front: uprightJoint(own, [0, 0, thick / 2], { wide, deep: rise }) };
+  },
+);
+
+/**
+ * A solid wedge of masonry on what it stands on: a roof of stone slabs over a blind mass, the ridge along a wall's head that sheds the rain, the
+ * point on a pier. Unlike a `gableRoof` it has no eaves, tiles or boards. Its joint: `top`, at its ridge.
+ */
+export const wedgeCap = placedPart(
+  'wedgeCap',
+  {
+    wide: [null, 0.05, 400, 'm'], // null, as wide and as deep as what it stands on
+    deep: [null, 0.05, 400, 'm'],
+    over: [0, -20, 20, 'm'], // how far it stands out beyond that all round
+    rise: [2, 0.02, 200, 'm'],
+    ridge: ['ahead'], // which way its ridge runs: `ahead`, `aside`, or `none`, four slopes to a point
+    wall: [null],
+    vary: [0, 0, 1],
+    stuff: ['wall'],
+  },
+  (into, own) => {
+    const { rise, over, fits, ridge } = own,
+      wide = (own.wide ?? fits?.wide ?? 8) + over * 2,
+      deep = (own.deep ?? fits?.deep ?? 8) + over * 2,
+      color = shaded(own.wall === null && fits?.wall ? fits.wall : wallOf(into, own.wall), own.vary, mulberry32(own.seed)),
+      { prism, pyr } = into.shapes;
+    if (!['ahead', 'aside', 'none'].includes(ridge)) throw new Error(`The ridge of a wedgeCap runs ahead, aside or none, not "${ridge}"`);
+    inFrame(into, own, () => {
+      if (ridge === 'aside') into[own.stuff].add(prism, color, TRS(0, 0, 0, deep, rise, wide, Math.PI / 2));
+      else into[own.stuff].add(ridge === 'none' ? pyr : prism, color, TRS(0, 0, 0, wide, rise, deep));
+    });
+    return {
+      top: uprightJoint(own, [0, rise, 0], { wide: ridge === 'aside' ? wide : 0.1, deep: ridge === 'ahead' ? deep : 0.1, wall: color }),
+    };
   },
 );
