@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { brotliCompressSync } from 'node:zlib';
 
 const serveScript = fileURLToPath(new URL('../scripts/serve.py', import.meta.url));
 const site = mkdtempSync(join(tmpdir(), 'roamwright-serve-'));
@@ -58,6 +59,29 @@ test('an address that is no file goes back to the page as ?r=, to the nearest fo
   assert.equal(res.headers.get('location'), '/second/?r=deep/market');
   res = await get(base + '/missing.js');
   assert.equal(res.status, 404, 'a missing file (with a dot) is a plain 404');
+});
+
+test('a site made to be published is served as its host does: the Brotli copies as they are, kept for good', async () => {
+  const code = 'export const five = 5;\n'.repeat(30);
+  mkdirSync(join(site, '.made', 'app-1'), { recursive: true });
+  writeFileSync(join(site, '.made', 'index.html'), '<!doctype html>published');
+  writeFileSync(join(site, '.made', 'app-1', 'main.js'), code);
+  writeFileSync(join(site, '.made', 'app-1', 'main.js.br'), brotliCompressSync(code));
+  const made = await serve({ SERVE_ALIAS: '/world/=.made', SERVE_HOME: '/world/' });
+  let res = await get(made + '/?r=harbour');
+  assert.equal(res.status, 302);
+  assert.equal(res.headers.get('location'), '/world/?r=harbour');
+  assert.match(await (await get(made + '/index.html')).text(), /app\/main\.js/, 'the folder keeps its own page');
+  assert.equal((await get(made + '/world/')).headers.get('cache-control'), 'no-cache');
+  res = await get(made + '/world/app-1/main.js', { 'Accept-Encoding': 'gzip, br' });
+  assert.equal(res.headers.get('content-encoding'), 'br');
+  assert.equal(Number(res.headers.get('content-length')), brotliCompressSync(code).length);
+  assert.match(res.headers.get('cache-control'), /immutable/);
+  assert.match(res.headers.get('content-type'), /javascript/);
+  assert.equal(await res.text(), code);
+  res = await get(made + '/world/app-1/main.js', { 'Accept-Encoding': 'gzip' });
+  assert.equal(res.headers.get('content-encoding'), 'gzip', 'a browser that asks for no Brotli gets none');
+  assert.equal(await res.text(), code);
 });
 
 test('the fallback can be turned off', async () => {
