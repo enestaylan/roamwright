@@ -76,3 +76,31 @@ test('a crate that is taken up, or thrown over, is nothing to keep out of until 
   frame();
   assert.equal(tops.length, 0);
 });
+
+test('a part of a prop that slides takes its top along, and one that is heaved up on its edge has none', () => {
+  const tops = [],
+    hinge = new Group();
+  function slab() {
+    const group = new Group();
+    group.add(hinge);
+    box(hinge, [3, 0.6, 2], [0, 0.3, 1]); // it turns about the edge at its back
+    return group;
+  }
+  const props = createSceneProps({ makers: { slab }, getTops: () => tops }),
+    frame = () => (props.guideHands(0.1), props.update(0.1));
+  props.show('slab', 10, 0, 0);
+  frame();
+  assert.equal(beside(tops, 10, 0.6, 1).length, 1);
+  hinge.position.set(0, 0.1, -4);
+  hinge.rotation.x = 0.1;
+  frame();
+  assert.equal(beside(tops, 10, 0.6, 1).length, 0, 'nothing is left where it was');
+  const [there] = beside(tops, 10, 0.6, -3);
+  assert.ok(Math.abs(there.z + 3) < 0.1 && Math.abs(there.top - there.under - 0.6) < 0.01, JSON.stringify(there));
+  hinge.rotation.x = -1.5;
+  frame();
+  assert.equal(beside(tops, 10, 0.6, -3).length, 0, 'it stands on its edge');
+  hinge.rotation.x = 0;
+  frame();
+  assert.equal(beside(tops, 10, 0.6, -3).length, 1, 'it lies again');
+});
