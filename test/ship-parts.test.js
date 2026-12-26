@@ -17,6 +17,7 @@ import { createShipKit, oneOf } from '../geometry/ships/ship-kit.js';
 import { lateenMast, lateenYard } from '../geometry/ships/ship-lateen.js';
 import { SHIP_PRESETS } from '../geometry/ships/ship-presets.js';
 import { numbersOf, shipRecipe } from '../geometry/ships/ship-recipe.js';
+import { roomBelow, rowersBench } from '../geometry/ships/ship-rooms.js';
 import { mast, shrouds, stays, yard } from '../geometry/ships/ship-rig.js';
 import { flag } from '../geometry/ships/ship-stores.js';
 import { HALF_TURN, canvasTag } from '../geometry/ships/ship-vessel.js';
@@ -184,4 +185,30 @@ test('two worlds of one page may each have a ship of one name', () => {
   assert.deepEqual([width(one), width(other)], [2, 3]);
   assert.ok(createShipKit({ kinds: one }).shipParts('ferry').wood);
   assert.throws(() => createShipKit().shipParts('ferry'), /no ship "ferry"/);
+});
+
+test('a room below keeps inside her planking, reaches the deck over it, and takes its lights, steps and heels from what it is told', () => {
+  const shell = new GB(),
+    ship = hull(shell, { long: 32, wide: 7, waist: 2.4, aft: [-7, 1.6] }),
+    told = { at: ship.deck.at, fits: ship.deck, from: 9, to: -6, floor: 0.3 },
+    built = more => {
+      const into = new GB(),
+        joints = roomBelow(into, { ...told, ...more });
+      return { into, joints, box: boundsOf(into) };
+    },
+    { box, joints } = built(),
+    { lines } = ship.deck.ship;
+  assert.ok(box.max.x <= lines.inner(0, 1.5) + 0.02 && box.min.y >= 0.19 && box.max.y > 2.25 && box.max.y <= 2.36, JSON.stringify(box));
+  assert.ok(Math.abs(box.max.z - 9) < 0.1 && Math.abs(box.min.z + 6) < 0.1, 'it runs from `from` ahead of her middle to `to`');
+  assert.ok(Math.abs(joints.floor.at.elements[13] - 0.3) < 1e-9 && joints.floor.deep === 15);
+  const plain = built().into.parts(true).position.length;
+  for (const more of [{ heels: [2] }, { lights: [3, 0.5, 0.5, 0.9, 1.2] }, { steps: [3, 1.2, 0.7] }])
+    assert.ok(built(more).into.parts(true).position.length > plain, Object.keys(more)[0]);
+  assert.ok(built({ open: [2, -2] }).into.parts(true).position.length < plain, 'no beam runs under an open hatch');
+  assert.throws(() => built({ from: -8 }), /from its fore end aft/);
+
+  const seat = new GB(),
+    { seat: top } = rowersBench(seat, { at: joints.floor.at, high: 0.5, stretcher: [0.8, 0.1] });
+  assert.ok(Math.abs(top.at.elements[13] - 0.8) < 1e-9);
+  assert.ok(boundsOf(seat).max.z > joints.floor.at.elements[14] + 0.8);
 });
