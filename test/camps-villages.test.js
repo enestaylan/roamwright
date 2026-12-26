@@ -257,15 +257,25 @@ test('ring camps, army camps, scatter camps, pickets, wagon forts and staged cam
   part.many('wide', stub, 330, 0, 0, 'box', [2, 1.5, 1]);
   part.finish(0, 0, 200);
   const fxSites = [];
-  let shown = true;
+  let shown = true,
+    told;
   const apply = await keepCampEra({
     space,
     parts: [part],
     fxSites,
-    isShown: () => shown,
+    isShown: (_, { book }) => shown && book === 2,
+    follow(again) {
+      told = again;
+      return { book: 2 };
+    },
     getEye: () => eye,
     breathe: async () => {},
   });
+  shown = false;
+  told();
+  assert.equal(part.group.visible, false, 'who follows the era is given what looks again');
+  shown = true;
+  told();
   assert.equal(part.built, true);
   assert.equal(part.group.visible, true);
   assert.ok(fxSites.length > 0 && space.nearGroups.length === 1 && space.ticks.length === 1);

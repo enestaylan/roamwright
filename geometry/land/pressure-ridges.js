@@ -63,19 +63,20 @@ export function* layPressureRidges(
   function plate(x, z, wide, high, grit) {
     if (!keeps(x, z, wide)) return;
     const by = lerp(...spread, sizes() ** 2.2), // many small ones, a few as large as a house
-      [w, h] = keeps(x, z, wide * by) ? [wide * by, high * by] : [wide, high],
+      [breadth, tall] = keeps(x, z, wide * by) ? [wide * by, high * by] : [wide, high],
       tone = [0.29 + random() * 0.54, grit * random(), 0];
     buildIceBlock(builder, origin, random, {
       x,
-      y: ground(x, z) - h * 0.47,
+      y: ground(x, z) - tall * 0.47,
       z,
-      width: w,
-      height: h,
-      depth: w * (0.35 + random() * 0.45),
+      width: breadth,
+      height: tall,
+      depth: breadth * (0.35 + random() * 0.45),
       tone,
     });
-    if (Math.min(w, h) > 2) buildIceFoot(builder, origin, ground, { x, z, size: w, tone }, { clearAt: (u, v) => !keeps(u, v, 0) });
-    laid.push({ x, z, r: w * 0.4 });
+    if (Math.min(breadth, tall) > 2)
+      buildIceFoot(builder, origin, ground, { x, z, size: breadth, tone }, { clearAt: (u, v) => !keeps(u, v, 0) });
+    laid.push({ x, z, r: breadth * 0.4 });
   }
   function* give() {
     yield laid;

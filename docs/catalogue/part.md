@@ -4530,6 +4530,17 @@ assemble(into, { arm: { part: arm, bend: 0.6 }, hand: { part: hand, on: 'arm.wri
 
 **Shown by:** [scenes-bench.js](../../examples/scenes-bench.js).
 
+## An army's camp with its lines of tents, its cookfires and its rampart, in props of my own
+
+`createCampLines` of `rendering/props/camp-lines.js`. An army's camp in a world's own props: its tents in a few looks, its cookfires, some of them brighter and seen from farther off, its woodpiles and gate fires, and the bank with its posts and stakes round a fortified one. Laid out by `buildArmyCamp` and put into the parts of a camp (`createCampPart`).
+
+```js
+import { createCampLines } from 'roamwright/rendering/props/camp-lines.js';
+
+const lines = createCampLines({ cookfire, woodpile, earth: rock, timber: wood, stakes: stakeInstances });
+const folk = lines.layCamp({ at, open }, { part, looks: 4, farFire: 900, farEvery: 6, tent, rows: 5 });
+```
+
 ## An engine of war of my own
 
 `mangonelFrame` of `geometry/machines/siege-parts.js`. What the engines of a siege are made of: the frames of a trebuchet and a mangonel, the arm, the sling and the shot they throw, a great bow's stand, stock and arms, a tower that is rolled to a wall, a ram's house and its log. All face +z, where they throw and strike. Worker-safe.
@@ -7539,6 +7550,21 @@ wornAbout(0.4, 210, -80); // 0.4 or more: how far the ground is worn there
 ```
 
 **Gives back:** Takes how far a place is a town's ground by its walls alone (`townMask`, 1 at them to 0) and returns it with its tongues.
+
+## Walls that stop a visitor only while the camp or the barricade stands
+
+`createPassingSolids` of `motion/solids/passing-solids.js`. Walls that are there for a time only: of a camp that is struck, a barricade, a town before it burned. While they are not, nobody walks into them, and they stay in the space's list of what stops a visitor, so that nothing has to be looked for when they come back.
+
+```js
+import { createPassingSolids } from 'roamwright/motion/solids/passing-solids.js';
+
+const colliders = [];
+const walls = createPassingSolids(box => colliders.push(box));
+walls.file([{ x: 4, z: 0, hx: 3, hz: 0.4, rot: 0.2 }]);
+walls.show(false); // struck
+```
+
+**Gives back:** `file` adds walls, now or later, half their breadth and depth and their turn in radians; `show` says whether all of them stand.
 
 ## Water in turmoil over one spot of a pond or a mere: something sinks, drowns or rises there
 

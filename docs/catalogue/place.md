@@ -1901,10 +1901,10 @@ import { createFieldWalls } from 'roamwright/rendering/towns/field-walls.js';
 
 const { wall, finish } = createFieldWalls({ parent: scene, ground: () => 0, random: mulberry32(4), stone: material, far: material, drain: material });
 wall([0, 0], [4.5, 0], 1.1); // from place to place, 1.1 m high
-for (const { mesh, lo, near } of finish()) console.log(mesh.count, lo, near); // for the world's level of detail
+for (const { group, far, range } of finish()) console.log(group.count, far, range); // for the world's level of detail
 ```
 
-**Gives back:** `wall` lays one length from place to place; `finish` draws them all and gives back their cells, as `meshFarmCells` lists them.
+**Gives back:** `wall` lays one length from place to place; `finish` draws them all and gives back their cells for the world's level of detail: `{ group, far, x, y, z, range, box }`, the stones, the ridge that stands for them beyond `range` metres of the cell's middle, and the `box` they lie in.
 
 ## Water spouting out of a cracked dam, a leaking wall, a spout or a burst pipe
 
