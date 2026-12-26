@@ -9,8 +9,7 @@ import { cover } from './bound-cloth.js';
 import { splayedLegs } from './fire-parts.js';
 import { hanging } from './hanging-parts.js';
 import { stoneHearth, trunk } from './hearth-parts.js';
-import { feltTent, poleTent } from './plains-tents.js';
-import { stones } from './rock-parts.js';
+import { feltTent } from './plains-tents.js';
 import { strayRopes } from './rope-parts.js';
 import { beamHeap } from './ruin-parts.js';
 import { firewood } from './small-parts.js';
@@ -29,14 +28,6 @@ export const CAMP = {
       poles: { part: beamHeap, count: 3, long: 2.6, thick: 0.065, raised: 0.55, charred: 0 },
       canvas: { part: cover, over: 0.12, hangs: 0.12, splay: 3, lumps: 0.42, folds: 1.4, uneven: 0.5 },
       ropes: { part: strayRopes },
-    },
-  },
-  tipi: {
-    title: 'Tent of hides on long poles',
-    usual: { wide: 5.4 },
-    recipe: {
-      tent: { part: poleTent },
-      stones: { part: stones, lay: 'ring', count: 13, least: 0.35, most: 0.7, sunk: 0.15, stone: 0x8a7e6a },
     },
   },
   yurt: { title: 'Round tent of felt', recipe: { tent: { part: feltTent } } },

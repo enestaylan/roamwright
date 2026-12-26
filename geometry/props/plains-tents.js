@@ -1,18 +1,17 @@
 /**
- * The two tents of people who live by herds on open grass: hides laced round a cone of long poles that cross at its crown, and felt lashed over a
- * round wall of lattice, with a low cone of a roof and a painted door.
+ * The tent of people who live by herds on open grass: felt lashed over a round wall of lattice, with a low cone of a roof and a painted door. For
+ * hides over poles, a cone or a dome, see `hideTent` of geometry/props/tent-parts.js.
  *
  * ```js
  * import { GeometryBuilder } from 'roamwright';
- * import { feltTent, poleTent } from 'roamwright/geometry/props/plains-tents.js';
+ * import { feltTent } from 'roamwright/geometry/props/plains-tents.js';
  *
  * const into = new GeometryBuilder();
- * poleTent(into, { wide: 5.4, high: 6.4, hide: 0xbfa57a });
  * feltTent(into, { wide: 6.2, wall: 1.6, rise: 1.3, door: 0x8a3a24 });
  * ```
  *
  * @level part
- * @need a tipi, a yurt or a ger: the tent of a people of the plains
+ * @need a yurt or a ger: the tent of a people of the plains
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';
@@ -25,99 +24,6 @@ import { limb } from './limb.js';
 
 const tones = (own, names) => names.map(name => C(own[name]));
 const dyed = (color, by) => color.map(value => value * by);
-
-/** Joints: `door`, the middle of its opening, towards +z; `crown`, where its smoke comes out; `solids`. */
-export const poleTent = definePart(
-  'poleTent',
-  {
-    wide: [5.4, 1, 30, 'm'],
-    high: [6.4, 1, 30, 'm'], // to its crown, where the poles cross
-    over: [1.1, 0, 10, 'm'], // how far they stand out over that
-    poles: [12, 4, 60],
-    pole: [0.08, 0.01, 0.6, 'm'],
-    crown: [0.4, 0.05, 5, 'm'], // how broad the smoke hole is
-    sag: [0.07, 0, 1, 'm'], // how far the hide lies in between two poles
-    doorWide: [1.1, 0, 10, 'm'], // 0 for none
-    doorHigh: [2, 0.3, 15, 'm'],
-    smoked: [0.24, 0, 1], // the share of its height that smoke has blackened, from the crown down
-    hide: [0xbfa57a],
-    inside: [0x4a3c2c],
-    flap: [0x6b5a40],
-    wood: [0x6a5238],
-    vary: [0.07, 0, 1],
-  },
-  (into, own) => {
-    const { wide, high, over, poles, pole, crown, sag, doorWide, doorHigh, smoked, vary, detail } = own,
-      chance = mulberry32(own.seed),
-      [hide, inside, flap, wood] = tones(own, ['hide', 'inside', 'flap', 'wood']),
-      round = (angle, up, out = 0) => {
-        const r = lerp(wide, crown, up / high) / 2 + out;
-        return [Math.sin(angle) * r, up, Math.cos(angle) * r];
-      },
-      panels = Array.from({ length: poles }, () => 1 + (chance() - 0.5) * 2 * vary),
-      doorAt = up => (doorWide / 2 / (lerp(wide, crown, up / high) / 2)) * (1 - (up / doorHigh) ** 2 * 0.72), // half its opening there, radians: narrower to its head
-      rows = detail ? 6 : 12,
-      each = detail ? 1 : 3;
-    within(into, 'wood', own, builder => {
-      for (let i = 0; i < poles; i++) {
-        const angle = ((i + 0.5) / poles) * TAU,
-          foot = round(angle, -0.1, -pole * 1.1),
-          head = round(angle, high, -pole * 1.1),
-          long = over * (0.75 + 0.5 * chance()),
-          past = foot.map((value, k) => head[k] + ((head[k] - value) * long) / high);
-        limb(builder, [foot, head, past], { thick: pole, tip: 0.6, sides: detail ? 4 : 6, chance }, dyed(wood, 0.85 + 0.3 * chance()));
-      }
-      // the pins that lace its seam over the door
-      if (doorWide)
-        for (let up = doorHigh + 0.25; up < high * 0.72; up += 0.32) {
-          const [, y, z] = round(0, up, 0.03);
-          limb(builder, [[-0.16, y, z], [0.16, y, z + 0.01]], { thick: 0.022, sides: 4, chance }, wood); // prettier-ignore
-        }
-    });
-    within(into, 'cloth', own, builder => {
-      const between = (from, to, low, top, columns) =>
-        sampleSurface(
-          builder,
-          columns,
-          rows,
-          (u, v) => {
-            const up = lerp(low, top, v),
-              [a, b] = [from(up), to(up)],
-              angle = lerp(a, b, u),
-              hollow = Math.abs(Math.sin(((angle * poles) / TAU + 0.5) * Math.PI));
-            return round(angle, up, -sag * hollow * (1 - up / high) + 0.05 * (1 - sstep(0, 0.3, up)));
-          },
-          (u, v) => {
-            const up = lerp(low, top, v),
-              angle = lerp(from(up), to(up), u),
-              panel = panels[Math.floor(((((angle * poles) / TAU + 0.5) % poles) + poles) % poles)] ?? 1;
-            return dyed(hide, panel * lerp(1, 0.42, sstep(1 - smoked, 1, up / high)) * (0.86 + 0.14 * sstep(0, 0.5, up)));
-          },
-          { flip: true, back: inside },
-        );
-      if (!doorWide) return between(() => 0, () => TAU, 0, high, poles * each); // prettier-ignore
-      between(doorAt, up => TAU - doorAt(up), 0, doorHigh, poles * each);
-      between(() => 0, () => TAU, doorHigh, high, poles * each); // prettier-ignore
-      // its flap, laid back beside the opening
-      sampleSurface(
-        builder,
-        2,
-        3,
-        (u, v) => {
-          const up = v * doorHigh * 0.98;
-          return round(-doorAt(up) - (u * doorWide * 0.55) / (wide / 2), up, 0.05 + 0.05 * Math.sin(u * Math.PI));
-        },
-        flap,
-        { back: inside },
-      );
-    });
-    return {
-      door: standAt(own, [0, 0, wide / 2], doorWide, doorHigh),
-      crown: standAt(own, [0, high, 0], crown, crown),
-      solids: [{ ...standAt(own, [0, 0, 0], wide, wide), round: true }],
-    };
-  },
-);
 
 /** Joints: `door`, at its sill, towards +z; `crown`, the ring over its hearth; `solids`. */
 export const feltTent = definePart(

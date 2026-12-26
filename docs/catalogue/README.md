@@ -343,7 +343,6 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a thing hung from a cord, a hook or a beam](part.md#a-thing-hung-from-a-cord-a-hook-or-a-beam): `hungThing`
 - [a thing with a broad foot on a slope](part.md#a-thing-with-a-broad-foot-on-a-slope): `lieOnGround`
 - [a timber hall, a roof of shingles or bark, or shields and bones under its eaves](part.md#a-timber-hall-a-roof-of-shingles-or-bark-or-shields-and-bones-under-its-eaves): `timberHall`
-- [a tipi, a yurt or a ger: the tent of a people of the plains](part.md#a-tipi-a-yurt-or-a-ger-the-tent-of-a-people-of-the-plains): `poleTent`
 - [a tor, a stack or a stretch of cliff that stands by itself](part.md#a-tor-a-stack-or-a-stretch-of-cliff-that-stands-by-itself): `crag`
 - [a torc, an arm ring or a bangle of twisted wire](part.md#a-torc-an-arm-ring-or-a-bangle-of-twisted-wire): `torc`
 - [a torn banner on the spear somebody carries](part.md#a-torn-banner-on-the-spear-somebody-carries): `tornBanner`
@@ -374,6 +373,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a wing, a feather or a bird's head by itself](part.md#a-wing-a-feather-or-a-birds-head-by-itself): `birdPart`
 - [a wood seen from afar, each tree one picture of itself](part.md#a-wood-seen-from-afar-each-tree-one-picture-of-itself): `bakeTreeImpostorRow`
 - [a wooden jetty or a pier on piles, sound or broken off](part.md#a-wooden-jetty-or-a-pier-on-piles-sound-or-broken-off): `timberJetty`
+- [a yurt or a ger: the tent of a people of the plains](part.md#a-yurt-or-a-ger-the-tent-of-a-people-of-the-plains): `feltTent`
 - [an ape that beckons, roars, climbs and shows what it holds](part.md#an-ape-that-beckons-roars-climbs-and-shows-what-it-holds): `createPrimateActing`
 - [an aqueduct from a pump house, a walk on arches between two buildings](part.md#an-aqueduct-from-a-pump-house-a-walk-on-arches-between-two-buildings): `arcadeWay`
 - [an arm, with a hand on it](part.md#an-arm-with-a-hand-on-it): `arm`

@@ -3506,19 +3506,6 @@ const { eaves } = timberHall(into, { wide: 7, deep: 16, high: 3, wall: 0x7a6248 
 tieredRoof(into, { at: eaves.at, fits: eaves, rise: 3, laid: 'bark' });
 ```
 
-## A tipi, a yurt or a ger: the tent of a people of the plains
-
-`poleTent` of `geometry/props/plains-tents.js`. The two tents of people who live by herds on open grass: hides laced round a cone of long poles that cross at its crown, and felt lashed over a round wall of lattice, with a low cone of a roof and a painted door.
-
-```js
-import { GeometryBuilder } from 'roamwright';
-import { feltTent, poleTent } from 'roamwright/geometry/props/plains-tents.js';
-
-const into = new GeometryBuilder();
-poleTent(into, { wide: 5.4, high: 6.4, hide: 0xbfa57a });
-feltTent(into, { wide: 6.2, wall: 1.6, rise: 1.3, door: 0x8a3a24 });
-```
-
 ## A tor, a stack or a stretch of cliff that stands by itself
 
 `crag` of `geometry/props/crag-part.js`. A crag of bedded rock that stands by itself: a tor, a sea stack, a stretch of cliff with ground all round it. The kinds `crag` and `rockFace` (rock-kinds.js) are made with it.
@@ -3946,6 +3933,18 @@ const houses = createHouseKit({ shapes: createUnitShapes() });
 const into = houses.site(houses.kitNew(), { seed: 4 });
 timberJetty(into, { bays: 4 }); // out over the water to +z
 timberJetty(into, { aside: 20, bays: 1, lost: 3, water: 1.8 });
+```
+
+## A yurt or a ger: the tent of a people of the plains
+
+`feltTent` of `geometry/props/plains-tents.js`. The tent of people who live by herds on open grass: felt lashed over a round wall of lattice, with a low cone of a roof and a painted door. For hides over poles, a cone or a dome, see `hideTent` of geometry/props/tent-parts.js.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { feltTent } from 'roamwright/geometry/props/plains-tents.js';
+
+const into = new GeometryBuilder();
+feltTent(into, { wide: 6.2, wall: 1.6, rise: 1.3, door: 0x8a3a24 });
 ```
 
 ## An ape that beckons, roars, climbs and shows what it holds
