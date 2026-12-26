@@ -519,6 +519,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [one wide still mesh of which only what is in view is drawn](part.md#one-wide-still-mesh-of-which-only-what-is-in-view-is-drawn): `tiledMesh`
 - [outcrops and fallen rock along the uphill side of a mountain road](part.md#outcrops-and-fallen-rock-along-the-uphill-side-of-a-mountain-road): `trailCuttings`
 - [paint, tattoos or a pattern on the skin of a body](part.md#paint-tattoos-or-a-pattern-on-the-skin-of-a-body): `mixSkin`
+- [people round a fire who talk with one another, without a crowd or a film](part.md#people-round-a-fire-who-talk-with-one-another-without-a-crowd-or-a-film): `settleToTalk`
 - [people who keep hours, and change places at once when the visitor turns the clock](part.md#people-who-keep-hours-and-change-places-at-once-when-the-visitor-turns-the-clock): `createDailyClock`
 - [people with four arms, or six](part.md#people-with-four-arms-or-six): `growArms`
 - [places a land keeps as they are, off which its fields and its rain stay](part.md#places-a-land-keeps-as-they-are-off-which-its-fields-and-its-rain-stay): `createClearings`
@@ -549,6 +550,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [somebody who stands or paces about a camp](part.md#somebody-who-stands-or-paces-about-a-camp): `inCamp`
 - [something laid over the ground that is fine up close and costs little far off, without a jump between the two](part.md#something-laid-over-the-ground-that-is-fine-up-close-and-costs-little-far-off-without-a-jump-between-the-two): `raiseNearAndFar`
 - [something large that is built bit by bit as the visitor nears, and must stand when he arrives](part.md#something-large-that-is-built-bit-by-bit-as-the-visitor-nears-and-must-stand-when-he-arrives): `stepsAhead`
+- [something of a scene that falls, hops, leans, grows or sways as its seconds go by](part.md#something-of-a-scene-that-falls-hops-leans-grows-or-sways-as-its-seconds-go-by): `createTimedPose`
 - [something seen through mist or magic, half there](part.md#something-seen-through-mist-or-magic-half-there): `createFaintMaterial`
 - [something slow made only once, whoever asks](part.md#something-slow-made-only-once-whoever-asks): `createOnceEach`
 - [something to hold that is neither a tool nor a weapon](part.md#something-to-hold-that-is-neither-a-tool-nor-a-weapon): `tankard`
@@ -633,6 +635,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [to stand or swim under the water of a shallow and see it close overhead](part.md#to-stand-or-swim-under-the-water-of-a-shallow-and-see-it-close-overhead): `createWaterVeil`
 - [to tell the engine of a kind of my own, once](part.md#to-tell-the-engine-of-a-kind-of-my-own-once): `defineKind`
 - [to walk many figures of my own skeleton, told how fast each goes and where in its stride it is](part.md#to-walk-many-figures-of-my-own-skeleton-told-how-fast-each-goes-and-where-in-its-stride-it-is): `walkManner`
+- [tongs, a staff or a rope that reaches from one moving thing to another](part.md#tongs-a-staff-or-a-rope-that-reaches-from-one-moving-thing-to-another): `layBetween`
 - [trees that change to their far versions as the visitor moves, turns or looks through a long lens](part.md#trees-that-change-to-their-far-versions-as-the-visitor-moves-turns-or-looks-through-a-long-lens): `createCoverFit`
 - [trodden ground about a town that ends in tongues and not in a square](part.md#trodden-ground-about-a-town-that-ends-in-tongues-and-not-in-a-square): `createTownFray`
 - [water in turmoil over one spot of a pond or a mere: something sinks, drowns or rises there](part.md#water-in-turmoil-over-one-spot-of-a-pond-or-a-mere-something-sinks-drowns-or-rises-there): `stirredWater`

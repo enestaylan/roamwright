@@ -109,6 +109,9 @@ A door that is slammed, pages that fly out of a book, the moon on a floor, an ow
 | What for                                                        | Made by                                       | File                                  |
 | --------------------------------------------------------------- | --------------------------------------------- | ------------------------------------- |
 | A door, a lid, a drawer, a ramp that is let fall                | `createMovingProp`                            | `rendering/props/moving-prop.js`      |
+| What falls, hops, leans, grows or sways as the seconds go by    | `createTimedPose`                             | `motion/machines/timed-pose.js`       |
+| Tongs, a staff or a rope between two moving things              | `layBetween`                                  | `motion/machines/held-between.js`     |
+| People who talk round a fire                                    | `settleToTalk`, `talkInTurn`                  | `motion/people/fireside-talk.js`      |
 | Pages, letters, cards or feathers that settle on the floor      | `createScatteredLeaves`                       | `rendering/props/scattered-leaves.js` |
 | Moonlight on a floor, a glow in a window, with no lamp          | `createLightPatches`                          | `rendering/light/light-patches.js`    |
 | A glow that gathers in the air and lights what is round it      | `createGlowCloud`                             | `rendering/light/glow-cloud.js`       |

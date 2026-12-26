@@ -5793,6 +5793,20 @@ const { buildBody } = createFigureBuilder({ finish: parts => mixSkin(parts, 0xd8
 const swimmer = buildBody({ bare: 1, skin: 0x2f4a78 }, 3, 0);
 ```
 
+## People round a fire who talk with one another, without a crowd or a film
+
+`settleToTalk` of `motion/people/fireside-talk.js`. People who sit in a round and talk: each looks from one to another, nods, and raises a hand when it is their turn. For figures that sit there already and do nothing else, as those far off round a camp's hearth; one that a crowd or a film moves has its own ways.
+
+```js
+import { Object3D } from 'three';
+import { settleToTalk, talkInTurn } from 'roamwright/motion/people/fireside-talk.js';
+
+const part = () => new Object3D();
+const sitter = { group: part(), head: part(), chest: part(), armL: part(), armR: part(), foreL: part(), foreR: part() };
+settleToTalk(sitter, { phase: 1.2 });
+talkInTurn(sitter, 12.5, { phase: 1.2 }); // each frame, with the seconds of the scene
+```
+
 ## People who keep hours, and change places at once when the visitor turns the clock
 
 `createDailyClock` of `motion/crowds/daily-clock.js`. Who is out of doors at which hour, and whether the visitor has just turned the clock.
@@ -6207,6 +6221,28 @@ ahead.finish(); // he is there
 ```
 
 **Gives back:** `step` builds one slice if there is time in the frame, `stepNow` one whatever the time; `ready` settles when it can be drawn; `between` builds it a slice at a time with the caller's own breaths between, and waits for that; `finish` builds all that is left.
+
+## Something of a scene that falls, hops, leans, grows or sways as its seconds go by
+
+`createTimedPose` of `motion/machines/timed-pose.js`. Where a thing is at a moment of its scene, told as rows and words: what comes down out of the sky and grows as it nears, a pillar of dust that leans and goes over, a sheet of hail that falls again and again, what is flung and hops before it rolls to rest, a shadow that sways. Each of its ways (`x`, `turn`, `size` and so on) is told by itself, and what is not told is left as it was. Any moment may be asked for, in any order. A prop of several parts, built and moved at once, is `createMovingProp`'s (`rendering/props/moving-prop.js`).
+
+```js
+import { Object3D } from 'three';
+import { createTimedPose } from 'roamwright/motion/machines/timed-pose.js';
+
+const star = new Object3D();
+const fall = createTimedPose(star, {
+  x: [[0, -40], [16, 150, 'even']],
+  y: [[0, 210], [16, 30, 'gathers']],
+  size: [[0, 0.7], [16, 3.3, 'gathers']],
+  turn: { pace: 0.4 }, // radians a second, without end
+  tip: { sways: [0.14, 1] },
+  shown: [0, 16],
+});
+fall(8); // half way
+```
+
+**Gives back:** Puts it there; answers whether it is seen. Nothing is moved while it is not.
 
 ## Something seen through mist or magic, half there
 
@@ -7416,6 +7452,20 @@ go.phase = ((go.speed * seconds) / go.stride) % 1; // each frame
 walk.begin(go, manner, body);
 walk.go(body, go, manner);
 ```
+
+## Tongs, a staff or a rope that reaches from one moving thing to another
+
+`layBetween` of `motion/machines/held-between.js`. Lays something long from one place to another, whichever way that is and however far: tongs from the coin they hold to the hand that holds them, a staff from the ground to a fist, a rope to what it hauls. For what is built standing on its origin along y.
+
+```js
+import { Object3D, Vector3 } from 'three';
+import { layBetween } from 'roamwright/motion/machines/held-between.js';
+
+const tongs = new Object3D(); // 0.5 m long from its origin up
+layBetween(tongs, new Vector3(0, 1, 0), new Vector3(0.3, 1.2, 0), { long: 0.5 });
+```
+
+**Gives back:** Metres from the one to the other. Where that is nothing, it is left as it was.
 
 ## Trees that change to their far versions as the visitor moves, turns or looks through a long lens
 
