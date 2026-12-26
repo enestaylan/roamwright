@@ -1,6 +1,8 @@
 /**
  * The shape of mountain relief: the figures every range, escarpment and field of hills is given, and the landforms a world lays
  * out for them. `createMountainRanges` (`mountain-ranges.js`) builds a field from both.
+ *
+ * @level part
  * @module
  */
 

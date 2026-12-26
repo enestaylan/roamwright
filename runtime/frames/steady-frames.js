@@ -1,5 +1,7 @@
 /**
  * Holds an even rate of frames on a device that cannot always keep up: an even 30 looks smoother than an uneven 45.
+ *
+ * @level world
  * @module
  */
 

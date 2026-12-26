@@ -1,5 +1,7 @@
 /**
  * Finds warm places for lizards on the walls of a fort while it is built.
+ *
+ * @level place
  * @module
  */
 

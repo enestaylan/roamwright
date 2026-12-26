@@ -2,6 +2,8 @@
  * Pure geographic whereabouts calculation: compass bearings, human-readable distance rounding,
  * place-of-note resolution within cities, districts, landmarks, and regions, and directional
  * descriptions ("340 m north-east of …"). Zero per-frame allocations. Worker-safe.
+ *
+ * @level page
  * @module
  */
 

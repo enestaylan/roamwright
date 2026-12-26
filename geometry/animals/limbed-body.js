@@ -1,6 +1,8 @@
 /**
  * A limbed beast, whole: its body sculpted as one skin from its build (limbed-anatomy.js), and what is set in it and on it: eyes, fangs, claws, the blades
  * of its back, a mane of strands, bristles. Arithmetic only, so a pool's workers can build it; in steps (runtime/frames/in-steps.js), so a page is not held.
+ *
+ * @level whole
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';

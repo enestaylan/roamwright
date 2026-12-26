@@ -1,6 +1,8 @@
 /**
  * Multi-LOD instanced carpet swarms (flowing tides of rats, ants, snakes, spiders or other small ground creatures) and
  * stepped stride casting for quadruped swarm creatures so sets raised live never hold a frame.
+ *
+ * @level place
  * @module
  */
 

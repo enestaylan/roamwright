@@ -1,6 +1,8 @@
 /**
  * How a town of today is brought to the screen: the engine's chain of passes, for the dark where things meet, the glow of lamps at night
  * and smooth edges, gathered over several frames.
+ *
+ * @level world
  * @module
  */
 

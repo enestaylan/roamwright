@@ -1,6 +1,8 @@
 /**
  * Dressed stone quay heads and low waterfront parapets. Builders use port-local x along the quay and +z out to sea.
  * Walkable stone surfaces use the port frame to place them in the world.
+ *
+ * @level place
  * @module
  */
 

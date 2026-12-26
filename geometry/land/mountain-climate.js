@@ -1,5 +1,7 @@
 /**
  * How height colours the ground: peat, bare scree, snow and its melting edge.
+ *
+ * @level part
  * @module
  */
 

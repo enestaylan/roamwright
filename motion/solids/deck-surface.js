@@ -1,5 +1,7 @@
 /**
  * How high one stands where there may be floors over the ground: bridges, quays, stairs, platforms.
+ *
+ * @level world
  * @module
  */
 

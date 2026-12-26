@@ -1,6 +1,8 @@
 /**
  * Canal footprints for town lots and excavation for the terrain bake.
  * Both passes run before the masonry, with no need for geometry builders.
+ *
+ * @level part
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';

@@ -2,6 +2,8 @@
  * Energy beam controller: manages cast-point gathering, arcing/writhing energy ribbons, rival
  * counter-beams meeting mid-air between casters, impact splashes, defensive wards, bloom boost,
  * and optional short-shot delegation to physical projectiles.
+ *
+ * @level world
  * @module
  */
 

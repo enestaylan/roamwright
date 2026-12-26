@@ -3,6 +3,8 @@
  * Lets secondary passes (planar reflections, offscreen probes, warm-up targets) share the exact
  * colour internal format and depth attachment kind of a primary scene render target so graphics
  * drivers such as ANGLE/Metal reuse one compiled pipeline state across both passes.
+ *
+ * @level matter
  * @module
  */
 

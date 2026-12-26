@@ -2,6 +2,8 @@
  * The lanes of a street plan as ways to drive along: one for each lane of each street, and at every junction the links from each lane to
  * those it may be left for, with what each link crosses. Pure arithmetic on `planStreets`' plan; nothing drives here
  * (`street-traffic.js`).
+ *
+ * @level place
  * @module
  */
 

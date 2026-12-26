@@ -1,6 +1,8 @@
 /**
  * Keeps grids of numbers that take long to work out (heights, wear, shade) in the browser between visits, and throws them away when
  * the code that made them changes.
+ *
+ * @level matter
  * @module
  */
 

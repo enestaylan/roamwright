@@ -2,6 +2,8 @@
  * Draws a town's vehicles: every kind in five levels of detail, all of one material, each level of a kind in one draw; near by with
  * panes one sees through and people in their seats. What stands and what drives is handed in each frame; nothing is made while it runs but
  * those people, one a frame at the start.
+ *
+ * @level place
  * @module
  */
 

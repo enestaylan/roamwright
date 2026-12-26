@@ -1,5 +1,7 @@
 /**
  * Watches a world while somebody visits it and writes down when it stalled, for how long and what held it.
+ *
+ * @level world
  * @module
  */
 

@@ -1,6 +1,8 @@
 /**
  * Limbed beasts to begin from: a heavy hunter on four legs that has hands before and a scaled hide, and a climber with three pairs of hands under a hump.
  * A world's own are rows of the same numbers, or these with some of them changed.
+ *
+ * @level whole
  * @module
  */
 import { SAURIAN_HEAD } from './saurian-builds.js';

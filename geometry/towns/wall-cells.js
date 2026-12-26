@@ -1,5 +1,7 @@
 /**
  * Puts field walls into the world square by square, their stones near the eye and a plain ridge far off.
+ *
+ * @level place
  * @module
  */
 

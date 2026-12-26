@@ -1,6 +1,8 @@
 /**
  * The roofs of the houses of a town of today: flat ones behind a parapet with all that stands on them, steep slated ones with
  * dormers, and gables between party walls with their chimneys. Worker-safe.
+ *
+ * @level part
  * @module
  */
 

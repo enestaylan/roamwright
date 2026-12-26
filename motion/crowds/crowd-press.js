@@ -4,6 +4,8 @@
  * `2` deep packed press) and `pressShadow` flag so figures standing deep inside a crowd draw in the
  * lightweight baked `'press'` silhouette regardless of camera distance, while outer/front ranks keep
  * close detail and cast shadows onto the surrounding ground. Worker-safe.
+ *
+ * @level place
  * @module
  */
 

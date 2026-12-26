@@ -1,6 +1,8 @@
 /**
  * A thin glowing wall round the foot of a building, bright along its rim: what a glowing outline ({@link rendering/light/glow-lines! | rendering/light/glow-lines})
  * looks like when the light also stands in the air.
+ *
+ * @level part
  * @module
  */
 

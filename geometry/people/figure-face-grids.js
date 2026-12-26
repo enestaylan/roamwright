@@ -1,6 +1,8 @@
 /**
  * The grids a face is sculpted on: its rows from the chin up and its columns across, near and far, and where a point of the
  * face lies on them.
+ *
+ * @level part
  * @module
  */
 import { faceGrid } from './face-grid.js';

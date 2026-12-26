@@ -3,6 +3,8 @@
  * a hand holds). The body's builder makes them in the pose between the open hand and the closed one (geometry/people/figure-hands.js), the skeleton
  * hangs a bone at each joint (rendering/people/figure-skeleton.js) and the grip turns them (figure-grip.js). Plain arithmetic, for the pool's
  * workers and the page alike. Lengths and the frame are hand-bones.js's.
+ *
+ * @level part
  * @module
  */
 import { clamp, lerp } from '../../math/numbers/scalar.js';

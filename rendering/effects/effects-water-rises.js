@@ -2,6 +2,8 @@
  * Water-surface fish rises and expanding ripple rings near the viewer: each rise spawns concentric GPU-expanded rings on open
  * deep water, and a share of rises also launch a fish that throws itself clear of the surface, its tail still beating and the water
  * streaming off it, and plunges back where the rings start.
+ *
+ * @level place
  * @module
  */
 

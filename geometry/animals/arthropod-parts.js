@@ -3,6 +3,8 @@
  * down by a HideBuilder with both ways of moving them (`limb` for a crowd's shader, `bone` for a skeleton of its own).
  *
  * A row's body is one long with its feet on y = 0, its head to +z. A leg at rest is { hip, knee, ankle, toe, phase, side, pair }.
+ *
+ * @level part
  * @module
  */
 

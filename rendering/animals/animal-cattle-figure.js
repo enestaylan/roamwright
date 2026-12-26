@@ -1,5 +1,7 @@
 /**
  * Cattle, sheep and camels as figures that stand near the visitor: skinned meshes on a skeleton that a gait or a pose can move.
+ *
+ * @level part
  * @module
  */
 

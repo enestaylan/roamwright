@@ -1,5 +1,7 @@
 /**
  * What colours a bare hide: noise in three dimensions, a blend of two linear colours, and marks laid over it.
+ *
+ * @level matter
  * @module
  */
 

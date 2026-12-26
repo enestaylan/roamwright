@@ -1,5 +1,7 @@
 /**
  * Disposable geometry copies for the density-pricing probe. Snapshot and GPU-readback ownership stays with that probe.
+ *
+ * @level page
  * @module
  */
 

@@ -2,6 +2,8 @@
  * The head of a clawed beast (a cat, a bear, a rat) or of a reptile as parts of a field (creature-field.js), from a table of its own measurements: the crown, the
  * cheeks, the brow and the socket, the muzzle with its lips and its nose, and the lower jaw hanging open on its hinge with the mouth between.
  * A table's lengths are the head's own: 1 is from the back of the skull to the tip of the nose.
+ *
+ * @level part
  * @module
  */
 import { BONE } from '../../motion/animals/quadruped-rig.js';

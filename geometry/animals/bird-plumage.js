@@ -7,6 +7,8 @@
  *   feathers; `bars` two bands over the wing's coverts; `tailBand` the end of the tail;
  * - `gloss`, `shine`: what the sheen of the upper side adds, and how strongly;
  * - `horn`, `leg`, `iris`, `ring` (round the eye), `spot` (on the lower jaw), `cere`, `comb`.
+ *
+ * @level part
  * @module
  */
 

@@ -5,6 +5,8 @@
  * Each kind is a height drawn from the point's own chart or from its place in the body as built, so scales and grains stay with the
  * skin as it moves. The height is read here and one pixel over to either side, which turns the surface smoothly; it fades to the
  * plain colour before a scale is no wider than a pixel, and a far animal costs what a plain one does.
+ *
+ * @level matter
  * @module
  */
 import { HIDE, PUPIL } from '../../geometry/animals/hide-tags.js';

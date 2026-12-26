@@ -1,6 +1,8 @@
 /**
  * Casts a beast's poses for a grazing herd: its skin standing, its head at several heights, and the moments of its walk, as arrays a
  * worker can hand over.
+ *
+ * @level place
  * @module
  */
 

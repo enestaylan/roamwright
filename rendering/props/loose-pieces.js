@@ -2,6 +2,8 @@
  * Things put together of many parts that come down in those parts: the beams and boards of a roof, the courses of a wall, the tiles over
  * them. Each part is let go when its turn comes, falls and tumbles as the box it fills, strikes and stays where it comes to lie, and what
  * lies bears what comes after it (motion/physics/broken-fall.js). The frame's step allocates nothing.
+ *
+ * @level part
  * @module
  */
 import * as THREE from 'three';

@@ -4,6 +4,8 @@
  * whenever the map view changes, keeping coastlines, peaks, trees, dunes, and routes crisp at any zoom.
  * Supports off-thread pre-rendering (`warm`) via a one-shot `OffscreenCanvas` Web Worker so the first
  * map opening draws a ready `ImageBitmap` without stalling main-thread or GPU frames.
+ *
+ * @level page
  * @module
  */
 import { buildAtlasMarks, shadeTerrainPixel } from '../../runtime/maps/map-relief.js';

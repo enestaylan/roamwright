@@ -1,6 +1,8 @@
 /**
  * Portraits for the lists and cards of a page: a painted picture where there is one, else a photograph from the portrait studio,
  * taken one at a time and only for the cards that are on screen.
+ *
+ * @level page
  * @module
  */
 import * as THREE from 'three';

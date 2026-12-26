@@ -1,6 +1,8 @@
 /**
  * How cloth, leather, mail, plate and iron look on a figure: the folds they hang in, their weave and shine, and what dust, blood, soot and
  * wounds leave on them, as parts of a standard material's shader.
+ *
+ * @level part
  * @module
  */
 

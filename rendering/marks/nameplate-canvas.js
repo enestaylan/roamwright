@@ -1,6 +1,8 @@
 /**
  * Two-tier nameplate canvas rendering and balanced subtitle wrapping.
  * Shared by `nameplates.js` and headless canvas tests.
+ *
+ * @level world
  * @module
  */
 

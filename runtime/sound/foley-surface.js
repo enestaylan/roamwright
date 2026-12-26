@@ -2,6 +2,8 @@
  * Zero-allocation underfoot surface classifier for stride foley, scuffs, and body-fall effects.
  * Distinguishes wood decks, shallow water, stone, ash, mud, sand, and earth from caller-provided
  * world probes without allocating per call.
+ *
+ * @level part
  * @module
  */
 

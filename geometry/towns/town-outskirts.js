@@ -4,6 +4,8 @@
  * compound with barracks, stables, storehouse, training pells and supply yard, and configured
  * outlying grounds (caravan staging with picket lines, livestock thorn pens, roadside wells,
  * middens and burial grounds) with distant silhouettes. Worker-safe (no DOM or WebGL).
+ *
+ * @level place
  * @module
  */
 import { dim } from '../../math/numbers/color.js';

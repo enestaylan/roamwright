@@ -2,6 +2,8 @@
  * A stream of shapes that pours over the ground for a while and is gone: shadows before an army, blown husks, a run of rats. Each
  * shape sets out a little after the first, skims the ground at its own pace, swaying, and shrinks away at the end of its way. All
  * are one instanced draw.
+ *
+ * @level part
  * @module
  */
 

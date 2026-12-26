@@ -25,6 +25,8 @@
  * `headYaw`, `headPitch`, `headYawV`, `headPitchV`, `headWait`, `lookYaw`, `lookPitch`, `eyeYaw`, `eyePitch`, `hairX`, `hairXV`,
  * `hairZ`, `hairZV`, `gearX`, `gearXV`, `fwdWas`, `bowPull`, `loosed`, `hooked`, `bowHum`, `mounting`, `beside`, `effort`,
  * `fallSided` (whether that side has been read against the ground for room), `shoulders`, `unconscious`, `link`, `hosting`, `carryingProp`, `gearTaken` (0, false or null unless said). figureActor makes one.
+ *
+ * @level whole
  * @module
  */
 import { createArmReach } from '../bodies/arm-reach.js';

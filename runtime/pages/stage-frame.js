@@ -3,6 +3,8 @@
  * mobile browser cannot lock orientation, safe-area inset deduplication, visual-viewport virtual
  * keyboard adjustment, pinch/double-tap zoom suppression, scroll preservation across turns, and
  * fullscreen toggling. Worker-safe: all browser objects enter via parameters.
+ *
+ * @level page
  * @module
  */
 

@@ -1,5 +1,7 @@
 /**
  * Lets the page forget a shape once the graphics card has it.
+ *
+ * @level matter
  * @module
  */
 

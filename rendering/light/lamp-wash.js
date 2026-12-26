@@ -1,6 +1,8 @@
 /**
  * Lamp light on walls, drawn: the fans of `lampWashArrays` added to what is drawn there, so they brighten the stone round each lamp,
  * and only by night.
+ *
+ * @level part
  * @module
  */
 

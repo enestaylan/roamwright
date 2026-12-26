@@ -1,5 +1,7 @@
 /**
  * The lit lenses of a town's traffic lights, all in one draw: of each head the lens that shows what its street may do now.
+ *
+ * @level place
  * @module
  */
 

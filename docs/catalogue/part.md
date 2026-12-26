@@ -4471,19 +4471,6 @@ import { tiledMesh } from 'roamwright/rendering/batches/frustum-tiles.js';
 const plain = tiledMesh(new THREE.PlaneGeometry(900, 900, 200, 200), new THREE.MeshStandardMaterial());
 ```
 
-## One wind for the trees, the sails and the smoke
-
-`createWind` of `motion/weather/wind.js`. Share the same horizontal wind between simulation code and shader effects.
-
-```js
-import { createWind } from 'roamwright/motion/weather/wind.js';
-
-const { wind, uniforms, update } = createWind({ speed: 1.5, direction: 0.4 });
-update(seconds, 0); // once a frame; `uniforms` go into any material that sways
-```
-
-**Gives back:** `wind` holds a unit direction (x, z), speed and gust. In the shader, `uWind.xy` is X/Z velocity, `uWind.z` is gust, `uWindAxis` is the fixed prevailing direction, and `uWindDrift` is accumulated displacement in metres. **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [from-map-meadow.js](../../examples/from-map-meadow.js).
-
 ## Paint, tattoos or a pattern on the skin of a body
 
 `mixSkin` of `geometry/people/skin-paint.js`. Colour laid on the bare skin of a body that is built already: a paler front, the grain of bark, coils drawn round the arms, hands of another stuff. It goes into the colours of the points, so it costs a frame nothing, and it is as fine as the points are; what must be fine near by is a pattern of the skin's own material (skin-pattern-tags.js).

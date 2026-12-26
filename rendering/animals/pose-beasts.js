@@ -1,6 +1,8 @@
 /**
  * Many beasts of a kind (a host's horses, its oxen, a brood) drawn from tables of poses, one draw a level of detail: the few nearest in the
  * finest skin, the rest in ever lighter ones, each beast going between its poses in every frame (motion/herds/pace-step.js).
+ *
+ * @level place
  * @module
  */
 

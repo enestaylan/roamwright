@@ -2,6 +2,8 @@
  * The outer hair of a long coat: tufts of guard hairs rooted all over a sculpted skin (creature-skin.js), each lying the way the coat grows there and
  * standing a little off it, so that a shaggy animal's outline is broken by its hair and its ruff has depth. A tuft is one sheet, which the hide's
  * material cuts into hairs (rendering/materials/coat-hairs.js), and follows the bones its root follows.
+ *
+ * @level part
  * @module
  */
 

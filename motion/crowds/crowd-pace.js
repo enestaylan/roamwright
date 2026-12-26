@@ -2,6 +2,8 @@
  * How a crowd's walkers go along the ways laid out for them (`crowd-routine.js`): they gather pace and slow down over a step or
  * two, round their corners, turn on their feet before they set off again (a beast goes round in a curve: motion/animals/beast-way.js), and a child runs ahead of its people and waits. All of
  * it is worked out from the clock alone, and a way takes as long as it was laid out to take.
+ *
+ * @level part
  * @module
  */
 import { wrapRadians } from '../../math/numbers/periodic.js';

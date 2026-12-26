@@ -3,6 +3,8 @@
  * bound to the world's unit shapes, noise, hash, sculptor and horse, and to the frame and palette of its house kit, so that every prop
  * is built into the kit's builders like a house. Worker-safe: a worker's builders reach the same props.
  * What turns, lifts or throws is a machine (geometry/machines/).
+ *
+ * @level place
  * @module
  */
 

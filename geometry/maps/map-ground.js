@@ -5,6 +5,8 @@
  *
  * It is one function of a place, the same on a page and in a worker, and is best read through a baked sheet
  * ({@link geometry/maps/map-land!createMapLand createMapLand}).
+ *
+ * @level place
  * @module
  */
 

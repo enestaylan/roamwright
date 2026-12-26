@@ -2,6 +2,8 @@
  * The edges at which a cell's copies hand over: near to far, and far to impostor, each spread by the jitter and widened by the
  * hysteresis at each side of it, measured for the cell being fitted from the camera's lens, the distances given and the cell's
  * own reach.
+ *
+ * @level matter
  * @module
  */
 /**

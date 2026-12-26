@@ -1,6 +1,8 @@
 /**
  * Vehicles that move: up to n of one kind, each drawn again from one set of instanced meshes, its wheels turning on their axles by the
  * ground it has covered and its foremost axle turned to where it is drawn (a road's traffic, an army's train).
+ *
+ * @level place
  * @module
  */
 

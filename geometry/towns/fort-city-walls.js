@@ -5,6 +5,8 @@
  * faced in brick (its `facing`, `fort-wall-face.js`), masoned walled courts with stepped plinths, masonry lifts, putlog holes, counterforts and arched gateways, and arched quay
  * gates; a plan's `towerFires` sets a watch fire on every curtain tower's top (`K.doors`; not on `wallWalk` great walls).
  * Builds on `land-town-ground.js`'s `gateFrame`, `fort-parts.js` and a house kit's arch primitives. Worker-safe.
+ *
+ * @level place
  * @module
  */
 

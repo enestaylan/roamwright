@@ -2,6 +2,8 @@
  * Walking a stair that winds round a newel (the room kit's `spiralStair`): the height of the tread under a point and the
  * headroom over it, on the turn nearest the walker's feet, since every turn stands over the same ground in plan. The stair
  * rises clockwise seen from above (bearings growing from +x towards +z), as `spiralStair` lays it. Worker-safe.
+ *
+ * @level part
  * @module
  */
 

@@ -2,6 +2,8 @@
  * The upscale at the end of the post-processing chain. Where a device cannot hold its preset at the picture's size, the world
  * is drawn smaller (`post.scale` of each side) and brought up to the picture's size after the final pass, by an edge-adaptive
  * upscale and a sharpening pass (the method of AMD's FSR 1). Its targets exist only while the world is drawn smaller.
+ *
+ * @level part
  * @module
  */
 import * as THREE from 'three';

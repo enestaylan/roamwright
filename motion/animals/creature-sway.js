@@ -3,6 +3,8 @@
  * blades that slide over the ribs with each foreleg's reach, the ribs that breathe, and the long hair. A mane, a forelock and a tail
  * each hang from bones of their own, which are weights on springs: they come to rest pointing at the ground whatever the neck under
  * them does, swing on past it when it stops, lift as the body drops from under them and stream back at speed.
+ *
+ * @level part
  * @module
  */
 

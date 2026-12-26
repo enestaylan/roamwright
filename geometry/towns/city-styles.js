@@ -2,6 +2,8 @@
  * The ways houses of today's towns are built, as rows of numbers and names: which uses and ages a row is for, how high it goes, how
  * its front is divided, what it is made of, how it ends at the top and what hangs on it. {@link pickStyle} finds the row for a house,
  * {@link dressHouse} draws one house's own colours and habits from it. A world adds rows of its own. Worker-safe.
+ *
+ * @level whole
  * @module
  */
 

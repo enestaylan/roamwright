@@ -2,6 +2,8 @@
  * Collision-avoiding 2D map label placement. Offer names in descending priority order: each takes
  * the first candidate spot clear of reserved marks and previously placed names, or is skipped
  * (unless `must: true`, in which case it takes the least-overlapping in-bounds spot, over marks before over another name).
+ *
+ * @level page
  * @module
  */
 import { clamp } from '../../math/numbers/scalar.js';

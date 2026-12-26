@@ -3,6 +3,8 @@
  * wraps long subtitles onto two lines, renders crisp canvas textures at a paced per-frame
  * budget, defers `renderer.initTexture` uploads by one frame to avoid GPU stalls, avoids HUD
  * regions and neighbouring labels (with shoulder fallback), and smoothly fades opacity.
+ *
+ * @level world
  * @module
  */
 import * as THREE from 'three';

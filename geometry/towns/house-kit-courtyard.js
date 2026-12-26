@@ -12,6 +12,8 @@
  * court; and on the roof `gallery` ({x, z, w, h, d, cap}), `up` [x, z, w, d, height] (a room), `wind` [x, z, base] and `windH` (a wind
  * tower; `WIND_TOWER_HEIGHT` when left out), `dome` [x, z, r, base, drum] and `rc` (its colour), with `domeLook` (house-kit-dome.js's
  * BUILT_DOME keys) a built dome and with `domeStone` laid in stone; `watchTower` (a roof kept clear).
+ *
+ * @level whole
  * @module
  */
 

@@ -1,6 +1,8 @@
 /**
  * What the plain houses of a settlement are drawn with, as they stand past the reach of their detail (`createTowns`): walls that
  * paint their own windows, doors and timber where the house near by has them, and roofs in its colour.
+ *
+ * @level part
  * @module
  */
 

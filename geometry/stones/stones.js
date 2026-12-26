@@ -1,6 +1,8 @@
 /**
  * The one maker of loose stone: whatever lays a boulder, a block, a cobble or gravel takes its shape here, by what made it, and with
  * it the other stones of its family, so that no field of them is one stone over and over. Worker-safe.
+ *
+ * @level matter
  * @module
  */
 

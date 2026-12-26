@@ -6,6 +6,8 @@
  *
  * A maker is a function `(building, place) => made`: what it gives is its own affair (specs for the house kit, arrays, a job for
  * a worker). An old town's is `createOldHouses` (geometry/maps/map-old-houses.js); a world adds its own beside it under its own name.
+ *
+ * @level place
  * @module
  */
 

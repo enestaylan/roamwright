@@ -1,5 +1,7 @@
 /**
  * Carries the ground of a map on past its edge, with ever larger squares.
+ *
+ * @level matter
  * @module
  */
 

@@ -1,6 +1,8 @@
 /**
  * The barks of the plant kit's trees (geometry/plants/tree-wood.js): for each kind a square of bark that repeats every way, two bytes a
  * texel, its relief and its tone, drawn in code. Worker-safe: plain arithmetic, no DOM or WebGL.
+ *
+ * @level matter
  * @module
  */
 

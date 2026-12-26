@@ -1,6 +1,8 @@
 /**
  * The windows of a town of today: every pane shows a furnished room that has no geometry, with curtains or blinds of its own, and
  * mirrors the sky over the houses opposite. By night some are alight. The panes come from `CityFaces` with a `ROOM` for a surface.
+ *
+ * @level part
  * @module
  */
 

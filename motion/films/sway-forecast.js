@@ -2,6 +2,8 @@
  * How far what somebody does moves their trunk and arms off the pose they are in: an act (a bow, a reach down, a start back) or a blow, for
  * scene-forecast.js and whoever lays it over a body's shape (pose-shapes.js).
  * Metres at full size and radians.
+ *
+ * @level world
  * @module
  */
 import { HAS_LEFT, HAS_RIGHT } from '../people/figure-act-moments.js';

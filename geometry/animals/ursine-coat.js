@@ -1,6 +1,8 @@
 /**
  * The marks of a bear's coat: one colour, darker down the legs, the short hair of the muzzle paler (`mask` below 0), and the long hair of the neck, the
  * hump and the flanks.
+ *
+ * @level part
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';

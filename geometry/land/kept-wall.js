@@ -4,6 +4,8 @@
  * toothed too, and one laid clear of them would bury what is built on the wall. So it lies on the foremost of them and bows only a
  * little into the gaps between, as a great wheel rolled along the wall would. Whatever is set on such a wall is seated by the same
  * ground. Plain arithmetic, the same on a page and in a worker.
+ *
+ * @level part
  * @module
  */
 

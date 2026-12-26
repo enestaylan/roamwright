@@ -1,6 +1,8 @@
 /**
  * What the crowd updater keeps for people who mind one another: the record of the member at hand, with where they look, and the
  * step that lays their sidestep and glance over their routine (motion/crowds/crowd-company.js); how they turn, and the ground they stand on.
+ *
+ * @level place
  * @module
  */
 import { clamp, sstep } from '../../math/numbers/scalar.js';

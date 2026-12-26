@@ -1,5 +1,7 @@
 /**
  * Collects the edges of buildings and props that may be drawn as glowing lines round them.
+ *
+ * @level matter
  * @module
  */
 

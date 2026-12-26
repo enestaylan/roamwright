@@ -1,6 +1,8 @@
 /**
  * A route flown round where the page stands, timing the gaps between frames: the self-measuring probe's `route` mode
  * (`perf-probe.js`).
+ *
+ * @level page
  * @module
  */
 

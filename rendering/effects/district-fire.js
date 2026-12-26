@@ -1,5 +1,7 @@
 /**
  * A sampled district, with two particle batches and a bounded set of ground pools.
+ *
+ * @level place
  * @module
  */
 import * as THREE from 'three';

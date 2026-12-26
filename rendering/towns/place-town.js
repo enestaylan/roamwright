@@ -2,6 +2,8 @@
  * The buildings of a place made from map data (`openMapPlace`), stood a tile at a time: each tile is a settlement, one mesh
  * far off, plain houses nearer, and near the viewer its houses built in detail a block at a time. The nearest tiles are asked for first,
  * and each comes to stand over as many frames as it needs.
+ *
+ * @level place
  * @module
  */
 

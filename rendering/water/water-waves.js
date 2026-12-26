@@ -1,6 +1,8 @@
 /**
  * The wind waves of open water and streams (motion/weather/wind-waves.js) as the shaders work them out: the slopes a pixel can resolve, the
  * rest of them as roughness, and how high the long ones lift the water.
+ *
+ * @level matter
  * @module
  */
 

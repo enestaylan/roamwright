@@ -3,6 +3,8 @@
  * workers or, where there are none, on the page: its saddled horse standing, fallen and at the moments of each pace, or its ox
  * standing and at the moments of its walk, from the skin of detail q (0 the far one, 1 the
  * middle one, 2 the near one, whose poses are packed into one texture).
+ *
+ * @level place
  * @module
  */
 

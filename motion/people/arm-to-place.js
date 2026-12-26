@@ -2,6 +2,8 @@
  * An arm brought to something: the angles of shoulder, elbow and wrist by which a hand closes on a place, the thing it holds lying along
  * a given way and its palm turned to a given side. Worked out once for a body, when it is made; what is posed each frame is only the row
  * of angles found, in the order the crowd's habits have them (motion/people/crowd-idle.js, HABITS).
+ *
+ * @level part
  * @module
  */
 import { clamp } from '../../math/numbers/scalar.js';

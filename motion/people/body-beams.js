@@ -2,6 +2,8 @@
  * The bodies a falling one may meet, as round beams: the barrel and the neck of a horse, standing or lying, and the trunk and the thighs of
  * people who lie on the ground. A body slides off a horse's side and comes to rest on whoever lies there, and in nobody
  * (motion/people/body-fall.js presses it out of them).
+ *
+ * @level part
  * @module
  */
 import * as THREE from 'three';

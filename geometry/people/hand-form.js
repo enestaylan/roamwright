@@ -5,6 +5,8 @@
  *
  * It lies in its arm's frame, in figure units, as figure-fingers.js has it: u toward the palm's side, v up the arm, z across the
  * palm from the little finger to the first.
+ *
+ * @level part
  * @module
  */
 import { lerp } from '../../math/numbers/scalar.js';

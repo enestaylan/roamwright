@@ -5,6 +5,8 @@
  * so that it goes with every step; it blinks, looks and speaks (motion/crowds/crowd-face.js). Heads are made elsewhere when somebody comes near
  * (`order`), sent to the card one a frame, come in grain by grain while the plain head is drawn in under them (crowd-heads-shader.js),
  * and are let go when others need the room.
+ *
+ * @level place
  * @module
  */
 

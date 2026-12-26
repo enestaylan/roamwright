@@ -1,4 +1,9 @@
-/** Lets a page measure itself, when its address asks for it, on a device no tool can be attached to; what it finds is logged. @module */
+/**
+ * Lets a page measure itself, when its address asks for it, on a device no tool can be attached to; what it finds is logged.
+ *
+ * @level page
+ * @module
+ */
 import * as THREE from 'three';
 import { createFrameBurst } from './frame-burst.js';
 import {

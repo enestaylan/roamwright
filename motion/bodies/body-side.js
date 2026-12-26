@@ -9,6 +9,8 @@
  * So a pose's own numbers need no thought. What comes from the world does: a side of the body measured in the world (how far a
  * walker drifts to its left, which way it turns, on which side the wind or another person is) is multiplied by `acrossOf(actor)`
  * on its way to the bones, and a place on the body (`a.lx` out to a side) on its way to the world.
+ *
+ * @level part
  * @module
  */
 import { Quaternion } from 'three';

@@ -3,6 +3,8 @@
  * rim, the trunk lying from it to where its crown rests on the ground, the leader beyond, and the crown's limbs, those on the
  * ground side broken short and the rest sprawled out and up, a tangle of weed caught in two. Built into a town pass (`rock`,
  * `wood`, its ground `Y(u, v)` and `solid`) in its frame (`u` across, `v` along, placed at (u, y, -v)). Worker-safe.
+ *
+ * @level whole
  * @module
  */
 

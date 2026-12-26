@@ -10,6 +10,8 @@
  *
  * The plan is made once (`planHerdRun`); where every beast is at a moment is worked out from the moment alone (`herdRunAt`), so a
  * scene may be scrubbed or replayed and the herd is where it would be.
+ *
+ * @level place
  * @module
  */
 

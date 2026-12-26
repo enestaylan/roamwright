@@ -3,6 +3,8 @@
  * along x and south along z of its origin, y up from its floor) into one geometry builder per surface, and gathers as it is
  * laid out what bars a walker's way and what its baked light is worked out from (windows, lamps and the boxes that block
  * light). The surfaces, the openings, the lights and the furniture of `createRoomKit` all build into such a room.
+ *
+ * @level part
  * @module
  */
 

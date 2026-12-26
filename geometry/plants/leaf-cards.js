@@ -3,6 +3,8 @@
  * out of a generated leaf atlas, set through the clump's volume, thicker at its shell and in its lobes, hanging at its lower rim, with
  * sky between them. Every card faces both ways and shades as the whole crown does, so a crown reads as one soft mass of leaves and
  * never as faceted lumps. Worker-safe: plain arithmetic, no DOM or WebGL.
+ *
+ * @level matter
  * @module
  */
 

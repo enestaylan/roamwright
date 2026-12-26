@@ -2,6 +2,8 @@
  * Weathering on a house kit's walls: stains run down from sills and eaves, soot above openings, wear and tilled earth on the ground,
  * all as see-through decals in the kit's `stain` builder. Each decal's vertex colour is not a colour: it carries (across, down,
  * pattern) for the material that draws the kit's stains. Worker-safe and stateless.
+ *
+ * @level matter
  * @module
  */
 

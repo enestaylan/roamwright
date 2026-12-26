@@ -1,5 +1,7 @@
 /**
  * Rooms behind windows that are only drawn: a shader sees a lit box behind the glass, so a street has rooms with no geometry in them.
+ *
+ * @level matter
  * @module
  */
 

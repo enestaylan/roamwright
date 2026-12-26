@@ -2,6 +2,8 @@
  * A steppe people's camp: a yurt of lashed hides under a cone of hide, a skull on its pole with a mane of burnt grass, a clan's
  * standard hung with skulls and hides, and a ring of hearth stones round a fire's charred sticks. Built like any prop into a
  * kit's builders (`wood`, `cloth`, `trim`, `stone`) about its own origin, from a stream (`R`) in a fixed order. Worker-safe.
+ *
+ * @level place
  * @module
  */
 

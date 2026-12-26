@@ -1,5 +1,7 @@
 /**
  * The faces of a town of today (`CityFaces`, geometry/builder/city-surface.js) as three.js takes them: a geometry for a batch, or a mesh.
+ *
+ * @level matter
  * @module
  */
 

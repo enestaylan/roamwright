@@ -2,6 +2,8 @@
  * Pure cast actor records, deterministic name seeding, home placement (ground anchors,
  * interior spaces, moving reference frames and orbits), and scene-state transitions.
  * Free of Three.js so workers and Node tests can evaluate actor placement directly.
+ *
+ * @level place
  * @module
  */
 import { createHash, seedOfText } from '../../math/numbers/random.js';

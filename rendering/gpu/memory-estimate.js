@@ -1,5 +1,7 @@
 /**
  * Reckons what a page holds in memory, on the page and on the graphics card, for a report from a phone that cannot be looked into.
+ *
+ * @level page
  * @module
  */
 

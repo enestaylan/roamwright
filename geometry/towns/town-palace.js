@@ -4,6 +4,8 @@
  * wings, a fountain court and palms), a garrison's dark stone keep (a cluster of towers in a plain curtain), and a small
  * port's fort (one corner tower, barracks, a well and trough, lamps at the doors and two watch fires). Every piece goes
  * through the caller's town-house placer and wall, gateway and prop builders, so a world keeps its own houses and colours.
+ *
+ * @level place
  * @module
  */
 

@@ -4,6 +4,8 @@
  * their sizes, shutters, screens, bars, curtains and which burn at night. Both sides hash 32-bit integers the same way (Math.imul and
  * >>> wrap as GLSL's uint does) and compare whole numbers, so a far house shows exactly the windows its detailed version builds, at
  * every distance and quality. Worker-safe: no Three.js and no page.
+ *
+ * @level part
  * @module
  */
 
@@ -362,3 +364,25 @@ float dressRoll(uint key, int face, int storey, int bay, uint salt) {
 bool dressUnder(float roll, float step) { return floor(roll * 0.25) < step; }
 float dressFraction(float roll) { return (roll + 0.5) / 256.0; }
 `;
+
+// A lit window's lamplight: its warm colour with the green set to one of LIT_STEPS steps (0 <= pick < 1). The glass reads the step
+// back from green over red, which the dimmer pane below the sill keeps, and lights the window when the clock's share of lit
+// windows passes it, so the windows of a street come on one by one at dusk and some go dark late at night.
+// A lamp seen through an open doorway (`door`) takes the steps below a window's, which the glass reads as a doorway: by day it is
+// dark and dull as any doorway, where a window's pane is glass with the sky in it.
+const LIT_STEPS = 11,
+  LIT_G = [0.55, 0.025]; // the first step's green over red, and the step between two
+
+/**
+ * A lit window's lamplight: `warm` with its green set to one of eleven steps, which the window glass's material reads back
+ * (green over red) to light the window once the hour's share of lit windows passes it. A doorway's lamp takes the steps
+ * below a window's.
+ * @param {number[]} warm - The lamplight, linear [r, g, b].
+ * @param {number} pick - 0 <= pick < 1: which step.
+ * @param {boolean} [door=false] - Whether it is seen through an open doorway.
+ * @returns {number[]} The colour to give the glass.
+ */
+export function litAt(warm, pick, door = false) {
+  const k = Math.floor(pick * LIT_STEPS) - (door ? LIT_STEPS : 0);
+  return [warm[0], warm[0] * (LIT_G[0] + LIT_G[1] * k), warm[2]];
+}

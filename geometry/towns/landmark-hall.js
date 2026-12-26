@@ -1,6 +1,8 @@
 /**
  * A great domed hall for a town of today: a square of tall windows, half domes leaning on it from four sides, a ring of small windows
  * under the great dome, and four slender towers with galleries. A maker for `planQuarter({ landmarks })`. Worker-safe.
+ *
+ * @level whole
  * @module
  */
 

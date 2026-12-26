@@ -1,6 +1,8 @@
 /**
  * The rounds of a town's trams and buses: which lanes one goes by, where it stops, and what goes there. Pure arithmetic on a plan and
  * its lanes; `street-traffic.js` drives them.
+ *
+ * @level place
  * @module
  */
 

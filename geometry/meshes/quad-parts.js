@@ -1,5 +1,7 @@
 /**
  * The triangles of shapes built of four-cornered faces only.
+ *
+ * @level matter
  * @module
  */
 

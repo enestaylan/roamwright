@@ -8,6 +8,8 @@
  * would end in a cloud of dots. A ribbon finer than a pixel is drawn a pixel broad, and so many fewer of them. A hair is a thread, so
  * it is lit along its length: a pale band of light off its surface, and beside it a wider one that has gone through the hair and
  * taken its colour.
+ *
+ * @level part
  * @module
  */
 import { COLOUR_KEPT } from '../../geometry/people/flesh-mesh.js';

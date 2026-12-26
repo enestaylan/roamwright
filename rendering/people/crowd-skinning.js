@@ -1,6 +1,8 @@
 /**
  * Draws a crowd's bodies: many people in one draw, each bent by its own row of bones in a texture, and lighter copies of them for the
  * distance and for shadows.
+ *
+ * @level place
  * @module
  */
 

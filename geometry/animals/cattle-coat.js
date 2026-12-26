@@ -1,6 +1,8 @@
 /**
  * The coats of cattle (geometry/animals/cattle-breeds.js): the colour of the hide at each point of the body and the way its hair lies there, and where the
  * long hair grows: a tail's switch, a fleece, a goat's coarse coat and beard, a bison's cape, mop and chaps, a camel's throat and crown.
+ *
+ * @level part
  * @module
  */
 

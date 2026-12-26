@@ -3,6 +3,8 @@
  * places, behind three tabs; a canvas that pans, pinches, zooms and is tapped; a card for what was picked; and the
  * mini-map drawn while the panel is shut. The panel owns its record and its view and decides what each gesture does; the
  * world paints its sheets, names its places and says what a pick is, through hooks.
+ *
+ * @level page
  * @module
  */
 import { atOnce, frame as pageFrame, isWork, overFrames } from '../../runtime/frames/in-steps.js';

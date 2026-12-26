@@ -2,6 +2,8 @@
  * Where the trunk of somebody is who gets up from the ground or lies down on it, for what has to know it without posing them: a
  * scene's forecast. The same ways as the figures go (figure-ground-change.js), read for the hips and the trunk alone.
  * Lengths are figure units, times seconds, angles radians.
+ *
+ * @level world
  * @module
  */
 import { clamp, sstep } from '../../math/numbers/scalar.js';

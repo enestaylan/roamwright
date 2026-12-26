@@ -1,6 +1,8 @@
 /**
  * Events between the parts of a page that do not know one another: one part says that something happened, others listen for it by
  * name.
+ *
+ * @level matter
  * @module
  */
 

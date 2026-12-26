@@ -1,6 +1,8 @@
 /**
  * A tower of the first age of tall houses for a town of today: it steps back as it rises, ribs of stone run up between its windows from
  * the street to each step, and a crown of smaller steps carries a mast. A maker for `planQuarter({ landmarks })`. Worker-safe.
+ *
+ * @level whole
  * @module
  */
 

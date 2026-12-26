@@ -1,6 +1,8 @@
 /**
  * Default palettes and physical tuning for `createDayCycle`.
  * Worlds override any subset with their own latitude, sky hues, clock rate, cloud cover, and fog density.
+ *
+ * @level world
  * @module
  */
 

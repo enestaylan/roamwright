@@ -1,5 +1,7 @@
 /**
  * What people of today do that others did not, as poses of the crowd's rig (`crowd-pose.js`): look at a telephone, and ride a bicycle.
+ *
+ * @level part
  * @module
  */
 

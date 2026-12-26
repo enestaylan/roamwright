@@ -1,6 +1,8 @@
 /**
  * The share of a town's lit windows that are lit at an hour: more as dusk deepens, fewer once the town sleeps (from about half past
  * ten to two in the morning, down to under half), a few more again before dawn, when the early risers light theirs.
+ *
+ * @level part
  * @module
  */
 

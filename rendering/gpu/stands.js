@@ -1,5 +1,7 @@
 /**
  * Whether an object of a scene is there now: what is hidden or taken down is not in anybody's way either.
+ *
+ * @level matter
  * @module
  */
 

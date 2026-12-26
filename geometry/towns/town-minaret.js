@@ -4,6 +4,8 @@
  * middle at the origin, so a world sends the same list to its near builder (each part a unit shape of `createUnitShapes`, or
  * the house kit's `minaret` build) and the parts marked `far` to its town's far set (`TOWN_PARTS`), placed with
  * {@link partsAt}. Worker-safe: no Three.js.
+ *
+ * @level whole
  * @module
  */
 import { DRESS_LAYOUT, packFarDress } from './window-dress.js';

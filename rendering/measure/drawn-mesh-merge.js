@@ -1,6 +1,8 @@
 /**
  * One main-camera snapshot of meshes and piece batches merged by exact material, for the draw-work probe (`perf-probe-draws.js`): the
  * same drawn triangles in fewer main-pass submissions, while the originals keep the shadow passes.
+ *
+ * @level page
  * @module
  */
 

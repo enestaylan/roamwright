@@ -2,6 +2,8 @@
  * Timed "way back" return offer after fast travel: remembers the visitor's prior spot, shows a
  * temporary button when the journey moved farther than `nearDistance`, and invokes `onReturn(spot)`
  * when clicked. Worker-safe: DOM button and timers enter via parameters.
+ *
+ * @level world
  * @module
  */
 

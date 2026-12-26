@@ -1,5 +1,7 @@
 /**
  * An earth road as a strip that lies on the ground.
+ *
+ * @level part
  * @module
  */
 

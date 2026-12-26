@@ -572,20 +572,6 @@ const wall = [
 fromWall(0, 0); // metres, less than nought inside
 ```
 
-## How far any point lies from the shore
-
-`createShoreGrid` of `geometry/ground/shore-grid.js`. Measure signed distance to a land outline directly or bake distances for repeated shoreline queries.
-
-```js
-import { createShoreGrid } from 'roamwright/geometry/ground/shore-grid.js';
-
-const shore = createShoreGrid();
-shore.layOutShore(-8, -8, 1, 17);
-shore.bakeShore([[[-4, -4], [4, -4], [4, 4], [-4, 4]]]);
-const inland = shore.shoreDistance(0, 0); // 4 metres
-const offshore = shore.shoreDistance(6, 0); // -2 metres
-```
-
 ## Many of one thing strewn about, in a ring or along a line, from one row of data
 
 `strewnRows` of `geometry/props/strewn-rows.js`. Rows for `standThings` out of one line of data: so many of a thing strewn round a place, set in a ring or laid along a line, each turned and sized by its own chance. The same seed lays the same rows. What country grows and sheds by itself, built straight into a kit: `strewThings` of `strewn-things.js`. Worker-safe.

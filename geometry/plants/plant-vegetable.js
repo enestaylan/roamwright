@@ -1,6 +1,8 @@
 /**
  * What a kitchen garden grows, plant by plant, and a bed of any kind set out as people plant it. A kind is a row of numbers
  * (`VEGETABLES`). Drawn by `rendering/plants/plant-material.js`. Worker-safe.
+ *
+ * @level whole
  * @module
  */
 import * as THREE from 'three';

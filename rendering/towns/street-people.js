@@ -1,6 +1,8 @@
 /**
  * The people of a town of today as one crowd: their looks (geometry/people/crowd-today.js), made on workers, the materials they are drawn with
  * under the town's lamps, and for the few nearest the eye a head of their own (crowd-heads.js).
+ *
+ * @level place
  * @module
  */
 

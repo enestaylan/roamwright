@@ -1,6 +1,8 @@
 /**
  * Animated dust curtains: concentric rising billowing sheets (`dustCurtainGeometry`, `createDustCurtainMaterial`,
  * `createDustCurtain`) shaded with 3D value-noise fBm, silhouette grazing fade, and directional near-side thinning.
+ *
+ * @level part
  * @module
  */
 

@@ -1,6 +1,8 @@
 /**
  * What a place of the sculpted hand is: which finger it is of and where on it, which bones it follows, where it lies in the chart of lines
  * and nails, how much blood shows there, and where it comes to in a broader, an older or a child's hand (hand-form.js asks for each point).
+ *
+ * @level part
  * @module
  */
 import { HAND_CHART } from '../../math/people/hand-chart.js';

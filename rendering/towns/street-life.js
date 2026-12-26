@@ -1,6 +1,8 @@
 /**
  * All who are about on foot and on bicycles in a town of today, as one call: people who walk, alone and with a friend, shop, wait, cross, sit and
  * talk, the riders of what is ridden, and the dogs some go out with. The town gives its plan, its traffic and whose city it is.
+ *
+ * @level world
  * @module
  */
 

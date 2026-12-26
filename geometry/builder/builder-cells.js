@@ -1,5 +1,7 @@
 /**
  * Cuts what a builder holds into squares of the ground, so that each can be left out of the picture by itself.
+ *
+ * @level matter
  * @module
  */
 

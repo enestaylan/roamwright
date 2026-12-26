@@ -1,6 +1,8 @@
 /**
  * How a foot goes through the air from where it stood to where it will stand: it leaves the ground and comes down to it still, in its way as in
  * its height, so that no joint over it changes its speed at a corner. Worker-safe.
+ *
+ * @level matter
  * @module
  */
 import { sstep } from '../../math/numbers/scalar.js';

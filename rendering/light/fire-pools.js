@@ -1,5 +1,7 @@
 /**
  * The light a fire throws on the ground round it, where the scene has no real light to spare for it.
+ *
+ * @level place
  * @module
  */
 

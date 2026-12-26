@@ -1,6 +1,8 @@
 /**
  * Roosting, orbiting, gathering, and scattering behaviours for bird flocks over landmarks, plus hearth chimney smoke selection
  * from building roofs. Worker-safe arithmetic only (no Three.js dependency) and zero per-frame allocations.
+ *
+ * @level place
  * @module
  */
 

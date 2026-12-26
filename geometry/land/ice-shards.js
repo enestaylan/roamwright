@@ -2,6 +2,8 @@
  * Glacial ice shards, fallen and burst ice blocks, the pressure ridges of a broken ice field, brittle frost puddles, and
  * entombed silhouette figures accompanying {@link geometry/land/ice-cliff! | geometry/land/ice-cliff}. Pure geometry
  * assembly into `GB` builders; worker-safe.
+ *
+ * @level part
  * @module
  */
 

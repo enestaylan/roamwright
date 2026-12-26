@@ -1,5 +1,7 @@
 /**
  * Pushes that throw the things and people of a scene: a blast, a gust, a blow of the ground.
+ *
+ * @level part
  * @module
  */
 

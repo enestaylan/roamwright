@@ -1,6 +1,8 @@
 /**
  * Dogs, wolves, foxes and their kin as figures that stand near the visitor: skinned meshes on a skeleton that a gait or a pose can
  * move.
+ *
+ * @level whole
  * @module
  */
 

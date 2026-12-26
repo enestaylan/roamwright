@@ -1,6 +1,8 @@
 /**
  * Round rooms made of straight walls: a tower's chamber, a cave, a well house. The ring is planned here and each wall is run by
  * the room kit (`wallRun` of geometry/rooms/room-surfaces.js) or by whatever else builds a wall between two corners. Worker-safe.
+ *
+ * @level place
  * @module
  */
 

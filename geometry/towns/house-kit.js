@@ -22,7 +22,7 @@ import { quadParts } from '../meshes/quad-parts.js';
 import { facePut, kitCounts, createKitFrame } from './house-kit-frame.js';
 import { HOUSE_KEYS, KIT_KEYS } from '../builder/house-kit-palette.js';
 import { COURTYARD_PALETTE, HOUSE_PALETTE, KIT_LUMP, tagGround } from '../builder/house-kit-palette.js';
-import { createHouseKitOpenings, litAt } from './house-kit-openings.js';
+import { createHouseKitOpenings } from './house-kit-openings.js';
 import { createHouseKitRoofs } from './house-kit-roofs.js';
 import { bodyChoices, createHouseKitBody } from './house-kit-body.js';
 import { roundTowerOpenings } from './drum-openings.js';
@@ -37,11 +37,12 @@ import {
   DRESS_FOOT,
   DRESS_LAYOUT,
   DRESS_SHAPE,
-  dressKey,
   NO_DOOR_FACE,
+  ROOF_ROOM,
+  dressKey,
+  litAt,
   packDrumDress,
   packFarDress,
-  ROOF_ROOM,
   windowDress,
 } from './window-dress.js';
 import { createKitDome } from './house-kit-dome.js';

@@ -3,6 +3,8 @@
  * mouse drag + Pointer Lock with release cooldown + double-click escape, keyboard movement key
  * tracking with double-Space flight toggle, and press-and-hold vertical flight buttons.
  * Worker-safe: all DOM targets and browser hosts enter via parameters.
+ *
+ * @level page
  * @module
  */
 

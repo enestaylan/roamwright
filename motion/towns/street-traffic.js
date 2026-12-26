@@ -2,6 +2,8 @@
  * Drives vehicles on the lanes of a town (`street-lanes.js`): each keeps its distance from the one ahead, slows for bends, stops for
  * lights, for people on a crossing and where another street goes first, and enters a junction only when it can leave it again. Trams and
  * buses go their rounds and wait at stops. The same seed and the same steps give the same traffic.
+ *
+ * @level place
  * @module
  */
 

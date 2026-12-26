@@ -2,6 +2,8 @@
  * Site page catalog, slugification, inter-page link graph, fast tab-title lookup, and
  * path-to-land resolution for explorable worlds and their static-site generator.
  * Worker-safe: world data, copy, and article helpers enter via parameters.
+ *
+ * @level page
  * @module
  */
 

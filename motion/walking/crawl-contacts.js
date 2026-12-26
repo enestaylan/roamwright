@@ -1,6 +1,8 @@
 /** Four independent supports. One limb swings at a time, the diagonal
  * knee following the reaching hand. A plant is a station on the path,
  * so that pausing, retreating or jumping into a beat needs no history.
+ *
+ * @level part
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';

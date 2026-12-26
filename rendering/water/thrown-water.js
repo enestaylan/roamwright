@@ -1,5 +1,7 @@
 /**
  * Drops thrown up by a breaking wave, an oar or a leap, each on its own arc.
+ *
+ * @level part
  * @module
  */
 

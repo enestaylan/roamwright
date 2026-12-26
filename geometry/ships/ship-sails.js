@@ -2,6 +2,8 @@
  * A vessel's canvas set to the wind: cloths sewn side by side, reefed and patched, roped round its edges, bellied to leeward and
  * creased where it is hauled out, every point of it tagged with how it moves as the wind fills or fails it (motion/weather/cloth-wind.js).
  * Used by the rig (ship-rig.js, ship-lateen.js); furled and torn canvas is ship-furled.js's. Bow to -z.
+ *
+ * @level part
  * @module
  */
 import { dim } from '../../math/numbers/color.js';

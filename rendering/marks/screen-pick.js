@@ -1,6 +1,8 @@
 /**
  * Screen-space 3D picking for visible character actors and floating place-name sprites.
  * Zero per-frame allocations (reuses one scratch Vector3).
+ *
+ * @level world
  * @module
  */
 import * as THREE from 'three';

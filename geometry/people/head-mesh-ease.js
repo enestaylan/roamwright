@@ -1,6 +1,8 @@
 /**
  * What evens the head's mesh (head-mesh.js) once its points are joined: the points drawn into even triangles, the way out at
  * each, and the shade of its hollows spread so that it has no edge.
+ *
+ * @level matter
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';

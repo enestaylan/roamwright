@@ -5,6 +5,8 @@
  * is kept for the tab, so a page reloaded with the panel open can return to it. It is kept in session storage and not in the
  * step's own state: a server that answers a panel's address with a redirect (a folder's missing slash, a page served for every
  * address) makes the browser drop that state on a reload. Worker-safe: the host enters via parameters.
+ *
+ * @level page
  * @module
  */
 

@@ -5,6 +5,8 @@
  * destination, travel mode (flying, altitude), return point, and arrival aim (`{ kind, id }`)
  * are recorded in session storage and consumed on the far side once the matching landing spot loads.
  * Worker-safe: storage access enters via an optional getter.
+ *
+ * @level world
  * @module
  */
 

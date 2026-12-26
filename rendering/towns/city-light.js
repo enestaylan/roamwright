@@ -1,5 +1,7 @@
 /**
  * The light of a town of today: a clear day, a wet one and a night, each with its sky, its sun and what the panes mirror.
+ *
+ * @level world
  * @module
  */
 

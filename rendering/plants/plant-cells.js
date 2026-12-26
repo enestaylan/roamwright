@@ -2,6 +2,8 @@
  * Planted things meshed into cells for a level of detail: bins of trees by kind, boulders sharing one rock, and cells of ground cover
  * by form. Each cell is an instanced mesh with, where the model has one, a far twin drawing the same copies, which a cell level of
  * detail shows in its place (`createCellLod`).
+ *
+ * @level place
  * @module
  */
 

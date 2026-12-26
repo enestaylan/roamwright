@@ -1,6 +1,8 @@
 /**
  * The joints of a falling body (motion/people/body-fall.js), whose points and bones are in body-segments.js: what holds them together, how
  * they stop at the end of their bend, and the muscles that pull on them, whose strengths are estimates. No Three.js here.
+ *
+ * @level part
  * @module
  */
 import { clamp, sstep } from '../../math/numbers/scalar.js';

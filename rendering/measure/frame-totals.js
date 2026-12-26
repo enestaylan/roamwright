@@ -1,5 +1,7 @@
 /**
  * Running counts of what recorded frames hand the card and the page. These helpers allocate only when a phase starts or ends.
+ *
+ * @level page
  * @module
  */
 

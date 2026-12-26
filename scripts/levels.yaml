@@ -1,11 +1,7 @@
 # What is from before the check of the levels (roamwright's scripts/levels.mjs), each to be mended: `upward` is from a level above,
 # `inside` a module of the engine that a world takes though its folder's face does not name it and it says no @need, `past` one that another
 # folder takes so, `relayed` a name a module gives on that another makes. Never added to: `--lower` takes out what is gone.
-upward:
-  - rendering/world/world-films.js > runtime/pages/page-theme.js
-  - rendering/world/world.js > rendering/world/world-page.js
-  - rendering/world/world.js > runtime/loading/loading-page.js
-  - rendering/world/world.js > runtime/loading/title-page.js
+upward: []
 inside:
   - geometry/animals/canine-ears.js
   - geometry/maps/map-works.js

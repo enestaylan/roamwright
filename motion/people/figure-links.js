@@ -22,6 +22,8 @@
  * spar; the hands close one above the other on it while the body keeps its pose.
  * They are kept once a frame right after each actor's pose is solved, with no allocation in the frame. Lengths are metres
  * unless named figure units; angles radians.
+ *
+ * @level part
  * @module
  */
 import * as THREE from 'three';

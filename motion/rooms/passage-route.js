@@ -1,4 +1,9 @@
-/** Contacts and routes over cuts made with buildPassage. @module */
+/**
+ * Contacts and routes over cuts made with buildPassage.
+ *
+ * @level place
+ * @module
+ */
 import { orientFrames, passagePoint } from '../../geometry/towns/passage-path.js';
 import { clamp, sstep } from '../../math/numbers/scalar.js';
 import { createTriangleHeightField } from '../solids/triangle-height-field.js';

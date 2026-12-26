@@ -1,5 +1,7 @@
 /**
  * The plates of a helmet that lie before a face, beaten to the round of the head they guard: over the cheeks, and down the nose.
+ *
+ * @level part
  * @module
  */
 import { HEAD } from '../bodies/figure-bones.js';

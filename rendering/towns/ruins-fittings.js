@@ -1,6 +1,8 @@
 /**
  * Architectural fittings and light/water decals for ruins and courtyards: additive radial ground
  * light pools, dark still water basins, small flames and iron wall lanterns.
+ *
+ * @level whole
  * @module
  */
 

@@ -2,6 +2,8 @@
  * The walls of a building laid out as a cell plan (room-cells.js): each cell walled round from its lowest floor to its highest
  * ceiling, open wherever another cell touches it, holed by the doors set between cells that stand a partition apart, and with
  * a lintel over every open joint where one cell's ceiling stands higher than its neighbour's.
+ *
+ * @level place
  * @module
  */
 import { C } from '../builder/primitives.js';

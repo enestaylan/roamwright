@@ -1,6 +1,8 @@
 /**
  * A wing of skin moved as one thing: how far it is shut, and how far it has swung about the line of the body. Whoever flies says those two; here they
  * become the turns of its bones.
+ *
+ * @level part
  * @module
  */
 import { lerp } from '../../math/numbers/scalar.js';

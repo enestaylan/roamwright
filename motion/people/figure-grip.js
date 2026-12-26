@@ -4,6 +4,8 @@
  * the figure's skeleton, hung from the hand's; a grip is the record of one hand's, which turns them only while the hand is
  * closing or opening: a hand at rest costs a comparison a frame, and a figure whose fingers do not bend has none.
  * Lengths are figure units (a figure of full size stands 1.8 m), times seconds.
+ *
+ * @level part
  * @module
  */
 import * as THREE from 'three';

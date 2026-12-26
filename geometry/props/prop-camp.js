@@ -2,6 +2,8 @@
  * The furniture of an army's camp or a siege line besides its tents: fodder stacks, a weapon rack, a cookfire, a well and a trough, a
  * woodpile, a watch brazier and a raven. Each is built into a house kit's builders round the kit frame's origin, its front to +z.
  * Worker-safe.
+ *
+ * @level place
  * @module
  */
 

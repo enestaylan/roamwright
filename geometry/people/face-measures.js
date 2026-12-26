@@ -4,6 +4,8 @@
  * for, by the one trait (head-traits.js) that each is worked by.
  *
  * Millimetres, and degrees for the slant of the eyes.
+ *
+ * @level part
  * @module
  */
 import { clamp } from '../../math/numbers/scalar.js';

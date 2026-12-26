@@ -6,6 +6,8 @@
  * standards, drying nets, carved stone loads and palms (`harbourLanding`), fortified naval fleet dockyards with moored
  * warships, gangways, spare-spar ricks, outer anchorage and dividing yard wall (`navalYard`), plus curving breakwater
  * moles and beacon lighthouses (`seawall`, `mole`, `moleLight` via `createSeawall`). Worker-safe.
+ *
+ * @level place
  * @module
  */
 

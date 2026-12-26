@@ -1,5 +1,7 @@
 /**
  * The bark of a tree in the shader that draws plants: which kind it is, its colour and its relief.
+ *
+ * @level matter
  * @module
  */
 

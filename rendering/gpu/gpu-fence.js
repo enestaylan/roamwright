@@ -1,6 +1,8 @@
 /**
  * Non-blocking WebGL2 GPU command fence tracker: lets paced uploaders detect when the GPU
  * is still draining a prior shader compile or heavy buffer upload without stalling the CPU.
+ *
+ * @level matter
  * @module
  */
 

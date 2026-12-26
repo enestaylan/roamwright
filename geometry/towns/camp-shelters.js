@@ -3,6 +3,8 @@
  * an old footing, a bay of a market's street-long awning, an awning of reeds before a door, and the runs a ruin's wall and a kraal's
  * fence are made of. Each is built into a house kit's builders round the kit frame's origin, its front to +z, and takes its measures
  * and its colours from its own random stream, so copies of a look are alike and looks differ. Worker-safe.
+ *
+ * @level place
  * @module
  */
 import { dim } from '../../math/numbers/color.js';

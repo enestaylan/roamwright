@@ -2,6 +2,8 @@
  * Flowers and weeds as whole plants: a rosette at the root, stalks that carry their leaves in the order of their kind, buds, open
  * heads and spent ones. A kind is a row of numbers (`geometry/plants/herb-kinds.js`), so a world adds its own; `createDrifts` says where each grows, in
  * stands some tens of paces across. Drawn by `rendering/plants/plant-material.js`. Worker-safe.
+ *
+ * @level whole
  * @module
  */
 import { createNoise } from '../../math/numbers/noise.js';

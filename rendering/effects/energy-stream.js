@@ -1,5 +1,7 @@
 /**
  * Ribbons of light that run through the air from one place to another: a spell, a beam, a charge.
+ *
+ * @level part
  * @module
  */
 

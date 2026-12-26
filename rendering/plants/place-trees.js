@@ -1,6 +1,8 @@
 /**
  * The trees of a place made from map data (`openMapPlace`), each drawn by how far off it stands: whole near by, in a lighter form
  * farther out, and beyond as a picture of itself. Tens of thousands over a district are a handful of draws.
+ *
+ * @level place
  * @module
  */
 

@@ -2,6 +2,8 @@
  * Floating 3D world-space place-name sprites with staggered canvas creation and next-frame GPU
  * texture upload (preventing first-frame hitches), priority + distance sorting with zero per-frame
  * allocations, HUD-margin and other-label avoidance, terrain/skyline occlusion, and smooth opacity fading.
+ *
+ * @level page
  * @module
  */
 import * as THREE from 'three';

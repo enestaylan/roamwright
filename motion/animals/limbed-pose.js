@@ -2,6 +2,8 @@
  * How a limbed beast (geometry/animals/limbed-body.js) carries itself. Its feet stay where they are set down (limbed-gait.js) and every limb is solved to its foot
  * (limb-chain.js), so the trunk is free above them: it sways and flexes with its pace, sinks to stalk, rears to strike with one hand and then the other,
  * seizes and holds, clings to a wall, goes over on its side and gets up. No Three.js: only the bones' own turns and the hips' place are written.
+ *
+ * @level part
  * @module
  */
 import { clamp, lerp, sstep, stepTowards, TAU } from '../../math/numbers/scalar.js';

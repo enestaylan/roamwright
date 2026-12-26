@@ -4,6 +4,8 @@
  * lies to her nets a while; a rowed boat surges at each stroke. She rides the waves the water draws under her (water-ride.js),
  * and under way heels to the wind;
  * near she is shown in full, far as a light hull, and beyond that not at all.
+ *
+ * @level place
  * @module
  */
 import { along, course, nearestOn } from '../../math/plane/ways.js';

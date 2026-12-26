@@ -1,5 +1,7 @@
 /**
  * Where a stream comes out of the ground and how the earth round it is soaked.
+ *
+ * @level part
  * @module
  */
 

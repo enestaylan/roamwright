@@ -6,6 +6,8 @@
  *
  * A part is a visible child of `root` that holds something drawn; a child that holds many meshes under several children is
  * measured child by child, and parts of one name are hidden and measured together.
+ *
+ * @level page
  * @module
  */
 

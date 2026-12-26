@@ -9,6 +9,8 @@
  * eyes to its middle when it is tall.
  *
  * Worker-safe: imports nothing of Three.js or the DOM.
+ *
+ * @level world
  * @module
  */
 

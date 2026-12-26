@@ -2,6 +2,8 @@
  * Daily watering treks for grazing herds and their herders: assigns a shore offset and departure lead
  * time per member, advances each member toward water and back smoothly on the daily clock, and
  * locates the nearest river or lake edge within walking reach.
+ *
+ * @level place
  * @module
  */
 

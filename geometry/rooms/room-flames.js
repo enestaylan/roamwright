@@ -3,6 +3,8 @@
  * geometry/props/light-kinds.js), a bare flame, and light with nothing to see. Each flame is drawn as a small glow in the room's `flame`
  * builder, is an emitter of the room's baked light (`R.lamps`), and is handed to the world as a light site (`addSite`, in the shape
  * `createFlameSources` reads), so the world can give the nearest of them a real light.
+ *
+ * @level place
  * @module
  */
 import { dim } from '../../math/numbers/color.js';

@@ -9,6 +9,8 @@
  * or heroic figure 7 to 7.25), broader `shoulders` and `slope`, a deeper chest (`depth`) and a narrower `waist`.
  *
  * The lengths of arms and legs are not among them: every step, grip and seat is solved on one skeleton (geometry/bodies/figure-bones.js).
+ *
+ * @level part
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';

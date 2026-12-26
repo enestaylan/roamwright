@@ -2,6 +2,8 @@
  * A shape looming in a storm (`createStormSilhouetteMaterial`): the shape drawn as darker dust where it stands, torn by the dust
  * blowing across it, its grazing edges and its feet lost in the air. Any geometry takes it: the world supplies the shape and
  * drives `show` (how much of it is there), `time` and the `light` the dust holds.
+ *
+ * @level part
  * @module
  */
 

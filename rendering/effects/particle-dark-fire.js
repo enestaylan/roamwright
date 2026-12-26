@@ -1,6 +1,8 @@
 /**
  * A fire that burns black, for the particle system: tongues and threads of darkness round a body, which give no light and darken
  * what stands behind them. `createParticleBursts` hands it out as its `darkFire` kind.
+ *
+ * @level part
  * @module
  */
 

@@ -2,6 +2,8 @@
  * The mesh laid once over the sculpted head (head-form.js): points in rings along the lids, the fold over them, the edge of the
  * lips, the line where they meet and the rims of the nostrils, and between the rings as many as the form needs, joined into one
  * surface from the crown to the root of the neck. It is open at the eyes, the mouth and the nostrils, whose edges turn inward.
+ *
+ * @level part
  * @module
  */
 import { delaunay } from '../../math/plane/delaunay.js';

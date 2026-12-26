@@ -6,6 +6,8 @@
  * A routine (crowd-routine.js) places a walker by the clock alone and knows nobody else. This lays a small sidestep and a turn of
  * the head over it, for the people near the eye only. Each looks at where the others stood on the last step, so the order they are
  * moved in does not matter, and nothing is allocated as it runs.
+ *
+ * @level place
  * @module
  */
 import { sineHash } from '../../math/numbers/random.js';

@@ -1,6 +1,8 @@
 /**
  * Long work written as a generator that yields every fraction of a millisecond, so that the same code runs at once where nothing waits for it
  * (a worker) and a few milliseconds a frame where a page is drawing (a browser with no workers to give).
+ *
+ * @level matter
  * @module
  */
 import { nextFrame } from './frame-yield.js';

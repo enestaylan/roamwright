@@ -1,6 +1,8 @@
 /**
  * The light over a town's streets by night, laid as a map on its ground that all its materials read (`cityUniforms`, city-material.js):
  * the pools of the street lamps, and what falls out of shop windows and from signs.
+ *
+ * @level place
  * @module
  */
 

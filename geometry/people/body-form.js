@@ -7,6 +7,8 @@
  *
  * Metres, for a person 1.8 m tall: x to the side, y up from the soles, z forward. Only the side x > 0 is given. The joints are
  * where every figure's are (geometry/bodies/figure-bones.js).
+ *
+ * @level part
  * @module
  */
 import { createCreatureField } from '../bodies/creature-field.js';

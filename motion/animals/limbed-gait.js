@@ -2,6 +2,8 @@
  * The feet of a beast of any number of limbs. A foot that is down stays at its own place in the world until its turn comes; then it swings to where the body
  * will want it. How long a stride is and how much of it a foot is down follow the pace by the size of the animal, as they do in every beast that runs
  * (Alexander's rule of the Froude number), so that a heavy one steps slowly and a fast one is off the ground between bounds.
+ *
+ * @level part
  * @module
  */
 import { clamp, lerp, sstep, TAU } from '../../math/numbers/scalar.js';

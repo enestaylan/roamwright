@@ -3,6 +3,8 @@
  * (figure-hair-patch.js), locks that lie on it along the lie of the cut (hair-locks.js), and what hangs or is gathered behind
  * (figure-hair-hangs.js), all one patch of hair whose strands the material draws (figure-hair-patch.js). A far head's is one layer as full
  * as all of that (figure-hair-far.js).
+ *
+ * @level part
  * @module
  */
 import * as THREE from 'three';

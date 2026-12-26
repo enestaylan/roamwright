@@ -1,6 +1,8 @@
 /**
  * How far it is round the trunk of each sex at every height, and round an arm all the way down it: what a cut that falls straight is
  * measured by, for a body goes in at the waist and an arm at the elbow, and such cloth does not.
+ *
+ * @level part
  * @module
  */
 import { armShare, downArm } from './body-build.js';

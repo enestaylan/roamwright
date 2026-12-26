@@ -531,6 +531,20 @@ tower.distance(10, 5, 0); // four metres off
 
 **Gives back:** The solid, for `createSolidField`.
 
+## How far any point lies from the shore
+
+`createShoreGrid` of `geometry/ground/shore-grid.js`. Measure signed distance to a land outline directly or bake distances for repeated shoreline queries.
+
+```js
+import { createShoreGrid } from 'roamwright/geometry/ground/shore-grid.js';
+
+const shore = createShoreGrid();
+shore.layOutShore(-8, -8, 1, 17);
+shore.bakeShore([[[-4, -4], [4, -4], [4, 4], [-4, 4]]]);
+const inland = shore.shoreDistance(0, 0); // 4 metres
+const offshore = shore.shoreDistance(6, 0); // -2 metres
+```
+
 ## How finely somebody is drawn at a distance, as a crowd does it
 
 `crowdLevel` of `rendering/people/crowd-levels.js`. The levels a crowd draws its people at: the handover distances between the near, medium and light rigged forms and the shared walker beyond, widened by a zoomed camera's magnification (capped for the nearer forms).
@@ -642,6 +656,19 @@ const { buildBody } = createFigureBuilder(),
 const both = appended(rider, child); // one mesh, whose last points are the child's
 const onHead = shareOn(both, 0, new Set([HEAD])); // 0 to 1: how much of its first point goes with the head
 ```
+
+## One wind for the trees, the sails and the smoke
+
+`createWind` of `motion/weather/wind.js`. Share the same horizontal wind between simulation code and shader effects.
+
+```js
+import { createWind } from 'roamwright/motion/weather/wind.js';
+
+const { wind, uniforms, update } = createWind({ speed: 1.5, direction: 0.4 });
+update(seconds, 0); // once a frame; `uniforms` go into any material that sways
+```
+
+**Gives back:** `wind` holds a unit direction (x, z), speed and gust. In the shader, `uWind.xy` is X/Z velocity, `uWind.z` is gust, `uWindAxis` is the fixed prevailing direction, and `uWindDrift` is accumulated displacement in metres. **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [from-map-meadow.js](../../examples/from-map-meadow.js).
 
 ## Open country in one mesh: turf, bare ground and rock, near by and from the air
 

@@ -3,6 +3,8 @@
  * base folder, consumes `?r=<path>` fallback redirects, parses slugged route segments, defers deep
  * link arrival behind a settle window, keeps `history` and `document.title` synchronized with the
  * active view, and handles browser Back/Forward navigation. Worker-safe: host objects enter via parameters.
+ *
+ * @level world
  * @module
  */
 

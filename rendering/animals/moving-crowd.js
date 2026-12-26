@@ -3,6 +3,8 @@
  * from a light one, the farthest from a speck, each kind one draw. Every frame the caller begins, puts down each animal that is to be seen, and ends.
  *
  * The meshes stand by the eye and each animal is put down from there (rendering/batches/eye-origin.js).
+ *
+ * @level whole
  * @module
  */
 

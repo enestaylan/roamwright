@@ -5,6 +5,8 @@
  * hedges, shade trees along the walls, benches, water planes, and colliders. A kept plot may ask for a raised garden (its beds
  * on stone terraces stepped up from the walks, the pavilion on a podium at the top terrace with a stair down to the walks)
  * and a dry one (withered hedges and shrubs, no flowers, the rills and pool silted and empty, bare trees). Worker-safe.
+ *
+ * @level place
  * @module
  */
 

@@ -1,6 +1,8 @@
 /**
  * What stands on a courtyard house's roof: a wind tower, a ribbed dome on its drum (or a built one, in a look of its town's), a room
  * set back from the front, an open sleeping gallery, and the terrace's awning, washing, jars and pigeon cote. Worker-safe.
+ *
+ * @level part
  * @module
  */
 

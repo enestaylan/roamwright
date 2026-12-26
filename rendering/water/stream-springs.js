@@ -1,5 +1,7 @@
 /**
  * Where a stream comes out of the ground: the water and the wet earth round it.
+ *
+ * @level place
  * @module
  */
 

@@ -1,6 +1,8 @@
 /**
  * A vessel's round timbers aloft: her masts, bound with rope where they are built of several trees, and her yards. Used by the rig
  * (ship-rig.js, ship-lateen.js). Bow to -z, metres.
+ *
+ * @level part
  * @module
  */
 import { dim } from '../../math/numbers/color.js';

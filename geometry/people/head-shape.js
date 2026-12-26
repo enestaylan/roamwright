@@ -1,5 +1,7 @@
 /**
  * The face of a figure drawn from its features: brow, eyes, nose, lips, jaw, ears' roots, and the marks of age and scars.
+ *
+ * @level part
  * @module
  */
 

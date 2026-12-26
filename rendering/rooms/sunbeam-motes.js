@@ -3,6 +3,8 @@
  * Each mote tests its ray along `+uSunDir` against window openings and interior box occluders so
  * motes illuminate strictly inside real sunbeams, shaded with Henyey-Greenstein forward scatter,
  * per-flake tumbling wink, an energy-conserving sub-pixel size floor, and actor wake swirl.
+ *
+ * @level part
  * @module
  */
 

@@ -3,6 +3,8 @@
  * terrain, weaving laterally, climbing over one another in the thick of the tide, optionally trailing and milling behind a
  * moving lead, and bucketing each creature into its distance level of detail and stride moment.
  * Worker-safe arithmetic only (no Three.js dependency) and zero per-frame allocations.
+ *
+ * @level place
  * @module
  */
 

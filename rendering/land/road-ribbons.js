@@ -1,5 +1,7 @@
 /**
  * Earth roads and foot trails as strips laid over the ground.
+ *
+ * @level place
  * @module
  */
 

@@ -2,6 +2,8 @@
  * Where a person's whole figure stands and how it leans, and the cloak that hangs from its shoulders: an upright figure on the
  * ground at its place (banking gently into fast turns), a falling body buckling through its knees before meeting the slope
  * under it, a creature as its own motion has it. Lengths are figure units unless named metres; angles radians.
+ *
+ * @level part
  * @module
  */
 import * as THREE from 'three';

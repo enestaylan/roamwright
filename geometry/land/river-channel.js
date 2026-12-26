@@ -1,6 +1,8 @@
 /**
  * A river laid out for its land's ground: the smooth line its channel is cut along, its water's level at every share of it, and
  * how far beside it the land is shaped ({@link geometry/land/land-waters!createLandWaters createLandWaters} cuts it).
+ *
+ * @level part
  * @module
  */
 

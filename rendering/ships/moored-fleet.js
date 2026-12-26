@@ -3,6 +3,8 @@
  * as her light hull, all in a few draw calls. Each rides the water at her berth, lifting, rolling and snubbing at her lines, each
  * in her own time. A fishing boat puts out to her ground offshore and lies there at anchor through her hours, home after: she
  * goes, and comes back, while neither her berth nor her ground is in sight, or when the clock is turned. A vessel given a course sails it.
+ *
+ * @level place
  * @module
  */
 import * as THREE from 'three';

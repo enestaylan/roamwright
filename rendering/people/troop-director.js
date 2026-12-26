@@ -2,6 +2,8 @@
  * Troop director rendering binding: raises scene hosts into instanced crowd batches, mounts,
  * herds, wagons, carried standards, and ballistic volley shafts, stepping formations and effects
  * each frame with zero per-frame allocations.
+ *
+ * @level place
  * @module
  */
 

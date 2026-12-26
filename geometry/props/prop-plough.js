@@ -1,4 +1,9 @@
-/** A beam plough with a forged share and optional draft yoke. @module */
+/**
+ * A beam plough with a forged share and optional draft yoke.
+ *
+ * @level part
+ * @module
+ */
 import * as THREE from 'three';
 import { box, C, stick, TRS } from '../builder/primitives.js';
 

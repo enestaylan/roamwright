@@ -2,6 +2,8 @@
  * The leaves of a grown tree: a spray on every twig that carries leaves, lit by what really hangs over it, so a crown has lobes, gaps
  * and inner shade where its limbs left them. The far crown is the near one's twigs gathered by place, so both have one outline.
  * Worker-safe: plain arithmetic.
+ *
+ * @level part
  * @module
  */
 

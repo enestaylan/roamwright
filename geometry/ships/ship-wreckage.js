@@ -1,6 +1,8 @@
 /**
  * What a broken ship leaves on a shore: beams, planks and ribs, each worn, a little sprung and splintered where it gave way. Plain
  * arrays, for workers and the page alike.
+ *
+ * @level part
  * @module
  */
 import { createHash } from '../../math/numbers/random.js';

@@ -1,6 +1,8 @@
 /**
  * The dust, the spray and the sound of a thing that breaks (breaking-thing.js): each blow raises them as hard as it strikes and as much as what
  * struck is big, the whole pieces more than their stones, and stones that strike together raise one cloud between them.
+ *
+ * @level whole
  * @module
  */
 import * as THREE from 'three';

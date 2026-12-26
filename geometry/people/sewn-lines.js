@@ -7,6 +7,8 @@
  * its place across (from the middle before, and going on round the back), and its height, or on a sleeve its way down the arm.
  * `aCut` holds four bytes: what is sewn (`SEWN`, added up), which part of the garment it is (`PART`), the width of a rib or a hem in
  * millimetres, and the lowest place of what is fastened before, in centimetres.
+ *
+ * @level part
  * @module
  */
 import { armShare, downArm } from './body-build.js';

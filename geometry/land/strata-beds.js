@@ -1,5 +1,7 @@
 /**
  * The layers of a rock: how thick each is, how hard and of what colour.
+ *
+ * @level matter
  * @module
  */
 

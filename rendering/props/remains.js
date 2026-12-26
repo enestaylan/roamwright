@@ -2,6 +2,8 @@
  * Draws remains gathered by `createRemains` (`geometry/props/remains.js`): one `THREE.InstancedMesh` to a shape, each piece an
  * instance with its own colour, so a field or a trench of thousands of bones is a few draw calls and a few kilobytes of
  * instances instead of a merged mesh of every vertex.
+ *
+ * @level place
  * @module
  */
 

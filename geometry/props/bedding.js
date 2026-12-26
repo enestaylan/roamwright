@@ -1,5 +1,7 @@
 /**
  * What lies on a bed: the mattress, a cover, pillows and a canopy.
+ *
+ * @level part
  * @module
  */
 

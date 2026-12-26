@@ -1,6 +1,8 @@
 /**
  * The nostrils of a great beast (limbed-body.js, saurian-body.js): each a rim of thick bare skin that stands off the muzzle, highest over the wing of the
  * nose, and rolls in to a wet passage no light comes out of. They are drawn on the skin and not cut in it: the net of a face is broader than their edge.
+ *
+ * @level part
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';

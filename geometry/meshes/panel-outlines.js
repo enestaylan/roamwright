@@ -1,5 +1,7 @@
 /**
  * Outlines to cut panels by, as distances: metres from a place to the outline, below 0 inside. Worker-safe.
+ *
+ * @level matter
  * @module
  */
 

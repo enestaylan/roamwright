@@ -1,6 +1,8 @@
 /**
  * What the bearings of the four-legged kinds share (animal-canine-bearing.js, beast-bearing.js): a foot taken off the ground to a place of its own, and
  * the turn of a head towards what holds the animal's attention.
+ *
+ * @level part
  * @module
  */
 import { clamp, TAU } from '../../math/numbers/scalar.js';

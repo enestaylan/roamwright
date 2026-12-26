@@ -2,6 +2,8 @@
  * Monomorphic record for a person or beast belonging to an instanced crowd. Every crowd builder
  * initializes its members through `CrowdFigure` so hot per-frame loops read and write fields
  * in place with a single V8 hidden class and zero allocation.
+ *
+ * @level place
  * @module
  */
 

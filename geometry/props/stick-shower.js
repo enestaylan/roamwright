@@ -1,6 +1,8 @@
 /**
  * A sheet of short sticks with knobs at their ends, thrown every way through the air: bones, splinters, spent arrows, a storm's
  * litter. One sheet is one geometry, to be drawn many times over, staggered, as it falls.
+ *
+ * @level part
  * @module
  */
 

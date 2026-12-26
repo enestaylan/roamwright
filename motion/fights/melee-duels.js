@@ -1,6 +1,8 @@
 /**
  * Running melee duels: schedules brisk flurries of exchanges between two fighters while keeping
  * them circling, measuring weapon distance, and pressing/yielding ground without stepping into obstacles.
+ *
+ * @level part
  * @module
  */
 

@@ -1,6 +1,8 @@
 /**
  * Shares a few real lights among all the flames and lamps of a scene: the graphics card pays for each light on every pixel, so only
  * those that matter most to the eye get one.
+ *
+ * @level world
  * @module
  */
 

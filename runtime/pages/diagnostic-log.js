@@ -1,6 +1,8 @@
 /**
  * A log a visitor can send in: what went wrong and when, kept in the browser between visits and never longer than a set number of
  * lines.
+ *
+ * @level page
  * @module
  */
 

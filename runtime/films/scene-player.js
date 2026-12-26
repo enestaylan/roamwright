@@ -9,6 +9,8 @@
  * a few held frames let what follows the camera (the ground's detail, the shadows, the sky's occlusion) catch up behind the
  * curtain before it lifts, so no half-built state shows. While paused nothing moves: the loop draws the held picture and steps
  * nothing (several motions divide by their step).
+ *
+ * @level world
  * @module
  */
 import { createNextTask } from '../frames/next-task.js';

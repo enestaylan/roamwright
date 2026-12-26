@@ -2,6 +2,8 @@
  * Periodic HUD bounding-box tracker so world-space labels, nameplates, and waypoints avoid
  * overlapping interface chrome without forcing browser layout every frame.
  * Worker-safe: DOM lookups and rectangle readers enter via parameters.
+ *
+ * @level page
  * @module
  */
 

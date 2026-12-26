@@ -1,5 +1,7 @@
 /**
  * Cliffs of bedded rock over a whole land, tile by tile, finer near the eye.
+ *
+ * @level place
  * @module
  */
 

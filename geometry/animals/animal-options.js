@@ -1,6 +1,8 @@
 /**
  * What a world may change in the kit's animals: their noise, their coats and what stands for a breed that is not known. Its own breeds are kinds of
  * creature (`defineKind('creature', …)`).
+ *
+ * @level part
  * @module
  */
 

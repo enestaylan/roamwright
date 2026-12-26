@@ -2,6 +2,8 @@
  * Small plants standing about the walker: grass and what grows in it, or a field's crop. The ground is a grid of cells, ring
  * within ring (`SWARD_RINGS`), in each of which the caller's `place` stands a plant or none. The cells are filled and culled a
  * tile at a time, so that what is behind the eye costs nothing, and all the tiles of a patch are one draw (`plant-batch.js`).
+ *
+ * @level place
  * @module
  */
 import { SCATTER_TILES, createScatterTiles } from '../../geometry/land/scatter-tiles.js';

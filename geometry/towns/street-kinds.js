@@ -1,6 +1,8 @@
 /**
  * The kinds of street a town of today has, as rows of numbers, and how a line of a street plan is read with them. A world adds rows
  * of its own or changes one for a single street.
+ *
+ * @level place
  * @module
  */
 

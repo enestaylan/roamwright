@@ -1,6 +1,8 @@
 /**
  * The join of a head's neck and the body it stands on: the foot of the neck is moved onto the body's form and lit and lined as the
  * body is, so that the two skins are one.
+ *
+ * @level part
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';

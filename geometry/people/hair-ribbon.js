@@ -1,6 +1,8 @@
 /**
  * One lock of hair, as plain numbers: its path from the root as it is combed, falls and lies on what it meets, and the narrow
  * ribbon drawn along it, across which the material (rendering/materials/person-strands.js) draws the single hairs.
+ *
+ * @level part
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';

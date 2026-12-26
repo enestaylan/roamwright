@@ -1,5 +1,7 @@
 /**
  * A raised water taking the earth forms of earth-forms.js (ramps, banks, ridges) as its level rises and falls.
+ *
+ * @level part
  * @module
  */
 

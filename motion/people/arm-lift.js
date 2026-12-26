@@ -1,5 +1,7 @@
 /**
  * How what is added to an arm to bring it over an edge, or to hold it before one, comes and goes: metres and seconds.
+ *
+ * @level part
  * @module
  */
 import { clamp } from '../../math/numbers/scalar.js';

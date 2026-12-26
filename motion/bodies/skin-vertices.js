@@ -1,4 +1,9 @@
-/** Read a skeletal pose on the CPU for static meshes and baked animation. @module */
+/**
+ * Read a skeletal pose on the CPU for static meshes and baked animation.
+ *
+ * @level matter
+ * @module
+ */
 import { Matrix4 } from 'three';
 import { bindOf, unbindOf } from './skin-about-mesh.js';
 

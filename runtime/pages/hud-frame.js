@@ -2,6 +2,8 @@
  * Generic HUD frame controller: periodic whereabouts readout refresh, auto-expiring toast banner, and 24-hour day-clock formatting. Zero
  * per-frame allocations. The card of who or what was pressed is `runtime/pages/info-card.js`.
  * Worker-safe: DOM elements enter via parameters.
+ *
+ * @level page
  * @module
  */
 

@@ -4,6 +4,8 @@
  * wind-carved rim lips merging into the surrounding ice sheet, dark wet floor, and arched snow bridges
  * spanning narrow reaches with walkable deck records. Emits 3-channel skin tuples `[frost, band, crack]`
  * compatible with `rendering/land/ice-material.js` (or plain linear RGB when `plainColor` is set). Worker-safe.
+ *
+ * @level part
  * @module
  */
 

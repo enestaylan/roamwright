@@ -2,6 +2,8 @@
  * What the eye is shown of a packed wood (`packed-wood.js`): which form each tree is drawn in, by its own distance, one packed
  * instanced mesh to a form. A tree that comes past a distance dissolves from the one form into the other over a moment
  * (`changingOf`), and is wholly in one form at all other times: nobody who stands still sees a tree between two forms.
+ *
+ * @level place
  * @module
  */
 import * as THREE from 'three';

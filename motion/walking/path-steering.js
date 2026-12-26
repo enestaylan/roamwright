@@ -1,6 +1,8 @@
 /**
  * Curved path planning, local personal-space skirting, centripetal turn banking,
  * and longitudinal push-off / braking momentum for characters and mounts.
+ *
+ * @level part
  * @module
  */
 

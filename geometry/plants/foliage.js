@@ -1,5 +1,7 @@
 /**
  * Plants as plain arrays: stems, sprays of leaves and other shapes gathered into one model that is then copied many times.
+ *
+ * @level matter
  * @module
  */
 

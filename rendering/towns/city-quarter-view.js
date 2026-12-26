@@ -2,6 +2,8 @@
  * Shows a quarter of a town of today: the houses near the eye in full, those farther off with less and less of what cannot be seen,
  * the streets under them, all in a handful of draws. Houses are made as they are wanted, one at a time. One form passes into the next
  * pixel by pixel over a stretch of distance, so nobody who moves sees a house change.
+ *
+ * @level place
  * @module
  */
 

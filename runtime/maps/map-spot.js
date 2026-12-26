@@ -1,6 +1,8 @@
 /**
  * Pure map coordinate containment, atlas-to-land lookup, and nearest-place spot descriptions.
  * Worker-safe: imports nothing of Three.js or the DOM.
+ *
+ * @level page
  * @module
  */
 import { TAU } from '../../math/numbers/scalar.js';

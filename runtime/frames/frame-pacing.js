@@ -1,5 +1,7 @@
 /**
  * Notices when a page has been slow for a while, not for one frame, so that it can step its quality down.
+ *
+ * @level world
  * @module
  */
 

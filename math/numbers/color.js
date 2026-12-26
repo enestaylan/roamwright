@@ -1,5 +1,7 @@
 /**
  * Colour sums shared by the workers and the page: screen colours to linear ones, dimming, and the tone curve of the renderer.
+ *
+ * @level matter
  * @module
  */
 

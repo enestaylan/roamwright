@@ -2,6 +2,8 @@
  * The record a map panel keeps, and the rules that move it: which view is open, where each sheet is centred and how far it
  * is zoomed, what is picked, and which layers are shown. Plain data, so a world's tests and tools can read it.
  * Worker-safe: imports neither the DOM nor Three.js.
+ *
+ * @level page
  * @module
  */
 import { clamp } from '../../math/numbers/scalar.js';

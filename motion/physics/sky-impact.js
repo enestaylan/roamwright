@@ -1,4 +1,6 @@
 /** An absolute clock for a luminous descent and the wave it raises.
+ *
+ * @level part
  * @module
  */
 import { clamp, sstep } from '../../math/numbers/scalar.js';

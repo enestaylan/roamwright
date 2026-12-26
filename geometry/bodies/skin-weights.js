@@ -2,6 +2,8 @@
  * What a creature's skin follows: every point of it begins with the parts of the body it lies on, and its shares are then spread over the
  * skin from point to neighbour, so that at a shoulder, a hip or the root of a neck the skin gives over a hand's breadth and nowhere folds
  * at a line.
+ *
+ * @level matter
  * @module
  */
 

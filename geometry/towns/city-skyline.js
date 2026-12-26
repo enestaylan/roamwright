@@ -1,5 +1,7 @@
 /**
  * What stands round a quarter of a town of today: where the quarter ends, and the houses beyond it and over its river. Worker-safe.
+ *
+ * @level place
  * @module
  */
 

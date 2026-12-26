@@ -2,6 +2,8 @@
  * The one material of every small plant (`geometry/plants/plant-parts.js`): grass and corn, flowers, shrubs, reeds. It gives blades and
  * stalks their width (never thinner than about a pixel, however far), tints and dries each part, shades a plant from its foot to
  * its tips, lets the sun through its leaves, bends it in the shared wind and under a foot by how limber it is.
+ *
+ * @level whole
  * @module
  */
 import * as THREE from 'three';

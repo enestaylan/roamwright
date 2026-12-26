@@ -2,6 +2,8 @@
  * The skeleton of a saurian, a great reptile that goes on two legs: a big theropod as it is reconstructed, or a beast of a world's own that stands as one
  * does. A build is a row of plain numbers (saurian-builds.js has one of each stance); its lengths are in hip heights, so that a beast one long to the hip
  * is sculpted, shaded and weighted as every other creature is, feet at y = 0 and nose to +z.
+ *
+ * @level part
  * @module
  */
 import { clamp, lerp } from '../../math/numbers/scalar.js';

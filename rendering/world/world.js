@@ -17,7 +17,7 @@
  * Each part is on from the start. `false` leaves it out; an object changes its options; a function makes another in its stead, from what the
  * engine's own would have been given. Each can be had without the whole, by the call named beside it in {@link WORLD_PARTS}.
  *
- * @level world
+ * @level page
  * @need a whole world from its data, in one call
  * @module
  */

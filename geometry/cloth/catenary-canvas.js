@@ -1,6 +1,8 @@
 /**
  * Procedural catenary-sagged canvas sheets and grounded contact-occlusion helpers for static geometry builders.
  * Pure typed-array math with zero Three.js dependency so Web Workers and Node tests can call it directly.
+ *
+ * @level part
  * @module
  */
 

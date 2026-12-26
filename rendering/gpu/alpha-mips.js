@@ -1,5 +1,7 @@
 /**
  * Coverage-preserving alpha mipmap generation and transparent-border colour dilation for foliage and cutout atlases.
+ *
+ * @level matter
  * @module
  */
 

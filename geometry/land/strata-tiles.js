@@ -1,5 +1,7 @@
 /**
  * Cuts cliffs of layered rock into square tiles at three levels of detail that pass into each other.
+ *
+ * @level place
  * @module
  */
 

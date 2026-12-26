@@ -1,5 +1,7 @@
 /**
  * Keeps a crowd out of the lamp shadows it cannot fall into, which would otherwise draw every figure six times.
+ *
+ * @level place
  * @module
  */
 

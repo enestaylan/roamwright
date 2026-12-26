@@ -1,6 +1,8 @@
 /**
  * Builds a crowd look as pure typed arrays (worker-safe): its far body for skeleton assembly
  * and its three welded instanced figures (near, medium, and light) with their gear attached.
+ *
+ * @level whole
  * @module
  */
 

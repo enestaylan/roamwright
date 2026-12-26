@@ -2,6 +2,8 @@
  * A canine's bearing: what its body does on top of its gait (motion/animals/quadruped.js moves the legs). It crouches before a spring and
  * stretches through it, sits, lies down, lies dead, is thrown on its back; its head goes to what holds its attention; its jaw pants,
  * snarls and bites; its ears, hackles and tail say the rest.
+ *
+ * @level part
  * @module
  */
 

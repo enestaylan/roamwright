@@ -3,6 +3,8 @@
  * slices' width, reach to the front and the back, middle and squareness, and the nose along the face's middle. Each is a smooth curve
  * through measured points, sampled into a table it is read back from. A smooth curve through [at, value] points that never overshoots
  * them.
+ *
+ * @level part
  * @module
  */
 

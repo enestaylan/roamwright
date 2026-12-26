@@ -1,5 +1,7 @@
 /**
  * Absolute-time district fires. The street plan can stay loaded while its meshes come and go.
+ *
+ * @level place
  * @module
  */
 import { clamp, sstep } from '../../math/numbers/scalar.js';

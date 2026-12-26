@@ -1,5 +1,7 @@
 /**
  * Where a garment ends round the neck of whoever wears it, which every collar is sewn to.
+ *
+ * @level part
  * @module
  */
 import { lerp } from '../../math/numbers/scalar.js';

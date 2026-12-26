@@ -1,6 +1,8 @@
 /**
  * The sun's shadow of a town that stands still with people and vehicles moving in it: the shadow of what stands is drawn once and
  * kept, and each frame only what moves is drawn over a copy of it.
+ *
+ * @level world
  * @module
  */
 

@@ -1,6 +1,8 @@
 /**
  * The street as its wet ground mirrors it: the engine's flat mirror (`planar-reflection.js`) laid at the level of the road, for the
  * material of a town of today.
+ *
+ * @level world
  * @module
  */
 

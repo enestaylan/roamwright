@@ -2,6 +2,8 @@
  * Scrolling HUD compass strip with bearing-separated landmark marks, waypoint marker, and
  * centre-aligned active mark caption. Zero per-frame allocations once built.
  * Worker-safe: DOM elements enter via parameters.
+ *
+ * @level page
  * @module
  */
 

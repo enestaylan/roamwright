@@ -1,5 +1,7 @@
 /**
  * Haystacks and the heaps of stone cleared from a field.
+ *
+ * @level place
  * @module
  */
 

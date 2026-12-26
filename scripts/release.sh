@@ -6,7 +6,7 @@
 #   make release-commit BUMP=   # its first half: the version, committed and tagged here, for a world to build on meanwhile
 #   make release-push           # its second: the checks, then GitHub
 # Checks the committer, formats (unless `make check` passed on the tree), lowers the counts of
-# scripts/readable-counts.yaml and scripts/catalogue-counts.yaml to what is left, bumps package.json and package-lock.json, commits "Release v<version>" and
+# scripts/readable-counts.yaml to what is left, bumps package.json and package-lock.json, commits "Release v<version>" and
 # tags it; then runs `make check` (unless it passed on the tree the release was made of) and `make runner-tests`, pushes
 # the branch and the tag together, and creates the GitHub release. When a check fails, the commit and the tag are taken
 # back: nothing is pushed that has not passed. A published tag is never moved, and each part says how long it took. The
@@ -65,7 +65,6 @@ release_commit() {
   }
   kind=$(node scripts/release-kind.mjs --at-least="$bump")
   node scripts/readable.mjs --lower
-  node scripts/catalogue.mjs --lower
   version=$(npm version --no-git-tag-version "$kind" | tr -d v)
   git commit -q -am "Release v$version"
   git tag -a "v$version" -m "Release v$version"

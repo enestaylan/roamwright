@@ -3,6 +3,8 @@
  * or singly ({@link buildBeehiveStore}): parabolic corbelled masonry domes seated on a stepped stone
  * plinth, joined by recessed masonry dividers, with low arched brick doorways, recessed timber doors,
  * and crown vent collars. Worker-safe.
+ *
+ * @level whole
  * @module
  */
 

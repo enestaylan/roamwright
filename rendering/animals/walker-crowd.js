@@ -1,6 +1,8 @@
 /**
  * A crowd of small animals on legs (spiders, beetles, ants, scorpions, lizards) that are only told where they are: each one's steps come
  * of how far it has gone since it was last put down, so its feet hold the ground however it is moved, and it stands when it stops.
+ *
+ * @level place
  * @module
  */
 

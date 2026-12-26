@@ -1,6 +1,8 @@
 /**
  * Zero-allocation world-space bounding-sphere helpers (`userData.mirrorBounds`) for dynamic
  * unculled `InstancedMesh` batches so planar reflection passes can cull them outside the water mask.
+ *
+ * @level matter
  * @module
  */
 

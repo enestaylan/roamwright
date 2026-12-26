@@ -2,6 +2,8 @@
  * Flocks of winged things that are no birds, on wings of skin and seen from afar (dragons, winged lizards; birds are rendering/animals/bird-flock.js's): one instanced
  * mesh a flock, the wings beaten in the vertex shader. Each beats while it climbs or holds its height and glides on held wings as it comes down, and banks into
  * its turn as far as its speed round it asks.
+ *
+ * @level place
  * @module
  */
 

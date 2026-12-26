@@ -4,6 +4,8 @@
  * way the blow went; and nobody is sent into a wall while there is room on another side. Who lies down within a moment of a blow, a wound
  * or a slip, or out of a fighter's stance, goes down by the same fall, and lives.
  * No Three.js; metres, seconds and radians.
+ *
+ * @level part
  * @module
  */
 

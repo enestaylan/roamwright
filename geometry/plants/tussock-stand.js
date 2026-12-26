@@ -2,6 +2,8 @@
  * How bunch grass stands over open land: never one by one at even distances, but in patches with bare ground between, thick in the
  * hollows where water lies longest and thin on the rises, several plants of unlike age and height about an old one, and a few
  * stragglers beyond. Worker-safe.
+ *
+ * @level place
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';

@@ -6,7 +6,7 @@
  * update(seconds, 0); // once a frame; `uniforms` go into any material that sways
  * ```
  *
- * @level part
+ * @level matter
  * @need one wind for the trees, the sails and the smoke
  * @module
  */

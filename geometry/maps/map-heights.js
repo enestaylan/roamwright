@@ -8,6 +8,8 @@
  * themselves it is nothing, so each measured height is kept.
  *
  * Plain arithmetic over arrays, for a page or a worker.
+ *
+ * @level place
  * @module
  */
 

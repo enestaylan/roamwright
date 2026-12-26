@@ -1,5 +1,7 @@
 /**
  * Cliffs of layered rock on a grid of land: where they stand and what shape they have.
+ *
+ * @level place
  * @module
  */
 

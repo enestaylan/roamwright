@@ -1,6 +1,8 @@
 /**
  * Shows a town's traffic (`motion/towns/street-traffic.js`) and the cars that stand in its bays with a fleet of vehicles: each on its axles
  * along its way, in its own paint, its lamps by day and night, a tram as cars one behind another.
+ *
+ * @level place
  * @module
  */
 

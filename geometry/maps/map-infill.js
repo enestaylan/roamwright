@@ -2,6 +2,8 @@
  * Houses where a map has streets and no plans: open map data often knows every lane of a place and half its houses.
  * {@link fillStreets} lays plots along the bare stretches by the rule villages are laid by (`standHousesAlong`), and gives them back as
  * footprints, so that they go to the same building makers as the measured ones.
+ *
+ * @level place
  * @module
  */
 

@@ -6,6 +6,8 @@
  * figure's rig, which banks into turns, dips on push-off and settles on halts, and plants feet across flat ground, stairs, and
  * slopes. Lengths in the stride are figure units (a figure of full size is 1.9 high; multiply by its scale for metres); places
  * and speeds are metres and metres a second.
+ *
+ * @level whole
  * @module
  */
 import { createCastKinds } from '../bodies/cast-kinds.js';

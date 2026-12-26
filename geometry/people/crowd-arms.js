@@ -1,6 +1,8 @@
 /**
  * The arms and packs a crowd's people wear about them, as pieces of gear (crowd-dress.js): what hangs at a belt, lies across a back or is
  * strapped to an arm, each to be known by its outline. Sizes are of a grown figure, metres; the back is behind (-z), the sword's hand at +x.
+ *
+ * @level whole
  * @module
  */
 

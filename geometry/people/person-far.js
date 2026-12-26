@@ -2,6 +2,8 @@
  * A known person's head as it is seen from farther off: the same sculpted head in a coarse net (far-face.js), moved by their own
  * traits and put into the body's one skin. Hair and beard are the skull's own points raised by as much as the hair stands off it,
  * so a head of hair costs no triangles; only what hangs from it does. No more triangles than the plain far head (figure-head.js).
+ *
+ * @level part
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';

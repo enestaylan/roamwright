@@ -2,6 +2,8 @@
  * A wild boar's build as the parts of a field (creature-field.js), in withers heights, hooves at y = 0 and snout to +z: a male of 0.9 m at the withers and
  * 1.5 m from its snout to its rump, a third of that its head, the withers a tenth higher than the croup, the belly at two fifths of its height, the
  * legs short and thin, the snout a disc 8 cm across, the lower tusks showing 8 cm. Where the flesh lies between those is an estimate by eye from photographs.
+ *
+ * @level part
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';

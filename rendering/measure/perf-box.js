@@ -1,5 +1,7 @@
 /**
  * A small box in the corner of the page with the frame rate and what it costs.
+ *
+ * @level page
  * @module
  */
 

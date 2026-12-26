@@ -2,6 +2,8 @@
  * Which square tiles of ground about a moving eye hold small scenery, ring within ring: finer tiles close by, coarser ones
  * beyond. A tile is filled once and stands until the eye has left it, so each can be culled by itself, and walking fills a tile
  * or two at a time. Worker-safe; nothing is allocated by an update in which no tile comes or goes.
+ *
+ * @level matter
  * @module
  */
 

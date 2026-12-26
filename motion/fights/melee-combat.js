@@ -2,6 +2,8 @@
  * Melee combat coordinator: progressive battle wear, zero-allocation clash impulses, and frame
  * stepping for exchanges, duels, bystander reactions and blade trails. The reach it
  * measures a blow by is `melee-reach.js`, and the fight state it reads is `melee-state.js`.
+ *
+ * @level part
  * @module
  */
 

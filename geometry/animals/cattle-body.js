@@ -2,6 +2,8 @@
  * A beast of cattle (a cow, an ox, a sheep, a goat, a bison, a camel: geometry/animals/cattle-breeds.js), its body sculpted as one skin from its build
  * (cattle-anatomy.js) and what is laid on it: its eyes, ears and horns, its long hair, a caravan's load. Arithmetic only, so a pool's workers can
  * build it ahead of need. rendering/animals/animal-cattle-figure.js puts it on its skeleton.
+ *
+ * @level part
  * @module
  */
 

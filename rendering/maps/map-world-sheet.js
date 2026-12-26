@@ -2,6 +2,8 @@
  * The sheet of a whole world: painted ground under it, the lands that can be flown framed on it as one shape, routes, places'
  * marks with something to tap on each, the visitor, and the names, the weightiest first and each lesser kind from its own zoom.
  * What the marks and names are is the world's own: they are given as lists.
+ *
+ * @level page
  * @module
  */
 import { atOnce } from '../../runtime/frames/in-steps.js';

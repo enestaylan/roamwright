@@ -1,5 +1,7 @@
 /**
  * Lets a page of text, a map or a list open at once, while the world behind it waits to be built until something asks for it.
+ *
+ * @level page
  * @module
  */
 

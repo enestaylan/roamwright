@@ -1,5 +1,7 @@
 /**
  * The small, world-neutral surface shared by a built page and Roamwright's headless tools.
+ *
+ * @level page
  * @module
  */
 

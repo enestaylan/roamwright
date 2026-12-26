@@ -1,6 +1,8 @@
 /**
  * The order a running herd keeps on its lines (`planHerdRun`): who comes behind whom, and how fast each may come and how soon halt, so
  * that none ever runs through another. Plain arithmetic, worker-safe.
+ *
+ * @level place
  * @module
  */
 

@@ -2,6 +2,8 @@
  * A settlement's far version: its buildings as instanced unit shapes sharing its materials (walls, more walls for houses built
  * otherwise, and roofs; gable ends in plaster of their walls' colour under roofs drawn as `eaves`), each part able to be hidden on its
  * own while a detailed block stands over it (`createQuarterStream`), and a whole-town mesh for the distance.
+ *
+ * @level place
  * @module
  */
 

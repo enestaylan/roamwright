@@ -1,6 +1,8 @@
 /**
  * Tiles for the surfaces a world is built of, worked out in code: masonry, plaster, roof tiles, rock, planks, foliage, ground, roads,
  * brick and ice.
+ *
+ * @level matter
  * @module
  */
 

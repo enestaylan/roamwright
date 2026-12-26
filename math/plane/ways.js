@@ -1,6 +1,8 @@
 /**
  * Ways something moves along, sampled by distance (roads through their points, smooth closed courses, passages between two
  * places), and the point and heading at so many metres along one. Pure arithmetic in metres on the ground plane, [x, z].
+ *
+ * @level matter
  * @module
  */
 import { lerp } from '../numbers/scalar.js';

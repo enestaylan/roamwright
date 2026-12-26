@@ -5,6 +5,8 @@
  * across it, laid one after another along it, and turned into lit, coloured triangles by {@link layEarthRows}; the rows reach a
  * little under the ground at their edges, so the form rises out of the land with no seam. {@link geometry/land/earth-drowning!drowning | drowning} (earth-drowning.js) is a raised water
  * taking one as its level rises and falls. Pure arithmetic, worker-safe.
+ *
+ * @level part
  * @module
  */
 

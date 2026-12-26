@@ -2,6 +2,8 @@
  * A wild boar's head as a table for `beastSkull` (beast-skull.js): a long wedge a third of the beast, straight from the poll to the snout, narrow at
  * the eyes and broad over the jowls, the eyes small and set close under the brow, the snout a rolled disc a sixth as broad as the head is long, the
  * tusks out between the lips. Places are in lengths of the head; the proportions are read from photographs of living boars.
+ *
+ * @level part
  * @module
  */
 

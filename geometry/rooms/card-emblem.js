@@ -3,6 +3,8 @@
  * Builds ornate bordered card faces, corner pips, title cartouches, and a central sigil purely from layered coloured triangles
  * with zero external textures or Three.js dependencies. The sigil is drawn by a caller's function through the card's own
  * drawing helpers (see {@link CardSigil}); a few plain heraldic sigils come as presets in {@link CARD_SIGILS}.
+ *
+ * @level whole
  * @module
  */
 

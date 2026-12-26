@@ -1,5 +1,7 @@
 /**
  * The unit shapes an animal's small parts are laid with, made once for every beast on the page.
+ *
+ * @level matter
  * @module
  */
 

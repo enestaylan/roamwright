@@ -2,6 +2,8 @@
  * Whether a viewer has come to rest: stood within a small reach of one place for a while. What streams in by distance with a margin
  * kept either way (so that it is not let go and asked for again at an edge) depends on the way the viewer came; once at rest, a stream
  * can drop its margins and hold what is within reach of where the viewer stands, the same on every visit.
+ *
+ * @level matter
  * @module
  */
 

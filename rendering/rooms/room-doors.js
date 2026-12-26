@@ -4,6 +4,8 @@
  * drawn, uploaded or placed for them that the room does not draw anyway. While one stands elsewhere, the meshes it is part of
  * are drawn as what lies before and after it, still, and the leaf on its hinge, all from the same buffers and with the same
  * materials: nothing is made on the card and no shader is compiled.
+ *
+ * @level part
  * @module
  */
 

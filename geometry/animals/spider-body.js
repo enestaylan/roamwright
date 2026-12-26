@@ -2,6 +2,8 @@
  * Spiders that hunt on foot, one body long: the shield over head and chest with its pale stripe and its rays, the abdomen on its narrow
  * waist with a hunter's marks, stout jaws, short feelers, eight eyes as a wolf spider's stand (four small, two great above them, two
  * behind), and hairy ringed legs, the last pair the longest. Leg lengths, 1.5 to 1.9 bodies, are estimated from photographs.
+ *
+ * @level part
  * @module
  */
 

@@ -3,6 +3,8 @@
  *
  * It gives what Three.js's `CatmullRomCurve3.getSpacedPoints` gives for an open centripetal curve, to the last bit, in plain
  * arithmetic that a worker can run: the order of the sums and the points made up past the ends are Three.js's own.
+ *
+ * @level matter
  * @module
  */
 

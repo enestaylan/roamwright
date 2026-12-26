@@ -2,6 +2,8 @@
  * Secondary biomechanical dynamics: multi-axis cloak/wind billow, anticipation and
  * proximal-to-distal follow-through for actions and gestures, living equine head/ear/tail
  * bearing, and knee-first asymmetric collapse mechanics.
+ *
+ * @level matter
  * @module
  */
 

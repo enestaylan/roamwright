@@ -2,6 +2,8 @@
  * A dome of still air (`createCalmDome`): a translucent half sphere over a circle of ground, added to the picture so that it
  * brightens what lies behind it rather than hiding it: a spell's circle of calm, a shield's shell, the glass of a conservatory.
  * Hidden when made; its keeper shows it.
+ *
+ * @level part
  * @module
  */
 

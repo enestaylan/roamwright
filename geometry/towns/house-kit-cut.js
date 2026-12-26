@@ -1,6 +1,8 @@
 /**
  * A filled house kit cut into cells of the ground, so a renderer can cull and batch each cell: a cell's arrays per kind, its bounding
  * sphere, and whether it holds only small parts. Worker-safe.
+ *
+ * @level matter
  * @module
  */
 

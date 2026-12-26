@@ -3,6 +3,8 @@
  * circular market squares with fountains, wells, benches and worn paving stones, covered market lanes with sagging
  * striped awnings and stalls/chests, house-courtyard palms and pools, level and sloped walkable decks, and instanced
  * grove placement matrices. Worker-safe.
+ *
+ * @level place
  * @module
  */
 

@@ -1,5 +1,7 @@
 /**
  * Tiles for woven cloth, worked out in code: the weave itself, the long folds of a hanging garment, and the crumple of worn cloth.
+ *
+ * @level matter
  * @module
  */
 

@@ -1,6 +1,8 @@
 /**
  * Generic fallen-masonry rubble heaps and scree scatters for ruined walls, collapsed buildings and rocky slopes.
  * Pure geometry assembly into a `GB` builder; worker-safe.
+ *
+ * @level part
  * @module
  */
 

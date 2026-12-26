@@ -1,5 +1,7 @@
 /**
  * Finds what stands near a place among thousands of things, without looking at them all.
+ *
+ * @level matter
  * @module
  */
 

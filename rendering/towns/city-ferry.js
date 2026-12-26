@@ -1,5 +1,7 @@
 /**
  * The ferry of a town of today, which crosses its river and back, and the landings she lies at.
+ *
+ * @level place
  * @module
  */
 

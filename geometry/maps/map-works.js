@@ -1,6 +1,8 @@
 /**
  * What stands and lies along the lines of a map besides its houses: the water of its rivers, and its stone quays.
  * A lake's water is `waterShape` (rendering/water/water-shape.js) of its outline.
+ *
+ * @level place
  * @module
  */
 

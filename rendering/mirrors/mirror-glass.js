@@ -4,6 +4,8 @@
  * surface's colour there (boards on the floor, a dado low on the walls, the walls darkening towards a shadowed ceiling), so the
  * room in the glass moves as the eye does. The glass is old silvered glass: a cool cast, its silvering gone dull towards its
  * edges and in a few spots. The room's furniture and people are not in it. One draw, no texture.
+ *
+ * @level part
  * @module
  */
 

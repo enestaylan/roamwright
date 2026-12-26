@@ -1,6 +1,8 @@
 /**
  * A street dug up for repair: a dark hollow ringed by a lip of thrown earth, spoil heaps, the lifted cobbles stacked by the hole,
  * crates, a plank, a shovel, a pick and a barrow. Its centre is the hole; it is built round the origin, as meshes.
+ *
+ * @level place
  * @module
  */
 

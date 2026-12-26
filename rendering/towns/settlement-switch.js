@@ -3,6 +3,8 @@
  * its mesh for the distance beyond its range, with a margin either way so the two do not trade places at the edge, and keeps its far
  * version while its near detail is still being built (`pending`: `createSettlementApproach`). A viewer at rest keeps no margin, so a
  * settlement standing still in view is drawn the same whatever way the viewer came to it.
+ *
+ * @level place
  * @module
  */
 

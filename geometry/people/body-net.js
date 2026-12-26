@@ -1,6 +1,8 @@
 /**
  * The skins of the body's forms (body-form.js) as meshes of even triangles, both sides together, at any spacing: what a person's
  * own body is moved from and what their clothes are cut out of. Each is made once and kept.
+ *
+ * @level part
  * @module
  */
 import { atOnce } from '../../runtime/frames/in-steps.js';

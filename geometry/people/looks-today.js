@@ -1,6 +1,8 @@
 /**
  * How everyday people of a big city of today are dressed, as rows for the crowd (crowd-today.js), and how often each is met: by the city,
  * the season and the quarter. A world adds rows of its own, changes the numbers, or takes a few by name.
+ *
+ * @level part
  * @module
  */
 

@@ -2,6 +2,8 @@
  * Pure cartographic relief generation and terrain-sheet pixel shading: coastline fractalisation,
  * mountain-range peak placement, forest/dune scatter, route midpoints, and hillshaded or parchment
  * terrain-grid colours. Worker-safe: imports nothing of Three.js or the DOM.
+ *
+ * @level page
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';

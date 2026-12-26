@@ -1,6 +1,8 @@
 /**
  * The openings of a house kit's walls: windows (and which lit ones throw light on the street), doors, shop fronts; a barrel by a wall.
  * Worker-safe.
+ *
+ * @level whole
  * @module
  */
 
@@ -12,16 +14,9 @@ import { leafSpray } from './house-kit-doorstep.js';
 import { shopAwning } from '../cloth/hung-cloth.js';
 import { BARREL, buildFrom } from '../props/barrel-kind.js';
 import { kitStain } from './house-kit-marks.js';
-import { DRESS_SALT as SALT } from './window-dress.js';
+import { DRESS_SALT as SALT, litAt } from './window-dress.js';
 
 const GLOW_SILL = 2.6; // a lit window standing no higher than this above the street throws its light on the paving
-// A lit window's lamplight: its warm colour with the green set to one of LIT_STEPS steps (0 <= pick < 1). The glass reads the step
-// back from green over red, which the dimmer pane below the sill keeps, and lights the window when the clock's share of lit
-// windows passes it, so the windows of a street come on one by one at dusk and some go dark late at night.
-// A lamp seen through an open doorway (`door`) takes the steps below a window's, which the glass reads as a doorway: by day it is
-// dark and dull as any doorway, where a window's pane is glass with the sky in it.
-const LIT_STEPS = 11,
-  LIT_G = [0.55, 0.025]; // the first step's green over red, and the step between two
 // An arched window's head: a half-round over the square-headed lights, as wide as the window. A window keeps its square head
 // where less than ARCH_MIN_LIGHT metres of light would stand under the arch's springing.
 const ARCH_MIN_LIGHT = 0.5,
@@ -77,20 +72,6 @@ const PICK_SALT = {
   5: SALT.innerSide,
   9: SALT.litPick,
 };
-
-/**
- * A lit window's lamplight: `warm` with its green set to one of eleven steps, which the window glass's material reads back
- * (green over red) to light the window once the hour's share of lit windows passes it. A doorway's lamp takes the steps
- * below a window's.
- * @param {number[]} warm - The lamplight, linear [r, g, b].
- * @param {number} pick - 0 <= pick < 1: which step.
- * @param {boolean} [door=false] - Whether it is seen through an open doorway.
- * @returns {number[]} The colour to give the glass.
- */
-export function litAt(warm, pick, door = false) {
-  const k = Math.floor(pick * LIT_STEPS) - (door ? LIT_STEPS : 0);
-  return [warm[0], warm[0] * (LIT_G[0] + LIT_G[1] * k), warm[2]];
-}
 
 /**
  * The openings of a house kit, bound to its shapes, frame and palette; each house kit makes its own, with its own list of

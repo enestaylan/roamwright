@@ -2,6 +2,8 @@
  * What a line of sight meets, in numbers: rays and narrow cones against segments, capsules, boxes and triangles. A ray is one
  * record ({@link createSightRay}), written over for the next line, so that asking thousands of them makes nothing; what it
  * meets is answered as the distance to it, or -1. Lengths are metres. Pure: no Three.js, no DOM.
+ *
+ * @level matter
  * @module
  */
 import { clamp } from '../numbers/scalar.js';

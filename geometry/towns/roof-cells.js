@@ -2,6 +2,8 @@
  * A town's outline for an onlooker far off: its roofs and walls reduced to the tallest thing in each square of a coarse grid, each
  * in the nearest of a few colours, and its lit windows moved out onto the face of the block they would be buried in. What comes out
  * is plain numbers, small enough to be packed with a world's data. Worker-safe.
+ *
+ * @level matter
  * @module
  */
 

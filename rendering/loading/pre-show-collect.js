@@ -1,6 +1,7 @@
 /**
  * Pure sizing, texture discovery, and subtree inspection helpers for `pre-show.js`.
  *
+ * @level part
  * @module
  */
 

@@ -1,13 +1,14 @@
 /**
  * What a person carries: things worn on the body, and a tool or a weapon in the hand or put away at the hip, on the belt or across the back.
  * Its row (props/tool-kinds.js) says what it is made of and how it is carried; a world's own rows are told once (runtime/kinds/kinds.js).
+ *
+ * @level whole
  * @module
  */
 import * as THREE from 'three';
 import { HANGS, KIND, garmentTag } from '../bodies/garment-tags.js';
 import { C, TRS, plainUnitShapes } from '../builder/primitives.js';
 import { satchel } from './bag-parts.js';
-import { loft } from './figure-sculpt.js';
 import { heldAt } from '../../motion/people/hand-grasp.js';
 import { BELT, CHEST, HAND_L, HAND_R, ITEM_L, ITEM_R, STOWED } from '../bodies/figure-bones.js';
 import { buildPutAway, inHand } from './carried-tools.js';
@@ -31,8 +32,6 @@ function toolCarried({ item }, kinds) {
 }
 // What hangs from the belt at the right hip, its front turned out from the body.
 const OUTWARD = new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 0, -1), new THREE.Vector3(0, 1, 0), new THREE.Vector3(1, 0, 0));
-/** Turns a loft's rings along y into rings along z. */
-const HORIZ = new THREE.Matrix4().makeRotationX(Math.PI / 2);
 /**
  * Things worn on the body, built before the arms.
  * @param {object} fig The figure being built: its look, its builder and its measures.
@@ -55,54 +54,6 @@ function wornItems(fig) {
     satchel(body, { at: OUTWARD.clone().setPosition(side, BELT_AT, 0), bone: BELT, detail: lod ? 1 : 0, clear: hip - side });
   }
   if (look.item === 'rope') body.add(SHAPES.cyl6, C(0x8a7a5a), TRS(hip - 0.01, 0.8, 0.04, 0.18, 0.08, 0.18));
-}
-/**
- * A part on a bone, in `frame`: add puts a shape in it, rod a tube of rings along z ([z, half thickness, half width, colour]), col a
- * tube of rings along y starting at z.
- * @param {object} body - The figure's GB builder.
- * @param {number} bone - The bone it is skinned to.
- * @param {THREE.Matrix4} frame - Its frame in the body.
- * @returns {{add: Function, rod: Function, col: Function}} The part, each method returning it again.
- */
-function part(body, bone, frame) {
-  const along = frame.clone().multiply(HORIZ),
-    parts = {
-      add(geo, col, m) {
-        body.bone = bone;
-        body.M = frame;
-        body.add(geo, col, m);
-        body.bone = 0;
-        body.M = null;
-        return parts;
-      },
-      rod(rings, seg = 6) {
-        body.M = along;
-        loft(
-          body,
-          0,
-          0,
-          0,
-          rings.map(r => [r[0], r[1], r[2], 0, 0, r[3], bone]),
-          seg,
-        );
-        body.M = null;
-        return parts;
-      },
-      col(z, rings, seg = 4) {
-        body.M = frame;
-        loft(
-          body,
-          0,
-          0,
-          z,
-          rings.map(r => [r[0], r[1], r[2], 0, 0, r[3], bone]),
-          seg,
-        );
-        body.M = null;
-        return parts;
-      },
-    };
-  return parts;
 }
 /**
  * The tool or weapon a person holds, and where it is put away.
@@ -159,4 +110,4 @@ function heldGear(fig) {
   fig.sheaths = { kind: place, ...ends, hands };
 }
 
-export { HORIZ, heldGear, part, toolCarried, wornItems };
+export { heldGear, toolCarried, wornItems };

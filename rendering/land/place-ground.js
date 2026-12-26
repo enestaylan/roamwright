@@ -1,6 +1,8 @@
 /**
  * The ground of a place made from map data (`openMapPlace`), drawn: the sheet in chunks that grow finer towards the eye, the country
  * round it, its waters, and its streets.
+ *
+ * @level place
  * @module
  */
 

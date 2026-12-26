@@ -1,6 +1,8 @@
 /**
  * Lamp light on walls, as geometry: each spot a fan of triangles on a wall's face, brightest at the lamp and none at its edge, in
  * rings that fall off fast and then slowly. Drawn added to what is there (`createLampWashMaterial`). Worker-safe.
+ *
+ * @level matter
  * @module
  */
 

@@ -2,6 +2,8 @@
  * The sheet of a land that can be flown: painted from its baked ground, with its rivers and roads, the footprints of its
  * buildings, what a world built on it, its places, its scene marks gathered where they crowd, the people in it, and the
  * visitor. The mini-map is the same sheet, close in and bare.
+ *
+ * @level page
  * @module
  */
 import { TAU, sstep } from '../../math/numbers/scalar.js';

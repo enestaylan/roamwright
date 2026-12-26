@@ -2,6 +2,8 @@
  * Crowd registration: normalizes crowd member specs into monomorphic `CrowdFigure` instances,
  * assigns seeded tints, caches static ground heights, and appends the group to a world's crowd list,
  * either synchronously (`registerCrowd`) or paced across frames (`registerCrowdPaced`).
+ *
+ * @level place
  * @module
  */
 

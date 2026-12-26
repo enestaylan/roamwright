@@ -1,5 +1,7 @@
 /**
  * Hair gathered into something: a tail, a plait, a knot, the fall down a back.
+ *
+ * @level part
  * @module
  */
 

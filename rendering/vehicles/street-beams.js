@@ -2,6 +2,8 @@
  * The head and tail lamps of what drives through a town, thrown on its streets: each vehicle's cones are drawn from above into a small
  * map round the viewer, which the town's ground and walls read beside that of the street lamps (`city-material.js`). So kerbs,
  * pavements and house fronts are lit as the road is, each in its own colour, and no lamp is added to the scene.
+ *
+ * @level place
  * @module
  */
 

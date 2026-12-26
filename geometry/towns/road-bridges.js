@@ -2,6 +2,8 @@
  * Road-over-river bridge crossing planner: finds where road polylines cross an outflow or named stream, computes each bridge's
  * centre, elevation, orientation, and span frame, and emits walkable deck records so roads can ride cleanly over the decks.
  * Worker-safe arithmetic only (no Three.js dependency).
+ *
+ * @level place
  * @module
  */
 

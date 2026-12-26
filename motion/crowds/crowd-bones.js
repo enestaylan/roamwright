@@ -1,6 +1,8 @@
 /**
  * The bones of a crowd's rig in the world, from the turns a pose gave them: worked out by plain numbers, without a scene, for the rows of the
  * pose texture (crowd-pose.js).
+ *
+ * @level part
  * @module
  */
 import { CROWD_BONES } from '../../geometry/people/crowd-weld.js';

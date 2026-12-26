@@ -1,6 +1,8 @@
 /**
  * The cars of a town of today as rows of numbers: a small hatchback, a saloon, an estate, a tall family car and a taxi. They are of no
  * maker and carry no name. Places are metres behind the front of the vehicle and metres over the road. Worker-safe.
+ *
+ * @level whole
  * @module
  */
 

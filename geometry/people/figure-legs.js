@@ -1,5 +1,7 @@
 /**
  * A person's legs: each one surface lofted from the hip down, bending smoothly at the knee, and the boots.
+ *
+ * @level part
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';
@@ -8,7 +10,7 @@ import { C } from '../builder/primitives.js';
 import { loft } from './figure-sculpt.js';
 import { SMOOTH, creases, falls, folded, pouch, refined } from './cloth-folds.js';
 import { BOOT_HEEL, BOOT_TOE, HIPS, LEG_L, LEG_R, SHIN_L, SHIN_R } from '../bodies/figure-bones.js';
-import { HORIZ } from './figure-gear.js';
+import { HORIZ } from './gear-part.js';
 import { ANKLE, IN, ankleOf, buildFoot } from './figure-feet.js';
 import { along, edged, legGirth } from './figure-limbs.js';
 

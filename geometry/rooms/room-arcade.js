@@ -3,6 +3,8 @@
  * piers over the capitals up to the floor of a gallery behind, and over each arch the gallery's wall with an opening screened
  * by a lattice of turned wood. Built into a room started with `startRoom`, along a line of constant x in its frame (lay a room
  * out turned to have one along x).
+ *
+ * @level part
  * @module
  */
 

@@ -2,6 +2,8 @@
  * Where a visitor is set down so that they face the marker of a scene to be watched near the place they go to: a space's own way
  * in, or a place's, is kept where its marker is already in the middle of the view, and moved round it where it is not
  * (`arriveFacingMarker` in `runtime/visitor/marker-framing.js`).
+ *
+ * @level world
  * @module
  */
 import { arriveFacingMarker } from '../../runtime/visitor/marker-framing.js';

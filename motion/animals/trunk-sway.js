@@ -2,6 +2,8 @@
  * How the trunk of a four-legged body goes over its legs (motion/animals/quadruped.js): the haunch rolls and turns with the hind legs and the chest with
  * the fore ones, each in its own time, so that the back passes a stride on from one to the other; the spine bends into a turn, the forehand first
  * and the quarters after it; belly and hump come a little late, and the neck gives way under the head, which stays quiet over it all.
+ *
+ * @level matter
  * @module
  */
 import { TAU, clamp } from '../../math/numbers/scalar.js';

@@ -2,6 +2,8 @@
  * Everything the clothes of a world's people hang from, and the nets of their heads, sorted into parts a world makes when it is built and a worker fetches when
  * somebody who wears them is first made: the bodies' meshes and all the garments seen far off by the sex they are cut for, and each
  * garment seen near by itself (garment-data.js reads them).
+ *
+ * @level whole
  * @module
  */
 import { netAhead, netName } from './body-net.js';

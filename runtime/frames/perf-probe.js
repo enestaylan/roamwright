@@ -1,6 +1,8 @@
 /**
  * A page that measures itself: what a route is flown over, how a feature is switched off and on by turns, and how the frame times that
  * come of it are summed up in words. `rendering/measure/perf-probe.js` runs it.
+ *
+ * @level world
  * @module
  */
 

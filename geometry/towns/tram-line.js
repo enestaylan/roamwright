@@ -1,6 +1,8 @@
 /**
  * The line of a tram: grooved rails let into the road along the ways it takes, and the wire it draws its current from, hung from
  * cross-wires between posts on the pavements. Worker-safe.
+ *
+ * @level place
  * @module
  */
 

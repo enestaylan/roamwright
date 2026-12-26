@@ -8,6 +8,8 @@
  * Played at the same fixed step, the scene passes through the very states a seek lands on.
  *
  * Pure runtime module: no Three.js, no DOM. The host owns its clock, its update and what "restage" puts back.
+ *
+ * @level world
  * @module
  */
 

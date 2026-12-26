@@ -1,6 +1,8 @@
 /**
  * A saurian's build as the parts of a field (creature-field.js): the trunk from the tip of the tail to the skull in one, and over it the muscles a
  * reptile on two legs is moved by (saurian-flesh.js), then its feet, its hands and its skull.
+ *
+ * @level part
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';

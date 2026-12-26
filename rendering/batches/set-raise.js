@@ -1,6 +1,8 @@
 /**
  * Stands a set up in a world that is being drawn (`runtime/loading/lazy-sets.js` says when): its builder runs over several frames, what it
  * makes is compiled and put on the graphics card a share at a time, and only then shown.
+ *
+ * @level place
  * @module
  */
 import { childrenAddedTo, createBuildVeil } from '../../runtime/loading/lazy-sets.js';

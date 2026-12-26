@@ -1,6 +1,8 @@
 /**
  * Small sheets of a creature's body too fine for its skin's own net, a nostril, the seam of the lips, an ear: rows of corners, each corner
  * [place, normal, colour, tag], given their normals from one another and joined into triangles.
+ *
+ * @level part
  * @module
  */
 

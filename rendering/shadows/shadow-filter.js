@@ -1,5 +1,7 @@
 /**
  * Soft shadow edges without grain: every pixel reads the shadow map in the same pattern.
+ *
+ * @level matter
  * @module
  */
 

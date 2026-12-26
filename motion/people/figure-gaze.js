@@ -5,6 +5,8 @@
  * rhythm of their own. A script can also say what somebody looks at (`a.watch`: the moon, a coin spinning in the air). A head
  * turns as far as a neck allows; what is behind is left to the body (body-attention.js). What happens suddenly (a blow, a fall, a
  * scream, a blast: stage-reactions.js) takes the eyes for a while, of each at their own moment. Angles are radians, distances metres.
+ *
+ * @level part
  * @module
  */
 import { TAU, clamp } from '../../math/numbers/scalar.js';

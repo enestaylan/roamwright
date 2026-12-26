@@ -1,6 +1,8 @@
 /**
  * Arriving in a place behind a dark curtain: everything the first view needs is built and drawn once before the curtain lifts, spread
  * over frames so that none of them holds the page.
+ *
+ * @level world
  * @module
  */
 

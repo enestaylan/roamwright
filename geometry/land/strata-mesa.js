@@ -3,6 +3,8 @@
  * vertical buttresses and clefts along geological joints, stepping back beneath dust-covered ledges; and, for a mesa
  * that the ground does not hold (one raised as a mesh of its own over a plain), its flat cap.
  * Pure geometry builder, worker-safe.
+ *
+ * @level part
  * @module
  */
 

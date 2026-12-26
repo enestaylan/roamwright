@@ -2,6 +2,8 @@
  * The arrays of a living thing's near surface (a head's skin, its eyes, the strands of its hair) as they are filled: each point
  * with a normal fine enough for skin's smooth shine, its colour, the bones it follows, and four numbers its material reads
  * (rendering/materials/person-skin.js, rendering/materials/person-strands.js). Plain numbers, so that a worker can fill them.
+ *
+ * @level matter
  * @module
  */
 /** What a point of the flesh is to its material, by the whole part of its tag; the skin's fraction is how deep its lines lie. */

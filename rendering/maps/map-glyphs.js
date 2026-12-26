@@ -1,6 +1,8 @@
 /**
  * Cartographic 2D canvas glyphs, lettering, compass rose, scale bar, and sheet notes shared by
  * world sheets, land sheets, mini-maps, legends, and gazetteers.
+ *
+ * @level page
  * @module
  */
 import { TAU } from '../../math/numbers/scalar.js';

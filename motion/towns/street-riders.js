@@ -1,6 +1,8 @@
 /**
  * Who rides the bicycles of a street's traffic: a figure of the crowd on each, moved with it. The crowd's poser gives them the `cycle` pose
  * (`crowd-today-poses.js`).
+ *
+ * @level place
  * @module
  */
 

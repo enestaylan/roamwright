@@ -2,6 +2,8 @@
  * Standard-bearer arm hold and world-space pole grip tracking for instanced crowd figures.
  * Sets the right arm around a carried pole over any underlying pose, and records the posed
  * fist position and upright axis in world space each frame so standard meshes align cleanly.
+ *
+ * @level part
  * @module
  */
 

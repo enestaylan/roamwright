@@ -9,6 +9,8 @@
  * An outline may be set down long after its land stands, by a building raised as the visitor nears it. So that its light is not
  * the first drawn with its programs, in the visitor's sight, each space with a doorway draws both lights once, with no area,
  * behind the loading screen it stands behind, and keeps them. A pillar needs none of this: it is raised with its doorway.
+ *
+ * @level place
  * @module
  */
 import { Group } from 'three';

@@ -15,6 +15,7 @@ geometry/land/ground-square.js geometry/land/ground-square-arrays.js GROUND_GRAI
 geometry/land/strata-rocks.js geometry/land/bedded-outcrop.js OUTCROP_SEEDS OUTCROP_SHAPE beddedOutcrop
 geometry/land/strata-rocks.js geometry/land/worn-stone.js SCREE_STONE_FORMS WORN_STONE_FOOT WORN_STONE_FORMS wornStone
 geometry/people/figure-face-grids.js geometry/people/face-grid.js CHANNELS faceAt faceGrid faceSculpt
+geometry/people/figure-gear.js geometry/people/gear-part.js HORIZ part
 geometry/people/figure-hair-hangs.js geometry/people/hair-gathers.js nearFallRings
 geometry/people/figure-hair-patch.js geometry/people/hair-patch.js POINT
 geometry/people/figure-hair-patch.js geometry/people/hair-shell.js roundPole
@@ -35,6 +36,7 @@ geometry/towns/fort-city-walls.js geometry/towns/fort-parts.js CITY_WALL
 geometry/towns/fort-parts.js geometry/ground/ramp-deck.js addRampDeck
 geometry/towns/fort-parts.js geometry/towns/fort-palisade.js PALISADE_DEFAULTS buildLogPalisade planVillagePalisade
 geometry/towns/house-kit-frame.js geometry/builder/house-kit-palette.js HOUSE_KEYS KIT_KEYS
+geometry/towns/house-kit-openings.js geometry/towns/window-dress.js litAt
 geometry/towns/ruins-crater.js geometry/land/crater-profile.js craterDip
 geometry/towns/town-houses.js geometry/towns/house-kit-frame.js TOWN_HOUSE_METRICS
 math/land/mountain-ranges.js math/land/mountain-ranges-shape.js RANGE_SHAPE crestOf

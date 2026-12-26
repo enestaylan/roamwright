@@ -1,6 +1,8 @@
 /**
  * The first pass of the post-processing chain: the scene drawn into its target, then, worked out from it at half size, ambient
  * occlusion, the particles over it, the eye's adaptation, depth of field and the light shafts.
+ *
+ * @level part
  * @module
  */
 import * as THREE from 'three';

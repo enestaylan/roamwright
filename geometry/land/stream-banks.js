@@ -1,5 +1,7 @@
 /**
  * Where boulders, stones and driftwood lie along a stream.
+ *
+ * @level part
  * @module
  */
 

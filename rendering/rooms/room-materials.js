@@ -2,6 +2,8 @@
  * The materials a room's surfaces are drawn with (`ROOM_SURFACES`), each reading the room's baked light: stone, timber, cloth
  * and plain surfaces (copies of a world's own, so that what is built out of doors is never changed by a room), limewashed
  * plaster, polished stone, metal, the leaded glass of a window lit by the sky beyond it, and the flame of a candle or a lamp.
+ *
+ * @level matter
  * @module
  */
 

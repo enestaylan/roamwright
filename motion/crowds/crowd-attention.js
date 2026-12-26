@@ -1,5 +1,7 @@
 /**
  * Where the people of a crowd look: at whoever passes close, at what is loud, at each other.
+ *
+ * @level place
  * @module
  */
 

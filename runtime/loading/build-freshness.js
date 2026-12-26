@@ -3,6 +3,8 @@
  * without interrupting active exploration (renews immediately on the title screen, or on return
  * from a long background stay; notifies once otherwise). An open page of an old build whose parts have left the site is
  * offered the renewal at once. Worker-safe: host enters via parameters.
+ *
+ * @level page
  * @module
  */
 

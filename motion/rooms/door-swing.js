@@ -9,6 +9,8 @@
  *
  * A body is `{ x, y, z, vx, vz, radius }`, metres and metres a second, and `stopX, stopZ` where its walk ends (NaN if it walks
  * on). `visitor` marks the one who is not to open a door barred to them (`door.barred`).
+ *
+ * @level part
  * @module
  */
 import { clamp } from '../../math/numbers/scalar.js';

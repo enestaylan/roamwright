@@ -5,6 +5,8 @@
  * For the eye each tree changes its form by its own distance, over a moment (`packed-forms.js`).
  *
  * Buffers are uploaded at most once per frame before shadow, mirror and eye passes run (`updatePackedWoods`).
+ *
+ * @level place
  * @module
  */
 import * as THREE from 'three';
