@@ -161,18 +161,18 @@ export function glassMount(
     for (let r = 0; r <= RINGS; r++)
       for (const edge of r === RINGS ? [heart] : rim) {
         const u = 1 - r / RINGS,
-          p = heart.clone().lerp(edge, u),
+          place = heart.clone().lerp(edge, u),
           within = 1 - u * u,
-          far = p.distanceTo(strike),
+          far = place.distanceTo(strike),
           shade = plane.weathered
-            ? 0.78 + 0.32 * Math.sin(p.x * 1.7 + 2 * Math.sin(p.y * 0.9)) * Math.sin(p.y * 1.3 + p.x * 0.4)
+            ? 0.78 + 0.32 * Math.sin(place.x * 1.7 + 2 * Math.sin(place.y * 0.9)) * Math.sin(place.y * 1.3 + place.x * 0.4)
             : 0.9 + 0.2 * within,
           here = tone.clone().multiplyScalar(shade * lerp(0.94, 1.06, random()));
         for (const corner of corners)
-          here.lerp(pale, 0.85 * sstep(corner.white, corner.white * 0.35, p.distanceTo(corner.p)) * lerp(0.6, 1, random()));
-        p.addScaledVector(plane.normal, -within * (scoop + rings * (1 + Math.cos(far * wave))));
-        bent(p);
-        position.push(p.x, p.y, p.z);
+          here.lerp(pale, 0.85 * sstep(corner.white, corner.white * 0.35, place.distanceTo(corner.p)) * lerp(0.6, 1, random()));
+        place.addScaledVector(plane.normal, -within * (scoop + rings * (1 + Math.cos(far * wave))));
+        bent(place);
+        position.push(place.x, place.y, place.z);
         color.push(here.r, here.g, here.b);
       }
     for (let r = 0; r < RINGS; r++)
