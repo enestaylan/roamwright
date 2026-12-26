@@ -150,6 +150,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a chain from a wall to a wrist, over a well or under a lamp](part.md#a-chain-from-a-wall-to-a-wrist-over-a-well-or-under-a-lamp): `linkShape`
 - [a chain of light or of a spell, thrown over a land or round somebody](part.md#a-chain-of-light-or-of-a-spell-thrown-over-a-land-or-round-somebody): `createGhostChains`
 - [a change of the picture that nobody sees happen](part.md#a-change-of-the-picture-that-nobody-sees-happen): `createUnseenMoment`
+- [a check that the highest quality level holds nothing back](part.md#a-check-that-the-highest-quality-level-holds-nothing-back): `levelFaults`
 - [a city's or a fort's wall with a sloping face, in bays and courses; a platform or a hill raised by hand, its sides sloping](part.md#a-citys-or-a-forts-wall-with-a-sloping-face-in-bays-and-courses-a-platform-or-a-hill-raised-by-hand-its-sides-sloping): `batteredWall`
 - [a clay tablet covered in signs, or a bundle of scribers, arrows or roots bound with cord](part.md#a-clay-tablet-covered-in-signs-or-a-bundle-of-scribers-arrows-or-roots-bound-with-cord): `clayTablet`
 - [a cliff or a mine that has come down, and the way dug into it](part.md#a-cliff-or-a-mine-that-has-come-down-and-the-way-dug-into-it): `rockSlide`

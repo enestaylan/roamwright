@@ -30,6 +30,9 @@ export const crowdView = () => ({
   posed: 0,
   lens: 1,
   detailInvSq: 1,
+  detailMore: 1, // how much further than their own distances the finer bodies reach, 1 at least
+  leastRange: 0, // metres to which every crowd is drawn, though its own range is less
+  pressed: true, // whether who stands deep in a press is drawn in its packed form
   remoteIn: 0,
   remoteOut: 0,
   castWithinSq: Infinity,
@@ -82,7 +85,7 @@ export function createTierChoice(batches, view) {
     if (!batch) {
       member.lod = view.maxLod ? Math.min(view.maxLod, crowdTier(distanceSquared * view.detailInvSq, member.lod, view.lens)) : 0;
       if (!variant.lod) {
-        if (view.maxLod && inCamera && (member.lod || distanceSquared < LOOK_AHEAD * LOOK_AHEAD * view.lens * view.lens))
+        if (view.maxLod && inCamera && (member.lod || distanceSquared < (LOOK_AHEAD * view.lens * view.detailMore) ** 2))
           batches.wantLook(variant, distanceSquared);
         member.lod = 0;
       }

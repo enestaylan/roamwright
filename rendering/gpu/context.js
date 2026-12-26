@@ -44,6 +44,13 @@ export const RENDER_LAYERS = Object.freeze({
   reflectionMask: 30,
 });
 
+// Every surface that is sampled finer at a grazing angle at all is sampled as finely as the card can, whoever made its texture.
+function sampleFinest(gl, most) {
+  const { TEXTURE_MAX_ANISOTROPY_EXT: grazing } = gl.getExtension('EXT_texture_filter_anisotropic') ?? {},
+    set = gl.texParameterf;
+  if (grazing) gl.texParameterf = (target, name, value) => set.call(gl, target, name, name === grazing ? most : value);
+}
+
 /**
  * Create a shadow-enabled renderer, a perspective camera and a group for world objects.
  * Size the renderer to the canvas and update the camera aspect ratio before rendering.
@@ -57,6 +64,8 @@ export const RENDER_LAYERS = Object.freeze({
  * @param {number} [options.toneMappingExposure=1.0] - Renderer tone-mapping exposure.
  * @param {THREE.EulerOrder} [options.rotationOrder='YXZ'] - Camera Euler rotation order.
  * @param {number[]} [options.enabledLayers=[RENDER_LAYERS.unmirrored]] - Additional camera layers enabled alongside layer 0.
+ * @param {boolean} [options.finestTextures=false] Whether every texture that is sampled finer at a grazing angle at all is sampled as
+ *   finely as the card can.
  * @returns The renderer, main scene, camera, world group and a separate scene for effects.
  */
 export function createRenderContext(
@@ -70,6 +79,7 @@ export function createRenderContext(
     toneMappingExposure = 1.0,
     rotationOrder = 'YXZ',
     enabledLayers = [RENDER_LAYERS.unmirrored],
+    finestTextures = false,
   } = {},
 ) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias, powerPreference: 'high-performance', stencil: false });
@@ -82,7 +92,8 @@ export function createRenderContext(
   renderer.info.autoReset = false;
   // Prime Three's lazy synchronous WebGL queries while the GPU process is idle, so the first textured or batched draw
   // does not stall on a round trip behind queued shader links. Use `has` so unsupported extensions are cached silently.
-  renderer.capabilities.getMaxAnisotropy();
+  const most = renderer.capabilities.getMaxAnisotropy();
+  if (finestTextures) sampleFinest(renderer.getContext(), most);
   renderer.extensions.has('WEBGL_multi_draw');
   renderer.extensions.has('KHR_parallel_shader_compile');
   renderer.extensions.has('EXT_texture_norm16');
