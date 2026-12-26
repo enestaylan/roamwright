@@ -13,7 +13,7 @@ const FLAT_FOOT = Math.atan2(ANKLE, BALL);
  * @param {Float64Array} out Takes it, three numbers
  * @param {number} at from this place on.
  * @param {ArrayLike<number>} x The body's points.
- * @param {number[]} limb Its three points, from the one that carries it to its end, by their numbers (body-joints.js `JOINT`).
+ * @param {number[]} limb Its three points, from the one that carries it to its end, by their numbers (body-segments.js `JOINT`).
  * @param {number} least Metres off the line from which it points to a side at all.
  */
 export function sideOf(out, at, x, limb, least) {

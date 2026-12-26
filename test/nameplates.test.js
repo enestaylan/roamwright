@@ -3,9 +3,10 @@ import test from 'node:test';
 import * as THREE from 'three';
 import { createLabelRange } from '../rendering/marks/label-range.js';
 import { createNameplateGroups } from '../rendering/marks/nameplate-groups.js';
-import { actorPlateAnchor, createNameplates, renderNameplateCanvas, wrapSubtitle } from '../rendering/marks/nameplates.js';
+import { actorPlateAnchor, createNameplates } from '../rendering/marks/nameplates.js';
+import { renderNameplateCanvas, wrapSubtitle } from '../rendering/marks/nameplate-canvas.js';
 import { createFigureBuilder } from '../geometry/people/figure-body.js';
-import { geometryOf } from '../geometry/builder/builder.js';
+import { geometryOf } from '../geometry/meshes/geometry-view.js';
 import { createFigurePose, figureActor } from '../motion/people/figure-pose.js';
 import { createFigureAssembler } from '../rendering/people/figure-skeleton.js';
 

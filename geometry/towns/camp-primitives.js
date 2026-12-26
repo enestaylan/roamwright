@@ -1,7 +1,18 @@
 /**
  * Low-level encampment geometry primitives: local camp transforms, open-ground clearance, footprint strips,
  * look routing, pitched tent grids, wagon lines, and fortified earthen ramparts with stakes.
- * Re-exported whole from `geometry/towns/camp-layout.js`; worker-safe (no Three.js imports).
+ * Worker-safe (no Three.js imports).
+ *
+ * ```js
+ * import { campWalker, inCamp } from 'roamwright/geometry/towns/camp-primitives.js';
+ * import { mulberry32 } from 'roamwright/math/numbers/random.js';
+ *
+ * const [x, z] = inCamp({ x: 40, z: -20, turn: 0.4 }, 6, -2), // 6 m to the camp's right and 2 m back from its middle
+ *   sentry = campWalker(mulberry32(3), x, z, { dx: 12, pace: 0.8 });
+ * ```
+ *
+ * @level part
+ * @need somebody who stands or paces about a camp
  * @module
  */
 

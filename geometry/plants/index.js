@@ -26,7 +26,8 @@ export { plantPixels } from './plant-pixels.js';
 export { growFallen, growStump } from './tree-deadwood.js';
 export { growTree } from './tree-grow.js';
 export * from './tree-species.js';
-export { LEAF_CARD_TILES, leafCardAtlas, leafCardCoverage } from './leaf-atlas.js';
+export { LEAF_CARD_TILES } from './leaf-tiles.js';
+export { leafCardAtlas, leafCardCoverage } from './leaf-atlas.js';
 export {
   addLeafCards,
   addTipSprays,

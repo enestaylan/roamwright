@@ -10,11 +10,11 @@ import { TRS } from '../../geometry/builder/primitives.js';
 import { gathered } from '../../geometry/land/grid-gather.js';
 import { TAU } from '../../math/numbers/scalar.js';
 import { NO_ANIMAL_OPTIONS } from '../../geometry/animals/animal-options.js';
-import { geometryOf } from '../../geometry/builder/builder.js';
+import { geometryOf } from '../../geometry/meshes/geometry-view.js';
 import { canineRig, canineWork } from '../../geometry/animals/canine-body.js';
 import { castBeast } from '../../motion/animals/animal-bearing.js';
 import { caninePose } from '../../motion/animals/animal-canine-bearing.js';
-import { BONE, bindRig } from '../../motion/animals/quadruped.js';
+import { BONE, bindRig } from '../../motion/animals/quadruped-rig.js';
 
 const STEP = 1 / 30,
   TURN = 12; // steps between two yields

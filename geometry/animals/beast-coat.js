@@ -331,4 +331,4 @@ function beastHide({ coat, A: landmarks, p: build, T: headTable, tail, detail, m
   };
 }
 
-export { BODY_METRES, HIDE, beastHide, mixInto as mix };
+export { BODY_METRES, HIDE, beastHide };

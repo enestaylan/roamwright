@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 import { clamp, lerp } from '../../math/numbers/scalar.js';
 import { ANKLE, BALL, HIPS, SHANK, THIGH } from '../../geometry/bodies/figure-bones.js';
-import { BONE } from '../animals/quadruped.js';
+import { BONE } from '../animals/quadruped-rig.js';
 import { acrossOf } from '../bodies/body-side.js';
 
 const FOLD = [0.45, 0.985], // the shortest and the longest a leg goes, against its whole length

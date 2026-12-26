@@ -4,6 +4,10 @@ import { copyFile, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promi
 import { dirname, join, relative } from 'node:path';
 import { walkFilesAsync } from './module-graph.mjs';
 
+/** A folder of a site whose files are named by their content (or their release): what one address holds never changes. */
+const LASTING = /^(?:parts|roamwright|three-r\d+)$/;
+const LASTING_FILE = /^(?:parts|roamwright\/[\w.+-]+|three-r\d+)\/[\w.%-]+$/;
+
 async function fetchAsset(url, kind, tries = 3) {
   try {
     const res = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(20000) });
@@ -35,9 +39,19 @@ async function prune(cache, dir, retained) {
   return left === 0;
 }
 
+/** What a site's folder holds in its lasting folders, by path. */
+async function lastingFiles(folder) {
+  const found = [];
+  for (const entry of await readdir(folder, { withFileTypes: true }))
+    if (entry.isDirectory() && LASTING.test(entry.name))
+      for (const file of await walkFilesAsync(join(folder, entry.name))) found.push(relative(folder, file).split('\\').join('/'));
+  return found.sort();
+}
+
 /**
- * Writes `app-<current>/files.json` and `builds.json`, copying recent prior builds' runtime files,
- * engine modules, and older Three.js bundles from `live` into `folder`.
+ * Writes `builds.json`, the files of each build kept, and copies those of the recent earlier builds that the new one lacks from `live`
+ * into `folder`. All builds share their folders (`parts/`, the engine's, Three.js), so a file many builds use is there once. That list is
+ * also what takes a file away: the site is written anew each time, and a part that no kept build names is not copied into it.
  *
  * @param {object} config
  * @param {string} config.folder Newly built site subfolder (e.g. `.site/world`).
@@ -47,11 +61,10 @@ async function prune(cache, dir, retained) {
  * @param {number} [config.keepHours=24] Maximum age (hours since replacement) of older builds.
  * @param {number} [config.concurrency=16] Parallel asset fetches.
  * @param {Function} [config.fetcher] Optional fetch override for testing.
- * @param {string} [config.cache] Folder keeping the retained files between runs: every retained path names immutable bytes
- *   (a build's own folder, an engine file named by its content, a Three.js release), so one fetched once is read from here after. The new
- *   build's own files go in too (the next run retains it first), and the folder is pruned to what this run retained.
- *   Without it every run fetches every file again (thousands: 13 s of each publish).
- * @returns {Promise<{ current: string, kept: object[] }>}
+ * @param {string} [config.cache] Folder keeping the retained files between runs: every retained path names immutable bytes, so one
+ *   fetched once is read from here after. The new build's own files go in too (the next run retains it first), and the folder is pruned to
+ *   what this run retained. Without it every run fetches every file again (thousands: 13 s of each publish).
+ * @returns {Promise<{ current: string, kept: { hash: string, at: number, files: string[] }[] }>}
  */
 export async function retainBuilds({
   folder,
@@ -80,8 +93,6 @@ export async function retainBuilds({
     }
   };
   const current = JSON.parse(await readFile(join(folder, 'version.json'), 'utf8')).build;
-  const own = join(folder, `app-${current}`);
-  await writeFile(join(own, 'files.json'), JSON.stringify((await walkFilesAsync(own)).map(f => relative(own, f))));
 
   let previous = null;
   if (requireCurrent) {
@@ -99,47 +110,41 @@ export async function retainBuilds({
   if (requireCurrent && earlier[0]?.hash !== previous) {
     throw new Error('keep-builds: the live version and build list disagree');
   }
-  if (requireCurrent && (!Array.isArray(earlier[0].engineFiles) || !earlier[0].engineFiles.length)) {
-    throw new Error('keep-builds: the live build has no engine asset list');
-  }
 
-  const engineFiles = (await walkFilesAsync(join(folder, 'roamwright'))).map(file => relative(folder, file)).sort();
-  const availableEngine = new Set(engineFiles);
-  const availableThree = new Set();
-  for (const entry of await readdir(folder, { withFileTypes: true })) {
-    if (!entry.isDirectory() || !/^three-r\d+$/.test(entry.name)) continue;
-    for (const file of await readdir(join(folder, entry.name))) availableThree.add(entry.name + '/' + file);
-  }
+  const own = await lastingFiles(folder);
+  const there = new Set(own);
 
-  async function keepBuild({ hash, engineFiles: oldEngine = [] }) {
+  // The files of a build the live site has. One from before all builds shared their folders lies in `app-<build>/` with a list there, and
+  // names its engine files alone: of Three.js it says nothing, so what its scripts import is added as they are read (`keepBuild`).
+  async function filesOf({ hash, files, engineFiles = [] }) {
     if (!/^[a-f0-9]{10}$/.test(hash)) throw new Error('Invalid retained build identifier');
-    const files = await fetcher(`${base}app-${hash}/files.json`, 'json');
-    if (
-      !Array.isArray(files) ||
-      !files.includes('main.js') ||
-      !files.includes('app.css') ||
-      files.some(name => !/^[\w.-]+$/.test(name) || name === '.' || name === '..')
-    ) {
+    if (files) {
+      if (!Array.isArray(files) || !files.length || files.some(name => !LASTING_FILE.test(name) || /(?:^|\/)\.{1,2}(?:\/|$)/.test(name)))
+        throw new Error('Invalid retained build assets');
+      return { files, foldered: false };
+    }
+    const names = await fetcher(`${base}app-${hash}/files.json`, 'json');
+    if (!Array.isArray(names) || !names.includes('main.js') || names.some(name => !/^[\w.-]+$/.test(name) || /^\.{1,2}$/.test(name)))
       throw new Error('Invalid retained build assets');
-    }
-    const runtimeFiles = files.filter(name => name !== 'roamwright.json' && name !== 'parts.json');
-    const queue = [...runtimeFiles, 'files.json'].map(name => `app-${hash}/${name}`);
-    for (const p of oldEngine) {
-      if (!/^roamwright\/[\w.+-]+\/[\w-]+\.js$/.test(p)) throw new Error('Invalid engine asset: ' + p);
-      if (!availableEngine.has(p)) queue.push(p);
-    }
-    const queuedThree = new Set();
+    const old = [...names, 'files.json'].map(name => `app-${hash}/${name}`);
+    if (engineFiles.some(name => !LASTING_FILE.test(name))) throw new Error('Invalid engine asset');
+    return { files: [...old, ...engineFiles], foldered: true };
+  }
+
+  async function keepBuild(build) {
+    const { files, foldered } = await filesOf(build);
+    const queue = files.filter(name => !there.has(name));
+    const queued = new Set(queue);
     const worker = async () => {
       for (let name; (name = queue.shift()); ) {
         const to = join(folder, name);
         await mkdir(dirname(to), { recursive: true });
         const bytes = await asset(name);
-        if (name.endsWith('.js') && !name.startsWith('three-r')) {
-          const text = bytes.toString('utf8');
-          for (const match of text.matchAll(/\b(three-r\d+)\/(three(?:\.module|-[0-9a-f]{16})\.min\.js)\b/g)) {
-            for (const file of [match[0], match[1] + '/LICENSE']) {
-              if (availableThree.has(file) || queuedThree.has(file)) continue;
-              queuedThree.add(file);
+        if (foldered && name.endsWith('.js') && !name.startsWith('three-r')) {
+          for (const [three, release] of bytes.toString('utf8').matchAll(/\b(three-r\d+)\/three(?:\.module|-[0-9a-f]{16})\.min\.js\b/g)) {
+            for (const file of [three, release + '/LICENSE']) {
+              if (there.has(file) || queued.has(file)) continue;
+              queued.add(file);
               queue.push(file);
             }
           }
@@ -148,25 +153,24 @@ export async function retainBuilds({
       }
     };
     await Promise.all(Array.from({ length: concurrency }, worker));
-    for (const file of queuedThree) availableThree.add(file);
-    for (const p of oldEngine) availableEngine.add(p);
-    return files.length;
+    for (const file of queued) there.add(file);
+    return { files: files.length, added: queued.size };
   }
 
   const now = Date.now();
-  const kept = [{ hash: current, at: now, engineFiles }];
+  const kept = [{ hash: current, at: now, files: own }];
   let replacedAt = now;
   for (const b of earlier) {
     if (kept.length > keep || now - replacedAt > keepHours * 3600e3) break;
     if (b.hash === current) continue;
     replacedAt = b.at;
     try {
-      const n = await keepBuild(b);
+      const { files, added } = await keepBuild(b);
       kept.push(b);
-      console.log(`keep-builds: kept app-${b.hash} (${n} files)`);
+      console.log(`keep-builds: kept ${b.hash} (${files} files, ${added} of them its own)`);
     } catch (e) {
-      if (b.hash === previous) throw new Error(`keep-builds: could not retain the live build app-${previous}`, { cause: e });
-      console.log(`keep-builds: could not keep app-${b.hash} (${e.message})`);
+      if (b.hash === previous) throw new Error(`keep-builds: could not retain the live build ${previous}`, { cause: e });
+      console.log(`keep-builds: could not keep ${b.hash} (${e.message})`);
     }
   }
   if (requireCurrent && (await fetcher(base + 'version.json', 'json')).build !== previous) {
@@ -175,7 +179,6 @@ export async function retainBuilds({
   await writeFile(join(folder, 'builds.json'), JSON.stringify({ builds: kept }));
   if (cache) {
     // the build going live now is the one the next run retains first: its bytes are these very files
-    const own = [...(await walkFilesAsync(join(folder, `app-${current}`))).map(file => relative(folder, file)), ...engineFiles];
     await Promise.all(
       own.map(async name => {
         retained.add(name);
@@ -183,6 +186,7 @@ export async function retainBuilds({
         await copyFile(join(folder, name), join(cache, name));
       }),
     );
+    for (const { files = [] } of kept) for (const name of files) retained.add(name); // a kept build's file that this one has too
     await prune(cache, cache, retained);
   }
   return { current, kept };

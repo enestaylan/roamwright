@@ -14,7 +14,7 @@
  *
  * ```js
  * import { groundMap, groundMapsStep } from 'roamwright/rendering/land/ground-maps.js';
- * import { patchLandMaterial } from 'roamwright/rendering/land/land-material.js';
+ * import { patchLandMaterial } from 'roamwright/rendering/materials/land-variants.js';
  *
  * const streets = groundMap(new Uint8Array(64 * 64 * 4), 64, 64, { smaller: true });
  * // the ground's shader now has `uStreet`, and the rectangle it covers, `uStreetR`: `vec2 at = (vWP.xz - uStreetR.xy) * uStreetR.zw;`

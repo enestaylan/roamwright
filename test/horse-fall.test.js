@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { createFigureAssembler } from '../index.js';
 import { fallSeconds } from '../motion/physics/free-fall.js';
 import { HorseFall } from '../motion/animals/horse-fall.js';
-import { BONE, LEGS } from '../motion/animals/quadruped.js';
+import { BONE, LEGS } from '../motion/animals/quadruped-rig.js';
 import { rigHorseAtOnce } from '../rendering/animals/animal-horse-figure.js';
 import { DT, LOOK, material, people, pipeline, play, stage, world } from './figure-stage.js';
 

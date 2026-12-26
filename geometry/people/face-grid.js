@@ -1,6 +1,18 @@
 /**
  * The grid a head is sculpted on: rows by height and columns by angle round from the front, crowded where a face needs them (the lids,
  * the nose, the lips). Behind the face only some of the rows go on, joined to the rest without a gap.
+ *
+ * ```js
+ * import { faceSculpt } from 'roamwright/geometry/people/face-grid.js';
+ * import { FACE_COARSE } from 'roamwright/geometry/people/figure-face-grids.js';
+ * import { HEAD_PRESETS } from 'roamwright/geometry/people/head-presets.js';
+ * import { headFn } from 'roamwright/geometry/people/head-shape.js';
+ *
+ * const { P, N, idx } = faceSculpt(headFn(HEAD_PRESETS.man, false), FACE_COARSE); // positions, normals and triangles
+ * ```
+ *
+ * @level part
+ * @need a face alone, for a mask or a relief
  * @module
  */
 

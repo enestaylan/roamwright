@@ -1,6 +1,16 @@
 /**
  * The colours a house kit dresses its houses in, as a world gives them (each has a default): window light, curtains, timber, shutters,
  * awnings and washing; the courtyard house's colours, and the kinds of stuff a house is made of. Colours are linear [r, g, b] or sRGB hex numbers, as noted.
+ *
+ * ```js
+ * import { KIT_KEYS, tagGround } from 'roamwright/geometry/builder/house-kit-palette.js';
+ *
+ * tagGround(kit, 2.5); // its walls stand on ground 2.5 m high
+ * const colors = Object.fromEntries(KIT_KEYS.map(key => [key, key === 'roof' ? 0x8a4a34 : 0xcdbfa4])); // for a material each, sRGB hex
+ * ```
+ *
+ * @level matter
+ * @need the kinds of stuff a house is made of, to give each a material
  * @module
  */
 

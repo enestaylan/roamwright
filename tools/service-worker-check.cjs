@@ -157,7 +157,7 @@ async function runServiceWorkerSetsCheck(
         async ([fStore, pStore, prefix]) => {
           const idx = location.pathname.indexOf(prefix);
           const root = idx >= 0 ? location.pathname.slice(0, idx) : location.pathname;
-          const keptBuilds = await (await (await caches.open(pStore)).match(root + 'kept-builds'))?.json();
+          const kept = (await (await (await caches.open(pStore)).match(root + 'kept-files'))?.json()) ?? [];
           return {
             controller: navigator.serviceWorker.controller?.scriptURL.split('/').pop(),
             build: (await (await fetch(root + 'version.json', { cache: 'no-store' }).catch(() => null))?.json().catch(() => null))?.build,
@@ -166,13 +166,8 @@ async function runServiceWorkerSetsCheck(
             workers: await navigator.serviceWorker
               .getRegistration()
               .then(r => r && ['installing', 'waiting', 'active'].map(k => k + ':' + (r[k] ? r[k].state : '-')).join(' ')),
-            activeBuild: keptBuilds?.at(-1),
-            keptBuilds,
-            builds: [
-              ...new Set(
-                (await (await caches.open(fStore)).keys()).map(r => new URL(r.url).pathname.match(/app-([0-9a-f]+)/)?.[1]).filter(Boolean),
-              ),
-            ],
+            activeBuild: kept.at(-1)?.build,
+            keptBuilds: kept.map(entry => entry.build),
           };
         },
         [filesStore, pagesStore, routePrefix],
@@ -226,16 +221,7 @@ async function runServiceWorkerSetsCheck(
       console.log('-- offline, build B (the set was never fetched under B)');
       await ctx.setOffline(true);
       await open();
-      console.log(
-        'page build',
-        await page.evaluate(
-          () =>
-            [...document.querySelectorAll('script[src],link[rel=modulepreload]')]
-              .map(e => e.src || e.href)
-              .find(h => /app-/.test(h))
-              ?.match(/app-([0-9a-f]+)/)[1],
-        ),
-      );
+      console.log('page build', await page.evaluate(() => window.worldBuild));
       console.log(await play(playedId));
       console.log(await play(neverId), '(never played: should not begin)');
     } finally {

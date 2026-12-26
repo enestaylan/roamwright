@@ -1,0 +1,39 @@
+/**
+ * Where the trees of a whole world may stand (world.js).
+ *
+ * @level place
+ * @module
+ */
+import { nearestOnRoads } from '../../geometry/towns/home-rows.js';
+
+const SHORE = 1.5, // metres over the sea from which trees grow
+  VERGE = 7, // metres from the middle of a road
+  CROWN = 3.5, // and from a house
+  GLADE = 16, // and from where the visitor begins
+  VIEW = { far: 45, side: 5 }; // what no tree stands in of what they first look at, and to either side of it
+
+/**
+ * Whether a tree may stand at a point: off the roads and the houses, out of the sea, and not before the visitor's eyes as they begin.
+ *
+ * @param {{ groundAt: (x: number, z: number) => number, seaLevel?: number | null }} land
+ * @param {Array<{ x: number, z: number, w: number, d: number }>} homes
+ * @param {object[]} roads
+ * @param {{ x: number, z: number, look: number[] }} start Where the visitor begins, and what they look at.
+ * @returns {(x: number, z: number) => boolean}
+ */
+export function openGround({ groundAt, seaLevel }, homes, roads, start) {
+  const dry = seaLevel === null || seaLevel === undefined ? -Infinity : seaLevel + SHORE,
+    [lookX, lookZ] = [start.look[0] - start.x, start.look[1] - start.z],
+    away = Math.hypot(lookX, lookZ) || 1;
+  function isInView(x, z) {
+    const [dx, dz] = [x - start.x, z - start.z],
+      ahead = (dx * lookX + dz * lookZ) / away,
+      aside = Math.abs(dx * lookZ - dz * lookX) / away;
+    return Math.hypot(dx, dz) < GLADE || (ahead > 0 && ahead < VIEW.far && aside < VIEW.side);
+  }
+  return (x, z) =>
+    groundAt(x, z) > dry &&
+    !isInView(x, z) &&
+    !(roads.length && nearestOnRoads(roads, x, z).away < VERGE) &&
+    !homes.some(home => Math.hypot(home.x - x, home.z - z) < Math.hypot(home.w, home.d) / 2 + CROWN);
+}

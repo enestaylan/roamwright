@@ -11,7 +11,8 @@ import { chipEdges } from '../geometry/stones/stone-edges.js';
 import { stoneFamily, stoneIndexAt } from '../geometry/stones/stone-family.js';
 import { settleStones, settleStonesUnder } from '../geometry/stones/stone-rest.js';
 import { gravelStone, stoneShape } from '../geometry/stones/stones.js';
-import { beddedOutcrop, wornStone } from '../geometry/land/strata-rocks.js';
+import { beddedOutcrop } from '../geometry/land/bedded-outcrop.js';
+import { wornStone } from '../geometry/land/worn-stone.js';
 
 const trianglesOf = geometry => geometry.attributes.position.count / 3;
 

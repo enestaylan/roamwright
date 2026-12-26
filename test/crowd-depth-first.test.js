@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { geometryOf } from '../geometry/builder/builder.js';
+import { geometryOf } from '../geometry/meshes/geometry-view.js';
 import { createFigureBuilder } from '../geometry/people/figure-body.js';
 import { farCrowdFigure } from '../geometry/people/crowd-far.js';
 import { createCrowdLookBuilder } from '../geometry/people/crowd-look.js';
 import { crowdPose } from '../motion/crowds/crowd-pose.js';
 import { createCrowdBatches } from '../rendering/people/crowd-batches.js';
-import { registerCrowd } from '../rendering/people/crowd-update.js';
+import { registerCrowd } from '../rendering/people/crowd-register.js';
 import { CROWD_DEPTH_FIRST_ORDER, createCrowdBatch, flushCrowdBatch, growCrowdBatch } from '../rendering/people/crowd-skinning.js';
 import { RENDER_LAYERS } from '../rendering/gpu/context.js';
 import { createFigureAssembler } from '../rendering/people/figure-skeleton.js';

@@ -18,6 +18,7 @@
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
+import { dot } from '../../math/numbers/vectors.js';
 
 const STRAIGHTEST = 0.985, // the share of its length an arm goes to: an elbow is never quite straight
   ELBOW = [0.45, -1, -0.55], // where an elbow falls to: outward, down and back
@@ -32,7 +33,6 @@ const _to = [0, 0, 0],
   _y = [0, 0, 0],
   _z = [0, 0, 0];
 
-const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 function scaled(v, k) {
   v[0] *= k;
   v[1] *= k;

@@ -9,7 +9,7 @@ import { buildThing } from '../geometry/props/thing-kinds.js';
 import { createUnitShapes } from '../geometry/builder/primitives.js';
 import { createHouseKit } from '../geometry/towns/house-kit.js';
 import { raiseHouses } from '../geometry/towns/raised-houses.js';
-import { cobbles } from '../geometry/towns/rough-parts.js';
+import { cobbles, heavedPaving } from '../geometry/towns/rough-parts.js';
 import { yardWall } from '../geometry/towns/stonework-parts.js';
 import { createKindList, defineKind } from '../runtime/kinds/kinds.js';
 
@@ -134,4 +134,31 @@ test('what lies on the ground in a raised house follows the set it stands on', (
     high = side => corners.filter(([x]) => x * side > 0).map(([, y]) => y);
   close(Math.min(...high(1)), 11, 0.1, 'the wall, uphill');
   close(Math.max(...high(-1)), 9.05, 0.15, 'the cobbles, downhill');
+});
+
+test('an old road follows its ground, and under a drift only a flag here and there shows', () => {
+  const laid = told => {
+      const kit = houses.kitNew();
+      heavedPaving(houses.site({ ...kit, groundAt: (x, z) => z * 0.1 }, { seed: 5 }), { onGround: true, long: 60, lanes: 4, ...told });
+      return kit.stone.p;
+    },
+    [bare, drifted] = [laid({ lost: 0 }), laid({ lost: 0, drifts: 1 })];
+  assert.ok(drifted.length < bare.length * 0.4);
+  const tops = [];
+  for (let i = 0; i < bare.length; i += 3) if (Math.abs(bare[i]) < 1.9) tops.push(bare[i + 1] - bare[i + 2] * 0.1);
+  close(Math.max(...tops), 0.12, 0.08, 'their tops over the ground');
+  close(span(bare, 2)[1], 30, 0.1, 'as long as it is told');
+});
+
+test('a punt is as long and as wide as it is told, its bottom flat in the middle and risen at both ends', () => {
+  const { joints, position } = made('punt', { long: 5, wide: 1.4, high: 0.4, rises: 0.3, seats: 3 }),
+    [low, high] = span(position, 1),
+    [left, right] = span(position, 0),
+    [stern, bow] = span(position, 2);
+  close(low, 0, 0.01, 'its bottom');
+  close(high, 0.72, 0.06, 'its ends');
+  close(right - left, 1.4, 0.1, 'across');
+  close(bow - stern, 5, 0.12, 'along');
+  assert.equal(joints.hull.seats.length, 3);
+  assert.ok(made('punt', { detail: 2 }).triangles < made('punt').triangles / 2);
 });

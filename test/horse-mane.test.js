@@ -4,7 +4,7 @@ import test from 'node:test';
 import { Vector3 } from 'three';
 import { HORSE_BUILDS } from '../geometry/animals/horse-breeds.js';
 import { horsePose } from '../motion/animals/animal-bearing.js';
-import { BONE, MANE_BONES } from '../motion/animals/quadruped.js';
+import { BONE, MANE_BONES } from '../motion/animals/quadruped-rig.js';
 import { rigHorseAtOnce } from '../rendering/animals/animal-horse-figure.js';
 
 const GRAZE = 5, // the channel of the bearing that lowers the head

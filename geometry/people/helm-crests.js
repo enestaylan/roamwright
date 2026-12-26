@@ -26,7 +26,7 @@ import { HEAD } from '../bodies/figure-bones.js';
 import { paint } from '../builder/stuff.js';
 import { aimedFrame } from '../builder/aimed-frame.js';
 import { part } from './figure-gear.js';
-import { triangle } from './figure-sculpt.js';
+import { triangle } from '../shapes/sculpt.js';
 
 const FACETS = 6, // round a bar of metal
   BRONZE = 0x8f724d,

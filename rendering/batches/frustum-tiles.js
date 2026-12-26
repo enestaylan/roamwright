@@ -18,8 +18,6 @@ import * as THREE from 'three';
 import { TILE_POINTS, TILE_TRIANGLES, tilePoints, tileTrianglesWork } from '../../geometry/meshes/triangle-tiles.js';
 import { atOnce, inBreaths } from '../../runtime/frames/in-steps.js';
 
-export { TILE_POINTS, TILE_TRIANGLES };
-
 /**
  * A geometry's triangles as tile geometries sharing its attributes (the same `BufferAttribute`s, uploaded once) and one new
  * index, each with its draw range and its own bounding box and sphere; a geometry with no index is given one, its triangles'

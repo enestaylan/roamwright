@@ -64,6 +64,28 @@ test("a module that takes from another folder what is no part of its face is tol
   assert.deepEqual([...past], [['engine/walls/joint.js', 'engine/roads/road.js:3']]);
 });
 
+test('a module that gives on what another makes is told, by either way of writing it; an index is not, nor a name of its own', t => {
+  const { relayed } = levelsPassed({
+    ...asked(
+      fixture(t, {
+        'engine/walls/index.js': "export { wall } from './wall.js';\nexport * from './joint.js';",
+        'engine/walls/joint.js': 'export const joint = 1;',
+        'engine/walls/wall.js':
+          "import { joint } from './joint.js';\nconst wall = joint;\nexport { wall, joint as seam };\nexport { joint } from './joint.js';\nexport * from './joint.js';",
+      }),
+    ),
+    worlds: [],
+  });
+  assert.deepEqual(
+    [...relayed],
+    [
+      ['engine/walls/wall.js!seam', 'engine/walls/wall.js:3'],
+      ['engine/walls/wall.js!joint', 'engine/walls/wall.js:4'],
+      ['engine/walls/wall.js!*', 'engine/walls/wall.js:5'],
+    ],
+  );
+});
+
 test('the list of what was there before is written once, refuses what is new and only shrinks', t => {
   const root = fixture(t, FILES),
     lines = [],

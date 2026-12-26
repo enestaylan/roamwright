@@ -15,7 +15,8 @@ import { createSightSet } from './shot-sight-set.js';
 import { SIGHT_LIMITS, blockersOf, lookFrom } from './shot-sight-lines.js';
 import { NO_MOVE, applyShotAdjustment } from './shot-sight-moves.js';
 import { targetsOf } from './shot-sight-picture.js';
-import { SHOT_SIGHT_BOUNDS, solveShot } from './shot-sight-solver.js';
+import { solveShot } from './shot-sight-solver.js';
+import { SHOT_SIGHT_BOUNDS } from './shot-sight-bounds.js';
 import { createStageTops, stageBoxes } from './stage-tops.js';
 
 const FRAME_MS = 0.8, // of a frame that is seen, for the shots to come

@@ -12,7 +12,7 @@ import { buildThing } from '../geometry/props/thing-kinds.js';
 import { standingGround } from '../geometry/ground/standing-ground.js';
 import { carvedCoil, windingBand } from '../geometry/towns/carved-parts.js';
 import { hungStrips } from '../geometry/towns/front-parts.js';
-import { KIT_KEYS } from '../geometry/towns/house-kit-frame.js';
+import { KIT_KEYS } from '../geometry/builder/house-kit-palette.js';
 import { createHouseKit } from '../geometry/towns/house-kit.js';
 import { createLandmarks } from '../geometry/towns/landmarks.js';
 import { placedThing } from '../geometry/towns/placed-thing.js';

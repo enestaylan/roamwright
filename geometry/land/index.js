@@ -5,6 +5,7 @@ export { buildChunkArrays, buildFineChunkArrays, chunkShapeError } from './terra
 export { heldAlong, RIVER_HOLDS } from './held-lines.js';
 export { createLand } from './land.js';
 export { ellipticalCover, firstEllipseAt } from './land-clearings.js';
+export { GROUND_GRAIN_METRES, groundSquareArrays, shadeGroundPoints } from './ground-square-arrays.js';
 export { createFarmPlots, FARM_PLOTS } from './farm-plots.js';
 export { createLandBenches, LAND_BENCHES } from './land-benches.js';
 export { createLandCliffs, LAND_CLIFFS } from './land-cliffs.js';
@@ -20,15 +21,12 @@ export { SLOPE_PAINT } from './land-paint-slope.js';
 export { createLandPainter, LAND_PAINTER } from './land-painter.js';
 export { createLandSheet, DRAWN_CHANNELS, LAND_CHANNELS, raisedWaterDepth, sheetBeyond } from './land-sheet.js';
 export {
-  GROUND_GRAIN_METRES,
   GROUND_SQUARE_SLICES,
   groundGeometryFromArrays,
   groundSkirtGeometry,
   groundSkirtGeometryAsync,
-  groundSquareArrays,
   groundSquareGeometry,
   groundSquareGeometryAsync,
-  shadeGroundPoints,
   shapeGroundGeometry,
   shapeGroundGeometryAsync,
   vertexNormalsInSlices,
@@ -105,21 +103,9 @@ export {
   planIceFloes,
 } from './ice-floes.js';
 export { planTalusStones } from './strata-talus.js';
-export {
-  OUTCROP_SEEDS,
-  OUTCROP_SHAPE,
-  SCREE_STONE_FORMS,
-  WORN_STONE_FOOT,
-  WORN_STONE_FORMS,
-  beddedOutcrop,
-  cragRock,
-  createCragLibrary,
-  createRockShapes,
-  fallenStone,
-  flatQuad,
-  jointed,
-  wornStone,
-} from './strata-rocks.js';
+export { OUTCROP_SEEDS, OUTCROP_SHAPE, beddedOutcrop } from './bedded-outcrop.js';
+export { SCREE_STONE_FORMS, WORN_STONE_FOOT, WORN_STONE_FORMS, wornStone } from './worn-stone.js';
+export { cragRock, createCragLibrary, createRockShapes, fallenStone, flatQuad, jointed } from './strata-rocks.js';
 export { MESA_CAP, MESA_CLIFF, buildMesaCap, buildMesaCliff } from './strata-mesa.js';
 export { drowning } from './earth-drowning.js';
 export { fileRowDecks } from './earth-decks.js';

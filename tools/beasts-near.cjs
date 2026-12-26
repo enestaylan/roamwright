@@ -253,7 +253,7 @@ function settleActorInPage({ debug, actorId, hour }) {
   const length = Math.max(box.max.x - box.min.x, box.max.z - box.min.z);
   const yaw = Number.isFinite(a.group.rotation?.y) ? a.group.rotation.y : a.yaw || 0;
   let head = null;
-  // Quadruped head bone is index 5 (motion/animals/quadruped.js BONE.head); read its exact world position when present.
+  // Quadruped head bone is index 5 (motion/animals/quadruped-rig.js BONE.head); read its exact world position when present.
   const headBone = a.rig?.bones?.[5];
   if (headBone) {
     const v = new THREE.Vector3();

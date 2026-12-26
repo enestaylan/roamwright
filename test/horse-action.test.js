@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { BONE, LEGS } from '../motion/animals/quadruped.js';
+import { BONE, LEGS } from '../motion/animals/quadruped-rig.js';
 import {
   HORSE_SCRATCH_SECONDS,
   HORSE_SHAKE_SECONDS,

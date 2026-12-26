@@ -4,7 +4,7 @@
  * @module
  */
 
-import { BONE } from '../../motion/animals/quadruped.js';
+import { BONE } from '../../motion/animals/quadruped-rig.js';
 import { eyeSocket, headMarks } from './cattle-head-marks.js';
 
 const { head: HEAD, jaw: JAW, lip: LIP } = BONE;

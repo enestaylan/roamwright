@@ -9,7 +9,8 @@ import { bakeHerdRunGround, herdRunGroundReader, visitHerdRunLooks } from '../mo
 import { MIX_SLOTS, mixOf } from '../motion/bodies/pose-mix.js';
 import { tablePoint } from '../motion/bodies/pose-table.js';
 import { runArrays, runFigure } from '../rendering/animals/animal-run-cast.js';
-import { bindRunLook, createHerdRunRenderer } from '../rendering/animals/herd-run.js';
+import { bindRunLook } from '../rendering/animals/herd-run-poses.js';
+import { createHerdRunRenderer } from '../rendering/animals/herd-run.js';
 
 const PLAN = {
   seed: 7,

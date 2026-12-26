@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createMarkerArrival, sceneMarkersIn, underRoof } from '../motion/visitor/marker-arrival.js';
-import { isMarkerFramed } from '../runtime/visitor/place-set-down.js';
+import { isMarkerFramed } from '../runtime/visitor/marker-framing.js';
 
 const ground = () => 1;
 const glade = over => ({ id: 'glade', flyable: true, bound: 200, ground, spawn: { x: 0, z: 60, yaw: 3 }, ...over });

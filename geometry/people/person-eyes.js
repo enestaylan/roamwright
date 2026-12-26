@@ -9,7 +9,7 @@ import { HEAD, HEAD_BONES } from '../bodies/figure-bones.js';
 import { FLESH } from './flesh-mesh.js';
 import { addSheet, mirrored } from './flesh-sheet.js';
 import { EYE } from './head-form.js';
-import { lidEdge } from './head-mesh.js';
+import { lidEdge } from './head-mesh-folds.js';
 
 /** How far the upper lids turn about the eyes to close (radians). */
 const SHUT = 0.74;

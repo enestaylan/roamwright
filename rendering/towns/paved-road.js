@@ -6,7 +6,8 @@
  */
 
 import * as THREE from 'three';
-import { GB, geometryView } from '../../geometry/builder/builder.js';
+import { GB } from '../../geometry/builder/builder.js';
+import { geometryView } from '../../geometry/meshes/geometry-view.js';
 import {
   AVENUE_CEDAR,
   PAVED_ROAD,
