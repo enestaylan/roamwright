@@ -273,6 +273,7 @@ export function createLazySets({ build, unfetched: tellUnfetched = () => {} }) {
  * @param {(kit: object, group: object, breathe: () => Promise<unknown>) => Promise<unknown>} [options.meshKitPaced] - The same over frames, for `finishPaced`; `meshKit` at once if not given.
  * @param {(rock: object, group: object) => void} [options.meshRock] - Meshes `rock` into `group` on `finish` when `rock.p.length > 0`.
  * @param {(space: object, solids: object[]) => void} [options.addSolids] - Registers collected colliders on `finish` when `enter` is true.
+ * @param {object[]} [options.solid=[]] - Where its colliders go: a list of the caller's, for a set built over what another has begun.
  * @returns {{
  *   O: { x: number, z: number },
  *   B: object,
@@ -280,12 +281,14 @@ export function createLazySets({ build, unfetched: tellUnfetched = () => {} }) {
  *   rng: () => number,
  *   Y: (x: number, z: number) => number,
  *   block: (s: object) => number,
+ *   floor: (deck: object) => number,
  *   build: (parts: Function) => void,
  *   drawnBy: (chance: () => number) => object,
  *   solid: object[],
  *   finish: (group?: object, enter?: boolean) => void,
  *   finishPaced: (breathe: () => Promise<unknown>, group?: object, enter?: boolean) => Promise<void>,
  * }}
+ *   `floor` lays a deck in `space.decks`, a step or a floor that carries a visitor, in the set's own metres as `block` takes a collider.
  *   `drawnBy` gives the same set drawn by another chance: what is built with it neither moves what comes after nor is moved by what came before.
  *   `finishPaced` is `finish` for a set raised in a world that is being drawn: a breath (`createBreather`) between the kit's kinds, the rock
  *   and the colliders, where the whole set's meshes made at once would hold a frame.
@@ -303,15 +306,16 @@ export function createSetFrame({
   meshKitPaced = async (kit, group) => meshKit(kit, group),
   meshRock = () => {},
   addSolids = () => {},
+  solid = [],
 }) {
   const kit = createKit();
   const rock = createRock ? createRock() : null;
   const rng = random ?? mulberry32(baseSeed + seed);
-  const solid = [];
   if (rock) {
     rock.ox = origin.x;
     rock.oz = origin.z;
   }
+  const there = own => ({ ...own, x: origin.x + own.x, z: origin.z + own.z });
   const buildBy = chance => parts => placeKit(kit, origin.x, 0, origin.z, 0, false, parts, chance);
   const frame = {
     O: origin,
@@ -319,7 +323,8 @@ export function createSetFrame({
     rock,
     rng,
     Y: (x, z) => space.ground(origin.x + x, origin.z + z),
-    block: s => solid.push({ ...s, x: origin.x + s.x, z: origin.z + s.z }),
+    block: s => solid.push(there(s)),
+    floor: deck => space.decks.push(there(deck)),
     build: buildBy(rng),
     drawnBy: chance => ({ ...frame, rng: chance, build: buildBy(chance) }),
     solid,
