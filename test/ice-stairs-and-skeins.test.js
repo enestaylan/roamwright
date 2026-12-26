@@ -1,4 +1,4 @@
-/** Ice by the piece, a stair that winds round its post, pools in the open, birds in a V, a herd far off, an antlered skull. */
+/** Ice by the piece, pools in the open, birds in a V, a herd far off, an antlered skull. */
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
@@ -10,7 +10,6 @@ import { beastSkull } from '../geometry/props/bone-parts.js';
 import { flake } from '../geometry/props/flake-part.js';
 import { iceBlock, icicles } from '../geometry/props/ice-parts.js';
 import { houseShell } from '../geometry/props/ruin-parts.js';
-import { windingStair } from '../geometry/towns/winding-stair.js';
 import { laidHide } from '../geometry/towns/yard-parts.js';
 import { mulberry32 } from '../math/numbers/random.js';
 import { createBirdSkeins } from '../rendering/animals/bird-skeins.js';
@@ -40,16 +39,6 @@ test('icicles hang down from their edge, none longer than the longest', () => {
   const { low, high } = boundsOf('ice', into => icicles(into, { wide: 6, count: 20, long: 2, thick: 0.2 }));
   assert.ok(high[1] <= 1e-6 && low[1] >= -2 && low[1] < -1.2);
   assert.ok(low[0] > -3.4 && high[0] < 3.4);
-});
-
-test('a winding stair rises from floor to floor within its breadth, and gives back its head', () => {
-  for (const pierced of [false, true]) {
-    const { low, high, joints } = boundsOf('trim', into => windingStair(into, { wide: 3, high: 5.2, above: 1, pierced }));
-    assert.ok(low[1] > -0.01 && Math.abs(high[1] - 6.2) < 0.02);
-    assert.ok(Math.max(-low[0], -low[2], high[0], high[2]) < 1.75);
-    assert.ok(Math.abs(joints.head.at.elements[13] - 5.2) < 1e-6);
-    assert.equal(joints.solids.length, 1);
-  }
 });
 
 test('a shell has its door where it is told', () => {

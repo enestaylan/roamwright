@@ -4,7 +4,20 @@
  * When travelling between separately loaded lands causes a fresh page load, the journey's
  * destination, travel mode (flying, altitude), return point, and arrival aim (`{ kind, id }`)
  * are recorded in session storage and consumed on the far side once the matching landing spot loads.
+ *
+ * ```js
+ * const kept = new Map(),
+ *   store = { getItem: key => kept.get(key) ?? null, setItem: (key, text) => kept.set(key, text), removeItem: key => kept.delete(key) },
+ *   journeys = createJourneyStore({ getStorage: () => store });
+ * journeys.onArrival('place', id => console.log('arrived at ' + id));
+ * journeys.note({ land: 'haven', x: 40, z: -20, aim: { kind: 'place', id: 'mill' } }); // before the page is left
+ * const journey = journeys.take('haven', 40, -20); // on the page that comes after it
+ * if (journey?.aim) journeys.arrive(journey.aim);
+ * ```
+ *
  * Worker-safe: storage access enters via an optional getter.
+ * @level page
+ * @need a journey that goes on after the page of another land has loaded
  * @module
  */
 

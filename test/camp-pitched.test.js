@@ -82,3 +82,25 @@ test('nobody sees into a tent, or past the dark in its doorway', () => {
         assert.ok(hit([through[0] + side * 3, y, 5.3], [through[0] - side * 1.8, y, 0.5]), `${x} ${y} from ${side}`);
       }
 });
+
+test('a tent of hides is a cone or a dome, its door to +z and its poles out over its crown', () => {
+  const reach = (thing, told) => {
+    const into = kit(),
+      { door, crown } = buildThing(into, thing, { seed: 3, tent: told }).tent,
+      points = into.cloth.p;
+    let half = 0;
+    for (let i = 0; i < points.length; i += 3) if (points[i + 1] > 1.4 && points[i + 1] < 1.6) half = Math.max(half, Math.abs(points[i]));
+    return {
+      half,
+      door: door.at.elements[14],
+      crown: crown.at.elements[13],
+      poles: Math.max(...into.wood.p.filter((_, i) => i % 3 === 1)),
+    };
+  };
+  const cone = reach('tipi', { high: 6 }),
+    dome = reach('domeTent', { wide: 4, high: 3 });
+  assert.equal(cone.door, 2.5);
+  assert.ok(cone.poles > cone.crown + 0.5);
+  assert.equal(dome.crown, 3);
+  assert.ok(dome.half > 1.5, 'a dome stands wide at the height of a man');
+});

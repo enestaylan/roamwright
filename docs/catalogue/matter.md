@@ -354,6 +354,18 @@ import { attachWorker } from 'roamwright/runtime/workers/worker.js';
 attachWorker({ port: self, jobs: { double: ({ value }) => value * 2 } });
 ```
 
+## Arrays that never stand twice in memory
+
+`roomier` of `math/numbers/array-room.js`. Typed arrays that grow and end without waiting for the collector. An array that outgrew its room, or whose work is over, stays in memory until the browser next collects, and a browser counts such arrays late: a builder that doubles its room holds two and three times what it needs, and a phone ends a page for it. These hand the memory back at once.
+
+```js
+import { letGo, roomier } from 'roamwright/math/numbers/array-room.js';
+
+let heights = new Float32Array(1024);
+heights = roomier(heights, 4096); // the numbers carried over; the old array is empty now
+letGo(heights);
+```
+
 ## Awnings, tents and sails that show their weave and let the sun through
 
 `createClothMaterial` of `rendering/materials/cloth-material.js`. Woven architectural cloth material (awnings, tents, sails, banners) with triplanar weave and crumple relief, distance-faded normal perturbation, backlit translucency, and optional street-lamp bounce at night.
@@ -606,6 +618,21 @@ const jobs = { 'plant texture': plantPixels }; // for `attachWorker`, asked for 
 plantPixels(0); // the pixels of the first bark
 ```
 
+## Long work that lets the page draw between its steps
+
+`nextFrame` of `runtime/frames/frame-yield.js`. Waits that give the page back its frame: for the next frame, or until that frame can be seen. For long jobs on the page's own thread.
+
+```js
+import { nextFrame } from 'roamwright/runtime/frames/frame-yield.js';
+
+for (const house of ['mill', 'inn']) {
+  console.log('raising the ' + house);
+  await nextFrame(); // the page draws, and the visitor sees how far it has come
+}
+```
+
+**Gives back:** Kept when the next frame begins. **Shown by:** [from-map.js](../../examples/from-map.js).
+
 ## Many lamps in a street, of which each wall is lit only by those that reach it
 
 `installLocalLightCulling` of `rendering/light/local-lights.js`. Makes lamps and fires cheaper to draw by passing over those that are dark, too far or behind the surface.
@@ -627,6 +654,26 @@ import { geometryView } from 'roamwright/geometry/meshes/geometry-view.js';
 const crate = new THREE.BoxGeometry(1, 1, 1),
   shared = geometryView(crate); // its own identity, the same buffers on the card
 ```
+
+## One long piece of work spread over frames, or done at once where nobody waits
+
+`atOnce` of `runtime/frames/in-steps.js`. Long work written as a generator that yields every fraction of a millisecond, so that the same code runs at once where nothing waits for it (a worker) and a few milliseconds a frame where a page is drawing (a browser with no workers to give).
+
+```js
+import { atOnce, overFrames } from 'roamwright/runtime/frames/in-steps.js';
+
+function* paintHouses(houses) {
+  for (const house of houses) {
+    house.isPainted = true;
+    yield; // here a frame may be drawn
+  }
+}
+const houses = [{}, {}, {}];
+await overFrames(paintHouses(houses));
+atOnce(paintHouses(houses)); // the same work, for a test or a build
+```
+
+**Gives back:** What it returns.
 
 ## One skinned body from two, or what of it goes with a bone
 
@@ -952,4 +999,14 @@ const country = createWildCountry({ noise: createNoise(7) }),
 import { KIND, garmentTag } from 'roamwright/geometry/bodies/garment-tags.js';
 
 const cloak = garmentTag(KIND.wool); // the number every point of the cloak carries
+```
+
+## Work that waits until the page has a moment to spare
+
+`whenIdle` of `runtime/frames/when-idle.js`. Runs a piece of work when the page has nothing better to do, and no later than it is told.
+
+```js
+import { whenIdle } from 'roamwright/runtime/frames/when-idle.js';
+
+whenIdle(() => console.log('the map is made ready, though nobody asked for it yet'), { timeout: 2000 });
 ```

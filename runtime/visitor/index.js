@@ -13,6 +13,8 @@ export { createVisitorStand } from './visitor-stand.js';
 export { createLandTravel, TRAVEL_WORDS } from './land-travel.js';
 export { createPlaceTravel } from './place-travel.js';
 export { placeSpot } from './place-spot.js';
+export { beforeSomeone, lookAtSomeone } from './before-someone.js';
+export { PLACE_CARD_WORDS, createPlaceCards } from './place-cards.js';
 export { createJourneyStore } from './journey.js';
 export { SET_DOWN_DEFAULTS, clearEyeFromObstacles, placeSetDown } from './place-set-down.js';
 export { MARKER_ARRIVAL_DEFAULTS, arriveFacingMarker, isMarkerFramed, projectCameraNdc } from './marker-framing.js';

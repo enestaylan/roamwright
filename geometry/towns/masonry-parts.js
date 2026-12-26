@@ -106,6 +106,7 @@ export const flagFloor = placedPart(
     others: [null], // the stone of every second flag, by chance; null, all alike
     border: [0, 0, 40, 'm'], // how broad a border of another stone runs round it
     borderStone: [null],
+    bed: [null], // the color of what they are laid in, seen in the joints between them: for a floor with no ground under it; null for none
     vary: [0, 0, 1],
     stuff: ['stone'],
     walked: [false], // whether it carries a visitor
@@ -121,6 +122,7 @@ export const flagFloor = placedPart(
       lay = (x0, z0, x1, z1, tone) =>
         buildFlagstones(into[own.stuff], { x0, z0, x1, z1, size, seed: own.seed, color: () => shaded(tone(), vary, chance) });
     inFrame(into, own, () => {
+      if (own.bed !== null) into[own.stuff].box(0, -0.12, 0, wide, 0.09, deep, paint(into, own.bed));
       lay(-inX, -inZ, inX, inZ, () => (others && chance() < 0.5 ? others : stone));
       if (!border) return;
       for (const [x0, z0, x1, z1] of [
@@ -350,6 +352,7 @@ export const stairFlight = placedPart(
     wide: [4, 0.3, 400, 'm'], // the steps
     long: [6, 0.2, 2000, 'm'], // over the ground
     rise: [3, 0.05, 1000, 'm'],
+    to: [null, -200, 1000, 'm'], // in place of `rise`: how high over the foot of the whole it climbs, wherever `onGround` sets its own foot
     count: [null, 1, 4000], // null, steps some 0.18 m high
     sunk: [0.4, 0, 400, 'm'], // how far each goes on under the foot of the flight
     nosing: [0, 0, 2, 'm'], // how long the worn, paler lip at each step's edge is, 0 for none
@@ -369,7 +372,8 @@ export const stairFlight = placedPart(
     walked: [false], // whether it carries a walker
   },
   (into, own) => {
-    const { wide, long, rise, sunk, nosing, cheek, cheekAt, tall, coping, out, vary } = own,
+    const { wide, long, sunk, nosing, cheek, cheekAt, tall, coping, out, vary } = own,
+      rise = own.to === null ? own.rise : Math.max(0.05, own.to - own.at.elements[13]),
       chance = mulberry32(own.seed),
       stone = stoneOf(into, own.stone),
       side = own.cheekStone === null ? stone : stoneOf(into, own.cheekStone),

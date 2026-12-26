@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createSearchDoor } from '../runtime/search/search-door.js';
-import { createSearchGatherer } from '../runtime/search/search-index-gather.js';
+import { createSearchGatherer, firstRule, shortPlace } from '../runtime/search/search-index-gather.js';
 import { packSearchIndex, unpackSearchIndex } from '../runtime/search/search-index-pack.js';
 
 function pageWithKeys() {
@@ -104,4 +104,23 @@ test('a name met twice is one entry, and who stands in the world is looked for w
     [[10, 'Millbrook', 'ann']],
   );
   assert.deepEqual([second.sceneOnly, second.spots.length], [true, 1]);
+});
+
+test('a place is told as a row has room for it, and a thing is listed by the first rule that holds', () => {
+  const without = /, some weeks earlier$/;
+  assert.equal(shortPlace('The quay at Low Haven, some weeks earlier', { without }), 'The quay at Low Haven');
+  assert.equal(shortPlace('The long gallery of the old keep, over the western gate'), 'The long gallery of the old keep');
+  assert.equal(
+    shortPlace('Yard, behind the long gallery of the old keep'),
+    'Yard, behind the long gallery of the old keep',
+    'too little would be left',
+  );
+  const rules = [
+    ['ship', ({ name }) => /boat/.test(name)],
+    ['house', ({ door }) => door],
+  ];
+  assert.deepEqual(
+    [{ name: 'boat', door: 1 }, { name: 'inn', door: 1 }, { name: 'hill' }].map(thing => firstRule(rules, thing, 'place')),
+    ['ship', 'house', 'place'],
+  );
 });

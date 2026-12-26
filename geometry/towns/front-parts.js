@@ -57,7 +57,7 @@ export const windowRows = placedPart(
     sills: [[1.2]], // how far up each row's sill is
     wide: [1.2, 0.2, 40, 'm'],
     high: [1.6, 0.3, 40, 'm'],
-    arched: [false],
+    arched: [false], // true, a round head; 'pointed', a lancet's
     coarse: [false], // a flat frame and no curtains, for a wall that is not seen close by
     but: [null], // `[column, row]` of those left out: a door is there
     empty: [false], // no glass: the dark inside a house nobody lives in

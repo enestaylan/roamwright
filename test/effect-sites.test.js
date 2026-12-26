@@ -4,7 +4,15 @@ import { PerspectiveCamera, Scene, Vector3 } from 'three';
 import { FLAME_KINDS, createFlameSources } from '../rendering/light/flame-sources.js';
 import { createFireLightWatch, hourShadow } from '../rendering/light/fire-light-watch.js';
 import { shakeCamera } from '../rendering/effects/particle-emitters.js';
-import { SITE_RANGE, createSiteSchedule, particleInterval, releaseSpaceSites, siteRank } from '../runtime/towns/effect-sites.js';
+import {
+  SITE_RANGE,
+  createSiteSchedule,
+  particleInterval,
+  mistAbout,
+  releaseSpaceSites,
+  siteRank,
+  wreckFires,
+} from '../runtime/towns/effect-sites.js';
 
 test('sites near the viewer in its space send up particles at their rate, and owe no burst after a pause', () => {
   const schedule = createSiteSchedule(),
@@ -237,4 +245,38 @@ test("a released space's sites leave the list, in order, and no other space's", 
   assert.equal(releaseSpaceSites(sites, 'hall'), 2);
   assert.deepEqual(sites, kept);
   assert.equal(releaseSpaceSites(sites, 'hall'), 0);
+});
+
+test('mist lies in banks round a place, on its ground', () => {
+  const banks = mistAbout({ x: 100, z: 0, count: 12, reach: [5, 20], up: 0.5, ground: x => x / 10, size: 3, space: 'mere' });
+  assert.equal(banks.length, 12);
+  for (const { type, x, y, z, size, space } of banks) {
+    const out = Math.hypot(x - 100, z);
+    assert.ok(out >= 5 && out <= 20 && Math.abs(y - x / 10 - 0.5) < 1e-9);
+    assert.deepEqual([type, size, space], ['mist', 3, 'mere']);
+  }
+});
+
+test('a wreck burns in several places, its smoke over some of its fires', () => {
+  const sites = wreckFires({
+      x: 0,
+      z: 0,
+      ground: () => 4,
+      fires: 6,
+      columns: 2,
+      reach: [3, 9],
+      seed: 11,
+      fire: { size: [1, 2] },
+      smoke: { aside: 0 },
+    }),
+    [fires, smoke] = ['fire', 'smoke'].map(kind => sites.filter(({ type }) => type === kind));
+  assert.deepEqual([fires.length, smoke.length], [6, 2]);
+  assert.ok(
+    fires.every(
+      ({ x, y, z, size, far }) => Math.hypot(x, z) >= 3 && Math.hypot(x, z) <= 9 && y >= 6 && size >= 1 && size <= 2 && far === 550,
+    ),
+  );
+  assert.ok(new Set(fires.map(({ size }) => size)).size === 6, 'no two alike');
+  for (const column of smoke) assert.ok(fires.some(({ x, y, z }) => x === column.x && z === column.z && column.y >= y + 8));
+  assert.deepEqual(wreckFires({ x: 0, z: 0, ground: () => 4, seed: 11 }), wreckFires({ x: 0, z: 0, ground: () => 4, seed: 11 }));
 });

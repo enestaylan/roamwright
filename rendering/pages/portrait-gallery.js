@@ -1,6 +1,19 @@
 /**
  * Portraits for the lists and cards of a page: a painted picture where there is one, else a photograph from the portrait studio,
  * taken one at a time and only for the cards that are on screen.
+ *
+ * ```js
+ * const portraits = createPortraitGallery({
+ *   renderer,
+ *   loadFaces: async () => ({ FACES: {}, FACE_OF: {} }), // painted pictures, where there are any
+ *   withActor: async (id, take) => take({ group: scene, height: 1.8 }), // else a figure stands for its photograph
+ *   painted: async () => {},
+ * });
+ * console.log(typeof portraits);
+ * ```
+ *
+ * @level page
+ * @need portraits for lists and cards, taken only of who is on screen
  * @module
  */
 import * as THREE from 'three';

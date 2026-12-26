@@ -13,6 +13,8 @@ export {
   streamDying,
   riverRibbon,
 } from './still-water.js';
+export { stirredWater } from './stirred-water.js';
+export { createWaterVeil, VEIL_SHEETS } from './water-veil.js';
 export { setSeaPlume } from './sea-plume.js';
 export { createSimpleWater } from './water-simple.js';
 export { meshStreamBanks } from './stream-banks.js';
@@ -48,3 +50,4 @@ export { waterShape } from './water-shape.js';
 export { createOpenPools } from './open-pools.js';
 export { createWaterJets } from './water-jets.js';
 export { WATER_LAYER, WATER_ORDER, waterMesh } from './water-meshes.js';
+export { createReefSurf } from './reef-surf.js';

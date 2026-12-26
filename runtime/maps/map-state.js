@@ -1,7 +1,18 @@
 /**
  * The record a map panel keeps, and the rules that move it: which view is open, where each sheet is centred and how far it
  * is zoomed, what is picked, and which layers are shown. Plain data, so a world's tests and tools can read it.
+ *
+ * ```js
+ * const map = Object.assign(createMapState({ view: 'region', land: { id: 'haven', x0: -200, z0: -200, size: 400 } }), { w: 600, h: 400 });
+ * showMapLayers(map, ['roads', 'cities']);
+ * zoomMap(map, 1.6);
+ * panMap(map, 30, 0);
+ * console.log(map.zoom, map.cx, toggleMapLayer(map, 'roads')); // the last: false, they are hidden now
+ * ```
+ *
  * Worker-safe: imports neither the DOM nor Three.js.
+ * @level page
+ * @need a map's place, zoom and layers as plain data
  * @module
  */
 import { clamp } from '../../math/numbers/scalar.js';

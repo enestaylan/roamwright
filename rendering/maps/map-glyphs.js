@@ -1,6 +1,17 @@
 /**
  * Cartographic 2D canvas glyphs, lettering, compass rose, scale bar, and sheet notes shared by
  * world sheets, land sheets, mini-maps, legends, and gazetteers.
+ *
+ * ```js
+ * const pen = canvas.getContext('2d');
+ * drawPeak(pen, 80, 60, 14);
+ * drawMapGlyph(pen, 'cities', 120, 90, 1.2);
+ * drawMapLabel(pen, 'Low Haven', 120, 108, 13, { italic: true });
+ * drawMapCompass(pen, 20, 20, 1);
+ * ```
+ *
+ * @level page
+ * @need the signs, letters and compass of a drawn map
  * @module
  */
 import { TAU } from '../../math/numbers/scalar.js';

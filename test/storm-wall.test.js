@@ -229,3 +229,18 @@ test('noise made over frames is the noise made at once, and a wall given it make
     once.dispose();
   });
 });
+
+test('a twin is the same cloud again, and one that shines has a light of its own', () => {
+  withCanvasStub(() => {
+    const wall = createStormWall({ layers: 1, along: 4, up: 2 }),
+      [again, lit] = [wall.twin(), wall.twin({ shines: [2, 1, 0.5] })];
+    assert.ok(again.geometry === wall.geometry && again.material === wall.material);
+    assert.ok(lit.geometry === wall.geometry && lit.material !== wall.material);
+    assert.equal(lit.material.uniforms.uNoise.value, wall.noiseTexture, 'one noise for all of them');
+    assert.deepEqual(lit.material.uniforms.uLight.value.toArray(), [2, 1, 0.5]);
+    assert.notDeepEqual(wall.material.uniforms.uLight.value.toArray(), [2, 1, 0.5]);
+    assert.equal(lit.material.blending, THREE.AdditiveBlending);
+    wall.dispose();
+    lit.material.dispose();
+  });
+});

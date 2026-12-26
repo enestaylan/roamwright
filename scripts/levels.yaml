@@ -2,7 +2,6 @@
 # `inside` a module of the engine that a world takes though it says no @need, `past` one that another folder takes though it is no part of
 # its own folder's face, `relayed` a name a module gives on that another makes. Never added to: `--lower` takes out what is gone.
 upward:
-  - rendering/world/world-films.js > runtime/pages/page-theme.js
   - rendering/world/world.js > rendering/world/world-page.js
   - rendering/world/world.js > runtime/loading/loading-page.js
   - rendering/world/world.js > runtime/loading/title-page.js
@@ -63,7 +62,6 @@ inside:
   - rendering/vehicles/street-beams.js
   - rendering/vehicles/street-traffic-view.js
   - rendering/vehicles/vehicle-fleet.js
-  - runtime/frames/frame-yield.js
   - runtime/workers/worker-imports.js
 past: []
 relayed: []

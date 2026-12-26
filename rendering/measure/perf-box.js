@@ -1,5 +1,18 @@
 /**
  * A small box in the corner of the page with the frame rate and what it costs.
+ *
+ * ```js
+ * const box = createPerfBox({
+ *   canvas: () => document.createElement('canvas'),
+ *   textElement: () => document.body.appendChild(document.createElement('pre')),
+ *   workerUrl: () => null, // without a worker it writes the lines itself
+ *   measureMemory: () => null,
+ * });
+ * console.log(typeof box);
+ * ```
+ *
+ * @level page
+ * @need the frame rate and what it costs, in a corner of the page
  * @module
  */
 
