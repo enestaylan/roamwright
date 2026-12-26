@@ -85,12 +85,13 @@ export function parseRoutePath(path, slugFn = defaultSlug) {
  * @param {object} [options.host=globalThis] Host exposing `location`, `history`, `document`, `window`, `performance`, `setInterval`, `clearInterval`, `setTimeout`.
  * @returns {{ startPath: string | null, forgetAddress: () => void, shownPath: () => string,
  *   start: (crossing?: boolean) => () => void, follow: (path: string, options?: { afterArrival?: boolean }) => void,
- *   sync: () => void }}
+ *   sync: () => void, isArriving: () => boolean }}
  *   `follow(path)` goes to `path` at once and holds the address bar on it for the settle window (a page shown before any world
  *   is entered); with `afterArrival` it is followed as a deep link is, on the first active poll after the arrival delay.
  *   `sync()` writes the address bar now for what is shown, as the poll would on its next tick: call it after a click changed the
  *   view at once (a page opened from a panel), so the address changes in the same task as the view. A settle window does not
  *   delay it and runs on; a deep link still to arrive, or a world not active, leaves the address as it is.
+ *   `isArriving()` tells whether a deep link is still to be followed: what is measured in the world waits until it has been.
  */
 export function createUrlRouter({
   basePath,
@@ -123,6 +124,7 @@ export function createUrlRouter({
     shown: null,
     heldUntil: 0,
     pending: queryPath ?? (here || null),
+    arriving: false, // a deep link taken up, in its delay before it is followed
   };
   if (state.pending && hist?.replaceState) {
     hist.replaceState(null, '', state.base + state.pending.replace(/^\/+/, ''));
@@ -149,7 +151,11 @@ export function createUrlRouter({
         if (path) {
           if (shouldCutToBlack(path)) onCutToBlack();
           state.heldUntil = perf.now() + arrivalMs + settleMs;
-          host.setTimeout(() => onNavigate(path), arrivalMs);
+          state.arriving = true;
+          host.setTimeout(() => {
+            state.arriving = false;
+            onNavigate(path);
+          }, arrivalMs);
         }
         return;
       }
@@ -200,5 +206,7 @@ export function createUrlRouter({
     write();
   }
 
-  return { startPath, forgetAddress, shownPath, start, follow, sync };
+  const isArriving = () => state.pending !== null || state.arriving;
+
+  return { startPath, forgetAddress, shownPath, start, follow, sync, isArriving };
 }

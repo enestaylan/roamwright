@@ -225,7 +225,7 @@ buildHouse(houses.site(houses.kitNew(), { seed: 3 }), HOUSES.gable.recipe, { w: 
 
 ## A kind of tree, stump or mushroom of my own, or one of the engine's on open ground
 
-`standGrown` of `geometry/props/growth-kinds.js`. The recipes of what a wood is strewn with: stumps, dead and fallen trees, driftwood, roots, mushrooms, tufts of grass and the nests of ants, each a row of parts.
+`standGrown` of `geometry/props/growth-kinds.js`. The recipes of what a wood is strewn with: stumps, dead and fallen trees, driftwood, roots, mushrooms, tufts of grass, dry palm fronds and the nests of ants, each a row of parts.
 
 ```js
 import { standGrown } from 'roamwright/geometry/props/growth-kinds.js';
