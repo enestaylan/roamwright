@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { GB } from '../geometry/builder/builder.js';
 import { arm } from '../geometry/people/arm-part.js';
 import { hand } from '../geometry/people/hand-part.js';
+import { vineWeb } from '../geometry/props/line-parts.js';
 import { beastSkull } from '../geometry/props/bone-parts.js';
 import { flake } from '../geometry/props/flake-part.js';
 import { iceBlock, icicles } from '../geometry/props/ice-parts.js';
@@ -126,4 +127,12 @@ test('an arm and its hand go into a kit of builders where its own frame stands',
   hand(kit, { at: wrist.at, fits: wrist });
   const { position } = kit.cloth.parts(false);
   assert.ok(position.length > 300 && position.every((value, i) => i % 3 !== 2 || value > 49));
+});
+
+test('a web of vines hangs between its two ends and down to the ground, and not under it', () => {
+  const into = new GB();
+  vineWeb(into, { from: [-3, 4.4, 0], to: [3, 3.8, 0], ropes: 9, hung: 6 });
+  const box = into.build().boundingBox ?? new THREE.Box3().setFromBufferAttribute(into.build().attributes.position);
+  assert.ok(box.min.y > -0.06 && box.min.y < 0.1 && box.max.y > 4 && box.max.y < 4.8);
+  assert.ok(box.min.x < -2.8 && box.min.x > -3.4 && box.max.x > 2.8 && box.max.x < 3.4);
 });

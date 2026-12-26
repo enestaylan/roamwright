@@ -4563,15 +4563,16 @@ import { createNoise } from 'roamwright/math/numbers/noise.js';
 const waters = createLandWaters({ vnoise: createNoise(7).vnoise, site: createLandSite() });
 ```
 
-## Roots, boughs or withies in a shape of my own; threads or webs slung between branches
+## Roots, boughs or withies in a shape of my own; threads or webs slung between branches; vines, creepers or lianas hung between two trees
 
-`bentLimbs` of `geometry/props/line-parts.js`. What is told by its lines alone: roots, withies or boughs that have grown or were bent into a shape of one's own; and fine strands slung from place to place, spiders' threads, gossamer, blown fleece.
+`bentLimbs` of `geometry/props/line-parts.js`. What is told by its lines alone: roots, withies or boughs that have grown or were bent into a shape of one's own; and fine strands slung from place to place, spiders' threads, gossamer, blown fleece; and a web of vines sagging from one tree to the next.
 
 ```js
 import { GeometryBuilder } from 'roamwright';
-import { bentLimbs, slungThreads } from 'roamwright/geometry/props/line-parts.js';
+import { bentLimbs, slungThreads, vineWeb } from 'roamwright/geometry/props/line-parts.js';
 
 bentLimbs(new GeometryBuilder(), { limbs: [{ points: [[0, 0, 0], [0.1, 0.9, 0], [0.6, 1.4, 0]], thick: 0.12 }], bark: 0x382b22 });
+vineWeb(new GeometryBuilder(), { from: [-3, 4.4, 0], to: [3, 3.8, 0], ropes: 9 });
 slungThreads(new GeometryBuilder(), { points: [[0, 2, 0], [3, 2.4, 1], [6, 2.1, 0]], strands: 3 });
 ```
 
