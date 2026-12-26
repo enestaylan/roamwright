@@ -1,6 +1,6 @@
 // Scans a world's films in headless Chromium using lens-clear.cjs + lens-sample.cjs without drawing intermediate frames,
 // writes JSON results per shard and worst-first Markdown lists, and captures verification stills onto one contact sheet.
-//   const { runLensScan, runLensStills, formatLensMarkdown } = require('roamwright/tools/lens-scan.cjs');
+//   const { runLensLook, runLensScan, runLensStills, formatLensMarkdown } = require('roamwright/tools/lens-scan.cjs');
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -347,4 +347,30 @@ async function runLensStills(
   return { sheetPath, tiles: tiles.length };
 }
 
-module.exports = { formatLensMarkdown, lensPageScript, parseLensScanArgs, runLensScan, runLensStills, scanFilmInPage };
+/**
+ * Scans, or with `--stills=` takes the stills it names; with `--beside` first the same on a second build, by the same finder in the same turn,
+ * into the folder `beside`.
+ *
+ * @param {object} driver Page driver from `createPageDriver`.
+ * @param {object} options
+ * @param {string[]} options.argv The words.
+ * @param {(scene: object) => string} [options.routeFor] Maps a scene to the address it is raised from.
+ * @param {string} [options.base2] The second build's address.
+ */
+async function runLensLook(driver, { argv, routeFor, base2 }) {
+  const { stills, sheet, quality, hide } = parseLensScanArgs(argv),
+    look = on =>
+      stills ? runLensStills(on, { items: JSON.parse(stills), routeFor, sheet, quality, hide }) : runLensScan(on, { argv, routeFor });
+  if (argv.includes('--beside')) {
+    if (!base2) throw new Error(`--beside needs a second build, in ${driver.env}_BASE2`);
+    await look({
+      ...driver,
+      BASE: base2,
+      OUT: path.join(driver.OUT, 'beside'),
+      routeUrl: (address, options) => driver.routeUrl(address, { base: base2, ...options }),
+    });
+  }
+  return look(driver);
+}
+
+module.exports = { formatLensMarkdown, lensPageScript, parseLensScanArgs, runLensLook, runLensScan, runLensStills, scanFilmInPage };

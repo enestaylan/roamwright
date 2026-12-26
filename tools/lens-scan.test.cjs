@@ -4,7 +4,7 @@ const test = require('node:test');
 const lensClear = require('./lens-clear.cjs');
 const { createLensSampler, invertMatrix4, isIgnoredMesh, transformBox } = require('./lens-sample.cjs');
 const { causeOf, createLensReasons } = require('./lens-why.cjs');
-const { formatLensMarkdown, parseLensScanArgs } = require('./lens-scan.cjs');
+const { formatLensMarkdown, parseLensScanArgs, runLensLook } = require('./lens-scan.cjs');
 
 const identity = () => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
 const translate = (x, y, z) => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1];
@@ -277,4 +277,32 @@ test('the finder says why something was in the way, and who was elsewhere than f
   const [fault] = reasons.explain([{ targetId: 'aim', blocker: 'torso (a)', t: 1.1, duration: 0.8 }]);
   assert.deepEqual([fault.why.cause, fault.why.body.place], ['blocker elsewhere', 1]);
   assert.equal(causeOf({ camera: 0, face: 0, body: null, foretold: true, seen: true }), 'as foretold, and seen');
+});
+
+test('--beside asks for a second build, and looks at it first, in a folder of its own', async () => {
+  const asked = [],
+    stop = new Error('seen enough'),
+    driver = {
+      env: 'WORLD',
+      OUT: require('node:path').join(require('node:os').tmpdir(), 'lens-beside'),
+      GPU: {},
+      longRun: () => {},
+      applyStorage: async () => {},
+      routeUrl: (address, { base = 'here' } = {}) => `${base}/${address}`,
+      chromium: {
+        launch: async () => ({
+          newContext: async () => ({ addInitScript: async () => {}, newPage: async () => ({}) }),
+          close: async () => {},
+        }),
+      },
+      closeBrowser: async () => {},
+      enter: async (_, url) => {
+        asked.push(url);
+        throw stop;
+      },
+    };
+  await assert.rejects(runLensLook(driver, { argv: ['--beside'] }), /WORLD_BASE2/);
+  await assert.rejects(runLensLook(driver, { argv: ['--beside'], base2: 'there' }), stop);
+  await assert.rejects(runLensLook(driver, { argv: [] }), stop);
+  assert.deepEqual(asked, ['there/', 'here/']);
 });

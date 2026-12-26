@@ -28,6 +28,7 @@
 /** @type {Readonly<Record<string, ToolLine>>} */
 const TOOLS = Object.freeze({
   ...require('./tool-table-looks.cjs'),
+  ...require('./tool-table-pages.cjs'),
   ...require('./tool-table-scenes.cjs'),
   ...require('./tool-table-measures.cjs'),
 });

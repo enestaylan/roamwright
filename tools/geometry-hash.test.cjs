@@ -6,6 +6,7 @@ const {
   hashBeastsInPage,
   hashCrowdMeshesInPage,
   hashFiguresInPage,
+  keepArraysInPage,
   parseGroundHashArgs,
   parseHashSceneArgs,
   prepareCrowdHashInPage,
@@ -143,4 +144,49 @@ test('crowd, figure, and beast hash in-page helpers hash geometry deterministica
   } finally {
     delete globalThis.window;
   }
+});
+
+test('numbers the page let go of are hashed like those it holds, and ones that are gone are said to be', t => {
+  const had = Object.getOwnPropertyDescriptor(globalThis, 'window'),
+    numbers = [1, 2, 3],
+    attribute = () => ({ array: new Float32Array(numbers) }),
+    letGo = owner => {
+      owner.bytes = owner.array.byteLength; // as releaseArray does
+      owner.array = null;
+      return owner;
+    },
+    person = (id, position) => [
+      id,
+      {
+        id,
+        kind: 'human',
+        built: true,
+        def: { look: {} },
+        hi: { skeleton: { bones: [] } },
+        lo: { geometry: { attributes: { position } } },
+      },
+    ];
+  t.after(() => {
+    delete Object.prototype.bytes;
+    if (had) Object.defineProperty(globalThis, 'window', had);
+    else delete globalThis.window;
+  });
+  const gone = { array: null };
+  globalThis.window = { app: { director: {}, actors: {} } };
+  keepArraysInPage();
+  const again = letGo(attribute());
+  again.array = new Float32Array([4, 5, 6]);
+  letGo(again);
+  Object.assign(window.app.actors, Object.fromEntries([
+    person('held', attribute()),
+    person('let', letGo(attribute())),
+    person('again', again),
+    person('gone', gone),
+  ])); // prettier-ignore
+  const far = Object.fromEntries(hashFiguresInPage({ debug: 'app' }).map(line => [line.split(/\s+/)[0], /far (\S+)/.exec(line)[1]]));
+  assert.match(far.held, /^[0-9a-f]{8}:12$/);
+  assert.equal(far.let, far.held);
+  assert.notEqual(far.again, far.held);
+  assert.equal(far.gone, 'position-let-go');
+  assert.equal(again.bytes, 12);
 });
