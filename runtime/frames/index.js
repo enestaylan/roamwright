@@ -7,6 +7,7 @@ export { createSteadyFrames } from './steady-frames.js';
 export { createFrameLoop, runFramesWhile } from './frame-loop.js';
 export { createWorldLoop } from './world-loop.js';
 export { whenIdle } from './when-idle.js';
+export { until } from './wait-until.js';
 export { createFramePacingMonitor } from './frame-pacing.js';
 export { createPerfWatch, formatLongFrameAttribution, formatLongFrameMessage } from './perf-watch.js';
 export { createPerfBoxState, formatPerfBoxLines } from './perf-box-text.js';

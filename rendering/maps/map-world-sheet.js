@@ -45,6 +45,20 @@ export const WORLD_SHEET_FRAME = Object.freeze({ fill: 'rgba(98,230,203,.12)', l
 export const sheetMark = (at, look) => ({ x: at.x, y: at.y, ...look, at });
 
 /**
+ * A mark made of a row of the world's atlas, with where the row leads: to a place (`go`), to a space of its own (`vision`), to a framed land
+ * (`chart`), or to an article.
+ *
+ * @param {{ x: number, y: number, desc?: string, go?: string, vision?: string, chart?: { id?: string }, article?: string }} row
+ * @param {{ name: string, kind: string }} told What a tap on it tells besides, or in place of the row's own; the row itself is told as `mark`.
+ * @param {object} look The mark's other fields.
+ * @returns {SheetMark}
+ */
+export function atlasMark(row, told, look) {
+  const { x, y, desc, go, vision, chart, article } = row;
+  return sheetMark({ x, y, desc, go, vision, chart: chart?.id, article, mark: row, ...told }, look);
+}
+
+/**
  * @typedef {object} SheetName
  * @property {string} text
  * @property {number} x

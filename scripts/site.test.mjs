@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { computePreloads } from './site.mjs';
-import { landOfPage, liftBuild } from './start-script.mjs';
+import { landOfPage, liftBuild, stepsOfPage } from './start-script.mjs';
 import { retainBuilds } from './keep-builds.mjs';
 
 test('computePreloads produces the expected markup and preload sets', () => {
@@ -61,6 +61,8 @@ test('liftBuild leaves a page that stands still from build to build, and a start
   assert.equal(one.page, two.page);
   assert.match(landOfPage(one.page, 'north'), /<title>x<\/title><script src="\/w\/start\.js" data-land="north"><\/script><\/head>/);
   assert.match(landOfPage(one.page, null), /<script src="\/w\/start\.js"><\/script>/);
+  assert.equal(stepsOfPage('<body class="x"><p>', 11), '<body data-arrival-steps="11" class="x"><p>');
+  assert.equal(stepsOfPage('<body>', null), '<body>');
   const said = [],
     window = {},
     document = { write: text => said.push(text) };

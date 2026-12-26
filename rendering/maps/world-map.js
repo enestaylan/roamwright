@@ -28,6 +28,7 @@ import { clamp } from '../../math/numbers/scalar.js';
 import { addPageStyle, pageElement } from '../../runtime/pages/page-theme.js';
 import { checkRows } from '../../runtime/kinds/check-rows.js';
 import { createMapState, showMapLayers } from '../../runtime/maps/map-state.js';
+import { leadsThere, pickOfMark, pickOfPlace, wayWords, zoomOn } from '../../runtime/maps/map-picks.js';
 import { formatSpotCard, isOnLand } from '../../runtime/maps/map-spot.js';
 import { createPanelFrame } from '../../runtime/pages/panel-frame.js';
 import { drawMapGlyph } from './map-glyphs.js';
@@ -53,6 +54,7 @@ export const WORLD_MAP_WORDS = Object.freeze({
   zoomFit: 'Show all (0)',
   close: 'Close',
   go: 'Fly here',
+  scene: 'Go to this scene',
   goKey: 'Space',
   read: 'Read about it',
   here: 'you are here',
@@ -76,8 +78,6 @@ export const LAND_LEGEND = Object.freeze([
 
 const KIND_ORDER = Object.keys(PLACE_KINDS); // a town first, then what is named for itself
 const KIND_GLYPH = { city: 'cities', landmark: 'landmarks', district: 'regions', region: 'regions' };
-const ZOOM_TO = { region: 2, city: 3 }; // how close a place is shown that was asked for in the list; others at PLACE_ZOOM
-const PLACE_ZOOM = 5;
 const ROUND_IT = 1.25; // how much more than a place the open map first shows
 const NIGHT_SHEET = 0.45; // how bright the small map is at night, of its brightness by day
 const FIT_ICON = 'M2.5 6.5V3.5a1 1 0 0 1 1-1h3M11.5 2.5h3a1 1 0 0 1 1 1v3M15.5 11.5v3a1 1 0 0 1-1 1h-3M6.5 15.5h-3a1 1 0 0 1-1-1v-3';
@@ -270,32 +270,22 @@ export function createWorldMap({
   }
 
   // The card's subject: a place of a land.
-  const subjectOf = place => ({
-    x: place.x,
-    z: place.z,
-    name: place.name,
-    kind: place.what ?? PLACE_KINDS[place.kind],
-    desc: place.desc,
-    ref: place,
-    land: state.land.id,
-  });
+  const subjectOf = place => pickOfPlace(place, state.land.id, place.what ?? PLACE_KINDS[place.kind]);
   // A visitor at the edge of a small place would have half of the open map empty: it opens on the place while they are near.
   function openOn({ middle, reach, size }) {
     const at = where();
     return middle && (!at || Math.hypot(at.x - middle.x, at.z - middle.z) < reach)
-      ? { ...middle, zoom: clamp(size / (reach * 2 * ROUND_IT), 1, PLACE_ZOOM) }
+      ? { ...middle, zoom: clamp(size / (reach * 2 * ROUND_IT), 1, zoomOn()) }
       : at;
   }
   function goTo(place, at = place) {
     if (!leads) return;
     frame.close();
-    leads({ x: at.x, z: at.z, name: place.name, place: place.ref ?? null });
+    const { name, go, vision, ref = null } = place;
+    leads(place.world && !place.spot ? { name, go, vision, place: ref } : { x: at.x, z: at.z, name, place: ref });
   }
   function show(place) {
-    panel.setView('region');
-    state.zoom = ZOOM_TO[place.kind] ?? PLACE_ZOOM;
-    state.cx = place.x;
-    state.cz = place.z;
+    panel.showLand(state.land, place);
     panel.select(subjectOf(place));
   }
 
@@ -334,13 +324,14 @@ export function createWorldMap({
     visitor: where,
     visitorOnLand: where,
     miniShown: () => where() !== null,
-    spot: (_view, at, x, z) =>
-      isOnLand(at, x, z)
+    spot: (view, at, x, z) =>
+      view !== 'world' && isOnLand(at, x, z)
         ? formatSpotCard({ land: at, x, z, at: { x, z, land: at.id }, namedPlaces: at.locations.filter(isNamedSpot) })
         : null,
-    selectionOf: hit => (hit.loc ? subjectOf(hit.loc) : null),
-    canGo: () => leads !== null,
-    goLabel: () => say.go,
+    selectionOf: hit =>
+      hit.at ? pickOfMark(hit.at, (x, y) => rules.spot('world', state.land, x, y)) : hit.loc ? subjectOf(hit.loc) : null,
+    canGo: picked => leads !== null && (!picked.world || leadsThere(picked)),
+    goLabel: picked => wayWords(picked, { go: say.go, fly: say.fly ?? say.go, scene: say.scene }),
     go: picked => goTo(picked, picked.spot ?? picked),
     canRead: picked => read !== null && !!picked.ref && hasArticle(picked.ref),
     read: picked => read(picked.ref),

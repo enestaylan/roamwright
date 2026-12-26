@@ -7,9 +7,11 @@
  */
 import { atOnce, frame as pageFrame, isWork, overFrames } from '../../runtime/frames/in-steps.js';
 import { createMapState, panMap, resetMapView, zoomMap, zoomToCluster } from '../../runtime/maps/map-state.js';
+import { zoomOn } from '../../runtime/maps/map-picks.js';
 import { fitMapDimensions, frameMapSheet, pickMapHit } from '../../runtime/maps/map-view.js';
 import { bindMapInput, fitMapCanvas } from './map-input.js';
 import { paintMiniMap } from './map-mini.js';
+import { createStrokeSettler } from './stroke-settler.js';
 
 const MINI_PERIOD = 0.12; // seconds between the mini-map's paints: a few times a second is enough for a sign that walks
 const NAMES_A_REST = 16, // names of the closed sheet drawn in one go; each go copies the sheet, so they are few
@@ -26,7 +28,8 @@ const VIEWS = ['region', 'world', 'places'];
  * @param {'world'|'region'} [options.firstView='world'] The sheet it opens on; a world of one land has no world sheet.
  * @param {object} [options.host=globalThis] Gives `requestAnimationFrame`, `devicePixelRatio` and what `fitMapCanvas` reads.
  * @returns {object} The panel: `state`, `view`, `attach`, `bind`, `setView`, `fit`, `predictWorldView`, `open`, `opened`, `update`, `tap`, `select`,
- *   `zoom`, `resetView` and `dispose`.
+ *   `zoom`, `resetView` and `dispose`; `showWorld(x, y, zoom)` opens the world's sheet about a point of it, and `showLand(land, place, zoom)` a
+ *   land's about a place (`{ x, z, kind }`), as near as its kind is looked at unless `zoom` says.
  */
 export function createMapPanel({
   state = createMapState(),
@@ -196,29 +199,6 @@ export function createMapPanel({
     if (isWork(work)) atOnce(work);
   }
 
-  // Has the browser draw what the closed canvas was given: it keeps a hidden canvas's strokes until something reads them.
-  // The first reading also readies its letters, pictures and 2D programs. `settle()` does it, `done()` lets its canvas go.
-  function strokeSettler() {
-    let probe = null,
-      probeCtx = null;
-    try {
-      probe = typeof host.OffscreenCanvas === 'function' ? new host.OffscreenCanvas(256, 256) : null;
-      probeCtx = probe?.getContext('2d') ?? null;
-    } catch {
-      // a page that has no such canvas draws the strokes at the first opening
-    }
-    return {
-      settle() {
-        if (!probeCtx) return;
-        probeCtx.drawImage(page.canvas, 0, 0, 1, 1, 0, 0, 1, 1);
-        probe.transferToImageBitmap?.().close?.();
-      },
-      done() {
-        if (probe) probe.width = probe.height = 0;
-      },
-    };
-  }
-
   /**
    * Paints the world sheet into the closed map canvas ahead of its first opening, a few milliseconds a frame when the world's
    * `paintWorld` gives its work in steps, so that nothing on the page is held. Given up when the panel opens meanwhile.
@@ -241,7 +221,7 @@ export function createMapPanel({
     if (page.canvas.height !== targetView.h) page.canvas.height = targetView.h;
     const ctx = page.canvas.getContext('2d');
     if (!ctx) return false;
-    const strokes = strokeSettler();
+    const strokes = createStrokeSettler(page.canvas, host);
     let named = 0; // names written that are not drawn yet
     const settle = () => {
         strokes.settle();
@@ -305,6 +285,22 @@ export function createMapPanel({
 
   function setView(v) {
     applyView(v, true);
+  }
+
+  // The world's sheet about a point of it, in its own units.
+  function showWorld(x, y, zoomTo) {
+    setView('world');
+    state.wz = zoomTo;
+    state.wx = x;
+    state.wy = y;
+  }
+  // A land's own sheet about a place of it, as near as such a place is looked at.
+  function showLand(land, { x, z, kind }, zoomTo = zoomOn(kind)) {
+    state.land = land;
+    setView('region');
+    state.zoom = zoomTo;
+    state.cx = x;
+    state.cz = z;
   }
 
   // The panel opens on its first sheet, whichever was open last; a land's own sheet shows the land the visitor is in and is centred
@@ -474,6 +470,8 @@ export function createMapPanel({
     /** Binds the tabs, the canvas's gestures, the zoom buttons and the card's buttons, once the page is laid out. */
     bind,
     setView,
+    showWorld,
+    showLand,
     fit,
     predictWorldView,
     primeWorld,

@@ -7,10 +7,11 @@ import { bootPage, BOOT_WORDS } from '../runtime/loading/page-boot.js';
 import { fakePage } from '../tools/fake-page.mjs';
 
 /** A page as it opens in a tab that keeps `kept`: its first script has run, and `bar` is the world's own. */
-function openPage(kept, address, opened = 'navigate') {
+function openPage(kept, address, opened = 'navigate', told = null) {
   const host = fakePage(),
     url = new URL(address, 'https://haven.test');
   host.document.body.innerHTML = loadingBarHtml();
+  if (told) host.document.body.dataset.arrivalSteps = String(told);
   Object.assign(host, {
     location: { pathname: url.pathname, search: url.search, replace() {} },
     sessionStorage: {
@@ -101,4 +102,11 @@ test('a job longer than was thought makes the row longer, and the bar still goes
   for (let i = 1; i < seen.length; i++) assert.ok(seen[i].step > seen[i - 1].step && seen[i].share > seen[i - 1].share);
   assert.deepEqual(seen.at(-1), { step: 6, steps: 6, share: 1 });
   assert.deepEqual(count.step(5, 5, 'Work 5'), seen.at(-1), 'the same words are the same step');
+});
+
+test("an address's own page tells how far its place is, and the first line counts to it", () => {
+  const read = (address, told) => openPage({}, address, 'navigate', told).read().steps;
+  assert.equal(read('/location/quay/', 13), 13);
+  assert.equal(read('/location/quay/', null), 9);
+  assert.equal(read('/map/', 13), 2, 'a panel over the title raises no land');
 });
