@@ -38,7 +38,7 @@ export const CREATURE_NAMES = Object.freeze({
     ...['horse', 'fineHorse', 'draughtHorse', 'mule', 'ass'],
     ...['cow', 'ox', 'sheep', 'goat', 'reindeer', 'bison', 'camel', 'pack camel'],
   ],
-  bird: ['raven', 'crow', 'gull', 'vulture', 'condor', 'pigeon', 'starling', 'hen', 'sparrow', 'duck', 'goose', 'hawk', 'stork'],
+  bird: ['raven', 'crow', 'gull', 'vulture', 'condor', 'pigeon', 'starling', 'hen', 'sparrow', 'duck', 'goose', 'hawk', 'stork', 'owl'],
   fish: ['catfish', 'shark', 'herring', 'trout', 'carp', 'eelCatfish'],
   insect: ['fly', 'wasp', 'moth', 'butterfly', 'dragonfly', 'ant', 'beetle', 'spider', 'crab', 'bee', 'horsefly'],
   limbed: [
