@@ -2,7 +2,21 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from 'three';
 import { createQualityLadder } from '../runtime/device/quality-ladder.js';
-import { DESK_STEPS, PHONE_STEPS, QUALITY_LEVELS, createWorldQuality } from '../rendering/world/world-quality.js';
+import { createHash } from 'node:crypto';
+import { resolveDevicePresets } from '../runtime/device/device-quality.js';
+import { levelFaults } from '../runtime/device/level-faults.js';
+import { createLevelFigures } from '../runtime/device/quality-ladder.js';
+import { LEVELS } from '../runtime/device/quality-store.js';
+import {
+  DESK_FRAME,
+  DESK_STEPS,
+  PHONE_FRAME,
+  PHONE_LEVELS,
+  PHONE_STEPS,
+  QUALITY_FULLER,
+  QUALITY_LEVELS,
+  createWorldQuality,
+} from '../rendering/world/world-quality.js';
 
 const PHONE = { kind: 'phone', handheld: true, aim: 'performance', memoryGB: 6, cores: 6 },
   DESK = { kind: 'desktop', handheld: false, aim: 'quality', memoryGB: 32, cores: 10 };
@@ -107,4 +121,46 @@ test("a desk's Medium is the last setting of every part, and a world's own part 
   for (const [key, value] of Object.entries(last)) assert.equal(seen.level[key], value, key);
   assert.equal(seen.post.bloomEvery, last.glowEvery);
   assert.equal(seen.post.aoEnabled, last.occlusion);
+});
+
+// The figures of every level a page may take by itself, as a world of the engine gets them, with the order Automatic goes in.
+function figuresOn(aim) {
+  const [steps, frame] = aim === 'performance' ? [PHONE_STEPS, PHONE_FRAME] : [DESK_STEPS, DESK_FRAME],
+    ladder = createQualityLadder({ steps, frame }),
+    laidOver = under => Object.fromEntries(LEVELS.map(each => [each, { ...under[each], ...ladder.figuresOf(each) }])),
+    figuresOf = createLevelFigures(resolveDevicePresets(laidOver(QUALITY_LEVELS), { aim }, laidOver(PHONE_LEVELS)), ladder),
+    sorted = value =>
+      Array.isArray(value) || !value || typeof value !== 'object'
+        ? value
+        : Object.fromEntries(
+            Object.keys(value)
+              .sort()
+              .map(key => [key, sorted(value[key])]),
+          );
+  return {
+    orders: ladder.orders,
+    levels: [...new Set([...ladder.names, ...ladder.orders.script])].map(name => [name, sorted(figuresOf(name))]),
+  };
+}
+
+test('Low, Medium, High and what Automatic has between them are what they were: change a fingerprint only where a change was asked for', () => {
+  const print = aim =>
+    createHash('sha256')
+      .update(JSON.stringify(figuresOn(aim)))
+      .digest('hex')
+      .slice(0, 16);
+  assert.deepEqual([print('performance'), print('quality')], ['2bb392b73113ea14', 'e3cc27a155a3f90a']);
+});
+
+test('Ultra has every figure of the levels, none at less than High, and Automatic never takes it', () => {
+  const { ultra, ...rest } = QUALITY_LEVELS,
+    parts = Object.assign({}, ...PHONE_STEPS.map(({ settings }) => settings[0]));
+  for (const [high, steps] of [
+    [rest.high, DESK_STEPS],
+    [{ ...rest.high, ...parts }, PHONE_STEPS],
+  ]) {
+    const { orders, names } = createQualityLadder({ steps });
+    const levels = { ...rest, phone: PHONE_LEVELS.low, full: parts, high, ultra };
+    assert.deepEqual(levelFaults({ levels, fuller: QUALITY_FULLER, automatic: [...names, ...orders.card, ...orders.script] }), []);
+  }
 });

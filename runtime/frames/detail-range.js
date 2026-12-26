@@ -70,15 +70,16 @@ export function detailLevel(squared, previous, lens, ranges) {
  * @param {Array<{ x: number, z: number, range: number, y?: number, from?: number, box?: { isBox3?: boolean }, group?: { visible: boolean } | null, far?: { visible: boolean } | null, raise?: (() => { visible: boolean }) | null }>} groups
  * @param {{ x: number, y: number, z: number }} eye Camera or viewer position in metres.
  * @param {{ intersectsBox: (box: object) => boolean } | null} [frustum=null] Optional culling frustum tested against `entry.box`.
+ * @param {number} [reach=1] How many times its `range` each is shown to.
  */
-export function updateNearGroups(groups, eye, frustum = null) {
+export function updateNearGroups(groups, eye, frustum = null, reach = 1) {
   const ex = eye.x,
     ey = eye.y,
     ez = eye.z;
   for (let i = 0; i < groups.length; i++) {
     const entry = groups[i],
       d = Math.hypot(ex - entry.x, ez - entry.z, entry.y === undefined ? 0 : ey - entry.y),
-      inRange = d < entry.range && !(d < entry.from),
+      inRange = d < entry.range * reach && !(d < entry.from),
       inView = !frustum || !entry.box || frustum.intersectsBox(entry.box),
       shown = inRange && inView;
     if (shown && entry.raise) [entry.group, entry.raise] = [entry.raise(), null];

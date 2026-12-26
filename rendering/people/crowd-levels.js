@@ -15,7 +15,6 @@
  * @module
  */
 
-import { clamp } from '../../math/numbers/scalar.js';
 import { detailLens, detailLevel } from '../../runtime/frames/detail-range.js';
 
 // (a look's near body holds all that its people choose among, so it is for those one can see the threads of)
@@ -47,7 +46,7 @@ export function crowdTier(d2, previous, lens) {
  * @returns {number}
  */
 export function crowdLevel(d2, previous, lens, detailScale = 1) {
-  const scale = clamp(detailScale, 0.25, 2);
+  const scale = Math.max(0.25, detailScale);
   return crowdTier(d2 / (scale * scale), previous, lens);
 }
 

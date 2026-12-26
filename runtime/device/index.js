@@ -2,7 +2,8 @@
 
 export { describeDevice, readDevice } from './device.js';
 export { choosePostPipeline, createDeviceQuality, groundRenderOrder, resolveDevicePresets } from './device-quality.js';
-export { LEVELS, createQualityStore, presetOf } from './quality-store.js';
-export { createQualityFit } from './quality-fit.js';
+export { BY_HAND, CHOICES, LEVELS, createQualityStore, openedByHand, presetOf } from './quality-store.js';
+export { createQualityFit, offerFor } from './quality-fit.js';
+export { levelFaults } from './level-faults.js';
 export { createLevelFigures, createQualityLadder } from './quality-ladder.js';
 export { lowerQualityLevel, watchContextLost } from './context-lost.js';

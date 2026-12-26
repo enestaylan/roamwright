@@ -87,8 +87,10 @@ export function hourShadow(hourShare, source, night, [from, to] = SHADOW_DUSK) {
  * @param {(x: number, y: number, z: number, reach: number) => boolean} [options.stirs] Whether something moved within `reach` of
  *   the flame (`createCasterMotion`); none redraws the shadow while lit.
  * @param {number} [options.count=5] Real point lights: each adds its share to the shading of every lit surface, so few.
+ * @param {number} [options.reach=70] Metres from the eye within which a flame can hold one.
  * @param {Record<string, number>} [options.shadowMaps={ low: 0, medium: 256, high: 512 }] The side of each face of the first
  *   light's shadow, by quality preset (0: none).
+ * @param {number} [options.shadowEvery=2] Of how many frames that shadow is drawn anew on one.
  * @param {number} [options.shadowReach=14] Metres round its flame that the first light's shadow takes in.
  * @param {number[]} [options.shadowDusk] Where the first light's shadow starts and is full between its flame's day and night
  *   shares (`hourShadow`): by day it casts and redraws nothing; at night it is as it always was.
@@ -122,8 +124,10 @@ export function createFireLightWatch({
   stillShadow = null,
   stirs = null,
   count = 5,
+  reach = 70,
   shadowMaps = { low: 0, medium: 256, high: 512 },
   shadowSize = null,
+  shadowEvery = 2,
   shadowReach = 14,
   shadowDusk = SHADOW_DUSK,
   poolDefines = null,
@@ -137,19 +141,19 @@ export function createFireLightWatch({
   const lead = { position: new THREE.Vector3(), intensity: 0, on: false };
   const strength = (rec, night) => rec.power * hourShare(rec, night);
   // The shadow is six draws of what moves round the flame over the picture of what stands still: only while the light is up, at
-  // most every other frame (people move slowly against the time it takes), and only when something within its reach moved.
-  const redrawShadow = createShadowRedraw({ every: 2, anyway: 30 }),
+  // most every `shadowEvery` frames (people move slowly against the time it takes), and only when something within its reach moved.
+  const redrawShadow = createShadowRedraw({ every: shadowEvery, anyway: 30 }),
     stirsNear = stirs ? (x, y, z) => stirs(x, y, z, shadowReach) : () => true,
     stale = stillShadow ? stillShadow.stale : () => false;
 
   function build(preset) {
-    budget = createLightBudget({ parent, strength, flicker, count });
+    budget = createLightBudget({ parent, strength, flicker, count, reach });
     const shadow = budget.lights[0].shadow;
     shadow.camera.near = SHADOW.near;
     shadow.camera.far = shadowReach;
     shadow.bias = SHADOW.bias;
     shadow.normalBias = SHADOW.normalBias;
-    shadow.autoUpdate = false; // redrawn only while the light is lit, every other frame (update)
+    shadow.autoUpdate = false; // redrawn only while the light is lit, and not in every frame (update)
     stillShadow?.keep(budget.lights[0]);
     fitShadow(preset);
     pools = createFirePools({ parent, flicker, defines: poolDefines });
