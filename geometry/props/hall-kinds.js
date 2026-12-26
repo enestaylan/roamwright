@@ -1,5 +1,5 @@
 /**
- * The recipes of what stands in a guards' hall, an armoury and a tomb: a rack with its swords, a shield, a post to strike at, a fireplace,
+ * The recipes of what stands in a guards' hall, an armoury and a tomb: a rack with its swords, a shield, a helmet, a post to strike at, a fireplace,
  * a coffin of stone and the dead in a shroud.
  *
  * @level whole
@@ -13,6 +13,7 @@ import { shield } from './shield-parts.js';
 import { firewood } from './small-parts.js';
 import { FIRE } from './street-kinds.js';
 import { stoneCoffin } from './tomb-parts.js';
+import { vessel } from './vessel-parts.js';
 
 /** @type {Object<string, { title: string, usual?: object, recipe: object }>} By name, as `buildThing` takes them. */
 export const HALL = {
@@ -24,6 +25,27 @@ export const HALL = {
   },
   looseTool: { title: 'Tool out of hand', usual: { tool: 'huntingSpear' }, recipe: { tool: { part: looseTool } } },
   shield: { title: 'Shield', recipe: { shield: { part: shield } } },
+  // put down on its rim, or on whatever stands under it
+  helmet: {
+    title: 'Helmet out of use',
+    usual: { wide: 0.3, high: 0.24, color: 0x8b8e91 },
+    recipe: {
+      bowl: {
+        part: vessel,
+        closed: true,
+        of: 'iron',
+        outline: [
+          [1, 0],
+          [0.97, 0.1],
+          [0.79, 0.14],
+          [0.8, 0.45],
+          [0.66, 0.76],
+          [0.36, 0.95],
+          [0.02, 1],
+        ],
+      },
+    },
+  },
   practicePost: { title: 'Practice post', recipe: { post: { part: practicePost } } },
   fireplace: {
     title: 'Fireplace',
