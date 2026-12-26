@@ -155,9 +155,9 @@ function watchMemory({ cores, who }) {
   wrap('deleteBuffer', ([buffer]) => buffer && drop('buffers', buffer));
   wrap('deleteTexture', ([object]) => object && drop('textures', object));
   wrap('deleteRenderbuffer', ([object]) => object && drop('targets', object));
-  if (!who) return;
 
-  const { note } = (book.arrays = watchArrays());
+  // what each worker is asked is always kept, so that a page that never plays can say what it waits for; who made what only with `who`
+  const { note } = who ? (book.arrays = watchArrays()) : {};
   const { set, get } = Object.getOwnPropertyDescriptor(Worker.prototype, 'onmessage'),
     { postMessage } = Worker.prototype;
   const asked = new WeakMap(),
@@ -192,7 +192,7 @@ function watchMemory({ cores, who }) {
                   if (buffer.byteLength >= 4096) note(buffer, `from a worker: ${job}`);
                 }
               };
-            visit(event.data?.result);
+            if (note) visit(event.data?.result);
             listener.call(this, event);
           }),
       );
@@ -212,29 +212,56 @@ function watchMemory({ cores, who }) {
  * @param {number} [options.seconds=6] How long to go on watching once the page plays.
  * @param {boolean} [options.who=false] Whether to name who made the arrays held at the worst moment. It costs memory of its own.
  * @param {boolean} [options.steps=false] Whether to print each loading step's most.
+ * @param {string} [options.base2] A second build's address: each place is then opened in both by turns, since times and peaks of two
+ *   runs cannot be compared.
  * @param {string} [options.stepText] Selector of the element that says which step the loading is at.
  */
 async function runMemoryPeak(
   driver,
-  { addresses = [''], quality = 'medium', cores = 4, visits = 2, seconds = 6, who = false, steps = false, stepText = '.ld-bar span' } = {},
+  {
+    addresses = [''],
+    quality = 'medium',
+    cores = 4,
+    visits = 2,
+    seconds = 6,
+    who = false,
+    steps = false,
+    base2 = '',
+    stepText = '.ld-bar span',
+  } = {},
 ) {
   const rows = [];
-  for (const address of addresses) {
-    const browser = await driver.chromium.launch({ executablePath: driver.shell, ...driver.GPU });
-    const { processInfo } = await (await browser.newBrowserCDPSession()).send('SystemInfo.getProcessInfo'),
-      browserPid = processInfo.find(({ type }) => type === 'browser').id;
-    const context = await browser.newContext({ viewport: { width: 1280, height: 720 } });
-    await driver.applyStorage(context, { quality, muted: '1' });
-    await context.addInitScript({ content: `${watchArrays}\n(${watchMemory})(${JSON.stringify({ cores, who })});` });
-    for (let visit = 1; visit <= visits; visit++) rows.push({ address, visit, ...(await watchVisit(driver, browserPid, context, address, { seconds, who, steps, stepText })) }); // prettier-ignore
-    await driver.closeBrowser(browser);
-  }
+  const builds = base2
+    ? [
+        ['other', base2],
+        ['this', undefined],
+      ]
+    : [['', undefined]];
+  for (const address of addresses)
+    for (const [build, base] of builds) {
+      const browser = await driver.chromium.launch({ executablePath: driver.shell, ...driver.GPU });
+      const { processInfo } = await (await browser.newBrowserCDPSession()).send('SystemInfo.getProcessInfo'),
+        browserPid = processInfo.find(({ type }) => type === 'browser').id;
+      const context = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+      await driver.applyStorage(context, { quality, muted: '1' });
+      await context.addInitScript({ content: `${watchArrays}\n(${watchMemory})(${JSON.stringify({ cores, who })});` });
+      for (let visit = 1; visit <= visits; visit++) {
+        const seen = await watchVisit(driver, browserPid, context, address, { base, seconds, who, steps, stepText }).catch(error => ({
+          failed: error.message,
+        }));
+        if (seen.failed) {
+          console.log(`NEVER PLAYED ${build} visit ${visit}, ${seen.failed}`);
+          process.exitCode = 1;
+        } else rows.push({ address, build, visit, ...seen });
+      }
+      await driver.closeBrowser(browser);
+    }
   console.log(
     '\nMB at most:                       page  graphics | script  arrays  workers  card(buffers textures targets) | after  page graphics | held after collection: script arrays, workers (how many) script arrays | ready ms',
   );
   for (const r of rows)
     console.log(
-      `${(r.address || 'title').slice(0, 26).padEnd(27)} visit ${r.visit} ${inMB(r.renderer)} ${inMB(r.gpu)}   | ${inMB(r.used)}  ${inMB(r.arrays)}  ${inMB(r.workers)}   ${inMB(r.card)} (${inMB(r.cardAt.buffers)} ${inMB(r.cardAt.textures)} ${inMB(r.cardAt.targets)})       | ${inMB(r.after[0])} ${inMB(r.after[1])}   | ${r.collected.slice(0, 2).map(inMB).join('')}, (${r.workerCount})${r.collected.slice(2).map(inMB).join('')}  | ${r.ready}`,
+      `${(r.address || 'title').slice(0, 26).padEnd(27)} ${r.build.padEnd(5)} visit ${r.visit} ${inMB(r.renderer)} ${inMB(r.gpu)}   | ${inMB(r.used)}  ${inMB(r.arrays)}  ${inMB(r.workers)}   ${inMB(r.card)} (${inMB(r.cardAt.buffers)} ${inMB(r.cardAt.textures)} ${inMB(r.cardAt.targets)})       | ${inMB(r.after[0])} ${inMB(r.after[1])}   | ${r.collected.slice(0, 2).map(inMB).join('')}, (${r.workerCount})${r.collected.slice(2).map(inMB).join('')}  | ${r.ready}`,
     );
   return rows;
 }
@@ -253,7 +280,7 @@ async function stillHeld(cdp, workers, askWorker) {
   return sum;
 }
 
-async function watchVisit(driver, browserPid, context, address, { seconds, who, steps, stepText }) {
+async function watchVisit(driver, browserPid, context, address, { base, seconds, who, steps, stepText }) {
   const page = await context.newPage();
   page.on('pageerror', e => console.log('PAGE ERROR', e.message.slice(0, 300)));
   const cdp = await context.newCDPSession(page);
@@ -354,7 +381,19 @@ async function watchVisit(driver, browserPid, context, address, { seconds, who, 
     }
   })();
   const began = Date.now();
-  await driver.enter(page, driver.routeUrl(address));
+  const troubles = [];
+  page.on('pageerror', error => troubles.push(error.message));
+  page.on('console', message => /^(error|warning)$/.test(message.type()) && troubles.push(message.text()));
+  await driver.enter(page, driver.routeUrl(address, { base })).catch(async error => {
+    // a page that never plays says where it stands: its step, what each worker was asked and has not answered, and what it said
+    const unanswered = await page.evaluate(() => window.__memory.asked).catch(() => null);
+    watching = false;
+    feet.kill();
+    await page.close().catch(() => {});
+    throw new Error(
+      `${address}: ${error.message.split('\n')[0]} at "${step}"; not answered: ${JSON.stringify(unanswered)}; said: ${troubles.slice(-8).join(' | ')}`,
+    );
+  });
   const ready = Date.now() - began;
   await page.waitForTimeout(seconds * 1000);
   watching = false;
