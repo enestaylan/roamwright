@@ -237,6 +237,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a trunk, a bough, a root, a stalk or a cap, for a plant or a dead tree of my own](part.md#a-trunk-a-bough-a-root-a-stalk-or-a-cap-for-a-plant-or-a-dead-tree-of-my-own): `bole`
 - [a trunk, a neck, a head, legs or a tail, for a beast of my own](part.md#a-trunk-a-neck-a-head-legs-or-a-tail-for-a-beast-of-my-own): `trunk`
 - [a tuft of a plain's or a dry land's grass, near and far](part.md#a-tuft-of-a-plains-or-a-dry-lands-grass-near-and-far): `tussockGeometry`
+- [a value that follows keys in time, easing from one to the next](part.md#a-value-that-follows-keys-in-time-easing-from-one-to-the-next): `easedKeys`
 - [a walk of boards on piles round a pond or along a bank](part.md#a-walk-of-boards-on-piles-round-a-pond-or-along-a-bank): `boardwalk`
 - [a wall of dressed stone, a buttress, a round tower, an arched gateway, a long stair, a paved floor, a parapet with merlons, spikes on a wall against climbers](part.md#a-wall-of-dressed-stone-a-buttress-a-round-tower-an-arched-gateway-a-long-stair-a-paved-floor-a-parapet-with-merlons-spikes-on-a-wall-against-climbers): `courseWall`
 - [a wall, a gate or a court sheathed in the light of a power](part.md#a-wall-a-gate-or-a-court-sheathed-in-the-light-of-a-power): `createWallSheen`
@@ -265,6 +266,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [bones lying about over an open ground](part.md#bones-lying-about-over-an-open-ground): `strewBones`
 - [books on a shelf of my own, a scroll, papers, a bunch of feathers](part.md#books-on-a-shelf-of-my-own-a-scroll-papers-a-bunch-of-feathers): `bookRow`
 - [broken pottery lying about, on a rubbish heap, a ruin or the floor of a kitchen](part.md#broken-pottery-lying-about-on-a-rubbish-heap-a-ruin-or-the-floor-of-a-kitchen): `potsherd`
+- [carved pieces for armies on a map, or pawns of a game of war](part.md#carved-pieces-for-armies-on-a-map-or-pawns-of-a-game-of-war): `carvedPawn`
 - [carved writing, a painted sign, a scrawl or moss on a wall](part.md#carved-writing-a-painted-sign-a-scrawl-or-moss-on-a-wall): `signRows`
 - [cast-off shackles, leg irons on the floor of a cell or a slave pen](part.md#cast-off-shackles-leg-irons-on-the-floor-of-a-cell-or-a-slave-pen): `looseIrons`
 - [clothes with nobody in them, or on a body of my own](part.md#clothes-with-nobody-in-them-or-on-a-body-of-my-own): `clothes`
@@ -332,6 +334,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [the great gate of a palace or a hall, with its fanlight and arch](part.md#the-great-gate-of-a-palace-or-a-hall-with-its-fanlight-and-arch): `greatGate`
 - [the height of a ship's deck, a raft or a platform under somebody's feet while it rides and rolls](part.md#the-height-of-a-ships-deck-a-raft-or-a-platform-under-somebodys-feet-while-it-rides-and-rolls): `createRidingDeck`
 - [the look of one of my people, with what their row says of all of them](part.md#the-look-of-one-of-my-people-with-what-their-row-says-of-all-of-them): `ofPeople`
+- [the outline of a mesa, a cliff's edge or a shore that wanders, or a fan of scree, from a few points](part.md#the-outline-of-a-mesa-a-cliffs-edge-or-a-shore-that-wanders-or-a-fan-of-scree-from-a-few-points): `wanderedRing`
 - [the pages of a broken book, letters or feathers that fly out and settle on the floor](part.md#the-pages-of-a-broken-book-letters-or-feathers-that-fly-out-and-settle-on-the-floor): `createScatteredLeaves`
 - [the parts of a machine that move, each apart, round the axis it turns on](part.md#the-parts-of-a-machine-that-move-each-apart-round-the-axis-it-turns-on): `splitMoving`
 - [the plain past a land's border, or a face, a wall or a ditch of a land's own earth, as a mesh](part.md#the-plain-past-a-lands-border-or-a-face-a-wall-or-a-ditch-of-a-lands-own-earth-as-a-mesh): `groundRingsMesh`
@@ -343,6 +346,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [the shape of a line drawn by hand in sand, on a wall or on a page, with what the point pushed up beside it](part.md#the-shape-of-a-line-drawn-by-hand-in-sand-on-a-wall-or-on-a-page-with-what-the-point-pushed-up-beside-it): `drawnLine`
 - [the skeleton of a great beast or a dragon, standing](part.md#the-skeleton-of-a-great-beast-or-a-dragon-standing): `standingBones`
 - [the skull of a great bird or a beaked lizard, the bones of a wing or a tail on the ground](part.md#the-skull-of-a-great-bird-or-a-beaked-lizard-the-bones-of-a-wing-or-a-tail-on-the-ground): `beakedSkull`
+- [the strips of a grid that lie in one outline and not in another](part.md#the-strips-of-a-grid-that-lie-in-one-outline-and-not-in-another): `cellRuns`
 - [the walls, the battlements or the great door of a castle](part.md#the-walls-the-battlements-or-the-great-door-of-a-castle): `deepWall`
 - [the wreck of a ship or a boat: a keel, bare ribs and what is left of her planks](part.md#the-wreck-of-a-ship-or-a-boat-a-keel-bare-ribs-and-what-is-left-of-her-planks): `shipBones`
 - [things of my own standing on a ship, a cart or a lift that ride with it](part.md#things-of-my-own-standing-on-a-ship-a-cart-or-a-lift-that-ride-with-it): `createRidingGroup`

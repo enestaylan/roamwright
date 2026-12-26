@@ -34,6 +34,7 @@ export const TRAVOIS = Object.freeze({
 });
 
 /**
+ * The two shafts, their bars, the leather laced between them and the slings, without the straps.
  * @param {{ box: Function, add: Function }} builder
  * @param {Partial<typeof TRAVOIS>} [told]
  */

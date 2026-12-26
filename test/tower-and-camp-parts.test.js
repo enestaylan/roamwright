@@ -10,6 +10,7 @@ import { hangDriedBody, layDriedBody } from '../geometry/props/dried-body.js';
 import { distantFires } from '../geometry/props/distant-fires.js';
 import { boneMound, litterBones } from '../geometry/props/littered-bones.js';
 import { spreadMap } from '../geometry/props/map-parts.js';
+import { carvedPawn } from '../geometry/props/map-pawns.js';
 import { createRemains } from '../geometry/props/remains.js';
 import { TRAVOIS, buildTravois, buildTravoisStraps } from '../geometry/props/travois.js';
 import { KIT_KEYS } from '../geometry/towns/house-kit-frame.js';
@@ -192,5 +193,15 @@ test('a sheen follows its line and the ground, bright at its foot and gone at it
     assert.ok(Math.abs(position.getY(i) - (position.getX(i) * 0.1 - 0.4)) < 1e-5);
     assert.ok(Math.abs(position.getY(i + 1) - position.getY(i) - 8) < 1e-5);
     assert.ok(color.getX(i) > 0 && color.getX(i + 1) === 0);
+  }
+});
+
+test('a pawn stands on its foot, as high as it is told, whatever it is', () => {
+  for (const kind of ['infantry', 'cavalry', 'command']) {
+    const [low, high] = reach(
+      drawnBy(into => carvedPawn(into, { origin: [2, 0.8, 1], kind, height: 0.16, color: [0.3, 0.1, 0.1] })),
+      1,
+    );
+    assert.ok(Math.abs(low - 0.8) < 0.002 && high > 0.94 && high < 0.98, `${kind}: ${low} to ${high}`);
   }
 });

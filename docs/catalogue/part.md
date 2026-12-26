@@ -2802,6 +2802,20 @@ console.log(near.attributes.position.count > far.attributes.position.count);
 
 **Gives back:** In the layout of `geometry/plants/plant-parts.js`, its root at the origin.
 
+## A value that follows keys in time, easing from one to the next
+
+`easedKeys` of `math/numbers/eased-keys.js`. What a row of keys says at a moment: each key is a time and as many numbers as one likes, and between two keys every number goes over smoothly, at rest at both. The way of a thing through a film, a light that rises, a door that opens and shuts.
+
+```js
+import { easedKeys } from 'roamwright/math/numbers/eased-keys.js';
+
+const WAY = [[0, 0, -20], [4, 0, 2], [9, 30, 2]]; // seconds, x, y
+const at = [0, 0];
+easedKeys(WAY, 2, at); // at is now [0, -9]
+```
+
+**Gives back:** `out`.
+
 ## A walk of boards on piles round a pond or along a bank
 
 `boardwalk` of `geometry/towns/boardwalk-parts.js`. A walk of boards on piles along a bank, as a part of a recipe: straight, bent, or right round a pond. It lies level and its piles go down to whatever is under them. It says what carries a walker, what stops one, and where a lamp hangs. Worker-safe.
@@ -3214,6 +3228,18 @@ console.log(heap.count);
 ```
 
 **Gives back:** Its corners with their normals, and its bounding box.
+
+## Carved pieces for armies on a map, or pawns of a game of war
+
+`carvedPawn` of `geometry/props/map-pawns.js`. The carved pieces that stand for armies on a commander's map table: a foot regiment, a body of horse with a horse's head and neck, and a commander, each turned and carved on a moulded plinth.
+
+```js
+import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
+import { carvedPawn } from 'roamwright/geometry/props/map-pawns.js';
+
+const pieces = new GeometryBuilder();
+carvedPawn(pieces, { origin: [0, 0.8, 0], kind: 'cavalry', height: 0.165, color: [0.24, 0.07, 0.05], yaw: 0.2 });
+```
 
 ## Carved writing, a painted sign, a scrawl or moss on a wall
 
@@ -4189,6 +4215,21 @@ defineKind('people', 'fullers', { title: 'Fullers', look: { build: 1.1, hands: {
 const look = ofPeople({ people: 'fullers', garb: 'tunic' }); // `w: 1.1` and blue hands, and the tunic it was told
 ```
 
+## The outline of a mesa, a cliff's edge or a shore that wanders, or a fan of scree, from a few points
+
+`wanderedRing` of `math/plane/drawn-edges.js`. Lines and rings of a map given the wander of real ones, from a few points and a seed: a shore, a cliff's rim, the outline of a mesa with its buttresses and bays; what fell from them, fanned out below; and a line cut into even steps. Plain arithmetic with no state, so that a world's data may hold the few points and take the rest from here, the same in a page, a worker and Node.
+
+```js
+import { fannedSpots, steppedLine, wanderedLine, wanderedRing } from 'roamwright/math/plane/drawn-edges.js';
+
+const rim = wanderedLine([[0, 0], [60, 10], [90, 60]], { step: 2, reach: 4, seed: 41 });
+const mesa = wanderedRing({ x: 40, y: 80, rx: 18, ry: 11, turn: 0.4, seed: 3 });
+const scree = fannedSpots({ x: 60, y: 10, turn: 1.2, long: 20, head: 4, foot: 12, seed: 7 });
+const posts = steppedLine(rim, 7);
+```
+
+**Gives back:** `[x, y]`, not closed.
+
 ## The pages of a broken book, letters or feathers that fly out and settle on the floor
 
 `createScatteredLeaves` of `rendering/props/scattered-leaves.js`. Loose leaves flung out from one place: the pages of a book that breaks on the floor, letters thrown down, cards, feathers out of a burst pillow. They lift, slide on the air as they turn, and lie where they come down.
@@ -4354,6 +4395,21 @@ const into = new GeometryBuilder(), shapes = createUnitShapes(), tone = [0.5, 0.
 beakedSkull(into, shapes, { x: 0, y: 0, z: 0, yaw: 0.6, tone, dark: [0.05, 0.04, 0.04] });
 fingerBones(into, shapes, { x: 1, z: 0, yaw: 0, tone, groundAt: () => 0 });
 ```
+
+## The strips of a grid that lie in one outline and not in another
+
+`cellRuns` of `math/plane/cell-runs.js`. The ground between two outlines of one place, as rows of unit cells: what a town gained when its wall was moved, a field a river took. Each run is a strip one cell deep, so that a plan laid on a grid can keep those cells for something, or free of it.
+
+```js
+import { cellRuns } from 'roamwright/math/plane/cell-runs.js';
+
+const now = [[0, 0], [12, 0], [12, 8], [0, 8]];
+const before = [[0, 0], [9, 0], [9, 8], [0, 8]];
+const gained = cellRuns({ within: now, without: before, area: [0, 0, 12, 8] });
+// [{ x: 10.5, y: 0.5, wide: 3 }, ...], eight of them
+```
+
+**Gives back:** The runs, row by row: a run's middle and how many cells it is wide.
 
 ## The walls, the battlements or the great door of a castle
 
