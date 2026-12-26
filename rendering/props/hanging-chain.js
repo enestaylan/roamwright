@@ -4,7 +4,21 @@
  * the chain reads as links and not a rod. The caller writes a span's ends into `from` and `to` and calls `addSpan()`: nothing is
  * made in a frame.
  *
+ * ```js
+ * import * as THREE from 'three';
+ * import { createHangingChain } from 'roamwright/rendering/props/hanging-chain.js';
+ *
+ * const chain = createHangingChain({ parent: new THREE.Group(), spans: 1 });
+ * // each frame, between two things that move
+ * chain.begin();
+ * chain.from.set(0, 2, 0);
+ * chain.to.set(1.5, 1.2, 0);
+ * chain.addSpan();
+ * chain.finish();
+ * ```
+ *
  * @level part
+ * @need a chain between two things that both move
  * @module
  */
 
@@ -41,6 +55,38 @@ export const defaultChainMaterial = () =>
     roughness: HANGING_CHAIN_DEFAULTS.roughness,
   }));
 
+const point = new THREE.Vector3(),
+  turn = new THREE.Quaternion(),
+  quarter = new THREE.Quaternion(),
+  size = new THREE.Vector3(),
+  matrix = new THREE.Matrix4(),
+  along = new THREE.Vector3(),
+  UP = new THREE.Vector3(0, 1, 0);
+/**
+ * Lays links of an instanced mesh along one sagging span, every other one a quarter round. It makes nothing new, for a chain laid in every frame.
+ *
+ * @param {THREE.InstancedMesh} mesh Of one link, a ring about its middle, open toward +z.
+ * @param {number} first Which of its instances is the span's first.
+ * @param {number} links How many the span has.
+ * @param {THREE.Vector3} from Its ends, in the mesh's own space.
+ * @param {THREE.Vector3} to
+ * @param {number} drop How far its middle hangs under the straight line, metres.
+ * @param {number} stretch How far each link is drawn along the chain, times its breadth.
+ */
+export function layLinks(mesh, first, links, from, to, drop, stretch) {
+  const length = from.distanceTo(to);
+  for (let k = 0; k < links; k++) {
+    const u = (k + 0.5) / links;
+    point.lerpVectors(from, to, u);
+    point.y -= drop * 4 * u * (1 - u);
+    along.subVectors(to, from).normalize();
+    along.y -= (drop * 4 * (1 - 2 * u)) / Math.max(length, 0.5);
+    along.normalize();
+    turn.setFromUnitVectors(UP, along).multiply(quarter.setFromAxisAngle(UP, k % 2 ? Math.PI / 2 : 0));
+    mesh.setMatrixAt(first + k, matrix.compose(point, turn, size.set(1, stretch, 1)));
+  }
+}
+
 /**
  * Create a hanging chain of `spans` spans, each of `links` links, as one `THREE.InstancedMesh`.
  *
@@ -76,14 +122,7 @@ export function createHangingChain({
   mesh.count = 0; // nothing is drawn until the first finish()
   if (parent) parent.add(mesh);
   const from = new THREE.Vector3(),
-    to = new THREE.Vector3(),
-    point = new THREE.Vector3(),
-    turn = new THREE.Quaternion(),
-    quarter = new THREE.Quaternion(),
-    size = new THREE.Vector3(),
-    matrix = new THREE.Matrix4(),
-    along = new THREE.Vector3(),
-    up = new THREE.Vector3(0, 1, 0);
+    to = new THREE.Vector3();
   let count = 0;
   return {
     mesh,
@@ -94,18 +133,8 @@ export function createHangingChain({
     },
     addSpan() {
       if (count + links > capacity) return;
-      const length = from.distanceTo(to),
-        drop = Math.max(sag[0], sag[1] - length * sag[2]);
-      for (let k = 0; k < links; k++) {
-        const u = (k + 0.5) / links;
-        point.lerpVectors(from, to, u);
-        point.y -= drop * 4 * u * (1 - u);
-        along.subVectors(to, from).normalize();
-        along.y -= (drop * 4 * (1 - 2 * u)) / Math.max(length, 0.5);
-        along.normalize();
-        turn.setFromUnitVectors(up, along).multiply(quarter.setFromAxisAngle(up, k % 2 ? Math.PI / 2 : 0));
-        mesh.setMatrixAt(count++, matrix.compose(point, turn, size.set(1, stretch, 1)));
-      }
+      layLinks(mesh, count, links, from, to, Math.max(sag[0], sag[1] - from.distanceTo(to) * sag[2]), stretch);
+      count += links;
     },
     finish() {
       mesh.count = count;

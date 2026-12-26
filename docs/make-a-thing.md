@@ -574,93 +574,93 @@ Its rows take `against` a wall or a place in the room, `along` it from 0 to 1, `
 
 ## The parts
 
-| Module                               | Parts                                                                                                                                  |
-| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `geometry/props/furniture-parts.js`  | `legs`, `trestles`, `backrest`, `armrests`, `cushion`                                                                                  |
-| `geometry/props/plank-top.js`        | `plankTop`                                                                                                                             |
-| `geometry/props/box-parts.js`        | `boardBox`, `lid`, `ironBands`                                                                                                         |
-| `geometry/props/casework-parts.js`   | `doors`, `drawers`                                                                                                                     |
-| `geometry/props/shelf-parts.js`      | `shelving`, `panelling`, `heldRail`                                                                                                    |
-| `geometry/props/bed-parts.js`        | `bedstead`, `sling`, `bedding`, `bedroll`                                                                                              |
-| `geometry/props/vessel-parts.js`     | `vessel` (from an outline), `staveBody`, `bail`                                                                                        |
-| `geometry/props/ware-parts.js`       | `wickerBody`, `loopHandle`, `panHandle`, `afloat`, `stopper`                                                                           |
-| `geometry/props/book-parts.js`       | `book`, `bookRow`, `openBook`, `scroll`, `papers`, `quills`                                                                            |
-| `geometry/props/chart-part.js`       | `chart`                                                                                                                                |
-| `geometry/props/small-parts.js`      | `loaf`, `cheese`, `candle`, `firewood`                                                                                                 |
-| `geometry/props/round-food.js`       | `roundFood`                                                                                                                            |
-| `geometry/props/cloth-parts.js`      | `rug`, `heapedCloth`, `tableCloth`                                                                                                     |
-| `geometry/props/sacking.js`          | `foldedCloth`, `sack`                                                                                                                  |
-| `geometry/props/ornament-parts.js`   | `sunburst`, `postBands`, `wheelToken`                                                                                                  |
-| `geometry/props/light-parts.js`      | `bracket`, `lanternBody`, `fireBasket`, `wick`, `branches`                                                                             |
-| `geometry/props/fire-parts.js`       | `splayedLegs`, `chain`, `coals`, `torchStave`                                                                                          |
-| `geometry/props/pieced-blade.js`     | `piecedBlade` (shards run together, frosted or spotted)                                                                                |
-| `geometry/props/hearth-parts.js`     | `stoneHearth`, `trunk`                                                                                                                 |
-| `geometry/props/ring-seat.js`        | `ringSeat`                                                                                                                             |
-| `geometry/props/dressed-parts.js`    | `dressed` (squared stone), `hewnSeat`                                                                                                  |
-| `geometry/props/rock-parts.js`       | `stone`, `stones` (`strewn`, `heaped` or in a `ring`)                                                                                  |
-| `geometry/props/crag-part.js`        | `crag`                                                                                                                                 |
-| `geometry/props/growth-parts.js`     | `bole`, `bough`, `root`, `rootPlate`, `stalk`, `cap`                                                                                   |
-| `geometry/props/moss-part.js`        | `mossCushions`                                                                                                                         |
-| `geometry/props/silk-nest-part.js`   | `silkNest`                                                                                                                             |
-| `geometry/props/ground-parts.js`     | `sward`, `antNest`, `mudPile`                                                                                                          |
-| `geometry/props/laid-stones.js`      | `stoneLine`, `stoneVein`, `dryWall`: along a line, on the ground wherever it goes                                                      |
-| `geometry/props/line-parts.js`       | `bentLimbs`, `slungThreads`: roots, withies and webs told by their lines alone                                                         |
-| `geometry/props/beaten-way.js`       | `beatenWay`, `wayRags`: the way an army has trodden, and what it has let fall                                                          |
-| `geometry/props/distant-figure.js`   | `distantFigure`: one of a host, by the thousand                                                                                        |
-| `geometry/props/hoop-tent.js`        | `hoopTent`: a round tent of hides, whole, burnt or fallen                                                                              |
-| `geometry/props/plains-tents.js`     | `feltTent` (a yurt)                                                                                                                    |
-| `geometry/props/bark-canoe.js`       | `barkCanoe`: ashore, whole or stove in                                                                                                 |
-| `geometry/towns/earthwork-parts.js`  | `earthBank`, `craterRim`, `holeMouth`                                                                                                  |
-| `geometry/props/footing-parts.js`    | `wallFeet`, `wornPaving`                                                                                                               |
-| `geometry/towns/ship-bones.js`       | `shipBones`                                                                                                                            |
-| `geometry/props/boarding-parts.js`   | `gangplank`, `boardSteps`                                                                                                              |
-| `geometry/props/leaf-parts.js`       | `leafClump`, `palmFrond`                                                                                                               |
-| `geometry/props/hanging-parts.js`    | `hanging`, `flag`, `pole`, `polePair`, `curtainRod`, `postFrame`, `pegs`                                                               |
-| `geometry/props/rope-parts.js`       | `rope`, `hangingRope`, `ropeCoil`, `net`, `netHeap`, `strayRopes`, `ropeTurns`                                                         |
-| `geometry/props/plait-parts.js`      | `plait`, `wrap`                                                                                                                        |
-| `geometry/props/round-paint.js`      | `roundPaint`                                                                                                                           |
-| `geometry/props/laid-cloth.js`       | `laidCloth`                                                                                                                            |
-| `geometry/props/hung-thing.js`       | `hungThing` hangs any thing by any end                                                                                                 |
-| `geometry/props/bound-cloth.js`      | `boundCloth`, `cover`                                                                                                                  |
-| `geometry/props/standing-bones.js`   | `standingBones`                                                                                                                        |
-| `geometry/props/bone-parts.js`       | `skull`, `beastSkull`                                                                                                                  |
-| `geometry/props/skeleton-parts.js`   | `longBone`, `ribcage`, `hipBones`, `limbBones`, `barbedSpine`                                                                          |
-| `geometry/props/grave-parts.js`      | `graveMound`                                                                                                                           |
-| `geometry/props/ruin-parts.js`       | `brokenWall`, `houseShell`, `brokenColumn`, `fallenDrums`, `beamHeap`                                                                  |
-| `geometry/props/tent-parts.js`       | `ridgeCanvas`, `hideTent`                                                                                                              |
-| `geometry/props/stall-parts.js`      | `stallFrame`, `awning`                                                                                                                 |
-| `geometry/props/cookshop-parts.js`   | `ridgeFrame`, `builtHearth`, `skewer`                                                                                                  |
-| `geometry/props/flat-boat.js`        | `flatBoat`                                                                                                                             |
-| `geometry/props/farmyard-parts.js`   | `wellCurb`, `windlass`, `trough`, `bale`, `strewnStraw`, `plough`                                                                      |
-| `geometry/props/shield-parts.js`     | `shield`                                                                                                                               |
-| `geometry/props/spread.js`           | `spread` sets any things out on a joint: in a `row`, `strewn`, `heaped` or in `courses`; `gone` leaves places empty                    |
-| `geometry/props/folding-parts.js`    | `crossedLegs`, `slungCloth`                                                                                                            |
-| `geometry/props/writing-parts.js`    | `clayTablet`, `rodBundle`                                                                                                              |
-| `geometry/props/meal-parts.js`       | `fish`, `roastFowl`, `slicedMeat`, `drumstick`, `driedMeat`, `clayCrust` (what was baked in it lies in its joint `inside`), `meatFork` |
-| `geometry/props/game-parts.js`       | `pitBoard`, `counters`, `card`, `cardSpill`                                                                                            |
-| `geometry/props/worn-parts.js`       | `faceMask`, `woundBand`, `goredCap`, `dressing`, `soakedStain`, `brokenSkull`                                                          |
-| `geometry/props/easel-parts.js`      | `easel`, `paintedBoard`                                                                                                                |
-| `geometry/props/toy-parts.js`        | `clothDoll`, `ragBeast`                                                                                                                |
-| `geometry/props/flake-part.js`       | `flake`                                                                                                                                |
-| `geometry/props/reaping-parts.js`    | `sweptBlade`, `shaftPegs`                                                                                                              |
-| `geometry/props/satchel-part.js`     | `openSatchel`                                                                                                                          |
-| `geometry/props/waterskin-part.js`   | `waterskin`                                                                                                                            |
-| `geometry/props/tassel-parts.js`     | `tassel`                                                                                                                               |
-| `geometry/props/stretcher-parts.js`  | `carryingPoles`, `underBlanket`                                                                                                        |
-| `geometry/props/wall-hole.js`        | `holeThrough`                                                                                                                          |
-| `geometry/props/litter-parts.js`     | `woodLitter`: splinters, torn twigs and dry needles on the ground of a wood                                                            |
-| `geometry/props/plank-door.js`       | `plankDoor`, `roundLight`: a door shut in its frame, and a round window with a metal rim                                               |
-| `geometry/people/shrouded-figure.js` | `shroudedFigure`: one of the risen dead or a mourner, stooped in a torn shroud, its arms held out, for a crowd of copies               |
-| `geometry/props/lashed-cover.js`     | `lashedCover`: cloth over cargo, corded down, with a fringe                                                                            |
-| `geometry/props/tiered-heap.js`      | `tieredHeap`: fruit, shot or shellfish piled in rings, whole or split                                                                  |
-| `geometry/props/broken-tiles.js`     | `brokenTiles`: a floor heaved up and cracked, some of it gone                                                                          |
-| `geometry/props/scales-part.js`      | `pairOfScales`: a merchant's scales, which tip                                                                                         |
-| `geometry/props/stick-nest.js`       | `stickNest`: a great bird's nest of sticks                                                                                             |
-| `geometry/props/hung-bark.js`        | `hungBark`: strips of bark that hang from a bole                                                                                       |
-| `geometry/props/creeping-vine.js`    | `creepingVine`: runners over the ground with their fruit; it gives back where its leaves stand                                         |
-| `geometry/props/splintered-mass.js`  | `splinteredMass`: what hangs in the air of a giant, a moon or a berg that burst                                                        |
-| `geometry/props/bone-arch.js`        | `buildBoneArch`: a gate heaped of bones, by its `archLine`; bones loose about its feet                                                 |
-| `geometry/props/bone-field.js`       | `strewSplinters`, `strewBones`: bones and their splinters over a stretch of ground                                                     |
+| Module                               | Parts                                                                                                                                          |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `geometry/props/furniture-parts.js`  | `legs`, `trestles`, `backrest`, `armrests`, `cushion`                                                                                          |
+| `geometry/props/plank-top.js`        | `plankTop`                                                                                                                                     |
+| `geometry/props/box-parts.js`        | `boardBox`, `lid`, `ironBands`                                                                                                                 |
+| `geometry/props/casework-parts.js`   | `doors`, `drawers`                                                                                                                             |
+| `geometry/props/shelf-parts.js`      | `shelving`, `panelling`, `heldRail`                                                                                                            |
+| `geometry/props/bed-parts.js`        | `bedstead`, `sling`, `bedding`, `bedroll`                                                                                                      |
+| `geometry/props/vessel-parts.js`     | `vessel` (from an outline), `staveBody`, `bail`                                                                                                |
+| `geometry/props/ware-parts.js`       | `wickerBody`, `loopHandle`, `panHandle`, `afloat`, `stopper`                                                                                   |
+| `geometry/props/book-parts.js`       | `book`, `bookRow`, `openBook`, `scroll`, `papers`, `quills`                                                                                    |
+| `geometry/props/chart-part.js`       | `chart`                                                                                                                                        |
+| `geometry/props/small-parts.js`      | `loaf`, `cheese`, `candle`, `firewood`                                                                                                         |
+| `geometry/props/round-food.js`       | `roundFood`                                                                                                                                    |
+| `geometry/props/cloth-parts.js`      | `rug`, `heapedCloth`, `tableCloth`                                                                                                             |
+| `geometry/props/sacking.js`          | `foldedCloth`, `sack`                                                                                                                          |
+| `geometry/props/ornament-parts.js`   | `sunburst`, `postBands`, `wheelToken`                                                                                                          |
+| `geometry/props/light-parts.js`      | `bracket`, `lanternBody`, `fireBasket`, `wick`, `branches`                                                                                     |
+| `geometry/props/fire-parts.js`       | `splayedLegs`, `chain`, `coals`, `torchStave`                                                                                                  |
+| `geometry/props/pieced-blade.js`     | `piecedBlade` (shards run together, frosted or spotted)                                                                                        |
+| `geometry/props/hearth-parts.js`     | `stoneHearth`, `trunk`                                                                                                                         |
+| `geometry/props/ring-seat.js`        | `ringSeat`                                                                                                                                     |
+| `geometry/props/dressed-parts.js`    | `dressed` (squared stone), `hewnSeat`                                                                                                          |
+| `geometry/props/rock-parts.js`       | `stone`, `stones` (`strewn`, `heaped` or in a `ring`)                                                                                          |
+| `geometry/props/crag-part.js`        | `crag`                                                                                                                                         |
+| `geometry/props/growth-parts.js`     | `bole`, `bough`, `root`, `rootPlate`, `stalk`, `cap`                                                                                           |
+| `geometry/props/moss-part.js`        | `mossCushions`                                                                                                                                 |
+| `geometry/props/silk-nest-part.js`   | `silkNest`                                                                                                                                     |
+| `geometry/props/ground-parts.js`     | `sward`, `antNest`, `mudPile`                                                                                                                  |
+| `geometry/props/laid-stones.js`      | `stoneLine`, `stoneVein`, `dryWall`: along a line, on the ground wherever it goes                                                              |
+| `geometry/props/line-parts.js`       | `bentLimbs`, `slungThreads`: roots, withies and webs told by their lines alone                                                                 |
+| `geometry/props/beaten-way.js`       | `beatenWay`, `wayRags`: the way an army has trodden, and what it has let fall                                                                  |
+| `geometry/props/distant-figure.js`   | `distantFigure`: one of a host, by the thousand                                                                                                |
+| `geometry/props/hoop-tent.js`        | `hoopTent`: a round tent of hides, whole, burnt or fallen                                                                                      |
+| `geometry/props/plains-tents.js`     | `feltTent` (a yurt)                                                                                                                            |
+| `geometry/props/bark-canoe.js`       | `barkCanoe`: ashore, whole or stove in                                                                                                         |
+| `geometry/towns/earthwork-parts.js`  | `earthBank`, `craterRim`, `holeMouth`                                                                                                          |
+| `geometry/props/footing-parts.js`    | `wallFeet`, `wornPaving`                                                                                                                       |
+| `geometry/towns/ship-bones.js`       | `shipBones`                                                                                                                                    |
+| `geometry/props/boarding-parts.js`   | `gangplank`, `boardSteps`                                                                                                                      |
+| `geometry/props/leaf-parts.js`       | `leafClump`, `palmFrond`                                                                                                                       |
+| `geometry/props/hanging-parts.js`    | `hanging`, `flag`, `pole`, `polePair`, `curtainRod`, `postFrame`, `pegs`                                                                       |
+| `geometry/props/rope-parts.js`       | `rope`, `hangingRope`, `ropeCoil`, `net`, `netHeap`, `strayRopes`, `ropeTurns`                                                                 |
+| `geometry/props/plait-parts.js`      | `plait`, `wrap`                                                                                                                                |
+| `geometry/props/round-paint.js`      | `roundPaint`                                                                                                                                   |
+| `geometry/props/laid-cloth.js`       | `laidCloth`                                                                                                                                    |
+| `geometry/props/hung-thing.js`       | `hungThing` hangs any thing by any end                                                                                                         |
+| `geometry/props/bound-cloth.js`      | `boundCloth`, `cover`                                                                                                                          |
+| `geometry/props/standing-bones.js`   | `standingBones`                                                                                                                                |
+| `geometry/props/bone-parts.js`       | `skull`, `beastSkull`                                                                                                                          |
+| `geometry/props/skeleton-parts.js`   | `longBone`, `ribcage`, `hipBones`, `limbBones`, `barbedSpine`                                                                                  |
+| `geometry/props/grave-parts.js`      | `graveMound`                                                                                                                                   |
+| `geometry/props/ruin-parts.js`       | `brokenWall`, `houseShell`, `brokenColumn`, `fallenDrums`, `beamHeap`                                                                          |
+| `geometry/props/tent-parts.js`       | `ridgeCanvas`, `hideTent`                                                                                                                      |
+| `geometry/props/stall-parts.js`      | `stallFrame`, `awning`                                                                                                                         |
+| `geometry/props/cookshop-parts.js`   | `ridgeFrame`, `builtHearth`, `skewer`                                                                                                          |
+| `geometry/props/flat-boat.js`        | `flatBoat`                                                                                                                                     |
+| `geometry/props/farmyard-parts.js`   | `wellCurb`, `windlass`, `trough`, `bale`, `strewnStraw`, `plough`                                                                              |
+| `geometry/props/shield-parts.js`     | `shield`                                                                                                                                       |
+| `geometry/props/spread.js`           | `spread` sets any things out on a joint: in a `row`, `strewn`, `heaped` or in `courses`; `gone` leaves places empty                            |
+| `geometry/props/folding-parts.js`    | `crossedLegs`, `slungCloth`                                                                                                                    |
+| `geometry/props/writing-parts.js`    | `clayTablet`, `rodBundle`                                                                                                                      |
+| `geometry/props/meal-parts.js`       | `fish`, `roastFowl`, `slicedMeat`, `drumstick`, `driedMeat`, `clayCrust` (what was baked in it lies in its joint `inside`), `meatFork`         |
+| `geometry/props/game-parts.js`       | `pitBoard`, `counters`, `card`, `cardSpill`                                                                                                    |
+| `geometry/props/worn-parts.js`       | `faceMask`, `woundBand`, `goredCap`, `dressing`, `soakedStain`, `brokenSkull`                                                                  |
+| `geometry/props/easel-parts.js`      | `easel`, `paintedBoard`                                                                                                                        |
+| `geometry/props/toy-parts.js`        | `clothDoll`, `ragBeast`                                                                                                                        |
+| `geometry/props/flake-part.js`       | `flake`                                                                                                                                        |
+| `geometry/props/reaping-parts.js`    | `sweptBlade`, `shaftPegs`                                                                                                                      |
+| `geometry/props/satchel-part.js`     | `openSatchel`                                                                                                                                  |
+| `geometry/props/waterskin-part.js`   | `waterskin`                                                                                                                                    |
+| `geometry/props/tassel-parts.js`     | `tassel`                                                                                                                                       |
+| `geometry/props/stretcher-parts.js`  | `carryingPoles`, `underBlanket`                                                                                                                |
+| `geometry/props/wall-hole.js`        | `holeThrough`                                                                                                                                  |
+| `geometry/props/litter-parts.js`     | `woodLitter`: splinters, torn twigs and dry needles on the ground of a wood                                                                    |
+| `geometry/props/plank-door.js`       | `plankDoor`, `roundLight`: a door shut in its frame, and a round window with a metal rim                                                       |
+| `geometry/people/shrouded-figure.js` | `shroudedFigure`: one of the risen dead or a mourner, stooped in a torn shroud, its arms held out, for a crowd of copies                       |
+| `geometry/props/lashed-cover.js`     | `lashedCover`: cloth over cargo, corded down, with a fringe                                                                                    |
+| `geometry/props/tiered-heap.js`      | `tieredHeap`: fruit, shot or shellfish piled in rings, whole or split                                                                          |
+| `geometry/props/broken-tiles.js`     | `brokenTiles`: a floor heaved up and cracked, some of it gone                                                                                  |
+| `geometry/props/scales-part.js`      | `pairOfScales`: a merchant's scales, which tip                                                                                                 |
+| `geometry/props/stick-nest.js`       | `stickNest`: a great bird's nest of sticks                                                                                                     |
+| `geometry/props/hung-bark.js`        | `hungBark`: strips of bark that hang from a bole                                                                                               |
+| `geometry/props/creeping-vine.js`    | `creepingVine`: runners over the ground with their fruit; it gives back where its leaves stand                                                 |
+| `geometry/props/splintered-mass.js`  | `splinteredMass`: what hangs in the air of a giant, a moon or a berg that burst                                                                |
+| `geometry/props/bone-arch.js`        | `buildBoneArch`: a gate heaped of bones, by its `archLine`; `archSeat`: how a body, a vine or a carving lies on it; bones loose about its feet |
+| `geometry/props/bone-field.js`       | `strewSplinters`, `strewBones`: bones and their splinters over a stretch of ground                                                             |
 
 `buildThing` brings every recipe with it. A module of a page's first load takes `buildFrom(recipes, into, name, options)` (`geometry/props/barrel-kind.js`) with only the recipes it needs: the house kit its `BARREL`, the builders of towns and camps the short list `STREET` (`geometry/props/street-kinds.js`: casks, crates, a stall and its goods, sacks, tents, a cookfire, a brazier). `standFrom(recipes, kit, name, options)` (`geometry/props/stand-from.js`) is `standOnGround` with such a list. The rest is fetched with the first place that has any.
 

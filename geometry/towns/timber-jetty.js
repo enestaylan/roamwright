@@ -45,6 +45,7 @@ export const timberJetty = placedPart(
     splinters: [13, 0, 200], // boards hanging from the broken edge
     adrift: [13, 0, 400], // planks in the water beyond it
     wood: [null],
+    planks: [0x6c5236], // the colour of its deck and what bears it
     grey: [0x80684f], // the broken boards'
     wet: [0x665343], // and those in the water
     iron: [0x504438], // the caps of its piles
@@ -64,7 +65,7 @@ export const timberJetty = placedPart(
       piles = [];
     for (let i = 0; i < bays; i++)
       inFrame(into, { ...own, at: frame.clone().multiply(new Matrix4().makeTranslation(0, 0, (i + 0.5) * bay)) }, () =>
-        buildTimberDeck(into.wood, { width: wide, length: bay, top: 0, bottom: -down }, chance, into.shapes),
+        buildTimberDeck(into.wood, { width: wide, length: bay, top: 0, bottom: -down, oak: own.planks }, chance, into.shapes),
       );
     inFrame(into, own, () => {
       for (let i = 0; i < bays + lost; i++)

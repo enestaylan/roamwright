@@ -12,18 +12,19 @@
  * ```
  *
  * @level part
- * @need coins, blades, crowns, polished stone, coals
+ * @need coins, blades, crowns, polished stone, obsidian, coals
  * @module
  */
 import { DoubleSide, MeshBasicMaterial, MeshStandardMaterial } from 'three';
 import { nearestWord } from '../../runtime/kinds/nearest-word.js';
 
-/** How much of a metal each look is, and how rough: struck coin, a blade in use, polished stone, what is wet. */
+/** How much of a metal each look is, and how rough: struck coin, a blade in use, polished stone, what is wet, black glass as a volcano leaves it. */
 export const LOOKS = Object.freeze({
   struck: { metalness: 0.72, roughness: 0.36 },
   blade: { metalness: 0.25, roughness: 0.45 },
   polished: { metalness: 0.21, roughness: 0.18 },
   wet: { metalness: 0.52, roughness: 0.2 },
+  glass: { metalness: 0.38, roughness: 0.23 },
 });
 
 /**

@@ -481,6 +481,21 @@ wisps.step(7); // in every frame, the seconds since they first showed
 
 **Gives back:** The swarm, and what sets it for a second.
 
+## A tent of canvas to go into, a soldier's or an officer's
+
+`pitchRidgeTent` of `geometry/rooms/room-ridge-tent.js`. The inside of a ridge tent as a room: two slopes of canvas over a ridge pole, walls to stand up beside, and a doorway off its middle in the wall toward +z, both its flaps tied back. The cloth is darker inside and takes the baked light of the room's lamps, its seams show, and it stops that light, which a tent built to be seen from outside (`ridgeCanvas`, `geometry/props/tent-parts.js`) does not. A square marquee to go into is `room-tent.js`'s.
+
+```js
+import { pitchRidgeTent } from 'roamwright/geometry/rooms/room-ridge-tent.js';
+import { finishRoom } from 'roamwright/rendering/rooms/room-space.js';
+
+const shell = pitchRidgeTent(room, { wide: 7.2, long: 6, eaves: 1.9, peak: 3.1, door: { at: 2, wide: 1.2, high: 1.8 } });
+furnish(room, 'cot', { x: -2.4, z: -1 });
+finishRoom(room, { ...shell, name: 'A tent' });
+```
+
+**Gives back:** `half` its width and length, `doorway` the middle of its door, and what `finishRoom` takes of a shell: `ceiling` is the canvas overhead, in the room's frame.
+
 ## A thing set down in a room, barring the way and holding what stands on it
 
 `furnish` of `geometry/rooms/furnish.js`. Sets a thing down in a room (`startRoom`): one of the engine's kinds, or a world's own. What it does to the room it stands in is worked out from its shape, so a new kind has it too: it bars a walker's way, keeps the light from what is behind it, and has its tops told, for people to keep out of and lay their arms on.
@@ -1105,6 +1120,17 @@ const wall = [
   ],
   fromWall = polyField(wall, 10, 60); // read sixty metres round it and more
 fromWall(0, 0); // metres, less than nought inside
+```
+
+## Many bodies that writhe, struggle or turn in their sleep, each in its own time
+
+`stirringFigures` of `rendering/people/stirring-figures.js`. Many figures that stir where they are bound: the dead writhing in a gate, sleepers who turn, a host in chains. One body in two attitudes (posed-figure.js), and each of its copies goes from the one to the other and back in its own time. The graphics card mixes the two, so a hundred of them cost the script nothing in a frame.
+
+```js
+import { stirringFigures } from 'roamwright/rendering/people/stirring-figures.js';
+
+const clock = { value: 0 }; // seconds; the world winds it on each frame
+stirringFigures(scene, [lying, straining], cloth, [{ at: matrix, tone: 0x3a2c20 }], { clock, random });
 ```
 
 ## Many of one thing strewn about, in a ring or along a line, from one row of data

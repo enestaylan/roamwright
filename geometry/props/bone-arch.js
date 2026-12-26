@@ -1,7 +1,7 @@
 /**
  * An arch of bones that twist together as they climb and meet at its crown, heaped at its feet: a gate of the dead, a hall of tusks, a bridge's
  * end in a charnel land. Its bones go into a sink one by one, so that a world draws them as copies (`createRemains`) or into one mesh.
- * `archLine` says where along it a thing stands: a face that looks out of it, a lamp, a hanging.
+ * `archLine` says where along it a thing stands: a face that looks out of it, a lamp, a hanging; `archSeat` how a thing lies on it: a body, a vine.
  *
  * ```js
  * import { archLine, buildBoneArch } from 'roamwright/geometry/props/bone-arch.js';
@@ -63,6 +63,27 @@ export function archLine({ radius = 2.5, spring = 3.7 } = {}) {
       return [(s < half ? -1 : 1) * r * Math.cos(angle), Math.min(up, spring) + r * Math.sin(angle), depth];
     },
   };
+}
+
+/**
+ * Where a thing lies on the skin of an arch: a body, a vine, a carving. Its y runs along the arch, its z looks out of it.
+ *
+ * @param {{ radius?: number, spring?: number }} shape The arch's, as `archLine` takes it.
+ * @param {object} spot
+ * @param {number} spot.s Metres along it from its left foot.
+ * @param {number} [spot.around=0] Which side of it: radians, 0 on its outer edge, a quarter turn toward +z.
+ * @param {number} [spot.out=0.6] How far from the arch's middle line, metres.
+ * @param {number} [spot.askew=0] How far it is turned aside in the skin, radians: a half turn lies head down.
+ * @returns {Matrix4}
+ */
+export function archSeat(shape, { s, around = 0, out = 0.6, askew = 0 }) {
+  const { at } = archLine(shape),
+    middle = new Vector3(...at(s)),
+    place = new Vector3(...at(s, out * Math.cos(around), out * Math.sin(around))),
+    outward = place.clone().sub(middle).normalize(),
+    along = new Vector3(...at(s + 0.05)).sub(new Vector3(...at(s - 0.05)));
+  along.addScaledVector(outward, -along.dot(outward)).normalize().applyAxisAngle(outward, askew);
+  return new Matrix4().makeBasis(along.clone().cross(outward), along, outward).setPosition(place);
 }
 
 /**

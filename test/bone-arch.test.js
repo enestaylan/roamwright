@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { archLine, buildBoneArch } from '../geometry/props/bone-arch.js';
+import { archLine, archSeat, buildBoneArch } from '../geometry/props/bone-arch.js';
 import { strewSplinters } from '../geometry/props/bone-field.js';
 import { splinteredMass } from '../geometry/props/splintered-mass.js';
 import { GeometryBuilder } from '../geometry/builder/builder.js';
@@ -48,4 +48,19 @@ test('a splintered mass is built about its middle, as tall as it is told beside 
   const broken = new GeometryBuilder();
   splinteredMass(broken, { broad: 2, tall: 2, pieces: 6, seed: 4 });
   assert.ok(broken.build().attributes.position.count > whole.attributes.position.count);
+});
+
+test('what lies on an arch looks out of it, along it or as far askew as it is told', () => {
+  const shape = { radius: 2.5, spring: 3.7 },
+    { long } = archLine(shape),
+    column = (seat, k) => seat.elements.slice(k * 4, k * 4 + 3).map(v => Math.round(v * 100) / 100 + 0),
+    foot = archSeat(shape, { s: 1, around: Math.PI / 2, out: 0.6 }),
+    crown = archSeat(shape, { s: long / 2, out: 0.6 }),
+    down = archSeat(shape, { s: 1, out: 0.6, askew: Math.PI });
+  assert.deepEqual(column(foot, 3), [-2.5, 1, 0.6]);
+  assert.deepEqual([column(foot, 1), column(foot, 2)], [[0, 1, 0], [0, 0, 1]]); // prettier-ignore
+  assert.deepEqual(column(crown, 2), [0, 1, 0]);
+  assert.equal(column(crown, 3)[1], 6.8);
+  assert.deepEqual(column(down, 1), [0, -1, 0]);
+  assert.ok(Math.abs(foot.determinant() - 1) < 1e-6, 'it is turned, not mirrored');
 });

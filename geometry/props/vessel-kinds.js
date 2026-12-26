@@ -7,6 +7,8 @@
 import { BARREL } from './barrel-kind.js';
 import { quills } from './book-parts.js';
 import { FITTED } from './craft.js';
+import { splayedLegs } from './fire-parts.js';
+import { bentLimbs } from './line-parts.js';
 import { candle, firewood } from './small-parts.js';
 import { bail, staveBody, vessel } from './vessel-parts.js';
 import { loopHandle, panHandle, sherds, stopper, wickerBody } from './ware-parts.js';
@@ -52,6 +54,17 @@ const FLASK = [
   [0.2, 0.95],
   [0.28, 1],
 ];
+const ALEMBIC = [
+  [0.2, 0],
+  [0.62, 0.06],
+  [0.95, 0.24],
+  [1, 0.38],
+  [0.84, 0.56],
+  [0.44, 0.7],
+  [0.22, 0.8],
+  [0.19, 0.95],
+  [0.26, 1],
+];
 const DECANTER = [
   [0.82, 0],
   [0.98, 0.03],
@@ -96,6 +109,24 @@ export const VESSELS = {
   ),
   bottle: thrown('Bottle', BOTTLE, { wide: 0.08, high: 0.28, color: 0x24402a }, { closed: true, wear: 0.1 }, { cork: CORK }),
   flask: thrown('Flask', FLASK, { wide: 0.15, high: 0.22 }, { flat: 0.5, closed: true }, { cork: CORK }),
+  // what an alchemist distils in: a round body over a fire of three legs, its beak bent down to what it drips into
+  alembic: {
+    title: 'Alembic on its stand',
+    usual: { wide: 0.15 },
+    recipe: {
+      stand: { part: splayedLegs, wide: 0.19, head: 0.1, high: 0.11, thick: 0.012, tie: 0.45 },
+      body: { part: vessel, on: 'stand.top', outline: ALEMBIC, high: 0.24, closed: true, color: 0x61756c, wear: 0.1 },
+      beak: {
+        part: bentLimbs,
+        on: 'body.rim',
+        of: 'iron',
+        thick: 0.03,
+        tip: 0.4,
+        bark: 0x6d675a,
+        limbs: [{ points: [[0, -0.02, 0], [0.02, 0.02, 0], [0.09, 0.01, 0], [0.19, -0.09, 0]] }], // prettier-ignore
+      },
+    },
+  },
   decanter: thrown(
     'Decanter',
     DECANTER,

@@ -12,13 +12,18 @@ import { C, TRS, createUnitShapes, stick } from '../builder/primitives.js';
 /**
  * Adds a timber deck, flush at `top`, supported by round piles or logs.
  * @param {object} wood Geometry builder.
- * @param {{width: number, length: number, top: number, bottom: number, floats?: boolean}} options Dimensions in metres.
+ * @param {{width: number, length: number, top: number, bottom: number, floats?: boolean, oak?: number}} options Dimensions in metres, and the colour of its timber, sRGB hex.
  *   `bottom` is the level from which piles or floats support the deck.
  * @param {() => number} random Seeded variation in the timber.
  * @param {object} [shapes] Shared unit shapes, with `cyl6`.
  */
-export function buildTimberDeck(wood, { width, length, top, bottom, floats = false }, random, shapes = createUnitShapes()) {
-  const oak = () => C(0x6c5236, 0.15, random),
+export function buildTimberDeck(
+  wood,
+  { width, length, top, bottom, floats = false, oak: color = 0x6c5236 },
+  random,
+  shapes = createUnitShapes(),
+) {
+  const oak = () => C(color, 0.15, random),
     slats = Math.ceil(length / 0.28),
     plank = length / slats;
   for (let i = 0; i < slats; i++) {
