@@ -212,12 +212,12 @@ const loading = {
     take: (argv, { env }) => ({ argv, base2: env('BASE2'), quality: env('QUALITY') }),
   },
   'shader-compile': {
-    about: 'whether every program of a place links: as a desk and as a phone, at each quality, in every variant a mesh may ask for',
-    use: '[address ...]',
+    about: 'whether every program of a place links: as a desk and as a phone, at each quality, in each variant its meshes ask for',
+    use: '[address ...] [--every]',
     kind: 'look',
     from: 'shader-compile.cjs',
     run: 'runShaderCompile',
-    take: argv => ({ addresses: argv.length ? argv : undefined }),
+    take: words => ({ addresses: plain(words).length ? plain(words) : undefined, every: words.includes('--every') }),
     passed: Boolean,
   },
   'shader-arrival': {

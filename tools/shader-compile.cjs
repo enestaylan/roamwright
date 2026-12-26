@@ -1,5 +1,6 @@
-// Compiles every material's WebGL programs across desktop and phone defines, every quality tier (low/medium/high),
-// smooth, flatShading, missing-normal (FLAT_SHADED), instanced, tinted, and shadow depth/distance variants; fails on any shader error.
+// Whether every program of a place links: as a desk and as a phone, at each quality, smooth, instanced, tinted and in the shadow passes, and
+// flat where a mesh has no normals. Each material is tried on small stand-ins that carry what its own meshes carry. With `every` all are
+// tried flat too, which finds the ones that could not be: a shader that reads the smooth normal is no fault while no mesh asks it to be flat.
 //
 //   const { runShaderCompile } = require('roamwright/tools/shader-compile.cjs');
 //   const sound = await runShaderCompile(driver, { addresses: ['place/harbour'] });
@@ -8,7 +9,7 @@ const { phoneContextOptions } = require('./stills.cjs');
 
 const QUALITIES = ['low', 'medium', 'high'];
 
-async function checkProfile(driver, browser, { label, contextOptions, addresses, materials }) {
+async function checkProfile(driver, browser, { label, contextOptions, addresses, materials, every }) {
   const context = await browser.newContext(contextOptions);
   const page = await context.newPage();
   const errors = [];
@@ -24,7 +25,7 @@ async function checkProfile(driver, browser, { label, contextOptions, addresses,
       await page.waitForTimeout(800);
       for (const quality of QUALITIES) {
         const result = await page.evaluate(
-          ([debug, qualityName, more]) => {
+          ([debug, qualityName, more, every]) => {
             const game = window[debug];
             const THREE = game.THREE;
             game.holdQuality();
@@ -37,13 +38,25 @@ async function checkProfile(driver, browser, { label, contextOptions, addresses,
             const note = (mat, sample) => {
               if (!mat || !mat.isMaterial) return;
               let info = matInfo.get(mat);
-              if (!info) matInfo.set(mat, (info = { plain: false, instanced: false, tinted: false, skinned: false, attrs: new Map() }));
+              if (!info)
+                matInfo.set(
+                  mat,
+                  (info = {
+                    plain: false,
+                    instanced: false,
+                    tinted: false,
+                    skinned: false,
+                    flat: every || mat.flatShading,
+                    attrs: new Map(),
+                  }),
+                );
               if (sample) {
                 if (sample.isSkinnedMesh) info.skinned = true;
                 else if (sample.isInstancedMesh) {
                   info.instanced = true;
                   if (sample.instanceColor) info.tinted = true;
                 } else info.plain = true;
+                if (!sample.geometry?.attributes.normal) info.flat = true;
                 for (const [name, { itemSize }] of Object.entries(sample.geometry?.attributes ?? {}))
                   info.attrs.set(name, Math.max(itemSize, info.attrs.get(name) ?? 0));
               } else {
@@ -99,9 +112,10 @@ async function checkProfile(driver, browser, { label, contextOptions, addresses,
               disposables.push(smoothGeo, flatGeo);
 
               const variants = [mat];
-              if (mat.isMeshStandardMaterial || mat.isMeshLambertMaterial) {
+              if (info.flat && (mat.isMeshStandardMaterial || mat.isMeshLambertMaterial)) {
                 const flatClone = mat.clone();
                 if (mat.defines) flatClone.defines = { ...mat.defines };
+                if (mat.extensions) flatClone.extensions = { ...mat.extensions };
                 flatClone.flatShading = true;
                 flatClone.onBeforeCompile = mat.onBeforeCompile;
                 flatClone.customProgramCacheKey = () => (mat.customProgramCacheKey?.() ?? mat.type) + ':probe-flat';
@@ -114,11 +128,11 @@ async function checkProfile(driver, browser, { label, contextOptions, addresses,
               for (const m of variants) {
                 if (tryPlain) {
                   addMesh(smoothGeo, m, false, false);
-                  addMesh(flatGeo, m, false, false);
+                  if (info.flat) addMesh(flatGeo, m, false, false);
                 }
                 if (tryInst) {
                   addMesh(smoothGeo, m, true, true);
-                  addMesh(flatGeo, m, true, true);
+                  if (info.flat) addMesh(flatGeo, m, true, true);
                 }
               }
             }
@@ -161,7 +175,7 @@ async function checkProfile(driver, browser, { label, contextOptions, addresses,
               failed,
             };
           },
-          [driver.contract, quality, materials],
+          [driver.contract, quality, materials, every],
         );
 
         totalCompiled += result.programsTotal;
@@ -186,9 +200,10 @@ async function checkProfile(driver, browser, { label, contextOptions, addresses,
  * @param {object} [options]
  * @param {string[]} [options.addresses=['']]
  * @param {string} [options.materials] Where the page keeps materials that no mesh of the scene may wear yet, from its window (`APP.materials`).
+ * @param {boolean} [options.every=false] Each material flat too, whether a mesh asks it or not.
  * @returns {Promise<boolean>} Whether every program links and the page said no error.
  */
-async function runShaderCompile(driver, { addresses = [''], materials = '' } = {}) {
+async function runShaderCompile(driver, { addresses = [''], materials = '', every = false } = {}) {
   const browser = await driver.chromium.launch({ executablePath: driver.shell, ...driver.GPU });
   try {
     const desk = await checkProfile(driver, browser, {
@@ -196,12 +211,14 @@ async function runShaderCompile(driver, { addresses = [''], materials = '' } = {
       contextOptions: { viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 },
       addresses,
       materials,
+      every,
     });
     const phone = await checkProfile(driver, browser, {
       label: 'phone',
       contextOptions: { ...phoneContextOptions(), screen: { width: 932, height: 430 } },
       addresses,
       materials,
+      every,
     });
     const allFailures = [...desk.failures, ...phone.failures];
     const allErrors = [...desk.errors, ...phone.errors];
