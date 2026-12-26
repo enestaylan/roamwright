@@ -423,6 +423,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [rivers in valleys of their own and lakes in basins, cut into a land](part.md#rivers-in-valleys-of-their-own-and-lakes-in-basins-cut-into-a-land): `createLandWaters`
 - [roots, boughs or withies in a shape of my own; threads or webs slung between branches](part.md#roots-boughs-or-withies-in-a-shape-of-my-own-threads-or-webs-slung-between-branches): `bentLimbs`
 - [rows of windows, a gate of two leaves, a balcony or barred shutters on a wall](part.md#rows-of-windows-a-gate-of-two-leaves-a-balcony-or-barred-shutters-on-a-wall): `windowRows`
+- [scales on a merchant's, an apothecary's or a tax collector's table](part.md#scales-on-a-merchants-an-apothecarys-or-a-tax-collectors-table): `pairOfScales`
 - [sea shells, on a beach, an altar or a sill](part.md#sea-shells-on-a-beach-an-altar-or-a-sill): `fanShell`
 - [seats, a dashboard and a steering wheel, or the inside of a bus](part.md#seats-a-dashboard-and-a-steering-wheel-or-the-inside-of-a-bus): `carSeats`
 - [shaders all built behind the loading bar, and a few at a time after it](part.md#shaders-all-built-behind-the-loading-bar-and-a-few-at-a-time-after-it): `createCompilationSchedule`

@@ -4733,6 +4733,17 @@ leafDoor(into, { at: front.at, leaves: 2, wide: 2.2, high: 3 });
 balcony(into, { at: front.at, up: 5.2, wide: 4 });
 ```
 
+## Scales on a merchant's, an apothecary's or a tax collector's table
+
+`pairOfScales` of `geometry/props/scales-part.js`. A pair of scales: a turned foot and pillar, a beam that tips on its pivot, and a pan on three chains under each end.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { pairOfScales } from 'roamwright/geometry/props/scales-part.js';
+
+const { pans } = pairOfScales(new GeometryBuilder(), { high: 0.5, tips: 0.12, metal: 0xb49658 }); // `pans[0]` is the lower one
+```
+
 ## Sea shells, on a beach, an altar or a sill
 
 `fanShell` of `geometry/props/shell-parts.js`. What a shore gives and people carry off: a fan shell with its ribs.

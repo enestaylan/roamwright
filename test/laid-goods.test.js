@@ -6,6 +6,7 @@ import { GeometryBuilder } from '../geometry/builder/builder.js';
 import { hungBark } from '../geometry/plants/hung-bark.js';
 import { brokenTiles } from '../geometry/props/broken-tiles.js';
 import { lashedCover } from '../geometry/props/lashed-cover.js';
+import { pairOfScales } from '../geometry/props/scales-part.js';
 import { buildThing } from '../geometry/props/thing-kinds.js';
 import { tieredHeap } from '../geometry/props/tiered-heap.js';
 
@@ -46,4 +47,11 @@ test('the kinds a fire and a camp leave are built, and a cairn that points has a
   const { joints } = boxOf(into => buildThing(into, 'waymark', { high: 1 }));
   assert.ok(joints.heap.top.at.elements[13] > 0.8);
   assert.throws(() => buildThing({ cloth: new GeometryBuilder() }, 'waymark', { heap: { stuff: 'cheese' } }), /no stuff "cheese"/);
+});
+
+test('scales tip on their pivot: one pan sinks as far as the other rises', () => {
+  const { joints, box } = boxOf(into => pairOfScales(into, { high: 0.5, wide: 0.5, tips: 0.2 })),
+    [low, high] = joints.pans.map(({ at }) => at.elements[13]);
+  assert.ok(high - low > 0.09 && Math.abs((high + low) / 2 - 0.25) < 0.02);
+  assert.ok(box.max.y < 0.6 && box.min.y >= 0);
 });

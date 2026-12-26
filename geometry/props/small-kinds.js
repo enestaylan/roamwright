@@ -15,6 +15,7 @@ import { card, cardSpill, counters, pitBoard } from './game-parts.js';
 import { flake } from './flake-part.js';
 import { looseIrons } from './irons-part.js';
 import { fish, roastFowl, slicedMeat } from './meal-parts.js';
+import { pairOfScales } from './scales-part.js';
 import { barbedSpine } from './skeleton-parts.js';
 import { candle, cheese, firewood, loaf } from './small-parts.js';
 import { clayTablet, rodBundle } from './writing-parts.js';
@@ -71,6 +72,7 @@ export const SMALL = {
   },
   sprig: { title: 'Sprig', recipe: { sprig: { part: sprig } } },
   torc: { title: 'Torc', recipe: { ring: { part: torc } } },
+  scales: { title: 'Pair of scales', recipe: { scales: { part: pairOfScales } } },
   card: { title: 'Card', recipe: { card: { part: card } } },
   cardSpill: { title: 'Spilled cards', recipe: { cards: { part: cardSpill } } },
   boot: { title: 'Boot', recipe: { boot: { part: boot } } },
