@@ -6,6 +6,7 @@ import { GeometryBuilder } from '../geometry/builder/builder.js';
 import { hungBark } from '../geometry/plants/hung-bark.js';
 import { brokenTiles } from '../geometry/props/broken-tiles.js';
 import { lashedCover } from '../geometry/props/lashed-cover.js';
+import { stones } from '../geometry/props/rock-parts.js';
 import { pairOfScales } from '../geometry/props/scales-part.js';
 import { buildThing } from '../geometry/props/thing-kinds.js';
 import { tieredHeap } from '../geometry/props/tiered-heap.js';
@@ -54,4 +55,9 @@ test('scales tip on their pivot: one pan sinks as far as the other rises', () =>
     [low, high] = joints.pans.map(({ at }) => at.elements[13]);
   assert.ok(high - low > 0.09 && Math.abs((high + low) / 2 - 0.25) < 0.02);
   assert.ok(box.max.y < 0.6 && box.min.y >= 0);
+});
+
+test('the lower `few`, the more large ones there are among strewn stones', () => {
+  const large = few => stones(new GeometryBuilder(), { wide: 40, count: 300, least: 0.06, most: 4, few, detail: 2 }).places.length;
+  assert.ok(large(0.1) > 100 && large(0.1) > 8 * large(2.3));
 });

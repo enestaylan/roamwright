@@ -132,6 +132,7 @@ export const stones = definePart(
     count: [24, 1, 6000],
     least: [0.12, 0.01, 10, 'm'],
     most: [0.6, 0.01, 20, 'm'],
+    few: [2.3, 0.05, 6], // how much rarer the large ones are: 2.3 as rock breaks in a fall; the less, the more large ones there are among them
     high: [0.8, 0, 20, 'm'], // how high a heap is at its middle
     tall: [1, 0.05, 6], // how high each stands beside its breadth: shingle lies at 0.4
     made: ['broken'],
@@ -146,7 +147,7 @@ export const stones = definePart(
     stuff: ['rock'],
   },
   (into, own) => {
-    const { wide, lay, bare, rolled, stuff, count, least, high, made, sunk, mottled, middle, groundAt, keeps, detail, seed } = own,
+    const { wide, lay, bare, rolled, stuff, count, least, few, high, made, sunk, mottled, middle, groundAt, keeps, detail, seed } = own,
       deep = own.deep ?? wide,
       most = Math.max(own.most, least * 1.01),
       tones = [own.stone].flat(),
@@ -163,7 +164,7 @@ export const stones = definePart(
           turn = chance() * TAU,
           tall = own.tall * (0.75 + 0.5 * chance()),
           leans = [chance() - 0.5, chance() - 0.5],
-          drawn = lay === 'ring' ? lerp(least, most, chance()) : brokenSize(chance, least, most);
+          drawn = lay === 'ring' ? lerp(least, most, chance()) : brokenSize(chance, least, most, few);
         spot.set((Math.sin(a) * out * wide) / 2, 0, (Math.cos(a) * out * deep) / 2).applyMatrix4(at);
         const { x, z } = spot,
           size = drawn * lerp(1, rolled, out) * (keeps ? keeps(x, z) : 1);
