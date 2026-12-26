@@ -5,7 +5,7 @@
  * @module
  */
 import * as THREE from 'three';
-import { cupShare, levelCups } from '../../motion/people/cup-in-hand.js';
+import { cupShare, levelCups, cupTaken } from '../../motion/people/cup-in-hand.js';
 
 const MOUTH = new THREE.Vector3(0, 0.1, 0.09), // mouth offset from head bone in figure units
   BEFORE_PALM = 0.5,
@@ -61,4 +61,18 @@ export function vesselInHand(prop, a) {
   object.quaternion.setFromRotationMatrix(_turn.makeBasis(_wide, _neck, _palm));
   const below = Math.hypot(tall * _neck.dot(_arm), wide * _wide.dot(_arm));
   object.position.addScaledVector(_arm, (below - thin) * prop.s);
+}
+
+/**
+ * Tells a hand which cup it holds, and the hand before it that it holds it no more.
+ *
+ * @param {ReturnType<typeof import('./prop-record.js').propRecord>} prop The cup, or a prop that is none.
+ */
+export function tellHand(prop) {
+  if (!prop.cup) return;
+  const holder = prop.obj.visible && !prop.onForearm ? prop.hand : null;
+  if (prop.cupWith && (prop.cupWith !== holder || prop.cupLeft !== prop.left)) cupTaken(prop.cupWith, prop.cupLeft, null);
+  prop.cupWith = holder;
+  prop.cupLeft = prop.left;
+  if (holder) cupTaken(holder, prop.left, (prop.cup.held - prop.cup.foot) * prop.s);
 }

@@ -9,7 +9,6 @@ import * as THREE from 'three';
 import { placeWornProp } from '../people/worn-props.js';
 import { sstep } from '../../math/numbers/scalar.js';
 import { sampleBallisticArc } from '../../motion/physics/ballistic-arc.js';
-import { cupTaken } from '../../motion/people/cup-in-hand.js';
 import { createPropCarry } from '../../motion/people/prop-carry.js';
 import { advanceTranslation, createPropCarriers } from './prop-carriers.js';
 import { createPropContact } from '../../motion/people/prop-contact.js';
@@ -18,7 +17,7 @@ import { createScenePropRemoval } from './scene-prop-removal.js';
 import { createPropSightline } from '../camera/prop-sightline.js';
 import { propRecord } from './prop-record.js';
 import { createPropTops } from './prop-tops.js';
-import { cupInHand, vesselInHand } from './drink-in-hand.js';
+import { cupInHand, tellHand, vesselInHand } from './drink-in-hand.js';
 import { overFrames } from '../../runtime/frames/in-steps.js';
 
 const UP = new THREE.Vector3(0, 1, 0);
@@ -99,16 +98,6 @@ export function createSceneProps({
   }
 
   const { remove, syncCarryingProp } = createScenePropRemoval({ props, propList, propOrders, hide });
-
-  // Tells the hand a cup is in that it holds one, and the hand it was in that it does not.
-  function tellHand(prop) {
-    if (!prop.cup) return;
-    const holder = prop.obj.visible && !prop.onForearm ? prop.hand : null;
-    if (prop.cupWith && (prop.cupWith !== holder || prop.cupLeft !== prop.left)) cupTaken(prop.cupWith, prop.cupLeft, null);
-    prop.cupWith = holder;
-    prop.cupLeft = prop.left;
-    if (holder) cupTaken(holder, prop.left, (prop.cup.held - prop.cup.foot) * prop.s);
-  }
 
   function letGo(prop) {
     prop.bone = null;
