@@ -22,6 +22,7 @@
  */
 import { Group } from 'three';
 import { GeometryBuilder } from '../../geometry/builder/builder.js';
+import { keepArrays } from '../../geometry/meshes/geometry-view.js';
 import { buildGroup } from '../../geometry/props/thing-group.js';
 import { whenMoved } from './laid-on-ground.js';
 
@@ -44,7 +45,7 @@ export function thingsOnGround(rows, { material, groundAt, seed = 1, shadow = tr
       buildGroup(builder, [row], { seed: seed + i });
       return builder.count / 3;
     }),
-    mesh = builder.mesh(material, group, shadow),
+    mesh = keepArrays(builder.mesh(material, group, shadow)), // its corners move with the ground after it was drawn
     { position } = mesh.geometry.attributes,
     own = Float32Array.from({ length: position.count }, (_, v) => position.getY(v));
   return whenMoved(group, (x, y, z) => {

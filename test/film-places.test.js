@@ -64,6 +64,12 @@ test('things on uneven ground stand each at its own height there, and are laid a
   group.userData.tick(0);
   group.children[0].geometry.computeBoundingBox();
   assert.ok(spread() > 1.9, `two metres apart in height: ${spread()}`);
+  // drawn once, a mesh of a builder lets its corners go; this one still needs them on the next ground
+  for (const attribute of Object.values(group.children[0].geometry.attributes)) attribute.onUploadCallback();
+  group.position.set(30, 0, 0);
+  group.userData.tick(0);
+  group.children[0].geometry.computeBoundingBox();
+  assert.ok(group.children[0].geometry.boundingBox.min.y > 13, 'laid anew after it was drawn');
 });
 
 test('what is laid where it is shown is laid once in a place, updated there, and laid again in the next', () => {
