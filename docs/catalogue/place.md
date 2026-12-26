@@ -797,6 +797,17 @@ const herdOf800 = herd.make(new THREE.Group(), 800); // rendering/animals/frame-
 
 **Gives back:** `ready` bakes it, once, a step at a time, with `breathe` between them; `make` then puts `count` of them into a group and gives what moves each.
 
+## An army's camp with its lines of tents, its cookfires and its rampart, in props of my own
+
+`createCampLines` of `rendering/props/camp-lines.js`. An army's camp in a world's own props: its tents in a few looks, its cookfires, some of them brighter and seen from farther off, its woodpiles and gate fires, and the bank with its posts and stakes round a fortified one. Laid out by `buildArmyCamp` and put into the parts of a camp (`createCampPart`).
+
+```js
+import { createCampLines } from 'roamwright/rendering/props/camp-lines.js';
+
+const lines = createCampLines({ cookfire, woodpile, earth: rock, timber: wood, stakes: stakeInstances });
+const folk = lines.layCamp({ at, open }, { part, looks: 4, farFire: 900, farEvery: 6, tent, rows: 5 });
+```
+
 ## Beasts grazing in pens and about a village
 
 `pastureHerds` of `motion/herds/pasture-herds.js`. The herds of the pastures about a place, gathered into one crowd for each kind of beast: a herd inside a round pen's rails, one spread in a wide ring about something, or beasts loose each at a spot of its own. Every beast is a crowd member at graze (motion/herds/herd-graze.js, motion/herds/pen-flocks.js), for a crowd registry to draw. Arithmetic only, worker-safe.
@@ -1901,10 +1912,10 @@ import { createFieldWalls } from 'roamwright/rendering/towns/field-walls.js';
 
 const { wall, finish } = createFieldWalls({ parent: scene, ground: () => 0, random: mulberry32(4), stone: material, far: material, drain: material });
 wall([0, 0], [4.5, 0], 1.1); // from place to place, 1.1 m high
-for (const { mesh, lo, near } of finish()) console.log(mesh.count, lo, near); // for the world's level of detail
+for (const { group, far, range } of finish()) console.log(group.count, far, range); // for the world's level of detail
 ```
 
-**Gives back:** `wall` lays one length from place to place; `finish` draws them all and gives back their cells, as `meshFarmCells` lists them.
+**Gives back:** `wall` lays one length from place to place; `finish` draws them all and gives back their cells for the world's level of detail: `{ group, far, x, y, z, range, box }`, the stones, the ridge that stands for them beyond `range` metres of the cell's middle, and the `box` they lie in.
 
 ## Water spouting out of a cracked dam, a leaking wall, a spout or a burst pipe
 
