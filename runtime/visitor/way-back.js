@@ -3,7 +3,15 @@
  * temporary button when the journey moved farther than `nearDistance`, and invokes `onReturn(spot)`
  * when clicked. Worker-safe: DOM button and timers enter via parameters.
  *
- * @level world
+ * ```js
+ * const button = document.createElement('button'),
+ *   way = createWayBack({ getButton: () => button, onReturn: spot => console.log('back to', spot.x, spot.z) });
+ * way.offer({ land: 'haven', x: 0, z: 0 }, 'haven', 300, 400); // shown for five seconds: it was farther than 60 metres
+ * way.trigger();
+ * ```
+ *
+ * @level page
+ * @need a button that leads back after a journey
  * @module
  */
 

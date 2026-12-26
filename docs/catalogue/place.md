@@ -10,6 +10,20 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 
 Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All needs](README.md).
 
+## A boatman who rows his boat himself
+
+`createRower` of `rendering/people/rower.js`. A man at the oars of a small boat: one posed figure that holds the grips of both looms and goes with them, stroke by stroke, with no bones to move.
+
+```js
+import { createRower } from 'roamwright/rendering/people/rower.js';
+
+// `boat.ports` are her two oars' (geometry/ships/ship-oars.js), `body` a figure posed as FIGURE_ATTITUDES.rowing
+const row = createRower({ parent: boat.group, geometry: body, material, ports: boat.ports });
+row(3.2 * seconds); // each frame: how far on the stroke is, radians
+```
+
+**Gives back:** Moves him to where the stroke has come to, by the same phase and orders as the oars. It allocates three short lists a call.
+
 ## A camp of huts in rows with lanes between, for slaves, miners or soldiers
 
 `hutRanks` of `geometry/towns/hut-ranks.js`. Huts in ranks with lanes between them, as a camp of slaves, miners or soldiers is laid out by whoever orders it and built by whoever must live there: none quite in line, none quite the size of the next, and here and there one missing. Worker-safe: it needs no Three.js.
@@ -174,6 +188,20 @@ const look = herdSkins.herdLook('grazer'); // any kind of creature, by its name:
 ```
 
 **Shown by:** [small-world-life.js](../../examples/small-world-life.js).
+
+## A herd that goes down to the water and back, by the hour
+
+`driveToWater` of `motion/herds/crowd-water.js`. Daily watering treks for grazing herds and their herders: assigns a shore offset and departure lead time per member, advances each member toward water and back smoothly on the daily clock, and locates the nearest river or lake edge within walking reach.
+
+```js
+import { driveToWater, waterNear } from 'roamwright/motion/herds/crowd-water.js';
+
+const river = { fine: [[40, -30], [40, 0], [40, 30]] },
+  shore = waterNear(0, 0, 90, { rivers: [river] }), // the nearest water within 90 metres of the pasture
+  herd = [{ ax: 2, az: 1 }, { ax: -3, az: 4 }];
+if (shore) driveToWater(herd, { cx: 0, cz: 0, wx: shore.x, wz: shore.z, seed: 7 });
+console.log(herd[0].lead, herd[0].trips); // when it sets out, and how often in a day
+```
 
 ## A land of a million points baked in seconds, with its wear, its horizon and its woods each on a core of its own
 
@@ -568,6 +596,25 @@ wood.total; // how many found a place
 
 **Gives back:** `meshes`, `material`, `total`, `dispose`. **Ends:** `dispose()`. **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [scenes.js](../../examples/scenes.js).
 
+## A wood of many trees, in few draws, each tree lighter as it is farther
+
+`createPackedWood` of `rendering/plants/packed-wood.js`. Packed instanced wood for stands without a land-wide cell LOD (`standTreeCells` in `plant-cells.js`): the trees are parted into light cells, no mesh to a cell, and the trees in view are packed into one dynamic instanced mesh to a form for the eye, the cells whose shade falls into view into meshes of shade alone, and those a planar mirror's water shows into a mesh of the mirror's own. For the eye each tree changes its form by its own distance, over a moment (`packed-forms.js`).
+
+```js
+import * as THREE from 'three';
+import { createPackedWood, updatePackedWoods } from 'roamwright/rendering/plants/packed-wood.js';
+
+const matrices = new Float32Array(3 * 16),
+  colours = new Float32Array(3 * 3).fill(1),
+  at = new THREE.Matrix4();
+for (let i = 0; i < 3; i++) at.makeTranslation(i * 9, 0, -20).toArray(matrices, i * 16);
+const grove = new THREE.Group();
+createPackedWood({ matrices, colours }, [geometry, geometry.clone()], { material, group: grove, cell: 60, reach: [40] });
+updatePackedWoods(grove, camera); // each frame, before it is drawn
+```
+
+**Gives back:** `eyeMeshes`, `lightMesh`, `shadeMeshes`, `mirrorMeshes`, `update`.
+
 ## An army or a herd of great beasts, hundreds of them
 
 `createStrideHerd` of `rendering/animals/stride-herd.js`. Hundreds of one beast in a few draws, each as fine as its distance asks: a figure is baked standing and at the moments of its stride in every one of its skins, and each of the herd is an instance of one of them (rendering/animals/frame-beasts.js).
@@ -688,6 +735,25 @@ console.log(set.solid); // for the colliders
 ```
 
 **Gives back:** The joints of each one's parts, by their names.
+
+## Buildings one can enter, told by a soft light on their edges
+
+`createDoorwayLights` of `rendering/towns/doorway-lights.js`. The ways into buildings whose insides are spaces of their own, shown by the buildings themselves: a building's outline is drawn as a soft line of light, which from the air marks it out among the roofs and dims as the visitor comes close, and a faint glow hangs down its walls from it, so the building shines a little, brighter at its edges; both breathe slowly, as a lamp's flame does. A pillar of light can stand beside the doorway, rising over the building. The doorway takes a visitor inside, on foot or flying in to it, and so does the building itself, wherever they walk into its walls or fly through them or its roof (`runtime/towns/building-bodies.js`).
+
+```js
+import { createDoorwayLights } from 'roamwright/rendering/towns/doorway-lights.js';
+
+const doors = createDoorwayLights({
+  places: [{ id: 'mill', enter: 'cellar', x: 40, z: -20, door: [0, 4] }],
+  spaces: { world: spaces.space },
+  isBuilt: id => id === 'world',
+  getSpace: () => spaces.space,
+  root: scene,
+});
+console.log(typeof doors);
+```
+
+**Gives back:** `build()` raises the lights of what stands now; `update()` runs each frame; `disarm()` as the visitor arrives anywhere, so that nobody is taken straight back through a door; `release(id)` when a space is let go, its lights with it; `buildingWithin(distance)` is the nearest place whose door is open and whose walls can be gone into, that many metres about the visitor or nearer.
 
 ## Candles, lamps and torches in a room, and light from nowhere to be seen
 
@@ -868,6 +934,20 @@ props.haycock; // each builds into a house kit's builders: its own comment says 
 
 **Gives back:** The builders of `createTradeProps`, `createTentProps`, `createCampProps`, `createVehicleProps`, `createStreetProps`, `createHarbourProps`, `createDoorProps`, `createTombProps` and `createBattlefieldProps`, with `sheaf`, `haycock`, `sackLying` and `sackStanding`. **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [small-world-town.js](../../examples/small-world-town.js).
 
+## Farms scattered over a country, each at the end of a track of its own
+
+`planFarmsteads` of `geometry/towns/farmstead-plan.js`. Where the farmsteads of an open country stand, as plain numbers: of the sites its data gives, those that are dry, level and out of others' way, each turned to the nearest road with a grassy track from its gate down to it. A world lays the tracks with its roads, keeps its meadow off the yards and raises each yard (`planFarmyard`, farmyard-plan.js). Worker-safe.
+
+```js
+import { planFarmsteads } from 'roamwright/geometry/towns/farmstead-plan.js';
+
+const roads = [{ w: 5, pts: [[-300, 0], [300, 0]] }];
+const { farms, tracks } = planFarmsteads([{ x: 40, z: 90 }], { roads, ground: () => 4, wet: () => false });
+console.log(farms[0].angle, tracks[0].pts); // it looks down to the road
+```
+
+**Gives back:** The yards, their fronts turned `angle` radians; the tracks to them, as roads; and the ground a meadow keeps off, as roads of no length.
+
 ## Furniture and small things on a stage, from a list, with what stops a visitor
 
 `standThings` of `geometry/props/things-on-set.js`. Things stood on a set from rows of data, each on the ground under it, with what stops a visitor handed to the set: the furniture of a hawker's place, what lies about a yard. A set is any stage that knows its ground and holds a kit (`createSetFrame`, runtime/loading/lazy-sets.js); `raiseHouses` does the same for houses.
@@ -913,6 +993,27 @@ meadow.update(); // each frame
 ```
 
 **Gives back:** `tuftPatch(home, ground, place, rings)`, which returns a patch. **Shown by:** [from-map-meadow.js](../../examples/from-map-meadow.js).
+
+## Grass over the open country of a world that has no fields there
+
+`createOpenGrass` of `geometry/plants/open-grass.js`. The grass of an open country, cell by cell round the eye: from what its ground is like at a place it says which tuft stands there, how high, how dry and in what colour, and what else has its place among them: tide wrack on a shore, a wood's ferns, flowers, dead leaves where nothing grows. What a tuft patch asks (`rendering/plants/plant-tuft-patch.js`). Two countries to begin from: `OPEN_GRASS.meadow`, and `OPEN_GRASS.steppe`, whose grass stands in thin bunches, cured to straw. Worker-safe, and nothing is allocated for a tuft.
+
+```js
+import { createOpenGrass } from 'roamwright/geometry/plants/open-grass.js';
+
+const noise = (x, z, seed) => 0.5 + 0.5 * Math.sin(x * 12.9 + z * 78.2 + seed);
+const tuftAt = createOpenGrass({
+  noise,
+  ground: () => 2,
+  depth: () => -5, // metres of water: dry land
+  coverAt: (x, z, out) => Object.assign(out, [0.1, 0.4, 0, 0]),
+  colorAt: (x, z, out) => Object.assign(out, [90, 110, 60]),
+});
+const tuft = {};
+if (tuftAt(3, 4, 0.7, 0.6, 8, 11, tuft, 0.36)) console.log(tuft.plant, tuft.tall);
+```
+
+**Gives back:** Writes the tuft of a cell at (x, z) into `tuft`, or gives back false where there is none: `chance` and `mix` its two draws in 0 to 1, (ix, iz) the cell, `cell` its size.
 
 ## Ground from a function that gives its height
 
@@ -1107,6 +1208,23 @@ people.update(1 / 60, sky.env.lightDir); // each frame
 ```
 
 **Gives back:** `ready` is kept once they stand: until then `update` does nothing; by its hour of the day most of those along the roads go in at night, and those of the list stay. `follow` takes a level of `createWorldQuality`: the share of the people shown, and how far out they keep their detail.
+
+## People of a crowd who make way for one another and look up as one passes
+
+`peopleNear` of `rendering/people/crowd-minding.js`. What the crowd updater keeps for people who mind one another: the record of the member at hand, with where they look, and the step that lays their sidestep and glance over their routine (motion/crowds/crowd-company.js); how they turn, and the ground they stand on.
+
+```js
+import { peopleNear } from 'roamwright/rendering/people/crowd-minding.js';
+
+const near = peopleNear({
+  eye: { x: 0, z: 0 },
+  space: { id: 'world', ground: () => 0 },
+  crowds: [{ list: [{ x: 3, z: 4, height: 1.7 }] }],
+});
+console.log(near.length); // who stands within 40 metres of a point
+```
+
+**Gives back:** Where their feet are, metres.
 
 ## Rock faces on the steep walls of a land's mesas, with its roads and rivers left as they run
 
@@ -1477,6 +1595,20 @@ trees.update(camera.position); // each frame
 
 **Gives back:** `update`, once a frame: draws those near the eye in full and the rest lightly. **Shown by:** [modern-town.js](../../examples/modern-town.js).
 
+## To find the soldiers or the horses of one sort among a scene's troops
+
+`holdsSort` of `motion/troops/troop-find.js`. Finds someone in a scene's troops: the troops that hold a body, a kind or a beast, and their members who have come on.
+
+```js
+import { TROOP_UNSEEN } from 'roamwright/motion/troops/troop-director.js';
+import { holdsSort, shownMembers } from 'roamwright/motion/troops/troop-find.js';
+
+const guard = { name: 'guard', spec: { body: 'spearman' }, list: [{ home: 0, ax: 4, az: 9 }, { home: 1, ax: 30, az: 2 }] },
+  hidden = { name: 'reserve', spec: { body: 'spearman' }, list: [{ home: TROOP_UNSEEN, ax: 5, az: 9 }] };
+const spearmen = [guard, hidden].filter(troop => holdsSort(troop, 'spearman'));
+shownMembers(spearmen).length; // 2: the reserve has not come on
+```
+
 ## Townspeople about their day, planned
 
 `planTownsfolk` of `motion/towns/crowd-town.js`. Town pedestrian and twilight utility-crew planners: generates stallholders, well-goers, porters, terraced-avenue errand walkers, and twilight valve/station crews from town street-life records and layout predicates.
@@ -1539,6 +1671,21 @@ meshBoulders(boulders, { rock: cragRock(1), material, group: scene });
 
 **Gives back:** The boulders' meshes, one to a rock of the family.
 
+## Walls of loose stone round fields, paddocks and farmyards
+
+`createFieldWalls` of `rendering/towns/field-walls.js`. The drystone walls of a country's fields and yards, laid length by length over its ground: near the eye stone by stone, from afar a plain ridge, in square cells that are each drawn as one. What `createWallCells` (geometry/towns/wall-cells.js) gathers and `meshFarmCells` (farm-cells.js) draws, for a world that lays its own walls.
+
+```js
+import { mulberry32 } from 'roamwright';
+import { createFieldWalls } from 'roamwright/rendering/towns/field-walls.js';
+
+const { wall, finish } = createFieldWalls({ parent: scene, ground: () => 0, random: mulberry32(4), stone, far, drain: far });
+wall([0, 0], [4.5, 0], 1.1); // from place to place, 1.1 m high
+for (const { mesh, lo, near } of finish()) console.log(mesh.count, lo, near); // for the world's level of detail
+```
+
+**Gives back:** `wall` lays one length from place to place; `finish` draws them all and gives back their cells, as `meshFarmCells` lists them.
+
 ## Where a place of the data stands, and where one arrives at it
 
 `placeSpot` of `runtime/visitor/place-spot.js`. Where a place written as data stands: at its own spot, or so far from an anchor; and where one who travels there is set down.
@@ -1566,19 +1713,6 @@ field.cliffMask(0, 0); // how much bare rock shows there
 ```
 
 **Gives back:** The field, for `createStrataTiles`.
-
-## Who stands near a point, of the actors and of the crowds
-
-`peopleNear` of `rendering/people/crowd-minding.js`. What the crowd updater keeps for people who mind one another: the record of the member at hand, with where they look, and the step that lays their sidestep and glance over their routine (motion/crowds/crowd-company.js); how they turn, and the ground they stand on.
-
-```js
-import { peopleNear } from 'roamwright/rendering/people/crowd-minding.js';
-
-const people = [{ active: true, group: { visible: true }, x: 1, y: 0, z: 0 }];
-peopleNear({ eye, space: { id: 'world', ground: groundAt }, actors: people, within: 10 }); // where their feet are, and how tall they are
-```
-
-**Gives back:** Where their feet are, metres.
 
 ## Wild country to the horizon at the price of one small map
 

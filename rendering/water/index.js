@@ -14,6 +14,8 @@ export {
   riverRibbon,
 } from './still-water.js';
 export { addStillPool } from './still-pool.js';
+export { stirredWater } from './stirred-water.js';
+export { createWaterVeil, VEIL_SHEETS } from './water-veil.js';
 export { setSeaPlume } from './sea-plume.js';
 export { createSimpleWater } from './water-simple.js';
 export { meshStreamBanks } from './stream-banks.js';
@@ -45,3 +47,4 @@ export {
 export { landWater, rippledStream, tintedWater } from './water-variants.js';
 export { waterShape } from './water-shape.js';
 export { WATER_LAYER, WATER_ORDER, waterMesh } from './water-meshes.js';
+export { createReefSurf } from './reef-surf.js';

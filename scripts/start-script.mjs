@@ -54,3 +54,17 @@ export function liftBuild(html, { appFolder, src, links = '' }) {
 
 /** The page that `liftBuild` gave, told which land its visitor arrives in (null: none yet). */
 export const landOfPage = (page, land) => page.replace(' data-land=""', () => (land ? ` data-land="${land}"` : ''));
+
+/**
+ * A page told how many steps lead to where its address stands, for its first script (`bootPage`, runtime/loading/page-boot.js), whose line
+ * then counts to the right number from the first.
+ *
+ * @param {string} page Its HTML.
+ * @param {number | null} steps Null or 0 leaves it to that script's own.
+ * @returns {string}
+ */
+export function stepsOfPage(page, steps) {
+  if (!steps) return page;
+  if (!page.includes('<body')) throw new Error('stepsOfPage: the page has no body');
+  return page.replace('<body', () => `<body data-arrival-steps="${steps}"`);
+}

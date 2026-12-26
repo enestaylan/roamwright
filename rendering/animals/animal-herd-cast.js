@@ -6,6 +6,7 @@
  * @module
  */
 
+import { BufferAttribute, BufferGeometry } from 'three';
 import { NO_ANIMAL_OPTIONS } from '../../geometry/animals/animal-options.js';
 import { cattleSkinsWork } from '../../geometry/animals/cattle-body.js';
 import { rigCattle } from './animal-cattle-figure.js';
@@ -19,6 +20,7 @@ import { geometryOf } from '../../geometry/meshes/geometry-view.js';
 import { horseWork } from '../../geometry/animals/animal-horse-body.js';
 import { horseBuild } from '../../geometry/animals/horse-breeds.js';
 import { rigHorse } from './animal-horse-figure.js';
+import { letGo } from '../../math/numbers/array-room.js';
 import { atOnce } from '../../runtime/frames/in-steps.js';
 import { markLegs } from '../../motion/animals/leg-weights.js';
 import { packPoseTable } from '../../motion/bodies/pose-table.js';
@@ -116,13 +118,19 @@ function* herdWork(input, options = NO_ANIMAL_OPTIONS, creatures) {
     yield;
   }
   // every level of the pose the source is in now, each skin cast once
-  const castOf = drawn => {
-      const skins = [];
-      return levels.map((l, i) => {
+  const early = welds.map(weld => !!weld?.boned), // a skin on bones is welded as it is cast: a pose whole is six times as large
+    castOf = drawn => {
+      const skins = [],
+        whole = new Set(); // the skins some level keeps as they were cast
+      const poses = levels.map((l, i) => {
         if (!drawn(l)) return null;
         const geo = (skins[l.skin] ??= source.skin(l.skin));
+        if (early[i]) return weldedPose(geo, welds[i]);
+        whole.add(geo);
         return plans[i] ? gatherWith(plans[i], geo) : geo;
       });
+      for (const geo of skins) if (geo && !whole.has(geo)) letGo(geo.attributes.position.array, geo.attributes.normal.array);
+      return poses;
     },
     cast = () => {
       if (source.rig) setLids(source.rig, 0); // whatever the moment, no herd is cast in the middle of a blink
@@ -154,7 +162,7 @@ function* herdWork(input, options = NO_ANIMAL_OPTIONS, creatures) {
     const poses = [],
       rowOf = function* (series) {
         const first = poses.length;
-        poses.push(...(yield* packPoses(series, k, welds[k])));
+        poses.push(...(yield* packPoses(series, k, early[k] ? null : welds[k])));
         return [first, series.length];
       },
       rows = { rests: [], walk: null };
@@ -236,6 +244,26 @@ function welded(attribute, weld) {
 }
 
 /**
+ * A pose just cast with its places and facings at the welded points alone, for a row of poses that wait to be packed together. What
+ * every pose shares (colours, tags) is left as it is.
+ *
+ * @param {import('three').BufferGeometry} geo The cast pose; the caller lets its places and facings go.
+ * @param {object} weld Which corners share a point ({@link weldOf}), of a skin on bones.
+ * @returns {import('three').BufferGeometry}
+ */
+function weldedPose(geo, weld) {
+  const pose = new BufferGeometry();
+  for (const [name, attribute] of Object.entries(geo.attributes))
+    pose.setAttribute(
+      name,
+      name === 'position' || name === 'normal'
+        ? new BufferAttribute(welded(attribute, weld), attribute.itemSize, attribute.normalized)
+        : attribute,
+    );
+  return pose;
+}
+
+/**
  * One cast pose as the arrays that change with a pose: positions, normals and its bounds; at the welded points, with a weld.
  *
  * @param {import('three').BufferGeometry} geo The cast pose.
@@ -283,4 +311,4 @@ function skinArrays(beast, geo = beast.far, weld = null) {
   return shared;
 }
 
-export { herdArrays, herdWork, packPose, packPoses, skinArrays, weldOf };
+export { herdArrays, herdWork, packPose, packPoses, skinArrays, weldedPose, weldOf };

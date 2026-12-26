@@ -1,9 +1,15 @@
 /**
  * Periodic HUD bounding-box tracker so world-space labels, nameplates, and waypoints avoid
  * overlapping interface chrome without forcing browser layout every frame.
- * Worker-safe: DOM lookups and rectangle readers enter via parameters.
  *
+ * ```js
+ * const room = createHudRoom({ getElement: id => document.getElementById(id), rightColumn: ['minimap', 'buttons'], readEvery: 0.5 });
+ * console.log(Object.keys(room)); // read again now and then, not in every frame
+ * ```
+ *
+ * Worker-safe: DOM lookups and rectangle readers enter via parameters.
  * @level page
+ * @need names over the world that keep clear of the buttons
  * @module
  */
 

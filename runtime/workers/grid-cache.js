@@ -3,13 +3,12 @@
  * the code that made them changes.
  *
  * ```js
- * const kept = createGridCache({ database: 'my-world', store: 'grids', revisions: { heights: '3f2a' }, hintPrefix: 'my-world-' }),
- *   heights = new Float32Array(256);
- * if (!(await kept.takeKept('heights', [heights]))) kept.keep('heights', [heights]); // worked out before it is kept
+ * const grids = createGridCache({ database: 'haven', store: 'grids', revisions: { heights: 'a1' }, hintPrefix: 'haven:grid:' });
+ * console.log(grids.hasKept('heights')); // false on a first visit: work them out, then `keep` them
  * ```
  *
- * @level matter
- * @need numbers that took long to work out, kept in the browser between visits
+ * @level page
+ * @need slow sums kept in the browser between visits
  * @module
  */
 

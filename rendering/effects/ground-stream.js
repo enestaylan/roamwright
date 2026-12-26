@@ -26,12 +26,19 @@ const LAG = 3.9, // seconds the last of them sets out after the first, most of t
   STRETCH = [1.04, 0.23], // how long each is drawn out along its way, and how much that beats
   TURN = 0.28; // radians they turn as they sway
 
+const unlit = opacity =>
+  new THREE.MeshBasicMaterial({
+    ...{ vertexColors: true, side: THREE.DoubleSide },
+    ...(opacity < 1 && { transparent: true, opacity, depthWrite: false }),
+  });
+
 /**
  * Lays a stream in a group. It runs along +z and is hidden until its time comes.
  *
  * @param {object} options
  * @param {THREE.BufferGeometry} options.geometry The shape that runs, its front toward +z.
- * @param {THREE.Material} options.material
+ * @param {THREE.Material} [options.material] Its vertex colours, unlit, unless told.
+ * @param {number} [options.opacity=1] Of that: less for glass-thin shapes.
  * @param {THREE.Object3D} options.parent The group it is put in, with no turn or shift of its own.
  * @param {(x: number, z: number) => number} options.ground The ground's height, metres.
  * @param {() => number} options.random Gives the next number from 0 to 1 (`mulberry32`).
@@ -49,7 +56,8 @@ const LAG = 3.9, // seconds the last of them sets out after the first, most of t
  */
 export function createGroundStream({
   geometry,
-  material,
+  opacity = 1,
+  material = unlit(opacity),
   parent,
   ground,
   random,

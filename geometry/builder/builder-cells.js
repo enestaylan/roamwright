@@ -5,6 +5,7 @@
  * @module
  */
 
+import { letGo } from '../../math/numbers/array-room.js';
 import { sphereOf } from '../meshes/geometry-view.js';
 import { indexParts } from '../meshes/index-parts.js';
 
@@ -60,6 +61,9 @@ export function cutBuilderCells(builder, cellSize, smallSize = 0, indexed = fals
       at += to - from;
     }
     const sphere = sphereOf(parts.position);
-    return { small, parts: indexed ? indexParts(parts) : parts, sphere };
+    if (!indexed) return { small, parts, sphere };
+    const welded = indexParts(parts);
+    if (welded !== parts) letGo(...Object.values(parts));
+    return { small, parts: welded, sphere };
   });
 }

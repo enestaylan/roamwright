@@ -2,7 +2,20 @@
  * Long work written as a generator that yields every fraction of a millisecond, so that the same code runs at once where nothing waits for it
  * (a worker) and a few milliseconds a frame where a page is drawing (a browser with no workers to give).
  *
+ * ```js
+ * function* paintHouses(houses) {
+ *   for (const house of houses) {
+ *     house.isPainted = true;
+ *     yield; // here a frame may be drawn
+ *   }
+ * }
+ * const houses = [{}, {}, {}];
+ * await overFrames(paintHouses(houses));
+ * atOnce(paintHouses(houses)); // the same work, for a test or a build
+ * ```
+ *
  * @level matter
+ * @need one long piece of work spread over frames, or done at once where nobody waits
  * @module
  */
 import { nextFrame } from './frame-yield.js';

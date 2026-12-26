@@ -1,9 +1,24 @@
 /**
  * Site page catalog, slugification, inter-page link graph, fast tab-title lookup, and
  * path-to-land resolution for explorable worlds and their static-site generator.
- * Worker-safe: world data, copy, and article helpers enter via parameters.
  *
+ * ```js
+ * const site = createSitePages({
+ *   site: 'Haven',
+ *   siteTitle: 'Haven, a shore to walk',
+ *   siteDesc: 'Ten houses and a quay.',
+ *   getEvents: () => [],
+ *   getCharacters: () => ({}),
+ *   getLocations: () => [{ id: 'mill', name: 'The Old Mill', kind: 'landmark', x: 40, z: -20, desc: 'It grinds for the whole shore.' }],
+ *   lands: ['world'],
+ *   defaultLand: 'world',
+ * });
+ * console.log(site.pageTitle('location/the-old-mill')); // 'The Old Mill · Haven'
+ * ```
+ *
+ * Worker-safe: world data, copy, and article helpers enter via parameters.
  * @level page
+ * @need a page of its own for every place, scene and person of a world
  * @module
  */
 

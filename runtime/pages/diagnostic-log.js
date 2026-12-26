@@ -3,13 +3,13 @@
  * lines.
  *
  * ```js
- * const { noteLog, readLog } = createDiagnosticLog({ storageKey: 'my-world-log' });
- * noteLog('warn', 'the light was slow to come');
- * readLog('warn'); // from this visit and those before
+ * const log = createDiagnosticLog({ storageKey: 'haven:log' });
+ * log.noteLog('error', 'the mill could not be raised');
+ * console.log(log.readLog('error').length); // kept over the next visits too
  * ```
  *
  * @level page
- * @need a log a visitor can send in when something went wrong
+ * @need what went wrong on a visitor's device, kept to be read later
  * @module
  */
 

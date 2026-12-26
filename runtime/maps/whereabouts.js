@@ -3,7 +3,12 @@
  * place-of-note resolution within cities, districts, landmarks, and regions, and directional
  * descriptions ("340 m north-east of …"). Zero per-frame allocations. Worker-safe.
  *
+ * ```js
+ * console.log(bearingOf(10, 0), distanceText(roundedDistance(343)), inSentence('The Old Mill')); // 90 '340 m' 'the Old Mill'
+ * ```
+ *
  * @level page
+ * @need where the visitor is, in words
  * @module
  */
 

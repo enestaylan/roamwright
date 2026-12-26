@@ -399,6 +399,18 @@ import { attachWorker } from 'roamwright/runtime/workers/worker.js';
 attachWorker({ port: self, jobs: { double: ({ value }) => value * 2 } });
 ```
 
+## Arrays that never stand twice in memory
+
+`roomier` of `math/numbers/array-room.js`. Typed arrays that grow and end without waiting for the collector. An array that outgrew its room, or whose work is over, stays in memory until the browser next collects, and a browser counts such arrays late: a builder that doubles its room holds two and three times what it needs, and a phone ends a page for it. These hand the memory back at once.
+
+```js
+import { letGo, roomier } from 'roamwright/math/numbers/array-room.js';
+
+let heights = new Float32Array(1024);
+heights = roomier(heights, 4096); // the numbers carried over; the old array is empty now
+letGo(heights);
+```
+
 ## Awnings, tents and sails that show their weave and let the sun through
 
 `createClothMaterial` of `rendering/materials/cloth-material.js`. Woven architectural cloth material (awnings, tents, sails, banners) with triplanar weave and crumple relief, distance-faded normal perturbation, backlit translucency, and optional street-lamp bounce at night.
@@ -707,6 +719,21 @@ const jobs = { 'plant texture': plantPixels }; // for `attachWorker`, asked for 
 plantPixels(0); // the pixels of the first bark
 ```
 
+## Long work that lets the page draw between its steps
+
+`nextFrame` of `runtime/frames/frame-yield.js`. Waits that give the page back its frame: for the next frame, or until that frame can be seen. For long jobs on the page's own thread.
+
+```js
+import { nextFrame } from 'roamwright/runtime/frames/frame-yield.js';
+
+for (const house of ['mill', 'inn']) {
+  console.log('raising the ' + house);
+  await nextFrame(); // the page draws, and the visitor sees how far it has come
+}
+```
+
+**Gives back:** Kept when the next frame begins. **Shown by:** [from-map.js](../../examples/from-map.js).
+
 ## Many lamps in a street, of which each wall is lit only by those that reach it
 
 `installLocalLightCulling` of `rendering/light/local-lights.js`. Makes lamps and fires cheaper to draw by passing over those that are dark, too far or behind the surface.
@@ -716,20 +743,6 @@ import { installLocalLightCulling } from 'roamwright/rendering/light/local-light
 
 installLocalLightCulling(); // once, before the first material is compiled
 ```
-
-## Numbers that took long to work out, kept in the browser between visits
-
-`createGridCache` of `runtime/workers/grid-cache.js`. Keeps grids of numbers that take long to work out (heights, wear, shade) in the browser between visits, and throws them away when the code that made them changes.
-
-```js
-import { createGridCache } from 'roamwright/runtime/workers/grid-cache.js';
-
-const kept = createGridCache({ database: 'my-world', store: 'grids', revisions: { heights: '3f2a' }, hintPrefix: 'my-world-' }),
-  heights = new Float32Array(256);
-if (!(await kept.takeKept('heights', [heights]))) kept.keep('heights', [heights]); // worked out before it is kept
-```
-
-**Gives back:** `hasKept(name)` answers at once; `takeKept(name, arrays)` fills the arrays and tells whether it could; `keep` stores them. None of them throws where the browser refuses storage.
 
 ## One geometry's buffers shared by several meshes, or arrays made on a worker turned into a geometry
 
@@ -742,6 +755,26 @@ import { geometryView } from 'roamwright/geometry/meshes/geometry-view.js';
 const crate = new THREE.BoxGeometry(1, 1, 1),
   shared = geometryView(crate); // its own identity, the same buffers on the card
 ```
+
+## One long piece of work spread over frames, or done at once where nobody waits
+
+`atOnce` of `runtime/frames/in-steps.js`. Long work written as a generator that yields every fraction of a millisecond, so that the same code runs at once where nothing waits for it (a worker) and a few milliseconds a frame where a page is drawing (a browser with no workers to give).
+
+```js
+import { atOnce, overFrames } from 'roamwright/runtime/frames/in-steps.js';
+
+function* paintHouses(houses) {
+  for (const house of houses) {
+    house.isPainted = true;
+    yield; // here a frame may be drawn
+  }
+}
+const houses = [{}, {}, {}];
+await overFrames(paintHouses(houses));
+atOnce(paintHouses(houses)); // the same work, for a test or a build
+```
+
+**Gives back:** What it returns.
 
 ## One skinned body from two, or what of it goes with a bone
 
@@ -1056,19 +1089,6 @@ lean.set(true, [scene]);
 
 **Gives back:** `adopt` wraps a material's patch and program key (once; a material with no physical lighting is drawn as before), with the material's own sky light (`irradiance`, see `leanLightBlock`), which its program key must already part, and what it is (`role`: a name of the world's choice; `surface-material.js` gives `figure`, `leaf` and `built`); `set` turns the switch and marks every adopted material and every material drawn under `roots` for a new program. With it come the parts the lean program is to have (those not named are as the switch was made) and the roles that keep their own program all the same (`own`: people and cloth, say). It says whether anything changed; `enabled` reads the switch; `key` is the suffix the lean programs' keys carry now.
 
-## The scripts of a part asked for side by side, before they are wanted
-
-`createModulePreloader` of `runtime/loading/module-preload.js`. Tells the browser which modules a part of the page will want, so that they load side by side and not one after another.
-
-```js
-import { createModulePreloader } from 'roamwright/runtime/loading/module-preload.js';
-
-const preload = createModulePreloader('https://example.org/scripts/main.js');
-preload(['town.js', 'crowd.js']);
-```
-
-**Gives back:** Asks for the files; one asked for before is not asked for again.
-
 ## The shape of a patch of rock, rubble or ash that lies on the ground, whatever the ground is
 
 `groundBed` of `geometry/land/ground-bed.js`. Beds that lie on the ground wherever they are put: a shelf of bare rock swept clear of snow, a slide of broken stone under a cliff, ash about a pyre. A bed is told by how high it lies over the ground at each point, not by a height of its own, so that `layOnGround` (rendering/land/laid-on-ground.js) can set it down on any slope.
@@ -1162,4 +1182,14 @@ const country = createWildCountry({ noise: createNoise(7) }),
 import { KIND, garmentTag } from 'roamwright/geometry/bodies/garment-tags.js';
 
 const cloak = garmentTag(KIND.wool); // the number every point of the cloak carries
+```
+
+## Work that waits until the page has a moment to spare
+
+`whenIdle` of `runtime/frames/when-idle.js`. Runs a piece of work when the page has nothing better to do, and no later than it is told.
+
+```js
+import { whenIdle } from 'roamwright/runtime/frames/when-idle.js';
+
+whenIdle(() => console.log('the map is made ready, though nobody asked for it yet'), { timeout: 2000 });
 ```

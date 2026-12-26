@@ -1,9 +1,17 @@
 /**
  * Road-over-river bridge crossing planner: finds where road polylines cross an outflow or named stream, computes each bridge's
  * centre, elevation, orientation, and span frame, and emits walkable deck records so roads can ride cleanly over the decks.
- * Worker-safe arithmetic only (no Three.js dependency).
  *
- * @level place
+ * ```js
+ * const road = { w: 6, fine: [[0, -20], [0, -10], [0, 0], [0, 10], [0, 20]] }, // sampled points [x, z], in metres
+ *   river = { w: 8, fine: [[-20, 0], [-10, 0], [0, 0], [10, 0], [20, 0]] },
+ *   { bridge } = planRoadBridges({ roads: [road], rivers: [river], ground: () => 2, decks: [] });
+ * if (bridge) console.log(bridge.x, bridge.z, bridge.len); // its middle and its length
+ * ```
+ *
+ * Worker-safe arithmetic only (no Three.js dependency).
+ * @level part
+ * @need a bridge wherever a road crosses a river
  * @module
  */
 

@@ -3,7 +3,23 @@
  * texture upload (preventing first-frame hitches), priority + distance sorting with zero per-frame
  * allocations, HUD-margin and other-label avoidance, terrain/skyline occlusion, and smooth opacity fading.
  *
+ * ```js
+ * const names = createPlaceNames({
+ *   camera,
+ *   renderer,
+ *   getLocations: () => [{ id: 'mill', name: 'The Old Mill', kind: 'landmark', x: 40, z: -20 }],
+ *   getSpace: () => spaces.space,
+ *   getSpaces: () => spaces.spaces,
+ *   isBuilt: () => true,
+ *   isShown: () => true,
+ *   getViewport: () => ({ width: 1280, height: 720 }),
+ *   getHudBounds: () => ({ top: 60, rightLeft: 1200, rightBottom: 300 }),
+ * });
+ * console.log(names.pending()); // names still to be drawn, one in a frame
+ * ```
+ *
  * @level page
+ * @need the names of places over the world, clear of the page and of one another
  * @module
  */
 import * as THREE from 'three';

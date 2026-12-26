@@ -2,7 +2,17 @@
  * Arriving in a place behind a dark curtain: everything the first view needs is built and drawn once before the curtain lifts, spread
  * over frames so that none of them holds the page.
  *
- * @level world
+ * ```js
+ * await stageArrival({
+ *   prepare: [() => console.log('the near houses'), () => console.log('the ground in full')],
+ *   place: () => console.log('the visitor stands there'),
+ *   settleFrames: 2,
+ *   yieldFrame: async () => {},
+ * }); // now the curtain may lift
+ * ```
+ *
+ * @level page
+ * @need an arrival whose first view is whole when the dark lifts
  * @module
  */
 

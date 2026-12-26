@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Vector3 } from 'three';
 import { GeometryBuilder } from '../geometry/builder/builder.js';
-import { coinHeap, coinShape, layBacking, layCoin, layCoinRows } from '../geometry/props/coin-parts.js';
+import { coinHeap, coinShape, layBacking, layCoin, layCoinRows, strewCoins } from '../geometry/props/coin-parts.js';
 
 // A sink that keeps where each coin lies and which way it looks.
 function kept() {
@@ -81,4 +81,15 @@ test('a heap of coins fills what it lies in, and has as many as it is told', () 
   assert.equal(top.at.elements[13], 0.1);
   for (let i = 0; i < into.p.length; i += 3)
     assert.ok(Math.abs(into.p[i]) < 0.32 && into.p[i + 1] < 0.13 && Math.abs(into.p[i + 2]) < 0.22);
+});
+
+test('coins that were dropped lie about their place, each on its own ground and at its own slant', () => {
+  const sink = kept();
+  strewCoins(sink, { x: 10, z: 4, reach: 0.6, count: 30, wide: 0.04, ground: x => x / 10 });
+  assert.equal(sink.coins.length, 30);
+  for (const { at, out } of sink.coins) {
+    assert.ok(Math.abs(at.x - 10) <= 0.6 && Math.abs(at.z - 4) <= 0.6);
+    assert.ok(Math.abs(at.y - at.x / 10 - 0.01) < 1e-6 && out.y > 0.9);
+  }
+  assert.ok(new Set(sink.coins.map(({ out }) => out.x)).size > 20);
 });

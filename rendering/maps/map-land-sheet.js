@@ -3,7 +3,13 @@
  * buildings, what a world built on it, its places, its scene marks gathered where they crowd, the people in it, and the
  * visitor. The mini-map is the same sheet, close in and bare.
  *
+ * ```js
+ * const view = { x0: 0, z0: 0, k: 2, w: 600, h: 400 }; // its corner in metres, pixels to a metre, and its size
+ * console.log(lineMissesView(view, [900, 900, 950, 990], 4)); // true: a road out there paints nothing on it
+ * ```
+ *
  * @level page
+ * @need the sheet of one land: its ground, roads, houses, places and people, at any zoom
  * @module
  */
 import { TAU, sstep } from '../../math/numbers/scalar.js';

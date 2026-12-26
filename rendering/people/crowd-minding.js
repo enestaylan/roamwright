@@ -3,12 +3,16 @@
  * step that lays their sidestep and glance over their routine (motion/crowds/crowd-company.js); how they turn, and the ground they stand on.
  *
  * ```js
- * const people = [{ active: true, group: { visible: true }, x: 1, y: 0, z: 0 }];
- * peopleNear({ eye, space: { id: 'world', ground: groundAt }, actors: people, within: 10 }); // where their feet are, and how tall they are
+ * const near = peopleNear({
+ *   eye: { x: 0, z: 0 },
+ *   space: { id: 'world', ground: () => 0 },
+ *   crowds: [{ list: [{ x: 3, z: 4, height: 1.7 }] }],
+ * });
+ * console.log(near.length); // who stands within 40 metres of a point
  * ```
  *
  * @level place
- * @need who stands near a point, of the actors and of the crowds
+ * @need people of a crowd who make way for one another and look up as one passes
  * @module
  */
 import { clamp, sstep } from '../../math/numbers/scalar.js';

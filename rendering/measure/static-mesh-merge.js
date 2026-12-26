@@ -8,7 +8,8 @@
  */
 
 import * as THREE from 'three';
-import { attributeOver, attributeStore } from '../../geometry/meshes/geometry-view.js';
+import { attributeStore } from '../../geometry/meshes/geometry-view.js';
+import { joinGeometries } from '../../geometry/meshes/joined-geometry.js';
 
 function fullGeometry(mesh) {
   const geometry = mesh.geometry,
@@ -52,47 +53,6 @@ export function staticMeshMergeEligible(mesh) {
 }
 
 /**
- * Merge geometries with identical attribute layouts. Typed arrays retain their exact representation; only the index width grows
- * when the combined vertex count needs it. The caller checks compatibility with {@link geometryMergeLayout} first.
- *
- * @param {THREE.BufferGeometry[]} geometries Compatible source geometries.
- * @returns {THREE.BufferGeometry} A new geometry sharing no source arrays.
- */
-export function mergeCompatibleGeometries(geometries) {
-  const first = geometries[0],
-    merged = new THREE.BufferGeometry(),
-    vertices = geometries.reduce((sum, geometry) => sum + geometry.getAttribute('position').count, 0);
-  for (const [name, firstAttribute] of Object.entries(first.attributes)) {
-    const stored = geometry => attributeStore(geometry.getAttribute(name)).array,
-      length = geometries.reduce((sum, geometry) => sum + stored(geometry).length, 0),
-      array = new (stored(first).constructor)(length);
-    let offset = 0;
-    for (const geometry of geometries) {
-      const source = stored(geometry);
-      array.set(source, offset);
-      offset += source.length;
-    }
-    merged.setAttribute(
-      name,
-      attributeOver(array, attributeStore(firstAttribute).width, firstAttribute.itemSize, firstAttribute.normalized),
-    );
-  }
-  if (first.index) {
-    const length = geometries.reduce((sum, geometry) => sum + geometry.index.count, 0),
-      IndexArray = vertices > 65535 ? Uint32Array : first.index.array.constructor,
-      index = new IndexArray(length);
-    let offset = 0,
-      vertexOffset = 0;
-    for (const geometry of geometries) {
-      for (let at = 0; at < geometry.index.count; at++) index[offset++] = geometry.index.array[at] + vertexOffset;
-      vertexOffset += geometry.getAttribute('position').count;
-    }
-    merged.setIndex(new THREE.BufferAttribute(index, 1));
-  }
-  return merged;
-}
-
-/**
  * One merged mesh for a group of sources: their compatible geometries merged (and then disposed) under the first source's
  * material and draw state.
  *
@@ -106,7 +66,7 @@ export function mergeCompatibleGeometries(geometries) {
  */
 export function mergedGroup(sources, geometries, { name, castShadow, sourceTriangles }) {
   const first = sources[0],
-    geometry = mergeCompatibleGeometries(geometries);
+    geometry = joinGeometries(geometries);
   for (const copy of geometries) copy.dispose();
   geometry.computeBoundingSphere();
   geometry.computeBoundingBox();

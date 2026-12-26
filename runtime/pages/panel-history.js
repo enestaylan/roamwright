@@ -6,7 +6,15 @@
  * step's own state: a server that answers a panel's address with a redirect (a folder's missing slash, a page served for every
  * address) makes the browser drop that state on a reload. Worker-safe: the host enters via parameters.
  *
+ * ```js
+ * let open = null;
+ * const steps = createPanelHistory({ getPanel: () => open, inWorld: () => true, shownPath: () => 'location/mill' });
+ * open = 'wiki';
+ * console.log(steps.next().push); // true: the panel is a step of its own
+ * ```
+ *
  * @level page
+ * @need the browser's Back closing a panel instead of leaving the world
  * @module
  */
 

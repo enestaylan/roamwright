@@ -3,7 +3,16 @@
  * the first candidate spot clear of reserved marks and previously placed names, or is skipped
  * (unless `must: true`, in which case it takes the least-overlapping in-bounds spot, over marks before over another name).
  *
+ * ```js
+ * const names = createMapLabelSet(canvas.getContext('2d'), 600, 400, 1);
+ * names.keep(120, 90, 8); // a mark that no name may cover
+ * names.beside('Low Haven', 120, 90, 13, { must: true });
+ * names.on(spacedCaps('The Downs'), 300, 200, 15); // "T H E  D O W N S"
+ * names.flush(); // last, over all that was painted
+ * ```
+ *
  * @level page
+ * @need names on a drawn map that keep clear of one another
  * @module
  */
 import { clamp } from '../../math/numbers/scalar.js';

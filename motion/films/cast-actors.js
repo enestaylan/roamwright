@@ -3,7 +3,15 @@
  * interior spaces, moving reference frames and orbits), and scene-state transitions.
  * Free of Three.js so workers and Node tests can evaluate actor placement directly.
  *
- * @level place
+ * ```js
+ * const homes = homesOf({ home: [{ at: 'mill' }, { in: 'cellar', d: [1, 0] }] }); // two: whoever has more than one is met at each
+ * const mira = { home: homes[0], x: 0, z: 0, yaw: 0 };
+ * placeCastActor(mira, 4, 9, Math.PI);
+ * console.log(mira.x, mira.z, actorNameSeed('mira')); // 4 9, and the number her looks are drawn from, the same each time
+ * ```
+ *
+ * @level whole
+ * @need a cast whose people have homes: on the ground, in a room, or aboard what moves
  * @module
  */
 import { createHash, seedOfText } from '../../math/numbers/random.js';

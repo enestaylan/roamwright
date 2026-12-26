@@ -7,8 +7,10 @@
  * @module
  */
 
-import { outsideOutline } from './town-plan.js';
 import { lerp } from '../../math/numbers/scalar.js';
+import { insidePolygon } from '../../math/plane/polygon.js';
+import { nearestOnRoads } from './road-index.js';
+import { outsideOutline } from './town-plan.js';
 
 const WANDER = 5, // metres a corner of the grid may stand off its true place, so that no wall runs ruler-straight from field to field
   SPAN = 4.5, // metres to a length of wall: a wall is laid in lengths, and a length whose middle is not clear ground is left out
@@ -28,6 +30,25 @@ const WANDER = 5, // metres a corner of the grid may stand off its true place, s
  */
 export function beyondWalls(plan, u, v) {
   return plan.outline ? outsideOutline(plan, u, v) : Math.max(Math.abs(u) - plan.half, -v, v - plan.depth, 0);
+}
+
+/**
+ * What a town's paddocks leave to others: the piece of ground its plan keeps for itself, and the farmyards among them with their tracks.
+ *
+ * @param {object} options
+ * @param {object} options.frame - The town's frame: `u(x, z)` and `v(x, z)` of a place.
+ * @param {number[][]} [options.keep] - A polygon of the frame in which there are none, `[u, v]` points.
+ * @param {Array<{ x: number, z: number }>} [options.yards] - The middles of the farmyards, metres.
+ * @param {Array<{ pts: number[][] }>} [options.tracks] - The ways to them.
+ * @param {number} [options.yardKeep=24] - Metres a wall keeps from the middle of a yard.
+ * @param {number} [options.trackKeep=5] - And from the middle of a track.
+ * @returns {(x: number, z: number) => boolean} Whether a place is kept: what `planPaddocks` is told is not `clear`.
+ */
+export function paddocksKeepOff({ frame, keep, yards = [], tracks = [], yardKeep = 24, trackKeep = 5 }) {
+  return (x, z) =>
+    (keep && insidePolygon(keep, frame.u(x, z), frame.v(x, z))) ||
+    yards.some(yard => Math.hypot(yard.x - x, yard.z - z) < yardKeep) ||
+    nearestOnRoads(tracks, x, z)?.distance < trackKeep;
 }
 
 /**

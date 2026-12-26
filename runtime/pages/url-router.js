@@ -4,7 +4,13 @@
  * link arrival behind a settle window, keeps `history` and `document.title` synchronized with the
  * active view, and handles browser Back/Forward navigation. Worker-safe: host objects enter via parameters.
  *
+ * ```js
+ * const to = parseRoutePath('location/the-old-mill');
+ * console.log(to.kind, to.id, to.is('old-mill')); // 'location' 'the-old-mill' true
+ * ```
+ *
  * @level world
+ * @need an address for each place, that the browser's Back and Forward follow
  * @module
  */
 

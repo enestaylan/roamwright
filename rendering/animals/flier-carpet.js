@@ -180,6 +180,18 @@ export function createCanineStrideCast(config) {
 }
 
 /**
+ * The material of a swarm's coats: plain vertex colours, brighter or with a floor under them where deep shade would swallow small beasts.
+ *
+ * @param {object} [options]
+ * @param {number} [options.tint=0xffffff] What their colours are multiplied by, sRGB hex.
+ * @param {number} [options.bright=1] And how many times.
+ * @param {number} [options.floor=0] The least they show in the dark, sRGB hex.
+ * @returns {THREE.MeshLambertMaterial}
+ */
+export const swarmCoat = ({ tint = 0xffffff, bright = 1, floor = 0 } = {}) =>
+  new THREE.MeshLambertMaterial({ vertexColors: true, emissive: floor, color: new THREE.Color(tint).multiplyScalar(bright) });
+
+/**
  * Builds a flowing carpet swarm of `count` creatures backed by one `InstancedMesh` per `(LOD level, stride moment)` inside a
  * hidden `THREE.Group`. Supports both animated multi-LOD stride casts (`run`) and single static creature geometries
  * (`geometry`). Zero per-frame allocations inside `flow`.

@@ -268,8 +268,9 @@ test('loose hand props produce finite full-size meshes around their grip', () =>
     const builder = new GB();
     if (parts[kind]) parts[kind](builder);
     else buildTool(builder, kind);
-    const { position } = builder.parts();
-    assert.ok(position.length > 120 && position.length % 9 === 0, kind);
+    const { position, index } = builder.parts(), // triangles that share a corner name it by its place
+      corners = index ? index.length : position.length / 3;
+    assert.ok(position.length > 120 && corners % 3 === 0, kind);
     assert.ok(position.every(Number.isFinite), kind);
     assert.ok(position.some(value => Math.abs(value) > 0.04) && position.some(value => Math.abs(value) < 0.025), kind);
   }

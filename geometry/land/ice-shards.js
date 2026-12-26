@@ -403,3 +403,75 @@ export function buildPuddleIce(builder, origin, ground, random, { x, z, radius }
   const mid = [x, ground(x, z) + 0.05, z];
   for (let k = 0; k < n; k++) iceFacet(builder, origin, mid, rim[k], rim[(k + 1) % n], [0.08, 0, 0.15], [0.7, 0.1, 0], [0.7, 0.1, 0]);
 }
+
+/**
+ * Splits that run out from where something came up through the ground or fell on it: thin pale seams, crooked, narrower the farther out they are, laid
+ * on the ground as it lies.
+ *
+ * @param {object} builder The builder they are written into, in metres round `origin`.
+ * @param {{ x: number, z: number }} origin The world place they run out from.
+ * @param {object} options
+ * @param {(u: number, v: number) => number} options.ground The world height at local metres (u, v).
+ * @param {() => number} options.random Repeatable numbers in [0, 1).
+ * @param {number} [options.count=15]
+ * @param {number} [options.from=3] Metres from the middle to where each begins.
+ * @param {[number, number]} [options.reach] How far out the shortest and the longest end, metres.
+ * @param {number} [options.wide=0.31] Metres on either side of a split's middle at its beginning.
+ * @param {number} [options.step=0.74] Metres from one bend to the next.
+ * @param {number[]} [options.tone] Of its ice, as `iceFacet` takes it: how clear it is, how muddy and how green.
+ */
+export function buildRadialSplits(
+  builder,
+  origin,
+  { ground, random, count = 15, from = 3, reach = [24, 48], wide = 0.31, step = 0.74, tone = [0.08, 0.3, 0.01] },
+) {
+  for (let n = 0; n < count; n++) {
+    const bearing = n * 2.4, // no two side by side, however many
+      [out, aside] = [Math.sin(bearing), Math.cos(bearing)],
+      end = reach[0] + random() * (reach[1] - reach[0]);
+    let last = null;
+    for (let r = from; r <= end; r += step) {
+      const u = out * r + Math.sin(0.65 * r + n) * 0.57,
+        v = aside * r + random() * 0.34,
+        half = (1 - r / end) * wide + 0.022,
+        edges = [-half, half].map(d => [u + aside * d, 0, v - out * d]);
+      for (const edge of edges) edge[1] = ground(edge[0], edge[2]) + 0.037;
+      if (last) {
+        iceFacet(builder, origin, last[0], edges[0], last[1], tone, tone, tone);
+        iceFacet(builder, origin, last[1], edges[0], edges[1], tone, tone, tone);
+      }
+      last = edges;
+    }
+  }
+}
+
+/**
+ * Blocks of ice flung out over the ground from one place, the largest rare and the most near by.
+ *
+ * @param {object} builder The builder they are written into, in metres round `origin`.
+ * @param {{ x: number, z: number }} origin The world place they came from.
+ * @param {object} options
+ * @param {(u: number, v: number) => number} options.ground The world height at local metres (u, v).
+ * @param {() => number} options.random Repeatable numbers in [0, 1).
+ * @param {number} [options.count=420]
+ * @param {[number, number]} [options.reach] How far out the nearest and the farthest lie, metres.
+ * @param {[number, number]} [options.size] The smallest and the largest, metres across.
+ * @param {(u: number, v: number, size: number) => boolean} [options.but] Where one so large may not lie: a way kept clear.
+ * @returns {{ x: number, z: number, size: number }[]} The place in the world and the size of each.
+ */
+export function buildFlungIce(builder, origin, { ground, random, count = 420, reach = [5, 43], size = [0.38, 4.28], but }) {
+  const lie = [];
+  for (let i = 0; i < count; i++) {
+    const bearing = i * 2.4,
+      out = reach[0] + random() ** 2 * (reach[1] - reach[0]),
+      [u, v] = [Math.sin(bearing) * out, Math.cos(bearing) * out],
+      wide = size[0] + random() ** 3 * (size[1] - size[0]);
+    if (but?.(u, v, wide)) continue;
+    buildIceBlock(builder, origin, random, {
+      ...{ x: u, y: ground(u, v) - wide * 0.36, z: v, width: wide, height: wide * (0.6 + random() * 1.1), depth: wide * 0.9 },
+      tone: [0.42 + random() * 0.5, random() * 0.25, 0.015],
+    });
+    lie.push({ x: origin.x + u, z: origin.z + v, size: wide });
+  }
+  return lie;
+}

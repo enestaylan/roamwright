@@ -1,8 +1,21 @@
 /**
- * Screen-space 3D picking for visible character actors and floating place-name sprites.
- * Zero per-frame allocations (reuses one scratch Vector3).
+ * What a tap on the world meets: the nearest person whose figure is under it, else the name of a place in the air, else nothing. It goes by
+ * where each stands on the screen, so that a figure of a few pixels can still be pressed; nothing is made for a tap.
  *
- * @level world
+ * ```js
+ * const tap = createScreenPicker({
+ *   camera: new THREE.PerspectiveCamera(60, 16 / 9),
+ *   view: () => ({ width: 1280, height: 720 }),
+ *   actors: () => [{ name: 'Old Peer', x: 0, y: 0, z: -9, dist: 9, height: 1.8, group: { visible: true } }],
+ *   onActor: ({ name }) => console.log(name),
+ *   onNothing: () => console.log('nobody'),
+ * });
+ * tap(640, 360); // "Old Peer"
+ * tap(5, 5); // "nobody"
+ * ```
+ *
+ * @level page
+ * @need who or what a visitor pressed in the world
  * @module
  */
 import * as THREE from 'three';
@@ -76,4 +89,38 @@ export function pickScreenTag(tags, camera, { px, py, viewportWidth, viewportHei
     }
   }
   return best;
+}
+
+/**
+ * A tap on the world, for `createWorldControls`' `onTap`.
+ *
+ * @param {object} options
+ * @param {THREE.PerspectiveCamera} options.camera
+ * @param {() => { width: number, height: number }} options.view The stage's size, CSS pixels.
+ * @param {() => ReadonlyArray<object>} [options.actors] Who can be pressed, as {@link pickScreenActor} takes them.
+ * @param {() => ReadonlyArray<object>} [options.tags] The names in the air, as {@link pickScreenTag} takes them.
+ * @param {(actor: object) => void} [options.onActor]
+ * @param {(tag: object) => void} [options.onTag]
+ * @param {() => void} [options.onNothing]
+ * @returns {(px: number, py: number) => object | null} Takes the tap, from the stage's left and top, and gives what it met.
+ */
+export function createScreenPicker({
+  camera,
+  view,
+  actors = () => [],
+  tags = () => [],
+  onActor = () => {},
+  onTag = () => {},
+  onNothing = () => {},
+}) {
+  return (px, py) => {
+    const { width: viewportWidth, height: viewportHeight } = view(),
+      at = { px, py, viewportWidth, viewportHeight },
+      actor = pickScreenActor(actors(), camera, at),
+      tag = actor ? null : pickScreenTag(tags(), camera, at);
+    if (actor) onActor(actor);
+    else if (tag) onTag(tag);
+    else onNothing();
+    return actor ?? tag;
+  };
 }

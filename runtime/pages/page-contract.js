@@ -1,7 +1,17 @@
 /**
  * The small, world-neutral surface shared by a built page and Roamwright's headless tools.
  *
+ * ```js
+ * const contract = createPageContract({
+ *   scenes: [{ id: 'flood', space: 'haven', duration: 40, label: 'The flood', group: 'story:1' }],
+ *   places: [{ id: 'mill', at: { x: 40, z: -20 }, label: 'The Old Mill' }],
+ *   startScene: scene => console.log('playing ' + scene.label),
+ * });
+ * console.log(contract.findPlace('mill').label, sceneInGroup(contract.findScene('flood'), 'story')); // true
+ * ```
+ *
  * @level page
+ * @need one way for tools and tests to find a world's scenes and places
  * @module
  */
 

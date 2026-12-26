@@ -9,7 +9,7 @@ import * as THREE from 'three';
 import { attributeOver, attributeStore } from '../../geometry/meshes/geometry-view.js';
 import { clusterTriangleMesh } from '../../geometry/meshes/vertex-cluster.js';
 import { copyDrawnRanges, sourceArrays } from './drawn-mesh-merge.js';
-import { mergeCompatibleGeometries } from './static-mesh-merge.js';
+import { joinGeometries } from '../../geometry/meshes/joined-geometry.js';
 
 /**
  * Returns a snapshot's typed-array part record without copying it; the simplified result owns every array it returns.
@@ -175,7 +175,7 @@ export function frustumGroupsForTrial({ renderer, mesh, scene, camera, cache, re
     if (made.geometry) pieces.push({ geometry: made.geometry, materialIndex: group.materialIndex });
   }
   if (!pieces.length) return { geometry: null, sourceTriangles, triangles };
-  const geometry = mergeCompatibleGeometries(pieces.map(piece => piece.geometry));
+  const geometry = joinGeometries(pieces.map(piece => piece.geometry));
   let start = 0;
   for (const piece of pieces) {
     const count = piece.geometry.index.count;

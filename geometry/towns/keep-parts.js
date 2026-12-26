@@ -19,8 +19,9 @@
  */
 import { dim } from '../../math/numbers/color.js';
 import { definePart, inFrame } from '../builder/assemble.js';
-import { C, TRS } from '../builder/primitives.js';
+import { C } from '../builder/primitives.js';
 import { facePut } from './house-kit-frame.js';
+import { slopedSides } from './battered-parts.js';
 import { litAt } from './window-dress.js';
 import { colorOf, PLAIN_ROOF, PLAIN_WALL, SUNK, uprightJoint } from './house-parts.js';
 
@@ -179,21 +180,12 @@ export const batteredFoot = definePart(
       sunk = fits?.sunk ?? -BELOW_GROUND,
       color = dim(colorOf(into, own.wall, fits?.wall ?? into.house.col, PLAIN_WALL), 0.9),
       gap = 2 * portalHalf(own.doorway ?? fits?.doorway),
-      out = 2 * own.lean * (top - sunk),
+      out = own.lean * (top - sunk),
       high = top - sunk,
       { stone, shapes } = into;
     if (own.detail < 2 || !into.far)
       inFrame(into, own, () => {
-        for (const side of [-1, 1]) {
-          stone.add(shapes.prism, color, TRS(side * (wide / 2), sunk, 0, out, high, deep, 0));
-          if (side < 0 || !gap) stone.add(shapes.prism, color, TRS(0, sunk, side * (deep / 2), out, high, wide, Math.PI / 2));
-          else
-            for (const half of [-1, 1]) {
-              const x = (half * (wide / 2 + gap / 2)) / 2;
-              stone.add(shapes.prism, color, TRS(x, sunk, deep / 2, out, high, wide / 2 - gap / 2, Math.PI / 2));
-            }
-          for (const end of [-1, 1]) stone.add(shapes.pyr, color, TRS(side * (wide / 2), sunk, end * (deep / 2), out, high, out, 0));
-        }
+        slopedSides(stone, shapes, color, { wide, deep, from: sunk, high, out, gap });
       });
     return { top: uprightJoint(own, [0, top, 0], { wide, deep }) };
   },
@@ -302,7 +294,8 @@ export const greatDoor = definePart(
         const oak = own.wood === null ? C(OAK, 0.12, house.R) : colorOf(into, own.wood);
         for (const side of [-1, 1])
           put(into.trim, shapes.boxF, dim(oak, side < 0 ? 1 : 0.92), (side * wide) / 4, sill, 0.04, wide / 2 - 0.03, spring, 0.08);
-        for (const y of [0.25, 0.55, 0.85]) // iron straps
+        // iron straps
+        for (const y of [0.25, 0.55, 0.85])
           put(into.trim, shapes.boxF, [0.03, 0.03, 0.032], 0, sill + spring * y, 0.09, wide - 0.1, 0.08, 0.03);
         for (let k = 0; k < steps; k++) {
           const out = PORTAL_OUT + (k + 1) * STEP_TREAD,

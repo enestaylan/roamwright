@@ -10,7 +10,19 @@
  * the first drawn with its programs, in the visitor's sight, each space with a doorway draws both lights once, with no area,
  * behind the loading screen it stands behind, and keeps them. A pillar needs none of this: it is raised with its doorway.
  *
+ * ```js
+ * const doors = createDoorwayLights({
+ *   places: [{ id: 'mill', enter: 'cellar', x: 40, z: -20, door: [0, 4] }],
+ *   spaces: { world: spaces.space },
+ *   isBuilt: id => id === 'world',
+ *   getSpace: () => spaces.space,
+ *   root: scene,
+ * });
+ * console.log(typeof doors);
+ * ```
+ *
  * @level place
+ * @need buildings one can enter, told by a soft light on their edges
  * @module
  */
 import { Group } from 'three';

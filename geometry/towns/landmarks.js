@@ -63,6 +63,8 @@ import { buildHouse } from './house-kinds.js';
  * @property {number} [turn=0] The way it faces, radians: 0 to the south, `Math.PI / 2` to the east.
  * @property {number} [ahead=0] Metres its middle stands before the plot's.
  * @property {number} [footing=0] Metres before its middle at which the ground it is set on is measured, where that is not level.
+ * @property {number[]} [level] The piece of ground round its middle that it is set level over, `[wide, deep]` metres: its foot is as high as the highest
+ *   corner of that, and `up` is counted from there. For what stands on a platform or a hill of its own (`batteredPlatform`).
  * @property {number} [up=0] Metres its foot stands over the ground: on a wall's head, a terrace, a roof.
  * @property {number} [y] How high up in the world its foot is, metres, in place of the height of the ground there.
  * @property {boolean} [street=false] Whether it stands level with the streets, whatever the ground under its middle is.
@@ -123,6 +125,7 @@ const ROW = Object.freeze({
   'up?': 'number',
   'y?': 'number',
   'street?': 'boolean',
+  'level?': 'numbers',
   'lampsOn?': 'text',
   'surface?': 'text',
   'wide?': 'number',
@@ -277,13 +280,18 @@ export function createLandmarks({ houses, plots, props = {}, plants = () => null
   }
 
   // Its frame in the town: from metres aside and ahead of its middle to the town's plan and to the ground there.
-  function standsAt(kit, { plot: name, kind, at: [east, south] = [0, 0], ahead = 0, turn = 0, footing = 0, up = 0, street, y: told }) {
+  function standsAt(
+    kit,
+    { plot: name, kind, at: [east, south] = [0, 0], ahead = 0, turn = 0, footing = 0, level, up = 0, street, y: told },
+  ) {
     const plot = name === undefined ? MIDDLE : plots[name];
     if (!plot) throw new Error(`No plot "${name}" for a "${kind}". Did you mean "${nearestWord(String(name), Object.keys(plots))}"?`);
     const c = Math.cos(turn),
       s = Math.sin(turn),
       place = (aside, out) => [plot.u + east + c * aside + s * (out + ahead), plot.v - south + s * aside - c * (out + ahead)],
-      y = (told ?? (street ? kit.p.streetY : kit.Y(...place(0, footing)))) + up;
+      highest = ([wide, deep]) => Math.max(...[-1, 1].flatMap(s => [-1, 1].map(k => kit.Y(...place((s * wide) / 2, (k * deep) / 2))))),
+      ground = () => (level ? highest(level) : kit.Y(...place(0, footing))),
+      y = (told ?? (street ? kit.p.streetY : ground())) + up;
     return { place, turn, y, groundAt: (aside, out) => kit.Y(...place(aside, out)) - y };
   }
 

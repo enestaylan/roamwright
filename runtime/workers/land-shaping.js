@@ -46,7 +46,11 @@ function put({ into }, made) {
  * @param {() => void} [land.afterRows] - Called once the rows are done, for what a worker can do beside the rest.
  * @param {LandStage} land.wear - What weather makes of the finished heights,
  * @param {() => void} [land.afterWear] - and what is done once it is in place.
- * @param {() => (Promise<unknown> | null)} [land.release] - Has the workers let go of their rows, once the wear is under way; waited for at the end. Null where there are none.
+ * @param {(renewed: boolean) => (Promise<unknown> | null)} [land.release] - Has the workers let go of their rows, once the wear is under way; waited for at the end. Null where there are none.
+ *   `renewed` says that the workers themselves have gone, with all they held.
+ * @param {{ renew: () => boolean, successors: (jobs: string[]) => void, jobs: string[], early?: boolean }} [land.takeOver] - The pool's `renew` and
+ *   `successors` (`pool.js`), for a device short of memory: the workers of the rows go once those are in, and others take over that have fetched the
+ *   scripts of the `jobs` that follow the ground meanwhile. `early` where those jobs are asked for in `release` already.
  * @param {LandStage[]} [land.stages] - What is worked out over the worn heights, each on a worker of its own, all started together. The last is taken
  *   first, as what the page's `normals` lay over the ground comes after it; the others while they ran beside those.
  * @param {() => void} [land.normals] - The normals, and what follows from slopes, on the page once the last stage is taken.
@@ -55,21 +59,36 @@ function put({ into }, made) {
  */
 export async function bakeLandInOrder(
   { rowsOnPool, rowsOnPage, stage },
-  { rows, afterRows = () => {}, wear, afterWear = () => {}, release = () => null, stages = [], normals = () => {}, finish = () => {} },
+  {
+    rows,
+    afterRows = () => {},
+    wear,
+    afterWear = () => {},
+    release = () => null,
+    stages = [],
+    normals = () => {},
+    finish = () => {},
+    takeOver: { renew = () => false, successors = () => {}, jobs = [], early = false } = {},
+  },
 ) {
-  const baked = await Promise.all(rows.map(({ job, input, rows: count, grids }) => rowsOnPool(job, input, count, grids)));
+  const baking = Promise.all(rows.map(({ job, input, rows: count, grids }) => rowsOnPool(job, input, count, grids)));
+  successors(early ? jobs : []);
+  const baked = await baking;
   if (!baked.every(Boolean)) for (const { rows: count, bake } of rows) await rowsOnPage(count, bake);
   afterRows();
+  const renewed = renew();
   const run = ({ job, input, here }) => stage(job, input, here),
     wearing = run(wear),
-    released = release();
+    released = release(renewed);
   put(wear, await wearing);
   afterWear();
+  if (!early) successors(jobs);
   const started = stages.map(made => ({ made, done: run(made) })),
     last = started.pop();
   if (last) put(last.made, await last.done);
   normals();
   for (const { made, done } of started) put(made, await done);
   finish();
+  if (!early) renew();
   await released;
 }

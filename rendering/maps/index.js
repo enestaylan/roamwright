@@ -18,7 +18,7 @@ export {
 } from './map-glyphs.js';
 export { createMapLabelSet, spacedCaps, turnAlongLine } from './map-labels.js';
 export { paintMapPick, paintMapVisitor } from './map-signs.js';
-export { createWorldSheet, sheetMark, WORLD_SHEET_FRAME } from './map-world-sheet.js';
+export { atlasMark, createWorldSheet, sheetMark, WORLD_SHEET_FRAME } from './map-world-sheet.js';
 export { townPlots } from './map-plots.js';
 export { createAtlasRelief, paintSpaceSheet, paintTerrainSheet } from './map-relief.js';
 export { bindMapInput, fitMapCanvas } from './map-input.js';

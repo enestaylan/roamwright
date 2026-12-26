@@ -8,12 +8,15 @@
  * measured child by child, and parts of one name are hidden and measured together.
  *
  * ```js
- * const measure = leastFrame(async frames => ({ ms: 12 })); // in place of this, `bench` of `createFrameBench`
- * const { whole, parts } = await partCosts(scene, measure); // the dearest first, with what the frame gains without each
+ * const hill = new THREE.Mesh(geometry, material);
+ * hill.name = 'hill';
+ * scene.add(hill);
+ * const { whole, parts } = await partCosts(scene, leastFrame(async () => ({ ms: hill.visible ? 9 : 6 }))); // `ms` is a bench of the page's
+ * console.log(whole, parts[0].name, parts[0].gain); // 9 'hill' 3: what the frame gains without it
  * ```
  *
- * @level page
- * @need which part of a picture costs the most time
+ * @level world
+ * @need which parts of a frame cost what
  * @module
  */
 
