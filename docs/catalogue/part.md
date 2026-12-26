@@ -3015,6 +3015,22 @@ quills(into, { count: 3, long: 0.3, feather: 0x1c1c24 }); // a crow's
 bookRow(into, { wide: 0.8 });
 ```
 
+## Breakers over a reef or a bar at a river's mouth
+
+`createReefSurf` of `rendering/water/reef-surf.js`. The surf on a reef in hard weather: short, steep combs with torn white lips, in ranks that rise, run in and break one after another. A lane through the middle may be left open, for a boat. (A sea's own swell at its shore is the water's; one great wave alone is `comber` of geometry/land/comber.js.)
+
+```js
+import { MeshLambertMaterial } from 'three';
+import { mulberry32 } from 'roamwright';
+import { createReefSurf } from 'roamwright/rendering/water/reef-surf.js';
+
+const surf = createReefSurf({ material: new MeshLambertMaterial({ vertexColors: true }), lane: 6, random: mulberry32(9) });
+scene.add(surf.group); // the reef lies along x, the sand towards -z
+onFrame(seconds => surf.tick(seconds));
+```
+
+**Gives back:** `tick` moves it on by so many seconds.
+
 ## Broken pottery lying about, on a rubbish heap, a ruin or the floor of a kitchen
 
 `potsherd` of `geometry/props/potsherd.js`. A broken piece of a pot's wall, as a shape to strew by the hundred: curved as the pot was, its edges snapped, a thicker lip on one from its rim. It is as wide as one metre and lies on its back, its lowest point at the origin.

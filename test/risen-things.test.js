@@ -8,10 +8,12 @@ import { shadeKnot } from '../geometry/props/torn-shade.js';
 import { shipLines } from '../geometry/ships/ship-lines.js';
 import { MIDSTROKE, oarPorts } from '../geometry/ships/ship-oars.js';
 import { SHIP_PRESETS } from '../geometry/ships/ship-presets.js';
+import { mulberry32 } from '../math/numbers/random.js';
 import { createEnergyBreakers } from '../rendering/effects/energy-breakers.js';
 import { createRisingCoils } from '../rendering/effects/rising-coils.js';
 import { createRower } from '../rendering/people/rower.js';
 import { swarmCoat } from '../rendering/animals/flier-carpet.js';
+import { createReefSurf } from '../rendering/water/reef-surf.js';
 import { stirredWater } from '../rendering/water/stirred-water.js';
 import { createWaterVeil } from '../rendering/water/water-veil.js';
 
@@ -132,4 +134,19 @@ test('a rower goes with his oars: forward and back once a stroke, and where he s
 test('a swarm’s coat may be brighter than its colours and keep a floor in the dark', () => {
   const coat = swarmCoat({ tint: 0xffffff, bright: 2, floor: 0x202020 });
   assert.ok(coat.vertexColors && Math.abs(coat.color.r - 2) < 1e-6 && coat.emissive.getHex() === 0x202020);
+});
+
+test('the surf on a reef leaves its lane open and breaks rank by rank', () => {
+  const surf = createReefSurf({ material: new THREE.MeshBasicMaterial(), random: mulberry32(9), ranks: 2, combs: 8, lane: 5 }),
+    ranks = surf.group.children,
+    { array } = ranks[0].geometry.attributes.position;
+  assert.equal(ranks.length, 2);
+  for (let i = 0; i < array.length; i += 3) assert.ok(Math.abs(array[i]) >= 5 - 1e-4);
+  const before = ranks.map(({ position }) => position.z);
+  surf.tick(1);
+  assert.ok(
+    ranks.some(({ position }, i) => position.z < before[i]),
+    'it runs in',
+  );
+  assert.notEqual(ranks[0].position.y, ranks[1].position.y);
 });

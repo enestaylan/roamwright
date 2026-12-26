@@ -47,3 +47,4 @@ export {
 } from './water-material.js';
 export { waterShape } from './water-shape.js';
 export { WATER_LAYER, WATER_ORDER, waterMesh } from './water-meshes.js';
+export { createReefSurf } from './reef-surf.js';
