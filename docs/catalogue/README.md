@@ -40,6 +40,7 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 - [a thing drawn finely near by, with no flicker at the edge](matter.md#a-thing-drawn-finely-near-by-with-no-flicker-at-the-edge): `detailLens`
 - [a visitor's choice of quality, kept for the next visit](matter.md#a-visitors-choice-of-quality-kept-for-the-next-visit): `createQualityStore`
 - [a worker that does named jobs for the page](matter.md#a-worker-that-does-named-jobs-for-the-page): `attachWorker`
+- [arrays that never stand twice in memory](matter.md#arrays-that-never-stand-twice-in-memory): `roomier`
 - [awnings, tents and sails that show their weave and let the sun through](matter.md#awnings-tents-and-sails-that-show-their-weave-and-let-the-sun-through): `createClothMaterial`
 - [boulders in a wall's mesh drawn as rock, not cut into its courses](matter.md#boulders-in-a-walls-mesh-drawn-as-rock-not-cut-into-its-courses): `drawStonesWith`
 - [broken stone at the foot of a cliff](matter.md#broken-stone-at-the-foot-of-a-cliff): `screeApron`

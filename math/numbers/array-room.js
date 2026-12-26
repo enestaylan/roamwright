@@ -9,7 +9,7 @@
  * letGo(heights);
  * ```
  *
- * @level part
+ * @level matter
  * @need arrays that never stand twice in memory
  * @module
  */
