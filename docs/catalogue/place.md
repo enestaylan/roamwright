@@ -383,6 +383,63 @@ furnishRoom(room, 'diningHall', { wide: 6, deep: 5, style: { wood: 0x5a4030 } })
 
 **Gives back:** What stands where, and where in the world a flame burns, `[x, y, z]`, for the page's lamps. **Shown by:** [scenes-room.js](../../examples/scenes-room.js).
 
+## A room or a hallway that was fought over: a barricaded door, splinters, blood soaked into the boards
+
+`barricade` of `geometry/rooms/room-wreck.js`. What a fight leaves in a house: a door barred with whatever came to hand, splintered boards over the floor, and blood soaked into it.
+
+```js
+import { startRoom } from 'roamwright/geometry/rooms/room-frame.js';
+import { barricade, soakedStains, splinters } from 'roamwright/geometry/rooms/room-wreck.js';
+
+const room = startRoom('hallway', { x: 0, z: 0 });
+barricade(room, { x: -4, yaw: Math.PI / 2, wide: 2.6 });
+splinters(room, { x: [-3, 3], z: [-1, 1], count: 14 });
+soakedStains(room, { x: [-2, 2], z: [-1, 1], count: 5 });
+```
+
+## A room whose lamps go out, and are lit again
+
+`lampsCanGoOut` of `rendering/rooms/lamps-out.js`. A room whose lamps can be put out, for a story that finds it dark or a visitor who blows them out: its flames are hidden, their lights taken from the world, and the glow baked into its walls falls to almost nothing, so that the windows' light is left.
+
+```js
+import { createRoomMaterials } from 'roamwright/rendering/rooms/room-materials.js';
+import { lampsCanGoOut } from 'roamwright/rendering/rooms/lamps-out.js';
+
+const space = { id: 'cellar', group, tick() {} }, // as `finishRoom` gives it
+  sites = []; // the world's lights
+lampsCanGoOut(space, { materials: createRoomMaterials(), sites }).setState('dark');
+```
+
+**Gives back:** The room.
+
+## A room's walls, windows, doors, panelling, floor, ceiling and hearth, told as rows of data
+
+`createRoomShell` of `geometry/rooms/room-shell.js`. The shell of a room from rows of data: its floors, its walls with their windows and doors, panelling and posts, its ceilings, and its hearth with what is on the mantel. A room of any plan is told once, as values, and the kit's builders lay it.
+
+```js
+import { createRoomKit } from 'roamwright/geometry/rooms/room-kit.js';
+import { createRoomShell } from 'roamwright/geometry/rooms/room-shell.js';
+
+const kit = createRoomKit(),
+  { shell } = createRoomShell(kit), // the kit has it too, as kit.shell
+  room = kit.startRoom('study', { x: 0, z: 0 });
+shell(room, {
+  high: 3,
+  look: { tone: 0xb9aa8c },
+  walls: [
+    { from: [-3, -2], to: [3, -2], panels: { high: 1 } },
+    { from: [3, -2], to: [3, 2], gaps: [{ at: 2, wide: 1.2, high: 1.4, sill: 0.9, window: { panes: [3, 4] } }] },
+    { from: [3, 2], to: [-3, 2], gaps: [{ at: 1.5, wide: 1, high: 2.1, door: { open: 0.4 } }] },
+    { from: [-3, 2], to: [-3, -2] },
+  ],
+  floors: [{ x: [-3, 3], z: [-2, 2] }],
+  ceilings: [{ x: [-3, 3], z: [-2, 2], beams: { every: 1.1 } }],
+  hearth: { wall: 0, at: 3, wide: 2, mantel: [{ thing: 'candlestick', x: -0.7, burns: true }, { thing: 'jug', x: 0.6 }] },
+});
+```
+
+**Gives back:** `shell`.
+
 ## A round room: a tower's chamber, a cave, a well house
 
 `roundWalls` of `geometry/rooms/room-round.js`. Round rooms made of straight walls: a tower's chamber, a cave, a well house. The ring is planned here and each wall is run by the room kit (`wallRun` of geometry/rooms/room-surfaces.js) or by whatever else builds a wall between two corners. Worker-safe.
@@ -633,6 +690,21 @@ console.log(falls.length); // 1
 ```
 
 **Gives back:** Puts the falls of rivers that are seen together into `parent`, one mesh of each kind for them all, and returns the reaches where each river falls, for its ribbon to give way there: `rivers` as `createWaterfalls` takes them (a river may give its water's `surface` at a share of its line, 0 to 1, in place of `levels`, and need give no `seed`), `ground` the rock's height at a place, `clock` the uniform with the water's time, and `shape` changes to the shape of the falls.
+
+## A whole city below a wall or a hill, looked down on and never walked in
+
+`planStreetRows` of `geometry/towns/street-rows.js`. A town seen from over its roofs, laid out in rows: blocks of houses back to back between streets that all run one way, bent by a formula so that none is straight, each house after the quarter it falls in (its breadth, its height, its walls and its roof). It is the plainest way to a whole city that is looked down on from a wall or a hill and not walked in; one that is walked in is a settlement (`createTownPlan`). What a fire does to it is burning-rows.js.
+
+```js
+import { mulberry32 } from 'roamwright';
+import { planStreetRows, raiseStreetRows } from 'roamwright/geometry/towns/street-rows.js';
+
+const quarter = { wide: [5, 4], high: [5, 4], walls: [0x8a7a66, 0x9a8f7c], roofs: [0x5a3a30, 0x454a50], roof: { high: [2, 2], along: 0.7 }, chimney: 0.6 };
+const houses = planStreetRows({ across: [-200, 200], down: [0, 180], quarterAt: () => quarter, random: mulberry32(5) });
+raiseStreetRows(town, houses, { groundAt: () => 0, random: mulberry32(6) }); // `town`, of `createTowns`; then `town.build(group)`
+```
+
+**Gives back:** The houses: `{ x, z, yaw, wide, deep, quarter }`, metres and radians.
 
 ## A whole quarter of a town of today
 
@@ -1649,6 +1721,23 @@ cast.ada_old.look.person.age; // 0.6, and her `faceSeed` is that of `ada`
 
 **Gives back:** The same cast.
 
+## The small rooms down both sides of a hallway, one behind each door
+
+`hallwayRooms` of `geometry/rooms/hallway-rooms.js`. The rooms down both sides of a hallway, as in an inn's upper floor, a tenement, a barracks or a prison: from where the doors are, how far each room runs, and the shell of each with its window in the outer wall. The hallway's own walls close them on the near side.
+
+```js
+import { createRoomKit } from 'roamwright/geometry/rooms/room-kit.js';
+import { hallwayRooms, sideRoomShell } from 'roamwright/geometry/rooms/hallway-rooms.js';
+
+const { startRoom, shell } = createRoomKit(),
+  room = startRoom('inn', { x: 0, z: 0 });
+for (const each of hallwayRooms({ doors: [{ x: -3, side: -1 }, { x: 0, side: -1 }], half: [5, 1], high: 2.8 })) {
+  shell(room, sideRoomShell(each, { window: { wide: 0.6, high: 0.8, sill: 1.1, window: { panes: [2, 2] } } }));
+}
+```
+
+**Gives back:** Each `{ lo, hi, side, near, deep, h, seed, west, east, wall, door }`: from where to where it runs along x, how far off the hallway's middle it begins, its height, a seed of its own, whether the building ends to its west or east, and the door it was told by.
+
 ## The stone quays of a place from its map, and the water of its rivers
 
 `buildMapQuays` of `geometry/maps/map-works.js`. What stands and lies along the lines of a map besides its houses: the water of its rivers, and its stone quays. A lake's water is `waterShape` (rendering/water/water-shape.js) of its outline.
@@ -1695,6 +1784,21 @@ trees.update(camera.position); // each frame
 ```
 
 **Gives back:** `update`, once a frame: draws those near the eye in full and the rest lightly. **Shown by:** [modern-town.js](../../examples/modern-town.js).
+
+## Tiers of benches round a floor, for a council, a lecture or a play
+
+`ringTiers` of `geometry/rooms/ring-tiers.js`. Tiers of benches round an open floor, as in a council's chamber, a lecture hall or a small theatre: broad steps that rise away from the middle, a bench on each from aisle to aisle, and a panelled back behind the highest.
+
+```js
+import { startRoom } from 'roamwright/geometry/rooms/room-frame.js';
+import { ringTiers } from 'roamwright/geometry/rooms/ring-tiers.js';
+
+const room = startRoom('chamber', { x: 0, z: 0 }),
+  heightAt = ringTiers(room, { radius: 3, open: 0.7, aisles: [Math.PI] }); // open to the east, its aisle from the west
+heightAt(-4, 1); // how high the floor is there, for whoever walks on it
+```
+
+**Gives back:** How high the tiers stand over a point of the room, 0 beside them.
 
 ## To find the soldiers or the horses of one sort among a scene's troops
 

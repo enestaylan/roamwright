@@ -146,6 +146,25 @@ const trophy = new THREE.Mesh(geometryOf(creaturePart('dragon', 'head', { hide: 
 
 **Gives back:** The arrays for `geometryOf` (geometry/builder/builder.js), in metres.
 
+## A floating mountain of basalt columns that a visitor flies round and lands on
+
+`createTornRock` of `geometry/land/torn-rock.js`. A mountain that hangs free, of basalt columns: the leaning blocks of columns that fill its outline (torn-rock-shape.js), its loose stone, its colours, and what keeps a flyer out of it. It draws nothing and may be built on workers, each block by one of its own; `columnRockMaterial` draws it, and its small stones are `createLooseStones`.
+
+```js
+import { createNoise } from 'roamwright/math/numbers/noise.js';
+import { createTornRock } from 'roamwright/geometry/land/torn-rock.js';
+
+const profile = [[-60, 0], [-30, 22], [0, 34], [25, 24], [40, 6]],
+  crown = { from: 22, base: 24, rise: 12, foot: 28, bench: { at: [0, 0], half: [8, 8], level: [30, 0, 0] } };
+const { whole } = createTornRock({
+  shape: { low: -60, high: 40, profile, crown },
+  blocks: [{ at: [0, 30, 0], lean: [0, 0], across: 2 }, { at: [0, -20, 0], lean: [0.1, 0.1], across: 3 }],
+}, { noise: createNoise(7), seed: 7 });
+const { position, normal, color, face, field } = whole(); // its corners, and the field a flyer is kept out by
+```
+
+**Gives back:** `block` lays the n'th block and asks nothing of the others; `whole` joins them (laid there, if none are given): `position`, `normal`, `color` and `face` of its corners, the keep-out's `field`, the `grit` and the kinds of `stones` it is made of, the `hollows`, the `perches` (x, y, z and the way out, four numbers each) and the `gate`.
+
 ## A footbridge that hangs over a river
 
 `buildSuspensionBridge` of `geometry/towns/landmark-bridge.js`. A suspension bridge for who goes on foot, for a town of today: a slender deck that rises a little to its middle, hung by thin rods from two cables over a pair of towers that stand in the water. A maker for `planQuarter({ landmarks })`. Worker-safe.

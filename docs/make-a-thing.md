@@ -620,6 +620,7 @@ Its rows take `against` a wall or a place in the room, `along` it from 0 to 1, `
 | `geometry/props/ground-parts.js`     | `sward`, `antNest`, `mudPile`                                                                                                                  |
 | `geometry/props/laid-stones.js`      | `stoneLine`, `stoneVein`, `dryWall`: along a line, on the ground wherever it goes                                                              |
 | `geometry/props/line-parts.js`       | `bentLimbs`, `slungThreads`: roots, withies and webs told by their lines alone                                                                 |
+| `geometry/props/grasping-roots.js`   | `graspingRoots`, `burntRemains`: roots that seize a place or a man, and a burnt body                                                           |
 | `geometry/props/beaten-way.js`       | `beatenWay`, `wayRags`: the way an army has trodden, and what it has let fall                                                                  |
 | `geometry/props/distant-figure.js`   | `distantFigure`: one of a host, by the thousand                                                                                                |
 | `geometry/props/hoop-tent.js`        | `hoopTent`: a round tent of hides, whole, burnt or fallen                                                                                      |

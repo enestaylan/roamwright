@@ -4,9 +4,11 @@
  *
  * ```js
  * import { createRoomKit } from 'roamwright/geometry/rooms/room-kit.js';
+ * import { createRoomShell } from 'roamwright/geometry/rooms/room-shell.js';
  *
- * const { startRoom, shell } = createRoomKit(),
- *   room = startRoom('study', { x: 0, z: 0 });
+ * const kit = createRoomKit(),
+ *   { shell } = createRoomShell(kit), // the kit has it too, as kit.shell
+ *   room = kit.startRoom('study', { x: 0, z: 0 });
  * shell(room, {
  *   high: 3,
  *   look: { tone: 0xb9aa8c },
