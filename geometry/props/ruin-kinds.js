@@ -44,11 +44,23 @@ export const RUINS = {
   // the roof has come down inside and burnt out: black walls, charred timbers across the floor, cinders within and before the door
   burntHouse: {
     title: 'House burnt out',
-    usual: { stone: 0x675044, charred: 0.75, fallen: 0.48, windows: 0, high: 3.2 },
+    usual: { stone: 0x675044, charred: 0.75, fallen: 0.95, windows: 0, high: 3 },
     recipe: {
       walls: { part: houseShell },
       cinders: { ...CINDERS, part: stones, on: 'walls.floor', wide: 5.6, deep: 4.8, count: 150 },
       ash: { ...CINDERS, part: stones, wide: 11, deep: 9, count: 110 },
+      blocks: {
+        ...CINDERS,
+        part: stones,
+        wide: 10,
+        deep: 8.5,
+        count: 22,
+        least: 0.4,
+        most: 0.95,
+        tall: 0.5,
+        made: 'block',
+        stone: [0x2e2420, 0x241c19],
+      },
       beams: { part: beamHeap, on: 'walls.floor', count: 6, long: 4.4, wide: 2.8, thick: 0.2, charred: 0.8 },
     },
   },
