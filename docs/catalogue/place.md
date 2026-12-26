@@ -326,6 +326,21 @@ view.update(camera.position); // each frame
 
 **Gives back:** `update`, once a frame: shows the level each house is due and makes what is missing for up to `share` seconds, the nearest first; true once nothing is missing and no house is changing. `setReach`: all distances times this, for a slower device. `faces`: how many faces the levels now shown have. **Ends:** `dispose()`. **Shown by:** [modern-town.js](../../examples/modern-town.js).
 
+## A quarter of a town on fire, seen from above it
+
+`burnRows` of `geometry/towns/burning-rows.js`. A fire gone through a town that is laid out in rows (street-rows.js): which of its houses are gutted, which of those still burn, and the soot on what stands near them; each gutted one as four broken walls with fallen rafters; the bed of embers where its floors were; and the fire and the smoke over it, as rows for the world's fires.
+
+```js
+import { mulberry32 } from 'roamwright';
+import { burnRows, fireOver, guttedHouse } from 'roamwright/geometry/towns/burning-rows.js';
+
+const random = mulberry32(9);
+burnRows(houses, { blazes: [[-58, 104], [18, 118]], random }); // after planStreetRows; then raiseStreetRows raises the others
+const burnt = houses.filter(house => house.burnt),
+  beds = burnt.map(house => guttedHouse(stone, house, { random })), // for `emberBeds`
+  fires = fireOver(burnt, { random }); // rows: { type, x, y, z, rate, size, ... }
+```
+
 ## A range of mountains
 
 `createMountainRanges` of `math/land/mountain-ranges.js`. Add seeded hills, ridges and escarpments to a terrain height function. `createMountainRanges` samples relief and loose rock for the same location.

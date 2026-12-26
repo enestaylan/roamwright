@@ -19,7 +19,7 @@ import { BufferGeometry, Float32BufferAttribute, Mesh } from 'three';
  *
  * @param {object[]} beds `{ corners: [[x, z], ...4], y, phase, heat }`: four corners in turn, metres; `phase`, 0 to 1, its flicker's own; `heat`, 0 to 1.
  * @param {import('three').Material} material `emberMaterial`'s own.
- * @param {[number, number]} [origin=[0, 0]] Where the beds' ground lies in the world.
+ * @param {[number, number]} [origin=[0, 0]] Where the beds' ground lies in the world, `[originX, originZ]`.
  * @returns {import('three').Mesh}
  */
 export function emberBeds(beds, material, [originX, originZ] = [0, 0]) {

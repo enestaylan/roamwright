@@ -14,7 +14,7 @@
  *   fires = fireOver(burnt, { random }); // rows: { type, x, y, z, rate, size, ... }
  * ```
  *
- * @level part
+ * @level place
  * @need a quarter of a town on fire, seen from above it
  * @module
  */

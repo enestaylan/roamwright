@@ -3031,21 +3031,6 @@ import { flatBoat } from 'roamwright/geometry/props/flat-boat.js';
 flatBoat(new GeometryBuilder(), { long: 5, wide: 1.5, seats: 3 }); // its bottom at the origin, its bow to +z; the thing `punt` is one
 ```
 
-## A quarter of a town on fire, seen from above it
-
-`burnRows` of `geometry/towns/burning-rows.js`. A fire gone through a town that is laid out in rows (street-rows.js): which of its houses are gutted, which of those still burn, and the soot on what stands near them; each gutted one as four broken walls with fallen rafters; the bed of embers where its floors were; and the fire and the smoke over it, as rows for the world's fires.
-
-```js
-import { mulberry32 } from 'roamwright';
-import { burnRows, fireOver, guttedHouse } from 'roamwright/geometry/towns/burning-rows.js';
-
-const random = mulberry32(9);
-burnRows(houses, { blazes: [[-58, 104], [18, 118]], random }); // after planStreetRows; then raiseStreetRows raises the others
-const burnt = houses.filter(house => house.burnt),
-  beds = burnt.map(house => guttedHouse(stone, house, { random })), // for `emberBeds`
-  fires = fireOver(burnt, { random }); // rows: { type, x, y, z, rate, size, ... }
-```
-
 ## A quay, a stone jetty with bollards, a river bank with a walk on piles, a town's stone bridge, a bridge on piers over a moat
 
 `quayFront` of `geometry/towns/waterside-parts.js`. The stonework along a harbour or a river in a town, as parts: a quay's front with its coping and fenders, a jetty with mooring posts, a bank built up in brick with a walk of planks on piles before it, a bridge of one flat arch or on piers. Each has its joint on what people walk on and goes down from there into the water, its front to +z, and is built into a house's site (`houseKit.site`). A whole harbour from a line of data is `createHarbourKit` (harbour-kit.js). Worker-safe.

@@ -60,7 +60,7 @@ export const ordersInTurn = ({ set, troop, lanes, at, apart, inTurn = Infinity, 
  *
  * @param {Record<string, object>} troops
  * @param {object} own What each has instead or besides.
- * @param {[number, number]} [moved=[0, 0]] Metres they stand from their own places.
+ * @param {[number, number]} [moved=[0, 0]] Metres they stand from their own places, `[dx, dz]`.
  * @returns {Record<string, object>}
  */
 export const troopsLike = (troops, own, [dx, dz] = [0, 0]) =>

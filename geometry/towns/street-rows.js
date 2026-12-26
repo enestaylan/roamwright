@@ -23,6 +23,7 @@ import { TAU } from '../../math/numbers/scalar.js';
 import { turnedAbout } from '../../math/plane/turned.js';
 import { C, TRS, createUnitShapes } from '../builder/primitives.js';
 
+const STACK = 0x5a4e44; // a chimney's plaster, before its soot
 /** How the blocks lie, metres, each `[least, up to so much more]`: the two rows of a block, the yard between them, the lane behind it. */
 export const STREET_ROWS = Object.freeze({
   front: [6.2, 2.2],
@@ -136,7 +137,7 @@ export function raiseStreetRows(town, houses, { groundAt, random, origin = [0, 0
     else town.gableRoof(at[0], top, at[2], wide, rise, deep, yaw, roofTone, wall, 0.7);
     if (random() < chimney) {
       const [stackX, stackZ] = spot((random() - 0.5) * wide * 0.6, (random() - 0.5) * deep * 0.3);
-      town.add('box', stackX, top - 0.5, stackZ, 0.75, rise + 1.5, 0.75, yaw, dim(C(0x5a4e44, 0.15, random), soot));
+      town.add('box', stackX, top - 0.5, stackZ, 0.75, rise + 1.5, 0.75, yaw, dim(C(STACK, 0.15, random), soot));
     }
     if (random() < wing) {
       const [wingX, wingZ] = spot((random() < 0.5 ? -1 : 1) * (wide / 2 + 2.2), 0),
