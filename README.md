@@ -97,7 +97,7 @@ The modules, and what each folder may import:
 
 ## Static delivery
 
-`buildStaticSite` from `roamwright/scripts/site.mjs` lays a built world out as a site a host only has to send: a page for every address, a service worker, and one folder, `parts/`, that lasts from build to build. A part is named by its own text, and a part that many others import is imported by a word that the page's import map leads to its file. So a build that changes one module changes the names of the few files that hold its text, and those few are all that a publish uploads and a returning visitor fetches. Import maps need Chrome 89, Safari 16.4 or Firefox 108.
+`buildStaticSite` from `roamwright/scripts/site.mjs` lays a built world out as a site a host only has to send: a page for every address, a service worker, and one folder, `parts/`, that lasts from build to build. A part is named by its own text, and a part that many others import is imported by a word that the page's import map leads to its file. So a build that changes one module changes the names of the few files that hold its text, and those few are all that a publish uploads and a returning visitor fetches. The words need Chrome 105, Safari 16.4 or Firefox 108.
 
 `retainBuilds` from `roamwright/scripts/keep-builds.mjs` brings the files of the builds before into the new site, for the pages still open on them, and `builds.json` lists what each build needs. The site is written anew for each publish: a part that no kept build lists is in it no more. The service worker keeps the parts of its last two builds by the same rule. It fetches ahead what every visit needs, and a land, a scene or an article only when the visitor asks for it. All that was opened once opens without a network.
 
