@@ -66,6 +66,7 @@ test('parseSetCostArgs applies default address and splits comma-separated set id
     only: [],
     spaces: [],
     order: '7',
+    own: null,
     trace: '',
     traceCommands: false,
     watchPipelines: false,
