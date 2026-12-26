@@ -78,8 +78,22 @@ test('however much room there is, Automatic stays at the highest of its own, and
   assert.deepEqual(renewed, []);
 });
 
+test('a strong card that lowers its clock until the work fills the frame has room all the same', async () => {
+  let asked = 0;
+  const costs = {
+    ...FAST,
+    get high() {
+      return ++asked % 5 ? 16 : 8.5;
+    },
+  };
+  const { applied, fit, run } = page({ costs, offers: OFFERS });
+  await run(120);
+  assert.equal(fit.recommendedQuality(), 'ultra');
+  assert.ok(!applied.includes('ultra'));
+});
+
 test('without room, or where the page offers none, it is not suggested', async () => {
-  const slow = page({ costs: { ...FAST, high: 9 }, offers: OFFERS });
+  const slow = page({ costs: { ...FAST, high: 12 }, offers: OFFERS });
   await slow.run(120);
   assert.equal(slow.fit.recommendedQuality(), 'high');
   for (const kind of ['phone', 'tablet']) {

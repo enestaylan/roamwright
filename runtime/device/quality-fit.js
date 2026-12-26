@@ -36,11 +36,12 @@ const HELD_BACK = 2.5, // frames that come this many times slower than they cost
   CEILING_MS = 180000, // a drawn size that missed the target is not tried again for this long: the miss may have been a passing load
   HELD_MS = 60000, // a level that has held for so long is where the next page opens, and what was missed before is forgotten
   SETTLE_MS = 3000, // allow uploads and shader compilation to settle after reconfiguration
-  AMPLE_VERDICTS = 8, // verdicts in a row with clear room at the highest preset before one taken by hand only is suggested: some twenty seconds
+  OFFER_FRAMES = 40, // timed frames of the highest preset, none of a second that missed the target, before one taken by hand only is suggested
+  QUICKEST = 0.1, // the share of them that tells what a frame costs a card at its full clock
   LEVEL_SETTLE_MS = 500, // a step on a ladder has little of either
   ARRIVAL_SETTLE_MS = 10000; // initial asset uploads may take longer than a preset change
 
-const OFFER_SHARE = 0.35; // of a frame, that the highest preset may take where one that holds nothing back is suggested
+const OFFER_SHARE = 0.6; // of a frame, that the highest preset may take where one that holds nothing back is suggested
 
 /**
  * What a page may suggest and never take by itself, for `createQualityFit`'s `offers`: on a desktop the level that holds nothing back, on
@@ -48,7 +49,7 @@ const OFFER_SHARE = 0.35; // of a frame, that the highest preset may take where 
  *
  * @param {import('./device.js').Device} device What the page is on.
  * @param {{ level?: string, share?: number }} [options] The level, and the share of a frame the highest preset of Automatic may take, by
- *   both the card and the script.
+ *   both the card and the script, in the quickest tenth of the frames timed.
  * @returns {{ level: string, share: number } | null}
  */
 export const offerFor = (device, { level = BY_HAND.at(-1), share = OFFER_SHARE } = {}) =>
@@ -90,7 +91,8 @@ export const offerFor = (device, { level = BY_HAND.at(-1), share = OFFER_SHARE }
  * @param {(name: string) => void} [options.renew] Loads the page again where the visitor stands, behind its loading bar. With it a preset of
  *   `byHand` is taken and left by a new page, the choice already kept, so that a page is built whole for the one or the other.
  * @param {{ level: string, share: number } | null} [options.offers] A preset of `byHand` that may be suggested, never taken by the page: where
- *   the highest preset costs less than this share of a frame, by both the card and the script, for some twenty seconds. {@link offerFor}
+ *   the highest preset is in time for some twenty seconds and the quickest tenth of its frames cost less than this share of one, by both the card
+ *   and the script. Not the middle one: a strong card lowers its clock until its work fills the frame, but none draws faster than it can. {@link offerFor}
  *   gives it for a desktop, and none for a phone or a tablet.
  * The other options bind the application: its state, post-processing, the card's fences, the kept choices, and its callbacks.
  * @param {object} options.state The world's settings as they are now, with the preset in use.
@@ -177,7 +179,7 @@ export function createQualityFit({
     next: 0, // when the next frame is timed
     slow: 0, // verdicts in a row that the preset is too heavy, and that it leaves room
     roomy: 0,
-    ample: 0, // verdicts in a row with clear room at the highest preset
+    ample: [], // what frames of the highest preset were read to cost, the last OFFER_FRAMES of them
     offered: offers && store.keptOffer?.() === offers.level, // whether the device was seen to have room for the preset of `offers`
     steady: 0, // verdicts with every frame in time since the last that was too heavy, whatever the frames seemed to cost
     scaleAt: 0, // the index in scales of the share the world is drawn at
@@ -253,7 +255,8 @@ export function createQualityFit({
     fit.timing = null;
     fit.costs.length = 0;
     fit.frames = 0;
-    fit.slow = fit.roomy = fit.steady = fit.ample = 0;
+    fit.slow = fit.roomy = fit.steady = 0;
+    fit.ample = [];
     fit.wanted = null;
     fit.next = fit.settledAt = performance.now() + settles;
   }
@@ -404,12 +407,13 @@ export function createQualityFit({
   const isUnproven = () => (fit.rose || fit.fell) && !fit.proven;
   // Whether the device has room for the preset that is only suggested: seen on the highest preset alone, drawn whole. Frames that miss
   // the target there take the word back.
-  function weighOffer(at, cost, isLate, fps) {
+  function weighOffer(at, costs, isLate, fps) {
     if (!offers || at !== levels.length - 1 || fit.scaleAt > 0) return;
-    fit.ample = cost < frameMs * offers.share && fps >= slowFps ? fit.ample + 1 : 0;
-    const has = !isLate && (fit.offered || fit.ample >= AMPLE_VERDICTS);
+    if (isLate) fit.ample = [];
+    else if (fps >= slowFps) fit.ample = [...fit.ample, ...costs].slice(-OFFER_FRAMES);
+    const quickest = fit.ample.length < OFFER_FRAMES ? Infinity : [...fit.ample].sort((a, b) => a - b)[OFFER_FRAMES * QUICKEST],
+      has = !isLate && (fit.offered || quickest < frameMs * offers.share);
     if (has === fit.offered) return;
-    fit.ample = 0;
     store.keepOffer?.(has ? offers.level : null);
     if (has && store.keptOffer?.() === null) return; // a page was lost with it lately
     fit.offered = has;
@@ -503,6 +507,7 @@ export function createQualityFit({
       read = asRead.cost,
       middle = noDearerThan(1000 / fps, asRead),
       { cost } = middle,
+      reads = fit.costs.map(timed => timed.cost),
       at = levels.indexOf(levelNow());
     fit.costs.length = 0;
     fit.frames = 0;
@@ -514,7 +519,7 @@ export function createQualityFit({
       : Math.max(0, fit.slow - 1); // under a load at the limit every third second or so is in time, and does not undo the late ones
     const isLate = isSlow && fit.slow >= (isUnproven() ? UNPROVEN_VERDICTS : VERDICTS);
     fit.roomy = cost < frameMs * ROOM ? fit.roomy + 1 : 0;
-    weighOffer(at, read, isLate, fps);
+    weighOffer(at, reads, isLate, fps);
     if (isSlow && fit.wanted?.up) fit.wanted = null; // the room it was to fill is gone
     if (isSlow) fit.steady = 0;
     else if (fps >= slowFps) fit.steady++;
