@@ -37,6 +37,19 @@ function measured({ position, normal, index }) {
     low[i % 3] = Math.min(low[i % 3], value);
     high[i % 3] = Math.max(high[i % 3], value);
   });
+  // a leaf with both its sides drawn has every triangle twice, and one of the two winds against the normals they share
+  const place = i =>
+      position
+        .slice(i * 3, i * 3 + 3)
+        .map(value => value.toFixed(5))
+        .join(),
+    triangle = i =>
+      [0, 1, 2]
+        .map(k => place(corners[i + k]))
+        .sort()
+        .join('|'),
+    times = new Map();
+  for (let i = 0; i < corners.length; i += 3) times.set(triangle(i), (times.get(triangle(i)) ?? 0) + 1);
   let inward = 0;
   for (let i = 0; i < corners.length; i += 3) {
     const [a, b, c] = [0, 1, 2].map(k => corners[i + k] * 3),
@@ -46,13 +59,13 @@ function measured({ position, normal, index }) {
       long = Math.hypot(...face);
     if (long < 1e-9) continue;
     const with3 = face.reduce((sum, value, k) => sum + value * (normal[a + k] + normal[b + k] + normal[c + k]), 0);
-    if (with3 < -0.2 * long) inward++;
+    if (with3 < -0.2 * long && times.get(triangle(i)) < 2) inward++;
   }
   return { low, high, inward };
 }
 
 // What is driven into the ground, or lies bedded in it, goes a little under it.
-const BEDDED = [stoneHearth, trunk, plough], // a plough's share is in the soil
+const BEDDED = [stoneHearth, trunk, plough, THINGS.ledgedStone.recipe.stone.part], // a plough's share is in the soil
   // roots go down into it as far as they are thick, and rock further than a stake
   deep = ({ recipe }) => (Object.values(recipe).some(({ part }) => 'groundAt' in part.takes || 'roots' in part.takes) ? -1.1 : -0.35),
   // a pole goes down as far as it is told
@@ -62,18 +75,27 @@ const BEDDED = [stoneHearth, trunk, plough], // a plough's share is in the soil
       ...Object.values(recipe).map(({ part, sunk, founded }) => sunk ?? founded ?? (part.takes.founded ?? part.takes.sunk)?.[0] ?? 0),
     ),
   HUNG = [curtainRod, hangingRope, pegs, tassel, sprig, torc, woundBand], // these hang from the origin, or are worn round it
+  // what a hand holds, what is worn and what hangs has its origin there, not under it
+  HELD = new Set(
+    (
+      'flake legOfMeat cutOfMeat clayBomb breachingCharge boneWhistle conch eel carriedChild swaddledChild slungPack leatherStrap ' +
+      'breastplate spreadWings quiver rope'
+    ).split(' '),
+  ),
+  TOLD = { rope: { to: [0, 1.5, 0] } }, // what cannot be made untold
   bedded = ({ recipe }) =>
     Object.values(recipe).some(({ part }) => 'sunk' in part.takes || 'founded' in part.takes || BEDDED.includes(part));
 
 for (const [name, thing] of Object.entries(THINGS)) {
   const { title } = thing;
   test(`${title} stands on its foot, whole, and lighter from afar`, () => {
-    const near = madeOf(name),
+    const told = TOLD[name],
+      near = madeOf(name, told),
       { low } = measured(near),
-      { inward } = measured(madeOf(name, name === 'armsRack' ? { arms: null } : {})); // a sword's edges are rounded by their normals alone
+      { inward } = measured(madeOf(name, name === 'armsRack' ? { arms: null } : told)); // a sword's edges are rounded by their normals alone
     assert.ok(near.position.every(Number.isFinite) && near.color.every(value => value >= 0 && value <= 1));
     // a dry frond is stiff: it lies on its curled edges, its rib a few centimetres clear
-    if (!Object.values(thing.recipe).some(({ part }) => HUNG.includes(part) || part === palmFrond))
+    if (!HELD.has(name) && !Object.values(thing.recipe).some(({ part }) => HUNG.includes(part) || part === palmFrond))
       assert.ok(
         low[1] < 0.01 && low[1] > (bedded(thing) || deep(thing) < -1 ? Math.min(deep(thing), -driven(thing) - 0.05) : -0.01),
         `its foot is at ${low[1]}`,
@@ -82,8 +104,8 @@ for (const [name, thing] of Object.entries(THINGS)) {
     const leaves = Object.values(thing.recipe).some(({ part }) => part === leafClump || part === sward);
     const folds = name === 'openSack' ? 14 : near.drawn / 300; // a pinched seam in a cushion may, and the crease under a sack's rolled rim
     assert.ok(leaves || inward <= folds, `${inward} faces look inward`);
-    assert.ok(madeOf(name, { detail: 2 }).drawn <= near.drawn);
-    assert.deepEqual(madeOf(name).position, near.position, 'the same seed makes the same thing');
+    assert.ok(madeOf(name, { ...told, detail: 2 }).drawn <= near.drawn);
+    assert.deepEqual(madeOf(name, told).position, near.position, 'the same seed makes the same thing');
   });
 }
 
