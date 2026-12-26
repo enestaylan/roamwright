@@ -359,6 +359,22 @@ brokenWall(into, { long: 8, high: 3.2, fallen: 0.5, openings: [[3, 4.4, 0, 2.2]]
 brokenColumn(into, { at: standing(6, 0, 2), high: 2.6, wide: 0.9 });
 ```
 
+## A cabin, a hold or an oar deck that one can go down into, under the decks of a ship
+
+`roomBelow` of `geometry/ships/ship-rooms.js`. What lies under a ship's decks: a room between two bulkheads, floored, lined and beamed out to her own sides, with the masts' heels coming down through it; and the bench a rower sits on. A room is told where it begins and ends and how high its floor lies; its breadth, its sides and what is over it come of her hull, so that it fits any ship.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { hull } from 'roamwright/geometry/ships/ship-hull.js';
+import { roomBelow, rowersBench } from 'roamwright/geometry/ships/ship-rooms.js';
+
+const yard = new GeometryBuilder();
+const ship = hull(yard, { long: 32, wide: 7, waist: 2.4, aft: [-7, 1.6] });
+const oarDeck = roomBelow(yard, { at: ship.deck.at, fits: ship.deck, from: 9, to: -6, floor: 0.3, heels: [2] });
+roomBelow(yard, { at: ship.deck.at, fits: ship.deck, from: -7, to: -13, floor: 1.6, steps: [3, 1.2, 0.7], lights: [3, 0.6, 0.65, 1.1, 1.3] });
+rowersBench(yard, { at: oarDeck.floor.at, high: 0.5, stretcher: [0.8, 0.12] });
+```
+
 ## A camera for a film that says none
 
 `openMaster` of `rendering/camera/open-master.js`. The camera of a film that tells none: it stands back far enough to have the whole cast in the picture, before the most of their faces, and drifts a little. The closer shots (`createSceneCoverage`) then cut in to whoever does something.
@@ -1476,6 +1492,18 @@ const { poseActor } = createFigurePose({ creatures: { troll: createLimbedActing(
 ```
 
 **Gives back:** `motion`, `bearing`, `place`.
+
+## A map or a sea chart spread out on a table
+
+`chart` of `geometry/props/chart-part.js`. A chart as it lies spread on a table: one large sheet, its edges curling a little, with coasts, a compass rose and the course that was sailed drawn on it in ink. Whoever sees it knows it for a chart from across a cabin, and reads nothing on it.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { chart } from 'roamwright/geometry/props/chart-part.js';
+
+const table = new GeometryBuilder();
+chart(table, { wide: 1.2, deep: 0.8, course: 0x7a2a20, seed: 4 });
+```
 
 ## A market pitch with cast-off goods on an old door
 

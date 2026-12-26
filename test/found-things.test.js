@@ -225,3 +225,15 @@ test('the lines on a card are only as broad as they are told, wherever on it the
     across = [...stroke].map(i => position[i * 3]);
   assert.ok(Math.max(...across) - Math.min(...across) < 0.05 * 0.068 * 1.01);
 });
+
+test('a chart lies flat within its sheet, its ends lifting a little, and is drawn on with as many shores as it is told', () => {
+  const made = told => {
+      const into = new GB();
+      return { top: buildThing(into, 'chart', told).chart.top, box: new Box3().setFromArray(into.parts(true).position), into };
+    },
+    { box } = made({ wide: 1.2, deep: 0.8, curl: 0.02 });
+  assert.ok(Math.abs(box.max.x - 0.6) < 1e-6 && Math.abs(box.max.z - 0.4) < 1e-6);
+  assert.ok(box.min.y > -1e-6 && box.max.y > 0.01 && box.max.y < 0.025);
+  const size = told => made(told).into.parts(true).position.length;
+  assert.ok(size({ coasts: 3 }) > size({ coasts: 1 }) && size({ sailed: false }) < size({}) && size({ points: 0 }) < size({}));
+});
