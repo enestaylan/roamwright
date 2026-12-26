@@ -115,6 +115,20 @@ random(); // from 0 to 1; the next call gives the next number, and seed 7 always
 
 **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [camps-longhouse.js](../../examples/camps-longhouse.js).
 
+## Fallen or stacked drums of columnar basalt
+
+`columnBlock` of `geometry/land/column-drums.js`. Columns of basalt broken off and thrown down: one drum of a column, and a block split off a cliff along its columns, its drums stacked, its top a fracture. For what has fallen; a cliff or a mountain of standing columns is column-rock.js. Worker-safe: no page.
+
+```js
+import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
+import { columnBlock } from 'roamwright/geometry/land/column-drums.js';
+import { TRS } from 'roamwright/geometry/builder/primitives.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+
+const rock = new GeometryBuilder();
+columnBlock(rock, { at: TRS(0, -1, 0, 1, 1, 1, 0, 0.2, 0), wide: 4, deep: 3, high: 14, random: mulberry32(7) }); // a shard on end, leaning
+```
+
 ## Hills, stains and patterns that are the same on every visit
 
 `createNoise` of `math/numbers/noise.js`. Seeded two-dimensional noise for terrain heights and seamless textures.
@@ -142,6 +156,20 @@ const lantern = pointOnVehicle(lie, { side: 0.9, up: 1.8, ahead: 1 });
 ```
 
 **Gives back:** `lie`.
+
+## Lawns and gravel walks on a town's ground, as the shares of a map
+
+`lawnAt` of `geometry/land/lawn-map.js`. What a map of lawns holds at a place: turf that stops a little short of what bounds the lawn, and the gravel walks across it, each with a soft edge about as wide as a texel of the map. For the bake of a town's ground. Worker-safe: no Three.js.
+
+```js
+import { lawnAt } from 'roamwright/geometry/land/lawn-map.js';
+
+const lawn = { r: [0, 0, 8, 6], w: [[0, 6, 0, -2]] }; // 16 m by 12 m, a walk up its middle
+lawnAt(lawn, 3, 1).turf; // 1: on the grass
+lawnAt(lawn, 0.4, 1).walk; // 1: on the gravel
+```
+
+**Gives back:** Each 0 to 1.
 
 ## One skinned body from two, or what of it goes with a bone
 

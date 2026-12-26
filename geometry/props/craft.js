@@ -25,7 +25,7 @@ const BUILDERS = Object.freeze({
   wood: ['wood'],
   iron: ['metal', 'trim', 'cloth'],
   cloth: ['cloth'],
-  clay: ['cloth'],
+  clay: ['clay', 'cloth'], // earth and earthenware: matt, unless there is a builder for what the land is made of
   leaf: ['leaf', 'cloth', 'wood'], // matt as cloth is, with no grain of wood in it
   stone: ['stone', 'cloth'],
   rock: ['rock', 'rubble', 'stone', 'cloth'], // as it lies in the open: no builder that lays courses over it, where there is another
