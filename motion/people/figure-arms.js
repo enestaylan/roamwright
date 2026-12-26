@@ -108,19 +108,19 @@ function createFigureArms({ gestureOf, letGo = () => null, seat, blade, flier = 
   const BLOW_FELT = 0.002; // a blow weighing less than this is over
   // A blow, a parry or a stagger from the combat layer (a fight's, as the actor's `fx_`) shapes the body while it lasts, out of
   // the turn, the lean and the reach the body has already: a light one takes little of them, or the hands would start in one frame.
-  function blowArms(a, w, strike) {
-    const blow = (w.blow = a.fx_ && a.fx_.w > BLOW_FELT ? a.fx_ : strike);
-    w.thrownL = w.thrownR = 0;
+  function blowArms(a, work, strike) {
+    const blow = (work.blow = a.fx_ && a.fx_.w > BLOW_FELT ? a.fx_ : strike);
+    work.thrownL = work.thrownR = 0;
     if (!blow) return;
     const left = blow.w * blow.lw;
-    w.thrownR = (blow.ra - w.armR) * blow.w;
-    w.thrownL = (blow.la - w.armL) * left;
-    w.armR += w.thrownR;
-    w.armL += w.thrownL;
-    w.outR = lerp(w.outR, blow.outR, blow.w);
-    w.outL = lerp(w.outL, blow.outL, left);
-    w.twist = lerp(w.twist, blow.tw, blow.w);
-    w.lean = lerp(w.lean, blow.lean, blow.w);
+    work.thrownR = (blow.ra - work.armR) * blow.w;
+    work.thrownL = (blow.la - work.armL) * left;
+    work.armR += work.thrownR;
+    work.armL += work.thrownL;
+    work.outR = lerp(work.outR, blow.outR, blow.w);
+    work.outL = lerp(work.outL, blow.outL, left);
+    work.twist = lerp(work.twist, blow.tw, blow.w);
+    work.lean = lerp(work.lean, blow.lean, blow.w);
   }
   const CARRYING_SWING = 0.12, // how much of their swing arms keep that carry a load and that hold something at rest
     RESTING_SWING = 0.12,

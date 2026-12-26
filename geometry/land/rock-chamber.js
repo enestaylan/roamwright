@@ -71,6 +71,9 @@ const SIDES = Object.freeze({
  * @param {boolean} [chamber.paved=true] Whether it has a floor of its own; without one there is water in it, or another floor.
  * @param {number} [chamber.under=0] Metres that floor goes on under its walls, whose foot runs in and out: for a chamber with light behind its rock, or none
  *   beside it that shares a side.
+ * @param {number} [chamber.skin=0] Metres outside its walls and its roof at which a second, plain skin of rock keeps the sun out, open where its ways are;
+ *   0, none. A chamber with daylight behind it needs one farther out than the sun's shadow is biased (a few tenths of a metre), or its floor is lit in
+ *   a bright line along its walls.
  * @param {readonly number[]} [chamber.rock] The rock's colours, sRGB: two, four or eight.
  * @param {number} [chamber.ground] The colour of the floor, trodden smooth; the first of the rock's if not said.
  * @param {{ to: number, color: number }} [chamber.damp] The colour of what is wet or slimed at the foot of its walls, and up to what height.
@@ -92,6 +95,7 @@ export function rockChamber(
     foot = floor,
     paved = true,
     under = 0,
+    skin = 0,
     rock = CAVERN_ROCK_PALETTE,
     ground = rock[0],
     damp,
@@ -143,7 +147,47 @@ export function rockChamber(
   }
   if (sag !== null) buildRockRoof(into, { ...bounds, y: floor + high, sag, cell: cell * 1.5, palette: rock });
   if (paved) trodden(into, { x0: x0 - under, x1: x1 + under, z0: z0 - under, z1: z1 + under, floor, cell, tone: C(ground) });
+  if (skin > 0)
+    sunproof(into, {
+      ...bounds,
+      y0: foot - skin,
+      floor,
+      y1: floor + high + UNDER + skin,
+      ways,
+      skin,
+      tone: C(rock[0]),
+      open: sag === null,
+    });
   return { solids };
+}
+
+// The second skin: flat sheets that face the chamber, beside and over each way out and whole elsewhere. Nobody sees them; the sun does.
+function sunproof(into, { x0, x1, z0, z1, y0, floor, y1, ways, skin, tone, open }) {
+  const out = { x0: x0 - skin, x1: x1 + skin, z0: z0 - skin, z1: z1 + skin },
+    sheet = (corner, across, up, normal) => {
+      const at = (u, v) => corner.map((part, i) => part + across[i] * u + up[i] * v),
+        // which way round it is laid, so that it faces along `normal`
+        turned = across.map((_, i) => across[(i + 1) % 3] * up[(i + 2) % 3] - across[(i + 2) % 3] * up[(i + 1) % 3]),
+        inside = turned.reduce((sum, part, i) => sum + part * normal[i], 0) < 0;
+      sampleRockSheet(into, 1, 1, at, () => tone, { inside });
+    };
+  for (const [side, { at, normal, alongX }] of Object.entries(SIDES)) {
+    const [from, to] = alongX ? [out.x0, out.x1] : [out.z0, out.z1],
+      piece = (a, b, low, top) => {
+        if (b - a < 0.01 || top - low < 0.01) return;
+        const corner = alongX ? [a, low, out[at]] : [out[at], low, a];
+        sheet(corner, alongX ? [b - a, 0, 0] : [0, 0, b - a], [0, top - low, 0], [normal[0], 0, normal[1]]);
+      };
+    let begun = from;
+    for (const way of ways.filter(({ side: its }) => its === side).sort((a, b) => a.from - b.from)) {
+      piece(begun, way.from, y0, y1);
+      piece(way.from, way.to, floor + way.high, y1);
+      if (way.sill) piece(way.from, way.to, y0, floor + way.sill);
+      begun = way.to;
+    }
+    piece(begun, to, y0, y1);
+  }
+  if (!open) sheet([out.x0, y1, out.z0], [out.x1 - out.x0, 0, 0], [0, 0, out.z1 - out.z0], [0, -1, 0]);
 }
 
 // A floor of the rock itself, a little uneven and paler where it is trodden.
