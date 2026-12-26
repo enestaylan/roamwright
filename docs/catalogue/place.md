@@ -979,6 +979,26 @@ const rows = [
 
 **Gives back:** The rows, in the order of its kinds.
 
+## Many riders on their mounts in one draw, seated, rising and getting down
+
+`createMountedCompany` of `rendering/people/mounted-stances.js`. A company in the saddle, drawn as one: every rider of the same look, seated astride with his soles where the stirrups are, rising as the mount comes down, standing on a slope with one knee more bent than the other, and tucked for the leap off. Each stance is a figure fixed in it (posed-figure.js), and the draw goes from one to the next by how much of each it is told. The one rider the lens is close to may be a mesh of his own, finely made.
+
+```js
+import { createMountedCompany, SADDLE } from 'roamwright/rendering/people/mounted-stances.js';
+
+export function ridersOf(buildBody, look) {
+  const { mesh } = createMountedCompany({
+    ...{ count: 12, look, seed: 3, buildBody, saddle: { ...SADDLE, hip: 1.1 } },
+    seated: { bow: 0.3, arms: -0.6, fore: -0.5 },
+    stances: [{ reach: [0.3, 0.3], bow: 0.1, arms: 0.1, fore: -0.7 }], // up in the stirrups
+  });
+  mesh.setMorphAt(0, { morphTargetInfluences: [0.5] }); // the first half risen
+  return mesh; // its instances are set as any other's
+}
+```
+
+**Gives back:** Neither is culled by its bounds; `close` is set by its own matrix.
+
 ## Many vehicles drawn at once, plainer the farther they are
 
 `createVehicleFleet` of `rendering/vehicles/vehicle-fleet.js`. Draws a town's vehicles: every kind in five levels of detail, all of one material, each level of a kind in one draw; near by with panes one sees through and people in their seats. What stands and what drives is handed in each frame; nothing is made while it runs but those people, one a frame at the start.
