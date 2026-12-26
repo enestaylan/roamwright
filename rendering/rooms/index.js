@@ -6,3 +6,4 @@ export { createRoomDoors } from './room-doors.js';
 export { finishRoom } from './room-space.js';
 export { createIndoorKit, darkVeil } from './indoor-kit.js';
 export { paintedPanels } from './painted-panels.js';
+export { LIGHT_SHAFT_DEFAULTS, createLightShaft } from './light-shaft.js';

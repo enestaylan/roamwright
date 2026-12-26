@@ -109,6 +109,38 @@ export function planShoreReeds({ lattice, waterLevel, ground, slope, road, clear
   return bedsOut;
 }
 
+/**
+ * Clumps rooted in the wet earth of a bank, each at its own place in a cell of a grid, as many as the ground is wet: with openings where it dries out.
+ *
+ * ```js
+ * const rows = bankReeds({ box: [-40, 40, 10, 24], ground: heightAt, wet: (x, z, y) => (y < 1.2 ? 0.8 : 0), random: mulberry32(4) });
+ * ```
+ *
+ * @param {object} options
+ * @param {[number, number, number, number]} options.box - Where they are looked for: from x to x and from z to z, metres.
+ * @param {(x: number, z: number) => number} options.ground - The terrain's height at a place, in metres.
+ * @param {(x: number, z: number, y: number) => number} options.wet - The chance, 0 to 1, that a clump stands at a place `y` metres high.
+ * @param {() => number} options.random - A repeatable stream.
+ * @param {number} [options.step=1.8] - Metres from one cell of the grid to the next.
+ * @param {number} [options.sunk=0.06] - How far a clump is rooted under the ground, metres.
+ * @param {[number, number]} [options.size=[0.78, 1.31]] - The smallest and the largest, as shares of its model.
+ * @param {[number, number]} [options.shade=[0.8, 1.06]] - And the darkest and the palest.
+ * @returns {number[][]} Clumps `[x, y, z, size, turn, shade]`, as {@link marshBeds} takes them.
+ */
+export function bankReeds({ box, ground, wet, random, step = 1.8, sunk = 0.06, size = [0.78, 1.31], shade = [0.8, 1.06] }) {
+  const [fromX, toX, fromZ, toZ] = box,
+    rows = [];
+  for (let z = fromZ; z < toZ; z += step)
+    for (let x = fromX; x < toX; x += step) {
+      const atX = x + random() * step,
+        atZ = z + random() * step,
+        y = ground(atX, atZ);
+      if (random() >= wet(atX, atZ, y)) continue;
+      rows.push([atX, y - sunk, atZ, lerp(size[0], size[1], random()), random() * TAU, lerp(shade[0], shade[1], random())]);
+    }
+  return rows;
+}
+
 /** Which marsh plant grows how deep, metres of water over its root (below zero: of wet ground over the water), for {@link marshBeds}. */
 export const MARSH_DEPTHS = Object.freeze({
   /** On ground drier than this stand rushes and sedge, by patches; from here to `reeds`, sedge and reedmace; deeper, reed. */

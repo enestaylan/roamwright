@@ -5,19 +5,20 @@
  *
  * ```js
  * import { createHouseKit, createUnitShapes } from 'roamwright';
- * import { cartWheel, flagPath, graveMound, kerbStones, spoil } from 'roamwright/geometry/towns/rough-parts.js';
+ * import { cartWheel, flagPath, graveMound, heavedPaving, kerbStones, spoil } from 'roamwright/geometry/towns/rough-parts.js';
  *
  * const houses = createHouseKit({ shapes: createUnitShapes() });
  * const into = houses.site(houses.kitNew(), { seed: 3 });
  * spoil(into, { wide: 9, deep: 7, count: 60, onGround: true });
  * cartWheel(into, { aside: 2, up: 0.2, wide: 1.1, spokes: 9 });
  * flagPath(into, { points: [[0, 4], [1, 9], [4, 12]], wide: 1.6 });
+ * heavedPaving(into, { ahead: 24, lanes: 4, drifts: 0.3 }); // an old road, half under sand
  * graveMound(into, { ahead: -6, wide: 4.6, limb: 4 });
  * kerbStones(into, { ahead: 20, points: [[-6, -4], [6, -4], [6, 4], [-6, 4]], gaps: [[0, -4, 2.4]] }); // round a lawn, a walk into it
  * ```
  *
  * @level part
- * @need a rubbish tip, a broken wheel, a path of flagstones, a kerb round a lawn, a street's cobbles or a burial mound beside a house
+ * @need a rubbish tip, a broken wheel, a path of flagstones, an old road's broken paving, a kerb round a lawn, a street's cobbles or a burial mound beside a house
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';
@@ -278,6 +279,67 @@ export const flagPath = placedPart(
             way + (chance() - 0.5) * 2 * askew,
           );
         }
+      }
+    });
+    return {};
+  },
+);
+
+/**
+ * A stretch of an old road's paving, as far as it still shows: flags laid in lanes along its front, each heaved a little its own way, some gone,
+ * between kerbs; where sand has drifted over it only a flag here and there stands out. Laid end to end, `onGround`, its lengths follow the land.
+ */
+export const heavedPaving = placedPart(
+  'heavedPaving',
+  {
+    long: [24, 1, 2000, 'm'], // forward
+    lanes: [5, 1, 40],
+    flag: [1.05, 0.1, 20, 'm'], // across, from one to the next
+    each: [1.25, 0.1, 20, 'm'], // along, from one to the next
+    joint: [0.05, 0, 2, 'm'],
+    thick: [0.26, 0.02, 4, 'm'],
+    proud: [0.06, 0, 2, 'm'], // how far their tops stand out of the ground
+    uneven: [0.05, 0, 1, 'm'], // how much farther one may stand out than another
+    heaved: [0.03, 0, 0.6, 'rad'],
+    lost: [0.12, 0, 1], // the share that is gone
+    drifts: [0, 0, 1], // the share of its lengths that lies under a drift
+    drift: [9, 0.5, 400, 'm'], // how long each of those is
+    bare: [0.15, 0, 1], // the share of the flags that still shows there; of the kerbs, twice that
+    kerb: [0.34, 0, 10, 'm'], // across, 0 for none
+    kerbUp: [0.27, 0, 4, 'm'], // how far that stands out
+    stone: [null],
+    vary: [0.12, 0, 1],
+    stuff: ['stone'],
+  },
+  (into, own) => {
+    const { long, lanes, flag, each, joint, thick, proud, uneven, heaved, lost, drifts, bare, kerb, kerbUp, vary } = own,
+      chance = mulberry32(own.seed),
+      stone = stoneOf(into, own.stone),
+      under = groundUnder(into, own),
+      builder = into[own.stuff],
+      many = Math.max(1, Math.round(long / each)),
+      step = long / many,
+      tilt = () => (chance() - 0.5) * 2 * heaved,
+      covered = Array.from({ length: Math.ceil(long / own.drift) }, () => chance() < drifts);
+    inFrame(into, own, () => {
+      for (let i = 0; i < many; i++) {
+        const z = (i + 0.5) * step - long / 2,
+          shows = covered[Math.floor(((i + 0.5) * step) / own.drift)] ? bare : 1;
+        for (let lane = 0; lane < lanes; lane++) {
+          if (chance() < 1 - shows * (1 - lost)) continue;
+          const x = (lane - (lanes - 1) / 2) * flag;
+          builder.box(
+            ...[x, under(x, z) + proud - thick, z, flag - joint, thick + uneven * chance(), step - joint],
+            shaded(stone, vary, chance),
+            ...[0, tilt(), tilt()],
+          );
+        }
+        if (kerb)
+          for (const side of [-1, 1]) {
+            if (chance() > Math.min(1, shows * 2)) continue;
+            const x = side * ((lanes * flag + kerb) / 2);
+            builder.box(x, under(x, z) + kerbUp - thick * 1.6, z, kerb, thick * 1.6, step - joint / 2, shaded(stone, vary, chance));
+          }
       }
     });
     return {};
