@@ -240,7 +240,7 @@ export function createWorldMap({
     ownFrame = frame === null;
   frame ??= createPanelFrame({
     title: say.title,
-    wide: true,
+    size: 'wide',
     tabbed: true,
     key,
     mayOpen,

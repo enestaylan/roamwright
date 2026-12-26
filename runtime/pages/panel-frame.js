@@ -29,7 +29,7 @@ export const PANEL_FRAME_CSS = `
   z-index: 20;
   container: page / size;
   color: ${themed('text')};
-  font: 14px/1.4 ${themed('font')};
+  font: 14px ${themed('font')};
   outline: none;
   -webkit-user-select: text;
   user-select: text;
@@ -72,9 +72,26 @@ body.typing .pf-sheet :is(.pf-head, .wm-tabs, .rw-top, .rw-tabs) {
   border-radius: 16px;
   overflow: hidden;
 }
-.pf-wide {
+:is(.pf-wide, .pf-full) {
   width: min(1080px, 100%);
   height: min(760px, 100%);
+}
+.pf-narrow {
+  width: min(460px, 100%);
+}
+/* near opaque: the words of a title behind would read through a drawing of many names */
+.pf-full {
+  background: color-mix(in srgb, ${themed('paper')}, ${themed('ink')} 70%);
+}
+/* what fills the sheet under its heading, as a drawing does */
+.pf-fill {
+  flex: 1;
+  min-height: 0;
+}
+/* one line where something is on its way, or did not come */
+.pf-note {
+  color: ${themed('dim')};
+  font-size: 13px;
 }
 .pf-head {
   padding: 14px 50px 11px 18px;
@@ -126,15 +143,24 @@ body.typing .pf-sheet :is(.pf-head, .wm-tabs, .rw-top, .rw-tabs) {
 }
 @media (hover: hover) and (pointer: fine) {
   @container page (min-width: 1100px) {
-    .pf-wide {
+    :is(.pf-wide, .pf-broad, .pf-full) {
       width: 94cqw;
       height: 92cqh;
     }
   }
 }
+.pf-sheet.pf-full {
+  height: 100%;
+}
 @container page (max-width: 760px) {
   .pf-wide {
     height: 100%;
+  }
+}
+@container page (max-height: 520px) {
+  /* little height, as a phone on its side has: the drawing takes it, not the line of text */
+  .pf-full .pf-head p {
+    display: none;
   }
 }
 @container page (max-height: 480px) {
@@ -149,6 +175,9 @@ body.typing .pf-sheet :is(.pf-head, .wm-tabs, .rw-top, .rw-tabs) {
   .pf-head h2 {
     font-size: 20px;
   }
+  .pf-broad {
+    height: 100%;
+  }
   .pf-head p,
   .pf-tabbed .pf-head {
     display: none;
@@ -156,6 +185,7 @@ body.typing .pf-sheet :is(.pf-head, .wm-tabs, .rw-top, .rw-tabs) {
 }
 `;
 
+const SIZES = ['sheet', 'narrow', 'broad', 'wide', 'full'];
 const openParts = new WeakMap(); // the part of a page that is open, by its document: opening another shuts it
 
 /**
@@ -190,7 +220,9 @@ const isWriting = event => !!event.target?.closest?.('input, textarea, select') 
  * @param {object} options
  * @param {string} options.title Its heading, and its name for a screen reader.
  * @param {string} [options.sub=''] A line under the heading.
- * @param {boolean} [options.wide=false] As large as the page allows, for a map or a list of pages.
+ * @param {'sheet' | 'narrow' | 'broad' | 'wide' | 'full'} [options.size='sheet'] How much of the page it takes: a sheet as high as what it holds,
+ *   a narrow one for a few lines, a broad one for a long list (most of the page on a desk), a wide one for a map or a list of pages, or the
+ *   full height, near opaque, for a drawing of many names.
  * @param {boolean} [options.tabbed=false] Its tabs say where one is: on a low page the heading makes room for them.
  * @param {boolean} [options.bare=false] What stands in it has a heading of its own (a wiki): only the close button is the frame's.
  * @param {string} [options.id] The element's id, for a page's own style or address.
@@ -210,7 +242,7 @@ const isWriting = event => !!event.target?.closest?.('input, textarea, select') 
 export function createPanelFrame({
   title,
   sub = '',
-  wide = false,
+  size = 'sheet',
   tabbed = false,
   bare = false,
   id = '',
@@ -223,6 +255,7 @@ export function createPanelFrame({
   host = globalThis,
   mount = host.document.body,
 }) {
+  if (!SIZES.includes(size)) throw new TypeError(`createPanelFrame: size is one of ${SIZES.join(', ')} (it is ${size})`);
   const doc = host.document,
     make = (tag, given, ...children) => pageElement(doc, tag, given, ...children);
   addPageStyle(doc, 'pf-style', PANEL_FRAME_CSS);
@@ -239,7 +272,7 @@ export function createPanelFrame({
     head = make('div', { className: 'pf-head', hidden: bare }, heading, line),
     sheet = make(
       'div',
-      { className: `pf-sheet${wide ? ' pf-wide' : ''}${tabbed ? ' pf-tabbed' : ''}`, role: 'dialog', 'aria-label': title },
+      { className: `pf-sheet${size === 'sheet' ? '' : ` pf-${size}`}${tabbed ? ' pf-tabbed' : ''}`, role: 'dialog', 'aria-label': title },
       head,
       shut,
     ),

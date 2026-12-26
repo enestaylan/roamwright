@@ -159,7 +159,7 @@ test('a visitor who arrives at a place is in flight before it, over what stands 
 
 test('on a touch screen one arrow takes off, and the other sinks and lands', () => {
   const { visitor, host, go } = visitorIn(),
-    lift = host.document.body.children.find(child => child.className === 'wf-lift'),
+    lift = host.document.body.children.find(child => child.className === 'vc-lift'),
     [rise, sink] = lift.children;
   assert.equal(lift.hidden, true, 'nothing to press before the visitor sets off');
   visitor.begin(false);

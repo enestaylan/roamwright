@@ -23,7 +23,7 @@
  */
 import { createPlayer } from './player.js';
 import { spaceFlightExtent } from '../solids/spaces.js';
-import { createWorldControls } from '../../runtime/visitor/world-controls.js';
+import { createTouchParts, createWorldControls } from '../../runtime/visitor/world-controls.js';
 
 const WAYS = {
   KeyW: [0, 1],
@@ -67,57 +67,6 @@ export const VISITOR_PACE = Object.freeze({
   bobAmplitude: 0.045,
 });
 
-/** The style of the stick and the two buttons, put into the page once; themed through `--wf-*` custom properties. */
-export const WALK_AND_FLY_CSS = `
-.wf-stick {
-  position: absolute;
-  z-index: 3;
-  width: 100px;
-  height: 100px;
-  margin: -50px 0 0 -50px;
-  border: 1px solid var(--wf-line, rgba(247, 237, 207, 0.55));
-  border-radius: 50%;
-  background: var(--wf-panel, rgba(7, 13, 16, 0.42));
-  pointer-events: none;
-}
-.wf-stick[hidden] {
-  display: none;
-}
-.wf-stick i {
-  position: absolute;
-  left: 30px;
-  top: 30px;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: var(--wf-line, rgba(247, 237, 207, 0.55));
-}
-.wf-lift {
-  display: none;
-  position: absolute;
-  z-index: 3;
-  right: calc(var(--sr, 0px) + 14px);
-  top: 40%;
-  flex-direction: column;
-  gap: 14px;
-}
-.wf-lift button {
-  width: 48px;
-  height: 48px;
-  border: 1px solid var(--wf-line, rgba(247, 237, 207, 0.55));
-  border-radius: 10px;
-  background: var(--wf-panel, rgba(7, 13, 16, 0.42));
-  color: var(--wf-ink, #e9e2d0);
-  font-size: 18px;
-  touch-action: none;
-}
-@media (hover: none) and (pointer: coarse) {
-  .wf-lift:not([hidden]) {
-    display: flex;
-  }
-}
-`;
-
 /**
  * Lets the visitor walk and fly.
  *
@@ -152,14 +101,15 @@ export function createWalkAndFly({
   const { player, input, update, applyCamera, look, liftOff } = createPlayer(spaces, { ...VISITOR_PACE, ...pace });
   const keys = new Set();
   const pad = { x: 0, y: 0, x0: 0, y0: 0, lx: 0, ly: 0, up: 0, joyId: -1, lookId: -1, downX: 0, downY: 0, downT: 0 };
-  const { stick, knob, lift, rise, sink } = touchParts(doc, root);
+  const { stick, knob, lift, rise, sink } = createTouchParts(doc, root),
+    isTouched = host.matchMedia?.('(hover: none) and (pointer: coarse)').matches ?? true;
   const facing = camera.position.clone();
   let going = null;
 
   function become(next) {
     going = next;
     input.fly = going === 'fly';
-    lift.hidden = going === null;
+    lift.hidden = going === null || !isTouched;
     sink.hidden = !input.fly;
     onChange(going);
   }
@@ -303,31 +253,4 @@ export function createWalkAndFly({
       lift.remove();
     },
   };
-}
-
-// What a thumb holds on a touch screen: the stick, and the two buttons that lift and sink.
-function touchParts(doc, root) {
-  if (!doc.getElementById('wf-style')) {
-    const style = doc.createElement('style');
-    style.id = 'wf-style';
-    style.textContent = WALK_AND_FLY_CSS;
-    doc.head.append(style);
-  }
-  const made = (tag, name, into) => {
-    const element = doc.createElement(tag);
-    element.className = name;
-    into.append(element);
-    return element;
-  };
-  const stick = made('div', 'wf-stick', root),
-    lift = made('div', 'wf-lift', root);
-  stick.hidden = lift.hidden = true;
-  const button = (sign, label) => {
-    const element = made('button', '', lift);
-    element.type = 'button';
-    element.textContent = sign;
-    element.setAttribute('aria-label', label);
-    return element;
-  };
-  return { stick, knob: made('i', '', stick), lift, rise: button('▲', 'Rise'), sink: button('▼', 'Sink') };
 }
