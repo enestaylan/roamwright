@@ -55,3 +55,19 @@ export function createCalmDome({
   if (parent) parent.add(dome);
   return dome;
 }
+
+/**
+ * Raises a dome and lets it breathe: for the second it is now, how high it stands and how bright.
+ *
+ * @param {THREE.Mesh} dome What `createCalmDome` gave.
+ * @param {object} now
+ * @param {number} now.share How far it has risen, 0 to 1; at 0 it is hidden.
+ * @param {number} [now.crown=1] How high it stands when it has, beside a true half sphere.
+ * @param {number} [now.seconds=0] The clock, by which it swells and sinks by a hundredth.
+ * @param {number} [now.opacity=CALM_DOME_DEFAULTS.opacity] How much of it is added to the picture when it has risen.
+ */
+export function raiseCalmDome(dome, { share, crown = 1, seconds = 0, opacity = CALM_DOME_DEFAULTS.opacity }) {
+  dome.visible = share > 0;
+  dome.scale.set(1, crown * share * (1 + 0.009 * Math.sin(3 * seconds)), 1);
+  dome.material.opacity = share * opacity;
+}

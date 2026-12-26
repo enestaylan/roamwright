@@ -14,3 +14,5 @@ export { glowLines } from './glow-lines.js';
 export { glowShell } from './glow-shell.js';
 export { ANY_WORLD, putUnderLamps, standUnderLamps } from './lamp-light.js';
 export { createLightPoints } from './light-points.js';
+export { createDrawnLights } from './drawn-lights.js';
+export { createLightShafts, shaftsAbout } from './light-shafts.js';
