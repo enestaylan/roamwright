@@ -258,6 +258,18 @@ test('createSetFrame anchors ground sampling, colliders, kit builds and optional
   assert.deepEqual(solids, [['courtyard', 1]]);
 });
 
+test('a set built over what another has begun takes its list of colliders, and lays floors only where it is given decks', () => {
+  const solid = [{ x: 1, z: 1, r: 1 }],
+    space = { ground: () => 0, decks: [] },
+    set = createSetFrame({ space, origin: { x: 40, z: -20 }, solid, decks: space.decks });
+  set.block({ x: 2, z: 3, r: 0.5 });
+  set.floor({ x: -1, z: 4, hx: 2, hz: 1, y0: 0.5 });
+  assert.deepEqual(solid[1], { x: 42, z: -17, r: 0.5 });
+  assert.equal(set.solid, solid);
+  assert.equal(createSetFrame({ space, origin: { x: 0, z: 0 } }).floor, undefined);
+  assert.deepEqual(space.decks, [{ x: 39, z: -16, hx: 2, hz: 1, y0: 0.5 }]);
+});
+
 test('what is built on a set while it is being built stands at the same origin, and the next build at it again', () => {
   const placed = [],
     frame = createSetFrame({

@@ -83,6 +83,16 @@ test('nobody sees into a tent, or past the dark in its doorway', () => {
       }
 });
 
+test('the outer side of a tent of hides is the one that takes the light', () => {
+  for (const thing of ['tipi', 'domeTent']) {
+    const into = kit();
+    buildThing(into, thing, { seed: 3 });
+    const { p: points, n: normals } = into.cloth;
+    for (let i = 0; i < points.length; i += 3)
+      if (points[i + 1] > 0.3 && points[i + 1] < 2) assert.ok(points[i] * normals[i] + points[i + 2] * normals[i + 2] > 0, thing);
+  }
+});
+
 test('a tent of hides is a cone or a dome, its door to +z and its poles out over its crown', () => {
   const reach = (thing, told) => {
     const into = kit(),

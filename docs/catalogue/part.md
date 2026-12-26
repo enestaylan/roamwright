@@ -2133,9 +2133,9 @@ const { top } = turnedMass(site, { shape: [[9, 0], [8, 1], [5.4, 18], [7.4, 19],
 shards(site, { count: 40, wide: 26, inner: 9, high: 6, falls: 0.7 });
 ```
 
-## A long bridge or causeway of stone that climbs over an abyss, and a gate of two leaning piers under a lintel
+## A long bridge or causeway of stone that climbs over an abyss or runs raised over a plain, and a gate of two leaning piers under a lintel
 
-`easedProfile` of `geometry/towns/causeway-parts.js`. A way of great stones over nothing: a bridge or a causeway of slabs that climbs and falls as its profile says, on masses of masonry that go down out of sight, with no parapet unless one is told; and a gate of two piers that lean together under one lintel. Both are parts of a recipe. Worker-safe.
+`easedProfile` of `geometry/towns/causeway-parts.js`. A way of great stones over nothing: a bridge or a causeway of slabs that climbs and falls as its profile says, on masses of masonry that go down out of sight or on a bank that stands on the ground under it, with no parapet unless one is told; and a gate of two piers that lean together under one lintel. Both are parts of a recipe. Worker-safe.
 
 ```js
 import { createHouseKit, createUnitShapes } from 'roamwright';
@@ -2145,6 +2145,7 @@ const houses = createHouseKit({ shapes: createUnitShapes() });
 const into = houses.site(houses.kitNew(), { seed: 3 });
 const points = [[0, 14], [-110, 20.5], [-210, 8.5]]; // so high, so far along it
 slabWay(into, { points, wide: 7.7, piers: 24 });
+slabWay(into, { points: [[0, 0], [60, 3]], banked: true, facing: 0.6, walked: true }); // and one on a bank, that carries a visitor
 leaningGate(into, { ahead: -210, up: 8.5, wide: 9, high: 7.8 });
 console.log(easedProfile(points)(-55)); // the height underfoot, for whoever walks on it
 ```
@@ -4213,6 +4214,18 @@ const houses = createHouseKit({ shapes: createUnitShapes() });
 const into = houses.site(houses.kitNew(), { seed: 4 });
 timberJetty(into, { bays: 4 }); // out over the water to +z
 timberJetty(into, { aside: 20, bays: 1, lost: 3, water: 1.8 });
+```
+
+## A yurt or a ger: the tent of a people of the plains
+
+`feltTent` of `geometry/props/plains-tents.js`. The tent of people who live by herds on open grass: felt lashed over a round wall of lattice, with a low cone of a roof and a painted door. For hides over poles, a cone or a dome, see `hideTent` of geometry/props/tent-parts.js.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { feltTent } from 'roamwright/geometry/props/plains-tents.js';
+
+const into = new GeometryBuilder();
+feltTent(into, { wide: 6.2, wall: 1.6, rise: 1.3, door: 0x8a3a24 });
 ```
 
 ## An anchor, a grapnel or a load let down on a rope while one looks

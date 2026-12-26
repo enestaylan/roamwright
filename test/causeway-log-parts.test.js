@@ -36,6 +36,15 @@ test('slabs follow the way, and its piers go down as deep as they are told', () 
   assert.ok(box.min.y < -8 && box.min.y > -13);
 });
 
+test('a way on a bank stands on the ground under it, and carries a visitor up its slope', () => {
+  const ground = (_x, z) => -5 - z * 0.05,
+    { joints, box } = builtOf(slabWay, { points: [[0, 0], [40, 10]], wide: 6, slab: 4, banked: true, facing: 1, walked: true }, 'wall', { groundAt: ground }); // prettier-ignore
+  near(box.min.y, ground(0, 38) - 1, 0.1);
+  near(box.max.x, 3.04, 0.05);
+  assert.equal(joints.treads.length, 10);
+  assert.ok(joints.treads.every(({ wide, slope }) => wide === 6 && slope > 0));
+});
+
 test('two piers take a lintel, and each stops a visitor', () => {
   const { joints, box } = builtOf(leaningGate, { wide: 9, high: 7, lintel: [10, 1.5, 2] }, 'wall');
   near(box.max.y, 8.5, 1e-6);

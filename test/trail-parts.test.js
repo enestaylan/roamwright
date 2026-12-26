@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { GeometryBuilder } from '../geometry/builder/builder.js';
 import { hoopTent } from '../geometry/props/hoop-tent.js';
+import { feltTent } from '../geometry/props/plains-tents.js';
 import { rootPlate } from '../geometry/props/growth-parts.js';
 import { dryWall, stoneLine, stoneVein } from '../geometry/props/laid-stones.js';
 import { bentLimbs, slungThreads } from '../geometry/props/line-parts.js';
@@ -16,7 +17,7 @@ function builtOf(part, told) {
     joints = part(builder, { seed: 3, ...told }),
     geometry = builder.build();
   geometry.computeBoundingBox();
-  return { joints, box: geometry.boundingBox, corners: geometry.attributes.position.count };
+  return { joints, geometry, box: geometry.boundingBox, corners: geometry.attributes.position.count };
 }
 const hill = (x, z) => 0.3 * x + 0.1 * z,
   line = [[-6, 0], [0, 2], [6, 0]]; // prettier-ignore
@@ -62,6 +63,24 @@ test('a tent on hoops stands as high as it is told, lower when it has come down,
   assert.ok(fallen.box.max.y < 1);
   assert.ok(burnt.corners < whole.corners);
   assert.ok(Math.abs(whole.joints.door.at.elements[14] - 2) < 0.01);
+});
+
+test('a tent of felt is as high as its wall and its roof, open to its front, its lining within', () => {
+  const { joints, box, corners, geometry } = builtOf(feltTent, { wide: 6, wall: 1.5, rise: 1.2 });
+  assert.ok(Math.abs(box.max.y - 2.7) < 0.3); // its crown is a ring
+  assert.ok(Math.abs(box.max.x - 3) < 0.4);
+  assert.ok(Math.abs(joints.door.at.elements[14] - 3.05) < 0.01);
+  const { position, normal, color } = geometry.attributes,
+    tones = { out: [], in: [] };
+  for (let i = 0; i < position.count; i++) {
+    const [x, y, z] = [position.getX(i), position.getY(i), position.getZ(i)],
+      faces = (x * normal.getX(i) + z * normal.getZ(i)) / Math.hypot(x, z);
+    if (y > 0.5 && y < 1.2 && z < -1.5) tones[faces > 0.8 ? 'out' : faces < -0.8 ? 'in' : 'none']?.push(color.getX(i));
+  }
+  const [without, inside] = ['out', 'in'].map(side => tones[side].sort((a, b) => a - b)[tones[side].length >> 1]);
+  assert.ok(without > inside * 1.5, `${without} without, ${inside} within`);
+  const pegged = builtOf(feltTent, { wide: 6, pegs: 6 });
+  assert.ok(pegged.box.max.x > 4 && pegged.corners > corners);
 });
 
 test('the plate of a fallen tree is of earth, with lumps and thin roots on its face', () => {

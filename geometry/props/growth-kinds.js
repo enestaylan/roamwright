@@ -70,6 +70,14 @@ export const GROWTH = {
       limbs: { ...LIMBS, tip: 0.3 },
     },
   },
+  deadPalm: {
+    title: 'Dead palm',
+    usual: { high: 6.5, thick: 0.46 },
+    recipe: {
+      trunk: { part: bole, narrows: 0.62, flare: 0.35, bends: 0.25, lean: 0.12, scars: 14, bark: 0x857b69 },
+      crown: { part: deadFronds, on: 'trunk.top', count: 15, long: 2.3, wide: 0.6, out: 1, droops: 0.5, frond: 0x8a7d62 },
+    },
+  },
   fallenPalm: {
     title: 'Fallen palm',
     usual: { high: 8, thick: 0.42 },
