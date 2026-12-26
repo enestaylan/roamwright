@@ -125,6 +125,7 @@ const ROW = Object.freeze({
   'up?': 'number',
   'y?': 'number',
   'street?': 'boolean',
+  'level?': 'numbers',
   'lampsOn?': 'text',
   'surface?': 'text',
   'wide?': 'number',
