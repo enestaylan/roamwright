@@ -515,12 +515,33 @@ export const wallSoot = placedPart(
 /** Runoff down a wall from its ledges: `columns` of stains under a height, each its own length and pattern. */
 export const wallStains = placedPart(
   'wallStains',
-  { columns: [[0]], wide: [0.7, 0.05, 40, 'm'], long: [1.4, 0.05, 60, 'm'], uneven: [0.5, 0, 1] },
+  {
+    columns: [[0]],
+    wide: [0.7, 0.05, 40, 'm'],
+    long: [1.4, 0.05, 60, 'm'],
+    uneven: [0.5, 0, 1],
+    strips: [1, 1, 12], // side by side in each stain: more, for what weeps out of a joint here and there and not from the length of a ledge
+    ragged: [0, 0, 1], // how far down some of them begin, a share of its length
+  },
   (into, own) => {
     const chance = mulberry32(own.seed);
     inFrame(into, own, () => {
-      for (const u of own.columns)
-        kitStain(into.kit, ON_FACE, { u, top: 0, width: own.wide, height: own.long * (1 - own.uneven * chance()), seed: chance() });
+      const { wide, long, strips, ragged, uneven } = own,
+        run = (u, top, width, height) => kitStain(into.kit, ON_FACE, { u, top, width, height, seed: chance() });
+      for (const u of own.columns) {
+        if (strips === 1) run(u, 0, wide, long * (1 - uneven * chance()));
+        else
+          for (let i = 0; i < strips; i++) {
+            const outer = Math.abs((2 * i) / (strips - 1) - 1), // the middle of it begins highest and runs furthest
+              top = ragged * long * 0.25 * (outer + chance());
+            run(
+              u + ((i + 0.5) / strips - 0.5) * wide,
+              -top,
+              (wide / strips) * (0.7 + 0.9 * chance()),
+              (long - top) * (1 - uneven * 0.5 * (outer + chance())),
+            );
+          }
+      }
     });
     return {};
   },
