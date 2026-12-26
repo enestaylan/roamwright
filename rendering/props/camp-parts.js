@@ -162,8 +162,6 @@ export function stakeInstances(part, stakes, group, { material, nearSeen = CAMP_
  * @param {Function} options.kitInstanced
  * @param {() => THREE.Material} options.farTintedMaterial - Material factory for instanced far forms.
  * @param {THREE.Material} options.farMeshMaterial - Material for merged unique-prop far forms.
- * @param {(again: () => void) => unknown} [options.follow] - Given what looks at `isShown` again, to call when the era or the scene changes; what it gives
- *   back, the moment the world is at, is handed to `isShown` each time.
  * @param {() => { x: number, y: number, z: number }} options.getEye - Returns current camera position.
  * @param {() => number} [options.getLodScale] - Returns current LOD distance multiplier (default `1`).
  * @param {(list: object[], tones: number[], x: number, z: number, range: number, kind: string, body: string | null, beasts: object | null, group: THREE.Group) => void} [options.addPeople]
@@ -379,6 +377,8 @@ export function createCampPart(options) {
  * @param {Array<object>} options.parts - Camp parts from {@link createCampPart}.
  * @param {Array<object>} options.fxSites - Active fire-site list.
  * @param {(part: object, now: unknown) => boolean} options.isShown - Returns whether `part` should currently be visible.
+ * @param {(again: () => void) => unknown} [options.follow] - Given what looks at `isShown` again, to call when the era or the scene changes; what it gives
+ *   back, the moment the world is at, is handed to `isShown` each time.
  * @param {() => { x: number, y: number, z: number }} options.getEye - Returns current camera position.
  * @param {() => THREE.Camera | null} [options.getView] - Returns the perspective camera drawing the frame: the parts' far forms are
  *   then drawn only where its frame looks (instance-window.js `paddedFrame`). Return null while the frame also shows them by
