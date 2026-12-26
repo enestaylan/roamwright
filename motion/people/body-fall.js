@@ -15,8 +15,7 @@
  * @module
  */
 import { clamp, sstep } from '../../math/numbers/scalar.js';
-import { BodyJoints } from './body-segments.js';
-import { BONES, DRAG, JOINT, JOINTS, MASS, THICK } from './body-segments.js';
+import { BodyJoints, BONES, DRAG, JOINT, JOINTS, MASS, THICK } from './body-segments.js';
 import { BODY_TERMINAL, GRAVITY } from '../physics/free-fall.js';
 import { BEAMS_MOST, BEAM_NUMBERS } from './beam-numbers.js';
 

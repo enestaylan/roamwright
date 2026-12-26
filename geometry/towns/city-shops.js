@@ -8,7 +8,7 @@
 import { createHash, mulberry32 } from '../../math/numbers/random.js';
 import { buildAwning } from './city-awning.js';
 import { HALL_SHADES, buildDoorLeaf } from './city-doors.js';
-import { pierceWall } from './city-facade.js';
+import { pierceWall } from './city-facade-windows.js';
 import { ROOM, SIDE, SURFACE, wallFrame } from '../builder/city-surface.js';
 import { LEVEL, addPane } from './city-window.js';
 import { GOODS, SHOP_TRADES, nameShop } from './shop-trades.js';

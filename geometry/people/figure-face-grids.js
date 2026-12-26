@@ -4,7 +4,7 @@
  * @module
  */
 import { CHANNELS, faceAt, faceGrid, faceSculpt } from './face-grid.js';
-import { FURROWS, LID_ABOVE, LID_BELOW, LID_LOW, LID_TOP, SEAM } from './head-shape.js';
+import { FURROWS, LID_ABOVE, LID_BELOW, LID_LOW, LID_TOP, SEAM } from './head-lines.js';
 
 // The rows of a face from the chin up. Those named for the lips' seam, the lids and an aged brow's furrows are where the
 // head's shape has an edge or a crease to lay a row along (head-shape.js).

@@ -12,7 +12,7 @@ import { ANKLE } from '../geometry/bodies/figure-bones.js';
 import { flatPose, handOf, pointPose, spreadPose } from '../motion/people/figure-fingers.js';
 import { shutPose } from '../motion/people/hand-grasp.js';
 import { createKindList, defineKind } from '../runtime/kinds/kinds.js';
-import { TOP_PACE } from '../motion/walking/figure-locomotion.js';
+import { TOP_PACE } from '../motion/walking/walk-sums.js';
 import { BONE } from '../motion/animals/quadruped-rig.js';
 import movementCheck from '../tools/movement-check.cjs';
 import { DT, LOOK, buildBody, material, people, pipeline, play, stage, world } from './figure-stage.js';

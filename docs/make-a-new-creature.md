@@ -154,7 +154,8 @@ A feather for a hat, a ram's horn, a hawk's wing over a door: `birdPart(kind, pa
 This one has six legs.
 
 ```js
-import { head, leg, neck, tail, trunk } from 'roamwright/geometry/animals/creature-parts.js';
+import { head, leg, neck, trunk } from 'roamwright/geometry/animals/creature-parts.js';
+import { tail } from 'roamwright/geometry/animals/creature-tail.js';
 import { coat, ears, horns } from 'roamwright/geometry/animals/creature-wear.js';
 import { createCreature } from 'roamwright/rendering/animals/creature-figure.js';
 import { defineKind } from 'roamwright/runtime/kinds/kinds.js';

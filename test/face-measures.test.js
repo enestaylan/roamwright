@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { MARK, MEASURES, measuresOf, toMeasure } from '../geometry/people/face-measures.js';
-import { lidsAtRest } from '../geometry/people/person-eyes.js';
+import { lidsAtRest, SHUT, lidShare } from '../geometry/people/person-eyes.js';
 import { headForm } from '../geometry/people/head-form.js';
 import { headWarp } from '../geometry/people/head-traits.js';
-import { SHUT, lidShare } from '../geometry/people/person-eyes.js';
 import { lidEdge } from '../geometry/people/head-mesh-folds.js';
 import { personOf } from '../geometry/people/person-of.js';
 

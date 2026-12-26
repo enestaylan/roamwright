@@ -3,7 +3,7 @@
  * @module
  */
 
-import { turnBetween } from '../walking/figure-locomotion.js';
+import { turnBetween } from '../walking/walk-sums.js';
 import { RIDE_ON } from './melee-reach.js';
 
 const ACROSS = 1.2, // radians off the horse's nose a stationary rider turns to strike at their flank

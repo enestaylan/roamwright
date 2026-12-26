@@ -11,7 +11,7 @@ import { pickR } from '../../math/numbers/random.js';
 import { C } from '../builder/primitives.js';
 import { faceAt } from './figure-face-grids.js';
 import { HEAD_BONES } from '../bodies/figure-bones.js';
-import { SEAM } from './head-shape.js';
+import { SEAM } from './head-lines.js';
 import { loft, triangle } from './figure-sculpt.js';
 
 const MILLIMETRE = 0.001,

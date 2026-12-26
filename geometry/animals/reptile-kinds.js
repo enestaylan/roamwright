@@ -5,7 +5,8 @@
  * @level whole
  * @module
  */
-import { head, leg, neck, tail, trunk } from './creature-parts.js';
+import { head, leg, neck, trunk } from './creature-parts.js';
+import { tail } from './creature-tail.js';
 import { crest, hide, horns, tailEnd } from './creature-wear.js';
 import { wings } from './creature-wings.js';
 import { DRAKE_MANNER } from './drake-build.js';

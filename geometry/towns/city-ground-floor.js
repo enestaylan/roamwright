@@ -6,7 +6,7 @@
 
 import { ROOM, SIDE, SURFACE } from '../builder/city-surface.js';
 import { HALL_SHADES, buildDoorLeaf, buildSteps } from './city-doors.js';
-import { pierceWall } from './city-facade.js';
+import { pierceWall } from './city-facade-windows.js';
 import { buildShopFronts } from './city-shops.js';
 import { LEVEL, addPane, buildWindow } from './city-window.js';
 
