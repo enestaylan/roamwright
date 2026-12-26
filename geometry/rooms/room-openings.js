@@ -41,6 +41,9 @@ function patinatedPane(room, wall, along, bottom, depth, width, height, tone, st
   sampleSurface(room.B.glass, 4, 5, point, colour, { blend: true, flip: true });
 }
 
+const SHUTTER_IRON = [0.06, 0.05, 0.045],
+  SEAMS = 0.08; // how much of a window's light comes in round shut shutters
+
 /**
  * Makes the fills of a room's openings.
  * @param {object} [options]
@@ -54,7 +57,8 @@ export function createRoomOpenings({ shapes = createUnitShapes(), hash = createH
    * go into the room's `glass` builder (lit by the sky beyond, as the room's glass material has it).
    * @param {object} [options] - `frame` and `tint` (sRGB hex), `panes` ([across, down]; from the opening's size if not given),
    * and optional `patina` (sRGB mineral colours for gently bowed panes of mottled glass).
-   * `bars` (iron bars outside the glass), `shutters` (inner shutters folded back against the reveal).
+   * `bars` (iron bars outside the glass), `shutters` (inner shutters folded back against the reveal; `'shut'`: closed over it with a bar
+   * across, and only what comes through their seams lights the room).
    * @returns {Function} The hole's fill: (room, wall frame, hole, wall thickness).
    */
   function glazed(options = {}) {
@@ -152,7 +156,8 @@ export function createRoomOpenings({ shapes = createUnitShapes(), hash = createH
         thick * 0.5 + 0.08,
         dim(frame, 1.15),
       );
-      if (options.shutters)
+      if (options.shutters === 'shut') shutUp(room, wall, hole, frame);
+      else if (options.shutters)
         for (const side of [-1, 1]) {
           // inner shutters folded back against the reveal's sides
           const folded = hole.at + side * (hole.w / 2 + 0.02);
@@ -160,6 +165,47 @@ export function createRoomOpenings({ shapes = createUnitShapes(), hash = createH
           put(room.B.wood, room, x, sill + 0.02, z, 0.035, hole.h - 0.04, thick * 0.42, dim(frame, 0.9), wall.ry);
         }
     };
+  }
+
+  // Two leaves of planks shut over a window, proud of the wall's face, with an iron bar in its brackets across them.
+  function shutUp(room, wall, hole, wood) {
+    const { wood: timber, metal } = room.B,
+      planks = Math.max(2, Math.round(hole.w / 2 / 0.14)),
+      each = hole.w / 2 / planks,
+      window = room.windows.at(-1);
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < planks; i++) {
+        const chance = hash(i, side + 1, 6302);
+        wallBox(
+          timber,
+          room,
+          wall,
+          hole.at + side * (i + 0.5) * each,
+          0.01,
+          hole.sill,
+          each - 0.005,
+          hole.h,
+          0.03,
+          dim(wood, 0.8 + 0.2 * chance),
+        );
+      }
+      for (const up of [0.16, 0.84])
+        wallBox(
+          timber,
+          room,
+          wall,
+          hole.at + (side * hole.w) / 4,
+          0.035,
+          hole.sill + hole.h * up - 0.045,
+          hole.w / 2 - 0.03,
+          0.09,
+          0.022,
+          wood,
+        );
+      wallBox(metal, room, wall, hole.at + side * (hole.w / 2 + 0.03), 0.04, hole.sill + hole.h / 2 - 0.05, 0.03, 0.1, 0.09, SHUTTER_IRON);
+    }
+    wallBox(metal, room, wall, hole.at, 0.062, hole.sill + hole.h / 2 - 0.025, hole.w + 0.14, 0.05, 0.022, SHUTTER_IRON);
+    if (window) window.weight = SEAMS;
   }
 
   // One leaf hung on a jamb: `along` is where its hinge is on the wall, `way` (1 or -1) the way it lies from there when shut. What it

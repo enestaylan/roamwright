@@ -5,6 +5,7 @@
  * @level whole
  * @module
  */
+import { plankLeaf } from './door-leaf.js';
 import { armsFrame, practicePost } from './arms-parts.js';
 import { chimneyBreast } from './chimney-parts.js';
 import { coals } from './fire-parts.js';
@@ -24,6 +25,7 @@ export const HALL = {
     recipe: { rail: { part: armsFrame, posts: 0, rails: [], hung: [0.5], high: 0.1, rail: 0.1, deep: 0.04, peg: 0.12, gap: 0, count: 6 } },
   },
   looseTool: { title: 'Tool out of hand', usual: { tool: 'huntingSpear' }, recipe: { tool: { part: looseTool } } },
+  looseDoor: { title: 'Door off its hinges', bars: false, recipe: { leaf: { part: plankLeaf } } },
   shield: { title: 'Shield', recipe: { shield: { part: shield } } },
   // put down on its rim, or on whatever stands under it
   helmet: {
