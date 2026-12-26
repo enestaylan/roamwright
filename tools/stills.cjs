@@ -174,14 +174,15 @@ async function evalInPage(driver, { script, address = '', quality = 'high', dsf 
  * @param {number} [options.height=1117]
  * @param {Array<object>} options.views List of `{ n, p: [x,y,z], at: [x,y,z], t, g, go, wait }`.
  * @param {string} [options.hideSelector] Overlay selectors hidden before capture: the card and the keys, unless given.
+ * @param {object} [options.storage] What the page remembers of an earlier visit (`applyStorage`): a quality, a setting.
  */
 async function captureViews(
   driver,
-  { prefix, address, width = 1728, height = 1117, views, hideSelector = `${INFO_CARD_PARTS.card}, #keys, .card` },
+  { prefix, address, width = 1728, height = 1117, views, storage, hideSelector = `${INFO_CARD_PARTS.card}, #keys, .card` },
 ) {
   const browser = await driver.chromium.launch({ executablePath: driver.shell, ...driver.GPU });
   const ctx = await browser.newContext({ viewport: { width: +width, height: +height } });
-  await driver.applyStorage(ctx, { quality: 'high', muted: '1' });
+  await driver.applyStorage(ctx, { quality: 'high', muted: '1', ...storage });
   const page = await ctx.newPage();
   page.on('pageerror', e => console.log('PAGE ERROR', e.message.slice(0, 300)));
   page.on('console', m => m.type() === 'error' && console.log('CONSOLE', m.text().slice(0, 300)));
