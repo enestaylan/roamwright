@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from 'three';
 import { paddedColour, releaseArray, releaseRetainedArrays, retainUploadedArrays } from '../geometry/meshes/geometry-view.js';
+import { joinGeometries } from '../geometry/meshes/joined-geometry.js';
 import { mergeStaticMeshes } from '../rendering/measure/static-mesh-merge.js';
 
 function triangle(x = 0) {
@@ -158,4 +159,12 @@ test('padded colours merge as padded colours: four bytes to a vertex kept, three
     [...colour.data.array],
     [200, 0, 0, 255, 0, 200, 0, 255, 0, 0, 200, 255, 100, 0, 0, 255, 0, 100, 0, 255, 0, 0, 100, 255],
   );
+});
+
+test('several geometries are joined into one, their corners and their index after one another', () => {
+  const post = new THREE.BoxGeometry(0.2, 2, 0.2),
+    gate = joinGeometries([post, post.clone().translate(1.6, 0, 0)]),
+    one = post.getAttribute('position').count;
+  assert.deepEqual([gate.getAttribute('position').count, gate.index.count], [2 * one, 2 * post.index.count]);
+  assert.equal(gate.index.array[post.index.count], post.index.array[0] + one);
 });

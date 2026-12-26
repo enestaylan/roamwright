@@ -20,3 +20,4 @@ export { insertPartGroups } from './part-ranges.js';
 export { createCutShell, roundCube, roundedNodes } from './cut-shell.js';
 export { NOWHERE, boxDistance, roundedOutline, within } from './panel-outlines.js';
 export { beyondStrips, straightCuts } from './straight-cuts.js';
+export { joinGeometries } from './joined-geometry.js';
