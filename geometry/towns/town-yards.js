@@ -7,7 +7,7 @@
  * raiseTownYards(kit, [{ kind: 'slipway', u: 40, v: 6, rise: 0.4, hull: { length: 20 } }, { kind: 'corral', u: -30, v: 50, r: 9, horses: 4 }], random);
  * ```
  *
- * @level part
+ * @level place
  * @need a shipwright's or a timber yard, a corral or boats on a beach, placed in a town's plan
  * @module
  */

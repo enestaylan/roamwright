@@ -3034,17 +3034,6 @@ const { water } = kerbedPool(into, { wide: 3.7, deep: 5, high: 0.42, tile: [0x2f
 console.log(water.wide, water.deep); // of the sheet to lay at water.at
 ```
 
-## A port in a cleft of a cliff, or the sea cliff a whole town stands on
-
-`raiseCleftHarbour` of `geometry/towns/town-cliffs.js`. The rock a port stands in, built into the town's kit: the harbour that is a cleft cut through its cliff in place of a quay (geometry/towns/cleft-harbour.js), with the net slung over it, and the sea cliff along its front. The faces go into builders of their own (`kit.strata`, `kit.cliff`), to be drawn as the land's rock and not the town's stone; the hawsers and what hangs on them into `kit.rig`, drawn near and far alike.
-
-```js
-import { raiseCleftHarbour, raiseTownCliff } from 'roamwright/geometry/towns/town-cliffs.js';
-
-raiseCleftHarbour(kit, (u, v) => landHeight(...kit.f.world(u, v)));
-raiseTownCliff(kit);
-```
-
 ## A pose of a figure that sits, kneels, rides, hangs or lies
 
 `sitPose` of `motion/walking/body-poses.js`. What a body does that stays where it is, as poses of any skeleton (geometry/bodies/skeleton.js): sit on a seat or on the ground, kneel and tend a fire, ride, hang, turn a crank, go down on the knees and lie fallen. A pose writes the turns of the bones and the root's place; lengths and places are the body's own. The crowd's people and a movement had alone (movement.js) are posed by the same functions.
@@ -3706,16 +3695,6 @@ sternLantern(quay, { at: stern.at, fits: stern });
 ```
 
 **Shown by:** [small-world-kinds.js](../../examples/small-world-kinds.js).
-
-## A shipwright's or a timber yard, a corral or boats on a beach, placed in a town's plan
-
-`raiseTownYards` of `geometry/towns/town-yards.js`. The craft yards of a town, from rows: slipways, seasoning timber, log piles, saw trestles, log rafts and drying racks (geometry/towns/craft-yards.js), corrals of post and rail with their trough and fodder, and boats drawn up on a beach. Each is built into the town's own timber and stone, so a yard is seen as far as the town's quay and piers are, and keeps the visitor off its ground.
-
-```js
-import { raiseTownYards } from 'roamwright/geometry/towns/town-yards.js';
-
-raiseTownYards(kit, [{ kind: 'slipway', u: 40, v: 6, rise: 0.4, hull: { length: 20 } }, { kind: 'corral', u: -30, v: 50, r: 9, horses: 4 }], random);
-```
 
 ## A shrouded body, a bundle, a bedroll, a cloth over something
 

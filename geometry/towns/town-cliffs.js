@@ -11,7 +11,7 @@
  * The town's `kit` holds its plan `p` (`cleft`, `cliff`, `waterline`), its frame `f` (`world(u, v)`, `yaw`, `water`), its builders `stone` and `rock`, both in
  * the town's frame, `G(u, v)`, the ground its works stand on, and `sp.decks`, the land's list of raised floors.
  *
- * @level part
+ * @level place
  * @need a port in a cleft of a cliff, or the sea cliff a whole town stands on
  * @module
  */
