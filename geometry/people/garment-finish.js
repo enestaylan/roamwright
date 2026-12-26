@@ -438,7 +438,11 @@ function putOn(body, { at, normal }, build, { kept, corners, moved, rims, follow
  *
  * @param {object} made The piece as it hangs: `at`, and `base`, where each point is on the sculpted body.
  * @param {object} build body-build.js's.
- * @param {object} finish What `finished` made of it.
+ * @param {object} finish What `finished` made of it:
+ * @param {ArrayLike<number>} finish.kept the points that are seen,
+ * @param {?ArrayLike<number>} finish.moved how far each is moved, if any is,
+ * @param {number[][]} finish.follows what each follows,
+ * @param {ArrayLike<number>} finish.corners and the triangles between them.
  * @returns {{ at: ArrayLike<number>, base: ArrayLike<number>, bones: number[][], index: ArrayLike<number> }} `bones`: what each point follows; `index`: its triangles, where a number past the
  *   points is one of a turned hem's.
  */
