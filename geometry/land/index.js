@@ -109,7 +109,7 @@ export {
 export { MESA_CAP, MESA_CLIFF, buildMesaCap, buildMesaCliff } from './strata-mesa.js';
 export { drowning } from './earth-drowning.js';
 export { fileRowDecks } from './earth-decks.js';
-export { EARTH_FORM, bankRows, earthRowArrays, layEarthRows, layPosedRows, rampRows, ridgeRows } from './earth-forms.js';
+export { EARTH_FORM, apronRows, bankRows, earthRowArrays, layEarthRows, layPosedRows, rampRows, ridgeRows } from './earth-forms.js';
 export { KNOLL, KNOLL_PROFILE, knollRings, layKnoll } from './knoll.js';
 export { GROUND_PATCH_DEFAULTS, GROUND_PATCH_KINDS, createGroundPatchData, drapeGroundPatch, scatterPatchBits } from './ground-drape.js';
 export { planStreamBanks } from './stream-banks.js';
