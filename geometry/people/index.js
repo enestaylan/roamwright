@@ -63,7 +63,7 @@ export {
 } from './crowd-own.js';
 export { BOW, TIP_BACK, bowGrip } from './figure-bow.js';
 export {
-  JOINTS,
+  HAND_JOINTS,
   THUMB,
   alongFingers,
   chainOf,
@@ -96,6 +96,6 @@ export { headMesh } from './head-mesh.js';
 export { lidShare } from './person-eyes.js';
 export { growPersonHair, rootsOf } from './person-hair.js';
 export { hullOutline, hullCollar, hullCollarReach } from './hull-collar.js';
-export { TODAY_TONES, wardrobeOf } from './looks-today.js';
+export { TODAY_TONES, wardrobeOf } from './peoples-today.js';
 export { TODAY_JOBS } from './crowd-today-jobs.js';
 export { todaysCrowd } from './crowd-today.js';

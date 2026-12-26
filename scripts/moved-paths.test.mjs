@@ -20,6 +20,12 @@ const modules = new Set([
 const moved = path => movedTo(path, modules);
 const folders = new Set(['geometry', 'geometry/land', 'geometry/people', 'geometry/towns', 'motion', 'rendering', 'runtime']);
 
+// The script and what it reads with, into a small engine of a test's own
+const copyScripts = engine => {
+  for (const name of ['moved-paths.mjs', 'moved-names.mjs'])
+    copyFileSync(fileURLToPath(new URL(`./${name}`, import.meta.url)), join(engine, 'scripts', name));
+};
+
 test('a module is found by its name: where it stands, then in its own area, then in the only other', () => {
   assert.equal(moved('motion/test-gait.js'), 'motion/test-gait.js');
   assert.equal(moved('geometry/test-mound.js'), 'geometry/land/test-mound.js');
@@ -105,7 +111,7 @@ test('one command rewrites the engine and the world whose checkout holds it; --c
   put('roamwright/geometry/index.js', "export * from './test-mound.js';\n");
   put('roamwright/geometry/land/test-mound.js', '');
   put('roamwright/scripts/moved-paths.mjs', '');
-  copyFileSync(fileURLToPath(new URL('./moved-paths.mjs', import.meta.url)), join(engine, 'scripts/moved-paths.mjs'));
+  copyScripts(engine);
   for (const tree of [world, engine]) if (spawnSync('git', ['init', '-q', tree]).status !== 0) return t.skip('git does not run here');
   const run = (...args) => spawnSync(process.execPath, [join(engine, 'scripts/moved-paths.mjs'), ...args], { encoding: 'utf8' }).status,
     texts = () => ['src/a.js', 'roamwright/geometry/index.js'].map(path => readFileSync(join(world, path), 'utf8'));
@@ -129,7 +135,7 @@ test('--move takes the modules of a table to their new places with git, keeps th
   put('geometry/test-old.js', '// a stone\n');
   put('table.txt', 'geometry/test-old.js geometry/land/test-new.js\ngeometry/test-gone.js geometry/land/test-gone.js\n');
   mkdirSync(join(engine, 'scripts'));
-  copyFileSync(fileURLToPath(new URL('./moved-paths.mjs', import.meta.url)), join(engine, 'scripts/moved-paths.mjs'));
+  copyScripts(engine);
   if (git('init', '-q').status !== 0) return t.skip('git does not run here');
   git('add', '-A');
   const run = spawnSync(process.execPath, [join(engine, 'scripts/moved-paths.mjs'), '--move', join(engine, 'table.txt')], {
@@ -171,7 +177,7 @@ test('after a merge, a file both sides changed keeps the edits of both, and a tr
     body = Array.from({ length: 12 }, (_, i) => `// line ${i}\n`).join('');
   t.after(() => rmSync(engine, { recursive: true, force: true }));
   mkdirSync(join(engine, 'scripts'));
-  copyFileSync(fileURLToPath(new URL('./moved-paths.mjs', import.meta.url)), join(engine, 'scripts/moved-paths.mjs'));
+  copyScripts(engine);
   if (git('init', '-q', '-b', 'main').status !== 0) return t.skip('git does not run here');
   put('geometry/index.js', '');
   put('geometry/wand.js', '// a wand\n');

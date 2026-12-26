@@ -1,4 +1,26 @@
-/** The people of a scene who rest far off, drawn together: each pose is worked out once and kept, so a hundred cost one draw. @module */
+/**
+ * The people of a scene who rest far off, drawn together: each pose is worked out once and kept, so a hundred cost one draw.
+ *
+ * A gathering is a muster, a camp's company, the people round a well. Each body that stands at rest beyond the near ring is baked where
+ * its bones leave it (its skin worked out once, as rendering/bodies/posed-skin.js does) into one plain geometry for its gathering, and
+ * drawn with the rest in a single draw of the figure material's plain twin, with no bones to move and no shadow of its own (its foot
+ * shade stays). A body that comes near, walks off or is called into a scene is woken: its triangles leave the draw (the draw is cut into
+ * runs of the bodies shown, a draw call to a run) and it is drawn and posed as itself again; when it rests far once more it is shown in
+ * the draw where it was baked. While stilled its own group is taken out of the scene, so its bones are neither moved nor walked by the
+ * frame.
+ *
+ * A gathering's draw takes the bodies baked in its first moments; once none has joined for a while it is sealed, cut to the size it
+ * holds and its arrays let go once on the GPU. One who joins later starts another draw for the gathering. A body baked keeps no copy of
+ * its own far body on the page once that has been drawn: only the GPU's.
+ *
+ * Given a lighter body too (`keep`'s bodies), it is baked as well, into the gathering's lighter draws, and the body is shown in
+ * whichever of the two its distance asks for (`levelOf`: as a crowd's person is drawn at that distance); bakes may be spread over frames
+ * (`bakeMs`), a body left as itself until its turn.
+ *
+ * A rider is baked with its horse (`actor.mount.H`: its far skin, kept from the horse's raising until it is baked, then let go with the
+ * horse's other skin once the GPU has them), the horse into draws of its own layers beside the rider's.
+ * @module
+ */
 import * as THREE from 'three';
 import { releaseArray } from '../../geometry/meshes/geometry-view.js';
 import { HAIR_NEAR } from '../../geometry/people/hair-tags.js';
@@ -6,25 +28,8 @@ import { detached, horseOf, lighterOf, releaseHorse, ridden } from './cast-still
 import { clearFigureState } from '../materials/figure-wounds.js';
 import { twinMaterial } from '../materials/material-lod.js';
 import { isMirrored } from '../../motion/bodies/body-side.js';
+import { SKINNING, runs, release } from './still-runs.js';
 
-// ════════════════════════════════════════════════════════════════════════
-//  A gathered cast's far bodies drawn as one: a muster, a camp's company, the people round a well. Each body that stands at
-//  rest beyond the near ring is baked where its bones leave it (its skin worked out once, as rendering/bodies/posed-skin.js does) into
-//  one plain geometry for its gathering, and drawn with the rest in a single draw of the figure material's plain twin, with no
-//  bones to move and no shadow of its own (its foot shade stays). A body that comes near, walks off or is called into a scene
-//  is woken: its triangles leave the draw (the draw is cut into runs of the bodies shown, a draw call to a run) and it is drawn
-//  and posed as itself again; when it rests far once more it is shown in the draw where it was baked. While stilled its own group is
-//  taken out of the scene, so its bones are neither moved nor walked by the frame.
-//  A gathering's draw takes the bodies baked in its first moments; once none has joined for a while it is sealed, cut to the
-//  size it holds and its arrays let go once on the GPU. One who joins later starts another draw for the gathering. A body
-//  baked keeps no copy of its own far body on the page once that has been drawn: only the GPU's.
-//  Given a lighter body too (`keep`'s bodies), it is baked as well, into the gathering's lighter draws, and the body is shown
-//  in whichever of the two its distance asks for (`levelOf`: as a crowd's person is drawn at that distance); bakes may be
-//  spread over frames (`bakeMs`), a body left as itself until its turn.
-//  A rider is baked with its horse (`actor.mount.H`: its far skin, kept from the horse's raising until it is baked, then let
-//  go with the horse's other skin once the GPU has them), the horse into draws of its own layers beside the rider's.
-// ════════════════════════════════════════════════════════════════════════
-const SKINNING = new Set(['position', 'normal', 'skinIndex', 'skinWeight']);
 const FIRST_ROOM = 2, // bodies the size of the first a draw holds room for at first (it grows by doubling while open)
   SEAL_AFTER = 90; // frames a draw stays open after the last body joined it
 const _blend = new THREE.Matrix4(),
@@ -336,40 +341,6 @@ export function createStillCast({
     slot.shown = on;
     slot.part.shown += on ? 1 : -1;
     runs(slot.part);
-  }
-
-  // The part's draw cut into runs of the bodies shown (they lie in the index in the order they were baked).
-  function runs(part) {
-    const geometry = part.mesh.geometry;
-    geometry.clearGroups();
-    let start = -1,
-      end = -1;
-    for (const slot of part.slots) {
-      if (!slot.shown) continue;
-      if (slot.i0 === end) end += slot.corners;
-      else {
-        if (start >= 0) geometry.addGroup(start, end - start, 0);
-        start = slot.i0;
-        end = slot.i0 + slot.corners;
-      }
-    }
-    if (start >= 0) geometry.addGroup(start, end - start, 0);
-    // a sealed draw not yet on the GPU is drawn empty, wherever it stands, until it is (and its arrays go)
-    if (part.uploading && start < 0) geometry.addGroup(0, 0, 0);
-    part.mesh.frustumCulled = !part.uploading;
-    part.mesh.visible = part.shown > 0 || !!part.uploading;
-  }
-
-  // Lets go of the page's copy of a far body that is drawn from the GPU and baked (its bounds worked out first, while it can be).
-  function release(lo) {
-    if (!lo?.userData.drawn) return;
-    const geometry = lo.geometry;
-    if (!geometry.boundingBox && geometry.attributes.position?.array) geometry.computeBoundingBox();
-    if (!geometry.boundingSphere && geometry.attributes.position?.array) geometry.computeBoundingSphere();
-    for (const name of SKINNING) {
-      const attribute = geometry.attributes[name];
-      if (attribute?.array) releaseArray.call(attribute);
-    }
   }
 
   // Draws the actor in its gathering instead of as itself; false when it cannot be (no gathering, its arrays gone, or moved

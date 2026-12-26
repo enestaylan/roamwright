@@ -6,7 +6,7 @@
  */
 
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
-import { BONE, QUADRUPED_BONES } from '../../motion/animals/quadruped.js';
+import { BONE, QUADRUPED_BONES } from '../../motion/animals/quadruped-rig.js';
 import { foreLeg, hindLeg } from './canine-limbs.js';
 import { canineHeadFrame, canineLandmarks, dropped, faceOf, tailLine } from './canine-landmarks.js';
 import { canineSkull } from './canine-skull.js';

@@ -117,5 +117,13 @@ function unitInPlace(way) {
 const mixInto = (color, to, share) => {
   for (let i = 0; i < 3; i++) color[i] += (to[i] - color[i]) * share;
 };
+/**
+ * One turn after another, each the three columns of its matrix.
+ *
+ * @param {number[][]} a The turn that comes last.
+ * @param {number[][]} b The one before it.
+ * @returns {number[][]}
+ */
+const joinedTurns = (a, b) => b.map(col => [0, 1, 2].map(k => a[0][k] * col[0] + a[1][k] * col[1] + a[2][k] * col[2]));
 
-export { cross, crossInto, distance, dot, minus, mixInto, mixed, moved, unit, unitInPlace };
+export { cross, crossInto, distance, dot, joinedTurns, minus, mixInto, mixed, moved, unit, unitInPlace };

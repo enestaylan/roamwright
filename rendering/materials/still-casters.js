@@ -89,4 +89,4 @@ const defaultCasters = createStillCasters();
  */
 const { still, isStill, keptAway } = defaultCasters;
 
-export { STILL_LAYER, createStillCasters, isStill, keptAway, placeOf, still, stillCastersFor };
+export { createStillCasters, isStill, keptAway, placeOf, still, stillCastersFor };

@@ -5,14 +5,13 @@
  * @module
  */
 
-import { cross, distance, dot, unit } from '../../math/numbers/vectors.js';
+import { cross, distance, dot, moved, unit } from '../../math/numbers/vectors.js';
 
 const aboutUp = ([x, y, z], a) => {
   const c = Math.cos(a),
     s = Math.sin(a);
   return [x * c + z * s, y, z * c - x * s];
 };
-const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
 
 /**
  * @param {{ hip: number[], knee: number[], ankle: number[], toe: number[], phase: number }} leg
@@ -28,18 +27,18 @@ export function legAt(leg, gait, strides, { turn = 0, lift = 1, borne = [0, 0, 0
     { duty } = gait,
     swing = Math.max(0, (cycle - duty) / (1 - duty)),
     on = 0.5 * duty - cycle + swing * swing * (3 - 2 * swing),
-    hip = add(leg.hip, borne),
-    toe = add(aboutUp(leg.toe, turn * on), [0, gait.lift * lift * Math.sin(Math.PI * swing), gait.stride * on]),
-    ankle = add(toe, aboutUp(add(leg.ankle, leg.toe, -1), turn * on)),
+    hip = moved(leg.hip, borne),
+    toe = moved(aboutUp(leg.toe, turn * on), [0, gait.lift * lift * Math.sin(Math.PI * swing), gait.stride * on]),
+    ankle = moved(toe, aboutUp(moved(leg.ankle, leg.toe, -1), turn * on)),
     thigh = distance(leg.hip, leg.knee),
     shin = distance(leg.knee, leg.ankle),
     far = distance(hip, ankle),
-    way = add(ankle, hip, -1).map(v => v / Math.max(far, 1e-6)),
+    way = moved(ankle, hip, -1).map(v => v / Math.max(far, 1e-6)),
     reach = Math.min(Math.max(far, Math.abs(thigh - shin) + 1e-5), thigh + shin - 1e-5),
-    bent = aboutUp(add(leg.knee, leg.hip, -1), turn * on),
-    pole = unit(add(bent, way, -dot(bent, way))),
+    bent = aboutUp(moved(leg.knee, leg.hip, -1), turn * on),
+    pole = unit(moved(bent, way, -dot(bent, way))),
     along = (thigh * thigh - shin * shin + reach * reach) / (2 * reach),
-    knee = add(add(hip, way, along), pole, Math.sqrt(Math.max(0, thigh * thigh - along * along)));
+    knee = moved(moved(hip, way, along), pole, Math.sqrt(Math.max(0, thigh * thigh - along * along)));
   if (far > reach) for (let k = 0; k < 3; k++) ankle[k] = hip[k] + way[k] * reach; // a foot just out of reach draws its heel after the leg
   return { hip, knee, ankle, toe, standing: swing === 0, short: Math.max(0, far - reach) };
 }
@@ -71,7 +70,7 @@ export function poseLeg(leg, bones, at) {
   let above = [0, 0, 0, 1];
   for (let i = 0; i < 3; i++) {
     const [a, b, c, d] = links[i],
-      q = turnTo(unit(add(b, a, -1)), unit(add(d, c, -1)));
+      q = turnTo(unit(moved(b, a, -1)), unit(moved(d, c, -1)));
     bones[i].quaternion.set(...within(above, q));
     above = q;
   }

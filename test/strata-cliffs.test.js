@@ -7,7 +7,8 @@ import { createStrataCliffs, strataVertexGLSL } from '../rendering/land/strata-c
 import { planTalusStones } from '../geometry/land/strata-talus.js';
 import { meshTalusStones, TALUS_STONE } from '../rendering/land/strata-talus.js';
 import { creasedSheet, rockSheet } from '../geometry/shapes/creased-sheet.js';
-import { GB, geometryOf } from '../geometry/builder/builder.js';
+import { GB } from '../geometry/builder/builder.js';
+import { geometryOf } from '../geometry/meshes/geometry-view.js';
 import { SRGB2LIN } from '../math/numbers/color.js';
 import { mulberry32 } from '../math/numbers/random.js';
 

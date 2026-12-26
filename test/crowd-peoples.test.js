@@ -7,7 +7,7 @@ import { CROWD_BONES, CROWD_MORE, hairSwings } from '../geometry/people/crowd-we
 import { madeOfOthers, toBeSent } from '../geometry/people/people-look.js';
 import { hand } from '../geometry/people/hand-part.js';
 import { createCrowdSystem } from '../rendering/people/crowd-system.js';
-import { CROWD_POSE_WIDTH } from '../rendering/people/crowd-rig.js';
+import { CROWD_POSE_WIDTH } from '../geometry/people/crowd-own.js';
 import { createKindList, defineKind } from '../runtime/kinds/kinds.js';
 
 const walkers = z =>

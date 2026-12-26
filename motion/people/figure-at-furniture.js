@@ -15,7 +15,7 @@ import { newArmPlaces, placeElbow, readArm, turnArmTo } from './arm-over-edge.js
 import { groundCounts, keepArmOverGround, standsOnGround } from './arm-over-ground.js';
 import { bendTooFar } from './bend-at-edge.js';
 import { cupStands } from './cup-in-hand.js';
-import { HAS_LEFT, HAS_RIGHT } from './figure-acts.js';
+import { HAS_LEFT, HAS_RIGHT } from './figure-act-moments.js';
 import { FOREARM, HIPS, SHOULDERS, UPPER_ARM } from '../../geometry/bodies/figure-bones.js';
 import { LEGS_FREE, POSE_LIE } from '../bodies/figure-pose-table.js';
 import { offTop, topsWithin } from '../../geometry/props/furniture-tops.js';

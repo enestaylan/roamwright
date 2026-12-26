@@ -1,5 +1,18 @@
 /**
  * Typed-array part operations shared with GeometryBuilder: four-byte GPU padding and per-triangle flat face normals.
+ *
+ * ```js
+ * import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
+ * import { geometryOf } from 'roamwright/geometry/meshes/geometry-view.js';
+ * import { flatNormals } from 'roamwright/geometry/meshes/part-ops.js';
+ *
+ * const builder = new GeometryBuilder();
+ * builder.box(0, 0.5, 0, 1, 1, 1, [0.2, 0.2, 0.22]);
+ * const stone = geometryOf(flatNormals(builder.parts()));
+ * ```
+ *
+ * @level matter
+ * @need a cut stone whose every face catches the light on its own
  * @module
  */
 

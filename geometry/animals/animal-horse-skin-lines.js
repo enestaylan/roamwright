@@ -9,7 +9,7 @@ import { unit } from '../../math/numbers/vectors.js';
 import { onSkin } from './creature-drape.js';
 import { drawStrand } from './creature-hair.js';
 import { joinRows, seatCorners, shadeRows, skinSeeker } from './creature-patch.js';
-import { BONE } from '../../motion/animals/quadruped.js';
+import { BONE } from '../../motion/animals/quadruped-rig.js';
 
 const ROUND = [-1, -0.5, 0, 0.5, 1], // a vein's section from side to side,
   RISE = [-0.7, 0.55, 1, 0.55, -0.7], // and how high it stands there, as a share of its height

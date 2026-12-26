@@ -11,7 +11,8 @@ import { PERSON_SKELETON, bindBody } from '../geometry/bodies/skeleton.js';
 import { HAND_CHART, handChart } from '../math/people/hand-chart.js';
 import { phonePose } from '../motion/crowds/crowd-today-poses.js';
 import { CHEST_AT, FORE_R, HAND_R, SHOULDERS, FOREARM, UPPER_ARM } from '../geometry/bodies/figure-bones.js';
-import { HAND_JOINTS, HAND_LIES, flatPose, handOf, laidPose, pointPose, slackPose, tapPose } from '../motion/people/figure-fingers.js';
+import { HAND_LIES, flatPose, handOf, laidPose, pointPose, slackPose, tapPose } from '../motion/people/figure-fingers.js';
+import { HAND_JOINTS } from '../geometry/people/hand-bones.js';
 import { CRADLED, EARED, cradlePose, gripMiddle, roomAbout, shutPose, sidesOf } from '../motion/people/hand-grasp.js';
 
 const hand = handOf(HAND_JOINTS),

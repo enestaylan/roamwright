@@ -118,7 +118,7 @@ import {
   stormWallGeometry,
   stormWallNoise,
 } from 'roamwright';
-import { geometryOf } from 'roamwright/geometry/builder/builder.js';
+import { geometryOf } from 'roamwright/geometry/meshes/geometry-view.js';
 import { createScatterTiles } from 'roamwright/geometry/land/scatter-tiles.js';
 import { buildEar } from 'roamwright/geometry/people/ear.js';
 import { headFn } from 'roamwright/geometry/people/head-shape.js';

@@ -6,13 +6,12 @@
 
 import { Matrix4 } from 'three';
 import { boxFacePlacer, createBuilderFrame } from '../builder/builder-frame.js';
-import { GB, sphereOf } from '../builder/builder.js';
-import { HOUSE_KEYS, KIT_KEYS, tagGround } from '../builder/house-kit-palette.js';
+import { GB } from '../builder/builder.js';
+import { sphereOf } from '../meshes/geometry-view.js';
+import { KIT_KEYS, tagGround } from '../builder/house-kit-palette.js';
 import { TRS } from '../builder/primitives.js';
 import { TimberBuilder } from '../ships/ship-timber.js';
 import { dim } from '../../math/numbers/color.js';
-
-export { HOUSE_KEYS, KIT_KEYS };
 
 /**
  * Shared nominal house and square-tower dimensions in metres used by `createTownHouses` and the house kit's tower form.

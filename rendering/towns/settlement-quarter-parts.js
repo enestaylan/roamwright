@@ -4,7 +4,7 @@
  */
 
 import { quadParts } from '../../geometry/meshes/quad-parts.js';
-import { geometryOf } from '../../geometry/builder/builder.js';
+import { geometryOf } from '../../geometry/meshes/geometry-view.js';
 import { insertPartGroups } from '../../geometry/meshes/part-ranges.js';
 
 const PADDED = true;

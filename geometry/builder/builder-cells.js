@@ -3,7 +3,7 @@
  * @module
  */
 
-import { sphereOf } from './builder.js';
+import { sphereOf } from '../meshes/geometry-view.js';
 import { indexParts } from '../meshes/index-parts.js';
 
 /**

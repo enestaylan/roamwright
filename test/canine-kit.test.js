@@ -9,7 +9,7 @@ import { TUFT_TAG } from '../geometry/animals/coat-tags.js';
 import { canineBodies, canineHeadWork, canineRig } from '../geometry/animals/canine-body.js';
 import { buildCanine, buildCanineAtOnce } from '../rendering/animals/animal-canine-figure.js';
 import { caninePose } from '../motion/animals/animal-canine-bearing.js';
-import { BONE, LEGS } from '../motion/animals/quadruped.js';
+import { BONE, LEGS } from '../motion/animals/quadruped-rig.js';
 import { atOnce } from '../runtime/frames/in-steps.js';
 import { assertSkin } from './skin-checks.js';
 

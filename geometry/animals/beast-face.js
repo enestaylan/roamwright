@@ -6,7 +6,7 @@
 import { uniformSpline } from '../../math/plane/curve.js';
 import { lerp } from '../../math/numbers/scalar.js';
 import { unit } from '../../math/numbers/vectors.js';
-import { BONE, LEGS } from '../../motion/animals/quadruped.js';
+import { BONE, LEGS } from '../../motion/animals/quadruped-rig.js';
 import { earShell } from './animal-ear.js';
 import { earsOf } from './beast-ears.js';
 import { BODY_METRES } from './beast-coat.js';
