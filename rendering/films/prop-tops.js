@@ -15,7 +15,7 @@ const PROP = Object.freeze({
   solid: 40000 * 9, // numbers of the triangles a prop is looked through for its sides with at the most: beyond is no thing of a person's size
   beside: 0.3, // metres beside a board within which it is the floor of what stands over it: a deck under its rail
   upright: 0.97, // how straight up it stands at the least: a chair that is thrown over has no seat
-  level: 0.87, // and how level a part of it stays that has turned since: beyond some thirty degrees nothing lies on it
+  level: 0.99, // and how level a part of it stays that has turned since: tipped by eight degrees or more, nothing lies on it
   on: 0.02, // metres a top may lie outside the part it is on
 });
 const _box = new Box3(),
