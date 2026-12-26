@@ -136,6 +136,7 @@ export function reachesAny(touched, importers, targets) {
  * @param {T[]} jobs Each is taken once.
  * @param {number} atOnce
  * @param {(job: T) => Promise<unknown>} run
+ * @returns {Promise<void>} Once all are done.
  */
 export async function sideBySide(jobs, atOnce, run) {
   const left = [...jobs];
