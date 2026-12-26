@@ -119,6 +119,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a bark canoe, a skin boat or a light boat of hide over ribs, whole or stove in](part.md#a-bark-canoe-a-skin-boat-or-a-light-boat-of-hide-over-ribs-whole-or-stove-in): `barkCanoe`
 - [a basket's cane, a handle, a cork, what floats in a bowl, or the sherds of a broken jar](part.md#a-baskets-cane-a-handle-a-cork-what-floats-in-a-bowl-or-the-sherds-of-a-broken-jar): `wickerBody`
 - [a battle line of many like troops, and their orders, in a few rows](part.md#a-battle-line-of-many-like-troops-and-their-orders-in-a-few-rows): `troopsInLine`
+- [a bay, a lake or a flood chopped up by a storm, until it calms](part.md#a-bay-a-lake-or-a-flood-chopped-up-by-a-storm-until-it-calms): `createWaterChop`
 - [a beach of small stones, a river's gravel bar](part.md#a-beach-of-small-stones-a-rivers-gravel-bar): `planShingle`
 - [a bear skin or a fur over a bed, a bench or a floor](part.md#a-bear-skin-or-a-fur-over-a-bed-a-bench-or-a-floor): `peltGeometry`
 - [a beast of a film that carries somebody in its claw or its jaws](part.md#a-beast-of-a-film-that-carries-somebody-in-its-claw-or-its-jaws): `createClawHold`
@@ -213,6 +214,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a first visit's compiling measured again on a browser that knows the page](part.md#a-first-visits-compiling-measured-again-on-a-browser-that-knows-the-page): `renewShaders`
 - [a fish of my own](part.md#a-fish-of-my-own): `fishKind`
 - [a fish, a roast bird, a joint of meat or slices of it for a table, a fist or a market's board; a drumstick or a strip of dried meat in a hand](part.md#a-fish-a-roast-bird-a-joint-of-meat-or-slices-of-it-for-a-table-a-fist-or-a-markets-board-a-drumstick-or-a-strip-of-dried-meat-in-a-hand): `fish`
+- [a flare, a bloom or a glint in the air or under water, with no lamp in it](part.md#a-flare-a-bloom-or-a-glint-in-the-air-or-under-water-with-no-lamp-in-it): `createGlowSprites`
 - [a flat roof with a parapet, a dome on a drum or a dome of patched tiles, for a house of my own kind](part.md#a-flat-roof-with-a-parapet-a-dome-on-a-drum-or-a-dome-of-patched-tiles-for-a-house-of-my-own-kind): `flatRoof`
 - [a flint flake, a shard of glass or obsidian, a splinter of a broken blade](part.md#a-flint-flake-a-shard-of-glass-or-obsidian-a-splinter-of-a-broken-blade): `flake`
 - [a floating mountain or island of rock, torn out of the ground, that is seen from every side](part.md#a-floating-mountain-or-island-of-rock-torn-out-of-the-ground-that-is-seen-from-every-side): `createTornRockShape`
@@ -261,6 +263,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a hunt's meat, hides and bones being worked in the open](part.md#a-hunts-meat-hides-and-bones-being-worked-in-the-open): `dryingRack`
 - [a kind of bird of my own](part.md#a-kind-of-bird-of-my-own): `birdKind`
 - [a ladder to lean, a globe, a lectern, a wooden panel for a wall, a slate of debts, a keg's tap, a poker and tongs, or a plate on its edge](part.md#a-ladder-to-lean-a-globe-a-lectern-a-wooden-panel-for-a-wall-a-slate-of-debts-a-kegs-tap-a-poker-and-tongs-or-a-plate-on-its-edge): `lectern`
+- [a lake or a pool in a cavern with a light under it](part.md#a-lake-or-a-pool-in-a-cavern-with-a-light-under-it): `createLitLake`
 - [a lake, a sea or a stream to be drawn where it stands](part.md#a-lake-a-sea-or-a-stream-to-be-drawn-where-it-stands): `waterMesh`
 - [a lake's sheet, and a river that runs into it without a seam](part.md#a-lakes-sheet-and-a-river-that-runs-into-it-without-a-seam): `lakeSheet`
 - [a lake's shore that changes from shingle to mud to bare bank along its length](part.md#a-lakes-shore-that-changes-from-shingle-to-mud-to-bare-bank-along-its-length): `createShoreSediment`
@@ -407,6 +410,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a tuft of a plain's or a dry land's grass, near and far](part.md#a-tuft-of-a-plains-or-a-dry-lands-grass-near-and-far): `tussockGeometry`
 - [a value that follows keys in time, easing from one to the next](part.md#a-value-that-follows-keys-in-time-easing-from-one-to-the-next): `easedKeys`
 - [a visitor or people standing on something that moves and turns under them](part.md#a-visitor-or-people-standing-on-something-that-moves-and-turns-under-them): `createMovingGround`
+- [a wagon, a rock or a crate that slides off a bridge, a cliff or a deck](part.md#a-wagon-a-rock-or-a-crate-that-slides-off-a-bridge-a-cliff-or-a-deck): `createEdgeFall`
 - [a walk of boards on piles round a pond or along a bank](part.md#a-walk-of-boards-on-piles-round-a-pond-or-along-a-bank): `boardwalk`
 - [a wall of dressed stone, a buttress, a round tower, an arched gateway, a long stair, a paved floor, a parapet with merlons, spikes on a wall against climbers](part.md#a-wall-of-dressed-stone-a-buttress-a-round-tower-an-arched-gateway-a-long-stair-a-paved-floor-a-parapet-with-merlons-spikes-on-a-wall-against-climbers): `courseWall`
 - [a wall of obsidian or black glass in a cliff, with shapes that move inside it](part.md#a-wall-of-obsidian-or-black-glass-in-a-cliff-with-shapes-that-move-inside-it): `glassCut`
@@ -462,6 +466,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [clothes with nobody in them, or on a body of my own](part.md#clothes-with-nobody-in-them-or-on-a-body-of-my-own): `clothes`
 - [coins lying about, a heap of them in a chest or on a floor, or rows of coins, discs or scales over a body, a limb or a helmet](part.md#coins-lying-about-a-heap-of-them-in-a-chest-or-on-a-floor-or-rows-of-coins-discs-or-scales-over-a-body-a-limb-or-a-helmet): `layCoin`
 - [coins, blades, crowns, polished stone, obsidian, coals](part.md#coins-blades-crowns-polished-stone-obsidian-coals): `createShinyMaterial`
+- [cold or pale flames along the rim of a gate, a ring or a pit](part.md#cold-or-pale-flames-along-the-rim-of-a-gate-a-ring-or-a-pit): `createEdgeFlames`
 - [costly work left out for what stands behind a wall](part.md#costly-work-left-out-for-what-stands-behind-a-wall): `createVisibilityQueries`
 - [country past a land's own sheet, so that no horizon is empty](part.md#country-past-a-lands-own-sheet-so-that-no-horizon-is-empty): `landEdgeGrid`
 - [crabs, shore birds, lizards or mice that stand, dart and keep out of one's way](part.md#crabs-shore-birds-lizards-or-mice-that-stand-dart-and-keep-out-of-ones-way): `createSkittering`
@@ -488,6 +493,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [fruit, eggs, shot or shellfish piled up](part.md#fruit-eggs-shot-or-shellfish-piled-up): `tieredHeap`
 - [gear or tattoos that few of my people have, not in the first load](part.md#gear-or-tattoos-that-few-of-my-people-have-not-in-the-first-load): `createRareGear`
 - [ghosts, wraiths or shadows that run over the ground](part.md#ghosts-wraiths-or-shadows-that-run-over-the-ground): `shadeKnot`
+- [glowing stones, crystals or panels in the walls of a vault, a mine or a buried keep](part.md#glowing-stones-crystals-or-panels-in-the-walls-of-a-vault-a-mine-or-a-buried-keep): `shiningStones`
 - [grass and flowers on a mound, a roof or a plot, and the nest of ants; a heap of mud that slumps](part.md#grass-and-flowers-on-a-mound-a-roof-or-a-plot-and-the-nest-of-ants-a-heap-of-mud-that-slumps): `sward`
 - [ground trodden by a camp, burnt by a siege or rutted by carts](part.md#ground-trodden-by-a-camp-burnt-by-a-siege-or-rutted-by-carts): `createCampWear`
 - [hair or a beard on a head made of parts](part.md#hair-or-a-beard-on-a-head-made-of-parts): `hair`
@@ -508,6 +514,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [meat for many, cooked over an open fire](part.md#meat-for-many-cooked-over-an-open-fire): `spitRoast`
 - [melons, gourds, pumpkins or a wild vine that runs along the ground](part.md#melons-gourds-pumpkins-or-a-wild-vine-that-runs-along-the-ground): `creepingVine`
 - [mesas and benches of level rock over a plain, their rims worn and their walls clear of roads](part.md#mesas-and-benches-of-level-rock-over-a-plain-their-rims-worn-and-their-walls-clear-of-roads): `createLandBenches`
+- [metal, hide or wet stone in a cellar, a cave or a hall, lit by its lamps](part.md#metal-hide-or-wet-stone-in-a-cellar-a-cave-or-a-hall-lit-by-its-lamps): `createRoomPaint`
 - [mirrors, number plates, lamps, handles or a sign on a vehicle's body](part.md#mirrors-number-plates-lamps-handles-or-a-sign-on-a-vehicles-body): `plates`
 - [moonlight on a floor, a glow in a window, or one lit window far off, without a lamp](part.md#moonlight-on-a-floor-a-glow-in-a-window-or-one-lit-window-far-off-without-a-lamp): `restless`
 - [more than two arms on one of a crowd](part.md#more-than-two-arms-on-one-of-a-crowd): `poseMoreArms`
@@ -529,6 +536,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [rivers in valleys of their own and lakes in basins, cut into a land](part.md#rivers-in-valleys-of-their-own-and-lakes-in-basins-cut-into-a-land): `createLandWaters`
 - [roots, boughs or withies in a shape of my own; threads or webs slung between branches; vines, creepers or lianas hung between two trees](part.md#roots-boughs-or-withies-in-a-shape-of-my-own-threads-or-webs-slung-between-branches-vines-creepers-or-lianas-hung-between-two-trees): `bentLimbs`
 - [rows of windows, a gate of two leaves, a balcony or barred shutters on a wall](part.md#rows-of-windows-a-gate-of-two-leaves-a-balcony-or-barred-shutters-on-a-wall): `windowRows`
+- [rubble, dust or wreckage that hangs in the air without weight](part.md#rubble-dust-or-wreckage-that-hangs-in-the-air-without-weight): `createHangingStones`
 - [scales on a merchant's, an apothecary's or a tax collector's table](part.md#scales-on-a-merchants-an-apothecarys-or-a-tax-collectors-table): `pairOfScales`
 - [scree, grit and pebbles on a rock, seen from near by only](part.md#scree-grit-and-pebbles-on-a-rock-seen-from-near-by-only): `createLooseStones`
 - [sea shells, on a beach, an altar or a sill](part.md#sea-shells-on-a-beach-an-altar-or-a-sill): `fanShell`
@@ -571,6 +579,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [the canvas of a tent of my own, with its poles, doorway and ropes](part.md#the-canvas-of-a-tent-of-my-own-with-its-poles-doorway-and-ropes): `ridgeCanvas`
 - [the colours of crops, stubble, gardens and groves for the ground and for what grows on it](part.md#the-colours-of-crops-stubble-gardens-and-groves-for-the-ground-and-for-what-grows-on-it): `createFieldPaint`
 - [the country and the sea past a land's edge, as meshes](part.md#the-country-and-the-sea-past-a-lands-edge-as-meshes): `landEdgeMesh`
+- [the deep of the sea, a void or a dream with nothing in it to stand on](part.md#the-deep-of-the-sea-a-void-or-a-dream-with-nothing-in-it-to-stand-on): `createEmptyDark`
 - [the depth of a sea or a flood before a coast of my own, for the water's material](part.md#the-depth-of-a-sea-or-a-flood-before-a-coast-of-my-own-for-the-waters-material): `waterDepthMap`
 - [the dried dead in a net, on a gallows or along a desert road, seen from some way off](part.md#the-dried-dead-in-a-net-on-a-gallows-or-along-a-desert-road-seen-from-some-way-off): `layDriedBody`
 - [the ends of a long bridge, down to its banks](part.md#the-ends-of-a-long-bridge-down-to-its-banks): `bridgeDecks`

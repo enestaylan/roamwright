@@ -94,6 +94,21 @@ const lanes = [-24, -8, 8, 24],
 
 **Gives back:** The troops by name.
 
+## A bay, a lake or a flood chopped up by a storm, until it calms
+
+`createWaterChop` of `rendering/water/water-chop.js`. Water chopped up by a wind: short, silty crests in ranks that run in at a shore, rise as they come and are spent at the waterline. Each is a low ridge, steeper on the side it runs to, its crest torn into foam. All of them are one draw. The sheet they lie on is the world's own; let the group sink under it, and the water is still.
+
+```js
+import { Scene } from 'three';
+import { createWaterChop } from 'roamwright/rendering/water/water-chop.js';
+
+const scene = new Scene();
+const chop = createWaterChop({ count: 200, near: 4, far: 60, half: 40, shore: x => 9 + (x * x) / 56, parent: scene });
+chop.update(2.5); // each frame, the seconds
+```
+
+**Gives back:** `mesh`, `update`, `dispose`. **Ends:** `dispose()`.
+
 ## A beach of small stones, a river's gravel bar
 
 `planShingle` of `geometry/land/shingle.js`. Shingle by the thousand: small dark stones lying flat on a shore in the band the water wets and the bank it heaps, thick where one comes ashore and thinner beyond, as the wash sorts them. One instanced draw for a whole beach. Worker-safe.
@@ -1435,6 +1450,21 @@ roastFowl(into, {});
 drumstick(into, { long: 0.18 }); // for a hand, its middle at the bone
 ```
 
+## A flare, a bloom or a glint in the air or under water, with no lamp in it
+
+`createGlowSprites` of `rendering/light/glow-sprites.js`. Soft patches of light that hang in the air and always look at the eye: the flare of a sorcery under water, the broken glint of a surface far above, the tail of something that falls burning. They are added to what is behind them and light nothing; one bundle shines and dims as one.
+
+```js
+import { Scene } from 'three';
+import { createGlowSprites } from 'roamwright/rendering/light/glow-sprites.js';
+
+const scene = new Scene();
+const bloom = createGlowSprites({ places: [{ size: 6 }, { x: 0.8, y: 0.6, size: 2 }], color: 0x22ff95, parent: scene });
+bloom.shine(0.4);
+```
+
+**Gives back:** `shine` makes all of it so strong, and at 0 it is not drawn; `dispose` leaves a `map` it was given to its owner. **Ends:** `dispose()`.
+
 ## A flat roof with a parapet, a dome on a drum or a dome of patched tiles, for a house of my own kind
 
 `flatRoof` of `geometry/towns/roof-parts.js`. Roofs that are lived on or looked at: a flat one with its parapet, a room, washing and pots, a hall's dome on a drum with lights round it, and a great dome laid in tiles that have gone two colors. Parts of a house as those of house-parts.js. Worker-safe.
@@ -2094,6 +2124,22 @@ import { lectern, tallySlate } from 'roamwright/geometry/props/chamber-parts.js'
 const { top } = lectern(new GeometryBuilder(), { high: 1.1 }); // a book lies on it at `top`
 tallySlate(new GeometryBuilder(), { wide: 0.7, high: 0.5, seed: 3 }); // on the wall behind it
 ```
+
+## A lake or a pool in a cavern with a light under it
+
+`createLitLake` of `rendering/water/lit-lake.js`. A lake lit from below: still as glass, in a cavern or under a keep, a light welling up through it unevenly and as slowly as breath. Seen aslant it is dark, from above one looks into it.
+
+```js
+import { Scene } from 'three';
+import { createLitLake } from 'roamwright/rendering/water/lit-lake.js';
+
+const scene = new Scene();
+const lake = createLitLake({ wide: 40, long: 26, deep: [0.01, 0.11, 0.11], bright: [0.05, 0.5, 0.42], parent: scene });
+lake.mesh.position.set(0, -12, 0);
+lake.update(3); // each frame, the seconds
+```
+
+**Gives back:** `mesh`, `update`.
 
 ## A lake, a sea or a stream to be drawn where it stands
 
@@ -4171,6 +4217,21 @@ ground.at(101, 0, Infinity); // 2.3
 
 **Gives back:** `at(x, z, ceiling)`, the height of its ground under a ceiling, or -Infinity; `wallBetween(x, z, toX, toZ, feet)`; and `point([x, z])`, a place of its own in the world.
 
+## A wagon, a rock or a crate that slides off a bridge, a cliff or a deck
+
+`createEdgeFall` of `motion/physics/over-edge.js`. A heavy thing that slides over an edge: a wagon off a bridge, a boulder off a ledge, a chest off a deck. It creeps, gathers speed, tips about the edge as its middle passes it, and falls with the speed and the turn it has by then. No Three.js; metres, seconds and radians.
+
+```js
+import { createEdgeFall } from 'roamwright/motion/physics/over-edge.js';
+
+const wagon = createEdgeFall({ reach: 2.9, slides: 3.6 }),
+  way = { out: 0, down: 0, turned: 0 };
+wagon.at(5, way);
+console.log(way.down > 1); // true: half a second into its fall
+```
+
+**Gives back:** `at`: how far it has gone out over the edge, how far down, and how far it has turned over, so long after it is let go; `falls`: when it leaves the edge.
+
 ## A walk of boards on piles round a pond or along a bank
 
 `boardwalk` of `geometry/towns/boardwalk-parts.js`. A walk of boards on piles along a bank, as a part of a recipe: straight, bent, or right round a pond. It lies level and its piles go down to whatever is under them. It says what carries a walker, what stops one, and where a lamp hangs. Worker-safe.
@@ -4954,6 +5015,21 @@ const coins = createShinyMaterial('struck'),
   threads = createUnlitMaterial({ color: 0xdde6f6, opacity: 0.4, both: true });
 ```
 
+## Cold or pale flames along the rim of a gate, a ring or a pit
+
+`createEdgeFlames` of `rendering/effects/edge-flames.js`. Small tongues of pale fire that lick along an edge: the rim of a gate into somewhere else, a ring drawn on a floor, the lip of a pit. They sway and stretch where they are, each in its own time, and are one draw. They cast no light by themselves.
+
+```js
+import { MeshBasicMaterial, Scene } from 'three';
+import { createEdgeFlames } from 'roamwright/rendering/effects/edge-flames.js';
+
+const scene = new Scene();
+const rim = createEdgeFlames({ line: [[1.5, 0, 0], [1.5, 3, 0], [-1.5, 3, 0], [-1.5, 0, 0]], material: new MeshBasicMaterial({ color: 0xdadada }), parent: scene });
+rim.update(1.2); // each frame, the seconds
+```
+
+**Gives back:** `dispose` leaves the material to its owner. **Ends:** `dispose()`.
+
 ## Costly work left out for what stands behind a wall
 
 `createVisibilityQueries` of `runtime/frames/seen.js`. Asks the graphics card whether a mesh can be seen at all or stands behind something, so that costly work for hidden things can be left out.
@@ -5330,6 +5406,16 @@ shadeKnot(shades, { members: [[0, 0, 1], [1.8, 4, 0.83]], tones: { hem: 0xdfe5ea
 console.log(shades.count / 3); // corners
 ```
 
+## Glowing stones, crystals or panels in the walls of a vault, a mine or a buried keep
+
+`shiningStones` of `rendering/light/shining-stones.js`. Stones that shine of themselves, let into a wall: plates a hand deep, brightest at their middle, with veins of light through them. All of a place are one draw. What they light is the world's own: a lamp of its room before each.
+
+```js
+import { shiningStones } from 'roamwright/rendering/light/shining-stones.js';
+
+scene.add(shiningStones([{ x: 0, y: 1, z: -4, wide: 0.5, high: 1.5 }], { light: [0.17, 0.27, 0.29] }));
+```
+
 ## Grass and flowers on a mound, a roof or a plot, and the nest of ants; a heap of mud that slumps
 
 `sward` of `geometry/props/ground-parts.js`. What grows and is thrown up on open ground: tufts of grass with flowers among them, over a mound or on the level, the nest of a colony of ants with its runs, and a heap of wet earth.
@@ -5627,6 +5713,19 @@ heightAt(0, 0); // 60 on its top
 ```
 
 **Gives back:** `wornAt` makes what says how many metres weather has worn a land's rims in or out, in spurs and coves besides where it names a `benchWander` (`createHeldWander`). `tableland` makes the height of its benches over its sheet, outlined `benchFine` times finer than `LAND_BENCHES` says; `baked` over the sheet for a bake of all its rows, or asked of the outlines for a few places.
+
+## Metal, hide or wet stone in a cellar, a cave or a hall, lit by its lamps
+
+`createRoomPaint` of `rendering/materials/room-paint.js`. A painted surface that stands in a room's baked light: metal, iron, hide, whatever is no wall. Damp things give the lamps back when they are seen aslant; the baked light has no direction of its own, so their sheen goes by the eye, stronger on what lies level, as water does.
+
+```js
+import { createInteriorLightUniforms } from 'roamwright/rendering/light/interior-bake.js';
+import { createRoomPaint } from 'roamwright/rendering/materials/room-paint.js';
+
+const light = createInteriorLightUniforms();
+const bronze = createRoomPaint(light, { rough: 0.36, metal: 0.12, damp: 0.35 });
+const curtain = createRoomPaint(light, { rough: 0.82, both: true });
+```
 
 ## Mirrors, number plates, lamps, handles or a sign on a vehicle's body
 
@@ -5929,6 +6028,21 @@ windowRows(into, { at: front.at, columns: [-4.5, 0, 4.5], sills: [1.2, 5.4], arc
 leafDoor(into, { at: front.at, leaves: 2, wide: 2.2, high: 3 });
 balcony(into, { at: front.at, up: 5.2, wide: 4 });
 ```
+
+## Rubble, dust or wreckage that hangs in the air without weight
+
+`createHangingStones` of `rendering/effects/hanging-stones.js`. Stones, dust and rubble that hang in the air and do not fall: where weight has gone, in a wreck adrift, about a place out of the world. Each turns so slowly about its own way that only a second look shows it. All are one draw.
+
+```js
+import { BoxGeometry, MeshStandardMaterial, Scene } from 'three';
+import { createHangingStones } from 'roamwright/rendering/effects/hanging-stones.js';
+
+const scene = new Scene();
+const rubble = createHangingStones({ shape: new BoxGeometry(), material: new MeshStandardMaterial(), count: 200, reach: [12, 5, 12], parent: scene });
+rubble.update(3); // each frame, the seconds
+```
+
+**Gives back:** `dispose` leaves shape and material to their owner. **Ends:** `dispose()`.
 
 ## Scales on a merchant's, an apothecary's or a tax collector's table
 
@@ -6509,6 +6623,21 @@ const sheet = { x0: -1000, z0: -1000, size: 2000 },
   grid = landEdgeGrid({ sheet, groundAt: () => 12, sea: 0 }),
   beyond = landEdgeMesh(grid, new THREE.MeshStandardMaterial({ vertexColors: true }));
 ```
+
+## The deep of the sea, a void or a dream with nothing in it to stand on
+
+`createEmptyDark` of `rendering/effects/empty-dark.js`. A place with no ground, no sky and no walls: the deep of a sea, a void, a dream. A dark that closes round it on every side, and a scatter of drifting motes in it, by which one sees that one moves.
+
+```js
+import { Scene } from 'three';
+import { createEmptyDark } from 'roamwright/rendering/effects/empty-dark.js';
+
+const scene = new Scene();
+const deep = createEmptyDark({ reach: 80, color: 0x04121e, motes: { count: 3400, wide: 23, high: [-12, 22], color: 0x68bbca }, pointScale: { value: 800 }, parent: scene });
+deep.motes.rotation.y = 0.1; // they drift as the world says
+```
+
+**Gives back:** `dark`, `motes`, `dispose`. **Ends:** `dispose()`.
 
 ## The depth of a sea or a flood before a coast of my own, for the water's material
 
