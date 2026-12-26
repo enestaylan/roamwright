@@ -158,7 +158,7 @@ Then give `createWiki` the same `base`, and its addresses are those of the files
 
 ## In a page of your own
 
-- `root` is an element of yours that the wiki fills, in place of its own sheet; `openPanel` opens the panel that holds it.
+- `root` is an element of yours that the wiki fills, in place of its own sheet; `openPanel` opens the panel that holds it, and `closePanel` shuts it when the reader presses ×.
 - `address` is a router of yours, with `href`, `shown` and `back` as [`runtime/wiki/wiki-address.js`](../runtime/wiki/wiki-address.js) tells. `address: false` lets the address bar be.
 - `onWait`, `onFail` and `onDraw` tell you when something is fetched, when that failed, and when a page was drawn.
 - Each layer can be had alone: the catalog knows the articles, the parts give HTML, the page puts them on the screen.

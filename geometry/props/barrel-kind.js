@@ -13,13 +13,21 @@
 import { Matrix4 } from 'three';
 import { kindOf } from '../../runtime/kinds/kinds.js';
 import { assembleFitted } from '../builder/assemble.js';
+import { kegTap } from './chamber-parts.js';
 import { staveBody } from './vessel-parts.js';
 
 /**
  * What `buildFrom` is given where nothing but a cask of staves and hoops is wanted; `THINGS` holds the same row among all the others.
  * @type {Object<string, { title: string, recipe: object }>}
  */
-export const BARREL = { barrel: { title: 'Barrel', recipe: { body: { part: staveBody } } } };
+export const BARREL = {
+  barrel: { title: 'Barrel', recipe: { body: { part: staveBody } } },
+  keg: {
+    title: 'Keg on its side, tapped',
+    usual: { wide: 0.42, high: 0.62 },
+    recipe: { body: { part: staveBody, lying: true }, tap: { part: kegTap, on: 'body.rim' } },
+  },
+};
 
 /**
  * Builds a thing by its name out of the recipes given, or a world's own of that name.

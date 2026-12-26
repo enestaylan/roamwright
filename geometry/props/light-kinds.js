@@ -7,7 +7,7 @@
  * @module
  */
 import { trunk } from './hearth-parts.js';
-import { bracket, branches, fireBasket, glowStone, lanternBody, wick } from './light-parts.js';
+import { bracket, branches, fireBasket, glowGlobe, glowStone, jetRing, lanternBody, wick } from './light-parts.js';
 import { candle } from './small-parts.js';
 import { bail, vessel } from './vessel-parts.js';
 import { loopHandle } from './ware-parts.js';
@@ -143,6 +143,21 @@ export const LIGHTS = {
     usual: { wide: 0.25, high: 0.12, color: IRON },
     flame: { size: 0.06, light: 0.5 },
     recipe: hungBowl,
+  },
+  hangingGlobe: {
+    title: 'Glowing globe on a chain',
+    bars: false,
+    flame: { size: 0.1, light: 0.45, tint: [1, 0.86, 0.66] },
+    recipe: {
+      globe: { part: glowGlobe },
+      chain: { part: chain, link: 0.05, color: BRASS, detail: 1 },
+    },
+  },
+  ringLamp: {
+    title: 'Ring of gas jets on a chain',
+    bars: false,
+    flame: { size: 0.02, light: 1.4, tint: [1, 0.74, 0.42] },
+    recipe: { ring: { part: jetRing }, chain: { part: chain, on: 'ring.hub', color: BRASS, detail: 1 } },
   },
   torch: { title: 'Torch', flame: { size: 0.26, light: 0.8 }, recipe: { torch: { part: torchStave } } },
   poleTorch: STREET.poleTorch,

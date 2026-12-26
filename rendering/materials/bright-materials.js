@@ -18,11 +18,12 @@
 import { DoubleSide, MeshBasicMaterial, MeshStandardMaterial } from 'three';
 import { nearestWord } from '../../runtime/kinds/nearest-word.js';
 
-/** How much of a metal each look is, and how rough: struck coin, a blade in use, polished stone, what is wet, blown glass, black glass
+/** How much of a metal each look is, and how rough: struck coin, a blade in use, hammered iron left in the weather, polished stone, what is wet, blown glass, black glass
  * as a volcano leaves it. */
 export const LOOKS = Object.freeze({
   struck: { metalness: 0.72, roughness: 0.36 },
   blade: { metalness: 0.25, roughness: 0.45 },
+  iron: { metalness: 0.35, roughness: 0.62 },
   polished: { metalness: 0.21, roughness: 0.18 },
   wet: { metalness: 0.52, roughness: 0.2 },
   glass: { metalness: 0.08, roughness: 0.1 },
@@ -37,13 +38,15 @@ export const LOOKS = Object.freeze({
  * @param {number} [o.glow] sRGB: what little light it gives back in the dark.
  * @param {number} [o.shines=1] How many times that; over 1 for what is lit from within, as the horn of a lantern.
  * @param {number} [o.opacity=1] Under 1 what is behind it is seen through it, as through a phial.
+ * @param {boolean} [o.beaten=false] Flat facets seen from both sides, as beaten sheet metal is.
  * @returns {MeshStandardMaterial}
  */
-export function createShinyMaterial(look = 'struck', { color, glow, shines = 1, opacity = 1 } = {}) {
+export function createShinyMaterial(look = 'struck', { color, glow, shines = 1, opacity = 1, beaten = false } = {}) {
   if (!Object.hasOwn(LOOKS, look)) throw new Error(`No look "${look}". Did you mean "${nearestWord(look, Object.keys(LOOKS))}"?`);
   const own = color === undefined ? { vertexColors: true } : { color };
   if (glow !== undefined) Object.assign(own, { emissive: glow, emissiveIntensity: shines });
   if (opacity < 1) Object.assign(own, { opacity, transparent: true });
+  if (beaten) Object.assign(own, { side: DoubleSide, flatShading: true });
   return new MeshStandardMaterial({ ...LOOKS[look], ...own });
 }
 

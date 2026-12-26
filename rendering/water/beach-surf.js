@@ -12,7 +12,7 @@
  *   groundAt: (x, z) => (40 - z) * 0.08,
  *   uniforms: { uTime: { value: 0 }, uNight: { value: 0 } },
  * });
- * const sand = surf.sand(new THREE.MeshStandardMaterial({ vertexColors: true })); // its mesh carries `aBeach`, from surf.beachAt
+ * const sand = surf.sand(); // its mesh carries `aBeach`, from surf.beachAt
  * const bay = new THREE.Group();
  * surf.breakers(bay, [[-200, -20], [20, 200]]); // none before the quay between them
  * ```
@@ -80,8 +80,8 @@ function surfStrip({ origin, level, coast, groundAt }, x0, x1) {
  * @param {number} [bay.exposed=0.65] How open it is to the swell: 1 the open sea, 0.03 a harbour behind its mole.
  * @param {number[]} [bay.beach] Metres inland of the coast between which the shore's reach fades out.
  * @param {number} [bay.foam=0xd6dcd8] The white water's colour.
- * @returns {{ beachAt: (inland: number) => number, sand: (material: THREE.Material) => THREE.Material, breakers: Function }} `beachAt` is how much
- *   of the shore a point so many metres inland is, for the ground's `aBeach`; `sand` lays the swash into the ground's standard material, before
+ * @returns {{ beachAt: (inland: number) => number, sand: (material?: THREE.Material) => THREE.Material, breakers: Function }} `beachAt` is how much
+ *   of the shore a point so many metres inland is, for the ground's `aBeach`; `sand` lays the swash into the ground's standard material (a plain one of vertex colours, if none is given), before
  *   anything else patches it; `breakers(parent, [[from, to], ...], dress)` lays the white water along those stretches of the shore, its material
  *   handed to `dress` first.
  */
@@ -95,7 +95,7 @@ export function createBeachSurf({
   beach = [34, 18],
   foam = 0xd6dcd8,
 }) {
-  function sand(material) {
+  function sand(material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 })) {
     material.onBeforeCompile = shader => {
       Object.assign(shader.uniforms, {
         uSea: { value: level },

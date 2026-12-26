@@ -29,7 +29,8 @@ export const FLAME_KINDS = {
 /**
  * Makes the records `createLightBudget` chooses among, one of one shape for every fire, brazier, lantern and flash that lights
  * what is round it. A site (any object with x, y, z in metres) says its kind and, if it wants, its strength (`light`: a number
- * of `lightUnit`s; a fire is otherwise as strong as its flames are big, by `size`), its height over the site (`lift`), its colour
+ * of `lightUnit`s; a fire is otherwise as strong as its flames are big, by `size`), its height over the site (`lift`), how far its light stands from
+ * it over the ground (`out`, `[x, z]` metres: off a wall it burns close to, which would else be burnt out to white), its colour
  * (`tint`: three numbers), that it lays no pool (`pool: false`), how far the lamp it burns in reaches round it (`clear`, metres: that throws
  * no shadow in its light), the space it is in (`space`), and, for one that dies away by
  * itself, when it was lit (`born`, seconds of the caller's clock) and for how long (`life`).
@@ -56,9 +57,9 @@ export function createFlameSources({ kinds = FLAME_KINDS, poolSpread = 1.3, ligh
       tint = site.tint ?? k.col;
     return {
       space: site.space || space,
-      x: site.x,
+      x: site.x + (site.out?.[0] ?? 0),
       y: site.y + (site.lift ?? lift),
-      z: site.z,
+      z: site.z + (site.out?.[1] ?? 0),
       clear: site.clear ?? 0, // metres round it that throw no shadow in its light: the lamp's own frame
       base: site.y, // the site's own height: where its flames are
       r: tint[0],
