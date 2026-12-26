@@ -4,6 +4,8 @@
  * nothing, would have the cup stand on top of it.
  *
  * What a cup is, is told by whoever puts it into a hand ({@link cupTaken}); lengths are metres in the world.
+ *
+ * @level part
  * @module
  */
 import { clamp } from '../../math/numbers/scalar.js';

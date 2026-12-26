@@ -2,6 +2,8 @@
  * A limbed beast's build as the parts of a field (creature-field.js): the trunk in one from the tail to the skull, over it each limb with the muscles that
  * carry it (the mass that roots it in the body, the two sides of the upper length, a belly below the elbow that runs out into cords), and at its end a
  * palm with its digits, knuckle by knuckle.
+ *
+ * @level part
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';

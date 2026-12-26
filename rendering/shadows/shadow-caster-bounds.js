@@ -1,5 +1,7 @@
 /**
  * Leaves out of the sun's shadow map what cannot throw a shadow into it.
+ *
+ * @level world
  * @module
  */
 

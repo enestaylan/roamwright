@@ -3,6 +3,8 @@
  * a light takes none of it, so its shadow there is never read (far-shadow.js, local-lights.js). Skin, hair and nap carry light past
  * that edge: one that does says how far by its own `#define LIT_FROM`, or it would be lit there through whatever stands in the way,
  * a bright line along the edge of the light on a face in shade.
+ *
+ * @level matter
  * @module
  */
 const PLAIN = '#ifndef LIT_FROM\n#define LIT_FROM 0.0\n#endif\n';

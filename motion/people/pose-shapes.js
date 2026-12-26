@@ -2,6 +2,8 @@
  * Where a person's head, shoulders and hips come to rest in each pose of figure-pose-table.js, measured on the posed figure
  * (test/pose-shapes.test.js measures them again), for what has to know a body's shape without posing it: a scene's forecast.
  * Metres at full size, for one who faces +Z.
+ *
+ * @level part
  * @module
  */
 

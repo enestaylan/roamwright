@@ -2,7 +2,7 @@
 
 export { createSkyKinds, SKY_KINDS } from './sky-kinds.js';
 export { createDaylightSky, createSkyPanorama, createSkyTexture } from './daylight-sky.js';
-export { createDayCycle, luminanceOf } from './day-cycle.js';
+export { createDayCycle } from './day-cycle.js';
 export { drawOvercast, OVERCAST_LOOK } from './overcast.js';
 export { createFogFarClipper, flightFogDensity } from './fog-far.js';
 export { DEFAULT_DAY_CYCLE, DEFAULT_SKY_PALETTE } from './day-cycle-defaults.js';

@@ -6,6 +6,8 @@
  * fewer bands reaching the back's middle), keeping the face centre clear, and analytically
  * antialiasing to their band-independent mean tone as a stripe nears a pixel's width. Unpatterned
  * figures (`vPat <= 0.001`) bypass the block completely on the same shared WebGL program.
+ *
+ * @level matter
  * @module
  */
 

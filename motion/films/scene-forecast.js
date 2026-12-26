@@ -8,6 +8,8 @@
  * What a script leaves to others is not foretold: whoever a set moves by itself at a cue.
  *
  * Works on numbers alone: it draws nothing and asks nothing of the picture. Places and heights are metres, headings radians, times seconds.
+ *
+ * @level world
  * @module
  */
 import { clamp, lerp } from '../../math/numbers/scalar.js';

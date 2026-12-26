@@ -4,6 +4,8 @@
  * alone takes the light, its fibres running out from the pupil, a dark ring at its edge, the shade of the upper lid across its top and light gathered at
  * its foot. Its pupil is drawn in rings, each a little wider and rounder than the last, and each ring's tag says how dark it has to be for the pupil to
  * reach it: the figure's material (rendering/materials/eye-dark.js) opens the pupil by the hour, with nothing posed for it.
+ *
+ * @level part
  * @module
  */
 import { hashNumber } from '../../math/numbers/random.js';

@@ -2,6 +2,8 @@
  * A coat painted from its shares (coat-shares.js): the colours of its parts, its white and its marks at a point of a beast. `COAT_PAINT` are its numbers,
  * which the shader of a herd's beasts paints by too (rendering/materials/coat-marks.js), pixel by pixel; `paintCoat` is the same sum for a beast drawn alone,
  * whose corners it colours once.
+ *
+ * @level matter
  * @module
  */
 import { fraction, lerp, sstep } from '../../math/numbers/scalar.js';

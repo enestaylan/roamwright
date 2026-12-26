@@ -1,5 +1,7 @@
 /**
  * Bends an arm so that its hand comes to a place, the elbow kept where a person's goes.
+ *
+ * @level part
  * @module
  */
 

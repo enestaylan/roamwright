@@ -3,6 +3,8 @@
  * Guarantees that the sky dome at the horizon (`dir.y = 0`), height haze on distant terrain/flocks,
  * water sky reflections, cloud ambient, and particles evaluate the exact same radiance so distant
  * land melts into the sky behind it without horizon seams on any land or hour.
+ *
+ * @level matter
  * @module
  */
 

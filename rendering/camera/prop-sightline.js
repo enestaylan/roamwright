@@ -1,5 +1,7 @@
 /**
  * Tells a camera whether something somebody carries or sits at hides what it looks at.
+ *
+ * @level world
  * @module
  */
 

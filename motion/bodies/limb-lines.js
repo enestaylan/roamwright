@@ -1,6 +1,8 @@
 /**
  * The lines and turns of limbs, for whoever puts a body together from its points: how a joint lies off the line of its limb, how
  * far it goes round it, which way a shin and its foot point. No Three.js; points are numbers in a row, x y z each.
+ *
+ * @level part
  * @module
  */
 import { clamp } from '../../math/numbers/scalar.js';

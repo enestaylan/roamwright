@@ -1,6 +1,17 @@
 /**
  * The line of a tram: grooved rails let into the road along the ways it takes, and the wire it draws its current from, hung from
  * cross-wires between posts on the pavements. Worker-safe.
+ *
+ * ```js
+ * const { plan, heightAt } = planQuarter({ seed: 7 }),
+ *   net = streetLanes(plan),
+ *   round = wideRound(net, junctionsAlong(plan, plan.legs[0].line)),
+ *   [rails, wires] = [new CityFaces(), new CityFaces()];
+ * layTramLine(rails, wires, { plan, net, round, heightAt });
+ * ```
+ *
+ * @level place
+ * @need a tram's rails in the road and its wire over them
  * @module
  */
 

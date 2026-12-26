@@ -10,6 +10,7 @@
  * The geometry must not be drawn where anyone sees it until the ranges are done: its buffers hold zeros until then (the
  * pre-show sends a geometry by ranges only while nothing in the scene shows it).
  *
+ * @level matter
  * @module
  */
 

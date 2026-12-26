@@ -3,6 +3,8 @@
  * looks, who stands where and in what pose (motion/films/scene-forecast.js), and what of the set is near. Nothing here is read off the
  * live scene, so the moments of a shot are the same whenever they are asked for.
  * Metres, radians and seconds.
+ *
+ * @level world
  * @module
  */
 import * as THREE from 'three';

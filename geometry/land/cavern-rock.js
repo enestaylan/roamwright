@@ -2,6 +2,8 @@
  * Subterranean chamber and cavern rock geometry: jointed living-rock walls with door openings,
  * sagging cavern roofs, domed caverns with ceiling shafts and entry gaps, and hexagonal crystal
  * clusters and cavern mineral columns. Pure geometry assembly into a `GB` builder; worker-safe.
+ *
+ * @level part
  * @module
  */
 

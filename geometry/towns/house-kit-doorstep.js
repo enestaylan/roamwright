@@ -2,6 +2,8 @@
  * What people keep against the front of the house they live in: firewood under the window, a bench, pots of herbs, jars, a
  * broom, a ladder hung along the wall, baskets. Chosen from the house's own rolls (`windowDress`), a front never like its
  * neighbour's and nothing drawn from the house's random stream. Small parts of a house: near the viewer only. Worker-safe.
+ *
+ * @level part
  * @module
  */
 import { dim } from '../../math/numbers/color.js';

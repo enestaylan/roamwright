@@ -1,5 +1,7 @@
 /**
  * Marks a visitor can walk up to: a shaft of light with a ring on the ground and a title.
+ *
+ * @level world
  * @module
  */
 

@@ -2,6 +2,8 @@
  * The habits of the hands of people who stand about (crowd-idle.js) for one body: they are set down as an arm's angles, which bring the hands before or
  * behind a slim one. Where a body or what it wears stands out farther, the hands are moved clear of it here, once, when the look is made: the wrist
  * is put off its surface and the arm bent anew to reach it, its elbow kept to the side it was on.
+ *
+ * @level part
  * @module
  */
 import { clamp } from '../../math/numbers/scalar.js';

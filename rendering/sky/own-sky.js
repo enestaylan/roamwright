@@ -1,6 +1,8 @@
 /**
  * A space's own sky laid over the hour's (an otherworld's grey air, golden glare or green deep): `createDayCycle` reads it from a
  * space's `env.sky` and blends each colour it names in by its share, so the hour still turns the light under it.
+ *
+ * @level world
  * @module
  */
 

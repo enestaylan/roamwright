@@ -1,5 +1,7 @@
 /**
  * Runs small pieces of work one after another as soon as the page has a turn, without the four milliseconds a nested timer waits.
+ *
+ * @level matter
  * @module
  */
 

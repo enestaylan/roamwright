@@ -2,6 +2,8 @@
  * The whole of a fish: its skin with its colours, its fins on their rays, eyes, barbels and teeth, and the skeleton they follow. A great
  * one (geometry/animals/fish-breeds.js: a row with a `jaw`) is sculpted and moves by bones; a small one is one light loft with scales drawn on
  * it, for a shoal that a shader bends (rendering/animals/fish-shoal.js). Both come one length long, snout to +z, about the middle of their length.
+ *
+ * @level whole
  * @module
  */
 

@@ -1,7 +1,7 @@
 // The catalogue of components: what it reads out of a module's comments, what it refuses, and the pages it writes.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { cataloguePages, countUnlevelled, readComponent, withImports } from './catalogue.mjs';
+import { cataloguePages, readComponent, withImports } from './catalogue.mjs';
 
 const MODULE = `/**
  * A wheel with its {@link geometry/hub!createHub | hub}, turned by its axle.
@@ -53,12 +53,16 @@ test('what a component lacks is said in one line, with what to add', () => {
     /@level wheel: it is one of matter, part, whole, place, world, page/,
   );
   assert.match(wrong(text => text.replace(' * @level part\n', ''))[0], /add a line "@level </);
+  assert.match(readComponent('math/plain.js', '/**\n * Plain.\n * @module\n */\n').wrong[0], /^math\/plain\.js: it says no level/);
   assert.match(wrong(text => text.replace(/ \* ```js[\s\S]*?```\n/, ''))[0], /without its smallest example/);
   assert.match(wrong(text => text.replace('= createWheel(', '= makeWheel('))[0], /calls none of what it exports \(createWheel, ROUND\)/);
 });
 
-test('each level has its page, one page lists every need, and modules without a level are counted', () => {
-  const components = [readComponent('geometry/wheel.js', MODULE), readComponent('math/plain.js', '/**\n * Plain.\n * @module\n */\n')],
+test('each level has its page, and one page lists every need', () => {
+  const components = [
+      readComponent('geometry/wheel.js', MODULE),
+      readComponent('math/plain.js', '/**\n * Plain.\n * @level matter\n * @module\n */\n'),
+    ],
     pages = cataloguePages(
       components,
       [{ name: 'cart.js', source: "import { createWheel } from 'roamwright/geometry/wheel.js';" }],
@@ -67,6 +71,4 @@ test('each level has its page, one page lists every need, and modules without a 
   assert.deepEqual(Object.keys(pages), ['README.md', 'matter.md', 'part.md', 'whole.md', 'place.md', 'world.md', 'page.md']);
   assert.match(pages['README.md'], /^- \[a wheel\]\(part\.md#a-wheel\): `createWheel`$/m);
   assert.match(pages['part.md'], /## A wheel[\s\S]*\*\*Ends:\*\* `dispose\(\)`\.[\s\S]*\[cart\.js\]\(\.\.\/\.\.\/examples\/cart\.js\)/);
-  assert.equal(countUnlevelled(components).math, 1);
-  assert.equal(countUnlevelled(components).geometry, 0);
 });

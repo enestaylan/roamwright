@@ -1,6 +1,8 @@
 /**
  * A saurian as something to put in a scene: its far and near skins on one skeleton, and the state it is moved from.
  * The skins are geometry/animals/saurian-body.js's, the movement motion/animals/saurian-pose.js's.
+ *
+ * @level whole
  * @module
  */
 import * as THREE from 'three';

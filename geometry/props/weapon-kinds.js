@@ -1,9 +1,9 @@
 /**
  * Rows of weapons that are made alike and differ in their measures: blades that sweep back or hook over on a wound grip, an axe of two stones, a great hammer. Each gives a row for
- * `defineKind('tool', name, row)`, or for `buildTool` as it is (geometry/props/tool-kinds.js).
+ * `defineKind('tool', name, row)`, or for `buildTool` as it is (geometry/props/build-tool.js).
  *
  * ```js
- * import { buildTool } from 'roamwright/geometry/props/tool-kinds.js';
+ * import { buildTool } from 'roamwright/geometry/props/build-tool.js';
  * import { hookedKind, sweptKind } from 'roamwright/geometry/props/weapon-kinds.js';
  * import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
  *
@@ -29,7 +29,7 @@ const QUARTER = Math.PI / 2;
  * @param {number} [own.grip=0.015] Half the thickness of its grip, metres.
  * @param {number | object} [own.steel] The blade's stuff; steel's if not given.
  * @param {number} [own.long=0.88] The blade's length in metres.
- * @returns {import('./tool-kinds.js').ToolKind} The row.
+ * @returns {import('./blade-kind.js').ToolKind} The row.
  */
 export function sweptKind(title, { belly = 0.035, grip = 0.015, steel, long = 0.88 } = {}) {
   const along = long / 0.88,
@@ -68,7 +68,7 @@ export function sweptKind(title, { belly = 0.035, grip = 0.015, steel, long = 0.
  * @param {number} [own.back=0.095] How far behind the hand it reaches, metres.
  * @param {boolean} [own.wooden=false] Whether what is before the hand is a bare wooden haft; if not, a collar of metal.
  * @param {boolean} [own.both] One in each hand.
- * @returns {import('./tool-kinds.js').ToolKind} The row.
+ * @returns {import('./blade-kind.js').ToolKind} The row.
  */
 export function hookedKind(title, { long = 0.7, wide = 0.055, grip = 0.015, at = 0.075, back = 0.095, wooden = false, both } = {}) {
   const stuff = wooden ? 'wood' : 'metal',
@@ -105,7 +105,7 @@ export const STONE_BIT = Object.freeze([
  * @param {number} [own.size=1.25] How large the stones are, against `STONE_BIT`.
  * @param {number} [own.ahead=0.665] How far before the hand the haft ends, metres.
  * @param {object} [own.hold] What of its carrying is its own.
- * @returns {import('./tool-kinds.js').ToolKind} The row.
+ * @returns {import('./blade-kind.js').ToolKind} The row.
  */
 export function stoneAxeKind(title, { stone = 0x8a7f74, haft: wood = 0xc0b49b, size = 1.25, ahead = 0.665, hold } = {}) {
   const bit = turn => ({ part: crossHead, on: 'haft.top', size, iron: stone, sides: 6, turn, roll: QUARTER, rings: STONE_BIT }),
@@ -172,7 +172,7 @@ export function woundGrip({ from, to, turns }, grip, [hide, worn], detail) {
  * @param {number | object} [own.iron] The head's stuff. @param {number | object} [own.edge] Its edges', worn bright. @param {number | object} [own.struck] Its faces'.
  * @param {number | object} [own.hide] The winding's. @param {number | object} [own.hideWorn] Where it is worn.
  * @param {object} [own.hold] What of its carrying is its own.
- * @returns {import('./tool-kinds.js').ToolKind} The row.
+ * @returns {import('./blade-kind.js').ToolKind} The row.
  */
 export function warHammerKind(
   title,

@@ -1,6 +1,8 @@
 /**
  * The near hands of one of a crowd: the hand a known person has, with fingers that bend, for the few nearest the eye (rendering/people/crowd-heads.js
  * draws them with the head). Plain arrays, so that a worker can make them.
+ *
+ * @level part
  * @module
  */
 import { BONES, SHOULDERS } from '../bodies/figure-bones.js';

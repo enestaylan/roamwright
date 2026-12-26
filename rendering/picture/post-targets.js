@@ -2,6 +2,8 @@
  * The targets of the post-processing chain: the scene's, the half-size ones that occlusion, light shafts and depth of field
  * draw into, and the composer's own; and their release when the chain is built anew. The bloom's and the upscale's are made by
  * their own passes, the running picture's by the temporal anti-aliasing.
+ *
+ * @level part
  * @module
  */
 import * as THREE from 'three';

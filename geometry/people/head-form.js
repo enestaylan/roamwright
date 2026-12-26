@@ -5,6 +5,8 @@
  * (head-traits.js).
  *
  * Millimetres from the middle of the head, level with the pupils: x to the person's left, y up, z forward.
+ *
+ * @level matter
  * @module
  */
 import { drawnToFace, drawnToSides } from './face-depths.js';

@@ -2,6 +2,16 @@
  * The head and tail lamps of what drives through a town, thrown on its streets: each vehicle's cones are drawn from above into a small
  * map round the viewer, which the town's ground and walls read beside that of the street lamps (`city-material.js`). So kerbs,
  * pavements and house fronts are lit as the road is, each in its own colour, and no lamp is added to the scene.
+ *
+ * ```js
+ * const beams = createStreetBeams({ renderer, uniforms: cityUniforms() });
+ * beams.begin(camera); // each frame
+ * beams.put(4, -10, 0, 1.8, 4.4, { head: 1, tail: 0.4 }); // a car: where it is, the way it heads, its breadth and its length
+ * beams.draw(true);
+ * ```
+ *
+ * @level place
+ * @need the headlamps of a town's traffic thrown on its streets
  * @module
  */
 

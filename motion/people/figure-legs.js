@@ -4,6 +4,8 @@
  * asymmetrically through its knees when collapsing; one seated, kneeling or climbing bends its knees as its pose has solved
  * them (figure-seat.js); the hips go over the bearing foot, and the trunk turns with the shoulders against the leading leg.
  * Each step reads and writes the frame's work record (figure-pose.js). Angles are radians, lengths figure units.
+ *
+ * @level part
  * @module
  */
 import { Euler } from 'three';

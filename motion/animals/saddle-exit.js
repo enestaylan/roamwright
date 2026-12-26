@@ -1,6 +1,8 @@
 /**
  * How fast a horse runs loose, shared by the figures (mount-actions.js) and the forecast of a scene (scene-forecast.js), and for the
  * forecast alone about where a rider lands who leaves the saddle by no wish of theirs: the figures fall by their weight. Metres, radians and seconds. Pure: no Three.js, no DOM.
+ *
+ * @level part
  * @module
  */
 import { clamp } from '../../math/numbers/scalar.js';

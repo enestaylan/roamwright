@@ -34,6 +34,7 @@ export { createRareGear } from './rare-gear.js';
 export { barkTint, coilShare, dyeHands, frontShare, mixSkin, tintSkin } from './skin-paint.js';
 export { tornBanner } from './torn-banner.js';
 export { bandRound } from './worn-bands.js';
+export { HEAD_PRESETS } from './head-presets.js';
 export { loft } from './figure-sculpt.js';
 export { LEFT_HANDED, builtLook, isRightHanded } from './handedness.js';
 export {

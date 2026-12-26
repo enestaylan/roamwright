@@ -1,5 +1,7 @@
 /**
  * Cuts of hair as people of today wear them, for a figure builder's `hairCuts` (figure-body.js) beside the kit's own (hair-cuts.js).
+ *
+ * @level part
  * @module
  */
 import { sstep } from '../../math/numbers/scalar.js';

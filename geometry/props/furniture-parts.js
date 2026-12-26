@@ -2,7 +2,13 @@
  * What tables and seats are joined from: legs with their rails, a trestle, a top of planks, a back, arms and a cushion. Each stands upright
  * at its joint, x across and its front to +z, and gives back the joints the next part stands on.
  *
+ * ```js
+ * const { top } = trestles(into, { wide: 1.8, deep: 0.8, high: 0.72 }); // into a geometry builder
+ * cushion(into, { at: top.at, wide: 0.4, deep: 0.4, thick: 0.1 }); // on what lies over them
+ * ```
+ *
  * @level part
+ * @need a table, a seat or a bed of my own, joined from legs, a back, arms and cushions
  * @module
  */
 import { Matrix4, Quaternion, Vector3 } from 'three';

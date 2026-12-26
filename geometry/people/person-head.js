@@ -3,6 +3,8 @@
  * (head-traits.js), coloured by where blood, sun and beard lie, weighted to the bones that work the face, with everything that
  * makes its openings whole: the lids' thickness and wet line, the inner corners of the eyes, the balls of the eyes, the ears,
  * the nostrils, the lips' insides, teeth and tongue. Its material is rendering/materials/person-skin.js.
+ *
+ * @level part
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';

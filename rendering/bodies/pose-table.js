@@ -1,6 +1,8 @@
 /**
  * Draws bodies from a table of poses (motion/bodies/pose-table.js), each instance from its own mix of them (motion/bodies/pose-mix.js), in the picture and
  * in every shadow alike: a herd of any size in one draw, and no two of it at one moment of a stride.
+ *
+ * @level matter
  * @module
  */
 

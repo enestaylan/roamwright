@@ -1,6 +1,8 @@
 /**
  * What hangs on the fronts of a town of today: balconies of iron, glass or concrete, loggias, fire stairs and bay windows'
  * floors. Each is built in the frame of its front, more plainly farther off. Worker-safe.
+ *
+ * @level part
  * @module
  */
 

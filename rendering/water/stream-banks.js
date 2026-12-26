@@ -1,5 +1,7 @@
 /**
  * Stones and driftwood along a stream's edge.
+ *
+ * @level place
  * @module
  */
 

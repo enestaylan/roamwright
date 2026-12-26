@@ -1,6 +1,8 @@
 /**
  * A flank of rock: its slope from the crest down to its foot (a range's, and an escarpment's cliff over its bank of talus), and
  * the hard beds that step it into cliffs and benches.
+ *
+ * @level part
  * @module
  */
 import { sstep } from '../numbers/scalar.js';

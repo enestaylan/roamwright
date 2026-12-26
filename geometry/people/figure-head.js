@@ -2,6 +2,8 @@
  * A figure's head: the sculpted skull and face in the person's own skin, weighted to the bones that work the face (jaw, lids,
  * brows, the corners of the mouth, the eyes), then the eyes themselves, brows and lashes of hair, ears, teeth and the neck
  * (figure-head-features.js).
+ *
+ * @level part
  * @module
  */
 import * as THREE from 'three';

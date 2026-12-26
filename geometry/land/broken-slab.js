@@ -1,6 +1,8 @@
 /**
  * A piece of a shattered slab: dressed stone that kept its two faces and lost its edges. The outline is what the break left, the
  * faces are flat but worn, and the sides are the raw break, stepped where the stone parted. Pure geometry, worker-safe.
+ *
+ * @level matter
  * @module
  */
 import * as THREE from 'three';

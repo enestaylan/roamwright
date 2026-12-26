@@ -2,6 +2,8 @@
  * What lies about a village's houses (`layVillage`): each house's trodden mud toward its road, and a fenced yard behind it, of stakes
  * and wattle or rails, with a woodpile, a hen coop on legs or a cabbage and bean patch, sometimes a line of washing, and a water
  * barrel by the door. Worker-safe: it fills a house kit's builders and lays colliders, and makes no meshes.
+ *
+ * @level place
  * @module
  */
 

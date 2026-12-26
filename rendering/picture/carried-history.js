@@ -3,6 +3,8 @@
  * point stood on the screen a frame ago, and that is worked out from the lens's motion alone, as if everything stood still in the
  * world. A ship that carries the lens stands still on the screen instead, so her ropes and edges were blended with what lay
  * beside them, and broke up and crawled. Points within the carrier's box are carried back by her own motion too.
+ *
+ * @level part
  * @module
  */
 import * as THREE from 'three';

@@ -1,6 +1,8 @@
 /**
  * Turned rectangles on the ground plan: how far a point is from one, where its corners are, and whether two overlap. For houses, carts
  * and anything else that is placed as a box seen from above.
+ *
+ * @level matter
  * @module
  */
 

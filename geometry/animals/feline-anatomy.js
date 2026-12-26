@@ -3,6 +3,8 @@
  * The two ends of the scale are measured: a house cat of 24 cm at the withers is 46 cm from its nose to its rump with a head of 9.5 cm, its skull
  * 7.5 cm broad over the cheeks, its eyes 22 mm across and 40 mm apart, its tail 28 cm; a tiger of 95 cm is 190 cm long with a head of 36 cm, eyes of
  * 35 mm set 12 cm apart, a forepaw 15 cm broad and a tail of 95 cm. Where the flesh lies between those is an estimate by eye from photographs.
+ *
+ * @level part
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';

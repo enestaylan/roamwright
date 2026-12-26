@@ -1,6 +1,8 @@
 /**
  * A canine's tongue as it can come out of its mouth: a thin broad blade that lies on the floor of the jaw behind the lower teeth, its back part moving with the
  * jaw and its front part with a bone of its own (motion/animals/creature-tongue.js), which slides it out over the lip and lets it hang while the animal pants.
+ *
+ * @level part
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';

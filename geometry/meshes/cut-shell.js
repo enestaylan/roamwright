@@ -8,6 +8,8 @@
  * shell.cut(p => Math.hypot(p.s - 1, p.y - 0.4) - 0.3, 0.05);
  * shell.emit(mesh, p => (Math.hypot(p.s - 1, p.y - 0.4) < 0.3 ? HOLE : PAINT));
  * ```
+ *
+ * @level matter
  * @module
  */
 

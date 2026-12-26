@@ -1,6 +1,15 @@
 /**
  * The light over a town's streets by night, laid as a map on its ground that all its materials read (`cityUniforms`, city-material.js):
  * the pools of the street lamps, and what falls out of shop windows and from signs.
+ *
+ * ```js
+ * const { fittings, houses } = planQuarter({ seed: 7 }),
+ *   uniforms = cityUniforms();
+ * lightStreets(uniforms, { items: fittings.items, houses }); // every material made with these reads it
+ * ```
+ *
+ * @level place
+ * @need the pools of street lamps, shop windows and signs on a town's ground by night
  * @module
  */
 

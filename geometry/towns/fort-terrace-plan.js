@@ -2,6 +2,8 @@
  * Terraced retaining-wall local frames and layout planning: computes wall-aligned frames along curved terrace contours,
  * fits straight wall stretches by least squares, places avenue gate landings with cart ramps and stairs, and fills open
  * stretches between gates with alternating stair flights while keeping clearance zones unobstructed. Worker-safe.
+ *
+ * @level place
  * @module
  */
 

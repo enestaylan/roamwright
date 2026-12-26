@@ -3,6 +3,8 @@
  * along per-member polyline routes, skimming and decelerating smoothly to a landing slot, resting while passengers
  * dismount, leaping skyward, and wheeling onto a common departure route. All departure paths and apexes are precomputed
  * once at construction so per-frame {@link createCompanyFlight} pose evaluation allocates nothing. Worker-safe.
+ *
+ * @level place
  * @module
  */
 import { eased } from '../../math/numbers/scalar.js';

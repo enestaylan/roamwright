@@ -1,6 +1,8 @@
 /**
  * The acts by which people put away what they carry in the hand, and have it again: slung on the back, laid on the ground,
  * taken up, let fall. Each sends the thing on its way as the hand comes to the place (figure-put-away.js).
+ *
+ * @level part
  * @module
  */
 import { sendThing } from './figure-put-away.js';

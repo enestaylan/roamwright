@@ -64,6 +64,24 @@ test("a module that takes from another folder what is no part of its face is tol
   assert.deepEqual([...past], [['engine/walls/joint.js', 'engine/roads/road.js:3']]);
 });
 
+test("a world may take what a folder's face names, as well as what says a need; what neither names is told", t => {
+  const { inside } = levelsPassed(
+    asked(
+      fixture(t, {
+        'engine/walls/index.js': "export { wall } from './wall.js';",
+        'engine/walls/wall.js': 'export const wall = 1;',
+        'engine/walls/gate.js': says('part', 'a gate'),
+        'engine/walls/joint.js': says('part'),
+        'engine/bare/kerb.js': '',
+        'world/town.js': ['walls/wall', 'walls/gate', 'walls/joint', 'bare/kerb', 'walls/index']
+          .map(path => `import 'roamwright/${path}.js';`)
+          .join('\n'),
+      }),
+    ),
+  );
+  assert.deepEqual([...inside.keys()], ['walls/joint.js', 'bare/kerb.js']);
+});
+
 test('a module that gives on what another makes is told, by either way of writing it; an index is not, nor a name of its own', t => {
   const { relayed } = levelsPassed({
     ...asked(

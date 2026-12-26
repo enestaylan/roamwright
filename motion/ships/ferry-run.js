@@ -1,6 +1,8 @@
 /**
  * A ferry's run between two landings by the clock: she lies at one, crosses in a bow that brings her alongside, lies at the other and comes
  * back. Where she is is read off the time, so nothing has to be kept.
+ *
+ * @level place
  * @module
  */
 

@@ -1,6 +1,8 @@
 /**
  * Reusable camera-direction and stage-framing helpers: headroom protection, bystander border-bisection
  * scoring, direct-sun glare avoidance, 180-degree conversation axis angles, and master-reveal guards.
+ *
+ * @level world
  * @module
  */
 

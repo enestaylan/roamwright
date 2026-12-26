@@ -2,6 +2,8 @@
  * What a fighter's arms do with a spear and a shield: the shaft upright at rest and levelled in both hands in a fight, the board
  * brought up before the chest. Each step reads and writes the frame's work record (figure-pose.js), as figure-arms.js, which
  * calls them, does. Angles are radians, lengths figure units.
+ *
+ * @level part
  * @module
  */
 import { clamp, lerp } from '../../math/numbers/scalar.js';

@@ -1,5 +1,7 @@
 /**
  * The numbers by which a figure's material knows hair and draws its strands.
+ *
+ * @level matter
  * @module
  */
 

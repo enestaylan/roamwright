@@ -1,5 +1,7 @@
 /**
  * Numbers written into GLSL source from a caller's options.
+ *
+ * @level matter
  * @module
  */
 

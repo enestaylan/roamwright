@@ -1,5 +1,7 @@
 /**
  * A saurian's hand as the parts of a field (saurian-anatomy.js): a palm, and fingers that curl. Its arm is saurian-flesh.js's.
+ *
+ * @level part
  * @module
  */
 import { clamp, lerp } from '../../math/numbers/scalar.js';

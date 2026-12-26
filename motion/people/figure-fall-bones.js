@@ -1,6 +1,8 @@
 /**
  * A person's figure read as the seventeen weights of motion/people/body-fall.js, and put back on its bones: which way each bone points
  * and about which line each elbow and knee bends. Cloth and hair stream after the body, by the air it falls through.
+ *
+ * @level part
  * @module
  */
 import * as THREE from 'three';

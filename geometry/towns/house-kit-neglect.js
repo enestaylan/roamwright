@@ -3,6 +3,8 @@
  * upper window, a timber balcony that has dropped at one end, stains run down from its eaves and damp climbing from its foot; and a
  * row of iron spikes driven into a wall. Extras for a house kit (`createHouseKit`'s `extras`): each is added to its house once
  * built, in the house's own frame, and draws all its chances from the house's seed. Worker-safe.
+ *
+ * @level part
  * @module
  */
 import { dim } from '../../math/numbers/color.js';

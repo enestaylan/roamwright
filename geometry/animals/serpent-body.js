@@ -2,6 +2,8 @@
  * A snake one length long, its snout at the origin and its body straight back along -z on its belly, for a shader to lay along its path
  * (rendering/bodies/crowd-motion.js `serpentMotion`), or laid along a path of its own that never moves. Rows of overlapping scales on its back,
  * one wide shield after another under it, a head of large plates with its jaw line, and a forked tongue.
+ *
+ * @level whole
  * @module
  */
 

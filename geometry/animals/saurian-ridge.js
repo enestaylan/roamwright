@@ -1,6 +1,8 @@
 /**
  * The blades along the back of a great beast (saurian-body.js, limbed-body.js): plates of horn that have grown out of its hide, each from a broad root of the
  * hide's own colour to a worn edge. No two are of a size or stand alike; some are broken short, and where the row is tall a lower one stands to either side.
+ *
+ * @level part
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';

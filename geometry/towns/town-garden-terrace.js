@@ -1,6 +1,8 @@
 /**
  * The parts of a raised or dead town garden: a bed's stone terrace behind its retaining wall and coping, and the podium
  * and stair that carry a pavilion up to the top terrace. Built into a house kit in the caller's frame. Worker-safe.
+ *
+ * @level place
  * @module
  */
 

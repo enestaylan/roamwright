@@ -1,6 +1,8 @@
 /**
  * A host's troops told what to do by a scene's timeline: march, fight, fall, rise, cheer, take a role, show, hide, or come out of a
  * gate one by one. The troops' records and their stepping are troop-director.js's; this only sets them going.
+ *
+ * @level place
  * @module
  */
 

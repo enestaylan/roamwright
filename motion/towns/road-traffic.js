@@ -1,5 +1,7 @@
 /**
  * People, carts and riders on a road, met and passed as if they had been on their way all day.
+ *
+ * @level place
  * @module
  */
 

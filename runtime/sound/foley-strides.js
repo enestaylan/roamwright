@@ -8,6 +8,8 @@
  * The world tells the ground's kind under a point (`surfaceAt`), and draws the bursts and prints (`burst`, `print`): the kinds
  * of burst asked for are `spray`, `mud`, `dust`, `ash` and `gold` (sparks), as `createParticleBursts` knows them. Nothing is
  * allocated in `update`.
+ *
+ * @level part
  * @module
  */
 

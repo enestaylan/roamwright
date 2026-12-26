@@ -1,6 +1,8 @@
 /**
  * Screen-space triangle density for the opt-in vertex probe. The arithmetic is kept apart from the material trials so its
  * projected-area definition can be tested without a renderer.
+ *
+ * @level page
  * @module
  */
 

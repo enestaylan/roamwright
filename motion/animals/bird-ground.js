@@ -1,6 +1,8 @@
 /**
  * What a bird does while it stands: it looks about in quick turns of the head with a stillness between them, draws its head down and rests, pecks two or three times, or draws its bill
  * through its feathers. Each bird has its own time and its own order of things.
+ *
+ * @level place
  * @module
  */
 

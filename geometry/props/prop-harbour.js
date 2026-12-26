@@ -1,6 +1,8 @@
 /**
  * The furniture of a quay: nets hung to dry on a rack, built into a house kit's builders round the kit frame's origin, the water to +z.
  * A quay's crane is a machine (geometry/machines/lifting-kinds.js). Worker-safe.
+ *
+ * @level place
  * @module
  */
 

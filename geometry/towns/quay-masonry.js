@@ -1,11 +1,13 @@
 /**
  * Dressed stone quay heads and low waterfront parapets. Builders use port-local x along the quay and +z out to sea.
  * Walkable stone surfaces use the port frame to place them in the world.
+ *
+ * @level place
  * @module
  */
 
 import { dim } from '../../math/numbers/color.js';
-import { HARBOUR_WATERFRONT, mooringRing } from './harbour-kit.js';
+import { HARBOUR_WATERFRONT, mooringRing } from './harbour-front.js';
 import { C, defaultUnitShapes, TRS } from '../builder/primitives.js';
 import { buildAshlarWall } from './ruins-masonry.js';
 import { sampleSurface } from '../shapes/sampled-surface.js';

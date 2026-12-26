@@ -5,6 +5,8 @@
  * them, else its ground position (`x`, `z`, `group.position.y`) and `height`, and the way it faces (`yaw`). A rope held in the
  * hand (`hold: 'hand'`) runs from each figure's right hand (`handR`) instead, where it has one. A fixed point (a
  * `THREE.Vector3` in the world) may be tied in among the people: a line made fast to a rail, or running down into the water.
+ *
+ * @level part
  * @module
  */
 import * as THREE from 'three';

@@ -3,6 +3,8 @@
  * beds with central water channel and fallow rows, stone-kerbed threshing floors with straw heaps
  * and threshing board, and circular cut-thorn livestock pens (near limbs and far silhouette).
  * Worker-safe (no DOM or WebGL).
+ *
+ * @level place
  * @module
  */
 import { dim } from '../../math/numbers/color.js';

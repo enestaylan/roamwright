@@ -2,6 +2,8 @@
  * A horse that does not move, written into a builder of plain geometry (a camp's, a battlefield's): the same horse a rider sits, posed
  * on its skeleton and cast. At a picket line it stands as horses stand: a hind leg rested, an ear turned, its head up or down at its
  * fodder; on a battlefield it lies on its side.
+ *
+ * @level whole
  * @module
  */
 

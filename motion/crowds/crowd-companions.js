@@ -6,6 +6,8 @@
  *
  * Nobody follows anybody: each of a group has a line of its own beside the way they share, and its clock, so that a record is
  * whole by itself in a worker, at any share of the crowd and at any hour.
+ *
+ * @level part
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';

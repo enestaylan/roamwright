@@ -1,6 +1,8 @@
 /**
  * Small lizards that bask on sunny walls and dash off a little way, all drawn at once. They are there by day and near the visitor
  * only, on the perches found by `geometry/animals/wall-lizard-perches.js`.
+ *
+ * @level place
  * @module
  */
 

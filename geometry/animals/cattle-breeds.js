@@ -14,6 +14,8 @@
  * - `hair`: where long hair grows and how long (geometry/animals/cattle-coat.js), in how many `locks`; `coats`: the coats it goes in, rows of
  *   geometry/animals/coat-breeds.js or the name of a kind's there (its own kind's); `coat`: the colour a herd's own tints are laid over (`body`), linear
  *   [r, g, b], and that of its bare `skin`.
+ *
+ * @level part
  * @module
  */
 import { numbersOf } from './animal-options.js';

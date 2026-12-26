@@ -3,6 +3,8 @@
  * above (antihelix), the bowl (concha) with the rim's root running into it, the two small flaps that guard the ear's hole, and
  * the lobe; behind, the shell that turns back to the head. Millimetres in the ear's plane: `e` back from where it joins the
  * head, `f` up from its middle. The same ear serves both sides.
+ *
+ * @level part
  * @module
  */
 import { bell, clamp, lerp, sstep } from '../../math/numbers/scalar.js';

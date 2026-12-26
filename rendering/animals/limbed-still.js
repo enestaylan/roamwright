@@ -1,5 +1,7 @@
 /**
  * A limbed beast held in one pose and drawn without its bones: bound, asleep, or dead where it fell. What moves by itself is motion/animals/limbed-pose.js's.
+ *
+ * @level whole
  * @module
  */
 import * as THREE from 'three';

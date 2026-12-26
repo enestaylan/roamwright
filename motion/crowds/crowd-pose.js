@@ -2,6 +2,8 @@
  * Instanced crowd poser: computes full 17-bone pose-texture rows for walking, running, idling,
  * trading, sitting, riding, combat, kneeling, hanging, bearer holds, and directional crowd
  * attention/agitation with zero per-frame allocations.
+ *
+ * @level place
  * @module
  */
 

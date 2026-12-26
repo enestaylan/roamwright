@@ -2,6 +2,8 @@
  * Procedural dark liquid / blood pools lying flat on a floor or soaked into the ground:
  * uneven organic rim, thin and brighter at the edge, deeper and darker at the heart, with
  * polygon offset so pools sit cleanly over floors and terrain without z-fighting.
+ *
+ * @level part
  * @module
  */
 import * as THREE from 'three';

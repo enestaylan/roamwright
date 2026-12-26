@@ -1,5 +1,7 @@
 /**
  * Paths that wander: a winding line from a start and a heading, for cracks, roots, rivulets and trails.
+ *
+ * @level matter
  * @module
  */
 

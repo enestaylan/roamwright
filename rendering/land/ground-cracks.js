@@ -3,6 +3,8 @@
  * `geometry/land/ground-cracks.js`; `createGroundCrackMaterial` draws each crack only as far as it has run (`front`, metres from the
  * point) and glows hot in its gash behind the front, cooling to dark (`heat`); `createGroundCracks` assembles a mesh with its two
  * uniform handles.
+ *
+ * @level part
  * @module
  */
 

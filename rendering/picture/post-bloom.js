@@ -1,6 +1,8 @@
 /**
  * The bloom pass of the post-processing chain: the bright parts of the scene blurred at falling sizes, which the final pass adds
  * back over the picture.
+ *
+ * @level part
  * @module
  */
 import * as THREE from 'three';

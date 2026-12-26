@@ -1,5 +1,7 @@
 /**
  * Where two weapons meet, and what the blow does to whoever takes it.
+ *
+ * @level part
  * @module
  */
 

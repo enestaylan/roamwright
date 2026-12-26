@@ -2,6 +2,8 @@
  * The flesh of a saurian under its hide, as parts of its body's field (creature-field.js): the muscles, cords and bare bones every great beast has
  * (limb-flesh.js, trunk-flesh.js), laid along a reptile's two pairs of limbs, and over them what a theropod's scars show it is moved by: the sheet from the
  * hip blade down the front of the thigh, the hamstrings, and the thick band from the root of the tail to the thigh bone that draws the leg back at every step.
+ *
+ * @level part
  * @module
  */
 import { lerp } from '../../math/numbers/scalar.js';

@@ -3,6 +3,8 @@
  * with sword leaves about a brown cob, rushes that are all round stems, sedge arching out of its stool, lilies lying on the
  * surface, and weed: living on the rocks between the tides, dead along the strand. A kind is a row of numbers
  * (`geometry/plants/marsh-kinds.js`). Drawn by `rendering/plants/plant-material.js`. Worker-safe.
+ *
+ * @level whole
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';

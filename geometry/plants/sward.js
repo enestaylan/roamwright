@@ -3,6 +3,8 @@
  * stands there. Grass is never even: it grows in tussocks a pace across and in stands some tens of paces across, rank where
  * water lies, short and strawy where the soil is thin, and it gives out in patches where it is dry or walked on.
  * Worker-safe, and nothing is allocated for a sample.
+ *
+ * @level place
  * @module
  */
 

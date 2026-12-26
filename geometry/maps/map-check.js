@@ -4,6 +4,8 @@
  * tells both, so that the data's keeper can mend it at the source.
  *
  * What counts as safe: nothing is moved by more than a few metres, and nothing is made up where the data says something else.
+ *
+ * @level place
  * @module
  */
 

@@ -3,6 +3,8 @@
  * metres along and up it each corner lies, how worn it is and how much of the sky it sees, and the materials that draw them
  * (`rendering/towns/city-material.js`, `rendering/towns/city-glass.js`) work out bricks, joints, dirt, rooms and reflections from that. So one
  * draw holds brick, stone, concrete, render, metal and asphalt together. Worker-safe.
+ *
+ * @level matter
  * @module
  */
 

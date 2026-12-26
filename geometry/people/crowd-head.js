@@ -2,6 +2,8 @@
  * The near head of one of a crowd (rendering/people/crowd-heads.js draws it): what figure-body.js builds for a known person's head, without
  * the body under it, and with as many of the hair's locks as are ever drawn at the distance people of a crowd are met at. Plain
  * arrays, so that a worker can make it.
+ *
+ * @level part
  * @module
  */
 

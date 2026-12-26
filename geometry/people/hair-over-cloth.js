@@ -2,6 +2,8 @@
  * Long hair over what their wearer has on: a near head is made without a body (crowd-head.js), so its hair would hang
  * through a collar, a roll neck or a scarf. Here every point of it that is within the clothes, or as good as on them, goes out to lie on
  * the outermost of them.
+ *
+ * @level part
  * @module
  */
 import { sstep } from '../../math/numbers/scalar.js';

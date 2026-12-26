@@ -3,6 +3,8 @@
  * Builds a margin-padded culling frustum from a perspective camera (respecting zoom) so turning or
  * panning brings cells in ahead of the viewport edge, and tracks camera pose so held shots only
  * refresh frustum visibility when the camera actually moves or turns past its margin.
+ *
+ * @level matter
  * @module
  */
 import * as THREE from 'three';

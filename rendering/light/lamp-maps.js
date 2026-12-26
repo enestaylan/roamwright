@@ -2,6 +2,8 @@
  * Many towns' lamp maps, of which the surfaces read one: that of the town nearest the viewer, within a span of it and in the land the
  * viewer is in. Towns lie kilometres apart, so the map changes hands far from both. Each town's points of light in the distance are
  * shown by night while the viewer is near enough to see them.
+ *
+ * @level place
  * @module
  */
 

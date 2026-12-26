@@ -1,5 +1,7 @@
 /**
  * A dry palm frond lying on the ground, for a builder. Worker-safe.
+ *
+ * @level part
  * @module
  */
 

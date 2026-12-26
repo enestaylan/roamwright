@@ -1,5 +1,7 @@
 /**
  * Thin sheets with two faces: a sail, a wing, a tent's cloth.
+ *
+ * @level matter
  * @module
  */
 import { crossInto, unitInPlace } from '../../math/numbers/vectors.js';

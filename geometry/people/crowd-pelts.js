@@ -1,6 +1,8 @@
 /**
  * The pelts a crowd's people wear who have no clothes cut for them, as pieces of gear (crowd-dress.js): a hide shaped to the body and its
  * hair in locks, in the wearer's own second colour. Metres, of a grown figure.
+ *
+ * @level part
  * @module
  */
 

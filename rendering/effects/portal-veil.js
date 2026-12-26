@@ -4,6 +4,8 @@
  * water held back in the opening by a power: a river or a sea stopped where it stands, deep and dark at its foot, lit from a
  * surface above by threads of light that drift across it, silt hanging in it, and a skin that runs slowly down its face.
  * One draw, no texture.
+ *
+ * @level part
  * @module
  */
 

@@ -2,6 +2,8 @@
  * A vessel's standing rigging: the shrouds that hold her masts, set up with deadeyes on a channel at the rail, with ratlines where
  * sailors climb, the topmast's own over the top, and the fife rail at a mast's foot with what is made fast there. Used by the rig
  * (ship-rig.js, ship-lateen.js). Bow to -z, metres.
+ *
+ * @level part
  * @module
  */
 import { dim } from '../../math/numbers/color.js';

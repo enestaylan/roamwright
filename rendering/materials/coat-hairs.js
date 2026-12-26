@@ -6,6 +6,8 @@
  * ones, as an eye sees a short coat from a few steps off, and never as bare skin; only far off do they fade, and leave the coat's own
  * colour as it was. A tuft that stands off the skin is one sheet, cut here into its hairs. A fleece is of soft round tufts, each a bundle of
  * small curls, with shade in the hollows between them. At the body's outline every coat ends in the tips of its hairs, as deep as they are long.
+ *
+ * @level matter
  * @module
  */
 import { COAT_CODE, COAT_FAR, COAT_TAG, TUFT_TAG, WOOL_TAG } from '../../geometry/animals/coat-tags.js';

@@ -1,5 +1,7 @@
 /**
  * Shape a square terrain heightfield with seeded hydraulic erosion while protecting selected vertices.
+ *
+ * @level matter
  * @module
  */
 

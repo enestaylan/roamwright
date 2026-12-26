@@ -2,6 +2,8 @@
  * The leaf atlas of the plant kit's leaf cards (geometry/plants/leaf-cards.js): tiles of leaves drawn in code, each texel two bytes, the
  * leaf's tone and its coverage, with mipmaps that keep each tile's share of covered texels. Worker-safe: plain arithmetic, no DOM or
  * WebGL.
+ *
+ * @level matter
  * @module
  */
 

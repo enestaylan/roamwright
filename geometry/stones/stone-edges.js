@@ -1,6 +1,8 @@
 /**
  * How a stone comes by its corners: it has parted along a joint and lost what lay on one side of it, and pieces have been struck off
  * its edges, most of them small and a few large, more where an edge is long and sharp. Pure arithmetic, worker-safe.
+ *
+ * @level matter
  * @module
  */
 

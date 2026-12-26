@@ -2,6 +2,8 @@
  * Stairs inside a room: a straight flight of treads and risers with the balustrade of its open side (stringer, balusters,
  * handrail and newel posts), and a stair that winds round a newel up a shaft, its steps wedges of stone from the newel to the
  * walls. Each builds into a room started with `startRoom`, in its frame.
+ *
+ * @level part
  * @module
  */
 

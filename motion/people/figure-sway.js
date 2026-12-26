@@ -3,6 +3,8 @@
  * the nape, and what is worn at the belt (a scabbard, a sheath at each hip, a satchel), on the belt's. Each is a weight on a
  * spring: it lags when its owner sets off, swings past when they stop, is thrown out by a turn, ripples in a gust, keeps time
  * with the stride, and settles. Angles are radians; a swing back is more.
+ *
+ * @level part
  * @module
  */
 import { clamp } from '../../math/numbers/scalar.js';

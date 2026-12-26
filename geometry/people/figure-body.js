@@ -359,7 +359,7 @@ function buildBody(kit, look, seed, lod) {
  *   look's `item` names is one of the engine's tools (props/tool-kinds.js) or one this world has told of, what its `wears` names a garment
  *   (garment-kinds.js), and its `garb` a kind of clothes (clothes-of.js). Default the page's list.
  * @param {function(object): void} [kit.worn] - Builds what a look wears of the world's own before the arms, from the figure
- *   being built (`fig.body`, `fig.L`, `fig.lod`; figure-gear.js's part and builder/aimed-frame.js's aimedFrame help).
+ *   being built (`fig.body`, `fig.L`, `fig.lod`; gear-part.js's part and builder/aimed-frame.js's aimedFrame help).
  * @param {function(object, object): void} [kit.finish] - A last touch to the built arrays (GB.parts) of a look, before its
  *   skin is shared between its bones: colours along a grain, say.
  * @param {function(object, object): void} [kit.bareSkull] - Builds what a skull look (`skull`) with no hair wears on its head,

@@ -4,6 +4,8 @@
  * by the folds of the cloth to a neck tied off with a cord, and the gathered mouth flaring above the tie. Open, it ends in a rolled rim
  * with the grain standing in it. Lying, it is the same turned
  * on its side and pressed flatter by what lies on it. Worker-safe.
+ *
+ * @level part
  * @module
  */
 

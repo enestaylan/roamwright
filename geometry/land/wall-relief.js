@@ -4,6 +4,8 @@
  * to its foot, ledges wander across it, and its rim is worn round. All of it is read along the rim, so that a buttress stands from
  * the foot to the top and the wall never folds over itself. A narrower wall stands on two or three points: it is given a mesh of
  * its own (`geometry/land/cliff-faces.js`). Plain arithmetic over seeded noise, the same on a page and in a worker.
+ *
+ * @level part
  * @module
  */
 

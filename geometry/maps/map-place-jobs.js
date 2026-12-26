@@ -12,6 +12,8 @@
  * ```
  *
  * Nothing here or below it imports Three.js, so the worker of a page without a bundler loads it by its path.
+ *
+ * @level place
  * @module
  */
 

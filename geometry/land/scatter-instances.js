@@ -1,6 +1,8 @@
 /**
  * Worker-safe instance placement planner: samples `(x, z)` points over a ground sampler and fills compact column-major
  * 4×4 transform buffers per variant bucket with zero Three.js dependency or per-instance object allocation.
+ *
+ * @level matter
  * @module
  */
 

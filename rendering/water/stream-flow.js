@@ -1,5 +1,7 @@
 /**
  * Running water: ripples that travel downstream, and the white water of a steep reach.
+ *
+ * @level matter
  * @module
  */
 

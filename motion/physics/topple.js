@@ -2,6 +2,8 @@
  * A standing thing that goes over about its foot by its own weight: a gate off its hinges, a statue, a tower, a scaffold. It hardly moves
  * at first, gathers speed as it leans, and strikes at the speed its height gives it: nobody says how long that takes.
  * No Three.js; metres, seconds and radians.
+ *
+ * @level matter
  * @module
  */
 import { lerp } from '../../math/numbers/scalar.js';

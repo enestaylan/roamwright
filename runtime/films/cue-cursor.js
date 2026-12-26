@@ -1,5 +1,7 @@
 /**
  * Plays a list of timed cues forward, each once: what a scene, a tour or a day's timetable does at its moments.
+ *
+ * @level matter
  * @module
  */
 

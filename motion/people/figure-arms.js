@@ -3,6 +3,8 @@
  * them in turn; then they swing against the stride, bend at the elbow, turn at the wrist, draw and sheathe a blade, keep an
  * upright thing upright, and drop what they held when their owner dies. Each step reads and writes the frame's work record
  * (figure-pose.js). Angles are radians, lengths figure units unless named metres.
+ *
+ * @level part
  * @module
  */
 import { Quaternion, Vector3 } from 'three';

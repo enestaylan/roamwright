@@ -1,6 +1,8 @@
 /**
  * What the head of a beast of cattle has beside its skin: the eyes in the sockets its skull leaves for them, their pupils the level bar of a
  * grazing beast, the ears held out below the horns, and the horns themselves.
+ *
+ * @level part
  * @module
  */
 

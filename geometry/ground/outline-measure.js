@@ -1,6 +1,8 @@
 /**
  * Trace the lines a field crosses zero along, and measure how natural they are: the longest straight run, the sharpest corner,
  * and whether a line crosses itself. Checks of coasts, lakes and field edges use it; nothing drawn does.
+ *
+ * @level matter
  * @module
  */
 

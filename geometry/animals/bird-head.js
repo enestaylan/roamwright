@@ -1,5 +1,7 @@
 /**
  * What a bird's head bears: the bill in its two jaws, the nostril, the eye in its ring of skin, and a hen's comb and wattles.
+ *
+ * @level part
  * @module
  */
 

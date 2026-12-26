@@ -3,6 +3,8 @@
  * against the body in many small steps, so that it hangs from the shoulders, gathers over a belt, stacks on a cuff and falls in
  * folds of its own where there is more of it than room. It is run once, when a person is made: what is drawn is where it came to
  * rest. The same cloth on the same body comes to rest in the same place.
+ *
+ * @level matter
  * @module
  */
 const FALL = 0.00016, // metres a step's weight moves it: how it folds hangs on how long its threads are, not on how fast it falls

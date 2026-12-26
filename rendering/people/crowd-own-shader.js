@@ -1,6 +1,8 @@
 /**
  * The part of a crowd's vertex shaders that makes each one their own: the one resting body of a look, bent by the person's last texel
  * (geometry/people/crowd-own.js) into their face and girth, without what others of the look wear, and in their second colour.
+ *
+ * @level place
  * @module
  */
 

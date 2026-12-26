@@ -2,6 +2,8 @@
  * Exterior approaches for walled city gates: raised cobbled road causeways with kerbs, soil embankments, walkable decks,
  * and roadside lean-to shelters; and fanned cobbled gate aprons with kerbstones, approach verge lamps, horse troughs,
  * waiting-traffic props, and outskirt shacks. Worker-safe.
+ *
+ * @level part
  * @module
  */
 

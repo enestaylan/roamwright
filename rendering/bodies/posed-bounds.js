@@ -5,6 +5,8 @@
  * behind it. Here each bone's reach (how far from it the vertices it moves lie, as bound) is measured once; each frame the sphere is
  * fitted round every bone where it stands now, padded by its reach. A skinned vertex is a weighted mean of where its bones would put
  * it, and each of those lies within its bone's reach of the bone, so the sphere holds every vertex of the pose.
+ *
+ * @level part
  * @module
  */
 

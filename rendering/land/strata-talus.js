@@ -1,5 +1,7 @@
 /**
  * The broken stone at the foot of a cliff, copied from a few shapes.
+ *
+ * @level place
  * @module
  */
 

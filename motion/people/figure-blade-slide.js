@@ -8,6 +8,8 @@
  * weapon lies put away (geometry/people/figure-gear.js, the body's `sheaths`); the arm reaches (arm-reach.js), and the blade is
  * turned and moved on the bone of what the hand holds, about the middle of its grip. All of it follows the act's own clock; a
  * blade put away or taken out without such an act is there at once (figure-arms.js).
+ *
+ * @level part
  * @module
  */
 import * as THREE from 'three';

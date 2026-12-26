@@ -2,6 +2,8 @@
  * The shell of a room: floors of boards or tiles, walls with their openings cut in them, wainscots and posts against them,
  * and ceilings of beams or plaster. Each builds into a room started with `startRoom` (room-frame.js), in its frame, and notes
  * what bars the way and what blocks the room's baked light.
+ *
+ * @level part
  * @module
  */
 

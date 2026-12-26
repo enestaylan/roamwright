@@ -1,5 +1,7 @@
 /**
  * A horse's coat (animal-horse-body.js builds the horse): its colours from the body's colour, and the skin's colour at each point.
+ *
+ * @level part
  * @module
  */
 

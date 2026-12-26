@@ -3,6 +3,8 @@
  * round a clearing) or paces between two points: the record a crowd kit takes (`crowd-figure.js`), its ground looked up once
  * where it stands. Its gait's phase and its size are drawn from the stream in that order, after whatever the caller drew for
  * its facing.
+ *
+ * @level part
  * @module
  */
 

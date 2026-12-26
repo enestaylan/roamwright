@@ -1,6 +1,8 @@
 /**
  * A canine's coat (canine-body.js builds the animal): its colours from its look and its breed, the colour of its skin at each point, which way
  * the hair lies there and how long it grows.
+ *
+ * @level part
  * @module
  */
 

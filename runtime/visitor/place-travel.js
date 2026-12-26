@@ -4,7 +4,10 @@
  * end at the same spot.
  *
  * ```js
- * const { travelTo } = createPlaceTravel({ page, spaces, isBuilt, current, ensure, pageOf, pathOf, land, view, journey, stand, enter, show });
+ * const { travelTo } = createPlaceTravel({
+ *   ...{ page, spaces, isBuilt, current, ensure, pageOf, pathOf, land, view, journey, stand, enter, show },
+ *   ...{ first: 'world', beside: 2, isInside: place => place.space !== undefined },
+ * });
  * travelTo({ id: 'mill', name: 'The mill', x: 40, z: 12 });
  * ```
  *

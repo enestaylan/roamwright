@@ -1,6 +1,15 @@
 /**
  * The vessels moored by a world's builders, waiting to be raised as one fleet (rendering/ships/moored-fleet.js). It needs no page, so
  * a worker's pass can note its berths and the page moor them after: a ship goes from one to the other by the name of her kind.
+ *
+ * ```js
+ * const { moor, moored } = createMoorings();
+ * moor(SHIP_PRESETS.cog, 4, 0, -2, 0, 14, mulberry32(5)); // fourteen metres long, her bow to +z
+ * moored; // for `createMooredFleet`, which raises them all
+ * ```
+ *
+ * @level place
+ * @need ships at their berths, told by a world's builders one by one
  * @module
  */
 import { shipKinds, shipNumbers } from '../../geometry/ships/ship-kinds.js';

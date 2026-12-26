@@ -1,6 +1,8 @@
 /**
  * What a clawed beast (geometry/animals/beast-kin.js) has beside its skin: the eyes in the sockets its skull leaves for them, the ears, the teeth within the
  * lips, the claws and the whiskers, from the table of its head (geometry/animals/beast-skull.js).
+ *
+ * @level part
  * @module
  */
 import { uniformSpline } from '../../math/plane/curve.js';

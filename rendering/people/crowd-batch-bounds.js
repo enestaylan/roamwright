@@ -1,5 +1,7 @@
 /**
  * A crowd batch's step: emptied, then its bounds grown round each member put into it.
+ *
+ * @level place
  * @module
  */
 /** Empties a crowd batch for a new step: no instances, no shadows, and bounds that hold nothing. */

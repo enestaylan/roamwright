@@ -5,6 +5,8 @@
  * faced in brick (its `facing`, `fort-wall-face.js`), masoned walled courts with stepped plinths, masonry lifts, putlog holes, counterforts and arched gateways, and arched quay
  * gates; a plan's `towerFires` sets a watch fire on every curtain tower's top (`K.doors`; not on `wallWalk` great walls).
  * Builds on `land-town-ground.js`'s `gateFrame`, `fort-parts.js` and a house kit's arch primitives. Worker-safe.
+ *
+ * @level place
  * @module
  */
 
@@ -12,7 +14,7 @@ import * as THREE from 'three';
 import { dim } from '../../math/numbers/color.js';
 import { GB } from '../builder/builder.js';
 import { createHouseKit } from './house-kit.js';
-import { gateFrame } from './land-town-ground.js';
+import { gateFrame } from './town-frame.js';
 import { C as defaultColor, createUnitShapes, TRS as defaultTransform } from '../builder/primitives.js';
 import { addRoundTower, CITY_WALL } from './fort-parts.js';
 import { enclosureSide } from './fort-enclosure.js';

@@ -1,5 +1,7 @@
 /**
  * Where the skin of a sculpted beast is, and which bone of its trunk it follows there: what is set on a body (blades, scars, plates) asks this.
+ *
+ * @level part
  * @module
  */
 import { SAURIAN as S } from './saurian-landmarks.js';

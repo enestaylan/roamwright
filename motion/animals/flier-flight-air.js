@@ -2,6 +2,8 @@
  * Ambient air life across a land: grid-anchored day and night insect/hunter swarms near the viewer, site-bound flocks (harbour
  * gulls, coastal birds) gated by distance, and a daytime soaring kettle that drifts slowly toward the viewer.
  * Worker-safe arithmetic only (no Three.js dependency) and zero per-frame allocations.
+ *
+ * @level place
  * @module
  */
 

@@ -1,6 +1,8 @@
 /**
  * What people of today wear on their heads: a cap with a peak, a flat cap, a knitted cap, a rider's helmet, glasses, headphones. Each is laid
  * over a head of the usual measure with room for the hair under it, and says which hair it presses down ({@link pressedBy}).
+ *
+ * @level part
  * @module
  */
 import { dim } from '../../math/numbers/color.js';

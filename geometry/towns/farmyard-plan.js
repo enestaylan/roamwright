@@ -2,6 +2,8 @@
  * A farmyard, as plain numbers: a farmhouse and a barn across one corner of a yard walled round in lengths of drystone, with a gap for
  * its track, and its cart, woodpile, haystacks and stone pile. A world draws the buildings in its own style, lays the walls with its
  * field walls and sets its own props down where the plan puts them.
+ *
+ * @level place
  * @module
  */
 

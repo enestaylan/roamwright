@@ -2,6 +2,8 @@
  * The wall of a river or a dock through a town of today: great blocks down into the water, a string-course and a coping over them, an iron
  * railing, and what keepers and boats need along it: stairs down to a landing, ladders in their recesses, mooring rings, fenders and
  * the mouths of drains. Worker-safe.
+ *
+ * @level place
  * @module
  */
 

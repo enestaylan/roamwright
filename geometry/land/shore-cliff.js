@@ -4,6 +4,8 @@
  * below the high-tide line. It stands over the steep slope a land's ground makes at a cliff (a terrain's cells are too coarse
  * for a sheer face), reading the land's height just inland of each column for its top, and ending where the land falls low.
  * Worker-safe; deterministic for a seed.
+ *
+ * @level part
  * @module
  */
 

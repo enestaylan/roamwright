@@ -2,6 +2,8 @@
  * A beast of the four-legged skeleton (a rat, a cat, a bear, an ape) as one plain geometry in the pose it is asked for, to be drawn
  * many times over or laid into a builder; and its head alone, cut from the same body. In steps (runtime/frames/in-steps.js), since the body
  * is sculpted.
+ *
+ * @level whole
  * @module
  */
 

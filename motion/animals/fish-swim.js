@@ -2,6 +2,8 @@
  * How a fish swims: a wave that runs back along its body faster than it goes forward, small at the head and widest at the tail. A tail
  * sweeps 15 to 20 parts in a hundred of the length from side to side whatever the speed, and speed comes by how often it beats: three
  * tenths of the way it goes in a beat (a Strouhal number of 0.3), and twice that for one that swims like an eel.
+ *
+ * @level part
  * @module
  */
 

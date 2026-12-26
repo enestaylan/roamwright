@@ -2,6 +2,8 @@
  * What the surface of human skin is like close to, as two images made by code: a tile of its fine grain (pores, and the net of
  * creases between them), and a chart of the lines a face is given by its use and its years, laid out in the face's own
  * coordinates (geometry/people/person-head.js). Plain bytes, so that a worker can make them.
+ *
+ * @level matter
  * @module
  */
 import { clamp, sstep, toByte } from '../numbers/scalar.js';

@@ -6,6 +6,8 @@
  * They are methods of a soundscape made by `createSoundscape` (`this` is the soundscape) and do nothing while it cannot sound
  * (`ready()`), so a muted page or a browser that never lets sound start makes no node at all. A world composes its own motifs
  * from them (two tones a fifth apart, a ring of chimes) and passes them to `createSoundscape` as `voices`.
+ *
+ * @level matter
  * @module
  */
 

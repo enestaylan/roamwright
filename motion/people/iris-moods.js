@@ -1,6 +1,8 @@
 /**
  * Eyes whose colour goes with their owner's mood: a colour for each mood that has one, eased from one to the next. The face's pose
  * (figure-head.js) turns it and the flesh's material takes it in the place of the iris's own (rendering/materials/person-skin.js, `uIris`).
+ *
+ * @level part
  * @module
  */
 import { SRGB2LIN } from '../../math/numbers/color.js';

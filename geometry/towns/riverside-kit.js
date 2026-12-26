@@ -5,6 +5,8 @@
  * road along the platforms with its tether rail, banks of bared mud and clumps of reeds. A plan of where each stands comes in
  * (`RiversidePlan`), a town's kit is filled: what reads from afar in its `stone`, near detail in its `wood`, the decks one
  * walks on in its walk floors. Worker-safe (no DOM or WebGL).
+ *
+ * @level place
  * @module
  */
 

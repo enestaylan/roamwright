@@ -3,6 +3,8 @@
  * lobes and bays, frays into tongues, islets and glades, and thins out before it is gone. {@link createRaggedCover} says how much of a place its zones cover, for the
  * ground's colours; {@link createThinning} says which plants stand there, by the same cover: whole inside, then clumps, then single
  * ones. Pure arithmetic over a value noise the world passes in: worker-safe, deterministic for a seed.
+ *
+ * @level matter
  * @module
  */
 

@@ -10,6 +10,8 @@
  * - `['burst', kind, at, _, size]`: `spray` splashes, a large `dust` thuds, any other kind is told to `onBurst`.
  *
  * Points (`from`, `to`, `at`) are found by the world's `pointOf`: a walker's name, or a place in the scene.
+ *
+ * @level world
  * @module
  */
 

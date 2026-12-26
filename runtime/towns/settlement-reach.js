@@ -1,6 +1,8 @@
 /**
  * Which kinds of a house kit a settlement's block is built in, kept in, or let go of, by how far it is from the viewer: the choices of
  * a quarter's stream (`createQuarterStream`), apart from what draws them. Worker-safe: no Three.js and no page.
+ *
+ * @level place
  * @module
  */
 

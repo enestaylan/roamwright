@@ -1,6 +1,8 @@
 /**
  * What is cut into the skin of a car: its panes, lamps, grilles and wheel arches, and the gaps between its panels, each an outline of a
  * few numbers of its kind (`vehicle-kinds.js`). Places are metres from the middle, over the road and behind the front. Worker-safe.
+ *
+ * @level part
  * @module
  */
 

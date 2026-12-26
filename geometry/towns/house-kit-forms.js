@@ -1,6 +1,8 @@
 /**
  * The forms of a house kit's buildings: the gabled house, the hipped and corniced bodies, the flat-roofed house, the round and square
  * towers, the low round house, the domed building and the ruin. Worker-safe.
+ *
+ * @level whole
  * @module
  */
 

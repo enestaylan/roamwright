@@ -1,6 +1,8 @@
 /**
  * A picture painted as outlined shapes: ellipses, limbs and polygons, each a flat colour with a dark line round it and smoothed
  * edges, laid one over another as a tile painter or a sign painter works. Worker-safe: numbers in, bytes out.
+ *
+ * @level matter
  * @module
  */
 import { clamp } from '../numbers/scalar.js';

@@ -4,6 +4,24 @@
  * lies to her nets a while; a rowed boat surges at each stroke. She rides the waves the water draws under her (water-ride.js),
  * and under way heels to the wind;
  * near she is shown in full, far as a light hull, and beyond that not at all.
+ *
+ * ```js
+ * const random = mulberry32(5),
+ *   course = openWaterCourse(random, { cx: 0, cz: 80, rx: 60, rz: 30, afloat: (x, z) => z > 20, middle: [0, 80] });
+ * const sailing = createBoatSailing({
+ *   isOut: () => true, // the hours each is out
+ *   wayOut: () => null, // her passage from her berth, and home again
+ *   wayHome: () => null,
+ *   wind: { x: 0.75, z: -0.65, speed: 6 },
+ *   waterLevel: () => 0,
+ *   hoursPerSecond: 0,
+ * });
+ * sailing.keeping(null, course, 2.5, random); // what a boat keeps beside her own, for `add`
+ * sailing.update(1 / 60, seconds, camera.position.x, camera.position.z, 1); // each frame
+ * ```
+ *
+ * @level place
+ * @need boats that put out from their berths, sail a lake or a bay, and come home
  * @module
  */
 import { along, course, nearestOn } from '../../math/plane/ways.js';

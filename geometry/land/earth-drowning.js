@@ -1,10 +1,12 @@
 /**
  * A raised water taking the earth forms of earth-forms.js (ramps, banks, ridges) as its level rises and falls.
+ *
+ * @level part
  * @module
  */
 
 import { clamp, eased, lerp } from '../../math/numbers/scalar.js';
-import { EARTH_FORM } from './earth-forms.js';
+import { EARTH_FORM } from './earth-rows.js';
 
 const HOLD = 3, // the power the held-up floor falls away with from the shore: a skin held up far from the water reads as a pale patch on the sand
   DROWN = EARTH_FORM.drown,
@@ -27,7 +29,7 @@ const HOLD = 3, // the power the held-up floor falls away with from the shore: a
  * - a corner laid at or under the ground goes on down to `deep` under it as the water comes to the shore.
  * Lay the rows again after `at` ({@link geometry/land/earth-forms!layEarthRows | layEarthRows}, or {@link geometry/land/earth-forms!layPosedRows | layPosedRows}, which collapses a quad a water took whole). Rows
  * laid about `dive` apart or closer (a ramp's `along` and `across`) let the dive follow the contour closely.
- * @param {number[][][]} rows - Rows of `[x, y, z]` points, as {@link geometry/land/earth-forms!rampRows | rampRows}, {@link geometry/land/earth-forms!bankRows | bankRows} and {@link geometry/land/earth-forms!ridgeRows | ridgeRows} lay them.
+ * @param {number[][][]} rows - Rows of `[x, y, z]` points, as {@link geometry/land/earth-rows!rampRows | rampRows}, {@link geometry/land/earth-rows!bankRows | bankRows} and {@link geometry/land/earth-rows!ridgeRows | ridgeRows} lay them.
  * @param {{ ground: (x: number, z: number) => number, reach?: number, shore?: number, clear?: number, deep?: number, cut?: number, dive?: number, skin?: number }} water -
  *   The land's ground; any of `EARTH_FORM.drown` in place of its default.
  * @returns {{ at(level: number): number[][][], changed: boolean }} `at` drowns the rows to the water's level and returns them;

@@ -1,6 +1,8 @@
 /**
  * The awnings over the shops of a town of today: canvas over ribs and a front bar, sagging a little between them, its front edge
  * hanging in scallops, on folding arms, let down more or less far. Worker-safe.
+ *
+ * @level part
  * @module
  */
 

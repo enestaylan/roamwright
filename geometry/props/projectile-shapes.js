@@ -2,6 +2,8 @@
  * Procedural ballistic projectile meshes: broadhead arrows, steel-bodied crossbow quarrels,
  * and double-edged throwing knives. Local origin sits right behind the striking point with `+z`
  * pointing forward into the target and `-z` extending back along the shaft or grip.
+ *
+ * @level whole
  * @module
  */
 

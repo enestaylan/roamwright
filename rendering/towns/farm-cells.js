@@ -1,5 +1,7 @@
 /**
  * Puts a planned farm into the world: its walls stone by stone, and what the season has left lying in its fields.
+ *
+ * @level place
  * @module
  */
 

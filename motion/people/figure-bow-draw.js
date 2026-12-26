@@ -4,6 +4,8 @@
  * the fingers of the string hand as that hand comes back to the jaw, and the arrow lies from the string to the bow hand. The
  * act `loose` (figure-acts.js) lets it go: the arrow is gone, and the string flies back and hums for a moment. Lengths are
  * figure units in the frame of the bow hand's grip (geometry/people/figure-bow.js).
+ *
+ * @level part
  * @module
  */
 import * as THREE from 'three';

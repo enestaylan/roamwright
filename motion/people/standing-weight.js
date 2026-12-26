@@ -7,6 +7,8 @@
  *
  * It is worked out from the clock and the person alone, so nothing is kept between frames, one person stands the same way at
  * every visit, and no two shift together.
+ *
+ * @level part
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';

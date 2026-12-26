@@ -3,6 +3,8 @@
  * front in soft brush dabs and strokes on old ochre plaster, with glowing eyes and low hulking
  * beasts among the boles, then aged with fading, hairline cracks, ceiling soot and flaking plaster
  * (alpha 0 where the paint has fallen away). Tiles seamlessly left to right. Worker-safe.
+ *
+ * @level matter
  * @module
  */
 import { createNoise } from '../numbers/noise.js';

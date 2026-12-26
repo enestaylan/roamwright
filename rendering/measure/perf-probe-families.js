@@ -1,6 +1,8 @@
 /**
  * The per-family cost probe (`?probe=families`): a scene's visible meshes sorted into families, and each family, the far crowd
  * batches, the heaviest other groups, the shadow casters, the per-frame uploads and the shadow maps' redraw priced by turns. Request `only=shadow bounds` for rigid caster culling alone.
+ *
+ * @level page
  * @module
  */
 

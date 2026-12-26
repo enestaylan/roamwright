@@ -3,6 +3,8 @@
  * deck by an arched taffrail; and, where her spec asks for them, the windows of the cabin aft, and a gallery under them that turns the
  * corner into a badge on each quarter, with carved panels over them. What it stands on, a counter that leans out over the sternpost, is in her lines
  * (ship-lines.js `overhang`). Bow to -z, the waterline at y 0, metres.
+ *
+ * @level part
  * @module
  */
 import { dim } from '../../math/numbers/color.js';

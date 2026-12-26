@@ -1,6 +1,8 @@
 /**
  * What a figure's head carries besides its skin (figure-head.js sculpts the skull and face): the balls of the eyes, brows and lashes,
  * ears, teeth, and the neck it turns on.
+ *
+ * @level part
  * @module
  */
 import { buildEar } from './ear.js';

@@ -2,6 +2,8 @@
  * A canine's build as the parts of a field (creature-field.js): a deep narrow chest, the belly drawn up behind it, the loin and the croup, the neck
  * and its ruff, the brush of the tail, all under the depth of the coat, in withers heights, paws at y = 0 and nose to +z. The limbs are in
  * canine-limbs.js and the head in canine-skull.js.
+ *
+ * @level part
  * @module
  */
 

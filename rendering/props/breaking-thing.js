@@ -5,6 +5,8 @@
  *
  * The meshes given are cut across once, the first time it goes; until then nothing is made. The frame's step allocates nothing but when
  * a piece breaks up.
+ *
+ * @level whole
  * @module
  */
 import * as THREE from 'three';

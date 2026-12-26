@@ -2,6 +2,8 @@
  * Buried-town mound (tell) ruins builder: weathered mud-brick wall stumps arranged on an eroded
  * street-and-room grid with domed broken-end caps and fallen brick clods, plus curved potsherds
  * and crumbled brick fragments strewn over the top and flanks. Pure geometry assembly, worker-safe.
+ *
+ * @level place
  * @module
  */
 

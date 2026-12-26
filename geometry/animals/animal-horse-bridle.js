@@ -3,6 +3,8 @@
  * the other cheek to the other ring; a browband across the forehead in front of the ears; a noseband round the face below the
  * cheekbones; and the bit's two rings at the corners of the mouth, where the reins are buckled. Places are in the head's own lengths,
  * along it and out from it.
+ *
+ * @level part
  * @module
  */
 

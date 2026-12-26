@@ -1,6 +1,8 @@
 /**
  * An actor's fight state (`actor.fx_`): the record every melee module writes a blow, a flinch or a fall into and the figure's
  * pose solvers read. A leaf every melee module reads, so an exchange and the coordinator that runs it do not import each other.
+ *
+ * @level part
  * @module
  */
 

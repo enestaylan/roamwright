@@ -21,7 +21,7 @@ import { inFrame } from '../builder/assemble.js';
 import { GeometryBuilder } from '../builder/builder.js';
 import { placedPart } from '../builder/placed-part.js';
 import { builderOf } from '../props/craft.js';
-import { buildTool } from '../props/tool-kinds.js';
+import { buildTool } from '../props/build-tool.js';
 
 const measured = new Map(); // of each tool by its name and what it is told: how far it reaches behind its grip, and under it when it lies
 // How far a tool reaches from the middle of its grip: `[behind, under]`, metres.

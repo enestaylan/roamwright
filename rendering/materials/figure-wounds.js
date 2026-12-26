@@ -4,6 +4,8 @@
  * size, kept on the actor as `wounds`: a flat array of `WOUNDS` points (`x, y, z, size`; a size of 0 is an empty place) that
  * the figure's draw hands to its material's `uActorWounds` beside its wear (figure-skeleton.js, garment-material.js).
  * Also the figure material's side of it: the uniforms, the held-item varying and the clearing of a still cast's.
+ *
+ * @level part
  * @module
  */
 

@@ -2,6 +2,8 @@
  * Pure placing of the billows of a cloud bank: a heavy mass of cloud that stands over one place (an island's cap cloud, the
  * bank over a peak or a haunted shore), its underside near level and its body heaped highest over its middle. Worker-safe
  * and free of Three.js.
+ *
+ * @level part
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';

@@ -4,6 +4,8 @@
  * Its limbs come away from its sides into the half-bent rest a body falls into when no muscle holds it, and each trails by its
  * own inertia: pushed on, turned or stopped, the trunk goes first and the arms, legs, head, hair and cloth come after and swing
  * past. Hands can hold on: to a rail, a ledge, another's foot. Units are metres, seconds and radians.
+ *
+ * @level part
  * @module
  */
 import * as THREE from 'three';

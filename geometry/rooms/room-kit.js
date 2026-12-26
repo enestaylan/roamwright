@@ -4,6 +4,8 @@
  * is started with `startRoom`, laid out with the kit's builders in its own frame, and finished with `finishRoom`
  * (rendering/rooms/room-space.js), which meshes it with its light baked in. The kit holds no world: a world makes one with its unit
  * shapes, its seeded hash and a hook for the light sites its flames and hearths make.
+ *
+ * @level place
  * @module
  */
 

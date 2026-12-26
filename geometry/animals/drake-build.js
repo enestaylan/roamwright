@@ -1,6 +1,8 @@
 /**
  * A great winged reptile to begin from: four legs under a deep keeled chest, a long neck and a longer tail, and beside its forelegs a pair of wings of skin
  * as a bat's are. A world's own are rows of the same numbers, or this one with some of them changed.
+ *
+ * @level part
  * @module
  */
 import { SAURIAN_HEAD } from './saurian-builds.js';

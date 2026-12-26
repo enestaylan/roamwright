@@ -2,6 +2,8 @@
  * The crowd pose texture's rows for every member of the crowds batched together: each one's look, pace and stride, and its
  * clothes', skin's and hair's tints written into the pose array. Planned a slice at a time (a generator) so that the tens of
  * thousands of a land's hosts are planned over frames, and swapped into the batches at once (`crowd-batches.js`).
+ *
+ * @level place
  * @module
  */
 

@@ -2,6 +2,8 @@
  * The shops in the lowest storey of a house of today: panes over a low wall, a glazed door, a sign over them that may be painted, lit or
  * of glowing tubes, an awning or a shutter; and the light all that throws on the pavement by night. What a sign says and what stands
  * behind the panes are one trade (`shop-trades.js`). Worker-safe.
+ *
+ * @level part
  * @module
  */
 

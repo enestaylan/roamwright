@@ -1,6 +1,8 @@
 /**
  * The trunk of a person's body, from the fork of the legs to the foot of the neck: its rings for a build, and the form laid
  * over them.
+ *
+ * @level part
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';

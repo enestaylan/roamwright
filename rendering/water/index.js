@@ -13,6 +13,7 @@ export {
   streamDying,
   riverRibbon,
 } from './still-water.js';
+export { addStillPool } from './still-pool.js';
 export { stirredWater } from './stirred-water.js';
 export { createWaterVeil, VEIL_SHEETS } from './water-veil.js';
 export { setSeaPlume } from './sea-plume.js';
@@ -37,15 +38,13 @@ export { FOAM_GLSL, SHORE_GLSL, SWELL_GLSL, seaParameters, shoreBed } from './se
 export {
   REFLECTION_SMEAR,
   createWaterMaterials,
-  landWater,
   partSheet,
   reflectionBendAt,
-  rippledStream,
   setPileRow,
   sheetDepths,
-  tintedWater,
   waterPlane,
 } from './water-material.js';
+export { landWater, rippledStream, tintedWater } from './water-variants.js';
 export { waterShape } from './water-shape.js';
 export { createOpenPools } from './open-pools.js';
 export { createWaterJets } from './water-jets.js';

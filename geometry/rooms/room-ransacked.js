@@ -3,6 +3,8 @@
  * the chest thrown open and its clothes pulled out, the table or its stool knocked over, a jug broken, a cloak still on its peg; and a
  * door kicked from its hinges that lies on the boards. For a sacked town, a raid, a flight. It stands apart from the room kit, so that
  * only a room that was searched loads it.
+ *
+ * @level place
  * @module
  */
 import { dim } from '../../math/numbers/color.js';

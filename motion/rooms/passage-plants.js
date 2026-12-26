@@ -1,5 +1,9 @@
-/** Fit each loaded patch once per plant. A step beneath the middle
- * of a palm or shin can be higher than either end. @module */
+/**
+ * Fits each loaded patch once per plant. A step beneath the middle of a palm or shin can be higher than either end.
+ *
+ * @level part
+ * @module
+ */
 import { clamp } from '../../math/numbers/scalar.js';
 import { ANKLE, BALL, BOOT_TOE, SHANK } from '../../geometry/bodies/figure-bones.js';
 import { TUCK } from '../people/figure-crawl.js';

@@ -4,6 +4,8 @@
  * surface materials' `rock` option (surface-material.js), with the tile of math/textures/fractured-rock.js as its texture.
  *
  * Every colour here is a multiple of the stone's own, so that a red rock stays red and a black one black; only moss brings its own.
+ *
+ * @level matter
  * @module
  */
 import { STEEPEST } from '../../math/textures/fractured-rock.js';

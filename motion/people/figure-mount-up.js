@@ -10,6 +10,8 @@
  * posed as someone on foot, after it as a rider (figure-pose.js), and these moments are laid over either as far as `hold`
  * says: wholly through the middle, where the one gives way to the other, not at all at the ends. Lengths are metres beside
  * the horse and figure units in the body; angles radians.
+ *
+ * @level part
  * @module
  */
 import { Vector3 } from 'three';

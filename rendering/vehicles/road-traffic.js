@@ -2,6 +2,8 @@
  * Road convoy rendering and lifecycle controller paired with `createRoadTraffic`: registers convoy travellers
  * into a world's crowd system, lazily raises instanced horses, oxen, carts and wagons when the viewer approaches,
  * warms vehicle shaders before first draw, and updates every convoy member per frame with zero allocations.
+ *
+ * @level place
  * @module
  */
 

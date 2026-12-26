@@ -1,5 +1,15 @@
 /**
  * The lit lenses of a town's traffic lights, all in one draw: of each head the lens that shows what its street may do now.
+ *
+ * ```js
+ * const { plan, fittings } = planQuarter({ seed: 7 }),
+ *   lamps = createSignalLamps({ items: fittings.items, signals: createSignals(plan) });
+ * scene.add(lamps.mesh);
+ * lamps.update(seconds); // each frame
+ * ```
+ *
+ * @level place
+ * @need the traffic lights of a town, lit
  * @module
  */
 

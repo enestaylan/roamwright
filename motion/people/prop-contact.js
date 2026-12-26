@@ -1,6 +1,8 @@
 /**
  * Contact-transition IK for scene props: guides one or two actors' hands to a shared handoff
  * point, a tabletop slide elevation, or a world resting point before transferring grip ownership.
+ *
+ * @level part
  * @module
  */
 

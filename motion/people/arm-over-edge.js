@@ -1,6 +1,8 @@
 /**
  * An arm brought to a place with its elbow kept over a height: what a forearm laid on a table asks, or a hand put out over its
  * edge. The shoulder stays in the body; places are metres in the world, and the bones may hang in a mirrored body (body-side.js).
+ *
+ * @level part
  * @module
  */
 import { Matrix4, Quaternion, Vector3 } from 'three';

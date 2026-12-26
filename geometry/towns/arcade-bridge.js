@@ -2,6 +2,8 @@
  * A long bridge of many segmental arches on cutwatered piers across a broad river ({@link buildArcadeBridge}), beside the
  * shorter arched bridges of `bridge-masonry.js` and on the same planned frames. Ground-height tags (`builder.tg` / `builder.tv`)
  * are populated at the piers' footings so moss-aware stone shaders darken damp bases.
+ *
+ * @level part
  * @module
  */
 

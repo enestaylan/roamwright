@@ -1,6 +1,8 @@
 /**
  * The far facade's windows of a courtyard house and of the room on its roof, as their near builds lay them (surface-snippets.js's
  * facadeColorGLSL reads this for a wall dressed with layout courtyard or room: window-dress.js).
+ *
+ * @level part
  * @module
  */
 

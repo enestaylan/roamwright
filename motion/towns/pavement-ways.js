@@ -1,6 +1,8 @@
 /**
  * Where people go on foot in a street plan: along the pavements clear of what stands at the kerb, round the corners, and over the
  * streets where these are crossed. Pure arithmetic on `planStreets`' plan; who walks there is `street-walkers.js`'s.
+ *
+ * @level place
  * @module
  */
 

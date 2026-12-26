@@ -3,6 +3,8 @@
  * the water or in a house. Open map data knows a wood, if at all, as an outline; where each tree stands is made up here, a square of
  * the place at a time, so that workers can share the work and a square asked for alone is the same as in its row.
  * Worker-safe.
+ *
+ * @level place
  * @module
  */
 

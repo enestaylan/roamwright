@@ -1,6 +1,8 @@
 /**
  * A palm, near and far: a trunk clad in the feet of its old fronds, a head of arching fronds in leaflets, the dead ones hanging under
  * it, and its fruit. Worker-safe: plain arithmetic.
+ *
+ * @level whole
  * @module
  */
 

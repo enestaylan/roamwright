@@ -1,6 +1,8 @@
 /**
  * Timber post-and-rail paddock fence builder: constructs circular post-and-rail enclosures grounded on arbitrary
  * terrain heights into a `GeometryBuilder` (worker-safe) or directly as a static `THREE.Mesh`.
+ *
+ * @level part
  * @module
  */
 
