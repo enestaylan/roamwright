@@ -11,6 +11,7 @@ import { distantFires } from '../geometry/props/distant-fires.js';
 import { boneMound, litterBones } from '../geometry/props/littered-bones.js';
 import { spreadMap } from '../geometry/props/map-parts.js';
 import { carvedPawn } from '../geometry/props/map-pawns.js';
+import { clampedStaff, wingedVane } from '../geometry/props/winged-vane.js';
 import { createRemains } from '../geometry/props/remains.js';
 import { TRAVOIS, buildTravois, buildTravoisStraps } from '../geometry/props/travois.js';
 import { KIT_KEYS } from '../geometry/towns/house-kit-frame.js';
@@ -204,4 +205,15 @@ test('a pawn stands on its foot, as high as it is told, whatever it is', () => {
     );
     assert.ok(Math.abs(low - 0.8) < 0.002 && high > 0.94 && high < 0.98, `${kind}: ${low} to ${high}`);
   }
+});
+
+test('a vane spans what it is told, and its staff ends where it turns', () => {
+  for (const span of [1.5, 4]) {
+    const [left, right] = reach(
+      drawnBy(metal => wingedVane({ metal }, { span })),
+      0,
+    );
+    assert.ok(Math.abs(right - left - span) < span * 0.03, `${right - left} for ${span}`);
+  }
+  drawnBy(metal => assert.equal(clampedStaff({ metal }, { high: 2 }).tip.at.elements[13], 2));
 });

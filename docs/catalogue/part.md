@@ -2929,6 +2929,20 @@ coneRoof(into, { at: eaves.at, fits: eaves, rise: 3, roof: 0x8c4c38 });
 
 **Shown by:** [small-world-mill.js](../../examples/small-world-mill.js).
 
+## A weather vane in the shape of a winged beast or a demon, on a pike at a parapet
+
+`wingedVane` of `geometry/props/winged-vane.js`. A weather vane beaten into a grinning winged demon, bat's wings, horns and a barbed tail, that swings on the end of an old pike; and the pike itself, clamped to the face of a wall. The vane is a thing by itself, so that a page can turn it after the wind.
+
+```js
+import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
+import { clampedStaff, wingedVane } from 'roamwright/geometry/props/winged-vane.js';
+
+const iron = new GeometryBuilder();
+const { tip } = clampedStaff({ metal: iron }, { high: 3.15 }); // stands before the wall behind it
+const vane = new GeometryBuilder(); // a mesh of its own, set down at `tip` and turned about y
+wingedVane({ metal: vane }, { span: 1.5 });
+```
+
 ## A well whose bucket goes up and down
 
 `createWellGear` of `rendering/props/well-gear.js`. What moves at a well: the crank on its windlass, the bucket and the rope it hangs by, in step with whoever of a crowd turns the crank (`windlass`, motion/crowds/crowd-pose.js). The well itself is a still thing (`propWell`, or the `well` of the things); this hangs its gear in it. All the wells of a place share their shapes, and a well out of sight is neither drawn nor moved.
