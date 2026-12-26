@@ -55,7 +55,7 @@ const BESIDE_EVENT = { x: 5, z: 6 }; // metres from the marker of a place that i
  * @param {Record<string, (place: TravelPlace, show: () => void) => void>} [options.kinds={}] Journeys of their own, by a place's `kind`: to
  *   what does not stand still.
  * @param {() => void} [options.onChoose] Called where no land stands yet, before one is raised for the journey.
- * @param {(line: string) => void} [options.onCross] Told before a journey to a land that does not stand yet.
+ * @param {(line: string, land: string) => void} [options.onCross] Told before a journey to a land that does not stand yet.
  * @param {typeof TRAVEL_WORDS} [options.words]
  * @returns {{ travelTo: (place: TravelPlace, aim?: string) => void, travelInto: (place: TravelPlace) => void,
  *   spot: (place: TravelPlace) => { x: number, z: number },
@@ -118,7 +118,7 @@ export function createPlaceTravel({
     else if (!isBuilt(land)) {
       // its places are set out when it is raised, so the crossing carries the place's address, and the other page counts the rest
       const line = told.crossing(place.name);
-      onCross(line);
+      onCross(line, land);
       journey({ name: place.name, steps: [[line, () => ensure(land, byAddress(place))]], count: 2, lifts: false });
     } else if (kinds[place.kind]) kinds[place.kind](place, () => show(place, place, true));
     else travelToApproach(place, land, arrival);

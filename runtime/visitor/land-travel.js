@@ -54,7 +54,8 @@ export const TRAVEL_WORDS = Object.freeze({
  *   way back to it.
  * @param {(land: string, x: number, z: number, within: number) => { x: number, z: number } | undefined} [options.markerAt] The marker of a
  *   scene within so many metres of a point.
- * @param {(name: string) => void} [options.onCross] Told before a journey to a land that does not stand yet.
+ * @param {(line: string, land: string) => void} [options.onCross] Told before a journey to a land that does not stand yet, with the line the visitor will
+ *   read first.
  * @param {() => void} [options.onChoose] Called where no land stands yet, before one is raised for the journey.
  * @param {() => void} [options.onPlaced] Called once the visitor has been set down, still in the dark.
  * @param {() => void} [options.onArrived] Called once all is ready, before the dark lifts.
@@ -135,7 +136,7 @@ export function createLandTravel({
         },
       });
     }
-    if (!lands.isBuilt(land)) onCross(told.going(name));
+    if (!lands.isBuilt(land)) onCross(told.going(name), land);
     journey({
       name,
       steps: [

@@ -66,7 +66,7 @@ export function startFirstWorker(host, worker) {
  * @param {ReadonlyArray<string>} options.keepsPanel Those of them that stay open when the page is reloaded.
  * @param {string} options.base The site's path.
  * @param {typeof BOOT_WORDS} options.words What the bar says.
- * @param {typeof BOOT_STEPS} options.steps How many steps it counts.
+ * @param {Record<string, number>} options.steps How many steps it counts.
  * @param {typeof BOOT_TIMES} options.times Milliseconds until it shows, says so, and tries again.
  */
 export function bootPage(host, { keep, ready, panels, keepsPanel, base, words, steps, times }) {
@@ -150,7 +150,7 @@ export function bootPage(host, { keep, ready, panels, keepsPanel, base, words, s
     isPanel = !crossing && panels.includes(route.split('/')[0]);
   if (route || crossing) {
     if (!isPanel) document.body.classList.add('crossing');
-    if (!note) begin(isPanel ? steps.panel : steps.place);
+    if (!note) begin((isPanel ? steps.panel : steps[route.split('/')[0]]) ?? steps.place);
     show(crossing ? words.crossing : isPanel ? words.panel : words.place);
     if (note.line) part('load-text').textContent = note.line; // the very line the visitor was reading
   } else host.setTimeout(() => isReady() || show(words.loading), times.show);
@@ -172,7 +172,8 @@ const callScript = (work, given) => `<script>(${work})(window, ${JSON.stringify(
  * @param {string} [options.base='/'] The site's path.
  * @param {string} [options.worker=''] A worker's script to start with the page.
  * @param {Partial<typeof BOOT_WORDS>} [options.words]
- * @param {Partial<typeof BOOT_STEPS>} [options.steps] How many steps most arrivals of this world take, and its panels: `place`, `panel`.
+ * @param {Record<string, number>} [options.steps] How many steps it takes to open a `panel`, and to stand at a `place`; an address that takes
+ *   more or fewer has them under its first word.
  * @param {Partial<typeof BOOT_TIMES>} [options.times] `show`, `wait` and `giveUp`, in milliseconds.
  * @returns {{ first: string, last: string }} `first` is for the page's head, `last` for the end of its body, before the world's script.
  */

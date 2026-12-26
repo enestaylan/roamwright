@@ -330,7 +330,7 @@ const page = worldDocument({
 });
 ```
 
-**One bar for one arrival.** Leaving a land, loading the next page, raising its ground and the last journey are jobs that each count from one. The visitor is told of one row of steps, which only rises. Say in `boot.steps.place` how many an arrival takes, give the bar the same key as the page, and tell it which job begins the arrival and which ends it:
+**One bar for one arrival.** Leaving a land, loading the next page, raising its ground and the last journey are jobs that each count from one. The visitor is told of one row of steps, which only rises. Whoever begins an arrival says how many steps it takes in all, the bar has the page's own key, and the job that ends the arrival says so. `boot.steps` holds how many an address takes that the page is opened at:
 
 ```js
 import { createArrivalCount } from 'roamwright/runtime/loading/arrival-count.js';
@@ -338,7 +338,7 @@ import { createLoadingBar } from 'roamwright/runtime/loading/loading-page.js';
 
 // in the page's text: boot: { keep: 'valley', ready: 'valley', steps: { place: 9 } }
 const bar = createLoadingBar({ element: document.getElementById('load'), count: createArrivalCount({ key: 'valley:arrival' }) });
-bar.show(1, 9, 'Crossing the pass', { isWhole: true }); // "1 of 9", before the page is left; the next page goes on from there
+bar.show(1, 9, 'Crossing the pass'); // "1 of 9", before the page is left; the next page goes on from there
 bar.show(1, 2, 'Going to the mill', { isLast: true }); // "8 of 9"
 ```
 

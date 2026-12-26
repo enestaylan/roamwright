@@ -712,7 +712,7 @@ await loading.run([
 ]);
 ```
 
-**Gives back:** `show` moves the bar to a job's step, counted from 1, with `over` over a panel that is about to open; `isWhole` and `isLast` are the count's (`createArrivalCount`); `lift` puts one that is shown over the page before its column fades; `handOn` ends a job that another may follow, and `hideHanded` takes the bar away where none did; `hideOver` hides one that stands over a panel, for when that panel shuts; `run` does the steps in turn, each after its words can be seen, and hands the bar on, or says which step failed and throws its error. **Ends:** `dispose()`.
+**Gives back:** `show` moves the bar to a job's step, counted from 1, with `over` over a panel that is about to open; `isLast` is the count's (`createArrivalCount`): the job that ends an arrival; `lift` puts one that is shown over the page before its column fades; `handOn` ends a job that another may follow, and `hideHanded` takes the bar away where none did; `hideOver` hides one that stands over a panel, for when that panel shuts; `run` does the steps in turn, each after its words can be seen, and hands the bar on, or says which step failed and throws its error. **Ends:** `dispose()`.
 
 ## Meeting the one who was looked for: from how far, past whom, on a roof or in the air
 
@@ -780,13 +780,13 @@ document.body.innerHTML = chartHtml({
 import { createArrivalCount } from 'roamwright/runtime/loading/arrival-count.js';
 
 const count = createArrivalCount();
-count.step(1, 6, 'Crossing the sea', { isWhole: true }); // { step: 1, steps: 6, share: 0.17 }: whoever begins an arrival says how many it takes
+count.step(1, 6, 'Crossing the sea'); // { step: 1, steps: 6, share: 0.17 }: whoever begins an arrival says how many it takes
 count.step(1, 2, 'Laying the land'); // { step: 2, steps: 6, share: 0.33 }: another job, the same count
 count.step(2, 2, 'Raising the town'); // step 3
 count.step(1, 2, 'Going to the quay', { isLast: true }); // step 5: the last job ends the row, whatever was left out
 ```
 
-**Gives back:** - `step` takes a job's own count and gives the arrival's: the step, how many there are, and how full the bar is, from 0 to 1. The same words again are the same step. With `isWhole` the numbers are the whole arrival's, as whoever begins one gives them. Where a job needs more steps than are left, their number grows and the bar goes on from where it stands; with `isLast` the job is the arrival's last, and the count goes on to where only its steps are left. - `told` keeps the line the visitor reads, for the next page to begin with; `end` closes the count: the next step is the first of another.
+**Gives back:** - `step` takes a job's own count and gives the arrival's: the step, how many there are, and how full the bar is, from 0 to 1. The same words again are the same step. Where a job needs more steps than are left, their number grows and the bar goes on from where it stands; with `isLast` the job is the arrival's last, and the count goes on to where only its steps are left. - `told` keeps the line the visitor reads, for the next page to begin with; `end` closes the count: the next step is the first of another.
 
 ## One look for everything that stands round the world
 

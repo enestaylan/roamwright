@@ -5,7 +5,7 @@
  *
  * ```js
  * const count = createArrivalCount();
- * count.step(1, 6, 'Crossing the sea', { isWhole: true }); // { step: 1, steps: 6, share: 0.17 }: whoever begins an arrival says how many it takes
+ * count.step(1, 6, 'Crossing the sea'); // { step: 1, steps: 6, share: 0.17 }: whoever begins an arrival says how many it takes
  * count.step(1, 2, 'Laying the land'); // { step: 2, steps: 6, share: 0.33 }: another job, the same count
  * count.step(2, 2, 'Raising the town'); // step 3
  * count.step(1, 2, 'Going to the quay', { isLast: true }); // step 5: the last job ends the row, whatever was left out
@@ -21,11 +21,10 @@
  * @param {string | null} [options.key=null] The name under which the count is kept for the next page (`<keep>:arrival`, which the page's first
  *   script reads and shows: `runtime/loading/page-boot.js`). Without it each page counts for itself.
  * @param {() => Storage} [options.storage] Where it is kept.
- * @returns {{ step: (step: number, steps: number, text: string, options?: { isWhole?: boolean, isLast?: boolean }) => { step: number, steps: number, share: number },
+ * @returns {{ step: (step: number, steps: number, text: string, options?: { isLast?: boolean }) => { step: number, steps: number, share: number },
  *   told: (line: string) => void, end: () => void }}
  *   - `step` takes a job's own count and gives the arrival's: the step, how many there are, and how full the bar is, from 0 to 1. The same
- *     words again are the same step. With `isWhole` the numbers are the whole
- *     arrival's, as whoever begins one gives them. Where a job needs more steps than are left, their number grows and the bar goes on from where it
+ *     words again are the same step. Where a job needs more steps than are left, their number grows and the bar goes on from where it
  *     stands; with `isLast` the job is the arrival's last, and the count goes on to where only its steps are left.
  *   - `told` keeps the line the visitor reads, for the next page to begin with; `end` closes the count: the next step is the first of another.
  */
@@ -61,17 +60,16 @@ export function createArrivalCount({ key = null, storage = () => sessionStorage 
     // nothing kept, or nothing to be had
   }
 
-  function step(at, of, text, { isWhole = false, isLast = false } = {}) {
+  function step(at, of, text, { isLast = false } = {}) {
     if (job?.text !== text) {
       const isSameJob = job && job.of === of && at > job.at;
       // the first job may be met half done; one that comes after another is one step more, however far it says it is
       here += isSameJob ? at - job.at : here ? 1 : at;
-      if (isWhole) here = Math.max(here, at);
       if (isLast) here = Math.max(here, all - of + at);
       job = { at, of, text };
       const before = stood;
       stood = Math.max(stood, here);
-      all = Math.max(all, isWhole ? of : here + of - at, here);
+      all = Math.max(all, here + of - at);
       if (stood > before) share += ((1 - share) * (stood - before)) / (all - before);
     }
     return { step: stood, steps: all, share };

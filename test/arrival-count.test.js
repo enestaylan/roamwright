@@ -61,7 +61,7 @@ function onlyRises(lines) {
 test('from the choice of a land over the load of its page to the quay the count only rises', () => {
   const kept = {},
     left = openPage(kept, '/');
-  left.bar.show(1, 9, 'Crossing to the north', { isWhole: true });
+  left.bar.show(1, 9, 'Crossing to the north');
   kept['haven:crossing'] = JSON.stringify({ land: 'north' });
   const lines = [left.read(), ...raise(openPage(kept, '/'))];
   assert.equal(lines[1].text, 'Crossing to the north', 'the new page begins with the line the visitor was reading');
@@ -96,7 +96,7 @@ test('a page that is lost on the way and loaded again goes on where the bar stoo
 
 test('a job longer than was thought makes the row longer, and the bar still goes on', () => {
   const count = createArrivalCount(),
-    seen = [count.step(1, 3, 'Leaving', { isWhole: true })];
+    seen = [count.step(1, 3, 'Leaving')];
   for (let i = 1; i <= 5; i++) seen.push(count.step(i, 5, `Work ${i}`));
   for (let i = 1; i < seen.length; i++) assert.ok(seen[i].step > seen[i - 1].step && seen[i].share > seen[i - 1].share);
   assert.deepEqual(seen.at(-1), { step: 6, steps: 6, share: 1 });

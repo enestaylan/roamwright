@@ -108,10 +108,10 @@ export const LOADING_WORDS = Object.freeze({
  * @param {Partial<typeof LOADING_WORDS>} [options.words]
  * @param {HTMLElement} [options.mount]
  * @param {Document} [options.doc]
- * @returns {{ element: HTMLElement, show: (step: number, steps: number, text: string, options?: { over?: boolean, isWhole?: boolean, isLast?: boolean }) => void,
+ * @returns {{ element: HTMLElement, show: (step: number, steps: number, text: string, options?: { over?: boolean, isLast?: boolean }) => void,
  *   fail: (text: string) => void, lift: () => void, hide: () => void, handOn: () => void, hideHanded: () => void, hideOver: () => void,
  *   run: (steps: Array<[string, () => any]>, options?: object) => Promise<void>, dispose: () => void }} `show` moves the bar to a job's
- *   step, counted from 1, with `over` over a panel that is about to open; `isWhole` and `isLast` are the count's (`createArrivalCount`); `lift` puts one that is shown over the page before its column fades;
+ *   step, counted from 1, with `over` over a panel that is about to open; `isLast` is the count's (`createArrivalCount`): the job that ends an arrival; `lift` puts one that is shown over the page before its column fades;
  *   `handOn` ends a job that another may follow, and `hideHanded` takes the bar away where none did; `hideOver` hides one that
  *   stands over a panel, for when that panel shuts; `run` does the steps in turn, each after its words can be seen, and hands the bar on,
  *   or says which step failed and throws its error.
@@ -148,8 +148,8 @@ export function createLoadingBar({
     element.classList.toggle('ld-inline', host === column);
   }
 
-  function show(step, steps, text, { over = false, isWhole = false, isLast = false } = {}) {
-    const all = count.step(step, steps, text, { isWhole, isLast }),
+  function show(step, steps, text, { over = false, isLast = false } = {}) {
+    const all = count.step(step, steps, text, { isLast }),
       line = say.step(all.step, all.steps, text);
     write(line, all.share, over);
     count.told(line);
