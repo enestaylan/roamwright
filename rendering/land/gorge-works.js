@@ -6,7 +6,7 @@
  * const { walls, arches, decks } = raiseGorge(river, { group, ground, riverLevel, seaLevel: 0, places, roads, materials: { rock, ice, stone } });
  * ```
  *
- * @level part
+ * @level place
  * @need a river's gorge with walls of rock, drifting ice and a bridge from rim to rim
  * @module
  */

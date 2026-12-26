@@ -395,6 +395,18 @@ place.faults; // what in the map cannot be so, each in words
 
 **Gives back:** The place, its ground baked. **Shown by:** [from-map.js](../../examples/from-map.js).
 
+## A river's gorge with walls of rock, drifting ice and a bridge from rim to rim
+
+`raiseGorge` of `rendering/land/gorge-works.js`. What a land's cells are too broad to draw of a river's gorge: a rock face on each of its walls from under the water to the rim, ice floes that ride its water, and one great stone arch for each road that crosses it.
+
+```js
+import { raiseGorge } from 'roamwright/rendering/land/gorge-works.js';
+
+const { walls, arches, decks } = raiseGorge(river, { group, ground, riverLevel, seaLevel: 0, places, roads, materials: { rock, ice, stone } });
+```
+
+**Gives back:** Each arch as `{ x, z, dx, dz, len, hw }`, and the floors one walks on.
+
 ## A room furnished by its use, in a style of my own
 
 `furnishRoom` of `geometry/rooms/room-uses.js`. A room furnished by its use: a study, a bedchamber, a hall to eat in. A use is a list of what stands in such a room and where, and a style is told to all of it at once. A world gives a use of its own as a list like these, with its own kinds in it.

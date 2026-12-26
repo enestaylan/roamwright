@@ -961,6 +961,19 @@ console.log(whole, parts[0].name, parts[0].gain); // 9 'hill' 3: what the frame 
 
 **Gives back:** Milliseconds.
 
+## Which sounds of a town, a harbour, a river or the sea are heard at a place in the open, and where a town's paving lies
+
+`landPaving` of `motion/solids/land-conditions.js`. What a land with towns, rivers and a coast is like at any point of it: whether paving lies underfoot, and how much of a stream, the shore, a town and its harbour is heard there. These are the samplers `stoneUnder` and `heardAt` ask of a land (motion/solids/space-conditions.js).
+
+```js
+import { landPaving, landSounds } from 'roamwright/motion/solids/land-conditions.js';
+
+const pavedAt = landPaving({ decks: [], frames: [], onRoad: (x, z) => Math.abs(x) < 3 });
+pavedAt(1, 40); // true
+const heard = landSounds({ frames: [], bank: x => Math.abs(x - 30), shore: () => 500, waterside: () => 0 })(31, 0, {});
+heard.stream; // 1, by the river at x 30
+```
+
 ## Work done on other threads, so that the picture never waits
 
 `createPool` of `runtime/workers/pool.js`. Schedule jobs across workers, prepare per-worker data and release idle workers.

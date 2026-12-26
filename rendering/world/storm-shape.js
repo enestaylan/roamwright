@@ -21,7 +21,7 @@
  * shape.update(1 / 60, new Color(1, 0.84, 0.66));
  * ```
  *
- * @level part
+ * @level whole
  * @need a giant shape seen for a moment in a storm of dust, with the ground cracking and glowing before it
  * @module
  */

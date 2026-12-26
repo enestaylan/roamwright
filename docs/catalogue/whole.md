@@ -178,6 +178,29 @@ faces.walls.position; // plain arrays
 
 **Gives back:** Its faces; it has no panes. **Shown by:** [modern-town-landmarks.js](../../examples/modern-town-landmarks.js), [modern-town.js](../../examples/modern-town.js).
 
+## A giant shape seen for a moment in a storm of dust, with the ground cracking and glowing before it
+
+`createStormShape` of `rendering/world/storm-shape.js`. A vast shape that comes for a few breaths out of a storm of dust, more felt than seen, while the ground before it splits in cracks that glow as they run and then go dark: a god dragged into the world, a giant behind the weather. The cracks (`rendering/land/ground-cracks.js`), the curtains of dust (`rendering/sky/curtain-sheets.js`) and the air over the shape (`rendering/sky/storm-silhouette.js`) are drawn by their own modules; this one says when each of them shows.
+
+```js
+import { Color, Scene } from 'three';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+import { createStormShape } from 'roamwright/rendering/world/storm-shape.js';
+
+const shape = createStormShape(new Scene(), {
+  from: { x: 0, z: 0 },
+  storm: { x: 140, z: -90 },
+  ground: () => 0,
+  random: mulberry32(7),
+  look: { kind: 'hound', breed: 'boar', h: 1, c1: 0x3f3222, c2: 0x201810 },
+  options: { rock: null }, // what `stillBeastWork` takes of a game: its shapes, colours and noise
+});
+shape.begin();
+shape.update(1 / 60, new Color(1, 0.84, 0.66));
+```
+
+**Gives back:** `light` is the colour the dust holds, linear.
+
 ## A great domed hall in a town of today
 
 `buildDomedHall` of `geometry/towns/landmark-hall.js`. A great domed hall for a town of today: a square of tall windows, half domes leaning on it from four sides, a ring of small windows under the great dome, and four slender towers with galleries. A maker for `planQuarter({ landmarks })`. Worker-safe.

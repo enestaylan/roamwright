@@ -1131,10 +1131,10 @@ ragBeast(into, { fur: 0x6d6459, ears: 0.05, tooth: 0xf3ecd8 });
 
 ## A dome of copper or bronze plates, whole or half buried; a crown worked in metal on a wall, a door or a shield
 
-`metalDome` of `geometry/towns/metal-dome.js`. A dome of metal plates laid between ribs, whole over a hall or sunk to its shoulder in ash or sand; and a crown of a band and tall points worked into such a curve, for the arms of who built it.
+`metalDome` of `geometry/props/metal-dome.js`. A dome of metal plates laid between ribs, whole over a hall or sunk to its shoulder in ash or sand; and a crown of a band and tall points worked into such a curve, for the arms of who built it.
 
 ```js
-import { metalDome, wroughtCrown } from 'roamwright/geometry/towns/metal-dome.js';
+import { metalDome, wroughtCrown } from 'roamwright/geometry/props/metal-dome.js';
 
 const { side } = metalDome(into, { radius: 8, down: 1.3 }); // its middle on the ground, so that much of it stands out
 wroughtCrown(into, { at: side.at, wide: 4 });
@@ -1659,29 +1659,6 @@ const nod = defineAct(1.2, 'right', [[0.4, { nod: 0.3 }]]);
 ```
 
 **Gives back:** The act.
-
-## A giant shape seen for a moment in a storm of dust, with the ground cracking and glowing before it
-
-`createStormShape` of `rendering/world/storm-shape.js`. A vast shape that comes for a few breaths out of a storm of dust, more felt than seen, while the ground before it splits in cracks that glow as they run and then go dark: a god dragged into the world, a giant behind the weather. The cracks (`rendering/land/ground-cracks.js`), the curtains of dust (`rendering/sky/curtain-sheets.js`) and the air over the shape (`rendering/sky/storm-silhouette.js`) are drawn by their own modules; this one says when each of them shows.
-
-```js
-import { Color, Scene } from 'three';
-import { mulberry32 } from 'roamwright/math/numbers/random.js';
-import { createStormShape } from 'roamwright/rendering/world/storm-shape.js';
-
-const shape = createStormShape(new Scene(), {
-  from: { x: 0, z: 0 },
-  storm: { x: 140, z: -90 },
-  ground: () => 0,
-  random: mulberry32(7),
-  look: { kind: 'hound', breed: 'boar', h: 1, c1: 0x3f3222, c2: 0x201810 },
-  options: { rock: null }, // what `stillBeastWork` takes of a game: its shapes, colours and noise
-});
-shape.begin();
-shape.update(1 / 60, new Color(1, 0.84, 0.66));
-```
-
-**Gives back:** `light` is the colour the dust holds, linear.
 
 ## A giant, or a people heavier than others, who is not just a large man
 
@@ -3264,18 +3241,6 @@ const held = heldAlong(
   { reach: 40 },
 ); // `held` of `terrainChunks`
 ```
-
-## A river's gorge with walls of rock, drifting ice and a bridge from rim to rim
-
-`raiseGorge` of `rendering/land/gorge-works.js`. What a land's cells are too broad to draw of a river's gorge: a rock face on each of its walls from under the water to the rim, ice floes that ride its water, and one great stone arch for each road that crosses it.
-
-```js
-import { raiseGorge } from 'roamwright/rendering/land/gorge-works.js';
-
-const { walls, arches, decks } = raiseGorge(river, { group, ground, riverLevel, seaLevel: 0, places, roads, materials: { rock, ice, stone } });
-```
-
-**Gives back:** Each arch as `{ x, z, dx, dz, len, hw }`, and the floors one walks on.
 
 ## A road's bank and ditches with sides that hold, where the land's mesh is too coarse
 
@@ -7838,19 +7803,6 @@ familyOf('hawk'); // 'bird'; null for a name that is nobody's
 ```
 
 **Gives back:** `'canine'`, `'hoofed'`, `'bird'`, `'fish'`, `'insect'`, `'saurian'`, or `'limbed'` for one of parts; null if it comes from no body that is known.
-
-## Which sounds of a town, a harbour, a river or the sea are heard at a place in the open, and where a town's paving lies
-
-`landPaving` of `motion/solids/land-conditions.js`. What a land with towns, rivers and a coast is like at any point of it: whether paving lies underfoot, and how much of a stream, the shore, a town and its harbour is heard there. These are the samplers `stoneUnder` and `heardAt` ask of a land (motion/solids/space-conditions.js).
-
-```js
-import { landPaving, landSounds } from 'roamwright/motion/solids/land-conditions.js';
-
-const pavedAt = landPaving({ decks: [], frames: [], onRoad: (x, z) => Math.abs(x) < 3 });
-pavedAt(1, 40); // true
-const heard = landSounds({ frames: [], bank: x => Math.abs(x - 30), shore: () => 500, waterside: () => 0 })(31, 0, {});
-heard.stream; // 1, by the river at x 30
-```
 
 ## Windows with a furnished room behind each, for a town of today
 

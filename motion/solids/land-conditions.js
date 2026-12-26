@@ -12,7 +12,7 @@
  * A town's frame says where a point is in it (`u(x, z)` along its front, `v(x, z)` inland) and holds its `plan` (`half`, `depth`, `quayHalf`, and
  * `inland` for one with no harbour) and the mask of its `paving`.
  *
- * @level part
+ * @level world
  * @need which sounds of a town, a harbour, a river or the sea are heard at a place in the open, and where a town's paving lies
  * @module
  */

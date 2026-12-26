@@ -3,7 +3,7 @@
  * curve, for the arms of who built it.
  *
  * ```js
- * import { metalDome, wroughtCrown } from 'roamwright/geometry/towns/metal-dome.js';
+ * import { metalDome, wroughtCrown } from 'roamwright/geometry/props/metal-dome.js';
  *
  * const { side } = metalDome(into, { radius: 8, down: 1.3 }); // its middle on the ground, so that much of it stands out
  * wroughtCrown(into, { at: side.at, wide: 4 });
@@ -19,9 +19,9 @@ import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU, lerp } from '../../math/numbers/scalar.js';
 import { definePart } from '../builder/assemble.js';
 import { C } from '../builder/primitives.js';
-import { within } from '../props/craft.js';
-import { writeShared } from '../props/shared-corners.js';
-import { timber } from '../props/timber.js';
+import { within } from './craft.js';
+import { writeShared } from './shared-corners.js';
+import { timber } from './timber.js';
 
 const ROWS = 9;
 

@@ -11,7 +11,7 @@ import { groundRoot, rootWall } from '../geometry/plants/root-wall.js';
 import { createNoise } from '../math/numbers/noise.js';
 import { mulberry32 } from '../math/numbers/random.js';
 import { createCloudLid } from '../rendering/sky/cloud-lid.js';
-import { metalDome, wroughtCrown } from '../geometry/towns/metal-dome.js';
+import { metalDome, wroughtCrown } from '../geometry/props/metal-dome.js';
 import { causewayHeights, causewayPiece } from '../geometry/towns/paved-causeway.js';
 
 const boxOf = build => {
