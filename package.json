@@ -52,6 +52,7 @@
     "rendering",
     "runtime",
     "tools",
+    "!tools/**/*.test.*",
     "examples",
     "docs/*.md",
     "docs/*.svg",

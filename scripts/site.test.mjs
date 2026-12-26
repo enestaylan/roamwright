@@ -54,7 +54,7 @@ test('computePreloads produces the expected markup and preload sets', () => {
 test('liftBuild leaves a page that stands still from build to build, and a start script that says the same as the page did', () => {
   const built = hash =>
     `<head><title>x</title><script>var w="/w/app-${hash}/worker.js"</script><link rel="stylesheet" href="/w/app-${hash}/app.css" /></head>` +
-    `<body><p>words</p><script type="module" src="/w/app-${hash}/main.js" onerror="failed()"></script></body>`;
+    `<body><p id="t-updated" class="u">Updated <time datetime="${hash}">${hash}</time></p><p>words</p><script type="module" src="/w/app-${hash}/main.js" onerror="failed()"></script></body>`;
   const of = hash =>
     liftBuild(built(hash), { appFolder: `app-${hash}/`, src: '/w/start.js', links: '<link rel="modulepreload" href="/w/e.js">' });
   const [one, two] = [of('aaaaaaaaaa'), of('bbbbbbbbbb')];
@@ -65,6 +65,8 @@ test('liftBuild leaves a page that stands still from build to build, and a start
     window = {},
     document = { write: text => said.push(text) };
   new Function('window', 'document', one.start)(window, document);
+  assert.equal(window.worldTime, '<time datetime="aaaaaaaaaa">aaaaaaaaaa</time>');
+  assert.match(one.page, /<p id="t-updated" class="u">Updated <script>document\.write\(worldTime\)<\/script><\/p>/);
   const late = one.page.match(/<p>words<\/p><script>([\s\S]*?)<\/script>/)[1];
   new Function('worldScript', 'document', late)(window.worldScript, document);
   assert.deepEqual(said, [
