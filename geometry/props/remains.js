@@ -508,3 +508,38 @@ export function strewBones(sink, shapes, random, { x = 0, y = 0, z = 0, wide = 1
   for (let i = 0; i < skulls; i++)
     skull(sink, shapes, { x: x + near(0.6), y: y + scale * 0.4, z: z + near(0.6), scale, yaw: turn(), tone: color(), dark });
 }
+
+/** Single bones over a wide ground, in metres: how high one lies and its radius, its least length and how much longer another is, a skull's breadth. */
+export const LITTERED = Object.freeze({ lift: 0.06, radius: 0.05, length: 0.36, more: 0.18, skull: 0.12 });
+
+/**
+ * A ground littered with single bones, as the trenches under a wall or the field of an old battle are, each on the ground where it lies.
+ *
+ * ```js
+ * import { createUnitShapes } from 'roamwright';
+ * import { scatteredPlaces } from 'roamwright/geometry/ground/scattered-places.js';
+ * import { createRemains, litterBones } from 'roamwright/geometry/props/remains.js';
+ *
+ * const bones = createRemains(); // thousands of them are drawn as instances
+ * litterBones(bones, createUnitShapes(), scatteredPlaces({ count: 900, area: [-20, -8, 20, 8] }), { colorOf: () => [0.7, 0.66, 0.56] });
+ * console.log(bones.count);
+ * ```
+ *
+ * @param {{ add: Function }} sink
+ * @param {{ cyl6: THREE.BufferGeometry, sph: THREE.BufferGeometry }} shapes
+ * @param {import('../ground/scattered-places.js').ScatteredPlace[]} places
+ * @param {object} options
+ * @param {(place: import('../ground/scattered-places.js').ScatteredPlace) => number[]} options.colorOf One's colour, linear.
+ * @param {(x: number, z: number) => number} [options.groundAt] The ground's height, metres; level at 0 unless told.
+ * @param {number} [options.skulls=0] The share of them that are skulls.
+ * @param {Partial<typeof LITTERED>} [options.shape]
+ */
+export function litterBones(sink, shapes, places, { colorOf, groundAt = () => 0, skulls = 0, shape }) {
+  const { lift, radius, length, more, skull: broad } = { ...LITTERED, ...shape };
+  for (const place of places) {
+    const { x, z, turn, share, other } = place,
+      y = groundAt(x, z);
+    if (other < skulls) sink.add(shapes.sph, colorOf(place), TRS(x, y + broad * 0.6, z, broad * 0.9, broad, broad * 1.15, turn));
+    else longBone(sink, shapes, { x, y: y + lift, z, radius, length: length + share * more, ry: turn, rx: 0, rz: Math.PI / 2 - 0.1 * other, color: colorOf(place) }); // prettier-ignore
+  }
+}

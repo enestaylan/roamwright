@@ -189,6 +189,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a shield, to lean, lie or hang by itself](part.md#a-shield-to-lean-lie-or-hang-by-itself): `shield`
 - [a ship's lanterns, flag, fenders, nets and stores](part.md#a-ships-lanterns-flag-fenders-nets-and-stores): `sternLantern`
 - [a shrouded body, a bundle, a bedroll, a cloth over something](part.md#a-shrouded-body-a-bundle-a-bedroll-a-cloth-over-something): `boundCloth`
+- [a skeletal spiral stair of bronze or iron, or a narrow winding stair of planks](part.md#a-skeletal-spiral-stair-of-bronze-or-iron-or-a-narrow-winding-stair-of-planks): `windingStair`
 - [a skeleton of my own proportions for a movement to turn: a child, a giant, a puppet, four arms](part.md#a-skeleton-of-my-own-proportions-for-a-movement-to-turn-a-child-a-giant-a-puppet-four-arms): `skeletonOf`
 - [a skull of my own, of a person or a beast](part.md#a-skull-of-my-own-of-a-person-or-a-beast): `beastSkull`
 - [a spider's web across a street, a gorge or a ruined tower, seen from below or from far off](part.md#a-spiders-web-across-a-street-a-gorge-or-a-ruined-tower-seen-from-below-or-from-far-off): `buildHungWeb`
@@ -288,6 +289,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [the blade of a scythe or a sickle; the pegs on a scythe's shaft](part.md#the-blade-of-a-scythe-or-a-sickle-the-pegs-on-a-scythes-shaft): `sweptBlade`
 - [the body of a car, a van or a bus, or a closed box to carry goods in](part.md#the-body-of-a-car-a-van-or-a-bus-or-a-closed-box-to-carry-goods-in): `cargoBox`
 - [the body of a van, a cab, a shuttle or a bus of my own from a few measures](part.md#the-body-of-a-van-a-cab-a-shuttle-or-a-bus-of-my-own-from-a-few-measures): `plainBody`
+- [the campfires of an army or a crowd, seen from far off](part.md#the-campfires-of-an-army-or-a-crowd-seen-from-far-off): `distantFires`
 - [the ends of a long bridge, down to its banks](part.md#the-ends-of-a-long-bridge-down-to-its-banks): `bridgeDecks`
 - [the fire and the light of a brazier that stands in the open](part.md#the-fire-and-the-light-of-a-brazier-that-stands-in-the-open): `brazierFire`
 - [the foot of a cliff, the way a slope falls, the first spot on a way that is as I want it](part.md#the-foot-of-a-cliff-the-way-a-slope-falls-the-first-spot-on-a-way-that-is-as-i-want-it): `fallOfGround`

@@ -153,9 +153,17 @@ export const spoil = placedPart(
 /** A cart's wheel standing on its edge, its axle across: spokes and the felloes round them. Its joint: `hub`. */
 export const cartWheel = placedPart(
   'cartWheel',
-  { wide: [1.1, 0.1, 10, 'm'], spokes: [9, 3, 40], thick: [0.1, 0.01, 1, 'm'], wood: [null], vary: [0.19, 0, 1], stuff: ['wood'] },
+  {
+    wide: [1.1, 0.1, 10, 'm'],
+    spokes: [9, 3, 40],
+    thick: [0.1, 0.01, 1, 'm'],
+    broken: [0, 0, 1], // the share of its rim that is gone, with the outer half of the spokes there
+    wood: [null],
+    vary: [0.19, 0, 1],
+    stuff: ['wood'],
+  },
   (into, own) => {
-    const { wide, spokes, thick } = own,
+    const { wide, spokes, thick, broken } = own,
       chance = mulberry32(own.seed),
       wood = woodOf(into, own.wood),
       builder = into[own.stuff],
@@ -165,12 +173,15 @@ export const cartWheel = placedPart(
       for (let i = 0; i < spokes; i++) {
         const angle = (i * Math.PI * 2) / spokes,
           y = half + Math.cos(angle) * (half - thick / 2),
-          z = Math.sin(angle) * (half - thick / 2);
-        stick(builder, [0, half, 0], [0, y, z], thick * 0.65, wood);
+          z = Math.sin(angle) * (half - thick / 2),
+          tone = shaded(wood, own.vary, chance),
+          isGone = i >= spokes * (1 - broken);
+        stick(builder, [0, half, 0], isGone ? [0, (y + half) / 2, z / 2] : [0, y, z], thick * 0.65, wood);
+        if (isGone) continue;
         builder.add(
           into.shapes.box,
-          shaded(wood, own.vary, chance),
-          TRS(0, y, z, thick, thick * 0.9, long, 0, angle).multiply(TRS(0, -0.5, 0)),
+          tone,
+          TRS(0, y - Math.cos(angle) * thick * 0.45, z - Math.sin(angle) * thick * 0.45, thick, thick * 0.9, long, 0, angle),
         );
       }
     });

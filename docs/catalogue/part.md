@@ -2157,6 +2157,19 @@ const { lid } = buildThing(into, 'chest');
 cover(into, { at: lid.top.at, fits: lid.top, hangs: 0.4, cloth: 0x2b2a33 });
 ```
 
+## A skeletal spiral stair of bronze or iron, or a narrow winding stair of planks
+
+`windingStair` of `geometry/towns/winding-stair.js`. An open stair of metal or wood that winds round a newel in the middle of a room or up the inside of a tower, seen through from every side: treads fanned round the newel, a post at the outer end of each and a rail that climbs with them. A stair of stone that fills its shaft is `spiralStair` of a room (geometry/rooms/room-stairs.js).
+
+```js
+import { createHouseKit, createUnitShapes } from 'roamwright';
+import { windingStair } from 'roamwright/geometry/towns/winding-stair.js';
+
+const houses = createHouseKit({ shapes: createUnitShapes() });
+const into = houses.site(houses.kitNew(), { seed: 3 });
+windingStair(into, { up: 0.1, high: 13, turns: 3.6, metal: 0xad8f6f }); // it hangs from the vault, its foot off the floor
+```
+
 ## A skeleton of my own proportions for a movement to turn: a child, a giant, a puppet, four arms
 
 `skeletonOf` of `geometry/bodies/skeleton.js`. A skeleton told by the names of its bones and the lengths between them, and nothing else of the body: what every movement (motion/people/movement.js) and every pose of a crowd is told. A child, a giant, a puppet and somebody with four arms are each one such row.
@@ -3613,6 +3626,22 @@ const into = { mesh: new VehicleMesh(), glass: new VehicleMesh(), level: 0 }; //
 const shuttle = plainBody(into, { long: 5.2, wide: 1.9, high: 2.3, windows: 4, doors: 1, axles: [0.9, 4.2] });
 ```
 
+## The campfires of an army or a crowd, seen from far off
+
+`distantFires` of `geometry/props/distant-fires.js`. The fires of a great camp seen from far off: a small flame each, hundreds of them in one mesh, laid on the ground where people sit. They are only what is seen of a fire from hundreds of metres away: one that is come near to is a `cookfire` with its effects and light (docs/make-a-thing.md). Worker-safe.
+
+```js
+import * as THREE from 'three';
+import { createUnitShapes } from 'roamwright';
+import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
+import { scatteredPlaces } from 'roamwright/geometry/ground/scattered-places.js';
+import { distantFires } from 'roamwright/geometry/props/distant-fires.js';
+
+const flames = new GeometryBuilder();
+distantFires(flames, createUnitShapes(), scatteredPlaces({ count: 400, area: [-300, 60, 300, 500] }));
+const starscape = new THREE.Mesh(flames.build(), new THREE.MeshBasicMaterial({ color: 0xff8a34 }));
+```
+
 ## The ends of a long bridge, down to its banks
 
 `bridgeDecks` of `geometry/towns/bridge-landings.js`. How a long bridge comes down to its banks: at each end a causeway with its parapets, falling from the bridge's deck to the ground, and the abutment it lands on, with wing walls splayed into the bank. For a bridge of `buildArcadeBridge` or any other on such a frame; and the decks a visitor walks on over all of it. Worker-safe.
@@ -4071,12 +4100,14 @@ const { scree, hollow } = coverAt({ heights, spacing: 8, stride }, 32 * stride +
 `scatteredPlaces` of `geometry/ground/scattered-places.js`. Where many things stand on open ground: strewn over it by chance, or in the ragged rows of a town's plots. Each place has what chance gave it, so that the thing that stands there can be turned, sized or left out by it.
 
 ```js
-import { griddedPlaces, scatteredPlaces } from 'roamwright/geometry/ground/scattered-places.js';
+import { asPlaces, griddedPlaces, roundPlaces, scatteredPlaces } from 'roamwright/geometry/ground/scattered-places.js';
 
 const road = x => 4 * Math.sin(x / 20);
 for (const { x, z, turn, share } of scatteredPlaces({ count: 60, area: [-50, -40, 50, 40], but: (x, z) => Math.abs(z - road(x)) < 5 }))
   console.log('a stone', x, z, 'turned', turn, 'and', 0.5 + share, 'm large');
 const plots = griddedPlaces({ columns: 9, rows: 5, apart: [16, 14], loose: [2, 3], kept: 0.9 });
+// round a middle, and as the `places` of one part in a recipe (docs/make-a-house.md)
+const heads = asPlaces(roundPlaces({ count: 12, inner: 1.5, outer: 4 }), ({ share }) => ({ up: 0.1 * share }));
 ```
 
 ## Which kind of body a creature's name stands for

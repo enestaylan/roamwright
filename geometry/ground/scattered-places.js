@@ -3,12 +3,14 @@
  * so that the thing that stands there can be turned, sized or left out by it.
  *
  * ```js
- * import { griddedPlaces, scatteredPlaces } from 'roamwright/geometry/ground/scattered-places.js';
+ * import { asPlaces, griddedPlaces, roundPlaces, scatteredPlaces } from 'roamwright/geometry/ground/scattered-places.js';
  *
  * const road = x => 4 * Math.sin(x / 20);
  * for (const { x, z, turn, share } of scatteredPlaces({ count: 60, area: [-50, -40, 50, 40], but: (x, z) => Math.abs(z - road(x)) < 5 }))
  *   console.log('a stone', x, z, 'turned', turn, 'and', 0.5 + share, 'm large');
  * const plots = griddedPlaces({ columns: 9, rows: 5, apart: [16, 14], loose: [2, 3], kept: 0.9 });
+ * // round a middle, and as the `places` of one part in a recipe (docs/make-a-house.md)
+ * const heads = asPlaces(roundPlaces({ count: 12, inner: 1.5, outer: 4 }), ({ share }) => ({ up: 0.1 * share }));
  * ```
  *
  * @level part
@@ -72,3 +74,37 @@ export function griddedPlaces({ columns, rows, apart, loose = [0, 0], x = 0, z =
   }
   return places;
 }
+
+/**
+ * Places strewn round a middle, as many near it as far from it: thickest at the inner edge.
+ *
+ * @param {object} options Metres.
+ * @param {number} options.count How many are drawn; those in the way of `but` are left out.
+ * @param {number} [options.inner=0] How far from the middle the nearest may be.
+ * @param {number} options.outer And the furthest.
+ * @param {number} [options.x=0] The middle; `z` likewise.
+ * @param {number} [options.z=0]
+ * @param {(x: number, z: number) => boolean} [options.but] Where none may be.
+ * @param {number} [options.seed=1]
+ * @returns {ScatteredPlace[]}
+ */
+export function roundPlaces({ count, inner = 0, outer, x = 0, z = 0, but, seed = 1 }) {
+  const chance = mulberry32(seed),
+    places = [];
+  for (let i = 0; i < count; i++) {
+    const angle = chance() * TAU,
+      far = inner + (outer - inner) * chance(),
+      place = placeAt(x + Math.sin(angle) * far, z + Math.cos(angle) * far, chance, seed + i);
+    if (!but?.(place.x, place.z)) places.push(place);
+  }
+  return places;
+}
+
+/**
+ * Places as the `places` of one part of a recipe takes them.
+ *
+ * @param {ScatteredPlace[]} places
+ * @param {(place: ScatteredPlace) => object} [more] The part's own words that differ at one of them, by what chance gave it.
+ * @returns {object[]}
+ */
+export const asPlaces = (places, more) => places.map(place => ({ aside: place.x, ahead: place.z, turn: place.turn, ...more?.(place) }));

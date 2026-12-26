@@ -104,6 +104,7 @@ export const flagFloor = placedPart(
     others: [null], // the stone of every second flag, by chance; null, all alike
     border: [0, 0, 40, 'm'], // how broad a border of another stone runs round it
     borderStone: [null],
+    bed: [null], // the color of what they are laid in, seen in the joints between them: for a floor with no ground under it; null for none
     vary: [0, 0, 1],
     stuff: ['stone'],
     walked: [false], // whether it carries a visitor
@@ -119,6 +120,7 @@ export const flagFloor = placedPart(
       lay = (x0, z0, x1, z1, tone) =>
         buildFlagstones(into[own.stuff], { x0, z0, x1, z1, size, seed: own.seed, color: () => shaded(tone(), vary, chance) });
     inFrame(into, own, () => {
+      if (own.bed !== null) into[own.stuff].box(0, -0.12, 0, wide, 0.09, deep, paint(into, own.bed));
       lay(-inX, -inZ, inX, inZ, () => (others && chance() < 0.5 ? others : stone));
       if (!border) return;
       for (const [x0, z0, x1, z1] of [
