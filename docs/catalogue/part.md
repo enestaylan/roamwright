@@ -3094,6 +3094,22 @@ const coins = createShinyMaterial('struck'),
   shadow = createUnlitMaterial({ opacity: 0.24 });
 ```
 
+## Crabs, shore birds, lizards or mice that stand, dart and keep out of one's way
+
+`createSkittering` of `rendering/animals/skittering.js`. Small beasts that go about one place each: crabs over a wreck, sandpipers on a beach, mice in a barn. Each stands a while, runs a hand's breadth or two, stands again, and gives way before whoever comes near, and is back when they have gone. What it is and how it moves its legs are the crowd's own (`createWalkerCrowd`): this says only where each is.
+
+```js
+import { mulberry32 } from 'roamwright';
+import { createSkittering } from 'roamwright/rendering/animals/skittering.js';
+
+const random = mulberry32(5),
+  places = Array.from({ length: 40 }, () => ({ x: 20 * random(), z: 6 * random(), size: 0.1 }));
+const step = createSkittering({ crowd, places, ground: () => 0, eye: camera.position, random }); // `crowd` holds 40
+onFrame(seconds => step(seconds));
+```
+
+**Gives back:** Draws them as they are at the second `t`; called once a frame. It allocates nothing.
+
 ## Crates, benches and other props before a building; the ground worn before its door; a tilled bed; a patch of grass, mud or bare earth; cloths hung from a line or a ceiling; shade strung over a lane
 
 `kitProp` of `geometry/towns/yard-parts.js`. What stands and lies about a building, as parts of its recipe: any prop a kit makes with a function of its own (crates, a bench, a cart), and the ground worn dark where many pass, tilled in furrows or of another kind altogether, and cloths hung up or slung across a lane. Worker-safe.

@@ -49,3 +49,4 @@ export { createFishActor, createFishFigure } from './fish-figure.js';
 export { createScorpionActor, createScorpionFigure } from './scorpion-figure.js';
 export { troopWork } from './animal-troop-cast.js';
 export { createPoseBeasts } from './pose-beasts.js';
+export { SKITTER, createSkittering } from './skittering.js';

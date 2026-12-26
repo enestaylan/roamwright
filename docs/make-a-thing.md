@@ -73,6 +73,8 @@ furnish(room, 'candlestick', { on: table.board.top, x: 0.4 }); // on its board, 
 furnish(room, 'chair', { x: 0.3, z: -0.5, yaw: Math.PI / 2 });
 ```
 
+Many things are rows of data: `furnishRows(room, [{ thing: 'stool', places: [[0.2, 1.1], [1.8, 1.1, Math.PI]] }])` sets one down at each `[x, z, yaw]`, and with a room kit's `lamp` as its last argument it hangs lamps.
+
 What it gives back are the joints of the thing's parts, and `on` takes any of them. A thing on another bars nobody, nor does what is low or narrow enough to step round; `bars` says it for one thing.
 
 A room that is only seen from across it, or is one of hundreds, is made coarser as a whole: `startRoom('study', { x: 0, z: 0 }, { detail: 1 })`. A thing's own `detail` goes before the room's.
