@@ -8,7 +8,7 @@ import { geometryOf } from '../../geometry/builder/builder.js';
 import { limbedSkins } from '../../geometry/animals/limbed-body.js';
 import { frontOf, limbedJoints } from '../../geometry/animals/limbed-landmarks.js';
 import { bindCastMotion } from '../../motion/films/cast-rewind.js';
-import { bindLimbed } from '../../motion/animals/limbed-pose.js';
+import { bindLimbed } from '../../motion/animals/limbed-binding.js';
 import { atOnce } from '../../runtime/frames/in-steps.js';
 import { createJointedFigure } from '../bodies/jointed-figure.js';
 import { limbedFolds } from './wing-fold.js';

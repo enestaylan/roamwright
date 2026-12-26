@@ -9,7 +9,7 @@ import { frontOf } from '../../geometry/animals/limbed-landmarks.js';
 import { saurianSkins } from '../../geometry/animals/saurian-body.js';
 import { saurianJoints } from '../../geometry/animals/saurian-landmarks.js';
 import { bindCastMotion } from '../../motion/films/cast-rewind.js';
-import { bindSaurian } from '../../motion/animals/saurian-pose.js';
+import { bindSaurian } from '../../motion/animals/saurian-binding.js';
 import { atOnce } from '../../runtime/frames/in-steps.js';
 import { createJointedFigure } from '../bodies/jointed-figure.js';
 import { wingFolds } from './wing-fold.js';

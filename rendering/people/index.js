@@ -12,7 +12,8 @@ export {
   posedFigureWork,
 } from './posed-figure.js';
 export { createCrowdVisibility } from './crowd-visibility.js';
-export { bakeCrowdWalks, createCrowdBatches } from './crowd-batches.js';
+export { createCrowdBatches } from './crowd-batches.js';
+export { bakeCrowdWalks } from './crowd-walks.js';
 export { createCrowdUpdater, registerCrowd, registerCrowdPaced } from './crowd-update.js';
 export { createCrowdLifecycle } from './crowd-lifecycle.js';
 export { planCrowdRows, planCrowdRowsAppend } from './crowd-rows.js';

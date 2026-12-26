@@ -13,7 +13,7 @@ import { canineRig, canineWork } from '../../geometry/animals/canine-body.js';
 import { caninePose } from '../../motion/animals/animal-canine-bearing.js';
 import { markLegs } from '../../motion/animals/leg-weights.js';
 import { castBeast, closeRound, feetOf, strideTo } from '../../motion/animals/animal-bearing.js';
-import { BONE, bindRig } from '../../motion/animals/quadruped.js';
+import { BONE, bindRig } from '../../motion/animals/quadruped-rig.js';
 
 const STEP = 1 / 240, // seconds a step of the cast
   TURN = 32, // steps between two yields

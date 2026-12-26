@@ -8,7 +8,7 @@ import { head, leg, neck, tail, trunk } from '../geometry/animals/creature-parts
 import { hide } from '../geometry/animals/creature-wear.js';
 import { limbedAtOnce } from '../geometry/animals/limbed-body.js';
 import { PROWLER } from '../geometry/animals/limbed-builds.js';
-import { BONE } from '../motion/animals/quadruped.js';
+import { BONE } from '../motion/animals/quadruped-rig.js';
 import { herdArrays } from '../rendering/animals/animal-herd-cast.js';
 import { createCreature } from '../rendering/animals/creature-figure.js';
 import { creatureHerd } from '../rendering/animals/creature-herd-cast.js';

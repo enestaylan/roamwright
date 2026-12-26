@@ -113,7 +113,8 @@ export {
 } from './window-dress.js';
 export { ROUND_TOWER } from './house-kit-frame.js';
 export { CANAL, canalRuns, createRoadCanal } from './road-canal.js';
-export { CANAL_NETWORK, canalFootprints, canalReachRuns, canalSampleAt, createCanalNetwork } from './canal-network.js';
+export { CANAL_NETWORK, canalReachRuns, createCanalNetwork } from './canal-network.js';
+export { canalFootprints, canalSampleAt } from './canal-line.js';
 export { alongRim, createTownGarden } from './town-garden.js';
 export { createWallRuns } from './wall-runs.js';
 export {
@@ -162,11 +163,9 @@ export {
   RING_CAMP_DEFAULTS,
   buildArmyCamp,
   buildCampRampart,
-  buildPicketLine,
   buildRingCamp,
   buildScatterCamp,
   buildTentLines,
-  buildWagonCamp,
   buildWagonLine,
   campFootprintStrip,
   campWalker,
@@ -174,6 +173,7 @@ export {
   inCamp,
   routeCampLooks,
 } from './camp-layout.js';
+export { buildPicketLine, buildWagonCamp } from './wagon-camp.js';
 export { RIVERSIDE_PALETTE, createRiversideKit } from './riverside-kit.js';
 export { colonnade, columnStack, plainColumn } from './portico.js';
 export { BURNED_QUAY, burnedPier, quayDebris } from './burned-quay.js';

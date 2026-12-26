@@ -18,7 +18,8 @@ import { limbedJoints } from '../../geometry/animals/limbed-landmarks.js';
 import { canineHerd } from './animal-canine-cast.js';
 import { castBeast, closeRound, strideTo } from '../../motion/animals/animal-bearing.js';
 import { crawlPhase } from '../../motion/animals/legless-pose.js';
-import { bindLimbed, limbedPose } from '../../motion/animals/limbed-pose.js';
+import { limbedPose } from '../../motion/animals/limbed-pose.js';
+import { bindLimbed } from '../../motion/animals/limbed-binding.js';
 import { limbedFolds } from './wing-fold.js';
 
 const WET = 1.35, // the tag of a wet eye

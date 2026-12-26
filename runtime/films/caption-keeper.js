@@ -16,7 +16,8 @@
  * @need a film's caption that never lies over a face
  * @module
  */
-import { CAPTION_PLACE_DEFAULTS, createCaptionPlacer, projectScreenFaces } from './caption-place.js';
+import { createCaptionPlacer } from './caption-place.js';
+import { CAPTION_PLACE_DEFAULTS, projectScreenFaces } from './caption-slots.js';
 
 const READ_EVERY = 0.15; // seconds between two looks at where the page has laid the caption, while nothing changes
 const FIRST_SCREEN = [1280, 720]; // pixels, until the page has been measured

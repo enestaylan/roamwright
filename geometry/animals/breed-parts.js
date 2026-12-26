@@ -16,7 +16,7 @@
  * @module
  */
 import { nearestWord } from '../../runtime/kinds/nearest-word.js';
-import { BONE } from '../../motion/animals/quadruped.js';
+import { BONE } from '../../motion/animals/quadruped-rig.js';
 import { atOnce } from '../../runtime/frames/in-steps.js';
 import { NO_ANIMAL_OPTIONS } from './animal-options.js';
 import { breedKind } from './breeds.js';

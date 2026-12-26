@@ -11,7 +11,7 @@ import { horsePose } from '../motion/animals/animal-bearing.js';
 import { caninePose } from '../motion/animals/animal-canine-bearing.js';
 import { CATTLE_HABITS } from '../motion/animals/cattle-habits.js';
 import { createSway } from '../motion/animals/creature-sway.js';
-import { BONE, LEGS, bindRig, makeRig } from '../motion/animals/quadruped.js';
+import { BONE, LEGS, bindRig, makeRig } from '../motion/animals/quadruped-rig.js';
 import { SOLE } from '../motion/animals/quadruped-legs.js';
 
 export const DT = 1 / 120;

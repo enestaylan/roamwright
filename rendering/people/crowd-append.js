@@ -15,7 +15,8 @@ import { RENDER_LAYERS } from '../gpu/context.js';
 import { CROWD_POSE_WIDTH } from './crowd-rig.js';
 import { foldOf } from './crowd-rows.js';
 import { boundPointCasters } from './crowd-point-shadow.js';
-import { castCrowdShadow, createCrowdBatch, createFarCrowdPair, growCrowdBatch, growCrowdCapacity } from './crowd-skinning.js';
+import { castCrowdShadow, createCrowdBatch, growCrowdBatch, growCrowdCapacity } from './crowd-skinning.js';
+import { createFarCrowdPair } from './crowd-far-batches.js';
 
 const LOOK_LEVELS = [' near', ' medium', ' light'];
 const AFTER_DEPTH_ORDER = 1;

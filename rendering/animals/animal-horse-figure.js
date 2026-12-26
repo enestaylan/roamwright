@@ -22,7 +22,7 @@ import { coatOf, maneSide } from '../../geometry/animals/animal-horse-coat.js';
 import { ironsOf } from '../../geometry/animals/animal-horse-tack.js';
 import { createSway } from '../../motion/animals/creature-sway.js';
 import { hangIrons } from '../../motion/people/figure-astride.js';
-import { bindRig, makeRig } from '../../motion/animals/quadruped.js';
+import { bindRig, makeRig } from '../../motion/animals/quadruped-rig.js';
 
 /**
  * A horse on its own skeleton, with a saddle, its cloth and a bridle when it is ridden: a near and a far skin for one mesh

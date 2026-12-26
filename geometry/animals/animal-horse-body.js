@@ -18,7 +18,7 @@ import { WITHERS, horseBuild } from './horse-breeds.js';
 import { hangEyes } from './creature-eye.js';
 import { horsePlan } from './horse-anatomy.js';
 import { headFrame, headPlace, horseLandmarks, manePivots } from './horse-landmarks.js';
-import { BONE, LEGS } from '../../motion/animals/quadruped.js';
+import { BONE, LEGS } from '../../motion/animals/quadruped-rig.js';
 import { atOnce } from '../../runtime/frames/in-steps.js';
 
 // A horse: its body sculpted as one skin (horse-anatomy.js, creature-skin.js), and what is laid on it: its eyes and ears, its long hair, its tack.
@@ -77,7 +77,7 @@ const HABITS = {
 };
 
 /**
- * The bones' joints and the hooves, in metres. A bone its creature does without is left out of the skeleton (motion/animals/quadruped.js).
+ * The bones' joints and the hooves, in metres. A bone its creature does without is left out of the skeleton (motion/animals/quadruped-rig.js).
  *
  * @param {object} landmarks The places on its body (`horseLandmarks`), as [up, ahead].
  * @param {object} build The animal's build.

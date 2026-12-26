@@ -5,7 +5,7 @@
  */
 
 import { lerp } from '../../math/numbers/scalar.js';
-import { BONE } from '../../motion/animals/quadruped.js';
+import { BONE } from '../../motion/animals/quadruped-rig.js';
 import { FACE, GAPE, LOOK, canineHeadFrame, dropped, faceOf } from './canine-landmarks.js';
 
 const HOLLOW = 0.0095; // how deep the face is sunk before the eye, in the head's own lengths

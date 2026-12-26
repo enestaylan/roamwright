@@ -1,6 +1,6 @@
 /**
  * A person's body as weights on joints, for as long as no leg carries it: from the hold it loses, through the air, to rest on
- * what stops it. Seventeen points stand for the joints, each with its share of the body's weight (body-joints.js); bones keep their lengths,
+ * what stops it. Seventeen points stand for the joints, each with its share of the body's weight (body-segments.js); bones keep their lengths,
  * joints their limits, muscles pull towards what the body tries to do (arms that seek a hold, legs that tread the air) as far
  * as there is life in it, and the rest is gravity, air, water and the ground. In the air the body turns about its own middle
  * with the turn it left with, whatever its limbs do.
@@ -15,7 +15,8 @@
  * @module
  */
 import { clamp, sstep } from '../../math/numbers/scalar.js';
-import { BONES, BodyJoints, DRAG, JOINT, JOINTS, MASS, THICK } from './body-joints.js';
+import { BodyJoints } from './body-segments.js';
+import { BONES, DRAG, JOINT, JOINTS, MASS, THICK } from './body-segments.js';
 import { BODY_TERMINAL, GRAVITY } from '../physics/free-fall.js';
 import { BEAMS_MOST, BEAM_NUMBERS } from './beam-numbers.js';
 

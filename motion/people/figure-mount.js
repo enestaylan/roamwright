@@ -9,7 +9,7 @@
 import * as THREE from 'three';
 import { cycleDelta } from '../../math/numbers/periodic.js';
 import { TAU, clamp, sstep } from '../../math/numbers/scalar.js';
-import { BONE, rememberBoneRest, restoreBoneRest } from '../animals/quadruped.js';
+import { BONE, rememberBoneRest, restoreBoneRest } from '../animals/quadruped-rig.js';
 import { horsePose } from '../animals/animal-bearing.js';
 import { carryIrons } from './figure-astride.js';
 import { horseByRider } from '../walking/figure-round-horse.js';

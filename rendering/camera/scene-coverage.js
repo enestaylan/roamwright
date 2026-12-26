@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { wrapRadians } from '../../math/numbers/periodic.js';
 import { FIGURE_HEIGHT } from '../people/figure-skeleton.js';
 import { backlitGlarePenalty, bystanderEdgePenalty, conversationBearings, ensureHeadroom, masterHoldsReveal } from './stage-framing.js';
+import { DEFAULT_POSE_SHOTS } from './coverage-poses.js';
 
 const LENS = 30, // closer shot vertical FOV (degrees) on stage-aspect screens
   STAGE_ASPECT = 1.5,
@@ -45,44 +46,6 @@ const LENS = 30, // closer shot vertical FOV (degrees) on stage-aspect screens
   HEADROOM_SHARE = 0.11,
   WALK_STEP = 0.4,
   MARCH_RATE = 1.2;
-
-/**
- * Default mapping from actor pose names to automatic coverage shot kinds (`'close'`, `'full'`, or `'pair'`).
- */
-export const DEFAULT_POSE_SHOTS = Object.freeze({
-  talk: 'close',
-  sittalk: 'close',
-  point: 'close',
-  reach: 'close',
-  cast: 'close',
-  carry: 'full',
-  sit: 'close',
-  cower: 'full',
-  kneel: 'full',
-  guard: 'full',
-  strike: 'full',
-  dead: 'full',
-  aim: 'close',
-  shoot: 'close',
-  read: 'close',
-  write: 'close',
-  warm: 'close',
-  embrace: 'pair',
-  rest: 'full',
-  crouch: 'full',
-  crawl: 'full',
-  climb: 'full',
-  lie: 'full',
-  prone: 'full',
-  slump: 'full',
-  wounded: 'full',
-  suspended: 'full',
-  bound: 'full',
-  crucified: 'full',
-  search: 'close',
-  restrain: 'pair',
-  lean: 'close',
-});
 
 const ON_THE_GROUND = { dead: true, cower: true, lie: true, prone: true, crawl: true },
   LOW = { kneel: true, crouch: true, rest: true, slump: true, wounded: true },

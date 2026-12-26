@@ -10,7 +10,7 @@ import { geometryOf } from '../../geometry/builder/builder.js';
 import { canineRig, canineWork } from '../../geometry/animals/canine-body.js';
 import { sstep } from '../../math/numbers/scalar.js';
 import { caninePose } from '../../motion/animals/animal-canine-bearing.js';
-import { BONE, LEGS, bindRig } from '../../motion/animals/quadruped.js';
+import { BONE, LEGS, bindRig } from '../../motion/animals/quadruped-rig.js';
 import { visitSkinnedVertices } from '../../motion/bodies/skin-vertices.js';
 import { atOnce } from '../../runtime/frames/in-steps.js';
 

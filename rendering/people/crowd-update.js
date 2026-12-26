@@ -19,7 +19,8 @@ import { CROWD_FAR_FRAMES, CROWD_FAR_SIT, CROWD_FAR_STILL, CROWD_FAR_STILLS } fr
 import { poseRowFor, uploadCrowdPoses } from './crowd-rows.js';
 import { boundCrowdBatch, openCrowdBatch } from './crowd-batch-bounds.js';
 import { createCrowdMinding, gradeAhead, standOnGround, turnPerson } from './crowd-minding.js';
-import { createMassPacer, flushCrowdBatch } from './crowd-skinning.js';
+import { flushCrowdBatch } from './crowd-skinning.js';
+import { createMassPacer } from './crowd-far-batches.js';
 import { crowdLens, crowdTier } from './crowd-levels.js';
 
 const MIDDLE = 0.92; // metres to the middle of a person of full size, about which it is looked for in the view

@@ -15,7 +15,7 @@ import { clamp, lerp } from '../../math/numbers/scalar.js';
 import { castBeast, strideFrames } from '../../motion/animals/animal-bearing.js';
 import { caninePose } from '../../motion/animals/animal-canine-bearing.js';
 import { castArrays } from './animal-cattle-cast.js';
-import { BONE, bindRig } from '../../motion/animals/quadruped.js';
+import { BONE, bindRig } from '../../motion/animals/quadruped-rig.js';
 import { atOnce } from '../../runtime/frames/in-steps.js';
 import { cattleWork } from './animal-cattle-figure.js';
 

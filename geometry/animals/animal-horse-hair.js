@@ -8,7 +8,7 @@
 
 import { hashNumber } from '../../math/numbers/random.js';
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
-import { BONE, MANE_BONES } from '../../motion/animals/quadruped.js';
+import { BONE, MANE_BONES } from '../../motion/animals/quadruped-rig.js';
 import { maneSide } from './animal-horse-coat.js';
 import { coatTag } from './coat-tags.js';
 import { onSkin } from './creature-drape.js';

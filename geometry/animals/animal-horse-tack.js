@@ -12,7 +12,7 @@ import { bridle } from './animal-horse-bridle.js';
 import { neckBones } from './animal-horse-hair.js';
 import { onSkin, sheet, strap } from './creature-drape.js';
 import { wayOut } from './creature-hair.js';
-import { BONE } from '../../motion/animals/quadruped.js';
+import { BONE } from '../../motion/animals/quadruped-rig.js';
 
 const LEATHER = [0.1, 0.054, 0.03],
   SEAT_LEATHER = [0.085, 0.045, 0.024],

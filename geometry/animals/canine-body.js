@@ -5,7 +5,7 @@
  */
 
 import * as THREE from 'three';
-import { BONE, LEGS, MANE_BONES, makeRig } from '../../motion/animals/quadruped.js';
+import { BONE, LEGS, MANE_BONES, makeRig } from '../../motion/animals/quadruped-rig.js';
 import { atOnce } from '../../runtime/frames/in-steps.js';
 import { breedOf } from './animal-canine-breeds.js';
 import { NO_ANIMAL_OPTIONS, animalNoise } from './animal-options.js';

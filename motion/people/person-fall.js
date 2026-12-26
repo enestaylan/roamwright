@@ -6,7 +6,7 @@
  */
 import { clamp, sstep } from '../../math/numbers/scalar.js';
 import { BodyFall } from './body-fall.js';
-import { JOINT, THICK } from './body-joints.js';
+import { JOINT, THICK } from './body-segments.js';
 import { FALL_STARTS, actFall } from './fall-acting.js';
 import { BODY_TERMINAL, GRAVITY, fallSeconds } from '../physics/free-fall.js';
 

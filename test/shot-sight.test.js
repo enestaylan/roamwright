@@ -10,7 +10,8 @@ import { standTreeCells } from '../rendering/plants/plant-cells.js';
 import { createSightSet } from '../rendering/camera/shot-sight-set.js';
 import { applyShotAdjustment } from '../rendering/camera/shot-sight-moves.js';
 import { isCut, isShown } from '../rendering/camera/shot-sight-picture.js';
-import { SHOT_SIGHT_BOUNDS, solveShotSight } from '../rendering/camera/shot-sight-solver.js';
+import { solveShotSight } from '../rendering/camera/shot-sight-solver.js';
+import { SHOT_SIGHT_BOUNDS } from '../rendering/camera/shot-sight-bounds.js';
 
 const FPS = 1 / 60;
 

@@ -7,13 +7,13 @@
  * What is set down stays where it is until it is lifted, whatever the rest of the body does; nothing goes under the ground; and
  * where a limb cannot be as the way has it (a knee into the ground, an ankle bent past its limit) it gives, not the ground.
  *
- * No Three.js: it answers with the points and the lines of motion/people/body-joints.js, which figure-ground-change.js puts on a figure's
+ * No Three.js: it answers with the points and the lines of motion/people/body-segments.js, which figure-ground-change.js puts on a figure's
  * bones. Metres, seconds and radians; the tables (ground-ways.js) are in figure units (a person 1.8 m tall), so one of another
  * size goes as their own length has it.
  * @module
  */
 import { clamp, sstep } from '../../math/numbers/scalar.js';
-import { JOINT, JOINTS } from './body-joints.js';
+import { JOINT, JOINTS } from './body-segments.js';
 import { ANKLE, BALL } from '../../geometry/bodies/figure-bones.js';
 import { AT, GROUND_WAYS, HIGH, LOW, OF_FOOT, OF_HAND, PARTS } from './ground-ways.js';
 import { angleTo, anklePoints, footLine, goRound, leanTo, shank, shinLine, sideOf } from '../bodies/limb-lines.js';

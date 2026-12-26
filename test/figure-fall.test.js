@@ -12,7 +12,7 @@ import {
   geometryOf,
 } from '../index.js';
 import { BodyFall, standingPoints } from '../motion/people/body-fall.js';
-import { JOINT, JOINTS, LIMITS } from '../motion/people/body-joints.js';
+import { JOINT, JOINTS, LIMITS } from '../motion/people/body-segments.js';
 import { readPoints } from '../motion/people/figure-fall-bones.js';
 import { createSceneCombat } from '../motion/fights/melee-combat.js';
 import { fightFx } from '../motion/fights/melee-state.js';

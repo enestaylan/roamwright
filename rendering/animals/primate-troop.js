@@ -25,7 +25,7 @@ import * as THREE from 'three';
 import { NO_ANIMAL_OPTIONS } from '../../geometry/animals/animal-options.js';
 import { canineRig } from '../../geometry/animals/canine-body.js';
 import { caninePose } from '../../motion/animals/animal-canine-bearing.js';
-import { bindRig } from '../../motion/animals/quadruped.js';
+import { bindRig } from '../../motion/animals/quadruped-rig.js';
 
 const STEP = 0.1, // the longest step of its clock, seconds
   REACH = new THREE.Sphere(new THREE.Vector3(0, 0.8, 0), 1.7), // about one of them at size 1, however it sits
