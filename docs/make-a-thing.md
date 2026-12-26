@@ -599,7 +599,7 @@ Its rows take `against` a wall or a place in the room, `along` it from 0 to 1, `
 | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | `geometry/props/furniture-parts.js`  | `legs`, `trestles`, `backrest`, `armrests`, `cushion`                                                                                          |
 | `geometry/props/plank-top.js`        | `plankTop`                                                                                                                                     |
-| `geometry/props/box-parts.js`        | `boardBox`, `lid`, `ironBands`                                                                                                                 |
+| `geometry/props/box-parts.js`        | `boardBox`, `lid`, `lidHandle`, `ironBands`                                                                                                    |
 | `geometry/props/door-leaf.js`        | `plankLeaf`                                                                                                                                    |
 | `geometry/props/casework-parts.js`   | `doors`, `drawers`                                                                                                                             |
 | `geometry/props/shelf-parts.js`      | `shelving`, `panelling`, `heldRail`                                                                                                            |
@@ -649,6 +649,11 @@ Its rows take `against` a wall or a place in the room, `along` it from 0 to 1, `
 | `geometry/props/strap-part.js`       | `strapThrough`, `rodThrough`: leather and metal through the places you tell                                                                    |
 | `geometry/props/bound-cloth.js`      | `boundCloth`, `cover`                                                                                                                          |
 | `geometry/props/standing-bones.js`   | `standingBones`                                                                                                                                |
+| `geometry/props/ruined-seats.js`     | `steppedDais`, `smashedThrone`, `ringInstrument`, `clawScores`                                                                                 |
+| `geometry/props/ragged-figure.js`    | `raggedFigure`                                                                                                                                 |
+| `geometry/props/held-captive.js`     | `heldCaptive`                                                                                                                                  |
+| `geometry/props/wind-drift.js`       | `windDrift`                                                                                                                                    |
+| `geometry/props/metal-dome.js`       | `metalDome`, `wroughtCrown`                                                                                                                    |
 | `geometry/props/bone-parts.js`       | `skull`, `beastSkull`                                                                                                                          |
 | `geometry/props/bone-throne.js`      | `boneThrone`                                                                                                                                   |
 | `geometry/props/skeleton-parts.js`   | `longBone`, `ribcage`, `hipBones`, `limbBones`, `barbedSpine`                                                                                  |

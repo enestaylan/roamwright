@@ -11,7 +11,7 @@
  * ```
  *
  * @level part
- * @need doors, windows, lamps, a driver's box and a roof rail for a coach of my own
+ * @need doors, windows, painted panels, lamps, a driver's box and a roof rail for a coach of my own
  * @module
  */
 import { dim } from '../../math/numbers/color.js';
@@ -59,6 +59,48 @@ export const coachWindow = definePart(
       for (const side of [-1, 1]) beam(gilt, uprightAt(x + (side * wide) / 2, [up, up + high], z), [0.05, 0.05], gold);
     });
     return { pane: jointOn(own, [x, up + high / 2, proud], wide, high) };
+  },
+);
+
+/**
+ * A row of raised panels along the side of a wagon, painted, a lozenge on each, between two gilt rails: what makes a plain wagon a rich one's.
+ */
+export const panelRow = definePart(
+  'panelRow',
+  {
+    count: [5, 1, 40],
+    long: [3.6, 0.2, 20, 'm'], // the whole row
+    up: [0.35, -1, 6, 'm'], // the panels' foot
+    high: [0.35, 0.05, 3, 'm'],
+    lozenge: [0.21, 0, 2, 'm'], // across, 0 for none
+    proud: [0.03, 0, 0.3, 'm'],
+    paint: [PAINT],
+    gilt: [GILT],
+  },
+  (into, own) => {
+    const { count, long, up, high, lozenge, proud } = own,
+      each = long / count,
+      gold = C(own.gilt),
+      face = C(own.paint);
+    within(into, own, ['paint', 'gilt'], (paint, gilt) => {
+      for (let i = 0; i < count; i++) {
+        const x = (i + 0.5 - count / 2) * each;
+        beam(paint, uprightAt(x, [up, up + high], proud), [each - 0.1, 0.045], face);
+        if (lozenge)
+          beam(gilt, [[x - lozenge * 0.35, up + high / 2 - lozenge * 0.35, proud + 0.03], [x + lozenge * 0.35, up + high / 2 + lozenge * 0.35, proud + 0.03]], [lozenge, 0.02], gold, { side: [-1, 1, 0] }); // prettier-ignore
+      }
+      for (const y of [up - 0.03, up + high + 0.03])
+        beam(
+          gilt,
+          [
+            [-long / 2 - 0.05, y, proud + 0.01],
+            [long / 2 + 0.05, y, proud + 0.01],
+          ],
+          [0.04, 0.05],
+          gold,
+        );
+    });
+    return {};
   },
 );
 

@@ -14,6 +14,22 @@ import * as THREE from 'three';
 import { paddedColour } from '../../geometry/meshes/geometry-view.js';
 import { vertexLayoutKey } from '../gpu/pixel-draw.js';
 
+const AS_BYTES = { bytes: Int8Array, colours: Uint8Array };
+/**
+ * A triangle with no area that carries the vertex layout of another shape, to have its program and its pipeline built before that shape is there.
+ *
+ * @param {Object<string, number | [number, 'bytes' | 'colours']>} layout Each attribute's numbers to a corner; with `bytes` or `colours`, packed so, signed or not.
+ * @returns {THREE.BufferGeometry}
+ */
+export function standInGeometry(layout) {
+  const geometry = new THREE.BufferGeometry().setIndex(new THREE.BufferAttribute(new Uint16Array([0, 1, 2]), 1));
+  for (const [name, told] of Object.entries({ position: 3, ...layout })) {
+    const [size, packed] = Array.isArray(told) ? told : [told];
+    geometry.setAttribute(name, new THREE.BufferAttribute(new (AS_BYTES[packed] ?? Float32Array)(size * 3), size, !!packed));
+  }
+  return geometry;
+}
+
 /** Milliseconds of play the warming triangles are still drawn for. */
 export const SHOWN_IN_PLAY_MS = 1000;
 

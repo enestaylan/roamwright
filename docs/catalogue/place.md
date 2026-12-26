@@ -302,6 +302,17 @@ const shelters = [],
 
 **Gives back:** Sentries and walkers along the picket line. **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js).
 
+## A port in a cleft of a cliff, or the sea cliff a whole town stands on
+
+`raiseCleftHarbour` of `geometry/towns/town-cliffs.js`. The rock a port stands in, built into the town's kit: the harbour that is a cleft cut through its cliff in place of a quay (geometry/towns/cleft-harbour.js), with the net slung over it, and the sea cliff along its front. The faces go into builders of their own (`kit.strata`, `kit.cliff`), to be drawn as the land's rock and not the town's stone; the hawsers and what hangs on them into `kit.rig`, drawn near and far alike.
+
+```js
+import { raiseCleftHarbour, raiseTownCliff } from 'roamwright/geometry/towns/town-cliffs.js';
+
+raiseCleftHarbour(kit, (u, v) => landHeight(...kit.f.world(u, v)));
+raiseTownCliff(kit);
+```
+
 ## A quarter of a town of today drawn, near and far
 
 `createCityQuarterView` of `rendering/towns/city-quarter-view.js`. Shows a quarter of a town of today: the houses near the eye in full, those farther off with less and less of what cannot be seen, the streets under them, all in a handful of draws. Houses are made as they are wanted, one at a time. One form passes into the next pixel by pixel over a stretch of distance, so nobody who moves sees a house change.
@@ -383,6 +394,18 @@ place.faults; // what in the map cannot be so, each in words
 ```
 
 **Gives back:** The place, its ground baked. **Shown by:** [from-map.js](../../examples/from-map.js).
+
+## A river's gorge with walls of rock, drifting ice and a bridge from rim to rim
+
+`raiseGorge` of `rendering/land/gorge-works.js`. What a land's cells are too broad to draw of a river's gorge: a rock face on each of its walls from under the water to the rim, ice floes that ride its water, and one great stone arch for each road that crosses it.
+
+```js
+import { raiseGorge } from 'roamwright/rendering/land/gorge-works.js';
+
+const { walls, arches, decks } = raiseGorge(river, { group, ground, riverLevel, seaLevel: 0, places, roads, materials: { rock, ice, stone } });
+```
+
+**Gives back:** Each arch as `{ x, z, dx, dz, len, hw }`, and the floors one walks on.
 
 ## A room furnished by its use, in a style of my own
 
@@ -497,6 +520,16 @@ houses.kitAt(kit, 4, 0, 2, 0.3, false, stoneFence, mulberry32(3)); // at x 4, z 
 ```
 
 **Gives back:** Builders, each (kit, random, ...) into a kit's builders. `reedAwning(kit, random, wide, deep)` stands before the front of a hut `wide` by `deep` metres; `crumbledWall(kit, random, height, thick)` takes metres. **Shown by:** [camps-shelters.js](../../examples/camps-shelters.js).
+
+## A shipwright's or a timber yard, a corral or boats on a beach, placed in a town's plan
+
+`raiseTownYards` of `geometry/towns/town-yards.js`. The craft yards of a town, from rows: slipways, seasoning timber, log piles, saw trestles, log rafts and drying racks (geometry/towns/craft-yards.js), corrals of post and rail with their trough and fodder, and boats drawn up on a beach. Each is built into the town's own timber and stone, so a yard is seen as far as the town's quay and piers are, and keeps the visitor off its ground.
+
+```js
+import { raiseTownYards } from 'roamwright/geometry/towns/town-yards.js';
+
+raiseTownYards(kit, [{ kind: 'slipway', u: 40, v: 6, rise: 0.4, hull: { length: 20 } }, { kind: 'corral', u: -30, v: 50, r: 9, horses: 4 }], random);
+```
 
 ## A sky, a storm on the horizon, a bank of cloud or a gateway of a realm unlike the land
 
