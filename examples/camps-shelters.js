@@ -10,6 +10,7 @@ import { standOnGround } from 'roamwright/geometry/props/on-ground.js';
 import { buildThing } from 'roamwright/geometry/props/thing-kinds.js';
 import { campWalker } from 'roamwright/geometry/towns/camp-primitives.js';
 import { SHELTER_RUNS, createCampShelters } from 'roamwright/geometry/towns/camp-shelters.js';
+import { mazeWalls } from 'roamwright/math/plane/maze.js';
 
 /** Where the lane stands on the page's ground, metres. */
 export const SHELTER_LANE = { x: -122, z: -22, radius: 26 };
@@ -162,6 +163,10 @@ export function buildLostHouse({ worldGroup, groundAt, houseKit, kitMeshes, wind
   put('column', -11, -5, { high: 4.4 });
   put('brokenColumn', -11, -1.4, { high: 2.1 });
   put('fallenColumn', -12.6, 2.4, { yaw: 1.2 });
+  // the walks of its garden, gone to low walls
+  const garden = { cols: 6, rows: 3, cell: 3.4, x0: -10.2, z0: -19.5 };
+  for (const [ax, az, bx, bz] of mazeWalls({ ...garden, breach: 0.25, mouth: 0.4, random: mulberry32(seed + 17) }))
+    put('brokenWall', (ax + bx) / 2, (az + bz) / 2, { yaw: ax === bx ? Math.PI / 2 : 0, long: garden.cell + 0.3, high: 1.1, thick: 0.4 });
   kitMeshes.kitStatic(kit, worldGroup);
   cloth.mesh(createSailclothMaterial({ wind: wind.uniforms, time }), worldGroup, true);
   const [x, z] = lie(3, 21);

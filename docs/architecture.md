@@ -314,6 +314,6 @@ With the same seed and the same settings, every hill, house and face comes out t
 | the poses an animal's herd is cast in    | `rendering/animals/`: `animal-…-cast`, `still-herd`                                                                 |
 | how it is lit, coloured or drawn         | `rendering/`: a surface in `materials/`, the rest in the folder of its subject                                      |
 | when it is loaded, or what the page does | `runtime/loading/`, `runtime/pages/`                                                                                |
-| chance, noise, curves, colours           | `math/numbers/`, `math/plane/`                                                                                      |
+| chance, noise, curves, colours, a maze   | `math/numbers/`, `math/plane/`                                                                                      |
 | how a world is built, checked and served | `scripts/`, with `scripts/world.mk` for its Makefile                                                                |
 | what a frame costs                       | `tools/`, and `rendering/measure/perf-probe.js`                                                                     |
