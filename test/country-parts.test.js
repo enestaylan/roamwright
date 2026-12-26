@@ -14,7 +14,7 @@ import { cutFace, furrowedTrunk } from '../geometry/props/old-trunk-parts.js';
 import { standOnGround } from '../geometry/props/on-ground.js';
 import { createHarbourProps } from '../geometry/props/prop-harbour.js';
 import { standing } from '../geometry/props/craft.js';
-import { silkNest } from '../geometry/props/growth-parts.js';
+import { mossCushions, silkNest } from '../geometry/props/growth-parts.js';
 import { puddle } from '../geometry/props/puddle-parts.js';
 import { stone, stones } from '../geometry/props/rock-parts.js';
 import { fanShell } from '../geometry/props/shell-parts.js';
@@ -254,4 +254,31 @@ test('a kind of open country stands by its name', () => {
   const kit = houses.kitNew();
   standOnGround(kit, 'scrub', { long: 0.8 });
   sound(kit.wood);
+});
+
+test('cushions of moss lie in a mat or round a rim, low, on the ground', () => {
+  const into = { cloth: new GB() },
+    groundAt = x => 0.2 * x;
+  mossCushions(into, { wide: 4, count: 8, ring: true, least: 0.5, most: 0.8, tall: 0.25, groundAt });
+  const { position } = into.cloth.parts();
+  for (let i = 0; i < position.length; i += 3) {
+    const [x, y, z] = position.subarray(i, i + 3);
+    assert.ok(Math.hypot(x, z) > 1.1 && Math.hypot(x, z) < 3.1, 'none in the middle of what they lie round');
+    assert.ok(y - groundAt(x) < 0.25 && y - groundAt(x) > -0.06);
+  }
+});
+
+test('a strewn stone told to lies with the slope, its front down the hill', () => {
+  const kit = houses.kitNew(),
+    row = { kind: 'boulder', wide: 20, count: 12, least: 1, most: 3, turned: 0, seed: 5 },
+    land = { groundAt: x => 0.6 * x };
+  for (const { yaw } of strewThings(kit, [{ ...row, lies: 1 }], land))
+    assert.ok(Math.abs(yaw + Math.PI / 2) < 1e-6, 'towards -x, where the ground falls');
+  const flat = strewThings(houses.kitNew(), [row], { groundAt: () => 0 }),
+    level = strewThings(houses.kitNew(), [{ ...row, lies: 1 }], land);
+  assert.deepEqual(
+    level.map(({ x, z, size }) => [x, z, size]),
+    flat.map(({ x, z, size }) => [x, z, size]),
+    'each where it was',
+  );
 });

@@ -2544,9 +2544,9 @@ beatenWay(new GeometryBuilder(), told);
 wayRags(new GeometryBuilder(), { ...told, side: -1 });
 ```
 
-## A trunk, a bough, a root, a stalk, a cap or a nest of silk, for a plant or a dead tree of my own
+## A trunk, a bough, a root, a stalk, a cap, a nest of silk or cushions of moss, for a plant or a dead tree of my own
 
-`bole` of `geometry/props/growth-parts.js`. What grows, and what is left of it: a trunk whole, sawn or snapped, standing or fallen, its boughs and roots, the plate of earth a storm tears up with them, a stalk and a mushroom's cap, the bags caterpillars spin in its forks. Each goes on from its joint: a bough and a root along its front, the rest upright.
+`bole` of `geometry/props/growth-parts.js`. What grows, and what is left of it: a trunk whole, sawn or snapped, standing or fallen, its boughs and roots, the plate of earth a storm tears up with them, a stalk and a mushroom's cap, the bags caterpillars spin in its forks, cushions of moss. Each goes on from its joint: a bough and a root along its front, the rest upright.
 
 ```js
 import { bole, bough } from 'roamwright/geometry/props/growth-parts.js';

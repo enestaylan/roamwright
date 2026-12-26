@@ -215,7 +215,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a tor, a stack or a stretch of cliff that stands by itself](part.md#a-tor-a-stack-or-a-stretch-of-cliff-that-stands-by-itself): `crag`
 - [a tower that leans over the roofs of its town](part.md#a-tower-that-leans-over-the-roofs-of-its-town): `addLeaningTower`
 - [a trodden road, a drove or a causeway of mud over a plain or a flood, with ragged edges](part.md#a-trodden-road-a-drove-or-a-causeway-of-mud-over-a-plain-or-a-flood-with-ragged-edges): `beatenWay`
-- [a trunk, a bough, a root, a stalk, a cap or a nest of silk, for a plant or a dead tree of my own](part.md#a-trunk-a-bough-a-root-a-stalk-a-cap-or-a-nest-of-silk-for-a-plant-or-a-dead-tree-of-my-own): `bole`
+- [a trunk, a bough, a root, a stalk, a cap, a nest of silk or cushions of moss, for a plant or a dead tree of my own](part.md#a-trunk-a-bough-a-root-a-stalk-a-cap-a-nest-of-silk-or-cushions-of-moss-for-a-plant-or-a-dead-tree-of-my-own): `bole`
 - [a trunk, a neck, a head, legs or a tail, for a beast of my own](part.md#a-trunk-a-neck-a-head-legs-or-a-tail-for-a-beast-of-my-own): `trunk`
 - [a tuft of a plain's or a dry land's grass, near and far](part.md#a-tuft-of-a-plains-or-a-dry-lands-grass-near-and-far): `tussockGeometry`
 - [a walk of boards on piles round a pond or along a bank](part.md#a-walk-of-boards-on-piles-round-a-pond-or-along-a-bank): `boardwalk`

@@ -176,7 +176,7 @@ standOnGround(kit, 'mushrooms', { x: -2, z: 1.8, seed: 3 });
 
 All of them stand in the old quarry of the [camps example](https://enestaylan.github.io/roamwright/examples/camps-and-villages.html?view=quarry), laid out in 25 lines (`examples/camps-shelters.js`).
 
-Open country is strewn by rows: `strewThings` puts so many of a kind over a piece of ground or along a line, few of them large, on the ground and where they may stand.
+Open country is strewn by rows: `strewThings` puts so many of a kind over a piece of ground or along a line, few of them large, on the ground and where they may stand. On a steep bank `lies: 1` lays stones with the slope, so that none shows its underside.
 
 ```js
 import { strewThings } from 'roamwright/geometry/props/strewn-things.js';
@@ -514,7 +514,7 @@ Its rows take `against` a wall or a place in the room, `along` it from 0 to 1, `
 | `geometry/props/dressed-parts.js`   | `dressed` (squared stone), `hewnSeat`                                                                               |
 | `geometry/props/rock-parts.js`      | `stone`, `stones` (`strewn`, `heaped` or in a `ring`)                                                               |
 | `geometry/props/crag-part.js`       | `crag`                                                                                                              |
-| `geometry/props/growth-parts.js`    | `bole`, `bough`, `root`, `rootPlate`, `stalk`, `cap`, `silkNest`                                                    |
+| `geometry/props/growth-parts.js`    | `bole`, `bough`, `root`, `rootPlate`, `stalk`, `cap`, `silkNest`, `mossCushions`                                    |
 | `geometry/props/ground-parts.js`    | `sward`, `antNest`, `mudPile`                                                                                       |
 | `geometry/props/laid-stones.js`     | `stoneLine`, `stoneVein`, `dryWall`: along a line, on the ground wherever it goes                                   |
 | `geometry/props/line-parts.js`      | `bentLimbs`, `slungThreads`: roots, withies and webs told by their lines alone                                      |
