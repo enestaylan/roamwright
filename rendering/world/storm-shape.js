@@ -7,7 +7,7 @@
  * ```js
  * import { Color, Scene } from 'three';
  * import { mulberry32 } from 'roamwright/math/numbers/random.js';
- * import { createStormShape } from 'roamwright/rendering/sky/storm-shape.js';
+ * import { createStormShape } from 'roamwright/rendering/world/storm-shape.js';
  *
  * const shape = createStormShape(new Scene(), {
  *   from: { x: 0, z: 0 },
@@ -30,8 +30,8 @@ import { clamp, sstep } from '../../math/numbers/scalar.js';
 import { overFrames } from '../../runtime/frames/in-steps.js';
 import { stillBeastWork } from '../animals/still-beast.js';
 import { createGroundCrackMaterial, groundCrackGeometry } from '../land/ground-cracks.js';
-import { createDustCurtainMaterial, dustCurtainGeometry } from './curtain-sheets.js';
-import { createStormSilhouetteMaterial } from './storm-silhouette.js';
+import { createDustCurtainMaterial, dustCurtainGeometry } from '../sky/curtain-sheets.js';
+import { createStormSilhouetteMaterial } from '../sky/storm-silhouette.js';
 
 /** When each of it shows and how large it is: metres, radians and seconds after it begins. */
 export const STORM_SHAPE = Object.freeze({

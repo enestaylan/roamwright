@@ -1662,12 +1662,12 @@ const nod = defineAct(1.2, 'right', [[0.4, { nod: 0.3 }]]);
 
 ## A giant shape seen for a moment in a storm of dust, with the ground cracking and glowing before it
 
-`createStormShape` of `rendering/sky/storm-shape.js`. A vast shape that comes for a few breaths out of a storm of dust, more felt than seen, while the ground before it splits in cracks that glow as they run and then go dark: a god dragged into the world, a giant behind the weather. The cracks (`rendering/land/ground-cracks.js`), the curtains of dust (`rendering/sky/curtain-sheets.js`) and the air over the shape (`rendering/sky/storm-silhouette.js`) are drawn by their own modules; this one says when each of them shows.
+`createStormShape` of `rendering/world/storm-shape.js`. A vast shape that comes for a few breaths out of a storm of dust, more felt than seen, while the ground before it splits in cracks that glow as they run and then go dark: a god dragged into the world, a giant behind the weather. The cracks (`rendering/land/ground-cracks.js`), the curtains of dust (`rendering/sky/curtain-sheets.js`) and the air over the shape (`rendering/sky/storm-silhouette.js`) are drawn by their own modules; this one says when each of them shows.
 
 ```js
 import { Color, Scene } from 'three';
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
-import { createStormShape } from 'roamwright/rendering/sky/storm-shape.js';
+import { createStormShape } from 'roamwright/rendering/world/storm-shape.js';
 
 const shape = createStormShape(new Scene(), {
   from: { x: 0, z: 0 },
@@ -6152,11 +6152,11 @@ balcony(into, { at: front.at, up: 5.2, wide: 4 });
 
 ## Sand or snow banked against a wall, a road or a wreck, or a tongue of it over a pavement
 
-`windDrift` of `geometry/land/wind-drift.js`. Sand or snow that the wind has laid against something or over it: a low mound with a long flank to the wind and a short one behind its crest, thinning to nothing at its edge, on the ground under it.
+`windDrift` of `geometry/props/wind-drift.js`. Sand or snow that the wind has laid against something or over it: a low mound with a long flank to the wind and a short one behind its crest, thinning to nothing at its edge, on the ground under it.
 
 ```js
 import { standing } from 'roamwright/geometry/props/craft.js';
-import { windDrift } from 'roamwright/geometry/land/wind-drift.js';
+import { windDrift } from 'roamwright/geometry/props/wind-drift.js';
 
 windDrift(into, { at: standing(2, 0, 0), wide: 6, deep: 3, high: 0.7 }); // the wind comes from +z
 ```
@@ -7376,10 +7376,10 @@ brokenTiles(new GeometryBuilder(), { across: 9, along: 11, figure: leaf, groundA
 
 ## The trees, palms, scrub and stones of a whole land raised from where they were planned to stand, near and far
 
-`raisePlantCover` of `rendering/batches/plant-cover.js`. The plants of a whole country raised over its ground, once it is known where each stands: a batch of each kind to a square of ground, drawn only while the eye is within its range. Trees hand over one by one, near model to far to a picture of it, each at its own distance, so that no line shows where one kind of copy gives way to the next (rendering/batches/cell-lod.js); low growth that is told as a `stand` is drawn as one (rendering/plants/plant-stand.js).
+`raisePlantCover` of `rendering/plants/plant-cover.js`. The plants of a whole country raised over its ground, once it is known where each stands: a batch of each kind to a square of ground, drawn only while the eye is within its range. Trees hand over one by one, near model to far to a picture of it, each at its own distance, so that no line shows where one kind of copy gives way to the next (rendering/batches/cell-lod.js); low growth that is told as a `stand` is drawn as one (rendering/plants/plant-stand.js).
 
 ```js
-import { raisePlantCover } from 'roamwright/rendering/batches/plant-cover.js';
+import { raisePlantCover } from 'roamwright/rendering/plants/plant-cover.js';
 
 const cover = await raisePlantCover(group, placed, { kinds, atlas, view: geometry => geometry });
 cover.update({ x: 0, y: 2, z: 0 }, { nearCap: 135, density: 1, share: 1, lod: { lensScale: 1, farDistance: 900, impostorDistance: 3200, camera } });

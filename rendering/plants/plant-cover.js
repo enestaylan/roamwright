@@ -13,8 +13,8 @@
  * @module
  */
 import { instancedMesh, instancedTwin, splitInstanceVariants } from '../../geometry/builder/instances.js';
-import { standPlants } from '../plants/plant-stand.js';
-import { createCellLod } from './cell-lod.js';
+import { standPlants } from './plant-stand.js';
+import { createCellLod } from '../batches/cell-lod.js';
 
 const FEW_TREES = 8, // a cell of this many trees or fewer keeps one model for all of them: they stand too far apart to read as one tree repeated
   TREE_SQUARE = 250; // metres: far-batch grouping square for trees (tighter frustum bounds without duplicating cover buffers)

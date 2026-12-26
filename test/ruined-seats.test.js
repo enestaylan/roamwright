@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Box3, BufferAttribute, Color, Matrix4, Vector3 } from 'three';
 import { GeometryBuilder } from '../geometry/builder/builder.js';
-import { windDrift } from '../geometry/land/wind-drift.js';
+import { windDrift } from '../geometry/props/wind-drift.js';
 import { clawScores, ringInstrument, smashedThrone, steppedDais } from '../geometry/props/ruined-seats.js';
 import { raggedFigure } from '../geometry/props/ragged-figure.js';
 import { heldCaptive } from '../geometry/props/held-captive.js';

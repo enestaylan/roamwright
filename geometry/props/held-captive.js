@@ -17,7 +17,7 @@ import { dim } from '../../math/numbers/color.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { definePart } from '../builder/assemble.js';
 import { C, createFigureUnitShapes, defaultUnitShapes, stick, TRS } from '../builder/primitives.js';
-import { buildRootTube } from '../plants/plant-roots.js';
+import { sweepTube } from '../shapes/swept-tube.js';
 import { within } from './craft.js';
 
 let figure = null;
@@ -85,9 +85,10 @@ export const heldCaptive = definePart(
       }
       for (let k = 0; k < binds; k++) {
         const high = y + (k * 0.16 - 0.16) * size,
+          thick = (0.03 + chance() * 0.025) * size,
           wall = -0.42 * size, // back in the wall, wherever its face is
           off = () => (chance() - 0.5) * 0.3 * size;
-        buildRootTube(
+        sweepTube(
           builder,
           [
             [0.52 * size, high + off(), wall],
@@ -95,7 +96,13 @@ export const heldCaptive = definePart(
             [-0.16 * size, high - 0.03 * size, out + 0.18 * size],
             [-0.52 * size, high + off(), wall],
           ],
-          { baseRadius: (0.03 + chance() * 0.025) * size, color: dim(C(bind, 0.08, chance), 1.15), sides: 6, random: chance },
+          {
+            sides: 6,
+            clockwise: true,
+            radius: along => thick * (1 - 0.7 * along),
+            color: dim(C(bind, 0.08, chance), 1.15),
+            shade: () => 0.86 + 0.28 * chance(),
+          },
         );
       }
     });

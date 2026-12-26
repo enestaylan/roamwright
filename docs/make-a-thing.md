@@ -644,7 +644,7 @@ Its rows take `against` a wall or a place in the room, `along` it from 0 to 1, `
 | `geometry/props/ruined-seats.js`     | `steppedDais`, `smashedThrone`, `ringInstrument`, `clawScores`                                                                                 |
 | `geometry/props/ragged-figure.js`    | `raggedFigure`                                                                                                                                 |
 | `geometry/props/held-captive.js`     | `heldCaptive`                                                                                                                                  |
-| `geometry/land/wind-drift.js`        | `windDrift`                                                                                                                                    |
+| `geometry/props/wind-drift.js`       | `windDrift`                                                                                                                                    |
 | `geometry/towns/metal-dome.js`       | `metalDome`, `wroughtCrown`                                                                                                                    |
 | `geometry/props/bone-parts.js`       | `skull`, `beastSkull`                                                                                                                          |
 | `geometry/props/bone-throne.js`      | `boneThrone`                                                                                                                                   |

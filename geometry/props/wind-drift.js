@@ -4,7 +4,7 @@
  *
  * ```js
  * import { standing } from 'roamwright/geometry/props/craft.js';
- * import { windDrift } from 'roamwright/geometry/land/wind-drift.js';
+ * import { windDrift } from 'roamwright/geometry/props/wind-drift.js';
  *
  * windDrift(into, { at: standing(2, 0, 0), wide: 6, deep: 3, high: 0.7 }); // the wind comes from +z
  * ```
@@ -17,8 +17,8 @@ import { mulberry32 } from '../../math/numbers/random.js';
 import { sstep } from '../../math/numbers/scalar.js';
 import { definePart } from '../builder/assemble.js';
 import { C } from '../builder/primitives.js';
-import { underOf, within } from '../props/craft.js';
-import { writeShared } from '../props/shared-corners.js';
+import { underOf, within } from './craft.js';
+import { writeShared } from './shared-corners.js';
 
 const ROWS = 9,
   LINES = 7,
