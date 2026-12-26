@@ -1,5 +1,5 @@
 /**
- * The recipes of ruins: a length of broken wall, a hole through one, a corner of a house, the shell of one with its floor, the footings that are left of it, a
+ * The recipes of ruins: a length of broken wall, a hole through one, a corner of a house, the shell of one with its floor, or burnt out, the footings that are left of it, a
  * column snapped off or fallen.
  *
  * @level whole
@@ -8,6 +8,9 @@
 import { beamHeap, brokenColumn, brokenWall, fallenDrums, houseShell } from './ruin-parts.js';
 import { stones } from './rock-parts.js';
 import { holeThrough } from './wall-hole.js';
+
+// Broken charred stuff, a pale stone among it.
+const CINDERS = { least: 0.14, most: 0.7, tall: 0.24, made: 'broken', stone: [0x453d38, 0x3a332f, 0x817870], mottled: 0.28, sunk: 0.2 };
 
 /** @type {Object<string, { title: string, usual?: object, recipe: object }>} What is left of buildings, by name. */
 export const RUINS = {
@@ -36,6 +39,17 @@ export const RUINS = {
         made: 'block',
       },
       beams: { part: beamHeap, on: 'walls.floor' },
+    },
+  },
+  // the roof has come down inside and burnt out: black walls, charred timbers across the floor, cinders within and before the door
+  burntHouse: {
+    title: 'House burnt out',
+    usual: { stone: 0x675044, charred: 0.75, fallen: 0.48, windows: 0, high: 3.2 },
+    recipe: {
+      walls: { part: houseShell },
+      cinders: { ...CINDERS, part: stones, on: 'walls.floor', wide: 5.6, deep: 4.8, count: 150 },
+      ash: { ...CINDERS, part: stones, wide: 11, deep: 9, count: 110 },
+      beams: { part: beamHeap, on: 'walls.floor', count: 6, long: 4.4, wide: 2.8, thick: 0.2, charred: 0.8 },
     },
   },
   footings: {

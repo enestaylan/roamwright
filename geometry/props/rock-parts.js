@@ -120,8 +120,8 @@ function family(made, seed, plain) {
 }
 
 /**
- * Stones by the dozen, many small to few large: strewn over the ground, heaped, or in a ring. Joint: `places`, where each stands that is
- * large enough to be walked round, as wide as it is.
+ * Stones by the dozen, many small to few large: strewn over the ground, heaped, or in a ring. Joints: `places`, where each stands that is
+ * large enough to be walked round, as wide as it is, and of a heap its `top`.
  */
 export const stones = definePart(
   'stones',
@@ -181,6 +181,6 @@ export const stones = definePart(
         if (size > BARS) places.push(standAt({ bone: own.bone }, [x, ground + up, z], size, size));
       }
     });
-    return { places };
+    return { places, ...(lay === 'heaped' && { top: standAt(own, [0, high * 0.9, 0]) }) };
   },
 );

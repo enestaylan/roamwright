@@ -18,3 +18,4 @@ export { createParticleEmitters } from './particle-emitters.js';
 export { createBurntHole } from './burnt-hole.js';
 export { createOpeningHands } from './opening-hands.js';
 export { surfSpray } from './surf-spray.js';
+export { createBlownOff } from './blown-off.js';

@@ -36,6 +36,15 @@ export const ROCK = {
     usual: { wide: 1.5, high: 0.95, least: 0.22, most: 0.5, count: 60, made: 'field' },
     recipe: { heap: { part: stones, lay: 'heaped', middle: 0.8 } },
   },
+  // a cairn at a fork, with a long stone laid on its top that shows the way: along its own x
+  waymark: {
+    title: 'Cairn that points the way',
+    usual: { wide: 1.35, high: 1, least: 0.18, most: 0.42, count: 70, made: 'field' },
+    recipe: {
+      heap: { part: stones, lay: 'heaped', middle: 0.9 },
+      point: { part: stone, on: 'heap.top', wide: 0.5, high: 0.14, deep: 0.18, made: 'slab' },
+    },
+  },
   stoneRing: {
     title: 'Ring of stones',
     usual: { wide: 1.2, least: 0.2, most: 0.3, count: 11, made: 'field' },
