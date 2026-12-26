@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import { clamp, lerp, TAU } from '../../math/numbers/scalar.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { unitInPlace } from '../../math/numbers/vectors.js';
+import { TRS } from '../builder/primitives.js';
 import { LEAF_CARD_TILES, TILES_ACROSS } from './leaf-atlas.js';
 
 /**
@@ -286,4 +287,28 @@ export function addLeafCards(parts, transform, tint, options = {}) {
     written++;
   }
   return written;
+}
+
+/**
+ * Fine twigs or leaves at the ends of a tree's boughs: a small clump of cards on each tip, so that a crown grows where the wood reaches and the sky
+ * shows between. The boughs' joints are those `standOnGround` or `buildThing` give of a tree (`deadTree`, `snag`), as `limbs`.
+ *
+ * @param {{ p: number[], n: number[], c: number[], l: number[] }} parts - The plant's parts (`shapeParts`), in the frame the tree was built in.
+ * @param {{ tips: { at: THREE.Matrix4 }[] } | { tips: { at: THREE.Matrix4 }[] }[]} limbs - One bough's joints or a list of them.
+ * @param {(x: number, y: number, z: number, out: number[]) => void} tint - As `addLeafCards` takes it.
+ * @param {object} [options] - What `addLeafCards` takes, and:
+ * @param {number} [options.wide=1.6] - Metres across a clump, about: each is up to a third more or less.
+ * @param {number} [options.most=24] - At most so many, the boughs' own ends before their forks'.
+ * @param {number} [options.seed=0]
+ * @returns {number} The cards written.
+ */
+export function addTipSprays(parts, limbs, tint, { wide = 1.6, most = 24, seed = 0, ...cards } = {}) {
+  const chance = mulberry32(1 + seed),
+    tips = [limbs].flat().map(limb => limb.tips),
+    inOrder = Array.from({ length: Math.max(0, ...tips.map(list => list.length)) }, (_, i) => tips.flatMap(list => list[i] ?? [])).flat();
+  return inOrder.slice(0, most).reduce((written, { at }) => {
+    const size = wide * (0.7 + 0.6 * chance()),
+      place = TRS(...at.elements.slice(12, 15), size, size * 0.7, size, chance() * TAU);
+    return written + addLeafCards(parts, place, tint, { ...cards, seed: Math.floor(chance() * 1e4) });
+  }, 0);
 }

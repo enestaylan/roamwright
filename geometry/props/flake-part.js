@@ -14,8 +14,9 @@
  */
 import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU } from '../../math/numbers/scalar.js';
-import { definePart, inFrame, jointAt } from '../builder/assemble.js';
+import { definePart, jointAt } from '../builder/assemble.js';
 import { paint } from '../builder/stuff.js';
+import { builderOf, within } from './craft.js';
 
 /**
  * A long flake broken off something hard and brittle: flint, glass, obsidian, a metal that shatters. Every break is a flat face of its own,
@@ -31,6 +32,7 @@ export const flake = definePart(
     breaks: [5, 2, 14], // along it
     rough: [0.3, 0, 0.8], // how far its edges stray from a smooth leaf
     stone: [0x3f3b38],
+    stuff: ['stone'],
   },
   (into, own) => {
     const { long, wide, thick, faces, rough, detail, seed } = own,
@@ -52,16 +54,16 @@ export const flake = definePart(
           ];
         });
       }),
-      stone = paint(into, own.stone);
-    inFrame(into, own, () => {
+      stone = paint(builderOf(into, own.stuff), own.stone);
+    within(into, own.stuff, own, builder => {
       const face = (a, b, c, tone) => {
           const [u, v] = [b, c].map(corner => corner.map((value, i) => value - a[i])),
             n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]],
             size = Math.hypot(...n);
           if (size < 1e-12) return;
-          for (const corner of [a, b, c]) into.raw(...corner, ...n.map(value => value / size), ...stone.map(value => value * tone));
+          for (const corner of [a, b, c]) builder.raw(...corner, ...n.map(value => value / size), ...stone.map(value => value * tone));
         },
-        first = into.count / 3,
+        first = builder.count / 3,
         shade = () => 0.84 + 0.36 * chance();
       for (let k = 0; k < breaks; k++)
         for (let i = 0; i < faces; i++) {
@@ -74,9 +76,9 @@ export const flake = definePart(
         face(rings[0][0], rings[0][i], rings[0][i + 1], 0.8);
         face(rings[breaks][0], rings[breaks][i + 1], rings[breaks][i], 1.1);
       }
-      into.triangles(
+      builder.triangles(
         first,
-        Array.from({ length: into.count / 3 - first }, (_, k) => k),
+        Array.from({ length: builder.count / 3 - first }, (_, k) => k),
       );
     });
     return { tip: jointAt(own, long) };

@@ -219,6 +219,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a long bridge or causeway of stone that climbs over an abyss, and a gate of two leaning piers under a lintel](part.md#a-long-bridge-or-causeway-of-stone-that-climbs-over-an-abyss-and-a-gate-of-two-leaning-piers-under-a-lintel): `easedProfile`
 - [a lookout's basket on a mast, a tower or a tree; a steering sweep over the stern of a ship, a boat or a raft](part.md#a-lookouts-basket-on-a-mast-a-tower-or-a-tree-a-steering-sweep-over-the-stern-of-a-ship-a-boat-or-a-raft): `lookoutBasket`
 - [a low wall of piled stones round a yard or beside a lane, or an iron gate in one](part.md#a-low-wall-of-piled-stones-round-a-yard-or-beside-a-lane-or-an-iron-gate-in-one): `fieldstoneWall`
+- [a lump of ice, or icicles under an eave](part.md#a-lump-of-ice-or-icicles-under-an-eave): `iceBlock`
 - [a machine that stands still, half open or let down, in one shape with what is round it](part.md#a-machine-that-stands-still-half-open-or-let-down-in-one-shape-with-what-is-round-it): `assembleAs`
 - [a many-legged beast of my own that acts in a film](part.md#a-many-legged-beast-of-my-own-that-acts-in-a-film): `createLimbedActing`
 - [a market pitch with cast-off goods on an old door](part.md#a-market-pitch-with-cast-off-goods-on-an-old-door): `trestleBoard`
@@ -256,6 +257,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a quay, a stone jetty with bollards, a river bank with a walk on piles, a town's stone bridge](part.md#a-quay-a-stone-jetty-with-bollards-a-river-bank-with-a-walk-on-piles-a-towns-stone-bridge): `quayFront`
 - [a rack for arms or cloaks against a wall, a post to strike at](part.md#a-rack-for-arms-or-cloaks-against-a-wall-a-post-to-strike-at): `armsFrame`
 - [a renderer, a scene and a camera to begin a world with](part.md#a-renderer-a-scene-and-a-camera-to-begin-a-world-with): `createRenderContext`
+- [a ring to chain somebody to, to moor a boat or tie a horse](part.md#a-ring-to-chain-somebody-to-to-moor-a-boat-or-tie-a-horse): `ringBolt`
 - [a river along a line](part.md#a-river-along-a-line): `streamGeometry`
 - [a river that goes on past the edge of the ground it was drawn for](part.md#a-river-that-goes-on-past-the-edge-of-the-ground-it-was-drawn-for): `runRiverOn`
 - [a river's banks kept fine from further off than the open country](part.md#a-rivers-banks-kept-fine-from-further-off-than-the-open-country): `heldAlong`
@@ -291,6 +293,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a slaughtered sheep, a goat or game hung up by its hind legs](part.md#a-slaughtered-sheep-a-goat-or-game-hung-up-by-its-hind-legs): `strungBeast`
 - [a spider's web across a street, a gorge or a ruined tower, seen from below or from far off](part.md#a-spiders-web-across-a-street-a-gorge-or-a-ruined-tower-seen-from-below-or-from-far-off): `buildHungWeb`
 - [a spiders' lair, or someone wrapped in web](part.md#a-spiders-lair-or-someone-wrapped-in-web): `createSilkFall`
+- [a spiral stair of iron or wood in the middle of a room](part.md#a-spiral-stair-of-iron-or-wood-in-the-middle-of-a-room): `windingStair`
 - [a sprig of juniper, a branch in a jug, green on a grave](part.md#a-sprig-of-juniper-a-branch-in-a-jug-green-on-a-grave): `sprig`
 - [a squat tower of rough slabs, a broch, a hunched or bowed wall, fossils in a stone face](part.md#a-squat-tower-of-rough-slabs-a-broch-a-hunched-or-bowed-wall-fossils-in-a-stone-face): `rakedWalls`
 - [a stack of logs, or the blocks and shores under a ship on the slip](part.md#a-stack-of-logs-or-the-blocks-and-shores-under-a-ship-on-the-slip): `logStack`
@@ -566,6 +569,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [a herd or a pack of any creature that has a name](place.md#a-herd-or-a-pack-of-any-creature-that-has-a-name): `createHerdSkins`
 - [a land of a million points baked in seconds, with its wear, its horizon and its woods each on a core of its own](place.md#a-land-of-a-million-points-baked-in-seconds-with-its-wear-its-horizon-and-its-woods-each-on-a-core-of-its-own): `bakeLandInOrder`
 - [a land's ground from two or three functions of your own](place.md#a-lands-ground-from-two-or-three-functions-of-your-own): `createLand`
+- [a leaking dam, a failing dyke or spouts, moving and with their spray](place.md#a-leaking-dam-a-failing-dyke-or-spouts-moving-and-with-their-spray): `createWaterJets`
 - [a net of streets, with its crossings and building plots](place.md#a-net-of-streets-with-its-crossings-and-building-plots): `planStreets`
 - [a range of mountains](place.md#a-range-of-mountains): `createMountainRanges`
 - [a real place from its map: heights, shores, streets, house plans](place.md#a-real-place-from-its-map-heights-shores-streets-house-plans): `openMapPlace`
@@ -587,6 +591,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [country that runs on past my land, to the horizon](place.md#country-that-runs-on-past-my-land-to-the-horizon): `createWildCountry`
 - [cranes, gates, bridges or engines that work by themselves in a place of my own](place.md#cranes-gates-bridges-or-engines-that-work-by-themselves-in-a-place-of-my-own): `createMachines`
 - [furniture and small things on a stage, from a list, with what stops a visitor](place.md#furniture-and-small-things-on-a-stage-from-a-list-with-what-stops-a-visitor): `standThings`
+- [geese or cranes flying over in a V](place.md#geese-or-cranes-flying-over-in-a-v): `createBirdSkeins`
 - [ground from a function that gives its height](place.md#ground-from-a-function-that-gives-its-height): `createHeightfieldMesh`
 - [ground many kilometres wide, fine underfoot and coarse far off](place.md#ground-many-kilometres-wide-fine-underfoot-and-coarse-far-off): `terrainChunks`
 - [how far any place lies from a town's wall or a lake's shore](place.md#how-far-any-place-lies-from-a-towns-wall-or-a-lakes-shore): `polyField`
@@ -600,6 +605,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [rock faces on the steep walls of a land's mesas, with its roads and rivers left as they run](place.md#rock-faces-on-the-steep-walls-of-a-lands-mesas-with-its-roads-and-rivers-left-as-they-run): `createLandCliffs`
 - [rocks and buildings that nobody flies into, for as long as their space stands](place.md#rocks-and-buildings-that-nobody-flies-into-for-as-long-as-their-space-stands): `markSolid`
 - [seas, lakes, rivers and harbours that mirror what stands over them](place.md#seas-lakes-rivers-and-harbours-that-mirror-what-stands-over-them): `createMirroredWaters`
+- [still pools lying about on ice, rock or mud](place.md#still-pools-lying-about-on-ice-rock-or-mud): `createOpenPools`
 - [street lamps at night, whose light falls on what is about them](place.md#street-lamps-at-night-whose-light-falls-on-what-is-about-them): `standWorldLamps`
 - [the bodies of my people and beasts made on a worker, not in a frame](place.md#the-bodies-of-my-people-and-beasts-made-on-a-worker-not-in-a-frame): `crowdJobs`
 - [the coast of a land from a few points set down by hand](place.md#the-coast-of-a-land-from-a-few-points-set-down-by-hand): `createCoast`
@@ -611,6 +617,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [townspeople about their day, planned](place.md#townspeople-about-their-day-planned): `planTownsfolk`
 - [trees over a land, near and far](place.md#trees-over-a-land-near-and-far): `standWorldTrees`
 - [trees set down one by one, near and far](place.md#trees-set-down-one-by-one-near-and-far): `standTrees`
+- [water spouting out of a cracked dam, a leaking wall, a spout or a burst pipe](place.md#water-spouting-out-of-a-cracked-dam-a-leaking-wall-a-spout-or-a-burst-pipe): `waterJetArrays`
 - [where a place of the data stands, and where one arrives at it](place.md#where-a-place-of-the-data-stands-and-where-one-arrives-at-it): `placeSpot`
 - [wild country to the horizon at the price of one small map](place.md#wild-country-to-the-horizon-at-the-price-of-one-small-map): `createWildCountryMap`
 - [windmills whose sails turn in the wind](place.md#windmills-whose-sails-turn-in-the-wind): `createHouseMovers`

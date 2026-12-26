@@ -1844,6 +1844,19 @@ fieldstoneWall(into, { round: 14, open: 3 }); // once round a yard, open to the 
 barredGate(into, { ahead: 14, wide: 2.8, ajar: 0.7 });
 ```
 
+## A lump of ice, or icicles under an eave
+
+`iceBlock` of `geometry/props/ice-parts.js`. Ice by the piece: a block of it half sunk in the ground, and icicles along an edge. Both go into a builder drawn with `createIceMaterial` (`rendering/land/ice-material.js`), whose colours are no colours: how white a place is with rime, how much dirt is in it, how stained it is, each 0 to 1.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { iceBlock, icicles } from 'roamwright/geometry/props/ice-parts.js';
+
+const into = { ice: new GeometryBuilder() };
+iceBlock(into, { wide: 5, high: 2.6, deep: 4, dirt: 0.4 });
+icicles(into, { wide: 6, up: 4, count: 20, long: 1.8 }); // under the edge of a roof
+```
+
 ## A machine that stands still, half open or let down, in one shape with what is round it
 
 `assembleAs` of `geometry/builder/posed-build.js`. A whole whose parts can move, built as it stands at one moment: a bridge half drawn up, an engine wound, a hook let down. For what never moves in a picture; it is then part of what it is built into, and costs nothing of its own. Worker-safe.
@@ -2363,6 +2376,17 @@ const { renderer, scene, camera } = createRenderContext(document.querySelector('
 ```
 
 **Gives back:** The renderer, main scene, camera, world group and a separate scene for effects. **Shown by:** [stage.js](../../examples/stage.js).
+
+## A ring to chain somebody to, to moor a boat or tie a horse
+
+`ringBolt` of `geometry/props/ring-bolt.js`. An iron ring on an eye that is let into stone or wood: what a prisoner, a boat, a bull or a hawser is made fast to, on a wall's top, on a quay, in a stable's floor. Its eye stands at the joint, and the ring has fallen over to one side; hung from a wall it is turned to look out of it.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { ringBolt } from 'roamwright/geometry/props/ring-bolt.js';
+
+ringBolt(new GeometryBuilder(), { wide: 0.45, thick: 0.08, plate: 0.3 });
+```
 
 ## A river along a line
 
@@ -2893,6 +2917,17 @@ web.update(0.5); // half spun
 ```
 
 **Gives back:** The threads, and what moves them, to be called each frame.
+
+## A spiral stair of iron or wood in the middle of a room
+
+`windingStair` of `geometry/towns/winding-stair.js`. A stair that winds round a post through an open room: of iron, of boards or of slabs, with a rail at its outer side. It stands by itself, so it goes up through a hole in a floor, down a hatch or round a mast. (One that fills a round shaft with stone wedges: `spiralStair`, `geometry/rooms/room-stairs.js`; who walks on either: `createSpiralWalk`.)
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { windingStair } from 'roamwright/geometry/towns/winding-stair.js';
+
+windingStair({ trim: new GeometryBuilder() }, { wide: 3, high: 5.2, metal: 0x34302e, pierced: true });
+```
 
 ## A sprig of juniper, a branch in a jug, green on a grave
 

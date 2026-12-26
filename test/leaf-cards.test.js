@@ -3,7 +3,7 @@ import test from 'node:test';
 import * as THREE from 'three';
 import { shapeParts } from '../geometry/plants/foliage.js';
 import { LEAF_CARD_TILES, TILES_ACROSS, leafCardAtlas, leafCardCoverage } from '../geometry/plants/leaf-atlas.js';
-import { addLeafCards, LEAF_CARD_BASE, LEAF_TWIG, leafCardCode, leafCardUv } from '../geometry/plants/leaf-cards.js';
+import { addTipSprays, addLeafCards, LEAF_CARD_BASE, LEAF_TWIG, leafCardCode, leafCardUv } from '../geometry/plants/leaf-cards.js';
 import { TRS } from '../geometry/builder/primitives.js';
 import { createWind } from '../motion/weather/wind.js';
 import { LEAF_CARD_SHADOW, leafCardCutout } from '../rendering/materials/leaf-card-texture.js';
@@ -205,4 +205,18 @@ test('a bough card holds many of its spray, at leaves a quarter the size', () =>
       `${name}: ${bough.toFixed(1)} texels of leaf at a stretch on its bough, ${spray.toFixed(1)} on its spray`,
     );
   }
+});
+
+test('sprays stand at the ends of boughs, the boughs’ own before their forks’, and no more of them than are asked for', () => {
+  const tip = (x, y) => ({ at: new THREE.Matrix4().makeTranslation(x, y, 0) }),
+    limbs = [{ tips: [tip(10, 5), tip(12, 9)] }, { tips: [tip(-10, 5)] }],
+    laid = most => {
+      const parts = { p: [], n: [], c: [], l: [] };
+      addTipSprays(parts, limbs, (x, y, z, out) => ((out[0] = out[1] = out[2] = 0.1), out), { wide: 1, most, card: 0.4 });
+      return parts.p.filter((_, i) => i % 3 === 0);
+    };
+  const own = laid(2);
+  assert.ok(own.length > 0 && own.every(x => Math.abs(Math.abs(x) - 10) < 1.5));
+  assert.ok(own.some(x => x > 0) && own.some(x => x < 0));
+  assert.ok(laid(3).some(x => x > 11.6));
 });

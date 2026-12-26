@@ -6,6 +6,9 @@
  */
 
 import * as THREE from 'three';
+import { TRS } from '../../geometry/builder/primitives.js';
+import { gathered } from '../../geometry/land/grid-gather.js';
+import { TAU } from '../../math/numbers/scalar.js';
 import { NO_ANIMAL_OPTIONS } from '../../geometry/animals/animal-options.js';
 import { geometryOf } from '../../geometry/builder/builder.js';
 import { canineRig, canineWork } from '../../geometry/animals/canine-body.js';
@@ -156,4 +159,52 @@ function layStillBeast(builder, beast, at, tone = 1) {
   builder.M = before;
 }
 
-export { beastHeadWork, layStillBeast, stillBeastWork };
+/**
+ * A beast that was cast near (`position`, `normal`, `color` and perhaps `index`, as the animal casts give them), made light enough to stand far off by
+ * the hundred: its corners gathered on a grid.
+ * @param {{ position: Float32Array, normal: ArrayLike<number>, color: ArrayLike<number>, index?: ArrayLike<number> | null }} cast
+ * @param {number} [cell=0.1] Metres of the grid: at 0.1 a reindeer keeps under five hundred triangles.
+ * @returns {THREE.BufferGeometry}
+ */
+function thinnedBeast(cast, cell = 0.1) {
+  const beast = new THREE.BufferGeometry();
+  for (const name of ['position', 'normal', 'color'])
+    beast.setAttribute(name, new THREE.BufferAttribute(cast[name], 3, !(cast[name] instanceof Float32Array)));
+  if (cast.index) beast.setIndex([...cast.index]);
+  return gathered(beast.index ? beast.toNonIndexed() : beast, cell);
+}
+
+/**
+ * Lays a herd that stands grazing far off into a builder: beasts of a few poses about a middle, thicker towards it, wider than it is deep, each of a
+ * size and a shade of its own.
+ * @param {import('../../geometry/builder/builder.js').GB} builder
+ * @param {THREE.BufferGeometry[]} beasts Its poses; the first is what most of them do.
+ * @param {object} herd
+ * @param {number} herd.x Its middle, metres; `z` likewise.
+ * @param {number} herd.z
+ * @param {number} herd.count How many.
+ * @param {number} herd.spread How far the outermost stand from the middle.
+ * @param {(x: number, z: number) => number} herd.ground The ground's height.
+ * @param {() => number} herd.random Numbers from 0 to 1.
+ * @param {number} [herd.others=0.2] The share of them that take one of the other poses.
+ * @param {[number, number]} [herd.tones=[0.55, 1.05]] How dark and how pale they are against the beast that was made: against a pale sky they are dark.
+ * @returns {{ x: number, z: number }[]} Where each stands.
+ */
+function layStillHerd(builder, beasts, { x, z, count, spread, ground, random, others = 0.2, tones = [0.55, 1.05] }) {
+  return Array.from({ length: count }, () => {
+    const bearing = random() * TAU,
+      off = Math.sqrt(random()) * spread,
+      at = { x: x + Math.cos(bearing) * off, z: z + Math.sin(bearing) * off * 0.6 },
+      size = 0.85 + random() * 0.35,
+      beast = beasts.length > 1 && random() < others ? beasts[1 + Math.floor(random() * (beasts.length - 1))] : beasts[0];
+    layStillBeast(
+      builder,
+      beast,
+      TRS(at.x, ground(at.x, at.z) - 0.05, at.z, size, size, size, random() * TAU),
+      tones[0] + (tones[1] - tones[0]) * random(),
+    );
+    return at;
+  });
+}
+
+export { beastHeadWork, layStillBeast, layStillHerd, stillBeastWork, thinnedBeast };

@@ -45,4 +45,6 @@ export {
   waterPlane,
 } from './water-material.js';
 export { waterShape } from './water-shape.js';
+export { createOpenPools } from './open-pools.js';
+export { createWaterJets } from './water-jets.js';
 export { WATER_LAYER, WATER_ORDER, waterMesh } from './water-meshes.js';
