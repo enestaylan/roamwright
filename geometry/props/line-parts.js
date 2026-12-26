@@ -18,7 +18,6 @@
 import { mulberry32 } from '../../math/numbers/random.js';
 import { lerp } from '../../math/numbers/scalar.js';
 import { definePart } from '../builder/assemble.js';
-import { lerp } from '../../math/numbers/scalar.js';
 import { C } from '../builder/primitives.js';
 import { within } from './craft.js';
 import { limb } from './limb.js';
