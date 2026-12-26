@@ -39,6 +39,9 @@ export function fountainFalls(waters) {
  * Lays the water of a fountain and lets it fall.
  *
  * @example
+ * import { fountainTiers, gardenBasin } from 'roamwright/geometry/towns/terrace-parts.js';
+ * import { createFountainWater } from 'roamwright/rendering/towns/fountain-water.js';
+ *
  * const { water } = gardenBasin(into, { wide: 6 }),
  *   { bowls } = fountainTiers(into);
  * const fountain = createFountainWater(scene, { basin: water, bowls, material: pondWater });

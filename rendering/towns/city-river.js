@@ -28,7 +28,8 @@ import { createPlanarReflection } from '../mirrors/planar-reflection.js';
 import { squaresOver } from '../mirrors/planar-reflection-options.js';
 import { seaParameters } from '../water/sea-shaders.js';
 import { createWakes } from '../water/wakes.js';
-import { createWaterMaterials, landWater, REFLECTION_SMEAR, reflectionBendAt, sheetDepths, waterPlane } from '../water/water-material.js';
+import { createWaterMaterials, REFLECTION_SMEAR, reflectionBendAt, sheetDepths, waterPlane } from '../water/water-material.js';
+import { landWater } from '../water/water-variants.js';
 
 const CELL = 48; // metres a side of the squares the mirror asks whether the river shows in
 

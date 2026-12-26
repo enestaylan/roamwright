@@ -56,7 +56,7 @@ export const RIVER_RUN_SHAPE = {
 
 /**
  * A river with its line carried on from its source, its mouth or both.
- * @param {import('./land-waters.js').River} river - The river as drawn.
+ * @param {import('./land-waters-shape.js').River} river - The river as drawn.
  * @param {object} options
  * @param {RiverRun | null} [options.source] - The run upstream from its source.
  * @param {RiverRun | null} [options.mouth] - The run downstream from its mouth; it ends where it comes to the sea.
@@ -65,7 +65,7 @@ export const RIVER_RUN_SHAPE = {
  * @param {(x: number, z: number, channel: number) => number} options.vnoise - Seeded value noise, 0 to 1.
  * @param {number} [options.seed=0] - The noise's channel: another for each river, or two bend alike.
  * @param {Partial<typeof RIVER_RUN_SHAPE>} [options.shape] - Changes to {@link RIVER_RUN_SHAPE}.
- * @returns {import('./land-waters.js').River & { own: [number, number] }} The longer river: its levels are marks
+ * @returns {import('./land-waters-shape.js').River & { own: [number, number] }} The longer river: its levels are marks
  * along its `line`, `own` is the stretch of it (fractions of its length) that was drawn, whose water, width and `dryBank` stay as they
  * were, and with a run from its mouth that does not come to the sea it `dies` on dry land.
  */

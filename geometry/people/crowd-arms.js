@@ -11,7 +11,7 @@ import { loft } from './figure-sculpt.js';
 import { loinPelt, shortPelt, shoulderPelt } from './crowd-pelts.js';
 import { C, TRS, stick } from '../builder/primitives.js';
 import { forgeBlade } from '../props/forged-blade.js';
-import { buildTool, toolOf } from '../props/tool-kinds.js';
+import { buildTool, toolOf } from '../props/build-tool.js';
 import { buildPutAway, inHand } from './carried-tools.js';
 import { HAND_L, HAND_R } from '../bodies/figure-bones.js';
 

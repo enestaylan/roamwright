@@ -12,7 +12,7 @@ import { levelCups } from './cup-in-hand.js';
 import { movingCrawl } from './figure-crawl.js';
 import { pickCut, swingBody } from '../fights/melee-cuts.js';
 import { fightFx } from '../fights/melee-state.js';
-import { isFlier } from '../walking/figure-locomotion.js';
+import { isFlier } from '../walking/walk-sums.js';
 import { poseFolds } from './figure-folds.js';
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
 import {

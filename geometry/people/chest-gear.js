@@ -23,7 +23,7 @@
  */
 import { CHEST } from '../bodies/figure-bones.js';
 import { paint } from '../builder/stuff.js';
-import { buildSheath, buildTool, toolOf } from '../props/tool-kinds.js';
+import { buildSheath, buildTool, toolOf } from '../props/build-tool.js';
 import { aimedFrame } from '../builder/aimed-frame.js';
 import { part } from './gear-part.js';
 import { triangle } from '../shapes/sculpt.js';

@@ -1,5 +1,6 @@
 /** Companies on the march and in battle: their order, their steps, their volleys: what `roamwright` gives of them. @module */
 
+export { musterHost } from './host-muster.js';
 export { createFormationCrossing, formationSlot } from './formation.js';
 export {
   TROOP_DUST_DEFAULTS,

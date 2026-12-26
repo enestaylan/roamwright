@@ -5,7 +5,7 @@ import { GB } from '../geometry/builder/builder.js';
 import { CANAL_NETWORK, canalReachRuns, createCanalNetwork } from '../geometry/towns/canal-network.js';
 import { canalFootprints, canalSampleAt } from '../geometry/towns/canal-line.js';
 import { buildCanalStreetBridge } from '../geometry/towns/canal-structures.js';
-import { townFrame } from '../geometry/towns/land-town-ground.js';
+import { townFrame } from '../geometry/towns/town-frame.js';
 import { TOWN_CELL, keepCanals, layTown } from '../geometry/towns/town-plan.js';
 import { townLots } from '../geometry/towns/town-lots.js';
 

@@ -115,6 +115,7 @@ const ARRIVAL_BUILDERS = new Set([
   'cavern-rock.js',
   'flier-company.js',
   'ground-drape.js',
+  'host-muster.js',
   'lathed-vessel.js',
   'planked-floor.js',
   'rock-sheets.js',

@@ -187,7 +187,7 @@ floorHatch(into, { aside: 1.5, wide: 1, open: 1 }); // its leaf thrown right bac
 ```js
 import { GeometryBuilder } from 'roamwright';
 import { beltWith } from 'roamwright/geometry/people/belt-part.js';
-import { buildTool } from 'roamwright/geometry/props/tool-kinds.js';
+import { buildTool } from 'roamwright/geometry/props/build-tool.js';
 
 const into = new GeometryBuilder();
 const { belt } = beltWith(into, { colour: 0x33261a, pouch: { colour: 0x7a4a2a } });
@@ -2384,7 +2384,7 @@ addStillPool(scene, { x: 9, y: 0.3, z: -2, width: 3, depth: 5, square: true, mat
 
 ## A pool, a basin or a fountain's trough in a court or a garden
 
-`kerbedPool` of `geometry/towns/basin-parts.js`. Water kept in a court: a pool with its kerb of dressed stone and its floor of glazed tiles. The water is a sheet of its own, for the page's own material lies on it: the joint `water` says where and how large (`addStillPool`, rendering/towns/ruins-fittings.js). Worker-safe.
+`kerbedPool` of `geometry/towns/basin-parts.js`. Water kept in a court: a pool with its kerb of dressed stone and its floor of glazed tiles. The water is a sheet of its own, for the page's own material lies on it: the joint `water` says where and how large (`addStillPool`, rendering/water/still-pool.js). Worker-safe.
 
 ```js
 import { createHouseKit, createUnitShapes } from 'roamwright';
@@ -3420,6 +3420,20 @@ const PieceBatch = createPieceBatch({ renderer, camera });
 
 **Gives back:** A mesh constructor. Create one instance per batch material. **Shown by:** [from-map-town.js](../../examples/from-map-town.js), [from-map.js](../../examples/from-map.js).
 
+## A town's own directions on a land: along its front, inland from it, out of its gates
+
+`townFrame` of `geometry/towns/town-frame.js`. A town's own frame on a land: `u` along its front, `v` inland from it, the frame of each of its gates, and how far a place lies in or about the town. Plain arithmetic, the same on a page and in a worker.
+
+```js
+import { townFrame } from 'roamwright/geometry/towns/town-frame.js';
+
+const plan = { yaw: 0.3, half: 160, depth: 220, quayHalf: 90, quay: 3, rise: 10, gates: [] },
+  frame = townFrame({ id: 'port', x: 400, z: -200, water: 0, plan });
+const [x, z] = frame.world(0, 80); // eighty metres inland of the middle of its front
+```
+
+**Shown by:** [small-world-town.js](../../examples/small-world-town.js).
+
 ## A trodden road, a drove or a causeway of mud over a plain or a flood, with ragged edges
 
 `beatenWay` of `geometry/props/beaten-way.js`. Ways that feet and hooves have made: a broad strip of trodden earth, paler or redder than the land beside it, whose edges are ragged and whose middle lies a little higher. It lies on level ground, or floats on a flood; the clods and rags that come away from its sides are a part of their own, so that a scene may let them drift.
@@ -4048,7 +4062,8 @@ const { isSeen } = createVisibilityQueries({ renderer, camera, frame: () => fram
 `landEdgeGrid` of `geometry/land/land-edge.js`. Land past a land's edge, so that no horizon is empty. Two things, each plain arrays that the caller makes meshes of:
 
 ```js
-import { landEdgeGrid, landEdgeHeightAt } from 'roamwright/geometry/land/land-edge.js';
+import { landEdgeHeightAt } from 'roamwright/geometry/land/land-edge-height.js';
+import { landEdgeGrid } from 'roamwright/geometry/land/land-edge.js';
 
 const sheet = { x0: -1000, z0: -1000, size: 2000 },
   grid = landEdgeGrid({ sheet, groundAt: (x, z) => 12 + 0.002 * x, sea: 0 });
@@ -5337,7 +5352,7 @@ console.log(bridgeDecks(frame, { ground, ramp: 30 }).length); // 3: the span and
 ```js
 import { GeometryBuilder } from 'roamwright';
 import { fletching } from 'roamwright/geometry/props/arrow-parts.js';
-import { buildTool } from 'roamwright/geometry/props/tool-kinds.js';
+import { buildTool } from 'roamwright/geometry/props/build-tool.js';
 
 const into = new GeometryBuilder();
 buildTool(into, 'arrow', { fletching: { color: 0x8f3a2a } }); // held at its middle, its point ahead
@@ -5461,11 +5476,12 @@ readers.heightAt(100, 60); // 1
 
 ## The ground of a walled town: its streets' level, its quay, its gates' aprons
 
-`townFrame` of `geometry/towns/land-town-ground.js`. A walled town's ground, in the town's own frame: `u` along its front (a port's waterfront), `v` inland from it.
+`createTownGround` of `geometry/towns/land-town-ground.js`. A walled town's ground, in the town's own frame: `u` along its front (a port's waterfront), `v` inland from it.
 
 ```js
 import { createLandSite } from 'roamwright/geometry/land/land-site.js';
-import { createTownGround, townFrame } from 'roamwright/geometry/towns/land-town-ground.js';
+import { createTownGround } from 'roamwright/geometry/towns/land-town-ground.js';
+import { townFrame } from 'roamwright/geometry/towns/town-frame.js';
 import { createNoise } from 'roamwright/math/numbers/noise.js';
 
 const { fbm, vnoise } = createNoise(7),
@@ -5475,8 +5491,6 @@ const { fbm, vnoise } = createNoise(7),
   ground = createTownGround({ fbm, vnoise, site: createLandSite() });
 ground.groundAt(frame, ...frame.world(0, 80), 6); // metres, a street behind the quay
 ```
-
-**Shown by:** [small-world-town.js](../../examples/small-world-town.js).
 
 ## The ground's chunks drawn as one mesh, late in the frame where houses and trees cover much of it
 

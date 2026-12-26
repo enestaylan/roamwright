@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createLandWaters, LAND_WATERS_SHAPE } from '../geometry/land/land-waters.js';
+import { createLandWaters } from '../geometry/land/land-waters.js';
+import { LAND_WATERS_SHAPE } from '../geometry/land/land-waters-shape.js';
 import { MELT_LOOK, mountainGround } from '../geometry/land/mountain-climate.js';
 import { RAGGED_PATCH, createRaggedPatches, lakeReach, raggedBound, raggedReach } from '../geometry/land/ragged-outline.js';
 import { createNoise } from '../math/numbers/noise.js';

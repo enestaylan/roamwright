@@ -21,7 +21,7 @@
 
 import { bakeRowBands } from '../../runtime/workers/grid-rows.js';
 import { createLandBake } from '../../runtime/workers/land-bake.js';
-import { landEdgeHeightAt } from '../land/land-edge.js';
+import { landEdgeHeightAt } from '../land/land-edge-height.js';
 import { checkRaster } from './map-heights.js';
 import { createMapSheet } from './map-land.js';
 import { mapPlaceJobs } from './map-place-jobs.js';

@@ -11,7 +11,6 @@
  * @module
  */
 
-import * as THREE from 'three';
 import { dim } from '../../math/numbers/color.js';
 import { createHash } from '../../math/numbers/random.js';
 import { TAU } from '../../math/numbers/scalar.js';
@@ -22,6 +21,7 @@ import { C as defaultColor, createUnitShapes, TRS as defaultTransform } from '..
 import { SHIP_PRESETS } from '../ships/ship-presets.js';
 import { createTownHouses } from './town-houses.js';
 import { createTownWorks, placeInTown } from './town-works.js';
+import { HARBOUR_WATERFRONT, mooringRing, craneX, quayDeck } from './harbour-front.js';
 
 const DEFAULT_PASSAGE = 4; // width of passages through waterfront store rows to the street behind, metres
 const DEFAULT_HASH = createHash(0);
@@ -35,77 +35,6 @@ const DEFAULT_HARBOUR_PROPS = {
   tollBooth: noop,
 };
 const DEFAULT_BOAT_SPEC = (_len, open) => (open ? SHIP_PRESETS.rowingBoat : SHIP_PRESETS.cog);
-
-/**
- * Default waterfront dimensions and colours (metres and sRGB hex / linear RGB) shared by `quayside`, `quayDeck`,
- * `pier` and `harbourGear`.
- */
-export const HARBOUR_WATERFRONT = Object.freeze({
-  apron: 54,
-  bollardStep: 8,
-  bollardFrom: 10,
-  craneEdge: 1.3,
-  pierWidth: 4.2,
-  pileStep: 4.5,
-  timberColor: 0x5a4632,
-  plankColor: 0x6e5a44,
-  ringColor: [0.05, 0.045, 0.04],
-});
-
-/**
- * Default offset in metres forward from the quay edge (`z = 0`) where a harbour crane stands so its jib clears the wall.
- */
-export const CRANE_EDGE = HARBOUR_WATERFRONT.craneEdge;
-
-let defaultRing = null;
-/**
- * Shared iron mooring ring for waterfront builders.
- *
- * @returns {THREE.TorusGeometry} The ring, metres; shared, so do not change it.
- */
-export function mooringRing() {
-  return (defaultRing ??= new THREE.TorusGeometry(0.16, 0.025, 4, 10));
-}
-
-/**
- * Snaps a crane's along-quay coordinate `x` to the midpoint between two bollards so it stands clear of bollards and windlasses.
- * @param {number} x - Desired along-quay coordinate in metres.
- * @param {number} half - Quay half-length in metres.
- * @param {number} [bollardFrom=10] - Distance from each quay end to the first bollard in metres.
- * @param {number} [bollardStep=8] - Spacing between bollards in metres.
- * @returns {number} Snapped along-quay coordinate in metres.
- */
-export function craneX(x, half, bollardFrom = HARBOUR_WATERFRONT.bollardFrom, bollardStep = HARBOUR_WATERFRONT.bollardStep) {
-  return -half + bollardFrom + bollardStep * (Math.round((x + half - bollardFrom) / bollardStep - 0.5) + 0.5);
-}
-
-/**
- * Where the quay's bollards stand along it, as `quayside` lays them (before any opening is left clear of them).
- * @param {number} half - Quay half-length in metres.
- * @param {number} [bollardFrom=10] - Distance from each quay end to the first bollard in metres.
- * @param {number} [bollardStep=8] - Spacing between bollards in metres.
- * @returns {number[]} Along-quay coordinates in metres.
- */
-export function bollardsAlong(half, bollardFrom = HARBOUR_WATERFRONT.bollardFrom, bollardStep = HARBOUR_WATERFRONT.bollardStep) {
-  const along = [];
-  for (let x = -half + bollardFrom; x <= half - bollardFrom; x += bollardStep) along.push(x);
-  return along;
-}
-
-/**
- * Computes the walkable stone floor record for a quay apron in a harbour frame (`u` along quay, `v` inland).
- * @param {{ yaw: number, world: (u: number, v: number) => [number, number] }} frame - Port local-to-world frame.
- * @param {number} half - Quay half-length in metres.
- * @param {number} top - Quay apron surface elevation in metres.
- * @param {number} [apron=54] - Paved apron depth inland from the quay edge in metres.
- * @param {[number, number]} [at] - The middle of the quay's edge in the frame, which is its origin unless told, for a quay that runs along only part of a
- *   waterfront or stands forward of or back from its line (`quayside`'s `at`).
- * @returns {{ surface: string, x: number, z: number, hx: number, hz: number, c: number, s: number, y: number }}
- */
-export function quayDeck(frame, half, top, apron = HARBOUR_WATERFRONT.apron, at = null) {
-  const [x, z] = at ? frame.world(at[0], at[1] + apron / 2 - 1.1) : frame.world(0, apron / 2 - 1.1);
-  return { surface: 'stone', x, z, hx: half, hz: apron / 2 + 1.1, c: Math.cos(frame.yaw), s: Math.sin(frame.yaw), y: top };
-}
 
 /**
  * Creates a harbour works builder bound to unit shapes, house-kit placers, town-house builder, ship mooring hook,
@@ -123,7 +52,7 @@ export function quayDeck(frame, half, top, apron = HARBOUR_WATERFRONT.apron, at 
  * @param {object | string} [options.warship] - The ship passed to `moor` for naval yard berths (`SHIP_PRESETS.galley`).
  * @param {object} [options.props] - Harbour prop builders `{ crane, crates, goods, netRack, standard, tollBooth }`.
  * @param {(a: number, b: number, salt: number) => number} [options.hash] - Deterministic 2D hash for mooring ring placement.
- * @param {THREE.BufferGeometry} [options.ring] - Mooring ring geometry (defaults to a small torus).
+ * @param {import('three').BufferGeometry} [options.ring] - Mooring ring geometry (defaults to a small torus).
  * @param {number} [options.apron=54] - Paved quay apron depth inland from the edge in metres.
  * @param {number} [options.bollardStep=8] - Spacing between quay bollards in metres.
  * @param {number} [options.bollardFrom=10] - Distance from each quay end to the first bollard in metres.

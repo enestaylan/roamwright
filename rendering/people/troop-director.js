@@ -8,7 +8,6 @@
  */
 
 import * as THREE from 'three';
-import { mulberry32 } from '../../math/numbers/random.js';
 import { clamp } from '../../math/numbers/scalar.js';
 import {
   TROOP_DUST_DEFAULTS,
@@ -16,11 +15,11 @@ import {
   TROOP_SADDLE,
   TROOP_SEEN_FROM,
   TROOP_UNSEEN,
-  musterTroop,
   refreshTroopOpponents,
   standTroop,
   stepTroopMember,
 } from '../../motion/troops/troop-director.js';
+import { musterHost } from '../../motion/troops/host-muster.js';
 import { applyTroopCue } from '../../motion/troops/troop-cues.js';
 import { createTroopSpacing } from '../../motion/troops/troop-spacing.js';
 import { treadTroop } from '../../motion/troops/troop-steps.js';
@@ -101,75 +100,8 @@ export function createTroopDirector({
   const volleyViewDist2 = TROOP_VOLLEY_DEFAULTS.viewDist * TROOP_VOLLEY_DEFAULTS.viewDist;
   const clashFoleyInterval = TROOP_DUST_DEFAULTS.clashFoleyInterval;
   const standOptions = { saddle, kinds, unseen };
+  const mustering = { seed, standardOf, rangedPattern, beastKinds };
   const cueOptions = { kinds, unseen };
-
-  function buildHostState(space, setId, entries) {
-    const rng = mulberry32(seed * 131 + setId.length * 17 + setId.charCodeAt(0)),
-      volleyRng = mulberry32(seed * 197 + setId.length * 31 + setId.charCodeAt(0)),
-      host = { troops: {}, opponentsDirty: true, spaceId: space.id },
-      troops = [],
-      bodies = new Set();
-    let cx = 0,
-      cz = 0,
-      riders = 0,
-      lancers = 0,
-      cattle = 0,
-      wagons = 0;
-    const own = {}; // how many of each of the world's own beast kinds the host holds
-
-    for (let ei = 0; ei < entries.length; ei++) {
-      const entry = entries[ei];
-      const ox = entry.originX,
-        oz = entry.originZ;
-      cx = ox;
-      cz = oz;
-      for (const name in entry.troops) {
-        const spec = entry.troops[name],
-          face = spec.face || [spec.at[0], spec.at[1] + 1],
-          hasStandard = !spec.beast && !!standardOf(spec.body, { spec }),
-          mustered = musterTroop(spec, rng, { hasStandard }),
-          troop = {
-            name,
-            spec,
-            list: mustered.list,
-            wide: mustered.wide,
-            loose: mustered.loose,
-            halfWidth: mustered.halfWidth,
-            ranks: mustered.ranks,
-            files: mustered.files,
-            rankNorms: mustered.rankNorms,
-            edgeNorms: mustered.edgeNorms,
-            ranged: rangedPattern.test(name),
-            at: { x: ox + spec.at[0], z: oz + spec.at[1] },
-            yaw: Math.atan2(face[0] - spec.at[0], face[1] - spec.at[1]),
-            facing: 0,
-            cx: 0,
-            cz: 0,
-            busy: false,
-            fighting: false,
-            visible: !spec.hide,
-            engageDepth: 0,
-            volleyTarget: null,
-            nextVolleyAt: 0,
-            nextDustAt: 0,
-            dustCursor: 0,
-            phase: rng() * 6.28,
-          };
-        host.troops[name] = troop;
-        troops.push(troop);
-        if (!spec.beast && spec.body) bodies.add(spec.body);
-        if (spec.mounted || spec.beast === 'horse') riders += spec.n;
-        if (spec.lance) lancers += spec.n;
-        if (spec.beast === 'cattle') cattle += spec.n;
-        if (beastKinds[spec.beast]) own[spec.beast] = (own[spec.beast] || 0) + spec.n;
-        if (spec.beast === 'wagon') {
-          wagons += spec.n;
-          cattle += spec.n * 2;
-        }
-      }
-    }
-    return { rng, volleyRng, host, troops, bodies, cx, cz, riders, lancers, cattle, wagons, own };
-  }
 
   function standOneTroop(troop, space, cx, cz, near) {
     standTroop(troop, standOptions);
@@ -191,7 +123,7 @@ export function createTroopDirector({
   }
 
   function raiseHost(space, setId, entries, near = seenFrom) {
-    const state = buildHostState(space, setId, entries);
+    const state = musterHost(space, setId, entries, mustering);
     const { rng, troops, cx, cz, riders, lancers, cattle, wagons } = state;
     for (let i = 0; i < troops.length; i++) standOneTroop(troops[i], space, cx, cz, near);
     const group = new THREE.Group();
@@ -243,7 +175,7 @@ export function createTroopDirector({
   }
 
   async function raiseHostPaced(space, setId, entries, near = seenFrom, breathe = async () => {}) {
-    const state = buildHostState(space, setId, entries);
+    const state = musterHost(space, setId, entries, mustering);
     await breathe();
     const { rng, troops, cx, cz, riders, lancers, cattle, wagons } = state;
     for (let i = 0; i < troops.length; i++) {

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createTownTemple, templeFacing } from '../geometry/towns/town-temple.js';
-import { townFrame } from '../geometry/towns/land-town-ground.js';
+import { townFrame } from '../geometry/towns/town-frame.js';
 import { mulberry32, pickR } from '../math/numbers/random.js';
 import { deckTop } from '../motion/solids/spaces.js';
 

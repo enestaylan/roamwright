@@ -20,7 +20,7 @@ import {
   scatterTussocks,
 } from '../index.js';
 import { createHash as createSeedHash } from '../math/numbers/random.js';
-import { townFrame } from '../geometry/towns/land-town-ground.js';
+import { townFrame } from '../geometry/towns/town-frame.js';
 
 const rounded = values => Int32Array.from(values, v => Math.round(v * 1e4));
 

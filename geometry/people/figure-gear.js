@@ -13,7 +13,7 @@ import { heldAt } from '../../motion/people/hand-grasp.js';
 import { BELT, CHEST, HAND_L, HAND_R, ITEM_L, ITEM_R, STOWED } from '../bodies/figure-bones.js';
 import { buildPutAway, inHand } from './carried-tools.js';
 import { bowGear } from './figure-bow.js';
-import { buildTool, toolOf } from '../props/tool-kinds.js';
+import { buildTool, toolOf } from '../props/build-tool.js';
 
 const SHAPES = plainUnitShapes(),
   BELT_AT = 1.03, // the height a scabbard hangs from,
@@ -25,7 +25,7 @@ const SHAPES = plainUnitShapes(),
  *
  * @param {{ item?: string | null }} look
  * @param {import('../../runtime/kinds/kinds.js').KindList} [kinds] The world's own list of kinds, where a page has more than one world.
- * @returns {import('../props/tool-kinds.js').ToolKind | null} Its row, or null for one who carries nothing, or only something worn.
+ * @returns {import('../props/blade-kind.js').ToolKind | null} Its row, or null for one who carries nothing, or only something worn.
  */
 function toolCarried({ item }, kinds) {
   return item && !WORN.has(item) ? toolOf(item, kinds) : null;

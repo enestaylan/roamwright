@@ -1,15 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {
-  landEdgeArrays,
-  landEdgeCellAt,
-  landEdgeGrid,
-  landEdgeHeightAt,
-  landEdgeRings,
-  landEdgeSeam,
-  landEdgeTones,
-  LAND_EDGE_SHAPE,
-} from '../geometry/land/land-edge.js';
+import { landEdgeArrays, landEdgeGrid, landEdgeRings, landEdgeSeam, landEdgeTones, LAND_EDGE_SHAPE } from '../geometry/land/land-edge.js';
+import { landEdgeCellAt, landEdgeHeightAt } from '../geometry/land/land-edge-height.js';
 import { sstep } from '../math/numbers/scalar.js';
 
 // A square land 1200 m across at the origin, in a country whose shore runs askew across it: rolling land west of the shore, and a

@@ -6,16 +6,8 @@ import { createMockRenderer, gridSamples, makeUniforms } from './reflection-mock
 import { createWaterCellClipper } from '../rendering/mirrors/water-cell-clip.js';
 import { UNSIGNED_HDR_SENTINEL } from '../rendering/gpu/target-format.js';
 import { createWakes } from '../rendering/water/wakes.js';
-import {
-  createWaterMaterials,
-  landWater,
-  partSheet,
-  rippledStream,
-  setPileRow,
-  sheetDepths,
-  tintedWater,
-  waterPlane,
-} from '../rendering/water/water-material.js';
+import { createWaterMaterials, partSheet, setPileRow, sheetDepths, waterPlane } from '../rendering/water/water-material.js';
+import { landWater, rippledStream, tintedWater } from '../rendering/water/water-variants.js';
 import { seaParameters } from '../rendering/water/sea-shaders.js';
 
 test('mirror water cells fully inside, crossing, enclosing or outside the picture', () => {

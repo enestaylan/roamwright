@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { createDayCycle, luminanceOf } from '../rendering/sky/day-cycle.js';
+import { createDayCycle } from '../rendering/sky/day-cycle.js';
+import { luminanceOf } from '../math/numbers/color.js';
 import { DEFAULT_SKY_PALETTE, resolveSkyPalette } from '../rendering/sky/day-cycle-defaults.js';
 import { createTwilight } from '../rendering/sky/twilight.js';
 import { installHeightHaze } from '../rendering/sky/height-haze.js';

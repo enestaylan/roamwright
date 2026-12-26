@@ -151,7 +151,8 @@ export { createTrench } from './passage-path.js';
 export { buildPassage } from './passage-cut.js';
 export { createQuayMasonry } from './quay-masonry.js';
 export { buildGangway } from './harbour-gangway.js';
-export { CRANE_EDGE, HARBOUR_WATERFRONT, bollardsAlong, craneX, createHarbourKit, mooringRing, quayDeck } from './harbour-kit.js';
+export { CRANE_EDGE, HARBOUR_WATERFRONT, bollardsAlong, craneX, mooringRing, quayDeck } from './harbour-front.js';
+export { createHarbourKit } from './harbour-kit.js';
 export {
   CAMP_DEFAULTS,
   RAMPART_DEFAULTS,

@@ -24,7 +24,8 @@
  * @need the country round a land running on to the horizon as the land's own ground does
  * @module
  */
-import { landEdgeGrid, landEdgeHeightAt, landEdgeSeam, landEdgeTones } from './land-edge.js';
+import { landEdgeGrid, landEdgeSeam, landEdgeTones } from './land-edge.js';
+import { landEdgeHeightAt } from './land-edge-height.js';
 
 /** The figures of {@link createLandPastEdge}: metres. */
 export const LAND_PAST_EDGE = Object.freeze({

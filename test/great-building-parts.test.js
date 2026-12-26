@@ -41,7 +41,7 @@ import * as roughs from '../geometry/towns/rough-parts.js';
 import * as roofs from '../geometry/towns/roof-parts.js';
 import * as stones from '../geometry/towns/stonework-parts.js';
 import { raiseHouses, townStage } from '../geometry/towns/raised-houses.js';
-import { townFrame } from '../geometry/towns/land-town-ground.js';
+import { townFrame } from '../geometry/towns/town-frame.js';
 import { strewBones } from '../geometry/props/remains.js';
 import * as masonry from '../geometry/towns/masonry-parts.js';
 import * as terraces from '../geometry/towns/terrace-parts.js';

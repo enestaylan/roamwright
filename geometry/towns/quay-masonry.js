@@ -7,7 +7,7 @@
  */
 
 import { dim } from '../../math/numbers/color.js';
-import { HARBOUR_WATERFRONT, mooringRing } from './harbour-kit.js';
+import { HARBOUR_WATERFRONT, mooringRing } from './harbour-front.js';
 import { C, defaultUnitShapes, TRS } from '../builder/primitives.js';
 import { buildAshlarWall } from './ruins-masonry.js';
 import { sampleSurface } from '../shapes/sampled-surface.js';

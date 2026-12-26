@@ -10,7 +10,7 @@ A kind of your own is most often one of the engine's with a word changed, a part
 
 ```js
 import { GeometryBuilder } from 'roamwright';
-import { buildTool } from 'roamwright/geometry/props/tool-kinds.js';
+import { buildTool } from 'roamwright/geometry/props/build-tool.js';
 
 const into = new GeometryBuilder();
 buildTool(into, 'hammer', { wood: 0x3f6fae }); // a blue handle
@@ -50,7 +50,7 @@ A tool is a _recipe_: a table of parts by name, each with the joint it stands on
 ```js
 import { GeometryBuilder } from 'roamwright';
 import { definePart, inFrame, jointAt } from 'roamwright/geometry/builder/assemble.js';
-import { buildTool } from 'roamwright/geometry/props/tool-kinds.js';
+import { buildTool } from 'roamwright/geometry/props/build-tool.js';
 import { haft } from 'roamwright/geometry/props/tool-parts.js';
 import { paint } from 'roamwright/geometry/builder/stuff.js';
 import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
@@ -88,7 +88,8 @@ A row's `hold` says how it is carried. Then your weapon is one of the engine's: 
 
 ```js
 import { GeometryBuilder, createFigureBuilder, crowdGearParts } from 'roamwright';
-import { bladeKind, buildTool, lyingFlat } from 'roamwright/geometry/props/tool-kinds.js';
+import { bladeKind } from 'roamwright/geometry/props/blade-kind.js';
+import { buildTool, lyingFlat } from 'roamwright/geometry/props/build-tool.js';
 import { BLADE_LINES } from 'roamwright/geometry/props/tool-parts.js';
 import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
 
@@ -184,7 +185,7 @@ Where many things are placed, one bad row must not cost the whole land. `placeEa
 
 ```js
 import { GeometryBuilder } from 'roamwright';
-import { buildTool } from 'roamwright/geometry/props/tool-kinds.js';
+import { buildTool } from 'roamwright/geometry/props/build-tool.js';
 import { placeEach } from 'roamwright/runtime/kinds/kinds.js';
 
 const yard = [{ tool: 'hammer' }, { tool: 'hammer', wood: 0x8a6a44 }];
@@ -202,7 +203,8 @@ Two worlds on one page keep a list each, so that neither finds the other's kinds
 
 ```js
 import { GeometryBuilder } from 'roamwright';
-import { TOOLS, buildTool } from 'roamwright/geometry/props/tool-kinds.js';
+import { TOOLS } from 'roamwright/geometry/props/tool-kinds.js';
+import { buildTool } from 'roamwright/geometry/props/build-tool.js';
 import { createKindList, defineKind } from 'roamwright/runtime/kinds/kinds.js';
 
 const list = createKindList();

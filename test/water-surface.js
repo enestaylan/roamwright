@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { createWakes } from 'roamwright/rendering/water/wakes.js';
-import { createWaterMaterials, landWater, rippledStream, sheetDepths, waterPlane } from 'roamwright/rendering/water/water-material.js';
+import { createWaterMaterials, sheetDepths, waterPlane } from 'roamwright/rendering/water/water-material.js';
+import { landWater, rippledStream } from 'roamwright/rendering/water/water-variants.js';
 import { waterShape } from 'roamwright/rendering/water/water-shape.js';
 import { setSeaPlume } from 'roamwright/rendering/water/sea-plume.js';
 import { FOAM_GLSL, seaParameters } from 'roamwright/rendering/water/sea-shaders.js';

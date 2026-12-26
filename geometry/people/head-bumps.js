@@ -32,4 +32,20 @@ function smoothMax(firstValue, secondValue, blendWidth) {
   return lerp(secondValue, firstValue, h) + blendWidth * h * (1 - h);
 }
 
-export { FAR, bump, smoothMax };
+/**
+ * How far a point lies from a line, and how far along it.
+ *
+ * @param {number} x The point. @param {number} y
+ * @param {number[]} line Where the line begins and where it ends: `[ax, ay, bx, by]`.
+ * @param {number[]} out Given the distance, positive to the outside of the face, and the share of the line's length.
+ */
+function fromLine(x, y, [ax, ay, bx, by], out) {
+  const dx = bx - ax,
+    dy = by - ay,
+    len = Math.hypot(dx, dy),
+    along = ((x - ax) * dx + (y - ay) * dy) / (len * len);
+  out[0] = ((x - ax) * -dy + (y - ay) * dx) / len;
+  out[1] = along;
+}
+
+export { bump, FAR, fromLine, smoothMax };

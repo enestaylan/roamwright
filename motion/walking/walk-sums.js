@@ -75,3 +75,10 @@ function turnBetween(from, to) {
 }
 
 export { LIGHT, TAKES_LOAD, TOP_PACE, isStationaryObstacle, loadOf, paced, turnBetween };
+
+/**
+ * @param {Object<string, {flier?: boolean}>} creatures A world's creatures by kind.
+ * @param {{ kind: string }} actor
+ * @returns {boolean} Whether the actor is of a kind that flies.
+ */
+export const isFlier = (creatures, actor) => !!creatures[actor.kind]?.flier;

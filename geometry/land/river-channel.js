@@ -29,9 +29,9 @@ function stepsAtBends(line, levels, spacing, reach, most) {
 
 /**
  * A river as the ground reads it.
- * @param {import('./land-waters.js').River} river - The river as its land's data has it.
+ * @param {import('./land-waters-shape.js').River} river - The river as its land's data has it.
  * @param {object} options
- * @param {import('./land-waters.js').Ford[]} options.fords - Where it is waded.
+ * @param {import('./land-waters-shape.js').Ford[]} options.fords - Where it is waded.
  * @param {number} options.pastMouth - Metres a river into the sea is cut on past its mouth.
  * @param {number} options.reach - Metres from its line its valley is shaped, unless the river says.
  * @param {number} options.bendStep - Metres its water may stand higher in one reach than in the next beside a bend before its valley is

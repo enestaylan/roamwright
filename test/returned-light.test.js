@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Color, Scene, PerspectiveCamera, FogExp2, Vector4 } from 'three';
-import { createDayCycle, luminanceOf } from '../rendering/sky/day-cycle.js';
+import { createDayCycle } from '../rendering/sky/day-cycle.js';
+import { luminanceOf } from '../math/numbers/color.js';
 import { layGroundGlow, layReturnedLight, setReturnedLight } from '../rendering/materials/returned-light.js';
 
 const level = color => luminanceOf(color),

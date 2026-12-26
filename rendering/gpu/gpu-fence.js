@@ -6,6 +6,11 @@
  * @module
  */
 
+import { createNextTask } from '../../runtime/frames/next-task.js';
+
+const FENCE_GIVE_UP_MS = 4000; // a fence not passed by then is not waited for (a page in the background, a lost context)
+const FENCE_POLL_MS = 2; // milliseconds between non-blocking fence checks while a pipeline builds
+
 /**
  * Creates a lightweight WebGL2 sync-object tracker bound to `renderer`.
  * Falls back cleanly to a no-op when WebGL2 `fenceSync` is unavailable.
@@ -75,4 +80,30 @@ export function hasUploadRoom(handOver, bytes, didWorkThisFrame, byteBudget, byt
   if (handOver?.frameFull?.()) return false;
   if (handOver?.shareLeft) return handOver.shareLeft() >= bytes;
   return bytesThisFrame + bytes <= byteBudget;
+}
+
+/**
+ * A wait until the card has passed a fence, asked without blocking.
+ *
+ * @returns {(gl: WebGL2RenderingContext, waiting: WebGLSync | null) => Promise<void>} Resolves once the card has passed `waiting`, which it
+ *   deletes: at once when there is none, and after four seconds however it stands.
+ */
+export function createFenceWait() {
+  const nextTask = createNextTask(); // checks a fence on the next task without a nested setTimeout floor
+  return (gl, waiting) => {
+    if (!waiting) return Promise.resolve();
+    return new Promise(resolve => {
+      const since = performance.now();
+      const ask = () => {
+        const passed = gl.clientWaitSync(waiting, 0, 0) !== gl.TIMEOUT_EXPIRED;
+        if (!passed && performance.now() - since < FENCE_GIVE_UP_MS) {
+          setTimeout(ask, FENCE_POLL_MS);
+          return;
+        }
+        gl.deleteSync(waiting);
+        resolve();
+      };
+      nextTask(ask);
+    });
+  };
 }

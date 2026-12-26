@@ -49,31 +49,12 @@ import { createKitDome } from './house-kit-dome.js';
 import { farHallDome } from './roof-parts.js';
 import { createKitTowers } from './house-kit-towers.js';
 import { kitScorched } from './town-burned.js';
+import { PLAIN_HOUSE_STYLE, withMeasures } from './house-measures.js';
 
 const plainHash = (x, z, salt) => {
   const s = Math.sin(x * 127.1 + z * 311.7 + salt * 74.7) * 43758.5453;
   return s - Math.floor(s);
 };
-
-/** A house kit's default style: what a spec whose `style` the kit does not know is built as. */
-export const PLAIN_HOUSE_STYLE = Object.freeze({
-  material: 'wall',
-  storey: 3.0,
-  timber: 0.55,
-  jetty: 0.6,
-  shutters: 0.65,
-  shops: 0.45,
-  balconies: 0.1,
-  windowW: 0.9,
-  windowH: 1.35,
-  frame: 0x45311f,
-  door: 0x2f2016,
-  trim: 0xa89c86,
-});
-
-// What no house can be built without: a style that leaves one out takes the plain house's. Its shares, left out, are none.
-const MEASURES = ['storey', 'windowW', 'windowH', 'frame', 'door', 'trim'];
-const withMeasures = style => ({ ...Object.fromEntries(MEASURES.map(key => [key, PLAIN_HOUSE_STYLE[key]])), ...style });
 
 /**
  * Makes a house kit.
@@ -87,7 +68,7 @@ const withMeasures = style => ({ ...Object.fromEntries(MEASURES.map(key => [key,
  * `extras` (built after it; `scorched`, soot over a burned house's openings, among them; the marks of years without care are
  * house-kit-neglect.js's, for a world that asks for them), or either is a function of the caller's own (which only the page can call, not a worker).
  *
- * A style (`styles[spec.style]`, {@link PLAIN_HOUSE_STYLE} where none): `material` ('stone', 'wood', or 'wall' for render
+ * A style (`styles[spec.style]`, {@link geometry/towns/house-measures!PLAIN_HOUSE_STYLE PLAIN_HOUSE_STYLE} where none): `material` ('stone', 'wood', or 'wall' for render
  * over brick), `storey` (metres), `timber` (the share of houses framed), `jetty` (the share jettied), `shutters`, `shops` and
  * `balconies` (the shares with them), `flowers` (the share with a flower box under a first-floor window, 0.3 if not given: 0 for a
  * town nobody tends), `windowW` and `windowH` (metres), `frame`, `door`, `trim` (sRGB hex); and optionally `timberColour`, `plinthColour`, `chimneyColour`

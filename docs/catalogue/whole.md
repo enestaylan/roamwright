@@ -343,10 +343,10 @@ update(3); // seconds from its beginning
 
 ## A scimitar, a billhook, a stone axe or a war hammer with my own measures
 
-`sweptKind` of `geometry/props/weapon-kinds.js`. Rows of weapons that are made alike and differ in their measures: blades that sweep back or hook over on a wound grip, an axe of two stones, a great hammer. Each gives a row for `defineKind('tool', name, row)`, or for `buildTool` as it is (geometry/props/tool-kinds.js).
+`sweptKind` of `geometry/props/weapon-kinds.js`. Rows of weapons that are made alike and differ in their measures: blades that sweep back or hook over on a wound grip, an axe of two stones, a great hammer. Each gives a row for `defineKind('tool', name, row)`, or for `buildTool` as it is (geometry/props/build-tool.js).
 
 ```js
-import { buildTool } from 'roamwright/geometry/props/tool-kinds.js';
+import { buildTool } from 'roamwright/geometry/props/build-tool.js';
 import { hookedKind, sweptKind } from 'roamwright/geometry/props/weapon-kinds.js';
 import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
 
@@ -505,11 +505,11 @@ buildFrom({ ...BARREL, tun: { title: 'Tun', usual: { wide: 1.4, high: 1.7 }, rec
 
 ## A tool or a weapon, as it is or with a part changed
 
-`buildTool` of `geometry/props/tool-kinds.js`. The engine's tools and weapons and whatever else a hand holds, each a recipe of parts (tool-parts.js, held-parts.js) and how it is carried; and the calls that build one: one of these, or a world's own (`defineKind('tool', name, row)`, runtime/kinds/kinds.js).
+`buildTool` of `geometry/props/build-tool.js`. The calls that build a tool or a weapon: one of the engine's (tool-kinds.js) or a world's own, its sheath, and one that lies on a table.
 
 ```js
 import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
-import { buildTool } from 'roamwright/geometry/props/tool-kinds.js';
+import { buildTool } from 'roamwright/geometry/props/build-tool.js';
 
 const into = new GeometryBuilder();
 buildTool(into, 'hammer', { wood: 0x3f6fae, head: { size: 1.4 } });

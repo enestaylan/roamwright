@@ -55,4 +55,12 @@ function acesToColor(color, exposure) {
  */
 const linearOfScreen = part => (part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4);
 
-export { acesToColor, dim, linearOfScreen, SRGB2LIN };
+/**
+ * How bright a linear colour looks (Rec. 709).
+ *
+ * @param {{ r: number, g: number, b: number }} color A linear colour, as Three holds one.
+ * @returns {number} How bright it looks, 1 for white.
+ */
+const luminanceOf = color => 0.2126 * color.r + 0.7152 * color.g + 0.0722 * color.b;
+
+export { acesToColor, dim, linearOfScreen, luminanceOf, SRGB2LIN };

@@ -4,7 +4,7 @@
  * ```js
  * import { GeometryBuilder } from 'roamwright';
  * import { beltWith } from 'roamwright/geometry/people/belt-part.js';
- * import { buildTool } from 'roamwright/geometry/props/tool-kinds.js';
+ * import { buildTool } from 'roamwright/geometry/props/build-tool.js';
  *
  * const into = new GeometryBuilder();
  * const { belt } = beltWith(into, { colour: 0x33261a, pouch: { colour: 0x7a4a2a } });
