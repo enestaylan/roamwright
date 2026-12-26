@@ -55,6 +55,7 @@ const COURT_GATE = 3, // half-width of court gateway in metres
  *   courtWall: (K: object, u: number, v: number, w: number, d: number, h: number, col: number[], deep?: number, gateSide?: number) => void,
  *   quayGate: (K: object, u: number, v: number, y: number) => void,
  *   curtain: (K: object, u0: number, v0: number, u1: number, v1: number, col: number[]) => void,
+ *   gateHead: (K: object, u: number, v: number, col: number[]) => void,
  *   roundTower: (K: object, u: number, v: number, col: number[], h: number, size: number, deep: number) => void,
  *   tower: (K: object, u: number, v: number, col: number[], h?: number, size?: number, deep?: number) => void,
  *   ownGateMouth: (plan: object) => { open: number, front: number, head: number },
@@ -171,6 +172,12 @@ export function createCityFortification(options = {}) {
     return y + height + TOWER_FLOOR.square;
   }
 
+  // the wall over a passage between two towers with a flat head, its lintel a lighter band; the wall runs along v
+  function gateHead(K, u, v, col) {
+    const y = K.Y(u, v);
+    K.stone.box(u, y + GATE_HEAD, -v, CITY_WALL.gatehouseThickness, WALL_H - 2.4, GATE + 0.6, dim(col, 0.9));
+    K.stone.box(u, y + 5.2, -v, WALL_T + 1, 0.5, GATE + 0.2, dim(col, 1.08));
+  }
   function gateArch(K, u, v, y, ang, col) {
     const c = Math.cos(ang);
     const s = Math.sin(ang);
@@ -434,5 +441,5 @@ export function createCityFortification(options = {}) {
     kit.doors.push({ lamps: [[u, v, spring + radius - GATE_LIT.down, GATE_LIT.down, 0]], fires: [] });
   }
 
-  return { cityKit, cityWalls, courtWall, quayGate, curtain, roundTower, tower, ownGateMouth, noteGate };
+  return { cityKit, cityWalls, courtWall, quayGate, curtain, gateHead, roundTower, tower, ownGateMouth, noteGate };
 }
