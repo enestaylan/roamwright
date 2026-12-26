@@ -6,8 +6,9 @@
  * import { GeometryBuilder } from 'roamwright';
  * import { rodThrough, strapThrough } from 'roamwright/geometry/props/strap-part.js';
  *
- * // over a shoulder and down to the hip, its broad side away from the upright through the joint
- * strapThrough(new GeometryBuilder(), { through: [[-0.1, 0, 0.09], [0.05, 0.26, 0.11], [0.1, 0.4, 0], [0.05, 0.24, -0.1]], broad: 0.034 });
+ * // over a shoulder and down to the hip, its broad side away from the middle of the chest
+ * const through = [[-0.1, 0, 0.09], [0.05, 0.26, 0.11], [0.1, 0.4, 0], [0.05, 0.24, -0.1]];
+ * strapThrough(new GeometryBuilder(), { through, about: [0, 0.2, 0], broad: 0.034 });
  * rodThrough(new GeometryBuilder(), { through: [[0, 0, 0], [0, 1.8, 0], [0.05, 1.94, 0], [0.22, 1.9, 0]], thick: 0.016 }); // a crook
  * ```
  *
@@ -48,6 +49,7 @@ export const strapThrough = definePart(
       ],
     ], // prettier-ignore the places it lies along, `[x, y, z]` metres
     out: [null], // `[x, y, z]`, the way its broad side looks; away from the upright through its joint, if not said
+    about: [null], // or `[x, y, z]`, the middle of what it goes round, for one that goes over the top of it: its broad side looks away from there
     broad: [0.03, 0.002, 2, 'm'],
     thick: [0.004, 0.0005, 0.2, 'm'],
     torn: [0, 0, 1], // how far its ends are frayed
@@ -55,7 +57,7 @@ export const strapThrough = definePart(
     wear: [0.4, 0, 1],
   },
   (into, own) => {
-    const { through, out, broad, thick, torn, leather, wear, detail, seed } = own;
+    const { through, out, about, broad, thick, torn, leather, wear, detail, seed } = own;
     if (through.length < 2) throw new Error('A strap lies along two places or more: `through: [[x, y, z], [x, y, z]]`');
     const chance = mulberry32(seed),
       line = bentThrough(through, [5, 3, 1][detail]),
@@ -64,7 +66,7 @@ export const strapThrough = definePart(
       triangles = [];
     line.forEach((point, i) => {
       const way = unit(minus(line[Math.min(last, i + 1)], line[Math.max(0, i - 1)])),
-        away = out ?? [point[0], 0, point[2]],
+        away = out ?? (about ? minus(point, about) : [point[0], 0, point[2]]),
         flat = minus(
           away,
           way.map(value => value * dot(away, way)),

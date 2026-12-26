@@ -79,6 +79,12 @@ test('a strap and a rod go where they are laid; a door leaf opens from its hinge
     near(box.max.x, 0.5, 0.015, 'to its last');
   }
   assert.throws(() => rows({ thing: 'leatherStrap', through: [[0, 0, 0]] }), /two places/);
+  // over a shoulder: with the chest's middle told, it lies on top of it and does not stand on its edge there
+  const over = { thing: 'leatherStrap', through: [[0.1, 0.3, 0.1], [0.1, 0.4, 0], [0.1, 0.3, -0.1]], broad: 0.03, thick: 0.02 }, // prettier-ignore
+    stands = rows(over).box,
+    lies = rows({ ...over, about: [0.1, 0.2, 0] }).box;
+  near(lies.max.y, 0.42, 0.002, 'its thickness over the shoulder');
+  assert.ok(lies.max.y > stands.max.y + 0.004, `${stands.max.y}`);
   const whole = rows({ thing: 'doorLeaf', wide: 0.9, high: 2 }),
     broken = rows({ thing: 'doorLeaf', wide: 0.9, high: 2, split: 0.6 });
   near(whole.box.min.x, 0, 0.04, 'its hinge at its joint');

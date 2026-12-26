@@ -1655,8 +1655,9 @@ const { top } = haft(into, { ahead: 0.6, wood: 0x8a6a44 }); // where a head stan
 import { GeometryBuilder } from 'roamwright';
 import { rodThrough, strapThrough } from 'roamwright/geometry/props/strap-part.js';
 
-// over a shoulder and down to the hip, its broad side away from the upright through the joint
-strapThrough(new GeometryBuilder(), { through: [[-0.1, 0, 0.09], [0.05, 0.26, 0.11], [0.1, 0.4, 0], [0.05, 0.24, -0.1]], broad: 0.034 });
+// over a shoulder and down to the hip, its broad side away from the middle of the chest
+const through = [[-0.1, 0, 0.09], [0.05, 0.26, 0.11], [0.1, 0.4, 0], [0.05, 0.24, -0.1]];
+strapThrough(new GeometryBuilder(), { through, about: [0, 0.2, 0], broad: 0.034 });
 rodThrough(new GeometryBuilder(), { through: [[0, 0, 0], [0, 1.8, 0], [0.05, 1.94, 0], [0.22, 1.9, 0]], thick: 0.016 }); // a crook
 ```
 
