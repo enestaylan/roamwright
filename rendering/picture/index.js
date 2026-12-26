@@ -1,6 +1,7 @@
 /** The picture as it leaves the lens: passes after the scene, sharp edges, depth of field, the eye: what `roamwright` gives of them. @module */
 
 export { createPostProcessing } from './post.js';
+export { EffectComposer, loadPostAddons, postAvailable } from './post-addons.js';
 export { QUAD_VS } from './post-shaders.js';
 export { createTemporalAA } from './taa.js';
 export { createDepthOfField } from './dof.js';

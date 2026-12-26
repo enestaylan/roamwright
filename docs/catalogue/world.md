@@ -69,6 +69,26 @@ stage.update(1 / 60); // each frame: the film goes on, and its camera moves
 
 **Gives back:** `playback.line` is what is said now, whose words shape the mouth of whoever speaks. `open` raises a film's cast and its things and sets its first second; `update` plays it on and answers whether it goes on; `close` puts everybody away and gives the hour back. **Ends:** `dispose()`.
 
+## A frame drawn through its passes, with mirrors and far shadows before it and names over it
+
+`createFramePicture` of `rendering/world/frame-picture.js`. One frame of a world on the screen: what stands is placed, mirrors and far shadows are drawn, then the scene through its passes, and the names over it. In the hidden frames of an arrival only the one heavy pass whose turn it is.
+
+```js
+import { createFramePicture } from 'roamwright/rendering/world/frame-picture.js';
+
+const draw = createFramePicture({
+  renderer,
+  scene,
+  camera,
+  post: { on: false }, // or createPostProcessing's
+  page: { elapsed: 0, arrivalFrame: -1 },
+  before: [() => scene.updateMatrixWorld()],
+});
+draw(1 / 60);
+```
+
+**Gives back:** Draws a frame, told the seconds since the last.
+
 ## A journey behind the dark, with a bar and words for each step
 
 `createGuidedJourneys` of `runtime/visitor/guided-journey.js`. A journey the visitor does not see the inside of: the bar says where it goes, the view darkens, the work is done step by step, they are told where they are and the dark lifts. When a step fails, the screen comes back and they are told that too.
@@ -85,6 +105,32 @@ journey({ name: 'the harbour', steps: [['Travelling to the harbour', () => {}]],
 ```
 
 **Gives back:** Resolves true once the dark begins to lift. `steps` are done in turn, the first once it is dark; the bar counts `count` of them, where more follow elsewhere. `arrived` is told at the end; a function may still say that nothing need be. With `lifts: false` the last step has brought the view back itself, and the bar and the dark are left to it.
+
+## A map, a list or a search that takes the visitor to a point, on this land or another
+
+`createLandTravel` of `runtime/visitor/land-travel.js`. Journeys to a point of a land: the dark, the crossing to another land where one is needed, the ground and houses made ready behind the dark, and the visitor set down facing what they came to see. A journey that crosses is noted, and taken up again on the far side.
+
+```js
+import { createLandTravel } from 'roamwright/runtime/visitor/land-travel.js';
+
+const { travel } = createLandTravel({ page, lands, notes, stand, journey, stage, prepare });
+travel({ land: 'north', x: 40, z: 12, lookX: 60, lookZ: 12, name: 'the mill' });
+```
+
+**Gives back:** `travelToMarker` ends where a scene's marker is well seen, sought from a point beside it.
+
+## A named place that a label, a map and an address all lead to
+
+`createPlaceTravel` of `runtime/visitor/place-travel.js`. Journeys to a named place, wherever it stands: at a point of a land that is there, on a land that must be raised first, or inside a space of its own (a ship, a cellar, a town of a few streets), which is entered on the way. A label, a choice on the map and a shared address all end at the same spot.
+
+```js
+import { createPlaceTravel } from 'roamwright/runtime/visitor/place-travel.js';
+
+const { travelTo } = createPlaceTravel({ page, spaces, isBuilt, current, ensure, pageOf, pathOf, land, view, journey, stand, enter, show });
+travelTo({ id: 'mill', name: 'The mill', x: 40, z: 12 });
+```
+
+**Gives back:** `travelTo(place, 'place')` calls that arrival at its end; `travelInto` goes to a place in a space; `spot` is where such a place stands, in the world's metres, and `setDownAt` where the visitor is set down there, the last three only where the view was framed anew.
 
 ## A night lit by its own fires and lamps, only the nearest of them real lights
 
@@ -121,6 +167,21 @@ const stop = watchContextLost({ canvas, getQuality, isInWorld, keepOnce, keepFit
 ```
 
 **Gives back:** `dispose`. **Ends:** `dispose()`.
+
+## A page that measures itself, wound on to a second of a film and held there
+
+`createProbeFilm` of `runtime/frames/probe-world.js`. What only the world knows of a page that measures itself (`rendering/measure/perf-probe.js`): the films it can wind on and hold, its light, and changes of its own to try.
+
+```js
+import { createProbeFilm } from 'roamwright/runtime/frames/probe-world.js';
+
+const director = { ev: { id: 'arrival' }, t: 0, ready: true, ending: false, paused: false };
+const film = createProbeFilm({ director, page: { mode: 'scene' }, step: seconds => (director.t += seconds) });
+await film.seekScene(12); // twelve seconds in, without a picture between
+film.holdScene(true);
+```
+
+**Gives back:** `getScene`, `seekScene`, `holdScene`.
 
 ## A reflection on misty water that stays sharp, and does not jump between two waters in a held shot
 
@@ -282,6 +343,19 @@ createCrowdSystem({ scene, camera, orderCrowdLook: createBodyOrders(workers).ord
 
 **Gives back:** The pool of `createPool`, whose `pooled()` says whether there are workers.
 
+## An arrival behind the dark whose first view is spread over frames
+
+`movesPeople` of `runtime/frames/arrival-frames.js`. What each frame does behind the dark curtain of an arrival (`runtime/loading/arrival-stage.js`), so that no two heavy parts of the first view fall into one frame. Frames count from 0, where the visitor is set down; `ARRIVAL_AWAY` is the time before, while the place is being prepared, and any other number below 0 is a frame of no arrival, which does everything.
+
+```js
+import { drawnInArrival, movesPeople } from 'roamwright/runtime/frames/arrival-frames.js';
+
+drawnInArrival(1); // 'farShadow': of the hidden frames, the second draws only that
+movesPeople(1); // false: people are stepped from the third on
+```
+
+**Gives back:** Whether people, crowds, labels and effects are stepped in it.
+
 ## Another sky on another day: clear, veiled, a broken deck, tall heaps
 
 `createSkyKinds` of `rendering/sky/sky-kinds.js`. What kind of sky stands over a land: clear, veiled, a broken deck, fair heaps or tall ones. Each spell of some hours has one, picked by the land, the day and the hour, and it goes over into the next slowly; the same land at the same hour of the same day has the same sky. It holds no state and needs nothing of the page: what it gives is laid on the clouds' field, dome and sky by who asks.
@@ -320,6 +394,27 @@ const clouds = createCloudDome({ renderer, field: createCloudField() });
 ```
 
 **Gives back:** `uniforms` and `sampleGLSL` for the sky's own shader to read the map with, and the functions that move the clouds on and draw the bands that are due. `setDetail(level)` says how finely; `prepare(levels)`, called after it while the world loads, has the other levels ready that a world may change to while it is watched. Both promise when the programs are ready. `isAtLevel()` says whether the clouds on show are drawn at the level asked for last.
+
+## Far shadows and the open sky's shade drawn by turns, never two in a frame
+
+`createShadeTurns` of `rendering/shadows/shade-turns.js`. The far shadow, the near one and the maps of the open sky by turns, so that no two of these heavy passes fall into one frame: not while the visitor walks, and not in the hidden frames of an arrival, where each has a frame of its own.
+
+```js
+import { createShadeTurns } from 'roamwright/rendering/shadows/shade-turns.js';
+
+const page = { arrivalFrame: -1 },
+  sun = { shadow: { autoUpdate: true, needsUpdate: false } };
+const followShade = createShadeTurns({
+  page,
+  sun,
+  far: (seconds, { defer }) => !defer, // createFarShadow's update: whether its map is drawn in this frame
+  sky: (seconds, { defer }) => {}, // createSkyOcclusion's update
+  isSkyPending: () => false,
+});
+followShade(1 / 60); // each frame, once the camera and the light stand
+```
+
+**Gives back:** Called once a frame.
 
 ## Films: the camera flies its own way while lines are read
 
@@ -514,6 +609,45 @@ import { createSkyPMREM } from 'roamwright/rendering/sky/sky-pmrem.js';
 const light = createSkyPMREM({ renderer, skyMaterial, dome });
 ```
 
+## The order of all that a world does in a frame, and what of it rests unseen
+
+`createWorldLoop` of `runtime/frames/world-loop.js`. The frame of a whole world: who moves, what follows them, what is drawn, each a row in the order it is done, and each resting when nobody would see it: behind the dark of an arrival, in the steps of a film that is wound on, while a film is held still, under a panel, or while the page is hidden.
+
+```js
+import { createWorldLoop } from 'roamwright/runtime/frames/world-loop.js';
+
+const page = { mode: 'play', elapsed: 0, frame: 0, arrivalFrame: -1, panel: null },
+  told = [];
+const loop = createWorldLoop({
+  page,
+  modes: { play: seconds => told.push('the visitor') },
+  steps: [
+    seconds => told.push('the wind'),
+    { from: 'people', steps: [seconds => told.push('the crowd')] },
+    { isSeenOnly: true, steps: [seconds => told.push('the names over the houses')] },
+  ],
+  render: seconds => told.push('the picture'),
+  requestFrame: () => {},
+});
+loop.frame(0); // or requestAnimationFrame(loop.frame)
+loop.update(1 / 60); // one step by hand, for a check
+```
+
+**Gives back:** `frame`, `readings`, `rest` and `readOutSoon` as `createFrameLoop` gives them; `update` is one step of the world without its picture; `dispose()` stops listening to the page. **Ends:** `dispose()`.
+
+## The picture's passes, fetched beside the page and not before it
+
+`loadPostAddons` of `rendering/picture/post-addons.js`. The add-on of three.js that draws a picture's passes one after another, fetched while the visitor still chooses. A world whose add-on does not come is drawn without its glow, and not left standing.
+
+```js
+import { loadPostAddons } from 'roamwright/rendering/picture/post-addons.js';
+
+await loadPostAddons(() => import('three/addons/postprocessing/EffectComposer.js'));
+if (postAvailable) composer = new EffectComposer(renderer); // live names: read them once the promise is kept
+```
+
+**Gives back:** Kept once it is there or has failed: it never throws.
+
 ## The sound and the dust of a film's people without placing any
 
 `createSceneFoley` of `motion/films/scene-foley.js`. All that is heard and thrown up under the people of a film: their footfalls and hooves, the scuff of a lunge, the air past one who falls and the ground that meets them, the sound of each step of the script, and a battle a long way off. Made of `createStrideFoley`, `createScriptFoley` and `createSurfaceClassifier` (`runtime/sound/`), which can each be had alone.
@@ -591,6 +725,25 @@ frame(1, 1, 0.25);
 ```
 
 **Shown by:** [scenes.js](../../examples/scenes.js).
+
+## What a frame costs, by script and by card, part by part and from fixed views
+
+`createFrameBench` of `rendering/measure/frame-bench.js`. What a frame of a world costs, whatever the screen shows: frames handed over back to back and the graphics card waited for once at the end; then the same with one part of the picture left out at a time; then from fixed views, by which a world's speed is told from one build to the next. The three are the `bench`, `stageTimes` and `perfTest` that the tools ask a page for (`tools/README.md`).
+
+```js
+import { createFrameBench } from 'roamwright/rendering/measure/frame-bench.js';
+
+const { bench } = createFrameBench({
+  page: { measuring: false },
+  step: seconds => {},
+  draw: () => renderer.render(scene, camera),
+  renderer,
+  cardDone: async () => ({ at: performance.now() }), // createGpuTiming's
+});
+const { ms, calls } = await bench(20); // 16.7 ms or less: sixty frames a second are within reach
+```
+
+**Gives back:** - `bench(20)`: `ms`, what a frame costs (the script's work or the card's, whichever takes longer), `fps`, and the script's share `cpu`, split into `update` and `draw` (handing over the calls); `calls`, `tris`, and the size in pixels `px`. - `stageTimes()`: `whole` and `script`, and for each part what the frame gains without it, in milliseconds: they need not add up. - `perfTest({ w, h, pr, only })`: a row for each view whose name holds `only`, at that size of screen (1728 x 1117 at 2).
 
 ## What an address of a world leads to, and where an old one leads now
 

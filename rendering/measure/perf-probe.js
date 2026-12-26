@@ -28,6 +28,7 @@ import { measureVisibleStalls } from './frame-stalls.js';
 import { measureNearDraws } from './perf-probe-draws.js';
 import { runNearDensityProbe } from './perf-probe-density.js';
 import { measureNearVertexOutputs } from './perf-probe-vertices.js';
+import { inHeldLight, runOwnTrial } from '../../runtime/frames/probe-world.js';
 import { flyProbeRoute } from './probe-route.js';
 
 const SETTLE_MS = 12000,
@@ -76,6 +77,9 @@ const SETTLE_MS = 12000,
  * @param {(observe: Function) => Function} [options.observeReplies] Subscribe to pool replies during the burst probe.
  * @param {(frames?: number) => Promise<{ ms: number, cpu: number, update: number, draw: number, calls: number, tris: number, px: string }>} options.bench Back-to-back GPU-fenced frame benchmark.
  * @param {Array<[string, string, string]>} [options.groundDefineCuts=[]] Optional `[defineName, cacheKey, label]` tuples for ground shader breakdown.
+ * @param {Record<string, { words: string, change: () => void, back: () => void, end?: () => void }>} [options.trials={}] Changes of the world's own, each tried
+ *   by turns under `?probe=<name>`: `words` say in the log what the change is.
+ * @param {{ flow: boolean } | null} [options.air=null] The sky's figures, whose hour is held still in the trials that take minutes.
  * @param {string[][]} [options.lowGroups=DEFAULT_LOW_GROUPS] Preset key groups swapped during `?probe=lows`.
  * @param {Array<[string, number, number, number, number]>} [options.routeLegs=DEFAULT_PROBE_LEGS] Legs for `?probe=route`.
  * @param {(ms: number) => Promise<void>} [options.wait] Async sleep helper in milliseconds.
@@ -90,7 +94,14 @@ const SETTLE_MS = 12000,
  * @param {number} [options.stallMs=8000] Milliseconds of frames kept for each phase of the `stalls` mode.
  * @returns {Promise<void>}
  */
-export async function runSelfProbe(options) {
+export function runSelfProbe(options) {
+  const { query, trials = {}, air = null } = options,
+    mode = query.get('probe');
+  if (Object.hasOwn(trials, mode ?? '')) return runOwnTrial(trials[mode], options);
+  return inHeldLight(air, mode, () => measurePage(options));
+}
+
+async function measurePage(options) {
   const {
     query,
     state,
