@@ -310,8 +310,17 @@ async function travelFrom(driver, { page, report, fail }, wiki, address) {
   await page.click(INFO_CARD_PARTS.act('read'));
   note("the place's card", await wiki.readAt(address, { by: 'click', inWorld: true, name: 'travel-card-read' }));
 
-  await page.click(`${wiki.panel} .pf-close`);
-  await page.waitForSelector(wiki.panel, { state: 'hidden', timeout: 10000 });
+  const isShut = timeout =>
+    page.waitForSelector(wiki.panel, { state: 'hidden', timeout }).then(
+      () => true,
+      () => false,
+    );
+  await page.click(`${wiki.panel} .rw-close`);
+  if (!(await isShut(3000))) {
+    failed('its × does not shut the wiki');
+    await page.keyboard.press('Escape');
+    await page.waitForSelector(wiki.panel, { state: 'hidden', timeout: 10000 });
+  }
   await page.click('#b-map');
   await page.waitForSelector('.wm-tabs button', { timeout: 30000 });
   await page.locator('.wm-tabs button', { hasText: wiki.placesTab }).first().click();
@@ -343,14 +352,14 @@ async function openFromGraph(driver, { page, report, fail }, wiki, name) {
   await node.click();
   const link = await page.waitForSelector('.rwg-card:not([hidden]) a.rwg-open', { timeout: 10000 }).catch(() => null);
   if (!link) return failed("its node's card offers no article");
-  const place = await link.getAttribute('data-path');
+  const place = (await link.getAttribute('data-open')).replace(/^\/?(wiki\/)?/, '');
   await page.waitForTimeout(700); // the view flies to the node
   await wiki.keep('graph-card');
   const told = (report.graph = await wiki.readByClick('.rwg-card:not([hidden]) a.rwg-open'));
   await wiki.keep('graph-read');
   const issues = [...told.issues, ...articleIssues(told)];
   if (told.title !== name) issues.push(`the article is "${told.title}"`);
-  if (told.way !== place) issues.push(`its way leads to "${told.way}", not the place`);
+  if (told.way !== place) issues.push(`its way leads to "${told.way}", not to "${place}"`);
   if (issues.length) return failed([...new Set(issues)].join(', '));
   console.log(`OK   graph ${name}: opens "${told.title}" at ${told.shown} over the title (${told.read.lag} ms after the draw)`);
 }
