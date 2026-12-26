@@ -5,7 +5,7 @@
  * ```js
  * const matrix = new THREE.Matrix4(); // where she rides, set each frame
  * const deck = createRidingDeck(matrix, { half: [2.4, 14], heightAt: (x, z) => (z < -9 ? 3.1 : 1.8) }); // her forecastle and her waist
- * deck(player.x, player.z); // metres, or -Infinity beside her
+ * deck(1.2, -10); // metres, or -Infinity beside her
  * ```
  *
  * @level part

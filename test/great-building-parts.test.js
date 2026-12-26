@@ -42,7 +42,7 @@ import * as raked from '../geometry/towns/raked-parts.js';
 import * as roughs from '../geometry/towns/rough-parts.js';
 import * as roofs from '../geometry/towns/roof-parts.js';
 import * as stones from '../geometry/towns/stonework-parts.js';
-import { raiseHouses, townStage } from '../geometry/towns/raised-houses.js';
+import { houseAlone, raiseHouses, townStage } from '../geometry/towns/raised-houses.js';
 import { townFrame } from '../geometry/towns/town-frame.js';
 import { strewBones } from '../geometry/props/remains.js';
 import * as masonry from '../geometry/towns/masonry-parts.js';
@@ -568,13 +568,20 @@ test('the earth of a joisted roof may have a colour of its own', () => {
   assert.ok(tones({ soil: 0x553311 }) > tones({}));
 });
 
-test('an empty window has no glass, and chips on a floor are not sunk in it', () => {
+test('an empty window has no glass and a bare one no curtains, and chips on a floor are not sunk in it', () => {
   const kit = houses.kitNew(),
     into = houses.site(kit, { seed: 4 });
   fronts.windowRows(into, { empty: true });
   assert.equal(kit.glass.p.length, 0);
   fronts.windowRows(into, {});
   assert.ok(kit.glass.p.length);
+  const hangs = told => {
+    const own = houses.kitNew();
+    fronts.windowRows(houses.site(own, { seed: 4 }), { columns: [-4, -2, 0, 2, 4], ...told });
+    return own.cloth.p.length;
+  };
+  assert.ok(hangs({}) > 0);
+  assert.equal(hangs({ bare: true }), 0);
   const low = sunk => span(built(site => blocks.rubbleHeap(site, { size: 0.3, sunk })).corners, 1)[0];
   near(low(0.13) - low(0.02), -0.11, 'as deep as it is told');
 });
@@ -594,6 +601,40 @@ test('a wall in courses stops a visitor beside its opening, and not in it', () =
   const { p: points } = into.stone;
   for (let i = 0; i < points.length; i += 3)
     if (points[i + 1] < 1.9 && points[i + 1] > 0.05) assert.ok(Math.abs(points[i]) > 0.6, `open at ${points[i]}, ${points[i + 1]}`);
+});
+
+test('a house built alone stands at the origin, also while a set is being built elsewhere', () => {
+  defineKind('house', 'lonelyGate', { title: 'Lonely gate', recipe: { wall: { part: stones.wallMass, wide: 2, deep: 1, high: 3 } } });
+  const middle = kit => {
+      const { p } = kit.wall,
+        xs = p.filter((_, i) => i % 3 === 0);
+      return (Math.min(...xs) + Math.max(...xs)) / 2;
+    },
+    set = createSetFrame({
+      space: { ground: () => 0 },
+      origin: { x: 100, z: 40 },
+      createKit: houses.kitNew,
+      placeKit: (kit, x, y, z, yaw, plain, build, chance) => houses.kitAt(kit, x, y, z, yaw, false, build, chance),
+    });
+  let gate;
+  set.build(kit => {
+    gate = houseAlone(houses, 'lonelyGate');
+    raiseHouses(set, [{ kind: 'lonelyGate', x: 5 }], houses);
+    assert.ok(Math.abs(middle(kit) - 105) < 1e-3, `the set's own at ${middle(kit)}`);
+  });
+  assert.ok(Math.abs(middle(gate)) < 1e-6);
+  assert.ok(Math.abs(middle(houseAlone(houses, 'lonelyGate', { parts: { wall: { wide: 4 } } }))) < 1e-6);
+});
+
+test('a wall in courses has fewer stones the longer they are, and one dark core behind each course', () => {
+  const boxes = told => {
+    const into = houses.site(houses.kitNew(), { seed: 3 });
+    masonry.courseWall(into, { long: 24, high: 1.6, course: 0.8, thick: 0.6, ...told });
+    return into.stone.p.length / 108;
+  };
+  const [usual, long] = [boxes({}), boxes({ block: 3 })];
+  assert.ok(usual > 46 && usual < 58, `a metre each: ${usual}`);
+  assert.ok(long > 16 && long < 22, `three metres each: ${long}`);
 });
 
 test('the blocks beside a trimmed opening end at its edges, and a course lies over it', () => {

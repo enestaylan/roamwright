@@ -90,6 +90,29 @@ export function createTowns({ shapes, farMaterial, gableMaterial, solids, towns 
       list.push(item);
       return [type, list.length - 1];
     }
+
+    /**
+     * A plain house of the blocks behind, a body under a hipped roof: where only its front rows are made near at hand.
+     *
+     * @param {object} house
+     * @param {number} house.x The middle of its foot, metres, as `y` and `z`.
+     * @param {number} house.y
+     * @param {number} house.z
+     * @param {number} house.wide
+     * @param {number} house.deep
+     * @param {number} house.high To its eaves.
+     * @param {number} [house.turn=0] Radians.
+     * @param {number} [house.sunk=1] Metres it goes into the ground.
+     * @param {number} [house.rise=2.5] How high its roof is.
+     * @param {number} [house.over=0.24] How far that stands out over the walls.
+     * @param {number[]} house.wall Linear colour, as `roof`.
+     * @param {number[]} house.roof
+     * @param {object} [house.dress] What the material of its walls draws on them (doors, windows).
+     */
+    plainHouse({ x, y, z, wide, deep, high, turn = 0, sunk = 1, rise = 2.5, over = 0.24, wall, roof, dress = null }) {
+      this.add('box', x, y - sunk, z, wide, high + sunk, deep, turn, wall, 0, 0, 0, dress);
+      this.add('pyr', x, y + high, z, wide + 2 * over, rise, deep + 2 * over, turn, roof);
+    }
     // A gable roof over walls `span` across and `len` long: its slopes in the roof's colour, overhanging by `over`, and its two
     // gable ends in the walls' own colour (as a house's are built near); the two parts' ids.
     gableRoof(x, y, z, span, rise, len, ry, roofCol, wallCol, over, rz = 0) {

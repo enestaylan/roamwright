@@ -198,6 +198,18 @@ class Copies {
     this.colours = [];
   }
   /**
+   * Gathers copies from a list.
+   *
+   * @param {THREE.BufferGeometry} shape The shape they all have.
+   * @param {{ at: THREE.Matrix4, color: number[] }[]} rows Where each stands and its linear colour.
+   * @returns {Copies} They, to be drawn with `mesh`.
+   */
+  static of(shape, rows) {
+    const copies = new Copies(shape);
+    for (const { at, color } of rows) copies.add(shape, color, at);
+    return copies;
+  }
+  /**
    * Adds one copy.
    *
    * @param {THREE.BufferGeometry} shape The shape they all have; another throws.

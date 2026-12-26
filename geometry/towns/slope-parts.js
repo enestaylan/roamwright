@@ -7,12 +7,12 @@
  * import { createHouseKit, createUnitShapes } from 'roamwright';
  * import { benchedPath, hillStair } from 'roamwright/geometry/towns/slope-parts.js';
  *
- * const houses = createHouseKit({ shapes: createUnitShapes() }),
- *   hill = (x, z) => Math.max(0, 9 - Math.hypot(x, z) * 0.4), // metres over the building's own ground
- *   into = houses.site({ ...houses.kitNew(), groundAt: hill }, { seed: 3 });
- * hillStair(into, { onGround: true, points: [[20, 4], [10, 9], [4, 2]], parapet: 0.6 });
+ * const houses = createHouseKit({ shapes: createUnitShapes() });
+ * const groundAt = (x, z) => Math.max(0, 9 - Math.hypot(x, z) * 0.4); // metres over the building's own ground
+ * const site = houses.site({ ...houses.kitNew(), groundAt }, { seed: 3 });
+ * hillStair(site, { onGround: true, points: [[20, 4], [10, 9], [4, 2]], parapet: 0.6 });
  * const round = Array.from({ length: 48 }, (_, i) => [Math.sin(i / 7.64) * 13, Math.cos(i / 7.64) * 13]);
- * benchedPath(into, { onGround: true, points: round, closed: true, gaps: [[12, 7, 4]] });
+ * benchedPath(site, { onGround: true, points: round, closed: true, gaps: [[12, 7, 4]] });
  * ```
  *
  * @level part

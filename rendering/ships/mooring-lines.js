@@ -3,8 +3,11 @@
  * are drawn anew as she moves, and not at all from so far off that nobody sees a rope.
  *
  * ```js
- * const lines = createMooringLines(harbour, { leads: [{ from: [12, 2.8, 7.4], to: [2.1, 3.2, -9] }], name: 'The Gull' });
- * lines.update(matrix, camera.position); // each frame, with where she rides
+ * import { Matrix4 } from 'three';
+ * import { createMooringLines } from 'roamwright/rendering/ships/mooring-lines.js';
+ *
+ * const lines = createMooringLines(scene, { leads: [{ from: [12, 2.8, 7.4], to: [2.1, 3.2, -9] }], name: 'The Gull' });
+ * lines.update(new Matrix4(), camera.position); // each frame, with where she rides
  * ```
  *
  * @level part

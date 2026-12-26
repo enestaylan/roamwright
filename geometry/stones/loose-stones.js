@@ -31,10 +31,24 @@ export function drawStonesWith(walls, rock) {
   return walls;
 }
 
-// Attributes a stone has. A shape with others (an index, bones, seams, paint) is of a piece with what it is built into.
+// Attributes a stone has. A shape with others (bones, seams, paint) is of a piece with what it is built into.
 const OWN = ['position', 'normal', 'color', 'aTag'],
   UNSEEN = 'aTag', // what a wall's material reads of a vertex, and rock does not
-  BOUNDS = 'sphere'; // the ball round the whole, which is neither's
+  APART = ['sphere', 'index']; // the ball round the whole, which is neither's, and the triangles' corners, which are not a vertex's
+
+// The triangles of what is built and of the stones (`ranges`), whose vertices are counted anew in either. Nothing where they come one after another.
+function partIndex(index, count, ranges) {
+  const own = new Uint32Array(count), // each vertex's place in the part it goes to
+    lies = new Uint8Array(count);
+  for (let i = 0; i < ranges.length; i += 2) lies.fill(1, ranges[i] / 3, ranges[i + 1] / 3);
+  const past = [0, 0];
+  for (let i = 0; i < count; i++) own[i] = past[lies[i]]++;
+  const corners = [[], []];
+  for (const vertex of index) corners[lies[vertex]].push(own[vertex]);
+  return corners.map((list, k) =>
+    list.length === past[k] && list.every((vertex, i) => vertex === i) ? null : new (past[k] > 65535 ? Uint32Array : Uint16Array)(list),
+  );
+}
 
 /**
  * A builder's arrays (`GB.parts`) as two: what is built, and the stones lying among it.
@@ -45,7 +59,7 @@ const OWN = ['position', 'normal', 'color', 'aTag'],
  */
 export function partStones(parts) {
   const ranges = looseStones(parts.position),
-    names = Object.keys(parts).filter(name => parts[name] && name !== BOUNDS);
+    names = Object.keys(parts).filter(name => parts[name] && !APART.includes(name));
   if (!ranges || names.some(name => !OWN.includes(name))) return null;
   const numbers = parts.position.length;
   let among = 0; // how many of the numbers are stones'
@@ -67,6 +81,11 @@ export function partStones(parts) {
       laid += end - first;
       past = end;
     }
+  }
+  if (parts.index) {
+    const [standing, lying] = partIndex(parts.index, numbers / 3, ranges);
+    if (built && standing) built.index = standing;
+    if (lying) stones.index = lying;
   }
   const settling = stonesNoted(parts.position);
   if (settling) {

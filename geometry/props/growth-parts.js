@@ -70,6 +70,7 @@ export const bole = definePart(
     cut: [CUT], // its wood where it was sawn or torn
     moss: [null], // the colour of what has grown over its foot, if anything has
     mossy: [0.2, 0, 1], // how far up that has crept
+    stuff: ['wood'], // another where the grain of boards would show: 'clay' for a pale trunk stripped of its bark
   },
   (into, own) => {
     const { high, thick, narrows, flare, lean, bends, top, lies, boughs, clear, reach, roots, bark, cut, detail, seed } = own,
@@ -111,7 +112,7 @@ export const bole = definePart(
         : own.at,
       placed = { ...own, at: frame },
       tone = 0.88 + 0.24 * chance();
-    within(into, 'wood', placed, builder => {
+    within(into, own.stuff, placed, builder => {
       const footed = share => Math.exp((-share * high) / (thick * 0.5)),
         // moss ends in a ragged edge of its own, which the bark goes on from
         mossed = own.moss === null ? 0 : own.mossy,

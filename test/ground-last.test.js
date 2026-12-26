@@ -258,6 +258,25 @@ test('createSetFrame anchors ground sampling, colliders, kit builds and optional
   assert.deepEqual(solids, [['courtyard', 1]]);
 });
 
+test('what is built on a set while it is being built stands at the same origin, and the next build at it again', () => {
+  const placed = [],
+    frame = createSetFrame({
+      space: { ground: () => 0 },
+      origin: { x: 40, z: -20 },
+      placeKit: (kit, x, y, z, yaw, plain, parts, rng) => {
+        placed.push([x, z]);
+        parts(kit, rng);
+      },
+    }),
+    chances = [];
+  frame.build(() => frame.drawnBy(() => 0.25).build((_kit, chance) => chances.push(chance())));
+  assert.deepEqual(placed, [[40, -20]]);
+  assert.deepEqual(chances, [0.25]); // drawn by its own chance all the same
+  assert.throws(() => frame.build(() => assert.fail('a builder that breaks')));
+  frame.build(() => {});
+  assert.equal(placed.length, 3);
+});
+
 test('createRubbleStone and zero-three craterDip produce valid geometry and impact profile', () => {
   const src = readFileSync(new URL('../geometry/land/crater-profile.js', import.meta.url), 'utf8');
   assert.ok(!src.includes("from 'three'"), 'crater-profile.js must stay free of Three.js for worker bundles');

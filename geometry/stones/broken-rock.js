@@ -79,6 +79,7 @@ export function brokenRock(random, { breaks = 5, chips = 9, flat = 0.66 } = {}) 
  * @param {() => number} random A number from 0 to 1.
  * @param {number} least The smallest size.
  * @param {number} most The largest.
+ * @param {number} [order=2.3] The power; the nearer 0, the more large ones there are.
  * @returns {number} The size, in the same measure.
  */
 export function brokenSize(random, least, most, order = 2.3) {

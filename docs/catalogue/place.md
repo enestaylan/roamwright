@@ -467,6 +467,20 @@ scene.add(propDig(mulberry32(5)));
 
 **Gives back:** `propDig(R)`: the dig as a THREE.Group of its earth, stone and woodwork.
 
+## A swarm of lights that gathers from many places and goes out in one
+
+`createDrawnLights` of `rendering/light/drawn-lights.js`. Lights drawn from many places into one: sparks, wisps or souls that hang in threads between where they came from and a middle, then twist together, shrink into it and go out. Several swarms, each a little later than the last, come as waves.
+
+```js
+import { createDrawnLights } from 'roamwright/rendering/light/drawn-lights.js';
+
+const pointScale = { value: 800 }; // pixels to a metre, one metre from the eye
+const wisps = createDrawnLights({ sites: [[20, 3, 0], [-14, -2, 9]], count: 900, color: 0xc0d892, pointScale, random: Math.random, parent: scene });
+wisps.step(7); // in every frame, the seconds since they first showed
+```
+
+**Gives back:** The swarm, and what sets it for a second.
+
 ## A thing set down in a room, barring the way and holding what stands on it
 
 `furnish` of `geometry/rooms/furnish.js`. Sets a thing down in a room (`startRoom`): one of the engine's kinds, or a world's own. What it does to the room it stands in is worked out from its shape, so a new kind has it too: it bars a walker's way, keeps the light from what is behind it, and has its tops told, for people to keep out of and lay their arms on.

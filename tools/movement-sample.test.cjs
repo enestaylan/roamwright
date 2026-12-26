@@ -71,6 +71,7 @@ test('who is carried, ridden, seated, down or dead is told, with whom he is held
   assert.equal(read({ fixY: 3, move: { ride: true } }).loose, false);
   assert.equal(read({ fixY: 3, aboard: true }).loose, false);
   assert.equal(read({ pose: 'kneel' }).upright, false);
+  assert.equal(read({ rig: { settled: 0 } }).upright, false, 'a swarm has no trunk for another to be in');
   assert.deepEqual([read({ pose: 'dead' }).living, read({ unconscious: true }).upright], [false, false]);
   assert.equal(sampler(page([actor('guard', 0, { pose: 'swim' })]), { down: ['swim'] })(0, DT).bodies[0].upright, false);
 });

@@ -22,6 +22,7 @@ const defaultHash = () => (fallbackHash ??= createHash(42));
 
 /** Default dressed ashlar course height in metres. */
 export const ASHLAR_COURSE = 0.42;
+const MEAN_BLOCK = 0.975; // how long its blocks are, one with another, metres
 
 /** Default fluting and axial profile settings for {@link buildColumnDrum}. */
 export const COLUMN_DRUM = Object.freeze({
@@ -56,6 +57,7 @@ const _drum = new THREE.Matrix4();
  * @param {boolean} [options.trimmed=false] - Whether the blocks beside that doorway are cut to its edges; else they end where they fall, as in a wall broken through.
  * @param {number} [options.seed=1] - Crest wear hash seed.
  * @param {number} [options.course=ASHLAR_COURSE] - Course height in metres.
+ * @param {number} [options.block=0.975] - How long a block is on average, in metres.
  * @param {(x: number, z: number, salt?: number) => number} [options.hash] - Seeded 2D hash in `[0, 1)`.
  * @param {Function} [options.color] - Linear RGB colour helper.
  */
@@ -74,10 +76,12 @@ export function buildAshlarWall(stone, random = Math.random, options) {
     trimmed = false,
     seed = 1,
     course = ASHLAR_COURSE,
+    block = MEAN_BLOCK,
     hash = defaultHash(),
     color = defaultColor,
   } = options;
-  const along = Math.abs(x1 - x0) > Math.abs(z1 - z0),
+  const longer = block / MEAN_BLOCK,
+    along = Math.abs(x1 - x0) > Math.abs(z1 - z0),
     slants = x0 !== x1 && z0 !== z1,
     len = slants ? Math.hypot(x1 - x0, z1 - z0) : along ? Math.abs(x1 - x0) : Math.abs(z1 - z0),
     // It is laid from the end with the smaller coordinate; a slanting one turns its blocks the way it goes.
@@ -99,9 +103,9 @@ export function buildAshlarWall(stone, random = Math.random, options) {
   let previousCourse = [];
   for (let row = 0, v = 0; v < height; row++, v += course) {
     const placed = [];
-    let u = row % 2 ? -0.45 : 0;
+    let u = row % 2 ? -0.45 * longer : 0;
     while (u < len) {
-      const lu = 0.7 + random() * 0.55;
+      const lu = (0.7 + random() * 0.55) * longer;
       let left = Math.max(0, u);
       let right = Math.min(len, u + lu);
       u += lu;
@@ -124,8 +128,13 @@ export function buildAshlarWall(stone, random = Math.random, options) {
       // A midpoint crest sample alone can leave both stones below skipped; half-span support prevents that floating block.
       if (row > 0 && supported * 2 < right - left) continue;
       place(left + 0.012, v + 0.012, right - left - 0.024, course - 0.024, thickness, color(colorHex, 0.07, random));
-      place(left, v, right - left, course, thickness - 0.07, dim(color(colorHex), 0.5));
       placed.push([left, right]);
+    }
+    // the dark core shows in the joints: one piece behind all the blocks that lie end to end
+    for (let i = 0, from = 0; i < placed.length; i++) {
+      if (placed[i + 1]?.[0] === placed[i][1]) continue;
+      place(placed[from][0], v, placed[i][1] - placed[from][0], course, thickness - 0.07, dim(color(colorHex), 0.5));
+      from = i + 1;
     }
     previousCourse = placed;
   }

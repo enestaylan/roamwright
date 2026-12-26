@@ -3,3 +3,4 @@
 export { heightsFrom, turnedAbout } from './turned.js';
 export { insetPolygon, insidePolygon, lineCrossing, polygonArea, polygonCentre, polygonSides, stretchCrossing } from './polygon.js';
 export { createCentripetalProfile, uniformSpline } from './curve.js';
+export { frontageBays } from './frontage.js';

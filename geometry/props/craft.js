@@ -44,6 +44,7 @@ const BUILDERS = Object.freeze({
  */
 export function builderOf(into, stuff) {
   if (into.box) return into;
+  if (!BUILDERS[stuff]) throw new Error(`There is no stuff "${stuff}". It is one of ${Object.keys(BUILDERS).join(', ')}.`);
   const name = BUILDERS[stuff].find(each => into[each]);
   if (!name) throw new Error(`There is no builder for ${stuff}. It goes into ${BUILDERS[stuff].join(' or ')}.`);
   return into[name];
