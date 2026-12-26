@@ -92,8 +92,12 @@ export function createPool({
   /**
    * Let every worker go as soon as it has done the jobs it was given; jobs asked for from now on start fresh ones. For the end of a
    * stage whose tables and grids the next has no use for. Those that `successors` started stay, and take over.
+   * Only where workers are let go for their wear (`wornMs`): elsewhere they are kept, warm, and it does nothing.
+   *
+   * @returns {boolean} Whether they go.
    */
   function renew() {
+    if (!Number.isFinite(wornAfter)) return false;
     for (const slot of [...slots]) {
       if (slot.ahead) {
         slot.ahead = false;
@@ -102,17 +106,18 @@ export function createPool({
       slot.worn = true;
       endWorn(slot);
     }
+    return true;
   }
   /**
    * Start the workers that are to take over at the next `renew`, while the ones before them are still at their stage: a worker that is
    * started only when it is wanted, and then fetches the script of its job, keeps the page waiting. They come on top of `maxWorkers`
-   * and are given nothing until then.
+   * and are given nothing until then. As `renew`, only where workers are let go for their wear.
    *
    * @param {string[]} jobs The jobs whose scripts they fetch meanwhile.
    * @param {number} [count=2] How many, at most `maxWorkers`.
    */
   function successors(jobs, count = 2) {
-    if (!elastic || broken || !slots.length) return;
+    if (!Number.isFinite(wornAfter) || !elastic || broken || !slots.length) return;
     for (let left = Math.min(count, capacity) - slots.filter(slot => slot.ahead).length; left > 0; left--) {
       try {
         attach(createWorker());

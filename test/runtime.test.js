@@ -359,6 +359,7 @@ test('successors fetch their scripts beside the workers of a stage, are given no
   const fetched = [];
   const pool = createPool({
     maxWorkers: 2,
+    wornMs: 60000,
     createWorker: () => {
       const id = ++started;
       return endpoint(t, { id: () => id }, { city: async () => (fetched.push(id), { jobs: { city: () => id } }) });
@@ -373,4 +374,24 @@ test('successors fetch their scripts beside the workers of a stage, are given no
   assert.deepEqual(await Promise.all([pool.run('city'), pool.run('city')]), [3, 4]);
   assert.deepEqual(fetched, [3, 4], 'each script once, before it was asked for');
   assert.equal(started, 4);
+});
+
+test('a pool that keeps its workers however long they worked neither renews them nor starts successors', async t => {
+  let started = 0;
+  const pool = createPool({
+    maxWorkers: 2,
+    createWorker: () =>
+      endpoint(t, {
+        id: (
+          (id = ++started) =>
+          () =>
+            id
+        )(),
+      }),
+  });
+  assert.equal(await pool.run('id'), 1);
+  pool.successors(['city']);
+  assert.equal(pool.renew(), false);
+  assert.equal(await pool.run('id'), 1);
+  assert.equal(started, 1);
 });
