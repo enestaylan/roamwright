@@ -265,7 +265,7 @@ async function linkEngineGroups({ directory, groups, shaders, revision, rollup, 
         name: 'engine-groups',
         resolveId(id, importer) {
           if (id.startsWith(entryPrefix)) return id;
-          if (id.startsWith('roamwright/')) return resolveModule(id);
+          if (/^[\w@]/.test(id)) return resolveModule(id); // a package: the engine's own modules, or one of Three.js's addons
           if (importer && !importer.startsWith(entryPrefix)) return resolve(dirname(importer), id);
           return null;
         },

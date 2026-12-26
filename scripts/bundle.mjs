@@ -163,6 +163,9 @@ export async function bundleApp({
       plugins: [sharedThree('three.module.min.js'), shaping()],
     }),
   );
+  for (const [file, input] of Object.entries(metafile.inputs))
+    if (input.imports.some(({ original }) => original === 'roamwright'))
+      throw new Error(`${file} imports all of roamwright: a page of parts takes each module by its path (roamwright/rendering/...)`);
   const imports = new Map(Object.entries(metafile.inputs).map(([p, input]) => [resolve(p), input.imports]));
   const reach = (from, kinds) => walkReach(imports, from, { kinds, resolvePath: p => resolve(p) });
   const fetched = p =>
