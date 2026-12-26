@@ -9,7 +9,7 @@
  *
  * const random = mulberry32(5),
  *   places = Array.from({ length: 40 }, () => ({ x: 20 * random(), z: 6 * random(), size: 0.1 }));
- * const step = createSkittering({ crowd, places, ground: () => 0, eye: camera.position, random }); // `crowd` holds 40
+ * const step = createSkittering({ crowd: beetles, places, ground: () => 0, eye: camera.position, random }); // `beetles`: a `createWalkerCrowd` of 40
  * onFrame(seconds => step(seconds));
  * ```
  *

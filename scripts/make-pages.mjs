@@ -1,6 +1,6 @@
 /**
  * Makes the pages of a world small enough to publish: every module a page loads, the engine's and Three.js's too, goes minified into one
- * folder named by its contents, its shaders without comments and spaces, and beside each file stand its Brotli and gzip copies. A publish
+ * folder named by its contents, its shaders without comments and spaces, and beside each file stands its Brotli copy. A publish
  * can so never mix with what a browser has kept of the one before: a page asks for its own version's files, whole. A page that imports what
  * is not there stops the build with that import's name.
  *

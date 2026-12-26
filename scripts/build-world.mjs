@@ -2,7 +2,7 @@
  * Makes the page of a world to publish: `npx roamwright build` in its folder.
  *
  * Every page the world has (`index.html`, and those in folders of their own) goes into `site/` with all it loads, minified, its shaders
- * compacted, and with Brotli and gzip copies beside (`make-pages.mjs`): what lies there is all that is uploaded. A page asks for its own
+ * compacted, and with a Brotli copy beside (`make-pages.mjs`): what lies there is all that is uploaded. A page asks for its own
  * files by relative addresses, so the folder may lie anywhere on a server.
  *
  * A world whose page is put together from parts says so with a `src/manifest.yaml`, the style sheets, markup, workers and lands it is made

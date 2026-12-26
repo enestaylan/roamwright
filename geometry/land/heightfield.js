@@ -26,6 +26,10 @@ import * as THREE from 'three';
  *   `out` from its place and the Y of its normal (1 on the flat, less on a slope).
  * @param {number} [options.roughness=0.95] - The standard material's roughness.
  * @param {THREE.Material} [options.material] - What it is drawn with instead, reading the colours in its vertices.
+ * @param {number[][]} [options.lines] - `[xs, zs]`, where its lines run instead of evenly over a square, each rising: a coast surveyed closely where it
+ *   is seen, whose sea floor runs out to the horizon in one last cell. {@link heightfieldSampler} reads even grids alone.
+ * @param {Object<string, (x: number, z: number, y: number) => number>} [options.marks] - More of what its material reads at each vertex, one number to an
+ *   attribute of that name.
  * @returns {THREE.Mesh} The ground, with vertex colours and `receiveShadow` set; sample it with {@link heightfieldSampler}.
  */
 export function createHeightfieldMesh({
@@ -35,9 +39,12 @@ export function createHeightfieldMesh({
   colorAt,
   roughness = 0.95,
   material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness }),
+  lines: [xs, zs] = [],
+  marks = {},
 }) {
-  const geo = new THREE.PlaneGeometry(size, size, segs, segs).rotateX(-Math.PI / 2);
+  const geo = new THREE.PlaneGeometry(size, size, xs ? xs.length - 1 : segs, zs ? zs.length - 1 : segs).rotateX(-Math.PI / 2);
   const pos = geo.attributes.position;
+  if (xs) for (let i = 0; i < pos.count; i++) pos.setXYZ(i, xs[i % xs.length], 0, zs[Math.floor(i / xs.length)]);
   for (let i = 0; i < pos.count; i++) pos.setY(i, heightAt(pos.getX(i), pos.getZ(i)));
   geo.computeVertexNormals();
   const norm = geo.attributes.normal;
@@ -48,6 +55,10 @@ export function createHeightfieldMesh({
     tint.toArray(colors, i * 3);
   }
   geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  for (const [name, markAt] of Object.entries(marks)) {
+    const told = Float32Array.from({ length: pos.count }, (_, i) => markAt(pos.getX(i), pos.getZ(i), pos.getY(i)));
+    geo.setAttribute(name, new THREE.BufferAttribute(told, 1));
+  }
   const mesh = new THREE.Mesh(geo, material);
   mesh.receiveShadow = true;
   return mesh;

@@ -173,10 +173,11 @@ A world of `createWorld` has it at once: the engine's figures are `QUALITY_LEVEL
 3. Ask `levelFaults` in a test, with every level that a page may take by itself:
 
 ```js
+import assert from 'node:assert/strict';
 import { levelFaults } from 'roamwright/runtime/device/level-faults.js';
-import { QUALITY_FULLER } from 'roamwright/rendering/world/world-quality.js';
 
-assert.deepEqual(levelFaults({ levels, fuller: { ...QUALITY_FULLER, lanterns: 'more' }, automatic: ladder.names }), []);
+const levels = { high: { lanterns: 40, shadowEvery: 2 }, ultra: { lanterns: 200, shadowEvery: 1 } }; // the world's own, whole
+assert.deepEqual(levelFaults({ levels, fuller: { lanterns: 'more', shadowEvery: 'less' }, automatic: ['low', 'medium', 'high'] }), []);
 ```
 
 It has a line for each figure without a direction, without a value for Ultra or with less there than High has, and for a level taken by hand that Automatic could reach.

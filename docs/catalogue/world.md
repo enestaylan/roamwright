@@ -157,7 +157,7 @@ const { sourceOf, flicker, hourShare } = createFlameSources(),
 watch.build('high'); // before any shader is compiled
 ```
 
-**Gives back:** `build(preset)` makes the lights (before any shader is compiled); `fitShadow(preset)` sizes the first light's shadow for a quality preset; `update(dt, night)` each frame (night: 0 by day, 1 at night); `watchLamps(list)`; `flash(x, y, z, tint, light, life)` a short light; `spell(r, g, b, { kind, reach })` a moving light with optional flame kind and reach in metres, returning `{ move(point, power), release() }`; `soon()` chooses again in the coming frame; `refreshShadow()` rescans lights and forces the point shadow to redraw on the next lit frame (e.g. after a scene places new cast members into an already-lit room); and `lead`, the brightest fire light now ({ position, intensity, on }).
+**Gives back:** `build(preset)` makes the lights (before any shader is compiled); `fitShadow(preset)` sizes the first light's shadow for a quality preset; `update(dt, night)` each frame (night: 0 by day, 1 at night); `watchLamps(list)`; `flash(x, y, z, tint, light, life)` a short light; `spell(r, g, b, { kind, reach })` a moving light with optional flame kind and reach in metres, returning `{ move(point, power), release() }`; `soon()` chooses again in the coming frame; `cut()` chooses now, every light at once at its full, for a camera that has jumped (a film's cut); `refreshShadow()` rescans lights and forces the point shadow to redraw on the next lit frame (e.g. after a scene places new cast members into an already-lit room); and `lead`, the brightest fire light now ({ position, intensity, on }).
 
 ## A page that comes back when the graphics card has dropped it
 
@@ -761,6 +761,17 @@ river.draw(seconds, 0); // each frame, with the frame's number
 ```
 
 **Gives back:** `wakes`: what follows a hull's wake (`createCityFerry` takes the whole river); `light` gives the water the hour's sky, `draw` its mirror, each frame. **Shown by:** [modern-town.js](../../examples/modern-town.js).
+
+## The same person older, wounded or in other clothes, beside who they were
+
+`laterSelf` of `runtime/films/later-self.js`. The same person at another time: older, wounded, in other clothes, as an entry of the cast beside the one they already have. The earlier entry stays as it is, and one person is not met twice.
+
+```js
+import { laterSelf } from 'roamwright/runtime/films/later-self.js';
+
+const cast = { miller: { name: 'The miller', look: { garb: 'tunic', hair: 0x2a2018 }, home: { at: 'mill', d: [2, 1] } } };
+cast.miller_old = laterSelf(cast.miller, { hair: 0xb8b4ac, age: 1 }, { at: 'inn', d: [0, 3] });
+```
 
 ## The sound and the dust of a film's people without placing any
 

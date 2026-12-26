@@ -140,6 +140,13 @@ export const FURNITURE = {
     usual: { wide: 1.2, deep: 0.3, high: 1.8 },
     recipe: { case: { part: shelving, back: false, topped: false } },
   },
+  // hung on a wall, its foot at the joint: nobody walks into it
+  wallShelves: {
+    title: 'Shelves hung on a wall',
+    bars: false,
+    usual: { wide: 1.4, deep: 0.26, high: 0.75 },
+    recipe: { case: { part: shelving, shelves: 2, back: false, topped: false } },
+  },
   bookcase: {
     title: 'Bookcase',
     usual: { wide: 1.3, deep: 0.32, high: 2.1 },
@@ -191,6 +198,7 @@ export const FURNITURE = {
   coffer: STREET.coffer,
   crate: STREET.crate,
   bed: { title: 'Bed', recipe: { stead: { part: bedstead }, bedding: { part: bedding, on: 'stead.beds', ...LAID } } },
+  pallet: { title: 'Pallet on the floor', usual: { wide: 0.9, long: 2 }, recipe: { bedding: { part: bedding, thick: 0.14 } } },
   bunk: {
     title: 'Bunk',
     usual: { wide: 0.78, long: 1.92, high: 0.5, tiers: 2 },

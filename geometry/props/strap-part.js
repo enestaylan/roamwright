@@ -82,7 +82,7 @@ export const strapThrough = definePart(
           way.map(value => value * dot(away, way)),
         ),
         face = unit(Math.hypot(...flat) > 1e-6 ? flat : cross(way, Math.abs(way[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0])),
-        aside = cross(face, way),
+        aside = cross(way, face),
         end = i === 0 || i === last,
         half = (broad / 2) * (end ? 1 - 0.5 * torn : 0.97 + 0.06 * chance()),
         edge = 1 + 0.22 * wear,

@@ -5,10 +5,13 @@
  * (u, y, -v). Worker-safe.
  *
  * ```js
+ * import { mulberry32 } from 'roamwright';
+ * import { C } from 'roamwright/geometry/builder/primitives.js';
  * import { sootWalls } from 'roamwright/geometry/towns/burned-walls.js';
  * import { gateFrame } from 'roamwright/geometry/towns/town-frame.js';
  *
- * sootWalls(town, random, { outline: plan.outline, gates: plan.gates.map(gate => gateFrame(plan, gate)), stone: C(plan.wall) });
+ * // `town` is the town pass (its stone builder and its ground), `plan` what the town's data tell
+ * sootWalls(town, mulberry32(3), { outline: plan.outline, gates: plan.gates.map(gate => gateFrame(plan, gate)), stone: C(plan.wall) });
  * ```
  *
  * @level part
