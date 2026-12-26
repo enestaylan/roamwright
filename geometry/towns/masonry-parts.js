@@ -26,7 +26,9 @@ import { inFrame } from '../builder/assemble.js';
 import { placedPart } from '../builder/placed-part.js';
 import { TRS } from '../builder/primitives.js';
 import { paint } from '../builder/stuff.js';
+import { archLine } from './arch-line.js';
 import { addRoundTower } from './fort-parts.js';
+import { archStones } from './front-parts.js';
 import { facePut } from './house-kit-frame.js';
 import { uprightJoint } from './house-parts.js';
 import { buildAshlarWall, buildFlagstones } from './ruins-masonry.js';
@@ -106,6 +108,7 @@ export const flagFloor = placedPart(
     others: [null], // the stone of every second flag, by chance; null, all alike
     border: [0, 0, 40, 'm'], // how broad a border of another stone runs round it
     borderStone: [null],
+    bed: [null], // the color of what they are laid in, seen in the joints between them: for a floor with no ground under it; null for none
     vary: [0, 0, 1],
     stuff: ['stone'],
     walked: [false], // whether it carries a visitor
@@ -121,6 +124,7 @@ export const flagFloor = placedPart(
       lay = (x0, z0, x1, z1, tone) =>
         buildFlagstones(into[own.stuff], { x0, z0, x1, z1, size, seed: own.seed, color: () => shaded(tone(), vary, chance) });
     inFrame(into, own, () => {
+      if (own.bed !== null) into[own.stuff].box(0, -0.12, 0, wide, 0.09, deep, paint(into, own.bed));
       lay(-inX, -inZ, inX, inZ, () => (others && chance() < 0.5 ? others : stone));
       if (!border) return;
       for (const [x0, z0, x1, z1] of [
@@ -174,8 +178,28 @@ export const battlement = placedPart(
   },
 );
 
+const PIER_OVER = 1; // metres: about how broad each upright piece of the wall over a flat arch is
+// The stones of a flat arch through the whole of its wall, and that wall made up over their backs in upright pieces, each from the back's line.
+function flatArch(into, own, wall) {
+  const { long, high, thick, way, spring, rise, ringThick, out } = own,
+    { over } = archLine(way, rise),
+    builder = into[own.stuff],
+    count = Math.ceil(way / PIER_OVER),
+    flank = (long - way) / 2;
+  archStones(into, {
+    ...{ up: spring, wide: way, rise, thick: ringThick, deep: thick + out * 2, count: own.stones },
+    ...{ seed: own.seed, stone: own.stone, stuff: own.ringStuff },
+  });
+  for (let k = 0; k < count; k++) {
+    const x = ((k + 0.5) / count - 0.5) * way,
+      foot = spring + over(x, ringThick) - ringThick * 0.37; // in behind the stones, so that nothing is seen between them
+    if (foot < high) builder.box(x, foot, 0, way / count + 0.02, high - foot, thick, wall);
+  }
+  if (flank > 0.02) for (const side of [1, -1]) builder.box((side * (way + flank)) / 2, spring, 0, flank, high - spring, thick, wall);
+}
+
 /**
- * A wall along x with an arched way through its middle, round or pointed, and a ring of stones round the arch on both faces. Its joints: `top`,
+ * A wall along x with an arched way through its middle, round, pointed or flat, and a ring of stones round the arch on both faces. Its joints: `top`,
  * the faces `front` and `back`, and `solids` on either side of the way.
  */
 export const archWall = placedPart(
@@ -187,6 +211,9 @@ export const archWall = placedPart(
     way: [3, 0.3, 60, 'm'], // clear between the jambs
     spring: [2.6, 0.05, 60, 'm'], // where the arch begins
     pointed: [0, 0, 1],
+    rise: [null, 0.02, 60, 'm'], // how high the crown of a flat arch is over where it springs; half its breadth, if not said
+    ringThick: [0.5, 0.03, 10, 'm'], // the stones of a flat arch; a round one's ring is slight
+    stones: [15, 3, 99], // how many a flat arch has
     out: [0.06, 0, 4, 'm'], // how far the ring stands out before each face
     sunk: [0.4, 0, 60, 'm'],
     wall: [null], // null, the stone's
@@ -196,7 +223,7 @@ export const archWall = placedPart(
     solid: [true],
   },
   (into, own) => {
-    const { long, high, thick, way, spring, pointed, out, sunk } = own,
+    const { long, high, thick, way, spring, pointed, rise, out, sunk } = own,
       stone = stoneOf(into, own.stone),
       wall = own.wall === null ? stone : stoneOf(into, own.wall),
       half = long / 2,
@@ -205,6 +232,10 @@ export const archWall = placedPart(
       [builder, ring] = [into[own.stuff], into[own.ringStuff]];
     inFrame(into, own, () => {
       for (const x of flanks) builder.box(x, -sunk, 0, flank, spring + sunk, thick, wall);
+      if (rise !== null && rise < way / 2) {
+        flatArch(into, own, wall);
+        return;
+      }
       into.tools.archOpening(builder, ring, ON_FACE, wall, stone, 0, spring, way / 2, 0, thick + out * 2, pointed, half, high);
     });
     return {
@@ -323,6 +354,7 @@ export const stairFlight = placedPart(
     wide: [4, 0.3, 400, 'm'], // the steps
     long: [6, 0.2, 2000, 'm'], // over the ground
     rise: [3, 0.05, 1000, 'm'],
+    to: [null, -200, 1000, 'm'], // in place of `rise`: how high over the foot of the whole it climbs, wherever `onGround` sets its own foot
     count: [null, 1, 4000], // null, steps some 0.18 m high
     sunk: [0.4, 0, 400, 'm'], // how far each goes on under the foot of the flight
     nosing: [0, 0, 2, 'm'], // how long the worn, paler lip at each step's edge is, 0 for none
@@ -342,7 +374,8 @@ export const stairFlight = placedPart(
     walked: [false], // whether it carries a walker
   },
   (into, own) => {
-    const { wide, long, rise, sunk, nosing, cheek, cheekAt, tall, coping, out, vary } = own,
+    const { wide, long, sunk, nosing, cheek, cheekAt, tall, coping, out, vary } = own,
+      rise = own.to === null ? own.rise : Math.max(0.05, own.to - own.at.elements[13]),
       chance = mulberry32(own.seed),
       stone = stoneOf(into, own.stone),
       side = own.cheekStone === null ? stone : stoneOf(into, own.cheekStone),

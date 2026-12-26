@@ -17,6 +17,8 @@ import { FIRE, STREET } from './street-kinds.js';
 /** @type {Object<string, { title: string, usual?: object, recipe: object, flame?: object }>} Tents, the fire with what it burns and cooks on, logs to sit on and to chop on: whatever `pitchCamp` sets out. */
 export const CAMP = {
   ridgeTent: STREET.ridgeTent,
+  tipi: STREET.tipi,
+  domeTent: STREET.domeTent,
   wallTent: STREET.wallTent,
   fallenTent: {
     title: 'Tent knocked flat',

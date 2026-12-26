@@ -27,6 +27,7 @@ import { placedPart } from '../builder/placed-part.js';
 import { TRS, stick } from '../builder/primitives.js';
 import { createDoorProps } from '../props/prop-door.js';
 import { paint } from '../builder/stuff.js';
+import { archLine } from './arch-line.js';
 import { facePut } from './house-kit-frame.js';
 import { kitSmudge, kitSoot, kitStain } from './house-kit-marks.js';
 import { uprightJoint } from './house-parts.js';
@@ -56,7 +57,7 @@ export const windowRows = placedPart(
     sills: [[1.2]], // how far up each row's sill is
     wide: [1.2, 0.2, 40, 'm'],
     high: [1.6, 0.3, 40, 'm'],
-    arched: [false],
+    arched: [false], // true, a round head; 'pointed', a lancet's
     coarse: [false], // a flat frame and no curtains, for a wall that is not seen close by
     but: [null], // `[column, row]` of those left out: a door is there
     bare: [false], // glass with neither curtain nor shutter behind it: nobody has lived here for long
@@ -121,8 +122,7 @@ export const archStones = placedPart(
     const { wide, count, thick, deep, pointed, rise, stuff } = own;
     if (rise !== null && rise < wide / 2) {
       // a piece of a larger circle, its stones laid along it
-      const round = (wide * wide) / 4 / (2 * rise) + rise / 2,
-        half = Math.asin(wide / 2 / round),
+      const { round, half } = archLine(wide, rise),
         each = (2 * half) / count,
         chance = mulberry32(own.seed),
         stone = stoneOf(into, own.stone);

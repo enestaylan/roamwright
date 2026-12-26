@@ -12,6 +12,7 @@ export {
   posedFigureStandIn,
   posedFigureWork,
 } from './posed-figure.js';
+export { createRower } from './rower.js';
 export { createCrowdVisibility } from './crowd-visibility.js';
 export { createCrowdBatches } from './crowd-batches.js';
 export { bakeCrowdWalks } from './crowd-walks.js';

@@ -1,7 +1,16 @@
 /**
  * Waits that give the page back its frame: for the next frame, or until that frame can be seen. For long jobs on the page's own
  * thread.
+ *
+ * ```js
+ * for (const house of ['mill', 'inn']) {
+ *   console.log('raising the ' + house);
+ *   await nextFrame(); // the page draws, and the visitor sees how far it has come
+ * }
+ * ```
+ *
  * @level matter
+ * @need long work that lets the page draw between its steps
  * @module
  */
 

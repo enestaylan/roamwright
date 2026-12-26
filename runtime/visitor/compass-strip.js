@@ -1,7 +1,15 @@
 /**
  * Scrolling HUD compass strip with bearing-separated landmark marks, waypoint marker, and
  * centre-aligned active mark caption. Zero per-frame allocations once built.
+ *
+ * ```js
+ * const strip = document.createElement('div');
+ * strip.innerHTML = compassStripHtml({ pxPerDeg: 2 }); // three turns of points and ticks; `createCompassStrip` scrolls it
+ * ```
+ *
  * Worker-safe: DOM elements enter via parameters.
+ * @level page
+ * @need a compass at the head of the page, with the places near by on it
  * @module
  */
 

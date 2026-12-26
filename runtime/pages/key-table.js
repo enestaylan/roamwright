@@ -13,7 +13,7 @@
  * addEventListener('keydown', keys.press);
  * ```
  *
- * @level page
+ * @level world
  * @need to say what each key does, and when
  * @module
  */

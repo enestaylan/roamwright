@@ -604,15 +604,15 @@ test('speed-guard.sh dispatches m1 and shared modes cleanly and validates argume
   assert.equal(spawnSync('sh', [guard, 'bogus'], { env }).status, 2);
 });
 
-test('look-guard.sh parses filters and invokes the configured runner and comparator', t => {
+test('look-guard.sh parses filters and gives what the runner measured to the verdict', t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rw-look-guard-sh-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const tools = path.join(root, 'tools');
   fs.mkdirSync(tools, { recursive: true });
   const fakeRunner = path.join(tools, 'runner.sh');
   fs.writeFileSync(fakeRunner, '#!/bin/sh\necho "RUN:$TEST_KIND:$TEST_BASE2:$*"\n', { mode: 0o755 });
-  const fakeCompare = path.join(tools, 'compare.cjs');
-  fs.writeFileSync(fakeCompare, 'console.log("CMP:" + process.argv.slice(2).join("|"));\n');
+  fs.mkdirSync(path.join(root, 'out'));
+  fs.writeFileSync(path.join(root, 'out', 'look.yaml'), 'when: today\nviews:\n  harbour:\n    luma: 0.4\n');
   const look = path.join(TOOLS_DIR, 'look-guard.sh');
   const env = {
     ...process.env,
@@ -621,14 +621,14 @@ test('look-guard.sh parses filters and invokes the configured runner and compara
     LOOK_OUT: path.join(root, 'out'),
     LOOK_RUNNER: fakeRunner,
     LOOK_RUNNER_PREFIX: 'TEST',
-    LOOK_COMPARE_SCRIPT: fakeCompare,
     LOOK_BASELINE: path.join(tools, 'base.yaml'),
   };
   const res = spawnSync('sh', [look, 'compare', 'http://localhost:8788/', '--land=north', '--strict'], { encoding: 'utf8', env });
   assert.equal(res.status, 0, res.stderr);
   const lines = res.stdout.trim().split('\n');
   assert.match(lines[0], /^RUN:look:http:\/\/localhost:8788\/:look-guard\.cjs .* --land=north$/);
-  assert.equal(lines[1], `CMP:${path.join(root, 'out', 'look.yaml')}|${path.join(tools, 'base.yaml')}|--strict`);
+  assert.match(lines.at(-1), /^look-guard: baseline kept \(working tree, today\): 1 views/); // there was none yet
+  assert.match(fs.readFileSync(path.join(tools, 'base.yaml'), 'utf8'), /updated via `look-guard\.sh keep`/);
   assert.equal(spawnSync('sh', [look, '--unknown'], { env }).status, 2);
 });
 

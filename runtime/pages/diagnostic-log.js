@@ -1,6 +1,15 @@
 /**
  * A log a visitor can send in: what went wrong and when, kept in the browser between visits and never longer than a set number of
  * lines.
+ *
+ * ```js
+ * const log = createDiagnosticLog({ storageKey: 'haven:log' });
+ * log.noteLog('error', 'the mill could not be raised');
+ * console.log(log.readLog('error').length); // kept over the next visits too
+ * ```
+ *
+ * @level page
+ * @need what went wrong on a visitor's device, kept to be read later
  * @module
  */
 

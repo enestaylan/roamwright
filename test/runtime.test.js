@@ -320,3 +320,78 @@ test('setIdleMs reschedules an active idle timer to release idle workers sooner'
   await new Promise(resolve => setTimeout(resolve, 60));
   assert.equal(pool.poolSize(), 0, 'idle worker terminated on shortened idle timeout');
 });
+
+test('a worn worker is let go when it rests, a fresh one starts, and what every worker was told is kept', async t => {
+  let started = 0;
+  const pool = createPool({
+    maxWorkers: 2,
+    wornMs: 5,
+    createWorker: () => {
+      const id = ++started;
+      let told = null;
+      return endpoint(t, {
+        id: () => id,
+        tell: value => {
+          told = value;
+        },
+        told: () => told,
+        work: () => new Promise(done => setTimeout(done, 12)),
+      });
+    },
+  });
+  await pool.run('work');
+  assert.equal(pool.poolSize(), 0, 'it had worked past its limit and had nothing left to do');
+  assert.equal(await pool.run('id'), 2, 'the next job starts a fresh one');
+
+  await pool.runOnEach('tell', 'ground');
+  await Promise.all([pool.run('work'), pool.run('work')]);
+  assert.deepEqual(await Promise.all([pool.run('told'), pool.run('told')]), ['ground', 'ground'], 'told workers stay');
+
+  const last = pool.run('work');
+  pool.renew();
+  assert.equal(pool.poolSize(), 1, 'one at rest goes at once, one at work when it is done');
+  await last;
+  assert.equal(pool.poolSize(), 0);
+});
+
+test('successors fetch their scripts beside the workers of a stage, are given nothing, and take over at its end', async t => {
+  let started = 0;
+  const fetched = [];
+  const pool = createPool({
+    maxWorkers: 2,
+    wornMs: 60000,
+    createWorker: () => {
+      const id = ++started;
+      return endpoint(t, { id: () => id }, { city: async () => (fetched.push(id), { jobs: { city: () => id } }) });
+    },
+  });
+  const rows = [pool.run('id'), pool.run('id')];
+  pool.successors(['city']);
+  assert.equal(pool.poolSize(), 4, 'they come on top of the most it may have');
+  assert.deepEqual(await Promise.all([...rows, pool.run('id'), pool.run('id')]), [1, 2, 1, 2], 'the stage goes on with its own');
+  pool.renew();
+  assert.equal(pool.poolSize(), 2);
+  assert.deepEqual(await Promise.all([pool.run('city'), pool.run('city')]), [3, 4]);
+  assert.deepEqual(fetched, [3, 4], 'each script once, before it was asked for');
+  assert.equal(started, 4);
+});
+
+test('a pool that keeps its workers however long they worked neither renews them nor starts successors', async t => {
+  let started = 0;
+  const pool = createPool({
+    maxWorkers: 2,
+    createWorker: () =>
+      endpoint(t, {
+        id: (
+          (id = ++started) =>
+          () =>
+            id
+        )(),
+      }),
+  });
+  assert.equal(await pool.run('id'), 1);
+  pool.successors(['city']);
+  assert.equal(pool.renew(), false);
+  assert.equal(await pool.run('id'), 1);
+  assert.equal(started, 1);
+});

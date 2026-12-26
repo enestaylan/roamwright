@@ -12,6 +12,7 @@ export { PORTAL_VEIL_LOOK, PORTAL_WATER_LOOK, createPortalVeil } from './portal-
 export { createBladeBurn } from './blade-burn.js';
 export { createBladeTrailPool } from './blade-trails.js';
 export { POOL_PLANE, createBloodPool } from './blood-pool.js';
+export { BREAKER_BANDS, createEnergyBreakers } from './energy-breakers.js';
 export { createEnergyStreamPool } from './energy-stream.js';
 export { createParticleBursts } from './particle-bursts.js';
 export { createParticleEmitters } from './particle-emitters.js';
@@ -19,4 +20,5 @@ export { createBurntHole } from './burnt-hole.js';
 export { createOpeningHands } from './opening-hands.js';
 export { surfSpray } from './surf-spray.js';
 export { createBlownOff } from './blown-off.js';
+export { createRisingCoils } from './rising-coils.js';
 export { createSmokeShadows, smokeLight, smokeShadowsOver } from './smoke-shadows.js';

@@ -7,11 +7,13 @@
 //
 // A world's tools make one driver in a file of their own and take everything from it. Environment variables, with the world's
 // prefix: <ENV>_PW (Playwright's folder), <ENV>_SHELL (the headless shell), <ENV>_BASE (the page's address), <ENV>_OUT (where
-// stills and reports go), <ENV>_VERBOSE (plain notes of the log too), <ENV>_MOST_S (seconds a run may last).
+// stills and reports go), <ENV>_VERBOSE (plain notes of the log too), <ENV>_MOST_S (seconds a run may last). `--as-phone` on the command
+// line opens every page as a phone's (as-phone.cjs).
 'use strict';
 const fs = require('fs'),
   os = require('os'),
   path = require('path');
+const { PHONE_CONTEXT, openAsPhone, takePhoneWord } = require('./as-phone.cjs');
 const { yieldRemoteTurn } = require('./remote-yield.cjs');
 
 function npxCached(name) {
@@ -43,7 +45,8 @@ function npxCached(name) {
  * @param {string} [options.canvasSelector='#c'] CSS selector of the WebGL canvas element.
  * @returns {{ chromium: object, shell: string, BASE: string, OUT: string, GPU: object, env: string, debug: string, contract: string,
  *   storagePrefix: string, canvasSelector: string, titleId: string, startId: string, crossingClass: string, printLog: Function, installCuts: Function, longRun: Function,
- *   yieldTurn: Function, enter: Function, openWorld: Function, routeUrl: Function, clearView: Function, closeBrowser: Function, applyStorage: Function }}
+ *   yieldTurn: Function, enter: Function, openWorld: Function, routeUrl: Function, clearView: Function, closeBrowser: Function, applyStorage: Function,
+ *   asPhone: boolean, PHONE_CONTEXT: object }} `asPhone`: this run's pages are a phone's; `PHONE_CONTEXT` opens one as such (as-phone.cjs).
  */
 function createPageDriver({
   env = 'ROAMWRIGHT',
@@ -65,7 +68,10 @@ function createPageDriver({
   function findPlaywright() {
     if (process.env[env + '_PW']) return process.env[env + '_PW']; // named outright: taken as it is (a test names a stand-in)
     const found = [...playwright, ...npxCached('playwright')].find(place => fs.existsSync(path.join(place, 'package.json')));
-    if (!found) throw new Error(`No Playwright found: install it where the driver is told to look, or set ${env}_PW`);
+    if (!found)
+      throw new Error(
+        `No Playwright found: npm install --save-dev playwright && npx playwright install chromium-headless-shell, or set ${env}_PW`,
+      );
     return found;
   }
   function findShell() {
@@ -84,11 +90,7 @@ function createPageDriver({
       }
     }
     found.sort((a, b) => b.version[0] - a.version[0] || b.version[2] - a.version[2] || b.version[3] - a.version[3]);
-    if (!found.length)
-      throw new Error(
-        `No headless shell found: run \`npx @puppeteer/browsers install chrome-headless-shell@stable --path ~/.cache/puppeteer\`, or set ${env}_SHELL`,
-      );
-    return found[0].shell;
+    return found[0]?.shell; // none: Playwright starts the one it installed, or says how to get it
   }
   const chromium = require(findPlaywright()).chromium,
     shell = findShell(),
@@ -174,6 +176,8 @@ function createPageDriver({
     };
   }
   watchEngine(chromium);
+  const asPhone = takePhoneWord();
+  if (asPhone) openAsPhone(chromium);
 
   // No run holds a page for ever: a tool stuck waiting on the page (a scene that never reached its second) once kept the second
   // Mac's graphics card busy for an hour. A run is stopped after <ENV>_MOST_S seconds (30 minutes unless set); a long run says
@@ -329,6 +333,8 @@ function createPageDriver({
     clearView,
     closeBrowser,
     applyStorage,
+    asPhone,
+    PHONE_CONTEXT,
   };
 }
 

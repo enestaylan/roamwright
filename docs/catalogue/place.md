@@ -10,6 +10,19 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 
 Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All needs](README.md).
 
+## A camp of huts in rows with lanes between, for slaves, miners or soldiers
+
+`hutRanks` of `geometry/towns/hut-ranks.js`. Huts in ranks with lanes between them, as a camp of slaves, miners or soldiers is laid out by whoever orders it and built by whoever must live there: none quite in line, none quite the size of the next, and here and there one missing. Worker-safe: it needs no Three.js.
+
+```js
+import { hutRanks } from 'roamwright/geometry/towns/hut-ranks.js';
+
+const huts = hutRanks({ x: -40, z: -30, ranks: 6, columns: 9, apart: [9, 13] }, { clear: (x, z) => Math.hypot(x, z) > 12 });
+// each { x, z, wide, deep, high, turn, rank, column, roll }
+```
+
+**Gives back:** Metres and radians; `roll`, 0 to 1, is each one's own number, for what it is built of.
+
 ## A camp, whole: tents, a fire, seats and goods, on any ground
 
 `pitchCamp` of `geometry/props/camp.js`. Pitches a camp: tents round a fire with their doors to it, and about the fire what its people have set down: seats, a woodpile, barrels, crates, sacks, bedrolls. It takes the lie of the land from you, and tells where everything stands.
@@ -503,6 +516,20 @@ works.update(seconds, { hour: 9 }); // each frame
 
 **Costs:** a draw for each part that moves and one for what stands still, however many machines of one make; more where a kit has several materials **Shown by:** [small-world-town.js](../../examples/small-world-town.js).
 
+## Farms scattered over a country, each at the end of a track of its own
+
+`planFarmsteads` of `geometry/towns/farmstead-plan.js`. Where the farmsteads of an open country stand, as plain numbers: of the sites its data gives, those that are dry, level and out of others' way, each turned to the nearest road with a grassy track from its gate down to it. A world lays the tracks with its roads, keeps its meadow off the yards and raises each yard (`planFarmyard`, farmyard-plan.js). Worker-safe.
+
+```js
+import { planFarmsteads } from 'roamwright/geometry/towns/farmstead-plan.js';
+
+const roads = [{ w: 5, pts: [[-300, 0], [300, 0]] }];
+const { farms, tracks } = planFarmsteads([{ x: 40, z: 90 }], { roads, ground: () => 4, wet: () => false });
+console.log(farms[0].angle, tracks[0].pts); // it looks down to the road
+```
+
+**Gives back:** The yards, their fronts turned `angle` radians; the tracks to them, as roads; and the ground a meadow keeps off, as roads of no length.
+
 ## Furniture and small things on a stage, from a list, with what stops a visitor
 
 `standThings` of `geometry/props/things-on-set.js`. Things stood on a set from rows of data, each on the ground under it, with what stops a visitor handed to the set: the furniture of a hawker's place, what lies about a yard. A set is any stage that knows its ground and holds a kit (`createSetFrame`, runtime/loading/lazy-sets.js); `raiseHouses` does the same for houses.
@@ -524,6 +551,27 @@ console.log(set.solid); // for the colliders
 ```
 
 **Gives back:** The joints of each one's parts, by their names.
+
+## Grass over the open country of a world that has no fields there
+
+`createOpenGrass` of `geometry/plants/open-grass.js`. The grass of an open country, cell by cell round the eye: from what its ground is like at a place it says which tuft stands there, how high, how dry and in what colour, and what else has its place among them: tide wrack on a shore, a wood's ferns, flowers, dead leaves where nothing grows. What a tuft patch asks (`rendering/plants/plant-tuft-patch.js`). Two countries to begin from: `OPEN_GRASS.meadow`, and `OPEN_GRASS.steppe`, whose grass stands in thin bunches, cured to straw. Worker-safe, and nothing is allocated for a tuft.
+
+```js
+import { createOpenGrass } from 'roamwright/geometry/plants/open-grass.js';
+
+const noise = (x, z, seed) => 0.5 + 0.5 * Math.sin(x * 12.9 + z * 78.2 + seed);
+const tuftAt = createOpenGrass({
+  noise,
+  ground: () => 2,
+  depth: () => -5, // metres of water: dry land
+  coverAt: (x, z, out) => Object.assign(out, [0.1, 0.4, 0, 0]),
+  colorAt: (x, z, out) => Object.assign(out, [90, 110, 60]),
+});
+const tuft = {};
+if (tuftAt(3, 4, 0.7, 0.6, 8, 11, tuft, 0.36)) console.log(tuft.plant, tuft.tall);
+```
+
+**Gives back:** Writes the tuft of a cell at (x, z) into `tuft`, or gives back false where there is none: `chance` and `mix` its two draws in 0 to 1, (ix, iz) the cell, `cell` its size.
 
 ## Ground from a function that gives its height
 

@@ -16,6 +16,7 @@
 import * as THREE from 'three';
 import { stillMesh } from '../meshes/still-mesh.js';
 import { box, TRS } from './primitives.js';
+import { letGo, roomier } from '../../math/numbers/array-room.js';
 import { flattenInPlace, padded } from '../meshes/part-ops.js';
 import { geometryOf } from '../meshes/geometry-view.js';
 import { meshWithStones } from '../stones/loose-stones.js';
@@ -52,12 +53,6 @@ const ROOM = 768, // initial capacity in scalar components
   NO_FLOATS = new Float32Array(0),
   NO_NORMAL_BYTES = new Int8Array(0),
   NO_COLOUR_BYTES = new Uint8Array(0);
-// A typed array like `array` with room for `room` numbers, the first `used` of them carried over.
-function withRoom(array, room, used) {
-  const roomier = new array.constructor(room);
-  roomier.set(array.subarray(0, used));
-  return roomier;
-}
 // A normal's or a colour's number as the byte a compact geometry stores (the typed array it goes into wraps what is out of range).
 const normalByte = component => Math.round(component * 127),
   colourByte = component => Math.min(255, Math.round(component * 255)),
@@ -123,8 +118,7 @@ class GeometryBuilder {
     const needed = this.count + more;
     if (needed <= this.positions.length) return;
     const room = Math.max(needed, ROOM, Math.ceil(this.positions.length * GROWTH));
-    for (const part of ['positions', 'normals', 'colours', 'normalBytes', 'colourBytes'])
-      this[part] = withRoom(this[part], room, this.count);
+    for (const part of ['positions', 'normals', 'colours', 'normalBytes', 'colourBytes']) this[part] = roomier(this[part], room);
   }
   // Notes that a part begins here, where parts are noted (pb): its start, and a box with nothing in it yet.
   startPart() {
@@ -653,6 +647,7 @@ class GeometryBuilder {
   }
   // Drop the backing arrays after the geometry has taken ownership of its buffers.
   release() {
+    letGo(this.positions, this.normals, this.colours, this.normalBytes, this.colourBytes);
     this.positions = this.normals = this.colours = NO_FLOATS;
     this.normalBytes = NO_NORMAL_BYTES;
     this.colourBytes = NO_COLOUR_BYTES;

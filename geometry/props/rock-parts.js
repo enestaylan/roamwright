@@ -140,14 +140,15 @@ export const stones = definePart(
     stone: [STONE], // a colour, or a list of them
     mottled: [0.12, 0, 0.5],
     middle: [0.5, 0.1, 3], // how they are spread: 0.5 evenly, over it more of them towards the middle
-    groundAt: [null], // the ground's height by place, `(x, z) => y`, in the frame the whole is built in: `at` counts for it. Level if not said
+    groundAt: [null], // the ground's height by place, `(x, z) => y`, in the frame the whole is built in: `at` counts for it; `true`, as its site knows it. Level if not said
     keeps: [null], // `(x, z) => 1`: how large a stone may be there beside what it would be; none where it is 0
     rolled: [1, 0.1, 10, 'times'], // how large those at its edge are beside those in the middle: what falls from a cliff rolls the further, the larger it is
     bare: [0, 0, 0.98], // the share of its breadth in the middle that none lies on: what was thrown out round a crater
     stuff: ['rock'],
   },
   (into, own) => {
-    const { wide, lay, bare, rolled, stuff, count, least, few, high, made, sunk, mottled, middle, groundAt, keeps, detail, seed } = own,
+    const { wide, lay, bare, rolled, stuff, count, least, few, high, made, sunk, mottled, middle, keeps, detail, seed } = own,
+      groundAt = own.groundAt === true ? into.groundAt : own.groundAt,
       deep = own.deep ?? wide,
       most = Math.max(own.most, least * 1.01),
       tones = [own.stone].flat(),

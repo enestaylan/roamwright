@@ -1,5 +1,6 @@
 /** Sums everything else is written with: noise, chance, limits and blends, vectors, colours, turns: what `roamwright` gives of them. @module */
 
+export { letGo, roomier } from './array-room.js';
 export { createNoise } from './noise.js';
 export { angleDiff } from './scalar.js';
 export { drawsBetween, hashNumber, mulberry32 } from './random.js';

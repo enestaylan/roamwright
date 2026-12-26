@@ -30,5 +30,5 @@ The rules for every person and agent who works on this world.
 ## Before every commit
 
 1. `npx roamwright check`: the shape of this world, code any world could use, levels, readable code. It says what to use instead. Its lists, where there are any, only shrink.
-2. `npm start`, and look at what you changed in the browser, near and far, by day and by night.
+2. `npm start`, and look at what you changed in the browser, near and far, by day and by night. `npx roamwright tool shot <name>` takes the still without a hand, and `npx roamwright tool` lists the other ready tools.
 3. `npx roamwright build` before a publish. It writes `site/`: upload that, and never edit it.

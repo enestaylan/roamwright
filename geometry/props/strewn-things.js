@@ -23,6 +23,8 @@ import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU, lerp } from '../../math/numbers/scalar.js';
 import { standOnGround } from './on-ground.js';
 
+const LEANS_MOST = 1; // radians: on a face steeper than that none leans further, as one caught on a ledge
+
 /**
  * Many of one kind.
  *
@@ -42,6 +44,8 @@ import { standOnGround } from './on-ground.js';
  * @property {number} [facing] Which way they look, radians from +z towards +x, and `turned` how far each may stray from it; any way, if not said.
  * @property {number} [turned=0.6]
  * @property {number} [sunk=0] Metres each stands lower than the ground.
+ * @property {number} [lies=0] How far it lies with a slope, 0 to 1, for a kind that is told how it leans (`stone`): 1, its foot along the ground and its front
+ *   down the hill, so that none shows its underside on a steep bank. `facing` counts for nothing then.
  * @property {number} [bars] From what size on one stops a visitor; none does, if not said.
  * @property {number} [stout=0.42] How far round its middle that is, a share of its size.
  * @property {object} [told] What else each of them is told.
@@ -54,7 +58,7 @@ import { standOnGround } from './on-ground.js';
  * @param {Object<string, import('../builder/builder.js').GB>} kit A house kit's builders, by stuff.
  * @param {StrewnRow[]} rows
  * @param {object} land
- * @param {(x: number, z: number) => number} land.groundAt The height of the ground, metres.
+ * @param {(x: number, z: number) => number} land.groundAt The height of the ground, metres. Where it is no number there is no ground, and nothing is stood.
  * @param {(x: number, z: number, size: number) => boolean} [land.keeps] Whether one so large may stand there.
  * @param {(solid: { x: number, z: number, r: number }) => void} [land.block] Told those that stop a visitor.
  * @returns {{ x: number, y: number, z: number, size: number, yaw: number, kind: string }[]} Where each of them stands.
@@ -74,6 +78,7 @@ export function strewThings(kit, rows, { groundAt, keeps = () => true, block = (
         facing,
         turned = 0.6,
         sunk = 0,
+        lies = 0,
         bars = Infinity,
       } = row,
       wide = row.wide ?? 20,
@@ -86,18 +91,40 @@ export function strewThings(kit, rows, { groundAt, keeps = () => true, block = (
         x = cx + (chance() - 0.5) * wide,
         z = cz + (chance() - 0.5) * deep,
         size = lerp(least, most, chance() ** few),
-        yaw = facing === undefined ? chance() * TAU : facing + (chance() - 0.5) * 2 * turned,
+        slope = lies ? slopeAt(groundAt, x, z, size) : null,
+        drawn = chance(),
+        looks = slope ? slope.down : facing,
+        yaw = looks === undefined ? drawn * TAU : looks + (drawn - 0.5) * 2 * turned,
         sizes = Object.fromEntries(
           Object.entries(by).map(([name, share]) => [name, size * (share[1] ? lerp(share[0], share[1], chance()) : share)]),
         );
-      if (!keeps(x, z, size)) continue;
       const y = groundAt(x, z) - sunk;
-      standOnGround(kit, kind, { shade: false, ...row.told, x, y, z, yaw, seed: (seed + i * 7919) >>> 0, [word]: size, ...sizes });
+      if (!Number.isFinite(slope ? y + slope.steep : y) || !keeps(x, z, size)) continue;
+      standOnGround(kit, kind, {
+        shade: false,
+        ...row.told,
+        x,
+        y,
+        z,
+        yaw,
+        seed: (seed + i * 7919) >>> 0,
+        [word]: size,
+        ...sizes,
+        ...(slope && { lean: Math.min(slope.steep * lies, LEANS_MOST) }),
+      });
       stand.push({ x, y, z, size, yaw, kind });
       if (size >= bars) block({ x, z, r: size * (row.stout ?? 0.42) });
     }
   });
   return stand;
+}
+
+// How steep the ground is under something so large, and which way it falls: radians.
+function slopeAt(groundAt, x, z, size) {
+  const reach = Math.max(0.3, size / 2),
+    alongX = (groundAt(x + reach, z) - groundAt(x - reach, z)) / (2 * reach),
+    alongZ = (groundAt(x, z + reach) - groundAt(x, z - reach)) / (2 * reach);
+  return { steep: Math.atan(Math.hypot(alongX, alongZ)), down: Math.atan2(-alongX, -alongZ) };
 }
 
 // The place a share of the way along a line.

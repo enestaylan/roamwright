@@ -17,33 +17,26 @@
 
 const fs = require('fs');
 const path = require('path');
-const { formatHeldFrames, measuredWindows, nameHeldDraws, readHeldTrace, summarizeHeldFrames } = require('./trace-held.cjs');
+const {
+  HELD_TRACE_CATEGORIES,
+  formatHeldFrames,
+  measuredWindows,
+  nameHeldDraws,
+  readHeldTrace,
+  summarizeHeldFrames,
+} = require('./trace-held.cjs');
 const { formatPipelines, watchPipelines } = require('./pipeline-watch.cjs');
 const { loadRenewShaders, renewalFlags, saltFor } = require('./shader-renewal.cjs');
 const { INFO_CARD_PARTS } = require('../runtime/pages/info-card.js');
 
 // What --trace records: the page's main thread, compositor and frames, V8's collections, and the GPU process's own work
 // (ANGLE's calls, the command buffer service), so a held frame can be followed into the process that held it.
-const TRACE_CATEGORIES = [
-  'devtools.timeline',
-  'disabled-by-default-devtools.timeline',
-  'disabled-by-default-devtools.timeline.frame',
-  'disabled-by-default-v8.cpu_profiler',
-  'disabled-by-default-v8.gc',
-  'v8.execute',
-  'blink',
-  'blink.user_timing',
-  'cc',
-  'viz',
-  'gpu',
-  'gpu.angle',
-  'disabled-by-default-gpu.service',
-  'toplevel',
-];
+const TRACE_CATEGORIES = [...HELD_TRACE_CATEGORIES, 'disabled-by-default-v8.cpu_profiler', 'v8.execute'];
 
 /**
  * Parses CLI arguments `[address[,address2,...]] [id,id,...] [--spaces=id,id,...] [--order=declared|reverse|<seed>] [--trace=<file>]
- * [--trace-commands] [--watch-pipelines] [--fresh[=<n>]] [--parallel] [--compare=<addr:id,id;...>]` for `runSetCost`.
+ * [--trace-commands] [--watch-pipelines] [--fresh[=<n>]] [--parallel] [--own=id,id,...] [--compare=<addr:id,id;...>]` for `runSetCost`.
+ * `--own` names the only sets that are raised of those a land declares, for a change that can have altered no other.
  * Comma-separated addresses share one browser launch and context. Listed ids are raised in the order listed; otherwise
  * `--order` picks the order of the declared sets: as declared, the last first, or shuffled by a numeric seed.
  * `--trace-commands` (with `--trace`) has the GPU process trace every GL command it runs; `--watch-pipelines` names the
@@ -54,7 +47,7 @@ const TRACE_CATEGORIES = [
  * @param {string[]} argv Raw CLI arguments (excluding `node` and script path).
  * @param {string} [defaultAddress=''] Fallback address when none is passed.
  * @returns {{ address: string, addresses: string[], only: string[], spaces: string[], order: string, trace: string,
- *   traceCommands: boolean, watchPipelines: boolean, renewal: { fresh: boolean, start: number|undefined, parallel: boolean }, compare: Array<{ address: string, only: string[] }> }}
+ *   own: ?string[], traceCommands: boolean, watchPipelines: boolean, renewal: { fresh: boolean, start: number|undefined, parallel: boolean }, compare: Array<{ address: string, only: string[] }> }}
  */
 function parseSetCostArgs(argv, defaultAddress = '') {
   const { fresh, start, parallel, rest } = renewalFlags(argv);
@@ -88,6 +81,7 @@ function parseSetCostArgs(argv, defaultAddress = '') {
     only: onlyRaw ? onlyRaw.split(',').filter(Boolean) : [],
     spaces: spaceRaw ? spaceRaw.split(',').filter(Boolean) : [],
     order: flag('order') || 'declared',
+    own: argv.some(arg => arg.startsWith('--own=')) ? flag('own').split(',').filter(Boolean) : null,
     trace: flag('trace'),
     traceCommands: argv.includes('--trace-commands'),
     watchPipelines: argv.includes('--watch-pipelines'),
@@ -277,15 +271,16 @@ function watchHalts({
 async function measureAddress(
   driver,
   page,
-  { base, address, only, spaces, order, settleMs, pauseMs, timeoutMs, freshBlank = false, markOverMs = 0, limitMs = 40 },
+  { base, address, only, spaces, order, settleMs, pauseMs, timeoutMs, own = null, freshBlank = false, markOverMs = 0, limitMs = 40 },
 ) {
   const { contract: debug, enter, routeUrl } = driver;
   if (freshBlank) await page.goto('about:blank');
   // Avoid cache-busting query timestamps across lands so the browser keeps HTTP, V8 bytecode and shader caches warm.
   await enter(page, routeUrl(address, { base, bust: false }), { waitUntil: 'domcontentloaded', direct: true });
   return page.evaluate(
-    async ({ d, filter, spaceIds, settle, pause, closeCard, deadline, order, markOver, limit }) => {
+    async ({ d, filter, spaceIds, settle, pause, closeCard, deadline, order, markOver, limit, own }) => {
       const g = window[d];
+      const declared = () => g.sets.declared().filter(({ id }) => !own || own.includes(id));
       const wait = ms => new Promise(r => setTimeout(r, ms));
       const frame = () => new Promise(requestAnimationFrame);
       const SMOOTH_MS = 30;
@@ -310,7 +305,7 @@ async function measureAddress(
       g.holdQuality(true);
       document.querySelector(closeCard)?.click();
       // Skip the post-entry settle when a land declares no lazy sets and no standalone spaces were requested.
-      if (g.sets.declared().length > 0 || spaceIds.length > 0) {
+      if (declared().length > 0 || spaceIds.length > 0) {
         await waitSmooth(Math.min(300, settle), settle, 6);
       }
 
@@ -450,12 +445,12 @@ async function measureAddress(
       if (filter.length)
         for (const id of filter) {
           if (threw) break;
-          if (g.sets.declared().some(s => s.id === id)) await measure(id, () => g.sets.raise(id));
+          if (declared().some(s => s.id === id)) await measure(id, () => g.sets.raise(id));
         }
       else if (!spaceIds.length)
         while (!threw) {
           // A set may declare others as the land fills in, so query declared sets afresh each turn.
-          const left = g.sets.declared().filter(s => !out.some(r => r.id === s.id));
+          const left = declared().filter(s => !out.some(r => r.id === s.id));
           if (!left.length) break;
           const next =
             order === 'declared' ? left[0] : order === 'reverse' ? left[left.length - 1] : left[Math.floor(random() * left.length)];
@@ -484,6 +479,7 @@ async function measureAddress(
       order,
       markOver: markOverMs,
       limit: limitMs,
+      own,
     },
   );
 }
@@ -494,7 +490,7 @@ async function measureAddress(
  *
  * @param {object} driver Page driver from `createPageDriver`.
  * @param {object} [options]
- * @param {string[]} [options.argv=[]] CLI arguments (`[address[,...]] [id,id,...] [--spaces=...] [--order=...] [--trace=<file>] [--compare=...]`).
+ * @param {string[]} [options.argv=[]] CLI arguments (`[address[,...]] [id,id,...] [--spaces=...] [--order=...] [--trace=<file>] [--own=...] [--compare=...]`).
  * @param {string} [options.defaultAddress=''] Default route address.
  * @param {number} [options.limitMs=40] Frame-hold failure limit in milliseconds.
  * @param {number} [options.settleMs=4000] Maximum wait after entry for smooth arrival frames before measuring.
@@ -512,6 +508,7 @@ async function runSetCost(
     only,
     spaces,
     order,
+    own,
     trace,
     traceCommands,
     watchPipelines: watching,
@@ -557,6 +554,7 @@ async function runSetCost(
           settleMs,
           pauseMs,
           timeoutMs,
+          own,
           freshBlank: loaded,
         });
         loaded = true;
@@ -607,6 +605,7 @@ async function runSetCost(
         freshBlank: i > 0,
         markOverMs: tracePath ? limitMs : 0,
         limitMs,
+        own,
       });
       for (const r of rows) if (r.drawLogs) drawLogs.push(...r.drawLogs.splice(0));
       if (tracePath && i === addresses.length - 1) {

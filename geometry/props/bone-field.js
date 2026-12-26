@@ -25,19 +25,21 @@ const SOCKET = 0x1e1c1a, // what is dark in a skull
   OVER = 0.03; // metres a bone's middle lies over the ground
 
 /**
- * Lays them. They lie evenly by the square metre between two rings round a point, or in one arc of that.
+ * Lays them. They lie evenly by the square metre between two rings round a point, or in one arc of that, or over a square of ground (`area`).
  *
  * @param {{ add: Function }} sink - Where the shapes go: a builder, or a batch of remains of one material.
  * @param {{ sph: object, cone6: object }} shapes - The unit shapes they are made of (`createUnitShapes`).
  * @param {object} field
- * @param {number} field.x - The middle of the rings, metres.
- * @param {number} field.z
+ * @param {number[]} [field.area] - `[x0, z0, x1, z1]` in place of the rings, metres.
+ * @param {(x: number, z: number) => boolean} [field.but] - Where none lies: a trodden way.
+ * @param {number} [field.x=0] - The middle of the rings, metres.
+ * @param {number} [field.z=0]
  * @param {number} [field.inner=0] - The radius within which none lie, metres.
- * @param {number} field.outer - And beyond which none lie.
+ * @param {number} [field.outer=10] - And beyond which none lie.
  * @param {number} field.count - How many bones and skulls.
  * @param {number} [field.from=0] - The arc they lie in, radians: 0 is along x, and it runs towards z.
  * @param {number} [field.to=TAU]
- * @param {number} [field.tone=0xb4ab96] - The bones' colour, packed sRGB; each is a little off it.
+ * @param {number | number[]} [field.tone=0xb4ab96] - The bones' colour, packed sRGB; each is a little off it. Of several, each takes one by chance.
  * @param {number} [field.skulls=7] - Every which one is a skull.
  * @param {boolean} [field.split=false] - The long bones broken short, as when gnawed or trodden.
  * @param {number} [field.size=1] - Times a man's bones, for a field that must read from far off.
@@ -47,17 +49,35 @@ const SOCKET = 0x1e1c1a, // what is dark in a skull
 export function strewBones(
   sink,
   shapes,
-  { x, z, inner = 0, outer, count, from = 0, to = TAU, tone = 0xb4ab96, skulls = 7, split = false, size = 1, groundAt, random },
+  {
+    area,
+    but,
+    x = 0,
+    z = 0,
+    inner = 0,
+    outer = 10,
+    count,
+    from = 0,
+    to = TAU,
+    tone = 0xb4ab96,
+    skulls = 7,
+    split = false,
+    size = 1,
+    groundAt,
+    random,
+  },
 ) {
   const shortest = split ? 0.18 : 0.32,
     longer = split ? 0.22 : 0.3;
   for (let i = 0; i < count; i++) {
     const bearing = from + random() * (to - from),
       off = inner + Math.sqrt(random()) * (outer - inner),
-      bx = x + Math.cos(bearing) * off,
-      bz = z + Math.sin(bearing) * off,
-      y = groundAt(bx, bz) + OVER,
-      colour = dim(C(tone, 0.12, random), 0.75 + random() * 0.25),
+      [bx, bz] = area
+        ? [area[0] + random() * (area[2] - area[0]), area[1] + random() * (area[3] - area[1])]
+        : [x + Math.cos(bearing) * off, z + Math.sin(bearing) * off];
+    if (but?.(bx, bz)) continue;
+    const y = groundAt(bx, bz) + OVER,
+      colour = dim(C(typeof tone === 'number' ? tone : tone[Math.floor(random() * tone.length)], 0.12, random), 0.75 + random() * 0.25),
       yaw = random() * TAU,
       length = (shortest + random() * longer) * size;
     if (i % skulls === 0)

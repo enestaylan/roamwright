@@ -13,6 +13,9 @@ import { grownColumn } from '../geometry/props/crystal-parts.js';
 import { cutFace, furrowedTrunk } from '../geometry/props/old-trunk-parts.js';
 import { standOnGround } from '../geometry/props/on-ground.js';
 import { createHarbourProps } from '../geometry/props/prop-harbour.js';
+import { standing } from '../geometry/props/craft.js';
+import { mossCushions } from '../geometry/props/moss-part.js';
+import { silkNest } from '../geometry/props/silk-nest-part.js';
 import { puddle } from '../geometry/props/puddle-parts.js';
 import { stone, stones } from '../geometry/props/rock-parts.js';
 import { fanShell } from '../geometry/props/shell-parts.js';
@@ -93,6 +96,15 @@ test('things are strewn where they may stand, on the ground, and the large ones 
   assert.ok(shore.every(({ z }) => Math.abs(z) <= 2) && shore.some(({ x }) => x > 60) && shore.some(({ x }) => x < 40));
 });
 
+test('stones laid with a slope stand on a cliff too', () => {
+  const kit = houses.kitNew(),
+    cliff = { groundAt: x => (x > 0 ? 40 : 0) },
+    stand = strewThings(kit, [{ kind: 'rock', count: 20, wide: 6, least: 0.5, most: 2, lies: 1, seed: 5 }], cliff);
+  assert.ok(stand.length === 20 && stand.some(({ x, size }) => Math.abs(x) < size / 2), 'some of them at its brink');
+  const half = strewThings(houses.kitNew(), [{ kind: 'rock', count: 20, wide: 6, lies: 1, seed: 5 }], { groundAt: x => (x > 0 ? NaN : 0) });
+  assert.ok(half.length > 0 && half.length < 20 && half.every(({ x }) => x < 0), 'none where there is no ground');
+});
+
 test('a stone takes moss on its upper side alone, and shingle lies flat', () => {
   const bare = builders('rock'),
     mossed = builders('rock');
@@ -115,6 +127,25 @@ test('a stone takes moss on its upper side alone, and shingle lies flat', () => 
   assert.ok(high[1] < high[0] * 0.75);
 });
 
+test('stones may lie on the ground their site knows, a fence has balls on its posts, and silk hangs where a bough forks', () => {
+  const into = { ...builders('rock', 'stone'), groundAt: x => x / 2 };
+  stones(into, { at: standing(40, 0, 0), wide: 6, count: 20, least: 0.3, most: 0.5, groundAt: true });
+  assert.ok(boxOf(into.rock).min.y > 17 && boxOf(into.rock).max.y < 23);
+  const [plain, balls] = [0, 0.4].map(knob => {
+    const kit = houses.kitNew();
+    railFence(houses.site(kit, { seed: 5 }), { long: 12, knob });
+    return boxOf(kit.wood).max.y;
+  });
+  assert.ok(balls > plain + 0.15);
+  const [bag, none] = [1, 0].map(odds => {
+    const tree = builders('cloth');
+    silkNest(tree, { long: 1, wide: 0.6, odds });
+    return tree.cloth;
+  });
+  const size = boxOf(bag).getSize(new THREE.Vector3());
+  assert.ok(size.z > 0.4 && size.z > size.x && none.count === 0);
+});
+
 test('crystals, shells, puddles and the bones of beasts are sound, and lie as they should', () => {
   const into = builders('cloth', 'glass', 'wall', 'wood');
   grownColumn(into, { high: 9, thick: 1, skin: 'glass', skinTone: [0.2, 0, 0], swellStuff: 'wall', swellTone: [0.5, 0, 0] });
@@ -129,6 +160,10 @@ test('crystals, shells, puddles and the bones of beasts are sound, and lie as th
   assert.ok(upward(wet.cloth) > 0.99);
   const pool = boxOf(wet.cloth);
   assert.ok(pool.max.y <= 0.021 && pool.min.y >= -1e-9 && pool.max.x < 2.2);
+  const rolling = builders('cloth');
+  puddle(rolling, { at: standing(20, 2, 0), wide: 3, deep: 2, high: 0.02, rings: 5, groundAt: x => x / 10 });
+  const over = boxOf(rolling.cloth);
+  assert.ok(over.max.y - over.min.y > 0.2 && over.min.y > 1.8, 'it follows the ground it lies on');
   const bones = new GB();
   beakedSkull(bones, shapes, { x: 0, y: 0, z: 0, yaw: 0.4, long: 1, tone: [0.5, 0.5, 0.4], dark: [0.1, 0.1, 0.1], groundAt: () => 0 });
   fingerBones(bones, shapes, { x: 3, z: 0, yaw: 0, long: 2, tone: [0.5, 0.5, 0.4], groundAt: () => 1 });
@@ -232,4 +267,31 @@ test('a kind of open country stands by its name', () => {
   const kit = houses.kitNew();
   standOnGround(kit, 'scrub', { long: 0.8 });
   sound(kit.wood);
+});
+
+test('cushions of moss lie in a mat or round a rim, low, on the ground', () => {
+  const into = { cloth: new GB() },
+    groundAt = x => 0.2 * x;
+  mossCushions(into, { wide: 4, count: 8, ring: true, least: 0.5, most: 0.8, tall: 0.25, groundAt });
+  const { position } = into.cloth.parts();
+  for (let i = 0; i < position.length; i += 3) {
+    const [x, y, z] = position.subarray(i, i + 3);
+    assert.ok(Math.hypot(x, z) > 1.1 && Math.hypot(x, z) < 3.1, 'none in the middle of what they lie round');
+    assert.ok(y - groundAt(x) < 0.25 && y - groundAt(x) > -0.06);
+  }
+});
+
+test('a strewn stone told to lies with the slope, its front down the hill', () => {
+  const kit = houses.kitNew(),
+    row = { kind: 'boulder', wide: 20, count: 12, least: 1, most: 3, turned: 0, seed: 5 },
+    land = { groundAt: x => 0.6 * x };
+  for (const { yaw } of strewThings(kit, [{ ...row, lies: 1 }], land))
+    assert.ok(Math.abs(yaw + Math.PI / 2) < 1e-6, 'towards -x, where the ground falls');
+  const flat = strewThings(houses.kitNew(), [row], { groundAt: () => 0 }),
+    level = strewThings(houses.kitNew(), [{ ...row, lies: 1 }], land);
+  assert.deepEqual(
+    level.map(({ x, z, size }) => [x, z, size]),
+    flat.map(({ x, z, size }) => [x, z, size]),
+    'each where it was',
+  );
 });

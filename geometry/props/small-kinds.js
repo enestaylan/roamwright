@@ -5,17 +5,20 @@
  * @module
  */
 import { book, bookRow, openBook, papers, scroll } from './book-parts.js';
+import { chart } from './chart-part.js';
 import { boot } from './boot-part.js';
 import { heapedCloth, rug, tableCloth } from './cloth-parts.js';
 import { sack } from './sacking.js';
 import { marchPack } from './pack-parts.js';
 import { openSatchel } from './satchel-part.js';
+import { waterskin } from './waterskin-part.js';
 import { FITTED } from './craft.js';
 import { card, cardSpill, counters, pitBoard } from './game-parts.js';
 import { flake } from './flake-part.js';
 import { looseIrons } from './irons-part.js';
 import { fish, roastFowl, slicedMeat } from './meal-parts.js';
 import { pairOfScales } from './scales-part.js';
+import { easel, paintedBoard } from './easel-parts.js';
 import { barbedSpine } from './skeleton-parts.js';
 import { candle, cheese, firewood, loaf } from './small-parts.js';
 import { clayTablet, rodBundle } from './writing-parts.js';
@@ -36,8 +39,13 @@ export const SMALL = {
   books: { title: 'Row of books', usual: { wide: 0.6, deep: 0.24, high: 0.32 }, recipe: { row: { part: bookRow } } },
   scroll: { title: 'Scroll', recipe: { scroll: { part: scroll } } },
   papers: { title: 'Papers', recipe: { papers: { part: papers } } },
+  chart: { title: 'Sea chart', recipe: { chart: { part: chart } } },
   clayTablet: { title: 'Clay tablet', recipe: { tablet: { part: clayTablet } } },
   scribers: { title: 'Bundle of scribers', recipe: { bundle: { part: rodBundle } } },
+  easel: {
+    title: 'Easel with a painting',
+    recipe: { easel: { part: easel }, board: { part: paintedBoard, on: 'easel.ledge' } },
+  },
   firewood: { title: 'Firewood', recipe: { logs: { part: firewood } } },
   candle: { title: 'Candle', flame: CANDLE_FLAME, recipe: { candle: { part: candle } } },
   dishCandle: {
@@ -57,6 +65,7 @@ export const SMALL = {
   flake: { title: 'Flake of flint', recipe: { flake: { part: flake } }, bars: false },
   fishSpine: { title: 'Fish spine', recipe: { spine: { part: barbedSpine } } },
   satchel: { title: 'Open satchel', recipe: { bag: { part: openSatchel } } },
+  waterskin: { title: 'Waterskin', recipe: { skin: { part: waterskin } } },
   pack: { title: 'Pack', recipe: { pack: { part: marchPack } } },
   marchingPack: {
     title: 'Marching pack',
