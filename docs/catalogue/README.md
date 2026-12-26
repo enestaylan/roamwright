@@ -280,6 +280,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a lookout's basket on a mast, a tower or a tree; a steering sweep over the stern of a ship, a boat or a raft](part.md#a-lookouts-basket-on-a-mast-a-tower-or-a-tree-a-steering-sweep-over-the-stern-of-a-ship-a-boat-or-a-raft): `lookoutBasket`
 - [a low wall of piled stones round a yard or beside a lane, or an iron gate in one](part.md#a-low-wall-of-piled-stones-round-a-yard-or-beside-a-lane-or-an-iron-gate-in-one): `fieldstoneWall`
 - [a lump of ice, or icicles under an eave](part.md#a-lump-of-ice-or-icicles-under-an-eave): `iceBlock`
+- [a lying dragon, a wreck or a fallen tree that nobody walks through](part.md#a-lying-dragon-a-wreck-or-a-fallen-tree-that-nobody-walks-through): `bodySolids`
 - [a machine that stands still, half open or let down, in one shape with what is round it](part.md#a-machine-that-stands-still-half-open-or-let-down-in-one-shape-with-what-is-round-it): `assembleAs`
 - [a many-legged beast of my own that acts in a film](part.md#a-many-legged-beast-of-my-own-that-acts-in-a-film): `createLimbedActing`
 - [a map on a table, spread out and weighted at its corners](part.md#a-map-on-a-table-spread-out-and-weighted-at-its-corners): `spreadMap`
@@ -551,6 +552,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [something large that is built bit by bit as the visitor nears, and must stand when he arrives](part.md#something-large-that-is-built-bit-by-bit-as-the-visitor-nears-and-must-stand-when-he-arrives): `stepsAhead`
 - [something seen through mist or magic, half there](part.md#something-seen-through-mist-or-magic-half-there): `createFaintMaterial`
 - [something slow made only once, whoever asks](part.md#something-slow-made-only-once-whoever-asks): `createOnceEach`
+- [something that drifts, bobs, sways or goes on its way in a scene, told in numbers](part.md#something-that-drifts-bobs-sways-or-goes-on-its-way-in-a-scene-told-in-numbers): `moveByClock`
 - [something to hold that is neither a tool nor a weapon](part.md#something-to-hold-that-is-neither-a-tool-nor-a-weapon): `tankard`
 - [sparks, blood and sound for the fights of a film](part.md#sparks-blood-and-sound-for-the-fights-of-a-film): `createFightEffects`
 - [spiders, rats or beetles that burst out of one place and are gone](part.md#spiders-rats-or-beetles-that-burst-out-of-one-place-and-are-gone): `createCrawlerScatterMotion`

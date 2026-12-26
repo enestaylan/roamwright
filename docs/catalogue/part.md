@@ -2369,6 +2369,20 @@ iceBlock(into, { wide: 5, high: 2.6, deep: 4, dirt: 0.4 });
 icicles(into, { wide: 6, up: 4, count: 20, long: 1.8 }); // under the edge of a roof
 ```
 
+## A lying dragon, a wreck or a fallen tree that nobody walks through
+
+`bodySolids` of `motion/solids/body-solids.js`. What of a great shape stops a walker: a dragon asleep, a fallen tree, a wreck. It is read from the shape's own corners, a row of boxes at a time, so that one can walk between a leg and a wing and under a raised neck.
+
+```js
+import { BoxGeometry } from 'three';
+import { bodySolids } from 'roamwright/motion/solids/body-solids.js';
+
+const log = new BoxGeometry(1.2, 1, 9, 2, 2, 18).translate(3, 0.5, 0);
+for (const { x, z, hx, hz } of bodySolids(log.attributes.position.array)) console.log(x, z, hx, hz);
+```
+
+**Gives back:** The middle of each, and half its breadth and depth.
+
 ## A machine that stands still, half open or let down, in one shape with what is round it
 
 `assembleAs` of `geometry/builder/posed-build.js`. A whole whose parts can move, built as it stands at one moment: a bridge half drawn up, an engine wound, a hook let down. For what never moves in a picture; it is then part of what it is built into, and costs nothing of its own. Worker-safe.
@@ -6232,6 +6246,25 @@ skinsOf('moth') === skinsOf('moth'); // true: one order, one promise
 ```
 
 **Gives back:** Gives what was made. What is asked for is a word, or a row of plain values: two rows that hold the same are one.
+
+## Something that drifts, bobs, sways or goes on its way in a scene, told in numbers
+
+`moveByClock` of `motion/machines/clock-ways.js`. How a thing of a scene goes by the clock: it stands, sways, turns at an even pace, or goes from place to place at moments that are told. What it does is said in numbers and worked out afresh for the moment asked, so a film may be wound back or looked at out of turn.
+
+```js
+import { Object3D } from 'three';
+import { moveByClock } from 'roamwright/motion/machines/clock-ways.js';
+
+const BUOY = {
+  x: 4, // it stays there
+  y: { from: 0.2, sways: [[0.3, 5]] }, // up and down 0.3 m, once in 5 seconds
+  z: [[0, -20], [12, -3]], // comes nearer in the first twelve
+  turn: { pace: 0.1 },
+};
+const buoy = new Object3D();
+moveByClock(buoy, BUOY, 6);
+console.log(buoy.position.z.toFixed(1)); // -11.5
+```
 
 ## Something to hold that is neither a tool nor a weapon
 
