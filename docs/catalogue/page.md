@@ -313,6 +313,17 @@ const part = createGraphParts({ graph, parts: { chip: node => `<em>${node.name}<
 document.body.innerHTML = part.card(graph.nodes[0]); // its name, "The Wren sails behind Far Lantern", and its neighbours as given
 ```
 
+## A line or two from an article beside a thing or on a door
+
+`openingWords` of `runtime/wiki/opening-words.js`. The first words of an article for a small space: the sign a visitor reads on coming into a room, a card on a map. One or two whole sentences, that name what they are of.
+
+```js
+import { openingWords } from 'roamwright/runtime/wiki/opening-words.js';
+
+openingWords('Inside the Mill', ['# History\n\nThe [[mill|Mill]] grinds the corn of four farms. It burned down once; the wheel is new.']);
+// 'The Mill grinds the corn of four farms. It burned down once; the wheel is new.'
+```
+
 ## A list of a world's places, found by name, each with a way there
 
 `createPlaceList` of `rendering/maps/map-list.js`. A map's list of places: a card for each, in groups under headings, with a way there and a way to its mark on the sheet, and a field that finds them by near spelling and half-typed words. `createWorldMap` holds one; it can stand in any panel of a page's own.

@@ -1,5 +1,6 @@
 /** What a person does with the whole body: poses, acts, gestures, hands and what they hold, speech, sitting, riding, falling, getting up: what `roamwright` gives of them. @module */
 
+export { createFiddlePlaying } from './fiddle-playing.js';
 export { bindGangwayPassenger } from './gangway-passenger.js';
 export { WEIGHTLESS_POSTURES, createWeightless } from './weightless.js';
 export { FALL_STARTS } from './fall-acting.js';

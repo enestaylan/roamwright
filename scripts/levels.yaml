@@ -39,7 +39,6 @@ inside:
   - rendering/light/signal-lamps.js
   - rendering/loading/unseen-draws.js
   - rendering/materials/leaf-card-texture.js
-  - rendering/people/figure-near-skins.js
   - rendering/people/tied-rope.js
   - rendering/plants/place-trees.js
   - rendering/plants/plant-beds.js

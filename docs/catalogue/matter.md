@@ -23,6 +23,18 @@ const { position, normal, height } = brokenRock(mulberry32(7), { flat: 0.5 }); /
 
 **Gives back:** Three corners a triangle.
 
+## A cheap material for the people of a crowd who are far off
+
+`createFarCrowdMaterial` of `rendering/people/crowd-far-material.js`. What a crowd's people are drawn with from so far off that neither the weave of their clothes nor a gloss on them can be told: the plain light of day on the colours of their clothes, which costs a part of what cloth and skin do. They cast and take shadows and stand in the fog as the near ones do, and darken in the rain with them.
+
+```js
+import { createFarCrowdMaterial } from 'roamwright/rendering/people/crowd-far-material.js';
+
+const damp = { value: 0 }; // 0 dry to 1 soaked, the world's own weather
+const createFarMaterial = () => createFarCrowdMaterial({ damp }); // for `createCrowdSystem`
+createFarMaterial().isMeshLambertMaterial; // true
+```
+
 ## A chunk of ground worked out on a worker
 
 `buildChunkArrays` of `geometry/land/terrain-chunk-arrays.js`. Typed-array terrain chunk construction, safe for Web Workers and Node. Three.js binding stays on the page.
@@ -818,6 +830,18 @@ trackWorldMatrices(scene);
 ```
 
 **Gives back:** Call it once a frame before drawing.
+
+## To lay a thing along a line, one side of it turned as you want
+
+`aimedFrame` of `geometry/builder/aimed-frame.js`. A frame that points along something: a blade by the way it hangs, a crest by the way it stands.
+
+```js
+import { aimedFrame } from 'roamwright/geometry/builder/aimed-frame.js';
+
+const hanging = aimedFrame([0.2, 1, 0], [0, -1, 0.1], [1, 0, 0]); // from the hip down and a little forward
+```
+
+**Gives back:** The frame.
 
 ## Whether the page is on a phone, asked once
 

@@ -19,6 +19,7 @@ export {
 export { createStormSilhouetteMaterial } from './storm-silhouette.js';
 export { MOST_SKY_BODIES, STAR_SPHERE_DEFAULTS, createStarSphere, packSkyBodies } from './star-sphere.js';
 export { createSkyBodies } from './sky-bodies.js';
+export { createHungMoon } from './hung-moon.js';
 export { createSunInPicture } from './sun-in-picture.js';
 export { ATMOSPHERE_GLSL } from './atmosphere.js';
 export { createCloudDome } from './cloud-dome.js';
