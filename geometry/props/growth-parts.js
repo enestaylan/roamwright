@@ -70,7 +70,7 @@ export const bole = definePart(
     cut: [CUT], // its wood where it was sawn or torn
     moss: [null], // the colour of what has grown over its foot, if anything has
     mossy: [0.2, 0, 1], // how far up that has crept
-    stuff: ['wood'], // another where the grain of boards would show: 'trim' for a pale trunk stripped of its bark
+    stuff: ['wood'], // another where the grain of boards would show: 'clay' for a pale trunk stripped of its bark
   },
   (into, own) => {
     const { high, thick, narrows, flare, lean, bends, top, lies, boughs, clear, reach, roots, bark, cut, detail, seed } = own,
