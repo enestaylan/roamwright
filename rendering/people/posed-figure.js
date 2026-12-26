@@ -295,6 +295,23 @@ export function placePosedFigures(group, geometry, material, places) {
 }
 
 /**
+ * One posed figure shown close: a fine geometry near and plainer ones from farther off, drawn as {@link placePosedFigures} draws its many, so
+ * that both are one program on the graphics card.
+ * @param {[THREE.BufferGeometry, number][]} levels - Each geometry with the distance it is drawn from, metres; the finest first, from 0.
+ * @param {THREE.Material} material - A vertex-coloured material.
+ * @param {number[]} place - `[x, y, z, yaw, pitch]` in its parent's space, as `places` has it.
+ * @returns {THREE.LOD}
+ */
+export function posedFigureLevels(levels, material, place) {
+  const figure = new THREE.LOD();
+  for (const [geometry, from] of levels) figure.addLevel(placePosedFigures(new THREE.Group(), geometry, material, [[0, 0, 0]]), from);
+  const [x, y, z, yaw = 0, pitch = 0] = place;
+  figure.position.set(x, y, z);
+  figure.rotation.set(pitch, yaw, 0, 'YXZ');
+  return figure;
+}
+
+/**
  * Where a posed figure's hands are once it stands somewhere, for what it holds: a spear, a rail, a rope's end.
  * @param {THREE.BufferGeometry} geometry - A posed figure's geometry, with its `userData.grip`.
  * @param {number[]} place - `[x, y, z, yaw]`, as {@link placePosedFigures} takes it.

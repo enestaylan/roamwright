@@ -10,7 +10,7 @@ import { cross } from '../../math/numbers/vectors.js';
 import { CHEST, HAIR, HEAD, HEAD_BONES, NECK } from '../bodies/figure-bones.js';
 import { FleshMesh, STRANDS } from './flesh-mesh.js';
 import { growBrows, growLashes } from './face-hair.js';
-import { BEARDS, CUTS, beard, scalp } from './hair-cuts.js';
+import { beard, scalp } from './hair-cuts.js';
 import { hangHair } from './hair-hangs.js';
 import { LIE, SEEDS, STRAND, drawLock, layLock } from './hair-ribbon.js';
 import { underEar } from './ear-form.js';
@@ -18,6 +18,7 @@ import { headMesh } from './head-mesh.js';
 import { headNear } from './head-near.js';
 import { neckFollow } from './neck-follow.js';
 import { jawShare } from './person-head.js';
+import { cutOf, beardOf } from './hair-choice.js';
 
 const LOOSE = 120, // hairs that lie as they will, over a head of hair
   FREE = 45, // the length (millimetres) up to which such a hair stands off as it likes
@@ -37,8 +38,6 @@ const LOOSE = 120, // hairs that lie as they will, over a head of hair
   GLINT = 0.35, // how much lighter than the rest the few strands are that have bleached or catch the light
   THINS = 2.2, // how much sooner than its thickness the number of hairs is whole, inside the edge of clipped hair and of a beard
   STUBBLED = 0.14, // how thick clipped hair must stand to be seen at all: below that its few hairs are loose dashes on the brow
-  TOP = [0, 90, 0], // the place whose hair tells how long a head's is,
-  SHORT_TO = [45, 90], //   and between which lengths there it passes from short to long (millimetres)
   LOCKED = 0.3; // how thick hair stands where it first gathers into locks: outside of that it is single short hairs (growEdge)
 
 const EDGE = { hairs: 64, thick: [0.02, 0.85], long: [16, 40], wide: [0.05, 0.1] }; // to a square centimetre; where along the hairline; millimetres
@@ -359,61 +358,6 @@ function growBeard(grown, head, look, kind) {
   }
 }
 
-// How much higher one's own hairline runs than the common one at a bearing from the front (degrees): its peak in the middle and its corners
-// over the temples higher or lower, the whole a little askew, and nowhere a drawn line.
-function ownLine({ peak = 0, temples = 0, lean = 0, phase = 0 }, at) {
-  const front = sstep(66, 46, Math.abs(at));
-  return (
-    front *
-    (peak * Math.exp(-((at / 13) ** 2)) +
-      temples * Math.exp(-(((Math.abs(at) - 33) / 12) ** 2)) +
-      lean * at +
-      2 * Math.sin(at * 0.17 + phase) +
-      1.3 * Math.sin(at * 0.41 + 2.3 * phase))
-  );
-}
-
-/**
- * The cut a person wears, with their own hairline: `recede` draws it back, most at the temples (1: a man well past his youth), and
- * `hairline` is how it runs besides, for no two run alike, nor the two halves of one.
- *
- * @param {object} look The person's look.
- * @returns {object | null} The cut; null for a bald head.
- */
-function cutOf(look) {
-  const cut = CUTS[look.cut] ?? (typeof look.cut === 'object' ? look.cut : null),
-    back = look.recede ?? 0,
-    own = look.hairline;
-  if (!cut || !(back || own)) return cut;
-  const line = cut.line;
-  return {
-    ...cut,
-    line: at =>
-      (line?.(at) ?? 0) +
-      back * (11 + 10 * Math.exp(-(((Math.abs(at) - 32) / 13) ** 2))) * sstep(62, 48, Math.abs(at)) +
-      (own ? ownLine(own, at) : 0),
-  };
-}
-
-/**
- * The beard a person wears.
- * @param {HairLook} look
- * @returns {object | null} Its row; none for one without a beard.
- */
-const beardOf = ({ beard: kind }) => BEARDS[kind] ?? (typeof kind === 'object' ? kind : null);
-
-/**
- * How short the hair is that a head shows from farther off, by which its locks are drawn there (rendering/materials/living-surface.js).
- * @param {HairLook} look
- * @returns {number} 1 for cropped and short hair, or a short beard alone, down to 0 for hair that falls.
- */
-function shortnessOf(look) {
-  const cut = cutOf(look),
-    kind = beardOf(look),
-    long = cut ? cut.long(...TOP) * (look.length ?? 1) : (kind?.long ?? 0) * (look.beardLength ?? 1);
-  return sstep(SHORT_TO[1], SHORT_TO[0], long);
-}
-
 /**
  * @typedef {object} HairLook
  * @property {string|object} [cut] - A name of hair-cuts.js's CUTS, or a row like theirs; none for a bald or a covered head.
@@ -517,4 +461,4 @@ function rootsOf(look) {
     Math.max(shaven && shaven * beard(x, y, z, {}), cut ? shaded(scalp(x, y, z, cut)) : 0, kind ? beard(x, y, z, kind.parts) * 0.75 : 0);
 }
 
-export { beardOf, cutOf, fromAfar, growLocks, growPersonHair, rootsOf, shortnessOf };
+export { fromAfar, growLocks, growPersonHair, rootsOf };

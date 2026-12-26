@@ -93,7 +93,7 @@ function capNormals(position, normal, index, first) {
  * @example
  * ```js
  * import { incisedColumnArrays } from 'roamwright/geometry/towns/incised-column.js';
- * import { geometryOf } from 'roamwright/geometry/builder/builder.js';
+ * import { geometryOf } from 'roamwright/geometry/meshes/geometry-view.js';
  * const post = geometryOf(incisedColumnArrays({ height: 3.4, grooves: 3, seed: 7 }));
  * ```
  */

@@ -22,13 +22,14 @@ export { IDLE, habitAt, idleLife, idleSway, standsIdle, weightAt } from './crowd
 export { joinTalks, shareTalk, speakerAt } from './crowd-talk.js';
 export { createPropContact } from './prop-contact.js';
 export { CRADLED, EARED, heldAt, sidesOf, cradlePose, gripMiddle, shutPose } from './hand-grasp.js';
-export { handOf, jointsOf, bendingHands, HAND_JOINTS, flatPose, pointPose, slackPose, spreadPose, tapPose } from './figure-fingers.js';
+export { handOf, jointsOf, bendingHands, flatPose, pointPose, slackPose, spreadPose, tapPose } from './figure-fingers.js';
 export { gripOf, handFor, reachTo } from './arm-to-place.js';
 export { outerHand, wayOnto } from './hands-meet.js';
 export { COUPLINGS, comeToHold } from './figure-couplings.js';
 export { EYES_AT, GAZE_LIMITS, addressedOf } from './figure-gaze.js';
 export { ARRIVES, FIGHTS, HASTE, POSTURES, UP } from './figure-ground-change.js';
-export { OFF_THE_GROUND, follow } from './ground-change.js';
+export { OFF_THE_GROUND } from './ground-change.js';
+export { follow } from './ground-paths.js';
 export { AT, GROUND_WAYS } from './ground-ways.js';
 export { TRANSFER_AT } from './contact-transition.js';
 export { byTheStirrup, placeGettingDown, placeGettingUp, walkUp } from './figure-mount-up.js';

@@ -1,11 +1,19 @@
 /**
- * Published build freshness watcher: extracts the content-hashed build id from the running script
- * URL, registers the service worker once settled, polls `version.json`, and renews open tabs
+ * Published build freshness watcher: reads the build's id from the page, registers the service worker once settled, polls `version.json`, and renews open tabs
  * without interrupting active exploration (renews immediately on the title screen, or on return
  * from a long background stay; notifies once otherwise). An open page of an old build whose parts have left the site is
  * offered the renewal at once. Worker-safe: host enters via parameters.
  * @module
  */
+
+/**
+ * The build a published page is of, as the site builder wrote it into the page (scripts/site.mjs); null of a local build. A script cannot
+ * tell by its own address: its file may belong to many builds.
+ *
+ * @param {object} [host=globalThis]
+ * @returns {string | null}
+ */
+export const publishedBuild = (host = globalThis) => host.worldBuild ?? null;
 
 /**
  * Extracts a hexadecimal build id from a versioned script URL (`.../app-<hash>/...`).
@@ -26,11 +34,11 @@ export function extractBuildId(scriptUrl, pattern = /\/app-([0-9a-f]+)\//) {
 const BUILD_IN_ADDRESS = 'b'; // the build a title reloaded for, left in its address: the renewal note when storage is denied
 
 /**
- * Starts polling for newer published builds and registering the site's service worker when running
- * from a content-hashed build folder. Does nothing on local builds (`extractBuildId` returns null).
+ * Starts polling for newer published builds and registering the site's service worker on a published page. Does nothing on a local build
+ * (neither `publishedBuild` nor `extractBuildId` knows one).
  *
  * @param {object} options
- * @param {string} options.scriptUrl Running script URL (`import.meta.url`).
+ * @param {string} [options.scriptUrl=''] Running script URL (`import.meta.url`), for a site that keeps each build in a folder of its own.
  * @param {string} options.versionUrl URL of `version.json`.
  * @param {string} [options.serviceWorkerUrl] URL of `sw.js` to register after `workerAfterMs`.
  * @param {string} [options.storageKey='roamwright:renewed'] Session storage key guarding against repeat renewal. Where storage is
@@ -51,7 +59,7 @@ const BUILD_IN_ADDRESS = 'b'; // the build a title reloaded for, left in its add
  *   `partGone` is to be called when a part of the page could not be fetched.
  */
 export function watchBuildFreshness({
-  scriptUrl,
+  scriptUrl = '',
   versionUrl,
   serviceWorkerUrl,
   storageKey = 'roamwright:renewed',
@@ -67,7 +75,7 @@ export function watchBuildFreshness({
   toldSeconds = 7,
   host = globalThis,
 }) {
-  const build = extractBuildId(scriptUrl);
+  const build = publishedBuild(host) ?? extractBuildId(scriptUrl);
   const doc = host.document;
   const loc = host.location;
   let storage = null;

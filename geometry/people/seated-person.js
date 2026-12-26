@@ -45,7 +45,8 @@ import {
 } from '../bodies/figure-bones.js';
 import { todaysBodies, todaysCrowd } from './crowd-today.js';
 import { CROWD_BONES, CROWD_CHEST, CROWD_DYE, CROWD_PANTS, crowdArrays } from './crowd-weld.js';
-import { TODAY_LOOKS, TODAY_TONES } from './looks-today.js';
+import { TODAY_LOOKS } from './looks-today.js';
+import { TODAY_TONES } from './peoples-today.js';
 
 /** How one sits: radians the hips and then the back lean backwards, metres the feet are ahead of the hips and how far below them. */
 export const SEATED = Object.freeze({ lean: 0.34, back: -0.1, feet: Object.freeze([0.74, -0.3]), size: 0.95 });

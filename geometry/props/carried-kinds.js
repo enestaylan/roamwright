@@ -31,8 +31,8 @@ const HELD = { wide: null, high: null }; // a part as large as what it stands on
 
 /** @type {Object<string, { title: string, usual?: object, recipe: object }>} The kinds by the names a row calls them (`thing`), from a waterskin to a deck of cards; `THINGS` holds them. */
 export const CARRIED = {
-  waterskin: {
-    title: 'Waterskin',
+  heldWaterskin: {
+    title: 'Waterskin held up',
     usual: { wide: 0.19, high: 0.27, color: 0x6a4a2e },
     // sewn of one hide, flat as it hangs, its neck of horn
     recipe: {

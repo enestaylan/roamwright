@@ -31,7 +31,14 @@ const FRIENDS = 5, // a band's newcomer stands by one of the last so many that j
   SEEDS = 40, // places a band looks at before the ground is taken to be full
   FULL = 30; // bands in a row that found none
 
-const drawn = ([least, most], share) => least + (most - least) * share;
+/**
+ * A number between two, drawn.
+ *
+ * @param {number[]} range The least and the most.
+ * @param {number} share The draw, 0 to 1.
+ * @returns {number}
+ */
+export const drawn = ([least, most], share) => least + (most - least) * share;
 
 /**
  * How a body lies on the ground, for `spineGap`.

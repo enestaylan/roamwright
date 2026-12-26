@@ -4,7 +4,7 @@
  */
 
 import * as THREE from 'three';
-import { releaseArray } from '../../geometry/builder/builder.js';
+import { releaseArray } from '../../geometry/meshes/geometry-view.js';
 
 /**
  * The vertex stage of bedded rock laid over a land in tiles (`createStrataTiles`): it moves each vertex between levels of

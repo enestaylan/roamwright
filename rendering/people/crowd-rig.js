@@ -32,8 +32,8 @@ import {
 } from '../../geometry/bodies/figure-bones.js';
 import { armOut } from '../../motion/bodies/arm-follow.js';
 import { PERSON_SKELETON, bindBody } from '../../geometry/bodies/skeleton.js';
-import { CROWD_POSE_WIDTH } from '../../geometry/people/crowd-own.js';
-import { CROWD_BONES, CROWD_BONE_OF, CROWD_CHEST, CROWD_DYE, CROWD_MORE, CROWD_PANTS } from '../../geometry/people/crowd-weld.js';
+
+import { CROWD_BONES, CROWD_BONE_OF, CROWD_CHEST, CROWD_MORE } from '../../geometry/people/crowd-weld.js';
 
 /** Number of sampled frames per baked faraway gait clip. */
 export const CROWD_FAR_FRAMES = 40;
@@ -52,9 +52,6 @@ export const CROWD_FAR_CYCLE = 3;
 
 /** Frames allotted to each still focus in the final baked faraway clip. */
 export const CROWD_FAR_STILL = Math.floor(CROWD_FAR_FRAMES / CROWD_FAR_STILLS.length);
-
-export { arraysOf, crowdFigure, crowdGeometry } from '../../geometry/people/crowd-geometry.js';
-export { CROWD_BONES, CROWD_CHEST, CROWD_DYE, CROWD_PANTS, CROWD_POSE_WIDTH };
 
 /**
  * Extracts the 17-bone crowd rig from an assembled figure skeleton, reparenting upper-body bones

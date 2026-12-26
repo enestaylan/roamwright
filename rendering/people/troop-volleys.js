@@ -6,7 +6,7 @@
  */
 
 import * as THREE from 'three';
-import { geometryView } from '../../geometry/builder/builder.js';
+import { geometryView } from '../../geometry/meshes/geometry-view.js';
 import { TRS } from '../../geometry/builder/primitives.js';
 import { TROOP_VOLLEY_DEFAULTS, createVolleyState } from '../../motion/troops/troop-volleys.js';
 

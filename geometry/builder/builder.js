@@ -16,8 +16,8 @@
 import * as THREE from 'three';
 import { stillMesh } from '../meshes/still-mesh.js';
 import { box, TRS } from './primitives.js';
-import { flatNormals, flattenInPlace, padParts, padded } from '../meshes/part-ops.js';
-import { geometryOf, geometryView, releaseArray, sphereOf, viewSource } from '../meshes/geometry-view.js';
+import { flattenInPlace, padded } from '../meshes/part-ops.js';
+import { geometryOf } from '../meshes/geometry-view.js';
 import { meshWithStones } from '../stones/loose-stones.js';
 import { MASS_KIND, noteLooseStones, noteStones, stoneFamily, stoneIndexAt } from '../stones/stone-family.js';
 
@@ -684,4 +684,4 @@ class GeometryBuilder {
 
 /** GB, short for geometry builder: {@link GeometryBuilder} by the name most of the package's own modules still call it. */
 const GB = GeometryBuilder;
-export { GeometryBuilder, GB, flatNormals, geometryOf, geometryView, meshOf, padParts, releaseArray, sphereOf, stillMesh, viewSource };
+export { GeometryBuilder, GB, meshOf };

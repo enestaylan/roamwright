@@ -9,7 +9,7 @@ import {
   SCENE_HORSE_IDLE,
 } from '../motion/animals/horse-action.js';
 import { createMountActions } from '../motion/people/mount-actions.js';
-import { BONE } from '../motion/animals/quadruped.js';
+import { BONE } from '../motion/animals/quadruped-rig.js';
 
 const horse = () => {
   const bones = [];

@@ -27,6 +27,7 @@
  * @module
  */
 import { sstep } from '../../math/numbers/scalar.js';
+import { DIAGONAL, layScree } from './flank-scree.js';
 
 /** The figures of {@link carveFlanks}: lengths in metres, slopes in metres to a metre. */
 export const CARVED_FLANKS = Object.freeze({
@@ -88,7 +89,6 @@ export const CARVED_FLANKS = Object.freeze({
   beds: Object.freeze({ thick: 46, great: 96, hold: 0.8, dip: Object.freeze([0.13, -0.09]), warp: 40 }),
 });
 
-const DIAGONAL = Math.SQRT2;
 const HEADINGS = [
   [1, 0],
   [1, 1],
@@ -222,7 +222,7 @@ export function carveFlanks(heights, width, mask, { spacing, origin = [0, 0], no
   layBeds(heights, width, points, share, shape.beds, rock);
   takeNeedles(heights, width, points, share, spacing);
   if (shape.drains > 0) fillPits(heights, width, points, before, shape.drains, spacing);
-  layScree(heights, width, points, share, low, mask, shape.scree, rock);
+  layScree({ heights, width, points, share, low, mask }, shape.scree, rock);
   return share;
 }
 
@@ -360,44 +360,6 @@ function fillPits(heights, width, points, before, rise, spacing) {
     levels[level] = undefined;
   }
   for (const k of points) heights[k] = Math.max(heights[k], Math.min(before[k], floor[k]));
-}
-
-// Heaps the fallen rock against the faces: from as far up each as it reaches, at the slope loose rock lies at, down to the ground,
-// and there on in low fans, so that the foot of a mountain runs out into the plain. More of it lies under a gully's mouth than under a
-// buttress, since the gully is the lower and the heap goes on up into it.
-function layScree(heights, width, points, share, low, mask, { reach, most, lies, fans }, { spacing, origin, noise }) {
-  const [part, highest, gentle] = fans,
-    heap = new Float32Array(heights.length).fill(-Infinity),
-    fan = heap.slice();
-  for (const k of points) {
-    const x = origin[0] + (k % width) * spacing,
-      z = origin[1] + Math.floor(k / width) * spacing,
-      up = Math.min(most, reach * (heights[k] - low[k])) * share[k];
-    heap[k] = low[k] + up * (0.08 + 1.1 * sstep(0.3, 0.8, noise(x / 130, z / 130, 21)));
-    fan[k] = low[k] + Math.min(highest, part * up) * (0.1 + 0.9 * sstep(0.35, 0.7, noise(x / 240, z / 240, 22)));
-  }
-  layHeap(heap, width, low, most, lies * spacing);
-  layHeap(fan, width, low, highest, gentle * spacing);
-  for (let k = 0; k < heights.length; k++) {
-    const over = Math.max(heap[k], fan[k]) - heights[k];
-    if (over > 0 && mask[k] > 0) heights[k] += over * Math.min(1, mask[k]);
-  }
-}
-// Spreads a heap to all it reaches: down by `across` metres from one point to the next, and never over `most` metres above the ground.
-function layHeap(heap, width, low, most, across) {
-  const corner = across * DIAGONAL,
-    lay = (k, near, fall) => {
-      const height = Math.min(heap[near] - fall, low[k] + most);
-      if (height > heap[k]) heap[k] = height;
-    };
-  for (let j = 1; j < width - 1; j++)
-    for (let k = j * width + 1; k < (j + 1) * width - 1; k++) {
-      (lay(k, k - 1, across), lay(k, k - width, across), lay(k, k - width - 1, corner), lay(k, k - width + 1, corner));
-    }
-  for (let j = width - 2; j > 0; j--)
-    for (let k = (j + 1) * width - 2; k > j * width; k--) {
-      (lay(k, k + 1, across), lay(k, k + width, across), lay(k, k + width + 1, corner), lay(k, k + width - 1, corner));
-    }
 }
 
 // How far each vertex lies on a mountain's flank: by the mean slope of the ground about it, so that a ledge or a crest counts with

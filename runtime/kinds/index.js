@@ -2,4 +2,4 @@
 
 export { checkOptions, partOf, tellUnknown } from './check-options.js';
 export { checkRows, checkWholeRows } from './check-rows.js';
-export { allowedEdits, editDistance, nearestWord } from './nearest-word.js';
+export { allowedEdits, editDistance, knownWords, nearestWord } from './nearest-word.js';

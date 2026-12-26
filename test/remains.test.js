@@ -7,17 +7,15 @@ import {
   BONE_TONES,
   FALLEN_FIELD,
   RIB_RACK,
-  ashBoneMound,
   beastSkull,
-  charredBoneScatter,
   createRemains,
-  emberBoneHeap,
   femur,
   longBone,
   ribRack,
   skull,
   strewFallen,
 } from '../geometry/props/remains.js';
+import { ashBoneMound, charredBoneScatter, emberBoneHeap } from '../geometry/props/bone-heaps.js';
 import { remainsMeshes } from '../rendering/props/remains.js';
 import { mulberry32 } from '../math/numbers/random.js';
 

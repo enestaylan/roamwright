@@ -298,7 +298,7 @@ export const limbBones = definePart(
 );
 
 /**
- * A spine with a row of barbs that lean back from its point: a fish's, a ray's sting, a great thorn. Its root is at the joint and its point
+ * A spine with a row of barbs that lean back from its point: a fish's, a ray's sting, a great thorn, a beast's ridged tail curled on the ground. Its root is at the joint and its point
  * to +x. Joints: `root`, `tip`.
  */
 export const barbedSpine = definePart(
@@ -310,35 +310,39 @@ export const barbedSpine = definePart(
     rows: [1, 1, 2], // one along its back, or one to either side
     barb: [0.13, 0.01, 1], // how long each is, a share of its length
     bows: [0.05, -1, 1], // how far its middle stands up out of the straight line, a share of its length
+    curls: [0, -12, 12, 'radians'], // how far round it has curled on the ground by its point, as a beast's tail does; under nought the other way
     bones: [BONE],
   },
   (into, own) => {
-    const { long, barbs, rows, barb, bows, detail, seed } = own,
+    const { long, barbs, rows, barb, bows, curls, detail, seed } = own,
       thick = own.thick ?? long / 20,
       chance = mulberry32(seed),
       color = C(own.bones),
-      at = share => [long * share, bows * long * 4 * share * (1 - share), 0];
+      // the ways along it, up and to its side, in each place
+      ahead = share => [Math.cos(curls * share), Math.sin(curls * share)],
+      at = share => {
+        const [along, aside] = curls ? [Math.sin(curls * share) / curls, (1 - Math.cos(curls * share)) / curls] : [share, 0];
+        return [long * along, bows * long * 4 * share * (1 - share), long * aside];
+      };
     within(into, 'stone', own, builder => {
-      const steps = detail ? 2 : 6;
+      const steps = Math.max(detail ? 2 : 6, Math.ceil(Math.abs(curls) * (detail ? 3 : 5)));
       limb(builder, Array.from({ length: steps + 1 }, (_, i) => at(i / steps)), { thick, tip: 0.1, sides: detail ? 4 : 6, chance }, color); // prettier-ignore
       for (let row = 0; row < rows; row++)
         for (let i = 0; i < barbs; i++) {
           const share = 0.16 + (0.72 * (i + 0.3 * chance())) / barbs,
-            [x, y] = at(share),
+            [x, y, z] = at(share),
+            [cos, sin] = ahead(share),
             reach = barb * long * (1.1 - 0.5 * share),
-            way = rows === 1 ? [0, 0.62] : [row ? -0.62 : 0.62, 0];
+            [over, out] = rows === 1 ? [0.62, 0] : [0, row ? -0.62 : 0.62],
+            spot = (back, high) => [x - back * cos - out * high * sin, y + over * high, z - back * sin + out * high * cos];
           limb(
             builder,
-            [
-              [x, y, 0],
-              [x - reach * 0.36, y + way[1] * reach * 0.55, way[0] * reach * 0.55],
-              [x - reach * 0.86, y + way[1] * reach, way[0] * reach],
-            ],
+            [spot(0, 0), spot(reach * 0.36, reach * 0.55), spot(reach * 0.86, reach)],
             { thick: thick * 0.6, tip: 0.08, sides: detail ? 3 : 4, chance },
             color,
           );
         }
     });
-    return { root: standAt(own, [0, 0, 0]), tip: standAt(own, [long, 0, 0]) };
+    return { root: standAt(own, [0, 0, 0]), tip: standAt(own, at(1), undefined, undefined, { turn: -curls }) };
   },
 );

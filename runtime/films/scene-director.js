@@ -56,7 +56,7 @@ const WORDS = {
  *   looked at), `takeOver()` (the view is theirs again).
  * @param {object} options.screen `clear()` (panels and cards make way), `progress(step, steps, text)`, `done()`, `open(ev)` and
  *   `close()` (the scene's own frame: its title, bars and captions), `caption(text, stillShowing)` (null for none), `cardOut()`,
- *   `say(text, seconds)`.
+ *   `say(text, seconds)`; and `crossing(ev, text)`, if it is given, before the first step of a scene whose space does not stand yet.
  * @param {(playback: object, ev: object, dt: number) => void} options.shoot Moves the scene's camera.
  * @param {{ autoUpdate: boolean }} options.shadows The sun's shadow.
  * @param {() => Promise<any>} options.nextFrame Resolves after a frame is drawn.
@@ -122,6 +122,7 @@ export function createSceneDirector({
     // the visitor sees how far the scene has come from its first moment, through the fade and behind the dark, never a blank
     // screen (a land's own steps show meanwhile)
     preparedSteps = PREP_STEPS;
+    if (!places.isBuilt(scene.space)) screen.crossing?.(scene, told.place);
     screen.progress(1, PREP_STEPS, told.place);
     passage
       .fadeTo(1)

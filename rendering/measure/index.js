@@ -2,6 +2,7 @@
 
 export { createPerfBox } from './perf-box.js';
 export { PERF_BOX_DEFAULTS, attachPerfBoxWorker, createPerfBoxRenderer } from './perf-box-worker.js';
+export { createFrameBench } from './frame-bench.js';
 export { createFrameBurst } from './frame-burst.js';
 export { emptyTotals, formatFrameAverage, frameAverage, totalsSince } from './frame-totals.js';
 export { createFrameStalls, hidePageRound, measureFrameStalls, measureVisibleStalls } from './frame-stalls.js';

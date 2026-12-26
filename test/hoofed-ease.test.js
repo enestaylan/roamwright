@@ -4,7 +4,7 @@ import { horsePose } from '../motion/animals/animal-bearing.js';
 import { caninePose } from '../motion/animals/animal-canine-bearing.js';
 import { canineHabit } from '../motion/animals/canine-habits.js';
 import { hoofedEase, windedBy } from '../motion/animals/hoofed-ease.js';
-import { BONE } from '../motion/animals/quadruped.js';
+import { BONE } from '../motion/animals/quadruped-rig.js';
 import { visitSkinnedVertices } from '../motion/bodies/skin-vertices.js';
 import { buildCanineAtOnce } from '../rendering/animals/animal-canine-figure.js';
 import { rigHorseAtOnce } from '../rendering/animals/animal-horse-figure.js';

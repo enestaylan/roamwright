@@ -18,8 +18,6 @@ import { updateInstanceMirrorBox } from '../mirrors/planar-water-fit.js';
 import { herdRunStills } from './herd-run-stills.js';
 import { sendPlacedInstances } from '../mirrors/mirror-bounds.js';
 
-export { bindRunLook } from './herd-run-poses.js';
-
 const MOVING = 0.15, // metres a second above which a beast is drawn from its paces
   NO_CUE = -1,
   FIRST_ROOM = 32, // instances a batch has room for before it first grows

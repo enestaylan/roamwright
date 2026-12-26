@@ -6,7 +6,7 @@
  */
 import * as THREE from 'three';
 import { BEAMS_MOST, BEAM_NUMBERS } from './beam-numbers.js';
-import { BONE } from '../animals/quadruped.js';
+import { BONE } from '../animals/quadruped-rig.js';
 
 const NEAR = 2.6, // metres from the middle of a falling body within which another body can touch it
   // of a horse, in lengths of its legs: how far under the line of its back its barrel's middle is, half as long as the barrel, as thick

@@ -5,7 +5,7 @@
  */
 
 import { insetPolygon, insidePolygon, polygonArea, polygonCentre } from '../../math/plane/polygon.js';
-import { ROOM, SIDE, wallFrame } from '../builder/city-surface.js';
+import { ROOM, SIDE, wallFrame, wearPart } from '../builder/city-surface.js';
 import { buildChimney, buildDormer, buildRoofThing } from './city-roof-things.js';
 import { LEVEL } from './city-window.js';
 
@@ -24,8 +24,6 @@ const ROOF_VIEW = { gap: 30, rise: 0 };
  * @property {number} top The height of its walls over the foot.
  * @property {boolean} highest Whether it is the topmost part, where the plant stands.
  */
-
-const use = ({ walls, dress }, part, wear = dress.wear) => walls.use(dress[part].surface, dress[part].colour, wear, dress.seed);
 
 // Faces that fill an outline that bulges outward everywhere, at one height.
 function fillOutline(walls, outline, height, frame) {
@@ -84,13 +82,13 @@ function flatRoof(work, { outline, roles, y, top, highest }) {
   const { walls, glass, style, dress, chance, level } = work,
     sides = sidesOf(outline, y),
     floor = top - PARAPET[style.top];
-  use(work, 'roof');
+  wearPart(work, 'roof');
   fillOutline(walls, outline, floor, sides[0].frame);
   sides.forEach(({ frame, length }) => {
     walls.place(frame, ROOF_VIEW);
-    use(work, 'wall');
+    wearPart(work, 'wall');
     walls.slab([0, length], [floor, top], [-PARAPET_THICK, 0], SIDE.back);
-    use(work, 'trim');
+    wearPart(work, 'trim');
     walls.slab([0, length], [top - 0.03, top + 0.05], [-PARAPET_THICK - 0.04, 0.04], level === LEVEL.far ? SIDE.top : SIDE.all);
   });
   if (!highest) return;
@@ -139,15 +137,15 @@ function mansardRoof(work, { outline, roles, y, top }) {
     const next = (i + 1) % outline.length,
       party = roles[i] === 'party';
     walls.place(frame, ROOF_VIEW);
-    if (party) use(work, 'wall');
-    else use(work, 'slate');
+    if (party) wearPart(work, 'wall');
+    else wearPart(work, 'slate');
     walls.face([
       wall(frame, outline[i], foot),
       wall(frame, outline[next], foot),
       wall(frame, upper[i], high),
       wall(frame, upper[next], high),
     ]);
-    use(work, party ? 'wall' : 'roof');
+    wearPart(work, party ? 'wall' : 'roof');
     walls.face([
       wall(frame, upper[i], high),
       wall(frame, upper[next], high),
@@ -158,7 +156,7 @@ function mansardRoof(work, { outline, roles, y, top }) {
       if (i % 2) buildChimney(work, [length * 0.45, high - 0.3, -0.36], 1.9, 2 + (dress.seed % 3));
       return;
     }
-    use(work, 'trim');
+    wearPart(work, 'trim');
     if (level !== LEVEL.far) {
       // the strip on the edge between the steep slope and the flat one, no longer than that edge
       const edge = [wall(frame, upper[i], high)[0] - 0.1, wall(frame, upper[next], high)[0] + 0.1];
@@ -172,7 +170,7 @@ function mansardRoof(work, { outline, roles, y, top }) {
       buildDormer(work, middle, foot, { kind: ROOM.home, seed: (dress.seed + k * 37 + i * 11) & 255, colour: [0.6, 0.57, 0.5] });
     }
   });
-  use(work, 'roof');
+  wearPart(work, 'roof');
   fillOutline(walls, lifted, high + 0.55, sides[0].frame);
 }
 
@@ -194,13 +192,13 @@ function gableRoof(work, plan) {
     { frame, length } = wallFrame(frontLeft, frontRight, y),
     at = ([x, z], v) => [(x - frame.x) * frame.ax + (z - frame.z) * frame.az, v, (x - frame.x) * frame.nx + (z - frame.z) * frame.nz];
   walls.place(frame, ROOF_VIEW);
-  use(work, 'slate');
+  wearPart(work, 'slate');
   walls.face([at(frontLeft, foot), at(frontRight, foot), at(ridgeLeft, ridge), at(ridgeRight, ridge)]);
   walls.face([at(backRight, foot), at(backLeft, foot), at(ridgeRight, ridge), at(ridgeLeft, ridge)]);
-  use(work, 'wall');
+  wearPart(work, 'wall');
   walls.face([at(frontRight, foot), at(backRight, foot), at(ridgeRight, ridge), at(ridgeRight, ridge)]);
   walls.face([at(backLeft, foot), at(frontLeft, foot), at(ridgeLeft, ridge), at(ridgeLeft, ridge)]);
-  use(work, 'trim');
+  wearPart(work, 'trim');
   const rise = ridge - foot;
   if (level !== LEVEL.far) {
     // the party walls stand a hand over the slates, and tiles ride the ridge

@@ -38,7 +38,8 @@ export {
   takePose,
   easeRateOf,
 } from './figure-pose-table.js';
-export { acrossOf, mirrorTurn, isMirrored, turnInWorld, isRightHanded } from './body-side.js';
+export { acrossOf, mirrorTurn, isMirrored, turnInWorld } from './body-side.js';
+export { isRightHanded } from '../../geometry/people/handedness.js';
 export { forgetPlacement } from './world-matrices.js';
 export { createArmReach } from './arm-reach.js';
 export { angleTo, anklePoints, footLine, goRound, leanTo, shank, shinLine, sideOf } from './limb-lines.js';

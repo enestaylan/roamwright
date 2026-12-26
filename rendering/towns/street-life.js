@@ -5,7 +5,7 @@
  */
 
 import * as THREE from 'three';
-import { TODAY_TONES, wardrobeOf } from '../../geometry/people/looks-today.js';
+import { TODAY_TONES, wardrobeOf } from '../../geometry/people/peoples-today.js';
 import { createDogsOnLeads } from '../../motion/towns/dogs-on-leads.js';
 import { createStreetRiders } from '../../motion/towns/street-riders.js';
 import { createStreetWalkers } from '../../motion/towns/street-walkers.js';
@@ -43,7 +43,7 @@ function drawnBy(shares, hash) {
  * @param {number} o.count How many walk.
  * @param {number} [o.seed=0] The same seed gives the same people.
  * @param {'american'|'turkish'} [o.city] In which big city they live, in which `season`, in what `quarter` of it, and of what `ages` they are: who
- *   they are and what they wear (`wardrobeOf`, geometry/people/looks-today.js).
+ *   they are and what they wear (`wardrobeOf`, geometry/people/peoples-today.js).
  * @param {'warm'|'cool'|'cold'|'wet'} [o.season]
  * @param {'office'|'shops'|'homes'} [o.quarter]
  * @param {Partial<Record<'children'|'young'|'grown'|'old', number>>} [o.ages]
