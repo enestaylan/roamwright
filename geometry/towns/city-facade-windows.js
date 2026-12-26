@@ -190,7 +190,9 @@ function buildLoggia(work, wall, plan, storey, bay) {
 /**
  * A front of windows in a wall, with the balconies, bays and loggias its style has.
  *
- * @param {object} work The house that is built. @param {import('./city-facade.js').HouseWall} wall The front. @param {object} plan How it is divided (`divideFront`).
+ * @param {object} work The house that is built. @param {import('./city-facade.js').HouseWall} wall The front.
+ * @param {object} plan How it is divided (`divideFront`).
+ * @param {number[]} plan.floors The height of each floor and of the top, metres.
  */
 export function windowsInWall(work, wall, plan) {
   const { walls, style, dress, level, chance } = work,

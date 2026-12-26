@@ -49,6 +49,7 @@ export const thorn = ({ shape, spec }, at, way, length, girth = 0.0011) =>
  * One thick leaf from the heart: a gutter above, a keel below, narrowing to its spine.
  *
  * @param {object} plant The plant that is grown.
+ * @param {object} plant.kept How finely it is drawn: its steps along a leaf, its sides round a stem, and whether thorns are.
  * @param {object} leaf
  * @param {number} leaf.heading Which way it goes, radians about the plant. @param {number} leaf.tilt How far it is raised.
  * @param {number} leaf.long Metres. @param {number} leaf.wide Metres. @param {number} leaf.thick Metres.
@@ -133,6 +134,7 @@ export function sword(plant, { heading, tilt, long, wide, thick, colour, age, dr
  * The flower mast from a rosette's heart: a spike of hanging tubes, or level heads on branches.
  *
  * @param {object} plant The plant that is grown; its kind's row says how high the mast is and what it bears.
+ * @param {object} plant.kept How finely it is drawn: its steps along a leaf, its sides round a stem, and whether thorns are.
  * @returns {void}
  */
 export function mast(plant) {
@@ -203,6 +205,7 @@ export function mast(plant) {
  * rib has its crest and its furrow, the furrow in the shade; far off it is a plain rounded post.
  *
  * @param {object} plant The plant that is grown.
+ * @param {object} plant.kept How finely it is drawn: its steps along a leaf, its sides round a stem, and whether thorns are.
  * @param {object} body
  * @param {number[][]} body.path Its middle line, metres. @param {number[]} body.radii Metres at each point of it.
  * @param {number[]} body.colour Linear. @param {number[][] | null} [body.colours=null] One for each point in its place.

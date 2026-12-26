@@ -35,7 +35,7 @@ function mouthOf({ long, slope = 0 }, hip) {
  * The state one beast is moved from. Bind it to its bones as they stand at rest.
  *
  * @param {{ bones: Object<string, object> }} figure Its bones by name.
- * @param {import('../../geometry/animals/limbed-landmarks.js').LimbedBuild} build The beast as numbers.
+ * @param {import('../../geometry/animals/limbed-landmarks.js').LimbedBuild} build The beast as numbers: `hip`, the height of its hips in metres, and its lengths in shares of that.
  * @param {LimbedManner} manner How it moves.
  * @param {Object<string, { open: number[], closed: number[] }>} [folds] Its wings' turns, spread and shut (rendering/animals/wing-fold.js), if it has wings.
  * @returns {object} The state, which `limbedPose` moves on each frame: what it does now as shares from 0 to 1, its `gait`, and its `limbs`.
