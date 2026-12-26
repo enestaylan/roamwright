@@ -37,7 +37,8 @@ import { leanFor, reachTo, stoopFor } from '../walking/body-reach.js';
 import { createBodyWalk, walkManner, walkNow } from '../walking/body-walk.js';
 import { idleLife, idleSway } from './crowd-idle.js';
 import { crowdStride } from '../walking/crowd-stride.js';
-import { FIGURE_ACTS, defineAct } from './figure-acts.js';
+import { defineAct } from './define-act.js';
+import { FIGURE_ACTS } from './figure-acts.js';
 import { GRAVITY } from '../physics/free-fall.js';
 import { GAIT_STYLES, createGait, ladenGait } from '../walking/gait-styles.js';
 
@@ -94,7 +95,7 @@ function moodOf(mood) {
 /**
  * The engine's movements by name, and what a row of the family `movement` may hold: `speed`, what it goes at, metres a second for a person;
  * `seconds`, how long one takes that is done once, or how to work that out; `begins(go, now, body)`, which sets how the legs go (`walkNow`); and
- * `pose(body, now)`, which turns the bones over that. Or `act` alone: the arguments of `defineAct` (figure-acts.js), a table of moments.
+ * `pose(body, now)`, which turns the bones over that. Or `act` alone: the arguments of `defineAct` (define-act.js), a table of moments.
  * @type {Object<string, { title: string, speed?: number, seconds?: number | Function, begins?: Function, pose?: Function }>}
  */
 export const MOVEMENTS = {

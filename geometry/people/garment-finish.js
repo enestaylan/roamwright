@@ -433,4 +433,29 @@ function putOn(body, { at, normal }, build, { kept, corners, moved, rims, follow
   body.tv = 0;
 }
 
-export { CLOAKED, cloakBones, coverOf, finished, gownBones, putOn, thinned, tuck, tucked, uncovered };
+/**
+ * A piece of cloth as `putOn` draws it, for whatever goes round it (worn-bands.js): only its points that are seen, where the skeleton binds them.
+ *
+ * @param {object} made The piece as it hangs: `at`, and `base`, where each point is on the sculpted body.
+ * @param {object} build body-build.js's.
+ * @param {object} finish What `finished` made of it:
+ * @param {ArrayLike<number>} finish.kept the points that are seen,
+ * @param {?ArrayLike<number>} finish.moved how far each is moved, if any is,
+ * @param {number[][]} finish.follows what each follows,
+ * @param {ArrayLike<number>} finish.corners and the triangles between them.
+ * @returns {{ at: ArrayLike<number>, base: ArrayLike<number>, bones: number[][], index: ArrayLike<number> }} `bones`: what each point follows; `index`: its triangles, where a number past the
+ *   points is one of a turned hem's.
+ */
+function drawnCloth({ at, base }, build, { kept, moved, follows, corners }) {
+  const bones = follows.slice(0, kept.length),
+    points = new Float64Array(kept.length * 3),
+    home = new Float64Array(points.length);
+  for (let i = 0; i < points.length; i++) {
+    const from = kept[Math.floor(i / 3)] * 3 + (i % 3);
+    points[i] = at[from] + (moved ? moved[i] : 0);
+    home[i] = base[from];
+  }
+  return { at: build.hung(points, bones), base: home, bones, index: corners };
+}
+
+export { CLOAKED, cloakBones, coverOf, drawnCloth, finished, gownBones, putOn, thinned, tuck, tucked, uncovered };

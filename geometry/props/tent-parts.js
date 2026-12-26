@@ -2,7 +2,14 @@
  * What a tent is made from: canvas over a ridge pole, sagging in catenaries between the poles, with stitched seams, a doorway with its flaps
  * tied back, and guy ropes to pegs.
  *
+ * ```js
+ * import { ridgeCanvas } from 'roamwright/geometry/props/tent-parts.js';
+ *
+ * ridgeCanvas(into, { wide: 1.6, long: 2.4, high: 1.3, eaves: 0.3, door: 1.05, canvas: 0xd8d2c0 }); // low and pale, for one
+ * ```
+ *
  * @level part
+ * @need the canvas of a tent of my own, with its poles, doorway and ropes
  * @module
  */
 import { dim } from '../../math/numbers/color.js';

@@ -41,7 +41,7 @@ import { BLADE_LINES } from 'roamwright/geometry/props/tool-parts.js';
 import { rod } from 'roamwright/geometry/shapes/rod.js';
 import { paint } from 'roamwright/geometry/builder/stuff.js';
 import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
-import { nearGeometry } from 'roamwright/rendering/people/figure-near-skins.js';
+import { createFigureMaker } from 'roamwright/rendering/people/figure-maker.js';
 import { createLabelRange } from 'roamwright/rendering/marks/label-range.js';
 import { createWaypointBeacons } from 'roamwright/rendering/marks/waypoint-beacons.js';
 import { initExample } from './stage.js';
@@ -201,6 +201,7 @@ const sIdx = Math.abs(seed);
 const figMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82 });
 const { buildBody } = createFigureBuilder();
 const { assembleFigure } = createFigureAssembler({ material: figMat, head: headMaterials });
+const { buildFigure } = createFigureMaker({ buildBody, assembleFigure });
 
 // Weapons of this courtyard's own, beside the engine's sword: the engine's staff with a stone of ours on its end, and a sword of glass.
 const wandStone = definePart(
@@ -218,11 +219,7 @@ const glass = { long: 0.86, wide: 0.075, guard: 0.13, steel: 0x86b9a4, line: BLA
 defineKind('tool', 'glassSword', bladeKind('A sword of glass', glass, TOOLS.sword.hold));
 
 function spawnActor(id, look, x, z, yaw) {
-  const mk = level => {
-    const built = buildBody(look, seed + id.length * 17, level);
-    return { ...built, geo: nearGeometry(built, geometryOf) };
-  };
-  const figure = assembleFigure(look, 'human', mk(1), mk(0));
+  const figure = buildFigure(look, seed + id.length * 17);
   figure.lo.visible = false;
   figure.group.traverse(o => {
     if (o.isMesh) o.castShadow = true;
