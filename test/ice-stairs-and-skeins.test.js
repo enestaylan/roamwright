@@ -135,4 +135,11 @@ test('a web of vines hangs between its two ends and down to the ground, and not 
   const box = into.build().boundingBox ?? new THREE.Box3().setFromBufferAttribute(into.build().attributes.position);
   assert.ok(box.min.y > -0.06 && box.min.y < 0.1 && box.max.y > 4 && box.max.y < 4.8);
   assert.ok(box.min.x < -2.8 && box.min.x > -3.4 && box.max.x > 2.8 && box.max.x < 3.4);
+  const off = new GB();
+  vineWeb(off, { at: new THREE.Matrix4().makeTranslation(0, 0, 40) });
+  const { position } = off.parts(false);
+  assert.ok(
+    position.every((value, i) => i % 3 !== 2 || value > 38),
+    'it hangs where it is put',
+  );
 });

@@ -117,7 +117,8 @@ export const vineWeb = definePart(
           points: line(6, t => [x + off(stray * 1.3), lerp(top, low, t), z + off(stray * 1.3)]),
         };
       });
-    bentLimbs(into, { limbs: [...ropes, ...hung], bark: own.bark, vary: own.vary, detail: own.detail, seed: own.seed });
+    const { at, bone, bark, vary, detail, seed } = own;
+    bentLimbs(into, { at, bone, limbs: [...ropes, ...hung], bark, vary, detail, seed });
     return {};
   },
 );
