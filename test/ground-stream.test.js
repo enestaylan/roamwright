@@ -67,3 +67,10 @@ test('a longer way and a slower pace keep it running', () => {
   const scale = new THREE.Vector3().setFromMatrixScale(new THREE.Matrix4().fromArray(mesh.instanceMatrix.array));
   assert.ok(Math.abs(scale.x - 2) < 1e-6);
 });
+
+test('without a material of its own it is drawn in its vertex colours, and thinned where it is told', () => {
+  const plain = stream({ material: undefined }).mesh.material,
+    thin = stream({ material: undefined, opacity: 0.4 }).mesh.material;
+  assert.deepEqual([plain.vertexColors, plain.transparent, plain.depthWrite], [true, false, true]);
+  assert.deepEqual([thin.transparent, thin.opacity, thin.depthWrite], [true, 0.4, false]);
+});

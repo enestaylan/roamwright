@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { lineAt, pointOfRow, sideBySide } from '../math/plane/ways.js';
+import { lineAt, pointOfRow, ringPoints, sideBySide } from '../math/plane/ways.js';
 
 const crest = [
   [0, 0, 7],
@@ -53,4 +53,10 @@ test('a line read as a graph is straight between its points and level beyond its
     [-50, -10, -5, 0, 5, 20, 90].map(x => lineAt(shore, x) + 0),
     [-4, -4, -2, 0, 2.5, 10, 10],
   );
+});
+
+test('the points of a ring go round its middle once, from its +z side towards +x', () => {
+  const ring = ringPoints([4, 2], { x: 10, z: 1, count: 4 }).map(point => point.map(value => Math.round(value * 1e6) / 1e6));
+  assert.deepEqual(ring, [[10, 3], [14, 1], [10, -1], [6, 1]]); // prettier-ignore
+  assert.equal(ringPoints(3).length, 48);
 });

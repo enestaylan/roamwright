@@ -1,6 +1,6 @@
 /**
  * The stonework of a great building: a mass of wall with its bands, the four walls of a house one can walk into, a drum with its bands, a pillar, a flight of steps before a door, a wall
- * round a yard with its piers. Single stones, laid or fallen, are in block-parts.js. They are few large shapes, for palaces, temples and halls that are seen from
+ * round a yard with its piers, a solid wedge for a roof of slabs. Single stones, laid or fallen, are in block-parts.js. They are few large shapes, for palaces, temples and halls that are seen from
  * all over a town, and stand among the house's own parts (house-parts.js) in one recipe. Each stands upright on its joint, its front to +z,
  * and is built into a house's site (`houseKit.site`). Worker-safe.
  *
@@ -18,7 +18,7 @@
  * ```
  *
  * @level part
- * @need a temple, a palace or a great hall: walls with bands, pillars, steps before the door
+ * @need a temple, a palace or a great hall: walls with bands, pillars, steps before the door, a roof of solid stone
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';

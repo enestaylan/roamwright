@@ -194,7 +194,7 @@ strewThings(
 - `keeps` keeps a road, a door or a view clear; `block` is told what bars the way: whatever is larger than its row's `bars`.
 - A thing whose size has another name than `wide` says so with `word`, and `by` sizes its other words by the same share.
 
-Parts for country of its own: `furrowedTrunk` and `cutFace` (`old-trunk-parts.js`) are an old tree or a worn stone with a face in it, `grownColumn` (`crystal-parts.js`) a column of salt or ice, `fanShell` (`shell-parts.js`) a shell, `puddle` (`puddle-parts.js`) what is spilt or thawed, `coinHeap` (`coin-parts.js`) coins in a chest or on a floor (its `layCoinRows` lays them in rows round a body); `beakedSkull` and `fingerBones` (`beast-bones.js`) lie among the bones of `remains.js`.
+Parts for country of its own: `furrowedTrunk` and `cutFace` (`old-trunk-parts.js`) are an old tree or a worn stone with a face in it, `grownColumn` (`crystal-parts.js`) a column of salt or ice, `fanShell` (`shell-parts.js`) a shell, `puddle` (`puddle-parts.js`) what is spilt or thawed, `coinHeap` (`coin-parts.js`) coins in a chest or on a floor (its `layCoinRows` lays them in rows round a body, `strewCoins` as they were dropped); `beakedSkull` and `fingerBones` (`beast-bones.js`) lie among the bones of `remains.js`; `shadeKnot` (`torn-shade.js`) is a ghost in a torn mantle, or a knot of them for `createGroundStream`.
 
 A tree of your own is a recipe like any other.
 
@@ -510,7 +510,7 @@ Its rows take `against` a wall or a place in the room, `along` it from 0 to 1, `
 | `geometry/props/dressed-parts.js`   | `dressed` (squared stone), `hewnSeat`                                                                               |
 | `geometry/props/rock-parts.js`      | `stone`, `stones` (`strewn`, `heaped` or in a `ring`)                                                               |
 | `geometry/props/crag-part.js`       | `crag`                                                                                                              |
-| `geometry/props/growth-parts.js`    | `bole`, `bough`, `root`, `rootPlate`, `stalk`, `cap`                                                                |
+| `geometry/props/growth-parts.js`    | `bole`, `bough`, `root`, `rootPlate`, `stalk`, `cap`, `silkNest`                                                    |
 | `geometry/props/ground-parts.js`    | `sward`, `antNest`                                                                                                  |
 | `geometry/towns/earthwork-parts.js` | `earthBank`, `craterRim`, `holeMouth`                                                                               |
 | `geometry/props/footing-parts.js`   | `wallFeet`, `wornPaving`                                                                                            |
@@ -539,7 +539,8 @@ Its rows take `against` a wall or a place in the room, `along` it from 0 to 1, `
 | `geometry/props/writing-parts.js`   | `clayTablet`, `rodBundle`                                                                                           |
 | `geometry/props/meal-parts.js`      | `fish`, `roastFowl`, `slicedMeat`                                                                                   |
 | `geometry/props/game-parts.js`      | `pitBoard`, `counters`, `card`, `cardSpill`                                                                         |
-| `geometry/props/worn-parts.js`      | `faceMask`, `woundBand`, `goredCap`                                                                                 |
+| `geometry/props/worn-parts.js`      | `faceMask`, `woundBand`, `goredCap`, `soakedStain`, `brokenSkull`                                                   |
+| `geometry/props/easel-parts.js`     | `easel`, `paintedBoard`                                                                                             |
 | `geometry/props/toy-parts.js`       | `clothDoll`, `ragBeast`                                                                                             |
 | `geometry/props/flake-part.js`      | `flake`                                                                                                             |
 | `geometry/props/reaping-parts.js`   | `sweptBlade`, `shaftPegs`                                                                                           |

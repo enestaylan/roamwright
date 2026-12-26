@@ -13,11 +13,13 @@ import { standingGround } from '../geometry/standing-ground.js';
 import { stillFlame } from '../geometry/props/light-parts.js';
 import { placedThing } from '../geometry/towns/placed-thing.js';
 import { placedTool } from '../geometry/towns/placed-tool.js';
+import * as aged from '../geometry/towns/aged-parts.js';
 import * as arcades from '../geometry/towns/arcade-parts.js';
 import * as walks from '../geometry/towns/boardwalk-parts.js';
 import * as basins from '../geometry/towns/basin-parts.js';
 import * as belfries from '../geometry/towns/belfry-parts.js';
 import * as battered from '../geometry/towns/battered-parts.js';
+import * as blind from '../geometry/towns/blind-parts.js';
 import * as blocks from '../geometry/towns/block-parts.js';
 import * as carved from '../geometry/towns/carved-parts.js';
 import { coursedTower } from '../geometry/towns/coursed-tower.js';
@@ -154,6 +156,9 @@ const MODULES = [
   belfries,
   terraces,
   { placedThing },
+  aged,
+  blind,
+  { batteredPlatform: battered.batteredPlatform },
 ];
 // what a loose stone is like depends on where it lies, and plants go to the world's list: each has a test of its own
 const APART = new Set(['riprap', 'grownPlants']);

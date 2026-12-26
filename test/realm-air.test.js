@@ -96,6 +96,17 @@ test('bones lie between the rings on their ground, every which one a skull', () 
   assert.ok(laid.femur > 100 && far > 8 && far < 9.8);
 });
 
+test('bones over a square of ground keep to it and off a way that is told', () => {
+  const places = [],
+    sink = { add: (shape, colour, matrix) => places.push(matrix.elements.slice(12, 15)) };
+  strewBones(sink, createUnitShapes(), {
+    ...{ area: [10, -5, 30, 5], but: x => x > 18 && x < 20, tone: [0xffffff, 0x222222], count: 200, groundAt: slope },
+    random: mulberry32(3),
+  });
+  assert.ok(places.every(([x, , z]) => x > 9 && x < 31 && Math.abs(z) < 6));
+  assert.ok(places.filter(([x]) => x > 18.7 && x < 19.3).length < 12, 'but for an end that reaches in');
+});
+
 test('patches of mist lie on the ground of their disc and carry what they are told', () => {
   const sites = mistPatches({ x: 10, z: 10, radius: 20, count: 16, groundAt: slope, random: mulberry32(1), space: 'hollow', size: 2 });
   assert.equal(sites.length, 16);

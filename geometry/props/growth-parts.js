@@ -1,6 +1,6 @@
 /**
  * What grows, and what is left of it: a trunk whole, sawn or snapped, standing or fallen, its boughs and roots, the plate of earth a storm
- * tears up with them, a stalk and a mushroom's cap. Each goes on from its joint: a bough and a root along its front, the rest upright.
+ * tears up with them, a stalk and a mushroom's cap, the bags caterpillars spin in its forks. Each goes on from its joint: a bough and a root along its front, the rest upright.
  *
  * ```js
  * import { bole, bough } from 'roamwright/geometry/props/growth-parts.js';
@@ -10,7 +10,7 @@
  * ```
  *
  * @level part
- * @need a trunk, a bough, a root, a stalk or a cap, for a plant or a dead tree of my own
+ * @need a trunk, a bough, a root, a stalk, a cap or a nest of silk, for a plant or a dead tree of my own
  * @module
  */
 import { Matrix4, Vector3 } from 'three';

@@ -73,7 +73,7 @@ export function createWaterVeil({
         z = z0 + v * (z1 - z0),
         bed = ground(x, z),
         depth = level - LEAST - bed,
-        up = depth > LEAST ? CLEAR + depth * share + ripple * Math.sin(x * 0.6 + z * 0.7 + share * 5) : -UNDER;
+        up = depth > LEAST ? Math.min(depth, CLEAR + depth * share + ripple * Math.sin(x * 0.6 + z * 0.7 + share * 5)) : -UNDER;
       return [x, bed + up, z];
     };
     sampleSurface(builder, columns, rows, place, () => C(color, vary, chance), { blend: true, flip: true });

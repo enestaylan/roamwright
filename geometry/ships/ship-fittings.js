@@ -100,7 +100,7 @@ export const anchors = fitting(
 
 /**
  * Her oars, `count` a side in each of `banks` (the heights of their ports over the water), the first `ahead` of her middle and the rest `gap` metres apart abaft
- * it; `reach` is how far an oar goes inboard and outboard of its port, where it is a boat's. They lie with their blades on the water; `laid`, a pair lies along the thwarts of a boat, and the
+ * it; `reach` is how far an oar goes inboard and outboard of its port, where it is a boat's: she has thole pins on her side where a galley has ports. They lie with their blades on the water; `laid`, a pair lies along the thwarts of a boat, and the
  * thole pins wait for them. `moving` leaves them out, to be drawn apart and pull (rendering/ships/ship-meshes.js).
  */
 export const oars = fitting(
