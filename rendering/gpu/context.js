@@ -57,6 +57,8 @@ function sampleFinest(gl, most) {
  * @param {number} [options.toneMappingExposure=1.0] - Renderer tone-mapping exposure.
  * @param {THREE.EulerOrder} [options.rotationOrder='YXZ'] - Camera Euler rotation order.
  * @param {number[]} [options.enabledLayers=[RENDER_LAYERS.unmirrored]] - Additional camera layers enabled alongside layer 0.
+ * @param {boolean} [options.finestTextures=false] Whether every texture that is sampled finer at a grazing angle at all is sampled as
+ *   finely as the card can.
  * @returns The renderer, main scene, camera, world group and a separate scene for effects.
  */
 export function createRenderContext(

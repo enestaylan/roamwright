@@ -2,6 +2,14 @@
  * Says what is wrong with the figures of a world's quality levels: whether the highest, which holds nothing back, really has every figure
  * and none at less than the level below it, and whether anything but the visitor's hand could take it.
  *
+ * ```js
+ * import assert from 'node:assert/strict';
+ * import { levelFaults } from 'roamwright/runtime/device/level-faults.js';
+ *
+ * const levels = { high: { trees: 75, shadowEvery: 2 }, ultra: { trees: 400, shadowEvery: 1 } };
+ * assert.deepEqual(levelFaults({ levels, fuller: { trees: 'more', shadowEvery: 'less' }, automatic: ['low', 'medium', 'high'] }), []);
+ * ```
+ *
  * @level part
  * @need a check that the highest quality level holds nothing back
  * @module
