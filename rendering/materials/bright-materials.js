@@ -29,6 +29,7 @@ export const LOOKS = Object.freeze({
   wet: { metalness: 0.52, roughness: 0.2 },
   glass: { metalness: 0.08, roughness: 0.1 },
   obsidian: { metalness: 0.38, roughness: 0.23 },
+  ice: { metalness: 0, roughness: 0.5 },
   lacquer: { metalness: 0.05, roughness: 0.45 },
 });
 
