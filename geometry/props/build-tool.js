@@ -51,8 +51,9 @@ export function buildTool(into, tool, options, { stuffs, list } = {}) {
  * @param {object} [options] `at`, `bone`, `detail` and the stuffs' colours; those its part does not take are left aside.
  * @returns {{ mouth: number, tip: number }} Metres from the middle of the grip.
  */
-export function buildSheath(into, { recipe, sheath }, options = {}) {
-  const { part, ...own } = sheath,
+export function buildSheath(into, tool, options = {}) {
+  const { recipe, sheath } = tool,
+    { part, ...own } = sheath,
     { long = own.line ? Math.max(...own.line.map(([along]) => along)) : blade.takes.long[0], wide = blade.takes.wide[0] } = recipe.blade,
     told = Object.fromEntries(
       Object.entries({ long, wide, ...options }).filter(([key]) => key in part.takes || ['at', 'bone', 'detail'].includes(key)),

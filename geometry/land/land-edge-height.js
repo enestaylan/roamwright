@@ -13,8 +13,9 @@
  * @param {number} z
  * @returns {number} Its number in `within` and `begins`; -1 off the grid.
  */
-export function landEdgeCellAt({ x0, z0, reach, fine, unit, side, quarters, cell }, x, z) {
-  const most = side * unit,
+export function landEdgeCellAt(grid, x, z) {
+  const { x0, z0, reach, fine, unit, side, quarters, cell } = grid,
+    most = side * unit,
     i = (x - x0 + reach) / fine,
     j = (z - z0 + reach) / fine;
   if (!(i >= 0 && j >= 0 && i <= most && j <= most)) return -1;
