@@ -17,13 +17,16 @@
  */
 
 /**
- * @param {number[]} from `[x, z]`, metres; `to` likewise.
- * @param {number[]} to
+ * Cuts a straight run into equal lengths.
+ * @param {number[]} from Where it begins, `[x, z]`, metres.
+ * @param {number[]} to Where it ends, likewise.
  * @param {number} most How long a length may be.
  * @returns {{ x: number, z: number, turn: number, long: number }[]} The middle of each, and its turn: its own x runs along the way.
  */
-export function steppedLengths([x0, z0], [x1, z1], most) {
-  const whole = Math.hypot(x1 - x0, z1 - z0),
+export function steppedLengths(from, to, most) {
+  const [x0, z0] = from,
+    [x1, z1] = to,
+    whole = Math.hypot(x1 - x0, z1 - z0),
     count = Math.max(1, Math.ceil(whole / most)),
     turn = Math.atan2(z0 - z1, x1 - x0);
   return Array.from({ length: count }, (_, i) => {

@@ -261,6 +261,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a quay, a stone jetty with bollards, a river bank with a walk on piles, a town's stone bridge](part.md#a-quay-a-stone-jetty-with-bollards-a-river-bank-with-a-walk-on-piles-a-towns-stone-bridge): `quayFront`
 - [a rack for arms or cloaks against a wall, a post to strike at](part.md#a-rack-for-arms-or-cloaks-against-a-wall-a-post-to-strike-at): `armsFrame`
 - [a renderer, a scene and a camera to begin a world with](part.md#a-renderer-a-scene-and-a-camera-to-begin-a-world-with): `createRenderContext`
+- [a ring of stones round a fire's ash, or a felled log to sit on](part.md#a-ring-of-stones-round-a-fires-ash-or-a-felled-log-to-sit-on): `stoneHearth`
 - [a river along a line](part.md#a-river-along-a-line): `streamGeometry`
 - [a river that goes on past the edge of the ground it was drawn for](part.md#a-river-that-goes-on-past-the-edge-of-the-ground-it-was-drawn-for): `runRiverOn`
 - [a river's banks kept fine from further off than the open country](part.md#a-rivers-banks-kept-fine-from-further-off-than-the-open-country): `heldAlong`

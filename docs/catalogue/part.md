@@ -2436,6 +2436,19 @@ const { renderer, scene, camera } = createRenderContext(document.querySelector('
 
 **Gives back:** The renderer, main scene, camera, world group and a separate scene for effects. **Shown by:** [stage.js](../../examples/stage.js).
 
+## A ring of stones round a fire's ash, or a felled log to sit on
+
+`stoneHearth` of `geometry/props/hearth-parts.js`. What a fire on open ground is made from: a ring of stones round its ash and embers, and a felled log to sit on beside it. The legs, the pot and the chain over it are parts of light-parts.js and vessel-parts.js.
+
+```js
+import { stoneHearth, trunk } from 'roamwright/geometry/props/hearth-parts.js';
+import { standing } from 'roamwright/geometry/props/craft.js';
+
+// a camp's fire at [4, 7] on `groundAt`, and a charred log beside it, in a kit of builders
+stoneHearth(kit, { at: standing(4, groundAt(4, 7), 7) });
+trunk(kit, { at: standing(5.4, groundAt(5.4, 7), 7, 1.2), long: 1.8, bark: 0x1e1a17 });
+```
+
 ## A river along a line
 
 `streamGeometry` of `geometry/land/stream.js`. Build river ribbons from a centreline, a water level and a sampled bed.
