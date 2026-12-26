@@ -8,7 +8,7 @@
  *
  * // over a shoulder and down to the hip, its broad side away from the middle of the chest
  * const through = [[-0.1, 0, 0.09], [0.05, 0.26, 0.11], [0.1, 0.4, 0], [0.05, 0.24, -0.1]];
- * strapThrough(new GeometryBuilder(), { through, about: [0, 0.2, 0], broad: 0.034 });
+ * strapThrough(new GeometryBuilder(), { through, about: [[-0.09, 0.2, 0], [0.09, 0.2, 0]], broad: 0.034 });
  * rodThrough(new GeometryBuilder(), { through: [[0, 0, 0], [0, 1.8, 0], [0.05, 1.94, 0], [0.22, 1.9, 0]], thick: 0.016 }); // a crook
  * ```
  *
@@ -26,6 +26,16 @@ import { writeShared } from './shared-corners.js';
 import { bentRod } from './turned.js';
 
 const back = v => v.map(value => -value);
+
+// The way from the nearest place of a line between two ends to `point`.
+function awayFrom(point, [from, to]) {
+  const line = minus(to, from),
+    share = Math.min(1, Math.max(0, dot(minus(point, from), line) / dot(line, line)));
+  return minus(
+    point,
+    from.map((value, k) => value + line[k] * share),
+  );
+}
 
 // A line through all the places, bent between them as leather bends.
 function bentThrough(places, steps) {
@@ -49,7 +59,7 @@ export const strapThrough = definePart(
       ],
     ], // prettier-ignore the places it lies along, `[x, y, z]` metres
     out: [null], // `[x, y, z]`, the way its broad side looks; away from the upright through its joint, if not said
-    about: [null], // or `[x, y, z]`, the middle of what it goes round, for one that goes over the top of it: its broad side looks away from there
+    about: [null], // or the middle of what it goes round, for one that goes over the top of it, from which its broad side looks away: the two ends of a line, as from one side of a chest to the other
     broad: [0.03, 0.002, 2, 'm'],
     thick: [0.004, 0.0005, 0.2, 'm'],
     torn: [0, 0, 1], // how far its ends are frayed
@@ -66,7 +76,7 @@ export const strapThrough = definePart(
       triangles = [];
     line.forEach((point, i) => {
       const way = unit(minus(line[Math.min(last, i + 1)], line[Math.max(0, i - 1)])),
-        away = out ?? (about ? minus(point, about) : [point[0], 0, point[2]]),
+        away = out ?? (about ? awayFrom(point, about) : [point[0], 0, point[2]]),
         flat = minus(
           away,
           way.map(value => value * dot(away, way)),
