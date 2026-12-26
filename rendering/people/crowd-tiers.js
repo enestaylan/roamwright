@@ -1,0 +1,126 @@
+/**
+ * Which of a crowd's draws a person is in this frame (crowd-update.js): one of the near ones, bent bone by bone, by how close they are; a
+ * light one far off; or, in a press or a great mass, that of the whole press.
+ * @module
+ */
+import { CROWD_FAR_FRAMES, CROWD_FAR_SIT, CROWD_FAR_STILL, CROWD_FAR_STILLS } from './crowd-rig.js';
+import { crowdTier } from './crowd-levels.js';
+
+/** Metres within which near look geometries are requested. */
+export const LOOK_AHEAD = 75;
+/** Metres within which a press-1 front rank promotes to close skinned detail. */
+export const PRESS_FRONT = 18;
+const REMOTE_FROM = 95, // metres from which a person is one of the light draw,
+  REMOTE_EDGE = 5; // and how far this side of it and past it they stay in the draw they are in
+const PRESS_CLOSE = 11; // metres within which a press-2 deep member promotes from packed press to remote
+
+/**
+ * What a frame knows of how it looks at its crowds, filled anew for each.
+ *
+ * @returns {object} The time and its step, whether there are shadows and a mirror, how many are posed, and the lens with the squared
+ *   distances that follow from it.
+ */
+export const crowdView = () => ({
+  t: 0,
+  dt: 0,
+  shadows: false,
+  reflect: false,
+  posed: 0,
+  lens: 1,
+  detailInvSq: 1,
+  remoteIn: 0,
+  remoteOut: 0,
+  castWithinSq: Infinity,
+  pressFromSq: Infinity,
+  massFromSq: Infinity,
+});
+
+/**
+ * Works out how far off a frame's light draw begins, by its lens and by how much of the distance the quality keeps.
+ *
+ * @param {ReturnType<typeof crowdView>} view Its `lens` and `remoteScale` told; `remoteIn` and `remoteOut` are set, metres squared.
+ */
+export function remoteEdge(view) {
+  const inside = (REMOTE_FROM - REMOTE_EDGE) * view.lens * view.remoteScale,
+    outside = (REMOTE_FROM + REMOTE_EDGE) * view.lens * view.remoteScale;
+  view.remoteIn = inside * inside;
+  view.remoteOut = outside * outside;
+}
+
+/**
+ * Makes the choice of a person's draw for a crowd's batches.
+ *
+ * @param {object} batches The crowd's draws (`createCrowdBatches`).
+ * @param {ReturnType<typeof crowdView>} view What the frame knows; read at each call.
+ * @returns {(member: object, variant: object, press: number, casts: boolean, distanceSquared: number, inCamera: boolean) => object} The
+ *   batch. It settles `member.lod` and `member.remote`, and asks for the near look of one who comes close.
+ */
+export function createTierChoice(batches, view) {
+  return function batchOf(member, variant, press, casts, distanceSquared, inCamera) {
+    const active = batches.batches,
+      { distant, unshadowed, remote, remoteUnshadowed } = active;
+    let batch = null;
+    if (press) {
+      const pressLens = view.lens * view.remoteScale,
+        lens2 = pressLens * pressLens,
+        useMass = active.farMass && distanceSquared > view.massFromSq,
+        pressBatch = useMass ? active.mass : active.press || remote,
+        pressUnshadowed = useMass ? active.massUnshadowed : active.pressUnshadowed || remoteUnshadowed;
+      if (press >= 2) {
+        member.lod = 0;
+        member.remote = true;
+        batch =
+          distanceSquared > PRESS_CLOSE * PRESS_CLOSE * lens2 ? (casts ? pressBatch : pressUnshadowed) : casts ? remote : remoteUnshadowed;
+      } else if (distanceSquared > PRESS_FRONT * PRESS_FRONT * lens2) {
+        member.lod = 0;
+        member.remote = true;
+        batch = casts ? pressBatch : pressUnshadowed;
+      }
+    }
+    if (!batch) {
+      member.lod = view.maxLod ? Math.min(view.maxLod, crowdTier(distanceSquared * view.detailInvSq, member.lod, view.lens)) : 0;
+      if (!variant.lod) {
+        if (view.maxLod && inCamera && (member.lod || distanceSquared < LOOK_AHEAD * LOOK_AHEAD * view.lens * view.lens))
+          batches.wantLook(variant, distanceSquared);
+        member.lod = 0;
+      }
+      member.remote = !member.lod && distanceSquared > (member.remote ? view.remoteIn : view.remoteOut);
+      batch = member.lod
+        ? variant.lod[3 - member.lod]
+        : member.remote
+          ? active.farMass && distanceSquared > view.massFromSq
+            ? casts
+              ? active.mass
+              : active.massUnshadowed
+            : active.farPress && distanceSquared > view.pressFromSq
+              ? casts
+                ? active.press
+                : active.pressUnshadowed
+              : casts
+                ? remote
+                : remoteUnshadowed
+          : casts
+            ? distant
+            : unshadowed;
+    }
+    return batch;
+  };
+}
+
+/**
+ * The row of the kept poses for one far off.
+ *
+ * @param {string} focus What they are at.
+ * @param {number} speed Metres a second.
+ * @param {number} phase How far they are through their stride, 0 to 1.
+ * @param {number} idle How far through the breath of one who stands, in whole breaths.
+ * @returns {number}
+ */
+export function farPoseRow(focus, speed, phase, idle) {
+  const still = CROWD_FAR_STILLS.indexOf(focus),
+    clip = still >= 0 ? CROWD_FAR_SIT : speed < 0.06 ? 0 : speed < 1 ? 1 : speed < 1.55 ? 2 : speed < 2.3 ? 3 : 4;
+  const beat = clip ? phase : idle % 1;
+  return clip === CROWD_FAR_SIT
+    ? clip * CROWD_FAR_FRAMES + still * CROWD_FAR_STILL + Math.floor(beat * CROWD_FAR_STILL)
+    : clip * CROWD_FAR_FRAMES + Math.floor(beat * CROWD_FAR_FRAMES);
+}

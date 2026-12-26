@@ -40,6 +40,21 @@ export const PLACE_FIELDS = Object.freeze({
 });
 
 /**
+ * A canvas that fills the page, for a world whose page has none.
+ *
+ * @param {Document} doc The page.
+ * @param {string} name What it is called to one who hears the page read.
+ * @returns {HTMLCanvasElement}
+ */
+export function newCanvas(doc, name) {
+  const canvas = doc.createElement('canvas');
+  canvas.tabIndex = 0;
+  canvas.setAttribute('aria-label', name);
+  doc.body.append(canvas);
+  return canvas;
+}
+
+/**
  * Lays the ground of the page, before anything stands on it: no scrolling, the safe edges, the world's canvas from edge to edge.
  *
  * @param {Document} doc

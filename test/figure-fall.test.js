@@ -68,7 +68,7 @@ test('a body falls as its height has it, and turns as it left', () => {
     const body = new BodyFall();
     body.start(standing(height), still, { ground: () => 0 });
     body.life = 0;
-    body.push(1, 0, 0, 0.6, 0, 0);
+    body.push([1, 0, 0], [0.6, 0, 0]);
     const from = body.middle([0, 0, 0])[1];
     while (Number.isNaN(body.landed)) body.step(DT);
     const middle = body.middle([0, 0, 0]),

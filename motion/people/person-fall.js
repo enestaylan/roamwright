@@ -210,7 +210,7 @@ export class PersonFall {
     now.t = 0;
     body.middle(middle);
     const up = how.up || (how.to && kind.arcs ? this.tossed() : 0);
-    if (up) body.push(0, up - body.middle(speed, body.v)[1], 0);
+    if (up) body.push([0, up - body.middle(speed, body.v)[1], 0]);
     body.middle(speed, body.v);
     let vx = speed[0],
       vz = speed[2];
@@ -232,7 +232,7 @@ export class PersonFall {
       k = pace > kind.most ? kind.most / pace : 1,
       turn = (how.turn ?? kind.turn) * (0.8 + 0.4 * now.seed);
     // forward along its way: about the line across it
-    body.push(vx * k - speed[0], 0, vz * k - speed[2], turn * way[1], 0.5 * turn * (now.seed - 0.5), -turn * way[0]);
+    body.push([vx * k - speed[0], 0, vz * k - speed[2]], [turn * way[1], 0.5 * turn * (now.seed - 0.5), -turn * way[0]]);
   }
 
   // How it goes against its chest, for what it tries to do.

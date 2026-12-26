@@ -15,7 +15,7 @@
 import * as THREE from 'three';
 import { createHouseKit } from '../../geometry/towns/house-kit.js';
 import { createUnitShapes } from '../../geometry/builder/primitives.js';
-import { HOME_STYLES } from '../../geometry/towns/home-rows.js';
+import { HOME_STYLES, planHomes } from '../../geometry/towns/home-rows.js';
 import { createHouseMovers } from '../towns/house-movers.js';
 import { createHouseKitMaterials, createHouseKitMeshes } from '../towns/house-kit-meshes.js';
 
@@ -51,4 +51,21 @@ export function standHomes({ parent, homes, styles = {}, kinds, lamplight = 0xff
     },
     update: count ? update : () => {},
   };
+}
+
+/**
+ * Plans the houses along the roads and stands them there.
+ *
+ * @param {object} options More goes to `planHomes`: `houses`, `roads`, `ground`, `seed`, `waterLevel` ...
+ * @param {THREE.Object3D} options.parent What the meshes join.
+ * @param {import('../../runtime/kinds/kinds.js').KindList} [options.kinds] The world's own list of kinds, where a page has more than one world.
+ * @param {number} [options.lamplight] What the windows shine with at night, sRGB hex, as {@link standHomes} has it.
+ * @param {Record<string, THREE.Material>} [options.materials] Materials by the kit's kinds, over its own.
+ * @param {Record<string, object>} [options.kit] Styles of the house kit by name, over and beside `HOME_STYLES`.
+ * @returns {object} `homes`, what stands, and what `standHomes` gives.
+ */
+export function raiseHouses({ parent, houses, roads, ground, seed, waterLevel, kit, kinds, lamplight, materials, ...more }) {
+  const styles = kit && Object.keys(kit),
+    homes = planHomes({ houses, roads, ground, seed, waterLevel, kinds, ...(styles && { styles }), ...more });
+  return { homes, ...standHomes({ parent, homes, styles: kit, kinds, lamplight, materials }) };
 }

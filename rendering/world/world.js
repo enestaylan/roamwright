@@ -22,13 +22,11 @@
  * @module
  */
 import * as THREE from 'three';
-import { checkHomes, homeOutlines, nearestOnRoads, planHomes } from '../../geometry/towns/home-rows.js';
+import { homeOutlines } from '../../geometry/towns/home-rows.js';
 import { addHouses } from '../../motion/solids/house-solids.js';
 import { createSpaces } from '../../motion/solids/spaces.js';
-import { checkPeople } from '../../motion/towns/people-rows.js';
 import { createWalkAndFly } from '../../motion/visitor/walk-and-fly.js';
-import { checkRows, checkWholeRows } from '../../runtime/kinds/check-rows.js';
-import { checkOptions, partOf } from '../../runtime/kinds/check-options.js';
+import { partOf } from '../../runtime/kinds/check-options.js';
 import { watchContextLost } from '../../runtime/device/context-lost.js';
 import { createFrameLoop } from '../../runtime/frames/frame-loop.js';
 import { createLoadingBar } from '../../runtime/loading/loading-page.js';
@@ -37,14 +35,15 @@ import { createFirstUse } from '../../runtime/loading/first-use.js';
 import { createWorldSound } from '../../runtime/sound/world-sound.js';
 import { createRenderContext } from '../gpu/context.js';
 import { disposeUniqueMeshRoots } from '../gpu/dispose-meshes.js';
-import { MACHINE_FIELDS } from '../machines/machine-fields.js';
 import { createShaderWarmup } from '../loading/shader-warmup.js';
+import { openGround } from './open-ground.js';
 import { createWorldFilms } from './world-films.js';
-import { standHomes } from './world-homes.js';
-import { LAMP_FIELDS, standWorldLamps } from './world-lamps.js';
-import { ROAD_FIELDS, createWorldLand } from './world-land.js';
+import { rowsOf, worldData } from './world-data.js';
+import { raiseHouses } from './world-homes.js';
+import { standWorldLamps } from './world-lamps.js';
+import { createWorldLand } from './world-land.js';
 import { standWorldMachines } from './world-machines.js';
-import { PLACE_FIELDS, createWorldPage, layPageGround } from './world-page.js';
+import { createWorldPage, layPageGround, newCanvas } from './world-page.js';
 import { PAGE_PARTS, WORLD_PARTS, WORLD_WORDS } from './world-parts.js';
 import { standWorldPeople } from './world-people.js';
 import { createWorldPicture } from './world-picture.js';
@@ -53,28 +52,18 @@ import { createWorldSky } from './world-sky.js';
 import { standWorldTrees } from './world-trees.js';
 import { createWorldWorkers } from './world-workers.js';
 
-const DATA = ['name', 'seed', 'roads', 'places', 'start', 'styles', 'kinds', 'keys', 'words', 'canvas', 'host', 'build', 'onFrame'],
-  START_FIELDS = ['x', 'z', 'up', 'look', 'fly'];
-
 const LAST_STEPS = ['page', 'picture', 'first'], // of making a world, whatever its parts
   EYES = 1.7, // metres
   BREAST = 1.2, // metres over the ground at which a wall stops one who acts, and a film's lens
   FLIGHT = 12, // over the ground, where one begins on the wing
   FIRST_FRAMES = 3, // drawn behind the title, so that all is on the card when it opens
   NOON = 12, // the hour of a world without a sky
-  SHORE = 1.5, // metres over the sea from which trees grow
-  VERGE = 7, // metres from the middle of a road
-  CROWN = 3.5, // and from a house
-  GLADE = 16, // and from where the visitor begins
-  VIEW = { far: 45, side: 5 }, // what no tree stands in of what they first look at, and to either side of it
   DAY = [6, 19], // the hours it is light, for the key that turns the day
   NOON_AND_NIGHT = [11, 23];
 
 const UP = new THREE.Vector3(0.3, 0.9, 0.3).normalize(), // where the light comes from in a world without a sky
   STILL_AIR = { day: 1, rain: 0 };
 
-const byNumber = (given, field) => (typeof given === 'number' || Array.isArray(given) ? { [field]: given } : given);
-const rowsOf = (part, field) => (Array.isArray(part?.[field]) ? part[field] : []); // an author's own, where there are any
 const breath = () => new Promise(done => setTimeout(done)); // the page draws and hears between two steps
 
 /**
@@ -133,45 +122,10 @@ const breath = () => new Promise(done => setTimeout(done)); // the page draws an
  * @throws {TypeError} In one line, for an option that is not there or holds what it cannot.
  */
 export async function createWorld(options = {}) {
-  checkOptions('createWorld', options, [...DATA, ...Object.keys(WORLD_PARTS)]);
-  const {
-      name = 'A small world',
-      seed = 0,
-      roads = [],
-      places = [],
-      styles,
-      kinds,
-      keys = [],
-      host = globalThis,
-      build = () => {},
-      onFrame = () => {},
-    } = options,
+  const { name, seed, roads, places, styles, kinds, keys, host, build, onFrame, given, start } = worldData(options),
     say = { ...WORLD_WORDS, ...options.words },
     doc = host.document,
-    given = {
-      ...options,
-      houses: byNumber(options.houses ?? false, 'houses'),
-      machines: Array.isArray(options.machines) ? { list: options.machines } : (options.machines ?? false),
-      lamps: Array.isArray(options.lamps) ? { list: options.lamps } : (options.lamps ?? false),
-      trees: byNumber(options.trees, 'count'),
-      people: byNumber(options.people ?? (roads.length ? {} : false), Array.isArray(options.people) ? 'list' : 'count'),
-      films: byNumber(options.films ?? false, 'films'),
-    },
     part = (of, make) => partOf('createWorld', of, given[of], make, WORLD_PARTS[of].options);
-  checkWholeRows('createWorld', 'roads', roads, ROAD_FIELDS);
-  checkWholeRows('createWorld', 'places', places, PLACE_FIELDS);
-  checkWholeRows('createWorld', 'machines', rowsOf(given.machines, 'list'), MACHINE_FIELDS);
-  checkWholeRows('createWorld', 'lamps', rowsOf(given.lamps, 'list'), LAMP_FIELDS);
-  if (kinds !== undefined && !(kinds instanceof Map))
-    throw new TypeError(
-      "createWorld: kinds is a list of createKindList(), told by defineKind(family, name, row, { list }); a page's one world needs none",
-    );
-  checkPeople('createWorld', rowsOf(given.people, 'list'), { kinds, kind: given.people?.kind, looks: given.people?.crowds?.looks });
-  checkHomes('createWorld', rowsOf(given.houses, 'houses'), {
-    styles: given.houses?.styles ?? (styles && Object.keys(styles)),
-    kinds,
-  });
-  const start = startOf(options.start, roads);
   // Every part is settled before any is made, so that what is wrong is told at once and not when half the world stands.
   const makes = {
     context: part('context', ({ canvas, ...more }) => createRenderContext(canvas, more)),
@@ -538,50 +492,4 @@ export async function createWorld(options = {}) {
     enter();
   }
   return world;
-}
-
-function startOf(given, roads) {
-  const [from, to] = roads[0]?.line ?? [
-      [0, 0],
-      [0, -20],
-    ],
-    start = { x: from[0], z: from[1], look: to, ...(given && checkOptions('createWorld: start', given, START_FIELDS)) };
-  checkRows('createWorld', 'start', [start], { x: 'number', z: 'number', 'up?': 'number' });
-  if (start.up !== undefined && !start.fly)
-    throw new TypeError('createWorld: start.up is how high one begins who flies: fly: true goes with it');
-  if (!start.look.slice(0, 2).every(Number.isFinite) || start.look.length !== 2)
-    throw new TypeError(`createWorld: start looks at a point of the ground, look: [x, z] (it is ${JSON.stringify(start.look)})`);
-  return start;
-}
-
-function newCanvas(doc, name) {
-  const canvas = doc.createElement('canvas');
-  canvas.tabIndex = 0;
-  canvas.setAttribute('aria-label', name);
-  doc.body.append(canvas);
-  return canvas;
-}
-
-function raiseHouses({ parent, houses, roads, ground, seed, waterLevel, kit, kinds, lamplight, materials, ...more }) {
-  const styles = kit && Object.keys(kit),
-    homes = planHomes({ houses, roads, ground, seed, waterLevel, kinds, ...(styles && { styles }), ...more });
-  return { homes, ...standHomes({ parent, homes, styles: kit, kinds, lamplight, materials }) };
-}
-
-/** Whether a tree may stand at a point: off the roads and the houses, out of the sea, and not before the visitor's eyes as they begin. */
-function openGround({ groundAt, seaLevel }, homes, roads, start) {
-  const dry = seaLevel === null || seaLevel === undefined ? -Infinity : seaLevel + SHORE,
-    [lookX, lookZ] = [start.look[0] - start.x, start.look[1] - start.z],
-    away = Math.hypot(lookX, lookZ) || 1;
-  function isInView(x, z) {
-    const [dx, dz] = [x - start.x, z - start.z],
-      ahead = (dx * lookX + dz * lookZ) / away,
-      aside = Math.abs(dx * lookZ - dz * lookX) / away;
-    return Math.hypot(dx, dz) < GLADE || (ahead > 0 && ahead < VIEW.far && aside < VIEW.side);
-  }
-  return (x, z) =>
-    groundAt(x, z) > dry &&
-    !isInView(x, z) &&
-    !(roads.length && nearestOnRoads(roads, x, z).away < VERGE) &&
-    !homes.some(home => Math.hypot(home.x - x, home.z - z) < Math.hypot(home.w, home.d) / 2 + CROWN);
 }
