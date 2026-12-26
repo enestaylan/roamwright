@@ -6,7 +6,8 @@
  * @module
  */
 import { kindsOf, toldKind } from '../../runtime/kinds/kinds.js';
-import { FIGURE_ACTS, defineAct, startAct as startActIn } from './figure-acts.js';
+import { defineAct } from './define-act.js';
+import { FIGURE_ACTS, startAct as startActIn } from './figure-acts.js';
 
 /**
  * Makes the table of a world's acts.

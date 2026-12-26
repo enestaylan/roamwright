@@ -23,6 +23,18 @@ const { position, normal, height } = brokenRock(mulberry32(7), { flat: 0.5 }); /
 
 **Gives back:** Three corners a triangle.
 
+## A cheap material for the people of a crowd who are far off
+
+`createFarCrowdMaterial` of `rendering/people/crowd-far-material.js`. What a crowd's people are drawn with from so far off that neither the weave of their clothes nor a gloss on them can be told: the plain light of day on the colours of their clothes, which costs a part of what cloth and skin do. They cast and take shadows and stand in the fog as the near ones do, and darken in the rain with them.
+
+```js
+import { createFarCrowdMaterial } from 'roamwright/rendering/people/crowd-far-material.js';
+
+const damp = { value: 0 }; // 0 dry to 1 soaked, the world's own weather
+const createFarMaterial = () => createFarCrowdMaterial({ damp }); // for `createCrowdSystem`
+createFarMaterial().isMeshLambertMaterial; // true
+```
+
 ## A color for a part, or a stuff with its wear
 
 `paint` of `geometry/builder/stuff.js`. The colour of a part, and what it is made of where that is said.
@@ -257,6 +269,18 @@ const random = mulberry32(7),
   bed = groundBed({ rings: 6, sides: 24, reach: [4, 5], random, rise: d => 0.04 * (1 - d), tint: () => [0.3, 0.28, 0.25] }),
   shards = strewShards({ count: 200, reach: [4, 5], random, tint: () => [0.4, 0.38, 0.33] });
 ```
+
+## To lay a thing along a line, one side of it turned as you want
+
+`aimedFrame` of `geometry/builder/aimed-frame.js`. A frame that points along something: a blade by the way it hangs, a crest by the way it stands.
+
+```js
+import { aimedFrame } from 'roamwright/geometry/builder/aimed-frame.js';
+
+const hanging = aimedFrame([0.2, 1, 0], [0, -1, 0.1], [1, 0, 0]); // from the hip down and a little forward
+```
+
+**Gives back:** The frame.
 
 ## Wood that takes the light and shows its grain
 

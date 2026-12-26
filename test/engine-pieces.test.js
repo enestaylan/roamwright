@@ -185,9 +185,9 @@ test('createCrowdSystem wires batches, poseTexture, herds and updater from one c
     inTown: (x, z) => Math.hypot(x, z) < 14,
     walkers: 6,
   });
-  system.addCrowd(folk, [0x7a5540, 0x4c6878], 0, 0, 200, 'city');
+  system.addCrowd(folk, { tones: [0x7a5540, 0x4c6878], x: 0, z: 0, range: 200, kind: 'city' });
   const herd = grazeHerd(rng, { count: 1, x: 10, z: 0, size: 0.9, spread: 0.15 });
-  system.addCrowd(herd, [0xe8d9c5], 10, 0, 200, 'herd', system.herdSkins.herdLook('cow'));
+  system.addCrowd(herd, { tones: [0xe8d9c5], x: 10, z: 0, range: 200, kind: 'herd', beasts: system.herdSkins.herdLook('cow') });
   system.build();
 
   assert.ok(system.poseTexture instanceof THREE.DataTexture);
