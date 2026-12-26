@@ -1,6 +1,8 @@
 /**
  * A cat's head as a table for `beastSkull` (beast-skull.js), from a house cat's to a tiger's: both ends are measured (feline-anatomy.js), and a build
  * between them is the mean of the two. Places are in lengths of the head.
+ *
+ * @level part
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';

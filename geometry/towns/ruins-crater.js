@@ -2,6 +2,8 @@
  * Impact crater bowls and shattered fallen boulders: high-resolution crater surfaces with thrown
  * subsoil lips and rim stones blended cleanly into sloped ground, plus shattered boulder clusters
  * with surrounding rock aprons. Pure geometry assembly into `GB` builders; worker-safe.
+ *
+ * @level part
  * @module
  */
 

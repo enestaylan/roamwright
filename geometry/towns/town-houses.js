@@ -4,6 +4,8 @@
  * party-wall heights, outside stairs and foundation depths), emits matching distant instanced blocks, registers box
  * colliders, and supports standalone placed houses. A district is a dry land's flat-roofed courtyard quarter, or, where
  * its style names `pitched`, a wet land's quarter of gabled and hipped houses under tile or slate. Worker-safe.
+ *
+ * @level place
  * @module
  */
 

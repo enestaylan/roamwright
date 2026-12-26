@@ -16,6 +16,7 @@ import { checkQuadGeometry, quadIndexFor } from '../gpu/quad-index.js';
 import { createIndexOffsetter } from '../gpu/index-buffer.js';
 import { createPieceBufferTools } from './piece-batch-buffers.js';
 import { createPieceLifecycle } from './piece-batch-lifecycle.js';
+import { createPieceStaging } from './piece-staging.js';
 import { bufferOf, GL_UNSIGNED_INT, INDEX_BYTES, layoutOf } from './piece-batch-pack.js';
 import { boxShows, sphereShowsFor, waterClipY } from '../mirrors/planar-water-fit.js';
 
@@ -47,8 +48,9 @@ const LOOSE = { growth: 1.5, use: 2 / 3, room: 1.2 },
  */
 export function createPieceBatch({ renderer, camera, markStill = () => {}, isStill = () => false, keptAway = () => false }) {
   let quadIndex;
-  const offsetIndices = createIndexOffsetter(renderer),
-    buffers = createPieceBufferTools({ renderer, offsetIndices, load, stagingIndices: () => stagingIndices, quadIndex: () => quadIndex }),
+  const { load, stage, stagingIndices } = createPieceStaging(),
+    offsetIndices = createIndexOffsetter(renderer),
+    buffers = createPieceBufferTools({ renderer, offsetIndices, load, stagingIndices, quadIndex: () => quadIndex }),
     lifecycle = createPieceLifecycle();
   const _clip = new THREE.Matrix4(),
     _view = new THREE.Frustum(),
@@ -64,32 +66,6 @@ export function createPieceBatch({ renderer, camera, markStill = () => {}, isSti
   // The i-th of `seen` pieces in order, nearest first (farthest first, from the end of the keys, where `far`)
   const nthSeen = (i, seen, far) => _seen[_keys[far ? seen - 1 - i : i] % PIECES_MOST];
   let multi; // the multi-draw extension, or null where the browser has none (the pieces are then drawn one by one)
-  // A piece's arrays reach a batch's buffers by way of a small buffer of their own, copied across on the card: written
-  // straight into a large buffer the card is still drawing from, they made the driver copy the whole of it first (tens of
-  // megabytes for a city's walls: a frame of 40 to 80 ms each time a block streamed in). One staging buffer serves the
-  // vertex data and one the indices (a buffer of indices may only be copied to another); each is given new storage for every
-  // piece, so nothing ever waits for the one before.
-  let staging = null,
-    stagingIndices = null;
-  function load(gl, array, indices) {
-    if (!staging) {
-      staging = gl.createBuffer();
-      stagingIndices = gl.createBuffer();
-      const bound = gl.getParameter(gl.ELEMENT_ARRAY_BUFFER_BINDING);
-      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, stagingIndices); // an index buffer from its first binding on
-      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bound);
-    }
-    gl.bindBuffer(gl.COPY_READ_BUFFER, indices ? stagingIndices : staging);
-    gl.bufferData(gl.COPY_READ_BUFFER, array, gl.STREAM_COPY);
-    gl.bindBuffer(gl.COPY_READ_BUFFER, null);
-  }
-  function stage(gl, array, toByte, indices) {
-    load(gl, array, indices);
-    gl.bindBuffer(gl.COPY_READ_BUFFER, indices ? stagingIndices : staging);
-    gl.copyBufferSubData(gl.COPY_READ_BUFFER, gl.COPY_WRITE_BUFFER, 0, toByte, array.byteLength);
-    gl.bindBuffer(gl.COPY_READ_BUFFER, null);
-  }
-
   return class PieceBatch extends THREE.Mesh {
     // vertices, indices: how many to make room for at first (a batch that is filled once says exactly how many); fit: LOOSE or TIGHT
     constructor(material, vertices = 0, indices = 0, fit = LOOSE, quadFaces = false) {

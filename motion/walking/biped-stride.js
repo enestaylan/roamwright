@@ -1,5 +1,7 @@
 /**
  * Stateful foot placement and leg poses for bipeds moving over sampled ground.
+ *
+ * @level part
  * @module
  */
 

@@ -1,6 +1,8 @@
 /**
  * A lime-rendered garden wall in the house kit. The broken render and the exposed stone tile the same face: only the thickness of the
  * missing plaster separates the two surfaces.
+ *
+ * @level place
  * @module
  */
 

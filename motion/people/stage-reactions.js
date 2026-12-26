@@ -5,6 +5,8 @@
  *
  * Whoever acts is watched from frame to frame, so a scene need not say that a blow fell or a body went down. Only what no person's
  * record shows (a blast) has to be told. Distances are metres, times seconds of the scene's clock, angles radians.
+ *
+ * @level part
  * @module
  */
 import { TAU, clamp } from '../../math/numbers/scalar.js';

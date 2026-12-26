@@ -1,6 +1,8 @@
 /**
  * The head of a saurian from a table of its own measurements: its skull as parts of the body's field (beast-skull.js, on the saurian's bones), and what is
  * set in it: the eyes under their lids. Its mouth is beast-mouth.js's.
+ *
+ * @level part
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';

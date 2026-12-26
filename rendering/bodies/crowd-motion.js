@@ -3,6 +3,8 @@
  * a snake that slides along its own path (`serpentMotion`), a fish that swims (`swimMotion`), wings that beat (`wingsMotion`, `companyMotion`), one that lies and breathes (`restMotion`). A motion is handed to the surface material
  * (`surfaceMaterial({ skin: true, hide: true, motion })`), and `shadow()` gives the depth material that moves its shadow alike
  * (`mesh.customDepthMaterial`). Its meshes are InstancedMeshes that carry the attributes each motion names.
+ *
+ * @level matter
  * @module
  */
 

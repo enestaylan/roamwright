@@ -3,6 +3,8 @@
  * countless eyes shift toward whoever moves past). One instanced mesh for all of them; `look` turns each toward a point, as
  * far as its socket lets it, and leaves an eye still when the point is behind it. The sockets are given as
  * `geometry/props/remains.js` `severedHead` returns them, in the frame of the object the mesh is added to.
+ *
+ * @level whole
  * @module
  */
 import * as THREE from 'three';

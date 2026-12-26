@@ -2,6 +2,8 @@
  * What goes for everyone who wears the same clothes, whoever they are and in whatever colours: the pieces they are cut in, what each
  * hides of those under it, and each finished (garment-finish.js). Worked out on the middling body they are hung on, once, and kept,
  * so that dressing another person is only moving the cloth onto them.
+ *
+ * @level part
  * @module
  */
 import { shares } from './body-build.js';

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { townFrame, townMask } from '../geometry/towns/land-town-ground.js';
+import { townFrame, townMask } from '../geometry/towns/town-frame.js';
 import { paintTown } from '../geometry/towns/town-ground.js';
 import { FREE, KEPT, insideOutline, townPlan } from '../geometry/towns/town-plan.js';
 

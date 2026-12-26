@@ -6,7 +6,8 @@ import { furnitureTop } from '../geometry/props/furniture-tops.js';
 import { horseBit, looseSaddle } from '../geometry/props/hand-props.js';
 import { severedHand } from '../geometry/people/severed-hand.js';
 import { GB } from '../geometry/builder/builder.js';
-import { TOOLS, buildTool } from '../geometry/props/tool-kinds.js';
+import { TOOLS } from '../geometry/props/tool-kinds.js';
+import { buildTool } from '../geometry/props/build-tool.js';
 import { createCrawlFlight } from '../motion/animals/flier-swarm-flight.js';
 import { createFlockCloud } from '../motion/animals/flier-flight-roost.js';
 import { createArmReach } from '../motion/bodies/arm-reach.js';
@@ -267,8 +268,9 @@ test('loose hand props produce finite full-size meshes around their grip', () =>
     const builder = new GB();
     if (parts[kind]) parts[kind](builder);
     else buildTool(builder, kind);
-    const { position } = builder.parts();
-    assert.ok(position.length > 120 && position.length % 9 === 0, kind);
+    const { position, index } = builder.parts(), // triangles that share a corner name it by its place
+      corners = index ? index.length : position.length / 3;
+    assert.ok(position.length > 120 && corners % 3 === 0, kind);
     assert.ok(position.every(Number.isFinite), kind);
     assert.ok(position.some(value => Math.abs(value) > 0.04) && position.some(value => Math.abs(value) < 0.025), kind);
   }

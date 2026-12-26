@@ -1,5 +1,7 @@
 /**
  * The kinds of shrub `geometry/plants/plant-shrub.js` grows, each a row of numbers. A world adds its own beside them. Worker-safe.
+ *
+ * @level whole
  * @module
  */
 const hues = (...list) => Object.freeze(list),

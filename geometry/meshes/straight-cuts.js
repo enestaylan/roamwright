@@ -2,6 +2,8 @@
  * Cuts for a coarse shell (`cut-shell.js`): outlines of straight pieces as lines, each cut from corner to corner and no farther. The grid may
  * be as coarse as the outlines are broad and still every edge is straight, for a few triangles each; what is lost is the rounding of their
  * corners. Worker-safe.
+ *
+ * @level matter
  * @module
  */
 

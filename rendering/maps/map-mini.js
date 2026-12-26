@@ -2,6 +2,8 @@
  * The mini-map: a small round of the land about the visitor, north up, with the mark they are led to pinned to its rim
  * when it lies further off, and the visitor's sign at its middle. Where there is no land to show (a room, a place of its
  * own) it writes that place's name instead.
+ *
+ * @level page
  * @module
  */
 import { DEFAULT_MAP_FONT, drawMapGlyph } from './map-glyphs.js';

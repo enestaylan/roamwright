@@ -21,6 +21,8 @@
  * | `membrane` | across a sheet of wing leather between two struts, 0 to 1 | along it from its root, 0 to 1 | how far apart its small wrinkles are, metres |
  * | `horn` | streaks round it, how long it is | polish |
  * | `hair` | across a lock, in hairs | 0 at its root to 1 at its tip | how greasy or wet, 0 to 1 |
+ *
+ * @level matter
  * @module
  */
 /** The kinds of bare hide by name, for the third number of `aHide`: what each reads of the chart is told in the table above. */

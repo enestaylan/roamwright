@@ -9,6 +9,8 @@
  *
  * What a point is comes by its `aTag` (person-head.js's FLESH), its place on the face, how open it is to the light and what
  * grows there by its `aFace`.
+ *
+ * @level part
  * @module
  */
 import * as THREE from 'three';

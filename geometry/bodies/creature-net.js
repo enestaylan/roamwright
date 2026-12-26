@@ -6,6 +6,8 @@
  * The skin is followed from cell to cell, so that the field is asked for its distance only beside the skin and never through the
  * whole of the body and the air round it: a body all in one piece is found whole from the first cell of it. Each of these is a generator that
  * yields every fraction of a millisecond (runtime/frames/in-steps.js).
+ *
+ * @level matter
  * @module
  */
 

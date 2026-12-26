@@ -2,6 +2,8 @@
  * A rat's build as the parts of a field (creature-field.js), against the height of its arched back, paws at y = 0 and nose to +z: a brown rat of 23 cm from its
  * nose to its rump, 8 cm high at the loin and 6.5 cm broad, with a head of 5 cm, ears of 2 cm, a hind foot of 4 cm set down whole and a bare tail of
  * 19 cm. Where the flesh lies between those is an estimate by eye from photographs.
+ *
+ * @level part
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';

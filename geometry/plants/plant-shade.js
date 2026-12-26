@@ -2,6 +2,8 @@
  * What grows in damp shade: ferns whose fronds stand in a shuttlecock about the root, bracken with one broad frond to a stem, moss in
  * cushions, and fungi in troops. A kind is a row of numbers (`geometry/plants/shade-kinds.js`). Drawn by `rendering/plants/plant-material.js`.
  * Worker-safe.
+ *
+ * @level whole
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';

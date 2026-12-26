@@ -2,6 +2,8 @@
  * A horse's ear: a sheet of gristle rolled near to a tube where it stands on the head, opening as it rises into a long leaf that is
  * broadest two fifths of the way up and draws in to a point bent towards the other ear's. Its edges are folded thin, its inside is
  * full of soft pale hair that hides the dark of its depth.
+ *
+ * @level part
  * @module
  */
 

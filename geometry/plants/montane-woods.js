@@ -1,5 +1,7 @@
 /**
  * The trees of a cold mountain valley: great redwoods and silver birches, grown from their species' numbers. Worker-safe.
+ *
+ * @level whole
  * @module
  */
 

@@ -1,6 +1,8 @@
 /**
  * The front doors of a town of today: a leaf with its panels in a frame, a light over it, and the steps up to it with their rails.
  * Worker-safe.
+ *
+ * @level part
  * @module
  */
 

@@ -292,7 +292,7 @@ test('an act of the left arm alone closes the left hand on what it takes hold of
   defineKind(
     'movement',
     'hold',
-    { title: 'Hold', act: [2, 'left', [[0.3, { la: -1.4, fl: -0.3 }]], null, [0.1, 0.9, 0.04]] },
+    { title: 'Hold', act: [2, 'left', [[0.3, { la: -1.4, fl: -0.3 }]], null, { grasp: [0.1, 0.9, 0.04] }] },
     { list: kinds },
   );
   const clock = { t: 0 },

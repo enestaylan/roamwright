@@ -1,6 +1,8 @@
 /**
  * Which leg each point of a four-legged skin goes with, and how far: what lets a beast cast in one piece move its legs one by one again
  * (rendering/bodies/pose-legs.js). Worker-safe.
+ *
+ * @level matter
  * @module
  */
 import { BufferAttribute } from 'three';

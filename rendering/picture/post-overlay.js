@@ -1,6 +1,8 @@
 /**
  * What is drawn over the finished picture at the screen's full size, whatever size the world is drawn at: names and marks,
  * depth-tested against the scene and graded as the picture is.
+ *
+ * @level part
  * @module
  */
 import * as THREE from 'three';

@@ -1,6 +1,8 @@
 /**
  * A gathered sheaf of cut grain, lofted from its cut ends to its seed heads and pinched under its binding, its straws drawn one by one
  * near the viewer. Worker-safe.
+ *
+ * @level whole
  * @module
  */
 

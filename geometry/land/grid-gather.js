@@ -3,6 +3,8 @@
  * cell of a grid, and the triangles that close up on that dropped. The plan (which cell each point falls in, which triangles are kept)
  * is made once from one shape and laid over any pose of the same skin, so that every pose of a light beast keeps the same triangles,
  * and with them one set of colours. Arithmetic only, so a pool's workers can use it.
+ *
+ * @level matter
  * @module
  */
 

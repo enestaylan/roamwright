@@ -1,6 +1,8 @@
 /**
  * Worker-safe heights of a troop's members above the ground: a troop raised whole (on a roof or a wall's walk) or heaped
  * into a mound. Zero Three.js dependencies and zero allocations.
+ *
+ * @level place
  * @module
  */
 

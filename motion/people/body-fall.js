@@ -12,6 +12,8 @@
  *
  * Friction of a clothed body on a road or grass is 0.66 to 0.79 (Searle's values, as SAE 2014-01-0470 quotes them). The bounce, how
  * flesh takes up a blow, and what water does are estimates.
+ *
+ * @level part
  * @module
  */
 import { clamp, sstep } from '../../math/numbers/scalar.js';

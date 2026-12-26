@@ -1,5 +1,7 @@
 /**
  * Cloth tied about the neck and the head of someone who is dressed: a scarf wound round, a headscarf pinned under the chin, a tie.
+ *
+ * @level part
  * @module
  */
 import { dim } from '../../math/numbers/color.js';

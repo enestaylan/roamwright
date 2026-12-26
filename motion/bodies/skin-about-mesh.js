@@ -6,6 +6,8 @@
  * relative to the mesh in JavaScript's doubles instead, and the bind matrices are left at identity, so the shader only ever sees the
  * body's own metres; the mesh's place joins in the model-view matrix, which Three.js forms in doubles on the CPU. What is drawn is the
  * same; only the rounding goes.
+ *
+ * @level matter
  * @module
  */
 

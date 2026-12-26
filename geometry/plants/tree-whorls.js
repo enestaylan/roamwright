@@ -2,6 +2,8 @@
  * The skeleton of a tree with one leader: a stem to its very top, whorl after whorl of limbs a year apart, each limb a drooping bough
  * with side shoots both ways, longest where it is oldest: spruces, firs, great redwoods. Its nodes are thickened and skinned as any
  * other tree's (tree-skeleton.js, tree-wood.js). Worker-safe: plain arithmetic.
+ *
+ * @level part
  * @module
  */
 

@@ -2,7 +2,14 @@
  * A creature of any kind (geometry/animals/creature-kinds.js) cast for a herd (rendering/animals/animal-herd-cast.js): its skins posed as it stands, as it bends to
  * graze, as it lies down, and through one stride of its walk, whatever its count of legs. Worker-safe.
  *
+ * ```js
+ * const { herdLook } = createHerdSkins({ creatures: creatureHerd }), // whose herds are cast on the page
+ *   { input } = herdLook('grazer');
+ * const cast = creatureHerd(input, {}); // the work itself, in steps, as a worker does it
+ * ```
+ *
  * @level place
+ * @need a herd of a creature of my own kind
  * @module
  */
 import * as THREE from 'three';

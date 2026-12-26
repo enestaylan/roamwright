@@ -2,6 +2,8 @@
  * Self-contained 2D cartographic atlas relief painter and one-shot `OffscreenCanvas` worker bootstrapper.
  * Both exports avoid module-scope references so they run identically on the main thread and inside a
  * minified Blob Worker.
+ *
+ * @level page
  * @module
  */
 

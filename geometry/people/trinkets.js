@@ -1,6 +1,8 @@
 /**
  * The small things somebody wears about them: charms, teeth, bones and beads strung at the neck and hung from a belt, and a
  * kerchief pushed into a cuff. Each follows the bones of what it hangs from.
+ *
+ * @level part
  * @module
  */
 import { unit } from '../../math/numbers/vectors.js';

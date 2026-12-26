@@ -1,5 +1,7 @@
 /**
  * Joins the arrays of several shapes into one, or puts one between two others.
+ *
+ * @level matter
  * @module
  */
 

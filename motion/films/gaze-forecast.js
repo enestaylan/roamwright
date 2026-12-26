@@ -2,6 +2,8 @@
  * Whom each of a scripted scene's cast will look at, for scene-forecast.js: the script's own word, or whoever did something last,
  * as the cast's gaze has it (figure-gaze.js). The glances and startles that depend on a clock are no part of it.
  * Metres, radians and seconds.
+ *
+ * @level world
  * @module
  */
 import { TAU, clamp } from '../../math/numbers/scalar.js';

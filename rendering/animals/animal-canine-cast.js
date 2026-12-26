@@ -3,6 +3,8 @@
  * crowds (animal-herd-cast.js), as the rats of a swarm are: its walk at the herd's pace caught at even moments, and its rests at a
  * halt, each a series from standing to the full of it: nosing at the ground, sitting, lying down. Arithmetic only, so a pool's workers
  * can cast it. Cast at the skeleton's own size (a canine's withers WITHERS model units high); the crowd draws it at its own.
+ *
+ * @level whole
  * @module
  */
 

@@ -2,6 +2,8 @@
  * Beasts caught in ice: the living ones' own bodies (geometry/animals/cattle-body.js, canine-body.js) stopped in their stride or fallen on
  * their side, laid into a builder as still geometry, their coats dimmed to the ice's colour as deep as they lie. Touches no page, so a
  * worker can do it.
+ *
+ * @level place
  * @module
  */
 

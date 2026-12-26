@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createTownGround, gateFrame, townFrame, townMask, TOWN_GROUND_SHAPE } from '../geometry/towns/land-town-ground.js';
+import { createTownGround, TOWN_GROUND_SHAPE } from '../geometry/towns/land-town-ground.js';
+import { gateFrame, townFrame, townMask } from '../geometry/towns/town-frame.js';
 import { createLandWaters } from '../geometry/land/land-waters.js';
 import { createNoise } from '../math/numbers/noise.js';
 

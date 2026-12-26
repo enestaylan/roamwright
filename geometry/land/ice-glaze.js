@@ -4,6 +4,8 @@
  * freezes what ran down a wall: tongues of ice, narrow where the water came out and thick where it gathered, spreading at the
  * foot. Both write into a geometry builder with the colours `createIceMaterial` reads (`[white skin, dirt, stain]`). Pure
  * geometry, worker-safe.
+ *
+ * @level part
  * @module
  */
 import { createNoise } from '../../math/numbers/noise.js';

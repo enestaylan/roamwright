@@ -1,6 +1,8 @@
 /**
  * The marks of a cat's coat: the bars of a tabby and the stripes of a tiger, laid across the barrel, round the legs and the tail, and over the brow
  * and the cheeks, with the white round the eyes and the mouth. `mottle` of its build is how strongly they stand out, `patched` how much of it is white.
+ *
+ * @level part
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';

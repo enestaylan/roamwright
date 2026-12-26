@@ -1,5 +1,7 @@
 /**
  * Schedules, moves, culls and batches crowds and herds across detail levels.
+ *
+ * @level place
  * @module
  */
 
@@ -54,11 +56,14 @@ const _cc = new THREE.Color();
  * @param {() => number} [config.getShadowFar] How far the far one reaches, metres.
  * @param {() => object} config.getSpace The place the visitor is in: its `id`, `ground(x, z)` and colliders.
  * @param {() => number} [config.getCrowdQuality] The share of the people shown, 0 to 1.
- * @param {() => number} [config.getDetailScale] How far out the finer bodies reach, as a share.
+ * @param {() => number} [config.getDetailScale] How far out the finer bodies reach, as a share, 0.25 or more.
  * @param {() => number} [config.getMaxLod] The finest body allowed: 3 near, 2 medium, 1 light.
  * @param {() => number} [config.getMaxRigged] The most people with bones of their own in a frame.
  * @param {() => boolean} [config.getStaggerLightPoses] Pose the light bodies by turns, not all each frame.
- * @param {() => number} [config.getRemoteScale] How far out the plainest bodies start, as a share.
+ * @param {() => number} [config.getRemoteScale] How far out the plainest bodies start, as a share, 0.1 or more.
+ * @param {() => number} [config.getLeastRange] Metres to which every crowd is drawn, though its own `range` is less (0).
+ * @param {() => boolean} [config.getPressed] Whether who stands deep in a press is drawn in its packed forms; false gives everybody the
+ *   body of their distance.
  * @param {() => number} [config.getCastWithin] Metres within which a person throws a shadow.
  * @param {() => number} [config.getPressFrom] Metres from which a packed crowd is drawn with its lighter bodies.
  * @param {() => number} [config.getMassFrom] Metres from which a person is drawn in the farthest batch, that of the mass.
@@ -101,6 +106,8 @@ export function createCrowdUpdater({
   getMaxRigged = () => Infinity,
   getStaggerLightPoses = () => false,
   getRemoteScale = () => 1,
+  getLeastRange = () => 0,
+  getPressed = () => true,
   getCastWithin = () => Infinity,
   getPressFrom = () => Infinity,
   getMassFrom = () => Infinity,
@@ -177,12 +184,15 @@ export function createCrowdUpdater({
     view.posed = 0;
     const lens = crowdLens(camera),
       maxRigged = getMaxRigged(),
-      detailScale = clamp(getDetailScale(), 0.25, 2) * (Number.isFinite(maxRigged) ? riggedScale : 1);
+      detailScale = Math.max(0.25, getDetailScale()) * (Number.isFinite(maxRigged) ? riggedScale : 1);
     view.lens = lens;
     view.maxLod = clamp(Math.floor(getMaxLod()), 0, 3);
-    view.remoteScale = clamp(getRemoteScale(), 0.1, 2);
+    view.remoteScale = Math.max(0.1, getRemoteScale());
     remoteEdge(view);
     view.detailInvSq = 1 / (detailScale * detailScale);
+    view.detailMore = Math.max(1, detailScale);
+    view.leastRange = getLeastRange();
+    view.pressed = getPressed();
     const castWithin = getCastWithin() * lens;
     view.castWithinSq = castWithin * castWithin;
     const pressFrom = getPressFrom() * lens;
@@ -200,6 +210,7 @@ export function createCrowdUpdater({
     return (x - eye.x) ** 2 + (y - eye.y) ** 2 + (z - eye.z) ** 2 <= view.castWithinSq;
   }
 
+  const rangeOf = crowd => Math.max(crowd.range, view.leastRange);
   const followRoutine = member => routineAt(member, view.t, here, headAtHalt);
 
   function drawBeast(herd, member) {
@@ -232,7 +243,10 @@ export function createCrowdUpdater({
     place.z = z;
     place.s = member.s;
     place.ry = member.dir;
-    place.rx = here.seen < SLOPES2 && member.ground === undefined ? slopeUnder(member, here, currentSpace, t) : 0;
+    place.rx =
+      here.seen < SLOPES2 * view.detailMore * view.detailMore && member.ground === undefined
+        ? slopeUnder(member, here, currentSpace, t)
+        : 0;
     here.clock = t;
     herds.herdBeast(herd, place, here, member.c1, member, casts);
   }
@@ -255,7 +269,7 @@ export function createCrowdUpdater({
       variant = variants[member.look],
       scale = member.s * variant.tall,
       radius = 0.12 + (1.05 + (variant.holds?.reach ?? 0)) * scale,
-      press = crowdPress || member.press,
+      press = view.pressed ? crowdPress || member.press : 0,
       casts =
         view.shadows &&
         (press < 2 || (crowdPressShadow && member.pressShadow)) &&
@@ -355,14 +369,14 @@ export function createCrowdUpdater({
     const crowdShare = getCrowdQuality();
     for (let group = 0; group < active.groupCount; group++) {
       const crowd = crowds[group];
-      if (crowd.space !== land || crowd.beasts || Math.hypot(x - crowd.cx, z - crowd.cz) >= crowd.range || !isGateOpen(crowd)) continue;
+      if (crowd.space !== land || crowd.beasts || Math.hypot(x - crowd.cx, z - crowd.cz) >= rangeOf(crowd) || !isGateOpen(crowd)) continue;
       const count = Math.ceil(crowd.list.length * crowdShare);
       for (let i = 0; i < count; i++) {
         const member = crowd.list[i],
-          press = member.press || crowd.press || 0,
+          press = getPressed() ? member.press || crowd.press || 0 : 0,
           variant = variants[member.look];
         if (press >= 2) continue;
-        const reach = press === 1 ? PRESS_FRONT : LOOK_AHEAD;
+        const reach = press === 1 ? PRESS_FRONT : LOOK_AHEAD * Math.max(1, getDetailScale());
         if (variant && !variant.lod && followRoutine(member) && (here.x - x) ** 2 + (here.z - z) ** 2 < reach * reach)
           batches.orderLook(variant);
       }
@@ -394,7 +408,7 @@ export function createCrowdUpdater({
     let hasUnsettled = false;
     for (let group = 0; group < active.groupCount; group++) {
       const crowd = crowds[group],
-        inReg = crowd.space === currentSpace.id && Math.hypot(eye.x - crowd.cx, eye.z - crowd.cz) < crowd.range && isGateOpen(crowd),
+        inReg = crowd.space === currentSpace.id && Math.hypot(eye.x - crowd.cx, eye.z - crowd.cz) < rangeOf(crowd) && isGateOpen(crowd),
         first = crowd.list[0];
       if (inReg && first && first.out < 0) hasUnsettled = true;
       stateSig = (stateSig * 31 + (inReg ? 1 : 0) + (first?.role ? first.role.length * 2 : 0)) | 0;
@@ -407,10 +421,10 @@ export function createCrowdUpdater({
     for (let group = 0; group < active.groupCount; group++) {
       const crowd = crowds[group];
       const distance = crowd.space === currentSpace.id ? Math.hypot(eye.x - crowd.cx, eye.z - crowd.cz) : Infinity;
-      const inRegion = distance < crowd.range && isGateOpen(crowd);
-      if (crowd.herd && distance > crowd.range + HERD_AHEAD) crowd.herd = herds.releaseHerd(crowd.herd); // raised again from its casts on the way back
+      const inRegion = distance < rangeOf(crowd) && isGateOpen(crowd);
+      if (crowd.herd && distance > rangeOf(crowd) + HERD_AHEAD) crowd.herd = herds.releaseHerd(crowd.herd); // raised again from its casts on the way back
       if (crowd.beasts && !crowd.herd && herds) {
-        if (inRegion || (distance < crowd.range + HERD_AHEAD && distance < crowd.lastDistance)) herds.orderHerd(crowd.beasts);
+        if (inRegion || (distance < rangeOf(crowd) + HERD_AHEAD && distance < crowd.lastDistance)) herds.orderHerd(crowd.beasts);
         crowd.lastDistance = distance;
         if (!inRegion) continue;
         crowd.herd = herds.raiseHerd(crowd);

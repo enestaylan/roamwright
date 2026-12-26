@@ -4,6 +4,8 @@
  * counted from a level, so they run straight along a whole wall; each bed is split along its length by joints into blocks, each
  * standing a little proud of or behind its neighbours; a seam is weathered back at the foot of every bed, the face leans back as
  * it rises, and its top rounds over and runs back into the rock to meet the ground behind it. Worker-safe.
+ *
+ * @level part
  * @module
  */
 

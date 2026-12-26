@@ -1,6 +1,8 @@
 /**
  * The first pass of the post-processing chain: the scene drawn into its target, then, worked out from it at half size, ambient
  * occlusion, the particles over it, the eye's adaptation, depth of field and the light shafts.
+ *
+ * @level part
  * @module
  */
 import * as THREE from 'three';
@@ -156,9 +158,10 @@ export function createScenePass(chain, taa) {
     renderToScreen: false,
     setSize(width, height) {
       sceneRT.setSize(width, height);
-      const halfWidth = Math.ceil(width / 2),
-        halfHeight = Math.ceil(height / 2);
-      const apart = post.smallDepth ? texelsApart(height) : 2,
+      const own = chain.wholePasses ? 1 : 2, // texels of the picture to one of these passes, each way
+        halfWidth = Math.ceil(width / own),
+        halfHeight = Math.ceil(height / own);
+      const apart = post.smallDepth ? texelsApart(height) : own,
         shadeSize = [Math.ceil(width / apart), Math.ceil(height / apart)];
       for (const target of [post.aoRT, post.aoBlurRT]) target.setSize(...shadeSize);
       for (const target of [post.rayRT, post.maskRT, dof.target]) target.setSize(halfWidth, halfHeight);

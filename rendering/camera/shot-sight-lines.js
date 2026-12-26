@@ -7,6 +7,8 @@
  *   `{ kind: 'mesh', id, bvh, invMatrix, side, box, wall }`, a piece of the set (math/light/sight-bvh.js) or
  *   `{ kind: 'ground', id, sample(x, z) }`; `box` is its world bounds, `[x0, y0, z0, x1, y1, z1]`, or null when unknown.
  * Lengths are metres, times seconds. Pure: no Three.js objects.
+ *
+ * @level world
  * @module
  */
 import { clamp } from '../../math/numbers/scalar.js';

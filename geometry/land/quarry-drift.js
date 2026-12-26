@@ -1,4 +1,9 @@
-/** A shaped tunnel roof and stone lining for the cuts in a quarry pit. Worker-safe. @module */
+/**
+ * A shaped tunnel roof and stone lining for the cuts in a quarry pit. Worker-safe.
+ *
+ * @level part
+ * @module
+ */
 import { sstep } from '../../math/numbers/scalar.js';
 import { defaultFractalNoise } from '../builder/defaults.js';
 import { C } from '../builder/primitives.js';

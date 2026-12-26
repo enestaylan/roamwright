@@ -1,6 +1,8 @@
 /**
  * A bat's wings folded on the back of a four-legged body: the upper arm down its flank, the forearm up again to a clawed knuckle over the shoulder, the
  * long fingers down behind it to the rump, and the leather hanging in pleats between them. They move with the chest.
+ *
+ * @level part
  * @module
  */
 import { clamp } from '../../math/numbers/scalar.js';

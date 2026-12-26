@@ -1,5 +1,7 @@
 /**
  * Default configuration and option normalization for `createCellLod` (`rendering/batches/cell-lod.js`).
+ *
+ * @level matter
  * @module
  */
 

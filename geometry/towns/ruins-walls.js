@@ -2,6 +2,8 @@
  * Coursed ruined stone walls laid in running bond with weathered open joints, stepped broken tops,
  * tumbled fallen blocks at the foot, and optional surrounding rubble heaps and box colliders.
  * Pure geometry assembly into a `GB` builder; worker-safe.
+ *
+ * @level part
  * @module
  */
 

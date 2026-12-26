@@ -1,6 +1,8 @@
 /**
  * Where a house's render has gone and the masonry under it shows: ragged patches on a wall, and corners knocked off by carts, barrows
  * and a few hundred winters. Shapes only: the kit's stone (or brick) draws what shows. Worker-safe.
+ *
+ * @level part
  * @module
  */
 

@@ -3,6 +3,8 @@
  * kilometres from the world's origin such a number steps by two to four millimetres, which tears a body a hand wide into shreds and
  * makes a wing tremble. So the mesh itself is moved to where the eye is, and each body is put down from there. The mesh's own
  * place reaches the graphics card already taken from the camera's, worked out in 64 bits, so nothing is lost.
+ *
+ * @level matter
  * @module
  */
 

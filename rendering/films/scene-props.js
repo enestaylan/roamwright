@@ -2,6 +2,8 @@
  * Scene prop registry and kinematics: lazy construction and pre-warming by name, show/hide/move/spin,
  * single- and two-handed actor grips, vessel palm orientation, timed contact handoffs, catch and
  * tumbling ballistic throws, tied multi-actor props, and camera sightline occlusion checks.
+ *
+ * @level world
  * @module
  */
 

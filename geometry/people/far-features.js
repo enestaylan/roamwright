@@ -1,6 +1,8 @@
 /**
  * The features of a head in a crowd that a coarse net cannot hold and that are read from a few metres off: an eye with its white,
  * iris and pupil, and an ear.
+ *
+ * @level part
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';

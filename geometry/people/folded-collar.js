@@ -2,6 +2,8 @@
  * Collars that stand up round the neck, fold and fall: a shirt's with its two points, a zipped jacket's, and a coat's, which runs on
  * past its notch into the lapels. One piece from the nape down both sides: it is sewn to the garment's own edge, stands as close to the
  * wearer's neck as it is told to, and lies on the garment as that hangs on them.
+ *
+ * @level part
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';

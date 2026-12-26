@@ -1,6 +1,8 @@
 /**
  * What the time between two shown frames is made of on a page that shows them. An opt-in recorder for the self-measuring probe
  * (`perf-probe.js`): nothing here runs on an ordinary visit.
+ *
+ * @level page
  * @module
  */
 

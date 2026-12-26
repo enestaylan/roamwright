@@ -3,6 +3,8 @@
  * of 72 cm at the shoulders as it stands on its knuckles, its upper arm 30 cm, its forearm 28, its thigh 29, its shank 25 and its foot 25, its trunk
  * falling some 25 degrees from the shoulders to the hips, its skull 21 cm from the nape to the lips. Where the flesh lies between those is an
  * estimate by eye from photographs. A build's `great` runs from a small ape with a round skull over a short face (0) to a big one whose muzzle juts (1).
+ *
+ * @level part
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';

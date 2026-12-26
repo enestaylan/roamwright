@@ -3,6 +3,8 @@
  * measurements (bird-kinds.js). It is modelled in flight, level, its neck and wings held straight out and its legs straight down: nose to +z, the
  * middle of its shoulders at the origin, in metres. Every flight feather and every feather of the tail has a bone of its own, so that a wing opens and
  * shuts as a fan does.
+ *
+ * @level part
  * @module
  */
 

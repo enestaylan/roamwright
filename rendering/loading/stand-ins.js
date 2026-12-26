@@ -6,6 +6,8 @@
  *
  * A table lists them, one row a pipeline: `[() => material, () => geometry, options]`, made only when the table is drawn, once
  * the shared materials exist, with `createPackedMaterialWarmer`'s options.
+ *
+ * @level place
  * @module
  */
 import * as THREE from 'three';

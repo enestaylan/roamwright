@@ -4,6 +4,8 @@
  * [left knee, right knee, left hand up, left hand forward, right hand up, right hand forward, left forearm on the table (0 to
  * 1), right forearm on the table], the hands in figure units from the shoulder. Lengths are figure units (a figure of full
  * size stands 1.8 m), seat and table heights metres; angles radians.
+ *
+ * @level part
  * @module
  */
 import { clamp, lerp } from '../../math/numbers/scalar.js';

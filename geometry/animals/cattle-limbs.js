@@ -1,6 +1,8 @@
 /**
  * The fore and hind limb of cattle, sheep, goats, bison and camels as parts of a field (geometry/bodies/creature-field.js), from the shoulder blade and
  * the croup down to the two toes: for the left side, which the field mirrors. In withers heights.
+ *
+ * @level part
  * @module
  */
 

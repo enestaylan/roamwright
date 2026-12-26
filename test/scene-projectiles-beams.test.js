@@ -5,7 +5,8 @@ import { TOOLS } from '../geometry/props/tool-kinds.js';
 import { mulberry32 } from '../math/numbers/random.js';
 import { buildArrowGeometry, buildKnifeGeometry, buildQuarrelGeometry } from '../geometry/props/projectile-shapes.js';
 import { createProjectilePool } from '../rendering/films/scene-projectiles.js';
-import { DEFAULT_BEAM_COLORS, DEFAULT_BEAM_STYLES, createEnergyBeams } from '../rendering/films/scene-beams.js';
+import { DEFAULT_BEAM_COLORS, DEFAULT_BEAM_STYLES } from '../rendering/films/beam-styles.js';
+import { createEnergyBeams } from '../rendering/films/scene-beams.js';
 
 function makeActor(id, x, z, item = 'bow', extra = {}) {
   const group = new THREE.Group();

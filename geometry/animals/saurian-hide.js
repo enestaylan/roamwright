@@ -1,6 +1,8 @@
 /**
  * A saurian's hide: the colour of its skin at each point and the scales it is covered in. Great plates stand along the back and thin out to beads on the
  * belly, the throat and the inner side of every joint, where the skin folds; feet and hands are horny; the lips and the mouth are bare.
+ *
+ * @level part
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';

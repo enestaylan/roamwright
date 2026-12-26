@@ -4,6 +4,8 @@
  * the visitor back the world where they were.
  *
  * A scene costs a visitor who only walks or flies nothing: all it needs is asked for when it is to be played, never ahead of it.
+ *
+ * @level world
  * @module
  */
 import { captionIndexAt } from './scene-zones.js';

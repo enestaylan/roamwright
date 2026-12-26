@@ -16,7 +16,7 @@
  * updatePackedWoods(grove, camera); // each frame, before it is drawn
  * ```
  *
- * @level whole
+ * @level place
  * @need a wood of many trees, in few draws, each tree lighter as it is farther
  * @module
  */

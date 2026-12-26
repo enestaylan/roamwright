@@ -1,6 +1,8 @@
 /**
  * Scene anchor resolution, multi-zone pre-streaming collector, and caption timing helpers.
  * Pure runtime module with zero Three.js or DOM dependencies.
+ *
+ * @level world
  * @module
  */
 

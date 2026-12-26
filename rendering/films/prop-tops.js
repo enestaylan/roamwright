@@ -3,6 +3,8 @@
  * sides while it stands there or carries people, wherever it goes, so that they keep clear of it as they do of what is built
  * there (geometry/props/furniture-tops.js). A part of it that turns or slides takes its own tops along: the lid of a chest that is
  * thrown open, or a slab of stone heaved up on its edge, is no table any more.
+ *
+ * @level world
  * @module
  */
 import { Box3, Matrix4, Vector3 } from 'three';

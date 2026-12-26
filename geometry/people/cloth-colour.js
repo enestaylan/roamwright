@@ -1,6 +1,8 @@
 /**
  * Keeps cloth from passing for bare skin: from across a street, a tunic of its wearer's own colour is a naked body. Such a
  * colour is made darker or lighter, whichever is less, and stays the colour it is called by.
+ *
+ * @level matter
  * @module
  */
 import { distance } from '../../math/numbers/vectors.js';

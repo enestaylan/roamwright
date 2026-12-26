@@ -2,6 +2,8 @@
  * The hair of a far body (and of the light one a crowd draws furthest off): one close layer over the scalp, as full as a near
  * head's hair with its locks, ending in the hairline; the fall of long hair as one sheet; and what a tied cut gathers behind
  * the head, each a plain rope or knot. A near body's hair is figure-hair.js's.
+ *
+ * @level part
  * @module
  */
 import { sstep, TAU } from '../../math/numbers/scalar.js';

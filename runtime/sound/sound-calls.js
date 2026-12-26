@@ -5,6 +5,8 @@
  *
  * They are methods of a soundscape made by `createSoundscape` (`this` is the soundscape) and do nothing while it cannot sound.
  * Each takes `strength`, a factor of its loudness (1: as meant).
+ *
+ * @level part
  * @module
  */
 

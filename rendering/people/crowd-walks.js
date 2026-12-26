@@ -1,7 +1,7 @@
 /**
  * The walk of a far crowd, posed once and kept as rows of a texture.
  *
- * @level matter
+ * @level place
  * @module
  */
 

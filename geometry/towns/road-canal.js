@@ -4,6 +4,8 @@
  * irrigation leat does. Where a track crosses it, the water runs on under a flat slab, a culvert one can walk over. The lining
  * goes into a builder of the town kit's (its grey stone by default), the water into a builder of its own handed back as a
  * still-water order (`{ mesh, mat: 'pool' }`), so the canal adds no material or program of its own. Worker-safe.
+ *
+ * @level place
  * @module
  */
 

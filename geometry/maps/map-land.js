@@ -4,6 +4,8 @@
  *
  * A worker given the same data makes the same land and bakes its share of the rows, and the page then needs the sheet alone
  * ({@link createMapSheet}): `mapPlaceJobs` (geometry/maps/map-place-jobs.js) and `openMapPlace` (geometry/maps/map-place.js) are the two halves of that.
+ *
+ * @level place
  * @module
  */
 

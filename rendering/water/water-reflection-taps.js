@@ -1,5 +1,7 @@
 /**
  * How the water's shader reads its mirror: one look for smooth water, a few spread up and down for rough.
+ *
+ * @level matter
  * @module
  */
 

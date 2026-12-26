@@ -4,6 +4,8 @@
  *
  * A face counts where its triangles lie level and side by side in the mesh and fill a rectangle or a round; planks laid beside
  * each other are one board. It reads the corners while the mesh still holds them, once.
+ *
+ * @level part
  * @module
  */
 import { Matrix4, Vector3 } from 'three';

@@ -61,7 +61,7 @@ test('the quality follows the device until a level is chosen, which stays until 
   const { control, note } = settingsOn(t, [qualitySetting(quality)]);
   const select = control('quality', 'select'),
     names = select.children.map(option => option.textContent);
-  assert.deepEqual(names, ['Automatic (Medium)', 'Low', 'Medium', 'High']);
+  assert.deepEqual(names, ['Automatic (Medium)', 'Low', 'Medium', 'High', 'Ultra']);
   assert.equal(select.value, '');
   assert.match(note('quality'), /Suggested for this device: Medium/);
   select.value = 'high';
@@ -70,6 +70,13 @@ test('the quality follows the device until a level is chosen, which stays until 
   select.value = '';
   select.tell('change');
   assert.equal(chosen, null);
+});
+
+test('the note may suggest a level that Automatic never takes, and Automatic is not named by it', t => {
+  const quality = { chosenQuality: () => null, chooseQuality() {}, suggestedQuality: () => 'high', recommendedQuality: () => 'ultra' },
+    { control, note } = settingsOn(t, [qualitySetting(quality)]);
+  assert.match(note('quality'), /Suggested for this device: Ultra/);
+  assert.equal(control('quality', 'select').children[0].textContent, 'Automatic (High)');
 });
 
 test('one line says what of the picture is reduced now, the most missed first', t => {

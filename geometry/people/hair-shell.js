@@ -1,5 +1,7 @@
 /**
  * Short hair as one shell over the skull, cut off along the hairline.
+ *
+ * @level part
  * @module
  */
 

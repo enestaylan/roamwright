@@ -137,6 +137,7 @@ function birdDepth(kind) {
  * @param {{ number: number, x: number, y: number, z: number, reach: number }} [options.noise] The world's last sudden noise, shared by its
  *   flocks: where it was, metres in the world, how far it is felt, and a `number` that changes with each. Its standing birds go up at it.
  * @param {boolean} [options.shadows=false] Whether the nearer ones cast shadows.
+ * @param {number} [options.reach=1] How many times as far off, and how many times as many, are drawn at each finer level.
  */
 export function createBirdFlock({
   count,
@@ -152,6 +153,7 @@ export function createBirdFlock({
   noise,
   shadows = false,
   roostUp,
+  reach = 1,
 }) {
   const kind = birdKind(named),
     span = kind.span * size,
@@ -171,11 +173,11 @@ export function createBirdFlock({
   for (const level of levels) if (level.mesh !== mesh) mesh.add(level.mesh);
 
   function levelOf({ detail, within, most }) {
-    const room = Math.min(count, most),
+    const room = Math.min(count, most * reach),
       geometry = new THREE.BufferGeometry(),
       pose = new THREE.InstancedBufferAttribute(new Float32Array(room * 4), 4).setUsage(THREE.DynamicDrawUsage),
       mesh = new THREE.InstancedMesh(geometry, material, room),
-      level = { mesh: mesh, pose, room, within: within * span, body: null, detail, used: 0, wanted: false };
+      level = { mesh: mesh, pose, room, within: within * span * reach, body: null, detail, used: 0, wanted: false };
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     mesh.frustumCulled = false; // until it has been flown once, and its bounds are known
     mesh.boundingSphere = new THREE.Sphere();

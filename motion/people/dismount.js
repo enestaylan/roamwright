@@ -1,5 +1,7 @@
 /**
  * A rider getting down from a horse: a leg over, a drop, the knees taking it.
+ *
+ * @level part
  * @module
  */
 

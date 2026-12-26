@@ -1,6 +1,8 @@
 /**
  * The works at a wall under siege, each where it stands on the ground: ladders, and barricades across a street's mouth. The engines that
  * throw, roll and ram are machines (geometry/machines/siege-kinds.js). Worker-safe.
+ *
+ * @level place
  * @module
  */
 

@@ -2,6 +2,8 @@
  * How a flock flies, bird by bird, about a place it is given anew each frame: gulls and crows wheel, each on a round of its own, beating a while and gliding a while; vultures ride
  * the air on held wings and seldom beat them; pigeons and starlings keep together and turn as one. Birds with a perch each leave it one after another when the visitor comes near, and
  * come back when it is quiet. Arithmetic only, with nothing allocated in a frame.
+ *
+ * @level place
  * @module
  */
 

@@ -2,5 +2,6 @@
 
 export { letGo, roomier } from './array-room.js';
 export { createNoise } from './noise.js';
+export { luminanceOf } from './color.js';
 export { angleDiff } from './scalar.js';
 export { drawsBetween, hashNumber, mulberry32 } from './random.js';

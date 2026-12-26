@@ -12,7 +12,7 @@ import { face } from 'roamwright/geometry/people/face-part.js';
 import { clothes, garment } from 'roamwright/geometry/people/garment-part.js';
 import { hand } from 'roamwright/geometry/people/hand-part.js';
 import { HEAD_PARTS } from 'roamwright/geometry/people/head-part.js';
-import { buildTool } from 'roamwright/geometry/props/tool-kinds.js';
+import { buildTool } from 'roamwright/geometry/props/build-tool.js';
 
 const STANDS = { x: -6.7, z: 7.2, apart: 0.95, off: 0.12 }, // metres: the first, how far the next, and how high over the ground clothes hang
   WOOD = [0.27, 0.17, 0.1],

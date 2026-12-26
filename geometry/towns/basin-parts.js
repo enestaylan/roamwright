@@ -1,6 +1,6 @@
 /**
  * Water kept in a court: a pool with its kerb of dressed stone and its floor of glazed tiles. The water is
- * a sheet of its own, for the page's own material lies on it: the joint `water` says where and how large (`addStillPool`, rendering/towns/ruins-fittings.js).
+ * a sheet of its own, for the page's own material lies on it: the joint `water` says where and how large (`addStillPool`, rendering/water/still-pool.js).
  * Worker-safe.
  *
  * ```js

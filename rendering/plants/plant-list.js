@@ -2,6 +2,8 @@
  * Which plants of a batch one kind of picture shows, and their draw: a list on the card, first where each kind's run of plants
  * begins, then the plants run by run, and the multi-draw that goes down it. The view and the shadows each have a list of their
  * own, so that what the view shows can be sent before its picture is begun and stays as it was through the shadows' draws.
+ *
+ * @level part
  * @module
  */
 import * as THREE from 'three';

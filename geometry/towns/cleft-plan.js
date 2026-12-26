@@ -7,6 +7,8 @@
  * along it; the town's ground digs it (land-town-ground.js, a plan's `cleft`), the town's plan keeps it clear of houses
  * (town-plan.js), and cleft-harbour.js builds its worked faces, ledges, causeways and nets from it. Plain arithmetic, the same
  * on a page, in a worker and in Node.
+ *
+ * @level part
  * @module
  */
 

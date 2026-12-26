@@ -5,6 +5,8 @@
  * frontage within a few degrees of one is squared to it, a back lot to the row it backs onto, a block's core to its longest
  * frontage. No lot presses into another lot, a way, a canal's reserve, a square or kept ground by more than a
  * party wall's touch: each is checked exactly against its neighbours as well as on the occupancy grid. Worker-safe.
+ *
+ * @level place
  * @module
  */
 

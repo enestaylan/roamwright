@@ -1,6 +1,8 @@
 /**
  * What a figure's surface adds to a world's surface material (surface-material.js): the cloth, hair, coat and skin pattern of
  * a dressed body, or a near person's own flesh and hair, as the pieces of shader text each stage takes.
+ *
+ * @level part
  * @module
  */
 

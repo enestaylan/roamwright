@@ -3,6 +3,8 @@
  * each a little over the one below as hair lies in layers, lifting only toward its tip; a lock of long hair is combed over the head
  * and hangs over the fall behind. It is drawn as a ribbon that comes to a point, rounded by its normals, its strands running on to its
  * edge. Lengths are metres from the head's middle.
+ *
+ * @level part
  * @module
  */
 

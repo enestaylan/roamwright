@@ -1,6 +1,14 @@
 /**
  * How a town of today is brought to the screen: the engine's chain of passes, for the dark where things meet, the glow of lamps at night
  * and smooth edges, gathered over several frames.
+ *
+ * ```js
+ * const picture = createCityPicture({ renderer, scene, camera });
+ * picture.draw(seconds); // each frame, in place of `renderer.render`
+ * ```
+ *
+ * @level world
+ * @need a town of today brought to the screen, with its dark corners and the glow of its lamps
  * @module
  */
 

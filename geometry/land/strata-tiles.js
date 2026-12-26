@@ -1,5 +1,15 @@
 /**
  * Cuts cliffs of layered rock into square tiles at three levels of detail that pass into each other.
+ *
+ * ```js
+ * const field = createStrataField({ seed: 7, cells: 8, spacing: 4 }), // its cliffs are planned from the land's heights
+ *   tiles = createStrataTiles({ size: 32, ...field });
+ * tiles.planRegion(); // on a worker, whose `regionPlan()` a page takes
+ * tiles.tilesIn(0, 0); // those of a box, for `createStrataCliffs`
+ * ```
+ *
+ * @level place
+ * @need cliffs of layered rock cut into tiles, near and far
  * @module
  */
 

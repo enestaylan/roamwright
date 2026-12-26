@@ -1,6 +1,8 @@
 /**
  * How a snake goes: it bends to either side and pushes from its bends, and every part of it passes where its head has passed. The head
  * swings about the way it means to go by a wave of the distance it has gone, so the path is a winding line and the body lies on it.
+ *
+ * @level part
  * @module
  */
 

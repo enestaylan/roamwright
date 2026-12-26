@@ -8,6 +8,8 @@
  * script how long that is.
  *
  * A leap is no fall (motion/people/figure-leap.js): who jumps down means to, and lands on their feet.
+ *
+ * @level part
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';

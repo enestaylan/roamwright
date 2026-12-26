@@ -4,6 +4,8 @@
  *
  * An outline is a list of `[x, z]` points in metres, not closed by repeating the first. It runs counter-clockwise seen from above
  * (x to the right, z towards you), so that walking along it the outside lies to the right.
+ *
+ * @level matter
  * @module
  */
 

@@ -2,6 +2,8 @@
  * Open map data as the plain lists the makers take. Such data comes as features (GeoJSON is the usual form): a shape in
  * degrees or metres with a few words about it. {@link readMapFeatures} sorts them into shores, rivers, lakes, streets, houses,
  * trees and quays and leaves what it does not know. The world loads the file; nothing is fetched here.
+ *
+ * @level place
  * @module
  */
 

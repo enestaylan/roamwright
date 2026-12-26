@@ -3,6 +3,8 @@
  * horse lines and fire pits), scattered horde/clan grounds, picket lines, and wagon forts/supply parks.
  * Re-exports all camp primitives (`buildTentLines`, `buildWagonLine`, `buildCampRampart`, etc.) so consumers
  * import every camp builder from this module. Worker-safe (no Three.js imports).
+ *
+ * @level place
  * @module
  */
 

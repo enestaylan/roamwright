@@ -3,6 +3,8 @@
  * (soot, guano, damp or moss) at its core to the underlying stone colour at its faded edges so the stone's own texture
  * runs through without decals or extra shader programs. Includes helpers for staining wall runs, tower faces and wall
  * stretches near perched points. Worker-safe.
+ *
+ * @level matter
  * @module
  */
 

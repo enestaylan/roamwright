@@ -2,6 +2,8 @@
  * A place's builders run whole as one pass, on a worker of a pool or on the page, and what they make is handed back as plain data
  * (structured-clone safe) for the page to lay (`createRegionPasses`). A pass changes nothing where it runs: what the builders leave in
  * shared lists is taken back out. Worker-safe: no Three.js and no page.
+ *
+ * @level place
  * @module
  */
 

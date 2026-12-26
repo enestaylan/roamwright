@@ -40,7 +40,7 @@ import { face } from 'roamwright/geometry/people/face-part.js';
 import { clothes } from 'roamwright/geometry/people/garment-part.js';
 import { hand } from 'roamwright/geometry/people/hand-part.js';
 import { HEAD_PARTS } from 'roamwright/geometry/people/head-part.js';
-import { buildTool } from 'roamwright/geometry/props/tool-kinds.js';
+import { buildTool } from 'roamwright/geometry/props/build-tool.js';
 
 const DOLL = {
   clothes: { part: clothes },

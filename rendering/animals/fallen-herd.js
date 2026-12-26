@@ -17,7 +17,7 @@
  * herd.update(); // each frame it is shown
  * ```
  *
- * @level whole
+ * @level place
  * @need a herd killed at a cliff's foot, or beasts dead on a field
  * @module
  */

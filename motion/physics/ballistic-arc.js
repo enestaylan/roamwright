@@ -1,5 +1,7 @@
 /**
  * The arc of something thrown or shot, and how it sticks in what it hits.
+ *
+ * @level matter
  * @module
  */
 

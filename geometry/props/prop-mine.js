@@ -5,6 +5,8 @@
  * two iron straps, laid on the ground as it lies); and a timber watch-tower (`propWatchTower`). Every dimension is in metres in
  * {@link MINE_PROPS_DEFAULTS}, so a world reads and changes them by name. An ore tub on those rails and the head-frame over a shaft are
  * machines (geometry/machines/mine-kinds.js, lifting-kinds.js). Worker-safe.
+ *
+ * @level place
  * @module
  */
 

@@ -4,6 +4,8 @@
  * little unevenness between the two sides, leave the surface whole, with no hole or crease at any strength.
  *
  * The names are the ones a head's data is written in (head-presets.js). Millimetres, as head-form.js.
+ *
+ * @level part
  * @module
  */
 import { clamp, sstep } from '../../math/numbers/scalar.js';

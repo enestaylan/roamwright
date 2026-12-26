@@ -2,6 +2,8 @@
  * What a walker's own height does when the ground drops away: a true fall, whatever its height, and legs that take it up. A step
  * down is the same fall, caught before it ends; a ledge leaves the walker in the air with the speed they had; and the speed they
  * meet the ground with goes on into knees that give and come up again, so that the eye never stops dead. Metres, seconds.
+ *
+ * @level world
  * @module
  */
 

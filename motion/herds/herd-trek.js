@@ -1,6 +1,8 @@
 /**
  * When each beast of a herd sets off for a place they all come to at one hour, so that none walks through another on the way: each goes
  * straight from its place to its new one at an even pace, so how near any two come is known without playing it.
+ *
+ * @level place
  * @module
  */
 import { clamp } from '../../math/numbers/scalar.js';

@@ -5,6 +5,8 @@
  *
  * Plain arrays, so a worker or a Node tool can split as well as the main thread: the triangles are reordered within one index
  * so that each tile is one run of it, and the vertices are left as they are (every tile reads the same attribute buffers).
+ *
+ * @level matter
  * @module
  */
 import { atOnce } from '../../runtime/frames/in-steps.js';

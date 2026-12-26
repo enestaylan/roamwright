@@ -2,6 +2,8 @@
  * Canal engineering structures for {@link geometry/towns/canal-network! | geometry/towns/canal-network}: stepped canal locks with
  * mitre gates and balance beams, arched stone street bridges, elevated high footbridges spanning
  * between tower pairs, and multi-tiered viewing galleries overlooking a reach. Worker-safe.
+ *
+ * @level place
  * @module
  */
 

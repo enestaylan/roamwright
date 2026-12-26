@@ -1,7 +1,7 @@
 /**
  * Measure signed distance to a land outline directly or bake distances for repeated shoreline queries.
  *
- * @level place
+ * @level matter
  * @need how far any point lies from the shore
  * @module
  */

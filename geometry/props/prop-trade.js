@@ -3,6 +3,8 @@
  * toll booth and a trough. The goods and the stalls are the engine's things (street-kinds.js) in a street's own colours, taken from its
  * random stream. Each is built into a house kit's builders (`B.wood`, `B.cloth`, ...) round the kit frame's origin, its front to +z.
  * Worker-safe.
+ *
+ * @level place
  * @module
  */
 

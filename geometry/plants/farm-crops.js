@@ -1,5 +1,7 @@
 /**
  * How the crops of watered fields stand: which grid they are drawn on near the eye, and the look of each.
+ *
+ * @level whole
  * @module
  */
 

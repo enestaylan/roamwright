@@ -1,5 +1,7 @@
 /**
  * Draws a whole cast's skins from one texture of bones, so that a crowded scene sends its bones once a frame and not once a figure.
+ *
+ * @level matter
  * @module
  */
 

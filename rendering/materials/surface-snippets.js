@@ -3,6 +3,8 @@
  * sloped and tiled roofs, foliage crowns, bedded rock, moss/lichen, and weathered walls.
  * All snippets expect the projected surface varyings (`vL`, `vLN`, `vHalf`, `vSeed`, `vCW`)
  * and `uTex` / `gH` provided by `createSurfaceMaterialFactory`.
+ *
+ * @level part
  * @module
  */
 
@@ -317,10 +319,18 @@ export function tileRoofColorGLSL({ scale, gain }) {
  * ragged at its grazing rims and between its sprays; wood wears its bark (`vBark`: its place on the bark and `barkCode`, cut
  * from the texture array `uBark`), or, where it has none, is shaded by the same texture as the foliage.
  *
- * @param {{ scale: string }} options
+ * @param {{ scale: string, farLeaves?: boolean }} options `farLeaves`: a card drawn smaller than its picture is not thinned at all: there the
+ *   picture's texels hold little more than what draws them, so that whatever asks for more takes the crown away.
  * @returns {string} GLSL snippet for `#include <map_fragment>`.
  */
-export function foliageColorGLSL({ scale }) {
+export function foliageColorGLSL({ scale, farLeaves = false }) {
+  const far = farLeaves
+      ? `vec2 cardStep = fwidth(vCard.xy) * vec2(textureSize(uLeafCards, 0));
+        float small = smoothstep(1.0, 3.0, max(cardStep.x, cardStep.y));
+        `
+      : '',
+    least = farLeaves ? 'mix(0.5, 0.36, small)' : '0.5',
+    thinned = farLeaves ? '(1.02 - 0.52 * smoothstep(0.03, 0.26, facing)) * (1.0 - small)' : '1.02 - 0.52 * smoothstep(0.03, 0.26, facing)';
   return `/* glsl */
 #ifdef FLAT_SHADED
       vec3 foliageViewN = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition)));
@@ -331,11 +341,11 @@ export function foliageColorGLSL({ scale }) {
         vec2 leafTexel = texture2D(uLeafCards, vCard.xy).rg;
         // the leaves of the card, and the sky between them; a card is written on both faces, so under a material that draws both
         // sides only the face turned to the eye is drawn
-        if (leafTexel.g < 0.5 || !gl_FrontFacing) discard;
+        ${far}if (leafTexel.g < ${least} || !gl_FrontFacing) discard;
         // a spray is no board: one seen along its plane thins out to nothing before its edge would show as a line
         vec3 cardWay = cross(dFdx(vViewPosition), dFdy(vViewPosition));
         float facing = abs(dot(cardWay, vViewPosition)) * inversesqrt(max(dot(cardWay, cardWay) * dot(vViewPosition, vViewPosition), 1e-20));
-        if (leafTexel.g < 1.02 - 0.52 * smoothstep(0.03, 0.26, facing)) discard;
+        if (leafTexel.g < ${thinned}) discard;
         float tone = leafTexel.r * 1.275;      // a leaf's own tone, 1 for an average leaf
         gH = 0.5;                              // no relief: the tone jumps at every leaf's edge, and its slopes would scatter the
                                                // card's normals; the card's own bent and cupped normals carry the light

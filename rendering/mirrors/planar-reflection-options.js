@@ -1,6 +1,8 @@
 /**
  * Default configuration, water-body option normalization, and pure math helpers for
  * `createPlanarReflection` (`rendering/mirrors/planar-reflection.js`).
+ *
+ * @level world
  * @module
  */
 

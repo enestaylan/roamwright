@@ -2,6 +2,8 @@
  * What the years do to a pitched roof: a ridge that has settled between its gables, slopes hollowed where the rafters gave, eaves that
  * wander, and here and there a tile slipped or gone. Read from a house's own rolls (window-dress.js), never drawn from its random
  * stream, so a house keeps every other choice it had. Worker-safe.
+ *
+ * @level matter
  * @module
  */
 

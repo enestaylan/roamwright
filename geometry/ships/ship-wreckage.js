@@ -1,6 +1,13 @@
 /**
  * What a broken ship leaves on a shore: beams, planks and ribs, each worn, a little sprung and splintered where it gave way. Plain
  * arrays, for workers and the page alike.
+ *
+ * ```js
+ * brokenTimber(into, [0, 0.1, 0], [3.2, 0.3, 0.8], { breadth: 0.22, depth: 0.14, colour: [0.1, 0.08, 0.06], seed: 4 });
+ * ```
+ *
+ * @level part
+ * @need timbers of a wreck on a shore
  * @module
  */
 import { createHash } from '../../math/numbers/random.js';

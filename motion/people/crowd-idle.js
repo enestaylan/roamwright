@@ -9,6 +9,8 @@
  * visit, and nothing is kept between frames. Angles are radians on the crowd rig (`crowd-pose.js`): an arm's x raises it forward
  * when negative, its z swings it out from the side by `s` (-1 for the arm and leg at -x, 1 for those at +x); a forearm's x bends
  * the elbow when negative; a thigh's x swings the leg forward when negative and a shin's bends the knee when positive.
+ *
+ * @level part
  * @module
  */
 

@@ -3,6 +3,8 @@
  * and flowers, over a crown with gaps in it, dead wood among the living and litter or blown sand at the foot. A kind is a row of
  * numbers (`geometry/plants/shrub-kinds.js`), so a world adds its own. Far off the same crown stands in fewer, larger leaves on its
  * boughs. Drawn by `rendering/plants/plant-material.js`. Worker-safe.
+ *
+ * @level whole
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';

@@ -1,5 +1,7 @@
 /**
  * One toad on its own skeleton, for a near view.
+ *
+ * @level whole
  * @module
  */
 

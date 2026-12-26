@@ -3,6 +3,8 @@
  * of domed halls with slender spires on a stepped rise. The halls and spires go through the caller's town-house placer, so a
  * world keeps its own houses and colours; the dais and the rise are stone blocks among the town's far parts (`K.town`, drawn
  * near and far as the houses' parts are), with a walkable deck on every step.
+ *
+ * @level place
  * @module
  */
 

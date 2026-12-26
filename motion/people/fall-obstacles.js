@@ -6,6 +6,8 @@
  * where it cannot be flying over them, and one that falls from its feet or a saddle as far up as it reaches. What the body began in (the top of the wall it fell from) lets it pass until it has come clear of it.
  * People who lie on the ground and horses, standing or lying, are beams (body-beams.js) the body itself is held out of as it steps.
  * Metres and seconds.
+ *
+ * @level part
  * @module
  */
 import { gatherBeams } from './body-beams.js';

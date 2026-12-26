@@ -3,6 +3,8 @@
  * hair is, a second colour of cloth, how worn their clothes are, and which of a look's choices they wear. It goes into one texel at the
  * end of a person's row of the pose texture, from which the crowd's vertex shader bends the one body all of a look share
  * (rendering/people/crowd-own-shader.js). Pure arithmetic; worker-safe.
+ *
+ * @level part
  * @module
  */
 

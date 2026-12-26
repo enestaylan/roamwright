@@ -2,7 +2,7 @@
  * The measurements a page can be asked for by name (`?probe=<name>`), each of one question: which part of the ground's shader costs what, what
  * the passes of the picture cost, how many frames are shown, and so on.
  *
- * @level world
+ * @level page
  * @module
  */
 import { parseLowTrials } from '../../runtime/frames/perf-probe.js';

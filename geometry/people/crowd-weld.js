@@ -2,6 +2,8 @@
  * Welds a sculpted figure's attribute arrays and optional over-clothes into the compact,
  * 17-bone instanced crowd layout (position, byte normal/colour, palette slot, garment tag,
  * two joint indices, blend weight, and index). Pure typed-array arithmetic; worker-safe.
+ *
+ * @level part
  * @module
  */
 

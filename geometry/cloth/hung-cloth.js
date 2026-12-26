@@ -3,6 +3,8 @@
  * flags on their poles and canvas stretched over a frame, each vertex tagged with how it is held (motion/weather/cloth-wind.js) so the
  * cloth material moves it in the wind. Every sheet is drawn on both faces. Worker-safe; only a line of banners
  * draws random numbers, from the stream it is given.
+ *
+ * @level part
  * @module
  */
 import { dim } from '../../math/numbers/color.js';

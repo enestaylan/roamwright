@@ -1,6 +1,8 @@
 /**
  * What is in the mouth of a great beast (limbed-body.js, saurian-body.js): two rows of teeth of unlike size, each rooted in a gum that swells round it and
  * sinks between it and the next, and a tongue on the floor of the jaw. The lips, the palate and the jaw itself are the skull's (beast-skull.js).
+ *
+ * @level part
  * @module
  */
 import { clamp, lerp, sstep, TAU } from '../../math/numbers/scalar.js';

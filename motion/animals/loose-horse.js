@@ -2,6 +2,8 @@
  * How a horse goes with nobody in its saddle: led by the bridle, down and sliding on, or running out what pace it had. The figures'
  * horses (mount-actions.js) are led by the same step as those a scene's forecast has (saddle-forecast.js).
  * Metres, radians and seconds. Pure: no Three.js, no DOM.
+ *
+ * @level part
  * @module
  */
 import { cycleDelta } from '../../math/numbers/periodic.js';

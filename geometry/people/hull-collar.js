@@ -1,6 +1,8 @@
 /**
  * The water about a hull: the line her side cuts through the surface, and a collar of water laid along it, fine at her planking
  * and coarser outward, for the waves to be raised in where they meet her. Plain arithmetic, for workers and the page alike.
+ *
+ * @level part
  * @module
  */
 

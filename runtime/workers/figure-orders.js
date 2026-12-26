@@ -3,6 +3,8 @@
  * largest a page would do in a frame when someone first comes into sight. An order is asked for as soon as a person (or a
  * crowd's look) is likely to be seen and is bound when it has come, a few a frame; the page never waits for one in a frame.
  * Where workers cannot be had, or an order fails, the page builds the bodies itself.
+ *
+ * @level whole
  * @module
  */
 const COST = 0.25, // a body is a quarter of an ordinary job (runtime/workers/pool.js, run): it goes to a worker with little to do, past the long jobs

@@ -4,6 +4,8 @@
  * water held back in the opening by a power: a river or a sea stopped where it stands, deep and dark at its foot, lit from a
  * surface above by threads of light that drift across it, silt hanging in it, and a skin that runs slowly down its face.
  * With `curl` its top leans over, as a wave's does before it breaks; several, one behind another, are a wave of mist. One draw, no texture.
+ *
+ * @level part
  * @module
  */
 

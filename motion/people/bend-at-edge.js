@@ -1,6 +1,8 @@
 /**
  * How far somebody may bend forward beside a table, a counter or a rail that is high for them: a child who gets up from one, or
  * is pulled toward it, keeps the breast and the head before its edge until they are over it. Places are metres in the world.
+ *
+ * @level part
  * @module
  */
 import { Vector3 } from 'three';

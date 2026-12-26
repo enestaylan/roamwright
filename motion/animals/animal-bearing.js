@@ -2,6 +2,8 @@
  * A horse's bearing on top of its gait (motion/animals/quadruped.js moves the legs): the neck that nods with the walk, leads rein turns and
  * reaches out at a gallop, asynchronous ears that swivel and flick, a multi-joint tail that swishes and streams, a hind leg rested
  * with settled hip weight at a halt; and the moments of its stride as plain geometry, for the hundreds of a troop.
+ *
+ * @level part
  * @module
  */
 

@@ -1,6 +1,13 @@
 /**
  * A sheet of short sticks with knobs at their ends, thrown every way through the air: bones, splinters, spent arrows, a storm's
  * litter. One sheet is one geometry, to be drawn many times over, staggered, as it falls.
+ *
+ * ```js
+ * const sheet = stickShower(mulberry32(4), { count: 60, size: [10, 6, 4], colour: () => [0.5, 0.45, 0.36] }); // drawn many times over, staggered
+ * ```
+ *
+ * @level part
+ * @need bones, splinters or spent arrows flying through the air
  * @module
  */
 

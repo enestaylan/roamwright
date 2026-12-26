@@ -1,5 +1,7 @@
 /**
  * A wall of stones laid without mortar: how it is built up, in one place for the walls of fields, farms and roads.
+ *
+ * @level part
  * @module
  */
 

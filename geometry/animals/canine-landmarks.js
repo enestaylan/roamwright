@@ -2,6 +2,8 @@
  * Where the joints, the eyes, the mouth and the dock of a canine's build are, as a wolf's are measured: the elbow a little over half its height
  * up and level with the breastbone, the wrist and the hock low, the head a third of its height long, half of that the muzzle. In withers
  * heights, paws at y = 0, nose to +z. What a build's numbers mean is in animal-canine-breeds.js.
+ *
+ * @level part
  * @module
  */
 

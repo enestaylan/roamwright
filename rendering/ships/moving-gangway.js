@@ -1,4 +1,9 @@
-/** A boarding bridge with a fixed hinge and a shoe that follows a rolling deck. @module */
+/**
+ * A boarding bridge with a fixed hinge and a shoe that follows a rolling deck.
+ *
+ * @level whole
+ * @module
+ */
 import * as THREE from 'three';
 import { GB } from '../../geometry/builder/builder.js';
 import { buildGangway } from '../../geometry/towns/harbour-gangway.js';

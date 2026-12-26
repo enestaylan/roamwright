@@ -4,6 +4,8 @@
  * way as the hips roll the other, like a snake on hot stones. An actor's `warp` (0 to 1) eases towards its `warpTo`, which a
  * scene sets; at 0 the body is its own again. A look's `knobs` ({ count, colour }) also pushes knobs of bone out along the
  * warped arms, under the skin or the sleeve (colour: what covers the arm there).
+ *
+ * @level part
  * @module
  */
 import * as THREE from 'three';

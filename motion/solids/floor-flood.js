@@ -1,5 +1,7 @@
 /**
  * How much of a floor a walker comes to, by their own steps.
+ *
+ * @level matter
  * @module
  */
 

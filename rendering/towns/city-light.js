@@ -1,5 +1,15 @@
 /**
  * The light of a town of today: a clear day, a wet one and a night, each with its sky, its sun and what the panes mirror.
+ *
+ * ```js
+ * const uniforms = cityUniforms(),
+ *   light = createCityLight({ scene, renderer, noise: createNoise(5), uniforms, glassUniforms: cityGlassUniforms(uniforms, null) });
+ * light.set({ rain: false, night: true });
+ * light.follow(camera); // each frame
+ * ```
+ *
+ * @level world
+ * @need the light of a town of today: a clear day, a wet one, a night
  * @module
  */
 

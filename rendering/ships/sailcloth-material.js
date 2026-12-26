@@ -1,6 +1,8 @@
 /**
  * A ship's canvas and rope as one ready material that works in the wind, for a world that builds its ships with the ship kit and has
  * no cloth of its own.
+ *
+ * @level matter
  * @module
  */
 import * as THREE from 'three';

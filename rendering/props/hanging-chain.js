@@ -3,6 +3,8 @@
  * between `begin()` and `finish()`, each link turned along the span's sagging curve and the alternate ones a quarter round, so
  * the chain reads as links and not a rod. The caller writes a span's ends into `from` and `to` and calls `addSpan()`: nothing is
  * made in a frame.
+ *
+ * @level part
  * @module
  */
 

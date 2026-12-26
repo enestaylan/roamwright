@@ -3,6 +3,8 @@
  * convex body cut by planes: a skin of small faces that touch a rounded block all round, and a few large ones where it broke. Its
  * light follows the faces' sizes, so that a break stays flat and what is worn is round, and its sharp edges are chipped where they
  * were struck. Pure arithmetic, worker-safe.
+ *
+ * @level matter
  * @module
  */
 

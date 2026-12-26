@@ -3,6 +3,8 @@
  * gullies cut down through it and bays are eaten into it. From the top down it stands in storeys, each a sheer face over a
  * sloping ledge, of beds of uneven thickness; stretches have fallen out of it, and in places the bed that caps it has gone. Read
  * along a rim and down a face by `geometry/land/cliff-columns.js`. Plain arithmetic, the same on a page and in a worker.
+ *
+ * @level part
  * @module
  */
 

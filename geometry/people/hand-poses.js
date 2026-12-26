@@ -1,5 +1,7 @@
 /**
  * How the hands of a figure lie as it is built: open, slack, flat, or closed on what each holds.
+ *
+ * @level part
  * @module
  */
 import { HAND_L, HAND_R, ITEM_L, ITEM_R, OPEN_L, OPEN_R } from '../bodies/figure-bones.js';

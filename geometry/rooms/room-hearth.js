@@ -2,6 +2,8 @@
  * A hearth against a room's wall: a chimney breast of stone up to the ceiling, its firebox with a sooted back and cheeks, a
  * lintel and a mantel shelf, a hearthstone, and a fire of logs on iron dogs that lights the room (an emitter of its baked light
  * and a fire site), with the box under the mantel its smoke is held in.
+ *
+ * @level part
  * @module
  */
 

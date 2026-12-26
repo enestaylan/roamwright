@@ -1,6 +1,8 @@
 /**
  * The heads of cattle and bison as parts of a field (geometry/bodies/creature-field.js), in the head's own lengths from the poll: across, out from the line of the
  * face, down along it. A broad flat brow between the eyes, a long straight face that narrows under them, a deep jaw, and the wide wet muzzle.
+ *
+ * @level part
  * @module
  */
 

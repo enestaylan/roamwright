@@ -1,6 +1,8 @@
 /**
  * The coat of an ape: long loose hair on the back, the flanks and the limbs, thin on the belly, and none on the face, the ears, the hands and the
  * feet, which are creased leather. A build with no `fur` is bare all over.
+ *
+ * @level part
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';

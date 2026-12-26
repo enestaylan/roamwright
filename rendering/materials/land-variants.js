@@ -10,6 +10,8 @@
  * Variants hang on their ground: each is built from the ground's layers and steps as they stand each time it compiles, and its
  * key from the ground's key, so a patch laid into the ground later ({@link patchLandMaterial}: maps baked while the land is
  * already drawn) reaches every variant made from it. A patch lets go of the programs the ground and its variants had before.
+ *
+ * @level matter
  * @module
  */
 

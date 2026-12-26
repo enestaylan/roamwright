@@ -1,5 +1,7 @@
 /**
  * The words and numbers of an on-screen readout of performance; drawing the box is the page's own.
+ *
+ * @level page
  * @module
  */
 

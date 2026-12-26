@@ -7,6 +7,8 @@
  *
  * A blow or a throw is as quick as its frames have it and is left as it is. Over a cut of the camera nothing is eased: the new shot shows
  * each body as it now stands.
+ *
+ * @level part
  * @module
  */
 import { Quaternion, Vector3 } from 'three';

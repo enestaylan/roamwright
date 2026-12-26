@@ -5,6 +5,7 @@
  * meshes per painted frame so shadow-map passes do not absorb an entire newly shown object or
  * streamed region in one frame.
  *
+ * @level part
  * @module
  */
 

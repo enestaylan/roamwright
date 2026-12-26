@@ -1,5 +1,7 @@
 /**
  * A house kit's roofs: pitched roofs with eaves, barge boards and ridges, dormers, chimneys and their soot, finials. Worker-safe.
+ *
+ * @level part
  * @module
  */
 

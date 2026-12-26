@@ -2,6 +2,14 @@
  * The herds of the pastures about a place, gathered into one crowd for each kind of beast: a herd inside a round pen's rails, one
  * spread in a wide ring about something, or beasts loose each at a spot of its own. Every beast is a crowd member at graze
  * (motion/herds/herd-graze.js, motion/herds/pen-flocks.js), for a crowd registry to draw. Arithmetic only, worker-safe.
+ *
+ * ```js
+ * const [sheep] = pastureHerds([{ kind: 'sheep', x: 40, z: -10, radius: 12, count: 8 }]);
+ * sheep.list; // the members of a crowd
+ * ```
+ *
+ * @level place
+ * @need beasts grazing in pens and about a village
  * @module
  */
 

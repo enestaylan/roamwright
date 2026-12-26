@@ -1,6 +1,8 @@
 /**
  * A town's lamps as a map of texels square to the world: each lamp's pool of light falling off with the square of the distance to its
  * reach, added together and held to 1, as bytes. Worker-safe.
+ *
+ * @level part
  * @module
  */
 

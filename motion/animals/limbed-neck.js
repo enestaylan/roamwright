@@ -1,6 +1,8 @@
 /**
  * How a limbed beast carries its head: the neck, of two bones or of more, the head on it, the jaw, and the tail that answers them behind. No Three.js: only
  * the bones' own turns are written.
+ *
+ * @level part
  * @module
  */
 import { NAPES } from '../../geometry/animals/limbed-landmarks.js';

@@ -2,6 +2,8 @@
  * Bedded rock beyond the reach of its real geometry. A mesh of two-metre cells cannot carry beds of a metre or two, so from there on
  * the layers are drawn: a one-row texture of the beds is read by the bedding height each vertex carries, and its mipmaps run finer
  * beds together into their mean tone instead of a shimmer.
+ *
+ * @level matter
  * @module
  */
 

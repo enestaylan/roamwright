@@ -2,6 +2,8 @@
  * Keeps what moves out of solids: a mountain, a tower, a floating mass that drifts and turns. A move is swept along its whole
  * way, so that no speed jumps through a face, and goes on along the face it meets. Among buildings (`motion/solids/solid-shell.js`) a
  * slow body comes as near as its own breadth, and so through a door; a fast one keeps further off.
+ *
+ * @level matter
  * @module
  */
 

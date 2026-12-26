@@ -6,6 +6,8 @@
  * ```js
  * defineKind('people', 'rangers', { title: 'Rangers', looks: ['soldier', { wears: [...], gear: ['longbow'] }], armed: true });
  * ```
+ *
+ * @level part
  * @module
  */
 import { kindOf } from '../../runtime/kinds/kinds.js';

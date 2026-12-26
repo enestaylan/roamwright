@@ -1,5 +1,7 @@
 /**
  * One key for a cell of a grid, for a Map of what stands in each cell (colliders, buckets of points).
+ *
+ * @level matter
  * @module
  */
 

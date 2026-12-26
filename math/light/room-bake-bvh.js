@@ -2,6 +2,8 @@
  * Flat binary AABB BVH over packed oriented-box occluders for CPU interior light baking (worker-safe).
  * Accelerates ambient-occlusion neighbourhood queries and window/lamp segment occlusion while preserving
  * bit-identical results against exhaustive linear scans.
+ *
+ * @level matter
  * @module
  */
 

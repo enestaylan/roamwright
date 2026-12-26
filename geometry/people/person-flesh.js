@@ -1,6 +1,8 @@
 /**
  * What of someone's body their clothes leave bare: the neck and throat under a known person's own head, their arms, and their
  * hands (hand-form.js) and feet (figure-feet.js), as living flesh beside the head's (flesh-mesh.js) on a near body, and in the body's own skin on a far one.
+ *
+ * @level part
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';

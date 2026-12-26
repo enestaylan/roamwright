@@ -2,6 +2,8 @@
  * The far facade's body house dressings beyond its windows, as its near build lays them: a ground storey of another material
  * than its walls, a wall of planks, and a boarded front (surface-snippets.js's facadeColorGLSL reads these for a wall dressed with
  * layout body: window-dress.js's DRESS_FOOT, the wooden house's `wood` and BOARDS).
+ *
+ * @level part
  * @module
  */
 

@@ -3,6 +3,8 @@
  * its corners and in the middle, ropes from them up to the peak, trodden earth that runs on outside the door, a rug and two hanging
  * lamps. It is pitched in a room just started (`startRoom` of `room-frame.js`) and hands back what the room's finish asks of a
  * shell, so that a world only lays the furniture. It stands apart from the room kit, so that only a room that is a tent loads it.
+ *
+ * @level place
  * @module
  */
 import { C, createUnitShapes, stick } from '../builder/primitives.js';

@@ -2,6 +2,24 @@
  * Small plants standing about the walker: grass and what grows in it, or a field's crop. The ground is a grid of cells, ring
  * within ring (`SWARD_RINGS`), in each of which the caller's `place` stands a plant or none. The cells are filled and culled a
  * tile at a time, so that what is behind the eye costs nothing, and all the tiles of a patch are one draw (`plant-batch.js`).
+ *
+ * ```js
+ * const { tuftPatch } = createTuftPatch({
+ *   camera,
+ *   scene,
+ *   currentSpace: () => 'land',
+ *   density: () => 42,
+ *   plants: ['grass'],
+ *   plantGeometry: () => geometry,
+ *   batchMaterial: () => material,
+ *   hash: createHash(3),
+ * });
+ * const meadow = tuftPatch(() => 'land', groundAt, () => true); // a plant in every cell; the third says what stands where
+ * meadow.update(); // each frame
+ * ```
+ *
+ * @level place
+ * @need grass and small plants, or a crop, thick about the walker
  * @module
  */
 import { SCATTER_TILES, createScatterTiles } from '../../geometry/land/scatter-tiles.js';
@@ -12,7 +30,6 @@ import { createPlantBatch, mergePlantModels } from './plant-batch.js';
 const FULL = 42, // what `density` says where nothing is spared
   PLACED_FOR = 1.3, // metres across the cell a caller's widths are given for when it names no rings of its own ...
   OVERLAP = 2.4, // ... and how much broader than its smaller cell's share a tuft then is, so neighbours close up into a sward
-  OVER_GROUND = 45, // metres over the ground above which nothing is drawn: from the air the ground's own colour stands for it
   SEEDS = [301, 302], // of the two numbers every cell has: where in the cell its plant stands, and what it is like
   HELD = SCATTER_TILES.lead + SCATTER_TILES.keep,
   // the most tiles of a ring that can be held at once: all that a disc of its reach, and what is kept beyond, can touch
@@ -25,6 +42,8 @@ const FULL = 42, // what `density` says where nothing is spared
  * @param {THREE.Object3D} options.scene - Where the patch's meshes are added (on layer 1).
  * @param {() => unknown} options.currentSpace - The space the camera is in, compared with each patch's `home()`.
  * @param {() => number} options.density - How far the quality lets the plants stand: 42 the whole way, 0 not at all.
+ * @param {readonly number[]} [options.reach=[1]] - How many times as far as it says each ring stands, from the inmost; the last holds for those after it.
+ * @param {number} [options.overGround=45] - Metres over the ground above which nothing is drawn: from the air the ground's own colour stands for it.
  * @param {(name: string, detail: number) => THREE.BufferGeometry | null} options.plantGeometry - The geometry of the plant called `name` for the
  *   ring `detail`, in the layout of `geometry/plants/plant-parts.js`, or null where it is not seen so far off.
  * @param {string[]} options.plants - The names of all that may stand in a patch: with the first patch each is grown once, for the visit.
@@ -36,7 +55,19 @@ const FULL = 42, // what `density` says where nothing is spared
  *   plant grows through one while it is there.
  * @returns {{ tuftPatch: Function }} `tuftPatch(home, ground, place, rings)`, which returns a patch.
  */
-export function createTuftPatch({ camera, scene, currentSpace, density, plants, plantGeometry, batchMaterial, hash, floors = null }) {
+export function createTuftPatch({
+  camera,
+  scene,
+  currentSpace,
+  density,
+  reach: stretch = [1],
+  overGround = 45,
+  plants,
+  plantGeometry,
+  batchMaterial,
+  hash,
+  floors = null,
+}) {
   const kindOf = new Map(plants.map((name, i) => [name, i])),
     grown = new Map(); // all the plants for so many rings in one geometry, shared by every patch of as many
   const modelsFor = levels => {
@@ -75,8 +106,9 @@ export function createTuftPatch({ camera, scene, currentSpace, density, plants, 
    * for when the caller's rule changes; `release`, which takes the patch out of the scene for good; `meshes`, the one it is drawn by; and `batch`,
    * which tells what stands (`plant-batch.js`).
    */
-  function tuftPatch(home, ground, place, rings = SWARD_RINGS) {
-    const models = modelsFor(rings.length),
+  function tuftPatch(home, ground, place, asked = SWARD_RINGS) {
+    const rings = asked.map((ring, k) => ({ ...ring, reach: ring.reach * (stretch[k] ?? stretch.at(-1)) })),
+      models = modelsFor(rings.length),
       batch = createPlantBatch({
         models,
         levels: rings.map(ring => ({ slots: tilesOf(ring), most: 2 * ring.side ** 2 })),
@@ -96,7 +128,7 @@ export function createTuftPatch({ camera, scene, currentSpace, density, plants, 
 
     function fill(tile) {
       const { cell, side } = rings[tile.level],
-        spread = rings === SWARD_RINGS ? (OVERLAP * cell) / PLACED_FOR : 1;
+        spread = asked === SWARD_RINGS ? (OVERLAP * cell) / PLACED_FOR : 1;
       for (let row = tile.row * side; row < (tile.row + 1) * side; row++)
         for (let col = tile.col * side; col < (tile.col + 1) * side; col++) {
           const stood = hash(col, row, SEEDS[0]),
@@ -140,7 +172,7 @@ export function createTuftPatch({ camera, scene, currentSpace, density, plants, 
       const share = Math.min(1, density() / FULL),
         { x, y, z } = camera.position,
         height = y - ground(x, z);
-      mesh.visible = share > 0 && currentSpace() === home() && height < OVER_GROUND;
+      mesh.visible = share > 0 && currentSpace() === home() && height < overGround;
       if (!mesh.visible) return;
       floors?.sync();
       if (share !== reached) {

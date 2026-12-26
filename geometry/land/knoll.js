@@ -5,6 +5,8 @@
  * and its top rough, the roughness growing towards the rim. {@link knollRings} gives it as rings of points from the outer edge
  * of its sand inwards to its middle, and {@link layKnoll} turns them into smoothly lit, coloured triangles. Pure arithmetic,
  * worker-safe.
+ *
+ * @level part
  * @module
  */
 

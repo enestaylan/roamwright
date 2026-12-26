@@ -1,6 +1,8 @@
 /**
  * The building maker for an old town: a building of a map (`planMapBuildings`) as specs of the house kit, a spec to each block of its
  * plan, and those specs stood in a settlement, plain from afar and built in detail near by.
+ *
+ * @level place
  * @module
  */
 

@@ -2,6 +2,8 @@
  * Scene script coordinate resolution and step-analysis helpers: resolves anchor-relative positions,
  * named places, `['ground', offset]` heights, continuous walks, prop-carried moves, and blast wear.
  * Pure runtime module with zero Three.js or DOM dependencies.
+ *
+ * @level world
  * @module
  */
 

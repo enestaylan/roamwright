@@ -1,6 +1,8 @@
 /**
  * A beast's whiskers: long stiff hairs in rows from the pads beside its nose, short and forward at the front of a row, long and swept out and back at its
  * end, and a few over each eye. Each is rooted in the skin, bends under its own weight and runs out to a point. No two are alike, nor are the two sides.
+ *
+ * @level part
  * @module
  */
 import { hashNumber } from '../../math/numbers/random.js';

@@ -2,6 +2,8 @@
  * Two hands of one person that lie on one another, as clasped before the belt or behind the back, or each on the other arm: how far the one
  * goes for them to touch and not to pass into each other. A hand is told by balls here, in its flesh from the wrist to the fingers' ends, as
  * it hangs slack.
+ *
+ * @level part
  * @module
  */
 import { lerp } from '../../math/numbers/scalar.js';

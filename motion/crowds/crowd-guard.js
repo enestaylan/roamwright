@@ -1,6 +1,8 @@
 /**
  * How one of the many fights and stands ready, near enough to be read and cheap enough for an army: the feet through the same
  * stride as a walker's (biped-cycle.js), so that they hold the ground, the trunk and arms over them.
+ *
+ * @level part
  * @module
  */
 import { createHash } from '../../math/numbers/random.js';

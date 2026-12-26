@@ -3,6 +3,8 @@
  * pooled kit as it would any (genHouse included): a plain house is noted with where it goes instead and built on another core
  * meanwhile; `mesh` then makes the kit's meshes with every house in its place, and its lit windows in theirs, as the page alone would
  * have built them.
+ *
+ * @level whole
  * @module
  */
 

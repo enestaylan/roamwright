@@ -1,6 +1,8 @@
 /**
  * A scarf wound twice round the neck of someone who is dressed: one long roll of gathered wool, its pleats running along it, the lower
  * turn slack over the breast, and its ends falling from under the roll in pleats of their own to a fringe.
+ *
+ * @level part
  * @module
  */
 import { dim } from '../../math/numbers/color.js';

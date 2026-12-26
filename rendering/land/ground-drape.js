@@ -3,6 +3,8 @@
  * earth (scuffs, hoof/foot prints, wandering wheel ruts, flat dung), dried cracked clay plates,
  * pooled stains and forest-floor leaf/needle litter, and meshes gathered patches together with
  * instanced loose stones and droppings.
+ *
+ * @level part
  * @module
  */
 

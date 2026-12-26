@@ -4,6 +4,8 @@
  * foot that is too low is lifted to the ground, its knee bending further and its thigh turning the least that takes. The feet
  * of a body that falls or gets up stay where it stands, until it is more down than up; those of one that rises from a seat or
  * sits down go where that has them (posture-change.js).
+ *
+ * @level part
  * @module
  */
 import { Quaternion, Vector3 } from 'three';

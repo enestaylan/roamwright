@@ -3,6 +3,8 @@
  * patches; made good here and there with a newer mix; cracked in hairlines; and on the older houses fallen from the bricks
  * under it, mostly near the street. How old a house's coat is comes from its walls' own colour, so no two neighbours of
  * different colours have aged alike, and nothing is stored for it.
+ *
+ * @level matter
  * @module
  */
 

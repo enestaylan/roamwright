@@ -1,6 +1,8 @@
 /**
  * A game played on the ground or a table top: a long wooden board with two rows of hollows, the small pieces lying in them,
  * and the same pieces spilled. Metres, the foot of the board and the ground under the pieces at the origin. Worker-safe.
+ *
+ * @level whole
  * @module
  */
 import { C, TRS, defaultUnitShapes } from '../builder/primitives.js';

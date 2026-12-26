@@ -2,6 +2,8 @@
  * Scene camera driver and shot helpers: samples scripted tracks (including actor-carried `camOn`
  * origins), protects headroom on tight master lenses, computes continuous gallop ground tremor,
  * applies narrow-screen pullback, drives stage lights, depth-of-field, shadow focus, and cut events.
+ *
+ * @level world
  * @module
  */
 

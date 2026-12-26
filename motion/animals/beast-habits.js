@@ -1,6 +1,8 @@
 /**
  * What a cat, a bear, an ape, a rat or a boar does by itself when it stands and nothing holds it (motion/animals/beast-bearing.js poses it): each kin has its own round of habits,
  * and each animal its own time and order of them.
+ *
+ * @level part
  * @module
  */
 import { TAU, sstep } from '../../math/numbers/scalar.js';

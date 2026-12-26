@@ -1,5 +1,7 @@
 /**
  * The rhythm of a spoken line worked out from its text: when the mouth moves and when it rests, with no sound to go by.
+ *
+ * @level part
  * @module
  */
 

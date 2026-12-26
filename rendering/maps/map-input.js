@@ -1,5 +1,7 @@
 /**
  * Interactive map canvas sizing and pointer/pinch/wheel/tap controller.
+ *
+ * @level page
  * @module
  */
 import { fitMapDimensions } from '../../runtime/maps/map-view.js';

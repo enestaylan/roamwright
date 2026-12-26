@@ -2,6 +2,8 @@
  * Where a loose stone may lie on uneven ground, and how: on a slope it leans with the ground and is sunk until no side of its foot
  * stands clear, and on a face too steep to hold it, or on the brow of a drop, it does not lie at all. Asked for while stones are being
  * strewn, before anything is built; stones already built are let down by `settleStones` (geometry/stones/stone-rest.js).
+ *
+ * @level part
  * @module
  */
 

@@ -1,6 +1,8 @@
 /**
  * The dead and what holds them, for any graveyard: a house tomb under its dome, and a skeleton lying in its grave, whole or pulled
  * apart. Built into a builder's `stone` (tomb) or any builder (bones), at a point and a bearing of the builder's own. Worker-safe.
+ *
+ * @level place
  * @module
  */
 

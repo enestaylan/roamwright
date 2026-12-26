@@ -1,6 +1,8 @@
 /**
  * Shares out the room of one large buffer: each piece gets a run of its own, and the run of one that has gone is given to the next
  * that fits.
+ *
+ * @level matter
  * @module
  */
 

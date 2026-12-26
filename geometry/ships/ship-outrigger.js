@@ -2,6 +2,8 @@
  * A galley's outrigger: the long timber that runs outboard of her side over her oar ports, carried on brackets between the oars and
  * planked over, which her fighting men walk and which keeps another hull off her oars. Asked for by her spec's `outrigger`,
  * `[reach, height]`, metres out from her side and over the water. Bow to -z, the waterline at y 0, metres.
+ *
+ * @level part
  * @module
  */
 import { dim } from '../../math/numbers/color.js';

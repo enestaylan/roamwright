@@ -4,6 +4,8 @@
  *
  * What is drawn of them is `layRoads` (rendering/land/road-ribbons.js); where they cross a river, {@link mapBridges} gives the frames
  * `buildStoneBridge` (geometry/towns/bridge-masonry.js) builds.
+ *
+ * @level place
  * @module
  */
 

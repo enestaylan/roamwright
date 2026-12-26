@@ -2,6 +2,8 @@
  * Static meshes merged by exact material, for the draw-work probe (`perf-probe-draws.js`) to price per-draw work by turns against the
  * same triangles drawn as fewer submissions. A diagnostic, not a production path: on a phone draw calls hardly count, so nothing is
  * merged for a phone's sake.
+ *
+ * @level page
  * @module
  */
 

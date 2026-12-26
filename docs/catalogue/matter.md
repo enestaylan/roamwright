@@ -283,6 +283,17 @@ const swell = createLandSwells({ noise: createNoise(7).fbm, swells: true });
 
 **Gives back:** `swellAt(x, z, inland, held)`: metres to add to the ground at (x, z), `inland` metres from the shore; `held` (0 to 1) is how far the place is kept level.
 
+## A rutted cart track or a foot trail over the ground
+
+`createCartTrackMaterial` of `rendering/land/cart-track.js`. A rutted cart track: packed earth with a wandering edge, two wheel ruts that drift across the way as a pair, grass on the crown between them, and puddles lying in the ruts after rain. And a foot trail worn by feet and hooves: no ruts, a packed line where the feet fall, edges broken by tufts of grass.
+
+```js
+import { createCartTrackMaterial, createFootTrailMaterial } from 'roamwright/rendering/land/cart-track.js';
+
+const track = createCartTrackMaterial({ grit: texture }), // for a ribbon with `road` and `verge` to each point
+  trail = createFootTrailMaterial({ grit: texture });
+```
+
 ## A sheet of water, clear at its edge and dark where it is deep
 
 `createSimpleWater` of `rendering/water/water-simple.js`. Lightweight single-plane procedural water without planar reflections: vertex-coloured depth tinting from a caller-supplied bed depth function plus animated gentle surface wave shimmer.
@@ -320,6 +331,40 @@ let near = false;
 near = withinDetailRange(38 ** 2, near, detailLens(camera), [40, 46]); // comes at forty metres, goes at forty-six
 ```
 
+## A town seen from far off, from a handful of numbers
+
+`createRoofCells` of `geometry/towns/roof-cells.js`. A town's outline for an onlooker far off: its roofs and walls reduced to the tallest thing in each square of a coarse grid, each in the nearest of a few colours, and its lit windows moved out onto the face of the block they would be buried in. What comes out is plain numbers, small enough to be packed with a world's data. Worker-safe.
+
+```js
+import { createRoofCells } from 'roamwright/geometry/towns/roof-cells.js';
+
+const { sample, roofs } = createRoofCells({ origin: { x: 100, z: 200 }, colours: [[0.6, 0.55, 0.45], [0.3, 0.2, 0.12]] });
+sample(103, 204, 14, 0.6, 0.55, 0.45); // each point of the town: its place, its height and its colour
+roofs(); // the tallest in each square
+```
+
+**Gives back:** - `sample(x, z, y, red, green, blue)` tells of a point of the town at the height `y`, all in metres, and its linear colour. - `windowOut(x, z, height, random)` is where a window at that place, `height` metres over the town's level, is seen from outside: [x, z, height] from the town's middle on a face of its square that no neighbour covers, the first tried by a number of `random`; or null where all four are covered. Ask it once all is sampled. - `roofs()` gives the blocks, each [column, row, height in whole metres, colour's index].
+
+## A town's houses cut into squares of the ground, for each to be drawn by itself
+
+`cutKit` of `geometry/towns/house-kit-cut.js`. A filled house kit cut into cells of the ground, so a renderer can cull and batch each cell: a cell's arrays per kind, its bounding sphere, and whether it holds only small parts. Worker-safe.
+
+```js
+import { KIT_KEYS } from 'roamwright/geometry/builder/house-kit-palette.js';
+import { createUnitShapes } from 'roamwright/geometry/builder/primitives.js';
+import { cutKit } from 'roamwright/geometry/towns/house-kit-cut.js';
+import { kitWear } from 'roamwright/geometry/towns/house-kit-marks.js';
+import { createHouseKit } from 'roamwright/geometry/towns/house-kit.js';
+
+const houses = createHouseKit({ shapes: createUnitShapes() }),
+  kit = houses.kitNew();
+for (const kind of KIT_KEYS) kit[kind].pb = []; // each part's start is noted, so that the kit can be cut
+kitWear(kit, 3, 2);
+const cells = cutKit(kit, 16); // squares of sixteen metres: a list to each kind
+```
+
+**Gives back:** A list of cells to each of `KIT_KEYS`.
+
 ## A visitor's choice of quality, kept for the next visit
 
 `createQualityStore` of `runtime/device/quality-store.js`. Remembers which preset a visitor chose, or was found to suit the device, from one visit to the next.
@@ -330,7 +375,7 @@ import { createQualityStore } from 'roamwright/runtime/device/quality-store.js';
 const store = createQualityStore('meadow');
 ```
 
-**Gives back:** `keepTrial(name)` marks a preset as being tried while its page is shown, null when it is hidden or left: a page lost meanwhile leaves the mark, and the next store in the tab reads the preset as too much for the device. `keptTooMuch()` gives that preset for a week: another version of the world, or fewer other pages open, may fit. `opensAt` is the preset no page opens below by itself, if there is one.
+**Gives back:** `keepTrial(name)` marks a preset as being tried while its page is shown, null when it is hidden or left: a page lost meanwhile leaves the mark, and the next store in the tab reads the preset as too much for the device. `keptTooMuch()` gives that preset for a week: another version of the world, or fewer other pages open, may fit. `keepOffer(name)` keeps that a preset of `byHand` may be suggested here, null that it may not: a word for the settings, which opens no page. One a page was lost with is not offered for that week either. `opensAt` is the preset no page opens below by itself, if there is one.
 
 ## A worker that does named jobs for the page
 
@@ -379,6 +424,21 @@ drawStonesWith(masonry, rock);
 
 **Gives back:** `walls`.
 
+## Brick, stone, paint and asphalt for a town of today, wet or dry
+
+`cityUniforms` of `rendering/towns/city-material.js`. The materials of a town of today: one for everything of its houses and streets that is not glass, and one for what is painted on the road, which lies over it. Bricks, joints, patches, stains and puddles are worked out by the pixel in metres, so nothing repeats and nothing is loaded. The faces come from `CityFaces` (`geometry/builder/city-surface.js`).
+
+```js
+import { cityUniforms, createCityMaterial } from 'roamwright/rendering/towns/city-material.js';
+
+const uniforms = cityUniforms(),
+  walls = createCityMaterial(uniforms),
+  markings = createCityMaterial(uniforms, { over: true }); // paint, which lies over the road
+uniforms.uWet.value = 1; // it has rained
+```
+
+**Gives back:** `uWet`: 0 dry to 1 in the rain; `uNight`: 0 by day to 1; `uLampMap` and `uLampRect`: the lamps' light over the ground (`lampTexels`, `lampMapTexture`), its red the street lamps' in the colour `uLampColour`, linear, its green, blue and alpha that of shop windows and of signs in the columns of `uGlowColours` (`glowTexels`); `uBeamMap` and `uBeamRect`: the lamps of what drives by (`street-beams.js`); `uStreet`: the height of the streets, metres, over which the lamps hang; `uMirror`, `uMirrorAt` and `uMirrorOn`: the street as wet ground mirrors it, the matrix from the world to that picture, and 1 while there is one (`city-wet-mirror.js`); `uPlain`: 1 while the town is drawn for that picture, where nobody sees the grain of a wall or what stands in a room, and 0 else. **Shown by:** [modern-town-traffic.js](../../examples/modern-town-traffic.js), [modern-town.js](../../examples/modern-town.js).
+
 ## Broken stone at the foot of a cliff
 
 `screeApron` of `geometry/land/scree-apron.js`. The skirt of broken stone at the foot of a land's cliffs.
@@ -400,7 +460,7 @@ const stride = 65,
 ```js
 import { setSeaPlume } from 'roamwright/rendering/water/sea-plume.js';
 
-setSeaPlume(sea, { mouth: [0, 0], direction: [1, 0], length: 900, halfWidths: [40, 260], color: [0.2, 0.16, 0.1] });
+setSeaPlume(sea, { mouth: { x: 0, z: 0 }, direction: [1, 0], length: 900, halfWidths: [40, 260], color: [0.2, 0.16, 0.1] });
 ```
 
 ## Chance that falls the same way on every visit
@@ -457,6 +517,20 @@ const glsl = fieldSurfaceGLSL({
 ```
 
 **Gives back:** Fragment statements for use within their own scope.
+
+## Glowing lines round a house or a thing
+
+`createOutlineRecorder` of `geometry/meshes/outline-segments.js`. Collects the edges of buildings and props that may be drawn as glowing lines round them.
+
+```js
+import { createOutlineRecorder } from 'roamwright/geometry/meshes/outline-segments.js';
+
+const lines = createOutlineRecorder(); // while a world is built
+lines.path('gate', [[0, 0, 0], [0, 3, 0], [2, 3, 0], [2, 0, 0]]);
+lines.outlines.get('gate'); // the two ends of each line, six numbers
+```
+
+**Gives back:** `path`, `ring` and `rectangle` add lines; `drain` and `merge` hand them over; `outlines` and `shines` hold them.
 
 ## Hills that throw their shadow over a wide land when the sun is low
 
@@ -531,6 +605,20 @@ tower.distance(10, 5, 0); // four metres off
 
 **Gives back:** The solid, for `createSolidField`.
 
+## How far any point lies from the shore
+
+`createShoreGrid` of `geometry/ground/shore-grid.js`. Measure signed distance to a land outline directly or bake distances for repeated shoreline queries.
+
+```js
+import { createShoreGrid } from 'roamwright/geometry/ground/shore-grid.js';
+
+const shore = createShoreGrid();
+shore.layOutShore(-8, -8, 1, 17);
+shore.bakeShore([[[-4, -4], [4, -4], [4, 4], [-4, 4]]]);
+const inland = shore.shoreDistance(0, 0); // 4 metres
+const offshore = shore.shoreDistance(6, 0); // -2 metres
+```
+
 ## How finely somebody is drawn at a distance, as a crowd does it
 
 `crowdLevel` of `rendering/people/crowd-levels.js`. The levels a crowd draws its people at: the handover distances between the near, medium and light rigged forms and the shared walker beyond, widened by a zoomed camera's magnification (capped for the nearer forms).
@@ -569,6 +657,19 @@ await cardDone();
 ```
 
 **Gives back:** `cardBlocks`, `cardDone`, `cardWork`, `timeCard`.
+
+## Lamp light on walls as geometry
+
+`lampWashArrays` of `geometry/towns/lamp-wash.js`. Lamp light on walls, as geometry: each spot a fan of triangles on a wall's face, brightest at the lamp and none at its edge, in rings that fall off fast and then slowly. Drawn added to what is there (`createLampWashMaterial`). Worker-safe.
+
+```js
+import { lampWashArrays } from 'roamwright/geometry/towns/lamp-wash.js';
+
+const spots = [0, 2, 0, 1, 0, 3, 1, 0.5, 1]; // a lamp two metres up a wall that faces +x, its light three metres wide
+lampWashArrays(spots, [1, 0.5, 0.25]);
+```
+
+**Gives back:** Unindexed triangles, three numbers to a vertex each.
 
 ## Lawns and gravel walks on a town's ground, as the shares of a map
 
@@ -678,6 +779,19 @@ const both = appended(rider, child); // one mesh, whose last points are the chil
 const onHead = shareOn(both, 0, new Set([HEAD])); // 0 to 1: how much of its first point goes with the head
 ```
 
+## One wind for the trees, the sails and the smoke
+
+`createWind` of `motion/weather/wind.js`. Share the same horizontal wind between simulation code and shader effects.
+
+```js
+import { createWind } from 'roamwright/motion/weather/wind.js';
+
+const { wind, uniforms, update } = createWind({ speed: 1.5, direction: 0.4 });
+update(seconds, 0); // once a frame; `uniforms` go into any material that sways
+```
+
+**Gives back:** `wind` holds a unit direction (x, z), speed and gust. In the shader, `uWind.xy` is X/Z velocity, `uWind.z` is gust, `uWindAxis` is the fixed prevailing direction, and `uWindDrift` is accumulated displacement in metres. **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [from-map-meadow.js](../../examples/from-map-meadow.js).
+
 ## Open country in one mesh: turf, bare ground and rock, near by and from the air
 
 `createCountryGroundMaterial` of `rendering/land/country-ground-material.js`. The ground of a stretch of open country, one mesh in its vertices' colours: grain and grit underfoot, plants where it is green, bare rock where it is too steep for earth to lie, and the clouds' shadows over all of it.
@@ -754,6 +868,20 @@ const stain = createStainMaterial();
 
 **Shown by:** [from-map-town.js](../../examples/from-map-town.js).
 
+## Stains, soot and wear on walls and before doors
+
+`kitWear` of `geometry/towns/house-kit-marks.js`. Weathering on a house kit's walls: stains run down from sills and eaves, soot above openings, wear and tilled earth on the ground, all as see-through decals in the kit's `stain` builder. Each decal's vertex colour is not a colour: it carries (across, down, pattern) for the material that draws the kit's stains. Worker-safe and stateless.
+
+```js
+import { createUnitShapes } from 'roamwright/geometry/builder/primitives.js';
+import { kitTilled, kitWear } from 'roamwright/geometry/towns/house-kit-marks.js';
+import { createHouseKit } from 'roamwright/geometry/towns/house-kit.js';
+
+const kit = createHouseKit({ shapes: createUnitShapes() }).kitNew();
+kitWear(kit, 3, 2); // where boots have passed: three metres by two
+kitTilled(kit, 1, 0.05, 6, 5, 1.2); // a bed of dug earth
+```
+
 ## Stones and wet earth at the edge of a lake
 
 `lakeShore` of `rendering/water/shore-shaders.js`. The ground at the edge of the water: loose stones, and the shore of a lake or any still water. The sea's beach, with its swell and swash, is in sea-shaders.js.
@@ -812,6 +940,23 @@ const { box, cyl } = createUnitShapes(); // each one metre across, to be stretch
 
 **Gives back:** The shapes by name. `rock` is one stone of a family: a builder and the instanced placers lay, at each place, the one that belongs there. **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [camps-longhouse.js](../../examples/camps-longhouse.js).
 
+## The faces of a town of today as a mesh of their own
+
+`cityMesh` of `rendering/towns/city-mesh.js`. The faces of a town of today (`CityFaces`, geometry/builder/city-surface.js) as three.js takes them: a geometry for a batch, or a mesh.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
+import { cityUniforms, createCityMaterial } from 'roamwright/rendering/towns/city-material.js';
+import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
+
+const faces = new CityFaces();
+buildFitting(faces, { kind: 'bench', x: 0, y: 0, z: 0, yaw: 0, pick: 0.4 });
+scene.add(cityMesh(faces, createCityMaterial(cityUniforms())));
+```
+
+**Gives back:** The mesh. **Shown by:** [modern-town-traffic.js](../../examples/modern-town-traffic.js).
+
 ## The grain and the marks of skin, one image for everybody
 
 `paintPersonTexturesBy` of `rendering/materials/person-textures.js`. The images every person's skin is drawn with (math/people/skin-textures.js), made once for the page and shared: by an application's workers where it offers them (`paintPersonTexturesBy`), else here on first use.
@@ -863,6 +1008,19 @@ tagGround(kit, 2.5); // its walls stand on ground 2.5 m high
 const colors = Object.fromEntries(KIT_KEYS.map(key => [key, key === 'roof' ? 0x8a4a34 : 0xcdbfa4])); // for a material each, sRGB hex
 ```
 
+## The layers of a rock, thick and thin, hard and soft
+
+`createBedProfile` of `geometry/land/strata-beds.js`. The layers of a rock: how thick each is, how hard and of what colour.
+
+```js
+import { createBedProfile } from 'roamwright/geometry/land/strata-beds.js';
+
+const { bedAt, bedProfile } = createBedProfile({ seed: 7, bedRange: [-20, 180], bandThickness: [16, 40] });
+bedProfile.hard[bedAt(40)]; // how hard the layer 40 m up is, 0 to 1
+```
+
+**Gives back:** `bedAt(height)` and `bandAt(height)` give the index of a layer in `bedProfile` and `bandProfile` (arrays `top`, `thick`, `hard` from 0 to 1 and `tint` from 0 to 1); `column(width)` samples the beds for a shader.
+
 ## The light of a low sun and the weather on a ground of my own
 
 `createGroundLight` of `rendering/land/ground-light.js`. How a land's ground is lit, and what the weather makes of it: the sun low over it, the horizon's shadow, the sky it sees, the clouds' shadows, and the dark sheen after rain. Every ground of a world takes the same, or two of them that meet show a seam in the light.
@@ -877,6 +1035,19 @@ const lightGround = createGroundLight({
 ```
 
 **Gives back:** The step.
+
+## The mottled colour of a bare hide
+
+`blend` of `geometry/animals/hide-colours.js`. What colours a bare hide: noise in three dimensions, a blend of two linear colours, and marks laid over it.
+
+```js
+import { blend, mottle } from 'roamwright/geometry/animals/hide-colours.js';
+
+const [dark, pale] = [[0.05, 0.04, 0.03], [0.2, 0.16, 0.12]];
+blend(dark, pale, mottle(0.1 * 9, 0.4 * 9, 0.2 * 9)); // the colour at a place of the hide: marks a ninth of a metre across
+```
+
+**Gives back:** A new colour.
 
 ## The place a part or a thing stands at, and which way it is turned
 
@@ -942,6 +1113,18 @@ const hanging = aimedFrame([0.2, 1, 0], [0, -1, 0.1], [1, 0, 0]); // from the hi
 ```
 
 **Gives back:** The frame.
+
+## What stands near a place, among thousands of things
+
+`PointBuckets` of `geometry/ground/point-buckets.js`. Finds what stands near a place among thousands of things, without looking at them all.
+
+```js
+import { PointBuckets } from 'roamwright/geometry/ground/point-buckets.js';
+
+const trees = [{ x: 3, z: 1, r: 0.4 }, { x: 40, z: 9, r: 0.6 }],
+  near = new PointBuckets(trees, 4, tree => tree.r); // cells of four metres
+near.some(2, 1, 1, () => true); // whether one stands within a metre
+```
 
 ## Whether the page is on a phone, asked once
 

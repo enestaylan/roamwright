@@ -2,6 +2,8 @@
  * One block of glacier ice, as it lies some time after it broke: parted along its layers and cracks, its edges lost and melted round,
  * snow on what faces up; and what gathers at the foot of a large one, crumbs that fell from it and snow blown into its lee. Pure
  * arithmetic, worker-safe.
+ *
+ * @level part
  * @module
  */
 

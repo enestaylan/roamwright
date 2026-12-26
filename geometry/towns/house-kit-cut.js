@@ -1,6 +1,17 @@
 /**
  * A filled house kit cut into cells of the ground, so a renderer can cull and batch each cell: a cell's arrays per kind, its bounding
  * sphere, and whether it holds only small parts. Worker-safe.
+ *
+ * ```js
+ * const houses = createHouseKit({ shapes: createUnitShapes() }),
+ *   kit = houses.kitNew();
+ * for (const kind of KIT_KEYS) kit[kind].pb = []; // each part's start is noted, so that the kit can be cut
+ * kitWear(kit, 3, 2);
+ * const cells = cutKit(kit, 16); // squares of sixteen metres: a list to each kind
+ * ```
+ *
+ * @level matter
+ * @need a town's houses cut into squares of the ground, for each to be drawn by itself
  * @module
  */
 

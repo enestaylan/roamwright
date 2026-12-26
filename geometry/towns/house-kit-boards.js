@@ -1,6 +1,8 @@
 /**
  * A boarded-up front: planks nailed across a body house's ground-storey door and across a share of its front's windows, each window by
  * its own roll (window-dress.js's BOARDS and DRESS_SALT.board), so that the far facade boards the same ones. Worker-safe.
+ *
+ * @level part
  * @module
  */
 

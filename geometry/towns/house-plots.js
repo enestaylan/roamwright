@@ -3,6 +3,8 @@
  * place first, each house with its front to its road, a little out of line with the next, and clear of its neighbours, the
  * roads and the water. Villages are laid by it (`layVillage`), and so are the houses a map leaves out (`fillStreets`).
  * Worker-safe: it needs no Three.js.
+ *
+ * @level place
  * @module
  */
 

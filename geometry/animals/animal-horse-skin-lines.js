@@ -1,5 +1,7 @@
 /**
  * The finest lines of a horse's head: the veins that stand under the thin skin of its cheek, and the whiskers of its lips and chin.
+ *
+ * @level part
  * @module
  */
 

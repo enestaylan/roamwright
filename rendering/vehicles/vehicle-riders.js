@@ -2,6 +2,8 @@
  * Who sits in a town's vehicles, seen through their windows near by: people of the crowd bent into their seats
  * (`geometry/people/seated-person.js`), a driver's hands on the wheel, the others' in their laps. A few of them are made and seen again
  * elsewhere in the street; they are made one a frame, for each is some hundredths of a second's work.
+ *
+ * @level whole
  * @module
  */
 

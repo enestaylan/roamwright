@@ -18,7 +18,7 @@ import { HEAD } from '../bodies/figure-bones.js';
 import { TRS, plainUnitShapes } from '../builder/primitives.js';
 import { paint } from '../builder/stuff.js';
 import { aimedFrame } from '../builder/aimed-frame.js';
-import { part } from './figure-gear.js';
+import { part } from './gear-part.js';
 
 /**
  * Builds them.
