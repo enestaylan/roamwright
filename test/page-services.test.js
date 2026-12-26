@@ -27,6 +27,17 @@ test('shared module dependencies are preloaded once per document', () => {
   assert.ok(links.every(link => link.rel === 'modulepreload'));
 });
 
+test('a widely shared part is preloaded at the address the import map gives it', () => {
+  const links = [];
+  const document = { createElement: () => ({}), head: { appendChild: el => links.push(el.href) } };
+  createModulePreloader(
+    'https://example.org/parts/main-1.js',
+    document,
+    word => `https://example.org/parts/for-${word.slice(1)}.js`,
+  )(['~abc123', 'part-2.js', '~abc123']);
+  assert.deepEqual(links, ['https://example.org/parts/for-abc123.js', 'https://example.org/parts/part-2.js']);
+});
+
 test('paused animation frames still yield and cancel unused callbacks', async t => {
   let cancelled = 0;
   t.after(() => {
