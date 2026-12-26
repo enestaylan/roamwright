@@ -1,6 +1,6 @@
 /**
  * A way of great stones over nothing: a bridge or a causeway of slabs that climbs and falls as its profile says, on masses of masonry that go down
- * out of sight, with no parapet unless one is told; and a gate of two piers that lean together under one lintel. Both are parts of a recipe.
+ * out of sight or on a bank that stands on the ground under it, with no parapet unless one is told; and a gate of two piers that lean together under one lintel. Both are parts of a recipe.
  * Worker-safe.
  *
  * ```js
@@ -11,12 +11,13 @@
  * const into = houses.site(houses.kitNew(), { seed: 3 });
  * const points = [[0, 14], [-110, 20.5], [-210, 8.5]]; // so high, so far along it
  * slabWay(into, { points, wide: 7.7, piers: 24 });
+ * slabWay(into, { points: [[0, 0], [60, 3]], banked: true, facing: 0.6, walked: true }); // and one on a bank, that carries a visitor
  * leaningGate(into, { ahead: -210, up: 8.5, wide: 9, high: 7.8 });
  * console.log(easedProfile(points)(-55)); // the height underfoot, for whoever walks on it
  * ```
  *
  * @level part
- * @need a long bridge or causeway of stone that climbs over an abyss, and a gate of two leaning piers under a lintel
+ * @need a long bridge or causeway of stone that climbs over an abyss or runs raised over a plain, and a gate of two leaning piers under a lintel
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';
@@ -64,6 +65,9 @@ export const slabWay = placedPart(
     piers: [0, 0, 400, 'm'], // from one to the next, 0 for none
     pier: [4.2, 0.2, 60, 'm'], // how long one is, along the way
     deep: [27, 0, 400, 'm'], // how far it goes down
+    banked: [false], // one mass all along in place of piers, down to the ground under it: a causeway over a marsh or a dry bed
+    facing: [0, 0, 20, 'm'], // how high each course of the blocks its flanks are faced with is, where it is banked; 0 for plain ones
+    walked: [false], // whether it carries a visitor
     slabStone: [null], // the colour of its slabs; as its stone, if not said
     stone: [null],
     kerbStone: [null],
@@ -71,7 +75,7 @@ export const slabWay = placedPart(
     stuff: ['wall'],
   },
   (into, own) => {
-    const { points, wide, thick, slab, across, joint, rough, kerb, kerbHigh, piers, pier, deep, vary, stuff } = own,
+    const { points, wide, thick, slab, across, joint, rough, kerb, kerbHigh, piers, pier, deep, banked, facing, vary, stuff } = own,
       chance = mulberry32(own.seed),
       high = easedProfile(points),
       stone = stoneOf(into, own.stone),
@@ -82,7 +86,22 @@ export const slabWay = placedPart(
       many = Math.max(1, Math.round(long / slab)),
       step = long / many,
       paved = wide - 2 * kerb,
-      lies = 0.3; // metres of a slab
+      lies = 0.3, // metres of a slab
+      treads = [],
+      half = wide * 0.4925, // of the mass under its slabs
+      bank = (z, top) => {
+        const under = side => into.groundAt?.(side * (wide / 2 + 0.75), z) ?? -deep,
+          foot = Math.min(under(-1), under(1), top - lies) - 1;
+        into[stuff].box(0, foot, z, half * 2, top - lies * 0.6 - foot, step + 0.02, shaded(stone, vary, chance));
+        if (!facing) return;
+        for (let up = foot, course = 0; up < top - lies * 1.2; up += facing, course++)
+          for (const side of [-1, 1])
+            into[stuff].box(
+              ...[side * half, up, z + (course % 2 ? step * 0.12 : 0)],
+              ...[0.16, Math.min(facing - 0.06, top - lies * 0.7 - up), step - 0.05],
+              shaded(edge, vary, chance),
+            );
+      };
     inFrame(into, own, () => {
       const laid = (x, z, sx, sy, sz, top, pitch, color) => into[stuff].box(x, top - sy, z, sx, sy, sz, color, 0, pitch);
       for (let i = 0; i < many; i++) {
@@ -91,7 +110,10 @@ export const slabWay = placedPart(
           top = (near + far) / 2,
           pitch = -Math.atan2(far - near, step),
           run = Math.hypot(step, far - near);
-        laid(0, z, wide * 0.985, thick, run + thick * Math.abs(pitch) + 0.02, top - lies * 0.6, pitch, shaded(stone, vary, chance));
+        if (own.walked) treads.push(uprightJoint(own, [0, top, z], { wide, deep: step, slope: (far - near) / step }));
+        if (banked) bank(z, Math.min(near, far));
+        const mass = banked ? Math.max(thick, Math.abs(far - near) + lies) : thick; // on a slope, down to the bank's level top
+        laid(0, z, wide * 0.985, mass, run + mass * Math.abs(pitch) + 0.02, top - lies * 0.6, pitch, shaded(stone, vary, chance));
         let left = -paved / 2;
         const shares = Array.from({ length: across }, () => 0.75 + 0.5 * chance()),
           sum = shares.reduce((a, b) => a + b, 0);
@@ -104,7 +126,7 @@ export const slabWay = placedPart(
           for (const side of [-1, 1])
             laid(side * (wide - kerb) * 0.5, z, kerb, lies + kerbHigh, run - joint, top + kerbHigh, pitch, shaded(edge, vary, chance));
       }
-      if (piers)
+      if (piers && !banked)
         for (let z = from + piers / 2; z < from + long; z += piers) {
           const top = high(z) - lies - thick * 0.6;
           into[stuff].box(0, top - deep, z, wide * 0.87, deep, pier, shaded(stone, vary, chance));
@@ -113,7 +135,7 @@ export const slabWay = placedPart(
           into[stuff].box(0, top - deep, z, wide * 1.02, deep * 0.4, pier * 1.25, shaded(stone, vary, chance));
         }
     });
-    return {};
+    return { treads };
   },
 );
 

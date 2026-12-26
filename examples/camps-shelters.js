@@ -57,6 +57,15 @@ export function buildShelterLane({ worldGroup, groundAt, houseKit, kitMeshes, pr
     stall = [SHELTER_LANE.x + 16.5, SHELTER_LANE.z - 2.6];
   for (const [fx, fy, fz] of camp.flames) addFlame(worldGroup, { x: fx, y: fy, z: fz, size: 0.5, shapes });
   standOnGround(kit, 'stall', { x: stall[0], y: groundAt(...stall), z: stall[1], yaw: -Math.PI / 2, seed });
+  // and herders beside them, with their meat hung to dry
+  for (const [name, along, across, told] of [
+    ['yurt', -20, 22, { yaw: 0.5, pegs: 6 }],
+    ['tipi', -13, 30, { yaw: 1.2 }],
+    ['meatTripod', -15.5, 22.5, {}],
+  ]) {
+    const [hx, hz] = [SHELTER_LANE.x + along, SHELTER_LANE.z + across];
+    standOnGround(kit, name, { x: hx, y: groundAt(hx, hz), z: hz, seed: seed + along, detail: 0, ...told });
+  }
   kitMeshes.kitStatic(kit, worldGroup);
 
   const folk = Array.from({ length: 12 }, (_, i) =>

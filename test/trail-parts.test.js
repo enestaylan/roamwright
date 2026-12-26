@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { GeometryBuilder } from '../geometry/builder/builder.js';
 import { hoopTent } from '../geometry/props/hoop-tent.js';
+import { feltTent, poleTent } from '../geometry/props/plains-tents.js';
 import { rootPlate } from '../geometry/props/growth-parts.js';
 import { dryWall, stoneLine, stoneVein } from '../geometry/props/laid-stones.js';
 import { bentLimbs, slungThreads } from '../geometry/props/line-parts.js';
@@ -62,6 +63,18 @@ test('a tent on hoops stands as high as it is told, lower when it has come down,
   assert.ok(fallen.box.max.y < 1);
   assert.ok(burnt.corners < whole.corners);
   assert.ok(Math.abs(whole.joints.door.at.elements[14] - 2) < 0.01);
+});
+
+test('the tents of the plains stand as high as they are told, each open to its front', () => {
+  // hides on poles, which stand out over the crown; felt, whose crown is a ring
+  const tipi = builtOf(poleTent, { wide: 5, high: 6, over: 1 }),
+    yurt = builtOf(feltTent, { wide: 6, wall: 1.5, rise: 1.2 });
+  assert.ok(tipi.box.max.y > 6.5 && tipi.box.max.y < 7.4);
+  assert.ok(Math.abs(yurt.box.max.y - 2.7) < 0.3);
+  assert.ok(Math.abs(yurt.box.max.x - 3) < 0.4);
+  for (const [{ joints }, half] of [[tipi, 2.5], [yurt, 3.05]]) assert.ok(Math.abs(joints.door.at.elements[14] - half) < 0.01); // prettier-ignore
+  const pegged = builtOf(feltTent, { wide: 6, pegs: 6 });
+  assert.ok(pegged.box.max.x > 4 && pegged.corners > yurt.corners);
 });
 
 test('the plate of a fallen tree is of earth, with lumps and thin roots on its face', () => {
