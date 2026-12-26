@@ -33,8 +33,7 @@ SUBCMD="${GUARD_SUBCOMMAND_SCRIPT:-$TOOLS/guard.sh}"
 RUNNER="${GUARD_RUNNER:-$TOOLS/runner.sh}"
 PREFIX="${GUARD_RUNNER_PREFIX:-RUNNER}"
 FLIGHT_SCRIPT="${GUARD_FLIGHT_SCRIPT:-city-flight.cjs}"
-MEASURE_SCRIPT="${GUARD_MEASURE_SCRIPT:-guard.cjs}"
-COMPARE_SCRIPT="${GUARD_COMPARE_SCRIPT:-$TOOLS/guard-compare.cjs}"
+MEASURE_SCRIPT="${GUARD_MEASURE_SCRIPT:-speed-guard}" # the engine's, by its name (tool-table.cjs)
 BASELINE="${GUARD_BASELINE:-$TOOLS/guard-baseline.yaml}"
 OUT_YAML="${GUARD_OUT_YAML:-$ROOT/out/guard/guard.yaml}"
 WORK_DIR="${GUARD_WORK_DIR:-roamwright-work}"
@@ -184,4 +183,4 @@ release
   echo "$NAME: no baseline yet, and none is kept from a loaded machine"
   exit 2
 }
-node "$COMPARE_SCRIPT" "$OUT_YAML" "$BASELINE" "${1:-}"
+node "$ENGINE_TOOLS_DIR/run-tool.cjs" speed-verdict "$OUT_YAML" "$BASELINE" "${1:-}" "--say=$NAME.sh keep"
