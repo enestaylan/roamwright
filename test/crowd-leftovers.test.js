@@ -136,6 +136,7 @@ test('createPloughTeam and posePloughman build yoked oxen, plough gear and lazy 
       footL: makePart(),
       footR: makePart(),
       head: makePart(),
+      jaw: makePart(),
     };
   };
   const rigidMat = new THREE.MeshBasicMaterial({ vertexColors: true });
