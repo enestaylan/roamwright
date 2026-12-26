@@ -119,10 +119,11 @@ def main():
             install = "npm install --include=dev --no-save --package-lock=false --ignore-scripts --no-audit --no-fund".split()
             subprocess.run([*install, scratch / packed["filename"]], cwd=ROOT, check=True)
             wrote = "installed"
+        version = json.loads((source / "package.json").read_text())["version"]
         if fingerprint:
             stamp.write_text(fingerprint + "\n")
         revision = run("git", "rev-parse", "--short", "HEAD", cwd=source) if (source / ".git").exists() else ""
-        print(f"Using {packed['id']} from {selection} {revision}: {wrote}")
+        print(f"Using roamwright@{version} from {selection} {revision}: {wrote}")
 
 
 if __name__ == "__main__":
