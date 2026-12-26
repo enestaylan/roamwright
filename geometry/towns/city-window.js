@@ -8,6 +8,13 @@ import { SIDE, SURFACE, skyShare } from '../builder/city-surface.js';
 
 /** Levels of detail: `near` has every bar, `middle` depth without bars, `far` panes laid on a plain wall. */
 export const LEVEL = Object.freeze({ near: 0, middle: 1, far: 2 });
+/**
+ * Which sides of a thing that stands out of a front are built.
+ *
+ * @param {number} level One of {@link LEVEL}.
+ * @returns {number} One of `SIDE`: near to, all but its back; farther off its front alone.
+ */
+export const frontSides = level => (level === LEVEL.near ? SIDE.noBack : SIDE.front);
 
 /** The largest room a pane can say it belongs to, metres each way: its size is stored in a byte. */
 export const ROOM_MOST = 25.5;

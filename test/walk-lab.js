@@ -1,6 +1,6 @@
 // Reads how smoothly a posed four-legged animal walks: whether any joint changes its speed at a corner, when in a stride each joint gives, and how
 // the body rolls, turns and nods over its legs. For the test that holds every kind to it, and by hand (node test/walk-lab.js [kind ...]).
-import { BONE } from '../motion/animals/quadruped.js';
+import { BONE } from '../motion/animals/quadruped-rig.js';
 import { KINDS, beast, legAngles } from './beast-lab.js';
 
 const FRAME = 1 / 60, // seconds, as a visitor sees it

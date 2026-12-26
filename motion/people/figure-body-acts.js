@@ -94,7 +94,7 @@ function leap(actor, reachArm, weight, seconds) {
 /**
  * Builds the named acts using the figure's usual timed arm and torso tracks. Contact is solved after body placement.
  *
- * @param {Function} defineAct Makes an act from its tracks (`motion/people/figure-acts.js`).
+ * @param {Function} defineAct Makes an act from its tracks (`motion/people/define-act.js`).
  */
 export function bodyActs(defineAct) {
   const hips = { la: 0.08, ra: 0.08, fl: -1.05, fr: -1.05, lz: -0.45, rz: 0.45 },
@@ -112,9 +112,7 @@ export function bodyActs(defineAct) {
           [0.94, ears],
         ],
         null,
-        null,
-        null,
-        'flat',
+        { handShape: 'flat' },
       ),
       contact: (actor, reach, weight) => cover(actor, reach, weight, true),
     },
@@ -142,9 +140,7 @@ export function bodyActs(defineAct) {
           [0.85, { ra: -0.9, fr: -1.22, ry: -0.95, rz: 0.1, lean: 0.05 }],
         ],
         null,
-        null,
-        null,
-        'flat',
+        { handShape: 'flat' },
       ),
       contact: layOn,
     },

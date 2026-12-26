@@ -1,6 +1,15 @@
 /**
  * Ways to draw the same material when a thing's near version gives way to its far one: dissolving, or handed over at a distance pixel
  * by pixel. Each is a copy that keeps what was patched into the first.
+ *
+ * ```js
+ * const oak = new THREE.MeshStandardMaterial({ vertexColors: true }),
+ *   near = reachOf(oak, { value: 60 }),
+ *   far = reachOf(oak, { value: 60 }, true); // the two meet at sixty metres, pixel by pixel
+ * ```
+ *
+ * @level matter
+ * @need a near form that gives way to a far one without a jump
  * @module
  */
 
@@ -331,6 +340,3 @@ export function twinMaterial(base, kind) {
   }
   return variants[kind];
 }
-
-/** It stands in `geometry/builder/instance-color.js` now; the names stay here for release 0.487.0 alone. */
-export { whiteInstanceColor } from '../../geometry/builder/instance-color.js';

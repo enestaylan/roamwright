@@ -14,7 +14,7 @@ import { planIndexParts } from '../../geometry/meshes/index-parts.js';
 import { birdHerd } from './bird-cast.js';
 import { setLids } from '../../motion/animals/creature-eyes.js';
 import { castBeast, herdFrames, lyingFrames } from '../../motion/animals/animal-bearing.js';
-import { geometryOf } from '../../geometry/builder/builder.js';
+import { geometryOf } from '../../geometry/meshes/geometry-view.js';
 import { horseWork } from '../../geometry/animals/animal-horse-body.js';
 import { horseBuild } from '../../geometry/animals/horse-breeds.js';
 import { rigHorse } from './animal-horse-figure.js';

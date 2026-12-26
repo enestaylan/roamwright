@@ -2,6 +2,7 @@
 // plus pure RGBA pixel diff helpers usable in both Node tests and Chromium pages.
 'use strict';
 const fs = require('fs');
+const { measureStills } = require('./saved-stills.cjs');
 
 /**
  * Compares two RGBA8 frames of the same size, counting pixels whose max RGB channel difference exceeds `threshold`
@@ -187,40 +188,28 @@ async function runAB(driver, { name, view, change, address = '', cuts = [], qual
 }
 
 /**
- * Compares two image files by decoding them in the driver's Chromium, using the same RGB threshold as {@link diffRgbaFrames}.
- * This is for two builds' saved stills: it needs no image package and preserves the original pixels rather than comparing file bytes.
+ * Compares two saved stills of the same camera by their pixels.
  *
  * @param {object} driver Page driver from `createPageDriver`.
  * @param {object} options
- * @param {string} options.a First image filename.
- * @param {string} options.b Second image filename.
- * @returns {Promise<{ pixels: number, width: number, differ: number, most: number, box: number[]|null }>}
+ * @param {string[]} options.argv The two files.
+ * @returns {Promise<object>} What `diffRgbaFrames` tells of them, printed too.
  */
-async function diffImageFiles(driver, { a, b }) {
-  const browser = await driver.chromium.launch({ executablePath: driver.shell, ...driver.GPU });
-  try {
-    const page = await browser.newPage();
-    return await page.evaluate(
-      async ([a64, b64, fnSrc]) => {
-        const diffFrames = (0, eval)('(' + fnSrc + ')');
-        const decode = async data => {
-          const bitmap = await createImageBitmap(await (await fetch('data:image/jpeg;base64,' + data)).blob());
-          const canvas = new OffscreenCanvas(bitmap.width, bitmap.height),
-            context = canvas.getContext('2d');
-          context.drawImage(bitmap, 0, 0);
-          return { width: bitmap.width, height: bitmap.height, pixels: context.getImageData(0, 0, bitmap.width, bitmap.height).data };
-        };
-        const first = await decode(a64),
-          second = await decode(b64);
-        if (!first.height || first.width !== second.width || first.height !== second.height)
-          throw new Error('saved stills must have the same nonzero dimensions');
-        return diffFrames(first.pixels, second.pixels, first.width, first.height, 2);
-      },
-      [fs.readFileSync(a).toString('base64'), fs.readFileSync(b).toString('base64'), diffRgbaFrames.toString()],
-    );
-  } finally {
-    await browser.close();
-  }
+async function runImageDiff(driver, { argv }) {
+  if (argv.length !== 2) throw new Error('name the two stills to compare');
+  const result = await measureStills(
+    driver,
+    argv,
+    ([first, second], { diff }) => {
+      if (!first.height || first.width !== second.width || first.height !== second.height)
+        throw new Error('saved stills must have the same nonzero dimensions');
+      return diff(first.pixels, second.pixels, first.width, first.height, 2);
+    },
+    { diff: diffRgbaFrames },
+  );
+  if (!(result.pixels > 0)) throw new Error('no pixels were compared');
+  console.log(JSON.stringify(result));
+  return result;
 }
 
 /**
@@ -334,7 +323,7 @@ async function runSteady(driver, { address, view, rect, frames = 6, still = fals
 
 module.exports = {
   diffRgbaFrames,
-  diffImageFiles,
+  runImageDiff,
   measureFrameSteadiness,
   runAB,
   runSteady,

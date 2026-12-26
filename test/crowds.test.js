@@ -6,7 +6,7 @@ import { crowdGeometry } from '../geometry/people/crowd-geometry.js';
 import { BEARER_POLE } from '../geometry/bodies/figure-bones.js';
 import { mulberry32 } from '../math/numbers/random.js';
 import { createFigureBuilder } from '../geometry/people/figure-body.js';
-import { geometryOf } from '../geometry/builder/builder.js';
+import { geometryOf } from '../geometry/meshes/geometry-view.js';
 import { CROWD_GEAR, crowdGearParts, FIREWOOD } from '../geometry/people/crowd-dress.js';
 import { farCrowdArrays, farCrowdFigure } from '../geometry/people/crowd-far.js';
 import { buildCrowdLook, createCrowdLookBuilder } from '../geometry/people/crowd-look.js';
@@ -19,7 +19,8 @@ import { CAMP_REACH, createCampGrid, planCampWalkers, shareCamp, sharedFields } 
 import { CrowdFigure } from '../motion/crowds/crowd-figure.js';
 import { headAtHalt, peckAt } from '../motion/herds/crowd-herd.js';
 import { crowdHold, gripPosed, holdAt, holdPose } from '../motion/crowds/crowd-hold.js';
-import { createCrowdPoser, crowdMotion, crowdPose, windlass } from '../motion/crowds/crowd-pose.js';
+import { createCrowdPoser, crowdMotion, crowdPose } from '../motion/crowds/crowd-pose.js';
+import { windlass } from '../motion/walking/body-poses.js';
 import { planCrewAtStations, planTownsfolk } from '../motion/towns/crowd-town.js';
 import { driveToWater, figurePlace, trekToWater, waterNear } from '../motion/herds/crowd-water.js';
 import { createHoursAway } from '../motion/crowds/crowd-hours.js';
@@ -28,12 +29,15 @@ import { grazeHerd } from '../motion/herds/herd-graze.js';
 import { penRound } from '../motion/herds/pen-flocks.js';
 import { createSpaces } from '../motion/solids/spaces.js';
 import { defaultTroopRole } from '../motion/troops/troop-director.js';
-import { createCrowdBatches, CROWD_POSE_ROWS, foldOf } from '../rendering/people/crowd-batches.js';
+import { createCrowdBatches } from '../rendering/people/crowd-batches.js';
+import { CROWD_POSE_ROWS, foldOf } from '../rendering/people/crowd-rows.js';
 import { createHerdRenderer, createHerdSkins } from '../rendering/animals/crowd-herd.js';
 import { packPoseTable } from '../motion/bodies/pose-table.js';
 import { bindPoseTable } from '../rendering/bodies/pose-table.js';
-import { CROWD_POSE_WIDTH, crowdRig } from '../rendering/people/crowd-rig.js';
-import { createCrowdUpdater, registerCrowd } from '../rendering/people/crowd-update.js';
+import { CROWD_POSE_WIDTH } from '../geometry/people/crowd-own.js';
+import { crowdRig } from '../rendering/people/crowd-rig.js';
+import { createCrowdUpdater } from '../rendering/people/crowd-update.js';
+import { registerCrowd } from '../rendering/people/crowd-register.js';
 import { createCrowdVisibility } from '../rendering/people/crowd-visibility.js';
 import { createFigureAssembler } from '../rendering/people/figure-skeleton.js';
 import { createKindList, defineKind } from '../runtime/kinds/kinds.js';
@@ -279,8 +283,7 @@ test('crowd batches, herd renderer, visibility, and updater drive an end-to-end 
     herdPoses: herdSkins.herdPoses,
   });
   const { beastsAbout } = createStreetBeasts({
-    addCrowd: (list, tones, cx, cz, range, kind, beasts, sp) =>
-      registerCrowd(crowds, list, { tones, x: cx, z: cz, range, kind, beasts, space: sp, groundAt: () => 0 }),
+    addCrowd: (list, told) => registerCrowd(crowds, list, { ...told, groundAt: () => 0 }),
     herdLook: herdSkins.herdLook,
   });
 
@@ -945,7 +948,7 @@ test("a creature of a world's own goes about its streets, and one that no row se
   const beasts = createStreetBeasts({
       kinds,
       herdLook: (build, coat, { levels }) => ({ build, coat, levels }),
-      addCrowd: (list, tints, _x, _z, _range, kind, look) => crowds.push({ n: list.length, tints, kind, look }),
+      addCrowd: (list, { tones: tints, kind, beasts: look }) => crowds.push({ n: list.length, tints, kind, look }),
     }),
     folk = [{ sp: 1.2, len: 30, ax: 0, az: 0, dx: 30, dz: 0, bx: 30, bz: 0 }];
   beasts.streetBeasts(folk, mulberry32(4), { fox: 3, dog: 0, cat: 2 }, 0, 0, 100, 'world');

@@ -12,7 +12,7 @@ import { gazeOf } from '../../motion/films/gaze-forecast.js';
 import { trunkOnTheWay } from '../../motion/films/ground-forecast.js';
 import { poseShapeAt } from '../../motion/people/pose-shapes.js';
 import { cameraKeyAt, isFramedCameraRow } from './camera-track.js';
-import { RIDER } from '../people/figure-skeleton.js';
+import { RIDER } from '../../geometry/bodies/figure-bones.js';
 import { createPropStances } from './shot-sight-props.js';
 import { keepOverGround, masterFloors, masterLongLens, protectMasterHeadroom, swayMaster } from './master-framing.js';
 

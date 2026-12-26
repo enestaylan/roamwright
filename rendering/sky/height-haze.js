@@ -1,6 +1,13 @@
 /**
  * Haze that lies in the low ground and thins with height, takes the sun's colour towards the sun and closes over the rim of the land.
  * It takes the place of the fog of Three.js in every material.
+ *
+ * ```js
+ * const haze = installHeightHaze(); // before any material with fog is compiled
+ * ```
+ *
+ * @level world
+ * @need haze in the low ground and over the rim of the land
  * @module
  */
 

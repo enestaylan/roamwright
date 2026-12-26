@@ -27,6 +27,7 @@ import { placedPart } from '../builder/placed-part.js';
 import { TRS, stick } from '../builder/primitives.js';
 import { createDoorProps } from '../props/prop-door.js';
 import { paint } from '../builder/stuff.js';
+import { archLine } from './arch-line.js';
 import { facePut } from './house-kit-frame.js';
 import { kitSmudge, kitSoot, kitStain } from './house-kit-marks.js';
 import { uprightJoint } from './house-parts.js';
@@ -119,8 +120,7 @@ export const archStones = placedPart(
     const { wide, count, thick, deep, pointed, rise, stuff } = own;
     if (rise !== null && rise < wide / 2) {
       // a piece of a larger circle, its stones laid along it
-      const round = (wide * wide) / 4 / (2 * rise) + rise / 2,
-        half = Math.asin(wide / 2 / round),
+      const { round, half } = archLine(wide, rise),
         each = (2 * half) / count,
         chance = mulberry32(own.seed),
         stone = stoneOf(into, own.stone);
@@ -494,6 +494,7 @@ export const wallSoot = placedPart(
     high: [3, 0.05, 60, 'm'], // how far it climbs
     uneven: [0.4, 0, 1],
     smudge: [0.5, 0, 1], // how much of its height is black all over, before it parts into streaks
+    coats: [1, 1, 8], // how often the smoke has lain on it: 1 a small fire's, 4 a room's that burned out
   },
   (into, own) => {
     const { columns, wide, smudge } = own,
@@ -501,8 +502,10 @@ export const wallSoot = placedPart(
     inFrame(into, own, () => {
       for (const u of columns) {
         const height = own.high * (1 - own.uneven * chance());
-        kitSoot(into.kit, ON_FACE, { u, bottom: 0, width: wide * (0.85 + 0.3 * chance()), height, seed: chance() });
-        if (smudge) kitSmudge(into.kit, ON_FACE, { u, bottom: 0, width: wide * 0.8, height: height * smudge });
+        for (let coat = 0; coat < own.coats; coat++) {
+          kitSoot(into.kit, ON_FACE, { u, bottom: 0, width: wide * (0.85 + 0.3 * chance()), height, seed: chance() });
+          if (smudge) kitSmudge(into.kit, ON_FACE, { u, bottom: 0, width: wide * 0.8, height: height * smudge });
+        }
       }
     });
     return {};

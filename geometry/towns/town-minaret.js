@@ -205,3 +205,16 @@ export function partsAt(parts, x, y, z, turn = 0) {
     s = Math.sin(turn);
   return parts.map(p => ({ ...p, x: x + p.x * c + p.z * s, y: y + p.y, z: z - p.x * s + p.z * c, ry: p.ry + turn }));
 }
+
+/**
+ * Lays a tower's outline among a town's far parts, where it stands: those of its parts marked `far`.
+ * @param {{ add: Function }} town - The town's far set: `add(kind, x, y, z, sx, sy, sz, turn, color, 0, 0, 0, dress)`, its answer the part's id.
+ * @param {object} shape - The tower, as {@link towerParts} takes it.
+ * @param {{ x: number, y: number, z: number, turn?: number }} stand - Its foot's middle, metres, and its turn, radians.
+ * @param {(hex: number) => number[]} color - Linear colour of an sRGB hex.
+ * @returns {Array} What the set gave back for each: to hide them once the tower is built in detail.
+ */
+export function layFarTower(town, shape, { x, y, z, turn = 0 }, color) {
+  const far = towerParts(shape).filter(part => part.far);
+  return partsAt(far, x, y, z, turn).map(p => town.add(p.kind, p.x, p.y, p.z, p.sx, p.sy, p.sz, p.ry, color(p.col), 0, 0, 0, p.dress));
+}

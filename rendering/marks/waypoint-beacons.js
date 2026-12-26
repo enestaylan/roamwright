@@ -6,6 +6,13 @@
  * the eye only a few, apart from one another on the screen, are drawn at once, the rest narrowing away until the view
  * moves (beacons far off, as from the air, are all drawn). A beacon may be given a look of its own, one that goes out
  * altogether with distance and as the eye rises over its foot, so that from the air a skyline of them reads as the town.
+ *
+ * ```js
+ * const beacons = createWaypointBeacons({ camera, ground: () => 0, heightProbe: async () => 6, time: () => 0, night: () => 0 });
+ * ```
+ *
+ * @level part
+ * @need a pillar of light over a place the visitor may go to
  * @module
  */
 

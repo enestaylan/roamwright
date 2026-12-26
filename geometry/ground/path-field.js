@@ -1,5 +1,19 @@
 /**
  * Measure the distance to a path or bake a sampled route into row-major terrain grids.
+ *
+ * ```js
+ * const line = [
+ *     [0, 0],
+ *     [200, 30],
+ *     [420, 10],
+ *   ],
+ *   road = { line, box: pathBox(line) },
+ *   near = {};
+ * if (nearestPathPoint(road, 100, 60, 80, near)) near.d; // metres from the road
+ * ```
+ *
+ * @level matter
+ * @need how far a place lies from a road, or a road laid into a grid of the ground
  * @module
  */
 

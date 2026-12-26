@@ -4,7 +4,8 @@
  */
 
 import { TAU } from '../../math/numbers/scalar.js';
-import { GB, geometryOf } from '../builder/builder.js';
+import { GB } from '../builder/builder.js';
+import { geometryOf } from '../meshes/geometry-view.js';
 import { C, TRS } from '../builder/primitives.js';
 import { indexParts } from '../meshes/index-parts.js';
 

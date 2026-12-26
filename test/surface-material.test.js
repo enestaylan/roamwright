@@ -3,6 +3,7 @@ import test from 'node:test';
 import * as THREE from 'three';
 import { createLeanLit } from '../rendering/light/lean-lit.js';
 import { createSurfaceMaterialFactory } from '../rendering/materials/surface-material.js';
+import { seepingWall } from '../rendering/materials/wall-seeps.js';
 
 function compile(mat) {
   const shader = {
@@ -216,4 +217,24 @@ test('wall, foliage and person shaders keep vNormal safe under FLAT_SHADED', () 
     assert.match(fragmentShader, /normalize\(vNormal\)/, `${person} is shaded smooth where it has normals`);
     assert.doesNotMatch(flat, /\bvNormal\b/, person);
   }
+});
+
+test('water runs down a wall over a bank: it is laid over what the surface was told, once, and a wall told otherwise has a program of its own', () => {
+  const made = look => {
+      const { surfaceMaterial } = createSurfaceMaterialFactory({}),
+        dry = surfaceMaterial({ kind: 'tri', vc: true }),
+        key = dry.customProgramCacheKey(),
+        wall = seepingWall(dry, { bank: { x: 40, z: -120, half: 60, level: 3 }, time: { value: 7 }, look }),
+        { vertexShader, fragmentShader } = THREE.ShaderLib.standard,
+        shader = { uniforms: {}, vertexShader, fragmentShader };
+      wall.onBeforeCompile(shader, null);
+      assert.ok(wall === dry && wall.customProgramCacheKey().startsWith(key) && wall.customProgramCacheKey() !== key);
+      return { wall, shader };
+    },
+    { wall, shader } = made();
+  assert.deepEqual(shader.uniforms.uSeepBank.value.toArray(), [40, -120, 60, 3]);
+  assert.equal(shader.uniforms.uSeepTime.value, 7);
+  assert.equal(shader.fragmentShader.split('float seepFace').length, 2);
+  assert.ok(shader.fragmentShader.includes('gH'));
+  assert.notEqual(made({ wet: 0.4 }).wall.customProgramCacheKey(), wall.customProgramCacheKey());
 });

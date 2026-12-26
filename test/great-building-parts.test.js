@@ -19,6 +19,9 @@ import * as basins from '../geometry/towns/basin-parts.js';
 import * as belfries from '../geometry/towns/belfry-parts.js';
 import * as battered from '../geometry/towns/battered-parts.js';
 import * as blocks from '../geometry/towns/block-parts.js';
+import { colossusFinger } from '../geometry/towns/colossus-finger.js';
+import { hutRanks } from '../geometry/towns/hut-ranks.js';
+import { thatchSlope } from '../geometry/towns/thatch-slope.js';
 import * as carved from '../geometry/towns/carved-parts.js';
 import { coursedTower } from '../geometry/towns/coursed-tower.js';
 import * as domes from '../geometry/towns/dome-parts.js';
@@ -28,7 +31,7 @@ import * as fronts from '../geometry/towns/front-parts.js';
 import * as gardens from '../geometry/towns/garden-parts.js';
 import * as gates from '../geometry/towns/gate-parts.js';
 import { buildHouse } from '../geometry/towns/house-kinds.js';
-import { KIT_KEYS } from '../geometry/towns/house-kit-frame.js';
+import { KIT_KEYS } from '../geometry/builder/house-kit-palette.js';
 import { createHouseKit } from '../geometry/towns/house-kit.js';
 import { domeRoof, gableRoof } from '../geometry/towns/house-parts.js';
 import * as markets from '../geometry/towns/market-parts.js';
@@ -751,6 +754,11 @@ test('the stones of a fallen wall lie on its mound, and some of them are squared
   assert.ok(top({ rise: 2 })[0] < 0, 'its edge is in the ground');
   const faces = share => built(into => blocks.rubbleHeap(into, { count: 30, blocks: share })).corners.length;
   assert.ok(faces(1) < faces(0), 'a block has fewer faces than a broken stone');
+  const corner = even => {
+    const { corners } = built(into => blocks.rubbleHeap(into, { wide: 8, deep: 8, count: 400, size: 0.3, even }));
+    return corners.filter((x, i) => i % 3 === 0 && Math.abs(x) > 3 && Math.abs(corners[i + 2]) > 3).length;
+  };
+  assert.ok(corner(true) > 2 * corner(false), 'one that lies even reaches into its corners');
 });
 
 test('a hung cloth falls from its joint, as wide and as long as it is told', () => {
@@ -1058,4 +1066,37 @@ test('a house one can walk into has its doorway where it is told, and stops nobo
   );
   assert.ok(solids.every(({ at, wide, deep }) => Math.abs(at.elements[12] - 1.5) > wide / 2 || Math.abs(at.elements[14] - 2.8) > deep / 2));
   assert.deepEqual(span(corners, 0).map(Math.round), [-4, 4]);
+});
+
+test("a colossus's finger stands as long as it is told, leans where it is told, and is thickest at the ground", () => {
+  const upright = built(into => colossusFinger(into, { long: 12, thick: 2.6, sunk: 2, curls: 0 })),
+    [low, high] = span(upright.corners, 1),
+    [left, right] = span(upright.corners, 0);
+  assert.ok(Math.abs(low + 2) < 1e-5 && Math.abs(high - 12) < 1e-5, `${low} to ${high}`);
+  assert.ok(right - left > 2.5 && right - left < 3.2, `${right - left} across`);
+  const { joints } = built(into => colossusFinger(into, { long: 12, curls: 0, leans: 0.5, leansTo: Math.PI / 2 })),
+    tip = new Vector3().setFromMatrixPosition(joints.tip.at);
+  near(tip.x, 12 * Math.sin(0.5), 'its tip, to its left');
+  near(tip.z, 0, 'and no further out');
+});
+
+test('a slope of thatch is low at the front and high at the back, its eave hangs over the edge, and from afar it is one sheet', () => {
+  const slope = told => built(into => thatchSlope(into, { wide: 9, deep: 4, rise: 1, hangs: 0.4, ...told })),
+    { joints, corners } = slope(),
+    at = side => corners.filter((_, i) => i % 3 === 1 && corners[i + 1] * side > 1.9);
+  near(joints.eave.at.elements[14], 2, 'the eave');
+  assert.ok(Math.min(...at(1)) < -0.3 && Math.max(...at(-1)) > 0.95);
+  assert.ok(slope({ detail: 2 }).corners.length < corners.length / 8);
+});
+
+test('huts stand in ranks with lanes between, none quite in line, and none where they may not', () => {
+  const plan = { x: -40, z: 0, ranks: 4, columns: 10, apart: [9, 13], lane: { after: 6, x: 30 }, seed: 5 },
+    huts = hutRanks(plan, { clear: (x, z) => Math.hypot(x, z) > 6 });
+  assert.ok(huts.length > 28 && huts.length < 40, `${huts.length}`);
+  assert.deepEqual(hutRanks(plan, { clear: (x, z) => Math.hypot(x, z) > 6 }), huts);
+  for (const { x, z, wide, deep, rank, column, turn } of huts) {
+    assert.ok(Math.abs(z - rank * 13) <= 0.8 && wide <= 7.2 && deep >= 4 && Math.hypot(x, z) > 6);
+    assert.equal(x, column < 6 ? -40 + column * 9 : 30 + (column - 6) * 9);
+    assert.equal(turn, rank % 2 ? Math.PI : 0);
+  }
 });

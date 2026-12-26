@@ -10,7 +10,7 @@ import { cross, mixed, unit } from '../../math/numbers/vectors.js';
 import { reachSkin } from './creature-drape.js';
 import { joinRows, seatCorners, shadeRows, skinSeeker } from './creature-patch.js';
 import { NOSTRIL } from './horse-landmarks.js';
-import { BONE } from '../../motion/animals/quadruped.js';
+import { BONE } from '../../motion/animals/quadruped-rig.js';
 
 const INSIDE = [0.006, 0.0035, 0.0035], // the dark of the nostril and between the lips,
   LINING = [0.05, 0.022, 0.02], // and the wet skin just within the rim

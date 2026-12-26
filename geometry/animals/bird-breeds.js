@@ -18,7 +18,7 @@
  * @need a kind of bird of my own
  * @module
  */
-import { nearestWord } from '../../runtime/kinds/nearest-word.js';
+import { knownWords, nearestWord } from '../../runtime/kinds/nearest-word.js';
 import { toldKind } from '../../runtime/kinds/kinds.js';
 import { NO_ANIMAL_OPTIONS } from './animal-options.js';
 import { birdFrame } from './bird-frame.js';
@@ -209,6 +209,22 @@ export const BIRD_BREEDS = Object.freeze({
       },
     },
   },
+  // a wood owl: a great round head on hardly any neck, eyes that look ahead, broad wings that turn the air in silence
+  owl: {
+    title: 'owl',
+    breed: {
+      ...{ like: 'hawk', mass: 0.48, span: 0.96, wing: 0.27, chord: 0.215, area: 0.18, hand: 'round', secondaries: 12 },
+      ...{ tail: 0.165, fork: -0.07, tailWide: 0.034, trunk: 0.165 },
+      ...{ head: [0.058, 0.042, 0.042], neck: 0.038, neckWide: 1.18, stout: 1.12, eye: 0.23 },
+      ...{ bill: { length: 0.017, depth: 0.014, width: 0.011, hook: 0.9, gonys: 0.04 } },
+      ...{ tarsus: 0.05, toe: 0.042, shank: 0.06, stand: 1.15, carry: 0.5, dihedral: 0.08, air: 8, habit: 'row', silent: true },
+    },
+    coat: {
+      ...{ color: 0x8f7655, belly: 0xc9b896, throat: 0xd6c8a8, back: 0x7c6444, head: 0x9a8260, wing: 0x7f6747, flight: 0x5a4a36 },
+      ...{ tail: 0x7a6447, tailBand: 0x54452f, bars: 0xb8a37e, under: 0xd8cbae, fringe: 0xbfa87f, speckle: 0x4d3d2a, edge: 0.55, shine: 0 },
+      ...{ ring: 0xd9ccb0, cere: 0xb9a67f, horn: 0x8f8250, leg: 0xc4b593, iris: 0x1a120c },
+    },
+  },
   stork: {
     title: 'stork',
     breed: {
@@ -265,10 +281,6 @@ const LENGTHS = ['length', 'span', 'wing', 'chord', 'tail', 'tailWide', 'trunk',
 /** What a breed of bird may say of itself: the numbers of `BirdKind` (bird-kinds.js), and `size`, how many times as large it is as the one it is like, and `neck`, metres. */
 export const BIRD_WORDS = Object.freeze(['size', 'neck', ...LENGTHS, ...SHAPES]);
 
-function known(what, words, all) {
-  for (const word in words) if (!all.includes(word)) throw new Error(`${what} has no "${word}". Did you mean "${nearestWord(word, all)}"?`);
-}
-
 // The same bird larger or smaller: its weight goes by the cube of that and its wings by the square, so that a larger one beats them more slowly.
 function resized(row, size) {
   const out = { ...row, bill: { ...row.bill }, head: row.head.map(v => v * size) };
@@ -284,8 +296,8 @@ const neckOf = ({ length, tail, bill, head, trunk }) => length - tail - bill.len
 
 // One that is like another. What follows from what it says and is not said goes along: its whole length with its tail and its neck, its wing with its span.
 function bred(like, { like: _, size = 1, neck, high: _high, coat: _coat, ...own }) {
-  known('A breed of bird', own, BIRD_WORDS);
-  if (own.bill) known("A bird's bill", own.bill, BILL);
+  knownWords('A breed of bird', own, BIRD_WORDS);
+  if (own.bill) knownWords("A bird's bill", own.bill, BILL);
   const from = size === 1 ? like : resized(like, size),
     row = { ...from, ...own, bill: { ...from.bill, ...own.bill }, plumage: { ...from.plumage, ...own.plumage } };
   if (own.span && !own.wing) row.wing *= own.span / from.span;
@@ -306,7 +318,7 @@ export function birdInCoat(row, coat) {
   if (!coat) return row;
   const { color, ...parts } = coat,
     plumage = { ...row.plumage };
-  known("A bird's coat", parts, PLUMAGE_WORDS);
+  knownWords("A bird's coat", parts, PLUMAGE_WORDS);
   if (color !== undefined) {
     for (const name of [...FEATHER_COLOURS, ...MARKS]) delete plumage[name];
     plumage.base = color;

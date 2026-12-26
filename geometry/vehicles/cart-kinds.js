@@ -105,6 +105,18 @@ const CART = {
 /** The engine's own carts and wagons ({@link CartKind}) by name. */
 export const CARTS = {
   cart: { title: 'Cart', recipe: CART, moves: ROLLS, loads: { sacks: 0.4, crates: 0.3, sheaves: 0.3 } },
+  // for one person between its shafts, who draws it or, the cart turned about, pushes it
+  handcart: {
+    title: 'Handcart',
+    recipe: {
+      ...CART,
+      axle: { part: axle, high: 0.82, wide: 1.08, thick: 0.07 },
+      bed: { ...CART.bed, long: 1.5, wide: 0.88 },
+      sides: { ...CART.sides, high: 0.26, boards: 2 },
+      shafts: { ...CART.shafts, long: 1.05, high: 0.95, wide: 0.72, narrows: 0.9, thick: 0.048 },
+    },
+    moves: ROLLS,
+  },
   wagon: { title: 'Wagon', recipe: WAGON, moves: STEERS, loads: { barrels: 0.5, stores: 0.5 } },
   tiltWagon: { title: 'Covered wagon', recipe: TILT_WAGON, moves: STEERS, loads: { sacks: 1 } },
   flatbed: { title: 'Flat wagon', recipe: FLATBED, moves: STEERS },

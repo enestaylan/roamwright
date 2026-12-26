@@ -12,7 +12,7 @@ import { buildThing } from '../geometry/props/thing-kinds.js';
 import { standingGround } from '../geometry/ground/standing-ground.js';
 import { carvedCoil, windingBand } from '../geometry/towns/carved-parts.js';
 import { hungStrips } from '../geometry/towns/front-parts.js';
-import { KIT_KEYS } from '../geometry/towns/house-kit-frame.js';
+import { KIT_KEYS } from '../geometry/builder/house-kit-palette.js';
 import { createHouseKit } from '../geometry/towns/house-kit.js';
 import { createLandmarks } from '../geometry/towns/landmarks.js';
 import { placedThing } from '../geometry/towns/placed-thing.js';
@@ -133,7 +133,7 @@ defineKind('house', 'testGate', {
 
 test('a piece of building stands in a room as a thing does, in the room’s own surfaces', () => {
   const room = startRoom('hall', { x: 100, z: 50 });
-  const [joints] = raiseInRoom(room, [{ kind: 'testGate', x: 3, y: 0.5, z: -4, yaw: Math.PI / 2 }], houses);
+  const [joints] = raiseInRoom(room, [{ kind: 'testGate', x: 3, y: 0.5, z: -4, turn: Math.PI / 2 }], houses);
   assert.ok(room.B.polished.count > 0 && room.B.plaster.count > 0);
   assert.equal(room.solid.length, 3);
   near(room.solid[0].x, 103, 'a post lies across the turn');

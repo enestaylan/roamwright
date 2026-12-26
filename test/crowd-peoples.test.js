@@ -7,7 +7,7 @@ import { CROWD_BONES, CROWD_MORE, hairSwings } from '../geometry/people/crowd-we
 import { madeOfOthers, toBeSent } from '../geometry/people/people-look.js';
 import { hand } from '../geometry/people/hand-part.js';
 import { createCrowdSystem } from '../rendering/people/crowd-system.js';
-import { CROWD_POSE_WIDTH } from '../rendering/people/crowd-rig.js';
+import { CROWD_POSE_WIDTH } from '../geometry/people/crowd-own.js';
 import { createKindList, defineKind } from '../runtime/kinds/kinds.js';
 
 const walkers = z =>
@@ -32,7 +32,7 @@ async function street(kinds, names, wind = null) {
     getLightDir: () => way,
     updaterOptions: { getWind: () => wind },
   });
-  names.forEach((name, i) => system.addCrowd(walkers(i * 2 - 2), [0x8c4b3a], 0, 0, 60, name));
+  names.forEach((name, i) => system.addCrowd(walkers(i * 2 - 2), { tones: [0x8c4b3a], x: 0, z: 0, range: 60, kind: name }));
   system.build();
   for (const variant of system.batches.batches.variants) if (variant?.size) system.batches.wantLook(variant);
   await system.batches.raiseWantedLooks();

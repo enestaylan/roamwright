@@ -3,6 +3,7 @@
 export { horsePose } from './animal-bearing.js';
 export { caninePose } from './animal-canine-bearing.js';
 export { CRAWLER_PACK_DEFAULTS, WALL_CRAWLER_DEFAULTS, createCrawlerPackMotion, createWallCrawlerMotion } from './crawler-pack.js';
+export { createCrawlerScatterMotion } from './crawler-scatter.js';
 export { createCrawlFlight } from './flier-swarm-flight.js';
 export { CARPET_DEFAULTS, createCarpetFlight } from './flier-carpet-flight.js';
 export { FLIGHTS, createInsectFlight } from './insect-flight.js';
@@ -16,14 +17,17 @@ export { bindFlockOrbit, bindRoost, createFlockCloud, pickHearthSites } from './
 export { COMPANY_FLIGHT_DEFAULTS, createCompanyFlight, rideCameraRows } from './company-flight.js';
 export { birdBearing } from './bird-bearing.js';
 export { toadPose } from './toad-pose.js';
-export { bindLimbed, limbedPose } from './limbed-pose.js';
-export { bindSaurian, saurianMoment, saurianPose } from './saurian-pose.js';
+export { limbedPose } from './limbed-pose.js';
+export { bindLimbed } from './limbed-binding.js';
+export { saurianMoment, saurianPose } from './saurian-pose.js';
+export { bindSaurian } from './saurian-binding.js';
 export { flightAttitude } from './flight-attitude.js';
 export { HorseFall } from './horse-fall.js';
 export { bindHockFoot, bindPlantedLimb, createPlantedGait, stepPlantedLimb } from './planted-limb.js';
 export { SWIMS, beatsAt, sweepAt, swimFish, swimmerRig } from './fish-swim.js';
 export { scorpionGait } from './scorpion-gait.js';
-export { BONE, LEGS, MANE_BONES, QUADRUPED_BONES, makeRig, rememberBoneRest, restoreBoneRest, bindRig } from './quadruped.js';
+export { BONE, LEGS, MANE_BONES, QUADRUPED_BONES, makeRig, rememberBoneRest, restoreBoneRest, bindRig } from './quadruped-rig.js';
+export { stepRig } from './quadruped.js';
 export { alongCurve, curveWay, turnsAtMost } from './beast-way.js';
 export {
   advanceHorsePath,
@@ -45,8 +49,8 @@ export { createBeastFright } from './beast-fright.js';
 export { markLegs } from './leg-weights.js';
 export { CATTLE_HABITS } from './cattle-habits.js';
 export { createSway } from './creature-sway.js';
-export { POSE, poseBird, standPose } from './bird-pose.js';
-export { peckPose, settlePose, strideOf, walkPose } from './bird-gaits.js';
+export { LEG, POSE, poseBird, standPose } from './bird-pose.js';
+export { flapPose, glidePose, landPose, mixPoses, peckPose, settlePose, strideOf, walkPose } from './bird-gaits.js';
 export { birdActsState, poseBirdDoing } from './bird-acts.js';
 export { createBirdFlight } from './bird-flight.js';
 export { ROW, ROW_LENGTH, birdRows } from './bird-rows.js';

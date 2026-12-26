@@ -117,6 +117,26 @@ function nearestOn(way, x, z) {
   return way.at[best];
 }
 /**
+ * How far along a way through few points the spot nearest (x, z) lies, on the stretches between its points too.
+ * @param {{ pts: number[][], at: number[], closed: boolean }} way - The way.
+ * @param {number} x - Metres.
+ * @param {number} z - Metres.
+ * @returns {number} Metres along it.
+ */
+function nearestAlong({ pts, at, closed }, x, z) {
+  let best = 0,
+    least = Infinity;
+  for (let i = 1; i < pts.length + closed; i++) {
+    const [ax, az] = pts[i - 1],
+      [bx, bz] = pts[i % pts.length],
+      [dx, dz] = [bx - ax, bz - az],
+      share = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))),
+      away = Math.hypot(ax + dx * share - x, az + dz * share - z);
+    if (away < least) [least, best] = [away, lerp(at[i - 1], at[i], share)];
+  }
+  return best;
+}
+/**
  * The point a `share` of the way along a row of points, each step between two of them counted alike however long it is: a quick
  * place on a ridge's crest or a shore's line whose points stand about evenly.
  * @param {number[][]} points - [x, z] points, at least two; what stands after the first two numbers of one is not read.
@@ -131,4 +151,18 @@ function pointOfRow(points, share) {
   return [a[0] + (b[0] - a[0]) * past, a[1] + (b[1] - a[1]) * past];
 }
 
-export { along, course, nearestOn, passage, pointOfRow, wayThrough };
+/**
+ * How far north or south a row of points lies at an `x`: a river's middle under a ford, a road's under a gate. Past its ends it goes on as its
+ * last step ran.
+ * @param {number[][]} points - [x, z] points, at least two, each further along x than the one before.
+ * @param {number} x
+ * @returns {number} Its z.
+ */
+function lineAt(points, x) {
+  const past = points.findIndex(([to]) => x <= to),
+    k = past < 0 ? points.length - 1 : Math.max(1, past),
+    [[ax, az], [bx, bz]] = points.slice(k - 1, k + 1);
+  return az + ((bz - az) * (x - ax)) / (bx - ax);
+}
+
+export { along, course, lineAt, nearestAlong, nearestOn, passage, pointOfRow, wayThrough };

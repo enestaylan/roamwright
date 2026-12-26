@@ -5,19 +5,28 @@
  * @module
  */
 import { book, bookRow, openBook, papers, scroll } from './book-parts.js';
+import { chart } from './chart-part.js';
+import { boot } from './boot-part.js';
 import { heapedCloth, rug, tableCloth } from './cloth-parts.js';
 import { sack } from './sacking.js';
+import { marchPack } from './pack-parts.js';
 import { openSatchel } from './satchel-part.js';
+import { waterskin } from './waterskin-part.js';
 import { FITTED } from './craft.js';
 import { card, cardSpill, counters, pitBoard } from './game-parts.js';
+import { looseIrons } from './irons-part.js';
 import { fish, roastFowl, slicedMeat } from './meal-parts.js';
 import { barbedSpine } from './skeleton-parts.js';
 import { candle, cheese, firewood, loaf } from './small-parts.js';
 import { clayTablet, rodBundle } from './writing-parts.js';
 import { spread } from './spread.js';
+import { boundCloth } from './bound-cloth.js';
+import { sprig } from './sprig-part.js';
+import { torc } from './torc-part.js';
 import { CANDLE_FLAME, VESSELS } from './vessel-kinds.js';
 import { roundFood } from './round-food.js';
 import { clothDoll, ragBeast } from './toy-parts.js';
+import { woundBand } from './worn-parts.js';
 import { STREET } from './street-kinds.js';
 
 /** @type {Object<string, { title: string, usual?: object, recipe: object }>} What lies about on a table or a shelf. */
@@ -27,6 +36,7 @@ export const SMALL = {
   books: { title: 'Row of books', usual: { wide: 0.6, deep: 0.24, high: 0.32 }, recipe: { row: { part: bookRow } } },
   scroll: { title: 'Scroll', recipe: { scroll: { part: scroll } } },
   papers: { title: 'Papers', recipe: { papers: { part: papers } } },
+  chart: { title: 'Sea chart', recipe: { chart: { part: chart } } },
   clayTablet: { title: 'Clay tablet', recipe: { tablet: { part: clayTablet } } },
   scribers: { title: 'Bundle of scribers', recipe: { bundle: { part: rodBundle } } },
   firewood: { title: 'Firewood', recipe: { logs: { part: firewood } } },
@@ -47,8 +57,26 @@ export const SMALL = {
   slicedMeat: { title: 'Sliced meat', recipe: { slices: { part: slicedMeat } } },
   fishSpine: { title: 'Fish spine', recipe: { spine: { part: barbedSpine } } },
   satchel: { title: 'Open satchel', recipe: { bag: { part: openSatchel } } },
+  waterskin: { title: 'Waterskin', recipe: { skin: { part: waterskin } } },
+  pack: { title: 'Pack', recipe: { pack: { part: marchPack } } },
+  marchingPack: {
+    title: 'Marching pack',
+    recipe: {
+      pack: { part: marchPack },
+      bedroll: { part: boundCloth, on: 'pack.top', shape: 'roll', long: 0.5, wide: 0.17, cloth: 0x57503f, cord: 0x33271c },
+    },
+  },
+  strap: {
+    title: 'Strap round a limb',
+    usual: { wide: 0.1, deep: 0.1, broad: 0.024, tilt: 0, tail: 0.03, cloth: 0x2a2019 },
+    recipe: { band: { part: woundBand } },
+  },
+  sprig: { title: 'Sprig', recipe: { sprig: { part: sprig } } },
+  torc: { title: 'Torc', recipe: { ring: { part: torc } } },
   card: { title: 'Card', recipe: { card: { part: card } } },
   cardSpill: { title: 'Spilled cards', recipe: { cards: { part: cardSpill } } },
+  boot: { title: 'Boot', recipe: { boot: { part: boot } } },
+  irons: { title: 'Cast-off irons', recipe: { irons: { part: looseIrons } } },
   doll: { title: 'Doll', recipe: { doll: { part: clothDoll } } },
   ragBeast: { title: 'Beast of rags', recipe: { beast: { part: ragBeast } } },
   apple: STREET.apple,
@@ -75,6 +103,7 @@ SMALL.pitBoard = { title: 'Board of cups', recipe: { board: { part: pitBoard } }
 SMALL.counters = { title: 'Counters', recipe: { pile: { part: counters } } };
 SMALL.foldedCloth = STREET.foldedCloth;
 SMALL.sack = { title: 'Sack', usual: { wide: 0.46, long: 0.72 }, recipe: { sack: { part: sack } } };
+SMALL.openSack = { title: 'Open sack', usual: { wide: 0.46, long: 0.5 }, recipe: { sack: { part: sack, open: true } } };
 SMALL.lyingSack = STREET.lyingSack;
 SMALL.jars = STREET.jars;
 SMALL.fruitBox = STREET.fruitBox;

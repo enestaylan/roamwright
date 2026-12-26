@@ -7,11 +7,21 @@
  * everything a land has laid out there.
  *
  * Plain arithmetic, the same on a page and in a worker; nothing here allocates once the clearings are set.
+ *
+ * ```js
+ * const clearings = createClearings({ fade: 60 });
+ * clearings.set([[0, 0, 40]]); // forty metres about the well
+ * clearings.clearOf(70, 0); // half way back to what covers the land
+ * ```
+ *
+ * @level part
+ * @need places a land keeps as they are, off which its fields and its rain stay
  * @module
  */
 
 import { sstep } from '../../math/numbers/scalar.js';
 import { nearestPathPoint, pathBox, pathSections } from '../ground/path-field.js';
+import { mostOf, UNWORN } from './land-site.js';
 
 /**
  * @typedef {object} Clearings
@@ -142,17 +152,19 @@ export const RAIN_REACH = {
  * Make a land's rule for where rain wears it.
  * @param {object} options
  * @param {Clearings} options.clearings - The land's clearings, which rain keeps off.
+ * @param {readonly string[]} [options.keeps=UNWORN] - The names, in the record of a place, of what rain leaves as it lies.
  * @param {Partial<typeof RAIN_REACH>} [options.reach] - Changes to {@link RAIN_REACH}.
- * @returns {(x: number, z: number, height: number, site: { relief: number, shore: number, water: number, riverD: number }, edge: number, kept: number) => number}
- * How far rain wears a place, 0 to 1: `height` its ground, `site` what the land found there (metres its higher ground
- * raises it, metres from the shore, the level of the water that lies there, metres from a river's bank), `edge` metres
- * from the land's edge, and `kept` the most the place is anything a land keeps (sand, a town, a field, wet ground), 0 to 1.
+ * @returns {(x: number, z: number, height: number, site: import('./land-site.js').LandSite, sheet: { x0: number, z0: number, size: number }) => number}
+ * How far rain wears a place, 0 to 1: `height` its ground, `site` what the land found there (`land-site.js`), and `sheet` the
+ * corner and side in metres of the land, whose edge is left whole.
  */
-export function createRainRule({ clearings, reach = {} }) {
+export function createRainRule({ clearings, keeps = UNWORN, reach = {} }) {
   const { relief, shore, river, edge: fromEdge, kept: keeping, over } = { ...RAIN_REACH, ...reach };
-  return function rainInfluence(x, z, height, site, edge, kept) {
+  return function rainInfluence(x, z, height, site, { x0, z0, size }) {
     if (site.relief < relief[0] || site.shore < shore[0] || height < site.water + over || site.riverD < river[0]) return 0;
+    const kept = mostOf(site, keeps);
     if (kept >= keeping[1]) return 0;
+    const edge = Math.min(x - x0, x0 + size - x, z - z0, z0 + size - z);
     return (
       sstep(relief[0], relief[1], site.relief) *
       sstep(shore[0], shore[1], site.shore) *

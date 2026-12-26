@@ -11,7 +11,7 @@ import { cross, unit } from '../../math/numbers/vectors.js';
 import { facet } from './animal-skin.js';
 import { onSkin, strap, taut } from './creature-drape.js';
 import { wayOut } from './creature-hair.js';
-import { BONE } from '../../motion/animals/quadruped.js';
+import { BONE } from '../../motion/animals/quadruped-rig.js';
 
 const LEATHER = [0.16, 0.09, 0.05],
   STEEL = [0.34, 0.33, 0.32],

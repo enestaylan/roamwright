@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { createFigureBuilder } from 'roamwright/geometry/people/figure-body.js';
-import { geometryOf } from 'roamwright/geometry/builder/builder.js';
+import { geometryOf } from 'roamwright/geometry/meshes/geometry-view.js';
 import { createFigureAssembler } from 'roamwright/rendering/people/figure-skeleton.js';
 import { createBoneAtlas } from 'roamwright/rendering/bodies/bone-atlas.js';
 import { createShields } from 'roamwright/rendering/people/figure-shield.js';

@@ -1,6 +1,14 @@
 /**
  * Decides how finely a thing is drawn by how far it is, with a little room at each edge so that nothing flickers between two levels as
  * the visitor sways.
+ *
+ * ```js
+ * let near = false;
+ * near = withinDetailRange(38 ** 2, near, detailLens(camera), [40, 46]); // comes at forty metres, goes at forty-six
+ * ```
+ *
+ * @level matter
+ * @need a thing drawn finely near by, with no flicker at the edge
  * @module
  */
 import { noteStanding } from './detail-forms.js';

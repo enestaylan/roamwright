@@ -19,8 +19,9 @@ import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU, lerp } from '../../math/numbers/scalar.js';
 import { definePart } from '../builder/assemble.js';
 import { C } from '../builder/primitives.js';
-import { standAt, within } from './craft.js';
+import { standAt, within, withinRock } from './craft.js';
 import { bentLine, limb, limbSides, ringed, unround } from './limb.js';
+import { stone } from './rock-parts.js';
 import { sidesFor, turned } from './turned.js';
 
 const BARK = 0x54463a,
@@ -57,6 +58,7 @@ export const bole = definePart(
     lean: [0.04, 0, 1.4, 'radians'],
     towards: [null, -7, 7, 'radians'], // which way it leans, from +z towards +x; by chance if not said
     bends: [0.12, 0, 1.5, 'radians'], // how far it strays from straight
+    scars: [0, 0, 60], // rings round it, one over another, where a palm's leaves stood
     top: ['sawn'], // or 'snapped', torn off; 'whole', thinning out
     lies: [false], // felled or fallen: along x, its foot at the joint
     boughs: [0, 0, 40],
@@ -76,7 +78,10 @@ export const bole = definePart(
       sides = BOLE_SIDES[detail],
       byChance = chance() * TAU,
       turn = own.towards ?? byChance,
-      rows = Math.max(2, Math.min([9, 5, 3][detail], Math.ceil(high / (thick * 1.6)) + 2 - detail)),
+      scars = detail > 1 ? 0 : Math.round(own.scars),
+      rows = Math.max(2, scars * 2, Math.min([9, 5, 3][detail], Math.ceil(high / (thick * 1.6)) + 2 - detail)),
+      // in the hollow under a scar or on its lip
+      scarred = (share, lip, hollow) => (scars ? (Math.round(share * rows) % 2 ? lip : hollow) : 1),
       sunk = lies ? 0 : own.sunk,
       whole = top === 'whole',
       line = [[0, 0, 0], ...bentLine(chance, { long: high, steps: rows, curl: bends, yaw: turn, pitch: Math.PI / 2 - lean }).slice(1)],
@@ -112,7 +117,14 @@ export const bole = definePart(
         mossed = own.moss === null ? 0 : own.mossy,
         shares = Array.from({ length: rows + 1 }, (_, i) => i / rows),
         bare = mossed ? shares.findIndex(share => share > mossed) : 0,
-        ringAt = (share, lift = null) => ring(along(share), Math.max(girth(share), 0.002), footed(share), 0.86 + 0.24 * share, lift),
+        ringAt = (share, lift = null) =>
+          ring(
+            along(share),
+            Math.max(girth(share) * scarred(share, 1.05, 0.95), 0.002),
+            footed(share),
+            (0.86 + 0.24 * share) * scarred(share, 1.08, 0.8),
+            lift,
+          ),
         rings = shares.map(share => ringAt(share, share === 1 ? splinter : null));
       if (bare > 0) {
         const edge = torn.map((_, i) => (torn[(i * 3 + 1) % sides] - 0.5) * Math.min(thick * 1.4, (high / rows) * 0.4));
@@ -289,9 +301,12 @@ export const rootPlate = definePart(
     thick: [0.3, 0.02, 4, 'm'],
     roots: [9, 0, 30],
     earth: [EARTH],
+    clods: [12, 0, 400], // how many lumps of it stand out of its face
+    strands: [0, 0, 200], // and how many thin roots wander over that, from its middle outwards
+    bark: [BARK],
   },
   (into, own) => {
-    const { fits, thick, roots, earth, detail, seed } = own,
+    const { fits, thick, roots, earth, clods, strands, detail, seed } = own,
       half = (own.wide ?? (fits?.wide ?? 0.6) * 2.4) / 2,
       chance = mulberry32(seed),
       swells = unround(chance, 0.26),
@@ -305,9 +320,36 @@ export const rootPlate = definePart(
         [half * 0.42, thick * 0.95, 0.9],
         [0, thick * 0.7, 0.72],
       ];
-    within(into, 'wood', { ...own, at: laid }, builder =>
-      turned(builder, detail > 1 ? profile.slice(1) : profile, { sides: [17, 11, 7][detail], drawn: strays }, C(earth)),
+    withinRock(into, { ...own, at: laid }, builder =>
+      turned(builder, detail > 1 ? profile.slice(1) : profile, { sides: [24, 13, 7][detail], drawn: strays }, C(earth)),
     );
+    const least = mulberry32(seed + 1), // of its own, so that the roots stay where they are however many lumps there are
+      face = share => thick * lerp(0.86, 0.3, share * share), // about how far out its face is, that share of the way to its rim
+      onFace = (angle, share, out = 0) => {
+        const far = half * share * strays(angle);
+        return [Math.sin(angle) * far, face(share) + out, Math.cos(angle) * far];
+      };
+    for (let i = 0; i < clods >> detail; i++) {
+      const wide = half * (0.07 + 0.15 * least() ** 2),
+        [x, y, z] = onFace(i * 2.4, 0.88 * Math.sqrt(least()), -wide * 0.3),
+        at = laid.clone().multiply(new Matrix4().makeRotationY(least() * TAU).setPosition(x, y, z));
+      stone(into, { at, wide, made: 'field', stone: earth, mottled: 0.24, soil: 0, sunk: 0, seed: i + 1, detail: 2 });
+    }
+    within(into, 'wood', { ...own, at: laid }, builder => {
+      for (let i = 0; i < strands; i++) {
+        const from = (i / strands) * TAU,
+          reach = 0.6 + 0.45 * least(),
+          line = Array.from({ length: 6 }, (_, k) =>
+            onFace(from + 0.3 * Math.sin(i + k * 0.9), 0.08 + (reach * k) / 5, half * 0.02 * (k % 2 ? 1.6 : 0.4)),
+          );
+        limb(
+          builder,
+          line,
+          { thick: half * (0.03 + 0.04 * least()), tip: 0.25, sides: 4, chance: least },
+          dim(C(own.bark), 0.8 + 0.5 * least()),
+        );
+      }
+    });
     return {
       roots: Array.from({ length: roots }, (_, i) => {
         const a = (i / roots) * TAU + chance() * 0.5,

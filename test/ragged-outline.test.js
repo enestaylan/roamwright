@@ -120,7 +120,7 @@ test("a lake's basin, waterside and sheet follow one ragged shore", () => {
   const site = { wet: 0, silt: 0, mud: 0, water: 0, toSea: 0, chasm: 0 },
     lake = { id: 'mere', x: 0, z: 0, rx: 200, rz: 140, level: 10, depth: 6, ragged: 0.3 },
     waters = createLandWaters({ vnoise, site });
-  waters.layOut({ rivers: [], lakes: [lake], sea: 0, fordOf: () => undefined });
+  waters.layOut({ rivers: [], lakes: [lake], sea: 0 });
   const reach = (x, z) => lakeReach(lake, x, z, { noise: vnoise, ragged: LAND_WATERS_SHAPE.lakeRagged });
   // along rays the carved ground crosses the water where the ragged shore lies, not on the ellipse
   let off = 0;

@@ -7,7 +7,7 @@
  * @module
  */
 import { clamp } from '../../math/numbers/scalar.js';
-import { lidEdge } from './head-mesh.js';
+import { lidEdge } from './head-mesh-folds.js';
 import { EYE, headForm } from './head-form.js';
 import { NEUTRAL, headWarp } from './head-traits.js';
 

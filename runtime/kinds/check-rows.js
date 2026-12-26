@@ -14,6 +14,9 @@ import { tellUnknown } from './check-options.js';
 const IS = {
   text: value => typeof value === 'string' && value !== '',
   number: value => Number.isFinite(value),
+  numbers: value => Array.isArray(value) && value.length > 0 && value.every(Number.isFinite),
+  boolean: value => typeof value === 'boolean',
+  any: () => true,
   function: value => typeof value === 'function',
   object: value => value !== null && typeof value === 'object' && !Array.isArray(value),
   rows: value => Array.isArray(value) && value.length > 0 && value.every(Array.isArray),
@@ -44,8 +47,8 @@ const told = value =>
  * @param {string} call The function the data was given to.
  * @param {string} name The option's name.
  * @param {ReadonlyArray<object>} rows
- * @param {Record<string, 'text' | 'number' | 'function' | 'object' | 'rows' | 'points' | 'line' | 'works' | ReadonlyArray<string>>} fields What each field must hold: a kind of value
- *   (`rows`: a list of lists; `line`: two points or more, `[[x, z], ...]`; `works`: what a machine does, a function, a list of them or null), or one of the words of a list. A name that ends in `?` may be left out.
+ * @param {Record<string, 'text' | 'number' | 'numbers' | 'boolean' | 'any' | 'function' | 'object' | 'rows' | 'points' | 'line' | 'works' | ReadonlyArray<string>>} fields What each field must hold: a kind of value
+ *   (`numbers`: a list of them; `any`: whatever its reader makes of it; `rows`: a list of lists; `line`: two points or more, `[[x, z], ...]`; `works`: what a machine does, a function, a list of them or null), or one of the words of a list. A name that ends in `?` may be left out.
  * @returns {ReadonlyArray<object>} The rows, all right.
  * @throws {TypeError} In one line: the row, the field, what it holds and what it may hold.
  */

@@ -4,7 +4,7 @@
  */
 
 import * as THREE from 'three';
-import { geometryOf } from '../../geometry/builder/builder.js';
+import { geometryOf } from '../../geometry/meshes/geometry-view.js';
 import { toadAtOnce, toadColours, toadJoints } from '../../geometry/animals/toad-body.js';
 import { createJointedFigure } from '../bodies/jointed-figure.js';
 

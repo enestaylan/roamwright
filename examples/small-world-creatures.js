@@ -5,7 +5,8 @@
  * @module
  */
 import { CANINE_EARS } from 'roamwright/geometry/animals/canine-ears.js';
-import { head, leg, neck, tail, trunk } from 'roamwright/geometry/animals/creature-parts.js';
+import { head, leg, neck, trunk } from 'roamwright/geometry/animals/creature-parts.js';
+import { tail } from 'roamwright/geometry/animals/creature-tail.js';
 import { coat, ears, horns, mane } from 'roamwright/geometry/animals/creature-wear.js';
 import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
 

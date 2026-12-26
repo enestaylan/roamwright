@@ -26,7 +26,9 @@ import { inFrame } from '../builder/assemble.js';
 import { placedPart } from '../builder/placed-part.js';
 import { TRS } from '../builder/primitives.js';
 import { paint } from '../builder/stuff.js';
+import { archLine } from './arch-line.js';
 import { addRoundTower } from './fort-parts.js';
+import { archStones } from './front-parts.js';
 import { facePut } from './house-kit-frame.js';
 import { uprightJoint } from './house-parts.js';
 import { buildAshlarWall, buildFlagstones } from './ruins-masonry.js';
@@ -172,8 +174,28 @@ export const battlement = placedPart(
   },
 );
 
+const PIER_OVER = 1; // metres: about how broad each upright piece of the wall over a flat arch is
+// The stones of a flat arch through the whole of its wall, and that wall made up over their backs in upright pieces, each from the back's line.
+function flatArch(into, own, wall) {
+  const { long, high, thick, way, spring, rise, ringThick, out } = own,
+    { over } = archLine(way, rise),
+    builder = into[own.stuff],
+    count = Math.ceil(way / PIER_OVER),
+    flank = (long - way) / 2;
+  archStones(into, {
+    ...{ up: spring, wide: way, rise, thick: ringThick, deep: thick + out * 2, count: own.stones },
+    ...{ seed: own.seed, stone: own.stone, stuff: own.ringStuff },
+  });
+  for (let k = 0; k < count; k++) {
+    const x = ((k + 0.5) / count - 0.5) * way,
+      foot = spring + over(x, ringThick) - ringThick * 0.37; // in behind the stones, so that nothing is seen between them
+    if (foot < high) builder.box(x, foot, 0, way / count + 0.02, high - foot, thick, wall);
+  }
+  if (flank > 0.02) for (const side of [1, -1]) builder.box((side * (way + flank)) / 2, spring, 0, flank, high - spring, thick, wall);
+}
+
 /**
- * A wall along x with an arched way through its middle, round or pointed, and a ring of stones round the arch on both faces. Its joints: `top`,
+ * A wall along x with an arched way through its middle, round, pointed or flat, and a ring of stones round the arch on both faces. Its joints: `top`,
  * the faces `front` and `back`, and `solids` on either side of the way.
  */
 export const archWall = placedPart(
@@ -185,6 +207,9 @@ export const archWall = placedPart(
     way: [3, 0.3, 60, 'm'], // clear between the jambs
     spring: [2.6, 0.05, 60, 'm'], // where the arch begins
     pointed: [0, 0, 1],
+    rise: [null, 0.02, 60, 'm'], // how high the crown of a flat arch is over where it springs; half its breadth, if not said
+    ringThick: [0.5, 0.03, 10, 'm'], // the stones of a flat arch; a round one's ring is slight
+    stones: [15, 3, 99], // how many a flat arch has
     out: [0.06, 0, 4, 'm'], // how far the ring stands out before each face
     sunk: [0.4, 0, 60, 'm'],
     wall: [null], // null, the stone's
@@ -194,7 +219,7 @@ export const archWall = placedPart(
     solid: [true],
   },
   (into, own) => {
-    const { long, high, thick, way, spring, pointed, out, sunk } = own,
+    const { long, high, thick, way, spring, pointed, rise, out, sunk } = own,
       stone = stoneOf(into, own.stone),
       wall = own.wall === null ? stone : stoneOf(into, own.wall),
       half = long / 2,
@@ -203,6 +228,10 @@ export const archWall = placedPart(
       [builder, ring] = [into[own.stuff], into[own.ringStuff]];
     inFrame(into, own, () => {
       for (const x of flanks) builder.box(x, -sunk, 0, flank, spring + sunk, thick, wall);
+      if (rise !== null && rise < way / 2) {
+        flatArch(into, own, wall);
+        return;
+      }
       into.tools.archOpening(builder, ring, ON_FACE, wall, stone, 0, spring, way / 2, 0, thick + out * 2, pointed, half, high);
     });
     return {
@@ -323,7 +352,9 @@ export const stairFlight = placedPart(
     rise: [3, 0.05, 1000, 'm'],
     count: [null, 1, 4000], // null, steps some 0.18 m high
     sunk: [0.4, 0, 400, 'm'], // how far each goes on under the foot of the flight
+    nosing: [0, 0, 2, 'm'], // how long the worn, paler lip at each step's edge is, 0 for none
     cheek: [0, 0, 20, 'm'], // how thick the walls at its sides are, 0 for none
+    cheekAt: [[-1, 1]], // which sides have one: -1 the left as one looks down it, 1 the right
     tall: [0.9, 0, 40, 'm'], // how high they stand over the steps, their coping with them
     footed: [false], // they go down to the ground, as the sides of a stair that stands free do
     piece: [1.8, 0.1, 40, 'm'], // how long each block of theirs is: they climb block by block
@@ -338,7 +369,7 @@ export const stairFlight = placedPart(
     walked: [false], // whether it carries a walker
   },
   (into, own) => {
-    const { wide, long, rise, sunk, cheek, tall, coping, out, vary } = own,
+    const { wide, long, rise, sunk, nosing, cheek, cheekAt, tall, coping, out, vary } = own,
       chance = mulberry32(own.seed),
       stone = stoneOf(into, own.stone),
       side = own.cheekStone === null ? stone : stoneOf(into, own.cheekStone),
@@ -357,12 +388,15 @@ export const stairFlight = placedPart(
         footY: -sunk,
         color: () => shaded(stone, vary, chance),
       });
+      if (nosing)
+        for (let i = 0; i < steps; i++)
+          builder.box(0, (rise * (i + 1)) / steps - 0.04, (long * i) / steps + nosing / 2 - 0.01, wide, 0.05, nosing, dim(stone, 1.12));
       if (!cheek) return;
       for (let i = 0; i < pieces; i++) {
         const z = ((i + 0.5) * long) / pieces,
           over = (rise * (i + 1)) / pieces + tall - coping, // over the highest step beside it
           under = own.footed ? over + sunk : Math.min(over, tall + rise / pieces + 0.4);
-        for (const s of [-1, 1]) {
+        for (const s of cheekAt) {
           const x = (s * (wide + cheek)) / 2;
           builder.box(x, over - under, z, cheek, under, long / pieces, shaded(side, vary, chance));
           if (coping) builder.box(x, over, z, cheek + out * 2, coping, long / pieces - 0.01, shaded(top, vary, chance));
@@ -373,7 +407,7 @@ export const stairFlight = placedPart(
       top: uprightJoint(own, [0, rise, long], { wide }),
       treads: own.walked ? [uprightJoint(own, [0, rise / 2, long / 2], { wide, deep: long, slope: rise / long })] : [],
       solids:
-        cheek && own.solid ? [1, -1].map(s => uprightJoint(own, [(s * (wide + cheek)) / 2, 0, long / 2], { wide: cheek, deep: long })) : [],
+        cheek && own.solid ? cheekAt.map(s => uprightJoint(own, [(s * (wide + cheek)) / 2, 0, long / 2], { wide: cheek, deep: long })) : [],
     };
   },
 );

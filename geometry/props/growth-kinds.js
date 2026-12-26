@@ -1,6 +1,6 @@
 /**
  * The recipes of what a wood is strewn with: stumps, dead and fallen trees, driftwood, roots, mushrooms, tufts of
- * grass and the nests of ants, each a row of parts.
+ * grass, dry palm fronds and the nests of ants, each a row of parts.
  *
  * ```js
  * standGrown(kit, 'snag', { x: 4, z: 2, high: 5 }); // what grows, and no beds or shelves fetched with it
@@ -14,7 +14,8 @@
  */
 import { bole, bough, cap, root, rootPlate, stalk } from './growth-parts.js';
 import { antNest, sward } from './ground-parts.js';
-import { leafClump } from './leaf-parts.js';
+import { leafClump, palmFrond } from './leaf-parts.js';
+import { deadFronds } from './shore-parts.js';
 import { spread } from './spread.js';
 import { standFrom } from './stand-from.js';
 
@@ -62,6 +63,14 @@ export const GROWTH = {
       limbs: { ...LIMBS, tip: 0.3 },
     },
   },
+  fallenPalm: {
+    title: 'Fallen palm',
+    usual: { high: 8, thick: 0.42 },
+    recipe: {
+      trunk: { part: bole, lies: true, narrows: 0.72, flare: 0.35, bends: 0.1, scars: 14, bark: 0x6a5a44 },
+      crown: { part: deadFronds, on: 'trunk.top', droops: 0.03 },
+    },
+  },
   // hazel or willow cut to the ground time and again: the old stool, and the poles that have shot up from it since
   coppiceStool: {
     title: 'Coppice stool',
@@ -90,6 +99,7 @@ export const GROWTH = {
   },
   root: { title: 'Root', usual: { long: 2.4, thick: 0.18 }, recipe: { root: { part: root, forks: 2 } }, bars: false },
   grassTufts: { title: 'Tufts of grass', usual: { flowers: 0.2 }, recipe: { grass: { part: sward } }, bars: false },
+  palmFrond: { title: 'Dry palm frond', recipe: { frond: { part: palmFrond } }, bars: false },
   antNest: { title: "Ants' nest", recipe: { nest: { part: antNest } }, bars: false },
   mushroom: { title: 'Mushroom', recipe: { stalk: { part: stalk }, cap: { part: cap, on: 'stalk.top', high: 0.03 } }, bars: false },
 };

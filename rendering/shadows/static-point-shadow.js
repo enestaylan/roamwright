@@ -1,5 +1,13 @@
 /**
  * Draws a lamp's shadow of the walls and furniture once, and only what moves each time after.
+ *
+ * ```js
+ * const lamps = createStaticPointShadow(renderer);
+ * lamps.keep(new THREE.PointLight(0xffc890, 40)); // the walls about it are marked still (`markStill`)
+ * ```
+ *
+ * @level part
+ * @need a lamp's shadow of walls and furniture for the price of what moves
  * @module
  */
 

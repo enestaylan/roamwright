@@ -7,7 +7,7 @@
  * import { creatureHerd } from 'roamwright/rendering/animals/creature-herd-cast.js';
  *
  * const herdSkins = createHerdSkins({ creatures: creatureHerd });
- * const look = herdSkins.herdLook('grazer'); // any kind of creature, by its name: `addCrowd(members, colors, x, z, far, 'herd', look)`
+ * const look = herdSkins.herdLook('grazer'); // any kind of creature, by its name: `addCrowd(members, { tones, x, z, range, kind: 'herd', beasts: look })`
  * ```
  *
  * @level place
@@ -17,7 +17,7 @@
 
 import * as THREE from 'three';
 import { NO_ANIMAL_OPTIONS } from '../../geometry/animals/animal-options.js';
-import { geometryOf, releaseArray } from '../../geometry/builder/builder.js';
+import { geometryOf, releaseArray } from '../../geometry/meshes/geometry-view.js';
 import { horseCoats } from '../../geometry/animals/animal-horse-coat.js';
 import { cattleCoats } from '../../geometry/animals/cattle-body.js';
 import { familyOf } from '../../geometry/animals/creature-names.js';

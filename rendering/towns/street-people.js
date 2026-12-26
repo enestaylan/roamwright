@@ -35,8 +35,8 @@ export async function paintStreetPeople(pool) {
  * @param {ReturnType<typeof import('./city-material.js').cityUniforms>} o.uniforms What the town's surfaces share: the hour and the lamps.
  * @param {ReturnType<typeof import('../../runtime/workers/pool.js').createPool>} o.pool Workers that do `todayJobs()` (geometry/people/crowd-today-jobs.js), and
  *   `herd poses` (`herdWork`, rendering/animals/animal-herd-cast.js) where dogs go with them.
- * @param {readonly object[]} [o.looks] Who they are: `wardrobeOf` (geometry/people/looks-today.js) chooses them, and does when they are left out.
- * @param {string} [o.city] Whose skins and hair they have (`peoplesOf`, looks-today.js).
+ * @param {readonly object[]} [o.looks] Who they are: `wardrobeOf` (geometry/people/peoples-today.js) chooses them, and does when they are left out.
+ * @param {string} [o.city] Whose skins and hair they have (`peoplesOf`, peoples-today.js).
  * @param {import('../../runtime/kinds/kinds.js').KindList} [o.kinds] The world's own list of kinds, where a page has more than one world: whom `addCrowd` names is
  *   read there. They wear these looks and are of their own people in all that its row says.
  * @param {{ count?: number, within?: number } | null} [o.nearHeads] How many of the nearest get a head of their own, and within how many

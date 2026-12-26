@@ -10,6 +10,18 @@
  * const paved = bakeGroundMask({ x: -25, z: -25, width: 50, depth: 50, step: 0.5 }, (x, z) => (20 - Math.hypot(x, z)) / 2);
  * ```
  *
+ * What a town's bake has worked out (its streets, lawns, litter) goes into the ground's shader under names of the world's own:
+ *
+ * ```js
+ * import { groundMap, groundMapsStep } from 'roamwright/rendering/land/ground-maps.js';
+ * import { patchLandMaterial } from 'roamwright/rendering/materials/land-variants.js';
+ *
+ * const streets = groundMap(new Uint8Array(64 * 64 * 4), 64, 64, { smaller: true });
+ * // the ground's shader now has `uStreet`, and the rectangle it covers, `uStreetR`: `vec2 at = (vWP.xz - uStreetR.xy) * uStreetR.zw;`
+ * const step = groundMapsStep({ maps: { uStreet: streets }, rect: [-32, -32, 1 / 64, 1 / 64], rectName: 'uStreetR', define: 'USE_STREETS' });
+ * // patchLandMaterial(ground, step, ':streets');
+ * ```
+ *
  * @level matter
  * @need a map baked over a stretch of ground, for its shader to read
  * @module
@@ -26,19 +38,20 @@ function halfFloats(numbers) {
 }
 
 /**
- * A map of numbers as a texture: neither mipmapped nor in any colour space, blended between its texels.
+ * A map of numbers as a texture: in no colour space, blended between its texels.
  * @param {Uint8Array | Float32Array} data - Its texels, row by row. Fractions are stored as half floats, bytes as they are.
  * @param {number} width - Texels to a row.
  * @param {number} height - And its rows.
  * @param {object} [options]
  * @param {number} [options.channels=4] - Numbers to a texel: 1, 2 or 4.
  * @param {boolean} [options.blended=true] - Whether it is blended between texels: not where neighbours hold numbers of different things.
+ * @param {boolean} [options.smaller=false] - Whether it has its smaller copies (mipmaps), for a map read far away as well as near.
  * @param {boolean} [options.kept=false] - Whether the page's own copy stays once the map is on the card, for a map that is changed later.
  * @param {boolean} [options.isBaked=true] - Whether its numbers are in it: else set `needsUpdate` once they are, and nothing goes to the
  *   card before.
  * @returns {THREE.DataTexture}
  */
-export function groundMap(data, width, height, { channels = 4, blended = true, kept = false, isBaked = true } = {}) {
+export function groundMap(data, width, height, { channels = 4, blended = true, smaller = false, kept = false, isBaked = true } = {}) {
   const isFraction = data instanceof Float32Array,
     texture = new THREE.DataTexture(
       isFraction ? halfFloats(data) : data,
@@ -48,6 +61,10 @@ export function groundMap(data, width, height, { channels = 4, blended = true, k
       isFraction ? THREE.HalfFloatType : THREE.UnsignedByteType,
     );
   texture.minFilter = texture.magFilter = blended ? THREE.LinearFilter : THREE.NearestFilter;
+  if (smaller) {
+    texture.minFilter = THREE.LinearMipmapLinearFilter;
+    texture.generateMipmaps = true;
+  }
   if (isBaked) texture.needsUpdate = true;
   return kept ? texture : onCardOnly(texture);
 }
@@ -122,4 +139,40 @@ export function fieldMapUniforms({ x, z, scale, width, height, data, lots, bend,
  */
 export function patchGroundMap(renderer, texture, { left, top, width, height }, texels) {
   renderer.copyTextureToTexture(new THREE.DataTexture(texels, width, height), texture, null, new THREE.Vector2(left, top));
+}
+
+/**
+ * GLSL for the ground after its own glow: by night the lit windows of a street throw warm light on the ground before them. It reads the light map of the
+ * town's lamps (`uLampMap` over `uLampR`): its green, the windows of houses built in detail, and from 60 to 120 m from the eye on its blue, those the
+ * far houses would have lit.
+ */
+export const WINDOWS_ON_GROUND = `/* glsl */
+#include <emissivemap_fragment>
+      if (uNight > 0.01) { vec2 wuv = (vWP.xz - uLampR.xy) * uLampR.zw; if (wuv.x > 0.0 && wuv.x < 1.0 && wuv.y > 0.0 && wuv.y < 1.0) {
+        vec3 wl = texture2D(uLampMap, wuv).rgb; float win = max(wl.g, wl.b * smoothstep(60.0, 120.0, length(vViewPosition)));
+        totalEmissiveRadiance += vec3(1.0, 0.6, 0.28) * diffuseColor.rgb * (win * uNight * 3.0); } }`;
+
+/**
+ * A step for a ground's material that gives its shader the maps. It holds the maps alone, and none of what they were baked from.
+ *
+ * @param {object} options
+ * @param {Record<string, import('three').Texture>} options.maps The maps by the names the shader reads them under.
+ * @param {number[]} options.rect Where they lie: `[x0, z0, 1 / wide, 1 / deep]`, metres.
+ * @param {string} [options.rectName='uGroundMapR'] The name of that in the shader, a `vec4`.
+ * @param {string} [options.define] A name to define, by which pieces of the shader know that the maps are there.
+ * @param {boolean} [options.windows=false] Whether lit windows throw their light on the ground (`WINDOWS_ON_GROUND`).
+ * @returns {(shader: { uniforms: object, fragmentShader: string }) => void}
+ */
+export function groundMapsStep({ maps, rect, rectName = 'uGroundMapR', define, windows = false }) {
+  const names = Object.keys(maps),
+    uniforms = {
+      ...Object.fromEntries(names.map(name => [name, { value: maps[name] }])),
+      [rectName]: { value: new THREE.Vector4(...rect) },
+    },
+    head = `${define ? `#define ${define}\n` : ''}uniform sampler2D ${names.join(', ')}; uniform vec4 ${rectName};\n`;
+  return shader => {
+    Object.assign(shader.uniforms, uniforms);
+    shader.fragmentShader = head + shader.fragmentShader;
+    if (windows) shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', WINDOWS_ON_GROUND);
+  };
 }

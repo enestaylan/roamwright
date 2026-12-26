@@ -6,14 +6,15 @@ import { sideToMount } from '../motion/walking/figure-round-horse.js';
 import { trackOrigin } from '../rendering/camera/scene-shots.js';
 import { FIGURE_HEIGHT, RIDER, createFigureAssembler, figureActor, geometryOf, rigHorseAtOnce } from '../index.js';
 import { FIGURE_POSES, POSE_HIPS, POSE_LIE, POSE_PARTS, easePose, stanceOf, takePose } from '../motion/bodies/figure-pose-table.js';
-import { FIGURE_ACTS, actOf, defineAct, startAct } from '../motion/people/figure-acts.js';
+import { defineAct } from '../motion/people/define-act.js';
+import { FIGURE_ACTS, actOf, startAct } from '../motion/people/figure-acts.js';
 import { DRIFT_MODE_SCALES } from '../motion/people/biped-posture.js';
 import { ANKLE } from '../geometry/bodies/figure-bones.js';
 import { flatPose, handOf, pointPose, spreadPose } from '../motion/people/figure-fingers.js';
 import { shutPose } from '../motion/people/hand-grasp.js';
 import { createKindList, defineKind } from '../runtime/kinds/kinds.js';
-import { TOP_PACE } from '../motion/walking/figure-locomotion.js';
-import { BONE } from '../motion/animals/quadruped.js';
+import { TOP_PACE } from '../motion/walking/walk-sums.js';
+import { BONE } from '../motion/animals/quadruped-rig.js';
 import movementCheck from '../tools/movement-check.cjs';
 import { DT, LOOK, buildBody, material, people, pipeline, play, stage, world } from './figure-stage.js';
 

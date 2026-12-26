@@ -3,7 +3,7 @@ import test from 'node:test';
 import { mulberry32 } from '../math/numbers/random.js';
 import { GB } from '../geometry/builder/builder.js';
 import { BEEHIVE_STORE, buildBeehiveStore, buildBeehiveStoreRow } from '../geometry/towns/beehive-store.js';
-import { buildLogPalisade, planVillagePalisade } from '../geometry/towns/fort-parts.js';
+import { buildLogPalisade, planVillagePalisade } from '../geometry/towns/fort-palisade.js';
 import { createHouseKit } from '../geometry/towns/house-kit.js';
 import { tellLandHouses } from '../geometry/towns/land-houses.js';
 import { buildLonghouseHearth } from '../geometry/towns/longhouse-hearth.js';

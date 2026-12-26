@@ -23,7 +23,17 @@ export { bearerIn, createCrowdDresser } from './crowd-dresser.js';
 export { farCrowdFigure } from './crowd-far.js';
 export { buildCrowdLook, createCrowdLookBuilder } from './crowd-look.js';
 export { DEFAULT_CROWD_HAIR, DEFAULT_CROWD_LOOKS, DEFAULT_CROWD_SKINS } from './crowd-looks.js';
+export { giantBuild } from './giant-build.js';
+export { giveKnownPeople } from './known-people.js';
 export { crowdJobs } from './crowd-jobs.js';
+export { chestStrap, pendant, slungAtChest } from './chest-gear.js';
+export { eyeEmbers } from './eye-embers.js';
+export { cheekTrim, helmWing, helmWings, raisedVisor } from './helm-crests.js';
+export { lamedHelm } from './lamed-helm.js';
+export { createRareGear } from './rare-gear.js';
+export { barkTint, coilShare, dyeHands, frontShare, mixSkin, tintSkin } from './skin-paint.js';
+export { tornBanner } from './torn-banner.js';
+export { bandRound } from './worn-bands.js';
 export { loft } from './figure-sculpt.js';
 export { LEFT_HANDED, builtLook, isRightHanded } from './handedness.js';
 export {
@@ -53,7 +63,7 @@ export {
 } from './crowd-own.js';
 export { BOW, TIP_BACK, bowGrip } from './figure-bow.js';
 export {
-  JOINTS,
+  HAND_JOINTS,
   THUMB,
   alongFingers,
   chainOf,
@@ -86,6 +96,6 @@ export { headMesh } from './head-mesh.js';
 export { lidShare } from './person-eyes.js';
 export { growPersonHair, rootsOf } from './person-hair.js';
 export { hullOutline, hullCollar, hullCollarReach } from './hull-collar.js';
-export { TODAY_TONES, wardrobeOf } from './looks-today.js';
+export { TODAY_TONES, wardrobeOf } from './peoples-today.js';
 export { TODAY_JOBS } from './crowd-today-jobs.js';
 export { todaysCrowd } from './crowd-today.js';

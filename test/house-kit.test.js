@@ -6,7 +6,7 @@ import { createHouseKit, createPooledKit, createUnitShapes, TOWN_HOUSE_METRICS }
 import { cutKit } from '../geometry/towns/house-kit-cut.js';
 import { LEVEL_GRAIN, createKitFrame, facePut, finishedKitParts } from '../geometry/towns/house-kit-frame.js';
 import { kitDecal, kitSmudge, kitSoot, kitStain, kitTilled, kitWear } from '../geometry/towns/house-kit-marks.js';
-import { KIT_KEYS } from '../geometry/towns/house-kit-frame.js';
+import { KIT_KEYS } from '../geometry/builder/house-kit-palette.js';
 import { baysOf, doorAlong, middleDoor } from '../geometry/towns/house-kit-courtyard.js';
 import { BUILT_DOME, builtDomeForm } from '../geometry/towns/house-kit-dome.js';
 import { C } from '../geometry/builder/primitives.js';

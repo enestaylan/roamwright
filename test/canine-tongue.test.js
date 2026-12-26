@@ -4,7 +4,7 @@ import test from 'node:test';
 import * as THREE from 'three';
 import { canineBodies, canineRig } from '../geometry/animals/canine-body.js';
 import { caninePose } from '../motion/animals/animal-canine-bearing.js';
-import { BONE, rememberBoneRest } from '../motion/animals/quadruped.js';
+import { BONE, rememberBoneRest } from '../motion/animals/quadruped-rig.js';
 
 const BREEDS = ['wolf', 'streetDog', 'hound', 'redFox', 'lapdog'],
   SHUT = 0.1, // radians

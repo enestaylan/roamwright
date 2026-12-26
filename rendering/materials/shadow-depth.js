@@ -1,5 +1,12 @@
 /**
  * Shadows of materials that cut or move their own shape, all through one shared shadow material to a kind.
+ *
+ * ```js
+ * installShadowDepth(renderer); // once, before the first shadow is drawn
+ * ```
+ *
+ * @level matter
+ * @need shadows of leaves, cloth and crowds that have the shape they are drawn in
  * @module
  */
 

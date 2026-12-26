@@ -1,5 +1,12 @@
 /**
  * The wakes of moving hulls on the water: the wedge of waves behind each and its foam, for the nearest few.
+ *
+ * ```js
+ * const wakes = createWakes();
+ * ```
+ *
+ * @level part
+ * @need the wave and the foam behind a boat under way
  * @module
  */
 

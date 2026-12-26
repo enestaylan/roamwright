@@ -1,6 +1,6 @@
-# Imports from before the check of the levels (roamwright's scripts/levels.mjs), each to be mended: `upward` is from a level above,
+# What is from before the check of the levels (roamwright's scripts/levels.mjs), each to be mended: `upward` is from a level above,
 # `inside` a module of the engine that a world takes though it says no @need, `past` one that another folder takes though it is no part of
-# its own folder's face. Never added to: `--lower` takes out what is gone.
+# its own folder's face, `relayed` a name a module gives on that another makes. Never added to: `--lower` takes out what is gone.
 upward:
   - rendering/world/world-films.js > runtime/pages/page-theme.js
   - rendering/world/world.js > rendering/world/world-page.js
@@ -16,17 +16,14 @@ inside:
   - geometry/plants/plant-tints.js
   - geometry/plants/plant-trees.js
   - geometry/plants/sward.js
-  - geometry/builder/primitives.js
   - geometry/props/furniture-parts.js
   - geometry/props/prop-stone-trees.js
   - geometry/props/props.js
   - geometry/rooms/room-frame.js
   - geometry/ships/ship-kit.js
   - geometry/towns/bridge-masonry.js
-  - geometry/towns/camp-primitives.js
   - geometry/towns/camp-shelters.js
   - geometry/towns/city-skyline.js
-  - geometry/towns/land-town-ground.js
   - geometry/towns/landmark-hall.js
   - geometry/towns/landmark-tower.js
   - geometry/towns/tram-line.js
@@ -37,14 +34,10 @@ inside:
   - motion/towns/street-rounds.js
   - motion/towns/street-traffic.js
   - rendering/animals/creature-herd-cast.js
-  - rendering/batches/piece-batch.js
   - rendering/land/place-ground.js
   - rendering/light/signal-lamps.js
   - rendering/loading/unseen-draws.js
-  - rendering/marks/label-range.js
-  - rendering/marks/waypoint-beacons.js
   - rendering/materials/leaf-card-texture.js
-  - rendering/people/figure-near-skins.js
   - rendering/people/tied-rope.js
   - rendering/plants/place-trees.js
   - rendering/plants/plant-beds.js
@@ -52,7 +45,6 @@ inside:
   - rendering/plants/plant-tuft-patch.js
   - rendering/shadows/shadow-alignment.js
   - rendering/shadows/still-sun-shadow.js
-  - rendering/sky/rain-streaks.js
   - rendering/towns/city-ferry.js
   - rendering/towns/city-glass.js
   - rendering/towns/city-light.js
@@ -71,8 +63,7 @@ inside:
   - rendering/vehicles/street-beams.js
   - rendering/vehicles/street-traffic-view.js
   - rendering/vehicles/vehicle-fleet.js
-  - runtime/frames/frame-budget.js
   - runtime/frames/frame-yield.js
-  - runtime/workers/hand-over.js
   - runtime/workers/worker-imports.js
 past: []
+relayed: []

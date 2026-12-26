@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { HAS_RIGHT, actOf, defineAct, startAct } from '../motion/people/figure-acts.js';
+import { defineAct } from '../motion/people/define-act.js';
+import { HAS_RIGHT } from '../motion/people/figure-act-moments.js';
+import { actOf, startAct } from '../motion/people/figure-acts.js';
 import { FR, NOD, RA } from '../motion/people/gesture-parts.js';
 
 const ACTS = {

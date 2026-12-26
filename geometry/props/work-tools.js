@@ -6,7 +6,7 @@
  */
 import { smithsTongs } from './held-parts.js';
 import { shaftPegs, sweptBlade } from './reaping-parts.js';
-import { collar, crossHead, haft, pole } from './tool-parts.js';
+import { blade, collar, crossHead, haft, pole } from './tool-parts.js';
 
 const DULL_IRON = { color: 0x7d7a6c, of: 'plate' },
   DULL_STEEL = { color: 0x7f8286, of: 'plate' };
@@ -68,6 +68,40 @@ export const WORK_TOOLS = {
       },
     },
     hold: { r: 0.015 },
+  },
+  // a digger's: a crosspiece for the upper hand, and a blade of iron with a worn edge
+  spade: {
+    title: 'Spade',
+    recipe: {
+      shaft: { part: pole, behind: 0.45, ahead: 0.42, grip: 0.034 },
+      crosspiece: {
+        part: crossHead,
+        on: 'shaft.foot',
+        out: -0.09,
+        sides: 7,
+        rings: [
+          [0, 0.012, 0.013, 'wood'],
+          [0.09, 0.017, 0.018, 'wood'],
+          [0.18, 0.012, 0.013, 'wood'],
+        ],
+      },
+      socket: { part: collar, on: 'shaft.top', long: 0.16, wide: 0.045, high: 0.045 },
+      blade: {
+        part: blade,
+        on: 'shaft.top',
+        long: 0.32,
+        wide: 0.22,
+        steel: 0x6d6a60,
+        line: [
+          [0.02, 0.012, 0.03],
+          [0.045, 0.007, 0.105],
+          [0.2, 0.005, 0.11],
+          [0.31, 0.003, 0.098, 1.3],
+          [0.335, 0.001, 0.06, 1.4],
+        ],
+      },
+    },
+    hold: { r: 0.017, reach: 0.75 },
   },
   // a digger's: a point on one side, a chisel edge on the other
   pickaxe: {

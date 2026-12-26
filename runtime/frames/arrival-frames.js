@@ -10,7 +10,7 @@
  * movesPeople(1); // false: people are stepped from the third on
  * ```
  *
- * @level page
+ * @level world
  * @need an arrival behind the dark whose first view is spread over frames
  * @module
  */

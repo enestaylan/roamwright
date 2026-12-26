@@ -7,7 +7,7 @@ import { TODAY_LOOKS } from '../geometry/people/looks-today.js';
 import { createCrowdHeads, crowdHeadsAtFirst } from '../rendering/people/crowd-heads.js';
 import { crowdFace, crowdFaceAt } from '../motion/crowds/crowd-face.js';
 import { drawHeadsIn } from '../rendering/people/crowd-heads-shader.js';
-import { CROWD_POSE_WIDTH } from '../rendering/people/crowd-rig.js';
+import { CROWD_POSE_WIDTH } from '../geometry/people/crowd-own.js';
 import { applyCrowdSkinning } from '../rendering/people/crowd-skinning.js';
 import { personToday } from './posed-people.js';
 

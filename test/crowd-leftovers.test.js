@@ -7,6 +7,7 @@ import {
   createBreather,
   createCrowdDresser,
   createCrowdLifecycle,
+  createFarCrowdMaterial,
   createFootShadows,
   createPloughTeam,
   mulberry32,
@@ -187,7 +188,7 @@ test('createCrowdLifecycle prepares far figures, bakes walks and batches crowds 
   await pending;
   assert.deepEqual(events, [['bake', 2]]);
 
-  lifecycle.addCrowd([{ ax: 0, az: 0, bx: 4, bz: 0, sp: 1.1, ph: 0, s: 1 }], [0xaa5533], 0, 0, 90, 'city');
+  lifecycle.addCrowd([{ ax: 0, az: 0, bx: 4, bz: 0, sp: 1.1, ph: 0, s: 1 }], { tones: [0xaa5533], x: 0, z: 0, range: 90, kind: 'city' });
   lifecycle.batchCrowds();
   lifecycle.batchCrowds(); // idempotent when count matches
   assert.deepEqual(events, [
@@ -196,7 +197,14 @@ test('createCrowdLifecycle prepares far figures, bakes walks and batches crowds 
     ['build', 2, 1],
     ['set', 1],
   ]);
-  lifecycle.addCrowd([{ ax: 1, az: 1, bx: 2, bz: 1, sp: 1, ph: 0, s: 1 }], [0xaa5533], 0, 0, 90, 'city', null, 'room');
+  lifecycle.addCrowd([{ ax: 1, az: 1, bx: 2, bz: 1, sp: 1, ph: 0, s: 1 }], {
+    tones: [0xaa5533],
+    x: 0,
+    z: 0,
+    range: 90,
+    kind: 'city',
+    space: 'room',
+  });
   lifecycle.batchCrowds();
   assert.equal(lifecycle.releaseSpace('room'), 1);
   assert.equal(lifecycle.releaseSpace('room'), 0);
@@ -268,11 +276,11 @@ test('createCrowdLifecycle batches crowds paced: planned over breaths, planned a
   };
   const lifecycle = createCrowdLifecycle({ batchManager, crowds });
   const walker = () => [{ ax: 0, az: 0, bx: 4, bz: 0, sp: 1, ph: 0, s: 1 }];
-  for (let k = 0; k < 4; k++) lifecycle.addCrowd(walker(), [0xaa5533], 0, 0, 90, 'city');
+  for (let k = 0; k < 4; k++) lifecycle.addCrowd(walker(), { tones: [0xaa5533], x: 0, z: 0, range: 90, kind: 'city' });
   let frames = 0;
   const { breathe, count } = countingBreather(() => {
     frames++;
-    if (frames === 1) lifecycle.addCrowd(walker(), [0xaa5533], 0, 0, 90, 'city'); // a set's crowd joins mid-plan
+    if (frames === 1) lifecycle.addCrowd(walker(), { tones: [0xaa5533], x: 0, z: 0, range: 90, kind: 'city' }); // a set's crowd joins mid-plan
   });
   const built = await lifecycle.batchCrowdsPaced(breathe, 2);
   assert.deepEqual(events, [
@@ -338,11 +346,11 @@ test('createCrowdLifecycle appends incrementally in batchCrowds and batchCrowdsP
   };
   const lifecycle = createCrowdLifecycle({ batchManager, crowds });
   const walker = () => [{ ax: 0, az: 0, bx: 4, bz: 0, sp: 1, ph: 0, s: 1 }];
-  lifecycle.addCrowd(walker(), [0xaa5533], 0, 0, 90, 'city', null, 'a');
+  lifecycle.addCrowd(walker(), { tones: [0xaa5533], x: 0, z: 0, range: 90, kind: 'city', space: 'a' });
   lifecycle.batchCrowds();
-  lifecycle.addCrowd(walker(), [0xaa5533], 0, 0, 90, 'city', null, 'b');
+  lifecycle.addCrowd(walker(), { tones: [0xaa5533], x: 0, z: 0, range: 90, kind: 'city', space: 'b' });
   lifecycle.batchCrowds();
-  lifecycle.addCrowd(walker(), [0xaa5533], 0, 0, 90, 'city', null, 'b');
+  lifecycle.addCrowd(walker(), { tones: [0xaa5533], x: 0, z: 0, range: 90, kind: 'city', space: 'b' });
   const { breathe, count } = countingBreather();
   await lifecycle.batchCrowdsPaced(breathe, 2);
   assert.equal(count.uploads, 3, 'a frame given back after the pose append band and after each of the two steps of the commit');
@@ -377,23 +385,20 @@ test('createCrowdLifecycle.addCrowdPaced yields across slices and matches addCro
   const syncLifecycle = createCrowdLifecycle({ batchManager, crowds: syncCrowds, groundAt: (_s, x, z) => x * 0.1 + z * 0.2 });
   const pacedLifecycle = createCrowdLifecycle({ batchManager, crowds: pacedCrowds, groundAt: (_s, x, z) => x * 0.1 + z * 0.2 });
   const make = () => Array.from({ length: 10 }, (_, i) => ({ ax: i, az: i * 2, bx: i, bz: i * 2, sp: 0, ph: 0, s: 1 }));
-  syncLifecycle.addCrowd(make(), [0xaa5533, 0x3355aa], 0, 0, 90, 'city', null, 'a');
+  syncLifecycle.addCrowd(make(), { tones: [0xaa5533, 0x3355aa], x: 0, z: 0, range: 90, kind: 'city', space: 'a' });
   let breaths = 0;
-  await pacedLifecycle.addCrowdPaced(
-    make(),
-    [0xaa5533, 0x3355aa],
-    0,
-    0,
-    90,
-    'city',
-    null,
-    'a',
-    undefined,
-    async () => {
+  await pacedLifecycle.addCrowdPaced(make(), {
+    tones: [0xaa5533, 0x3355aa],
+    x: 0,
+    z: 0,
+    range: 90,
+    kind: 'city',
+    space: 'a',
+    slice: 3,
+    breathe: async () => {
       breaths++;
     },
-    3,
-  );
+  });
   assert.equal(breaths, 3);
   assert.equal(pacedCrowds.length, 1);
   assert.equal(pacedCrowds[0].list.length, syncCrowds[0].list.length);
@@ -401,4 +406,35 @@ test('createCrowdLifecycle.addCrowdPaced yields across slices and matches addCro
     assert.equal(pacedCrowds[0].list[i].ground, syncCrowds[0].list[i].ground);
     assert.deepEqual(pacedCrowds[0].list[i].c1.toArray(), syncCrowds[0].list[i].c1.toArray());
   }
+});
+
+test('the crowds of a space that is left are handed over to be let go, and nobody else', () => {
+  const gone = [],
+    crowds = [],
+    batchManager = {
+      batches: { groupCount: 0 },
+      peopleOf: () => null,
+      buildCrowdBatches: () => ({}),
+      setBatches() {},
+      dropCrowdBatches() {},
+    },
+    lifecycle = createCrowdLifecycle({ batchManager, crowds, letGo: crowd => gone.push(crowd) }),
+    herd = space => lifecycle.addCrowd([], { tones: [0xaa5533], x: 0, z: 0, range: 90, kind: 'herd', beasts: {}, space });
+  const [kept, left] = [herd('yard'), herd('barn')];
+  assert.equal(lifecycle.releaseSpace('barn'), 1);
+  assert.deepEqual(gone, [left]);
+  assert.deepEqual(crowds, [kept]);
+});
+
+test('a far crowd darkens by as much as the world is wet, and by nothing where it tells of no rain', () => {
+  const damp = { value: 0.5 },
+    shader = { uniforms: {}, fragmentShader: '#include <common>\n#include <color_fragment>' },
+    material = createFarCrowdMaterial({ damp, darkens: 0.3 });
+  material.onBeforeCompile(shader);
+  assert.equal(shader.uniforms.uDamp, damp);
+  assert.match(shader.fragmentShader, /uniform float uDamp;[^]*1\.0 - uDamp \* 0\.30/);
+  assert.notEqual(material.customProgramCacheKey(), createFarCrowdMaterial({ damp }).customProgramCacheKey());
+  const dry = { uniforms: {}, fragmentShader: shader.fragmentShader };
+  createFarCrowdMaterial().onBeforeCompile(dry);
+  assert.deepEqual(dry.uniforms, {});
 });

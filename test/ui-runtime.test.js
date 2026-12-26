@@ -10,7 +10,7 @@ import { bearingOf, createWhereabouts, distanceText, inSentence, roundedDistance
 import { createUrlRouter, decodeRouteSegment, defaultSlug, normalizeSlash, parseRoutePath } from '../runtime/pages/url-router.js';
 import { convertPortraitPixels } from '../rendering/pages/portrait-studio.js';
 import { lowerQualityLevel, watchContextLost } from '../runtime/device/context-lost.js';
-import { extractBuildId, watchBuildFreshness } from '../runtime/loading/build-freshness.js';
+import { extractBuildId, publishedBuild, watchBuildFreshness } from '../runtime/loading/build-freshness.js';
 import { pickScreenActor, pickScreenTag } from '../rendering/marks/screen-pick.js';
 import { findClearExit, stepDoorwayTrigger } from '../runtime/visitor/doorways.js';
 
@@ -338,7 +338,9 @@ test('url router follows a path at once or after arrival, holding the address ba
   assert.equal(shown.at(-1), '/title');
   router.follow('location/pier', { afterArrival: true });
   assert.deepEqual(went, ['events'], 'not yet');
+  assert.ok(router.isArriving(), 'still on the way there');
   tick();
+  assert.ok(!router.isArriving(), 'there');
   assert.deepEqual(went, ['events', 'location/pier'], 'followed on the next active poll');
 });
 
@@ -462,6 +464,18 @@ test('context-lost, build-freshness, portrait pixel conversion, screen picking a
   await fresh.ask(false);
   assert.equal(notified.length, 1);
   fresh.dispose();
+
+  // A site with one lasting folder for its parts writes the build into the page: a part's address may be that of many builds.
+  assert.equal(publishedBuild({ worldBuild: '333333' }), '333333');
+  assert.equal(publishedBuild({}), null);
+  const quiet = { setTimeout: () => 1, clearTimeout() {}, setInterval: () => 1, clearInterval() {} };
+  const watched = watchBuildFreshness({
+    versionUrl: '/world/version.json',
+    isInWorld: () => true,
+    host: { ...quiet, worldBuild: '333333' },
+  });
+  assert.equal(watched.build, '333333');
+  watched.dispose();
 
   // Portrait pixel flip + gamma conversion
   // Portrait pixel flip + gamma conversion

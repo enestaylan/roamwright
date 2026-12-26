@@ -5,7 +5,7 @@ import { Vector3 } from 'three';
 import { createUnitShapes } from '../geometry/builder/primitives.js';
 import { buildHouse } from '../geometry/towns/house-kinds.js';
 import { wallSoot } from '../geometry/towns/front-parts.js';
-import { KIT_KEYS } from '../geometry/towns/house-kit-frame.js';
+import { KIT_KEYS } from '../geometry/builder/house-kit-palette.js';
 import { createHouseKit } from '../geometry/towns/house-kit.js';
 import { fossils, rakedShape, rakedWalls } from '../geometry/towns/raked-parts.js';
 import { boarding } from '../geometry/towns/woodwork-parts.js';
@@ -94,6 +94,8 @@ test('soot climbs from the foot of what it is told, and smudges as much of that 
     [low, high] = span(corners, 1);
   close(low, 1, 0.3, 'from the opening up');
   assert.ok(high > 3 && high < 5.5, `up to ${high}`);
+  const thick = built(into => wallSoot(into, { wide: 2, high: 4, uneven: 0, up: 1, coats: 4 })).corners;
+  assert.equal(thick.length, 4 * corners.length, 'a room that burned out leaves its smoke four times over');
   const clear = built(into => wallSoot(into, { wide: 2, high: 4, uneven: 0, up: 1, smudge: 0 })).corners;
   assert.ok(clear.length < corners.length);
 });

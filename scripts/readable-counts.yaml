@@ -42,9 +42,7 @@ motion/crowds/crowd-routine.js: long-calls 1
 motion/fights/melee-cuts.js: long-calls 3
 motion/fights/melee-exchange-creatures.js: long-calls 1
 motion/people/biped-posture.js: long-calls 1
-motion/people/body-fall.js: long-calls 1
 motion/people/body-joints.js: long-calls 1
-motion/people/figure-acts.js: long-calls 1
 motion/physics/ballistic-arc.js: long-calls 2
 motion/rooms/passage-rise.js: long-calls 1
 motion/ships/ship-hanging.js: long-calls 1
@@ -68,7 +66,6 @@ runtime/films/scene-script.js: long-calls 2
 scripts/bake-revisions.mjs: short-names 1
 scripts/build-cache.mjs: shorthand 1
 scripts/keep-builds.mjs: short-names 1
-scripts/site.mjs: shorthand 1
 scripts/vendor.mjs: shorthand 1
 tools/arrival-probe.cjs: short-names 4
 tools/bake-publish.cjs: short-names 4
@@ -91,7 +88,7 @@ tools/lens-clear.cjs: short-names 18
 tools/lens-sample.cjs: short-names 7
 tools/lens-scan.cjs: short-names 2
 tools/load-audit.cjs: short-names 4
-tools/look-compare.cjs: short-names 8
+tools/look-compare.cjs: short-names 7
 tools/look-guard.cjs: short-names 1
 tools/look-run.cjs: short-names 1
 tools/look-stats.cjs: short-names 3

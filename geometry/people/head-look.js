@@ -7,7 +7,7 @@
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
 import { mulberry32 } from '../../math/numbers/random.js';
-import { C } from '../builder/primitives.js';
+import { colorOf } from '../builder/primitives.js';
 import { browsOf } from './face-hair.js';
 import { BEARDS, CUTS } from './hair-cuts.js';
 import { AGES } from './hand-part.js';
@@ -15,6 +15,7 @@ import { headWarp } from './head-traits.js';
 import { lidsAtRest } from './person-eyes.js';
 import { rootsOf } from './person-hair.js';
 import { personOf } from './person-of.js';
+import { sizeAtAge } from './size-at-age.js';
 
 // How large a head is at an age, beside a grown one (years, times): it is nearly whole when the legs begin to grow
 const GROWS = [
@@ -35,15 +36,10 @@ const GROWS = [
  * @param {number} years How old.
  * @returns {number} Times a grown one's size.
  */
-function headSizeAt(years) {
-  const next = GROWS.findIndex(([age]) => age > years);
-  if (next < 0) return 1;
-  const [[from, small], [to, large]] = [GROWS[next - 1], GROWS[next]];
-  return lerp(small, large, (years - from) / (to - from));
-}
+const headSizeAt = years => sizeAtAge(GROWS, years);
 
-const linear = colour => (Array.isArray(colour) ? colour : C(colour));
-const colours = (from, names) => Object.fromEntries(names.filter(name => from[name] !== undefined).map(name => [name, linear(from[name])]));
+const colours = (from, names) =>
+  Object.fromEntries(names.filter(name => from[name] !== undefined).map(name => [name, colorOf(from[name])]));
 
 /**
  * The colours of a head of hair as its makers take them, linear.

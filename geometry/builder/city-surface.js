@@ -455,6 +455,15 @@ export class CityFaces {
 }
 
 /**
+ * Lays what follows in a part of a house's dress: its stuff, its colour and its wear.
+ *
+ * @param {{ walls: CityFaces, dress: object }} work The house at hand: its faces, and what each part of it wears.
+ * @param {string} part Which part of the dress.
+ * @param {number} [wear=work.dress.wear] How worn it is, 0 to 1.
+ */
+export const wearPart = ({ walls, dress }, part, wear = dress.wear) => walls.use(dress[part].surface, dress[part].colour, wear, dress.seed);
+
+/**
  * The frame of a wall that runs from one point of the ground plan to another, its outside to the right.
  *
  * @param {number[]} from `[x, z]`, metres.

@@ -1,5 +1,12 @@
 /**
  * Textures from pixels a function works out or a canvas draws, and how they reach the graphics card without holding a frame.
+ *
+ * ```js
+ * const checks = pixelTexture(64, (u, v, out) => out.fill((Math.floor(u * 8) + Math.floor(v * 8)) % 2 ? 230 : 60));
+ * ```
+ *
+ * @level matter
+ * @need a texture from a few lines of arithmetic
  * @module
  */
 
