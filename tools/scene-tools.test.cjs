@@ -51,7 +51,7 @@ test('the phone is given a script of its own that reads the page by the name it 
 test('a change is looked at in the films of its space, else of its lands, else in all', async t => {
   const repoDir = folderWith(t, {
       'src/world/inn.js': "import { beam } from './beam.js';\n",
-      'src/world/beam.js': "import { post } from 'roamwright/geometry/post.js';\n",
+      'src/world/beam.js': "import { post } from 'roamwright/geometry/test-post.js';\n",
       'src/world/vale/mill.js': '',
       'src/world/odd.js': '',
       'src/figures/walk.js': '',
@@ -80,7 +80,7 @@ test('a change is looked at in the films of its space, else of its lands, else i
   assert.deepEqual(await filmsOf(['src/world/vale/mill.js', 'docs/a.md']), { world: ['jug', 'flood'] });
   assert.deepEqual(await filmsOf(['src/world/odd.js']), { world: ['jug', 'flood', 'snow'] });
   assert.deepEqual(await filmsOf(['src/figures/walk.js']), { figures: ['jug', 'flood', 'snow'] });
-  assert.deepEqual(await filmsOf([], ['geometry/post.js', 'test/a.js']), { 'engine/geometry/post': ['jug'] });
+  assert.deepEqual(await filmsOf([], ['geometry/test-post.js', 'test/a.js']), { 'engine/geometry/test-post': ['jug'] });
   const { grounds } = await changedScope({ repoDir, changed: ['src/world/vale/mill.js', 'src/world/inn.js'] });
   assert.deepEqual(
     grounds.map(({ spaces, lands }) => [spaces, lands]),

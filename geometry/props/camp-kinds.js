@@ -6,6 +6,7 @@
  * @module
  */
 import { cover } from './bound-cloth.js';
+import { coals } from './fire-parts.js';
 import { stoneHearth, trunk } from './hearth-parts.js';
 import { strayRopes } from './rope-parts.js';
 import { beamHeap } from './ruin-parts.js';
@@ -29,5 +30,6 @@ export const CAMP = {
   cookfire: STREET.cookfire,
   logSeat: STREET.logSeat,
   choppingBlock: { title: 'Chopping block', usual: { long: 0.5, thick: 0.55 }, recipe: { block: { part: trunk, upright: true } } },
+  ashes: { title: 'Ashes of a fire', recipe: { heap: { part: coals, wide: 1, heap: 0.05, count: 16, lit: false } } },
   woodpile: { title: 'Woodpile', usual: { wide: 1.1, deep: 1.7 }, recipe: { logs: { part: firewood, count: 26, thick: 0.2 } } },
 };
