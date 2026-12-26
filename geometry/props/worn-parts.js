@@ -5,22 +5,24 @@
  *
  * ```js
  * import { GeometryBuilder } from 'roamwright';
- * import { faceMask, goredCap, woundBand } from 'roamwright/geometry/props/worn-parts.js';
+ * import { dressing, faceMask, goredCap, woundBand } from 'roamwright/geometry/props/worn-parts.js';
  *
  * const into = new GeometryBuilder();
  * faceMask(into, { color: 0xe4ddcf, marks: [{ points: [[0.6, 0], [0.66, -0.5]], wide: 0.09, color: 0xa31d19 }] }); // one red stroke on a cheek
  * goredCap(into, { gores: 12, cloth: 0xb03a4a, other: 0xd8b45a });
  * woundBand(into, { turns: 3, stain: 0x6a3a2c });
+ * dressing(into, { towards: 0.7, stain: 0x7a6048 }); // under its turns, over one side of the face
  * ```
  *
  * @level part
- * @need a mask, a bandage or a padded cap that nobody wears yet
+ * @need a mask, a bandage, a dressing or a padded cap that nobody wears yet
  * @module
  */
 import { sstep, TAU } from '../../math/numbers/scalar.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { definePart } from '../builder/assemble.js';
 import { C } from '../builder/primitives.js';
+import { sampleSurface } from '../shapes/sampled-surface.js';
 import { standAt, within } from './craft.js';
 import { writeShared } from './shared-corners.js';
 
@@ -173,13 +175,14 @@ export const woundBand = definePart(
     broad: [0.034, 0.004, 0.5, 'm'], // the strip itself
     turns: [2, 1, 8],
     tilt: [0.12, -1.2, 1.2, 'radians'], // how much higher it is on the brow than behind
+    aside: [0, -1.2, 1.2, 'radians'], // and on its +x side than on the other: over an eye, under an ear
     tail: [0.11, 0, 1, 'm'], // how long its loose ends are, 0 for none
     cloth: [0x8f7f66],
     stain: [null], // the color it is stained, none if not said
     stainAt: [0.9, -7, 7, 'radians'], // where, from the face towards +x
   },
   (into, own) => {
-    const { wide, deep, broad, turns, tilt, tail, cloth, stain, stainAt, seed, detail } = own,
+    const { wide, deep, broad, turns, tilt, aside, tail, cloth, stain, stainAt, seed, detail } = own,
       chance = mulberry32(seed),
       color = C(cloth),
       stained = stain === null ? null : C(stain),
@@ -187,7 +190,7 @@ export const woundBand = definePart(
       thick = broad * 0.07;
     within(into, 'cloth', own, builder => {
       for (let turn = 0; turn < turns; turn++) {
-        const askew = (chance() - 0.5) * 0.16,
+        const askew = Math.tan(aside) + (chance() - 0.5) * 0.16,
           up = (turn - (turns - 1) / 2) * broad * 0.42,
           tone = 0.92 + 0.14 * chance(),
           off = turn * thick * 0.9,
@@ -355,5 +358,53 @@ export const goredCap = definePart(
         dome(jewel, [0, high * 0.02, (deep / 2) * (1 - swell * 0.3)], high * 0.16, high * 0.11 + (deep / 2) * swell * 0.3, false);
     });
     return { crown: standAt(own, [0, high * 0.7, 0]), front: standAt(own, [0, high * 0.02, deep / 2]) };
+  },
+);
+
+/**
+ * A pad of folded cloth laid on a head, its edges held under a bandage's turns: the middle of the head at the joint, as `woundBand` has it. It is soaked
+ * through at its middle where it has a `stain`. No joints.
+ */
+export const dressing = definePart(
+  'dressing',
+  {
+    wide: [0.165, 0.02, 3, 'm'], // the head, as `woundBand` is told it
+    deep: [0.205, 0.02, 3, 'm'],
+    across: [0.95, 0.1, 3, 'radians'], // how far round the head it reaches
+    high: [0.13, 0.01, 3, 'm'],
+    up: [0, -2, 2, 'm'], // its middle over the head's
+    thick: [0.014, 0.001, 0.5, 'm'],
+    towards: [0.6, -7, 7, 'radians'], // which way it lies, from the face towards +x
+    folds: [3, 0, 12],
+    cloth: [0xa8987c],
+    stain: [null],
+  },
+  (into, own) => {
+    const { wide, deep, across, high, up, thick, towards, folds, cloth, stain, detail } = own,
+      color = C(cloth),
+      soaked = stain === null ? color : C(stain),
+      many = detail ? 6 : 14;
+    within(into, 'cloth', own, builder =>
+      sampleSurface(
+        builder,
+        many,
+        many,
+        (u, v) => {
+          const [a, b] = [u * 2 - 1, 1 - v * 2],
+            angle = towards + (a * across) / 2,
+            swell = Math.sqrt(Math.max(0, 1 - a ** 4)) * Math.sqrt(Math.max(0, 1 - b ** 4)),
+            out = thick * (swell * (1 + 0.12 * Math.sin(b * Math.PI * folds + a)) - 0.15);
+          return [Math.sin(angle) * (wide / 2 + out), up + (b * high) / 2, Math.cos(angle) * (deep / 2 + out)];
+        },
+        (u, v) => {
+          const far = Math.hypot(u - 0.52, (v - 0.46) * 1.1) * (1 + 0.15 * Math.sin(u * 19) * Math.sin(v * 13)),
+            share = sstep(0.36, 0.12, far),
+            crease = 0.94 + 0.06 * Math.sin((1 - v * 2) * Math.PI * folds + u * 2);
+          return color.map((value, k) => (value + (soaked[k] - value) * share) * crease);
+        },
+        { blend: true },
+      ),
+    );
+    return {};
   },
 );

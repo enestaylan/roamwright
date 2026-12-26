@@ -295,6 +295,19 @@ export function placePosedFigures(group, geometry, material, places) {
 }
 
 /**
+ * Where a posed figure's hands are once it stands somewhere, for what it holds: a spear, a rail, a rope's end.
+ * @param {THREE.BufferGeometry} geometry - A posed figure's geometry, with its `userData.grip`.
+ * @param {number[]} place - `[x, y, z, yaw]`, as {@link placePosedFigures} takes it.
+ * @returns {number[]} The middle of its two hands, `[x, y, z]`, in the same space.
+ */
+export function handsAt(geometry, [x, y, z, yaw = 0]) {
+  const [hx, hy, hz] = geometry.userData.grip.hands,
+    sin = Math.sin(yaw),
+    cos = Math.cos(yaw);
+  return [x + hx * cos + hz * sin, y + hy, z - hx * sin + hz * cos];
+}
+
+/**
  * The row of a table of stand-ins (`stand-ins.js`) that builds beforehand what {@link placePosedFigures} draws with: its copies are
  * instances with a colour each, and a land that draws its people otherwise has no program for that until the first set of its dead or
  * its seated is raised.

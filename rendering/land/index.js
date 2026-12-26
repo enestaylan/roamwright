@@ -33,7 +33,15 @@ export { createStreetSurfaces } from './street-surfaces.js';
 export { BED_THICKNESS, ROCK_RAGGED, ROCK_TONES, bareRockGLSL, rockFootEarthGLSL } from './bare-rock.js';
 export { FAR_GRAIN_GLSL, GRAIN_MEAN, GRAIN_REACHES, NEAR_GRAIN_GLSL, groundGrainGLSL } from './ground-grain.js';
 export { GROUND_WETNESS, SOIL_SHINE, createGroundLight, groundWeatherGLSL } from './ground-light.js';
-export { bakeGroundMask, fieldMapUniforms, groundField, groundMap, patchGroundMap } from './ground-maps.js';
+export {
+  bakeGroundMask,
+  fieldMapUniforms,
+  groundField,
+  groundMap,
+  groundMapsStep,
+  patchGroundMap,
+  WINDOWS_ON_GROUND,
+} from './ground-maps.js';
 export { groundMesh, groundRingsMesh } from './ground-meshes.js';
 export { COVER_TONES, LAKE_BED_LIGHT, LAMP_LIGHT, READ_FLECK, READ_GRIT, groundCoverGLSL } from './ground-cover.js';
 export { AVENUE_WIDTHS, TOWN_GROUND_TONES, avenueUniforms, gardenGLSL, streetSettsGLSL } from './street-setts.js';

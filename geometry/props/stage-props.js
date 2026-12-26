@@ -25,16 +25,19 @@ import * as THREE from 'three';
 import { GB } from '../builder/builder.js';
 import { buildGroup } from './thing-group.js';
 
-// Builds a prop's shapes into a group: a function writes into one builder, rows are stood as things and tools, with what shines by itself apart.
-function shaped(group, build, { material, glow, shadow, houses }) {
-  const builder = new GB();
-  if (typeof build === 'function') build(builder);
-  else {
-    const flame = glow ? new GB() : builder;
-    buildGroup({ wood: builder, metal: builder, cloth: builder, stone: builder, flame }, build, { houses });
-    if (glow && flame.count) flame.mesh(glow(), group, false);
-  }
+// Builds a prop's shapes into a group: a function writes into builders, rows are stood as things and tools, with what shines by itself and what is of
+// clear glass apart.
+function shaped(group, build, { material, glow, clear, shadow, houses }) {
+  const builder = new GB(),
+    flame = glow ? new GB() : builder,
+    glass = clear ? new GB() : builder,
+    stuffs = { wood: builder, metal: builder, cloth: builder, stone: builder, flame, clear: glass };
+  if (typeof build === 'function') build(builder, stuffs);
+  else buildGroup(stuffs, build, { houses });
+  if (glow && flame.count) flame.mesh(glow(), group, false);
   if (builder.count) builder.mesh(material(), group, shadow);
+  if (clear && glass.count)
+    glass.mesh(new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: clear, depthWrite: false }), group, false);
 }
 
 /**
@@ -78,6 +81,7 @@ export function hingedLeaves({ leaf, apart, up = 0 }) {
  * @param {() => THREE.Material} [options.glow] What is drawn with that shines by itself in a prop told as rows: a lantern's panes, a flame. Without it they
  * take the light as the rest does.
  * @param {{ buildInto: Function }} [options.houses] The world's house kit (`createHouseKit`), for rows that name a kind of house: a leaning wall, a roof.
+ * @param {number} [options.clear] How much of the light clear glass stops, 0 to 1. Without it glass is drawn as the rest is.
  * @param {(again: () => void) => void} [options.onEnd] Told of each prop that changes, with what starts it over: call `again`
  * when a scene ends, so that the next one finds the prop as new. Without it a prop runs on.
  * @param {boolean} [options.shadow=true] Whether solid props cast a shadow.
@@ -91,19 +95,19 @@ export function hingedLeaves({ leaf, apart, up = 0 }) {
  *
  * `shed(name, light)`: a maker of a light with no body.
  */
-export function createStageProps({ material, glow, houses, onEnd = () => {}, shadow = true, atOnce = true }) {
+export function createStageProps({ material, glow, clear, houses, onEnd = () => {}, shadow = true, atOnce = true }) {
   /**
    * A prop drawn in one piece.
    * @param {string} name What it is, for whoever inspects the scene.
-   * @param {object[] | ((builder: GB) => void)} build Its things and tools as rows (`buildGroup`), or what adds its shapes to a builder; in metres about the
-   *   place it is held or stands.
+   * @param {object[] | ((builder: GB, stuffs: Object<string, GB>) => void)} build Its things and tools as rows (`buildGroup`), or what adds its shapes to a
+   *   builder; in metres about the place it is held or stands. Give `stuffs` to the makers of things where a part of one shines or is of clear glass.
    * @param {object} [meta] What goes into its `userData`, such as `grip`, the radius a hand closes on.
    * @returns {() => THREE.Group} Makes one.
    */
   function solid(name, build, meta) {
     return () => {
       const group = new THREE.Group();
-      shaped(group, build, { material, glow, shadow, houses });
+      shaped(group, build, { material, glow, clear, shadow, houses });
       group.name = name;
       Object.assign(group.userData, meta);
       return group;

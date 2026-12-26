@@ -3,6 +3,7 @@
 export { rod } from './rod.js';
 export { chainBones, sweepTube } from './swept-tube.js';
 export { rockSheet, rockSheetWork, sampleRockSheet } from './creased-sheet.js';
+export { fallenPalmFrond } from './fallen-frond.js';
 export { triangle, createSculptor } from './sculpt.js';
 export { createSaggingTube } from './sagging-tube.js';
 export { weatheredBody } from './weathered-body.js';
