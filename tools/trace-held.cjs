@@ -303,4 +303,28 @@ if (require.main === module) {
   }
 }
 
-module.exports = { threadSlices, measuredWindows, summarizeHeldFrames, formatHeldFrames, readHeldTrace, nameHeldDraws };
+/** What a trace records to tell what a held frame waited for: the page's own thread, the collections, the compositor and the card. */
+const HELD_TRACE_CATEGORIES = [
+  'devtools.timeline',
+  'disabled-by-default-devtools.timeline',
+  'disabled-by-default-devtools.timeline.frame',
+  'disabled-by-default-v8.gc',
+  'blink',
+  'blink.user_timing',
+  'cc',
+  'viz',
+  'gpu',
+  'gpu.angle',
+  'disabled-by-default-gpu.service',
+  'toplevel',
+];
+
+module.exports = {
+  HELD_TRACE_CATEGORIES,
+  threadSlices,
+  measuredWindows,
+  summarizeHeldFrames,
+  formatHeldFrames,
+  readHeldTrace,
+  nameHeldDraws,
+};

@@ -153,9 +153,11 @@ async function runQuietBench(
     warmupRounds = 25,
     viewport = { width: 1728, height: 1117 },
     dsf = 2,
+    stops = [],
   } = {},
 ) {
-  const { subpath, quality, memoryOnly } = parseQuietBenchArgs(argv);
+  const { subpath, quality, memoryOnly, visit } = parseQuietBenchArgs(argv);
+  if (visit) return runVisitMemory(driver, { argv, stops, viewport, dsf });
   const base = driver.BASE + subpath;
   const debug = driver.contract;
   const browser = await driver.chromium.launch({ executablePath: driver.shell, ...driver.GPU });
