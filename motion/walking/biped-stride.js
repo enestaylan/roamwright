@@ -364,12 +364,12 @@ export function createBipedStride({ rig, foot, pace, ground }) {
         deltaSeconds,
       ),
       turn =
-        Math.cos(TAU * phaseL) * swung * lerp(pace.hipTurn[0] * lerp(0.7, 1.2, brisk), pace.hipTurn[1], run) * hipScale +
+        Math.cos(TAU * cycle) * swung * lerp(pace.hipTurn[0] * lerp(0.7, 1.2, brisk), pace.hipTurn[1], run) * hipScale +
         pivotTurn -
         pace.standTurn * bear * (1 - shuffle) * (1 - turnGo),
       listed =
         -pace.standList * (1 - EVEN_HIPS * gait.upright) * bear * (1 - shuffle) * (1 - turnGo) -
-        Math.cos(TAU * (phaseL - pace.hipDropAt)) * shuffle * swings * pace.hipDrop * lerp(lerp(0.6, 1.25, brisk), 1, run) * hipScale +
+        Math.cos(TAU * (cycle - pace.hipDropAt)) * shuffle * swings * pace.hipDrop * lerp(lerp(0.6, 1.25, brisk), 1, run) * hipScale +
         pivotList +
         uneven.hike,
       jointZ = actor.lx * Math.sin(turn), // the left leg's joint forward of the hips' middle, and the right one's behind it
@@ -558,14 +558,15 @@ export function createBipedStride({ rig, foot, pace, ground }) {
     step.toesR = -Math.max(0, feet[7] - feet[29]) * sstep(foot.toeReleaseHeight, 0, airR);
     step.roll = feet[10];
     step.rise = actor.hip - rig.hipHeight * cosL;
-    step.swing = Math.cos(TAU * phaseL) * (v < 0 ? -swung : swung) + Math.cos(TAU * uTurnL) * turnGo * 0.35; // 1 as the left foot lands ahead, -1 as the right does
+    step.swing = Math.cos(TAU * cycle) * (v < 0 ? -swung : swung) + Math.cos(TAU * uTurnL) * turnGo * 0.35; // 1 as the left foot lands ahead, -1 as the right does
+    // The trunk and the arms go by the body's own place in the stride: a foot's jumps on when it is lifted before its time, and would throw them.
     // A sideways push still needs a small counter-swing for balance.
     const armTravel = swings * ((v < 0 ? -go : go) + (1 - go) * sideShuffle * 0.32);
-    step.arms = Math.cos(TAU * (phaseL - pace.armLag)) * armTravel + Math.cos(TAU * (uTurnL - pace.armLag)) * turnGo * 0.26;
-    step.elbows = Math.cos(TAU * (phaseL - pace.elbowLag)) * armTravel + Math.cos(TAU * (uTurnL - pace.elbowLag)) * turnGo * 0.26; // the forearm swings after the arm
+    step.arms = Math.cos(TAU * (cycle - pace.armLag)) * armTravel + Math.cos(TAU * (uTurnL - pace.armLag)) * turnGo * 0.26;
+    step.elbows = Math.cos(TAU * (cycle - pace.elbowLag)) * armTravel + Math.cos(TAU * (uTurnL - pace.elbowLag)) * turnGo * 0.26; // the forearm swings after the arm
     step.armReach = lerp(pace.armReach[0] * (sstep(-0.1, 0.42, pacing) + BRISK_ARMS * sstep(0.4, 0.7, pacing)), pace.armReach[1], runs); // radians each way
     step.sway = lerp(2, 1.1, brisk);
-    step.nod = Math.cos(2 * TAU * (phaseL - NODS_AT)) * swung * lerp(NOD[0], -NOD[1], runs); // a walker's trunk goes on as each foot lands
+    step.nod = Math.cos(2 * TAU * (cycle - NODS_AT)) * swung * lerp(NOD[0], -NOD[1], runs); // a walker's trunk goes on as each foot lands
     step.bearing = bear; // 1 with the weight over the left foot, -1 over the right
     step.go = go;
     step.run = runs * go;

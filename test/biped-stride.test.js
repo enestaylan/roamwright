@@ -144,3 +144,24 @@ test('a quick sidestep covers ground without twice the normal footfall rate', ()
   // Count one foot for two seconds to get both feet's cadence per second.
   assert.ok(steps >= 3 && steps <= 5, String(steps));
 });
+
+test('the arms swing on smoothly past a foot that is lifted before its time', () => {
+  const stride = createBipedStride({ rig, foot, pace, ground: () => 0 }),
+    dt = 1 / 60;
+  for (const seed of [0.05, 0.3, 0.7, 0.9]) {
+    const a = { ...walker(), seed };
+    let arms = 0,
+      speed = 0;
+    for (let i = 0; i < 90; i++) {
+      // off backwards and to a side, faster than the stride's eased length: a foot is left behind
+      a.fwd = -Math.min(1.1, i / 20);
+      a.side = 0.35 * Math.min(1, i / 20);
+      a.z += a.fwd * dt;
+      a.x += a.side * dt;
+      const pose = stride(a, dt, 1, 0, 0, 0, 0, 0, true, 0),
+        now = (pose.arms - arms) / dt;
+      if (i > 5) assert.ok(Math.abs(now - speed) < 1.5, `${seed}: the arms jump by ${(now - speed).toFixed(1)} a second in frame ${i}`);
+      [arms, speed] = [pose.arms, now];
+    }
+  }
+});
