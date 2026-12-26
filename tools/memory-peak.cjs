@@ -4,8 +4,8 @@
 const { spawn } = require('node:child_process');
 const { summarizeSamplingProfile } = require('./memory-audit.cjs');
 
-const MB = 1e6;
-const mb = bytes => (bytes / MB).toFixed(0).padStart(5);
+const MEGABYTE = 1e6;
+const inMB = bytes => (bytes / MEGABYTE).toFixed(0).padStart(5);
 
 // Twice in half a second the footprint (what the system ends a process for, not its resident pages) of a browser's children.
 const FOOTPRINTS = `
@@ -234,7 +234,7 @@ async function runMemoryPeak(
   );
   for (const r of rows)
     console.log(
-      `${(r.address || 'title').slice(0, 26).padEnd(27)} visit ${r.visit} ${mb(r.renderer)} ${mb(r.gpu)}   | ${mb(r.used)}  ${mb(r.arrays)}  ${mb(r.workers)}   ${mb(r.card)} (${mb(r.cardAt.buffers)} ${mb(r.cardAt.textures)} ${mb(r.cardAt.targets)})       | ${mb(r.after[0])} ${mb(r.after[1])}   | ${r.collected.slice(0, 2).map(mb).join('')}, (${r.workerCount})${r.collected.slice(2).map(mb).join('')}  | ${r.ready}`,
+      `${(r.address || 'title').slice(0, 26).padEnd(27)} visit ${r.visit} ${inMB(r.renderer)} ${inMB(r.gpu)}   | ${inMB(r.used)}  ${inMB(r.arrays)}  ${inMB(r.workers)}   ${inMB(r.card)} (${inMB(r.cardAt.buffers)} ${inMB(r.cardAt.textures)} ${inMB(r.cardAt.targets)})       | ${inMB(r.after[0])} ${inMB(r.after[1])}   | ${r.collected.slice(0, 2).map(inMB).join('')}, (${r.workerCount})${r.collected.slice(2).map(inMB).join('')}  | ${r.ready}`,
     );
   return rows;
 }
@@ -328,7 +328,7 @@ async function watchVisit(driver, browserPid, context, address, { seconds, who, 
             before = makersOf.get(sessionId);
           held.set(sessionId, bytes);
           if (who) await noteJob(sessionId, u);
-          if (!who || bytes < (before?.bytes ?? 0) * 1.1 || bytes < 40 * MB) return;
+          if (!who || bytes < (before?.bytes ?? 0) * 1.1 || bytes < 40 * MEGABYTE) return;
           const jobs = await page.evaluate(n => window.__memory.jobs[n]?.slice(-4), names.get(sessionId) - 1).catch(() => null),
             sampled = await askWorker(sessionId, waiting, 'HeapProfiler.getSamplingProfile');
           makersOf.set(sessionId, { bytes, used: u.usedSize, arrays: u.backingStorageSize ?? 0, step, jobs, objects: sampled?.profile ? summarizeSamplingProfile(sampled.profile) : (before?.objects ?? []) }); // prettier-ignore
@@ -363,22 +363,22 @@ async function watchVisit(driver, browserPid, context, address, { seconds, who, 
     collected = await stillHeld(cdp, workers, askWorker);
   if (steps) {
     console.log(`\n${address || 'title'}: the most of each step, MB: page, graphics | script, arrays, workers (how many) | card`);
-    for (const [name, s] of byStep) console.log(`  ${(name || '(none)').slice(0, 44).padEnd(45)} ${mb(s.renderer)} ${mb(s.gpu)} | ${mb(s.used)} ${mb(s.arrays)} ${mb(s.workers)} (${s.count}) | ${mb(s.card)}`); // prettier-ignore
+    for (const [name, s] of byStep) console.log(`  ${(name || '(none)').slice(0, 44).padEnd(45)} ${inMB(s.renderer)} ${inMB(s.gpu)} | ${inMB(s.used)} ${inMB(s.arrays)} ${inMB(s.workers)} (${s.count}) | ${inMB(s.card)}`); // prettier-ignore
   }
   if (who) {
     const [bytes, makers] = await page.evaluate(() => [window.__memory.arrays.most, window.__memory.arrays.atMost]);
-    console.log(`\n${address || 'title'}: arrays not yet collected at the worst moment, ${mb(bytes)} MB, by maker`);
-    for (const [maker, size] of makers) console.log(`  ${(size / MB).toFixed(1).padStart(6)}  ${maker.slice(0, 260)}`);
+    console.log(`\n${address || 'title'}: arrays not yet collected at the worst moment, ${inMB(bytes)} MB, by maker`);
+    for (const [maker, size] of makers) console.log(`  ${(size / MEGABYTE).toFixed(1).padStart(6)}  ${maker.slice(0, 260)}`);
     await page.waitForTimeout(400); // the collected are struck off a moment later
     console.log(`\n${address || 'title'}: arrays held once the garbage is gone, by maker`);
-    for (const [maker, size] of (await page.evaluate(() => window.__memory.arrays.now())).slice(0, 40)) console.log(`  ${(size / MB).toFixed(1).padStart(6)}  ${maker.slice(0, 200)}`); // prettier-ignore
+    for (const [maker, size] of (await page.evaluate(() => window.__memory.arrays.now())).slice(0, 40)) console.log(`  ${(size / MEGABYTE).toFixed(1).padStart(6)}  ${maker.slice(0, 200)}`); // prettier-ignore
     console.log('\nthe most a worker held while at each job, MB: script, arrays');
-    for (const [job, [script, arrays]] of [...jobMost].sort((a, b) => b[1][1] - a[1][1]).slice(0, 25)) console.log(`  ${mb(script)} ${mb(arrays)}  ${job}`); // prettier-ignore
+    for (const [job, [script, arrays]] of [...jobMost].sort((a, b) => b[1][1] - a[1][1]).slice(0, 25)) console.log(`  ${inMB(script)} ${inMB(arrays)}  ${job}`); // prettier-ignore
     for (const [sessionId, { bytes, used, arrays, step: at, jobs, objects }] of makersOf) {
       console.log(
-        `\nworker ${names.get(sessionId)}: ${mb(bytes)} MB at most (script ${mb(used)}, arrays ${mb(arrays)}) at "${at}", its last jobs: ${jobs?.join(', ')}`,
+        `\nworker ${names.get(sessionId)}: ${inMB(bytes)} MB at most (script ${inMB(used)}, arrays ${inMB(arrays)}) at "${at}", its last jobs: ${jobs?.join(', ')}`,
       );
-      for (const [maker, size] of objects.slice(0, 6)) console.log(`  ${(size / MB).toFixed(1).padStart(6)}  ${maker.slice(0, 220)}`);
+      for (const [maker, size] of objects.slice(0, 6)) console.log(`  ${(size / MEGABYTE).toFixed(1).padStart(6)}  ${maker.slice(0, 220)}`);
     }
   }
   feet.kill();

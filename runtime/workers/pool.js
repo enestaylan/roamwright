@@ -12,6 +12,9 @@
  */
 import { isWork, overFrames } from '../frames/in-steps.js';
 
+/** The `wornMs` for a phone: several times what a fresh worker takes to start (under a tenth of a second on a Mac), so that little is spent on starting. */
+export const PHONE_WORN_MS = 700;
+
 /**
  * The pool can use every logical processor the browser exposes beyond its main thread.
  *
