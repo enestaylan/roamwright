@@ -63,6 +63,20 @@ test('every file finds the others at their new addresses, and a worker is never 
   assert.ok(!workerParts.has('app/part-00000001.js'));
 });
 
+test('a worker may load what a shared part fetches later, but not what needs the page', () => {
+  const code = {
+    'app/main.js': 'import"./part-aaaaaaaa.js";import"./part-bbbbbbbb.js";',
+    'app/part-aaaaaaaa.js': 'document.title="the page";',
+    'app/part-bbbbbbbb.js': 'const kinds=[()=>import("./part-cccccccc.js"),()=>import("./part-dddddddd.js")];',
+    'app/part-cccccccc.js': 'import"./part-aaaaaaaa.js";',
+    'app/part-dddddddd.js': 'export const legs=4;',
+    'app/worker.js': 'import"./part-bbbbbbbb.js";',
+  };
+  const files = new Map(Object.entries(code).map(([path, code]) => [path, { code, home: path, folder: 'parts', name: 'part' }]));
+  const { workerParts } = nameParts({ files, page: ['app/main.js'], workers: ['app/worker.js'] });
+  assert.deepEqual([...workerParts].sort(), ['app/part-bbbbbbbb.js', 'app/part-dddddddd.js', 'app/worker.js']);
+});
+
 test('missingParts tells of a word without a file, a file that is not there, and one that is asked for', () => {
   const code = new Map([
     ['parts/a.js', 'import"~000001";import("./gone.js");import"./b.js"'],

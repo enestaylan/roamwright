@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { runInNewContext } from 'node:vm';
+import { partMark } from './site.mjs';
 
 const template = readFileSync(new URL('./service-worker.js', import.meta.url), 'utf8');
 const origin = 'https://example.test';
@@ -61,7 +62,11 @@ function createSite() {
         .concat(['land', 'shared', 'played'].map(name => `roamwright/${build}/${name}.js`))
         .join(' '),
       first: 2,
-      parts: { land: [2, 3, 6, 7, 8], played: [4, 8, 9], untouched: [5] },
+      // the land, a part it shares, the played one and the one nobody opens; the land needs `shared` by way of its own part
+      ...{
+        marks: ['src/land.js', 'src/shared.js', 'src/played.js', 'src/untouched.js'].map(partMark).join(' '),
+        needs: '3 6 7,8,8 9,,,,,',
+      },
     };
     live = path =>
       path === base || path === base + 'start.js' || path === base + 'location/harbour/'
@@ -70,7 +75,7 @@ function createSite() {
           ? new Response(path)
           : new Response(null, { status: 404 });
     const events = new Map();
-    runInNewContext(template.replace('__SERVICE_WORKER__', JSON.stringify(config)), {
+    runInNewContext(template.replace('__PART_MARK__', String(partMark)).replace('__SERVICE_WORKER__', JSON.stringify(config)), {
       caches,
       fetch,
       URL,
@@ -187,6 +192,16 @@ test('what a worker of the folders before kept is cleared away', async () => {
   await worker.activate();
   assert.deepEqual([...site.stores.get('test-files').keys()].sort(), [partPath('f1', 'aaaa'), vendorPath('aaaa') + 'startup.js'].sort());
   assert.ok(!site.stores.get('test-pages').has(partPath('f1', 'aaaa')));
+});
+
+test('a part noted by its whole name, as before, is fetched again under its mark', async () => {
+  const site = createSite();
+  const worker = site.deploy('aaaa');
+  site.stores.set('test-pages', new Map([[base + 'used-parts', new Response('["src/land.js","src/gone.js"]')]]));
+  await worker.activate();
+  const files = [...site.stores.get('test-files').keys()];
+  assert.ok([LAND('aaaa'), SHARED('aaaa'), LASTS, vendorPath('aaaa') + 'shared.js'].every(file => files.includes(file)));
+  assert.ok(!files.includes(PLAYED('aaaa')) && !files.includes(UNTOUCHED('aaaa')));
 });
 
 test('an incomplete update leaves the offline page on its previous build and can be retried', async () => {

@@ -60,9 +60,9 @@ export function demoteSiteHeading(html, className) {
  * @param {Record<string, string>} options.landParts Map from land id to land builder entry path in `imports`.
  * @param {string} options.crossingStorageKey `sessionStorage` key recording an active cross-land transition.
  * @param {string} [options.addonsPart='node_modules/three/examples/jsm/postprocessing/EffectComposer.js']
- * @returns {{ preloads: string, landPreloads: (land: string) => string, first: string[], later: Record<string, string[]> }} `landPreloads`
+ * @returns {{ preloads: string, landPreloads: (land: string) => string, first: string[], later: Record<string, string> }} `landPreloads`
  *   takes the land as a JavaScript expression, and gives the source of the script that fetches its parts. `first` holds the addresses
- *   every visitor needs, `later` those that each further part needs besides, its own first.
+ *   every visitor needs, `later` the one of each further part.
  */
 export function computePreloads({
   imports,
@@ -93,7 +93,7 @@ export function computePreloads({
   const later = Object.fromEntries(
     Object.entries(imports)
       .filter(([part, files]) => !isEntry(part) && !first.has(addressOf(files[0])))
-      .map(([part, files]) => [part, [...new Set(withEngine(files).map(addressOf))].filter(address => !first.has(address))]),
+      .map(([part, [own]]) => [part, addressOf(own)]),
   );
   return {
     preloads: [library, ...engine.preload, ...page].map(file => `<link rel="modulepreload" href="${base}${addressOf(file)}">`).join(''),
@@ -104,24 +104,50 @@ export function computePreloads({
 }
 
 /**
+ * What the service worker remembers of a part a visitor has opened: a few letters made of its name, the same in every build. Two parts
+ * may share them; then both are fetched when either was opened. Its source goes into the worker.
+ *
+ * @param {string} name The part's name in `parts.json`.
+ * @returns {string}
+ */
+export function partMark(name) {
+  let mark = 0x811c9dc5;
+  for (let i = 0; i < name.length; i++) mark = Math.imul(mark ^ name.charCodeAt(i), 0x01000193);
+  return ((mark >>> 0) % 0xffffff).toString(36);
+}
+
+/**
  * The service worker's list, short: it is read at every new build. Each file is named once, those of the lasting folder by their names'
- * ends alone, and a part is the numbers of its files. `readFileList` in service-worker.js reads it.
+ * ends alone. A part is a mark, and what it needs is found by following what each file imports: `service-worker.js` reads the list so.
  *
  * @param {object} options
- * @param {string[]} options.files Every file of the build, by its path under the site.
+ * @param {Iterable<string>} options.files Every file of the build, by its path under the site.
  * @param {string[]} options.first Those every visitor needs.
- * @param {Record<string, string[]>} options.later Those each further part needs besides.
- * @returns {{ files: string, first: number, parts: Record<string, number[]> }} `first`: so many of the files, from the start on, are those
- *   every visitor needs.
+ * @param {Record<string, string>} options.later The file of each further part.
+ * @param {(file: string) => string[]} options.importsOf The files a file imports as it loads.
+ * @returns {{ files: string, first: number, marks: string, needs: string }} The files: first those every visitor needs, `first` of them,
+ *   then those of the parts, in the order of `marks`. `needs` gives for each file but the first ones the numbers of those it imports, in
+ *   base 36.
  */
-export function shortFileList({ files, first, later }) {
-  const all = [...new Set([...first, ...Object.values(later).map(([own]) => own), ...files])];
+export function shortFileList({ files, first, later, importsOf }) {
+  const all = [...new Set([...first, ...Object.values(later), ...files])];
   const at = new Map(all.map((file, index) => [file, index]));
   const PART = new RegExp(`^${PARTS_FOLDER}/part-([0-9a-f]+)\\.js$`);
+  const marks = new Map(Object.entries(later).map(([part, file]) => [file, partMark(part)]));
+  const needsOf = file => importsOf(file).map(needed => at.get(needed));
+  const plain = numbers =>
+    numbers
+      .filter(number => number >= first.length)
+      .map(number => number.toString(36))
+      .join(' ');
   return {
     files: all.map(file => file.match(PART)?.[1] ?? file).join(' '),
     first: first.length,
-    parts: Object.fromEntries(Object.entries(later).map(([part, needs]) => [part, needs.map(file => at.get(file))])),
+    marks: [...marks.values()].join(' '),
+    needs: all
+      .slice(first.length)
+      .map(file => plain(needsOf(file)))
+      .join(),
   };
 }
 
@@ -248,7 +274,7 @@ export function buildStaticSite({
   }
   const threeDir = `three-r${revision}/`;
   const engine = JSON.parse(readFileSync(join(app, 'roamwright.json'), 'utf8'));
-  const { code, words, addressOf } = placeParts({ app, vendorDir, engine, threeDir });
+  const { code, words, imports: importsOf, addressOf } = placeParts({ app, vendorDir, engine, threeDir });
   page = page.replace(/"\.\/app\/([^"]+)"/g, (whole, file) => `"${base}${addressOf(file)}"`);
   const library = `three/${engine.threeFile}`;
   const { preloads, landPreloads, first, later } = computePreloads({
@@ -384,15 +410,17 @@ export function buildStaticSite({
   const tellBuild = `window.worldBuild=${JSON.stringify(hash)};`;
 
   writeFileSync(join(outDir, 'version.json'), JSON.stringify({ build: hash, three: addressOf(library) }));
-  const worker = readFileSync(new URL('./service-worker.js', import.meta.url), 'utf8').replace('__SERVICE_WORKER__', () =>
-    JSON.stringify({
-      build: hash,
-      base,
-      cachePrefix: serviceWorker.cachePrefix ?? `roamwright:${base}`,
-      shell: shortHash(still),
-      ...shortFileList({ files: [...code.keys()], first, later }),
-    }),
-  );
+  const worker = readFileSync(new URL('./service-worker.js', import.meta.url), 'utf8')
+    .replace('__PART_MARK__', String(partMark))
+    .replace('__SERVICE_WORKER__', () =>
+      JSON.stringify({
+        build: hash,
+        base,
+        cachePrefix: serviceWorker.cachePrefix ?? `roamwright:${base}`,
+        shell: shortHash(still),
+        ...shortFileList({ files: code.keys(), first, later, importsOf: file => importsOf.get(file) }),
+      }),
+    );
   writeFileSync(join(outDir, 'sw.js'), bundleScript(esbuild, worker));
 
   const countVisits = analyticsId

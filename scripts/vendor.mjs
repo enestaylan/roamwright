@@ -132,6 +132,9 @@ const ARRIVAL_BUILDERS = new Set([
 const SMALL_ANIMALS =
   /^(hide-(tags|builder|colours)|fish-(sculpt|breeds|body|swim|figure|shoal)|shoal-swim|arthropod-parts|spider-body|crab-body|insect-(body|flight|swarm)|winged-insects|flier-rows|scale-winged|skin-flier|scorpion(-gait|-figure)?|serpent-(body|path|crowd)|toad-(body|pose|figure)|lizard-body|wall-lizards|seal-body|speck-body|crawler-(legs|pack)|crowd-motion|(moving|walker|resting)-crowd|thrown-water)\.js$/;
 
+// What a title opens over no land. What they share is a file of their own: with the rest, it would bring the scenes' builders along.
+const TITLE_GROUPS = ['optional-lazy-graph', 'optional-lazy-map', 'optional-lazy-pages'];
+
 function lazyEngineGroup(id) {
   const name = basename(id);
   if (name === 'quay-masonry.js' || name === 'harbour-gangway.js') return 'optional-lazy-harbour';
@@ -150,7 +153,6 @@ function lazyEngineGroup(id) {
     return 'optional-lazy-wildlife';
   }
   if (name === 'perf-probe.js' || name === 'part-costs.js') return 'optional-lazy-diagnostics';
-  // What a title opens before any land stands: its map, and the pages of words. Neither may bring the scenes' builders along.
   if (/^roamwright\/[^/]+\/maps\//.test(id)) return 'optional-lazy-map';
   if (/^(graph|ties)(-|\.js$)/.test(name)) return 'optional-lazy-graph';
   if (/^roamwright\/runtime\/(?:films\/film-list|graph\/|search\/|wiki\/)/.test(id)) return 'optional-lazy-pages';
@@ -161,7 +163,7 @@ function lazyEngineGroup(id) {
  * Assigns non-startup, non-worker engine subpaths into optional vendor groups:
  * - `optional-land-<i>`: reached solely by land `i` and imported statically by it
  * - `optional`: statically imported by a land and shared across more than one land
- * - `optional-lazy-*`: dynamically reached features, grouped by subsystem (`-map` and `-pages`: what a title opens over no land)
+ * - `optional-lazy-*`: dynamically reached features, grouped by subsystem (`-map`, `-graph` and `-pages`: what a title opens over no land)
  *
  * What a land and the jobs of a worker both build with becomes `optional-work` (scripts/bundle.mjs).
  *
@@ -294,7 +296,7 @@ async function linkEngineGroups({ directory, groups, shaders, revision, rollup, 
           // (what lands share with the jobs is theirs too: what the start has of it goes to the file the workers read anyway)
           const inWorks = [...workNames, 'optional-work'].map(name => ({ name, has: reachFrom(name) }));
           const inEngine = reachFrom('engine');
-          const inOptional = optionalNames.map(name => reachFrom(name));
+          const inOptional = optionalNames.map(name => ({ name, has: reachFrom(name) }));
           for (const id of this.getModuleIds()) {
             if (!isAbsolute(id)) continue; // a group's entry, or Three.js
             const isW = inWorker.has(id);
@@ -302,10 +304,8 @@ async function linkEngineGroups({ directory, groups, shaders, revision, rollup, 
             const isE = inEngine.has(id);
             const works = inWorks.filter(({ has }) => has.has(id));
             const isK = works.length > 0;
-            let optCount = 0;
-            for (let i = 0; i < inOptional.length; i++) {
-              if (inOptional[i].has(id)) optCount++;
-            }
+            const optional = inOptional.filter(({ has }) => has.has(id));
+            const optCount = optional.length;
             if (isW && (isJ || isE || isK || optCount > 0)) chunkFor.set(id, 'shared-worker');
             else if (!isW && ((isJ && (isE || isK || optCount > 0)) || (isE && isK))) chunkFor.set(id, 'shared-jobs');
             else if (!isW && !isJ && isE && optCount > 0) chunkFor.set(id, 'shared-engine');
@@ -314,7 +314,8 @@ async function linkEngineGroups({ directory, groups, shaders, revision, rollup, 
               const [only, another] = works;
               chunkFor.set(id, another || !only.name.startsWith('work-') ? 'shared-work' : `shared-${only.name}`);
             } else if (!isW && !isJ && !isE && works.length > 1) chunkFor.set(id, 'common-work');
-            else if (!isW && !isJ && !isE && !isK && optCount > 1) chunkFor.set(id, 'shared-optional');
+            else if (!isW && !isJ && !isE && !isK && optCount > 1)
+              chunkFor.set(id, optional.every(({ name }) => TITLE_GROUPS.includes(name)) ? 'shared-pages' : 'shared-optional');
           }
         },
       },

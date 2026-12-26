@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { parse } from 'acorn';
 import test from 'node:test';
-import { engineGroup, engineImports, partitionJobEngine, usedEngineExports } from './vendor.mjs';
+import { engineGroup, engineImports, exportPrefix, partitionJobEngine, usedEngineExports } from './vendor.mjs';
 
 test('engineImports keeps each engine subpath once and leaves everything else out', () => {
   const imports = [
@@ -61,6 +61,11 @@ test("engineGroup keeps what only the workers' jobs build with out of the file t
     'optional-land-0',
     'optional',
   ]);
+});
+
+test('exportPrefix is a module`s own, whatever other modules there are, and an export may begin with it', () => {
+  assert.match(exportPrefix('roamwright/math/numbers/noise.js'), /^m[0-9a-f]{5}_$/);
+  assert.notEqual(exportPrefix('roamwright/math/numbers/noise.js'), exportPrefix('roamwright/math/numbers/scalar.js'));
 });
 
 test('partitionJobEngine gives a job a file of its own of what no other job uses', () => {

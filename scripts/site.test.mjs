@@ -3,11 +3,11 @@ import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promis
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
-import { computePreloads, shortFileList } from './site.mjs';
+import { computePreloads, partMark, shortFileList } from './site.mjs';
 import { retainBuilds } from './keep-builds.mjs';
 import { landOfPage, liftBuild } from './start-script.mjs';
 
-test('computePreloads tells what every visitor loads, what each part needs besides, and what a land asks for ahead', () => {
+test('computePreloads tells what every visitor loads, the file of each further part, and what a land asks for ahead', () => {
   const files = {
     'main.js': ['main.js', 'part-boot.js'],
     'workers/worker.js': ['worker.js', 'part-boot.js'],
@@ -47,18 +47,26 @@ test('computePreloads tells what every visitor loads, what each part needs besid
     'parts/app.css',
   ]);
   assert.deepEqual(res.later, {
-    'world/land-a.js': ['parts/part-landa.js', 'parts/part-shared.js', 'roamwright/esm/optional-1.js'],
-    'data/scene-scripts/1.js': ['parts/part-s1.js'],
+    'world/land-a.js': 'parts/part-landa.js',
+    'data/scene-scripts/1.js': 'parts/part-s1.js',
   });
 });
 
-test('shortFileList names every file once, and each part by the numbers of its files', () => {
+test('shortFileList names every file once, each part by a mark, and what a file imports by numbers', () => {
+  const imports = { 'parts/part-2c.js': ['parts/part-1b.js', 'parts/main-0a.js'] };
   const list = shortFileList({
     files: ['parts/main-0a.js', 'parts/part-1b.js', 'parts/part-2c.js', 'parts/part-3d.js', 'roamwright/esm/engine-4e.js'],
     first: ['parts/main-0a.js', 'roamwright/esm/engine-4e.js'],
-    later: { land: ['parts/part-2c.js', 'parts/part-1b.js'] },
+    later: { 'src/land.js': 'parts/part-2c.js' },
+    importsOf: file => imports[file] ?? [],
   });
-  assert.deepEqual(list, { files: 'parts/main-0a.js roamwright/esm/engine-4e.js 2c 1b 3d', first: 2, parts: { land: [2, 3] } });
+  assert.deepEqual(list, {
+    files: 'parts/main-0a.js roamwright/esm/engine-4e.js 2c 1b 3d',
+    first: 2,
+    marks: partMark('src/land.js'),
+    needs: '3,,',
+  });
+  assert.match(partMark('src/land.js'), /^[0-9a-z]{2,5}$/);
 });
 
 test('liftBuild leaves a page that stands still from build to build, and a start script that says the same as the page did', () => {

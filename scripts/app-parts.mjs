@@ -29,7 +29,7 @@ import { linkWarnings, threeLink } from './three-link.mjs';
  * @param {string} [options.threeUrl] The self-hosted Three.js as the files import it.
  * @returns {Promise<Record<string, { entryPoint?: string, imports: Array<{ path: string, kind: string, external?: boolean }>,
  *   three: string[], home: string }>>} The files written, each with its imports, the Three.js exports it uses and its home: the source module
- *   that names it from build to build (the first of its own by name; no other file holds it).
+ *   that names it from build to build (the first of its own by name, which no other file holds; `<entry>#entry` when it has none).
  */
 export async function linkApp({
   result,
@@ -63,8 +63,10 @@ export async function linkApp({
     const later = workerModules.has(file) ? '' : jobGraphs.map(graph => Number(graph.has(file))).join('');
     groups.set(resolve(file), 'boot-' + hosts + '-' + later);
   }
+  // An entry whose modules others share is a file that only hands their exports on: it holds none of its own, and is told from them so.
   const homeOf = chunk =>
-    chunk.moduleIds.flatMap(id => Object.keys(original.get(id)?.inputs ?? {})).sort()[0] ?? original.get(chunk.facadeModuleId)?.entryPoint;
+    chunk.moduleIds.flatMap(id => Object.keys(original.get(id)?.inputs ?? {})).sort()[0] ??
+    `${original.get(chunk.facadeModuleId)?.entryPoint}#entry`;
   const cached = await cachedStage({
     name: 'app-link',
     sources: [...sources].map(([path, contents]) => ({ path, contents })),

@@ -4,8 +4,10 @@
  * @module
  */
 
-// The static-site builder fills in this configuration before minifying the worker (`shortFileList` in site.mjs writes the last three).
-const { build, base, cachePrefix, shell, files: names, first, parts } = __SERVICE_WORKER__;
+// The static-site builder fills in this configuration before minifying the worker (site.mjs: `shortFileList` writes the last four, and
+// `partMark` is its function).
+const { build, base, cachePrefix, shell, files: names, first, marks, needs } = __SERVICE_WORKER__;
+const partMark = __PART_MARK__;
 const FILES = cachePrefix + '-files',
   PAGES = cachePrefix + '-pages',
   BUILDS = base + 'kept-files',
@@ -15,7 +17,8 @@ const FILES = cachePrefix + '-files',
   paths = names.split(' ').map(name => base + (name.includes('/') ? name : `parts/part-${name}.js`)),
   // A file named by its content. (`app-<build>/`: the folder of a build's own that sites had before `parts/`.)
   isLasting = path => /^(?:parts|three-r\d+|roamwright|app-[0-9a-f]+)\//.test(path.slice(base.length)),
-  partAt = new Map(Object.entries(parts).map(([part, [own]]) => [paths[own], part])),
+  partAt = new Map(marks.split(' ').map((mark, index) => [paths[first + index], mark])),
+  neededBy = needs.split(',').map(numbers => (numbers ? numbers.split(' ').map(number => parseInt(number, 36)) : [])),
   pathOf = request => new URL(request.url).pathname;
 
 self.addEventListener('install', event => {
@@ -29,12 +32,20 @@ async function install() {
   // Only parts this visitor used in another build are fetched again, and of them only the files that are new. On the first install,
   // the browser's HTTP cache supplies the optional files that arrived before takeover.
   const wanted = new Set(paths.slice(0, first));
-  for (const part of used) for (const file of parts[part] ?? []) wanted.add(paths[file]);
+  for (const path of filesOfParts(used)) wanted.add(path);
   const saved = await putFiles(files, wanted);
   const missing = saved.find(result => result.status === 'rejected');
   // Keep the active build's offline HTML if its replacement cannot be installed yet.
   if (missing) throw missing.reason;
   await Promise.all([noteUsed(before), keepPages(pages, builds.at(-1)?.shell !== shell)]);
+}
+
+// The files of these parts, each with all it imports. (A worker of the folders before noted a part by its whole name.)
+function filesOfParts(used) {
+  const opened = new Set(used.map(part => (part.includes('/') ? partMark(part) : part)));
+  const reached = new Set([...paths.keys()].filter(index => opened.has(partAt.get(paths[index]))));
+  for (const index of reached) for (const needed of neededBy[index - first]) reached.add(needed); // a set is walked to what joins it
+  return [...reached].map(index => paths[index]);
 }
 
 self.addEventListener('activate', event => {
@@ -102,7 +113,7 @@ async function adoptFile(files, path) {
 async function adoptParts(files) {
   const held = new Set();
   await Promise.all(paths.slice(first).map(async path => (await adoptFile(files, path)) && held.add(path)));
-  return Object.keys(parts).filter(part => held.has(paths[parts[part][0]]));
+  return [...partAt].filter(([path]) => held.has(path)).map(([, part]) => part);
 }
 
 async function keepPages(pages, refresh) {

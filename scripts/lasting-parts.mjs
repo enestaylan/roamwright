@@ -45,17 +45,17 @@ function closure(roots, next) {
 /**
  * What a worker may load: all its script leads to, by imports at once and later. Only a module the page starts with is not followed so
  * far, though a worker holds it too: what such a module imports later is mostly the page's (every scene and place), so of the ones in the
- * worker's own reach that is taken in, and of those reached by way of them only what they import at once.
+ * worker's own reach that is taken in, and of those reached by way of them only what they import at once. And no worker loads by such a
+ * way a file that needs, as it loads, a part the page starts with and the worker has not: that is the page's own, with its document.
  */
 function loadedByWorkers(files, names, { page, workers }) {
   const of = (path, ...kinds) => [...names.get(path).values()].filter(({ kind }) => kinds.includes(kind)).map(({ target }) => target);
   const pages = closure(page, path => of(path, 'static'));
   const follow = path => of(path, ...(pages.has(path) ? ['static'] : ['static', 'dynamic']));
   const own = closure(workers, follow);
-  return closure(
-    [...own].flatMap(path => [path, ...of(path, 'dynamic')]),
-    follow,
-  );
+  const needsPage = path => [...closure([path], from => of(from, 'static'))].some(needed => pages.has(needed) && !own.has(needed));
+  const lent = paths => paths.filter(path => own.has(path) || !needsPage(path));
+  return closure([...own, ...lent([...own].flatMap(path => of(path, 'dynamic')))], path => lent(follow(path)));
 }
 
 /**
@@ -77,9 +77,9 @@ function loadedByWorkers(files, names, { page, workers }) {
  * @param {string[]} options.workers The workers' scripts.
  * @param {number} [options.sharedBy=10] So many files must ask for a part before it has a word. Fewer make the map longer, which every
  *   visit reads, and spare few names.
- * @returns {{ addresses: Map<string, string>, code: Map<string, string>, words: Record<string, string>, workerParts: Set<string> }}
- *   The address of each file; the text of each, by its address; the words with the address each stands for; the files, by the path given,
- *   that a worker may load.
+ * @returns {{ addresses: Map<string, string>, code: Map<string, string>, words: Record<string, string>, imports: Map<string, string[]>,
+ *   workerParts: Set<string> }} The address of each file; the text of each, by its address; the words with the address each stands for; what
+ *   each imports as it loads, by addresses; the files, by the path given, that a worker may load.
  */
 export function nameParts({ files, page, workers, sharedBy = 10 }) {
   const names = new Map([...files].map(([path, { code }]) => [path, namesIn(path, code, files)]));
@@ -156,7 +156,13 @@ export function nameParts({ files, page, workers, sharedBy = 10 }) {
     );
   }
   const words = Object.fromEntries([...wordOf].map(([path, word]) => [word, addresses.get(path)]).sort());
-  return { addresses, code, words, workerParts };
+  const imports = new Map(
+    [...names].map(([path, found]) => [
+      addresses.get(path),
+      [...new Set([...found.values()].filter(({ kind }) => kind === 'static').map(({ target }) => addresses.get(target)))],
+    ]),
+  );
+  return { addresses, code, words, imports, workerParts };
 }
 
 /**
