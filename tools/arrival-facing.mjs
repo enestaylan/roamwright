@@ -7,7 +7,7 @@
 //   console.log(formatArrivalReport(report));
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { isMarkerFramed } from '../runtime/visitor/place-set-down.js';
+import { isMarkerFramed } from '../runtime/visitor/marker-framing.js';
 
 const DESK = { minDist: 12, maxDist: 35, eye: 1.72, fovDeg: 66, aspect: 16 / 9 },
   VIEWS = { desk: DESK, phone: { ...DESK, aspect: 932 / 430 }, portrait: { ...DESK, fovDeg: 76, aspect: 430 / 932 } };
