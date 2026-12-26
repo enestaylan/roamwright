@@ -11,6 +11,7 @@ const assert = require('node:assert/strict');
 const { mkdirSync, writeFileSync } = require('node:fs');
 const { join } = require('node:path');
 const { captureFlightSnapshots } = require('./flight-snapshots.cjs');
+const { eyeFamily } = require('./frame-layers.cjs');
 const { INFO_CARD_PARTS } = require('../runtime/pages/info-card.js');
 const { createFlightPath, executeFlight } = require('./flight-route.cjs');
 const { createFlightPassTimer } = require('./flight-pass-timer.cjs');
@@ -342,7 +343,7 @@ function routesToFly(routes, argv = [], log = console.log) {
  *   over the visitor's arrival.
  * @param {Record<string, string>} [options.cardNames] Optional expected arrival card title per route.
  * @param {string} [options.routePrefix='location/']
- * @param {Function} [options.classifyLayer] Page-side eye draw classifier for frozen pass costs.
+ * @param {Function|string} [options.classifyLayer] Page-side eye draw classifier for frozen pass costs, or its text (frame-layers.cjs).
  * @param {number[]} [options.heldOffsets] Metres from the route centre for stationary return-facing controls.
  * @param {string[]} [options.argv=[]]
  * @param {string} [options.base2='']
@@ -379,7 +380,7 @@ async function runCityFlights(
     pitch = -0.35,
     halfSpan = 420,
     heldOffsets = [halfSpan / 2, 0, -halfSpan / 2],
-    classifyLayer = () => (object, material) => material.name || material.type,
+    classifyLayer = eyeFamily,
     speedMs = 0.07,
     hour = 8 / 24,
     sleep = ms => new Promise(resolve => setTimeout(resolve, ms)),

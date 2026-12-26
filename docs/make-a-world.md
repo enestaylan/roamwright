@@ -430,6 +430,8 @@ A large world may put its page together from parts, so that each land is fetched
 - **What is told of it:** [Make a wiki](make-a-wiki.md): its people, places and things as articles that link to each other and lead to their place. [Draw a graph](draw-a-graph.md): what is between them, to walk through, and family trees, timelines, charts and small maps of the same.
 - **Kinds of your own:** [Make a new kind](make-a-new-kind.md), [Make a new people](make-a-new-people.md), and "Levels, and how a component is used" and "How to extend a kit" in [How Roamwright is put together](architecture.md).
 - **Tests of your own page:** `fakePage` (`roamwright/tools/fake-page.mjs`) is a page that stands in for the browser's in Node: give it to a component as its `host`, press its buttons and read what stands there.
+- **Your modules without a page:** `headlessModules` (`roamwright/tools/headless-modules.mjs`) imports them in Node, for a test or a tool that asks what they know.
+- **Looking and measuring without your own hands:** `roamwright/tools/README.md` lists the tools that open the built page in a headless browser (stills, two builds compared, frame costs, films, flights at your buildings) and those that read your code (`code-audit.mjs`: what nobody uses, what grew long, what no test names). `node node_modules/roamwright/tools/code-audit.mjs long src` runs as it is.
 - **A real place:** [From map data to a world](map-data.md).
 - **A town of today,** with cars, trams and a river: `examples/modern-town.js`. **A harbour with herds and ships:** `examples/small-world.js`.
 
