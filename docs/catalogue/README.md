@@ -159,6 +159,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a low wall of piled stones round a yard or beside a lane, or an iron gate in one](part.md#a-low-wall-of-piled-stones-round-a-yard-or-beside-a-lane-or-an-iron-gate-in-one): `fieldstoneWall`
 - [a machine that stands still, half open or let down, in one shape with what is round it](part.md#a-machine-that-stands-still-half-open-or-let-down-in-one-shape-with-what-is-round-it): `assembleAs`
 - [a many-legged beast of my own that acts in a film](part.md#a-many-legged-beast-of-my-own-that-acts-in-a-film): `createLimbedActing`
+- [a map on a table, spread out and weighted at its corners](part.md#a-map-on-a-table-spread-out-and-weighted-at-its-corners): `spreadMap`
 - [a market pitch with cast-off goods on an old door](part.md#a-market-pitch-with-cast-off-goods-on-an-old-door): `trestleBoard`
 - [a mask, a bandage, a dressing or a padded cap that nobody wears yet](part.md#a-mask-a-bandage-a-dressing-or-a-padded-cap-that-nobody-wears-yet): `faceMask`
 - [a mast, a jib, sheer-legs or a cage for a crane or a lift of my own](part.md#a-mast-a-jib-sheer-legs-or-a-cage-for-a-crane-or-a-lift-of-my-own): `mast`
@@ -231,12 +232,14 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a torc, an arm ring or a bangle of twisted wire](part.md#a-torc-an-arm-ring-or-a-bangle-of-twisted-wire): `torc`
 - [a torn banner on the spear somebody carries](part.md#a-torn-banner-on-the-spear-somebody-carries): `tornBanner`
 - [a tower that leans over the roofs of its town](part.md#a-tower-that-leans-over-the-roofs-of-its-town): `addLeaningTower`
+- [a travois, a drag sledge of poles for a wounded or a sleeping person](part.md#a-travois-a-drag-sledge-of-poles-for-a-wounded-or-a-sleeping-person): `buildTravois`
 - [a trodden road, a drove or a causeway of mud over a plain or a flood, with ragged edges](part.md#a-trodden-road-a-drove-or-a-causeway-of-mud-over-a-plain-or-a-flood-with-ragged-edges): `beatenWay`
 - [a trunk, a bough, a root, a stalk or a cap, for a plant or a dead tree of my own](part.md#a-trunk-a-bough-a-root-a-stalk-or-a-cap-for-a-plant-or-a-dead-tree-of-my-own): `bole`
 - [a trunk, a neck, a head, legs or a tail, for a beast of my own](part.md#a-trunk-a-neck-a-head-legs-or-a-tail-for-a-beast-of-my-own): `trunk`
 - [a tuft of a plain's or a dry land's grass, near and far](part.md#a-tuft-of-a-plains-or-a-dry-lands-grass-near-and-far): `tussockGeometry`
 - [a walk of boards on piles round a pond or along a bank](part.md#a-walk-of-boards-on-piles-round-a-pond-or-along-a-bank): `boardwalk`
 - [a wall of dressed stone, a buttress, a round tower, an arched gateway, a long stair, a paved floor, a parapet with merlons, spikes on a wall against climbers](part.md#a-wall-of-dressed-stone-a-buttress-a-round-tower-an-arched-gateway-a-long-stair-a-paved-floor-a-parapet-with-merlons-spikes-on-a-wall-against-climbers): `courseWall`
+- [a wall, a gate or a court sheathed in the light of a power](part.md#a-wall-a-gate-or-a-court-sheathed-in-the-light-of-a-power): `createWallSheen`
 - [a wall, a roof, a door or a chimney for a house of my own kind](part.md#a-wall-a-roof-a-door-or-a-chimney-for-a-house-of-my-own-kind): `drumWall`
 - [a well whose bucket goes up and down](part.md#a-well-whose-bucket-goes-up-and-down): `createWellGear`
 - [a well, a drinking trough, a bale of straw, straw on a stable's floor, a plough left standing](part.md#a-well-a-drinking-trough-a-bale-of-straw-straw-on-a-stables-floor-a-plough-left-standing): `wellCurb`
@@ -320,6 +323,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [the body of a car, a van or a bus, or a closed box to carry goods in](part.md#the-body-of-a-car-a-van-or-a-bus-or-a-closed-box-to-carry-goods-in): `cargoBox`
 - [the body of a van, a cab, a shuttle or a bus of my own from a few measures](part.md#the-body-of-a-van-a-cab-a-shuttle-or-a-bus-of-my-own-from-a-few-measures): `plainBody`
 - [the campfires of an army or a crowd, seen from far off](part.md#the-campfires-of-an-army-or-a-crowd-seen-from-far-off): `distantFires`
+- [the dried dead in a net, on a gallows or along a desert road, seen from some way off](part.md#the-dried-dead-in-a-net-on-a-gallows-or-along-a-desert-road-seen-from-some-way-off): `layDriedBody`
 - [the ends of a long bridge, down to its banks](part.md#the-ends-of-a-long-bridge-down-to-its-banks): `bridgeDecks`
 - [the feathers of an arrow or a bolt, or its head](part.md#the-feathers-of-an-arrow-or-a-bolt-or-its-head): `fletching`
 - [the fire and the light of a brazier that stands in the open](part.md#the-fire-and-the-light-of-a-brazier-that-stands-in-the-open): `brazierFire`

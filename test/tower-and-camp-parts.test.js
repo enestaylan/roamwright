@@ -6,9 +6,12 @@ import { GB } from '../geometry/builder/builder.js';
 import { createUnitShapes } from '../geometry/builder/primitives.js';
 import { layLavaFlow } from '../geometry/land/lava-flow.js';
 import { asPlaces, roundPlaces } from '../geometry/ground/scattered-places.js';
+import { hangDriedBody, layDriedBody } from '../geometry/props/dried-body.js';
 import { distantFires } from '../geometry/props/distant-fires.js';
 import { boneMound, litterBones } from '../geometry/props/littered-bones.js';
+import { spreadMap } from '../geometry/props/map-parts.js';
 import { createRemains } from '../geometry/props/remains.js';
+import { TRAVOIS, buildTravois, buildTravoisStraps } from '../geometry/props/travois.js';
 import { KIT_KEYS } from '../geometry/towns/house-kit-frame.js';
 import { createHouseKit } from '../geometry/towns/house-kit.js';
 import { flagFloor } from '../geometry/towns/masonry-parts.js';
@@ -16,6 +19,7 @@ import { cartWheel } from '../geometry/towns/rough-parts.js';
 import { SLAB_HEADS, standingSlab } from '../geometry/towns/slab-parts.js';
 import { windingStair } from '../geometry/towns/winding-stair.js';
 import { createGhostChains } from '../rendering/effects/ghost-chains.js';
+import { createWallSheen } from '../rendering/effects/wall-sheen.js';
 
 const shapes = createUnitShapes(),
   houses = createHouseKit({ shapes });
@@ -141,4 +145,52 @@ test('lava lies on its ground, within its field, the same each time', () => {
   for (let i = 0; i < made.length; i += 3) assert.ok(Math.abs(made[i + 1] - made[i] * 0.1) < 0.75, 'on the ground');
   assert.ok(reach(made, 0)[1] < 40 && reach(made, 2)[1] < 35);
   assert.ok(lay({ shape: { plates: 0 } }).length < made.length);
+});
+
+const drawnBy = draw => {
+  const into = new GB();
+  draw(into);
+  return [...into.p];
+};
+
+test('a dried body hangs under its line, or lies where it fell', () => {
+  const hung = reach(
+      drawnBy(into => hangDriedBody(into, shapes, { x: 0, y: 6, z: 0, drop: 2 })),
+      1,
+    ),
+    laid = reach(
+      drawnBy(into => layDriedBody(into, shapes, { x: 0, y: 1, z: 0 })),
+      1,
+    );
+  assert.ok(hung[1] <= 6.05 && hung[0] > 2 && hung[0] < 3, String(hung));
+  assert.ok(laid[0] > 0.5 && laid[1] < 1.6, String(laid));
+});
+
+test('a travois reaches from its tail to the slings, and its straps lie over who is on it', () => {
+  const frame = drawnBy(buildTravois),
+    straps = drawnBy(buildTravoisStraps);
+  assert.ok(reach(frame, 1)[0] <= TRAVOIS.tail + 0.05 && reach(frame, 1)[1] >= TRAVOIS.head);
+  assert.ok(reach(straps, 2)[1] > 0.1 && reach(frame, 2)[1] < 0.15);
+  assert.notDeepEqual(
+    drawnBy(into => buildTravois(into, { shaft: 0x202020, spreadHead: 0.7 })),
+    frame,
+  );
+});
+
+test('a map lies flat within its sheet, its stones on its corners', () => {
+  const map = drawnBy(into => spreadMap(into, { wide: 1.5, deep: 0.9 })),
+    bare = drawnBy(into => spreadMap(into, { wide: 1.5, deep: 0.9, weights: 0, rivers: 0, roads: 0, towns: 0 }));
+  assert.ok(map.length > bare.length);
+  assert.ok(reach(map, 1)[1] < 0.06 && reach(map, 0)[1] <= 0.76 && reach(map, 2)[1] <= 0.46);
+});
+
+test('a sheen follows its line and the ground, bright at its foot and gone at its head', () => {
+  const sheen = createWallSheen([[-10, 5], [10, 5], [10, -5], [-10, -5]], { closed: true, rise: 8, groundAt: x => x * 0.1 }), // prettier-ignore
+    { position, color } = sheen.geometry.attributes;
+  assert.equal(position.count % 2, 0);
+  for (let i = 0; i < position.count; i += 2) {
+    assert.ok(Math.abs(position.getY(i) - (position.getX(i) * 0.1 - 0.4)) < 1e-5);
+    assert.ok(Math.abs(position.getY(i + 1) - position.getY(i) - 8) < 1e-5);
+    assert.ok(color.getX(i) > 0 && color.getX(i + 1) === 0);
+  }
 });

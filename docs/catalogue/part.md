@@ -1685,6 +1685,19 @@ const { poseActor } = createFigurePose({ creatures: { troll: createLimbedActing(
 
 **Gives back:** `motion`, `bearing`, `place`.
 
+## A map on a table, spread out and weighted at its corners
+
+`spreadMap` of `geometry/props/map-parts.js`. A map drawn on a hide or a sheet, spread over a table with its rivers, its roads and its towns in faded ink, and what holds its corners down.
+
+```js
+import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
+import { standing } from 'roamwright/geometry/props/craft.js';
+import { spreadMap } from 'roamwright/geometry/props/map-parts.js';
+
+const sheet = new GeometryBuilder();
+spreadMap(sheet, { at: standing(0, 0.8, 0), wide: 1.5, deep: 0.86 });
+```
+
 ## A market pitch with cast-off goods on an old door
 
 `trestleBoard` of `geometry/towns/market-parts.js`. A poor trader's pitch, as parts of a recipe: a board on trestles, and the odds and ends laid out on it. The better stalls, with their awnings, are the kind `stall` (geometry/props/street-kinds.js). Worker-safe.
@@ -2720,6 +2733,20 @@ const { rounds, porch } = addLeaningTower(stone, { x: 0, z: 0, radius: 2.5, heig
 
 **Gives back:** What a visitor bumps into, in the builder's frame: the sunk plinth and its overhang at a walker's height, and the door's jambs.
 
+## A travois, a drag sledge of poles for a wounded or a sleeping person
+
+`buildTravois` of `geometry/props/travois.js`. A travois: two shafts with leather webbing laced between them and a bar lashed across at either end, slings at its head for those who draw it; and the straps that hold somebody on it, by themselves, for they may be cut or snap. Both are laid against the back of whoever lies on it: heels at the origin, head up y, face to +z.
+
+```js
+import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
+import { buildTravois, buildTravoisStraps } from 'roamwright/geometry/props/travois.js';
+
+const frame = new GeometryBuilder();
+buildTravois(frame, { shaft: 0x6a5438 });
+const straps = new GeometryBuilder();
+buildTravoisStraps(straps); // hidden when he breaks them
+```
+
 ## A trodden road, a drove or a causeway of mud over a plain or a flood, with ragged edges
 
 `beatenWay` of `geometry/props/beaten-way.js`. Ways that feet and hooves have made: a broad strip of trodden earth, paler or redder than the land beside it, whose edges are ragged and whose middle lies a little higher. It lies on level ground, or floats on a flood; the clods and rags that come away from its sides are a part of their own, so that a scene may let them drift.
@@ -2805,6 +2832,20 @@ flagFloor(into, { ahead: 3, wide: 14, deep: 5, size: 1.2 });
 roundTower(into, { aside: 9, pair: true, wide: 5, high: 9, loops: 6 });
 stairFlight(into, { ahead: -9, long: 6, rise: 3, wide: 4, cheek: 0.5 }); // up to its back
 ```
+
+## A wall, a gate or a court sheathed in the light of a power
+
+`createWallSheen` of `rendering/effects/wall-sheen.js`. A sheen of light that stands over a line on the ground, as a power does over the walls it guards: brightest at its foot and fading to nothing at its head, over every side of a court or along one wall. It adds light and hides nothing. One draw.
+
+```js
+import { createWallSheen } from 'roamwright/rendering/effects/wall-sheen.js';
+
+const sheen = createWallSheen([[-30, 20], [30, 20], [30, -20], [-30, -20]], { closed: true, rise: 19, color: [0.78, 0.66, 0.92] });
+scene.add(sheen);
+sheen.material.opacity = 0.4 + 0.1 * Math.sin(seconds); // it breathes
+```
+
+**Gives back:** Its foot on the ground; the opacity of its material may be set at each frame.
 
 ## A wall, a roof, a door or a chimney for a house of my own kind
 
@@ -4017,6 +4058,21 @@ import { distantFires } from 'roamwright/geometry/props/distant-fires.js';
 const flames = new GeometryBuilder();
 distantFires(flames, createUnitShapes(), scatteredPlaces({ count: 400, area: [-300, 60, 300, 500] }));
 const starscape = new THREE.Mesh(flames.build(), new THREE.MeshBasicMaterial({ color: 0xff8a34 }));
+```
+
+## The dried dead in a net, on a gallows or along a desert road, seen from some way off
+
+`layDriedBody` of `geometry/props/dried-body.js`. A body dried to old leather in a few rags, hung by the neck or lying across what caught it: the dead of a gallows, a net or a desert, seen from some metres away. Dozens of them go into one mesh. One that is come near to is a figure of the engine's own people (docs/make-a-new-people.md).
+
+```js
+import { createUnitShapes } from 'roamwright';
+import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
+import { hangDriedBody, layDriedBody } from 'roamwright/geometry/props/dried-body.js';
+
+const dead = new GeometryBuilder();
+const shapes = createUnitShapes();
+hangDriedBody(dead, shapes, { x: 0, y: 6, z: 0, drop: 2.4, turn: 0.4 });
+layDriedBody(dead, shapes, { x: 3, y: 0.1, z: 0, turn: 1.2 });
 ```
 
 ## The ends of a long bridge, down to its banks
