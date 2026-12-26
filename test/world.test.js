@@ -56,6 +56,18 @@ test('a street of ten houses and twenty people from its data alone', async () =>
   assert.equal(drawn, 3, 'the first frame marks the time, the others are drawn');
   assert.equal(globalThis.ROAMWRIGHT.state.mode, 'play');
   assert.equal(globalThis.ROAMWRIGHT.world, world);
+  const { state, holdQuality, bench } = globalThis.ROAMWRIGHT;
+  assert.equal(globalThis.ROAMWRIGHT.env, null, 'no sky, no hour');
+  world.sky = { env: { time: 0.5, flow: true } };
+  assert.equal(globalThis.ROAMWRIGHT.env.time, 0.5, 'a tool holds the hour');
+  world.sky = null;
+  holdQuality(true);
+  holdQuality(false);
+  state.measuring = true;
+  run(3);
+  assert.equal(drawn, 3, 'the page draws none while a tool measures');
+  state.measuring = false;
+  assert.equal(typeof (await bench(2)).ms, 'number');
   for (const part of ['map', 'search', 'controls', 'guide', 'buttons', 'sound']) assert.ok(world[part], part);
   await world.search.go(world.search.entries.find(({ name }) => name === 'The western hill'));
   assert.equal(world.visitor.going(), 'fly');
