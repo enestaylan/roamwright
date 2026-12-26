@@ -5,7 +5,7 @@
  * @module
  */
 
-import { sineHash } from '../../math/numbers/random.js';
+import { mulberry32, sineHash } from '../../math/numbers/random.js';
 import { TAU } from '../../math/numbers/scalar.js';
 
 /** Metres from the viewer beyond which a site sends up nothing, unless it says how far it is seen (`far`). */
@@ -195,4 +195,79 @@ export function particleInterval(space, particle, out) {
   const floor = space.ground(x, z);
   out.set(floor, floor + height);
   return true;
+}
+
+const TURN = 2.4; // radians from one place to the next about a middle: no two lie on one bearing, however many
+
+/**
+ * Mist that lies in banks about a place: a marsh, a dream, a gorge at dawn.
+ *
+ * @example
+ * import { mistAbout } from 'roamwright/runtime/towns/effect-sites.js';
+ * const banks = mistAbout({ x: 40, z: 8, count: 16, reach: [8, 42], up: 0.3, r: 4, size: 2.2, rate: 0.7, tint: [0.47, 0.5, 0.43], far: 75 });
+ * @level part
+ * @need banks of mist over a marsh or round a clearing
+ * @param {object} mist What a mist's site may say (`r`, `size`, `rate`, `tint`, `thick`, `far`, `space`), and:
+ * @param {number} mist.x The middle, metres.
+ * @param {number} mist.z
+ * @param {number} mist.count How many banks.
+ * @param {[number, number]} mist.reach How far from the middle the nearest and the farthest may lie, metres.
+ * @param {number} [mist.up=0.3] Metres each lies over the ground.
+ * @param {(x: number, z: number) => number} [mist.ground] The ground's height, metres: 0 unless told.
+ * @param {() => number} [mist.random] Repeatable numbers.
+ * @returns {object[]} Their sites, for the world's list.
+ */
+export function mistAbout({ x, z, count, reach: [near, far], up = 0.3, ground = () => 0, random = mulberry32(1), ...look }) {
+  return Array.from({ length: count }, (_, i) => {
+    const out = near + random() * (far - near),
+      at = { x: x + Math.sin(i * TURN) * out, z: z + Math.cos(i * TURN) * out };
+    return { type: 'mist', ...at, y: ground(at.x, at.z) + up, ...look };
+  });
+}
+
+/**
+ * How a wreck burns ({@link wreckFires}): each pair is the least and the most. Metres and particles a second.
+ */
+export const WRECK_FIRES = Object.freeze({
+  ...{ fires: 5, columns: 2, reach: Object.freeze([6, 22]), over: Object.freeze([2, 5]) },
+  fire: Object.freeze({ rate: [5, 11], size: [3.5, 8], hot: [0.7, 1.3], soot: 0.6, far: 550 }),
+  // it rises off a fire, so much higher than its foot and up to so far beside it
+  smoke: Object.freeze({ rise: [8, 18], aside: 1.5, rate: [1.2, 2.6], size: [9, 17], heat: [0.5, 1.1], dark: [0.9, 0.98], far: 700 }),
+});
+
+/**
+ * The fires of something great that has come down and burns where it lies, a tower, a ship, a keep that fell out of the sky: scattered over the wreck, no two
+ * alike in size, heat or height, with a few columns of smoke that rise off some of them.
+ *
+ * @example
+ * import { wreckFires } from 'roamwright/runtime/towns/effect-sites.js';
+ * const sites = wreckFires({ x: 120, z: -40, ground: () => 0, fires: 3, reach: [2, 9], seed: 7 });
+ * @level part
+ * @need a burning wreck, a sacked tower, a pyre as large as a house
+ * @param {Partial<typeof WRECK_FIRES>} wreck `fire` and `smoke` hold what a site may say, one value or `[least, most]`; and:
+ * @param {number} wreck.x Its middle, metres.
+ * @param {number} wreck.z
+ * @param {(x: number, z: number) => number} wreck.ground The height of the ground, or of what they burn on, metres.
+ * @param {string} [wreck.space] The space they burn in.
+ * @param {number} [wreck.seed=1] Which chance they are drawn by.
+ * @returns {object[]} Their sites, for the world's list.
+ */
+export function wreckFires({ x, z, ground, space, seed = 1, ...told }) {
+  const { fires, columns, reach, over, fire, smoke } = { ...WRECK_FIRES, ...told },
+    random = mulberry32(seed),
+    between = ([least, most]) => least + (most - least) * random(),
+    drawn = look => Object.fromEntries(Object.entries(look).map(([key, value]) => [key, Array.isArray(value) ? between(value) : value])),
+    burning = Array.from({ length: fires }, () => {
+      const [bearing, out] = [random() * TAU, between(reach)],
+        at = { x: x + out * Math.cos(bearing), z: z + out * Math.sin(bearing) };
+      return { space, type: 'fire', ...at, y: ground(at.x, at.z) + between(over), ...drawn({ ...WRECK_FIRES.fire, ...fire }) };
+    }),
+    { rise, aside, ...look } = { ...WRECK_FIRES.smoke, ...smoke };
+  return burning.concat(
+    Array.from({ length: columns }, (_, i) => {
+      const under = burning[(i * 2 + seed) % fires],
+        at = { x: under.x + (random() * 2 - 1) * aside, y: under.y + between(rise), z: under.z + (random() * 2 - 1) * aside };
+      return { space, type: 'smoke', ...at, ...drawn(look) };
+    }),
+  );
 }
