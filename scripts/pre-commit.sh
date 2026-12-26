@@ -14,28 +14,17 @@ unstaged_before=$(git diff --name-only)
 
 make --no-print-directory format
 
-err=0
-old_ifs=$IFS
-IFS='
-'
-for file in $staged_files; do
-  [ -n "$file" ] && [ -e "$file" ] || continue
-  was_unstaged=0
-  for u in $unstaged_before; do
-    if [ "$u" = "$file" ]; then
-      was_unstaged=1
-      break
-    fi
-  done
-  if [ "$was_unstaged" = 1 ]; then
+# staged and not on the disk any more: nothing to stage again. All in one go: a merge can hold thousands of files.
+present=$(printf '%s\n' "$staged_files" | while IFS= read -r file; do [ ! -e "$file" ] || printf '%s\n' "$file"; done)
+both=$(printf '%s\n' "$present" | grep -Fx -e "$unstaged_before" || true)
+[ -n "$unstaged_before" ] || both=''
+if [ -n "$both" ]; then
+  printf '%s\n' "$both" | while IFS= read -r file; do
     echo "pre-commit: '$file' had unstaged hunks alongside staged changes; stage or stash before committing so 'make format' can stage cleanly." >&2
-    err=1
-  else
-    git add -- "$file"
-  fi
-done
-IFS=$old_ifs
-[ "$err" = 0 ] || exit "$err"
+  done
+  exit 1
+fi
+[ -z "$present" ] || printf '%s\n' "$present" | git add --pathspec-from-file=-
 
 # In Roamwright, a worktree beside the main checkout hears of its names, comments and ESLint at its commit, not first at its gate.
 if [ -f scripts/lint.sh ] && [ -f scripts/readable.mjs ] && [ "$(git worktree list --porcelain | sed -n '1s/^worktree //p')" != "$repo_root" ]; then
