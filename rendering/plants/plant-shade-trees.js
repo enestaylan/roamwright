@@ -67,3 +67,16 @@ export function createShadeTrees({ ground, group, material, standColourDrift, ad
   }
   return { buildShadeTrees };
 }
+
+/**
+ * The kinds `buildShadeTrees` takes, from a wood's own shapes: each kind by which of the wood's forms it is.
+ *
+ * @param {{ form: number, upTo: number, scale: number }[]} kinds Each: its form, up to what size a tree is one of these, and what a size of 1 is over it.
+ * @param {{ near: object[][], far: object[][], impostor: object[][] }} shapes The wood's models, by form and variant.
+ * @returns {object[]}
+ */
+export const kindsOfForms = (kinds, { near, far, impostor }) =>
+  kinds.map(({ form, ...kind }) => ({
+    ...kind,
+    models: near[form].map((model, i) => ({ near: model, far: far[form][i], impostor: impostor[form][i] })),
+  }));

@@ -98,8 +98,9 @@ test('what is built ahead is ready once it stands, and stands at once when it mu
     ahead = stepsAhead(work(), { prepare: async signal => signal.addEventListener('abort', () => (stopped = true)) });
   ahead.step();
   assert.deepEqual([made, ahead.built()], [0, false]);
-  while (!ahead.built()) ahead.stepNow();
-  await ahead.ready();
+  ahead.stepNow();
+  await ahead.between(async () => {});
+  assert.equal(ahead.built(), true);
   ahead.finish();
   assert.deepEqual([made, stopped], [3, true]);
 });

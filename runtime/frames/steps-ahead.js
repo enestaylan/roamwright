@@ -25,8 +25,10 @@
  * @param {(slice: () => void) => () => unknown} [told.task] The world's own frame budget (`createDetailBudget().task`), by which `step` works or waits.
  * @param {(signal: AbortSignal) => Promise<void>} [told.prepare] Makes what was built ready to be drawn: its shaders, its buffers. It is told to stop,
  *   by its signal, if the thing has to stand now.
- * @returns {{ step: Function, stepNow: Function, built: () => boolean, ready: () => Promise<void> | null, finish: Function }} `step` builds one slice if
- *   there is time in the frame, `stepNow` one whatever the time; `ready` settles when it can be drawn; `finish` builds all that is left.
+ * @returns {{ step: Function, stepNow: Function, built: () => boolean, ready: () => Promise<void> | null,
+ *   between: (breathe: () => Promise<void>) => Promise<void>, finish: Function }} `step` builds one slice if
+ *   there is time in the frame, `stepNow` one whatever the time; `ready` settles when it can be drawn; `between` builds it a slice
+ *   at a time with the caller's own breaths between, and waits for that; `finish` builds all that is left.
  */
 export function stepsAhead(steps, { task = slice => slice, prepare = async () => {} } = {}) {
   let done = false,
@@ -44,6 +46,10 @@ export function stepsAhead(steps, { task = slice => slice, prepare = async () =>
     stepNow: () => !done && (slice(), true),
     built: () => done,
     ready: () => readied,
+    async between(breathe) {
+      for (; !done; await breathe()) slice();
+      await readied;
+    },
     finish() {
       stop?.abort();
       while (!done && !steps.next().done);

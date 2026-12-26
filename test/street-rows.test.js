@@ -44,7 +44,7 @@ test('each is raised as a body, a roof and a chimney, and a burnt one is not', (
   assert.ok(houses.every(({ y, high }) => y === 3 && high >= 5 && high <= 9));
   const leaves = new GB();
   treesOfRows(leaves, houses, { groundAt: flat, random: mulberry32(3) });
-  assert.ok(leaves.drawn > 0 || leaves.pos.length > 0);
+  assert.ok(leaves.parts(false).position.length > 0);
 });
 
 test('a fire guts the houses about its blazes, and burns on in the nearest', () => {
