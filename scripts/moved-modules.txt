@@ -1156,6 +1156,7 @@ geometry/laid-outlines.js geometry/shapes/laid-outlines.js
 motion/act-table.js motion/people/act-table.js
 motion/film-visitor.js motion/films/film-visitor.js
 motion/scene-foley.js motion/films/scene-foley.js
+runtime/loading/arrival-frames.js runtime/frames/arrival-frames.js
 motion/walk-keys.js motion/visitor/walk-keys.js
 motion/space-conditions.js motion/solids/space-conditions.js
 geometry/plants/plant-palm-frond.js geometry/shapes/fallen-frond.js
