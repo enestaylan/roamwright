@@ -203,8 +203,8 @@ test('the builders that use what a change touched come with their points, throug
     fs.writeFileSync(path.join(root, `src/world/${file}.js`), "import 'roamwright/math/numbers/scalar.js';\n");
   committed(root);
   const files = {
-    'rendering/figure.js': "import '../geometry/hair.js';\n",
-    'geometry/hair.js': 'export {};\n',
+    'rendering/figure.js': "import '../rendering/people/hair.js';\n",
+    'rendering/people/hair.js': 'export {};\n',
     'geometry/index.js': "export * from './hair.js';\n",
     'index.js': "export * from './geometry/index.js';\n",
     'math/numbers/scalar.js': 'export {};\n',
@@ -217,11 +217,11 @@ test('the builders that use what a change touched come with their points, throug
   const builders = () => reachedBuilders({ tree: root, engine });
   assert.deepEqual(builders(), [], 'nothing touched, nothing named');
   const said = '/** The coat. */\nexport {\n}; // no hair yet\n';
-  fs.writeFileSync(path.join(engine, 'geometry/hair.js'), said);
+  fs.writeFileSync(path.join(engine, 'rendering/people/hair.js'), said);
   assert.deepEqual(builders(), [], 'a comment and spacing draw nothing');
-  fs.writeFileSync(path.join(engine, 'geometry/hair.js'), said + 'export const hair = /* glsl */ `a`;\n');
+  fs.writeFileSync(path.join(engine, 'rendering/people/hair.js'), said + 'export const hair = /* glsl */ `a`;\n');
   assert.equal(builders().length, 2);
-  fs.writeFileSync(path.join(engine, 'geometry/hair.js'), 'export const hair = 1;\n');
+  fs.writeFileSync(path.join(engine, 'rendering/people/hair.js'), 'export const hair = 1;\n');
   assert.deepEqual(builders(), [
     ['src/world/a.js', 0.5],
     ['src/world/helper.js', 0.5],
