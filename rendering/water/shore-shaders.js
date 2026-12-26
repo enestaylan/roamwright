@@ -1,6 +1,13 @@
 /**
  * The ground at the edge of the water: loose stones, and the shore of a lake or any still water. The sea's beach, with its swell and
  * swash, is in sea-shaders.js.
+ *
+ * ```js
+ * const glsl = lakeShore({ level: '4.0' }); // a step of the ground's fragment shader
+ * ```
+ *
+ * @level matter
+ * @need stones and wet earth at the edge of a lake
  * @module
  */
 

@@ -14,6 +14,13 @@
  * (`post-bloom.js`), the final and present passes (`post-final.js`), the upscale (`post-upscale.js`), what is drawn over the
  * picture at full size (`post-overlay.js`) and the quad every pass draws with (`post-quad.js`). This factory holds the chain's
  * records, builds the chain in order and sizes it.
+ *
+ * ```js
+ * const post = createPostProcessing({ renderer, camera, scene, fxScene, skyMask, createComposer, getFrame });
+ * ```
+ *
+ * @level part
+ * @need a picture finished as a film is: glow, shade in the corners, a grade
  * @module
  */
 import { createEyeAdaptation } from './eye-adapt.js';

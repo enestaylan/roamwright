@@ -1,5 +1,12 @@
 /**
  * The dry beds water has left across a plain and the trails its herds have worn.
+ *
+ * ```js
+ * const trails = createLandTrails({ noise: createNoise(7).vnoise, stamp: stampPath });
+ * ```
+ *
+ * @level part
+ * @need dry stream beds and the trails of herds over a plain
  * @module
  */
 

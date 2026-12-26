@@ -1,6 +1,13 @@
 /**
  * Asks the graphics card whether a mesh can be seen at all or stands behind something, so that costly work for hidden things can be
  * left out.
+ *
+ * ```js
+ * const { isSeen } = createVisibilityQueries({ renderer, camera, frame: () => frame });
+ * ```
+ *
+ * @level part
+ * @need costly work left out for what stands behind a wall
  * @module
  */
 

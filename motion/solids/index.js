@@ -10,3 +10,4 @@ export { bakeSolidShell, createSolidShell } from './solid-shell.js';
 export { createTownSolid } from './town-solid.js';
 export { createTriangleHeightField } from './triangle-height-field.js';
 export { createWalkGrid } from './walk-grid.js';
+export { heardAt, isRoom, roofOver, stoneUnder } from './space-conditions.js';

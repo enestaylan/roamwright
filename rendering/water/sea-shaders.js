@@ -1,5 +1,12 @@
 /**
  * The shader parts of a sea: its waves, the foam of its surf and the wet sand it leaves.
+ *
+ * ```js
+ * const glsl = seaBody({ surf: [0.1, 0.14, 0.13] }); // a step of the water's fragment shader
+ * ```
+ *
+ * @level matter
+ * @need swell, surf and wet sand on a coast
  * @module
  */
 

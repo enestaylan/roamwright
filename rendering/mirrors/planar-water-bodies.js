@@ -3,6 +3,13 @@
  * sampled as the points weighed for its share of the view and the cells the mirror is drawn over. A world gives each body's
  * outline (a height grid, a sea's test, a lake's ellipse, a river's line, a rectangle, or the water sheets of a space) and adds
  * its own tuning (id, uniforms, materials, fades and priorities) to what these return.
+ *
+ * ```js
+ * const pond = sampleLake({ x: 0, z: 0, rx: 60, rz: 40, level: 4 }, (x, z) => 4 - 3 * (1 - Math.hypot(x / 60, z / 40)));
+ * ```
+ *
+ * @level part
+ * @need a sea, a lake or a river as a mirror is told of it
  * @module
  */
 import * as THREE from 'three';

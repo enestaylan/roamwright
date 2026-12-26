@@ -1,6 +1,13 @@
 /**
  * Things that glow without lighting anything: window panes, lamp glass, pools of light on the ground. Equal ones share a material, so
  * many cost little.
+ *
+ * ```js
+ * const pane = glowMesh(new THREE.PlaneGeometry(0.6, 0.9), 0xffb45e, 1.4, scene);
+ * ```
+ *
+ * @level matter
+ * @need a lit window or a lamp's glass, for next to nothing
  * @module
  */
 

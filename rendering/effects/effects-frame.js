@@ -2,6 +2,17 @@
  * Per-frame particle effects driver: synchronises sky, sun, fog, and wind uniforms for particle shaders, runs the effect-site
  * schedule (`createSiteSchedule`), applies camera shake (`shakeCamera`), runs optional post-step hooks (e.g. smoke shadows), and
  * flushes the additive and alpha particle pools. Zero per-frame allocations.
+ *
+ * ```js
+ * const pools = { uniforms, emitters, schedule, sites, fx, flush },
+ *   sky = { camera, wind, env, sun, hemi, fogDensity: () => 0.0004, elapsed: () => seconds },
+ *   place = { spaceId: () => 'world', groundOfSite: () => heightAt, qualityFx: () => 1, hearthShare: () => 1 },
+ *   updateEffects = createEffectsFrame({ ...pools, ...sky, ...place });
+ * updateEffects(1 / 60);
+ * ```
+ *
+ * @level part
+ * @need smoke, fires and mist driven once a frame by the sky and the wind
  * @module
  */
 
