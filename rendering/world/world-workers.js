@@ -13,13 +13,15 @@
  * @need a world's slow work done by workers
  * @module
  */
-import { createPool } from '../../runtime/workers/pool.js';
+import { readDevice } from '../../runtime/device/device.js';
+import { createPool, PHONE_WORN_MS } from '../../runtime/workers/pool.js';
 import { workerImports } from '../../runtime/workers/worker-imports.js';
 
 /**
  * @param {object} [options]
  * @param {object} [options.host=globalThis] The browser's window: without a `Worker` in it the page does all the work itself.
  * @param {number} [options.maxWorkers] As `createPool` takes it.
+ * @param {number} [options.wornMs] As `createPool` takes it: on a phone `PHONE_WORN_MS`, elsewhere never, unless given.
  * @returns {Promise<object>} The pool of `createPool`, whose `pooled()` says whether there are workers.
  */
 export async function createWorldWorkers({ host = globalThis, ...poolOptions } = {}) {
@@ -32,6 +34,7 @@ export async function createWorldWorkers({ host = globalThis, ...poolOptions } =
     // no import map names it: a bundler wrote the worker with all it needs
   }
   return createPool({
+    wornMs: readDevice(host).aim === 'performance' ? PHONE_WORN_MS : Infinity,
     ...poolOptions,
     createWorker: () =>
       script ? new Worker(script, { type: 'module' }) : new Worker(new URL('./world-worker.js', import.meta.url), { type: 'module' }),

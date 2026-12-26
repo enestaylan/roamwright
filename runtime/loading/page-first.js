@@ -1,5 +1,16 @@
 /**
  * Lets a page of text, a map or a list open at once, while the world behind it waits to be built until something asks for it.
+ *
+ * ```js
+ * const pages = createPageFirst({
+ *   pageKinds: ['map', 'wiki'],
+ *   raise: async (land, path) => (console.log('raising ' + land, path), true),
+ * });
+ * console.log(pages.isPage('map'), pages.isPage('location/mill')); // true false: the map needs no world behind it
+ * ```
+ *
+ * @level page
+ * @need a page of text or a map that opens at once, with the world raised only when it is needed
  * @module
  */
 

@@ -1,10 +1,13 @@
 // The end of a search: how far off one stands, who is nearest and who stands between, and how one on a roof or on the wing is met.
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { TROOP_UNSEEN } from '../motion/troops/troop-director.js';
+import { holdsSort, shownMembers } from '../motion/troops/troop-find.js';
 import {
   STAND_RANGES,
   beforeFlyer,
   besideAloft,
+  fromRoomsMiddle,
   nearestTo,
   othersAbout,
   standRange,
@@ -54,4 +57,23 @@ test('a flyer is met ahead of them, someone on a roof from the first open side',
 
 test('a spot beyond the edge of a land is brought within it', () => {
   assert.deepEqual(withinEdge({ x: 900, z: -10 }, { cx: 100, bound: 500 }), { x: 580, z: -10 });
+});
+
+test("a spot told from a room's own middle is found in the world's metres", () => {
+  const room = { origin: { x: 9000, z: 200 }, bx: 12, bz: 6 };
+  assert.deepEqual(fromRoomsMiddle({ x: 3, z: -4 }, room), { x: 9003, z: 196 });
+  assert.deepEqual(fromRoomsMiddle({ x: 9003, z: 196 }, room), { x: 9003, z: 196 }, 'told in them already');
+  assert.deepEqual(fromRoomsMiddle({ x: 3, z: -4 }, {}), { x: 3, z: -4 });
+});
+
+test('a troop is found by its sort, and only those of it who have come on', () => {
+  const troops = [
+    { spec: { body: 'spearman' }, list: [{ home: 0, ax: 30, az: 2 }, { home: 1, ax: 9, az: 9 }, { home: TROOP_UNSEEN, ax: 0, az: 1 }] }, // prettier-ignore
+    { spec: { kind: 'rider', mounted: 'mare' }, list: [{ home: 0, ax: 1, az: 1 }] },
+  ];
+  assert.deepEqual(
+    ['spearman', 'rider', 'horse'].map(sort => troops.findIndex(troop => holdsSort(troop, sort))),
+    [0, 1, 1],
+  );
+  assert.equal(shownMembers(troops).length, 3);
 });

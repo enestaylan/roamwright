@@ -2,6 +2,17 @@
  * Pure cartographic relief generation and terrain-sheet pixel shading: coastline fractalisation,
  * mountain-range peak placement, forest/dune scatter, route midpoints, and hillshaded or parchment
  * terrain-grid colours. Worker-safe: imports nothing of Three.js or the DOM.
+ *
+ * ```js
+ * const marks = buildAtlasMarks({
+ *   lands: [{ poly: [[40, 40], [300, 60], [260, 240], [60, 200]] }],
+ *   relief: [{ kind: 'range', pts: [[90, 90], [200, 120]], w: 20 }],
+ * });
+ * console.log(Object.keys(marks), routeLength([[0, 0], [30, 40]])); // 50
+ * ```
+ *
+ * @level page
+ * @need coasts, ranges and woods of a drawn map as plain points, for a worker or a test
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';

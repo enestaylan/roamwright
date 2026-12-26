@@ -51,7 +51,7 @@ test('the limit of a run begins with its first browser, not while its tool waits
   assert.match(run.stderr, /the run passed 1 s and was stopped \(TIMEDWORLD_MOST_S sets the limit\)/);
 });
 
-test('with nothing to find the driver says what to set', () => {
+test('without Playwright the driver says what to set, and without a shell it leaves that to Playwright', () => {
   // A home folder with neither npx's cache nor a headless shell in it: the machine the tests run on has both.
   const home = process.env.HOME,
     empty = fs.mkdtempSync(path.join(os.tmpdir(), 'page-driver-home-'));
@@ -59,7 +59,7 @@ test('with nothing to find the driver says what to set', () => {
   try {
     assert.throws(() => createPageDriver({ env: 'NOWHERE', playwright: ['/no/such/place'] }), /No Playwright found.*NOWHERE_PW/);
     process.env.NOWHERE_PW = standIn();
-    assert.throws(() => createPageDriver({ env: 'NOWHERE' }), /No headless shell found.*NOWHERE_SHELL/);
+    assert.equal(createPageDriver({ env: 'NOWHERE' }).shell, undefined, 'then Playwright starts the one it installed');
   } finally {
     process.env.HOME = home;
     delete process.env.NOWHERE_PW;

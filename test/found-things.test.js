@@ -13,15 +13,16 @@ import { carryingPoles, underBlanket } from '../geometry/props/stretcher-parts.j
 import { tassel } from '../geometry/props/tassel-parts.js';
 import { clothDoll, ragBeast } from '../geometry/props/toy-parts.js';
 import { holeThrough } from '../geometry/props/wall-hole.js';
+import { easel, paintedBoard } from '../geometry/props/easel-parts.js';
 import { waterskin } from '../geometry/props/waterskin-part.js';
 import { flake } from '../geometry/props/flake-part.js';
-import { bowStave } from '../geometry/props/tool-parts.js';
+import { bowStave, hilt } from '../geometry/props/tool-parts.js';
 import { crossedLegs, slungCloth } from '../geometry/props/folding-parts.js';
 import { severedHead } from '../geometry/props/remains.js';
 import { spread } from '../geometry/props/spread.js';
 import { buildGroup } from '../geometry/props/thing-group.js';
 import { THINGS, buildThing } from '../geometry/props/thing-kinds.js';
-import { faceMask, goredCap, woundBand } from '../geometry/props/worn-parts.js';
+import { brokenSkull, faceMask, goredCap, soakedStain, woundBand } from '../geometry/props/worn-parts.js';
 import { clayTablet, rodBundle } from '../geometry/props/writing-parts.js';
 
 function made(build) {
@@ -57,6 +58,8 @@ for (const [name, build, size] of [
   ['a folding chair’s legs', (into, own) => crossedLegs(into, { back: 0.5, ...own }), [0.513, 0.95, 0.56]],
   ['slung cloth', (into, own) => slungCloth(into, { wide: 0.5, deep: 0.4, band: 0x222222, ...own }), [0.5, 0.055, 0.44]],
   ['a clay tablet', (into, own) => clayTablet(into, own), [0.15, 0.027, 0.19]],
+  ['a painted board', (into, own) => paintedBoard(into, { wide: 1, high: 0.7, rough: 0, ...own }), [1, 0.7, 0.023]],
+  ['a broken skull', (into, own) => brokenSkull(into, own), [0.15, 0.16, 0.034]],
   ['a bundle of rods', (into, own) => rodBundle(into, own), [0.17, 0.028, 0.029]],
 ])
   test(`${name} is as large as it is told, looks outward and is lighter from afar`, () => {
@@ -224,6 +227,28 @@ test('the lines on a card are only as broad as they are told, wherever on it the
     stroke = new Set(index.slice(plain * 3)),
     across = [...stroke].map(i => position[i * 3]);
   assert.ok(Math.max(...across) - Math.min(...across) < 0.05 * 0.068 * 1.01);
+});
+
+test('a stain follows a round chest, runs down the cloth and is flat on a flat one', () => {
+  const [round, flat] = [2, 0].map(is => made(into => soakedStain(into, { wide: 0.2, aside: 0.1, round: is, slant: 0 })));
+  assert.ok(round.size.y > 1.6 * round.size.x);
+  assert.ok(round.bounds.min.z < -0.03 && flat.size.z < 1e-9);
+  assert.equal(round.inward, 0);
+});
+
+test('an easel holds a board on its ledge, and stands on three feet', () => {
+  const { joints, bounds } = made(into => easel(into, { high: 1.8, up: 0.9 })),
+    { y, z } = new Vector3().setFromMatrixPosition(joints.ledge.at);
+  near(y, 0.9, 1e-6);
+  assert.ok(z < 0.05 && bounds.min.z < -0.5, 'it leans back on the one behind');
+  const { bounds: whole } = made(into => buildThing(into, 'easel'));
+  assert.ok(whole.max.y > 1.5);
+});
+
+test('a grip has the rings it is told', () => {
+  const [plain, ringed] = [0, 4].map(bands => made(into => hilt(into, { bands })));
+  assert.ok(ringed.triangles > plain.triangles);
+  near(ringed.size.y, plain.size.y, 1e-3);
 });
 
 test('a chart lies flat within its sheet, its ends lifting a little, and is drawn on with as many shores as it is told', () => {

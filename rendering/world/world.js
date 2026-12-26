@@ -180,6 +180,22 @@ export async function createWorld(options = {}) {
     world.page?.show();
     world.visitor?.begin?.(!!start.fly);
   }
+  // What a ready tool finds the world by (`npx roamwright tool`): it waits for `state.mode` to be `play`, then looks at the rest.
+  host.ROAMWRIGHT = {
+    world,
+    renderer,
+    scene,
+    camera,
+    state: {
+      get mode() {
+        return hasEntered && drawn >= FIRST_FRAMES ? 'play' : 'title';
+      },
+      get quality() {
+        return world.quality?.getName?.() ?? '';
+      },
+    },
+  };
+  undo.push(() => delete host.ROAMWRIGHT);
   const standing = make();
   world.title =
     makes.title?.({
@@ -199,6 +215,8 @@ export async function createWorld(options = {}) {
       ],
       onEnter: enter,
     }) ?? null;
+  const door = world.title?.element?.querySelector?.('.tt-way');
+  if (door) door.id ||= 'start'; // what a ready tool presses
   if (!world.title) {
     bar = createLoadingBar({ doc });
     undo.push(bar.dispose);

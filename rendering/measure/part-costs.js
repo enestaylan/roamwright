@@ -6,6 +6,17 @@
  *
  * A part is a visible child of `root` that holds something drawn; a child that holds many meshes under several children is
  * measured child by child, and parts of one name are hidden and measured together.
+ *
+ * ```js
+ * const hill = new THREE.Mesh(geometry, material);
+ * hill.name = 'hill';
+ * scene.add(hill);
+ * const { whole, parts } = await partCosts(scene, leastFrame(async () => ({ ms: hill.visible ? 9 : 6 }))); // `ms` is a bench of the page's
+ * console.log(whole, parts[0].name, parts[0].gain); // 9 'hill' 3: what the frame gains without it
+ * ```
+ *
+ * @level world
+ * @need which parts of a frame cost what
  * @module
  */
 
