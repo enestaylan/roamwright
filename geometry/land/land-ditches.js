@@ -8,6 +8,15 @@
  * tucks under it at the very edge. What stands or walks on the ground stands on the finer ground ({@link DitchedGround.relief}).
  *
  * Typed arrays only, the same on a page and in a worker; the caller makes meshes of the strips.
+ *
+ * ```js
+ * const { fbm, vnoise } = createNoise(7),
+ *   earthworks = createEarthworks({ fbm, vnoise }),
+ *   ditched = createDitchedGround({ earthworks });
+ * ```
+ *
+ * @level part
+ * @need a road's bank and ditches with sides that hold, where the land's mesh is too coarse
  * @module
  */
 

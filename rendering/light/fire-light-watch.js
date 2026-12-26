@@ -7,6 +7,24 @@
  * each frame it flickers with its flame. A fire on the ground that holds no real light lays a cheap pool of light round it instead
  * (`createFirePools`), which fades as a real light takes it over, so a camp seen from the air still reads lit. Short flashes and a
  * moving spell's light take their turn among the fires.
+ *
+ * ```js
+ * const { sourceOf, flicker, hourShare } = createFlameSources(),
+ *   now = { elapsed: () => seconds, frame: () => frame, spaceId: () => 'world', ground: heightAt, openLight, direct },
+ *   watch = createFireLightWatch({
+ *     parent: scene,
+ *     camera,
+ *     sites,
+ *     flameOf: site => sourceOf(site, 'fire', 0.6),
+ *     flicker,
+ *     hourShare,
+ *     ...now,
+ *   });
+ * watch.build('high'); // before any shader is compiled
+ * ```
+ *
+ * @level world
+ * @need a night lit by its own fires and lamps, only the nearest of them real lights
  * @module
  */
 

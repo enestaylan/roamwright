@@ -1,5 +1,12 @@
 /**
  * What each point of a figure's clothes is made of, as one number its material reads.
+ *
+ * ```js
+ * const cloak = garmentTag(KIND.wool); // the number every point of the cloak carries
+ * ```
+ *
+ * @level matter
+ * @need wool, leather or mail told apart on one figure's clothes
  * @module
  */
 

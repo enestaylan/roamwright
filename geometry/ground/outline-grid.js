@@ -1,5 +1,19 @@
 /**
  * How far any place is from a closed outline on the ground (a city's wall, a lake's shore), worked out once on a grid and then read.
+ *
+ * ```js
+ * const wall = [
+ *     [-200, -150],
+ *     [220, -160],
+ *     [240, 170],
+ *     [-190, 180],
+ *   ],
+ *   fromWall = polyField(wall, 10, 60); // read sixty metres round it and more
+ * fromWall(0, 0); // metres, less than nought inside
+ * ```
+ *
+ * @level place
+ * @need how far any place lies from a town's wall or a lake's shore
  * @module
  */
 

@@ -2,6 +2,14 @@
  * How far a point lies from a solid, inside or out: a signed distance baked from the solid's own closed mesh onto a grid, and
  * plain shapes for towers and walls. What moves among solids is kept out of them by it (`motion/solids/keep-out.js`).
  * Pure arithmetic, worker-safe.
+ *
+ * ```js
+ * const tower = solidRound({ x: 0, z: 0, r: 6, y0: 0, y1: 30 });
+ * tower.distance(10, 5, 0); // four metres off
+ * ```
+ *
+ * @level matter
+ * @need how far a point is from a crag, a tower or a wall, for whatever must not fly into it
  * @module
  */
 

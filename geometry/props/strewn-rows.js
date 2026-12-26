@@ -33,7 +33,7 @@ import { TAU, clamp, lerp } from '../../math/numbers/scalar.js';
  * @property {number} [towards] A share from 0: how much thicker they lie near `from`. 0, as thick everywhere; 1, most of them close in.
  * @property {[number, number][]} [along] In place of a ring: a line of `[x, z]` they lie along, `to` metres to either side at most, `from` at
  *   least.
- * @property {'any' | 'out' | 'in' | number} [faces='any'] Which way each looks: any way, away from the middle, towards it, or a yaw of its own.
+ * @property {'any' | 'out' | 'in' | number} [faces='any'] Which way each looks: any way, away from the middle, towards it, or a turn of its own.
  *   Along a line, `out` is away from the line.
  * @property {number} [strays=0.1] Radians a look or a step strays from what was said.
  * @property {number} [up] Metres over the ground, as a row of `standThings` has it; sunk, where it is under nought.
@@ -91,7 +91,7 @@ export function strewnRows({
     // each draws as many numbers as the next, so that leaving one out moves no other
     for (const [word, [least, most]] of Object.entries(between)) own[word] = lerp(least, most, chance());
     for (const [word, list] of Object.entries(among)) own[word] = list[Math.floor(chance() * list.length)];
-    const yaw = looks + (faces === 'any' ? 0 : (chance() - 0.5) * 2 * strays),
+    const turn = looks + (faces === 'any' ? 0 : (chance() - 0.5) * 2 * strays),
       at = { x: x + place.x, z: z + place.z };
     if (keeps(at.x, at.z) && !clear.some(way => fromLine(way.line, place) < way.wide / 2))
       rows.push({
@@ -99,7 +99,7 @@ export function strewnRows({
         ...((up || over) && { up: up + (over?.(at.x, at.z) ?? 0) }),
         kind: kinds[i % kinds.length],
         ...at,
-        yaw,
+        turn,
         told: own,
       });
   }

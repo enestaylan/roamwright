@@ -2,6 +2,15 @@
  * A land-edge grid (`geometry/land/land-edge.js`) drawn: the land past a land's edge, and the sea's sheet over it. The grid is plain
  * arrays; this module makes what a mesh is drawn from, its arrays let go once they are on the card (`cardOnly`), for a mesh that
  * never moves.
+ *
+ * ```js
+ * const sheet = { x0: -1000, z0: -1000, size: 2000 },
+ *   grid = landEdgeGrid({ sheet, groundAt: () => 12, sea: 0 }),
+ *   beyond = landEdgeMesh(grid, new THREE.MeshStandardMaterial({ vertexColors: true }));
+ * ```
+ *
+ * @level part
+ * @need the country and the sea past a land's edge, as meshes
  * @module
  */
 

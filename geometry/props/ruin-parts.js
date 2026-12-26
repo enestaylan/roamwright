@@ -40,6 +40,7 @@ const MASONRY = {
   mottled: [0.09, 0, 0.5],
   charred: [0, 0, 1], // how black the fire left it
   damp: [0.25, 0, 1], // how dark it is at its foot
+  dampTo: [0.6, 0.05, 60, 'm'], // and how far up that goes: a wall that stands in the sea
   founded: [0.3, 0, 20, 'm'], // how far it goes into the ground
   litter: [4, 0, 40], // blocks at its foot, to a metre of it
   stuff: ['stone'],
@@ -87,7 +88,8 @@ export const brokenWall = definePart(
   'brokenWall',
   { long: [6, 0.3, 400, 'm'], openings: [[]], ...MASONRY }, // openings: `[from, to, sill, top]` each, metres from its left end and from the ground
   (into, own) => {
-    const { long, openings, high, thick, fallen, course, block, mottled, charred, damp, founded, litter, stuff, detail, seed } = own,
+    const { long, openings, high, thick, fallen, course, block, mottled, charred, damp, dampTo, founded, litter, stuff, detail, seed } =
+        own,
       chance = mulberry32(seed),
       tones = [own.stone].flat(),
       coarse = [1, 1.5, 3][detail], // from afar, fewer and larger blocks
@@ -100,7 +102,7 @@ export const brokenWall = definePart(
       open = (x, y) => openings.some(([from, to, sill, top]) => x > from && x < to && y > sill && y < top),
       put = (from, to, low, top, { bareTop, bareLeft, bareRight }) => {
         const soot = charred * (0.45 + 0.55 * chance()) * sstep(-0.3, 0.6, low / high + chance() * 0.4),
-          bright = (0.93 + 0.12 * chance()) * (1 - damp * sstep(0.6, -0.1, low)) * (1 - 0.88 * soot),
+          bright = (0.93 + 0.12 * chance()) * (1 - damp * sstep(dampTo, -0.1, low)) * (1 - 0.88 * soot),
           tone = C(tones.length > 1 ? pickR(chance, tones) : tones[0], mottled, chance).map(value => value * bright),
           loose = bareTop && chance() < 0.35 ? 0.12 : 0, // lying askew on the broken edge
           [front, back] = [0, 1].map(() => thick / 2 - 0.02 * chance() * Math.min(1, course * 3) + loose * thick * (chance() - 0.5)),
@@ -241,11 +243,14 @@ export const houseShell = definePart(
     deep: [5.5, 0.5, 200, 'm'],
     door: [1.2, 0, 20, 'm'], // how wide, 0 for none
     doorHigh: [2.1, 0.2, 20, 'm'],
-    windows: [2, 0, 40], // in all, in its side walls and at the back
+    windows: [2, 0, 40], // in each storey, in its side walls and at the back; at the front too, where it has no door
+    storeys: [1, 1, 40], // rows of them over each other
+    gloom: [0, 0, 1], // how much of its height is dark inside, so that its windows are black holes from afar: for one nobody walks into
     ...MASONRY,
   },
   (into, own) => {
-    const { wide, deep, door, doorHigh, windows, high, thick, block, seed, detail } = own,
+    const { wide, deep, door, doorHigh, windows, storeys, gloom, high, thick, block, stone, stuff, seed, detail } = own,
+      tall = high / storeys,
       chance = mulberry32(seed),
       aside = (chance() - 0.5) * Math.max(0, wide - door - 2) * 0.6,
       frame = own.at ?? new THREE.Matrix4(),
@@ -261,11 +266,13 @@ export const houseShell = definePart(
       // prettier-ignore
       const openings = [];
       if (side === 0 && door) openings.push([long / 2 + aside - door / 2, long / 2 + aside + door / 2, -1, doorHigh]);
-      else
-        for (let i = side - 1; i < windows; i += 3) {
-          const middle = (long * (Math.floor(i / 3) + 0.5)) / Math.ceil((windows - side + 1) / 3);
-          openings.push([middle - block * 0.55, middle + block * 0.55, high * 0.38, high * 0.68]);
-        }
+      const nth = door ? side - 1 : side, // of the sides that have windows
+        sides = door ? 3 : 4;
+      for (let i = nth; nth >= 0 && i < windows; i += sides) {
+        const middle = (long * (Math.floor(i / sides) + 0.5)) / Math.ceil((windows - nth) / sides);
+        for (let storey = 0; storey < storeys; storey++)
+          openings.push([middle - block * 0.55, middle + block * 0.55, tall * (storey + 0.38), tall * (storey + 0.68)]);
+      }
       solids.push(
         ...brokenWall(into, {
           ...words,
@@ -278,6 +285,11 @@ export const houseShell = definePart(
         }).solids,
       );
     });
+    if (gloom)
+      within(into, stuff, own, builder => {
+        const [across, along] = [wide, deep].map(metres => metres - thick * 2 - 0.1);
+        builder.box(0, 0, 0, across, high * gloom, along, C([stone].flat()[0]).map(value => value * 0.1)); // prettier-ignore
+      });
     return {
       floor: standAt(own, [0, 0, 0], wide - thick * 2, deep - thick * 2),
       door: standAt(own, [aside, 0, deep / 2], door, thick, { high: doorHigh }),

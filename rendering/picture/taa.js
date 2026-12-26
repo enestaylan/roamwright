@@ -11,6 +11,13 @@
  * the names drawn after it, the sky's mask and anything worked out from the lens between frames see it where it stands. The running
  * picture is light before tone mapping, exposed and squashed into 0 to 1 by its brightest channel (SQUASH), so a blinding lamp weighs
  * no more than white and cannot flicker through the clip; the present pass (post-shaders.js) undoes that and tone-maps it.
+ *
+ * ```js
+ * const taa = createTemporalAA(camera);
+ * ```
+ *
+ * @level part
+ * @need edges, hair and rigging that do not crawl
  * @module
  */
 

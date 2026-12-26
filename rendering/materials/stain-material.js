@@ -1,6 +1,13 @@
 /**
  * Procedural weathering stain decal material: sill rain runoff streaks, chimney soot washes,
  * tilled garden furrows/clods, and ragged ground wear blotches, all encoded in vertex RGB.
+ *
+ * ```js
+ * const stain = createStainMaterial();
+ * ```
+ *
+ * @level matter
+ * @need soot, rain runs and trodden earth over a wall or a yard
  * @module
  */
 

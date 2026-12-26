@@ -5,3 +5,4 @@ export { createStrideFoley } from './foley-strides.js';
 export { createScriptFoley } from './foley-script.js';
 export { createSurfaceClassifier, stillWaterAt } from './foley-surface.js';
 export { createWorldSound } from './world-sound.js';
+export { callShare, createCallPlaces, DAYBREAK } from './call-places.js';

@@ -3,6 +3,14 @@
  * far a point is from the nearest. What is drawn stops a flier and nothing else does, so a door, an arch, a lane and a gate are
  * open and a wall or a roof is not, without a number set by hand. For rock, whose broken face is best met at a distance, a baked
  * field is the lighter way (`motion/solids/solid-field.js`). Pure arithmetic, worker-safe.
+ *
+ * ```js
+ * const { attributes, index } = new THREE.BoxGeometry(10, 10, 10),
+ *   shell = createSolidShell(bakeSolidShell({ meshes: [{ position: attributes.position.array, index: index.array }] }));
+ * ```
+ *
+ * @level part
+ * @need buildings that stop a flier exactly where they are drawn, their doors and arches open
  * @module
  */
 
