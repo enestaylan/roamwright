@@ -96,6 +96,25 @@ export function prepareSceneZones(
   return waits.length ? Promise.all(waits) : null;
 }
 
+/**
+ * What makes the zones of any film of a world ready, as `createSceneDirector` asks for it (`prepareZones`).
+ *
+ * @param {object} options
+ * @param {{ A: { x: number, y: number, z: number } }} options.playback The film that is made ready: `A`, its opening anchor.
+ * @param {Record<string, { ground: (x: number, z: number) => number }>} options.spaces The world's spaces, by id.
+ * @param {(scene: object, key: string, out: object) => object} options.anchorAt Resolves another anchor of a film.
+ * What else `prepareSceneZones` takes, `orderSeenFrom`, `nearDetailAt` and `stride`, is told here too.
+ * @returns {(scene: object) => Promise<any[]> | null}
+ */
+export const createZonePreparer =
+  ({ playback, spaces, anchorAt, ...options }) =>
+  scene =>
+    prepareSceneZones(scene, playback.A, {
+      ...options,
+      resolveAnchor: (key, out) => anchorAt(scene, key, out),
+      groundAt: (x, z) => spaces[scene.space].ground(x, z),
+    });
+
 /** Seconds before a scene's first caption comes, and those of the scene that have none, at its start and its end together. */
 const LEAD_IN = 1.6,
   MARGIN = 2.4;

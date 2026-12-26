@@ -283,18 +283,6 @@ const swell = createLandSwells({ noise: createNoise(7).fbm, swells: true });
 
 **Gives back:** `swellAt(x, z, inland, held)`: metres to add to the ground at (x, z), `inland` metres from the shore; `held` (0 to 1) is how far the place is kept level.
 
-## A rock with a level top, to sit on or to lay something on
-
-`levelStone` of `geometry/stones/level-stone.js`. A rock with a level top to sit, stand or lay something on, cut from any stone's shape.
-
-```js
-import { levelStone } from 'roamwright/geometry/stones/level-stone.js';
-
-const seat = levelStone(geometry, { size: [2, 2.6, 1.8], over: -0.4, top: 0.6 });
-```
-
-**Gives back:** The rock, its feet about the origin.
-
 ## A rutted cart track or a foot trail over the ground
 
 `createCartTrackMaterial` of `rendering/land/cart-track.js`. A rutted cart track: packed earth with a wandering edge, two wheel ruts that drift across the way as a pair, grass on the crown between them, and puddles lying in the ruts after rain. And a foot trail worn by feet and hooves: no ruts, a packed line where the feet fall, edges broken by tufts of grass.

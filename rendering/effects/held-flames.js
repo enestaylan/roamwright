@@ -39,10 +39,10 @@ const TONGUE = [
   THICK = 1.6, // how much brighter its middle is than its colours say, for what its rim gives up
   LICK = { by: 0.3, fast: 11, slow: 4.3 }; // how far a tongue leaps and falls, as a share of its height, and how fast, radians a second
 
-let shared = null;
-/** What every tongue is drawn with: one shape and one material, made with the first. */
-function tongueLook() {
-  if (shared) return shared;
+let shared = null,
+  colorless = null;
+// One shape for every tongue: `grey`, as bright as the other and with no colour of its own.
+function tongueShape(grey) {
   const shape = new THREE.CylinderGeometry(1, 1, 1, SIDES, TONGUE.length - 1, true),
     { position } = shape.attributes,
     colours = [],
@@ -50,10 +50,16 @@ function tongueLook() {
   for (let i = 0; i < position.count; i++) {
     const [radius, y, colour] = TONGUE[Math.floor(i / (SIDES + 1))]; // the cylinder's rings, one after another
     position.setXYZ(i, position.getX(i) * radius, y, position.getZ(i) * radius);
-    colours.push(...tone.setHex(colour).toArray());
+    tone.setHex(colour);
+    if (grey) tone.setScalar(Math.max(tone.r, tone.g, tone.b));
+    colours.push(...tone.toArray());
   }
   shape.setAttribute('color', new THREE.Float32BufferAttribute(colours, 3));
   shape.computeBoundingSphere();
+  return shape;
+}
+
+function tongueGlow() {
   const glow = new THREE.MeshBasicMaterial({
     vertexColors: true,
     transparent: true,
@@ -75,7 +81,13 @@ function tongueLook() {
       );
   };
   glow.customProgramCacheKey = () => 'held-flame';
-  return (shared = { shape, glow });
+  return glow;
+}
+
+// What the tongues of a fire are drawn with, made with the first: one shape and one material, or a material to each where they have hues of their own.
+function tongueLook(hues) {
+  if (!hues) return (shared ??= { shape: tongueShape(false), glow: tongueGlow() });
+  return { shape: (colorless ??= tongueShape(true)) };
 }
 
 /**
@@ -92,26 +104,31 @@ function tongueLook() {
  * Lights them.
  *
  * @param {Tongue[]} tongues
+ * @param {object} [options]
+ * @param {{ turns?: number, apart?: number, strong?: number, bright?: number }} [options.hues] A fire of no wood, whose tongues go through all the colours
+ *   there are: `turns` rounds of them a second (0.12), each `apart` from the next (0.126 of a round), so `strong` (0.9) and `bright` (2.2).
  * @returns {{ group: THREE.Group, update: (dt: number) => void }} Their group, and what makes them lick: called each frame with the seconds since
  *   the last.
  */
-export function createHeldFlames(tongues) {
-  const { shape, glow } = tongueLook(),
+export function createHeldFlames(tongues, { hues } = {}) {
+  const { shape, glow } = tongueLook(hues),
+    { turns = 0.12, apart = 0.126, strong = 0.9, bright = 2.2 } = hues ?? {},
     group = new THREE.Group(),
     lit = tongues.map(({ x, y, z, high, wide = 1, back = 0 }) => {
-      const flame = new THREE.Mesh(shape, glow);
+      const flame = new THREE.Mesh(shape, glow ?? tongueGlow());
       flame.position.set(x, y, z);
       flame.rotation.x = -back;
       flame.scale.set(wide, high, wide);
       group.add(flame);
-      return { scale: flame.scale, high };
+      return { scale: flame.scale, high, color: flame.material.color };
     });
   let t = 0;
   function update(dt) {
     t += dt;
     for (let i = 0; i < lit.length; i++) {
-      const { scale, high } = lit[i];
+      const { scale, high, color } = lit[i];
       scale.y = high * (1 + LICK.by * Math.sin(t * LICK.fast + i * 2.1) * Math.sin(t * LICK.slow + i));
+      if (hues) color.setHSL((t * turns + i * apart) % 1, strong, 0.55).multiplyScalar(bright);
     }
   }
   update(0);

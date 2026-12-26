@@ -3,7 +3,7 @@
  * for ever: a sealed gate into another realm, a wizard's veil, a door made of weather. Or (`kind: 'water'`) a wall of standing
  * water held back in the opening by a power: a river or a sea stopped where it stands, deep and dark at its foot, lit from a
  * surface above by threads of light that drift across it, silt hanging in it, and a skin that runs slowly down its face.
- * One draw, no texture.
+ * With `curl` its top leans over, as a wave's does before it breaks; several, one behind another, are a wave of mist. One draw, no texture.
  *
  * @level part
  * @module
@@ -112,6 +112,15 @@ void main() {
   #include <colorspace_fragment>
 }`;
 
+// Leans it over: the higher the more, and its crest a little down.
+function curled(position, height, curl) {
+  for (let i = 0; i < position.length; i += 3) {
+    const share = position[i + 1] / height;
+    position[i + 1] = height * (share - 0.12 * share ** 6);
+    position[i + 2] += curl * share ** 2.2;
+  }
+}
+
 /**
  * Creates a veil of swirling mist (or a wall of standing water) filling a round-headed opening, standing on its threshold at the origin and facing +z (place
  * its `mesh`). Call `update(seconds, light)` each frame: the clock turns it, and `light` (0 to 1, the scene's light on it) dims it
@@ -131,6 +140,7 @@ void main() {
  * @param {number} [options.scale] - Swirls across the opening (mist), or threads of light across a metre (water).
  * @param {number} [options.edge] - The share over which it thins at its edges (mist), or metres of the bright rim where the
  *   water meets the stone (water).
+ * @param {number} [options.curl=0] - How far its top leans over towards +z, metres, as a wave's does that is about to break; under 0, to its back.
  * @param {THREE.Object3D | null} [options.parent=null] - Where to add the mesh.
  * @returns {{ mesh: THREE.Mesh, update: (seconds: number, light?: number) => void, dispose: () => void }}
  */
@@ -141,6 +151,7 @@ export function createPortalVeil(options = {}) {
     height = Math.max(options.height ?? PORTAL_VEIL_DEFAULTS.height, width / 2),
     arrays = portalVeilArrays({ width, height }),
     geometry = new THREE.BufferGeometry();
+  if (options.curl) curled(arrays.position, height, options.curl);
   geometry.setAttribute('position', new THREE.BufferAttribute(arrays.position, 3));
   geometry.setAttribute('uv', new THREE.BufferAttribute(arrays.uv, 2));
   geometry.setIndex(new THREE.BufferAttribute(arrays.index, 1));

@@ -13,6 +13,9 @@
  * prop.userData.tick();
  * ```
  *
+ * What is built anew wherever it is shown, for it depends on the lie of the ground there, is `laidWhereShown`; a list of things each set on the
+ * ground under it, `thingsOnGround` of `rendering/land/things-on-ground.js`.
+ *
  * @level part
  * @need a patch of rock, rubble or ash, or a few boulders, put down on any ground for as long as they are shown
  * @module
@@ -21,8 +24,12 @@ import * as THREE from 'three';
 
 /**
  * Has `lay(x, y, z)` run when `group` has been moved since the last tick.
+ *
+ * @param {THREE.Object3D} group
+ * @param {(x: number, y: number, z: number) => void} lay Told where it now stands.
+ * @returns {THREE.Object3D} The group, with its `userData.tick`.
  */
-function whenMoved(group, lay) {
+export function whenMoved(group, lay) {
   const at = new THREE.Vector3(NaN, NaN, NaN);
   group.userData.tick = () => {
     if (group.position.equals(at)) return;
@@ -106,4 +113,31 @@ export function keepOnGround(group, things, groundAt) {
   return whenMoved(group, (x, y, z) => {
     for (const { position } of things) position.y = groundAt(x + position.x, z + position.z) - y;
   });
+}
+
+/**
+ * What is laid out anew wherever it is shown: a camp, the dead under a cliff, a herd at rest, each at the height of the ground there.
+ *
+ * @param {THREE.Group} group
+ * @param {(ground: (x: number, z: number) => number, group: THREE.Group) => { update?: () => void, dispose?: () => void } | void} lay Puts it into the
+ *   empty group: `ground` gives the ground's height over the group's own at a place of the group. What it returns is updated each tick, and disposed of before
+ *   it is laid again.
+ * @param {(x: number, z: number) => number} groundAt The ground's height, metres.
+ * @param {() => string} [land] The name of the land it is shown in: it is laid anew in another.
+ * @returns {THREE.Group} The group, with its `userData.tick`.
+ */
+export function laidWhereShown(group, lay, groundAt, land = () => '') {
+  let place = null,
+    laid = null;
+  group.userData.tick = () => {
+    const { x, y, z } = group.position,
+      here = `${land()}:${x}:${y}:${z}`;
+    if (place !== here) {
+      place = here;
+      laid?.dispose?.();
+      group.clear();
+      laid = lay((dx, dz) => groundAt(x + dx, z + dz) - y, group);
+    } else laid?.update?.();
+  };
+  return group;
 }

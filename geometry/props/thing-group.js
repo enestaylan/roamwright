@@ -23,7 +23,7 @@ import { layFrame } from '../builder/builder-frame.js';
 import { TRS } from '../builder/primitives.js';
 import { builderOf } from './craft.js';
 import { buildThing } from './thing-kinds.js';
-import { buildSheath, buildTool, toolOf } from './build-tool.js';
+import { buildSheath, buildTool, lyingFlat, toolOf } from './build-tool.js';
 
 const _along = new Vector3(),
   _across = new Vector3(),
@@ -52,6 +52,7 @@ function runningTo([x, y, z], towards, roll) {
  * @property {number} [roll=0]
  * @property {number[]} [towards] In place of `turn` and `tip`, the way its front or a tool's working end points; `roll` is then about that way.
  * @property {number} [size=1] How many times its own size it is.
+ * @property {boolean} [flat] A blade that lies loose: the breadth of it and of its guard are level.
  * @property {boolean} [sheathed] A tool in what it is put into: its blade is not built, only its hilt.
  * What else a row says is told to the thing or the tool as `buildThing` and `buildTool` take it: a size, a color, a part by its name.
  */
@@ -71,12 +72,13 @@ function runningTo([x, y, z], towards, roll) {
  */
 export function buildGroup(into, rows, { at: standsAt, seed = 1, detail, list, houses } = {}) {
   return rows.map((row, i) => {
-    const { thing, tool, house, at = [0, 0, 0], turn = 0, tip = 0, roll = 0, towards, sheathed, ...words } = row,
+    const { thing, tool, house, at = [0, 0, 0], turn = 0, tip = 0, roll = 0, towards, flat, sheathed, ...words } = row,
       frame = towards ? runningTo(at, towards, roll) : TRS(...at, 1, 1, 1, turn, tip, roll).clone(),
       told = { seed: seed + i, ...(detail !== undefined && { detail }), ...words, at: standsAt ? frame.premultiply(standsAt) : frame };
     if (thing) return buildThing(into, thing, told, list);
     if (!tool && !house) throw new Error(`Row ${i} of a group names no thing, no tool and no house`);
     const { size = 1, ...own } = told;
+    if (flat) own.at = own.at.clone().multiply(lyingFlat());
     if (size !== 1) own.at = own.at.clone().multiply(new Matrix4().makeScale(size, size, size));
     if (house) {
       if (!houses) throw new Error(`Row ${i} of a group is the house "${house}": give the kit that builds it as "houses"`);

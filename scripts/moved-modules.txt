@@ -1160,3 +1160,5 @@ runtime/loading/arrival-frames.js runtime/frames/arrival-frames.js
 motion/walk-keys.js motion/visitor/walk-keys.js
 motion/space-conditions.js motion/solids/space-conditions.js
 geometry/plants/plant-palm-frond.js geometry/shapes/fallen-frond.js
+geometry/rooms/card-emblem.js geometry/props/card-emblem.js
+rendering/effects/veil-sheets.js rendering/props/veil-sheets.js

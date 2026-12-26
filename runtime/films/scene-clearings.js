@@ -46,3 +46,25 @@ export const anchoredHomes = (home, space) =>
     .flatMap(({ in: within, at, d, y }) =>
       typeof at === 'string' && (!within || within === space) ? [y === undefined ? { at, d } : { at, d, y }] : [],
     );
+
+/**
+ * What each film of one space needs kept clear.
+ * @param {{ id: string, space: string }[]} films
+ * @param {string} space
+ * @returns {Record<string, ReturnType<typeof sceneClearing>>} By the film's id.
+ */
+export const spaceClearings = (films, space) =>
+  Object.fromEntries(films.filter(film => film.space === space).map(film => [film.id, sceneClearing(film)]));
+
+/**
+ * The places a world's story keeps clear in one space, by name: every film's, with its offset, marker and space; every home there that is a named place (of a
+ * character's several, each; one that moves is left out); and each arrival, with where the visitor is set down.
+ * @param {{ events: object[], characters: Record<string, { home?: object | object[] }>, locations: { at?: string, arrive?: any }[] }} world
+ * @param {string} space
+ * @returns {{ scenes: object[], homes: object[], arrivals: object[] }} In the world's own order.
+ */
+export const storyPlaces = ({ events, characters, locations }, space) => ({
+  scenes: events.map(({ id, at, off, marker, space: within }) => ({ id, at, off, marker, space: within })),
+  homes: Object.values(characters).flatMap(({ home }) => anchoredHomes(home, space)),
+  arrivals: locations.flatMap(({ at, arrive }) => (at && arrive ? [{ at, arrive }] : [])),
+});

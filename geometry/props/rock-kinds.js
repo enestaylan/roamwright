@@ -12,7 +12,7 @@
 import { crag } from './crag-part.js';
 import { FITTED } from './craft.js';
 import { GROWTH } from './growth-kinds.js';
-import { stone, stones } from './rock-parts.js';
+import { ledgedStone, stone, stones } from './rock-parts.js';
 import { spread } from './spread.js';
 
 /** @type {Object<string, { title: string, usual?: object, recipe: object, bars?: boolean }>} Rock as it lies about, and as people have set it up. */
@@ -25,6 +25,7 @@ export const ROCK = {
     usual: { wide: 0.85, high: 2.3, deep: 0.5, made: 'block' },
     recipe: { stone: { part: stone, lean: 0.04 } },
   },
+  ledgedStone: { title: 'Rock carved by the wind', recipe: { stone: { part: ledgedStone } } },
   rubble: {
     title: 'Rubble',
     usual: { wide: 2.2, deep: 1.7, high: 0.6, least: 0.16, most: 0.7, count: 48 },

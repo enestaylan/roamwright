@@ -8,7 +8,7 @@
  * buildCardEmblem(into, { sigil: CARD_SIGILS.tower, width: 0.07, length: 0.12, thickness: 0.001 }); // into a geometry builder
  * ```
  *
- * @level whole
+ * @level part
  * @need a playing card or a tarot card with a sigil on it
  * @module
  */

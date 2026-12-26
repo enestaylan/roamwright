@@ -10,7 +10,7 @@
  * glassMount(glass, { wide: 40, high: 18, deep: 42, seed: 3 }); // its weathered face to +z
  * ```
  *
- * Drawn best in a shiny material (`createShinyMaterial('glass')`, rendering/materials/bright-materials.js).
+ * Drawn best in a shiny material (`createShinyMaterial('obsidian')`, rendering/materials/bright-materials.js).
  *
  * @level part
  * @need a hill, a keep or a great block of obsidian, jet or ice, broken in curving planes

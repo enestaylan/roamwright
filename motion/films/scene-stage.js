@@ -14,6 +14,26 @@ import { rememberCastMotion } from './cast-rewind.js';
 // ice reflect most of the light that falls on them, pale sand and dry turf much less.
 const SNOW_PALE = [0.48, 0.6];
 
+const runAll = (hooks, ...told) => {
+  for (const hook of [hooks].flat()) hook(...told);
+};
+
+/**
+ * Marks where something of the world's own hangs or stands, that a film can move.
+ * @param {import('three').Object3D} object
+ * @param {import('three').Vector3} [at] A place of its own that its motion is worked out from, where that is not the object's.
+ * @returns {() => void} Puts it back, turned as it was.
+ */
+export function rememberPlace(object, at = object.position) {
+  const place = at.clone(),
+    { x, y, z } = object.rotation;
+  return () => {
+    at.copy(place);
+    object.position.copy(place);
+    object.rotation.set(x, y, z);
+  };
+}
+
 /**
  * @param {object} options
  * @param {object} options.playback The scene being played: `ev` (its record), `A` (its anchor), `t`, `cap`, `spaceState`, `away` (who was sent off for it), `cut` and `blend` (how far its camera has come from the visitor's).
@@ -32,12 +52,13 @@ const SNOW_PALE = [0.48, 0.6];
  * @param {{ elapsed: number }} options.clock The world's clock, in seconds.
  * @param {{ clear: () => void }} [options.fade] The scene's own fade (`runtime/films/scene-fade.js`), lifted as it ends.
  * @param {() => object} options.getSpace The space being shown.
- * @param {() => () => void} [options.rememberSky] Marks what of the world's own a script can move; answers what puts it back.
+ * @param {() => () => void} [options.rememberSky] Marks what of the world's own a script can move; answers what puts it back (`rememberPlace`, for one thing that hangs there).
  * @param {(share: number) => void} [options.onOvercast]
- * @param {(event: object) => void} [options.onPlaced] The cast and air are set, before the first steps: the crowds and the marks
+ * What runs at a moment is one function or a list of them, run in turn.
+ * @param {Function | Function[]} [options.onPlaced] `(event)`: the cast and air are set, before the first steps: the crowds and the marks
  *   of an earlier scene are seen to.
- * @param {() => void} [options.onOpen] The first steps have run: the title card and captions stand as at a scene's start.
- * @param {(event: object, again: boolean) => void} [options.onClear] What the world keeps of a scene is cleared: props, beams,
+ * @param {Function | Function[]} [options.onOpen] The first steps have run: the title card and captions stand as at a scene's start.
+ * @param {Function | Function[]} [options.onClear] `(event, again)`: what the world keeps of a scene is cleared: props, beams,
  *   scars, fights, lights.
  * @param {(when: 'end' | 'begin', event: object) => void} [options.onAgain] A scene taken back ends, and begins, once more.
  * @returns {{ stage: Function, clear: Function, rewind: () => void, rememberOpening: () => void }} `stage(event, glide)` sets a
@@ -60,9 +81,9 @@ export function createSceneStage({
   getSpace,
   rememberSky = () => () => {},
   onOvercast = () => {},
-  onPlaced = () => {},
-  onOpen = () => {},
-  onClear = () => {},
+  onPlaced = [],
+  onOpen = [],
+  onClear = [],
   onAgain = () => {},
 }) {
   // A script can change its anchor, move what hangs in the sky or glide the hour from the visitor's own. Keep the opening
@@ -153,9 +174,9 @@ export function createSceneStage({
     playback.t = 0;
     cues.reset();
     playback.cap = -1;
-    onPlaced(event);
+    runAll(onPlaced, event);
     cues.advance(event.steps, 0, runStep);
-    onOpen();
+    runAll(onOpen);
   }
 
   function clear(event, again) {
@@ -180,7 +201,7 @@ export function createSceneStage({
       }
       playback.away.length = 0;
     }
-    onClear(event, again);
+    runAll(onClear, event, again);
     const space = getSpace();
     air.ovTarget = -1;
     air.ovPace = 0;

@@ -1,6 +1,6 @@
 /**
  * The engine's things by name, and the one call that builds one of them, or a world's own. Their recipes are in furniture-kinds.js,
- * vessel-kinds.js, small-kinds.js, goods-kinds.js, light-kinds.js, camp-kinds.js, cookshop-kinds.js, hall-kinds.js, street-kinds.js,
+ * vessel-kinds.js, small-kinds.js, goods-kinds.js, light-kinds.js, camp-kinds.js, carried-kinds.js, cookshop-kinds.js, hall-kinds.js, street-kinds.js,
  * cloth-kinds.js, remains-kinds.js, ruin-kinds.js, rock-kinds.js and growth-kinds.js, made of the parts in the `-parts.js` modules beside them.
  *
  * All stand with the foot at the origin, y up, their front to +z; a bed's head is to -z.
@@ -18,6 +18,7 @@
 import { kindOf } from '../../runtime/kinds/kinds.js';
 import { buildFrom } from './barrel-kind.js';
 import { CAMP } from './camp-kinds.js';
+import { CARRIED } from './carried-kinds.js';
 import { CLOTH } from './cloth-kinds.js';
 import { COOKSHOP } from './cookshop-kinds.js';
 import { FARMYARD } from './farmyard-kinds.js';
@@ -45,6 +46,7 @@ export const THINGS = {
   stall: STREET.stall,
   ...LIGHTS,
   ...CAMP,
+  ...CARRIED,
   ...COOKSHOP,
   ...FARMYARD,
   ...HALL,

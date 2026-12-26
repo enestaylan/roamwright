@@ -1,6 +1,6 @@
 /**
  * What only pleases the eye: a sunburst, rays round a disc over a rail, to crown a chair's back, a gate or a chest; metal bands round
- * its posts; and a small wheel of metal, a token, a badge or a brooch.
+ * its posts; a small wheel of metal, a token, a badge or a brooch; and a pair of spread wings for a helm, a staff's head or a skull.
  *
  * ```js
  * sunburst(into, { wide: 1.4, reach: 0.5, heart: 0x4f8a79 }); // or a row of a recipe: { part: sunburst, on: 'back.crest' }
@@ -8,10 +8,11 @@
  * ```
  *
  * @level part
- * @need an ornament to crown a back, a gate or a chest with, or bands of metal round its posts; a badge, a token or a brooch like a wheel
+ * @need an ornament to crown a back, a gate or a chest with, or bands of metal round its posts; a badge, a token or a brooch like a wheel; wings on a helm or a standard
  * @module
  */
 import { TAU } from '../../math/numbers/scalar.js';
+import { mulberry32 } from '../../math/numbers/random.js';
 import { definePart } from '../builder/assemble.js';
 import { C, TRS, defaultUnitShapes } from '../builder/primitives.js';
 import { sweepTube } from '../shapes/swept-tube.js';
@@ -110,6 +111,67 @@ export const wheelToken = definePart(
         );
       }
       if (hub) builder.add(drum, C(heart), TRS(0, 0, 0, wide * hub, thick * 1.2, wide * hub));
+    });
+    return {};
+  },
+);
+
+/** A pair of wings spread from its joint, one to each side, their feathers trailing to -z and overlapping as a bird's do. */
+export const spreadWings = definePart(
+  'spreadWings',
+  {
+    wide: [0.34, 0.03, 20, 'm'], // from tip to tip
+    feathers: [7, 2, 30], // to a wing
+    apart: [0.08, 0, 1], // how far they leave their middle free, a share of the breadth
+    lift: [0.35, -1.4, 1.4, 'radians'], // how steeply they rise
+    colors: [[0x5d5145, 0x4a4036]],
+    of: ['cloth'],
+  },
+  (into, own) => {
+    const { wide, feathers, apart, lift, colors, of, detail, seed } = own,
+      chance = mulberry32(seed),
+      half = (wide * (1 - apart)) / 2,
+      tones = colors.map(color => C(color)),
+      rise = [Math.cos(lift), Math.sin(lift)];
+    within(into, of, own, builder => {
+      for (const side of [-1, 1]) {
+        // out along the arm by `a`, back over the feathers by `b`, a little under the feather before
+        const place = (a, b, up) => {
+          const bend = a * (1 - 0.18 * (a / half)); // the wing's tip droops
+          return [side * ((wide * apart) / 2 + bend * rise[0]), a * rise[1] * (1 - 0.3 * (a / half)) + up, -b];
+        };
+        for (let i = 0; i < feathers; i++) {
+          const share = i / (feathers - 1),
+            [root, out] = [half * (0.12 + 0.5 * share), half * (0.34 + 0.66 * share)],
+            back = half * (0.62 - 0.5 * share ** 1.6),
+            breadth = (half * 0.9) / feathers,
+            thin = wide * 0.004,
+            tone = tones[i % tones.length].map(value => value * (0.9 + 0.2 * chance())),
+            steps = detail ? 2 : 4,
+            // the vane: from its root on the arm to its rounded tip, seen from above and from below
+            edge = (k, way) => {
+              const t = k / steps,
+                broad = breadth * (k === steps ? 0.25 : 0.7 + 0.5 * Math.sin(t * 2.6));
+              return place(root + (out - root) * t + way * broad * 0.5, back * t ** 1.15 - way * broad * 0.45, -i * thin * 0.35);
+            };
+          for (let k = 0; k < steps; k++) {
+            const ring = [edge(k, 1), edge(k, -1), edge(k + 1, -1), edge(k + 1, 1)];
+            for (const [order, normal, dark] of [[[0, 1, 2, 0, 2, 3], 1, 1], [[0, 2, 1, 0, 3, 2], -1, 0.75]]) // prettier-ignore
+              for (const n of side > 0 ? order : [...order].reverse())
+                builder.raw(ring[n][0], ring[n][1], ring[n][2], -side * rise[1] * normal, rise[0] * normal, 0, tone[0] * dark, tone[1] * dark, tone[2] * dark); // prettier-ignore
+          }
+        }
+        sweepTube(
+          builder,
+          [0, 0.35, 0.72, 1].map(t => place(half * (0.02 + 0.6 * t), -wide * 0.012 * Math.sin(t * 3), wide * 0.004)),
+          {
+            // prettier-ignore
+            sides: detail ? 4 : 6,
+            color: tones[0],
+            radius: t => wide * 0.022 * (1 - 0.55 * t),
+          },
+        );
+      }
     });
     return {};
   },

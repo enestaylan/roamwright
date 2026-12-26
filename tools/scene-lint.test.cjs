@@ -49,6 +49,24 @@ test('lintScene flags speed, slide, reach, charge, empty carry, overlap, hour, c
   }
 });
 
+test('the short end of a walk is no slide, and a swarm may hang about somebody', () => {
+  const scene = {
+    id: 'walk',
+    dur: 10,
+    cast: { a: { p: [0, 0] }, b: { p: [8, 0] }, swarm: { p: [4, 4] } },
+    steps: [
+      [1, 'move', 'a', 3, 0, 2],
+      [3, 'move', 'a', 3.9, 0, 0.55],
+      [5, 'move', 'swarm', 8, 0, 4],
+    ],
+  };
+  const kinds = options => lintScene(scene, options).map(({ kind }) => kind);
+  assert.deepEqual(kinds({ takesRoom: id => id !== 'swarm' }), []);
+  assert.deepEqual(kinds(), ['OVERLAP']);
+  scene.steps[1][0] = 4; // from standing still it is one
+  assert.ok(kinds().includes('SLIDE'));
+});
+
 test('lintCatalog filters by errorsOnly and formats deterministic text and JSON output', () => {
   const clean = {
     id: 'quiet',

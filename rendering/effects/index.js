@@ -8,6 +8,7 @@ export { CALM_DOME_DEFAULTS, createCalmDome } from './calm-dome.js';
 export { FALLING_FIRE_DEFAULTS, createFallingFire } from './falling-fire.js';
 export { createSkyImpact } from './sky-impact.js';
 export { CREEPING_POOL, HEAVY_DRIP, createCreepingPool, createHeavyDrip, creepTo, dripAt } from './creeping-pool.js';
+export { createDriftingThreads, createSlungThreads } from './loose-threads.js';
 export { PORTAL_VEIL_LOOK, PORTAL_WATER_LOOK, createPortalVeil } from './portal-veil.js';
 export { createBladeBurn } from './blade-burn.js';
 export { createBladeTrailPool } from './blade-trails.js';

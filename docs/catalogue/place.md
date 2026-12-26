@@ -160,6 +160,27 @@ cattle.length; // the grown and their young, for `addCrowd` with the kind 'herd'
 
 **Gives back:** Crowd members, the grown first, then the young; each young one's `mother` is her place in the list. **Shown by:** [small-world-life.js](../../examples/small-world-life.js).
 
+## A herd killed at a cliff's foot, or beasts dead on a field
+
+`onItsSide` of `rendering/animals/fallen-herd.js`. A herd that lies dead where it fell: many of one beast over on their sides at the foot of a cliff or over a field, each in its own shade of the coat, its full skin near the lens and plainer ones farther off.
+
+```js
+import { createFallenHerd, onItsSide } from 'roamwright/rendering/animals/fallen-herd.js';
+
+const herd = createFallenHerd({
+  skins: { mid: onItsSide(middle), far: onItsSide(plain), near: async () => onItsSide(await full()) },
+  lying: { count: 84, x: [-12, -5], z: [-24, 25], groundAt }, // as `fallenDrift` takes it
+  color: 0x674e3b,
+  coat: 'bison',
+  material,
+  camera,
+  parent: group,
+});
+herd.update(); // each frame it is shown
+```
+
+**Gives back:** The same.
+
 ## A herd of a creature of my own kind
 
 `creatureHerd` of `rendering/animals/creature-herd-cast.js`. A creature of any kind (geometry/animals/creature-kinds.js) cast for a herd (rendering/animals/animal-herd-cast.js): its skins posed as it stands, as it bends to graze, as it lies down, and through one stride of its walk, whatever its count of legs. Worker-safe.

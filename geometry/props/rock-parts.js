@@ -5,11 +5,13 @@
  * ```js
  * const { top } = stone(into, { wide: 1.6, high: 0.9, made: 'boulder', stone: 0x7c776d });
  * stone(into, { wide: 2.4, high: 6, deep: 2.2, made: 'block', wear: 0.5, relief: 0.08 }); // a standing stone, eaten by the weather
+ * stone(into, { wide: 6, high: 2.2, deep: 4, level: 0.4, falls: 0.5 }); // sheared off: level to its middle, then a slope to the right
+ * ledgedStone(into, { wide: 2.6, high: 2.3 }); // carved by the wind in a desert
  * stones(into, { wide: 12, deep: 5, count: 80, groundAt });
  * ```
  *
  * @level part
- * @need a boulder, a slab, a standing stone, or loose stones strewn, heaped or in a ring
+ * @need a boulder, a slab, a rock with a level top to sit or to lie on, a standing stone, a rock carved by the wind, or loose stones strewn, heaped or in a ring
  * @module
  */
 import * as THREE from 'three';
@@ -49,6 +51,31 @@ function grown({ position, normal, color }, moss, stone, mossy) {
   }
 }
 
+const _a = new THREE.Vector3(),
+  _b = new THREE.Vector3(),
+  _c = new THREE.Vector3();
+// Cuts a stone off at a height, `topAt(x)`: what stood over it is brought down onto the cut, whose faces look where it does.
+function sheared(shape, topAt) {
+  const { position, normal } = shape.attributes;
+  for (let v = 0; v < position.count; v += 3) {
+    let cut = 0;
+    for (let k = v; k < v + 3; k++) {
+      const top = topAt(position.getX(k));
+      if (position.getY(k) <= top) continue;
+      position.setY(k, top);
+      cut++;
+    }
+    if (!cut) continue;
+    _a.fromBufferAttribute(position, v);
+    _b.fromBufferAttribute(position, v + 1).sub(_a);
+    _c.fromBufferAttribute(position, v + 2).sub(_a);
+    _a.crossVectors(_b, _c);
+    if (_a.lengthSq() < 1e-14) _a.set(0, 1, 0);
+    _a.normalize();
+    for (let k = v; k < v + 3; k++) normal.setXYZ(k, _a.x, _a.y, _a.z);
+  }
+}
+
 /** One stone, its long side along x, lying or standing as its sizes say, its foot in the ground. Joint: `top`. */
 export const stone = definePart(
   'stone',
@@ -67,6 +94,9 @@ export const stone = definePart(
     mottled: [0.06, 0, 0.5], // how far its colour may be from that
     moss: [null], // the colour of what lies on it, moss or snow, if anything does
     mossy: [0.5, 0, 1], // how much of its upper side that has taken
+    level: [0, 0, 0.9], // how much of its height is sheared off, so that its top is level; `high` is what is left
+    falls: [0, 0, 4], // metres down for each metre to its right that the cut slopes, beyond the level part
+    fallsFrom: [0, -40, 40, 'm'], // from where on: right of its middle, or left of it under 0
     stuff: ['rock'],
   },
   (into, own) => {
@@ -96,7 +126,9 @@ export const stone = definePart(
       shape.setAttribute(name, new THREE.BufferAttribute(values, 3));
     shape.computeBoundingBox();
     const { min, max } = shape.boundingBox,
-      scale = over / ((max.y - min.y) * (1 - sunk));
+      tall = (max.y - min.y) * (1 - own.level),
+      scale = over / (tall * (1 - sunk));
+    if (own.level) sheared(shape, x => min.y + tall - (own.falls * Math.max(0, x * size - own.fallsFrom)) / scale);
     enterStone(shape, made);
     within(into, stuff, own, builder =>
       builder.add(shape, C(own.stone, mottled, chance), TRS(0, -min.y * scale - (over * sunk) / (1 - sunk), 0, size, scale, size, 0, lean)),
@@ -185,5 +217,47 @@ export const stones = definePart(
       }
     });
     return { places, ...(lay === 'heaped' && { top: standAt(own, [0, high * 0.9, 0]) }) };
+  },
+);
+
+/**
+ * A rock the wind has worked on for an age: narrow at its foot, where the sand goes by, and over that ledges of harder stone, each its own way out over the
+ * last. Joint: `top`.
+ */
+export const ledgedStone = definePart(
+  'ledgedStone',
+  {
+    wide: [2.6, 0.2, 40, 'm'],
+    high: [2.4, 0.2, 40, 'm'],
+    ledges: [5, 1, 12],
+    made: ['slab'], // what the ledges are, as a stone's `made`
+    askew: [0.09, 0, 0.6], // how far one lies out over the next, a share of its breadth
+    stones: [[0xb39a76, 0xa68d6c, 0xbda683]], // the ledges, one after another
+    foot: [0x9a8263], // what has been eaten away under them
+    mottled: [0.08, 0, 0.5],
+  },
+  (into, own) => {
+    const { wide, high, ledges, made, askew, stones: tones, foot, mottled, detail, seed } = own,
+      chance = mulberry32(seed),
+      told = { mottled, detail, soil: 0 },
+      each = (high * 0.7) / ledges,
+      before = own.at ?? new THREE.Matrix4(),
+      set = (x, y, z, turn, words) =>
+        stone(into, { ...told, ...words, seed: 1 + ((chance() * 1e6) | 0), at: before.clone().multiply(TRS(x, y, z, 1, 1, 1, turn)) });
+    set(0, 0, 0, chance() * TAU, {
+      made: 'block',
+      wide: wide * 0.86,
+      high: high * 0.5,
+      deep: wide * 0.84,
+      sunk: 0.22,
+      soil: 0.25,
+      stone: foot,
+    });
+    for (let i = 0; i < ledges; i++) {
+      const broad = wide * (0.72 + 0.28 * chance()),
+        out = () => (chance() - 0.5) * wide * askew * 2;
+      set(out(), high * 0.27 + i * each, out(), chance() * TAU, { made, wide: broad, high: each * 1.2, deep: broad * (0.74 + 0.2 * chance()), sunk: 0, stone: tones[i % tones.length] }); // prettier-ignore
+    }
+    return { top: standAt(own, [0, high, 0], wide * 0.5, wide * 0.4) };
   },
 );

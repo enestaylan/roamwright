@@ -276,3 +276,36 @@ export const coinHeap = definePart(
     return { top: standAt(own, [0, high, 0], wide * 0.5, deep * 0.5) };
   },
 );
+
+/** One coin lying on its back, its foot at the joint, for one that is paid, spun or dug up. Joint: `top`. */
+export const struckCoin = definePart(
+  'struckCoin',
+  {
+    wide: [0.03, 0.004, 4, 'm'],
+    thick: [1, 0.2, 6, 'times'], // times a struck coin's own
+    color: [GOLD[0]],
+    stamp: [null], // the colour of a small round struck into its face, aside from the middle: the crescent that is left is its mark
+    stands: [false], // on its edge, its middle at the joint and its face to +x
+    of: ['polished'],
+  },
+  (into, own) => {
+    const { wide, thick, color, stamp, stands, of, detail } = own,
+      sides = [32, 16, 8][detail],
+      high = STRUCK.reduce((most, [, up]) => Math.max(most, up), 0) * wide * thick;
+    within(into, of, own, builder => {
+      if (!stands) {
+        layCoin(builder, { at: [0, 0, 0], out: [0, 1, 0], wide, thick, color: C(color), sides });
+        if (stamp !== null)
+          layCoin(builder, { at: [wide * 0.12, high * 0.62, 0], out: [0, 1, 0], wide: wide * 0.56, thick, color: C(stamp), sides });
+        return;
+      }
+      // two of half its thickness back to back, for it is seen from both sides
+      for (const side of [-1, 1]) {
+        const face = { out: [side, 0, 0], thick: thick / 2, sides };
+        layCoin(builder, { ...face, at: [0, 0, 0], wide, color: C(color) });
+        if (stamp !== null) layCoin(builder, { ...face, at: [side * high * 0.31, 0, wide * 0.12], wide: wide * 0.56, color: C(stamp) });
+      }
+    });
+    return { top: standAt(own, [0, high, 0], wide, wide) };
+  },
+);

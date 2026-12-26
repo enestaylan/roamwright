@@ -496,3 +496,23 @@ export function herdRunStill(run) {
   for (let i = 0; i < run.adults; i++) last = Math.max(last, run.halt[i]);
   return last;
 }
+
+/**
+ * The grown beasts that halt nearest some places, for what follows a few of them: a plume of dust, a rider, a lens.
+ *
+ * @param {object} run What `planHerdRun` planned.
+ * @param {{ x: number, z: number }[]} places Metres.
+ * @returns {number[]} The number of a beast for each place.
+ */
+export function herdNearest(run, places) {
+  const halted = herdRunAt(run, herdRunStill(run), herdRunState(run));
+  return places.map(({ x, z }) => {
+    let nearest = 0,
+      least = Infinity;
+    for (let i = 0; i < run.adults; i++) {
+      const away = Math.hypot(halted.x[i] - x, halted.z[i] - z);
+      if (away < least) [nearest, least] = [i, away];
+    }
+    return nearest;
+  });
+}

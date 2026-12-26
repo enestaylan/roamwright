@@ -2,6 +2,7 @@
 
 export { DEFAULT_LIVESTOCK_CASTS, createLivestockCache } from './farm-livestock.js';
 export { createStaticBeastLod } from './static-beast-lod.js';
+export { createFallenHerd, onItsSide } from './fallen-herd.js';
 export { createStillHerds } from './still-herd.js';
 export { rigHorse, rigHorseAtOnce } from './animal-horse-figure.js';
 export { stillHorses, stillHorsesWork } from './animal-horse-still.js';
