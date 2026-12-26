@@ -2,6 +2,7 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
 const { createStandardScenarios, parseMotionLabArgs } = require('./motion-lab.cjs');
+const { createHorseScenarios } = require('./motion-lab-horse.cjs');
 
 test('createStandardScenarios binds primary, partner, handover and carry prop names without consumer defaults', () => {
   const scenarios = createStandardScenarios({ primary: 'scout', partner: 'guard', handoverProp: 'scroll', carryProp: 'crate' });
@@ -49,4 +50,14 @@ test('parseMotionLabArgs handles --list, --trace, inline JSON, and unknown scena
   );
   const bad = parseMotionLabArgs(['walk', 'nonexistent'], scenarios);
   assert.deepEqual(bad.missing, ['nonexistent']);
+});
+
+test('the scenarios of a horse are the rider’s and the leader’s, and begin once both stand', () => {
+  const scenarios = createHorseScenarios({ rider: 'mara', leader: 'bram' });
+  assert.equal(Object.keys(scenarios).length, 7);
+  for (const [name, { cast, steps, dur, from, to, view }] of Object.entries(scenarios)) {
+    assert.ok(name.startsWith('horse-') && cast.mara && view.follow === 'mara', name);
+    assert.ok(steps.every(([time]) => time >= from && time < dur) && to === dur, `${name}: ${dur}`);
+  }
+  assert.ok(scenarios['horse-lead'].cast.bram && !scenarios['horse-rear'].cast.bram);
 });

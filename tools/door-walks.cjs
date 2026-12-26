@@ -1,6 +1,7 @@
 // Offline check that nobody a scene's script moves walks through a door's leaf (no browser, no Three.js).
 // Follows each of the script's walks over the floor (`traceWalks`), steps the doors of its room for the walkers as a page does,
 // and counts each time a body's middle goes through a leaf where it stands (`walkThroughDoors`).
+// `doorsPassed` does both for all the films of a room, and `runDoorWalks` for every room a world gives it, as a command.
 // Require `roamwright/tools/door-walks.cjs` and pass an anchor resolver and the doors' swings (`motion/rooms/door-swing.js`).
 'use strict';
 
@@ -165,4 +166,62 @@ function walkThroughDoors(walks, swings, { still = false, radius = RADIUS } = {}
   return { through, opened: swung.size, fastest, nearest };
 }
 
-module.exports = { traceWalks, walkThroughDoors };
+/**
+ * Everyone who goes through a leaf in the films of one room, and how its doors were swung for them.
+ *
+ * @param {object[]} films Its films' scripts.
+ * @param {object} room
+ * @param {object[]} [room.doors=[]] Its doors' swings (`motion/rooms/door-swing.js`).
+ * @param {(scene: object, key?: string) => { x: number, y: number, z: number }} room.anchorOf As {@link traceWalks} takes it.
+ * @param {(x: number, z: number) => number} room.ground The floor.
+ * @param {{ still?: boolean }} [options] `still`: the doors stay shut, to see who would go through them.
+ * @returns {{ films: number, doors: number, through: object[], opened: number, fastest: number, nearest: number }} Who went `through` a leaf and
+ *   where, how often one `opened`, the `fastest` it swung (radians a second) and the `nearest` anyone came to one (metres).
+ */
+function doorsPassed(films, { doors = [], anchorOf, ground }, { still = false } = {}) {
+  const told = { films: films.length, doors: doors.length, through: [], opened: 0, fastest: 0, nearest: Infinity };
+  if (!doors.length) return told;
+  for (const film of films) {
+    const { through, opened, fastest, nearest } = walkThroughDoors(traceWalks(film, { anchorOf, ground }), doors, { still });
+    told.through.push(...through.map(hit => ({ film: film.id, ...hit })));
+    told.opened += opened;
+    told.fastest = Math.max(told.fastest, fastest);
+    told.nearest = Math.min(told.nearest, nearest);
+  }
+  return told;
+}
+
+/**
+ * Walks every film of a world past the doors of its rooms and prints a line for each room that has any.
+ *
+ * @param {object} world
+ * @param {string[]} world.argv `[--still] [--part k/n] [room ...]`: `--part` takes the k-th of n shares of the rooms, from 0.
+ * @param {Map<string, object[]>} world.films The films of every room, by its id.
+ * @param {(id: string, films: object[], options: { still: boolean }) => Promise<ReturnType<typeof doorsPassed>>} world.passedIn Raises a room and
+ *   gives {@link doorsPassed} of it.
+ * @returns {Promise<boolean>} Whether nobody walked through a leaf; with `--still`, true.
+ */
+async function runDoorWalks({ argv, films, passedIn }) {
+  const words = [...argv],
+    still = words.includes('--still'),
+    at = words.indexOf('--part'),
+    [part, parts] = at < 0 ? [0, 1] : words.splice(at, 2)[1].split('/').map(Number),
+    named = words.filter(word => !word.startsWith('--')),
+    ids = named.length ? named : [...films.keys()].filter((_, i) => i % parts === part);
+  let people = 0,
+    rooms = 0;
+  for (const id of ids) {
+    const told = await passedIn(id, films.get(id) ?? [], { still });
+    if (!told.doors) continue;
+    rooms++;
+    people += told.through.length;
+    const who = told.through.map(hit => `${hit.film} ${hit.who} at ${hit.t} s`).join('; ');
+    console.log(
+      `${id}: ${told.films} films, ${told.doors} leaves, ${told.opened} swung, fastest ${told.fastest.toFixed(1)} rad/s, nearest ${told.nearest.toFixed(2)} m, through ${told.through.length}${who && ` (${who})`}`,
+    );
+  }
+  console.log(`${ids.length} spaces, ${rooms} with doors: ${people} times someone walked through a leaf`);
+  return still || !people;
+}
+
+module.exports = { doorsPassed, runDoorWalks, traceWalks, walkThroughDoors };
