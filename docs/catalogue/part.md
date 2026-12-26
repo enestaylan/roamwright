@@ -1751,12 +1751,12 @@ ashBoneMound(builder, createUnitShapes(), mulberry32(4), { x: 0, z: 0, radius: 2
 `heapRocks` of `geometry/land/rock-heaps.js`. Rocks by the dozen where they stand together: tumbled about a middle and highest there, as a fallen tower, a wreck or a crag's foot leaves them; or shoulder to shoulder along a line, as the wall of a canyon, the seam of a cliff or the lip of a trench. Each is given to a sink with `add(geometry, color, matrix)`: a builder, or the instances of `createRemains` (`geometry/props/remains.js`). What lies singly over open ground is `strewGrit` of `geometry/land/ground-litter.js`.
 
 ```js
-import { createUnitShapes, GB } from 'roamwright';
+import { createUnitShapes, GeometryBuilder } from 'roamwright';
 import { heapRocks, lineRocks } from 'roamwright/geometry/land/rock-heaps.js';
 
 const { rock } = createUnitShapes(),
   ground = () => 0,
-  stones = new GB();
+  stones = new GeometryBuilder();
 heapRocks(stones, { shape: rock, ground, count: 26, reach: 12, wide: [2, 5], high: 9 });
 lineRocks(stones, { shape: rock, ground, line: [[-30, -20], [0, -24], [30, -20]], every: 3, wide: [3, 5], deep: 4, high: [6, 10] });
 ```
@@ -4170,8 +4170,8 @@ import { blindMass } from 'roamwright/geometry/towns/blind-parts.js';
 
 const houses = createHouseKit({ shapes: createUnitShapes() });
 const into = houses.site(houses.kitNew(), { seed: 3 });
-const { solids } = blindMass(into, { wide: 30, deep: 38, high: 26, wall: 0x686964, places: [[0, 0, 0], [22, 0, 6, 0.4]] });
-console.log(solids.length); // what bars a walker
+const masses = blindMass(into, { wide: 30, deep: 38, high: 26, wall: 0x686964, places: [[0, 0, 0], [22, 0, 6, 0.4]] });
+console.log(masses.length, masses[0].solids); // one of each place, and what bars a walker there
 ```
 
 ## A wing, a feather or a bird's head by itself
@@ -4733,7 +4733,7 @@ import { createSkittering } from 'roamwright/rendering/animals/skittering.js';
 
 const random = mulberry32(5),
   places = Array.from({ length: 40 }, () => ({ x: 20 * random(), z: 6 * random(), size: 0.1 }));
-const step = createSkittering({ crowd, places, ground: () => 0, eye: camera.position, random }); // `crowd` holds 40
+const step = createSkittering({ crowd: beetles, places, ground: () => 0, eye: camera.position, random }); // `beetles`: a `createWalkerCrowd` of 40
 onFrame(seconds => step(seconds));
 ```
 
@@ -6785,10 +6785,13 @@ for (const { at } of bays) ironRing(into, { at, up: 1.2, ahead: 0.1 }); // on it
 `sootWalls` of `geometry/towns/burned-walls.js`. The soot a burned town leaves on its own walls (`createCityWalls`): climbing their faces from fires set against them, in a band along their inner foot where the houses beside them burned, and pouring out over the passages of their gates. Each is a skin of the wall's own stone laid a hand's breadth off its face (`stainWallFaces`), so the stone's courses run on through it. Built into a town pass in its frame, `u` across and `v` along, placed at (u, y, -v). Worker-safe.
 
 ```js
+import { mulberry32 } from 'roamwright';
+import { C } from 'roamwright/geometry/builder/primitives.js';
 import { sootWalls } from 'roamwright/geometry/towns/burned-walls.js';
 import { gateFrame } from 'roamwright/geometry/towns/town-frame.js';
 
-sootWalls(town, random, { outline: plan.outline, gates: plan.gates.map(gate => gateFrame(plan, gate)), stone: C(plan.wall) });
+// `town` is the town pass (its stone builder and its ground), `plan` what the town's data tell
+sootWalls(town, mulberry32(3), { outline: plan.outline, gates: plan.gates.map(gate => gateFrame(plan, gate)), stone: C(plan.wall) });
 ```
 
 ## The walls, the battlements or the great door of a castle

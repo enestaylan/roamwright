@@ -168,13 +168,13 @@ cattle.length; // the grown and their young, for `addCrowd` with the kind 'herd'
 import { createFallenHerd, onItsSide } from 'roamwright/rendering/animals/fallen-herd.js';
 
 const herd = createFallenHerd({
-  skins: { mid: onItsSide(middle), far: onItsSide(plain), near: async () => onItsSide(await full()) },
+  skins: { mid: onItsSide(geometry) }, // a standing beast's; `far` and `near` tell a plainer and a fuller one
   lying: { count: 84, x: [-12, -5], z: [-24, 25], groundAt }, // as `fallenDrift` takes it
   color: 0x674e3b,
   coat: 'bison',
   material,
   camera,
-  parent: group,
+  parent: scene,
 });
 herd.update(); // each frame it is shown
 ```
@@ -1754,7 +1754,7 @@ meshBoulders(boulders, { rock: cragRock(1), material, group: scene });
 import { mulberry32 } from 'roamwright';
 import { createFieldWalls } from 'roamwright/rendering/towns/field-walls.js';
 
-const { wall, finish } = createFieldWalls({ parent: scene, ground: () => 0, random: mulberry32(4), stone, far, drain: far });
+const { wall, finish } = createFieldWalls({ parent: scene, ground: () => 0, random: mulberry32(4), stone: material, far: material, drain: material });
 wall([0, 0], [4.5, 0], 1.1); // from place to place, 1.1 m high
 for (const { mesh, lo, near } of finish()) console.log(mesh.count, lo, near); // for the world's level of detail
 ```

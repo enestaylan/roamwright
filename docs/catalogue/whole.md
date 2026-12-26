@@ -371,7 +371,7 @@ import { createBlinkingHead } from 'roamwright/rendering/people/blinking-head.js
 
 const head = createBlinkingHead({ skin: 0x8a7a70, hair: 0x2a2220 }, { name: 'the oracle', eyes: 0xc9c3ae, smile: 0xcfc8b4, material, nth: 2 });
 scene.add(head.group);
-head.update(secondsItHasBeenShown);
+head.update(seconds); // since it was shown
 ```
 
 **Gives back:** `update` is told how long it has been seen.

@@ -6,13 +6,13 @@
  * import { createFallenHerd, onItsSide } from 'roamwright/rendering/animals/fallen-herd.js';
  *
  * const herd = createFallenHerd({
- *   skins: { mid: onItsSide(middle), far: onItsSide(plain), near: async () => onItsSide(await full()) },
+ *   skins: { mid: onItsSide(geometry) }, // a standing beast's; `far` and `near` tell a plainer and a fuller one
  *   lying: { count: 84, x: [-12, -5], z: [-24, 25], groundAt }, // as `fallenDrift` takes it
  *   color: 0x674e3b,
  *   coat: 'bison',
  *   material,
  *   camera,
- *   parent: group,
+ *   parent: scene,
  * });
  * herd.update(); // each frame it is shown
  * ```
