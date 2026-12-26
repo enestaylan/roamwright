@@ -2085,6 +2085,18 @@ const slab = stoneShape('broken', { seed: 4 });
 rockCleft(into, slab, { halfWidth: z => 3 + Math.sin(z * 0.2), from: -40, to: 20, roofed: z => z < -10, tones: [0x6a6867, 0x81776b] });
 ```
 
+## A nest of silk in a tree's forks
+
+`silkNest` of `geometry/props/silk-nest-part.js`. The bags caterpillars spin in the forks of a bush or a tree, ragged and grey.
+
+```js
+import { bole } from 'roamwright/geometry/props/growth-parts.js';
+import { silkNest } from 'roamwright/geometry/props/silk-nest-part.js';
+
+const { boughs } = bole(into, { high: 4, boughs: 7, top: 'whole' });
+for (const { at } of boughs) silkNest(into, { at, long: 0.7, odds: 0.5 }); // in every other fork
+```
+
 ## A pack on someone's back or on the ground by a fire
 
 `marchPack` of `geometry/props/pack-parts.js`. A soldier's or a traveller's pack: a soft sack that sags to its foot, drawn in under a flap that is buckled down before it, with straps to go over the shoulders behind and a pouch at each side it is told. A bedroll, a pan or a spade goes on its `top`, or at its `sides`.
@@ -3283,9 +3295,9 @@ beatenWay(new GeometryBuilder(), told);
 wayRags(new GeometryBuilder(), { ...told, side: -1 });
 ```
 
-## A trunk, a bough, a root, a stalk, a cap, a nest of silk or cushions of moss, for a plant or a dead tree of my own
+## A trunk, a bough, a root, a stalk or a cap, for a plant or a dead tree of my own
 
-`bole` of `geometry/props/growth-parts.js`. What grows, and what is left of it: a trunk whole, sawn or snapped, standing or fallen, its boughs and roots, the plate of earth a storm tears up with them, a stalk and a mushroom's cap, the bags caterpillars spin in its forks, cushions of moss. Each goes on from its joint: a bough and a root along its front, the rest upright.
+`bole` of `geometry/props/growth-parts.js`. What grows, and what is left of it: a trunk whole, sawn or snapped, standing or fallen, its boughs and roots, the plate of earth a storm tears up with them, a stalk and a mushroom's cap. Each goes on from its joint: a bough and a root along its front, the rest upright.
 
 ```js
 import { bole, bough } from 'roamwright/geometry/props/growth-parts.js';
@@ -3989,6 +4001,16 @@ laidGround(into, { ahead: 9, wide: 12, deep: 8, color: 0x8a7a3a, onGround: true 
 tilledGround(into, { aside: 9, wide: 6, deep: 12 }); // the kitchen garden beside it
 hangingCloth(into, { up: 2.4, wide: 0.9, long: 1.6, row: 3, gap: 0.3 }); // from a line, a lintel, a ceiling
 sunCloth(into, { ahead: 6, up: 3.5, wide: 3.2, deep: 1.3, row: 4, gap: 2.2, rowAlong: 'ahead', cloths: [0xc8b890, 0x2c3a5a] });
+```
+
+## Cushions of moss round a pool, a spring or a flagstone
+
+`mossCushions` of `geometry/props/moss-part.js`. Moss where it is wet: low soft cushions of it, over a piece of ground or round the rim of a pool.
+
+```js
+import { mossCushions } from 'roamwright/geometry/props/moss-part.js';
+
+mossCushions(into, { wide: 3, ring: true, count: 9, moss: [0x55603a, 0x4a5a33] }); // round a pool three metres wide
 ```
 
 ## Dice or coins cast, that must fall as told

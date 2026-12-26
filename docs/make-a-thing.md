@@ -553,7 +553,9 @@ Its rows take `against` a wall or a place in the room, `along` it from 0 to 1, `
 | `geometry/props/dressed-parts.js`   | `dressed` (squared stone), `hewnSeat`                                                                               |
 | `geometry/props/rock-parts.js`      | `stone`, `stones` (`strewn`, `heaped` or in a `ring`)                                                               |
 | `geometry/props/crag-part.js`       | `crag`                                                                                                              |
-| `geometry/props/growth-parts.js`    | `bole`, `bough`, `root`, `rootPlate`, `stalk`, `cap`, `silkNest`, `mossCushions`                                    |
+| `geometry/props/growth-parts.js`    | `bole`, `bough`, `root`, `rootPlate`, `stalk`, `cap`                                                                |
+| `geometry/props/moss-part.js`       | `mossCushions`                                                                                                      |
+| `geometry/props/silk-nest-part.js`  | `silkNest`                                                                                                          |
 | `geometry/props/ground-parts.js`    | `sward`, `antNest`, `mudPile`                                                                                       |
 | `geometry/props/laid-stones.js`     | `stoneLine`, `stoneVein`, `dryWall`: along a line, on the ground wherever it goes                                   |
 | `geometry/props/line-parts.js`      | `bentLimbs`, `slungThreads`: roots, withies and webs told by their lines alone                                      |

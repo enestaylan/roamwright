@@ -1,6 +1,6 @@
 /**
  * What grows, and what is left of it: a trunk whole, sawn or snapped, standing or fallen, its boughs and roots, the plate of earth a storm
- * tears up with them, a stalk and a mushroom's cap, the bags caterpillars spin in its forks, cushions of moss. Each goes on from its joint: a bough and a root along its front, the rest upright.
+ * tears up with them, a stalk and a mushroom's cap. Each goes on from its joint: a bough and a root along its front, the rest upright.
  *
  * ```js
  * import { bole, bough } from 'roamwright/geometry/props/growth-parts.js';
@@ -10,7 +10,7 @@
  * ```
  *
  * @level part
- * @need a trunk, a bough, a root, a stalk, a cap, a nest of silk or cushions of moss, for a plant or a dead tree of my own
+ * @need a trunk, a bough, a root, a stalk or a cap, for a plant or a dead tree of my own
  * @module
  */
 import { Matrix4, Vector3 } from 'three';
@@ -21,7 +21,6 @@ import { definePart } from '../builder/assemble.js';
 import { C } from '../builder/primitives.js';
 import { standAt, within, withinRock } from './craft.js';
 import { bentLine, limb, limbSides, ringed, unround } from './limb.js';
-import { sampleSurface } from '../shapes/sampled-surface.js';
 import { stone } from './rock-parts.js';
 import { sidesFor, turned } from './turned.js';
 
@@ -234,47 +233,6 @@ export const bough = definePart(
     });
     const tips = ends.map(end => standAt(own, end)); // its own first, then its forks'
     return { tip: tips[0], tips };
-  },
-);
-
-/**
- * The bag of silk a brood of caterpillars spins in the fork of a bough, ragged and grey, thickest at the fork. It lies along its joint's front, so that it
- * goes on a trunk's `boughs`. No joints.
- */
-export const silkNest = definePart(
-  'silkNest',
-  {
-    long: [0.6, 0.03, 6, 'm'],
-    wide: [null, 0.02, 4, 'm'], // half of that, if not said
-    odds: [1, 0, 1], // how often a fork has one
-    silk: [0xc4bb9d],
-  },
-  (into, own) => {
-    const { long, seed, detail } = own,
-      chance = mulberry32(seed + 77);
-    if (chance() >= own.odds) return {};
-    const size = 0.6 + 0.6 * chance(),
-      wide = (own.wide ?? long / 2) * size,
-      silk = C(own.silk, 0.1, chance),
-      sides = detail > 1 ? 4 : 7,
-      rows = detail > 1 ? 2 : 4,
-      ragged = Array.from({ length: sides * (rows + 1) }, () => 0.7 + 0.6 * chance());
-    within(into, 'cloth', own, builder =>
-      sampleSurface(
-        builder,
-        sides,
-        rows,
-        (u, v) => {
-          const side = Math.round(u * sides) % sides,
-            row = Math.round(v * rows),
-            around = (side / sides) * TAU,
-            out = (wide / 2) * Math.sin(Math.PI * (0.12 + 0.88 * (1 - v)) ** 1.3) * ragged[row * sides + side] * (row % rows ? 1 : 0);
-          return [Math.cos(around) * out * 0.7, Math.sin(around) * out - v * 0.1 * long, long * size * (v - 0.08)];
-        },
-        (u, v) => dim(silk, 0.7 + 0.3 * v + 0.12 * Math.sin(u * 19)),
-      ),
-    );
-    return {};
   },
 );
 
@@ -491,72 +449,5 @@ export const cap = definePart(
       turned(builder, [[half * 0.12, high * under, 0.5], [half * 0.7, high * lerp(under, low, 0.45), 0.8], [half, high * low, 1]], { sides, drawn }, C(gills)); // prettier-ignore
     });
     return { top: standAt(own, [0, high * outline.at(-1)[1], 0], wide * 0.5, wide * 0.5) };
-  },
-);
-
-const PILLOW = { sides: [18, 12, 8], rows: [5, 4, 3], sunk: 0.05 }; // of one cushion: its corners by how near it is seen, and metres its edge is in the ground
-
-/**
- * Cushions of moss: low domes, soft and lumpy, each ending in a ragged edge in the ground, together in a mat or, `ring`, round the rim of something (a pool, a
- * spring, a flagstone).
- */
-export const mossCushions = definePart(
-  'mossCushions',
-  {
-    wide: [1, 0.05, 60, 'm'], // the ground they lie on
-    deep: [null, 0.05, 60, 'm'], // as wide, if not said
-    count: [4, 1, 60],
-    ring: [false], // round its rim, not over the whole of it
-    least: [0.4, 0.05, 10, 'm'], // how wide the smallest is, and the largest
-    most: [0.9, 0.05, 10, 'm'],
-    tall: [0.24, 0.02, 1], // how high each stands, a share of its breadth
-    ragged: [0.2, 0, 0.6], // how far its edge runs in and out, a share of its reach
-    moss: [0x55603a], // one colour, or several of which each cushion has one
-    groundAt: [null], // the ground's height by place, `(x, z) => y`, in the frame the whole is built in; `true`, as its site knows it. Level if not said
-    stuff: ['cloth'],
-  },
-  (into, own) => {
-    const { wide, count, ring, least, most, tall, ragged, detail, stuff } = own,
-      deep = own.deep ?? wide,
-      groundAt = own.groundAt === true ? into.groundAt : own.groundAt,
-      frame = own.at ?? new Matrix4(),
-      foot = new Vector3(),
-      lies = (x, z) => {
-        if (!groundAt) return 0;
-        foot.set(x, 0, z).applyMatrix4(frame);
-        return groundAt(foot.x, foot.z) - foot.y;
-      },
-      colours = [own.moss].flat(),
-      chance = mulberry32(own.seed);
-    within(into, stuff, own, builder => {
-      for (let i = 0; i < count; i++) {
-        const size = lerp(least, most, chance()),
-          angle = ((i + chance() * 0.7) / count) * TAU,
-          out = ring ? 0.94 + chance() * 0.16 : Math.sqrt((i + chance() * 0.6) / count) * 0.62,
-          [cx, cz] = [Math.sin(angle) * out * (wide / 2), Math.cos(angle) * out * (deep / 2)],
-          long = 0.75 + chance() * 0.5,
-          turn = chance() * TAU,
-          waves = [2, 3, 5, 9].map((times, n) => ({ times, by: chance() * TAU, far: ragged / (n + 1.6) })),
-          lumps = chance() * TAU,
-          tone = C(colours[i % colours.length], 0.1, chance);
-        sampleSurface(
-          builder,
-          PILLOW.sides[detail],
-          PILLOW.rows[detail],
-          (u, v) => {
-            const way = u * TAU,
-              far = (1 + waves.reduce((sum, { times, by, far: swing }) => sum + swing * Math.sin(times * way + by), 0)) * v * (size / 2),
-              [px, pz] = [Math.sin(way) * far * long, (Math.cos(way) * far) / long],
-              [x, z] = [cx + px * Math.cos(turn) + pz * Math.sin(turn), cz - px * Math.sin(turn) + pz * Math.cos(turn)],
-              lump = 1 + 0.16 * Math.sin((px / size) * 13 + lumps) * Math.cos((pz / size) * 11 + lumps * 2);
-            return [x, lies(x, z) + tall * size * lump * Math.sqrt(Math.max(0, 1 - v ** 2.4)) - PILLOW.sunk * v ** 3, z];
-          },
-          // darker and wetter towards the foot
-          (u, v) => dim(tone, (1.12 - 0.5 * v ** 2) * (0.92 + 0.16 * chance())),
-          { blend: true },
-        );
-      }
-    });
-    return { top: standAt(own, [0, tall * most, 0], wide * 0.5, deep * 0.5) };
   },
 );

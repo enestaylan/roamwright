@@ -12,7 +12,8 @@
  * @need a kind of tree, stump or mushroom of my own, or one of the engine's on open ground
  * @module
  */
-import { bole, bough, cap, root, rootPlate, silkNest, stalk } from './growth-parts.js';
+import { bole, bough, cap, root, rootPlate, stalk } from './growth-parts.js';
+import { silkNest } from './silk-nest-part.js';
 import { antNest, sward } from './ground-parts.js';
 import { leafClump, palmFrond } from './leaf-parts.js';
 import { deadFronds } from './shore-parts.js';
