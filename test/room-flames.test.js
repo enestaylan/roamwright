@@ -24,5 +24,5 @@ test("a hearth's light stands before its mouth, its flames on the logs", () => {
   hearth(room, wallRun(room, [-3, -3], [3, -3], 3, []), 3, 3, { deep: 0.6 });
   const [site] = sites;
   assert.ok(near(site.z, -2.7), 'the flames burn 0.3 m from the wall');
-  assert.ok(near(createFlameSources().sourceOf(site, 'fire', 0).z, -2.2), 'the light stands 0.2 m before the breast');
+  assert.ok(near(createFlameSources().sourceOf(site, 'fire', 0).z, -2), 'the light stands 0.4 m before the breast');
 });

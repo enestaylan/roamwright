@@ -16,7 +16,8 @@ const IRON = [0.05, 0.045, 0.04],
   OAK_MANTEL = 0x4a3626,
   LOGS = 0x3a2a1c,
   SOOT_BACK = [0.035, 0.03, 0.028],
-  LIGHT_BEFORE = 0.2, // metres before the breast
+  LIGHT_BEFORE = 0.4, // metres before the breast, and ...
+  LIGHT_LIFT = 0.35, // ... over the fire: under the lintel
   SOOT_CHEEK = [0.06, 0.05, 0.045],
   PLAIN = { stone: 0x8a7965, slab: 0x9a8973, back: 0x302822, beam: 0x573c28, embers: 0x7c3116, ash: 0x3b3531 },
   PLAIN_FLAME = [1, 0.62, 0.26];
@@ -108,7 +109,7 @@ export function createRoomHearth({ shapes: unitShapes = createUnitShapes(), addS
       size: options.fire ?? 0.32,
       hot: 1,
       soot: 0.15,
-      lift: 0.6,
+      lift: LIGHT_LIFT,
       out: [mouthX - fx, mouthZ - fz],
       light: firePower,
     });
