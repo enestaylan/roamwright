@@ -7,6 +7,8 @@
  *
  * A world whose page is put together from parts says so with a `src/manifest.yaml`, the style sheets, markup, workers and lands it is made
  * of. `build.py` makes that page into `index.html`, `app/` and `vendor/`, each land a part that is fetched when somebody goes there.
+ * The two stay two: the first takes any page as it is and needs nothing told, the second must know the lands, workers and values beforehand to
+ * lay out what each of them fetches, and weighs some 5 % more for a world of one place. docs/make-a-world.md says which is for what.
  *
  *   npx roamwright build                  into site/, or where `roamwright.yaml` says
  *   npx roamwright build --site <folder>  into that folder

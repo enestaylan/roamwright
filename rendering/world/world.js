@@ -37,6 +37,7 @@ import { createRenderContext } from '../gpu/context.js';
 import { disposeUniqueMeshRoots } from '../gpu/dispose-meshes.js';
 import { createShaderWarmup } from '../loading/shader-warmup.js';
 import { openGround } from './open-ground.js';
+import { worldContract } from './world-contract.js';
 import { createWorldFilms } from './world-films.js';
 import { rowsOf, worldData } from './world-data.js';
 import { raiseHouses } from './world-homes.js';
@@ -180,21 +181,8 @@ export async function createWorld(options = {}) {
     world.page?.show();
     world.visitor?.begin?.(!!start.fly);
   }
-  // What a ready tool finds the world by (`npx roamwright tool`): it waits for `state.mode` to be `play`, then looks at the rest.
-  host.ROAMWRIGHT = {
-    world,
-    renderer,
-    scene,
-    camera,
-    state: {
-      get mode() {
-        return hasEntered && drawn >= FIRST_FRAMES ? 'play' : 'title';
-      },
-      get quality() {
-        return world.quality?.getName?.() ?? '';
-      },
-    },
-  };
+  const page = { mode: 'play', elapsed: 0, frame: 0 };
+  host.ROAMWRIGHT = worldContract(world, { page, isShown: () => hasEntered && drawn >= FIRST_FRAMES, draw: drawPicture });
   undo.push(() => delete host.ROAMWRIGHT);
   const standing = make();
   world.title =
@@ -456,8 +444,11 @@ export async function createWorld(options = {}) {
 
   // ── The frame ──
   let isOver = false;
-  const page = { mode: 'play', elapsed: 0, frame: 0 },
-    isBehind = () => world.title?.isOpen() && drawn >= FIRST_FRAMES;
+  const isBehind = () => world.title?.isOpen() && drawn >= FIRST_FRAMES;
+  function drawPicture(seconds) {
+    if (world.picture) world.picture.draw(seconds);
+    else renderer.render(scene, camera);
+  }
   const makeLoop = () =>
     createWorldLoop({
       page,
@@ -466,8 +457,7 @@ export async function createWorld(options = {}) {
       requestFrame: run => host.requestAnimationFrame(run),
       isPaused: () => isBehind() || isOver,
       render(seconds) {
-        if (world.picture) world.picture.draw(seconds);
-        else renderer.render(scene, camera);
+        drawPicture(seconds);
         if (!drawn) canvas.dataset.drawn = ''; // a notice that the page opens can go
         if (++drawn !== FIRST_FRAMES) return;
         pictureCame();

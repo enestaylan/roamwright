@@ -1,3 +1,4 @@
+import { bundleApp } from './bundle.mjs';
 import assert from 'node:assert/strict';
 import { parse } from 'acorn';
 import test from 'node:test';
@@ -78,4 +79,10 @@ test('partitionJobEngine gives a job a file of its own of what no other job uses
     ['moss', 'work-woods'],
     ['wall', 'work-towns'],
   ]);
+});
+
+test('a page of parts whose script imports all of the engine is told so in a line', async () => {
+  const inputs = { 'src/main.js': { imports: [{ path: 'roamwright/index.js', kind: 'import-statement', original: 'roamwright' }] } },
+    esbuild = { build: async () => ({ metafile: { inputs }, outputFiles: [] }) };
+  await assert.rejects(bundleApp({ esbuild, buildOptions: { entryPoints: ['src/main.js'] } }), /src\/main\.js imports all of roamwright/);
 });

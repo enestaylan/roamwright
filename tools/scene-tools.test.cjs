@@ -116,7 +116,7 @@ test('an arrival is kept as it is judged: framed, turned away, or before no mark
 });
 
 test('the source of an older commit has what was there then, and nothing that came since', { skip: !hasGit && 'no git here' }, async t => {
-  const { sinceCommit, sourceAt, virtualSourceAt } = await import('./tree-at-commit.mjs'),
+  const { changedSince, keptSourceAt, sinceCommit, sourceAt, virtualSourceAt } = await import('./tree-at-commit.mjs'),
     tree = folderWith(t, { 'src/kept.js': 'kept', 'src/told.js': 'before', 'src/gone.js': 'gone' }),
     git = (...args) => execFileSync('git', ['-C', tree, '-c', 'user.name=Test', '-c', 'user.email=test@example.com', ...args], { encoding: 'utf8' }).trim(); // prettier-ignore
   git('init', '-q');
@@ -142,6 +142,11 @@ test('the source of an older commit has what was there then, and nothing that ca
     assert.deepEqual([...overrides].map(([file, text]) => [file, text && String(text)]), [['new.js', null], ['gone.js', 'gone'], ['told.js', 'before']]); // prettier-ignore
     return root;
   });
+  const kept = keptSourceAt(tree, then);
+  assert.deepEqual(fs.readdirSync(path.join(kept, 'src')), ['gone.js', 'kept.js', 'told.js']);
+  assert.equal(keptSourceAt(tree, then), kept, 'and is there for the next question');
+  fs.rmSync(path.join(tree, 'node_modules'), { recursive: true });
+  assert.deepEqual(changedSince(tree, then), { base: then, files: ['src/gone.js', 'src/told.js', 'src/new.js'] });
 });
 
 test('what a module reaches is followed through its importers, and jobs run no more at once than they are allowed', async () => {

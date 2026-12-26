@@ -148,6 +148,20 @@ const loading = {
     from: 'arrival-held.cjs',
     run: 'runArrivalHeld',
   },
+  'loading-gaps': {
+    about:
+      'whether a visitor who waits always sees the loading bar with its words, by the title, by an address and by the ways a world names',
+    use:
+      '[<address> ...] [--phone] [--gate] [--only=a,b] [--part=1/4] [--back] [--tries=1] [--at-once=2] [--max-gap=300] [--fps=2] ' +
+      '[--require-step] [--sample=8 --seed=<word> [--reached=a,b]] [--prefix=desk] [--stills=<dir>] [--json=<file>] [--phone-script=<file>]',
+    kind: 'look',
+    long: 1800,
+    // `arrivals`, `slowest` and `waiting`, the world's: its own ways in, those that take longest, and what its wiki says at first
+    from: 'loading-gaps.cjs',
+    run: 'runLoadingGaps',
+    take: argv => ({ argv }),
+    passed: Boolean,
+  },
   'cold-set': {
     about: "a scene's set fetched for the first time over a slow line",
     use: '<address> <fast4g | slow4g | none> <set> ...',

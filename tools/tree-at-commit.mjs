@@ -3,8 +3,10 @@
 //
 //   const before = virtualSourceAt(tree, commit, registerVirtualRoot);
 //   const onDisk = sourceAt(tree, commit, { cleanups });
+//   const kept = keptSourceAt(tree, commit);          // for one asked for again and again
+//   const { base, files } = changedSince(tree);       // what a branch changed, and from where
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, linkSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, linkSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -13,6 +15,7 @@ import { pathsOfToday } from '../scripts/moved-paths.mjs';
 const { askGit } = createRequire(import.meta.url)('./git-answers.cjs'),
   { withInput } = createRequire(import.meta.url)('./with-input.cjs'),
   NPM_KEPT = fileURLToPath(new URL('./npm-kept.sh', import.meta.url)),
+  MOVED_PATHS = fileURLToPath(new URL('../scripts/moved-paths.mjs', import.meta.url)),
   INSTALL = ['--include=dev', '--ignore-scripts', '--no-audit', '--no-fund'];
 const git = (tree, ...args) => askGit(tree, args).toString('utf8').trim(),
   linesOf = text => text.split('\n').filter(Boolean);
@@ -106,6 +109,41 @@ export function sourceAt(tree, commit, { cleanups, engine = null, engineCommit =
     execFileSync('sh', [NPM_KEPT, ...INSTALL], { cwd: at, stdio: ['ignore', 'ignore', 'pipe'] });
   }
   return path.join(at, 'src');
+}
+
+/**
+ * A commit's `src/` on disk as `sourceAt` has it, kept for the next question about the same one: only the last commit asked for stays. What it
+ * imports of the engine is the checkout's own, by the paths of today.
+ * @param {string} tree The checkout.
+ * @param {string} commit
+ * @returns {string} The folder that holds `src/`.
+ */
+export function keptSourceAt(tree, commit) {
+  const cache = path.join(tree, 'node_modules', '.cache', 'look-base'),
+    at = path.join(cache, commit);
+  if (!existsSync(path.join(at, 'package.json'))) {
+    rmSync(cache, { recursive: true, force: true });
+    mkdirSync(at, { recursive: true });
+    withInput(askGit(tree, ['archive', commit, 'src']), stdin =>
+      execFileSync('tar', ['-x', '-C', at], { stdio: [stdin, 'ignore', 'inherit'] }),
+    );
+    writeFileSync(path.join(at, 'package.json'), '{"type":"module"}');
+  }
+  execFileSync(process.execPath, [MOVED_PATHS, at], { stdio: 'ignore' });
+  return at;
+}
+
+/**
+ * What a checkout changed, whatever kind of file: those not committed yet too.
+ * @param {string} tree
+ * @param {string} [since] The commit to compare with; without it the one its branch left `main` at.
+ * @returns {{ base: string, files: string[] }} That commit, and the files.
+ */
+export function changedSince(tree, since) {
+  const base = since ? git(tree, 'rev-parse', since) : git(tree, 'merge-base', 'main', 'HEAD'),
+    changed = linesOf(git(tree, 'diff', '--name-only', base)),
+    untracked = linesOf(git(tree, 'ls-files', '-o', '--exclude-standard'));
+  return { base, files: [...new Set([...changed, ...untracked])] };
 }
 
 /**

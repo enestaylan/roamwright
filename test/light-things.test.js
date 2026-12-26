@@ -30,7 +30,8 @@ test('every light burns where its own flame joints are, and gives the room and t
       near(sites[i].y + sites[i].lift, y + (LIGHTS[name].flame.lift ?? 0.04)); // a fire's site lies on its coals, its light where any flame's is
       near(room.lamps[i].power, 0.7 * 1.35);
       assert.equal(sites[i].light, 0.7);
-      assert.ok(y > 0.5 && Math.hypot(x - 41, z + 8) < 0.6, name);
+      const low = name === 'hangingGlobe' ? 0 : 0.5; // it hangs by its cap and shines under it, the others over where they stand
+      assert.ok(y > low && Math.hypot(x - 41, z + 8) < 0.6, name);
     });
   }
 });
