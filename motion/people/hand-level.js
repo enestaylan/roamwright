@@ -1,6 +1,8 @@
 /**
  * A hand brought level however the forearm behind it lies: on its edge with the thumb uppermost, or with its back up. The wrist bends no more
  * than that takes, and no more than it is let.
+ *
+ * @level part
  * @module
  */
 import { Euler, Matrix4, Vector3 } from 'three';

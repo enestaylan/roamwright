@@ -2,6 +2,8 @@
  * How a scripted shot is framed beyond its keys: the slow sway of the one who holds the camera, the lens a key does not name, the
  * heights lens and aim keep over the ground, and room over a head seen close. The live shots (scene-shots.js) and their
  * forecast (shot-sight-moments.js) both go by these, so what is foretold is what is seen. Metres, degrees and seconds.
+ *
+ * @level world
  * @module
  */
 import { sstep } from '../../math/numbers/scalar.js';

@@ -3,6 +3,8 @@
  * hides by the table has the table's entries rewritten, one a cell where a cell's copies are shown whole and one a copy where
  * they hand over one by one. At the end of a fitting the table goes to the card once, each far batch draws the run of slots its
  * cells left visible, and each impostor batch is packed.
+ *
+ * @level part
  * @module
  */
 import { MODE_ALL_FAR, TIER_FAR } from './cell-lod-cell.js';

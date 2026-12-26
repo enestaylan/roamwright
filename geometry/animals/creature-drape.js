@@ -1,6 +1,8 @@
 /**
  * What a creature wears, laid on its skin: straps, cloths and plates whose points stand on the body's own field (creature-field.js) and so fit
  * whatever build it has, and never sink into it.
+ *
+ * @level matter
  * @module
  */
 

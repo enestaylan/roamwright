@@ -1,5 +1,7 @@
 /**
  * Finds ways round what stands in a place, on a grid of cells one can walk on: for crowds that go to a gate, a well, a door.
+ *
+ * @level matter
  * @module
  */
 

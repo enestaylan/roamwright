@@ -1,6 +1,8 @@
 /**
  * The look of columnar basalt and its broken stone near by: grain and grit, the joints across its columns and between them, wet
  * runs down its walls, rain standing on its floors, lichen, and frost at night. For the faces of `geometry/land/column-rock.js`.
+ *
+ * @level matter
  * @module
  */
 

@@ -2,6 +2,8 @@
  * The eyes of a person's near head (person-head.js): the ball with its clear dome, the lids' edges and the wet line along them,
  * the red flesh at the inner corner, and how the upper lid turns to shut. Every sheet closes on its neighbour, so no lid leaves a
  * gap at any turn.
+ *
+ * @level part
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';

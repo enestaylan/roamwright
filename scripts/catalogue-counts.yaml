@@ -1,6 +1,0 @@
-# How many modules of each folder do not say their level yet (`@level`, scripts/catalogue.mjs). A count may only fall.
-geometry: 655
-math: 49
-motion: 281
-rendering: 368
-runtime: 38

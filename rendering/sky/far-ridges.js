@@ -1,6 +1,8 @@
 /**
  * The far ridges the sky paints along an open horizon (sky.js): which ridges a space shows, how far under the eye's level the
  * horizon they stand on is seen, and the sky's ridge uniforms.
+ *
+ * @level world
  * @module
  */
 

@@ -1,4 +1,9 @@
-/** Swept, seekable movement through connected cuts. @module */
+/**
+ * Swept, seekable movement through connected cuts.
+ *
+ * @level place
+ * @module
+ */
 import { Vector3 } from 'three';
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
 import { createArmReach } from '../bodies/arm-reach.js';

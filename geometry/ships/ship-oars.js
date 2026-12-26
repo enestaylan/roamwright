@@ -7,6 +7,8 @@
  * Stroke kinematics follow Kleshnev (*Biomechanics of Rowing*) and Morrison, Coates & Rankov (*The Athenian Trireme*, Ch. 11–12).
  * Ship's frame: bow to -z, starboard +x. Blade geometry lies along +x with thin thickness in y and wide blade face in z, so
  * intrinsic `'YZX'` Euler `(feather, ry, -dip)` feathers flat at `feather = 0` and squares vertical at `feather = pi/2`.
+ *
+ * @level part
  * @module
  */
 import * as THREE from 'three';

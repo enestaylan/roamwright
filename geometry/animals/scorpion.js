@@ -2,6 +2,8 @@
  * A scorpion, about one long from its claws' wrists to its curled tail: a shield before seven plates that lie one over the next, five
  * keeled links of tail and the sting's bulb, claws on two-jointed arms, eight legs that step in fours, the last pair the longest.
  * Proportions are estimated from photographs of the thick-tailed scorpions of deserts.
+ *
+ * @level whole
  * @module
  */
 

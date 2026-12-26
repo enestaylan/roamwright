@@ -1,5 +1,7 @@
 /**
  * The ground under a walker's feet: its height kept from frame to frame, and the treads of the stair it is on.
+ *
+ * @level part
  * @module
  */
 import { clamp, lerp } from '../../math/numbers/scalar.js';

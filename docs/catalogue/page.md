@@ -610,6 +610,27 @@ stage.dispose(); // when the world is taken off the page
 
 **Gives back:** `fit`, `refit`, `fullScreenElement`, `requestFullScreen`, `toggleFullScreen`, `dispose`. **Ends:** `dispose()`.
 
+## A page that measures itself on a phone, or wherever no tool reaches
+
+`runSelfProbe` of `rendering/measure/perf-probe.js`. Lets a page measure itself, when its address asks for it, on a device no tool can be attached to; what it finds is logged.
+
+```js
+import { runSelfProbe } from 'roamwright/rendering/measure/perf-probe.js';
+
+let shown = 0; // counted by the page's own loop
+const loop = setInterval(() => shown++, 16);
+await runSelfProbe({
+  query: new URLSearchParams('probe=count'), // the page's address
+  state: { mode: 'play', quality: 'high' },
+  getFrame: () => shown,
+  post: { on: true },
+  noteLog: (kind, text) => console.log(text), // "probe at high, through the passes: 60 60 60 frames shown"
+  ...{ holdQuality() {}, holdPace() {} }, // keep the preset and the pace while it counts
+  ...{ settleMs: 0, loopMs: 40 }, // 12 seconds, and 3, unless said
+});
+clearInterval(loop);
+```
+
 ## A page that says it is loading, and helps itself when a script does not come
 
 `bootScripts` of `runtime/loading/page-boot.js`. The first script of a page, written into it and run before the world's own has arrived: it shows the loading bar at once for an address inside the world or a crossing from another part of it, and a moment later on the title where the world's script is still on its way. If that script, or a part of it, does not come (a build was replaced while the page loaded, the browser held an old one that asks for parts no longer there, or there is no network), the page is loaded afresh once, past the browser's own copies; if that fails too it says so instead of waiting forever. It also starts one of the world's workers, so that its code is there when the world asks for it.
@@ -884,6 +905,43 @@ const well = { id: 'well', ground: () => 0, origin: { x: 0, z: 0 }, group: {} },
 console.log(marks.length); // 1: where its marker stands, on the ground of that space
 ```
 
+## A visitor who walks and flies, on a desk and on a phone
+
+`createWalkAndFly` of `motion/visitor/walk-and-fly.js`. Going about a world in the first person, ready made: the player (`motion/visitor/player.js`) and the bindings (`runtime/visitor/world-controls.js`) joined, on foot or on the wing. W A S D or the arrows go, the mouse looks, Shift goes faster, F or Space twice changes between flying and walking, Space jumps or rises, Q sinks, Esc or a double click frees the mouse; on a touch screen a stick comes up under the left thumb; one button takes off and rises, another sinks and, at the ground, lands. `createKeyGuide` tells these keys on the page.
+
+```js
+import { createSpaces } from 'roamwright/motion/solids/spaces.js';
+import { createWalkAndFly } from 'roamwright/motion/visitor/walk-and-fly.js';
+import { createKeyGuide } from 'roamwright/runtime/pages/key-guide.js';
+
+const spaces = createSpaces({ id: 'town', flyable: true, ground: (x, z) => 0, bound: 400 });
+const visitor = createWalkAndFly({ camera, canvas, spaces });
+createKeyGuide();
+visitor.begin();
+visitor.update(1 / 60); // once a frame, the seconds since the last
+```
+
+**Gives back:** `update` moves the visitor and the camera, once a frame; `begin` sets off from where the camera is, on the wing unless told `false`; `arrive` sets them down in flight before a place, facing it, over what stands in between; `where` is the visitor, or the camera while nobody goes about. **Ends:** `dispose()`. **Shown by:** [modern-town.js](../../examples/modern-town.js).
+
+## A whole world from its data, in one call
+
+`createWorld` of `rendering/world/world.js`. A whole world in one call: from the data of a place its land, houses, trees and people, a sky with day, night and weather, the picture, someone to walk and fly there, sound, films, the page round it, and what keeps it fast (work on workers, a quality that fits the device, programs made ready before they are seen, frames that rest while nobody looks).
+
+```js
+import { createWorld } from 'roamwright/rendering/world/world.js';
+
+const world = await createWorld({
+  name: 'The valley',
+  seed: 7,
+  roads: [{ name: 'The street', line: [[-50, 0], [50, 0]] }],
+  houses: 10,
+  people: 20,
+});
+world.sky.setHour(21);
+```
+
+**Gives back:** Once the world stands, whether the visitor is in or not: `renderer`, `scene`, `camera`, `worldGroup`, `canvas`, `kinds` as it was given, `spaces`, `homes`, each part by its name (null where there is none), `page`, `ground(x, z)`, `loop` and `dispose()`. **Ends:** `dispose()`. **Shown by:** [small-place/world.js](../../examples/small-place/world.js).
+
 ## A wiki of a world, whose articles know their places
 
 `createWorldWiki` of `runtime/wiki/world-wiki.js`. A world's wiki, joined to the world: its articles know where they are by the names of the world's places and people, lead there and are found by the world's search, and the wiki itself is fetched only when somebody opens it. What it shows and how is `createWiki`'s (`runtime/wiki/wiki.js`).
@@ -1038,6 +1096,32 @@ import { attachPerfBoxWorker } from 'roamwright/rendering/measure/perf-box-worke
 
 attachPerfBoxWorker({ port: self }); // the whole of the worker's module
 ```
+
+## Films: the camera flies its own way while lines are read
+
+`createWorldFilms` of `rendering/world/world-films.js`. Short films in a world: the camera flies a way of its own round a place while a few lines are read, between two dark curtains, and the visitor is then where they were. A film is data: rows for the camera and rows for the lines, and in one with people who act, who they are (`cast`), what they do (`steps`) and what they handle (`things`), all as `createFilmStage` (`rendering/films/film-stage.js`) takes it.
+
+```js
+import { createWorldFilms } from 'roamwright/rendering/world/world-films.js';
+
+const films = createWorldFilms({
+  camera,
+  groundAt,
+  films: [
+    {
+      name: 'Morning in the street',
+      x: 0,
+      z: 0,
+      camera: [[0, -60, 14, 20, 0, 3, 0], [9, 40, 6, 12, 0, 3, 0]],
+      lines: [[1, 8, 'The street wakes before the hills do.']],
+    },
+  ],
+});
+films.play('Morning in the street');
+films.update(1 / 60); // each frame, after the visitor's
+```
+
+**Gives back:** `ready` is kept once the stage of those with a cast stands; `play` resolves when the film is over; `update` moves the camera and answers whether a film has it. **Ends:** `dispose()`.
 
 ## Going from one land to another, each a page of its own
 

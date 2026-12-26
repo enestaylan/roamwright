@@ -1,6 +1,8 @@
 /**
  * How far the many go with each stride: the near figures' own rule (figure-stride.js), so that a street, a marching company and
  * the cast keep the same step at the same pace.
+ *
+ * @level matter
  * @module
  */
 import { sstep } from '../../math/numbers/scalar.js';

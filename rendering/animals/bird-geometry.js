@@ -1,5 +1,7 @@
 /**
  * Turns a bird's plain arrays, which a worker can make, into the geometry the graphics card draws.
+ *
+ * @level matter
  * @module
  */
 

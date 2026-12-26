@@ -3,6 +3,7 @@
  * which linked programs, the keys a warm draw is known by, and what `drawNow` needs to draw hidden objects and their
  * shadows (showing a hidden path for one draw, one-pixel targets in each shadow map's formats, the shadow pass's material).
  *
+ * @level part
  * @module
  */
 import { vertexLayoutKey as vertexLayout } from '../gpu/pixel-draw.js';

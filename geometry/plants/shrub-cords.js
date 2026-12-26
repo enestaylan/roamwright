@@ -1,6 +1,8 @@
 /**
  * The crown of a shrub whose shoots are clothed in leaves or spines too small to be told apart, as heather's and gorse's are
  * (`cords` in `geometry/plants/shrub-kinds.js`). For `geometry/plants/plant-shrub.js`. Worker-safe.
+ *
+ * @level part
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';

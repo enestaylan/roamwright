@@ -1,6 +1,8 @@
 /**
  * A sheet of cloth or hide laid on someone who is dressed (a collar, a lapel, the upper of a shoe): rows of points where it lies on
  * them standing at ease, joined into one surface, each point following the bones of what is under it.
+ *
+ * @level matter
  * @module
  */
 import { meshNormals } from './cloth-cut.js';

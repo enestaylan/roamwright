@@ -1,6 +1,8 @@
 /**
  * What insects on the wing are made of: a row to each kind, and the wings and legs they share. The bodies are one long, head to +z, feet
  * on y = 0. Proportions are estimated from photographs.
+ *
+ * @level part
  * @module
  */
 

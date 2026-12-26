@@ -1,6 +1,8 @@
 /**
  * A vessel's canvas when it is not set: gathered in folds along its yard and tied there with gaskets, or what is left of a sail that has
  * been torn and has rotted where it hung. Used by the rig (ship-rig.js, ship-lateen.js). Bow to -z.
+ *
+ * @level part
  * @module
  */
 import { dim } from '../../math/numbers/color.js';

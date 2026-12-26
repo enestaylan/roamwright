@@ -31,6 +31,7 @@ export { GROUND_CRACK_DEFAULTS, createGroundCrackMaterial, createGroundCracks, g
 export { createOpenGroundMaterial } from './open-ground.js';
 export { createStreetSurfaces } from './street-surfaces.js';
 export { BED_THICKNESS, ROCK_RAGGED, ROCK_TONES, bareRockGLSL, rockFootEarthGLSL } from './bare-rock.js';
+export { farRockGLSL, groundBumpGLSL, rockLeanGLSL, terrainBedsGLSL, terrainReliefGLSL, terrainRockGLSL } from './terrain-rock.js';
 export { FAR_GRAIN_GLSL, GRAIN_MEAN, GRAIN_REACHES, NEAR_GRAIN_GLSL, groundGrainGLSL } from './ground-grain.js';
 export { GROUND_WETNESS, SOIL_SHINE, createGroundLight, groundWeatherGLSL } from './ground-light.js';
 export {

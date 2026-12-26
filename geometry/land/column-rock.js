@@ -3,6 +3,8 @@
  * different heights. Whatever outline it is given, it comes out as one closed solid: a column's side is laid only where no other
  * column stands against it, and faces that meet share their corners. Several bodies that run into one another, each with its
  * columns leaning its own way, make a mountain. Pure arithmetic, worker-safe.
+ *
+ * @level part
  * @module
  */
 

@@ -1,6 +1,8 @@
 /**
  * Sine and cosine by a short series, for work done for thousands of things a frame: within 0.000005 of `Math.sin` and `Math.cos`, at a
  * fraction of their time. Angles are in whole turns (1 is once round), which is what a wave's phase mostly is already.
+ *
+ * @level matter
  * @module
  */
 

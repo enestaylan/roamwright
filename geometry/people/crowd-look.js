@@ -1,13 +1,15 @@
 /**
  * Builds a crowd look as pure typed arrays (worker-safe): its far body for skeleton assembly
  * and its three welded instanced figures (near, medium, and light) with their gear attached.
+ *
+ * @level whole
  * @module
  */
 
 import { CROWD_GEAR, crowdGearParts } from './crowd-dress.js';
 import { looksOf, mergeChoices } from './crowd-either.js';
 import { crowdArrays, hairSwings } from './crowd-weld.js';
-import { toolOf } from '../props/tool-kinds.js';
+import { toolOf } from '../props/build-tool.js';
 
 const NEAR = 3; // the detail of a body near by (figure-body.js): a crowd's people are many, and none of them is a hero
 /** The levels of detail a crowd's look is built in, the nearest first. */

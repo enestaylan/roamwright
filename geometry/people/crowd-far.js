@@ -1,6 +1,8 @@
 /**
  * Simplified distant and remote crowd figure impostors shared across all crowd kinds
  * when baking faraway walk clips (`bakeCrowdWalks`).
+ *
+ * @level whole
  * @module
  */
 

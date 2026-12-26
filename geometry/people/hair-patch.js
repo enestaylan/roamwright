@@ -1,5 +1,7 @@
 /**
  * Packs hair into the arrays a figure is drawn from, each point with where across the strands it lies.
+ *
+ * @level matter
  * @module
  */
 

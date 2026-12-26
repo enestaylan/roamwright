@@ -2,6 +2,8 @@
  * Where the joints, the eye, the poll and the dock of a horse's build are, as a riding horse's are measured: as long from the point of the
  * shoulder to the buttock as it is high, the chest nearly half its height deep, the elbow at the breastbone's level, the hock's point
  * under the buttock and above the knee, the head two fifths of its height long. In withers heights, hooves at y = 0, nose to +z.
+ *
+ * @level part
  * @module
  */
 

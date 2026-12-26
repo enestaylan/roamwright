@@ -2,6 +2,8 @@
  * The ways out of a room or any other place entered from outside. A visitor leaves when they ask to, never by walking: one who
  * asks at a doorway goes out by that door, to where it leads, and one who asks anywhere else goes back the way they came. Pure:
  * no meshes and no page; it is told who the visitor is and says by which door they go.
+ *
+ * @level place
  * @module
  */
 

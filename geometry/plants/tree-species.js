@@ -2,6 +2,8 @@
  * The kit's tree species as numbers: how each kind's bole, crown, shoots, wood and leaves grow (tree-grow.js). A caller may pass its
  * own. Metres throughout. Where a number was measured its source stands beside it; the others are estimates from photographs of
  * standing trees. Worker-safe.
+ *
+ * @level whole
  * @module
  */
 

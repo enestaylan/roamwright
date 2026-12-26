@@ -3,6 +3,15 @@
  * down by a HideBuilder with both ways of moving them (`limb` for a crowd's shader, `bone` for a skeleton of its own).
  *
  * A row's body is one long with its feet on y = 0, its head to +z. A leg at rest is { hip, knee, ankle, toe, phase, side, pair }.
+ *
+ * ```js
+ * const body = new HideBuilder();
+ * chain(body, [[0.04, 0.2, 0.3], [0.1, 0.3, 0.45], [0.12, 0.26, 0.6]], [0.008, 0.005, 0.002], { color: [0.05, 0.03, 0.02] }); // a feeler
+ * beadEyes(body, [[0.05, 0.2, 0.32, 0.015]]); // on both sides
+ * ```
+ *
+ * @level part
+ * @need the legs, feelers, eyes and hairs of an animal in a shell
  * @module
  */
 

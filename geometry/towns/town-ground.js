@@ -2,6 +2,8 @@
  * Town ground-surface and lamplight atlas rasteriser: converts a laid-out town plan and its lantern coordinates into a
  * 1-metre-per-texel RGBA map (R = softened paving, G = beaten earth, B = quadratic lantern light pools, A = walled
  * town interior) plus a packed bitmask of paved cells for fast footstep/surface queries. Worker-safe.
+ *
+ * @level place
  * @module
  */
 

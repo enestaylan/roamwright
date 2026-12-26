@@ -1,6 +1,8 @@
 /**
  * How a bird that is a figure of its own bears itself (rendering/animals/bird-figure.js): it stands and looks about in quick turns of its head, pecks or preens now and then, walks when it is
  * moved slowly and bounds when it is moved fast, springs up and comes down when its pose is changed to flight and back, beats and glides as it flies, and opens its bill as it speaks.
+ *
+ * @level part
  * @module
  */
 

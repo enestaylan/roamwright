@@ -1,5 +1,7 @@
 /**
  * Takes away what people hold, wear or sit at when a scene or a place ends.
+ *
+ * @level world
  * @module
  */
 

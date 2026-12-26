@@ -1,6 +1,8 @@
 /**
  * Camp and road-march rendering helpers: instanced fallen draught beasts rolled onto their sides
  * along a route or halt using {@link geometry/builder/instances!placeInstances | placeInstances}.
+ *
+ * @level place
  * @module
  */
 

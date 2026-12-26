@@ -3,6 +3,8 @@
  * Emits flat-shaded masonry blocks, pitched or terraced roofs, occasional skyline towers, and an
  * optional perimeter curtain wall with bastion towers and avenue gates into transferable typed
  * arrays (`cityRingArrays`) or a Three.js `BufferGeometry` (`cityRingGeometry`).
+ *
+ * @level place
  * @module
  */
 import * as THREE from 'three';

@@ -1,6 +1,8 @@
 /**
  * The small houses on the flat roofs of a town of today: the head of the stairs, by whose door one steps out, and the house of the
  * lift's engine with its louvres, ladder and railing. Each is built round the origin of a frame on the roof. Worker-safe.
+ *
+ * @level part
  * @module
  */
 

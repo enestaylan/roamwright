@@ -1,7 +1,9 @@
 /** What stands about or is carried: what `roamwright` gives of them. @module */
 
 export { horseBit, looseSaddle } from './hand-props.js';
-export { TOOLS, bladeKind, buildSheath, buildTool, lyingFlat, toolOf } from './tool-kinds.js';
+export { TOOLS } from './tool-kinds.js';
+export { bladeKind } from './blade-kind.js';
+export { buildSheath, buildTool, lyingFlat, toolOf } from './build-tool.js';
 export { STONE_BIT, hookedKind, stoneAxeKind, sweptKind, warHammerKind, woundGrip } from './weapon-kinds.js';
 export {
   WATERSKIN_SIZE,

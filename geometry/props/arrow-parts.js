@@ -4,7 +4,7 @@
  * ```js
  * import { GeometryBuilder } from 'roamwright';
  * import { fletching } from 'roamwright/geometry/props/arrow-parts.js';
- * import { buildTool } from 'roamwright/geometry/props/tool-kinds.js';
+ * import { buildTool } from 'roamwright/geometry/props/build-tool.js';
  *
  * const into = new GeometryBuilder();
  * buildTool(into, 'arrow', { fletching: { color: 0x8f3a2a } }); // held at its middle, its point ahead

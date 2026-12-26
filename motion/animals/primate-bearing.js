@@ -1,6 +1,8 @@
 /**
  * What an ape's hands and feet do off the ground (motion/animals/beast-bearing.js holds the rest of its body): it sits with its arms on its knees or its knuckles
  * before it, scratches its side, eats what it has picked up; and at a scene's word it beckons, holds a thing up in its fist, or lies on its belly.
+ *
+ * @level part
  * @module
  */
 import { TAU } from '../../math/numbers/scalar.js';

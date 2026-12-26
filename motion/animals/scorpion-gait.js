@@ -1,5 +1,7 @@
 /**
  * The walk of a scorpion: eight legs that take turns, the pincers and the tail held.
+ *
+ * @level part
  * @module
  */
 

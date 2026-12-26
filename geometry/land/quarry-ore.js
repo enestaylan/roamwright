@@ -1,4 +1,9 @@
-/** Angular quarry fragments and ground-seated tips of ore or spoil. @module */
+/**
+ * Angular quarry fragments and ground-seated tips of ore or spoil.
+ *
+ * @level part
+ * @module
+ */
 import * as THREE from 'three';
 import { TAU } from '../../math/numbers/scalar.js';
 import { dim } from '../../math/numbers/color.js';

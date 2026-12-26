@@ -4,6 +4,8 @@
  * which is the person's own, and drawn for each time anew, so no two do it together and nothing comes round.
  *
  * Someone a scene has placed does only what stays close to the body and is out of nobody's way, and only with empty hands.
+ *
+ * @level part
  * @module
  */
 import { clamp } from '../../math/numbers/scalar.js';

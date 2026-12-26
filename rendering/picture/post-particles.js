@@ -1,5 +1,7 @@
 /**
  * Particles drawn over the picture the scene pass made, and what they read to fade where they meet the scene.
+ *
+ * @level part
  * @module
  */
 import * as THREE from 'three';

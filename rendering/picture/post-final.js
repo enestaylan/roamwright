@@ -3,6 +3,8 @@
  * light shafts, bloom and depth of field, exposed for the eye's adaptation. It writes the screen, or, where the world is drawn
  * smaller, a target of its size that the upscale brings to the screen's (`post-upscale.js`). With temporal anti-aliasing
  * (`taa.js`) it keeps a running picture instead, and the present pass grades that onto the screen.
+ *
+ * @level part
  * @module
  */
 import * as THREE from 'three';

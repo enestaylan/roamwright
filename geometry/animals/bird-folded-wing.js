@@ -1,6 +1,8 @@
 /**
  * A bird's wing as it lies shut on the flank: a shield that follows the round of the body, the coverts over the quills, the arm's feathers over the hand's, and the long primaries
  * drawn together to the tip over the tail.
+ *
+ * @level part
  * @module
  */
 

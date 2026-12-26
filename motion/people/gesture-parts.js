@@ -1,5 +1,7 @@
 /**
  * The parts of a person's figure that a gesture (figure-gestures.js) and an act (figure-acts.js) move, as places in an array.
+ *
+ * @level part
  * @module
  */
 

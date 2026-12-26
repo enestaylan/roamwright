@@ -1,6 +1,8 @@
 /**
  * A body in rings, as an insect's hind body, a centipede or a prawn has: a row of plates along a path, each a shell of its own whose hinder rim stands over
  * the root of the next, so that light and shadow fall between them and the body can bend.
+ *
+ * @level part
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';

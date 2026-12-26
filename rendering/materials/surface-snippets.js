@@ -3,6 +3,8 @@
  * sloped and tiled roofs, foliage crowns, bedded rock, moss/lichen, and weathered walls.
  * All snippets expect the projected surface varyings (`vL`, `vLN`, `vHalf`, `vSeed`, `vCW`)
  * and `uTex` / `gH` provided by `createSurfaceMaterialFactory`.
+ *
+ * @level part
  * @module
  */
 

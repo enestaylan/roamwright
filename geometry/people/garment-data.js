@@ -2,6 +2,8 @@
  * Hung garments (garment-sew.js) and the body's meshes they are cut from (body-net.js) as text, so that a world can have them made
  * when it is built and nobody waits while cloth falls: a garment is where each of its points came to rest beside where it was cut,
  * told apart from the points about it, which moved much as it did.
+ *
+ * @level part
  * @module
  */
 import { neighboursOf } from './cloth-drape.js';

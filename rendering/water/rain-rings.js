@@ -1,6 +1,8 @@
 /**
  * The rings that raindrops make on open water, as text for the water's shader: more of them the harder it rains, and none beyond
  * forty metres, where nobody could see them.
+ *
+ * @level matter
  * @module
  */
 

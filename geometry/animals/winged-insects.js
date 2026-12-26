@@ -1,5 +1,7 @@
 /**
  * Insects with clear, veined wings, their wings spread: a fly, a wasp and a dragonfly; and every flier's body by its kind.
+ *
+ * @level part
  * @module
  */
 

@@ -3,6 +3,8 @@
  * ground never shows daylight beneath them), optional flanking cheek walls and collider callbacks, and returns the flight
  * metrics needed to bind a walkable ramp deck. Works in standard builder `(x, z)` coordinates (for a town's `(u, v)`
  * frame pass `[u, -v]`). Worker-safe.
+ *
+ * @level part
  * @module
  */
 

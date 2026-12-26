@@ -2,6 +2,8 @@
  * What a crowd's shaders do for its near heads (crowd-heads.js): a body whose own plain head is stood in for draws that head in under
  * the near one, and a near head comes in grain by grain. Which body it is and how far that has gone lie in the spare fourth numbers
  * of the colours that end its row of the pose texture (crowd-skinning.js).
+ *
+ * @level place
  * @module
  */
 

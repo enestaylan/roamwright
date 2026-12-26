@@ -1,6 +1,8 @@
 /**
  * How the people of a crowd look, as rows a world adds its own to: their clothes, what they wear and carry over them, and the skins
  * and hair they are dyed with. Which kind of crowd wears which look is in motion/crowds/crowd-kinds.js.
+ *
+ * @level whole
  * @module
  */
 

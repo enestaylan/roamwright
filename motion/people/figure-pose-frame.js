@@ -4,13 +4,15 @@
  * figure units (a figure of full size stands 1.8 m) unless named otherwise. createFigurePose (figure-pose.js) builds it from
  * those modules; what a figure does of itself in its pose before any gesture (a beast's walk, a caster's working hands,
  * the small sway of someone standing) is here, and a world's creatures do their own.
+ *
+ * @level whole
  * @module
  */
 import { levelCups } from './cup-in-hand.js';
 import { movingCrawl } from './figure-crawl.js';
 import { pickCut, swingBody } from '../fights/melee-cuts.js';
 import { fightFx } from '../fights/melee-state.js';
-import { isFlier } from '../walking/figure-locomotion.js';
+import { isFlier } from '../walking/walk-sums.js';
 import { poseFolds } from './figure-folds.js';
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
 import {

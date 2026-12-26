@@ -1,6 +1,8 @@
 /**
  * The layout of mountain relief: the landforms a world lays out, each made into limbs (straight stretches of crest with their
  * spurs and what is worked out from them, `mountain-ranges-crest.js`), and the box that holds all each upland raises.
+ *
+ * @level part
  * @module
  */
 import { clamp, lerp, sstep } from '../numbers/scalar.js';

@@ -4,6 +4,8 @@
  * slung across the back while it is not in the hand. Built in the frame of the bow hand's grip (the left): z runs up the
  * stave, y back toward the archer. Plain arithmetic, for the pool's workers; the skeleton and the pose read its measures.
  * Lengths are figure units (a figure of full size stands 1.8 m).
+ *
+ * @level part
  * @module
  */
 import * as THREE from 'three';

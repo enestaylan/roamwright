@@ -1,6 +1,8 @@
 /**
  * The least of a small animal, for one of thousands or one far off: from its light skin, a body of four sides through the same outline
  * and colours, its wings as they are, and each leg two slivers that still step (some sixty triangles in all).
+ *
+ * @level part
  * @module
  */
 

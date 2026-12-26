@@ -2,6 +2,8 @@
  * Procedural paved-ground shader material: stone-by-stone ringed flagstone plazas, coursed flagstone
  * streets with central foot-wear bands, and cobblestone fills with optional beaten-earth patches and
  * after-rain standing puddles. Sub-pixel stones, joints and crowns anti-alias smoothly via `fwidth`.
+ *
+ * @level matter
  * @module
  */
 

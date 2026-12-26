@@ -2,6 +2,7 @@
  * Render a heightfield in chunks and change each chunk’s mesh resolution as the camera moves.
  *
  * ```js
+ * const land = createLandSheet({ x0: -640, z0: -640, spacing: 10, stride: 129, cells: 32, channels: LAND_CHANNELS }); // baked before
  * const update = terrainChunks(scene, land, material, { camera, createBatch: with_ => new THREE.BatchedMesh(64, 1e6, 2e6, with_) });
  * // each frame
  * update();

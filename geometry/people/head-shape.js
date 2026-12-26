@@ -1,5 +1,14 @@
 /**
  * The face of a figure drawn from its features: brow, eyes, nose, lips, jaw, ears' roots, and the marks of age and scars.
+ *
+ * ```js
+ * const face = headFn({ ...HEAD_PRESETS.woman, nose: 1.2 }),
+ *   at = new THREE.Vector3();
+ * face(new THREE.Vector3(0, 0, 1), at, {}); // where the face lies straight ahead, metres from the head's middle
+ * ```
+ *
+ * @level part
+ * @need a face sculpted from its features
  * @module
  */
 
@@ -7,32 +16,18 @@ import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
 import { NOSE_HOLE, ONE_EYE } from './head-features.js';
 import { BACK, FRONT, MIDDLE, NOSE_OUT, NOSE_WIDE, SQUARE, WIDTH, sampled } from './head-profile.js';
 import { HALF, CROWN, JAW, SEAM, LID_TOP, LID_LOW, LID_ABOVE, LID_BELOW, FURROWS } from './head-lines.js';
-import { FAR, bump, smoothMax } from './head-bumps.js';
+import { FAR, bump, fromLine, smoothMax } from './head-bumps.js';
+import { createFaceScars } from './head-scars.js';
 
 const MILLIMETRE = 0.001,
-  UNDER_STEPS = 3, // times a point is drawn in toward the skull to find what lies under it: its surface is no sphere
-  SCAR_WIDE = 1.7, // millimetres across an old scar's seam, unless the look says
   SCAR_SHADE = 0.14, // how much a millimetre of a scar's seam darkens the skin in it (a crease holds shadow)
-  WOUND_DEEP = 4.5, // millimetres a fresh wound's torn flesh lies below the skin round it,
-  WOUND_SWELL = 2.2, // and how far the bruised skin at its edges swells;
-  HEALED_DEEP = 2.4, // once healed (faceFeatures.healed), how far the scar lies sunk where the flesh was torn, and how high its edges and
-  HEALED_RIDGE = 0.9; //   the cords of scar tissue across it stand
+  UNDER_STEPS = 3; // times a point is drawn in toward the skull to find what lies under it: its surface is no sphere
 
 function blob(x, y, ax, ay, wx, wy) {
   const dx = (x - ax) / wx,
     dy = (y - ay) / wy,
     distanceSquared = dx * dx + dy * dy;
   return distanceSquared > FAR * FAR ? 0 : Math.exp(-distanceSquared);
-}
-
-// How far a point lies from the line a-b, to which side of it (positive to the outside of the face), and how far along.
-function fromLine(x, y, ax, ay, bx, by, out) {
-  const dx = bx - ax,
-    dy = by - ay,
-    len = Math.hypot(dx, dy),
-    along = ((x - ax) * dx + (y - ay) * dy) / (len * len);
-  out[0] = ((x - ax) * -dy + (y - ay) * dx) / len;
-  out[1] = along;
 }
 
 const _slice = { x: 0, z: 0 },
@@ -138,40 +133,7 @@ function headFn(features = {}, fine = false) {
         ? low + ((row - LID_LOW) * (up - low)) / (LID_TOP - LID_LOW)
         : low - ((LID_LOW - row) * (low - LID_BELOW)) / (LID_LOW - LID_BELOW);
 
-  // An old scar at a point of the face (millimetres; x to the person's left), as how far the skin is sunk there and how pale it
-  // is: faceFeatures.scar is the seam's two ends, its width (millimetres) and how far its middle bows down from the straight, like a smile.
-  // A wider one is deeper and paler.
-  const _scar = [0, 0],
-    scarAt = (x, y) => {
-      const [ax0, ay0, bx, by, wide = SCAR_WIDE, bow = 0] = faceFeatures.scar,
-        k = Math.sqrt(wide / SCAR_WIDE);
-      fromLine(x, y, ax0, ay0, bx, by, _line);
-      const t = _line[1],
-        d = _line[0] + bow * 4 * t * (1 - t), // the seam's own line, bowed
-        ends = sstep(-0.04, 0.05, t) * sstep(1.04, 0.95, t);
-      _scar[0] = k * ends * (0.75 * bump(d, 0, 0.45 * wide) - 0.22 * bump(Math.abs(d), 0.95 * wide, 0.4 * wide));
-      _scar[1] = k * ends * bump(d, 0, wide);
-      return _scar;
-    };
-  // A fresh wound (faceFeatures.wound: as a scar, its two ends, width and bow): a broad band of torn flesh, sunk and ragged, the skin
-  // swollen along its edges; as how deep it lies at a point and how much of it there is (0 to 1). Healed, the band has closed
-  // into a scar: shallower, the swelling gone, its edges and cords of scar tissue across it standing proud.
-  const _wound = [0, 0],
-    woundAt = (x, y) => {
-      const [ax0, ay0, bx, by, wide, bow = 0] = faceFeatures.wound;
-      fromLine(x, y, ax0, ay0, bx, by, _line);
-      const t = _line[1],
-        ragged = 0.22 * wide * (Math.sin(t * 23 + x * 0.31) * 0.6 + Math.sin(t * 41 - y * 0.27) * 0.4),
-        d = Math.abs(_line[0] + bow * 4 * t * (1 - t)) - ragged,
-        ends = sstep(-0.06, 0.08, t) * sstep(1.06, 0.92, t),
-        torn = ends * sstep(wide, wide * 0.7, d);
-      _wound[0] = faceFeatures.healed
-        ? torn * HEALED_DEEP * (0.75 + 0.25 * Math.sin(x * 0.9) * Math.sin(y * 1.1)) -
-          HEALED_RIDGE * (ends * bump(d, wide * 0.85, wide * 0.18) + torn * Math.max(0, Math.sin(t * 29 + x * 0.2)) ** 3)
-        : torn * WOUND_DEEP * (0.8 + 0.2 * Math.sin(x * 0.9) * Math.sin(y * 1.1)) - ends * WOUND_SWELL * bump(d, wide * 1.15, wide * 0.4);
-      _wound[1] = torn;
-      return _wound;
-    };
+  const { scarAt, woundAt } = createFaceScars(faceFeatures);
   // an eye the wound crosses is burst and swollen shut
   const woundShut = faceFeatures.wound ? [woundAt(-eyeX, eyeY)[1], woundAt(eyeX, eyeY)[1]] : null;
   // a wound across the middle of the nose takes all of it below the bone, tip and wings, not only the band it crosses
@@ -181,7 +143,8 @@ function headFn(features = {}, fine = false) {
     browHeight = 18 - 2 * faceFeatures.brow - age,
     browLine = ax => browHeight + 4.5 * Math.sin(Math.PI * clamp((ax - 6) / 61, 0, 1)) - 3 * sstep(38, 56, ax),
     foldDeep = (0.55 + 1.5 * age + fat) * (faceFeatures.fold ?? 1),
-    alaX = 11.8 * noseWide;
+    alaX = 11.8 * noseWide,
+    foldLine = [19.5 * noseWide, -40, mouthX + 6.5, -73]; // from the wing of the nose to the corner of the mouth
   // the soft forms of the face without the nose, lids and lips: brow ridge, sockets, cheekbones, the muzzle of the mouth, chin
   const soft = (ax, y) => {
     const line = browLine(ax),
@@ -336,7 +299,7 @@ function headFn(features = {}, fine = false) {
         warm += 0.5 * tip * bump(ax, 0, 13);
       }
       // the crease from the wing of the nose past the corner of the mouth, with the cheek standing proud of it
-      fromLine(ax, y, 19.5 * noseWide, -40, mouthX + 6.5, -73, _line);
+      fromLine(ax, y, foldLine, _line);
       const along = sstep(-0.12, 0.1, _line[1]) * sstep(1.25, 0.9, _line[1]);
       out += foldDeep * along * (0.7 * bump(_line[0], 6, 6) - bump(_line[0], 0, 2.3));
       shade -= 0.17 * Math.min(1, foldDeep) * along * bump(_line[0], 0, 2);

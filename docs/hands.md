@@ -33,7 +33,7 @@ import { GeometryBuilder } from 'roamwright';
 import { assemble } from 'roamwright/geometry/builder/assemble.js';
 import { arm } from 'roamwright/geometry/people/arm-part.js';
 import { hand } from 'roamwright/geometry/people/hand-part.js';
-import { buildTool } from 'roamwright/geometry/props/tool-kinds.js';
+import { buildTool } from 'roamwright/geometry/props/build-tool.js';
 
 const ARM = { arm: { part: arm, bend: 1.2 }, hand: { part: hand, on: 'arm.wrist', grip: 0.0145 } };
 const into = new GeometryBuilder();

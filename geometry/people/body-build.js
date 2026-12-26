@@ -2,6 +2,8 @@
  * One person's build given to the body's forms (body-form.js): their breadth, their belly, how wasted they are, moved over any
  * mesh of a form (`shaped`); what moves each point (`shares`); and the poses between which such a mesh goes: held out as it was
  * sculpted, standing at ease, where cloth is draped, and hanging straight, where the skeleton binds it (`stood`, `hung`).
+ *
+ * @level part
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';

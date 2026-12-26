@@ -1,5 +1,7 @@
 /**
  * A potter's kiln: a round clay shell with its fire hole and an open top.
+ *
+ * @level whole
  * @module
  */
 

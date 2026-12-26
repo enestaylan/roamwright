@@ -3,6 +3,8 @@
  * world, whatever the body does over it; it is lifted in its turn by the gait, or when it is left behind, and set down where the body will next
  * need it. So a beast sets off, stops, turns and moves on over its grass by steps. Every foot is told as a place in its kind's cast stride,
  * how much of that stride's pose its leg takes, and what is left between that pose's foot and the real one. Allocates nothing; worker-safe.
+ *
+ * @level part
  * @module
  */
 

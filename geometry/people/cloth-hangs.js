@@ -3,6 +3,8 @@
  * it: in under a belly, into the small of the back, between the breasts. Cloth does none of that. It is drawn taut from what holds it
  * out and falls from there. Here the trunk of a garment is measured by angle and height, a taut form is drawn over that, and each of
  * its points goes out by as much as the two differ there: the folds it has stay as they are.
+ *
+ * @level part
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';

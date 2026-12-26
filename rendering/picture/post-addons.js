@@ -3,8 +3,10 @@
  * not come is drawn without its glow, and not left standing.
  *
  * ```js
+ * import { EffectComposer, loadPostAddons, postAvailable } from 'roamwright/rendering/picture/post-addons.js';
+ *
  * await loadPostAddons(() => import('three/addons/postprocessing/EffectComposer.js'));
- * if (postAvailable) composer = new EffectComposer(renderer); // live names: read them once the promise is kept
+ * const composer = postAvailable ? new EffectComposer(renderer) : null; // live names: read them once the promise is kept
  * ```
  *
  * @level world

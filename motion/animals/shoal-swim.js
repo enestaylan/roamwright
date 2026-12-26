@@ -2,6 +2,8 @@
  * How a shoal goes: as one. Every fish goes the way the shoal goes, each in a place of its own in it that does not swing about as the shoal
  * turns: they turn where they are, the turn running through them from the fore side back, so none ever comes nearer another than when they
  * set out. Neighbours keep about a body's length apart, as herring and minnows do (an estimate).
+ *
+ * @level whole
  * @module
  */
 

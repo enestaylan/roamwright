@@ -5,6 +5,8 @@
  * What a dead hand lets go of falls the same way (figure-own-gear.js).
  *
  * Lengths are metres in the world and figure units on the back; `a.away` keeps where a thing is while it is not in the hand.
+ *
+ * @level part
  * @module
  */
 import * as THREE from 'three';

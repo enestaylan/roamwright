@@ -1,6 +1,8 @@
 /**
  * A horse's bit and saddle: things a hand is given that are no tools (props/tool-kinds.js), each a part with its grip at
  * the origin.
+ *
+ * @level whole
  * @module
  */
 

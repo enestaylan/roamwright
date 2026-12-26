@@ -2,6 +2,8 @@
  * Free-standing walls on uneven ground: a straight run of wall sunk below the lowest ground under it and topped level over the
  * highest, and a walled rectangle with a gate between two piers. Each run is laid as a collider in a space and marked where it stands
  * (a map draws the marks), by the space's id.
+ *
+ * @level part
  * @module
  */
 

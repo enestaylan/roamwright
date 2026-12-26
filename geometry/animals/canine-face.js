@@ -1,6 +1,8 @@
 /**
  * What a canine has beside its skin (canine-body.js): the eyes in the sockets its skull leaves for them, the ears, the teeth within the lips and
  * the claws.
+ *
+ * @level part
  * @module
  */
 

@@ -2,6 +2,8 @@
  * Smooth vertex normals for a mesh re-laid every frame (a wave's front, a cloth): the same sums as Three.js's
  * `computeVertexNormals` (each triangle's unnormalised face normal added to its three corners, then each normalised), written
  * straight into the geometry's typed arrays, with no vector objects and no per-vertex calls, several times faster.
+ *
+ * @level matter
  * @module
  */
 

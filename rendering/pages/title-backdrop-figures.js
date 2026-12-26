@@ -2,6 +2,8 @@
  * Far things to set in a title backdrop's picture (`createTitleBackdrop`): a column of dust climbing from a desert, a shore of
  * dunes with glittering water beside it, a ship under sail, a mountain adrift in the air, and a winged beast that beats and glides.
  * The first four are painted once, each on a canvas of its own; the beast is drawn anew each frame.
+ *
+ * @level page
  * @module
  */
 

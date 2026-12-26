@@ -5,6 +5,8 @@
  * over the water a world names (along a river, over a bay), never one on another; {@link buildIceFloes} adds them to a
  * geometry builder as flat-shaded triangles with their colours, ready to merge into one mesh. Worker-safe; deterministic for a
  * seed.
+ *
+ * @level place
  * @module
  */
 

@@ -2,6 +2,8 @@
  * Shared nameplate anchors for crowds, formations, or flocks: each named group attaches
  * one anchor record and offers its members each frame so the nearest visible standing
  * member carries the group's single nameplate.
+ *
+ * @level world
  * @module
  */
 

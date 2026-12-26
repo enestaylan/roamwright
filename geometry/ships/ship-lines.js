@@ -3,6 +3,8 @@
  * lies, the frames her planks are bent round (a floor, a turn of the bilge, sides that lean in over it, hollow ends), and the run of
  * each strake from stem to stern. Her frame: middle at the origin on the waterline, bow to -z, starboard +x, in metres. Plain
  * arithmetic, for workers and the page alike.
+ *
+ * @level part
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';

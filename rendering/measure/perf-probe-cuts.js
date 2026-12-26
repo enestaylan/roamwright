@@ -1,5 +1,7 @@
 /**
  * Measures what a part of the picture costs by leaving it out by turns.
+ *
+ * @level page
  * @module
  */
 

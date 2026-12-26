@@ -2,6 +2,8 @@
  * A horse's tack, laid on its own skin (animal-horse-body.js, creature-drape.js): the saddle cloth and the saddle over the back, the
  * girth round the barrel behind the elbows, the stirrups hanging from their leathers, the bridle on the head, the reins from the bit
  * back to the rider's hands; and a warhorse's plates.
+ *
+ * @level part
  * @module
  */
 

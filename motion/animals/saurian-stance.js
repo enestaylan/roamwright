@@ -1,6 +1,8 @@
 /**
  * How a heavy animal on two legs stands when it stands still (saurian-pose.js): never square on both feet. It settles as it stops, one foot after the other,
  * into a stance with one ahead; its hips ride over the leg that bears it, and now and then it gives its weight to the other. Its feet stay where they are.
+ *
+ * @level part
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';

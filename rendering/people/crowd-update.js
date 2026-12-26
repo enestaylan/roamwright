@@ -1,5 +1,7 @@
 /**
  * Schedules, moves, culls and batches crowds and herds across detail levels.
+ *
+ * @level place
  * @module
  */
 

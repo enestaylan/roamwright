@@ -2,6 +2,8 @@
  * Helper creating a mesh with shadow defaults, optional static-caster layer marking, and
  * configurable `matrixAutoUpdate` (enabled by default so subsequent `position`/`rotation`/`scale`
  * edits take effect without manual `updateMatrix()` calls).
+ *
+ * @level matter
  * @module
  */
 

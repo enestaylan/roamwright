@@ -2,7 +2,7 @@
  * What each part of a view costs, told in frames shown a second: the page's own full measurement (`?probe`). Each part is left out and put
  * back by turns, so that the numbers are of one page and one minute.
  *
- * @level world
+ * @level page
  * @module
  */
 import * as THREE from 'three';

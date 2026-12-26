@@ -1,6 +1,8 @@
 /**
  * One bird near the visitor (a hawk on a glove, a crow on a sill), with a bearing and a voice of its own; a flock is
  * `rendering/animals/flocks.js`.
+ *
+ * @level whole
  * @module
  */
 

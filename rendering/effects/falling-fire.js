@@ -2,6 +2,8 @@
  * A ball of fire that falls slantwise out of the sky: its glare and the smoke of its track, which widens and thins the longer
  * it hangs, and the cloud of steam (or dust) that climbs from where it goes in. Every moment is worked out from the seconds
  * since it was first seen, so a scene may be sought or shown again.
+ *
+ * @level part
  * @module
  */
 import * as THREE from 'three';

@@ -1,4 +1,9 @@
-/** Static geometry for a partly tilled and irrigated field. Worker-safe. @module */
+/**
+ * Static geometry for a partly tilled and irrigated field. Worker-safe.
+ *
+ * @level place
+ * @module
+ */
 import * as THREE from 'three';
 import { TAU } from '../../math/numbers/scalar.js';
 import { C as defaultColor, TRS as defaultTransform, stick } from '../builder/primitives.js';

@@ -3,6 +3,8 @@
  * feather of a heavy horse's heels, each strand let fall on the body it grows on (creature-hair.js). A strand's root follows the bone
  * it grows over and its tip one of the mane's or the tail's own, which hang to the ground whatever the neck does. Each level of detail
  * (0 far, 1 between, 2 near): strands, pieces to a strand, and how much wider than the near ones they are
+ *
+ * @level part
  * @module
  */
 

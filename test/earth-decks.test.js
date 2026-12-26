@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { fileRowDecks } from '../geometry/land/earth-decks.js';
-import { rampRows } from '../geometry/land/earth-forms.js';
+import { rampRows } from '../geometry/land/earth-rows.js';
 import { rowsTop } from '../math/land/row-height.js';
 import { deckTop } from '../motion/solids/spaces.js';
 

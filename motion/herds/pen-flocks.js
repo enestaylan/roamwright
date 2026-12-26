@@ -2,6 +2,8 @@
  * Flocks and herds that keep to their places, in a pen, a fold, a paddock or a pasture: each beast grazes, looks up, lies down and now and then
  * moves a pace or two within the room it has, on a round of its own (motion/herds/crowd-herd.js). The beasts of many pens are gathered into a few crowds,
  * which a crowd registry draws as herds (rendering/people/crowd-register.js). Arithmetic only.
+ *
+ * @level place
  * @module
  */
 

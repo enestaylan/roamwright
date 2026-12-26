@@ -10,7 +10,7 @@ import { SHOULDERS } from '../bodies/figure-bones.js';
 import { aimedFrame } from '../builder/aimed-frame.js';
 import { heldAt } from '../../motion/people/hand-grasp.js';
 import { backLoops } from './back-loops.js';
-import { buildSheath, buildTool } from '../props/tool-kinds.js';
+import { buildSheath, buildTool } from '../props/build-tool.js';
 import { paint } from '../builder/stuff.js';
 
 const LAID = [-0.05, 0.75], // what of a weapon, before and behind its grip, a back holds it up by
@@ -32,7 +32,7 @@ const LAID = [-0.05, 0.75], // what of a weapon, before and behind its grip, a b
 /**
  * The frame of a tool put away.
  *
- * @param {import('../props/tool-kinds.js').ToolKind} tool Its row.
+ * @param {import('../props/blade-kind.js').ToolKind} tool Its row.
  * @param {'hip' | 'belt' | 'back'} place Where.
  * @param {Bearer} bearer
  * @param {number} [side=1] At the belt: 1 the right hip, -1 the left.
@@ -57,7 +57,7 @@ export function putAway({ hold, sheath }, place, { hipX, backZ, cloaked, wrapped
 /**
  * The frame of a tool in a hand. One that is `flat` lies on the open palm.
  *
- * @param {import('../props/tool-kinds.js').ToolHold} hold How it is carried: `r`, the radius the fingers close on, metres, and `flat`.
+ * @param {import('../props/blade-kind.js').ToolHold} hold How it is carried: `r`, the radius the fingers close on, metres, and `flat`.
  * @param {{ sx: number }} bearer How far out the arms hang, metres.
  * @param {number} [side=1] 1 the right hand, -1 the left.
  * @returns {THREE.Matrix4} Its grip's middle, z along it.
@@ -73,7 +73,7 @@ export function inHand(hold, bearer, side = 1) {
  * Builds a tool put away, with what it is put into. Of a `recipe` in a sheath the hilt alone is built, and that not from afar.
  *
  * @param {object} into The builder.
- * @param {import('../props/tool-kinds.js').ToolKind} tool Its row.
+ * @param {import('../props/blade-kind.js').ToolKind} tool Its row.
  * @param {object} o
  * @param {'hip' | 'belt' | 'back'} o.place Where.
  * @param {Bearer} o.bearer

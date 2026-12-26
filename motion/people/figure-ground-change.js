@@ -2,6 +2,8 @@
  * People who get up from the ground, or lie down on it, by their own strength: a figure's bones over the ways of
  * motion/people/ground-change.js. While it lasts the pose pipeline poses the figure as it will stand (or lie), and the bones go from
  * where they were to there limb by limb, so that whatever the hands, the head and the clothes do in that pose is there at the end.
+ *
+ * @level part
  * @module
  */
 import * as THREE from 'three';

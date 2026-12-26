@@ -4,6 +4,8 @@
  * records (`crowd-stander.js`, `crowd-routine.js`) and draw its idle standers together into knots and give some of its
  * pacers halts, each from a stream of its own seed, so the planner's own draws (and all it lays after) are unchanged and a
  * place looks the same on every visit.
+ *
+ * @level part
  * @module
  */
 

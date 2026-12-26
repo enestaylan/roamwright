@@ -2,6 +2,8 @@
  * Dressed masonry and architectural fittings geometry: coursed ashlar walls with optional ragged
  * ruined tops and open doorways, square flagstone paving, fluted standing or fallen column drums
  * built via `rockSheet`, brass oil-lamp stands, and iron bracketed wall lanterns. Worker-safe.
+ *
+ * @level part
  * @module
  */
 

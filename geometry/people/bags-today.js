@@ -1,6 +1,8 @@
 /**
  * Bags worn on the body, laid on it once it is dressed: a small bag at the hip by a strap across the breast, a larger one at the
  * side by another, a pack on the back by two. Every strap is drawn taut over the clothes it lies on (figure-straps.js), and the bag hangs from it.
+ *
+ * @level part
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';

@@ -1,5 +1,7 @@
 /**
  * What `geometry/plants/plant-shade.js` grows, each a row of numbers. A world adds its own beside them. Worker-safe.
+ *
+ * @level whole
  * @module
  */
 

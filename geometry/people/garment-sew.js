@@ -2,6 +2,8 @@
  * A garment made on a body of middling build: cut out of the body's own forms (cloth-cut.js), given its room, and hung there until it
  * lies still (cloth-drape.js), first in a few hundred pieces, where it finds its folds, then in as many as are drawn. That is the
  * dear part of dressing anyone, so it is done once for each garment, and garment-fit.js puts it on whoever wears it.
+ *
+ * @level part
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';

@@ -2,6 +2,8 @@
  * Cloth in the shared wind (`createWind`, wind.js): what a piece hangs from and how it moves is one number to a vertex, its tag,
  * so a street's washing, awnings, flags and a ship's sails are one still mesh that the vertex shader moves, all under the gusts
  * the grass bows to. A tag of 0 is a thing that does not move, and a mesh with no tags at all stands still.
+ *
+ * @level matter
  * @module
  */
 import { CLOTH_BAND, CLOTH_STEPS, SAIL_CENTIMETRES, SAIL_WAYS } from '../../geometry/cloth/cloth-tags.js';

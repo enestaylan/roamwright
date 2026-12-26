@@ -1,5 +1,7 @@
 /**
  * Open water filling a closed shoreline.
+ *
+ * @level place
  * @module
  */
 

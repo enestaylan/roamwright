@@ -1,6 +1,8 @@
 /**
  * Siege and collapse rubble geometry: smouldering rubble mounds and wall-breach talus fans with
  * optional cleared passageways. Pure geometry assembly into `GB` builders; worker-safe.
+ *
+ * @level part
  * @module
  */
 

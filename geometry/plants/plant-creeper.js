@@ -3,6 +3,8 @@
  * over one another like slates to face the light; a trailer that falls over an edge; what winds round a pole, always the same way; and
  * a vine on its stake, an old bent trunk with this year's canes. A kind is a row of numbers (`geometry/plants/creeper-kinds.js`). Drawn by
  * `rendering/plants/plant-material.js`. Worker-safe.
+ *
+ * @level whole
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';

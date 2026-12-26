@@ -3,6 +3,8 @@
  * Wraps the worker-safe CPU ray-casting kernel (`math/light/interior-bake.js`) for Three.js `BufferGeometry`
  * with synchronous, time-sliced main-thread, and parallel Web Worker baking paths, plus the material
  * shader patch combining baked corner AO, window sky light, and lamp/hearth irradiance.
+ *
+ * @level matter
  * @module
  */
 

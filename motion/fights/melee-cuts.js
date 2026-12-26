@@ -2,6 +2,8 @@
  * Procedural melee cut keyframes: wind-up, contact, follow-through, parry, dodge, wound recoil,
  * and death-fall direction profiles for blades and polearms.
  * Writes directly into a figure's fight-state object with zero per-frame allocation.
+ *
+ * @level part
  * @module
  */
 

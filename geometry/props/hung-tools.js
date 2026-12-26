@@ -21,7 +21,7 @@ import { mulberry32 } from '../../math/numbers/random.js';
 import { definePart } from '../builder/assemble.js';
 import { GB } from '../builder/builder.js';
 import { standAt, within } from './craft.js';
-import { buildTool, lyingFlat, toolOf } from './tool-kinds.js';
+import { buildTool, lyingFlat, toolOf } from './build-tool.js';
 
 // its point down, its guard along the rail
 const HUNG = new Matrix4().makeRotationX(Math.PI / 2).multiply(new Matrix4().makeRotationZ(Math.PI / 2));

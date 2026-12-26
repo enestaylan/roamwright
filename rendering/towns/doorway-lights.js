@@ -21,7 +21,7 @@
  * console.log(typeof doors);
  * ```
  *
- * @level part
+ * @level place
  * @need buildings one can enter, told by a soft light on their edges
  * @module
  */

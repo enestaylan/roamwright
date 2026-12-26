@@ -2,6 +2,8 @@
  * Scene binding for paved stone highways and roadside cedar avenues: distance-dissolved near/far
  * flagstone paving, stone milestones and arches, and stretched instanced tree avenues with per-tree
  * LOD dissolve handover.
+ *
+ * @level place
  * @module
  */
 

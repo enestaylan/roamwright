@@ -1,5 +1,7 @@
 /**
  * Puts a skinned mesh on a skeleton from a table of joints: the common half of every creature that is not a person.
+ *
+ * @level part
  * @module
  */
 

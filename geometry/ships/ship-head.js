@@ -3,6 +3,8 @@
  * stem, the grating over it, the rails that sweep down to its tip from her bows, the scroll they end in), a galley's beak, and the
  * posts of a longboat or a galley, carried up over her rail and bent inboard. Each is asked for by her spec. Bow to -z, the waterline at
  * y 0, metres.
+ *
+ * @level part
  * @module
  */
 import * as THREE from 'three';

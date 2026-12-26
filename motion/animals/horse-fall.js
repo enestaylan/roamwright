@@ -6,6 +6,8 @@
  *
  * How fast the legs give, how much a barrel springs and how long a struck beast kicks are estimates; the rest is gravity.
  * No Three.js; metres, seconds and radians.
+ *
+ * @level part
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';

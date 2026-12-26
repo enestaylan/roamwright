@@ -3,6 +3,8 @@
  * garments (`garment-tags.js`) so that the figure's material weaves cloth, leather and plate. What is in the builder's
  * `tagCol` (the skin) is tagged 1; a colour the builder's `tags` names keeps its tag; else the loft's crease, of its kind.
  * One shared instance: `setCoarseness(level)` sets how coarse every loft and sculpt is cut until it is set again.
+ *
+ * @level matter
  * @module
  */
 import { createSculptor } from '../shapes/sculpt.js';

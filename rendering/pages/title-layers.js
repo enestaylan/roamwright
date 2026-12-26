@@ -3,6 +3,8 @@
  * dunes, clouds, ships under sail, a column of dust, a mountain adrift, winged beasts. Each has its size, pace and colours by itself, and
  * its place from the back to the front (`depth`); a row changes what it likes. Lengths are shares of the picture: its width for what goes
  * across, its height for what goes down, and for the size of a thing its `unit`, the lesser of its width and 1.6 times its height.
+ *
+ * @level page
  * @module
  */
 import {

@@ -1,6 +1,8 @@
 /**
  * The small movements of a beast's face while it lives (motion/animals/creature-eyes.js has its eyes'): each ear turns by itself to what it hears and flicks at a fly,
  * and the nose works in short bursts, the pads and their whiskers with it. All of it is a function of the time and the beast's own seed.
+ *
+ * @level part
  * @module
  */
 import { TAU, sstep } from '../../math/numbers/scalar.js';

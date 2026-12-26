@@ -1,5 +1,7 @@
 /**
  * Moves the parts of a stage set (doors, lifts, wheels) along a few given places.
+ *
+ * @level part
  * @module
  */
 

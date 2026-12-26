@@ -2,6 +2,8 @@
  * One person's fall from its cause to rest, by numbers alone: the weights of motion/people/body-fall.js, held at an edge or let go, with
  * the strength and the aims of motion/people/fall-acting.js. No Three.js: motion/people/figure-fall.js puts a figure's bones on it.
  * Metres, seconds, radians; y up.
+ *
+ * @level part
  * @module
  */
 import { clamp, sstep } from '../../math/numbers/scalar.js';

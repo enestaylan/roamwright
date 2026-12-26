@@ -1,5 +1,7 @@
 /**
  * A company of large fliers with riders (great insects, moths, anything a world gives clear wings), drawn together from the near to the far.
+ *
+ * @level place
  * @module
  */
 import { companyMotion } from '../bodies/crowd-motion.js';

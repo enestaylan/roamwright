@@ -1,6 +1,8 @@
 /**
  * The hand of somebody of a crowd or far off, for few triangles: a palm of a few flat sides and five fingers, laid along the joints of the sculpted
  * hand (hand-form.js), each corner on its skin. Thinned so far, the sculpted one would lose its fingers first.
+ *
+ * @level part
  * @module
  */
 import { minus, moved, unit } from '../../math/numbers/vectors.js';

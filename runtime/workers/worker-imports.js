@@ -1,6 +1,8 @@
 /**
  * Lets the worker of a page without a bundler load modules that name others as the page's import map does (`three`): the map does not
  * reach into a worker.
+ *
+ * @level matter
  * @module
  */
 

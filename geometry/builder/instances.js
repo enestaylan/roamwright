@@ -1,6 +1,8 @@
 /**
  * Copies of one model: the arrays that say where each stands and its tint, filled on a worker of the pool or on the page
  * (instanceArrays, putInstance), and the instanced meshes the page draws from them (instancedMesh, instancedTwin).
+ *
+ * @level matter
  * @module
  */
 

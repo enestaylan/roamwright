@@ -8,6 +8,8 @@
  * `r = omega / omega_p`, steady-state forced phase lag `delta = atan2(2 * zeta * r, 1 - r^2)` and
  * time lag `tau = delta / omega`. Longer hanging lengths yield monotonically longer phase lag behind
  * the hull's roll.
+ *
+ * @level part
  * @module
  */
 import { clamp, TAU } from '../../math/numbers/scalar.js';

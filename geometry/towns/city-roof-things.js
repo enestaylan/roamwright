@@ -1,6 +1,8 @@
 /**
  * What stands on the flat roofs of a town of today: stair heads, lift houses, water tanks on legs, coolers, ducts, vents, roof lights,
  * aerials, dishes, sun panels and chimneys. Each is built round the origin of a frame on the roof. Worker-safe.
+ *
+ * @level part
  * @module
  */
 

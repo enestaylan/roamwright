@@ -1,5 +1,7 @@
 /**
  * Frees what a place held on the graphics card when it is left, and leaves alone what other places share.
+ *
+ * @level matter
  * @module
  */
 

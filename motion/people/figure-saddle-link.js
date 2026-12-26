@@ -1,5 +1,7 @@
 /**
  * A limp body laid across a horse behind its rider, belly down over the croup. Distances are in unscaled figure units.
+ *
+ * @level part
  * @module
  */
 

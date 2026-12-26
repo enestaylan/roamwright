@@ -1,6 +1,8 @@
 /**
  * What people leave about them in a room: the cover drawn up over one who lies in bed, the cards of a game and a crossbow laid on a
  * table. Each builds into a room started with `startRoom`, in its frame.
+ *
+ * @level part
  * @module
  */
 

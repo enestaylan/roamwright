@@ -1,5 +1,7 @@
 /**
  * Oriented-box occluder packing and slab ray-casting for CPU interior light baking (worker-safe).
+ *
+ * @level matter
  * @module
  */
 

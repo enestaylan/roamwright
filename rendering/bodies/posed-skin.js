@@ -2,6 +2,8 @@
  * A skinned mesh fixed where its bones now leave it, as plain geometry: a creature's stance and the moments of its walk baked once, so
  * a host of hundreds can be drawn as instances of a few frames with no bones to move. Works for any skinned mesh, whatever made its
  * skeleton (a jointed creature, an assembled figure).
+ *
+ * @level part
  * @module
  */
 

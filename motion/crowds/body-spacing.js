@@ -6,6 +6,8 @@
  * or holds another in its arms is left out; one that sits, kneels or is bound stays where the scene put it, though one on its
  * feet is still eased away from it.
  * Lengths are metres; a person's radius scales with the figure.
+ *
+ * @level place
  * @module
  */
 import { clamp } from '../../math/numbers/scalar.js';

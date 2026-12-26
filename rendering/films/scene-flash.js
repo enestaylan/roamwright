@@ -1,6 +1,8 @@
 /**
  * Scene flash controller: short-lived exposure pulse, glare/bloom boost, and optional world-space
  * point-light spill for scripted impacts, lightning, or sudden shadow dips.
+ *
+ * @level world
  * @module
  */
 

@@ -2,6 +2,8 @@
  * The fronts of the houses of a town of today above their lowest storey: windows in a wall, piers with windows between, bands of
  * glass, glass all over or a lattice of concrete, with the courses, cornices, balconies and bays that go with each. The same place on
  * a front has the same window at every level of detail. Worker-safe.
+ *
+ * @level part
  * @module
  */
 

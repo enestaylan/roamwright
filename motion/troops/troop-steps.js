@@ -2,6 +2,8 @@
  * The feet of a company on foot. Its keeper moves the members by formation, melee and spacing; their steps are taken from where
  * each body really went, so that whoever is pushed aside, gives ground or runs to catch up steps that way and as far, and no
  * foot that bears slides over the ground.
+ *
+ * @level place
  * @module
  */
 import { clamp } from '../../math/numbers/scalar.js';

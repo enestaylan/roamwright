@@ -3,6 +3,8 @@
  * unsaddled horse standing, at the moments of each of its paces, and through each cue it plays as it runs (a buck, a toss of the
  * head), at each level of detail the herd draws, cast as arrays on a pool's workers or, where there are none, on the page. The full
  * figure for the few nearest the eye is a live horse on its bones; its skins come with the poses, so the page builds none.
+ *
+ * @level place
  * @module
  */
 

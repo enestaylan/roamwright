@@ -1,6 +1,8 @@
 /**
  * The marks of a wild boar's coat: grizzled brown-black, darker down the legs, the brow and the cheeks frosted with the pale ends of its bristles, the
  * hollow of the eye, the ears and the bare snout dark; and the bristles themselves, longest in the mane that stands along the ridge of its back.
+ *
+ * @level part
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';

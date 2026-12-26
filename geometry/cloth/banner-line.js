@@ -2,6 +2,8 @@
  * Banners for a festival street: a line strung across a street between two walls or posts, sagging under the dyed cloths hung
  * along it, and a banner hung from a short bracket on a lamp post. Each gives the line's points and its banners as parts (a
  * unit box's foot, size, turn and colour), so a world sends them to its own builder. Worker-safe: no Three.js.
+ *
+ * @level part
  * @module
  */
 

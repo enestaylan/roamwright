@@ -1,5 +1,7 @@
 /**
  * The shaders of the dust in a room's sunbeams (`createSunbeamMotes`), and how many windows, occluders and actors they hold.
+ *
+ * @level matter
  * @module
  */
 

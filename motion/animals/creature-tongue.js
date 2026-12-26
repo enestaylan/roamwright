@@ -1,6 +1,8 @@
 /**
  * A panting animal's tongue (geometry/animals/canine-tongue.js draws it): it slides out over the lower teeth, broadens as its blood comes, hangs down over the lip and
  * bobs with the quick shallow breath; and it is drawn in again before the mouth shuts.
+ *
+ * @level part
  * @module
  */
 import { sstep } from '../../math/numbers/scalar.js';

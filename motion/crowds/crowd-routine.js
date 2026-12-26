@@ -1,6 +1,8 @@
 /**
  * The daily round of somebody in a crowd: a walk from place to place with a wait at each, always where it should be at any time asked
  * for.
+ *
+ * @level part
  * @module
  */
 

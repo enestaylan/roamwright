@@ -3,6 +3,8 @@
  * plants of a patch of ground (a slot) lie together. For each camera the plants that show are listed kind by kind, nearest slots
  * first: not those behind the eye, nor those a ring of ground draws at no size. One instanced multi-draw goes down that list, a
  * run to each kind. A draw makes nothing, and sends the card only what has changed of the list.
+ *
+ * @level part
  * @module
  */
 import * as THREE from 'three';

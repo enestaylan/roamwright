@@ -1,6 +1,8 @@
 /**
  * What people of today hold as they go, made to be held (motion/crowds/held-things.js): a paper cup, an umbrella up or furled, a stick, a child's carriage,
  * a dog's lead. What goes with a hand is made in the hand that hangs at the side, what stands by itself about its own origin on the bone for that.
+ *
+ * @level part
  * @module
  */
 import * as THREE from 'three';

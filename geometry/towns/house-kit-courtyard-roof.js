@@ -1,6 +1,14 @@
 /**
  * What stands on a courtyard house's roof: a wind tower, a ribbed dome on its drum (or a built one, in a look of its town's), a room
  * set back from the front, an open sleeping gallery, and the terrace's awning, washing, jars and pigeon cote. Worker-safe.
+ *
+ * ```js
+ * const [wall, cap] = [[0.42, 0.34, 0.24], [0.3, 0.24, 0.17]];
+ * galleryParts({ x: 0, z: 0, w: 4, h: 2.4, d: 3, cap }, wall, (x, y, z, w, h, d, colour) => into.box(x, y, z, w, h, d, colour));
+ * ```
+ *
+ * @level part
+ * @need a sleeping gallery on a flat roof
  * @module
  */
 

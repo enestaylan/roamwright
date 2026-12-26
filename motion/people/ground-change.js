@@ -10,6 +10,8 @@
  * No Three.js: it answers with the points and the lines of motion/people/body-segments.js, which figure-ground-change.js puts on a figure's
  * bones. Metres, seconds and radians; the tables (ground-ways.js) are in figure units (a person 1.8 m tall), so one of another
  * size goes as their own length has it.
+ *
+ * @level part
  * @module
  */
 import { clamp, sstep } from '../../math/numbers/scalar.js';

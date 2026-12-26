@@ -3,6 +3,8 @@
  * to any height field with feathered ragged edges, trodden rim banking, per-vertex surface look
  * attributes (`aLook`), scattered cobbles/pebbles and droppings, and faceted pebble geometry.
  * Worker-safe.
+ *
+ * @level part
  * @module
  */
 

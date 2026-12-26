@@ -2,6 +2,8 @@
  * A limp body hanging from what holds it (`hangBody`): every joint, from the held part outwards, falls towards the ground as far
  * as it can turn, and what hangs from it falls in its turn, so a neck lolls over, a tail hangs straight and a wing droops from its
  * shoulder. For anything built on bones; the frame it is held in is set first.
+ *
+ * @level part
  * @module
  */
 import * as THREE from 'three';

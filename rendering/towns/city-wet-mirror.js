@@ -1,6 +1,16 @@
 /**
  * The street as its wet ground mirrors it: the engine's flat mirror (`planar-reflection.js`) laid at the level of the road, for the
  * material of a town of today.
+ *
+ * ```js
+ * const uniforms = cityUniforms(),
+ *   bounds = quarterBounds(planQuarter({ seed: 7 }).plan),
+ *   mirror = createWetStreetMirror({ renderer, scene, camera, uniforms, bounds });
+ * mirror.draw(0, true, 0); // before each frame: the road's height, whether it is wet, and the frame's number
+ * ```
+ *
+ * @level world
+ * @need a wet street that mirrors the town over it
  * @module
  */
 

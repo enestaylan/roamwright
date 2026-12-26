@@ -6,21 +6,39 @@ import { checkOptions } from '../runtime/kinds/check-options.js';
 /** A graphics card that answers every call and keeps nothing. */
 export const card = () => new Proxy({}, { get: (_card, name) => (/^[A-Z]/.test(name) ? name.length : () => ({})) });
 
+/** A renderer on that card: it knows its size and tells `onDraw` of each picture; whatever else is asked of it, it does nothing. */
+export const rendererOf = (onDraw = () => {}) => {
+  const sized = to => to.set(1280, 800),
+    own = {
+      getContext: card,
+      getSize: sized,
+      getDrawingBufferSize: sized,
+      getPixelRatio: () => 1,
+      getClearAlpha: () => 1,
+      getClearColor: to => to,
+      compile: scene => (scene.traverse(() => {}), new Set()), // it goes through what it is given, as three's does
+      compileAsync: async scene => scene,
+      render: onDraw,
+      coordinateSystem: THREE.WebGLCoordinateSystem,
+      capabilities: { maxTextureSize: 4096, maxTextures: 16, getMaxAnisotropy: () => 1 },
+      extensions: { has: () => true, get: () => ({}) },
+      properties: { get: () => ({}) },
+      info: { programs: [], memory: {}, render: {}, reset() {} },
+      shadowMap: {},
+      xr: { enabled: false },
+      domElement: { width: 1280, height: 800 },
+    };
+  return new Proxy(own, {
+    get: (_own, name) => own[name] ?? (/^(?:get|set|reset|clear|dispose|init|copy|read)/.test(name) ? () => null : undefined),
+  });
+};
+
 /** For `createWorld`'s `context`: a scene and a renderer that tells `onDraw` of each picture. */
 export const contextOf = (onDraw = () => {}) => {
   const scene = new THREE.Scene(),
     worldGroup = new THREE.Group();
   scene.add(worldGroup);
-  const renderer = {
-    getContext: card,
-    setSize() {},
-    setPixelRatio() {},
-    shadowMap: {},
-    render: onDraw,
-    dispose() {},
-    domElement: { height: 800 },
-  };
-  return { renderer, scene, worldGroup, camera: new THREE.PerspectiveCamera(), fxScene: new THREE.Scene() };
+  return { renderer: rendererOf(onDraw), scene, worldGroup, camera: new THREE.PerspectiveCamera(), fxScene: new THREE.Scene() };
 };
 
 /** For `createCrowds` of a world's people: tells `onCrowd` of each crowd, and makes no bodies, which take seconds. */

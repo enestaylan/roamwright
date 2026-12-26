@@ -2,6 +2,8 @@
  * Garments put on whoever wears them. Each is hung once on a body of middling build (garment-sew.js) and kept; for a person it is
  * moved as their own body differs from that one: broader, round a belly, the arms further out. So it keeps the folds it fell into and
  * stays outside the skin it was hung outside of. What is put on first holds what comes after it off by as much as it stands out.
+ *
+ * @level part
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';

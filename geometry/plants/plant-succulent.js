@@ -4,6 +4,8 @@
  * row of numbers (`geometry/plants/succulent-kinds.js`), so a world adds its own. All are solid, with an edge and a shaded furrow close by;
  * far off the same plant stands in fewer and flatter pieces. In the layout of `geometry/plants/plant-parts.js`, so that they are drawn
  * with the shrubs they grow among, in one draw. Worker-safe.
+ *
+ * @level whole
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';

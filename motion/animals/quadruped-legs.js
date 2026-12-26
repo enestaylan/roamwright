@@ -1,6 +1,8 @@
 /**
  * One leg of a four-legged body, solved from its foot up to its shoulder or hip (motion/animals/quadruped.js): four bones, whose slopes are found in the
  * upright plane through the leg.
+ *
+ * @level matter
  * @module
  */
 import { Quaternion, Vector3 } from 'three';

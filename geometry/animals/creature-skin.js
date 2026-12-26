@@ -1,6 +1,8 @@
 /**
  * A creature's skin made ready to move: its net (creature-net.js) thinned to each level of detail, every point following up to four
  * bones (skin-weights.js).
+ *
+ * @level matter
  * @module
  */
 

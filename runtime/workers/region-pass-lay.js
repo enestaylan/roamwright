@@ -2,6 +2,8 @@
  * The page's side of the places whose builders run whole as one pass (`createRegionPass`): it asks a pool for a pass, on a worker
  * where there are workers and on the page where none answers, and lays what comes back. A place's own module only names its pass and
  * lays what is its own beyond the common parts. Free of Three.js: what is laid goes through the world's own hooks.
+ *
+ * @level place
  * @module
  */
 

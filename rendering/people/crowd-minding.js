@@ -11,7 +11,7 @@
  * console.log(near.length); // who stands within 40 metres of a point
  * ```
  *
- * @level part
+ * @level place
  * @need people of a crowd who make way for one another and look up as one passes
  * @module
  */

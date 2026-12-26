@@ -1,5 +1,14 @@
 /**
  * The faces of a town of today (`CityFaces`, geometry/builder/city-surface.js) as three.js takes them: a geometry for a batch, or a mesh.
+ *
+ * ```js
+ * const faces = new CityFaces();
+ * buildFitting(faces, { kind: 'bench', x: 0, y: 0, z: 0, yaw: 0, pick: 0.4 });
+ * scene.add(cityMesh(faces, createCityMaterial(cityUniforms())));
+ * ```
+ *
+ * @level matter
+ * @need the faces of a town of today as a mesh of their own
  * @module
  */
 

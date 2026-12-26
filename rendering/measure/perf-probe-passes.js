@@ -1,5 +1,7 @@
 /**
  * Measures which pass of the picture (the view, its shadows, a mirror, the full-screen passes) takes the page's time.
+ *
+ * @level page
  * @module
  */
 

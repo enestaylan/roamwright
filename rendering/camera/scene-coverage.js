@@ -1,6 +1,8 @@
 /**
  * Automatic scene camera coverage: live head-crown height, clear lens bounds and sightlines, and clean close,
  * over-the-shoulder, two-shot or full-body cuts on the 180-degree axis, with headroom, bystander, glare and reveal-hold rules.
+ *
+ * @level world
  * @module
  */
 

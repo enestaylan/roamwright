@@ -1,5 +1,7 @@
 /**
  * Shapes made by hand, as it were: rings lofted along a path, and a sphere pushed into any form.
+ *
+ * @level matter
  * @module
  */
 

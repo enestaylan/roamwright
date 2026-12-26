@@ -1,6 +1,8 @@
 /**
  * A limbed beast with wings (geometry/animals/limbed-wing.js) as one of a flock seen from afar (rendering/animals/flocks.js): its own skin, light, with its wings spread and
  * its legs laid back, in place of a shape drawn for the distance.
+ *
+ * @level place
  * @module
  */
 import * as THREE from 'three';

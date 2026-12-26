@@ -1,5 +1,7 @@
 /**
  * Low growth over a whole landscape in one draw, for a land seen from the air or as a model.
+ *
+ * @level place
  * @module
  */
 

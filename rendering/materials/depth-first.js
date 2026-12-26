@@ -1,6 +1,8 @@
 /**
  * Depth before colour, for things whose pieces lie many deep before one another and are cut out by their shader, as the leaves of a crown:
  * the depth of all of them is drawn first by a shader that only cuts, and the costly one then lights the foremost alone.
+ *
+ * @level part
  * @module
  */
 

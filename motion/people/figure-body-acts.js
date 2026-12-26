@@ -1,5 +1,7 @@
 /**
  * One-shot actions which use the legs or put a palm on a moving part of the body.
+ *
+ * @level part
  * @module
  */
 

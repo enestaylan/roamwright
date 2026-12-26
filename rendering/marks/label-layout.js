@@ -1,6 +1,8 @@
 /**
  * Keeps names and marks on the screen from lying over each other: the first placed keeps its room, a later one is told to try
  * elsewhere.
+ *
+ * @level world
  * @module
  */
 

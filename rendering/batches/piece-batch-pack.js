@@ -1,5 +1,7 @@
 /**
  * The figures and the layout a {@link rendering/batches/piece-batch! | rendering/batches/piece-batch} packs its buffers by.
+ *
+ * @level matter
  * @module
  */
 

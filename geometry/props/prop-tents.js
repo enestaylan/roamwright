@@ -2,6 +2,8 @@
  * The canvas of a camp: a wall tent, a soldier's ridge tent, a standard on its pole, a square pavilion, stores under a fly, and a
  * lean-to shelter. Canvas sags in catenaries between its poles, with stitched seams and guy ropes to pegs; each is built into a house
  * kit's builders round the kit frame's origin, its door to +z. Worker-safe.
+ *
+ * @level whole
  * @module
  */
 

@@ -1,5 +1,7 @@
 /**
  * Animals cut in stone or cast in bronze: the living kits' bodies in one still pose, without coat or colour of their own.
+ *
+ * @level whole
  * @module
  */
 

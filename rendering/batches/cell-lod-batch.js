@@ -2,6 +2,8 @@
  * Batching the far copies of cells: the low-detail copy of every instanced cell of one kind in one square of ground is drawn by
  * one instanced mesh, so that hundreds of far cells cost a draw call for each kind and square and not for each cell; and, where
  * an impostor atlas is given, the billboard impostors beyond the far copies, one batch to a larger square.
+ *
+ * @level part
  * @module
  */
 import * as THREE from 'three';

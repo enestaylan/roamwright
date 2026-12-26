@@ -3,6 +3,8 @@
  * arched surrounds, the benches and jars by them, a shop's counter and awning, water spouts and the ends of roof beams.
  * house-kit-courtyard.js puts them together. `kit.stone` is the mud brick here: a renderer may draw that kind in a brick material of
  * its own. Worker-safe.
+ *
+ * @level part
  * @module
  */
 

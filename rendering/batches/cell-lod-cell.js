@@ -1,6 +1,8 @@
 /**
  * A cell's record for level of detail: where the cell lies and how far it is drawn, and, for a cell whose copies hand over one
  * by one, each copy's place and the hashes that fix the distance it hands over at (`rendering/batches/cell-lod.js`).
+ *
+ * @level part
  * @module
  */
 import { noteFarForm, noteStanding } from '../../runtime/frames/detail-forms.js';

@@ -1,5 +1,7 @@
 /**
  * Paired figure placement after both skeletons have been posed. Distances are in unscaled figure units.
+ *
+ * @level part
  * @module
  */
 import { Quaternion, Vector3 } from 'three';

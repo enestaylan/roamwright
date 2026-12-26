@@ -3,6 +3,8 @@
  * instances, each with its own coat on the one skin they share. A builder puts them down one by one as it would cast them (rendering/animals/animal-horse-still.js),
  * and nothing of a horse is shaped on the page: a camp of a hundred costs the frame a hundred matrices. Near the eye they are the full body, further off
  * lighter skins (rendering/animals/static-beast-lod.js).
+ *
+ * @level place
  * @module
  */
 import * as THREE from 'three';

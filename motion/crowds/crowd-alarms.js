@@ -1,6 +1,8 @@
 /**
  * What startles a crowd and what draws it: people run from an alarm, press towards a ring, turn to a stage, and go back to what they
  * did.
+ *
+ * @level place
  * @module
  */
 

@@ -2,6 +2,8 @@
  * What closes a garment of today at the neck, laid on it once it hangs: a rib or a rolled neck
  * (folded-collar.js has those that fold, hood-down.js a hood). Each is built from the garment's own edge, so that it goes with whoever wears
  * it and leaves no gap between cloth and neck.
+ *
+ * @level part
  * @module
  */
 import { lerp } from '../../math/numbers/scalar.js';

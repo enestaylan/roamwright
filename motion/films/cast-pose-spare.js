@@ -1,6 +1,8 @@
 /**
  * Spares the posing of a cast's actors that the camera does not see: one wholly outside the view is posed one frame in several,
  * and given at once the time of the frames it was not posed, so it moves as far as if it had been posed each frame.
+ *
+ * @level world
  * @module
  */
 import * as THREE from 'three';

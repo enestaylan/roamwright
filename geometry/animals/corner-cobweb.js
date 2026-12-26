@@ -1,4 +1,9 @@
-/** A fan of silk spokes and broken ring threads in a wall-to-ceiling corner. @module */
+/**
+ * A fan of silk spokes and broken ring threads in a wall-to-ceiling corner.
+ *
+ * @level part
+ * @module
+ */
 import { mulberry32 } from '../../math/numbers/random.js';
 import { stick } from '../builder/primitives.js';
 

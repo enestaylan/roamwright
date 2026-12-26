@@ -1,6 +1,8 @@
 /**
  * Night-time insect swarms orbiting the nearest light points (street lamps, lanterns, torches) within reach of the viewer.
  * Worker-safe arithmetic only (no Three.js dependency) and zero per-frame allocations.
+ *
+ * @level place
  * @module
  */
 

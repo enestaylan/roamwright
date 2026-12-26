@@ -16,7 +16,7 @@
  * clearInterval(loop);
  * ```
  *
- * @level world
+ * @level page
  * @need a page that measures itself on a phone, or wherever no tool reaches
  * @module
  */

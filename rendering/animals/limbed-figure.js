@@ -1,6 +1,8 @@
 /**
  * A limbed beast as something to put in a scene: its far and near skins on one skeleton, and the state it is moved from. The skins are
  * geometry/animals/limbed-body.js's, the movement motion/animals/limbed-pose.js's.
+ *
+ * @level whole
  * @module
  */
 import * as THREE from 'three';

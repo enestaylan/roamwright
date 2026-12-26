@@ -14,6 +14,7 @@
 import * as THREE from 'three';
 import { hasVisibleChild, normalizePairArray, resolvePlanarReflectionOptions } from './planar-reflection-options.js';
 import { createMatchedRenderTarget } from '../gpu/target-format.js';
+import { createHiddenMaterials } from './hidden-materials.js';
 import { createWaterCellClipper } from './water-cell-clip.js';
 import { createWaterFit } from './planar-water-fit.js';
 import { createWaterRegistry } from './planar-water-registry.js';
@@ -245,30 +246,7 @@ export function createPlanarReflection(options) {
     mask.mesh.geometry.setDrawRange(0, vertices);
     return true;
   }
-  const hiddenList = [];
-  const hiddenWasVisible = [];
-
-  function pushHiddenMaterials(list) {
-    if (!list) return;
-    for (let i = 0; i < list.length; i++) {
-      const mat = list[i];
-      if (!mat || mat._mirrorHidden) continue;
-      mat._mirrorHidden = true;
-      hiddenList.push(mat);
-      hiddenWasVisible.push(mat.visible);
-      mat.visible = false;
-    }
-  }
-
-  function popHiddenMaterials() {
-    for (let i = 0; i < hiddenList.length; i++) {
-      const mat = hiddenList[i];
-      mat.visible = hiddenWasVisible[i];
-      mat._mirrorHidden = false;
-    }
-    hiddenList.length = 0;
-    hiddenWasVisible.length = 0;
-  }
+  const hiddenMaterials = createHiddenMaterials();
 
   function drawReflectionTarget({
     uniforms,
@@ -372,9 +350,9 @@ export function createPlanarReflection(options) {
 
     // Detach the reflection texture and hide water surfaces while M.rt is bound to prevent self-reflection or feedback loops.
     uniforms.uRefl.value = null;
-    pushHiddenMaterials(hideMaterials);
-    pushHiddenMaterials(bodyMaterials);
-    for (let i = 0; i < bodies.length; i++) pushHiddenMaterials(bodies[i].materials);
+    hiddenMaterials.hide(hideMaterials);
+    hiddenMaterials.hide(bodyMaterials);
+    for (let i = 0; i < bodies.length; i++) hiddenMaterials.hide(bodies[i].materials);
     if (reflectExtraLayer) reflectionCamera.layers.enable(extraLayer);
     reflectionCamera.layers.enable(mirrorOnlyLayer);
 
@@ -415,7 +393,7 @@ export function createPlanarReflection(options) {
       showCulled();
       maskLaid = mask.mesh.visible = false;
       reflectionCamera.layers.mask = previousLayerMask;
-      popHiddenMaterials();
+      hiddenMaterials.showAgain();
       renderer.setClearColor(savedColor, clearAlpha);
       renderer.setRenderTarget(previousTarget, previousFace, previousMip);
       renderer.shadowMap.autoUpdate = shadowAutoUpdate;

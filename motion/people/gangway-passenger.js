@@ -1,4 +1,9 @@
-/** Articulated footing across a rolling sill. @module */
+/**
+ * Articulated footing across a rolling sill.
+ *
+ * @level whole
+ * @module
+ */
 import * as THREE from 'three';
 import { clamp, sstep } from '../../math/numbers/scalar.js';
 import { solveBipedLeg } from '../walking/biped-leg.js';

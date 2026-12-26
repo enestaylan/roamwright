@@ -1,6 +1,8 @@
 /**
  * Cuts a mesh's triangles across, slab by slab, for a thing that breaks: each piece keeps every number of its corners (colour, place in a
  * texture), and tells what box it fills and how wide the breaks at its two ends are. No Three.js.
+ *
+ * @level matter
  * @module
  */
 

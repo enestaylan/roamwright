@@ -1,5 +1,7 @@
 /**
  * Hair that hangs below the nape on a near body: long falls of locks that swing on the hair's bone.
+ *
+ * @level part
  * @module
  */
 import * as THREE from 'three';

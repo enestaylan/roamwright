@@ -2,6 +2,14 @@
  * Planted things meshed into cells for a level of detail: bins of trees by kind, boulders sharing one rock, and cells of ground cover
  * by form. Each cell is an instanced mesh with, where the model has one, a far twin drawing the same copies, which a cell level of
  * detail shows in its place (`createCellLod`).
+ *
+ * ```js
+ * const boulders = { matrices: new Float32Array(new THREE.Matrix4().elements), colours: new Float32Array([0.4, 0.38, 0.35]) };
+ * meshBoulders(boulders, { rock: cragRock(1), material, group: scene });
+ * ```
+ *
+ * @level place
+ * @need trees, boulders and ground cover meshed square by square
  * @module
  */
 

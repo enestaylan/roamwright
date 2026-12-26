@@ -1,6 +1,8 @@
 /**
  * Carts and wagons as things that stand about, loaded with what their world carries: the kinds of geometry/vehicles/cart-kinds.js built into a house
  * kit's builders round the kit frame's origin, their shafts or pole to +z. Worker-safe.
+ *
+ * @level whole
  * @module
  */
 

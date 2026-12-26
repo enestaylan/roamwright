@@ -2,6 +2,8 @@
  * What stands on the pavements of a town of today: lamps, traffic lights, trees in their pits, signs, bins, benches, bollards,
  * hydrants, letter boxes, cabinets and stands for bicycles. {@link planFittings} says what stands where, {@link buildFitting} makes it
  * of faces. Worker-safe.
+ *
+ * @level place
  * @module
  */
 

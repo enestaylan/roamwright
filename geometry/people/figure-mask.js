@@ -1,5 +1,7 @@
 /**
  * A mask that covers a figure's face, cut to that very face.
+ *
+ * @level part
  * @module
  */
 

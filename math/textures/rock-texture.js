@@ -1,5 +1,7 @@
 /**
  * A tile of rock for a shader to weather a surface with: its grain, its cracks and where it has worn, one in each colour channel.
+ *
+ * @level matter
  * @module
  */
 

@@ -2,6 +2,8 @@
  * What is behind the lips and in the nostrils of the sculpted head: the inside of the lips and the mouth's hollow, the teeth in
  * their arches with the gums, the tongue. Each is a sheet: rows of points in the head's millimetres, the left half and the
  * right together, with how much of the jaw each row follows.
+ *
+ * @level part
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';

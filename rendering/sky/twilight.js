@@ -5,6 +5,8 @@
  * near the end of civil twilight and the last near the end of nautical; the full moon's light overtakes the sky's about 9°
  * down. The same twilight runs backwards before sunrise. Above the horizon and past astronomical night nothing here
  * changes the sky.
+ *
+ * @level world
  * @module
  */
 

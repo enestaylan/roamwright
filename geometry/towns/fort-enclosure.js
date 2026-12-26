@@ -1,5 +1,7 @@
 /**
  * A low wall round a yard, a burial ground or a small town, with its gate and towers.
+ *
+ * @level place
  * @module
  */
 

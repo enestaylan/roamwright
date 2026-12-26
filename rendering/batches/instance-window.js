@@ -8,6 +8,8 @@
  * behind the eye, past the frame's sides or over a camera looking down at a few metres of ground cost the card no vertices.
  * The near instances are all drawn still: their shadows fall into the frame from anywhere, and a far shadow map drawn
  * seldom keeps what it was drawn with.
+ *
+ * @level part
  * @module
  */
 

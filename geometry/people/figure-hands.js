@@ -2,6 +2,8 @@
  * The hands of a body of the plain kind (figure-body.js), in the body's own skin: the hand everybody has (hand-part.js) at the end of each
  * arm, as finely as the body is built. The hands of the cast's people who hold something by a grip, or are handed something in a scene, have
  * fingers that bend: a bone to each bone of each finger, which the grip closes and opens (motion/people/figure-grip.js).
+ *
+ * @level part
  * @module
  */
 import { Matrix4 } from 'three';

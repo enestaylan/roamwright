@@ -3,6 +3,8 @@
  * (`createTowns`). Within near reach all kit kinds build; in the far reach only the shell builds (omitting small trim/cloth), lean
  * when `lean` is set. Plain houses run on workers (`isPlain`), custom houses build on the page, and all blocks of a kind share one
  * `PieceBatch` draw call.
+ *
+ * @level place
  * @module
  */
 

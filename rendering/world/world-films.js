@@ -21,7 +21,7 @@
  * films.update(1 / 60); // each frame, after the visitor's
  * ```
  *
- * @level world
+ * @level page
  * @need films: the camera flies its own way while lines are read
  * @module
  */

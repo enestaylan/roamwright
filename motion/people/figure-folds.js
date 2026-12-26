@@ -1,5 +1,7 @@
 /**
  * Optional intermediate joints in a figure's forearms and shins, as they hang and move (geometry/people/figure-folds.js binds the skin to them).
+ *
+ * @level part
  * @module
  */
 

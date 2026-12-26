@@ -1,6 +1,8 @@
 /**
  * The ways a builder plants with a list of plants (`createPlantList`, `geometry/plants/plant-garden.js`): a hedge along a line, ivy up a wall, a
  * creeper hanging down one, a whole wall latticed with both, a bush in flower in a bed, a small tree. Worker-safe.
+ *
+ * @level part
  * @module
  */
 import { dim } from '../../math/numbers/color.js';

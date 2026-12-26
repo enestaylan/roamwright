@@ -1,6 +1,8 @@
 /**
  * What is fastened to a garment once it hangs (garment-sew.js): studs through its hide, the buttons down its edge, and the clasp
  * and chain that hold a cloak at the neck. Each follows the bones of the cloth under it, so that it never leaves it.
+ *
+ * @level part
  * @module
  */
 import { cross, minus, unit } from '../../math/numbers/vectors.js';
