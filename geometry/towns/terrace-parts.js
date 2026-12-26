@@ -1,11 +1,11 @@
 /**
  * What a terrace, a stair head or a formal garden is furnished with in stone: a balustrade of turned balusters between newels, an urn with a
- * clipped bush, a bench, a round basin with its fountain. Each stands on its joint, its front to +z, is built into a house's site
+ * clipped bush, a bench, a round basin with its fountain, the bowls of a great one. Each stands on its joint, its front to +z, is built into a house's site
  * (`houseKit.site`), and says what stops a walker. Worker-safe.
  *
  * ```js
  * import { createHouseKit, createUnitShapes } from 'roamwright';
- * import { balustrade, gardenBasin, stoneBench, stoneUrn } from 'roamwright/geometry/towns/terrace-parts.js';
+ * import { balustrade, fountainTiers, gardenBasin, stoneBench, stoneUrn } from 'roamwright/geometry/towns/terrace-parts.js';
  *
  * const houses = createHouseKit({ shapes: createUnitShapes() });
  * const into = houses.site(houses.kitNew(), { seed: 3 });
@@ -13,10 +13,12 @@
  * for (const { at } of newels) stoneUrn(into, { at });
  * stoneBench(into, { ahead: 2, aside: 3, pair: true });
  * const { water } = gardenBasin(into, { ahead: 12, wide: 5, spout: 2.2 }); // where the world lays its water, `wide` across
+ * gardenBasin(into, { ahead: 24, wide: 6 });
+ * const { bowls } = fountainTiers(into, { ahead: 24 }); // a great fountain's middle, two bowls one over the other
  * ```
  *
  * @level part
- * @need a balustrade round a terrace or a roof, an urn, a stone bench, a garden pool with a fountain
+ * @need a balustrade round a terrace or a roof, an urn, a stone bench, a garden pool with a fountain, a square's great fountain of bowls
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';
@@ -58,6 +60,15 @@ const BALUSTER = [
     [0.34, 0.5],
     [0.44, 0.62],
   ];
+const FINIAL = [
+  [0.14, 0.12],
+  [0.2, 0.16],
+  [0.12, 0.24],
+  [0.26, 0.42],
+  [0.27, 0.56],
+  [0.17, 0.78],
+  [0.05, 0.95],
+];
 const scaled = (outline, wide, high, foot = 0) => outline.map(([radius, up]) => [(radius * wide) / 2, foot + up * high]);
 
 // The runs of a line of points: each one's middle, its length and its way.
@@ -261,5 +272,68 @@ export const gardenBasin = placedPart(
       jet: uprightJoint(own, [0, spout || high, 0]),
       solids: solidsOf(own, wide, wide, { round: true }),
     };
+  },
+);
+
+/**
+ * The middle of a great fountain: a pedestal, a shaft, and bowls one over another, each spilling into the one below, under a finial. It stands in
+ * a basin's water (`gardenBasin`). Its joints: `bowls`, one for each from the lowest, at the face of the water in it: `wide` is that water, `lip`
+ * the breadth of the bowl's rim and `over` how high the rim stands above it. `createFountainWater` (rendering/towns/fountain-water.js) lays the
+ * water in them and lets it fall.
+ */
+export const fountainTiers = placedPart(
+  'fountainTiers',
+  {
+    foot: [1.7, 0.1, 60, 'm'], // how wide its pedestal is
+    footHigh: [0.74, 0.02, 40, 'm'],
+    stem: [0.62, 0.03, 40, 'm'], // the shaft under the lowest bowl; over it, in the measure of the bowls
+    bowls: [
+      [
+        [3.08, 2.08, 0.42],
+        [1.54, 2.98, 0.28],
+      ],
+    ], // each `[wide, how high its rim is, deep]`, from the lowest
+    full: [0.2, 0.01, 0.9], // how far the water lies under a rim, as a share of the bowl's depth
+    finial: [0.54, 0, 20, 'm'], // how high the bud over the last bowl is, 0 for none
+    sides: [28, 6, 96],
+    stone: [null],
+    stuff: ['stone'],
+  },
+  (into, own) => {
+    const { foot, footHigh, bowls, full, finial, sides } = own,
+      widest = bowls[0][0],
+      line = [
+        [foot / 2, 0],
+        [foot / 2, footHigh * 0.82],
+        [foot * 0.54, footHigh * 0.86],
+        [foot * 0.54, footHigh],
+      ],
+      joints = [];
+    for (const [wide, up, deep] of bowls) {
+      const stem = (own.stem * Math.sqrt(wide / widest)) / 2,
+        face = up - deep * full;
+      line.push(
+        [stem * 1.25, (line.at(-1)[1] * 6 + up - deep) / 7],
+        [stem, (line.at(-1)[1] * 3 + up - deep) / 4],
+        [stem, up - deep * 1.2],
+        [stem * 1.4, up - deep],
+        [wide * 0.32, up - deep * 0.72],
+        [wide * 0.46, up - deep * 0.3],
+        [wide * 0.485, up - deep * 0.16],
+        [wide * 0.5, up - deep * 0.1],
+        [wide * 0.5, up],
+        [wide * 0.455, up, 0.95],
+        [wide * 0.44, face - deep * 0.12, 0.7],
+        [stem, face - deep * 0.14, 0.7],
+      );
+      joints.push(uprightJoint(own, [0, face, 0], { wide: wide * 0.9, lip: wide, over: up - face }));
+    }
+    const [last, head] = line.at(-1);
+    line.push(...(finial ? FINIAL.map(([radius, up]) => [radius * finial, head + up * finial]) : [[last * 0.7, head + last]]), [
+      0,
+      head + (finial || last),
+    ]);
+    inFrame(into, own, () => turned(into[own.stuff], line, { sides }, stoneOf(into, own.stone)));
+    return { bowls: joints, top: uprightJoint(own, [0, head + finial, 0]) };
   },
 );

@@ -10,6 +10,19 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 
 Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All needs](README.md).
 
+## A camp of huts in rows with lanes between, for slaves, miners or soldiers
+
+`hutRanks` of `geometry/towns/hut-ranks.js`. Huts in ranks with lanes between them, as a camp of slaves, miners or soldiers is laid out by whoever orders it and built by whoever must live there: none quite in line, none quite the size of the next, and here and there one missing. Worker-safe: it needs no Three.js.
+
+```js
+import { hutRanks } from 'roamwright/geometry/towns/hut-ranks.js';
+
+const huts = hutRanks({ x: -40, z: -30, ranks: 6, columns: 9, apart: [9, 13] }, { clear: (x, z) => Math.hypot(x, z) > 12 });
+// each { x, z, wide, deep, high, turn, rank, column, roll }
+```
+
+**Gives back:** Metres and radians; `roll`, 0 to 1, is each one's own number, for what it is built of.
+
 ## A camp, whole: tents, a fire, seats and goods, on any ground
 
 `pitchCamp` of `geometry/props/camp.js`. Pitches a camp: tents round a fire with their doors to it, and about the fire what its people have set down: seats, a woodpile, barrels, crates, sacks, bedrolls. It takes the lie of the land from you, and tells where everything stands.

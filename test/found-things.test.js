@@ -14,6 +14,7 @@ import { tassel } from '../geometry/props/tassel-parts.js';
 import { clothDoll, ragBeast } from '../geometry/props/toy-parts.js';
 import { holeThrough } from '../geometry/props/wall-hole.js';
 import { easel, paintedBoard } from '../geometry/props/easel-parts.js';
+import { waterskin } from '../geometry/props/waterskin-part.js';
 import { flake } from '../geometry/props/flake-part.js';
 import { bowStave, hilt } from '../geometry/props/tool-parts.js';
 import { crossedLegs, slungCloth } from '../geometry/props/folding-parts.js';
@@ -200,6 +201,7 @@ for (const [name, part, own] of [
   ['tassel', tassel, {}],
   ['hole through a wall', holeThrough, { fallen: 30 }],
   ['flake', flake, {}],
+  ['waterskin', waterskin, {}],
 ])
   test(`a ${name} goes whole to where it is told, turned and moved, and is lighter from afar`, () => {
     const at = new Matrix4().makeRotationY(Math.PI / 2).setPosition(10, 2, -5),
@@ -247,4 +249,16 @@ test('a grip has the rings it is told', () => {
   const [plain, ringed] = [0, 4].map(bands => made(into => hilt(into, { bands })));
   assert.ok(ringed.triangles > plain.triangles);
   near(ringed.size.y, plain.size.y, 1e-3);
+});
+
+test('a chart lies flat within its sheet, its ends lifting a little, and is drawn on with as many shores as it is told', () => {
+  const made = told => {
+      const into = new GB();
+      return { top: buildThing(into, 'chart', told).chart.top, box: new Box3().setFromArray(into.parts(true).position), into };
+    },
+    { box } = made({ wide: 1.2, deep: 0.8, curl: 0.02 });
+  assert.ok(Math.abs(box.max.x - 0.6) < 1e-6 && Math.abs(box.max.z - 0.4) < 1e-6);
+  assert.ok(box.min.y > -1e-6 && box.max.y > 0.01 && box.max.y < 0.025);
+  const size = told => made(told).into.parts(true).position.length;
+  assert.ok(size({ coasts: 3 }) > size({ coasts: 1 }) && size({ sailed: false }) < size({}) && size({ points: 0 }) < size({}));
 });
