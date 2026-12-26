@@ -5,7 +5,7 @@
  * @module
  */
 
-import { geometryOf as defaultGeometryOf } from '../../geometry/builder/builder.js';
+import { geometryOf as defaultGeometryOf } from '../../geometry/meshes/geometry-view.js';
 import { NO_ANIMAL_OPTIONS } from '../../geometry/animals/animal-options.js';
 import { castWork } from './animal-cattle-cast.js';
 import { overFrames } from '../../runtime/frames/in-steps.js';

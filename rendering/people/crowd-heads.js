@@ -9,13 +9,13 @@
  */
 
 import * as THREE from 'three';
-import { geometryOf } from '../../geometry/builder/builder.js';
+import { geometryOf } from '../../geometry/meshes/geometry-view.js';
 import { CROWD_BONES, CROWD_CHEST, crowdJoint } from '../../geometry/people/crowd-weld.js';
 import { HEAD_AT } from '../../geometry/people/neck-join.js';
 import { BONES, BROW_L, BROW_R, EYE_L, EYE_R, HEAD, JAW, LIDS, MOUTH_L, MOUTH_R, NECK } from '../../geometry/bodies/figure-bones.js';
 import { neckBetween } from '../../motion/bodies/neck-turn.js';
 import { crowdFace, crowdFaceAt } from '../../motion/crowds/crowd-face.js';
-import { CROWD_POSE_WIDTH } from './crowd-rig.js';
+import { CROWD_POSE_WIDTH } from '../../geometry/people/crowd-own.js';
 import { HAND_BONES, crowdHandsState, poseCrowdHands } from './crowd-hands.js';
 import { comesIn, headAndArms } from './crowd-heads-shader.js';
 import { lookWith } from '../../geometry/people/crowd-either.js';

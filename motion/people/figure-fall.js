@@ -11,7 +11,7 @@
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
-import { JOINT, JOINTS } from './body-joints.js';
+import { JOINT, JOINTS } from './body-segments.js';
 import { FallObstacles } from './fall-obstacles.js';
 import { KeptPose, SeenLimbs, canFall, newCloth, readHinges, readPoints, streamCloth, writeBones } from './figure-fall-bones.js';
 import { CHEST_AT, HIPS } from '../../geometry/bodies/figure-bones.js';

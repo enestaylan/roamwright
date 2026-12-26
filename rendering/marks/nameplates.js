@@ -8,9 +8,7 @@
 import * as THREE from 'three';
 import { clamp, sstep } from '../../math/numbers/scalar.js';
 import { createLabelLayout } from './label-layout.js';
-import { DEFAULT_PLATE_BACKDROP, DEFAULT_PLATE_FONTS, PLATE_CANVAS_WIDE, renderNameplateCanvas, wrapSubtitle } from './nameplate-canvas.js';
-
-export { DEFAULT_PLATE_BACKDROP, DEFAULT_PLATE_FONTS, renderNameplateCanvas, wrapSubtitle };
+import { DEFAULT_PLATE_BACKDROP, DEFAULT_PLATE_FONTS, PLATE_CANVAS_WIDE, renderNameplateCanvas } from './nameplate-canvas.js';
 
 const DEFAULT_PLATES_PER_FRAME = 2;
 const DEFAULT_PLATE_SCREEN = 0.031; // plate height as a fraction of viewport height

@@ -9,10 +9,11 @@ import { dim } from '../../math/numbers/color.js';
 import { lerp, sstep, TAU } from '../../math/numbers/scalar.js';
 import { pickR } from '../../math/numbers/random.js';
 import { C } from '../builder/primitives.js';
-import { faceAt } from './figure-face-grids.js';
+import { faceAt } from './face-grid.js';
 import { HEAD_BONES } from '../bodies/figure-bones.js';
-import { SEAM } from './head-shape.js';
-import { loft, triangle } from './figure-sculpt.js';
+import { SEAM } from './head-lines.js';
+import { loft } from './figure-sculpt.js';
+import { triangle } from '../shapes/sculpt.js';
 
 const MILLIMETRE = 0.001,
   IRISES = [0x3a2414, 0x3a2414, 0x2a1a10, 0x4a3018, 0x5a4a2a, 0x3f5a6a, 0x4a5a48, 0x56636e],

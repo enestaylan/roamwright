@@ -15,20 +15,15 @@ import { crowdMotion } from '../../motion/crowds/crowd-pose.js';
 import { leadTo } from '../../motion/towns/dogs-on-leads.js';
 import { easeHeading, keptOffStage, followRoutine as routineAt } from '../../motion/crowds/crowd-routine.js';
 import { trekToWater } from '../../motion/herds/crowd-water.js';
-import { CROWD_FAR_FRAMES, CROWD_FAR_SIT, CROWD_FAR_STILL, CROWD_FAR_STILLS } from './crowd-rig.js';
 import { poseRowFor, uploadCrowdPoses } from './crowd-rows.js';
 import { boundCrowdBatch, openCrowdBatch } from './crowd-batch-bounds.js';
-import { createCrowdMinding, gradeAhead, standOnGround, turnPerson } from './crowd-minding.js';
-import { createMassPacer, flushCrowdBatch } from './crowd-skinning.js';
-import { crowdLens, crowdTier } from './crowd-levels.js';
+import { createCrowdMinding, gradeAhead, minds, standOnGround, turnPerson } from './crowd-minding.js';
+import { flushCrowdBatch } from './crowd-skinning.js';
+import { createMassPacer } from './crowd-far-batches.js';
+import { crowdLens } from './crowd-levels.js';
+import { LOOK_AHEAD, PRESS_FRONT, createTierChoice, crowdView, farPoseRow, remoteEdge } from './crowd-tiers.js';
 
 const MIDDLE = 0.92; // metres to the middle of a person of full size, about which it is looked for in the view
-
-export { registerCrowd, registerCrowdPaced } from './crowd-register.js';
-export { crowdLens, crowdLevel } from './crowd-levels.js';
-
-/** Pitch tilt (radians) of a fallen figure at `fall = 1` (face-up) or `-1` (face-down). */
-export const CROWD_FALL_TILT = FALLEN.tilt;
 
 const BEAST_TURN = 2.5, // heading ease rate for herd beasts (1/s),
   CURVE_TURN = 12, // and on a way that is a curve itself,
@@ -36,22 +31,9 @@ const BEAST_TURN = 2.5, // heading ease rate for herd beasts (1/s),
   UNSEEN_BEAST = 0.25; // and the seconds undrawn after which it simply faces as it should
 const SLOPES2 = 140 ** 2; // squared metres within which a beast is tipped to the slope it stands on
 const HERD_AHEAD = 90; // metres beyond draw range to prefetch herd casts while approaching, and to let a herd's buffers go while leaving
-const LOOK_AHEAD = 75; // metres within which near look geometries are requested
-const REMOTE_FROM = 95;
-const REMOTE_EDGE = 5;
-const PRESS_FRONT = 18; // metres within which a press-1 front rank promotes to close skinned detail
-const PRESS_CLOSE = 11; // metres within which a press-2 deep member promotes from packed press to remote
 const FITS_A_FRAME = 60;
 const NEAREST = 3; // the finest body's level (`g.lod`)
 const _cc = new THREE.Color();
-
-// What someone's eyes are on: who stands about with a telephone in their hand looks at it (crowd-pose.js).
-const minds = ({ look, holds }, focus, speed) =>
-  holds?.ear && (focus === 'phone' || (focus === 'wait' && speed < 0.2))
-    ? 'calls'
-    : look?.phone && focus !== 'talk' && speed < 0.2
-      ? 'phone'
-      : focus;
 
 /**
  * Creates a crowd updater that allocates nothing per frame.
@@ -145,20 +127,8 @@ export function createCrowdUpdater({
   onMemberSeen = null,
   nearHeads = null,
 }) {
-  const view = {
-    t: 0,
-    dt: 0,
-    shadows: false,
-    reflect: false,
-    posed: 0,
-    lens: 1,
-    detailInvSq: 1,
-    remoteIn: 0,
-    remoteOut: 0,
-    castWithinSq: Infinity,
-    pressFromSq: Infinity,
-    massFromSq: Infinity,
-  };
+  const view = crowdView(),
+    batchOf = createTierChoice(batches, view);
   const minding = createCrowdMinding({ isBlocked }),
     { here } = minding;
   const hours = createHoursAway(getAwayShare);
@@ -207,16 +177,12 @@ export function createCrowdUpdater({
     view.posed = 0;
     const lens = crowdLens(camera),
       maxRigged = getMaxRigged(),
-      detailScale = clamp(getDetailScale(), 0.25, 2) * (Number.isFinite(maxRigged) ? riggedScale : 1),
-      remoteScale = clamp(getRemoteScale(), 0.1, 2),
-      inside = (REMOTE_FROM - REMOTE_EDGE) * lens * remoteScale,
-      outside = (REMOTE_FROM + REMOTE_EDGE) * lens * remoteScale;
+      detailScale = clamp(getDetailScale(), 0.25, 2) * (Number.isFinite(maxRigged) ? riggedScale : 1);
     view.lens = lens;
     view.maxLod = clamp(Math.floor(getMaxLod()), 0, 3);
-    view.remoteScale = remoteScale;
+    view.remoteScale = clamp(getRemoteScale(), 0.1, 2);
+    remoteEdge(view);
     view.detailInvSq = 1 / (detailScale * detailScale);
-    view.remoteIn = inside * inside;
-    view.remoteOut = outside * outside;
     const castWithin = getCastWithin() * lens;
     view.castWithinSq = castWithin * castWithin;
     const pressFrom = getPressFrom() * lens;
@@ -282,7 +248,7 @@ export function createCrowdUpdater({
 
   function drawPerson(member, kind, crowdPress, crowdPressShadow, intermediate) {
     const active = batches.batches,
-      { variants, distant, unshadowed, remote, remoteUnshadowed } = active,
+      { variants } = active,
       { x, y, z, speed, focus } = here,
       t = view.t,
       eye = camera.position,
@@ -299,51 +265,8 @@ export function createCrowdUpdater({
     const pad = active.farMass && distanceSquared > view.massFromSq ? massPad : 0;
     if (!visibility.inView(x, y + MIDDLE * scale, z, radius + pad, view.reflect, casts, currentLight, currentWater)) return;
     const inCamera = visibility.inCamera !== false;
-    let batch = null;
-    if (press) {
-      const pressLens = view.lens * view.remoteScale,
-        lens2 = pressLens * pressLens,
-        useMass = active.farMass && distanceSquared > view.massFromSq,
-        pressBatch = useMass ? active.mass : active.press || remote,
-        pressUnshadowed = useMass ? active.massUnshadowed : active.pressUnshadowed || remoteUnshadowed;
-      if (press >= 2) {
-        member.lod = 0;
-        member.remote = true;
-        batch =
-          distanceSquared > PRESS_CLOSE * PRESS_CLOSE * lens2 ? (casts ? pressBatch : pressUnshadowed) : casts ? remote : remoteUnshadowed;
-      } else if (distanceSquared > PRESS_FRONT * PRESS_FRONT * lens2) {
-        member.lod = 0;
-        member.remote = true;
-        batch = casts ? pressBatch : pressUnshadowed;
-      }
-    }
-    if (!batch) {
-      member.lod = view.maxLod ? Math.min(view.maxLod, crowdTier(distanceSquared * view.detailInvSq, member.lod, view.lens)) : 0;
-      if (!variant.lod) {
-        if (view.maxLod && inCamera && (member.lod || distanceSquared < LOOK_AHEAD * LOOK_AHEAD * view.lens * view.lens))
-          batches.wantLook(variant, distanceSquared);
-        member.lod = 0;
-      }
-      if (inCamera && member.lod && !member.fall && onFootShade) onFootShade(x, y, z, scale, distanceSquared);
-      member.remote = !member.lod && distanceSquared > (member.remote ? view.remoteIn : view.remoteOut);
-      batch = member.lod
-        ? variant.lod[3 - member.lod]
-        : member.remote
-          ? active.farMass && distanceSquared > view.massFromSq
-            ? casts
-              ? active.mass
-              : active.massUnshadowed
-            : active.farPress && distanceSquared > view.pressFromSq
-              ? casts
-                ? active.press
-                : active.pressUnshadowed
-              : casts
-                ? remote
-                : remoteUnshadowed
-          : casts
-            ? distant
-            : unshadowed;
-    }
+    const batch = batchOf(member, variant, press, casts, distanceSquared, inCamera);
+    if (inCamera && member.lod && !member.fall && onFootShade) onFootShade(x, y, z, scale, distanceSquared);
     const isMass = active.farMass && (batch === active.mass || batch === active.massUnshadowed);
     if (!isMass) groupNonMass = true;
     else if (!refreshMass) return;
@@ -387,20 +310,14 @@ export function createCrowdUpdater({
         crowdPose(member, variant, poseRow, motion, batches.poseTexture.image.data);
       }
     } else {
-      const still = CROWD_FAR_STILLS.indexOf(focus),
-        clip = still >= 0 ? CROWD_FAR_SIT : speed < 0.06 ? 0 : speed < 1 ? 1 : speed < 1.55 ? 2 : speed < 2.3 ? 3 : 4;
-      const beat = clip ? (here.step < 0 ? 1 - phase : phase) : ((t * 0.87) / (TAU * 2) + 0.01 * member.ph) % 1;
-      poseRow =
-        clip === CROWD_FAR_SIT
-          ? clip * CROWD_FAR_FRAMES + still * CROWD_FAR_STILL + Math.floor(beat * CROWD_FAR_STILL)
-          : clip * CROWD_FAR_FRAMES + Math.floor(beat * CROWD_FAR_FRAMES);
+      poseRow = farPoseRow(focus, speed, here.step < 0 ? 1 - phase : phase, (t * 0.87) / (TAU * 2) + 0.01 * member.ph);
     }
     place.x = x;
     place.y = y + FALLEN.lift * Math.abs(member.fall);
     place.z = z;
     place.s = scale;
     place.ry = member.dir;
-    place.rx = -CROWD_FALL_TILT * member.fall;
+    place.rx = -FALLEN.tilt * member.fall;
     if (drawColour) {
       placeAt(batch.mesh.instanceMatrix.array, batch.count * 16, place);
       if (member.held) holdAt(member, place, member.lod > 0, currentFrame);

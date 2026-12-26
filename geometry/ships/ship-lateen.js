@@ -29,6 +29,7 @@ import { yardSpar } from './ship-spars.js';
 import { BRACED, railPoint, stemHead } from './ship-standing.js';
 import { TimberBuilder } from './ship-timber.js';
 import { aboard, canvasOf, canvasTag, jointAboard, shipOrGround } from './ship-vessel.js';
+import { mixed } from '../../math/numbers/vectors.js';
 
 // The poses a lateen yard is built in: hoisted at its mast as she sails; stowed, lowered along the boat, for a boat that never sets sail, drawn up on
 // a shore or laid up; apart, left out of her builders for a boat that both sails and lies, to be built of her own in both poses.
@@ -90,7 +91,7 @@ export const lateenYard = definePart(
       if (pose === STOWED) return stowedYard({ spar, rig, furl: canvas.torn }, vessel, carrier, cloth);
       // her sail under the yard as she carries it at sea: set from either side, or left hanging in rags
       if (own.rags) {
-        const hung = { head: s => between(tack, peak, s), lee: [1, 0], breadth: len, drop: len * 0.5, tone: cloth };
+        const hung = { head: s => mixed(tack, peak, s), lee: [1, 0], breadth: len, drop: len * 0.5, tone: cloth };
         createFurledSails(vessel).tornSail(canvas.torn, { ...hung, seed: Math.round(carrier.z), far, tagOf: tagged });
       } else {
         lateenSail(canvas.set, vessel, carrier, cloth, -1, tagged);
@@ -165,10 +166,10 @@ function lateenSail(canvasBuilder, vessel, mast, tone, windward, tagged) {
       len * 0.03 * Math.pow(s, 6) * Math.sin(Math.PI * t), // its after edge goes with it as far as its bolt-rope lets it
     tag = (s, t) => tagged(belly(s, t) + CLEW_GIVE * Math.pow(s * t, 3), (lee * Math.PI) / 2),
     at = (s, t) => {
-      const head = between(tack, peak, s),
+      const head = mixed(tack, peak, s),
         foot = [0, lerp(tack[1] - luff, clew[1], s) + len * 0.035 * Math.sin(s * Math.PI), lerp(tack[2] + luff * 0.3, clew[2], s)],
         deep = belly(s, t) + (far ? 0 : PUFF * 0.7 * Math.pow(Math.sin(Math.PI * s * cloths), 2) * Math.sqrt(t)),
-        [, y, z] = between(head, foot, t);
+        [, y, z] = mixed(head, foot, t);
       return [lee * deep, y, z - 0.04 * deep];
     };
   createShipSails(vessel).sewnSail(canvasBuilder, at, {
@@ -208,14 +209,11 @@ function lateenSail(canvasBuilder, vessel, mast, tone, windward, tagged) {
   });
 }
 
-// The point the share t of the way from a to b.
-const between = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
-
 // The sail gathered into a bundle along its yard, from a little within `from` to a little short of `to`, hanging just under the
 // spar between those two points of it.
 function furledAlong(furl, vessel, from, to, tone) {
-  const a = between(from, to, 0.07),
-    b = between(from, to, 0.9);
+  const a = mixed(from, to, 0.07),
+    b = mixed(from, to, 0.9);
   createFurledSails(vessel).bundled(furl, [a[0], a[1] - 0.1, a[2]], [b[0], b[1] - 0.1, b[2]], {
     girth: [0.1, 0.045],
     bunt: 0.3,
@@ -291,7 +289,7 @@ function stowedYard({ spar, rig, furl }, vessel, mast, cloth) {
     len = mast.yard[0];
   const gasket = without(defaultUnitShapes().cyl6, '+y', '-y'); // a run of a gasket's loop: a rod without its ends, which lie within the next run
   for (let d = 0.8; d < len - 0.8; d += 0.85) {
-    const p = between(heel, after, d / len);
+    const p = mixed(heel, after, d / len);
     for (let k = 0; k < loop.length; k++)
       stick(
         rig,
@@ -302,7 +300,7 @@ function stowedYard({ spar, rig, furl }, vessel, mast, cloth) {
         gasket,
       );
   }
-  hangRope(rig, lateenLines(lines, mast).head, between(heel, after, 0.42), { radius: 0.014, colour: HEMP, slack: BRACED }); // the halyard, to the yard's sling
+  hangRope(rig, lateenLines(lines, mast).head, mixed(heel, after, 0.42), { radius: 0.014, colour: HEMP, slack: BRACED }); // the halyard, to the yard's sling
   stick(rig, heel, stemHead(lines), 0.012, HEMP); // its heel lashed to the stem-head
   stick(rig, after, [0, lines.top(lines.L), lines.L * 0.98], 0.014, HEMP); // its after end guyed to the stern-head
 }

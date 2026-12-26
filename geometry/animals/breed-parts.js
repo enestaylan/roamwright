@@ -6,7 +6,7 @@
  * import * as THREE from 'three';
  * import { beastPart } from 'roamwright/geometry/animals/breed-parts.js';
  * import { creatureMaterial } from 'roamwright/rendering/animals/creature-material.js';
- * import { geometryOf } from 'roamwright/geometry/builder/builder.js';
+ * import { geometryOf } from 'roamwright/geometry/meshes/geometry-view.js';
  *
  * const horn = new THREE.Mesh(geometryOf(beastPart('goat', 'horn')), creatureMaterial());
  * ```
@@ -16,7 +16,7 @@
  * @module
  */
 import { nearestWord } from '../../runtime/kinds/nearest-word.js';
-import { BONE } from '../../motion/animals/quadruped.js';
+import { BONE } from '../../motion/animals/quadruped-rig.js';
 import { atOnce } from '../../runtime/frames/in-steps.js';
 import { NO_ANIMAL_OPTIONS } from './animal-options.js';
 import { breedKind } from './breeds.js';
@@ -24,6 +24,7 @@ import { familyOf } from './creature-names.js';
 import { BREEDS as CANINES, breedSkins as furred } from './family-canine.js';
 import { BREEDS as HOOFED, breedSkins as hoofed } from './family-hoofed.js';
 import { HORN } from './horny-taper.js';
+import { boneOf } from './corner-bone.js';
 
 const CORONET = 0.066, // where a hoof is cut, of the beast's height
   FIELDS = { position: 3, normal: 3, color: 3, aTag: 1 };
@@ -34,13 +35,6 @@ const PARTS = {
   horn: { of: ({ x, bone, tag }) => x > 0 && bone === BONE.head && Math.abs(tag - HORN) < 1e-3 },
   hoof: { of: ({ x, y, z }, { high, middle }) => x > 0 && z > middle && y < 2 * CORONET * high, cut: CORONET },
 };
-
-// The bone that has the most of a corner.
-function boneOf({ skinIndex, skinWeight }, corner) {
-  let most = corner * 4;
-  for (let k = most + 1; k < corner * 4 + 4; k++) if (skinWeight[k] > skinWeight[most]) most = k;
-  return skinIndex[most];
-}
 
 // A corner of the skin with all that it carries, as rows of numbers.
 const cornerOf = (skin, i) =>

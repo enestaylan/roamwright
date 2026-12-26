@@ -15,8 +15,8 @@ import {
   flagUpload,
   growBounds,
   lightWoodFrom,
-  resetMirrorBounds,
 } from './instance-pack.js';
+import { resetMirrorBounds } from '../mirrors/mirror-bounds.js';
 
 // Copies the matrices and colours of the copies that stand in `tier`, of the `activeLimit` the density left in, from a cell's
 // own buffers into packed ones; returns how many it wrote.

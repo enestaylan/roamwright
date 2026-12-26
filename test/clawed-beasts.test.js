@@ -4,7 +4,7 @@ import { canineBodies, canineRig, WITHERS } from '../geometry/animals/canine-bod
 import { buildCanineAtOnce } from '../rendering/animals/animal-canine-figure.js';
 import { caninePose } from '../motion/animals/animal-canine-bearing.js';
 import { beastHabit } from '../motion/animals/beast-habits.js';
-import { BONE, LEGS } from '../motion/animals/quadruped.js';
+import { BONE, LEGS } from '../motion/animals/quadruped-rig.js';
 
 const KINDS = ['cat', 'tiger', 'bear', 'rat', 'ape', 'boar'],
   bodies = Object.fromEntries(KINDS.map(breed => [breed, canineBodies({ breed })]));

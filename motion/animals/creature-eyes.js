@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { hashNumber } from '../../math/numbers/random.js';
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
-import { BONE } from './quadruped.js';
+import { BONE } from './quadruped-rig.js';
 
 const GLANCE = 1.7, // seconds an eye rests on a thing,
   JUMP = 0.07, // and takes to go to the next

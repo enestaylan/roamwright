@@ -6,7 +6,7 @@
  * @level part
  * @module
  */
-import { clamp, lerp } from '../../math/numbers/scalar.js';
+import { clamp, lerp, melted } from '../../math/numbers/scalar.js';
 import { createCreatureField } from '../bodies/creature-field.js';
 
 const SOLE = [
@@ -87,11 +87,6 @@ const SOLE = [
   TOUCHES = 0.006, // and how far one toe into the next, so that no hole is left between two that touch at their ends
   FAR = 0.03,
   TOP = 0.15; // how high the field is drawn
-
-const melted = (a, b, k) => {
-  const h = Math.max(k - Math.abs(a - b), 0) / k;
-  return Math.min(a, b) - h * h * k * 0.25;
-};
 
 // A row of `TOES` for a toe of a foot that has more or fewer: the great one is its own, the others share the breadth that four have.
 function toeAt(toe, count) {

@@ -1,7 +1,7 @@
 /**
  * Bones lying loose over ground where many have died or been eaten: a battlefield years after, a beast's lair, the floor under a tower. Long
  * bones and skulls, each of a shade of its own; near or far they are one drawn batch. (A few bones on a floor are the kind `strewnBones`; a
- * heap is `emberBoneHeap` or `ashBoneMound`, geometry/props/remains.js.)
+ * heap is `emberBoneHeap` or `ashBoneMound`, geometry/props/bone-heaps.js.)
  *
  * ```js
  * import { mulberry32 } from 'roamwright/math/numbers/random.js';

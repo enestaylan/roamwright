@@ -8,7 +8,7 @@
 import { clamp, lerp } from '../../math/numbers/scalar.js';
 import { BONES } from '../../geometry/bodies/figure-bones.js';
 import {
-  JOINTS,
+  HAND_JOINTS,
   THUMB,
   alongFingers,
   chainOf,
@@ -240,7 +240,7 @@ const HANDS = new Map(), // by the lengths and the number of its fingers,
  * @param {number} [fingers=4] - How many it has beside its thumb, 2 to 6.
  * @returns {object} The hand: `fingers`, `each` bones a finger, `count` bones in all, `length`, `root`, `thumb`, `bind`, `open`, `flat`, `spread`, `shut`.
  */
-function handOf(joints = JOINTS, fingers = 4) {
+function handOf(joints = HAND_JOINTS, fingers = 4) {
   if (!KNOWN.has(joints)) KNOWN.set(joints, []);
   const known = KNOWN.get(joints);
   return (known[fingers] ??= handAlike(joints, fingers));
@@ -297,4 +297,4 @@ function bendingHands(L, hold, hand) {
   return { right: BONES, left: left ? BONES + count : -1, bones: BONES + count * (left ? 2 : 1) };
 }
 
-export { JOINTS as HAND_JOINTS, HAND_LIES, bendingHands, flatPose, handOf, jointsOf, laidPose, pointPose, slackPose, spreadPose, tapPose };
+export { HAND_LIES, bendingHands, flatPose, handOf, jointsOf, laidPose, pointPose, slackPose, spreadPose, tapPose };

@@ -5,7 +5,7 @@
  * @module
  */
 import { clamp, lerp, sstep, TAU } from '../../math/numbers/scalar.js';
-import { BONE, LEGS } from './quadruped.js';
+import { BONE, LEGS } from './quadruped-rig.js';
 
 /** Standing scene horse with no action cue. Its seed staggers the occasional forefoot stamp. */
 export const SCENE_HORSE_IDLE = Object.freeze({ kind: 'idle', time: 0 });

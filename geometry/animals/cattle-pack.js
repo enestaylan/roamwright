@@ -5,7 +5,7 @@
  */
 
 import { lerp, sstep } from '../../math/numbers/scalar.js';
-import { BONE } from '../../motion/animals/quadruped.js';
+import { BONE } from '../../motion/animals/quadruped-rig.js';
 import { onSkin, sheet, strap, taut } from './creature-drape.js';
 
 /** The linear colour of the blanket under a pack. */

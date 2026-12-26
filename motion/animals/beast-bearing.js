@@ -11,7 +11,8 @@ import { setEyes } from './creature-eyes.js';
 import { earFlicks, earHears, noseWorks } from './creature-face.js';
 import { slideBlades, swellRibs } from './creature-sway.js';
 import { NO_GESTURE, apeLimb } from './primate-bearing.js';
-import { BONE, LEGS, stepRig } from './quadruped.js';
+import { stepRig } from './quadruped.js';
+import { BONE, LEGS } from './quadruped-rig.js';
 import { headNod } from './quadruped-gaits.js';
 import { steadyNeck } from './trunk-sway.js';
 

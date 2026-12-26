@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import { clamp, lerp, TAU } from '../../math/numbers/scalar.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { unitInPlace } from '../../math/numbers/vectors.js';
-import { LEAF_CARD_TILES, TILES_ACROSS } from './leaf-atlas.js';
+import { LEAF_CARD_TILES, TILES_ACROSS } from './leaf-tiles.js';
 
 /**
  * The vertex leaf flag (`aLeaf`) of the plant kit: 0 bark, 1 solid foliage, and from LEAF_CARD_BASE a card's corner and tile

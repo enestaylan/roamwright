@@ -33,6 +33,18 @@ const sstep = (start, end, x) => {
   const t = clamp((x - start) / (end - start), 0, 1);
   return t * t * (3 - 2 * t);
 };
+/**
+ * The less of two distances, rounded where they meet, so that two solids melt into one another.
+ *
+ * @param {number} a How far the one is.
+ * @param {number} b And the other.
+ * @param {number} k How far from their meeting the rounding begins, in the same unit.
+ * @returns {number}
+ */
+const melted = (a, b, k) => {
+  const h = Math.max(k - Math.abs(a - b), 0) / k;
+  return Math.min(a, b) - h * h * k * 0.25;
+};
 /** A whole turn in radians. */
 const TAU = Math.PI * 2;
 /**
@@ -96,4 +108,4 @@ const fraction = x => x - Math.floor(x);
  */
 const toByte = value => clamp(Math.round(value), 0, 255);
 
-export { angleDiff, bell, clamp, eased, fraction, lerp, rectMask, sstep, stepTowards, TAU, toByte };
+export { angleDiff, bell, clamp, eased, fraction, lerp, melted, rectMask, sstep, stepTowards, TAU, toByte };

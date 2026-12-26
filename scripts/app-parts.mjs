@@ -28,7 +28,8 @@ import { linkWarnings, threeLink } from './three-link.mjs';
  * @param {string} [options.externalPrefix='../vendor/'] External import prefix left unbundled.
  * @param {string} [options.threeUrl] The self-hosted Three.js as the files import it.
  * @returns {Promise<Record<string, { entryPoint?: string, imports: Array<{ path: string, kind: string, external?: boolean }>,
- *   three: string[] }>>} The files written, each with its imports and the Three.js exports it uses.
+ *   three: string[], home: string }>>} The files written, each with its imports, the Three.js exports it uses and its home: the source module
+ *   that names it from build to build (the first of its own by name, which no other file holds; `<entry>#entry` when it has none).
  */
 export async function linkApp({
   result,
@@ -62,6 +63,10 @@ export async function linkApp({
     const later = workerModules.has(file) ? '' : jobGraphs.map(graph => Number(graph.has(file))).join('');
     groups.set(resolve(file), 'boot-' + hosts + '-' + later);
   }
+  // An entry whose modules others share is a file that only hands their exports on: it holds none of its own, and is told from them so.
+  const homeOf = chunk =>
+    chunk.moduleIds.flatMap(id => Object.keys(original.get(id)?.inputs ?? {})).sort()[0] ??
+    `${original.get(chunk.facadeModuleId)?.entryPoint}#entry`;
   const cached = await cachedStage({
     name: 'app-link',
     sources: [...sources].map(([path, contents]) => ({ path, contents })),
@@ -100,6 +105,9 @@ export async function linkApp({
           entryFileNames: '[name].js',
           chunkFileNames: 'part-[hash].js',
           hashCharacters: 'hex',
+          // Exports keep their names. Lettered in turn (a, b, c), one more in a shared part gave every later one another letter, and so
+          // every file that imports it other content.
+          minifyInternalExports: false,
           onlyExplicitManualChunks: true,
           hoistTransitiveImports: false,
           manualChunks(id) {
@@ -137,6 +145,7 @@ export async function linkApp({
             entryPoint,
             imports: [...imports(chunk.imports, 'import-statement'), ...imports(chunk.dynamicImports, 'dynamic-import')],
             three: chunk.importedBindings[threeUrl] ?? [],
+            home: homeOf(chunk),
           };
           writeFileSync(file, chunk.code);
         }

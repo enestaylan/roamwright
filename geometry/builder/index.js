@@ -2,7 +2,9 @@
 
 export { assemble, definePart, inFrame, jointAt } from './assemble.js';
 export { paint } from './stuff.js';
-export { GeometryBuilder, flatNormals, geometryOf, padParts } from './builder.js';
+export { GeometryBuilder } from './builder.js';
+export { flatNormals, padParts } from '../meshes/part-ops.js';
+export { geometryOf } from '../meshes/geometry-view.js';
 export { createUnitShapes, createFigureUnitShapes, goredDomeGeometry } from './primitives.js';
 export { createShapeBatches, placeInstances, splitInstanceVariants } from './instances.js';
 export { FAR_FORMS, farFormArrays, farFormMatrix, fitFarForm, fitKitFarForm, placeFarForm } from './far-forms.js';

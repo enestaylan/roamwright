@@ -28,8 +28,6 @@ export const CRATER_PALETTE = Object.freeze({
   turf: Object.freeze([0.052, 0.046, 0.03]),
 });
 
-export { defaultCraterDip as craterDip };
-
 /**
  * Build a high-resolution impact crater bowl and thrown-subsoil lip blended cleanly into surrounding
  * sloped ground, ringed by ejected stones.

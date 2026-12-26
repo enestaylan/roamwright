@@ -3,7 +3,7 @@
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';
-import { mix } from './beast-coat.js';
+import { mixInto } from '../../math/numbers/vectors.js';
 
 /**
  * The marks of a rat's coat at a point: a dark back, a pale belly, bare pink feet, ears and tail, laid over its colour in place.
@@ -15,8 +15,8 @@ import { mix } from './beast-coat.js';
  */
 function murineMarks(col, { y, z, ny, face, up, along, fbm }, { dark, pale, seed }, p) {
   const grain = fbm(z * 22, y * 22 + 3, 2, seed + 2);
-  mix(col, dark, 0.5 * p.agouti * sstep(0.45, 0.75, grain) * sstep(-0.2, 0.5, ny));
-  if (face) mix(col, pale, 0.8 * p.pale * Math.max(sstep(0.0, -0.1, up), 0.5 * sstep(0.7, 0.9, along)));
+  mixInto(col, dark, 0.5 * p.agouti * sstep(0.45, 0.75, grain) * sstep(-0.2, 0.5, ny));
+  if (face) mixInto(col, pale, 0.8 * p.pale * Math.max(sstep(0.0, -0.1, up), 0.5 * sstep(0.7, 0.9, along)));
 }
 
 /**

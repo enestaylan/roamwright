@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { geometryOf } from '../geometry/builder/builder.js';
+import { geometryOf } from '../geometry/meshes/geometry-view.js';
 import { createFigureBuilder } from '../geometry/people/figure-body.js';
 import { HEAD_PRESETS } from '../geometry/people/head-presets.js';
 import { figureActor } from '../motion/people/figure-pose.js';

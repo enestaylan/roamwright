@@ -10,6 +10,23 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 
 Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
+## A bone of a beast by its name, to hang something on or to move
+
+`rememberBoneRest` of `motion/animals/quadruped-rig.js`. The skeleton a hound and a horse share: its bones by number, a rig made of them, bound to a skin, and where each bone rests.
+
+```js
+import * as THREE from 'three';
+import { BONE, QUADRUPED_BONES, rememberBoneRest, restoreBoneRest } from 'roamwright/motion/animals/quadruped-rig.js';
+
+const bones = Array.from({ length: QUADRUPED_BONES }, () => new THREE.Bone()), // a beast's own are its rig's `bones`
+  jaw = bones[BONE.jaw];
+rememberBoneRest(jaw);
+jaw.position.y -= 0.02; // metres
+restoreBoneRest(jaw); // back to where it was
+```
+
+**Gives back:** The remembered rest position.
+
 ## A broken block's bare corners, for stones drawn by the hundred or at rest on ground of your own
 
 `brokenRock` of `geometry/stones/broken-rock.js`. Broken rock as it falls and lies: blocks parted along flat joints with their corners chipped, many small to few large, sunk in what they lie on and leaning on one another. Pure arithmetic, worker-safe.
@@ -80,6 +97,20 @@ const leather = paint(into, { color: 0x69493d, of: 'leather', worn: 0.4 }); // t
 ```
 
 **Gives back:** The linear colour. **Shown by:** [scenes.js](../../examples/scenes.js).
+
+## A cut stone whose every face catches the light on its own
+
+`flatNormals` of `geometry/meshes/part-ops.js`. Typed-array part operations shared with GeometryBuilder: four-byte GPU padding and per-triangle flat face normals.
+
+```js
+import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
+import { geometryOf } from 'roamwright/geometry/meshes/geometry-view.js';
+import { flatNormals } from 'roamwright/geometry/meshes/part-ops.js';
+
+const builder = new GeometryBuilder();
+builder.box(0, 0.5, 0, 1, 1, 1, [0.2, 0.2, 0.22]);
+const stone = geometryOf(flatNormals(builder.parts()));
+```
 
 ## A footpath that is level across and climbs evenly
 
@@ -157,6 +188,17 @@ import * as THREE from 'three';
 import { glowMesh } from 'roamwright/rendering/light/glow-mesh.js';
 
 const pane = glowMesh(new THREE.PlaneGeometry(0.6, 0.9), 0xffb45e, 1.4, scene);
+```
+
+## A low outcrop of bedded rock
+
+`beddedOutcrop` of `geometry/land/bedded-outcrop.js`. Low outcrops of bedded rock: beds of uneven height parted by joints into blocks, a soft bed worn back under a hard one, and what broke off them lying on their ledges and about their feet. Pure geometry builders, worker-safe.
+
+```js
+import { beddedOutcrop } from 'roamwright/geometry/land/bedded-outcrop.js';
+
+const near = beddedOutcrop(11),
+  far = beddedOutcrop(11, true); // the same one, coarser
 ```
 
 ## A map baked over a stretch of ground, for its shader to read
@@ -489,6 +531,18 @@ tower.distance(10, 5, 0); // four metres off
 
 **Gives back:** The solid, for `createSolidField`.
 
+## How finely somebody is drawn at a distance, as a crowd does it
+
+`crowdLevel` of `rendering/people/crowd-levels.js`. The levels a crowd draws its people at: the handover distances between the near, medium and light rigged forms and the shared walker beyond, widened by a zoomed camera's magnification (capped for the nearer forms).
+
+```js
+import * as THREE from 'three';
+import { crowdLens, crowdLevel } from 'roamwright/rendering/people/crowd-levels.js';
+
+const lens = crowdLens(new THREE.PerspectiveCamera(50)),
+  level = crowdLevel(12 ** 2, 0, lens); // 12 m away: 3 is the finest, 0 the far form
+```
+
 ## How high the ground stands between the points it was baked at
 
 `gridTriangleHeight` of `geometry/land/grid-sample.js`. Read a regular grid of values between its points: on the two triangles a mesh draws of each cell, so that what stands on a heightfield stands on what is drawn, or blended from a cell's four corners. Plain arithmetic on arrays, safe in a worker; nothing here allocates.
@@ -774,6 +828,17 @@ await bakeRoomMeshesAsync(indoors.entries(kit), worldGroup, { bounds, lamps: [{ 
 ```
 
 **Gives back:** `entries` turns the kit's filled builders into what `bakeRoomMeshesAsync` takes, a mesh to a material.
+
+## The kinds of stuff a house is made of, to give each a material
+
+`tagGround` of `geometry/builder/house-kit-palette.js`. The colours a house kit dresses its houses in, as a world gives them (each has a default): window light, curtains, timber, shutters, awnings and washing; the courtyard house's colours, and the kinds of stuff a house is made of. Colours are linear [r, g, b] or sRGB hex numbers, as noted.
+
+```js
+import { KIT_KEYS, tagGround } from 'roamwright/geometry/builder/house-kit-palette.js';
+
+tagGround(kit, 2.5); // its walls stand on ground 2.5 m high
+const colors = Object.fromEntries(KIT_KEYS.map(key => [key, key === 'roof' ? 0x8a4a34 : 0xcdbfa4])); // for a material each, sRGB hex
+```
 
 ## The light of a low sun and the weather on a ground of my own
 

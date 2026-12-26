@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Vector3 } from 'three';
-import { NOSE_HOLE, ONE_EYE, headFn } from 'roamwright/geometry/people/head-shape.js';
+import { NOSE_HOLE, ONE_EYE } from 'roamwright/geometry/people/head-features.js';
+import { headFn } from 'roamwright/geometry/people/head-shape.js';
 import { capFn, snoutFn } from '../geometry/people/figure-sculpt.js';
 import { faceAt, faceGrid, faceSculpt } from 'roamwright/geometry/people/face-grid.js';
 import { buildEar } from 'roamwright/geometry/people/ear.js';

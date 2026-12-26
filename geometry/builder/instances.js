@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 import { createHash } from '../../math/numbers/random.js';
 import { atOnce } from '../../runtime/frames/in-steps.js';
-import { geometryView } from './builder.js';
+import { geometryView } from '../meshes/geometry-view.js';
 import { whiteInstanceColor } from './instance-color.js';
 import { markStill } from '../meshes/still-mark.js';
 import { stoneFamily, stoneIndexAt } from '../stones/stone-family.js';

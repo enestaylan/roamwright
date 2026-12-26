@@ -13,6 +13,7 @@ import { GB } from '../builder/builder.js';
 import { gateFrame } from './land-town-ground.js';
 import { C, TRS, defaultUnitShapes, stick } from '../builder/primitives.js';
 import { townFacing } from './town-works.js';
+import { tipMidden } from './town-midden.js';
 
 /** Default clearances, colours and thresholds for {@link createTownOutskirts}. */
 export const TOWN_OUTSKIRTS_DEFAULTS = Object.freeze({
@@ -290,43 +291,7 @@ export function createTownOutskirts({
     B.cloth.box(0, -0.06, 0.9, len, 0.1, 1.5, dim(color(cfg.straw, 0.06, R), 0.62));
   }
 
-  // A town's midden: heaps of ash and tipped earth, sherds and bones strewn over them.
-  function midden(builders, random) {
-    for (let i = 0; i < 5; i++) {
-      const a = random() * TAU,
-        r = random() * 3.6,
-        s = 2.4 + random() * 2.8;
-      builders.stone.add(
-        shapes.sph,
-        dim(i % 2 ? cfg.ash : cfg.tipped, 0.82 + random() * 0.36),
-        transform(Math.cos(a) * r, -0.12 * s, Math.sin(a) * r, s, s * 0.36, s * 0.8, random() * TAU),
-      );
-    }
-    for (let i = 0; i < 34; i++) {
-      const a = random() * TAU,
-        radius = Math.sqrt(random()) * 6,
-        y = 0.5 * Math.max(0, 1 - radius / 4.5),
-        isBone = i % 4 === 0;
-      if (isBone)
-        builders.cloth.add(
-          shapes.cyl6,
-          dim(cfg.bone, 0.85 + random() * 0.25),
-          transform(Math.cos(a) * radius, y + 0.04, Math.sin(a) * radius, 0.05, 0.3 + random() * 0.25, 0.05, random() * TAU, Math.PI / 2),
-        );
-      else
-        builders.cloth.box(
-          Math.cos(a) * radius,
-          y + 0.03,
-          Math.sin(a) * radius,
-          0.1 + random() * 0.2,
-          0.03,
-          0.08 + random() * 0.16,
-          dim(cfg.sherd, 0.75 + random() * 0.5),
-          random() * TAU,
-          (random() - 0.5) * 0.5,
-        );
-    }
-  }
+  const midden = (builders, random) => tipMidden(builders, random, { shapes, transform, tones: cfg });
 
   // Simplified silhouettes that read from a kilometre away, sharing origins and orientations with detailed placements.
   const distantProp = new Map([

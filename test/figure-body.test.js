@@ -4,7 +4,8 @@ import { createBodyOrders, createFigureAssembler, createFigureBuilder, geometryO
 import { bladeKind, buildTool, lyingFlat } from '../geometry/props/tool-kinds.js';
 import { createKindList, defineKind } from '../runtime/kinds/kinds.js';
 import { EYE_L } from '../geometry/bodies/figure-bones.js';
-import { HAND_JOINTS, handOf } from '../motion/people/figure-fingers.js';
+import { handOf } from '../motion/people/figure-fingers.js';
+import { HAND_JOINTS } from '../geometry/people/hand-bones.js';
 
 const LOOK = { garb: 'tunic', h: 1, w: 1, skin: 0xb98f6e, hair: 0x2a2018, c1: 0x445566, c2: 0x332211, hairStyle: 'short' };
 const vertices = body => body.parts.position.length / 3;
