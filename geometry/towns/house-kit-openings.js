@@ -101,7 +101,7 @@ export function litAt(warm, pick, door = false) {
  * @param {object} o.palette - The house palette (`HOUSE_PALETTE`'s keys).
  * @returns {object} `kitWindow(kit, put, u, y, w, h, o)`, a window in a wall (its glass, curtains or a shutter behind it, frame,
  * sill, stain, lintel, shutters, a flower box; with `o.arched`, a half-round head within its h, if h leaves light under
- * it); `kitDoor(kit, house, put, u, o)`, a door with panels, frame, steps and now and then a canopy; `kitBarrel(kit, put, u, out, scale, random)`; `kitShop(kit, house, put, u, w)`, a shop front with its awning;
+ * it; with `o.bare`, nothing hung behind its glass); `kitDoor(kit, house, put, u, o)`, a door with panels, frame, steps and now and then a canopy; `kitBarrel(kit, put, u, out, scale, random)`; `kitShop(kit, house, put, u, w)`, a shop front with its awning;
  * `takeLitWindows(from)`, the lit windows low enough to light the street noted since the last call (each [x, z, facing x,
  * facing z, width]); `litWindowCount()`; `addLitWindows(windows, at)`, notes windows built elsewhere (a worker).
  */
@@ -241,7 +241,8 @@ export function createHouseKitOpenings({ U: shapes, kitFrame, palette }) {
     // the sill line. The glass is laid only where neither hangs, and where they hang the shell lays their plain stand-ins in its
     // plane (SHELL_CLOTH): a block built without its small parts (the middle distance) shows each window's curtains and shutter
     // as its near build and its far facade do, and near, the cloth and board in front cover them whole.
-    const hung = !options.lite && width > 0.5,
+    const close = !options.lite && width > 0.5,
+      hung = close && !options.bare,
       curtained = hung && chance(1) < 0.6,
       curtainWidth = curtained ? width * (0.16 + 0.22 * chance(2)) : 0, // each curtain's width
       inner = hung && !curtained && chance(4) < 0.3 ? (chance(5) < 0.5 ? -1 : 1) : 0, // the side an inner shutter closes, 0 for none
@@ -256,7 +257,7 @@ export function createHouseKitOpenings({ U: shapes, kitFrame, palette }) {
       put(kit.trim, shapes.quad, dim(options.frame, 0.7), u + (inner * width) / 4, y, 0.052, width / 2, lightsHeight, 1);
       put(kit.wood, shapes.quad, dim(options.frame, 0.7), u + (inner * width) / 4, y, 0.035, width / 2, lightsHeight, 1);
     }
-    if (lit && hung)
+    if (lit && close)
       put(
         kit.glass,
         shapes.quad,

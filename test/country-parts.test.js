@@ -103,6 +103,9 @@ test('a stone takes moss on its upper side alone, and shingle lies flat', () => 
   for (let i = 0; i < mossed.rock.p.length / 3; i++)
     if (green(mossed.rock, i) - green(bare.rock, i) > 0.1) taken[mossed.rock.n[i * 3 + 1] > 0 ? 0 : 1]++;
   assert.ok(taken[0] > 30 && taken[1] < taken[0] / 20, taken.join(' up, down '));
+  const none = builders('rock');
+  stone(none, { wide: 2, stone: 0x808080, mottled: 0, moss: 0x00ff00, mossy: 0, seed: 4 });
+  assert.deepEqual([...none.rock.c], [...bare.rock.c]);
   const high = [1, 0.4].map(tall => {
     const into = builders('rock');
     stones(into, { count: 1, least: 1, most: 1, tall, seed: 2 });

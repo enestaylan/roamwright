@@ -560,13 +560,20 @@ test('the earth of a joisted roof may have a colour of its own', () => {
   assert.ok(tones({ soil: 0x553311 }) > tones({}));
 });
 
-test('an empty window has no glass, and chips on a floor are not sunk in it', () => {
+test('an empty window has no glass and a bare one no curtains, and chips on a floor are not sunk in it', () => {
   const kit = houses.kitNew(),
     into = houses.site(kit, { seed: 4 });
   fronts.windowRows(into, { empty: true });
   assert.equal(kit.glass.p.length, 0);
   fronts.windowRows(into, {});
   assert.ok(kit.glass.p.length);
+  const hangs = told => {
+    const own = houses.kitNew();
+    fronts.windowRows(houses.site(own, { seed: 4 }), { columns: [-4, -2, 0, 2, 4], ...told });
+    return own.cloth.p.length;
+  };
+  assert.ok(hangs({}) > 0);
+  assert.equal(hangs({ bare: true }), 0);
   const low = sunk => span(built(site => blocks.rubbleHeap(site, { size: 0.3, sunk })).corners, 1)[0];
   near(low(0.13) - low(0.02), -0.11, 'as deep as it is told');
 });

@@ -59,6 +59,7 @@ export const windowRows = placedPart(
     arched: [false],
     coarse: [false], // a flat frame and no curtains, for a wall that is not seen close by
     but: [null], // `[column, row]` of those left out: a door is there
+    bare: [false], // glass with neither curtain nor shutter behind it: nobody has lived here for long
     empty: [false], // no glass: the dark inside a house nobody lives in
     lit: [0],
     light: [null, 0, 40], // which of the kit's lamplights; null, by chance
@@ -82,6 +83,7 @@ export const windowRows = placedPart(
       look = {
         arched: own.arched,
         lite: own.coarse,
+        bare: own.bare,
         frame: woodOf(into, own.frame ?? own.wood),
         sill: stoneOf(into, own.sill),
         ...optional('lintel', own.lintel),

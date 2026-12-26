@@ -90,7 +90,7 @@ export const stone = definePart(
             foot: -whole / size / 2,
           }),
       shape = new THREE.BufferGeometry();
-    if (own.moss !== null) grown({ position, normal, color }, C(own.moss), C(own.stone), mossy);
+    if (own.moss !== null && mossy) grown({ position, normal, color }, C(own.moss), C(own.stone), mossy);
     for (const [name, values] of Object.entries({ position, normal, color }))
       shape.setAttribute(name, new THREE.BufferAttribute(values, 3));
     shape.computeBoundingBox();

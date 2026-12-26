@@ -50,10 +50,24 @@ test('a normal and a colour of four bytes go with their corner, and rock is give
   assert.equal(built.aTag.length, built.position.length / 3);
 });
 
+test('a stone among triangles that share their corners is still drawn as rock, and they still share them', () => {
+  const into = heap(),
+    first = into.count / 3;
+  for (const [x, z] of [[0, 0], [1, 0], [1, 1], [0, 1]]) into.raw(x, 30, z, 0, 1, 0, 1, 1, 1); // prettier-ignore
+  into.triangles(first, [0, 2, 1, 0, 3, 2]);
+  into.add(stone, [0, 1, 0], TRS(40, 0, 0, 1, 1, 1));
+  const { built, stones } = partStones(into.parts(true)),
+    corners = (2 * numbersOf(block)) / 3;
+  assert.equal(built.position.length / 3, corners + 4);
+  assert.deepEqual([...built.index.subarray(corners)], [0, 2, 1, 0, 3, 2].map(k => corners + k)); // prettier-ignore
+  assert.equal(stones.index, undefined); // each of a stone's corners is its own
+  assert.equal(stones.position.length, 2 * numbersOf(stone) + numbersOf(crag));
+});
+
 test('what is told of no rock, holds no stone or is of a piece with it stays one mesh; stones alone are one of rock', () => {
   assert.equal(heap().mesh(new THREE.MeshBasicMaterial(), null).children.length, 0);
   assert.equal(new GB().add(block, [1, 1, 1], TRS(0, 0, 0, 1, 1, 1)).mesh(walls, null).children.length, 0);
-  assert.equal(partStones({ ...heap().parts(true), index: new Uint16Array(3) }), null);
+  assert.equal(partStones({ ...heap().parts(true), aPaint: new Uint8Array(3) }), null);
   const alone = new GB().add(stone, [1, 1, 1], TRS(0, 0, 0, 1, 1, 1)).mesh(walls, null);
   assert.equal(alone.material.name, 'rock');
   assert.equal(alone.children.length, 0);
