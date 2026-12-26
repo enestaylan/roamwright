@@ -21,6 +21,7 @@
 #   RUNNER_NICE            the make's niceness there (default: 10, or 0 for a RUNNER_PRIORITY make)
 #   REMOTE_MAKE_ENGINE     the engine's folder name in a world's checkout (default: roamwright)
 #   REMOTE_MAKE_BACK       outputs copied back when the make wrote them, and never sent (default: index.html app vendor)
+#   REMOTE_MAKE_LEAVE      paths of the project no make needs (sources of its own, scans, books): never sent, and a copy that has one loses it
 #   REMOTE_MAKE_PASS       names of environment variables passed to the make with their values here
 #   REMOTE_MAKE_DIR_VAR    the name of a variable the make gets holding its own folder there (a world's main checkout)
 #   REMOTE_MAKE_PW_ENV     a page driver's prefix (tools/page-driver.cjs): the make gets <prefix>_PW and <prefix>_SHELL naming
@@ -130,7 +131,7 @@ if [ -n "${REMOTE_MAKE_PW_ENV:-}" ]; then
   [ -n \"\$pw_shell\" ] && export ${pw_prefix}_SHELL=\$pw_shell"
 fi
 # the passes each repository copied has recorded (its git folder's passed/), mirrored with the ones recorded there
-PASSED_HERE=
+PASSED_HERE= PASSED_DAYS=4 # an older pass is worth less than carrying it both ways with every make
 for repo in "$TREE" ${embedded:+"$TREE/$embedded"}; do
   in_git "$repo" && PASSED_HERE="$PASSED_HERE $(git -C "$repo" rev-parse --path-format=absolute --git-common-dir)/passed"
 done
@@ -151,6 +152,7 @@ ssh -o BatchMode=yes "$HOST" "mkdir -p ~/$DIR/.remote-make ~/$BUILDS/passed ~/$B
 excludes="--exclude=.git --exclude=node_modules --exclude=.venv --exclude=/.agents_run --exclude=/.site --exclude=/.remote-make --exclude=/.vercel" # .vercel: deploy settings and their temp files, never built; one vanishing mid-copy failed a publish
 excludes="$excludes --filter=H_*.key --filter=H_.env*"                                                                                              # keys never leave this Mac; hidden, not excluded, so a copy that has one loses it
 excludes="$excludes --exclude=build/docs"                                                                                                           # the reference's pages: written anew by any docs check, which a copy would find half done
+for left in ${REMOTE_MAKE_LEAVE:-}; do excludes="$excludes --filter=H_/$left"; done
 for out in $BACK; do excludes="$excludes --exclude=/$out"; done
 rsync -a --delete $excludes "$TREE/" "$HOST:$DIR/" || exit 1
 if [ -n "$pinned" ]; then
@@ -160,7 +162,9 @@ else
   ssh -o BatchMode=yes "$HOST" "rm -rf ~/$DIR/.remote-make/engine"
 fi
 for passed in $PASSED_HERE; do
-  [ ! -d "$passed" ] || rsync -a "$passed/" "$HOST:$BUILDS/passed/" || exit 1
+  [ -d "$passed" ] || continue
+  find "$passed" -type f -mtime "+$PASSED_DAYS" -delete 2>/dev/null
+  rsync -a "$passed/" "$HOST:$BUILDS/passed/" || exit 1
 done
 
 # ── Install, only what changed, then lay the installed engine package over node_modules ──────────────────────────────────
@@ -211,7 +215,7 @@ ssh "$HOST" "
   _rw_queued=\$(date +%s)
   $TAKE_TURN
   echo \"$NAME: queued \$((\$(date +%s) - _rw_queued)) s for turn \${TURN:-none} there\"
-  find ~/$BUILDS/passed -type f -mtime +30 -delete 2>/dev/null
+  find ~/$BUILDS/passed -type f -mtime +$PASSED_DAYS -delete 2>/dev/null
   cd ~/$DIR || exit 1
   $PW_ENV_THERE
   touch .remote-make/began

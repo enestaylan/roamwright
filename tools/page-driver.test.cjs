@@ -231,3 +231,33 @@ test('enter navigates, waits for the title screen, clicks start, and waits for p
   driver.longRun(1e6);
   for (const name of ['PW', 'SHELL']) delete process.env['ENTERWORLD_' + name];
 });
+
+test('a visit has a context of its own, remembers what it is told, and says the errors of its page', async t => {
+  const said = [],
+    did = [];
+  t.mock.method(console, 'log', (...words) => said.push(words.join(' ')));
+  Object.assign(process.env, { VISITWORLD_PW: standIn(), VISITWORLD_SHELL: '/a/shell' });
+  const driver = createPageDriver({ env: 'VISITWORLD', base: 'http://localhost:9000/' });
+  for (const name of ['PW', 'SHELL']) delete process.env['VISITWORLD_' + name];
+  const page = {
+      on: (name, call) => (page[name] = call),
+      goto: async url => did.push(url.replace(/v=.*/, 'v')),
+      waitForFunction: async () => {},
+      evaluate: async () => {},
+    },
+    context = { addInitScript: async (_, pairs) => did.push(pairs), newPage: async () => page },
+    browser = { newContext: async options => (did.push(options), context) };
+  const visit = await driver.openWorld(browser, { address: 'location/mill', prepare: async (...held) => did.push(held.length) });
+  assert.deepEqual(visit, { context, page });
+  assert.deepEqual(did, [
+    { viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 },
+    [
+      ['visitworld:quality', 'high'],
+      ['visitworld:muted', '1'],
+    ],
+    2,
+    'http://localhost:9000/?r=location/mill&v',
+  ]);
+  page.pageerror(new Error('no such stone'));
+  assert.deepEqual(said, ['PAGE ERROR no such stone']);
+});
