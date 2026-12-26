@@ -5,6 +5,7 @@
  * ```js
  * import { createDrawnLights } from 'roamwright/rendering/light/drawn-lights.js';
  *
+ * const pointScale = { value: 800 }; // pixels to a metre, one metre from the eye
  * const wisps = createDrawnLights({ sites: [[20, 3, 0], [-14, -2, 9]], count: 900, color: 0xc0d892, pointScale, random: Math.random, parent: scene });
  * wisps.step(7); // in every frame, the seconds since they first showed
  * ```

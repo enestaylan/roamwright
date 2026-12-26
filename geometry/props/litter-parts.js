@@ -3,10 +3,8 @@
  * told, and leaves free what is to stay bare. For stones on the ground there are `stones`, for leaves the wind drives `createBlownLeaves`.
  *
  * ```js
- * import { GeometryBuilder } from 'roamwright';
  * import { woodLitter } from 'roamwright/geometry/props/litter-parts.js';
  *
- * const into = new GeometryBuilder(), groundAt = (x, z) => 0.2 * Math.sin(x) * Math.cos(z);
  * woodLitter(into, { groundAt, wide: 30, deep: 20, count: 300, long: [0.2, 1.4], sprays: 4 }); // splinters
  * woodLitter(into, { groundAt, wide: 12, deep: 12, count: 1500, long: [0.09, 0.2], thick: 0.012, colors: [0x806545, 0x4d392e], seed: 2 }); // needles
  * ```

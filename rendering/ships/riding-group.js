@@ -3,8 +3,12 @@
  * ship, in a group that takes her matrix each frame, instead of being moved piece by piece.
  *
  * ```js
- * const { group, ride } = createRidingGroup(harbour, matrix, 'The Gull rigging'); // `matrix` is where she rides
- * group.add(rigging);
+ * import { Group, Matrix4 } from 'three';
+ * import { createRidingGroup } from 'roamwright/rendering/ships/riding-group.js';
+ *
+ * const matrix = new Matrix4();
+ * const { group, ride } = createRidingGroup(scene, matrix, 'The Gull rigging'); // `matrix` is where she rides
+ * group.add(new Group());
  * ride(); // each frame, after her matrix was set
  * ```
  *

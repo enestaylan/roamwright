@@ -200,6 +200,18 @@ const { uniforms, packedShadowGLSL } = createCloudField(),
   ground = createCountryGroundMaterial({ grain, clouds: { uniforms, shadeGLSL: packedShadowGLSL } });
 ```
 
+## The houses of a street from where its fronts begin and end
+
+`frontageBays` of `math/plane/frontage.js`. Street fronts cut into bays: a plan says where each unbroken front begins and ends, and this shares it out among houses as near to a wished breadth as fills it. What each bay is, a house, a store or a yard, is the plan's own.
+
+```js
+import { frontageBays } from 'roamwright/math/plane/frontage.js';
+
+frontageBays([-40, -15, -11, 9], 8.5); // three houses, a lane of four metres, two houses
+```
+
+**Gives back:** The bays: the middle and breadth of each, where its front begins and ends, and whether it is the first or the last of that.
+
 ## The inside of a building of an open place, lit by its own lamps and windows
 
 `createIndoorKit` of `rendering/rooms/indoor-kit.js`. What a world's own building kit needs to build indoors, in a house that stands in the open: copies of its materials that read a room's baked light (`createIndoorKit`), and a sheet of darkness that hides what sits behind it (`darkVeil`). A room that is a space of its own is finished by `finishRoom` (rendering/rooms/room-space.js) instead.
@@ -257,6 +269,48 @@ const random = mulberry32(7),
   bed = groundBed({ rings: 6, sides: 24, reach: [4, 5], random, rise: d => 0.04 * (1 - d), tint: () => [0.3, 0.28, 0.25] }),
   shards = strewShards({ count: 200, reach: [4, 5], random, tint: () => [0.4, 0.38, 0.33] });
 ```
+
+## The walk of a film's people along a road, in a file or as a group, without working out each leg's seconds
+
+`walkSteps` of `runtime/films/script-ways.js`. The steps of a film for people who are on their way: along marks at one pace, each leg begun as the last one ends; a part of a long road that many share, each at a place in the file; a group that keeps its order; and guards who do not wait like posts. Each gives rows of a scene's script (`scene-script.js`), to be put among the others in the order of their times. Metres and seconds are written to the hundredth.
+
+```js
+import { fileSteps, walkSteps } from 'roamwright/runtime/films/script-ways.js';
+
+walkSteps(2, 'ann', [[0, 0], [4, 0], [4, 6]], { pace: 1.3 });
+// [[2, 'move', 'ann', 4, 0, 3.08], [5.08, 'move', 'ann', 4, 6, 4.62]]
+const road = [[0, 0], [0, -40], [30, -70]];
+[...fileSteps(0, 'ox', road, [6, 60], { pace: 1 }), ...fileSteps(0, 'carter', road, [4, 58], { pace: 1, side: 1.2 })];
+```
+
+**Gives back:** The steps.
+
+## Trees blown down, with the boughs of those that stand
+
+`laidCrown` of `geometry/plants/laid-crown.js`. Where the crown of a standing tree lies once the tree has fallen: the same boughs, laid along the slope from its foot, crushed flat under their own weight and rolled any way. So a wood blown down is made of the wood that stands (`plant-trees.js`), with a trunk and a torn-up plate of its own.
+
+```js
+import { laidCrown } from 'roamwright/geometry/plants/laid-crown.js';
+
+const at = laidCrown({ x: 4, z: 0, away: Math.PI, high: 11, thick: 0.9, tall: 10.4, groundAt, random: Math.random });
+const firs = [at]; // among the matrices of the standing ones
+```
+
+**Gives back:** Where the model goes.
+
+## White water on a reef or a bar seen from the shore
+
+`surfSpray` of `rendering/effects/surf-spray.js`. Spray thrown up along a line of breakers far off: a reef, a bar, the mouth of a bay, where the waves themselves are too small to see. What throws the spray is the world's own (`particle-bursts.js`).
+
+```js
+import { surfSpray } from 'roamwright/rendering/effects/surf-spray.js';
+
+const spray = (x, y, z, count, size, up) => {}; // the world's own: throws `count` drops from there
+const surf = surfSpray(spray, { x: 0, z: -110, level: 0.5 });
+surf(0.016); // in every frame, the seconds since the last
+```
+
+**Gives back:** What moves them on by some seconds.
 
 ## Wood that takes the light and shows its grain
 

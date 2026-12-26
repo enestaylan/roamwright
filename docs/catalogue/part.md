@@ -799,11 +799,13 @@ for (const post of posts) capDome(into, { at: post.top.at, fits: post.top, over:
 `createCalledDoor` of `motion/rooms/called-door.js`. A door that a script opens and shuts, with nobody's hand on it: the leaf of a house that lets in whom it chooses, a gate a guard has open in a film. It gathers way, slows before it is as far as it goes and comes to its frame softly, and a wide leaf goes more slowly than a narrow one, as every door of the engine's (`door-swing.js`). It is told by a share, so a cue needs no angle. Pure: it says how far the leaf stands open, and whoever drew it turns it.
 
 ```js
+import { Group } from 'three';
 import { createCalledDoor } from 'roamwright/motion/rooms/called-door.js';
 
+const hinge = new Group(); // the leaf hangs in it
 const door = createCalledDoor({ width: 1.2 }, angle => (hinge.rotation.y = angle));
 door.open(); // on a cue; `door.open(0.4)` leaves it ajar, `door.open(0)` lets it fall to
-door.tick(dt); // each frame
+door.tick(0.016); // each frame, the seconds since the last
 door.reset(); // shut at once, for a scene that starts again
 ```
 
@@ -1295,6 +1297,19 @@ import { holeThrough } from 'roamwright/geometry/props/wall-hole.js';
 
 holeThrough(new GeometryBuilder(), { wide: 2.4, high: 2, brick: [0.5, 0.25, 0.3], stone: 0xb9ad98, fallen: 30 }); // a wall of blocks
 ```
+
+## A hole burnt through a floor, its edge still alight
+
+`createBurntHole` of `rendering/effects/burnt-hole.js`. A hole burnt through a floor, a deck or a sail: black where it is gone, a rim that glows and cools, and char about it.
+
+```js
+import { createBurntHole } from 'roamwright/rendering/effects/burnt-hole.js';
+
+const hole = createBurntHole({ gone: 0.16, seed: 3, parent: scene });
+hole.cool(2.5); // in every frame, the seconds since it was burnt
+```
+
+**Gives back:** The hole, and what sets it for the seconds since it was burnt.
 
 ## A hole torn in the air that someone comes or goes through
 
@@ -2313,12 +2328,12 @@ const burn = new Mesh(laidOutlines([raggedRing(0.2, { seed: 4 })]), black);
 import { createHouseKit, createUnitShapes } from 'roamwright';
 import { benchedPath, hillStair } from 'roamwright/geometry/towns/slope-parts.js';
 
-const houses = createHouseKit({ shapes: createUnitShapes() }),
-  hill = (x, z) => Math.max(0, 9 - Math.hypot(x, z) * 0.4), // metres over the building's own ground
-  into = houses.site({ ...houses.kitNew(), groundAt: hill }, { seed: 3 });
-hillStair(into, { onGround: true, points: [[20, 4], [10, 9], [4, 2]], parapet: 0.6 });
+const houses = createHouseKit({ shapes: createUnitShapes() });
+const groundAt = (x, z) => Math.max(0, 9 - Math.hypot(x, z) * 0.4); // metres over the building's own ground
+const site = houses.site({ ...houses.kitNew(), groundAt }, { seed: 3 });
+hillStair(site, { onGround: true, points: [[20, 4], [10, 9], [4, 2]], parapet: 0.6 });
 const round = Array.from({ length: 48 }, (_, i) => [Math.sin(i / 7.64) * 13, Math.cos(i / 7.64) * 13]);
-benchedPath(into, { onGround: true, points: round, closed: true, gaps: [[12, 7, 4]] });
+benchedPath(site, { onGround: true, points: round, closed: true, gaps: [[12, 7, 4]] });
 ```
 
 ## A stretcher, or somebody asleep or sick under a blanket
@@ -2335,6 +2350,20 @@ const { slung } = carryingPoles(into, { long: 2.4 });
 sling(into, { at: slung.at, fits: slung });
 const { neck } = underBlanket(into, { at: slung.at, cloth: 0x6d6654 }); // where a head goes, its face up
 ```
+
+## A swarm of lights that gathers from many places and goes out in one
+
+`createDrawnLights` of `rendering/light/drawn-lights.js`. Lights drawn from many places into one: sparks, wisps or souls that hang in threads between where they came from and a middle, then twist together, shrink into it and go out. Several swarms, each a little later than the last, come as waves.
+
+```js
+import { createDrawnLights } from 'roamwright/rendering/light/drawn-lights.js';
+
+const pointScale = { value: 800 }; // pixels to a metre, one metre from the eye
+const wisps = createDrawnLights({ sites: [[20, 3, 0], [-14, -2, 9]], count: 900, color: 0xc0d892, pointScale, random: Math.random, parent: scene });
+wisps.step(7); // in every frame, the seconds since they first showed
+```
+
+**Gives back:** The swarm, and what sets it for a second.
 
 ## A swarm that settles, rises and follows in a film
 
@@ -2948,6 +2977,17 @@ console.log(heap.count);
 
 **Gives back:** Its corners with their normals, and its bounding box.
 
+## Cargo on a deck or a cart, covered and tied down
+
+`lashedCover` of `geometry/props/lashed-cover.js`. A cover of canvas drawn over cargo and lashed down: what is under it shows only as a swelling with creases across it. Two cords go over it, and its hem has eyelets with their ends of line.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { lashedCover } from 'roamwright/geometry/props/lashed-cover.js';
+
+lashedCover(new GeometryBuilder(), { wide: 2.7, deep: 3, high: 0.8 });
+```
+
 ## Carved writing, a painted sign, a scrawl or moss on a wall
 
 `signRows` of `geometry/towns/wall-marks.js`. What is cut, scratched or painted on a wall: rows of signs that nobody can read any more, a drawing told as its strokes, the print of a hand; and the moss that grows there. Each lies on a wall's face, its front to +z, and is a thin layer of flat strokes. It is built into a house's site (`houseKit.site`). Worker-safe.
@@ -3064,6 +3104,17 @@ boxSeat(yard, { at: front.at, fits: front });
 roofRail(yard, { at: top.at, fits: top });
 ```
 
+## Fibres or rags of bark hanging from a tree
+
+`hungBark` of `geometry/plants/hung-bark.js`. Bark that peels: long pale fibres that hang in loops and rags from the lower bole of a tree, as on a cedar, a melaleuca or an old birch.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { hungBark } from 'roamwright/geometry/plants/hung-bark.js';
+
+hungBark(new GeometryBuilder(), { high: 1.4, girth: 0.22, strips: 9 });
+```
+
 ## Fire on something that is carried, thrown or put down
 
 `createHeldFlames` of `rendering/effects/held-flames.js`. Flames on a thing that is carried, thrown or set down in a film: a torch in a hand, a burning spear, an arrow alight, a watch fire's coals. Each tongue is a small shape that adds its light to what is behind it and licks from its own root, so it goes with whatever holds it; a fire that stays where it burns has the world's particles instead (`fireOnCoals`, runtime/towns/effect-sites.js).
@@ -3106,6 +3157,18 @@ const ground = (x, z) => 0.2 * Math.sin(x) * Math.cos(z),
 strewGrit(pieces, { shape: gravelStone(), count: 400, area: [-10, -10, 10, 10], ground });
 layFootprints(pieces, { shape: createUnitShapes().sph, line: [[0, 8], [1, 0], [0, -8]], ground, seed: 2 });
 console.log(pieces.count);
+```
+
+## Fruit, eggs, shot or shellfish piled up
+
+`tieredHeap` of `geometry/props/tiered-heap.js`. Small things piled by hand, each tier a little smaller than the one it lies on: fruit on a stall, eggs, loaves, shellfish with their halves a little open, shot beside a gun.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { tieredHeap } from 'roamwright/geometry/props/tiered-heap.js';
+
+tieredHeap(new GeometryBuilder(), { across: 5, along: 8, tiers: 3, tones: [0xa95132, 0xc28d42] });
+tieredHeap(new GeometryBuilder(), { each: [0.115, 0.066, 0.21], split: true, tones: [0xb1a389, 0x4a4840] });
 ```
 
 ## Grass and flowers on a mound, a roof or a plot, and the nest of ants; a heap of mud that slumps
@@ -3621,10 +3684,8 @@ blows.onParry(0, 1.2, 0, { x: 0, y: 0, z: 0.5 }, 0, 1, false, false); // 18 whit
 `woodLitter` of `geometry/props/litter-parts.js`. What falls in a wood and stays: splinters and torn twigs, needles, bark. It lies on the ground however that rises, thicker towards a place if told, and leaves free what is to stay bare. For stones on the ground there are `stones`, for leaves the wind drives `createBlownLeaves`.
 
 ```js
-import { GeometryBuilder } from 'roamwright';
 import { woodLitter } from 'roamwright/geometry/props/litter-parts.js';
 
-const into = new GeometryBuilder(), groundAt = (x, z) => 0.2 * Math.sin(x) * Math.cos(z);
 woodLitter(into, { groundAt, wide: 30, deep: 20, count: 300, long: [0.2, 1.4], sprays: 4 }); // splinters
 woodLitter(into, { groundAt, wide: 12, deep: 12, count: 1500, long: [0.09, 0.2], thick: 0.012, colors: [0x806545, 0x4d392e], seed: 2 }); // needles
 ```
@@ -3831,11 +3892,11 @@ archway(into, { ahead: 20, wide: 8, deep: 4, high: 9, clear: 6 }); // the way in
 `createRidingDeck` of `motion/ships/riding-deck.js`. The deck of something that rides, as one walks on it: a ship at her berth, a raft, a lift, the howdah of a beast. Whoever stands there goes up, down and over with it. Told where it is now and how high its floors are in its own frame, it says how high they are in the world.
 
 ```js
-import { createRidingDeck } from 'roamwright/motion/ships/riding-deck.js';
+import { Matrix4 } from 'three';
 
 const matrix = new Matrix4(); // where she rides, set each frame
 const deck = createRidingDeck(matrix, { half: [2.4, 14], heightAt: (x, z) => (z < -9 ? 3.1 : 1.8) }); // her forecastle and her waist
-deck(player.x, player.z); // metres, or -Infinity beside her
+deck(1.2, -10); // metres, or -Infinity beside her
 ```
 
 **Gives back:** The height of the floor over a place of the world, metres; -Infinity where there is none.
@@ -3850,6 +3911,17 @@ import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
 
 defineKind('people', 'fullers', { title: 'Fullers', look: { build: 1.1, hands: { skin: 0x3f6fae } }, face: { man: { nose: 1.3 } } });
 const look = ofPeople({ people: 'fullers', garb: 'tunic' }); // `w: 1.1` and blue hands, and the tunic it was told
+```
+
+## The nest of a large bird, a dragon or a swamp beast, on the ground, a tower or a crag
+
+`stickNest` of `geometry/props/stick-nest.js`. A nest of sticks on the ground or a height, of any size: a mound, stems woven round it from its foot to its rim, and a hollow of trodden earth within the rim. What lies in it, eggs, bones, a hoard, is set at its joint `hollow`.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { stickNest } from 'roamwright/geometry/props/stick-nest.js';
+
+const { hollow } = stickNest(new GeometryBuilder(), { wide: 2.8, high: 0.8 }); // a stork's; hollow.at, and how wide it is
 ```
 
 ## The parts of a machine that move, each apart, round the axis it turns on
@@ -3894,10 +3966,11 @@ const rings = landEdgeRings({
 `createMooringLines` of `rendering/ships/mooring-lines.js`. The hawsers a ship is made fast by: each from a bollard, which stands still, to a place on her rail, which rides and rolls with her. They are drawn anew as she moves, and not at all from so far off that nobody sees a rope.
 
 ```js
+import { Matrix4 } from 'three';
 import { createMooringLines } from 'roamwright/rendering/ships/mooring-lines.js';
 
-const lines = createMooringLines(harbour, { leads: [{ from: [12, 2.8, 7.4], to: [2.1, 3.2, -9] }], name: 'The Gull' });
-lines.update(matrix, camera.position); // each frame, with where she rides
+const lines = createMooringLines(scene, { leads: [{ from: [12, 2.8, 7.4], to: [2.1, 3.2, -9] }], name: 'The Gull' });
+lines.update(new Matrix4(), camera.position); // each frame, with where she rides
 ```
 
 **Gives back:** `update` lays them to where she rides now.
@@ -3988,6 +4061,18 @@ beakedSkull(into, shapes, { x: 0, y: 0, z: 0, yaw: 0.6, tone, dark: [0.05, 0.04,
 fingerBones(into, shapes, { x: 1, z: 0, yaw: 0, tone, groundAt: () => 0 });
 ```
 
+## The tiled floor of a ruin, or tiles laid bare in the side of a pit
+
+`brokenTiles` of `geometry/props/broken-tiles.js`. A tiled floor that has cracked and lost some of its tiles, following the ground it lies on, its tiles of two colours in turn and some of them with a figure on them.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { brokenTiles } from 'roamwright/geometry/props/broken-tiles.js';
+
+const leaf = [[[-0.2, 0], [0.1, 0.12], [0.1, -0.12]]]; // corners in metres about the middle of its tile
+brokenTiles(new GeometryBuilder(), { across: 9, along: 11, figure: leaf, groundAt: (x, z) => 0.1 * z });
+```
+
 ## The walls, the battlements or the great door of a castle
 
 `deepWall` of `geometry/towns/keep-parts.js`. The parts of a keep, the great tower of an old stronghold: thick walls between buttresses with few openings set deep in them, a battered foot, a crenellated head on corbels, a walk of leads, and a great arched door over low steps. Parts of a house as those of house-parts.js; a wall or a gatehouse of your own takes the head and the door as well. Worker-safe.
@@ -4019,10 +4104,12 @@ shipBones(into, { at: standing(12, 0, 4, 1.1), long: 7, planked: 0.2, broken: 0.
 `createRidingGroup` of `rendering/ships/riding-group.js`. What stands aboard something that rides and goes with it: the great bow on a fore deck, casks, a lookout's basket. Built in the frame of the ship, in a group that takes her matrix each frame, instead of being moved piece by piece.
 
 ```js
+import { Group, Matrix4 } from 'three';
 import { createRidingGroup } from 'roamwright/rendering/ships/riding-group.js';
 
-const { group, ride } = createRidingGroup(harbour, matrix, 'The Gull rigging'); // `matrix` is where she rides
-group.add(rigging);
+const matrix = new Matrix4();
+const { group, ride } = createRidingGroup(scene, matrix, 'The Gull rigging'); // `matrix` is where she rides
+group.add(new Group());
 ride(); // each frame, after her matrix was set
 ```
 

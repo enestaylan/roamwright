@@ -5,8 +5,8 @@
  * ```js
  * import { laidCrown } from 'roamwright/geometry/plants/laid-crown.js';
  *
- * const at = laidCrown({ x: 4, z: 0, away: Math.PI, high: 11, thick: 0.9, tall: 10.4, groundAt, random });
- * firs.push(at); // among the matrices of the standing ones
+ * const at = laidCrown({ x: 4, z: 0, away: Math.PI, high: 11, thick: 0.9, tall: 10.4, groundAt, random: Math.random });
+ * const firs = [at]; // among the matrices of the standing ones
  * ```
  *
  * @level matter

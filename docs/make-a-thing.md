@@ -29,14 +29,14 @@ A word goes to every part that takes it, unless the kind's recipe has fixed it f
 | To eat and to pour from | `jar`, `amphora`, `jug`, `bottle`, `flask`, `decanter`, `cup`, `tankard`, `goblet`, `bowl`, `dish`, `plate`, `basin`, `pan`, `cauldron`, `bucket`, `barrel`, `basket`, `brokenJar`                                                                                                                                                                                                                                                                          |
 | To lie about            | `book`, `openBook`, `books`, `scroll`, `papers`, `clayTablet`, `scribers`, `inkwell`, `loaf`, `roll`, `cheese`, `fish`, `roastFowl`, `slicedMeat`, `flake`, `apple`, `onion`, `fruitBowl`, `jars`, `fruitBox`, `rug`, `tableCloth`, `foldedCloth`, `droppedCloth`, `pitBoard`, `counters`, `sack`, `lyingSack`, `firewood`, `logBasket`, `fishSpine`, `satchel` (open, with room in its mouth for what sticks out), `card`, `cardSpill`, `doll`, `ragBeast` |
 | To give light           | `candle`, `dishCandle`, `candlestick`, `candelabra`, `oilLamp`, `lampStand`, `lantern`, `torch`, `poleTorch`, `brazier`, `tallBrazier`, `columnBrazier`, `censer`; on a wall `wallLantern`, `wallTorch`, `wallCresset`, `wallSconce`, `crystalSconce`; on a `chain` `hangingLantern`, `hangingLamp`                                                                                                                                                         |
-| Out of doors            | `stall`, `marketShade`, `grill`, `skewer`, `ridgeTent`, `wallTent`, `hearth`, `cookfire`, `logSeat`, `choppingBlock`, `woodpile`, `fallenTent`                                                                                                                                                                                                                                                                                                              |
+| Out of doors            | `stall`, `marketShade`, `grill`, `skewer`, `ridgeTent`, `wallTent`, `burntTent`, `hearth`, `cookfire`, `logSeat`, `choppingBlock`, `woodpile`, `fallenTent`                                                                                                                                                                                                                                                                                                 |
 | In a farmyard           | `well`, `trough` (of `'stone'` or `'wood'`), `strawBale` (`round` or not), `straw` over a floor, `plough`                                                                                                                                                                                                                                                                                                                                                   |
 | In a hall and a tomb    | `armsRack` (`arms: { tools: [['sword'], ['daggers', 'knife']] }`, a row of names for each rail in `frame: { hung }`), `pegRail`, `shield`, `looseTool` (any `tool` by its name, lying, or it `leans`), `practicePost`, `fireplace` (`beam: 0x4a3826` for a mantel of wood), `stoneCoffin`                                                                                                                                                                   |
-| Rock                    | `boulder`, `rock`, `slab`, `standingStone`, `rubble`, `scree`, `cairn`, `stoneRing`, `crag`, `rockFace`                                                                                                                                                                                                                                                                                                                                                     |
+| Rock                    | `boulder`, `rock`, `slab`, `standingStone`, `rubble`, `scree`, `cairn`, `waymark` (a cairn whose top stone points a way), `stoneRing`, `crag`, `rockFace`                                                                                                                                                                                                                                                                                                   |
 | What grew               | `stump`, `snappedStump`, `deadTree`, `leafTree`, `snag`, `fallenTree`, `driftwood`, `root`, `mushroom`, `mushrooms`                                                                                                                                                                                                                                                                                                                                         |
 | Cloth and rope          | `curtain`, `doorCurtain`, `tapestry`, `wallBanner`, `wallPegs`, `banner`, `standingBanner`, `standard`, `flagpole`, `clothesline`, `bunting`, `canopy`, `coveredGoods`, `bundle`, `packedBedroll`, `shroud`, `netRack`, `netHeap`, `ropeCoil`, `noose`, `tassel`                                                                                                                                                                                            |
 | The dead                | `skull`, `beastSkull`, `bone`, `ribs`, `skeleton`, `standingSkeleton` (a great beast on two legs, put up again), `carcass`, `strewnBones`, `boneHeap`, `grave`                                                                                                                                                                                                                                                                                              |
-| Ruins                   | `brokenWall`, `brokenCorner`, `houseShell`, `footings`, `column`, `brokenColumn`, `fallenColumn`, `holeThrough`                                                                                                                                                                                                                                                                                                                                             |
+| Ruins                   | `brokenWall`, `brokenCorner`, `houseShell`, `burntHouse` (its charred posts still up), `footings`, `column`, `brokenColumn`, `fallenColumn`, `holeThrough`                                                                                                                                                                                                                                                                                                  |
 
 A builder of your own takes everything in one mesh. A table of them by stuff (`{ wood, metal, cloth, stone }`), as a room and a house kit have, takes each stuff in its own. What glows, a lantern's panes and a fire's coals, goes to `flame` in such a table, and leaves to `leaf`; both go with the cloth where there is none.
 
@@ -409,6 +409,30 @@ function frame(seconds) {
 
 The hand is the one people have (`hand`, `arm`), bent on the graphics card from `closed` over `through` to `open`, each a grip that `hand` takes. `shine` changes the light of either.
 
+## Lights that gather, a hole that cools, and surf
+
+```js
+import { Group, Scene } from 'three';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+import { createBlownOff } from 'roamwright/rendering/effects/blown-off.js';
+import { createBurntHole } from 'roamwright/rendering/effects/burnt-hole.js';
+import { createDrawnLights } from 'roamwright/rendering/light/drawn-lights.js';
+
+const scene = new Scene();
+const sites = [[3, 0, 1], [-2, 1, 4], [0, 2, -3]]; // where they come from, about the place they are drawn into
+const lights = createDrawnLights({ sites, pointScale: { value: 800 }, random: mulberry32(7), parent: scene });
+const hole = createBurntHole({ seed: 3, parent: scene });
+const hat = createBlownOff(new Group());
+hat.set(true); // the wind takes it; `false` puts it back
+function frame(seconds, delta) {
+  lights.step(seconds);
+  hole.cool(seconds); // since it was burnt
+  hat.step(delta);
+}
+```
+
+`surfSpray(spray, line)` (`rendering/effects/surf-spray.js`) throws the bursts of a line of breakers too far off to be water, into a fountain of drops you have. `laidCrown` (`geometry/plants/laid-crown.js`) says where the model of a standing tree goes so that it lies felled on the ground, and `keptSink` (`geometry/builder/kept-sink.js`) wraps a builder so that what is strewn leaves a way clear.
+
 ## Mist that closes in, snow on the wind
 
 ```js
@@ -568,6 +592,11 @@ Its rows take `against` a wall or a place in the room, `along` it from 0 to 1, `
 | `geometry/props/folding-parts.js`    | `crossedLegs`, `slungCloth`                                                                                                            |
 | `geometry/props/writing-parts.js`    | `clayTablet`, `rodBundle`                                                                                                              |
 | `geometry/props/meal-parts.js`       | `fish`, `roastFowl`, `drumstick`, `slicedMeat`, `driedMeat`, `clayCrust` (what was baked in it lies in its joint `inside`), `meatFork` |
+| `geometry/props/lashed-cover.js`     | `lashedCover`: cloth over cargo, corded down, with a fringe                                                                            |
+| `geometry/props/tiered-heap.js`      | `tieredHeap`: fruit, shot or shellfish piled in rings, whole or split                                                                  |
+| `geometry/props/broken-tiles.js`     | `brokenTiles`: a floor heaved up and cracked, some of it gone                                                                          |
+| `geometry/props/stick-nest.js`       | `stickNest`: a great bird's nest of sticks                                                                                             |
+| `geometry/plants/hung-bark.js`       | `hungBark`: strips of bark that hang from a bole                                                                                       |
 | `geometry/props/creeping-vine.js`    | `creepingVine`: runners over the ground with their fruit; it gives back where its leaves stand                                         |
 | `geometry/props/splintered-mass.js`  | `splinteredMass`: what hangs in the air of a giant, a moon or a berg that burst                                                        |
 | `geometry/props/bone-arch.js`        | `buildBoneArch`: a gate heaped of bones, by its `archLine`; bones loose about its feet                                                 |

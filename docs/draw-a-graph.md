@@ -252,6 +252,7 @@ A figure takes a function in place of its options where they are only known late
 | a chart as HTML                              | `chartHtml` in [`chart-markup.js`](../runtime/graph/chart-markup.js)                |
 | what a small map shows, as numbers           | `layOutPlaceMap` in [`place-map.js`](../rendering/maps/place-map.js)                |
 | what lies near a place, in words             | `nearPlaces` and `wayBetween` in [`near-places.js`](../runtime/maps/near-places.js) |
+| marks of a map that open their places        | `linkCharts` in [`chart-links.js`](../runtime/maps/chart-links.js)                  |
 | a drawing of yours, as wide as there is room | `createPageDrawing` in [`page-drawing.js`](../runtime/pages/page-drawing.js)        |
 
 ```js

@@ -4,7 +4,7 @@
  * ```js
  * import { createBurntHole } from 'roamwright/rendering/effects/burnt-hole.js';
  *
- * const hole = createBurntHole({ gone: 0.16, seed: 3, parent: deck });
+ * const hole = createBurntHole({ gone: 0.16, seed: 3, parent: scene });
  * hole.cool(2.5); // in every frame, the seconds since it was burnt
  * ```
  *

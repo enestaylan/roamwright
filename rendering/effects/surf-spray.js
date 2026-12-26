@@ -5,8 +5,9 @@
  * ```js
  * import { surfSpray } from 'roamwright/rendering/effects/surf-spray.js';
  *
- * const surf = surfSpray((x, y, z, ...burst) => bursts.spray(x, y, z, ...burst), { x: 0, z: -110, level: 0.5 });
- * surf(delta); // in every frame
+ * const spray = (x, y, z, count, size, up) => {}; // the world's own: throws `count` drops from there
+ * const surf = surfSpray(spray, { x: 0, z: -110, level: 0.5 });
+ * surf(0.016); // in every frame, the seconds since the last
  * ```
  *
  * @level matter
