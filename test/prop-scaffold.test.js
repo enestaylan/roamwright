@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { Group, MeshBasicMaterial } from 'three';
+import { createDroppingScaffold } from '../rendering/props/dropping-scaffold.js';
 import test from 'node:test';
 import { buildPoleScaffold, buildTimberScaffold, createScaffoldFall, GeometryBuilder, mulberry32 } from '../index.js';
 
@@ -97,4 +99,21 @@ test('pole scaffold builds repeatable multi-tier wall scaffolding and seats each
   }
   assert.ok(Math.abs(lowest - 1) < 1e-4, `poles rest on baseY: ${lowest}`);
   assert.ok(highest >= 16 && highest <= 18.01, `poles rise above top deck: ${highest}`);
+});
+
+test('a dropped scaffold is shown, slides off, lies on its side, and stands again', () => {
+  const parent = new Group(),
+    scaffold = createDroppingScaffold({ height: 1.6, slide: 0.5, slideSeconds: 0.3, material: new MeshBasicMaterial(), parent }),
+    [pivot] = scaffold.group.children;
+  assert.equal(scaffold.group.visible, false);
+  scaffold.stand();
+  scaffold.tick(1);
+  assert.equal(pivot.rotation.x, 0, 'it stands until it is let go');
+  scaffold.drop();
+  scaffold.tick(0.3);
+  assert.ok(Math.abs(pivot.position.x - 0.5) < 1e-6 && pivot.rotation.x < 0.05, 'aside first');
+  for (let i = 0; i < 300; i++) scaffold.tick(1 / 60);
+  assert.ok(pivot.rotation.x > 1, `${pivot.rotation.x}`);
+  scaffold.stand();
+  assert.equal(pivot.rotation.x, 0);
 });

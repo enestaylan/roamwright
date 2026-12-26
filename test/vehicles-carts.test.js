@@ -14,6 +14,7 @@ import { createProps } from '../geometry/props/props.js';
 import { axle, bed, sides } from '../geometry/vehicles/cart-frame.js';
 import { shafts } from '../geometry/vehicles/cart-draught.js';
 import { CARTS, buildCart } from '../geometry/vehicles/cart-kinds.js';
+import { facePatches, roofSheets } from '../geometry/vehicles/coach-wear.js';
 import { wheel } from '../geometry/vehicles/cart-wheel.js';
 import { movePart } from '../motion/machines/part-moves.js';
 import { jointOnVehicle } from '../motion/vehicles/vehicle-reach.js';
@@ -262,4 +263,19 @@ test('of a wreck, the planks and boards that are gone are not there, and the oth
   assert.equal(planks(null) - planks([1, 4]), 2 * (planks(null) - planks([0])));
   assert.equal(boards(null) - boards([0, 3, 5]), 3 * (boards(null) - boards([2])));
   assert.ok(boards([0, 1, 2, 3, 4, 5]) > 0, 'its staves still stand');
+});
+
+test('soot lies on a coach’s side and not past it, sheets on its roof, and a part that is null is left out of one that moves', () => {
+  const yard = new GB();
+  facePatches(yard, { wide: 4, high: 2, count: 60, proud: 0.03 });
+  for (const { x, y, z } of corners(yard))
+    assert.ok(Math.abs(x) <= 2.001 && y >= -0.001 && y <= 2.001 && z > 0.02 && z < 0.08, `${x} ${y} ${z}`);
+  const roof = new GB();
+  roofSheets(roof, { wide: 2, long: 6, over: 0.05, askew: 0 });
+  near(Math.max(...corners(roof).map(({ x }) => x)), 1.05, 0.06);
+  const { recipe, moves } = CARTS.oxWagon;
+  assert.deepEqual(
+    splitMoving(() => new GB(), { ...recipe, bench: null }, moves, { seed: 4 }).map(({ name }) => name),
+    ['', 'fore', 'foreWheels'],
+  );
 });

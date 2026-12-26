@@ -84,6 +84,8 @@ A coach has these besides:
 | `roofRail`    | `coach-fittings.js`          | `deck`                                                             | `long`, `wide`, `high`, `posts`, `ends`                                                               |
 | `coachStep`   | `coach-running.js`           | `tread`                                                            | `ahead`, `long`, `deep`, `drop`, `ring`                                                               |
 | `brake`       | `coach-running.js`           | `shoe`                                                             | `high`, `inward`                                                                                      |
+| `facePatches` | `coach-wear.js`              |                                                                    | `count`, `tones`, `low`, `ahead`, `lies` (on a roof): soot, mud or bare wood in patches               |
+| `roofSheets`  | `coach-wear.js`              |                                                                    | `count`, `tones`, `over`, `askew`: a roof mended with sheets of metal                                 |
 
 A part takes its measures from the joint it stands on where you give none: a wheel is as high as its axle asks, sides are as long as their bed. Each can be had alone. `wheel(into, { high: 1.4, spokes: 12 })` stands one on the ground for a wall to lean on.
 

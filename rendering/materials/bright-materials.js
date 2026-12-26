@@ -19,7 +19,7 @@ import { DoubleSide, MeshBasicMaterial, MeshStandardMaterial } from 'three';
 import { nearestWord } from '../../runtime/kinds/nearest-word.js';
 
 /** How much of a metal each look is, and how rough: struck coin, a blade in use, hammered iron left in the weather, polished stone, what is wet, blown glass, black glass
- * as a volcano leaves it. */
+ * as a volcano leaves it, and lacquered wood, as a coach's body. */
 export const LOOKS = Object.freeze({
   struck: { metalness: 0.72, roughness: 0.36 },
   blade: { metalness: 0.25, roughness: 0.45 },
@@ -28,6 +28,7 @@ export const LOOKS = Object.freeze({
   wet: { metalness: 0.52, roughness: 0.2 },
   glass: { metalness: 0.08, roughness: 0.1 },
   obsidian: { metalness: 0.38, roughness: 0.23 },
+  lacquer: { metalness: 0.05, roughness: 0.45 },
 });
 
 /**
