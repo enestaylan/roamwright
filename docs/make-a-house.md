@@ -132,6 +132,8 @@ Each of these parts can stand anywhere on its joint, and many times over: `aside
 
 Ordinary houses that stand by themselves, an inn or a manor within its walls, are a list too: `standHouses` (`geometry/towns/single-houses.js`) takes `{ form: 'hip', x, z, turn, wide, deep, high, rise, wall, roof, seed }` and tells the town each house as it is near by and from afar.
 
+`frontageBays(ends, about)` (`math/plane/frontage.js`) cuts the fronts along a street into bays of a like width, for a row of arches, stalls or shutters: where each stands, how wide it is, and whether a front begins or ends with it.
+
 A town's great buildings are then a list. `createLandmarks` (`geometry/towns/landmarks.js`) raises each on its plot from a row, `{ plot: 'market', kind: 'riverTemple', seed: 4, turn, waiting, lamps, fires, trees }` (`up` sets it on a wall's head or a roof), and tells the town what stops a walker, what carries one, who waits there and what burns; `settled` makes one that has sunk and leans. Without a `plot` its `at` counts from the plan's own middle, for a bridge or a post in the street, and `y` says how high in the world its foot is where the ground has no say. `tops` names the parts people lean on or lay things on, each with how thick its board is. What is never entered goes into the town's own far builders: a part whose `stuff` is `farStone`, `farRock`, `farWood`, `farEarth` or `grey`.
 
 The same recipes stand indoors: `raiseInRoom` (`geometry/towns/room-houses.js`) raises a gate over a throne or a row of columns in a room, in the room's own surfaces, and notes what bars the way.

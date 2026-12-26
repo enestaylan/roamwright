@@ -5,9 +5,13 @@
  * stands open, and whoever drew it turns it.
  *
  * ```js
+ * import { Group } from 'three';
+ * import { createCalledDoor } from 'roamwright/motion/rooms/called-door.js';
+ *
+ * const hinge = new Group(); // the leaf hangs in it
  * const door = createCalledDoor({ width: 1.2 }, angle => (hinge.rotation.y = angle));
  * door.open(); // on a cue; `door.open(0.4)` leaves it ajar, `door.open(0)` lets it fall to
- * door.tick(dt); // each frame
+ * door.tick(0.016); // each frame, the seconds since the last
  * door.reset(); // shut at once, for a scene that starts again
  * ```
  *

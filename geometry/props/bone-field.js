@@ -15,9 +15,10 @@
  * @need bones lying about over an open ground
  * @module
  */
-import { TAU } from '../../math/numbers/scalar.js';
+import { TAU, lerp } from '../../math/numbers/scalar.js';
 import { dim } from '../../math/numbers/color.js';
-import { C } from '../builder/primitives.js';
+import { C, TRS } from '../builder/primitives.js';
+import { gravelStone } from '../stones/stones.js';
 import { femur, skull } from './remains.js';
 
 const SOCKET = 0x1e1c1a, // what is dark in a skull
@@ -86,5 +87,52 @@ export function strewBones(
         radius: (0.022 + random() * 0.012) * size,
         tone: colour,
       });
+  }
+}
+
+let splinter; // one shape for all of them
+/**
+ * Lays splinters of bone, what is left of the dead where a whole land has walked over them: thousands of them, over a rectangle.
+ *
+ * @param {{ add: Function }} sink - Where the shapes go: a builder, or a batch of remains of one material.
+ * @param {object} field
+ * @param {number} [field.x=0] - Its middle, metres.
+ * @param {number} [field.z=0]
+ * @param {number} field.wide - Its breadth along x, metres, and `deep` along z.
+ * @param {number} field.deep
+ * @param {number} field.count
+ * @param {number[]} [field.long=[0.07, 0.43]] - The shortest and the longest, many short to few long.
+ * @param {number[]} [field.thick=[0.022, 0.06]]
+ * @param {number[]} [field.tones=[0xcfc5ac, 0x9d978b]] - Packed sRGB, the first two in three.
+ * @param {number} [field.buried=0.3] - The share of each that is under the ground.
+ * @param {(x: number, z: number) => number} field.groundAt - The ground's height, metres.
+ * @param {() => number} field.random
+ */
+export function strewSplinters(
+  sink,
+  {
+    x = 0,
+    z = 0,
+    wide,
+    deep,
+    count,
+    long = [0.07, 0.43],
+    thick = [0.022, 0.06],
+    tones = [0xcfc5ac, 0x9d978b],
+    buried = 0.3,
+    groundAt,
+    random,
+  },
+) {
+  splinter ??= gravelStone('broken', { seed: 61, family: 4, stands: 0 });
+  for (let i = 0; i < count; i++) {
+    const [u, v] = [x + (random() - 0.5) * wide, z + (random() - 0.5) * deep],
+      yaw = random() * TAU,
+      far = lerp(...long, random() ** 1.7),
+      girth = lerp(...thick, random()),
+      [y, end] = [groundAt(u, v), groundAt(u + Math.cos(yaw) * far, v - Math.sin(yaw) * far)],
+      at = TRS(0, 0, 0, far, girth, girth * lerp(0.8, 1.5, random()), yaw, 0, Math.atan2(end - y, far));
+    at.setPosition(u + (Math.cos(yaw) * far) / 2, (y + end) / 2 + girth * (0.5 - buried), v - (Math.sin(yaw) * far) / 2);
+    sink.add(splinter, C(tones[i % 3 ? 0 : 1], 0.27, random), at);
   }
 }

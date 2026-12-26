@@ -26,6 +26,10 @@ export const FLIGHTS = {
 };
 FLIGHTS.forage = FLIGHTS.jitter;
 
+// Round a body in the middle: radians to a step of the wide journey, how close its nearest points lie in shares of that body's thickness, and
+// over how many metres one is turned aside.
+const ROUND = { step: 0.55, near: 1.3, soft: 0.05 };
+
 // A number of its own, 0 to 1, for a flier, a step of its journey and a use.
 function own(seed, i, k, use) {
   let h = Math.imul(i + 1, 0x9e3779b1) ^ Math.imul(k + 7919, 0x85ebca6b) ^ Math.imul(use + 31, 0xc2b2ae35) ^ seed;
@@ -46,8 +50,10 @@ const turned = a => a - TAU * Math.round(a / TAU);
  * @param {number} [options.size] The length of its body in metres.
  * @param {number} [options.glide] The share of the time it holds its wings still.
  * @param {number} [options.bob] How far its body is thrown up and down by each beat, in its own lengths.
+ * @param {number} [options.round] Metres: somebody so thick stands upright in the swarm's middle (x 0, z 0), and it flies round about them, never
+ *   through; `spread` is then how far out it goes from that body.
  */
-export function createInsectFlight({ count, manner, anchors, spread = 1, seed = 1, beat, size = 0.01, glide = 0, bob = 0 }) {
+export function createInsectFlight({ count, manner, anchors, spread = 1, seed = 1, beat, size = 0.01, glide = 0, bob = 0, round = 0 }) {
   const { wide, near } = FLIGHTS[manner] ?? FLIGHTS.cloud,
     places = anchors.length / 3,
     stride = wide.orbit ? 0.42 : Math.max(0.5, (1.1 * spread) / wide.speed), // seconds to a step of the wide journey
@@ -61,6 +67,12 @@ export function createInsectFlight({ count, manner, anchors, spread = 1, seed = 
 
   // a point of the wide journey, about the anchor
   const node = (i, k, axis) => {
+    if (round && axis !== 1) {
+      const way = own(seed, i, 0, 1) < 0.5 ? -1 : 1,
+        a = own(seed, i, 0, 2) * TAU + way * (k * ROUND.step + own(seed, i, k, 3) * ROUND.step),
+        r = round * ROUND.near + spread * own(seed, i, k, 4) ** 1.6;
+      return axis ? Math.sin(a) * r : Math.cos(a) * r;
+    }
     if (wide.orbit) {
       const way = own(seed, i, 0, 1) < 0.5 ? -1 : 1,
         a = own(seed, i, 0, 2) * TAU + way * (k * 1.15 + own(seed, i, k, 3) * 0.9),
@@ -115,11 +127,18 @@ export function createInsectFlight({ count, manner, anchors, spread = 1, seed = 
       j = Math.floor(narrow),
       a = (i % places) * 3;
     for (let axis = 0; axis < 3; axis++) {
-      at[axis] = anchors[a + axis];
+      at[axis] = round && axis !== 1 ? 0 : anchors[a + axis]; // about the middle, not about its own place there
       going[axis] = bending[axis] = 0;
     }
     along(around('wide', node, i, k), i, wide - k, pace / stride, 0);
     along(around('near', jink, i, j), i, narrow - j, pace / near.step, near.sharp ? 1 - near.hang : 0);
+    if (round) {
+      // what would still go in is turned aside, gently, so that its way stays smooth
+      const from = Math.hypot(at[0], at[2]) || 1e-6,
+        kept = round + ROUND.soft * Math.log1p(Math.exp((from - round) / ROUND.soft));
+      at[0] *= kept / from;
+      at[2] *= kept / from;
+    }
     const [vx, vy, vz] = going,
       flat = Math.hypot(vx, vz),
       yaw = Math.atan2(vx, vz),

@@ -6,8 +6,10 @@
  * @module
  */
 import { cover } from './bound-cloth.js';
+import { heapedCloth } from './cloth-parts.js';
 import { coals } from './fire-parts.js';
 import { stoneHearth, trunk } from './hearth-parts.js';
+import { stones } from './rock-parts.js';
 import { strayRopes } from './rope-parts.js';
 import { beamHeap } from './ruin-parts.js';
 import { firewood } from './small-parts.js';
@@ -26,6 +28,16 @@ export const CAMP = {
       poles: { part: beamHeap, count: 3, long: 2.6, thick: 0.065, raised: 0.55, charred: 0 },
       canvas: { part: cover, over: 0.12, hangs: 0.12, splay: 3, lumps: 0.42, folds: 1.4, uneven: 0.5 },
       ropes: { part: strayRopes },
+    },
+  },
+  // what a camp leaves that burnt what it could not carry: a rag of canvas, the stubs of its poles, black clods about them
+  burntTent: {
+    title: 'What is left of a burnt tent',
+    usual: { wide: 1.5, deep: 1.1 },
+    recipe: {
+      canvas: { part: heapedCloth, high: 0.16, full: 1.2, cloth: 0x695644 },
+      poles: { part: beamHeap, count: 3, long: 1.3, thick: 0.08, wide: 1.6, raised: 0.34, charred: 0.7, wood: 0x5a4632 },
+      clods: { part: stones, wide: 4.2, deep: 4.2, count: 7, least: 0.08, most: 0.3, made: 'field', stone: 0x493c32, tall: 0.5 },
     },
   },
   hearth: { title: 'Hearth', flame: FIRE, recipe: { hearth: { part: stoneHearth } } },

@@ -46,3 +46,4 @@ export {
   inSentence,
   roundedDistance,
 } from './whereabouts.js';
+export { linkCharts } from './chart-links.js';

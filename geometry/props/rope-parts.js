@@ -172,6 +172,36 @@ export const hangingRope = definePart(
   },
 );
 
+/**
+ * Rope wound in turns about the upright through its joint, each over the last: round a post, a tiller, an anchor's ring, or, as `knotted`, round
+ * itself, a knot for hands and feet on a cable. Joint: `top`.
+ */
+export const ropeTurns = definePart(
+  'ropeTurns',
+  {
+    wide: [0.2, 0.002, 6, 'm'], // across what it goes round
+    deep: [null, 0.002, 6, 'm'], // the other way, where that is flat; as wide, if not said
+    turns: [5, 0.5, 200],
+    thick: [0.03, 0.001, 1, 'm'],
+    rise: [null, 0, 2, 'm'], // from one turn to the next; as they lie side by side, if not said
+    knotted: [0, 0, 1], // how far the turns cross over each other
+    cord: [HEMP],
+  },
+  (into, own) => {
+    const { wide, turns, thick, knotted, cord, detail } = own,
+      rise = own.rise ?? thick * (0.96 - 0.4 * knotted),
+      [x, z] = [(wide + thick) / 2, ((own.deep ?? wide) + thick) / 2],
+      steps = Math.max(3, Math.round(turns * [14, 8, 5][detail])),
+      points = Array.from({ length: steps + 1 }, (_, i) => {
+        const a = (i / steps) * turns * TAU,
+          over = knotted * thick * 0.6 * Math.cos(a / 2);
+        return [Math.sin(a) * (x + over * 0.4), thick / 2 + (i / steps) * turns * rise + over, Math.cos(a) * (z + over * 0.4)];
+      });
+    within(into, 'cloth', own, builder => ropeAlong(builder, points, { thick, detail }, C(cord)));
+    return { top: standAt(own, [0, turns * rise + thick, 0], wide, own.deep ?? wide) };
+  },
+);
+
 /** Rope laid down in turns, one within another and over each other. Joint: `top`. */
 export const ropeCoil = definePart(
   'ropeCoil',

@@ -25,3 +25,4 @@ export { checkFilm, filmLength, filmThings, lineAt } from './film-rows.js';
 export { anchoredHomes, sceneClearing, spaceClearings, storyPlaces } from './scene-clearings.js';
 export { SCENE_SCREEN_CSS, SCENE_SCREEN_PARTS, createSceneScreen, sceneScreenHtml } from './scene-screen.js';
 export { CueCursor } from './cue-cursor.js';
+export { fileSteps, guardSteps, partySteps, walkEnds, walkSteps, wayPoint } from './script-ways.js';

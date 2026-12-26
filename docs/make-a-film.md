@@ -98,6 +98,21 @@ The gaits are `plain`, `march`, `measured`, `stately`, `commanding`, `loping`, `
 
 `walk` they take by themselves.
 
+Many steps of one walk are written for you by `runtime/films/script-ways.js`; spread them into the script.
+
+```js
+import { fileSteps, guardSteps, partySteps, walkEnds, walkSteps } from 'roamwright/runtime/films/script-ways.js';
+
+const errand = walkSteps(2, 'marcus', [[0, 0], [4, 0], [4, 6]], { pace: 1.3, rests: [1, 0] }); // he stands a second at the corner
+const script = [
+  ...errand,
+  [walkEnds(errand) + 0.5, 'say', 'marcus', 'Here it is.'],
+  ...fileSteps(0, 'galla', [[0, 0], [20, 0], [20, 30]], [4, 38], { side: 1 }), // her stretch of a road that others share
+  ...partySteps(12, [[0, 0], [0, 9]], 1.2, { marcus: [0, 0], galla: [1.4, 0.8] }), // metres behind the first, and to the right
+  ...guardSteps(['anna', 'livia'], [[2, 2], [-2, 2]], 5, 40), // one after another shifts their feet
+];
+```
+
 ### They do something once
 
 ```js

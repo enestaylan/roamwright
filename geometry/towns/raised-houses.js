@@ -75,6 +75,34 @@ function onSet({ x, z, halfWide, halfDeep, turn = 0, round }, row) {
 }
 
 /**
+ * Builds one house by itself, at the origin of a kit of its own whatever is being built around it: a door that swings, a bridge that is let down,
+ * a tower that is shown and hidden. Its meshes go into a group, and the group is moved.
+ *
+ * @param {ReturnType<typeof import('./house-kit.js').createHouseKit>} houses The house kit.
+ * @param {string} kind Which one: a kind of house with a recipe.
+ * @param {object} [options]
+ * @param {number} [options.seed=1] Which chance it is drawn by.
+ * @param {object} [options.parts] What is different of this one, by the names of its parts.
+ * @param {Object<string, import('../builder/builder.js').GB>} [options.stuffs] Builders of stuffs the kit has none for, by their names.
+ * @returns {object} The kit's builders, filled.
+ */
+export function houseAlone({ kitNew, site }, kind, { seed = 1, parts = {}, stuffs = {} } = {}) {
+  const kit = kitNew(),
+    { recipe, usual } = kindOf('house', kind, { builtIn: HOUSES }),
+    frame = kit.wood.M, // one for every kit: while a set is being built, it stands at that set's origin
+    around = frame.clone();
+  for (const builder of Object.values(stuffs)) builder.M = frame;
+  Object.assign(kit, stuffs);
+  frame.identity();
+  try {
+    buildHouse(site(kit, { x: 0, z: 0, seed }), recipe, { seed, parts }, { usual });
+  } finally {
+    frame.copy(around);
+  }
+  return kit;
+}
+
+/**
  * Raises houses on a set, one after another. What is told `onGround` in one of them follows the set's own ground.
  *
  * @param {object} set Its ground `Y(x, z)`, `build(kit => ...)` and `block(solid)`; and, where a visitor goes up on them, `floor(deck)`, told

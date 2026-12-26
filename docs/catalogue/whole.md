@@ -621,6 +621,22 @@ scene.add(ape.group);
 
 **Gives back:** The figure for a cast: its `group`, its near and far mesh `hi` and `lo`, `handR`, the place in its fist, its `height`, `kind` and `rig`.
 
+## An arch or a gate of bones, bundles of them twisted round one another
+
+`archLine` of `geometry/props/bone-arch.js`. An arch of bones that twist together as they climb and meet at its crown, heaped at its feet: a gate of the dead, a hall of tusks, a bridge's end in a charnel land. Its bones go into a sink one by one, so that a world draws them as copies (`createRemains`) or into one mesh. `archLine` says where along it a thing stands: a face that looks out of it, a lamp, a hanging.
+
+```js
+import { archLine, buildBoneArch } from 'roamwright/geometry/props/bone-arch.js';
+import { createRemains } from 'roamwright/geometry/props/remains.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+
+const bones = createRemains(), shape = { radius: 2.5, spring: 3.7 };
+buildBoneArch(bones, { ...shape, random: mulberry32(7) });
+const { long, at } = archLine(shape), crown = at(long / 2, 0.6, 0); // [x, y, z] metres
+```
+
+**Gives back:** How long it is, and the place `s` metres along it, `out` metres outside the line and `depth` towards +z.
+
 ## An engine on a wall or a crane on a quay in a building's own recipe
 
 `placedMachine` of `geometry/machines/placed-machine.js`. Any machine by its kind's name (a great bow, a crane, one of the world's own) as a part of a larger recipe, standing still: so a wall names the engines on it, and a quay its cranes, beside their stones. Worker-safe.

@@ -14,8 +14,10 @@ import { openSatchel } from './satchel-part.js';
 import { waterskin } from './waterskin-part.js';
 import { FITTED } from './craft.js';
 import { card, cardSpill, counters, pitBoard } from './game-parts.js';
+import { flake } from './flake-part.js';
 import { looseIrons } from './irons-part.js';
 import { fish, roastFowl, slicedMeat } from './meal-parts.js';
+import { pairOfScales } from './scales-part.js';
 import { easel, paintedBoard } from './easel-parts.js';
 import { barbedSpine } from './skeleton-parts.js';
 import { candle, cheese, firewood, loaf } from './small-parts.js';
@@ -60,6 +62,7 @@ export const SMALL = {
   fish: { title: 'Fish', recipe: { fish: { part: fish } } },
   roastFowl: { title: 'Roast fowl', recipe: { fowl: { part: roastFowl } } },
   slicedMeat: { title: 'Sliced meat', recipe: { slices: { part: slicedMeat } } },
+  flake: { title: 'Flake of flint', recipe: { flake: { part: flake } }, bars: false },
   fishSpine: { title: 'Fish spine', recipe: { spine: { part: barbedSpine } } },
   satchel: { title: 'Open satchel', recipe: { bag: { part: openSatchel } } },
   waterskin: { title: 'Waterskin', recipe: { skin: { part: waterskin } } },
@@ -78,6 +81,7 @@ export const SMALL = {
   },
   sprig: { title: 'Sprig', recipe: { sprig: { part: sprig } } },
   torc: { title: 'Torc', recipe: { ring: { part: torc } } },
+  scales: { title: 'Pair of scales', recipe: { scales: { part: pairOfScales } } },
   card: { title: 'Card', recipe: { card: { part: card } } },
   cardSpill: { title: 'Spilled cards', recipe: { cards: { part: cardSpill } } },
   boot: { title: 'Boot', recipe: { boot: { part: boot } } },
