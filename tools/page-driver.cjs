@@ -43,7 +43,7 @@ function npxCached(name) {
  * @param {string} [options.canvasSelector='#c'] CSS selector of the WebGL canvas element.
  * @returns {{ chromium: object, shell: string, BASE: string, OUT: string, GPU: object, env: string, debug: string, contract: string,
  *   storagePrefix: string, canvasSelector: string, titleId: string, startId: string, crossingClass: string, printLog: Function, installCuts: Function, longRun: Function,
- *   yieldTurn: Function, enter: Function, routeUrl: Function, clearView: Function, closeBrowser: Function, applyStorage: Function }}
+ *   yieldTurn: Function, enter: Function, openWorld: Function, routeUrl: Function, clearView: Function, closeBrowser: Function, applyStorage: Function }}
  */
 function createPageDriver({
   env = 'ROAMWRIGHT',
@@ -256,6 +256,22 @@ function createPageDriver({
     await page.waitForFunction(d => window[d]?.state?.mode === 'play', contract, readyOptions);
   }
 
+  // Enters the world in a context of its own, whose page says its errors: `address` in the build at `base`, on a screen of `viewport`
+  // (`deviceScaleFactor` pixels to its point), with `storage` remembered from an earlier visit. `prepare(context, page)` runs before the
+  // page loads; whatever else is given is `enter`'s. Returns `{ context, page }`; closing the context ends the visit.
+  async function openWorld(
+    browser,
+    { address = '', base = BASE, viewport = { width: 1280, height: 720 }, deviceScaleFactor = 1, storage, prepare, ...entering } = {},
+  ) {
+    const context = await browser.newContext({ viewport, deviceScaleFactor });
+    await applyStorage(context, storage ?? { quality: 'high', muted: '1' });
+    const page = await context.newPage();
+    page.on('pageerror', e => console.log('PAGE ERROR', e.message.slice(0, 300)));
+    await prepare?.(context, page);
+    await enter(page, routeUrl(address, { base }), entering);
+    return { context, page };
+  }
+
   // Builds a cache-busted page URL from a base URL and optional route address (`?r=<address>&v=<timestamp>`).
   function routeUrl(address = '', { base: baseUrl = BASE, bust = true, param = 'r', extra = '' } = {}) {
     const root = baseUrl.endsWith('/') ? baseUrl : baseUrl + '/';
@@ -308,6 +324,7 @@ function createPageDriver({
     longRun,
     yieldTurn,
     enter,
+    openWorld,
     routeUrl,
     clearView,
     closeBrowser,
