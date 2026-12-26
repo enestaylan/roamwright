@@ -71,6 +71,7 @@ export function hourShadow(hourShare, source, night, [from, to] = SHADOW_DUSK) {
  * @param {number} [options.count=5] Real point lights: each adds its share to the shading of every lit surface, so few.
  * @param {Record<string, number>} [options.shadowMaps={ low: 0, medium: 256, high: 512 }] The side of each face of the first
  *   light's shadow, by quality preset (0: none).
+ * @param {number} [options.shadowEvery=2] Of how many frames that shadow is drawn anew on one.
  * @param {number} [options.shadowReach=14] Metres round its flame that the first light's shadow takes in.
  * @param {number[]} [options.shadowDusk] Where the first light's shadow starts and is full between its flame's day and night
  *   shares (`hourShadow`): by day it casts and redraws nothing; at night it is as it always was.
@@ -106,6 +107,7 @@ export function createFireLightWatch({
   count = 5,
   shadowMaps = { low: 0, medium: 256, high: 512 },
   shadowSize = null,
+  shadowEvery = 2,
   shadowReach = 14,
   shadowDusk = SHADOW_DUSK,
   poolDefines = null,
@@ -119,8 +121,8 @@ export function createFireLightWatch({
   const lead = { position: new THREE.Vector3(), intensity: 0, on: false };
   const strength = (rec, night) => rec.power * hourShare(rec, night);
   // The shadow is six draws of what moves round the flame over the picture of what stands still: only while the light is up, at
-  // most every other frame (people move slowly against the time it takes), and only when something within its reach moved.
-  const redrawShadow = createShadowRedraw({ every: 2, anyway: 30 }),
+  // most every `shadowEvery` frames (people move slowly against the time it takes), and only when something within its reach moved.
+  const redrawShadow = createShadowRedraw({ every: shadowEvery, anyway: 30 }),
     stirsNear = stirs ? (x, y, z) => stirs(x, y, z, shadowReach) : () => true,
     stale = stillShadow ? stillShadow.stale : () => false;
 

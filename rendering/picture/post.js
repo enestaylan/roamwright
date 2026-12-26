@@ -19,7 +19,7 @@
 import { createEyeAdaptation } from './eye-adapt.js';
 import { createDepthOfField } from './dof.js';
 import { createTemporalAA } from './taa.js';
-import { postShaders } from './post-shaders.js';
+import { BLOOM, postShaders } from './post-shaders.js';
 import { createBloomPass } from './post-bloom.js';
 import { createFinalPass, createGrade, createPresentMaterial, sizePresent } from './post-final.js';
 import { createOverlay } from './post-overlay.js';
@@ -92,6 +92,9 @@ import { createUpscale, sizeUpscale } from './post-upscale.js';
  * @property {object} temporalAA - The temporal anti-aliasing (`taa.js`).
  */
 
+// The bloom begun at the picture's own size and as broad on the screen as from a smaller one: its kernels grow by what its start is finer.
+const wholeBloom = bloom => ({ ...bloom, startDivisor: 1, kernels: bloom.kernels.map(size => size * bloom.startDivisor) });
+
 /**
  * Create HDR, bloom, exposure, antialiasing and presentation passes for one camera.
  * createComposer(target) must return an EffectComposer using the supplied color target.
@@ -115,8 +118,8 @@ import { createUpscale, sizeUpscale } from './post-upscale.js';
  * @param {object} [o.temporalAA] What smooths edges over several frames (`createTemporalAA`).
  * @param {boolean} [o.shareSpriteSizePrograms=true] Whether particles that shrink with distance and those that do not share a program.
  * @param {boolean} [o.halfResParticles=false] Whether particles are drawn at half the size.
- * @param {boolean} [o.wholePasses=false] Whether the shade of corners, the light shafts and the lens's blur are worked out at every pixel of
- *   the picture rather than at half its size: finer at outlines, and four times their cost.
+ * @param {boolean} [o.wholePasses=false] Whether the shade of corners, the light shafts, the lens's blur and the glow are worked out at every
+ *   pixel of the picture rather than at half its size: finer at outlines, and four times their cost.
  * @param {boolean} [o.occlusionSmallDepth=false] Whether the ambient occlusion reads a depth of its own size (`post-small-depth.js`), half
  *   the picture's and for a very large one a third: the same to the eye but at outlines a pixel broad, and much the cheaper there.
  * @param {boolean} [o.fastUpscale=false] Whether a smaller picture is brought to the screen by the cheaper way.
@@ -150,7 +153,8 @@ export function createPostProcessing({
   fastUpscale = false,
   raySteps = 30,
 }) {
-  const shaders = postShaders({ bloom, grade: gradeLook, taa, raySteps });
+  const glow = wholePasses ? wholeBloom({ ...BLOOM, ...bloom }) : bloom,
+    shaders = postShaders({ bloom: glow, grade: gradeLook, taa, raySteps });
   const { eyeMaterials } = eyeAdaptation;
   const { dof } = depthOfField;
   const { disposeHistory, historyNow, makeHistory } = temporalAA;

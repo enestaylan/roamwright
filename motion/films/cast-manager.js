@@ -69,6 +69,7 @@ const withGrip = (def, leftGrip) => ({
  * @param {number} [config.sight.orderAhead=40] - Margin beyond visibility at which worker bodies are requested.
  * @param {number} [config.sight.seenWithin=230] - Visibility radius for idle actors at home; a kind's row and a look may each have a `sight` of their own.
  * @param {number} [config.sight.seenInScene=420] - Visibility radius for actors participating in a scene.
+ * @param {number} [config.sight.seenLeast=0] - The least visibility radius of anybody, whatever a kind or a look says.
  * @param {readonly [number, number]} [config.sight.bodyRange=[18.8, 21.2]] - Near-mesh enter/leave hysteresis (metres at unit lens).
  * @param {number} [config.sight.nearRaise=32] - Reach (metres at unit lens) within which near geometry is ordered/raised.
  * @param {number} [config.sight.nearDrop=90] - Reach (metres at unit lens) beyond which idle near geometry is disposed.
@@ -124,6 +125,7 @@ export function createCastManager({
   const orderAhead = sight.orderAhead ?? DEFAULT_ORDER_AHEAD,
     seenWithin = sight.seenWithin ?? DEFAULT_SEEN_WITHIN,
     seenInScene = sight.seenInScene ?? DEFAULT_SEEN_IN_SCENE,
+    seenLeast = sight.seenLeast ?? 0,
     bodyRange = sight.bodyRange ?? DEFAULT_BODY_RANGE,
     nearRaise = sight.nearRaise ?? DEFAULT_NEAR_RAISE,
     nearDrop = sight.nearDrop ?? DEFAULT_NEAR_DROP,
@@ -170,7 +172,8 @@ export function createCastManager({
     takePose: motion.takePose,
   };
 
-  const sightDistance = actor => actor.def.look?.sight ?? castKind(actor.kind).sight ?? (actor.inScene ? seenInScene : seenWithin);
+  const sightDistance = actor =>
+    Math.max(seenLeast, actor.def.look?.sight ?? castKind(actor.kind).sight ?? (actor.inScene ? seenInScene : seenWithin));
 
   function setHomeFrame(name, frame) {
     frames[name] = frame;

@@ -29,7 +29,7 @@ import { bindRig } from '../../motion/animals/quadruped.js';
 
 const STEP = 0.1, // the longest step of its clock, seconds
   REACH = new THREE.Sphere(new THREE.Vector3(0, 0.8, 0), 1.7), // about one of them at size 1, however it sits
-  SELDOM = 4; // of how many frames one far off is moved on one
+  SELDOM = 4; // of how many frames one far off is moved on one, unless `seldom` says so
 
 /**
  * Makes a troop.
@@ -42,13 +42,14 @@ const STEP = 0.1, // the longest step of its clock, seconds
  * @param {() => number} options.random Gives each its size and its habits.
  * @param {import('../../geometry/animals/animal-options.js').AnimalKitOptions} [options.kit] What the world tells the animal kit.
  * @param {[number, number]} [options.within=[7, 40]] Metres within which one has its near skin, and its middle one.
+ * @param {number} [options.seldom=4] Of how many frames one past them is moved on one; 1 moves it on each.
  * @param {[number, number]} [options.sizes=[0.85, 1.15]] The smallest and the largest of them.
  * @returns {{ mesh: THREE.Group, shift: (origin: { x: number, z: number }, time: number, eye: { x: number, y: number, z: number }) => void }} What is drawn of them, and what
  *   sets each in its place and lets it live. On a moving deck the eye and the spots share the hull's frame.
  */
 export function createPrimateTroop(
   spots,
-  { look, skins, material, random, kit = NO_ANIMAL_OPTIONS, within = [7, 40], sizes: [least, most] = [0.85, 1.15] },
+  { look, skins, material, random, kit = NO_ANIMAL_OPTIONS, within = [7, 40], seldom = SELDOM, sizes: [least, most] = [0.85, 1.15] },
 ) {
   const mesh = new THREE.Group(),
     apes = [],
@@ -97,7 +98,7 @@ export function createPrimateTroop(
         ape.group.rotation.y = ape.yaw;
         // one far off is moved on now and then, by as many frames' time
         if (level < 2 || last === null) caninePose(ape, dt, time, null, ape.ground, null);
-        else if ((frame + i) % SELDOM === 0) caninePose(ape, dt * SELDOM, time, null, ape.ground, null);
+        else if ((frame + i) % seldom === 0) caninePose(ape, dt * seldom, time, null, ape.ground, null);
       }
       last = apes.length ? time : null;
     },

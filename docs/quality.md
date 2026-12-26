@@ -11,7 +11,7 @@ A picture is made of parts that cost and parts that are seen, and they are not t
 | a loop and presets of your own     | `createQualityFit` (`runtime/device/quality-fit.js`), which chooses, and `createQualityStore` (`runtime/device/quality-store.js`), which keeps the visitor's choice until they change it |
 | a question: what should go first?  | the table below, or one of your own world by `runQualityTable` (`tools/quality-table.cjs`)                                                                                               |
 
-A level chosen by hand holds. Everything here is about Automatic, the default.
+A level chosen by hand holds. Everything here is about Automatic, the default, but for [Ultra](#ultra-the-level-that-holds-nothing-back), which only a hand can choose.
 
 ## The ladder: one part of the picture at a time
 
@@ -143,6 +143,44 @@ Noise in one view: 0.936 ms of the card, 0.75 ms of the script, 0.77 of loss. Ov
 - **What is easily seen is kept.** Less grass, fewer trees and coarser far shapes are among the largest losses of the table (14 for the grass before an army, 18 for trees in a forest) and gained half a millisecond or nothing in the two cities. What they would gain where they fill the picture was not timed. So no level of a desk down to Medium gives them up, though a phone's do.
 - **A smaller picture is a bad bargain.** At 0.85 of each side it gains less than the glow alone and loses ten times as much.
 - **Clouds, the shadow map's size and the far houses are given up for memory** first of all (14, 24 and, before a great city, 48 MB), at Medium.
+
+## Ultra: the level that holds nothing back
+
+Low, Medium and High weigh the picture against the frame. Ultra does not: whatever the eye could still tell stands, whatever a frame then costs. Near forms reach six times as far or more, shadows are sharp and wide, every pass works at the picture's own size, all that moves is posed in every frame, and the picture is never drawn smaller. What nobody can see is still left out on every level: what lies behind the eye, or is smaller than a pixel.
+
+**Only the visitor's hand takes it.** `BY_HAND` of `quality-store.js` lists such levels, `LEVELS` those that a page may take by itself, and `CHOICES` both.
+
+| Who could choose a level                                 | What happens with Ultra                                                                              |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| the visitor, in Settings                                 | it is kept with no end date, like every choice                                                       |
+| Automatic, and the ladder between Medium and High        | their highest is High                                                                                |
+| the guess for a device, a fit kept from an earlier visit | `createQualityStore` gives no such level back, whatever was stored                                   |
+| `?q=` in an address                                      | not taken                                                                                            |
+| the page, while Ultra is on                              | it lowers nothing: no step down, no smaller picture                                                  |
+| a page whose card or memory was lost on Ultra            | it opens on High that once, or it would be lost again; the choice stays, and the next visit is Ultra |
+
+**A desktop may suggest it.** `offers` of `createQualityFit` names a level that the page may suggest and never takes, and `offerFor(device)` gives it for a desktop only: a phone or a tablet gets none. The figures that decide are those the fit has already: at High, with the picture whole, both the card's time and the script's stay under `share` of a frame at the target rate (0.35, so under 5.8 ms of 16.7) for eight verdicts in a row, some twenty seconds. One late frame's verdict takes the word back, and so does a card lost on Ultra, for a week. `recommendedQuality()` is that word, for "Suggested: ...". `suggestedQuality()` stays the level that Automatic draws with, so "Automatic (High)" never says Ultra.
+
+**A page is built for it.** Much of a page is made once, before its first frame: how finely textures are sampled, how large a mirror or a shadow map is. So taking or leaving Ultra loads the page again behind its loading bar (`renew`), and nothing that Ultra alone needs is fetched or kept on another level. `openedByHand(id)` says, before anything is built, whether this page is such a one.
+
+### Give your world its Ultra
+
+A world of `createWorld` has it at once: the engine's figures are `QUALITY_LEVELS.ultra`, the passes work at full size, and Settings names it. For parts of your own:
+
+1. Write Ultra's figures out whole. Never lay them over High's: a figure added to High later would slip in unseen.
+2. Say for each figure which way shows more: `more`, `less`, `on`, `off`, `any`, or a function of two values.
+3. Ask `levelFaults` in a test, with every level that a page may take by itself:
+
+```js
+import { levelFaults } from 'roamwright/runtime/device/level-faults.js';
+import { QUALITY_FULLER } from 'roamwright/rendering/world/world-quality.js';
+
+assert.deepEqual(levelFaults({ levels, fuller: { ...QUALITY_FULLER, lanterns: 'more' }, automatic: ladder.names }), []);
+```
+
+It has a line for each figure without a direction, without a value for Ultra or with less there than High has, and for a level taken by hand that Automatic could reach.
+
+**When you add a saving** that the eye can see, by distance, by count, by time or by a smaller picture, make it a figure of the levels and let Ultra's value switch it off. The parts of the engine take theirs as options: `reach` of flocks, grass and near groups, `seldom` of a troop of apes, `shadowEvery` of a flame, `passing` of street trees, `finestLimit` and `finestDistance` of herds, `getLeastRange` and `getPressed` of crowds, `wholePasses` of the picture, `finestTextures` of the renderer. A saving goes to no level that is there already unless it was asked for: a fingerprint of their figures in the tests holds that.
 
 ## How it is measured
 
