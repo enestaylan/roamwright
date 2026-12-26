@@ -293,6 +293,7 @@ export function createLazySets({ build, unfetched: tellUnfetched = () => {} }) {
  *   finishPaced: (breathe: () => Promise<unknown>, group?: object, enter?: boolean) => Promise<void>,
  * }}
  *   `floor` lays a deck in `decks`, a step or a floor that carries a visitor, in the set's own metres as `block` takes a collider.
+ *   `build` within a `build` draws in the same frame: what is told a set may stand rows on it (`raiseHouses`, `standThings`) while it is built.
  *   `drawnBy` gives the same set drawn by another chance: what is built with it neither moves what comes after nor is moved by what came before.
  *   `finishPaced` is `finish` for a set raised in a world that is being drawn: a breath (`createBreather`) between the kit's kinds, the rock
  *   and the colliders, where the whole set's meshes made at once would hold a frame.
@@ -321,7 +322,16 @@ export function createSetFrame({
     rock.oz = origin.z;
   }
   const there = own => ({ ...own, x: origin.x + own.x, z: origin.z + own.z });
-  const buildBy = chance => parts => placeKit(kit, origin.x, 0, origin.z, 0, false, parts, chance);
+  let open = false; // while something is built, the kit stands at the origin already
+  const buildBy = chance => parts => {
+    if (open) return parts(kit, chance);
+    open = true;
+    try {
+      placeKit(kit, origin.x, 0, origin.z, 0, false, parts, chance);
+    } finally {
+      open = false;
+    }
+  };
   const frame = {
     O: origin,
     B: kit,

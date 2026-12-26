@@ -17,3 +17,4 @@ export { cutBuilderCells } from './builder-cells.js';
 export { placeBankedAt, placement, placeAt } from './placement.js';
 export { whiteInstanceColor } from './instance-color.js';
 export { createInstanceVisibility } from './instance-visibility.js';
+export { keptSink } from './kept-sink.js';

@@ -172,7 +172,8 @@ async function evalInPage(driver, { script, address = '', quality = 'high', dsf 
  * @param {string} options.address Route address of the land.
  * @param {number} [options.width=1728]
  * @param {number} [options.height=1117]
- * @param {Array<object>} options.views List of `{ n, p: [x,y,z], at: [x,y,z], t, g, go, wait }`.
+ * @param {Array<object>} options.views List of `{ n, p: [x,y,z], at: [x,y,z], t, g, atGround, go, wait }`: with `g` the height in `p` is over the
+ *   ground there, with `atGround` the one in `at`.
  * @param {string} [options.hideSelector] Overlay selectors hidden before capture: the card and the keys, unless given.
  * @param {object} [options.storage] What the page remembers of an earlier visit (`applyStorage`): a quality, a setting.
  */
@@ -217,7 +218,7 @@ async function captureViews(
         app.state.mode = 'inspect';
         const y = view.g ? app.space.ground(view.p[0], view.p[2]) + view.p[1] : view.p[1];
         app.camera.position.set(view.p[0], y, view.p[2]);
-        app.camera.lookAt(view.at[0], view.at[1], view.at[2]);
+        app.camera.lookAt(view.at[0], (view.atGround ? app.space.ground(view.at[0], view.at[2]) : 0) + view.at[1], view.at[2]);
         return { y: +y.toFixed(1), ground: +app.space.ground(view.p[0], view.p[2]).toFixed(1), q: app.state.quality };
       },
       [driver.contract, v],

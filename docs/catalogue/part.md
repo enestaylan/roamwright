@@ -460,6 +460,20 @@ logWalls(into, { wide: 6, deep: 9, high: 3, door: 1.9, doorHigh: 2.1, round: 1, 
 branchWalk(into, { ahead: 4.6, long: 9.5, onGround: true });
 ```
 
+## A cable's way over a rail and the post it is made fast on: a fairlead, a roller, a bitt with rope wound round it
+
+`cableCheeks` of `geometry/props/ship-cable.js`. Where a cable goes over a ship's side and is made fast: two cheeks of oak that stand out over the rail with a roller between them, and a bitt inboard with the cable's turns on it. A quay, a well's head or a tower's hoist can have them as well.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { standing } from 'roamwright/geometry/props/craft.js';
+import { cableBitt, cableCheeks } from 'roamwright/geometry/props/ship-cable.js';
+
+const into = new GeometryBuilder();
+const { lead } = cableCheeks(into, { at: standing(4, 2.9, 0, Math.PI / 2) }); // out over +x
+cableBitt(into, { at: standing(3, 2, 0), from: [1.2, 1, 0] });
+```
+
 ## A camera for a film that says none
 
 `openMaster` of `rendering/camera/open-master.js`. The camera of a film that tells none: it stands back far enough to have the whole cast in the picture, before the most of their faces, and drifts a little. The closer shots (`createSceneCoverage`) then cut in to whoever does something.
@@ -800,6 +814,17 @@ chainRound(into, [0, 6, 1], 0.6);
 chainTo(into, [0.6, 6, 1], [2, 9, 0], { slack: 0.25 });
 ```
 
+## A crowd of the undead, mourners or pilgrims in shrouds that reach out for one
+
+`shroudedFigure` of `geometry/people/shrouded-figure.js`. One of the risen dead, a mourner, a leper or a ghost in a torn shroud: stooped under its hood, its bare skull lifted, its arms held out for what goes by. It stands still, so that a crowd of hundreds is a few of them drawn as copies.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { shroudedFigure } from 'roamwright/geometry/people/shrouded-figure.js';
+
+shroudedFigure(new GeometryBuilder(), { high: 1.7, reach: 0.9, stoop: 0.5, cloth: 0x5b544c });
+```
+
 ## A crust, silt or a pond that keeps out of the ravines cut through its ground
 
 `levelGround` of `geometry/land/level-ground.js`. Where the ground of a sheet lies level enough to hold what only dries or stands on the flat: a pan's crust, a flood's silt, a pond.
@@ -973,11 +998,13 @@ for (const post of posts) capDome(into, { at: post.top.at, fits: post.top, over:
 `createCalledDoor` of `motion/rooms/called-door.js`. A door that a script opens and shuts, with nobody's hand on it: the leaf of a house that lets in whom it chooses, a gate a guard has open in a film. It gathers way, slows before it is as far as it goes and comes to its frame softly, and a wide leaf goes more slowly than a narrow one, as every door of the engine's (`door-swing.js`). It is told by a share, so a cue needs no angle. Pure: it says how far the leaf stands open, and whoever drew it turns it.
 
 ```js
+import { Group } from 'three';
 import { createCalledDoor } from 'roamwright/motion/rooms/called-door.js';
 
+const hinge = new Group(); // the leaf hangs in it
 const door = createCalledDoor({ width: 1.2 }, angle => (hinge.rotation.y = angle));
 door.open(); // on a cue; `door.open(0.4)` leaves it ajar, `door.open(0)` lets it fall to
-door.tick(dt); // each frame
+door.tick(0.016); // each frame, the seconds since the last
 door.reset(); // shut at once, for a scene that starts again
 ```
 
@@ -1242,17 +1269,18 @@ const { rig, group } = createFishFigure(fishKind('silt whiskerer'), creatureMate
 
 **Gives back:** Its form, as fish-body.js draws it; metres from the snout to the tail's tips; its colours over the form's; and whether it is one of a shoal, which has no jaw to open and is bent as it is drawn.
 
-## A fish, a roast bird or slices of meat for a table or a market's board
+## A fish, a roast bird or slices of meat for a table or a market's board; a drumstick or a strip of dried meat in a hand
 
-`fish` of `geometry/props/meal-parts.js`. What is cooked and served: a fish, a roast fowl, cut meat. Each lies on whatever it is put on, a dish, a grill or a board.
+`fish` of `geometry/props/meal-parts.js`. What is cooked and served: a fish, a roast fowl or its leg, cut or dried meat, and the fork it is taken with. Each lies on whatever it is put on, a dish, a grill or a board.
 
 ```js
 import { GeometryBuilder } from 'roamwright';
-import { fish, roastFowl } from 'roamwright/geometry/props/meal-parts.js';
+import { drumstick, fish, roastFowl } from 'roamwright/geometry/props/meal-parts.js';
 
 const into = new GeometryBuilder();
 fish(into, { long: 0.3, skin: 0x8a9298 });
 roastFowl(into, {});
+drumstick(into, { long: 0.18 }); // for a hand, its middle at the bone
 ```
 
 ## A flat roof with a parapet, a dome on a drum or a dome of patched tiles, for a house of my own kind
@@ -1706,6 +1734,19 @@ import { holeThrough } from 'roamwright/geometry/props/wall-hole.js';
 
 holeThrough(new GeometryBuilder(), { wide: 2.4, high: 2, brick: [0.5, 0.25, 0.3], stone: 0xb9ad98, fallen: 30 }); // a wall of blocks
 ```
+
+## A hole burnt through a floor, its edge still alight
+
+`createBurntHole` of `rendering/effects/burnt-hole.js`. A hole burnt through a floor, a deck or a sail: black where it is gone, a rim that glows and cools, and char about it.
+
+```js
+import { createBurntHole } from 'roamwright/rendering/effects/burnt-hole.js';
+
+const hole = createBurntHole({ gone: 0.16, seed: 3, parent: scene });
+hole.cool(2.5); // in every frame, the seconds since it was burnt
+```
+
+**Gives back:** The hole, and what sets it for the seconds since it was burnt.
 
 ## A hole torn in the air that someone comes or goes through
 
@@ -2553,6 +2594,20 @@ import { plankBridge } from 'roamwright/geometry/towns/bridge-parts.js';
 const houses = createHouseKit({ shapes: createUnitShapes() });
 const into = houses.site({ ...houses.kitNew(), groundAt: (aside, ahead) => -3 + Math.abs(ahead) / 3 }, { seed: 2 });
 plankBridge(into, { wide: 3, long: 18, climbs: 0.6, piles: 5, rails: [0.5, 1] });
+```
+
+## A plank door in its frame with hinges, a lock and a handle; a porthole or a round window with a brass rim
+
+`plankDoor` of `geometry/props/plank-door.js`. A door of planks shut in its frame, for a cabin, a cellar, a hut or a gate's wicket: strap hinges with their studs, a lock and a handle; and a round light with a metal rim for the wall beside it. For a door that swings on a cue there is `createCalledDoor`.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { standing } from 'roamwright/geometry/props/craft.js';
+import { plankDoor, roundLight } from 'roamwright/geometry/props/plank-door.js';
+
+const into = new GeometryBuilder();
+plankDoor(into, { at: standing(0, 0, 0), wide: 0.9, high: 2, hinged: 'left' });
+roundLight(into, { at: standing(1.4, 1.4, 0), wide: 0.5 });
 ```
 
 ## A plank to go aboard a ship by, a cleated ramp, a few wooden steps
@@ -3404,12 +3459,12 @@ const burn = new Mesh(laidOutlines([raggedRing(0.2, { seed: 4 })]), black);
 import { createHouseKit, createUnitShapes } from 'roamwright';
 import { benchedPath, hillStair } from 'roamwright/geometry/towns/slope-parts.js';
 
-const houses = createHouseKit({ shapes: createUnitShapes() }),
-  hill = (x, z) => Math.max(0, 9 - Math.hypot(x, z) * 0.4), // metres over the building's own ground
-  into = houses.site({ ...houses.kitNew(), groundAt: hill }, { seed: 3 });
-hillStair(into, { onGround: true, points: [[20, 4], [10, 9], [4, 2]], parapet: 0.6 });
+const houses = createHouseKit({ shapes: createUnitShapes() });
+const groundAt = (x, z) => Math.max(0, 9 - Math.hypot(x, z) * 0.4); // metres over the building's own ground
+const site = houses.site({ ...houses.kitNew(), groundAt }, { seed: 3 });
+hillStair(site, { onGround: true, points: [[20, 4], [10, 9], [4, 2]], parapet: 0.6 });
 const round = Array.from({ length: 48 }, (_, i) => [Math.sin(i / 7.64) * 13, Math.cos(i / 7.64) * 13]);
-benchedPath(into, { onGround: true, points: round, closed: true, gaps: [[12, 7, 4]] });
+benchedPath(site, { onGround: true, points: round, closed: true, gaps: [[12, 7, 4]] });
 ```
 
 ## A stair, a tunnel or a niche cut through rock
@@ -4072,6 +4127,21 @@ const into = new GeometryBuilder();
 feltTent(into, { wide: 6.2, wall: 1.6, rise: 1.3, door: 0x8a3a24 });
 ```
 
+## An anchor, a grapnel or a load let down on a rope while one looks
+
+`createAnchorCable` of `rendering/ships/anchor-cable.js`. An anchor that is let down and hove up again on its cable, with knots on it to climb by if they are wanted: from a ship, an airship, a crane. The cable runs straight down from where it leaves her side.
+
+```js
+import { Group, MeshLambertMaterial } from 'three';
+import { createAnchorCable } from 'roamwright/rendering/ships/anchor-cable.js';
+
+const ship = new Group(), wood = new MeshLambertMaterial({ vertexColors: true });
+const cable = createAnchorCable({ from: [-4.4, 3.1, 4.6], size: 1.8, knots: [12, 19], material: wood, parent: ship });
+cable.pay(24); // so many metres of it are out
+```
+
+**Gives back:** `pay` says how much cable is out. **Ends:** `dispose()`.
+
 ## An ape that beckons, roars, climbs and shows what it holds
 
 `createPrimateActing` of `motion/acting/primate-acting.js`. An ape (rendering/animals/primate-figure.js) as one of a film's cast. It walks on its knuckles, sits and strikes as its body does of itself; what else a scene asks by a pose is here: `reach`, it lifts one knuckle and beckons; `roar`; `climb`; lying down, it lies on its belly, and one that lies awake and is told whom to `watch` turns its head to them, waits, and then holds up what is in its fist for them to see. Dead, it lies on its side.
@@ -4271,6 +4341,35 @@ const builder = new HideBuilder();
 barnacle(builder, { at: [0, 1, 0], out: [0, 1, 0], size: 0.05, colour: 0x9c9886 });
 ```
 
+## Barnacles, mussels or other growth on the hull of a ship that has long been at sea
+
+`hullShells` of `geometry/props/hull-growth.js`. What the sea has set on a hull: shells in clusters along the waterline, each a small cone with its mouth open, turned as the planks under it turn. They follow a ship's lines, so that they sit on her whatever her shape.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { hullShells } from 'roamwright/geometry/props/hull-growth.js';
+import { shipLines } from 'roamwright/geometry/ships/ship-lines.js';
+
+const into = new GeometryBuilder(), lines = shipLines({ L: 16, beam: 3.8, draught: 2.4, waist: 2 });
+hullShells(into, { lines, clusters: 60, along: [-11, 11], up: [-1, 0.4] });
+```
+
+## Beams of light that stream out of a hand, a lamp, a gem or a gate, or tongues of cold fire along something
+
+`shaftsAbout` of `rendering/light/light-shafts.js`. Shafts of light that stream from one place, soft at their sides and fading as they go: from the palm of a hand, a lamp that is a wonder, a gate, a gem. As tongues they burn along what they stand on, as fire does. Many such bundles are one draw.
+
+```js
+import { Matrix4, Scene } from 'three';
+import { createLightShafts, shaftsAbout } from 'roamwright/rendering/light/light-shafts.js';
+
+const scene = new Scene();
+const rays = createLightShafts({ shafts: shaftsAbout({ count: 7, long: [4, 7], wide: 0.6, leans: 0.2, colors: [0x76ffad] }), parent: scene });
+rays.set(0, new Matrix4().makeTranslation(0, 1.2, 0));
+rays.shine(0.8);
+```
+
+**Gives back:** For `createLightShafts`.
+
 ## Beasts or soldiers lying where they fell at the foot of a cliff
 
 `fallenDrift` of `geometry/land/fallen-drift.js`. Where bodies come to lie that fell or were driven down a cliff: in a long drift along its foot, heaped against the rock and thinning out over the flat. None stays on ground too steep for it: it comes down to where a body will lie, and lies along the slope there.
@@ -4378,6 +4477,17 @@ const { attributes, index } = new THREE.BoxGeometry(10, 10, 10),
 ```
 
 **Gives back:** The middle and the step corners are told in; the squares, their first corner, how many each way, the faces in each (`starts` into `faces`) and the heights those lie between. Null where no face is large enough.
+
+## Cargo on a deck or a cart, covered and tied down
+
+`lashedCover` of `geometry/props/lashed-cover.js`. A cover of canvas drawn over cargo and lashed down: what is under it shows only as a swelling with creases across it. Two cords go over it, and its hem has eyelets with their ends of line.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { lashedCover } from 'roamwright/geometry/props/lashed-cover.js';
+
+lashedCover(new GeometryBuilder(), { wide: 2.7, deep: 3, high: 0.8 });
+```
 
 ## Carved pieces for armies on a map, or pawns of a game of war
 
@@ -4715,6 +4825,17 @@ const survey = createFieldSurvey({ noise: createNoise(7).vnoise, height: () => 1
 
 **Gives back:** `USE`, `bend`, `unbend`, `plan`, `boundary`, `yardAt`, `trackAt`, `layOut`, `draw`, `maps`, `lot`, `points`, `pixel`, `cleared`.
 
+## Fibres or rags of bark hanging from a tree
+
+`hungBark` of `geometry/props/hung-bark.js`. Bark that peels: long pale fibres that hang in loops and rags from the lower bole of a tree, as on a cedar, a melaleuca or an old birch.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { hungBark } from 'roamwright/geometry/props/hung-bark.js';
+
+hungBark(new GeometryBuilder(), { high: 1.4, girth: 0.22, strips: 9 });
+```
+
 ## Fields that keep to the ground a farmer could work
 
 `createWorkedGround` of `geometry/land/worked-ground.js`. Where a land can be farmed, and what parcel lies there: fields only on the plain, clear of the shore, of rivers' banks, of higher ground, of sand and waste and of all that is built, dug or heaped. While a land is baked, `workAt` works a place out from the record of it (`land-site.js`) and leaves there how far it could be worked and how near a river is; those two numbers are kept in the sheet's `worked` channel, and `fieldAt` reads a place's parcel back from them between the sheet's points, as the ground's shader does, for whatever is planted in the fields.
@@ -4799,6 +4920,18 @@ const marks = createGroundMarks({
 });
 marks.build();
 marks.addMark('fire', 0, 0, 0, 2);
+```
+
+## Fruit, eggs, shot or shellfish piled up
+
+`tieredHeap` of `geometry/props/tiered-heap.js`. Small things piled by hand, each tier a little smaller than the one it lies on: fruit on a stall, eggs, loaves, shellfish with their halves a little open, shot beside a gun.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { tieredHeap } from 'roamwright/geometry/props/tiered-heap.js';
+
+tieredHeap(new GeometryBuilder(), { across: 5, along: 8, tiers: 3, tones: [0xa95132, 0xc28d42] });
+tieredHeap(new GeometryBuilder(), { each: [0.115, 0.066, 0.21], split: true, tones: [0xb1a389, 0x4a4840] });
 ```
 
 ## Gear or tattoos that few of my people have, not in the first load
@@ -4889,6 +5022,24 @@ scene.add(hair.mesh);
 ```
 
 **Gives back:** The mesh, in the measure and from the origin of `head`, to be added beside it (without one: metres, from the middle of the head at the height of its pupils); `scalpAt` how thick hair stands over a point of the engine's head (millimetres); `shadeScalp` tints the colours of a head (three linear numbers a point) where hair stands on it, so that no bare skin shows between the locks; `dispose` lets its arrays go. **Ends:** `dispose()`.
+
+## Hands that open or close by themselves, a giant's or a statue's, many at one draw
+
+`createOpeningHands` of `rendering/effects/opening-hands.js`. Hands that open and close, one or a hundred at a draw: a giant's that reach out of the sea, a statue's that wakes, the dead's in a crypt. They are the engine's sculpted hand and arm (hand-part.js, arm-part.js), bent on the graphics card from one grip to another, so that a finger turns at its joints and keeps its length.
+
+```js
+import { Matrix4, Scene } from 'three';
+import { createOpeningHands } from 'roamwright/rendering/effects/opening-hands.js';
+
+const scene = new Scene();
+const hands = createOpeningHands({ count: 2, color: 0x7d8f86, arm: { gaunt: 0.5 }, parent: scene });
+const place = new Matrix4().makeScale(90, 90, 90); // as tall as a tower
+function frame(seconds) {
+  for (let i = 0; i < 2; i++) hands.set(i, place.setPosition(i * 40, 0, 0), 0.5 + 0.5 * Math.sin(seconds + i));
+}
+```
+
+**Gives back:** `set` puts one at its place, open from 0 to 1; `shine` says how bright the veins are now. **Ends:** `dispose()`.
 
 ## Herd trails and dry stream beds drawn on a ground finer than its mesh
 
@@ -5067,6 +5218,17 @@ spread(shelf, { things: [THINGS.jug, THINGS.cup], lay: 'row', wide: 1.4, deep: 0
 import { spitRoast } from 'roamwright/geometry/props/spit-roast.js';
 
 spitRoast(into, { x: -2.8, z: -1.6, shapes: createUnitShapes() });
+```
+
+## Melons, gourds, pumpkins or a wild vine that runs along the ground
+
+`creepingVine` of `geometry/props/creeping-vine.js`. A vine that creeps over the ground: its runners from the root outwards, winding, with its fruit lying along them. It bears no leaves of its own: it gives back where they stand, for the plants of the place, a garden's or a meadow's, to be drawn as copies there.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { creepingVine } from 'roamwright/geometry/props/creeping-vine.js';
+
+const { leaves } = creepingVine(new GeometryBuilder(), { runners: 5, long: 4, fruit: 3, color: 0xbebe6c }); // [{ x, y, z, yaw }, ...]
 ```
 
 ## Mesas and benches of level rock over a plain, their rims worn and their walls clear of roads
@@ -5375,6 +5537,17 @@ leafDoor(into, { at: front.at, leaves: 2, wide: 2.2, high: 3 });
 balcony(into, { at: front.at, up: 5.2, wide: 4 });
 ```
 
+## Scales on a merchant's, an apothecary's or a tax collector's table
+
+`pairOfScales` of `geometry/props/scales-part.js`. A pair of scales: a turned foot and pillar, a beam that tips on its pivot, and a pan on three chains under each end.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { pairOfScales } from 'roamwright/geometry/props/scales-part.js';
+
+const { pans } = pairOfScales(new GeometryBuilder(), { high: 0.5, tips: 0.12, metal: 0xb49658 }); // `pans[0]` is the lower one
+```
+
 ## Sea shells, on a beach, an altar or a sill
 
 `fanShell` of `geometry/props/shell-parts.js`. What a shore gives and people carry off: a fan shell with its ribs.
@@ -5678,6 +5851,17 @@ const { x, z, yaw, share } = scatter.at(7, 1.5); // the eighth of them, a second
 ```
 
 **Gives back:** Where one is: metres from the middle, the way it is headed, and how much of its size is still to be seen, 0 once it is gone. Given `into` it fills that one.
+
+## Splinters, torn twigs or dry needles on the ground of a wood, under a felled tree, about a chopping block
+
+`woodLitter` of `geometry/props/litter-parts.js`. What falls in a wood and stays: splinters and torn twigs, needles, bark. It lies on the ground however that rises, thicker towards a place if told, and leaves free what is to stay bare. For stones on the ground there are `stones`, for leaves the wind drives `createBlownLeaves`.
+
+```js
+import { woodLitter } from 'roamwright/geometry/props/litter-parts.js';
+
+woodLitter(into, { groundAt, wide: 30, deep: 20, count: 300, long: [0.2, 1.4], sprays: 4 }); // splinters
+woodLitter(into, { groundAt, wide: 12, deep: 12, count: 1500, long: [0.09, 0.2], thick: 0.012, colors: [0x806545, 0x4d392e], seed: 2 }); // needles
+```
 
 ## Springs under a body, a step or a brake, for a coach or a wagon of my own
 
@@ -5985,6 +6169,19 @@ wallFeet(into, { lines: [[[-20, 8], [20, 9]]], wide: 0.9, high: [0.5, 0.7], gone
 wornPaving(into, { wide: 13, round: 1, gone: 0.12, groundAt }); // a temple's floor, its flags heaved and some of them lost
 ```
 
+## The fragments of a broken giant, moon, crystal or berg that float in the air
+
+`splinteredMass` of `geometry/props/splintered-mass.js`. A great splinter of stone, crystal or ice with what has broken from it about it: one of the pieces of a thing that burst. It is built about its middle, so that it can hang in the air or the dark and be turned any way.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { standing } from 'roamwright/geometry/props/craft.js';
+import { splinteredMass } from 'roamwright/geometry/props/splintered-mass.js';
+
+const into = new GeometryBuilder();
+for (let i = 0; i < 8; i++) splinteredMass(into, { at: standing(9 * Math.sin(i), i, 9 * Math.cos(i), i, 0.4), broad: 3, stone: 0x9fc4cf, seed: i + 1 });
+```
+
 ## The frame on which a film cuts, so that nothing drags behind it
 
 `createShotCuts` of `rendering/picture/shot-cuts.js`. Tells the frame on which the picture jumps to another view, for everything that follows the camera slowly and must not lag behind a cut.
@@ -6087,7 +6284,7 @@ import { createRidingDeck } from 'roamwright/motion/ships/riding-deck.js';
 
 const matrix = new THREE.Matrix4(); // where she rides, set each frame
 const deck = createRidingDeck(matrix, { half: [2.4, 14], heightAt: (x, z) => (z < -9 ? 3.1 : 1.8) }); // her forecastle and her waist
-deck(player.x, player.z); // metres, or -Infinity beside her
+deck(1.2, -10); // metres, or -Infinity beside her
 ```
 
 **Gives back:** The height of the floor over a place of the world, metres; -Infinity where there is none.
@@ -6148,6 +6345,17 @@ import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
 
 defineKind('people', 'fullers', { title: 'Fullers', look: { build: 1.1, hands: { skin: 0x3f6fae } }, face: { man: { nose: 1.3 } } });
 const look = ofPeople({ people: 'fullers', garb: 'tunic' }); // `w: 1.1` and blue hands, and the tunic it was told
+```
+
+## The nest of a large bird, a dragon or a swamp beast, on the ground, a tower or a crag
+
+`stickNest` of `geometry/props/stick-nest.js`. A nest of sticks on the ground or a height, of any size: a mound, stems woven round it from its foot to its rim, and a hollow of trodden earth within the rim. What lies in it, eggs, bones, a hoard, is set at its joint `hollow`.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { stickNest } from 'roamwright/geometry/props/stick-nest.js';
+
+const { hollow } = stickNest(new GeometryBuilder(), { wide: 2.8, high: 0.8 }); // a stork's; hollow.at, and how wide it is
 ```
 
 ## The net a face is sculpted on, near or far
@@ -6252,10 +6460,11 @@ site.sand = 0.6; // the place the land is working out is sixty hundredths loose 
 `createMooringLines` of `rendering/ships/mooring-lines.js`. The hawsers a ship is made fast by: each from a bollard, which stands still, to a place on her rail, which rides and rolls with her. They are drawn anew as she moves, and not at all from so far off that nobody sees a rope.
 
 ```js
+import { Matrix4 } from 'three';
 import { createMooringLines } from 'roamwright/rendering/ships/mooring-lines.js';
 
-const lines = createMooringLines(harbour, { leads: [{ from: [12, 2.8, 7.4], to: [2.1, 3.2, -9] }], name: 'The Gull' });
-lines.update(matrix, camera.position); // each frame, with where she rides
+const lines = createMooringLines(scene, { leads: [{ from: [12, 2.8, 7.4], to: [2.1, 3.2, -9] }], name: 'The Gull' });
+lines.update(new Matrix4(), camera.position); // each frame, with where she rides
 ```
 
 **Gives back:** `update` lays them to where she rides now.
@@ -6414,6 +6623,18 @@ wrackLine(into, { lines: [[[-30, 2], [0, 0], [30, 3]]], groundAt }); // dark wee
 wrackLine(into, { lines: [[[-30, 1], [0, -1], [30, 2]]], wide: 0.12, gone: 0.4, weed: 0x928468, shells: 1.2, groundAt }); // and shell a stride below
 ```
 
+## The tiled floor of a ruin, or tiles laid bare in the side of a pit
+
+`brokenTiles` of `geometry/props/broken-tiles.js`. A tiled floor that has cracked and lost some of its tiles, following the ground it lies on, its tiles of two colours in turn and some of them with a figure on them.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { brokenTiles } from 'roamwright/geometry/props/broken-tiles.js';
+
+const leaf = [[[-0.2, 0], [0.1, 0.12], [0.1, -0.12]]]; // corners in metres about the middle of its tile
+brokenTiles(new GeometryBuilder(), { across: 9, along: 11, figure: leaf, groundAt: (x, z) => 0.1 * z });
+```
+
 ## The wall round a round court or an arena, with bays and pilasters
 
 `roundWall` of `geometry/towns/round-wall-parts.js`. The wall round a round court, a ring or an arena, bent to its circle: pieces of dressed stone with a plinth, courses that stand out from its face, a cornice, a coping and pilasters between its bays. Its joint is the court's middle, the middle of its arc is to the front, and each stretch between two gates is one of it, turned. It is built into a house's site (`houseKit.site`). Worker-safe.
@@ -6518,10 +6739,12 @@ shipBones(into, { at: standing(12, 0, 4, 1.1), long: 7, planked: 0.2, broken: 0.
 `createRidingGroup` of `rendering/ships/riding-group.js`. What stands aboard something that rides and goes with it: the great bow on a fore deck, casks, a lookout's basket. Built in the frame of the ship, in a group that takes her matrix each frame, instead of being moved piece by piece.
 
 ```js
+import { Group, Matrix4 } from 'three';
 import { createRidingGroup } from 'roamwright/rendering/ships/riding-group.js';
 
-const { group, ride } = createRidingGroup(harbour, matrix, 'The Gull rigging'); // `matrix` is where she rides
-group.add(rigging);
+const matrix = new Matrix4();
+const { group, ride } = createRidingGroup(scene, matrix, 'The Gull rigging'); // `matrix` is where she rides
+group.add(new Group());
 ride(); // each frame, after her matrix was set
 ```
 

@@ -105,6 +105,8 @@ const shoal = createFishShoal({ kind: 'red dace', count: 40, speed: 0.6, path, e
 const swarm = createInsectSwarm({ ...insectCrowd('marsh hornet'), count: 30, manner: 'hover', anchors: [0, 1, 0], eye, material: movingHide });
 ```
 
+Where somebody stands in the middle of it, `round: 0.35` (metres) has the swarm fly round about them and never through.
+
 A fish's words are in `FISH_WORDS` (`geometry/animals/fish-kinds.js`), an insect's, a spider's and a crab's in `INSECT_WORDS` (`insect-kinds.js`): lengths in metres, the rest in shares of the one it is like. `insectCrowd` gives a crowd on foot its kind as well: spread it into `createCrawlerStream`, `createCrawlerMill` and the others of `rendering/animals/crawler-pack.js`.
 
 ### A great insect or a sea monster

@@ -135,6 +135,13 @@ test('ashlar, flagstones, column drums and architectural fittings build determin
   }
 });
 
+// The stones of a wall as they were laid, `{ x, y, w }`: a stone's face stands 12 mm within its bed and joints, the dark core behind it does not.
+const JOINT = 0.012,
+  stonesOf = (boxes, course) =>
+    boxes
+      .filter(({ y }) => Math.abs(y - JOINT - Math.round((y - JOINT) / course) * course) < 1e-8)
+      .map(({ x, y, w }) => ({ x, y: y - JOINT, w: w + 2 * JOINT }));
+
 test('ragged ashlar keeps every upper stone supported over at least half its span', () => {
   const boxes = [];
   const stone = {
@@ -145,12 +152,11 @@ test('ragged ashlar keeps every upper stone supported over at least half its spa
   };
   const course = 0.5;
   buildAshlarWall(stone, mulberry32(123), { x0: 0, z0: 0, x1: 14, z1: 0, height: 6, ragged: 0.95, seed: 9, course });
-  // Every placed stone has an outer face followed by its recessed core; core spans are the structural ones.
-  const cores = boxes.filter((_, index) => index % 2 === 1);
+  const laid = stonesOf(boxes, course);
   let upper = 0;
-  for (const block of cores) {
-    if (block.y === 0) continue;
-    const below = cores.filter(other => Math.abs(other.y - (block.y - course)) < 1e-8);
+  for (const block of laid) {
+    if (block.y < 1e-8) continue;
+    const below = laid.filter(other => Math.abs(other.y - (block.y - course)) < 1e-8);
     const a = block.x - block.w / 2;
     const b = block.x + block.w / 2;
     let supported = 0;
@@ -160,25 +166,21 @@ test('ragged ashlar keeps every upper stone supported over at least half its spa
     assert.ok(supported * 2 + 1e-8 >= block.w, `stone at ${block.x}, ${block.y} has only ${supported} of ${block.w} supported`);
     upper++;
   }
-  assert.ok(cores.length > 20 && upper > 0, 'the fixture includes several supported upper courses');
+  assert.ok(laid.length > 20 && upper > 0, 'the fixture includes several supported upper courses');
 });
 
 test('an opening in an ashlar wall keeps its lintel and the full wall above it', () => {
-  const cores = [];
-  let index = 0;
-  const stone = {
-    box(x, y, z, w) {
-      if (index++ % 2) cores.push({ x, y, w });
-    },
-  };
+  const boxes = [],
+    stone = { box: (x, y, z, w) => boxes.push({ x, y, w }) };
   const course = 0.5;
   buildAshlarWall(stone, mulberry32(7), { x0: 0, z0: 0, x1: 10, z1: 0, height: 6, seed: 3, course, gap: [4, 6, 2] });
+  const laid = stonesOf(boxes, course);
   // Over the doorway's middle, every course from its head to the wall's top is laid.
   for (let v = 2; v < 6; v += course) {
-    const over = cores.some(c => Math.abs(c.y - v) < 1e-8 && c.x - c.w / 2 < 5 && c.x + c.w / 2 > 5);
+    const over = laid.some(c => Math.abs(c.y - v) < 1e-8 && c.x - c.w / 2 < 5 && c.x + c.w / 2 > 5);
     assert.ok(over, `the course at ${v} m spans the doorway`);
   }
-  assert.ok(!cores.some(c => c.y < 2 && c.x - c.w / 2 < 5 && c.x + c.w / 2 > 5), 'the doorway itself stays open');
+  assert.ok(!boxes.some(c => c.y < 1.99 && c.x - c.w / 2 < 5 && c.x + c.w / 2 > 5), 'the doorway itself stays open');
 });
 
 test('rubble mounds, crater bowls, fallen boulders and breach fans build geometry and callbacks', () => {

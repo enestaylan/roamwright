@@ -155,3 +155,15 @@ test("a town's walls carry a round tower's openings only on the meshes where one
     'a released view lets go of the shape, not the dressing',
   );
 });
+
+test('a plain house is a body let into the ground and a roof that stands out over it', () => {
+  const shapes = Object.fromEntries(TOWN_PARTS.map(kind => [kind, new THREE.BufferGeometry()])),
+    material = () => new THREE.MeshBasicMaterial(),
+    { Town } = createTowns({ shapes, farMaterial: material, gableMaterial: material }),
+    town = new Town(material(), material());
+  town.plainHouse({ x: 3, y: 10, z: 4, wide: 8, deep: 6, high: 7, rise: 2, over: 0.25, sunk: 1, wall: [1, 1, 1], roof: [0.5, 0.2, 0.2] });
+  const [body] = town.items.box,
+    [roof] = town.items.pyr;
+  assert.deepEqual([body.y, body.sy, body.sx, body.sz], [9, 8, 8, 6]);
+  assert.deepEqual([roof.y, roof.sy, roof.sx, roof.sz], [17, 2, 8.5, 6.5]);
+});

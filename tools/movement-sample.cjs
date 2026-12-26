@@ -107,6 +107,7 @@ function createMovementSampler(app, { caption = () => null, screen = { width: in
       held = [actor.mount, actor.beside, link?.host, link?.subject, link?.partner]
         .map(o => o?.id ?? o)
         .filter(id => typeof id === 'string'),
+      swarm = typeof actor.rig?.settled === 'number', // it has no trunk: it flies round one (rendering/animals/swarm-actor.js)
       dead = Boolean(actor.unconscious) || actor.pose === 'dead';
     return {
       id: actor.id,
@@ -116,7 +117,7 @@ function createMovementSampler(app, { caption = () => null, screen = { width: in
       face: face && face[2] > 0.1 && turnedHere(actor.head) ? face : null,
       faceTall: tallAt(0.23, face?.[2] ?? at[2]),
       loose: !link && !actor.mount && !actor.seat && !rises && !rides,
-      upright: !dead && !off.has(actor.pose) && !off.has(actor.support),
+      upright: !dead && !swarm && !off.has(actor.pose) && !off.has(actor.support),
       living: !dead,
       still: Boolean(actor.def?.look?.skull), // the unliving draw no breath and look round at nothing (motion/people/figure-pose-frame.js)
       lame: Boolean(actor.uneven),
