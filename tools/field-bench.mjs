@@ -16,7 +16,7 @@ const FIELD = 3000; // metres across
  * @param {THREE.WebGLRenderer} world.renderer
  * @param {THREE.Scene} world.scene
  * @param {THREE.PerspectiveCamera} world.camera
- * @param {{ time: number, flow: boolean, lightDir: THREE.Vector3 }} world.env The world's hours (`time`, 0 to 1), which stand still here, and the way to its light.
+ * @param {{ time: number, flow: boolean, lightDir: THREE.Vector3 }} world.env The environment: the world's hour (`time`, 0 to 1), which stand still here, and the way to its light.
  * @param {THREE.DirectionalLight} world.sun
  * @param {(seconds: number) => void} world.updateEnvironment Brings the sky and the lights to the hour.
  * @param {(seconds: number, calm: boolean) => void} world.setClock Sets what sways and flows to a second of its movement, in a wind or without one.

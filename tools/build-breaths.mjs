@@ -5,7 +5,12 @@
 //   await timeBreaths('buildMill', buildMill, space, { over: 8 });
 import { createHash } from 'node:crypto';
 
-/** Every number drawn under `group`, in the order it is drawn, as 16 digits of a hash. */
+/**
+ * Every number drawn under a group, in the order it is drawn, as a hash.
+ *
+ * @param {import('three').Object3D} group
+ * @returns {string} 16 digits.
+ */
 export function hashOfDrawn(group) {
   const hash = createHash('sha256');
   group.updateMatrixWorld(true);
