@@ -168,6 +168,27 @@ const stop = watchContextLost({ canvas, getQuality, isInWorld, keepOnce, keepFit
 
 **Gives back:** `dispose`. **Ends:** `dispose()`.
 
+## A page that measures itself on a phone, or wherever no tool reaches
+
+`runSelfProbe` of `rendering/measure/perf-probe.js`. Lets a page measure itself, when its address asks for it, on a device no tool can be attached to; what it finds is logged.
+
+```js
+import { runSelfProbe } from 'roamwright/rendering/measure/perf-probe.js';
+
+let shown = 0; // counted by the page's own loop
+const loop = setInterval(() => shown++, 16);
+await runSelfProbe({
+  query: new URLSearchParams('probe=count'), // the page's address
+  state: { mode: 'play', quality: 'high' },
+  getFrame: () => shown,
+  post: { on: true },
+  noteLog: (kind, text) => console.log(text), // "probe at high, through the passes: 60 60 60 frames shown"
+  ...{ holdQuality() {}, holdPace() {} }, // keep the preset and the pace while it counts
+  ...{ settleMs: 0, loopMs: 40 }, // 12 seconds, and 3, unless said
+});
+clearInterval(loop);
+```
+
 ## A page that measures itself, wound on to a second of a film and held there
 
 `createProbeFilm` of `runtime/frames/probe-world.js`. What only the world knows of a page that measures itself (`rendering/measure/perf-probe.js`): the films it can wind on and hold, its light, and changes of its own to try.

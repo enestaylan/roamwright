@@ -21,7 +21,7 @@ export {
   troopSlot,
 } from './troop-director.js';
 export { applyTroopCue } from './troop-cues.js';
-export { holdsSort, nearestMember, shownMembers } from './troop-find.js';
+export { holdsSort, shownMembers } from './troop-find.js';
 export { troopMemberLift } from './troop-lift.js';
 export { TROOP_SPACING, createTroopSpacing } from './troop-spacing.js';
 export { TREAD, treadTroop } from './troop-steps.js';

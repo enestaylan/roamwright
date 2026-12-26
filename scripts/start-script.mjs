@@ -57,7 +57,11 @@ export const landOfPage = (page, land) => page.replace(' data-land=""', () => (l
 
 /**
  * A page told how many steps lead to where its address stands, for its first script (`bootPage`, runtime/loading/page-boot.js), whose line
- * then counts to the right number from the first; null or 0 leaves it to that script's own.
+ * then counts to the right number from the first.
+ *
+ * @param {string} page Its HTML.
+ * @param {number | null} steps Null or 0 leaves it to that script's own.
+ * @returns {string}
  */
 export function stepsOfPage(page, steps) {
   if (!steps) return page;

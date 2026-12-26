@@ -18,8 +18,8 @@
  * @need a panel that is fetched when it first opens, with the wait told and a failure too
  * @module
  */
-import { createFetchedPart } from '../loading/fetched-part.js';
-import { pageElement } from './page-theme.js';
+import { createFetchedPart } from './fetched-part.js';
+import { pageElement } from '../pages/page-theme.js';
 
 /** What is said of a panel that is fetched, each to be replaced by its own: on the bar, and in the panel. */
 export const FETCHED_PANEL_WORDS = Object.freeze({

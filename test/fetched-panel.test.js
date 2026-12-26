@@ -1,7 +1,7 @@
 // A panel that is fetched when it first opens: the bar over it, the first drawing told, a failure said in it and fetched again.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createFetchedPanel } from '../runtime/pages/fetched-panel.js';
+import { createFetchedPanel } from '../runtime/loading/fetched-panel.js';
 import { fakePage } from '../tools/fake-page.mjs';
 
 const settled = () => new Promise(setImmediate);

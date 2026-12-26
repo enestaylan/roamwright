@@ -5505,6 +5505,20 @@ reachTo(body, body.right, cup);
 
 **Gives back:** Radians forward.
 
+## To find the soldiers or the horses of one sort among a scene's troops
+
+`holdsSort` of `motion/troops/troop-find.js`. Finds someone in a scene's troops: the troops that hold a body, a kind or a beast, and their members who have come on.
+
+```js
+import { TROOP_UNSEEN } from 'roamwright/motion/troops/troop-director.js';
+import { holdsSort, shownMembers } from 'roamwright/motion/troops/troop-find.js';
+
+const guard = { name: 'guard', spec: { body: 'spearman' }, list: [{ home: 0, ax: 4, az: 9 }, { home: 1, ax: 30, az: 2 }] },
+  hidden = { name: 'reserve', spec: { body: 'spearman' }, list: [{ home: TROOP_UNSEEN, ax: 5, az: 9 }] };
+const spearmen = [guard, hidden].filter(troop => holdsSort(troop, 'spearman'));
+shownMembers(spearmen).length; // 2: the reserve has not come on
+```
+
 ## To fit out a ship of my own: a hatch, a deckhouse, a capstan, a tiller, anchors, oars
 
 `capstan` of `geometry/ships/ship-fittings.js`. What a hull carries fixed to her decks and sides, each a part: the coaming over a hatch, a deckhouse, a capstan or a windlass, the tiller and its binnacle, a galley's steering oars, anchors catted at the bow, and her oars. What hangs, floats or is stowed is in ship-stores.js.

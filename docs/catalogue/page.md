@@ -10,6 +10,26 @@ What stands round the world on the screen: its keys, its search, its panels.
 
 Level 6 of 6; made of: [A world](world.md). [All needs](README.md).
 
+## A card that says what a place is, how far off it is, and takes me there
+
+`createPlaceCards` of `runtime/visitor/place-cards.js`. The card of a place: what it is, how far off, the way there, and more to read. A visitor who is there already is told so and offered no way: they stand where one arrives at it, or were just set down at it.
+
+```js
+import { createInfoCard } from 'roamwright/runtime/pages/info-card.js';
+import { createPlaceCards } from 'roamwright/runtime/visitor/place-cards.js';
+
+const cards = createPlaceCards({
+  card: createInfoCard(),
+  visitor: () => ({ space: 'haven', x: 0, z: 9 }),
+  kindOf: place => (place.kind === 'mill' ? 'Mill' : 'Place'),
+  travel: place => console.log('to ' + place.name),
+});
+cards.show({ id: 'mill', name: 'The Old Mill', kind: 'mill', desc: 'It grinds for the whole shore.', x: 40, z: -20, ax: 44, az: -12 });
+// "The Old Mill · Mill · 49 paces away", with its way there
+```
+
+**Gives back:** `show` shows a place's card: `at` is where its name stands if not where it does, and `hasArrived` says that the visitor was just set down at it, whatever the distance to its middle. `arrivedAt` is the name of the place they were last set down at, until they have gone some paces: a gate can be nearer to another landmark than to the city it serves.
+
 ## A card that says who or what I pressed
 
 `createInfoCard` of `runtime/pages/info-card.js`. The card that says who or what a visitor has pressed: a name, a line under it, a tag in a colour, a portrait that may come later, some words, and buttons (go there, read on). It goes by itself after a while.
@@ -253,6 +273,22 @@ const page = createGraphPage({
 page.choose('lantern');
 ```
 
+## A journey that ends face to face with someone, wherever they stand
+
+`beforeSomeone` of `runtime/visitor/before-someone.js`. A visitor taken to someone: the spot a few paces before them, and, once there, the look at them, from the air where they stand on a roof or a ledge that nobody can walk to.
+
+```js
+import { beforeSomeone, lookAtSomeone } from 'roamwright/runtime/visitor/before-someone.js';
+
+const miller = { x: 40, z: -20, yaw: 0 }; // facing south, towards +z
+beforeSomeone(miller); // { x: 40, z: -16, lookX: 40, lookZ: -20 }: where the visitor is set down, and what they look at
+const eyes = { x: 40, y: 1.7, z: -16 };
+lookAtSomeone(eyes, { ...miller, y: 0, height: 1.8 }, { floor: 1.7 }); // { fly: false, y: 1.7, pitch: -0.12 }
+lookAtSomeone(eyes, { ...miller, y: 9, height: 1.8 }, { floor: 1.7, mayFly: true }); // y: 10.7: up at the roof they stand on
+```
+
+**Gives back:** `x`, `z`, `lookX`, `lookZ`.
+
 ## A key and a button for flying or walking, and for day or night
 
 `createDaySwitch` of `runtime/visitor/visitor-switches.js`. What a visitor turns by a key or a button: flying or walking, day or night. Each knows when it may not be turned and says why in a few words, and shows on its button how it stands.
@@ -406,6 +442,21 @@ map.update(seconds); // once a frame
 
 **Gives back:** `show` picks a place on its sheet; `setDay` tells it how light the day is, 0 to 1; `opened` is called by a page that opens a frame of its own; `key` works a key pressed while it is open, for a page that hears them itself. **Ends:** `dispose()`. **Costs:** One sheet of at most 512 x 512 points, painted while loading; the small map eight times a second; the open one each frame. **Shown by:** [modern-town.js](../../examples/modern-town.js).
 
+## A map's card that says what was picked and offers the way there
+
+`pickOfPlace` of `runtime/maps/map-picks.js`. What a visitor picked on a map, as the map's card tells it: a place of a land, a mark of the sheet that shows the whole world, or a bare spot of ground; whether there is a way there, what its button says, and how near the sheet opens on it.
+
+```js
+import { leadsThere, pickOfMark, pickOfPlace, wayWords } from 'roamwright/runtime/maps/map-picks.js';
+
+const mill = { name: 'The Old Mill', kind: 'landmark', x: 40, z: -20, ax: 44, az: -12, desc: 'It grinds for the whole shore.' },
+  picked = pickOfPlace(mill, 'haven', 'Landmark');
+leadsThere(picked); // true: the place says where one arrives
+wayWords(picked); // 'Travel here'
+const isle = pickOfMark({ x: 310, y: 120, name: 'The Far Isle', kind: 'Island', go: 'farIsle' });
+leadsThere(isle); // true: it leads to a place
+```
+
 ## A page that says it is loading, and helps itself when a script does not come
 
 `bootScripts` of `runtime/loading/page-boot.js`. The first script of a page, written into it and run before the world's own has arrived: it shows the loading bar at once for an address inside the world or a crossing from another part of it, and a moment later on the title where the world's script is still on its way. If that script, or a part of it, does not come (a build was replaced while the page loaded, the browser held an old one that asks for parts no longer there, or there is no network), the page is loaded afresh once, past the browser's own copies; if that fails too it says so instead of waiting forever. It also starts one of the world's workers, so that its code is there when the world asks for it.
@@ -445,6 +496,28 @@ notes.open();
 ```
 
 **Gives back:** `body` is the sheet, to append to; `head` holds the heading, and what a panel wants beside it. **Ends:** `dispose()`.
+
+## A panel that is fetched when it first opens, with the wait told and a failure too
+
+`createFetchedPanel` of `runtime/loading/fetched-panel.js`. A panel whose contents are a part of their own (a wiki, a graph, a map, a long list), fetched when the panel first opens: the bar over it while they are on their way, a line in it where they did not come, and the drawing told too where the first one takes a moment.
+
+```js
+import { createFetchedPanel } from 'roamwright/runtime/loading/fetched-panel.js';
+import { createLoadingBar } from 'roamwright/runtime/loading/loading-page.js';
+import { createPanelFrame } from 'roamwright/runtime/pages/panel-frame.js';
+
+const frame = createPanelFrame({ title: 'What happened here', onOpen: () => stories.open() }),
+  stories = createFetchedPanel({
+    frame,
+    fetch: async () => ['The flood', 'The long night'], // a module of its own, by `import()`
+    draw: list => frame.body.replaceChildren(list.join(', ')),
+    bar: createLoadingBar(),
+    words: { loading: 'Loading the stories', failed: 'The stories did not arrive. Close this and open it to try again.' },
+  });
+frame.open();
+```
+
+**Gives back:** `open` is what the panel does as it opens; `use` does something else with what stands in it, once it is here and the panel is still open; `isHere` tells whether it is.
 
 ## A part of the page that is fetched when it is first used
 
@@ -630,6 +703,21 @@ title.choose('Enter'); // what a click on the button does
 ```
 
 **Gives back:** As `createTitleWays` gives it: `choose` takes a way by its name and resolves true once the visitor is in; `offer` puts other ways in place of these; `leave` fades the title away without one. **Ends:** `dispose()`.
+
+## A tool or a journey that goes on once something else has happened
+
+`until` of `runtime/frames/wait-until.js`. Waits until something is so, looking now and then, and no longer than it is told.
+
+```js
+import { until } from 'roamwright/runtime/frames/wait-until.js';
+
+let isOpen = false;
+setTimeout(() => (isOpen = true), 30);
+await until(() => isOpen, { every: 10 }); // true, some 30 milliseconds on
+await until(() => false, { every: 10, most: 50 }); // false: it never came
+```
+
+**Gives back:** Whether it was so in the end.
 
 ## A wiki of a world, whose articles know their places
 
@@ -1145,6 +1233,27 @@ createTies({
   links: [{ from: 'orla', says: 'taught', to: 'tam' }, { from: 'tam', says: 'married', to: 'isa' }],
 });
 ```
+
+## Who or what a visitor pressed in the world
+
+`createScreenPicker` of `rendering/marks/screen-pick.js`. What a tap on the world meets: the nearest person whose figure is under it, else the name of a place in the air, else nothing. It goes by where each stands on the screen, so that a figure of a few pixels can still be pressed; nothing is made for a tap.
+
+```js
+import * as THREE from 'three';
+import { createScreenPicker } from 'roamwright/rendering/marks/screen-pick.js';
+
+const tap = createScreenPicker({
+  camera: new THREE.PerspectiveCamera(60, 16 / 9),
+  view: () => ({ width: 1280, height: 720 }),
+  actors: () => [{ name: 'Old Peer', x: 0, y: 0, z: -9, dist: 9, height: 1.8, group: { visible: true } }],
+  onActor: ({ name }) => console.log(name),
+  onNothing: () => console.log('nobody'),
+});
+tap(640, 360); // "Old Peer"
+tap(5, 5); // "nobody"
+```
+
+**Gives back:** Takes the tap, from the stage's left and top, and gives what it met.
 
 ## Who or what is linked to a thing, and which things a word finds
 

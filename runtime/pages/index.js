@@ -39,7 +39,6 @@ export { createSiteAddresses, slugify } from './site-addresses.js';
 export { createUrlRouter, decodeRouteSegment, defaultSlug, normalizeSlash, parseRoutePath } from './url-router.js';
 export { createPanelFrame } from './panel-frame.js';
 export { createPanelGroup } from './panel-group.js';
-export { FETCHED_PANEL_WORDS, createFetchedPanel } from './fetched-panel.js';
 export { INFO_CARD_PARTS, createInfoCard } from './info-card.js';
 export { createPanelHistory, pathUnderPanel } from './panel-history.js';
 export { createEvents, listensUntil } from './events.js';

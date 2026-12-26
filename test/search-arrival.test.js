@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { TROOP_UNSEEN } from '../motion/troops/troop-director.js';
-import { holdsSort, nearestMember, shownMembers } from '../motion/troops/troop-find.js';
+import { holdsSort, shownMembers } from '../motion/troops/troop-find.js';
 import {
   STAND_RANGES,
   beforeFlyer,
@@ -66,7 +66,7 @@ test("a spot told from a room's own middle is found in the world's metres", () =
   assert.deepEqual(fromRoomsMiddle({ x: 3, z: -4 }, {}), { x: 3, z: -4 });
 });
 
-test("the nearest of a troop's members is one who has come on", () => {
+test('a troop is found by its sort, and only those of it who have come on', () => {
   const troops = [
     { spec: { body: 'spearman' }, list: [{ home: 0, ax: 30, az: 2 }, { home: 1, ax: 9, az: 9 }, { home: TROOP_UNSEEN, ax: 0, az: 1 }] }, // prettier-ignore
     { spec: { kind: 'rider', mounted: 'mare' }, list: [{ home: 0, ax: 1, az: 1 }] },
@@ -76,6 +76,4 @@ test("the nearest of a troop's members is one who has come on", () => {
     [0, 1, 1],
   );
   assert.equal(shownMembers(troops).length, 3);
-  assert.deepEqual(nearestMember(troops.slice(0, 1), { x: 0, z: 0 }), { x: 9, z: 9 });
-  assert.equal(nearestMember([], { x: 0, z: 0 }), null);
 });

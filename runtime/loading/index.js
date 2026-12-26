@@ -17,6 +17,7 @@ export {
   raiseSliceMs,
 } from './lazy-sets.js';
 export { createFetchedPart } from './fetched-part.js';
+export { FETCHED_PANEL_WORDS, createFetchedPanel } from './fetched-panel.js';
 export { createPageFirst } from './page-first.js';
 export { extractBuildId, watchBuildFreshness } from './build-freshness.js';
 export { createFirstUse } from './first-use.js';
