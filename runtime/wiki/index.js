@@ -3,6 +3,7 @@
 export { createWorldWiki } from './world-wiki.js';
 export { Wiki, createWiki } from './wiki.js';
 export { WikiCatalog, createWikiCatalog, factsOf } from './wiki-catalog.js';
+export { OPENING_LETTERS, openingWords, withoutLinks } from './opening-words.js';
 export { createWikiParts } from './wiki-markup.js';
 export { wikiPages } from './wiki-pages.js';
 export { createWikiAddress } from './wiki-address.js';

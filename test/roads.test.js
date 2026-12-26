@@ -434,7 +434,7 @@ test('createRoadTrafficRenderer registers crowds, lazily raises beasts/vehicles,
     spaceId: 'valley',
     camera,
     random: mulberry32(55),
-    addCrowd: (list, tones, cx, cz, near, kind, beasts, spaceId) => {
+    addCrowd: (list, { tones, space: spaceId }) => {
       const rec = { list, tones, spaceId };
       crowds.push(rec);
       return rec;
@@ -543,7 +543,7 @@ test('createRoadTrafficRenderer draws only what its loader can build, and needs 
       group,
       camera,
       random: mulberry32(55),
-      addCrowd: (list, tones, cx, cz, near, kind, beasts, spaceId) => {
+      addCrowd: (list, { tones, space: spaceId }) => {
         const record = { list, tones, spaceId };
         crowds.push(record);
         return record;

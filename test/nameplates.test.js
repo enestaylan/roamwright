@@ -83,6 +83,9 @@ test('createNameplateGroups retains the nearest in-frustum member per frame', ()
 
   frame = 2;
   assert.equal(squad.bodyPlate.selection.distance(2), Infinity);
+  const other = groups.attachGroup({}, { name: 'Ferrymen' });
+  groups.releaseGroup(squad);
+  assert.deepEqual([groups.groupList, squad.bodyPlate], [[other.bodyPlate], null]);
   groups.clearGroups();
   assert.equal(groups.groupList.length, 0);
 });
