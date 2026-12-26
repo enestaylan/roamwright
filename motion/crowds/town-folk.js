@@ -25,6 +25,7 @@ import { pacer, stander as makeStander } from './crowd-stander.js';
  * Whether a place lies in the ground a town keeps for a great palace, where no street runs on.
  *
  * @param {object} kit The town's.
+ * @param {object} kit.p Its layout, whose `keep` is read.
  * @param {number} u Metres in the town's frame.
  * @param {number} v
  * @returns {boolean}

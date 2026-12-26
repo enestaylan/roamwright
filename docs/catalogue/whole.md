@@ -365,6 +365,23 @@ update(3); // seconds from its beginning
 
 **Gives back:** The prop, its parts in their order, and what puts them where they are so long after its beginning; any moment may be asked for, in any order.
 
+## A scaffold, a gallows or a stage of planks that is kicked away and falls over
+
+`createDroppingScaffold` of `rendering/props/dropping-scaffold.js`. A timber platform with a ladder that is knocked away from under somebody: it slides off, goes over its ladder's foot, strikes, springs a little and lies there. Worked by a stage: it stands, it falls, it is gone, and can be shown again from the beginning.
+
+```js
+import { MeshStandardMaterial, Scene } from 'three';
+import { createDroppingScaffold } from 'roamwright/rendering/props/dropping-scaffold.js';
+
+const scene = new Scene(),
+  scaffold = createDroppingScaffold({ width: 1.7, depth: 1.6, height: 1.8, material: new MeshStandardMaterial({ vertexColors: true }), parent: scene });
+scaffold.stand();
+scaffold.drop(); // then, each frame, with the seconds gone by
+scaffold.tick(1 / 60);
+```
+
+**Gives back:** `stand` shows it whole, `drop` has it fall, `clear` takes it away, and `tick` moves it by the seconds since the frame before.
+
 ## A scimitar, a billhook, a stone axe or a war hammer with my own measures
 
 `sweptKind` of `geometry/props/weapon-kinds.js`. Rows of weapons that are made alike and differ in their measures: blades that sweep back or hook over on a wound grip, an axe of two stones, a great hammer. Each gives a row for `defineKind('tool', name, row)`, or for `buildTool` as it is (geometry/props/build-tool.js).
