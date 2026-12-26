@@ -29,10 +29,10 @@ test('a boat lies bow out beside her pier, leaves it and comes home to it', () =
 test('roots weave out to what they seize, and a burnt body lies in their grasp', () => {
   const wood = new GB(),
     char = new GB(),
-    glow = new GB();
+    flame = new GB();
   const joints = graspingRoots({ wood }, { reach: 12, count: 5 });
-  burntRemains({ cloth: char, glow }, {});
-  for (const builder of [wood, char, glow]) assert.ok(builder.parts(false).position.length > 0);
+  burntRemains({ cloth: char, flame }, {});
+  for (const builder of [wood, char, flame]) assert.ok(builder.parts(false).position.length > 0);
   assert.ok(joints.grasp);
 });
 

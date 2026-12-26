@@ -23,7 +23,10 @@ export const PIER_WAYS = Object.freeze({ turn: 6, mouth: 18, offing: 55 });
 /**
  * A berth beside a pier.
  *
- * @param {{ ex: number, ez: number, dir: number }} pier Its end, and the way in along it, radians.
+ * @param {object} pier
+ * @param {number} pier.ex Its end, metres.
+ * @param {number} pier.ez
+ * @param {number} pier.dir The direction in along it, radians.
  * @param {object} told
  * @param {number} told.inward Metres in from the pier's end.
  * @param {number} told.off Metres off the pier, on its left going out; under 0 on its right.
@@ -31,8 +34,8 @@ export const PIER_WAYS = Object.freeze({ turn: 6, mouth: 18, offing: 55 });
  * @returns {{ x: number, z: number, yaw: number, at: Function, inward: number, off: number, ways: object }} Where she lies, bow out (a boat's bow is her
  *   -z); `at(out, off)` gives a point `out` metres out from the pier's end and `off` metres from it on her own side.
  */
-export function berthAt({ ex, ez, dir }, { inward, off, ways = {} }) {
-  const [nx, nz] = [-Math.cos(dir), -Math.sin(dir)], // out along the pier
+export function berthAt({ ex, ez, dir: inland }, { inward, off, ways = {} }) {
+  const [nx, nz] = [-Math.cos(inland), -Math.sin(inland)], // out along the pier
     side = Math.sign(off),
     [ux, uz] = [-nz * side, nx * side], // off it, toward her
     away = Math.abs(off),
@@ -45,6 +48,10 @@ export function berthAt({ ex, ez, dir }, { inward, off, ways = {} }) {
  * Her passage out: from her berth, past the pier's end and away to join her course.
  *
  * @param {object} berth `berthAt`'s own.
+ * @param {Function} berth.at Its points, `at(out, off)`.
+ * @param {number} berth.inward How far in from the pier's end she lies, metres.
+ * @param {number} berth.off How far off the pier, metres.
+ * @param {object} berth.ways The numbers she goes by.
  * @param {object} course Her course (`course`, of math/plane/ways.js).
  * @param {number} join How far along it she joins it, metres.
  * @param {number} dir The way she sails it: 1 or -1.
@@ -61,6 +68,10 @@ export function wayOutOf({ at, inward, off, ways: { mouth, offing } }, course, j
  * Her passage home: to the pier's mouth, in down the water beside it, round, and alongside.
  *
  * @param {object} berth `berthAt`'s own.
+ * @param {Function} berth.at Its points, `at(out, off)`.
+ * @param {number} berth.inward How far in from the pier's end she lies, metres.
+ * @param {number} berth.off How far off the pier, metres.
+ * @param {object} berth.ways The numbers she goes by.
  * @param {number} x Where she is, metres.
  * @param {number} z
  * @param {number} dx The way she heads.

@@ -37,7 +37,12 @@ export const GATE_LIGHT = Object.freeze({
 /**
  * Draws the line.
  *
- * @param {object} gate As `createGateInRock` takes it.
+ * @param {object} gate The gate, as `createGateInRock` takes it.
+ * @param {number} gate.a The way it faces, radians from +x toward +z.
+ * @param {number[]} gate.at The middle of its mouth, `[x, y, z]`, metres.
+ * @param {number} gate.y The height of its floor.
+ * @param {number} gate.half Half its breadth.
+ * @param {number} gate.height How high it is.
  * @param {object} [look] Other numbers than GATE_LIGHT.
  * @returns {{ mesh: import('three').Mesh, update: (eye: import('three').Vector3, canvas: HTMLCanvasElement) => void }}
  */
