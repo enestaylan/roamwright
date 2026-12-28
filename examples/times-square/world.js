@@ -7,6 +7,7 @@ import { createWorld } from 'roamwright';
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
 import { createNoise } from 'roamwright/math/numbers/noise.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
+import { orderCityHouses } from 'roamwright/geometry/towns/city-house-jobs.js';
 import { addHouses } from 'roamwright/motion/solids/house-solids.js';
 import { createPieceBatch } from 'roamwright/rendering/batches/piece-batch.js';
 import { RENDER_LAYERS } from 'roamwright/rendering/gpu/context.js';
@@ -33,14 +34,14 @@ const uniforms = cityUniforms(),
 
 let frame = () => {};
 function build(world) {
-  const { worldGroup: group, renderer, scene, camera, seed } = world,
+  const { worldGroup: group, renderer, scene, camera, workers, seed } = world,
     mirror = createWetStreetMirror({ renderer, scene, camera, uniforms, bounds: { x0: -150, x1: 130, back: -240, edge: 250 } }),
     quarter = {
       ...{ houses, landmarks: [], fittings: { items: fittings } },
       pieces: fittings.map(({ x, z }, of) => ({ kind: 'fittings', of, x, z })),
     },
     view = createCityQuarterView({
-      ...{ group, quarter, uniforms, glassUniforms, beyond },
+      ...{ group, quarter, uniforms, glassUniforms, beyond, makeHouse: orderCityHouses(workers) },
       Batch: createPieceBatch({ renderer, camera }),
     }),
     tellAir = createTownAir({ uniforms, glassUniforms, noise: createNoise(seed) }),
@@ -73,6 +74,7 @@ window.world = await createWorld({
   houses: () => ({ homes }),
   map: { colours: MAP_COLOURS, credits: [...CREDITS] },
   sky: { hour: views[0].hour, dayMinutes: 48 },
+  workers: { script: new URL('./worker.js', import.meta.url) },
   context: { far: 3600 },
   ...{ trees: false, people: false, lamps: false },
 });
