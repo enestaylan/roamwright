@@ -34,8 +34,8 @@ const LEAST_TIER = 6; // metres from the edge to the middle of a part that steps
 /**
  * A house as a world describes it.
  * @typedef {object} HouseSpec
- * @property {number[][]} footprint Its outline, `[x, z]` in metres, counter-clockwise seen from above; it bulges outward everywhere,
- *   and the first side is the front.
+ * @property {number[][]} footprint Its outline, `[x, z]` in metres, counter-clockwise seen from above, hollow or not; the first side
+ *   is the front.
  * @property {number} height Metres to the top of its walls.
  * @property {number} [y] The height of its foot in the world; 0 if not given.
  * @property {string} [use] `home`, `office`, `shop` or `works`; `home` if not given.
@@ -44,6 +44,9 @@ const LEAST_TIER = 6; // metres from the edge to the middle of a part that steps
  * @property {string} [style] The name of its row in the styles; found from use, age and height if not given.
  * @property {Array<'street' | 'party' | 'court'>} [sides] What each side looks at; all a street if not given.
  * @property {Array<{ gap: number, rise: number }>} [views] What stands opposite each side: how far, and how high, metres.
+ * @property {Array<number[] | null>} [falls] How high the ground lies along each side over the foot, evenly spread from the side's left end to
+ *   its right: `[0, -1.6]` where the street falls by 1.6 m. The foot stands where the highest of its streets passes, so before a street none
+ *   is over 0. Level if not given.
  * @property {import('./city-shops.js').ShopDeals} [trades] What its shops sell and what their signs say; trades of its own if not given.
  */
 
@@ -117,6 +120,7 @@ export function buildHouse(spec, { level = LEVEL.near, styles = CITY_STYLES } = 
     outline.forEach((from, side) => {
       const { frame, length } = wallFrame(from, outline[(side + 1) % outline.length], y),
         wall = { frame, length, foot, top, role: roles[side], side: side + tier * 8, view: spec.views?.[side] ?? OPEN_SKY };
+      if (tier === 0 && spec.falls?.[side]) wall.falls = spec.falls[side];
       if (length < 0.5) return;
       if (tier === 0 && wall.role !== 'party') buildGroundFloor(work, wall, divideFront(work, wall).floors[0]);
       buildFront(work, wall);

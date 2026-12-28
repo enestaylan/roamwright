@@ -7,13 +7,39 @@
  */
 
 import { ROOM, SIDE, SURFACE, wearPart } from '../builder/city-surface.js';
-import { HALL_SHADES, buildDoorLeaf, buildSteps } from './city-doors.js';
+import { HALL_SHADES, buildDoorLeaf } from './city-doors.js';
 import { pierceWall } from './city-facade-windows.js';
+import { buildBase, climbTo, groundOver, pierceStrips, stripsUnder, wallFoot, windowsUnder } from './city-footing.js';
 import { buildShopFronts } from './city-shops.js';
 import { LEVEL, addPane, frontSides, buildWindow } from './city-window.js';
 
 const PLAIN_DOOR = { width: 1.05, height: 2.25 }; // metres
+const CLIMB = 1.1; // metres of steps up to a front door at most: where the street lies lower, the door goes down to it
 const LEAF = { high: 0.62, gap: 0.018 }; // metres: a sheet of a loading door, and the seam under it
+// The wall between a front's floor and ground that falls away from it, with the windows that find room there. `bays`: the left and right of
+// the window over each bay, null where there is a door; `doors`: the holes that may reach down into it.
+function buildCellar(work, wall, { bays, doors, pitch, kind }) {
+  const { walls, dress, level } = work,
+    foot = wallFoot(wall),
+    holes = bays.flatMap((across, bay) =>
+      across ? windowsUnder(across, 0, groundOver(wall, across).high).map(hole => ({ ...hole, bay })) : [],
+    );
+  if (!wall.falls || foot === 0) return;
+  wearPart(work, 'trim');
+  if (level === LEVEL.far) walls.panel(0, foot, wall.length, 0);
+  else pierceStrips(walls, [0, wall.length], stripsUnder(foot, 0), [...holes, ...doors], dress.wear);
+  for (const hole of holes)
+    buildWindow(work, hole, {
+      kind,
+      u: pitch * hole.bay,
+      v: hole.v1 - 2.5,
+      width: pitch,
+      height: 2.95,
+      seed: (dress.seed * 5 + hole.bay * 31 + hole.row * 7) & 255,
+      colour: HALL_SHADES[(hole.bay + hole.row) % 4],
+    });
+}
+
 function homeFront(work, wall, top) {
   const { walls, dress, style, level } = work,
     { length } = wall,
@@ -22,22 +48,28 @@ function homeFront(work, wall, top) {
     pitch = length / bays,
     doorBay = length < 9 ? (dress.seed % 2 ? 0 : bays - 1) : Math.floor(bays / 2),
     holes = [];
+  let sill = raised; // the door's
   for (let bay = 0; bay < bays; bay++) {
     const middle = pitch * (bay + 0.5),
       door = bay === doorBay,
       half = door ? Math.min(PLAIN_DOOR.width / 2 + (length > 9 ? 0.35 : 0), pitch * 0.42) : pitch * dress.share * 0.5;
+    if (door) {
+      const ground = groundOver(wall, [middle - half, middle + half]).high;
+      sill = raised - ground > CLIMB ? ground + 0.17 : raised;
+    }
     holes.push({
       u0: middle - half,
       u1: middle + half,
-      v0: door ? raised : raised + 0.85,
-      v1: Math.min(top - 0.45, raised + (door ? 2.75 : 2.55)),
+      v0: door ? sill : raised + 0.85,
+      v1: Math.min(top - 0.45, door ? sill + 2.75 : raised + 2.55),
       door,
       bay,
     });
   }
+  buildCellar(work, wall, { bays: holes.map(({ u0, u1, door }) => (door ? null : [u0, u1])), doors: holes, pitch, kind: ROOM.home });
   wearPart(work, 'wall');
   if (level === LEVEL.far) walls.panel(0, 0, length, top);
-  else pierceWall(walls, [0, length], [0, top], holes, dress.wear);
+  else pierceStrips(walls, [0, length], [0, top], holes, dress.wear);
   for (const hole of holes) {
     if (hole.door) {
       if (level !== LEVEL.far) {
@@ -46,13 +78,13 @@ function homeFront(work, wall, top) {
         buildDoorLeaf(work, hole, -0.3);
         wearPart(work, 'trim');
         const broad = 0.2;
-        walls.slab([hole.u0 - broad, hole.u0], [raised, hole.v1 + 0.1], [0, 0.09], frontSides(level));
-        walls.slab([hole.u1, hole.u1 + broad], [raised, hole.v1 + 0.1], [0, 0.09], frontSides(level));
+        walls.slab([hole.u0 - broad, hole.u0], [sill, hole.v1 + 0.1], [0, 0.09], frontSides(level));
+        walls.slab([hole.u1, hole.u1 + broad], [sill, hole.v1 + 0.1], [0, 0.09], frontSides(level));
         walls.slab([hole.u0 - broad - 0.1, hole.u1 + broad + 0.1], [hole.v1 + 0.1, hole.v1 + 0.32], [0, 0.3], SIDE.noBack);
-        buildSteps(work, [hole.u0 - 0.15, hole.u1 + 0.15], raised);
+        climbTo(work, wall, [hole.u0 - 0.15, hole.u1 + 0.15], sill);
       } else {
         wearPart(work, 'door');
-        walls.panel(hole.u0, 0, hole.u1, hole.v1, 0.02);
+        walls.panel(hole.u0, wall.falls ? sill : 0, hole.u1, hole.v1, 0.02);
       }
       continue;
     }
@@ -97,6 +129,7 @@ function lobbyFront(work, wall, top) {
       seed: dress.seed,
       colour: HALL_SHADES[2],
     };
+  buildBase(work, wall, [0, length], 0, 0.06);
   wearPart(work, 'wall');
   walls.slab([0, length], [high, top], [-0.4, 0.06], SIDE.noBack);
   for (let i = 0; i <= count; i++) {
@@ -127,6 +160,7 @@ function lobbyFront(work, wall, top) {
       const u = u0 + ((u1 - u0) * (k + 0.5)) / 3;
       walls.slab([u - 0.09, u + 0.09], [3.045, 3.06], [0.9, 1.08], SIDE.bottom);
     }
+    climbTo(work, wall, [u0, u1], 0);
   }
 }
 
@@ -167,6 +201,7 @@ function dockFront(work, wall, top) {
         half = door ? 0.6 : Math.min(1.75, pitch * 0.42);
       return { u0: pitch * (i + 0.5) - half, u1: pitch * (i + 0.5) + half, v0: 0.02, v1: door ? 2.7 : top - 0.95, door };
     });
+  buildBase(work, wall, [0, length], 0, 0.06);
   wearPart(work, 'wall');
   if (level === LEVEL.far) walls.panel(0, 0, length, top);
   else pierceWall(walls, [0, length], [0, top], holes);
@@ -180,8 +215,10 @@ function dockFront(work, wall, top) {
     walls.shade = 0.6;
     walls.recess([u0, u1], [v0, v1], [-0.35, 0]);
     walls.shade = 0.8;
-    if (hole.door) buildDoorLeaf(work, hole, -0.3);
-    else {
+    if (hole.door) {
+      buildDoorLeaf(work, hole, -0.3);
+      climbTo(work, wall, [u0 - 0.1, u1 + 0.1], 0);
+    } else {
       const colour = chance(i, 0, 70) < 0.5 ? dress.door.colour : [0.36, 0.37, 0.35];
       walls.use(SURFACE.metal, colour, 0.3 + dress.wear * 0.4, dress.seed + i);
       if (level === LEVEL.near) buildLeaves(walls, hole);
@@ -195,36 +232,46 @@ function dockFront(work, wall, top) {
   });
 }
 
-// The side towards the yard: a door, small windows, nothing for show.
+// The side towards the yard: a door, small windows, nothing for show. Where the yard lies higher the windows go up with it, and are left out
+// where there is no room; where it lies lower the door goes down to it.
 function courtFront(work, wall, top) {
   const { walls, dress, level } = work,
     count = Math.max(1, Math.round(wall.length / 3.4)),
     pitch = wall.length / count,
-    holes = Array.from({ length: count }, (_, i) => ({
-      u0: pitch * (i + 0.5) - 0.5,
-      u1: pitch * (i + 0.5) + 0.5,
-      v0: i ? 1.25 : 0.1,
-      v1: Math.min(top - 0.5, 2.5),
-    }));
+    holes = [];
+  for (let bay = 0; bay < count; bay++) {
+    const [u0, u1] = [pitch * (bay + 0.5) - 0.5, pitch * (bay + 0.5) + 0.5],
+      ground = groundOver(wall, [u0, u1]).high,
+      v0 = bay ? Math.max(1.25, ground + 0.5) : ground + 0.1,
+      v1 = Math.min(top - 0.5, bay ? v0 + 1.25 : v0 + 2.4);
+    if (v1 - v0 > (bay ? 0.5 : 2)) holes.push({ u0, u1, v0, v1, bay });
+  }
+  buildCellar(work, wall, {
+    bays: Array.from({ length: count }, (_, bay) => (bay ? [pitch * (bay + 0.5) - 0.5, pitch * (bay + 0.5) + 0.5] : null)),
+    doors: holes,
+    pitch,
+    kind: ROOM.store,
+  });
   wearPart(work, 'wall');
   if (level === LEVEL.far) walls.panel(0, 0, wall.length, top);
-  else pierceWall(walls, [0, wall.length], [0, top], holes, dress.wear);
-  holes.forEach((hole, i) => {
-    const room = {
-      kind: ROOM.store,
-      u: pitch * i,
-      v: 0,
-      width: pitch,
-      height: Math.min(4, top),
-      seed: (dress.seed + i * 29) & 255,
-      colour: HALL_SHADES[1],
-    };
-    if (i) buildWindow(work, hole, room);
+  else pierceStrips(walls, [0, wall.length], [0, top], holes, dress.wear);
+  for (const hole of holes) {
+    const { u0, u1, v0, v1, bay } = hole;
+    if (bay)
+      buildWindow(work, hole, {
+        kind: ROOM.store,
+        u: pitch * bay,
+        v: v0 - 1.25,
+        width: pitch,
+        height: Math.min(4, top),
+        seed: (dress.seed + bay * 29) & 255,
+        colour: HALL_SHADES[1],
+      });
     else if (level !== LEVEL.far) {
-      walls.recess([hole.u0, hole.u1], [hole.v0, hole.v1], [-0.3, 0]);
+      walls.recess([u0, u1], [v0, v1], [-0.3, 0]);
       buildDoorLeaf(work, hole, -0.25);
     }
-  });
+  }
 }
 
 const GROUNDS = { shop: buildShopFronts, home: homeFront, lobby: lobbyFront, dock: dockFront };

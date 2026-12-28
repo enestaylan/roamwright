@@ -10,6 +10,7 @@
 import { ROOM, SIDE, SURFACE } from '../builder/city-surface.js';
 
 import { hangOnBlank, hangOnFront } from './city-wall-things.js';
+import { wallFoot } from './city-footing.js';
 import { LEVEL, addPane, buildWindow } from './city-window.js';
 import { pierceWall, useWall, useTrim, roomAt, windowsInWall } from './city-facade-windows.js';
 
@@ -28,6 +29,7 @@ const DARK = [0.03, 0.03, 0.032];
  * @property {{ gap: number, rise: number }} view What stands opposite (`skyShare`).
  * @property {'street' | 'court' | 'party'} role What it looks at.
  * @property {number} side Its number among the house's walls.
+ * @property {number[]} [falls] How high the ground lies along it over the house's foot, evenly spread from left to right; level if not given.
  */
 
 /**
@@ -246,7 +248,7 @@ function buildCrown(work, wall, plan) {
 // A wall nobody was to see: bare, but for a pipe or two and what was mended.
 function blankWall(work, wall) {
   useWall(work);
-  work.walls.panel(0, wall.foot, wall.length, wall.top);
+  work.walls.panel(0, wall.foot || wallFoot(wall), wall.length, wall.top);
   hangOnBlank(work, wall);
 }
 
