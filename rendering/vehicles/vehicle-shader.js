@@ -165,7 +165,8 @@ function letterTexture() {
  * The uniforms both shaders read.
  *
  * @param {object} uniforms What the town's windows share (`cityGlassUniforms`), with the lamps of its streets and how high these lie
- *   (`cityUniforms`; `uStreetMap` and `uStreetRect` hold the heights, laid by `laySlopingStreets`).
+ *   (`cityUniforms`; `uSpill`: how much of the lamps' light the street throws back at them; `uStreetMap` and `uStreetRect` hold the heights, laid by
+ *   `laySlopingStreets`).
  * @returns {object} Those of them that vehicles need.
  */
 export function vehicleUniforms(uniforms) {

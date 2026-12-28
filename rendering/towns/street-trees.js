@@ -117,7 +117,9 @@ const platesLie = /* glsl */ `#include <normal_fragment_maps>
 /**
  * The material of the street trees: leaves cut from the leaf cards, light through them, and flaking bark.
  *
- * @param {ReturnType<typeof import('./city-material.js').cityUniforms>} uniforms What the town's surfaces share: the rain and the lamps.
+ * @param {ReturnType<typeof import('./city-material.js').cityUniforms>} uniforms What the town's surfaces share: the rain (`uWet`), the lamps
+ *   (`uNight`, `uLampMap`, `uLampRect`, `uLampColour`), the colours of what else shines on the ground (`uGlowColours`), and how much of that light the
+ *   street throws back up into the crowns (`uSpill`).
  * @returns {THREE.MeshStandardMaterial} For the geometries of `growStreetTrees`.
  */
 export function createStreetTreeMaterial({ uWet, uNight, uLampMap, uLampRect, uLampColour, uGlowColours, uSpill }) {
