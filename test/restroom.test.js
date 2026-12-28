@@ -4,8 +4,11 @@ import test from 'node:test';
 import { GB } from '../geometry/builder/builder.js';
 import { buildThing } from '../geometry/props/thing-kinds.js';
 import { basinRow, closet, cubicles } from '../geometry/props/restroom-parts.js';
+import { furnish } from '../geometry/rooms/furnish.js';
 import { startRoom } from '../geometry/rooms/room-frame.js';
 import { furnishRoom } from '../geometry/rooms/room-uses.js';
+import { createSpaces } from '../motion/solids/spaces.js';
+import { createPlayer } from '../motion/visitor/player.js';
 
 const STUFFS = ['iron', 'polished', 'stone', 'wood', 'cloth'];
 const build = (part, words) => {
@@ -70,4 +73,23 @@ test('cubicles of any size have closets of the usual one', () => {
   const tall = build((into, words) => buildThing(into, 'cubicles', words), { across: 2, high: 1.7, deep: 1.8, each: 1.1 }).joints.closets;
   assert.equal(tall.length, 2);
   assert.ok(tall.every(({ seat }) => seat.at.elements[13] < 0.5));
+});
+
+test('one goes into a cubicle whose door stands open, and not through its walls', () => {
+  const room = startRoom('hall', { x: 0, z: 0 });
+  furnish(room, 'cubicles', { across: 1, ajar: 1 });
+  furnish(room, 'cubicles', { x: 5, across: 1, ajar: 0 });
+  const spaces = createSpaces({ id: 'land', bound: 20, ground: () => 0, ceiling: () => 3, waterLevel: -9 }),
+    { player, input, place, update } = createPlayer(spaces, { eye: 1.7, radius: 0.3 });
+  spaces.addSolids(spaces.worldSpace, room.solid);
+  const goes = (x, from, to) => {
+    place(x, from, from > to ? 0 : Math.PI);
+    input.forward = 1;
+    for (let i = 0; i < 120; i++) update(1 / 60);
+    return player.z;
+  };
+  assert.ok(goes(0.02, 2, -2) < 0.4, `in as far as the closet: ${player.z}`);
+  assert.ok(goes(0.02, 0.3, 2) > 1, `and out again: ${player.z}`);
+  assert.ok(goes(5, 2, -2) > 0.95, `a shut door holds: ${player.z}`);
+  assert.ok(goes(0, -2, 2) < -0.95, `and so does the closet from behind: ${player.z}`);
 });
