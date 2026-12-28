@@ -22,11 +22,11 @@ import { createPanelFrame } from './panel-frame.js';
 
 /** What `createWalkAndFly` is worked by, for {@link createKeyGuide}. */
 export const WALK_AND_FLY_KEYS = Object.freeze([
-  ['WASD · mouse', 'walk or fly · look (click to take the mouse)'],
+  ['WASD · mouse', 'walk or fly · look'],
   ['Shift', 'faster'],
   ['F · Space twice', 'fly or walk'],
   ['Space · Q', 'rise or jump · sink'],
-  ['Esc · double click', 'free the mouse'],
+  ['Click · Esc', 'take · free the mouse'],
 ]);
 
 /** What a finger does there, in as few words as the keys, for the `touches` of {@link createKeyGuide}. */
@@ -50,24 +50,24 @@ export const KEY_GUIDE_CSS = `
   display: grid;
   grid-template-columns: auto auto;
   justify-content: start;
-  gap: 0 9px;
+  gap: 0 7px;
   width: fit-content;
-  padding: 6px 10px;
-  border-radius: 8px;
+  padding: 4px 7px;
+  border-radius: 6px;
   background: var(--kg-panel, rgba(7, 13, 16, 0.42));
   color: var(--kg-text, ${themed('dim')});
-  font: var(--kg-size, 11px) / 1.35 ${themed('font')};
+  font: var(--kg-size, 10px) / 1.25 ${themed('font')};
   pointer-events: none;
 }
 .kg-keys.kg-corner {
   position: absolute;
-  left: calc(var(--sl, 0px) + 10px);
-  bottom: calc(var(--sb, 0px) + 10px);
+  left: calc(var(--sl, 0px) + 8px);
+  bottom: calc(var(--sb, 0px) + 8px);
   z-index: 2;
 }
 .kg-keys.kg-right {
   left: auto;
-  right: calc(var(--sr, 0px) + 10px);
+  right: calc(var(--sr, 0px) + 8px);
 }
 .kg-keys b {
   color: var(--kg-key, ${themed('text')});
@@ -87,6 +87,22 @@ export const KEY_GUIDE_CSS = `
 `;
 
 /**
+ * Puts the lines that tell of one letter or sign each into one line, where the first of them stood, so that the guide takes little room.
+ *
+ * ```js
+ * joinSingleKeys([['Shift', 'faster'], ['N', 'day or night'], ['M', 'map']]); // [['Shift', 'faster'], ['N · M', 'day or night · map']]
+ * ```
+ *
+ * @param {ReadonlyArray<readonly [string, string]>} lines The keys and what they do.
+ * @returns {Array<[string, string]>} The other lines as they were.
+ */
+export function joinSingleKeys(lines) {
+  const singles = lines.filter(([key]) => key.length === 1),
+    joined = [0, 1].map(column => singles.map(line => line[column]).join(' · '));
+  return lines.flatMap(line => (line[0].length > 1 ? [[...line]] : line === singles[0] ? [joined] : []));
+}
+
+/**
  * Puts a guide to the keys on the page.
  *
  * @param {object} [options]
@@ -96,6 +112,7 @@ export const KEY_GUIDE_CSS = `
  * @param {HTMLElement} [options.root] What it is put into; the page's body unless given.
  * @param {boolean | 'bottom left' | 'bottom right'} [options.corner=true] Which corner of `root` it stands in, the bottom left for `true`; with
  *   `false` it flows with what is there.
+ * @param {boolean} [options.joined=true] Whether keys of one letter share a line ({@link joinSingleKeys}).
  * @param {string} [options.label='Controls'] Its name for a screen reader.
  * @param {Document} [options.doc]
  * @param {object} [options.host=globalThis] The browser's window, asked whether there is only a finger.
@@ -109,6 +126,7 @@ export function createKeyGuide({
   doc = globalThis.document,
   root = doc.body,
   corner = true,
+  joined = true,
   label = 'Controls',
 } = {}) {
   addPageStyle(doc, 'kg-style', KEY_GUIDE_CSS);
@@ -119,7 +137,7 @@ export function createKeyGuide({
   element.setAttribute('aria-label', label);
   function tell(lines) {
     element.textContent = '';
-    for (const line of lines)
+    for (const line of joined ? joinSingleKeys(lines) : lines)
       line.forEach((text, column) => {
         const cell = doc.createElement(column ? 'span' : 'b');
         cell.textContent = text;
