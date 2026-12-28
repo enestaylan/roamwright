@@ -13,6 +13,7 @@ import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
 import { unitInPlace } from '../../math/numbers/vectors.js';
 import { CHEST, HEAD_BONES } from '../bodies/figure-bones.js';
 import { beard } from './hair-cuts.js';
+import { moustacheOf } from './hair-choice.js';
 import { LIE, SEEDS, STRAND, drawLock } from './hair-ribbon.js';
 import { nextColour, rootsOver, withNeck } from './hair-roots.js';
 import { headNear } from './head-near.js';
@@ -33,6 +34,7 @@ const CHIN = -118, // the underside of the chin,
   FINE = 0.22, //   and how broad each is, of a lock's breadth
   GLEAM = [0.075, 0.072, 0.08], // what a hair that catches the light has over its own colour (linear)
   BACK = 13, // how far back each piece of a moustache's hair may go at most: past the side of the face there is no skin to lie on
+  UNDER = { deep: 0.55, reach: 13 }, // the shade a long moustache throws on the beard: how deep, and how far down (millimetres)
   LONG = 45, // from this length on the hairs of a moustache bend at more points (millimetres)
   STRAY = { over: 1.2, wide: [0.03, 0.055], curl: 2.1 }; // how much further than a lock a single hair out of its place goes astray, and half its breadth
 
@@ -212,6 +214,7 @@ function growShapedBeard(grown, head, look, kind) {
     zone = (x, y, z) => beard(x, y, z, parts),
     colour = look.beardColour ?? look.colour,
     more = grown.solid ? {} : { over: look.over },
+    shaded = shadeUnder(look),
     one = (root, thick, single) => {
       const ax = Math.abs(root[0]),
         // what springs from under the jaw is the beard's back, what springs from the cheek its front
@@ -260,8 +263,10 @@ function growShapedBeard(grown, head, look, kind) {
         seed: Math.floor(chance() * SEEDS),
         kind: single ? STRAND.single : reach * whole > 45 && chance() < 1 - 0.5 * shape.dry ? STRAND.heavy : STRAND.lock,
         bones: beardBones(root, jaw),
-        shade: single ? () => 0.95 : t => lerp(0.5, 1, layer) * lerp(0.6, 1, Math.min(1, t * 1.6)),
-        taper: 0.72,
+        shade: single
+          ? () => 0.95
+          : t => lerp(0.5, 1, layer) * lerp(0.6, 1, Math.min(1, t * 1.6)) * shaded(path.points[Math.round(t * (path.points.length - 1))]),
+        taper: lerp(0.45, 0.72, Math.min(1, shape.dry + shape.soft)),
       });
     };
   for (const { root, thick } of rootsOver(head, zone, 22 * CLOSER * shape.dense * share, chance)) {
@@ -330,6 +335,28 @@ function before(x, y, off) {
   return z;
 }
 
+// The line a moustache is worn along, on one side.
+const lineOf = ({ wide, sweep, tips, over }) =>
+  COMBED.map(([x, y], i) => [
+    x <= 13 ? x : 13 + (x - 13) * wide,
+    y + sweep * [0, 0, 0.1, 0.45, 1][i] + (i === COMBED.length - 1 ? tips : 0) - (i === 0 ? 0 : 0.18 * over),
+  ]);
+
+// How open to the light a place of a beard is that a long moustache lies over: less in a narrow band close below it, 0 to 1.
+function shadeUnder(look) {
+  const worn = look.moustache && moustacheOf(look);
+  if (!((worn?.long ?? 0) > LONG)) return () => 1;
+  const line = lineOf({ ...WORN, ...worn });
+  return ([x, y, z]) => {
+    const ax = Math.abs(x),
+      i = line.findIndex(([far]) => far > ax);
+    if (i < 1 || z < 20) return 1;
+    const [a, b] = [line[i - 1], line[i]],
+      below = lerp(a[1], b[1], (ax - a[0]) / (b[0] - a[0])) - y;
+    return 1 - UNDER.deep * sstep(-2, 3, below) * sstep(UNDER.reach, 4, below);
+  };
+}
+
 /**
  * Grows a moustache.
  *
@@ -342,10 +369,7 @@ function before(x, y, off) {
 function growMoustache(grown, head, look, kind, over = null) {
   const { chance, share = 1 } = grown,
     own = { ...WORN, ...kind },
-    line = COMBED.map(([x, y], i) => [
-      x <= 13 ? x : 13 + (x - 13) * own.wide,
-      y + own.sweep * [0, 0, 0.1, 0.45, 1][i] + (i === COMBED.length - 1 ? own.tips : 0) - (i === 0 ? 0 : 0.18 * own.over),
-    ]),
+    line = lineOf(own),
     zone = (x, y, z) => beard(x, y, z, { cheek: 0, lip: 1, chin: 0 }) * lerp(1, sstep(0.4, 3.2, Math.abs(x)), own.parted),
     length = own.long * (look.beardLength && !look.beard ? look.beardLength : 1),
     run = line.reduce((sum, p, i) => (i ? sum + Math.hypot(p[0] - line[i - 1][0], p[1] - line[i - 1][1]) : 0), 0),

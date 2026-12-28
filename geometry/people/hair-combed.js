@@ -11,15 +11,19 @@ import { headNear } from './head-near.js';
 import { scalp } from './hair-cuts.js';
 
 const KEPT = 0.55, // how much of its hair a place still has where a lock may lie that comes from above it
+  BROW_FROM = 30, // how far forward on the head its front edge begins (millimetres before the ears)
+  EDGE_NEAR = 16, // how near its line a lock is turned to run along it,
+  WHOLE = 32, // and how long a lock is that comes up to the whole height
+  THINNED = 0.7, // how thick hair stands at least along that edge where a lock may still end,
   EVEN = 1.05, // how high it stands all over, of the height its cut has: no lower over the corners of the brow
   HIGHEST = [-40, 50], // from how far back on the head on it is brushed up, and where wholly (millimetres before the ears)
-  BESIDE = [0.42, 4, 26], // how high it stands close beside the parting, of that, and between what distances from it it comes to all of it (millimetres)
+  BESIDE = [0.94, 2, 10], // how high it stands close beside the parting, of that, and between what distances from it it comes to all of it (millimetres)
   EDGE_HIGH = 0.4, // how high it stands at its very edge, of its height behind that: higher, and it would stand out before the brow
   BANDS = [0.34, 0.83], // how near each other the bands lie that run along the combing (radians to a millimetre), broad and narrow ones,
   BAND_DEEP = [0.16, 0.12]; //   and how much lighter and darker they are
 
 // How far beside the parting it is brushed up (`past`: millimetres from it), and lies down again over the far temple.
-const over = past => sstep(-2, 20, past) * lerp(1, 0.55, sstep(98, 124, past));
+const over = past => sstep(-34, 26, past) * lerp(1, 0.55, sstep(98, 124, past));
 
 /**
  * How far the hair of a place is brushed up off the brow: all along the front from the parting on, less toward the crown.
@@ -47,6 +51,28 @@ const surfaceOf = (look, cut) => (layer, may) => place =>
   lerp(EDGE_HIGH, 1, sstep(0.1, 1, scalp(place[0], place[1], place[2], cut)));
 
 /**
+ * How much of the height of such hair a lock comes up to by its length: beside clipped sides it falls in a curve and not in a step.
+ *
+ * @param {number} long Millimetres.
+ * @returns {number} 0 to 1.
+ */
+const comesUp = long => 1 - (1 - Math.min(1, long / WHOLE)) ** 2;
+
+/**
+ * The way such hair is combed: as the cut's, but along its front edge and never out over it, for the ends that came to lie there would hang
+ * before the brow.
+ *
+ * @param {object} cut
+ * @returns {function(number[], number[]): void} Writes the way at a place, as the cut's own `flow`.
+ */
+const alongEdge = cut => (place, out) => {
+  const [x, y, z] = place;
+  cut.flow(place, out);
+  const near = sstep(BROW_FROM, 50, z) * (1 - scalp(x, y - EDGE_NEAR, z, cut));
+  out[1] = lerp(out[1], Math.max(out[1], 0.35 * Math.hypot(out[0], out[2])), near);
+};
+
+/**
  * How light a lock is among the others by where it lies across the way it is combed: neighbours alike, so that bands run along the combing.
  *
  * @param {object} cut
@@ -72,12 +98,16 @@ function bandOf(cut, root) {
  * @param {object} cut The cut.
  * @param {Function} [cut.faded] How much of its hair a clipper left a place, 0 to 1 (hair-choice.js).
  */
-function trimmed(path, { faded }) {
+function trimmed(path, cut) {
+  const { faded } = cut;
   if (!faded) return;
-  const last = path.points.findIndex((p, i) => i > 1 && faded(p[0], p[1], p[2]) < KEPT);
+  const { points } = path,
+    thick = points.map(p => (p[2] > BROW_FROM ? scalp(p[0], p[1], p[2], cut) : 1)),
+    // nor does any go out over the line it grows from, onto the brow
+    last = points.findIndex((p, i) => i > 1 && (faded(p[0], p[1], p[2]) < KEPT || thick[i] < Math.min(THINNED, thick[i - 1])));
   if (last < 0) return;
   path.points.length = last + 1;
   path.outs.length = last + 1;
 }
 
-export { bandOf, brushedUp, surfaceOf, trimmed };
+export { alongEdge, bandOf, brushedUp, comesUp, surfaceOf, trimmed };

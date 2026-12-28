@@ -67,6 +67,8 @@ const gapOf = open => y => {
  * @param {0|1} o.fem
  * @param {number} [o.hem=0.87] The height it ends at.
  * @param {number} [o.curved=0] How much higher it ends at its sides, metres: the round tails of a shirt.
+ * @param {number} [o.lined=0] How far above its hem its inner side is drawn near by, metres: of a loose shirt, whose far side one sees into past
+ *   the near one.
  * @param {number} [o.sleeve=WRIST] How far down the arm its sleeves reach; 0 for none.
  * @param {object} [o.neck] How `deep` its neck is before and how `loose` all round, metres.
  * @param {number} [o.wide=1.05] How many times the breast's girth it is there,

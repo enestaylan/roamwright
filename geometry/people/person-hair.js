@@ -17,11 +17,11 @@ import { LIE, RISEN, SEEDS, STRAND, drawLock, layLock } from './hair-ribbon.js';
 import { underEar } from './ear-form.js';
 import { headMesh } from './head-mesh.js';
 import { headNear } from './head-near.js';
-import { EDGE_HAIR, greyed, nextColour, rootsOver, withNeck } from './hair-roots.js';
+import { EDGE_HAIR, greyed, nextColour, rootsAlong, rootsOver, withNeck } from './hair-roots.js';
 import { jawShare } from './person-head.js';
 import { beardOf, cutOf, moustacheOf } from './hair-choice.js';
 import { growMoustache, growShapedBeard } from './facial-hair.js';
-import { bandOf, brushedUp, surfaceOf, trimmed } from './hair-combed.js';
+import { alongEdge, bandOf, brushedUp, comesUp, surfaceOf, trimmed } from './hair-combed.js';
 
 const LOOSE = 120, // hairs that lie as they will, over a head of hair
   FREE = 45, // the length (millimetres) up to which such a hair stands off as it likes
@@ -53,6 +53,7 @@ const LOOSE = 120, // hairs that lie as they will, over a head of hair
   RISES = 0.2, // how much steeper than the rest hair brushed up off the brow leaves its root (radians),
   FRONT_FINE = 0.5, //   and how broad its locks are, of a common one's breadth: they end the hair before the bare brow
   CLIPPED = 4, // the shortest hair of a clipper that is drawn by itself (millimetres); what is shorter is a shade of the skin
+  SWEPT_EDGE = 7, // how many times as close the roots of such hair stand along that line: no skin shows between them
   LINED = 0.06, // how thick hair brushed up off a clean front line stands where its locks begin,
   LOCKED = 0.3; // how thick hair stands where it first gathers into locks: outside of that it is single short hairs (growEdge)
 
@@ -90,31 +91,32 @@ function hairBones(t, p, held, rest = 0) {
 }
 
 // The roots along a parting: close beside the line on either side, so that no more than a thread of scalp shows between.
-// (`closed`: behind the brow the locks begin beyond the line they are combed from and lie over it, as thick hair does)
-function* partRoots(cut, zone, chance, closed = false) {
+// (`combing`, of hair combed to one surface: the way it lies; there the locks begin behind the brow beyond the line and lie over it, as thick hair does)
+function* partRoots(cut, zone, chance, combing = null) {
   const [front, behind] = [76, -66];
   for (let i = 0; i < PART_ROOTS; i++) {
     const side = i % 2 ? 1 : -1,
       bent = 1.6 * Math.sin(i * 0.09) + 0.7 * Math.sin(i * 0.31),
       z = lerp(front, behind, (i + chance()) / PART_ROOTS),
-      x = cut.part + bent + side * lerp(0.4, 1.7, chance()) * (closed && z < PART_SHOWS ? -2 : 1);
+      x = cut.part + bent + side * lerp(0.4, 1.7, chance()) * (combing && z < PART_SHOWS ? -2 : 1);
     let y = 150;
     for (let k = 0; k < 40; k++) y -= Math.max(0, headNear.distance(x, y, z)) * 0.8;
     const thick = zone(x, y, z);
-    if (thick > 0.05) yield { root: [x, y, z], thick: thick * PART_FINE, ...(closed && { flow: from(cut, side) }) };
+    if (thick > 0.05) yield { root: [x, y, z], thick: thick * PART_FINE, ...(combing && { flow: from(cut, side, combing) }) };
   }
 }
 
 // How the hair of one side of a parting is combed, wherever it lies.
 const from =
-  (cut, side) =>
+  (cut, side, combing) =>
   ([x, y, z], out) =>
-    cut.flow([side > 0 ? Math.max(x, cut.part + 1) : Math.min(x, cut.part - 1), y, z], out);
+    combing([side > 0 ? Math.max(x, cut.part + 1) : Math.min(x, cut.part - 1), y, z], out);
 
 // The fine short hairs a hairline is made of, lying with the locks that begin behind it.
 function growEdge(grown, head, look, cut) {
   const { chance } = grown,
     brushed = look.quiff ? surfaceOf(look, cut) : null,
+    combing = brushed ? alongEdge(cut) : cut.flow,
     zone = (x, y, z) => {
       const thick = scalp(x, y, z, cut);
       return thick < EDGE.thick[1] ? thick : 0;
@@ -131,7 +133,7 @@ function growEdge(grown, head, look, cut) {
         off: LIE + cut.full * lerp(0.1, 0.5, chance()) * lerp(0.4, 1, thick),
         stands: brushed && brushed(chance(), Math.min(1, cut.long(...root) / 26)),
         segments: long > 24 ? 3 : 2,
-        flow: cut.flow,
+        flow: combing,
         tie: cut.held ? cut.tie : null,
         held: cut.held,
         aside: (chance() - 0.5) * (brushed ? 0.25 : 0.7),
@@ -224,14 +226,20 @@ function growScalp(grown, head, look, cut) {
     zone = (x, y, z) => scalp(x, y, z, cut) * (cut.within?.(x, y, z) ?? 1),
     volume = look.volume ?? 1,
     length = look.length ?? 1,
-    brushed = look.quiff ? surfaceOf(look, cut) : null;
-  let roots = [...rootsOver(head, zone, cut.roots * share * (cut.faded ? CLOSER : 1), chance, cut.together ? HEAVY_EDGE : EDGE_HAIR)];
+    brushed = look.quiff ? surfaceOf(look, cut) : null,
+    combing = brushed ? alongEdge(cut) : cut.flow;
+  const close = cut.roots * share * (cut.faded ? CLOSER : 1);
+  let roots = [
+    ...(brushed
+      ? rootsAlong(head, zone, close, chance, SWEPT_EDGE)
+      : rootsOver(head, zone, close, chance, cut.together ? HEAVY_EDGE : EDGE_HAIR)),
+  ];
   if (cut.part !== undefined) {
     // (clipped hair is so close beside the line that it hides it)
     if (!cut.faded) roots = roots.filter(({ root: [x, y, z] }) => y < 60 || z > PART_FRONT || Math.abs(x - cut.part) > BESIDE);
-    roots.push(...partRoots(cut, zone, chance, !!brushed));
+    roots.push(...partRoots(cut, zone, chance, brushed && combing));
   }
-  for (const { root, thick, flow = cut.flow } of roots) {
+  for (const { root, thick, flow = combing } of roots) {
     if (thick < (solid ? SOLID.from : cut.stubble ? STUBBLED : brushed ? LINED : LOCKED)) continue;
     // clipped hair has no longer locks behind its edge to cover it: it thins out there hair by hair
     if ((cut.stubble || cut.bald) && chance() > thick * (cut.bald ? 1 : THINS)) continue;
@@ -264,7 +272,7 @@ function growScalp(grown, head, look, cut) {
       long: reach,
       lift: cut.lift * lerp(0.6, 1.3, chance()) * lerp(0.55, 1, thick) + RISES * up,
       bend: cut.bend,
-      stands: brushed && brushed(lerp(0.06, 1, layer ** 0.7), Math.min(1, long / 32)),
+      stands: brushed && brushed(lerp(0.06, 1, layer ** 0.7), comesUp(long)),
       rises: cut.part !== undefined && Math.abs(root[0] - cut.part) < BESIDE_PART ? 8 : Math.max(RISEN, long / RISES_IN),
       off:
         LIE +

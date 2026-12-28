@@ -36,6 +36,7 @@ const NEUTRAL = {
   mouthY: 0,
   corners: 0,
   smile: 0,
+  beam: 0,
   muzzle: 0,
   eye: 1,
   eyeGap: 1,
@@ -117,6 +118,13 @@ const TOUCHES = {
     { at: [28, -69, 85], far: [27, 15, 28], by: [2.6, 2.6, -1.4] },
     { at: [38, -40, 76], far: [26, 22, 30], by: [0, 2, 1.4] },
     { at: [0, -69.5, 98], far: [34, 13, 22], by: [0, -0.5, -0.6] },
+  ],
+  // what a warm smile does above the mouth: the cheeks drawn up into two round cushions, a furrow from each wing of the nose down
+  // toward the corner of the mouth, and the lower lids pushed up from beneath
+  beam: [
+    { at: [38, -33, 76], far: [19, 14, 24], by: [0.6, 1.4, 2.6] },
+    { at: [24, -46, 88], far: [7, 14, 13], by: [0, 0, -1.7] },
+    { at: [31, -10, 81], far: [18, 6, 16], by: [0, 0.7, 1.1] },
   ],
   muzzle: [{ at: [0, -68, 88], far: [46, 34, 44], by: [0, 0, 6] }],
   eye: [{ at: [eyeX, eyeY, eyeZ], far: [30, 23, 38], flat: 0.62, grow: [0.42, 0.42, 0.42], about: EYE.at }],
