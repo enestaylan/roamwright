@@ -1,27 +1,29 @@
 /** The old city over the water as it is seen from the hill: its great mosques, and its houses over one another up to them. */
 import { Matrix4 } from 'three';
-import { createHouseKit, createUnitShapes } from 'roamwright';
+import { createUnitShapes } from 'roamwright/geometry/builder/primitives.js';
 import { planCloseRows } from 'roamwright/geometry/towns/close-rows.js';
+import { createHouseKit } from 'roamwright/geometry/towns/house-kit.js';
 import { domedHall } from 'roamwright/geometry/towns/domed-hall.js';
 import { oldTownHouse } from 'roamwright/geometry/towns/overhung-houses.js';
+import { finishedKitParts } from 'roamwright/geometry/towns/house-kit-frame.js';
 import { mulberry32, pickR } from 'roamwright/math/numbers/random.js';
-import { createHouseKitMeshes } from 'roamwright/rendering/towns/house-kit-meshes.js';
-import { shoreAt } from './ground.js';
+import { landAt, shoreAt } from './ground.js';
 import { OLD_CITY, seed } from './place.js';
 
 const TOWARDS_MECCA = 0.55, // the way their doors look away from
   TIMBER = [0x6f5d4b, 0x7f7263, 0x84493a, 0x8f7f69, 0xb9a98c];
 
 /**
- * @param {object} world What `createWorld` gives `build`.
- * @param {(x: number, z: number) => number} heightAt The ground there.
+ * Builds it, a worker's work or the page's.
+ *
+ * @returns {object[]} Its arrays by the kind of what they are made of, for `kitMeshes`.
  */
-export function raiseFarCity(world, heightAt) {
+export function farCityParts() {
   const houses = createHouseKit({ shapes: createUnitShapes() }),
     kit = houses.kitNew(),
-    site = houses.site({ ...kit, groundAt: heightAt }, { seed }),
+    site = houses.site({ ...kit, groundAt: landAt }, { seed }),
     chance = mulberry32(seed + 9),
-    stoodAt = (x, z, turn) => new Matrix4().makeRotationY(turn).setPosition(x, heightAt(x, z), z);
+    stoodAt = (x, z, turn) => new Matrix4().makeRotationY(turn).setPosition(x, landAt(x, z), z);
   for (const [x, z, wide, high, tower] of OLD_CITY.mosques)
     domedHall(site, {
       ...{ at: stoodAt(x, z, TOWARDS_MECCA), wide, high, tower, seed, towerSide: 'both', towerWide: 2.4 + wide / 30, balconies: [0.72, 1] },
@@ -40,5 +42,8 @@ export function raiseFarCity(world, heightAt) {
       ...{ at: stoodAt(x, z, turn), wide, deep, detail: 1, kind: 'overhung', seed: Math.floor(chance() * 1e6) },
       parts: { upper: { wall: pickR(chance, TIMBER), storeys: 1 + (chance() < 0.4) }, roof: { hipped: 1 } },
     });
-  createHouseKitMeshes({ materials: world.stuffs.materials }).kitStatic(kit, world.worldGroup);
+  return finishedKitParts(kit);
 }
+
+/** The work by its name, for a worker that loads this when it is first asked. */
+export const jobs = { 'far city': farCityParts };
