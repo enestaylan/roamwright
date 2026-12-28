@@ -1,6 +1,7 @@
 /**
  * Things people of a crowd truly hold as they stand and walk: a cup that is drunk from, a telephone at the ear, an umbrella, a stick that goes to
- * the ground with every other step, a child's carriage pushed by its bar, a dog's lead. The arms are brought to what they hold once for each look
+ * the ground with every other step, a child's carriage pushed by its bar, a dog's lead, a tray with glasses, a
+ * long-necked lute that is played. The arms are brought to what they hold once for each look
  * (`holdsOf`, arm-to-place.js); each frame they are set to that (`holdThings`), and what stands on a bone of its own, on the ground or between two
  * places, is put where the hand is by then (`placeThing`).
  *
@@ -29,6 +30,8 @@ export const THING_GRIPS = Object.freeze({
   stick: 0.012,
   lead: 0.006,
   pram: 0.014,
+  tray: 0.01,
+  lute: 0.017,
 });
 
 const RIGHT = [1, 0, 0],
@@ -47,7 +50,13 @@ const WAYS = {
   umbrella: { hand: 1, at: [0.13, 1.18, 0.27], along: [-0.14, 0.99, -0.03], out: RIGHT, from: [0, -0.2, 0.15, -1.8, 0, 0, 0], swings: 0.2 },
   stick: { hand: 1, beside: 0.055, at: [0, 0.875, 0.12], along: AHEAD, out: RIGHT, from: [0.1, 0, 0.15, -0.9, 0.4, 0, 0], swings: 1 },
   lead: { hand: 0, beside: 0.03, at: [0, 0.86, 0.17], along: AHEAD, out: [-1, 0, 0], from: [0, 0, 0.12, -0.7, 0, 0, 0], swings: 0.6 },
+  // on the open hand beside the shoulder
+  tray: { hand: 0, beside: 0.06, at: [0, 1.24, 0.26], along: [-1, 0, 0], out: [0, -1, 0], from: [-0.4, 0, 0.2, -2, 0, 0, 0], swings: 0 },
 };
+// A lute across the body: where the middle of its bowl is, the way its neck goes, how far along that the left hand closes, and how far before it the
+// right one plucks.
+const LUTE = { at: [0.09, 1.02, 0.21], neck: [-0.917, 0.387, 0.1], stops: 0.47, before: 0.055, plucks: 0.1, beats: 2.6 },
+  TRAY_OVER = 0.05; // metres a tray lies over the middle of the hand
 const DRINKS = { along: [0, 0.8, -0.6], out: [0.92, 0, 0.39], from: [-0.9, -0.4, 0.4, -2.3, 0.3, 0, 0] },
   // a telephone at the ear: the way it looks and the way its upper end points, how far that end is over the ear, and the row the arm begins from
   LISTENS = { face: [-0.984, 0.163, 0.063], along: [0.082, 0.355, -0.931], over: 0.06, from: [-0.6, -0.3, 0.3, -2.4, 0, 0, 0] },
@@ -59,7 +68,7 @@ const AT_EAR = 'phone at the ear',
   REACHES = { pram: 0.35, lead: 0.7 }; // metres by which a thing goes beyond who holds it
 
 /** The names of what is held so. */
-export const HELD_THINGS = Object.freeze([...Object.keys(WAYS), 'pram', AT_EAR]);
+export const HELD_THINGS = Object.freeze([...Object.keys(WAYS), 'pram', 'lute', AT_EAR]);
 
 /**
  * How one of a look holds what it has.
@@ -100,6 +109,15 @@ export function holdsOf({ has = [], h: tall = 1 }, breadth, eye) {
         [-0.3, 0, 0.1, -1, 0, -0.9, -0.5],
       ),
     );
+  } else if (name === 'lute') {
+    const { at, neck, stops, before, plucks } = LUTE,
+      [nx, ny] = neck,
+      on = (far, out) => at.map((v, k) => v + neck[k] * far + (k === 2 ? out : 0));
+    // the left closes about the neck from below, the right comes over the bowl to the strings
+    holds.rows = [
+      reachTo({ side: -1, breadth, at: on(stops, before), along: neck, out: [-ny, nx, 0], thick }, [-0.4, 0, 0.15, -1.4, 0, -0.9, 0]),
+      reachTo({ side: 1, breadth, at: on(plucks, before + 0.06), along: [ny, -nx, 0], out: AHEAD }, [-0.2, -0.4, 0.3, -1.6, 0, 0, 0]),
+    ];
   } else if (name) {
     const { hand, beside, at, along, out, from: begins, swings } = WAYS[name],
       side = hand ? 1 : -1;
@@ -152,6 +170,15 @@ export function holdThings(body, holds, now) {
   if (rows[0]) setArm(left, rows[0], 1, swing);
   if (rows[1]) setArm(right, rows[1], 1, -swing);
   const head = body.head.rotation;
+  if (name === 'lute') {
+    // a run of strokes, now quicker, now slower, and a look now and then at the hand on the neck
+    const tune = t * LUTE.beats + 0.8 * Math.sin(t * 0.7 + own);
+    right.fore.rotation.x += LUTE.plucks * 0.8 * Math.sin(TAU * tune);
+    right.hand.rotation.x += 0.16 * Math.sin(TAU * tune + 0.9);
+    left.fore.rotation.x += 0.05 * Math.sin(t * 1.9 + own);
+    head.x += 0.1 + 0.05 * Math.sin(t * 1.3 + own);
+    head.y = lerp(head.y, 0.35, 0.5 + 0.5 * Math.sin(t * 0.37 + own));
+  }
   if (name === 'stick') {
     body.chest.rotation.x += LEAN;
     head.x -= LEAN * 0.6;
@@ -244,6 +271,13 @@ export function placeThing(world, rig, holds, now, to) {
     _up[0] = _up[2] = 0;
     _up[1] = 1;
     put(world, rig, _tip, _up, 1);
+  } else if (name === 'lute') put(world, rig, LUTE.at, LUTE.neck, 1);
+  else if (name === 'tray') {
+    gripIn(world, rig, HAND_L, grips[0], _hand[0]);
+    _hand[0][1] += TRAY_OVER;
+    _up[0] = _up[2] = 0;
+    _up[1] = 1;
+    put(world, rig, _hand[0], _up, 1);
   } else if (name === 'lead') {
     const hand = _hand[0];
     gripIn(world, rig, HAND_L, grips[0], hand);
