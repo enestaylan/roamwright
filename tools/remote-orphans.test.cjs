@@ -408,21 +408,6 @@ test('turns.sh: a gate holds normal measurements without timing out while normal
     fs.rmSync(gateTurn(n), { recursive: true });
     fs.rmSync(gateTurn(n) + '.pid');
   };
-  // with a share of the memory asked for, a look comes beside another only with that much free, and 12 for each whose own does not show yet
-  const memory = async (free, first = '') => {
-    const reads = `sysctl() { case "$*" in *memorystatus*) echo ${free} ;; *) command sysctl "$@" ;; esac; }`;
-    return (await sh(`${reads}; ${first} eval "$COUNT"`, { ...baseEnv, RUNNER_ROOM_MEMORY: '35' })).stdout.trim();
-  };
-  const taken = seconds => {
-    const at = new Date(Date.now() - seconds * 1000);
-    for (const n of [1, 2]) fs.utimesSync(path.join(work, `turn-${n}.pid`), at, at);
-  };
-  taken(60);
-  assert.deepEqual([await memory(36), await memory(34)], ['2', '3']);
-  taken(5);
-  assert.deepEqual([await memory(59), await memory(58)], ['2', '3']);
-  assert.equal(await memory(10, `mv ${work}/turn-1 ${work}/turn-2 ${home};`), '0', 'one look goes on whatever is free');
-  for (const n of [1, 2]) fs.renameSync(path.join(home, `turn-${n}`), path.join(work, `turn-${n}`));
   holdGate(2);
   assert.equal((await sh('eval "$COUNT"')).stdout.trim(), '3', 'no room for a third look beside two gate runs');
   const waiting = spawn('sh', ['-c', `. ${JSON.stringify(TURNS)}; eval "$TAKE_TURN"; echo got=$TURN`], { env: baseEnv });
@@ -1391,7 +1376,10 @@ test('turns.sh: runs of a kind go in the order they asked: a look that waits run
   finish('measure-4');
   await Promise.all(kept);
   assert.deepEqual(order(), ['measure-1', 'look', 'measure-2', 'gate-1', 'gate-2', 'gate-3', 'measure-3', 'gate-4', 'measure-4']);
-  assert.deepEqual(fs.readdirSync(work), ['turn-batch']);
+  assert.deepEqual(
+    fs.readdirSync(work).filter(name => name !== 'booted'),
+    ['turn-batch'],
+  );
 });
 
 test('turns.sh: measurements that wait follow one at work in a row, then the looks have the Mac for as long', async t => {

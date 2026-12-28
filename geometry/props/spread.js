@@ -20,13 +20,15 @@ import { assembleFitted, definePart } from '../builder/assemble.js';
 import { standAt } from './craft.js';
 
 /**
- * How much room a thing takes, from what the whole or its first part is told or takes.
+ * How much room a thing takes, from what the whole or its first part is told or takes, or as its kind reckons it (`takesRoom`), where no word says it: a row of
+ * so many seats.
  *
- * @param {{ recipe: object, usual?: object }} thing The kind's row.
+ * @param {{ recipe: object, usual?: object, takesRoom?: (told: object) => { wide: number, deep: number, high: number } }} thing The kind's row.
  * @param {object} [told] What else the whole will be told.
  * @returns {{ wide: number, deep: number, high: number }} Metres.
  */
-export function roomOf({ recipe, usual }, told = {}) {
+export function roomOf({ recipe, usual, takesRoom }, told = {}) {
+  if (takesRoom) return takesRoom(told);
   const [first] = Object.values(recipe),
     size = told.size ?? usual?.size ?? 1,
     read = word => told[word] ?? first[word] ?? usual?.[word] ?? first.part.takes[word]?.[0];

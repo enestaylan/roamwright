@@ -209,6 +209,50 @@ const bus = {
   tread: 0.28,
 };
 
+// The lower deck of a bus with two: the bus's own with a lower roof. Above it stands the upper one.
+const lowerDeck = {
+  ...bus,
+  form: { ...bus.form, length: 10.9, deck: line('0 2.5'), axles: [2.5, 7.9], plan: line('0 0.95, 0.6 1, 10.4 1, 10.9 0.98') },
+  drawn: {
+    ...bus.drawn,
+    windows: panes(1.25, 2.05, [
+      [2.05, 3.3],
+      [3.4, 4.75],
+      [6.05, 7.3],
+      [7.4, 8.75],
+      [8.85, 10.1],
+    ]),
+    leftWindows: [line('0.42 1.05, 0.42 2.07, 1.95 2.05, 1.95 1.25, 1.2 1.05'), ...panes(1.25, 2.05, [[4.85, 5.95]])], // prettier-ignore
+    rightWindows: panes(0.5, 2.07, [
+      [0.62, 1.14],
+      [1.24, 1.8],
+      [4.85, 5.38],
+      [5.45, 5.95],
+    ]),
+    bands: [line('0.1 1.19, 0.1 2.18, 10.3 2.18, 10.3 1.19')],
+    rightBands: panes(0.42, 2.16, [
+      [0.54, 1.9],
+      [4.78, 6.02],
+    ]),
+    screen: line('0 2.1, 1.03 2.06, 1.06 1.04, 0 0.98'),
+    screenBand: line('0 2.44, 1.1 2.4, 1.15 0.94, 0 0.88'),
+    rearPane: line('0 1.98, 0.9 1.96, 0.94 1.4, 0 1.38'),
+    rearBand: line('0 2.2, 1.08 2.18, 1.12 1.28, 0 1.26'),
+    second: undefined,
+    seams: panes(0.36, 0.9, [
+      [3.4, 4.6],
+      [9, 10.3],
+    ]),
+    rightSeams: panes(0.4, 2.12, [
+      [0.57, 1.87],
+      [4.81, 5.99],
+    ]),
+    line: [2.27, 1.3, 0.2],
+  },
+  room: { ...bus.room, along: [0.5, 10.5], roof: 2.3, rows: line('2.2 4.5, 6.3 10'), driver: 1.2 },
+};
+const openDeck = { along: [0.12, 10.8], wide: 2.52, floor: 2.56, rail: 0.82, rows: line('1.5 10.4'), round: 0.4 };
+
 const tramBody = {
   width: 2.4,
   foot: line('0 0.24, 0.5 0.2'),
@@ -314,6 +358,18 @@ export const LARGE_VEHICLES = Object.freeze({
   },
   // these go their rounds (`motion/towns/street-rounds.js`)
   bus: { title: 'Bus', recipe: motorRecipe(bus), paint: 'bus' },
+  tourBus: {
+    title: 'Open bus with two decks',
+    recipe: motorRecipe({ ...lowerDeck, upper: { ...openDeck, cover: [0.12, 2.9] } }),
+    paint: 'tour',
+    asked: true,
+  },
+  doubleDecker: {
+    title: 'Closed bus with two decks',
+    recipe: motorRecipe({ ...lowerDeck, upper: { ...openDeck, floor: 2.5, rail: 0.78, cover: [0.12, 10.8] } }),
+    paint: 'bus',
+    asked: true,
+  },
   tramEnd: { title: 'End car of a tram', recipe: motorRecipe(tramEnd), paint: 'bus' },
   tramMiddle: { title: 'Middle car of a tram', recipe: motorRecipe(tramMiddle), paint: 'bus' },
 });

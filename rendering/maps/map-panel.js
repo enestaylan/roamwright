@@ -37,7 +37,7 @@ const VIEWS = ['region', 'world', 'places'];
  * @param {'world'|'region'} [options.firstView='world'] The sheet it opens on; a world of one land has no world sheet.
  * @param {object} [options.host=globalThis] Gives `requestAnimationFrame`, `devicePixelRatio` and what `fitMapCanvas` reads.
  * @returns {object} The panel: `state`, `view`, `attach`, `bind`, `setView`, `fit`, `predictWorldView`, `open`, `opened`, `update`, `tap`, `select`,
- *   `zoom`, `resetView` and `dispose`; `showWorld(x, y, zoom)` opens the world's sheet about a point of it, and `showLand(land, place, zoom)` a
+ *   `zoom`, `pan`, `resetView` and `dispose`; `showWorld(x, y, zoom)` opens the world's sheet about a point of it, and `showLand(land, place, zoom)` a
  *   land's about a place (`{ x, z, kind }`), as near as its kind is looked at unless `zoom` says.
  */
 export function createMapPanel({
@@ -321,6 +321,12 @@ export function createMapPanel({
     markWorldDirty();
   }
 
+  /** Moves the open sheet as a drag of so many CSS pixels does. */
+  function pan(dx, dy) {
+    panMap(state, dx, dy);
+    markWorldDirty();
+  }
+
   function resetView() {
     resetMapView(state, {
       worldX: worldSheet.w / 2,
@@ -419,10 +425,7 @@ export function createMapPanel({
         getPoint: hooks.getPoint,
         getRect: hooks.getRect,
         getSize: () => ({ w: state.w, h: state.h }),
-        onPan: (dx, dy) => {
-          panMap(state, dx, dy);
-          markWorldDirty();
-        },
+        onPan: pan,
         onZoom: zoom,
         onTap: tap,
       });
@@ -460,6 +463,7 @@ export function createMapPanel({
     tap,
     select,
     zoom,
+    pan,
     resetView,
     /** Unbinds the gestures and buttons. */
     dispose() {

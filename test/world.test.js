@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import test, { beforeEach } from 'node:test';
 import * as THREE from 'three';
 import { createWorld } from '../rendering/world/world.js';
-import { PAGE_PARTS, WORLD_PARTS } from '../rendering/world/world-parts.js';
+import { BARE_PAGE, PAGE_PARTS, WORLD_PARTS } from '../rendering/world/world-parts.js';
 import { createKindList, defineKind } from '../runtime/kinds/kinds.js';
 import { fakePage } from '../tools/fake-page.mjs';
 import { contextOf, crowdsOf } from './world-around.js';
@@ -125,6 +125,40 @@ test('each part of the page and the visitor can be another', async () => {
     assert.equal(typeof told, 'object', part);
     world.dispose();
   }
+});
+
+test('a page that is all picture: its views, its keys, its map, and what a thing in it is', async () => {
+  const world = await createWorld({
+    ...small,
+    ...BARE_PAGE,
+    places: [{ name: 'The well', x: 0, z: 0, reach: 6, desc: 'Never dry.' }],
+    views: [
+      { name: 'well', eye: [0, 1.7, 14], look: [0, 0, 0] },
+      { name: 'street', eye: [-40, 1.7, 0], look: [0, 2, 0] },
+    ],
+  });
+  for (const part of ['title', 'buttons', 'controls']) assert.equal(world[part], null, part);
+  assert.ok(world.map.elements.mini, 'the small map');
+  assert.match(world.guide.textContent ?? world.guide.element?.textContent ?? '', /1 – 2/, 'the keys tell of the views');
+  assert.equal(world.visitor.going(), null, 'the camera drifts');
+  assert.equal(world.views.now().name, 'well');
+  run(4);
+  const press = event => globalThis.tell('keydown', { repeat: false, timeStamp: 0, preventDefault() {}, stopPropagation() {}, ...event });
+  press({ code: 'Digit2', key: '2' });
+  assert.equal(world.views.now().name, 'street');
+  press({ code: 'KeyM', key: 'm' });
+  assert.equal(world.map.isOpen(), true, 'the whole map');
+  assert.equal(world.tells.tap(640, 400), null, 'and nothing is told of under it');
+  world.map.close();
+  world.views.go('well');
+  Object.assign(world.canvas, { clientWidth: 1280, clientHeight: 800 });
+  assert.equal(world.tells.tap(640, 400)?.name, 'The well');
+  assert.equal(world.tells.card.isShown(), true);
+  assert.equal(world.tells.tap(640, 5), null, 'the sky');
+  assert.equal(world.tells.card.isShown(), false);
+  press({ code: 'KeyW', key: 'w' });
+  assert.equal(world.visitor.going(), 'walk');
+  world.dispose();
 });
 
 test('the author adds what is the world’s own, and is told of each frame', async () => {
@@ -369,6 +403,8 @@ function fileOf(call, folders) {
     createWorldFilms: 'rendering/world/world-films',
     createShaderWarmup: 'rendering/loading/shader-warmup',
     createWalkAndFly: 'motion/visitor/walk-and-fly',
+    createNamedViews: 'runtime/visitor/named-views',
+    createWorldTells: 'rendering/world/world-tells',
     createWorldSound: 'runtime/sound/world-sound',
     createTitlePage: 'runtime/loading/title-page',
     createWorldSearch: 'runtime/search/world-search-page',

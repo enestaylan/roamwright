@@ -33,13 +33,22 @@ import { createSiteAddresses, slugify } from '../pages/site-addresses.js';
  *
  * @param {{ path: string, name?: string, section?: { name: string, path: string } | null, desc?: string,
  *   text?: Array<{ title: string | null, paras: string[] }> | null,
- *   links: Array<{ label: string, items: Array<{ path: string, name: string }> }> }} page A page of `sitePages()`.
+ *   heading?: string, links: Array<{ label: string, items: Array<{ path: string, name: string }>,
+ *   groups?: Array<{ name: string, items: Array<{ path: string, name: string }> }> }> }} page A page of `sitePages()`. Links with `groups` are
+ *   written group by group, each under a heading of its own.
  * @param {{ base: string, siteName: string }} options `base`: the site's path, ending in `/`.
  * @returns {string} The `<section id="t-route">` element's HTML.
  */
 export function pageCard(page, { base, siteName }) {
   const link = ({ path, name }) => `<a href="${base}${path ? path + '/' : ''}">${escapeHtml(name)}</a>`;
-  const links = page.links.map(g => `<p><b>${escapeHtml(g.label)}</b> ${g.items.map(link).join(' · ')}</p>`).join('');
+  const row = items => items.map(link).join(' · ');
+  const links = page.links
+    .map(({ label, items, groups }) =>
+      groups
+        ? `<div class="tt-groups">${groups.map(({ name, items: own }) => `<h2>${escapeHtml(name)}</h2> <p>${row(own)}</p>`).join(' ')}</div>`
+        : `<p><b>${escapeHtml(label)}</b> ${row(items)}</p>`,
+    )
+    .join('');
   if (!page.path) return `<section id="t-route" class="tt-card tt-index"><nav aria-label="Pages">${links}</nav></section>`;
   const way = [{ path: '', name: siteName }, ...(page.section ? [page.section] : [])].map(link).join(' · ');
   // a space between the parts: a page may run them on in one line
@@ -50,7 +59,7 @@ export function pageCard(page, { base, siteName }) {
     ])
     .join(' ');
   return (
-    `<section id="t-route" class="tt-card"><span>${way}</span><h1>${escapeHtml(page.name)}</h1><div class="tt-text">${text}</div>` +
+    `<section id="t-route" class="tt-card"><span>${way}</span><h1>${escapeHtml(page.heading ?? page.name)}</h1><div class="tt-text">${text}</div>` +
     (links ? `<nav aria-label="Related pages">${links}</nav>` : '') +
     '</section>'
   );
@@ -63,7 +72,18 @@ function uniqueByPath(items) {
   return items.filter(({ path }) => !seen.has(path) && seen.add(path));
 }
 
+// How many of its section's other entries an entry's page leads to: those beside it in the list, which the section's own page has whole.
+// All of them on every page would drown the entry's own words.
+const BESIDE = 12;
+const besideIn = (items, at) => {
+  const from = Math.max(0, Math.min(at - BESIDE / 2, items.length - BESIDE - 1));
+  return items.slice(from, from + BESIDE + 1);
+};
+
 const NAMED = 'Named here';
+// The longest title a search result shows whole, on a desk.
+const TITLE_LETTERS = 65;
+const capital = text => text.charAt(0).toUpperCase() + text.slice(1);
 const tellsOfOne = page => ['term', 'scene', 'place', 'person'].includes(page.kind);
 
 function groupBy(items, keyOf) {
@@ -91,12 +111,21 @@ function linkNamesakes(pages) {
 }
 
 // Pages that tell the very same (a place and the glossary's entry of it, the soldiers of one troop) name one address among them
-// to be found: a place's or a person's own, before the glossary's.
+// to be found: a place's or a person's own, before the glossary's. Two pages of one name tell the same when their articles do, whatever
+// line stands over each (a god among the people and in the glossary).
 function nameOneOfSame(pages) {
-  for (const same of groupBy(pages.filter(tellsOfOne), page => JSON.stringify([page.desc, page.text]))) {
+  const told = pages.filter(tellsOfOne),
+    articleOf = ({ text }) => (text ?? []).filter(({ title }) => title);
+  const nameOne = same => {
     const main = same.find(({ kind }) => kind !== 'term') ?? same[0];
     for (const page of same) if (page !== main) page.canonical = main.path;
-  }
+  };
+  groupBy(told, page => JSON.stringify([page.desc, page.text])).forEach(nameOne);
+  const left = told.filter(page => !page.canonical && articleOf(page).length);
+  groupBy(left, page => JSON.stringify([slugify(page.name), articleOf(page)])).forEach(nameOne);
+  // whoever named a page that names another itself names that one
+  const byPath = new Map(told.map(page => [page.path, page]));
+  for (const page of told) while (byPath.get(page.canonical)?.canonical) page.canonical = byPath.get(page.canonical).canonical;
 }
 
 /**
@@ -107,6 +136,13 @@ function nameOneOfSame(pages) {
  * @param {Record<string, string>} [options.titles={}] Whole titles, by the page's path (`{ map: 'Map of the coast' }`).
  * @param {Record<string, string>} [options.kindTitles={}] What follows a page's name in place of `site`, by the page's kind (`index`,
  *   `section`, `term`, `scene`, `place` or `person`): pages of one name are told apart (`{ person: 'Coastland character' }`).
+ * @param {Record<string, string>} [options.names={}] What a list is called in links, by its path (`{ wiki: 'Encyclopaedia' }`): `events`, `map`
+ *   and `wiki` are 'Events', 'Map' and 'People' when left out.
+ * @param {Record<string, string>} [options.headings={}] The heading of a page where it says more than its name, by its path.
+ * @param {{ scene?: (scene: object) => string, place?: (place: object) => string, person?: (character: object) => string }} [options.groupOf={}]
+ *   Under which heading a scene, a place (a location or a vision) and a person stand in the list of all: a volume, a country, a company. A
+ *   kind without it is listed in one row.
+ * @param {Array<{ path: string, name: string }>} [options.explore=[]] Pages the landing page's Explore line leads to beside the lists.
  * @param {string} options.siteTitle Title of the root landing page.
  * @param {string | (() => string)} options.siteDesc Description of the root landing page (or getter).
  * @param {string | (() => string)} [options.eventsDesc=''] Description of the `/events` index page.
@@ -141,6 +177,10 @@ export function createSitePages({
   site,
   titles = {},
   kindTitles = {},
+  names = {},
+  headings = {},
+  groupOf = {},
+  explore = [],
   siteTitle,
   siteDesc,
   eventsDesc = '',
@@ -172,7 +212,27 @@ export function createSitePages({
     ...where,
   });
   const { slug, visionName, scenePath, placePath, visionPath, personPath } = addresses;
-  const titleOf = ({ path, name, kind }) => titles[path] ?? `${name} · ${kindTitles[kind] ?? site}`;
+  // A long name keeps the site's own after it if there is room, else it stands alone.
+  function titleOf({ path, name, kind }) {
+    if (titles[path]) return titles[path];
+    const fits = [kindTitles[kind] ?? site, site].map(after => `${name} · ${after}`).find(title => title.length <= TITLE_LETTERS);
+    return fits ?? name;
+  }
+  const listName = path => names[path] ?? { events: 'Events', map: 'Map', wiki: 'People' }[path];
+  // The links of a list, each address once, in the order given, and by group where the world names one.
+  function listed(label, entries, group) {
+    const items = uniqueByPath(entries.map(({ item }) => item));
+    if (!group) return { label, items };
+    const groups = new Map(),
+      left = new Set(items);
+    for (const { item, of } of entries) {
+      if (!left.has(item)) continue;
+      const name = group(of) || label;
+      if (!groups.has(name)) groups.set(name, { name, items: [] });
+      groups.get(name).items.push(item);
+    }
+    return { label, items, groups: [...groups.values()] };
+  }
   const readText = v => (typeof v === 'function' ? v() : v);
 
   function orderedEvents() {
@@ -221,13 +281,13 @@ export function createSitePages({
 
   // the landing page alone: its links to the site's sections, without reading any other page
   function homePage() {
-    const explore = [
-      { path: 'events', name: 'Events' },
-      { path: 'map', name: 'Map' },
-      { path: 'wiki', name: 'People' },
-      ...sections.map(({ path, name }) => ({ path, name })),
-    ];
-    return { path: '', title: siteTitle, desc: readText(siteDesc), links: [{ label: 'Explore', items: explore }] };
+    const items = [...['events', 'map', 'wiki'].map(path => ({ path, name: listName(path) })), ...sections, ...explore];
+    return {
+      path: '',
+      title: siteTitle,
+      desc: readText(siteDesc),
+      links: [{ label: 'Explore', items: items.map(({ path, name }) => ({ path, name })) }],
+    };
   }
 
   function sitePages(includeArticles = true) {
@@ -238,8 +298,8 @@ export function createSitePages({
     const wiki = getWiki();
     const people = Object.entries(characters).filter(([, c]) => hasPage(c));
     const places = [
-      ...visions.map(v => ({ path: visionPath(v.id), name: visionName(v.id) })),
-      ...locations.filter(l => l.name && l.desc).map(l => ({ path: placePath(l), name: l.name })),
+      ...visions.map(v => ({ item: { path: visionPath(v.id), name: visionName(v.id) }, of: v })),
+      ...locations.filter(l => l.name && l.desc).map(l => ({ item: { path: placePath(l), name: l.name }, of: l })),
     ];
     const pages = [homePage()];
     // The article a page is written with: its text in sections, and the pages it names (a place by its own page).
@@ -255,13 +315,14 @@ export function createSitePages({
       pages.push({
         path,
         name,
+        ...(headings[path] && { heading: headings[path] }),
         kind,
         section,
         title: titleOf({ path, name, kind }),
         desc,
         text,
         links: links
-          .map(({ label, items }) => ({ label, items: uniqueByPath(items).filter(item => item.path !== path) }))
+          .map(group => ({ ...group, items: uniqueByPath(group.items).filter(item => item.path !== path) }))
           .filter(g => g.items.length),
       });
     const inWiki = { name: 'Wiki', path: 'wiki' },
@@ -269,11 +330,13 @@ export function createSitePages({
       inPlaces = { name: 'Places', path: 'map' },
       inPeople = { name: 'People', path: 'wiki' };
 
-    add('index', null, 'events', 'Events', readText(eventsDesc), [{ label: 'Scenes', items: scenes.map(sceneLink) }]);
-    add('index', null, 'map', 'Map', readText(mapDesc), [{ label: 'Places', items: places }]);
-    add('index', null, 'wiki', 'People', getPeopleIntro(), [
+    const sceneItems = scenes.map(ev => ({ item: sceneLink(ev), of: ev })),
+      personItems = people.map(([id, person]) => ({ item: personLink(id), of: person }));
+    add('index', null, 'events', listName('events'), readText(eventsDesc), [listed('Scenes', sceneItems, groupOf.scene)]);
+    add('index', null, 'map', listName('map'), readText(mapDesc), [listed('Places', places, groupOf.place)]);
+    add('index', null, 'wiki', listName('wiki'), getPeopleIntro(), [
       { label: 'Wiki', items: wiki.map(w => ({ path: 'wiki/' + w.id, name: w.title })) },
-      { label: 'People', items: people.map(([id]) => personLink(id)) },
+      listed('People', personItems, groupOf.person),
     ]);
     for (const section of sections) add('index', null, section.path, section.name, readText(section.desc ?? ''));
     add('index', null, 'settings', 'Settings', settingsDesc);
@@ -283,10 +346,10 @@ export function createSitePages({
       const terms = section.terms.map(([term]) => ({ path: `wiki/${section.id}/${slug(term)}`, name: term }));
       const inSection = { name: section.title, path: 'wiki/' + section.id };
       add('section', inWiki, inSection.path, section.title, section.intro, [{ label: section.title, items: terms }]);
-      for (const [term, text] of section.terms) {
+      for (const [at, [term, text]] of section.terms.entries()) {
         const path = `wiki/${section.id}/${slug(term)}`;
         const { text: written, named } = readArticle(path);
-        add('term', inSection, path, term, text, [named, { label: section.title, items: [inSection, ...terms] }], written);
+        add('term', inSection, path, term, text, [named, { label: section.title, items: [inSection, ...besideIn(terms, at)] }], written);
       }
     }
 
@@ -367,7 +430,9 @@ export function createSitePages({
         inPeople,
         personPath(person),
         personName(person),
-        person.role && !person.desc.toLowerCase().includes(person.role.toLowerCase()) ? `${person.role}. ${person.desc}` : person.desc,
+        capital(
+          person.role && !person.desc.toLowerCase().includes(person.role.toLowerCase()) ? `${person.role}. ${person.desc}` : person.desc,
+        ),
         [
           { label: 'Seen in', items: seen.map(sceneLink) },
           {
@@ -391,9 +456,7 @@ export function createSitePages({
   function titleMap() {
     const titles = new Map([['', siteTitle]]);
     const add = (kind, path, name) => titles.has(path) || titles.set(path, titleOf({ path, name, kind }));
-    add('index', 'events', 'Events');
-    add('index', 'map', 'Map');
-    add('index', 'wiki', 'People');
+    for (const path of ['events', 'map', 'wiki']) add('index', path, listName(path));
     for (const section of sections) add('index', section.path, section.name);
     add('index', 'controls', 'Controls');
     add('index', 'settings', 'Settings');

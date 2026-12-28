@@ -986,6 +986,21 @@ test('a broken tower in courses is open, whole on one side and down on the other
   assert.equal(middle, 0, 'nothing stands inside it');
 });
 
+test('a broken tower has no stone over a gap, however ragged its edge', () => {
+  const told = { wide: 6, high: 20, course: 1, blocks: 12, broken: 0.3, ragged: 0.5, weathered: 0, vary: 0, batter: 0 },
+    { corners } = built(into => coursedTower(into, told)),
+    courses = Array.from({ length: 20 }, () => new Set());
+  for (let i = 0; i < corners.length; i += 3) courses[Math.min(19, Math.floor(corners[i + 1] + 0.01))]?.add(Math.round((Math.atan2(corners[i + 2], corners[i]) / Math.PI) * 180)); // prettier-ignore
+  const near = (a, b) => Math.abs(((a - b + 540) % 360) - 180) < 30;
+  for (let row = 1; row < 20; row++)
+    for (const at of courses[row])
+      assert.ok(
+        [...courses[row - 1]].some(under => near(at, under)),
+        `course ${row}`,
+      );
+  assert.ok(courses[19].size < courses[0].size);
+});
+
 test('a tower in courses draws in as it rises, and its slits look out of it', () => {
   const { joints, corners } = built(into =>
       coursedTower(into, { wide: 6, high: 12, batter: 0.2, slits: 3, corbels: false, merlon: 0, weathered: 0, vary: 0 }),

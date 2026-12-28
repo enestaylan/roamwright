@@ -131,6 +131,31 @@ await createWorld({
 
 The kinds of trees, and all other options of each part, are in the [lists](catalogue/lists.md). Rivers, cliffs and coasts are cut into a height function by the modules under "ground" in the [catalogue](catalogue/place.md); [From map data to a world](map-data.md) begins with a real place's heights.
 
+**A square, a campus, a park or a town's streets** is a land of its own kind, `createLaidLand`: areas of paving, lawn or asphalt given by their outlines or as a way with a width, each cut exactly along its edge. An area lies on the land (`rise` higher or lower) or at a height of its own (`y`); where two levels meet, `edge` makes the kerb, the rim or the wall. `flights` are steps between two levels, `basins` pools with their jets, `holes` the room for houses with cellars.
+
+```js
+import { createLaidLand } from 'roamwright/rendering/world/laid-land.js';
+
+await createWorld({
+  ...place,
+  land: given =>
+    createLaidLand({
+      ...given,
+      size: 192,
+      heightAt: (x, z) => x * 0.02,
+      grades: [{ points: [[-20, -20], [-20, 20], [20, 20], [20, -20]], y: 0, blend: 10 }], // prettier-ignore
+      areas: [
+        { points: [[-20, -20], [-20, 20], [20, 20], [20, -20]], y: 0, surface: 'setts', colour: 0x9a948a, edge: { width: 0.4 } }, // prettier-ignore
+        { line: [[-96, 40], [96, 40]], width: 7, rise: -0.13, surface: 'asphalt', colour: 0x54545a, group: 'road', edge: { width: 0.15 } }, // prettier-ignore
+      ],
+      flights: [{ from: [-20, 0], to: [-23, 0], width: 5, steps: 4, cheeks: { width: 0.3, rise: 0.25 } }],
+      basins: [{ points: [[-5, -4], [-5, 4], [5, 4], [5, -4]], y: 0, rise: 0.4, jets: [{ x: 0, z: 0, high: 2 }] }], // prettier-ignore
+    }),
+});
+```
+
+`gradeWays` works out the heights of a net of paths between counted steps, and `workedHeights` brings the land to them.
+
 **The roads** are lines of two points or more, `width` metres wide, of `earth` or of `cobbles`. **The houses** are a number, and then they stand along the roads, or a row each. A row needs `x` and `z`; what else it may say of itself, its forms and its measures, is in the [list of a house's fields](catalogue/lists.md#a-house).
 
 ```js
@@ -264,6 +289,49 @@ await createWorld({
   words: { enter: 'Come in' },
 });
 ```
+
+**A page that is all picture** is `BARE_PAGE`: the keys at the bottom left and the small map at the top right, and neither title nor buttons. The small map or `M` opens the whole one, which is moved and zoomed by mouse, by touch and by the arrows, `+` and `-`; `Esc` closes it. The world opens at the first of its `views`, where the camera drifts slowly until somebody drags, taps or walks. The number keys lead from view to view, and so does the page's address (`#view=roofs`). A thing says what it is when it is tapped or looked at for a moment: each place within its `reach`, and whatever `tells.whatAt` answers for a point.
+
+```js
+import { BARE_PAGE } from 'roamwright/rendering/world/world-parts.js';
+
+await createWorld({
+  ...place,
+  ...BARE_PAGE,
+  views: [
+    { name: 'street', eye: [-44, 1.7, 3], look: [0, 4, 0], hour: 18.5 }, // [x, metres over the ground, z]
+    { name: 'roofs', eye: [60, 40, 70], look: [0, 4, 0], hour: 18.5, rain: 1 },
+  ],
+  places: [{ name: 'The well', x: 0, z: 6, reach: 4, desc: 'It has never run dry.' }],
+});
+```
+
+The same page takes other forms by its options alone: where the small map stands and how large it is, the colours of land, water and lines, where the keys stand, and how much each view drifts. This one is for a night over the hill, its map dark and low on the left, and its keys on the right:
+
+```js
+await createWorld({
+  ...place,
+  ...BARE_PAGE,
+  map: { mini: { corner: 'bottom left', size: 160 }, colours: { low: [24, 34, 48], water: [10, 18, 34], road: '#8fa3b8' } },
+  guide: { corner: 'bottom right' },
+  views: [{ name: 'hill', eye: [-190, 12, -30], look: [0, 0, 0], hour: 23, fov: 34, drift: 2, fly: true }],
+});
+```
+
+And this one is a still picture, for a wall or a screen nobody touches, with nothing at all over it:
+
+```js
+await createWorld({
+  ...place,
+  ...BARE_PAGE,
+  map: false,
+  guide: false,
+  tells: false,
+  views: [{ name: 'door', eye: [6, 1.6, 9], look: [0, 1.4, 6], hour: 7.5, drift: 0 }],
+});
+```
+
+`MAP_LAND_COLOURS` and `MAP_LINE_COLOURS` (`rendering/maps/`) name every colour a map has.
 
 **A wiki** is its kinds of articles and the articles. Its button and `I` open it, the search finds what it tells of, and an article called as a place or a person of the world leads there; the map then says "Read about it". `place` names another place, or `{ x, z }`. Nothing of it is fetched before somebody opens it. [Make a wiki](make-a-wiki.md) tells what else an article may hold.
 

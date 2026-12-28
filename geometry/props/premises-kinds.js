@@ -1,0 +1,14 @@
+/**
+ * What houses of today have where many people come: counters and a large kitchen, the doors that turn at their gates, tables to meet at, and the
+ * instruments of a laboratory and a studio, all by their names. A kind that `hangs` has its origin where it is hung and not at its foot.
+ *
+ * @level whole
+ * @module
+ */
+import { DOORWAYS } from './doorway-kinds.js';
+import { KITCHEN } from './kitchen-kinds.js';
+import { SERVING } from './serving-kinds.js';
+import { WORKROOM } from './workroom-kinds.js';
+
+/** @type {Object<string, { title: string, usual?: object, hangs?: boolean, recipe: object }>} By name, as `buildThing` takes them. */
+export const PREMISES = { ...SERVING, ...KITCHEN, ...DOORWAYS, ...WORKROOM };
