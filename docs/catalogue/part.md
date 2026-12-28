@@ -241,7 +241,7 @@ import { flowerBed } from 'roamwright/geometry/plants/flower-bed.js';
 const { position, normal, color, index } = flowerBed({ points: roundOutline(0, 0, 1), hollow: { x: 0, z: 0, r: 0.3 }, groundAt: () => 0, blossoms: [0xb3202a] });
 ```
 
-**Gives back:** One mesh, seen from both sides, its colours linear; `count` plants. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js).
+**Gives back:** One mesh, seen from both sides, its colours linear; `count` plants.
 
 ## A bed of planks on an axle, with sides, to make a cart of my own
 
@@ -4934,6 +4934,23 @@ onFrame(seconds => screens.update(seconds, 0.2)); // the day, from 1 at noon to 
 
 **Gives back:** The screens. `update` once a frame: at which second, and how much day there is, 1 to 0; it films the cast it was given by `setCast` too. **Shown by:** [times-square/world.js](../../examples/times-square/world.js).
 
+## A square, a court or a walk on a slope, paved from steps to steps in level terraces
+
+`steppedPaving` of `geometry/ground/stepped-paving.js`. The height of a broad paving with steps in it: it meets what lies round it, both ends of every flight and the sill of every door, and runs smoothly from one to the other, without the bumps of the land under it. Worker-safe.
+
+```js
+import { steppedPaving } from 'roamwright/geometry/ground/stepped-paving.js';
+
+// a yard that falls by one flight; `grade` goes among the `grades` of `layGround`, before the landings of its steps
+const grade = steppedPaving({
+  points: [[0, 0], [0, 30], [20, 30], [20, 0]],
+  heightAt: (x, z) => z * -0.05,
+  flights: [{ from: [10, 14], to: [10, 16], width: 6, y0: -0.4, y1: -1.2 }],
+});
+```
+
+**Gives back:** A grade for `layGround` and `workedHeights`. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js).
+
 ## A squat tower of rough slabs, a broch, a hunched or bowed wall, fossils in a stone face
 
 `rakedWalls` of `geometry/towns/raked-parts.js`. Squat, misshapen towers of rough slabs: four faces that rake in from a broad foot, each bowed its own way, hunched over to one side, course on course of slabs no two of which lie true; and the shells and backbones of old seas that stand out of the stone. A broch, a hermit's tower, a worn stepped tomb. Worker-safe.
@@ -9356,6 +9373,23 @@ import { lightCase } from 'roamwright/geometry/props/electric-parts.js';
 lightCase(new GeometryBuilder(), { wide: 0.6, deep: 0.6, front: 'slats' }); // an office's
 lightCase(new GeometryBuilder(), { wide: 0.18, deep: 1.5, front: 'tubes', tubes: 1, drop: 0.6 }); // a workshop's, on two wires
 ```
+
+## The land made to come up to every door of a house, and paths that begin at its steps
+
+`doorsOut` of `geometry/premises/doors-out.js`. The doors of a building that lead out onto the land, where they stand in the world, and the ground before them. Worker-safe.
+
+```js
+import { doorsOut, placeBefore } from 'roamwright/geometry/premises/doors-out.js';
+
+// a level place before each door of a plan, among the `grades` of `layGround`
+const plan = {
+  ...{ name: 'store', at: [40, 10], y: 2, outline: [[0, 0], [0, 8], [12, 8], [12, 0]] },
+  storeys: [{ height: 3.4, rooms: { name: 'store', doors: [{ at: [6, 8], wide: 1.8 }] } }],
+};
+const grades = doorsOut(plan).map(door => placeBefore(door));
+```
+
+**Gives back:** Those that open: their middles, halfway through the wall, and sills in the world, the way out of them, and how broad a way to them is. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js).
 
 ## The largest box in a room of any outline, and its bays
 

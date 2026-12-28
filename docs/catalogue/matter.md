@@ -552,8 +552,6 @@ const parts = convexParts([[0, 0], [8, 0], [8, 6], [4, 3], [0, 6]]); // a hollow
 const { inside, outside } = cutBy([[0, 0], [2, 0], [2, 2], [0, 2]], parts[0]);
 ```
 
-**Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js).
-
 ## Arrays that never stand twice in memory
 
 `roomier` of `math/numbers/array-room.js`. Typed arrays that grow and end without waiting for the collector. An array that outgrew its room, or whose work is over, stays in memory until the browser next collects, and a browser counts such arrays late: a builder that doubles its room holds two and three times what it needs, and a phone ends a page for it. These hand the memory back at once.

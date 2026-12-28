@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { fillGap, footOfDoor, groundThrough, inOneFall, leadToWays, landingsOf } from '../geometry/ground/fitted-ways.js';
+import { steppedPaving } from '../geometry/ground/stepped-paving.js';
+import { doorsOut, placeBefore } from '../geometry/premises/doors-out.js';
 import { workedHeights } from '../geometry/ground/ground-heights.js';
 import { insidePolygon } from '../math/plane/polygon.js';
 
@@ -122,4 +124,44 @@ test('a ground through known heights meets them, and runs from one to the other 
   assert.ok(Math.abs(along[0] - 2) < 0.01 && Math.abs(along[20]) < 0.01);
   assert.ok(Math.abs(along[10] - 1) < 1e-9);
   assert.ok(along.every((y, i) => !i || y <= along[i - 1] + 1e-9));
+});
+
+test('a stepped paving meets its rim, both ends of its flight and its door, not the bumps between', () => {
+  const heightAt = (x, z) => z * -0.05 + (z > 4 && z < 10 && x > 5 && x < 15 ? 1 : 0), // a mound in it
+    flight = { from: [10, 14], to: [10, 16], width: 6, y0: -0.4, y1: -1.2 },
+    far = { from: [90, 0], to: [90, 2], width: 3, y0: 50, y1: 51 },
+    { y, points, blend } = steppedPaving({
+      points: box(0, 0, 20, 30),
+      heightAt,
+      flights: [flight, far],
+      doors: [{ x: 1, z: 22, y: -1.5 }],
+      soft: 0.5,
+    }),
+    near = (got, want, where) => assert.ok(Math.abs(got - want) < 0.03, `${where}: ${got}, not ${want}`);
+  assert.equal(points.length, 4);
+  assert.equal(blend, 3);
+  for (const x of [7.6, 10, 12.4]) {
+    near(y(x, 14), -0.4, `head at ${x}`);
+    near(y(x, 16), -1.2, `foot at ${x}`);
+  }
+  near(y(1, 22), -1.5, 'door');
+  near(y(0, 0), 0, 'corner');
+  assert.ok(y(10, 7) < 0, `the mound shows: ${y(10, 7)}`);
+});
+
+test('the doors out of a turned house stand in the world, a level place before each', () => {
+  const plan = {
+      ...{ name: 'store', at: [40, 10], y: 2, turn: Math.PI / 2, outline: box(0, 0, 12, 8) },
+      storeys: [{ height: 3.4, rooms: { name: 'store', doors: [{ at: [6, 8], wide: 1.8 }, { at: [6, 0], wide: 1, barred: true }] } }], // prettier-ignore
+    },
+    doors = doorsOut(plan),
+    [door] = doors;
+  assert.equal(doors.length, 1); // the barred one is none
+  assert.deepEqual(
+    [door.z, door.y, door.nx, door.nz].map(value => Math.round(value * 1e3) / 1e3 + 0),
+    [48, 4, 2, 1, 0],
+  );
+  const { points, y } = placeBefore(door, { half: 1, deep: 3 });
+  assert.equal(y, 2);
+  assert.ok(insidePolygon(points, 50, 4) && !insidePolygon(points, 47, 4) && !insidePolygon(points, 50, 5.5));
 });

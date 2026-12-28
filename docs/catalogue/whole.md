@@ -1051,6 +1051,19 @@ nearBody({ garb: 'tunic', c1: 0x4a5a66 }, 5).attributes.position.count > ferryma
 
 **Gives back:** `buildFigure` makes a figure: `near` false leaves the near body for later, and `bodies` are those a worker has made already, the far one first; what is not among them is built here. `nearBody` gives the near body's geometry for a figure that was made without it, from what a worker `built` or built here. **Shown by:** [scenes.js](../../examples/scenes.js).
 
+## Flowers planted in beds, tubs or round trees, drawn in one call
+
+`createFlowerBeds` of `rendering/plants/flower-beds.js`. Draws beds of bedding flowers (`flowerBed`), all of them as one mesh.
+
+```js
+import { createFlowerBeds } from 'roamwright/rendering/plants/flower-beds.js';
+
+const beds = createFlowerBeds([{ points: [[0, 0], [0, 2], [3, 2], [3, 0]], groundAt: () => 0, blossoms: [0xe0b52f] }]);
+scene.add(beds.mesh);
+```
+
+**Gives back:** `count` plants. **Ends:** `dispose()`. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js).
+
 ## How high a creature of my own stands in a film, how far it is seen and how fast it goes
 
 `statureOf` of `motion/bodies/cast-kinds.js`. What a cast has to know of a kind of creature to place it, move it and draw it: how high it stands, from how far it is seen, what shade it throws, how fast it goes. All of it is words of the kind's one row, beside those its body is made from, so a creature told once stands in a film, is seen, shaded and paced there with nothing said again. Its body and its motions are fetched when one of it is first wanted (rendering/animals/cast-creatures.js).

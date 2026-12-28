@@ -3,13 +3,12 @@
  * `buildings/`); all that is built of it is the engine's.
  * @module
  */
-import * as THREE from 'three';
 import { BARE_PAGE, createWorld } from 'roamwright';
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { addHouses } from 'roamwright/motion/solids/house-solids.js';
-import { flowerBed } from 'roamwright/geometry/plants/flower-bed.js';
+import { createFlowerBeds } from 'roamwright/rendering/plants/flower-beds.js';
 import { createStrewnPaving } from 'roamwright/rendering/land/strewn-paving.js';
 import { createWorldMap } from 'roamwright/rendering/maps/world-map.js';
 import { standClosedHouses } from 'roamwright/rendering/premises/closed-houses.js';
@@ -52,16 +51,6 @@ const isTrodden = land => {
   return (x, z) =>
     ['setts', 'granite', 'concrete', 'flags'].includes(land.surfaceAt(x, z)) && !waters.some(points => insidePolygon(points, x, z));
 };
-function standFlowers(parent, groundAt) {
-  const material = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.8 });
-  for (const bed of flowersAt(groundAt)) {
-    const { position, normal, color, index } = flowerBed(bed),
-      geometry = new THREE.BufferGeometry();
-    for (const [name, numbers] of Object.entries({ position, normal, color }))
-      geometry.setAttribute(name, new THREE.BufferAttribute(numbers, 3));
-    parent.add(new THREE.Mesh(geometry.setIndex(new THREE.BufferAttribute(index, 1)), material));
-  }
-}
 let frame = () => {};
 
 function build(world) {
@@ -73,7 +62,7 @@ function build(world) {
     trees = plantCampus(world, (x, z) => !isHard.has(land.surfaceAt(x, z)) && !outlines.some(points => insidePolygon(points, x, z)));
   standClosedHouses({ plans: closed.map(house => closedBody(house, land.groundAt)), kit, parent: group, spaces });
   group.add(cityMesh(faces, kit.outside));
-  standFlowers(group, land.groundAt);
+  group.add(createFlowerBeds(flowersAt(land.groundAt)).mesh);
   group.add(createStrewnPaving({ ...strewnThere(), groundAt: land.groundAt, isOpen: isTrodden(land) }).group);
   // the pool's leaves lie on its water
   const pool = ground.basins[0],

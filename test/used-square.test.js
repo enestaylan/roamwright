@@ -6,6 +6,7 @@ import { ironCover, slotDrain } from '../geometry/ground/drains.js';
 import { layGround } from '../geometry/ground/laid-ground.js';
 import { strewPaving } from '../geometry/ground/strewn-paving.js';
 import { flowerBed } from '../geometry/plants/flower-bed.js';
+import { createFlowerBeds } from '../rendering/plants/flower-beds.js';
 import { SQUARE_FITTINGS } from '../geometry/towns/square-fittings.js';
 import { FITTING_KINDS, buildFitting } from '../geometry/towns/street-fittings.js';
 import { createStrewnPaving } from '../rendering/land/strewn-paving.js';
@@ -80,4 +81,15 @@ test('flowers fill their outline and leave the trunk its room', () => {
     assert.ok(Math.hypot(position[i] - 2, position[i + 2] - 3) < 1.3);
     assert.ok(position[i + 1] >= 1 && position[i + 1] < 1.4);
   }
+});
+
+test('beds of flowers are one mesh, with the plants of all of them', () => {
+  const beds = [0, 5].map(x => ({ points: roundOutline(x, 0, 1), groundAt: () => 0, seed: x + 1 })),
+    { mesh, count } = createFlowerBeds(beds);
+  assert.equal(
+    count,
+    beds.reduce((sum, bed) => sum + flowerBed(bed).count, 0),
+  );
+  mesh.geometry.computeBoundingBox();
+  assert.ok(mesh.geometry.boundingBox.min.x < 0 && mesh.geometry.boundingBox.max.x > 5);
 });
