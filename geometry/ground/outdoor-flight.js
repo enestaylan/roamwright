@@ -130,23 +130,28 @@ export function layFlight(flight) {
         faces.shade = 1;
         faces.slab([-half, half], [y - SLAB, y], [-begins[i + 1], -begins[i] + NOSE], SIDE.top + SIDE.front + SIDE.left + SIDE.right);
       }
-      // its sides, where no wall hides them
-      const beam = (u0, u1, lift, capped) => {
+      // its sides, where no wall hides them: up to every tread
+      for (const side of [-1, 1].filter(each => !sides.includes(each)))
+        for (let i = 0; i < steps; i++) {
+          const y = foot + riser * (i + 1) - SLAB,
+            [a, b] = side < 0 ? [-begins[i + 1], -begins[i]] : [-begins[i], -begins[i + 1]],
+            u = half * side;
+          faces.face([[u, foot - FOOT, a], [u, foot - FOOT, b], [u, y, a], [u, y, b]]); // prettier-ignore
+        }
+      const beam = (u0, u1, lift) => {
         for (let i = 0; i + 1 < line.length; i++) {
           const [[a0, h0], [a1, h1]] = [line[i], line[i + 1]],
             low = foot - FOOT;
           faces.face([[u0, low, -a1], [u0, low, -a0], [u0, h1 + lift, -a1], [u0, h0 + lift, -a0]]); // prettier-ignore
           faces.face([[u1, low, -a0], [u1, low, -a1], [u1, h0 + lift, -a0], [u1, h1 + lift, -a1]]); // prettier-ignore
-          if (capped) faces.face([[u0, h0 + lift, -a0], [u1, h0 + lift, -a0], [u0, h1 + lift, -a1], [u1, h1 + lift, -a1]]); // prettier-ignore
+          faces.face([[u0, h0 + lift, -a0], [u1, h0 + lift, -a0], [u0, h1 + lift, -a1], [u1, h1 + lift, -a1]]); // prettier-ignore
         }
-        if (!capped) return;
         faces.panel(u0, foot - FOOT, u1, foot + riser + lift, 0);
         faces.face([[u1, foot - FOOT, -run], [u0, foot - FOOT, -run], [u1, top + lift, -run], [u0, top + lift, -run]]); // prettier-ignore
       };
-      if (sides.length < 2) beam(-half, half, -riser - 0.005, false);
       if (cheeks) {
         faces.use(SURFACE[cheeks.surface ?? surface], paint(faces, cheeks.colour ?? colour), wear);
-        for (const side of sides) beam(side < 0 ? -half - cheeks.width : half, side < 0 ? -half : half + cheeks.width, cheeks.rise, true);
+        for (const side of sides) beam(side < 0 ? -half - cheeks.width : half, side < 0 ? -half : half + cheeks.width, cheeks.rise);
       }
       if (!rail) return;
       const { high = 0.95, every = 1.5, thick = 0.045, bars = 0, surface: metal = 'metal', colour: shade = STEEL } = rail;

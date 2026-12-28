@@ -153,7 +153,7 @@ export const FORMS = {
         },
         {
           line: [
-            [-3, 8],
+            [-4.2, 11],
             [-6, 20],
             [6, 34],
             [20, 40],
@@ -166,7 +166,7 @@ export const FORMS = {
         },
         swim.area,
       ],
-      flights: [{ from: [-4.2, 11], to: [-3.6, 8], width: 2.4, steps: 5, y1: 0.6, surface: 'wood', colour: 0x9b7650 }],
+      flights: [{ from: [-4.2, 11], to: [-4.2, 8], width: 2.4, steps: 5, y1: 0.6, surface: 'wood', colour: 0x9b7650 }],
       holes: [{ points: box(-10, -20, 10, -8), y: -2 }],
       eye: [-12, 5.5, 17],
       aim: [1, 0.4, 0], // prettier-ignore

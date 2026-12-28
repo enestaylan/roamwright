@@ -96,7 +96,8 @@ export function layGround({
   tile = 48,
 }) {
   const pieces = new Map(), // what lies where, by squares
-    rims = new Map(), // and what stands on it
+    rims = new Map(), // what stands on it
+    beds = new Map(), // and where a rim lies flush in it, and no ground under that
     lines = new Map(); // of each area: the lines of its edge
   let filed = 0;
   function file(into, part, row) {
@@ -189,7 +190,11 @@ export function layGround({
     return list;
   }
   for (const area of areas) {
-    if (!area.edge || !(area.edge.y !== undefined || area.edge.rise > STANDS)) continue;
+    if (!area.edge) continue;
+    if (!(area.edge.y !== undefined || area.edge.rise > STANDS)) {
+      for (const beam of beamsOf(area)) file(beds, beamOutline(beam), {});
+      continue;
+    }
     for (const beam of beamsOf(area)) {
       const { frame, length } = wallFrame(beam.from, beam.to, 0),
         [y0, y1] = beam.top;
@@ -243,15 +248,20 @@ export function layGround({
       );
     }
   }
-  function laySquare(faces, x, z) {
+  // what of a file lies in the square that begins here
+  function overSquare(from, x, z) {
     const over = new Set(),
       [i1, j1] = [Math.floor((x + cell - 1e-6) / FILED), Math.floor((z + cell - 1e-6) / FILED)];
     for (let i = Math.floor(x / FILED); i <= i1; i++)
       for (let j = Math.floor(z / FILED); j <= j1; j++)
-        for (const piece of pieces.get(keyOf(i, j)) ?? [])
+        for (const piece of from.get(keyOf(i, j)) ?? [])
           if (piece.box.x1 > x && piece.box.x0 < x + cell && piece.box.z1 > z && piece.box.z0 < z + cell) over.add(piece);
+    return over;
+  }
+  function laySquare(faces, x, z) {
     let left = [[[x, z], [x, z + cell], [x + cell, z + cell], [x + cell, z]]]; // prettier-ignore
-    for (const { part, area } of [...over].sort((a, b) => b.order - a.order)) {
+    for (const { part } of overSquare(beds, x, z)) left = left.flatMap(each => cutBy(each, part).outside);
+    for (const { part, area } of [...overSquare(pieces, x, z)].sort((a, b) => b.order - a.order)) {
       left = left.flatMap(each => {
         const { inside, outside } = cutBy(each, part);
         if (inside && !area.isHole && !area.stepAt) layPiece(faces, inside, area);
