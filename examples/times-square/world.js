@@ -5,7 +5,6 @@
  */
 import { createWorld } from 'roamwright';
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
-import { createNoise } from 'roamwright/math/numbers/noise.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { orderCityHouses } from 'roamwright/geometry/towns/city-house-jobs.js';
 import { addHouses } from 'roamwright/motion/solids/house-solids.js';
@@ -22,9 +21,10 @@ import { createLitScreens } from 'roamwright/rendering/light/lit-screens.js';
 import { BARE_PAGE } from 'roamwright/rendering/world/world-parts.js';
 import { signalPosts } from 'roamwright/geometry/towns/street-fittings.js';
 import { placeThings } from 'roamwright/geometry/towns/quarter-things.js';
+import { awakeAt } from 'roamwright/rendering/towns/city-glass.js';
+import { createCityAir } from 'roamwright/rendering/towns/city-air.js';
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
 import { isOnFoot, plan } from './streets.js';
-import { createTownAir } from './air.js';
 import { things } from './crowd.js';
 import { fittings, ground, redSteps } from './ground.js';
 import { CREDITS, STREETS } from './map.js';
@@ -38,6 +38,13 @@ const uniforms = cityUniforms(),
   solid = createCityMaterial(uniforms),
   MAP_COLOURS = { low: [196, 194, 188], house: [142, 136, 130], street: '#fbfaf5', road: '#fbfaf5' };
 
+const LATE = 0.42; // of its rooms at least are lit all night: nobody sleeps here
+function awake(hour, out) {
+  awakeAt(hour, out);
+  if (hour > 17 || hour < 6) out.forEach((share, i) => (out[i] = Math.max(share, LATE)));
+  return out;
+}
+
 let frame = () => {};
 function build(world) {
   const { worldGroup: group, renderer, scene, camera, workers, seed } = world,
@@ -49,7 +56,7 @@ function build(world) {
       ...{ group, quarter, uniforms, glassUniforms, beyond, makeHouse: orderCityHouses(workers) },
       Batch: createPieceBatch({ renderer, camera }),
     }),
-    tellAir = createTownAir({ uniforms, glassUniforms, noise: createNoise(seed) }),
+    air = createCityAir({ sky: world.sky, uniforms: glassUniforms, awake }),
     [walls, panes] = [new CityFaces(), new CityFaces()];
   lightStreets(uniforms, { items: fittings, houses });
   camera.layers.enable(RENDER_LAYERS.unmirrored);
@@ -61,7 +68,7 @@ function build(world) {
     live = null;
   bringLife({ world, uniforms, glassUniforms, houses, posts }).then(update => (live = update));
   frame = dt => {
-    tellAir(world.sky);
+    air.update();
     const { day } = world.sky.env;
     signs.update(performance.now() / 1000, day);
     // by night the worn plates and the asphalt mirror the screens
