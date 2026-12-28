@@ -9950,7 +9950,7 @@ const glassUniforms = cityGlassUniforms(cityUniforms(), texture), // the sky the
 glassUniforms.uAwake.value = awakeAt(21.5); // how many rooms are alight at half past nine
 ```
 
-**Gives back:** The share of rooms alight at home, then in offices, 0 to 1: homes fill towards evening and go to bed round midnight, offices empty as they do, but for who works late and who cleans. **Shown by:** [istanbul-today/air.js](../../examples/istanbul-today/air.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
+**Gives back:** The share of rooms alight at home, then in offices, 0 to 1: homes fill towards evening and go to bed round midnight, offices empty as they do, but for who works late and who cleans; before the sun is up the first are at breakfast, and the offices fill after them. **Shown by:** [istanbul-today/air.js](../../examples/istanbul-today/air.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
 
 ## Winged monkeys, or an ape with a bat's wings
 

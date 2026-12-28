@@ -84,3 +84,12 @@ export function readDevice(scope = globalThis, phoneShortSide = 600) {
     phoneShortSide,
   });
 }
+
+/**
+ * Whether a page is worked by fingers alone, with no mouse, trackpad or keys beside them: what it tells its visitor is then what a
+ * finger does. A laptop with a touch screen has more than that.
+ *
+ * @param {object} [scope=globalThis] The page's global object: its `matchMedia` is asked.
+ * @returns {boolean}
+ */
+export const hasOnlyFingers = (scope = globalThis) => !!scope.matchMedia?.('(hover: none) and (pointer: coarse)').matches;

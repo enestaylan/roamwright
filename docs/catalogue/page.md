@@ -149,13 +149,14 @@ const markup = hudHtml({ buttons: [{ id: 'b-map', name: 'Map', key: 'M', icon: P
 
 ## A corner that tells the keys, or a panel that explains the controls
 
-`createKeyGuide` of `runtime/pages/key-guide.js`. The keys and the mouse, told in a corner of the page for those who have them: two columns, the keys and what they do. It brings its own style, themed through `--kg-*` custom properties, takes no clicks, and is not shown where there is only a finger.
+`createKeyGuide` of `runtime/pages/key-guide.js`. The keys and the mouse, told in a corner of the page for those who have them: two columns, the keys and what they do. Where there is only a finger it tells what a finger does (`touches`), or is not shown. It brings its own style, themed through `--kg-*` custom properties, and takes no clicks.
 
 ```js
-import { createControlsPanel, createKeyGuide } from 'roamwright/runtime/pages/key-guide.js';
+import { WALK_AND_FLY_TOUCHES, createControlsPanel, createKeyGuide } from 'roamwright/runtime/pages/key-guide.js';
 
 createKeyGuide(); // the keys of `createWalkAndFly`, at the bottom left
 createKeyGuide({ keys: [['Space', 'pause'], ['← · →', 'ten seconds back · on']], corner: false });
+createKeyGuide({ touches: WALK_AND_FLY_TOUCHES }); // the same corner on a phone tells of the thumb and of dragging
 const controls = createControlsPanel({ key: 'KeyK' }); // the same in a panel, and what a finger does where there is only a finger
 controls.open();
 ```
