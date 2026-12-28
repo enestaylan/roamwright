@@ -43,17 +43,17 @@ export const CROWD_FAR_FRAMES = 40;
 /** Ground speeds (m/s) baked into the distant/remote gait clips (idle, stroll, walk, brisk walk, run). */
 export const CROWD_FAR_SPEEDS = [0, 0.75, 1.25, 1.85, 2.8];
 
-/** Clip index immediately following the gait clips, holding still poses in `CROWD_FAR_STILLS` order. */
+/** Clip index immediately following the gait clips, from where on `CROWD_FAR_STILLS` lie one after another. */
 export const CROWD_FAR_SIT = CROWD_FAR_SPEEDS.length;
 
-/** Still focuses packed into the final baked faraway clip. */
-export const CROWD_FAR_STILLS = ['sit', 'kneel', 'ground', 'ride', 'cycle'];
+/** What is done on the spot that is baked after them. */
+export const CROWD_FAR_STILLS = ['sit', 'kneel', 'ground', 'ride', 'cycle', 'cross', 'lie', 'prone', 'lean'];
 
 /** The speed (m/s) a rider's far still is baked at: with the feet on the pedals. */
 export const CROWD_FAR_CYCLE = 3;
 
-/** Frames allotted to each still focus in the final baked faraway clip. */
-export const CROWD_FAR_STILL = Math.floor(CROWD_FAR_FRAMES / CROWD_FAR_STILLS.length);
+/** Frames of each of those. */
+export const CROWD_FAR_STILL = 8;
 
 /**
  * Extracts the 17-bone crowd rig from an assembled figure skeleton, reparenting upper-body bones

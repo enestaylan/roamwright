@@ -62,7 +62,13 @@ const BOUNDS = [
   STEP = 1e-4,
   WEIGHTS = { place: 12, along: 1, palm: 0.6 };
 
-function turn([x, y, z]) {
+/**
+ * A bone's own axes as its turns about x, y and z set them, in the order XYZ.
+ *
+ * @param {number[]} turns Radians.
+ * @returns {number[][]} Its x, y and z, each a unit vector in the frame it hangs in.
+ */
+export function turn([x, y, z]) {
   const [cx, sx, cy, sy, cz, sz] = [Math.cos(x), Math.sin(x), Math.cos(y), Math.sin(y), Math.cos(z), Math.sin(z)];
   return [
     [cy * cz, cx * sz + sx * sy * cz, sx * sz - cx * sy * cz],

@@ -163,6 +163,8 @@ export function idleSway(t, ph, idle) {
   return idle > 0 ? IDLE.hipShift * weightAt(t, ph) * idle : 0;
 }
 
+const LAUGH = { every: 19, share: 0.45, long: 2.6, after: 0.22, back: -0.06, head: -0.16, shakes: 0.018, pace: 26 }; // seconds, radians
+
 const _beat = { slot: 0, since: 0, share: 0, spoken: false };
 /**
  * The beat of talk somebody is in at clock t: its number, the seconds since it began and the share of it that is gone, and whether
@@ -203,6 +205,74 @@ export function speechAt(g, t) {
   return _speech;
 }
 
+const _said = { turn: 0, nod: 0, speaking: 0, hand: -1 };
+function silentAt(t, phase) {
+  _said.turn = glanceAt(t, phase);
+  _said.nod = _said.speaking = 0;
+  _said.hand = -1;
+  return _said;
+}
+
+/**
+ * How far the people of a talk are into a laugh at clock t: now and then something is funny, and each is taken by it a little after the last.
+ * @param {{ id: number, seat: number }} talk
+ * @param {number} t Clock seconds.
+ * @returns {number} 0 to 1.
+ */
+export function laughAt({ id, seat }, t) {
+  const { every, share, long, after } = LAUGH,
+    u = t / every + fraction(id * 0.271),
+    slot = Math.floor(u),
+    since = (u - slot) * every - after * seat;
+  return drawOf(slot, id + 5.3) < share ? sstep(0, 0.35, since) * sstep(long, long * 0.55, since) : 0;
+}
+
+// Talking and listening: which way they look, how they nod, what their hand says and when they laugh. The hand and the back are set here, the head by
+// whoever asks. One record for all, written over by the next call.
+function talkOver(body, person, t, share, handsFree) {
+  const { talk, ph: phase } = person,
+    { chest, head } = body,
+    said = silentAt(t, phase),
+    { speaking, stroke, hand } = speechAt(person, t),
+    { slot, since, share: gone, spoken } = _beat,
+    struck = IDLE.ready + IDLE.stroke,
+    laughs = talk ? laughAt(talk, t) * share : 0;
+  said.speaking = speaking * share;
+  said.hand = hand;
+  // a listener nods now and then; a speaker nods on the stress
+  if (spoken) said.nod = sstep(IDLE.ready, struck, since) * sstep(struck + 0.4, struck, since);
+  else if (drawOf(slot, phase * 4.1) < 0.4) said.nod = Math.max(0, Math.sin(gone * Math.PI * 2));
+  // a talker looks mostly at those they talk with
+  said.turn = talk ? 0.2 * said.turn + talkGlance(talk, t, phase) : 0.35 * said.turn;
+  chest.rotation.x += IDLE.lean * share * (0.5 + said.speaking);
+  if (laughs > 0) {
+    chest.rotation.x += laughs * (LAUGH.back + LAUGH.shakes * Math.sin(t * LAUGH.pace + phase));
+    head.rotation.x += laughs * LAUGH.head;
+  }
+  if (said.speaking > 0 && handsFree) {
+    const [ready, down] = GESTURES[Math.floor(drawOf(slot, phase * 5.7) * GESTURES.length)];
+    for (let j = 0; j < TURNS; j++) _q[j] = lerp(ready[j] ?? 0, down[j] ?? 0, stroke);
+    setArm(hand ? body.right : body.left, _q, said.speaking);
+  }
+  return said;
+}
+
+/**
+ * Talking as one sits or lies: over the pose of whoever rests, the head turned to who speaks, a hand that speaks, a nod, a laugh.
+ *
+ * @param {import('../../geometry/bodies/skeleton.js').Body} body As it rests.
+ * @param {{ ph: number, talk?: object }} person The figure.
+ * @param {number} t Clock seconds.
+ * @param {boolean} handsFree Whether a hand is free to speak with.
+ * @param {number} [share=1] How far they are into it, 0 to 1.
+ */
+export function talkResting(body, person, t, handsFree, share = 1) {
+  const { turn, nod } = talkOver(body, person, t, share, handsFree),
+    { rotation } = body.head;
+  rotation.y = lerp(rotation.y, turn, share);
+  rotation.x += IDLE.nod * nod * share;
+}
+
 /**
  * Lays the life of standing about over a stance the crowd poser has set: the free leg eased, the hips and shoulders tilted
  * against each other, the hands in their habit or speaking, the head glancing or nodding.
@@ -232,34 +302,7 @@ export function idleLife(body, person, now) {
     shin.rotation.x += IDLE.kneeEase * free;
     foot.rotation.x -= (IDLE.kneeEase - IDLE.thighEase - IDLE.heelLift) * free;
   }
-  let turn = glanceAt(t, phase),
-    nod = 0,
-    speaking = 0,
-    stroke = 0,
-    hand = -1;
-  if (talking) {
-    const speech = speechAt(person, t),
-      { slot, since, share, spoken } = _beat,
-      shared = person.talk,
-      struck = IDLE.ready + IDLE.stroke;
-    speaking = speech.speaking * idle;
-    stroke = speech.stroke;
-    hand = speech.hand;
-    // a listener nods now and then; a speaker nods on the stress
-    nod = spoken
-      ? sstep(IDLE.ready, struck, since) * sstep(struck + 0.4, struck, since)
-      : drawOf(slot, phase * 4.1) < 0.4
-        ? Math.max(0, Math.sin(share * Math.PI * 2))
-        : 0;
-    // a talker looks mostly at those they talk with
-    turn = shared ? 0.2 * turn + talkGlance(shared, t, phase) : 0.35 * turn;
-    chest.rotation.x += IDLE.lean * idle * (0.5 + speaking);
-    if (speaking > 0 && handsFree) {
-      const [ready, down] = GESTURES[Math.floor(drawOf(slot, phase * 5.7) * GESTURES.length)];
-      for (let j = 0; j < TURNS; j++) _q[j] = lerp(ready[j] ?? 0, down[j] ?? 0, stroke);
-      setArm(hand ? body.right : body.left, _q, speaking);
-    }
-  }
+  const { turn, nod, speaking, hand } = talking ? talkOver(body, person, t, idle, handsFree) : silentAt(t, phase);
   head.rotation.y = lerp(head.rotation.y, turn, idle);
   head.rotation.x += IDLE.nod * nod * idle;
   if (!handsFree) return;

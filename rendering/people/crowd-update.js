@@ -88,6 +88,7 @@ const _cc = new THREE.Color();
  * @param {Function | null} [config.onFootShade=null] Called with each near foot, to lay a contact shadow under it.
  * @param {Function | null} [config.onMemberSeen=null] Called with each person in view who can be named.
  * @param {ReturnType<typeof import('./crowd-heads.js').createCrowdHeads> | null} [config.nearHeads=null] Gives the nearest heads of their own.
+ * @param {ReturnType<typeof import('./things-at-hand.js').createThingsAtHand> | null} [config.things=null] Draws what those who are near have in their hands and laps.
  */
 export function createCrowdUpdater({
   camera,
@@ -134,6 +135,7 @@ export function createCrowdUpdater({
   onFootShade = null,
   onMemberSeen = null,
   nearHeads = null,
+  things = null,
 }) {
   const view = crowdView(),
     batchOf = createTierChoice(batches, view);
@@ -347,6 +349,7 @@ export function createCrowdUpdater({
     if (drawColour) {
       placeAt(batch.mesh.instanceMatrix.array, batch.count * 16, place);
       if (member.held) holdAt(member, place, member.lod > 0, currentFrame);
+      if (member.lod && (member.lays || member.bag)) things?.show(member, place);
       batch.rows.array[batch.count * 2] = poseRow;
       batch.rows.array[batch.count * 2 + 1] = member.row;
       if (nearHeads && !variant.ownParts && member.lod === NEAREST && inCamera && !press && !member.fall)
@@ -384,6 +387,7 @@ export function createCrowdUpdater({
     const watch = getWatchTarget();
     if (watch) alarms.watch(watch.x, watch.z);
     viewFrame();
+    things?.begin();
     minding.begin(view, eye, currentSpace, getVisitorSeen());
     let fits = FITS_A_FRAME;
     hours.begin();
@@ -487,8 +491,11 @@ export function createCrowdUpdater({
       if (!refreshMass && (batch === active.mass || batch === active.massUnshadowed)) continue;
       flushCrowdBatch(batch, depthFirst, view.reflect);
     }
-    if (nearHeads && !intermediate && batches.poseTexture) nearHeads.settle(view.t, batches.poseTexture.image.data);
-    if (!intermediate && batches.poseTexture) uploadCrowdPoses(renderer, batches.poseTexture, view.posed);
+    things?.end();
+    if (!intermediate && batches.poseTexture) {
+      nearHeads?.settle(view.t, batches.poseTexture.image.data);
+      uploadCrowdPoses(renderer, batches.poseTexture, view.posed);
+    }
     const maxRigged = getMaxRigged();
     if (!Number.isFinite(maxRigged)) riggedScale = 1;
     else if (view.posed > maxRigged) riggedScale = clamp(riggedScale * Math.sqrt(maxRigged / view.posed), 0.55, 1);
