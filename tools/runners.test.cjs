@@ -320,7 +320,7 @@ test('nothing starts without room in memory: what comes first on that Mac, what 
   assert.equal(count(), '1');
 });
 
-test('after a start of that Mac what was left there is swept, and runs begin one at a time then and under a load above its cores', t => {
+test('after a start of that Mac what was left there is swept, and runs begin one at a time then and under a load above twice its cores', t => {
   const { w, mac, sh, holder } = busyMac(t);
   const vars = 'RUNNER_FLOOR_KEEP=3072 RUNNER_FLOOR_NEEDS="look=1024" RUNNER_FLOOR_KIND=look';
   const says = () => sh('sh -c "$FLOOR_SAYS"', vars).stdout;
@@ -344,8 +344,8 @@ test('after a start of that Mac what was left there is swept, and runs begin one
   assert.match(says(), /^no room: /);
   mac(60, 60, 0, 1, 2, now - 3600);
   assert.match(says(), /^room: \d/);
-  mac(60, 60, 0, 1, 11, now - 3600);
-  assert.match(says(), /^no room: .*load 11 on 10 cores/);
+  mac(60, 60, 0, 1, 21, now - 3600);
+  assert.match(says(), /^no room: .*load 21 on 10 cores/);
   const older = new Date(Date.now() - 31_000);
   fs.utimesSync(claim, older, older);
   assert.match(says(), /^room: /);

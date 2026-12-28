@@ -50,7 +50,7 @@
 #                 stand in turn-short/, a gate's first, and no try is counted against anybody meanwhile; those at work are in
 #                 turn-floor/<pid> ("<pid> <host> <normal|priority> <MB> <kind> <lane>"). RUNNER_FLOOR_WAIT ends the wait
 #                 after that many seconds with exit code 75, for a caller that may go elsewhere. Without RUNNER_FLOOR_KEEP nothing is asked.
-#                 In the first ten minutes after that Mac started, and whenever its load is above its cores, runs begin one at a
+#                 In the first ten minutes after that Mac started, and whenever its load is above twice its cores, runs begin one at a
 #                 time: none in the first 30 s of another.
 #                 The first at work starts a watch, which ends with the last: every RUNNER_FLOOR_WATCH seconds (2) it reads the memory.
 #                 With less than RUNNER_FLOOR_KEEP MB free, or a GB more swapped out than three looks before, for three looks, or
@@ -104,7 +104,7 @@ FLOOR_ENDED=:
 if [ -n "${RUNNER_FLOOR_KEEP:-}" ]; then
   _turns_need=$(printf '%s' "${RUNNER_FLOOR_NEEDS:-}" | tr ' ' '\n' | awk -F= -v kind="${RUNNER_FLOOR_KIND:-}" '$1 == kind { is = $2 } $2 > most { most = $2 } END { print (is ? is : most) + 0 }')
   _turns_floor_free="{ _ff=\$((\$(sysctl -n hw.memsize) / 1048576 * \$(sysctl -n kern.memorystatus_level) / 100)); _fp=\$(sysctl -n kern.memorystatus_vm_pressure_level); }"
-  _turns_floor_sees="{ $_turns_floor_free; _fm=\$({ ${RUNNER_FLOOR_MOST:-echo 0}; } 2>/dev/null); _fk=\$(ps -Ao rss=,comm= | awk -v most=\"\$_fm\" -v name='${RUNNER_FLOOR_RESPECT:-}' -v swapped=\"\$(sysctl -n vm.swapusage)\" 'name != \"\" && \$0 ~ name { has += \$1 } END { split(swapped, words, \" +\"); left = int(most - has / 1024); out = int(words[6]); print (left > out ? left : out) }'); _fn=\$(find ~/$_turns_work/turn-floor -type f ! -name \$\$ -mtime -30s -exec cat {} + 2>/dev/null | awk '\$1 + 0 { all += \$4 } END { print all + 0 }'); _fu=\$(((\$(date +%s) - \$(sysctl -n kern.boottime | sed 's/^[^=]*= *\([0-9]*\).*/\1/')) / 60)); _fl=\$(sysctl -n vm.loadavg | awk -v cores=\"\$(sysctl -n hw.ncpu)\" -v up=\$_fu '\$2 > cores { printf \"load %d on %d cores\", \$2, cores; exit } up < 10 { print \"it has just started\" }'); }"
+  _turns_floor_sees="{ $_turns_floor_free; _fm=\$({ ${RUNNER_FLOOR_MOST:-echo 0}; } 2>/dev/null); _fk=\$(ps -Ao rss=,comm= | awk -v most=\"\$_fm\" -v name='${RUNNER_FLOOR_RESPECT:-}' -v swapped=\"\$(sysctl -n vm.swapusage)\" 'name != \"\" && \$0 ~ name { has += \$1 } END { split(swapped, words, \" +\"); left = int(most - has / 1024); out = int(words[6]); print (left > out ? left : out) }'); _fn=\$(find ~/$_turns_work/turn-floor -type f ! -name \$\$ -mtime -30s -exec cat {} + 2>/dev/null | awk '\$1 + 0 { all += \$4 } END { print all + 0 }'); _fu=\$(((\$(date +%s) - \$(sysctl -n kern.boottime | sed 's/^[^=]*= *\([0-9]*\).*/\1/')) / 60)); _fl=\$(sysctl -n vm.loadavg | awk -v cores=\"\$(sysctl -n hw.ncpu)\" -v up=\$_fu '\$2 > cores * 2 { printf \"load %d on %d cores\", \$2, cores; exit } up < 10 { print \"it has just started\" }'); }"
   _turns_rank=normal _turns_order=1
   [ -z "$_turns_prio" ] || _turns_rank=priority _turns_order=0
   _turns_floor_mine=": \"\${_fb:=${_turns_since:-\$(date +%s)}}\"; _fi=$_turns_order-\$(printf '%010d' \"\$_fb\")-\$\$"
