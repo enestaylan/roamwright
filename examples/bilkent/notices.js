@@ -22,3 +22,18 @@ export const COMMON = [
   'Used books\nfirst year\nhalf price',
   'Film night\nwith tea\nMonday 19.30',
 ];
+/** Of a house where law is read. */
+export const LAW = [
+  'Kurgusal duruşma\ntakım seçmeleri\nSalı 17.30\n1. kat',
+  'Reading group\ncontracts of sale\nThursday 16.40\nlaw library',
+  'Ara sınav\nborçlar hukuku\nCumartesi 10.00\nZ01 - Z03',
+  'Found\na thick green code\nfull of yellow slips\nask at the porter',
+  'Debate\nshould a robot sign?\nMonday 17.30',
+];
+/** Beside rooms full of computers. */
+export const COMPUTING = [
+  'Free lab\nopen day and night\nno food, please',
+  'Yazıcı\nkâğıt bitince\ngörevliye haber verin',
+  'Course\nfirst steps in code\nsix evenings',
+  'Lost\na small white mouse\nwith a wire',
+];
