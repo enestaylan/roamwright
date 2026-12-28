@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { HAND_L, HAND_R } from '../geometry/bodies/figure-bones.js';
 import { createFigureBuilder } from '../geometry/people/figure-body.js';
+import { IRONED } from '../geometry/people/sewn-lines.js';
 import { headWarp, NEUTRAL } from '../geometry/people/head-traits.js';
 import { personLook } from '../rendering/people/person.js';
 import { putParts } from '../geometry/people/person-parts.js';
@@ -54,4 +55,27 @@ test('somebody who stands does with their hands what is their own habit', () => 
     };
   assert.notEqual(poseOf([[ease, ease]]), poseOf(undefined));
   assert.equal(poseOf(undefined), poseOf(undefined));
+});
+
+test('an ironed shirt says so to its material, and is cut as any other', () => {
+  const ironed = bodyOf({ wears: [{ ...SHIRT, ironed: true }] }),
+    marksOf = ({ aCut }) => new Set(Array.from({ length: aCut.length / 4 }, (_, i) => aCut[i * 4 + 2]));
+  assert.ok([...marksOf(ironed)].some(wide => wide >= IRONED) && [...marksOf(plain)].every(wide => wide < IRONED));
+  assert.equal(pointsOf(ironed), pointsOf(plain));
+});
+
+test('square shoulders stand higher at their ends, and the hands hang where they hung', () => {
+  const square = bodyOf({ proportions: { square: 0.03 } }),
+    common = bodyOf({ proportions: { square: 0 } }),
+    heightAt = ({ position }, from, to) => {
+      let most = 0;
+      for (let i = 0; i < position.length; i += 3)
+        if (Math.abs(position[i]) > from && Math.abs(position[i]) < to) most = Math.max(most, position[i + 1]);
+      return most;
+    };
+  const risen = heightAt(square, 0.16, 0.18) - heightAt(common, 0.16, 0.18);
+  assert.ok(risen > 0.02 && risen < 0.035, `${risen} m`);
+  const lowest = ({ position, skinIndex }) =>
+    Math.min(...Array.from({ length: position.length / 3 }, (_, i) => (skinIndex[i * 4] === HAND_L ? position[i * 3 + 1] : 9)));
+  assert.ok(Math.abs(lowest(square) - lowest(common)) < 1e-6);
 });

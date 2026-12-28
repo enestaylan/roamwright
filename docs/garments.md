@@ -69,7 +69,7 @@ const shirt = { cut: 'buttoned shirt', colour: 0xe9ebee, hem: 0.8, curved: 0.05,
 const guest = createPerson({ wears: [{ cut: 'jeans', colour: 0x2f3d55 }, shirt] }, { kinds: todaysGarments(), material: sewnClothes() });
 ```
 
-`curved` gives it round tails, `lined` draws its inner side so far above the hem, `cuffs` buttons its cuffs, `pocket` sews one on its breast, `open` says how far it is undone, and `collar` how its collar lies (`addFoldedCollar`). Trousers with `taut` near 1 hang straight to the hem.
+`curved` gives it round tails, `lined` draws its inner side so far above the hem, `ironed` leaves it only the long soft folds a body makes, `cuffs` buttons its cuffs, `pocket` sews one on its breast, `open` says how far it is undone, and `collar` how its collar lies (`addFoldedCollar`). Trousers with `taut` near 1 hang straight to the hem.
 
 A watch, a bracelet and rings are `armBands` and `fingerRings` in the look (`geometry/people/worn-bands.js`).
 

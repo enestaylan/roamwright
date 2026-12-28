@@ -17,6 +17,12 @@ const IN = 0.004, // how far within its cloth a garment's inner side lies (metre
  * @param {object} into The builder the piece is written into.
  * @param {{ at: Float64Array, normal: Float64Array }} made The piece as it hangs on its wearer (garment-fit.js).
  * @param {object} finish What goes for everyone who wears it (garment-finish.js, `finished`): of all of it that shall have an inner side.
+ * @param {ArrayLike<number>} finish.kept Which of the garment's points are drawn.
+ * @param {ArrayLike<number>} finish.corners The triangles.
+ * @param {ArrayLike<number>} [finish.moved] How far each point is from the garment's own.
+ * @param {ArrayLike<number>} finish.follows The bones of each point.
+ * @param {ArrayLike<number>} finish.light How light each point is.
+ * @param {ArrayLike<number>} finish.dust How dusty.
  * @param {object} build The wearer's build (body-build.js).
  * @param {object} o
  * @param {number[]} o.colour The cloth's, linear.

@@ -225,7 +225,7 @@ const LEFT = [0.02, 0.05, 0.045, -0.22, 0, 0, 0],
  */
 export function createGraduate({ bare = false, ...words } = {}) {
   const him = createPerson({ ...person, ...words }, { kinds: todaysGarments(), material: sewnClothes() });
-  him.move('stand', { habits: AT_EASE, hands: 'slack' });
+  him.move('stand', { habits: AT_EASE });
   if (!bare) wearGlasses(him, GLASSES);
   return him;
 }

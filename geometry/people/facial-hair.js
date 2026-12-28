@@ -218,6 +218,7 @@ const besideMouth = (x, y, z) => 1 - 0.55 * sstep(44, 30, Math.abs(x)) * sstep(5
  * Grows a beard with a form of its own.
  *
  * @param {object} grown What it goes into (person-hair.js, growPersonHair).
+ * @param {() => number} grown.chance Its chances, 0 to 1 each.
  * @param {object} head The person's near head: its `mesh`.
  * @param {import('./person-hair.js').HairLook} look
  * @param {object} kind A row like those of `BEARDS`, with its `shape`.
@@ -388,6 +389,7 @@ function shadeUnder(look) {
  * Grows a moustache.
  *
  * @param {object} grown What it goes into.
+ * @param {() => number} grown.chance Its chances, 0 to 1 each.
  * @param {object} head The person's near head.
  * @param {import('./person-hair.js').HairLook} look
  * @param {Moustache} kind A row like those of `MOUSTACHES` (hair-cuts.js).

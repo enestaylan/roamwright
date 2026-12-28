@@ -127,6 +127,9 @@ function growEdge(grown, head, look, cut) {
  * @param {object} grown What is being grown: its mesh, its warp, its `chance`.
  * @param {object} head The head it grows on.
  * @param {import('./person-hair.js').HairLook} look
+ * @param {number | Greys} look.grey How many of a hundred are grey, and where.
+ * @param {number} [look.length=1] Times the cut's own length.
+ * @param {number} [look.volume=1] Times the cut's own fullness.
  * @param {object} cut The cut (hair-choice.js, cutOf).
  */
 function growGreys(grown, head, { grey, length = 1, volume = 1 }, cut) {

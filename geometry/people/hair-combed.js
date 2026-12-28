@@ -29,7 +29,7 @@ const over = past => sstep(-34, 26, past) * lerp(1, 0.55, sstep(98, 124, past));
  * How far the hair of a place is brushed up off the brow: all along the front from the parting on, less toward the crown.
  *
  * @param {object} cut The cut (hair-cuts.js), whose `part` it is combed from.
- * @param {number[]} place
+ * @param {number[]} place `[x, y, z]`, millimetres of the sculpted head.
  * @returns {number} 0 to 1.
  */
 const brushedUp = ({ part }, [x, y, z]) =>
