@@ -11,7 +11,7 @@
  * ```
  *
  * @level part
- * @need tables and chairs of a café on a pavement, a terrace or a square
+ * @need tables and chairs of a cafe on a pavement, a terrace or a square
  * @module
  */
 

@@ -121,7 +121,7 @@ function barsOf(kind, width, height, pick) {
  * @param {object} [options]
  * @param {number} [options.reveal] How deep it sits, metres; as its style has it if not given.
  * @param {boolean} [options.sill=true] Whether it has a sill.
- * @param {'lintel' | 'surround' | 'hood' | 'pediment' | 'none'} [options.over='none'] What is over it ({@link crownWindow}).
+ * @param {'lintel' | 'surround' | 'hood' | 'pediment' | 'none'} [options.over='none'] What is over it (`crownWindow`, city-window-head.js).
  * @param {number} [options.arch=0] How round its head is: 0 flat, 1 half a circle.
  * @param {number} [options.pick=0.5] 0 to 1: which division of its panes it has.
  */
