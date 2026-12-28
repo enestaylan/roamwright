@@ -31,6 +31,10 @@ test('a load lies on the back, a pedlar\u2019s small, a hay carrier\u2019s over 
   assert.ok(hay.most[1] > 1.95 && hay.most[0] > 0.45);
 });
 
+test('a number nobody knows is refused', () => {
+  assert.throws(() => boxOf('jug', { tall: 1 }), /jug: there is no "tall", only: wide, high, neck/);
+});
+
 test('farther off each is plainer', () => {
   for (const name of ['hand basket', 'jug', 'back load']) assert.ok(boxOf(name, {}, 1).points < boxOf(name).points / 2, name);
 });

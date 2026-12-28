@@ -62,12 +62,12 @@ const THINGS = {
       0,
       0,
       [
-        ring(top - 0.3, 0.001, 0.001, 0, 0, dim(colour, 0.6), HAND_L),
-        ring(top - 0.3, deep * 0.94, wide * 0.94, 0, 0, dim(colour, 0.8), HAND_L),
-        ring(top - 0.15, deep, wide * 0.97, 0, 0, colour, HAND_L),
-        ring(top, deep * 0.72, wide, 0, 0, colour, HAND_L),
-        ring(top - 0.012, deep * 0.6, wide * 0.94, 0, 0, dim(colour, 0.4), HAND_L),
-        ring(top - 0.02, 0.001, 0.001, 0, 0, dim(colour, 0.25), HAND_L),
+        ring(top - 0.3, [0.001, 0.001], [0, 0], dim(colour, 0.6), HAND_L),
+        ring(top - 0.3, [deep * 0.94, wide * 0.94], [0, 0], dim(colour, 0.8), HAND_L),
+        ring(top - 0.15, [deep, wide * 0.97], [0, 0], colour, HAND_L),
+        ring(top, [deep * 0.72, wide], [0, 0], colour, HAND_L),
+        ring(top - 0.012, [deep * 0.6, wide * 0.94], [0, 0], dim(colour, 0.4), HAND_L),
+        ring(top - 0.02, [0.001, 0.001], [0, 0], dim(colour, 0.25), HAND_L),
       ],
       low ? 8 : 24,
       { fold: (_v, a) => (Math.abs(Math.cos(a)) ** 8 + Math.abs(Math.sin(a)) ** 8) ** -0.125 },
@@ -75,7 +75,14 @@ const THINGS = {
     made.tv = 0;
     if (!low) made.add(shapes.box, dim(colour, 0.55), TRS(x - deep, top - 0.17, 0, 0.004, 0.07, 0.11));
     for (const out of [-1, 1])
-      handle(made, [x + out * deep * 0.66, top - 0.01], [x, held], wide * 0.5, 2 * HANDLES.shopping, dim(colour, 0.5), low);
+      handle(made, {
+        foot: [x + out * deep * 0.66, top - 0.01],
+        hand: [x, held],
+        half: wide * 0.5,
+        thick: 2 * HANDLES.shopping,
+        colour: dim(colour, 0.5),
+        low,
+      });
     made.bone = 0;
   },
   /** A flat case for papers, in the left hand. */
@@ -86,7 +93,7 @@ const THINGS = {
     made.add(shapes.box, colour, TRS(x, 0.375, 0, 0.075, 0.28, 0.38));
     made.add(shapes.box, dim(colour, 0.7), TRS(x - 0.001, 0.545, 0, 0.081, 0.1, 0.384));
     if (!low) for (const z of [-0.11, 0.11]) made.add(shapes.box, STEEL, TRS(x - 0.041, 0.55, z, 0.004, 0.03, 0.024));
-    handle(made, [x, 0.655], [x, held], 0.065, 2 * HANDLES.briefcase, dim(colour, 0.6), low);
+    handle(made, { foot: [x, 0.655], hand: [x, held], half: 0.065, thick: 2 * HANDLES.briefcase, colour: dim(colour, 0.6), low });
     made.tv = 0;
     made.bone = 0;
   },

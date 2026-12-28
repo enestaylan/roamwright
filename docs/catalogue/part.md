@@ -79,6 +79,21 @@ const barrow = domeRows({ x: 0, z: 0, wide: 9, height: 2.2, ground });
 const crater = bowlRows({ x: 20, z: 0, wide: 7, ground, rings: [[0.5, 0.1], [0.8, 0.5], [1, -0.2]] });
 ```
 
+## A basket, a jug or a porter's load for somebody of a crowd in another time
+
+`carriedNumbers` of `geometry/people/carried-of-old.js`. What people carried before there were bags from shops: a basket or a jug in the left hand, a corded load on a porter's back. Each takes other numbers, so that a basket is a fisher's creel or a flower girl's, and a load a pedlar's pack or a hay carrier's bale. They are named among a person's things as those of today (carried-today.js) and dressed people have them by a row (rendering/world/dressed-people.js).
+
+```js
+import { carriedNumbers } from 'roamwright/geometry/people/carried-of-old.js';
+import { carriedToday } from 'roamwright/geometry/people/carried-today.js';
+
+const has = [['back load', 0x8a7a5e, { wide: 0.34, high: 0.8 }], ['hand basket', 0x9a7d4e]];
+carriedToday(has, 0.2); // parts for `crowdArrays`
+carriedNumbers('jug', { high: 0.4 }); // all of a taller one
+```
+
+**Gives back:** Its numbers, those told over the usual ones.
+
 ## A basket's cane, a handle, a cork, what floats in a bowl, or the sherds of a broken jar
 
 `wickerBody` of `geometry/props/ware-parts.js`. What else is on a shelf's pots and baskets: a body woven of cane, a handle and a cork; and a pot in pieces. The bodies of pots and casks are in `vessel-parts.js`.
