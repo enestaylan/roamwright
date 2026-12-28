@@ -4,7 +4,7 @@
  *
  * ```js
  * import { createInteriorLightUniforms } from 'roamwright/rendering/light/interior-bake.js';
- * import { createRoomPaint } from 'roamwright/rendering/materials/room-paint.js';
+ * import { createRoomPaint } from 'roamwright/rendering/light/room-paint.js';
  *
  * const light = createInteriorLightUniforms();
  * const bronze = createRoomPaint(light, { rough: 0.36, metal: 0.12, damp: 0.35 });
@@ -16,7 +16,7 @@
  * @module
  */
 import { DoubleSide, FrontSide, MeshStandardMaterial } from 'three';
-import { patchInteriorMaterial } from '../light/interior-bake.js';
+import { patchInteriorMaterial } from './interior-bake.js';
 
 const sheen = share => /* glsl */ `
 {

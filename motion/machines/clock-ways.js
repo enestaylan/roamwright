@@ -67,7 +67,8 @@ export function clockValue(way, seconds) {
  *   about x (`tip`), y (`turn`) and z (`roll`); `size`: times as large every way.
  * @param {number} seconds
  */
-export function moveByClock({ position, rotation, scale }, { x, y, z, tip, turn, roll, size }, seconds) {
+export function moveByClock(thing, { x, y, z, tip, turn, roll, size }, seconds) {
+  const { position, rotation, scale } = thing;
   if (x !== undefined) position.x = clockValue(x, seconds);
   if (y !== undefined) position.y = clockValue(y, seconds);
   if (z !== undefined) position.z = clockValue(z, seconds);

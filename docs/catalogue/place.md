@@ -1622,6 +1622,21 @@ past.heightAt(-300, 500); // the ground 300 m past the western edge
 
 **Gives back:** `layOut` makes the grid of the land laid out, plain data with its `tones` for the ground's shader (`aEdgeTone`, `aEdgeCover`), on a page or in a worker; `take` has one that a worker made taken for the land `id`. `grid` is the grid joined to the finished sheet, laid out here where none was taken, and `heightAt` its ground, NaN within the land's sheet and off the grid.
 
+## The deep of the sea, a void or a dream with nothing in it to stand on
+
+`createEmptyDark` of `rendering/effects/empty-dark.js`. A place with no ground, no sky and no walls: the deep of a sea, a void, a dream. A dark that closes round it on every side, and a scatter of drifting motes in it, by which one sees that one moves.
+
+```js
+import { Scene } from 'three';
+import { createEmptyDark } from 'roamwright/rendering/effects/empty-dark.js';
+
+const scene = new Scene();
+const deep = createEmptyDark({ reach: 80, color: 0x04121e, motes: { count: 3400, wide: 23, high: [-12, 22], color: 0x68bbca }, pointScale: { value: 800 }, parent: scene });
+deep.motes.rotation.y = 0.1; // they drift as the world says
+```
+
+**Gives back:** `dark`, `motes`, `dispose`. **Ends:** `dispose()`.
+
 ## The ground plan of a buried town laid bare: streets, houses, canals, bridges
 
 `planBaredTown` of `geometry/towns/bared-town.js`. What is left of a town once the sand or the sea has gone from over it: a grid of blocks with the plans of their houses, a great building here and there that filled its block, canals beside every few streets between their banks, and the stubs of the bridges. Lines on the ground and nothing else, for `wallFeet` (`footing-parts.js`) and a road's builder. Plain arithmetic, for workers and the page alike.

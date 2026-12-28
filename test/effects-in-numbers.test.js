@@ -8,7 +8,7 @@ import { createHangingStones } from '../rendering/effects/hanging-stones.js';
 import { createGlowSprites } from '../rendering/light/glow-sprites.js';
 import { shiningStones } from '../rendering/light/shining-stones.js';
 import { createInteriorLightUniforms } from '../rendering/light/interior-bake.js';
-import { createRoomPaint } from '../rendering/materials/room-paint.js';
+import { createRoomPaint } from '../rendering/light/room-paint.js';
 import { createLitLake } from '../rendering/water/lit-lake.js';
 import { createWaterChop } from '../rendering/water/water-chop.js';
 

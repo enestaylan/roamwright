@@ -16,7 +16,7 @@
  * @module
  */
 import { AdditiveBlending, Group, Sprite, SpriteMaterial } from 'three';
-import { createLightPoolTexture } from '../towns/ruins-fittings.js';
+import { createLightPoolTexture } from './light-pool-texture.js';
 
 /** How one falls off from its middle to its edge, unless told: `[share of the way out, share of its light]`. */
 export const GLOW_FALLOFF = Object.freeze([

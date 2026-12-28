@@ -11,7 +11,7 @@
  * deep.motes.rotation.y = 0.1; // they drift as the world says
  * ```
  *
- * @level part
+ * @level place
  * @need the deep of the sea, a void or a dream with nothing in it to stand on
  * @module
  */

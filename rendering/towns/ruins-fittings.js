@@ -14,12 +14,11 @@ import { buildThing } from '../../geometry/props/thing-kinds.js';
 import { fireOnCoals } from '../../runtime/towns/effect-sites.js';
 import { flatFittingGeometry, glowMesh, lightPoolMaterial } from '../light/glow-mesh.js';
 import { createHeldFlames, tonguesOnCoals } from '../effects/held-flames.js';
-import { falloffAt, pixelTexture } from '../gpu/textures.js';
+import { SOFT_ROUND, createLightPoolTexture } from '../light/light-pool-texture.js';
 
 /** Default parameters for additive radial ground light pools built by {@link addLightPool}. */
 export const LIGHT_POOL = Object.freeze({
-  size: 64,
-  falloff: Object.freeze([Object.freeze([0, 1]), Object.freeze([0.35, 0.42]), Object.freeze([1, 0])]),
+  ...SOFT_ROUND,
   hex: 0xffb060,
   strength: 0.75,
   lift: 0.04,
@@ -29,24 +28,6 @@ export const LIGHT_POOL = Object.freeze({
 const TONGUES = 5; // the standing tongues of a fire on coals, each a draw; the world's particles leap among them
 const FLAME_OVER_FOOT = 0.2; // metres: from the foot of a wall lantern's bracket up to its flame
 let defaultPoolTexture = null;
-/**
- * Create a radial white alpha-falloff texture for additive ground light pools.
- *
- * @param {object} [options]
- * @param {number} [options.size=LIGHT_POOL.size] - Texture width and height in pixels.
- * @param {readonly (readonly [number, number])[]} [options.falloff=LIGHT_POOL.falloff] - Radial `[t, alpha]` control stops.
- * @returns {THREE.CanvasTexture}
- */
-export function createLightPoolTexture({ size = LIGHT_POOL.size, falloff = LIGHT_POOL.falloff } = {}) {
-  return pixelTexture(
-    size,
-    (u, v, out) => {
-      out[0] = out[1] = out[2] = 255;
-      out[3] = 255 * falloffAt(falloff, (Math.hypot(u - 0.5, v - 0.5) * size - 1) / (size / 2 - 2));
-    },
-    { clamp: true },
-  );
-}
 
 /**
  * Place a soft additive pool of warm light lying flat on the ground at `(x, y, z)` so unlit street

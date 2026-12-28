@@ -5907,11 +5907,11 @@ heightAt(0, 0); // 60 on its top
 
 ## Metal, hide or wet stone in a cellar, a cave or a hall, lit by its lamps
 
-`createRoomPaint` of `rendering/materials/room-paint.js`. A painted surface that stands in a room's baked light: metal, iron, hide, whatever is no wall. Damp things give the lamps back when they are seen aslant; the baked light has no direction of its own, so their sheen goes by the eye, stronger on what lies level, as water does.
+`createRoomPaint` of `rendering/light/room-paint.js`. A painted surface that stands in a room's baked light: metal, iron, hide, whatever is no wall. Damp things give the lamps back when they are seen aslant; the baked light has no direction of its own, so their sheen goes by the eye, stronger on what lies level, as water does.
 
 ```js
 import { createInteriorLightUniforms } from 'roamwright/rendering/light/interior-bake.js';
-import { createRoomPaint } from 'roamwright/rendering/materials/room-paint.js';
+import { createRoomPaint } from 'roamwright/rendering/light/room-paint.js';
 
 const light = createInteriorLightUniforms();
 const bronze = createRoomPaint(light, { rough: 0.36, metal: 0.12, damp: 0.35 });
@@ -6889,21 +6889,6 @@ const sheet = { x0: -1000, z0: -1000, size: 2000 },
   grid = landEdgeGrid({ sheet, groundAt: () => 12, sea: 0 }),
   beyond = landEdgeMesh(grid, new THREE.MeshStandardMaterial({ vertexColors: true }));
 ```
-
-## The deep of the sea, a void or a dream with nothing in it to stand on
-
-`createEmptyDark` of `rendering/effects/empty-dark.js`. A place with no ground, no sky and no walls: the deep of a sea, a void, a dream. A dark that closes round it on every side, and a scatter of drifting motes in it, by which one sees that one moves.
-
-```js
-import { Scene } from 'three';
-import { createEmptyDark } from 'roamwright/rendering/effects/empty-dark.js';
-
-const scene = new Scene();
-const deep = createEmptyDark({ reach: 80, color: 0x04121e, motes: { count: 3400, wide: 23, high: [-12, 22], color: 0x68bbca }, pointScale: { value: 800 }, parent: scene });
-deep.motes.rotation.y = 0.1; // they drift as the world says
-```
-
-**Gives back:** `dark`, `motes`, `dispose`. **Ends:** `dispose()`.
 
 ## The depth of a sea or a flood before a coast of my own, for the water's material
 
