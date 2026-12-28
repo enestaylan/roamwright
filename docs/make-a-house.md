@@ -186,9 +186,13 @@ Around them stand, each as one call that fits any place by its numbers:
 A house across the valley is the same house with `detail: 1`: a thousand of them are a million triangles.
 
 ```js
+import { createHouseKit, createUnitShapes } from 'roamwright';
 import { planCloseRows } from 'roamwright/geometry/towns/close-rows.js';
 import { domedHall } from 'roamwright/geometry/towns/domed-hall.js';
+import { oldTownHouse } from 'roamwright/geometry/towns/overhung-houses.js';
 
+const houses = createHouseKit({ shapes: createUnitShapes() });
+const site = houses.site(houses.kitNew(), { seed: 5 });
 domedHall(site, { aside: -30, wide: 10, porch: 3, tower: 19 });
 const lanes = [{ line: [[0, 0], [30, 8], [55, 40]], width: 3 }]; // prettier-ignore
 for (const { x, z, wide, deep, turn } of planCloseRows({ lanes, seed: 5 }))

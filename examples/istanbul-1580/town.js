@@ -22,6 +22,7 @@ const CELL = 70, // metres of the town drawn or left out together
   BOARDS = [0x8a7f72, 0x7c6f60, 0x84493a, 0x6f655a, 0x94887a, 0x7a4a3c],
   RENDER = [0xcdbd9d, 0xbfa984, 0xd6cbb2],
   WINDOWS = { bare: true, windowWide: 0.78, windowHigh: 1.15 },
+  TILES = [0xd08a62, 0xc27a54, 0xd9a07a, 0xb87258, 0xcf9470],
   RUBBLE = [0xa39885, 0x958a78, 0xb0a590];
 
 /** The tower as it stood after the great earthquake of 1509: old work below, lighter new stone above, a prison for captives. */
@@ -68,9 +69,11 @@ function alongWall([x, z], { line } = WALL) {
 function houseOf(chance, isNear) {
   const isStone = chance() < 0.34,
     plaster = chance() < 0.25,
-    ground = { wall: pickR(chance, RUBBLE), lit: 0.15, bare: true };
-  if (isStone) return { kind: 'tallStone', parts: { ground: { ...ground, storeys: chance() < 0.4 ? 3 : 2, arched: chance() < 0.6 } } };
-  if (chance() < 0.1) return { kind: 'lowStone', parts: { ground } };
+    ground = { wall: pickR(chance, RUBBLE), lit: 0.15, bare: true },
+    roof = { roof: pickR(chance, TILES) };
+  if (isStone)
+    return { kind: 'tallStone', parts: { ground: { ...ground, storeys: chance() < 0.4 ? 3 : 2, arched: chance() < 0.6 }, roof } };
+  if (chance() < 0.1) return { kind: 'lowStone', parts: { ground, roof } };
   return {
     kind: 'overhung',
     parts: {
@@ -85,7 +88,7 @@ function houseOf(chance, isNear) {
         ...WINDOWS,
         ...(isNear && chance() < 0.4 && { bay: { wide: 2.4 + chance(), out: 0.5 } }),
       },
-      roof: { hipped: chance() < 0.7 ? 1 : 0, over: 0.6 + chance() * 0.4 },
+      roof: { ...roof, hipped: chance() < 0.7 ? 1 : 0, over: 0.6 + chance() * 0.4 },
     },
   };
 }

@@ -195,6 +195,7 @@ const looks = [
 ];
 await createWorld({
   name: 'The court',
+  roads: [{ line: [[-40, 0], [40, 0]] }],
   people: { list: [{ x: 4, z: 7, look: 'judge' }], count: 12, createCrowds: dressedPeople({ looks }) },
 });
 ```

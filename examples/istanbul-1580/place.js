@@ -327,13 +327,13 @@ export const HARBOUR = Object.freeze({
 
 /** From where it is seen: `[x, up, z]`, metres over the ground there. The first is where the page opens. */
 export const VIEWS = Object.freeze([
-  { name: 'horn', eye: [-96, 11, 735], look: [30, 40, 60], hour: 16.9, fov: 38, fly: true },
-  { name: 'hill', eye: [-74, 47, -136], look: [22, 27, 90], hour: 17.1, fov: 46, fly: true },
+  { name: 'hill', eye: [-74, 47, -136], look: [22, 27, 90], hour: 17.6, fov: 46, fly: true },
   { name: 'gate', eye: [-23, 1.7, -55], look: [-1, 13, -14], hour: 7.4, fov: 58 },
-  { name: 'yard', eye: [-13, 1.7, 12], look: [14, 8, -2], hour: 16.4, fov: 62 },
-  { name: 'lane', eye: [-33.4, 1.8, 44], look: [-3, 9, 14], hour: 13.2, fov: 62 },
+  { name: 'yard', eye: [-14, 1.7, 15], look: [14, 8, -2], hour: 16.4, fov: 62 },
+  { name: 'lane', eye: [3.6, 1.7, 92.8], look: [4, 11, 0], hour: 13.6, fov: 56 },
   { name: 'steps', eye: [63.4, 2, 16], look: [62, -8, 200], hour: 8.4, fov: 50 },
   { name: 'crown', eye: [-5, 46, 9], look: [-190, 34, 520], hour: 17.2, fov: 56, fly: true },
+  { name: 'horn', eye: [-60, 16, 610], look: [20, 42, 60], hour: 16.9, fov: 44, fly: true },
 ]);
 
 /** What has a name, for the map and for whoever looks at it. */

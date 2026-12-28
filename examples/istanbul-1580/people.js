@@ -55,7 +55,7 @@ const all = (does, rows) => rows.map(([x, z, rot, look, own]) => ({ x, z, rot, l
 /** Those who have their place: `[x, z, the way they face, who]` by what they do there, and some who go to and fro. */
 export const STANDING = Object.freeze([
   ...all('wait', [[-12.4, -31, 3.5, 'janissary'], [-7.6, -31.8, 3.7, 'janissary'], [44, 6.5, 0.5, 'janissary']]),
-  ...all('talk', [[-13, 9, 0.9, 'merchant'], [-11.4, 10.2, -2.2, 'frank'], [-12.9, 11, 2.6, 'jew of spain'], [15, 18, 2.4, 'lady of pera'], [16.2, 17, -0.9, 'captain'], [-15.4, -14, 0.6, 'janissary'], [-14.2, -12.6, -2.4, 'janissary']]),
+  ...all('talk', [[-6, 13.6, 0.9, 'merchant'], [-4.4, 14.8, -2.2, 'frank'], [-5.9, 15.6, 2.6, 'jew of spain'], [15, 18, 2.4, 'lady of pera'], [16.2, 17, -0.9, 'captain'], [-15.4, -14, 0.6, 'janissary'], [-14.2, -12.6, -2.4, 'janissary']]),
   ...all('sell', [[18.6, 9.6, -1.9, 'greek'], [21, 4.7, -1.7, 'armenian']]),
   ...all('buy', [[14.6, 8.2, 1.3, 'townsman'], [15, 9.4, 1.2, 'woman in the street'], [17.2, 4, 1.5, 'greek woman']]),
   ...all('ground', [[-10, 1.6, 1.6, 'captive'], [-10.4, 0.2, 1.4, 'captive'], [-10.2, -1.4, 1.7, 'captive'], [-10, -3, 1.6, 'captive']]),

@@ -78,7 +78,12 @@ export const withoutCard = (options, { onDraw, onCrowd } = {}) => {
     context: () => contextOf(onDraw),
     sky: sky === false || typeof sky === 'function' ? sky : () => skyOf(sky),
     ...{ picture: false, warm: false, workers: false },
-    ...(people !== false && { people: { ...(isRows(people) ? { [rowsAs(people)]: people } : people), createCrowds: crowdsOf(onCrowd) } }),
+    ...(people !== false && {
+      people: {
+        ...(isRows(people) ? { [rowsAs(people)]: people } : people),
+        createCrowds: Object.assign(crowdsOf(onCrowd), { looks: people?.createCrowds?.looks }),
+      },
+    }),
   };
 };
 const isRows = people => typeof people === 'number' || Array.isArray(people),
