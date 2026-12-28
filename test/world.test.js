@@ -230,6 +230,7 @@ test('who begins on the wing begins over the ground', async () => {
     ['land', 'build', 'waiting'].every(step => world.took[step] >= 0),
     'it tells how long each step took',
   );
+  assert.ok(world.took.waits.ground >= 0, 'and what it waited for');
   assert.equal(world.visitor.going(), 'fly');
   assert.ok(world.camera.position.y > 8);
   world.dispose();

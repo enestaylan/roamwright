@@ -200,6 +200,14 @@ export async function createWorld(options = {}) {
     tell();
     await breath();
   }
+  // Waits for all of them; `took.waits` says how long each was waited for, so that it is seen which one keeps the page.
+  function everyOne(parts) {
+    const from = performance.now(),
+      waits = (world.took.waits = {});
+    return Promise.all(
+      Object.entries(parts).map(async ([part, ready]) => (await ready, (waits[part] = Math.round(performance.now() - from)))),
+    );
+  }
   function enter() {
     hasEntered = true;
     drawn = 0;
@@ -327,7 +335,13 @@ export async function createWorld(options = {}) {
     clock('build');
     await build(world);
     clock('waiting');
-    await Promise.all([settled, world.stuffs?.ready, world.trees?.ready, world.sky?.ready, world.people?.ready]);
+    await everyOne({
+      ground: settled,
+      stuffs: world.stuffs?.ready,
+      trees: world.trees?.ready,
+      sky: world.sky?.ready,
+      people: world.people?.ready,
+    });
     world.lamps?.shineOn?.(worldGroup); // on whatever stands there by now, before any of it is drawn
     await begin('picture');
     await warm();
