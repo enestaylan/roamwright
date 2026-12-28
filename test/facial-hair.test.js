@@ -1,0 +1,63 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { beardOutline } from '../geometry/people/facial-hair.js';
+import { BEARDS, beard, hairlineAt } from '../geometry/people/hair-cuts.js';
+import { cutOf } from '../geometry/people/hair-choice.js';
+import { fromAfar } from '../geometry/people/person-hair.js';
+
+const FRONT = [0, -108, 80],
+  SIDE = [54, -80, 4];
+
+test('a shaped beard falls as far as it is long, and its sides less far than its middle', () => {
+  const { endOf, low } = beardOutline(100);
+  const middle = endOf(FRONT, 0.45, []).slice(),
+    side = endOf(SIDE, 0.45, []).slice();
+  assert.ok(Math.abs(middle[1] - low) < 2);
+  assert.ok(side[1] > middle[1] + 30 && side[0] > 40);
+});
+
+test('its end is a point, round or broad by its numbers alone', () => {
+  // how low a lock hangs that springs halfway out along the chin
+  const lowAt = shape => {
+    const { endOf, low } = beardOutline(100, shape);
+    return endOf([30, -108, 78], 0.45, [])[1] - low;
+  };
+  const [point, round, broad] = [BEARDS.pointed, BEARDS.broad, BEARDS.spade].map(({ shape }) => lowAt(shape));
+  assert.ok(point > round + 10 && round > broad + 5, `${point}, ${round} and ${broad} mm above the lowest`);
+});
+
+test('its end is round from front to back as well', () => {
+  const { endOf } = beardOutline(100),
+    [face, middle, back] = [0, 0.45, 1].map(within => endOf(FRONT, within, [])[1]);
+  assert.ok(face > middle + 5 && back > middle + 5);
+});
+
+test('a beard kept low beside the mouth leaves the cheek bare and stays before the ear', () => {
+  const cheek = [44, -61, 62],
+    ear = [70, -34, 10];
+  assert.ok(beard(...cheek, {}) > 0.5);
+  assert.ok(beard(...cheek, { drop: 22 }) < 0.2);
+  assert.ok(Math.abs(beard(...ear, {}) - beard(...ear, { drop: 22 })) < 0.2);
+});
+
+test('a fade shortens the sides and keeps the top', () => {
+  const plain = cutOf({ cut: 'short' }),
+    { long } = cutOf({ cut: 'short', fade: { from: 60, to: 0, least: 1 } });
+  assert.equal(long(0, 95, 0), plain.long(0, 95, 0));
+  assert.equal(long(70, -10, 0), 1);
+  assert.ok(long(70, 30, 0) > 1 && long(70, 30, 0) < plain.long(70, 30, 0));
+});
+
+test('a squared hairline runs level across the brow and turns down at its corners', () => {
+  const { line } = cutOf({ cut: 'short', hairline: { square: 1 } }),
+    at = degrees => hairlineAt(degrees) + line(degrees);
+  for (const degrees of [-40, -20, 20, 40]) assert.ok(Math.abs(at(degrees) - at(0)) < 0.5);
+  assert.ok(at(46) - at(55) > 25);
+});
+
+test('grey said for parts of a head makes it a little lighter from afar, and none leaves it as it was', () => {
+  const dark = [0.01, 0.01, 0.01];
+  assert.deepEqual(fromAfar(dark, 0), dark);
+  const grey = fromAfar(dark, { temples: 0.3, top: 0.1 });
+  assert.ok(grey[0] > dark[0] && grey[0] < 0.2);
+});

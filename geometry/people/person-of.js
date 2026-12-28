@@ -8,7 +8,7 @@
  */
 import { TAU, clamp, lerp, sstep } from '../../math/numbers/scalar.js';
 import { mulberry32 } from '../../math/numbers/random.js';
-import { MEASURES, measuresFor, toMeasure } from './face-measures.js';
+import { MEASURES, measuredAs, measuresFor, toMeasure } from './face-measures.js';
 import { HEAD_PRESETS } from './head-presets.js';
 import { NEUTRAL } from './head-traits.js';
 
@@ -341,6 +341,8 @@ function hairOf(look, kind, age, skin, chance) {
     ...(BARE.has(named) ? {} : { cut: named }),
     ...(bearded && bearded !== 'stubble' ? { beard: bearded, beardColour: grey ? mixed(colour, 0xffffff, 0.06) : colour } : {}),
     ...(look.grey ? { grey: look.grey } : {}),
+    ...(look.moustache ? { moustache: look.moustache } : {}),
+    ...(look.fade ? { fade: look.fade } : {}),
     volume: lerp(0.8, 1.15, chance()),
     length: lerp(0.85, 1.12, chance()),
     recede: kind === 'man' ? Math.max(0, age - 0.35) * 1.4 * chance() : 0,
@@ -407,7 +409,7 @@ const withOwn = (face, over) => ({
 
 /**
  * @param {object} look - The look: `fem`, `child`, `features` (the head of their people: people-look.js), `w`, `belly`, `gaunt`, `age`, `skin`, `hair`, `grey` (the share of it gone grey), `eye`, `hairStyle`, `beard`, `stubble`,
- *   `weather`, `scar`, `welts` (how many round sores), `wound`, `head`, and `person`, what is known of this one's face (PersonLook) in the place of what is drawn by chance.
+ *   `moustache`, `fade` (person-hair.js, HairLook), `measures` (millimetres by the names of face-measures.js, MEASURES), `weather`, `scar`, `welts` (how many round sores), `wound`, `head`, and `person`, what is known of this one's face (PersonLook) in the place of what is drawn by chance.
  * @param {number} seed - Whose face it is: the same at every hour and in all their clothes.
  * @returns {import('./person-head.js').PersonLook} Its colours as 0xrrggbb, its `hair` as person-hair.js's HairLook.
  */
@@ -442,7 +444,9 @@ function personOf(look, seed) {
         : {}),
       ...(look.wound && !look.healed ? { scars: [look.wound.slice(0, 5)], raw: true } : {}), // from x, y to x, y, and how wide, as the plain head has it
     };
-  return { ...withOwn(face, look.person), skin };
+  const whole = { ...withOwn(face, look.person), skin };
+  if (look.measures) measuredAs(whole.traits, look.measures);
+  return whole;
 }
 
 export { light, mixed, personOf, scarsOf };

@@ -144,7 +144,8 @@ function without(arrays, gone, onlySkin = false) {
 
 // The joints of the body as it is, which other parts stand on.
 function ownJoints(built, lefty) {
-  const { sx, lx, eyeP, parts } = built,
+  const { sx, lx, eyeP, seats, parts } = built,
+    nose = seats?.bridge ?? [0, eyeP[1] - 0.007, eyeP[2] + 0.024],
     // how far the trunk goes before the middle, or behind it, at a height
     seen = (y, way) => {
       let most = 0;
@@ -175,6 +176,13 @@ function ownJoints(built, lefty) {
         crown,
         horns: hornsOn(crown),
         brow: { at: frame(0, eyeP[1] + 0.03, eyeP[2] + 0.02), wide: 0.05, deep: 0.05, bone: HEAD },
+        bridge: {
+          at: frame(...nose),
+          wide: 0.02,
+          deep: 0.02,
+          bone: HEAD,
+          ...(seats && { ears: seats.ear.map((v, k) => v - nose[k]) }), // how far aside, up and forward of it the arms of glasses bend
+        },
         mouth: { at: frame(0, eyeP[1] - 0.067, eyeP[2] + 0.025), wide: 0.05, deep: 0.05, bone: HEAD },
         eyes: [-1, 1].map(s => ({ at: frame(s * eyeP[0], eyeP[1], eyeP[2]), wide: 0.0234, deep: 0.0234, bone: HEAD })),
         ears: [-1, 1].map(s => ({

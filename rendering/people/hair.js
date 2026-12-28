@@ -71,7 +71,9 @@ function shownAsSeen(renderer, scene, camera, geometry, material) {
  * @param {object} [options]
  * @param {string | object} [options.cut='short'] A cut of `CUTS` (geometry/people/hair-cuts.js: cropped, short, parted, curly, bob, long, braids …),
  *   or a row like theirs; null for none.
- * @param {string | object} [options.beardCut] A beard of `BEARDS` (full, long, short, goatee, moustache), or a row like theirs.
+ * @param {string | object} [options.beardCut] A beard of `BEARDS` (full, long, short, goatee, moustache, broad, pointed, spade, chin), or a row like theirs.
+ * @param {string | object} [options.moustacheCut] A moustache of `MOUSTACHES` (natural, chevron, walrus, handlebar, thin), or a row like theirs.
+ * @param {object} [options.fade] How the sides and the nape are clipped (geometry/people/hair-choice.js, Fade).
  * @param {number} [options.hairColour=0x3a2616] The hair's colour, 0xrrggbb; `beardColour`, `browColour` and `lashColour` where they differ.
  * @param {number} [options.grey=0] The share of it gone grey, 0 to 1.
  * @param {number} [options.length=1] How long it is beside the cut's own; `beardLength` the beard's, `volume` how far it stands off.
@@ -90,6 +92,7 @@ function shownAsSeen(renderer, scene, camera, geometry, material) {
 export function createHair({
   cut = 'short',
   beardCut: beard,
+  moustacheCut: moustache,
   hairColour: colour = 0x3a2616,
   seed = 1,
   head = null,
@@ -97,7 +100,7 @@ export function createHair({
   brow = 1,
   ...rest
 } = {}) {
-  const look = { cut, beard, colour, brow, ...rest };
+  const look = { cut, beard, moustache, colour, brow, ...rest };
   for (const name of COLOURS) if (look[name] !== undefined) look[name] = C(look[name]);
   const { warp, unit, origin } = head ? fitHead(head) : OWN_HEAD,
     grown = growPersonHair(

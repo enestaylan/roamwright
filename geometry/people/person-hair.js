@@ -8,8 +8,7 @@
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
-import { cross } from '../../math/numbers/vectors.js';
-import { CHEST, HAIR, HEAD, HEAD_BONES, NECK } from '../bodies/figure-bones.js';
+import { CHEST, HAIR, HEAD_BONES } from '../bodies/figure-bones.js';
 import { FleshMesh, STRANDS } from './flesh-mesh.js';
 import { growBrows, growLashes } from './face-hair.js';
 import { beard, scalp } from './hair-cuts.js';
@@ -18,9 +17,10 @@ import { LIE, SEEDS, STRAND, drawLock, layLock } from './hair-ribbon.js';
 import { underEar } from './ear-form.js';
 import { headMesh } from './head-mesh.js';
 import { headNear } from './head-near.js';
-import { neckFollow } from './neck-follow.js';
+import { EDGE_HAIR, greyed, nextColour, rootsOver, withNeck } from './hair-roots.js';
 import { jawShare } from './person-head.js';
-import { cutOf, beardOf } from './hair-choice.js';
+import { beardOf, cutOf, moustacheOf } from './hair-choice.js';
+import { growMoustache, growShapedBeard } from './facial-hair.js';
 
 const LOOSE = 120, // hairs that lie as they will, over a head of hair
   FREE = 45, // the length (millimetres) up to which such a hair stands off as it likes
@@ -34,12 +34,17 @@ const LOOSE = 120, // hairs that lie as they will, over a head of hair
   GATHERS = [0.05, 0.043, 0.047], // how near each other (radians to a millimetre) the locks spring that wind together, as one fall of heavy hair
   WHORL = 13, // how far round the whorl of the crown the locks lie every way over it (millimetres),
   TOUSLED = 6, //   and how much (radians): combed straight out from it they would leave it bare
-  EDGE_HAIR = 2.6, // how many more locks stand along a hairline than inside it, each as much finer
   HEAVY_EDGE = 1.7, //   and of long hair, which the locks behind them cover
   SHADE = 0.25, // the share of the locks that cast their shade
   GLINT = 0.35, // how much lighter than the rest the few strands are that have bleached or catch the light
   THINS = 2.2, // how much sooner than its thickness the number of hairs is whole, inside the edge of clipped hair and of a beard
   STUBBLED = 0.14, // how thick clipped hair must stand to be seen at all: below that its few hairs are loose dashes on the brow
+  HAIRS = 60, // hairs that are looked at to a square centimetre, for how many of them are grey,
+  GREY_WIDE = [0.04, 0.065], //   half the breadth of one (millimetres),
+  WHITENED = [0.42, 0.415, 0.41], //   and its colour
+  CLOSER = 5, // how many times as many locks clipped hair is drawn with
+  FINE = 0.3, // how broad a lock of the shortest is, of a common one's breadth
+  CLIPPED = 1.2, // the shortest hair of a clipper that is drawn by itself (millimetres); what is shorter is a shade of the skin
   LOCKED = 0.3; // how thick hair stands where it first gathers into locks: outside of that it is single short hairs (growEdge)
 
 const EDGE = { hairs: 64, thick: [0.02, 0.85], long: [16, 40], wide: [0.05, 0.1] }; // to a square centimetre; where along the hairline; millimetres
@@ -47,17 +52,16 @@ const EDGE = { hairs: 64, thick: [0.02, 0.85], long: [16, 40], wide: [0.05, 0.1]
 // Locks drawn solid and not as strands: how thick hair must stand for one, what share of them there is, and how many times as broad each is
 const SOLID = { from: 0.4, long: { share: 0.55, broad: 2.6 }, short: { share: 0.75, broad: 1.6 } };
 
-const GREY = { colour: [0.43, 0.42, 0.4], share: 0.4 }; // a hair gone grey (linear), and how many of a lock's are: a lock all grey is a white fleck
-const greyed = colour => colour.map((v, k) => lerp(v, GREY.colour[k], GREY.share));
-// The colour of the next lock: of a head going grey, some of them are streaked with it.
-const nextColour = (colour, grey, chance) => (grey && chance() < grey ? greyed(colour) : colour);
 /**
  * What a head of hair, some of it gone grey, looks like from where no lock is told from another.
  * @param {number[]} colour Linear.
- * @param {number} [grey=0] The share gone grey.
+ * @param {number | Greys} [grey=0] The share gone grey.
  * @returns {number[]} The colour of the whole.
  */
-const fromAfar = (colour, grey = 0) => (grey ? greyed(colour).map((v, k) => lerp(colour[k], v, grey)) : colour);
+const fromAfar = (colour, grey = 0) => {
+  const share = typeof grey === 'object' ? ((grey.temples ?? 0) + (grey.top ?? 0)) / 2 : grey;
+  return share ? greyed(colour).map((v, k) => lerp(colour[k], v, share)) : colour;
+};
 
 // A single hair is drawn a pixel broad from all but the closest view: grey by itself on dark hair it would be a white speck, so it has the
 // colour of the whole head. (The chance is taken all the same: what is grown after it stays as it is.)
@@ -66,35 +70,6 @@ const singleColour = (look, chance) => {
   return fromAfar(look.colour, look.grey);
 };
 
-// Roots spread evenly over the skin where a zone lets hair grow: a place on the sculpted head, how thick it stands there.
-// (`more`: how many times as close along its edge, and finer.)
-function* rootsOver(head, zone, perArea, chance, more = EDGE_HAIR) {
-  const { at, index } = head.mesh;
-  let owed = chance();
-  for (let t = 0; t < index.length; t += 3) {
-    const [a, b, c] = [index[t] * 3, index[t + 1] * 3, index[t + 2] * 3],
-      thick = zone((at[a] + at[b] + at[c]) / 3, (at[a + 1] + at[b + 1] + at[c + 1]) / 3, (at[a + 2] + at[b + 2] + at[c + 2]) / 3);
-    if (thick <= 0.02) continue;
-    const u = [at[b] - at[a], at[b + 1] - at[a + 1], at[b + 2] - at[a + 2]],
-      v = [at[c] - at[a], at[c + 1] - at[a + 1], at[c + 2] - at[a + 2]],
-      area = Math.hypot(...cross(u, v)) / 200; // square centimetres
-    owed += area * perArea * lerp(more, 1, Math.min(1, thick * 1.6)); // fine short hair along the edge, and more of it
-    while (owed >= 1) {
-      owed--;
-      let [r, s] = [chance(), chance()];
-      if (r + s > 1) [r, s] = [1 - r, 1 - s];
-      yield { root: [0, 1, 2].map(k => at[a + k] + u[k] * r + v[k] * s), thick };
-    }
-  }
-}
-
-const _follows = [1, 0];
-// What the skin there follows besides, of the share that is `left`: the head and, down the nape and the throat, the neck's own bone.
-function withNeck([x, y, z], held, left) {
-  const [head] = neckFollow(x, y, z, _follows);
-  if (head < 0.99) held.push(NECK, left * (1 - head));
-  held.push(HEAD, 1);
-}
 // What a point of the head's hair follows: the head, and below the jaw the bone at the nape that swings; what lies on a shoulder stays
 // there while the head turns, and swings the less.
 function hairBones(t, p, held, rest = 0) {
@@ -128,7 +103,7 @@ function growEdge(grown, head, look, cut) {
       return thick < EDGE.thick[1] ? thick : 0;
     };
   for (const { root, thick } of rootsOver(head, zone, EDGE.hairs, chance, 1)) {
-    if (thick < EDGE.thick[0] || chance() > thick * 5) continue;
+    if (thick < EDGE.thick[0] || chance() > thick * 5 || cut.faded?.(root[1], root[2]) < 0.35) continue;
     const long = Math.min(cut.long(...root) * (look.length ?? 1), lerp(...EDGE.long, chance())) * lerp(0.5, 1, Math.min(1, thick * 2.5));
     drawLock(
       grown,
@@ -191,12 +166,47 @@ const bendsOf = layer => (layer > 0.72 ? 3 : layer < 0.5 ? -1 : 0);
 const misplaced = ({ points }, cut) =>
   (cut.together && points.some(beforeFace)) || (cut.held ? points.some(underEar) : underEar(points[0]));
 
+// Single grey hairs among the dark, as many as there are in each part of the head.
+function growGreys(grown, head, { grey, length = 1, volume = 1 }, cut) {
+  const { chance } = grown,
+    zone = (x, y, z) => scalp(x, y, z, cut);
+  for (const { root, thick } of rootsOver(head, zone, HAIRS, chance, 1)) {
+    const [, y, z] = root,
+      side = sstep(62, 30, y) * sstep(-104, -40, z);
+    if (thick < 0.25 || chance() > lerp(grey.top ?? 0, grey.temples ?? 0, side)) continue;
+    const long = cut.long(...root) * length * lerp(0.7, 1.1, chance());
+    drawLock(
+      grown,
+      layLock(root, {
+        long: Math.max(1.6, long),
+        lift: cut.lift * lerp(0.8, 1.4, chance()),
+        bend: cut.bend,
+        off: LIE + Math.min(cut.full * volume, long * 0.5) * lerp(0.7, 1.12, chance()),
+        segments: long > 12 ? (cut.segments ?? 4) : 2,
+        flow: cut.flow,
+        aside: (chance() - 0.5) * 0.7,
+        wave: cut.wave,
+        phase: chance() * 6.3,
+      }),
+      {
+        wide: lerp(...GREY_WIDE, chance()) * lerp(1.7, 1, sstep(4, 16, long)), // (a clipped one shows its whole end)
+        colour: WHITENED,
+        tone: lerp(0.7, 1.2, chance()),
+        seed: Math.floor(chance() * SEEDS),
+        bones: hairBones,
+        kind: STRAND.single,
+        shade: () => 0.95,
+      },
+    );
+  }
+}
+
 function growScalp(grown, head, look, cut) {
   const { chance, solid, share = 1 } = grown,
     zone = (x, y, z) => scalp(x, y, z, cut) * (cut.within?.(x, y, z) ?? 1),
     volume = look.volume ?? 1,
     length = look.length ?? 1;
-  let roots = [...rootsOver(head, zone, cut.roots * share, chance, cut.together ? HEAVY_EDGE : EDGE_HAIR)];
+  let roots = [...rootsOver(head, zone, cut.roots * share * (cut.faded ? CLOSER : 1), chance, cut.together ? HEAVY_EDGE : EDGE_HAIR)];
   if (cut.part !== undefined) {
     roots = roots.filter(({ root: [x, y, z] }) => y < 60 || z > PART_FRONT || Math.abs(x - cut.part) > BESIDE);
     roots.push(...partRoots(cut, zone, chance));
@@ -217,7 +227,9 @@ function growScalp(grown, head, look, cut) {
           )
         : 1,
       long = cut.long(...root) * length * (1 - (cut.uneven ?? 0.22) * chance()) * lerp(0.28, 1, Math.min(1, thick * 1.3));
-    if (long < 2) continue;
+    if (long < (cut.faded ? CLIPPED : 2)) continue;
+    // clipped hair does not lie over its neighbours: it takes more of it to look as thick
+    if (cut.faded && chance() < (1 - 1 / CLOSER) * sstep(6, 16, long)) continue;
     const own = cut.together ? gathers(root) : 0;
     let reach = long;
     if (cut.held) reach = Math.max(12, Math.hypot(...root.map((v, k) => v - cut.tie[k])) * 1.12);
@@ -225,8 +237,13 @@ function growScalp(grown, head, look, cut) {
       long: reach,
       lift: cut.lift * lerp(0.6, 1.3, chance()) * lerp(0.55, 1, thick),
       bend: cut.bend,
-      off: LIE + cut.full * volume * lerp(0.12, cut.together ? 0.78 : 1, layer) * lerp(0.35, 1, thick),
-      segments: (cut.segments ?? 4) + (cut.together ? bendsOf(layer) : 0),
+      off:
+        LIE +
+        (cut.faded ? Math.min(cut.full, long * 0.42) : cut.full) *
+          volume *
+          lerp(0.12, cut.together ? 0.78 : 1, layer) *
+          lerp(0.35, 1, thick),
+      segments: cut.faded && long < 9 ? 1 : (cut.segments ?? 4) + (cut.together ? bendsOf(layer) : 0),
       flow: cut.flow,
       tie: cut.held ? cut.tie : null,
       held: cut.held,
@@ -249,8 +266,12 @@ function growScalp(grown, head, look, cut) {
     if (solid && misplaced(path, cut)) continue;
     if (path.points.some(beforeFace)) grown.before.add(grown.mesh.corners.length);
     drawLock(grown, path, {
-      wide: cut.wide * lerp(0.7, 1.25, chance()) * lerp(0.05, 1, Math.min(1, thick * 1.1)),
-      colour: nextColour(look.colour, look.grey, chance),
+      wide:
+        cut.wide *
+        (cut.faded ? lerp(FINE, 1, sstep(4, 18, long)) : 1) *
+        lerp(0.7, 1.25, chance()) *
+        lerp(0.05, 1, Math.min(1, thick * 1.1)),
+      colour: nextColour(look.colour, typeof look.grey === 'object' ? 0 : look.grey, chance),
       // the strands of heavy hair are each of one tone, not every lock its own
       tone: cut.together
         ? 1 + 0.1 * own + 0.1 * (chance() - 0.5) + (layer > 0.6 ? GLINT * Math.max(0, gleams(root)) : 0)
@@ -270,6 +291,7 @@ function growScalp(grown, head, look, cut) {
     let left = LOOSE;
     for (const { root, thick } of rootsOver(head, zone, (LOOSE * 1.6) / 600, chance)) {
       if (!left--) break;
+      if (cut.faded?.(root[1], root[2]) < 0.7) continue; // none is left loose where it is clipped
       const long = (cut.held ? 0.3 : 1) * cut.long(...root) * length * lerp(0.6, 1.1, chance()) * Math.max(0.35, thick),
         // a long hair is weighed down by its own length: it strays less far from the rest
         free = clamp(FREE / long, 0.2, 1);
@@ -308,8 +330,10 @@ function growScalp(grown, head, look, cut) {
 }
 
 function growBeard(grown, head, look, kind) {
+  if (kind.shape) return growShapedBeard(grown, head, look, kind);
   const { chance, share = 1 } = grown,
-    zone = (x, y, z) => beard(x, y, z, kind.parts),
+    parts = look.moustache ? { ...kind.parts, lip: 0 } : kind.parts,
+    zone = (x, y, z) => beard(x, y, z, parts),
     long = kind.long * (look.beardLength ?? 1);
   for (const { root, thick } of rootsOver(head, zone, (look.beardThick ?? 17) * share, chance)) {
     if (chance() > thick * THINS) continue;
@@ -361,16 +385,25 @@ function growBeard(grown, head, look, kind) {
 }
 
 /**
+ * How many of a hundred single hairs are grey, 0 to 1.
+ * @typedef {object} Greys
+ * @property {number} [temples=0] At the temples and over the ears.
+ * @property {number} [top=0] On the top and the back of the head.
+ */
+/**
  * @typedef {object} HairLook
  * @property {string|object} [cut] - A name of hair-cuts.js's CUTS, or a row like theirs; none for a bald or a covered head.
  * @property {string|object} [beard] - A name of its BEARDS, or a row like theirs.
  * @property {number[]} colour - Linear, 0 to 1 each; `beardColour`, `browColour` and `lashColour` where they differ.
- * @property {number} [grey=0] - The share of the locks that are streaked with grey.
+ * @property {number | Greys} [grey=0] - The share of the locks that are streaked with grey, or how many single hairs are grey in each part of the head.
+ * @property {string|object} [moustache] - A name of its MOUSTACHES, or a row like theirs (facial-hair.js, Moustache), worn alone or over a beard; `moustacheColour` where it differs.
+ * @property {import('./hair-choice.js').Fade} [fade] - The sides and the nape clipped.
  * @property {number} [length=1] - Longer or shorter than the cut's; `beardLength` the beard's.
  * @property {number} [volume=1]
  * @property {number} [recede=0] - How far the hairline has gone back.
- * @property {{ peak?: number, temples?: number, lean?: number, phase?: number }} [hairline] - How one's own runs: millimetres its peak and its
- *   corners lie higher, how far it leans (millimetres a degree), and a chance.
+ * @property {{ peak?: number, temples?: number, lean?: number, phase?: number, square?: number }} [hairline] - How one's own runs: millimetres its peak and its
+ *   corners lie higher, how far it leans (millimetres a degree), and a chance; `square` how straight it runs
+ *   and how sharply it turns at the corners, 0 to 1.
  * @property {number} [brow=1] - How thick the brows are; 0 for none.
  * @property {import('./face-hair.js').BrowForm} [browForm] - How they lie.
  * @property {number} [shaven=0] - How much of a shaved beard's shadow shows.
@@ -422,8 +455,11 @@ function growPersonHair(look, head, set, chance) {
   if (look.lashes !== false) growLashes(grown, look, head);
   mesh.always = mesh.corners.length;
   if (cut) for (const part of [cut, ...(cut.also ?? [])]) growScalp(grown, head, look, part);
-  const kind = beardOf(look);
+  if (cut && typeof look.grey === 'object') growGreys(grown, head, look, cut);
+  const kind = beardOf(look),
+    lip = moustacheOf(look);
   if (kind) growBeard(grown, head, look, kind);
+  if (lip) growMoustache(grown, head, look, lip);
   mesh.shade = shuffleLocks(mesh, mesh.always, chance, grown.before);
   return mesh;
 }
@@ -438,12 +474,16 @@ function growLocks(grown, look) {
   const into = { ...grown, before: new Set(), solid: true },
     head = { mesh: headMesh() },
     cut = cutOf(look),
-    kind = beardOf(look);
+    kind = beardOf(look),
+    lip = moustacheOf(look);
   if (cut)
     for (const part of [cut, ...(cut.also ?? [])]) growScalp({ ...into, ...(part.together ? SOLID.long : SOLID.short) }, head, look, part);
   if (kind) growBeard({ ...into, ...SOLID.short }, head, look, kind);
+  if (lip) growMoustache({ ...into, ...SOLID.short }, head, look, lip);
 }
 
+const LIP_ALONE = { cheek: 0, lip: 1, chin: 0 },
+  CLIPPED_SHADE = 0.16; // how much of the shade of its hair the skin has where a clipper went closest
 // Combed over its own hairline, hair shades the skin there nearly as much as where it stands thickest: no bare patch shows
 // between the first locks.
 const closed = thick => Math.max(thick, 0.88 * sstep(0.02, 0.4, thick));
@@ -455,12 +495,18 @@ const closed = thick => Math.max(thick, 0.88 * sstep(0.02, 0.4, thick));
  */
 function rootsOf(look) {
   const cut = cutOf(look),
-    kind = beardOf(look);
+    kind = beardOf(look),
+    lip = moustacheOf(look);
   const shaven = kind ? 0 : (look.shaven ?? 0) * 0.34; // the shadow of a beard shaved off
-  if (!cut && !kind && !shaven) return () => 0;
+  if (!cut && !kind && !lip && !shaven) return () => 0;
   const shaded = cut?.bald ? thick => thick * thick : closed; // round a bare crown the hair falls away from its edge, and hides none of it
   return (x, y, z) =>
-    Math.max(shaven && shaven * beard(x, y, z, {}), cut ? shaded(scalp(x, y, z, cut)) : 0, kind ? beard(x, y, z, kind.parts) * 0.75 : 0);
+    Math.max(
+      shaven && shaven * beard(x, y, z, {}),
+      cut ? shaded(scalp(x, y, z, cut)) * (cut.faded ? lerp(CLIPPED_SHADE, 1, Math.sqrt(cut.faded(y, z))) : 1) : 0,
+      kind ? beard(x, y, z, kind.parts) * 0.75 : 0,
+      lip ? beard(x, y, z, LIP_ALONE) * 0.75 : 0,
+    );
 }
 
 export { fromAfar, growLocks, growPersonHair, rootsOf };

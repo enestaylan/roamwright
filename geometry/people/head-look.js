@@ -9,7 +9,7 @@ import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { colorOf } from '../builder/primitives.js';
 import { browsOf } from './face-hair.js';
-import { BEARDS, CUTS } from './hair-cuts.js';
+import { BEARDS, CUTS, MOUSTACHES } from './hair-cuts.js';
 import { AGES } from './hand-part.js';
 import { headWarp } from './head-traits.js';
 import { lidsAtRest } from './person-eyes.js';
@@ -69,6 +69,8 @@ const inkedFace = (face, hair) => ({
 const HAIR_WORDS = {
   cut: [null],
   beardCut: [null],
+  moustacheCut: [null],
+  fade: [null],
   hairColour: [null],
   beardColour: [null],
   browColour: [null],
@@ -96,12 +98,12 @@ function rowOf(what, rows, name) {
  * What was said of the hair, over what a face has already.
  *
  * @param {object} hair Its HairLook.
- * @param {object} words `HAIR_WORDS`, null where nothing was said: `cut` and `beardCut` by name or as a row; `hairColour`, which `beardColour` and
+ * @param {object} words `HAIR_WORDS`, null where nothing was said: `cut`, `beardCut` and `moustacheCut` by name or as a row; `fade`; `hairColour`, which `beardColour` and
  *   `browColour` are too if not said; the others as a HairLook has them.
  * @returns {object} The HairLook with them.
  */
 function haired(hair, words) {
-  const { cut, beardCut, hairColour, beardColour, browColour, ...own } = words,
+  const { cut, beardCut, moustacheCut, hairColour, beardColour, browColour, ...own } = words,
     colour = hairColour ?? hair.colour;
   return {
     ...hair,
@@ -109,6 +111,7 @@ function haired(hair, words) {
     ...said({ colour, beardColour: beardColour ?? hairColour, browColour: browColour ?? hairColour, ...own }),
     ...(cut === null ? {} : { cut: rowOf('cut', CUTS, cut) }),
     ...(beardCut === null ? {} : { beard: rowOf('beard', BEARDS, beardCut) }),
+    ...((moustacheCut ?? null) === null ? {} : { moustache: rowOf('moustache', MOUSTACHES, moustacheCut) }),
   };
 }
 
@@ -140,6 +143,7 @@ function headLook(own) {
       gaunt: own.gaunt,
       weather: own.weather,
       features: { ...traits, spread: own.varied },
+      ...(own.measures && { measures: own.measures }),
       ...said({ hair: hex(own.hairColour), eye: hex(own.iris) }),
     },
     of = grown => personOf(grown ? look : { ...look, child: 1 }, seed),

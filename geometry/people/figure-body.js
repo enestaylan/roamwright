@@ -290,6 +290,7 @@ function buildBody(kit, look, seed, lod) {
     lidRest: head.lidRest,
     eyeP: head.eyeP,
     browP: head.browP,
+    seats: head.seats ?? null, // where glasses lie on a known person's nose and ears (head-seats.js)
     hs: cut,
     hands: fig.hands ?? null, // how a known person's hands are set on their arms (person-flesh.js)
     ...(fig.handSkin && { handSkin: fig.handSkin }), // the hands' own colour in a crowd, and which points are theirs (hand-poses.js)
