@@ -28,7 +28,9 @@ const LYING = 0.004, // metres over the paving
   OVAL = [[0, 0], [0.14, 0.12], [0.24, 0.36], [0.22, 0.62], [0.1, 0.86], [0, 1]], // prettier-ignore
   SHAPES = { lobed: LEAF, oval: OVAL },
   PAPERS = [0xe8e6de, 0xd8d3c4, 0xc7d3da, 0xd9c7a2],
-  GREYS = [0x4d4b48, 0x5c5955, 0x77736b, 0xa39d92];
+  GREYS = [0x4d4b48, 0x5c5955, 0x77736b, 0xa39d92], // of gum, the older the darker
+  SPOTS = { oil: 0x2f2c28, pale: 0x8f8a80 },
+  CIGARETTE = { filter: 0xb9803f, paper: 0xdedacd };
 
 function sheet() {
   const position = [],
@@ -161,15 +163,15 @@ export function strewPaving({ groundAt, isOpen = () => true, leaves = [], kerbs 
           if (insidePolygon(points, x, z) && isOpen(x, z)) lay(x, z);
         }
       };
-    strewn(spots, (x, z) => blot(x, z, 0.12 + 0.75 * random() ** 3, C(random() < 0.75 ? 0x2f2c28 : 0x8f8a80), 0.1 + 0.22 * random()));
+    strewn(spots, (x, z) => blot(x, z, 0.12 + 0.75 * random() ** 3, C(random() < 0.75 ? SPOTS.oil : SPOTS.pale), 0.1 + 0.22 * random()));
     strewn(gum, (x, z) => blot(x, z, 0.009 + 0.016 * random(), C(pick(GREYS)), 0.55 + 0.35 * random(), 0.2));
     strewn(ends, (x, z) => {
       const turn = (random() * TAU) / 2,
         [u, w] = [cos(turn), sin(turn)],
         y = groundAt(x, z) + LYING,
         at = (along, across, up) => [x + u * along - w * across, y + up, z + w * along + u * across],
-        filter = C(0xb9803f),
-        white = C(0xdedacd);
+        filter = C(CIGARETTE.filter),
+        white = C(CIGARETTE.paper);
       const ring = along => [at(along, -0.004, 0), at(along, 0, 0.006), at(along, 0.004, 0)];
       things.lay([...ring(-0.014), ...ring(-0.002), ...ring(0.012)], [filter, filter, filter, filter, white, white, white, white, white], [0, 1, 3, 1, 4, 3, 1, 2, 4, 2, 5, 4, 3, 4, 6, 4, 7, 6, 4, 5, 7, 5, 8, 7]); // prettier-ignore
       count++;

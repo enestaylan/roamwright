@@ -1350,6 +1350,23 @@ severHead(head, { head: { preset: 'skull' }, skin: 0x6b4e35, hair: 0x7a5a3c }, {
 severHead(new GeometryBuilder(), { skin: 0x8a7a70, hair: 0x2a2220 }, { name: 'the sailor', preset: 'long', eyes: 0x9a9a92, lips: 0x6a5550 });
 ```
 
+## The shape of a statue, or of any figure at rest, made on a worker as one still mesh
+
+`statueJobs` of `rendering/people/statue-shape.js`. The shape of a statue before it is cast: a person in their clothes, or any figure, at rest, with what stands beside it, as one still shape. A dressed person takes seconds to make, so a page has it made on a worker.
+
+```js
+import { statueJobs } from 'roamwright/rendering/people/statue-shape.js';
+import { createStatue } from 'roamwright/rendering/people/statue.js';
+
+// in the world's worker, by names of your own
+attachWorker({ port: self, jobs: { ...worldJobs(), ...statueJobs({ poet }) } });
+// on the page: its base stands at once, and he stands on it as soon as he is made
+const statue = createStatue({ ...poet, shape: workers.run('statue shape', { name: 'poet' }) });
+await statue.ready;
+```
+
+**Gives back:** The job, for `attachWorker`. **Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js).
+
 ## The vehicles of a street of today, and one of my own among them
 
 `vehicleKind` of `geometry/vehicles/vehicle-kinds.js`. The vehicles of a town of today, each a recipe of parts: cars (`vehicle-cars.js`), a van, a lorry, a bus and the cars of a tram (`vehicle-large.js`), and a bicycle. They are of no maker and carry no name. A world tells of its own with `defineKind`; from then on the streets, the bays and the fleet know them as they know these. Worker-safe.

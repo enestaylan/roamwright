@@ -9767,23 +9767,6 @@ const line = new Mesh(drawnLine(strokes, { thick: 0.02, color: [0.2, 0.13, 0.06]
 
 **Gives back:** With places, normals and colours.
 
-## The shape of a statue, or of any figure at rest, made on a worker as one still mesh
-
-`statueJobs` of `rendering/people/statue-shape.js`. The shape of a statue before it is cast: a person in their clothes, or any figure, at rest, with what stands beside it, as one still shape. A dressed person takes seconds to make, so a page has it made on a worker.
-
-```js
-import { statueJobs } from 'roamwright/rendering/people/statue-shape.js';
-import { createStatue } from 'roamwright/rendering/people/statue.js';
-
-// in the world's worker, by names of your own
-attachWorker({ port: self, jobs: { ...worldJobs(), ...statueJobs({ poet }) } });
-// on the page: its base stands at once, and he stands on it as soon as he is made
-const statue = createStatue({ ...poet, shape: workers.run('statue shape', { name: 'poet' }) });
-await statue.ready;
-```
-
-**Gives back:** The job, for `attachWorker`. **Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js).
-
 ## The skeleton of a great beast or a dragon, standing
 
 `standingBones` of `geometry/props/standing-bones.js`. The bones of a great beast that went on two legs like a bird, stood up again as it walked: thigh, shin and long foot, toes with their talons, the hips, a spine with its ribs and a tail that goes where there is room for it. For a hall of learning, a hunter's gate, a dragon's grave.

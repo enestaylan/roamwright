@@ -806,7 +806,6 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [the sea or a lake running out through a gap in a wall or a dyke, a weir's head, a sluice that has given way](part.md#the-sea-or-a-lake-running-out-through-a-gap-in-a-wall-or-a-dyke-a-weirs-head-a-sluice-that-has-given-way): `createRaceSheet`
 - [the shadow a column of smoke lays on the ground](part.md#the-shadow-a-column-of-smoke-lays-on-the-ground): `createSmokeShadows`
 - [the shape of a line drawn by hand in sand, on a wall or on a page, with what the point pushed up beside it](part.md#the-shape-of-a-line-drawn-by-hand-in-sand-on-a-wall-or-on-a-page-with-what-the-point-pushed-up-beside-it): `drawnLine`
-- [the shape of a statue, or of any figure at rest, made on a worker as one still mesh](part.md#the-shape-of-a-statue-or-of-any-figure-at-rest-made-on-a-worker-as-one-still-mesh): `statueJobs`
 - [the skeleton of a great beast or a dragon, standing](part.md#the-skeleton-of-a-great-beast-or-a-dragon-standing): `standingBones`
 - [the skull of a great bird or a beaked lizard, the bones of a wing or a tail on the ground](part.md#the-skull-of-a-great-bird-or-a-beaked-lizard-the-bones-of-a-wing-or-a-tail-on-the-ground): `beakedSkull`
 - [the strips of a grid that lie in one outline and not in another](part.md#the-strips-of-a-grid-that-lie-in-one-outline-and-not-in-another): `cellRuns`
@@ -951,6 +950,7 @@ One thing by itself: a person, a horse, a house, a ship, a tree. Take it as it i
 - [the head of a killed beast, or its skin with the head on](whole.md#the-head-of-a-killed-beast-or-its-skin-with-the-head-on): `createBeastSkin`
 - [the looks a crowd's people are picked from, by their kind](whole.md#the-looks-a-crowds-people-are-picked-from-by-their-kind): `createCrowdDresser`
 - [the severed head of a person of my own](whole.md#the-severed-head-of-a-person-of-my-own): `severHead`
+- [the shape of a statue, or of any figure at rest, made on a worker as one still mesh](whole.md#the-shape-of-a-statue-or-of-any-figure-at-rest-made-on-a-worker-as-one-still-mesh): `statueJobs`
 - [the vehicles of a street of today, and one of my own among them](whole.md#the-vehicles-of-a-street-of-today-and-one-of-my-own-among-them): `vehicleKind`
 - [to change one part of a ship there is, or to know a ship of parts by her measures](whole.md#to-change-one-part-of-a-ship-there-is-or-to-know-a-ship-of-parts-by-her-measures): `shipRecipe`
 - [to stop a visitor at the walls and pillars of a building and let them up its steps](whole.md#to-stop-a-visitor-at-the-walls-and-pillars-of-a-building-and-let-them-up-its-steps): `standingGround`

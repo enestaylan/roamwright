@@ -13,7 +13,7 @@
  * await statue.ready;
  * ```
  *
- * @level part
+ * @level whole
  * @need the shape of a statue, or of any figure at rest, made on a worker as one still mesh
  * @module
  */

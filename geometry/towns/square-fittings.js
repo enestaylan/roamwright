@@ -67,14 +67,14 @@ export const SQUARE_FITTINGS = Object.freeze({
       { sides: 14 },
     );
   },
-  /** A bin that hangs before a post, open at the top, a bag's edge over its rim. */
-  postBin(faces, { colour = 0x2f5a3c }) {
+  /** A bin that hangs before a post, open at the top, a bag's edge over its rim, of `bagColour`. */
+  postBin(faces, { colour = 0x2f5a3c, bagColour = 0x23262a }) {
     faces.use(SURFACE.metal, C(IRON), 0.4);
     faces.drum([0, 0, -0.06], 1.12, [0.03, 0.03], 8);
     for (const v of [0.5, 0.88]) faces.slab([-0.03, 0.03], [v, v + 0.03], [-0.05, 0.04], SIDE.all);
     faces.use(SURFACE.metal, C(colour), 0.65);
     faces.turned([0, 0.42, 0.2], [[0, 0], [0.14, 0], [0.155, 0.02], [0.18, 0.54], [0.192, 0.55], [0.192, 0.57], [0.17, 0.57]], { sides: 14 }); // prettier-ignore
-    faces.use(SURFACE.paint, C(0x23262a), 0.1);
+    faces.use(SURFACE.paint, C(bagColour), 0.1);
     faces.turned([0, 0.42, 0.2], [[0.198, 0.5], [0.2, 0.565], [0.186, 0.585], [0.165, 0.55], [0.13, 0.34], [0, 0.3]], { sides: 14 }); // prettier-ignore
   },
   /** A lamp on the ground whose face leans back, to light what stands before it: it looks out of its frame. */
@@ -96,20 +96,20 @@ export const SQUARE_FITTINGS = Object.freeze({
     const rim = 0.02;
     side(at(-half + rim, rim, 0.003), at(half - rim, rim, 0.003), at(-half + rim, high - rim, 0.003), at(half - rim, high - rim, 0.003)); // prettier-ignore
   },
-  /** A bare pole with its ball and its line. */
-  flagpole(faces, { up = 8.4, colour = 0xd8dadb }) {
+  /** A bare pole with its ball and its line, of `lineColour`. */
+  flagpole(faces, { up = 8.4, colour = 0xd8dadb, lineColour = 0xc9c6bb }) {
     faces.use(SURFACE.metal, C(colour), 0.12);
     faces.turned([0, 0, 0], [[0.1, 0], [0.1, 0.03], [0.062, 0.06], [0.058, up * 0.4], [0.034, up - 0.08], [0.02, up - 0.05]], { sides: 12 }); // prettier-ignore
     faces.turned([0, up, 0], ball(0.06, 6), { sides: 10 });
     faces.slab([-0.02, 0.02], [1.1, 1.3], [0.06, 0.09], SIDE.all);
-    faces.use(SURFACE.cloth, C(0xc9c6bb), 0.5);
+    faces.use(SURFACE.cloth, C(lineColour), 0.5);
     for (const u of [-0.014, 0.014]) faces.bar([u, 1.16, 0.095], [u * 0.6, up - 0.12, 0.05], 0.0035);
   },
-  /** A round pillar pasted with `posters`; `round` its radius, `up` its height. */
-  pillar(faces, { pick, posters = 14, round = 0.6, up = 3, colour = 0x8e3b2e }) {
+  /** A round pillar pasted with `posters`; `round` its radius, `up` its height, `footColour` of the concrete it stands on. */
+  pillar(faces, { pick, posters = 14, round = 0.6, up = 3, colour = 0x8e3b2e, footColour = 0x8c8a84 }) {
     const sides = 24,
       random = mulberry32(Math.floor(pick * 9973) + 1);
-    faces.use(SURFACE.concrete, C(0x8c8a84), 0.6);
+    faces.use(SURFACE.concrete, C(footColour), 0.6);
     faces.turned(
       [0, 0, 0],
       [
@@ -136,8 +136,8 @@ export const SQUARE_FITTINGS = Object.freeze({
       },
     );
   },
-  /** Papers behind glass on two posts under a narrow roof; `wide` and `papers`. */
-  board(faces, { pick, wide = 1.6, papers = 9, colour = 0x5f6468 }) {
+  /** Papers behind glass on two posts under a narrow roof; `wide` and `papers`, `feltColour` of what they are pinned to. */
+  board(faces, { pick, wide = 1.6, papers = 9, colour = 0x5f6468, feltColour = 0x4d5a48 }) {
     const half = wide / 2,
       random = mulberry32(Math.floor(pick * 9973) + 7);
     faces.use(SURFACE.metal, C(colour), 0.4);
@@ -145,32 +145,47 @@ export const SQUARE_FITTINGS = Object.freeze({
     faces.slab([-half + 0.03, half - 0.03], [0.85, 2.02], [-0.045, 0.01], SIDE.all);
     faces.slab([-half - 0.08, half + 0.08], [2.1, 2.14], [-0.1, 0.16], SIDE.all);
     for (const v of [0.85, 1.98]) faces.slab([-half + 0.03, half - 0.03], [v, v + 0.04], [0.01, 0.05], SIDE.all);
-    faces.use(SURFACE.cloth, C(0x4d5a48), 0.4);
+    faces.use(SURFACE.cloth, C(feltColour), 0.4);
     faces.panel(-half + 0.03, 0.89, half - 0.03, 1.98, 0.012);
     pasted(random, { wide: wide - 0.16, from: 0.95, to: 1.93, papers }, ({ u, v, layer, colour: paper }) => {
       faces.use(SURFACE.paint, paper, 0.15);
       faces.panel(u[0], v[0], u[1], v[1], 0.012 + layer);
     });
   },
-  /** A box of stone with earth in it, `balls` of clipped box and `poles` standing in it; `wide`, `deep` and `high`. */
-  planter(faces, { wide = 3.4, deep = 1.6, high = 1.1, colour = 0xcdbfa4, balls = 0, poles = 0, up = 8.4, pick }) {
+  /** A box of stone with earth in it, `balls` of clipped box and `poles` standing in it; `wide`, `deep` and `high`; `soilColour`, `leafColour`, `poleColour`. */
+  planter(
+    faces,
+    {
+      wide = 3.4,
+      deep = 1.6,
+      high = 1.1,
+      colour = 0xcdbfa4,
+      balls = 0,
+      poles = 0,
+      up = 8.4,
+      soilColour = 0x4a3b2c,
+      leafColour = 0x35502a,
+      poleColour = 0xd8dadb,
+      pick,
+    },
+  ) {
     const [u, out] = [wide / 2, deep / 2],
       rim = 0.16;
     faces.use(SURFACE.stone, C(colour), 0.4);
     faces.slab([-u, u], [0, high - 0.1], [-out, out], SIDE.all - SIDE.top - SIDE.bottom);
     for (const [a, b] of [[-out - 0.03, -out + rim], [out - rim, out + 0.03]]) faces.slab([-u - 0.03, u + 0.03], [high - 0.1, high], [a, b], SIDE.all); // prettier-ignore
     for (const [a, b] of [[-u - 0.03, -u + rim], [u - rim, u + 0.03]]) faces.slab([a, b], [high - 0.1, high], [-out + rim, out - rim], SIDE.all); // prettier-ignore
-    faces.use(SURFACE.soil, C(0x4a3b2c), 0.6);
+    faces.use(SURFACE.soil, C(soilColour), 0.6);
     faces.slab([-u + rim, u - rim], [high - 0.12, high - 0.07], [-out + rim, out - rim], SIDE.top);
     const random = mulberry32(Math.floor(pick * 9973) + 3);
-    faces.use(SURFACE.grass, C(0x35502a), 0.2);
+    faces.use(SURFACE.grass, C(leafColour), 0.2);
     for (let i = 0; i < balls; i++) {
       const round = Math.min(out - rim * 0.6, u / balls) * (0.62 + 0.16 * random());
       faces.turned([-u + (wide * (i + 0.5)) / balls, high - 0.1 + round * 0.86, 0], ball(round, 8), { sides: 14 });
     }
     for (let i = 0; i < poles; i++) {
       const at = -u + (wide * (i + 0.5)) / poles;
-      faces.use(SURFACE.metal, C(0xd8dadb), 0.12);
+      faces.use(SURFACE.metal, C(poleColour), 0.12);
       faces.turned(
         [at, high - 0.1, 0],
         [

@@ -14,7 +14,8 @@
  */
 import { roundOutline } from './basin.js';
 
-const LAID = 0.003; // metres the slot lies over its slabs, so that it is seen and nobody stumbles
+const LAID = 0.003, // metres the slot lies over its slabs, so that it is seen and nobody stumbles
+  DARK = { slot: 0x141516, joint: 0x151515 }; // what one sees down a slot, and round a plate
 
 /**
  * @param {number[][]} line `[x, z]` points along it. @param {object} o As areas take them, and:
@@ -31,7 +32,7 @@ export const slotDrain = (line, { y, width = 0.42, slot = 0.035, colour = 0xc9c6
     y: y === undefined ? undefined : y + LAID,
     ...(y === undefined && { rise: LAID }),
     surface: 'metal',
-    colour: 0x141516,
+    colour: DARK.slot,
     wear: 0.9,
   },
 ];
@@ -39,10 +40,14 @@ export const slotDrain = (line, { y, width = 0.42, slot = 0.035, colour = 0xc9c6
 /**
  * @param {number} x @param {number} z Its middle. @param {object} [o]
  * @param {number} [o.y] As a drain's. @param {number} [o.round=0.32] Its radius, or half its side. @param {boolean} [o.square=false] @param {number} [o.turn=0] Radians.
- * @param {number} [o.colour=0x4b4946] @param {number} [o.frame=0.05] The ring it lies in, metres; 0 for none.
+ * @param {number} [o.colour=0x4b4946] @param {number} [o.frame=0.05] The ring it lies in, metres; 0 for none. @param {number} [o.frameColour=0x7d7a72]
  * @returns {object[]} Areas: the frame, a dark joint and the plate.
  */
-export function ironCover(x, z, { y, round = 0.32, square = false, turn = 0, colour = 0x4b4946, frame = 0.05, ...more } = {}) {
+export function ironCover(
+  x,
+  z,
+  { y, round = 0.32, square = false, turn = 0, colour = 0x4b4946, frame = 0.05, frameColour = 0x7d7a72, ...more } = {},
+) {
   const outline = r =>
       square
         ? [0, 1, 2, 3].map(k => {
@@ -55,5 +60,9 @@ export function ironCover(x, z, { y, round = 0.32, square = false, turn = 0, col
       ...{ points: outline(r), surface, colour: tone, wear: 0.8 },
       ...(y === undefined ? { rise: LAID * n } : { y: y + LAID * n }),
     });
-  return [...(frame ? [layer(round + frame, 0x7d7a72, 0, 'concrete')] : []), layer(round, 0x151515, 1), layer(round - 0.012, colour, 1.6)];
+  return [
+    ...(frame ? [layer(round + frame, frameColour, 0, 'concrete')] : []),
+    layer(round, DARK.joint, 1),
+    layer(round - 0.012, colour, 1.6),
+  ];
 }
