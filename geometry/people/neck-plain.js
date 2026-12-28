@@ -125,24 +125,23 @@ export function plainNeck(fig) {
     first = body.count,
     lies = [], // of each point, in the order they are laid: how far it lies on the trunk
     tagged = body.tagCol,
-    laid = (p, a) => {
-      const [, y] = p,
-        round = fromFront(a);
-      onNeck(neckAt, p, a);
-      let r = Math.hypot(p[0], p[2] - MIDDLE),
+    laid = (point, a) => {
+      const [, y] = point;
+      onNeck(neckAt, point, a);
+      let reach = Math.hypot(point[0], point[2] - MIDDLE),
         on = 0;
-      const skull = sstep(BEHIND[0], BEHIND[1], round);
-      if (skull && y > SKULL[0][0]) r = lerp(r, Math.max(r, skullAt(y)), skull);
-      if (!bare) r -= SUNK[2] * sstep(SUNK[0], SUNK[1], y);
+      const skull = sstep(BEHIND[0], BEHIND[1], fromFront(a));
+      if (skull && y > SKULL[0][0]) reach = lerp(reach, Math.max(reach, skullAt(y)), skull);
+      if (!bare) reach -= SUNK[2] * sstep(SUNK[0], SUNK[1], y);
       else if (y < trunk.neckY) {
         if (!trunks.has(y)) trunks.set(y, trunkRound(trunk, y));
         const own = trunks.get(y)(a) - LIES,
-          near = Math.max(0, 1 - Math.abs(own - r) / SOFT);
-        on = sstep(MEETS[0], MEETS[1], (own - r) / SOFT);
-        r = Math.max(own, r) + (near * near * SOFT) / 4;
+          near = Math.max(0, 1 - Math.abs(own - reach) / SOFT);
+        on = sstep(MEETS[0], MEETS[1], (own - reach) / SOFT);
+        reach = Math.max(own, reach) + (near * near * SOFT) / 4;
       }
-      p[0] = Math.cos(a) * r;
-      p[2] = MIDDLE + Math.sin(a) * r;
+      point[0] = Math.cos(a) * reach;
+      point[2] = MIDDLE + Math.sin(a) * reach;
       lies.push(on);
     },
     // what a point follows as the head turns, by where it is

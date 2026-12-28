@@ -9,8 +9,9 @@ import { clamp, sstep } from '../../math/numbers/scalar.js';
 import { neckField } from './body-form.js';
 import { AXIS, MIDDLING } from './neck-form.js';
 
-const RISES = 0.42, // metres up for each one out to the side
-  LOW = 1.38, // the feet of the lines the neck is measured along: from here
+/** How the lines a neck is measured along slant: metres up for each one out to the side, as the shoulders rise to it. */
+const RISES = 0.42;
+const LOW = 1.38, // the feet of the lines the neck is measured along: from here
   HIGH = 1.665, //   to there
   APART = 0.0095, // so far from one to the next,
   ROUND = 28, //    and so many from the throat round to the nape

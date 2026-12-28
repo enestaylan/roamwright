@@ -29,9 +29,11 @@ const OVER = [0.0009, -0.0016, -158, -178], // how far over the body's skin the 
   NECK_BONES = [HEAD, NECK, CHEST],
   HOLDS = { [HEAD]: 1, [NECK]: 0, [CHEST]: -1 },
   _follows = [1, 0],
-  UNDONE = 6, // rounds in which a point's place on the sculpted body is found
-  OPEN = 226, // how open to the light bare skin is, of 255
-  BODY_SKIN = FLESH.skin + 0.05; // the tag of the body's bare skin: hardly lined
+  UNDONE = 6; // rounds in which a point's place on the sculpted body is found
+/** How open to the light the body's bare skin is, of 255. */
+const OPEN = 226;
+/** The tag of the body's bare skin: hardly lined. */
+const BODY_SKIN = FLESH.skin + 0.05;
 
 /**
  * How far down the neck a point of the figure counts, in the head's millimetres.

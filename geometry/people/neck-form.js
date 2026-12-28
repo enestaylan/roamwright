@@ -112,7 +112,8 @@ function neckNumbers({ w = 1, belly = 0, gaunt = 0, age = 0, child, proportions,
   return out;
 }
 
-const AXIS = -0.032; // how far forward the middle of the neck stands at its foot
+/** How far forward the middle of the neck stands at its foot, metres. */
+const AXIS = -0.032;
 
 // The column, from inside the skull down into the chest: height, how far forward its middle is, how far before and behind that it reaches, half its breadth.
 const COLUMN = [
@@ -125,16 +126,16 @@ const COLUMN = [
 ];
 
 // The cords of the nape and the slopes to the shoulders.
-function toShoulders({ breadth: b, depth, slope }, shoulders, thick, bulk) {
+function toShoulders({ breadth, depth, slope }, shoulders, thick, bulk) {
   const out = 0.5 * (slope - 1);
   return [
     // the cords of the nape, which spread below into the slopes to the shoulders
     {
       muscle: [
-        [0.016 * b, 1.64, -0.052 * depth, 0.015 * thick],
-        [0.019 * b, 1.6, -0.058 * depth, 0.0165 * thick],
-        [0.024 * b, 1.56, -0.063 * depth, 0.0185 * thick],
-        [0.035 * b, 1.528, -0.065, 0.0205 * thick],
+        [0.016 * breadth, 1.64, -0.052 * depth, 0.015 * thick],
+        [0.019 * breadth, 1.6, -0.058 * depth, 0.0165 * thick],
+        [0.024 * breadth, 1.56, -0.063 * depth, 0.0185 * thick],
+        [0.035 * breadth, 1.528, -0.065, 0.0205 * thick],
         [0.06 * shoulders, 1.497, -0.058, 0.0225 * thick],
         [0.1 * shoulders, 1.4665, -0.04, 0.023],
         [0.148 * shoulders, 1.434, -0.014, 0.018],
@@ -144,9 +145,9 @@ function toShoulders({ breadth: b, depth, slope }, shoulders, thick, bulk) {
     // the upper edge of those slopes: from the skull it lies along the column, and leaves it in a long hollow curve
     {
       muscle: [
-        [0.037 * b, 1.612, -0.044, 0.011 * thick],
-        [0.041 * b, 1.565, -0.048, 0.0135 * bulk ** 0.15],
-        [0.055 * b + 0.024 * out, 1.526, -0.05, 0.0165 * bulk ** 0.4],
+        [0.037 * breadth, 1.612, -0.044, 0.011 * thick],
+        [0.041 * breadth, 1.565, -0.048, 0.0135 * bulk ** 0.15],
+        [0.055 * breadth + 0.024 * out, 1.526, -0.05, 0.0165 * bulk ** 0.4],
         [(0.083 + 0.03 * out) * shoulders, 1.492, -0.044, 0.0185 * bulk ** 0.4],
         [0.118 * shoulders, 1.4615, -0.03, 0.019],
         [0.15 * shoulders, 1.436, -0.014, 0.017],
@@ -167,26 +168,25 @@ function toShoulders({ breadth: b, depth, slope }, shoulders, thick, bulk) {
 function neckParts(numbers, shoulders = 1, slopes = true) {
   const { breadth, depth, muscle, fat, bands, apple, nape, hollow, vertebra, head = 1, own } = numbers,
     bulk = 0.6 + 0.4 * muscle, // what of a muscle's thickness is told by how strong it is
-    b = breadth,
     thick = 0.72 + 0.28 * bulk,
     parts = [
       {
-        loft: COLUMN.map(([y, z, before, behind, half]) => [y, z, before * depth, behind * depth, half * b, 2.15, 2.15, 0]),
+        loft: COLUMN.map(([y, z, before, behind, half]) => [y, z, before * depth, behind * depth, half * breadth, 2.15, 2.15, 0]),
         k: 0.02,
       },
       // the bands, from behind the ears to the pit of the throat
       {
         muscle: [
-          [0.047 * b, 1.627, -0.032, 0.0085 * thick],
-          [0.0425 * b, 1.592, -0.022, 0.0098 * thick],
-          [0.036 * b, 1.555, -0.004 * depth, 0.0102 * thick],
-          [0.025 * b, 1.515, 0.0115 * depth, 0.0092 * thick],
+          [0.047 * breadth, 1.627, -0.032, 0.0085 * thick],
+          [0.0425 * breadth, 1.592, -0.022, 0.0098 * thick],
+          [0.036 * breadth, 1.555, -0.004 * depth, 0.0102 * thick],
+          [0.025 * breadth, 1.515, 0.0115 * depth, 0.0092 * thick],
           [0.0115, 1.474, 0.0265, 0.0062],
         ],
         k: lerp(0.034, 0.012, Math.min(1, 0.4 * bands)),
       },
       ...(slopes ? toShoulders(numbers, shoulders, thick, bulk) : []),
-      { ball: [0, 1.628, -0.054 * depth], r: [0.036 * b, 0.04, 0.026], k: 0.035 }, // where the nape's muscles hold on to the skull
+      { ball: [0, 1.628, -0.054 * depth], r: [0.036 * breadth, 0.04, 0.026], k: 0.035 }, // where the nape's muscles hold on to the skull
       // the windpipe, and the voice box on it
       {
         muscle: [
@@ -211,7 +211,7 @@ function neckParts(numbers, shoulders = 1, slopes = true) {
       r: [0.03 + 0.014 * fat, 0.024 + 0.008 * fat, 0.016 + 0.016 * fat],
       k: 0.02 + 0.016 * fat,
     }); // under the chin
-    parts.push({ ball: [0.024 * b, 1.568, 0.006 * fat - 0.006], r: [0.02 + 0.02 * fat, 0.042, 0.028], k: 0.025 }); // at its sides
+    parts.push({ ball: [0.024 * breadth, 1.568, 0.006 * fat - 0.006], r: [0.02 + 0.02 * fat, 0.042, 0.028], k: 0.025 }); // at its sides
     parts.push({ ball: [0, 1.572, -0.056 - 0.012 * fat], r: [0.036, 0.028, 0.014 + 0.016 * fat], k: 0.02 }); // and the roll of a full nape
   }
   const made = own ? own(parts, numbers) : parts;
@@ -250,17 +250,24 @@ function forHead(part, head) {
  * @returns {object[]}
  */
 function inHead(parts, [up, forward]) {
-  const mm = v => v * 1000,
-    at = ([x, y, z, ...more]) => [mm(x), mm(y - up), mm(z - forward), ...more];
+  const small = v => v * 1000,
+    at = ([x, y, z, ...more]) => [small(x), small(y - up), small(z - forward), ...more];
   return parts.map(part => {
-    const out = { ...part, k: part.k && mm(part.k) };
+    const out = { ...part, k: part.k && small(part.k) };
     if (part.loft)
-      out.loft = part.loft.map(([y, z, a, b, half, ...more]) => [mm(y - up), mm(z - forward), mm(a), mm(b), mm(half), ...more]);
-    if (part.muscle) out.muscle = part.muscle.map(row => [...at(row).slice(0, 3), mm(row[3])]);
+      out.loft = part.loft.map(([y, z, a, b, half, ...more]) => [
+        small(y - up),
+        small(z - forward),
+        small(a),
+        small(b),
+        small(half),
+        ...more,
+      ]);
+    if (part.muscle) out.muscle = part.muscle.map(row => [...at(row).slice(0, 3), small(row[3])]);
     if (part.crease) out.crease = part.crease.map(at);
     for (const name of ['ball', 'swell']) if (part[name]) out[name] = at(part[name]);
-    if (part.r) out.r = Array.isArray(part.r) ? part.r.map(mm) : mm(part.r);
-    if (part.by) out.by = mm(part.by);
+    if (part.r) out.r = Array.isArray(part.r) ? part.r.map(small) : small(part.r);
+    if (part.by) out.by = small(part.by);
     return out;
   });
 }
