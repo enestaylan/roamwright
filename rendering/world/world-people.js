@@ -68,6 +68,7 @@ export function standWorldPeople({
   spaces,
   groundAt,
   list = [],
+  movers,
   count = list.length || movers ? 0 : 20,
   roads = [],
   homes = [],
@@ -79,7 +80,6 @@ export function standWorldPeople({
   workers = null,
   crowds: more = {},
   createCrowds = createCrowdSystem,
-  movers,
 }) {
   const doors = homes.map(({ x, z, d, rot }) => ({
       x: x + (Math.sin(rot) * d) / 2,

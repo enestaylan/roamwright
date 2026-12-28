@@ -24,6 +24,8 @@ import { insidePolygon } from '../../math/plane/polygon.js';
 import { boxesOfRoom } from '../../geometry/premises/room-boxes.js';
 import { fitRoom, isFitted } from '../../geometry/premises/room-fittings.js';
 import { buildCell } from '../../geometry/premises/room-faces.js';
+import { shareAt } from './place-hours.js';
+import { PLACE_PEOPLE } from './place-people.js';
 import { MOST_SEATS_APART, SEAT_HEIGHT } from './seat-measures.js';
 
 /** What people do in a room, by a word of `does`: what their hands are at, each with how often, and how many minutes one stays. A world adds its own words. */
@@ -95,6 +97,22 @@ function waysOfBox({ x, z, yaw, wide, deep, doors }, isFurnished) {
   };
 }
 
+// How many of all are there by the hour, and how many of those sit: as full as the rooms are, and those who pass.
+function dayOf(seated, passing) {
+  const whole = Math.max(
+      1,
+      seated.reduce((sum, { many }) => sum + many, passing),
+    ),
+    times = [...new Set([0, ...seated.flatMap(({ hours }) => (Array.isArray(hours) ? hours.map(([hour]) => hour) : []))])].sort(
+      (a, b) => a - b,
+    ),
+    sitting = times.map(hour => seated.reduce((sum, { many, hours = 1 }) => sum + many * shareAt(hours, hour), 0));
+  return {
+    out: times.map((hour, i) => [hour, (sitting[i] + passing) / whole]),
+    stay: times.map((hour, i) => [hour, sitting[i] / Math.max(1, sitting[i] + passing)]),
+  };
+}
+
 /**
  * @param {ReturnType<typeof import('../../geometry/premises/building-plan.js').readBuilding>} building
  * @param {{ storey?: number, room?: string, does: string | Record<string, number>, share?: number, many?: number, minutes?: number[], hours?: number | [number, number][], seats?: string[] }[]} rows Each a `room` by its name on a
@@ -129,6 +147,7 @@ export function peopleIndoors(building, rows, { seed = 0, doings = INDOORS, kind
       stays = [],
       blocks = [],
       walls = [];
+    const seated = [];
     let count = 0,
       passing = 0;
     for (const row of here)
@@ -161,6 +180,7 @@ export function peopleIndoors(building, rows, { seed = 0, doings = INDOORS, kind
           wanted = Math.min(seats.length, row.many ?? Math.round(seats.length * (row.share ?? 0.5))),
           [frame] = lines;
         count += wanted;
+        seated.push({ many: wanted, hours: row.hours });
         for (const party of parties(seats, random)) {
           const spots = party.map(seat => {
             const [x, z] = put(seat.x - Math.sin(seat.yaw) * SEAT_BACK, seat.z - Math.cos(seat.yaw) * SEAT_BACK);
@@ -189,7 +209,8 @@ export function peopleIndoors(building, rows, { seed = 0, doings = INDOORS, kind
       ...{ ways, doors, stays, blocks, seed: seed + storey, count: count + passing },
       heightAt: () => building.y + y,
       isFree: (x, z) => !walls.some(points => insidePolygon(points, x, z)),
-      day: { out: 1, stay: count / Math.max(1, count + passing) },
+      day: dayOf(seated, passing),
+      manners: { ...PLACE_PEOPLE, settlers: count / Math.max(1, count + passing) },
       seen: 60,
     };
   });
