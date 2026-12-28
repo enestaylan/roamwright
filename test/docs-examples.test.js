@@ -356,7 +356,8 @@ for (const folder of ['geometry', 'math', 'motion', 'rendering', 'runtime'])
   }
 const examples = [...written.values()].map(({ files, code }) => ({
   files,
-  name: `${files.join(', ')}: ${code.match(/^(?!import).*\w.*$/m)[0].slice(0, 70)}`,
+  // named by the first file that prints it, as ever: a failure of main's own is told from the lane's by name (main_then.py)
+  name: `${files[0]}: ${code.match(/^(?!import).*\w.*$/m)[0].slice(0, 70)}`,
   code,
 }));
 
