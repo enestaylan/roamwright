@@ -633,6 +633,22 @@ country.ground(island, { x: 0, z: 0, size: 160, cells: 32, heightAt: groundAt, t
 country.sea(island, { x: 0, z: -900, width: 1800, depth: 900, y: 0.4 });
 ```
 
+## A sports hall, a playing field or a ring to fight in, with its lines, hoops, net and a stand
+
+`playingHall` of `geometry/rooms/playing-hall.js`. A hall or a yard to play in: a court's floor with the lines of one game or of several over each other, the hoops or the net it is played at, bars up a wall and a stand for those who look on.
+
+```js
+import { startRoom } from 'roamwright/geometry/rooms/room-frame.js';
+import { playingHall } from 'roamwright/geometry/rooms/playing-hall.js';
+
+const room = startRoom('sports', { x: 0, z: 0 });
+const { rings, seats } = playingHall(room, { games: ['basketball', 'volleyball', 'badminton'], stand: { rows: 5 }, bars: 8 }); // a school's
+playingHall(room, { games: ['tennis'], net: { thing: 'tennisNet' }, hoops: null, floor: 0x9a5a3c, around: 5 }); // a clay court out of doors
+playingHall(room, { games: [{ long: 14, wide: 14, lines: [{ ring: [0, 0], radius: 5 }] }], hoops: null, stand: { rows: 3 }, floor: 0xb49a6c }); // a ring to wrestle in
+```
+
+**Gives back:** The rings' middles in the world, the seats and the floor's height as `tieredHall` gives them, and how far the floor goes along x and along z, metres.
+
 ## A square, a park or a campus: paving, lawns, roads, terraces, walls and steps cut exactly along their edges
 
 `layGround` of `geometry/ground/laid-ground.js`. Ground laid out in areas, as in a park, a square or a campus: paving, lawns, roads and beds, each cut exactly along its edge, some lower or higher than what is beside them, with kerbs and walls where two meet, flights of steps between two levels, and holes where houses stand. One call tells how high it is anywhere, what it is made of, and gives it square by square as faces of the town's material. Worker-safe.
