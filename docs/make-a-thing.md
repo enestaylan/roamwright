@@ -34,6 +34,9 @@ A word goes to every part that takes it, unless the kind's recipe has fixed it f
 | To give light                  | `candle`, `dishCandle`, `candlestick`, `candelabra`, `oilLamp`, `lampStand`, `lantern`, `torch`, `poleTorch`, `brazier`, `tallBrazier`, `columnBrazier`, `censer`; on a wall `wallLantern`, `wallTorch`, `wallCresset`, `wallSconce`, `crystalSconce`; on a `chain` `hangingLantern`, `hangingLamp`; and by electricity `ceilingBox` (`case: { front }` `'milky'`, `'slats'` or `'tubes'`), `tubeLight`, `downlight` (`can: { out, stem, tilt }` under the ceiling, or turned at a wall), `shadeLamp` (`shade: { shape }` a `'dome'`, `'cone'`, `'drum'` or `'bell'`), `wallGlobe`, `exitSign`: these are set down where the ceiling or the wall is   |
 | Doors and fronts               | `roomDoor`, `panelledDoor`, `glazedDoors`, `glazedEntrance`: see [Doors, glazed fronts and names](#doors-glazed-fronts-and-names)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | On a corridor's wall           | `radiator` (`body: { make }` a `'panel'`, `'columns'` or `'rungs'`), `hoseCabinet`, `firstAidCase`, `fuseBox` (`case: { open, pane, sunk }`), `alarmBox`, `lightSwitch`, `wallSocket` (`box: { fields }` side by side), `roomSign`, `wallName`                                                                                                                                                                                                                                                                                                                                                                                                        |
+| In a laboratory                | `labBench`, `labIsland` (one works at both its sides), `labSink`, `fumeCupboard` (`cabinet: { open }` its pane, from 0 to 1), `opticalTable`, `opticMount` (`mount: { holds }` a `'lens'`, `'mirror'`, `'laser'` or `'stage'`), `microscope` (`eyes`, `objectives`), `tubeRack`, `conicalFlask`, `roundFlask`, `beaker`, `measuringGlass`, `reagentBottle`, `drenchShower`                                                                                                                                                                                                                                                                            |
+| In a sickroom                  | `examCouch` and `hospitalBed` (`pads: { raised }` the head), `bedCurtain` (it hangs from the ceiling; `cloth: { drawn }`), `bodyScales`, `dripStand`, `medicineCabinet`, `trolley`                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| In a hall of many storeys      | `piercedWall`, `tallWindow`, `barrelSkylight`, `galleryEdge`, `roundStair`: see [A hall of many storeys](#a-hall-of-many-storeys)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | Out of doors                   | `stall`, `marketShade`, `grill`, `skewer`, `ridgeTent`, `wallTent`, `hearth`, `cookfire`, `logSeat`, `choppingBlock`, `woodpile`, `ashes`, `fallenTent`, `blanketOver` (over who sleeps or what is hidden), `tipi`, `domeTent`, `burntTent`, `yurt`, `poleTripod`, `meatTripod`                                                                                                                                                                                                                                                                                                                                                                       |
 | In a farmyard                  | `well`, `trough` (of `'stone'` or `'wood'`), `strawBale` (`round` or not), `straw` over a floor, `plough`, `punt`, a `punt` on the bank                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | In a hall and a tomb           | `armsRack` (`arms: { tools: [['sword'], ['daggers', 'knife']] }`, a row of names for each rail in `frame: { hung }`), `pegRail`, `shield`, `looseTool` (any `tool` by its name, lying, or it `leans`), `practicePost`, `fireplace` (`beam: 0x4a3826` for a mantel of wood), `stoneCoffin`, `boneThrone`, `doorLeaf` (whole or `split`)                                                                                                                                                                                                                                                                                                                |
@@ -620,7 +623,7 @@ const { flames } = furnishRoom(room, 'tavern', {
 });
 ```
 
-The uses are `study`, `bedchamber`, `diningHall`, `tavern`, `store` and `barracks`, and of today `office`, `computerRoom`, `classroom`, `seminarRoom` and `waitingRoom` (`geometry/rooms/workplace-uses.js`), whose back wall has the board and whose front the door. What finds no room is left out, the least needed first. `style` is told to every thing that takes the word, and a kind's name in it changes that kind alone. `flames` are the places where candles burn, for your lamps.
+The uses are `study`, `bedchamber`, `diningHall`, `tavern`, `store` and `barracks`, and of today `office`, `computerRoom`, `classroom`, `seminarRoom`, `laboratory`, `waitingRoom` and `examinationRoom` (`geometry/rooms/workplace-uses.js`), whose back wall has the board and whose front the door. What finds no room is left out, the least needed first. `style` is told to every thing that takes the word, and a kind's name in it changes that kind alone. `flames` are the places where candles burn, for your lamps.
 
 ## A hall whose seats rise, and its door
 
@@ -645,6 +648,33 @@ furnish(corridor, 'doorCanopy', { z: 6, wide: 7, deep: 3, high: 3.1, posts: 3, s
 - The rows by themselves are `raisedRows`; whatever takes `wide` and `radius` stands on its joint `rows`: `tipSeats`, `rowDesk`, pews of your own. `open: true` makes them boards on frames, for a stand out of doors.
 - A canopy is `flat`, `sloped`, `folded`, `arched` or an `awning`; `glazed` makes it of panes on ribs; `posts`, `held: 'rods'` or `'brackets'` say what carries it, and `soffit` is `plain`, of `slats` or of `coffers`. Its joint `face` is for the letters of a name.
 - What hangs on a board or a wall is a `drawnSheet`: it `shows` a `plan`, `words`, a `sketch`, `fields` of color, `land` or a `poster`, another by each seed.
+
+## A hall of many storeys
+
+What a tall hall under a glass roof is put together from: the entrance of a school or a hotel, a library, a cloister, a market.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { buildThing } from 'roamwright/geometry/props/thing-kinds.js';
+import { stepOfRoundStair } from 'roamwright/geometry/props/round-stair.js';
+
+const hall = new GeometryBuilder(),
+  stair = { high: 4, well: 0.6, wide: 1.2, turn: 4.7 },
+  tiers = [
+    { foot: 0, high: 3.1 }, // arches one goes through
+    { foot: 4.4, high: 2.6 },
+  ];
+buildThing(hall, 'piercedWall', { wide: 16, high: 8, across: 4, ribs: 0.4, tiers });
+buildThing(hall, 'galleryEdge', { at: [0, 4, 2], line: [[-8, 0, 0], [8, 0, 0], [8, 0, 6]] }); // round a corner
+buildThing(hall, 'barrelSkylight', { at: [0, 8, 6], wide: 6, long: 12 });
+buildThing(hall, 'roundStair', { at: [4, 0, 6], ...stair });
+stepOfRoundStair(stair, 0.2, 1.1); // how high whoever climbs it stands there, or null
+```
+
+- `piercedWall` has a row of openings for each of its `tiers`. Their `head` is `'round'`, `'pointed'`, `'bowed'` or `'flat'`, `bars` glazes them, and its joints `openings` are where doors, rails and curtains go.
+- `galleryEdge` follows any `line`, up a stair too. `edge: { make }` is `'solid'`, `'rails'`, `'bars'` or `'glass'`.
+- `barrelSkylight` is round, or `pitched`; `ends: 'open'` for a walk between two houses.
+- `roundStair` winds the other way with `turn` under nought. With a broad `well` it is the grand stair of an entrance.
 
 ## A style and a kind of your own
 
@@ -705,6 +735,11 @@ Its rows take `against` a wall or a place in the room, `along` it from 0 to 1, `
 | `geometry/props/tube-parts.js`       | `tubeFrame`, `shellSeat`, `writingArm`, `sheetTop`                                                                                             |
 | `geometry/props/beam-seats.js`       | `seatBeam`                                                                                                                                     |
 | `geometry/props/desk-parts.js`       | `panelEnds`, `steelCase`, `uprightShelving`                                                                                                    |
+| `geometry/props/lab-parts.js`        | `serviceShelf`, `serviceTaps`, `drawnCabinet`, `tubeRack`, `drenchShower`                                                                      |
+| `geometry/props/optics-parts.js`     | `holedSlab`, `stoutLegs`, `rodMount`, `microscopeBody`                                                                                         |
+| `geometry/props/sickroom-parts.js`   | `paddedTop`, `curtainRail`, `standingScales`, `dripStand`                                                                                      |
+| `geometry/props/hall-parts.js`       | `piercedWall`, `barrelSkylight`, `edgeRail`                                                                                                    |
+| `geometry/props/round-stair.js`      | `roundStair` (`stepOfRoundStair` tells how high its steps are)                                                                                 |
 | `geometry/props/screen-parts.js`     | `flatScreen`, `keyPad`, `mouseOnPad`, `laptopBody`, `towerCase`, `deskTelephone`, `projectorBody`, `rollSheet`                                 |
 | `geometry/props/electric-parts.js`   | `lightCase`, `spotCan`, `cordShade`, `litSign`                                                                                                 |
 | `geometry/props/casework-parts.js`   | `doors`, `drawers`                                                                                                                             |

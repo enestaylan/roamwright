@@ -80,7 +80,7 @@ const BEDDED = [stoneHearth, trunk, plough, THINGS.ledgedStone.recipe.stone.part
     (
       'flake legOfMeat cutOfMeat clayBomb breachingCharge boneWhistle conch eel carriedChild swaddledChild slungPack leatherStrap ' +
       'breastplate spreadWings quiver rope hangingGlobe ringLamp wallScreen rollScreen glassCanopy domeAwning ' +
-      'ceilingBox tubeLight downlight shadeLamp wallGlobe exitSign hoseCabinet firstAidCase fuseBox alarmBox lightSwitch wallSocket roomSign extractHood'
+      'ceilingBox tubeLight downlight shadeLamp wallGlobe exitSign hoseCabinet firstAidCase fuseBox alarmBox lightSwitch wallSocket roomSign extractHood bedCurtain'
     ).split(' '),
   ),
   TOLD = { rope: { to: [0, 1.5, 0] } }, // what cannot be made untold
