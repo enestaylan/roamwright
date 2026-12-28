@@ -2272,6 +2272,23 @@ const into = new GeometryBuilder();
 severedHand(into, { skin: 0x8a5a3c });
 ```
 
+## A hand drawn out of blood, mud, paint or dough
+
+`coverHand` of `rendering/people/covered-hand.js`. What covers somebody's hand to the wrist, blood, mud, flour, gilt, cut to the hand as its fingers lie at that moment and hung on it, a little larger than the skin under it. Its fingertips are told, for what drips from them (`createFallingDrops`, effects/falling-drops.js).
+
+```js
+import { Object3D, Scene } from 'three';
+import { coverHand } from 'roamwright/rendering/people/covered-hand.js';
+
+const scene = new Scene(), wrist = new Object3D(); // a figure's own: `figure.handR`, with the grip of its fingers, `figure.gripR`
+scene.add(wrist);
+const { group, tips } = coverHand({ wrist, color: 0x6e1210 });
+console.log(tips.length); // 5
+group.removeFromParent(); // washed off
+```
+
+**Gives back:** What hangs on the wrist, and in its frame where each fingertip is, the thumb's last.
+
 ## A hand, empty or round what it holds
 
 `hand` of `geometry/people/hand-part.js`. A hand by itself: the one sculpted hand everybody in the engine has, of any skin, size, age and build, with two to six fingers, at rest or closed on what it holds. A statue, a puppet, a glove on a shelf or a people of one's own takes it as it is; the bodies of the engine's own people end in it too (figure-hands.js).
@@ -2404,6 +2421,21 @@ const into = houses.site(houses.kitNew(), { seed: 3 });
 refuseHeap(into, { ahead: 2, wide: 3.4, deep: 2, high: 0.6, rags: 9, cloths: [0x6b5a48, 0x7d4a38] });
 ```
 
+## A heap of severed heads, on a deck, before a gate or at a gallows' foot
+
+`headHeap` of `geometry/props/head-heap.js`. A low heap of heads struck from their bodies, as a conqueror or an executioner leaves one: most lie face up or on a cheek, their faces turned out of the heap. Their eyes are told, for irises that follow whoever goes by (`createWatchingEyes`, rendering/people/watching-eyes.js).
+
+```js
+import { GeometryBuilder, createUnitShapes } from 'roamwright';
+import { headHeap } from 'roamwright/geometry/props/head-heap.js';
+
+const builder = new GeometryBuilder();
+const eyes = headHeap(builder, createUnitShapes(), { count: 64, wide: 1.3, looks: [{ skin: 0x1f1c1c, braids: 6 }, { skin: 0x9a7a62 }] });
+console.log(eyes.length); // 128
+```
+
+**Gives back:** Their eyes, in the sink's frame.
+
 ## A hearth for the middle of a hall
 
 `buildLonghouseHearth` of `geometry/towns/longhouse-hearth.js`. A long hearth of kerbed stone, for the middle of a hall or a longhouse: ash, embers, logs, and firedogs with their spit. Worker-safe.
@@ -2472,6 +2504,23 @@ hole.cool(2.5); // in every frame, the seconds since it was burnt
 ```
 
 **Gives back:** The hole, and what sets it for the seconds since it was burnt.
+
+## A hole stove in a ship's or a boat's side, by a ram, a rock or a shot
+
+`stoveHole` of `geometry/ships/stove-hull.js`. The hole in a ship's side where she was rammed or struck a rock: the dark of her hold in it, and round it the broken ends of her strakes, each snapped off where it gave way and sprung out of the line of the hull. It lies on her side, which looks to +z: turned to it, on a whole hull.
+
+```js
+import { createHouseKit, createUnitShapes } from 'roamwright';
+import { shipLines } from 'roamwright/geometry/ships/ship-lines.js';
+import { onHullSide, stoveHole } from 'roamwright/geometry/ships/stove-hull.js';
+
+const houses = createHouseKit({ shapes: createUnitShapes() });
+const into = houses.site(houses.kitNew(), { seed: 2 });
+stoveHole(into, { up: 0.8, wide: 4.8, high: 3.6, wood: 0x221e1c }); // what a ram has done
+stoveHole(into, { aside: 8, wide: 1.2, high: 0.5, strake: 0.12, wood: 0x5a4a3a }); // a boat's side on a rock
+const lines = shipLines({ L: 9, beam: 2, draught: 0.9, waist: 0.7, stern: 'pointed' });
+stoveHole(into, { at: onHullSide(lines, { along: 3, up: 0.6, side: -1 }), wide: 1, high: 0.4 }); // where her planks run there
+```
 
 ## A hole torn in the air that someone comes or goes through
 
@@ -4351,6 +4400,24 @@ shield(into, { wide: 0.85, fields: [0x7a2f26, 0xc9b98a], leans: 0.25 }); // roun
 shield(into, { wide: 0.6, high: 1.05, shape: 'kite' });
 ```
 
+## A ship becalmed or hove to, that one walks aboard of while she moves
+
+`createShipAtSea` of `motion/ships/ship-at-sea.js`. A whole ship that lies in one place on an open sea: she rolls, pitches and heaves with it, what hangs in her swings, and she carries whoever walks her deck. The sea may change under her: write to `sea` and she follows.
+
+```js
+import { shipStops, createShipAtSea } from 'roamwright/motion/ships/ship-at-sea.js';
+
+const spec = { L: 12, beam: 3, draught: 1.6, masts: [{ z: -2 }] };
+const ship = { group: null, deckAt: () => 1.4, half: z => 3 * Math.sqrt(Math.max(0, 1 - (z / 12) ** 2)) }; // what the ship kit's buildShip gives
+const lies = createShipAtSea(ship, { spec, x: 40, z: 10, sea: { open: 0.4 } });
+lies.sea.open = 1.4; // a storm
+console.log(lies.deckHeight(41, 12, 3.5)); // metres, 3.5 s on the clock
+console.log(lies.deckHeight(90, 12, 3.5)); // null: beside her
+console.log(shipStops(ship, { spec, x: 40, z: 10 }).length); // her rails and masts
+```
+
+**Gives back:** `update` sets her where she is at a time of the clock; `deckHeight`, of her deck then, null beside her.
+
 ## A ship that lies in the water, not on the picture of it
 
 `createHullWater` of `rendering/water/hull-water.js`. The water as it meets the hulls near the eye. A sheet of water is drawn flat, its waves only in its light, so a hull's waterline was ruled along her side and she seemed to stand on the picture of a sea. Each of the nearest hulls is given a collar of water (geometry/people/hull-collar.js) in the very material of the sheet she floats on: there the waves rise and wash along her planking, with foam where they slap it, her shade on the water, and her side seen in it where no mirror is drawn (`HULL_WATER_GLSL`, read by water-material.js).
@@ -5999,6 +6066,22 @@ console.log(paint.on(1, 2.6, -1), paint.under(0.5, 2)); // 0 to 1, on a wall and
 
 **Gives back:** The share of the place that is stained: `on` the walls and the roof, `y` over the floor; and spattered on the floor `under` it.
 
+## Blood, water or oil that drips from a hand, a blade or a roof's edge
+
+`createFallingDrops` of `rendering/effects/falling-drops.js`. Drops that gather, one by one, at places that may move, a hand's fingertips, a blade's point, an eaves' edge, swell there, let go and fall to what is under them, then gather again.
+
+```js
+import { Object3D } from 'three';
+import { createFallingDrops } from 'roamwright/rendering/effects/falling-drops.js';
+
+const room = new Object3D(),
+  drops = createFallingDrops({ parent: room, waits: [0.2, 0.75, 0.45], color: 0x84150f });
+drops.start();
+drops.update(1 / 60, (which, out) => out.set(0.02 * which, 1.1, 0), 0.8); // every frame: where each gathers, and the height it falls to
+```
+
+**Gives back:** `update` is told where each drop gathers now, in the parent's frame, and the height it falls to.
+
 ## Bones lying about over an open ground
 
 `strewBones` of `geometry/props/bone-field.js`. Bones lying loose over ground where many have died or been eaten: a battlefield years after, a beast's lair, the floor under a tower. Long bones and skulls, each of a shade of its own; near or far they are one drawn batch. (A few bones on a floor are the kind `strewnBones`; a heap is `emberBoneHeap` or `ashBoneMound`, geometry/props/bone-heaps.js.)
@@ -7424,6 +7507,17 @@ const posts = createDullMaterial(),
   farTrees = createDullMaterial({ roughness: 1 });
 ```
 
+## Planks and spars afloat after a wreck, jammed in a channel or heaped along a flood's edge
+
+`flotsam` of `geometry/props/flotsam-parts.js`. Wreckage afloat: broken planks, spars and shingles that ride just awash, thrown together any way or carried along by a current. Each lies half under, a little tipped.
+
+```js
+import { flotsam } from 'roamwright/geometry/props/flotsam-parts.js';
+
+flotsam(into, { wide: 40, deep: 26, count: 120 }); // after a wreck, on open water
+flotsam(into, { wide: 12, deep: 80, count: 300, along: 0, strays: 0.5, keeps: (x) => Math.abs(x) > 3 }); // down both sides of a channel
+```
+
 ## Quality for phone and desk that fits itself to the device
 
 `createWorldQuality` of `rendering/world/world-quality.js`. How finely a world is drawn on the device it is shown on: three levels with everything they change, a first guess from the device, the frames timed on its graphics card and the level moved until they hold, and the visitor's own choice, kept for the next visit.
@@ -7454,6 +7548,21 @@ const into = houses.site(kit, { x: 3, z: 1, seed: 8 });
 const { eaves } = reedWall(into, { wide: 4, deep: 3.4, high: 2.3 });
 thatchRoof(into, { at: eaves.at, fits: eaves, rise: 1.9 });
 ```
+
+## Rings on a pool or a pond where a hand, a stone or a foot touches it, at a moment of a film's own
+
+`createWaterRings` of `rendering/water/water-rings.js`. Rings that spread on water from where something went in, came out or stirs: a hand, a stone, an oar's blade, the first drops of rain. Each grows and fades by itself; the oldest gives way to the next.
+
+```js
+import { Object3D } from 'three';
+import { createWaterRings } from 'roamwright/rendering/water/water-rings.js';
+
+const pond = new Object3D(), rings = createWaterRings({ parent: pond, seconds: 2.6, reach: 0.8 });
+rings.spread(0.4, 0.2, -1); // now, there, at the height of the water
+rings.update(1 / 60); // every frame
+```
+
+**Gives back:** `spread` begins one, metres in the parent's frame; `clear` stills the water at once.
 
 ## Rivers in valleys of their own and lakes in basins, cut into a land
 
@@ -7511,6 +7620,17 @@ rubble.update(3); // each frame, the seconds
 ```
 
 **Gives back:** `dispose` leaves shape and material to their owner. **Ends:** `dispose()`.
+
+## Sand or gravel raked in rings round a pool or a stone, a garden of dry stones
+
+`rakedSand` of `geometry/props/raked-sand.js`. Fine sand on a floor of stone, raked or blown into low ripples that run in rings round a pool, a stone or a tree, here and there swept away.
+
+```js
+import { rakedSand } from 'roamwright/geometry/props/raked-sand.js';
+
+rakedSand(into, { from: 5.2, rings: 14, within: 8.7 }); // round a pool, on a square of flagstones 17.4 m wide
+rakedSand(into, { from: 0.8, rings: 9, gone: 0, sand: 0xd8d0c0 }); // round a stone in a garden of gravel
+```
 
 ## Sand or snow banked against a wall, a road or a wreck, or a tongue of it over a pavement
 
@@ -8285,6 +8405,19 @@ const sheet = { x0: -1000, z0: -1000, size: 2000 },
   beyond = landEdgeMesh(grid, new THREE.MeshStandardMaterial({ vertexColors: true }));
 ```
 
+## The dark mouth of a pit, a cellar or a well on ground that is not cut
+
+`layDarkMouths` of `rendering/land/dark-mouths.js`. The dark of holes on ground that is not cut: a pit's mouth, a cellar whose floor fell in, a well seen from above. Each lies on the ground wherever that rises and falls under it, and is drawn over what is laid there by itself (trodden earth, a drape of sand, a stain), but never over the feet of who stands in it.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { placesOnArc } from 'roamwright/math/plane/arc-places.js';
+import { layDarkMouths } from 'roamwright/rendering/land/dark-mouths.js';
+
+const pit = placesOnArc({ count: 8, radius: 3, middle: [12, 4] }), cellar = [[0, 0], [5, 0], [5, 3], [0, 3]];
+layDarkMouths(scene, [pit, cellar], { builder: new GeometryBuilder(), groundAt: (x, z) => 0.1 * Math.sin(x) });
+```
+
 ## The depth of a sea or a flood before a coast of my own, for the water's material
 
 `waterDepthMap` of `rendering/water/depth-map.js`. The map a water's material reads its bed from, out of the depth channel of a sheet (`raisedWaterDepth`, or a baked land's own), and where that map lies: for a sea before a coast of its own, a flood, a lake raised by a dam.
@@ -9004,6 +9137,19 @@ standCopies([posts], places, { opacity: 0.5 });
 
 **Gives back:** The same meshes, shown, with their bounds worked out.
 
+## The sea or a lake running out through a gap in a wall or a dyke, a weir's head, a sluice that has given way
+
+`createRaceSheet` of `rendering/water/race-sheet.js`. A sheet of open water that runs together to a gap and over its lip: calm out to the horizon, then racing down a narrow way in standing waves that break white towards the drop. A breach in a dyke or a sea wall, the head of a weir, a sluice. The sheet carries what a stream's water reads (`rippledStream`, water-variants.js), so its foam and its ripples go with the current.
+
+```js
+import { createRaceSheet } from 'roamwright/rendering/water/race-sheet.js';
+
+const sheet = createRaceSheet({ x: 308, lip: 1496, from: 1314, to: 1336, open: 9000 });
+console.log(sheet.attributes.aFlow.itemSize); // 3
+```
+
+**Gives back:** With `aCurrent`, `aFlow` and `aBank`.
+
 ## The shadow a column of smoke lays on the ground
 
 `createSmokeShadows` of `rendering/effects/smoke-shadows.js`. The shadow a column of smoke lays on the ground, without a shadow map.
@@ -9268,6 +9414,19 @@ ride(); // each frame, after her matrix was set
 ```
 
 **Gives back:** The group to fill, and what says that the matrix is another.
+
+## Things strewn at random that must not lie on each other
+
+`placesApart` of `math/plane/apart.js`. Places by chance over a rectangle, none nearer another than it is told: wrecks over a battlefield, tents about a well, trees of an orchard gone wild.
+
+```js
+import { mulberry32, placesApart } from 'roamwright';
+
+const places = placesApart({ count: 20, wide: 700, deep: 500, apart: 34, random: mulberry32(7), keeps: (x, z) => Math.hypot(x, z) > 50 });
+console.log(places.length); // 20: fewer where there is no room for so many
+```
+
+**Gives back:** `[x, z]` of each.
 
 ## Thousands of soldiers or people on the horizon, far too many to draw as people
 
