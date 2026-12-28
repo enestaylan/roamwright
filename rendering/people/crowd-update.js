@@ -41,8 +41,8 @@ const _cc = new THREE.Color();
 /**
  * Creates a crowd updater that allocates nothing per frame.
  * @param {object} config The viewer, the clock, the crowds and the numbers a preset sets, which are asked for each frame so that a change
- *   of preset holds at once. `getVisitorSeen()` says whether the camera is a visitor on foot, whom people look at and walk round
- *   (crowd-company.js), and `isBlocked(x, z, space)` whether something stands at a place, so no one steps aside into it. Each new
+ *   of preset holds at once. `getVisitorSeen()` says whether the camera is a visitor on foot, whom people look at and walk round,
+ *   or where they fly as a bird, `{ x, y, z }`, at which people look up (crowd-company.js), and `isBlocked(x, z, space)` whether something stands at a place, so no one steps aside into it. Each new
  *   `getClearing(crowd)` stage `{ x, z, r }` hides members inside it until it clears and they are out of view.
  * @param {THREE.Camera} config.camera The viewer.
  * @param {THREE.WebGLRenderer | null} [config.renderer=null] The renderer, asked whether shadows are on.

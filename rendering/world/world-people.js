@@ -49,6 +49,7 @@ const SEEN_WITHIN = 300; // metres past the outermost of them
  * @param {number} [options.seed=0] Decides what is left to chance; the world's own unless given.
  * @param {object | null} [options.workers=null] A pool (`createWorldWorkers`) that makes their bodies; else the page does.
  * @param {object} [options.crowds] More for `createCrowdSystem`: looks, skins, hair, materials ...
+ * @param {() => ?{ x: number, y: number, z: number }} [options.flyer] Where the visitor flies as a bird, at whom those near look up; null while they do not.
  * @param {(options: object) => object} [options.createCrowds=createCrowdSystem] Another maker of crowds: `dressedPeople` (dressed-people.js), for people in clothes
  *   of the world's own. It is told all that `createCrowdSystem` is, and `workers`.
  * @returns {{ people: object[], crowds: object, ready: Promise<void>, update: (seconds: number, lightDir: object, hour?: number, wind?: object) => void, follow: (level: {
@@ -74,6 +75,7 @@ export function standWorldPeople({
   seed = 0,
   workers = null,
   crowds: more = {},
+  flyer = () => null,
   createCrowds = createCrowdSystem,
 }) {
   const doors = homes.map(({ x, z, d, rot }) => ({
@@ -129,6 +131,7 @@ export function standWorldPeople({
     getDetailScale: () => detail,
     getAwayShare: () => away,
     isClockTurned: () => isTurned,
+    getVisitorSeen: flyer,
   });
   /** The body all are drawn as from afar comes first, then each one's own: nobody is seen changing into who they are. */
   async function raise() {

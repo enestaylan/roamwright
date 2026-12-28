@@ -336,7 +336,16 @@ export async function createWorld(options = {}) {
       });
     if (makes.people) {
       await begin('people');
-      world.people = makes.people({ ...shared, renderer, spaces, groundAt: land.groundAt, roads, homes: world.homes, kinds });
+      world.people = makes.people({
+        ...shared,
+        flyer: () => (world.bird?.isShown() ? world.visitor.player : null),
+        renderer,
+        spaces,
+        groundAt: land.groundAt,
+        roads,
+        homes: world.homes,
+        kinds,
+      });
     }
     await begin('page');
     stand(land.groundAt);
