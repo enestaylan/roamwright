@@ -5,8 +5,8 @@
  * ```js
  * const faces = new CityFaces(), glass = new CityFaces(),
  *   quay = { x: 0, y: 0, z: 10, ax: 1, az: 0, nx: 0, nz: 1 }; // y the water's level, the quay behind it, open water before it
- * buildFerryHall(faces, glass, { ...quay, up: 1.5 }, { ...FERRY_HALLS.hall, name: 'KARAKÖY' }); // hipped tiles and wood
- * buildFerryHall(faces, glass, { ...quay, x: 60, up: 1.5 }, { ...FERRY_HALLS.pavilion, name: 'PIER 4', length: 24 }); // a flat roof and glass
+ * buildFerryHall(faces, glass, { ...quay, up: 1.5 }, { ...FERRY_HALLS.hall, name: 'OLD QUAY' }); // hipped tiles and wood
+ * buildFerryHall(faces, glass, { ...quay, x: 60, up: 1.5 }, { ...FERRY_HALLS.pavilion, name: 'NORTH PIER', length: 24 }); // a flat roof and glass
  * buildFerryHall(faces, glass, { ...quay, x: 110, up: 1.5 }, FERRY_HALLS.stop); // a roof on posts on a small float
  * ```
  *

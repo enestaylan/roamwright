@@ -94,16 +94,21 @@ draw(1 / 60);
 `createCityWater` of `rendering/towns/city-water.js`. The water a town of today lies by, a river, a harbour or a lake: one level sheet with the sky and the town mirrored in it, that carries the wakes of the boats on it. The mirror is a second drawing of the town, so it is drawn only for one who stands near the water or high over it.
 
 ```js
+import { createCityAir } from 'roamwright/rendering/towns/city-air.js';
 import { createCityFerry } from 'roamwright/rendering/towns/city-ferry.js';
+import { cityGlassUniforms } from 'roamwright/rendering/towns/city-glass.js';
+import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
 import { createCityWater } from 'roamwright/rendering/towns/city-water.js';
 
 // a harbour before a town: water wherever `isWater` says so, down to the horizon
-const water = createCityWater({
-  renderer, scene, camera, group: scene,
-  rect: { x0: -3000, z0: 0, x1: 3000, z1: 6000 },
-  isWater: (x, z) => z > 40 + x * 0.1,
-  reach: { near: 150, over: 60 },
-});
+const uniforms = cityUniforms(),
+  air = createCityAir({ sky, uniforms: cityGlassUniforms(uniforms, null) }),
+  water = createCityWater({
+    renderer, scene, camera, group: scene,
+    rect: { x0: -3000, z0: 0, x1: 3000, z1: 6000 },
+    isWater: (x, z) => z > 40 + x * 0.1,
+    reach: { near: 150, over: 60 },
+  });
 createCityFerry({ group: scene, uniforms, water, route: { from: { x: 0, z: 60 }, to: { x: 900, z: 900 }, stream: [1, 0], level: 0 } });
 water.light(air.water); // each frame: the hour, as `createCityAir` keeps it
 water.draw(seconds);

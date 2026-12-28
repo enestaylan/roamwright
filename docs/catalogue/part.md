@@ -2446,7 +2446,9 @@ const { top } = haft(into, { ahead: 0.6, wood: 0x8a6a44 }); // where a head stan
 
 ```js
 import { noteOver } from 'roamwright/runtime/sound/sound-town.js';
+import { createSoundscape } from 'roamwright/runtime/sound/soundscape.js';
 
+const sound = createSoundscape({ host: {}, listenerAt: () => camera.position });
 sound.placed(120, 9, 400, () => sound.shipHorn(1, { pitch: 118, blasts: [1.6, 0.5] }), 900);
 sound.bell(1, { pitch: 1050, strokes: 2, every: 0.16 }); // a tram that asks for the way
 sound.bell(1, { pitch: 262, strokes: 6, every: 1.9, rings: 5 }); // a church's
@@ -2720,14 +2722,16 @@ wallBars(into, { bays: 6 });
 
 ```js
 import { createSoundPlaces } from 'roamwright/runtime/sound/sound-places.js';
-import { createWorldSound } from 'roamwright/runtime/sound/world-sound.js';
+import { createSoundscape } from 'roamwright/runtime/sound/soundscape.js';
 
+const sound = createSoundscape({ host: {}, listenerAt: () => camera.position }),
+  tram = { position: [4, 2, 9], speed: 3 };
 const places = createSoundPlaces([
   { voice: 'shipHorn', with: { pitch: 120 }, at: [104, 8, 452], every: [70, 140], heard: 900 }, // one place
   { voice: 'gull', at: [[-40, 6, 420], [60, 8, 440]], every: [3, 9], hours: [6, 20] }, // any one of several, by day
   { voice: 'bell', at: () => tram.position, every: [20, 40], when: () => tram.speed > 0 }, // where it is just now
 ]);
-createWorldSound({ ...given, also: sound => places.play(sound, sky.getHour()) });
+places.play(sound, sky.getHour()); // each frame, or as `also` of `createWorldSound`
 ```
 
 **Gives back:** `play`, a few times a second while the soundscape sounds. **Shown by:** [istanbul-today/sounds.js](../../examples/istanbul-today/sounds.js).
@@ -8134,8 +8138,10 @@ const { pans } = pairOfScales(new GeometryBuilder(), { high: 0.5, tips: 0.12, me
 `layScooter` of `geometry/vehicles/scooter.js`. Small motorcycles as they stand at every kerb of a southern town: a scooter with its shield, a courier's with his box, a motorbike. One is a form of a few numbers, built about its frame's origin with its nose along the frame, leaning on its stand. Worker-safe.
 
 ```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
 import { SCOOTERS, layScooter } from 'roamwright/geometry/vehicles/scooter.js';
 
+const faces = new CityFaces();
 faces.place({ x: 4, y: 0, z: 2, ax: 1, az: 0, nx: 0, nz: 1 });
 layScooter(faces, SCOOTERS.scooter);
 layScooter(faces, { ...SCOOTERS.courier, paint: 0x2f6f9a });
@@ -9414,11 +9420,14 @@ onFrame(seconds => {
 
 ```js
 import { farLights } from 'roamwright/geometry/towns/far-lights.js';
+import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
 import { createShoreLights } from 'roamwright/rendering/towns/shore-lights.js';
 
-const lights = createShoreLights({ group, uniforms, rows: [farLights({ outline, every: 20, heightAt })] });
+const uniforms = cityUniforms(),
+  outline = [[0, 0], [400, 0], [400, 200], [0, 200]],
+  lights = createShoreLights({ group: scene, uniforms, rows: [farLights({ outline, every: 20, heightAt })] });
 lights.update(canvas, camera); // once a frame
-createShoreLights({ group, uniforms, rows: [{ ...farLights({ line, every: 30 }), colour: [1, 0.8, 0.52], halo: 13 }] }); // the lamps of a road
+createShoreLights({ group: scene, uniforms, rows: [{ ...farLights({ line: [[0, 0], [400, 0]], every: 30 }), colour: [1, 0.8, 0.52], halo: 13 }] }); // the lamps of a road
 ```
 
 **Gives back:** `points`, `update`, `dispose`. **Ends:** `dispose()`. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js).
@@ -10011,6 +10020,7 @@ ride(); // each frame, after her matrix was set
 ```js
 import { besideLine, strewBeside } from 'roamwright/geometry/towns/beside-line.js';
 
+const kerb = [[0, 9], [40, 9], [60, 14]];
 besideLine([[0, 0], [60, 0]], 3, 9); // seats every 9 m, 3 m behind a quay's edge
 strewBeside([[0, 0], [60, 0]], { kind: 'nets', every: 10, back: [1.4, 4.5], seed: 3 }); // rows for `planMappedQuarter({ things })`
 strewBeside(kerb, { kind: 'bags', every: 14, back: [0.4, 0.6], turns: 0.2, taken: 0.4, seed: 8 });

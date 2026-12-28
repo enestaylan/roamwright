@@ -3,6 +3,7 @@
  * about its frame's origin with its nose along the frame, leaning on its stand. Worker-safe.
  *
  * ```js
+ * const faces = new CityFaces();
  * faces.place({ x: 4, y: 0, z: 2, ax: 1, az: 0, nx: 0, nz: 1 });
  * layScooter(faces, SCOOTERS.scooter);
  * layScooter(faces, { ...SCOOTERS.courier, paint: 0x2f6f9a });

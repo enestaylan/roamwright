@@ -5,6 +5,7 @@
  * They are methods of a soundscape made by `createSoundscape` (`this` is the soundscape) and do nothing while it cannot sound.
  *
  * ```js
+ * const sound = createSoundscape({ host: {}, listenerAt: () => camera.position });
  * sound.placed(120, 9, 400, () => sound.shipHorn(1, { pitch: 118, blasts: [1.6, 0.5] }), 900);
  * sound.bell(1, { pitch: 1050, strokes: 2, every: 0.16 }); // a tram that asks for the way
  * sound.bell(1, { pitch: 262, strokes: 6, every: 1.9, rings: 5 }); // a church's

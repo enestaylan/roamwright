@@ -3,7 +3,10 @@
  * road by night. For a road without a plan of streets; `createCityTraffic` is for a planned quarter.
  *
  * ```js
- * const over = [[0, 0], [400, 30]], back = [...over].reverse(),
+ * const uniforms = cityUniforms(),
+ *   glassUniforms = cityGlassUniforms(uniforms, null),
+ *   over = [[0, 0], [400, 30]],
+ *   back = [...over].reverse(),
  *   road = createLineRoad({
  *     group: scene, uniforms, glassUniforms, pool, renderer, scene, camera, heightAt,
  *     lines: [

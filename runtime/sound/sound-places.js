@@ -3,12 +3,14 @@
  * is a row of data; one that moves gives its place anew each time.
  *
  * ```js
+ * const sound = createSoundscape({ host: {}, listenerAt: () => camera.position }),
+ *   tram = { position: [4, 2, 9], speed: 3 };
  * const places = createSoundPlaces([
  *   { voice: 'shipHorn', with: { pitch: 120 }, at: [104, 8, 452], every: [70, 140], heard: 900 }, // one place
  *   { voice: 'gull', at: [[-40, 6, 420], [60, 8, 440]], every: [3, 9], hours: [6, 20] }, // any one of several, by day
  *   { voice: 'bell', at: () => tram.position, every: [20, 40], when: () => tram.speed > 0 }, // where it is just now
  * ]);
- * createWorldSound({ ...given, also: sound => places.play(sound, sky.getHour()) });
+ * places.play(sound, sky.getHour()); // each frame, or as `also` of `createWorldSound`
  * ```
  *
  * @level part

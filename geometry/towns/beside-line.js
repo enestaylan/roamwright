@@ -3,6 +3,7 @@
  * birds on an edge, lamps, boats. Worker-safe.
  *
  * ```js
+ * const kerb = [[0, 9], [40, 9], [60, 14]];
  * besideLine([[0, 0], [60, 0]], 3, 9); // seats every 9 m, 3 m behind a quay's edge
  * strewBeside([[0, 0], [60, 0]], { kind: 'nets', every: 10, back: [1.4, 4.5], seed: 3 }); // rows for `planMappedQuarter({ things })`
  * strewBeside(kerb, { kind: 'bags', every: 14, back: [0.4, 0.6], turns: 0.2, taken: 0.4, seed: 8 });

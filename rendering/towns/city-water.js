@@ -4,12 +4,14 @@
  *
  * ```js
  * // a harbour before a town: water wherever `isWater` says so, down to the horizon
- * const water = createCityWater({
- *   renderer, scene, camera, group: scene,
- *   rect: { x0: -3000, z0: 0, x1: 3000, z1: 6000 },
- *   isWater: (x, z) => z > 40 + x * 0.1,
- *   reach: { near: 150, over: 60 },
- * });
+ * const uniforms = cityUniforms(),
+ *   air = createCityAir({ sky, uniforms: cityGlassUniforms(uniforms, null) }),
+ *   water = createCityWater({
+ *     renderer, scene, camera, group: scene,
+ *     rect: { x0: -3000, z0: 0, x1: 3000, z1: 6000 },
+ *     isWater: (x, z) => z > 40 + x * 0.1,
+ *     reach: { near: 150, over: 60 },
+ *   });
  * createCityFerry({ group: scene, uniforms, water, route: { from: { x: 0, z: 60 }, to: { x: 900, z: 900 }, stream: [1, 0], level: 0 } });
  * water.light(air.water); // each frame: the hour, as `createCityAir` keeps it
  * water.draw(seconds);

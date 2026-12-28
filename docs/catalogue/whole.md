@@ -203,8 +203,8 @@ import { FERRY_HALLS, buildFerryHall } from 'roamwright/geometry/towns/ferry-hal
 
 const faces = new CityFaces(), glass = new CityFaces(),
   quay = { x: 0, y: 0, z: 10, ax: 1, az: 0, nx: 0, nz: 1 }; // y the water's level, the quay behind it, open water before it
-buildFerryHall(faces, glass, { ...quay, up: 1.5 }, { ...FERRY_HALLS.hall, name: 'KARAKÖY' }); // hipped tiles and wood
-buildFerryHall(faces, glass, { ...quay, x: 60, up: 1.5 }, { ...FERRY_HALLS.pavilion, name: 'PIER 4', length: 24 }); // a flat roof and glass
+buildFerryHall(faces, glass, { ...quay, up: 1.5 }, { ...FERRY_HALLS.hall, name: 'OLD QUAY' }); // hipped tiles and wood
+buildFerryHall(faces, glass, { ...quay, x: 60, up: 1.5 }, { ...FERRY_HALLS.pavilion, name: 'NORTH PIER', length: 24 }); // a flat roof and glass
 buildFerryHall(faces, glass, { ...quay, x: 110, up: 1.5 }, FERRY_HALLS.stop); // a roof on posts on a small float
 ```
 
@@ -1044,9 +1044,14 @@ boats.update(seconds); // each frame
 `createLineRoad` of `rendering/vehicles/line-road.js`. Vehicles that drive along lines of a map, and all that is drawn of them: cars and buses over a bridge, a tram on its rails with the wire over it, their lamps on the road by night. For a road without a plan of streets; `createCityTraffic` is for a planned quarter.
 
 ```js
+import { cityGlassUniforms } from 'roamwright/rendering/towns/city-glass.js';
+import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
 import { createLineRoad } from 'roamwright/rendering/vehicles/line-road.js';
 
-const over = [[0, 0], [400, 30]], back = [...over].reverse(),
+const uniforms = cityUniforms(),
+  glassUniforms = cityGlassUniforms(uniforms, null),
+  over = [[0, 0], [400, 30]],
+  back = [...over].reverse(),
   road = createLineRoad({
     group: scene, uniforms, glassUniforms, pool, renderer, scene, camera, heightAt,
     lines: [

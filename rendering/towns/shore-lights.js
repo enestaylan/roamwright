@@ -2,9 +2,11 @@
  * The lights of far towns, roads and quays by night, as points that keep their size in every window: rows of `farLights` drawn, each in its colour. They shine as the town's own lamps do.
  *
  * ```js
- * const lights = createShoreLights({ group, uniforms, rows: [farLights({ outline, every: 20, heightAt })] });
+ * const uniforms = cityUniforms(),
+ *   outline = [[0, 0], [400, 0], [400, 200], [0, 200]],
+ *   lights = createShoreLights({ group: scene, uniforms, rows: [farLights({ outline, every: 20, heightAt })] });
  * lights.update(canvas, camera); // once a frame
- * createShoreLights({ group, uniforms, rows: [{ ...farLights({ line, every: 30 }), colour: [1, 0.8, 0.52], halo: 13 }] }); // the lamps of a road
+ * createShoreLights({ group: scene, uniforms, rows: [{ ...farLights({ line: [[0, 0], [400, 0]], every: 30 }), colour: [1, 0.8, 0.52], halo: 13 }] }); // the lamps of a road
  * ```
  *
  * @level part

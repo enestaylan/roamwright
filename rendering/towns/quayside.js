@@ -3,9 +3,13 @@
  * `buildQuay` and `buildFerryHall`; this puts them in the world and says where one can walk.
  *
  * ```js
- * const { decks } = createQuayside({ group, material, glass, quay: { line, y: 1.1 } }); // a bare quay
- * createQuayside({ group, material, glass, quay: { line, y: 1.1, tyres: 4.5 }, landing: { at, form: FERRY_HALLS.hall, gap: 2.4 } });
- * createQuayside({ group, material, glass, walls: [{ line: ramp, y: 6, foot: 1.1, open: [[4, 9]] }] }); // the wall of a ramp
+ * const uniforms = cityUniforms(),
+ *   drawn = { group: scene, material: createCityMaterial(uniforms), glass: createCityGlass(cityGlassUniforms(uniforms, null)) },
+ *   line = [[-60, 0], [60, 0]], // the land to the left of who walks along it
+ *   at = { x: 0, y: 0, z: 2.4, up: 1.1, ax: 1, az: 0, nx: 0, nz: 1 };
+ * const { decks } = createQuayside({ ...drawn, quay: { line, y: 1.1 } }); // a bare quay
+ * createQuayside({ ...drawn, quay: { line, y: 1.1, tyres: 4.5 }, landing: { at, form: FERRY_HALLS.hall, gap: 2.4 } }); // boats and a hall
+ * createQuayside({ ...drawn, walls: [{ line: [[60, 0], [60, -40]], y: 6, foot: 1.1, open: [[4, 9]] }] }); // the wall of a ramp
  * ```
  *
  * @level place
