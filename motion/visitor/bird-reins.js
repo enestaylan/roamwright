@@ -6,7 +6,7 @@
  * import { createPlayer } from 'roamwright/motion/visitor/player.js';
  * import { createSpaces } from 'roamwright/motion/solids/spaces.js';
  *
- * const { player, look } = createPlayer(createSpaces()),
+ * const { player, look } = createPlayer(createSpaces({ id: 'yard', flyable: true, bound: 200 })),
  *   keys = new Set(), // held down, by their codes
  *   reins = createBirdReins({ make: () => null, keys, isFlying: () => true, turn: look });
  * // in each frame, after the player has moved and once the camera stands at their eyes:
