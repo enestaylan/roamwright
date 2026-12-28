@@ -177,7 +177,7 @@ export function nets(faces, { pick, long = 2.4, deep = long * 0.62, high = 0.55 
   faces.use(SURFACE.paint, FLOAT[Math.floor(chance(4) * FLOAT.length)], 0.5);
   for (let i = 0; i < Math.round(long * 7); i++) {
     const [u, v, out] = at((i * 1.7 + chance(i, 5)) % rounds, 0.6 + ((i * 0.83) % (rings - 1)));
-    faces.drum([u, v - 0.01, out], 0.07, [0.045, 0.036], 6);
+    faces.drum([u, v - 0.02, out], 0.045, [0.036, 0.026], 9);
   }
 }
 

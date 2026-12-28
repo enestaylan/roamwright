@@ -6,7 +6,7 @@
  */
 
 /**
- * The water shader's planar-reflection taps: `accumulateReflTap` takes one, `smearedRefl` the two or four spread up and down by
+ * The water shader's planar-reflection taps: `accumulateReflTap` takes one, `smearedRefl` the two or four (twelve with `FINE_SMEAR`) spread up and down by
  * `smearY` of the picture's height that make a lookup blurred by the waves. The fitted mirror draws only `uReflPart`; outside it, clear-sentinel or
  * clamped edge texels must not become a hard reflection. Coverage falls back smoothly to the analytic sky, but not at the left and right
  * edge of the picture itself: there the last column goes on for the breadth of a wave, where sky would stand as a pale strip.
@@ -23,15 +23,19 @@ export const WATER_REFLECTION_TAP = /* glsl */ `
         }
       }
       void smearedRefl(vec2 baseUv, float smearY, inout vec3 sumColor, inout float sumWeight) {
-        #ifdef FINE_SMEAR
-        // each point of the picture looks a little higher or lower than the next, so that a bright gap under a dark bridge is no row of flat bars
-        baseUv.y += (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5) * 0.5 * smearY;
-        #endif
         if (smearY < 0.0022) {
           accumulateReflTap(baseUv, -0.35 * smearY, 0.5, sumColor, sumWeight); accumulateReflTap(baseUv, 0.35 * smearY, 0.5, sumColor, sumWeight);
         } else {
+          #ifdef FINE_SMEAR
+          // so close together that a bright gap under a dark bridge is drawn out softly, and does not stand on the water in flat bars
+          for (int i = 0; i < 12; i++) {
+            float at = (float(i) - 5.5) / 5.5;
+            accumulateReflTap(baseUv, at * smearY, (1.0 - 0.8 * at * at) / 8.218, sumColor, sumWeight);
+          }
+          #else
           accumulateReflTap(baseUv, -0.75 * smearY, 0.18, sumColor, sumWeight); accumulateReflTap(baseUv, -0.25 * smearY, 0.32, sumColor, sumWeight);
           accumulateReflTap(baseUv, 0.25 * smearY, 0.32, sumColor, sumWeight); accumulateReflTap(baseUv, 0.75 * smearY, 0.18, sumColor, sumWeight);
+          #endif
         }
       }
 `;

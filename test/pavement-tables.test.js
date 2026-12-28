@@ -33,5 +33,6 @@ test('one sits at a table and faces it', () => {
     assert.ok((Math.sin(yaw) * (10 - x) + Math.cos(yaw) * (-4 - z)) / off > 0.9, 'their back is to it');
   }
   const [low] = tableSeats({ x: 0, y: 2, z: 0, chair: 'stool' });
+  assert.ok(Math.hypot(low.x, low.z) > 0.75, 'the hips come forward over the stool as one leans to the table');
   assert.ok(low.role === 'ground' && Math.abs(low.y - low.perch - 2) < 1e-9, 'on a stool one sits low, the feet on the ground');
 });

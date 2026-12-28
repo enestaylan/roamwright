@@ -22,6 +22,7 @@ import { paint } from '../builder/stuff.js';
 const TOP = 0.03, // how thick a table's top is, metres
   SEAT = 0.45, // the height of a chair's seat
   LOW = 0.34, // and of a stool's
+  LEANS = 0.27, // metres by which one who sits so low has the hips before the place they are set down at
   LEG = 0.014,
   IRON = 0x2c2e2f,
   CHINA = 0xe6e2d8,
@@ -69,9 +70,9 @@ export function tableSeats(set) {
   const whole = { ...DEFAULTS, ...set },
     low = whole.chair === 'stool';
   return chairsOf(whole).map(({ x, z, yaw }) => ({
-    x,
+    x: x - (low ? Math.sin(yaw) * LEANS : 0),
     y: whole.y + (low ? LOW : 0.03),
-    z,
+    z: z - (low ? Math.cos(yaw) * LEANS : 0),
     yaw,
     ...(low && { role: 'ground', perch: LOW }),
   }));

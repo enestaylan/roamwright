@@ -47,6 +47,7 @@ export const HEAD_SQUARE = [byBridge(0, half), byBridge(-75, half), [30, 345], [
 export const CAUSEWAY = { from: -46, outline: [byBridge(0, half), byBridge(-46, half), byBridge(-46, -half), byBridge(0, -half)] };
 // Two flights lead down from it to the quay, each from a landing of its own beside it.
 const LANDINGS = [1, -1].map(side => ({ side, at: [-34.5, -31.5], out: [half * side, (half + 2.6) * side] }));
+const PROUD = 0.08; // metres
 const stands = LEVELS.bridge + 0.15; // metres over the sea, its two walks
 /** Those landings, as areas of the ground. */
 export const STAIR_HEADS = LANDINGS.map(({ side, at: [a, b], out: [p, q] }) => {
@@ -59,8 +60,11 @@ export const QUAY_STAIRS = LANDINGS.map(({ side, at: [, b] }) => ({
   ...{ rail: { at: [side > 0 ? 1 : 0] } },
 }));
 /** Its walls over the quay with their railings: lines with the drop to their right, and where they are open. */
-export const HEAD_WALLS = LANDINGS.flatMap(({ side, at: [a, b], out: [p, q] }) => {
-  const [first, last] = [byBridge(CAUSEWAY.from, p), byBridge(0, p)],
+export const HEAD_WALLS = LANDINGS.flatMap(({ side, at, out }) => {
+  // a hand's breadth before the ground's own sides
+  const [p, q] = out.map(metres => metres + side * PROUD),
+    [a, b] = [at[0] - PROUD, at[1] + PROUD],
+    [first, last] = [byBridge(CAUSEWAY.from, p), byBridge(0, p)],
     round = [byBridge(a, p), byBridge(a, q), byBridge(b, q)],
     open = [a - CAUSEWAY.from, b - CAUSEWAY.from];
   return side > 0
