@@ -28,7 +28,12 @@ const isPhone = 'phone' in flags,
   settle = Number(flags.wait ?? 4) * 1000;
 mkdirSync(out, { recursive: true });
 
-const site = spawn('python3', ['-u', 'scripts/serve.py', '0'], { cwd: root, stdio: ['ignore', 'pipe', 'ignore'] });
+// plain http, whatever the shell's own server is told: the browser stands beside it
+const site = spawn('python3', ['-u', 'scripts/serve.py', '0'], {
+  cwd: root,
+  env: { ...process.env, SERVE_CERTIFICATE: '' },
+  stdio: ['ignore', 'pipe', 'inherit'],
+});
 let browser;
 try {
   const [startup] = await once(createInterface({ input: site.stdout }), 'line'),
