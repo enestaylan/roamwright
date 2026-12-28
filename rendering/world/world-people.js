@@ -17,6 +17,7 @@ import { sstep } from '../../math/numbers/scalar.js';
 import { planPeople } from '../../motion/towns/people-rows.js';
 import { planRoadWalkers } from '../../motion/towns/road-walkers.js';
 import { createBodyOrders } from '../../runtime/workers/figure-orders.js';
+import { walkerAsked } from '../people/crowd-batches.js';
 import { createCrowdSystem } from '../people/crowd-system.js';
 
 /** The colours people's clothes are dyed in unless a world has its own. */
@@ -30,6 +31,19 @@ function awayAt(hour) {
 }
 const TURNED = 0.5; // hours in a second, past which the day does not pass but is turned: nobody is then waited for to be out of sight
 const SEEN_WITHIN = 300; // metres past the outermost of them
+
+/**
+ * Sends for the body that all are drawn as from afar, which a world waits for before it opens, ahead of the rest of the workers' work.
+ * `standWorldPeople` of the same people takes it up.
+ *
+ * @param {object | null} workers The pool; nothing is sent without workers.
+ * @param {object} [people] The `crowds` and `createCrowds` that `standWorldPeople` will be given, and the `kinds`.
+ */
+export function sendAheadForPeople(workers, { crowds = {}, createCrowds, kinds } = {}) {
+  if (!workers?.pooled() || crowds.orderCrowdLook) return;
+  if (createCrowds) createCrowds.sendAhead?.(workers, kinds);
+  else createBodyOrders(workers).orderAhead(...walkerAsked(crowds.looks, kinds));
+}
 
 /**
  * @param {object} options

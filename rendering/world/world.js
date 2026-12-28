@@ -49,7 +49,7 @@ import { standWorldMachines } from './world-machines.js';
 import { createWorldTells } from './world-tells.js';
 import { createWorldPage, layPageGround, newCanvas } from './world-page.js';
 import { PAGE_PARTS, WORLD_PARTS, WORLD_WORDS } from './world-parts.js';
-import { standWorldPeople } from './world-people.js';
+import { sendAheadForPeople, standWorldPeople } from './world-people.js';
 import { createWorldPicture } from './world-picture.js';
 import { createWorldQuality } from './world-quality.js';
 import { createWorldSky } from './world-sky.js';
@@ -247,6 +247,7 @@ export async function createWorld(options = {}) {
   async function make() {
     await breath(); // the title is there first
     world.workers = (await makes.workers?.({ host })) ?? null;
+    if (makes.people && typeof given.people !== 'function') sendAheadForPeople(world.workers, { kinds, ...given.people });
     const shared = { parent: worldGroup, camera, seed, workers: world.workers };
 
     await begin('land');
