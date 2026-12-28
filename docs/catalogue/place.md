@@ -2340,6 +2340,25 @@ streetLanes(planStreets({ lines: [avenue, { kind: 'lane', points: [[-60, 0], [60
 
 **Gives back:** `crossings`: where people cross, by the numbers the lanes give; twice the street's number, one more at its far end. **Shown by:** [modern-town-traffic.js](../../examples/modern-town-traffic.js), [times-square/life.js](../../examples/times-square/life.js).
 
+## The lights of a far town, a shore or a road at night
+
+`farLights` of `geometry/towns/far-lights.js`. The lights of a town across a valley or a water, as points: lamps along its streets and lit windows between them, thick by its shore or its middle and thinner up its hills, for `createLightPoints` to draw in one go. Worker-safe.
+
+```js
+import * as THREE from 'three';
+import { farLights } from 'roamwright/geometry/towns/far-lights.js';
+import { createLightPoints } from 'roamwright/rendering/light/light-points.js';
+
+const shore = [[-900, 800], [700, 800], [700, 1400], [-900, 1400]];
+const city = farLights({ outline: shore, every: 22, heightAt: (x, z) => (z - 800) * 0.08, seed: 3 }); // a hillside full of lights
+const village = farLights({ outline: shore, every: 90, share: 0.4, up: [2, 4], heightAt: () => 5, seed: 3 }); // a few, low down
+const road = farLights({ line: [[-900, 780], [700, 780]], every: 35, up: [8, 8], heightAt: () => 2 }); // the lamps along a quay or a bridge
+const looks = { color: new THREE.Color(1, 0.7, 0.36), pointScale: { value: 900 }, emitterDiameter: 1.2, haloDiameter: 9 };
+createLightPoints({ ...city, ...looks, intensity: { value: 1 } }); // 0 by day
+```
+
+**Gives back:** Three numbers and one for each, as `createLightPoints` takes them. **Shown by:** [istanbul-today/far.js](../../examples/istanbul-today/far.js).
+
 ## The lit and paved streets of several towns drawn by one ground
 
 `packStreetMaps` of `rendering/towns/street-atlas.js`. The street maps of several towns side by side in one texture, so that the ground's shader reads one however many towns stand on it. Empty columns between two keep one town's edge from bleeding into the next in the texture's smaller copies. A town that may go dark has a second copy of its map with no lantern light in it, so that putting its lamps out touches neither a shader nor the graphics card.

@@ -143,7 +143,11 @@ export function createCrowdDresser({ looks, kinds, byRole = DEFAULT_CROWD_ROLES,
       others = byPart.get('other'),
       bearing = nameOf(holderOf(worn) ?? holderOf(own) ?? bearer, 'bearer');
     return {
-      lookOf: (member, index, pick) => (member.held ? indexOf(bearing) : pick(index, 38, (byPart.get(member.role) ?? others)())),
+      // (one of whom a look is told has that, where there is such a one)
+      lookOf: (member, index, pick) => {
+        if (member.held) return indexOf(bearing);
+        return at.has(member.look) ? indexOf(member.look) : pick(index, 38, (byPart.get(member.role) ?? others)());
+      },
       palette: colours(own, worn),
       manyArmed,
     };

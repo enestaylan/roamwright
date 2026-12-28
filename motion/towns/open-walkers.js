@@ -103,8 +103,9 @@ const drawn = (weights, chance) => {
  * @param {{ x: number, z: number, r: number }[]} [o.blocks=[]] Round things nobody walks through: a tower, a cart, a tree.
  * @param {(x: number, z: number) => boolean} [o.isFree] Whether one can stand at a place: not where a house reaches into a street that a map has too broad.
  * @param {(x: number, z: number) => boolean} [o.isStand] Whether one can come to a stand there to look or to talk, where that is not everywhere one walks: not in a road.
- * @param {{ x: number, y?: number, z: number, yaw: number, role?: string, perch?: number }[]} [o.seats=[]] Who sits or stands where and stays: `sit` unless given, `talk`, `wait`, `ground` on a
- *   step whose foot is `perch` metres lower (`stepStand`'s `seats`), `snap` for who takes a picture, `beckon` for who plays to them ...
+ * @param {{ x: number, y?: number, z: number, yaw: number, role?: string, perch?: number, look?: string, home?: number }[]} [o.seats=[]] Who sits or stands where and stays: `sit` unless given, `talk`, `wait`, `ground` on a
+ *   step whose foot is `perch` metres lower (`stepStand`'s `seats`), `snap` for who takes a picture, `beckon` for who plays to them ...;
+ *   `look` names one of the crowd's looks for them, and `home`, 0 to 1, is how late they stay: with 1 they are there all night.
  * @param {{ plan: object, signals: object, traffic: object }} [o.streets] What drives: the plan of its streets (`planStreets`), their lights (`createSignals`) and the
  *   traffic (`createStreetTraffic`, whose `peopleOn` is this one's `on`). Nobody waits at a kerb without it.
  * @param {number} o.count How many walk, those who go beside another among them.
