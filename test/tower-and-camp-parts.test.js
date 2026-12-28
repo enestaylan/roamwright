@@ -19,8 +19,10 @@ import { createHouseKit } from '../geometry/towns/house-kit.js';
 import { windowRows } from '../geometry/towns/front-parts.js';
 import { flagFloor } from '../geometry/towns/masonry-parts.js';
 import { cartWheel } from '../geometry/towns/rough-parts.js';
+import { needle } from '../geometry/towns/needle-parts.js';
 import { SLAB_HEADS, standingSlab } from '../geometry/towns/slab-parts.js';
 import { GeometryBuilder } from '../index.js';
+import { signRows } from '../geometry/towns/wall-marks.js';
 import { windingStair } from '../geometry/towns/winding-stair.js';
 import { createGhostChains } from '../rendering/effects/ghost-chains.js';
 import { createWallSheen } from '../rendering/effects/wall-sheen.js';
@@ -31,6 +33,12 @@ function corners(build) {
   const kit = houses.kitNew();
   build(houses.site({ ...kit, groundAt: () => 0 }, { seed: 5 }));
   return KIT_KEYS.flatMap(kind => [...kit[kind].p]);
+}
+// what is built of wood alone
+function woodOf(build) {
+  const kit = houses.kitNew();
+  build(houses.site({ ...kit, groundAt: () => 0 }, { seed: 5 }));
+  return [...kit.wood.p];
 }
 const reach = (points, axis) => {
   let [least, most] = [Infinity, -Infinity];
@@ -144,6 +152,26 @@ test('a standing slab has its height and breadth under every head, and refuses o
     assert.ok(Math.abs(right - left - 1.2) < 0.02 && Math.abs(front - back - 0.16) < 1e-6, `${head}: ${right - left}, ${front - back}`);
   }
   assert.throws(() => corners(into => standingSlab(into, { head: 'onion' })), RangeError);
+});
+
+test('a withered needle keeps its front and its measures, and shrinks on its other sides', () => {
+  const told = { wide: 2.6, head: 0.5, high: 9.5, sunk: 0.4 },
+    whole = corners(into => needle(into, told)),
+    withered = corners(into => needle(into, { ...told, withered: 0.6 }));
+  for (const made of [whole, withered]) {
+    assert.deepEqual(reach(made, 1).map(up => Math.round(up * 100) / 100), [-0.4, 9.5]); // prettier-ignore
+    assert.ok(Math.abs(reach(made, 2)[1] - 1.3) < 1e-6);
+  }
+  const backAt = made => {
+    let least = 0;
+    for (let i = 0; i < made.length; i += 3) if (made[i + 1] > 3 && made[i + 1] < 6) least = Math.min(least, made[i + 2]);
+    return -least;
+  };
+  assert.ok(backAt(withered) < backAt(whole) * 0.9, `${backAt(withered)} of ${backAt(whole)}`);
+  // what is set on its face leans back as that does, and its rows shorten with it
+  const signs = woodOf(into => signRows(into, { at: needle(into, told).face.at, columns: 9, rows: 11, line: 0.62, narrows: 0.64, stuff: 'wood' })), // prettier-ignore
+    of = up => signs.filter((_, i) => i % 3 === 0 && signs[i + 2] > 0 && Math.abs(signs[i + 1] - up) < 0.2).map(Math.abs);
+  assert.ok(Math.max(...of(6)) < Math.max(...of(0.2)) * 0.6);
 });
 
 test('ghost chains run from end to end in an arc, all in one draw', () => {

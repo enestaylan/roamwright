@@ -403,6 +403,8 @@ const GEOMETRY_SUBJECTS = {
   vehicles: ['people'],
   rooms: ['land', 'props'],
   towns: ['land', 'people', 'plants', 'props', 'ships'],
+  // a building one walks into has a town's walls and windows outside and rooms within
+  premises: ['land', 'props', 'rooms', 'towns'],
   maps: ['land', 'towns'],
 };
 const inGeometry = name => `geometry/${name}`;
@@ -470,6 +472,7 @@ const ENGINE_FAMILIES = {
     'ships',
     'rooms',
     'towns',
+    'premises',
     'machines',
     'vehicles',
     'measure',

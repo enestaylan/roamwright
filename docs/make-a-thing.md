@@ -24,7 +24,7 @@ A word goes to every part that takes it, unless the kind's recipe has fixed it f
 | What for                                  | Names                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | To sit and to eat                         | `table`, `roundTable`, `trestleTable`, `desk`, `counter`, `bench`, `curvedBench`, `stoneBench`, `settle`, `stool`, `chair`, `elbowChair`, `armchair`, `throne`, `stoneThrone`, `foldingStool`, `foldingChair`; on steel tube `shellChair` (`frame: { stance }` on `'legs'`, a `'sled'` or a `'cantilever'`; `shell: { parted: true, of: 'wood' }` of bent plywood), `tabletChair` (with a board to write on), `swivelChair`, `highStool`, `tubeTable`, `beamSeats` (`count` in a row, `beam: { tables: [3] }` with a small table in a place)                                                                                                          |
-| In a hall and at its door                 | `lectureRows`, `auditorium`, `deskRow`, `foldingSeats`, `whiteboard`, `slidingBoards`, `standingBoard`, `blackboard`, `noticeBoard`, `standingNotices`, `doorCanopy`, `foldedCanopy`, `glassCanopy`, `domeAwning`                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| In a hall and at its door                 | `lectureRows`, `auditorium`, `openStand`, `deskRow`, `foldingSeats`, `whiteboard`, `slidingBoards`, `standingBoard`, `blackboard`, `noticeBoard`, `standingNotices`, `doorCanopy`, `foldedCanopy`, `glassCanopy`, `domeAwning`                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | To keep things in                         | `shelves`, `openShelves`, `bookcase`, `cupboard`, `chestOfDrawers`, `chest`, `openChest`, `coffer`, `crate`, `pantry`, `bottleRack`, `scrollRack`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | To work at                                | `officeDesk`, `drawerPedestal`, `filingCabinet`, `glassCabinet`, `steelShelves`, `computerPlace` (a desk with screen, keyboard, mouse and case), `monitor` and `wallScreen` (`screen: { shows }` a `'page'`, `'code'`, a `'chart'`, a `'picture'`, or `'dark'`), `keyboard`, `mouse`, `laptop`, `computerCase`, `deskPhone`, `projector` (`drop` hangs it), `rollScreen`                                                                                                                                                                                                                                                                              |
 | To sleep in                               | `bed`, `bunk`, `cot`, `bedroll`, `stretcher`, `laidStretcher` (its `body.neck` is where a `head` goes), `travois` (two poles and a load, for a beast or a man to draw)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
@@ -575,7 +575,10 @@ fall.update(12.5);
 - A rent has four colors, linear RGB: its lips (`edge`), the light in the air round it (`glow`), the walls behind it (`deep`) and what lies at the end (`dark`). `glow` over a bright sky darkens it as cloud does.
 - `ragged` is how far the lips are torn, `taper` draws it out from an oval to a slit, `depth` is how far back its walls stand, and `swirl` winds its light about it. `pace` slows it, or stops it.
 - The same sheet two metres high is a gate that opens in a room: `createSkyRent({ width: 1.1, height: 2.3, taper: 1 })`, its `open` run from 0 to 1.
+- `flames: {}` sets its lips on fire, with tongues that lick outward as far as `high`; `arms: { count: 7 }` winds arms of storm out of it, as far as its `reach`. Each takes only what differs, and a rent without them costs no more than before.
 - Stones come out of the `mouth`, turn as they fall and begin again at the top. Large, slow ones look far away.
+- What is drawn along a way and not dropped is `createTumblingStream` (`tumbling-stream.js`): statues, wreckage or stones that tumble `from` one point `to` another, past the watcher, for ever. With `opens: 0.3` they come out of a single point and have spread by a third of the way.
+- Stone that glows from within, with lit rims, is `createLitRimStone` (`lit-rim-stone.js`): jade unless told. A clear one (`opacity: 0.4`) is the skin of a `crowdedOrb` (`crowded-orb.js`), a ball packed with figures who writhe.
 
 ## Doors, glazed fronts and names
 
@@ -650,6 +653,53 @@ furnish(corridor, 'doorCanopy', { z: 6, wide: 7, deep: 3, high: 3.1, posts: 3, s
 - The rows by themselves are `raisedRows`; whatever takes `wide` and `radius` stands on its joint `rows`: `tipSeats`, `rowDesk`, pews of your own. `open: true` makes them boards on frames, for a stand out of doors.
 - A canopy is `flat`, `sloped`, `folded`, `arched` or an `awning`; `glazed` makes it of panes on ribs; `posts`, `held: 'rods'` or `'brackets'` say what carries it, and `soffit` is `plain`, of `slats` or of `coffers`. Its joint `face` is for the letters of a name.
 - What hangs on a board or a wall is a `drawnSheet`: it `shows` a `plan`, `words`, a `sketch`, `fields` of color, `land` or a `poster`, another by each seed.
+
+## Rooms for sport, craft, trade and prayer
+
+What such a room has is told by its size and its use; each thing gives the joints that people and goods go on.
+
+```js
+import { furnish } from 'roamwright/geometry/rooms/furnish.js';
+import { startRoom } from 'roamwright/geometry/rooms/room-frame.js';
+
+const room = startRoom('hall', { x: 0, z: 0 });
+furnish(room, 'courtLines', { court: 'basketball', floor: 0xb98a58, around: 1.5, key: 0x3f6f8a });
+furnish(room, 'courtLines', { court: 'volleyball', color: 0x2f5f9a, over: 0.012 }); // over the other's
+furnish(room, 'wallHoop', { x: -15.6, yaw: Math.PI / 2, reach: 1.6 });
+furnish(room, 'lockers', { x: 0, z: 20, across: 12, tiers: 2, doors: [0x4d6b86, 0x8a9aa2], ajar: 0.1 });
+furnish(room, 'displayShelves', { x: 8, z: 20, sides: 2, goods: 'books' });
+furnish(room, 'tapRow', { x: -8, z: 20, taps: 5, stools: true });
+```
+
+- `playingHall` (`geometry/rooms/playing-hall.js`) lays all of a sports hall at once: the lines of several `games`, `hoops`, a `net`, a `stand` one sits on, `bars` up a wall; and gives the `rings` and the `seats`.
+- A court is one of `COURTS` (`basketball`, `volleyball`, `badminton`, `tennis`, `handball`), or `{ long, wide, lines }` of your own: a ring to fight in, a yard for a game nobody else plays. `courtPlan` gives the same lines as points.
+- `shelfGoods` stands on any shelf's joint: `books`, `boxes`, `tins`, `bottles`, `cakes`, `folded` cloth, or a row of your own in the shape of `GOODS`.
+- A kiln, a showcase or a locker stands `open` or `ajar` as told; what is within has a joint.
+- `rowedCarpet` lays a row for each line of people, with a `places` woven for each if told; `wallNiche` is `pointed`, `round` or `flat`, down to the floor or `up` a wall for a lamp or a statue.
+
+| What for                  | Names                                                                                                                                                                                                                                              |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| To draw, make and show in | `draftingTable`, `frameEasel`, `easelWithCanvas`, `backdrop`, `softLight`, `workBench`, `viceBench`, `columnDrill`, `bandSaw`, `kiln`, `topKiln`, `throwingWheel`, `plinth`, `glassCase`, `showcase`, `framedPicture`, `displayScreen`, `spotRail` |
+| To play and train at      | `courtLines`, `wallHoop`, `postHoop`, `volleyballNet`, `tennisNet`, `wallBars`, `tableTennis`, `weightRack`, `pressBench`, `runningBelt`                                                                                                           |
+| To change and wash at     | `lockers`, `changingBench`, `showerRow`, `tapRow`, `shoeRack`                                                                                                                                                                                      |
+| In a shop or a café       | `shopCounter`, `cakeCounter`, `coffeeCounter`, `displayShelves`, `bookDisplay`, `menuBoard`, `queueRail`, `footTable`, `highTable`, `tubChair`, `sortingBins`                                                                                      |
+| In a hall of prayer       | `rowedCarpet`, `wallNiche`, `speakingSteps`                                                                                                                                                                                                        |
+| By a door of today        | `doormat`, `coolingBox`, `extinguisher`                                                                                                                                                                                                            |
+
+Their parts, for things of your own:
+
+| Module                             | Parts                                                                                      |
+| ---------------------------------- | ------------------------------------------------------------------------------------------ |
+| `geometry/props/studio-parts.js`   | `draftingTable`, `frameEasel`, `backdropSweep`, `softLight`                                |
+| `geometry/props/workshop-parts.js` | `workBench`, `benchVice`, `columnDrill`, `bandSaw`, `kiln`, `throwingWheel`                |
+| `geometry/props/exhibit-parts.js`  | `plinth`, `vitrine`, `framedPicture`, `displayScreen`, `spotRail`                          |
+| `geometry/props/court-lines.js`    | `courtLines`                                                                               |
+| `geometry/props/sport-parts.js`    | `ballHoop`, `courtNet`, `wallBars`, `playTable`, `weightRack`, `pressBench`, `runningBelt` |
+| `geometry/props/washroom-parts.js` | `lockers`, `changingBench`, `tapRow`, `showerRow`, `shoeRack`                              |
+| `geometry/props/goods-shelves.js`  | `shelfGoods`, `displayShelves`                                                             |
+| `geometry/props/shop-parts.js`     | `menuBoard`, `queueRail`, `footTable`, `tubChair`, `sortingBins`, `coffeeMachine`          |
+| `geometry/props/devotion-parts.js` | `rowedCarpet`, `wallNiche`, `speakingSteps`                                                |
+| `geometry/props/doorside-parts.js` | `doormat`, `coolingBox`, `extinguisher`                                                    |
 
 ## A hall of many storeys
 

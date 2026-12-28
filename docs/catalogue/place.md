@@ -24,6 +24,23 @@ row(3.2 * seconds); // each frame: how far on the stroke is, radians
 
 **Gives back:** Moves him to where the stroke has come to, by the same phase and orders as the oars. It allocates three short lists a call.
 
+## A building one walks into through its own door, with rooms, stairs and furniture
+
+`createWalkInBuilding` of `rendering/premises/walk-in-building.js`. A building one walks into, out of a plan as data: its outside stands at once; its rooms are built as somebody comes near, behind the very doors and windows one sees them by, and only those that can be seen are drawn. There is no loading and no other scene: a walker goes in at the door.
+
+```js
+import { createWalkInBuilding } from 'roamwright/rendering/premises/walk-in-building.js';
+import { createWalkInKit } from 'roamwright/rendering/premises/walk-in-kit.js';
+
+const kit = createWalkInKit({ mirrored: skyTexture }),
+  building = createWalkInBuilding({ plan, kit, parent: scene, spaces });
+// each frame:
+kit.update(dt, sky);
+building.update(dt, { camera, bodies: [visitor] });
+```
+
+**Gives back:** `update` takes who is near its doors as `bodies` (`{ x, y, z, vx, vz, radius }`, y their feet), and as `visitor` the one of them whose `vx` and `vz` a revolving door may turn; `settle` waits for the rooms begun; `told` counts the rooms drawn now, those built, and those whose walls had to be built in the frame that showed them. **Ends:** `dispose()`.
+
 ## A camp of huts in rows with lanes between, for slaves, miners or soldiers
 
 `hutRanks` of `geometry/towns/hut-ranks.js`. Huts in ranks with lanes between them, as a camp of slaves, miners or soldiers is laid out by whoever orders it and built by whoever must live there: none quite in line, none quite the size of the next, and here and there one missing. Worker-safe: it needs no Three.js.
@@ -633,6 +650,22 @@ country.ground(island, { x: 0, z: 0, size: 160, cells: 32, heightAt: groundAt, t
 country.sea(island, { x: 0, z: -900, width: 1800, depth: 900, y: 0.4 });
 ```
 
+## A sports hall, a playing field or a ring to fight in, with its lines, hoops, net and a stand
+
+`playingHall` of `geometry/rooms/playing-hall.js`. A hall or a yard to play in: a court's floor with the lines of one game or of several over each other, the hoops or the net it is played at, bars up a wall and a stand for those who look on.
+
+```js
+import { startRoom } from 'roamwright/geometry/rooms/room-frame.js';
+import { playingHall } from 'roamwright/geometry/rooms/playing-hall.js';
+
+const room = startRoom('sports', { x: 0, z: 0 });
+const { rings, seats } = playingHall(room, { games: ['basketball', 'volleyball', 'badminton'], stand: { rows: 5 }, bars: 8 }); // a school's
+playingHall(room, { games: ['tennis'], net: { thing: 'tennisNet' }, hoops: null, floor: 0x9a5a3c, around: 5 }); // a clay court out of doors
+playingHall(room, { games: [{ long: 14, wide: 14, lines: [{ ring: [0, 0], radius: 5 }] }], hoops: null, stand: { rows: 3 }, floor: 0xb49a6c }); // a ring to wrestle in
+```
+
+**Gives back:** The rings' middles in the world, the seats and the floor's height as `tieredHall` gives them, and how far the floor goes along x and along z, metres.
+
 ## A square, a park or a campus: paving, lawns, roads, terraces, walls and steps cut exactly along their edges
 
 `layGround` of `geometry/ground/laid-ground.js`. Ground laid out in areas, as in a park, a square or a campus: paving, lawns, roads and beds, each cut exactly along its edge, some lower or higher than what is beside them, with kerbs and walls where two meet, flights of steps between two levels, and holes where houses stand. One call tells how high it is anywhere, what it is made of, and gives it square by square as faces of the town's material. Worker-safe.
@@ -655,6 +688,31 @@ for (const tile of ground.tiles()) scene.add(cityMesh(tile.faces, material));
 ```
 
 **Gives back:** `heightAt(x, z)` is where one stands, on a step and a rim too; `surfaceAt(x, z)` the name of what one stands on; `areaAt(x, z)` its row, or null; `tiles()` goes through `{ x, z, faces }`; `solids` are the flights' rails, as `createSpaces().addSolids` takes them.
+
+## A stream of things that fall, drift or are drawn through the air from one place to another, for ever
+
+`createTumblingStream` of `rendering/effects/tumbling-stream.js`. Things that tumble along a way without end: out of one far point, past the watcher, and into whatever stands at the other end, where the first of them comes out again. A river of statues through a void, wreckage drawn to a whirlpool, leaves down a flue. Each sort is one draw.
+
+```js
+import { BoxGeometry, DodecahedronGeometry, MeshStandardMaterial, Scene } from 'three';
+import { createTumblingStream } from 'roamwright/rendering/effects/tumbling-stream.js';
+
+const scene = new Scene(), stone = new MeshStandardMaterial();
+const river = createTumblingStream({
+  from: [-200, 10, -900],
+  to: [100, 0, 600],
+  speed: 14,
+  sorts: [
+    { shape: new BoxGeometry(1, 3, 1), material: stone, count: 20, size: [40, 60] },
+    { shape: new DodecahedronGeometry(), material: stone, count: 60, size: [2, 9], spin: 0.15 },
+  ],
+  aside: [-60, 60],
+  parent: scene,
+});
+river.update(3); // each frame, the seconds
+```
+
+**Gives back:** `dispose` leaves shapes and materials to their owner. **Ends:** `dispose()`.
 
 ## A street dug up for repair
 
@@ -1667,6 +1725,27 @@ const folk = streetCrowd({
 
 **Gives back:** What `walker` made, the walkers of all the spans first.
 
+## People, souls or spirits shut up in a jewel, a sphere, a bubble or a phial
+
+`crowdedOrb` of `rendering/people/crowded-orb.js`. A hollow ball of clear stone packed with figures who writhe in it, so close that none can get away: prisoners in a jewel, souls in a phial, a drowned host in a drop of water. From outside one looks through its skin at those who press against it; from inside its wall shuts out all else. The figures are one draw, and the skin two.
+
+```js
+import { crowdedOrb } from 'roamwright/rendering/people/crowded-orb.js';
+import { createLitRimStone } from 'roamwright/rendering/materials/lit-rim-stone.js';
+
+const orb = crowdedOrb(scene, {
+  at: [0, 30, 0],
+  radius: 18,
+  attitudes: [reaching, curled], // one body in two attitudes, as for the stirring figures
+  material: createLitRimStone(),
+  skin: createLitRimStone({ opacity: 0.4 }),
+  wall: 0x184830,
+  clock, // { value: seconds }, wound on by the world
+});
+```
+
+**Gives back:** `dispose` leaves the materials given to their owner. **Ends:** `dispose()`.
+
 ## Rock faces on the steep walls of a land's mesas, with its roads and rivers left as they run
 
 `createLandCliffs` of `geometry/land/land-cliffs.js`. The cliffs of a land's benches, and of the mesas in its dry basin, as rock: which walls are too steep for the points of its sheet, and where each of them is given a face (`cliff-faces.js`). What people cut or built keeps its ground: no rim is worked where a road climbs the wall or a river falls over it, a wall's foot is left where a road runs along it, and so is every wall the land names.
@@ -1876,6 +1955,20 @@ deep.motes.rotation.y = 0.1; // they drift as the world says
 
 **Gives back:** `dark`, `motes`, `dispose`. **Ends:** `dispose()`.
 
+## The furniture of a room told in a plan
+
+`fitRoom` of `geometry/premises/room-fittings.js`. What stands in a room of a plan: its use (`furnishRoom`), things of its own, a hall's rising rows (`tieredHall`), built in the building's frame, with what of it stops a walker and what is walked on. Worker-safe.
+
+```js
+import { buildCell } from 'roamwright/geometry/premises/room-faces.js';
+import { fitRoom } from 'roamwright/geometry/premises/room-fittings.js';
+
+const { floors } = buildCell(building, building.cells[0]),
+  fitted = fitRoom(building, room, floors.get(room.id));
+```
+
+**Gives back:** Each of `fits` built in a frame of its own, which `matrix` lays in the building's; the prisms, boxes and lamps are in the building's frame already.
+
 ## The ground plan of a buried town laid bare: streets, houses, canals, bridges
 
 `planBaredTown` of `geometry/towns/bared-town.js`. What is left of a town once the sand or the sea has gone from over it: a grid of blocks with the plans of their houses, a great building here and there that filled its block, canals beside every few streets between their banks, and the stubs of the bridges. Lines on the ground and nothing else, for `wallFeet` (`footing-parts.js`) and a road's builder. Plain arithmetic, for workers and the page alike.
@@ -1983,6 +2076,19 @@ const colors = new Uint8Array(9 * 3).fill(120),
   tones = { lush: [72, 94, 48], dry: [146, 134, 86], floor: [46, 60, 40], strength: 0.6 };
 colourOpenCountry({ sheet, tones, at: (x, z, out) => Object.assign(out, { wood: 0, lush: 1 }), own: () => 1 }); // a meadow, lush all over
 ```
+
+## The materials of buildings one walks into, lit by their windows and lamps
+
+`createWalkInKit` of `rendering/premises/walk-in-kit.js`. What all buildings that are walked into share: their materials out of doors and indoors, the glass, and the one light of their rooms by the hour. Made once for a page: each material is a shader of its own.
+
+```js
+import { createWalkInKit } from 'roamwright/rendering/premises/walk-in-kit.js';
+
+const kit = createWalkInKit({ mirrored: skyTexture });
+kit.update(dt, sky); // once a frame, `sky` as `updateRoomLight` takes it
+```
+
+**Gives back:** `inside.city` for what is built of `CityFaces`, the others for `GeometryBuilder`s; `glass` the uniforms of the painted panes. **Ends:** `dispose()`.
 
 ## The pools of street lamps, shop windows and signs on a town's ground by night
 
