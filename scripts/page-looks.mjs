@@ -75,6 +75,8 @@ try {
     if (['error', 'warning'].includes(message.type()) && !message.text().includes('ReadPixels'))
       told.add(message.type() + ': ' + message.text());
   });
+  page.on('requestfailed', request => told.add(`not loaded: ${request.url()}: ${request.failure()?.errorText}`));
+  page.on('response', answer => answer.status() >= 400 && told.add(`not loaded: ${answer.url()}: ${answer.status()}`));
   await page.route('**/favicon.ico', route => route.fulfill({ status: 204 }));
   const stands = () =>
     page

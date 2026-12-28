@@ -76,6 +76,7 @@ export const LAND_LEGEND = Object.freeze([
 ]);
 
 const KIND_ORDER = Object.keys(PLACE_KINDS); // a town first, then what is named for itself
+const NAMED_WHOLE = 40; // a land with no more landmarks has them all named on its whole sheet, where there is room
 const KIND_GLYPH = { city: 'cities', landmark: 'landmarks', district: 'regions', region: 'regions' };
 const CORNERS = ['top right', 'top left', 'bottom right', 'bottom left']; // where the small map may stand
 const ROUND_IT = 1.25; // how much more than a place the open map first shows
@@ -168,6 +169,10 @@ function layMap(doc, frame, say, { atlas, mini, mount, credits }) {
   return { panel: frame.element, title: frame.title, sub: frame.sub, tabs, canvas, box, list, legends, card, mini: small, ...zoom };
 }
 
+const PALE = 170, // of 255: ground this light takes dark names
+  DARK_NAMES = { name: '#2c2720', halo: 'rgba(252,249,241,.9)' };
+const namesOver = ({ low }) => (low && (low[0] + low[1] + low[2]) / 3 > PALE ? DARK_NAMES : null);
+
 /**
  * Makes a world's map. Call it while the world loads: the land's sheet is painted here.
  *
@@ -176,7 +181,7 @@ function layMap(doc, frame, say, { atlas, mini, mount, credits }) {
  *   and square of ground, its water, roads, rivers and houses.
  * @param {object} [options.colours] Its colours: of its ground, water and houses, sRGB 0 to 255, over
  *   {@link rendering/maps/map-land!MAP_LAND_COLOURS | MAP_LAND_COLOURS}, and of its rivers and ways, as CSS writes them, over
- *   {@link rendering/maps/map-land-sheet!MAP_LINE_COLOURS | MAP_LINE_COLOURS}.
+ *   {@link rendering/maps/map-land-sheet!MAP_LINE_COLOURS | MAP_LINE_COLOURS}. On pale ground the names are dark unless `name` and `halo` say another.
  * @param {object} [options.spaces] The world's `createSpaces`: `land` then needs no height function and no size.
  * @param {{ name: string, x: number, z: number, kind?: string, desc?: string, enter?: boolean, group?: string }[]} [options.places=[]]
  *   `kind` one of {@link rendering/maps/place-kinds!PLACE_KINDS | PLACE_KINDS}, a landmark unless given; `enter` lights it as a door; `group` its heading in the list.
@@ -258,7 +263,8 @@ export function createWorldMap({
   checkRows('createWorldMap', 'credits', credits, { text: 'text', 'url?': 'text' });
   checkOptions('createWorldMap, colours', colours, [...Object.keys(MAP_LAND_COLOURS), ...Object.keys(MAP_LINE_COLOURS)]);
   if (land) {
-    const known = places.map(place => (place.kind ? place : { ...place, kind: 'landmark' }));
+    const landmarks = places.filter(({ kind = 'landmark' }) => kind === 'landmark').length,
+      known = places.map(place => ({ kind: 'landmark', ...(landmarks <= NAMED_WHOLE && { iso: true }), ...place })); // `iso`: named at every zoom
     state.land = makeMapLand(land, { places: known, spaces, colours, host });
   }
   const where = typeof visitor === 'function' ? visitor : () => visitor?.where() ?? null,
@@ -286,7 +292,8 @@ export function createWorldMap({
     plain: at => at.plain(),
     plots: at => at.plots,
     hereLabel: say.here,
-    colours: { ...MAP_LINE_COLOURS, ...colours },
+    miniNames: true,
+    colours: { ...MAP_LINE_COLOURS, ...namesOver(colours), ...colours },
     ...sheet,
   };
   function paintRegion(context, view) {

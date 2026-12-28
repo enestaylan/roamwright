@@ -240,7 +240,7 @@ const faces = buildSuspensionBridge({ x: 0, y: 2, z: 60, yaw: 0, size: [120, 6] 
 faces.walls.position; // plain arrays
 ```
 
-**Gives back:** Its faces; it has no panes. **Shown by:** [modern-town-landmarks.js](../../examples/modern-town-landmarks.js), [modern-town.js](../../examples/modern-town.js).
+**Gives back:** Its faces; it has no panes. **Shown by:** [modern-town/place.js](../../examples/modern-town/place.js).
 
 ## A giant shape seen for a moment in a storm of dust, with the ground cracking and glowing before it
 
@@ -292,7 +292,7 @@ import { buildDomedHall } from 'roamwright/geometry/towns/landmark-hall.js';
 const { walls, glass } = buildDomedHall({ x: 0, z: 0, size: [60, 50], height: 42 }); // or a maker for `planQuarter({ landmarks })`
 ```
 
-**Gives back:** Its faces, the panes apart, as `buildHouse` gives a house's. **Shown by:** [modern-town-landmarks.js](../../examples/modern-town-landmarks.js).
+**Gives back:** Its faces, the panes apart, as `buildHouse` gives a house's. **Shown by:** [modern-town/place.js](../../examples/modern-town/place.js).
 
 ## A great stone tower over a town, with a gallery, a pointed lead roof and a stair to its door
 
@@ -675,7 +675,7 @@ import { buildSteppedTower } from 'roamwright/geometry/towns/landmark-tower.js';
 const { walls, glass } = buildSteppedTower({ x: 0, z: 0, size: [38, 34], height: 180 }); // or a maker for `planQuarter({ landmarks })`
 ```
 
-**Gives back:** Its faces, the panes apart, as `buildHouse` gives a house's. **Shown by:** [modern-town-landmarks.js](../../examples/modern-town-landmarks.js).
+**Gives back:** Its faces, the panes apart, as `buildHouse` gives a house's. **Shown by:** [modern-town/place.js](../../examples/modern-town/place.js).
 
 ## A stick doll, a charm of twigs, a scarecrow no longer than a hand
 
@@ -806,7 +806,7 @@ const pool = { run: async (job, input) => jobs[job](input) };
 const made = await orderVehicles(pool, { names: ['taxi', 'bus'] });
 ```
 
-**Gives back:** The jobs by name, for `attachWorker`. **Shown by:** [modern-town-traffic.js](../../examples/modern-town-traffic.js), [modern-town.js](../../examples/modern-town.js).
+**Gives back:** The jobs by name, for `attachWorker`. **Shown by:** [times-square/life.js](../../examples/times-square/life.js).
 
 ## A wave of mist or magic that comes down a passage, or a gate of light adrift
 

@@ -117,7 +117,7 @@ const { addCrowd, build } = createStreetPeople({
 // `addCrowd(people, { x, z, range })` for each crowd, then `build()`
 ```
 
-**Gives back:** Kept when their clothes may be drawn; their skins are waited for with their heads. What no worker could paint the page does. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js), [modern-town.js](../../examples/modern-town.js).
+**Gives back:** Kept when their clothes may be drawn; their skins are waited for with their heads. What no worker could paint the page does. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js), [modern-town/world.js](../../examples/modern-town/world.js).
 
 ## A crowd: many people, drawn for what a few would cost
 
@@ -179,7 +179,7 @@ createCityFerry({
 });
 ```
 
-**Gives back:** `at`: where she is now and how fast, metres and radians. **Shown by:** [istanbul-today/life.js](../../examples/istanbul-today/life.js), [modern-town.js](../../examples/modern-town.js).
+**Gives back:** `at`: where she is now and how fast, metres and radians. **Shown by:** [istanbul-today/life.js](../../examples/istanbul-today/life.js), [modern-town/world.js](../../examples/modern-town/world.js).
 
 ## A few houses of a town set down one by one from a list, to be seen from near and from afar
 
@@ -379,7 +379,7 @@ const plan = planStreets({
 plan.nodes.length; // 5: one crossing and four ends
 ```
 
-**Gives back:** `nodes`: `{ x, z, legs, corners }`, each corner with the points of its `kerb`, those of the house fronts behind it (`front`) and the ways from the kerb to the land at its two ends (`land`). `legs`: the streets between two junctions, each the line's numbers with its `way`, `from` and `to` (numbers of nodes), `cut` (metres each junction takes of it), `crossings` (`[from, to]` in metres along it where people cross near each end, or null) and `sections`. `blocks`: `{ outline, legs, outer }`, counter-clockwise seen from above, `legs` the street along each side; `outer` is the ground outside all of them. Throws where two junctions lie too near each other for the street between them. **Shown by:** [modern-town.js](../../examples/modern-town.js), [times-square/streets.js](../../examples/times-square/streets.js).
+**Gives back:** `nodes`: `{ x, z, legs, corners }`, each corner with the points of its `kerb`, those of the house fronts behind it (`front`) and the ways from the kerb to the land at its two ends (`land`). `legs`: the streets between two junctions, each the line's numbers with its `way`, `from` and `to` (numbers of nodes), `cut` (metres each junction takes of it), `crossings` (`[from, to]` in metres along it where people cross near each end, or null) and `sections`. `blocks`: `{ outline, legs, outer }`, counter-clockwise seen from above, `legs` the street along each side; `outer` is the ground outside all of them. Throws where two junctions lie too near each other for the street between them. **Shown by:** [times-square/streets.js](../../examples/times-square/streets.js).
 
 ## A picket line before a camp
 
@@ -432,7 +432,7 @@ const uniforms = cityUniforms(),
 view.update(camera.position); // each frame
 ```
 
-**Gives back:** `update`, once a frame: shows the level each house is due and makes what is missing for up to `share` seconds, the nearest first; true once nothing is missing and no house is changing. `setReach`: all distances times this, for a slower device. `faces`: how many faces the levels now shown have. **Ends:** `dispose()`. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js), [modern-town.js](../../examples/modern-town.js).
+**Gives back:** `update`, once a frame: shows the level each house is due and makes what is missing for up to `share` seconds, the nearest first; true once nothing is missing and no house is changing. `setReach`: all distances times this, for a slower device. `faces`: how many faces the levels now shown have. **Ends:** `dispose()`. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js), [times-square/world.js](../../examples/times-square/world.js).
 
 ## A quarter of a town of today on its real map, on a slope
 
@@ -928,7 +928,7 @@ const { plan, heightAt } = planQuarter({ seed: 7 }),
 view.update(camera, seconds, false); // each frame, after the traffic's own
 ```
 
-**Gives back:** The cars: of the kinds that park. **Shown by:** [modern-town-traffic.js](../../examples/modern-town-traffic.js), [times-square/life.js](../../examples/times-square/life.js).
+**Gives back:** The cars: of the kinds that park. **Shown by:** [times-square/life.js](../../examples/times-square/life.js).
 
 ## A tram's rails in the road and its wire over them
 
@@ -947,8 +947,6 @@ const { plan, heightAt } = planQuarter({ seed: 7 }),
   [rails, wires] = [new CityFaces(), new CityFaces()];
 layTramLine(rails, wires, { plan, net, round, heightAt });
 ```
-
-**Shown by:** [modern-town-traffic.js](../../examples/modern-town-traffic.js).
 
 ## A valley, an island or a land of your own height function, with its roads
 
@@ -1034,7 +1032,7 @@ quarter.houses.length; // each a description for `buildHouse`
 buildQuarterPiece(quarter, quarter.pieces[0]); // the faces of one street, crossroads, yard or row of lamps
 ```
 
-**Gives back:** `houses`: descriptions for `buildHouse`, each with its middle `x` and `z`; `landmarks`: each in its place; `fittings`: `{ items, trees }` (`planFittings`); `pieces`: everything else to be built. **Shown by:** [modern-town-landmarks.js](../../examples/modern-town-landmarks.js), [modern-town-people.js](../../examples/modern-town-people.js).
+**Gives back:** `houses`: descriptions for `buildHouse`, each with its middle `x` and `z`; `landmarks`: each in its place; `fittings`: `{ items, trees }` (`planFittings`); `pieces`: everything else to be built. **Shown by:** [modern-town/world.js](../../examples/modern-town/world.js).
 
 ## A wood
 
@@ -1313,7 +1311,7 @@ const traffic = createStreetTraffic({ net: streetLanes(plan), signals: createSig
 traffic.update(1 / 60, seconds); // each frame
 ```
 
-**Gives back:** `update` drives everything on; `onCrossing` tells how many vehicles are on a crossing or let through to it; `behind` gives the place `{ x, z, dx, dz }` on its way so many metres behind a vehicle's front; `near` the seconds until the next vehicle that has not been stopped can reach a crossing. **Shown by:** [modern-town-traffic.js](../../examples/modern-town-traffic.js), [times-square/life.js](../../examples/times-square/life.js).
+**Gives back:** `update` drives everything on; `onCrossing` tells how many vehicles are on a crossing or let through to it; `behind` gives the place `{ x, z, dx, dz }` on its way so many metres behind a vehicle's front; `near` the seconds until the next vehicle that has not been stopped can reach a crossing. **Shown by:** [times-square/life.js](../../examples/times-square/life.js).
 
 ## Carts and wagons that roll along a road
 
@@ -1758,7 +1756,7 @@ fleet.put('saloon', 4, 0, -10, 0, 0, { r: 0.5, g: 0.1, b: 0.1, metal: 0.4, roll:
 fleet.end();
 ```
 
-**Gives back:** `shapeOf` tells where a kind's axles and seats are. Each frame `begin`, then `put(name, x, y, z, yaw, pitch, look)` for each, then `end`. `look`: `{ r, g, b, metal, roll, steer, lights, signals, seed, crew, dive, lean }` as `createVehicleMaterial` reads them, the last four 0 if not said; `led: false` leaves the driver's seat empty. **Ends:** `dispose()`. **Shown by:** [modern-town-traffic.js](../../examples/modern-town-traffic.js), [times-square/life.js](../../examples/times-square/life.js).
+**Gives back:** `shapeOf` tells where a kind's axles and seats are. Each frame `begin`, then `put(name, x, y, z, yaw, pitch, look)` for each, then `end`. `look`: `{ r, g, b, metal, roll, steer, lights, signals, seed, crew, dive, lean }` as `createVehicleMaterial` reads them, the last four 0 if not said; `led: false` leaves the driver's seat empty. **Ends:** `dispose()`. **Shown by:** [times-square/life.js](../../examples/times-square/life.js).
 
 ## Monkeys on a roof, a cliff or a ship
 
@@ -2268,6 +2266,21 @@ wallFeet(into, { lines: town.banks, wide: 0.8, high: [0.35, 0.45], groundAt });
 
 **Gives back:** Lines of walls, of canal banks, of the middles of canal beds, and across the bridges' stubs.
 
+## The ground, the bounds and the map of a quarter of a town of today
+
+`quarterLand` of `geometry/towns/quarter-land.js`. The land under a quarter of a town of today, for a world: how high its streets lie, the bed of its river, how far a visitor gets, and what the world's map draws of it. The streets, the river and its banks are drawn by others; this only says where they are. Worker-safe.
+
+```js
+import { planQuarter } from 'roamwright/geometry/towns/city-quarter.js';
+import { quarterLand } from 'roamwright/geometry/towns/quarter-land.js';
+
+const quarter = planQuarter({ seed: 7 }),
+  land = quarterLand({ quarter, river: { wide: 120 } }); // the `land` of `createWorld`: `land: () => land`
+land.groundAt(0, 60); // under water
+```
+
+**Gives back:** What `createWorld` takes for a land that others draw: `groundAt`, `seaLevel`, `size`, `bound`, `extent`, `roads`, and `map`, the streets and houses for the world's map; also `bounds` (`quarterBounds`). **Shown by:** [modern-town/world.js](../../examples/modern-town/world.js).
+
 ## The ground, waters and streets of a place from its map, drawn
 
 `drawPlaceGround` of `rendering/land/place-ground.js`. The ground of a place made from map data (`openMapPlace`), drawn: the sheet in chunks that grow finer towards the eye, the country round it, its waters, and its streets.
@@ -2300,7 +2313,7 @@ beams.put(4, -10, 0, 1.8, 4.4, { head: 1, tail: 0.4 }); // a car: where it is, t
 beams.draw(true);
 ```
 
-**Gives back:** Once a frame `begin`, then `put` for every vehicle: its middle and the way it heads (`yaw`, 0 towards +z), its breadth and length in metres, and how bright its lamps are, `turn` 1 for the left indicator and -1 for the right; then `draw`, before the scene; not `on` by day, when nothing is drawn or read. **Ends:** `dispose()`. **Shown by:** [modern-town.js](../../examples/modern-town.js), [times-square/life.js](../../examples/times-square/life.js).
+**Gives back:** Once a frame `begin`, then `put` for every vehicle: its middle and the way it heads (`yaw`, 0 towards +z), its breadth and length in metres, and how bright its lamps are, `turn` 1 for the left indicator and -1 for the right; then `draw`, before the scene; not `on` by day, when nothing is drawn or read. **Ends:** `dispose()`. **Shown by:** [times-square/life.js](../../examples/times-square/life.js).
 
 ## The houses of a place from its map, stood where the viewer goes
 
@@ -2338,7 +2351,26 @@ const avenue = { kind: 'avenue', oneWay: true, lanes: 4, parking: 0, aside: 1.2,
 streetLanes(planStreets({ lines: [avenue, { kind: 'lane', points: [[-60, 0], [60, 0]] }] }), { through: true });
 ```
 
-**Gives back:** `crossings`: where people cross, by the numbers the lanes give; twice the street's number, one more at its far end. **Shown by:** [modern-town-traffic.js](../../examples/modern-town-traffic.js), [times-square/life.js](../../examples/times-square/life.js).
+**Gives back:** `crossings`: where people cross, by the numbers the lanes give; twice the street's number, one more at its far end. **Shown by:** [times-square/life.js](../../examples/times-square/life.js).
+
+## The lights of a far town, a shore or a road at night
+
+`farLights` of `geometry/towns/far-lights.js`. The lights of a town across a valley or a water, as points: lamps along its streets and lit windows between them, thick by its shore or its middle and thinner up its hills, for `createLightPoints` to draw in one go. Worker-safe.
+
+```js
+import * as THREE from 'three';
+import { farLights } from 'roamwright/geometry/towns/far-lights.js';
+import { createLightPoints } from 'roamwright/rendering/light/light-points.js';
+
+const shore = [[-900, 800], [700, 800], [700, 1400], [-900, 1400]];
+const city = farLights({ outline: shore, every: 22, heightAt: (x, z) => (z - 800) * 0.08, seed: 3 }); // a hillside full of lights
+const village = farLights({ outline: shore, every: 90, share: 0.4, up: [2, 4], heightAt: () => 5, seed: 3 }); // a few, low down
+const road = farLights({ line: [[-900, 780], [700, 780]], every: 35, up: [8, 8], heightAt: () => 2 }); // the lamps along a quay or a bridge
+const looks = { color: new THREE.Color(1, 0.7, 0.36), pointScale: { value: 900 }, emitterDiameter: 1.2, haloDiameter: 9 };
+createLightPoints({ ...city, ...looks, intensity: { value: 1 } }); // 0 by day
+```
+
+**Gives back:** Three numbers and one for each, as `createLightPoints` takes them. **Shown by:** [istanbul-today/far.js](../../examples/istanbul-today/far.js).
 
 ## The lit and paved streets of several towns drawn by one ground
 
@@ -2393,7 +2425,7 @@ const { fittings, houses } = planQuarter({ seed: 7 }),
 lightStreets(uniforms, { items: fittings.items, houses }); // every material made with these reads it
 ```
 
-**Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js), [modern-town.js](../../examples/modern-town.js).
+**Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js), [times-square/world.js](../../examples/times-square/world.js).
 
 ## The porch, the steps, the colonnade and the canopy of a house told beside its plan
 
@@ -2427,7 +2459,7 @@ const quarter = planQuarter({ seed: 7 }),
 const beyond = skylineHouses({ seed: 7, bounds }); // for `createCityQuarterView`
 ```
 
-**Gives back:** Its bounds. A plan without a quay throws. **Shown by:** [modern-town-landmarks.js](../../examples/modern-town-landmarks.js), [modern-town.js](../../examples/modern-town.js).
+**Gives back:** Its bounds. A plan without a quay throws. **Shown by:** [modern-town/world.js](../../examples/modern-town/world.js).
 
 ## The round of a tram or a bus through a town, and its stops
 
@@ -2445,7 +2477,7 @@ const stops = stopsOn(net, round, ROUND_KINDS.bus.length);
 // `createStreetTraffic({ rounds: [{ kind: ROUND_KINDS.bus, count: 3, round, stops }] })` sends three of them round
 ```
 
-**Gives back:** The junctions' numbers. **Shown by:** [modern-town-traffic.js](../../examples/modern-town-traffic.js).
+**Gives back:** The junctions' numbers.
 
 ## The same face for somebody in all their clothes and years, and faces for everybody else
 
@@ -2507,7 +2539,7 @@ scene.add(lamps.mesh);
 lamps.update(seconds); // each frame
 ```
 
-**Gives back:** `update`, once a frame, changes the lenses that have to. **Ends:** `dispose()`. **Shown by:** [modern-town-traffic.js](../../examples/modern-town-traffic.js), [times-square/life.js](../../examples/times-square/life.js).
+**Gives back:** `update`, once a frame, changes the lenses that have to. **Ends:** `dispose()`. **Shown by:** [times-square/life.js](../../examples/times-square/life.js).
 
 ## The trees along the pavements of a town of today
 
@@ -2523,7 +2555,7 @@ const { fittings } = planQuarter({ seed: 7 }),
 trees.update(camera.position); // each frame
 ```
 
-**Gives back:** `update`, once a frame: draws those near the eye in full and the rest lightly. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js), [modern-town.js](../../examples/modern-town.js).
+**Gives back:** `update`, once a frame: draws those near the eye in full and the rest lightly. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js).
 
 ## The water and the jets of a fountain, a basin or a pool of any outline
 

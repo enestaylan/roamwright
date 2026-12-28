@@ -73,6 +73,10 @@ test('the camera drifts slowly and not far until the visitor takes it', () => {
   heard.pointerdown();
   assert.deepEqual(told.begun, ['walk']);
   assert.equal(told.rains.at(-1), null, 'the weather goes on as it comes');
+  const heardOf = told.rains.length;
+  views.go(1); // which tells of no rain
+  views.leave();
+  assert.equal(told.rains.length, heardOf, 'the rain a visitor let fall is theirs');
   assert.equal(views.update(1 / 60), false);
   assert.equal(camera.fov, 60);
 });

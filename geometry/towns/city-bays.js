@@ -7,7 +7,7 @@
  */
 
 import { SIDE, SURFACE } from '../builder/city-surface.js';
-import { buildBalcony } from './city-attachments.js';
+import { buildBalcony } from './city-balconies.js';
 import { pierceWall, roomAt, standOut, useTrim } from './city-walling.js';
 import { LEVEL, buildWindow } from './city-window.js';
 

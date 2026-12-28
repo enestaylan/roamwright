@@ -34,6 +34,9 @@ import { SURFACE } from '../builder/city-surface.js';
  *   `coolers`, `pilasters`, 0 to 1.
  * @property {WallDress} [walling] What is laid on its fronts of stone or plaster; as plain as its make of window has it if not given.
  * @property {BayPlan} [bays] The bays that stand out of its fronts, where it has `oriels`; narrow ones from the first floor up if not given.
+ * @property {import('./city-balconies.js').BalconyPlan} [balconies] Its balconies, where it has them: how they are set out, of what make, with what on
+ *   them; bare ones of iron, one over the other, if not given.
+ * @property {'window' | 'split'} [coolers='window'] Whether a cooler sits in a window or hangs under it, the fan of one in two halves.
  * @property {import('./city-awning.js').AwningForm} [awning] How its awnings are made; striped cloth on folding arms if not given.
  * @property {number[]} [doors] Colours of its doors, sRGB; `fascias`, `awnings`, `slates` those of its shops' boards, its canvas and its sloping
  *   roofs. The engine's own if not given.
@@ -364,7 +367,25 @@ export const CITY_STYLES = Object.freeze({
       ['hip', 2],
     ],
     slates: [0x9a6a55, 0x8f5f4c, 0xa67a62, 0x86604f],
-    extras: { balconies: 0.6, awnings: 0.5, oriels: 0.5, coolers: 0.12, pilasters: 0.3 },
+    extras: { balconies: 0.6, awnings: 0.5, oriels: 0.5, coolers: 0.35, pilasters: 0.3 },
+    coolers: 'split',
+    balconies: {
+      at: [
+        ['columns', 3],
+        ['floors', 2],
+        ['middle', 2],
+        ['scattered', 2],
+      ],
+      kinds: [
+        ['iron', 4],
+        ['bellied', 3],
+        ['stone', 3],
+        ['french', 1],
+        ['closed', 1],
+        ['solid', 0.5],
+      ],
+      ...{ other: 0.3, gaps: 0.18, things: { plants: 0.45, washing: 0.14, cooler: 0.3 } },
+    },
     walling: { arch: 0, over: ['pediment', 'hood', 'surround'], quoins: 0.42, courses: 0.16 },
     bays: { windows: [1, 2, 3], depth: 0.85, short: 0, at: 'middle', foot: 'brackets' },
   },

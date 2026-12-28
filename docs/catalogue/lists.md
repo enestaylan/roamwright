@@ -92,6 +92,8 @@ In `places`.
 | `kind`          | `city`, `landmark`, `district`, `region` | its sign on the map: `landmark` unless given; a `region` and a `district` are written across the ground |
 | `desc`          | words                                    | a line about it, on its card                                                                            |
 | `reach`         | number                                   | how far about its middle a tap or a look finds it, metres (`createWorldTells`)                          |
+| `h`             | number                                   | how high above the ground its name stands, metres: over its roof unless given (`createWorldNames`)      |
+| `far`           | number                                   | from how far off its name is read, metres: the taller, the farther, unless given                        |
 
 ### A person
 
@@ -386,12 +388,12 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 
 `createNamedViews` of `runtime/visitor/named-views.js`.
 
-| Option    | What it is                                                                                                                                                                                                                                                                                                                                         |
-| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `views`   | The views, rows of `VIEW_FIELDS`: the first nine have the keys 1 to 9. `hour` turns the day there, `rain` (0 to 1) lets it rain at once, or keeps it dry with 0, `fov` is the camera's angle, `drift` how much of the usual it drifts (0 holds it still), and `fly` whether one sets off on the wing; by the height of the eye if it does not say. |
-| `address` | Whether the page's address leads to them, and follows them.                                                                                                                                                                                                                                                                                        |
-| `drift`   | Changes to `VIEW_DRIFT`.                                                                                                                                                                                                                                                                                                                           |
-| `onView`  | Told of each view that is gone to.                                                                                                                                                                                                                                                                                                                 |
+| Option    | What it is                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `views`   | The views, rows of `VIEW_FIELDS`: the first nine have the keys 1 to 9. `level` is the height that `up` counts from, for a view in a house, whose cellar lies in a pit of the land; from the ground there if it does not say. `hour` turns the day there, `rain` (0 to 1) lets it rain at once, or keeps it dry with 0, `fov` is the camera's angle, `drift` how much of the usual it drifts (0 holds it still), and `fly` whether one sets off on the wing; by the height of the eye if it does not say. |
+| `address` | Whether the page's address leads to them, and follows them.                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `drift`   | Changes to `VIEW_DRIFT`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `onView`  | Told of each view that is gone to.                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 
 ### tells
 
@@ -403,6 +405,15 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 | `looks`   | Seconds one looks at a thing until it is told, while the visitor goes about; 0 to tell only by a tap.         |
 | `seconds` | How long the card stays.                                                                                      |
 | `far`     | Metres a tap reaches.                                                                                         |
+
+### names
+
+`createWorldNames` of `rendering/world/world-names.js`.
+
+| Option | What it is                      |
+| ------ | ------------------------------- |
+| `most` | How many are read at once.      |
+| `font` | As `createPlaceNames` takes it. |
 
 ### sound
 
@@ -445,26 +456,26 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 
 `createWorldMap` of `rendering/maps/world-map.js`.
 
-| Option       | What it is                                                                                                                                                                                                                          |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `colours`    | Its colours: of its ground, water and houses, sRGB 0 to 255, over `MAP_LAND_COLOURS`, and of its rivers and ways, as CSS writes them, over `MAP_LINE_COLOURS`.                                                                      |
-| `atlas`      | The sheet of a world of several lands (`rendering/maps/map-world-sheet.js` paints one): its size in its own units, its painting `(context, view)`, its legend's rows and a line over them, and what readies it ahead of time.       |
-| `legend`     | The rows of a land's legend, `{ id, label, group, note, only }`: `only` the id of the one land that has it.                                                                                                                         |
-| `legendMore` | Rows after them, with their heading; each is switched on when its land's legend is first written.                                                                                                                                   |
-| `shadeOf`    | The colour of a baked land's sheet at a point of its grid: with it the legend shows swatches of the ground.                                                                                                                         |
-| `groups`     | The list's groups (`rendering/maps/map-list.js`), in place of those by `group` or kind.                                                                                                                                             |
-| `listWords`  | Over `PLACE_LIST_WORDS`.                                                                                                                                                                                                            |
-| `words`      | What the map says, in the world's language.                                                                                                                                                                                         |
-| `sheet`      | More for `paintLandSheet`: marks, figures, works, the floor one stands on.                                                                                                                                                          |
-| `hooks`      | Rules of `createMapPanel` in place of the map's own (`spot`, `selectionOf`, `go`, `hereLand` ...); `goTo` and `show` likewise for a row of the list.                                                                                |
-| `drawGlyph`  | Draws a glyph by its name, for a world with some of its own.                                                                                                                                                                        |
-| `font`       | The sheets' letters.                                                                                                                                                                                                                |
-| `key`        | The key that opens and shuts it, as `KeyboardEvent.code` writes it.                                                                                                                                                                 |
-| `mini`       | The small map: made, not made, made in another corner or as wide as so many pixels, or the page's own canvas. The page's style may set its width (`--wm-mini`) and how far from the page's top or foot it stands (`--wm-mini-top`). |
-| `credits`    | Whose data the map is made of, told at the foot of the open map, as open data asks.                                                                                                                                                 |
-| `read`       | Opens a place's article; without it there is no such button.                                                                                                                                                                        |
-| `hasArticle` | Whether a place has one: all have unless told.                                                                                                                                                                                      |
-| `travel`     | Takes the visitor there; the visitor's own `arrive` unless given. Without either, nothing offers a way.                                                                                                                             |
+| Option       | What it is                                                                                                                                                                                                                             |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `colours`    | Its colours: of its ground, water and houses, sRGB 0 to 255, over `MAP_LAND_COLOURS`, and of its rivers and ways, as CSS writes them, over `MAP_LINE_COLOURS`. On pale ground the names are dark unless `name` and `halo` say another. |
+| `atlas`      | The sheet of a world of several lands (`rendering/maps/map-world-sheet.js` paints one): its size in its own units, its painting `(context, view)`, its legend's rows and a line over them, and what readies it ahead of time.          |
+| `legend`     | The rows of a land's legend, `{ id, label, group, note, only }`: `only` the id of the one land that has it.                                                                                                                            |
+| `legendMore` | Rows after them, with their heading; each is switched on when its land's legend is first written.                                                                                                                                      |
+| `shadeOf`    | The colour of a baked land's sheet at a point of its grid: with it the legend shows swatches of the ground.                                                                                                                            |
+| `groups`     | The list's groups (`rendering/maps/map-list.js`), in place of those by `group` or kind.                                                                                                                                                |
+| `listWords`  | Over `PLACE_LIST_WORDS`.                                                                                                                                                                                                               |
+| `words`      | What the map says, in the world's language.                                                                                                                                                                                            |
+| `sheet`      | More for `paintLandSheet`: marks, figures, works, the floor one stands on.                                                                                                                                                             |
+| `hooks`      | Rules of `createMapPanel` in place of the map's own (`spot`, `selectionOf`, `go`, `hereLand` ...); `goTo` and `show` likewise for a row of the list.                                                                                   |
+| `drawGlyph`  | Draws a glyph by its name, for a world with some of its own.                                                                                                                                                                           |
+| `font`       | The sheets' letters.                                                                                                                                                                                                                   |
+| `key`        | The key that opens and shuts it, as `KeyboardEvent.code` writes it.                                                                                                                                                                    |
+| `mini`       | The small map: made, not made, made in another corner or as wide as so many pixels, or the page's own canvas. The page's style may set its width (`--wm-mini`) and how far from the page's top or foot it stands (`--wm-mini-top`).    |
+| `credits`    | Whose data the map is made of, told at the foot of the open map, as open data asks.                                                                                                                                                    |
+| `read`       | Opens a place's article; without it there is no such button.                                                                                                                                                                           |
+| `hasArticle` | Whether a place has one: all have unless told.                                                                                                                                                                                         |
+| `travel`     | Takes the visitor there; the visitor's own `arrive` unless given. Without either, nothing offers a way.                                                                                                                                |
 
 ### search
 

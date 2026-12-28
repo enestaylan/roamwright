@@ -186,6 +186,30 @@ film.holdScene(true);
 
 **Gives back:** `getScene`, `seekScene`, `holdScene`.
 
+## A quarter of a town of today in a world of its own, by one call
+
+`standCityQuarter` of `rendering/towns/city-in-world.js`. Sets a quarter of a town of today into a world of `createWorld`, as one call from its `build`: its houses, streets and trees, the light of its lamps and windows by the world's own sky, wet streets that mirror it, and walls one cannot walk through. The quarter may be planned from a seed (`planQuarter`) or stand on the outlines of a map (`planMappedQuarter`).
+
+```js
+import { planQuarter } from 'roamwright/geometry/towns/city-quarter.js';
+import { quarterLand } from 'roamwright/geometry/towns/quarter-land.js';
+import { standCityQuarter } from 'roamwright/rendering/towns/city-in-world.js';
+import { createWorld } from 'roamwright/rendering/world/world.js';
+
+const quarter = planQuarter({ seed: 7 });
+let city = null;
+await createWorld({
+  name: 'The quarter',
+  land: () => quarterLand({ quarter, river: null }),
+  houses: false,
+  people: false,
+  build: world => void (city = standCityQuarter({ world, quarter })),
+  onFrame: () => city?.update(),
+});
+```
+
+**Gives back:** `update`, once a frame before the picture; true once every house in reach stands in the form it is due. `air` tells `isDark()` and the light on the `water`. **Ends:** `dispose()`. **Shown by:** [modern-town/world.js](../../examples/modern-town/world.js).
+
 ## A reflection on misty water that stays sharp, and does not jump between two waters in a held shot
 
 `withoutMist` of `rendering/mirrors/mirror-pass.js`. What goes on round a mirror's own pass, and when it may change hands. The mist over water is lowered to where the light's folded path sees it and the picture's depth softening is let go, so the reflection is as sharp as the thing reflected; and in a scene the mirror stays with the water it was given to until a cut, so that a held shot never shows its reflection changing hands.
@@ -274,20 +298,7 @@ shadows.moves(barrier); // told once of each thing that moves
 shadows.begin(); // each frame, before anything is drawn
 ```
 
-**Gives back:** `moves` tells of a mesh that moves; `begin`, once a frame before anything is drawn, has the moving shadows drawn anew with the next picture; `cloud`, when the hour changes, tells whether the sun stands behind closed cloud: it then casts no shadow, and none is drawn or read. No program is built anew for it. **Ends:** `dispose()`. **Shown by:** [modern-town-people.js](../../examples/modern-town-people.js), [modern-town.js](../../examples/modern-town.js).
-
-## A town of today brought to the screen, with its dark corners and the glow of its lamps
-
-`createCityPicture` of `rendering/towns/city-picture.js`. How a town of today is brought to the screen: the engine's chain of passes, for the dark where things meet, the glow of lamps at night and smooth edges, gathered over several frames.
-
-```js
-import { createCityPicture } from 'roamwright/rendering/towns/city-picture.js';
-
-const picture = createCityPicture({ renderer, scene, camera });
-picture.draw(seconds); // each frame, in place of `renderer.render`
-```
-
-**Gives back:** `draw` draws a frame, `size` fits the passes to the canvas. **Shown by:** [modern-town.js](../../examples/modern-town.js).
+**Gives back:** `moves` tells of a mesh that moves; `begin`, once a frame before anything is drawn, has the moving shadows drawn anew with the next picture; `cloud`, when the hour changes, tells whether the sun stands behind closed cloud: it then casts no shadow, and none is drawn or read. No program is built anew for it. **Ends:** `dispose()`.
 
 ## A visitor who is handed to a film and set down again after it
 
@@ -339,7 +350,7 @@ const uniforms = cityUniforms(),
 mirror.draw(0, true, 0); // before each frame: the road's height, whether it is wet, and the frame's number
 ```
 
-**Gives back:** `draw`, before each frame: `level`, the road's height in metres near the viewer; `on`, whether the ground is wet and the viewer near enough to see it. `size`, when the screen's size has changed. **Ends:** `dispose()`. **Shown by:** [modern-town.js](../../examples/modern-town.js), [times-square/world.js](../../examples/times-square/world.js).
+**Gives back:** `draw`, before each frame: `level`, the road's height in metres near the viewer; `on`, whether the ground is wet and the viewer near enough to see it. `size`, when the screen's size has changed. **Ends:** `dispose()`. **Shown by:** [times-square/world.js](../../examples/times-square/world.js).
 
 ## A world's slow work done by workers
 
@@ -479,7 +490,7 @@ const spaces = createSpaces({ id: 'valley', flyable: true, ground: (x, z) => 0, 
 spaces.space.ground(10, 20); // metres
 ```
 
-**Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [modern-town.js](../../examples/modern-town.js).
+**Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [small-world.js](../../examples/small-world.js).
 
 ## Haze in the low ground and over the rim of the land
 
@@ -505,7 +516,7 @@ const spaces = createSpaces({ id: 'valley' });
 const takeAway = addHouses(spaces, [{ points: [[0, 0], [8, 0], [8, 6], [0, 6]], y0: 0, y1: 7 }]);
 ```
 
-**Gives back:** Takes them all away again. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js), [modern-town.js](../../examples/modern-town.js).
+**Gives back:** Takes them all away again. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js), [small-world-town.js](../../examples/small-world-town.js).
 
 ## One look for everything that stands round the world
 
@@ -547,7 +558,7 @@ scene.add(rain.mesh);
 rain.update(camera.position, 0, 0.7);
 ```
 
-**Gives back:** `mesh`, `color`, `update`. **Shown by:** [modern-town.js](../../examples/modern-town.js), [scenes.js](../../examples/scenes.js).
+**Gives back:** `mesh`, `color`, `update`. **Shown by:** [scenes.js](../../examples/scenes.js).
 
 ## Setting the visitor down before a place, out of walls and facing it
 
@@ -682,24 +693,6 @@ air.update(); // each frame, after the sky's own
 
 **Gives back:** `isDark`: whether cars have their lamps on; `water`: the hour as `createCityRiver`'s `light` takes it, kept up to date in place. **Costs:** a few sums a frame; and a picture of the sky, 512 x 256 points, whenever the sky has changed enough to be seen **Shown by:** [times-square/world.js](../../examples/times-square/world.js).
 
-## The light of a town of today: a clear day, a wet one, a night
-
-`createCityLight` of `rendering/towns/city-light.js`. The light of a town of today: a clear day, a wet one and a night, each with its sky, its sun and what the panes mirror.
-
-```js
-import { createNoise } from 'roamwright/math/numbers/noise.js';
-import { cityGlassUniforms } from 'roamwright/rendering/towns/city-glass.js';
-import { createCityLight } from 'roamwright/rendering/towns/city-light.js';
-import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
-
-const uniforms = cityUniforms(),
-  light = createCityLight({ scene, renderer, noise: createNoise(5), uniforms, glassUniforms: cityGlassUniforms(uniforms, null) });
-light.set({ rain: false, night: true });
-light.follow(camera); // each frame
-```
-
-**Gives back:** `way` leads to the sun; `set` changes the hour and returns what the river needs of it; `tell` says what time it is, hours, past midnight 24 and over, by which windows go on and off; `follow` keeps the shadows round what is looked at, and is true when they were drawn anew. **Shown by:** [modern-town.js](../../examples/modern-town.js).
-
 ## The light of the sky on everything, without a stall as the hours pass
 
 `createSkyPMREM` of `rendering/sky/sky-pmrem.js`. Incremental sky and cloud-dome PMREM baker. Allocates one persistent cube PMREM render target at boot so `scene.environment` is bound once (zero shader recompiles) and updates in place every few simulated minutes or smoothly across scripted `hour` glides (zero pops and zero runtime render-target allocations).
@@ -758,7 +751,7 @@ const life = createStreetLife({
 life.update(dt, seconds, false); // each frame, after the traffic's; false by day
 ```
 
-**Gives back:** `walkers.on` tells the traffic who is on a crossing. `update`, once a frame after the traffic's, moves and draws them, and is true once every one of their bodies is made and the card is ready for their heads and their dogs. **Shown by:** [istanbul-today/life.js](../../examples/istanbul-today/life.js), [modern-town-people.js](../../examples/modern-town-people.js).
+**Gives back:** `walkers.on` tells the traffic who is on a crossing. `update`, once a frame after the traffic's, moves and draws them, and is true once every one of their bodies is made and the card is ready for their heads and their dogs. **Shown by:** [istanbul-today/life.js](../../examples/istanbul-today/life.js), [modern-town/world.js](../../examples/modern-town/world.js).
 
 ## The people of one place in the cast, what they share told once, and a list of them for the page of who is who
 
@@ -812,7 +805,7 @@ const uniforms = cityUniforms(),
 river.draw(seconds, 0); // each frame, with the frame's number
 ```
 
-**Gives back:** `wakes`: what follows a hull's wake (`createCityFerry` takes the whole river); `light` gives the water the hour's sky, `draw` its mirror, each frame. **Shown by:** [modern-town.js](../../examples/modern-town.js).
+**Gives back:** `wakes`: what follows a hull's wake (`createCityFerry` takes the whole river); `light` gives the water the hour's sky, `draw` its mirror, each frame. **Shown by:** [modern-town/world.js](../../examples/modern-town/world.js).
 
 ## The same person older, wounded or in other clothes, beside who they were
 
@@ -854,6 +847,27 @@ cues.nextIndex; // 0, the first step
 ```
 
 **Gives back:** `cues`: the cursor over the film's steps. `playback`: `ev` (the film's record, null when none plays), `preparing`, `ready`, `paused`, `held` (its player holds the world still: paused, or seeking behind its curtain), `ending`, `replay`; `A` (where it is set, metres), `t` (seconds into it), `si` (its next step), `cap` (the caption showing, -1 for none), `spaceState` (the space's own state before a step raised another); `rig`, `p` and `l` (its camera, that one's place and what it looks at), `drawn` (metres it stands back on a narrow window, -1 before the first shot), `cut`, `blend`, `fromPos` and `fromQuat` (the visitor's own view, blended from), `back` (where they go back to) and `away` (who was sent off for it).
+
+## The traffic of a town of today: cars, buses, trams, bicycles, parked cars and lights
+
+`createCityTraffic` of `rendering/vehicles/city-traffic.js`. All that drives through a quarter of a town of today, as one call: cars, vans, lorries and bicycles at will, trams and buses on their rounds with the tram's rails and wires, cars standing in their bays, bicycles at their stands, and the traffic lights they mind. Workers make the vehicles; they are in the streets once `ready` is kept.
+
+```js
+import { planQuarter } from 'roamwright/geometry/towns/city-quarter.js';
+import { cityGlassUniforms } from 'roamwright/rendering/towns/city-glass.js';
+import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
+import { createCityTraffic } from 'roamwright/rendering/vehicles/city-traffic.js';
+
+const quarter = planQuarter({ seed: 7 }),
+  uniforms = cityUniforms(), // these two are what `standCityQuarter` gives, where it stands the quarter
+  glassUniforms = cityGlassUniforms(uniforms, null),
+  traffic = createCityTraffic({ quarter, group: scene, uniforms, glassUniforms, renderer, scene, camera, pool, count: 60, seed: 7 });
+await traffic.ready;
+// each frame: false by day; what `createStreetLife` is told of time comes back
+const seconds = traffic.update(dt, false);
+```
+
+**Gives back:** `walkers.on`, which `createStreetLife` gives, tells the drivers who is on a crossing. `update`, once a frame, moves and draws everything and gives back the town's own clock, seconds. **Shown by:** [modern-town/world.js](../../examples/modern-town/world.js).
 
 ## The way of the sun and the moon through a day
 
@@ -1057,4 +1071,4 @@ const pool = createPool({ createWorker: () => new Worker(new URL('./worker.js', 
 // const { positions } = await pool.run('hill', { seed: 7 });
 ```
 
-**Shown by:** [from-map.js](../../examples/from-map.js), [modern-town-people.js](../../examples/modern-town-people.js).
+**Shown by:** [from-map.js](../../examples/from-map.js).
