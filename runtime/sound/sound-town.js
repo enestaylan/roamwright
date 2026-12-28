@@ -8,6 +8,7 @@
  * sound.placed(120, 9, 400, () => sound.shipHorn(1, { pitch: 118, blasts: [1.6, 0.5] }), 900);
  * sound.bell(1, { pitch: 1050, strokes: 2, every: 0.16 }); // a tram that asks for the way
  * sound.bell(1, { pitch: 262, strokes: 6, every: 1.9, rings: 5 }); // a church's
+ * sound.bell(0.7, { pitch: noteOver(262, 7), strokes: 5, every: 2.3, rings: 5 }); // and one a fifth higher
  * sound.lute(1, { root: 147, notes: [0, 1.5, 3, 5, 3, 1.5, 0], pace: 0.21 });
  * sound.farSong(1, { root: 196, line: [[0, 1.2], [5, 2.4], [7, 3], [5, 1]] });
  * ```
@@ -24,7 +25,12 @@ const PARTIALS = [[0.5, 0.35, 1], [1, 1, 0.8], [1.19, 0.5, 0.6], [1.5, 0.3, 0.5]
 // The colours of an open mouth: hertz, how narrow, how loud.
 const MOUTH = [[640, 5, 1], [1080, 7, 0.55], [2500, 9, 0.16]]; // prettier-ignore
 
-const higher = (root, steps) => root * 2 ** (steps / 12);
+/**
+ * A note so many semitones over another.
+ * @param {number} root Hertz. @param {number} steps Halves and quarters between them count too; under it if less than 0.
+ * @returns {number} Hertz.
+ */
+export const noteOver = (root, steps) => root * 2 ** (steps / 12);
 
 /** The voices of a town, mixed into every soundscape. */
 export const townVoices = {
@@ -121,7 +127,7 @@ export const townVoices = {
     let from = 0;
     notes.forEach((note, i) => {
       const long = i === notes.length - 1 ? 2 : this.random() < 0.18 ? 2 : 1;
-      this.pluck(higher(root * 2, note), from, 0.03 * strength * (0.75 + 0.25 * this.random()));
+      this.pluck(noteOver(root * 2, note), from, 0.03 * strength * (0.75 + 0.25 * this.random()));
       if (i % 4 === 0) this.pluck(root, from, 0.018 * strength, 1.6);
       from += pace * long * (0.97 + 0.06 * this.random());
     });
@@ -155,10 +161,10 @@ export const townVoices = {
       breath = context.createGain();
     reed.type = 'sawtooth';
     let at = start;
-    reed.frequency.setValueAtTime(higher(root, line[0][0]), start);
+    reed.frequency.setValueAtTime(noteOver(root, line[0][0]), start);
     breath.gain.setValueAtTime(SILENT, start);
     line.forEach(([note, seconds], i) => {
-      const pitch = higher(root, note);
+      const pitch = noteOver(root, note);
       reed.frequency.exponentialRampToValueAtTime(pitch, at + Math.min(0.16, seconds * 0.3));
       // a voice settles on its note, then trembles about it
       for (let t = 0.3; t < seconds; t += 0.09)
