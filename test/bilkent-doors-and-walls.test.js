@@ -134,6 +134,7 @@ for (const file of readdirSync(FOLDER).filter(name => name.endsWith('.js'))) {
         for (let along = 0.5; along < length; along += APART) {
           const [x, z] = [from[0] + ax * along, from[1] + az * along],
             start = [x - az * RUN, z + ax * RUN];
+          if (onBridge(around, start)) continue; // it would run along within
           if (
             [0.4, 1].some(share => insidePolygon(outline, x - az * RUN * share, z + ax * RUN * share)) ||
             doors.some(door => door.isOuter && Math.hypot(door.x - x, door.z - z) < 4)

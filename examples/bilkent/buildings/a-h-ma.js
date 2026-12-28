@@ -841,10 +841,10 @@ export const views = [
   { name: 'south-west', eye: [8, 5.6, 78], look: [26, 7.4, 52] },
   { name: 'lane', eye: [46, 4.6, -4], look: [34, 4.4, -24] },
   { name: 'hall', eye: [11.8, 1.7, -11.6], look: [11.6, 4, 12], fov: 72 },
-  { name: 'gallery', eye: [6.9, 9.2, -18.6], look: [15, 6, 8], fov: 68 },
+  { name: 'gallery', eye: [6.8, 9.2, -18.4], look: [15, 6, 8], fov: 68 },
   { name: 'foyer', eye: [2.6, 1.7, -36.8], look: [22, 1.4, -31], fov: 68 },
   { name: 'hallMA', eye: [80.6, 5.6, 40.4], look: [70, 6, 50.4], fov: 72 },
-  { name: 'cafe', eye: [65, 5.6, 56.4], look: [59.5, 5, 46], fov: 68 },
+  { name: 'cafe', eye: [64.5, 5.6, 56.9], look: [59.5, 5, 46], fov: 68 },
   { name: 'corridorH', eye: [31.4, 1.7, -35.1], look: [70, 1.4, -35.1] },
   { name: 'corridorMA', eye: [32.4, 5.6, 43.9], look: [66, 5.4, 43.9] },
 ];

@@ -520,8 +520,8 @@ export const views = [
   { name: 'rear', eye: [-46, 1.7, 42], look: [-26, 7, 18] },
   { name: 'hall', eye: [-3.9, 1.7, 6.7], look: [-18.4, 6, 18.4], fov: 68 },
   { name: 'stair', eye: [-9.5, 1.7, 8.5], look: [1, 4.5, 5.2], fov: 68 },
-  { name: 'gallery', eye: [-18.6, 9.5, 18.6], look: [-4.2, 4.6, 4.2], fov: 68 },
+  { name: 'gallery', eye: [-19.9, 9.5, 20.8], look: [-4.2, 4.6, 4.2], fov: 68 },
   { name: 'corridor', eye: [8.4, 1.7, 19.5], look: [22, 1.4, 19.2] },
   { name: 'classroom', eye: [14.3, 1.7, 21.4], look: [6.5, 1.2, 26.5], fov: 68 },
-  { name: 'laboratory', eye: [-3.3, 5.9, 21.2], look: [6, 5, 28], fov: 68 },
+  { name: 'laboratory', eye: [-3.1, 5.9, 21.9], look: [6, 5, 28], fov: 68 },
 ];

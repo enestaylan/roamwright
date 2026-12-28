@@ -92,10 +92,15 @@ const WOODEN = { top: { color: OAK } },
     })),
     { thing: 'shellChair', along: [0.5, 0.78], rows: [10, 3], yaw: Math.PI, beside: 0.08, aisle: 0.4 },
     { thing: 'standard', against: 'back', along: 0.24, off: 0.3 },
+    // where one speaks from, a rail between those who argue and those who listen, and what lies on the bench
+    { thing: 'lectern', along: [0.5, 0.36], yaw: 0 },
+    { thing: 'wallPanel', against: 'back', along: 0.5, off: 0, up: 0, told: { wide: 5, high: 2.6 } },
+    { thing: 'glassCabinet', against: 'left', along: 0.55 },
+    { thing: 'bookcase', against: 'left', along: 0.75 },
   ],
   BOOKS = [
     { thing: 'tubeTable', told: { wide: 2.4, deep: 1, ...WOODEN }, along: [0.5, 0.5], rows: [3, 3], beside: 1, aisle: 1.5, seats: 'shellChair', sides: 2, many: 3, bears: [['shadeLamp', 0, 0], ['openBook', 0.5, 0.4], ['books', -0.6, -0.3]] }, // prettier-ignore
-    ...['left', 'right', 'back'].flatMap(against => [0.12, 0.31, 0.5, 0.69, 0.88].map(along => ({ thing: 'bookcase', against, along }))),
+    ...['left', 'back'].flatMap(against => [0.12, 0.31, 0.5, 0.69, 0.88].map(along => ({ thing: 'bookcase', against, along }))),
   ],
   CAFE = [
     { thing: 'cakeCounter', against: 'back', along: 0.36, off: 1.1 },
@@ -362,12 +367,12 @@ export const people = [
 export const views = [
   { name: 'front', eye: [24, 1.4, 20], look: [-2, 5, -6] },
   { name: 'round', eye: [24, 0, -48], look: [0, 5, -20] },
-  { name: 'hall', eye: [-4.4, 1.7, -0.9], look: [3, 1.5, -9], fov: 68 },
-  { name: 'well', eye: [-2.4, 5.3, -13.6], look: [-9, 4, -21.5], fov: 68 },
-  { name: 'corridor', eye: [-13, 1.7, -23.5], look: [-40, 1.4, -23.5] },
+  { name: 'hall', eye: [-3.7, 1.7, -0.9], look: [3, 1.5, -9], fov: 68 },
+  { name: 'well', eye: [-2.4, 5.3, -14.4], look: [-9, 4, -21.5], fov: 68 },
+  { name: 'corridor', eye: [-13.2, 1.7, -23.6], look: [-40, 1.4, -23.5] },
   { name: 'classroom', eye: [-29.8, 1.7, -25.8], look: [-36, 1.2, -33], fov: 68 },
-  { name: 'cafe', eye: [-0.6, 1.7, -23.6], look: [6, 1.1, -14], fov: 68 },
-  { name: 'court', eye: [4.2, 5.3, -25.7], look: [-9, 4.6, -29], fov: 68 },
-  { name: 'books', eye: [4.2, -1.7, -25.7], look: [-9, -2.3, -29], fov: 68 },
-  { name: 'laboratory', eye: [4.6, 1.7, -25.6], look: [-8, 1.2, -29], fov: 68 },
+  { name: 'cafe', eye: [0.8, 1.7, -21.2], look: [6, 1.1, -14], fov: 68 },
+  { name: 'court', eye: [4.2, 5.3, -25.5], look: [-9, 4.6, -29], fov: 68 },
+  { name: 'books', eye: [3.8, -1.7, -25.7], look: [-9, -2.3, -29.5], fov: 68 },
+  { name: 'laboratory', eye: [4.4, 1.7, -25.5], look: [-8, 1.2, -29], fov: 68 },
 ];
