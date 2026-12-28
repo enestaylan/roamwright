@@ -34,6 +34,7 @@ import { createTitlePage } from '../../runtime/loading/title-page.js';
 import { createFirstUse } from '../../runtime/loading/first-use.js';
 import { createNamedViews } from '../../runtime/visitor/named-views.js';
 import { createWorldSound, soundFromFirstTouch } from '../../runtime/sound/world-sound.js';
+import { createVisitorBird } from '../animals/visitor-bird.js';
 import { createRenderContext } from '../gpu/context.js';
 import { disposeUniqueMeshRoots } from '../gpu/dispose-meshes.js';
 import { growGrass } from '../plants/grass-about.js';
@@ -106,6 +107,8 @@ const breath = () => new Promise(done => setTimeout(done)); // the page draws an
  * @param {object | false | Function} [options.quality] For `createWorldQuality`; without it the middle level holds.
  * @param {object | false | Function} [options.workers] For `createWorldWorkers`; without them the page does all the work itself.
  * @param {object | false | Function} [options.visitor] For `createWalkAndFly`; without one the camera is the world's own to move.
+ * @param {string | object | false | Function} [options.bird] What bird the visitor is while they fly: its kind, or for `createVisitorBird`. A golden eagle unless given; with `false`
+ *   they fly as an eye alone.
  * @param {object[] | object | Function} [options.views] Named views, rows of `VIEW_FIELDS`, or for `createNamedViews`: the world opens at the first, or at the
  *   one its address names (`#view=square`), and the camera drifts there until the visitor takes it. None unless given.
  * @param {true | object | Function} [options.tells] For `createWorldTells`: a card says what a thing is when it is tapped or looked at. None unless given.
@@ -160,6 +163,7 @@ export async function createWorld(options = {}) {
     picture: part('picture', createWorldPicture),
     quality: part('quality', createWorldQuality) ?? (more => createWorldQuality({ ...more, level: 'medium' })),
     visitor: part('visitor', createWalkAndFly),
+    bird: part('bird', createVisitorBird),
     sound: part('sound', createWorldSound),
     films: part('films', createWorldFilms),
     views: part('views', createNamedViews),
@@ -458,8 +462,17 @@ export async function createWorld(options = {}) {
         canvas,
         spaces,
         host,
+        bird:
+          makes.bird &&
+          (about =>
+            makes.bird({
+              ...{ ...about, parent: worldGroup, name: id },
+              onStroke: strength => world.sound?.wing?.(strength),
+              onCall: () => world.sound?.yelp?.(1),
+            })),
         onKey: event => world.views?.press?.(event) || (!event.repeat && pressOwn(event.code)),
       }) ?? null;
+    world.bird = world.visitor?.bird ?? null;
     world.films =
       makes.films?.({
         camera,
@@ -508,6 +521,7 @@ export async function createWorld(options = {}) {
       quality: makes.quality && given.quality !== false ? quality : null,
       keys: [
         ...(views?.views ? [[views.views.length > 1 ? `1 – ${Math.min(9, views.views.length)}` : '1', say.views]] : []),
+        ...(world.bird ? [['V · X held · wheel', say.bird]] : []),
         ...(visitor && canTurnDay() ? [['N', say.day]] : []),
         ...keys.map(([key, does]) => [key, does]),
       ],

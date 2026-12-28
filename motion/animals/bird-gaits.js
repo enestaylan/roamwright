@@ -33,10 +33,18 @@ export function mixPoses(a, b, k, out) {
  *
  * @param {object} kind A row of `geometry/animals/bird-kinds.js`.
  */
-const strokeOf = kind => clamp(0.72 * kind.mass ** -0.12, 0.5, 0.95);
+export const strokeOf = kind => clamp(0.72 * kind.mass ** -0.12, 0.5, 0.95);
 
-// One wingbeat laid over a pose: `phase` 0 the wings at their highest, `size` of the stroke, `up` where its middle is.
-function beat(kind, pose, phase, size, up) {
+/**
+ * Lays one wingbeat over a pose.
+ *
+ * @param {object} kind A row of `geometry/animals/bird-kinds.js`.
+ * @param {Float32Array} pose Written to: its wings alone.
+ * @param {number} phase 0, the wings at their highest, to 1, once round.
+ * @param {number} size Half of the angle they sweep through, radians.
+ * @param {number} up Where the middle of the stroke is, radians over level.
+ */
+export function beatWings(kind, pose, phase, size, up) {
   const swing = Math.cos(phase * TAU),
     down = Math.sin(phase * TAU), // 1 half way down, -1 half way up
     lag = Math.cos((phase - 0.09) * TAU),
@@ -63,7 +71,7 @@ function beat(kind, pose, phase, size, up) {
 export function flapPose(frame, pose, phase) {
   const { kind, r: radius } = frame;
   levelPose(frame, pose);
-  beat(kind, pose, phase, strokeOf(kind), 0.1);
+  beatWings(kind, pose, phase, strokeOf(kind), 0.1);
   // the trunk is lifted by the stroke down and sinks in the stroke up, and the head stays where it is
   pose[POSE.y] = -radius * 0.2 * Math.cos((phase - 0.16) * TAU);
   pose[POSE.lean] = 0.04 + 0.03 * Math.sin(phase * TAU);
@@ -123,7 +131,7 @@ const beats = (kind, seconds) => Math.max(2, Math.round(wingbeat(kind) * 1.15 * 
 function labour(frame, pose, phase, lean, legs) {
   const { kind, stands } = frame;
   levelPose(frame, pose);
-  beat(kind, pose, phase, Math.min(1.15, strokeOf(kind) * 1.35), 0.22);
+  beatWings(kind, pose, phase, Math.min(1.15, strokeOf(kind) * 1.35), 0.22);
   pose[POSE.lean] = lean;
   pose[POSE.headY] += frame.neck * Math.sin(lean) * 0.8;
   pose[POSE.tailFan] = 0.9;
@@ -139,6 +147,16 @@ function labour(frame, pose, phase, lean, legs) {
 }
 
 /**
+ * Where its wings are in their beat as it springs up (`risePose`), so that whoever goes on from there beats on in time.
+ *
+ * @param {object} kind A row of `geometry/animals/bird-kinds.js`.
+ * @param {number} k 0 stands, 1 flaps along.
+ * @returns {number} Beats since the first, whole and part; a whole number at the end.
+ */
+export const riseBeats = (kind, k) => Math.max(0, k - PUSHES) * (beats(kind, riseSeconds(kind)) / (1 - PUSHES));
+const PUSHES = 0.14; // of the rise is over before the wings are open
+
+/**
  * Springing up: `k` 0 stands, 1 flaps along.
  *
  * @param {object} frame The bird's measures (`birdFrame`).
@@ -147,7 +165,7 @@ function labour(frame, pose, phase, lean, legs) {
  */
 export function risePose(frame, pose, k) {
   const { kind, stands } = frame,
-    n = beats(kind, riseSeconds(kind));
+    beaten = riseBeats(kind, k);
   standPose(frame, _a);
   // it sinks at the heels, then drives itself off them
   const sink = sstep(0, 0.1, k) * (1 - sstep(0.1, 0.18, k));
@@ -157,10 +175,10 @@ export function risePose(frame, pose, k) {
   fromShoulders(frame, _a);
   const air = sstep(0.1, 0.2, k),
     level = sstep(0.45, 1, k);
-  labour(frame, _b, Math.max(0, k - 0.14) * (n / 0.86), lerp(0.75, 0.3, level), 1 - sstep(0.25, 0.6, k));
+  labour(frame, _b, beaten, lerp(0.75, 0.3, level), 1 - sstep(0.25, 0.6, k));
   mixPoses(_a, _b, air, pose);
   if (level > 0) {
-    flapPose(frame, _b, (Math.max(0, k - 0.14) * (n / 0.86)) % 1);
+    flapPose(frame, _b, beaten % 1);
     mixPoses(pose, _b, level, pose);
   }
   for (const o of WINGS) pose[o + WING.shut] = k < 0.11 ? 1 : 0;

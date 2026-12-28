@@ -192,17 +192,17 @@ function drawBrow(mesh, frame, shape, plumage, steps) {
     () => {
       let before = null;
       for (let i = 0; i <= steps; i++) {
-        const s = lerp(-1.75, 1.9, i / steps),
-          full = Math.cos((s / 2) * 1.45) * kind.brow,
+        const along = lerp(-1.75, 1.9, i / steps),
+          full = Math.cos((along / 2) * 1.45) * kind.brow,
           row = section.map(([high, out, faces], j) =>
             mesh.point(
               centre.map(
                 (v, k) =>
                   v +
                   size *
-                    (ahead[k] * s * 0.95 +
-                      up[k] * (high - 0.17 * s - 0.1 * s * s) +
-                      n[k] * (out * full - 0.55 * (1 - full) - 0.12 * s * s)),
+                    (ahead[k] * along * 0.95 +
+                      up[k] * (high - 0.17 * along - 0.1 * along * along) +
+                      n[k] * (out * full - 0.55 * (1 - full) - 0.12 * along * along)),
               ),
               unit(n.map((v, k) => v * (1 - Math.abs(faces) * 0.6) + up[k] * faces)),
               scaled(colour, j < 2 ? 0.45 : 0.95),

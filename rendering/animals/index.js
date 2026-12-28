@@ -33,6 +33,7 @@ export { createMovingCrowd } from './moving-crowd.js';
 export { createRestingCrowd } from './resting-crowd.js';
 export { createRiddenFlierCompany } from './flier-company.js';
 export { createBirdFigure } from './bird-figure.js';
+export { createVisitorBird, featherMaterial } from './visitor-bird.js';
 export { createBirdFlock } from './bird-flock.js';
 export { createBirdSkeins } from './bird-skeins.js';
 export { createWallLizards } from './wall-lizards.js';
