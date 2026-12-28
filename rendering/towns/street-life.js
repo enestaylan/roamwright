@@ -30,7 +30,8 @@ import { createStreetPeople } from './street-people.js';
 import { createFirstDraws } from '../loading/unseen-draws.js';
 
 const WARMED = 300, // steps the walkers have gone before anyone sees them, of
-  STEP = 0.1; // seconds
+  STEP = 0.1, // seconds
+  TALL = 2.6; // metres over the ground up to which the eye is somebody's who stands there
 
 // What people each of a list is, drawn by its number from how many there are of each beside the others.
 function drawnBy(shares, hash) {
@@ -42,6 +43,28 @@ function drawnBy(shares, hash) {
     let left = hash(i, 71) * all;
     return (kinds.find(([, share]) => (left -= share) < 0) ?? kinds.at(-1))[0];
   };
+}
+
+/**
+ * Adds one list of figures to a crowd whose people are of several kinds. A crowd is of one kind and puts its own records in the places of its list:
+ * they are put back in the list that was given too, for whoever moves the figures moves those.
+ *
+ * @param {(list: object[], told: object) => object} addCrowd The crowd's own (`createCrowdSystem`).
+ * @param {object[]} figures Everybody, whose places the crowd's records take.
+ * @param {(i: number) => string} kindOf What people one is of, by the number in the list.
+ * @param {object} told What `addCrowd` is told of them all, but for their `kind`.
+ */
+export function addPeoples(addCrowd, figures, kindOf, told) {
+  const byKind = new Map();
+  figures.forEach((_figure, i) => {
+    const kind = kindOf(i);
+    byKind.set(kind, [...(byKind.get(kind) ?? []), i]);
+  });
+  for (const [kind, numbers] of byKind) {
+    const theirs = numbers.map(i => figures[i]);
+    addCrowd(theirs, { ...told, kind });
+    numbers.forEach((i, k) => (figures[i] = theirs[k]));
+  }
 }
 
 /**
@@ -76,6 +99,7 @@ function drawnBy(shares, hash) {
  * @param {number} [o.range=1200] Metres from the middle of the town within which its people are moved and drawn.
  * @param {number} [o.casts=70] Metres within which they throw shadows.
  * @param {number} [o.away=0.45] The share of them that is at home by night.
+ * @param {() => boolean} [o.isMet] Whether the eye is somebody in the street, whom people look at and walk round; if not said, whenever it is no higher than a head.
  * @param {ReturnType<typeof import('../../runtime/workers/pool.js').createPool>} o.pool Workers that make their bodies and heads (`createStreetPeople`).
  * @param {object} o.uniforms What the town's surfaces share (rendering/towns/city-material.js).
  * @param {THREE.Object3D} o.group Where they are added.
@@ -110,6 +134,7 @@ export function createStreetLife({
   range = 1200,
   casts = 70,
   away = 0.45,
+  isMet = () => camera.position.y - heightAt(camera.position.x, camera.position.z) < TALL,
   pool,
   uniforms,
   group,
@@ -157,6 +182,7 @@ export function createStreetLife({
       getCastWithin: () => casts,
       getAwayShare: () => (dark ? away : 0),
       isClockTurned: () => frame < 3,
+      getVisitorSeen: isMet,
       getDepthFirst: () => false,
     },
   });
@@ -165,10 +191,7 @@ export function createStreetLife({
   const shares = typeof people === 'string' ? { [people]: 1 } : people,
     kindOf = drawnBy(shares, createHash(seed));
   for (const { figures } of [walkers, riders])
-    for (const kind of Object.keys(shares)) {
-      const theirs = figures.filter((_figure, i) => kindOf(i) === kind);
-      if (theirs.length) crowd.addCrowd(theirs, { tones: TODAY_TONES, x: middle[0], z: middle[1], range, kind });
-    }
+    addPeoples(crowd.addCrowd, figures, kindOf, { tones: TODAY_TONES, x: middle[0], z: middle[1], range });
   crowd.beastsLed('dog', dogs.figures, middle[0], middle[1], range);
   const straying = mulberry32(seed + 8011);
   for (const { kind, spots } of beasts) crowd.beastsAbout(kind, spots, straying, middle[0], middle[1], range);
