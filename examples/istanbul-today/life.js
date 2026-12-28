@@ -15,6 +15,7 @@ import { BOATS, FERRY_LINES, LANES, RAILS, quayStaying, quayWays } from './quay.
 import { players, staying } from './square.js';
 import { queue } from './tower.js';
 
+const FLAT = new Set(['bracket', 'lid', 'gully', 'litter']); // what nobody walks round
 const BROAD = { tables: 1, scooters: 1.1, container: 0.9, cart: 1 }; // metres kept from the middle of what is broader than most
 const BUSY = 130; // metres from the tower within which people walk
 
@@ -56,7 +57,7 @@ export function bringLife({ world, uniforms, glassUniforms, water, pool, streets
         ],
         blocks: [
           { x: TOWER.x, z: TOWER.z, r: TOWER.radius + 2.7 },
-          ...fittings.items.filter(({ kind }) => kind !== 'bracket').map(({ x, z, kind }) => ({ x, z, r: BROAD[kind] ?? 0.6 })),
+          ...fittings.items.filter(({ kind }) => !FLAT.has(kind)).map(({ x, z, kind }) => ({ x, z, r: BROAD[kind] ?? 0.6 })),
           ...players.map(({ x, z }) => ({ x, z, r: 1.2 })),
           ...fittings.trees.map(({ x, z }) => ({ x, z, r: 0.8 })),
         ],

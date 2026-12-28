@@ -14,6 +14,7 @@ import { buildStreetCart } from './street-cart.js';
 import { beside, sectionAt } from './street-plan.js';
 import { STREET_LEVELS } from './street-kinds.js';
 import { bags, board, bowls, cones, container, demijohns, pots, rack, scooters, stool } from './doorstep-things.js';
+import { gully, lid, litter } from './underfoot-things.js';
 import { coil, crates, drums, nets } from './quay-things.js';
 import { buildParasol } from './parasol.js';
 import { buildTableSet } from './pavement-tables.js';
@@ -368,6 +369,9 @@ function pit(faces, { pick }) {
 }
 
 const BUILDERS = {
+  lid,
+  gully,
+  litter,
   lamp: lampPost,
   lantern,
   signal: signalPost,

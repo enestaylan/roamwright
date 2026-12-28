@@ -259,8 +259,13 @@ function buildPot({ walls, level }, [u, v, out], broad, own) {
   }
 }
 
-// Washing on two lines before the rail, over the street.
-function buildWashing({ walls, dress, level }, [u0, u1], floor, front, own) {
+/**
+ * Washing on two lines before a rail or under a window, over the street.
+ * @param {import('./city-window.js').HouseWork} work What it is added to, the front's frame set.
+ * @param {number[]} across Its left and right, metres along the front. @param {number} floor The floor of the balcony, or what lies as far under a window's lines.
+ * @param {number} front How far out of the wall the irons that carry the lines begin. @param {(n: number) => number} own A number from 0 to 1 for each whole number.
+ */
+export function buildWashing({ walls, dress, level }, [u0, u1], floor, front, own) {
   const near = level === LEVEL.near,
     v = floor + RAIL_HEIGHT - 0.04;
   walls.use(SURFACE.metal, LINE, 0.3, dress.seed);

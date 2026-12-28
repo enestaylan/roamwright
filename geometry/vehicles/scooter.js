@@ -25,7 +25,7 @@ import { C } from '../builder/primitives.js';
  * @property {boolean} [screen=false] A pane before the rider. @property {number} paint sRGB. @property {number} [trim=0x8b8f92] @property {number} [cover=0x1b1c1e] The seat's, sRGB.
  */
 
-/** The forms. @type {Readonly<Object<string, ScooterForm>>} */
+/** Three to begin from: a small one for the town, a courier's, and one with a tank between the knees. @type {Readonly<Object<string, ScooterForm>>} */
 export const SCOOTERS = Object.freeze({
   scooter: { base: 1.28, wheel: 0.21, seat: 0.78, shield: true, paint: 0x9db8ae, cover: 0x4a3426 },
   courier: { base: 1.3, wheel: 0.225, seat: 0.79, shield: true, box: 0.44, screen: true, paint: 0xb3261e },

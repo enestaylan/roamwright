@@ -41,6 +41,7 @@ import { divideBlock } from './city-lots.js';
 import { CITY_STYLES } from './city-styles.js';
 import { alike, dealShops } from './quarter-houses.js';
 import { doorsteps, placeThings, wallLanterns } from './quarter-things.js';
+import { strewUnderfoot } from './underfoot-things.js';
 
 const STEP = 1; // metres between the places at which a side is asked what stands before it
 const TOUCH = 0.7; // metres before a side at which a neighbour is one that it stands against
@@ -288,6 +289,8 @@ function setViews(houses, houseAt) {
  * @param {{ every?: number, up?: number } | null} [options.lanterns=null] Lanterns on its walls: how many metres from one to the next, and how high.
  * @param {{ every?: number, kinds?: object[], others?: object[], passage?: number } | null} [options.small=null] The small things people leave before their doors, as `doorsteps`
  *   (quarter-things.js) takes them; `{}` for its own, none if not given.
+ * @param {{ lids?: number, gullies?: number, litter?: number } | null} [options.underfoot=null] What lies in its ways and squares, as `strewUnderfoot` (underfoot-things.js) takes it; `{}` for
+ *   the usual, none if not given.
  * @param {object[]} [options.trees=[]] Its trees, `{ x, z }`, for `createStreetTrees`.
  * @returns {{ houses: object[], landmarks: object[], pieces: object[], fittings: { items: object[], trees: object[] }, heightAt: Function,
  *   seed: number, houseAt: (x: number, z: number) => number }} As `planQuarter` gives it, without streets of its own: the ground is the world's. `houses`: descriptions for
@@ -307,6 +310,7 @@ export function planMappedQuarter({
   things = [],
   lanterns = null,
   small = null,
+  underfoot = null,
   trees = [],
 }) {
   const random = mulberry32(seed + 31),
@@ -335,8 +339,16 @@ export function planMappedQuarter({
           others: [...things, ...trees, ...(small.others ?? [])],
         })
       : [],
+    isFree = (x, z) => houseAt(x, z) < 0,
+    lying = underfoot ? strewUnderfoot({ ways: streets, squares, heightAt, isFree, ...underfoot, seed: seed + 613 }) : [],
     large = placeThings([...things, ...lit], { heightAt, random: mulberry32(seed + 53) }),
-    little = placeThings(strewn, { heightAt, random: mulberry32(seed + 59), kind: 'small', tile: 24, first: large.pieces.length }),
+    little = placeThings([...strewn, ...lying], {
+      heightAt,
+      random: mulberry32(seed + 59),
+      kind: 'small',
+      tile: 24,
+      first: large.pieces.length,
+    }),
     [items, pieces] = ['items', 'pieces'].map(part => [...large[part], ...little[part]]);
   return {
     ...{ houses: planned, landmarks: [...landmarks], pieces, heightAt, seed, houseAt },

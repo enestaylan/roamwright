@@ -6,6 +6,7 @@
  */
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { BRIDGES, NORTH_SHORE } from '../galata-ground/map.js';
+import { WORN } from './fronts.js';
 
 /** Metres over the sea: the quay, and the roadway of the bridge with the square it comes from. */
 export const LEVELS = Object.freeze({ quay: 1.5, bridge: 6.5 });
@@ -97,6 +98,7 @@ export const gradesBelow = shoreAt => [
 const HAN = {
   ...{
     like: 'apartment',
+    ...WORN,
     roof: 'hip',
     grounds: [['shop', 1]],
     frames: [0x4a3a2c, 0x39453f, 0xd9d6cc],
@@ -114,15 +116,15 @@ const HANS = [
     {
       weight: 3,
       use: 'home',
-      style: { like: 'apartment', roof: 'hip', extras: { balconies: 0.1, awnings: 0.7 } },
+      style: { like: 'apartment', ...WORN, roof: 'hip', grounds: [['shop', 1]], extras: { balconies: 0.1, awnings: 0.7 } },
       ages: [90, 150],
       storeys: [2, 4],
     },
-    { weight: 1, use: 'home', style: 'slab', ages: [40, 60], storeys: [3, 5] },
+    { weight: 0.6, use: 'home', style: { like: 'slab', ...WORN, grounds: [['shop', 1]] }, ages: [40, 60], storeys: [3, 5] },
   ],
   BANKS = [
     { weight: 3, use: 'office', style: { like: 'bank', extras: {} }, ages: [95, 130], storeys: [4, 6] },
-    { weight: 3, use: 'home', style: 'apartment', ages: [95, 140], storeys: [4, 6] },
+    { weight: 3, use: 'home', style: { like: 'apartment', ...WORN }, ages: [95, 140], storeys: [4, 6] },
     { weight: 2, use: 'home', style: 'infill', ages: [8, 40], storeys: [4, 6] },
   ];
 const west = (outline, more) => ({ outline: readMapLine(outline), widths: [7, 13], depth: 12, kinds: HANS, ...more }),
@@ -134,7 +136,7 @@ export const BLOCKS_BELOW = [
   west('-72,328 -7,329 -7,357 -72,357'),
   west('0,330 27,330 27,357 0,357'),
   west('-206,365 -153,366 -153,390 -163,390 -206,384'),
-  west('-147,367 -79,367 -79,396 -147,392', { whole: true, kinds: [{ use: 'works', style: { like: 'works', roof: 'hip', walls: [['render', [0xcdbb98]]], extras: {} }, ages: [120, 140], storeys: [3, 3] }] }), // prettier-ignore
+  west('-147,367 -79,367 -79,396 -147,392', { whole: true, kinds: [{ use: 'works', style: { like: 'works', ...WORN, roof: 'hip', walls: [['render', [0xcdbb98]]], extras: {} }, ages: [120, 140], storeys: [3, 3] }] }), // prettier-ignore
   west('-72,367 -7,367 -7,396 -72,396'),
   west('0,367 27,367 13,394 0,395'),
   east('99,300 141,297 141,342 99,345'),

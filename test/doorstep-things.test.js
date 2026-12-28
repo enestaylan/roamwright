@@ -84,5 +84,6 @@ test('a quarter leaves small things at its doors, beside the walls and out of th
   assert.ok(small.length > 1 && small.every(piece => buildQuarterPiece({ fittings }, piece).faces > 0));
   assert.equal(plan(null).fittings.items.length, 1);
   assert.ok(plan({ every: 9 }).fittings.items.length < fittings.items.length * 0.6);
-  assert.ok(plan({ passage: 12 }).fittings.items.length === 1, 'none where one could not pass');
+  const between = plan({ passage: 12 }).fittings.items.filter(({ x, z }) => x > 0 && x < 60 && z > 0 && z < 10);
+  assert.equal(between.length, 1, 'none where one could not pass');
 });

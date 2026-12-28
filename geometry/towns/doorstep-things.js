@@ -218,26 +218,11 @@ export function container(faces, { pick, colour = 0x5d6468, wide = 1.3, high = 1
     const share = 0.86 + (0.14 * (v - foot)) / (high - foot);
     return [u * half * share, v, out * deep * share];
   };
-  for (const [a, b] of [
-    [
-      [-1, 1],
-      [1, 1],
-    ],
-    [
-      [1, 1],
-      [1, -1],
-    ],
-    [
-      [1, -1],
-      [-1, -1],
-    ],
-    [
-      [-1, -1],
-      [-1, 1],
-    ],
-  ])
-    // prettier-ignore
-    faces.face([at(a[0], foot, a[1]), at(b[0], foot, b[1]), at(a[0], high, a[1]), at(b[0], high, b[1])]);
+  const round = [[-1, 1], [1, 1], [1, -1], [-1, -1]]; // prettier-ignore
+  round.forEach(([u, out], i) => {
+    const [nextU, nextOut] = round[(i + 1) % 4];
+    faces.face([at(u, foot, out), at(nextU, foot, nextOut), at(u, high, out), at(nextU, high, nextOut)]);
+  });
   for (const u of [-0.55, 0, 0.55]) faces.bar(at(u, foot + 0.05, 1), at(u, high - 0.06, 1), 0.022);
   faces.slab([-half - 0.03, half + 0.03], [high - 0.06, high], [-deep - 0.03, deep + 0.03], SIDE.all - SIDE.bottom);
   // the lid is a half barrel

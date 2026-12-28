@@ -5,8 +5,11 @@
  * @module
  */
 
+/** How the years and who lives there show on the houses of the hill. */
+export const WORN = Object.freeze({ neglect: 1.35, marks: { tags: 0.6, dishes: 0.09, washing: 0.16, vents: 0.16 } });
+
 const plaster = (...colours) => [['render', colours]],
-  flats = own => ({ like: 'apartment', ...own }),
+  flats = own => ({ like: 'apartment', ...WORN, ...own }),
   WHITE = [0xf0ede4],
   DARK_RED = [0x7a1f28],
   NAVY = [0x1e2a44];
