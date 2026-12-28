@@ -5,9 +5,9 @@ const LEAVES = [['#56704a', '#7b9260'], ['#4d6847', '#6d8858'], ['#667c4c', '#8a
 
 /** The founder's statue on its square before the buildings on their hill: for `openTitle`, which draws `backdrop` behind the words. */
 export const TITLE = {
-  name: 'Bilkent',
-  over: 'A university on its hill',
-  sub: 'The square, the library and the whole main campus',
+  name: 'Bilkent University',
+  over: 'The main campus, Ankara',
+  sub: 'The founder’s square and the faculties on their hill',
   theme: { accent: '#1f5a86' },
   backdrop: {
     seed: 1984,
