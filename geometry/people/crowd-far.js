@@ -276,7 +276,8 @@ function buildFarCrowd(
   builder.tv = 1;
   builder.sculpt(sculptMesh('head:' + level, cut.head, headFn(head), 0.32), skin, [0.84, 0.59, 0.56]);
   builder.oy = 0;
-  loft(builder, 0, 0, 0, [limbRing(1.5, 0.06, 0.06, 0, skin), limbRing(1.62, 0.049, 0.054, 0.006, skin, 1)], cut.neck);
+  // a neck leans from the shoulders to the skull, as the sculpted one does (neck-form.js), and opens into them
+  loft(builder, 0, 0, 0, [limbRing(1.5, 0.068, 0.062, -0.022, skin), limbRing(1.62, 0.05, 0.053, 0, skin, 1)], cut.neck);
   return builder;
 }
 

@@ -14,7 +14,8 @@ import { FACE, FACE_LIGHT, FACE_COARSE, FACE_OLD, FACE_ONE, withSkullDetail } fr
 import { HEAD_BONES } from '../bodies/figure-bones.js';
 import { headFn } from './head-shape.js';
 import { LID_ABOVE, LID_LOW, LID_TOP, SEAM } from './head-lines.js';
-import { browsAndLashes, ear, eyeballs, neck, oneEye, teeth } from './figure-head-features.js';
+import { browsAndLashes, ear, eyeballs, oneEye, teeth } from './figure-head-features.js';
+import { plainNeck } from './neck-plain.js';
 import { BEARD_EDGE, beardKind } from './figure-beard.js';
 import { HAIR_EDGE, hairCut } from './figure-hair.js';
 import { HEAD_PRESETS } from './head-presets.js';
@@ -396,7 +397,7 @@ function buildHead(fig) {
     };
   head.bones = faceBones(head, lod);
   faceSkin(fig, head, grid, mesh);
-  neck(fig);
+  plainNeck(fig);
   if (lod) {
     if (!hidden)
       for (const s of [-1, 1]) head.hd.add(SHAPES.sph, skin, TRS(s * 0.0765, headHeight - 0.008, -0.012, 0.02, 0.06, 0.034, s * 0.25));

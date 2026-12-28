@@ -177,7 +177,7 @@ function buildPerson(fig, face, build, dressed) {
       fig.body,
       { ...look, alike: figureLook.alike, chance: chance() },
       hair,
-      { skin: setFlesh, hair: set, onBody: neck.facingAt },
+      { skin: setFlesh, hair: set, onBody: neck.facingAt, heldOnBody: neck.heldAt },
       lod,
     );
     return head;
