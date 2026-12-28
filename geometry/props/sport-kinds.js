@@ -8,10 +8,10 @@ import { courtLines } from './court-lines.js';
 import { ballHoop, courtNet, playTable, pressBench, runningBelt, wallBars, weightRack } from './sport-parts.js';
 import { changingBench, lockers, shoeRack, showerRow, tapRow } from './washroom-parts.js';
 
-/** @type {Object<string, { title: string, usual?: object, recipe: object }>} By name, as `buildThing` takes them. */
+/** @type {Object<string, { title: string, usual?: object, hangs?: boolean, recipe: object }>} By name, as `buildThing` takes them. */
 export const SPORT = {
   courtLines: { title: 'Lines of a playing court', bars: false, recipe: { lines: { part: courtLines } } },
-  wallHoop: { title: 'Basketball hoop on a wall', bars: false, recipe: { hoop: { part: ballHoop } } },
+  wallHoop: { title: 'Basketball hoop on a wall', hangs: true, bars: false, recipe: { hoop: { part: ballHoop } } },
   postHoop: { title: 'Basketball hoop on a post', recipe: { hoop: { part: ballHoop, held: 'post' } } },
   volleyballNet: { title: 'Volleyball net', recipe: { net: { part: courtNet } } },
   tennisNet: {

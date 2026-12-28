@@ -39,7 +39,7 @@ export const KITCHEN = {
     usual: { wide: 1.8, deep: 0.7, high: 0.9 },
     recipe: { legs: { part: legTable, topped: false }, sink: { part: sinkTop, on: 'legs.top', ...FITTED } },
   },
-  extractHood: { title: 'Hood over a stove', bars: false, recipe: { hood: { part: extractHood } } },
+  extractHood: { title: 'Hood over a stove', hangs: true, bars: false, recipe: { hood: { part: extractHood } } },
   wireShelves: { title: 'Wire shelves', recipe: { shelves: { part: wireShelving } } },
   refrigerator: { title: 'Refrigerator', recipe: { cabinet: { part: uprightCabinet } } },
   glassRefrigerator: {

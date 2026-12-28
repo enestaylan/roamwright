@@ -10,7 +10,7 @@ import { backdropSweep, draftingTable, frameEasel, softLight } from './studio-pa
 import { drawnSheet } from './drawn-sheet.js';
 import { bandSaw, benchVice, columnDrill, kiln, throwingWheel, workBench } from './workshop-parts.js';
 
-/** @type {Object<string, { title: string, usual?: object, recipe: object }>} By name, as `buildThing` takes them. */
+/** @type {Object<string, { title: string, usual?: object, hangs?: boolean, recipe: object }>} By name, as `buildThing` takes them. */
 export const STUDIO = {
   draftingTable: { title: 'Drafting table', recipe: { table: { part: draftingTable } } },
   frameEasel: { title: 'Studio easel', recipe: { frame: { part: frameEasel } } },
@@ -52,7 +52,7 @@ export const STUDIO = {
       glass: { part: vitrine, on: 'block.top', high: 1.7, shelves: 3, edge: 0.02, wide: null, deep: null },
     },
   },
-  framedPicture: { title: 'Framed picture', bars: false, recipe: { picture: { part: framedPicture } } },
+  framedPicture: { title: 'Framed picture', hangs: true, bars: false, recipe: { picture: { part: framedPicture } } },
   displayScreen: { title: 'Screens to hang things on', recipe: { screen: { part: displayScreen } } },
-  spotRail: { title: 'Rail of lamps', bars: false, recipe: { rail: { part: spotRail } } },
+  spotRail: { title: 'Rail of lamps', hangs: true, bars: false, recipe: { rail: { part: spotRail } } },
 };

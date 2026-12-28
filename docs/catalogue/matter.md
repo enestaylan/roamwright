@@ -405,6 +405,20 @@ const store = createQualityStore('meadow');
 
 **Gives back:** `keepTrial(name)` marks a preset as being tried while its page is shown, null when it is hidden or left: a page lost meanwhile leaves the mark, and the next store in the tab reads the preset as too much for the device. `keptTooMuch()` gives that preset for a week: another version of the world, or fewer other pages open, may fit. `keepOffer(name)` keeps that a preset of `byHand` may be suggested here, null that it may not: a word for the settings, which opens no page. One a page was lost with is not offered for that week either. `opensAt` is the preset no page opens below by itself, if there is one.
 
+## A wheel, a pipe, a can, a hoop or a loaf among the faces of a town
+
+`layRound` of `geometry/builder/city-round.js`. Round bodies among the faces of a town of today, lying, leaning or standing: a wheel, a can, a pipe on its side, a ring. (What stands upright and is large, a dome or a baluster, is `CityFaces.turned`.) Worker-safe.
+
+```js
+import { layRing, layRound } from 'roamwright/geometry/builder/city-round.js';
+import { CityFaces, SURFACE } from 'roamwright/geometry/builder/city-surface.js';
+
+const faces = new CityFaces().use(SURFACE.steel, [0.7, 0.7, 0.7]);
+layRound(faces, [0, 1, 0], [1, 0, 0], [[0.05, 0], [0.05, 2]]); // a pipe two metres long, lying a metre up
+layRing(faces, [0, 0.3, 0.5], [0, 0, 1], { radius: 0.3, thick: 0.03 }); // a hoop that looks at who stands before it
+faces.faces; // 92
+```
+
 ## A worker that does named jobs for the page
 
 `attachWorker` of `runtime/workers/worker.js`. Handle named jobs on the worker side of the Roamwright pool protocol.

@@ -1,5 +1,5 @@
 /**
- * What `things.html` draws: things built by their names, or whole halls (`{ hall }` by the words of `tieredHall`, `{ court }` by those of `playingHall`), on a floor before a wall, in even
+ * What `things.html` draws: things built by their names, parts by the address of their module (`{ part, from }`), or whole halls (`{ hall }` by the words of `tieredHall`, `{ court }` by those of `playingHall`), on a floor before a wall, in even
  * daylight with one low sun.
  * @module
  */
@@ -10,6 +10,7 @@ import { buildThing } from 'roamwright/geometry/props/thing-kinds.js';
 import { playingHall } from 'roamwright/geometry/rooms/playing-hall.js';
 import { startRoom } from 'roamwright/geometry/rooms/room-frame.js';
 import { tieredHall } from 'roamwright/geometry/rooms/tiered-hall.js';
+import { createSkyPanorama } from 'roamwright/rendering/sky/daylight-sky.js';
 
 const STUFFS = {
   wood: { roughness: 0.62 },
@@ -26,21 +27,6 @@ renderer.setScissorTest(true);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 
-// A pale room with lit panels in its ceiling and one wall, for whatever shines to mirror. Of three alone: a runner may not have its addons.
-function brightRoom() {
-  const room = new THREE.Scene(),
-    lay = (color, side, size, at) => {
-      const box = new THREE.Mesh(new THREE.BoxGeometry(...size), new THREE.MeshBasicMaterial({ color, side }));
-      box.material.color.multiplyScalar(side === THREE.BackSide ? 0.7 : 6);
-      box.position.set(...at);
-      room.add(box);
-    };
-  lay(0xb9b6b0, THREE.BackSide, [20, 9, 20], [0, 3, 0]);
-  for (const x of [-5, 0, 5]) lay(0xfff6e8, THREE.FrontSide, [2, 0.1, 9], [x, 7.3, 0]);
-  lay(0xdfeaf5, THREE.FrontSide, [0.1, 4, 8], [-9.8, 3, 2]);
-  return room;
-}
-
 const scene = new THREE.Scene(),
   camera = new THREE.PerspectiveCamera(32, innerWidth / innerHeight, 0.05, 400),
   sun = new THREE.DirectionalLight(0xfff0dc, 2.4),
@@ -50,27 +36,33 @@ const scene = new THREE.Scene(),
     Object.entries(STUFFS).map(([stuff, look]) => [stuff, new THREE.MeshStandardMaterial({ vertexColors: true, ...look })]),
   );
 materials.flame = new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(3, 3, 3) }); // as a room's: its hue in its vertices, over white
-scene.environment = new THREE.PMREMGenerator(renderer).fromScene(brightRoom(), 0.03).texture;
+scene.environment = new THREE.PMREMGenerator(renderer).fromEquirectangular(
+  createSkyPanorama(undefined, { width: 1024, height: 512 }),
+).texture;
 floor.receiveShadow = wall.receiveShadow = sun.castShadow = true;
 sun.shadow.mapSize.set(4096, 4096);
 sun.shadow.normalBias = 0.02;
 scene.add(sun, sun.target, floor, wall);
 let shown = null;
 
-window.stand = ({ rows }) => {
+window.stand = async ({ rows }) => {
   if (!rows) return []; // a shot of `cells` sets each up as it is drawn
+  const parts = await Promise.all(
+    rows.map(({ from, part }) => from && import(new URL(`../${from}`, import.meta.url).href).then(own => own[part])),
+  );
   shown?.traverse(({ geometry }) => geometry?.dispose());
   shown?.removeFromParent();
   shown = new THREE.Group();
   scene.add(shown);
   const into = Object.fromEntries(Object.keys(materials).map(stuff => [stuff, new GB()])),
     drawn = () => Object.values(into).reduce((sum, builder) => sum + builder.drawn, 0) / 3,
-    told = rows.map(({ thing, hall, court, x = 0, y = 0, z = 0, yaw = 0, ...words }) => {
+    told = rows.map(({ thing, hall, court, part, from: _, x = 0, y = 0, z = 0, yaw = 0, ...words }, i) => {
       const before = drawn();
       if (hall) tieredHall({ ...startRoom('hall', { x, z }), B: into }, hall);
       else if (court) playingHall({ ...startRoom('court', { x, z }), B: into }, court);
+      else if (part) parts[i](into, { at: standing(x, y, z, yaw), ...words });
       else buildThing(into, thing, { at: standing(x, y, z, yaw), ...words });
-      return { thing: thing ?? (hall ? 'tieredHall' : 'playingHall'), triangles: Math.round(drawn() - before) };
+      return { thing: thing ?? part ?? (hall ? 'tieredHall' : 'playingHall'), triangles: Math.round(drawn() - before) };
     });
   for (const [stuff, builder] of Object.entries(into)) {
     if (!builder.count) continue;
@@ -95,7 +87,7 @@ function draw(
   if (eye) camera.position.set(...eye);
   else {
     const narrow = Math.min(1, camera.aspect),
-      off = (ball.radius * 0.64) / Math.sin((fov * Math.PI) / 360) / narrow;
+      off = (ball.radius * 0.84) / Math.sin((fov * Math.PI) / 360) / narrow;
     camera.position.set(Math.sin(turn), up, Math.cos(turn)).normalize().multiplyScalar(off).add(at);
   }
   camera.lookAt(at);
@@ -126,12 +118,12 @@ function draw(
   };
 }
 
-window.look = ({ cells, cols = cells?.length, ...shot }) => {
+window.look = async ({ cells, cols = cells?.length, ...shot }) => {
   if (!cells) return draw(shot, [0, 0, innerWidth, innerHeight]);
   const [wide, high] = [Math.floor(innerWidth / cols), Math.floor(innerHeight / Math.ceil(cells.length / cols))];
-  return cells.map((cell, i) => ({
-    made: window.stand(cell),
-    ...draw(cell, [(i % cols) * wide, Math.floor(i / cols) * high, wide, high]),
-  }));
+  const told = [];
+  for (const [i, cell] of cells.entries())
+    told.push({ made: await window.stand(cell), ...draw(cell, [(i % cols) * wide, Math.floor(i / cols) * high, wide, high]) });
+  return told;
 };
 window.done = true;

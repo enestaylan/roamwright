@@ -15,4 +15,5 @@ export const PLACE_FIELDS = Object.freeze({
   z: 'number', // north is -z
   'kind?': Object.keys(PLACE_KINDS), // its sign on the map: `landmark` unless given; a `region` and a `district` are written across the ground
   'desc?': 'text', // a line about it, on its card
+  'reach?': 'number', // how far about its middle a tap or a look finds it, metres (`createWorldTells`)
 });

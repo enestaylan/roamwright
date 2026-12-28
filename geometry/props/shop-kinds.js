@@ -8,8 +8,9 @@
 import { rowedCarpet, speakingSteps, wallNiche } from './devotion-parts.js';
 import { vitrine } from './exhibit-parts.js';
 import { displayShelves, shelfGoods } from './goods-shelves.js';
+import { till } from './meeting-parts.js';
 import { counterCase } from './serving-parts.js';
-import { coffeeMachine, footTable, menuBoard, payPoint, queueRail, sortingBins, tubChair } from './shop-parts.js';
+import { coffeeMachine, footTable, menuBoard, queueRail, sortingBins, tubChair } from './shop-parts.js';
 
 // as wide, as deep and no higher than the glass allows, in the colors of a baker's window
 const CAKES = { wide: null, deep: null, high: 0.2, colors: [0x6a3a22, 0xd9a860, 0xf0e2c8, 0xb0452f, 0x8a5a34] };
@@ -25,7 +26,7 @@ export const SHOP = {
   shopCounter: {
     title: 'Counter to pay at',
     usual: { wide: 1.6, deep: 0.65, high: 0.95 },
-    recipe: { case: { part: counterCase }, till: { part: payPoint, on: 'case.top', wide: 0.34, high: 0.34 } },
+    recipe: { case: { part: counterCase }, till: { part: till, on: 'case.top', wide: 0.4, deep: 0.42, high: 0.44 } },
   },
   cakeCounter: {
     title: 'Counter with cakes under glass',
