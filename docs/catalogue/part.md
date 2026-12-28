@@ -5466,6 +5466,26 @@ console.log(turn()); // 0.5: and it stands half over on that edge, which has not
 
 **Gives back:** Sets it so many radians over and so many metres down, counted from how it was built.
 
+## A wall that leans outward, a battered wall, an outside wider at its top than at its foot
+
+`leansOf` of `geometry/premises/leaning-fronts.js`. Fronts that lean: a front that says `lean` (radians, outward; less than 0 is a batter, inward) keeps its foot where the plan has it and goes out as it rises, and its neighbours go with it at the corner. What fills its holes stays upright, so its windows and doors lie the deeper in it the higher they are. Worker-safe.
+
+```js
+import { buildOutside } from 'roamwright/geometry/premises/building-outside.js';
+import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+import { leansOf } from 'roamwright/geometry/premises/leaning-fronts.js';
+
+const building = readBuilding({
+  name: 'Gallery',
+  outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
+  storeys: [{ height: 5, rooms: { name: 'hall', doors: [{ at: [6, 8], wide: 1.8 }] } }],
+  front: { lean: 0.06 },
+});
+console.log(leansOf(building.fronts).size, buildOutside(building).faces.faces > 0); // 4 true: its walls stand out 0.3 m at the top
+```
+
+**Gives back:** For those that move, the way each of their ends goes in a metre of height, `[x, z]`.
+
 ## A wall with round-headed openings in tiers, a barrel skylight, the parapet or rail of a gallery, a terrace or a stair
 
 `piercedWall` of `geometry/props/hall-parts.js`. What gives a hall of several storeys its shape: a wall with openings in tiers, their heads round, pointed, flat or a shallow bow; a skylight over it, round like a barrel or pitched; and the edge of a gallery or a stair, a solid parapet, rails, bars or glass, along any line. Stations, arcades, stores, cloisters, palm houses and schools are made of these.

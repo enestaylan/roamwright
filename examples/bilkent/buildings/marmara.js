@@ -23,6 +23,14 @@ const seats = (across, colour) => ({
   seats: ['paddedChair', { cloth: colour }],
   sides: 2,
   told: { wide: 2.6 },
+  bears: [
+    ['mealTray', -0.62, 0.42],
+    ['usedTray', 0.02, 0.42],
+    ['mealTray', 0.62, 0.42],
+    ['mealTray', -0.3, -0.42, { yaw: Math.PI }],
+    ['usedTray', 0.4, -0.42, { yaw: Math.PI }],
+  ],
+  laid: 0.2,
 });
 
 // The upper room's ceiling: boards that rise from the counters to the wall of glass, with a row of lights in them that go up through the roof.
@@ -255,11 +263,12 @@ export default {
   front: {
     wall: { surface: 'stone', colour: TRAVERTINE },
     thick: 0.5,
+    lean: 0.05,
     windows: { every: 4.5, width: 0.45, group: 3, gap: 0.45, sill: 0.5, head: 3, frame: 0x3c3a36 },
     crown: { kind: 'eave', high: 0.18, out: 0.35, surface: 'metal', colour: 0x8b9094 },
   },
   fronts: [
-    { near: [21.8, -23.75], piers: { every: 6.4, width: 0.16, out: 0.7, surface: 'metal', colour: 0xa8301f, wear: 0.1 } },
+    { near: [21.8, -23.75], lean: 0, piers: { every: 6.4, width: 0.16, out: 0.7, surface: 'metal', colour: 0xa8301f, wear: 0.1 } },
     {
       near: [21.8, -23.75],
       storeys: [1, 2],
@@ -317,6 +326,75 @@ export const views = [
   { name: 'kitchen', eye: [10, -1.9, -12], look: [17, -2.6, -30] },
 ];
 
+/**
+ * Who uses it and when, for those who live there: the room, what they do, on which things they sit or before which they stand, the hours it lasts
+ * (`[from, to, share of the places taken]`), and by which doors they come. Between two of the hours it fills or empties.
+ */
+export const life = [
+  { room: 'lowerHall', does: 'eat', on: 'chair', by: ['main', 'north'], hours: [[11.75, 12.25, 0.6], [12.25, 13.25, 0.95], [13.25, 13.75, 0.5], [17.5, 19.25, 0.55]] }, // prettier-ignore
+  {
+    room: 'upperRoom',
+    does: 'eat',
+    on: 'paddedChair',
+    by: ['main', 'north'],
+    hours: [
+      [12, 13.5, 0.85],
+      [13.5, 16.5, 0.12],
+      [17.75, 19, 0.35],
+    ],
+  },
+  { room: 'quietRoom', does: 'eat', on: 'chair', by: ['north'], hours: [[12.25, 13.5, 0.6]] },
+  {
+    room: 'servery',
+    does: 'queue',
+    before: 'warmCounter',
+    carry: 'mealTray',
+    hours: [
+      [11.75, 13.5, 1],
+      [17.5, 19, 0.6],
+    ],
+  }, // of both storeys: from the trays along the rail to the till
+  {
+    room: 'servery',
+    does: 'serve',
+    behind: ['warmCounter', 'coldCounter', 'till'],
+    hours: [
+      [11.5, 14, 1],
+      [17.25, 19.25, 1],
+    ],
+  },
+  {
+    room: 'lowerHall',
+    does: 'wash hands',
+    before: 'washbasins',
+    hours: [
+      [11.75, 13.5, 0.7],
+      [17.5, 19, 0.4],
+    ],
+  },
+  {
+    room: 'lowerHall',
+    does: 'clear',
+    at: 'trayTrolley',
+    carry: 'usedTray',
+    hours: [
+      [12, 14, 1],
+      [18, 19.5, 1],
+    ],
+  },
+  {
+    room: 'kitchen',
+    does: 'cook',
+    before: ['busyStove', 'steelTable'],
+    hours: [
+      [7.5, 13, 0.8],
+      [13, 15.5, 0.3],
+      [15.5, 18.5, 0.7],
+    ],
+  },
+  { room: 'southHall', does: 'read the board', before: 'noticeBoard', hours: [[8.5, 18, 0.3]] },
+];
+
 /** Drawn after the map and pictures of the place, each with its year where one is told. */
 export const known = [
   'outline (map)',
@@ -333,5 +411,7 @@ export const guessed = [
   'the service stair',
   'the room apart at the north end',
   'red braces drawn as upright piers',
-  'walls that lean outward: left plumb',
+  'how far the walls lean outward: 0.05 radians, 0.4 m at the top',
+  'the basins and boards in the lower hall',
+  'the hours of its meals',
 ];

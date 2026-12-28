@@ -184,6 +184,7 @@ Where a stair arrives at the open edge of a gallery, the rail leaves its breadth
 | `windows.at`    | their middles along the wall, metres from its left end seen from outside, in place of `every`                                                                                                                                                                                                            |
 | `piers`, `fins` | `{ every, width, out, surface, colour, from, to }`                                                                                                                                                                                                                                                       |
 | `bands`         | `{ low, high, out, surface, colour }` along each floor                                                                                                                                                                                                                                                   |
+| `lean`          | radians a front leans outward as it rises, `0.05`; less than 0 inward. Its foot stays where the plan has it, its neighbours go with it at the corner, and its windows and doors stay upright, the deeper in the wall the higher they are                                                                 |
 | `base`, `crown` | `{ high, out, surface, colour }`; `crown.kind`: `'parapet'`, `'eave'`, `'none'`                                                                                                                                                                                                                          |
 | `glazed`        | in `fronts` only: `{ across, up, frame, bar }`: that whole wall is glass from floor to ceiling in every storey the row speaks of                                                                                                                                                                         |
 | `storeys`       | in a row of `fronts`: `[0, 1]`, the only storeys it speaks of, counted from the lowest, cellars too. A row without it speaks of the whole wall                                                                                                                                                           |
@@ -237,7 +238,7 @@ const { areas, flights, grades } = groundAround(plan, around),
 
 ## What it is not
 
-- Walls that lean outward, lifts, signs beside doors, rails of glass and roof lights in a pitched roof are not there yet.
+- Lifts that ride, signs beside doors, rails of glass and roof lights in a pitched roof are not there yet.
 - A `use` or a `thing` the engine does not have by that name is refused by name when its room is built; so is a word that a thing does not know.
 - Two buildings wall to wall, or joined by a bridge, are two plans, each with a door in the same place; one of the two says `kind: 'open'`.
 - Wings that stand at different angles are one outline with slanting cuts, or two plans side by side.

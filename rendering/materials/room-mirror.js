@@ -4,7 +4,7 @@
  *
  * ```js
  * const mirror = createRoomMirror({ wall: 0xd8d2c4, low: 0x5a4632, deep: 3 });
- * const kit = createWalkInKit({ mirrored, stuffs: { mirror } }); // a world's own; the kit has one already
+ * const kit = createWalkInKit({ mirrored: skyTexture, stuffs: { mirror } }); // a world's own; the kit has one already
  * ```
  *
  * @level matter

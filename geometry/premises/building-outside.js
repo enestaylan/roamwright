@@ -24,6 +24,7 @@ import { insetPolygon, insidePolygon } from '../../math/plane/polygon.js';
 import { SLAB } from './building-plan.js';
 import { openTop } from './building-solids.js';
 import { buildFront } from './front-faces.js';
+import { leanFaces, leanStrip, leansOf } from './leaning-fronts.js';
 import { lay } from './level-faces.js';
 import { buildRoofLightFrame, roofLightsOver, roundRoofLights } from './roof-lights.js';
 
@@ -95,9 +96,12 @@ export function buildOutside(building) {
     painted = new CityFaces(),
     panes = [],
     last = storeys.length - 1,
-    isPitched = roof.kind === 'pitched';
+    isPitched = roof.kind === 'pitched',
+    leans = leansOf(fronts),
+    strips = []; // of the flat roof over walls that lean out: where it lies and how high
   for (const front of fronts) {
-    const first = front.storeys[0],
+    const begins = faces.faces,
+      first = front.storeys[0],
       { frame } = wallFrame(front.from, front.to, 0),
       own = walls.filter(wall => wall.front === front),
       isUnder = isPitched && front.storeys.includes(last);
@@ -106,6 +110,15 @@ export function buildOutside(building) {
       crowned: !isUnder,
       pierTop: isUnder ? storeys[last].y + storeys[last].height - roof.slope * roof.eave - EDGE : undefined,
     });
+    const ways = leans.get(front);
+    if (ways) {
+      const foot = front.levels[front.lowest] ?? front.levels[0],
+        top = front.levels.at(-1),
+        thick = Math.min(front.words.thick / 2, ...front.holes.map(({ sunk = Infinity }) => sunk || Infinity));
+      leanFaces(faces, begins, front, ways, { foot, thick });
+      const piece = leanStrip(front, ways, top - foot);
+      if (piece) strips.push({ piece, top });
+    }
     painted.place(frame, OPEN_SKY);
     for (const hole of front.holes) {
       if (hole.kind === 'way') continue;
@@ -131,6 +144,8 @@ export function buildOutside(building) {
     use(faces, { surface: 'flags', ...room.floor });
     for (const piece of room.parts) lay(faces, piece, () => room.y + 0.01);
   }
+  use(faces, roof.kind === 'flat' ? roof : { surface: 'felt' });
+  for (const { piece, top } of strips) lay(faces, piece, () => top + 0.01);
   const lids = [];
   storeys.forEach((storey, i) => {
     const top = storey.y + storey.height,

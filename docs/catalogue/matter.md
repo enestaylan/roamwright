@@ -251,7 +251,7 @@ import { createRoomMirror } from 'roamwright/rendering/materials/room-mirror.js'
 import { createWalkInKit } from 'roamwright/rendering/premises/walk-in-kit.js';
 
 const mirror = createRoomMirror({ wall: 0xd8d2c4, low: 0x5a4632, deep: 3 });
-const kit = createWalkInKit({ mirrored, stuffs: { mirror } }); // a world's own; the kit has one already
+const kit = createWalkInKit({ mirrored: skyTexture, stuffs: { mirror } }); // a world's own; the kit has one already
 ```
 
 ## A model put together from coloured parts, as one mesh
