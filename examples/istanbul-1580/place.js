@@ -63,6 +63,15 @@ export const ABOUT = Object.freeze([
   ['clothesline', 26, 8, 0.4], ['well', -4, 21, 0], ['trough', -15, -52, 0.4], ['handledCrate', 13.2, 16.6, 0.5], ['rubble', 32, 3, 0], ['brokenWall', 30, 8, 0.9],
 ]); // prettier-ignore
 
+/** The goats that graze among the graves. */
+export const GOATS = Object.freeze({ x: -34, z: -92, radius: 16, count: 11 });
+/** Birds: what they are, how many, about which point `[x, over the sea, z]`, how far round, how deep, at how many metres a second. */
+export const FLOCKS = Object.freeze([
+  { kind: 'pigeon', count: 22, at: [4, 88, -4], reach: 26, deep: 9, pace: 9 },
+  { kind: 'gull', count: 12, at: [40, 58, 90], reach: 70, deep: 16, pace: 8 },
+  { kind: 'gull', count: 16, at: [30, 22, 540], reach: 110, deep: 14, pace: 8 },
+]);
+
 /** Trodden ways outside the wall. */
 export const TRACKS = Object.freeze([
   // prettier-ignore

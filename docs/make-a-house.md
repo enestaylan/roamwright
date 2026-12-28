@@ -174,6 +174,25 @@ const parts = { upper: { storeys: 2, wall: 0x8c4a36, bay: { wide: 2.6, out: 0.6 
 oldTownHouse(site, { aside: 30, wide: 7, deep: 8, seed: 3, parts });
 ```
 
+Around them stand, each as one call that fits any place by its numbers:
+
+- `domedHall` (`domed-hall.js`): four walls under a dome of lead, with a pierced drum, a porch of arches and a slender tower where you ask for them. It is a small mosque, a church, a bathhouse lit by the holes of its dome, or a tomb. `sheetDome` and `domedPorch` are its parts.
+- `wallFountain` (`wall-fountain.js`): a niche with its spouts over a trough, at a street's corner or where a herd drinks.
+- `openGraves` (`open-graves.js`): graves in the open, as they were dug, their stones told by weight: slabs, turbans of stone, crosses, or cairns.
+- `planCloseRows` (`close-rows.js`): the plots of houses that stand close along crooked lanes, and which of them are empty.
+
+A house across the valley is the same house with `detail: 1`: a thousand of them are a million triangles.
+
+```js
+import { planCloseRows } from 'roamwright/geometry/towns/close-rows.js';
+import { domedHall } from 'roamwright/geometry/towns/domed-hall.js';
+
+domedHall(site, { aside: -30, wide: 10, porch: 3, tower: 19 });
+const lanes = [{ line: [[0, 0], [30, 8], [55, 40]], width: 3 }]; // prettier-ignore
+for (const { x, z, wide, deep, turn } of planCloseRows({ lanes, seed: 5 }))
+  oldTownHouse(site, { aside: x, ahead: z, turn, wide, deep, detail: 1 });
+```
+
 The kit's kind `brick` holds the courses in such a wall and any wall of nothing but brick.
 
 ## A part of your own

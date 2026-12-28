@@ -5,6 +5,7 @@ import { dressedPeople } from 'roamwright/rendering/world/dressed-people.js';
 import { CREDITS } from '../galata-ground/map.js';
 import { heightAt, layFarLands, outsideWall, shoreAt, SIZE } from './ground.js';
 import { raiseHarbour } from './harbour.js';
+import { BEASTS, bringLife } from './life.js';
 import { DYES, HAIR, LOOKS, SKINS, STANDING } from './people.js';
 import { LANES, name, PLACES, seed, TRACKS, VIEWS } from './place.js';
 import { raiseTown } from './town.js';
@@ -12,7 +13,8 @@ import { raiseTown } from './town.js';
 const WALKED = 150, // metres from the tower as far as one can go
   near = LANES.filter(({ line }) => line.some(([x, z]) => Math.hypot(x, z) < WALKED + 40));
 
-let sail = () => {};
+let sail = () => {},
+  fly = () => {};
 const world = await createWorld({
   ...{ name, seed, places: PLACES, views: VIEWS },
   ...BARE_PAGE,
@@ -31,13 +33,25 @@ const world = await createWorld({
   trees: { count: 420, kinds: ['cypress', 'olive', 'fruitTree'], clearAt: (x, z) => outsideWall(x, z) > 24 && shoreAt(x, z) > 20 },
   ...{ houses: false, lamps: false },
   workers: { script: new URL('./worker.js', import.meta.url) },
-  people: { list: STANDING, count: 46, clothes: DYES, createCrowds: dressedPeople({ looks: LOOKS, skins: SKINS, hair: HAIR }) },
+  people: {
+    list: STANDING,
+    crowds: BEASTS,
+    count: 46,
+    clothes: DYES,
+    createCrowds: dressedPeople({ looks: LOOKS, skins: SKINS, hair: HAIR }),
+  },
   sky: { hour: 6.9, dayMinutes: 48 },
   async build(made) {
     layFarLands(made.worldGroup);
-    made.town = raiseTown(made);
+    raiseTown(made);
+    fly = bringLife(made);
     sail = await raiseHarbour(made);
   },
-  onFrame: () => sail(performance.now() / 1000),
+  onFrame() {
+    const seconds = performance.now() / 1000;
+    sail(seconds);
+    fly(seconds);
+  },
 });
+world.bringBeasts(world.people);
 window.world = world; // to try things from the browser's console: world.sky.setHour(21)
