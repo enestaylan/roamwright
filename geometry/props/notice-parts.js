@@ -59,6 +59,7 @@ export const noticeBoard = definePart(
     up: [null, 0, 6, 'm'], // its lower edge over the joint; null, 0.95 on posts and 0 on a wall
     surface: [0xa8835a], // cork; felt 0x2f4a6a, boards 0x6a4f36
     frame: [0x8f9497],
+    pane: [0xdfe8e6], // the glass before it, where it is glazed
     of: ['iron'], // its frame's stuff; 'wood'
     rim: [0.035, 0, 0.3, 'm'],
     glazed: [false], // behind panes that slide
@@ -151,7 +152,7 @@ export const noticeBoard = definePart(
             builder.box(0, size.high - 0.022, 0.004, 0.012, 0.012, 0.008, C(pins[Math.floor(chance() * pins.length)])),
           );
       }
-    if (glazed) within(into, 'clear', own, builder => builder.box(0, up + rim, front + 0.03, inWide, high - rim * 2, 0.005, C(0xdfe8e6)));
+    if (glazed) within(into, 'clear', own, builder => builder.box(0, up + rim, front + 0.03, inWide, high - rim * 2, 0.005, C(own.pane)));
     return { face: standAt(own, [0, up + high / 2, front], inWide, undefined, { high: inHigh }), sheets };
   },
 );
