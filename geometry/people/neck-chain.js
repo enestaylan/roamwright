@@ -38,7 +38,7 @@ const PIT = 1.452, // the height of the pit of the throat, metres of a body 1.8 
 /**
  * The triangles of skin a chain can lie on, each as three points, with the place on the sculpted body it came from.
  * @param {{ net: { at: ArrayLike<number>, index: ArrayLike<number> }, build: object, neck?: { position: ArrayLike<number>, corners: ArrayLike<number> } }} skin As `addNeckChain` takes it.
- * @returns {Array<{ points: number[][], base: number[] }>}
+ * @returns {Array<{ points: number[][], base: number[], middle: number[], reach: number }>} Also the middle of each, and the square of how far from it one may stand and still find it.
  */
 function skinNear({ net, build, neck }) {
   const { fem } = build,
@@ -57,7 +57,10 @@ function skinNear({ net, build, neck }) {
   // from the sculpted pose straight to the bound one, as the skin itself goes (person-flesh.js)
   const at = build.hung(build.stood(build.shaped(base, true), bones), bones),
     add = (points, from) => {
-      if (points.every(([, y]) => y > LOWEST && y < HIGHEST)) near.push({ points, base: from });
+      if (!points.every(([, y]) => y > LOWEST && y < HIGHEST)) return;
+      const middle = [0, 1, 2].map(k => (points[0][k] + points[1][k] + points[2][k]) / 3),
+        round = Math.max(...points.map(p => Math.hypot(...p.map((v, k) => v - middle[k]))));
+      near.push({ points, base: from, middle, reach: (DEEP + round * 1.01) ** 2 });
     };
   for (let t = 0; t < net.index.length; t += 3) {
     const three = [0, 1, 2].map(k => kept.get(net.index[t + k]));
@@ -77,6 +80,8 @@ function skinNear({ net, build, neck }) {
 function outermost(near, [fx, fy, fz], [wx, wy, wz]) {
   const met = [];
   for (const triangle of near) {
+    const { middle, reach } = triangle;
+    if ((middle[0] - fx) ** 2 + (middle[1] - fy) ** 2 + (middle[2] - fz) ** 2 > reach) continue;
     const [[ax, ay, az], [bx, by, bz], [cx, cy, cz]] = triangle.points,
       [ex, ey, ez] = [bx - ax, by - ay, bz - az],
       [gx, gy, gz] = [cx - ax, cy - ay, cz - az],

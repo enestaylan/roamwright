@@ -17,6 +17,7 @@
 import { clamp, lerp } from '../../math/numbers/scalar.js';
 
 const BESIDE = 0.12, // so far from a stroke it is still told how far
+  SQUARE = 0.05, // the squares a picture's strokes are sorted into, in its own measure
   DOME = 0.62, // how full the round of a stroke is where it does not say
   AROUND = [
     [1, 0],
@@ -88,32 +89,72 @@ function softened(line, parts = 6) {
   return out;
 }
 
+// The pieces that can say something of a place, `reach` beyond their own breadth: found once for each small square of the picture.
+function piecesNear(pieces, reach) {
+  const squares = new Map(),
+    boxes = pieces.map(({ from, way, w }) => {
+      const far = Math.max(...w) + reach;
+      return [0, 1].flatMap(k => [Math.min(from[k], from[k] + way[k]) - far, Math.max(from[k], from[k] + way[k]) + far]);
+    });
+  return (x, y) => {
+    const [column, row] = [Math.floor(x / SQUARE), Math.floor(y / SQUARE)],
+      name = column * 65536 + row;
+    let near = squares.get(name);
+    if (!near) {
+      const [left, low] = [column * SQUARE, row * SQUARE];
+      near = pieces.filter((_, i) => {
+        const [x0, x1, y0, y1] = boxes[i];
+        return x0 <= left + SQUARE && x1 >= left && y0 <= low + SQUARE && y1 >= low;
+      });
+      squares.set(name, near);
+    }
+    return near;
+  };
+}
+
+// Where a place lies beside a piece of a stroke: how far from its middle line, and at what share of its length.
+function beside({ from, way }, x, y, out) {
+  const dx = x - from[0],
+    dy = y - from[1],
+    t = clamp((dx * way[0] + dy * way[1]) / (way[0] ** 2 + way[1] ** 2 || 1), 0, 1);
+  out[0] = Math.hypot(dx - way[0] * t, dy - way[1] * t);
+  out[1] = t;
+  return out;
+}
+
 /**
  * What a picture of strokes is at a place of it.
  *
  * @param {Stroke[]} strokes
- * @returns {(x: number, y: number, out: number[]) => number[]} Writes how far inside its outline the place is, less than 0 outside, and how high it stands.
+ * @returns {{ insideAt: function(number, number): number, highAt: function(number, number): number }} How far inside its outline a place is, less than 0 outside, and how high it stands there.
  */
 export function reliefField(strokes) {
-  const pieces = strokes.flatMap(piecesOf);
-  return (x, y, out) => {
-    let [inside, high, down] = [-BESIDE, 0, 0];
-    for (const { from, way, w, h, lift, flat, cut, box } of pieces) {
-      if (x < box[0][0] || x > box[0][1] || y < box[1][0] || y > box[1][1]) continue;
-      const [dx, dy] = [x - from[0], y - from[1]],
-        t = clamp((dx * way[0] + dy * way[1]) / (way[0] ** 2 + way[1] ** 2 || 1), 0, 1),
-        half = lerp(w[0], w[1], t),
-        off = Math.hypot(dx - way[0] * t, dy - way[1] * t),
-        round = off < half ? (1 - (off / half) ** 2) ** flat * lerp(h[0], h[1], t) : 0;
-      if (cut) down = Math.max(down, round);
-      else {
-        inside = Math.max(inside, half - off);
-        if (off < half) high = Math.max(high, lift + round);
+  const pieces = strokes.flatMap(piecesOf),
+    about = piecesNear(pieces.filter(({ cut }) => !cut), BESIDE), // prettier-ignore
+    under = piecesNear(pieces, 0),
+    _at = [0, 0];
+  return {
+    insideAt(x, y) {
+      let inside = -BESIDE;
+      for (const piece of about(x, y)) {
+        const [off, t] = beside(piece, x, y, _at);
+        inside = Math.max(inside, lerp(piece.w[0], piece.w[1], t) - off);
       }
-    }
-    out[0] = inside;
-    out[1] = Math.max(0, high - down);
-    return out;
+      return inside;
+    },
+    highAt(x, y) {
+      let high = 0,
+        down = 0;
+      for (const piece of under(x, y)) {
+        const [off, t] = beside(piece, x, y, _at),
+          half = lerp(piece.w[0], piece.w[1], t);
+        if (off >= half) continue;
+        const round = (1 - (off / half) ** 2) ** piece.flat * lerp(piece.h[0], piece.h[1], t);
+        if (piece.cut) down = Math.max(down, round);
+        else high = Math.max(high, piece.lift + round);
+      }
+      return Math.max(0, high - down);
+    },
   };
 }
 
@@ -133,7 +174,7 @@ export function reliefField(strokes) {
  * @param {boolean} [options.backed=true] Whether its flat back is drawn; one that lies on something for good needs none.
  */
 export function drawRelief(into, strokes, { colour, size = 1, aside = 1, plate = 0.04, dark = 0.7, tag = null, fine = 48, backed = true }) {
-  const field = reliefField(strokes),
+  const { insideAt, highAt } = reliefField(strokes),
     pieces = strokes.filter(({ cut }) => !cut).flatMap(piecesOf),
     [[left, right], [low, high]] = [0, 1].map(k => [
       Math.min(...pieces.map(({ box }) => box[k][0])),
@@ -143,15 +184,13 @@ export function drawRelief(into, strokes, { colour, size = 1, aside = 1, plate =
     columns = Math.ceil((right - left) / step) + 1,
     rows = Math.ceil((high - low) / step) + 1,
     most = Math.max(...strokes.filter(({ cut }) => !cut).map(({ high: tall, lift = 0 }) => lift + Math.max(...[tall].flat()))),
-    found = [0, 0],
-    heightAt = (x, y) => field(x, y, found)[1],
     first = into.count / 3,
     bone = into.bone ?? 0,
     net = new Float64Array(columns * rows),
     ids = new Map(),
     front = [],
     corners = [];
-  for (let r = 0; r < rows; r++) for (let c = 0; c < columns; c++) net[r * columns + c] = field(left + c * step, low + r * step, found)[0];
+  for (let r = 0; r < rows; r++) for (let c = 0; c < columns; c++) net[r * columns + c] = insideAt(left + c * step, low + r * step);
   const before = into.tv;
   const put = (x, y, z, n, dirt) => {
     if (tag) into.tv = tag(dirt);
@@ -163,11 +202,11 @@ export function drawRelief(into, strokes, { colour, size = 1, aside = 1, plate =
   // A point of the front, lit by the slope of the height there and darkened where it lies lower than what is round it.
   const point = (x, y, inner) => {
     // (on the outline itself it stands on the edge, where the wall under it begins)
-    const z = inner ? heightAt(x, y) : 0,
+    const z = inner ? highAt(x, y) : 0,
       e = step * 0.6,
-      slope = [heightAt(x - e, y) - heightAt(x + e, y), heightAt(x, y - e) - heightAt(x, y + e), 2 * e];
+      slope = [highAt(x - e, y) - highAt(x + e, y), highAt(x, y - e) - highAt(x, y + e), 2 * e];
     let over = 0;
-    for (const [ax, ay] of AROUND) over += Math.max(0, heightAt(x + ax * step * 1.8, y + ay * step * 1.8) - z) / AROUND.length;
+    for (const [ax, ay] of AROUND) over += Math.max(0, highAt(x + ax * step * 1.8, y + ay * step * 1.8) - z) / AROUND.length;
     front.push([x, y]);
     return put(x, y, plate + z, slope, Math.min(1, over / (most * DEEPEST)));
   };
