@@ -5,6 +5,8 @@
  * @level matter
  * @module
  */
+import { Matrix4 } from 'three';
+import { layFrame } from '../builder/builder-frame.js';
 import { writeShared } from './shared-corners.js';
 
 const TAU = Math.PI * 2,
@@ -189,6 +191,21 @@ export function turned(builder, profile, { sides = 16, flat = 1, drawn, at: [x, 
     }
   }
   writeShared(builder, corners, triangles, color);
+}
+
+/**
+ * Turns a profile round an upright that stands elsewhere, or leans: a glide under a chair's leg, a tap on a bench, a castor's wheel.
+ *
+ * @param {import('../builder/builder.js').GB} builder The builder of its stuff.
+ * @param {number[] | Matrix4} place Where its foot is, `[x, y, z]` metres, or a frame of its own, for one that leans or lies.
+ * @param {number[][]} profile As `turned` takes it.
+ * @param {object} shape As `turned` takes it.
+ * @param {number[]} color Linear colour.
+ */
+export function turnedAt(builder, place, profile, shape, color) {
+  const takeOff = layFrame(builder, Array.isArray(place) ? new Matrix4().makeTranslation(...place) : place);
+  turned(builder, profile, shape, color);
+  takeOff();
 }
 
 /**

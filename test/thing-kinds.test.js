@@ -75,11 +75,12 @@ const BEDDED = [stoneHearth, trunk, plough, THINGS.ledgedStone.recipe.stone.part
       ...Object.values(recipe).map(({ part, sunk, founded }) => sunk ?? founded ?? (part.takes.founded ?? part.takes.sunk)?.[0] ?? 0),
     ),
   HUNG = [curtainRod, hangingRope, pegs, tassel, sprig, torc, woundBand], // these hang from the origin, or are worn round it
-  // what a hand holds, what is worn and what hangs has its origin there, not under it
+  // what a hand holds, what is worn and what hangs (a sheet rolls down to a metre over the floor) has its origin there, not under it
   HELD = new Set(
     (
       'flake legOfMeat cutOfMeat clayBomb breachingCharge boneWhistle conch eel carriedChild swaddledChild slungPack leatherStrap ' +
-      'breastplate spreadWings quiver rope hangingGlobe ringLamp glassCanopy domeAwning extractHood ' +
+      'breastplate spreadWings quiver rope hangingGlobe ringLamp wallScreen rollScreen glassCanopy domeAwning ' +
+      'ceilingBox tubeLight downlight shadeLamp wallGlobe exitSign hoseCabinet firstAidCase fuseBox alarmBox lightSwitch wallSocket roomSign extractHood ' +
       'framedPicture spotRail wallHoop coolingBox extinguisher'
     ).split(' '),
   ),
