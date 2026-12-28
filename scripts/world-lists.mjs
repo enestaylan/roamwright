@@ -7,6 +7,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DEFAULT_CROWD_LOOKS } from '../geometry/people/crowd-looks.js';
+import { AREA_FIELDS, WAY_FIELDS } from '../geometry/land/natural-cover.js';
 import { HOME_FIELDS } from '../geometry/towns/home-rows.js';
 import { PEOPLES } from '../motion/crowds/crowd-kinds.js';
 import { PERSON_FIELDS } from '../motion/towns/people-rows.js';
@@ -19,6 +20,8 @@ import { PAGE_THEME } from '../runtime/pages/page-theme.js';
 
 const ROWS = [
   ['A road', '`roads`', ROAD_FIELDS, 'ROAD_FIELDS', 'rendering/world/world-land.js'],
+  ['An area of the land', '`land.areas`', AREA_FIELDS, 'AREA_FIELDS', 'geometry/land/natural-cover.js'],
+  ['A trodden way', '`land.ways`', WAY_FIELDS, 'WAY_FIELDS', 'geometry/land/natural-cover.js'],
   ['A house', '`houses`', HOME_FIELDS, 'HOME_FIELDS', 'geometry/towns/home-rows.js'],
   ['A lamp', '`lamps`, or `lamps.list`', LAMP_FIELDS, 'LAMP_FIELDS', 'rendering/world/world-lamps.js'],
   ['A place', '`places`', PLACE_FIELDS, 'PLACE_FIELDS', 'rendering/maps/place-kinds.js'],

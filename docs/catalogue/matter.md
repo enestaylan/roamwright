@@ -242,6 +242,23 @@ const fragment = `${screenLightRead}
   vec3 lit(vec3 colour, vec3 at, vec3 way) { return colour * screenLightAt(at, way); }`;
 ```
 
+## A meadow, a steppe, a lawn or waste ground with paths trodden over it, near by and from the air
+
+`createNaturalGround` of `rendering/land/natural-ground.js`. Natural ground, drawn: turf, dry grass, bare earth, stones and trodden paths that meet softly, rock where it is too steep for earth to lie, sand by a sea, and all of it dark in the rain. What lies where is data (`createNaturalCover`); it is laid by the place in the world, so any mesh takes the material, and one that carries colours is tinted by them.
+
+```js
+import { createNaturalGround } from 'roamwright/rendering/land/natural-ground.js';
+
+const { material, paint } = createNaturalGround({
+  country: 'meadow',
+  span: 300, // metres of it that are painted finely
+  ways: [{ line: [[-60, 0], [0, 8], [60, 2]] }],
+});
+await paint(); // in a worker, if it is given some
+```
+
+**Gives back:** `paint` lays the map, with more `areas` over the others where a world has since built or trodden; `cover()` is what now lies there (`createNaturalCover`). **Ends:** `dispose()`.
+
 ## A model put together from coloured parts, as one mesh
 
 `GeometryBuilder` of `geometry/builder/builder.js`. Build static or skinned triangle geometry from coloured parts. Workers can produce attribute arrays for a renderer on the main thread.

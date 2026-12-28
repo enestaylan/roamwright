@@ -1,0 +1,63 @@
+/** Houses whose upper floors stand out over the street, on ground floors of rubble. */
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { createUnitShapes } from '../geometry/builder/primitives.js';
+import { KIT_KEYS } from '../geometry/builder/house-kit-palette.js';
+import { buildHouse } from '../geometry/towns/house-kinds.js';
+import { createHouseKit } from '../geometry/towns/house-kit.js';
+import { oldTownHouse, OVERHUNG_HOUSES } from '../geometry/towns/overhung-houses.js';
+import { overhungStorey, ridgedRoof } from '../geometry/towns/overhung-parts.js';
+
+const houses = createHouseKit({ shapes: createUnitShapes() });
+function built(build) {
+  const kit = houses.kitNew();
+  return { joints: build(houses.site(kit, { seed: 5 })), kit };
+}
+const reach = (kit, axis, kinds = KIT_KEYS) => {
+  let [least, most] = [Infinity, -Infinity];
+  for (const kind of kinds) for (let i = axis; i < kit[kind].p.length; i += 3) [least, most] = [Math.min(least, kit[kind].p[i]), Math.max(most, kit[kind].p[i])]; // prettier-ignore
+  return [least, most];
+};
+
+test('each old house stands whole, from its foundation to its ridge', () => {
+  for (const [name, { recipe }] of Object.entries(OVERHUNG_HOUSES)) {
+    const { kit, joints } = built(into => buildHouse(into, recipe, { w: 7, d: 8, seed: 3 })),
+      [low, high] = reach(kit, 1);
+    assert.ok(low < -2.5, `${name} goes down into falling ground: ${low}`);
+    assert.ok(high > 3.5 && high < 14, `${name} is a house's height: ${high}`);
+    assert.ok(joints.ground.solids.length, `${name} stops who walks into it`);
+    for (const kind of KIT_KEYS) assert.ok(!Array.from(kit[kind].p).some(Number.isNaN), `${name}: ${kind}`);
+  }
+});
+
+test('upper floors stand out over the street, each farther, and the roof goes with them', () => {
+  const { joints, kit } = built(into => {
+    const upper = overhungStorey(into, { wide: 7, deep: 8, out: 0.8, more: 0.3, storeys: 2, bay: { wide: 2.5, out: 0.5 } });
+    return { upper, roof: ridgedRoof(into, { at: upper.eaves.at, fits: upper.eaves }) };
+  });
+  assert.ok(Math.abs(joints.upper.front.at.elements[14] - (4 + 1.1)) < 1e-9);
+  assert.ok(Math.abs(joints.upper.back.at.elements[14] + 4) < 1e-9, 'its back stays over the wall below');
+  assert.ok(reach(kit, 2, ['wood'])[1] > 5.5, 'the bay farther than the rest');
+  assert.throws(() => built(into => overhungStorey(into, { clad: 'straw' })), /boards, upright or plaster/);
+});
+
+test('the same seed gives the same house, and another another', () => {
+  const corners = seed => Array.from(built(into => buildHouse(into, OVERHUNG_HOUSES.overhung.recipe, { w: 7, d: 8, seed })).kit.wood.p);
+  assert.deepEqual(corners(3), corners(3));
+  assert.notDeepEqual(corners(3), corners(4));
+});
+
+test('one of them stands where it is told, and a kind there is not is named', () => {
+  const { joints, kit } = built(into => oldTownHouse(into, { kind: 'tallStone', aside: 40, wide: 6, parts: { stack: null } }));
+  assert.ok(reach(kit, 0)[0] > 35 && reach(kit, 0)[1] < 45);
+  assert.equal(joints.solids.length, 1);
+  assert.throws(() => built(into => oldTownHouse(into, { kind: 'igloo' })), /no old house "igloo".*overhung/);
+});
+
+test('across a valley a house has a fraction of its points and keeps its size', () => {
+  const at = detail => built(into => oldTownHouse(into, { wide: 7, deep: 8, seed: 3, detail })).kit,
+    points = kit => KIT_KEYS.reduce((sum, kind) => sum + (kit[kind]?.p.length ?? 0) / 3, 0),
+    [near, plain] = [at(0), at(1)];
+  assert.ok(points(plain) < points(near) / 12, `${points(plain)} of ${points(near)}`);
+  for (const axis of [0, 1, 2]) assert.ok(Math.abs(reach(near, axis)[1] - reach(plain, axis)[1]) < 1.2);
+});
