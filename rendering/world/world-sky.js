@@ -100,7 +100,8 @@ function createRain({ scene, camera, sky: { env, hemi }, wind, random }) {
  * @returns {object} `env`, the sky's state (`createDayCycle`), with `sun`, `hemi`, `wind` and `skyMask`; `update(seconds)`, once a
  *   drawn frame; `getHour()` and `setHour(hour)`, `turnTo(hour)`, which lets the sky
  *   run there; `isPassing()` and `letPass(passes)`; `setClouds(level)`, `holdRain(rain)`, which lets it rain so hard (0 to 1) at once, or keeps it
- *   dry with 0, until it is given null; `setRain(density)`, how thickly rain is drawn; `ready`,
+ *   dry with 0, until it is given null; `setRain(density)`, how thickly rain is drawn; `skyPicture(width)`, the sky as it is now
+ *   in one picture, for what mirrors it by itself (`createSkyPMREM`), and `lightOfSky()`, how strongly it lights the scene; `ready`,
  *   a promise kept when the clouds can be drawn; `cycle`, all `createDayCycle` gave; `dispose()`.
  */
 export function createWorldSky({
@@ -219,6 +220,8 @@ export function createWorldSky({
     wind,
     skyMask,
     cycle,
+    skyPicture: skyPMREM.picture,
+    lightOfSky: () => scene.environmentIntensity,
     ready: texturesFilled(),
     update(seconds) {
       state.elapsed += seconds;

@@ -18,9 +18,8 @@ import { createUnitShapes } from '../../geometry/builder/primitives.js';
 import { nearestOnRoads } from '../../geometry/towns/home-rows.js';
 import { spacedCurve } from '../../math/plane/curve.js';
 import { lampTexels } from '../../math/light/lamp-texels.js';
-import { sstep } from '../../math/numbers/scalar.js';
 import { checkWholeRows } from '../../runtime/kinds/check-rows.js';
-import { ANY_WORLD, putUnderLamps } from '../light/lamp-light.js';
+import { ANY_WORLD, lampsAt, putUnderLamps } from '../light/lamp-light.js';
 import { lampMapTexture } from '../light/lamp-maps.js';
 import { createStreetLamps } from '../towns/street-lamps.js';
 import { ROAD_WIDTH } from './world-land.js';
@@ -35,7 +34,6 @@ const HANGS = 3.5, // metres over the foot of its post: the flame of `createStre
   BESIDE = 0.7, // metres from a road's edge
   CLEAR = 1, // and from a house
   POST = 0.15, // half as wide as the post is solid
-  DUSK = [0.15, 0.65], // how dark it is as the first and the last flame is lit
   TEXEL = 0.75, // metres
   EVENING = 0x223344; // what the panes mirror
 
@@ -151,7 +149,7 @@ export function standWorldLamps({
     },
     update(seconds, darkness) {
       time.value += seconds;
-      night.value = sstep(DUSK[0], DUSK[1], darkness);
+      night.value = lampsAt(darkness);
       pointScale.value = renderer.domElement.height / (2 * Math.tan((camera.fov * Math.PI) / 360));
     },
     dispose() {

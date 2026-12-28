@@ -3639,7 +3639,7 @@ import { createRenderContext } from 'roamwright/rendering/gpu/context.js';
 const { renderer, scene, camera } = createRenderContext(document.querySelector('canvas'));
 ```
 
-**Gives back:** The renderer, main scene, camera, world group and a separate scene for effects. **Shown by:** [stage.js](../../examples/stage.js).
+**Gives back:** The renderer, main scene, camera, world group and a separate scene for effects. **Shown by:** [stage.js](../../examples/stage.js), [try-bare/world.js](../../examples/try-bare/world.js).
 
 ## A ring of light over a table or a hall, or a wheel of candles
 
@@ -8953,7 +8953,7 @@ const glassUniforms = cityGlassUniforms(cityUniforms(), texture), // the sky the
 glassUniforms.uAwake.value = awakeAt(21.5); // how many rooms are alight at half past nine
 ```
 
-**Gives back:** The share of rooms alight at home, then in offices, 0 to 1: homes fill towards evening and go to bed round midnight, offices empty as they do, but for who works late and who cleans. **Shown by:** [modern-town.js](../../examples/modern-town.js).
+**Gives back:** The share of rooms alight at home, then in offices, 0 to 1: homes fill towards evening and go to bed round midnight, offices empty as they do, but for who works late and who cleans; before the sun is up the first are at breakfast, and the offices fill after them. **Shown by:** [modern-town.js](../../examples/modern-town.js), [try-bare/world.js](../../examples/try-bare/world.js).
 
 ## Winged monkeys, or an ape with a bat's wings
 

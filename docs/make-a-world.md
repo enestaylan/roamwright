@@ -443,6 +443,39 @@ await createWorld({
 
 People, animals, tools, ships, carts and houses to add are in the [catalogue](catalogue/whole.md).
 
+**A town of today** takes its light from the world's own sky by `createCityAir`: when its lamps burn, which windows are alight, how bright a room by a window is, how wet the streets are, and the sky with its clouds in every pane and car. Nothing else sets its hours.
+
+```js
+import { planQuarter } from 'roamwright/geometry/towns/city-quarter.js';
+import { createPieceBatch } from 'roamwright/rendering/batches/piece-batch.js';
+import { createCityAir } from 'roamwright/rendering/towns/city-air.js';
+import { cityGlassUniforms } from 'roamwright/rendering/towns/city-glass.js';
+import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
+import { createCityQuarterView } from 'roamwright/rendering/towns/city-quarter-view.js';
+import { lightStreets } from 'roamwright/rendering/towns/street-light-map.js';
+
+const quarter = planQuarter({ seed: 7 }),
+  uniforms = cityUniforms(),
+  glassUniforms = cityGlassUniforms(uniforms, null);
+let view, air;
+await createWorld({
+  name: 'The quarter',
+  houses: false,
+  land: { size: 1600, heightAt: () => -0.3 },
+  build({ worldGroup: group, renderer, camera, sky }) {
+    view = createCityQuarterView({ group, quarter, uniforms, glassUniforms, Batch: createPieceBatch({ renderer, camera }) });
+    lightStreets(uniforms, { items: quarter.fittings.items, houses: quarter.houses });
+    air = createCityAir({ sky, uniforms: glassUniforms });
+  },
+  onFrame(seconds, { camera }) {
+    air.update();
+    view.update(camera.position);
+  },
+});
+```
+
+Another town has other habits and other walls: `createCityAir({ sky, uniforms: glassUniforms, awake: (hour, out) => out.fill(0.8) })` never sleeps, and `light: { front: [0.82, 0.8, 0.74] }` with `lampsBurn: dark => (dark > 0.9 ? 1 : 0)` is a town of white lime whose lamps wait for the night. One without windows or cars, a harbour wall or a ruin of concrete, gives its `cityUniforms` alone. `air.isDark()` tells the traffic when to light its lamps, and a river takes the hour by `river.light(air.water)`.
+
 ## 6. Leave a part out, or make it yourself
 
 `false` leaves a part out. A function makes another in its stead, from what the engine's own would have been given. `WORLD_PARTS` (`rendering/world/world-parts.js`) lists every part, the options it takes and the call that makes it, so that each can be had without the whole.

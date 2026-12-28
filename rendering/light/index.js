@@ -12,7 +12,7 @@ export { createLightWatch } from './light-watch.js';
 export { createFirePools } from './fire-pools.js';
 export { glowLines } from './glow-lines.js';
 export { glowShell } from './glow-shell.js';
-export { ANY_WORLD, putUnderLamps, standUnderLamps } from './lamp-light.js';
+export { ANY_WORLD, lampsAt, putUnderLamps, standUnderLamps } from './lamp-light.js';
 export { createLightPoints } from './light-points.js';
 export { createLightPoolTexture } from './light-pool-texture.js';
 export { createDrawnLights } from './drawn-lights.js';

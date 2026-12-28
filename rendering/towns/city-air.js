@@ -1,0 +1,89 @@
+/**
+ * The light of a town of today under its world's own sky, at any hour and in any weather: when its lamps burn, how much daylight falls in
+ * at a window and lies on the house over the way, which windows are alight, how wet the streets are, and what panes and cars mirror. It
+ * reads all of it from the sky, so a town has no hours of its own to set.
+ *
+ * ```js
+ * const uniforms = cityUniforms(),
+ *   glassUniforms = cityGlassUniforms(uniforms, null),
+ *   sky = createWorldSky({ scene, camera, renderer, hour: 17 }), // or the `sky` of a `createWorld`
+ *   air = createCityAir({ sky, uniforms: glassUniforms });
+ * air.update(); // each frame, after the sky's own
+ * ```
+ *
+ * @level world
+ * @need the light of a town of today under a world's own sky, at any hour and in any weather
+ * @cost a few sums a frame; and a picture of the sky, 512 x 256 points, whenever the sky has changed enough to be seen
+ * @module
+ */
+import { clamp } from '../../math/numbers/scalar.js';
+import { lampsAt } from '../light/lamp-light.js';
+import { awakeAt } from './city-glass.js';
+
+/**
+ * How a town takes its sky's light. `front`: the colour of its house fronts, on the whole, linear; `open`: the share of a front that stands
+ * in the sun and not in a neighbour's shade; `inside`: how bright a room by a window looks against the light before it; `shut`: how much
+ * of that is lost to the eye by night, beside the lamps; `lamps`: the share of a street lamp's light that lies on the fronts.
+ */
+export const CITY_AIR = Object.freeze({
+  front: Object.freeze([0.5, 0.43, 0.36]),
+  open: 0.6,
+  inside: 1.5,
+  shut: 0.6,
+  lamps: 0.003,
+});
+
+const ROAD = 0.18, // the share of the sun's light a street throws back
+  HIGH = 0.35, // how far up the sky a window looks, from the horizon to over one's head
+  SUN_ON_WATER = 0.3, // of its strength
+  NOON = 12; // the count of a night's hours goes on past midnight, to where no window's light is seen
+
+/**
+ * Joins a town to its sky.
+ *
+ * @param {object} options
+ * @param {ReturnType<typeof import('../world/world-sky.js').createWorldSky>} options.sky The world's sky.
+ * @param {object} options.uniforms What its windows share (`cityGlassUniforms`), which holds what its walls and streets do; for a town
+ *   without windows or cars, `cityUniforms` alone.
+ * @param {(hour: number, out: number[]) => number[]} [options.awake] The share of homes and of offices alight at an hour, 0 to 24, as
+ *   {@link awakeAt} gives it: a town that never sleeps, or one that goes to bed with the sun, says so here.
+ * @param {(darkness: number) => number} [options.lampsBurn] How brightly the lamps burn, 0 to 1, when it is so dark, 0 by day to 1.
+ * @param {Partial<typeof CITY_AIR>} [options.light] Figures over {@link CITY_AIR}.
+ * @param {number} [options.mirrored=512] Points across the picture of the sky in its panes and cars.
+ * @returns {{ update: () => void, isDark: () => boolean, water: { sun: object, colour: object, horizon: number[], zenith: number[], rain: number } }}
+ *   `isDark`: whether cars have their lamps on; `water`: the hour as `createCityRiver`'s `light` takes it, kept up to date in place.
+ */
+export function createCityAir({ sky, uniforms, awake = awakeAt, lampsBurn = lampsAt, light = {}, mirrored = 512 }) {
+  const { front, open, inside, shut, lamps } = { ...CITY_AIR, ...light },
+    { env, sun } = sky,
+    { uNight, uWet, uDaylight, uFacing, uHour, uAwake, uSkyMap, uLampColour } = uniforms,
+    water = { sun: env.lightDir, colour: sun.color.clone(), horizon: [0, 0, 0], zenith: [0, 0, 0], rain: 0 };
+  const shone = [0, 0, 0]; // the sun's colour, for the sums
+  if (uSkyMap) uSkyMap.value = sky.skyPicture(mirrored);
+
+  function update() {
+    const night = lampsBurn(1 - clamp(env.day, 0, 1)),
+      low = env.horizon.toArray(water.horizon),
+      above = env.zenith.toArray(water.zenith),
+      sunlight = sun.color.toArray(shone),
+      up = clamp(env.lightDir.y, 0, 1),
+      given = sky.lightOfSky(),
+      // fronts face every way: the mean of the sun's light over them all, and what the road throws up at them
+      onFronts = (sun.intensity / Math.PI) * ((Math.sqrt(1 - up * up) / Math.PI) * open + up * ROAD * 0.5);
+    uNight.value = night;
+    uWet.value = env.damp;
+    water.colour.copy(sun.color).multiplyScalar(sun.intensity * SUN_ON_WATER);
+    water.rain = env.rain;
+    if (!uFacing) return;
+    for (let i = 0; i < 3; i++) {
+      const facing = front[i] * (sunlight[i] * onFronts + low[i] * given * 0.5) + uLampColour.value.getComponent(i) * lamps * night;
+      uFacing.value[i] = facing;
+      uDaylight.value[i] = ((low[i] + (above[i] - low[i]) * HIGH) * given + facing * 0.5) * inside * (1 - shut * night);
+    }
+    const hour = sky.getHour();
+    uHour.value = hour < NOON ? hour + 24 : hour;
+    awake(hour, uAwake.value);
+  }
+  update();
+  return { update, isDark: () => uNight.value > 0.5, water };
+}
