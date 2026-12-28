@@ -130,3 +130,18 @@ test('every example has a card on the landing page or words of its own, and ever
     [],
   );
 });
+
+test('a world that the landing page opens lays no words or buttons of its own over the picture', () => {
+  const at = file => new URL(`../${file}`, import.meta.url),
+    worlds = [...landingCards(readFileSync(at('index.html'), 'utf8')).keys()].filter(page => page.startsWith('examples/'));
+  assert.ok(worlds.length > 2);
+  for (const page of worlds) {
+    const [, body] = readFileSync(at(page), 'utf8').match(/<body[^>]*>([\s\S]*)<\/body>/),
+      tags = Array.from(body.replace(/<noscript>[\s\S]*?<\/noscript>/g, '').matchAll(/<([a-z][\w-]*)/g), ([, tag]) => tag);
+    assert.deepEqual(
+      tags.filter(tag => tag !== 'canvas' && tag !== 'script'),
+      [],
+      `${page}: the keys and the small map come from the kit, and nothing else stands there`,
+    );
+  }
+});

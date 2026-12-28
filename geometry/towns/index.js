@@ -191,11 +191,13 @@ export { BEEHIVE_STORE, buildBeehiveStore, buildBeehiveStoreRow } from './beehiv
 export { standHousesAlong } from './house-plots.js';
 export { STREET_LEVELS } from './street-kinds.js';
 export { MARKINGS, parkingBays } from './street-markings.js';
-export { LENS_RADIUS, signalLenses, lampLight, bicycleStands } from './street-fittings.js';
+export { LENS_RADIUS, signalLenses, lampLight, bicycleStands, signalPosts } from './street-fittings.js';
 export { CART_FORMS } from './cart-forms.js';
 export { FOOD_PICTURES, layFoodPicture } from './food-pictures.js';
 export { buildStreetCart } from './street-cart.js';
 export { SKYLINE_STYLES, planSkyline } from './skyline.js';
+export { footWays, mapCrossings } from './foot-ways.js';
+export { placeThings } from './quarter-things.js';
 export { STAND_SIDES, stepStand } from './step-stand.js';
 export { arcLine, buildScreens } from './screen-walls.js';
 export { LEVEL } from './city-window.js';
