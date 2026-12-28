@@ -204,7 +204,7 @@ With workers that also do `todayJobs()` ([a world's own worker](make-a-world.md)
 
 ## In a street of today
 
-`createStreetLife` (`rendering/towns/street-life.js`) takes them as `people`: a name for all, or how many of each there are beside the others, as `{ city: 4, weavers: 1 }`. They wear the clothes of the town. The example town shows it: `examples/modern-town.html?meet=weavers`, whose people are told in `examples/modern-town-peoples.js`.
+`createStreetLife` (`rendering/towns/street-life.js`) takes them as `people`: a name for all, or how many of each there are beside the others, as `{ city: 4, weavers: 1 }`. They wear the clothes of the town. The example town shows it: `examples/modern-town/?meet=weavers`, whose people are told in `examples/modern-town/peoples.js`.
 
 ## In a film
 

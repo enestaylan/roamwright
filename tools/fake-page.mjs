@@ -39,7 +39,11 @@ const context2d = () =>
           return { addColorStop() {} };
         };
       },
-      set: () => true,
+      // what is set of it, a colour or a font, stands, as a canvas keeps it
+      set(kept, name, value) {
+        kept[name] = value;
+        return true;
+      },
     },
   );
 
