@@ -1,6 +1,6 @@
 /**
  * A hall under one dome, as people have built it for a dozen faiths and uses: four walls of rubble, a drum pierced by windows, a dome of lead sheets, and
- * where it has them a porch of arches under small domes and a slender tower with a gallery. It is a recipe of public parts (`DOMED_HALL`): with other words it
+ * where it has them a porch of arches under small domes and a slender tower with a gallery. It is a recipe of public parts: with other words it
  * is a small mosque, a church of a village by the sea, a bathhouse lit by the holes of its dome, or a tomb. Worker-safe.
  *
  * ```js
@@ -33,6 +33,8 @@ import { shaded, stoneOf } from './stonework-parts.js';
 
 const FLAT = facePut(0, 0, 0),
   LEAD = 0x767e83,
+  GLASS = 0x8fa09a,
+  IRON = 0x3a3632,
   THICK = 0.46, // metres: the wall over a porch's arches
   TIPS = [...FINIALS, 'none'];
 
@@ -109,7 +111,7 @@ export const sheetDome = placedPart(
       for (const point of row === rows - 1 ? [a, b, d] : [a, b, d, a, d, e]) builder.raw(...point, ...tone);
     }
     function holes() {
-      const glass = paint(into, 0x8fa09a),
+      const glass = paint(into, GLASS),
         rings = Math.max(1, Math.round(Math.sqrt(own.lights / 4)));
       let left = own.lights;
       for (let k = 0; k < rings && left > 0; k++) {
@@ -193,7 +195,7 @@ export const domedPorch = placedPart(
         );
         for (const side of [-1, 1])
           into[own.stuff].box((side * (bay - pier / 2)) / 2, spring - 0.02, 0, pier / 2, 0.3, THICK - 0.02, stone);
-        into.metal.box(0, spring + 0.02, 0, clear, 0.05, 0.05, paint(into, 0x3a3632));
+        into.metal.box(0, spring + 0.02, 0, clear, 0.05, 0.05, paint(into, IRON));
       });
     }
     // a slim shaft on its base, with a capital that spreads to the breadth of the wall it carries
@@ -222,7 +224,7 @@ export const domedPorch = placedPart(
  * @param {object} own Its words.
  * @returns {Object<string, object | null>} `walls`, `drum`, `dome`, `porch` and `tower`.
  */
-export const DOMED_HALL = own => {
+const partsOf = own => {
   const { wide, high, wall, stuff, roof, drumHigh, lights, ends, porch, tower } = own,
     deep = own.deep ?? wide,
     span = Math.min(wide, deep) * 0.86,
@@ -266,7 +268,7 @@ export const domedHall = placedPart(
     parts: [null], // what differs in one of its rows, by its name; null for the row leaves it out
   },
   (into, own) => {
-    const made = assemble(into, DOMED_HALL(own), { at: own.at, bone: own.bone, seed: own.seed, ...own.parts }),
+    const made = assemble(into, partsOf(own), { at: own.at, bone: own.bone, seed: own.seed, ...own.parts }),
       towers = [made.tower, made.leftTower].filter(Boolean),
       deep = own.deep ?? own.wide,
       flat = own.high > 3 ? 0.24 : 0.16;

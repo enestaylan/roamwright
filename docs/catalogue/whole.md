@@ -95,7 +95,7 @@ console.log(mira.x, mira.z, actorNameSeed('mira')); // 4 9, and the number her l
 
 ## A church with a gabled roof and a bell over its door, a barn, a school or a guildhall
 
-`gabledHall` of `geometry/towns/gabled-hall.js`. A long hall under a gabled roof of tiles, as most places that hold a crowd have been: with an arched gable for a bell over its door and a round end it is a church of the Latin rite; without them a barn, a guildhall or a school. It is a recipe of public parts (`GABLED_HALL`). Worker-safe.
+`gabledHall` of `geometry/towns/gabled-hall.js`. A long hall under a gabled roof of tiles, as most places that hold a crowd have been: with an arched gable for a bell over its door and a round end it is a church of the Latin rite; without them a barn, a guildhall or a school. It is a recipe of public parts. Worker-safe.
 
 ```js
 import { createUnitShapes } from 'roamwright/geometry/builder/primitives.js';
@@ -279,7 +279,7 @@ const { walls, glass } = buildDomedHall({ x: 0, z: 0, size: [60, 50], height: 42
 
 ## A great stone tower over a town, with a gallery, a pointed lead roof and a stair to its door
 
-`greatTower` of `geometry/towns/great-tower.js`. A great round tower in one call: the pierced shaft with its bands of brick, a gallery thrust out near its head, a drum of windows set back over it, a tall cone of lead, and a stair to a door high above the ground. It is a recipe of public parts (`GREAT_TOWER`): any of them is changed or left out by its name, so the same call gives a town's watchtower, a lighthouse, a keep or a water tower. Worker-safe.
+`greatTower` of `geometry/towns/great-tower.js`. A great round tower in one call: the pierced shaft with its bands of brick, a gallery thrust out near its head, a drum of windows set back over it, a tall cone of lead, and a stair to a door high above the ground. It is a recipe of public parts: any of them is changed or left out by its name, so the same call gives a town's watchtower, a lighthouse, a keep or a water tower. Worker-safe.
 
 ```js
 import { createHouseKit, createUnitShapes } from 'roamwright';
@@ -618,7 +618,7 @@ scene.add(cog.group);
 
 ## A small mosque with its porch and minaret, a domed church, a bathhouse or a tomb
 
-`domedHall` of `geometry/towns/domed-hall.js`. A hall under one dome, as people have built it for a dozen faiths and uses: four walls of rubble, a drum pierced by windows, a dome of lead sheets, and where it has them a porch of arches under small domes and a slender tower with a gallery. It is a recipe of public parts (`DOMED_HALL`): with other words it is a small mosque, a church of a village by the sea, a bathhouse lit by the holes of its dome, or a tomb. Worker-safe.
+`domedHall` of `geometry/towns/domed-hall.js`. A hall under one dome, as people have built it for a dozen faiths and uses: four walls of rubble, a drum pierced by windows, a dome of lead sheets, and where it has them a porch of arches under small domes and a slender tower with a gallery. It is a recipe of public parts: with other words it is a small mosque, a church of a village by the sea, a bathhouse lit by the holes of its dome, or a tomb. Worker-safe.
 
 ```js
 import { createUnitShapes } from 'roamwright/geometry/builder/primitives.js';

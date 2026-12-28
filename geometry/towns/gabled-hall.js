@@ -1,6 +1,6 @@
 /**
  * A long hall under a gabled roof of tiles, as most places that hold a crowd have been: with an arched gable for a bell over its door and a round end it is a
- * church of the Latin rite; without them a barn, a guildhall or a school. It is a recipe of public parts (`GABLED_HALL`). Worker-safe.
+ * church of the Latin rite; without them a barn, a guildhall or a school. It is a recipe of public parts. Worker-safe.
  *
  * ```js
  * const houses = createHouseKit({ shapes: createUnitShapes() }),
@@ -23,12 +23,14 @@ import { piercedDrum } from './pierced-drum.js';
 import { coneRoof } from './house-parts.js';
 import { ridgedRoof, rubbleStorey } from './overhung-parts.js';
 
+const IRON = 0x4a4b4c; // of what stands on its gable
+
 /**
  * What it is put together from.
  * @param {object} own Its words, as `gabledHall` takes them.
  * @returns {Record<string, object | null>} The rows of a recipe (`assemble`).
  */
-export const GABLED_HALL = own => {
+const partsOf = own => {
   const { wide, deep, high, storeys, wall, stuff, roof, bells, pitch, bellWide } = own,
     total = high * storeys,
     rise = (wide / 2) * Math.tan(pitch),
@@ -52,7 +54,7 @@ export const GABLED_HALL = own => {
         ]),
       ),
     ),
-    ends: own.ends === 'none' ? null : { part: finial, on: 'walls.front', up: total + rise + (bells ? bellWide * 2.1 : 0), ahead: -0.3, high: own.endHigh + span * 0.05, ends: own.ends, balls: 1, gilt: 0x4a4b4c }, // prettier-ignore
+    ends: own.ends === 'none' ? null : { part: finial, on: 'walls.front', up: total + rise + (bells ? bellWide * 2.1 : 0), ahead: -0.3, high: own.endHigh + span * 0.05, ends: own.ends, balls: 1, gilt: IRON }, // prettier-ignore
   };
 };
 
@@ -85,7 +87,7 @@ export const gabledHall = placedPart(
     parts: [null], // what differs in one of its rows, by its name; null for the row leaves it out
   },
   (into, own) => {
-    const made = assemble(into, GABLED_HALL(own), { at: own.at, bone: own.bone, seed: own.seed, ...own.parts });
+    const made = assemble(into, partsOf(own), { at: own.at, bone: own.bone, seed: own.seed, ...own.parts });
     return {
       door: made.walls.front,
       ridge: made.ends?.top ?? made.walls.eaves,

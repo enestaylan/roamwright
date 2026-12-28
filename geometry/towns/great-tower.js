@@ -1,6 +1,6 @@
 /**
  * A great round tower in one call: the pierced shaft with its bands of brick, a gallery thrust out near its head, a drum of windows set back over it, a
- * tall cone of lead, and a stair to a door high above the ground. It is a recipe of public parts (`GREAT_TOWER`): any of them is changed or left out
+ * tall cone of lead, and a stair to a door high above the ground. It is a recipe of public parts: any of them is changed or left out
  * by its name, so the same call gives a town's watchtower, a lighthouse, a keep or a water tower. Worker-safe.
  *
  * ```js
@@ -25,12 +25,14 @@ import { piercedDrum } from './pierced-drum.js';
 import { uprightJoint } from './house-parts.js';
 import { galleryRing, seamedCone, stairAround } from './tower-head-parts.js';
 
+const DOOR = { boards: 0x4a3828, stone: 0xa89a86 };
+
 /**
  * The rows of a great tower, for `assemble`, as `greatTower` is told them.
  * @param {object} own Its words.
  * @returns {Object<string, object | null>} `shaft`, `gallery`, `drum`, `cone` and `stair`.
  */
-export const GREAT_TOWER = own => {
+const partsOf = own => {
   const { wide, high, narrows, sunk, wall, stuff, bands, windows, drum, setBack, drumWindows, out, parapet, cone, roof, door, doorHigh, doorTurn, stairFrom, stairStuff } = own, // prettier-ignore
     head = wide * narrows,
     solid = { wall, stuff };
@@ -39,7 +41,7 @@ export const GREAT_TOWER = own => {
       ...{ part: piercedDrum, wide, high, narrows, sunk, bands, ...solid },
       openings: [
         ...windows,
-        ...(door ? [{ up: doorHigh, turn: doorTurn, wide: door, high: door * 1.75, head: 'round', deep: 0.5, back: 0x4a3828, trim: 0xa89a86, trimWide: 0.32, sill: 0.16 }] : []), // prettier-ignore
+        ...(door ? [{ up: doorHigh, turn: doorTurn, wide: door, high: door * 1.75, head: 'round', deep: 0.5, back: DOOR.boards, trim: DOOR.stone, trimWide: 0.32, sill: 0.16 }] : []), // prettier-ignore
       ],
     },
     gallery: parapet === null ? null : { part: galleryRing, on: 'shaft.top', out, parapet, stone: wall, stuff },
@@ -84,7 +86,7 @@ export const greatTower = placedPart(
     parts: [null], // what differs in one of its rows, by its name; null for the row leaves it out
   },
   (into, own) => {
-    const made = assemble(into, GREAT_TOWER(own), { at: own.at, bone: own.bone, seed: own.seed, ...own.parts });
+    const made = assemble(into, partsOf(own), { at: own.at, bone: own.bone, seed: own.seed, ...own.parts });
     return {
       gallery: made.gallery?.floor ?? made.shaft.top,
       head: made.cone?.top ?? made.drum?.top ?? made.shaft.top,

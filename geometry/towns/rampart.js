@@ -29,6 +29,8 @@ import { paint } from '../builder/stuff.js';
 import { uprightJoint } from './house-parts.js';
 import { shaded, stoneOf } from './stonework-parts.js';
 
+const DARK = 0x15120f; // behind a slit
+
 /** Courses of brick in a wall: the lowest `from` so high up, then one `every` so many metres, each `high`. */
 export const COURSES = Object.freeze({ from: 2.2, every: 2.4, high: 0.42, out: 0.02, stone: 0xb0806a, stuff: 'brick' });
 
@@ -294,7 +296,7 @@ export const rampart = placedPart(
     function arrowSlits() {
       const total = stations.at(-1).along,
         number = Math.floor(total / own.slits),
-        dark = paint(into, 0x15120f);
+        dark = paint(into, DARK);
       for (let k = 0; k < number; k++) {
         const at = pointAt(((k + 0.5) / number) * total),
           up = at.base + high * 0.5,

@@ -33,6 +33,9 @@ import { rampart } from './rampart.js';
 import { shaded, stoneOf } from './stonework-parts.js';
 
 const TILE = 0x97573f,
+  LINTEL = 0x8d8475, // the stone over a window and beside a door, where none is told
+  JAMB = 0x9d937f,
+  BOARDS = 0x8a7f72,
   PLAIN = 1, // the detail of a house across a valley: its walls, roof and panes, a hundredth of the points
   FAR = 2; // and of one that is only a few blocks
 
@@ -134,7 +137,7 @@ export const rubbleStorey = placedPart(
         ),
         sills = Array.from({ length: storeys }, (_, row) => row * high + own.sills);
       if (!count) continue;
-      windowRows(into, { at: face.at, bone, seed, columns, sills, but, wide: windowWide, high: windowHigh, arched: own.arched, lit: own.lit, bare: own.bare, sill: trim, lintel: trim ?? 0x8d8475 }); // prettier-ignore
+      windowRows(into, { at: face.at, bone, seed, columns, sills, but, wide: windowWide, high: windowHigh, arched: own.arched, lit: own.lit, bare: own.bare, sill: trim, lintel: trim ?? LINTEL }); // prettier-ignore
       if (own.bars)
         inFrame(into, { at: face.at, bone }, () => {
           const iron = paint(into, own.iron);
@@ -147,7 +150,7 @@ export const rubbleStorey = placedPart(
         });
     }
     if (own.door)
-      leafDoor(into, { at: faces.front.at, bone, seed, aside: own.doorAside, leaves: own.door > 1.6 ? 2 : 1, wide: own.door, high: own.doorHigh, out: 0.04, jamb: 0.2, stone: trim ?? 0x9d937f }); // prettier-ignore
+      leafDoor(into, { at: faces.front.at, bone, seed, aside: own.doorAside, leaves: own.door > 1.6 ? 2 : 1, wide: own.door, high: own.doorHigh, out: 0.04, jamb: 0.2, stone: trim ?? JAMB }); // prettier-ignore
     return { ...faces, eaves, solids };
   },
 );
@@ -180,7 +183,7 @@ export const overhungStorey = placedPart(
     shutters: [null], // their colour; null for none
     sides: [0.45, 0, 1],
     lit: [0.4, 0, 1],
-    wall: [0x8a7f72], // the boards' or the plaster's colour
+    wall: [BOARDS], // the boards' or the plaster's colour
     wood: [null], // of posts, brackets and lattices
     vary: [0.08, 0, 1],
   },
@@ -190,7 +193,7 @@ export const overhungStorey = placedPart(
       depth = own.deep ?? fits?.deep ?? 7,
       chance = mulberry32(seed),
       timber = told === null ? dim(woodOf(into, null), 0.95) : paint(into, told),
-      wall = colorOf(into, own.wall, null, 0x8a7f72),
+      wall = colorOf(into, own.wall, null, BOARDS),
       isPlaster = own.clad === 'plaster',
       builder = isPlaster ? into.wall : into.wood,
       reachOf = storey => out + storey * more,

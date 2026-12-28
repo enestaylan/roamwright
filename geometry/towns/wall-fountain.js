@@ -23,6 +23,8 @@ import { archway } from './gate-parts.js';
 import { uprightJoint } from './house-parts.js';
 import { stoneOf } from './stonework-parts.js';
 
+const LEAD = 0x767e83; // on its eaves
+
 /** The fountain, its front forward and the trough before it. Joints: `spouts`, a list; `water`, the trough's, `wide` and `deep`; `top`; and `solids`. */
 export const wallFountain = placedPart(
   'wallFountain',
@@ -75,7 +77,7 @@ export const wallFountain = placedPart(
         for (let k = 0; k < 5; k++)
           into.wood.box(((k - 2) / 4) * (wide - 0.1), high + 0.16, own.eaves / 2, 0.07, 0.09, deep + own.eaves, wood);
         into.wood.box(0, high + 0.25, own.eaves / 2, wide + 0.5, 0.05, deep + own.eaves + 0.15, dim(wood, 0.9));
-        into.metal.box(0, high + 0.3, own.eaves / 2, wide + 0.54, 0.03, deep + own.eaves + 0.19, paint(into, 0x767e83));
+        into.metal.box(0, high + 0.3, own.eaves / 2, wide + 0.54, 0.03, deep + own.eaves + 0.19, paint(into, LEAD));
       }
     });
     return {
