@@ -51,7 +51,7 @@ const BEFORE = {
 test('the ships of the engine are the bytes they were before they were put together from parts', () => {
   const kit = createShipKit(),
     sums = Object.fromEntries(
-      Object.entries(SHIP_PRESETS).map(([name, row]) => [name, [false, true].map(far => sumOf(kit.shipParts(row, { far }))).join(' ')]),
+      Object.keys(BEFORE).map(name => [name, [false, true].map(far => sumOf(kit.shipParts(SHIP_PRESETS[name], { far }))).join(' ')]),
     );
   assert.deepEqual(sums, BEFORE);
 });

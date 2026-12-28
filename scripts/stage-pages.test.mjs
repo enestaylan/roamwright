@@ -117,6 +117,13 @@ test("the engine's own pages are staged whole", async t => {
   for (const name of ['./bilkent-worker.js', './from-map-worker.js', './istanbul-today-worker.js', './times-square-worker.js'])
     assert.ok(workers.has(name), name);
   assert.match(readFileSync(path.join(site, 'licenses/three.txt'), 'utf8'), /three\.js authors/);
+  const root = path.join(import.meta.dirname, '..'),
+    guides = readdirSync(path.join(root, 'docs')).filter(name => name.endsWith('.md')),
+    told = ['index.html', 'README.md', ...guides.map(name => `docs/${name}`)]
+      .map(name => readFileSync(path.join(root, name), 'utf8'))
+      .join('');
+  const alone = pages.filter(page => page.startsWith('examples/') && page !== 'examples/index.html' && !told.includes(page));
+  assert.deepEqual(alone, [], 'publishing stops on a page that no other leads to: link it, or let it say noindex and stay at home');
 });
 
 test('every example has a card on the landing page or words of its own, and every card opens an example', () => {

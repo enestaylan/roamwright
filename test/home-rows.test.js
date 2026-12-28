@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { coneRoof, drumWall } from '../geometry/towns/house-parts.js';
 import { millSail, windTurned } from '../geometry/towns/mill-parts.js';
 import { HOME_FORMS, HOME_STYLES, planHomes } from '../geometry/towns/home-rows.js';
+import { createBuildingStuffs } from '../rendering/towns/building-stuffs.js';
 import { createKindList, defineKind } from '../runtime/kinds/kinds.js';
 import { createStreetSurfaces } from '../rendering/land/street-surfaces.js';
 import { standHomes } from '../rendering/world/world-homes.js';
@@ -38,11 +39,12 @@ test("the colours of streets, windows and sea are a world's to choose", () => {
     [cobbles.tone, earth.tone, verge].map(colour => colour.getHex()),
     [0xa39a88, 0x112233, 0x74794c],
   );
-  const parent = new THREE.Group();
-  standHomes({ parent, homes: plan([{ x: 0, z: 0, w: 12, d: 10 }]), lamplight: 0x99ccff });
-  const shining = new Set();
-  parent.traverse(each => each.material?.emissive && shining.add(each.material.emissive.getHex()));
-  assert.ok(shining.has(0x99ccff));
+  const stuffs = createBuildingStuffs(),
+    { uLampTint, uNight } = stuffs.uniforms,
+    { light } = standHomes({ parent: new THREE.Group(), homes: plan([{ x: 0, z: 0, w: 12, d: 10 }]), lamplight: 0x99ccff, stuffs });
+  assert.ok(uLampTint.value.b > uLampTint.value.r, 'a colder light than that of oil');
+  light(0.7);
+  assert.equal(uNight.value, 0.7);
 });
 
 test('a kind of house of the world’s own is laid out as the form it names', () => {

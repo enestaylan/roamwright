@@ -240,7 +240,7 @@ const cattle = grazeHerd(mulberry32(7), { count: 12, x: 0, z: 0, radius: 20 });
 cattle.length; // the grown and their young, for `addCrowd` with the kind 'herd'
 ```
 
-**Gives back:** Crowd members, the grown first, then the young; each young one's `mother` is her place in the list. **Shown by:** [small-world-life.js](../../examples/small-world-life.js).
+**Gives back:** Crowd members, the grown first, then the young; each young one's `mother` is her place in the list. **Shown by:** [istanbul-1580/life.js](../../examples/istanbul-1580/life.js), [small-world-life.js](../../examples/small-world-life.js).
 
 ## A herd killed at a cliff's foot, or beasts dead on a field
 
@@ -276,7 +276,7 @@ const { herdLook } = createHerdSkins({ creatures: creatureHerd }), // whose herd
 const cast = creatureHerd(input, {}); // the work itself, in steps, as a worker does it
 ```
 
-**Gives back:** Its value at the end: `skins`, `skin`, and the rests and the walk. **Shown by:** [small-world-life.js](../../examples/small-world-life.js).
+**Gives back:** Its value at the end: `skins`, `skin`, and the rests and the walk. **Shown by:** [istanbul-1580/life.js](../../examples/istanbul-1580/life.js), [small-world-life.js](../../examples/small-world-life.js).
 
 ## A herd or a pack of any creature that has a name
 
@@ -290,7 +290,7 @@ const herdSkins = createHerdSkins({ creatures: creatureHerd });
 const look = herdSkins.herdLook('grazer'); // any kind of creature, by its name: `addCrowd(members, { tones, x, z, range, kind: 'herd', beasts: look })`
 ```
 
-**Shown by:** [small-world-life.js](../../examples/small-world-life.js).
+**Shown by:** [istanbul-1580/life.js](../../examples/istanbul-1580/life.js), [small-world-life.js](../../examples/small-world-life.js).
 
 ## A herd that goes down to the water and back, by the hour
 
@@ -393,7 +393,7 @@ const plan = planStreets({
 plan.nodes.length; // 5: one crossing and four ends
 ```
 
-**Gives back:** `nodes`: `{ x, z, legs, corners }`, each corner with the points of its `kerb`, those of the house fronts behind it (`front`) and the ways from the kerb to the land at its two ends (`land`). `legs`: the streets between two junctions, each the line's numbers with its `way`, `from` and `to` (numbers of nodes), `cut` (metres each junction takes of it), `crossings` (`[from, to]` in metres along it where people cross near each end, or null) and `sections`. `blocks`: `{ outline, legs, outer }`, counter-clockwise seen from above, `legs` the street along each side; `outer` is the ground outside all of them. Throws where two junctions lie too near each other for the street between them. **Shown by:** [modern-town.js](../../examples/modern-town.js).
+**Gives back:** `nodes`: `{ x, z, legs, corners }`, each corner with the points of its `kerb`, those of the house fronts behind it (`front`) and the ways from the kerb to the land at its two ends (`land`). `legs`: the streets between two junctions, each the line's numbers with its `way`, `from` and `to` (numbers of nodes), `cut` (metres each junction takes of it), `crossings` (`[from, to]` in metres along it where people cross near each end, or null) and `sections`. `blocks`: `{ outline, legs, outer }`, counter-clockwise seen from above, `legs` the street along each side; `outer` is the ground outside all of them. Throws where two junctions lie too near each other for the street between them. **Shown by:** [modern-town.js](../../examples/modern-town.js), [times-square/streets.js](../../examples/times-square/streets.js).
 
 ## A picket line before a camp
 
@@ -882,7 +882,7 @@ standOnGround(kit, 'barrel', { x: 2, z: -1 });
 standOnGround(kit, 'crate', { x: 2.8, z: -1, yaw: 0.3, wood: 0x6d583f });
 ```
 
-**Gives back:** The joints of its parts. **Shown by:** [camps-shelters.js](../../examples/camps-shelters.js).
+**Gives back:** The joints of its parts. **Shown by:** [camps-shelters.js](../../examples/camps-shelters.js), [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
 
 ## A town seen across a strait or a plain, by day and by night
 
@@ -942,7 +942,7 @@ const { plan, heightAt } = planQuarter({ seed: 7 }),
 view.update(camera, seconds, false); // each frame, after the traffic's own
 ```
 
-**Gives back:** The cars: of the kinds that park. **Shown by:** [modern-town-traffic.js](../../examples/modern-town-traffic.js).
+**Gives back:** The cars: of the kinds that park. **Shown by:** [modern-town-traffic.js](../../examples/modern-town-traffic.js), [times-square/life.js](../../examples/times-square/life.js).
 
 ## A tram's rails in the road and its wire over them
 
@@ -966,7 +966,7 @@ layTramLine(rails, wires, { plan, net, round, heightAt });
 
 ## A valley, an island or a land of your own height function, with its roads
 
-`createWorldLand` of `rendering/world/world-land.js`. The land of a small world in one call: its ground, the roads that lie on it, and a sea if it has one. Without a word about it, a green valley: hills round a level middle as wide as what stands there.
+`createWorldLand` of `rendering/world/world-land.js`. The land of a small world in one call: its ground, the roads that lie on it, and a sea if it has one. Without a word about it, a green valley: hills round a level middle as wide as what stands there. Its ground is natural (`createNaturalGround`): a `country`, `areas` that are wet, dry, stony or worn, and `ways` that feet have trodden; it lies bare round what is built and along the roads, and `growGrass` plants it.
 
 ```js
 import { createWorldLand } from 'roamwright/rendering/world/world-land.js';
@@ -975,7 +975,28 @@ const land = createWorldLand({ parent: worldGroup, roads: [{ line: [[-50, 0], [5
 const y = land.groundAt(12, -4); // the height people, houses and the visitor stand at
 ```
 
-**Gives back:** `groundAt` reads the ground as it is drawn; `update`, once a frame, moves the sea.
+**Gives back:** `groundAt` reads the ground as it is drawn; `cover()` is what lies on it (`createNaturalCover`), null where it is painted by hand; `settle`, once what is built there is known, lays that ground bare and paints it all; `update`, once a frame, moves the sea.
+
+## A walled town's or a castle's wall with towers and gates, over a hill
+
+`townWall` of `geometry/towns/town-wall.js`. The wall of an old town along a line of your own, over falling ground: stretches of rampart between towers that stand out from it, square, half round or round, open or under a pointed roof, each a little unlike the next, and gates with their arch, their leaves and a chamber over them. Worker-safe.
+
+```js
+import { createHouseKit, createUnitShapes } from 'roamwright';
+import { townWall } from 'roamwright/geometry/towns/town-wall.js';
+
+const houses = createHouseKit({ shapes: createUnitShapes() });
+const into = houses.site({ ...houses.kitNew(), groundAt: (x, z) => 0.05 * x }, { seed: 2 });
+const { gates } = townWall(into, {
+  line: [[-70, 10], [0, 0], [60, 24]], // its outside to the right of its way
+  courses: {},
+  towers: [{ at: 12 }, { at: 45, form: 'half', roof: 'cone' }, { at: 104, form: 'round', high: 14 }],
+  gates: [{ at: 78, wide: 3.4 }],
+});
+// gates[0].front is the foot of its arch on the outside: a bridge goes there
+```
+
+**Shown by:** [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
 
 ## A waterfall
 
@@ -1155,7 +1176,7 @@ scene.add(gulls.mesh);
 gulls.update(0, 26, 0, 40, 8, seconds, 9); // round (0, 26, 0), 40 m wide and 8 m deep, at 9 m a second
 ```
 
-**Shown by:** [istanbul-today/life.js](../../examples/istanbul-today/life.js), [small-world-life.js](../../examples/small-world-life.js).
+**Shown by:** [istanbul-1580/life.js](../../examples/istanbul-1580/life.js), [istanbul-today/life.js](../../examples/istanbul-today/life.js).
 
 ## Boats that put out from their berths, sail a lake or a bay, and come home
 
@@ -1306,7 +1327,7 @@ const traffic = createStreetTraffic({ net: streetLanes(plan), signals: createSig
 traffic.update(1 / 60, seconds); // each frame
 ```
 
-**Gives back:** `update` drives everything on; `onCrossing` tells how many vehicles are on a crossing or let through to it; `behind` gives the place `{ x, z, dx, dz }` on its way so many metres behind a vehicle's front; `near` the seconds until the next vehicle that has not been stopped can reach a crossing. **Shown by:** [modern-town-traffic.js](../../examples/modern-town-traffic.js).
+**Gives back:** `update` drives everything on; `onCrossing` tells how many vehicles are on a crossing or let through to it; `behind` gives the place `{ x, z, dx, dz }` on its way so many metres behind a vehicle's front; `near` the seconds until the next vehicle that has not been stopped can reach a crossing. **Shown by:** [modern-town-traffic.js](../../examples/modern-town-traffic.js), [times-square/life.js](../../examples/times-square/life.js).
 
 ## Carts and wagons that roll along a road
 
@@ -1370,6 +1391,20 @@ const sheet = { x0: -300, z0: -300, spacing: 6, stride: 101, heights };
 const faces = cliffs.layFaces([{ outline, distance }], sheet);
 cliffs.adopt(faces, sheet); // from now on cliffs.heightAt(x, z) is the rock's height
 ```
+
+## Close-set houses along crooked lanes, without a gap and without two in one place
+
+`planCloseRows` of `geometry/towns/close-rows.js`. Houses wall to wall along lanes that bend and climb, as an old town grew: each of its own breadth and depth, its front on the lane and square to it, none standing in another, on another lane or outside the town, with plots left empty where you say. What stands on each plot is the caller's: rows of `HOME_FIELDS`, `oldTownHouse`, a stall or a shed. Houses with gardens round them, in a village, are `standHousesAlong`.
+
+```js
+import { planCloseRows } from 'roamwright/geometry/towns/close-rows.js';
+
+const lanes = [{ line: [[-60, 0], [-10, 8], [40, -4]], width: 3 }, { line: [[-10, 8], [-16, 60]], width: 2.5, stepped: true }];
+const plots = planCloseRows({ lanes, empty: (x, z) => (z > 40 ? 0.5 : 0.1), seed: 7 });
+const house = plots[0]; // { x, z, wide, deep, turn, lane, along, side }: the middle of its ground, its front towards its lane
+```
+
+**Shown by:** [istanbul-1580/far-city.js](../../examples/istanbul-1580/far-city.js), [istanbul-1580/plots.js](../../examples/istanbul-1580/plots.js).
 
 ## Country that runs on past my land, to the horizon
 
@@ -1542,6 +1577,22 @@ update(12.5); // each frame, the seconds that have passed
 
 **Gives back:** `mesh`, `update`, `dispose`. **Ends:** `dispose()`.
 
+## Grass and flowers about the walker, on ground told as data
+
+`growGrass` of `rendering/plants/grass-about.js`. The grass of a world's natural ground, about whoever walks there: thick and green where it is damp, thin and strawy where it is dry, none where feet have worn it away, with flowers, stones and dead leaves among it. It bows in the wind, lies down where somebody treads and rises again. From the air the ground's own colour stands for it.
+
+```js
+import { createNaturalCover } from 'roamwright/geometry/land/natural-cover.js';
+import { growGrass } from 'roamwright/rendering/plants/grass-about.js';
+
+const meadow = createNaturalCover({ country: 'meadow' });
+const { update, tread } = growGrass({ parent: worldGroup, camera, cover: () => meadow, groundAt: land.groundAt });
+update(seconds); // each frame
+tread(2, -5, 0.3); // where somebody sets a foot
+```
+
+**Gives back:** `batch` tells what stands (`plant-batch.js`); `refresh`, once the cover or `clearAt` has changed; `follow` takes a level of `createWorldQuality`. **Ends:** `dispose()`. **Costs:** One draw; about a third of a millisecond where it stands thickest.
+
 ## Grass and small plants, or a crop, thick about the walker
 
 `createTuftPatch` of `rendering/plants/plant-tuft-patch.js`. Small plants standing about the walker: grass and what grows in it, or a field's crop. The ground is a grid of cells, ring within ring (`SWARD_RINGS`), in each of which the caller's `place` stands a plant or none. The cells are filled and culled a tile at a time, so that what is behind the eye costs nothing, and all the tiles of a patch are one draw (`plant-batch.js`).
@@ -1569,7 +1620,7 @@ meadow.update(); // each frame
 
 ## Grass over the open country of a world that has no fields there
 
-`createOpenGrass` of `geometry/plants/open-grass.js`. The grass of an open country, cell by cell round the eye: from what its ground is like at a place it says which tuft stands there, how high, how dry and in what colour, and what else has its place among them: tide wrack on a shore, a wood's ferns, flowers, dead leaves where nothing grows. What a tuft patch asks (`rendering/plants/plant-tuft-patch.js`). Two countries to begin from: `OPEN_GRASS.meadow`, and `OPEN_GRASS.steppe`, whose grass stands in thin bunches, cured to straw. Worker-safe, and nothing is allocated for a tuft.
+`createOpenGrass` of `geometry/plants/open-grass.js`. The grass of an open country, cell by cell round the eye: from what its ground is like at a place it says which tuft stands there, how high, how dry and in what colour, and what else has its place among them: tide wrack on a shore, a wood's ferns, flowers, dead leaves where nothing grows. What a tuft patch asks (`rendering/plants/plant-tuft-patch.js`). Four to begin from: `OPEN_GRASS.meadow`; `OPEN_GRASS.steppe`, whose grass stands in thin bunches, cured to straw, and `OPEN_GRASS.bunches`, the same on ground as `createNaturalCover` tells it, green where it is damp; and `OPEN_GRASS.lawn`, mown short. Worker-safe, and nothing is allocated for a tuft.
 
 ```js
 import { createOpenGrass } from 'roamwright/geometry/plants/open-grass.js';
@@ -1603,7 +1654,7 @@ const land = createHeightfieldMesh({
 scene.add(land);
 ```
 
-**Gives back:** The ground, with vertex colours and `receiveShadow` set; sample it with `heightfieldSampler`. **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [scenes.js](../../examples/scenes.js).
+**Gives back:** The ground, with vertex colours and `receiveShadow` set; sample it with `heightfieldSampler`. **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [istanbul-1580/ground.js](../../examples/istanbul-1580/ground.js).
 
 ## Ground many kilometres wide, fine underfoot and coarse far off
 
@@ -1721,7 +1772,7 @@ fleet.put('saloon', 4, 0, -10, 0, 0, { r: 0.5, g: 0.1, b: 0.1, metal: 0.4, roll:
 fleet.end();
 ```
 
-**Gives back:** `shapeOf` tells where a kind's axles and seats are. Each frame `begin`, then `put(name, x, y, z, yaw, pitch, look)` for each, then `end`. `look`: `{ r, g, b, metal, roll, steer, lights, signals, seed, crew, dive, lean }` as `createVehicleMaterial` reads them, the last four 0 if not said; `led: false` leaves the driver's seat empty. **Ends:** `dispose()`. **Shown by:** [modern-town-traffic.js](../../examples/modern-town-traffic.js).
+**Gives back:** `shapeOf` tells where a kind's axles and seats are. Each frame `begin`, then `put(name, x, y, z, yaw, pitch, look)` for each, then `end`. `look`: `{ r, g, b, metal, roll, steer, lights, signals, seed, crew, dive, lean }` as `createVehicleMaterial` reads them, the last four 0 if not said; `led: false` leaves the driver's seat empty. **Ends:** `dispose()`. **Shown by:** [modern-town-traffic.js](../../examples/modern-town-traffic.js), [times-square/life.js](../../examples/times-square/life.js).
 
 ## Monkeys on a roof, a cliff or a ship
 
@@ -1781,6 +1832,24 @@ carveFlanks(heights, width, mask, { spacing: 8, noise: vnoise, hash: createHash(
 
 **Gives back:** How far each vertex is a flank that was cut, 0 to 1. **Costs:** A sheet of 1025 by 1025 points takes a second or two: make it in a worker.
 
+## Old graves in the open: leaning headstones, sunken mounds, cairns
+
+`openGraves` of `geometry/towns/open-graves.js`. A burial ground without a wall: graves scattered over a field or a slope as they were dug, near one another and none in another, all lying the same way, the old ones sunk and leaning, some without a stone any more. Its stones are told by weight, so that it is a churchyard, a field of the dead before a town of long ago, or a few cairns on a hill. `onGround` as all parts: each grave stands on the ground under it. A walled one, in rows, is `createTownCemetery`.
+
+```js
+import { createUnitShapes } from 'roamwright/geometry/builder/primitives.js';
+import { createHouseKit } from 'roamwright/geometry/towns/house-kit.js';
+import { openGraves } from 'roamwright/geometry/towns/open-graves.js';
+
+const houses = createHouseKit({ shapes: createUnitShapes() }),
+  into = houses.site(houses.kitNew(), { seed: 3 });
+openGraves(into, { points: [[-20, -12], [18, -16], [24, 14], [-14, 10]], count: 60, turn: 0.6 }); // slabs at head and foot
+openGraves(into, { aside: 60, count: 24, stones: { cross: 2, round: 3 }, foot: 0, mound: 0.3 }); // a churchyard
+openGraves(into, { aside: -60, count: 9, stones: { none: 1 }, cairn: 1, apart: 3 }); // heaps of stones over the dead
+```
+
+**Shown by:** [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
+
 ## One person as you want them, among many
 
 `planPeople` of `motion/towns/people-rows.js`. People told one by one: a row of data says where somebody stands, where they walk and how they look, and becomes what a crowd system takes. Each is a crowd of one, in a uniform of their own, so that their colors are theirs and nobody else's, and a lower quality leaves them out last.
@@ -1798,6 +1867,23 @@ for (const { list, clothes, x, z, reach, kind, uniform } of people)
 ```
 
 **Gives back:** `people`: a crowd for each, `reach` how far from (x, z) they go; `kinds`: the list for the crowd system, the one given with these people's own words over it.
+
+## People about a place in clothes of another time, told piece by piece
+
+`dressedPeople` of `rendering/world/dressed-people.js`. The people of a small world in clothes a world tells itself, piece by piece: rows of looks (`TodayLook`, geometry/people/looks-today.js) with what they wear, what is on their heads and in their hands, of any time and any people. Their clothes are drawn by how they are sewn, and the few nearest the eye get a face of their own. It is given to a world as the maker of its crowds; the worker of that world does `todayJobs()` beside `worldJobs()`.
+
+```js
+import { CROWD_DYE } from 'roamwright/geometry/people/crowd-weld.js';
+import { dressedPeople } from 'roamwright/rendering/world/dressed-people.js';
+
+const looks = [
+  { name: 'porter', does: ['walk', 'wait'], wears: [{ cut: 'hose', colour: 0x5a5148 }, { cut: 'tunic', colour: CROWD_DYE }], has: [['skullcap', 0x7d1f1b]] },
+  { name: 'merchant', does: ['walk', 'talk'], wears: [{ cut: 'robe', colour: CROWD_DYE }], has: [['turban', 0xe4ddcc]] },
+];
+const people = { list: [{ x: 4, z: 7, look: 'merchant' }], createCrowds: dressedPeople({ looks }) }; // `people` of createWorld
+```
+
+**Gives back:** What `standWorldPeople` takes as `createCrowds`; its `looks` are those its rows may name. **Shown by:** [istanbul-1580/world.js](../../examples/istanbul-1580/world.js).
 
 ## People about a place, without planning each
 
@@ -1831,9 +1917,9 @@ console.log(near.length); // who stands within 40 metres of a point
 
 **Gives back:** Where their feet are, metres.
 
-## People on foot in lanes without cars, over a square, before a sight
+## People on foot in lanes without cars, over a square, before a sight, over the crossings of a real map
 
-`createOpenWalkers` of `motion/towns/open-walkers.js`. People on foot where no cars drive: in lanes from house to house, up stairs, over squares. They go along the lines of a map from one meeting of ways to the next, each on a line of their own, alone or with a friend; they stop before shops, sit on benches and at tables, stand in knots and talk, and where there is something to see they come to a stand, look up at it and hold up a telephone. The same figures as `createStreetWalkers` moves, for the same crowd (`createStreetLife`'s `walkers`).
+`createOpenWalkers` of `motion/towns/open-walkers.js`. People on foot by the lines of a map, where no cars drive and where some do: in lanes from house to house, up stairs, over squares. They go along the lines of a map from one meeting of ways to the next, each on a line of their own, alone or with a friend; they stop before shops, sit on benches and at tables, stand in knots and talk, and where there is something to see they come to a stand, look up at it and take a picture. Where a way crosses a road they wait at the kerb for their light and for who drives, as `streets` tells (`footWays`, geometry/towns/foot-ways.js, gives such ways). The same figures as `createStreetWalkers` moves, for the same crowd (`createStreetLife`'s `walkers`).
 
 ```js
 import { createOpenWalkers } from 'roamwright/motion/towns/open-walkers.js';
@@ -1849,7 +1935,24 @@ const walkers = createOpenWalkers({
 walkers.update(0.1, 0); // once a frame
 ```
 
-**Gives back:** As `createStreetWalkers` gives them; `middle` is that of all ways. **Shown by:** [istanbul-today/life.js](../../examples/istanbul-today/life.js).
+**Gives back:** As `createStreetWalkers` gives them; `middle` is that of all ways; `on` tells how many are on a crossing or about to step onto it. **Shown by:** [istanbul-today/life.js](../../examples/istanbul-today/life.js), [times-square/life.js](../../examples/times-square/life.js).
+
+## People to walk along the pavements of a real map and to cross where it says so
+
+`footWays` of `geometry/towns/foot-ways.js`. Where one goes on foot in a real town, worked out from the kerbs on its map: a way round every block, along its pavement, and the crossings that join them over the roadways. `createOpenWalkers` (motion/towns/open-walkers.js) sets people on them; a world adds lines of its own over its squares. Worker-safe.
+
+```js
+import { planStreets } from 'roamwright/geometry/towns/street-plan.js';
+import { footWays, mapCrossings } from 'roamwright/geometry/towns/foot-ways.js';
+
+const crossings = [[[6, -4], [6, 4]]]; // from kerb to kerb
+const plan = planStreets({ lines: [{ kind: 'street', points: [[-60, 0], [60, 0]] }, { kind: 'street', points: [[0, -60], [0, 60]] }] });
+const ids = mapCrossings(plan, crossings); // the traffic stops where the map says that people cross
+const ways = footWays({ blocks: [[[5, 5], [5, 40], [40, 40], [40, 5]], [[5, -40], [5, -5], [40, -5], [40, -40]]], crossings, ids });
+ways.filter(({ crosses }) => crosses !== undefined).length; // 1
+```
+
+**Gives back:** For `createOpenWalkers`. **Shown by:** [times-square/streets.js](../../examples/times-square/streets.js).
 
 ## People walking up and down a street, thick along its market, and buyers standing at the stalls
 
@@ -1974,7 +2077,7 @@ moor(SHIP_PRESETS.cog, 4, 0, -2, 0, 14, mulberry32(5)); // fourteen metres long,
 moored; // for `createMooredFleet`, which raises them all
 ```
 
-**Gives back:** moor(ship, x, y, z, ry, len, R, out) moors a vessel at (x, y, z), `ship` the name of her kind or her row (`Ship`, geometry/ships/ship-kinds.js; those of one name, or of one row, are drawn together, and `moored` has them under the name wherever the row is a kind's), her bow to `ry` as a prop's front (+z turned by ry), `len` metres long; a fishing boat is given `out`, the way from her berth to open water ([x, z], a metre long), to put out by day. It gives back her berth, which carries scaled hull dimensions (`len`, `beam`, `draught`, `weight`, `freeboard`, `underway`) so the fleet's motion rule scales naturally by hull size without reading mesh shape. noteMoorings() notes the vessels moored from then on, in place of mooring them, until the function it gives back is called: that returns the list, which can be sent to a page for its moorAll(list).
+**Gives back:** moor(ship, x, y, z, ry, len, R, out) moors a vessel at (x, y, z), `ship` the name of her kind or her row (`Ship`, geometry/ships/ship-kinds.js; those of one name, or of one row, are drawn together, and `moored` has them under the name wherever the row is a kind's), her bow to `ry` as a prop's front (+z turned by ry), `len` metres long; a fishing boat is given `out`, the way from her berth to open water ([x, z], a metre long), to put out by day. It gives back her berth, which carries scaled hull dimensions (`len`, `beam`, `draught`, `weight`, `freeboard`, `underway`) so the fleet's motion rule scales naturally by hull size without reading mesh shape. noteMoorings() notes the vessels moored from then on, in place of mooring them, until the function it gives back is called: that returns the list, which can be sent to a page for its moorAll(list). **Shown by:** [istanbul-1580/harbour.js](../../examples/istanbul-1580/harbour.js).
 
 ## Still pools lying about on ice, rock or mud
 
@@ -2211,7 +2314,7 @@ beams.put(4, -10, 0, 1.8, 4.4, { head: 1, tail: 0.4 }); // a car: where it is, t
 beams.draw(true);
 ```
 
-**Gives back:** Once a frame `begin`, then `put` for every vehicle: its middle and the way it heads (`yaw`, 0 towards +z), its breadth and length in metres, and how bright its lamps are, `turn` 1 for the left indicator and -1 for the right; then `draw`, before the scene; not `on` by day, when nothing is drawn or read. **Ends:** `dispose()`. **Shown by:** [modern-town.js](../../examples/modern-town.js).
+**Gives back:** Once a frame `begin`, then `put` for every vehicle: its middle and the way it heads (`yaw`, 0 towards +z), its breadth and length in metres, and how bright its lamps are, `turn` 1 for the left indicator and -1 for the right; then `draw`, before the scene; not `on` by day, when nothing is drawn or read. **Ends:** `dispose()`. **Shown by:** [modern-town.js](../../examples/modern-town.js), [times-square/life.js](../../examples/times-square/life.js).
 
 ## The houses of a place from its map, stood where the viewer goes
 
@@ -2237,14 +2340,19 @@ town.update(); // each frame
 
 ```js
 import { planQuarter } from 'roamwright/geometry/towns/city-quarter.js';
+import { planStreets } from 'roamwright/geometry/towns/street-plan.js';
 import { placeOn, streetLanes } from 'roamwright/motion/towns/street-lanes.js';
 
 const { plan } = planQuarter({ seed: 7 }),
   net = streetLanes(plan, { drive: 'left' });
 placeOn(net.lanes[0], 12, {}); // twelve metres along the first lane: `{ x, z, dx, dz }`
+
+// one-way streets of a real town: what drives out at an end of the map comes in again at another
+const avenue = { kind: 'avenue', oneWay: true, lanes: 4, parking: 0, aside: 1.2, points: [[0, -90], [0, 90]] };
+streetLanes(planStreets({ lines: [avenue, { kind: 'lane', points: [[-60, 0], [60, 0]] }] }), { through: true });
 ```
 
-**Gives back:** `crossings`: where people cross, by the numbers the lanes give; twice the street's number, one more at its far end. **Shown by:** [modern-town-traffic.js](../../examples/modern-town-traffic.js).
+**Gives back:** `crossings`: where people cross, by the numbers the lanes give; twice the street's number, one more at its far end. **Shown by:** [modern-town-traffic.js](../../examples/modern-town-traffic.js), [times-square/life.js](../../examples/times-square/life.js).
 
 ## The lit and paved streets of several towns drawn by one ground
 
@@ -2413,7 +2521,7 @@ scene.add(lamps.mesh);
 lamps.update(seconds); // each frame
 ```
 
-**Gives back:** `update`, once a frame, changes the lenses that have to. **Ends:** `dispose()`. **Shown by:** [modern-town-traffic.js](../../examples/modern-town-traffic.js).
+**Gives back:** `update`, once a frame, changes the lenses that have to. **Ends:** `dispose()`. **Shown by:** [modern-town-traffic.js](../../examples/modern-town-traffic.js), [times-square/life.js](../../examples/times-square/life.js).
 
 ## The trees along the pavements of a town of today
 

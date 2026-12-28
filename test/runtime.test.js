@@ -396,27 +396,31 @@ test('a pool that keeps its workers however long they worked neither renews them
   assert.equal(started, 1);
 });
 
-test('a worker whose script never came hands its jobs to the others, and a second one ends the pool', async () => {
-  const started = [],
-    warned = [],
-    pool = createPool({
-      createWorker() {
-        const worker = { postMessage: message => worker.asked.push(message), terminate() {}, asked: [] };
-        started.push(worker);
-        return worker;
-      },
-      maxWorkers: 3,
-      warn: message => warned.push(message),
-    }),
-    answers = ['a', 'b', 'c'].map(name => pool.run('tile', name));
-  assert.equal(started.length, 3);
-  started[1].onerror({});
-  assert.deepEqual([pool.pooled(), pool.poolSize(), started.length], [true, 3, 4]);
-  assert.equal(started[3].asked[0].input, 'b');
-  started[3].onmessage({ data: { result: 'B' } });
-  assert.equal(await answers[1], 'B');
-  const lost = Promise.all([assert.rejects(answers[0]), assert.rejects(answers[2])]);
-  started[2].onerror({});
-  await lost;
-  assert.deepEqual([pool.pooled(), warned.length], [false, 1]);
+test('a worker that never came up is started again with its jobs, and a script that never does is given up', async () => {
+  const messages = [],
+    started = [],
+    poolOf = isBroken =>
+      createPool({
+        maxWorkers: 2,
+        idleMs: 1,
+        warn: message => messages.push(message),
+        createWorker() {
+          const worker = {
+            terminate: () => (worker.isOver = true),
+            postMessage({ job, input }) {
+              setTimeout(() => !worker.isOver && !worker.fails && worker.onmessage({ data: { result: `${job} ${input}` } }));
+            },
+          };
+          worker.fails = isBroken(started.push(worker));
+          if (worker.fails) setTimeout(() => worker.onerror?.({}));
+          return worker;
+        },
+      });
+  const pool = poolOf(count => count === 1);
+  assert.deepEqual(await Promise.all([pool.run('a', 1), pool.run('b', 2), pool.run('c', 3)]), ['a 1', 'b 2', 'c 3']);
+  assert.deepEqual([started.length, messages.length, pool.pooled()], [3, 0, true]);
+  const broken = poolOf(() => true);
+  await assert.rejects(broken.run('a', 1), /could not start/);
+  assert.equal(broken.pooled(), false);
+  assert.equal(messages.length, 1);
 });

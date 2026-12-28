@@ -105,7 +105,19 @@ function alongSide(leg, index, side, { heightAt, random, items, trees }) {
   scatter('cabinet', 60, walk - front, 0.4);
 }
 
-function atCorners(plan, heightAt, random, items) {
+/**
+ * The posts of the traffic lights alone, for a plan whose streets a world furnishes itself: two at every crossing of a junction that has lights.
+ *
+ * @param {ReturnType<typeof import('./street-plan.js').planStreets>} plan The plan.
+ * @param {object} o
+ * @param {(x: number, z: number) => number} o.heightAt The ground's height, metres.
+ * @param {number} [o.seed=0] The same seed gives the same posts.
+ * @param {(x: number, z: number) => boolean} [o.isStand] Whether a place is a pavement, where a map's kerbs are not quite the plan's: a post in the road moves back from it.
+ * @returns {Fitting[]} Items for `createSignalLamps`, and rows for `placeThings`.
+ */
+export function signalPosts(plan, { heightAt, seed = 0, isStand = () => true }) {
+  const items = [],
+    random = mulberry32(seed + 17);
   plan.nodes.forEach(node => {
     if (node.legs.length < 3 || !node.legs.some(({ leg }) => plan.legs[leg].signals)) return;
     node.legs.forEach(({ leg, reversed }) => {
@@ -114,7 +126,10 @@ function atCorners(plan, heightAt, random, items) {
       if (!span) return;
       const s = reversed ? span[0] - 0.9 : span[1] + 0.9;
       for (const side of [1, -1]) {
-        const signal = sideOf(street, leg, side, heightAt, random).put('signal', s, 0.45);
+        const { put } = sideOf(street, leg, side, heightAt, random);
+        let signal = put('signal', s, 0.45);
+        for (let back = 0.8; back < 4 && !isStand(signal.x, signal.z); back += 0.35)
+          signal = put('signal', s + (reversed ? -0.3 : 0.3) * back, back);
         signal.end = reversed ? 1 : 0;
         // over a broad street a second head hangs on an arm, on the side its traffic comes on
         if (street.lanes > 2 && side === (reversed ? -1 : 1)) signal.arm = street.parking + street.laneWidth * 1.1;
@@ -122,6 +137,7 @@ function atCorners(plan, heightAt, random, items) {
       }
     });
   });
+  return items;
 }
 
 /**
@@ -143,7 +159,7 @@ export function planFittings(plan, { heightAt, seed = 0 }) {
       alongSide(leg, index, side, { heightAt, random, items, trees });
     }
   });
-  atCorners(plan, heightAt, mulberry32(seed + 17), items);
+  items.push(...signalPosts(plan, { heightAt, seed }));
   return { items, trees };
 }
 

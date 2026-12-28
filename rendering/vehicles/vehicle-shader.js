@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import { BICYCLE_AT } from '../../geometry/vehicles/rider-on-bicycle.js';
 import { VEHICLE_FACE } from '../../geometry/vehicles/vehicle-mesh.js';
 import { LETTER_CELLS, letterTexels } from '../../math/textures/letter-texels.js';
+import { screenLightRead, screenLightUniforms } from '../light/screen-light-read.js';
 import { readStreetHeight, streetHeightFragment, streetHeightVertex } from '../towns/street-heights.js';
 
 const { dark } = VEHICLE_FACE;
@@ -54,7 +55,7 @@ export const vehicleStands = /* glsl */ `
 
 /** Uniforms, varyings and functions of the fragment shaders. */
 export const vehicleFragment = /* glsl */ `
-uniform sampler2D uSkyMap, uLetters, uLampMap, uBeamMap; uniform vec4 uLampRect; uniform vec3 uFacing, uLampColour, uBeamRect; uniform mat3 uGlowColours; uniform float uSkyLevel, uNight, uWet;
+${screenLightRead}uniform sampler2D uSkyMap, uLetters, uLampMap, uBeamMap; uniform vec4 uLampRect; uniform vec3 uFacing, uLampColour, uBeamRect; uniform mat3 uGlowColours; uniform float uSkyLevel, uNight, uWet;
 ${streetHeightFragment}
 flat varying int vFace; varying vec3 vMark, vPlace, vStands; flat varying vec4 vPaint, vState, vMore; flat varying vec2 vAhead;
 float hash21(vec2 p) { vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973)); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
@@ -85,7 +86,8 @@ vec3 streetMirror(vec3 r, float rough) {
     vec2 off = vec2((fract(along / 24.0) - 0.5) * 24.0, height - 7.5) / (0.45 + rough * 14.0);
     seen += uLampColour * uNight * 2.2 * exp(-dot(off, off)) / (1.0 + rough * 40.0);
   }
-  return seen;
+  // the screens on the fronts run over it as bands of their colours
+  return seen + screenLightAt(vStands + r * (1.5 + 3.0 * rough), r) * (1.0 - 0.5 * rough);
 }
 // what lights a thing in a street by night, as it does the walls beside it (city-material.js): the lamps, shop windows and signs, the
 // lamps of what drives by, and a little of the sky
@@ -167,21 +169,22 @@ function letterTexture() {
  */
 export function vehicleUniforms(uniforms) {
   const {
-    uSkyMap,
-    uFacing,
-    uSkyLevel,
-    uNight,
-    uWet,
-    uStreet,
-    uStreetMap,
-    uStreetRect,
-    uLampMap,
-    uLampRect,
-    uLampColour,
-    uGlowColours,
-    uBeamMap,
-    uBeamRect,
-  } = uniforms;
+      uSkyMap,
+      uFacing,
+      uSkyLevel,
+      uNight,
+      uWet,
+      uStreet,
+      uStreetMap,
+      uStreetRect,
+      uLampMap,
+      uLampRect,
+      uLampColour,
+      uGlowColours,
+      uBeamMap,
+      uBeamRect,
+    } = uniforms,
+    { uScreenLight, uScreenLightRect, uScreenLightGrid } = uniforms.uScreenLight ? uniforms : screenLightUniforms();
   return {
     uSkyMap,
     uFacing,
@@ -197,6 +200,9 @@ export function vehicleUniforms(uniforms) {
     uGlowColours,
     uBeamMap,
     uBeamRect,
+    uScreenLight,
+    uScreenLightRect,
+    uScreenLightGrid,
     uLetters: { value: letterTexture() },
   };
 }

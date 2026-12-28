@@ -3,7 +3,7 @@
 export { createWorld } from './world.js';
 export { BARE_PAGE, PAGE_PARTS, WORLD_PARTS, WORLD_WORDS } from './world-parts.js';
 export { PAGE_WORDS, createWorldPage } from './world-page.js';
-export { FILM_WORDS, createWorldFilms } from './world-films.js';
+export { FILM_WORDS, createWorldFilms, raiseWorldStage } from './world-films.js';
 export { standHomes } from './world-homes.js';
 export { ROAD_FIELDS, createWorldLand } from './world-land.js';
 export { WORLD_CLOTHES, standWorldPeople } from './world-people.js';

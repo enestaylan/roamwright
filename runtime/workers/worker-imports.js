@@ -1,6 +1,6 @@
 /**
- * Lets the worker of a page without a bundler load modules that name others as the page's import map does (`three`): the map does not
- * reach into a worker.
+ * Lets the workers of a page without a bundler load modules that name others as the page's import map does (`three`), since the map does not
+ * reach into a worker, and lets them all start at once, whatever they are made of.
  *
  * @level matter
  * @module
@@ -14,11 +14,13 @@ const NAMED = /(\bfrom\s*|^\s*import\s*)(['"])([^'"\n]+)\2/gm,
 const isTold = (text, at) => COMMENT.test(text.slice(text.lastIndexOf('\n', at - 1) + 1, text.indexOf('\n', at) + 1 || undefined));
 
 /**
- * Prepares a worker's script: every module below it that names one of `imports`, itself or through what it imports, is given anew with
- * the names written out as addresses; all others are loaded from where they are.
+ * Prepares a worker's script: every module below it is given anew from its text, with the names of `imports` written out as addresses. The page asks for
+ * each module once, and however many workers it starts, they ask the network for none of them again: a browser refuses a page some thousands of
+ * requests at a time, which a dozen workers of a few hundred modules pass, and then a worker does not start.
  *
  * @param {string|URL} entry The worker's module.
- * @param {Record<string, string|URL>} imports What the names stand for; one that ends with `/` stands for a folder, as in an import map.
+ * @param {Record<string, string|URL>} imports What the names stand for; what they lead to is loaded from where it is. One that ends with `/` stands for a
+ *   folder, as in an import map: its modules are given anew too.
  * @returns {Promise<string>} What `new Worker(address, { type: 'module' })` takes. It holds for as long as the page does.
  */
 export async function workerImports(entry, imports) {
@@ -31,7 +33,7 @@ export async function workerImports(entry, imports) {
       return folder ? new URL(name.slice(folder.length), imports[folder]) : null;
     };
 
-  // The address a module is loaded from: its own, or that of its text with the names written out.
+  // The address of a module's text, with the names written out.
   function addressOf(url) {
     if (!asked.has(url)) asked.set(url, prepare(url));
     return asked.get(url);
@@ -47,22 +49,18 @@ export async function workerImports(entry, imports) {
           .map(found => found[3]),
       ),
       now = new Map();
-    let changed = false;
     await Promise.all(
       Array.from(names, async name => {
         const byPath = BY_PATH.test(name);
-        if (!byPath && !leadsTo(name)) return; // (a word in a comment, or a name the worker will miss by itself)
-        const own = byPath ? new URL(name, url).href : String(new URL(leadsTo(name), url)),
-          address = byPath || !Object.hasOwn(imports, name) ? await addressOf(own) : own;
-        if (address !== own || !byPath) changed = true;
-        now.set(name, address);
+        const address = byPath ? new URL(name, url).href : leadsTo(name) && String(new URL(leadsTo(name), url));
+        if (!address) return; // (a name the worker will miss by itself)
+        now.set(name, Object.hasOwn(imports, name) ? address : await addressOf(address));
       }),
     );
-    if (!changed) return url;
     const written = text.replace(NAMED, (all, before, quote, name, at) =>
       now.has(name) && !isTold(text, at) ? before + quote + now.get(name) + quote : all,
     );
-    return URL.createObjectURL(new Blob([written], { type: 'text/javascript' }));
+    return URL.createObjectURL(new Blob([written, `\n//# sourceURL=${url}\n`], { type: 'text/javascript' }));
   }
 
   return addressOf(String(entry));
