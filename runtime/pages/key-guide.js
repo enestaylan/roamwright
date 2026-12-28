@@ -17,7 +17,6 @@
  */
 import { hasOnlyFingers } from '../device/device.js';
 import { checkRows } from '../kinds/check-rows.js';
-import { INFO_CARD_PARTS } from './info-card.js';
 import { addPageStyle, pageElement, themed } from './page-theme.js';
 import { createPanelFrame } from './panel-frame.js';
 
@@ -80,8 +79,8 @@ export const KEY_GUIDE_CSS = `
   .kg-keys:not(.kg-touches) {
     display: none;
   }
-  /* a phone has no room for both: a card on what was tapped takes the foot of the page while it is up */
-  body:has(${INFO_CARD_PARTS.shown}) .kg-touches {
+  /* a phone has no room for both: a card (createInfoCard) on what was tapped takes the foot of the page while it is up */
+  body:has(.ic-card:not([hidden])) .kg-touches {
     visibility: hidden;
   }
 }
