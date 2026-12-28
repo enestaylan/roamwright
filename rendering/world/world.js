@@ -298,7 +298,7 @@ export async function createWorld(options = {}) {
     }
     const posts = (world.lamps?.lamps ?? []).map(({ x, z }) => ({ x, z, w: 0, d: 0 })),
       engines = (world.machines?.machines ?? []).map(({ x, z, wide }) => ({ x, z, w: wide, d: wide })),
-      isOpen = openGround(land, [...world.homes, ...posts, ...engines], roads, start);
+      isOpen = openGround(land, [...world.homes, ...posts, ...engines], roads, start, rowsOf(given.views, 'views'));
     const settled = land.settle?.([...homeOutlines(world.homes), ...(world.machines?.outlines ?? [])]);
     if (makes.trees) {
       await begin('trees');

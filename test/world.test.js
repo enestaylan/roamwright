@@ -186,6 +186,7 @@ test('trees keep off what the visitor sees first, and the author’s rule adds t
       people: false,
       trees: { count: 300, clearAt: x => x < 150 },
       start: { x: -80, z: 60, look: [0, 60] },
+      views: [{ name: 'field', eye: [20, 1.7, -30], look: [90, 3, -30] }],
     }),
     { places } = world.trees;
   assert.ok(places.length > 50);
@@ -194,6 +195,7 @@ test('trees keep off what the visitor sees first, and the author’s rule adds t
     'off the road and the start, and where the author said',
   );
   assert.ok(!places.some(({ x, z }) => x > -80 && x < -40 && Math.abs(z - 60) < 4), 'none in the first view');
+  assert.ok(!places.some(({ x, z }) => x > 20 && x < 60 && Math.abs(z + 30) < 4), 'nor before a named view on foot');
   world.dispose();
 });
 

@@ -10,6 +10,7 @@ const SHORE = 1.5, // metres over the sea from which trees grow
   VERGE = 7, // metres from the middle of a road
   CROWN = 3.5, // and from a house
   GLADE = 16, // and from where the visitor begins
+  ON_FOOT = 3.4, // metres over the ground under which one looks through the trees, not over them
   VIEW = { far: 45, side: 5 }; // what no tree stands in of what they first look at, and to either side of it
 
 /**
@@ -19,18 +20,29 @@ const SHORE = 1.5, // metres over the sea from which trees grow
  * @param {Array<{ x: number, z: number, w: number, d: number }>} homes
  * @param {object[]} roads
  * @param {{ x: number, z: number, look: number[] }} start Where the visitor begins, and what they look at.
+ * @param {{ eye: number[], look: number[] }[]} [views=[]] The world's named views: none stands before those at the height of a walker's eyes.
  * @returns {(x: number, z: number) => boolean}
  */
-export function openGround({ groundAt, seaLevel }, homes, roads, start) {
+export function openGround({ groundAt, seaLevel }, homes, roads, start, views = []) {
   const dry = seaLevel === null || seaLevel === undefined ? -Infinity : seaLevel + SHORE,
-    [lookX, lookZ] = [start.look[0] - start.x, start.look[1] - start.z],
-    away = Math.hypot(lookX, lookZ) || 1;
-  function isInView(x, z) {
-    const [dx, dz] = [x - start.x, z - start.z],
-      ahead = (dx * lookX + dz * lookZ) / away,
-      aside = Math.abs(dx * lookZ - dz * lookX) / away;
-    return Math.hypot(dx, dz) < GLADE || (ahead > 0 && ahead < VIEW.far && aside < VIEW.side);
-  }
+    seen = [
+      { ...start, glade: GLADE },
+      ...views
+        .filter(({ eye }) => eye[1] < ON_FOOT)
+        .map(({ eye, look }) => ({ x: eye[0], z: eye[2], look: [look[0], look[2]], glade: VIEW.side })),
+    ].map(({ x, z, look, glade }) => {
+      const [lookX, lookZ] = [look[0] - x, look[1] - z],
+        away = Math.hypot(lookX, lookZ) || 1;
+      return { x, z, glade, aheadX: lookX / away, aheadZ: lookZ / away };
+    });
+  const isInView = (x, z) =>
+    seen.some(from => {
+      const [dx, dz] = [x - from.x, z - from.z],
+        ahead = dx * from.aheadX + dz * from.aheadZ;
+      return (
+        Math.hypot(dx, dz) < from.glade || (ahead > 0 && ahead < VIEW.far && Math.abs(dx * from.aheadZ - dz * from.aheadX) < VIEW.side)
+      );
+    });
   return (x, z) =>
     groundAt(x, z) > dry &&
     !isInView(x, z) &&
