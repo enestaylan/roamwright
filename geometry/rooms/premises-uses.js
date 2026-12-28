@@ -17,6 +17,11 @@
 
 const STEEL = { of: 'iron', color: 0xb9bec2, wear: 0 };
 
+// Trays as people set them down, and as they leave them, on both sides of a table.
+const MEALS = [-0.62, 0.02, 0.64].flatMap(u =>
+  [-1, 1].map(side => [side * u > 0.3 ? 'usedTray' : 'mealTray', u, side * 0.42, { yaw: side > 0 ? 0 : Math.PI }]),
+);
+
 /**
  * What stands in each such room and where, what matters most first; `ROOM_USES` has them all, and a world changes a copy.
  *
@@ -24,7 +29,7 @@ const STEEL = { of: 'iron', color: 0xb9bec2, wear: 0 };
  */
 export const PREMISES_USES = {
   refectory: [
-    { thing: 'table', along: [0.5, 0.42], rows: [12, 12], beside: 0.7, aisle: 0.75, seats: 'chair', sides: 2 },
+    { thing: 'table', along: [0.5, 0.42], rows: [12, 12], beside: 0.7, aisle: 0.75, seats: 'chair', sides: 2, bears: MEALS, laid: 0.22 },
     { thing: 'trayTrolley', against: 'right', along: 0.95, off: 0.08 },
     { thing: 'trayTrolley', against: 'right', along: 0.88, off: 0.08, least: 80 },
     { thing: 'paddedBench', against: 'left', along: 0.5, least: 120 },
@@ -34,6 +39,12 @@ export const PREMISES_USES = {
     { thing: 'warmCounter', against: 'back', along: 0.45, off: 1.15 },
     { thing: 'coldCounter', next: 0, least: 45 },
     { thing: 'plainCounter', next: 0, bears: [['till', 0, -0.1]] },
+    // a very long one feeds two lines
+    { thing: 'warmCounter', next: 0.9, least: 150 },
+    { thing: 'coldCounter', next: 0, least: 150 },
+    { thing: 'plainCounter', next: 0, least: 150, bears: [['till', 0, -0.1]] },
+    { thing: 'menuBoard', against: 'back', along: 0.45, off: 0, up: 2.05, flat: true, told: { panels: 4 } },
+    { thing: 'menuBoard', against: 'back', along: 0.85, off: 0, up: 2.05, flat: true, least: 150, told: { panels: 4 } },
     {
       thing: 'plainCounter',
       against: 'left',
@@ -59,6 +70,32 @@ export const PREMISES_USES = {
     { thing: 'trayTrolley', against: 'right', along: 0.95, off: 0.08, least: 45 },
   ],
   kitchen: [
+    // a very large one cooks in the middle too, a hood over each range, and prepares in rows
+    {
+      thing: 'busyStove',
+      along: [0.27, 0.5],
+      rows: [1, 9],
+      aisle: 2.6,
+      least: 160,
+      told: { wide: 2.4 },
+      bears: [['extractHood', 0, 0, { wide: 2.8, under: 1.15 }]],
+    },
+    {
+      thing: 'steelTable',
+      along: [0.72, 0.5],
+      rows: [2, 9],
+      beside: 0.05,
+      aisle: 2.6,
+      least: 160,
+      bears: [
+        ['basin', -0.55, 0, STEEL],
+        ['onion', 0.1, 0.3],
+        ['onion', 0.2, -0.1],
+        ['bowl', 0.6, 0.1],
+        ['pan', -0.1, -0.2],
+      ],
+      laid: 0.7,
+    },
     { thing: 'busyStove', against: 'back', along: 0.5, told: { wide: 2.4 } },
     { thing: 'extractHood', against: 'back', along: 0.5, off: 0, flat: true, told: { wide: 2.8 } },
     { thing: 'steelTable', next: 0.05 },

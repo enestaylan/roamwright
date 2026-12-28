@@ -259,6 +259,18 @@ await paint(); // in a worker, if it is given some
 
 **Gives back:** `paint` lays the map, with more `areas` over the others where a world has since built or trodden; `cover()` is what now lies there (`createNaturalCover`). **Ends:** `dispose()`.
 
+## A mirror over a washbasin, on a wardrobe, behind a bar
+
+`createRoomMirror` of `rendering/materials/room-mirror.js`. A looking-glass on the wall of a room. Nothing is drawn twice for it: it shows a blurred room of its own across from it, with windows, a door, what stands along its wall and lamps on its ceiling, in the light that falls on the glass, so that what is seen moves as one walks by, and goes dark with the room.
+
+```js
+import { createRoomMirror } from 'roamwright/rendering/materials/room-mirror.js';
+import { createWalkInKit } from 'roamwright/rendering/premises/walk-in-kit.js';
+
+const mirror = createRoomMirror({ wall: 0xd8d2c4, low: 0x5a4632, deep: 3 });
+const kit = createWalkInKit({ mirrored: skyTexture, stuffs: { mirror } }); // a world's own; the kit has one already
+```
+
 ## A model put together from coloured parts, as one mesh
 
 `GeometryBuilder` of `geometry/builder/builder.js`. Build static or skinned triangle geometry from coloured parts. Workers can produce attribute arrays for a renderer on the main thread.

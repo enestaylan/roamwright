@@ -7,6 +7,7 @@
  */
 import { FITTED } from './craft.js';
 import { backrest, cushion, legs } from './furniture-parts.js';
+import { boardCeiling } from './ceiling-parts.js';
 import { hangingHoop } from './hoop-parts.js';
 import { armMicrophone, equipmentFrame, instrumentCase, rackUnit, sliderDesk } from './instrument-parts.js';
 import { longBench, receptionFront, shapedTable, till } from './meeting-parts.js';
@@ -38,6 +39,13 @@ export const WORKROOM = {
     takesRoom: ({ wide = 0.4, deep = 0.42, high = 0.44 }) => ({ wide: wide + 0.26, deep: deep + 0.04, high }),
     title: 'Till with a screen',
     recipe: { till: { part: till } },
+  },
+  boardedCeiling: {
+    title: 'Ceiling of boards with a roof light',
+    hangs: true,
+    bars: false,
+    usual: { wide: 4, deep: 3, openings: [[0, 0, 0.9, 1.6]] },
+    recipe: { boards: { part: boardCeiling } },
   },
   hoopLamp: {
     title: 'Hoop of light',
