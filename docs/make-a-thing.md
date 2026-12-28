@@ -24,6 +24,7 @@ A word goes to every part that takes it, unless the kind's recipe has fixed it f
 | What for                  | Names                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | To sit and to eat         | `table`, `roundTable`, `trestleTable`, `desk`, `counter`, `bench`, `curvedBench`, `stoneBench`, `settle`, `stool`, `chair`, `elbowChair`, `armchair`, `throne`, `stoneThrone`, `foldingStool`, `foldingChair`; on steel tube `shellChair` (`frame: { stance }` on `'legs'`, a `'sled'` or a `'cantilever'`; `shell: { parted: true, of: 'wood' }` of bent plywood), `tabletChair` (with a board to write on), `swivelChair`, `highStool`, `tubeTable`, `beamSeats` (`count` in a row, `beam: { tables: [3] }` with a small table in a place)                                                                                                          |
+| In a hall and at its door | `lectureRows`, `auditorium`, `deskRow`, `foldingSeats`, `whiteboard`, `slidingBoards`, `standingBoard`, `blackboard`, `noticeBoard`, `standingNotices`, `doorCanopy`, `foldedCanopy`, `glassCanopy`, `domeAwning`                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | To keep things in         | `shelves`, `openShelves`, `bookcase`, `cupboard`, `chestOfDrawers`, `chest`, `openChest`, `coffer`, `crate`, `pantry`, `bottleRack`, `scrollRack`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | To work at                | `officeDesk`, `drawerPedestal`, `filingCabinet`, `glassCabinet`, `steelShelves`, `computerPlace` (a desk with screen, keyboard, mouse and case), `monitor` and `wallScreen` (`screen: { shows }` a `'page'`, `'code'`, a `'chart'`, a `'picture'`, or `'dark'`), `keyboard`, `mouse`, `laptop`, `computerCase`, `deskPhone`, `projector` (`drop` hangs it), `rollScreen`                                                                                                                                                                                                                                                                              |
 | To sleep in               | `bed`, `bunk`, `cot`, `bedroll`, `stretcher`, `laidStretcher` (its `body.neck` is where a `head` goes), `travois` (two poles and a load, for a beast or a man to draw)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
@@ -41,7 +42,7 @@ A word goes to every part that takes it, unless the kind's recipe has fixed it f
 | Cloth and rope            | `curtain`, `doorCurtain`, `tapestry`, `wallBanner`, `wallPegs`, `banner`, `standingBanner`, `standard`, `flagpole`, `clothesline`, `bunting`, `canopy`, `coveredGoods`, `bundle`, `packedBedroll`, `shroud`, `netRack`, `netHeap`, `ropeCoil`, `noose`, `tassel`, `rope`, `leatherStrap` and `bentRod` through the places you tell, `chainHeap`                                                                                                                                                                                                                                                                                                       |
 | The dead                  | `skull`, `beastSkull`, `bone`, `ribs`, `skeleton`, `standingSkeleton` (a great beast on two legs, put up again), `carcass`, `strewnBones`, `boneHeap`, `grave`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | Ruins                     | `brokenWall`, `brokenCorner`, `houseShell`, `footings`, `column`, `brokenColumn`, `fallenColumn`, `holeThrough`, `burntHouse`, `burntHouse` (its charred posts still up)                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| -----------------------   | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------                    |
+| ---                       | ---                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 
 A builder of your own takes everything in one mesh. A table of them by stuff (`{ wood, metal, cloth, stone }`), as a room and a house kit have, takes each stuff in its own. What glows, a lantern's panes and a fire's coals, goes to `flame` in such a table, and leaves to `leaf`; both go with the cloth where there is none.
 
@@ -142,8 +143,8 @@ import { createMovingProp } from 'roamwright/rendering/props/moving-prop.js';
 const material = new MeshStandardMaterial({ vertexColors: true });
 const chest = createMovingProp(
   [
-    { build: [{ thing: 'chest', lid: null }] },
-    { build: into => lid(into, { wide: 0.95, deep: 0.52 }), at: [0, 0.46, -0.26], track: [[1, {}], [2.2, { tip: -1.4 }]] }, // opens from the first second on
+ { build: [{ thing: 'chest', lid: null }] },
+ { build: into => lid(into, { wide: 0.95, deep: 0.52 }), at: [0, 0.46, -0.26], track: [[1, {}], [2.2, { tip: -1.4 }]] }, // opens from the first second on
   ],
   { material },
 );
@@ -246,9 +247,9 @@ const slope = (x, z) => 0.04 * x + 0.01 * z;
 strewThings(
   kit,
   [
-    { kind: 'boulder', wide: 90, deep: 60, count: 30, least: 0.5, most: 5, told: { moss: 0x69704a, mossy: 0.4 }, bars: 1.5 },
-    { kind: 'scrub', word: 'long', wide: 90, deep: 60, count: 60, least: 0.4, most: 0.9 },
-    { kind: 'driftwood', word: 'high', line: [[-40, 32], [45, 36]], wide: 5, deep: 5, count: 9, least: 1.5, most: 5, by: { thick: 0.07 } },
+ { kind: 'boulder', wide: 90, deep: 60, count: 30, least: 0.5, most: 5, told: { moss: 0x69704a, mossy: 0.4 }, bars: 1.5 },
+ { kind: 'scrub', word: 'long', wide: 90, deep: 60, count: 60, least: 0.4, most: 0.9 },
+ { kind: 'driftwood', word: 'high', line: [[-40, 32], [45, 36]], wide: 5, deep: 5, count: 9, least: 1.5, most: 5, by: { thick: 0.07 } },
   ],
   { groundAt: slope, keeps: (x, z, size) => Math.abs(z) > 2 + size / 2, block: ({ x, z, r }) => {} },
 );
@@ -324,12 +325,12 @@ import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
 defineKind('thing', 'prayerPost', {
   title: 'Prayer post',
   recipe: {
-    post: { part: bole, high: 2.2, thick: 0.3, narrows: 0.9, flare: 0 },
-    hand: { part: roundPaint, on: 'post.foot', wide: 0.3, up: 1.1, dabs: [{ at: [0, 0], wide: 0.14 }], color: 0xb0402c },
-    band: { part: wrap, on: 'post.foot', wide: 0.3, up: 1.5, turns: 3, tails: 4, tail: 0, spreads: 6.28, cloth: [0x7a2c24, 0xa8884a, 0x3a4a6a] },
-    cords: { part: hangingRope, on: 'band.ends', long: 0.3, thick: 0.012 },
-    gifts: { part: hungThing, on: 'cords.end', thing: [THINGS.jug, THINGS.basket, THINGS.beastSkull], by: 'foot', size: 0.5 },
-    line: { part: plait, on: 'post.top', to: [5, -0.3, 0], sag: 0.6, broad: 0.07 },
+ post: { part: bole, high: 2.2, thick: 0.3, narrows: 0.9, flare: 0 },
+ hand: { part: roundPaint, on: 'post.foot', wide: 0.3, up: 1.1, dabs: [{ at: [0, 0], wide: 0.14 }], color: 0xb0402c },
+ band: { part: wrap, on: 'post.foot', wide: 0.3, up: 1.5, turns: 3, tails: 4, tail: 0, spreads: 6.28, cloth: [0x7a2c24, 0xa8884a, 0x3a4a6a] },
+ cords: { part: hangingRope, on: 'band.ends', long: 0.3, thick: 0.012 },
+ gifts: { part: hungThing, on: 'cords.end', thing: [THINGS.jug, THINGS.basket, THINGS.beastSkull], by: 'foot', size: 0.5 },
+ line: { part: plait, on: 'post.top', to: [5, -0.3, 0], sag: 0.6, broad: 0.07 },
   },
 });
 ```
@@ -370,8 +371,8 @@ import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
 defineKind('thing', 'brokenCauseway', {
   title: 'Causeway taken apart',
   recipe: {
-    bank: { part: earthBank, crown: 5, high: 1.6, runs: [5, 9], gaps: [3, 6] },
-    paving: { part: stones, on: 'bank.gaps', wide: 8, count: 3, least: 0.5, most: 0.9, made: 'slab' },
+ bank: { part: earthBank, crown: 5, high: 1.6, runs: [5, 9], gaps: [3, 6] },
+ paving: { part: stones, on: 'bank.gaps', wide: 8, count: 3, least: 0.5, most: 0.9, made: 'slab' },
   },
 });
 defineKind('thing', 'crater', {
@@ -468,8 +469,8 @@ const rays = createLightShafts({ shafts: shaftsAbout({ count: 7, out: 3, from: 1
 const place = new Matrix4();
 function frame(seconds) {
   for (let i = 0; i < 2; i++) {
-    rays.set(i, place.makeTranslation(i * 40, 0, 0));
-    hands.set(i, place.multiply(new Matrix4().makeScale(90, 90, 90)), 0.5 + 0.5 * Math.sin(seconds + i)); // the wrist stands at the place
+ rays.set(i, place.makeTranslation(i * 40, 0, 0));
+ hands.set(i, place.multiply(new Matrix4().makeScale(90, 90, 90)), 0.5 + 0.5 * Math.sin(seconds + i)); // the wrist stands at the place
   }
 }
 ```
@@ -591,6 +592,30 @@ const { flames } = furnishRoom(room, 'tavern', {
 
 The uses are `study`, `bedchamber`, `diningHall`, `tavern`, `store` and `barracks`, and of today `office`, `computerRoom`, `classroom`, `seminarRoom` and `waitingRoom` (`geometry/rooms/workplace-uses.js`), whose back wall has the board and whose front the door. What finds no room is left out, the least needed first. `style` is told to every thing that takes the word, and a kind's name in it changes that kind alone. `flames` are the places where candles burn, for your lamps.
 
+## A hall whose seats rise, and its door
+
+`tieredHall` lays a whole hall in a room: rows that climb away from a stage, their seats and desks, the boards behind whoever speaks. It is a lecture hall with nothing told, and a theatre, a cinema or a chapter house by its words.
+
+```js
+import { startRoom } from 'roamwright/geometry/rooms/room-frame.js';
+import { tieredHall } from 'roamwright/geometry/rooms/tiered-hall.js';
+import { furnish } from 'roamwright/geometry/rooms/furnish.js';
+
+const room = startRoom('hall', { x: 0, z: 0 });
+const { heightAt, seats, speaker } = tieredHall(room, { wide: 12, rows: 11, rise: 0.3, boards: { across: 3 } });
+const theatre = startRoom('theatre', { x: 40, z: 0 });
+tieredHall(theatre, { kind: 'auditorium', wide: 14, rows: 9, radius: 14, stage: { high: 0.9, deep: 6 }, boards: null, seats: { cloth: 0x2f4a6a } });
+const corridor = startRoom('corridor', { x: 0, z: 40 });
+furnish(corridor, 'noticeBoard', { y: 0.95, wide: 2.4, full: 0.9 }); // hung with the wall at its back
+furnish(corridor, 'doorCanopy', { z: 6, wide: 7, deep: 3, high: 3.1, posts: 3, shape: 'folded', soffit: 'plain', lamps: 4 });
+```
+
+- `seats` are where people sit, with the way they look; `speaker` is where one stands before them; `heightAt(x, z)` is the floor for whoever goes up an aisle. The rows bar the way, the aisles do not.
+- `radius` bends the rows round their front, 0 leaves them straight. `aisles` are `[share of half the breadth, metres broad]`: `[[-1, 2.2], [1, 2.2]]` is a way of 1.1 m up each side.
+- The rows by themselves are `raisedRows`; whatever takes `wide` and `radius` stands on its joint `rows`: `tipSeats`, `rowDesk`, pews of your own. `open: true` makes them boards on frames, for a stand out of doors.
+- A canopy is `flat`, `sloped`, `folded`, `arched` or an `awning`; `glazed` makes it of panes on ribs; `posts`, `held: 'rods'` or `'brackets'` say what carries it, and `soffit` is `plain`, of `slats` or of `coffers`. Its joint `face` is for the letters of a name.
+- What hangs on a board or a wall is a `drawnSheet`: it `shows` a `plan`, `words`, a `sketch`, `fields` of color, `land` or a `poster`, another by each seed.
+
 ## A style and a kind of your own
 
 A thing is a _recipe_: its parts by name, each with the joint it stands on. A kind of your own is one of the engine's recipes with a part changed (`null` for one left out), or a new one, and its name then works wherever a thing is named. A use of your own is a list of what stands where.
@@ -609,9 +634,9 @@ defineKind('thing', 'divan', {
   title: 'Divan',
   usual: { wide: 2, deep: 0.8, high: 0.24 },
   recipe: {
-    legs: { part: legs, shape: 'turned', rails: 'none' },
-    seat: { part: plankTop, on: 'legs.top' },
-    mattress: { part: cushion, on: 'seat.top', wide: null, deep: null, thick: 0.16 },
+ legs: { part: legs, shape: 'turned', rails: 'none' },
+ seat: { part: plankTop, on: 'legs.top' },
+ mattress: { part: cushion, on: 'seat.top', wide: null, deep: null, thick: 0.16 },
   },
 });
 
@@ -634,6 +659,12 @@ Its rows take `against` a wall or a place in the room, `along` it from 0 to 1, `
 | Module                               | Parts                                                                                                                                          |
 | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | `geometry/props/furniture-parts.js`  | `legs`, `trestles`, `backrest`, `armrests`, `cushion`                                                                                          |
+| `geometry/props/raised-rows.js`      | `raisedRows` (`rowsPlan` tells its heights without drawing it)                                                                                 |
+| `geometry/props/hall-seat-parts.js`  | `tipSeats`, `rowDesk`                                                                                                                          |
+| `geometry/props/writing-board.js`    | `writingBoard`                                                                                                                                 |
+| `geometry/props/notice-parts.js`     | `noticeBoard`                                                                                                                                  |
+| `geometry/props/drawn-sheet.js`      | `drawnSheet`                                                                                                                                   |
+| `geometry/props/canopy-parts.js`     | `entranceCanopy`                                                                                                                               |
 | `geometry/props/plank-top.js`        | `plankTop`                                                                                                                                     |
 | `geometry/props/box-parts.js`        | `boardBox`, `lid`, `lidHandle`, `ironBands`                                                                                                    |
 | `geometry/props/door-leaf.js`        | `plankLeaf`                                                                                                                                    |
@@ -728,7 +759,7 @@ Its rows take `against` a wall or a place in the room, `along` it from 0 to 1, `
 | `geometry/props/tassel-parts.js`     | `tassel`                                                                                                                                       |
 | `geometry/props/stretcher-parts.js`  | `carryingPoles`, `underBlanket`                                                                                                                |
 | `geometry/props/wall-hole.js`        | `holeThrough`                                                                                                                                  |
-| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------         |
+| ---                                  | ---                                                                                                                                            |
 | `geometry/props/litter-parts.js`     | `woodLitter`: splinters, torn twigs and dry needles on the ground of a wood                                                                    |
 | `geometry/props/plank-door.js`       | `plankDoor`, `roundLight`: a door shut in its frame, and a round window with a metal rim                                                       |
 | `geometry/people/shrouded-figure.js` | `shroudedFigure`: one of the risen dead or a mourner, stooped in a torn shroud, its arms held out, for a crowd of copies                       |
@@ -749,4 +780,4 @@ A kind may say two things more of itself: `flame`, how large its flame is, how b
 
 Each part's own table of parameters says what it takes, with its default, its least and its most: `plankTop.takes`.
 
-To make a part of your own, write it with the same tools: `timber` and `flatPiece` (`geometry/props/timber.js`) for sawn wood with worn edges, `turned`, `staved` and `bentRod` (`geometry/props/turned.js`) for what is round, `limb` and `bentLine` (`geometry/props/limb.js`) for what grows, and `within` and `standAt` (`geometry/props/craft.js`) for the frame it stands in and the joints it gives back.
+To make a part of your own, write it with the same tools: `timber` and `flatPiece` (`geometry/props/timber.js`) for sawn wood with worn edges, `turned`, `staved` and `bentRod` (`geometry/props/turned.js`) for what is round, `limb` and `bentLine` (`geometry/props/limb.js`) for what grows, `paintedLine` (`geometry/props/painted-line.js`) for lines on a floor, a board or a page, and `within` and `standAt` (`geometry/props/craft.js`) for the frame it stands in and the joints it gives back.

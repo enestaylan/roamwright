@@ -79,7 +79,7 @@ const BEDDED = [stoneHearth, trunk, plough, THINGS.ledgedStone.recipe.stone.part
   HELD = new Set(
     (
       'flake legOfMeat cutOfMeat clayBomb breachingCharge boneWhistle conch eel carriedChild swaddledChild slungPack leatherStrap ' +
-      'breastplate spreadWings quiver rope hangingGlobe ringLamp wallScreen rollScreen ' +
+      'breastplate spreadWings quiver rope hangingGlobe ringLamp wallScreen rollScreen glassCanopy domeAwning ' +
       'ceilingBox tubeLight downlight shadeLamp wallGlobe exitSign hoseCabinet firstAidCase fuseBox alarmBox lightSwitch wallSocket roomSign'
     ).split(' '),
   ),
