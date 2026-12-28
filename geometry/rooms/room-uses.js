@@ -36,6 +36,7 @@ import { WORKPLACES } from './workplace-uses.js';
  * @property {number} [many] At most how many on one side.
  * @property {Array<[string, number, number, object?]>} [bears] What stands on its top: a thing, how far from the middle, as shares of its half breadth and depth, and what it alone is told.
  * @property {{ many: number, of: Array<[string, object?]> }} [left] What people have left on its top, by chance: `many` on one table in the mean, 0 to 4, each one `of` these things with what it alone is told. No two tables have the same.
+ * @property {{ many: number, of: Array<[string, object?]> }} [down] What people have put down on the floor by its seats, or by the thing itself where it has none: bags, a ball. `many` by one of them in the mean, 0 to 1 for each seat.
  * @property {number} [askew=0] How its seats were left, 0 to 1: at 0 as if set out this morning, at 1 each turned and pushed back by its own chance.
  * @property {boolean} [flat] It lies on the floor, under what stands there.
  * @property {number[]} [rows] As many of them, `[across, down]`, in rows over the middle of the room, all turned the same way; those that find no room are left out.
@@ -264,6 +265,8 @@ export function* furnishingSteps(room, use, options) {
       placed.push({ thing, x: place.x, z: place.z, yaw: place.yaw ?? 0, joints });
       return joints;
     };
+  const inRoom = (place, up = 0) => ({ x: x + place.x, y: y + up, z: z + place.z, yaw: place.yaw });
+  const later = []; // what lies on the floor finds its place when all the rest stands
   let last = null; // what was put down last on the floor, for the next in its line
   const put = (row, tries = Infinity) => {
     const size = sizeOf(row.thing, row.told),
@@ -281,8 +284,7 @@ export function* furnishingSteps(room, use, options) {
         return true;
       });
     if (!at) return;
-    const inRoom = (place, up = 0) => ({ x: x + place.x, y: y + up, z: z + place.z, yaw: place.yaw }),
-      joints = stand(row.thing, inRoom(at, row.up), row.told),
+    const joints = stand(row.thing, inRoom(at, row.up), row.told),
       top = Object.values(joints)
         .flat()
         .map(joint => joint.top)
@@ -294,12 +296,36 @@ export function* furnishingSteps(room, use, options) {
       const [pushed, turned] = [chance() * 0.1 * askew, (chance() - 0.5) * 1.1 * askew],
         drawn = [u - Math.sin(turn) * pushed, v - Math.cos(turn) * pushed, turn + turned];
       stand(seatOf, inRoom(beside(at, drawn)), seatTold);
+      if (row.down) later.push(() => putDown(at, [u, v, turn], seat, row.down, chance));
     }
+    if (row.down && !seats.length) later.push(() => putDown(at, [0, 0, 0], size, row.down, chance));
     if (top)
       for (const [thing, u, v, told] of row.bears ?? [])
         stand(thing, { on: top, x: (u * top.wide) / 2, z: (v * top.deep) / 2, yaw: u - v }, told);
     if (top && row.left) for (const [thing, place, told] of leftOn(top, row.left, chance)) stand(thing, place, told);
   };
+  // By one side of a seat, never out of the room or in what is there.
+  function putDown(at, [u, v, turn], { wide: broad }, { many, of }, chance) {
+    const [is, which, side, back, yaw] = Array.from({ length: 5 }, chance);
+    if (is > many) return;
+    const [thing, told] = of[Math.floor(which * of.length)],
+      size = sizeOf(thing, told),
+      skew = (yaw - 0.5) * 0.9,
+      out = (broad + size.wide * Math.cos(skew) + size.deep * Math.abs(Math.sin(skew))) / 2 + GAP * 1.5,
+      ahead = -0.25 * back;
+    for (const by of side < 0.5 ? [-out, out] : [out, -out]) {
+      const place = beside(at, [
+          u + Math.cos(turn) * by + Math.sin(turn) * ahead,
+          v - Math.sin(turn) * by + Math.cos(turn) * ahead,
+          turn + skew,
+        ]),
+        area = footprint({ ...place, ...size });
+      if (!free([area])) continue;
+      taken.push(area);
+      stand(thing, inRoom(place), told);
+      return;
+    }
+  }
   for (const row of rows) {
     if (wide * deep < (row.least ?? 0)) continue;
     if (row.rows) {
@@ -319,6 +345,7 @@ export function* furnishingSteps(room, use, options) {
     put(row);
     yield;
   }
+  for (const lay of later) lay();
   return { placed, flames: placed.flatMap(({ joints }) => flamesOf(joints)) };
 }
 

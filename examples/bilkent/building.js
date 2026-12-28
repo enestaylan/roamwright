@@ -47,3 +47,4 @@ window.world = await createWorld({
   },
 });
 window.premises = premises;
+if (asked.has('bare')) window.world.page.hide();

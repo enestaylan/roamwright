@@ -5,7 +5,7 @@
  *
  * @module
  */
-const CREAM = 0xe3dcc6,
+const CREAM = 0xe9e3d2,
   BEIGE = 0xc3b394,
   WHITE = 0xebeae5,
   BROWN = { surface: 'tile', colour: 0x7a5a42, wear: 0.2 },
@@ -14,12 +14,26 @@ const CREAM = 0xe3dcc6,
 const LEFT = Math.PI / 2, // on a wall one has at one's left, looking north
   RIGHT = -Math.PI / 2;
 
+// Sheets of paper in piles, a colour to each.
+const PAPER = { wide: [0.21, 0.22], high: [0.03, 0.09], deep: 0.29, gap: 0.012, stuff: 'cloth' },
+  PAPERS = [0xc8372d, 0xe07b2a, 0xe8c22f, 0x8fb53a, 0x2f8a55, 0x2f8fa8, 0x2f5fa8, 0x5a3f8f, 0xa83f7f, 0xe59ab0, 0xe9e6dc, 0x33363a];
+
 // What is on the tables between two rushes: tea, coffee, a tray nobody took back, somebody's work.
 const ON_TABLES = [['teaGlass'], ['teaGlass'], ['paperCup'], ['usedTray'], ['waterBottle', { full: 0.4 }], ['openBook'], ['laptop']];
 
+// And by the chairs, for whoever keeps a table while they queue.
+const BAGS = [
+  ['dayPack'],
+  ['dayPack', { color: 0x23252a }],
+  ['dayPack', { color: 0x6d2f35 }],
+  ['dayPack', { color: 0x4c5a44 }],
+  ['clothBag'],
+  ['clothBag', { color: 0x2b2d33 }],
+];
+
 const table = (rows, chairs, across = 0.5, down = 0.5, many = 0.7) => ({
   ...{ thing: 'footTable', along: [across, down], rows, beside: 0.8, aisle: 1, seats: chairs, sides: 2 },
-  ...{ askew: 0.7, left: { many, of: ON_TABLES } },
+  ...{ askew: 0.7, left: { many, of: ON_TABLES }, down: { many: 0.22, of: BAGS } },
 });
 
 const SLATS = { ceiling: { surface: 'wood', colour: 0xb58a5c, high: 3.8 } },
@@ -57,7 +71,7 @@ export default {
   ],
   style: { floor: BROWN, wall: WALL, ceiling: { surface: 'panel', colour: 0xebe8e1 }, door: { color: WHITE, panes: true } },
   front: {
-    wall: { surface: 'render', colour: CREAM, wear: 0.3 },
+    wall: { surface: 'render', colour: CREAM, wear: 0.1 },
     windows: null,
     base: { high: 0.4, out: 0.04, surface: 'concrete', colour: 0x9c968a },
     crown: { high: 0.4, out: 0.8, surface: 'metal', colour: 0x7e8c96, kind: 'eave' },
@@ -102,30 +116,69 @@ export default {
               },
               {
                 name: 'books',
-                use: 'bookshop',
                 floor: { surface: 'tile', colour: 0xd9d6ce },
                 style: { metal: 0xebebe8, wood: 0xe9e6de },
                 things: [
+                  // islands of white shelves on both sides of the way from the street to the hall
+                  {
+                    thing: 'bookDisplay',
+                    sides: 2,
+                    places: [3, 5.4, 11.6, 14].flatMap((z, k) => [25.1, 27.3, 32.7, 34.9].map(x => [x, z, 0]).slice(0, k > 1 ? 3 : 4)),
+                  },
                   {
                     thing: 'displayShelves',
-                    wide: 1.2,
+                    goods: 'books',
+                    high: 2.1,
+                    shelves: 6,
+                    places: Array.from({ length: 9 }, (_, i) => [23.6 + i * 1.82, 0.36, 0]),
+                  },
+                  // the paper, sheet on sheet in every colour, across the back wall
+                  {
+                    thing: 'displayShelves',
+                    goods: PAPER,
+                    colors: PAPERS,
+                    wide: 2.4,
+                    high: 2.3,
+                    shelves: 12,
+                    places: [2.2, 4.65, 7.1, 9.55, 12, 14.45].map(z => [22.36, z, LEFT]),
+                  },
+                  {
+                    thing: 'displayShelves',
+                    goods: 'boxes',
+                    high: 1.9,
+                    shelves: 5,
                     places: [
-                      [24.4, 17.4, Math.PI],
-                      [25.8, 17.4, Math.PI],
-                      [27.2, 17.4, Math.PI],
+                      [24.6, 17.44, Math.PI],
+                      [26.45, 17.44, Math.PI],
+                      [28.3, 17.44, Math.PI],
+                      [35.6, 17.44, Math.PI],
+                      [37.45, 17.44, Math.PI],
                     ],
                   },
-                  { thing: 'standingBoard', places: [[38.6, 5, LEFT]] },
+                  { thing: 'shopCounter', places: [[37.7, 13.6, RIGHT]] },
+                  { thing: 'globe', y: 0.95, places: [[38, 15.4, 0]] },
+                  { thing: 'plainCounter', wide: 1.4, places: [[38, 15.4, RIGHT]] },
+                  { thing: 'standingBoard', places: [[38.2, 4.6, LEFT]] },
                   { thing: 'doormat', wide: 1.8, places: [[39.6, 8.5, RIGHT]] },
-                  { thing: 'wallClock', wide: 0.4, y: 2.6, places: [[34, 17.66, Math.PI]] },
+                  { thing: 'wallClock', wide: 0.4, y: 2.8, places: [[33.6, 17.66, Math.PI]] },
                   { thing: 'exitSign', y: 2.5, places: [[30, 17.66, Math.PI]] },
-                  { thing: 'extinguisher', y: 0.45, places: [[32, 17.66, Math.PI]] },
-                  { thing: 'pottedPlant', wide: 0.55, places: [[39.6, 1, 0]] },
+                  { thing: 'extinguisher', y: 0.45, places: [[31.6, 17.66, Math.PI]] },
                   {
-                    thing: 'wireShelves',
+                    thing: 'framedPicture',
+                    wide: 0.7,
+                    high: 1,
+                    y: 1.6,
                     places: [
-                      [33.6, 17.35, Math.PI],
-                      [35.2, 17.35, Math.PI],
+                      [32.6, 17.66, Math.PI],
+                      [34, 17.66, Math.PI],
+                    ],
+                  },
+                  { thing: 'pottedPlant', wide: 0.55, places: [[39.6, 1.2, 0]] },
+                  {
+                    thing: 'basket',
+                    places: [
+                      [39.7, 11.6, 0],
+                      [39.7, 12.1, 0],
                     ],
                   },
                 ],
@@ -234,19 +287,19 @@ export default {
                     name: 'plants',
                     ...SLATS,
                     sides: { hall: 'open' },
-                    walls: [{ near: [30, 17.8], surface: 'render', colour: 0x2f4a28 }], // the wall of plants, hung in rows one over the other
+                    walls: [20, 30].map(x => ({ near: [x, 17.8], surface: 'render', colour: 0x2f4a28 })), // the wall of plants, hung in rows one over the other
                     things: [3.5, 2.75, 2, 1.25].flatMap((y, i) => [
                       {
                         thing: 'hangingIvy',
                         y,
-                        wide: 9.6,
+                        wide: 10,
                         long: 0.95,
                         stems: 90,
                         leafLong: 0.13,
                         close: 0.09,
                         out: 0.1,
                         seed: 4 + i,
-                        places: [[24.2, 17.98, 0]],
+                        places: [[23.9, 17.98, 0]],
                       },
                       {
                         thing: 'hangingIvy',
@@ -281,16 +334,16 @@ export default {
                         thing: 'doormat',
                         wide: 2,
                         places: [
-                          [37.4, 27.6, RIGHT],
-                          [37.4, 33.6, RIGHT],
+                          [40.4, 27.6, RIGHT],
+                          [40.4, 33.6, RIGHT],
                         ],
                       },
                       {
                         thing: 'pottedPlant',
                         wide: 0.55,
                         places: [
-                          [37.4, 23.4, 0],
-                          [37.3, 30.6, 1],
+                          [40.9, 25, 0],
+                          [40.9, 30.6, 1],
                         ],
                       },
                       {
@@ -443,7 +496,7 @@ export const around = {
         [41.6, 39],
       ],
       ...{ under: 3.5, thick: 0.18, surface: 'metal', colour: 0x7e8c96 },
-      piers: { places: [23, 26.9, 30.8, 34.7, 38.4].map(z => [44.3, z]), size: [0.16, 0.16], surface: 'metal', colour: WHITE },
+      piers: { places: [23, 26.9, 30.8, 34.7, 38.4].map(z => [44.3, z]), size: [0.16, 0.16], surface: 'paint', colour: WHITE },
     },
   ],
   parasols: [
@@ -566,15 +619,16 @@ export const around = {
       ],
     },
     {
-      thing: 'paddedChair',
+      thing: 'shellChair',
       places: [7, 11, 15, 19, 42].flatMap(z => [
         [44.4, z - 0.95, 0],
         [44.4, z + 0.95, Math.PI],
       ]),
-      cloth: 0xe4e0d6,
+      color: 0xe8e6de,
     },
     {
       thing: 'bench',
+      wood: 0xe4e1d6,
       places: [
         [42.3, 9, Math.PI / 2],
         [42.3, 17, Math.PI / 2],

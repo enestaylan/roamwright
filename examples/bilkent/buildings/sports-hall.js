@@ -6,7 +6,7 @@
  *
  * @module
  */
-const OLIVE = 0x5d5a45,
+const OLIVE = 0x86805f,
   YELLOW = 0xd9a81e,
   ORANGE = 0xc96a32,
   BLACK = 0x1f2022;
@@ -125,6 +125,15 @@ export default {
                 ],
               },
               { thing: 'bench', wide: 3, places: [[0.8, 20.6, LEFT]] },
+              {
+                thing: 'sportsBag',
+                places: [
+                  [1.3, 22.6, 0.4],
+                  [1.2, 18.6, 1.3],
+                  [24.9, 9.6, 0.3],
+                ],
+              },
+              { thing: 'dayPack', color: 0x6d2f35, places: [[1.3, 19, 1.8]] },
               {
                 thing: 'waterBottle',
                 full: 0.4,
@@ -264,7 +273,100 @@ export default {
                     ],
                   },
                   { thing: 'noticeBoard', y: 0.95, wide: 2.4, places: [[39.6, 25.34, 0]] },
-                  { thing: 'standingBoard', places: [[41.2, 33.2, LEFT]] },
+                  { thing: 'standingBoard', places: [[43.2, 33.2, LEFT]] },
+                  // the corner one waits in: round tables, chairs left as they were, somebody's bags
+                  {
+                    thing: 'footTable',
+                    places: [
+                      [33, 34.4, 0],
+                      [37.6, 33.4, 0],
+                    ],
+                  },
+                  {
+                    thing: 'tubChair',
+                    cloth: 0x2f5f9a,
+                    places: [
+                      [32.1, 34.5, LEFT + 0.2],
+                      [33.9, 34.2, RIGHT - 0.3],
+                      [33.1, 35.4, Math.PI + 0.1],
+                      [36.7, 33.2, LEFT - 0.2],
+                      [38.5, 33.6, RIGHT + 0.15],
+                      [37.4, 32.4, 0.2],
+                    ],
+                  },
+                  {
+                    thing: 'paperCup',
+                    y: 0.74,
+                    places: [
+                      [33.1, 34.2, 0],
+                      [37.4, 33.5, 0],
+                    ],
+                  },
+                  { thing: 'waterBottle', y: 0.74, full: 0.5, places: [[32.8, 34.6, 0]] },
+                  { thing: 'book', y: 0.74, places: [[37.8, 33.3, 0.5]] },
+                  { thing: 'dayPack', places: [[34.3, 35.1, 2.4]] },
+                  {
+                    thing: 'sportsBag',
+                    places: [
+                      [32.1, 39.9, 0.2],
+                      [38.7, 32.6, 1],
+                    ],
+                  },
+                  { thing: 'playBall', places: [[31, 39.8, 0]] },
+                  // the cups that were won
+                  {
+                    thing: 'showcase',
+                    wide: 1.3,
+                    places: [
+                      [41.9, 25.6, 0],
+                      [34.6, 25.6, 0],
+                    ],
+                  },
+                  ...[0.732, 1.157, 1.582].flatMap((y, i) => [
+                    {
+                      thing: 'goblet',
+                      y,
+                      wide: 0.13,
+                      high: 0.26,
+                      color: [0xd0a84a, 0xc9cdd0, 0xd0a84a][i],
+                      of: 'iron',
+                      places: [
+                        [41.5, 25.6, 0],
+                        [41.9, 25.58, 0],
+                        [42.3, 25.62, 0],
+                        [34.2, 25.6, 0],
+                        [34.9, 25.6, 0],
+                      ],
+                    },
+                  ]),
+                  {
+                    thing: 'framedPicture',
+                    shows: 'poster',
+                    wide: 0.8,
+                    high: 1.1,
+                    y: 1.6,
+                    places: [
+                      [33, 25.34, 0],
+                      [36.4, 25.34, 0],
+                      [44.28, 27.2, RIGHT],
+                      [44.28, 34, RIGHT],
+                    ],
+                  },
+                  {
+                    thing: 'lightSwitch',
+                    places: [
+                      [44.32, 31, RIGHT],
+                      [44.32, 37.2, RIGHT],
+                    ],
+                  },
+                  {
+                    thing: 'wallSocket',
+                    places: [
+                      [35.2, 41.18, Math.PI],
+                      [40.8, 41.18, Math.PI],
+                      [44.32, 32, RIGHT],
+                    ],
+                  },
                   {
                     thing: 'exitSign',
                     y: 2.35,

@@ -10,6 +10,19 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 
 Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole.md). [All needs](README.md).
 
+## A backpack, a sports bag or a cloth bag put down on a floor or a bench
+
+`carriedBag` of `geometry/props/carried-bags.js`. Bags of today where people put them down: a pack for the day, a long bag for sport, a bag of cloth. One part makes them all, by its measures.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { carriedBag } from 'roamwright/geometry/props/carried-bags.js';
+
+carriedBag(new GeometryBuilder(), { color: 0x2f4a6a }); // a pack for the day
+carriedBag(new GeometryBuilder(), { wide: 0.58, high: 0.28, deep: 0.27, zip: 'along', handles: 0.16, straps: 0, pocket: 0 }); // for sport
+carriedBag(new GeometryBuilder(), { wide: 0.38, high: 0.38, deep: 0.1, zip: 'none', handles: 0.24, straps: 0, pocket: 0 }); // of cloth
+```
+
 ## A ball, balls on a rack in a sports hall or a shop
 
 `playBall` of `geometry/props/ball-parts.js`. Balls to play with, and the rack they are kept on between two games.

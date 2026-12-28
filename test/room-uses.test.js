@@ -83,6 +83,20 @@ test('what people left on tables and how they left their chairs: by chance, no t
   );
 });
 
+test('people put their bags down by their seats, never in the way of what stands there', () => {
+  const bags = [['dayPack'], ['sportsBag'], ['clothBag']],
+    row = { thing: 'footTable', along: [0.5, 0.5], rows: [3, 3], beside: 1.4, aisle: 1.6, seats: 'tubChair', sides: 2 },
+    furnished = down =>
+      furnishRoom(startRoom('cafe', { x: 0, z: 0 }), [{ ...row, down }], { wide: 12, deep: 12 }).placed.filter(({ thing }) =>
+        bags.some(([name]) => name === thing),
+      );
+  assert.equal(furnished({ many: 0, of: bags }).length, 0);
+  const [some, all] = [furnished({ many: 0.4, of: bags }), furnished({ many: 1, of: bags })];
+  assert.ok(some.length > 1 && some.length < all.length && all.length <= 18, `${some.length} and ${all.length} by eighteen seats`);
+  assert.equal(new Set(all.map(({ thing }) => thing)).size, 3);
+  assert.ok(all.every(({ y = 0 }) => y === 0));
+});
+
 test('a use, a kind and a style of a world of its own', () => {
   const list = createKindList();
   defineKind('thing', 'couch', { ...THINGS.settle, title: 'Couch', usual: { wide: 1.8, deep: 0.7, high: 0.34 } }, { list });

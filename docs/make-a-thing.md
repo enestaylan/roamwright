@@ -674,6 +674,7 @@ furnish(room, 'lockers', { x: 0, z: 20, across: 12, tiers: 2, doors: [0x4d6b86, 
 furnish(room, 'displayShelves', { x: 8, z: 20, sides: 2, goods: 'books' });
 furnish(room, 'pointsBoard', { x: -15.7, y: 2.7, yaw: Math.PI / 2, home: 48, away: 52, left: '07:35' });
 furnish(room, 'ballRack', { x: 12, z: 20, across: 5, down: 3, balls: [0xc4622d, 0xe6e2d4] }); // and `playBall`, one that was left lying
+furnish(room, 'dayPack', { x: 2, z: 1, color: 0x2f4a6a }); // and `sportsBag`, `clothBag`: one part, `carriedBag`, by its measures
 furnish(room, 'tapRow', { x: -8, z: 20, taps: 5, stools: true });
 ```
 
@@ -774,7 +775,7 @@ furnishRoom(room, teaRoom, { wide: 5, deep: 4, style: { wood: 0x2c1c16, cloth: 0
 buildThing(room.B, 'divan', { at: new Matrix4().makeTranslation(8, 0, 0) }); // and one alone, outside
 ```
 
-Its rows take `against` a wall or a place in the room, `along` it from 0 to 1, `seats` (what people sit on round it; with words of its own, `['chair', { wood: 0x222222 }]`) with `sides` and `many`, `rows` (`[across, down]`: so many of it in ranks, as many as go in, with `aisle` and `beside` between them), `next` (metres from the thing told before it, in one line with it: counters, stoves, cupboards), `told` (words for this one alone: `{ wide: 3 }`) `bears` (what stands on its top, as shares of its half breadth and depth), `left` (what people have left on it, by chance: `{ many: 0.7, of: [['teaGlass'], ['usedTray'], ['waterBottle', { full: 0.3 }]] }`, `many` in the mean on one table) and `askew` (0 to 1, how its chairs were pushed back). Rows of tables stand as far apart as their chairs need, whatever `aisle` says. `ROOM_USES` in `geometry/rooms/room-uses.js` has the engine's own to begin from.
+Its rows take `against` a wall or a place in the room, `along` it from 0 to 1, `seats` (what people sit on round it; with words of its own, `['chair', { wood: 0x222222 }]`) with `sides` and `many`, `rows` (`[across, down]`: so many of it in ranks, as many as go in, with `aisle` and `beside` between them), `next` (metres from the thing told before it, in one line with it: counters, stoves, cupboards), `told` (words for this one alone: `{ wide: 3 }`) `bears` (what stands on its top, as shares of its half breadth and depth), `down` (likewise what lies on the floor by its seats, `many` for each seat: `{ many: 0.3, of: [['dayPack'], ['clothBag']] }`), `left` (what people have left on it, by chance: `{ many: 0.7, of: [['teaGlass'], ['usedTray'], ['waterBottle', { full: 0.3 }]] }`, `many` in the mean on one table) and `askew` (0 to 1, how its chairs were pushed back). Rows of tables stand as far apart as their chairs need, whatever `aisle` says. `ROOM_USES` in `geometry/rooms/room-uses.js` has the engine's own to begin from.
 
 A kind of yours whose first part has no `wide` and `deep` that are its whole floor says the room it takes: `takesRoom: ({ count = 4, each = 0.5 }) => ({ wide: count * each, deep: 0.4, high: 1.8, back: 0 })`. `back` is how far it reaches behind its joint: 0 for what hangs on a wall or has its back at it; half its depth, if not said.
 
@@ -797,6 +798,7 @@ A kind of yours whose first part has no `wide` and `deep` that are its whole flo
 | `geometry/props/stroke-letters.js`   | `letterRow`                                                                                                                                    |
 | `geometry/props/telling-parts.js`    | `wayBoard`, `clockFace`, `pointsBoard`                                                                                                         |
 | `geometry/props/facade-parts.js`     | `downPipe`, `roofUnit`, `ventHood`                                                                                                             |
+| `geometry/props/carried-bags.js`     | `carriedBag`: a pack, a bag for sport, a bag of cloth by its measures                                                                          |
 | `geometry/props/ball-parts.js`       | `playBall`, `ballRack`                                                                                                                         |
 | `geometry/props/wall-fittings.js`    | `radiatorBody`, `wallCase`, `wallBox`, `wallPlate`                                                                                             |
 | `geometry/props/tube-parts.js`       | `tubeFrame`, `shellSeat`, `writingArm`, `sheetTop`                                                                                             |
