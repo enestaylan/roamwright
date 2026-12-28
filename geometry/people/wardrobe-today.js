@@ -16,7 +16,7 @@
  * ```
  *
  * @level part
- * @need shirts, trousers, jackets and coats of today, cut as I say
+ * @need one person of my own in clothes of today: shirts, trousers, jackets and coats, cut as I say
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';
