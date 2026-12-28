@@ -123,7 +123,7 @@ function createMovementSampler(app, { caption = () => null, screen = { width: in
       lame: Boolean(actor.uneven),
       unmirrored: actor.rightHanded === false, // the bones named L are on its right (motion/bodies/body-side.js)
       onGuard: actor.pose === 'guard', // the knees kept bent, on whatever way
-      fights: Boolean(actor.act?.A.blow || actor.act?.A.hurls || actor.fx_?.busy),
+      fights: Boolean(actor.act?.A.blow || actor.act?.A.hurls || actor.fx_?.busy || actor.strikeTime), // a cut at nobody is a blow too
       with: held,
     };
   }

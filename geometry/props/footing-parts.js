@@ -37,14 +37,14 @@ export const wallFeet = definePart(
     sunk: [0.25, 0, 20, 'm'],
     stone: [[0xb09c7e, 0xa4906f, 0xbca88a]], // a colour, or a list of them
     mottled: [0.02, 0, 0.5],
-    groundAt: [null], // the ground's height by place, `(x, z) => y`, in the frame the whole is built in: `at` counts for it. Level if not said
+    groundAt: [null], // the ground's height by place, `(x, z) => y`, in the frame the whole is built in: `at` counts for it; `true`, as its site knows it. Level if not said
     stuff: ['stone'],
   },
   (into, own) => {
     const { lines, wide, high, block, gone, worn, sunk, mottled, stuff, detail, seed } = own;
     if (!lines?.length) throw new Error('Footings run along lines of places: `lines: [[[0, 0], [6, 0], [6, 4]]]`');
     const chance = mulberry32(seed),
-      ground = underOf(own),
+      ground = underOf(own, into),
       tones = [own.stone].flat(),
       corners = [],
       triangles = [],
@@ -125,7 +125,7 @@ export const wornPaving = definePart(
     stone: [[0xb8a68a, 0xa99878]], // a colour, or a list of them
     mottled: [0.08, 0, 0.5],
     keeps: [null], // `(x, z) => true` where a flag may lie: not under what stands on the floor
-    groundAt: [null], // the ground's height by place, `(x, z) => y`, in the frame the whole is built in: `at` counts for it. Level if not said
+    groundAt: [null], // the ground's height by place, `(x, z) => y`, in the frame the whole is built in: `at` counts for it; `true`, as its site knows it. Level if not said
     stuff: ['stone'],
   },
   (into, own) => {
@@ -133,7 +133,7 @@ export const wornPaving = definePart(
       [flagWide, flagDeep] = own.flag,
       deep = own.deep ?? wide,
       chance = mulberry32(own.seed),
-      ground = underOf(own),
+      ground = underOf(own, into),
       tones = [own.stone].flat(),
       [across, along] = [Math.ceil(wide / flagWide), Math.ceil(deep / flagDeep)];
     within(into, own.stuff, own, builder => {

@@ -73,6 +73,7 @@ rendering/batches/frustum-tiles.js geometry/meshes/triangle-tiles.js TILE_POINTS
 rendering/batches/instance-pack.js rendering/mirrors/mirror-bounds.js resetMirrorBounds
 rendering/camera/scene-coverage.js rendering/camera/coverage-poses.js DEFAULT_POSE_SHOTS
 rendering/camera/shot-sight-solver.js rendering/camera/shot-sight-bounds.js SHOT_SIGHT_BOUNDS
+rendering/effects/effects-water-rises.js rendering/water/ripple-ring.js createRippleRingMaterial
 rendering/films/scene-beams.js rendering/films/beam-styles.js DEFAULT_BEAM_STYLES DEFAULT_BEAM_STYLE DEFAULT_BEAM_COLORS
 rendering/loading/pre-show.js rendering/loading/pre-show-collect.js collectSubtreeTextures geometryByteSize textureByteSize
 rendering/maps/map-glyphs.js rendering/maps/map-furniture.js drawMapCompass drawMapScaleBar drawMapNote
