@@ -17,7 +17,7 @@ export const CREDITS = Object.freeze([{ text: 'Map data © OpenStreetMap contrib
 export const ORIGIN = Object.freeze({ latitude: 40.758, longitude: -73.9855 });
 
 // prettier-ignore
-/** The blocks by their kerbs. */
+/** The pavements between the streets, each outline along its kerb, counter-clockwise from above. */
 export const BLOCKS = Object.freeze([
   '38.5,-53.6 36.9,-51.8 8.1,-0.9 7.3,0.9 7.2,2.2 7.6,3.3 8.5,4.4 11.1,6.1 226.3,125 227.8,125.2 229,125 230.1,124.4 230.9,123.3 261.6,67.8 262,66.4 261.5,64.7 260.3,63.7 45.3,-54 44.3,-54.4 41.6,-54.6 40,-54.5',
   '-69.8,139.8 -69.9,140.9 -69.4,141.8 -68.6,142.5 -40.7,158.3 149.4,263.4 151.7,263.5 153.1,262.9 183.7,208.5 184.3,206.7 184.1,204.7 182.8,203.1 -35.2,82.5 -36.5,82.1 -37.7,82.3 -38.8,83.1',
