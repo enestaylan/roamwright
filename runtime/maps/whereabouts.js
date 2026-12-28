@@ -218,3 +218,33 @@ export function createWhereabouts({
 
   return { kindOf, placeAt, placeOf, landPlaceName, placeName, where, update };
 }
+
+/** The metres round a place within which it is the one that is named, by its kind, for {@link nearestNamed}; `other` is any kind not told here. */
+export const NAMED_REACH = Object.freeze({ city: 420, region: 900, other: 130 });
+
+/**
+ * The place whose name is given where the visitor is: the nearest named place within its reach, or, only where there is none, the region whose
+ * middle is nearest, within twice its reach. Near and far are told by each place's own reach, so that a city is not named after the hills beyond it.
+ *
+ * ```js
+ * nearestNamed([{ name: 'The Mill', kind: 'landmark', x: 40, z: 0 }], 0, 0)?.name; // 'The Mill'
+ * ```
+ *
+ * @template {{ kind: string, x: number, z: number, reach?: number }} Place
+ * @param {Iterable<Place>} places Each with where it stands and, if it has one of its own, its `reach`, metres.
+ * @param {number} x Where the visitor is, metres.
+ * @param {number} z
+ * @param {Record<string, number>} [reaches] {@link NAMED_REACH}.
+ * @returns {Place | null}
+ */
+export function nearestNamed(places, x, z, reaches = NAMED_REACH) {
+  let best = null,
+    least = Infinity;
+  for (const place of places) {
+    const isRegion = place.kind === 'region',
+      away = Math.hypot(place.x - x, place.z - z) / (place.reach ?? reaches[place.kind] ?? reaches.other),
+      rank = isRegion ? away + 1 : away; // a region comes after every place
+    if (rank < (isRegion ? 2 : 1) && rank < least) [best, least] = [place, rank];
+  }
+  return best;
+}

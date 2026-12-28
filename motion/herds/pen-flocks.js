@@ -43,6 +43,25 @@ export function penRound(random, [x, z, yaw, size, coat], roam) {
 }
 
 /**
+ * A loose herd as one pen of `penFlocks`: beasts at given spots about a middle, each turned a little from the way it is said to face and
+ * a little larger or smaller than the next.
+ * @param {number[][]} spots `[x, z, yaw, coat]` each: metres from the middle, radians, its coat's colour (sRGB hex).
+ * @param {{ x: number, z: number }} middle Metres.
+ * @param {() => number} random A repeatable stream.
+ * @param {{ turn?: number, size?: number[] }} [options] The most each is turned, radians, and the least and the spread of their sizes.
+ * @returns {{ x: number, z: number, animals: number[][] }} The pen, where its first beast stands.
+ */
+export function looseHerd(spots, middle, random, { turn = 0.61, size = [0.88, 0.19] } = {}) {
+  const animals = spots.map(([x, z, yaw, coat]) => [
+    ...[middle.x + x, 0, middle.z + z],
+    yaw + random() * 2 * turn - turn,
+    size[0] + random() * size[1],
+    coat,
+  ]);
+  return { x: animals[0][0], z: animals[0][2], animals };
+}
+
+/**
  * The crowds the beasts of a land's pens make.
  * @param {Array<{ x: number, z: number, animals: number[][] }>} pens Each pen's middle and its beasts, `[x, y, z, yaw, size, coat]`.
  * @param {{ roam?: number, reach?: number }} [options] How far each beast goes from its place, and how far off a pen is still drawn, metres.

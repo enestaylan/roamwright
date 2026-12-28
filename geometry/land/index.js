@@ -39,6 +39,7 @@ export { RAGGED_OUTLINE, RAGGED_PATCH, createRaggedPatches, lakeReach, raggedBou
 export { CARVED_FLANKS, carveFlanks } from './carved-flanks.js';
 export { WORN_TOPS, wearTops } from './worn-tops.js';
 export { createFieldHedges, FIELD_HEDGES } from './field-hedges.js';
+export { copiesInCells, createCoverCopies, leanWithSlope } from './cover-copies.js';
 export { createEarthworks } from './land-earthworks.js';
 export { createDitchedGround } from './land-ditches.js';
 export { createLandSite, mostOf, UNFARMED, UNWORN } from './land-site.js';
@@ -164,3 +165,4 @@ export { boulderCave } from './boulder-cave.js';
 export { SHORE_STEPS, openShore } from './open-shore.js';
 export { CAVERN_GRID, cleftCavern, layCavernSkin } from './cleft-cavern.js';
 export { createSprayStain } from './spray-stain.js';
+export { createTrailWear, TRAIL_WEAR } from './trail-wear.js';
