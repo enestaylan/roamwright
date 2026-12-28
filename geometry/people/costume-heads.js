@@ -23,7 +23,7 @@ import { C, TRS } from '../builder/primitives.js';
  * How a costume's head is made.
  * @typedef {object} CostumeHead
  * @property {'round' | 'long' | 'horns' | 'fin' | 'none'} [ears='round'] What stands on it.
- * @property {number} [face=PALE] The colour of its muzzle and the inside of its ears, 0xrrggbb.
+ * @property {number} [face=0xeee3cc] The colour of its muzzle and the inside of its ears, 0xrrggbb.
  * @property {number} [trim] The colour of horns, a fin and its nose; dark unless given.
  * @property {number} [snout=0.45] How far its muzzle stands out, 0 to 1.
  * @property {number} [eyes=0.042] The radius of its eyes, metres.
@@ -33,6 +33,7 @@ import { C, TRS } from '../builder/primitives.js';
 const DARK = 0x1a1718,
   PALE = 0xeee3cc,
   WHITE = C(0xf4f2ec),
+  MOUTH = C(0x3a1518),
   MIDDLE = 1.71, // metres over the ground: the middle of the head
   HALF = [0.205, 0.225, 0.19], // half its breadth, height and depth
   EARS = {
@@ -84,7 +85,7 @@ export const COSTUME_HEADS = Object.freeze({
     if (ears === 'fin') for (const [y, z, tall] of [[0.2, 0.08, 0.05], [0.25, 0, 0.08], [0.2, -0.1, 0.07], [0.09, -0.18, 0.06]]) ball(dark, [0, y, z], [0.014, tall, 0.055]); // prettier-ignore
     made.tv = 0;
     ball(dark, [0, -0.015, out + 0.075], [0.03, 0.021, 0.02]);
-    if (!low) ball(C(0x3a1518), [0, -0.088, out + 0.05], [0.05, 0.012, 0.03]);
+    if (!low) ball(MOUTH, [0, -0.088, out + 0.05], [0.05, 0.012, 0.03]);
     for (const side of [-1, 1]) {
       ball(WHITE, [0.075 * side, 0.06, 0.155], [eyes, eyes * 1.2, 0.03]);
       ball(C(DARK), [0.068 * side, 0.055, 0.174], [eyes * 0.5, eyes * 0.66, 0.018]);
