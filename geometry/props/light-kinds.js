@@ -15,6 +15,7 @@ import { bail, vessel } from './vessel-parts.js';
 import { loopHandle } from './ware-parts.js';
 import { chain, coals, splayedLegs, torchStave } from './fire-parts.js';
 import { FIRE_BOWL, STREET, metal } from './street-kinds.js';
+import { onWall } from './spread.js';
 
 const IRON = 0x3e3a37,
   BRASS = 0x9b7a3c,
@@ -197,6 +198,7 @@ export const LIGHTS = {
     },
   },
   exitSign: {
+    takesRoom: onWall(0.36, 0.05, 0.18),
     title: 'Lit sign of the way out',
     bars: false,
     flame: { size: 0.01, light: 0.08, tint: [0.4, 1, 0.6] },

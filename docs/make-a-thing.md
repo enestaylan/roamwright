@@ -657,6 +657,8 @@ furnish(corridor, 'doorCanopy', { z: 6, wide: 7, deep: 3, high: 3.1, posts: 3, s
 
 ## Rooms for sport, craft, trade and prayer
 
+Whole rooms by their use, for `furnishRoom` and a plan's `use`: `drawingStudio`, `paintingStudio`, `workshop`, `pottery`, `photoStudio`, `gallery`, `gym`, `changingRoom`, `shop`, `bookshop`, `cafe` and `shoePorch` (`geometry/rooms/gathering-uses.js`). The larger the room, the more of each.
+
 What such a room has is told by its size and its use; each thing gives the joints that people and goods go on.
 
 ```js
@@ -769,6 +771,8 @@ buildThing(room.B, 'divan', { at: new Matrix4().makeTranslation(8, 0, 0) }); // 
 ```
 
 Its rows take `against` a wall or a place in the room, `along` it from 0 to 1, `seats` (what people sit on round it; with words of its own, `['chair', { wood: 0x222222 }]`) with `sides` and `many`, `rows` (`[across, down]`: so many of it in ranks, as many as go in, with `aisle` and `beside` between them), `next` (metres from the thing told before it, in one line with it: counters, stoves, cupboards), `told` (words for this one alone: `{ wide: 3 }`) and `bears` (what stands on its top, as shares of its half breadth and depth). `ROOM_USES` in `geometry/rooms/room-uses.js` has the engine's own to begin from.
+
+A kind of yours whose first part has no `wide` and `deep` that are its whole floor says the room it takes: `takesRoom: ({ count = 4, each = 0.5 }) => ({ wide: count * each, deep: 0.4, high: 1.8, back: 0 })`. `back` is how far it reaches behind its joint: 0 for what hangs on a wall or has its back at it; half its depth, if not said.
 
 ## The parts
 

@@ -51,11 +51,13 @@ const line = { case: { part: counterCase, opened: 0.68 }, pans: { part: sunkPans
 /** @type {Object<string, { title: string, usual?: object, recipe: object }>} By name, as `buildThing` takes them. */
 export const SERVING = {
   warmCounter: {
+    takesRoom: ({ wide = 2.4, deep = 0.8, high = 0.9 }) => ({ wide, deep: deep + 0.35, high, back: deep / 2 + 0.02 }),
     title: 'Counter with warm food',
     usual: { wide: 2.4, deep: 0.8, high: 0.9 },
     recipe: { ...line, guard, lamps: { part: heatLamps, on: 'guard.under', wide: null }, rail },
   },
   coldCounter: {
+    takesRoom: ({ wide = 2.4, deep = 0.8, high = 0.9 }) => ({ wide, deep: deep + 0.35, high, back: deep / 2 + 0.02 }),
     title: 'Counter with cold food',
     usual: { wide: 2.4, deep: 0.8, high: 0.9 },
     recipe: {
@@ -66,6 +68,7 @@ export const SERVING = {
     },
   },
   plainCounter: {
+    takesRoom: ({ wide = 1.6, deep = 0.8, high = 0.9 }) => ({ wide, deep: deep + 0.35, high, back: deep / 2 + 0.02 }),
     title: 'Counter with a tray rail',
     usual: { wide: 1.6, deep: 0.8, high: 0.9 },
     recipe: { case: { part: counterCase }, rail },
@@ -107,5 +110,9 @@ export const SERVING = {
       cutlery: { part: cutlery, on: 'tray.places.3', napkin: false },
     },
   },
-  trayTrolley: { title: 'Trolley for trays', recipe: { trolley: { part: trayTrolley }, trays: { part: tray, on: 'trolley.trays' } } },
+  trayTrolley: {
+    takesRoom: ({ wide = 0.52, deep = 0.62, high = 1.65 }) => ({ wide: wide + 0.02, deep: deep + 0.07, high, back: deep / 2 }),
+    title: 'Trolley for trays',
+    recipe: { trolley: { part: trayTrolley }, trays: { part: tray, on: 'trolley.trays' } },
+  },
 };
