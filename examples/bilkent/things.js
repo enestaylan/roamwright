@@ -141,7 +141,7 @@ export function strewnThere() {
           x: -29.8 + side * (1.5 + 13.5 * t * t),
           z: 12.6 + 15 * t,
           reach: 1.15,
-          dark: 0.13,
+          dark: 0.08,
           colour: 0xd8cdbd,
         }));
       }),
