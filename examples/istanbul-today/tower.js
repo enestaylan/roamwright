@@ -64,7 +64,7 @@ export function raiseTower(heightAt) {
       for (let i = 0; i < 8; i++) faces.face([point(i), point(i + 1), [0, high - half, out], [0, high - half, out]]);
     },
     // openings round it, one every so many, each a lit room behind a pane under a round head
-    openings = (count, up, [wide, high], out, { skip = 0, room = 'stair' } = {}) => {
+    openings = (count, up, [wide, high], out, { skip = 0 } = {}) => {
       const half = wide / 2;
       for (let i = 0; i < count; i++) {
         facing(((i + skip) / count) * 2 * Math.PI, up, out);
@@ -72,7 +72,7 @@ export function raiseTower(heightAt) {
         faces.slab([-half - 0.2, half + 0.2], [-0.2, 0], [-0.5, 0.16]);
         faces.panel(-half - 0.17, 0, half + 0.17, high + 0.17, 0.05);
         glass.place(faces.frame);
-        addPane(glass, [-half, half], [0, high], 0.06, { kind: ROOM[room], u: -half - 1, v: -0.8, width: wide + 2, height: high + 1.4, seed: (i * 37 + up * 5) & 255, colour: [0.5, 0.42, 0.3] }); // prettier-ignore
+        addPane(glass, [-half, half], [0, high], 0.06, { kind: ROOM.hall, u: -half - 1, v: -0.8, width: wide + 2, height: high + 1.4, seed: (i * 37 + up * 5) & 255, colour: [0.5, 0.42, 0.3] }); // prettier-ignore
         // what closes the pane's upper corners over its round head
         const bow = k => [Math.cos((k / 10) * Math.PI) * half, high - half + Math.sin((k / 10) * Math.PI) * half];
         for (let k = 0; k < 10; k++) {
@@ -106,8 +106,8 @@ export function raiseTower(heightAt) {
     faces.slab([-0.15, 0.15], [-1.7, -1.1], [-0.1, 0.35]);
   }
   centre();
-  openings(windows, shaft + 1.1, [1.5, 4.6], drum, { room: 'lobby' });
-  openings(windows, shaft + 7.5, [0.9, 1.6], drum, { skip: 0.5, room: 'lobby' });
+  openings(windows, shaft + 1.1, [1.5, 4.6], drum);
+  openings(windows, shaft + 7.5, [0.9, 1.6], drum, { skip: 0.5 });
   for (const [up, count, skip] of [[8, 7, 0.3], [21, 7, 0.8], [27, 9, 0.1], [34, 9, 0.6]]) openings(count, up, [0.6, 1.4], at(up), { skip }); // prettier-ignore
   // the rail of the gallery
   use('metal', 0x2b2f31, 0.4);

@@ -49,9 +49,10 @@ const shade = /* glsl */ `
   float awake = ${is('shop')} || ${is('lobby')} ? 1.0 : step(turn, works ? uAwake.y : uAwake.x), lit = mix(works ? step(0.45, c) * 0.28 : step(0.86, c) * 0.4, awake, uNight);
   if (${is('shop')} || ${is('lobby')}) lit = ${is('shop')} ? mix(0.5, 1.0, uNight) : mix(0.22, 0.62, uNight);
   if (${is('stair')}) lit = mix(0.15, 0.7, uNight);
+  if (${is('hall')}) lit = mix(0.12, 1.0, uNight); // full of light all evening
   bool side = tm == tt.x, flat_ = tm == tt.y, back = tm == tt.z;
   vec3 warm = works ? mix(vec3(0.9, 0.97, 1.0), vec3(1.0, 0.84, 0.62), ${is('lobby')} ? 1.0 : step(0.5, paneHash(vec2(seed, cell.y)))) : mix(vec3(1.0, 0.66, 0.36), vec3(1.0, 0.84, 0.62), e);
-  if (!works && e > 0.93) warm = vec3(0.5, 0.65, 1.0); // somebody watches a screen
+  if (!works && !(${is('hall')}) && e > 0.93) warm = vec3(0.5, 0.65, 1.0); // somebody watches a screen
   vec3 paper = works ? mix(vec3(0.62, 0.63, 0.62), vec3(0.5, 0.52, 0.55), b) : mix(mix(vec3(0.62, 0.55, 0.44), vec3(0.45, 0.52, 0.5), step(0.4, a)), vec3(0.6, 0.42, 0.34), step(0.8, a));
   if (${is('shop')}) paper = mix(vec3(0.42, 0.37, 0.3), vec3(0.2, 0.23, 0.25), step(0.55, a));
   if (${is('lobby')}) paper = mix(vec3(0.3, 0.27, 0.23), vec3(0.2, 0.2, 0.21), step(0.5, b));
@@ -123,7 +124,7 @@ const shade = /* glsl */ `
   float depth = h.z * ROOM.z, sky = vSeen.y;
   vec3 day = uDaylight * (0.1 + 0.9 * sky) * (0.05 + 0.42 / (1.0 + depth * depth * 0.55)) * (flat_ && d.y > 0.0 ? 0.6 : 1.0);
   float hang = length((h - vec3(0.5, 0.95, 0.45)) * ROOM * vec3(0.5, 1.0, 0.5));
-  vec3 lamp = warm * lit * (${is('lobby')} ? 0.9 / (1.0 + 0.35 * hang * hang) : works ? 0.5 : ${is('shop')} ? 0.75 : 1.5 / (1.0 + 0.6 * hang * hang)) * mix(1.0, 1.35, uNight);
+  vec3 lamp = warm * lit * (${is('hall')} ? 2.6 / (1.0 + 0.1 * hang * hang) : ${is('lobby')} ? 0.9 / (1.0 + 0.35 * hang * hang) : works ? 0.5 : ${is('shop')} ? 0.75 : 1.5 / (1.0 + 0.6 * hang * hang)) * mix(1.0, 1.35, uNight);
   vec3 seen = colour * (day + lamp) * (0.75 + 0.25 * smoothstep(0.0, 0.12, min(min(h.x, 1.0 - h.x), min(h.y, 1.0 - h.y)))) + warm * glow * mix(0.6, 1.0, uNight);
   if (${is('store')}) seen *= 0.35;
   // what hangs at the glass
