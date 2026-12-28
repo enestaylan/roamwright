@@ -1685,6 +1685,23 @@ for (const { list, clothes, x, z, reach, kind, uniform } of people)
 
 **Gives back:** `people`: a crowd for each, `reach` how far from (x, z) they go; `kinds`: the list for the crowd system, the one given with these people's own words over it.
 
+## People about a place in clothes of another time, told piece by piece
+
+`dressedPeople` of `rendering/world/dressed-people.js`. The people of a small world in clothes a world tells itself, piece by piece: rows of looks (`TodayLook`, geometry/people/looks-today.js) with what they wear, what is on their heads and in their hands, of any time and any people. Their clothes are drawn by how they are sewn, and the few nearest the eye get a face of their own. It is given to a world as the maker of its crowds; the worker of that world does `todayJobs()` beside `worldJobs()`.
+
+```js
+import { CROWD_DYE } from 'roamwright/geometry/people/crowd-weld.js';
+import { dressedPeople } from 'roamwright/rendering/world/dressed-people.js';
+
+const looks = [
+  { name: 'porter', does: ['walk', 'wait'], wears: [{ cut: 'hose', colour: 0x5a5148 }, { cut: 'tunic', colour: CROWD_DYE }], has: [['skullcap', 0x7d1f1b]] },
+  { name: 'merchant', does: ['walk', 'talk'], wears: [{ cut: 'robe', colour: CROWD_DYE }], has: [['turban', 0xe4ddcc]] },
+];
+const people = { list: [{ x: 4, z: 7, look: 'merchant' }], createCrowds: dressedPeople({ looks }) }; // `people` of createWorld
+```
+
+**Gives back:** What `standWorldPeople` takes as `createCrowds`; its `looks` are those its rows may name.
+
 ## People about a place, without planning each
 
 `standWorldPeople` of `rendering/world/world-people.js`. The people of a small world in one call: who is about, some told one by one (`planPeople`) and as many more as are asked for (`planRoadWalkers`), drawn and moved by the engine's crowds, their bodies made by workers so that the page goes on meanwhile.

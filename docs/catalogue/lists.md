@@ -211,9 +211,11 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 
 `createWorldWorkers` of `rendering/world/world-workers.js`.
 
-| Option       | What it is                |
-| ------------ | ------------------------- |
-| `maxWorkers` | As `createPool` takes it. |
+| Option         | What it is                                                                                                                                                                                                |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `maxWorkers`   | As `createPool` takes it.                                                                                                                                                                                 |
+| `script`       | The world's own worker in place of the engine's, with `worldJobs` and what else it has to do. Where a bundler writes the page, give `createWorker` instead, for it finds a worker only where one is made. |
+| `createWorker` | Starts one.                                                                                                                                                                                               |
 
 ### land
 
@@ -313,16 +315,16 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 
 `standWorldPeople` of `rendering/world/world-people.js`.
 
-| Option         | What it is                                                                               |
-| -------------- | ---------------------------------------------------------------------------------------- |
-| `count`        | How many more, planned along the roads: 20, or none beside a list, unless given.         |
-| `list`         | People told one by one: rows of `PERSON_FIELDS`.                                         |
-| `clothes`      | Colours of their clothes.                                                                |
-| `kind`         | What people they are, where a row does not say: one of `PEOPLES`, or of the world's own. |
-| `clearAt`      | Whether one may stand there.                                                             |
-| `seed`         | Decides what is left to chance; the world's own unless given.                            |
-| `crowds`       | More for `createCrowdSystem`: looks, skins, hair, materials ...                          |
-| `createCrowds` | Another maker of crowds.                                                                 |
+| Option         | What it is                                                                                                                                                         |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `count`        | How many more, planned along the roads: 20, or none beside a list, unless given.                                                                                   |
+| `list`         | People told one by one: rows of `PERSON_FIELDS`.                                                                                                                   |
+| `clothes`      | Colours of their clothes.                                                                                                                                          |
+| `kind`         | What people they are, where a row does not say: one of `PEOPLES`, or of the world's own.                                                                           |
+| `clearAt`      | Whether one may stand there.                                                                                                                                       |
+| `seed`         | Decides what is left to chance; the world's own unless given.                                                                                                      |
+| `crowds`       | More for `createCrowdSystem`: looks, skins, hair, materials ...                                                                                                    |
+| `createCrowds` | Another maker of crowds: `dressedPeople` (dressed-people.js), for people in clothes of the world's own. It is told all that `createCrowdSystem` is, and `workers`. |
 
 ### sky
 

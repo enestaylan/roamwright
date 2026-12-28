@@ -356,6 +356,20 @@ createCrowdSystem({ scene, camera, orderCrowdLook: createBodyOrders(workers).ord
 
 **Gives back:** The pool of `createPool`, whose `pooled()` says whether there are workers.
 
+## A world's workers do work of its own besides
+
+`worldJobs` of `rendering/world/world-jobs.js`. What the workers of a world do: people's bodies, the tiles of the clouds and of what is built, the cover of the ground, the pictures of trees seen from afar. A world that has more for them to do writes a worker of its own round these, and names it to `createWorldWorkers`.
+
+```js
+// the world's own worker
+import { worldJobs } from 'roamwright/rendering/world/world-jobs.js';
+import { attachWorker } from 'roamwright/runtime/workers/worker.js';
+
+attachWorker({ port: self, jobs: { ...worldJobs(), 'my town': ({ seed }) => ({ seed }) } });
+```
+
+**Gives back:** The jobs by name, for `attachWorker`.
+
 ## An address for each place, that the browser's Back and Forward follow
 
 `parseRoutePath` of `runtime/pages/url-router.js`. Browser URL address bar and history router for explorable worlds: normalises paths under a site base folder, consumes `?r=<path>` fallback redirects, parses slugged route segments, defers deep link arrival behind a settle window, keeps `history` and `document.title` synchronized with the active view, and handles browser Back/Forward navigation. Worker-safe: host objects enter via parameters.

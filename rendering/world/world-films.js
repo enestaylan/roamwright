@@ -290,8 +290,6 @@ export function createWorldFilms({
   };
 }
 
-const BREAST = 1.2; // metres over the ground at which a wall stops one who acts, and a film's lens
-
 /**
  * The stage of the films whose people act, fetched only for a world that has one.
  *
