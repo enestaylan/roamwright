@@ -296,3 +296,18 @@ test("a crowd's hair and skin are not mixed where the hair thins out: each takes
     assert.equal(pale, -1, `point ${pale}: ${color.subarray(pale * 3, pale * 3 + 3)}`);
   }
 });
+
+test('so many of a town have an umbrella with them as it is told, and nobody whose hands are full', () => {
+  const holds = look => look.has?.some(([thing]) => thing === 'umbrella') ?? false,
+    share = umbrellas => {
+      const looks = wardrobeOf({ city: 'american', season: 'cool', umbrellas });
+      return looks.filter(holds).reduce((sum, { weight }) => sum + weight, 0) / looks.reduce((sum, { weight }) => sum + weight, 0);
+    };
+  assert.equal(share(0), 0);
+  assert.ok(Math.abs(share(0.3) - 0.3) < 0.08, `${share(0.3)} of them`);
+  assert.ok(share(1) > share(0.3));
+  for (const { has, child } of wardrobeOf({ city: 'american', season: 'cool', umbrellas: 1 }).filter(holds)) {
+    assert.ok(!child);
+    assert.ok(!has.some(([thing]) => ['cup', 'phone', 'stick', 'pram'].includes(thing)), `${has}`);
+  }
+});

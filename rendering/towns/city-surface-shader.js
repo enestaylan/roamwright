@@ -6,6 +6,7 @@
  * @module
  */
 
+import { lampSpillRead } from '../light/lamp-light.js';
 import { SURFACE } from '../../geometry/builder/city-surface.js';
 import { readStreetHeight, streetHeightFragment, streetHeightVertex } from './street-heights.js';
 
@@ -21,9 +22,9 @@ uniform mat4 uMirrorAt;
 uniform vec4 uLampRect;
 uniform vec3 uLampColour, uBeamRect;
 uniform mat3 uGlowColours;
-uniform float uWet, uNight, uMirrorOn, uPolish, uPlain;
+uniform float uWet, uNight, uGleam, uMirrorOn, uPolish, uPlain;
 ${streetHeightFragment}
-varying vec4 vPaint; varying vec2 vAlong; varying vec2 vSeen; flat varying vec2 vMade;
+${lampSpillRead}varying vec4 vPaint; varying vec2 vAlong; varying vec2 vSeen; flat varying vec2 vMade;
 float cityGloss, cityMetal, cityGlow, cityRough, cityStands;
 float cityHash(vec2 p) { vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973)); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float cityJoint(float e, float halfWide, float pixel) { return clamp((halfWide - e) / max(pixel, 1e-4) + 0.5, 0.0, 1.0); }
