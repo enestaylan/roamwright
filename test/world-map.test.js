@@ -321,3 +321,12 @@ test('an atlas is readied ahead of its first opening, once a size', async () => 
   await settled();
   assert.deepEqual(done, ['letters', 10, 20]);
 });
+
+test('the open map tells whose data it is made of, with a link where one is given', () => {
+  const credits = [{ text: 'Map data by the surveyors', url: 'https://example.org/licence' }, { text: 'Heights by hand' }],
+    foot = mapOn({ credits }).map.element.querySelector('.wm-credits');
+  assert.equal(foot.querySelector('a').href, credits[0].url);
+  assert.equal(foot.querySelector('span').textContent, credits[1].text);
+  assert.equal(mapOn().map.element.querySelector('.wm-credits'), null);
+  assert.throws(() => mapOn({ credits: [{ url: 'https://example.org' }] }), /credits/);
+});

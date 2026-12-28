@@ -172,6 +172,11 @@
         line-height: 1.4;
         color: var(--muted);
       }
+      .credits {
+        margin: 0.9rem 0 0;
+        color: var(--muted);
+        font-size: 0.8rem;
+      }
       .built {
         margin-top: 1.6rem;
         padding-top: 1.1rem;
@@ -1100,58 +1105,29 @@
             <span class="state">Being built</span>
           </div>
         </li>
-        <li class="soon">
-          <svg
-            viewBox="0 0 300 300"
-            role="img"
-            aria-label="A drawing: towers with bright screens round a square at night, yellow cabs below"
-          >
-            <defs>
-              <linearGradient id="night" x2="0" y2="1">
-                <stop stop-color="#101a35" />
-                <stop offset="0.62" stop-color="#3b2f5c" />
-                <stop offset="1" stop-color="#7b4569" />
-              </linearGradient>
-            </defs>
-            <rect width="300" height="300" fill="url(#night)" />
-            <path
-              fill="#1b2444"
-              d="M0 120h38v180h-38zM34 84h40v216h-40zM228 70h40v230h-40zM262 108h38v192h-38zM196 110h36v190h-36zM70 112h34v188h-34z"
+        <li>
+          <a href="examples/times-square/index.html">
+            <img
+              src="docs/times-square.jpg"
+              alt="Times Square from the red steps: a paved square between glass towers, the narrow tower at its far end"
             />
-            <path
-              fill="#e9c983"
-              d="M4 130h4v6h-4zM4 144h4v6h-4zM4 158h4v6h-4zM4 172h4v6h-4zM4 186h4v6h-4zM4 200h4v6h-4zM4 214h4v6h-4zM4 228h4v6h-4zM13 130h4v6h-4zM13 144h4v6h-4zM13 158h4v6h-4zM13 172h4v6h-4zM13 186h4v6h-4zM13 200h4v6h-4zM13 214h4v6h-4zM13 228h4v6h-4zM22 130h4v6h-4zM22 144h4v6h-4zM22 158h4v6h-4zM22 172h4v6h-4zM22 186h4v6h-4zM22 200h4v6h-4zM22 214h4v6h-4zM22 228h4v6h-4zM270 118h4v6h-4zM270 132h4v6h-4zM270 146h4v6h-4zM270 160h4v6h-4zM270 174h4v6h-4zM270 188h4v6h-4zM270 202h4v6h-4zM270 216h4v6h-4zM270 230h4v6h-4zM279 118h4v6h-4zM279 132h4v6h-4zM279 146h4v6h-4zM279 160h4v6h-4zM279 174h4v6h-4zM279 188h4v6h-4zM279 202h4v6h-4zM279 216h4v6h-4zM279 230h4v6h-4zM288 118h4v6h-4zM288 132h4v6h-4zM288 146h4v6h-4zM288 160h4v6h-4zM288 174h4v6h-4zM288 188h4v6h-4zM288 202h4v6h-4zM288 216h4v6h-4zM288 230h4v6h-4z"
-            />
-            <path fill="#2a3560" d="M118 300V96l14-10v-20h2v-24h4v24h2v20l14 10v204zM156 300V96h0z" />
-            <path fill="#232d54" d="M150 300V120h36V300z" />
-            <path fill="#ff5a5f" d="M40 96h28v34h-28z" />
-            <path fill="#29c5d8" d="M40 136h28v46h-28z" />
-            <path fill="#ffd23f" d="M40 190h28v30h-28z" />
-            <path fill="#f7f7ff" d="M122 104h28v26h-28z" />
-            <path fill="#ff8c42" d="M122 136h28v40h-28z" />
-            <path fill="#3f8efc" d="M122 182h28v44h-28z" />
-            <path fill="#e84a8a" d="M154 130h28v56h-28z" />
-            <path fill="#7ae582" d="M154 194h28v30h-28z" />
-            <path fill="#ffd23f" d="M200 120h28v40h-28z" />
-            <path fill="#ff5a5f" d="M200 168h28v52h-28z" />
-            <path fill="#3f8efc" d="M234 84h28v60h-28z" />
-            <path fill="#f7f7ff" d="M234 152h28v34h-28z" />
-            <path fill="#ff8c42" d="M234 194h28v30h-28z" />
-            <path fill="#b57bff" d="M74 126h26v58h-26z" />
-            <path fill="#29c5d8" d="M74 192h26v30h-26z" />
-            <path fill="#2b2747" d="M0 262 118 232h70L300 262V300H0z" />
-            <path fill="#ffcf7a" opacity=".35" d="M96 300l34-66h6l-22 66zM206 300l-34-66h-6l22 66z" />
-            <path fill="#f5b81f" d="M28 282q2-10 10-10h26q9 0 13 10h9v10H22v-10z" />
-            <path fill="#f5b81f" d="M212 284q2-9 9-9h22q8 0 12 9h7v9h-54v-9z" />
-            <path fill="#14142a" d="M32 292a6 6 0 1 0 12 0zM64 292a6 6 0 1 0 12 0zM216 293a5 5 0 1 0 10 0zM242 293a5 5 0 1 0 10 0z" />
-          </svg>
-          <div class="card-body">
-            <h3>New York today</h3>
-            <p>Times Square: walls of light, yellow cabs and the crowd below.</p>
-            <span class="state">Being built</span>
-          </div>
+            <div class="card-body">
+              <h3>New York today</h3>
+              <p>
+                Times Square on its true ground plan: plazas, red steps and towers at their real heights. Its lights and its crowd come
+                next.
+              </p>
+              <span class="state">Being built</span>
+            </div>
+          </a>
         </li>
       </ul>
+
+      <p class="credits">
+        Streets, kerbs and houses of New York today: map data ©
+        <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, under the Open Database License. How the world is
+        made: <a href="https://github.com/enestaylan/roamwright/tree/main/examples/times-square">its source</a>.
+      </p>
 
       <section class="built">
         <h2>Built with Roamwright</h2>
