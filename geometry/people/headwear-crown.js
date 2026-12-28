@@ -31,7 +31,12 @@ const TAU = Math.PI * 2,
  * @property {function(number, number): number} [full] How much wider it is at an angle and a share of the way up.
  */
 
-/** The same angle, -pi to pi. */
+/**
+ * The same angle, -pi to pi.
+ *
+ * @param {number} a Radians.
+ * @returns {number}
+ */
 export const turned = a => ((((a + Math.PI) % TAU) + TAU) % TAU) - Math.PI;
 
 /**

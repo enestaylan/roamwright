@@ -98,7 +98,7 @@ const ROWS = {
   },
 };
 
-/** The names there are. */
+/** What a look may name in its `has`, and `crownOfOld` be asked for. */
 export const HEADWEAR_NAMES = Object.freeze(Object.keys(ROWS));
 
 const PARTS = ['crown', 'wound', 'edge', 'brim', 'fall'];
