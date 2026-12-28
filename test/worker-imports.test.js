@@ -38,6 +38,33 @@ test('each module is asked for once and given anew, with the names of the page w
   assert.match(last, /sourceURL=http:\/\/town\/worker\.js/, 'an error in it is told by its own name');
 });
 
+test('a name for a folder, and what is loaded only when asked for, are written out too', async () => {
+  Object.assign(FILES, {
+    'http://town/late.js': "/** @type {import('./no-such.js').Late} */\nexport const jobs = { late: () => import('./job.js') };\n",
+    'http://town/job.js': "import { plain } from 'town/plain.js';\nimport { gone } from 'elsewhere/gone.js';\n",
+  });
+  const entry = await workerImports('http://town/late.js', { 'town/': 'http://town/' }),
+    texts = await Promise.all(written.map(blob => blob.text()));
+  assert.deepEqual(asked, ['http://town/late.js', 'http://town/job.js', 'http://town/plain.js']);
+  assert.match(texts.at(Number(entry.slice(5))), /import\('\.\/no-such\.js'\)[^]*import\('blob:1'\)/);
+  assert.match(texts[1], /from 'blob:0'[^]*from 'elsewhere\/gone\.js'/);
+});
+
 test('a worker that is missing is told', async () => {
   await assert.rejects(workerImports('http://town/none.js', {}), /none\.js: 404/);
+});
+
+test('a name that stands for a folder leads into it, and one in the comment of a module to nothing', async () => {
+  const told = "/**\n * import { hill } from 'lib/hill.js';\n */\nimport { flat } from './flat.js';\nexport const hill = flat;\n";
+  Object.assign(FILES, {
+    'http://town/own.js': "import { hill } from 'lib/hill.js';\nhill;\n",
+    'http://lib/hill.js': told,
+    'http://lib/flat.js': 'export const flat = 0;\n',
+  });
+  const entry = await workerImports('http://town/own.js', { 'lib/': 'http://lib/' });
+  const texts = await Promise.all(written.map(blob => blob.text())),
+    hill = texts.findIndex(text => text.includes('sourceURL=http://lib/hill.js'));
+  assert.equal(texts.length, 3, 'the modules of the folder are given anew too');
+  assert.ok(texts[Number(entry.slice(5))].includes(`from 'blob:${hill}'`));
+  assert.ok(texts[hill].startsWith("/**\n * import { hill } from 'lib/hill.js';\n"), 'the comment stays as it was');
 });
