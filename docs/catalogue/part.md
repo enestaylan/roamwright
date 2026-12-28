@@ -1029,6 +1029,19 @@ sampleSurface(ground, 8, 8, (u, v) => [16 * u, 2 * Math.sin(u * Math.PI), 16 * v
 const parts = ground.parts(); // 128 triangles
 ```
 
+## A dais of steps for a throne, an altar or a statue; a throne of stone, whole or smashed; an armillary or a clockwork of nested rings; the marks of claws
+
+`steppedDais` of `geometry/props/ruined-seats.js`. What stood at the heart of a dead city: a dais of stepped courses with its paving heaved, a throne of stone smashed as far as it is told, and an instrument of nested rings that still counts, on its spindle; and the scores a beast's claws left on a stone's foot.
+
+```js
+import { standing } from 'roamwright/geometry/props/craft.js';
+import { ringInstrument, smashedThrone, steppedDais } from 'roamwright/geometry/props/ruined-seats.js';
+
+const { top } = steppedDais(into, { half: 6 });
+smashedThrone(into, { at: top.at.clone().multiply(standing(0, 0, -4)), wreck: 0.7 }); // its front to +z
+ringInstrument(into, { at: top.at });
+```
+
 ## A dead beast that lies on the ground, neither sunk in it nor over it
 
 `layOnSide` of `motion/people/figure-rest.js`. Where a figure rests on its side. A body turned over about the line it stands on would sink or float by whatever its lowest point comes to: how far that lies below the figure's origin once it is rolled belongs to the body (a paw's reach to the side, a flank's depth), so it is read from the figure's own points, as it stands, and kept for its geometry.
@@ -1129,6 +1142,17 @@ import { clothDoll, ragBeast } from 'roamwright/geometry/props/toy-parts.js';
 const into = new GeometryBuilder();
 const { crown } = clothDoll(into, { cloth: 0x4a4552, hair: 0x241b15 });
 ragBeast(into, { fur: 0x6d6459, ears: 0.05, tooth: 0xf3ecd8 });
+```
+
+## A dome of copper or bronze plates, whole or half buried; a crown worked in metal on a wall, a door or a shield
+
+`metalDome` of `geometry/props/metal-dome.js`. A dome of metal plates laid between ribs, whole over a hall or sunk to its shoulder in ash or sand; and a crown of a band and tall points worked into such a curve, for the arms of who built it.
+
+```js
+import { metalDome, wroughtCrown } from 'roamwright/geometry/props/metal-dome.js';
+
+const { side } = metalDome(into, { radius: 8, down: 1.3 }); // its middle on the ground, so that much of it stands out
+wroughtCrown(into, { at: side.at, wide: 4 });
 ```
 
 ## A dome on a tower, a gatepost or a rotunda; a dome of stained glass, from outside or within
@@ -1511,6 +1535,22 @@ shape.within(0, 0, 0); // true: rock
 
 **Gives back:** `within(x, y, z)`, whether there is rock; `cover`, how many metres of it at least lie round a point; `axisAt(y, out)`; `bench(x, z)`; `gate` with where it is (`at`); the `hollows`; `sheared(x, y, z)`, how far a point is on a sheared face, and `under(x, y, z)`, how near under a hollow's mouth, both 0 to 1.
 
+## A floor of mosaic in panels, each with its own picture, without end or for a hall; a picture of my own laid in small stones; a hole broken in a floor
+
+`createMosaicFloor` of `rendering/land/mosaic-floor.js`. A floor of mosaic that runs to the horizon: square panels of small coloured stones, each with a picture of its own inside a border, set in dark grout. The panels are drawn once on a sheet, and the card picks one of them for each place of the floor, so none repeats beside itself. One panel can be a picture of your own, laid in the same stones; and holes can open in the floor, which is an inch thick over nothing.
+
+```js
+import { Scene } from 'three';
+import { createNoise } from 'roamwright/math/numbers/noise.js';
+import { createHash, mulberry32 } from 'roamwright/math/numbers/random.js';
+import { createFloorHole, createMosaicFloor } from 'roamwright/rendering/land/mosaic-floor.js';
+
+const random = mulberry32(7),
+  { fbm } = createNoise(createHash(7)),
+  sheet = { random, noise: fbm, palettes: [['#8a3a2a', '#c8a060', '#2a3a5a', '#d8d0b8']], panels: 2 };
+new Scene().add(createMosaicFloor({ ...sheet, panel: 8, reach: 400 }), createFloorHole(random));
+```
+
 ## A floor of patterned stone in a temple, a hall or a tomb, whole or damaged
 
 `figuredFloor` of `geometry/towns/floor-parts.js`. Floors with a pattern: eight-sided flags with small squares between them, plain or each cut with a figure, scored and torn up where something has been across them; and square flags in bands of two stones about the middle, with what was dug through them left open. A floor of plain square flags is `flagFloor` (masonry-parts.js). Worker-safe.
@@ -1776,6 +1816,20 @@ const held = new GeometryBuilder();
 clayBomb(held, { wide: 0.11, clay: 0x4d3a30 });
 boneWhistle(held, { long: 0.14, holes: 3 });
 ```
+
+## A grove of old trees by a town, or a nursery of young ones in rows
+
+`growTownGroves` of `geometry/towns/town-groves.js`. The trees a town grows outside its walls: groves of old ones standing about a middle, and nursery rows of young ones set out in lines to be lifted and sold. It says where each stands, on dry ground only; which tree it is, is whoever draws them's.
+
+```js
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+import { growTownGroves } from 'roamwright/geometry/towns/town-groves.js';
+
+const kit = { f: { water: 0, world: (u, v) => [u, -v] }, Y: () => 4, solid: () => {} },
+  trees = growTownGroves(kit, { groves: [{ u: 0, v: 40, r: 30, n: 9 }], nursery: [{ u: 60, v: 0, rows: 4, per: 12, gap: 1.4, row: 2 }] }, mulberry32(3));
+```
+
+**Gives back:** Sixteen numbers a tree, its place in the land; a tree of scale 1 is an old one of full height.
 
 ## A hall or a cave hewn out of columns of rock
 
@@ -2652,6 +2706,20 @@ const { boughs } = bole(into, { high: 4, boughs: 7, top: 'whole' });
 for (const { at } of boughs) silkNest(into, { at, long: 0.7, odds: 0.5 }); // in every other fork
 ```
 
+## A net slung across a harbour, over a pit or under a high bridge
+
+`createSlungNet` of `rendering/towns/slung-net.js`. A net slung between ropes, seen from near and from far: one sheet through its knots, drawn with a card of knotted cord cut out by its alpha, so the mesh reads as netting at its own fine scale and goes thread-like with distance, rather than being built cord by cord.
+
+```js
+import { createSlungNet } from 'roamwright/rendering/towns/slung-net.js';
+
+const net = createSlungNet({
+  position: new Float32Array([0, 2, 0, 4, 1.4, 0, 0, 2, 3]),
+  uv: new Float32Array([0, 0, 4, 0, 0, 3]), // metres
+  index: new Uint32Array([0, 2, 1]),
+});
+```
+
 ## A pack on someone's back or on the ground by a fire
 
 `marchPack` of `geometry/props/pack-parts.js`. A soldier's or a traveller's pack: a soft sack that sags to its foot, drawn in under a flap that is buckled down before it, with straps to go over the shoulders behind and a pouch at each side it is told. A bedroll, a pan or a spade goes on its `top`, or at its `sides`.
@@ -3056,6 +3124,17 @@ pouch(new GeometryBuilder(), { colour: 0x7a4a2a, form: [0.14, 0.12, 0.05] });
 
 **Shown by:** [scenes-tailor.js](../../examples/scenes-tailor.js).
 
+## A prisoner grown into a wall, a statue that struggles out of the stone, or a beast held by roots
+
+`heldCaptive` of `geometry/props/held-captive.js`. Somebody or something taken into a wall and held there: a gaunt body straining out of it at the waist, its head bowed or thrown back, a man's or a beast's, horned or not, arms that claw at the air, and what holds it wound over its breast and throat.
+
+```js
+import { standing } from 'roamwright/geometry/props/craft.js';
+import { heldCaptive } from 'roamwright/geometry/props/held-captive.js';
+
+heldCaptive(into, { at: standing(0, 0, 0.4), size: 2.1, seed: 9 });
+```
+
 ## A prisoner's irons, or some of them
 
 `shackles` of `geometry/people/shackles.js`. The irons a prisoner wears: a strap round the waist, cuffs on wrists and ankles, and a press that holds the jaw shut.
@@ -3397,9 +3476,9 @@ hoopTent(into, { wide: 3.9, high: 2.5 });
 hoopTent(into, { wide: 3.9, high: 2.5, burnt: 0.45, gone: 0.3, fallen: 0.8, seed: 3 });
 ```
 
-## A round tower of stone that is seen from close by, or climbed past
+## A round tower of stone that is seen from close by, or climbed past, whole or fallen in
 
-`coursedTower` of `geometry/towns/coursed-tower.js`. A round tower laid block by block, for one that is seen from near: courses of dressed stone on a dark core, drawing in as they rise, some of them weathered back; string courses, slits winding up it, corbels under its head, a parapet, and a low dome inside that. `roundTower` (masonry-parts.js) is the same from afar, smooth and far lighter. Worker-safe.
+`coursedTower` of `geometry/towns/coursed-tower.js`. A round tower laid block by block, for one that is seen from near: courses of dressed stone on a dark core, drawing in as they rise, some of them weathered back; string courses, slits winding up it, corbels under its head, a parapet, and a low dome inside that. Told `broken` it is a ruin: hollow, open to the sky, one side of it come down. `roundTower` (masonry-parts.js) is the same from afar, smooth and far lighter. Worker-safe.
 
 ```js
 import { createHouseKit, createUnitShapes } from 'roamwright';
@@ -3408,6 +3487,7 @@ import { coursedTower } from 'roamwright/geometry/towns/coursed-tower.js';
 const houses = createHouseKit({ shapes: createUnitShapes() });
 const into = houses.site(houses.kitNew(), { seed: 3 });
 const { top } = coursedTower(into, { wide: 6.6, high: 27, strings: [0.33, 0.67], slits: 7, dome: 2.4, stone: 0xcfc3a4 });
+coursedTower(into, { aside: 14, wide: 10, high: 8, course: 0.9, blocks: 14, deep: 1.3, broken: 0.8, brokenTo: 0.6 }); // of rough blocks, long fallen in
 ```
 
 ## A round wall of logs, a ring of boulders or a roof of turf
@@ -3468,6 +3548,17 @@ shellPad(builder, { at: [0, 0.54, 0.4], long: 0.36, wide: 0.33, ...hues });
 shellCowl(builder, { at: [0, 0.42, -0.1], ...hues });
 ```
 
+## A scarecrow or an effigy on its stake, or a field of bound figures seen from far off
+
+`raggedFigure` of `geometry/props/ragged-figure.js`. A small figure in rags with its arms up and out and its legs apart, looking to +z: a scarecrow on its stake, an effigy, somebody bound, for a field of them seen from far off. It has no face and little shape; near ones are rounded.
+
+```js
+import { standing } from 'roamwright/geometry/props/craft.js';
+import { raggedFigure } from 'roamwright/geometry/props/ragged-figure.js';
+
+raggedFigure(into, { at: standing(4, 1.3, 0), size: 0.9 });
+```
+
 ## A scorpion near the camera that walks and stings
 
 `createScorpionActing` of `motion/acting/scorpion-acting.js`. A scorpion on its own skeleton (rendering/animals/scorpion-figure.js), or two locked together, as one of a film's cast: its legs step as far as it has gone, and in the pose `strike` its tail comes over.
@@ -3480,6 +3571,27 @@ const { poseActor } = createFigurePose({ creatures: { scorpion: createScorpionAc
 ```
 
 **Gives back:** `motion`, `place`.
+
+## A sea serpent, a giant worm or a centipede as long as a ship, whose body follows the way its head has gone
+
+`createTrailingBeast` of `rendering/animals/trailing-beast.js`. A great beast of many segments that follows its own head: wherever the head is moved, each segment lies where the head was when it had come that much less far, so it winds after it through the water, over the ground or in the air, and slides under after it; where the head has not yet been, the body lies straight behind. Over that its back rises and falls in humps that run down its length, it winds from side to side, its limbs row in waves, and its head does what its mood has it do: it tosses, rears, gapes and snaps.
+
+```js
+import { BoxGeometry, Float32BufferAttribute, Group, MeshStandardMaterial, Uint16BufferAttribute } from 'three';
+import { createTrailingBeast } from 'roamwright/rendering/animals/trailing-beast.js';
+
+// a skin whose corners hang on the bones: 0 the head, 1 the jaw, then a bone for each segment, then each limb's two
+const skin = new BoxGeometry(2, 1, 12).translate(0, 0, -6),
+  { count } = skin.attributes.position;
+skin.setAttribute('skinIndex', new Uint16BufferAttribute(new Uint16Array(count * 4).fill(2), 4));
+skin.setAttribute('skinWeight', new Float32BufferAttribute(Array.from({ length: count * 4 }, (_, i) => (i % 4 ? 0 : 1)), 4));
+const worm = new Group(),
+  { update } = createTrailingBeast(worm, skin, new MeshStandardMaterial(), { head: 4, hinge: 1, middles: [-3, -5, -7], rides: [0, 0, 0] });
+worm.position.set(10, 0, 40);
+update(1 / 60, 0);
+```
+
+**Gives back:** `update` is called each frame while it is shown, `hide` once when it is not: it forgets the way it came.
 
 ## A sea, a lake or a river as a mirror is told of it
 
@@ -3825,6 +3937,21 @@ hewnPassage(room, { stations }); // a stair of fourteen steps, three metres down
 ```
 
 **Gives back:** `hewnPassage`, `passageAt`.
+
+## A storm's cloud that closes over the whole sky and opens again
+
+`createCloudLid` of `rendering/sky/cloud-lid.js`. A lid of cloud that closes over the stars, the moon and the sun, for a storm that comes up over one place while its scene is played.
+
+```js
+import { Color, Scene } from 'three';
+import { createCloudLid } from 'roamwright/rendering/sky/cloud-lid.js';
+
+const lid = createCloudLid({ radius: 1900 });
+new Scene().add(lid.mesh);
+lid.close(0.8, new Color(0x5a616c));
+```
+
+**Gives back:** `close` says how much of the sky it hides, 0 to 1, and its colour.
 
 ## A stretcher, or somebody asleep or sick under a blanket
 
@@ -4307,6 +4434,22 @@ const isLevel = high - low < 0.3;
 
 **Gives back:** The middle of each, and its turn: its own x runs along the way.
 
+## A wall or a maze of living roots, or roots that lie over the ground like a net
+
+`rootWall` of `geometry/plants/root-wall.js`. Walls of living roots as high as a house, for a maze, a hedge round something that keeps itself shut, or the bank of a drowned wood: a dark mat with a ragged top at the heart, great roots that rise out of the ground along it like boles, and others woven along its faces; and single roots that lie over the ground, now under the earth and now out of it.
+
+```js
+import { GB } from 'roamwright/geometry/builder/builder.js';
+import { groundRoot, rootWall } from 'roamwright/geometry/plants/root-wall.js';
+import { createNoise } from 'roamwright/math/numbers/noise.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+
+const [roots, crowns] = [new GB(), new GB()],
+  random = mulberry32(4);
+rootWall(roots, crowns, { from: [-10, 0], to: [10, 4], height: 7, way: 1, random, noise: createNoise(4) });
+groundRoot(roots, { x: 0, z: 9, turn: 0.4, length: 14, radius: 0.3, depth: 1, random, groundAt: () => 0 });
+```
+
 ## A wall, a gate or a court sheathed in the light of a power
 
 `createWallSheen` of `rendering/effects/wall-sheen.js`. A sheen of light that stands over a line on the ground, as a power does over the walls it guards: brightest at its foot and fading to nothing at its head, over every side of a court or along one wall. It adds light and hides nothing. One draw.
@@ -4689,6 +4832,23 @@ fadedWash(into, { at: front.at, wide: 46, high: 30, wash: 0xa06e60, faded: 0xa88
 stoneWound(into, { at: front.at, up: 18, aside: -8 });
 ```
 
+## An old paved road on a bank through a desert or a marsh, half its slabs heaved or gone
+
+`causewayHeights` of `geometry/towns/paved-causeway.js`. An old road raised over sand or marsh on a bank of dressed stone: its paving of squared slabs, some gone, its kerbs, the courses of its banks laid back at a slope. It is built in pieces along x, each at a height of its own that follows the ground and steps little from the last.
+
+```js
+import { standing } from 'roamwright/geometry/props/craft.js';
+import { causewayHeights, causewayPiece } from 'roamwright/geometry/towns/paved-causeway.js';
+
+const ground = x => Math.sin(x * 0.05) * 2;
+causewayHeights({ pieces: 4, long: 12, heightAt: ground }).forEach((y, i) => {
+  const middle = (i - 1.5) * 12;
+  causewayPiece(into, { at: standing(middle, y, 0), stands: y - ground(middle), seed: i + 1 });
+});
+```
+
+**Gives back:** The height of each one's paving.
+
 ## An open bag or satchel standing on the ground or held in two arms
 
 `openSatchel` of `geometry/props/satchel-part.js`. A satchel of hide, open, with room in its mouth for what sticks out of it: letters, cards, scrolls, herbs. One that hangs shut at a belt is `satchel` in `geometry/people/bag-parts.js`.
@@ -5002,19 +5162,6 @@ layCoinRows(into, { stations: [[0, 0.046, 0.047], [-0.14, 0.038, 0.04], [-0.24, 
 coinHeap(into, { wide: 0.7, deep: 0.45, high: 0.06, count: 90 }); // what fills a chest
 ```
 
-## Coins, blades, crowns, polished stone, obsidian, coals
-
-`createShinyMaterial` of `rendering/materials/bright-materials.js`. The two materials of what is not dull: one that takes the light as metal, polished stone or something wet does, by the name of its look, and one that no light changes, for coals, a light in ice, or a shadow that goes by itself. Both take the colours of the builders' corners.
-
-```js
-import { createShinyMaterial, createUnlitMaterial } from 'roamwright/rendering/materials/bright-materials.js';
-
-const coins = createShinyMaterial('struck'),
-  embers = createUnlitMaterial(),
-  shadow = createUnlitMaterial({ opacity: 0.24 }),
-  threads = createUnlitMaterial({ color: 0xdde6f6, opacity: 0.4, both: true });
-```
-
 ## Cold or pale flames along the rim of a gate, a ring or a pit
 
 `createEdgeFlames` of `rendering/effects/edge-flames.js`. Small tongues of pale fire that lick along an edge: the rim of a gate into somewhere else, a ring drawn on a floor, the lip of a pit. They sway and stretch where they are, each in its own time, and are one draw. They cast no light by themselves.
@@ -5132,7 +5279,7 @@ update(seconds); // from the throw on
 
 **Gives back:** The things, and what puts them where they are so long after the throw began.
 
-## Doors, windows, lamps, a driver's box and a roof rail for a coach of my own
+## Doors, windows, painted panels, lamps, a driver's box and a roof rail for a coach of my own
 
 `coachDoor` of `geometry/vehicles/coach-fittings.js`. What makes a body into a coach: its doors and windows, the lamps, the box its driver sits on, a boot, and a rail for what lies on the roof. Each finds its place on the joint it stands on, and has one by itself. Worker-safe.
 
@@ -5255,6 +5402,19 @@ bakeSheetRows(sheet, 0, 129, (land, k, x, z) => (land.heights[k] = 8 + 4 * Math.
 bakeSheetNormals(sheet);
 ```
 
+## Far fields, some green and some ripe, as the colours of a plain
+
+`fieldPatchwork` of `geometry/land/field-patchwork.js`. The colours of a plain of fields seen from a height or from afar, where no crop stands on the ground: plots green or ripe, each its own, with the furrows faintly across them.
+
+```js
+import { createNoise } from 'roamwright/math/numbers/noise.js';
+import { fieldPatchwork } from 'roamwright/geometry/land/field-patchwork.js';
+
+const { fbm } = createNoise(7);
+const tint = fieldPatchwork({ fbm, plot: [43, 72], green: [65, 99, 48], ripe: [197, 153, 87] });
+tint(120, -40); // [red, green, blue], 0 to 255
+```
+
 ## Farmland parted into fields, each put to its use, with its yards and tracks
 
 `createFieldSurvey` of `geometry/towns/field-survey.js`. Parts a farmed land into parcels, as people have parted it over a long time, and says what each is put to.
@@ -5375,6 +5535,20 @@ import { tieredHeap } from 'roamwright/geometry/props/tiered-heap.js';
 
 tieredHeap(new GeometryBuilder(), { across: 5, along: 8, tiers: 3, tones: [0xa95132, 0xc28d42] });
 tieredHeap(new GeometryBuilder(), { each: [0.115, 0.066, 0.21], split: true, tones: [0xb1a389, 0x4a4840] });
+```
+
+## Fur, sacks, earth, coins, blades, crowns, polished stone, obsidian, coals
+
+`createMatteMaterial` of `rendering/materials/bright-materials.js`. Three plain materials: one for what is dull, as hide, cloth and earth; one that takes the light as metal, polished stone or something wet does, by the name of its look, and one that no light changes, for coals, a light in ice, or a shadow that goes by itself. All take the colours of the builders' corners.
+
+```js
+import { createMatteMaterial, createShinyMaterial, createUnlitMaterial } from 'roamwright/rendering/materials/bright-materials.js';
+
+const coins = createShinyMaterial('struck'),
+  embers = createUnlitMaterial(),
+  rats = createMatteMaterial(), // the cheapest that takes the light
+  shadow = createUnlitMaterial({ opacity: 0.24 }),
+  threads = createUnlitMaterial({ color: 0xdde6f6, opacity: 0.4, both: true });
 ```
 
 ## Gear or tattoos that few of my people have, not in the first load
@@ -5535,6 +5709,23 @@ const night = { value: 0 }, // 1 when it is dark
 ```
 
 **Gives back:** For `standPlaceTown`'s `plain`, or a `Town`'s walls and roofs, `createTowns`' gables and its mesh for the distance. **Shown by:** [from-map-town.js](../../examples/from-map-town.js).
+
+## Houses with plain walls that a fire blackened, for the morning after a sack
+
+`sootOnHouses` of `rendering/towns/burned-houses.js`. The soot a fire leaves on the walls of houses that were burned and still stand: the whole wall smoked darker towards its top, over each opening of each storey a plume that narrows as it climbs, a band under the parapet where the fire came over it, and a splash of ash at the wall's foot. One mesh for a street of them, its patches fading into the wall, laid on whatever the walls are drawn with; put up and taken away as a scene asks.
+
+```js
+import { Scene } from 'three';
+import { createNoise } from 'roamwright/math/numbers/noise.js';
+import { createHash, mulberry32 } from 'roamwright/math/numbers/random.js';
+import { sootOnHouses } from 'roamwright/rendering/towns/burned-houses.js';
+
+const { fbm } = createNoise(createHash(3)),
+  houses = [{ x: 0, y: 0, z: 0, w: 9, d: 7, h: 6.2, rot: 0.3 }]; // their middles on the ground, how large they are and how they are turned
+new Scene().add(sootOnHouses(houses, { random: mulberry32(5), noise: fbm }));
+```
+
+**Gives back:** In the world's own metres, moved by nothing.
 
 ## How far each place lies from what people built, for what wears or roughens the ground
 
@@ -5906,6 +6097,20 @@ const { buildBody } = createFigureBuilder({ finish: parts => mixSkin(parts, 0xd8
 const swimmer = buildBody({ bare: 1, skin: 0x2f4a78 }, 3, 0);
 ```
 
+## People round a fire who talk with one another, without a crowd or a film
+
+`settleToTalk` of `motion/people/fireside-talk.js`. People who sit in a round and talk: each looks from one to another, nods, and raises a hand when it is their turn. For figures that sit there already and do nothing else, as those far off round a camp's hearth; one that a crowd or a film moves has its own ways.
+
+```js
+import { Object3D } from 'three';
+import { settleToTalk, talkInTurn } from 'roamwright/motion/people/fireside-talk.js';
+
+const part = () => new Object3D();
+const sitter = { group: part(), head: part(), chest: part(), armL: part(), armR: part(), foreL: part(), foreR: part() };
+settleToTalk(sitter, { phase: 1.2 });
+talkInTurn(sitter, 12.5, { phase: 1.2 }); // each frame, with the seconds of the scene
+```
+
 ## People who keep hours, and change places at once when the visitor turns the clock
 
 `createDailyClock` of `motion/crowds/daily-clock.js`. Who is out of doors at which hour, and whether the visitor has just turned the clock.
@@ -6043,6 +6248,17 @@ rubble.update(3); // each frame, the seconds
 ```
 
 **Gives back:** `dispose` leaves shape and material to their owner. **Ends:** `dispose()`.
+
+## Sand or snow banked against a wall, a road or a wreck, or a tongue of it over a pavement
+
+`windDrift` of `geometry/props/wind-drift.js`. Sand or snow that the wind has laid against something or over it: a low mound with a long flank to the wind and a short one behind its crest, thinning to nothing at its edge, on the ground under it.
+
+```js
+import { standing } from 'roamwright/geometry/props/craft.js';
+import { windDrift } from 'roamwright/geometry/props/wind-drift.js';
+
+windDrift(into, { at: standing(2, 0, 0), wide: 6, deep: 3, high: 0.7 }); // the wind comes from +z
+```
 
 ## Scales on a merchant's, an apothecary's or a tax collector's table
 
@@ -6336,6 +6552,28 @@ ahead.finish(); // he is there
 
 **Gives back:** `step` builds one slice if there is time in the frame, `stepNow` one whatever the time; `ready` settles when it can be drawn; `between` builds it a slice at a time with the caller's own breaths between, and waits for that; `finish` builds all that is left.
 
+## Something of a scene that falls, hops, leans, grows or sways as its seconds go by
+
+`createTimedPose` of `motion/machines/timed-pose.js`. Where a thing is at a moment of its scene, told as rows and words: what comes down out of the sky and grows as it nears, a pillar of dust that leans and goes over, a sheet of hail that falls again and again, what is flung and hops before it rolls to rest, a shadow that sways. Each of its ways (`x`, `turn`, `size` and so on) is told by itself, and what is not told is left as it was. Any moment may be asked for, in any order. A prop of several parts, built and moved at once, is `createMovingProp`'s (`rendering/props/moving-prop.js`).
+
+```js
+import { Object3D } from 'three';
+import { createTimedPose } from 'roamwright/motion/machines/timed-pose.js';
+
+const star = new Object3D();
+const fall = createTimedPose(star, {
+  x: [[0, -40], [16, 150, 'even']],
+  y: [[0, 210], [16, 30, 'gathers']],
+  size: [[0, 0.7], [16, 3.3, 'gathers']],
+  turn: { pace: 0.4 }, // radians a second, without end
+  tip: { sways: [0.14, 1] },
+  shown: [0, 16],
+});
+fall(8); // half way
+```
+
+**Gives back:** Puts it there; answers whether it is seen. Nothing is moved while it is not.
+
 ## Something seen through mist or magic, half there
 
 `createFaintMaterial` of `rendering/materials/faint-material.js`. The material of what is barely there: a hill or a town seen through another world's air, a ghost of a house. It is lit as things are, takes the builders' colors, lets what is behind it through, and thins away towards its foot, so that it stands on nothing.
@@ -6390,6 +6628,22 @@ import { tankard } from 'roamwright/geometry/props/held-parts.js';
 
 const into = new GeometryBuilder();
 tankard(into, { pewter: 0x9a8a6a });
+```
+
+## Soot, mud or peeling paint in patches on a coach, a wagon or a door; a roof of battered sheets of copper or iron
+
+`facePatches` of `geometry/vehicles/coach-wear.js`. What a hard road leaves on a coach's body: soot and mud in patches over its paint, and the battered sheets its roof was mended with. Each lies on a face of the body, or on any other flat one. Worker-safe.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { coachBody, coachRoof } from 'roamwright/geometry/vehicles/coach-body.js';
+import { facePatches, roofSheets } from 'roamwright/geometry/vehicles/coach-wear.js';
+
+const yard = new GeometryBuilder();
+const { sides, top } = coachBody(yard, { long: 2.4 });
+for (const side of sides) facePatches(yard, { at: side.at, fits: side, count: 14, tones: [0x1c1612, 0x3a2214] }); // it drove through a fire
+const roof = coachRoof(yard, { at: top.at, fits: top });
+roofSheets(yard, { at: roof.top.at, fits: roof.top, tones: [0x8f5236, 0x5c6e58] });
 ```
 
 ## Sparks, blood and sound for the fights of a film
@@ -6568,6 +6822,18 @@ import { plainBody } from 'roamwright/geometry/vehicles/vehicle-plain-body.js';
 
 const into = { mesh: new VehicleMesh(), glass: new VehicleMesh(), level: 0 }; // as near as can be
 const shuttle = plainBody(into, { long: 5.2, wide: 1.9, high: 2.3, windows: 4, doors: 1, axles: [0.9, 4.2] });
+```
+
+## The broken, piled-up ice of a glacier's back or a frozen sea
+
+`layPressureRidges` of `geometry/land/pressure-ridges.js`. The ridges of a glacier or of sea ice under pressure: broken plates that overlap in short runs, each with the small ones it has thrown off beside it, many small and a few as large as a house, and smaller ones along the ice's own edge. Drawn with the material of ice (`createIceMaterial`).
+
+```js
+import { GB } from 'roamwright/geometry/builder/builder.js';
+import { layPressureRidges } from 'roamwright/geometry/land/pressure-ridges.js';
+
+const ice = new GB();
+const plates = [...layPressureRidges(ice, { ground: () => 0, ridges: { count: 6 } })].flat(); // a ridge at a time: a frame may be drawn between
 ```
 
 ## The campfires of an army or a crowd, seen from far off
@@ -7046,6 +7312,20 @@ const [still, wheels] = parts; // `wheels.places`, where each is put back
 
 **Gives back:** What stands still first, then each moving part after the one it stands on, and the ropes last.
 
+## The people of a whole town, out in its streets, market, squares and harbour, and a garrison at drill
+
+`townFolk` of `motion/crowds/town-folk.js`. The people of a town as plain data, where they walk and stand: walkers up and down its streets and lanes, knots of talkers at the corners, in the squares and in the market, porters and fishermen on the quay, some who wait at a door or sit against a wall; and the garrison at drill on its parade ground. A page makes its crowd of them, and a worker can work them out.
+
+```js
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+import { paradeFolk, townFolk } from 'roamwright/motion/crowds/town-folk.js';
+
+const folk = townFolk(kit, mulberry32(4), plan, { isBlocked: (x, z) => solidAt(x, z) }),
+  garrison = paradeFolk(kit, mulberry32(5)); // { drill, ranks }, or null
+```
+
+**Gives back:** Rows of a crowd (motion/crowds/crowd-stander.js).
+
 ## The plain past a land's border, or a face, a wall or a ditch of a land's own earth, as a mesh
 
 `groundRingsMesh` of `rendering/land/ground-meshes.js`. Meshes of a land's own ground from plain arrays, as workers and the geometry modules make them: the rings of the plain past a land's border, and what is laid over a sheet in its own earth, a cliff's face, a wall's stump or a ditch.
@@ -7260,6 +7540,19 @@ import { brokenTiles } from 'roamwright/geometry/props/broken-tiles.js';
 const leaf = [[[-0.2, 0], [0.1, 0.12], [0.1, -0.12]]]; // corners in metres about the middle of its tile
 brokenTiles(new GeometryBuilder(), { across: 9, along: 11, figure: leaf, groundAt: (x, z) => 0.1 * z });
 ```
+
+## The trees, palms, scrub and stones of a whole land raised from where they were planned to stand, near and far
+
+`raisePlantCover` of `rendering/plants/plant-cover.js`. The plants of a whole country raised over its ground, once it is known where each stands: a batch of each kind to a square of ground, drawn only while the eye is within its range. Trees hand over one by one, near model to far to a picture of it, each at its own distance, so that no line shows where one kind of copy gives way to the next (rendering/batches/cell-lod.js); low growth that is told as a `stand` is drawn as one (rendering/plants/plant-stand.js).
+
+```js
+import { raisePlantCover } from 'roamwright/rendering/plants/plant-cover.js';
+
+const cover = await raisePlantCover(group, placed, { kinds, atlas, view: geometry => geometry });
+cover.update({ x: 0, y: 2, z: 0 }, { nearCap: 135, density: 1, share: 1, lod: { lensScale: 1, farDistance: 900, impostorDistance: 3200, camera } });
+```
+
+**Gives back:** `update` shows the batches near the eye, its height counted, so that from the air the ground below is drawn as from that far; `now` holds `nearCap`, metres to which a near model is drawn at the most, `density` and `share`, how much of the plants and of their ranges is drawn, and `lod`, as `createCellLod` takes it.
 
 ## The wall round a round court or an arena, with bays and pilasters
 
@@ -7538,6 +7831,23 @@ movePart(at, 'rolls', wheels.places[0], { ...vehicleLie(), travel: 12 });
 const barrier = { boom: tips({ to: 1.2 }) }; // the `moves` of a kind: up as its state's `open` goes from 0 to 1
 ```
 
+## To stand on the bed of a river or a lake, with the water's surface overhead and silt in it
+
+`createWaterOverhead` of `rendering/effects/water-overhead.js`. Deep water seen from its bed: the ripples of the surface far overhead, lit only where the light falls almost straight down, their edges bent down into the bed so that no long view ends in the open, and the silt that drifts by with the current. For a scene on the floor of a river, a lake or a sea.
+
+```js
+import { MeshBasicMaterial, Scene } from 'three';
+import { createNoise } from 'roamwright/math/numbers/noise.js';
+import { createWaterOverhead } from 'roamwright/rendering/effects/water-overhead.js';
+
+const { fbm } = createNoise(7),
+  material = new MeshBasicMaterial({ vertexColors: true });
+const water = createWaterOverhead({ parent: new Scene(), material, fbm, level: 18, size: [160, 220] });
+water.update(12.5); // each frame, with the scene's seconds
+```
+
+**Gives back:** `group`, `update`.
+
 ## To stand or swim under the water of a shallow and see it close overhead
 
 `createWaterVeil` of `rendering/water/water-veil.js`. Water seen from within, near a shore: thin sheets one over another between the bed and the surface, each fainter and darker than the one above, that follow the bed and close to nothing where it rises out of the water. One draw. For a scene under the surface of a shallow, where the sea's own sheet is seen only from above.
@@ -7579,6 +7889,20 @@ walk.begin(go, manner, body);
 walk.go(body, go, manner);
 ```
 
+## Tongs, a staff or a rope that reaches from one moving thing to another
+
+`layBetween` of `motion/machines/held-between.js`. Lays something long from one place to another, whichever way that is and however far: tongs from the coin they hold to the hand that holds them, a staff from the ground to a fist, a rope to what it hauls. For what is built standing on its origin along y.
+
+```js
+import { Object3D, Vector3 } from 'three';
+import { layBetween } from 'roamwright/motion/machines/held-between.js';
+
+const tongs = new Object3D(); // 0.5 m long from its origin up
+layBetween(tongs, new Vector3(0, 1, 0), new Vector3(0.3, 1.2, 0), { long: 0.5 });
+```
+
+**Gives back:** Metres from the one to the other. Where that is nothing, it is left as it was.
+
 ## Trees that change to their far versions as the visitor moves, turns or looks through a long lens
 
 `createCoverFit` of `rendering/batches/cover-fit.js`. Fits a land's trees and scrub (`createCellLod`) to where the camera is: now and then as the visitor moves, at once when he turns or changes his lens, and held as they are while a scene's shot lasts, so that no tree changes in the middle of it.
@@ -7609,6 +7933,21 @@ wornAbout(0.4, 210, -80); // 0.4 or more: how far the ground is worn there
 ```
 
 **Gives back:** Takes how far a place is a town's ground by its walls alone (`townMask`, 1 at them to 0) and returns it with its tongues.
+
+## Walls that stop a visitor only while the camp or the barricade stands
+
+`createPassingSolids` of `motion/solids/passing-solids.js`. Walls that are there for a time only: of a camp that is struck, a barricade, a town before it burned. While they are not, nobody walks into them, and they stay in the space's list of what stops a visitor, so that nothing has to be looked for when they come back.
+
+```js
+import { createPassingSolids } from 'roamwright/motion/solids/passing-solids.js';
+
+const colliders = [];
+const walls = createPassingSolids(box => colliders.push(box));
+walls.file([{ x: 4, z: 0, hx: 3, hz: 0.4, rot: 0.2 }]);
+walls.show(false); // struck
+```
+
+**Gives back:** `file` adds walls, now or later, half their breadth and depth and their turn in radians; `show` says whether all of them stand.
 
 ## Water in turmoil over one spot of a pond or a mere: something sinks, drowns or rises there
 

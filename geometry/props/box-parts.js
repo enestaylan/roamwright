@@ -312,3 +312,25 @@ export const ironBands = definePart(
     return { lock: standAt(own, [0, high - 0.09, out + 0.012]) };
   },
 );
+
+/** A handle that stands on a lid: two posts and the bar between them, across its joint. Joint: `grip`, the middle of the bar. */
+export const lidHandle = definePart(
+  'lidHandle',
+  {
+    span: [0.1, 0.02, 1, 'm'],
+    rise: [0.04, 0.005, 0.5, 'm'],
+    thick: [0.012, 0.002, 0.1, 'm'],
+    iron: [IRON],
+  },
+  (into, own) => {
+    const { span, rise, thick, iron } = own;
+    within(into, 'iron', standAt(own, [0, 0, 0]).at, builder => {
+      const color = C(iron),
+        out = (span - thick) / 2,
+        how = { wide: thick, thick, ease: 0, step: 1, end: 1 };
+      for (const side of [-1, 1]) timber(builder, [side * out, 0, 0], [side * out, rise, 0], how, color);
+      timber(builder, [-span / 2, rise + thick / 2, 0], [span / 2, rise + thick / 2, 0], how, color);
+    });
+    return { grip: standAt(own, [0, rise + thick / 2, 0], span, thick) };
+  },
+);

@@ -67,7 +67,8 @@ test('field walls are stones near by, a ridge from afar, and in the way of whoev
   wall([400, 0], [404.5, 0], 1.1);
   const cells = finish();
   assert.deepEqual([feet.length, cells.length], [2, 2]);
-  for (const { mesh, lo, near } of cells) assert.ok(mesh.isInstancedMesh && mesh.count > 10 && lo.isMesh && near === 50);
+  for (const { group, far, range } of cells)
+    assert.ok(group.isInstancedMesh && group.count > 10 && far.isMesh && range > 50 && range < 120);
 });
 
 function grown(country, tufts = 60) {

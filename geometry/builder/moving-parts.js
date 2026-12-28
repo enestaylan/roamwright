@@ -115,7 +115,7 @@ function placesOf(parts) {
  * are the whole that builds.
  *
  * @param {() => object} newInto Makes a builder or a kit of them, one for each part of the list.
- * @param {Object<string, object>} recipe As `assemble` takes it.
+ * @param {Object<string, object | null>} recipe As `assemble` takes it: a part that is `null` is left out.
  * @param {Object<string, string | object | Function>} moves The parts that move, by name, and how: a word (`'rolls'`), a movement
  *   (`swings({ to: 2 })`) or a function, as `movementOf` takes them (motion/machines/part-moves.js). What `ties` two parts together is drawn from its
  *   joint to the one it `joins`, wherever both are.
@@ -123,7 +123,7 @@ function placesOf(parts) {
  * @returns {MovingPart[]} What stands still first, then each moving part after the one it stands on, and the ropes last.
  */
 export function splitMoving(newInto, recipe, moves, options = {}) {
-  const taken = Object.fromEntries(Object.entries(recipe).filter(([name]) => options[name] !== null)),
+  const taken = Object.fromEntries(Object.entries(recipe).filter(([name, own]) => own && options[name] !== null)),
     parts = [];
   // a word no part takes is refused as `assemble` refuses it, before anything is built
   const names = Object.keys(taken);
