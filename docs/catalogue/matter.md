@@ -299,6 +299,21 @@ const swell = createLandSwells({ noise: createNoise(7).fbm, swells: true });
 
 **Gives back:** `swellAt(x, z, inland, held)`: metres to add to the ground at (x, z), `inland` metres from the shore; `held` (0 to 1) is how far the place is kept level.
 
+## A pool or a bowl that mirrors stars that are not there
+
+`createStarWater` of `rendering/water/star-water.js`. Water that holds a night sky whatever sky is over it: stars and a faint cloud of light in an inky black, for the pool of a dream, a seer's bowl or a well into another world. It is painted once and lit by nothing.
+
+```js
+import { Object3D } from 'three';
+import { addStillPool } from 'roamwright/rendering/water/still-pool.js';
+import { createStarWater } from 'roamwright/rendering/water/star-water.js';
+
+const court = new Object3D();
+addStillPool(court, { y: 0.4, radius: 4.2, segments: 48, material: createStarWater() });
+```
+
+**Gives back:** Unlit, and no fog lies on it.
+
 ## A rod, a rail or a tube bent round its corners
 
 `bentPath` of `geometry/shapes/bent-path.js`. The line of a rod or a tube that is bent, not mitred: straight runs with a round bend of one radius at each corner, as a bending machine or a smith's horn leaves them.
@@ -1267,6 +1282,20 @@ outlineRound([left, right]); // the one or more lines round both
 ```
 
 **Gives back:** Metres along the edge, in order, and which of the outline's sides it is.
+
+## The walls round a house or a yard from its corners, with a gap for its door
+
+`outlineWalls` of `math/plane/outline-walls.js`. The plan of the walls round a house, a yard or a precinct: one stretch from each corner of its outline to the next, and two where a door stands in the middle of a side. What the walls are, courses of stone, planks or thorn, is for whoever builds them.
+
+```js
+import { rectangleCorners } from 'roamwright/math/plane/rectangles.js';
+import { outlineWalls } from 'roamwright/math/plane/outline-walls.js';
+
+const shed = outlineWalls(rectangleCorners(0, 0, 6, 4, 0.2), { door: 1, gap: 1.4 }); // [{ from: [x, z], to: [x, z], side: 0 }, ...]
+const jambs = shed.filter(({ jamb }) => jamb !== undefined); // the two pieces beside its door
+```
+
+**Gives back:** Each stretch: the side it stands in and, beside the door, whether it comes before it (0) or after it (1).
 
 ## Thousands of still things whose places are worked out once
 

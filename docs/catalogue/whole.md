@@ -247,6 +247,23 @@ shape.update(1 / 60, new Color(1, 0.84, 0.66));
 
 **Gives back:** `light` is the colour the dust holds, linear.
 
+## A god's or a warren's storm, chains lashing the sea or a field out of the clouds
+
+`createChainStorm` of `rendering/props/chain-storm.js`. A storm of chains: one after another they lash down out of a cloud ahead, here and there over an arc, some near and some far, for as long as it goes on. The chains are `createLashingChains`' (lashing-chains.js), and one may be sent at a place of the world's own between them.
+
+```js
+import { Object3D } from 'three';
+import { createChainStorm } from 'roamwright/rendering/props/chain-storm.js';
+
+const sea = new Object3D(), storm = createChainStorm({ parent: sea, arc: 0.8, near: 145, far: 400 });
+storm.rage(0); // from the clock's 0 s on
+storm.update(0.5, 0.016); // every frame: the clock's seconds, and since the last
+storm.chains.strike([0, 300, -90], [0, 0, -40]); // one of my own
+storm.still();
+```
+
+**Gives back:** `chains`, `rage`, `still`, `update`.
+
 ## A great domed hall in a town of today
 
 `buildDomedHall` of `geometry/towns/landmark-hall.js`. A great domed hall for a town of today: a square of tall windows, half domes leaning on it from four sides, a ring of small windows under the great dome, and four slender towers with galleries. A maker for `planQuarter({ landmarks })`. Worker-safe.

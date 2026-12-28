@@ -25,7 +25,7 @@ import { mulberry32 } from '../../math/numbers/random.js';
 import { inFrame } from '../builder/assemble.js';
 import { groundUnder, placedPart } from '../builder/placed-part.js';
 import { growRootBranch } from '../plants/plant-roots.js';
-import { TRS, stick } from '../builder/primitives.js';
+import { TRS, defaultUnitShapes, stick } from '../builder/primitives.js';
 import { paint } from '../builder/stuff.js';
 import { woodOf } from './front-parts.js';
 import { weedTufts } from './garden-parts.js';
@@ -168,6 +168,7 @@ export const cartWheel = placedPart(
       chance = mulberry32(own.seed),
       wood = woodOf(into, own.wood),
       builder = into[own.stuff],
+      { box } = into.shapes ?? defaultUnitShapes(), // a thing on its own has no house's shapes
       half = wide / 2,
       long = 2 * half * Math.tan(Math.PI / spokes);
     inFrame(into, own, () => {
@@ -180,7 +181,7 @@ export const cartWheel = placedPart(
         stick(builder, [0, half, 0], isGone ? [0, (y + half) / 2, z / 2] : [0, y, z], thick * 0.65, wood);
         if (isGone) continue;
         builder.add(
-          into.shapes.box,
+          box,
           tone,
           TRS(0, y - Math.cos(angle) * thick * 0.45, z - Math.sin(angle) * thick * 0.45, thick, thick * 0.9, long, 0, angle),
         );

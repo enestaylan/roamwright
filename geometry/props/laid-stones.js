@@ -64,12 +64,12 @@ export const stoneLine = definePart(
     small: [0.2, 0.02, 4, 'm'], // how wide the largest of them is
     flat: [0.4, 0.05, 1.5], // how high one stands, times its width
     spread: [0.6, 0, 20, 'm'], // how far to its sides they lie
-    groundAt: [null], // the ground's height by place, `(x, z) => y`, in the frame the whole is built in: `at` counts for it. Level if not said
+    groundAt: [null], // the ground's height by place, `(x, z) => y`, in the frame the whole is built in: `at` counts for it; `true`, as its site knows it. Level if not said
   },
   (into, own) => {
     const { points, from, to, head, apart, high, uneven, cobbles, cobble, small, flat, spread, detail } = own,
       chance = mulberry32(own.seed),
-      under = underOf(own),
+      under = underOf(own, into),
       run = runOf(points),
       body = run.long - head * 0.6,
       places = [],
@@ -128,7 +128,7 @@ export const stoneVein = definePart(
   (into, own) => {
     const { points, thick, shows, strays, every } = own,
       chance = mulberry32(own.seed),
-      under = underOf(own),
+      under = underOf(own, into),
       run = runOf(points),
       many = Math.max(1, Math.round(run.long / every)),
       line = Array.from({ length: many + 1 }, (_, i) => {
@@ -160,7 +160,7 @@ export const dryWall = definePart(
   (into, own) => {
     const { points, high, thick, stones, course, uneven, fallen, detail } = own,
       chance = mulberry32(own.seed),
-      under = underOf(own),
+      under = underOf(own, into),
       run = runOf(points),
       many = Math.max(1, Math.round(run.long / (stones * 0.86))),
       rows = Math.max(1, Math.round(high / course)),

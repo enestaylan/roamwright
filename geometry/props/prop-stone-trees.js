@@ -1,7 +1,8 @@
 /**
  * A petrified forest's trees: trees turned to stone where they grew, bone-pale and whole down to their twigs; trunks broken off
  * at a few metres with stubs of their limbs; and trunks fallen and cracked across into rounds, as stone logs break. Built like any
- * prop into a kit's builders (`stone`, `rubble`) about its own origin, from a stream (`R`) in a fixed order. Worker-safe.
+ * prop into a kit's builders (`stone`, `rubble`) about its own origin, from a stream (`R`) in a fixed order, and drawn as natural
+ * rock is, not as a wall's cut blocks. Worker-safe.
  *
  * @level place
  * @module
@@ -145,5 +146,10 @@ export function createStoneTreeProps({ shapes, palette = {} }) {
       ); // chips of its breaking
   }
 
-  return { stoneTree, stoneStump, stoneLog };
+  // Natural rock: no wall's courses are laid over it where the material draws the two apart.
+  const uncut =
+    build =>
+    (builders, ...told) =>
+      void builders.stone.addUncut(() => build(builders, ...told));
+  return { stoneTree: uncut(stoneTree), stoneStump: uncut(stoneStump), stoneLog: uncut(stoneLog) };
 }
