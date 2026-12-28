@@ -42,6 +42,7 @@ const fixtures = [
   'engine-pieces',
   'stone-and-thread',
   'laid-ground',
+  'walk-in-building',
 ];
 const examples = [
   'small-world.html',

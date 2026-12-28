@@ -626,7 +626,7 @@ looseTool(into, { tool: 'sword', leans: 1.2, down: 'head' }); // on its point
 
 ## A table, a chest, a jug: any furniture or small thing, as it is or with a part changed
 
-`buildThing` of `geometry/props/thing-kinds.js`. The engine's things by name, and the one call that builds one of them, or a world's own. Their recipes are in furniture-kinds.js, audience-kinds.js, entrance-kinds.js, vessel-kinds.js, small-kinds.js, goods-kinds.js, light-kinds.js, camp-kinds.js, carried-kinds.js, cookshop-kinds.js, hall-kinds.js, street-kinds.js, cloth-kinds.js, remains-kinds.js, ruin-kinds.js, rock-kinds.js, growth-kinds.js, tube-kinds.js, desk-kinds.js, door-kinds.js, corridor-kinds.js, lab-kinds.js, sickroom-kinds.js, hall-room-kinds.js and premises-kinds.js, made of the parts in the `-parts.js` modules beside them.
+`buildThing` of `geometry/props/thing-kinds.js`. The engine's things by name, and the one call that builds one of them, or a world's own. Their recipes are in furniture-kinds.js, gathering-kinds.js, vessel-kinds.js, small-kinds.js, goods-kinds.js, light-kinds.js, camp-kinds.js, carried-kinds.js, cookshop-kinds.js, hall-kinds.js, street-kinds.js, cloth-kinds.js, remains-kinds.js, ruin-kinds.js, rock-kinds.js, growth-kinds.js, tube-kinds.js, desk-kinds.js, door-kinds.js, corridor-kinds.js, lab-kinds.js, sickroom-kinds.js, hall-room-kinds.js and premises-kinds.js, made of the parts in the `-parts.js` modules beside them.
 
 ```js
 import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';

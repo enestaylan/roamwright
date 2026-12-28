@@ -1239,6 +1239,21 @@ const road = [[0, 0], [0, -40], [30, -70]];
 
 **Gives back:** The steps.
 
+## The wall between two rooms of a plan, or the outline of several pieces together
+
+`overlapsOf` of `math/plane/shared-edges.js`. Where outlines that lie side by side touch: the wall two rooms share, what is left of an edge once its neighbours are known, the outline round several pieces. Outlines run counter-clockwise seen from above, as `polygon.js` has it, so that two neighbours go along a shared edge opposite ways. Pure arithmetic, worker-safe.
+
+```js
+import { outlineRound, overlapsOf } from 'roamwright/math/plane/shared-edges.js';
+
+const left = [[0, 0], [0, 4], [5, 4], [5, 0]],
+  right = [[5, 1], [5, 6], [9, 6], [9, 1]];
+overlapsOf([left[2], left[3]], right); // [{ from: 0, to: 3, side: 0 }]: metres along the edge
+outlineRound([left, right]); // the one or more lines round both
+```
+
+**Gives back:** Metres along the edge, in order, and which of the outline's sides it is.
+
 ## Thousands of still things whose places are worked out once
 
 `trackWorldMatrices` of `motion/bodies/world-matrices.js`. Where everything stands in the world, worked out once a frame and only for what moved Update world transforms once before rendering multiple passes. Compose a local matrix when its transform changes, then propagate changes through descendants. Reparenting also invalidates the world transform. For manually managed matrices, set matrixWorldNeedsUpdate after editing the matrix directly.
