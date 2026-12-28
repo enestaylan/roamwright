@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { escapeHtml } from '../runtime/pages/html-text.js';
+import { DESCRIPTION_LETTERS } from '../runtime/pages/page-head.js';
 import { walkFiles } from './module-graph.mjs';
 
 /** The file beside the sitemap that keeps each page's mark and day for the next publish. */
@@ -53,20 +54,47 @@ export const sitemapText = pages =>
   pages.map(({ url, day }) => `<url><loc>${escapeHtml(url)}</loc><lastmod>${day}</lastmod></url>`).join('') +
   '</urlset>\n';
 
+// Letters as they are read, not as they are written in HTML.
+const lettersOf = text => text.replace(/&#?\w+;/g, '.').length;
+// A page by what its links call it: a folder's own page goes by the folder.
+const nameOf = file => file.replace(/(^|\/)index\.html$/, '$1');
+
+// The files of the site a page's links lead to, by their paths in its folder.
+function pageLinks(html, address, file) {
+  const site = new URL(address),
+    links = new Set();
+  for (const [, href] of html.matchAll(/<a\s[^>]*?href="([^"#?]+)[^"]*"/g)) {
+    if (!URL.canParse(href, address + file)) continue;
+    const { origin, pathname } = new URL(href, address + file);
+    if (origin === site.origin && pathname.startsWith(site.pathname))
+      links.add(nameOf(decodeURIComponent(pathname.slice(site.pathname.length))));
+  }
+  return links;
+}
+
 /**
- * What is wrong with a published site's pages: one without a title, a description, a heading or its one address, a title two pages
- * share, a page the sitemap leaves out, and an address in the sitemap with no page.
+ * What is wrong with a published site's pages: one without a title, a description, its one heading or its one address; a title or a
+ * description that two pages share, or a description longer than a search result shows; a page the sitemap leaves out, and an address in the
+ * sitemap with no page. With its `address` also: a link to a page of the site that is not there, and a page that no other leads to.
  *
  * @param {string} folder The site's folder, with its `sitemap.xml`.
  * @param {(file: string) => boolean} [isPage] Whether an HTML file, by its path in the folder, is one of the site's pages.
+ * @param {{ address?: string }} [options] `address`: where the folder is published, ending in `/`; without it no link is looked at.
  * @returns {string[]} The faults, in words.
  */
-export function pageFaults(folder, isPage = () => true) {
-  const faults = [];
+export function pageFaults(folder, isPage = () => true, { address = '' } = {}) {
+  const faults = [],
+    ledTo = new Set(),
+    own = new Map();
   const listed = new Set([...readFileSync(join(folder, 'sitemap.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]));
   const found = new Set(),
     aliases = [],
-    titles = new Map();
+    titles = new Map(),
+    descriptions = new Map();
+  const once = (seen, words, what, file) => {
+    if (seen.has(words)) faults.push(`${file}: the ${what} of ${seen.get(words)} ("${words}")`);
+    seen.set(words, file);
+  };
   for (const full of walkFiles(folder)) {
     const file = relative(folder, full).split('\\').join('/');
     if (!file.endsWith('.html') || !isPage(file)) continue;
@@ -76,26 +104,34 @@ export function pageFaults(folder, isPage = () => true) {
         if (all.length !== 1 || !all[0][1].trim()) faults.push(`${file}: ${all.length > 1 ? `${all.length} times a` : 'no'} ${what}`);
         return all[0]?.[1];
       };
+    if (address) for (const link of pageLinks(html, address, file)) if (link !== nameOf(file)) ledTo.add(link);
     const url = only('canonical address', /<link rel="canonical" href="([^"]*)"/g);
     if (/<meta http-equiv="refresh"/.test(html)) {
       aliases.push([file, url]);
       continue;
     }
     const title = only('title', /<title>([^<]*)<\/title>/g);
-    only('description', /<meta name="description" content="([^"]*)"/g);
-    if (!/<h1[\s>]/.test(html)) faults.push(`${file}: no heading`);
-    const address = file.replace(/(^|\/)index\.html$/, '$1');
+    const description = only('description', /<meta name="description" content="([^"]*)"/g);
+    const headings = html.match(/<h1[\s>]/g)?.length ?? 0;
+    if (headings !== 1) faults.push(`${file}: ${headings ? `${headings} headings of the first rank` : 'no heading'}`);
     if (/<meta name="robots" content="noindex/.test(html)) {
       if (listed.has(url)) faults.push(`${file}: kept out of search engines, yet in the sitemap`);
-    } else if (!url?.endsWith('/' + address)) aliases.push([file, url]);
+    } else if (!url?.endsWith('/' + nameOf(file))) aliases.push([file, url]);
     else {
       found.add(url);
       if (!listed.has(url)) faults.push(`${file}: missing from the sitemap`);
-      if (titles.has(title)) faults.push(`${file}: the title of ${titles.get(title)} ("${title}")`);
-      titles.set(title, file);
+      if (file !== 'index.html') own.set(nameOf(file), file);
+      once(titles, title, 'title', file);
+      once(descriptions, description, 'description', file);
+      if (description && lettersOf(description) > DESCRIPTION_LETTERS)
+        faults.push(`${file}: a description of ${lettersOf(description)} letters`);
     }
   }
   for (const [file, url] of aliases) if (!found.has(url)) faults.push(`${file}: names ${url}, which is no page of the site`);
+  if (address) {
+    for (const link of ledTo) if (!existsSync(join(folder, link))) faults.push(`a link leads to ${address}${link}, which is not there`);
+    for (const [name, file] of own) if (!ledTo.has(name)) faults.push(`${file}: no other page leads to it`);
+  }
   for (const url of listed) if (!found.has(url)) faults.push(`sitemap.xml: ${url} is no page of the site`);
   return faults;
 }
@@ -105,9 +141,10 @@ export function pageFaults(folder, isPage = () => true) {
  *
  * @param {string} folder
  * @param {(file: string) => boolean} [isPage]
+ * @param {{ address?: string }} [options] As `pageFaults` takes them.
  */
-export function assertPagesFound(folder, isPage) {
+export function assertPagesFound(folder, isPage, options) {
   if (!existsSync(join(folder, 'sitemap.xml'))) throw new Error(`${folder}: no sitemap.xml`);
-  const faults = pageFaults(folder, isPage);
+  const faults = pageFaults(folder, isPage, options);
   if (faults.length) throw new Error(`${faults.length} fault(s) in the pages of ${folder}:\n  ${faults.slice(0, 12).join('\n  ')}`);
 }
