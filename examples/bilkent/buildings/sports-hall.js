@@ -1,7 +1,7 @@
 /**
  * The main sports hall (OpenStreetMap way 194726815; map data © OpenStreetMap contributors, ODbL). [0, 0] is its north-west corner, x along its north wall.
- * Known: outline, two stairs of 14 steps up from the street to doors in the glass wall of the upper floor, one of 14 steps down along the wall to the lower doors, the fitness
- * room behind glass upstairs on the east, one floor for basketball, volleyball and badminton, a studio, a room for martial arts, table tennis.
+ * Known: outline, two stairs of 14 steps up from the street to doors in the glass wall of the upper floor, one of 14 steps down along the wall to the lower
+ * doors, the fitness room behind glass upstairs on the east, one floor for basketball, volleyball and badminton, a studio, a room for martial arts, table tennis.
  * Guessed: the walls, the floor of the court on the lower level, its 28 x 15 metres.
  *
  * @module
@@ -808,16 +808,16 @@ export const place = {
 
 /** What the map and the pictures tell of it. */
 export const known = [
-  'outline, the two lower doors in the east wall, a small door in the north (map)',
+  'outline; two stairs of 14 steps up from the street to the glass wall of the upper floor, and one of 14 steps down along the wall to the lower doors (map)',
   'orange eave, yellow panels, olive walls; the west wall’s windows high up',
-  'the upper door in a glass wall at the head of a straight stair of about 14 steps, 3.4 m wide, parted by a black rail',
-  'the ledge over the lower doors, the sloping path with a black rail',
+  'the upper doors at the head of straight stairs 3.4 m wide, parted by a black rail; the ledge over the lower doors, the sloping way past them with a black rail',
   'a fitness room behind glass upstairs on the east; one court for basketball, volleyball and badminton; a studio, martial arts, table tennis',
 ];
 /** What no source shows and is made up here. */
 export const guessed = [
   'the walls within, the changing rooms, the stair',
-  'the court’s floor on the lower level, 28 x 15 m',
+  'the court’s floor on the lower level, 28 x 15 m; both storeys’ heights, from the steps the map counts',
+  'the side door of the north wall, one storey up by the map: not built, for within lies the court’s height',
   'the stand of four rows',
   'the letters on the wall',
 ];
@@ -827,6 +827,13 @@ export const guessed = [
  * clock time, `people` at the fullest. `outside` is what stands around the house.
  */
 export const life = [
+  {
+    storey: 1,
+    room: 'landing',
+    does: 'they come up the stairs with bags, two sit on the benches and tie their shoes',
+    hours: [[8.5, 22]],
+    people: 5,
+  },
   { storey: 0, room: 'court', does: 'basketball, five against five, and some on the stand who look on', hours: [[17.5, 21.5]], people: 22 },
   { storey: 0, room: 'court', does: 'a class of volleyball', hours: [[9.67, 12.5]], people: 14 },
   { storey: 0, room: 'court', does: 'badminton, two and two', hours: [[13.67, 17]], people: 8 },

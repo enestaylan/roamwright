@@ -1,7 +1,8 @@
 /**
  * The food court with the bookshop at its north end (OpenStreetMap way 194726816; map data © OpenStreetMap contributors, ODbL). [0, 0] is its north-west corner, x
  * along its north wall. Known: outline, the two main doors in the east front, where the map has the students' centre, the bookshop, the stationer's and the
- * restaurant at the south end; the wall of plants, the ceiling of slats, the hall with a red ceiling, brown tiles, chandeliers. Guessed: the walls between them.
+ * restaurant at the south end; the wall of plants, the ceiling of slats, the hall with a red ceiling, brown tiles, chandeliers. Guessed: the walls between them. The map's steps put the bookshop
+ * lower than the food court: six up to its doors, fourteen from the terrace down to the bookshop's street; so these are two houses, wall to wall.
  *
  * @module
  */
@@ -512,6 +513,7 @@ const aroundFoodCourt = {
       y: STREET,
       surface: 'flags',
       colour: 0xb7b2a8,
+      wear: 0.15,
     },
   ],
   // the wide grey steps under the roof, to a landing before the doors
@@ -651,12 +653,12 @@ const aroundFoodCourt = {
       ],
     },
     { thing: 'usedTray', y: STREET + 0.74, places: [[48.2, 37.2, 0.1]] },
-    { thing: 'wallName', text: 'YEMEK ALANI', high: 0.42, y: 4, color: 0x4a4e52, places: [[41.64, 30.7, LEFT]] },
-    { thing: 'footTable', y: STREET, places: TABLES.map(z => [48.2, z, 0]) },
+    { thing: 'wallName', text: 'YEMEK ALANI', high: 0.42, y: 3.72, color: 0x4a4e52, places: [[45.3, 30.7, LEFT]] },
+    { thing: 'footTable', y: STREET, top: 0xb9b6ad, places: TABLES.map(z => [48.2, z, 0]) },
     {
       thing: 'shellChair',
       y: STREET,
-      color: 0xe8e6de,
+      shell: 0xe8e6de,
       places: TABLES.flatMap((z, i) => [
         [48.2 + 0.1 * (i % 2), z - 0.95, 0.2 * (i % 3)],
         [48.2, z + 0.95, Math.PI - 0.15 * i],
@@ -679,6 +681,7 @@ const aroundBookshop = {
       y: 0,
       surface: 'flags',
       colour: 0xb7b2a8,
+      wear: 0.15,
     },
   ],
   things: [
@@ -732,7 +735,7 @@ export const street = [STREET, 0];
 export const views = [
   [
     { name: 'street', eye: [60, 0.9, 16], look: [42, 2, 32] },
-    { name: 'door', eye: [50.5, 0.9, 28], look: [41, 2, 31.6] },
+    { name: 'door', eye: [50.6, 0.9, 30.9], look: [41, 2, 31.6] },
     { name: 'terrace', eye: [46.9, 0.7, 44.4], look: [48.6, 0.6, 32] },
     { name: 'lane', eye: [-7, 0.9, 70], look: [0, 2, 42] },
     { name: 'hall', eye: [39.6, 1.7, 36], look: [22, 1.4, 26] },
@@ -759,7 +762,7 @@ export const place = {
 
 /** What the map and the pictures tell of it. */
 export const known = [
-  'outline and the two main doors (map)',
+  'outline, the two main doors, six steps up to one and fourteen between the terrace and the street before the other (map)',
   'one storey, cream shed, blue-grey metal roof on white posts, white glazed doors, wide grey steps along the front, a terrace with crimson parasols (pictures of 2014 and 2016)',
   'the row of small windows high in the west wall',
   'the wall of plants, the ceiling of slats, the hall with a red ceiling, tub chairs in red and beige',
@@ -770,7 +773,7 @@ export const guessed = [
   'the walls between the rooms',
   'the kitchen and the grill',
   'the second row of tables in green',
-  'how many posts and parasols',
+  'how many posts and parasols; how much lower the bookshop lies, 1.8 m by the steps and the land',
 ];
 
 /**
