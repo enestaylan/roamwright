@@ -6,17 +6,7 @@
  * @level world
  * @module
  */
-import { crowdJobs } from '../../geometry/people/crowd-jobs.js';
-import { cloudTextureFills } from '../../math/textures/cloud-textures.js';
-import { fillPixels } from '../../math/textures/surface-textures.js';
 import { attachWorker } from '../../runtime/workers/worker.js';
-import { bakeTreeImpostorRow } from '../batches/tree-impostor-row.js';
+import { worldJobs } from './world-jobs.js';
 
-attachWorker({
-  port: globalThis,
-  jobs: {
-    ...crowdJobs(),
-    'cloud texture': ({ name, seed }) => fillPixels(cloudTextureFills({ seed })[name]),
-    'tree picture': tree => bakeTreeImpostorRow(tree),
-  },
-});
+attachWorker({ port: globalThis, jobs: worldJobs() });

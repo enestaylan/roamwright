@@ -10,3 +10,4 @@ export { SIGNAL } from './signal-phases.js';
 export { leadTo, createDogsOnLeads } from './dogs-on-leads.js';
 export { createStreetRiders } from './street-riders.js';
 export { createStreetWalkers } from './street-walkers.js';
+export { createOpenWalkers } from './open-walkers.js';
