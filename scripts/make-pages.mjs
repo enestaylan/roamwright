@@ -31,6 +31,11 @@ const nameOf = file => path.basename(file, path.extname(file));
 // a page in a folder of its own (`harbour/index.html`) goes by the folder's name
 const entryOf = file =>
   path.basename(file) === 'index.html' && path.dirname(file) !== '.' ? path.basename(path.dirname(file)) : nameOf(file);
+// and two workers of one name (`harbour/worker.js`, `island/worker.js`) by their folders' names too
+const workerName = (file, workers) =>
+  workers.some(other => other !== file && nameOf(other) === nameOf(file))
+    ? `${path.basename(path.dirname(file))}-${nameOf(file)}`
+    : nameOf(file);
 const styleOf = file => `style-${nameOf(file)}`; // a page and its style sheet may share a name
 
 // A page as an entry of the bundle: its module scripts, and the import map by which every module below them is named.
@@ -52,7 +57,7 @@ function readPage(root, file) {
 
 // Finds modules as the browser does by the pages' import map. In the bundle a worker's names are written out too, so what fetches
 // a worker's modules to write them out (`workerImports`) has nothing to do there.
-const browserImports = ({ root, pages, isOwn }) => ({
+const browserImports = ({ root, pages, isOwn }, workers) => ({
   name: 'browser-imports',
   setup(build) {
     const names = new Map(pages.flatMap(page => page.names));
@@ -74,6 +79,17 @@ const browserImports = ({ root, pages, isOwn }) => ({
       // a package's module is there for what it exports alone: one whose exports nobody uses is left out
       return { path: file, sideEffects: isOwn(slashes(path.relative(root, file))) };
     });
+    // a module that starts a worker asks for it by the name that it has among all of them
+    const renamed = workers.filter(file => workerName(file, workers) !== nameOf(file));
+    if (renamed.length)
+      build.onLoad({ filter: /\.m?js$/ }, ({ path: file }) => {
+        const contents = readFileSync(file, 'utf8'),
+          named = contents.replace(WORKER, (all, quote, name) => {
+            const worker = path.resolve(path.dirname(file), name);
+            return renamed.includes(worker) ? all.replace(name, `./${workerName(worker, workers)}.js`) : all;
+          });
+        return named === contents ? null : { contents: named, resolveDir: path.dirname(file) };
+      });
     build.onLoad({ filter: /\/runtime\/workers\/worker-imports\.js$/ }, () => ({ contents: 'export const workerImports = String;' }));
   },
 });
@@ -83,7 +99,7 @@ function entriesOf(pages, workers) {
   const entries = {};
   for (const [name, file] of [
     ...pages.filter(page => page.script).map(page => [entryOf(page.file), `page:${page.file}`]),
-    ...workers.map(file => [nameOf(file), file]),
+    ...workers.map(file => [workerName(file, workers), file]),
     ...pages.flatMap(page => page.styles).map(file => [styleOf(file), file]),
   ]) {
     if (entries[name] && entries[name] !== file) throw new Error(`${entries[name]} and ${file} would both be called ${name}: rename one`);
@@ -95,7 +111,7 @@ function entriesOf(pages, workers) {
 const bundle = ({ root, pages, isOwn, banner }, workers) =>
   esbuild.build({
     entryPoints: entriesOf(pages, workers),
-    plugins: [browserImports({ root, pages, isOwn })],
+    plugins: [browserImports({ root, pages, isOwn }, workers)],
     define: { 'import.meta.resolve': 'String' },
     absWorkingDir: root,
     outdir: root,
