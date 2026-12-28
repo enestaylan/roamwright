@@ -3805,6 +3805,19 @@ archingLeaves(green, { high: 0.5, leaves: 30, stalk: 0, broad: 0.08 }); // blade
 hangingStems(green, { wide: 2, long: 1.4 }); // ivy over a rail
 ```
 
+## A planter, a flower tub, a stone trough of plants, topiary, a clipped bush in a pot
+
+`planter` of `geometry/props/planter-parts.js`. What stands planted before a door: a box or a bowl of earth, and a plant clipped to a shape.
+
+```js
+import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
+import { clippedPlant, planter } from 'roamwright/geometry/props/planter-parts.js';
+
+const into = new GeometryBuilder(),
+  { soil } = planter(into, { wide: 2.4, deep: 0.9, high: 0.7, of: 'stone' });
+clippedPlant(into, { at: soil.at, shape: 'spiral', high: 1.4, wide: 0.7 });
+```
+
 ## A playing card or a tarot card with a sigil on it
 
 `buildCardEmblem` of `geometry/props/card-emblem.js`. Procedural playing, tarot and heraldic card-face geometry. Builds ornate bordered card faces, corner pips, title cartouches, and a central sigil purely from layered coloured triangles with zero external textures or Three.js dependencies. The sigil is drawn by a caller's function through the card's own drawing helpers (see `a few plain heraldic sigils come as presets in {@link CARD_SIGILS`.
@@ -5665,6 +5678,26 @@ console.log(turn()); // 0.5: and it stands half over on that edge, which has not
 
 **Gives back:** Sets it so many radians over and so many metres down, counted from how it was built.
 
+## A wall that leans outward, a battered wall, an outside wider at its top than at its foot
+
+`leansOf` of `geometry/premises/leaning-fronts.js`. Fronts that lean: a front that says `lean` (radians, outward; less than 0 is a batter, inward) keeps its foot where the plan has it and goes out as it rises, and its neighbours go with it at the corner. What fills its holes stays upright, so its windows and doors lie the deeper in it the higher they are. Worker-safe.
+
+```js
+import { buildOutside } from 'roamwright/geometry/premises/building-outside.js';
+import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+import { leansOf } from 'roamwright/geometry/premises/leaning-fronts.js';
+
+const building = readBuilding({
+  name: 'Gallery',
+  outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
+  storeys: [{ height: 5, rooms: { name: 'hall', doors: [{ at: [6, 8], wide: 1.8 }] } }],
+  front: { lean: 0.06 },
+});
+console.log(leansOf(building.fronts).size, buildOutside(building).faces.faces > 0); // 4 true: its walls stand out 0.3 m at the top
+```
+
+**Gives back:** For those that move, the way each of their ends goes in a metre of height, `[x, z]`.
+
 ## A wall with round-headed openings in tiers, a barrel skylight, the parapet or rail of a gallery, a terrace or a stair
 
 `piercedWall` of `geometry/props/hall-parts.js`. What gives a hall of several storeys its shape: a wall with openings in tiers, their heads round, pointed, flat or a shallow bow; a skylight over it, round like a barrel or pitched; and the edge of a gallery or a stair, a solid parapet, rails, bars or glass, along any line. Stations, arcades, stores, cloisters, palm houses and schools are made of these.
@@ -6734,6 +6767,24 @@ shaft.air.material.opacity = 0.02; // as the day outside goes
 ```
 
 **Gives back:** `air`, `opening`, `dispose`. **Ends:** `dispose()`.
+
+## Daylight from above in a room under a flat roof
+
+`roofLightsOver` of `geometry/premises/roof-lights.js`. Glass let into the flat roof over a room: the hole through ceiling and roof with its lined shaft, the frame that stands out of the roof round it, and its pane. A plan says `rooflights` in a room; `readBuilding` reads them, the room's own faces and the outside's build each their side. Worker-safe.
+
+```js
+import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+import { roofLightsOver } from 'roamwright/geometry/premises/roof-lights.js';
+
+const building = readBuilding({
+  name: 'Drawing room',
+  outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
+  storeys: [{ height: 3.6, rooms: { name: 'room', rooflights: { at: [[4, 4, 1, 3], [8, 4, 1, 3]], high: 0.4 }, doors: [{ at: [6, 8] }] } }],
+});
+console.log(roofLightsOver(building.storeys[0]).length); // 2
+```
+
+**Gives back:** Each with the `cell` it lights.
 
 ## Detail that comes and goes as one, though a world keeps it in several lists
 
@@ -9390,7 +9441,7 @@ const { faces, panes } = buildOutside(readBuilding(plan));
 scene.add(cityMesh(faces, createCityMaterial(cityUniforms())));
 ```
 
-**Gives back:** In the plan's frame. `painted` has one face for each of `panes`, in their order, with a painted room behind it (`createCityGlass`); `cells` are the rooms that are really there, `isDoor` marks one that stands behind a door and is not of glass.
+**Gives back:** In the plan's frame. `painted` has one face for each of `panes`, in their order, with a painted room behind it (`createCityGlass`); `cells` are the rooms that are really there, `isDoor` marks one that stands behind a door and is not of glass. `lids` are the roof lights as they look from above while the room under them, `cell`, is not there.
 
 ## The pages of a broken book, letters or feathers that fly out and settle on the floor
 
