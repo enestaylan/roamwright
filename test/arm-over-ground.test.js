@@ -32,3 +32,27 @@ test('on rising ground no hand goes under it, nor jumps, whoever crouches, kneel
       assert.ok(fastest < 2, `${pose} on ${steep}: a hand at ${fastest.toFixed(1)} m/s`);
     }
 });
+
+test('hands the ground bore are not at a load in one frame as both take it up', () => {
+  const ground = (x, z) => 0.9 * z,
+    { clock, motion } = pipeline({ ground }),
+    a = person(undefined, { x: 0, z: 0, seed: 0.4 });
+  a.pose = 'crouch';
+  a.carryingProp = true;
+  play(motion, [a], 2, clock);
+  const arms = [
+      [a.armL, a.foreL, a.handL],
+      [a.armR, a.foreR, a.handR],
+    ],
+    forearms = () => arms.map(([, fore, hand]) => world(hand, new THREE.Vector3()).sub(world(fore, new THREE.Vector3())).normalize());
+  let last = forearms(),
+    most = 0;
+  a.pose = 'carry';
+  for (let i = 0; i < 60; i++) {
+    play(motion, [a], DT, clock);
+    const now = forearms();
+    now.forEach((way, side) => (most = Math.max(most, way.angleTo(last[side]))));
+    last = now;
+  }
+  assert.ok(most < 0.4, `a forearm turned ${most.toFixed(2)} radians in one frame`);
+});
