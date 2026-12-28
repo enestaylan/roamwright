@@ -15,7 +15,7 @@ import { createSignals } from '../motion/towns/signal-phases.js';
 import { streetLanes } from '../motion/towns/street-lanes.js';
 import { createStreetTraffic } from '../motion/towns/street-traffic.js';
 import { standingCars } from '../rendering/vehicles/street-traffic-view.js';
-import '../examples/modern-town-kinds.js';
+import '../examples/modern-town/kinds.js';
 
 const PAINT = [[0xffffff, 1, 0]],
   levels = VEHICLE_LEVELS.map((_, level) => level);

@@ -20,6 +20,7 @@ import { createNoise } from '../../math/numbers/noise.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { fillPixels } from '../../math/textures/surface-textures.js';
 import { streetHeightUniforms } from './street-heights.js';
+import { floodShader } from '../light/flood-light.js';
 import { cityColour, cityDeclarations, cityVertex } from './city-surface-shader.js';
 import { createProjectedMaterial, projectedVaryings, surfaceRelief } from '../materials/surface-projection.js';
 import { onCardOnly } from '../gpu/textures.js';
@@ -138,8 +139,8 @@ export const WET_GROUND_READS = Object.freeze({
 
 const glslOf = number => number.toFixed(4);
 
-// The light: less of the sky where houses hide it, what they throw back instead, and the lamps' by night.
-const light = /* glsl */ `
+// The light: less of the sky where houses hide it, what they throw back instead, and the lamps' by night; `floods`: the floodlights' besides.
+const lightOf = floods => /* glsl */ `
 #include <lights_fragment_end>
   {
     float open = citySky * (0.55 + 0.45 * citySky);
@@ -178,6 +179,7 @@ const light = /* glsl */ `
           shone += (vec3(1.5, 1.44, 1.3) * beam.r + vec3(2.6, 0.09, 0.05) * beam.g + vec3(2.4, 0.9, 0.06) * beam.b) * exp(-height * 0.9) * mix(0.7, 1.0, up) * ends;
         }
       }
+      ${floods ? `shone += ${floods.light('vL', 'way')};` : ''}
       shone *= uNight;
       reflectedLight.directDiffuse += diffuseColor.rgb * RECIPROCAL_PI * (1.0 - 0.7 * cityPool) * (1.0 - 0.35 * cityWetness) * (shone + vec3(0.13, 0.14, 0.2) * uNight * mix(0.5, 1.0, citySky));
       reflectedLight.directSpecular += shone * 0.012 * (1.0 - roughnessFactor);
@@ -190,17 +192,19 @@ const light = /* glsl */ `
  * @param {ReturnType<typeof cityUniforms>} uniforms What the town's materials share.
  * @param {object} [options]
  * @param {boolean} [options.over=false] For faces that lie on others, as paint on a road: drawn a hair nearer to the eye.
+ * @param {readonly import('../light/flood-light.js').Flood[]} [options.floods] The floodlights that wash what is made of it by night, as a tower's.
  * @returns {THREE.MeshStandardMaterial} The material, for geometry with `aPaint`, `aAlong` and `aKind`.
  */
-export function createCityMaterial(uniforms, { over = false } = {}) {
+export function createCityMaterial(uniforms, { over = false, floods } = {}) {
+  const flooded = floods && floodShader(floods);
   // both sides throw a shadow: the sunny side of a roof keeps the light from the foot of the wall behind it
   const parameters = { roughness: 1, metalness: 1, color: 0xffffff, shadowSide: THREE.DoubleSide };
   if (over) Object.assign(parameters, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
   return createProjectedMaterial(parameters, {
-    cacheKey: 'city-surface',
-    uniforms,
+    cacheKey: flooded ? `city-surface-flooded-${floods.length}` : 'city-surface',
+    uniforms: flooded ? { ...uniforms, ...flooded.uniforms } : uniforms,
     vertex: cityVertex,
-    declarations: projectedVaryings + cityDeclarations + screenLightRead,
+    declarations: projectedVaryings + cityDeclarations + screenLightRead + (flooded ? flooded.declarations : ''),
     color: cityColour,
     normal: `float cityHeight = gH * cityStands * (1.0 - cityPool);${relief}`,
     finish(shader) {
@@ -208,7 +212,7 @@ export function createCityMaterial(uniforms, { over = false } = {}) {
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(cityRough, 0.045, 1.0);')
         .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = cityMetal;')
         .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += vPaint.rgb * cityGlow * 3.4;')
-        .replace('#include <lights_fragment_end>', light);
+        .replace('#include <lights_fragment_end>', lightOf(flooded));
     },
   });
 }

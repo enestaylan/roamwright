@@ -88,6 +88,21 @@ test('the small map stands in the corner and at the size a page asks for', () =>
   assert.throws(() => small({ wide: 3 }), /wide/);
 });
 
+test('on pale ground the names of places are dark, on other ground light, and as told where they are told', () => {
+  const inkOf = colours => {
+    const { map } = mapOn({ colours }),
+      context = map.elements.canvas.getContext('2d'),
+      inks = {};
+    context.fillText = text => (inks[text] = context.fillStyle);
+    map.open();
+    map.update(0.01);
+    return inks['Low Haven'];
+  };
+  assert.match(inkOf({ low: [205, 200, 190] }), /^#2/);
+  assert.match(inkOf({}), /^#(e|f)/);
+  assert.equal(inkOf({ low: [205, 200, 190], name: '#123456' }), '#123456');
+});
+
 test("a map is painted in a world's own colours, each over the usual one", () => {
   const usual = landTint(() => 20, 0),
     own = landTint(() => 20, 0, { colours: { high: [10, 20, 200] } });
