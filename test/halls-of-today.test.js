@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Vector3 } from 'three';
 import { GB } from '../geometry/builder/builder.js';
+import { GATHERING } from '../geometry/props/gathering-kinds.js';
+import { furnish } from '../geometry/rooms/furnish.js';
 import { playingHall } from '../geometry/rooms/playing-hall.js';
 import { startRoom } from '../geometry/rooms/room-frame.js';
 import { COURTS, courtLines, courtPlan } from '../geometry/props/court-lines.js';
@@ -191,4 +193,15 @@ test('a hall to play in hangs its rings where the game has them, and seats who l
     hoops: null,
   });
   assert.ok(ring.rings.length === 0 && ring.seats.length === 0 && ring.heightAt(0, 0) === 0);
+});
+
+test('each of these things furnishes a room, with whatever it bears', () => {
+  for (const name of Object.keys(GATHERING)) {
+    const room = startRoom(name, { x: 0, z: 0 });
+    assert.doesNotThrow(() => furnish(room, name), name);
+    assert.ok(
+      Object.values(room.B).some(builder => builder?.drawn),
+      `${name} is drawn`,
+    );
+  }
 });

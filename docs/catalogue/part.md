@@ -995,6 +995,20 @@ import { skewer } from 'roamwright/geometry/props/cookshop-parts.js';
 skewer(new GeometryBuilder(), { long: 0.6, pieces: 5, fruit: null, of: 'wood' });
 ```
 
+## A couch to be examined on, a hospital bed, a curtain round it, scales, a drip stand
+
+`paddedTop` of `geometry/props/sickroom-parts.js`. What a doctor's room and a ward are furnished with: an upholstered top whose head end can be raised, the rail a curtain runs on round a bed, scales with a rod to measure how tall somebody is, and a stand for a drip.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { hanging } from 'roamwright/geometry/props/hanging-parts.js';
+import { curtainRail, paddedTop } from 'roamwright/geometry/props/sickroom-parts.js';
+
+paddedTop(new GeometryBuilder(), { wide: 0.9, deep: 2, raised: 0.7 }); // somebody sits up in it
+const { spans } = curtainRail(new GeometryBuilder(), { runs: [[0, 0], [0, 2.2], [1.8, 2.2]] }); // round a corner
+hanging(new GeometryBuilder(), { at: spans[0].at, fits: spans[0], long: 1.8 });
+```
+
 ## A counter people slide a tray along, with sunk pans of food, a glass guard and warm lamps, or a bain-marie of my own
 
 `counterCase` of `geometry/props/serving-parts.js`. What a serving line is put together from: the counter's case, the pans sunk into it, the glass over them, the rail a tray slides along and the lamps that keep the food warm. Each stands upright at its joint, x along the line and its front, where the guests pass, to +z.
@@ -1136,6 +1150,21 @@ import { ringSeat } from 'roamwright/geometry/props/ring-seat.js';
 
 ringSeat(into, { radius: 6, arc: 2.4, high: 0.45, back: 0.5 }); // the middle of the ring is at the joint
 ```
+
+## A curved or spiral stair with solid sides and stone treads, and how high its steps are for whoever climbs it
+
+`stepOfRoundStair` of `geometry/props/round-stair.js`. A stair built of masonry that winds round an open well, between two solid strings: treads with a nosing on a smooth soffit, a parapet on both its sides and a handrail over it. With a narrow well it is a stairwell's, with a broad one the grand curve of an entrance hall. (An open one of metal is `windingStair` of winding-stair.js.)
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { roundStair, stepOfRoundStair } from 'roamwright/geometry/props/round-stair.js';
+
+const told = { high: 3.6, well: 0.5, wide: 1.2, turn: 5 };
+roundStair(new GeometryBuilder(), told);
+stepOfRoundStair(told, 0.2, 1.1); // the height of the tread there, or null beside the stair
+```
+
+**Gives back:** Metres over its foot; null where the stair does not go.
 
 ## A curved sheet from a formula: a sail, a vault, a slide
 
@@ -1905,6 +1934,18 @@ import { GeometryBuilder } from 'roamwright';
 import { roundFood } from 'roamwright/geometry/props/round-food.js';
 
 roundFood(new GeometryBuilder(), { wide: 0.09, high: 0.08, color: 0xc77f2a });
+```
+
+## A fume cupboard, a reagent shelf, gas taps, a rack of test tubes, an emergency shower
+
+`serviceShelf` of `geometry/props/lab-parts.js`. What a laboratory has beside its benches and cases: the shelf for reagents that stands along a bench, its taps for gas and water, the cabinet whose air is drawn off behind a sliding pane, a rack of glass tubes, and the shower one steps under when something was spilt. All but the shower and the cabinet stand on a top.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { drawnCabinet, serviceShelf } from 'roamwright/geometry/props/lab-parts.js';
+
+serviceShelf(new GeometryBuilder(), { wide: 3, tiers: 2 }); // over the middle of a bench 3 m long
+drawnCabinet(new GeometryBuilder(), { wide: 1.2, open: 0.6, duct: 0 }); // its pane pushed up more than half way
 ```
 
 ## A further arm that goes as the first two do
@@ -5073,6 +5114,20 @@ console.log(turn()); // 0.5: and it stands half over on that edge, which has not
 
 **Gives back:** Sets it so many radians over and so many metres down, counted from how it was built.
 
+## A wall with round-headed openings in tiers, a barrel skylight, the parapet or rail of a gallery, a terrace or a stair
+
+`piercedWall` of `geometry/props/hall-parts.js`. What gives a hall of several storeys its shape: a wall with openings in tiers, their heads round, pointed, flat or a shallow bow; a skylight over it, round like a barrel or pitched; and the edge of a gallery or a stair, a solid parapet, rails, bars or glass, along any line. Stations, arcades, stores, cloisters, palm houses and schools are made of these.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { barrelSkylight, edgeRail, piercedWall } from 'roamwright/geometry/props/hall-parts.js';
+
+piercedWall(new GeometryBuilder(), { wide: 18, high: 10.5, across: 5, tiers: [{ foot: 0, high: 3 }, { foot: 3.5, high: 3 }, { foot: 7, high: 3 }] });
+piercedWall(new GeometryBuilder(), { wide: 3, high: 6, across: 1, thick: 0.4, tiers: [{ foot: 0.8, high: 4.8 }], bars: [3, 6] }); // one tall window
+barrelSkylight(new GeometryBuilder(), { wide: 8, long: 20 });
+edgeRail(new GeometryBuilder(), { line: [[-4, 0, 0], [4, 0, 0], [4, 0, 6]], make: 'solid' });
+```
+
 ## A wall, a gate or a court sheathed in the light of a power
 
 `createWallSheen` of `rendering/effects/wall-sheen.js`. A sheen of light that stands over a line on the ground, as a power does over the walls it guards: brightest at its foot and fading to nothing at its head, over every side of a court or along one wall. It adds light and hides nothing. One draw.
@@ -5549,6 +5604,20 @@ import { openSatchel } from 'roamwright/geometry/props/satchel-part.js';
 const into = new GeometryBuilder();
 const { mouth } = openSatchel(into, { wide: 0.36 });
 scroll(into, { at: mouth.at, long: 0.3 });
+```
+
+## An optical table with lenses, mirrors and a beam on it, a microscope of today or of brass
+
+`holedSlab` of `geometry/props/optics-parts.js`. What one looks and measures with: a slab full of threaded holes on heavy legs, what is screwed down on it to hold a lens, a mirror or a lamp, and a microscope.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { holedSlab, microscopeBody, rodMount } from 'roamwright/geometry/props/optics-parts.js';
+
+const into = new GeometryBuilder(),
+  { top } = holedSlab(into, { wide: 1.2, deep: 0.6 });
+rodMount(into, { at: top.at, holds: 'mirror' });
+microscopeBody(new GeometryBuilder(), { eyes: 1, color: 0x8a6a2c }); // of brass, with one eyepiece
 ```
 
 ## An ornament to crown a back, a gate or a chest with, or bands of metal round its posts; a badge, a token or a brooch like a wheel; wings on a helm or a standard

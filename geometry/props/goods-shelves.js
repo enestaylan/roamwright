@@ -104,6 +104,7 @@ export const shelfGoods = definePart(
         } else timber(builder, [middle, 0, z], [middle, tall, z], { wide: broad, thick: deep, ...PLAIN }, paint);
       }
     });
+    return {}; // nothing more is set on it
   },
 );
 
