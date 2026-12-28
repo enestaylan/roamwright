@@ -27,6 +27,8 @@ const VIEWS = {
   bodySide: { turn: -Math.PI / 2, metres: 4.6, lens: 70, share: 0.5 },
   bodyLeft: { turn: Math.PI / 4, metres: 4.6, lens: 70, share: 0.5 },
   bodyBack: { turn: Math.PI, metres: 4.6, lens: 70, share: 0.5 },
+  // as large as a screen shows him: put many beside each other
+  away: { turn: 0.5, metres: 25, lens: 39, share: 0.5 },
   rightHand: { turn: -0.3, metres: 0.7, on: 'rightHand.palm' },
   leftHand: { turn: 0.6, metres: 0.7, on: 'leftHand.palm' },
 };
@@ -124,13 +126,15 @@ async function personOf(who, { glasses, ...also }) {
 }
 
 const at = new THREE.Vector3(),
+  eyeAt = new THREE.Vector3(),
   camera = new THREE.PerspectiveCamera();
 /** Draws one cell; the person stands on the origin and faces +z. */
 function draw(person, cell, wide, high) {
   const { turn, metres = TALK, lens = LENS, share, on, high: up, over = 0.02 } = { ...VIEWS[cell.view], ...cell },
     from = light(cell.light ?? 'noon'),
     { figure, group } = person;
-  person.update?.(cell.seconds ?? 0);
+  // (`eye`: how far off the person is told the eye is, for a look at the body they would have there)
+  person.update?.(cell.seconds ?? 0, eyeAt.set(0, 1.7, cell.eye ?? 0));
   if (cell.seconds === undefined) figure.head.rotation.set(0, 0, 0);
   group.updateMatrixWorld(true);
   if (on) {

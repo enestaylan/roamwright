@@ -10,6 +10,7 @@ import { lerp, sstep } from '../../math/numbers/scalar.js';
 import { HEAD } from '../bodies/figure-bones.js';
 import { facingAt, farNet, fill, fillNostril, jawAt, lidLoop, skinAt, twoBones } from './far-face.js';
 import { farEarOf, farEye, lightEar } from './far-features.js';
+import { hangBeard } from './far-beard.js';
 import { ROOTED, SHADOWED, falls, hang, jawed, lockAt, parted, raisedAt, shellOver } from './far-hair.js';
 import { scalp } from './hair-cuts.js';
 import { HAIR_FAR } from './hair-tags.js';
@@ -119,6 +120,7 @@ function buildFarHead(body, look, hair, set, lod) {
     else lightEar(side, { add, warp, turned, look });
   }
   if (cut) for (const part of [cut, ...(cut.also ?? [])]) hang(part, hair, { add, warp, corners });
+  if (look.under === undefined) hangBeard(hair, { add, warp, corners, colour: net.beardColour.map(v => v * SHADOWED) });
   body.triangles(first, Uint16Array.from(corners));
   body.tv = 0;
 }
