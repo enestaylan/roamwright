@@ -53,6 +53,10 @@ await createWorld({
 
 `examples/bilkent/building.html?name=sa` is such a world with one large building in it: a house of a university with four storeys round a hall, 89 rooms.
 
+## Whole buildings to read
+
+`examples/bilkent/buildings/` has buildings of a university of today as such plans, one a file, each with what stands `around` it: an office tower of eight storeys, lecture rooms, laboratories round a court, a refectory over its kitchen, a café. `test/bilkent-doors-and-walls.test.js` tries every file laid there: a visitor goes in and out by each door, walking and flying, the revolving ones too, past the furniture, and is held by every outer wall on every storey. Write such a test for a place of your own, and let it count its tries.
+
 ## Reading a plan by itself
 
 | You have                           | You call                                                                                                                                                               |

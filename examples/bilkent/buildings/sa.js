@@ -269,7 +269,7 @@ export default {
           back: { things: [{ thing: 'beamSeats', count: 3, places: [[...inHall(35.5, 0), (TURN * 3)]] }] }, // prettier-ignore
         },
         south: {
-          inner: { name: 'studentAffairs', use: 'office', doors: ['corridorSouth'] },
+          inner: { name: 'studentAffairs', use: 'office', doors: [{ to: 'corridorSouth', along: 0.4 }] },
           outer: room('labOptics', 'laboratory', 'corridorSouth'),
           cuts: [-4, 5.5, 15],
           rooms: [
@@ -299,7 +299,7 @@ export default {
     },
     upper(1, {
       south: {
-        inner: room('officeA', 'office', 'corridorSouth'),
+        inner: room('officeA', 'office', 'corridorSouth', { doors: [{ to: 'corridorSouth', along: 0.4 }] }),
         outer: room('labA', 'laboratory', 'corridorSouth'),
         cuts: [-4, 10],
         rooms: [

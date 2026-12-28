@@ -18,11 +18,13 @@ const POT = [
 /** @type {Object<string, { title: string, usual?: object, recipe: object }>} By name, as `buildThing` takes them. */
 export const KITCHEN = {
   stove: {
+    takesRoom: ({ wide = 1.6, deep = 0.85, high = 0.88 }) => ({ wide, deep: deep + 0.07, high, back: deep / 2 }),
     title: 'Stove',
     usual: { wide: 1.6, deep: 0.85, high: 0.88 },
     recipe: { body: { part: stoveBody }, rings: { part: burners, on: 'body.top', ...FITTED } },
   },
   busyStove: {
+    takesRoom: ({ wide = 1.6, deep = 0.85, high = 0.88 }) => ({ wide, deep: deep + 0.07, high, back: deep / 2 }),
     title: 'Stove with pots on it',
     usual: { wide: 1.6, deep: 0.85, high: 0.88 },
     recipe: {
@@ -41,8 +43,13 @@ export const KITCHEN = {
   },
   extractHood: { title: 'Hood over a stove', hangs: true, bars: false, recipe: { hood: { part: extractHood } } },
   wireShelves: { title: 'Wire shelves', recipe: { shelves: { part: wireShelving } } },
-  refrigerator: { title: 'Refrigerator', recipe: { cabinet: { part: uprightCabinet } } },
+  refrigerator: {
+    takesRoom: ({ wide = 0.75, deep = 0.75, high = 2 }) => ({ wide, deep: deep + 0.06, high, back: deep / 2 }),
+    title: 'Refrigerator',
+    recipe: { cabinet: { part: uprightCabinet } },
+  },
   glassRefrigerator: {
+    takesRoom: ({ wide = 1.2, deep = 0.75, high = 2 }) => ({ wide, deep: deep + 0.06, high, back: deep / 2 }),
     title: 'Refrigerator with glass doors',
     usual: { wide: 1.2, doors: 2 },
     recipe: { cabinet: { part: uprightCabinet, glazed: true } },

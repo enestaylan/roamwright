@@ -1,14 +1,10 @@
-// The buildings of the campus (examples/bilkent/buildings), each as its file tells it: it reads, all that stands in and round it is built, and a visitor
-// comes from its doors into every room of every storey, past the furniture.
+// The buildings of the campus (examples/bilkent/buildings), each as its file tells it: a visitor comes from its doors into every room of every
+// storey, past the furniture. That each is built, and holds them in and out, is tried in bilkent-doors-and-walls.test.js.
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 import test from 'node:test';
 
-import { CityFaces } from '../geometry/builder/city-surface.js';
-import { workedHeights } from '../geometry/ground/ground-heights.js';
-import { layGround } from '../geometry/ground/laid-ground.js';
-import { groundAround, layAround } from '../geometry/premises/around-house.js';
-import { groundUnder, readBuilding } from '../geometry/premises/building-plan.js';
+import { readBuilding } from '../geometry/premises/building-plan.js';
 import { buildingSolids } from '../geometry/premises/building-solids.js';
 import { buildCell } from '../geometry/premises/room-faces.js';
 import { fitRoom } from '../geometry/premises/room-fittings.js';
@@ -70,8 +66,8 @@ function walkFrom(field, doors) {
 }
 
 for (const file of readdirSync(FOLDER).filter(name => name.endsWith('.js'))) {
-  const { default: plans, around: rounds } = await import(new URL(file, FOLDER));
-  listed(plans).forEach((plan, which) => {
+  const { default: plans } = await import(new URL(file, FOLDER));
+  listed(plans).forEach(plan => {
     test(`${plan.name}: from its doors one comes into every room of every storey`, () => {
       const { building, field } = raise(plan),
         places = walkFrom(
@@ -115,34 +111,6 @@ for (const file of readdirSync(FOLDER).filter(name => name.endsWith('.js'))) {
         );
       }
       assert.ok(Math.abs(player.y - EYE - highest.y) < 0.6, `${player.y - EYE} is not the floor of ${highest.where}, ${highest.y}`);
-    });
-
-    test(`${plan.name}: what stands round it is built, on ground that comes to its doors`, () => {
-      const around = listed(rounds)[which] ?? {},
-        house = { ...plan, at: [0, 0], y: 0, turn: 0 },
-        building = readBuilding(house),
-        { build, things } = layAround(building, around),
-        { areas, flights, grades } = groundAround(house, around),
-        [faces, panes] = [new CityFaces(), new CityFaces()];
-      build(faces, panes);
-      assert.equal(things.length, around.things?.length ?? 0);
-      fitRoom({ ...building, stairs: [], walls: [] }, { id: null, name: 'around', y: 0, told: { things } }, [], { detail: 2 });
-      const rect = { x0: -120, z0: -120, x1: 120, z1: 120 },
-        ground = layGround({
-          rect,
-          areas,
-          flights,
-          holes: [groundUnder(house)],
-          heightAt: workedHeights({ heightAt: () => -1, grades }),
-          cell: 4,
-        });
-      for (const { outline, y } of around.aprons ?? []) {
-        const [x, z] = [0, 1].map(axis => outline.reduce((sum, point) => sum + point[axis], 0) / outline.length);
-        assert.ok(
-          Math.abs(ground.heightAt(x, z) - y) < 0.05,
-          `the paving at ${x.toFixed(1)}, ${z.toFixed(1)} lies at ${ground.heightAt(x, z)}`,
-        );
-      }
     });
   });
 }
