@@ -27,8 +27,8 @@ export const SLAB = 0.3;
 /** What a room has that says nothing of it. */
 export const ROOM_STYLE = Object.freeze({
   floor: Object.freeze({ surface: 'tile', colour: 0xb4ada0, wear: 0.2, seed: 60 }),
-  wall: Object.freeze({ surface: 'paint', colour: 0xe6e2d8, wear: 0.15 }),
-  ceiling: Object.freeze({ surface: 'paint', colour: 0xefede6, wear: 0.1 }),
+  wall: Object.freeze({ surface: 'paint', colour: 0xe6e2d8, wear: 0.03 }),
+  ceiling: Object.freeze({ surface: 'paint', colour: 0xefede6, wear: 0.03 }),
   door: Object.freeze({}),
   lamps: Object.freeze({ every: 3.2, colour: 0xfff4e2, power: 1 }),
   rail: Object.freeze({ high: 1, colour: 0x55585c, hand: 0x7a5534 }),

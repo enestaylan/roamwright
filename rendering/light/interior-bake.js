@@ -370,7 +370,8 @@ ${outdoors ? SHELTERED : ''}
   // Outward horizontal direction of the window(s) lighting this vertex (-inwardNormal.xz).
   float intSideLen = length( vInteriorSky.zw );
   vec2 intSunHoriz = length( uSunDir.xz ) > 1e-4 ? normalize( uSunDir.xz ) : vec2( 1.0, 0.0 );
-  float intSunSide = intSideLen > 0.05 ? dot( -vInteriorSky.zw / intSideLen, intSunHoriz ) : 0.0;
+  // Light from two sides at once has none: eased, or the sun's share would end in a hard line where they meet.
+  float intSunSide = dot( -vInteriorSky.zw, intSunHoriz ) / max( intSideLen, 1e-4 ) * smoothstep( 0.05, 0.3, intSideLen );
   float intSunUp = smoothstep( -0.05, 0.25, uSunDir.y );
   vec3 intWinIrradiance = (
     uWindowSky * ( 0.80 + 0.30 * ( 0.5 + 0.5 * intSunSide ) ) +

@@ -196,7 +196,11 @@ test('a court is open through all storeys, its sides glass, open or walls with w
     courts = rooms.filter(({ name }) => name === 'court');
   assert.equal(new Set(courts.map(({ cell }) => cell)).size, 1);
   assert.ok(cells.find(({ rooms: own }) => own.includes(courts[0])).isSky);
-  assert.equal(createRoomSight(building).cellAt(10, 1, 10), null, 'who stands in it is out of doors');
+  const sight = createRoomSight(building),
+    canteen = rooms.find(({ name }) => name === 'canteen').cell;
+  assert.equal(sight.cellAt(10, 1, 10), null, 'who stands in it is out of doors');
+  assert.ok(sight.look(pictureFrom([7, 1.7, 18.6], Math.atan2(-8, 10.6))).has(canteen), 'over the court one sees into the canteen');
+  assert.ok(!sight.look(pictureFrom([7, 1.7, 18.6], Math.PI / 2)).has(canteen), 'and not looking the other way');
   const toCourt = walls.filter(({ b }) => b === courts[0].id);
   assert.ok(toCourt.some(({ holes }) => holes.some(({ kind }) => kind === 'way')));
   assert.ok(toCourt.some(({ holes }) => holes.some(({ kind, u0, u1 }) => kind === 'window' && u1 - u0 > 2)));

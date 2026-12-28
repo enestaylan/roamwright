@@ -26,6 +26,7 @@ const FIELD = 1.3, // metres: the longest side of a face that carries light
   POST = 0.05, // the bars of a glass wall
   PANE_WIDE = 1.5,
   LAMP = [1.2, 0.3], // metres of a flat lamp
+  LAMP_LOW = 0.6, // metres under the ceiling at which its light is reckoned, so that the ceiling round it is lit evenly
   LAMP_REACH = 9;
 
 const use = (faces, { surface = 'paint', colour = 0xe6e2d8, wear = 0.2, seed = 0 }) => faces.use(SURFACE[surface], C(colour), wear, seed),
@@ -324,7 +325,7 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
           );
           faces.use(SURFACE.signal, shine, 0, 0);
           faces.slab([-long / 2 - 0.03, long / 2 + 0.03], [lid - 0.05, lid], [-wide / 2 - 0.03, wide / 2 + 0.03], SIDE.bottom);
-          lamps.push({ x, y: lid - 0.15, z, r: shine[0], g: shine[1], b: shine[2], power: 1.6 * power, range: LAMP_REACH });
+          lamps.push({ x, y: lid - LAMP_LOW, z, r: shine[0], g: shine[1], b: shine[2], power: 1.6 * power, range: LAMP_REACH });
         }
     }
   }

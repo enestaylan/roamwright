@@ -22,7 +22,8 @@ const NEAR = 0.05, // of the depth of the picture: what is nearer to the eye's p
  * The openings between the cells of a building and out of doors.
  *
  * @param {ReturnType<import('./building-plan.js').readBuilding>} building
- * @returns {{ a: number, b: number | null, corners: number[][], n: number[], door: object | null }[]} `corners` round the opening, `n` the way from a to b.
+ * @returns {{ a: number, b: number | null, court: number | null, corners: number[][], n: number[], door: object | null }[]} `corners` round the opening, `n` the way from a to b. One that leads out
+ *   of doors has no `b`, and the cell of the court it leads into, if it is one, as `court`.
  */
 export function openingsOf({ walls, rooms, stairs }) {
   const openings = [];
@@ -31,10 +32,11 @@ export function openingsOf({ walls, rooms, stairs }) {
       a = rooms[wall.a],
       other = wall.b === null ? null : rooms[wall.b],
       b = !other || other.isSky ? null : other.cell,
+      court = other?.isSky ? other.cell : null,
       [ax, az] = [(to[0] - from[0]) / length, (to[1] - from[1]) / length],
       add = ({ u0, u1, v0, v1, door = null }) => {
         const [p, q] = [u0, u1].map(u => [from[0] + ax * u, from[1] + az * u]);
-        openings.push({ a: a.cell, b, n: [-az, 0, ax], door, corners: [[p[0], v0, p[1]], [q[0], v0, q[1]], [q[0], v1, q[1]], [p[0], v1, p[1]]] }); // prettier-ignore
+        openings.push({ a: a.cell, b, court, n: [-az, 0, ax], door, corners: [[p[0], v0, p[1]], [q[0], v0, q[1]], [q[0], v1, q[1]], [p[0], v1, p[1]]] }); // prettier-ignore
       };
     if (b === a.cell) continue;
     if (kind === 'open' || kind === 'glass') add({ u0: 0, u1: length, v0: y, v1: y + height });
@@ -43,7 +45,14 @@ export function openingsOf({ walls, rooms, stairs }) {
   for (const { room, above, hole } of stairs) {
     if (rooms[above].cell === rooms[room].cell) continue;
     const y = rooms[above].y;
-    openings.push({ a: rooms[room].cell, b: rooms[above].cell, n: [0, 1, 0], door: null, corners: hole.map(([x, z]) => [x, y, z]) });
+    openings.push({
+      a: rooms[room].cell,
+      b: rooms[above].cell,
+      court: null,
+      n: [0, 1, 0],
+      door: null,
+      corners: hole.map(([x, z]) => [x, y, z]),
+    });
   }
   return openings;
 }
@@ -74,8 +83,10 @@ export function createRoomSight(building) {
     opening.middle = p.map((value, i) => (value + r[i]) / 2);
     opening.half = Math.hypot(r[0] - p[0], r[1] - p[1], r[2] - p[2]) / 2;
     byCell.get(opening.a).push(opening);
-    if (opening.b === null) outer.push(opening);
-    else {
+    if (opening.b === null) {
+      outer.push(opening);
+      if (opening.court !== null) byCell.get(opening.court).push(opening); // over the court one sees into the rooms across
+    } else {
       byCell.get(opening.b).push(opening);
       next.get(opening.a).add(opening.b);
       next.get(opening.b).add(opening.a);
@@ -132,7 +143,7 @@ export function createRoomSight(building) {
   }
 
   function goThrough(opening, cell, depth) {
-    const other = opening.a === cell ? opening.b : opening.a,
+    const other = opening.a === cell ? (opening.b ?? opening.court) : opening.a,
       from = rects[depth],
       into = rects[depth + 1];
     if (other === null || path.includes(other) || (opening.door && shut?.(opening.door))) return;
@@ -143,7 +154,7 @@ export function createRoomSight(building) {
     const isAt = Math.abs(off) < AT_IT && Math.hypot(eye[0] - middle[0], eye[1] - middle[1], eye[2] - middle[2]) < half + AT_IT;
     if (isAt) into.set(from);
     else if (before <= 0 || !boxOf(opening.corners, from, into)) return;
-    seen.add(other);
+    if (other !== opening.court) seen.add(other);
     if (depth + 1 >= DEEPEST) return;
     path.push(other);
     for (const each of byCell.get(other)) if (each !== opening) goThrough(each, other, depth + 1);

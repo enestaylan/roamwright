@@ -70,8 +70,8 @@ export function createWalkInBuilding({ plan, kit, parent, spaces = null, list, r
     toWorld = ([x, z]) => [at[0] + x * cos + z * sin, at[1] - x * sin + z * cos],
     [xs, zs] = [outline.map(point => point[0]), outline.map(point => point[1])],
     [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
-  let work = null,
-    isGone = false;
+  const works = new Set(); // the rooms being furnished and lit
+  let isGone = false;
   group.name = building.name;
   stands.position.set(at[0], y, at[1]);
   stands.rotation.y = turn;
@@ -136,11 +136,12 @@ export function createWalkInBuilding({ plan, kit, parent, spaces = null, list, r
     drawn.group.visible = false;
     stands.add(drawn.group);
     built.set(id, { ...drawn, removals });
-    work = drawn.ready
+    const work = drawn.ready
       .then(() => {
         for (const each of hung.values()) if (sidesOf(each.door).includes(id)) lightDoor(each);
       })
-      .finally(() => (work = null));
+      .finally(() => works.delete(work));
+    works.add(work);
   }
   function letGo(id) {
     const drawn = built.get(id);
@@ -198,7 +199,7 @@ export function createWalkInBuilding({ plan, kit, parent, spaces = null, list, r
           buildRoom(id);
           told.shells++;
         }
-    if (!work && !isGone && away < far.builds) {
+    if (!works.size && !isGone && away < far.builds) {
       const missing = nextToBuild(seen, home, [ex, ey, ez]);
       if (missing !== null) buildRoom(missing);
     }
@@ -249,7 +250,7 @@ export function createWalkInBuilding({ plan, kit, parent, spaces = null, list, r
       return [...hung.values()];
     },
     async settle() {
-      while (work) await work;
+      while (works.size) await Promise.all(works);
     },
     dispose() {
       isGone = true;
