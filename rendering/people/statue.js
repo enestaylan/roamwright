@@ -45,6 +45,7 @@ const drawn = (geometry, material, parent) => {
  * @param {number} [o.age=0.5] 0 new, 1 a century of rain. @param {number} [o.colour] @param {number} [o.film] The stuff's colours, if others.
  * @param {{ at: number[], r: number }[]} [o.touched=[]] Where hands have rubbed it, in metres of the figure as it was before it was enlarged.
  * @param {object[]} [o.beside=[]] Rows of `buildGroup`: a pillar, books, an anchor; in the figure's own metres and of its stuff.
+ * @param {number[]} [o.offset=[0, 0]] Metres it stands to its left and forward of the middle of its base, where what is beside it needs the room.
  * @param {object | null} [o.base] What the kind of thing `monumentBase` is told; null for none.
  * @param {keyof import('../materials/monument-material.js').MONUMENT_STUFFS} [o.baseStuff='granite'] What that is of. @param {number} [o.baseColour] Its colour, sRGB.
  * @param {number} [o.x=0] Where it stands. @param {number} [o.y=0] @param {number} [o.z=0] @param {number} [o.yaw=0] The way it looks, radians from +z towards +x.
@@ -58,6 +59,7 @@ export function createStatue({
   people,
   figure,
   move = ['stand'],
+  offset = [0, 0],
   glasses,
   stuff = 'bronze',
   tall = 2.4,
@@ -91,11 +93,11 @@ export function createStatue({
     broad = 0.6,
     deep = 0.6;
   if (base) {
-    const into = { stone: new GeometryBuilder(), iron: new GeometryBuilder(), cloth: new GeometryBuilder() },
+    const into = { stone: new GeometryBuilder(), metal: new GeometryBuilder(), cloth: new GeometryBuilder() },
       joints = buildThing(into, 'monumentBase', base),
       stuffs = {
         stone: () => own(baseStuff, { ...(baseColour !== undefined && { colour: baseColour }) }),
-        iron: () => own(stuff, said),
+        metal: () => own(stuff, said),
         cloth: () => own('gilding'),
       };
     for (const [name, builder] of Object.entries(into)) {
@@ -109,16 +111,17 @@ export function createStatue({
     const top = joints.slab ?? joints.shaft ?? joints.foot ?? joints.steps;
     stands = top.top.at.elements[13];
   }
-  const [cos, sin] = [Math.cos(yaw), Math.sin(yaw)];
+  const [cos, sin] = [Math.cos(yaw), Math.sin(yaw)],
+    [left, ahead] = offset;
   let isGone = false;
   const cast = ({ position, normal, index, high }) => {
     if (isGone) return;
     const scale = tall / high,
       geometry = new THREE.BufferGeometry(),
       inWorld = ({ at: [u, v, w], r }) => ({
-        x: x + (u * cos + w * sin) * scale,
+        x: x + (u * scale + left) * cos + (w * scale + ahead) * sin,
         y: y + stands + v * scale,
-        z: z + (w * cos - u * sin) * scale,
+        z: z + (w * scale + ahead) * cos - (u * scale + left) * sin,
         r: r * scale,
       });
     geometry.setAttribute('position', new THREE.BufferAttribute(position, 3));
@@ -126,7 +129,7 @@ export function createStatue({
     geometry.setIndex(new THREE.BufferAttribute(index, 1));
     held.push(geometry);
     const mesh = drawn(geometry, own(stuff, { ...said, touched: touched.map(inWorld) }), group);
-    mesh.position.y = stands;
+    mesh.position.set(left, stands, ahead);
     mesh.scale.setScalar(scale);
   };
   const made = shape ?? statueShape({ person, people, figure, move, glasses, beside }),

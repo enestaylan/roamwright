@@ -22,7 +22,7 @@ import * as THREE from 'three';
  * `wave`, how uneven its face is.
  */
 export const MONUMENT_STUFFS = Object.freeze({
-  bronze: { colour: 0x4a4031, film: 0x71806f, dirt: 0x1f1d18, bright: 0xa67c45, metal: 0.72, rough: 0.42, filmRough: 0.78, grain: 0.1, grains: 90, veins: 0, wave: 0.6 },
+  bronze: { colour: 0x625a48, film: 0x8a9388, dirt: 0x1f1d18, bright: 0xb08a52, metal: 0.4, rough: 0.46, filmRough: 0.78, grain: 0.1, grains: 90, veins: 0, wave: 0.6 },
   copper: { colour: 0x5f8f7c, film: 0x8fb8a4, dirt: 0x2c3b33, bright: 0xb27a4c, metal: 0.15, rough: 0.7, filmRough: 0.85, grain: 0.12, grains: 60, veins: 0, wave: 0.5 },
   marble: { colour: 0xe6e2d8, film: 0x9b978b, dirt: 0x5b574d, bright: 0xf4f1ea, metal: 0, rough: 0.42, filmRough: 0.75, grain: 0.04, grains: 300, veins: 0.5, wave: 0.15 },
   limestone: { colour: 0xcfc3a6, film: 0x8b8574, dirt: 0x4f4a3f, bright: 0xded3b8, metal: 0, rough: 0.88, filmRough: 0.92, grain: 0.12, grains: 120, veins: 0, wave: 0.35 },
@@ -107,7 +107,7 @@ vec3 monP = vMonAt + uMonSeed, monN = normalize((vec4(normal, 0.0) * viewMatrix)
   float runs = smoothstep(0.52, 0.86, monSeen(thread, 21.0) * 0.6 + monSeen(thread + 3.1, 58.0) * 0.25 + broad * 0.32);
   float lies = smoothstep(0.15, 0.85, up + (cloudy - 0.5) * 0.7);
   monFilm = clamp((lies * 0.95 + runs * side * 0.9 + (broad - 0.45) * 0.35) * uMonAge * 1.35, 0.0, 0.92);
-  float hollow = clamp(-bend * 1.6, 0.0, 1.0) + smoothstep(0.35, 0.95, -up) * 0.55;
+  float hollow = clamp(-bend * 0.9 - 0.06, 0.0, 0.7) + smoothstep(0.35, 0.95, -up) * 0.55;
   float grain = monSeen(monP, uMonHow.z), other = monSeen(monP + 9.0, uMonHow.z * 0.55);
   float vein = uMonHow.w > 0.0 ? smoothstep(0.055, 0.0, abs(monSeen(monP + broad * 0.7, 2.1) - 0.5)) * uMonHow.w * 0.45 : 0.0;
   vec3 tone = diffuseColor.rgb * (1.0 + (grain - 0.5) * uMonHow.y * 1.5 + (step(0.62, other) - 0.35) * uMonHow.y * 0.5);

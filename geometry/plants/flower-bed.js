@@ -1,0 +1,111 @@
+/**
+ * Bedding flowers: low plants set close over a piece of ground, each a tuft of leaves with its blossoms over it, for the foot of a tree, a bed or a tub.
+ *
+ * ```js
+ * import { flowerBed } from 'roamwright/geometry/plants/flower-bed.js';
+ *
+ * // a ring of red ones round a trunk
+ * const { position, normal, color, index } = flowerBed({ points: roundOutline(0, 0, 1), hollow: { x: 0, z: 0, r: 0.3 }, groundAt: () => 0, blossoms: [0xb3202a] });
+ * ```
+ *
+ * @level part
+ * @need a bed of flowers at a tree's foot, in a park, a square or a front garden
+ * @module
+ */
+import { mulberry32 } from '../../math/numbers/random.js';
+import { insidePolygon } from '../../math/plane/polygon.js';
+import { C } from '../builder/primitives.js';
+
+const LEAVES = 7, // of one plant
+  PETALS = 6;
+
+/**
+ * @param {object} o
+ * @param {number[][]} o.points The outline they stand in, `[x, z]` metres.
+ * @param {(x: number, z: number) => number} o.groundAt
+ * @param {{ x: number, z: number, r: number }} [o.hollow] Where none stand: a trunk.
+ * @param {number} [o.apart=0.16] Metres from one plant to the next. @param {number} [o.high=0.16] To its blossoms. @param {number} [o.head=0.022] One blossom's radius, metres.
+ * @param {number} [o.each=4] Blossoms on one plant. @param {number[]} [o.blossoms] Colours, sRGB. @param {number} [o.leaf=0x3d5a2a] @param {number} [o.seed=1]
+ * @returns {{ position: Float32Array, normal: Float32Array, color: Float32Array, index: Uint32Array, count: number }} One mesh, seen from both sides, its colours linear; `count` plants.
+ */
+export function flowerBed({
+  points,
+  groundAt,
+  hollow,
+  apart = 0.16,
+  high = 0.16,
+  head = 0.022,
+  each = 4,
+  blossoms = [0xb3202a, 0xc63a36],
+  leaf = 0x3d5a2a,
+  seed = 1,
+}) {
+  const random = mulberry32(seed * 71 + 5),
+    [position, normal, color, index] = [[], [], [], []],
+    { sin, cos, PI, min, max, hypot, floor } = Math,
+    put = ([x, y, z], [nx, ny, nz], tone) => {
+      const long = hypot(nx, ny, nz) || 1;
+      position.push(x, y, z);
+      normal.push(nx / long, ny / long, nz / long);
+      color.push(...tone);
+      return position.length / 3 - 1;
+    },
+    [xs, zs] = [points.map(([x]) => x), points.map(([, z]) => z)],
+    green = C(leaf);
+  let count = 0;
+  for (let gx = min(...xs); gx < max(...xs); gx += apart)
+    for (let gz = min(...zs); gz < max(...zs); gz += apart) {
+      const [x, z] = [gx + random() * apart, gz + random() * apart];
+      if (!insidePolygon(points, x, z) || (hollow && hypot(x - hollow.x, z - hollow.z) < hollow.r)) continue;
+      const y = groundAt(x, z),
+        tall = high * (0.7 + 0.5 * random()),
+        lit = 0.7 + 0.5 * random();
+      count++;
+      for (let i = 0; i < LEAVES; i++) {
+        const turn = (i / LEAVES + random() * 0.1) * 2 * PI,
+          reach = apart * (0.55 + 0.35 * random()),
+          up = tall * (0.35 + 0.4 * random()),
+          [c, s] = [cos(turn), sin(turn)],
+          wide = reach * 0.3,
+          tone = green.map(value => value * lit * (0.8 + 0.4 * random())),
+          foot = put(
+            [x, y, z],
+            [c * 0.3, 1, s * 0.3],
+            tone.map(value => value * 0.35),
+          ),
+          left = put([x + c * reach * 0.6 - s * wide, y + up, z + s * reach * 0.6 + c * wide], [c * 0.3, 1, s * 0.3], tone),
+          right = put([x + c * reach * 0.6 + s * wide, y + up, z + s * reach * 0.6 - c * wide], [c * 0.3, 1, s * 0.3], tone),
+          tip = put([x + c * reach, y + up * 0.85, z + s * reach], [c * 0.6, 0.8, s * 0.6], tone);
+        index.push(foot, left, right, right, left, tip);
+      }
+      const own = C(blossoms[floor(random() * blossoms.length)]);
+      for (let i = 0; i < each; i++) {
+        const turn = random() * 2 * PI,
+          off = apart * 0.42 * random(),
+          [bx, by, bz] = [x + cos(turn) * off, y + tall * (0.85 + 0.3 * random()), z + sin(turn) * off],
+          round = head * (0.75 + 0.5 * random()),
+          tone = own.map(value => value * (0.75 + 0.5 * random())),
+          middle = put(
+            [bx, by - round * 0.25, bz],
+            [0, 1, 0],
+            tone.map(value => value * 0.5),
+          ),
+          ring = Array.from({ length: PETALS }, (_, k) => {
+            const way = (k / PETALS) * 2 * PI + turn;
+            return put(
+              [bx + cos(way) * round, by + (k % 2) * round * 0.25, bz + sin(way) * round],
+              [cos(way) * 0.4, 1, sin(way) * 0.4],
+              tone,
+            );
+          });
+        for (let k = 0; k < PETALS; k++) index.push(middle, ring[(k + 1) % PETALS], ring[k]);
+      }
+    }
+  return {
+    position: Float32Array.from(position),
+    normal: Float32Array.from(normal),
+    color: Float32Array.from(color),
+    index: Uint32Array.from(index),
+    count,
+  };
+}

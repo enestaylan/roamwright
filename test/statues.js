@@ -24,19 +24,20 @@ function urn() {
 export const FORMS = {
   founder: () => ({
     person: {
-      ...{ seed: 5, age: 74, size: 0.97, build: 1.22, hairStyle: 'short' },
+      ...{ seed: 5, age: 74, size: 0.97, build: 1.1, hairStyle: 'receding' },
       wears: [{ cut: 'shoes' }, { cut: 'trousers', wide: 1.14 }, { cut: 'buttoned shirt' }, { cut: 'tie' }, { cut: 'blazer' }],
     },
     people: { kinds: todaysGarments() },
-    move: ['reach', { to: [0.42, 0.95, 0.13], hand: 'right' }],
+    move: ['reach', { to: [0.33, 0.95, 0.17], hand: 'right' }],
     glasses: { lens: [0.05, 0.043], heavy: 1.3 },
     beside: [
-      { thing: 'stonePillar', at: [-0.43, 0, 0.1], wide: 0.27, high: 0.8 },
-      { thing: 'book', at: [-0.43, 0.8, 0.14], wide: 0.24, long: 0.33, thick: 0.05, turn: 0.1 },
+      { thing: 'stonePillar', at: [-0.34, 0, 0.13], wide: 0.21, high: 0.8 },
+      { thing: 'book', at: [-0.34, 0.8, 0.15], wide: 0.2, long: 0.28, thick: 0.05, turn: 0.1 },
     ],
-    tall: 3,
+    tall: 2.8,
+    offset: [0.12, 0],
     baseColour: 0x6b4f49,
-    base: { foot: { ledge: 0.5 }, name: { text: 'THE FOUNDER', high: 0.08 }, words: { text: 'FROM HIS CITY\n2002', high: 0.05 } },
+    base: { foot: { wide: 1.65, top: 1.25, ledge: 0.5 }, shaft: { wide: 1.25 }, slab: { wide: 1.16 }, name: { text: 'THE FOUNDER', high: 0.08 }, words: { text: 'FROM HIS CITY\n2002', high: 0.05 } },
   }),
   column: () => ({
     ...{ figure: urn(), stuff: 'marble', baseStuff: 'limestone', tall: 1.1, age: 0.95 },

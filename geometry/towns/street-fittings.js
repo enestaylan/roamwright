@@ -14,6 +14,7 @@ import { buildStreetCart } from './street-cart.js';
 import { beside, sectionAt } from './street-plan.js';
 import { STREET_LEVELS } from './street-kinds.js';
 import { buildParasol } from './parasol.js';
+import { SQUARE_FITTINGS } from './square-fittings.js';
 import { buildTableSet } from './pavement-tables.js';
 
 const IRON = C(0x2b2f31),
@@ -35,7 +36,8 @@ const LAMP = { post: 8.2, arm: 1.7, low: 4.4, bracket: 3.9, reach: 0.75 };
  * @typedef {object} Fitting
  * @property {string} kind What it is: `lamp`, `lantern`, `signal`, `sign`, `bin`, `bench`, `bollard`, `hydrant`, `letters`, `cabinet`,
  *   `bicycles` or `pit` (a tree's); and, where a world puts one: `cart` with its `form` ({@link geometry/towns/cart-forms!CART_FORMS}), `bracket`
- *   (a lantern on an arm out of a wall `up` metres over the street), `tables` or `parasol`, with what `buildTableSet` or `buildParasol` take besides.
+ *   (a lantern on an arm out of a wall `up` metres over the street), `tables` or `parasol`, with what `buildTableSet` or `buildParasol` take besides; and what stands in a
+ *   square (square-fittings.js): `globe`, `bowl`, `postBin`, `floodlight`, `flagpole`, `pillar`, `board` or `planter`.
  * @property {number} x Where it stands, metres; `y` its foot, `z` with `x`.
  * @property {number} ax The way along the street with the road before it; `az` with it, of length one.
  * @property {number} leg The number of its street in the plan.
@@ -366,6 +368,7 @@ function pit(faces, { pick }) {
 }
 
 const BUILDERS = {
+  ...SQUARE_FITTINGS,
   lamp: lampPost,
   lantern,
   signal: signalPost,

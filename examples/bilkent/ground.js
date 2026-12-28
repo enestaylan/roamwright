@@ -11,6 +11,7 @@ import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { BEDS, LAWNS, PARKING, PATHS, POINTS, ROADS, WALLS, WOODS } from './data/map.js';
 import { LEVELS, PRECINCT, bareLand, gradeCampus } from './levels.js';
 import { squareAreas, squareBasins } from './square.js';
+import { thingsInPaving } from './things.js';
 
 const KERB = 0.13, // metres
   ASPHALT = { surface: 'asphalt', rise: -KERB, wear: 0.55, group: 'road' },
@@ -136,6 +137,7 @@ export function campusGround(plans) {
       { ...PAVERS, points: PRECINCT, edge: { width: 0.12, colour: 0x8d8981 } },
       ...each(BEDS, BED),
       ...squareAreas(),
+      ...thingsInPaving(),
       ...rounds.flatMap(({ areas }) => areas),
     ],
     flights: [...flights, ...rounds.flatMap(round => round.flights)],
