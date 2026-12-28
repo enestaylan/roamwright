@@ -26,6 +26,7 @@ import { growPersonHair } from './person-hair.js';
 import { beardOf, cutOf, shortnessOf } from './hair-choice.js';
 import { ontoBody } from './neck-join.js';
 import { CHART_CODE } from './hand-skin.js';
+import { addNeckChain } from './neck-chain.js';
 import { addFlesh } from './person-flesh.js';
 import { buildPersonHead, ownSkin } from './person-head.js';
 import { personOf } from './person-of.js';
@@ -186,6 +187,7 @@ function buildPerson(fig, face, build, dressed) {
     strands = grown.parts();
   neck.facing(made.flesh);
   addFlesh(fig, dressed, build, { ...skin, flesh: made.flesh });
+  if (figureLook.pendant) addNeckChain(fig.body, { net: dressed.wearer.net, build, neck: made.flesh }, figureLook.pendant);
   const flesh = made.flesh.parts();
   for (const skin of [flesh, strands]) shutLids(skin, head.eyeP, SHUT);
   head.own = {

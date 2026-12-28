@@ -119,6 +119,16 @@ export const person = {
       dial: { colour: 0xe8e8e4, rim: 0x94979b, high: 0.0052 },
     },
   },
+  pendant: {
+    form: 'eagle',
+    high: 0.0266,
+    deep: 0.0048,
+    looks: 'right',
+    metal: 0xa9acb1,
+    dark: 0.92,
+    falls: 0.004,
+    chain: { thick: 0.0015 },
+  },
   fingerRings: {
     left: {
       1: { colour: 0x8e9296, wide: 0.0026, thick: 0.0007 },
