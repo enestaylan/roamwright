@@ -53,3 +53,18 @@ test('a name for a folder, and what is loaded only when asked for, are written o
 test('a worker that is missing is told', async () => {
   await assert.rejects(workerImports('http://town/none.js', {}), /none\.js: 404/);
 });
+
+test('a name that stands for a folder leads into it, and one in the comment of a module to nothing', async () => {
+  const told = "/**\n * import { hill } from 'lib/hill.js';\n */\nimport { flat } from './flat.js';\nexport const hill = flat;\n";
+  Object.assign(FILES, {
+    'http://town/own.js': "import { hill } from 'lib/hill.js';\nhill;\n",
+    'http://lib/hill.js': told,
+    'http://lib/flat.js': 'export const flat = 0;\n',
+  });
+  const entry = await workerImports('http://town/own.js', { 'lib/': 'http://lib/' });
+  const texts = await Promise.all(written.map(blob => blob.text())),
+    hill = texts.findIndex(text => text.includes('sourceURL=http://lib/hill.js'));
+  assert.equal(texts.length, 3, 'the modules of the folder are given anew too');
+  assert.ok(texts[Number(entry.slice(5))].includes(`from 'blob:${hill}'`));
+  assert.ok(texts[hill].startsWith("/**\n * import { hill } from 'lib/hill.js';\n"), 'the comment stays as it was');
+});

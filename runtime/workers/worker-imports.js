@@ -6,8 +6,12 @@
  * @module
  */
 
-const NAMED = /(\bfrom\s*|^\s*import\s*|\bimport\(\s*)(['"])([^'"\n]+)\2(?<!^\s*(?:\*|\/[/*]).*)/gm, // but not in a line of a comment
-  BY_PATH = /^(\.{0,2}\/|[a-z]+:)/;
+const NAMED = /(\bfrom\s*|^\s*import\s*|\bimport\(\s*)(['"])([^'"\n]+)\2/gm,
+  BY_PATH = /^(\.{0,2}\/|[a-z]+:)/,
+  COMMENT = /^\s*(\*|\/\/|\/\*)/;
+
+// Whether the line at this place of a text is one of a comment: an example there names modules too, often its own.
+const isTold = (text, at) => COMMENT.test(text.slice(text.lastIndexOf('\n', at - 1) + 1, text.indexOf('\n', at) + 1 || undefined));
 
 /**
  * Prepares a worker's script: every module below it is given anew from its text, with the names of `imports` written out as addresses. The page asks for
@@ -16,13 +20,19 @@ const NAMED = /(\bfrom\s*|^\s*import\s*|\bimport\(\s*)(['"])([^'"\n]+)\2(?<!^\s*
  * (`import('./later.js')`) is prepared with the rest; the modules may not import one another in a ring.
  *
  * @param {string|URL} entry The worker's module.
- * @param {Record<string, string|URL>} imports What the names stand for; what they lead to is loaded from where it is. A name that ends in `/` stands for a
- *   folder, as in an import map, and the modules in it are prepared like the worker's own.
+ * @param {Record<string, string|URL>} imports What the names stand for; what they lead to is loaded from where it is. One that ends with `/` stands for a
+ *   folder, as in an import map: its modules are given anew too.
  * @returns {Promise<string>} What `new Worker(address, { type: 'module' })` takes. It holds for as long as the page does.
  */
 export async function workerImports(entry, imports) {
   const asked = new Map(),
-    folders = Object.keys(imports).filter(name => name.endsWith('/'));
+    folders = Object.keys(imports).filter(name => name.endsWith('/')),
+    // where a name leads that is no path, or null for one nobody told of
+    leadsTo = name => {
+      if (Object.hasOwn(imports, name)) return imports[name];
+      const folder = folders.find(each => name.startsWith(each));
+      return folder ? new URL(name.slice(folder.length), imports[folder]) : null;
+    };
 
   // The address of a module's text, with the names written out.
   function addressOf(url) {
@@ -34,18 +44,23 @@ export async function workerImports(entry, imports) {
     const answer = await fetch(url);
     if (!answer.ok) throw new Error(`workerImports: ${url}: ${answer.status}`);
     const text = await answer.text(),
-      names = new Set(Array.from(text.matchAll(NAMED), found => found[3])),
+      names = new Set(
+        Array.from(text.matchAll(NAMED))
+          .filter(({ index }) => !isTold(text, index))
+          .map(found => found[3]),
+      ),
       now = new Map();
     await Promise.all(
       Array.from(names, async name => {
-        const folder = folders.find(key => name.startsWith(key));
-        if (BY_PATH.test(name)) now.set(name, await addressOf(new URL(name, url).href));
-        else if (Object.hasOwn(imports, name)) now.set(name, String(new URL(imports[name], url)));
-        else if (folder) now.set(name, await addressOf(new URL(name.slice(folder.length), imports[folder]).href));
-        // (else a word that is no import, or a name the worker will miss by itself)
+        const byPath = BY_PATH.test(name);
+        const address = byPath ? new URL(name, url).href : leadsTo(name) && String(new URL(leadsTo(name), url));
+        if (!address) return; // (a name the worker will miss by itself)
+        now.set(name, Object.hasOwn(imports, name) ? address : await addressOf(address));
       }),
     );
-    const written = text.replace(NAMED, (all, before, quote, name) => (now.has(name) ? before + quote + now.get(name) + quote : all));
+    const written = text.replace(NAMED, (all, before, quote, name, at) =>
+      now.has(name) && !isTold(text, at) ? before + quote + now.get(name) + quote : all,
+    );
     return URL.createObjectURL(new Blob([written, `\n//# sourceURL=${url}\n`], { type: 'text/javascript' }));
   }
 

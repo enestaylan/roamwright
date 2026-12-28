@@ -1,0 +1,74 @@
+// The campus of examples/bilkent as a whole: every building's file has its place on it, its floors meet the ground at their doors, the levels are those
+// of the square, and the closed bodies stand where the map has them.
+import assert from 'node:assert/strict';
+import { readdirSync } from 'node:fs';
+import { test } from 'node:test';
+
+import { closedBody } from '../examples/bilkent/bodies.js';
+import { BUILDINGS, plans } from '../examples/bilkent/buildings.js';
+import { HOUSES } from '../examples/bilkent/data/houses.js';
+import { campusGround } from '../examples/bilkent/ground.js';
+import { LEVELS } from '../examples/bilkent/levels.js';
+import { spots, views } from '../examples/bilkent/place.js';
+import { layCountry } from '../geometry/ground/laid-country.js';
+import { readMapLine } from '../geometry/maps/map-features.js';
+import { readBuilding } from '../geometry/premises/building-plan.js';
+import { insidePolygon } from '../math/plane/polygon.js';
+
+const campus = layCountry(campusGround(plans));
+
+test('every file of a building is on the campus, in place of a closed body', () => {
+  const files = readdirSync(new URL('../examples/bilkent/buildings/', import.meta.url)).map(name => name.replace(/\.js$/, ''));
+  assert.deepEqual(files.filter(name => !BUILDINGS[name]), [], 'to be named in examples/bilkent/buildings.js'); // prettier-ignore
+  assert.deepEqual(files.filter(name => !HOUSES.some(({ file }) => file === name)), [], 'with no body in data/houses.js'); // prettier-ignore
+});
+
+test('the square lies at nought, the terraces over it, and one stands on the ground at every view', () => {
+  for (const { points, y, name } of LEVELS) {
+    const [x, z] = points.reduce(([a, b], point) => [a + point[0] / points.length, b + point[1] / points.length], [0, 0]);
+    if (insidePolygon(points, x, z)) assert.ok(Math.abs(campus.heightAt(x, z) - y) < 1, `${name}: ${campus.heightAt(x, z)}`);
+  }
+  assert.equal(campus.heightAt(-28, 14), 0);
+  const { x, z } = spots['statue-man'];
+  for (const [a, b] of [[0, 0], [0.7, 0], [-0.7, 0], [0, 0.5], [0, -0.7]]) assert.equal(campus.heightAt(x + a, z + b), 0); // prettier-ignore
+  for (const { name, eye, fly } of views) {
+    const inside = HOUSES.find(({ line }) => insidePolygon(readMapLine(line), eye[0], eye[2]));
+    assert.ok(fly || !inside, `${name} is seen from inside ${inside?.name}`);
+  }
+});
+
+test('the ground comes up to the doors of the buildings one walks into', () => {
+  const off = [],
+    // a deck of the house's own, or the house beside it, whose door is the same one
+    leadsOn = (plan, x, z) =>
+      (plan.around?.decks ?? []).some(({ outline }) => insidePolygon(outline, x, z)) || plan.name.startsWith('Rektörlük');
+  for (const plan of plans) {
+    const { doors, at, y, turn = 0, name } = readBuilding(plan),
+      [cos, sin] = [Math.cos(turn), Math.sin(turn)];
+    for (const door of doors.filter(({ isOuter, barred, b }) => isOuter && !barred && b === null)) {
+      const [u, w] = [door.x + door.nx, door.z + door.nz],
+        ground = campus.heightAt(at[0] + u * cos + w * sin, at[1] - u * sin + w * cos);
+      if (!leadsOn(plan, u, w) && Math.abs(ground - y - door.y) > 0.5)
+        off.push(`${name}: ${u.toFixed(1)}, ${w.toFixed(1)}: ${(ground - y - door.y).toFixed(2)}`);
+    }
+  }
+  assert.deepEqual(off, []);
+});
+
+test('no steps of the map run through those a house brings with it', () => {
+  const { flights } = campusGround(plans),
+    middleOf = ({ from, to }) => [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2];
+  flights.forEach((flight, i) => {
+    const [x, z] = middleOf(flight),
+      twin = flights.slice(i + 1).find(other => Math.hypot(middleOf(other)[0] - x, middleOf(other)[1] - z) < 1);
+    assert.equal(twin, undefined, `two flights at ${x.toFixed(1)}, ${z.toFixed(1)}`);
+  });
+});
+
+test('every closed body is a building that can be read, on its own outline', () => {
+  for (const house of HOUSES) {
+    const { outline, at } = readBuilding(closedBody(house, campus.heightAt)),
+      [first] = readMapLine(house.line);
+    assert.ok(outline.length > 2 && Math.hypot(outline[0][0] + at[0] - first[0], outline[0][1] + at[1] - first[1]) < 400, house.name);
+  }
+});

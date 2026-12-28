@@ -379,7 +379,7 @@ import { attachWorker } from 'roamwright/runtime/workers/worker.js';
 attachWorker({ port: self, jobs: { ...worldJobs(), 'my town': ({ seed }) => ({ seed }) } });
 ```
 
-**Gives back:** The jobs by name, for `attachWorker`. **Shown by:** [istanbul-1580/worker.js](../../examples/istanbul-1580/worker.js).
+**Gives back:** The jobs by name, for `attachWorker`. **Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js), [istanbul-1580/worker.js](../../examples/istanbul-1580/worker.js).
 
 ## An address for each place, that the browser's Back and Forward follow
 
@@ -422,6 +422,26 @@ const sky = skies.at(1, 12, 0.6, likely, {}); // land 1, day 12, a little after 
 ```
 
 **Gives back:** `kindAt(land, spell, likely)`, a spell's kind by name, and `at(land, day, hour, likely, out)`, which fills `out` with the sky's numbers.
+
+## Buildings of a plan's kind that nobody goes into: neighbours, a skyline of a campus, what is not told from within yet
+
+`standClosedHouses` of `rendering/premises/closed-houses.js`. Buildings that stand closed: only their outsides, out of the same plans as those one walks into (`createWalkInBuilding`), with a painted room behind every window. Many of them are a few draws, for what lies near one another is one mesh.
+
+```js
+import { standClosedHouses } from 'roamwright/rendering/premises/closed-houses.js';
+import { createWalkInKit } from 'roamwright/rendering/premises/walk-in-kit.js';
+
+const kit = createWalkInKit({ mirrored: skyTexture }),
+  shed = {
+    name: 'Shed',
+    at: [30, -12],
+    outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
+    storeys: [{ height: 3.4, rooms: { name: 'store', doors: [{ at: [6, 8], wide: 1.8, barred: true }] } }],
+  };
+standClosedHouses({ plans: [shed], kit, parent: scene });
+```
+
+**Gives back:** `houses` as `addHouses` takes them, their outlines in the world. **Ends:** `dispose()`. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js).
 
 ## Buttons on the page for what the keys do
 
@@ -516,7 +536,7 @@ const spaces = createSpaces({ id: 'valley' });
 const takeAway = addHouses(spaces, [{ points: [[0, 0], [8, 0], [8, 6], [0, 6]], y0: 0, y1: 7 }]);
 ```
 
-**Gives back:** Takes them all away again. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js), [small-world-town.js](../../examples/small-world-town.js).
+**Gives back:** Takes them all away again. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
 
 ## One look for everything that stands round the world
 
