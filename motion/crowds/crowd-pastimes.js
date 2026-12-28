@@ -19,14 +19,14 @@ const TABLE = 0.745, // metres: the top the places are told for (pastime-places.
  * @param {import('../../geometry/bodies/skeleton.js').Body} body As it rests or stands.
  * @param {import('./crowd-figure.js').CrowdFigure} member
  * @param {string} focus How they rest. @param {object} now As for `poseHands`: its `table` and `share` are set here.
- * @param {boolean} handsFree Whether they carry nothing. @param {number} t Clock seconds.
+ * @param {boolean} handsFree Whether they carry nothing.
  * @returns {?object} The thing they have before them (`thingOf`), or null.
  */
-export function passTime(body, member, focus, now, handsFree, t) {
+export function passTime(body, member, focus, now, handsFree) {
   const { at, table, doing } = member;
   if (!handsFree || doing <= 0 || member.settled < 1) return null;
   if (at === 'chat') {
-    talkResting(body, member, t, true, doing);
+    talkResting(body, member, now.t, true, doing);
     return null;
   }
   now.table = table > 0;
@@ -40,6 +40,7 @@ export function passTime(body, member, focus, now, handsFree, t) {
  * @param {import('./crowd-figure.js').CrowdFigure} member Its `lays` is written.
  * @param {?object} thing Of `passTime`. @param {ArrayLike<number>} posed The bones, twelve numbers each (`walkBones`).
  * @param {number} scale How large they are drawn: a table is as high for everybody.
+ * @returns {void}
  */
 export function layThing(member, thing, posed, scale) {
   if (!thing) {

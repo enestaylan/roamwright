@@ -305,10 +305,11 @@ export function createCrowdPoser({
       _rest.rest = rest;
       _rest.shift = shift;
       _rest.perch = (member.perch ?? 0) / scale;
+      _rest.table = member.table > 0;
       settlePose(body, focus, member.settled ?? 1, _rest);
       if (cloak) cloak.rotation.set(CLOAK_BACK[focus], 0, 0);
     }
-    const doing = member.at ? passTime(body, member, focus, _rest, !carrying, t) : null;
+    const doing = member.at ? passTime(body, member, focus, _rest, !carrying) : null;
     if (holds?.ear) {
       // (held to the ear, below)
     } else if (focus === 'phone') phonePose(body, t, member.ph, !carrying);

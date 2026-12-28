@@ -28,6 +28,7 @@ export const THING_COLOURS = Object.freeze({
   book: [[0x8c2f2a], [0x1f4a6b], [0x3c6b4a], [0xd0a02c]],
   notes: [[0x23262e], [0x2f6fa8], [0xb8483c]],
   laptop: [[0xb9bcc0], [0x35373c]],
+  phone: [[0x17181b], [0x2b3a55]],
   bread: [[CRUST]],
   meal: [[0x7a4c2c], [0x4d5a63]],
   bag: [[0x23262e], [0x27405e], [0x6a2b2e], [0x55603f]],
@@ -128,6 +129,10 @@ const MAKERS = {
     into.box([0, 0.108, 0.003], [HALF[0], 0.108, 0.003], shell, lid);
     into.box([0, 0.112, -0.0008], [0.148, 0.094, 0.0008], 0xb8cbe0, lid);
     into.box([-0.02, 0.12, -0.002], [0.11, 0.07, 0.0006], 0xf4f4f0, lid);
+  },
+  phone(into, [shell]) {
+    into.box([0, 0, 0], [0.036, 0.004, 0.075], shell);
+    into.box([0, 0.0043, 0], [0.033, 0.0004, 0.071], 0x9fb4cc);
   },
   bread(into, [crust]) {
     const RINGS = 14,

@@ -17,6 +17,7 @@ import { sstep } from '../../math/numbers/scalar.js';
 import { planPeople } from '../../motion/towns/people-rows.js';
 import { planRoadWalkers } from '../../motion/towns/road-walkers.js';
 import { createBodyOrders } from '../../runtime/workers/figure-orders.js';
+import { addOfList } from '../people/crowd-register.js';
 import { createCrowdSystem } from '../people/crowd-system.js';
 
 /** The colours people's clothes are dyed in unless a world has its own. */
@@ -29,6 +30,7 @@ function awayAt(hour) {
   return away * Math.max(sstep(from, late, hour), 1 - sstep(early, until, hour));
 }
 const TURNED = 0.5; // hours in a second, past which the day does not pass but is turned: nobody is then waited for to be out of sight
+const LONGEST = 0.25; // seconds a step of theirs is at most: after a stall nobody is thrown forward
 const SEEN_WITHIN = 300; // metres past the outermost of them
 
 /**
@@ -51,7 +53,9 @@ const SEEN_WITHIN = 300; // metres past the outermost of them
  * @param {object} [options.crowds] More for `createCrowdSystem`: looks, skins, hair, materials ...
  * @param {(options: object) => object} [options.createCrowds=createCrowdSystem] Another maker of crowds: `dressedPeople` (dressed-people.js), for people in clothes
  *   of the world's own. It is told all that `createCrowdSystem` is, and `workers`.
- * @returns {{ people: object[], crowds: object, ready: Promise<void>, update: (seconds: number, lightDir: object, hour?: number, wind?: object) => void, follow: (level: {
+ * @param {(given: { groundAt: (x: number, z: number) => number, spaces: object, seed: number, clearAt?: Function }) => { figures: object[], middle: { x: number, z: number }, reach: number, update: (dt: number, hour: number) => void }[]} [options.movers]
+ *   Gives people who go by their own hours, moved by whoever made them: `createPlacePeople` (motion/towns/place-people.js).
+ * @returns {{ people: object[], movers: object[], crowds: object, ready: Promise<void>, update: (seconds: number, lightDir: object, hour?: number, wind?: object) => void, follow: (level: {
  *   crowd: number, detail: number }) => void }} `ready` is kept once they stand: until then `update` does nothing; by its hour of the day most of
  *   those along the roads go in at night, and those of the list stay. `follow` takes a level of
  *   `createWorldQuality`: the share of the people shown, and how far out they keep their detail.
@@ -64,7 +68,7 @@ export function standWorldPeople({
   spaces,
   groundAt,
   list = [],
-  count = list.length ? 0 : 20,
+  count = list.length || movers ? 0 : 20,
   roads = [],
   homes = [],
   clearAt,
@@ -75,6 +79,7 @@ export function standWorldPeople({
   workers = null,
   crowds: more = {},
   createCrowds = createCrowdSystem,
+  movers,
 }) {
   const doors = homes.map(({ x, z, d, rot }) => ({
       x: x + (Math.sin(rot) * d) / 2,
@@ -94,6 +99,9 @@ export function standWorldPeople({
       ...more,
       kinds: own.kinds,
     });
+  const moved = movers?.({ groundAt, spaces, seed, clearAt }) ?? [];
+  for (const { figures, middle, reach } of moved)
+    addOfList(crowds.addCrowd, figures, () => true, { tones: clothes, x: middle.x, z: middle.z, range: reach + SEEN_WITHIN, kind });
   let blown = null,
     passed = 0,
     frame = 0,
@@ -141,7 +149,8 @@ export function standWorldPeople({
     stand = true;
   }
   return {
-    people: [...own.people.flatMap(person => person.list), ...walkers],
+    people: [...own.people.flatMap(person => person.list), ...walkers, ...moved.flatMap(({ figures }) => figures)],
+    movers: moved,
     crowds,
     ready: raise(),
     follow(level) {
@@ -157,6 +166,7 @@ export function standWorldPeople({
       const gone = Math.abs(hour - (hourWas ?? hour));
       isTurned = Math.min(gone, 24 - gone) > TURNED * seconds;
       hourWas = hour;
+      for (const mover of moved) mover.update(Math.min(seconds, LONGEST), hour);
       updater.updateCrowds();
     },
   };

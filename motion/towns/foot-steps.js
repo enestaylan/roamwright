@@ -1,0 +1,144 @@
+/**
+ * The steps of people who go along a line of their own (foot-net.js): each frame a figure is brought on towards a point a little ahead of it, slower uphill, and
+ * round whoever is in its way.
+ *
+ * @level part
+ * @module
+ */
+import { wrapRadians } from '../../math/numbers/periodic.js';
+import { clamp } from '../../math/numbers/scalar.js';
+import { footPlace } from './pavement-ways.js';
+
+const AHEAD = 0.8, // metres before them for which they make
+  UPHILL = 2.2, // how much of their pace a slope takes, times its rise by the metre
+  TURN = 7, // how fast they turn towards it
+  CELL = 2, // metres of the squares by which who is near is found,
+  CELLS = 4096,
+  SEES = 1.9, // how far ahead somebody is seen who stands in the way,
+  WIDE = 0.56, //   what is kept between two shoulders,
+  DODGES = 0.6, //   how far one goes aside for them at most
+  CLOSEST = 0.46, // between two middles, inside which they are pushed apart,
+  PARTS = 4, //   by how much of it in a second
+  CREEPS = 0.8; // metres a second, over the last steps to a place
+
+/**
+ * @param {object} o
+ * @param {(x: number, z: number) => number} o.heightAt The ground's height, metres.
+ * @param {object[]} o.figures All who are about, those who stay where they are among them; one with `out` 0 is not there.
+ * @returns {{ begin: () => void, go: (walker: object, figure: object, pace: number, dt: number) => void, creep: (figure: object, x: number, z: number, dt: number) => boolean, putAlong: (walker: object, figure: object) => void }} `begin` once a frame; `go` brings a
+ *   walker (`way`, `gone`, `slowed`, `dodge`, `party`: who shares it walk together) on along their way; `creep` leads a figure the last steps to a place, true once it
+ *   is there; `putAlong` sets it down where `gone` says.
+ */
+export function createFootSteps({ heightAt, figures }) {
+  const heads = new Int32Array(CELLS),
+    nexts = new Int32Array(figures.length + 4096),
+    spot = { x: 0, y: 0, z: 0 },
+    cellOf = (i, k) => (Math.imul(i, 73856093) ^ Math.imul(k, 19349663)) & (CELLS - 1);
+
+  function begin() {
+    heads.fill(-1);
+    for (let n = 0; n < figures.length; n++) {
+      const { out, ax, az } = figures[n];
+      if (out === 0) continue;
+      const cell = cellOf(Math.floor(ax / CELL), Math.floor(az / CELL));
+      nexts[n] = heads[cell];
+      heads[cell] = n;
+    }
+  }
+
+  // Who is in the way, and to which side of it one goes: sets `room`, the share of their pace that is left, and `push`, away from whoever is too close.
+  let room = 1,
+    pushX = 0,
+    pushZ = 0;
+  function asideFor(walker, figure, ux, uz) {
+    const { ax, az } = figure,
+      [i0, k0] = [Math.floor(ax / CELL), Math.floor(az / CELL)];
+    let most = 0,
+      side = 0;
+    room = 1;
+    pushX = pushZ = 0;
+    for (let i = i0 - 1; i <= i0 + 1; i++)
+      for (let k = k0 - 1; k <= k0 + 1; k++)
+        for (let n = heads[cellOf(i, k)]; n >= 0; n = nexts[n]) {
+          const other = figures[n];
+          if (other === figure || Math.abs((other.ground ?? 0) - figure.ground) > 1.2) continue; // (or on another floor)
+          const [dx, dz] = [other.ax - ax, other.az - az],
+            apart = Math.hypot(dx, dz);
+          if (apart < CLOSEST) {
+            // (two on one spot part to either side)
+            const isOne = apart < 1e-3,
+              by = isOne ? (other.ph > figure.ph ? CLOSEST : -CLOSEST) : (CLOSEST - apart) / apart;
+            pushX -= by * (isOne ? uz : dx);
+            pushZ -= by * (isOne ? -ux : dz);
+          }
+          if (walker.party.members.some(member => member.n === n)) continue;
+          const on = dx * ux + dz * uz,
+            off = dz * ux - dx * uz; // (to their right)
+          if (on < -0.35 || on > SEES || Math.abs(off) > WIDE) continue;
+          const near = 1 - Math.max(0, on) / SEES;
+          if (near <= most) continue;
+          most = near;
+          // who comes towards one is passed on the right; who stands or goes the same way, on the side that is open
+          const meets = other.speed > 0.2 && Math.cos(other.yaw - figure.yaw) < -0.3;
+          side = meets || Math.abs(off) < 0.06 ? 1 : -Math.sign(off);
+          if (on > 0 && on < 0.75 && !meets) room = clamp((on - 0.2) / 0.5, 0.12, 1);
+        }
+    return side * Math.min(1, most * 1.8) * DODGES;
+  }
+
+  function go(walker, figure, pace, dt) {
+    footPlace(walker.way, walker.gone + AHEAD, spot);
+    let [dx, dz] = [spot.x - figure.ax, spot.z - figure.az],
+      off = Math.hypot(dx, dz) || 1e-3;
+    const aside = asideFor(walker, figure, dx / off, dz / off);
+    walker.dodge += (aside - walker.dodge) * Math.min(1, dt * 3.5);
+    [dx, dz] = [dx - (dz / off) * walker.dodge, dz + (dx / off) * walker.dodge];
+    const far = off;
+    off = Math.hypot(dx, dz) || 1e-3;
+    if (off > 0.05) figure.yaw += wrapRadians(Math.atan2(dx, dz) - figure.yaw) * Math.min(1, dt * TURN);
+    const paced = pace * walker.slowed * room * dt,
+      moved = Math.min(paced, off),
+      before = figure.ground;
+    const parts = Math.min(1, dt * PARTS);
+    figure.ax += (dx / off) * moved + pushX * parts;
+    figure.az += (dz / off) * moved + pushZ * parts;
+    walker.gone += far < AHEAD * 1.35 ? paced : paced * 0.35;
+    figure.ground = heightAt(figure.ax, figure.az);
+    figure.travel += moved;
+    figure.speed = pace * walker.slowed * room;
+    const steep = moved > 1e-4 ? clamp((figure.ground - before) / moved, 0, 0.5) : 0;
+    walker.slowed += (1 / (1 + UPHILL * steep) - walker.slowed) * Math.min(1, dt * 2);
+  }
+
+  function creep(figure, x, z, dt) {
+    const [dx, dz] = [x - figure.ax, z - figure.az],
+      off = Math.hypot(dx, dz);
+    if (off < 0.03) {
+      figure.ax = x;
+      figure.az = z;
+      return true;
+    }
+    const pace = Math.min(CREEPS, 0.25 + off * 1.6),
+      moved = Math.min(pace * dt, off),
+      round = wrapRadians(Math.atan2(dx, dz) - figure.yaw);
+    // (a small step is taken as one stands)
+    if (off > 0.16) figure.yaw += round * Math.min(1, dt * TURN);
+    figure.ax += (dx / off) * moved;
+    figure.az += (dz / off) * moved;
+    figure.ground = heightAt(figure.ax, figure.az);
+    figure.travel += moved;
+    figure.speed = pace;
+    return false;
+  }
+
+  function putAlong(walker, figure) {
+    footPlace(walker.way, walker.gone, spot);
+    figure.ax = spot.x;
+    figure.az = spot.z;
+    figure.ground = heightAt(spot.x, spot.z);
+    footPlace(walker.way, walker.gone + 0.5, spot);
+    if (Math.hypot(spot.x - figure.ax, spot.z - figure.az) > 0.05)
+      figure.yaw = figure.dir = Math.atan2(spot.x - figure.ax, spot.z - figure.az);
+  }
+  return { begin, go, creep, putAlong };
+}

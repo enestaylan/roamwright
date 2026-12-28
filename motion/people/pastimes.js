@@ -24,7 +24,7 @@ import { drawOf } from '../bodies/wander.js';
 import { bindBody } from '../../geometry/bodies/skeleton.js';
 import { groundPose, sitPose } from '../walking/body-poses.js';
 import { solveBipedLeg } from '../walking/biped-leg.js';
-import { reachTo, turn } from './arm-to-place.js';
+import { reachTo } from './arm-to-place.js';
 import { HANDS, HELD } from './pastime-places.js';
 
 const CHEST = 1.12, // metres up a person at which the chest turns on the hips,
@@ -81,7 +81,7 @@ export const RESTING = Object.freeze(Object.keys(RESTS));
 export const AT_REST = new Set(['sit', 'ground', ...RESTING]);
 
 /** What the hands of one who rests may be at, by name; `chat` besides, with whoever shares their talk. */
-export const PASTIMES = Object.freeze(['read', 'write', 'type', 'eat', 'listen', 'chat']);
+export const PASTIMES = Object.freeze(['read', 'write', 'type', 'phone', 'eat', 'dine', 'listen', 'chat']);
 
 const isSeat = name => name === 'sit' || name === 'ground' || name === 'cross',
   wayFor = (at, rest, atTable) => {
@@ -162,9 +162,10 @@ function rowsOf(body, rest, at, atTable) {
     rows: [arm(way.left, false, from), arm(way.right, true, from)],
     // the hand that turns a page, and both with what is eaten at the mouth
     turns: at === 'read' ? arm({ ...way.right, ...raised(way.right) }, true, from) : null,
+    // (bread is held in both hands, a fork in one)
     mouth: way.bites
       ? [
-          arm({ trunk: [0.045, 1.49, 0.16], held: 'facing' }, false, BEGIN.trunk),
+          way.bites === 'fork' ? null : arm({ trunk: [0.045, 1.49, 0.16], held: 'facing' }, false, BEGIN.trunk),
           arm({ trunk: [0.05, 1.5, 0.16], held: 'facing' }, true, BEGIN.trunk),
         ]
       : null,
@@ -217,7 +218,7 @@ function legsOf(body, rest) {
  *
  * @param {import('../../geometry/bodies/skeleton.js').Body} body All of it is set but the fingers.
  * @param {string} name Which.
- * @param {{ t: number, own: number, rest: number, shift: number, perch?: number }} now The clock, the figure's own draw 0 to 1, the breath's slow sway and where they
+ * @param {{ t: number, own: number, rest: number, shift: number, perch?: number, table?: boolean }} now The clock, the figure's own draw 0 to 1, the breath's slow sway and where they
  *   look (-1 to 1), and how many metres lower the feet of one on the `ground` stand.
  */
 export function restPose(body, name, now) {
@@ -289,7 +290,7 @@ const DOING = {
     const since = within(t, own, BITE.every),
       bite = sstep(0, BITE.up, since) * sstep(2 * BITE.up + BITE.stay, BITE.up + BITE.stay, since);
     if (bite <= 0) return;
-    setArm(left, mouth[0], bite);
+    if (mouth[0]) setArm(left, mouth[0], bite);
     setArm(right, mouth[1], bite);
     turnHead(head, 0.12, 0, bite);
   },
@@ -298,6 +299,8 @@ const DOING = {
     head.rotation.set(-0.02 + 0.03 * rest + 0.09 * nods, 0.12 * shift, 0.02 * shift);
   },
 };
+
+DOING.dine = DOING.eat;
 
 /**
  * Sets the hands and the head to what is done, over a body that rests (`restPose`) or stands.
@@ -343,11 +346,19 @@ const STANDS = { sit: 0.6, ground: 0.62 }, // metres before the spot at which on
   BOWS = { sit: 0.62, ground: 0.95 }, // radians the trunk goes forward on the way, for the weight to stay over the feet
   _leg = [0, 0];
 
-/** How far before the spot of a seat, a step or a lawn one stands to sit down there, metres. */
+/**
+ * How far before the spot of a seat, a step or a lawn one stands to sit down there.
+ * @param {string} rest How they come to rest.
+ * @returns {number} Metres.
+ */
 export const standsBefore = rest => (rest === 'lean' ? 0 : STANDS[rest === 'sit' ? 'sit' : 'ground']);
 
-/** Seconds it takes to sit down so, or to get up. */
-export const settlesIn = rest => (rest === 'sit' ? 1.5 : rest === 'lean' ? 0.9 : rest === 'ground' ? 2.1 : 3.4);
+/**
+ * How long it takes to come to rest so, or to get up.
+ * @param {string} rest
+ * @returns {number} Seconds.
+ */
+export const settlesIn = rest => (rest === 'sit' ? 1.5 : rest === 'lean' ? 0.9 : rest === 'ground' ? 2.1 : 4.2);
 
 const boneList = ({ root, chest, head, arms, legs }) => [root, chest, head, ...arms.flatMap(({ upper, fore, hand }) => [upper, fore, hand]), ...legs.flatMap(({ thigh, shin, foot }) => [thigh, shin, foot])]; // prettier-ignore
 
@@ -392,9 +403,9 @@ export function settlePose(body, name, settled, now) {
     isMore = first !== name,
     down = isMore ? Math.min(1, settled / 0.62) : settled;
   const stood = keep(body),
-    at = STANDS[first] ?? 0,
-    end = stood.bones.length * 3,
-    { perch = 0 } = now;
+    { perch = 0, table = false } = now,
+    at = table ? 0 : (STANDS[first] ?? 0), // (to a chair at a table one comes from beside it)
+    end = stood.bones.length * 3;
   stood.was[end + 1] -= perch;
   stood.was[end + 2] += at;
   restPose(body, first, now);
@@ -412,6 +423,11 @@ export function settlePose(body, name, settled, now) {
   root.position.z += high * (Math.sin(tips) - Math.sin(tips + bow));
   chest.rotation.x += bow * 0.15;
   body.head.rotation.x -= bow * 0.5;
+  // the arms go forward for balance, and keep clear of the ground
+  for (const { upper, fore } of body.arms) {
+    upper.rotation.x -= bow * 0.75;
+    fore.rotation.x -= bow * 0.45;
+  }
   for (const { side, thigh, shin, foot } of legs) {
     const lean = root.rotation.x,
       hipY = root.position.y + high * Math.cos(lean),

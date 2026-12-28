@@ -107,6 +107,30 @@ export const HANDS = {
       ...{ looks: [0, 0.95, 0.7], bites: true, thing: { kind: 'bread', hand: 'right' } },
     },
   },
+  phone: {
+    lap: {
+      left: { trunk: [0.03, 1.13, 0.29], held: 'facing' },
+      right: { trunk: [0.03, 1.13, 0.29], held: 'facing' },
+      ...{ looks: [0, 1.17, 0.32], thing: { kind: 'phone', trunk: [0, 1.175, 0.32], tilt: 0.85 } },
+    },
+    lie: {
+      left: { trunk: [0.03, 1.38, 0.4], held: 'facing' },
+      right: { trunk: [0.03, 1.38, 0.4], held: 'facing' },
+      ...{ looks: [0, 1.42, 0.43], thing: { kind: 'phone', trunk: [0, 1.42, 0.43], tilt: 1.2 } },
+    },
+    prone: {
+      left: { place: [0.03, 0.1, 1.03], held: 'facing' },
+      right: { place: [0.03, 0.1, 1.03], held: 'facing' },
+      ...{ looksAt: [0, 0.15, 1.08], thing: { kind: 'phone', place: [0, 0.15, 1.08], tilt: 0.9 } },
+    },
+  },
+  dine: {
+    table: {
+      left: { place: [0.21, 0.775, 0.44], held: 'flat' },
+      right: { place: [0.08, 0.87, 0.45], held: 'pen' },
+      ...{ lean: 0.2, looksAt: [0.05, 0.77, 0.55], bites: 'fork', thing: { kind: 'meal', place: [0, 0.746, 0.52], tilt: 0 } },
+    },
+  },
   listen: {
     knees: { left: { place: [0.03, 0.36, 0.67], held: 'flat' }, right: { place: [0.01, 0.38, 0.67], held: 'flat' } },
     lap: {
@@ -126,4 +150,5 @@ HANDS.eat.knees = {
   left: { place: [0.05, 0.6, 0.5], held: 'facing' },
   right: { place: [0.055, 0.6, 0.5], held: 'facing' },
 };
+HANDS.phone.lean = { ...HANDS.phone.lap };
 HANDS.eat.table = { ...HANDS.eat.lap, lean: 0.14 };
