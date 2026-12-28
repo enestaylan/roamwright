@@ -42,6 +42,7 @@ export const WORLD_PARTS = Object.freeze({
     'roadColours',
     'sea',
     'bound',
+    'rim',
     'seed',
     'material',
   ),

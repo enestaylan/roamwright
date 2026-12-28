@@ -258,7 +258,7 @@ export async function createWorld(options = {}) {
         flyable: true,
         ground: land.groundAt,
         bound: land.bound,
-        rim: land.size / 2,
+        rim: land.rim ?? land.size / 2,
         waterLevel,
       }));
     world.ground = spaces.worldSpace.ground;

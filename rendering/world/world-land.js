@@ -71,13 +71,14 @@ function outsideOf(points) {
  * @param {object} [options.roadColours] The colours of the roads and the grass beside them, as `createStreetSurfaces` takes them.
  * @param {number | null} [options.sea=null] The height of a sea, metres; null for none.
  * @param {number} [options.bound] How far from the middle the visitor gets, metres; not quite to the land's edge if not given.
+ * @param {number} [options.rim=size/2] How far from the middle the haze closes over the land's end, metres; 0 where the world lays lands of its own beyond it.
  * @param {{ name?: string, line: number[][], width?: number, surface?: 'earth' | 'cobbles' }[]} [options.roads=[]] Roads, `width` 5 m and of
  *   earth if they do not say.
  * @param {number} [options.seed=0] Decides what is left to chance; the world's own unless given.
  * @param {THREE.Material} [options.material] What the ground is drawn with instead.
  * @param {{ pooled: () => boolean, run: Function } | null} [options.workers=null] A pool (`createWorldWorkers`) that paints the ground's map.
  * @param {object} [options.surfaces] The uniforms of the world's surfaces (`createBuildingStuffs`): how wet it is.
- * @returns {{ mesh: THREE.Mesh, groundAt: (x: number, z: number) => number, seaLevel: number | null, size: number, bound: number,
+ * @returns {{ mesh: THREE.Mesh, groundAt: (x: number, z: number) => number, seaLevel: number | null, size: number, bound: number, rim: number,
  *   roads: object[], cover: (() => object) | null, settle: (outlines?: { points: number[][] }[]) => Promise<void>, update: (elapsed: number) => void }}
  *   `groundAt` reads the ground as it is drawn; `cover()` is what lies on it (`createNaturalCover`), null where it is painted by hand; `settle`, once what
  *   is built there is known, lays that ground bare and paints it all; `update`, once a frame, moves the sea.
@@ -99,6 +100,7 @@ export function createWorldLand({
   roadColours,
   sea = null,
   bound = Math.round(size * BOUND),
+  rim = size / 2,
   roads = [],
   seed = 0,
   material,
@@ -166,6 +168,7 @@ export function createWorldLand({
     seaLevel: sea,
     size,
     bound,
+    rim,
     roads,
     cover: natural ? natural.cover : null,
     settle: async (outlines = []) => natural && (await natural.paint(outlines.map(({ points }) => ({ points, ...WALLS })))),

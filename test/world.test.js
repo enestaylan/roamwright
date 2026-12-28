@@ -166,12 +166,13 @@ test('the author adds what is the world’s own, and is told of each frame', asy
   const world = await createWorld({
     ...street,
     title: false,
-    land: { size: 400, hills: 0 },
+    land: { size: 400, hills: 0, rim: 0 },
     start: { x: 3, z: 4, look: [0, 0] },
     build: ({ worldGroup, ground }) => void worldGroup.add(new THREE.Group()) ?? seen.push(ground(0, 0)),
     onFrame: (seconds, { name }) => seen.push(name),
   });
   assert.equal(world.land.size, 400);
+  assert.equal(world.spaces.worldSpace.rim, 0, 'the haze leaves open what lies beyond');
   assert.deepEqual([world.camera.position.x, world.camera.position.y.toFixed(1), world.camera.position.z], [3, '1.7', 4]);
   run(2);
   assert.deepEqual(seen, [0, 'The valley']);

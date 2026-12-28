@@ -119,7 +119,7 @@ Whatever `place.js` exports goes into `createWorld` as an option. A helper for t
 
 Each part of the world is an option by its name. Leave it out and it is the engine's own; give it an object and its options change.
 
-**The land** is a valley, level where the roads and the houses are. `hills` says how high it rises round them, `sea` puts water at a height. For a land of your own, `heightAt` gives the ground's height at any point, and everything stands on it.
+**The land** is a valley, level where the roads and the houses are. `hills` says how high it rises round them, `sea` puts water at a height. For a land of your own, `heightAt` gives the ground's height at any point, and everything stands on it. The haze closes over its end; with `rim: 0` it does not, for a world whose `build` lays more lands beyond: a far shore, an island.
 
 ```js
 await createWorld({
