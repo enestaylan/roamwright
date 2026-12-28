@@ -70,6 +70,7 @@ export const tubeFrame = definePart(
       feet = [],
       posts = [],
       low = tube / 2,
+      rear = tall ? under * 0.96 : under + tube * 0.4, // a leg that ends under the seat goes into the rail; one that goes on up as a post turns below it
       headY = under + tall,
       headZ = -z - Math.sin(lean) * tall,
       sides = SIDES[detail],
@@ -89,10 +90,10 @@ export const tubeFrame = definePart(
             out = side * (x + splay);
           if (stance === 'legs') {
             bent([[out, 0.004, z + splay], [side * x, under, z], [side * x, under, -z]]); // prettier-ignore
-            bent([[out, 0.004, -z - splay], [side * x, under * 0.96, -z], ...post]); // prettier-ignore
+            bent([[out, 0.004, -z - splay], [side * x, rear, -z], ...post]); // prettier-ignore
             feet.push([out, 0, z + splay], [out, 0, -z - splay]);
           } else if (stance === 'sled') {
-            bent([[side * x, under, z], [out, low, z + splay], [out, low, -z - splay], [side * x, under * 0.96, -z], ...post]); // prettier-ignore
+            bent([[side * x, under, z], [out, low, z + splay], [out, low, -z - splay], [side * x, rear, -z], ...post]); // prettier-ignore
             feet.push([out, 0, 0]);
           } else {
             bent([[side * x, low, -z - splay], [side * x, low, z], [side * x, under, z + splay * 0.4], [side * x, under, -z], ...post]); // prettier-ignore
@@ -280,7 +281,11 @@ function mouldedSheet(builder, sheet, { from, to, over, under, narrower = 1, det
         [p, q] = [b.map((value, axis) => value - a[axis]), d.map((value, axis) => value - c[axis])];
       return unit(cross(p, q));
     };
-  for (const [face, off] of [[1, over], [-1, under]]) // prettier-ignore
+  for (const [face, off] of [
+    [1, over],
+    [-1, under],
+  ])
+    // prettier-ignore
     for (let j = 0; j <= rows; j++)
       for (let i = 0; i <= columns; i++) {
         const [x, y, z] = at(i / columns, j / rows),
@@ -302,12 +307,28 @@ function mouldedSheet(builder, sheet, { from, to, over, under, narrower = 1, det
     for (let j = 0; j < rows; j++) rim.push(j * line + columns);
     for (let i = columns; i > 0; i--) rim.push(rows * line + i);
     for (let j = rows; j > 0; j--) rim.push(j * line);
+    const outs = rim.map((a, k) => {
+        const [p, q, r] = [corners[a], corners[rim[(k + 1) % rim.length]], corners[second + a]];
+        return unit(cross([0, 1, 2].map(axis => r[axis] - p[axis]), [0, 1, 2].map(axis => q[axis] - p[axis]))); // prettier-ignore
+      }),
+      // the light runs on from one stretch of the edge to the next, but breaks at a true corner
+      between = (k, l) => {
+        const [one, two] = [outs[k], outs[(l + rim.length) % rim.length]],
+          alike = one[0] * two[0] + one[1] * two[1] + one[2] * two[2];
+        return alike > 0.5 ? unit([0, 1, 2].map(axis => one[axis] + two[axis])) : one;
+      };
     for (const [k, a] of rim.entries()) {
       const b = rim[(k + 1) % rim.length],
-        [p, q, r] = [corners[a], corners[b], corners[second + a]],
-        out = unit(cross([0, 1, 2].map(axis => r[axis] - p[axis]), [0, 1, 2].map(axis => q[axis] - p[axis]))), // prettier-ignore
+        [before, after] = [between(k, k - 1), between(k, k + 1)],
         first = corners.length;
-      for (const from3 of [p, q, corners[second + b], r]) corners.push([from3[0], from3[1], from3[2], ...out, 1.08]);
+      for (const [corner, out] of [
+        [a, before],
+        [b, after],
+        [second + b, after],
+        [second + a, before],
+      ])
+        // prettier-ignore
+        corners.push([...corners[corner].slice(0, 3), ...out, 1.08]);
       triangles.push(first, first + 3, first + 2, first, first + 2, first + 1);
     }
   }
@@ -423,7 +444,13 @@ export function softRectangle(wide, deep, radius, steps = 4) {
       [wide / 2, -deep / 2],
       [-wide / 2, -deep / 2],
     ];
-  for (const [cx, cz, from] of [[x, z, 0], [x, -z, 1], [-x, -z, 2], [-x, z, 3]]) // prettier-ignore
+  for (const [cx, cz, from] of [
+    [x, z, 0],
+    [x, -z, 1],
+    [-x, -z, 2],
+    [-x, z, 3],
+  ])
+    // prettier-ignore
     for (let i = 0; i <= steps; i++) {
       const angle = (from + i / steps) * (Math.PI / 2);
       outline.push([cx + Math.sin(angle) * radius, cz + Math.cos(angle) * radius]);
