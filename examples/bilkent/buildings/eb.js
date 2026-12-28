@@ -235,12 +235,14 @@ export const views = [
   { name: 'class', eye: [-64, 1.7, 1.5], look: [-53, 1.2, 7] },
 ];
 
+/** What of it is known, and from where. */
 export const known = [
   'outline (map)',
   'blind travertine under creeper, 10 to 12 m (street view 2014)',
   'the porch over the road, four beige marble steps, the brown glazed door of 2.6 m between side panels, two globe lamps, the stone bowl',
   'the Mithat Çoruh hall, rooms EB-101 to EB-204',
 ];
+/** What of it is guessed. */
 export const guessed = [
   "floor at -17.3 m; its upper storey level with the rectorate's cellar",
   'the hall of 300 seats at the north end, blind, its stage to the north',

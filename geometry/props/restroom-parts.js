@@ -27,7 +27,7 @@ import { sidesFor, turnedAt } from './turned.js';
 const CHINA = 0xe9e8e3,
   SILVER = 0xc9d3d8, // a mirror, where nothing is mirrored
   DARK = 0x23282a,
-  OPEN = 1.25, // radians a door that stands open is swung in
+  OPEN = 1.5, // radians a door that stands open is swung in: all but against the wall beside it
   LEAF = 0.025; // metres: a cubicle's door
 
 // An oval outline, as `flatPiece` takes it: `x` and `z` its half sizes, its back cut straight at `back` shares of its depth.
@@ -130,7 +130,7 @@ export const basinRow = definePart(
 
 /**
  * A closet: a bowl to sit on, its lid down or up, before its cistern; or, with `squat`, a tray in the floor with a place for each foot. Joints: `seat`,
- * where one sits, looking to the front.
+ * where one sits, looking to the front, and `body`, which bars the way; a tray has neither.
  */
 export const closet = definePart(
   'closet',
@@ -193,11 +193,12 @@ export const closet = definePart(
         if (detail < 2) tube([[0.19, 1.8, -deep / 2 + 0.1], [0.19, 1.15, -deep / 2 + 0.1]], { thick: 0.006 }); // prettier-ignore
       }
     });
-    return squat ? {} : { seat: standAt(own, [0, high + 0.03, z], wide, long) };
+    const body = standAt(own, [0, 0, 0], wide, deep, { high: high + (tank ? 0.36 : 0) });
+    return squat ? {} : { body, seat: standAt(own, [0, high + 0.03, z], wide, long) };
   },
 );
 
-/** Cubicles side by side, open above and at the foot, each with its door, some of which stand open. Joints: `places`, where a closet stands in each, its back to the wall. */
+/** Cubicles side by side, open above and at the foot, each with its door, some of which stand open. Joints: `places`, where a closet stands in each, its back to the wall; `walls`, and the doors, which bar the way. */
 export const cubicles = definePart(
   'cubicles',
   {
@@ -206,7 +207,7 @@ export const cubicles = definePart(
     deep: [1.5, 0.6, 4, 'm'],
     high: [2.05, 0.6, 4, 'm'],
     up: [0.14, 0, 0.8, 'm'], // how far its walls and doors stand off the floor
-    door: [0.62, 0.3, 1.4, 'm'],
+    door: [0.7, 0.3, 1.4, 'm'],
     ajar: [0.5, 0, 1], // the share of them whose door stands open
     ends: [[true, true]], // whether there is a wall at its left and at its right; not so where the room's own is there
     of: ['polished'], // or 'wood', 'stone', 'cloth'
@@ -252,7 +253,22 @@ export const cubicles = definePart(
       tube([[-wide / 2, high + 0.012, front + LEAF / 2], [wide / 2, high + 0.012, front + LEAF / 2]], { thick: 0.03 }); // prettier-ignore
       if (up && detail < 2) for (let i = 0; i <= across; i++) { const x = -wide / 2 + i * each; casing([x - 0.02, 0, front - 0.02], [x + 0.02, up, front + 0.02], { against: OVER }); } // prettier-ignore
     });
-    return { places: middles.map(x => standAt(own, [x, 0, back + 0.34], each, deep)) };
+    const wall = (x, z, broad, long, more) => standAt(own, [x, 0, z], broad, long, { high, ...more }),
+      jamb = (each - leaf) / 2,
+      doorAt = (x, i) => {
+        const turn = open[i] ? OPEN : 0;
+        return wall(x - leaf / 2 + (Math.cos(turn) * leaf) / 2, front + LEAF / 2 - (Math.sin(turn) * leaf) / 2, leaf, LEAF, { turn });
+      };
+    return {
+      places: middles.map(x => standAt(own, [x, 0, back + 0.34], each, deep)),
+      walls: [
+        ...Array.from({ length: across + 1 }, (_, i) => i)
+          .filter(i => (i || ends[0]) && (i < across || ends[1]))
+          .map(i => wall(-wide / 2 + i * each, 0, LEAF, deep)),
+        ...middles.flatMap(x => [-1, 1].map(s => wall(x + (s * (each - jamb)) / 2, front + LEAF / 2, jamb, LEAF))),
+        ...middles.map(doorAt),
+      ],
+    };
   },
 );
 

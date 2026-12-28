@@ -287,6 +287,7 @@ export const views = [
   { name: 'laboratory', eye: [3, 5.9, -31], look: [11, 5, -22] },
 ];
 
+/** What of it is known, and from where. */
 export const known = [
   'outline and court (map)',
   'travertine cube, three storeys to the west; portal of 12 m over the full height, blue-grey curtain wall, white double doors; level forecourt like a bridge, granite parapet, steel rail; conifers in tubs; upright slots (street view 2014)',
@@ -294,6 +295,7 @@ export const known = [
   'the Mozart Café on one side of the court',
   'numbers EE-01, 03 to 05, 101 to 103, 211, 214, 317, 412, 517',
 ];
+/** What of it is guessed. */
 export const guessed = [
   'floor at -17 m, storeys of 4.2 m, two of them under the entrance on the west',
   'which number lies on which floor',

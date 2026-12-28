@@ -130,11 +130,13 @@ export const views = [
   { name: 'cafe', eye: [7.5, 1.7, 11], look: [18, 1.2, -3] },
 ];
 
+/** What of it is known, and from where. */
 export const known = [
   'outline (map)',
   'cream boarded metal, two grey dome awnings, the west door of dark glass, a ramp with a grey rail',
   'grey tiles, wooden tables, chairs with white pads, arched wall lamps',
 ];
+/** What of it is guessed. */
 export const guessed = [
   'floor at -4.3 m',
   'counter and pantry at the south, washroom and office at the west',
