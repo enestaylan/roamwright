@@ -59,3 +59,4 @@ export { partsGeometry } from './foliage.js';
 export { createPlantTints } from './plant-tints.js';
 export { createTrees } from './plant-trees.js';
 export { laidCrown } from './laid-crown.js';
+export { crownRoosts } from './crown-roosts.js';
