@@ -15,7 +15,7 @@ mkdirSync(docsDir, { recursive: true });
 
 /**
  * Ordered list of example pages and output JPEG filenames under docs/. A world that begins with its title is entered, and seen from `eye`
- * towards `aim`, without what stands over it.
+ * towards `aim`, without what stands over it. One that `settles` is waited for until it tells that all near it is drawn (`canvas.dataset.settled`).
  */
 export const STILLS = [
   { file: 'small-place.jpg', path: '/examples/small-place/index.html', enter: 'Enter', eye: [-22, 1.9, 1], aim: [20, 1.6, 0] },
@@ -24,7 +24,7 @@ export const STILLS = [
   { file: 'camps-and-villages.jpg', path: '/examples/camps-and-villages.html' },
   { file: 'scenes.jpg', path: '/examples/scenes.html' },
   { file: 'modern-town.jpg', path: '/examples/modern-town.html' },
-  { file: 'istanbul-today.jpg', path: '/examples/istanbul-today/index.html' },
+  { file: 'istanbul-today.jpg', path: '/examples/istanbul-today/index.html', settles: true },
 ];
 
 const MAX_BYTES = 200 * 1024;
@@ -85,8 +85,7 @@ try {
       await page.waitForTimeout(1500);
     }
     await page.waitForFunction(() => (document.querySelector('canvas')?.width ?? 0) >= 600, { timeout: 15000 });
-    // a world that tells when all near it stands is waited for
-    await page.waitForFunction(() => (document.querySelector('canvas').dataset.settled ?? 'true') === 'true', { timeout: 60000 });
+    if (item.settles) await page.waitForFunction(() => document.querySelector('canvas')?.dataset.settled === 'true', { timeout: 60000 });
     await page.waitForTimeout(500);
     const target = docsDir + item.file;
     let quality = 82;
