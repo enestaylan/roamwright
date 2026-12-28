@@ -3,6 +3,7 @@
  * known to be level hold, and the slopes between them share out what is left.
  * @module
  */
+import { fillGap, leadToWays } from 'roamwright/geometry/ground/fitted-ways.js';
 import { gradeWays } from 'roamwright/geometry/ground/graded-ways.js';
 import { flightsAlong } from 'roamwright/geometry/ground/outdoor-flight.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
@@ -11,13 +12,22 @@ import { sstep } from 'roamwright/math/numbers/scalar.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { CAMPUS, COUNTRY } from './data/heights.js';
 import { HOUSES } from './data/houses.js';
-import { PATHS, ROADS, STEPS } from './data/map.js';
+import { BEDS, LAWNS, PATHS, ROADS, STEPS, WATERS } from './data/map.js';
 
 const RISER = 0.155, // metres of a step
   LONG = 9, // metres past which a flight has landings, and climbs what the land does
   EDGE = 70, // metres inside the campus's heights over which they take over from the country's
   DOOR = 1.2, // metres from a wall at which a path ends at that house
-  NEAR = 1.5; // metres the land may miss a ground floor by, for its paths to end on it
+  NEAR = 1.5, // metres the land may miss a ground floor by, for its paths to end on it
+  STEEP = 0.13; // the slope from which on a path to a door has steps
+
+/**
+ * What lies between the beds from the forecourt of the library to the art faculty: paving, though the map has only the paths over it. Steps there go from
+ * bed to bed.
+ */
+export const PRECINCT = readMapLine(
+  '-19,-81.5 -2,-83.8 14,-92 27,-101.5 34.5,-104.5 74,-86 98,-75.5 101,-62 94,-60.5 37,-60 40.5,-38 38.8,5 36.5,28 33,33 13,32 12,48 19,55 29.6,57 28,66.5 0,65.4 -4.3,75.5 -5.6,104 -3,112.5 16,113.4 16,118.6 2.2,119 0.4,203.5 -4,206 -5.5,258 11.5,265.5 34,271 33.4,300 26.5,304 2,304.5 -3.5,322 -8,332 -16,342 -23,359 -41,361 -46,346 -44,300 -41.5,268 -35,228 -36.5,201 -34.8,188 -34,170 -46,166 -58.5,157 -66.5,146 -68.6,130.5 -73,125.3 -83,123.4 -81.6,115 -75,102 -59.6,91.5 -55.5,84.5 -54,65.8 -114,63 -114,55.4 -61,53.6 -60.5,45 -63.8,34 -71,25 -74,18 -100,-10.5 -98,-15 -72,8.6 -56,10.3 -55,0 -51.4,-9 -45.5,-15.8 -33.2,-21.6 -31.8,-57 -31,-66.5',
+);
 
 /** Places known to be level: the main square, the round terrace behind its pool, the planted walk and the science fountain's floor. Metres, the square is 0. */
 export const LEVELS = [
@@ -88,30 +98,57 @@ const middleOf = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2],
   offOf = ([ax, az], [bx, bz]) => Math.hypot(ax - bx, az - bz),
   ownOf = (line, own) => own.find(({ from, to }) => offOf(middleOf(from, to), middleOf(line[0], line.at(-1))) < SAME);
 
+// Steps in the paving go from bed to bed, or up to a ramp beside them; where one side is open they are as broad as a place asks for.
+const OPEN = 3.2, // metres to that side
+  isPaved = ([x, z]) => insidePolygon(PRECINCT, x, z);
+function broadSteps(stairs) {
+  const outlines = [...BEDS, ...LAWNS.slice(0, 1), ...HOUSES.map(({ line }) => line), ...Object.values(WATERS)].map(line =>
+    readMapLine(line),
+  );
+  return stairs.map(row => {
+    const { line } = row;
+    if (!row.count || line.length > 2 || !isPaved(middleOf(line[0], line[1]))) return row;
+    return fillGap(row, { outlines, spare: 0.1, most: 7, open: Math.max(OPEN, row.width / 2) });
+  });
+}
+
 /**
  * The ways of the campus, each with its line as `[x, y, z]`.
- * @param {{ from: number[], to: number[], y0: number, y1: number }[]} [own] The steps the houses bring with them.
+ * @param {object} [o]
+ * @param {{ from: number[], to: number[], y0: number, y1: number }[]} [o.own=[]] The steps the houses bring with them.
+ * @param {object[]} [o.feet=[]] Where one stands who has come out of each door that is open (`footOfDoor`): a path leads on from there, if none does.
  * @returns {{ roads: object[], paths: object[], flights: object[], steps: object[] }} `flights` for `layGround`, `steps` their lines.
  */
-export function gradeCampus(own = []) {
+export function gradeCampus({ own = [], feet = [] } = {}) {
   const read = (rows, more) => rows.map(row => ({ ...row, ...more, line: readMapLine(row.line) })),
     stairs = read(STEPS, { isFlight: true }),
     ends = stairs.flatMap(({ line }) => {
       const { from, to, y0, y1 } = ownOf(line, own) ?? {};
       return from ? [line[0], line.at(-1)].map(end => ({ x: end[0], z: end[1], y: offOf(end, from) < offOf(end, to) ? y0 : y1 })) : [];
     }),
-    ways = [
-      ...read(ROADS, { isRoad: true }),
-      ...read(PATHS),
-      ...stairs.filter(({ line }) => !ownOf(line, own)).map(row => ({ ...row, rise: riseOf(row) })),
-    ],
-    graded = gradeWays({ heightAt: bareLand, ways, pins: [...ends, ...pinsOf(ways)] }).map(({ line }, i) => ({ ...ways[i], line })),
-    steps = graded.filter(({ isFlight }) => isFlight);
+    drawn = [...read(ROADS, { isRoad: true }), ...read(PATHS)],
+    climbs = broadSteps(stairs.filter(({ line }) => !ownOf(line, own))).map(row => ({ ...row, rise: riseOf(row) })),
+    // where the paving is, one is on a way already
+    led = leadToWays({
+      doors: feet.filter(({ x, z }) => !isPaved([x, z])),
+      ways: drawn,
+      houses: HOUSES.map(({ line }) => readMapLine(line)),
+    }),
+    ways = [...led.ways, ...led.paths.map(path => ({ ...path, isDoors: true })), ...climbs],
+    pins = [...ends, ...feet, ...pinsOf(ways)],
+    graded = gradeWays({ heightAt: bareLand, ways, pins }).map(({ line }, i) => ({ ...ways[i], line })),
+    steps = graded.filter(({ isFlight }) => isFlight),
+    // a path to a door has steps where it is steep, and is a path between them
+    legs = graded
+      .filter(({ isDoors }) => isDoors)
+      .flatMap(({ line, width }) => line.slice(1).map((to, i) => ({ line: [line[i], to], width }))),
+    isSteep = ({ line: [[ax, ay, az], [bx, by, bz]] }) => Math.abs(by - ay) / Math.hypot(bx - ax, bz - az) > STEEP,
+    steepLegs = legs.filter(isSteep);
   return {
     roads: graded.filter(({ isRoad }) => isRoad),
-    paths: graded.filter(({ isRoad, isFlight }) => !isRoad && !isFlight),
-    steps,
-    flights: steps.flatMap(flightsOf),
+    paths: [...graded.filter(({ isRoad, isFlight, isDoors }) => !isRoad && !isFlight && !isDoors), ...legs.filter(leg => !isSteep(leg))],
+    steps: [...steps, ...steepLegs],
+    flights: [...steps, ...steepLegs].flatMap(flightsOf),
   };
 }
 

@@ -24,8 +24,24 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { buildOutside } from '../../geometry/premises/building-outside.js';
 import { readBuilding } from '../../geometry/premises/building-plan.js';
+import { SURFACE, wallFrame } from '../../geometry/builder/city-surface.js';
+import { C } from '../../geometry/builder/primitives.js';
 import { addHouses } from '../../motion/solids/house-solids.js';
 import { cityMesh } from '../towns/city-mesh.js';
+
+const LINED = { off: 0.35, colour: 0x17181a }; // metres behind the face of the walls
+
+// Dark walls that look inward, behind the panes: a picture taken from inside such a house, or as one passes its corner, never shows its window frames
+// hanging in the air before the world outside.
+function line(faces, { outline, base, top }) {
+  outline.forEach((from, i) => {
+    const { frame, length } = wallFrame(outline[(i + 1) % outline.length], from, 0);
+    if (length < 0.1) return;
+    faces.place(frame);
+    faces.use(SURFACE.paint, C(LINED.colour), 0);
+    faces.panel(0, base, length, top, LINED.off);
+  });
+}
 
 /**
  * Stands them.
@@ -51,6 +67,7 @@ export function standClosedHouses({ plans, kit, parent, spaces = null, cell = 16
       square = squares.get(key) ?? { walls: [], panes: [] },
       [cos, sin] = [Math.cos(turn), Math.sin(turn)];
     squares.set(key, square);
+    line(faces, building);
     matrix.makeRotationAxis(upright, turn).setPosition(at[0], y, at[1]);
     square.walls.push(cityMesh(faces, kit.outside).geometry.applyMatrix4(matrix));
     if (painted.faces) square.panes.push(cityMesh(painted, kit.painted).geometry.applyMatrix4(matrix));

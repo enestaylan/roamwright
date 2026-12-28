@@ -11,6 +11,7 @@ import { addHouses } from 'roamwright/motion/solids/house-solids.js';
 import { createWorldMap } from 'roamwright/rendering/maps/world-map.js';
 import { standClosedHouses } from 'roamwright/rendering/premises/closed-houses.js';
 import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
+import { createStatue } from 'roamwright/rendering/people/statue.js';
 import { lightStreets } from 'roamwright/rendering/towns/street-light-map.js';
 import { createLaidLand } from 'roamwright/rendering/world/laid-land.js';
 import { standWorldPremises } from 'roamwright/rendering/world/world-premises.js';
@@ -21,7 +22,7 @@ import { CREDITS } from './data/map.js';
 import { campusGround } from './ground.js';
 import { places, views } from './place.js';
 import { plantCampus } from './planting.js';
-import { raiseStatue } from './statue.js';
+import { founder } from './statue.js';
 import { buildThings } from './things.js';
 
 const closed = HOUSES.filter(({ file }) => !BUILDINGS[file]), // those that nobody walks into yet
@@ -53,11 +54,12 @@ function build(world) {
     trees = plantCampus(world, (x, z) => !isHard.has(land.surfaceAt(x, z)) && !outlines.some(points => insidePolygon(points, x, z)));
   standClosedHouses({ plans: closed.map(house => closedBody(house, land.groundAt)), kit, parent: group, spaces });
   group.add(cityMesh(faces, kit.outside));
-  raiseStatue(group);
-  addHouses(spaces, solids, { room: 0.2 });
+  const statue = createStatue({ ...founder, shape: world.workers.run('statue shape', { name: 'founder' }) });
+  group.add(statue.group);
+  addHouses(spaces, [...solids, ...statue.solids], { room: 0.2 });
   lightStreets(kit.uniforms, { items: lamps, houses: [] });
   let stands = false;
-  trees.ready.then(() => (stands = true));
+  Promise.all([trees.ready, statue.ready]).then(() => (stands = true));
   frame = seconds => {
     premises.update(seconds);
     trees.update();

@@ -4,10 +4,12 @@
  */
 import { groundAround } from 'roamwright/geometry/premises/around-house.js';
 import { groundUnder, readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+import { footOfDoor } from 'roamwright/geometry/ground/fitted-ways.js';
 import { roadMarks } from 'roamwright/geometry/ground/road-marks.js';
+import { wayGround } from 'roamwright/math/plane/polygon-cut.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { BEDS, LAWNS, PARKING, PATHS, POINTS, ROADS, WALLS, WOODS } from './data/map.js';
-import { LEVELS, bareLand, gradeCampus } from './levels.js';
+import { LEVELS, PRECINCT, bareLand, gradeCampus } from './levels.js';
 import { squareAreas, squareBasins } from './square.js';
 
 const KERB = 0.13, // metres
@@ -28,11 +30,6 @@ const KERB = 0.13, // metres
     concrete: { surface: 'concrete', colour: 0xa29e96 },
     asphalt: { surface: 'asphalt', colour: 0x66676a },
   };
-
-// What lies between the beds from the forecourt of the library to the art faculty: paving, though the map has only the paths over it.
-const PRECINCT = readMapLine(
-  '-19,-81.5 -2,-83.8 14,-92 27,-101.5 34.5,-104.5 74,-86 98,-75.5 101,-62 94,-60.5 37,-60 40.5,-38 38.8,5 36.5,28 33,33 13,32 12,48 19,55 29.6,57 28,66.5 0,65.4 -4.3,75.5 -5.6,104 -3,112.5 16,113.4 16,118.6 2.2,119 0.4,203.5 -4,206 -5.5,258 11.5,265.5 34,271 33.4,300 26.5,304 2,304.5 -3.5,322 -8,332 -16,342 -23,359 -41,361 -46,346 -44,300 -41.5,268 -35,228 -36.5,201 -34.8,188 -34,170 -46,166 -58.5,157 -66.5,146 -68.6,130.5 -73,125.3 -83,123.4 -81.6,115 -75,102 -59.6,91.5 -55.5,84.5 -54,65.8 -114,63 -114,55.4 -61,53.6 -60.5,45 -63.8,34 -71,25 -74,18 -100,-10.5 -98,-15 -72,8.6 -56,10.3 -55,0 -51.4,-9 -45.5,-15.8 -33.2,-21.6 -31.8,-57 -31,-66.5',
-);
 
 const flat = line => line.map(([x, , z]) => [x, z]),
   each = (rows, look) => rows.map(line => ({ ...look, points: readMapLine(line) }));
@@ -58,24 +55,40 @@ function zebras() {
   });
 }
 
-// A level place before every door that leads out, for the land to come up to it where nothing is told to stand round that side of the house.
-const PLACE = { half: 1.8, deep: 2.6, blend: 5 };
-function doorPlaces(plan) {
+// The doors of a house that lead out onto the land, in the world.
+function doorsOut(plan) {
   const { doors, at, y, turn } = readBuilding(plan),
-    [cos, sin] = [Math.cos(turn), Math.sin(turn)],
-    put = (x, z) => [at[0] + x * cos + z * sin, at[1] - x * sin + z * cos];
+    [cos, sin] = [Math.cos(turn), Math.sin(turn)];
   return doors
     .filter(({ isOuter, barred, b }) => isOuter && !barred && b === null)
-    .map(({ x, z, nx, nz, y: over }) => ({
-      points: [
-        [-PLACE.half, 0],
-        [PLACE.half, 0],
-        [PLACE.half, PLACE.deep],
-        [-PLACE.half, PLACE.deep],
-      ].map(([along, out]) => put(x + nx * out - nz * along, z + nz * out + nx * along)),
-      ...{ y: y + over, blend: PLACE.blend },
+    .map(({ x, z, nx, nz, y: over, wide = 1.8 }) => ({
+      ...{ x: at[0] + x * cos + z * sin, z: at[1] - x * sin + z * cos, nx: nx * cos + nz * sin, nz: nz * cos - nx * sin },
+      ...{ y: y + over, width: Math.max(2.4, wide + 0.8) },
     }));
 }
+
+// A level place before each of them, for the land to come up to it where nothing is told to stand round that side of the house.
+const PLACE = { half: 1.8, deep: 2.6, blend: 5 },
+  placeOf = ({ x, z, nx, nz, y }) => ({
+    points: [
+      [-PLACE.half, 0],
+      [PLACE.half, 0],
+      [PLACE.half, PLACE.deep],
+      [-PLACE.half, PLACE.deep],
+    ].map(([along, out]) => [x + nx * out - nz * along, z + nz * out + nx * along]),
+    ...{ y, blend: PLACE.blend },
+  });
+
+// What a house lays before its doors, as `footOfDoor` takes it: a flight is left at the end that is away from the door.
+const laidBefore = ({ areas, flights }, { x, z }) => [
+  ...areas.map(({ points, y }) => ({ points, y })),
+  ...flights.map(({ from, to, y0, y1, width }) => ({
+    ...{ points: wayGround([from, to], width).sides.flat(), width },
+    y: Math.hypot(from[0] - x, from[1] - z) > Math.hypot(to[0] - x, to[1] - z) ? y0 : y1,
+  })),
+];
+
+const UP = 3; // metres over the land from which on a door is one to a roof or a balcony
 
 /**
  * @param {object[]} plans The buildings that are walked into, each with what stands round it as `around`.
@@ -83,7 +96,11 @@ function doorPlaces(plan) {
  */
 export function campusGround(plans) {
   const rounds = plans.map(plan => groundAround(plan, plan.around ?? {})),
-    { roads, paths, flights, steps } = gradeCampus(rounds.flatMap(round => round.flights)),
+    doors = plans.map(plan => doorsOut(plan).filter(({ x, z, y }) => y - bareLand(x, z) < UP)),
+    { roads, paths, flights, steps } = gradeCampus({
+      own: rounds.flatMap(round => round.flights),
+      feet: doors.flatMap((each, i) => each.map(door => footOfDoor(door, laidBefore(rounds[i], door)))),
+    }),
     graded = (rows, spare, blend) => rows.map(({ line, width }) => ({ line, width: width + spare, blend }));
   return {
     ...{ size: 832, cell: 2, bound: 470, heightAt: bareLand },
@@ -93,7 +110,7 @@ export function campusGround(plans) {
       ...graded(paths, 0.6, 6),
       ...graded(steps, 0, 3),
       ...LEVELS.map(({ points, y }) => ({ points, y, blend: 3 })),
-      ...plans.flatMap(doorPlaces),
+      ...doors.flat().map(placeOf),
       ...rounds.flatMap(({ grades }) => grades),
     ],
     areas: [

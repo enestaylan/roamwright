@@ -1,5 +1,5 @@
 /**
- * What stands in the square and along the walks: the statue on its granite, benches, lamps, planters with their flagpoles.
+ * What stands in the square and along the walks: benches, lamps, planters with their flagpoles.
  * @module
  */
 import { SURFACE, wallFrame } from 'roamwright/geometry/builder/city-surface.js';
@@ -7,17 +7,11 @@ import { C } from 'roamwright/geometry/builder/primitives.js';
 import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { POINTS } from './data/map.js';
-import { STATUE } from './square.js';
 
 const IRON = C(0x24272a),
   GLOBE = [1, 0.93, 0.8],
-  GRANITE = C(0x6b4f49),
-  BRONZE = C(0x5b5a52),
   TRAVERTINE = C(0xcdbfa4),
   STEEL = C(0xd8dadb);
-
-/** The plinth from its foot to the bronze slab the figure stands on, metres. */
-export const PLINTH = { base: 1.5, spread: 0.65, die: 1.1, high: 0.85, neck: 0.1, slab: 0.15 };
 
 const GLOBE_LAMPS = readMapLine('-50.4,14 -50.6,24 -50.8,34 -50.9,44 -9.4,14 -9.6,24 -9.9,34 -10.4,44 -35.6,57.6 -26,57.6 -50,63.6 -14,64.8 -37.8,70 -26.6,70 -38,92 -27.4,92'),
   // where the promenade's and the approaches' lamps stand
@@ -52,27 +46,6 @@ function flagPlanter(faces, x, y, z) {
   faces.use(SURFACE.metal, STEEL, 0.1);
   for (const u of [-0.8, 0.8]) faces.drum([u, 1.05, 0], 8.4, [0.06, 0.035], 8);
 }
-function plinth(faces) {
-  const { base, spread, die, high, neck, slab } = PLINTH,
-    { x, y, z } = STATUE,
-    box = (half, from, to) => {
-      faces.slab([-half, half], [from, to], [-half, half]);
-      faces.slab([-half, half], [from, to], [-half, half], 2);
-    };
-  faces.place(at(x, y, z));
-  faces.use(SURFACE.granite, GRANITE, 0.12);
-  // the base spreads in a hollow curve
-  for (let i = 0; i < 6; i++)
-    box(base / 2 - ((base - die) / 2) * Math.sqrt(1 - (1 - i / 5) ** 2), (spread / 6) * i, (spread / 6) * (i + 1));
-  box(die / 2 - 0.04, spread, spread + neck);
-  box(die / 2, spread + neck, spread + neck + high);
-  faces.use(SURFACE.metal, BRONZE, 0.3);
-  box(0.475, spread + neck + high, spread + neck + high + slab);
-}
-
-/** How high the bronze slab's top lies. */
-export const STANDS = STATUE.y + PLINTH.spread + PLINTH.neck + PLINTH.high + PLINTH.slab;
-
 /**
  * Builds all of them.
  * @param {import('roamwright/geometry/builder/city-surface.js').CityFaces} faces
@@ -80,7 +53,6 @@ export const STANDS = STATUE.y + PLINTH.spread + PLINTH.neck + PLINTH.high + PLI
  * @returns {{ lamps: object[], solids: object[] }} `lamps` as `lightStreets` takes them, `solids` as `addHouses` does.
  */
 export function buildThings(faces, groundAt) {
-  plinth(faces);
   const y = (x, z) => groundAt(x, z),
     lamps = [];
   for (const [x, z] of [...GLOBE_LAMPS, ...WALK_LAMPS]) {
@@ -97,6 +69,6 @@ export function buildThings(faces, groundAt) {
   const block = (x, z, wide, deep, up) => ({ points: [[x - wide, z - deep], [x - wide, z + deep], [x + wide, z + deep], [x + wide, z - deep]], y0: y(x, z) - 1, y1: y(x, z) + up }); // prettier-ignore
   return {
     lamps,
-    solids: [block(STATUE.x, STATUE.z, 0.6, 0.6, 5), ...PLANTERS.map(({ x, z }) => block(x, z, 1.7, 0.8, 1.1))],
+    solids: PLANTERS.map(({ x, z }) => block(x, z, 1.7, 0.8, 1.1)),
   };
 }
