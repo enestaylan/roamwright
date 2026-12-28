@@ -1,0 +1,31 @@
+// A world's land laid out in areas: what a world asks of its land it gives, with the pools and the rails of its steps, in the light of the world's sky.
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import * as THREE from 'three';
+import { createLaidLand } from '../rendering/world/laid-land.js';
+
+test('a laid land gives a world its ground, its water and what bars the way', async () => {
+  const parent = new THREE.Group(),
+    square = [[-20, -20], [-20, 20], [20, 20], [20, -20]], // prettier-ignore
+    land = await createLaidLand({
+      parent,
+      breathe: async () => {},
+      size: 95,
+      heightAt: x => x * 0.02,
+      grades: [{ points: square, y: 0, blend: 10 }],
+      areas: [{ points: square, y: 0, surface: 'setts', colour: 0x9a948a }],
+      flights: [{ from: [-20, 0], to: [-23, 0], width: 5, steps: 4, y1: -0.6, rail: {} }],
+      basins: [{ points: [[-5, -4], [-5, 4], [5, 4], [5, -4]], y: 0, rise: 0.4, jets: [{ x: 0, z: 0, high: 2 }] }], // prettier-ignore
+    });
+  assert.equal(land.size, 96);
+  assert.equal(land.groundAt(15, 3), 0);
+  assert.equal(land.surfaceAt(15, 3), 'setts');
+  assert.ok(Math.abs(land.groundAt(4.9, 0) - 0.4) < 1e-6);
+  assert.equal(land.solids.length, 2);
+  assert.equal(land.strikes.length, 1);
+  land.update(4, { day: 0.25, wet: 0.5 });
+  assert.deepEqual([land.uniforms.uNight.value, land.uniforms.uWet.value], [0.75, 0.5]);
+  assert.equal(parent.children.length, 1);
+  land.dispose();
+  assert.equal(parent.children.length, 0);
+});

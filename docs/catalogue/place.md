@@ -649,6 +649,29 @@ playingHall(room, { games: [{ long: 14, wide: 14, lines: [{ ring: [0, 0], radius
 
 **Gives back:** The rings' middles in the world, the seats and the floor's height as `tieredHall` gives them, and how far the floor goes along x and along z, metres.
 
+## A square, a park or a campus: paving, lawns, roads, terraces, walls and steps cut exactly along their edges
+
+`layGround` of `geometry/ground/laid-ground.js`. Ground laid out in areas, as in a park, a square or a campus: paving, lawns, roads and beds, each cut exactly along its edge, some lower or higher than what is beside them, with kerbs and walls where two meet, flights of steps between two levels, and holes where houses stand. One call tells how high it is anywhere, what it is made of, and gives it square by square as faces of the town's material. Worker-safe.
+
+```js
+import { layGround } from 'roamwright/geometry/ground/laid-ground.js';
+import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
+
+const ground = layGround({
+  heightAt: (x, z) => x * 0.03,
+  rect: { x0: -60, z0: -60, x1: 60, z1: 60 },
+  areas: [
+    { points: [[-20, -20], [20, -20], [20, 20], [-20, 20]], surface: 'setts', colour: 0x9a948a, edge: { width: 0.3, rise: 0.02 } },
+    { line: [[20, 0], [60, 4]], width: 6, surface: 'asphalt', colour: 0x55555a, rise: -0.12, group: 'road', edge: { width: 0.15 } },
+  ],
+  flights: [{ from: [-20, 0], to: [-23, 0], width: 5, steps: 6, y0: 0, y1: -0.9 }],
+});
+ground.heightAt(0, 0);
+for (const tile of ground.tiles()) scene.add(cityMesh(tile.faces, material));
+```
+
+**Gives back:** `heightAt(x, z)` is where one stands, on a step and a rim too; `surfaceAt(x, z)` the name of what one stands on; `areaAt(x, z)` its row, or null; `tiles()` goes through `{ x, z, faces }`; `solids` are the flights' rails, as `createSpaces().addSolids` takes them.
+
 ## A street dug up for repair
 
 `createPropDig` of `rendering/props/prop-dig.js`. A street dug up for repair: a dark hollow ringed by a lip of thrown earth, spoil heaps, the lifted cobbles stacked by the hole, crates, a plank, a shovel, a pick and a barrow. Its centre is the hole; it is built round the origin, as meshes.
@@ -911,6 +934,28 @@ updatePackedWoods(grove, camera); // each frame, before it is drawn
 ```
 
 **Gives back:** `eyeMeshes`, `lightMesh`, `shadeMeshes`, `mirrorMeshes`, `update`.
+
+## A world whose ground is a square, a campus, a park or streets, with levels, steps and pools
+
+`createLaidLand` of `rendering/world/laid-land.js`. The land of a world laid out in areas (`layGround`): a square, a campus, a park or a town's streets, with its levels, its steps and its basins, in place of the green valley a world has of itself.
+
+```js
+import { createWorld } from 'roamwright/rendering/world/world.js';
+import { createLaidLand } from 'roamwright/rendering/world/laid-land.js';
+
+await createWorld({
+  name: 'The square',
+  land: given =>
+    createLaidLand({
+      ...given,
+      size: 192,
+      heightAt: (x, z) => z * 0.02,
+      areas: [{ points: [[-20, -20], [-20, 20], [20, 20], [20, -20]], y: 0, surface: 'setts', colour: 0x9a948a, edge: { width: 0.3 } }],
+    }),
+});
+```
+
+**Gives back:** What `createWorldLand` gives, and `solids`, the steps' rails for `spaces.addSolids`; `strikes`, where the fountains fall, for their sound.
 
 ## An army or a herd of great beasts, hundreds of them
 
@@ -2081,6 +2126,22 @@ trees.update(camera.position); // each frame
 ```
 
 **Gives back:** `update`, once a frame: draws those near the eye in full and the rest lightly. **Shown by:** [modern-town.js](../../examples/modern-town.js).
+
+## The water and the jets of a fountain, a basin or a pool of any outline
+
+`createBasinWater` of `rendering/water/basin-water.js`. The water of basins and pools of any outline (`basinArea`, geometry/ground/basin.js): clear when one looks down into it, a mirror of the sky from the side, stirred by a light wind, with rings that run out from where its jets fall back; and those jets. All sheets are one draw, the jets two more.
+
+```js
+import * as THREE from 'three';
+import { basinArea, roundOutline } from 'roamwright/geometry/ground/basin.js';
+import { createBasinWater } from 'roamwright/rendering/water/basin-water.js';
+
+const pool = basinArea({ points: roundOutline(0, 0, 5), y: 0, jets: [{ x: 0, z: 0, high: 2 }] }),
+  water = createBasinWater({ parent: new THREE.Group(), basins: [pool] });
+water.update(1 / 60); // each frame, the seconds since the last
+```
+
+**Gives back:** `strikes`: where the jets fall in, for a sound there; `setJets` turns the fountain off and on. **Ends:** `dispose()`.
 
 ## Things and houses from rows of data in one group that is shown, hidden or moved as one
 
