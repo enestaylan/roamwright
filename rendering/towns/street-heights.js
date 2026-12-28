@@ -5,7 +5,7 @@
  *
  * ```js
  * const uniforms = cityUniforms();
- * laySlopingStreets(uniforms, { heightAt: ground.heightAt, x: -200, z: -200, width: 400, depth: 400 });
+ * laySlopingStreets(uniforms, { heightAt: (x, z) => 12 + x * 0.05, x: -200, z: -200, width: 400, depth: 400 });
  * ```
  *
  * @level matter

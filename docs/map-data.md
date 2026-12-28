@@ -146,6 +146,36 @@ makers: { old: createOldHouses(), today: myTowerMaker },
 makerOf: building => (building.storeys > 6 ? 'today' : 'old'),
 ```
 
+## A quarter of today, house by house
+
+Where the houses stand wall to wall and people walk among them, `planMappedQuarter` plans each on its own outline: which sides face a street and how it falls along them, what stands against the others, on which floor each shop stands, and what the map does not tell from the ways of building you name. `createCityQuarterView` draws it, near and far, and `createLaidLand` the paving under it.
+
+```js
+import { planMappedQuarter } from 'roamwright/geometry/towns/mapped-quarter.js';
+import { createCityQuarterView } from 'roamwright/rendering/towns/city-quarter-view.js';
+import { cityGlassUniforms } from 'roamwright/rendering/towns/city-glass.js';
+import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
+import { createPieceBatch } from 'roamwright/rendering/batches/piece-batch.js';
+
+const quarter = planMappedQuarter({
+  houses: [
+    { outline: [[0, 0], [12, 0], [12, -14], [0, -14]], storeys: 5, style: 'apartment' }, // prettier-ignore
+    { outline: [[12, 0], [20, 0], [20, -14], [12, -14]], style: { like: 'apartment', roof: 'hip', storeys: [3, 3] } }, // prettier-ignore
+    { outline: [[20, 0], [31, 0], [31, -14], [20, -14]] }, // prettier-ignore
+  ],
+  streets: [{ line: [[-20, 5], [50, 5]], width: 8 }], // prettier-ignore
+  heightAt: (x, z) => -0.06 * x,
+  defaults: { kinds: [{ weight: 3, use: 'home', style: 'apartment', ages: [90, 140], storeys: [4, 6] }, { weight: 1, use: 'office', style: 'infill', ages: [5, 30], storeys: [5, 7] }] }, // prettier-ignore
+  seed: 7,
+});
+const uniforms = cityUniforms();
+const view = createCityQuarterView({
+  Batch: createPieceBatch({ renderer, camera }),
+  ...{ group: scene, quarter, uniforms, glassUniforms: cityGlassUniforms(uniforms, null) },
+});
+view.update(camera.position); // each frame
+```
+
 ## Bigger places, and time
 
 Give `openMapPlace` a pool and workers do the long work: each lays the place out once, and then they bake the ground by rows and answer for one tile of houses or trees at a time, the nearest first. The worker is one line:

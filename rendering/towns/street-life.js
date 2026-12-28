@@ -48,13 +48,15 @@ function drawnBy(shares, hash) {
  * Fills a town's pavements.
  *
  * @param {object} o
- * @param {ReturnType<typeof import('../../geometry/towns/street-plan.js').planStreets>} o.plan The streets.
+ * @param {ReturnType<typeof import('../../geometry/towns/street-plan.js').planStreets>} [o.plan] The streets.
+ * @param {ReturnType<typeof import('../../motion/towns/open-walkers.js').createOpenWalkers>} [o.walkers] Or who walks, already set on their ways: in lanes and
+ *   squares without cars, where there is no plan, no lights and no traffic to give.
  * @param {(x: number, z: number) => number} o.heightAt The ground's height, metres.
  * @param {object[]} [o.items] What stands on the pavements: people sit on its benches.
- * @param {object} o.signals The traffic lights (motion/towns/signal-phases.js).
- * @param {object} o.traffic What drives (motion/towns/street-traffic.js).
- * @param {(id: number) => object} o.poseOf Where a vehicle was drawn last (rendering/vehicles/street-traffic-view.js).
- * @param {number} o.count How many walk.
+ * @param {object} [o.signals] The traffic lights (motion/towns/signal-phases.js).
+ * @param {object} [o.traffic] What drives (motion/towns/street-traffic.js).
+ * @param {(id: number) => object} [o.poseOf] Where a vehicle was drawn last (rendering/vehicles/street-traffic-view.js).
+ * @param {number} [o.count] How many walk.
  * @param {number} [o.seed=0] The same seed gives the same people.
  * @param {'american'|'turkish'} [o.city] In which big city they live, in which `season`, in what `quarter` of it, and of what `ages` they are: who
  *   they are and what they wear (`wardrobeOf`, geometry/people/peoples-today.js).
@@ -86,10 +88,11 @@ export function createStreetLife({
   heightAt,
   items = [],
   signals,
-  traffic,
-  poseOf,
+  traffic = { vehicles: [] },
+  poseOf = () => null,
   count,
   seed = 0,
+  walkers = createStreetWalkers({ plan, heightAt, signals, traffic, items, count, seed }),
   city,
   season,
   quarter,
@@ -109,8 +112,7 @@ export function createStreetLife({
   camera,
   sun,
 }) {
-  const walkers = createStreetWalkers({ plan, heightAt, signals, traffic, items, count, seed }),
-    riders = createStreetRiders({ vehicles: traffic.vehicles, poseOf, seed }),
+  const riders = createStreetRiders({ vehicles: traffic.vehicles, poseOf, seed }),
     owners = walkers.walkers.filter(({ habit }) => habit === 'dog').map(({ n }) => n),
     dogs = createDogsOnLeads({ people: walkers.figures, owners }),
     folk = new THREE.Group(),
@@ -151,7 +153,8 @@ export function createStreetLife({
       getDepthFirst: () => false,
     },
   });
-  const middle = plan.nodes.reduce((sum, { x, z }) => [sum[0] + x / plan.nodes.length, sum[1] + z / plan.nodes.length], [0, 0]);
+  const places = plan?.nodes ?? [walkers.middle],
+    middle = places.reduce((sum, { x, z }) => [sum[0] + x / places.length, sum[1] + z / places.length], [0, 0]);
   const shares = typeof people === 'string' ? { [people]: 1 } : people,
     kindOf = drawnBy(shares, createHash(seed));
   for (const { figures } of [walkers, riders])
