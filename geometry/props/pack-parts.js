@@ -28,8 +28,16 @@ import { timber } from './timber.js';
 const SAGS = [[0, 0.78, 0.7], [0.05, 0.95, 0.92], [0.28, 1, 1], [0.6, 0.93, 0.93], [0.84, 0.86, 0.84], [0.95, 0.74, 0.7], [1, 0.4, 0.34]], // prettier-ignore
   POUCHES = { none: [], left: [1], right: [-1], both: [-1, 1] };
 
-// A soft body of rings with rounded corners, closed over and under.
-function bag(builder, [x, y, z], [wide, high, deep], rows, { around, chance, crease }, color) {
+/**
+ * A soft body of rings with rounded corners, closed over and under.
+ *
+ * @param {import('../builder/builder.js').GB} builder
+ * @param {number[]} foot The middle of its foot, `[x, y, z]`.
+ * @param {number[]} size `[wide, high, deep]`, metres.
+ * @param {{ rows?: number[][], around: number, chance: () => number, crease: number, color: number[] }} made `rows` up the body: `[share of its height, share of its half
+ *   breadth, share of its half depth]`; corners to a ring, its own chance, how deep its folds are, a share of its breadth, and its colour.
+ */
+export function softBody(builder, [x, y, z], [wide, high, deep], { rows = SAGS, around, chance, crease, color }) {
   const corners = [],
     triangles = [],
     ring = around + 1,
@@ -89,7 +97,7 @@ export const marchPack = definePart(
       lid = own.lid === null ? hide.map(value => value * 0.68) : C(own.lid),
       made = { around, chance, crease: detail ? 0 : 0.022 };
     within(into, 'cloth', own, builder => {
-      bag(builder, [0, 0, 0], [wide, high, deep], SAGS, made, hide);
+      softBody(builder, [0, 0, 0], [wide, high, deep], { ...made, color: hide });
       // the flap: a shell over its top, longer before than behind
       const rows = detail ? 4 : 7,
         cuts = detail ? 4 : 8,
@@ -113,7 +121,7 @@ export const marchPack = definePart(
       }
       writeShared(builder, corners, triangles, lid);
       for (const side of POUCHES[own.pouches] ?? [])
-        bag(builder, [side * wide * 0.52, high * 0.12, 0.02], [wide * 0.3, high * 0.42, deep * 0.6], SAGS, made, hide);
+        softBody(builder, [side * wide * 0.52, high * 0.12, 0.02], [wide * 0.3, high * 0.42, deep * 0.6], { ...made, color: hide });
       if (!straps) return;
       const dark = C(own.strap),
         band = (points, across) => {
