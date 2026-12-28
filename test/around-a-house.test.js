@@ -13,6 +13,7 @@ import { boxesOfRoom } from '../geometry/premises/room-boxes.js';
 import { buildCell } from '../geometry/premises/room-faces.js';
 import { fitRoom } from '../geometry/premises/room-fittings.js';
 import { createRoomSight } from '../geometry/premises/room-sight.js';
+import { insidePolygon } from '../math/plane/polygon.js';
 import { createPrismField } from '../motion/solids/prism-field.js';
 import { createSpaces } from '../motion/solids/spaces.js';
 import { createPlayer } from '../motion/visitor/player.js';
@@ -123,7 +124,11 @@ test('a room that says its ceiling is open has none, nor a roof, and lets the li
     'flat felt lies where the pitched roof does not',
   );
   const roofs = buildingSolids(house).filter(({ floor, y0 }) => floor && y0 > 6.5);
-  assert.ok(roofs.length && !roofs.some(({ points: outline }) => outline.every(([x, z]) => x > 7.2 && x < 15.8 && z > 5.2 && z < 13.8)));
+  assert.ok(
+    roofs.some(({ points: outline }) => insidePolygon(outline, 20, 9)),
+    'the flat part is stood on',
+  );
+  assert.ok(!roofs.some(({ points: outline }) => insidePolygon(outline, 11.5, 9.5)), 'and nothing is over the hall');
 });
 
 test('piers end under the eave, and the base of a front goes round the windows of a cellar', () => {

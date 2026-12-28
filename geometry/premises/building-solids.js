@@ -232,10 +232,10 @@ export function buildingSolids(building) {
     const top = storey.y + storey.height,
       over = storeys[storey.index + 1],
       isPitched = roof.kind === 'pitched' && !over;
-    if (isPitched)
-      for (const part of roof.parts ?? [storey.outline])
-        for (const piece of convexParts(part)) pitchedSolids(piece, { slope: roof.slope, y: top }, add);
-    else for (const points of openTop(storey, over)) add({ points, y0: top - SLAB, y1: top, floor: true });
+    const pitches = isPitched ? (roof.parts ?? [storey.outline]).flatMap(convexParts) : [];
+    for (const piece of pitches) pitchedSolids(piece, { slope: roof.slope, y: top }, add);
+    for (const points of pitches.reduce((list, by) => list.flatMap(part => cutBy(part, by).outside), openTop(storey, over)))
+      add({ points, y0: top - SLAB, y1: top, floor: true });
   }
   for (const front of fronts) {
     const { kind = 'parapet', high = PARAPET } = front.words.crown ?? {};
@@ -247,7 +247,7 @@ export function buildingSolids(building) {
 }
 
 /**
- * What of a storey's rooms nothing is built over, as convex pieces.
+ * What of a storey's rooms nothing is built over, as convex pieces: where its flat roof lies. A room that says its ceiling is open has none.
  *
  * @param {object} storey @param {object} [over] The next one, if there is one.
  * @returns {number[][][]}
@@ -255,7 +255,7 @@ export function buildingSolids(building) {
 export function openTop(storey, over) {
   const cover = over ? over.rooms.flatMap(room => room.parts) : [];
   return storey.rooms
-    .filter(room => !room.isSky)
+    .filter(room => !room.isSky && !room.isOpenAbove)
     .flatMap(room => cover.reduce((list, by) => list.flatMap(part => cutBy(part, by).outside), room.parts));
 }
 

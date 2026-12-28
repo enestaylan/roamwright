@@ -21,6 +21,7 @@ import { overlapsOf } from '../../math/plane/shared-edges.js';
 import { SLAB } from './building-plan.js';
 import { columnsOf, floorOf, railsOf } from './building-solids.js';
 import { buildRail } from './level-faces.js';
+import { archesIn } from './plan-walls.js';
 import { wallRound } from './wall-round.js';
 
 const FIELD = 1.3, // metres: the longest side of a face that carries light
@@ -283,7 +284,20 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
         use(faces, room.wall);
         faces.panel(across[0], foot, across[1], room.y, 0);
       }
-      if (rooms[isB ? wall.a : wall.b].cell !== cell.id)
+      if (wall.kind === 'arches' && !room.over) {
+        // the floor goes on between its piers
+        use(faces, room.floor);
+        for (const { u0, u1, tiers } of archesIn(wall))
+          if (tiers[0].v0 < 0.02) faces.slab([length - u1, length - u0], [room.y - 0.02, room.y], [0, offset], SIDE.top);
+      }
+      const other = rooms[isB ? wall.a : wall.b],
+        under = other.y + Math.min(other.ceiling?.high ?? Infinity, other.height - SLAB);
+      if (wall.kind === 'open' && !other.isSky && !other.isOpenAbove && top - under > 0.02) {
+        // or at the edge of its ceiling, which hangs lower
+        use(faces, room.wall);
+        faces.panel(across[0], under, across[1], top, 0);
+      }
+      if (other.cell !== cell.id)
         windows.push(lightFrom(frame, { u0: across[0], u1: across[1], v0: room.y + (wall.falls ? 0.2 : 0), v1: top }, 0, 0.45));
       return;
     }
@@ -313,8 +327,9 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
   }
   function hangLamps(room, covered, lid) {
     const { every, colour, power } = room.lamps,
-      shine = C(colour);
-    for (const part of covered) {
+      shine = C(colour),
+      hung = [];
+    for (const part of [...covered].sort((a, b) => polygonArea(b) - polygonArea(a))) {
       const [xs, zs] = [part.map(p => p[0]), part.map(p => p[1])],
         [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)],
         [across, down] = [Math.max(1, Math.round((x1 - x0) / every)), Math.max(1, Math.round((z1 - z0) / every))];
@@ -324,7 +339,8 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
           const x = x0 + ((x1 - x0) * (i + 0.5)) / across,
             z = z0 + ((z1 - z0) * (k + 0.5)) / down,
             [long, wide] = x1 - x0 > z1 - z0 ? LAMP : [LAMP[1], LAMP[0]];
-          if (part.length !== 4 && !convexHas(part, x, z)) continue;
+          if (!convexHas(part, x, z) || hung.some(lamp => farFrom(lamp, [x, z]) < every * 0.6)) continue;
+          hung.push([x, z]);
           faces.place({ x, y: 0, z, ax: 1, az: 0, nx: 0, nz: 1 }, OPEN_SKY);
           faces.use(SURFACE.metal, C(LAMP_CASE), 0.05, 0);
           faces.slab(
