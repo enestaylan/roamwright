@@ -1,0 +1,105 @@
+/**
+ * Level slabs in the open beside a house: a porch, which is a roof on piers one walks under, and a deck, which is a way one walks over with a rail or a parapet round it. Worker-safe.
+ *
+ * ```js
+ * const porch = layPorch({ outline: [[0, 0], [0, 4], [8, 4], [8, 0]], under: 3.2, piers: { places: [[0.5, 3.5], [7.5, 3.5]] } }),
+ *   deck = layDeck({ outline: [[0, 4], [0, 9], [8, 9], [8, 4]], y: 1.2, rail: {}, open: [[4, 9]] });
+ * for (const made of [porch, deck]) made.build(faces);
+ * ```
+ *
+ * @level part
+ * @need a porch on piers over a door, or a terrace that stands free of the ground
+ * @module
+ */
+import { SURFACE } from '../builder/city-surface.js';
+import { C } from '../builder/primitives.js';
+import { cleanOutline, convexParts } from '../../math/plane/polygon-cut.js';
+import { insetPolygon } from '../../math/plane/polygon.js';
+import { buildBlock, buildRail, nearestSide } from './level-faces.js';
+
+const LOOK = Object.freeze({ surface: 'concrete', colour: 0xb0aa9d, wear: 0.35 }),
+  RAIL = Object.freeze({ high: 1.05, colour: 0x55585c, hand: 0x7a5534 }),
+  PARAPET = Object.freeze({ high: 0.95, thick: 0.18 }),
+  ROUND = 14; // sides of a round pier
+
+const use = (faces, { surface = LOOK.surface, colour = LOOK.colour, wear = LOOK.wear }) => faces.use(SURFACE[surface], C(colour), wear, 17);
+
+function pierOutline([x, z], { size: [wide, deep] = [0.5, 0.5], round = false }) {
+  const corners = round
+    ? Array.from({ length: ROUND }, (_, i) => [(Math.sin((i / ROUND) * Math.PI * 2) * wide) / 2, (Math.cos((i / ROUND) * Math.PI * 2) * deep) / 2])
+    : [[-1, -1], [-1, 1], [1, 1], [1, -1]].map(([u, v]) => [(u * wide) / 2, (v * deep) / 2]); // prettier-ignore
+  return cleanOutline(corners.map(([u, v]) => [x + u, z + v]));
+}
+
+/**
+ * A level roof on piers.
+ *
+ * @param {object} porch
+ * @param {number[][]} porch.outline `[[x, z], ...]`, metres.
+ * @param {number} [porch.y=0] The level its piers stand on. @param {number} [porch.under=3] How high its underside is over that. @param {number} [porch.thick=0.4]
+ * @param {{ places: number[][], size?: number[], round?: boolean, surface?: string, colour?: number, wear?: number }} [porch.piers] Where they stand and how broad, `[wide, deep]` in metres.
+ * @param {string} [porch.surface='concrete'] A name of `SURFACE`. @param {number} [porch.colour] sRGB. @param {number} [porch.wear=0.35]
+ * @returns {{ solids: { points: number[][], y0: number, y1: number, floor?: boolean }[], build: (faces: import('../builder/city-surface.js').CityFaces) => void }}
+ */
+export function layPorch(porch) {
+  const { y = 0, under = 3, thick = 0.4, piers = null } = porch,
+    outline = cleanOutline(porch.outline),
+    low = y + under,
+    stands = piers ? piers.places.map(place => pierOutline(place, piers)) : [];
+  return {
+    solids: [
+      ...convexParts(outline).map(points => ({ points, y0: low, y1: low + thick, floor: true })),
+      ...stands.map(points => ({ points, y0: y, y1: low })),
+    ],
+    build(faces) {
+      use(faces, porch);
+      buildBlock(faces, outline, [low, low + thick]);
+      if (piers) use(faces, { surface: porch.surface, colour: porch.colour, wear: porch.wear, ...piers });
+      for (const points of stands) buildBlock(faces, points, [y, low]);
+    },
+  };
+}
+
+/**
+ * A level way free of the ground.
+ *
+ * @param {object} deck
+ * @param {number[][]} deck.outline `[[x, z], ...]`, metres.
+ * @param {number} [deck.y=0] The height one walks at. @param {number} [deck.thick=0.3]
+ * @param {{ high?: number, colour?: number, hand?: number }} [deck.rail] A rail of steel along its edges; `hand` is the colour of its top.
+ * @param {{ high?: number, thick?: number, surface?: string, colour?: number, wear?: number }} [deck.parapet] A low wall there, with the rail on it if there is one too.
+ * @param {number[][]} [deck.open=[]] Points: the edge nearest to each has neither.
+ * @param {string} [deck.surface='concrete'] A name of `SURFACE`. @param {number} [deck.colour] sRGB. @param {number} [deck.wear=0.35]
+ * @returns {ReturnType<typeof layPorch>}
+ */
+export function layDeck(deck) {
+  const { y = 0, thick = 0.3, rail = null, parapet = null, open = [] } = deck,
+    outline = cleanOutline(deck.outline),
+    wall = parapet && { ...PARAPET, ...parapet },
+    free = new Set(open.map(point => nearestSide(outline, point).side)),
+    inner = insetPolygon(outline, wall?.thick ?? 0.1),
+    edges = outline.flatMap((from, i) => {
+      const next = (i + 1) % outline.length;
+      return free.has(i) || !(rail || wall)
+        ? []
+        : [{ from, to: outline[next], strip: cleanOutline([from, outline[next], inner[next], inner[i]]) }];
+    }),
+    lift = wall ? wall.high : 0,
+    hand = { ...RAIL, ...rail },
+    tall = lift + (rail ? (wall ? 0.25 : hand.high) : 0);
+  return {
+    solids: [
+      ...convexParts(outline).map(points => ({ points, y0: y - thick, y1: y, floor: true })),
+      ...edges.map(({ strip }) => ({ points: strip, y0: y, y1: y + tall })),
+    ],
+    build(faces) {
+      use(faces, deck);
+      buildBlock(faces, outline, [y - thick, y]);
+      if (wall) use(faces, { surface: deck.surface, colour: deck.colour, wear: deck.wear, ...parapet });
+      if (wall) for (const { strip } of edges) buildBlock(faces, strip, [y, y + lift]);
+      if (rail)
+        for (const { from, to } of edges)
+          buildRail(faces, { from, to, length: Math.hypot(to[0] - from[0], to[1] - from[1]), y: y + lift }, { ...hand, high: tall - lift });
+    },
+  };
+}

@@ -26,6 +26,7 @@ import { CityFaces, OPEN_SKY, SURFACE, wallFrame } from '../builder/city-surface
 import { paint } from '../builder/stuff.js';
 import { beamOutline, beamsAlong, buildBeam, buildStep } from './area-edges.js';
 import { layFlight } from './outdoor-flight.js';
+import { layRamp } from './outdoor-ramp.js';
 
 const FILED = 8, // metres, of the squares the areas are filed in
   STANDS = 0.02, // metres under which a rim is walked over, and a step between two areas left open
@@ -83,7 +84,7 @@ const keyOf = (i, j) => i * 8192 + j;
  * @param {{ x0: number, z0: number, x1: number, z1: number }} options.rect What is laid.
  * @param {object[]} options.areas Rows of {@link GROUND_FIELDS}; a later one lies over the earlier.
  * @param {object} [options.base] What lies where no area does: `surface`, `colour`, `wear`. Grass unless given.
- * @param {import('./outdoor-flight.js').OutdoorFlight[]} [options.flights=[]] Steps between two levels; one that says no `y0` or `y1` ends on what is laid there.
+ * @param {import('./outdoor-flight.js').OutdoorFlight[]} [options.flights=[]] Steps between two levels; one that says no `y0` or `y1` ends on what is laid there; one that says `isRamp` is a ramp (`layRamp`).
  * @param {GroundHole[]} [options.holes=[]] Where the ground is cut away.
  * @param {number} [options.cell=2] The side of a square of the land, metres.
  * @param {{ x0: number, z0: number, x1: number, z1: number }} [options.within] What is laid finely elsewhere, and left out here; its sides must fall on this ground's own squares.
@@ -161,7 +162,7 @@ export function layGround({
       for (const left of by.reduce((list, cut) => list.flatMap(each => cutBy(each, cut).outside), [part])) file(pieces, left, { area });
   }
   const stairs = flights.map(flight =>
-    layFlight({
+    (flight.isRamp ? layRamp : layFlight)({
       ...flight,
       y0: flight.y0 ?? heightOf(areaAt(...flight.from), ...flight.from),
       y1: flight.y1 ?? heightOf(areaAt(...flight.to), ...flight.to),

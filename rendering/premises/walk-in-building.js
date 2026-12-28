@@ -24,6 +24,7 @@ import { createRoomSight } from '../../geometry/premises/room-sight.js';
 import { fillQuadIndices } from '../../geometry/meshes/quad-parts.js';
 import { createPrismField } from '../../motion/solids/prism-field.js';
 import { cityMesh } from '../towns/city-mesh.js';
+import { drawAround } from './drawn-around.js';
 import { drawCell } from './drawn-cell.js';
 import { drawDoor } from './drawn-door.js';
 
@@ -33,6 +34,7 @@ export const WALK_IN = Object.freeze({
   seesIn: 38, // farther off its windows are painted
   forgets: 95, // and its rooms are let go
   doors: 60, // its doors are drawn
+  around: 160, // the canopies, letters and lamps outside it are built, and stay
   most: 14, // rooms kept beside those that are seen
 });
 
@@ -41,6 +43,7 @@ export const WALK_IN = Object.freeze({
  *
  * @param {object} o
  * @param {object} o.plan As docs/walk-in-buildings.md has it.
+ * @param {object} [o.around] What stands outside it and belongs to it, in the same chapter; the plan's own word `around` unless given. Its steps, ramps and paving are laid with the ground (`groundAround`).
  * @param {ReturnType<import('./walk-in-kit.js').createWalkInKit>} o.kit What all buildings share.
  * @param {THREE.Object3D} o.parent
  * @param {ReturnType<import('../../motion/solids/spaces.js').createSpaces>} [o.spaces] The walker's, to be told its floors and walls.
@@ -52,7 +55,7 @@ export const WALK_IN = Object.freeze({
  *   their feet), and as `visitor` the one of them whose `vx` and `vz` a revolving door may turn; `settle` waits for the rooms begun; `told` counts the rooms drawn now, those built,
  *   and those whose walls had to be built in the frame that showed them.
  */
-export function createWalkInBuilding({ plan, kit, parent, spaces = null, list, reach = {}, yieldFrame }) {
+export function createWalkInBuilding({ plan, around = plan.around, kit, parent, spaces = null, list, reach = {}, yieldFrame }) {
   const building = readBuilding(plan),
     { cells, doors, at, y, turn, outline, base, top } = building,
     far = { ...WALK_IN, ...reach },
@@ -71,7 +74,8 @@ export function createWalkInBuilding({ plan, kit, parent, spaces = null, list, r
     [xs, zs] = [outline.map(point => point[0]), outline.map(point => point[1])],
     [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
   const works = new Set(); // the rooms being furnished and lit
-  let isGone = false;
+  let isGone = false,
+    isRoundBegun = false; // the things that stand round it
   group.name = building.name;
   stands.position.set(at[0], y, at[1]);
   stands.rotation.y = turn;
@@ -84,6 +88,12 @@ export function createWalkInBuilding({ plan, kit, parent, spaces = null, list, r
     removals.push(spaces.solids.add(prisms));
   }
   hold(field, takeAway);
+  const prismsOf = solids => createPrismField(solids.map(({ points, y0, y1, ...more }) => ({ ...more, points: points.map(toWorld), y0: y0 + y, y1: y1 + y }))), // prettier-ignore
+    beside = around ? drawAround({ building, around, kit, matrix: stands.matrix, list, yieldFrame }) : null;
+  if (beside) {
+    group.add(beside.group);
+    if (beside.solids.length) hold(prismsOf(beside.solids), takeAway);
+  }
 
   // ── Its outside, with a pane in every window: painted, or clear where the room behind it is there ──
   const { faces, painted, panes } = buildOutside(building),
@@ -124,13 +134,7 @@ export function createWalkInBuilding({ plan, kit, parent, spaces = null, list, r
       drawn = drawCell({
         ...{ building, cell, materials: kit.inside, list, yieldFrame },
         onSolids(solids) {
-          if (solids.length)
-            hold(
-              createPrismField(
-                solids.map(({ points, y0, y1, ...more }) => ({ ...more, points: points.map(toWorld), y0: y0 + y, y1: y1 + y })),
-              ),
-              removals,
-            );
+          if (solids.length) hold(prismsOf(solids), removals);
         },
       });
     drawn.group.visible = false;
@@ -171,6 +175,11 @@ export function createWalkInBuilding({ plan, kit, parent, spaces = null, list, r
       ey = eye.y - y,
       away = Math.hypot(Math.max(x0 - ex, 0, ex - x1), Math.max(base - ey, 0, ey - top), Math.max(z0 - ez, 0, ez - z1));
     if (away > far.forgets) for (const id of [...built.keys()]) letGo(id);
+    if (beside && !isRoundBegun && away < far.around) {
+      isRoundBegun = true;
+      const work = beside.stands(solids => solids.length && hold(prismsOf(solids), takeAway)).finally(() => works.delete(work));
+      works.add(work);
+    }
     const isNear = away < far.doors;
     for (const door of doors) if (door.isOuter && isNear && !hung.has(door.id)) hang(door);
     if (!isNear) {
@@ -257,6 +266,7 @@ export function createWalkInBuilding({ plan, kit, parent, spaces = null, list, r
       for (const id of [...built.keys()]) letGo(id);
       for (const each of hung.values()) each.dispose();
       for (const remove of takeAway) remove();
+      beside?.dispose();
       for (const mesh of [outside, behind, before]) mesh.geometry.dispose();
       group.removeFromParent();
     },

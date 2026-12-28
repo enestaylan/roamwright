@@ -2106,6 +2106,21 @@ lightStreets(uniforms, { items: fittings.items, houses }); // every material mad
 
 **Shown by:** [modern-town.js](../../examples/modern-town.js).
 
+## The porch, the steps, the colonnade and the canopy of a house told beside its plan
+
+`layAround` of `geometry/premises/around-house.js`. What stands outside a house and belongs to it, told as data in the frame of its plan: porches, decks, colonnades, bridges and things, which the house brings with it, and steps, ramps and paving before its doors, which are laid with the ground. The words are in docs/walk-in-buildings.md, "Around a house". Worker-safe.
+
+```js
+import { groundAround, layAround } from 'roamwright/geometry/premises/around-house.js';
+import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+
+const { areas, flights, grades } = groundAround(plan, around); // for `layGround` and `workedHeights`
+const { solids, build, things } = layAround(readBuilding(plan), around);
+build(faces, panes);
+```
+
+**Gives back:** All in the plan's frame; `things` are rows as `furnishRows` takes them; the glass goes into `panes`.
+
 ## The rest of a town of today, seen round its quarter and over its river
 
 `quarterBounds` of `geometry/towns/city-skyline.js`. What stands round a quarter of a town of today: where the quarter ends, and the houses beyond it and over its river. Worker-safe.

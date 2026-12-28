@@ -1,0 +1,189 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { Matrix4, PerspectiveCamera } from 'three';
+
+import { CityFaces } from '../geometry/builder/city-surface.js';
+import { workedHeights } from '../geometry/ground/ground-heights.js';
+import { layGround } from '../geometry/ground/laid-ground.js';
+import { groundAround, layAround } from '../geometry/premises/around-house.js';
+import { buildOutside } from '../geometry/premises/building-outside.js';
+import { groundUnder, readBuilding } from '../geometry/premises/building-plan.js';
+import { buildingSolids, railsOf } from '../geometry/premises/building-solids.js';
+import { boxesOfRoom } from '../geometry/premises/room-boxes.js';
+import { buildCell } from '../geometry/premises/room-faces.js';
+import { fitRoom } from '../geometry/premises/room-fittings.js';
+import { createRoomSight } from '../geometry/premises/room-sight.js';
+import { createPrismField } from '../motion/solids/prism-field.js';
+import { createSpaces } from '../motion/solids/spaces.js';
+import { createPlayer } from '../motion/visitor/player.js';
+import { GATE_HOUSE, ROUND_GATE_HOUSE, TWIN_HOUSE } from './walk-in-plan.js';
+
+const EYE = 1.7,
+  TICK = 1 / 60,
+  house = readBuilding(GATE_HOUSE),
+  roomOf = name => house.rooms.find(room => room.name === name);
+
+const outOf = ({ at }, solids) =>
+  solids.map(({ points, ...more }) => ({ ...more, points: points.map(([x, z]) => [x + at[0], z + at[1]]) }));
+
+function walker({ ground = () => 0, solids = [] } = {}) {
+  const spaces = createSpaces({ id: 'land', bound: 200, ground, ceiling: () => 60, waterLevel: -90 }),
+    twin = readBuilding(TWIN_HOUSE);
+  for (const prisms of [buildingSolids(house), outOf(twin, buildingSolids(twin)), solids]) {
+    if (!prisms.length) continue;
+    const field = createPrismField(prisms);
+    spaces.addOverhead(field);
+    spaces.solids.add(field);
+  }
+  return createPlayer(spaces, { eye: EYE, radius: 0.3 });
+}
+
+// Goes by the points in turn; whether it came to the last.
+function goBy(actor, points, seconds = 14) {
+  for (const [x, z] of points) {
+    let left = seconds;
+    while (Math.hypot(x - actor.player.x, z - actor.player.z) > 0.25 && left > 0) {
+      actor.player.yaw = Math.atan2(-(x - actor.player.x), -(z - actor.player.z));
+      actor.input.forward = 1;
+      actor.update(TICK);
+      left -= TICK;
+    }
+    if (left <= 0) return false;
+  }
+  actor.input.forward = 0;
+  return true;
+}
+
+test('one climbs a round stair to the floor above, and it bars whoever goes against its side', () => {
+  const actor = walker(),
+    { round } = house.stairs.find(stair => stair.round),
+    on = share => [10 + Math.sin(round.from + round.turn * share) * 1.05, 2.4 + Math.cos(round.from + round.turn * share) * 1.05];
+  actor.place(...on(-0.12), 0);
+  assert.ok(
+    goBy(
+      actor,
+      Array.from({ length: 24 }, (_, i) => on((i + 1) / 23)),
+      4,
+    ),
+    `it came to ${actor.player.x}, ${actor.player.y}, ${actor.player.z}`,
+  );
+  assert.ok(Math.abs(actor.player.y - EYE - 3.6) < 0.05, `it stands at ${actor.player.y - EYE}`);
+  assert.ok(
+    goBy(actor, [
+      [9.1, 4.3],
+      [10, 4.55],
+      [13.4, 4.4],
+    ]),
+    'and goes on over the gallery',
+  );
+  actor.place(12.6, 4.5, 0);
+  assert.ok(!goBy(actor, [[10, 2.4]], 4), 'its side bars the way');
+});
+
+test('a stair that comes up at a gallery finds no rail in its way, and the rail stands beside it', () => {
+  const actor = walker();
+  actor.place(14.8, 12, 0);
+  assert.ok(goBy(actor, [[14.8, 10.6], [14.8, 3.5]]), `it came to ${actor.player.z}`); // prettier-ignore
+  assert.ok(Math.abs(actor.player.y - EYE - 3.6) < 0.05);
+  const long = railsOf(house).filter(({ from, to }) => Math.abs(from[1] - 5) < 0.01 && Math.abs(to[1] - 5) < 0.01).reduce((sum, { length }) => sum + length, 0); // prettier-ignore
+  assert.ok(long > 7 && long < 8.2, `${long} m of rail along an edge of nine with a stair of 1.2`);
+});
+
+test('through arches one goes and sees, and their piers hold', () => {
+  const actor = walker(),
+    seen = createRoomSight(house),
+    camera = new PerspectiveCamera(60, 1.6, 0.1, 200);
+  actor.place(12, 7, 0);
+  assert.ok(goBy(actor, [[19, 7]]), 'by the middle of an arch');
+  actor.place(12, 4.67, 0);
+  assert.ok(!goBy(actor, [[19, 4.67]], 4), 'against a pier');
+  camera.position.set(12, EYE, 7);
+  camera.lookAt(20, EYE, 7);
+  camera.updateMatrixWorld();
+  const matrix = new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).elements,
+    ids = seen.look({ eye: [12, EYE, 7], matrix, reach: 40, isShut: () => true });
+  assert.ok(ids.has(roomOf('nave').cell));
+});
+
+test('a room that says its ceiling is open has none, nor a roof, and lets the light in', () => {
+  const cell = house.cells.find(({ id }) => id === roomOf('hall').cell),
+    { windows } = buildCell(house, cell),
+    { faces } = buildOutside(house),
+    points = faces.parts().position,
+    lids = [];
+  assert.ok(windows.some(({ ny, w, h }) => ny === -1 && w * h > 70));
+  for (let i = 0; i < points.length; i += 12) {
+    const middle = axis => (points[i + axis] + points[i + 3 + axis] + points[i + 6 + axis] + points[i + 9 + axis]) / 4,
+      isLevel = Math.abs(points[i + 1] - points[i + 7]) < 1e-3 && Math.abs(points[i + 1] - points[i + 4]) < 1e-3;
+    if (isLevel && middle(1) > 6.9) lids.push([middle(0), middle(2)]);
+  }
+  assert.ok(!lids.some(([x, z]) => x > 7.5 && x < 15.5 && z > 5.5 && z < 13.5), 'nothing lies over the hall');
+  assert.ok(
+    lids.some(([x]) => x > 16.5),
+    'flat felt lies where the pitched roof does not',
+  );
+  const roofs = buildingSolids(house).filter(({ floor, y0 }) => floor && y0 > 6.5);
+  assert.ok(roofs.length && !roofs.some(({ points: outline }) => outline.every(([x, z]) => x > 7.2 && x < 15.8 && z > 5.2 && z < 13.8)));
+});
+
+test('piers end under the eave, and the base of a front goes round the windows of a cellar', () => {
+  const points = buildOutside(house).faces.parts().position,
+    ahead = []; // the faces that look south before the south wall: their boxes along it and up
+  for (let i = 0; i < points.length; i += 12) {
+    const span = axis => [0, 3, 6, 9].map(corner => points[i + corner + axis]),
+      [xs, ys, zs] = [span(0), span(1), span(2)];
+    if (Math.min(...zs) > 14.01 && Math.max(...zs) - Math.min(...zs) < 1e-3)
+      ahead.push([Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]);
+  }
+  const eave = 7 - 0.4 * 0.6 - 0.16,
+    piers = ahead.filter(([x0, x1, y0, y1]) => Math.abs(x1 - x0 - 0.5) < 0.01 && y1 - y0 > 3);
+  assert.ok(piers.length > 2 && piers.every(([, , , top]) => top <= eave + 1e-3), `${piers.map(each => each[3])}`);
+  const cellar = house.walls.filter(wall => wall.kind === 'outer' && wall.from[1] === 14 && wall.to[1] === 14 && wall.y < 0).flatMap(({ holes, from }) => holes.map(({ u0, u1, v0, v1 }) => [from[0] + (u0 + u1) / 2, (v0 + v1) / 2])); // prettier-ignore
+  assert.ok(cellar.length > 3);
+  for (const [x, y] of cellar)
+    assert.ok(!ahead.some(([x0, x1, y0, y1]) => x > x0 && x < x1 && y > y0 && y < y1), `the window at ${x}, ${y} is free`);
+});
+
+test('a room with a bay is furnished in two boxes, the larger first', () => {
+  const room = roomOf('library'),
+    { floors } = buildCell(house, house.cells.find(({ id }) => id === room.cell)), // prettier-ignore
+    boxes = boxesOfRoom(house, room, floors.get(room.id));
+  assert.equal(boxes.length, 2);
+  const [main, bay] = boxes.map(({ wide, deep }) => wide * deep);
+  assert.ok(main > 60 && bay > 10, `${main} and ${bay} square metres`);
+  assert.ok(fitRoom(house, room, floors.get(room.id)).solids.length > 0);
+});
+
+test('two houses wall to wall are walked through by a door both have', () => {
+  const actor = walker();
+  actor.place(20, 4, 0);
+  assert.ok(goBy(actor, [[29, 4]]), `it came to ${actor.player.x}`);
+});
+
+test("around a house: the steps, the ramp and the paving are the ground's, the rest comes with the house", () => {
+  const { areas, flights, grades } = groundAround(GATE_HOUSE, ROUND_GATE_HOUSE),
+    heightAt = workedHeights({ heightAt: () => -0.64, grades }),
+    ground = layGround({ rect: { x0: -40, z0: -40, x1: 60, z1: 60 }, heightAt, areas, flights, holes: [groundUnder(GATE_HOUSE)] }),
+    { solids, things, build } = layAround(house, ROUND_GATE_HOUSE),
+    [faces, panes] = [new CityFaces(), new CityFaces()];
+  build(faces, panes);
+  assert.ok(faces.faces > 500 && panes.faces === 2, `${faces.faces} faces, ${panes.faces} panes`);
+  assert.equal(things.length, 2);
+  assert.ok(Math.abs(ground.heightAt(11.5, 15.5)) < 1e-9 && Math.abs(ground.heightAt(11.5, 22) + 0.64) < 0.02);
+  assert.ok(Math.abs(ground.heightAt(16.4, 15) + 0.32) < 0.02, `half way up the ramp ${ground.heightAt(16.4, 15)}`);
+  const go = (from, points) => {
+    const actor = walker({ ground: ground.heightAt, solids });
+    actor.place(from[0], from[1], 0);
+    actor.player.y = from[2] + EYE;
+    return { came: goBy(actor, points, 8), y: actor.player.y - EYE };
+  };
+  assert.deepEqual(go([11.5, 21, -0.64], [[11.5, 12]]).came, true, 'up the steps, under the porch and in');
+  assert.ok(go([20, 15, -0.64], [[14, 15], [11.5, 15]]).came, 'and up the ramp'); // prettier-ignore
+  assert.ok(!go([9, 19, -0.64], [[9, 15.5]]).came, 'a pier of the porch bars the way');
+  const over = go([12.8, 1.5, 3.6], [[12.8, -9]]);
+  assert.ok(over.came && Math.abs(over.y - 3.6) < 0.05, `over the bridge at ${over.y}`);
+  assert.ok(!go([12.8, -4, 3.6], [[15, -4]]).came, 'and not out of its side');
+  assert.ok(go([-11.5, 7, -0.64], [[-5, 7]]).came, 'by steps on to the deck where it is open');
+  assert.ok(!go([-6, 7, 0.1], [[-6, 12]]).came, 'and not over its parapet');
+  assert.throws(() => layAround(house, { porch: {} }), /no "porch"/);
+});
