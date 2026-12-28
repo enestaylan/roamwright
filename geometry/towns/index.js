@@ -193,7 +193,7 @@ export { STREET_LEVELS } from './street-kinds.js';
 export { MARKINGS, parkingBays } from './street-markings.js';
 export { LENS_RADIUS, signalLenses, lampLight, bicycleStands } from './street-fittings.js';
 export { CART_FORMS } from './cart-forms.js';
-export { CART_PICTURES } from './cart-parts.js';
+export { FOOD_PICTURES, layFoodPicture } from './food-pictures.js';
 export { buildStreetCart } from './street-cart.js';
 export { LEVEL } from './city-window.js';
 export { buildEmbankment } from './city-embankment.js';

@@ -17,7 +17,10 @@ import { layRing, layRound } from '../builder/city-round.js';
 import { SURFACE } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
 
-const TURN = Math.PI * 2;
+const TURN = Math.PI * 2,
+  PAPER = 0xe9e2d0, // of the cones that nuts are sold in
+  TIN = 0xc9ccce,
+  LABELS = [0xf1efe6, 0xc9302c, 0x2d6fae]; // of bottles, and their caps
 
 const ball = (radius, pieces = 4) =>
   Array.from({ length: pieces + 1 }, (_, i) => {
@@ -82,7 +85,7 @@ const LAY = {
       const angle = (i / 9) * TURN,
         foot = [middle[0] + Math.sin(angle) * wide * 0.7, up + wide * 0.1, middle[2] + Math.cos(angle) * wide * 0.7],
         way = [Math.sin(angle) * 0.35, 1, Math.cos(angle) * 0.35];
-      faces.use(SURFACE.paint, C(0xe9e2d0), 0.1);
+      faces.use(SURFACE.paint, C(PAPER), 0.1);
       layRound(faces, foot, way, [[2e-3, 0], [0.034, 0.14]], sides); // prettier-ignore
       faces.use(SURFACE.gravel, C(colours[0]), 0.2);
       layRound(faces, foot, way, [[0.033, 0.132], [0.02, 0.152], [1e-3, 0.16]], sides); // prettier-ignore
@@ -111,7 +114,7 @@ const LAY = {
         const foot = [u, up + k * 0.123, out];
         faces.use(SURFACE.paint, C(colours[Math.floor(column / 2) % colours.length]), 0.05);
         layRound(faces, foot, [0, 1, 0], [[0.033, 0.01], [0.033, 0.108]], sides); // prettier-ignore
-        faces.use(SURFACE.steel, C(0xc9ccce), 0.05);
+        faces.use(SURFACE.steel, C(TIN), 0.05);
         layRound(faces, foot, [0, 1, 0], [[0.026, 0], [0.033, 0.01]], sides); // prettier-ignore
         layRound(faces, foot, [0, 1, 0], [[0.033, 0.108], [0.027, 0.121], [1e-3, 0.118]], sides); // prettier-ignore
       }
@@ -121,7 +124,7 @@ const LAY = {
     for (const [u, out, column] of places({ ...shelf, random }, [0.082, 0.082])) {
       faces.use(SURFACE.paint, C(colours[column % colours.length]), 0.02);
       layRound(faces, [u, up, out], [0, 1, 0], [[0.03, 0], [0.034, 0.02], [0.034, 0.14], [0.013, 0.2], [0.013, 0.225]], sides); // prettier-ignore
-      faces.use(SURFACE.paint, C(pick([0xf1efe6, 0xc9302c, 0x2d6fae], random)), 0);
+      faces.use(SURFACE.paint, C(pick(LABELS, random)), 0);
       layRound(faces, [u, up + 0.05, out], [0, 1, 0], [[0.0348, 0], [0.0348, 0.055]], sides); // prettier-ignore
       layRound(faces, [u, up + 0.222, out], [0, 1, 0], [[0.015, 0], [0.015, 0.02], [1e-3, 0.021]], sides); // prettier-ignore
     }

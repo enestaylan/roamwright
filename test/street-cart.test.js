@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { layRing, layRound } from '../geometry/builder/city-round.js';
 import { CityFaces, SURFACE } from '../geometry/builder/city-surface.js';
 import { CART_FORMS } from '../geometry/towns/cart-forms.js';
-import { CART_PICTURES } from '../geometry/towns/cart-parts.js';
+import { FOOD_PICTURES, layFoodPicture } from '../geometry/towns/food-pictures.js';
 import { buildStreetCart } from '../geometry/towns/street-cart.js';
 import { createKindList, defineKind } from '../runtime/kinds/kinds.js';
 
@@ -50,7 +50,7 @@ test('a cart of a world’s own begins from another, and says what it cannot be'
 });
 
 test('every picture on a board faces whoever looks at the cart', () => {
-  for (const picture of CART_PICTURES) {
+  for (const picture of FOOD_PICTURES) {
     const plain = built({ long: 1, fields: 1, pictures: [] }),
       { position, normal } = built({ long: 1, fields: 1, pictures: [picture] });
     const looking = cart => cart.position.filter((z, i) => i % 3 === 2 && z > 0.3 && cart.normal[((i - 2) / 3) * 4 + 2] > 0.99).length;
@@ -73,4 +73,16 @@ test('a round body and a ring about any line are as long and as thick as they ar
   near(hoop[0], 0.35, 0.002, 'a hoop, its breadth');
   near(hoop[1], 1.35, 0.002, 'a hoop, its top');
   near(hoop[2], 0.05, 0.002, 'a hoop, its thickness');
+});
+
+test('a picture of food is painted in the colours it is given, and an unknown one is named with those there are', () => {
+  const painted = tones => {
+    const faces = new CityFaces();
+    layFoodPicture(faces, 'cone', { at: [0, 1, 0.01], size: 0.2, tones });
+    return faces.parts();
+  };
+  const [plain, mint] = [painted(), painted({ upper: [0x4f7a3a, 0x9cc76a, 0xd6ecb8] })];
+  assert.deepEqual(mint.position, plain.position);
+  assert.notDeepEqual(mint.paint, plain.paint);
+  assert.throws(() => layFoodPicture(new CityFaces(), 'soup', { at: [0, 0, 0] }), /cone/);
 });

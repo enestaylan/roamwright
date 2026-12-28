@@ -41,6 +41,7 @@ const fixtures = [
   'map-and-ui',
   'engine-pieces',
   'stone-and-thread',
+  'laid-ground',
 ];
 const examples = [
   'small-world.html',
@@ -60,7 +61,9 @@ console.log('browser test: ' + picked.why);
 if (!chosen.size) process.exit(0);
 // Python reports the assigned port when stdout is unbuffered. Using port zero lets
 // independent checkouts run browser tests at the same time.
-const site = spawn('python3', ['-u', 'scripts/serve.py', '0'], { cwd: root, stdio: ['ignore', 'pipe', 'inherit'] });
+// What a server around this run was told (SERVE_CERTIFICATE, SERVE_ENTRY and the like) is not for the fixtures: its paths hold in another folder.
+const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith('SERVE_')));
+const site = spawn('python3', ['-u', 'scripts/serve.py', '0'], { cwd: root, env, stdio: ['ignore', 'pipe', 'inherit'] });
 let browser;
 try {
   const lines = createInterface({ input: site.stdout });

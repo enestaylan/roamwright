@@ -124,6 +124,11 @@ const walls = /* glsl */ `
     tone *= (0.9 + 0.2 * broad.r) * mix(1.0, 0.86 + 0.28 * weave, 1.0 - smoothstep(0.0004, 0.0014, pixel)) * (0.95 + 0.1 * mid.r);
     body = mix(body, vec3(0.13, 0.13, 0.1), smoothstep(0.52, 0.85, streak.r * 0.6 + broad.b * 0.4) * wear * 0.55);
     cityRough = 0.95; cityStands = 0.0; relief = 0.5;
+  } else if (${is('tile')}) {
+    // each fired a shade of its own and set a hair out of true, in pale grout
+    vec2 size = vec2(seed < 2.0 ? 0.1 : seed * 0.01), c = q / size, id = floor(c); float joint = cityJoints(fract(c), size, 0.0022, pixel), far = smoothstep(0.3, 1.1, pixel / size.y);
+    tone *= mix(0.86 + 0.24 * cityHash(id), 0.98, far) * (0.95 + 0.1 * mid.r); body = mix(body * tone, vec3(0.5, 0.5, 0.47) * (0.8 + 0.3 * mid.g - 0.4 * wear), joint * 0.85); tone = vec3(1.0);
+    relief = 1.0 - joint; cityRough = mix(0.16 + 0.1 * cityHash(id * 1.3), 0.9, joint); cityStands = 0.003;
   }`;
 
 // The ground, which lies in the world's own metres where a crossroads has no along and across.
@@ -179,7 +184,10 @@ const grounds = /* glsl */ `
     tone *= (0.72 + 0.5 * broad.r) * (0.88 + 0.24 * mid.r) * (0.92 + 0.16 * fine.g) * (1.0 + 0.24 * joint) * (1.0 - 0.13 * pool) * (0.94 + 0.12 * cityHash(vec2(floor(c), seed)));
     tone *= 1.0 + 0.1 * smoothstep(0.3, 0.6, pool) * (1.0 - smoothstep(0.6, 0.95, pool)); relief = 0.6 + 0.4 * joint; cityRough = 0.92; cityStands = 0.004;
   } else if (${is('soil')} || ${is('grass')} || ${is('gravel')}) {
-    tone *= (0.6 + 0.8 * mid.r) * (0.6 + 0.8 * fine.g) * (0.75 + 0.5 * broad.r); relief = fine.g; cityRough = 0.97; cityStands = 0.02;
+    // a second read of another scale and turn, so that no clump comes again where the first one's tile does; a lawn is drier here and lusher there
+    float clump = mid.r; if (afar < 1.0) clump = mix(0.5 * (mid.r + texture2D(uDetail, turned * 0.233 + own.yx).g), 0.5, afar);
+    tone *= (0.7 + 0.6 * clump) * (0.6 + 0.8 * fine.g) * (0.72 + 0.56 * broad.r); relief = fine.g; cityRough = 0.97; cityStands = 0.02;
+    if (${is('grass')}) tone *= mix(vec3(1.09, 1.02, 0.86), vec3(0.93, 1.0, 0.9), smoothstep(0.34, 0.66, vast.g * 0.55 + broad.b * 0.3 + clump * 0.15));
   } else {
     tone *= (0.92 + 0.14 * mid.r) * (1.0 - 0.3 * wear * smoothstep(0.62, 0.8, mid.b * 0.6 + fine.r * 0.4) * 0.5); cityRough = ${is('paint')} ? 0.55 : 0.4;
   }`;

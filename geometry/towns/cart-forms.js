@@ -26,7 +26,9 @@ import { kindOf } from '../../runtime/kinds/kinds.js';
  * @property {number} [paint=0xb02a22] Its colour, 0xrrggbb, where it is painted or of wood; `trim` that of its edges.
  * @property {number} [trim=0xe9e4d6] See `paint`.
  * @property {number} [fields=3] Into how many fields its front is divided.
- * @property {ReadonlyArray<string>} [pictures] Painted boards on those fields, from the left, each with something to eat on it (`CART_PICTURES`).
+ * @property {ReadonlyArray<string>} [pictures] Painted boards on those fields, from the left, each with something to eat on it
+ *   ({@link geometry/towns/food-pictures!FOOD_PICTURES}).
+ * @property {ReadonlyArray<number>} [boards] The colours of those boards, one after another.
  * @property {number} [clear=0.32] How far its body hangs over the ground.
  * @property {{ count?: number, radius?: number, spokes?: number, at?: number }} [wheels] `count` 2 or 4; `spokes` 0 for a tyre on a rim, under a
  *   mudguard where there are two; `at` how far from its middle they are, as a share of half its length. With two it stands on legs besides.
@@ -39,6 +41,7 @@ import { kindOf } from '../../runtime/kinds/kinds.js';
  * @property {{ high: number, hatch: number[] }} [walls] A closed wagon with somebody in it: how high it is, and where the hatch is, as shares of its length.
  * @property {ReadonlyArray<{ what: string, on?: 'counter' | 'case' | 'top' | 'grill', across?: number[], high?: number, full?: number, size?: number, colours?: number[] }>} [goods]
  *   What lies on it (`layGoods`): on the counter behind the case, in the case, on top of that or on the grill, and over which share of that place's length.
+ * @property {number} [ink=0x17191b] What the name is written in where it is on a roof's edge; elsewhere it is in the colour of its edges.
  * @property {string} [name] A name on its front, or on its roof's edge if it has one that hangs: capitals from A to Z.
  */
 
@@ -168,6 +171,8 @@ const PLAIN = {
   trim: 0xe9e4d6,
   fields: 3,
   pictures: [],
+  boards: [0xa81f1a, 0x17335c, 0xe0a91f],
+  ink: 0x17191b,
   clear: 0.32,
   goods: [],
 };

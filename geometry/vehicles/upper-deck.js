@@ -131,7 +131,7 @@ export const upperDeck = definePart(
       const z = z0 + front,
         half = wide / 2 - THICK;
       addBox(mesh, [-half, floor - 0.05, z - along[1] + 0.03], [half, floor, z - along[0] - own.round * 0.4], dark);
-      const roofed = s => Boolean(cover) && s >= cover[0] && s <= cover[1];
+      const roofed = behind => Boolean(cover) && behind >= cover[0] && behind <= cover[1];
       mesh.open = !roofed(along[1] - 0.05);
       layWall(mesh, own, z, pieces);
       mesh.open = false;
@@ -144,17 +144,24 @@ export const upperDeck = definePart(
           addTube(mesh, edge.map(([x, s]) => [x, floor + rail + 0.09, z - s]), { thick: 0.018, face: bright, round: 4, closed: !cover }); // prettier-ignore
       }
       if (level < 3)
-        for (const [x, s] of seats) {
-          if (level > 1 && x > 0 !== (s * 10) % 2 > 1) continue;
-          mesh.open = !roofed(s);
+        for (const [x, behind] of seats) {
+          if (level > 1 && x > 0 !== (behind * 10) % 2 > 1) continue;
+          mesh.open = !roofed(behind);
           if (level) {
             // from a few metres on nobody sees how round a cushion is
-            addBox(mesh, [x - 0.21, floor + SEAT - 0.035, z - s - 0.2], [x + 0.21, floor + SEAT + 0.035, z - s + 0.2], cloth);
-            addBox(mesh, [x - 0.21, floor + 0.46, z - s - 0.25], [x + 0.21, floor + 1.1, z - s - 0.19], cloth);
+            addBox(mesh, [x - 0.21, floor + SEAT - 0.035, z - behind - 0.2], [x + 0.21, floor + SEAT + 0.035, z - behind + 0.2], cloth);
+            addBox(mesh, [x - 0.21, floor + 0.46, z - behind - 0.25], [x + 0.21, floor + 1.1, z - behind - 0.19], cloth);
             continue;
           }
-          addPad(mesh, { at: [x, floor + SEAT, z - s], size: [0.42, 0.07, 0.4], round: 0.025, face: cloth, few: true });
-          addPad(mesh, { at: [x, floor + 0.78, z - s - 0.21], size: [0.42, 0.66, 0.06], round: 0.025, tilt: 0.14, face: cloth, few: true });
+          addPad(mesh, { at: [x, floor + SEAT, z - behind], size: [0.42, 0.07, 0.4], round: 0.025, face: cloth, few: true });
+          addPad(mesh, {
+            at: [x, floor + 0.78, z - behind - 0.21],
+            size: [0.42, 0.66, 0.06],
+            round: 0.025,
+            tilt: 0.14,
+            face: cloth,
+            few: true,
+          });
         }
       mesh.open = false;
     });

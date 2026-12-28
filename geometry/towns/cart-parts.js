@@ -22,6 +22,7 @@
 import { layRound } from '../builder/city-round.js';
 import { SIDE, SURFACE } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
+import { layFoodPicture } from './food-pictures.js';
 
 const STEEL = C(0xc3c7c9),
   DARK = C(0x1c1e20),
@@ -113,92 +114,6 @@ export function layWheels(faces, form, plain = false) {
     for (const side of [-1, 1]) faces.bar([u, 0, side * (back - 0.06)], [u, clear, side * (back - 0.06)], 0.018);
 }
 
-// A flat round or long spot on a board, `turn` radians from lying along it.
-function spot(faces, [u, v, out], [wide, high], colour, { turn = 0, pieces = 20 } = {}) {
-  const [cos, sin] = [Math.cos(turn), Math.sin(turn)],
-    on = k => {
-      const [x, y] = [Math.cos((k / pieces) * TURN) * wide, Math.sin((k / pieces) * TURN) * high];
-      return [u + x * cos - y * sin, v + x * sin + y * cos, out];
-    };
-  faces.use(SURFACE.paint, C(colour), 0.02);
-  for (let k = 0; k < pieces; k += 2) faces.face([on(k), on(k + 1), [u, v, out], on(k + 2)]);
-}
-
-const STEP = 0.0007; // metres from one coat of paint to the next, so that none flickers through another
-
-// Something round as a painter does it: its shade, itself, and the light on it.
-function painted(faces, { at: [u, v, out], coat, size: [wide, high], colours: [shade, own, shine], turn }) {
-  spot(faces, [u, v, out + coat * STEP], [wide, high], shade, { turn });
-  spot(faces, [u, v + high * 0.08, out + (coat + 1) * STEP], [wide * 0.93, high * 0.86], own, { turn });
-  spot(faces, [u - wide * 0.08, v + high * 0.38, out + (coat + 2) * STEP], [wide * 0.62, high * 0.26], shine, { turn });
-}
-
-const PICTURES = {
-  // a sausage in a bun
-  roll(faces, [u, v, out], size) {
-    const turn = 0.32,
-      along = (share, off) => [u + (share * Math.cos(turn) - off * Math.sin(turn)) * size, v + (share * Math.sin(turn) + off * Math.cos(turn)) * size, out]; // prettier-ignore
-    painted(faces, { at: along(0, 0.16), coat: 1, size: [size * 0.86, size * 0.26], colours: [0x9a5a22, 0xd18a3e, 0xe9b46a], turn });
-    painted(faces, { at: along(0, 0), coat: 4, size: [size * 1.02, size * 0.19], colours: [0x6b1f12, 0xa8381f, 0xd97a55], turn });
-    painted(faces, { at: along(0, -0.2), coat: 7, size: [size * 0.86, size * 0.24], colours: [0x9a5a22, 0xdc9a4c, 0xf0c27e], turn });
-    for (let i = 0; i < 9; i++)
-      spot(faces, along(-0.72 + i * 0.18, i % 2 ? 0.08 : -0.01).with(2, out + 10 * STEP), [size * 0.13, size * 0.04], 0xf2c21e, { turn: turn + (i % 2 ? -0.7 : 0.7), pieces: 8 }); // prettier-ignore
-  },
-  // a ring of bread with salt on it
-  ring(faces, [u, v, out], size, board) {
-    painted(faces, { at: [u, v, out], coat: 1, size: [size * 0.86, size * 0.8], colours: [0x5f2c0e, 0xa65a1f, 0xd08a40] });
-    spot(faces, [u, v, out + 4 * STEP], [size * 0.4, size * 0.35], 0x5f2c0e);
-    spot(faces, [u, v - size * 0.03, out + 5 * STEP], [size * 0.36, size * 0.31], board);
-    for (let i = 0; i < 14; i++)
-      spot(faces, [u + Math.cos(i * 0.45) * size * (0.56 + 0.1 * (i % 3)), v + Math.sin(i * 0.45) * size * (0.52 + 0.1 * (i % 3)), out + 6 * STEP], [size * 0.03, size * 0.03], 0xf6efe0, { pieces: 6 }); // prettier-ignore
-  },
-  // a dish with golden bits, rice and leaves
-  plate(faces, [u, v, out], size) {
-    spot(faces, [u, v, out + STEP], [size, size * 0.8], 0xb9b4a6);
-    spot(faces, [u, v + size * 0.02, out + 2 * STEP], [size * 0.98, size * 0.78], 0xf4f0e6);
-    painted(faces, { at: [u - size * 0.36, v, out], coat: 3, size: [size * 0.42, size * 0.46], colours: [0xc98f1c, 0xeab83a, 0xf7da7c] });
-    for (const [i, [x, y]] of [[0.3, 0.3], [0.58, 0.08], [0.16, 0.02], [0.4, -0.12], [0.62, -0.24], [0.18, -0.3]].entries())
-      painted(faces, { at: [u + size * x, v + size * y, out], coat: 6 + i * 3, size: [size * 0.2, size * 0.15], colours: [0x5a2410, 0x9c4a1c, 0xc97a3a], turn: i * 1.1 }); // prettier-ignore
-    for (const [i, [x, y]] of [[-0.02, 0.5], [0.14, 0.54], [-0.16, 0.52]].entries())
-      painted(faces, { at: [u + size * x, v + size * y, out], coat: 24 + i * 3, size: [size * 0.17, size * 0.09], colours: [0x1f5a1c, 0x3f8a2c, 0x7cba52], turn: i - 1 }); // prettier-ignore
-  },
-  // two balls of ice in a cone of waffle
-  cone(faces, [u, v, out], size) {
-    const at = coat => out + coat * STEP,
-      foot = [u, v - size, at(1)];
-    faces.use(SURFACE.paint, C(0xc98a3c), 0.02);
-    faces.face([[u + size * 0.4, v + size * 0.08, at(1)], [u - size * 0.4, v + size * 0.08, at(1)], foot, foot]);
-    faces.use(SURFACE.paint, C(0x94581c), 0.02);
-    for (const side of [-1, 1])
-      for (const share of [0.25, 0.5, 0.75]) {
-        const [x, y] = [side * (0.4 - 0.8 * share) * size, v + size * 0.08];
-        const reach = share * 0.92;
-        faces.face([[u + x - 0.003, y, at(2)], [u + x + 0.003, y, at(2)], [u + x + side * size * 0.4 * reach - 0.003, y - size * 1.08 * (1 - share) * 0.98, at(2)], [u + x + side * size * 0.4 * reach + 0.003, y - size * 1.08 * (1 - share) * 0.98, at(2)]].reverse()); // prettier-ignore
-      }
-    painted(faces, { at: [u, v + size * 0.64, out], coat: 3, size: [size * 0.38, size * 0.36], colours: [0xb8607a, 0xef9db0, 0xfbd3da] });
-    painted(faces, { at: [u, v + size * 0.24, out], coat: 6, size: [size * 0.44, size * 0.36], colours: [0xc9b98c, 0xf7ecc8, 0xfffaf0] });
-  },
-  // a cup with a lid, steam over it
-  cup(faces, [u, v, out], size) {
-    const at = coat => out + coat * STEP,
-      band = (low, high, [narrow, wide], coat, colour) => {
-        faces.use(SURFACE.paint, C(colour), 0.02);
-        faces.face([[u - size * narrow, v + size * low, at(coat)], [u + size * narrow, v + size * low, at(coat)], [u - size * wide, v + size * high, at(coat)], [u + size * wide, v + size * high, at(coat)]]); // prettier-ignore
-      };
-    band(-0.85, 0.35, [0.34, 0.5], 1, 0xf6f1e4);
-    band(-0.5, 0.08, [0.39, 0.47], 2, 0x9a5b2c);
-    band(0.35, 0.45, [0.54, 0.54], 1, 0x3a2418);
-    band(0.45, 0.54, [0.48, 0.44], 1, 0x4a3022);
-    for (const x of [-0.2, 0, 0.2])
-      spot(faces, [u + x * size, v + size * 0.78, at(1)], [size * 0.03, size * 0.15], 0xf6f1e4, { turn: -0.3 });
-  },
-};
-
-/** What can be painted on the boards of a cart. */
-export const CART_PICTURES = Object.freeze(Object.keys(PICTURES));
-
-const BOARDS = [0xa81f1a, 0x17335c, 0xe0a91f];
-
 /**
  * Its body: a box in fields, painted boards on some of them, and the counter.
  * @param {import('../builder/city-surface.js').CityFaces} faces
@@ -206,7 +121,7 @@ const BOARDS = [0xa81f1a, 0x17335c, 0xe0a91f];
  * @param {boolean} [plain=false] Without its pictures.
  */
 export function layBody(faces, form, plain = false) {
-  const { long, deep, counter, clear, fields, pictures, of } = form,
+  const { long, deep, counter, clear, fields, pictures, boards, of } = form,
     [half, back] = [long / 2, deep / 2],
     top = counter - 0.035,
     each = long / fields;
@@ -224,14 +139,12 @@ export function layBody(faces, form, plain = false) {
     }
   for (const v of [clear, top - 0.03]) faces.slab([-half - 0.006, half + 0.006], [v, v + 0.03], [-back - 0.012, back + 0.012], SIDE.all);
   pictures.slice(0, plain ? 0 : fields).forEach((name, i) => {
-    const paint = PICTURES[name],
-      board = BOARDS[i % BOARDS.length],
+    const board = boards[i % boards.length],
       [low, high] = [clear + 0.06, top - 0.06],
       u = -half + each * (i + 0.5);
-    if (!paint) throw new RangeError(`No such picture: "${name}". There are ${CART_PICTURES.join(', ')}.`);
     faces.use(SURFACE.paint, C(board), 0.05);
     faces.slab([u - each * 0.44, u + each * 0.44], [low, high], [back, back + 0.006], SIDE.noBack);
-    paint(faces, [u, (low + high) / 2, back + 0.006], Math.min(each, high - low) * 0.4, board);
+    layFoodPicture(faces, name, { at: [u, (low + high) / 2, back + 0.006], size: Math.min(each, high - low) * 0.4, board });
   });
   if (of === 'wood') skin(faces, form);
   else steel(faces);

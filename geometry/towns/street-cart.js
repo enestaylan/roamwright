@@ -30,14 +30,14 @@ import { layWriting, textWidth } from './sign-letters.js';
 
 const FLOOR = 0.24; // metres over the ground at which somebody stands in a wagon
 
-function nameOn(faces, { name, roof, walls, long, deep, counter, trim }) {
+function nameOn(faces, { name, roof, walls, long, deep, counter, trim, ink }) {
   if (!name) return;
   const over = roof?.over ?? 0.2,
     hangs = roof?.hangs > 0.15,
     wide = textWidth(name),
     high = Math.min(hangs ? roof.hangs * 0.5 : 0.16, ((hangs ? long + over * 2 : long) * 0.86) / wide),
     foot = hangs ? roof.high - roof.hangs * 0.68 : walls ? walls.high - 0.27 : counter - 0.28;
-  faces.use(SURFACE.paint, C(hangs ? 0x17191b : trim), 0.1);
+  faces.use(SURFACE.paint, C(hangs ? ink : trim), 0.1);
   layWriting(faces, name, { u: (-wide * high) / 2, v: foot, high, out: deep / 2 + (hangs ? over + 0.004 : 0.014), pen: 0.17 });
 }
 
