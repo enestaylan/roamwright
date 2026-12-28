@@ -41,10 +41,10 @@ export const views = [
 
 /** What the map names, and a tap or a long look tells of. */
 export const places = [
-  { name: 'The domed hall', x: -139.9, z: -32.4, reach: 30, kind: 'landmark', desc: 'Under its dome the quarter meets.' },
-  { name: 'The stepped tower', x: 29.2, z: -173.9, reach: 20, kind: 'landmark', desc: 'The highest roof of the quarter.' },
-  { name: 'The footbridge', x: 97.5, z: 102.5, reach: 14, kind: 'landmark', desc: 'It hangs over the river from two towers.' },
-  { name: 'The ferry stage', x: FERRY, z: 7.5, reach: 12, kind: 'landmark', desc: 'The ferry lands here and crosses again.' },
+  { name: 'The domed hall', x: -139.9, z: -32.4, h: 40, reach: 30, kind: 'landmark', desc: 'Under its dome the quarter meets.' },
+  { name: 'The stepped tower', x: 29.2, z: -173.9, h: 108, reach: 20, kind: 'landmark', desc: 'The highest roof of the quarter.' },
+  { name: 'The footbridge', x: 97.5, z: 102.5, h: 21, reach: 14, kind: 'landmark', desc: 'It hangs over the river from two towers.' },
+  { name: 'The ferry stage', x: FERRY, z: 7.5, h: 9, reach: 12, kind: 'landmark', desc: 'The ferry lands here and crosses again.' },
   { name: 'The old street', x: -139.5, z: -66.7, kind: 'district', desc: 'Terraces and shops.' },
   { name: 'The avenue', x: -1.3, z: -140.5, kind: 'district', desc: 'Trees, trams and offices.' },
   { name: 'The quay', x: 60, z: 0, kind: 'district', desc: 'The tram runs along it, and one sits by the water.' },
