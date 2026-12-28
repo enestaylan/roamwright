@@ -125,7 +125,7 @@ export const around = {
     },
     {
       thing: 'domeAwning',
-      y: 2.6,
+      high: 2.6,
       color: GREY,
       places: [
         [-0.1, 0, -Math.PI / 2],

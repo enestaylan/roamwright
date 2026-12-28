@@ -157,6 +157,8 @@ export function layFlight(flight) {
             [ua, ub] = [a, b].map(w => side * halfAt(-w));
           faces.face([[ua, side < 0 ? far : near, a], [ub, side < 0 ? near : far, b], [ua, y, a], [ub, y, b]]); // prettier-ignore
         }
+      // its back, where its top stands over what lies behind it
+      faces.face([[halfAt(run), under(steps), -run], [-halfAt(run), under(steps), -run], [halfAt(run), top, -run], [-halfAt(run), top, -run]]); // prettier-ignore
       if (thick !== null) {
         faces.shade = 0.6;
         for (let i = 0; i < steps; i++) {

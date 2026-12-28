@@ -56,13 +56,15 @@ const bollards = KERBS.flatMap(line => {
   return Array.from({ length: many + 1 }, (_, i) => ({ kind: 'bollard', x: x0 + ((x1 - x0) * i) / many, z: z0 + ((z1 - z0) * i) / many }));
 });
 
+const BINS = [[31, -87], [15, -84], [9, -70], [-13, -13.6], [-1, 21.4], [-21, 74], [-41, 90], [-52, 150], [-70, 158]]; // prettier-ignore
+
 /** The things, as rows for `placeThings`. */
 export const things = [
   ...sets,
   ...sets.filter(({ shaded }) => shaded).map(({ x, z, yaw }) => ({ kind: 'parasol', x: x + 0.5, z: z + 0.3, yaw, colours: RED, sides: 8, reach: 1.5 })), // prettier-ignore
   ...CARTS.map(cart => ({ kind: 'cart', ...cart })),
   ...bollards,
-  ...[[31, -87], [15, -84], [9, -70], [-13, -13.6], [-1, 21.4], [-21, 74], [-41, 90], [-52, 150], [-70, 158]].map(([x, z]) => ({ kind: 'bin', x, z })), // prettier-ignore
+  ...BINS.map(([x, z]) => ({ kind: 'bin', x, z })),
 ];
 
 /** Where steam rises: over the carts, and from under the avenue. */
@@ -157,4 +159,5 @@ export const blocks = [
   ...sets.map(({ x, z }) => ({ x, z, r: 1 })),
   ...CARTS.map(({ x, z }) => ({ x, z, r: 1.7 })),
   ...PLAYERS.map(({ x, z }) => ({ x, z, r: 0.9 })),
+  ...BINS.map(([x, z]) => ({ x, z, r: 0.6 })),
 ];

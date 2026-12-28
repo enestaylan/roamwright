@@ -358,7 +358,8 @@ export const around = {
         [17.2, 4.4],
         [0.2, 4.4],
       ],
-      under: 4.6,
+      y: -1.8, // the road and the lawn fall away under it
+      under: 6.4,
       thick: 1.1,
       surface: 'concrete',
       colour: 0x5b4636,

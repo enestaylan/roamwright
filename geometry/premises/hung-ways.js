@@ -22,7 +22,7 @@ import { doorCase, hungLeaf } from '../props/hung-doors.js';
 import { doorDrum, revolvingWings } from '../props/revolving-parts.js';
 
 /** The stuffs doors are built of, a builder for each. */
-export const DOOR_STUFFS = Object.freeze(['wood', 'metal', 'polished', 'clear', 'stone', 'cloth', 'flame']);
+export const DOOR_STUFFS = Object.freeze(['wood', 'metal', 'polished', 'mirror', 'clear', 'stone', 'cloth', 'flame']);
 
 /** How a door looks that says nothing of it: between two rooms, and out of doors. */
 export const DOOR_LOOK = Object.freeze({

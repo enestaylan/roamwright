@@ -26,6 +26,7 @@ export const STILLS = [
   { file: 'modern-town.jpg', path: '/examples/modern-town/index.html', drawn: true },
   { file: 'istanbul-1580.jpg', path: '/examples/istanbul-1580/index.html' },
   { file: 'istanbul-today.jpg', path: '/examples/istanbul-today/index.html', drawn: true },
+  { file: 'bilkent.jpg', path: '/examples/bilkent/index.html', drawn: true },
   { file: 'times-square.jpg', path: '/examples/times-square/index.html', drawn: true },
 ];
 
@@ -89,6 +90,13 @@ try {
     if (item.drawn)
       await page.waitForFunction(() => document.querySelector('canvas')?.dataset.settled === 'true', null, { timeout: 60000 });
     await page.waitForFunction(() => (document.querySelector('canvas')?.width ?? 0) >= 600, { timeout: 15000 });
+    // the names over the roofs are for who goes about in the world, not for its picture
+    await page.evaluate(() => {
+      const { names } = window.world ?? {};
+      if (!names) return;
+      names.update = () => {};
+      for (const { sp } of names.names.tags) sp.visible = false;
+    });
     await page.waitForTimeout(500);
     const target = docsDir + item.file;
     let quality = 82;

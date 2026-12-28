@@ -72,6 +72,25 @@ const { flames, solid } = pitchCamp(kit, { x: 40, z: -12, tents: 5, groundAt });
 
 **Gives back:** How far it goes from its fire, where everything stands, where its fires burn, where people can sit and which way they look, and what bars the way. **Shown by:** [camps-shelters.js](../../examples/camps-shelters.js).
 
+## A car for an advertisement on a screen
+
+`screenVehicle` of `rendering/vehicles/screen-vehicle.js`. A vehicle that turns on its stand before a camera, to be filmed for screens (`rendering/light/screen-cast.js`).
+
+```js
+import { vehicleForms } from 'roamwright/geometry/vehicles/vehicle-jobs.js';
+import { createScreenCast } from 'roamwright/rendering/light/screen-cast.js';
+import { screenVehicle } from 'roamwright/rendering/vehicles/screen-vehicle.js';
+
+// here on the page; a town that has made its vehicles on workers (`orderVehicles`) gives the same `forms`
+const forms = { saloon: vehicleForms('saloon'), van: vehicleForms('van') };
+const cast = createScreenCast({
+  things: [screenVehicle('saloon', { uniforms, forms }), screenVehicle('van', { uniforms, forms, paint: 0x2060a0, turns: -0.2 })],
+});
+onFrame(seconds => cast.update(renderer, seconds));
+```
+
+**Shown by:** [times-square/actors.js](../../examples/times-square/actors.js).
+
 ## A caravans' camp with its herd, and a caravan that goes out along the road and comes back
 
 `caravanCamp` of `motion/herds/caravan-camp.js`. The beasts of a caravans' camp by a road: the camp's herd at graze on the open ground to the road's side, a file of pack beasts that walks out along the road, halts a while and comes back, and the places the camp's dogs keep to. Every beast is a crowd member on a timed round (motion/crowds/crowd-routine.js), for a crowd registry to draw. Arithmetic only, worker-safe.
@@ -305,6 +324,20 @@ const river = { fine: [[40, -30], [40, 0], [40, 30]] },
 if (shore) driveToWater(herd, { cx: 0, cz: 0, wx: shore.x, wz: shore.z, seed: 7 });
 console.log(herd[0].lead, herd[0].trips); // when it sets out, and how often in a day
 ```
+
+## A laid-out land with country round it, its tiles built in any order or by several workers
+
+`layCountry` of `geometry/ground/laid-country.js`. A land laid out in areas with coarser country round it and pools in it: what `createLaidLand` draws, before anything is drawn. A page and its workers each lay the same one from the same options, and share out its tiles. Worker-safe.
+
+```js
+import { layCountry } from 'roamwright/geometry/ground/laid-country.js';
+
+const country = layCountry({ size: 192, heightAt: (x, z) => z * 0.02, round: { size: 768, cell: 16 } });
+country.heightAt(300, 0);
+country.tiles.forEach((tile, i) => country.buildTile(i)); // `CityFaces`, each when it is wanted
+```
+
+**Gives back:** `worked` is the bare land with what is graded, `half` and `whole` how far the land and the country go from the origin; `tiles` the squares they are built in, the land's own first and the nearest to the origin first of each. **Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js).
 
 ## A land of a million points baked in seconds, with its wear, its horizon and its woods each on a core of its own
 
@@ -754,7 +787,7 @@ ground.heightAt(0, 0);
 for (const tile of ground.tiles()) scene.add(cityMesh(tile.faces, material));
 ```
 
-**Gives back:** `heightAt(x, z)` is where one stands, on a step and a rim too; `surfaceAt(x, z)` the name of what one stands on; `areaAt(x, z)` its row, or null; `tiles()` goes through `{ x, z, faces }`; `solids` are the flights' rails, as `createSpaces().addSolids` takes them.
+**Gives back:** `heightAt(x, z)` is where one stands, on a step and a rim too; `surfaceAt(x, z)` the name of what one stands on; `areaAt(x, z)` its row, or null; `tiles()` goes through `{ x, z, faces }`, and `boxes()` with `buildBox(box)` builds them one by one in any order; `solids` are the flights' rails, as `createSpaces().addSolids` takes them.
 
 ## A stream of things that fall, drift or are drawn through the air from one place to another, for ever
 
@@ -1086,7 +1119,7 @@ await createWorld({
 });
 ```
 
-**Gives back:** What `createWorldLand` gives, and `solids`, the steps' rails for `spaces.addSolids`; `strikes`, where the fountains fall, for their sound. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
+**Gives back:** What `createWorldLand` gives, and `solids`, the steps' rails for `spaces.addSolids`; `strikes`, where the fountains fall, for their sound. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/world.js](../../examples/bilkent/world.js).
 
 ## An army or a herd of great beasts, hundreds of them
 
@@ -1242,7 +1275,7 @@ await createWorld({
 });
 ```
 
-**Gives back:** `update` once a frame, with whoever else may come to a door (`{ x, y, z, vx, vz, radius }`, `y` at their feet). **Ends:** `dispose()`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js).
+**Gives back:** `update` once a frame, with whoever else may come to a door (`{ x, y, z, vx, vz, radius }`, `y` at their feet). **Ends:** `dispose()`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/world.js](../../examples/bilkent/world.js).
 
 ## Buildings of my own kinds on a stage, from a list, with what stops a visitor
 
@@ -2425,7 +2458,7 @@ const { fittings, houses } = planQuarter({ seed: 7 }),
 lightStreets(uniforms, { items: fittings.items, houses }); // every material made with these reads it
 ```
 
-**Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js), [times-square/world.js](../../examples/times-square/world.js).
+**Shown by:** [bilkent/world.js](../../examples/bilkent/world.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
 
 ## The porch, the steps, the colonnade and the canopy of a house told beside its plan
 
@@ -2444,7 +2477,7 @@ const { solids, build, things } = layAround(readBuilding(plan), around);
 build(faces, panes);
 ```
 
-**Gives back:** All in the plan's frame; `things` are rows as `furnishRows` takes them; the glass goes into `panes`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js).
+**Gives back:** All in the plan's frame; `things` are rows as `furnishRows` takes them; the glass goes into `panes`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/ground.js](../../examples/bilkent/ground.js).
 
 ## The rest of a town of today, seen round its quarter and over its river
 

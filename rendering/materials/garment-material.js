@@ -42,6 +42,7 @@ const DEFAULT_GARMENT_KINDS = [
   [1, 1, 0, 0.7, 0.74, 0.35], //     iron: black from the forge, rough and uneven, bright only where it is worn
   [1, 1, 0.35, 0, 0.94, 0], //       fur: a pelt's hairs (living-surface.js) in place of any weave, and the skin's own slow folds
   [1, 0.94, 0.05, 0.3, 0.66, 0], //  boiled: hide hardened in water and wax, as stiff as plate: smooth, with a low sheen and hardly a crease
+  [1, 1, 0, 0, 0.18, 0.95], //       polished: a jeweller's metal, which mirrors
 ];
 /**
  * The colours of what wears on a figure (dust, spatter, wounds, soot) and of the light in its eyes, as shader colours, for {@link

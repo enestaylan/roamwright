@@ -35,6 +35,7 @@ import { WORKPLACES } from './workplace-uses.js';
  * @property {number} [sides=4] At how many of its sides: 1 its front, 2 the long ones, 4 all.
  * @property {number} [many] At most how many on one side.
  * @property {Array<[string, number, number, object?]>} [bears] What stands on its top: a thing, how far from the middle, as shares of its half breadth and depth, and what it alone is told.
+ * @property {number} [laid=1] In what share of them, where there are many, each thing of `bears` stands: 0.3, a meal at every third place.
  * @property {{ many: number, of: Array<[string, object?]> }} [left] What people have left on its top, by chance: `many` on one table in the mean, 0 to 4, each one `of` these things with what it alone is told. No two tables have the same.
  * @property {{ many: number, of: Array<[string, object?]> }} [down] What people have put down on the floor by its seats, or by the thing itself where it has none: bags, a ball. `many` by one of them in the mean, 0 to 1 for each seat.
  * @property {number} [askew=0] How its seats were left, 0 to 1: at 0 as if set out this morning, at 1 each turned and pushed back by its own chance.
@@ -267,6 +268,7 @@ export function* furnishingSteps(room, use, options) {
     };
   const inRoom = (place, up = 0) => ({ x: x + place.x, y: y + up, z: z + place.z, yaw: place.yaw });
   const later = []; // what lies on the floor finds its place when all the rest stands
+  const chance = mulberry32(seed * 7919 + 3);
   let last = null; // what was put down last on the floor, for the next in its line
   const put = (row, tries = Infinity) => {
     const size = sizeOf(row.thing, row.told),
@@ -290,19 +292,21 @@ export function* furnishingSteps(room, use, options) {
         .map(joint => joint.top)
         .filter(each => each?.wide)
         .reduce((most, each) => (most && most.wide > each.wide ? most : each), null); // the desk's, and not that of the drawers under it
-    const chance = mulberry32(seed * 977 + placed.length * 131),
+    const own = mulberry32(seed * 977 + placed.length * 131), // its own, so that what one table has changes no other
       askew = row.askew ?? 0;
     for (const [u, v, turn] of seats) {
-      const [pushed, turned] = [chance() * 0.1 * askew, (chance() - 0.5) * 1.1 * askew],
+      const [pushed, turned] = [own() * 0.1 * askew, (own() - 0.5) * 1.1 * askew],
         drawn = [u - Math.sin(turn) * pushed, v - Math.cos(turn) * pushed, turn + turned];
       stand(seatOf, inRoom(beside(at, drawn)), seatTold);
-      if (row.down) later.push(() => putDown(at, [u, v, turn], seat, row.down, chance));
+      if (row.down) later.push(() => putDown(at, [u, v, turn], seat, row.down, own));
     }
-    if (row.down && !seats.length) later.push(() => putDown(at, [0, 0, 0], size, row.down, chance));
+    if (row.down && !seats.length) later.push(() => putDown(at, [0, 0, 0], size, row.down, own));
     if (top)
-      for (const [thing, u, v, told] of row.bears ?? [])
+      for (const [thing, u, v, told] of row.bears ?? []) {
+        if (row.laid !== undefined && chance() >= row.laid) continue;
         stand(thing, { on: top, x: (u * top.wide) / 2, z: (v * top.deep) / 2, yaw: u - v }, told);
-    if (top && row.left) for (const [thing, place, told] of leftOn(top, row.left, chance)) stand(thing, place, told);
+      }
+    if (top && row.left) for (const [thing, place, told] of leftOn(top, row.left, own)) stand(thing, place, told);
   };
   // By one side of a seat, never out of the room or in what is there.
   function putDown(at, [u, v, turn], { wide: broad }, { many, of }, chance) {

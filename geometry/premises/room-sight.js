@@ -58,6 +58,10 @@ export function openingsOf({ walls, rooms, stairs }) {
       corners: hole.map(([x, z]) => [x, y, z]),
     });
   }
+  // by a light in its roof
+  for (const { rooflights, cell, y, height } of rooms)
+    for (const { hole, high } of rooflights)
+      openings.push({ a: cell, b: null, court: null, n: [0, 1, 0], door: null, corners: hole.map(([x, z]) => [x, y + height + high, z]) });
   // by the hole in a roof one sees in from above
   for (const room of rooms) {
     if (!room.isOpenAbove) continue;

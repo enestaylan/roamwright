@@ -35,6 +35,7 @@ import { outward } from './head-mesh-ease.js';
 import { along } from './head-mesh-folds.js';
 import { headNear } from './head-near.js';
 import { PaintedHead, frameAt, nodded } from './head-paint.js';
+import { seatsOf } from './head-seats.js';
 import { headWarp } from './head-traits.js';
 import { JAW_HINGE, ballOf, buildPersonHead } from './person-head.js';
 import { scarsOf } from './person-of.js';
@@ -108,7 +109,8 @@ function closeNeck(into, mesh, bone) {
  * `skin`, `lips` (worked out from the skin if not said) and `teeth` are its colours. `size` is times a grown one's, and by itself what it is at that
  * `age` in years; `build` makes it fuller, `gaunt` starves it, `fem` makes it a woman's. The seed makes it somebody's: `traits` are how strongly its
  * features are drawn (geometry/people/head-traits.js: jaw, chin, nose, brow, cheek, lips, tilt, wide …), said of a man's with every feature
- * at about 1, and `varied` how much one face differs from the next, 0 for all alike. `weather` is what sun and wind have done, `scars` how many old cuts it
+ * at about 1, and `varied` how much one face differs from the next, 0 for all alike. `measures` gives it those
+ * taken from somebody (`{ height: 236, jaw: 131, nose: 39 }`, millimetres; geometry/people/face-measures.js). `weather` is what sun and wind have done, `scars` how many old cuts it
  * has, `paint` what is drawn on it (`{ colour, at(across, up, forward) }`, in millimetres, linear). `ears` may be left out; `earSize` and `earPoint` (0 to
  * 1) make them larger and pointed. `filed` files its teeth.
  *
@@ -119,7 +121,7 @@ function closeNeck(into, mesh, bone) {
  * lists of two, its own right first.
  *
  * Joints: `eyes`, two of them, its own right first, where a ball lies looking along +z; `ears`; `mouth`, between the lips; `brow`, out of the middle of
- * the forehead; `crown`, up out of the top of the skull; `scalp` and `jaw`, where hair and a beard are laid on; and `neck`, where it stands.
+ * the forehead; `bridge`, where glasses rest on the nose, with the way to the `ears`; `crown`, up out of the top of the skull; `scalp` and `jaw`, where hair and a beard are laid on; and `neck`, where it stands.
  */
 export const face = definePart(
   'face',
@@ -134,6 +136,7 @@ export const face = definePart(
     gaunt: [0, 0, 1],
     fem: [false],
     traits: [{}],
+    measures: [null],
     varied: [1, 0, 2, 'times'],
     weather: [0.35, 0, 1],
     tired: [0, 0, 1],
@@ -173,6 +176,7 @@ export const face = definePart(
       }),
       sides = [-1, 1],
       jaw = bones?.jaw ?? bone,
+      seats = Object.fromEntries(Object.entries(seatsOf()).map(([name, p]) => [name, warp(p, [0, 0, 0])])),
       held = { at: own.at, bone, head };
     nodded(lips, own.gape / 2, JAW_HINGE, 1);
     return {
@@ -186,6 +190,13 @@ export const face = definePart(
       ears: sides.map(side => onSkin([side * 120, ...EAR_AT], [side, 0, 0], new Matrix4().makeRotationY((side * Math.PI) / 2), 0.06)),
       mouth: { at: frameAt(frame, size, lips), wide: 0.05 * size, deep: 0.05 * size, bone: jaw },
       brow: onSkin([0, BROW[0][1] + 22, 140], [0, 0, 1], UPRIGHT, 0.05),
+      bridge: {
+        at: frameAt(frame, size, seats.bridge),
+        wide: 0.02 * size,
+        deep: 0.02 * size,
+        bone,
+        ears: seats.ear.map((v, k) => (v - seats.bridge[k]) * 0.001 * size),
+      },
       crown: onSkin([0, 190, -8], [0, 1, 0], new Matrix4().makeRotationX(-Math.PI / 2), 0.155),
       scalp: { ...held, bones: bones ?? null },
       jaw: { ...held, bones: bones ?? null },

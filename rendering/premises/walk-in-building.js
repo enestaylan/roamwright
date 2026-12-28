@@ -101,10 +101,11 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
   }
 
   // ── Its outside, with a pane in every window: painted, or clear where the room behind it is there ──
-  const { faces, painted, panes } = buildOutside(building),
+  const { faces, painted, panes, lids } = buildOutside(building),
     outside = cityMesh(faces, kit.outside),
     behind = cityMesh(painted, kit.painted),
-    before = new THREE.Mesh(new THREE.BufferGeometry(), kit.clear);
+    before = new THREE.Mesh(new THREE.BufferGeometry(), kit.clear),
+    above = lids.map(lid => ({ cell: lid.cell, mesh: cityMesh(lid.faces, kit.outside) }));
   for (const { geometry } of [outside, behind]) geometry.applyMatrix4(stands.matrix);
   // the clear panes are the same faces, of which each mesh draws its own
   for (const name of ['position', 'normal']) before.geometry.setAttribute(name, behind.geometry.getAttribute(name));
@@ -112,9 +113,14 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
   before.geometry.boundingSphere = behind.geometry.boundingSphere;
   behind.castShadow = before.castShadow = before.receiveShadow = false;
   before.renderOrder = 2;
-  group.add(outside, behind, before);
+  for (const { mesh } of above) {
+    mesh.geometry.applyMatrix4(stands.matrix);
+    mesh.castShadow = false; // the sun falls in through them
+  }
+  group.add(outside, behind, before, ...above.map(({ mesh }) => mesh));
   let shownPanes = null;
   function glaze(isDrawn) {
+    for (const { cell, mesh } of above) mesh.visible = !isDrawn(cell);
     const clear = panes.filter(pane => pane.cells.length && pane.cells.every(isDrawn)),
       key = clear.map(({ first }) => first).join();
     if (key === shownPanes) return;
@@ -277,7 +283,7 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
       for (const each of hung.values()) each.dispose();
       for (const remove of takeAway) remove();
       beside?.dispose();
-      for (const mesh of [outside, behind, before]) mesh.geometry.dispose();
+      for (const mesh of [outside, behind, before, ...above.map(({ mesh }) => mesh)]) mesh.geometry.dispose();
       group.removeFromParent();
     },
   };
