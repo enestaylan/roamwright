@@ -17,6 +17,7 @@ import { candle } from './small-parts.js';
 export const WORKROOM = {
   meetingTable: { title: 'Table to meet at', recipe: { table: { part: shapedTable } } },
   paddedChair: {
+    takesRoom: ({ wide = 0.47, deep = 0.47, high = 0.43 }) => ({ wide, deep: deep + 0.06, high: high + 0.5, back: deep / 2 + 0.06 }),
     title: 'Chair with a padded seat and back',
     usual: { wide: 0.47, deep: 0.47, high: 0.43, cloth: 0x2a2624 },
     recipe: {

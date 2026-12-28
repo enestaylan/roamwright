@@ -262,6 +262,13 @@ test('each thing of today, for an office, a kitchen, a studio, a hall or a shop,
     ['queueRail', { line: [[-2, -1], [-2, 1], [2, 1]] }], // prettier-ignore
     ['displayScreen', { leaves: 1 }],
     ['swivelChair', { wide: 0.7 }],
+    ['paddedChair', { wide: 0.6, deep: 0.55 }],
+    ['washbasins', { basins: 1, each: 0.6 }],
+    ['closet', { wide: 0.5, deep: 0.7 }],
+    ['squatCloset', { wide: 0.5, deep: 0.7 }],
+    ['cubicles', { across: 1, ajar: 1 }],
+    ['cubicles', { across: 4, ajar: 0, deep: 1.2 }],
+    ['towelBox', { wide: 0.4, deep: 0.2 }],
     ['plainCounter', { wide: 3, deep: 0.6 }],
     ['refrigerator', { wide: 1.5, doors: 2 }],
   ]) {
