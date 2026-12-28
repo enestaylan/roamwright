@@ -16,7 +16,8 @@ export {
 export { herdRunLength, herdRunPathAt } from './herd-run-path.js';
 export { restLying } from './crowd-herd.js';
 export { HERD_GRAZE_DEFAULTS, grazeHerd } from './herd-graze.js';
-export { penFlocks, penRound } from './pen-flocks.js';
+export { CARAVAN_CAMP_DEFAULTS, caravanCamp, caravanWay, roadsideHerd, walkInFile } from './caravan-camp.js';
+export { looseHerd, penFlocks, penRound } from './pen-flocks.js';
 export { createStreetBeasts, heelBeasts } from './crowd-beasts.js';
 export { driveToWater, figurePlace, trekToWater, waterNear } from './crowd-water.js';
 export { herdStep, layStep, stepOn } from './herd-step.js';

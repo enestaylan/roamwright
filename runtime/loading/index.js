@@ -16,6 +16,7 @@ export {
   RAISE_SLICE_MS,
   raiseSliceMs,
 } from './lazy-sets.js';
+export { HELD_FRAME_MS, createWatchedRaise } from './watched-raise.js';
 export { createFetchedPart } from './fetched-part.js';
 export { FETCHED_PANEL_WORDS, createFetchedPanel } from './fetched-panel.js';
 export { createPageFirst } from './page-first.js';

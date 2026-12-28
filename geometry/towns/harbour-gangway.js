@@ -54,3 +54,21 @@ export function buildGangway(wood, frame, decks, { x, width, profile, boards, ra
     }
   }
 }
+
+/**
+ * Lays one bare plank from a quay's edge down to the side of a craft moored along it: no rail, and no floor to walk on.
+ *
+ * ```js
+ * layPlank(kit.wood, { along: 12, quay: 2.4, wide: 1.8, long: 7.6, colour: [0.1, 0.07, 0.05] });
+ * ```
+ *
+ * @need a plank from a quay down to a ship's side
+ * @param {object} wood - Timber builder in the harbour's local frame (+z seaward).
+ * @param {{ along: number, quay: number, edge?: number, wide: number, long: number, colour: number[], thick?: number, drop?: number, pitch?: number }} plank -
+ *   Its middle along the quay, the quay's height, how far seaward of the harbour's line the quay's edge stands (0), its width, length and
+ *   thickness (0.14), all in metres; its linear colour; how far under the quay its middle lies (0.45 m) and how steeply it falls (0.18 rad).
+ * @returns {void}
+ */
+export function layPlank(wood, { along, quay, edge = 0, wide, long, colour, thick = 0.14, drop = 0.45, pitch = 0.18 }) {
+  wood.box(along, quay - drop, long / 2 + edge, wide, thick, long, colour, 0, pitch);
+}
