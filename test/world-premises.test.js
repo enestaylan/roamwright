@@ -39,12 +39,14 @@ test('the panes mirror the sky of the hour, and the small hours belong to the ev
   assert.equal(premises.kit.uniforms, world.land.uniforms);
   assert.equal(glass.uHour.value, 26);
   assert.ok(glass.uDaylight.value[0] < 0.05);
+  assert.equal(glass.uNight.value, 1, 'the lamps of whoever is in burn');
   const { data } = glass.uSkyMap.value.image,
     at = row => THREE.DataUtils.fromHalfFloat(data[row * 4 + 2]);
   assert.ok(Math.abs(at(0) - 0.7) < 0.001 && Math.abs(at(63) - 0.5) < 0.01, `${at(0)} at the horizon, ${at(63)} overhead`);
   world.sky.env.day = 1;
   premises.update(1 / 60);
   assert.ok(glass.uDaylight.value[0] > 0.8);
+  assert.equal(glass.uNight.value, 0);
   premises.dispose();
   assert.equal(world.worldGroup.children.length, 0);
 });

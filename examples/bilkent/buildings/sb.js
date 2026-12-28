@@ -14,7 +14,9 @@ import { COMMON, SCIENCE } from '../notices.js';
 const RENDER = 0xe3e3df,
   TRAVERTINE = 0xcdbfa4,
   DARK = 0x232527,
-  GRANITE = 0x4a4c4f;
+  GRANITE = 0x4a4c4f,
+  BLUE = 0x3b5a78,
+  LINEN = 0x9aa39a;
 
 const room = (name, use, corridor, more) => ({ name, use, doors: [{ to: corridor, along: 0.3 }], ...more }),
   // one comes into a classroom beside its board
@@ -24,8 +26,25 @@ const room = (name, use, corridor, more) => ({ name, use, doors: [{ to: corridor
   hose = place => ({ thing: 'hoseCabinet', y: 0.7, places: [place] }),
   seats = place => ({ thing: 'beamSeats', count: 3, places: [place] }),
   pots = (...places) => ({ thing: 'pottedPlant', places }),
+  // `round` as many chairs, `far` from the middle of a table, each facing it
+  seated = (thing, [x, z], round, far, more) => ({
+    ...{ thing, ...more },
+    places: Array.from({ length: round }, (_, i) => {
+      const turn = ((i + 0.5) * 2 * Math.PI) / round;
+      return [x + Math.sin(turn) * far, z + Math.cos(turn) * far, turn + Math.PI];
+    }),
+  }),
+  // where one works between two lectures: a round table and four chairs
+  studied = (...middles) => [
+    { thing: 'roundTable', wide: 1.1, places: middles },
+    ...middles.map(middle => seated('shellChair', middle, 4, 0.86, { color: BLUE })),
+  ],
+  picture = (...places) => ({ thing: 'framedPicture', wide: 0.9, high: 1.2, y: 1.7, places }),
   way = { floor: { surface: 'tile', colour: 0xbdb9af, wear: 0.25 } },
   hallFloor = { floor: { surface: 'granite', colour: 0xb7b2a8, wear: 0.2 } };
+
+// The hall's walls are clad with pale stone as high as a hand reaches.
+const HALL_WALL = { surface: 'paint', colour: 0xf0ede4, wear: 0.05, dado: { high: 1.15, surface: 'stone', colour: TRAVERTINE } };
 
 // What hangs and stands along the corridors of every storey, where no door is.
 const DRESS = {
@@ -87,7 +106,14 @@ const upper = (index, letter) =>
   storey(
     3.6,
     {
-      hall: { things: [seats([-5, 8.16, Math.PI]), pots([-0.8, 7.7], [-8.3, 7.7])] },
+      hall: {
+        wall: HALL_WALL,
+        things: [
+          ...[seats([-5, 8.16, Math.PI]), pots([-0.8, 7.7], [-8.3, 7.7], [-0.7, -9.2])],
+          ...studied([-2.2, -6.6], [-2.2, -3.2]),
+          ...[picture([-8.97, 4.4, Math.PI / 2]), board([-8.89, -1.9, Math.PI / 2])],
+        ],
+      },
       beside: { ...room(`office${letter}Hall`, 'office'), doors: [{ to: 'hall', along: 0.72 }] },
       north: row([1, 2, 3, 4].map(number => `office${letter}${number}`), 'office', 'corridorEast'), // prettier-ignore
       west: row([5, 6, 7, 8, 9].map(number => `office${letter}${number}`), 'office', 'corridorWest'), // prettier-ignore
@@ -137,11 +163,18 @@ export default {
             { at: [0, 1.2], wide: 1.8, high: 2.4, leaves: 2, name: 'main', look: { panes: true, color: DARK, of: 'iron' } },
             { at: [0, 4.2], wide: 1.8, high: 2.4, leaves: 2, name: 'beside', look: { panes: true, color: DARK, of: 'iron' } },
           ],
+          wall: HALL_WALL,
           things: [
-            board([-3.2, 8.39, Math.PI]),
-            seats([-4.4, 8.16, Math.PI]),
-            pots([-0.8, 7.7], [-0.8, -1]),
+            ...[board([-3.2, 8.39, Math.PI]), seats([-4.4, 8.16, Math.PI]), pots([-0.8, 7.7], [-0.8, -1], [-0.8, -9.1], [-8.4, 7.8])],
             { thing: 'radiator', places: [[-3, -9.4, 0]] },
+            { thing: 'doormat', wide: 1.8, deep: 1.1, places: [[-0.95, 1.2, Math.PI / 2], [-0.95, 4.2, Math.PI / 2]] }, // prettier-ignore
+            // low chairs round two low tables on a carpet, beside the windows
+            { thing: 'rug', wide: 3.4, deep: 5.6, places: [[-2.4, -5.4]] },
+            { thing: 'roundTable', wide: 0.8, high: 0.42, places: [[-2.4, -6.9], [-2.4, -3.9]] }, // prettier-ignore
+            ...[[-2.4, -6.9], [-2.4, -3.9]].map(middle => seated('tubChair', middle, 4, 1.05, { cloth: LINEN })), // prettier-ignore
+            // what the house shows of its science: models behind glass, and pictures over them
+            { thing: 'showcase', wide: 1.1, places: [[-8.72, 4, Math.PI / 2], [-8.72, 5.6, Math.PI / 2]] }, // prettier-ignore
+            picture([-8.97, -1.2, Math.PI / 2], [-8.97, -2.5, Math.PI / 2]),
           ],
         },
         beside: { ...room('porter', 'office'), doors: [{ to: 'hall', along: 0.72 }] },
@@ -206,6 +239,9 @@ export const people = [
   { use: 'swivelChair', does: 'write', share: 0.55, hours: OFFICE },
   { use: 'computerPlace', does: 'type', share: 0.5, hours: DAY },
   { use: 'computerPlace', does: 'type', share: 0.25, hours: EVENING },
+  { use: 'tubChair', does: 'sit', with: ['coffee', 'phone', 'book'], share: 0.5, hours: DAY },
+  { use: 'shellChair', does: 'write', share: 0.5, hours: DAY },
+  { use: 'shellChair', does: 'write', share: 0.25, hours: EVENING },
   { rooms: ['hall'], does: 'talk', many: 6, hours: CHANGES },
   { rooms: ['around'], use: 'steps', does: 'sit', with: ['coffee', 'phone'], many: 5, hours: DAY },
 ];
@@ -215,7 +251,7 @@ export const views = [
   { name: 'front', eye: [27, 0.3, -20], look: [-6, 5.5, 0] },
   { name: 'door', eye: [14, 0.2, 8], look: [0, 2.5, 1.5] },
   { name: 'curve', eye: [8, 1.7, 46], look: [-20, 6, 18] },
-  { name: 'hall', eye: [-1, 1.7, 7], look: [-8, 1.8, -6], fov: 68 },
-  { name: 'corridor', eye: [-10.6, 1.7, 1.2], look: [-34, 1.4, 1.2] },
+  { name: 'hall', eye: [-0.9, 1.7, 6.8], look: [-6.4, 1.3, -6], fov: 68 },
+  { name: 'corridor', eye: [-10.4, 1.7, 0.9], look: [-34, 1.3, 1.4] },
   { name: 'classroom', eye: [-25.8, 1.7, -0.9], look: [-32, 1.2, -8.5], fov: 68 },
 ];

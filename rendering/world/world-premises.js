@@ -25,6 +25,7 @@
  */
 import * as THREE from 'three';
 import { sketchFloor, storeyAt } from '../../geometry/premises/floor-sketch.js';
+import { lampsAt } from '../light/lamp-light.js';
 import { createWalkInBuilding } from '../premises/walk-in-building.js';
 import { createWalkInKit } from '../premises/walk-in-kit.js';
 import { awakeAt } from '../towns/city-glass.js';
@@ -92,6 +93,7 @@ export function standWorldPremises(world, { plans, kit: more = {}, list, reach, 
       hour = getHour();
     Object.assign(light, { day, dusk, wet, dust, nightSky: moonLit, horizon, zenith, sunDir, sunColor: sunCol });
     mirrored.paint(env);
+    kit.glass.uNight.value = lampsAt(1 - day);
     kit.glass.uDaylight.value = between(DAYLIGHT, day);
     kit.glass.uFacing.value = between(FACING, day);
     kit.glass.uHour.value = hour < SMALL_HOURS ? hour + 24 : hour;

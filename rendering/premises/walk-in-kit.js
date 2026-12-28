@@ -55,7 +55,7 @@ export function createWalkInKit({
   sunBounce = 1,
 }) {
   const dry = cityUniforms({ detail: uniforms.uDetail.value }), // no rain and no street lamp under a roof
-    glass = cityGlassUniforms(uniforms, mirrored),
+    glass = { ...cityGlassUniforms(uniforms, mirrored), uNight: { value: 0 } }, // its own: no street lamp need burn for a room to be lit
     own = Object.fromEntries(
       Object.entries(FURNITURE_STUFFS).map(([name, look]) => [
         name,
