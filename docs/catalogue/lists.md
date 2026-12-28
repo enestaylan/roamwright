@@ -319,16 +319,17 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 
 `standWorldPeople` of `rendering/world/world-people.js`.
 
-| Option         | What it is                                                                                                                                                         |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `count`        | How many more, planned along the roads: 20, or none beside a list, unless given.                                                                                   |
-| `list`         | People told one by one: rows of `PERSON_FIELDS`.                                                                                                                   |
-| `clothes`      | Colours of their clothes.                                                                                                                                          |
-| `kind`         | What people they are, where a row does not say: one of `PEOPLES`, or of the world's own.                                                                           |
-| `clearAt`      | Whether one may stand there.                                                                                                                                       |
-| `seed`         | Decides what is left to chance; the world's own unless given.                                                                                                      |
-| `crowds`       | More for `createCrowdSystem`: looks, skins, hair, materials ...                                                                                                    |
-| `createCrowds` | Another maker of crowds: `dressedPeople` (dressed-people.js), for people in clothes of the world's own. It is told all that `createCrowdSystem` is, and `workers`. |
+| Option         | What it is                                                                                                                                                             |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `count`        | How many more, planned along the roads: 20, or none beside a list, unless given.                                                                                       |
+| `list`         | People told one by one: rows of `PERSON_FIELDS`.                                                                                                                       |
+| `clothes`      | Colours of their clothes.                                                                                                                                              |
+| `kind`         | What people they are, where a row does not say: one of `PEOPLES`, or of the world's own.                                                                               |
+| `clearAt`      | Whether one may stand there.                                                                                                                                           |
+| `seed`         | Decides what is left to chance; the world's own unless given.                                                                                                          |
+| `crowds`       | More for `createCrowdSystem`: looks, skins, hair, materials ...                                                                                                        |
+| `createCrowds` | Another maker of crowds: `dressedPeople` (dressed-people.js), for people in clothes of the world's own. It is told all that `createCrowdSystem` is, and `workers`.     |
+| `movers`       | Gives people who go by their own hours, moved by whoever made them and drawn to `seen` metres past where they are: `createPlacePeople` (motion/towns/place-people.js). |
 
 ### sky
 

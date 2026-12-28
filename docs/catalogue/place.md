@@ -2143,12 +2143,15 @@ import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
 import { peopleIndoors } from 'roamwright/motion/towns/people-indoors.js';
 import { createPlacePeople } from 'roamwright/motion/towns/place-people.js';
 
-const building = readBuilding(plan),
-  rows = [
-    { storey: 0, room: 'Z18', does: 'lecture', share: 0.7, hours: [[8.4, 0], [8.5, 1], [12.3, 1], [12.4, 0]] },
-    { storey: 0, room: 'hall', does: 'wait', share: 0.6 },
-    { storey: 0, does: 'pass', many: 24 }, // along its corridors
-  ];
+const rooms = { cut: 'z', at: [9], parts: [
+    { name: 'class', use: 'classroom', doors: ['corridor'] },
+    { name: 'corridor', doors: [{ at: [0, 10.5] }, { at: [18, 10.5] }] },
+  ] },
+  building = readBuilding({ name: 'School', outline: [[0, 0], [0, 12], [18, 12], [18, 0]], storeys: [{ height: 3.4, rooms }] });
+const rows = [
+  { room: 'class', does: 'lecture', share: 0.7, hours: [[8.4, 0], [8.5, 1], [12.3, 1], [12.4, 0]] },
+  { does: 'pass', many: 12 }, // along the corridor
+];
 const storeys = peopleIndoors(building, rows, { seed: 3 }).map(options => createPlacePeople(options));
 ```
 

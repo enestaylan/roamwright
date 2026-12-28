@@ -58,17 +58,27 @@ await createWorld({
 `peopleIndoors` (`motion/towns/people-indoors.js`) puts people into its rooms from rows of data. It finds the chairs, benches and stools the rooms are furnished with by themselves, and the ways from door to door, up to the stairs; `createPlacePeople` sends people along them, who sit down to write, read, type, eat or talk, by the hours each row is told, and leave again. One storey after another: ask only for those that are seen.
 
 ```js
+import { STUDENT_LOOKS } from 'roamwright/geometry/people/looks-students.js';
+import { wardrobeOf } from 'roamwright/geometry/people/peoples-today.js';
 import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
 import { peopleIndoors } from 'roamwright/motion/towns/people-indoors.js';
 import { createPlacePeople } from 'roamwright/motion/towns/place-people.js';
+import { dressedPeople } from 'roamwright/rendering/world/dressed-people.js';
 
+const plan = {
+  name: 'School',
+  outline: [[0, 0], [0, 12], [18, 12], [18, 0]], // prettier-ignore
+  storeys: [{ height: 3.4, rooms: { cut: 'z', at: [9], parts: [
+    { name: 'class', use: 'classroom', doors: [{ to: 'corridor', along: 0.2 }] },
+    { name: 'corridor', doors: [{ at: [0, 10.5], wide: 1.4 }, { at: [18, 10.5], wide: 1.4 }] },
+  ] } }], // prettier-ignore
+};
 const rows = [
   { room: 'class', does: 'lecture', share: 0.7, hours: [[8.4, 0], [8.5, 1], [10.3, 1], [10.4, 0]] }, // prettier-ignore
-  { storey: 1, room: 'office', does: 'work', many: 2 },
-  { does: 'pass', many: 24 }, // along the corridors of the ground floor
+  { does: 'pass', many: 12 }, // along the corridor
 ];
 const people = {
-  createCrowds: dressedPeople({ looks }),
+  createCrowds: dressedPeople({ looks: wardrobeOf({ season: 'cool', looks: STUDENT_LOOKS }) }),
   movers: () => peopleIndoors(readBuilding(plan), rows).map(options => createPlacePeople(options)),
 };
 ```
