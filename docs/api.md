@@ -20,6 +20,7 @@ Pages that show how to make one's own, each with code that runs:
 
 - [Quality that fits the device](quality.md): what each part of a picture gains and costs to the eye, measured, and in which order it may go on a slow device.
 
+- [A building one walks into](walk-in-buildings.md): a school, an office or a house of several storeys told as data, entered on foot through its own doors, with rooms, stairs and furniture.
 - [Make a machine](make-a-machine.md): what has wheels, and what turns, lifts and opens. Carts, coaches, cars and ships from parts, and how they go their way; cranes, gates, bridges and engines of war that work by themselves.
 - [Make a film](make-a-film.md): a play with people in it, told as data: who is in it, what each does and when, the words, and a camera that finds its own pictures.
 - [Movement](movement.md): a walk, a run, a gesture, sitting, riding, a fall and a hand that reaches, for a skeleton of your own; and a movement of your own.
