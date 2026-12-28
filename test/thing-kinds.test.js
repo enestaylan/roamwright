@@ -80,7 +80,7 @@ const BEDDED = [stoneHearth, trunk, plough, THINGS.ledgedStone.recipe.stone.part
     (
       'flake legOfMeat cutOfMeat clayBomb breachingCharge boneWhistle conch eel carriedChild swaddledChild slungPack leatherStrap ' +
       'breastplate spreadWings quiver rope hangingGlobe ringLamp wallScreen rollScreen glassCanopy domeAwning ' +
-      'ceilingBox tubeLight downlight shadeLamp wallGlobe exitSign hoseCabinet firstAidCase fuseBox alarmBox lightSwitch wallSocket roomSign extractHood'
+      'ceilingBox tubeLight downlight shadeLamp wallGlobe exitSign hoseCabinet firstAidCase fuseBox alarmBox lightSwitch wallSocket roomSign'
     ).split(' '),
   ),
   TOLD = { rope: { to: [0, 1.5, 0] } }, // what cannot be made untold
@@ -96,7 +96,7 @@ for (const [name, thing] of Object.entries(THINGS)) {
       { inward } = measured(madeOf(name, name === 'armsRack' ? { arms: null } : told)); // a sword's edges are rounded by their normals alone
     assert.ok(near.position.every(Number.isFinite) && near.color.every(value => value >= 0 && value <= 1));
     // a dry frond is stiff: it lies on its curled edges, its rib a few centimetres clear
-    if (!HELD.has(name) && !Object.values(thing.recipe).some(({ part }) => HUNG.includes(part) || part === palmFrond))
+    if (!HELD.has(name) && !thing.hangs && !Object.values(thing.recipe).some(({ part }) => HUNG.includes(part) || part === palmFrond))
       assert.ok(
         low[1] < 0.01 && low[1] > (bedded(thing) || deep(thing) < -1 ? Math.min(deep(thing), -driven(thing) - 0.05) : -0.01),
         `its foot is at ${low[1]}`,
