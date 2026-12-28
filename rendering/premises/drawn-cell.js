@@ -6,7 +6,7 @@
  * @module
  */
 import * as THREE from 'three';
-import { fittingSteps } from '../../geometry/premises/room-fittings.js';
+import { fittingSteps, isFitted } from '../../geometry/premises/room-fittings.js';
 import { buildCell } from '../../geometry/premises/room-faces.js';
 import { prepareInteriorBake } from '../../math/light/interior-bake.js';
 import { nextFrameOrTurn } from '../../runtime/frames/frame-yield.js';
@@ -74,8 +74,7 @@ export function drawCell({ building, cell, materials, list, onSolids, yieldFrame
 
   async function goOn() {
     for (const room of cell.rooms) {
-      const { use, things, hall } = room.told;
-      if (!use && !things && !hall) continue;
+      if (!isFitted(building, room)) continue;
       await yieldFrame();
       if (isGone) return;
       const steps = fittingSteps(building, room, floors.get(room.id), { list });

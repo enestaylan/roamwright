@@ -71,9 +71,10 @@ function buildWindow(faces, hole, wall, seed) {
  *   `crown`: `{ kind: 'parapet' | 'eave' | 'none', high, out, surface, colour }`.
  * @param {object} o
  * @param {number} o.foot How far down it goes, metres.
+ * @param {number} [o.pierTop] Where its piers and fins end at the highest, metres: the underside of an eave over them. The wall's top unless given.
  * @param {boolean} [o.crowned=true] Whether it has its crown: a wall under a pitched roof has none.
  */
-export function buildFront(faces, front, { foot, crowned = true }) {
+export function buildFront(faces, front, { foot, crowned = true, pierTop = Infinity }) {
   const { from, to, levels, lowest = 0, holes, words, number = 0, bare } = front,
     { frame, length } = wallFrame(from, to, 0),
     wall = { ...FRONT_DEFAULTS.wall, ...words.wall },
@@ -110,7 +111,7 @@ export function buildFront(faces, front, { foot, crowned = true }) {
     const { every = 6, width = 0.5, out = 0.25, from: first = 0, to: last = Infinity, ends = true, surface = wall.surface, colour = wall.colour, wear = 0.4 } = piers, // prettier-ignore
       count = Math.max(1, Math.round(length / every)),
       low = first === 0 ? foot : levels[Math.min(levels.length - 1, lowest + first)],
-      high = last === Infinity ? top : levels[Math.min(levels.length - 1, lowest + last)];
+      high = Math.min(pierTop, last === Infinity ? top : levels[Math.min(levels.length - 1, lowest + last)]);
     paintedWith(faces, { surface, colour, wear }, own);
     for (let i = ends ? 0 : 1; i <= count - (ends ? 0 : 1); i++) {
       const u = Math.min(length - width / 2, Math.max(width / 2, (length * i) / count));
@@ -135,12 +136,23 @@ export function buildFront(faces, front, { foot, crowned = true }) {
   }
   if (words.base && ground < top) {
     const { high = 0.8, out = 0.05, surface = 'stone', colour, wear = 0.5 } = words.base,
-      doors = holes.filter(hole => hole.kind === 'door' && hole.v0 < ground + high);
+      rim = ground + high,
+      cut = holes.filter(hole => hole.v0 < rim).sort((a, b) => a.u0 - b.u0),
+      put = (u0, u1, v0, v1) => u1 - u0 > 0.05 && v1 - v0 > 0.03 && faces.slab([u0, u1], [v0, v1], [0, out], SIDE.noBack);
     paintedWith(faces, { surface, colour, wear }, own);
     let left = 0;
-    for (const each of [...doors.sort((a, b) => a.u0 - b.u0), { u0: length, u1: length }]) {
-      if (each.u0 - left > 0.05) faces.slab([left, each.u0], [foot, ground + high], [0, out], SIDE.noBack);
-      left = each.u1;
+    for (const { u0 } of [...cut, { u0: length }]) {
+      if (u0 < left) continue;
+      put(left, u0, foot, rim);
+      // round a cellar's windows, one over another on one axis
+      const same = cut.filter(hole => Math.abs(hole.u0 - u0) < 0.05).sort((a, b) => a.v0 - b.v0);
+      left = Math.max(u0, ...same.map(hole => hole.u1));
+      let low = same[0]?.kind === 'window' ? foot : Infinity;
+      for (const hole of same) {
+        put(u0, left, low, hole.v0);
+        low = hole.v1;
+      }
+      put(u0, left, low, rim);
     }
   }
   if (crowned) for (const stretch of bare ?? [{ from: 0, to: length }]) buildCrown(faces, stretch, { top, wall, own, crown: words.crown });
