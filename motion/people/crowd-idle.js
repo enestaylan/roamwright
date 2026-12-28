@@ -308,8 +308,8 @@ export function idleLife(body, person, now) {
   if (!handsFree) return;
   habitAt(t, phase, _habit);
   if (laden) for (let i = 0; i < 2; i++) if (_habit[i] === HABIT.behind) _habit[i] = HABIT.before;
-  const from = habits[_habit[0]],
-    to = habits[_habit[1]],
+  const from = habits[_habit[0] % habits.length],
+    to = habits[_habit[1] % habits.length],
     k = _habit[2];
   for (const arm of arms) {
     if (arm.phase) continue; // (a lower pair hangs: two pairs are not folded in one place)

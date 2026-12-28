@@ -21,6 +21,7 @@ import { insidePolygon, polygonArea } from '../../math/plane/polygon.js';
 import { cutRooms } from './plan-rooms.js';
 import { readStair } from './plan-stairs.js';
 import { frontsOf, wallsOf } from './plan-walls.js';
+import { readRoofLights } from './roof-lights.js';
 
 /** The thickness of a floor with the ceiling's slab under it, metres. */
 export const SLAB = 0.3;
@@ -131,6 +132,14 @@ export function readBuilding(plan) {
       return stair;
     }),
   );
+  storeys.forEach((storey, i) => {
+    const over = storeys[i + 1]?.rooms.flatMap(room => room.parts) ?? [];
+    for (const room of storey.rooms) {
+      room.rooflights = readRoofLights(room.told.rooflights, room, over);
+      if (room.rooflights.length && roof.kind === 'pitched' && !storeys[i + 1])
+        throw new TypeError(`${room.where}: a roof light is for a flat roof`);
+    }
+  });
   const outside = frontsOf({ storeys, front, fronts, cellars }),
     { walls, doors } = wallsOf({ storeys, style, fronts: outside, who }),
     cells = [...new Set(rooms.map(room => room.cell))].map(id => {

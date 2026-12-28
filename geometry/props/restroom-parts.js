@@ -113,7 +113,7 @@ export const basinRow = definePart(
       if (stand === 'wall' && detail < 2) for (const x of spots) tube([[x, high + 0.01, z], [x, high - 0.16, z], [x, high - 0.16, -deep / 2]], { thick: 0.035, bend: 0.04, sunk: true }); // prettier-ignore
     });
     if (mirror)
-      within(into, 'polished', own, builder => {
+      within(into, 'mirror', own, builder => {
         const { casing } = metalBench(builder, own, silver);
         for (const [x, half] of single ? [[0, wide / 2 - 0.02]] : spots.map(spot => [spot, Math.min(each * 0.42, 0.4)]))
           casing([x - half, over, -deep / 2], [x + half, over + mirror, -deep / 2 + 0.008], {

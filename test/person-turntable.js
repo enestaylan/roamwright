@@ -9,7 +9,8 @@ import { C } from '../geometry/builder/primitives.js';
 import { geometryOf } from '../geometry/meshes/geometry-view.js';
 import { headMesh } from '../geometry/people/head-mesh.js';
 import { browsOf } from '../geometry/people/face-hair.js';
-import { growPersonHair, rootsOf } from '../geometry/people/person-hair.js';
+import { rootsOf } from '../geometry/people/hair-shade.js';
+import { growPersonHair } from '../geometry/people/person-hair.js';
 import { buildPersonHead } from '../geometry/people/person-head.js';
 import { createClothTextures } from '../math/textures/cloth-textures.js';
 import { mulberry32 } from '../math/numbers/random.js';
@@ -77,7 +78,7 @@ function person() {
       cut: ask.get('cut') ?? face.hair.cut,
       beard: ask.get('beard') ?? face.hair.beard,
       ...Object.fromEntries(
-        ['colour', 'browColour', 'beardColour', 'lashColour'].filter(k => k in face.hair).map(k => [k, C(face.hair[k])]),
+        ['colour', 'browColour', 'beardColour', 'moustacheColour', 'lashColour'].filter(k => k in face.hair).map(k => [k, C(face.hair[k])]),
       ),
     },
     built = buildPersonHead(

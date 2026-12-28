@@ -10,6 +10,7 @@ import { lerp, sstep } from '../../math/numbers/scalar.js';
 import { HEAD } from '../bodies/figure-bones.js';
 import { facingAt, farNet, fill, fillNostril, jawAt, lidLoop, skinAt, twoBones } from './far-face.js';
 import { farEarOf, farEye, lightEar } from './far-features.js';
+import { hangBeard } from './far-beard.js';
 import { ROOTED, SHADOWED, falls, hang, jawed, lockAt, parted, raisedAt, shellOver } from './far-hair.js';
 import { scalp } from './hair-cuts.js';
 import { HAIR_FAR } from './hair-tags.js';
@@ -53,8 +54,10 @@ function buildFarHead(body, look, hair, set, lod) {
       thick = grows.thick[i],
       own = jawed(net, i) ? net.beardColour : net.hairColour,
       colour = skinAt(net, i);
-    if (close) tint.push(colour.map((v, k) => lerp(v, own[k] * SHADOWED, ROOTED * thick)));
-    else if (thick > FROM && !(jawed(net, i) && z > 62 && y > -80)) {
+    if (close) {
+      const shade = Math.max(thick, net.roots?.(mesh.at[i * 3], y, z) ?? 0);
+      tint.push(colour.map((v, k) => lerp(v, own[k] * SHADOWED, ROOTED * shade)));
+    } else if (thick > FROM && !(jawed(net, i) && z > 62 && y > -80)) {
       // (the hair about the lips lies close: a shade of the skin)
       raisedAt(net, i, point);
       hairy[i] = 1;
@@ -64,7 +67,9 @@ function buildFarHead(body, look, hair, set, lod) {
   }
   const out = outward(at, mesh.index),
     first = body.count / 3,
-    { grown, bare } = close ? parted(mesh.index, grows.thick) : { grown: [], bare: mesh.index },
+    { grown, bare: open } = close ? parted(mesh.index, grows.thick) : { grown: [], bare: mesh.index },
+    // (a beard that hangs leaves the skin behind it to be looked at from under the lip)
+    bare = net.roots ? mesh.index : open,
     // what a helmet hides is left out: a broad crown would come through it
     corners = look.under === undefined ? Array.from(bare) : openTo(look.under + HIDDEN, mesh, bare);
   let points = first;
@@ -114,11 +119,13 @@ function buildFarHead(body, look, hair, set, lod) {
         },
       });
     fillNostril(net, side, { add, warp, turned });
-    if (look.ears === false || (cut && (cut.full > 7 || (near && falls(cut, hair))) && scalp(62, 10, 0, cut) > FROM)) continue;
+    const clipped = net.roots && cut?.faded?.(62, 10, 0) < 0.5; // over the ear
+    if (look.ears === false || (cut && !clipped && (cut.full > 7 || (near && falls(cut, hair))) && scalp(62, 10, 0, cut) > FROM)) continue;
     if (near) farEarOf(side, { add, warp, turned, look, tag: SKIN, bone: HEAD });
     else lightEar(side, { add, warp, turned, look });
   }
   if (cut) for (const part of [cut, ...(cut.also ?? [])]) hang(part, hair, { add, warp, corners });
+  if (look.under === undefined) hangBeard(hair, { add, warp, corners, colour: net.beardColour.map(v => v * SHADOWED) });
   body.triangles(first, Uint16Array.from(corners));
   body.tv = 0;
 }

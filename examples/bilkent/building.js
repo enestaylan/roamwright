@@ -1,6 +1,7 @@
 // One building of `buildings/` by itself on level ground, for whoever makes it: `building.html?name=sa#view=hall`. A file that holds two takes `&which=1`.
 // `&hour=` is the hour of its day.
 import { createWorld } from 'roamwright';
+import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { groundAround } from 'roamwright/geometry/premises/around-house.js';
 import { groundUnder } from 'roamwright/geometry/premises/building-plan.js';
 import { createLaidLand } from 'roamwright/rendering/world/laid-land.js';
@@ -18,7 +19,9 @@ const asked = new URLSearchParams(location.search),
   plan = { ...one(file.default), at: [0, 0], y: 0, around },
   { areas, flights, grades } = groundAround(plan, around),
   [cos, sin] = [Math.cos(plan.turn ?? 0), Math.sin(plan.turn ?? 0)],
-  put = ([x, y, z]) => [x * cos + z * sin, y, z * cos - x * sin],
+  cellar = groundUnder(plan),
+  // a view's height counts from the land, which has a hole down to the cellar's floor under the house
+  put = ([x, y, z]) => [x * cos + z * sin, y - (insidePolygon(plan.outline, x, z) ? cellar.y : 0), z * cos - x * sin],
   views = (one(file.views) ?? [{ name: 'front', eye: [30, 1.7, -30], look: [0, 6, 0] }]).map(view => ({
     ...view,
     eye: put(view.eye),
@@ -39,7 +42,7 @@ window.world = await createWorld({
   land: given =>
     createLaidLand({
       ...given,
-      ...{ size: 256, areas, flights, grades, holes: [groundUnder(plan)] },
+      ...{ size: 256, areas, flights, grades, holes: [cellar] },
       base: { surface: 'grass', colour: 0x66803a, wear: 0.4 },
     }),
   build(world) {
@@ -56,3 +59,4 @@ window.world = await createWorld({
   },
 });
 window.premises = premises;
+if (asked.has('bare')) window.world.page.hide();

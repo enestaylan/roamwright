@@ -58,3 +58,49 @@ test('a wall of boards has a picture to each, with steel round them where it is 
   buildScreens([{ ...row, lattice: 0 }], { faces: open });
   assert.ok(open.faces > framed);
 });
+
+const sidesOf = (line, up = [5, 15]) => buildScreens([{ line, up, out: 0 }]).panels[0],
+  breadths = ({ stages }) => stages.map(({ from, to }) => Math.round(to - from));
+
+test('each side of a folded screen has a stretch of its own, one too narrow goes with its neighbour', () => {
+  const flat = sidesOf([[0, 0], [14, 0]]), // prettier-ignore
+    folded = sidesOf([[0, -8], [0, 0], [14, 0]]), // prettier-ignore
+    returned = sidesOf([[0, -1], [0, 0], [14, 0]]); // prettier-ignore
+  assert.deepEqual([breadths(flat), flat.flat, flat.times], [[14], [0, 14], 1]);
+  assert.deepEqual([breadths(folded), folded.stages.map(({ until }) => until)], [[8, 14], [8, 22]]); // prettier-ignore
+  assert.deepEqual(folded.flat, [8, 22]);
+  assert.deepEqual([breadths(returned), returned.stages[0].until], [[14], 15]);
+  // the stretch itself stays on its side: no name is laid over the fold
+  near(returned.stages[0].from, 1);
+});
+
+test('no more than three sides have a picture of their own, and together they are the whole screen', () => {
+  const many = sidesOf([[0, -9], [0, 0], [12, 0], [12, -10], [24, -10], [24, -18]]), // prettier-ignore
+    ends = many.stages.map(({ until }) => until);
+  assert.equal(many.stages.length, 3);
+  assert.deepEqual(
+    ends,
+    [...ends].sort((a, b) => a - b),
+  );
+  near(ends.at(-1), many.width);
+  many.stages.forEach(({ from, to, until }, i) => assert.ok(from >= (ends[i - 1] ?? 0) - 0.01 && to <= until + 0.01));
+});
+
+test('a drum shows its picture over and over, each time as broad as can be seen from one place', () => {
+  const drum = sidesOf(arcLine([0, 0], 9, 0, Math.PI * 2), [10, 40]);
+  assert.ok(drum.times >= 3);
+  assert.equal(drum.stages.length, 1);
+  near(drum.flat[1] - drum.flat[0], drum.width / drum.times);
+});
+
+test('a side that bulges between flat ones bears no name, one that is all there is does', () => {
+  const bulge = arcLine([0, 0], 8, Math.PI * 0.25, Math.PI * 0.75),
+    edge = bulge[0][1],
+    between = sidesOf([[-20, edge], ...bulge, [20, edge]]), // prettier-ignore
+    bent = sidesOf(bulge);
+  assert.deepEqual(
+    between.stages.map(stage => stage.bent),
+    [false, true, false],
+  );
+  assert.ok(bent.stages.every(stage => !stage.bent));
+});

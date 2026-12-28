@@ -9,7 +9,7 @@ import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
 import { HAIR, HEAD } from '../bodies/figure-bones.js';
 import { HAIR_FAR, thinHair } from './hair-tags.js';
 import { outward } from './head-mesh-ease.js';
-import { fromAfar } from './person-hair.js';
+import { fromAfar } from './hair-single.js';
 import { jawShare } from './person-head.js';
 
 /** How light a head of hair is seen from farther off beside its single locks, which shade one another. */
@@ -105,7 +105,10 @@ function standsAt(net, i) {
   const { mesh, cut, kind, hair, low = 1 } = net,
     [y, z] = [mesh.at[i * 3 + 1], mesh.at[i * 3 + 2]];
   return jawed(net, i)
-    ? [low * (3 + kind.full * 0.7), 0.3 * kind.long * (hair.beardLength ?? 1) * sstep(-60, -100, y) * sstep(20, 60, z)]
+    ? [
+        low * (3 + kind.full * 0.7),
+        net.roots && kind.shape ? 0 : 0.3 * kind.long * (hair.beardLength ?? 1) * sstep(-60, -100, y) * sstep(20, 60, z),
+      ]
     : [low * (5 + cut?.full * (hair.volume ?? 1) * 0.85 + (cut?.coil ?? 0) * 1.4), 0];
 }
 

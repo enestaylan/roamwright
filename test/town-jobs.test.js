@@ -9,7 +9,7 @@ import { CREASE_TILE, creasePixels } from '../math/textures/cloth-textures.js';
 import { cityGlassUniforms } from '../rendering/towns/city-glass.js';
 import { cityUniforms } from '../rendering/towns/city-material.js';
 import { paintStreetPeople } from '../rendering/towns/street-people.js';
-import { creaseTile } from '../rendering/towns/street-people-material.js';
+import { creaseTile } from '../rendering/materials/sewn-clothes.js';
 import { createVehicleFleet } from '../rendering/vehicles/vehicle-fleet.js';
 
 const jobs = { ...vehicleJobs(), ...todayJobs() };

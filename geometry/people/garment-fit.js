@@ -30,6 +30,7 @@ const KEPT = 240, // garments kept, the last asked for longest
   SKIRTS = 1.05, // under this height what is cut on the closed form hangs clear of the legs, and is held off by what else does
   SKIRT_NET = 0.024, // metres between the points that is reckoned at
   LEGS_ROUND = 40, // the ways round two legs are measured in: a skirt spans them smoothly
+  HEELS = [0.24, 0.11, -0.035], // from what height down a trouser leg is led out over the heel of a shoe, where wholly, and from how far behind the leg's middle
   OVER_LEGS = [0.004, 0.006], // metres a skirt clears what the legs wear, and how softly it passes over it
   FOREARM = 0.36; // metres down the arm from the shoulder's joint, from which it is the forearm
 
@@ -266,6 +267,17 @@ function raise({ begin, next }, off, most, rings, close = null) {
   }
 }
 
+// Leads the back of each trouser leg out over the heel of the shoe under it, which stands further back than the ankle: `heel` metres behind the leg's middle.
+function clearHeels(at, base, middle, heel) {
+  for (let i = 0; i < at.length; i += 3) {
+    const low = sstep(HEELS[0], HEELS[1], base[i + 1]),
+      beside = (Math.abs(at[i]) - middle) / heel;
+    if (!low || Math.abs(beside) >= 1) continue;
+    const back = -heel * Math.sqrt(1 - beside * beside);
+    if (at[i + 2] > back) at[i + 2] = lerp(at[i + 2], back, low * sstep(0, HEELS[2], at[i + 2]));
+  }
+}
+
 /**
  * Puts a garment on someone, over what they wear already.
  * @param {object} wearer - garment-sew.js's.
@@ -303,6 +315,7 @@ function fit(wearer, cut, name, far, over = []) {
       above = i => (legs || skirts[i] < 0 ? 1 : sstep(SKIRTS - 0.06, SKIRTS, base[i * 3 + 1])),
       { most, moved } = holdOff(at, homes, away, above, { normal, off: body.off, bare: 0, thick, furthest: cut.stands ?? FURTHEST }),
       out = Float32Array.from(clear, (v, i) => v + moved[i] - away[i]);
+    if (cut.heel) clearHeels(at, base, build.lx, cut.heel);
     if (cut.hangs) hangFrom(at, base, homes, cut, fem, { out, most, turn: (seedOf(name) >>> 0) % 628 });
     const breeches = legs ? [] : over.map(worn => legsOf(worn, fem)).filter(on => on.length);
     if (breeches.length)
