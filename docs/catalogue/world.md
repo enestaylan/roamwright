@@ -287,7 +287,7 @@ const picture = createCityPicture({ renderer, scene, camera });
 picture.draw(seconds); // each frame, in place of `renderer.render`
 ```
 
-**Gives back:** `draw` draws a frame, `size` fits the passes to the canvas. **Shown by:** [bench-houses.js](../../examples/bench-houses.js), [bench-things.js](../../examples/bench-things.js).
+**Gives back:** `draw` draws a frame, `size` fits the passes to the canvas. **Shown by:** [modern-town.js](../../examples/modern-town.js).
 
 ## A visitor who is handed to a film and set down again after it
 
@@ -355,6 +355,20 @@ createCrowdSystem({ scene, camera, orderCrowdLook: createBodyOrders(workers).ord
 ```
 
 **Gives back:** The pool of `createPool`, whose `pooled()` says whether there are workers.
+
+## A world's workers do work of its own besides
+
+`worldJobs` of `rendering/world/world-jobs.js`. What the workers of a world do: people's bodies, the tiles of the clouds, the pictures of trees seen from afar. A world that has more for them to do writes a worker of its own round these, and names it to `createWorldWorkers`.
+
+```js
+// the world's own worker
+import { worldJobs } from 'roamwright/rendering/world/world-jobs.js';
+import { attachWorker } from 'roamwright/runtime/workers/worker.js';
+
+attachWorker({ port: self, jobs: { ...worldJobs(), 'my town': ({ seed }) => ({ seed }) } });
+```
+
+**Gives back:** The jobs by name, for `attachWorker`.
 
 ## An address for each place, that the browser's Back and Forward follow
 
@@ -491,7 +505,7 @@ const spaces = createSpaces({ id: 'valley' });
 const takeAway = addHouses(spaces, [{ points: [[0, 0], [8, 0], [8, 6], [0, 6]], y0: 0, y1: 7 }]);
 ```
 
-**Gives back:** Takes them all away again. **Shown by:** [modern-town.js](../../examples/modern-town.js), [small-world-town.js](../../examples/small-world-town.js).
+**Gives back:** Takes them all away again. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js), [modern-town.js](../../examples/modern-town.js).
 
 ## One look for everything that stands round the world
 
@@ -665,7 +679,7 @@ light.set({ rain: false, night: true });
 light.follow(camera); // each frame
 ```
 
-**Gives back:** `way` leads to the sun; `set` changes the hour and returns what the river needs of it; `tell` says what time it is, hours, past midnight 24 and over, by which windows go on and off; `follow` keeps the shadows round what is looked at, and is true when they were drawn anew. **Shown by:** [bench-houses.js](../../examples/bench-houses.js), [bench-things.js](../../examples/bench-things.js).
+**Gives back:** `way` leads to the sun; `set` changes the hour and returns what the river needs of it; `tell` says what time it is, hours, past midnight 24 and over, by which windows go on and off; `follow` keeps the shadows round what is looked at, and is true when they were drawn anew. **Shown by:** [modern-town.js](../../examples/modern-town.js).
 
 ## The light of the sky on everything, without a stall as the hours pass
 
@@ -725,7 +739,7 @@ const life = createStreetLife({
 life.update(dt, seconds, false); // each frame, after the traffic's; false by day
 ```
 
-**Gives back:** `walkers.on` tells the traffic who is on a crossing. `update`, once a frame after the traffic's, moves and draws them, and is true once every one of their bodies is made and the card is ready for their heads and their dogs. **Shown by:** [modern-town-people.js](../../examples/modern-town-people.js).
+**Gives back:** `walkers.on` tells the traffic who is on a crossing. `update`, once a frame after the traffic's, moves and draws them, and is true once every one of their bodies is made and the card is ready for their heads and their dogs. **Shown by:** [istanbul-today/life.js](../../examples/istanbul-today/life.js), [modern-town-people.js](../../examples/modern-town-people.js).
 
 ## The people of one place in the cast, what they share told once, and a list of them for the page of who is who
 

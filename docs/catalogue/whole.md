@@ -170,7 +170,7 @@ layFerry(faces.place(frame), FERRY_FORMS.harbour); // a harbour's steamer: two s
 layFerry(faces.place(frame), { ...FERRY, length: 14, beam: 4.4, seats: 2, wheelhouses: 'fore', colours: { hull: 0xe6e2d6, house: 0x8a5a34 } });
 ```
 
-**Shown by:** [bench-things.js](../../examples/bench-things.js).
+**Shown by:** [istanbul-today/life.js](../../examples/istanbul-today/life.js).
 
 ## A floating mountain of basalt columns that a visitor flies round and lands on
 
@@ -334,7 +334,7 @@ buildHouse({ footprint, sides, height: 13, style: { ...flats, bays: { windows: [
 buildHouse({ footprint, sides, height: 18, style: 'apartment', falls: [[0, -0.5, -1.2], [-1.2, -1.6], [-1.6, 0], [0, 0]] });
 ```
 
-**Gives back:** Its faces as arrays, the panes apart from all else, and the name of its row. **Shown by:** [bench-houses.js](../../examples/bench-houses.js), [bench-things.js](../../examples/bench-things.js).
+**Gives back:** Its faces as arrays, the panes apart from all else, and the name of its row.
 
 ## A kind of house of my own, from our walls and roofs
 
@@ -492,7 +492,7 @@ buildRoadBridge({ x: 0, y: 3, z: 0, size: [90, 11] }, { rise: 2.4, span: 15, pie
 buildRoadBridge({ x: 0, y: 6, z: 0, size: [300, 25] }, { span: 30, lampsAt: 'middle' });
 ```
 
-**Gives back:** Its faces, and the panes of its rooms. **Shown by:** [bench-things.js](../../examples/bench-things.js).
+**Gives back:** Its faces, and the panes of its rooms. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js).
 
 ## A scaffold, a gallows or a stage of planks that is kicked away and falls over
 
@@ -701,6 +701,21 @@ const hammer = into.build();
 ```
 
 **Gives back:** The joints of each part. **Shown by:** [scenes-bench.js](../../examples/scenes-bench.js), [scenes-tailor.js](../../examples/scenes-tailor.js).
+
+## A town's houses built without holding a frame
+
+`cityHouseJobs` of `geometry/towns/city-house-jobs.js`. The houses of a town of today built on workers, one form of one house at a time: a finely made house is some tens of milliseconds' work, which no frame has when one walks into a street.
+
+```js
+import { cityHouseJobs, orderCityHouses } from 'roamwright/geometry/towns/city-house-jobs.js';
+import { createPool } from 'roamwright/runtime/workers/pool.js';
+
+// the worker: attachWorker({ port: self, jobs: cityHouseJobs() });
+const pool = createPool({ createWorker: () => new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }) });
+const makeHouse = orderCityHouses(pool); // the `makeHouse` of `createCityQuarterView`; without workers the page builds them itself
+```
+
+**Gives back:** The job by its name, for `attachWorker`. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js).
 
 ## A town's vehicles, my own among them, made without holding up the page
 

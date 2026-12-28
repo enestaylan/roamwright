@@ -95,7 +95,7 @@ const { addCrowd, build } = createStreetPeople({
 // `addCrowd(people, { x, z, range })` for each crowd, then `build()`
 ```
 
-**Gives back:** Kept when their clothes may be drawn; their skins are waited for with their heads. What no worker could paint the page does. **Shown by:** [modern-town.js](../../examples/modern-town.js).
+**Gives back:** Kept when their clothes may be drawn; their skins are waited for with their heads. What no worker could paint the page does. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js), [modern-town.js](../../examples/modern-town.js).
 
 ## A crowd: many people, drawn for what a few would cost
 
@@ -137,7 +137,7 @@ const things = [
 const mesh = cityMesh(buildFarShore({ things, heightAt: ground.heightAt, seed: 7 }), createCityMaterial(uniforms));
 ```
 
-**Gives back:** Its faces, for `cityMesh` with `createCityMaterial`. **Shown by:** [bench-things.js](../../examples/bench-things.js).
+**Gives back:** Its faces, for `cityMesh` with `createCityMaterial`. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js).
 
 ## A ferry that crosses the river of a town of today
 
@@ -157,7 +157,7 @@ createCityFerry({
 });
 ```
 
-**Gives back:** `at`: where she is now and how fast, metres and radians. **Shown by:** [modern-town.js](../../examples/modern-town.js).
+**Gives back:** `at`: where she is now and how fast, metres and radians. **Shown by:** [istanbul-today/life.js](../../examples/istanbul-today/life.js), [modern-town.js](../../examples/modern-town.js).
 
 ## A few houses of a town set down one by one from a list, to be seen from near and from afar
 
@@ -410,7 +410,7 @@ const uniforms = cityUniforms(),
 view.update(camera.position); // each frame
 ```
 
-**Gives back:** `update`, once a frame: shows the level each house is due and makes what is missing for up to `share` seconds, the nearest first; true once nothing is missing and no house is changing. `setReach`: all distances times this, for a slower device. `faces`: how many faces the levels now shown have. **Ends:** `dispose()`. **Shown by:** [bench-houses.js](../../examples/bench-houses.js), [bench-things.js](../../examples/bench-things.js).
+**Gives back:** `update`, once a frame: shows the level each house is due and makes what is missing for up to `share` seconds, the nearest first; true once nothing is missing and no house is changing. `setReach`: all distances times this, for a slower device. `faces`: how many faces the levels now shown have. **Ends:** `dispose()`. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js), [modern-town.js](../../examples/modern-town.js).
 
 ## A quarter of a town of today on its real map, on a slope
 
@@ -430,7 +430,7 @@ const quarter = planMappedQuarter({
 quarter.houses[0].falls[0]; // how the street falls along its front, metres over its foot
 ```
 
-**Gives back:** As `planQuarter` gives it, without streets of its own: the ground is the world's. `houses`: descriptions for `buildHouse` with their middle `x`, `z`, in the order given. **Shown by:** [istanbul-today/town.js](../../examples/istanbul-today/town.js).
+**Gives back:** As `planQuarter` gives it, without streets of its own: the ground is the world's. `houses`: descriptions for `buildHouse` with their middle `x`, `z`, in the order given; `houseAt` is the number of the one that stands at a place, -1 for none. **Shown by:** [istanbul-today/town.js](../../examples/istanbul-today/town.js).
 
 ## A quarter of a town on fire, seen from above it
 
@@ -706,7 +706,7 @@ ground.heightAt(0, 0);
 for (const tile of ground.tiles()) scene.add(cityMesh(tile.faces, material));
 ```
 
-**Gives back:** `heightAt(x, z)` is where one stands, on a step and a rim too; `surfaceAt(x, z)` the name of what one stands on; `areaAt(x, z)` its row, or null; `tiles()` goes through `{ x, z, faces }`; `solids` are the flights' rails, as `createSpaces().addSolids` takes them. **Shown by:** [bench-things.js](../../examples/bench-things.js).
+**Gives back:** `heightAt(x, z)` is where one stands, on a step and a rim too; `surfaceAt(x, z)` the name of what one stands on; `areaAt(x, z)` its row, or null; `tiles()` goes through `{ x, z, faces }`; `solids` are the flights' rails, as `createSpaces().addSolids` takes them.
 
 ## A street dug up for repair
 
@@ -991,7 +991,7 @@ await createWorld({
 });
 ```
 
-**Gives back:** What `createWorldLand` gives, and `solids`, the steps' rails for `spaces.addSolids`; `strikes`, where the fountains fall, for their sound.
+**Gives back:** What `createWorldLand` gives, and `solids`, the steps' rails for `spaces.addSolids`; `strikes`, where the fountains fall, for their sound. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js).
 
 ## An army or a herd of great beasts, hundreds of them
 
@@ -1060,7 +1060,7 @@ scene.add(gulls.mesh);
 gulls.update(0, 26, 0, 40, 8, seconds, 9); // round (0, 26, 0), 40 m wide and 8 m deep, at 9 m a second
 ```
 
-**Shown by:** [small-world-life.js](../../examples/small-world-life.js).
+**Shown by:** [istanbul-today/life.js](../../examples/istanbul-today/life.js), [small-world-life.js](../../examples/small-world-life.js).
 
 ## Boats that put out from their berths, sail a lake or a bay, and come home
 
@@ -1705,6 +1705,26 @@ console.log(near.length); // who stands within 40 metres of a point
 
 **Gives back:** Where their feet are, metres.
 
+## People on foot in lanes without cars, over a square, before a sight
+
+`createOpenWalkers` of `motion/towns/open-walkers.js`. People on foot where no cars drive: in lanes from house to house, up stairs, over squares. They go along the lines of a map from one meeting of ways to the next, each on a line of their own, alone or with a friend; they stop before shops, sit on benches and at tables, stand in knots and talk, and where there is something to see they come to a stand, look up at it and hold up a telephone. The same figures as `createStreetWalkers` moves, for the same crowd (`createStreetLife`'s `walkers`).
+
+```js
+import { createOpenWalkers } from 'roamwright/motion/towns/open-walkers.js';
+
+const walkers = createOpenWalkers({
+  ways: [{ line: [[-40, 0], [0, 0]], width: 5 }, { line: [[0, 0], [30, 20]], width: 3 }],
+  sights: [{ x: 0, z: 0, up: 30, from: [12, 26] }], // a tower: seen from this ring round it
+  blocks: [{ x: 0, z: 0, r: 9 }],
+  heightAt: () => 0,
+  count: 60,
+  seed: 7,
+});
+walkers.update(0.1, 0); // once a frame
+```
+
+**Gives back:** As `createStreetWalkers` gives them; `middle` is that of all ways. **Shown by:** [istanbul-today/life.js](../../examples/istanbul-today/life.js).
+
 ## People walking up and down a street, thick along its market, and buyers standing at the stalls
 
 `streetCrowd` of `motion/crowds/street-crowd.js`. Who is in a street: people going both ways along it, thicker over some stretches than over others, and those who stand at the stalls on either side.
@@ -1853,7 +1873,7 @@ const heightAt = (x, z) => z * 0.06,
 layGround({ heightAt, rect: { x0: -64, z0: -64, x1: 64, z1: 64 }, areas: [...square, ...areas], flights });
 ```
 
-**Gives back:** As `layGround` takes them. **Shown by:** [bench-things.js](../../examples/bench-things.js).
+**Gives back:** As `layGround` takes them. **Shown by:** [istanbul-today/streets.js](../../examples/istanbul-today/streets.js).
 
 ## The bodies of my people and beasts made on a worker, not in a frame
 
@@ -2078,7 +2098,7 @@ const { fittings, houses } = planQuarter({ seed: 7 }),
 lightStreets(uniforms, { items: fittings.items, houses }); // every material made with these reads it
 ```
 
-**Shown by:** [modern-town.js](../../examples/modern-town.js).
+**Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js), [modern-town.js](../../examples/modern-town.js).
 
 ## The rest of a town of today, seen round its quarter and over its river
 
@@ -2189,7 +2209,7 @@ const { fittings } = planQuarter({ seed: 7 }),
 trees.update(camera.position); // each frame
 ```
 
-**Gives back:** `update`, once a frame: draws those near the eye in full and the rest lightly. **Shown by:** [modern-town.js](../../examples/modern-town.js).
+**Gives back:** `update`, once a frame: draws those near the eye in full and the rest lightly. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js), [modern-town.js](../../examples/modern-town.js).
 
 ## The water and the jets of a fountain, a basin or a pool of any outline
 

@@ -1,0 +1,63 @@
+/**
+ * What lies underfoot in Galata today: the banded square round the tower, streets of setts and slabs, stairs, and the hill and the shores beyond.
+ * @module
+ */
+import { pavedSquare, pavedWays } from 'roamwright/geometry/ground/paved-ways.js';
+import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
+import { GARDEN, NORTH_SHORE, SOUTH_SHORE, SQUARE } from '../galata-ground/map.js';
+import { TOWER } from '../galata-ground/tower.js';
+
+/** Metres: the side of what is laid stone by stone, and of all the land there is. */
+export const REACH = { town: 512, land: 6144 };
+
+const TEA_GARDEN = '28.6,-10.4 28.6,8.4 42,8.4 42,-10.4'; // (estimate)
+const QUAY = 1.5; // metres over the sea
+const PAVED = {
+  setts: { make: 'lane' },
+  slabs: { make: 'alley' },
+  asphalt: { make: 'road' },
+  concrete: { make: 'alley', surface: 'concrete', colour: 0x8b8882 },
+};
+const BROAD = 6.3; // metres from which a street of setts has pavements
+
+function waysOf(streets) {
+  const near = ({ line }) => line.some(([x, z]) => Math.max(Math.abs(x), Math.abs(z)) < REACH.town / 2);
+  return streets.filter(near).map(({ line, width = 5, kind, surface = 'setts' }) => {
+    if (kind === 'steps') return { line, width, make: 'steps', rail: { at: width > 3 ? [0.5] : [0] } };
+    const isBroad = surface === 'setts' && width > BROAD;
+    return { line, width, ...(isBroad ? { make: 'street', pavement: { share: 0.17 } } : PAVED[surface]) };
+  });
+}
+
+/**
+ * The options of the world's land.
+ * @param {{ heightAt: (x: number, z: number) => number, map: { streets: object[] } }} ground - The ground both Galatas share.
+ * @returns {object} For `createLaidLand`.
+ */
+export function layTown({ heightAt, map }) {
+  const { areas, flights } = pavedWays({ ways: waysOf(map.streets), heightAt }),
+    square = pavedSquare({
+      points: readMapLine(SQUARE),
+      middle: [TOWER.x, TOWER.z],
+      rings: [TOWER.radius + 1.6, 16.5, 25.5],
+      rays: 9,
+      band: 1.1,
+      field: { colour: 0x7e7c78, seed: 1 },
+      stone: { colour: 0x8a5042 },
+    }),
+    shore = line => ({ line: readMapLine(line), width: 26, y: QUAY, surface: 'quay', colour: 0x8f8b82 });
+
+  return {
+    ...{ heightAt, flights, size: REACH.town },
+    areas: [
+      ...areas,
+      ...square,
+      { points: readMapLine(TEA_GARDEN), surface: 'gravel', colour: 0xa09480, edge: { width: 0.2, rise: 0.04 } },
+      { points: readMapLine(GARDEN), rise: 0.12, surface: 'soil', colour: 0x5b4b38, edge: { width: 0.25, rise: 0.16 } },
+    ],
+    base: { surface: 'concrete', colour: 0x7d7a74, wear: 0.6 },
+    round: { size: REACH.land, cell: 16, base: { surface: 'soil', colour: 0x6f6a5e }, areas: [NORTH_SHORE, SOUTH_SHORE].map(shore) },
+    ...{ seaLevel: 0, sea: { deepColor: 0x2a5563, shallowColor: 0x5f8f8e } },
+    roads: map.streets.filter(({ name }) => name).map(({ name, line, width }) => ({ name, line, width })),
+  };
+}
