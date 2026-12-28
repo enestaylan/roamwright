@@ -498,6 +498,6 @@ export function buildStaticSite({
     ),
   );
   const own = new Set(pages.map(({ path }) => (path ? `${path}/index.html` : 'index.html')));
-  assertPagesFound(outDir, file => own.has(file), { base });
+  assertPagesFound(outDir, file => own.has(file), { address: url('') });
   return { pageCount: pages.length, partCount: code.size, hash };
 }

@@ -11,7 +11,28 @@ import { assertPagesFound, datePages, PAGE_DATES, pageMark, sitemapText } from '
 
 const NAME = 'Roamwright',
   REFERENCE = `${NAME} API`,
-  REPOSITORY = 'https://github.com/enestaylan/roamwright';
+  REPOSITORY = 'https://github.com/enestaylan/roamwright',
+  ENGINE = `${NAME}, the procedural worldbuilding engine for Three.js`;
+
+// A search result shows about so many letters of a title, on a desk.
+const TITLE_LETTERS = 65;
+// A page of one symbol with fewer words of its own answers no search: it stays for the reader who comes from its module's page, and out of
+// the search engines, where thousands of such pages would hide the guides. A module's page lists what it exports besides.
+const LEAST_WORDS = { modules: 20, documents: 0, other: 40 };
+
+// What a guide is searched by, where its own heading is too short to say it.
+const GUIDE_TITLES = {
+  'A_world.html': 'Procedural sky, weather and sound in Three.js',
+  'docs_hair.html': 'Procedural hair in Three.js: cuts, beards, lashes',
+  'docs_hands.html': 'Procedural hands and arms in Three.js',
+  'From_map_data_to_a_world.html': 'From map data to a 3D world in Three.js',
+  'Groups_and_places.html': 'Procedural streets, crowds and harbours in Three.js',
+  'Make_a_film.html': 'Directed scenes and cameras in Three.js',
+  'Make_a_new_creature.html': 'Procedural animals and monsters in Three.js',
+  'Make_a_new_people.html': 'Procedural people and crowds in Three.js',
+  'Make_a_world.html': 'Make a procedural world in Three.js, step by step',
+  'Movement.html': 'Procedural walking, gestures and falls in Three.js',
+};
 
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', nbsp: ' ', '#39': "'" };
 /**
@@ -27,6 +48,8 @@ const wordsOf = html =>
     .replace(/\s+([.,;:!?)])/g, '$1')
     .replace(/\s+/g, ' ')
     .trim();
+// The first of some titles that a search result shows whole, or the last.
+const fitting = (...titles) => titles.find(title => title.length <= TITLE_LETTERS) ?? titles.at(-1);
 const first = (html, pattern) => html.match(pattern)?.[1] ?? '';
 const attribute = (tag, name) => wordsOf(first(tag, new RegExp(`\\s${name}="([^"]*)"`)));
 
@@ -67,6 +90,14 @@ export function sizePictures(html, sizeOf) {
   });
 }
 
+// How many words a page of the reference says of its own: what its comments tell, without the signatures and the examples.
+const ownWords = html =>
+  [...html.matchAll(/<div class="tsd-comment tsd-typography">([\s\S]*?)<\/div>/g)]
+    .map(([, comment]) => wordsOf(comment.replace(/<pre[\s\S]*?<\/pre>/g, ' ')))
+    .join(' ')
+    .split(/\s+/)
+    .filter(Boolean).length;
+
 // A page of the API reference: its symbol and module, its first words, and the page it repeats where a module gives on another's.
 function readReference(file, html, files) {
   const [kind, name] = file.split('/').slice(1);
@@ -77,30 +108,46 @@ function readReference(file, html, files) {
       'modules.html': `Every module of ${NAME} and what it exports: geometry, motion, rendering, maths and the runtime of a procedural Three.js world.`,
       'hierarchy.html': `How the classes of ${NAME}, the procedural worldbuilding engine for Three.js, extend one another.`,
     };
-    return { title: file === 'docs/index.html' ? titles[kind] : `${titles[kind]} · ${REFERENCE}`, line: words[kind], way: [] };
+    return {
+      title: file === 'docs/index.html' ? `${titles[kind]} · Procedural worlds in Three.js` : `${titles[kind]} · ${REFERENCE}`,
+      name: titles[kind],
+      line: words[kind],
+      way: [],
+      findable: kind !== 'hierarchy.html', // a list of names alone
+    };
   }
   const heading = wordsOf(first(html, /<h1[^>]*>([\s\S]*?)<\/h1>/)),
     module = first(html, /<ul class="tsd-breadcrumb"[^>]*>\s*<li><a href="[^"]*">([^<]*)<\/a>/),
     crumb = module && first(html, /<ul class="tsd-breadcrumb"[^>]*>\s*<li><a href="\.\.\/([^"]*)"/),
     [type, ...rest] = heading.split(' ');
-  if (kind === 'documents')
+  if (kind === 'documents') {
+    const guide = heading || wordsOf(first(html, /<title>([^<|]*)/));
     return {
-      title: `${heading || wordsOf(first(html, /<title>([^<|]*)/))} · ${REFERENCE}`,
+      title: GUIDE_TITLES[name]
+        ? `${GUIDE_TITLES[name]} · ${NAME}`
+        : fitting(`${guide} · Building worlds in Three.js · ${NAME}`, `${guide} · ${NAME}`),
+      name: guide,
       line: wordsOf(first(html, /class="tsd-panel tsd-typography"[^>]*>[\s\S]*?<p>([\s\S]*?)<\/p>/)),
+      more: `A guide to ${ENGINE}.`,
       way: [],
+      isGuide: true,
     };
+  }
   const symbol = rest.join(' ') || type,
     line = wordsOf(first(html, /<div class="tsd-comment tsd-typography">\s*<p>([\s\S]*?)<\/p>/)),
     source = first(html, /<aside class="tsd-sources">[\s\S]*?\/blob\/[^/]+\/([^"#]+)\.js#L/).replaceAll('/', '_'),
     member = name.slice(name.indexOf('.') + 1),
     home = `docs/${kind}/${source}.${member}`;
+  const called = `${symbol}${kind === 'modules' ? ' module' : ` · ${module}`}`;
   return {
-    title: `${symbol}${kind === 'modules' ? ' module' : ` · ${module}`} · ${REFERENCE}`,
+    title: fitting(`${called} · ${REFERENCE}`, `${called} · ${NAME}`, called),
+    name: called.split(' · ')[0],
     line,
-    more: `${symbol} is ${kind === 'modules' ? 'a module' : `a ${type.toLowerCase()} of ${module}`} in ${NAME}, the procedural worldbuilding engine for Three.js.`,
+    more: `${symbol} is ${kind === 'modules' ? 'a module' : `a ${type.toLowerCase()} of ${module}`} in ${ENGINE}.`,
     way: module && kind !== 'modules' ? [{ name: module, file: `docs/${crumb}` }] : [],
-    // a module that only sends its readers on to where its things stand now
-    findable: !/<h1 class="deprecated"/.test(html),
+    // not: a module that only sends its readers on to where its things stand now, and what is told in a few words
+    findable: !/<h1 class="deprecated"/.test(html) && ownWords(html) >= (LEAST_WORDS[kind] ?? LEAST_WORDS.other),
+    isSymbol: kind !== 'modules',
     canonical: kind !== 'modules' && source && home !== file && files.has(home) ? home : null,
   };
 }
@@ -132,7 +179,7 @@ export function describeSite(site, { address, previous = {}, today = new Date().
       siteName: NAME,
       image,
       data,
-      listed: findable || canonical !== file,
+      listed: findable,
     });
     const bare = html.replace(/<title>[^<]*<\/title>/, '').replace(/\s*<meta\s+name="description"[^>]*>/, '');
     writeFileSync(
@@ -180,7 +227,7 @@ export function describeSite(site, { address, previous = {}, today = new Date().
       writeFileSync(at(file), html.replace('</title>', `</title><link rel="canonical" href="${address}">`));
       continue;
     }
-    const card = cards.get(file) ?? { ...cover, name: titleOf(html), text: descriptionOf(html) }; // (a page the landing page only links to)
+    const card = cards.get(file) ?? { ...cover, name: titleOf(html).replace(` · ${NAME}`, ''), text: descriptionOf(html) }; // (a page the landing page only links to)
     if (!card.text) throw new Error(`${file} has no card on the landing page and no description of its own`);
     const title = `${card.name} · Three.js example · ${NAME}`,
       description = describePage(card.text, `A live example of ${NAME}, the procedural worldbuilding engine for Three.js.`);
@@ -198,19 +245,29 @@ export function describeSite(site, { address, previous = {}, today = new Date().
 
   const reference = pagesIn('docs'),
     files = new Set(reference),
-    referenceName = { name: 'API reference', url: urlOf('docs/index.html') };
+    referenceName = { name: 'API reference', url: urlOf('docs/index.html') },
+    toldBy = new Map(), // how many pages say a description: one comment may stand over a whole row of constants
+    read = new Map();
   for (const file of reference) {
+    const page = readReference(file, readFileSync(at(file), 'utf8'), files);
+    page.description = describePage(page.line, page.more) || page.more;
+    read.set(file, page);
+    if (!page.canonical) toldBy.set(page.description, (toldBy.get(page.description) ?? 0) + 1);
+  }
+  // what repeats another page's thing is as findable as that page
+  const isFound = ({ canonical, findable = true, isSymbol, description }) =>
+    canonical ? isFound(read.get(canonical)) : findable && !(isSymbol && toldBy.get(description) > 1);
+  for (const [file, page] of read) {
+    const { title, name, description, way, canonical, isGuide } = page;
     const html = readFileSync(at(file), 'utf8'),
-      { title, line, more = '', way, canonical, findable } = readReference(file, html, files),
-      name = title.split(' · ')[0],
       steps = [homeName, referenceName, ...way.map(step => ({ name: step.name, url: urlOf(step.file) }))];
     if (file !== 'docs/index.html') steps.push({ name, url: urlOf(file) });
     write(file, html, {
       title,
-      description: describePage(line, more) || more,
+      description,
       image: pictureOf(cover),
       canonical: canonical ?? file,
-      findable,
+      findable: isFound(page),
       // where a thing stands in its file moves with its neighbours, and says nothing of it
       mark: wordsOf(
         first(html, /<div class="col-content">([\s\S]*?)<div class="col-sidebar">/).replace(
@@ -218,7 +275,22 @@ export function describeSite(site, { address, previous = {}, today = new Date().
           '',
         ),
       ),
-      data: [breadcrumbs(steps)],
+      data: [
+        ...(isGuide
+          ? [
+              {
+                '@type': 'TechArticle',
+                headline: name,
+                description,
+                url: urlOf(file),
+                image: address + cover.picture,
+                isPartOf: { '@id': address + '#site' },
+                inLanguage: 'en',
+              },
+            ]
+          : []),
+        breadcrumbs(steps),
+      ],
     });
   }
 
@@ -226,7 +298,7 @@ export function describeSite(site, { address, previous = {}, today = new Date().
   writeFileSync(at(PAGE_DATES), JSON.stringify(dates));
   writeFileSync(at('sitemap.xml'), sitemapText(listed.map(page => ({ url: urlOf(page.path), day: dates[page.path][1] }))));
   writeFileSync(at('404.html'), notFoundPage(address));
-  assertPagesFound(site, file => file === 'index.html' || /^(?:examples|docs)\//.test(file));
+  assertPagesFound(site, file => file === 'index.html' || /^(?:examples|docs)\//.test(file), { address });
   return listed.length;
 }
 
