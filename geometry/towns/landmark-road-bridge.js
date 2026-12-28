@@ -197,8 +197,7 @@ export function buildRoadBridge(spec, options = {}) {
   if (rooms)
     for (const side of [1, -1]) layRooms({ walls, glass, level, random }, { side, half, length, opening, opens, frame, deckAt, painted });
   if (lampsAt !== 'none' && !isFar)
-    for (let u = 12; u < length - 6; u += 27)
-      for (const side of lampsAt === 'middle' ? [0] : [1, -1]) lamp(walls, [u, deckAt(u) + (side ? KERB : 0), side * (road + 0.35)], side);
+    for (const { u, side } of lampPlaces(length, lampsAt)) lamp(walls, [u, deckAt(u) + (side ? KERB : 0), side * (road + 0.35)], side);
   if (opens)
     for (const u of opening)
       for (const side of [1, -1]) keeper(walls, [u, deckAt(u), side * (half + 1.7)], { painted, level, down: UNDER });
@@ -213,6 +212,14 @@ function* rodPlaces({ length, opening, rods, random }) {
     if (u > opening[0] - 6 && u < opening[1] + 6 && opening[1] > opening[0]) continue;
     yield { u, side, lean: random(i, 3, 5) };
   }
+}
+
+// Where the lamps of one so long stand: `side` 0 is its middle.
+function lampPlaces(length, lampsAt = 'sides') {
+  const sides = { sides: [1, -1], middle: [0], none: [] }[lampsAt],
+    places = [];
+  for (let u = 12; u < length - 6; u += 27) places.push(...sides.map(side => ({ u, side })));
+  return places;
 }
 
 // The rooms under one side of the deck: floor, glazed front, ceiling and the rail of the walk before them.
@@ -333,4 +340,22 @@ export function bridgeAnglers({ x, y = 0, z, yaw = 0, size: [length, breadth] },
       along = u - length / 2 + 0.35;
     return { x: x + ax * along - az * out, y: y + deckAt(u) + KERB, z: z + az * along + ax * out, yaw: Math.atan2(-az * side, ax * side) };
   });
+}
+
+/**
+ * The pools its lamps throw on its roadway by night.
+ *
+ * @param {import('./city-quarter.js').Landmark} spec As {@link buildRoadBridge} takes it.
+ * @param {RoadBridgeForm} [form]
+ * @returns {import('../../math/light/lamp-texels.js').Glow[]} For `more` of `lightStreets`: one under each head, metres.
+ */
+export function bridgeGlows({ x, z, yaw = 0, size: [length, breadth] }, { walk = 3.6, lampsAt } = {}) {
+  const [ax, az] = [Math.cos(yaw), Math.sin(yaw)];
+  return lampPlaces(length, lampsAt).flatMap(({ u, side }) =>
+    (side ? [-side] : [1, -1]).map(way => {
+      const along = u - length / 2,
+        out = side * (breadth / 2 - walk + 0.35) + way * 1.65;
+      return { x: x + ax * along - az * out, z: z + az * along + ax * out, height: 7.5, reach: 24, strength: 0.95 };
+    }),
+  );
 }

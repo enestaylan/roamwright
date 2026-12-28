@@ -9,7 +9,7 @@ import { orderCityHouses } from 'roamwright/geometry/towns/city-house-jobs.js';
 import { buildGarland, garlandGlows } from 'roamwright/geometry/towns/street-garlands.js';
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
 import { buildFarShore } from 'roamwright/geometry/towns/far-shore.js';
-import { buildRoadBridge } from 'roamwright/geometry/towns/landmark-road-bridge.js';
+import { bridgeGlows, buildRoadBridge } from 'roamwright/geometry/towns/landmark-road-bridge.js';
 import { createPieceBatch } from 'roamwright/rendering/batches/piece-batch.js';
 import { RENDER_LAYERS } from 'roamwright/rendering/gpu/context.js';
 import { createCityAir } from 'roamwright/rendering/towns/city-air.js';
@@ -36,7 +36,7 @@ import { HEAD_WALLS, LEVELS, NEAR, QUAY_LINE } from './karakoy.js';
 import { hill, landOptions } from './land.js';
 import { SHRINES } from './outlines.js';
 import { places, views } from './place.js';
-import { BRIDGE, LANDING, bridgeDecks } from './quay.js';
+import { BRIDGE, LANDING, bridgeDecks, quayGarlands } from './quay.js';
 import { soundsOfTown } from './sounds.js';
 import { garlandsOf } from './square.js';
 import { queueRopes, raiseTower, towerFloods } from './tower.js';
@@ -116,7 +116,10 @@ async function build(world) {
   const { decks } = createQuayside({ group, material: solid, glass: createCityGlass(glassUniforms), ...QUAYSIDE }),
     shores = createShoreLights({ group, uniforms, rows: lightsOf(hill.heightAt) });
   world.spaces.decks.push(...decks, ...bridgeDecks());
-  const lines = garlandsOf({ streets: hill.map.streets, isHouse: (x, z) => quarter.houseAt(x, z) >= 0, heightAt: hill.heightAt }),
+  const lines = [
+      ...garlandsOf({ streets: hill.map.streets, isHouse: (x, z) => quarter.houseAt(x, z) >= 0, heightAt: hill.heightAt }),
+      ...quayGarlands,
+    ],
     strung = new CityFaces();
   for (const line of [...lines, ...queueRopes(hill.heightAt)]) buildGarland(strung, line);
   const { walls, glass, lit } = raiseTower(hill.heightAt),
@@ -126,7 +129,7 @@ async function build(world) {
   lightStreets(uniforms, {
     items: quarter.fittings.items,
     houses: quarter.houses,
-    more: [...lit, ...lines.flatMap(line => garlandGlows(line, hill.heightAt))],
+    more: [...lit, ...bridgeGlows(BRIDGE.spec, BRIDGE.form), ...lines.flatMap(line => garlandGlows(line, hill.heightAt))],
   });
   addHouses(world.spaces, [
     ...quarter.houses.map(({ footprint, y, height }) => ({ points: footprint, y0: y - 6, y1: y + height })),

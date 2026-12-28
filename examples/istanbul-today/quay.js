@@ -170,7 +170,7 @@ const cratesOf = own => ({ across: 1 + Math.floor(own(1) * 4), high: 2 + Math.fl
 const STALLS = [-74, -68.5, -63, -52, -46.5, -41].map((x, i) => ({ x, z: 409 - 0.02 * (x + 74), yaw: 0.05, pick: hash(i, 71) }));
 /** The things, as rows for `planMappedQuarter`. */
 export const quayThings = [
-  ...row('lamp', [...besideLine(west, 7.2, 24), ...besideLine(EAST, 6, 26, 9)]),
+  ...row('lamp', [...besideLine(west, 7.2, 19), ...besideLine(EAST, 6, 21, 9)]),
   ...row('bench', besideLine(EAST, 3.1, 9)).map(bench => ({ ...bench, yaw: bench.yaw + Math.PI })),
   ...row('bin', [...besideLine(EAST, 3.4, 27, 14), ...besideLine(MARKET, 7.6, 31, 20)]),
   // fish on ice under red cloths, one stall beside the other
@@ -234,6 +234,21 @@ export const quayThings = [
   ...GROVE.map(([x, z], i) => ({ kind: 'bench', x: x + 1.6, z: z + 1.4, yaw: hash(i, 141) * 6.3 })),
   ...[[78, 398], [90, 380]].map(([x, z]) => ({ kind: 'bin', x, z })), // prettier-ignore
 ];
+/** Strings of bulbs in a zigzag over the fish stalls and the low tables, on posts, for `buildGarland`. */
+export const quayGarlands = [
+  [-76, -38, 5],
+  [-33, -13, 5],
+].flatMap(([from, to, step]) => {
+  // prettier-ignore
+  const post = i => [from + i * step, LEVELS.quay + 3.5, i % 2 ? 415.4 : 407.2 - 0.02 * i];
+  return Array.from({ length: Math.round((to - from) / step) }, (_, i) => ({
+    from: post(i),
+    to: post(i + 1),
+    sag: 0.55,
+    every: 0.75,
+    posts: 3.5,
+  }));
+});
 /** Trees on the square and before the hall. */
 export const quayTrees = TREES.map(asPlace);
 

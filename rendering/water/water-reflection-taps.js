@@ -23,6 +23,10 @@ export const WATER_REFLECTION_TAP = /* glsl */ `
         }
       }
       void smearedRefl(vec2 baseUv, float smearY, inout vec3 sumColor, inout float sumWeight) {
+        #ifdef FINE_SMEAR
+        // each point of the picture looks a little higher or lower than the next, so that a bright gap under a dark bridge is no row of flat bars
+        baseUv.y += (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5) * 0.5 * smearY;
+        #endif
         if (smearY < 0.0022) {
           accumulateReflTap(baseUv, -0.35 * smearY, 0.5, sumColor, sumWeight); accumulateReflTap(baseUv, 0.35 * smearY, 0.5, sumColor, sumWeight);
         } else {

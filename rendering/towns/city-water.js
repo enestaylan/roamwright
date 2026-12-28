@@ -101,6 +101,7 @@ export function createCityWater({
     matchTarget,
   });
   deep.needsUpdate = true;
+  open.defines = { ...open.defines, FINE_SMEAR: '' };
   uniforms.uDeep.value.setRGB(...deepColour);
   mesh.position.set((x0 + x1) / 2, level, (z0 + z1) / 2);
   mesh.name = 'city-water';

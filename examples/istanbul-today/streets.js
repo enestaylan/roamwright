@@ -3,6 +3,7 @@
  * @module
  */
 import { pavedSquare, pavedWays } from 'roamwright/geometry/ground/paved-ways.js';
+import { roadMarks } from 'roamwright/geometry/ground/road-marks.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { stripBeside } from 'roamwright/math/plane/ways.js';
 import { GARDEN, NORTH_SHORE, SOUTH_SHORE, SQUARE } from '../galata-ground/map.js';
@@ -10,6 +11,12 @@ import { TOWER } from '../galata-ground/tower.js';
 import { CAUSEWAY, HEAD_SQUARE, LEVELS, NEAR, QUAY, QUAY_STAIRS, ROADWAY, STAIR_HEADS, byBridge } from './karakoy.js';
 
 const ON_CAUSEWAY = [byBridge(0, 17.4), byBridge(CAUSEWAY.from, 17.4), byBridge(CAUSEWAY.from, -17.4), byBridge(0, -17.4)]; // the roadway there
+// its lanes go on from the bridge's
+const LANE_LINES = { line: [byBridge(-42, 0), byBridge(0, 0)], y: LEVELS.bridge, wear: 0.6 },
+  MARKS = roadMarks([
+    { ...LANE_LINES, at: [-13.9, -10.4, -6.9, 6.9, 10.4, 13.9], width: 0.14, dash: [3, 6] },
+    { ...LANE_LINES, at: [-3.5, 3.5], width: 0.14 },
+  ]);
 const SHORE = 16; // metres of paving along the far shores
 const LAND = 6144; // metres, the side of all the land there is
 
@@ -67,6 +74,7 @@ export function layTown({ heightAt, map }) {
       ...STAIR_HEADS,
       { points: ROADWAY, group: 'road', surface: 'asphalt', colour: 0x4a4b4d, wear: 0.6 },
       { points: ON_CAUSEWAY, y: LEVELS.bridge, group: 'road', surface: 'asphalt', colour: 0x4a4b4d, wear: 0.6 },
+      ...MARKS,
       ...square,
       { points: readMapLine(TEA_GARDEN), surface: 'gravel', colour: 0xa09480, edge: { width: 0.2, rise: 0.04 } },
       { points: readMapLine(GARDEN), rise: 0.12, surface: 'grass', colour: 0x66713f, edge: { width: 0.25, rise: 0.16 } },

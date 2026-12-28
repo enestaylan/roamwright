@@ -42,3 +42,9 @@ test('lines lie to the right as one goes along, follow a bend, and are left out 
   assert.equal(ground.surfaceAt(-3, 11), 'marking');
   for (const [x, z] of [[-14, 10], [-14, 20], [-9, 25]]) assert.equal(ground.areaAt(x, z).colour, 0x3f7f58); // prettier-ignore
 });
+
+test('marks lie at the height of a road that has one of its own', () => {
+  const line = [[0, 0], [0, 9]]; // prettier-ignore
+  assert.ok(roadMarks([{ line, y: 6.5, dash: [3, 1] }]).every(({ y }) => y === 6.5));
+  assert.ok(roadMarks([{ line }]).every(area => !('y' in area)));
+});

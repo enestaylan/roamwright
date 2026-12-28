@@ -21,8 +21,8 @@ const BUSY = 130; // metres from the tower within which people walk
 
 // The cats of Galata and its dogs, who sleep where they like: where, how many, and how far they stray.
 const BEASTS = [
-  { kind: 'cat', spots: [[20, -14, 4, 5], [33, -5, 3, 6], [-28, -32, 1, 3], [-16, -20, 1, 3], [24, 27, 2, 4], [8, -32.6, 2, 2], [-44, 6, 2, 4], [40, -20, 1, 3]] }, // prettier-ignore
-  { kind: 'dog', spots: [[-6, -24, 1, 4], [12, -22, 1, 3]] }, // prettier-ignore
+  { kind: 'cat', spots: [[20, -14, 4, 5], [33, -5, 3, 6], [-28, -32, 1, 3], [-16, -20, 1, 3], [24, 27, 2, 4], [8, -32.6, 2, 2], [-44, 6, 2, 4], [40, -20, 1, 3], [-58, 411, 5, 6], [-24, 408, 3, 5], [-100, 416, 3, 7], [12, 404, 2, 5], [84, 400, 3, 8]] }, // prettier-ignore
+  { kind: 'dog', spots: [[-6, -24, 1, 4], [12, -22, 1, 3], [-6, 409, 1, 5], [92, 420, 1, 6]] }, // prettier-ignore
 ];
 
 /**
