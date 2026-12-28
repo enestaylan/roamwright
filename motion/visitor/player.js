@@ -254,6 +254,10 @@ export function createPlayer(spatial, options = {}) {
         nx = hit.x;
         nz = hit.z;
       }
+      if (overhead.push?.(nx, nz, player.y - eye, bodyRadius(space))) {
+        nx = hit.x;
+        nz = hit.z;
+      }
       if (canStand(space, nx, nz, stepx / stepLength, stepz / stepLength)) {
         player.x = nx;
         player.z = nz;

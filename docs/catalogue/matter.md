@@ -1051,7 +1051,7 @@ buildFitting(faces, { kind: 'bench', x: 0, y: 0, z: 0, yaw: 0, pick: 0.4 });
 scene.add(cityMesh(faces, createCityMaterial(cityUniforms())));
 ```
 
-**Gives back:** The mesh. **Shown by:** [modern-town-traffic.js](../../examples/modern-town-traffic.js).
+**Gives back:** The mesh. **Shown by:** [modern-town-traffic.js](../../examples/modern-town-traffic.js), [times-square/world.js](../../examples/times-square/world.js).
 
 ## The grain and the marks of skin, one image for everybody
 
@@ -1253,6 +1253,21 @@ const road = [[0, 0], [0, -40], [30, -70]];
 ```
 
 **Gives back:** The steps.
+
+## The wall between two rooms of a plan, or the outline of several pieces together
+
+`overlapsOf` of `math/plane/shared-edges.js`. Where outlines that lie side by side touch: the wall two rooms share, what is left of an edge once its neighbours are known, the outline round several pieces. Outlines run counter-clockwise seen from above, as `polygon.js` has it, so that two neighbours go along a shared edge opposite ways. Pure arithmetic, worker-safe.
+
+```js
+import { outlineRound, overlapsOf } from 'roamwright/math/plane/shared-edges.js';
+
+const left = [[0, 0], [0, 4], [5, 4], [5, 0]],
+  right = [[5, 1], [5, 6], [9, 6], [9, 1]];
+overlapsOf([left[2], left[3]], right); // [{ from: 0, to: 3, side: 0 }]: metres along the edge
+outlineRound([left, right]); // the one or more lines round both
+```
+
+**Gives back:** Metres along the edge, in order, and which of the outline's sides it is.
 
 ## The walls round a house or a yard from its corners, with a gap for its door
 
