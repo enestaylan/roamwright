@@ -6,7 +6,7 @@ const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
 
-require('../test/turn-waits.cjs'); // no place in the line comes from whoever runs these
+const { waitFor } = require('../test/turn-waits.cjs'); // no place in the line comes from whoever runs these
 const TOOLS_DIR = __dirname;
 
 test('turns.sh exports parameterized SWEEP, COUNT and TAKE_TURN snippets for the configured work directory', () => {
@@ -134,12 +134,16 @@ function busyMac(t) {
   const bin = path.join(home, 'bin');
   for (const folder of [w, bin]) fs.mkdirSync(folder);
   const says = (name, script) => fs.writeFileSync(path.join(bin, name), `#!/bin/sh\n${script}\n`, { mode: 0o755 });
-  const mac = (idle, free) => {
+  // a Mac of 24 GB: its idle cores and free memory in %, the MB swapped out and the memory pressure
+  const mac = (idle, free = 60, swapped = 0, pressure = 1) => {
     says('top', `echo "CPU usage: 1.0% user, 1.0% sys, ${idle}.5% idle"`);
-    says('sysctl', `case "$*" in *memorystatus*) echo ${free} ;; *) echo 10 ;; esac`);
-    says('memory_pressure', `echo "System-wide memory free percentage: ${free}%"`);
+    says(
+      'sysctl',
+      `case "$*" in *level) case "$*" in *pressure*) echo ${pressure} ;; *) echo ${free} ;; esac ;; *memsize) echo ${24 * 2 ** 30} ;;
+*swapusage) echo "total = 9216.00M  used = ${swapped}.00M  free = 1.00M" ;; *) echo 10 ;; esac`,
+    );
   };
-  mac(60, 60);
+  mac(60);
   const sh = (script, vars = '', timeout = 120000) =>
     spawnSync('sh', ['-c', `RUNNER_WORK_DIR=w ${vars} . "$1/turns.sh"; ${script}`, '--', TOOLS_DIR], {
       encoding: 'utf8',
@@ -155,15 +159,16 @@ function busyMac(t) {
     });
     fs.mkdirSync(path.join(w, `turn-${name}`));
     fs.writeFileSync(path.join(w, `turn-${name}.pid`), `${run.pid} test normal lane\n`);
+    return run.pid;
   };
   const frees = name => {
     fs.rmdirSync(path.join(w, `turn-${name}`));
     fs.rmSync(path.join(w, `turn-${name}.pid`), { force: true });
   };
-  return { w, mac, sh, holder, frees };
+  return { home, w, mac, says, sh, holder, frees };
 }
 
-test("a lane's suite has a place beside the three turns, another beside it while cores and memory are free, and no measurement beside it", t => {
+test("a lane's suite has a place beside the three turns, another beside it while cores are free, and no measurement beside it", t => {
   const { w, mac, sh, holder, frees } = busyMac(t);
   const count = () => sh('sh -c "$SUITE_COUNT"').stdout.trim();
   const take = 'trap "$RELEASE_TURN" EXIT; eval "$TAKE_SUITE"; echo turn=$TURN';
@@ -173,18 +178,16 @@ test("a lane's suite has a place beside the three turns, another beside it while
   assert.match(sh(take).stdout, /turn=1s/);
   assert.ok(!fs.existsSync(path.join(w, 'turn-1s')) && !fs.existsSync(path.join(w, 'turn-1s.pid')));
   for (const turn of [1, 2, 3]) frees(turn);
-  // beside one at work: not in its first twenty seconds, nor with too few cores or too little memory free, nor beside a gate
+  // beside one at work: not in its first twenty seconds, nor with too few cores free, nor beside a gate
   holder('1s');
   assert.equal(count(), '3');
   const before = new Date(Date.now() - 60_000);
   fs.utimesSync(path.join(w, 'turn-1s.pid'), before, before);
   assert.equal(count(), '1');
   assert.match(sh(take).stdout, /turn=2s/);
-  mac(30, 60);
+  mac(30);
   assert.equal(count(), '3');
-  mac(60, 20);
-  assert.equal(count(), '3');
-  mac(60, 60);
+  mac(60);
   fs.mkdirSync(path.join(w, 'turn-gate'));
   fs.writeFileSync(path.join(w, 'turn-gate/one'), `${process.pid} test\n`);
   assert.equal(count(), '3');
@@ -210,39 +213,25 @@ test("a lane's suite has a place beside the three turns, another beside it while
   assert.ok(!fs.existsSync(path.join(w, 'turn-2s')));
 });
 
-test('a fourth and a fifth look start while cores and memory are free, none beside a gate, and a measurement waits for them', t => {
+test('a fourth and a fifth look start while cores are free, none beside a gate, and a measurement waits for them', t => {
   const { w, mac, sh, holder, frees } = busyMac(t);
-  const vars = 'RUNNER_LOOKS_MOST=5 RUNNER_ROOM_MEMORY=35';
+  const vars = 'RUNNER_LOOKS_MOST=5';
   const count = () => sh('sh -c "$COUNT"', vars).stdout.trim();
   const take = 'trap "$RELEASE_TURN" EXIT; eval "$TAKE_TURN"; echo turn=$TURN';
-  const settled = () => {
-    const before = new Date(Date.now() - 60_000);
-    for (const pid of fs.readdirSync(w).filter(name => /^turn-\d\.pid$/.test(name))) fs.utimesSync(path.join(w, pid), before, before);
-  };
   for (const turn of [1, 2, 3]) holder(turn);
-  mac(60, 70);
-  assert.equal(count(), '3', 'the last three have only begun, and their memory does not show');
-  mac(60, 60);
   for (const look of [4, 5]) {
-    settled();
     assert.equal(count(), '2');
     assert.match(sh(take, vars).stdout, new RegExp(`turn=${look}`));
     assert.ok(!fs.existsSync(path.join(w, `turn-${look}`)), 'it gives its turn back');
-    assert.equal(sh('sh -c "$COUNT"', 'RUNNER_ROOM_MEMORY=35').stdout.trim(), '3', 'three where no more is asked for');
-    for (const [idle, free] of [
-      [19, 60],
-      [60, 34],
-    ]) {
-      mac(idle, free);
-      assert.equal(count(), '3');
-    }
-    mac(60, 60);
+    assert.equal(sh('sh -c "$COUNT"').stdout.trim(), '3', 'three where no more is asked for');
+    mac(19);
+    assert.equal(count(), '3');
+    mac(60);
     holder('g1');
     assert.equal(count(), '3', 'a gate has a run there');
     frees('g1');
     holder(look);
   }
-  settled();
   assert.equal(count(), '3', 'a sixth');
   const hold = 'trap "$RELEASE_HOLD" EXIT; eval "$HOLD_TURNS"; echo measured';
   for (const turn of [1, 2, 3, 4]) frees(turn);
@@ -253,6 +242,78 @@ test('a fourth and a fifth look start while cores and memory are free, none besi
     fs.readdirSync(w).filter(name => /^turn-\d/.test(name)),
     [],
   );
+});
+
+test('nothing starts without room in memory: what comes first on that Mac, what is swapped out and what has just begun are counted, and the wait is no fault', async t => {
+  const { home, w, mac, says, sh, holder } = busyMac(t);
+  const vars = `RUNNER_FLOOR_KEEP=3072 RUNNER_FLOOR_NEEDS="look=4096 small=1024" RUNNER_FLOOR_RESPECT=guest RUNNER_FLOOR_MOST="cat ${home}/most"`;
+  const kind = (name, more = '') => `${vars} RUNNER_FLOOR_KIND=${name} ${more}`;
+  const count = (name = 'look', more = '') => sh('sh -c "$COUNT"', kind(name, more)).stdout.trim();
+  const holds = (guest, most) => {
+    says('ps', `case "$*" in *rss=,comm=*) echo "${guest * 1024} /x/guest" ;; *) exec /bin/ps "$@" ;; esac`);
+    fs.writeFileSync(path.join(home, 'most'), String(most));
+  };
+  // 12 GB free, 3 never given out, 6 of the guest's own of which it holds 4: 7 are left, and 3 once it is given 10, the next time asked
+  holds(4096, 6144);
+  mac(60, 50);
+  assert.equal(count(), '0');
+  holds(4096, 10240);
+  assert.deepEqual([count(), count('small'), count('look', 'RUNNER_PRIORITY=1')], ['4', '0', '4'], 'a gate asks too');
+  assert.match(sh('sh -c "$FLOOR_SAYS"', kind('look')).stdout, /^no room: 12\.0 GB free, 6\.0 of them owed/);
+  // what is swapped out comes back too, and is most of what the guest does not hold: the greater counts, not both
+  holds(4096, 6144);
+  mac(60, 50, 5120);
+  assert.equal(count(), '0');
+  mac(60, 50, 5130);
+  assert.equal(count(), '4');
+  mac(60, 90, 0, 2);
+  assert.equal(count('small'), '4', 'under pressure nothing starts');
+  // two at once with room for one: the other waits past its tries, says why once, and then goes on
+  mac(60, 50);
+  const take = 'trap "$RELEASE_TURN" EXIT; eval "$TAKE_TURN; $FLOOR_TAKE"; echo began; until [ -e ~/ends ]; do sleep 0.1; done';
+  const runs = [1, 2].map(() => {
+    const run = { said: '' };
+    run.child = spawn(
+      'sh',
+      ['-c', `RUNNER_WORK_DIR=w ${kind('look', 'RUNNER_TURN_TRIES=2')} . "$1/turns.sh"; ${take} # /w/`, '--', TOOLS_DIR],
+      {
+        env: { ...process.env, HOME: home, PATH: `${path.join(home, 'bin')}:${process.env.PATH}`, RUNNER_TURN_POLL: '0.2' },
+      },
+    );
+    for (const stream of ['stdout', 'stderr']) run.child[stream].on('data', text => (run.said += text));
+    t.after(() => run.child.kill('SIGKILL'));
+    return run;
+  });
+  const began = () => runs.filter(({ said }) => /began/.test(said)).length;
+  await waitFor(() => began() === 1 && runs.some(({ said }) => /waiting for memory/.test(said)), 'one of the two runs to begin');
+  await new Promise(resolve => setTimeout(resolve, 1500));
+  assert.equal(began(), 1);
+  assert.equal(count('small'), '4', 'one that asks later does not pass it');
+  const elsewhere = sh('eval "$FLOOR_TAKE"', kind('look', 'RUNNER_FLOOR_WAIT=1'));
+  assert.equal(elsewhere.status, 75, 'one that may go elsewhere does');
+  fs.writeFileSync(path.join(home, 'ends'), '');
+  await waitFor(() => began() === 2, 'the other to begin');
+  await waitFor(() => runs.every(({ child }) => child.exitCode === 0), 'both to end');
+  assert.equal(
+    runs
+      .map(({ said }) => said)
+      .join('')
+      .split('waiting for memory').length,
+    2,
+    'said once',
+  );
+  assert.deepEqual(
+    [...fs.readdirSync(path.join(w, 'turn-floor')), ...fs.readdirSync(path.join(w, 'turn-short'))],
+    [],
+    'nothing is left of them',
+  );
+  // one at work for half a minute shows in what is free
+  const at = path.join(w, 'turn-floor', String(holder(1)));
+  fs.writeFileSync(at, `${path.basename(at)} test normal 4096 look lane\n`);
+  assert.equal(count(), '4');
+  const before = new Date(Date.now() - 31_000);
+  fs.utimesSync(at, before, before);
+  assert.equal(count(), '1');
 });
 
 test('RUNNER_PRIORITY takes a gate turn at once though the lanes hold all three, a priority measurement goes ahead of waiting normal callers, and dead priority tickets are swept', async t => {
