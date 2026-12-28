@@ -23,7 +23,11 @@ kit.update(dt, daylight);
 building.update(dt, { camera, bodies: [visitor, ...walkers], visitor });
 ```
 
-The land has a hole where the building stands: `layGround({ holes: [groundUnder(plan)], ... })`. `test/walk-in-building.html` is a page with three of them: a house with a hall through two storeys, a gallery and a cellar; a lecture hall under a pitched roof; two storeys round a court.
+The land has a hole where the building stands: `layGround({ holes: [groundUnder(plan)], ... })`. `test/walk-in-building.html` is a page with four of them: a house with a hall through two storeys, a gallery and a cellar; a lecture hall under a pitched roof; two storeys round a court; a hall open to a skylight with arches, a round stair and all that can stand round a house.
+
+## Whole buildings to read
+
+`examples/bilkent/buildings/` has buildings of a university of today as such plans, one a file, each with what stands `around` it: an office tower of eight storeys, lecture rooms, laboratories round a court, a refectory over its kitchen, a café. `test/bilkent-doors-and-walls.test.js` tries every file laid there: a visitor goes in and out by each door, walking and flying, the revolving ones too, past the furniture, and is held by every outer wall on every storey. Write such a test for a place of your own, and let it count its tries.
 
 ## Reading a plan by itself
 
@@ -32,6 +36,7 @@ The land has a hole where the building stands: `layGround({ holes: [groundUnder(
 | a plan                             | `readBuilding(plan)` (`geometry/premises/building-plan.js`): its rooms, walls, doors, stairs and fronts, and an error that names the room where something cannot stand |
 | a walker and no picture            | `createPrismField(buildingSolids(readBuilding(plan)))` (`building-solids.js`, `motion/solids/prism-field.js`)                                                          |
 | a building seen from afar only     | `buildOutside(readBuilding(plan))` (`building-outside.js`)                                                                                                             |
+| the ground before its doors        | `groundAround(plan, around)` (`around-house.js`): areas and flights for `layGround`, levels for `workedHeights`                                                        |
 | a question what is seen from where | `createRoomSight(readBuilding(plan))` (`room-sight.js`)                                                                                                                |
 
 All of it but the pictures runs in a worker and in Node. A plan is plain data, with no functions in it. Metres everywhere, heights upwards; a plan has its own frame, `[x, z]`, x to the right (east when it is not turned), z towards the reader (south). Colours are `0xrrggbb`.
@@ -85,12 +90,12 @@ const rooms = { cut: 'z', at: [6, 8.4], parts: [ // cut by lines z = 6 and z = 8
 | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `name`      | its name within the storey, by which others speak of it; the same name may stand in another storey                                                                                                                                                                                                                                                                                                                                                                            |
 | `doors`     | its ways out, below. Each door is told once, by one of its two rooms                                                                                                                                                                                                                                                                                                                                                                                                          |
-| `sides`     | how it is parted from a neighbour where that is no wall: `{ hall: 'open', lab: 'glass' }`. `'open'` leaves the wall out (and puts a rail where one would fall), `'glass'` is a glazed wall. Told once, by either                                                                                                                                                                                                                                                              |
+| `sides`     | how it is parted from a neighbour where that is no wall: `{ hall: 'open', lab: 'glass' }`. `'open'` leaves the wall out (and puts a rail where one would fall), `'glass'` is a glazed wall, `{ arches: { across: 3, tiers: [{ foot: 0, high: 2.9, wide: 2.6 }] } }` a wall one goes and sees through between its piers, with the words of `piercedWall`. Told once, by either                                                                                                 |
 | `over`      | `'hall'`: it is the upper part of the room of that name in the storey below, and has no floor. A gallery round it says `sides: { hall: 'open' }`                                                                                                                                                                                                                                                                                                                              |
 | `sky: true` | a court or a roof terrace: open above, its walls are outer walls with the front's windows; a neighbour's `sides` towards it may say `'glass'` or `'open'`. **A court through several storeys** is told in each: `{ name: 'court', sky: true, floor, things }` in the lowest, `{ name: 'court', sky: true, over: 'court' }` in every one above; there an `'open'` side has a parapet of one metre. Where a court touches the building's outline it is a yard, open to the land |
 | `floor`     | `{ surface, colour, wear }`                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | `wall`      | `{ surface, colour, wear, dado: { high, surface, colour } }`; `walls: [{ near: [x, z], ... }]` for one that is otherwise                                                                                                                                                                                                                                                                                                                                                      |
-| `ceiling`   | `{ surface, colour, high }`: `high` where it hangs lower than the storey; `null` for the bare slab                                                                                                                                                                                                                                                                                                                                                                            |
+| `ceiling`   | `{ surface, colour, high }`: `high` where it hangs lower than the storey; `null` for the bare slab; `'open'` for none at all and no roof over it either: a skylight stands there, as a thing of `around`                                                                                                                                                                                                                                                                      |
 | `lamps`     | `{ every: 3, colour, power, kind }`, a grid of flat lamps; `null` for none                                                                                                                                                                                                                                                                                                                                                                                                    |
 | `columns`   | `{ every: [6, 6], at?: [[x, z], ...], wide: 0.45, round: false, surface, colour }`                                                                                                                                                                                                                                                                                                                                                                                            |
 | `use`       | one of the engine's `ROOM_USES` by name (`'classroom'`, `'office'`, `'refectory'`, ...), or a list of the same form. Its front wall is the one with the room's first door                                                                                                                                                                                                                                                                                                     |
@@ -136,6 +141,10 @@ const doors = [
 - The hole has a rail on every side but the one where one arrives. Also `rise: 0.165` (about how high a step is), `surface`, `colour`, `rail`.
 - A stair stands within one room; the room above it says nothing of it.
 
+A round one: `{ round: [x, z], well: 0.6, wide: 1.2, turn: 4.7, from: 0, steps }`, and the words of `roundStair`: `well` is the radius left free in its middle, `turn` the radians it goes round (more than 5.8 would come up under itself), `from` where it begins, 0 to the south and on towards the east. The floor above has a round hole for it but for the slice the stair leaves out, on which one arrives.
+
+Where a stair arrives at the open edge of a gallery, the rail leaves its breadth free by itself.
+
 ## The front
 
 `{ wall: { surface, colour, wear }, thick: 0.35, margin: 1.1, windows, piers, bands, base, crown, storeys }`
@@ -154,19 +163,61 @@ What a wall is goes by this order, the later over the earlier: `front`, the stor
 
 The holes are true ones: whoever stands outside sees the room behind, whoever stands within sees the land.
 
+## Around a house
+
+What stands outside a house and belongs to it is `around`, told to `createWalkInBuilding({ plan, around, ... })`, or a word of the plan itself. It is in the plan's own frame, `[x, z]` as in the plan, and **every height is told over the plan's ground floor**, as `y` in a room is told over the room's floor.
+
+| Word         | What it is                                                                                                                                                                                                                                                                                                                         |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `things`     | rows as in a room: `{ thing, places: [[x, z, turn], ...], y, ...the words of that thing }`. Canopies (`doorCanopy`, `glassCanopy`, `domeAwning`), letters (`wallName`), lamps, flagpoles, planters, a skylight on a roof                                                                                                           |
+| `flights`    | steps, as `layFlight` takes them: `{ from, to, y0, y1, width, steps, landings, cheeks, rail, surface, colour }`. `y0` is the level the land gets at `from`; the land is level from its top to the door                                                                                                                             |
+| `ramps`      | `{ from, to, y0, y1, width, rail, wall: { high, surface, colour }, surface, colour }`: as a flight without steps. `width`, as in a flight, not `wide`                                                                                                                                                                              |
+| `aprons`     | level paving before a door: `{ outline, y, surface, colour, wear }`; the ground lies at `y` there                                                                                                                                                                                                                                  |
+| `porches`    | a level roof on piers: `{ outline, under, thick, surface, colour, piers: { places: [[x, z], ...], size: [wide, deep], round, surface, colour }, y }`; `under` is how high its underside is over `y`, the level its piers stand on (0)                                                                                              |
+| `decks`      | a level way one walks over, free of the ground: `{ outline, y, thick, surface, colour, rail: { colour }, parapet: { high, surface, colour }, open: [[x, z], ...] }`; the edge nearest to each point of `open` has no rail                                                                                                          |
+| `colonnades` | `{ line: [[x, z], ...], foot, high, every, pair, column: { kind: 'square' or 'round' or 'fluted', broad }, beam: { high, deep }, roof: 'wall' or metres, gap: { near, wide, columns: { kind, broad, many } }, surface, colour }`. `high` counts to the beam's underside. `roof: 'wall'` goes back to the nearest wall of the house |
+| `bridges`    | a covered way from house to house: `{ from, to, y, wide, high, glazed or (wall and windows) or open, name }`. The house it is written at says `y`; each of the two houses has a door of its own there, `kind: 'open'`                                                                                                              |
+
+- One word for one thing: what is walked on or passed under is `surface`, `colour`, `wear`, as everywhere in a plan. Things have the words of their kind (`color`).
+- A part that belongs to two houses stands in the `around` of one of them.
+- Creepers and plants are not in it.
+
+Porches, decks, colonnades, bridges and things come with the house. Steps, ramps and aprons are laid with the ground, so that no grass grows through them:
+
+```js
+import { workedHeights } from 'roamwright/geometry/ground/ground-heights.js';
+import { layGround } from 'roamwright/geometry/ground/laid-ground.js';
+import { groundAround } from 'roamwright/geometry/premises/around-house.js';
+import { groundUnder } from 'roamwright/geometry/premises/building-plan.js';
+
+const plan = {
+  name: 'Reading room',
+  outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
+  storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [6, 8], wide: 1.8 }] } }],
+};
+const around = {
+  flights: [{ from: [6, 11], to: [6, 9.8], y0: -0.6, y1: 0, width: 3, steps: 4 }],
+  things: [{ thing: 'doorCanopy', wide: 3, places: [[6, 8, 0]] }],
+};
+const { areas, flights, grades } = groundAround(plan, around),
+  ground = layGround({
+    ...{ rect: { x0: -40, z0: -40, x1: 40, z1: 40 }, areas, flights, holes: [groundUnder(plan)] },
+    heightAt: workedHeights({ heightAt: (x, z) => -0.6 - z * 0.01, grades }), // the land comes to the foot of the steps and to the paving
+  });
+```
+
 ## What it is not
 
 - Walls that lean outward, lifts, signs beside doors, rails of glass and glass in a roof are not there yet.
 - A `use` or a `thing` the engine does not have by that name is refused by name when its room is built; so is a word that a thing does not know.
-
-- Two buildings joined by a bridge are two plans and a third for the bridge, whose doors stand against theirs.
+- Two buildings wall to wall, or joined by a bridge, are two plans, each with a door in the same place; one of the two says `kind: 'open'`.
 - Wings that stand at different angles are one outline with slanting cuts, or two plans side by side.
-- Canopies, letters on a wall, ivy, steps and ramps before a door are not in the plan: they are things of the place.
 
 ## What is drawn, and when
 
 - The outside is one mesh of walls and roof, and one of panes. Far off each pane shows a painted room. Within 38 metres (`reach.seesIn`) the pane is clear wherever the room behind it is built and in sight.
 - Rooms are built one at a time as somebody comes within 55 metres (`reach.builds`): first those that are seen, then those beside them. The walls stand in one frame, the furniture comes a thing at a time in the next ones, and then the light of windows and lamps. Beyond 95 metres (`reach.forgets`) they are let go.
+- What stands round a building is drawn from the first; its canopies, letters and lamps are built within 160 metres (`reach.around`) and stay.
 - Each frame draws only the rooms that can be seen: from the room the eye is in, on through every doorway, window, stairwell and open or glazed side, each time by what is left of the picture. A shut door of wood hides what is behind it.
 - `building.told` says how many rooms are drawn (`seen`), how many are kept (`built`), and how many had to be built in the very frame that showed them (`shells`), which happens only to one who is set down indoors.
 

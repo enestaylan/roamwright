@@ -53,8 +53,9 @@ function passes([ax, az], [bx, bz], [x, z]) {
 export const redSteps = stepStand({
   ...{ x: 48.7, z: -128.6, yaw: -0.489, y: RISE },
   ...{ width: 10, back: 15.5, deep: 17.6, high: 5, steps: 27 },
-  tread: { surface: 'lamp', colour: 0xc8102e, wear: 0 },
-  nose: { width: 0.04, surface: 'lamp', colour: 0x7d0a1c, wear: 0 },
+  tread: { surface: 'lamp', colour: 0xee1f3d, wear: 0 },
+  nose: { width: 0.05, surface: 'lamp', colour: 0xb00d26, wear: 0 },
+  strip: { high: 0.045, colour: 0x3a0a12 },
 });
 
 /** What stands along the kerbs of the avenue and the streets that cross it: lamps, whose arms reach out over the roadway. */

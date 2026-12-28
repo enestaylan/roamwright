@@ -228,7 +228,7 @@ sky.update(1 / 60); // each frame
 sky.setHour(23); // the visitor asks for the night
 ```
 
-**Gives back:** `env`, the sky's state (`createDayCycle`), with `sun`, `hemi`, `wind` and `skyMask`; `update(seconds)`, once a drawn frame; `getHour()` and `setHour(hour)`, `turnTo(hour)`, which lets the sky run there; `isPassing()` and `letPass(passes)`; `setClouds(level)`, `holdRain(rain)`, which lets it rain so hard (0 to 1) at once, or keeps it dry with 0, until it is given null; `setRain(density)`, how thickly rain is drawn; `ready`, a promise kept when the clouds can be drawn; `cycle`, all `createDayCycle` gave; `dispose()`. **Ends:** `dispose()`.
+**Gives back:** `env`, the sky's state (`createDayCycle`), with `sun`, `hemi`, `wind` and `skyMask`; `update(seconds)`, once a drawn frame; `getHour()` and `setHour(hour)`, `turnTo(hour)`, which lets the sky run there; `isPassing()` and `letPass(passes)`; `setClouds(level)`, `holdRain(rain)`, which lets it rain so hard (0 to 1) at once, or keeps it dry with 0, until it is given null; `setRain(density)`, how thickly rain is drawn; `skyPicture(width)`, the sky as it is now in one picture, for what mirrors it by itself (`createSkyPMREM`), and `lightOfSky()`, how strongly it lights the scene; `ready`, a promise kept when the clouds can be drawn; `cycle`, all `createDayCycle` gave; `dispose()`. **Ends:** `dispose()`.
 
 ## A sky, a sun with shadows, and haze
 
@@ -339,7 +339,7 @@ const uniforms = cityUniforms(),
 mirror.draw(0, true, 0); // before each frame: the road's height, whether it is wet, and the frame's number
 ```
 
-**Gives back:** `draw`, before each frame: `level`, the road's height in metres near the viewer; `on`, whether the ground is wet and the viewer near enough to see it. `size`, when the screen's size has changed. **Ends:** `dispose()`. **Shown by:** [modern-town.js](../../examples/modern-town.js).
+**Gives back:** `draw`, before each frame: `level`, the road's height in metres near the viewer; `on`, whether the ground is wet and the viewer near enough to see it. `size`, when the screen's size has changed. **Ends:** `dispose()`. **Shown by:** [modern-town.js](../../examples/modern-town.js), [times-square/world.js](../../examples/times-square/world.js).
 
 ## A world's slow work done by workers
 
@@ -662,6 +662,25 @@ const decks = [{ x: 0, z: 0, hx: 3, hz: 7, y: 3, k: 0, c: 1, s: 0 }]; // a bridg
 const heightAt = createDeckSurface(decks, groundAt, { x0: -20, z0: -20, size: 40, cellSize: 4 });
 heightAt(1, -2); // 3
 ```
+
+## The light of a town of today under a world's own sky, at any hour and in any weather
+
+`createCityAir` of `rendering/towns/city-air.js`. The light of a town of today under its world's own sky, at any hour and in any weather: when its lamps burn, how much daylight falls in at a window and lies on the house over the way, which windows are alight, how wet the streets are, and what panes and cars mirror. It reads all of it from the sky, so a town has no hours of its own to set.
+
+```js
+import { createCityAir } from 'roamwright/rendering/towns/city-air.js';
+import { cityGlassUniforms } from 'roamwright/rendering/towns/city-glass.js';
+import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
+import { createWorldSky } from 'roamwright/rendering/world/world-sky.js';
+
+const uniforms = cityUniforms(),
+  glassUniforms = cityGlassUniforms(uniforms, null),
+  sky = createWorldSky({ scene, camera, renderer, hour: 17 }), // or the `sky` of a `createWorld`
+  air = createCityAir({ sky, uniforms: glassUniforms });
+air.update(); // each frame, after the sky's own
+```
+
+**Gives back:** `isDark`: whether cars have their lamps on; `water`: the hour as `createCityRiver`'s `light` takes it, kept up to date in place. **Costs:** a few sums a frame; and a picture of the sky, 512 x 256 points, whenever the sky has changed enough to be seen
 
 ## The light of a town of today: a clear day, a wet one, a night
 

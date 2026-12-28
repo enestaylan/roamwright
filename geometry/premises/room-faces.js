@@ -24,6 +24,8 @@ import { lineCrossing, polygonArea } from '../../math/plane/polygon.js';
 import { overlapsOf } from '../../math/plane/shared-edges.js';
 import { SLAB } from './building-plan.js';
 import { columnsOf, floorOf, railsOf } from './building-solids.js';
+import { buildRail } from './level-faces.js';
+import { archesIn } from './plan-walls.js';
 import { wallRound } from './wall-round.js';
 
 const FIELD = 1.3, // metres: the longest side of a face that carries light
@@ -207,7 +209,7 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
       above = rooms.filter(each => each.under === room),
       hung = room.ceiling?.high ?? room.height - SLAB,
       lid = room.y + Math.min(hung, room.height - SLAB),
-      top = above.length ? room.y + room.height : lid,
+      top = above.length || room.isOpenAbove ? room.y + room.height : lid,
       foot = room.over ? room.y - SLAB : room.y,
       loops = lines.map(line => line.flatMap(({ inner }) => inner).filter((p, i, all) => farFrom(p, all.at(i - 1)) > 0.002)),
       outer = loops.reduce((best, loop) => (polygonArea(loop) > polygonArea(best) ? loop : best)),
@@ -220,9 +222,16 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
       use(faces, room.floor);
       for (const piece of gridded(floorOf(room, within))) level(faces, piece, room.y, 1);
     }
-    const covered = floorOf(room, within, [...room.wells, ...above.flatMap(({ parts }) => parts)]);
+    const covered = room.isOpenAbove
+      ? []
+      : floorOf(room, within, [...room.wells.flatMap(({ pieces }) => pieces), ...above.flatMap(({ parts }) => parts)]);
     use(faces, room.ceiling ?? { surface: 'concrete', colour: 0xa8a49b, wear: 0.3 });
     for (const piece of gridded(covered)) level(faces, piece, lid, -1);
+    if (room.isOpenAbove) {
+      const [xs, zs] = [0, 1].map(axis => outer.map(point => point[axis])),
+        [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
+      windows.push({ x: (x0 + x1) / 2, y: top, z: (z0 + z1) / 2, w: x1 - x0, h: z1 - z0, nx: 0, ny: -1, nz: 0, weight: 1 });
+    }
     if (cell.rooms.length > 1)
       for (const part of covered) {
         const [xs, zs] = [part.map(p => p[0]), part.map(p => p[1])],
@@ -237,9 +246,9 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
         });
       }
     // the edge of the floor above round each stair that goes up through it
-    for (const well of room.wells)
-      well.forEach((from, i) => {
-        const to = well[(i + 1) % well.length],
+    for (const { hole } of room.wells)
+      hole.forEach((from, i) => {
+        const to = hole[(i + 1) % hole.length],
           { frame, length } = wallFrame(to, from, 0);
         faces.place(frame, OPEN_SKY);
         use(faces, room.ceiling ?? room.wall);
@@ -273,13 +282,26 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
       across = [uOf(inner[1]), uOf(inner[0])];
     if (across[1] - across[0] < 0.005) return;
     faces.place(frame, OPEN_SKY);
-    if (wall.kind === 'open') {
+    if (wall.kind === 'open' || wall.kind === 'arches') {
       // where it looks at the edge of a floor
-      if (room.over && wall.falls) {
+      if (room.over && wall.falls && wall.kind === 'open') {
         use(faces, room.wall);
         faces.panel(across[0], foot, across[1], room.y, 0);
       }
-      if (rooms[isB ? wall.a : wall.b].cell !== cell.id)
+      if (wall.kind === 'arches' && !room.over) {
+        // the floor goes on between its piers
+        use(faces, room.floor);
+        for (const { u0, u1, tiers } of archesIn(wall))
+          if (tiers[0].v0 < 0.02) faces.slab([length - u1, length - u0], [room.y - 0.02, room.y], [0, offset], SIDE.top);
+      }
+      const other = rooms[isB ? wall.a : wall.b],
+        under = other.y + Math.min(other.ceiling?.high ?? Infinity, other.height - SLAB);
+      if (wall.kind === 'open' && !other.isSky && !other.isOpenAbove && top - under > 0.02) {
+        // or at the edge of its ceiling, which hangs lower
+        use(faces, room.wall);
+        faces.panel(across[0], under, across[1], top, 0);
+      }
+      if (other.cell !== cell.id)
         windows.push(lightFrom(frame, { u0: across[0], u1: across[1], v0: room.y + (wall.falls ? 0.2 : 0), v1: top }, 0, 0.45));
       return;
     }
@@ -309,8 +331,9 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
   }
   function hangLamps(room, covered, lid) {
     const { every, colour, power } = room.lamps,
-      shine = C(colour);
-    for (const part of covered) {
+      shine = C(colour),
+      hung = [];
+    for (const part of [...covered].sort((a, b) => polygonArea(b) - polygonArea(a))) {
       const [xs, zs] = [part.map(p => p[0]), part.map(p => p[1])],
         [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)],
         [across, down] = [Math.max(1, Math.round((x1 - x0) / every)), Math.max(1, Math.round((z1 - z0) / every))];
@@ -320,7 +343,8 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
           const x = x0 + ((x1 - x0) * (i + 0.5)) / across,
             z = z0 + ((z1 - z0) * (k + 0.5)) / down,
             [long, wide] = x1 - x0 > z1 - z0 ? LAMP : [LAMP[1], LAMP[0]];
-          if (part.length !== 4 && !convexHas(part, x, z)) continue;
+          if (!convexHas(part, x, z) || hung.some(lamp => farFrom(lamp, [x, z]) < every * 0.6)) continue;
+          hung.push([x, z]);
           faces.place({ x, y: 0, z, ax: 1, az: 0, nx: 0, nz: 1 }, OPEN_SKY);
           faces.use(SURFACE.metal, C(LAMP_CASE), 0.05, 0);
           faces.slab(
@@ -350,21 +374,7 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
     use(faces, stair);
     faces.slab([points[0][0], points[2][0]], [y - 0.2, y], [points[0][1], points[2][1]], SIDE.all);
   }
-  for (const { from, to, length, y, room } of railsOf(building)) {
-    if (rooms[room].cell !== cell.id) continue;
-    const { frame } = wallFrame(from, to, y),
-      { high, colour, hand } = building.style.rail;
-    faces.place(frame, OPEN_SKY);
-    use(faces, { surface: 'metal', colour, wear: 0.2 });
-    const posts = Math.max(1, Math.round(length / 1.4));
-    for (let i = 0; i <= posts; i++) {
-      const u = 0.03 + ((length - 0.06) * i) / posts;
-      faces.bar([u, -0.05, -0.05], [u, high, -0.05], 0.02);
-    }
-    for (const v of [0.12, 0.34, 0.56, 0.78]) faces.bar([0, v, -0.05], [length, v, -0.05], 0.009);
-    use(faces, { surface: 'wood', colour: hand, wear: 0.2 });
-    faces.slab([0, length], [high - 0.02, high + 0.03], [-0.085, -0.015], SIDE.all);
-  }
+  for (const rail of railsOf(building)) if (rooms[rail.room].cell === cell.id) buildRail(faces, rail, building.style.rail);
   return { faces, panes, windows, lamps, occluders, bounds: box, floors };
 }
 

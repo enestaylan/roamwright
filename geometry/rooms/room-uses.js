@@ -16,6 +16,7 @@ import { flamesOf } from '../props/craft.js';
 import { roomOf } from '../props/spread.js';
 import { THINGS, styled } from '../props/thing-kinds.js';
 import { furnish } from './furnish.js';
+import { GATHERING_USES } from './gathering-uses.js';
 import { PREMISES_USES } from './premises-uses.js';
 import { WORKPLACES } from './workplace-uses.js';
 
@@ -29,7 +30,7 @@ import { WORKPLACES } from './workplace-uses.js';
  * @property {number} [up=0] Metres over the floor, of what hangs on a wall.
  * @property {number} [next] It stands in one line with the thing told before it, at the right of it as one faces them, so many metres on: 0 is side by side. It then needs no `against`.
  * @property {object} [told] What this one alone is told, beside the style: `{ wide: 3 }`.
- * @property {string} [seats] What people sit on at it: chairs along its free sides.
+ * @property {string | [string, object]} [seats] What people sit on at it, and what that alone is told, `['chair', { wood: 0x222222 }]`: chairs along its free sides.
  * @property {number} [sides=4] At how many of its sides: 1 its front, 2 the long ones, 4 all.
  * @property {number} [many] At most how many on one side.
  * @property {Array<[string, number, number, object?]>} [bears] What stands on its top: a thing, how far from the middle, as shares of its half breadth and depth, and what it alone is told.
@@ -50,9 +51,10 @@ const SETTING = [
   ['dish', 0.62, -0.45],
 ];
 
-/** @type {Object<string, Placed[]>} The engine's uses, those of today from workplace-uses.js and premises-uses.js. What does not fit is left out, so what matters most comes first. */
+/** @type {Object<string, Placed[]>} The engine's uses, those of today from workplace-uses.js, premises-uses.js and gathering-uses.js. What does not fit is left out, so what matters most comes first. */
 export const ROOM_USES = {
   ...WORKPLACES,
+  ...GATHERING_USES,
   ...PREMISES_USES,
   study: [
     {
@@ -158,9 +160,15 @@ const BACKS = { back: 0, left: Math.PI / 2, front: Math.PI, right: -Math.PI / 2 
   CLEAR = 0.75; // metres kept free round each door
 
 // The floor a thing takes when it stands turned: only quarter turns are laid out exactly, others by the square about them.
-function footprint({ x, z, yaw, wide, deep }) {
-  const [cos, sin] = [Math.abs(Math.cos(yaw)), Math.abs(Math.sin(yaw))];
-  return { x, z, hx: (wide * cos + deep * sin) / 2, hz: (wide * sin + deep * cos) / 2 };
+function footprint({ x, z, yaw, wide, deep, back }) {
+  const [cos, sin] = [Math.abs(Math.cos(yaw)), Math.abs(Math.sin(yaw))],
+    ahead = deep / 2 - behind({ deep, back }); // from its joint to the middle of its floor
+  return {
+    x: x + Math.sin(yaw) * ahead,
+    z: z + Math.cos(yaw) * ahead,
+    hx: (wide * cos + deep * sin) / 2,
+    hz: (wide * sin + deep * cos) / 2,
+  };
 }
 const meet = (a, b) => Math.abs(a.x - b.x) < a.hx + b.hx + GAP && Math.abs(a.z - b.z) < a.hz + b.hz + GAP;
 
@@ -169,7 +177,8 @@ function seatsAt({ wide, deep }, seat, { sides = 4, many: most = Infinity }) {
   const places = [],
     row = (long, off, place) => {
       const many = Math.min(most, Math.max(1, Math.floor((long + 0.1) / Math.max(0.62, seat.wide + 0.08))));
-      for (let i = 0; i < many; i++) places.push(place((i + 0.5 - many / 2) * (long / many), off / 2 + seat.deep / 2 + PULLED_OUT));
+      for (let i = 0; i < many; i++)
+        places.push(place((i + 0.5 - many / 2) * (long / many), off / 2 + seat.deep - behind(seat) + PULLED_OUT));
     };
   row(wide, deep, (u, out) => [u, out, Math.PI]);
   if (sides > 1) row(wide, deep, (u, out) => [u, -out, 0]);
@@ -233,7 +242,8 @@ export function* furnishingSteps(room, use, options) {
   let last = null; // what was put down last on the floor, for the next in its line
   const put = (row, tries = Infinity) => {
     const size = sizeOf(row.thing, row.told),
-      seat = row.seats && sizeOf(row.seats),
+      [seatOf, seatTold] = [row.seats ?? []].flat(),
+      seat = seatOf && sizeOf(seatOf, seatTold),
       seats = seat ? seatsAt(size, seat, row) : [],
       isNext = row.next !== undefined,
       wished = isNext ? (last ? [inLine(last, size, row.next)] : []) : placeIn(row, size, wide, deep),
@@ -253,7 +263,7 @@ export function* furnishingSteps(room, use, options) {
         .map(joint => joint.top)
         .filter(each => each?.wide)
         .reduce((most, each) => (most && most.wide > each.wide ? most : each), null); // the desk's, and not that of the drawers under it
-    for (const each of seats) stand(row.seats, inRoom(beside(at, each)));
+    for (const each of seats) stand(seatOf, inRoom(beside(at, each)), seatTold);
     if (top)
       for (const [thing, u, v, told] of row.bears ?? [])
         stand(thing, { on: top, x: (u * top.wide) / 2, z: (v * top.deep) / 2, yaw: u - v }, told);
@@ -300,7 +310,7 @@ function placeIn({ against, along = 0.5, yaw = 0, off = 0.03 }, size, wide, deep
   }
   const turn = BACKS[against],
     long = against === 'back' || against === 'front' ? wide : deep,
-    out = (against === 'back' || against === 'front' ? deep : wide) / 2 - size.deep / 2 - off,
+    out = (against === 'back' || against === 'front' ? deep : wide) / 2 - behind(size) - off,
     most = (long - size.wide) / 2,
     wished = (along - 0.5) * 2 * most,
     [cos, sin] = [Math.cos(turn), Math.sin(turn)];
@@ -317,4 +327,5 @@ const beside = ({ x, z, yaw }, [u, v, turn]) => ({
   yaw: yaw + turn,
 });
 // The place in line with `last`, at its right as one faces it, their backs level.
-const inLine = (last, { wide, deep }, gap) => beside(last, [(last.wide + wide) / 2 + gap, (deep - last.deep) / 2, 0]);
+const behind = ({ deep, back = deep / 2 }) => back,
+  inLine = (last, size, gap) => beside(last, [(last.wide + size.wide) / 2 + gap, behind(size) - behind(last), 0]);

@@ -1,22 +1,44 @@
 /**
- * The recipes of what rooms for work and for guests have beside their chairs: a table to meet at, a padded bench, a desk where one is received,
+ * The recipes of what rooms for work and for guests have beside their chairs: a table to meet at, a padded chair and bench, a desk where one is received,
  * a till, hoops of light, and the instruments of a laboratory and a studio.
  *
  * @level whole
  * @module
  */
 import { FITTED } from './craft.js';
+import { backrest, cushion, legs } from './furniture-parts.js';
 import { hangingHoop } from './hoop-parts.js';
 import { armMicrophone, equipmentFrame, instrumentCase, rackUnit, sliderDesk } from './instrument-parts.js';
 import { longBench, receptionFront, shapedTable, till } from './meeting-parts.js';
+import { plankTop } from './plank-top.js';
 import { candle } from './small-parts.js';
 
 /** @type {Object<string, { title: string, usual?: object, recipe: object }>} By name, as `buildThing` takes them. */
 export const WORKROOM = {
   meetingTable: { title: 'Table to meet at', recipe: { table: { part: shapedTable } } },
+  paddedChair: {
+    takesRoom: ({ wide = 0.47, deep = 0.47, high = 0.43 }) => ({ wide, deep: deep + 0.06, high: high + 0.5, back: deep / 2 + 0.06 }),
+    title: 'Chair with a padded seat and back',
+    usual: { wide: 0.47, deep: 0.47, high: 0.43, cloth: 0x2a2624 },
+    recipe: {
+      legs: { part: legs, leg: 0.036, inset: 0, apron: 0.05, rails: false, thick: 0.02 },
+      seat: { part: plankTop, on: 'legs.top', planks: 1, thick: 0.02 },
+      cushion: { part: cushion, on: 'seat.top', ...FITTED, thick: 0.045, firm: true },
+      back: { part: backrest, on: 'seat.back', filled: 'panel', tall: 0.44, post: 0.034 },
+      padding: { part: cushion, on: 'back.rest', upright: true, thick: 0.03, ...FITTED, firm: true },
+    },
+  },
   paddedBench: { title: 'Padded bench along a wall', recipe: { bench: { part: longBench } } },
-  receptionDesk: { title: 'Desk where one is received', recipe: { desk: { part: receptionFront } } },
-  till: { title: 'Till with a screen', recipe: { till: { part: till } } },
+  receptionDesk: {
+    takesRoom: ({ wide = 2.4, deep = 0.8, high = 1.1 }) => ({ wide: wide + 0.04, deep: deep + 0.2, high, back: deep / 2 + 0.17 }),
+    title: 'Desk where one is received',
+    recipe: { desk: { part: receptionFront } },
+  },
+  till: {
+    takesRoom: ({ wide = 0.4, deep = 0.42, high = 0.44 }) => ({ wide: wide + 0.26, deep: deep + 0.04, high }),
+    title: 'Till with a screen',
+    recipe: { till: { part: till } },
+  },
   hoopLamp: {
     title: 'Hoop of light',
     hangs: true,
@@ -46,5 +68,9 @@ export const WORKROOM = {
     recipe: { frame: { part: equipmentFrame }, machines: { part: rackUnit, on: 'frame.bays', ...FITTED, high: null, color: null } },
   },
   mixingDesk: { title: 'Desk of sliders', recipe: { desk: { part: sliderDesk } } },
-  microphone: { title: 'Microphone on an arm', recipe: { arm: { part: armMicrophone } } },
+  microphone: {
+    takesRoom: ({ reach = 0.5, high = 0.42 }) => ({ wide: 0.13, deep: reach + 0.1, high }),
+    title: 'Microphone on an arm',
+    recipe: { arm: { part: armMicrophone } },
+  },
 };

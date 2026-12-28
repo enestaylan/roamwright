@@ -5,6 +5,9 @@
  * @level matter
  * @module
  */
+import { sstep } from '../../math/numbers/scalar.js';
+
+import { screenLightRead } from './screen-light-read.js';
 
 // the light a little before a surface, so that a wall has none from behind it, and none from over the lantern it comes from
 const LIT_FROM = /* glsl */ `vec4 pool = texture2D(uLampMap, (vStands.xz + turned.xz * 0.9 - uLampRect.xy) * uLampRect.zw);
@@ -14,6 +17,15 @@ const LIT_FROM = /* glsl */ `vec4 pool = texture2D(uLampMap, (vStands.xz + turne
 const LIT_AMONG_SHOPS = /* glsl */ `vec4 pool = texture2D(uLampMap, (vStands.xz + turned.xz * 0.9 - uLampRect.xy) * uLampRect.zw);
           float lamp = pool.r;
           vec3 besides = uGlowColours * pool.gba * mix(0.75, 0.4, abs(over)) + vec3(0.24, 0.25, 0.33) * (0.7 + 0.3 * over);`;
+const DUSK = [0.15, 0.65]; // how dark it is as the first and the last flame is lit
+
+/**
+ * How brightly the lamps of a place burn, on the whole.
+ *
+ * @param {number} darkness How dark it is, 0 by day to 1.
+ * @returns {number} 0 to 1.
+ */
+export const lampsAt = darkness => sstep(DUSK[0], DUSK[1], darkness);
 
 /** The way to the world from what is drawn, whether it is drawn once, in instances or in a batch: for `standUnderLamps`. */
 export const ANY_WORLD = `modelMatrix
@@ -29,12 +41,17 @@ export const ANY_WORLD = `modelMatrix
  * Lets a lit material's shader take the lamps' light by night.
  *
  * @param {object} shader The shader being built, as `onBeforeCompile` is given it.
- * @param {{ uNight: object, uLampMap: object, uLampRect: object, uLampColour: object, uLampRise?: object, uGlowColours?: object }} uniforms The town's own (`cityUniforms`,
+ * @param {{ uNight: object, uLampMap: object, uLampRect: object, uLampColour: object, uLampRise?: object, uGlowColours?: object, uScreenLight?: object, uScreenLightRect?: object, uScreenLightGrid?: object }} uniforms The town's own (`cityUniforms`,
  *   city-material.js); with `uLampRise`, what the heights in the map stand for (`lampTexels`), nothing over the lamps is lit, and a wall only
- *   on the side the lamps are on; with `uGlowColours` and without that, shop windows and signs shine on it too, as on people in a street.
+ *   on the side the lamps are on; with those of `screenLightUniforms`, the light of screens falls on it too; with `uGlowColours` and without
+ *   `uLampRise`, shop windows and signs shine on it, as on people in a street.
  * @param {string} [world] The shader's matrix from what is drawn to the world.
  */
-export function standUnderLamps(shader, { uNight, uLampMap, uLampRect, uLampColour, uLampRise, uGlowColours }, world = 'modelMatrix') {
+export function standUnderLamps(
+  shader,
+  { uNight, uLampMap, uLampRect, uLampColour, uLampRise, uGlowColours, uScreenLight, uScreenLightRect, uScreenLightGrid },
+  world = 'modelMatrix',
+) {
   const amongShops = !!uGlowColours && !uLampRise,
     more = [uLampRise && ' uniform vec2 uLampRise;', amongShops && ' uniform mat3 uGlowColours;'].filter(Boolean).join('');
   Object.assign(shader.uniforms, {
@@ -44,6 +61,7 @@ export function standUnderLamps(shader, { uNight, uLampMap, uLampRect, uLampColo
     uLampColour,
     ...(uLampRise && { uLampRise }),
     ...(amongShops && { uGlowColours }),
+    ...(uScreenLight && { uScreenLight, uScreenLightRect, uScreenLightGrid }),
   });
   shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vStands, vTurned;').replace(
     '#include <project_vertex>',
@@ -55,7 +73,7 @@ export function standUnderLamps(shader, { uNight, uLampMap, uLampRect, uLampColo
   shader.fragmentShader = shader.fragmentShader
     .replace(
       '#include <common>',
-      `#include <common>\nvarying vec3 vStands, vTurned; uniform sampler2D uLampMap; uniform vec4 uLampRect; uniform vec3 uLampColour;${night}${more}`,
+      `#include <common>\nvarying vec3 vStands, vTurned; uniform sampler2D uLampMap; uniform vec4 uLampRect; uniform vec3 uLampColour;${night}${more}\n${uScreenLight ? screenLightRead : ''}`,
     )
     .replace(
       '#include <lights_fragment_end>',
@@ -65,7 +83,7 @@ export function standUnderLamps(shader, { uNight, uLampMap, uLampRect, uLampColo
           vec3 turned = normalize(vTurned) * (gl_FrontFacing ? 1.0 : -1.0);
           float over = turned.y;
           ${uLampRise ? LIT_FROM : amongShops ? LIT_AMONG_SHOPS : 'float lamp = texture2D(uLampMap, (vStands.xz - uLampRect.xy) * uLampRect.zw).r;'}
-          reflectedLight.directDiffuse += BRDF_Lambert(diffuseColor.rgb) * (uLampColour * lamp * (0.62 + 0.38 * over)${amongShops ? ' + besides' : ''}) * uNight;
+          reflectedLight.directDiffuse += BRDF_Lambert(diffuseColor.rgb) * (uLampColour * lamp * (0.62 + 0.38 * over)${amongShops ? ' + besides' : ''}) * uNight;${uScreenLight ? '\n          reflectedLight.directDiffuse += diffuseColor.rgb * screenLightAt(vStands + turned * 0.2, turned);' : ''}
         }`,
     );
 }
@@ -86,6 +104,8 @@ export function putUnderLamps(material, uniforms, world) {
     standUnderLamps(shader, uniforms, world);
   };
   material.customProgramCacheKey = () =>
-    key.call(material) + (uniforms.uLampRise ? ':under-high-lamps' : uniforms.uGlowColours ? ':among-shops' : ':under-lamps');
+    key.call(material) +
+    (uniforms.uLampRise ? ':under-high-lamps' : uniforms.uGlowColours ? ':among-shops' : ':under-lamps') +
+    (uniforms.uScreenLight ? ':and-screens' : '');
   return material;
 }

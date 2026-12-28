@@ -1,5 +1,5 @@
 /**
- * What `things.html` draws: things built by their names, parts by the address of their module (`{ part, from }`), whole halls (`{ hall }` by the words of `tieredHall`, `{ court }` by those of `playingHall`), or rooms furnished by their use (`{ use, wide, deep, doors, style }`), on a floor before a wall, in even
+ * What `things.html` draws: things built by their names, parts by the address of their module (`{ part, from }`), whole halls (`{ hall }` by the words of `tieredHall`, `{ court }` by those of `playingHall`), or rooms furnished by their use (`{ use, wide, deep, doors, style }`, with `walls`, a color, within walls one sees through from outside), on a floor before a wall, in even
  * daylight with one low sun.
  * @module
  */
@@ -46,6 +46,16 @@ sun.shadow.normalBias = 0.02;
 scene.add(sun, sun.target, floor, wall);
 let shown = null;
 
+// The walls and the ceiling of a room, seen from within alone.
+function shell({ wide, deep, high = 3.2, walls }, x, z) {
+  const box = new THREE.Mesh(
+    new THREE.BoxGeometry(wide, high, deep),
+    new THREE.MeshStandardMaterial({ color: walls, roughness: 0.95, side: THREE.BackSide }),
+  );
+  box.position.set(x, high / 2 + 0.004, z);
+  return box;
+}
+
 window.stand = async ({ rows }) => {
   if (!rows) return []; // a shot of `cells` sets each up as it is drawn
   const parts = await Promise.all(
@@ -61,8 +71,10 @@ window.stand = async ({ rows }) => {
       const before = drawn();
       if (hall) tieredHall({ ...startRoom('hall', { x, z }), B: into }, hall);
       else if (court) playingHall({ ...startRoom('court', { x, z }), B: into }, court);
-      else if (use) furnishRoom({ ...startRoom('room', { x, z }), B: into }, use, { x, z, ...words });
-      else if (part) parts[i](into, { at: standing(x, y, z, yaw), ...words });
+      else if (use) {
+        furnishRoom({ ...startRoom('room', { x, z }), B: into }, use, { x, z, ...words });
+        if (words.walls !== undefined) shown.add(shell(words, x, z));
+      } else if (part) parts[i](into, { at: standing(x, y, z, yaw), ...words });
       else buildThing(into, thing, { at: standing(x, y, z, yaw), ...words });
       return { thing: thing ?? use ?? part ?? (hall ? 'tieredHall' : 'playingHall'), triangles: Math.round(drawn() - before) };
     });
