@@ -34,6 +34,7 @@ const FIELD = 1.3, // metres: the longest side of a face that carries light
   LAMP = [1.2, 0.3], // metres of a flat lamp
   LAMP_LOW = 0.6, // metres under the ceiling at which its light is reckoned, so that the ceiling round it is lit evenly
   LAMP_REACH = 9,
+  LAMP_HANGS = 3.4, // metres over the floor up to which a lamp needs no more light and reach than it has; one of a high hall is given more
   LAMP_CASE = 0xdadad6,
   SILL = Object.freeze({ surface: 'paint', colour: 0xd9d5ca, wear: 0.2 });
 
@@ -180,6 +181,9 @@ function buildGlassWall(faces, { across: [u0, u1], up: [v0, v1], holes, colour, 
   if (panes) wallRound(panes, { across: [u0, u1], up: [v0, v1], holes: doors });
 }
 
+// How high the floor lies that a room's lamps shine on: its own, or that of the room it is over.
+const lowestUnder = room => (room.under ? lowestUnder(room.under) : room.y);
+
 const stuffAt = (room, middle) => {
   const own = (room.told.walls ?? []).filter(({ near }) => farFrom(near, middle) < 1e3),
     nearest = own.reduce((best, each) => (!best || farFrom(each.near, middle) < farFrom(best.near, middle) ? each : best), null);
@@ -272,7 +276,7 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
       else for (const [low, high] of [[room.y, (room.y + top) / 2], [(room.y + top) / 2, top]]) faces.slab([-wide / 2, wide / 2], [low, high], [-wide / 2, wide / 2], SIDE.all - SIDE.top - SIDE.bottom); // prettier-ignore
       occluders.push({ x, y: (room.y + top) / 2, z, hx: wide / 2, hy: (top - room.y) / 2, hz: wide / 2 });
     }
-    if (room.lamps && !above.length) hangLamps(room, covered, lid);
+    if (room.lamps) hangLamps(room, covered, lid); // under a gallery too, where a part of the room has a ceiling of its own
   }
 
   function buildInnerWall({ wall, line, inner, offset, isB }, { room, foot, top }) {
@@ -332,6 +336,7 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
   function hangLamps(room, covered, lid) {
     const { every, colour, power } = room.lamps,
       shine = C(colour),
+      stronger = Math.max(1, (lid - lowestUnder(room)) / LAMP_HANGS),
       hung = [];
     for (const part of [...covered].sort((a, b) => polygonArea(b) - polygonArea(a))) {
       const [xs, zs] = [part.map(p => p[0]), part.map(p => p[1])],
@@ -355,7 +360,16 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
           );
           faces.use(SURFACE.signal, shine, 0, 0);
           faces.slab([-long / 2 - 0.03, long / 2 + 0.03], [lid - 0.05, lid], [-wide / 2 - 0.03, wide / 2 + 0.03], SIDE.bottom);
-          lamps.push({ x, y: lid - LAMP_LOW, z, r: shine[0], g: shine[1], b: shine[2], power: 1.6 * power, range: LAMP_REACH });
+          lamps.push({
+            x,
+            y: lid - LAMP_LOW * Math.sqrt(stronger),
+            z,
+            r: shine[0],
+            g: shine[1],
+            b: shine[2],
+            power: 1.6 * power * Math.sqrt(stronger),
+            range: LAMP_REACH * Math.min(2, stronger),
+          });
         }
     }
   }

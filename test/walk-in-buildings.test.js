@@ -237,6 +237,16 @@ test('nothing stands on a stair nor before it, and a room has a style of its own
   assert.notEqual(coloursOf(fits[0]), coloursOf(plain.fits[0]));
 });
 
+test('a hall is lit under its gallery too, and the lamps of a high ceiling reach its floor', () => {
+  const building = readBuilding(SMALL_HOUSE),
+    hall = building.rooms.find(({ name }) => name === 'hall'),
+    { lamps } = buildCell(building, building.cells.find(({ id }) => id === hall.cell)), // prettier-ignore
+    under = lamps.filter(({ z, y }) => z < 6.6 && y < hall.y + hall.height),
+    high = lamps.filter(({ z, y }) => z > 6.6 && y > hall.y + hall.height);
+  assert.ok(under.length > 1 && high.length > 1, `${under.length} under the gallery, ${high.length} over the hall`);
+  assert.ok(high[0].power > under[0].power * 1.2 && high[0].range > under[0].range * 1.5, 'stronger, and further, the higher it hangs');
+});
+
 test('a ribbon has a window in every bay, and a storey its own front, a cellar too', () => {
   const ribbon = planFront({ margin: 0.5, windows: { every: 2, band: true } }, { length: 13, levels: [0, 3.4] });
   assert.equal(ribbon.length, 6);
