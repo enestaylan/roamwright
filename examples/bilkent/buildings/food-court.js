@@ -45,12 +45,20 @@ const toilets = (name, sign) => ({
   doors: [{ to: 'redHall', along: 0.5, sign }],
 });
 
-/** The house as a plan. */
-export default {
+const LIES = { at: [-88.2, 303.7], turn: -0.0602 },
+  FRONT = {
+    wall: { surface: 'render', colour: CREAM, wear: 0.1 },
+    windows: null,
+    base: { high: 0.4, out: 0.04, surface: 'concrete', colour: 0x9c968a },
+    crown: { high: 0.4, out: 0.8, surface: 'metal', colour: 0x7e8c96, kind: 'eave' },
+  },
+  STYLE = { floor: BROWN, wall: WALL, ceiling: { surface: 'panel', colour: 0xebe8e1 }, door: { color: WHITE, panes: true } },
+  ROOF = { kind: 'flat', surface: 'metal', colour: 0x7e8c96 };
+
+const foodCourt = {
   name: 'Yemek alanı',
-  at: [-88.2, 303.7],
-  y: 14.4,
-  turn: -0.0602,
+  ...LIES,
+  y: 15,
   outline: [
     [0, 0],
     [0, 17.8],
@@ -65,25 +73,20 @@ export default {
     [41.6, 39],
     [41.6, 22.4],
     [38, 22.4],
-    [38, 16.9],
-    [40.5, 16.9],
-    [40.5, 0],
+    [38, 17.8],
+    [22, 17.8],
+    [22, 0],
   ],
-  style: { floor: BROWN, wall: WALL, ceiling: { surface: 'panel', colour: 0xebe8e1 }, door: { color: WHITE, panes: true } },
-  front: {
-    wall: { surface: 'render', colour: CREAM, wear: 0.1 },
-    windows: null,
-    base: { high: 0.4, out: 0.04, surface: 'concrete', colour: 0x9c968a },
-    crown: { high: 0.4, out: 0.8, surface: 'metal', colour: 0x7e8c96, kind: 'eave' },
-  },
+  style: STYLE,
+  front: FRONT,
   fronts: [
     { near: [0, 9], wall: { surface: 'panel', colour: BEIGE }, windows: { at: [3, 5, 7, 9, 11, 13, 15], width: 1, sill: 3.4, head: 4.2 } }, // a row high up, to the lane
     { near: [0, 52], wall: { surface: 'panel', colour: BEIGE }, windows: { every: 2.2, width: 1, sill: 3.4, head: 4.2 } },
-    { near: [40.5, 14], windows: { every: 2.6, width: 2.2, sill: 0.5, head: 3, frame: WHITE } },
+    { near: [22, 9], wall: { surface: 'panel', colour: BEIGE } },
     { near: [41.6, 50], windows: { every: 2.6, width: 2.2, sill: 0.4, head: 3.2, frame: WHITE } },
-    { near: [20, 60.3], windows: { every: 3.4, width: 2, sill: 0.9, head: 2.9, frame: WHITE } },
+    { near: [20, 60.3], windows: { every: 3.4, width: 2, sill: 2, head: 3.3, frame: WHITE } },
   ],
-  roof: { kind: 'flat', surface: 'metal', colour: 0x7e8c96 },
+  roof: ROOF,
   storeys: [
     {
       height: 5,
@@ -92,109 +95,22 @@ export default {
         at: [17.8, 43.8],
         parts: [
           {
-            cut: 'x',
-            at: [22],
-            parts: [
-              {
-                name: 'students',
-                floor: { surface: 'felt', colour: 0x596b62 },
-                doors: [{ to: 'plants', at: [20, 17.8], wide: 1.6, leaves: 2, sign: 'Öğrenci Merkezi' }],
-                use: [
-                  { thing: 'tableTennis', along: [0.2, 0.3] },
-                  table([4, 2], 'tubChair', 0.6, 0.7),
-                  { thing: 'noticeBoard', against: 'back', along: 0.5, off: 0, up: 0.9 },
-                  { thing: 'paddedBench', against: 'left', along: 0.8 },
-                  { thing: 'openShelves', against: 'back', along: 0.05 },
-                  { thing: 'pottedPlant', against: 'right', along: 0.02 },
-                  { thing: 'sortingBins', against: 'front', along: 0.05 },
-                  { thing: 'standingBoard', against: 'left', along: 0.3, off: 0.4 },
-                  { thing: 'wallClock', against: 'back', along: 0.8, off: 0, up: 2.4, flat: true },
-                  { thing: 'coolingBox', against: 'left', along: 0.5, off: 0, up: 2.6, flat: true },
-                  { thing: 'laptop', against: 'left', along: 0.3, off: 5, up: 0.74, flat: true },
-                  { thing: 'extinguisher', against: 'front', along: 0.95, off: 0, up: 0.45, flat: true },
-                ],
-              },
-              {
-                name: 'books',
-                floor: { surface: 'tile', colour: 0xd9d6ce },
-                style: { metal: 0xebebe8, wood: 0xe9e6de },
-                things: [
-                  // islands of white shelves on both sides of the way from the street to the hall
-                  {
-                    thing: 'bookDisplay',
-                    sides: 2,
-                    places: [3, 5.4, 11.6, 14].flatMap((z, k) => [25.1, 27.3, 32.7, 34.9].map(x => [x, z, 0]).slice(0, k > 1 ? 3 : 4)),
-                  },
-                  {
-                    thing: 'displayShelves',
-                    goods: 'books',
-                    high: 2.1,
-                    shelves: 6,
-                    places: Array.from({ length: 9 }, (_, i) => [23.6 + i * 1.82, 0.36, 0]),
-                  },
-                  // the paper, sheet on sheet in every colour, across the back wall
-                  {
-                    thing: 'displayShelves',
-                    goods: PAPER,
-                    colors: PAPERS,
-                    wide: 2.4,
-                    high: 2.3,
-                    shelves: 12,
-                    places: [2.2, 4.65, 7.1, 9.55, 12, 14.45].map(z => [22.36, z, LEFT]),
-                  },
-                  {
-                    thing: 'displayShelves',
-                    goods: 'boxes',
-                    high: 1.9,
-                    shelves: 5,
-                    places: [
-                      [24.6, 17.44, Math.PI],
-                      [26.45, 17.44, Math.PI],
-                      [28.3, 17.44, Math.PI],
-                      [35.6, 17.44, Math.PI],
-                      [37.45, 17.44, Math.PI],
-                    ],
-                  },
-                  { thing: 'shopCounter', places: [[37.7, 13.6, RIGHT]] },
-                  { thing: 'globe', y: 0.95, places: [[38, 15.4, 0]] },
-                  { thing: 'plainCounter', wide: 1.4, places: [[38, 15.4, RIGHT]] },
-                  { thing: 'standingBoard', places: [[38.2, 4.6, LEFT]] },
-                  { thing: 'doormat', wide: 1.8, places: [[39.6, 8.5, RIGHT]] },
-                  { thing: 'wallClock', wide: 0.4, y: 2.8, places: [[33.6, 17.66, Math.PI]] },
-                  { thing: 'exitSign', y: 2.5, places: [[30, 17.66, Math.PI]] },
-                  { thing: 'extinguisher', y: 0.45, places: [[31.6, 17.66, Math.PI]] },
-                  {
-                    thing: 'framedPicture',
-                    wide: 0.7,
-                    high: 1,
-                    y: 1.6,
-                    places: [
-                      [32.6, 17.66, Math.PI],
-                      [34, 17.66, Math.PI],
-                    ],
-                  },
-                  { thing: 'pottedPlant', wide: 0.55, places: [[39.6, 1.2, 0]] },
-                  {
-                    thing: 'basket',
-                    places: [
-                      [39.7, 11.6, 0],
-                      [39.7, 12.1, 0],
-                    ],
-                  },
-                ],
-                doors: [
-                  {
-                    at: [40.5, 8.5],
-                    glazed: { wide: 5, high: 3, across: 5, frame: WHITE },
-                    wide: 1.8,
-                    leaves: 2,
-                    look: { color: WHITE, panes: true },
-                    name: 'books',
-                    sign: 'Kitabevi',
-                  },
-                  { to: 'plants', at: [30, 17.8], wide: 1.6, leaves: 2 },
-                ],
-              },
+            name: 'students',
+            floor: { surface: 'felt', colour: 0x596b62 },
+            doors: [{ to: 'plants', at: [20, 17.8], wide: 1.6, leaves: 2, sign: 'Öğrenci Merkezi' }],
+            use: [
+              { thing: 'tableTennis', along: [0.2, 0.3] },
+              table([4, 2], 'tubChair', 0.6, 0.7),
+              { thing: 'noticeBoard', against: 'back', along: 0.5, off: 0, up: 0.9 },
+              { thing: 'paddedBench', against: 'left', along: 0.8 },
+              { thing: 'openShelves', against: 'back', along: 0.05 },
+              { thing: 'pottedPlant', against: 'right', along: 0.02 },
+              { thing: 'sortingBins', against: 'front', along: 0.05 },
+              { thing: 'standingBoard', against: 'left', along: 0.3, off: 0.4 },
+              { thing: 'wallClock', against: 'back', along: 0.8, off: 0, up: 2.4, flat: true },
+              { thing: 'coolingBox', against: 'left', along: 0.5, off: 0, up: 2.6, flat: true },
+              { thing: 'laptop', against: 'left', along: 0.3, off: 5, up: 0.74, flat: true },
+              { thing: 'extinguisher', against: 'front', along: 0.95, off: 0, up: 0.45, flat: true },
             ],
           },
           {
@@ -471,50 +387,180 @@ export default {
   ],
 };
 
-/** White posts under a low metal roof before the doors, and steps along the whole front up to a terrace. */
-export const around = {
+// The bookshop at its north end lies as low as its own street, 1.8 metres under the food court's floor.
+const bookshop = {
+  name: 'Kitabevi',
+  ...LIES,
+  y: 13.2,
+  outline: [
+    [22, 0],
+    [22, 17.8],
+    [38, 17.8],
+    [38, 16.9],
+    [40.5, 16.9],
+    [40.5, 0],
+  ],
+  style: STYLE,
+  front: FRONT,
+  fronts: [
+    { near: [40.5, 14], windows: { every: 2.6, width: 2.2, sill: 0.5, head: 3, frame: WHITE } },
+    { near: [30, 0], windows: { every: 3, width: 1, sill: 2.6, head: 3.4, frame: WHITE } },
+  ],
+  roof: ROOF,
+  storeys: [
+    {
+      height: 4.4,
+      rooms: {
+        name: 'books',
+        floor: { surface: 'tile', colour: 0xd9d6ce },
+        style: { metal: 0xebebe8, wood: 0xe9e6de },
+        things: [
+          // islands of white shelves on both sides of the way from the street to the hall
+          {
+            thing: 'bookDisplay',
+            sides: 2,
+            places: [3, 5.4, 11.6, 14].flatMap((z, k) => [25.1, 27.3, 32.7, 34.9].map(x => [x, z, 0]).slice(0, k > 1 ? 3 : 4)),
+          },
+          {
+            thing: 'displayShelves',
+            goods: 'books',
+            high: 2.1,
+            shelves: 6,
+            places: Array.from({ length: 9 }, (_, i) => [23.6 + i * 1.82, 0.36, 0]),
+          },
+          // the paper, sheet on sheet in every colour, across the back wall
+          {
+            thing: 'displayShelves',
+            goods: PAPER,
+            colors: PAPERS,
+            wide: 2.4,
+            high: 2.3,
+            shelves: 12,
+            places: [2.2, 4.65, 7.1, 9.55, 12, 14.45].map(z => [22.36, z, LEFT]),
+          },
+          {
+            thing: 'displayShelves',
+            goods: 'boxes',
+            high: 1.9,
+            shelves: 5,
+            places: [
+              [24.6, 17.44, Math.PI],
+              [26.45, 17.44, Math.PI],
+              [28.3, 17.44, Math.PI],
+              [35.6, 17.44, Math.PI],
+              [37.45, 17.44, Math.PI],
+            ],
+          },
+          { thing: 'shopCounter', places: [[37.7, 13.6, RIGHT]] },
+          { thing: 'globe', y: 0.95, places: [[38, 15.4, 0]] },
+          { thing: 'plainCounter', wide: 1.4, places: [[38, 15.4, RIGHT]] },
+          { thing: 'standingBoard', places: [[38.2, 4.6, LEFT]] },
+          { thing: 'doormat', wide: 1.8, places: [[39.6, 8.5, RIGHT]] },
+          { thing: 'wallClock', wide: 0.4, y: 2.8, places: [[33.6, 17.66, Math.PI]] },
+          { thing: 'exitSign', y: 2.5, places: [[30, 17.66, Math.PI]] },
+          { thing: 'extinguisher', y: 0.45, places: [[31.6, 17.66, Math.PI]] },
+          {
+            thing: 'framedPicture',
+            wide: 0.7,
+            high: 1,
+            y: 1.6,
+            places: [
+              [32.6, 17.66, Math.PI],
+              [34, 17.66, Math.PI],
+            ],
+          },
+          { thing: 'pottedPlant', wide: 0.55, places: [[39.6, 1.2, 0]] },
+          {
+            thing: 'basket',
+            places: [
+              [39.7, 11.6, 0],
+              [39.7, 12.1, 0],
+            ],
+          },
+        ],
+        doors: [
+          {
+            at: [40.5, 8.5],
+            glazed: { wide: 5, high: 3, across: 5, frame: WHITE },
+            wide: 1.8,
+            leaves: 2,
+            look: { color: WHITE, panes: true },
+            name: 'books',
+            sign: 'Kitabevi',
+          },
+        ],
+      },
+    },
+  ],
+};
+
+/** The two houses as plans, wall to wall. */
+export default [foodCourt, bookshop];
+
+const TABLES = [24.2, 28.6, 33, 37.4, 41.8]; // before the front, each under its parasol
+const STREET = -0.8; // the paved street and its terrace, under the food court's floor
+
+const aroundFoodCourt = {
   aprons: [
     {
       outline: [
-        [41.6, 3],
-        [46.4, 3],
-        [46.4, 45],
+        [41.6, 22.4],
+        [51, 22.4],
+        [51, 45],
         [41.6, 45],
       ],
-      y: 0,
+      y: STREET,
       surface: 'flags',
       colour: 0xb7b2a8,
     },
   ],
-  flights: [{ from: [48.6, 24], to: [46.4, 24], y0: -0.9, y1: 0, width: 42, steps: 6, surface: 'granite', colour: 0x8d8c89 }],
-  porches: [
+  // the wide grey steps under the roof, to a landing before the doors
+  decks: [
     {
       outline: [
         [41.6, 22.4],
-        [44.6, 22.4],
-        [44.6, 39],
         [41.6, 39],
+        [43.1, 39],
+        [43.1, 22.4],
       ],
-      ...{ under: 3.5, thick: 0.18, surface: 'metal', colour: 0x7e8c96 },
-      piers: { places: [23, 26.9, 30.8, 34.7, 38.4].map(z => [44.3, z]), size: [0.16, 0.16], surface: 'paint', colour: WHITE },
+      y: 0,
+      thick: 1.2,
+      surface: 'granite',
+      colour: 0x8d8c89,
     },
   ],
-  parasols: [
+  flights: [
     {
-      places: [
-        [44.85, 7],
-        [44.85, 11],
-        [44.85, 15],
-        [44.85, 19],
-        [44.85, 42],
-      ],
-      reach: 1.9,
-      sides: 8,
-      height: 2.4,
-      colours: [0xa3283a],
-      pole: 'metal',
+      from: [44.9, 30.7],
+      to: [43.1, 30.7],
+      y0: STREET,
+      y1: 0,
+      width: 16.6,
+      steps: 6,
+      surface: 'granite',
+      colour: 0x8d8c89,
+      rail: { at: [0.5], colour: 0xc9cccd },
     },
   ],
+  porches: [
+    {
+      ...{
+        outline: [
+          [41.6, 22.4],
+          [45.4, 22.4],
+          [45.4, 39],
+          [41.6, 39],
+        ],
+        y: STREET,
+        under: 4.3,
+        thick: 0.18,
+        surface: 'metal',
+        colour: 0x7e8c96,
+      },
+      piers: { places: [22.7, 26.7, 30.7, 34.7, 38.7].map(z => [45.1, z]), size: [0.16, 0.16], surface: 'paint', colour: WHITE },
+    },
+  ],
+  parasols: [{ places: TABLES.map(z => [48.65, z]), y: STREET, reach: 1.9, sides: 8, height: 2.4, colours: [0xa3283a], pole: 'metal' }],
   things: [
     {
       thing: 'roofUnit',
@@ -533,8 +579,8 @@ export const around = {
       wide: 1.5,
       fans: 1,
       places: [
-        [30, 9, 0],
-        [32.4, 9, 0],
+        [12, 9, 0],
+        [14.4, 9, 0],
         [28, 52, 0],
         [30.4, 52, 0],
       ],
@@ -557,7 +603,7 @@ export const around = {
       places: [
         [4, 54.4, 0],
         [4, 58, 0],
-        [14, 9, 0],
+        [18, 9, 0],
         [22, 30, 0],
         [32, 34, 0],
       ],
@@ -580,8 +626,6 @@ export const around = {
       reach: 0.65,
       color: WHITE,
       places: [
-        [40.5, 0.6, LEFT],
-        [40.5, 16.2, LEFT],
         [41.6, 45.6, LEFT],
         [41.6, 59.6, LEFT],
       ],
@@ -595,57 +639,113 @@ export const around = {
         [5.7, 40, RIGHT],
       ],
     },
-    { thing: 'sortingBins', places: [[42, 22, LEFT]] },
+    { thing: 'sortingBins', y: STREET, places: [[46.6, 23, 0]] },
     {
       thing: 'teaGlass',
-      y: 0.74,
+      y: STREET + 0.74,
       places: [
-        [44.2, 7.2, 0],
-        [44.6, 10.8, 1],
-        [44.5, 15.2, 0],
+        [48.1, 24.4, 0],
+        [48.4, 28.4, 1],
+        [48.0, 33.1, 0],
+        [48.3, 42, 0],
       ],
     },
-    { thing: 'usedTray', y: 0.74, places: [[44.4, 18.8, 0.1]] },
-    { thing: 'wallName', text: 'YEMEK ALANI', high: 0.42, y: 3.95, color: 0x4a4e52, places: [[41.64, 30.7, LEFT]] },
-    { thing: 'wallName', text: 'KİTABEVİ', high: 0.36, y: 3.4, color: 0x4a4e52, places: [[40.54, 8.5, LEFT]] },
-    {
-      thing: 'footTable',
-      places: [
-        [44.4, 7, 0],
-        [44.4, 11, 0],
-        [44.4, 15, 0],
-        [44.4, 19, 0],
-        [44.4, 42, 0],
-      ],
-    },
+    { thing: 'usedTray', y: STREET + 0.74, places: [[48.2, 37.2, 0.1]] },
+    { thing: 'wallName', text: 'YEMEK ALANI', high: 0.42, y: 4, color: 0x4a4e52, places: [[41.64, 30.7, LEFT]] },
+    { thing: 'footTable', y: STREET, places: TABLES.map(z => [48.2, z, 0]) },
     {
       thing: 'shellChair',
-      places: [7, 11, 15, 19, 42].flatMap(z => [
-        [44.4, z - 0.95, 0],
-        [44.4, z + 0.95, Math.PI],
-      ]),
+      y: STREET,
       color: 0xe8e6de,
+      places: TABLES.flatMap((z, i) => [
+        [48.2 + 0.1 * (i % 2), z - 0.95, 0.2 * (i % 3)],
+        [48.2, z + 0.95, Math.PI - 0.15 * i],
+      ]),
     },
-    {
-      thing: 'bench',
-      wood: 0xe4e1d6,
-      places: [
-        [42.3, 9, Math.PI / 2],
-        [42.3, 17, Math.PI / 2],
-      ],
-    },
+    { thing: 'bench', y: STREET, wood: 0xe4e1d6, places: [26.4, 35.2, 39.6, 43.9].map(z => [50.3, z, RIGHT]) },
+    { thing: 'dayPack', y: STREET, color: 0x23252a, places: [[47.4, 33.9, 0.6]] },
   ],
 };
 
+const aroundBookshop = {
+  aprons: [
+    {
+      outline: [
+        [40.5, 1],
+        [45.5, 1],
+        [45.5, 15],
+        [40.5, 15],
+      ],
+      y: 0,
+      surface: 'flags',
+      colour: 0xb7b2a8,
+    },
+  ],
+  things: [
+    { thing: 'wallName', text: 'KİTABEVİ', high: 0.36, y: 3.4, color: 0x4a4e52, places: [[40.54, 8.5, LEFT]] },
+    { thing: 'doorCanopy', wide: 6, deep: 1.3, posts: 0, lamps: 2, places: [[40.5, 8.5, LEFT]] },
+    {
+      thing: 'drainpipe',
+      square: true,
+      high: 4.35,
+      reach: 0.65,
+      color: WHITE,
+      places: [
+        [40.5, 0.6, LEFT],
+        [40.5, 16.2, LEFT],
+      ],
+    },
+    {
+      thing: 'roofUnit',
+      y: 4.4,
+      wide: 1.5,
+      fans: 1,
+      places: [
+        [30, 9, 0],
+        [32.4, 9, 0],
+      ],
+    },
+    {
+      thing: 'ventHood',
+      y: 4.4,
+      places: [
+        [26, 5, 0],
+        [36, 12, 0],
+      ],
+    },
+    { thing: 'coolingBox', y: 2.4, places: [[25, 0, Math.PI]] },
+    // what is set out before the door in the morning
+    { thing: 'standingBoard', wide: 0.9, places: [[42.2, 5.2, LEFT]] },
+    { thing: 'bookDisplay', high: 1.1, shelves: 3, places: [[40.95, 4.4, LEFT]] },
+    { thing: 'sortingBins', places: [[41, 13.4, LEFT]] },
+    { thing: 'pottedPlant', wide: 0.55, places: [[41.4, 11.8, 0]] },
+  ],
+};
+
+/** What stands round each of the two. */
+export const around = [aroundFoodCourt, aroundBookshop];
+
+/** How high the land lies before each, metres over its ground floor: for the page that shows a building by itself. */
+export const street = [STREET, 0];
+
 /** Where one sees it best: `eye` and `look` as `[x, height over its ground floor, z]` in the plan's frame. */
 export const views = [
-  { name: 'street', eye: [62, 1.2, 14], look: [42, 2.5, 30] },
-  { name: 'door', eye: [49.5, 1, 30.6], look: [41, 1.8, 30.6] },
-  { name: 'hall', eye: [39.6, 1.7, 36], look: [22, 1.4, 26] },
-  { name: 'servery', eye: [21, 1.7, 40], look: [16, 1.3, 26] },
-  { name: 'bookshop', eye: [39.5, 1.7, 14.5], look: [28, 1.3, 5] },
-  { name: 'red hall', eye: [28, 1.7, 45], look: [24, 1.6, 58] },
-  { name: 'out of the door', eye: [36, 1.7, 30.6], look: [52, 1.2, 28] },
+  [
+    { name: 'street', eye: [60, 0.9, 16], look: [42, 2, 32] },
+    { name: 'door', eye: [50.5, 0.9, 28], look: [41, 2, 31.6] },
+    { name: 'terrace', eye: [46.9, 0.7, 44.4], look: [48.6, 0.6, 32] },
+    { name: 'lane', eye: [-7, 0.9, 70], look: [0, 2, 42] },
+    { name: 'hall', eye: [39.6, 1.7, 36], look: [22, 1.4, 26] },
+    { name: 'servery', eye: [21, 1.7, 40], look: [16, 1.3, 26] },
+    { name: 'red hall', eye: [28, 1.7, 45], look: [24, 1.6, 58] },
+    { name: "students' centre", eye: [20.6, 1.7, 16.6], look: [6, 1.2, 6] },
+    { name: 'out of the door', eye: [36, 1.7, 26.4], look: [52, 0.6, 30] },
+  ],
+  [
+    { name: 'bookshop door', eye: [51, 1.7, 13], look: [40.5, 1.8, 7.6] },
+    { name: 'bookshop', eye: [39.5, 1.7, 14.5], look: [28, 1.3, 5] },
+    { name: 'paper', eye: [30.4, 1.7, 9.2], look: [22, 1.3, 7.4] },
+  ],
 ];
 
 /** Its name over its roof and on the maps: `h`, metres over the ground at which it stands. */

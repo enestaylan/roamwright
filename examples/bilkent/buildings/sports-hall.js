@@ -1,6 +1,6 @@
 /**
  * The main sports hall (OpenStreetMap way 194726815; map data © OpenStreetMap contributors, ODbL). [0, 0] is its north-west corner, x along its north wall.
- * Known: outline, two doors on the street's level in the east wall, the upper door at the head of a stair of 14 steps, a small door in the north wall, the fitness
+ * Known: outline, two stairs of 14 steps up from the street to doors in the glass wall of the upper floor, one of 14 steps down along the wall to the lower doors, the fitness
  * room behind glass upstairs on the east, one floor for basketball, volleyball and badminton, a studio, a room for martial arts, table tennis.
  * Guessed: the walls, the floor of the court on the lower level, its 28 x 15 metres.
  *
@@ -25,6 +25,9 @@ const LEFT = Math.PI / 2, // on a wall one has at one's left, looking north
   RIGHT = -Math.PI / 2,
   WATER = ['waterBottle', { full: 0.3 }];
 
+// The glass wall one comes to at the head of each stair, with its double leaf.
+const UPPER_GLASS = { wide: 5, high: 3.9, across: 4, up: [2.4, 1.5], frame: BLACK };
+
 const changing = (name, sign) => ({
   name,
   use: 'changingRoom',
@@ -37,7 +40,7 @@ const changing = (name, sign) => ({
 export default {
   name: 'Merkez Spor Salonu',
   at: [-87.2, 250.9],
-  y: 11.6,
+  y: 10.1,
   turn: -0.0559,
   outline: [
     [0, 0],
@@ -57,7 +60,7 @@ export default {
     crown: { high: 0.9, out: 1.1, surface: 'metal', colour: ORANGE, kind: 'eave' },
   },
   fronts: [
-    { near: [44.6, 20], storeys: [0], windows: { at: [18.2, 21, 23.8, 38.2], width: 1.6, sill: 1.6, head: 2.6, frame: BLACK } },
+    { near: [44.6, 20], storeys: [0], windows: { at: [3, 16, 19, 22], width: 1.6, sill: 2.6, head: 3.6, frame: BLACK } },
     {
       near: [44.6, 20],
       storeys: [1],
@@ -70,11 +73,11 @@ export default {
       wall: { surface: 'panel', colour: YELLOW },
       windows: { every: 3, width: 1.1, sill: 1.6, head: 4.4, panes: [1, 2], frame: BLACK },
     },
-    { near: [0, 20], storeys: [1], windows: { every: 3, width: 2.2, sill: 3.2, head: 4.6, panes: [2, 1], frame: BLACK } }, // high up, to the lane
+    { near: [0, 20], storeys: [1], windows: { every: 3, width: 2.2, sill: 3, head: 4.2, panes: [2, 1], frame: BLACK } }, // high up, to the lane
   ],
   storeys: [
     {
-      height: 3.4,
+      height: 4.2,
       rooms: {
         cut: 'x',
         at: [26, 29.2],
@@ -243,9 +246,13 @@ export default {
               changing('men', 'Erkek'),
               {
                 name: 'entrance',
+                walls: [
+                  { near: [37, 41.3], colour: YELLOW },
+                  { near: [44.6, 32.7], colour: 0xe9e6dc },
+                ],
                 doors: [
-                  { at: [44.6, 29.6], wide: 1.8, leaves: 2, look: { color: BLACK, panes: true }, name: 'lower' },
-                  { at: [44.6, 35.8], wide: 1.8, leaves: 2, look: { color: BLACK, panes: true }, name: 'main' },
+                  { at: [44.6, 39.5], wide: 1.8, leaves: 2, look: { color: BLACK, panes: true }, name: 'lower' },
+                  { at: [44.6, 36.9], wide: 1.8, leaves: 2, look: { color: BLACK, panes: true }, name: 'main' },
                 ],
                 things: [
                   { thing: 'receptionDesk', places: [[37, 38.6, Math.PI]] },
@@ -268,12 +275,12 @@ export default {
                     thing: 'pottedPlant',
                     wide: 0.55,
                     places: [
-                      [43.7, 40.4, 0],
-                      [43.7, 32.6, 1],
+                      [29.9, 40.7, 0],
+                      [43.8, 34.9, 1],
                     ],
                   },
                   { thing: 'noticeBoard', y: 0.95, wide: 2.4, places: [[39.6, 25.34, 0]] },
-                  { thing: 'standingBoard', places: [[43.2, 33.2, LEFT]] },
+                  { thing: 'standingBoard', places: [[42.6, 32.2, LEFT]] },
                   // the corner one waits in: round tables, chairs left as they were, somebody's bags
                   {
                     thing: 'footTable',
@@ -349,14 +356,14 @@ export default {
                       [33, 25.34, 0],
                       [36.4, 25.34, 0],
                       [44.28, 27.2, RIGHT],
-                      [44.28, 34, RIGHT],
+                      [44.28, 33.4, RIGHT],
                     ],
                   },
                   {
                     thing: 'lightSwitch',
                     places: [
                       [44.32, 31, RIGHT],
-                      [44.32, 37.2, RIGHT],
+                      [44.32, 35.7, RIGHT],
                     ],
                   },
                   {
@@ -371,16 +378,16 @@ export default {
                     thing: 'exitSign',
                     y: 2.35,
                     places: [
-                      [44.3, 29.6, RIGHT],
-                      [44.3, 35.8, RIGHT],
+                      [44.3, 36.9, RIGHT],
+                      [44.3, 39.5, RIGHT],
                     ],
                   },
-                  { thing: 'radiator', places: [[44.28, 38.4, RIGHT]] },
+                  { thing: 'radiator', places: [[44.28, 30.2, RIGHT]] },
                   {
                     thing: 'doormat',
                     places: [
-                      [43.6, 29.6, -Math.PI / 2],
-                      [43.6, 35.8, -Math.PI / 2],
+                      [43.6, 36.9, -Math.PI / 2],
+                      [43.6, 39.5, -Math.PI / 2],
                     ],
                   },
                   { thing: 'extinguisher', y: 0.45, places: [[43, 25.34, 0]] },
@@ -393,7 +400,7 @@ export default {
       stairs: [{ area: [31.4, 26.6, 37, 29.8], up: '+x', turns: 1, wide: 1.5, surface: 'granite', rail: { colour: BLACK } }],
     },
     {
-      height: 5.8,
+      height: 5.3,
       rooms: {
         cut: 'x',
         at: [26, 29.2],
@@ -401,13 +408,13 @@ export default {
           { name: 'court', over: 'court', lamps: { every: 6 } },
           {
             name: 'gallery',
-            sides: { court: 'open', lobby: 'open' },
+            sides: { court: 'open', lobby: 'open', landing: 'open' },
             floor: RUBBER,
             things: [
               {
                 thing: 'beamSeats',
                 count: 4,
-                places: [[28.8, 28, RIGHT]],
+                places: [[28.8, 37, RIGHT]],
               },
               { thing: 'extinguisher', y: 0.45, places: [[29.08, 1, RIGHT]] },
               { thing: 'hoseCabinet', y: 0.7, places: [[29.08, 1.8, RIGHT]] },
@@ -416,7 +423,7 @@ export default {
           },
           {
             cut: 'z',
-            at: [7, 15.4, 25.2],
+            at: [7, 15.4, 25.2, 33],
             parts: [
               {
                 name: 'studio',
@@ -434,6 +441,47 @@ export default {
                     places: [[41.6, 0.8, 0]],
                   },
                   { thing: 'playBall', wide: 0.65, seams: 0, color: 0x4f7fa8, places: [[31, 5.9, 0]] },
+                  // mats rolled out after a class and not yet put away
+                  {
+                    thing: 'rug',
+                    wide: 1.75,
+                    deep: 0.62,
+                    cloth: 0x5a3f7a,
+                    border: 0x5a3f7a,
+                    bands: [],
+                    fringe: 0,
+                    places: [
+                      [35, 2.6, 0],
+                      [35.1, 3.5, 0.04],
+                    ],
+                  },
+                  {
+                    thing: 'rug',
+                    wide: 1.75,
+                    deep: 0.62,
+                    cloth: 0x2f7a78,
+                    border: 0x2f7a78,
+                    bands: [],
+                    fringe: 0,
+                    places: [
+                      [37.2, 3, -0.03],
+                      [37.3, 4, 0.3],
+                    ],
+                  },
+                  {
+                    thing: 'framedPicture',
+                    shows: 'poster',
+                    wide: 0.9,
+                    high: 1.2,
+                    y: 1.7,
+                    places: [
+                      [33.4, 6.88, Math.PI],
+                      [43.2, 6.88, Math.PI],
+                    ],
+                  },
+                  { thing: 'dayPack', color: 0x4c5a44, places: [[41.7, 6.3, 2.8]] },
+                  { thing: 'clothBag', places: [[39.2, 6.5, 3]] },
+                  { thing: 'lightSwitch', places: [[29.32, 2.3, LEFT]] },
                   { thing: 'wallClock', y: 2.6, places: [[36.9, 6.88, Math.PI]] },
                   { thing: 'paddedBench', places: [[40.5, 6.5, Math.PI]] },
                   {
@@ -450,7 +498,7 @@ export default {
                 doors: [
                   {
                     at: [44.6, 11.4],
-                    glazed: { wide: 5, high: 4.2, across: 4, up: [2.4, 1.8], frame: BLACK },
+                    glazed: UPPER_GLASS,
                     wide: 2,
                     high: 2.4,
                     leaves: 2,
@@ -513,14 +561,88 @@ export default {
                 ],
               },
               {
+                name: 'landing',
+                doors: [
+                  {
+                    at: [44.6, 29.4],
+                    glazed: UPPER_GLASS,
+                    wide: 2,
+                    high: 2.4,
+                    leaves: 2,
+                    look: { color: BLACK, panes: true },
+                    name: 'upper south',
+                  },
+                ],
+                things: [
+                  { thing: 'doormat', wide: 2, places: [[43.5, 29.4, RIGHT]] },
+                  {
+                    thing: 'paddedBench',
+                    places: [
+                      [39.6, 32.4, Math.PI],
+                      [41.9, 32.4, Math.PI],
+                    ],
+                  },
+                  { thing: 'sportsBag', color: 0x2f4a6a, places: [[40.9, 32.3, 0.4]] },
+                  { thing: 'paperCup', places: [[38.4, 32.6, 0]] },
+                  { thing: 'sortingBins', places: [[40.4, 25.75, 0]] },
+                  {
+                    thing: 'pottedPlant',
+                    wide: 0.55,
+                    places: [
+                      [43.8, 26, 0],
+                      [30.1, 32.2, 1],
+                    ],
+                  },
+                  { thing: 'noticeBoard', y: 0.95, wide: 2.4, places: [[35.6, 32.86, Math.PI]] },
+                  {
+                    thing: 'framedPicture',
+                    shows: 'poster',
+                    wide: 0.8,
+                    high: 1.1,
+                    y: 1.6,
+                    places: [
+                      [33.4, 32.86, Math.PI],
+                      [42.4, 25.34, 0],
+                    ],
+                  },
+                  { thing: 'wallClock', wide: 0.45, y: 2.7, places: [[38, 32.86, Math.PI]] },
+                  { thing: 'extinguisher', y: 0.45, places: [[38.4, 25.34, 0]] },
+                  { thing: 'exitSign', y: 2.6, places: [[44.3, 26.4, RIGHT]] },
+                  { thing: 'lightSwitch', places: [[43.6, 32.86, Math.PI]] },
+                ],
+              },
+              {
                 name: 'martialArts',
                 floor: PLANKS,
-                sides: { gallery: 'open' },
+                sides: { gallery: 'glass' },
+                doors: [{ to: 'gallery', along: 0.3, wide: 1.6, leaves: 2, look: { panes: true } }],
                 things: [
+                  { thing: 'courtLines', places: [[37.6, 37.2, 0]], court: { long: 6, wide: 6, lines: [] }, floor: 0x2f5f8a, around: 0.8 },
                   { thing: 'paddedBench', places: [[31.6, 40.7, Math.PI]] },
-                  { thing: 'waterBottle', places: [[32.9, 40.3, 0]] },
-                  { thing: 'wallClock', wide: 0.45, y: 2.8, places: [[36.9, 25.34, 0]] },
-                  { thing: 'courtLines', places: [[38.9, 35.4, 0]], court: { long: 8, wide: 8, lines: [] }, floor: 0x2f5f8a, around: 1 },
+                  {
+                    thing: 'waterBottle',
+                    places: [
+                      [32.9, 40.3, 0],
+                      [30.4, 40.2, 0],
+                    ],
+                  },
+                  { thing: 'sportsBag', color: 0x7a2f33, places: [[33.6, 40.6, 0.1]] },
+                  { thing: 'dayPack', color: 0x23252a, places: [[30.2, 40.8, 0.4]] },
+                  { thing: 'wallClock', wide: 0.45, y: 2.8, places: [[36.9, 33.14, 0]] },
+                  {
+                    thing: 'framedPicture',
+                    shows: 'poster',
+                    wide: 0.9,
+                    high: 1.2,
+                    y: 1.7,
+                    places: [
+                      [33.6, 33.14, 0],
+                      [40.6, 33.14, 0],
+                    ],
+                  },
+                  { thing: 'ballRack', ball: 0.24, across: 5, down: 2, places: [[42.9, 33.5, 0]] },
+                  { thing: 'extinguisher', y: 0.45, places: [[30.6, 33.14, 0]] },
+                  { thing: 'lightSwitch', places: [[31.4, 33.12, 0]] },
                 ],
               },
             ],
@@ -531,60 +653,44 @@ export default {
   ],
 };
 
-const ROOF = 9.2; // metres over the ground floor
+const ROOF = 9.5; // metres over the ground floor
 
-/** The upper door's stair, straight at the wall and parted by a rail; a ledge over the two lower doors, and a sloping way to them. */
+const LAND = 2.1, // the street, metres over the lower floor: fourteen steps, and as many again to the upper one
+  UP = 4.2;
+
+// The two straight stairs to the doors of the upper floor, each parted by a rail, and the landings of concrete they arrive on.
+const STAIRS = [11.4, 29.4], // metres along the east wall
+  CONCRETE = { surface: 'concrete', colour: 0xa39d92 },
+  FLIGHT = {
+    ...{ y0: LAND, y1: UP, width: 3.4, steps: 14, surface: 'granite', colour: 0x86847f },
+    ...{ rail: { at: [0, 0.5, 1], high: 0.95, colour: BLACK }, cheeks: { width: 0.25, rise: 0.12, ...CONCRETE } },
+  },
+  LANDING = { y: UP, thick: UP, ...CONCRETE, rail: { colour: BLACK, high: 1 } },
+  acrossAt = z => [[44.6, z - 1.95], [46.6, z - 1.95], [46.6, z + 1.95], [44.6, z + 1.95]]; // prettier-ignore
+
+/** Two stairs up to the doors of the upper floor; one down along the wall, in a court between a black rail and the house, to the two lower doors under a ledge. */
 export const around = {
-  aprons: [
+  areaways: [
     {
-      outline: [
-        [44.6, 27.4],
-        [49, 27.4],
-        [49, 38],
-        [44.6, 38],
-      ],
-      y: 0,
-      surface: 'flags',
-      colour: 0x9d988e,
+      ...{
+        outline: [
+          [44.6, 31.6],
+          [46.5, 31.6],
+          [46.5, 41.2],
+          [44.6, 41.2],
+        ],
+        y: 0,
+        top: LAND,
+        open: [[45.5, 31.6]],
+      },
+      ...{ surface: 'concrete', colour: 0xa39d92, floor: { surface: 'flags', colour: 0x9d988e }, rail: { colour: BLACK } },
     },
   ],
   flights: [
-    {
-      from: [51.1, 11.4],
-      to: [46.6, 11.4],
-      y0: 1.1,
-      y1: 3.4,
-      width: 3.4,
-      steps: 14,
-      surface: 'granite',
-      colour: 0x86847f,
-      rail: { at: [0, 0.5, 1], high: 0.95, colour: BLACK },
-      cheeks: { width: 0.25, rise: 0.12, surface: 'concrete', colour: 0xa39d92 },
-    },
+    ...STAIRS.map(z => ({ ...FLIGHT, from: [50.9, z], to: [46.6, z] })),
+    { from: [45.55, 31.6], to: [45.55, 35.9], y0: LAND, y1: 0, width: 1.8, steps: 14, surface: 'granite', colour: 0x86847f },
   ],
-  ramps: [
-    { from: [47.6, 20.4], to: [47.6, 27.4], y0: 0.5, y1: 0, width: 1.8, rail: { colour: BLACK }, surface: 'concrete', colour: 0xa8a297 },
-  ],
-  // the stair arrives on a landing of concrete, flush with the glass wall's floor
-  decks: [
-    {
-      outline: [
-        [44.6, 9.45],
-        [46.6, 9.45],
-        [46.6, 13.35],
-        [44.6, 13.35],
-      ],
-      y: 3.4,
-      thick: 3.4,
-      surface: 'concrete',
-      colour: 0xa39d92,
-      rail: { colour: BLACK, high: 1 },
-      open: [
-        [44.6, 11.4],
-        [46.6, 11.4],
-      ],
-    },
-  ],
+  decks: STAIRS.map(z => ({ ...LANDING, outline: acrossAt(z), open: [[44.6, z], [46.6, z]] })), // prettier-ignore
   things: [
     // what airs the court and the rooms, on the roof
     {
@@ -626,7 +732,7 @@ export const around = {
     // the rain's way down the walls to the lane and to the south
     {
       thing: 'drainpipe',
-      high: 9.1,
+      high: 9.4,
       reach: 0.9,
       places: [
         [0, 1, RIGHT],
@@ -642,13 +748,13 @@ export const around = {
       thing: 'wallGlobe',
       y: 2.6,
       places: [
-        [44.62, 26.8, LEFT],
-        [44.62, 38.6, LEFT],
+        [44.62, 35.3, LEFT],
+        [44.62, 41, LEFT],
       ],
     },
     {
       thing: 'coolingBox',
-      y: 2.6,
+      y: 3,
       places: [
         [44.62, 6.4, LEFT],
         [44.62, 7.9, LEFT],
@@ -657,32 +763,38 @@ export const around = {
     // to the lane at the north-west corner
     {
       thing: 'wayBoard',
-      y: -0.2,
+      y: 1.9,
       rows: ['SPOR SALONU >', '< İLERİ ARAŞTIRMA LABORATUVARI'],
       wide: 2.6,
       each: 0.36,
       high: 2.7,
       places: [[3.4, -3.4, Math.PI]],
     },
-    { thing: 'bench', wide: 1.8, places: [[45.4, 39.8, LEFT]] },
-    { thing: 'doorCanopy', wide: 9.4, deep: 1.3, posts: 0, lamps: 3, places: [[44.6, 32.7, Math.PI / 2]] },
-    { thing: 'wallName', text: 'SPOR SALONU', high: 0.5, y: 8.1, places: [[44.75, 11.4, Math.PI / 2]] },
+    { thing: 'bench', wide: 1.8, y: LAND, places: [[45.4, 14.6, LEFT]] },
+    { thing: 'doorCanopy', wide: 5.6, deep: 1.3, posts: 0, lamps: 3, places: [[44.6, 38.2, Math.PI / 2]] },
+    { thing: 'wallName', text: 'SPOR SALONU', high: 0.42, y: 8.25, places: [[44.75, 11.4, Math.PI / 2]] },
   ],
 };
 
+/** How high the land lies before it, metres over its ground floor: for the page that shows a building by itself. */
+export const street = LAND;
+
 /** Where one sees it best: `eye` and `look` as `[x, height over its ground floor, z]` in the plan's frame. */
 export const views = [
-  { name: 'street', eye: [62, 2.2, 0], look: [44, 4, 18] },
-  { name: 'door', eye: [53, 1.7, 36.5], look: [44, 1.8, 33] },
-  { name: 'upper door', eye: [54.5, 2.6, 13.5], look: [44, 5, 11.2] },
-  { name: 'lane', eye: [-9, 1.7, -9], look: [4, 3.6, 8] },
-  { name: 'entrance', eye: [43, 1.7, 30], look: [34, 1.3, 39.5] },
+  { name: 'street', eye: [62, 3.9, 0], look: [44, 5, 20] },
+  { name: 'door', eye: [47.4, 3.7, 30.4], look: [45.3, 1, 37.5] },
+  { name: 'lower doors', eye: [45.9, 1.6, 40.8], look: [44.9, 1.3, 34] },
+  { name: 'upper door', eye: [55, 4, 13.5], look: [44, 5.8, 11.2] },
+  { name: 'from the south', eye: [56, 3.9, 47], look: [44.6, 4.4, 28] },
+  { name: 'lane', eye: [-9, 4, -9], look: [4, 4.6, 8] },
+  { name: 'entrance', eye: [43, 1.7, 31], look: [34, 1.3, 39.5] },
   { name: 'corridor', eye: [27.6, 1.7, 31], look: [27.4, 1.4, 10] },
   { name: 'court', eye: [3, 1.8, 38], look: [20, 2, 12] },
-  { name: 'gallery', eye: [27.4, 5.1, 30], look: [12, 0.5, 18] },
-  { name: 'fitness room', eye: [30.4, 5.1, 24.4], look: [42, 4.2, 17] },
-  { name: 'studio', eye: [43.6, 5.1, 6.2], look: [33, 4.3, 1.6] },
-  { name: 'out of the fitness room', eye: [40, 5.1, 21], look: [56, 3, 16] },
+  { name: 'gallery', eye: [27.4, 5.9, 30], look: [12, 0.5, 18] },
+  { name: 'landing', eye: [30.4, 5.9, 32], look: [43, 5.4, 28] },
+  { name: 'fitness room', eye: [30.4, 5.9, 24.4], look: [42, 5, 17] },
+  { name: 'studio', eye: [43.6, 5.9, 6.2], look: [33, 5.1, 1.6] },
+  { name: 'out of the fitness room', eye: [40, 5.9, 21], look: [56, 3.8, 16] },
 ];
 
 /** Its name over its roof and on the maps: `h`, metres over the ground at which it stands. */

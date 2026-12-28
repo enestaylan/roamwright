@@ -105,6 +105,20 @@ const barrow = domeRows({ x: 0, z: 0, wide: 9, height: 2.2, ground });
 const crater = bowlRows({ x: 20, z: 0, wide: 7, ground, rings: [[0.5, 0.1], [0.8, 0.5], [1, -0.2]] });
 ```
 
+## A basement's front court, a light well or the way down to a door under the street
+
+`layAreaway` of `geometry/premises/areaway.js`. A narrow court dug down along a house, before the doors or the windows of a storey that lies under the street: walls that hold the land back, with a rail on them, open where steps lead down. Its floor is laid with the ground (`groundAround`). Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { layAreaway } from 'roamwright/geometry/premises/areaway.js';
+
+const house = [[0, 0], [0, 8], [12, 8], [12, 0]],
+  dug = layAreaway({ house, outline: [[2, 8], [2, 9.6], [10, 9.6], [10, 8]], y: -2.4, top: 0, open: [[2, 8.8]], rail: { colour: 0x222222 } });
+dug.build(new CityFaces());
+dug.solids.length; // the walls and the rails on them
+```
+
 ## A basket, a jug or a porter's load for somebody of a crowd in another time
 
 `carriedNumbers` of `geometry/people/carried-of-old.js`. What people carried before there were bags from shops: a basket or a jug in the left hand, a corded load on a porter's back. Each takes other numbers, so that a basket is a fisher's creel or a flower girl's, and a load a pedlar's pack or a hay carrier's bale. They are named among a person's things as those of today (carried-today.js) and dressed people have them by a row (rendering/world/dressed-people.js).
