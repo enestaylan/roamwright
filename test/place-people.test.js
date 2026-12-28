@@ -46,7 +46,9 @@ test('people come, stay and go by the hour, and nobody jumps or walks through an
   const people = square(),
     was = people.figures.map(({ ax, az }) => [ax, az, 0]);
   let near = 0,
-    seen = 0;
+    seen = 0,
+    alike = 0,
+    pairs = 0;
   const did = new Set();
   for (let i = 0; i < 12000; i++) {
     people.update(1 / 30, 12 + i / 108000);
@@ -63,9 +65,17 @@ test('people come, stay and go by the hour, and nobody jumps or walks through an
     if (i % 60) continue;
     const about = people.figures.filter(({ out, speed }) => out && speed > 0);
     seen += about.length;
+    const busy = people.figures.filter(({ out, at }) => out && at && at !== 'chat' && at !== 'rest');
+    for (const [i, a] of busy.entries())
+      for (const b of busy.slice(i + 1))
+        if (Math.hypot(a.ax - b.ax, a.az - b.az) < 0.9) {
+          pairs++;
+          alike += a.at === b.at;
+        }
     for (const [i, a] of about.entries()) for (const b of about.slice(i + 1)) if (Math.hypot(a.ax - b.ax, a.az - b.az) < 0.25) near++;
   }
   assert.ok(near / seen < 0.01, `${near} times in ${seen} two were in one another`);
+  assert.ok(alike <= pairs * 0.25, `${alike} of ${pairs} pairs side by side were at the same thing`);
   for (const what of ['walk', 'cross', 'ground', 'talk', 'wait', 'chat', 'read']) assert.ok(did.has(what), `nobody was at "${what}"`);
   assert.ok(people.told().staying > 5);
   people.update(1 / 30, 3);
