@@ -15,7 +15,7 @@
  *   { words: ['VELOUR', 'Nimbus', 'KITE & CO'], lines: ['Rain by nightfall', 'The harbour line is open again'] },
  * );
  * scene.add(screens.mesh);
- * loop(({ seconds }) => screens.update(seconds));
+ * onFrame(seconds => screens.update(seconds));
  * ```
  *
  * @level part

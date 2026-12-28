@@ -4,12 +4,14 @@
  *
  * ```js
  * import { createLitScreens } from 'roamwright/rendering/light/lit-screens.js';
+ * import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
  *
+ * const uniforms = cityUniforms(); // of the materials round them
  * const screens = createLitScreens([{ line: [[0, 0], [14, 0]], up: [5, 13] }, { line: [[20, -8], [20, 0], [34, 0]], up: [5, 18] }], {
- *   ...{ words: ['OROLO', 'Tansy'], lines: ['Rain by nightfall'], renderer, uniforms: city, bounds: { x0: -40, x1: 60, z0: -40, z1: 60 } },
- * }); // `city`: `cityUniforms()`
+ *   ...{ words: ['OROLO', 'Tansy'], lines: ['Rain by nightfall'], renderer, uniforms, bounds: { x0: -40, x1: 60, z0: -40, z1: 60 } },
+ * });
  * scene.add(screens.mesh);
- * loop(({ seconds }) => screens.update(seconds, 0.2)); // the day, from 1 at noon to 0 by night
+ * onFrame(seconds => screens.update(seconds, 0.2)); // the day, from 1 at noon to 0 by night
  * ```
  *
  * @level part

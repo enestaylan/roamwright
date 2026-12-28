@@ -6,9 +6,13 @@
  *
  * ```js
  * import { createScreenLight } from 'roamwright/rendering/light/screen-light.js';
+ * import { createScreens } from 'roamwright/rendering/light/screens.js';
+ * import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
  *
- * const light = createScreenLight(screens, { bounds: { x0: -40, x1: 60, z0: -40, z1: 60 }, uniforms: city }); // `cityUniforms()`
- * loop(({ seconds, renderer }) => {
+ * const uniforms = cityUniforms(),
+ *   screens = createScreens([{ line: [[0, 0], [14, 0]], up: [5, 13] }], { words: ['OROLO', 'Tansy'] });
+ * const light = createScreenLight(screens, { bounds: { x0: -40, x1: 60, z0: -40, z1: 60 }, uniforms });
+ * onFrame(seconds => {
  *   screens.update(seconds);
  *   light.update(renderer);
  * });
