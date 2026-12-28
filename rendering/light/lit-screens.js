@@ -34,18 +34,26 @@ const REACH = 45; // metres round the outermost screens to which their light goe
  * @param {object} o.uniforms Those that the materials round them share: `cityUniforms()`, or any with `screenLightUniforms()` among them.
  * @param {{ x0: number, x1: number, z0: number, z1: number }} [o.bounds] The part of the place they light, metres; so far round them as their light goes if not given.
  * @param {number} [o.foot=0] The ground's height.
+ * @param {number} [o.hue] How much of its own colour the light of each keeps, as `createScreenLight` takes it.
  * @param {Partial<typeof SCREEN_HOURS>} [o.hours] Other brightness, `[at noon, by night]`.
  * @param {readonly string[]} o.words @param {readonly string[]} [o.lines] @param {readonly (readonly number[])[]} [o.palettes] As `createScreens` takes them.
  * @param {import('../../geometry/builder/city-surface.js').CityFaces} [o.faces] Takes their rims and frames.
- * @returns {ReturnType<typeof createScreens> & { update: (seconds: number, day?: number) => void }} The screens. `update` once a frame: at which second, and how much day there is, 1 to 0.
+ * @returns {ReturnType<typeof createScreens> & { update: (seconds: number, day?: number) => void }} The screens. `update` once a frame: at which second, and how much day there is, 1 to 0;
+ *   it films the cast it was given by `setCast` too.
  */
-export function createLitScreens(rows, { renderer, uniforms, bounds, foot = 0, hours, ...given }) {
+export function createLitScreens(rows, { renderer, uniforms, bounds, foot = 0, hours, hue, ...given }) {
   const { level, strength } = { ...SCREEN_HOURS, ...hours },
     screens = createScreens(rows, given),
-    light = createScreenLight(screens, { bounds: bounds ?? boundsOf(screens.lights), uniforms, foot });
+    light = createScreenLight(screens, { bounds: bounds ?? boundsOf(screens.lights), uniforms, foot, hue });
+  let cast = null;
   return {
     ...screens,
+    setCast(to) {
+      cast = to;
+      screens.setCast(to);
+    },
     update(seconds, day = 0) {
+      cast?.update(renderer, seconds);
       screens.update(seconds);
       screens.setLevel(lerp(level[1], level[0], day));
       light.setStrength(lerp(strength[1], strength[0], Math.sqrt(day)));
