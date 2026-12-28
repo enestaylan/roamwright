@@ -310,6 +310,9 @@ test('still pools, flames, fire sites, placeInstances, spot frame and camp layou
   assert.equal(sites[0].type, 'fire');
   assert.equal(sites[1].type, 'smoke');
   assert.equal(createFireSite({ x: 0, y: 0, z: 0, kind: 'brazier' }).kind, 'brazier');
+  const besideWall = [];
+  addFireSites(besideWall, { x: 1, y: 2, z: 3, out: [0, 1.2] });
+  assert.deepEqual(besideWall[0].out, [0, 1.2]);
   assert.equal(createSmokeSite({ x: 0, y: 0, z: 0, thin: 0.2 }).thin, 0.2);
 
   assert.equal(FLAME_DEFAULTS.lampSize, 0.2);

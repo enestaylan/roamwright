@@ -357,6 +357,8 @@ export const stairFlight = placedPart(
     to: [null, -200, 1000, 'm'], // in place of `rise`: how high over the foot of the whole it climbs, wherever `onGround` sets its own foot
     count: [null, 1, 4000], // null, steps some 0.18 m high
     sunk: [0.4, 0, 400, 'm'], // how far each goes on under the foot of the flight
+    slabs: [0, 0, 40, 'm'], // how long each stone of a step is, no two alike; 0, a step is of one
+    landing: [0, 0, 400, 'm'], // how far the topmost goes on beyond the flight
     nosing: [0, 0, 2, 'm'], // how long the worn, paler lip at each step's edge is, 0 for none
     cheek: [0, 0, 20, 'm'], // how thick the walls at its sides are, 0 for none
     cheekAt: [[-1, 1]], // which sides have one: -1 the left as one looks down it, 1 the right
@@ -384,16 +386,29 @@ export const stairFlight = placedPart(
       pieces = Math.max(1, Math.round(long / own.piece)),
       builder = into[own.stuff];
     inFrame(into, own, () => {
-      stoneStairFlight(builder, {
-        from: [0, 0],
-        to: [0, long],
-        width: wide,
-        steps,
-        baseY: 0,
-        topY: rise,
-        footY: -sunk,
-        color: () => shaded(stone, vary, chance),
-      });
+      if (own.slabs)
+        for (let i = 0; i < steps; i++) {
+          const run = long / steps + (i === steps - 1 ? own.landing : 0),
+            most = Math.max(1, Math.round(wide / own.slabs)),
+            cuts = Array.from({ length: most }, (_, k) => (k ? wide * ((k + (chance() - 0.5) * 0.56) / most - 0.5) : -wide / 2));
+          for (const [k, from] of cuts.entries()) {
+            const to = cuts[k + 1] ?? wide / 2;
+            builder.box((from + to) / 2, -sunk, (i * long) / steps + run / 2 + 0.008 * chance(), to - from - 0.008, sunk + (rise * (i + 1)) / steps, run, shaded(stone, vary, chance)); // prettier-ignore
+          }
+        }
+      else
+        stoneStairFlight(builder, {
+          from: [0, 0],
+          to: [0, long],
+          width: wide,
+          steps,
+          baseY: 0,
+          topY: rise,
+          footY: -sunk,
+          color: () => shaded(stone, vary, chance),
+        });
+      if (own.landing && !own.slabs)
+        builder.box(0, -sunk, long + own.landing / 2, wide, sunk + rise, own.landing, shaded(stone, vary, chance));
       if (nosing)
         for (let i = 0; i < steps; i++)
           builder.box(0, (rise * (i + 1)) / steps - 0.04, (long * i) / steps + nosing / 2 - 0.01, wide, 0.05, nosing, dim(stone, 1.12));
