@@ -406,6 +406,17 @@ body:has(.pf-panel:not([hidden])) .tt-parts {
 .tt-page .tt-index nav p {
   display: block;
 }
+/* a long list in groups runs on in the same two lines */
+.tt-page .tt-groups {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin: 0 0 4px;
+}
+.tt-page .tt-card nav .tt-groups > * {
+  display: inline;
+}
 /* on a low page every group keeps to one line */
 @container page (max-height: 480px) {
   .tt-text {
@@ -415,7 +426,11 @@ body:has(.pf-panel:not([hidden])) .tt-parts {
     display: -webkit-box;
     -webkit-line-clamp: 1;
   }
+  .tt-page .tt-groups {
+    -webkit-line-clamp: 1;
+  }
 }
+.tt-card nav h2,
 .tt-card nav b {
   font-weight: 600;
   letter-spacing: 0.12em;
@@ -470,8 +485,13 @@ body.touch .tt-hints {
     display: none;
   }
   .tt-text,
+  .tt-page .tt-groups,
   .tt-page .tt-card nav p {
     display: block;
+  }
+  .tt-page .tt-card nav .tt-groups > * {
+    display: block;
+    margin: 0 0 0.5em;
   }
   .tt-text > * {
     display: block;

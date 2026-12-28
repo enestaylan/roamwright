@@ -11,7 +11,7 @@ import { breadcrumbs, describePage, pageHead } from '../runtime/pages/page-head.
 import { landOfPage, liftBuild, stepsOfPage } from './start-script.mjs';
 import { missingParts, nameParts } from './lasting-parts.mjs';
 import { pictureSize } from './picture-size.mjs';
-import { datePages, PAGE_DATES, pageMark, sitemapText } from './sitemap.mjs';
+import { assertPagesFound, datePages, PAGE_DATES, pageMark, sitemapText } from './sitemap.mjs';
 import { escapeHtml } from '../runtime/pages/html-text.js';
 import { PAGE_CARD_PLACE } from '../runtime/loading/title-markup.js';
 import { pageCard } from '../runtime/wiki/site-pages.js';
@@ -185,6 +185,30 @@ function placeParts({ app, vendorDir, engine, threeDir }) {
   };
 }
 
+// The kinds of pages that are lists, and what a page of each other kind is about in schema.org's words.
+const LISTS = ['index', 'section'],
+  ABOUT = { person: 'Person', place: 'Place' };
+// The look of the two pages at the site's root that hold no world.
+const PLAIN_STYLE =
+  'body{margin:0;background:#14110d;color:#d9cdb4;font:16px/1.5 Georgia,serif;display:grid;place-items:center;min-height:100vh}a{color:#e8c47a}';
+
+/**
+ * A description for each page, no two alike: those that would share one begin with their page's name. A page that names another's address as
+ * its own may say the same.
+ *
+ * @param {Array<{ name?: string, desc: string, canonical?: string }>} pages
+ * @param {(page: object) => string} describe
+ * @returns {Map<object, string>} By the page.
+ */
+export function describePages(pages, describe) {
+  const said = new Map(pages.map(page => [page, describe(page)])),
+    count = new Map();
+  for (const [page, words] of said) if (!page.canonical) count.set(words, (count.get(words) ?? 0) + 1);
+  for (const [page, words] of said)
+    if (page.name && !page.canonical && count.get(words) > 1) said.set(page, describe({ ...page, desc: `${page.name}: ${page.desc}` }));
+  return said;
+}
+
 const BUILD_TIME = /<time\b[^>]*>[^<]*<\/time>/; // when the page was built is no change of it
 const shortHash = text => createHash('sha256').update(text).digest('hex').slice(0, 10);
 
@@ -220,7 +244,8 @@ function lastChange(repoRoot) {
  * @param {string[]} config.cleanDirs Top-level route directories wiped before regenerating.
  * @param {object} config.homeJsonLd Additional JSON-LD properties merged onto the root WebSite/VideoGame schema object.
  * @param {(page: object) => object | null} [config.articleJsonLd] What the world adds to the structured data of a page that tells
- *   of a term, scene, place or person (an `Article`: what it is `about`, what it `isBasedOn`); null leaves the article out.
+ *   of a term, scene, place or person (an `Article`: what else it is `about`, what it `isBasedOn`); null leaves the article out. That
+ *   it is about the one it is named for is told anyway.
  * @param {{ file: string, alt: string }} [config.shareImage] The picture shown wherever a page's address is shared: a PNG or JPEG,
  *   best 1200 by 630. Without one it is the largest icon.
  * @param {Record<string, [string, string]>} [config.pageDates={}] What the live site keeps of the day each page last changed
@@ -236,6 +261,8 @@ function lastChange(repoRoot) {
  * @param {string} config.enginePackageDir Path to installed `roamwright` package directory.
  * @param {string} config.repoRoot Repository root used for git `lastmod` lookup.
  * @param {string[]} [config.unlisted=[]] Top-level paths kept out of the sitemap and written `noindex, follow` (`isUnlisted`).
+ * @param {number} [config.leastWords=0] A page of a term, scene, place or person with fewer words of its own is written `noindex, follow` and
+ *   left out of the sitemap: a line about someone met once answers no search, and many such pages speak against the rest.
  * @param {string} [config.siteHeading=''] Class of the landing page's own `<h1>` in the built page, written as a `<p>` on
  *   every other page so each has one top-level heading (`demoteSiteHeading`).
  * @returns {{ pageCount: number, partCount: number, hash: string }}
@@ -267,6 +294,7 @@ export function buildStaticSite({
   enginePackageDir,
   repoRoot,
   unlisted = [],
+  leastWords = 0,
   siteHeading = '',
 }) {
   const url = p => origin + base + (p ? p + '/' : '');
@@ -338,7 +366,10 @@ export function buildStaticSite({
   const image = picture ?? { url: `${origin}${base}icon-${largest}.png`, width: largest, height: largest, alt: siteName };
 
   const changed = lastChange(repoRoot);
-  const wordsOf = p => (p.text ?? []).flatMap(({ title, paras }) => [title, ...paras].filter(Boolean)).join(' ');
+  const wordsOf = p => (p.text ?? []).flatMap(({ paras }) => paras).join(' ');
+  const isThin = p => p.kind && !LISTS.includes(p.kind) && (wordsOf(p) || p.desc).split(/\s+/).length < leastWords;
+  const listed = new Set(pages.filter(p => !p.canonical && !isUnlisted(p.path, unlisted) && !isThin(p)));
+  const descriptions = describePages(pages, p => describePage(p.desc, wordsOf(p)));
   // A page that is a list changes with its links; of any other they only lead on.
   const dates = datePages(
     pages.map(p => ({ path: p.path, mark: pageMark([p.title, p.desc, p.text ?? p.links]) })),
@@ -368,7 +399,7 @@ export function buildStaticSite({
         },
       ];
     const here = url(entry.path);
-    const article = entry.kind && entry.kind !== 'index' && entry.kind !== 'section' ? articleJsonLd?.(entry) : null;
+    const article = entry.kind && !LISTS.includes(entry.kind) ? articleJsonLd?.(entry) : null;
     const way = [
       { name: siteName, url: url('') },
       ...(entry.section ? [{ name: entry.section.name, url: url(entry.section.path) }] : []),
@@ -377,20 +408,21 @@ export function buildStaticSite({
     return [
       {
         ...(article
-          ? { '@type': 'Article', headline: entry.name, articleSection: entry.section?.name, mainEntityOfPage: here }
-          : { '@type': 'WebPage', name: entry.name, url: here }),
+          ? { '@type': 'Article', headline: entry.name, articleSection: entry.section?.name, mainEntityOfPage: here, image: image.url }
+          : { '@type': entry.kind ? 'CollectionPage' : 'WebPage', name: entry.heading ?? entry.name, url: here }),
         description,
         inLanguage: 'en',
         dateModified: dates[entry.path][1],
         isPartOf: site,
         ...article,
+        ...(article && { about: [{ '@type': ABOUT[entry.kind] ?? 'Thing', name: entry.name, url: here }, article.about ?? []].flat() }),
       },
       breadcrumbs(way),
     ];
   }
 
   function head(entry) {
-    const description = describePage(entry.desc, wordsOf(entry));
+    const description = descriptions.get(entry);
     return (
       pageHead({
         title: entry.title,
@@ -399,7 +431,7 @@ export function buildStaticSite({
         siteName,
         image,
         data: dataOf(entry, description),
-        listed: !isUnlisted(entry.path, unlisted),
+        listed: listed.has(entry) || !!entry.canonical,
       }) + `<link rel="manifest" href="${base}manifest.webmanifest"><link rel="apple-touch-icon" href="${base}icon-180.png">`
     );
   }
@@ -450,23 +482,22 @@ export function buildStaticSite({
     writeFileSync(join(dir, 'index.html'), bundleInlineScripts(esbuild, html, inlineCache));
   }
 
-  writeFileSync(
-    join(outDir, 'sitemap.xml'),
-    sitemapText(pages.filter(p => !p.canonical && !isUnlisted(p.path, unlisted)).map(p => ({ url: url(p.path), day: dates[p.path][1] }))),
-  );
+  writeFileSync(join(outDir, 'sitemap.xml'), sitemapText([...listed].map(p => ({ url: url(p.path), day: dates[p.path][1] }))));
   const root = join(outDir, '..');
   writeFileSync(join(root, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${origin}${base}sitemap.xml\n`);
   writeFileSync(
     join(root, 'index.html'),
-    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapeHtml(siteName)}</title><meta http-equiv="refresh" content="0; url=${base}"><link rel="canonical" href="${url('')}"><style>body{margin:0;background:#14110d;color:#d9cdb4;font:16px/1.5 Georgia,serif;display:grid;place-items:center;min-height:100vh}a{color:#e8c47a}</style></head><body><p><a href="${base}">${escapeHtml(siteName)}</a></p></body></html>\n`,
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapeHtml(siteName)}</title><meta http-equiv="refresh" content="0; url=${base}"><link rel="canonical" href="${url('')}"><style>${PLAIN_STYLE}</style></head><body><p><a href="${base}">${escapeHtml(siteName)}</a></p></body></html>\n`,
   );
   writeFileSync(
     join(root, '404.html'),
     bundleInlineScripts(
       esbuild,
-      `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>${escapeHtml(siteName)}</title><script>var b='${base}',p=location.pathname;location.replace(p.indexOf(b)===0&&p.length>b.length?b+'?r='+encodeURIComponent(p.slice(b.length).replace(/\\/+$/,''))+location.hash:b);</script></head><body></body></html>\n`,
+      `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>No such page · ${escapeHtml(siteName)}</title><style>${PLAIN_STYLE}</style><script>var b='${base}',p=location.pathname;location.replace(p.indexOf(b)===0&&p.length>b.length?b+'?r='+encodeURIComponent(p.slice(b.length).replace(/\\/+$/,''))+location.hash:b);</script></head><body><noscript><h1>There is no page here</h1><p>See ${[['', siteName], ...pages.filter(p => p.kind === 'index' && listed.has(p)).map(p => [p.path + '/', p.name])].map(([path, name]) => `<a href="${base}${path}">${escapeHtml(name)}</a>`).join(' · ')}</p></noscript></body></html>\n`,
       inlineCache,
     ),
   );
+  const own = new Set(pages.map(({ path }) => (path ? `${path}/index.html` : 'index.html')));
+  assertPagesFound(outDir, file => own.has(file), { base });
   return { pageCount: pages.length, partCount: code.size, hash };
 }
