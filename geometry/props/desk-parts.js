@@ -22,6 +22,8 @@ import { timber } from './timber.js';
 
 const LAMINATE = 0xc9b591,
   GREY = 0xa3a8a9,
+  CARD = 0xe9e6da, // the slip of paper that says what is in a drawer
+  RUBBER = 0x222326,
   SEAM = 0.004, // metres of dark joint round a drawer or a door
   STUDS = 0.05; // metres from one row of slots in an upright to the next
 
@@ -81,6 +83,7 @@ export const steelCase = definePart(
     of: ['iron'],
     color: [GREY],
     front: [null], // the fronts' own colour, where they are of another than the case
+    glass: [0xcfdcdc], // of the doors that are glazed
     metal: [0xc3c7c9],
   },
   (into, own) => {
@@ -147,7 +150,7 @@ export const steelCase = definePart(
               for (const end of ends) timber(builder, [end[0], end[1], hz], end, { wide: 0.01, thick: 0.01, ease: 0, end: 1 }, bright);
           }
           if (labels && !upright && !detail)
-            timber(builder, [hx - 0.045, hy + 0.05, hz + 0.002], [hx + 0.045, hy + 0.05, hz + 0.002], { wide: 0.035, thick: 0.004, across: [0, 1, 0], ease: 0 }, C(0xe9e6da)); // prettier-ignore
+            timber(builder, [hx - 0.045, hy + 0.05, hz + 0.002], [hx + 0.045, hy + 0.05, hz + 0.002], { wide: 0.035, thick: 0.004, across: [0, 1, 0], ease: 0 }, C(CARD)); // prettier-ignore
         }
       });
     if (glazed)
@@ -155,12 +158,12 @@ export const steelCase = definePart(
         for (let i = 0; i < leaves; i++) {
           const broad = wide / leaves,
             middle = -x + (i + 0.5) * broad;
-          timber(builder, [middle, plinth + 0.03, z - 0.01], [middle, split - 0.03, z - 0.01], { wide: broad - 0.06, thick: 0.004, ease: 0, end: 1 }, C(0xcfdcdc)); // prettier-ignore
+          timber(builder, [middle, plinth + 0.03, z - 0.01], [middle, split - 0.03, z - 0.01], { wide: broad - 0.06, thick: 0.004, ease: 0, end: 1 }, C(own.glass)); // prettier-ignore
         }
       });
     if (castors && detail < 2)
       within(into, 'cloth', own, builder => {
-        const { casing } = metalBench(builder, own, 0x222326);
+        const { casing } = metalBench(builder, own, RUBBER);
         for (const sx of [-1, 1])
           for (const sz of [-1, 1])
             casing([sx * (x - 0.05) - 0.014, 0, sz * (z - 0.07) - 0.025], [sx * (x - 0.05) + 0.014, plinth, sz * (z - 0.07) + 0.025], {

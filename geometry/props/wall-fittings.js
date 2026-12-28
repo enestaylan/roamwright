@@ -26,7 +26,12 @@ import { bentRod, turnedAt } from './turned.js';
 
 const RED = 0xb3261e,
   WHITE = 0xeeeeea,
+  CANVAS = 0xd9d2c0, // a hose laid up in its case
+  KNOB = 0x1b1c1e,
   AHEAD = new Matrix4().makeRotationX(Math.PI / 2); // what is turned about y is turned about z
+
+// What is on a small box, by its front.
+const INKS = { switch: 0xf8f8f5, socket: 0x4a4b4d, button: 0xf2f2ee, dial: 0x55585b, slots: 0x4b4d50 };
 
 const ahead = (x, y, z) => AHEAD.clone().setPosition(x, y, z);
 
@@ -119,6 +124,7 @@ export const wallCase = definePart(
     of: ['iron'],
     color: [RED],
     ink: [WHITE],
+    glass: [0xcfdad8],
   },
   (into, own) => {
     const { wide, high, deep, from, sunk, pane, sign, holds, open, of, color, ink, detail } = own,
@@ -145,7 +151,7 @@ export const wallCase = definePart(
         'cloth',
         own,
         builder =>
-        turnedAt(builder, ahead(0, middle, back + 0.02), [[reach * 0.3, 0.02], [reach, 0.02], [reach * 1.02, deep * 0.32], [reach, deep * 0.62], [reach * 0.3, deep * 0.62]], { sides: detail ? 10 : 20 }, C(0xd9d2c0)), // prettier-ignore
+        turnedAt(builder, ahead(0, middle, back + 0.02), [[reach * 0.3, 0.02], [reach, 0.02], [reach * 1.02, deep * 0.32], [reach, deep * 0.62], [reach * 0.3, deep * 0.62]], { sides: detail ? 10 : 20 }, C(CANVAS)), // prettier-ignore
       );
       within(
         into,
@@ -170,7 +176,7 @@ export const wallCase = definePart(
       }
       if (!detail) metalBench(builder, own, STEEL).casing([wide - 0.045, high * 0.45, 0.012], [wide - 0.02, high * 0.55, 0.026]);
     });
-    if (pane) within(into, 'clear', door, builder => metalBench(builder, { ...own, detail: 2 }, 0xcfdad8).casing([edgeX, edgeY, 0.003], [wide - edgeX, high - edgeY, 0.007])); // prettier-ignore
+    if (pane) within(into, 'clear', door, builder => metalBench(builder, { ...own, detail: 2 }, own.glass).casing([edgeX, edgeY, 0.003], [wide - edgeX, high - edgeY, 0.007])); // prettier-ignore
     if (sign) {
       if (!SIGNS[sign]) throw new Error(`wallCase has no sign "${sign}". It is one of ${Object.keys(SIGNS).join(', ')}.`);
       const size = Math.min(wide, high) * 0.8;
@@ -202,7 +208,7 @@ export const wallBox = definePart(
   },
   (into, own) => {
     const { wide, high, thick, from, fields, front, of, color, detail } = own,
-      ink = own.ink ?? { switch: 0xf8f8f5, socket: 0x4a4b4d, button: 0xf2f2ee, dial: 0x55585b, slots: 0x4b4d50, plain: color }[front],
+      ink = own.ink ?? { ...INKS, plain: color }[front],
       long = wide * fields,
       small = Math.min(wide, high);
     if (ink === undefined) throw new Error(`wallBox has no front "${front}". It is one of switch, socket, button, dial, slots, plain.`);
@@ -219,7 +225,7 @@ export const wallBox = definePart(
         else if (front === 'button' || front === 'dial') {
           const round = small * (front === 'dial' ? 0.32 : 0.2);
           if (front === 'button') box(0.72, 0.6, 0, 0.002);
-          turnedAt(builder, ahead(x, from, thick), [[round, 0], [round, 0.012], [round * 0.85, 0.016], [0, 0.017]], { sides: 14 }, front === 'dial' ? C(ink) : C(0x1b1c1e)); // prettier-ignore
+          turnedAt(builder, ahead(x, from, thick), [[round, 0], [round, 0.012], [round * 0.85, 0.016], [0, 0.017]], { sides: 14 }, front === 'dial' ? C(ink) : C(KNOB)); // prettier-ignore
         } else if (front === 'socket') {
           turnedAt(builder, ahead(x, from, thick), [[small * 0.32, 0], [small * 0.32, 0.0015], [0, 0.0016]], { sides: 16 }, C(color).map(v => v * 0.82)); // prettier-ignore
           for (const s of [-1, 1]) turnedAt(builder, ahead(x + s * small * 0.12, from, thick + 0.0012), [[small * 0.035, 0], [small * 0.035, 0.0008], [0, 0.0009]], { sides: 6 }, C(ink)); // prettier-ignore

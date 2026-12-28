@@ -25,7 +25,20 @@ import { bentRod, turnedAt } from './turned.js';
 
 const BLACK = 0x17181a,
   GREY = 0xb9bcbd,
+  OFF = 0x0c0d10, // a face that shows nothing
+  PAD = 0x82868b,
+  DRIVE = 0x3b3e42,
+  LENS = 0x2a2b2d,
+  BEAM = 0xf4f8ff,
   GLOW = 0.3; // how bright a lit page is beside a flame, which the builder of what glows is made for
+
+// The colours of what a screen shows: its ground, the bar over it, and what lies on it.
+const SHOWN = {
+  page: { ground: 0xf2f3f1, bar: 0x3f6a94, marks: [0x6a6f74] },
+  code: { ground: 0x1f2329, bar: 0x343a42, marks: [0x8fb573, 0x9cb4d1, 0xc8ccd0, 0xd39a6a] },
+  chart: { ground: 0xf6f7f8, bar: 0x3f6a94, marks: [0x3f7fb5, 0xd98a3a, 0x5a9a68] },
+  picture: { ground: 0x5c86a8, marks: [0x5d7a45, 0xb9a58a] },
+};
 
 // Flat pieces a hair before a face that looks to +z: `[x, y, wide, high, color]` from the face's middle, later ones over earlier ones.
 function flatPieces(builder, pieces, z, bright) {
@@ -44,23 +57,24 @@ function flatPieces(builder, pieces, z, bright) {
 // What a screen shows, as pieces of a `wide` by `high` face: seen from two metres these are a page of writing, a program, a chart, a picture.
 function shownOn(shows, wide, high, seed, detail) {
   const chance = mulberry32(seed),
-    ground = { page: 0xf2f3f1, code: 0x1f2329, chart: 0xf6f7f8, picture: 0x5c86a8 }[shows];
-  if (ground === undefined) throw new Error(`A screen shows no "${shows}". It is one of page, code, chart, picture, dark.`);
-  const pieces = [[0, 0, wide, high, ground]];
+    colors = SHOWN[shows];
+  if (!colors) throw new Error(`A screen shows no "${shows}". It is one of page, code, chart, picture, dark.`);
+  const { ground, bar, marks } = colors,
+    pieces = [[0, 0, wide, high, ground]];
   if (detail > 1) return pieces;
   const [left, top] = [-wide / 2, high / 2],
     put = (x, y, w, h, color) => pieces.push([left + (x + w / 2) * wide, top - (y + h / 2) * high, w * wide, h * high, color]);
   if (shows === 'picture') {
-    put(0, 0.55 + 0.1 * chance(), 1, 0.45, 0x5d7a45);
-    put(0.1 + 0.4 * chance(), 0.3, 0.3, 0.35, 0xb9a58a);
+    put(0, 0.55 + 0.1 * chance(), 1, 0.45, marks[0]);
+    put(0.1 + 0.4 * chance(), 0.3, 0.3, 0.35, marks[1]);
     return pieces;
   }
-  put(0, 0, 1, 0.06, shows === 'code' ? 0x343a42 : 0x3f6a94);
+  put(0, 0, 1, 0.06, bar);
   if (shows === 'chart') {
     const bars = 5 + Math.floor(chance() * 4);
     for (let i = 0; i < bars; i++) {
       const tall = 0.15 + 0.5 * chance();
-      put(0.1 + (i * 0.8) / bars, 0.88 - tall, 0.55 / bars, tall, [0x3f7fb5, 0xd98a3a, 0x5a9a68][i % 3]);
+      put(0.1 + (i * 0.8) / bars, 0.88 - tall, 0.55 / bars, tall, marks[i % marks.length]);
     }
     return pieces;
   }
@@ -68,7 +82,7 @@ function shownOn(shows, wide, high, seed, detail) {
   for (let i = 0; i < lines; i++) {
     const indent = shows === 'code' ? 0.05 * Math.floor(chance() * 4) : 0;
     if (chance() < 0.14) continue;
-    put(0.07 + indent, 0.13 + (i * 0.8) / lines, 0.25 + 0.5 * chance(), 0.3 / lines, shows === 'code' ? [0x8fb573, 0x9cb4d1, 0xc8ccd0, 0xd39a6a][Math.floor(chance() * 4)] : 0x6a6f74); // prettier-ignore
+    put(0.07 + indent, 0.13 + (i * 0.8) / lines, 0.25 + 0.5 * chance(), 0.3 / lines, marks[shows === 'code' ? Math.floor(chance() * marks.length) : 0]); // prettier-ignore
   }
   return pieces;
 }
@@ -80,7 +94,7 @@ const screenWords = {
 
 // The face of a screen, lit or dark, in the frame of its middle.
 function face(into, own, wide, high, z) {
-  if (own.shows === 'dark') within(into, 'polished', own, builder => flatPieces(builder, [[0, 0, wide, high, 0x0c0d10]], z, 1));
+  if (own.shows === 'dark') within(into, 'polished', own, builder => flatPieces(builder, [[0, 0, wide, high, OFF]], z, 1));
   else
     within(into, 'glow', own, builder => flatPieces(builder, shownOn(own.shows, wide, high, own.seed, own.detail), z, GLOW * own.bright));
 }
@@ -193,7 +207,7 @@ export const laptopBody = definePart(
     within(into, of, own, builder => {
       metalBench(builder, own, color).casing([-wide / 2, 0, -deep / 2], [wide / 2, thick, deep / 2]);
       if (!isShut && detail < 2)
-        flatLying(builder, [[0, -deep * 0.12, wide * 0.88, deep * 0.44, key], [0, deep * 0.28, wide * 0.36, deep * 0.28, 0x82868b]], thick + 0.0006); // prettier-ignore
+        flatLying(builder, [[0, -deep * 0.12, wide * 0.88, deep * 0.44, key], [0, deep * 0.28, wide * 0.36, deep * 0.28, PAD]], thick + 0.0006); // prettier-ignore
     });
     const lid = { ...own, at: hinge.at };
     within(into, of, lid, builder => metalBench(builder, own, color).casing([-wide / 2, 0, 0], [wide / 2, thick * 0.55, deep]));
@@ -238,7 +252,7 @@ export const towerCase = definePart(
       const { casing } = metalBench(builder, own, color);
       casing([-wide / 2, 0.01, -z], [wide / 2, high, z]);
       if (detail) return;
-      const { casing: faced } = metalBench(builder, own, 0x3b3e42);
+      const { casing: faced } = metalBench(builder, own, DRIVE);
       for (let i = 0; i < bays; i++) faced([-wide * 0.4, high - 0.07 - i * 0.05, z], [wide * 0.4, high - 0.032 - i * 0.05, z + 0.003], { against: BEHIND }); // prettier-ignore
     });
     if (lamp !== null && !detail)
@@ -327,10 +341,10 @@ export const projectorBody = definePart(
     within(into, of, own, builder => metalBench(builder, own, color).casing([-wide / 2, 0, -deep / 2], [wide / 2, high, deep / 2]));
     within(into, 'iron', own, builder => {
       const ahead = new Matrix4().makeRotationX(Math.PI / 2).setPosition(...lens);
-      turnedAt(builder, ahead, [[0.036, 0], [0.036, 0.022], [0.028, 0.024], [0.026, 0.004], [0, 0.004]], { sides: detail ? 8 : 14 }, C(0x2a2b2d)); // prettier-ignore
+      turnedAt(builder, ahead, [[0.036, 0], [0.036, 0.022], [0.028, 0.024], [0.026, 0.004], [0, 0.004]], { sides: detail ? 8 : 14 }, C(LENS)); // prettier-ignore
       if (drop) turnedAt(builder, [0, high, 0], [[0.05, 0], [0.05, 0.008], [0.014, 0.01], [0.014, drop - 0.012], [0.055, drop - 0.01], [0.055, drop]], { sides: 8 }, C(GREY)); // prettier-ignore
     });
-    if (lit) within(into, 'glow', own, builder => flatPieces(builder, [[lens[0], lens[1], 0.036, 0.036, 0xf4f8ff]], lens[2] + 0.0055, 1));
+    if (lit) within(into, 'glow', own, builder => flatPieces(builder, [[lens[0], lens[1], 0.036, 0.036, BEAM]], lens[2] + 0.0055, 1));
     return { lens: standAt(own, lens), top: standAt(own, [0, high + drop, 0]) };
   },
 );

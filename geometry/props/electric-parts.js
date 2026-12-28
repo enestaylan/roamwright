@@ -28,7 +28,8 @@ import { paintedLine } from './painted-line.js';
 const DAYLIGHT = 0xf0f3f9,
   WARM = 0xffe6c4,
   DULL = 0xcfd2d0,
-  WIRE = 0x3a3c3e;
+  WIRE = 0x3a3c3e,
+  FOIL = 0xf6f7f7; // the bright slats under a tube
 
 const shines = { lit: [true], dull: [DULL] };
 const below = (own, y, more) => ({ flame: { ...standAt(own, [0, y, 0]), ...more } });
@@ -73,7 +74,7 @@ export const lightCase = definePart(
       if (front === 'slats' && !detail) {
         const [across, along] = [Math.max(1, Math.round(wide / 0.15)), Math.max(1, Math.round(deep / 0.15))],
           [w, d] = [(wide - rim * 2) / across, (deep - rim * 2) / along],
-          foil = metalBench(builder, { ...own, detail: 2 }, 0xf6f7f7).casing;
+          foil = metalBench(builder, { ...own, detail: 2 }, FOIL).casing;
         for (let i = 1; i < across; i++)
           foil([-x + rim + i * w - 0.0015, low, -z + rim], [-x + rim + i * w + 0.0015, low + sunk * 0.8, z - rim]);
         for (let i = 1; i < along; i++)
