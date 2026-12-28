@@ -951,7 +951,7 @@ const world = await createWorld({
 world.sky.setHour(21);
 ```
 
-**Gives back:** Once the world stands, whether the visitor is in or not: `renderer`, `scene`, `camera`, `worldGroup`, `canvas`, `kinds` as it was given, `spaces`, `homes`, each part by its name (null where there is none), `page`, `ground(x, z)`, `loop` and `dispose()`. **Ends:** `dispose()`. **Shown by:** [small-place/world.js](../../examples/small-place/world.js).
+**Gives back:** Once the world stands, whether the visitor is in or not: `renderer`, `scene`, `camera`, `worldGroup`, `canvas`, `kinds` as it was given, `spaces`, `homes`, each part by its name (null where there is none), `page`, `ground(x, z)`, `loop` and `dispose()`. **Ends:** `dispose()`. **Shown by:** [small-place/world.js](../../examples/small-place/world.js), [try-bare/world.js](../../examples/try-bare/world.js).
 
 ## A wiki of a world, whose articles know their places
 
@@ -1673,6 +1673,25 @@ zoomGraphAt(camera, 2, { px: 320, py: 180, width: 640, height: 360 }); // twice 
 ```
 
 **Gives back:** `x`, `y`, `scale`, `fitScale`.
+
+## To tell what a thing is when one taps it or looks at it
+
+`createWorldTells` of `rendering/world/world-tells.js`. Says what a thing of a world is when the visitor taps it, or stands and looks at it for a moment, in a card that goes again by itself. It finds what is there by the ray from the eye to the first ground or wall, so that nothing behind a house is told of. `createWorld` makes one of `tells: true`, or of the options below.
+
+```js
+import { createWorldTells } from 'roamwright/rendering/world/world-tells.js';
+
+const tells = createWorldTells({
+  camera,
+  canvas,
+  groundAt: (x, z) => 0,
+  places: [{ name: 'The fountain', x: 0, z: 12, reach: 5, desc: 'It has run since the square was paved.' }],
+  whatAt: ({ y, on }) => (on === 'solid' && y > 20 ? { name: 'The old tower', text: 'Its bell strikes the quarters.' } : null),
+});
+tells.update(1 / 60); // each frame; `tells.at(640, 360)` finds what is told of a point of the canvas
+```
+
+**Gives back:** `at` finds what is under a point of the canvas, CSS pixels from its left and top; `tap` shows it too, or puts the card away where there is nothing. **Ends:** `dispose()`.
 
 ## Walls, quays, bridges and streets on a land's sheet
 

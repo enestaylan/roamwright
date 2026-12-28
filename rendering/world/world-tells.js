@@ -1,14 +1,17 @@
 /**
  * Says what a thing of a world is when the visitor taps it, or stands and looks at it for a moment, in a card that goes again by itself.
  * It finds what is there by the ray from the eye to the first ground or wall, so that nothing behind a house is told of.
+ * `createWorld` makes one of `tells: true`, or of the options below.
  *
  * ```js
- * const world = await createWorld({
- *   ...place,
+ * const tells = createWorldTells({
+ *   camera,
+ *   canvas,
+ *   groundAt: (x, z) => 0,
  *   places: [{ name: 'The fountain', x: 0, z: 12, reach: 5, desc: 'It has run since the square was paved.' }],
- *   tells: true,
+ *   whatAt: ({ y, on }) => (on === 'solid' && y > 20 ? { name: 'The old tower', text: 'Its bell strikes the quarters.' } : null),
  * });
- * world.tells.at(640, 360); // what is told of the middle of a page 1280 pixels wide, or null
+ * tells.update(1 / 60); // each frame; `tells.at(640, 360)` finds what is told of a point of the canvas
  * ```
  *
  * @level page
