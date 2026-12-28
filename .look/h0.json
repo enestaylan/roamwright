@@ -1,0 +1,30 @@
+{
+  "ready": "window.ROAMWRIGHT?.state.mode==='play'",
+  "query": "?stuffs=0",
+  "shots": [
+    {
+      "name": "a0",
+      "js": "{const w=world,c=w.camera; const e=document.createElement('style');e.textContent='body>*:not(canvas){display:none!important}';document.head.append(e); window.at=[-52,4,9,-34,3,-9]; w.visitor.update=()=>{const [x,y,z,a,b,d]=at;const g=w.ground(x,z)??0;c.position.set(x,g+y,z);c.lookAt(a,g+b,d);};1}",
+      "wait": 2500
+    },
+    {
+      "name": "b0",
+      "js": "at=[-30,1.8,1,-18,2.2,-9];1",
+      "wait": 1500
+    },
+    {
+      "name": "c0",
+      "js": "world.sky.setHour(20.3);at=[-60,2,2,-10,4,-2];1",
+      "wait": 3000
+    },
+    {
+      "name": "p0",
+      "js": "world.sky.setHour(9.5);at=[-52,2.2,1,-20,4,-4];1",
+      "size": {
+        "width": 430,
+        "height": 932
+      },
+      "wait": 3000
+    }
+  ]
+}

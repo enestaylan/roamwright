@@ -1,0 +1,10 @@
+{
+  "shots": [
+    { "name": "a0", "wait": 3000 },
+    {
+      "js": "[...document.querySelectorAll('button')].find(b=>/enter/i.test(b.textContent))?.click(); Object.keys(window.world).join(' ')",
+      "name": "a1",
+      "wait": 4000
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+{ "ready": "window.world?.loop", "query": "?stuffs=0", "shots": [{ "js": "T", "name": "b0", "wait": 800 }] }

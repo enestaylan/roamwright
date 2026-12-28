@@ -1,0 +1,10 @@
+{
+  "ready": "window.world?.loop && window.at",
+  "query": "?p=parts&s=houses",
+  "shots": [
+    { "name": "row", "wait": 4000 },
+    { "js": "at=[-13,1.7,11,-16,4.4,4,60];1", "name": "near", "wait": 2500 },
+    { "js": "at=[5,1.7,10,0,5,4,65];1", "name": "red", "wait": 2500 },
+    { "js": "at=[-20,14,24,4,3,0,60];1", "name": "roofs", "wait": 2500 }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "ready": "window.world?.views",
+  "query": "",
+  "viewport": {
+    "width": 1200,
+    "height": 750
+  },
+  "shots": [
+    {
+      "name": "h62",
+      "js": "window.H=document.createElement('style');H.textContent='body>*:not(canvas){visibility:hidden!important}';document.head.append(H);Object.assign(world.views.views[0],{\"eye\": [-74, 47, -136], \"look\": [22, 27, 90], \"fov\": 46, \"hour\": 6.2});world.views.go(0);1",
+      "wait": 4500
+    },
+    {
+      "name": "h75",
+      "js": "Object.assign(world.views.views[0],{\"eye\": [-74, 47, -136], \"look\": [22, 27, 90], \"fov\": 46, \"hour\": 7.5});world.views.go(0);1",
+      "wait": 4500
+    },
+    {
+      "name": "h165",
+      "js": "Object.assign(world.views.views[0],{\"eye\": [-74, 47, -136], \"look\": [22, 27, 90], \"fov\": 46, \"hour\": 16.5});world.views.go(0);1",
+      "wait": 4500
+    },
+    {
+      "name": "h178",
+      "js": "Object.assign(world.views.views[0],{\"eye\": [-74, 47, -136], \"look\": [22, 27, 90], \"fov\": 46, \"hour\": 17.8});world.views.go(0);1",
+      "wait": 4500
+    },
+    {
+      "name": "h186",
+      "js": "Object.assign(world.views.views[0],{\"eye\": [-74, 47, -136], \"look\": [22, 27, 90], \"fov\": 46, \"hour\": 18.6});world.views.go(0);1",
+      "wait": 4500
+    },
+    {
+      "name": "near",
+      "js": "Object.assign(world.views.views[0],{\"eye\": [-60, 44, -92], \"look\": [34, 22, 90], \"fov\": 50, \"hour\": 17.6});world.views.go(0);1",
+      "wait": 4500
+    },
+    {
+      "name": "east",
+      "js": "Object.assign(world.views.views[0],{\"eye\": [70, 46, -120], \"look\": [-20, 24, 110], \"fov\": 48, \"hour\": 7.5});world.views.go(0);1",
+      "wait": 4500
+    },
+    {
+      "name": "laneA",
+      "js": "Object.assign(world.views.views[0],{\"eye\": [3.6, 1.7, 92.8], \"look\": [4, 11, 0], \"fov\": 56, \"hour\": 13.6});world.views.go(0);1",
+      "wait": 4500
+    },
+    {
+      "name": "laneB",
+      "js": "Object.assign(world.views.views[0],{\"eye\": [-13.4, 1.7, 70.3], \"look\": [2, 12, 0], \"fov\": 56, \"hour\": 15.5});world.views.go(0);1",
+      "wait": 4500
+    },
+    {
+      "name": "laneC",
+      "js": "Object.assign(world.views.views[0],{\"eye\": [-45.5, 1.7, 58.8], \"look\": [0, 12, 0], \"fov\": 56, \"hour\": 15.5});world.views.go(0);1",
+      "wait": 4500
+    },
+    {
+      "name": "horn2",
+      "js": "Object.assign(world.views.views[0],{\"eye\": [-60, 16, 610], \"look\": [20, 42, 60], \"fov\": 44, \"hour\": 16.9});world.views.go(0);1",
+      "wait": 4500
+    },
+    {
+      "name": "horn3",
+      "js": "Object.assign(world.views.views[0],{\"eye\": [60, 9, 470], \"look\": [4, 40, 0], \"fov\": 44, \"hour\": 16.9});world.views.go(0);1",
+      "wait": 4500
+    }
+  ]
+}

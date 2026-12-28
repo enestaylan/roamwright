@@ -1,0 +1,25 @@
+{
+  "ready": "window.world?.loop && window.at",
+  "query": "?p=parts&s=people",
+  "shots": [
+    {
+      "name": "front",
+      "wait": 9000
+    },
+    {
+      "name": "left",
+      "js": "at=[-2.4,1.62,3.6,-2.4,1.25,1.2,50];1",
+      "wait": 5000
+    },
+    {
+      "name": "right",
+      "js": "at=[2.4,1.62,3.6,2.4,1.25,1.2,50];1",
+      "wait": 5000
+    },
+    {
+      "name": "back",
+      "js": "at=[-1.6,1.62,-3,-1.6,1.2,0,60];1",
+      "wait": 4000
+    }
+  ]
+}

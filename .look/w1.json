@@ -1,0 +1,10 @@
+{
+  "ready": "window.world?.loop && window.at",
+  "query": "?p=parts&s=walls",
+  "shots": [
+    { "name": "all", "wait": 4000 },
+    { "js": "at=[8,1.6,20,4,4,0,60];1", "name": "gate", "wait": 2500 },
+    { "js": "at=[-34,4.5,22,-23,6,2,60];1", "name": "near", "wait": 2500 },
+    { "js": "at=[-30,16,-14,20,5,8,60];1", "name": "walk", "wait": 2500 }
+  ]
+}
