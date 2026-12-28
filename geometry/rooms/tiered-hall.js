@@ -20,6 +20,7 @@
 import { Vector3 } from 'three';
 import { rowsPlan } from '../props/raised-rows.js';
 import { standing } from '../props/craft.js';
+import { alongRow } from '../props/hall-seat-parts.js';
 import { plankTop } from '../props/plank-top.js';
 import { panelling } from '../props/shelf-parts.js';
 import { THINGS } from '../props/thing-kinds.js';
@@ -30,6 +31,8 @@ import { bar } from './room-frame.js';
 const FLOOR_WORDS = ['wide', 'rows', 'deep', 'rise', 'base', 'radius', 'aisles', 'steps'],
   BOARDS_UP = 0.9, // metres from the stage to what is written on
   STAGE_FLOOR = 0.04, // metres of the boards one stands on
+  A_PLACE = 0.55, // metres of a bare row to each who sits on it
+  SAT_ON = 0.3, // metres of rise from which a bare row is a bench
   LEAST_BAR = 0.24; // metres to either side: what of a row stops a walker, its desk and its seats together
 
 /**
@@ -37,7 +40,7 @@ const FLOOR_WORDS = ['wide', 'rows', 'deep', 'rise', 'base', 'radius', 'aisles',
  *
  * @param {object} room The room, as `startRoom` gives it.
  * @param {object} [told] The words of the floor, as `raisedRows` takes them (`wide`, `rows`, `deep`, `rise`, `radius`, `aisles`), and:
- * @param {string} [told.kind='lectureRows'] Which rows: a thing with a part `floor` and one `seats`: `lectureRows`, `auditorium`, or a world's own.
+ * @param {string} [told.kind='lectureRows'] Which rows: a thing with a part `floor` and one `seats`: `lectureRows`, `auditorium`, `openStand` (no `seats`: one sits on the rows), or a world's own.
  * @param {number} [told.x=0] The middle of the first row's front in the room, metres; `z` likewise.
  * @param {number} [told.z=0]
  * @param {number} [told.gap=2.4] Metres of level floor between the first row and the stage.
@@ -79,6 +82,14 @@ export function tieredHall(
       ahead.set(0, 0, 1).transformDirection(at);
       return { x: spot.x - room.O.x, y: spot.y, z: spot.z - room.O.z, yaw: Math.atan2(ahead.x, ahead.z) };
     };
+  // rows without seats are sat on themselves, along their front edge, where one sits high enough
+  const sitsOn = stretch => {
+    const count = shape.rise >= SAT_ON ? Math.floor(stretch.wide / A_PLACE) : 0;
+    return Array.from({ length: count }, (_, i) => {
+      const { x: across, z: before, turn } = alongRow(stretch.radius ?? 0, (i - (count - 1) / 2) * A_PLACE);
+      return { ...placeOf({ at: stretch.at.clone().multiply(standing(across, 0, before + stretch.deep * 0.3, turn)) }), tipped: false };
+    });
+  };
   // each stretch stops a walker as a whole, bent ones piece by piece
   for (const stretch of [joints.floor.rows].flat()) {
     const pieces = stretch.radius ? Math.max(1, Math.ceil(stretch.wide / 1.5)) : 1,
@@ -132,7 +143,9 @@ export function tieredHall(
       if (raised && Math.abs(px - x) <= stageWide / 2 && pz >= from && pz <= wall) return high;
       return plan.heightAt(px - x, pz - z);
     },
-    seats: [joints.seats ?? []].flat().flatMap(part => part.seats.map(seat => ({ ...placeOf(seat), tipped: seat.tipped }))),
+    seats: joints.seats
+      ? [joints.seats].flat().flatMap(part => part.seats.map(seat => ({ ...placeOf(seat), tipped: seat.tipped })))
+      : [joints.floor.rows].flat().flatMap(sitsOn),
     speaker: { x, y: level, z: from + stageDeep * 0.45, yaw: Math.PI },
     stage: raised ? { wide: stageWide, deep: stageDeep, high, z: from } : null,
     back: plan.deep * (shape.rows ?? 8),

@@ -56,6 +56,12 @@ export const AUDIENCE = {
       },
     },
   },
+  openStand: {
+    title: 'Stand of boards to sit on',
+    bars: false,
+    usual: { wide: 10, rows: 5, deep: 0.75, rise: 0.4, base: 0.4, aisles: [] },
+    recipe: { floor: { part: raisedRows, open: true, thick: 0.05, floor: 0xa9835a } },
+  },
   whiteboard: { title: 'Whiteboard', bars: false, recipe: { board: { part: writingBoard } } },
   slidingBoards: {
     title: 'Sliding boards',

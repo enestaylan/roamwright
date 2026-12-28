@@ -162,4 +162,6 @@ export { gatherPlan, gatherWith, gathered } from './grid-gather.js';
 export { terrainChunks } from './terrain-chunks.js';
 export { SCATTER_TILES, createScatterTiles } from './scatter-tiles.js';
 export { boulderCave } from './boulder-cave.js';
+export { SHORE_STEPS, openShore } from './open-shore.js';
+export { createSprayStain } from './spray-stain.js';
 export { createTrailWear, TRAIL_WEAR } from './trail-wear.js';

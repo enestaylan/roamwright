@@ -1,5 +1,5 @@
 /**
- * What `things.html` draws: things built by their names, parts by the address of their module (`{ part, from }`), or whole halls (`{ hall: { ...the words of tieredHall } }`), on a floor before a wall, in even
+ * What `things.html` draws: things built by their names, parts by the address of their module (`{ part, from }`), or whole halls (`{ hall }` by the words of `tieredHall`, `{ court }` by those of `playingHall`), on a floor before a wall, in even
  * daylight with one low sun.
  * @module
  */
@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { GB } from 'roamwright/geometry/builder/builder.js';
 import { standing } from 'roamwright/geometry/props/craft.js';
 import { buildThing } from 'roamwright/geometry/props/thing-kinds.js';
+import { playingHall } from 'roamwright/geometry/rooms/playing-hall.js';
 import { startRoom } from 'roamwright/geometry/rooms/room-frame.js';
 import { tieredHall } from 'roamwright/geometry/rooms/tiered-hall.js';
 import { createSkyPanorama } from 'roamwright/rendering/sky/daylight-sky.js';
@@ -55,12 +56,13 @@ window.stand = async ({ rows }) => {
   scene.add(shown);
   const into = Object.fromEntries(Object.keys(materials).map(stuff => [stuff, new GB()])),
     drawn = () => Object.values(into).reduce((sum, builder) => sum + builder.drawn, 0) / 3,
-    told = rows.map(({ thing, hall, part, from: _, x = 0, y = 0, z = 0, yaw = 0, ...words }, i) => {
+    told = rows.map(({ thing, hall, court, part, from: _, x = 0, y = 0, z = 0, yaw = 0, ...words }, i) => {
       const before = drawn();
       if (hall) tieredHall({ ...startRoom('hall', { x, z }), B: into }, hall);
+      else if (court) playingHall({ ...startRoom('court', { x, z }), B: into }, court);
       else if (part) parts[i](into, { at: standing(x, y, z, yaw), ...words });
       else buildThing(into, thing, { at: standing(x, y, z, yaw), ...words });
-      return { thing: thing ?? part ?? 'tieredHall', triangles: Math.round(drawn() - before) };
+      return { thing: thing ?? part ?? (hall ? 'tieredHall' : 'playingHall'), triangles: Math.round(drawn() - before) };
     });
   for (const [stuff, builder] of Object.entries(into)) {
     if (!builder.count) continue;

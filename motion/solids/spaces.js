@@ -267,9 +267,21 @@ export function createSpaces(definition, { deckCellSize = 32, colliderCellSize =
       }
       return false;
     },
+    // Moves a walker of this radius, their feet at this height, out of what stands in their way on that storey; the place goes into `hit`.
+    push(x, z, feet, radius) {
+      let moved = false;
+      for (let i = 0; i < overheads.length; i++) {
+        const p = overheads[i].push;
+        if (!p || !p(x, z, feet, radius, hit)) continue;
+        x = hit.x;
+        z = hit.z;
+        moved = true;
+      }
+      return moved;
+    },
   };
-  function addOverhead({ ground = null, wall = null }) {
-    const entry = { ground, wall };
+  function addOverhead({ ground = null, wall = null, push = null }) {
+    const entry = { ground, wall, push };
     overheads.push(entry);
     return () => removeOverhead(entry);
   }

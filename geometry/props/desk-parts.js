@@ -75,6 +75,8 @@ export const steelCase = definePart(
     across: [1, 1, 12], // drawers beside each other
     doors: [0, 0, 12], // under the drawers, or the whole front where there are none
     drawn: [0, 0, 1], // the share of the front's height the drawers take where there are doors too; worked out if 0
+    under: [0, 0, 0.5, 'm'], // how thick a top is that hangs down into it, one with a basin: its sides end so far lower, and it is open there
+    both: [false], // the same front at its back too, for one that stands out in a room
     glazed: [false], // the doors are glass in a frame, and shelves show behind
     plinth: [0.05, 0, 0.4, 'm'],
     castors: [false],
@@ -87,10 +89,10 @@ export const steelCase = definePart(
     metal: [0xc3c7c9],
   },
   (into, own) => {
+    if (own.both) return backToBack(into, own);
     const {
         wide,
         deep,
-        high,
         rows,
         across,
         doors: leaves,
@@ -105,7 +107,9 @@ export const steelCase = definePart(
         front,
         metal,
         detail,
+        under,
       } = own,
+      high = own.high - under,
       x = wide / 2,
       z = deep / 2,
       tall = high - plinth,
@@ -113,7 +117,7 @@ export const steelCase = definePart(
       handles = [];
     within(into, of, own, builder => {
       const { casing } = metalBench(builder, own, color);
-      casing([-x, plinth, -z], [x, high, z - 0.018], { against: glazed ? BEHIND : [] });
+      casing([-x, plinth, -z], [x, high, z - 0.018], { against: [...(glazed ? BEHIND : []), ...(under ? OVER : [])] });
       if (plinth && !castors) casing([-x + 0.02, 0, -z + 0.02], [x - 0.02, plinth, z - 0.05], { tone: 0.45, against: [...OVER, ...UNDER] });
       const { casing: leaf } = metalBench(builder, { ...own, seed: own.seed + 5 }, front ?? color),
         shut = (from, to) =>
@@ -171,12 +175,29 @@ export const steelCase = definePart(
             });
       });
     return {
-      top: standAt(own, [0, high, 0], wide, deep),
+      top: standAt(own, [0, own.high, 0], wide, deep),
       front: standAt(own, [0, 0, z], wide, deep),
       handles: handles.map(([hx, hy, hz]) => standAt(own, [hx, hy, hz])),
     };
   },
 );
+
+// Two cases of half the depth, each with its front to its own side.
+function backToBack(into, own) {
+  const made = [0, Math.PI].map(turn =>
+    steelCase(into, {
+      ...own,
+      both: false,
+      deep: own.deep / 2,
+      at: standAt(own, [0, 0, (Math.cos(turn) * own.deep) / 4], undefined, undefined, { turn }).at,
+    }),
+  );
+  return {
+    top: standAt(own, [0, own.high, 0], own.wide, own.deep),
+    front: made[0].front,
+    handles: made.flatMap(({ handles }) => handles),
+  };
+}
 
 /**
  * Shelves of sheet steel on slotted uprights, open on all sides or with a back, for a store, an archive or a workshop. Joint: `boards`, each shelf's
