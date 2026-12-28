@@ -3,10 +3,12 @@
  * the world, and the glow baked into its walls falls to almost nothing, so that the windows' light is left.
  *
  * ```js
+ * import * as THREE from 'three';
  * import { createRoomMaterials } from 'roamwright/rendering/rooms/room-materials.js';
  * import { lampsCanGoOut } from 'roamwright/rendering/rooms/lamps-out.js';
  *
- * const space = { id: 'cellar', group, tick() {} }, // as `finishRoom` gives it
+ * const group = new THREE.Group(),
+ *   space = { id: 'cellar', group, tick() {} }, // as `finishRoom` gives it
  *   sites = []; // the world's lights
  * lampsCanGoOut(space, { materials: createRoomMaterials(), sites }).setState('dark');
  * ```

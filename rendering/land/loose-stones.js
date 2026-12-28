@@ -2,11 +2,16 @@
  * The small stones that lie on a rock (`restStones`), drawn only as far as each is seen: a stone comes in over the last part of its reach, growing.
  *
  * ```js
+ * import * as THREE from 'three';
+ * import { createTornRock } from 'roamwright/geometry/land/torn-rock.js';
  * import { createLooseStones } from 'roamwright/rendering/land/loose-stones.js';
+ * import { createNoise } from 'roamwright/math/numbers/noise.js';
  *
- * const loose = createLooseStones({ grit, stones, material }); // `grit` and `stones`, of `createTornRock().whole()`
+ * const { grit, stones } = createTornRock({}, { noise: createNoise(7), seed: 7 }).whole(), // its small stones, by kind
+ *   group = new THREE.Group(),
+ *   loose = createLooseStones({ grit, stones, material }); // the rock's own material
  * group.add(...loose.meshes);
- * loose.update(eye); // each frame: the camera's place in the group's frame
+ * loose.update(camera.position); // each frame: the camera's place in the group's frame
  * ```
  *
  * @level part
