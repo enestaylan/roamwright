@@ -1,7 +1,7 @@
 /**
  * The title page as text and one style: the world's name with a line over it and one under it, the parts it has in a numbered column, the
  * ways in, its search, what is to be credited, the keys, and the bar that tells how far the world has come. A build writes it into the page,
- * where it is seen before any script has run and read by a search engine; `createTitlePage` writes the same into a page that has none.
+ * where it is seen before any script has run and read by a search engine; `layTitle` writes the same into a page that has none.
  *
  * ```js
  * import { titleHtml } from 'roamwright/runtime/loading/title-markup.js';
@@ -72,7 +72,7 @@ const wayHtml = ({ name, id, value }) =>
  * @param {ReadonlyArray<readonly [string, string]>} [options.hints=[]] The keys and what they do, line by line.
  * @param {ReadonlyArray<{ name: string, href: string }>} [options.links=[]] Smaller links under the ways.
  * @param {boolean} [options.canvas=true] Whether there is a canvas behind the words, for a backdrop.
- * @param {boolean} [options.bar=true] Whether the loading bar stands in the column.
+ * @param {boolean | string} [options.bar=true] Whether the loading bar stands in the column; as a text, what it says before the first step.
  * @returns {string}
  */
 export function titleHtml({
@@ -98,14 +98,14 @@ export function titleHtml({
     nameHtml({ name, sub, parts }),
     updated && `<p id="t-updated" class="tt-updated">${escapeHtml(updated)} <time datetime="@build:updated-iso">@build:updated</time></p>`,
     card && PAGE_CARD_PLACE,
-    `<div id="t-enter" class="tt-ways">${ways.map(wayHtml).join('')}${
+    `<div id="t-enter" class="tt-ways"${ways.length || search ? '' : ' hidden'}>${ways.map(wayHtml).join('')}${
       search
         ? `<button type="button" id="t-search" class="tt-search" title="${escapeHtml(search.note ?? search.name)}">` +
           `${iconHtml(PAGE_ICONS.search)}${escapeHtml(search.name)}</button>`
         : ''
     }</div>`,
     credits && creditsHtml(credits),
-    bar && loadingBarHtml({ inline: true }),
+    bar && loadingBarHtml({ inline: true, text: bar === true ? '' : bar }),
     links.length &&
       `<div class="tt-links">${links.map(link => `<a href="${escapeHtml(link.href)}">${escapeHtml(link.name)}</a>`).join('')}</div>`,
     hints.length &&

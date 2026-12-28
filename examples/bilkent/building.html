@@ -22,6 +22,12 @@
   </head>
   <body>
     <noscript><h1>One building of the campus</h1></noscript>
+    <script type="module" data-title="./title.js">
+      import { openTitle } from 'roamwright/rendering/pages/open-title.js';
+      import { TITLE } from './title.js';
+
+      openTitle(TITLE);
+    </script>
     <script type="module" src="./building.js"></script>
   </body>
 </html>

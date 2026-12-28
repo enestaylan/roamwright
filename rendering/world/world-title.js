@@ -1,0 +1,76 @@
+/**
+ * The title of a world that `createWorld` makes: the one its page opened on (`openTitle`), or one laid now. It tells step by step on its bar
+ * how the world is made, over its drawn background, and fades over the first finished picture by itself, or waits for the visitor to come in.
+ *
+ * ```js
+ * const title = createWorldTitle({ name: 'Haven', sub: 'A small town by the water', enter: 'Enter', go: async bar => bar.show(1, 1, 'Raising the houses') });
+ * title.isOpen(); // true until the world stands
+ * ```
+ *
+ * @level page
+ * @need a title that tells how the world is made and goes over into it
+ * @module
+ */
+import { createTitleWays } from '../../runtime/loading/title-ways.js';
+import { openTitle } from '../pages/open-title.js';
+
+/**
+ * Where a title stands in the page already (`openTitle`), that one is taken as it is, with its words and its picture.
+ *
+ * @param {object} options What `titleHtml` takes besides, and:
+ * @param {string} options.name The world's name.
+ * @param {string} [options.over=''] A small line over the name.
+ * @param {string} [options.sub=''] A line under it.
+ * @param {ReadonlyArray<string>} [options.parts=[]] What the world is made of (books, islands), in a numbered column.
+ * @param {object | null} [options.credits=null] A line that says what the world is after, and the rest behind a word (`titleHtml`).
+ * @param {ReadonlyArray<readonly [string, string]>} [options.hints=TITLE_WORDS.hints] The keys and what they do, line by line.
+ * @param {ReadonlyArray<{ name: string, href: string }>} [options.links=[]] Small links under it all.
+ * @param {string} [options.opening='Opening the page'] What the bar says before the first step.
+ * @param {'day' | 'night'} [options.light='day'] Dark letters on a bright picture, or bright ones on a dark one (`TITLE_LIGHTS`).
+ * @param {object} [options.theme={}] Its colours and letters over those of the light, by the names of `PAGE_THEME`.
+ * @param {Record<string, string>} [options.look={}] Other properties of its style by their full names, as `--tt-size`.
+ * @param {object | false | Function} [options.backdrop={}] The picture behind it, for `createTitleBackdrop`: `layers`, `seed` ...; `false` for none.
+ * @param {(loading: object) => Promise<any>} options.go Resolves once the first picture is there; `loading` is the bar (`createLoadingBar`).
+ * @param {string} options.enter The word of the way in.
+ * @param {string} [options.again='Try again'] That of the button that loads the page again, where the world could not be made.
+ * @param {string} [options.failed] What is said then.
+ * @param {boolean} [options.waits=false] Whether the visitor presses to come in; else the title goes by itself.
+ * @param {() => void} [options.onChoose] Called in the visitor's own click, which is when a page may begin sound or fill the screen.
+ * @param {() => void} [options.onEnter] Called when the world stands, as the title begins to fade.
+ * @param {(error: Error) => string | void} [options.onFail] Called when the world could not be made; a text it gives is said in place of `failed`.
+ * @param {number} [options.fadeMs=900] How long it takes to fade over the finished picture, milliseconds.
+ * @param {object} [options.host=globalThis] The browser's window.
+ * @returns {object} As `createTitleWays` gives it.
+ */
+export function createWorldTitle({
+  go,
+  enter,
+  again = 'Try again',
+  failed,
+  waits = false,
+  onChoose,
+  onEnter,
+  onFail = () => {},
+  fadeMs = 900,
+  host = globalThis,
+  ...title
+}) {
+  const element = openTitle(title, host);
+  element.style.setProperty('--tt-fade', `${fadeMs}ms`);
+  const page = createTitleWays({
+    ...{ element, onChoose, onEnter, fadeMs, doc: host.document },
+    ways: [{ name: enter, go }],
+    onFail(error) {
+      page.offer([{ name: again, go: () => (host.location.reload(), false) }]);
+      return onFail(error) || failed;
+    },
+  });
+  if (!waits) void page.choose(enter);
+  return {
+    ...page,
+    dispose() {
+      page.dispose();
+      element.remove();
+    },
+  };
+}

@@ -1,0 +1,190 @@
+---
+title: Make the page round a world
+---
+
+# Make the page round a world
+
+Every world opens with a title over a drawn picture of its own, and tells there step by step how it is made, until the finished world shows through. `createWorld` does it for you. This guide says what each part is for, what can be changed, and how a part of your own takes its place.
+
+## The title
+
+With nothing passed, the title has the world's name, the keys, a loading bar and a sky with mountains. A line over it and one under it make it yours:
+
+```js
+await createWorld({
+  ...place,
+  title: { over: 'A walk through', sub: 'Ten houses and a hill' },
+});
+```
+
+| Field         | What it is                                                                  | By default                        |
+| ------------- | --------------------------------------------------------------------------- | --------------------------------- |
+| `name`        | the world's name                                                            | the world's own                   |
+| `over`, `sub` | a small line over it, and one under it                                      | none                              |
+| `parts`       | what the world is made of (books, islands), as a numbered column            | none                              |
+| `hints`       | the keys and what they do, `[keys, what]`                                   | walk, fly, map, search, settings  |
+| `credits`     | what the world is after: one line, and the rest behind a word               | none                              |
+| `links`       | small links, `{ name, href }`                                               | none                              |
+| `light`       | `'day'`: dark letters on a bright sky. `'night'`: bright ones on a dark sky | `'day'`                           |
+| `theme`       | its colours and letters, over those of the light                            | `TITLE_LIGHTS`                    |
+| `look`        | any other property of its style, by its full name (`--tt-size`)             | `TITLE_CSS`                       |
+| `backdrop`    | the picture behind it; `false` for none                                     | a clear morning over mountains    |
+| `opening`     | what the bar says before the first step                                     | Opening the page                  |
+| `waits`       | whether the visitor presses a button to come in                             | `false`: the title goes by itself |
+| `fadeMs`      | how long it takes to go                                                     | 900                               |
+
+`title: false` leaves it out. A name that is not there is told in one line, with what there is instead.
+
+This one is changed much: a night, with letters of its own, and a picture of high buildings and walls of light.
+
+```js
+await createWorld({
+  ...place,
+  title: {
+    over: 'The lower town',
+    sub: 'It never sleeps',
+    light: 'night',
+    theme: { accent: '#ffb84d', display: "'Avenir Next', sans-serif" },
+    look: { '--tt-size': '60px' },
+    hints: [['Any key', 'go on']],
+    backdrop: {
+      seed: 42,
+      layers: [
+        { kind: 'sky', stops: [[0, '#141a3a'], [0.7, '#c9688a'], [1, '#f6b27e']] },
+        { kind: 'skyline', base: 0.9, of: [{ form: 'highOnes', count: 24, lit: 0.4 }], haze: ['rgba(250, 164, 130, 0.6)', 0.4] },
+        { kind: 'signs', base: 0.9, at: [[0.1, 0.05, 0.08, 0.12], [0.9, 0.08, 0.06, 0.16]] },
+        { kind: 'water', top: 0.9, colours: ['#3d2f55', '#17182c'], glint: '#ffb7cf' },
+      ],
+    },
+  },
+});
+```
+
+## The picture behind it
+
+The picture is a list of layers, painted from the back to the front. It is drawn as shapes at the screen's own size, so it is sharp on every screen, needs no file, and moves a little: clouds, boats, gulls, light on the water. The same rows and `seed` give the same picture. For a visitor who asks for less motion it stands still.
+
+| `kind`                             | What it draws                                                            |
+| ---------------------------------- | ------------------------------------------------------------------------ |
+| `sky`                              | the sky's colours from top to foot, and its sun                          |
+| `clouds`, `gulls`, `beasts`        | what goes over it                                                        |
+| `range`, `hills`, `haze`           | snowy mountains, soft hills, the air between near and far                |
+| `water`, `boats`, `ships`, `shore` | water that glitters, with boats of four forms, or tall ships on a sea    |
+| `skyline`                          | a town, on ground that rises and falls, with its reflection in the water |
+| `signs`                            | walls of light that change their picture                                 |
+| `floatingMountain`, `dustColumn`   | for a world of wonders                                                   |
+
+[`TITLE_LAYERS`](../rendering/pages/title-layers.js) tells the fields of each. A layer's `depth` says what stands before what; layers of one depth stand as they are listed.
+
+A `skyline` lists its buildings by their `form`: `houses`, `tower`, `domes`, `blocks`, `highOnes`, `wall`, `bridge`, `trees` and `statue`. A place across the picture is a share of its width; a size is a share of a measure that all of them have in common, so a tower keeps its height beside its houses on a wide screen and on a phone held upright. The word `'ground'` lays the ground there: what is listed before it stands behind the hill.
+
+```js
+import { openTitle } from 'roamwright/rendering/pages/open-title.js';
+
+openTitle({
+  name: 'Haven',
+  sub: 'A small town by the water',
+  backdrop: {
+    layers: [
+      { kind: 'sky' },
+      { kind: 'clouds', count: 5 },
+      { kind: 'hills', height: 0.24, top: 0.52, colours: ['#a3b8b4', '#ccd6c8'] },
+      { kind: 'water', top: 0.78 },
+      {
+        kind: 'skyline',
+        base: 0.8,
+        mirror: 0.3,
+        climb: [[0, 0.02], [0.3, 0.08], [1, 0]], // the ground: how far up it is, from the left to the right
+        of: [
+          { form: 'tower', x: 0.3, high: 0.24, roof: { high: 0.1, colour: '#5f666b' } },
+          'ground',
+          { form: 'houses', to: 0.7, rows: 3, roof: 'gable', walls: ['#e2cfa9', '#d8b48f'] },
+          { form: 'trees', from: 0.6, kinds: ['cypress', 'round'], count: 12 },
+        ],
+      },
+      { kind: 'boats', forms: ['lateen', 'row'], count: 3 },
+    ],
+  },
+});
+```
+
+**A building of your own** is a `form` with its fields and how it is painted. It stands among the engine's in the same row, in the same light:
+
+```js
+import { createTitleBackdrop } from 'roamwright/rendering/pages/title-backdrop.js';
+
+const mill = {
+  row: { x: 0.5, high: 0.16, colour: '#8a6a55' },
+  paint({ pen, size, width, groundAt }, { x, high, colour }) {
+    const [at, tall] = [x * width, high * size];
+    pen.fillStyle = colour;
+    pen.fillRect(at - tall * 0.2, groundAt(at) - tall, tall * 0.4, tall);
+  },
+};
+createTitleBackdrop(canvas, { layers: [{ kind: 'sky' }, { kind: 'skyline', forms: { mill }, of: [{ form: 'houses' }, { form: 'mill', x: 0.7 }] }] });
+```
+
+**A layer of your own** is given as `kinds: { rain: { row, make, draw } }` beside the engine's: `make` paints what it needs once, `draw` puts it on the picture at a moment. **A picture of your own** altogether is a function in the place of `backdrop`: it is given the canvas, and gives back what ends it.
+
+## How the loading is told
+
+One bar on the title tells every step: `4 of 9 · Laying the land`. It only rises, and nothing else tells of the loading. When the first picture is drawn, the title fades over it.
+
+A world that makes much of its own in `build` tells of it there. `tell` puts a line on the bar and waits until it is seen:
+
+```js
+await createWorld({
+  ...place,
+  async build(world, tell) {
+    await tell('Raising the towers');
+    // ... the towers
+    await tell('Hanging the lamps');
+    // ... the lamps
+  },
+});
+```
+
+A world that goes on raising houses frame by frame, near ones first, says so on its canvas, and the title stays until they stand (at most twenty seconds):
+
+```js
+let near = 40; // houses still to be raised
+await createWorld({
+  ...place,
+  build: ({ canvas }) => (canvas.dataset.settled = 'false'),
+  onFrame: (_, { canvas }) => (canvas.dataset.settled = String(--near < 0)),
+});
+```
+
+The words of the engine's own steps are the world's `words`, the names of `WORLD_WORDS`: `words: { build: 'Building the town' }`. If the world cannot be made, the bar says so and a button loads the page again.
+
+**A title that waits** has a button, for a world that begins with sound or fills the screen, which a browser allows only after a press:
+
+```js
+await createWorld({
+  ...place,
+  title: { waits: true },
+  words: { enter: 'Come in' },
+});
+```
+
+## There with the page's first bytes
+
+`createWorld` can only lay the title when its script has come, and that takes a moment. So that a visitor sees the picture at once, keep the title as data in a file of its own, `title.js`, which imports nothing:
+
+```js
+export const TITLE = { name: 'The valley', sub: 'Ten houses and a hill', backdrop: { layers: [{ kind: 'sky' }, { kind: 'range' }] } };
+```
+
+And open it in the page, ahead of the world's own script:
+
+```html
+<script type="module" data-title="./title.js">
+  import { openTitle } from 'roamwright/rendering/pages/open-title.js';
+  import { TITLE } from './title.js';
+
+  openTitle(TITLE);
+</script>
+<script type="module" src="./world.js"></script>
+```
+
+`npx roamwright build` then writes the words, their style and the script that draws the picture into the page itself: the title stands before anything else is asked for. `createWorld` finds it there, tells its steps on it, and fades it. `world.js` needs no word about it.

@@ -87,11 +87,7 @@ try {
       await page.goto(`${base}/${name}`);
       if (name !== 'index.html') {
         await drawn(page);
-        const enter = page.getByRole('button', { name: 'Enter', exact: true }); // a world with a title is looked at behind it
-        if (await enter.count()) {
-          await enter.click();
-          await enter.waitFor({ state: 'detached' });
-        }
+        await page.locator('.tt-page').waitFor({ state: 'detached' }); // a title goes by itself over the finished picture
         assert.equal(await notice(page).isVisible(), false, `${name}: the notice goes with the first picture`);
         const picture = await page.screenshot({ style: 'header, footer, aside { visibility: hidden }', timeout: 120000 });
         assert.ok(picture.length > 40000, `${name}: ${picture.length} bytes of picture`); // (a bare ground is a few thousand)
@@ -124,6 +120,42 @@ try {
     if (!keepScripts) assert.ok(askedFor(`/${folder}/from-map.js`) > 0, 'the kept page asked for the files that are gone');
     console.log(`opened again after a publish, scripts ${keepScripts ? 'kept' : 'not kept'}: ${await folderOf(after)}`);
     await context.close();
+  }
+
+  // A world's title stands with its picture before anything else has come, and nothing else speaks beside it.
+  for (const [size, options] of Object.entries(sizes)) {
+    const context = await browser.newContext(options),
+      titled = pages.filter(name => readFileSync(path.join(first, 'examples', name), 'utf8').includes('id="t-sky"'));
+    assert.ok(titled.length > 3, `${titled}`);
+    serving.site = first;
+    for (const name of titled) {
+      const page = await openPage(context);
+      await page.route(`**/${folder}/**`, () => {}); // its scripts are on their way for ever
+      await page.goto(`${base}/examples/${name}`, { waitUntil: 'commit' });
+      await page.locator('.tt-page canvas').waitFor();
+      const seen = await page.evaluate(() => {
+        const canvas = document.querySelector('.tt-page canvas'),
+          pixels = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data,
+          colours = new Set();
+        for (let i = 0; i < pixels.length; i += 4004) colours.add(pixels.subarray(i, i + 3).join());
+        return {
+          colours: colours.size,
+          wide: canvas.clientWidth,
+          words: document.body.innerText,
+          bar: document.querySelector('.ld-bar span').textContent,
+        };
+      });
+      assert.ok(seen.colours > 40, `${name}: ${seen.colours} colours in its picture`);
+      assert.equal(seen.wide, options.viewport.width);
+      assert.equal(seen.words.match(/Opening the page/g).length, 1, `${name}: ${seen.words}`);
+      assert.equal(seen.bar, 'Opening the page');
+      assert.equal(await notice(page).isVisible(), false);
+      if (process.env.PICTURES)
+        await page.screenshot({ path: path.join(process.env.PICTURES, `${size}-title-${name.replace(/\W+/g, '-')}.png`) });
+      await page.close();
+    }
+    await context.close();
+    console.log(`${size}: the titles stand before a script has come: ${titled.join(', ')}`);
   }
 
   // While a world tells on a bar how far it has come, the page's own notice says nothing: two lines would lie over each other.

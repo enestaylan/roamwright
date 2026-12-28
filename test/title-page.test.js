@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createControlsPanel, TOUCH_CONTROLS } from '../runtime/pages/key-guide.js';
 import { createLoadingBar, loadingBarHtml } from '../runtime/loading/loading-page.js';
+import { layTitle } from '../runtime/loading/lay-title.js';
 import { titleHtml } from '../runtime/loading/title-markup.js';
-import { createTitlePage } from '../runtime/loading/title-page.js';
 import { createTitleWays, uncoverWorld } from '../runtime/loading/title-ways.js';
 import { fakePage } from '../tools/fake-page.mjs';
 
@@ -12,7 +12,7 @@ const after = milliseconds => new Promise(resolve => setTimeout(resolve, millise
 
 function titleOn(t, options) {
   const { document: doc } = fakePage(),
-    title = createTitlePage({ title: 'Haven', fadeMs: 5, doc, ...options });
+    title = createTitleWays({ element: layTitle({ name: 'Haven', backdrop: false }, doc), fadeMs: 5, doc, ...options });
   t.after(() => title.dispose());
   return { doc, title, button: name => title.element.querySelectorAll('button').find(button => button.textContent === name) };
 }
@@ -141,7 +141,7 @@ test('the controls are the keys, or what a finger does where there are only fing
 
 test('what is wrong is said in one line', () => {
   const { document: doc } = fakePage(),
-    ways = given => () => createTitlePage({ title: 'Haven', ways: given, doc });
+    ways = given => () => createTitleWays({ element: layTitle({ name: 'Haven' }, doc), ways: given, doc });
   assert.throws(ways([]), /ways is empty/);
   assert.throws(ways([{ name: 'Enter' }]), /"Enter" leads nowhere: give go, a function, or steps/);
   assert.throws(() => createControlsPanel({ host: fakePage(), controls: [['M']] }), /controls\[0\] \("M"\) has no text does/);

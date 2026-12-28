@@ -60,6 +60,36 @@ function checkReferences(site, { folder, files }) {
   return { pages, workers };
 }
 
+test('a page that opens on its title has its words, its style and its picture in it, ahead of the world', async t => {
+  const root = engine(t, {
+      'examples/a.html': `<html><head>${MAP}</head><body><canvas></canvas><script type="module" data-title="./title.js">
+        import { openTitle } from '../rendering/pages/open-title.js';
+        import { TITLE } from './title.js';
+        openTitle(TITLE);
+      </script><script type="module" src="./a.js"></script></body></html>`,
+      'examples/a.js': 'console.log(1);',
+      'examples/title.js': "export const TITLE = { name: 'Haven', sub: 'By the $& water', backdrop: { layers: [{ kind: 'sky', stops: [[0, '#123456'], [1, '#fedcba']] }] } };", // prettier-ignore
+      'rendering/pages/open-title.js':
+        "import { layTitle } from '../../runtime/loading/lay-title.js';\nexport const openTitle = title => layTitle(title).paint(title);",
+      'runtime/loading/lay-title.js': "export const layTitle = () => 'the words again';",
+    }),
+    site = path.join(root, 'site'),
+    staged = await stagePages(root, site);
+  checkReferences(site, staged);
+  const html = readFileSync(path.join(site, 'examples/a.html'), 'utf8'),
+    at = text => {
+      assert.ok(html.includes(text), text);
+      return html.indexOf(text);
+    };
+  assert.doesNotMatch(html, /data-title|the words again/);
+  assert.ok(at('<style id="tt-style">') < at('</head>'));
+  assert.match(html, /--tt-ground: ?linear-gradient\(#123456 0%, ?#fedcba 100%\)/, 'its sky stands before the picture');
+  assert.match(html, /<h1 class="tt-name">Haven</);
+  assert.ok(at('By the $&amp; water') < at('querySelector(".tt-page")'), 'the picture is drawn as soon as the words are there');
+  assert.ok(at('querySelector(".tt-page")') < html.search(/<script type="module"/), 'and before the world is asked for');
+  assert.ok(at('Opening the page') > 0);
+});
+
 test('a page is staged with what it imports, by its import map, and nothing else', async t => {
   const root = engine(t, {
       'examples/a.js':

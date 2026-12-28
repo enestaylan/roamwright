@@ -4,6 +4,10 @@
  * can so never mix with what a browser has kept of the one before: a page asks for its own version's files, whole. A page that imports what
  * is not there stops the build with that import's name.
  *
+ * A page that opens on a title of its own (`openTitle`) says so by a script ahead of the world's, `<script type="module" data-title="./title.js">`,
+ * whose file holds the title's data as `TITLE`. The title's words and style are then written into the page, and that script with all it needs,
+ * so that the title stands with its drawn background in the page's first bytes, before anything else is asked for.
+ *
  * `npx roamwright build` makes a world's pages with it, and `stage-pages.mjs` those of the engine's own examples.
  * @module
  */
@@ -11,11 +15,14 @@ import * as esbuild from 'esbuild';
 import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { titleText } from '../runtime/loading/lay-title.js';
 import { compactShaders } from './browser-scripts.mjs';
 import { precompressAssets } from './precompress.mjs';
 
 const IMPORT_MAP = /\s*<script type="importmap">([\s\S]*?)<\/script>/,
   MODULE_SCRIPT = /<script type="module"(?: src="([^"]+)")?>([\s\S]*?)<\/script>/,
+  TITLE_SCRIPT = /<script type="module" data-title="([^"]+)">([\s\S]*?)<\/script>/,
   COMMENTS = /\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm,
   STYLESHEET = /(<link rel="stylesheet" href=")(\.[^"]+)"/g,
   NAMED_FILE = /\s(?:src|href)="(?![a-z]+:|\/|#)([^"?#]+)["?#]/g, // what a page names beside it: a picture, an icon
@@ -93,6 +100,30 @@ const browserImports = ({ root, pages, isOwn }, workers) => ({
     build.onLoad({ filter: /\/runtime\/workers\/worker-imports\.js$/ }, () => ({ contents: 'export const workerImports = String;' }));
   },
 });
+
+// A page's title as it stands in the page: its words and its style, and the script that draws behind them, in one piece without the words.
+const FOUND_TITLE = 'export const layTitle = (_, doc = document) => doc.querySelector(".tt-page");';
+async function writtenTitle({ root, page, isOwn }) {
+  const [, name, script] = page.html.match(TITLE_SCRIPT) ?? [];
+  if (!name) return null;
+  const file = path.join(page.folder, name),
+    { TITLE } = await import(`${pathToFileURL(file)}?${statSync(file).mtimeMs}`);
+  if (!TITLE?.name) throw new Error(`${page.file}: ${name} has no TITLE with a name`);
+  const { html, styles } = titleText(TITLE),
+    found = {
+      name: 'found-title',
+      setup: build => build.onLoad({ filter: /\/runtime\/loading\/lay-title\.js$/ }, () => ({ contents: FOUND_TITLE })),
+    },
+    made = await esbuild.build({
+      entryPoints: [`page:${page.file}`],
+      plugins: [found, browserImports({ root, pages: [{ ...page, script }], isOwn }, [])],
+      ...{ bundle: true, format: 'iife', target: 'es2022', minify: true, write: false, logLevel: 'silent' },
+    });
+  const sheets = styles
+    .filter(([, css]) => css)
+    .map(([id, css]) => `<style id="${id}">${esbuild.transformSync(css, { loader: 'css', minify: true }).code.trim()}</style>`);
+  return { head: sheets.join('\n'), body: `${html}<script>${made.outputFiles[0].text.trim()}</script>` };
+}
 
 // Every file that is asked for by its name, each once: a page's script, a worker, a style sheet.
 function entriesOf(pages, workers) {
@@ -188,7 +219,7 @@ const tightened = html =>
         .filter(Boolean)
         .join('\n') + '\n';
 
-function pageOnSite({ file, html }, { folder, outputs, opening }) {
+function pageOnSite({ file, html, title }, { folder, outputs, opening }) {
   const to = `${path.posix.relative(path.posix.dirname(file), folder)}/`,
     opened = () => {
       const files = [...neededBy(outputs, `${entryOf(file)}.js`)];
@@ -203,6 +234,8 @@ function pageOnSite({ file, html }, { folder, outputs, opening }) {
   return tightened(
     html
       .replace(IMPORT_MAP, '')
+      .replace('</head>', () => (title ? `${title.head}\n</head>` : '</head>'))
+      .replace(TITLE_SCRIPT, () => title.body)
       .replace(STYLESHEET, (all, before, href) => `${before}${to}${styleOf(href)}.css"`)
       .replace(MODULE_SCRIPT, opened),
   );
@@ -225,8 +258,9 @@ function pageOnSite({ file, html }, { folder, outputs, opening }) {
  */
 export async function makePages({ root, pages: names, site, isOwn = isNoPackage, banner = '', opening = OPENING, compress = true }) {
   root = realpathSync(root); // as esbuild tells its files
-  const pages = names.map(file => readPage(root, file)),
-    { made, files } = await bundleWithWorkers({ root, pages, isOwn, banner }),
+  const pages = names.map(file => readPage(root, file));
+  for (const page of pages) page.title = await writtenTitle({ root, page, isOwn });
+  const { made, files } = await bundleWithWorkers({ root, pages, isOwn, banner }),
     contents = withSmallShaders(made.outputFiles).sort(([a], [b]) => (a < b ? -1 : 1)),
     hash = createHash('sha256'),
     { outputs } = made.metafile;
