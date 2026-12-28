@@ -1,0 +1,120 @@
+// Every building of the campus (examples/bilkent/buildings), furnished: a visitor goes in and out by each of its doors, walking and flying, and is held by its
+// outer walls on every storey; only over the rail of a terrace, or into a court, one flies. A file laid into that folder is tried too; nothing is to be told here.
+import assert from 'node:assert/strict';
+import { readdirSync } from 'node:fs';
+import test from 'node:test';
+
+import { readBuilding } from '../geometry/premises/building-plan.js';
+import { buildingSolids } from '../geometry/premises/building-solids.js';
+import { hangDoor } from '../geometry/premises/hung-ways.js';
+import { buildCell } from '../geometry/premises/room-faces.js';
+import { fitRoom } from '../geometry/premises/room-fittings.js';
+import { insidePolygon } from '../math/plane/polygon.js';
+import { createDoorRevolving } from '../motion/rooms/door-revolving.js';
+import { createPrismField } from '../motion/solids/prism-field.js';
+import { createSpaces } from '../motion/solids/spaces.js';
+import { createPlayer } from '../motion/visitor/player.js';
+
+const FOLDER = new URL('../examples/bilkent/buildings/', import.meta.url),
+  EYE = 1.7,
+  TICK = 1 / 60,
+  BEFORE = 1.1, // metres before a door, and behind it, between which one goes
+  APART = 2.3, // metres from one try at a wall to the next
+  RUN = 1.5, // metres one runs up to it
+  DEEP = -90; // where the land lies under a house
+const listed = value => (Array.isArray(value) ? value : [value]);
+
+// The building by itself at the origin, its furniture in it, and a visitor. `land.y` is the land round it.
+function visit(plan) {
+  const building = readBuilding({ ...plan, at: [0, 0], y: 0, turn: 0 }),
+    furniture = building.cells.flatMap(cell => {
+      const floors = cell.isSky ? new Map(cell.rooms.map(room => [room.id, room.parts])) : buildCell(building, cell).floors;
+      return cell.rooms
+        .filter(({ told: { use, things, hall } }) => use || things || hall)
+        .flatMap(room => fitRoom(building, room, floors.get(room.id), { detail: 2 }).solids);
+    }),
+    field = createPrismField([...buildingSolids(building), ...furniture]),
+    land = { y: 0 },
+    spaces = createSpaces({
+      ...{ id: 'land', bound: 400, ceiling: () => 80, waterLevel: DEEP - 1 },
+      ground: (x, z) => (insidePolygon(building.outline, x, z) ? DEEP : land.y),
+    }),
+    actor = createPlayer(spaces, { eye: EYE, radius: 0.3, fly: 6 });
+  spaces.addOverhead(field);
+  spaces.solids.add(field);
+  return { building, field, land, actor };
+}
+
+// Goes straight for a point, round with `turning` where that is a door that revolves; whether it came there.
+function goTo({ player, input, update }, [x, z], { fly = false, turning, seconds = 6 } = {}) {
+  const way = { vx: 0, vz: 0 };
+  Object.assign(input, { fly, forward: 1 });
+  let left = seconds;
+  for (; left > 0 && Math.hypot(x - player.x, z - player.z) > 0.25; left -= TICK) {
+    player.yaw = Math.atan2(player.x - x, player.z - z);
+    if (turning) {
+      const body = { x: player.x, y: player.y - EYE, z: player.z, vx: player.vx, vz: player.vz, radius: 0.3, visitor: true };
+      turning.step(TICK, [body]);
+      if (turning.carry(body, way)) Object.assign(player, way);
+    }
+    update(TICK);
+  }
+  input.forward = 0;
+  return left > 0;
+}
+
+for (const file of readdirSync(FOLDER).filter(name => name.endsWith('.js')))
+  for (const plan of listed((await import(new URL(file, FOLDER))).default)) {
+    test(`${plan.name}: one goes in and out by every door, walking and flying`, () => {
+      const { building, land, actor } = visit(plan),
+        faults = [];
+      for (const door of building.doors.filter(({ barred }) => !barred)) {
+        const { x, z, y, nx, nz, name, kind, a, b } = door,
+          [outer, inner] = [1, -1].map(side => [x + nx * BEFORE * side, z + nz * BEFORE * side]);
+        land.y = door.isOuter ? y : DEEP;
+        for (const fly of [false, true]) {
+          const turning = kind === 'revolving' && !fly ? createDoorRevolving(hangDoor(door, building).moving[0].motion) : undefined;
+          actor.place(...outer, 0);
+          actor.player.y = y + EYE;
+          const isThrough = [inner, outer].every(point => goTo(actor, point, { fly, turning }));
+          if (isThrough && Math.abs(actor.player.y - y - EYE) < 0.3) continue;
+          const { player } = actor,
+            sides = [a, b].map(id => building.rooms[id]?.name ?? 'out').join(' and ');
+          faults.push(`${fly ? 'flying' : 'walking'}, ${name ?? 'the door'} between ${sides} at ${x.toFixed(1)}, ${z.toFixed(1)}, ${y} m up: ends ${(player.x - x).toFixed(1)}, ${(player.y - EYE - y).toFixed(1)}, ${(player.z - z).toFixed(1)} from it`); // prettier-ignore
+        }
+      }
+      assert.deepEqual(faults, []);
+    });
+
+    test(`${plan.name}: its outer walls hold whoever runs or flies at them`, () => {
+      const { building, land, actor } = visit(plan),
+        { fronts, storeys, doors, outline, rooms } = building,
+        faults = [];
+      let tries = 0;
+      for (const { from, to, length, number } of fronts) {
+        const [ax, az] = [(to[0] - from[0]) / length, (to[1] - from[1]) / length];
+        for (let along = 0.5; along < length; along += APART) {
+          const [x, z] = [from[0] + ax * along, from[1] + az * along],
+            start = [x - az * RUN, z + ax * RUN];
+          if (insidePolygon(outline, ...start) || doors.some(door => door.isOuter && Math.hypot(door.x - x, door.z - z) < 4)) continue;
+          for (const { y, outline: own } of storeys) {
+            if (!insidePolygon(own, x + az * 0.6, z - ax * 0.6)) continue; // this storey stands back from there
+            const isOpen = rooms.some(
+              room => room.y === y && room.isSky && room.parts.some(part => insidePolygon(part, x + az * 0.6, z - ax * 0.6)),
+            );
+            for (const fly of isOpen ? [false] : [false, true]) {
+              land.y = y;
+              actor.place(...start, 0);
+              actor.player.y = y + EYE;
+              goTo(actor, [x + az * RUN, z - ax * RUN], { fly, seconds: 1 });
+              tries++;
+              const off = (z - actor.player.z) * -ax + (x - actor.player.x) * az;
+              if (off < 0.15) faults.push(`${fly ? 'flying' : 'walking'}, front ${number} at ${x.toFixed(1)}, ${z.toFixed(1)}, ${y} m up: ${off.toFixed(2)} m before it`); // prettier-ignore
+            }
+          }
+        }
+      }
+      assert.ok(tries > 20, `${tries} tries`);
+      assert.deepEqual(faults, []);
+    });
+  }
