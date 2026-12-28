@@ -15,8 +15,16 @@ import { candle } from './small-parts.js';
 export const WORKROOM = {
   meetingTable: { title: 'Table to meet at', recipe: { table: { part: shapedTable } } },
   paddedBench: { title: 'Padded bench along a wall', recipe: { bench: { part: longBench } } },
-  receptionDesk: { title: 'Desk where one is received', recipe: { desk: { part: receptionFront } } },
-  till: { title: 'Till with a screen', recipe: { till: { part: till } } },
+  receptionDesk: {
+    takesRoom: ({ wide = 2.4, deep = 0.8, high = 1.1 }) => ({ wide: wide + 0.04, deep: deep + 0.2, high, back: deep / 2 + 0.17 }),
+    title: 'Desk where one is received',
+    recipe: { desk: { part: receptionFront } },
+  },
+  till: {
+    takesRoom: ({ wide = 0.4, deep = 0.42, high = 0.44 }) => ({ wide: wide + 0.26, deep: deep + 0.04, high }),
+    title: 'Till with a screen',
+    recipe: { till: { part: till } },
+  },
   hoopLamp: {
     title: 'Hoop of light',
     hangs: true,
@@ -46,5 +54,9 @@ export const WORKROOM = {
     recipe: { frame: { part: equipmentFrame }, machines: { part: rackUnit, on: 'frame.bays', ...FITTED, high: null, color: null } },
   },
   mixingDesk: { title: 'Desk of sliders', recipe: { desk: { part: sliderDesk } } },
-  microphone: { title: 'Microphone on an arm', recipe: { arm: { part: armMicrophone } } },
+  microphone: {
+    takesRoom: ({ reach = 0.5, high = 0.42 }) => ({ wide: 0.13, deep: reach + 0.1, high }),
+    title: 'Microphone on an arm',
+    recipe: { arm: { part: armMicrophone } },
+  },
 };

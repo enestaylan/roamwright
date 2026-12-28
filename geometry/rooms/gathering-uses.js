@@ -173,6 +173,6 @@ export const GATHERING_USES = {
     { thing: 'bench', against: 'back', along: 0.65, least: 30 },
     { thing: 'shoeRack', against: 'front', along: 0.35, least: 30 },
     { thing: 'noticeBoard', against: 'front', along: 0.05, off: 0, up: 0.9 },
-    { thing: 'wallPegs', against: 'front', along: 0.95, off: 0, up: 1.6 },
+    { thing: 'wallPegs', against: 'right', along: 0.5, off: 0, up: 1.5, flat: true },
   ],
 };

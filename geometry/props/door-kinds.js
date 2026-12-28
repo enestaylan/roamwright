@@ -13,14 +13,17 @@ const leaf = { part: hungLeaf, on: 'case.leaves', wide: null, high: null };
 /** @type {Object<string, { title: string, usual?: object, recipe: object }>} By name, as `buildThing` takes them. */
 export const DOORS = {
   roomDoor: {
+    takesRoom: ({ wide = 1, high = 2.15, deep = 0.2, trim = 0.06 }) => ({ wide: wide + trim * 2, deep: deep + 0.06, high }),
     title: 'Door of a room',
     recipe: { case: { part: doorCase }, leaf: { ...leaf, peep: [0.16, 0.6, 1.5], closer: true } },
   },
   panelledDoor: {
+    takesRoom: ({ wide = 1, high = 2.15, deep = 0.2, trim = 0.1 }) => ({ wide: wide + trim * 2, deep: deep + 0.06, high }),
     title: 'Panelled door',
     recipe: { case: { part: doorCase, trim: 0.1 }, leaf: { ...leaf, panes: [2, 3], fill: 'panel', handle: 'knob' } },
   },
   glazedDoors: {
+    takesRoom: ({ wide = 1.9, high = 2.4, deep = 0.2, trim = 0 }) => ({ wide: wide + trim * 2, deep: deep + 0.06, high }),
     title: 'Pair of glazed doors',
     usual: { of: 'iron', color: 0x232528 },
     recipe: {
@@ -29,6 +32,7 @@ export const DOORS = {
     },
   },
   glazedEntrance: {
+    takesRoom: ({ wide = 5, high = 3.4, deep = 0.09 }) => ({ wide, deep: deep + 0.17, high }),
     title: 'Glass front with doors',
     usual: { color: 0x232528 },
     recipe: {

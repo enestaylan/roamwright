@@ -25,7 +25,7 @@ export const WORLD_PARTS = Object.freeze({
     'rotationOrder',
     'enabledLayers',
   ),
-  workers: row('createWorldWorkers', 'maxWorkers'),
+  workers: row('createWorldWorkers', 'maxWorkers', 'script', 'createWorker'),
   land: row(
     'createWorldLand',
     'size',

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from 'three';
 import { stairOf, buildEmbankment } from '../geometry/towns/city-embankment.js';
+import { buildHouse } from '../geometry/towns/city-building.js';
 import { planQuarter } from '../geometry/towns/city-quarter.js';
 import { GLOW, houseGlows, shopsOf } from '../geometry/towns/city-shops.js';
 import { CityFaces, SURFACE } from '../geometry/builder/city-surface.js';
@@ -61,6 +62,22 @@ test('no two shops near one another sell the same, round a corner and over the s
   const { houses } = planQuarter({ seed: 7, trade: { trades: [{ goods: 'bread', words: ['FIRIN'] }], places: [] } }),
     signs = houses.flatMap(house => shopsOf(house).flatMap(({ units }) => units.map(({ deal }) => deal.sign)));
   assert.ok(signs.length > 20 && signs.every(sign => sign === 'FIRIN'));
+});
+
+test('the badge of a hanging sign stands on both its sides at the same place', () => {
+  const footprint = [[0, 0], [24, 0], [24, -12], [0, -12]], // prettier-ignore
+    style = { like: 'apartment', grounds: [['shop', 1]] },
+    { walls } = buildHouse({ footprint, sides: ['street', 'back', 'back', 'back'], height: 16, style, seed: 1 }),
+    outs = { left: [], right: [] };
+  // the letters: paint that looks along the street, clear of the front
+  for (let i = 0; i < walls.position.length / 3; i++) {
+    const along = walls.normal[i * 4],
+      out = walls.position[i * 3 + 2];
+    if (walls.kind[i * 4] === SURFACE.paint && Math.abs(along) > 120 && out > 0.25) outs[along > 0 ? 'right' : 'left'].push(out);
+  }
+  assert.ok(outs.left.length > 8);
+  assert.equal(outs.left.length, outs.right.length);
+  for (const end of [Math.min, Math.max]) assert.ok(Math.abs(end(...outs.left) - end(...outs.right)) < 0.05);
 });
 
 test('light falls out of a window to its street side only, and each kind into its own channel', () => {

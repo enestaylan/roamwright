@@ -1,7 +1,7 @@
 #!/bin/sh
 # Reads the API pages' sources as TypeDoc does and refuses a warning about the engine's own comments: a link that leads nowhere, a parameter described that
 # is not there. It runs once for the files it reads, which key its pass (the engine's own version aside), so a release asks nothing
-# of a tree that was checked.
+# of a tree that was checked. It runs no example: test/docs-examples.test.js runs those, and a change's check hands it the files it changed (EXAMPLES).
 #
 #   sh scripts/docs-check.sh    # unless they passed with these files (ONCE=0 checks them anyway)
 #

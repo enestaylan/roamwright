@@ -4,9 +4,17 @@
  *
  * ```js
  * import { rockRoosts } from 'roamwright/geometry/land/rock-roosts.js';
+ * import { createTornRock } from 'roamwright/geometry/land/torn-rock.js';
+ * import { createTriangleHeightField } from 'roamwright/motion/solids/triangle-height-field.js';
+ * import { createSolidField } from 'roamwright/motion/solids/solid-field.js';
+ * import { createNoise } from 'roamwright/math/numbers/noise.js';
  *
- * // `rock` is `createTornRock().whole()`, `ground` a triangle height field of its faces, `distance` that of its solid field
- * const { nests, bare } = rockRoosts({ hollows: rock.hollows, perches: rock.perches, ground, distance });
+ * const rock = createTornRock({}, { noise: createNoise(7), seed: 7 }).whole(),
+ *   ground = createTriangleHeightField(); // a height field of its faces
+ * ground.add(rock.position);
+ * ground.seal();
+ * const { distance } = createSolidField(rock.field), // of its solid: how far any point is from its face
+ *   { nests, bare } = rockRoosts({ hollows: rock.hollows, perches: rock.perches, ground, distance });
  * ```
  *
  * @level part

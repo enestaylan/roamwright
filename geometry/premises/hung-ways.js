@@ -3,7 +3,11 @@
  * are to move, and how each moves, as `motion/rooms/` takes it.
  *
  * ```js
- * const building = readBuilding(plan),
+ * const building = readBuilding({
+ *     name: 'Reading room',
+ *     outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
+ *     storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [6, 8], wide: 1.8 }] } }],
+ *   }),
  *   { still, moving } = hangDoor(building.doors[0], building);
  * ```
  *

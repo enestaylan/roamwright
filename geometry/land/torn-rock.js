@@ -35,6 +35,23 @@ export const TORN_ROCK = Object.freeze({
   overlap: 4.5,
   /** Where people stand on the bench: `[east, south, how far round]`. The columns end evenly there and no stone lies on them. */
   standing: [],
+  /** Its outline and its blocks of columns where none is told: a mountain of two blocks, the first its crown with a bench, as the example shows. */
+  shape: {
+    low: -60,
+    high: 40,
+    profile: [
+      [-60, 0],
+      [-30, 22],
+      [0, 34],
+      [25, 24],
+      [40, 6],
+    ],
+    crown: { from: 22, base: 24, rise: 12, foot: 28, bench: { at: [0, 0], half: [8, 8], level: [30, 0, 0] }, peaks: [[-12, -10, 40, 8]] },
+  },
+  blocks: [
+    { at: [0, 30, 0], lean: [0, 0], across: 2 },
+    { at: [0, -20, 0], lean: [0.1, 0.1], across: 3 },
+  ],
   /** How many kinds of broken stone lie about; a stone as large as `boulder` belongs to the rock itself, the rest are grit, for near by only. */
   stones: 7,
   boulder: 1.15,
@@ -123,9 +140,10 @@ function heapOn(place, size, bench, over, level, random) {
  * Tells how the rock is made. Its outline is worked out once, when it is first needed.
  *
  * @param {object} told What TORN_ROCK has, and:
- * @param {object} told.shape Its outline, as `createTornRockShape` takes it.
- * @param {{ at: number[], lean: number[], across: number }[]} told.blocks The blocks of columns: where each has its middle, how its columns lean (metres
+ * @param {object} [told.shape] Its outline, as `createTornRockShape` takes it; TORN_ROCK's where none is told.
+ * @param {{ at: number[], lean: number[], across: number }[]} [told.blocks] The blocks of columns: where each has its middle, how its columns lean (metres
  *   sideways for a metre up, east and south) and how far apart they stand. The first is the crown with its bench: upright, and finer, as it is walked on.
+ *   TORN_ROCK's where none are told.
  * @param {object} world
  * @param {{ fbm: Function, ridged: Function, vnoise: Function }} world.noise `createNoise`'s own.
  * @param {number} world.seed

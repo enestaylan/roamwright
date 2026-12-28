@@ -1,0 +1,284 @@
+/**
+ * A quarter of a town of today on its real map: every house on its own outline and its own piece of falling street. What each side of a
+ * house looks at, how the ground lies along it, what stands opposite and what its shops sell is worked out from the outlines, the
+ * streets and the ground; whatever the map tells of a house (its height, storeys, age, use, way of building) holds, the rest is drawn from
+ * a seed. The sister of `planQuarter` for a place that exists; the same view draws both. Worker-safe.
+ *
+ * ```js
+ * import { planMappedQuarter } from 'roamwright/geometry/towns/mapped-quarter.js';
+ *
+ * const quarter = planMappedQuarter({
+ *   houses: [
+ *     { outline: [[0, 0], [12, 0], [12, -14], [0, -14]], storeys: 5, style: 'apartment' },
+ *     { outline: [[12, 0], [20, 0], [20, -14], [12, -14]] },
+ *   ],
+ *   streets: [{ line: [[-20, 5], [40, 5]], width: 8 }],
+ *   heightAt: (x, z) => -0.06 * x,
+ * });
+ * quarter.houses[0].falls[0]; // how the street falls along its front, metres over its foot
+ * ```
+ *
+ * @level place
+ * @need a quarter of a town of today on its real map, on a slope
+ * @module
+ */
+
+import { mulberry32 } from '../../math/numbers/random.js';
+import { cleanOutline } from '../../math/plane/polygon-cut.js';
+import { insidePolygon, polygonCentre, polygonSides } from '../../math/plane/polygon.js';
+import { houseLook } from './city-building.js';
+import { CROWN_HEIGHT } from './city-facade.js';
+import { CITY_STYLES } from './city-styles.js';
+import { alike, dealShops } from './quarter-houses.js';
+import { placeThings, wallLanterns } from './quarter-things.js';
+
+const STEP = 1; // metres between the places at which a side is asked what stands before it
+const TOUCH = 0.7; // metres before a side at which a neighbour is one that it stands against
+const LEAST_PART = 1.4; // metres: a side is not parted for less
+const FALL_STEP = 2.5; // metres between two heights along a side, at most
+const VERGE = 5; // metres beside a street within which a house still stands on it
+const SEES = 60; // metres over which a side looks for what stands opposite
+const OUTSIDE = 0.35; // metres before a side at which the ground is asked for
+
+/**
+ * What a map knows of a house. Everything but its outline may be left out.
+ * @typedef {object} MappedHouse
+ * @property {number[][]} outline `[x, z]`, metres, whichever way it runs, hollow or not.
+ * @property {number} [height] Metres to the top of its walls, over the highest street it stands on.
+ * @property {number} [storeys] How many storeys it has, the lowest among them, for one whose height is not known.
+ * @property {number} [age] Years. @property {string} [use] `home`, `office`, `shop` or `works`.
+ * @property {import('./city-building.js').HouseSpec['style']} [style] Its way of building: a name, or one with some of its fields changed.
+ * @property {number} [seed] What decides the rest of it.
+ * @property {import('./city-shops.js').ShopDeals} [trades] What its shops sell, for each of its sides as they come out.
+ * @property {string} [name] Its own name, kept.
+ */
+
+/**
+ * What is drawn for the houses of which the map tells nothing.
+ * @typedef {object} MappedDefaults
+ * @property {Array<{ weight?: number, use?: string, style?: import('./city-building.js').HouseSpec['style'], ages?: number[], storeys?: number[] }>} kinds
+ *   Kinds of house, each with how often it comes, its use and way of building, and the least and most of its age and its storeys.
+ */
+
+const DEFAULTS = Object.freeze({
+  kinds: [
+    { weight: 5, use: 'home', style: 'apartment', ages: [95, 140], storeys: [4, 6] },
+    { weight: 1, use: 'home', style: 'infill', ages: [5, 25], storeys: [4, 6] },
+    { weight: 1, use: 'home', style: 'slab', ages: [40, 60], storeys: [4, 7] },
+  ],
+});
+
+const boundsOf = outline => {
+  const xs = outline.map(([x]) => x),
+    zs = outline.map(([, z]) => z);
+  return [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)];
+};
+
+// Finds the house, if any, that covers a point: a grid over the outlines, so that a quarter of hundreds is asked quickly.
+function houseFinder(outlines, cell = 16) {
+  const cells = new Map(),
+    bounds = outlines.map(boundsOf),
+    keyOf = (x, z) => Math.floor(x / cell) + ',' + Math.floor(z / cell);
+  bounds.forEach(([x0, z0, x1, z1], index) => {
+    for (let i = Math.floor(x0 / cell); i <= Math.floor(x1 / cell); i++)
+      for (let j = Math.floor(z0 / cell); j <= Math.floor(z1 / cell); j++) {
+        const key = i + ',' + j;
+        if (!cells.has(key)) cells.set(key, []);
+        cells.get(key).push(index);
+      }
+  });
+  return (x, z, but = -1) => {
+    for (const index of cells.get(keyOf(x, z)) ?? []) {
+      if (index === but) continue;
+      const [x0, z0, x1, z1] = bounds[index];
+      if (x >= x0 && x <= x1 && z >= z0 && z <= z1 && insidePolygon(outlines[index], x, z)) return index;
+    }
+    return -1;
+  };
+}
+
+// The nearest way to a point: how far its edge is, and the point on its middle line.
+function nearestWay(ways, x, z) {
+  let best = { away: Infinity, at: null };
+  for (const { line, width } of ways)
+    for (let i = 0; i + 1 < line.length; i++) {
+      const [a, b] = [line[i], line[i + 1]],
+        [dx, dz] = [b[0] - a[0], b[1] - a[1]],
+        t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1))),
+        at = [a[0] + dx * t, a[1] + dz * t],
+        away = Math.hypot(x - at[0], z - at[1]) - width / 2;
+      if (away < best.away) best = { away, at };
+    }
+  return best;
+}
+
+// What a place before a side is: against a neighbour, on a street or a square, or in a yard.
+function roleAt([x, z], out, own, { houseAt, streets, squares }) {
+  if (houseAt(x + out[0] * TOUCH, z + out[1] * TOUCH, own) >= 0) return 'party';
+  const [px, pz] = [x + out[0] * 1.5, z + out[1] * 1.5];
+  if (squares.some(square => insidePolygon(square, px, pz))) return 'street';
+  const { away, at } = nearestWay(streets, px, pz);
+  if (away > VERGE) return 'court';
+  // a street behind another house is none of this side's, nor one that lies behind its own back
+  if ((at[0] - x) * out[0] + (at[1] - z) * out[1] < 0) return 'court';
+  for (const share of [0.3, 0.6]) if (houseAt(px + (at[0] - px) * share, pz + (at[1] - pz) * share) >= 0) return 'court';
+  return 'street';
+}
+
+// The outline with a corner more wherever a side stops standing against a neighbour, and what each of its sides looks at.
+function partSides(outline, own, place) {
+  const footprint = [],
+    sides = [];
+  for (const { from, way, out, length } of polygonSides(outline)) {
+    const count = Math.max(1, Math.round(length / STEP)),
+      runs = [];
+    for (let i = 0; i < count; i++) {
+      const u = (length * (i + 0.5)) / count,
+        role = roleAt([from[0] + way[0] * u, from[1] + way[1] * u], out, own, place);
+      if (runs.at(-1)?.role === role) runs.at(-1).to = (length * (i + 1)) / count;
+      else runs.push({ role, from: (length * i) / count, to: (length * (i + 1)) / count });
+    }
+    // what is too short for a side of its own goes with its longer neighbour
+    while (runs.length > 1) {
+      const short = runs.reduce((best, run, i) => (run.to - run.from < runs[best].to - runs[best].from ? i : best), 0);
+      if (runs[short].to - runs[short].from >= LEAST_PART) break;
+      const long = i => (runs[i] ? runs[i].to - runs[i].from : -1),
+        with_ = long(short - 1) >= long(short + 1) ? short - 1 : short + 1;
+      runs[with_] = {
+        role: runs[with_].role,
+        from: Math.min(runs[with_].from, runs[short].from),
+        to: Math.max(runs[with_].to, runs[short].to),
+      };
+      runs.splice(short, 1);
+    }
+    runs
+      .filter((run, i) => !i || run.role !== runs[i - 1].role)
+      .forEach(run => {
+        footprint.push([from[0] + way[0] * run.from, from[1] + way[1] * run.from]);
+        sides.push(run.role);
+      });
+  }
+  return { footprint, sides };
+}
+
+// The longest side on a street comes first: it is the front.
+function turnToFront({ footprint, sides }) {
+  const lengths = polygonSides(footprint).map(({ length }, i) => length * (sides[i] === 'street' ? 1 : sides[i] === 'court' ? 0.01 : 0)),
+    first = lengths.indexOf(Math.max(...lengths)),
+    turned = list => [...list.slice(first), ...list.slice(0, first)];
+  return { footprint: turned(footprint), sides: turned(sides) };
+}
+
+// How the ground lies along every side, over the foot of the house, which stands where its highest street passes.
+function layFeet({ footprint, sides }, heightAt) {
+  const grounds = polygonSides(footprint).map(({ from, way, out, length }) => {
+      const count = Math.max(1, Math.ceil(length / FALL_STEP));
+      return Array.from({ length: count + 1 }, (_, i) => {
+        const u = Math.max(0.05, Math.min(length - 0.05, (length * i) / count));
+        return heightAt(from[0] + way[0] * u + out[0] * OUTSIDE, from[1] + way[1] * u + out[1] * OUTSIDE);
+      });
+    }),
+    onStreets = grounds.filter((_, i) => sides[i] === 'street'),
+    y = Math.max(...(onStreets.length ? onStreets : grounds).flat());
+  return { y, falls: grounds.map(line => line.map(height => Math.round((height - y) * 100) / 100)) };
+}
+
+const between = (random, [least, most]) => least + (most - least) * random();
+
+function drawnKind(random, kinds) {
+  let left = random() * kinds.reduce((sum, { weight = 1 }) => sum + weight, 0);
+  for (const kind of kinds) if ((left -= kind.weight ?? 1) <= 0) return kind;
+  return kinds.at(-1);
+}
+
+// A house with all that the map leaves open drawn for it, unlike those it stands beside.
+function drawHouse(told, plot, { random, kinds, styles, neighbours }) {
+  for (let tried = 0; ; tried++) {
+    const kind = drawnKind(random, kinds),
+      style = told.style ?? (told.use || told.age ? undefined : kind.style),
+      use = told.use ?? kind.use ?? 'home',
+      age = told.age ?? Math.round(between(random, kind.ages ?? [60, 120])),
+      seed = told.seed ?? Math.floor(random() * 2 ** 31),
+      storeys = told.storeys ?? Math.round(between(random, kind.storeys ?? [3, 6])),
+      guess = { use, age, seed, style, height: told.height ?? storeys * 3.4 },
+      { style: row } = houseLook(guess, styles),
+      // the same storeys come out a little higher here than there
+      height = told.height ?? row.ground + (storeys - 1) * row.storey * (0.96 + 0.1 * random()) + CROWN_HEIGHT[row.top],
+      spec = { ...plot, use, age, seed, height, style: style ?? houseLook(guess, styles).name },
+      look = houseLook(spec, styles),
+      house = { ...spec, look, ...(told.trades && { trades: told.trades }), ...(told.name && { name: told.name }) };
+    if (tried > 7 || told.seed !== undefined || !neighbours.some(other => alike(house, other))) return house;
+  }
+}
+
+// What stands opposite every side: how far off, and how high it rises over this house's foot.
+function setViews(houses, houseAt) {
+  houses.forEach((house, own) => {
+    house.views = polygonSides(house.footprint).map(({ from, way, out, length }, side) => {
+      if (house.sides[side] === 'party') return { gap: SEES, rise: 0 };
+      const [x, z] = [from[0] + (way[0] * length) / 2, from[1] + (way[1] * length) / 2];
+      for (let away = 1.5; away < SEES; away += 1.5) {
+        const other = houseAt(x + out[0] * away, z + out[1] * away, own);
+        if (other >= 0) return { gap: away, rise: houses[other].y + houses[other].height - house.y };
+      }
+      return { gap: SEES, rise: 0 };
+    });
+  });
+}
+
+/**
+ * Plans the houses of a quarter from its map.
+ *
+ * @param {object} options
+ * @param {readonly MappedHouse[]} options.houses The houses, their outlines as the map has them.
+ * @param {readonly { line: number[][], width: number }[]} [options.streets=[]] The middle lines of the ways and how broad they are, metres.
+ * @param {readonly number[][][]} [options.squares=[]] Open grounds that houses front, as outlines.
+ * @param {(x: number, z: number) => number} [options.heightAt] The ground's height, metres; 0 everywhere if not given.
+ * @param {number} [options.seed=0] The same seed draws the same houses.
+ * @param {Partial<MappedDefaults>} [options.defaults] What the houses are of which the map tells nothing.
+ * @param {Object<string, import('./city-styles.js').CityStyle>} [options.styles] The ways of building to choose from.
+ * @param {Parameters<typeof dealShops>[2]} [options.trade] What shops sell here and what their signs say (`dealTrades`, shop-trades.js).
+ * @param {readonly object[]} [options.landmarks=[]] What of the world's own stands among them, each in its place: `make`, `footprint`, `x`,
+ *   `y`, `z`, `height`.
+ * @param {object[]} [options.things=[]] What stands in its streets: `{ kind, x, z, yaw }` and more, kinds of `buildFitting` (street-fittings.js).
+ * @param {{ every?: number, up?: number } | null} [options.lanterns=null] Lanterns on its walls: how many metres from one to the next, and how high.
+ * @param {object[]} [options.trees=[]] Its trees, `{ x, z }`, for `createStreetTrees`.
+ * @returns {{ houses: object[], landmarks: object[], pieces: object[], fittings: { items: object[], trees: object[] }, heightAt: Function,
+ *   seed: number, houseAt: (x: number, z: number) => number }} As `planQuarter` gives it, without streets of its own: the ground is the world's. `houses`: descriptions for
+ *   `buildHouse` with their middle `x`, `z`, in the order given; `houseAt` is the number of the one that stands at a place, -1 for none.
+ */
+export function planMappedQuarter({
+  houses,
+  streets = [],
+  squares = [],
+  heightAt = () => 0,
+  seed = 0,
+  defaults = {},
+  styles = CITY_STYLES,
+  trade,
+  landmarks = [],
+  things = [],
+  lanterns = null,
+  trees = [],
+}) {
+  const random = mulberry32(seed + 31),
+    { kinds } = { ...DEFAULTS, ...defaults },
+    outlines = houses.map(({ outline }) => cleanOutline(outline)),
+    houseAt = houseFinder(outlines),
+    planned = [];
+  houses.forEach((told, own) => {
+    const parted = turnToFront(partSides(outlines[own], own, { houseAt, streets, squares })),
+      [x, z] = polygonCentre(parted.footprint),
+      plot = { ...parted, ...layFeet(parted, heightAt), x, z },
+      beside = planned.filter(other => Math.hypot(other.x - x, other.z - z) < 24);
+    planned.push(drawHouse(told, plot, { random, kinds, styles, neighbours: beside }));
+  });
+  setViews(planned, houseAt);
+  dealShops(planned, mulberry32(seed + 977), trade);
+  const lit = lanterns ? wallLanterns(planned, { ...lanterns, heightAt }) : [],
+    { items, pieces } = placeThings([...things, ...lit], { heightAt, random: mulberry32(seed + 53) });
+  return {
+    ...{ houses: planned, landmarks: [...landmarks], pieces, heightAt, seed, houseAt },
+    fittings: { items, trees: trees.map(({ x, z, ...tree }, i) => ({ x, y: heightAt(x, z), z, pick: (i * 0.618) % 1, ...tree })) },
+  };
+}

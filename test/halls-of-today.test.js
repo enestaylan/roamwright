@@ -4,6 +4,15 @@ import test from 'node:test';
 import { Vector3 } from 'three';
 import { GB } from '../geometry/builder/builder.js';
 import { GATHERING } from '../geometry/props/gathering-kinds.js';
+import { CORRIDOR } from '../geometry/props/corridor-kinds.js';
+import { DESK_WORK } from '../geometry/props/desk-kinds.js';
+import { DOORS } from '../geometry/props/door-kinds.js';
+import { HALL_SHAPES } from '../geometry/props/hall-room-kinds.js';
+import { LABORATORY } from '../geometry/props/lab-kinds.js';
+import { PREMISES } from '../geometry/props/premises-kinds.js';
+import { SICKROOM } from '../geometry/props/sickroom-kinds.js';
+import { THINGS } from '../geometry/props/thing-kinds.js';
+import { TUBE } from '../geometry/props/tube-kinds.js';
 import { furnish } from '../geometry/rooms/furnish.js';
 import { playingHall } from '../geometry/rooms/playing-hall.js';
 import { startRoom } from '../geometry/rooms/room-frame.js';
@@ -228,19 +237,37 @@ test('a larger studio, shop or gym holds more, and whoever draws there has a sto
   }
 });
 
-test('each thing for a studio, a hall or a shop stands on the floor it says it takes, so that none reaches through its wall nor hangs before it', () => {
-  const halls = ['lectureRows', 'auditorium', 'openStand', 'courtLines']; // laid out by their own planners
+const { exitSign, wallPegs } = THINGS,
+  TODAY = {
+    ...GATHERING,
+    ...DESK_WORK,
+    ...TUBE,
+    ...DOORS,
+    ...CORRIDOR,
+    ...LABORATORY,
+    ...SICKROOM,
+    ...HALL_SHAPES,
+    ...PREMISES,
+    exitSign,
+    wallPegs,
+  };
+
+test('each thing of today, for an office, a kitchen, a studio, a hall or a shop, stands on the floor it says it takes, so that none reaches through its wall nor hangs before it', () => {
+  const halls = ['lectureRows', 'auditorium', 'openStand', 'courtLines', 'galleryEdge', 'bedCurtain']; // laid out by their own planners, or along a line they are told
   for (const [thing, told] of [
-    ...Object.keys(GATHERING).map(each => [each, {}]),
+    ...Object.keys(TODAY).map(each => [each, {}]),
     ['lockers', { across: 3, each: 0.5 }],
     ['showerRow', { showers: 2 }],
     ['framedPicture', { wide: 1.4 }],
     ['queueRail', { line: [[-2, -1], [-2, 1], [2, 1]] }], // prettier-ignore
     ['displayScreen', { leaves: 1 }],
+    ['swivelChair', { wide: 0.7 }],
+    ['plainCounter', { wide: 3, deep: 0.6 }],
+    ['refrigerator', { wide: 1.5, doors: 2 }],
   ]) {
     if (halls.includes(thing)) continue;
     const room = startRoom('floor', { x: 0, z: 0 }),
-      { wide, deep, back = deep / 2 } = roomOf(GATHERING[thing], told);
+      { wide, deep, back = deep / 2 } = roomOf(TODAY[thing], told);
     furnish(room, thing, told);
     const [[left, right], [behind, before]] = extentOf(room);
     assert.ok(Math.max(-left, right) < wide / 2 + 0.03, `${thing} is ${right - left} wide and says ${wide}`);
@@ -274,3 +301,10 @@ function extentOf({ B }) {
   }
   return reach;
 }
+
+test('a line at a wall: what stands next to a thing has its back level with it, however far each reaches out', () => {
+  const { placed } = furnishRoom(startRoom('line', { x: 0, z: 0 }), 'kitchen', { wide: 9, deep: 7 }),
+    [stove, table] = ['busyStove', 'steelTable'].map(name => placed.find(each => each.thing === name)),
+    backOf = ({ thing, z }, told) => z - (roomOf(THINGS[thing], told).back ?? roomOf(THINGS[thing], told).deep / 2);
+  assert.ok(Math.abs(backOf(stove, { wide: 2.4 }) - backOf(table)) < 0.001 && table.x > stove.x);
+});
