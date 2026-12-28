@@ -10,57 +10,75 @@ import { orderCityHouses } from 'roamwright/geometry/towns/city-house-jobs.js';
 import { buildGarland, garlandGlows } from 'roamwright/geometry/towns/street-garlands.js';
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
 import { buildFarShore } from 'roamwright/geometry/towns/far-shore.js';
+import { buildFerryHall } from 'roamwright/geometry/towns/ferry-hall.js';
 import { buildRoadBridge } from 'roamwright/geometry/towns/landmark-road-bridge.js';
 import { createPieceBatch } from 'roamwright/rendering/batches/piece-batch.js';
 import { RENDER_LAYERS } from 'roamwright/rendering/gpu/context.js';
 import { perspectivePointScale } from 'roamwright/rendering/gpu/viewport.js';
 import { createLightPoints } from 'roamwright/rendering/light/light-points.js';
+import { createCityAir } from 'roamwright/rendering/towns/city-air.js';
+import { createCityWater } from 'roamwright/rendering/towns/city-water.js';
 import { cityGlassUniforms, createCityGlass } from 'roamwright/rendering/towns/city-glass.js';
 import { cityUniforms, createCityMaterial } from 'roamwright/rendering/towns/city-material.js';
 import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
 import { createCityQuarterView } from 'roamwright/rendering/towns/city-quarter-view.js';
-import { paintStreetPeople } from 'roamwright/rendering/towns/street-people.js';
 import { lightStreets } from 'roamwright/rendering/towns/street-light-map.js';
 import { createStreetTrees } from 'roamwright/rendering/towns/street-trees.js';
 import { laySlopingStreets } from 'roamwright/rendering/towns/street-heights.js';
 import { addHouses } from 'roamwright/motion/solids/house-solids.js';
 import { roundOutline } from 'roamwright/geometry/ground/basin.js';
 import { createLaidLand } from 'roamwright/rendering/world/laid-land.js';
-import { createNoise } from 'roamwright/math/numbers/noise.js';
+import { workedHeights } from 'roamwright/geometry/ground/ground-heights.js';
+import { buildQuay } from 'roamwright/geometry/towns/city-embankment.js';
 import { createGalataGround } from '../galata-ground/ground.js';
+import { createWorldSound } from 'roamwright/runtime/sound/world-sound.js';
 import { createWorldMap } from 'roamwright/rendering/maps/world-map.js';
-import { BRIDGES, CREDITS } from '../galata-ground/map.js';
+import { CREDITS } from '../galata-ground/map.js';
 import { HEAD_TODAY, TOWER } from '../galata-ground/tower.js';
-import { createTownAir } from './air.js';
 import { FAR, lightsOf, shrinesOf } from './far.js';
 import { bringLife } from './life.js';
+import { HEAD_WALLS, LEVELS, NEAR, QUAY_LINE, STREETS_BELOW, gradesBelow } from './karakoy.js';
 import { SHRINES } from './outlines.js';
 import { places, views } from './place.js';
-import { REACH, layTown } from './streets.js';
+import { BRIDGE, LANDING, bridgeDecks } from './quay.js';
+import { soundsOfTown } from './sounds.js';
+import { layTown } from './streets.js';
 import { garlandsOf } from './square.js';
 import { queueRopes, raiseTower, towerFloods } from './tower.js';
 import { planTown } from './town.js';
 
-const SEED = 7,
-  ROADWAY = 6.5; // metres of the bridge's roadway over the water
+const SEED = 7;
+// Where the town talks: the square, its streets, the market by the water, the landing.
+const PEOPLED = [[0, -26], [-40, -48], [31, 0], [-30, 5], [24, 30], [-40, 408], [60, 420], [104, 440], [70, 390]].map(([x, z]) => ({ x, z })); // prettier-ignore
 
-const hill = createGalataGround(),
+// The ground both Galatas share, levelled by the water as it is today, with the streets there.
+const shared = createGalataGround(),
+  hill = {
+    ...shared,
+    heightAt: workedHeights({ heightAt: shared.heightAt, grades: gradesBelow(shared.shoreAt) }),
+    map: { ...shared.map, streets: [...shared.map.streets, ...STREETS_BELOW] },
+  },
   uniforms = cityUniforms(),
   glassUniforms = cityGlassUniforms(uniforms, null),
   solid = createCityMaterial(uniforms);
-laySlopingStreets(uniforms, { heightAt: hill.heightAt, x: -REACH.town / 2, z: -REACH.town / 2, width: REACH.town, depth: REACH.town });
+laySlopingStreets(uniforms, { heightAt: hill.heightAt, x: NEAR.x0, z: NEAR.z0, width: NEAR.x1 - NEAR.x0, depth: NEAR.z1 - NEAR.z0 });
 
 // The bridge over the Golden Horn, its rooms under the roadway and its anglers.
 function raiseBridge(group) {
-  const [[x0, z0], [x1, z1]] = readMapLine(BRIDGES.galata.line),
-    { walls, glass } = buildRoadBridge(
-      {
-        ...{ x: (x0 + x1) / 2, y: ROADWAY, z: (z0 + z1) / 2, yaw: -Math.atan2(z1 - z0, x1 - x0) },
-        size: [Math.hypot(x1 - x0, z1 - z0), BRIDGES.galata.width],
-      },
-      { trams: true, rooms: true, opens: 60, rods: 130, level: 0 },
-    );
+  const { walls, glass } = buildRoadBridge(BRIDGE.spec, { ...BRIDGE.form, level: 0 });
   group.add(cityMesh(walls, solid), cityMesh(glass, createCityGlass(glassUniforms)));
+}
+
+// The quay's wall, with the posts and tyres its boats lie at, and the hall of the ferries before it; what one can walk on there is given back.
+function raiseQuay(group) {
+  const [faces, glass] = [new CityFaces(), new CityFaces()],
+    { decks } = buildFerryHall(faces, glass, LANDING.at, LANDING.form, { gap: LANDING.gap });
+  buildQuay(faces, QUAY_LINE, { level: -LEVELS.quay, y: LEVELS.quay, railed: false, bollards: 9, tyres: 4.5 });
+  // the walls at the bridge's head, a little out from the ground's own
+  for (const { line, open } of HEAD_WALLS)
+    buildQuay(faces, line, { level: LEVELS.quay - LEVELS.bridge - 0.15, y: LEVELS.bridge + 0.15, moored: false, open });
+  group.add(cityMesh(faces, solid), cityMesh(glass, createCityGlass(glassUniforms)));
+  return decks;
 }
 
 // The lights of the far shores, the roads' whiter than the houses'.
@@ -90,6 +108,7 @@ const drawMap = given =>
   });
 
 let quarter = null,
+  live = null, // who is about
   frame = () => {};
 
 // The land, and the town planned on it, for the map shows both.
@@ -100,12 +119,19 @@ async function layLand(given) {
 }
 
 async function build(world) {
-  const { worldGroup: group, renderer, camera, workers, seed } = world,
+  const { worldGroup: group, renderer, scene, camera, workers, seed } = world,
     view = createCityQuarterView({
       ...{ group, quarter, uniforms, glassUniforms, makeHouse: orderCityHouses(workers) },
       Batch: createPieceBatch({ renderer, camera }),
     }),
-    tellAir = createTownAir({ uniforms, glassUniforms, noise: createNoise(seed) }),
+    air = createCityAir({ sky: world.sky, uniforms: glassUniforms }),
+    // the Golden Horn and the strait, on to the horizon
+    water = createCityWater({
+      ...{ renderer, scene, camera, group, isWater: (x, z) => hill.shoreAt(x, z) < 0, cell: 96, wakes: 4 },
+      rect: { x0: -5376, z0: -3072, x1: 5376, z1: 8064 },
+      reach: { near: 130, over: 70 },
+      matchTarget: () => world.picture?.post.sceneRT ?? null,
+    }),
     far = cityMesh(
       buildFarShore({ things: [...FAR, ...shrinesOf(SHRINES, readMapLine)], heightAt: (x, z) => Math.max(0, hill.heightAt(x, z)), seed }),
       solid,
@@ -114,6 +140,7 @@ async function build(world) {
   far.castShadow = false;
   group.add(far);
   raiseBridge(group);
+  world.spaces.decks.push(...raiseQuay(group), ...bridgeDecks());
   const scaleLights = lightShores(group);
   const lines = garlandsOf({ streets: hill.map.streets, isHouse: (x, z) => quarter.houseAt(x, z) >= 0, heightAt: hill.heightAt }),
     strung = new CityFaces();
@@ -131,18 +158,17 @@ async function build(world) {
     ...quarter.houses.map(({ footprint, y, height }) => ({ points: footprint, y0: y - 6, y1: y + height })),
     { points: roundOutline(TOWER.x, TOWER.z, TOWER.radius), y0: TOWER.foot - 4, y1: TOWER.foot + HEAD_TODAY.cone },
   ]);
-  let live = null;
-  paintStreetPeople(workers).then(
-    () => (live = bringLife({ world, uniforms, pool: workers, streets: hill.map.streets, houseAt: quarter.houseAt, seed })),
-  );
+  live = bringLife({ world, uniforms, glassUniforms, water, pool: workers, streets: hill.map.streets, houseAt: quarter.houseAt, seed });
   let seconds = 0;
   frame = dt => {
     seconds += dt;
-    tellAir(world.sky);
+    air.update();
+    water.light(air.water);
+    water.draw(seconds);
     scaleLights(world);
-    world.canvas.dataset.settled = String(view.update(camera.position) && !!live);
     trees.update(camera.position);
-    live?.(seconds, dt);
+    const [stands, isAbout] = [view.update(camera.position), live.update(seconds, dt)];
+    world.canvas.dataset.settled = String(stands && isAbout);
   };
 }
 const world = await createWorld({
@@ -151,10 +177,15 @@ const world = await createWorld({
   views,
   map: drawMap,
   land: layLand,
+  sound: given => {
+    const heard = soundsOfTown({ heightAt: given.groundAt, life: () => live });
+    return createWorldSound({ ...given, homes: PEOPLED, surfaceAt: () => 'stone', also: sound => heard.play(sound, given.air.time * 24) });
+  },
   sky: { hour: 16.6, dayMinutes: 48 },
   workers: { script: new URL('./worker.js', import.meta.url) },
   context: { far: 9000 },
   ...BARE_PAGE,
-  ...{ houses: false, trees: false, people: false, lamps: false },
+  // the picture is the whole page: names stand on the map alone
+  ...{ houses: false, trees: false, people: false, lamps: false, names: false },
 });
 window.world = world;

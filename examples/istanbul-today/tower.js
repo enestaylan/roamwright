@@ -11,7 +11,8 @@ import { HEAD_TODAY, TOWER } from '../galata-ground/tower.js';
 
 const ROUND = { sides: 64 },
   GLOW = 0xffb765,
-  FRAME = 0xa8745a,
+  FRAME = 0x9a5f48,
+  RIM = 0.19, // metres of brick about an opening
   WAITING = 13; // people before the door
 
 const { x, z, foot, radius, topRadius, shaft, bricks, stone, door, stair } = TOWER;
@@ -64,16 +65,28 @@ export function raiseTower(heightAt) {
       for (let i = 0; i < 8; i++) faces.face([point(i), point(i + 1), [0, high - half, out], [0, high - half, out]]);
     },
     // openings round it, one every so many, each a lit room behind a pane under a round head
-    openings = (count, up, [wide, high], out, { skip = 0 } = {}) => {
+    openings = (count, up, [wide, high], out, { skip = 0, isLit = true } = {}) => {
       const half = wide / 2;
       for (let i = 0; i < count; i++) {
         facing(((i + skip) / count) * 2 * Math.PI, up, out);
-        use('stone', FRAME, 0.6);
-        faces.slab([-half - 0.2, half + 0.2], [-0.2, 0], [-0.5, 0.16]);
-        faces.panel(-half - 0.17, 0, half + 0.17, high + 0.17, 0.05);
+        use('stone', wall, 0.6);
+        faces.slab([-half - 0.24, half + 0.24], [-0.16, 0], [-0.5, 0.17]);
+        use('brick', FRAME, 0.6);
+        // brick on edge about it: up both sides, and stone by stone round its head
+        for (const side of [-1, 1]) faces.slab([side * half + Math.min(0, side * RIM), side * half + Math.max(0, side * RIM)], [0, high - half], [0, 0.11]); // prettier-ignore
+        const away = (k, r, out) => [
+          Math.cos((k / 10) * Math.PI) * (half + r),
+          high - half + Math.sin((k / 10) * Math.PI) * (half + r),
+          out,
+        ];
+        for (let k = 0; k < 10; k++) {
+          faces.face([away(k + 1, 0, 0.11), away(k, 0, 0.11), away(k + 1, RIM, 0.11), away(k, RIM, 0.11)]);
+          faces.face([away(k + 1, RIM, 0.11), away(k, RIM, 0.11), away(k + 1, RIM, 0), away(k, RIM, 0)]);
+        }
         glass.place(faces.frame);
-        addPane(glass, [-half, half], [0, high], 0.06, { kind: ROOM.hall, u: -half - 1, v: -0.8, width: wide + 2, height: high + 1.4, seed: (i * 37 + up * 5) & 255, colour: [0.5, 0.42, 0.3] }); // prettier-ignore
-        // what closes the pane's upper corners over its round head
+        addPane(glass, [-half, half], [0, high], 0.06, { kind: isLit ? ROOM.hall : ROOM.stair, u: -half - 1, v: -0.8, width: wide + 2, height: high + 1.4, seed: (i * 37 + up * 5) & 255, colour: [0.5, 0.42, 0.3] }); // prettier-ignore
+        // what closes the pane's upper corners over its round head, of the wall's own stuff
+        use(isLit ? 'render' : 'rubble', isLit ? wall : stone[0], 0.6);
         const bow = k => [Math.cos((k / 10) * Math.PI) * half, high - half + Math.sin((k / 10) * Math.PI) * half];
         for (let k = 0; k < 10; k++) {
           const [[u0, v0], [u1, v1]] = [bow(k + 1), bow(k)];
@@ -87,7 +100,7 @@ export function raiseTower(heightAt) {
       centre();
     };
   centre();
-  ring('stone', stone[0], 0.95, [[radius + 0.3, -6], [radius + 0.3, 0.5], [radius, 0.9], [topRadius, shaft]]); // prettier-ignore
+  ring('rubble', stone[0], 0.8, [[radius + 0.3, -6], [radius + 0.3, 0.5], [radius, 0.9], [topRadius, shaft]]); // prettier-ignore
   for (const up of bricks) ring('brick', 0x9a5a44, 0.9, [[at(up) + 0.04, up], [at(up + 0.6) + 0.04, up + 0.6]]); // prettier-ignore
   ring('stone', wall, 0.6, [[topRadius, shaft - 0.7], [topRadius + 0.9, shaft - 0.45], [topRadius + 0.9, shaft], [drum, shaft]]); // prettier-ignore
   ring('render', wall, 0.6, [[drum, shaft], [drum, shaft + 6.4], [drum + 0.25, shaft + 6.55], [drum + 0.25, shaft + 6.8], [drum, shaft + 6.95], [drum, masonry], [drum + 0.7, masonry + 0.4], [drum + 0.7, masonry + 0.7]]); // prettier-ignore
@@ -108,7 +121,7 @@ export function raiseTower(heightAt) {
   centre();
   openings(windows, shaft + 1.1, [1.5, 4.6], drum);
   openings(windows, shaft + 7.5, [0.9, 1.6], drum, { skip: 0.5 });
-  for (const [up, count, skip] of [[8, 7, 0.3], [21, 7, 0.8], [27, 9, 0.1], [34, 9, 0.6]]) openings(count, up, [0.6, 1.4], at(up), { skip }); // prettier-ignore
+  for (const [up, count, skip] of [[8, 7, 0.3], [21, 7, 0.8], [27, 9, 0.1], [34, 9, 0.6]]) openings(count, up, [0.6, 1.4], at(up), { skip, isLit: false }); // prettier-ignore
   // the rail of the gallery
   use('metal', 0x2b2f31, 0.4);
   const rail = topRadius + 0.75;

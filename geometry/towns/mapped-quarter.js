@@ -16,6 +16,15 @@
  *   heightAt: (x, z) => -0.06 * x,
  * });
  * quarter.houses[0].falls[0]; // how the street falls along its front, metres over its foot
+ *
+ * // streets are known, houses are not: rows round a yard, and one hall that fills its block
+ * planMappedQuarter({
+ *   blocks: [
+ *     { outline: [[0, 0], [60, 0], [60, 44], [0, 44]] },
+ *     { outline: [[70, 0], [100, 0], [100, 44], [70, 44]], whole: true, kinds: [{ use: 'office', style: 'bank', storeys: [4, 4] }] },
+ *   ],
+ *   streets: [{ line: [[-10, -5], [110, -5]], width: 10 }, { line: [[65, -10], [65, 50]], width: 9 }],
+ * });
  * ```
  *
  * @level place
@@ -25,9 +34,10 @@
 
 import { mulberry32 } from '../../math/numbers/random.js';
 import { cleanOutline } from '../../math/plane/polygon-cut.js';
-import { insidePolygon, polygonCentre, polygonSides } from '../../math/plane/polygon.js';
+import { insidePolygon, polygonArea, polygonCentre, polygonSides } from '../../math/plane/polygon.js';
 import { houseLook } from './city-building.js';
 import { CROWN_HEIGHT } from './city-facade.js';
+import { divideBlock } from './city-lots.js';
 import { CITY_STYLES } from './city-styles.js';
 import { alike, dealShops } from './quarter-houses.js';
 import { placeThings, wallLanterns } from './quarter-things.js';
@@ -58,6 +68,15 @@ const OUTSIDE = 0.35; // metres before a side at which the ground is asked for
  * @typedef {object} MappedDefaults
  * @property {Array<{ weight?: number, use?: string, style?: import('./city-building.js').HouseSpec['style'], ages?: number[], storeys?: number[] }>} kinds
  *   Kinds of house, each with how often it comes, its use and way of building, and the least and most of its age and its storeys.
+ */
+
+/**
+ * A block between streets of which the map knows no house: it is divided into plots along its sides (`divideBlock`).
+ * @typedef {object} MappedBlock
+ * @property {number[][]} outline `[x, z]`, metres, at the pavements' back edge, whichever way it runs, bulging outward everywhere.
+ * @property {number[]} [widths=[8, 15]] The least and the most breadth of a front, metres. @property {number} [depth=14] How deep its houses are, metres.
+ * @property {boolean} [whole=false] Whether one house stands on all of it. @property {number} [margin=0.2] How far that keeps from its edge, metres.
+ * @property {MappedDefaults['kinds']} [kinds] What its houses are, where they differ from the quarter's.
  */
 
 const DEFAULTS = Object.freeze({
@@ -228,6 +247,13 @@ function drawHouse(told, plot, { random, kinds, styles, neighbours }) {
   }
 }
 
+// The houses of a block, each on its plot.
+function housesOf({ outline, widths, depth, whole = false, margin = 0.2, kinds }, random) {
+  const turned = polygonArea(outline) < 0 ? [...outline].reverse() : outline,
+    { lots } = divideBlock({ outline: turned, legs: turned.map(() => -1), outer: false }, { random, widths, depth, whole, margin });
+  return lots.map(({ footprint }) => ({ outline: footprint, kinds }));
+}
+
 // What stands opposite every side: how far off, and how high it rises over this house's foot.
 function setViews(houses, houseAt) {
   houses.forEach((house, own) => {
@@ -247,7 +273,8 @@ function setViews(houses, houseAt) {
  * Plans the houses of a quarter from its map.
  *
  * @param {object} options
- * @param {readonly MappedHouse[]} options.houses The houses, their outlines as the map has them.
+ * @param {readonly MappedHouse[]} [options.houses=[]] The houses, their outlines as the map has them.
+ * @param {readonly MappedBlock[]} [options.blocks=[]] Blocks of which no house is known; theirs come after `houses`.
  * @param {readonly { line: number[][], width: number }[]} [options.streets=[]] The middle lines of the ways and how broad they are, metres.
  * @param {readonly number[][][]} [options.squares=[]] Open grounds that houses front, as outlines.
  * @param {(x: number, z: number) => number} [options.heightAt] The ground's height, metres; 0 everywhere if not given.
@@ -265,7 +292,8 @@ function setViews(houses, houseAt) {
  *   `buildHouse` with their middle `x`, `z`, in the order given; `houseAt` is the number of the one that stands at a place, -1 for none.
  */
 export function planMappedQuarter({
-  houses,
+  houses: known = [],
+  blocks = [],
   streets = [],
   squares = [],
   heightAt = () => 0,
@@ -280,6 +308,8 @@ export function planMappedQuarter({
 }) {
   const random = mulberry32(seed + 31),
     { kinds } = { ...DEFAULTS, ...defaults },
+    divided = mulberry32(seed + 409),
+    houses = [...known, ...blocks.flatMap(block => housesOf(block, divided))],
     outlines = houses.map(({ outline }) => cleanOutline(outline)),
     houseAt = houseFinder(outlines),
     wayBy = wayFinder(streets, VERGE),
@@ -289,7 +319,7 @@ export function planMappedQuarter({
       [x, z] = polygonCentre(parted.footprint),
       plot = { ...parted, ...layFeet(parted, heightAt), x, z },
       beside = planned.filter(other => Math.hypot(other.x - x, other.z - z) < 24);
-    planned.push(drawHouse(told, plot, { random, kinds, styles, neighbours: beside }));
+    planned.push(drawHouse(told, plot, { random, kinds: told.kinds ?? kinds, styles, neighbours: beside }));
   });
   setViews(planned, houseAt);
   dealShops(planned, mulberry32(seed + 977), trade);

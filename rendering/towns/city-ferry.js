@@ -4,7 +4,7 @@
  *
  * ```js
  * const ferry = createCityFerry({ group: scene, uniforms: cityUniforms(), x: 20, river }); // `river` as `createCityRiver` gives it
- * ferry.update(1 / 60, seconds, camera); // each frame
+ * ferry.update(1 / 60, seconds); // each frame
  * // a harbour's steamer from one quay to another, already under way
  * createCityFerry({
  *   group: scene, uniforms, form: FERRY_FORMS.harbour, late: 90,
@@ -58,13 +58,14 @@ function crossing({ x, over, river: { level, wide, edge }, form, landings }) {
  * @param {number} [options.x] Where along the river the landing of this bank lies, metres.
  * @param {number} [options.over=70] How much farther along the river the other bank's landing lies, metres.
  * @param {ReturnType<typeof import('./city-river.js').createCityRiver>} [options.river] The river she crosses.
+ * @param {ReturnType<typeof import('./city-water.js').createCityWater>} [options.water] The water she leaves her wake on; the river, if she crosses one.
  * @param {FerryRoute} [options.route] Where she goes, in the place of `x`, `over` and `river`; her landings are the world's own then.
  * @param {import('../../geometry/vehicles/ferry.js').FerryForm} [options.form=FERRY] How she is made.
  * @param {number} [options.late=0] How many seconds she is ahead of another on the same way.
- * @returns {{ mesh: THREE.Mesh, at: { x: number, z: number, yaw: number, pace: number }, update: (dt: number, seconds: number, camera: THREE.Camera) => void }}
+ * @returns {{ mesh: THREE.Mesh, at: { x: number, z: number, yaw: number, pace: number }, update: (dt: number, seconds: number) => void }}
  *   `at`: where she is now and how fast, metres and radians.
  */
-export function createCityFerry({ group, uniforms, x, over = 70, river, route, form = FERRY, late = 0 }) {
+export function createCityFerry({ group, uniforms, x, over = 70, river, water = river, route, form = FERRY, late = 0 }) {
   if (!river && !route) throw new TypeError('A ferry needs a `river` to cross or a `route` to follow');
   const // no street lamp shines on the water
     afloat = createCityMaterial({ ...uniforms, uLampMap: { value: darkMap() } }),
@@ -80,18 +81,17 @@ export function createCityFerry({ group, uniforms, x, over = 70, river, route, f
   const mesh = cityMesh(hull, afloat);
   if (landings.faces) group.add(cityMesh(landings, afloat));
   group.add(mesh);
-  river?.wakes.followWake(mesh, form.length, form.beam, velocity);
+  water?.wakes.followWake(mesh, form.length, form.beam, velocity);
   return {
     mesh,
     at,
-    update(dt, seconds, camera) {
+    update(_dt, seconds) {
       run.at(seconds + late, at);
       velocity.vx = Math.sin(at.yaw) * at.pace;
       velocity.vz = Math.cos(at.yaw) * at.pace;
       // the water lifts and rocks her a little, and she leans out of her turn
       mesh.position.set(at.x, level + 0.05 * Math.sin(seconds * 0.8 * small), at.z);
       mesh.rotation.set(0.006 * small * Math.sin(seconds * 0.61 * small), at.yaw, 0.012 * small * Math.sin(seconds * 0.93 * small), 'YXZ');
-      river?.wakes.updateWakes(dt, camera.position);
     },
   };
 }

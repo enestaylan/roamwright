@@ -47,3 +47,19 @@ test('a town on a hill by the sea is laid finely, the country round it in broad 
   land.dispose();
   await assert.rejects(createLaidLand({ parent, size: 96, breathe: async () => {}, round: { size: 1024, cell: 32 } }), /squares round it/);
 });
+
+test('a land may be an oblong that reaches from a hill to its shore', async () => {
+  const parent = new THREE.Group(),
+    heightAt = (x, z) => 20 - z * 0.05,
+    land = await createLaidLand({
+      ...{ parent, heightAt, rect: { x0: -64, z0: -64, x1: 64, z1: 128 } },
+      breathe: async () => {},
+      base: { surface: 'granite', colour: 0x777777 },
+      round: { size: 1024, cell: 32, base: { surface: 'gravel', colour: 0x888888 } },
+    });
+  assert.equal(land.surfaceAt(10, 120), 'granite');
+  assert.equal(land.surfaceAt(10, -90), 'gravel', 'it ends sooner on the other side');
+  assert.equal(land.surfaceAt(90, 10), 'gravel');
+  assert.ok(Math.abs(land.groundAt(10, 120) - heightAt(10, 120)) < 1e-6);
+  land.dispose();
+});

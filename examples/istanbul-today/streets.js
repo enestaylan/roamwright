@@ -4,14 +4,16 @@
  */
 import { pavedSquare, pavedWays } from 'roamwright/geometry/ground/paved-ways.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
+import { stripBeside } from 'roamwright/math/plane/ways.js';
 import { GARDEN, NORTH_SHORE, SOUTH_SHORE, SQUARE } from '../galata-ground/map.js';
 import { TOWER } from '../galata-ground/tower.js';
+import { CAUSEWAY, HEAD_SQUARE, LEVELS, NEAR, QUAY, QUAY_STAIRS, ROADWAY, STAIR_HEADS, byBridge } from './karakoy.js';
 
-/** Metres: the side of what is laid stone by stone, and of all the land there is. */
-export const REACH = { town: 512, land: 6144 };
+const ON_CAUSEWAY = [byBridge(0, 17.4), byBridge(CAUSEWAY.from, 17.4), byBridge(CAUSEWAY.from, -17.4), byBridge(0, -17.4)]; // the roadway there
+const SHORE = 16; // metres of paving along the far shores
+const LAND = 6144; // metres, the side of all the land there is
 
 const TEA_GARDEN = '28.6,-10.4 28.6,8.4 42,8.4 42,-10.4'; // (estimate)
-const QUAY = 1.5; // metres over the sea
 const PAVED = {
   setts: { make: 'lane' },
   slabs: { make: 'alley' },
@@ -21,7 +23,7 @@ const PAVED = {
 const BROAD = 6.3; // metres from which a street of setts has pavements
 
 function waysOf(streets) {
-  const near = ({ line }) => line.some(([x, z]) => Math.max(Math.abs(x), Math.abs(z)) < REACH.town / 2);
+  const near = ({ line }) => line.some(([x, z]) => x > NEAR.x0 && x < NEAR.x1 && z > NEAR.z0 && z < NEAR.z1);
   return streets.filter(near).map(({ line, width = 5, kind, surface = 'setts' }) => {
     if (kind === 'steps') return { line, width, make: 'steps', rail: { at: width > 3 ? [0.5] : [0] } };
     const isBroad = surface === 'setts' && width > BROAD;
@@ -31,7 +33,7 @@ function waysOf(streets) {
 
 /**
  * The options of the world's land.
- * @param {{ heightAt: (x: number, z: number) => number, map: { streets: object[] } }} ground - The ground both Galatas share.
+ * @param {{ heightAt: (x: number, z: number) => number, shoreAt: (x: number, z: number) => number, map: { streets: object[] } }} ground - The ground both Galatas share, already worked by the water.
  * @returns {object} For `createLaidLand`.
  */
 export function layTown({ heightAt, map }) {
@@ -45,19 +47,33 @@ export function layTown({ heightAt, map }) {
       field: { colour: 0x7e7c78, seed: 1 },
       stone: { colour: 0x8a5042 },
     }),
-    shore = line => ({ line: readMapLine(line), width: 26, y: QUAY, surface: 'quay', colour: 0x8f8b82 });
+    // to the left of who walks along it lies the land
+    shore = line => ({ points: stripBeside(readMapLine(line), -SHORE), y: LEVELS.quay, surface: 'quay', colour: 0x8f8b82 });
 
   return {
-    ...{ heightAt, flights, size: REACH.town },
+    ...{ heightAt, flights: [...flights, ...QUAY_STAIRS], rect: NEAR },
     areas: [
+      { points: QUAY, y: LEVELS.quay, surface: 'quay', colour: 0x8f8b82 },
+      {
+        points: HEAD_SQUARE,
+        rise: 0.15,
+        group: 'head',
+        surface: 'flags',
+        colour: 0x8a867d,
+        edge: { width: 0.35, rise: 0.12, surface: 'granite', colour: 0x8c8a85 },
+      },
       ...areas,
+      { points: CAUSEWAY.outline, y: LEVELS.bridge + 0.15, group: 'head', surface: 'flags', colour: 0x8a867d },
+      ...STAIR_HEADS,
+      { points: ROADWAY, group: 'road', surface: 'asphalt', colour: 0x4a4b4d, wear: 0.6 },
+      { points: ON_CAUSEWAY, y: LEVELS.bridge, group: 'road', surface: 'asphalt', colour: 0x4a4b4d, wear: 0.6 },
       ...square,
       { points: readMapLine(TEA_GARDEN), surface: 'gravel', colour: 0xa09480, edge: { width: 0.2, rise: 0.04 } },
       { points: readMapLine(GARDEN), rise: 0.12, surface: 'grass', colour: 0x66713f, edge: { width: 0.25, rise: 0.16 } },
     ],
     base: { surface: 'concrete', colour: 0x7d7a74, wear: 0.6 },
-    round: { size: REACH.land, cell: 16, base: { surface: 'soil', colour: 0x6f6a5e }, areas: [NORTH_SHORE, SOUTH_SHORE].map(shore) },
-    ...{ seaLevel: 0, sea: { deepColor: 0x2a5563, shallowColor: 0x5f8f8e } },
+    round: { size: LAND, cell: 16, base: { surface: 'soil', colour: 0x6f6a5e }, areas: [NORTH_SHORE, SOUTH_SHORE].map(shore) },
+    seaLevel: 0,
     roads: map.streets.filter(({ name }) => name).map(({ name, line, width }) => ({ name, line, width })),
   };
 }

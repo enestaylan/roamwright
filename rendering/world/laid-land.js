@@ -38,7 +38,8 @@ const BOUND = 0.445; // of the side: how far from the middle one gets
 function roundOf({ size, cell = 16, base, areas = [] }, heightAt, inner) {
   const half = Math.ceil(size / 2 / cell) * cell,
     rect = { x0: -half, z0: -half, x1: half, z1: half };
-  if (inner.x1 % cell) throw new RangeError(`The land's side, ${inner.x1 * 2} m, is no even number of the ${cell} m squares round it`);
+  for (const side of Object.values(inner))
+    if (side % cell) throw new RangeError(`The land's side at ${side} m does not lie on the lines of the ${cell} m squares round it`);
   return { rect, ground: layGround({ heightAt, rect, areas, base, cell, within: inner, tile: cell * 32 }) };
 }
 
@@ -46,6 +47,8 @@ function roundOf({ size, cell = 16, base, areas = [] }, heightAt, inner) {
  * @param {object} o
  * @param {THREE.Object3D} o.parent What the meshes join.
  * @param {number} [o.size=384] The side of the land, metres, round the origin; brought to whole squares.
+ * @param {{ x0: number, z0: number, x1: number, z1: number }} [o.rect] Where the land lies, metres, in the place of `size`, if it is no square round the origin: a valley, a
+ *   shore, a hill down to its harbour.
  * @param {(x: number, z: number) => number} [o.heightAt] The bare land, metres; a plain unless given.
  * @param {object[]} [o.grades=[]] Where it is worked level or to a slope, as `workedHeights` takes them.
  * @param {object[]} [o.areas=[]] @param {object} [o.base] @param {object[]} [o.flights=[]] @param {object[]} [o.holes=[]] @param {number} [o.cell=2] As `layGround` takes them.
@@ -66,6 +69,7 @@ function roundOf({ size, cell = 16, base, areas = [] }, heightAt, inner) {
 export async function createLaidLand({
   parent,
   size = 384,
+  rect: told,
   heightAt = () => 0,
   grades = [],
   areas = [],
@@ -87,7 +91,8 @@ export async function createLaidLand({
   const half = Math.ceil(size / 2 / cell) * cell,
     pools = basins.map(basinArea),
     worked = grades.length ? workedHeights({ heightAt, grades }) : heightAt,
-    rect = { x0: -half, z0: -half, x1: half, z1: half },
+    rect = told ?? { x0: -half, z0: -half, x1: half, z1: half },
+    reach = Math.max(...Object.values(rect).map(Math.abs)), // of the finer land, from the origin
     ground = layGround({
       ...{ base, flights, holes, cell, rect },
       heightAt: worked,
@@ -105,25 +110,26 @@ export async function createLaidLand({
   }
   await lay(ground);
   const coarse = round && roundOf({ base, ...round }, worked, rect),
-    whole = coarse?.rect.x1 ?? half;
+    whole = coarse?.rect.x1 ?? reach;
   if (coarse) await lay(coarse.ground);
   const waves =
     sea && seaLevel !== null
       ? createSimpleWater({
-          ...{ width: whole * 2, depth: whole * 2, segs: 300, middle: Math.min(whole * 2, half * 4), level: seaLevel },
+          ...{ width: whole * 2, depth: whole * 2, segs: 300, middle: Math.min(whole * 2, reach * 4), level: seaLevel },
           depthAt: (x, z) => Math.max(0, seaLevel - worked(x, z)),
           ...sea,
         })
       : null;
   if (waves) mesh.add(waves.mesh);
   const clock = { value: 0 },
-    from = name => (coarse ? (x, z) => (Math.max(Math.abs(x), Math.abs(z)) <= half ? ground : coarse.ground)[name](x, z) : ground[name]),
+    from = name =>
+      coarse ? (x, z) => (x >= rect.x0 && x <= rect.x1 && z >= rect.z0 && z <= rect.z1 ? ground : coarse.ground)[name](x, z) : ground[name],
     water = createBasinWater({ ...look, parent: mesh, basins: pools, time: clock });
   parent.add(mesh);
   return {
     ...{ mesh, water, uniforms, roads, seaLevel },
     ...{ groundAt: from('heightAt'), surfaceAt: from('surfaceAt'), areaAt: from('areaAt'), solids: ground.solids, strikes: water.strikes },
-    ...{ size: whole * 2, bound: bound ?? Math.round(half * 2 * BOUND) },
+    ...{ size: whole * 2, bound: bound ?? Math.round(reach * 2 * BOUND) },
     // the hour and the weather, where the world has a sky
     update(elapsed, air) {
       clock.value = elapsed;

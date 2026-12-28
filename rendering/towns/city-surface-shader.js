@@ -27,6 +27,13 @@ varying vec4 vPaint; varying vec2 vAlong; varying vec2 vSeen; flat varying vec2 
 float cityGloss, cityMetal, cityGlow, cityRough, cityStands;
 float cityHash(vec2 p) { vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973)); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float cityJoint(float e, float halfWide, float pixel) { return clamp((halfWide - e) / max(pixel, 1e-4) + 0.5, 0.0, 1.0); }
+// a line cut into lengths of which no two are alike: which one, and how far its two ends are, in the mean length of one
+vec3 cityUneven(float v, float line) {
+  float i = floor(v), low = i + 0.62 * (cityHash(vec2(i, line)) - 0.5), high = i + 1.0 + 0.62 * (cityHash(vec2(i + 1.0, line)) - 0.5);
+  if (v < low) { high = low; i -= 1.0; low = i + 0.62 * (cityHash(vec2(i, line)) - 0.5); }
+  else if (v >= high) { low = high; i += 1.0; high = i + 1.0 + 0.62 * (cityHash(vec2(i + 1.0, line)) - 0.5); }
+  return vec3(i, v - low, high - v);
+}
 // how much of a pixel the joints of a course cover: sharp near by, their mean share far off
 float cityJoints(vec2 f, vec2 size, float halfWide, float pixel) {
   vec2 e = min(f, 1.0 - f) * size;
@@ -61,6 +68,16 @@ const walls = /* glsl */ `
     float joint = cityJoints(fract(c), size, 0.004, pixel);
     tone *= (0.88 + 0.2 * cityHash(floor(c) + seed)) * (0.86 + 0.3 * mid.r) * (0.94 + 0.12 * fine.g) * (1.0 - 0.45 * joint);
     relief = (1.0 - joint) * (0.85 + 0.15 * fine.r); cityRough = 0.82; cityStands = 0.005;
+  } else if (${is('rubble')}) {
+    // broken stones laid as they fit: rows that wander, each stone its own length and shade, their corners worn round, lime between them
+    vec2 cell = vec2(0.43, 0.255), p = (q + 0.07 * (vec2(mid.r, mid.g) - 0.5) + 0.12 * (vec2(broad.g, broad.r) - 0.5)) / cell;
+    vec3 row = cityUneven(p.y, seed), one = cityUneven(p.x + 7.3 * cityHash(vec2(row.x, seed)), row.x * 1.7 + seed);
+    vec2 e = vec2(min(one.y, one.z), min(row.y, row.z)) * cell; float edge = 0.045 - length(max(vec2(0.045) - e, 0.0)), far = smoothstep(0.3, 1.1, pixel / cell.y);
+    float h = cityHash(vec2(one.x, row.x) + seed), lot = fract(h * 7.31), joint = mix(cityJoint(edge, 0.005 + 0.013 * mid.b, pixel), 0.1, smoothstep(0.25, 0.7, pixel / cell.y));
+    tone *= mix(0.6 + 0.68 * h, 0.95, far) * (0.76 + 0.48 * mid.r) * (0.82 + 0.36 * fine.g);
+    tone *= mix(lot < 0.34 ? vec3(1.14, 1.02, 0.82) : lot > 0.72 ? vec3(0.9, 0.97, 1.05) : lot > 0.6 ? vec3(1.16, 0.93, 0.84) : vec3(1.0), vec3(1.02, 1.0, 0.95), far);
+    body = mix(body * tone, vec3(0.3, 0.27, 0.225) * (0.66 + 0.68 * mid.g), joint * 0.8); tone = vec3(1.0);
+    relief = (1.0 - joint) * smoothstep(-0.01, 0.045, edge) * (0.6 + 0.28 * mid.r + 0.12 * fine.g); cityRough = 0.94; cityStands = 0.024;
   } else if (${is('concrete')}) {
     vec2 size = vec2(2.4, 1.2), c = q / size; vec2 f = fract(c);
     float joint = cityJoints(f, size, 0.006, pixel), board = cityHash(vec2(floor(q.y / 0.15), seed));

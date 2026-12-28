@@ -29,6 +29,7 @@ import { partOf } from '../../runtime/kinds/check-options.js';
 import { watchContextLost } from '../../runtime/device/context-lost.js';
 import { openedByHand } from '../../runtime/device/quality-store.js';
 import { createWorldLoop } from '../../runtime/frames/world-loop.js';
+import { cardFinishes } from '../gpu/gpu-fence.js';
 import { createBreather } from '../../runtime/loading/lazy-sets.js';
 import { createLoadingBar } from '../../runtime/loading/loading-page.js';
 import { createTitlePage } from '../../runtime/loading/title-page.js';
@@ -431,6 +432,8 @@ export async function createWorld(options = {}) {
     await Promise.all([
       warmup.compiledPaced(scene, camera, scene, picture?.post.on ? picture.post.sceneRT : null),
       picture && warmup.warmPostPasses(),
+      // the names over the picture are drawn last, straight to the page
+      picture?.pipeline?.overlay?.children.length && warmup.compiledPaced(picture.pipeline.overlay, camera, picture.pipeline.overlay, null),
       warmup.warmShadowPass(scene),
     ]);
   }
@@ -545,10 +548,15 @@ export async function createWorld(options = {}) {
       isPaused: () => isBehind() || isOver,
       render(seconds) {
         drawPicture(seconds);
-        if (!drawn) canvas.dataset.drawn = ''; // a notice that the page opens can go
+        if (!drawn && world.title) canvas.dataset.drawn = ''; // a notice that the page opens can go: the title tells the rest
         if (++drawn !== FIRST_FRAMES) return;
-        pictureCame();
-        if (hasEntered) world.quality?.settle?.();
+        // what the card is still at would stand still before the visitor
+        void cardFinishes(renderer).then(() => {
+          if (isOver) return;
+          canvas.dataset.drawn = '';
+          pictureCame();
+          if (hasEntered) world.quality?.settle?.();
+        });
       },
       fit: world.quality?.timing,
     });

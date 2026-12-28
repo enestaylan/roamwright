@@ -38,6 +38,7 @@ export const SURFACE = Object.freeze({
   tile: 22, // glazed and square: a pool's, a kitchen's, a washroom's; its seed is the side of one in centimetres, ten where it is under two
   steel: 23, // bright sheet that has been rubbed one way: a counter, a flue, a can; dull and dented as it wears
   pantiles: 24, // a sloping roof's hollow tiles: metres along are along its eaves, metres up run up its slope
+  rubble: 25, // stones as they came from the hill, no two of one size, in wide joints of lime: old towers, terraces, a town's old wall
 });
 
 /**
@@ -185,8 +186,9 @@ export class CityFaces {
    *
    * @param {number[][]} corners Four `[u, v, out]`, metres.
    * @param {number[][]} [along] Metres along and up the face at each; worked out from the corners if not given.
+   * @param {number[][]} [looks] The way a rounded thing looks at each corner, `[u, v, out]`, so that light runs over its faces as over one; flat if not given.
    */
-  face(corners, along = null) {
+  face(corners, along = null, looks = null) {
     const { ax, az, nx, nz } = this.frame,
       [a, b, c] = corners,
       first = [b[0] - a[0], b[1] - a[1], b[2] - a[2]],
@@ -201,7 +203,13 @@ export class CityFaces {
       start = this.claim();
     corners.forEach((corner, i) => {
       const metres = along?.[i] ?? (flat ? [corner[0], corner[2]] : sideways ? [corner[2], corner[1]] : [corner[0], corner[1]]);
-      this.corner(start + i, this.point(corner[0], corner[1], corner[2]), normal, metres, [
+      let own = normal;
+      if (looks) {
+        const [u, v, out] = looks[i],
+          far = Math.hypot(u, v, out) || 1;
+        own = [(ax * u + nx * out) / far, v / far, (az * u + nz * out) / far];
+      }
+      this.corner(start + i, this.point(corner[0], corner[1], corner[2]), own, metres, [
         i > 1 ? this.drip : 0,
         skyShare(this.view, corner[1]) * this.shade,
       ]);
