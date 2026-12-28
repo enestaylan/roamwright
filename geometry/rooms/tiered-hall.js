@@ -1,0 +1,140 @@
+/**
+ * A hall whose seats rise in rows before a stage: a lecture hall with desks and sliding boards, a cinema or a theatre with stuffed seats round its front, a
+ * council's or a court's. Whoever speaks stands at +z of the first row; the rows climb away to -z.
+ *
+ * ```js
+ * import { startRoom } from 'roamwright/geometry/rooms/room-frame.js';
+ * import { tieredHall } from 'roamwright/geometry/rooms/tiered-hall.js';
+ *
+ * const room = startRoom('hall', { x: 0, z: 0 });
+ * const { heightAt, seats } = tieredHall(room, { wide: 12, rows: 11, rise: 0.3 }); // 11 rows with desks, and two pairs of boards
+ * tieredHall(room, { kind: 'auditorium', wide: 14, rows: 12, radius: 14, stage: { high: 0.9, deep: 6 }, boards: null }); // a theatre
+ * ```
+ *
+ * `seats` are where people sit, each with its height and the way it looks; `heightAt(x, z)` is the floor under whoever walks up an aisle.
+ *
+ * @level place
+ * @need a lecture hall, a cinema or a theatre: rising rows of seats, a stage and what stands on it
+ * @module
+ */
+import { Vector3 } from 'three';
+import { rowsPlan } from '../props/raised-rows.js';
+import { standing } from '../props/craft.js';
+import { plankTop } from '../props/plank-top.js';
+import { panelling } from '../props/shelf-parts.js';
+import { THINGS } from '../props/thing-kinds.js';
+import { kindOf } from '../../runtime/kinds/kinds.js';
+import { furnish } from './furnish.js';
+import { bar } from './room-frame.js';
+
+const FLOOR_WORDS = ['wide', 'rows', 'deep', 'rise', 'base', 'radius', 'aisles', 'steps'],
+  BOARDS_UP = 0.9, // metres from the stage to what is written on
+  STAGE_FLOOR = 0.04, // metres of the boards one stands on
+  LEAST_BAR = 0.24; // metres to either side: what of a row stops a walker, its desk and its seats together
+
+/**
+ * Lays the hall in a room.
+ *
+ * @param {object} room The room, as `startRoom` gives it.
+ * @param {object} [told] The words of the floor, as `raisedRows` takes them (`wide`, `rows`, `deep`, `rise`, `radius`, `aisles`), and:
+ * @param {string} [told.kind='lectureRows'] Which rows: a thing with a part `floor` and one `seats`: `lectureRows`, `auditorium`, or a world's own.
+ * @param {number} [told.x=0] The middle of the first row's front in the room, metres; `z` likewise.
+ * @param {number} [told.z=0]
+ * @param {number} [told.gap=2.4] Metres of level floor between the first row and the stage.
+ * @param {{ high?: number, deep?: number, wide?: number, wood?: number, wear?: number } | null} [told.stage] The stage: 0.2 high and 2.6 deep, as wide as the rows, unless told; null for none.
+ * @param {object | null} [told.boards] What stands at its back wall: a thing by its `thing` name, `slidingBoards` unless told, with that thing's words, `y` its height over the floor; null for a bare wall.
+ * @param {object} [told.floor] Words for the rows' floor alone, as its colours; `desks` and `seats` likewise.
+ * @param {object} [told.desks]
+ * @param {object} [told.seats]
+ * @param {number} [told.seed=1]
+ * @param {number} [told.detail]
+ * @returns {{ heightAt: (x: number, z: number) => number, seats: { x: number, y: number, z: number, yaw: number, tipped: boolean }[],
+ *   speaker: { x: number, y: number, z: number, yaw: number }, stage: object | null, back: number }} In the room's own metres: the floor's height, the
+ *   seats, where whoever speaks stands, the stage's and `back`, how far behind the first row's front the last one ends.
+ */
+export function tieredHall(
+  room,
+  { kind = 'lectureRows', x = 0, z = 0, gap = 2.4, stage = {}, boards = {}, floor = {}, desks, seats, seed = 1, detail, ...told } = {},
+) {
+  const { usual, recipe } = kindOf('thing', kind, { builtIn: THINGS }),
+    row = { ...usual, ...recipe.floor },
+    shape = Object.fromEntries(
+      FLOOR_WORDS.map(word => [word, told[word] ?? floor[word] ?? row[word]]).filter(([, value]) => value !== undefined),
+    ),
+    plan = rowsPlan(shape),
+    joints = furnish(room, kind, {
+      x,
+      z,
+      seed,
+      ...(detail === undefined ? {} : { detail }),
+      floor: { ...floor, ...shape },
+      ...(desks === undefined ? {} : { desks }),
+      ...(seats === undefined ? {} : { seats }),
+      bars: false,
+    }),
+    spot = new Vector3(),
+    ahead = new Vector3(),
+    placeOf = ({ at }) => {
+      spot.setFromMatrixPosition(at);
+      ahead.set(0, 0, 1).transformDirection(at);
+      return { x: spot.x - room.O.x, y: spot.y, z: spot.z - room.O.z, yaw: Math.atan2(ahead.x, ahead.z) };
+    };
+  // each stretch stops a walker as a whole, bent ones piece by piece
+  for (const stretch of [joints.floor.rows].flat()) {
+    const pieces = stretch.radius ? Math.max(1, Math.ceil(stretch.wide / 1.5)) : 1,
+      at = placeOf(stretch);
+    for (let i = 0; i < pieces; i++) {
+      const along = ((i + 0.5) / pieces - 0.5) * stretch.wide,
+        angle = stretch.radius ? along / stretch.radius : 0,
+        out = stretch.radius ? stretch.radius * (1 - Math.cos(angle)) : 0,
+        side = stretch.radius ? stretch.radius * Math.sin(angle) : along,
+        [cos, sin] = [Math.cos(at.yaw), Math.sin(at.yaw)];
+      bar(
+        room,
+        at.x + side * cos + out * sin,
+        at.z - side * sin + out * cos,
+        stretch.wide / pieces / 2,
+        Math.max(LEAST_BAR, stretch.deep * 0.32),
+        at.yaw - angle,
+      );
+    }
+  }
+  const { high = 0.2, deep: stageDeep = 2.6, wide: stageWide = shape.wide ?? 10, ...plank } = stage ?? {},
+    from = z + gap,
+    raised = stage && high > 0;
+  if (raised) {
+    const thick = Math.min(STAGE_FLOOR, high / 2),
+      frame = (px, pz, yaw) => standing(room.O.x + px, 0, room.O.z + pz, yaw),
+      skirt = { high: high - thick, panelled: high > 0.5, kick: 0, ...plank };
+    plankTop(room.B, {
+      at: standing(room.O.x + x, high, room.O.z + from + stageDeep / 2),
+      wide: stageWide,
+      deep: stageDeep,
+      thick,
+      ...plank,
+    });
+    panelling(room.B, { at: frame(x, from + 0.03, Math.PI), wide: stageWide - 0.04, ...skirt });
+    for (const side of [-1, 1])
+      panelling(room.B, {
+        at: frame(x + side * (stageWide / 2 - 0.03), from + stageDeep / 2, (side * Math.PI) / 2),
+        wide: stageDeep - 0.04,
+        ...skirt,
+      });
+  }
+  const level = raised ? high : 0,
+    wall = from + stageDeep;
+  if (boards) {
+    const { thing = 'slidingBoards', ...words } = boards;
+    furnish(room, thing, { x, y: level + BOARDS_UP, z: wall, yaw: Math.PI, seed: seed + 1, ...words });
+  }
+  return {
+    heightAt: (px, pz) => {
+      if (raised && Math.abs(px - x) <= stageWide / 2 && pz >= from && pz <= wall) return high;
+      return plan.heightAt(px - x, pz - z);
+    },
+    seats: [joints.seats ?? []].flat().flatMap(part => part.seats.map(seat => ({ ...placeOf(seat), tipped: seat.tipped }))),
+    speaker: { x, y: level, z: from + stageDeep * 0.45, yaw: Math.PI },
+    stage: raised ? { wide: stageWide, deep: stageDeep, high, z: from } : null,
+    back: plan.deep * (shape.rows ?? 8),
+  };
+}
