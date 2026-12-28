@@ -13,7 +13,7 @@
  * map.update(seconds); // once a frame
  * ```
  *
- * M opens and shuts it; + and - zoom, 0 shows all, Space goes to what is picked, Esc closes. `visitor` may be what `createWalkAndFly`
+ * M opens and shuts it; the arrows move the sheet, + and - zoom, 0 shows all, Space goes to what is picked, Esc closes. `visitor` may be what `createWalkAndFly`
  * gave: then the ways lead there by themselves, in flight.
  *
  * A world of several lands gives an `atlas`, a sheet on which they all lie, as a tab of its own; every rule the map works out by itself
@@ -90,6 +90,8 @@ const KEYS = {
   Numpad0: 'zoomFit',
   Space: 'go',
 };
+const PAN_KEYS = { ArrowLeft: [1, 0], ArrowRight: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }, // the way each moves the paper
+  PAN_STEP = 0.12; // of the sheet's shorter side, at each press or repeat of a key
 
 // Which rows of the legend a land has something for.
 const landHas = (land, places) => ({
@@ -419,8 +421,16 @@ export function createWorldMap({
   }
   // The keys of the open map; a field being written in keeps its own.
   function onKey(event) {
-    const does = KEYS[event.code];
-    if (!does || event.ctrlKey || event.metaKey || event.altKey || event.target?.closest?.('input')) return false;
+    const does = KEYS[event.code],
+      way = PAN_KEYS[event.code];
+    if ((!does && !way) || event.ctrlKey || event.metaKey || event.altKey || event.target?.closest?.('input')) return false;
+    if (way) {
+      if (state.view === 'places') return false; // the list scrolls by them
+      event.preventDefault();
+      const step = (PAN_STEP * Math.min(state.w, state.h)) / state.dpr;
+      panel.pan(way[0] * step, way[1] * step);
+      return true;
+    }
     const button = does === 'go' ? elements.card.go : elements[does];
     if (state.view === 'places' || (does === 'go' && (elements.card.root.hidden || button.hidden))) return false;
     event.preventDefault();

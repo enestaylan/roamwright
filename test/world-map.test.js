@@ -137,6 +137,24 @@ test('the keys zoom the sheet and show all of it again', () => {
   assert.equal(map.state.zoom, 1);
 });
 
+test('the arrows move the open sheet, and leave the list of places its own', () => {
+  const { map, press } = mapOn();
+  map.open();
+  map.update(0.01);
+  press('Equal', map.element);
+  map.update(0.01);
+  const { cx, cz } = map.state;
+  press('ArrowRight', map.element);
+  press('ArrowUp', map.element);
+  assert.ok(map.state.cx > cx, 'to the right is east');
+  assert.ok(map.state.cz < cz, 'and up is north');
+  press('ArrowLeft', map.element);
+  press('ArrowDown', map.element);
+  assert.ok(Math.abs(map.state.cx - cx) + Math.abs(map.state.cz - cz) < 1e-9, 'and back again');
+  map.panel.setView('places');
+  assert.equal(map.key({ code: 'ArrowDown', preventDefault: () => assert.fail('the list scrolls') }), false);
+});
+
 test('the list finds a place by half a word or a misspelling, and leads there', () => {
   const { map, ways } = mapOn();
   map.open();
