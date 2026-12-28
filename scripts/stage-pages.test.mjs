@@ -45,6 +45,7 @@ function checkReferences(site, { folder, files }) {
     const html = readFileSync(path.join(site, page), 'utf8');
     assert.doesNotMatch(html, /importmap/, page);
     for (const [, name] of html.matchAll(/\b(?:src|href)="([^"#?:]+)["?#]/g)) {
+      if (/^docs\/.+\.html$/.test(name)) continue; // a guide: made by TypeDoc, and looked for by describeSite
       there(page, name);
       if (/\.(js|css)$/.test(name))
         assert.ok(path.posix.join(path.posix.dirname(page), name).startsWith(`${folder}/`), `${page} loads ${name}`);

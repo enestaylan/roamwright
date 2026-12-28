@@ -160,9 +160,10 @@ function seenInto(profile, thick, floor) {
  * @param {number} [shape.flat=1] How deep it is beside its breadth: under 1 a flask, flat from front to back.
  * @param {(angle: number, height: number) => number} [shape.drawn] How far it strays from round there, 1 for not at all: a hand's work, a
  *   lip drawn out to pour. The angle goes from +z towards +x.
+ * @param {number[]} [shape.at=[0, 0, 0]] Where the upright it is turned round stands, `[x, y, z]` metres.
  * @param {number[]} color Linear colour.
  */
-export function turned(builder, profile, { sides = 16, flat = 1, drawn }, color) {
+export function turned(builder, profile, { sides = 16, flat = 1, drawn, at: [x, rise, z] = [0, 0, 0] }, color) {
   const faces = facings(profile),
     corners = [],
     triangles = [];
@@ -175,7 +176,7 @@ export function turned(builder, profile, { sides = 16, flat = 1, drawn }, color)
         wide = radius * (drawn ? drawn(angle, y) : 1),
         nz = (cos * out) / flat,
         long = Math.hypot(sin * out, up, nz) || 1;
-      corners.push([sin * wide, y, cos * wide * flat, (sin * out) / long, up / long, nz / long, bright]);
+      corners.push([x + sin * wide, rise + y, z + cos * wide * flat, (sin * out) / long, up / long, nz / long, bright]);
     }
   }
   for (let ring = 0; ring < profile.length - 1; ring++) {

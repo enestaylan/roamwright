@@ -1405,6 +1405,18 @@ plankLeaf(new GeometryBuilder(), { wide: 1.1, high: 2.1 });
 plankLeaf(new GeometryBuilder(), { split: 0.4, hangs: 0.06 }); // broken in, and off its upper hinge
 ```
 
+## A door mat, an air conditioner's box on a wall, a fire extinguisher with its sign
+
+`doormat` of `geometry/props/doorside-parts.js`. What lies and hangs by a door and along a corridor of today: a mat, the box of an air conditioner on an outside wall with its pipe, a fire extinguisher under its sign.
+
+```js
+import { coolingBox, doormat, extinguisher } from 'roamwright/geometry/props/doorside-parts.js';
+
+doormat(into, { wide: 1.8, deep: 0.9 });
+coolingBox(into, { pipe: 3 }); // on a wall, its joint under the box
+extinguisher(into, {}); // on a wall, its joint on the floor
+```
+
 ## A door of today: flush, panelled or glazed, one leaf or two, with its case, handle and closer
 
 `hungLeaf` of `geometry/props/hung-doors.js`. Doors of a school, an office, a shop or a flat: a leaf with its panes, its grille, its handle and its closer, and the case it hangs in. The leaf is a part by itself, so that whatever swings or slides doors moves it, and it looks as it should from both its sides.
@@ -2537,6 +2549,20 @@ groundAt({ x: 100, z: 40 }, 130, 60, 34); // the ground at (130, 60) in the holl
 ```
 
 **Gives back:** The ground at (x, z) eased into the hollow about `middle`, `height` its own without it, in metres.
+
+## A hoop, a net, wall bars, a table for table tennis, weights or a treadmill
+
+`ballHoop` of `geometry/props/sport-parts.js`. What stands in a sports hall or a yard to play and train at: a hoop on its arm, a net between posts, bars up a wall, a table to play over, benches and racks of weights, a moving belt to run on.
+
+```js
+import { ballHoop, courtNet, wallBars } from 'roamwright/geometry/props/sport-parts.js';
+
+ballHoop(into, { held: 'wall', reach: 1.6 }); // its joint is the foot of the wall; the ring hangs before it
+ballHoop(into, { held: 'post', high: 2.6, board: 1.1 }); // in a schoolyard
+courtNet(into, { wide: 9.5, high: 2.43, deep: 1 }); // volleyball's
+courtNet(into, { wide: 10, high: 1.1, deep: 1.05, broad: 0.2 }); // stretched across a stream to catch what comes down it
+wallBars(into, { bays: 6 });
+```
 
 ## A horse's tail, a tassel or a plume of hair that hangs from something
 
@@ -3708,6 +3734,20 @@ pouch(new GeometryBuilder(), { colour: 0x7a4a2a, form: [0.14, 0.12, 0.05] });
 
 **Shown by:** [scenes-tailor.js](../../examples/scenes-tailor.js).
 
+## A prayer room or a hall of assembly: a rowed carpet, a niche, steps to speak from
+
+`rowedCarpet` of `geometry/props/devotion-parts.js`. What a hall of prayer or of assembly is fitted with: a carpet woven in rows, one for each line of people, a niche in the wall that all look towards, high steps to speak from.
+
+```js
+import { rowedCarpet, speakingSteps, wallNiche } from 'roamwright/geometry/props/devotion-parts.js';
+
+rowedCarpet(into, { wide: 12, deep: 9.6, each: 1.2, places: 0.6 }); // rows with a place woven for each who stands there
+rowedCarpet(into, { wide: 2, deep: 8, each: 8, places: 0, border: 0.18 }); // a runner down a corridor
+wallNiche(into, { wide: 1.1, high: 2.5, arch: 'pointed' });
+wallNiche(into, { wide: 0.6, high: 1.2, up: 0.9, arch: 'round', of: 'stone' }); // for a statue or a lamp
+speakingSteps(into, { steps: 7 });
+```
+
 ## A prisoner grown into a wall, a statue that struggles out of the stone, or a beast held by roots
 
 `heldCaptive` of `geometry/props/held-captive.js`. Somebody or something taken into a wall and held there: a gaunt body straining out of it at the waist, its head bowed or thrown back, a man's or a beast's, horned or not, arms that claw at the air, and what holds it wound over its breast and throat.
@@ -4390,6 +4430,19 @@ sternLantern(quay, { at: stern.at, fits: stern });
 
 **Shown by:** [small-world-kinds.js](../../examples/small-world-kinds.js).
 
+## A shop or a coffee house: a menu board, a queue, tables, tub chairs and bins
+
+`menuBoard` of `geometry/props/shop-parts.js`. What a shop or a café of today is fitted with beside its counter and its shelves (goods-shelves.js): a board over the counter with what there is, rails to queue between, a round table on one foot, a chair like a tub, bins in a row by what goes into them.
+
+```js
+import { footTable, menuBoard, sortingBins, tubChair } from 'roamwright/geometry/props/shop-parts.js';
+
+tubChair(into, { cloth: 0x3f5a4a });
+menuBoard(into, { panels: 3 }); // its joint is under its lower edge, on a wall
+footTable(into, { wide: 0.7 });
+sortingBins(into, { colors: [0x2f5f9a, 0x3f7a4a, 0xc79a2f] });
+```
+
 ## A shrouded body, a bundle, a bedroll, a cloth over something
 
 `boundCloth` of `geometry/props/bound-cloth.js`. Cloth round something: a dead man in his shroud, a bundle tied at its neck, a bedroll in its straps, and a cover thrown over whatever stands under it: a tarpaulin over goods, a pall over a bier.
@@ -4678,6 +4731,19 @@ const into = new GeometryBuilder();
 const { slung } = carryingPoles(into, { long: 2.4 });
 sling(into, { at: slung.at, fits: slung });
 const { neck } = underBlanket(into, { at: slung.at, cloth: 0x6d6654 }); // where a head goes, its face up
+```
+
+## A studio: a drafting table, a painter's easel, a photographer's backdrop and lights
+
+`draftingTable` of `geometry/props/studio-parts.js`. What a studio of drawing, painting or photography is fitted with: a table whose board tilts under a rule, an easel on a frame that rolls, a wide paper that comes down a wall and runs out over the floor, lamps in soft boxes on their stands.
+
+```js
+import { backdropSweep, draftingTable, frameEasel, softLight } from 'roamwright/geometry/props/studio-parts.js';
+
+const { board } = draftingTable(into, { tilt: 0.35 }); // a `drawnSheet` lies on it by that joint
+frameEasel(into, { high: 2.2 });
+backdropSweep(into, { wide: 2.7, paper: 0xdedbd4 });
+softLight(into, { high: 2.1, aim: -0.5, lit: true });
 ```
 
 ## A swarm that settles, rises and follows in a film
@@ -5521,6 +5587,19 @@ timberJetty(into, { bays: 4 }); // out over the water to +z
 timberJetty(into, { aside: 20, bays: 1, lost: 3, water: 1.8 });
 ```
 
+## A workshop's machines and its bench: a vice, a drill, a band saw, a kiln, a potter's wheel
+
+`workBench` of `geometry/props/workshop-parts.js`. What a workshop of today is fitted with: a heavy bench with a vice, a board that keeps every tool in its place, a drill on its column, a band saw, a kiln, a potter's wheel driven by a motor. For a school of art or of building, a garage, a restorer's.
+
+```js
+import { bandSaw, benchVice, columnDrill, kiln, throwingWheel, workBench } from 'roamwright/geometry/props/workshop-parts.js';
+
+const { edge } = workBench(into, { wide: 2, drawers: 2 });
+benchVice(into, { at: edge.at });
+columnDrill(into, { stands: 'floor' }); // or on a bench, by that bench's joint `top`
+kiln(into, { round: true, high: 0.95 }); // one that opens upwards
+```
+
 ## A wound where a blade or an arrow went in, on a body or a carcass
 
 `wound` of `geometry/people/wound-part.js`. An open wound on somebody, or on a beast: torn flesh with a ragged rim, dark and wet at its middle, that stands a little proud of the skin round whatever made it. It lies on what it is worn on; blood soaked into cloth is `soakedStain` (geometry/props/worn-parts.js).
@@ -5619,6 +5698,18 @@ import { mangonelFrame, throwingArm } from 'roamwright/geometry/machines/siege-p
 const camp = new GeometryBuilder();
 const { skein } = mangonelFrame(camp, { long: 3.2, wide: 1.2 });
 throwingArm(camp, { at: skein.at, fits: skein, cup: true });
+```
+
+## An exhibition, a museum or a showroom: plinths, glass cases, screens, framed pictures and the lamps on them
+
+`plinth` of `geometry/props/exhibit-parts.js`. What an exhibition is hung on and stands on: a plinth, a glass case over it, a screen on feet with pictures on both sides, a frame round a picture, a rail under the ceiling with lamps that point where they are told.
+
+```js
+import { displayScreen, framedPicture, plinth, vitrine } from 'roamwright/geometry/props/exhibit-parts.js';
+
+const { top } = plinth(into, { wide: 0.4, high: 1.05 });
+vitrine(into, { at: top.at, fits: top, high: 0.35 }); // glass over what lies there
+framedPicture(into, { wide: 0.7, high: 0.9, shows: 'fields', frame: 0x1c1b1a }); // on a wall, its middle at the joint
 ```
 
 ## An eye that opens in a dark room and closes in the sun
@@ -6904,6 +6995,20 @@ graspingRoots({ wood }, { reach: 12, count: 5 }); // from the origin along +z
 burntRemains({ cloth: char, flame }, { at: { x: 0, y: 0, z: 12 } }); // in their grasp
 ```
 
+## Lockers, a changing bench, showers, a row of taps or a shoe rack
+
+`lockers` of `geometry/props/washroom-parts.js`. What one changes, washes and leaves one's things at: lockers, a bench under pegs, a row of taps over a channel or a trough, a row of showers, a rack with a pair of shoes in each of its places. Each stands with a wall behind it, its front to +z.
+
+```js
+import { changingBench, lockers, shoeRack, tapRow } from 'roamwright/geometry/props/washroom-parts.js';
+
+lockers(into, { across: 8, tiers: 2, ajar: 0.1, metal: 0x4d6b86 });
+changingBench(into, { wide: 2.4, sides: 2 }); // free in the middle of a room, pegs to both sides
+tapRow(into, { taps: 5, stools: true }); // one sits to wash one's feet
+tapRow(into, { taps: 4, stools: false, up: 0.75, high: 1.1 }); // a school's washing trough
+shoeRack(into, { across: 6, down: 4, full: 0.6 });
+```
+
 ## Many dead or sleeping beasts over hilly ground
 
 `layBodies` of `rendering/props/fallen-bodies.js`. The dead of an old battlefield, or beasts asleep, as copies of one posed body: each lies as it fell, on its own bearing, tipped with the slope of the ground it lies on, no two of one size or shade. One draw for all that share a shape. (`strewFallen` of geometry/props/remains.js lays a field of bodies built one by one; a crowd that moves is another matter.)
@@ -7527,6 +7632,18 @@ import { shelving } from 'roamwright/geometry/props/shelf-parts.js';
 
 const { boards } = shelving({ wood: new GeometryBuilder() }, { wide: 3, high: 2.2, shelves: 5, bays: 2, back: false });
 console.log(boards.length); // where what stands on them goes
+```
+
+## Shelves full of goods, books or bottles, in a shop or a store room
+
+`shelfGoods` of `geometry/props/goods-shelves.js`. Shelves of a shop with their goods: books, boxes, tins, bottles, cakes or folded cloth, in runs of one kind as a shop has them.
+
+```js
+import { displayShelves, shelfGoods } from 'roamwright/geometry/props/goods-shelves.js';
+
+const { boards } = displayShelves(into, { sides: 2, goods: null }); // bare ones, to be filled shelf by shelf
+shelfGoods(into, { at: boards[0].at, fits: boards[0], goods: 'books' });
+displayShelves(into, { goods: 'bottles', wide: 1.2, high: 2, metal: 0x4a3626 }); // a wine merchant's
 ```
 
 ## Shields along a ship's side, or a beast's head carved on her stem
@@ -8403,6 +8520,21 @@ scene.add(lampWashMesh(lampWashArrays(spots, [1, 0.5, 0.25]), wash));
 ```
 
 **Gives back:** The material.
+
+## The lines of a playing court on a floor or a yard, by the measures of its game, or of a ring to fight in
+
+`courtPlan` of `geometry/props/court-lines.js`. The lines of playing courts as data, and the part that paints them: basketball, volleyball, badminton, tennis and handball by their rules' own measures, or a court of a world's own told in the same words. A court lies along x, its middle at the joint.
+
+```js
+import { courtLines, courtPlan } from 'roamwright/geometry/props/court-lines.js';
+
+courtLines(into, { court: 'basketball', color: 0xf4f1e8, floor: 0xb98a58, around: 1.5 }); // on a floor of its own
+courtLines(into, { court: 'volleyball', color: 0x2f5f9a }); // over another's, in its own color
+courtLines(into, { court: { long: 18, wide: 6, lines: [{ ring: [0, 0], radius: 2 }, { from: [0, -3], to: [0, 3] }] } }); // for a duel
+const { long, wide } = courtPlan('tennis'); // metres
+```
+
+**Gives back:** Its edge first; `[x, z]` metres.
 
 ## The look of one of my people, with what their row says of all of them
 
