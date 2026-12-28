@@ -95,7 +95,11 @@ const middleOf = ring => [0, 1].map(axis => ring.reduce((sum, point) => sum + po
 export function mendMapData(given, limits = {}) {
   const rule = { ...MAP_CHECK, ...limits },
     { raster, faults } = mendHeights(given.heights),
-    data = { ...Object.fromEntries(MAP_PARTS.map(part => [part, []])), heights: raster },
+    data = {
+      ...Object.fromEntries(MAP_PARTS.map(part => [part, []])),
+      heights: raster,
+      spots: (given.spots ?? []).filter(({ x, z, height }) => [x, z, height].every(Number.isFinite)),
+    },
     plainAt = createRasterGround(raster, { noise: null, shape: { relief: 0 } }).plainAt,
     [spacingX, spacingZ] = raster.spacing,
     area = {
