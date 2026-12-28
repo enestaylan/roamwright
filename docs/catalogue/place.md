@@ -158,7 +158,7 @@ crowds.updateCrowds(); // once a frame
 
 ## A far shore or skyline of roofs, domes and towers
 
-`buildFarShore` of `geometry/towns/far-shore.js`. What stands far off round a town of today: a shore or a ridge of roofs over each other, great domed halls with half domes and slender towers, round or square towers that end as they like, and long rows of arches. Each thing is one plain row that says where it is, by a place on the map or by a bearing and a distance, and how large; what it needs of faces is what is seen of it from half a kilometre and more. Its windows are alight by night. For `createCityMaterial`. Worker-safe.
+`buildFarShore` of `geometry/towns/far-shore.js`. What stands far off round a town of today or of old: a shore or a ridge of roofs over each other, domed halls with half domes and slender towers, round or square towers that end as they like, long rows of arches, and a wall with its towers along a line. A great hall that the eye rests on is `greatDomedHall` (great-domed-hall.js). Each thing is one plain row that says where it is, by a place on the map or by a bearing and a distance, and how large; what it needs of faces is what is seen of it from half a kilometre and more. Its windows are alight by night. For `createCityMaterial`. Worker-safe.
 
 ```js
 import { buildFarShore } from 'roamwright/geometry/towns/far-shore.js';
@@ -174,11 +174,14 @@ const things = [
   { kind: 'tower', bearing: 350, distance: 6000, width: 42, height: 230, isGlass: true, tiers: 2, cap: 'mast' }, // a high one of glass
   { kind: 'arches', x: -1596, z: 1052, length: 900, height: 27, turn: 0.6 },
   { kind: 'roofs', outline: [[-600, 860], [100, 960], [400, 1900], [-1400, 1900]], heights: [9, 17], every: 15 },
+  { kind: 'roofs', outline: [[-600, 200], [0, 260], [0, 700]], heights: [5, 9], every: 13, tiled: 1, walls: [0x6f5d4b, 0x84493a], tiles: [0x9a5f48] }, // of timber
+  { kind: 'wall', line: [[-600, 850], [100, 950], [400, 1200]], height: 10, every: 50 }, // along the water
+  { kind: 'cells', x: -930, z: 990, width: 40, deep: 34 }, // a school round its court, a small dome over each room
 ];
 const mesh = cityMesh(buildFarShore({ things, seed: 7 }), createCityMaterial(cityUniforms()));
 ```
 
-**Gives back:** Its faces, for `cityMesh` with `createCityMaterial`. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js).
+**Gives back:** Its faces, for `cityMesh` with `createCityMaterial`. **Shown by:** [istanbul-1580/far-city.js](../../examples/istanbul-1580/far-city.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
 
 ## A ferry that crosses the river of a town of today
 
@@ -1421,7 +1424,7 @@ const plots = planCloseRows({ lanes, empty: (x, z) => (z > 40 ? 0.5 : 0.1), seed
 const house = plots[0]; // { x, z, wide, deep, turn, lane, along, side }: the middle of its ground, its front towards its lane
 ```
 
-**Shown by:** [istanbul-1580/far-city.js](../../examples/istanbul-1580/far-city.js), [istanbul-1580/plots.js](../../examples/istanbul-1580/plots.js).
+**Shown by:** [istanbul-1580/plots.js](../../examples/istanbul-1580/plots.js).
 
 ## Country that runs on past my land, to the horizon
 
@@ -2699,7 +2702,7 @@ const trees = standWorldTrees({ parent: worldGroup, camera, groundAt, size: 900,
 trees.update(); // each frame
 ```
 
-**Gives back:** `update`, once a frame; `ready`, with how many stand; `places`, where.
+**Gives back:** `update`, once a frame; `ready`, with how many stand; `places`, where. **Shown by:** [istanbul-1580/world.js](../../examples/istanbul-1580/world.js).
 
 ## Trees set down one by one, near and far
 

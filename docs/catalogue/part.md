@@ -5394,6 +5394,20 @@ const models = [{ near: new THREE.SphereGeometry(2, 24, 16), far: new THREE.Sphe
 
 **Gives back:** The cells, their plain copies hidden until a note's reader shows them.
 
+## A town's wall or a cloister of domed rooms, seen from far away
+
+`frameOf` of `geometry/towns/far-shore-parts.js`. Parts of a far shore (`buildFarShore`), seen from half a kilometre and more: a town's wall with its towers, and a court of small domed rooms. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { farCells, farWall, frameOf } from 'roamwright/geometry/towns/far-shore-parts.js';
+
+const faces = new CityFaces();
+faces.place(frameOf({ x: 0, z: -900 }, 12));
+farCells(faces, { width: 40, deep: 34 }); // a school or an inn
+farWall(faces, { line: [[-80, -700], [90, -720]], height: 10 }, { heightAt: () => 2 });
+```
+
 ## A travois, a drag sledge of poles for a wounded or a sleeping person
 
 `buildTravois` of `geometry/props/travois.js`. A travois: two shafts with leather webbing laced between them and a bar lashed across at either end, slings at its head for those who draw it; and the straps that hold somebody on it, by themselves, for they may be cut or snap. Both are laid against the back of whoever lies on it: heels at the origin, head up y, face to +z.
@@ -9029,7 +9043,7 @@ const sites = [fireOnCoals({ x: 0, y: 0.6, z: 0 })],
   schedule = createSiteSchedule();
 ```
 
-**Gives back:** The site, for the world's list.
+**Gives back:** The site, for the world's list. **Shown by:** [istanbul-1580/world.js](../../examples/istanbul-1580/world.js).
 
 ## The floor underfoot and the sounds about, the same question in a land and in a room
 

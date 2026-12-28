@@ -298,7 +298,7 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 
 | Option    | What it is                                                            |
 | --------- | --------------------------------------------------------------------- |
-| `size`    | Side of the land they stand on, round the origin.                     |
+| `size`    | Side of the land they stand on.                                       |
 | `count`   | How many trees.                                                       |
 | `kinds`   | Names of `WORLD_TREES`; those beside each other in the list mix most. |
 | `clearAt` | Whether a tree may stand there.                                       |
