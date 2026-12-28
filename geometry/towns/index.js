@@ -202,6 +202,7 @@ export { STAND_SIDES, stepStand } from './step-stand.js';
 export { arcLine, buildScreens } from './screen-walls.js';
 export { LEVEL } from './city-window.js';
 export { buildEmbankment, buildQuay } from './city-embankment.js';
+export { besideLine, strewBeside } from './beside-line.js';
 export { GOODS } from './shop-trades.js';
 export { houseGlows } from './city-shops.js';
 export { createWallCells } from './wall-cells.js';

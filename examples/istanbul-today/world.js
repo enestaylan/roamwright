@@ -3,32 +3,29 @@
  * data (`town.js`, `streets.js`, `far.js`, `place.js`); all that is built of it is the engine's.
  * @module
  */
-import { Color } from 'three';
 import { BARE_PAGE, createWorld } from 'roamwright';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { orderCityHouses } from 'roamwright/geometry/towns/city-house-jobs.js';
 import { buildGarland, garlandGlows } from 'roamwright/geometry/towns/street-garlands.js';
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
 import { buildFarShore } from 'roamwright/geometry/towns/far-shore.js';
-import { buildFerryHall } from 'roamwright/geometry/towns/ferry-hall.js';
 import { buildRoadBridge } from 'roamwright/geometry/towns/landmark-road-bridge.js';
 import { createPieceBatch } from 'roamwright/rendering/batches/piece-batch.js';
 import { RENDER_LAYERS } from 'roamwright/rendering/gpu/context.js';
-import { perspectivePointScale } from 'roamwright/rendering/gpu/viewport.js';
-import { createLightPoints } from 'roamwright/rendering/light/light-points.js';
 import { createCityAir } from 'roamwright/rendering/towns/city-air.js';
 import { createCityWater } from 'roamwright/rendering/towns/city-water.js';
 import { cityGlassUniforms, createCityGlass } from 'roamwright/rendering/towns/city-glass.js';
 import { cityUniforms, createCityMaterial } from 'roamwright/rendering/towns/city-material.js';
 import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
 import { createCityQuarterView } from 'roamwright/rendering/towns/city-quarter-view.js';
+import { createQuayside } from 'roamwright/rendering/towns/quayside.js';
+import { createShoreLights } from 'roamwright/rendering/towns/shore-lights.js';
 import { lightStreets } from 'roamwright/rendering/towns/street-light-map.js';
 import { createStreetTrees } from 'roamwright/rendering/towns/street-trees.js';
 import { laySlopingStreets } from 'roamwright/rendering/towns/street-heights.js';
 import { addHouses } from 'roamwright/motion/solids/house-solids.js';
 import { roundOutline } from 'roamwright/geometry/ground/basin.js';
 import { createLaidLand } from 'roamwright/rendering/world/laid-land.js';
-import { buildQuay } from 'roamwright/geometry/towns/city-embankment.js';
 import { createWorldSound } from 'roamwright/runtime/sound/world-sound.js';
 import { createWorldMap } from 'roamwright/rendering/maps/world-map.js';
 import { CREDITS } from '../galata-ground/map.js';
@@ -60,27 +57,12 @@ function raiseBridge(group) {
   group.add(cityMesh(walls, solid), cityMesh(glass, createCityGlass(glassUniforms)));
 }
 
-// The quay's wall, with the posts and tyres its boats lie at, and the hall of the ferries before it; what one can walk on there is given back.
-function raiseQuay(group) {
-  const [faces, glass] = [new CityFaces(), new CityFaces()],
-    { decks } = buildFerryHall(faces, glass, LANDING.at, LANDING.form, { gap: LANDING.gap });
-  buildQuay(faces, QUAY_LINE, { level: -LEVELS.quay, y: LEVELS.quay, railed: false, bollards: 9, tyres: 4.5 });
-  // the walls at the bridge's head, a little out from the ground's own
-  for (const { line, open } of HEAD_WALLS)
-    buildQuay(faces, line, { level: LEVELS.quay - LEVELS.bridge - 0.15, y: LEVELS.bridge + 0.15, moored: false, open });
-  group.add(cityMesh(faces, solid), cityMesh(glass, createCityGlass(glassUniforms)));
-  return decks;
-}
-
-// The lights of the far shores, the roads' whiter than the houses'.
-function lightShores(group) {
-  const pointScale = { value: 900 };
-  for (const { isRoad, ...points } of lightsOf(hill.heightAt)) {
-    const color = isRoad ? new Color(1, 0.8, 0.52) : new Color(1, 0.62, 0.3);
-    group.add(createLightPoints({ ...points, color, pointScale, intensity: uniforms.uNight, emitterDiameter: 1.1, haloDiameter: isRoad ? 13 : 8, minPixels: 2.4 })); // prettier-ignore
-  }
-  return ({ canvas, camera }) => (pointScale.value = perspectivePointScale(canvas.height, camera.fov));
-}
+// The walls at the bridge's head, a little out from the ground's own.
+const QUAYSIDE = {
+  quay: { line: QUAY_LINE, y: LEVELS.quay, tyres: 4.5 },
+  landing: LANDING,
+  walls: HEAD_WALLS.map(wall => ({ ...wall, y: LEVELS.bridge + 0.15, foot: LEVELS.quay })),
+};
 
 // A hill of stone: the map has no green but the garden's.
 const MAP_COLOURS = { low: [196, 188, 170], high: [176, 166, 146], road: '#f4efe2', street: '#f4efe2' };
@@ -131,8 +113,9 @@ async function build(world) {
   far.castShadow = false;
   group.add(far);
   raiseBridge(group);
-  world.spaces.decks.push(...raiseQuay(group), ...bridgeDecks());
-  const scaleLights = lightShores(group);
+  const { decks } = createQuayside({ group, material: solid, glass: createCityGlass(glassUniforms), ...QUAYSIDE }),
+    shores = createShoreLights({ group, uniforms, rows: lightsOf(hill.heightAt) });
+  world.spaces.decks.push(...decks, ...bridgeDecks());
   const lines = garlandsOf({ streets: hill.map.streets, isHouse: (x, z) => quarter.houseAt(x, z) >= 0, heightAt: hill.heightAt }),
     strung = new CityFaces();
   for (const line of [...lines, ...queueRopes(hill.heightAt)]) buildGarland(strung, line);
@@ -166,7 +149,7 @@ async function build(world) {
     air.update();
     water.light(air.water);
     water.draw(seconds);
-    scaleLights(world);
+    shores.update(world.canvas, camera);
     trees.update(camera.position);
     const [stands, isAbout] = [view.update(camera.position), live.update(seconds, dt)];
     world.canvas.dataset.settled = String(stands && isAbout);

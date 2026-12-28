@@ -62,3 +62,27 @@ test('the same seed sets the same people on their ways', () => {
   );
   assert.throws(() => createOpenWalkers({ ways: [], heightAt: () => 0, count: 1 }), /two points/);
 });
+
+test('who stays before a sight takes pictures in their own ways, some of the friends who stand before it', () => {
+  const { figures } = createOpenWalkers({
+      ways: [{ line: [[-60, 0], [60, 0]], width: 70 }], // prettier-ignore
+      sights: [{ x: 0, z: 0, up: 40, from: [8, 30], crowd: 160 }],
+      count: 0,
+      heightAt: () => 0,
+      talking: 0,
+      seed: 4,
+    }),
+    takers = figures.filter(({ role }) => role === 'snap'),
+    kneeling = takers.filter(({ manner }) => manner === 'knee'),
+    // those who look the other way than towards the sight
+    posing = figures.filter(({ role, ax, az, yaw }) => role === 'wait' && Math.sin(yaw) * -ax + Math.cos(yaw) * -az < 0);
+  assert.ok(takers.length > 60 && kneeling.length > 3 && kneeling.length < takers.length / 3, `${kneeling.length} of ${takers.length}`);
+  assert.ok(posing.length > 10, `${posing.length}`);
+  for (const one of posing) {
+    const near = takers.filter(({ ax, az }) => Math.hypot(ax - one.ax, az - one.az) < 3.4);
+    assert.ok(
+      near.some(({ ax, az }) => Math.sin(one.yaw) * (ax - one.ax) + Math.cos(one.yaw) * (az - one.az) > 1.8),
+      'they look at who takes the picture',
+    );
+  }
+});

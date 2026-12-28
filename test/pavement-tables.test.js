@@ -32,5 +32,6 @@ test('one sits at a table and faces it', () => {
     assert.ok(off > 0.4 && off < 1.1);
     assert.ok((Math.sin(yaw) * (10 - x) + Math.cos(yaw) * (-4 - z)) / off > 0.9, 'their back is to it');
   }
-  assert.deepEqual(tableSeats({ x: 0, y: 0, z: 0, chair: 'stool' }), []);
+  const [low] = tableSeats({ x: 0, y: 2, z: 0, chair: 'stool' });
+  assert.ok(low.role === 'ground' && Math.abs(low.y - low.perch - 2) < 1e-9, 'on a stool one sits low, the feet on the ground');
 });

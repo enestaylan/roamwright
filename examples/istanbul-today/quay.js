@@ -5,8 +5,10 @@
  */
 import { createHash } from 'roamwright/math/numbers/random.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
+import { besideLine, strewBeside } from 'roamwright/geometry/towns/beside-line.js';
 import { FERRY_HALLS } from 'roamwright/geometry/towns/ferry-hall.js';
 import { bridgeAnglers } from 'roamwright/geometry/towns/landmark-road-bridge.js';
+import { tableSeats } from 'roamwright/geometry/towns/pavement-tables.js';
 import { trackLine } from 'roamwright/geometry/towns/tram-line.js';
 import { FERRY_FORMS } from 'roamwright/geometry/vehicles/ferry.js';
 import { boatsAlong } from 'roamwright/rendering/vehicles/moored-boats.js';
@@ -41,17 +43,17 @@ export const bridgeDecks = () => {
 };
 
 // ── What drives ──
-const KEMERALTI = {
+const CARS = ['saloon', 'hatch', 'saloon', 'estate', 'tall', 'taxi', 'taxi', 'van'],
+  HEAVY = ['bus', 'van', 'lorry', 'hatch', 'saloon'],
+  KEMERALTI = {
     // the way down to the water, and the way up from it, each on its own side of the tram
     down: '364,-40 317,-3 281,30 184,126 148,162 97,216 80,239 66,280 57,322',
     up: '79,325 86,267 90,250 98,236 110,220 143,185 184,138 209,115 269,54 317,10 364,-28',
     tram: '60,352 70,312 78,268 87,238 104,217 146,173 184,132 275,48 317,4 364,-34',
   },
   // Tersane Caddesi, along the foot of the hill
-  TERSANE = '-213,284 -195,290 -119,313 -106,315 -87,317 -29,321 21,325',
-  CARS = ['saloon', 'hatch', 'saloon', 'estate', 'tall', 'taxi', 'taxi', 'van'],
-  HEAVY = ['bus', 'van', 'lorry', 'hatch', 'saloon'],
-  back = line => [...line].reverse(),
+  TERSANE = '-213,284 -195,290 -119,313 -106,315 -87,317 -29,321 21,325';
+const back = line => [...line].reverse(),
   onBridge = (out, from = 0, to = LENGTH) => [byBridge(from, out), byBridge(to, out)];
 const TRAM = trackLine([byBridge(LENGTH, 0), byBridge(0, 0), ...readMapLine(KEMERALTI.tram)]),
   round = line => trackLine(line, 14),
@@ -142,47 +144,12 @@ export const BOATS = [
 ];
 
 // ── What stands and lies on the quay ──
-// Places so far behind the quay's edge, one every so many metres: `[x, z, yaw]`, looking out over the water.
-function behind(line, inland, every, first = every / 2) {
-  const places = [];
-  let left = first;
-  for (let i = 0; i + 1 < line.length; i++) {
-    const [[x0, z0], [x1, z1]] = [line[i], line[i + 1]],
-      long = Math.hypot(x1 - x0, z1 - z0),
-      [dx, dz] = [(x1 - x0) / long, (z1 - z0) / long];
-    let at = left;
-    for (; at < long; at += every) places.push([x0 + dx * at + dz * inland, z0 + dz * at - dx * inland, Math.atan2(-dz, dx)]);
-    left = at - long;
-  }
-  return places;
-}
-/**
- * Places along the whole quay, looking out over the water.
- * @param {number} inland - Metres behind its edge.
- * @param {number} every - Metres from one to the next.
- * @param {number} [first] - Metres to the first; half of `every` if not given.
- * @returns {number[][]} `[x, z, yaw]` of each.
- */
-export const behindQuay = (inland, every, first) => behind(QUAY_LINE.filter(([x]) => x < 2 || (x > 40 && x < 200)), inland, every, first); // prettier-ignore
-const row = (kind, places, more = () => ({})) =>
-    places.map(([x, z, yaw], i) => ({ kind, x, z, yaw, pick: hash(i, kind.length * 7), ...more(i) })),
-  strewn = (kind, line, every, inland, more, taken = 0.7) =>
-    behind(line, 0, every)
-      .filter((_, i) => hash(i, every, 3) < taken)
-      .map(([x, z, yaw], i) => {
-        const back = inland[0] + (inland[1] - inland[0]) * hash(i, every, 4);
-        return {
-          kind,
-          x: x - Math.sin(yaw) * back,
-          z: z - Math.cos(yaw) * back,
-          yaw: yaw + (hash(i, every, 5) - 0.5) * 1.6,
-          pick: hash(i, every, 6),
-          ...more(i),
-        };
-      }),
-  market = QUAY_LINE.filter(([x]) => x > -90 && x < 2),
-  works = QUAY_LINE.filter(([x]) => x < -84),
-  whole = [...west];
+const EAST = QUAY_LINE.filter(([x]) => x > 40 && x < 192),
+  MARKET = QUAY_LINE.filter(([x]) => x > -90 && x < 2),
+  WORKS = QUAY_LINE.filter(([x]) => x < -84);
+/** The whole quay, for who sits on its edge. */
+export const QUAY_WALK = QUAY_LINE.filter(([x]) => x < 2 || (x > 40 && x < 200));
+const row = (kind, places) => places.map(([x, z, yaw], i) => ({ kind, x, z, yaw, pick: hash(i, kind.length * 7) }));
 const GROVE = [[70, 402], [81, 392], [93, 388], [86, 409], [74, 416], [94, 366], [95, 406]], // prettier-ignore
   SELLERS = [
     {
@@ -195,83 +162,66 @@ const GROVE = [[70, 402], [81, 392], [93, 388], [86, 409], [74, 416], [94, 366],
     { ...asPlace([76, 434]), yaw: -0.35, form: { base: 'roaster', name: 'KESTANE' } },
     { ...asPlace([-34, 405]), yaw: 0.05, form: { base: 'barrow', name: 'LİMON' } },
   ],
-  STALLS = [-74, -68.5, -63, -52, -46.5, -41].map((x, i) => ({ x, z: 409 + 0.1 * (x + 74) * -0.2, yaw: 0.05, pick: hash(i, 71) }));
+  TREES = [...GROVE, [62, 424], [90, 436], [118, 432], [146, 426], [170, 420]], // prettier-ignore
+  CLOTHS = [[0.42, 0.03, 0.035], [0.03, 0.12, 0.3], [0.42, 0.03, 0.035]], // prettier-ignore
+  STOOLS = [0x2c5f9a, 0xb5402c, 0xe4e2d8],
+  STOOL_TABLE = { kind: 'tables', chair: 'stool', size: 0.6, height: 0.48, seats: 4, isStone: false, top: 0xd8d4c8 };
+const cratesOf = own => ({ across: 1 + Math.floor(own(1) * 4), high: 2 + Math.floor(own(2) * 4), wood: own(3) < 0.25 });
+const STALLS = [-74, -68.5, -63, -52, -46.5, -41].map((x, i) => ({ x, z: 409 - 0.02 * (x + 74), yaw: 0.05, pick: hash(i, 71) }));
 /** The things, as rows for `planMappedQuarter`. */
 export const quayThings = [
-  ...row('lamp', behind(whole, 7.2, 24)),
-  ...row(
-    'lamp',
-    behind(
-      QUAY_LINE.filter(([x]) => x > 40 && x < 192),
-      6,
-      26,
-      9,
-    ),
-  ),
-  ...row(
-    'bench',
-    behind(
-      QUAY_LINE.filter(([x]) => x > 40 && x < 192),
-      3.1,
-      9,
-    ),
-  ).map(bench => ({ ...bench, yaw: bench.yaw + Math.PI })),
-  ...row(
-    'bin',
-    behind(
-      QUAY_LINE.filter(([x]) => x > 40 && x < 192),
-      3.4,
-      27,
-      14,
-    ),
-  ),
+  ...row('lamp', [...besideLine(west, 7.2, 24), ...besideLine(EAST, 6, 26, 9)]),
+  ...row('bench', besideLine(EAST, 3.1, 9)).map(bench => ({ ...bench, yaw: bench.yaw + Math.PI })),
+  ...row('bin', [...besideLine(EAST, 3.4, 27, 14), ...besideLine(MARKET, 7.6, 31, 20)]),
   // fish on ice under red cloths, one stall beside the other
   ...STALLS.flatMap(({ x, z, yaw, pick }, i) => [
     { kind: 'crates', x, z, yaw, pick, across: 5, high: 3, fish: true, ice: true },
     { kind: 'crates', x: x + 0.02, z: z - 0.5, yaw, pick: (pick + 0.31) % 1, across: 5, high: 4, fish: true, ice: true },
-    {
-      kind: 'parasol',
-      x: x - 0.6,
-      z: z - 1.2,
-      yaw,
-      sides: 4,
-      reach: 1.9,
-      colours: i % 3 === 1 ? [[0.03, 0.12, 0.3]] : [[0.42, 0.03, 0.035]],
-    },
+    { kind: 'parasol', x: x - 0.6, z: z - 1.2, yaw, sides: 4, reach: 1.9, colours: [CLOTHS[i % 3]] },
   ]),
   ...SELLERS.map(seller => ({ kind: 'cart', ...seller })),
-  // stools and low tables by the fish sellers
-  ...Array.from({ length: 9 }, (_, i) => ({
+  // stools and low tables by the fish sellers, some of them under a cloth
+  ...Array.from({ length: 14 }, (_, i) => ({
     ...{
-      kind: 'tables',
-      chair: 'stool',
-      colour: [0x2c5f9a, 0xb5402c, 0xe4e2d8][i % 3],
-      size: 0.6,
-      height: 0.48,
-      seats: 4,
-      isStone: false,
-      top: 0xd8d4c8,
+      ...STOOL_TABLE,
+      colour: STOOLS[i % 3],
+      x: -31 + (i % 7) * 2.6 + hash(i, 81) * 0.4,
+      z: 410.6 + Math.floor(i / 7) * 2.6 + hash(i, 82) * 0.3,
     },
-    ...{
-      x: -26 + (i % 5) * 2.7 + hash(i, 81) * 0.4,
-      z: 411.4 + Math.floor(i / 5) * 2.5 + hash(i, 82) * 0.3,
-      yaw: hash(i, 83),
-      pick: hash(i, 84),
-    },
+    ...{ yaw: hash(i, 83), pick: hash(i, 84) },
+  })),
+  ...[-29.6, -24.4, -19.2].map((x, i) => ({
+    kind: 'parasol',
+    x,
+    z: 412.1,
+    yaw: 0.05,
+    sides: 4,
+    reach: 1.7,
+    colours: [CLOTHS[(i + 1) % 3]],
   })),
   // what is worked with, along the boats
-  ...strewn('nets', works, 9.5, [1.4, 4.5], i => ({ long: 1.8 + hash(i, 91) * 1.9, high: 0.4 + hash(i, 92) * 0.45 })),
-  ...strewn('nets', market, 17, [1.2, 2.4], i => ({ long: 1.5 + hash(i, 93), high: 0.45 }), 0.6),
-  ...strewn(
-    'crates',
-    whole,
-    7.5,
-    [1.6, 5.6],
-    i => ({ across: 1 + Math.floor(hash(i, 94) * 4), high: 2 + Math.floor(hash(i, 95) * 4), wood: hash(i, 96) < 0.25 }),
-    0.75,
-  ),
-  ...strewn('coil', whole, 6.5, [0.7, 1.6], i => ({ radius: 0.24 + hash(i, 97) * 0.16, turns: 3 + Math.floor(hash(i, 98) * 3) }), 0.7),
-  ...strewn('drums', works, 21, [3, 6.5], i => ({ count: 1 + Math.floor(hash(i, 99) * 4) })),
+  ...strewBeside(WORKS, {
+    kind: 'nets',
+    every: 9.5,
+    back: [1.4, 4.5],
+    seed: 91,
+    more: own => ({ long: 1.8 + own(1) * 1.9, high: 0.4 + own(2) * 0.45 }),
+  }),
+  ...strewBeside(MARKET, { kind: 'nets', every: 13, back: [1.2, 2.4], seed: 92, more: own => ({ long: 1.5 + own(1), high: 0.45 }) }),
+  ...strewBeside(west, { kind: 'crates', every: 6.5, back: [1.6, 5.6], taken: 0.8, seed: 93, more: cratesOf }),
+  ...strewBeside(west, {
+    kind: 'coil',
+    every: 5.5,
+    back: [0.7, 1.6],
+    seed: 94,
+    more: own => ({ radius: 0.24 + own(1) * 0.16, turns: 3 + Math.floor(own(2) * 3) }),
+  }),
+  ...strewBeside(WORKS, { kind: 'drums', every: 21, back: [3, 6.5], seed: 95, more: own => ({ count: 1 + Math.floor(own(1) * 4) }) }),
+  // what the day leaves about: stools with a glass, bags, cones where a stone is loose, bowls for the cats
+  ...strewBeside(west, { kind: 'stool', every: 17, back: [1.1, 3.4], seed: 96 }),
+  ...strewBeside(west, { kind: 'bowls', every: 23, back: [6.4, 7.4], seed: 97 }),
+  ...strewBeside(MARKET, { kind: 'bags', every: 21, back: [7, 8], seed: 98, more: own => ({ count: 1 + Math.floor(own(1) * 4) }) }),
+  ...strewBeside(QUAY_WALK, { kind: 'cones', every: 41, back: [2.2, 6], taken: 0.5, seed: 99, more: () => ({ count: 2 }) }),
   // the square: bollards along the roadway, bins, benches under its trees
   ...[-1, 1].flatMap(side => Array.from({ length: 30 }, (_, i) => ({ kind: 'bollard', ...asPlace(byBridge(-4 - i * 1.9, side * 18)) }))),
   ...[-10, -38, -62].flatMap(along =>
@@ -285,9 +235,7 @@ export const quayThings = [
   ...[[78, 398], [90, 380]].map(([x, z]) => ({ kind: 'bin', x, z })), // prettier-ignore
 ];
 /** Trees on the square and before the hall. */
-export const quayTrees = [
-  ...[...GROVE, [62, 424], [90, 436], [118, 432], [146, 426], [170, 420]].map(asPlace), // prettier-ignore
-];
+export const quayTrees = TREES.map(asPlace);
 
 // ── Who is about ──
 const WALKS = [
@@ -316,10 +264,10 @@ export const quayStaying = heightAt => [
   ...bridgeAnglers(BRIDGE.spec, { ...BRIDGE.form, rods: 90, seed: 5 })
     .filter(({ x, z }, i, all) => all.slice(0, i).every(other => Math.hypot(other.x - x, other.z - z) > 1))
     .map(({ yaw, ...place }, i) => ({ ...place, yaw: yaw + (hash(i, 109) - 0.5) * 0.5, role: 'fish' })),
-  ...behind(west, 0.55, 19, 6)
+  ...besideLine(west, 0.55, 14, 6)
     .filter((_, i) => hash(i, 111) < 0.7)
     .map(([x, z, yaw]) => ({ x, z, yaw: yaw + (hash(x, 112) - 0.5) * 0.5, role: 'fish' })),
-  ...behind(
+  ...besideLine(
     QUAY_LINE.filter(([x]) => x > 40 && x < 84),
     0.55,
     5,
@@ -330,6 +278,20 @@ export const quayStaying = heightAt => [
     return { x: x - Math.sin(yaw) * back, z: z - Math.cos(yaw) * back, yaw, role: 'sell' };
   }),
   ...STALLS.map(({ x, z, yaw }) => ({ x: x + 0.3, z: z - 1.05, yaw, role: 'sell' })),
+  // who looks at the fish, and who eats at the low tables
+  ...STALLS.flatMap(({ x, z, yaw }, i) =>
+    [-0.8, 0.1, 0.9].slice(i % 2).map((aside, k) => ({
+      x: x + aside,
+      z: z + 0.95 + 0.4 * hash(i, k, 141),
+      yaw: yaw + Math.PI,
+      role: ['wait', 'talk', 'shop'][(i + k) % 3],
+    })),
+  ),
+  ...quayThings
+    .filter(({ chair }) => chair)
+    .flatMap(({ yaw, ...set }, i) =>
+      tableSeats({ ...set, y: heightAt(set.x, set.z), turn: -yaw }).filter((_, k) => hash(i, k, 151) < 0.55),
+    ),
   // on the landing, along its rail and before its doors
   ...Array.from({ length: 22 }, (_, i) => {
     const [x, z] = offLanding((hash(i, 121) - 0.5) * 38, GAP + 9.6 + hash(i, 122) * 2.6);
