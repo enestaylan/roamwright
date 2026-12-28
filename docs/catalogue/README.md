@@ -272,6 +272,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a hand, empty or round what it holds](part.md#a-hand-empty-or-round-what-it-holds): `hand`
 - [a handle, a blade, or a tool's head](part.md#a-handle-a-blade-or-a-tools-head): `haft`
 - [a harness, a sling, reins or a belt laid where I say; an iron crook, a hook, a stay or a rail](part.md#a-harness-a-sling-reins-or-a-belt-laid-where-i-say-an-iron-crook-a-hook-a-stay-or-a-rail): `strapThrough`
+- [a hat, a cap or a helmet of my own over a head](part.md#a-hat-a-cap-or-a-helmet-of-my-own-over-a-head): `onCrown`
 - [a head with its face, eyes, hair and beard, in any skin](part.md#a-head-with-its-face-eyes-hair-and-beard-in-any-skin): `head`
 - [a head-frame, a bucket or an ore tub for a mine of my own](part.md#a-head-frame-a-bucket-or-an-ore-tub-for-a-mine-of-my-own): `tub`
 - [a headstone, a tablet or the back of a stone throne with a round, pointed or shouldered head](part.md#a-headstone-a-tablet-or-the-back-of-a-stone-throne-with-a-round-pointed-or-shouldered-head): `standingSlab`
@@ -455,6 +456,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a trunk, a bough, a root, a stalk or a cap, for a plant or a dead tree of my own](part.md#a-trunk-a-bough-a-root-a-stalk-or-a-cap-for-a-plant-or-a-dead-tree-of-my-own): `bole`
 - [a trunk, a neck, a head or legs, for a beast of my own](part.md#a-trunk-a-neck-a-head-or-legs-for-a-beast-of-my-own): `trunk`
 - [a tuft of a plain's or a dry land's grass, near and far](part.md#a-tuft-of-a-plains-or-a-dry-lands-grass-near-and-far): `tussockGeometry`
+- [a turban, a tall felt cap, a beret, a brimmed hat or a fur cap on somebody's head](part.md#a-turban-a-tall-felt-cap-a-beret-a-brimmed-hat-or-a-fur-cap-on-somebodys-head): `crownOfOld`
 - [a value that follows keys in time, easing from one to the next](part.md#a-value-that-follows-keys-in-time-easing-from-one-to-the-next): `easedKeys`
 - [a visitor or people standing on something that moves and turns under them](part.md#a-visitor-or-people-standing-on-something-that-moves-and-turns-under-them): `createMovingGround`
 - [a wagon, a rock or a crate that slides off a bridge, a cliff or a deck](part.md#a-wagon-a-rock-or-a-crate-that-slides-off-a-bridge-a-cliff-or-a-deck): `createEdgeFall`

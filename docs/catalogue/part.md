@@ -2156,6 +2156,19 @@ strapThrough(new GeometryBuilder(), { through, about: [[-0.09, 0.2, 0], [0.09, 0
 rodThrough(new GeometryBuilder(), { through: [[0, 0, 0], [0, 1.8, 0], [0.05, 1.94, 0], [0.22, 1.9, 0]], thick: 0.016 }); // a crook
 ```
 
+## A hat, a cap or a helmet of my own over a head
+
+`onCrown` of `geometry/people/headwear-crown.js`. The crown of what is worn on a head, as numbers and as a sheet of cloth laid on it: what caps of today (headwear-today.js) and what was worn before them (headwear-of-old.js) are both made with.
+
+```js
+import { onCrown } from 'roamwright/geometry/people/headwear-crown.js';
+
+const shape = { half: [0.09, 0.106], middle: 0, top: 1.82, rim: () => 1.7, round: [0.6, 1] };
+const brow = onCrown(shape, 0, 0); // the middle of its rim before the forehead: [x, y, z], metres on somebody 1.8 m high
+```
+
+**Gives back:** [x, y, z], metres on somebody 1.8 m high.
+
 ## A head with its face, eyes, hair and beard, in any skin
 
 `head` of `geometry/people/head-part.js`. A head of one's own: a face, its eyes, its hair and its beard put together, each of which may be told something of its own, or have another in its place. It stands on the foot of its neck, for a statue, a doll, a puppet, or a people whose bodies are your own.
@@ -4743,6 +4756,18 @@ console.log(near.attributes.position.count > far.attributes.position.count);
 ```
 
 **Gives back:** In the layout of `geometry/plants/plant-parts.js`, its root at the origin.
+
+## A turban, a tall felt cap, a beret, a brimmed hat or a fur cap on somebody's head
+
+`crownOfOld` of `geometry/people/headwear-of-old.js`. What was worn on heads before the caps of today: a cloth wound round and round over a cap, a tall cap of felt, one whose end falls down the back, a skullcap, a soft flat bonnet, a round hat with a brim, a cap edged with fur. Each is a crown of numbers with a wound cloth, a rolled edge, a brim or a fall to it, so that other numbers make another: a rank's, a trade's, a people's. A look has one as `has: [['turban', 0xe8e2d4, { turns: 9 }]]` (crowd-today.js).
+
+```js
+import { crownOfOld } from 'roamwright/geometry/people/headwear-of-old.js';
+
+// a wide hat of straw for work in the field, from the numbers of a round one
+const look = { name: 'reaper', does: ['walk'], wears: [{ cut: 'tunic', colour: 0x8a7a5a }], has: [['round hat', 0xc8a860, { cloth: 'knit', brim: { out: 0.17, droop: 0.03 } }]] };
+const { half } = crownOfOld('round hat'); // half its breadth and half its depth, metres
+```
 
 ## A value that follows keys in time, easing from one to the next
 

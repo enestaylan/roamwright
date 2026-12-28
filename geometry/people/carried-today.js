@@ -116,7 +116,7 @@ export const CARRIED_TODAY = Object.freeze(Object.keys(THINGS));
 /**
  * Builds what one of a crowd has about them.
  *
- * @param {Array<[string, number]>} things What: the names (`CARRIED_TODAY`), each with its colour as 0xrrggbb; the crowd's marker colour
+ * @param {Array<[string, number, object?]>} things What: the names (`CARRIED_TODAY`), each with its colour as 0xrrggbb and, for a hat of old, what is told of it (headwear-of-old.js); the crowd's marker colour
  *   `CROWD_DYE` takes the colour of the one who has it.
  * @param {number} sx Half the breadth of the shoulders, metres.
  * @param {number} [low=0] Above 0 for the plainer forms of those farther off.
@@ -139,12 +139,14 @@ export function carriedToday(things, sx, low = 0, eyes) {
       wool: tag(0.1, KIND.wool),
       knit: tag(0.1, KIND.knit),
       hide: tag(0.2, KIND.leather),
+      silk: tag(0.1, KIND.silk),
+      fur: tag(0.1, KIND.fur),
     };
   if (!low) made.tg = [];
-  for (const [name, colour = CROWD_DYE] of things) {
+  for (const [name, colour = CROWD_DYE, own] of things) {
     const make = THINGS[name];
     if (!make) throw new RangeError(`Unknown thing to carry "${name}". Expected one of: ${CARRIED_TODAY.join(', ')}`);
-    make(kit, sx, C(colour), eyes);
+    make(kit, sx, C(colour), eyes, own);
   }
   return made.parts(true);
 }
