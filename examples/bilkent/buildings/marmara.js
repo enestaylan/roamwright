@@ -264,7 +264,7 @@ export const views = [
   { name: 'kitchen', eye: [10, -1.9, -12], look: [17, -2.6, -30] },
 ];
 
-/** What of it is known, and from where. */
+/** Drawn after the map and pictures of the place, each with its year where one is told. */
 export const known = [
   'outline (map)',
   'two storeys, 8 m, honey travertine in courses, thin zinc eave, slots in groups, brown flat roof (street view 2014)',
@@ -272,7 +272,7 @@ export const known = [
   'the dark blue round column',
   'upper room 50 x 14 m along the east: boards with roof lights, ring lamps of shavings 1.6 m, striped grey stone, long tables with turned legs, black and red chairs, dark bench, glass wall with red braces, servery on the west behind a low wall, stair well at the window',
 ];
-/** What of it is guessed. */
+/** Nobody could look these up: mend them here when somebody has been there. */
 export const guessed = [
   'floor at -7.4 m, between the two doors of the land model',
   'the lower hall under the upper room, with a serving line of its own',

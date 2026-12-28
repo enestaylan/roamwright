@@ -398,7 +398,7 @@ export const views = [
   { name: 'terrace', eye: [-2, 26.2, 36], look: [-12, 25.5, 0] },
 ];
 
-/** What of it is known, and from where. */
+/** Drawn after the map and pictures of the place, each with its year where one is told. */
 export const known = [
   'outline (map)',
   'eight storeys, 28 m: long bands of cream balconies, projecting piers every 7 m, brown frames; the tall north end with orange-brown stripes (street view 2014)',
@@ -406,7 +406,7 @@ export const known = [
   'rooms Z01, Z03, 302, 502; the radio 20 steps over the fifth floor',
   'the roof terrace: grey wall slabs, dark slate, white and blue tube rail',
 ];
-/** What of it is guessed. */
+/** Nobody could look these up: mend them here when somebody has been there. */
 export const guessed = [
   'floor at -8.7 m, storeys of 3.5 m',
   'offices of 34 m2 on both long sides, two corridors, the lifts and inner rooms between them',
