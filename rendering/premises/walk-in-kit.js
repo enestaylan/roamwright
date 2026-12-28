@@ -12,6 +12,7 @@
  * @module
  */
 import * as THREE from 'three';
+import { createRoomMirror } from '../materials/room-mirror.js';
 import { createIndoorKit } from '../rooms/indoor-kit.js';
 import { createRoomLightRuntime, updateRoomLight } from '../rooms/room-light.js';
 import { cityGlassUniforms, createCityGlass } from '../towns/city-glass.js';
@@ -35,7 +36,7 @@ const CLEAR = { color: 0xcfdcdc, roughness: 0.06, transparent: true, opacity: 0.
  * @param {object} o
  * @param {THREE.Texture} o.mirrored The sky that windows seen from afar mirror (`cityGlassUniforms`).
  * @param {ReturnType<typeof cityUniforms>} [o.uniforms] Those a town's materials share already, so that rain and night fall on these buildings too.
- * @param {Record<string, THREE.Material>} [o.stuffs] A world's own materials for `wood`, `metal`, `cloth`, `stone` and `polished`, their colour in the vertices.
+ * @param {Record<string, THREE.Material>} [o.stuffs] A world's own materials for `wood`, `metal`, `cloth`, `stone`, `polished` and `mirror`, their colour in the vertices.
  * @param {number} [o.outdoors=0.22] How much of the scene's open sky light is left under a roof, 0 to 1.
  * @param {number} [o.through=0.62] How much of the sun's own light their glass lets in, 0 to 1.
  * @param {number} [o.dayLamp=0.3] How bright the lamps are by day, 0 to 1.
@@ -62,7 +63,11 @@ export function createWalkInKit({
       ]),
     ),
     share = { value: outdoors },
-    indoors = createIndoorKit({ city: createCityMaterial(dry), ...own }, { unlit: [], outdoors: share, through: { value: through } }),
+    mirror = stuffs.mirror ?? createRoomMirror(),
+    indoors = createIndoorKit(
+      { city: createCityMaterial(dry), ...own, mirror },
+      { unlit: [], outdoors: share, through: { value: through } },
+    ),
     clear = new THREE.MeshStandardMaterial(CLEAR),
     flame = new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(3, 3, 3) }),
     outside = createCityMaterial(uniforms),

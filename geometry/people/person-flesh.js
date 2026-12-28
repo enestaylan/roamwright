@@ -24,7 +24,7 @@ import { divided } from '../meshes/mesh-divide.js';
 import { neckFollow } from './neck-follow.js';
 import { BODY_SKIN, HEAD_AT, OPEN, low } from './neck-join.js';
 import { skinColour } from './person-skin-colour.js';
-import { addArmBands, addFingerRings } from './worn-bands.js';
+import { addArmBands, addFingerRings, addWristBands } from './worn-bands.js';
 
 const NECK_TOP = -145, // how far up inside the head's own neck the body's skin goes (`low`)
   WRIST = 0.632, // and how far down inside the hands',
@@ -70,6 +70,19 @@ function named(bones, y) {
     if (chest < 1) out.push(PELVIS, bones[i + 1] * (1 - chest));
   }
   return out;
+}
+
+/**
+ * What the skin follows at a place of the neck, the throat and the trunk, and with it whatever lies on it there.
+ *
+ * @param {number[]} place In the pose the skeleton binds, metres.
+ * @param {() => number[]} own What the sculpted body follows there, for a place under the neck: bone, share, bone, share …
+ * @returns {number[]} The bones and their shares, likewise.
+ */
+export function skinFollows([x, y, z], own) {
+  const [head, chest] = neckFollow(x * 1000, (y - HEAD_AT[0]) * 1000, (z - HEAD_AT[1]) * 1000, _follows);
+  if (head > 0) return [NECK, 1 - head, HEAD, head];
+  return chest < 1 ? [CHEST, chest, NECK, 1 - chest] : named(own(), y);
 }
 
 // The net of a near body made finer along the edges of the muscles (body-muscles.js), which are narrower than it is wide. Judged on a
@@ -174,13 +187,7 @@ function bareSkin(build, { wearer, outfit }, bare, painted, lod) {
     const b = skin.more[0],
       y = skin.at[i * 3 + 1],
       z = skin.at[i * 3 + 2],
-      [head, chest] = neckFollow(skin.at[i * 3] * 1000, (y - HEAD_AT[0]) * 1000, (z - HEAD_AT[1]) * 1000, _follows);
-    const bones =
-      head > 0
-        ? [NECK, 1 - head, HEAD, head]
-        : chest < 1
-          ? [CHEST, chest, NECK, 1 - chest]
-          : named(shares(b[i * 3], b[i * 3 + 1], fem, true), y);
+      bones = skinFollows([skin.at[i * 3], y, z], () => shares(b[i * 3], b[i * 3 + 1], fem, true));
     own.push(lod ? bones : footed(bones, y, z)); // a body farther off has its feet shared out with its boots (figure-skin.js)
   }
   return { ...skin, base: skin.more[0], bones: own };
@@ -371,7 +378,10 @@ function addFlesh(fig, dressed, build, { flesh, person, own, paint, dyed }) {
       first,
       made.index.map(i => ids[i]),
     );
-    if (!lod) addFingerRings(fig, made, hand.s);
+    if (!lod) {
+      addFingerRings(fig, made, hand.s);
+      addWristBands(fig, made, hand.s);
+    }
     const tint = nailColour(handGround(fig, person.skin));
     for (const nail of made.nails) {
       const from = begin(),

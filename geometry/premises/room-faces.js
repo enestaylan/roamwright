@@ -25,6 +25,7 @@ import { overlapsOf } from '../../math/plane/shared-edges.js';
 import { SLAB } from './building-plan.js';
 import { columnsOf, floorOf, railsOf } from './building-solids.js';
 import { buildRail } from './level-faces.js';
+import { buildRoofLightShaft, roundRoofLights } from './roof-lights.js';
 import { archesIn } from './plan-walls.js';
 import { wallRound } from './wall-round.js';
 
@@ -228,7 +229,11 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
     }
     const covered = room.isOpenAbove
       ? []
-      : floorOf(room, within, [...room.wells.flatMap(({ pieces }) => pieces), ...above.flatMap(({ parts }) => parts)]);
+      : roundRoofLights(
+          floorOf(room, within, [...room.wells.flatMap(({ pieces }) => pieces), ...above.flatMap(({ parts }) => parts)]),
+          room.rooflights,
+        );
+    for (const light of room.rooflights) windows.push(buildRoofLightShaft(faces, panes, light, [lid, room.y + room.height], use));
     use(faces, room.ceiling ?? { surface: 'concrete', colour: 0xa8a49b, wear: 0.3 });
     for (const piece of gridded(covered)) level(faces, piece, lid, -1);
     if (room.isOpenAbove) {

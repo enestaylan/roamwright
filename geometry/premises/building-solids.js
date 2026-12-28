@@ -19,6 +19,7 @@
  */
 import { convexParts, cutBy } from '../../math/plane/polygon-cut.js';
 import { SLAB } from './building-plan.js';
+import { leaningSolids } from './leaning-fronts.js';
 import { archesIn } from './plan-walls.js';
 import { drumWalls } from '../props/revolving-parts.js';
 
@@ -242,6 +243,7 @@ export function buildingSolids(building) {
     for (const points of pitches.reduce((list, by) => list.flatMap(part => cutBy(part, by).outside), openTop(storey, over)))
       add({ points, y0: top - SLAB, y1: top, floor: true });
   }
+  leaningSolids(fronts, add);
   for (const front of fronts) {
     const { kind = 'parapet', high = PARAPET } = front.words.crown ?? {};
     if (kind !== 'parapet' || (roof.kind === 'pitched' && front.storeys.includes(storeys.length - 1))) continue;

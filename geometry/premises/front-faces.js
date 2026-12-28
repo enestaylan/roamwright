@@ -68,6 +68,7 @@ function buildWindow(faces, hole, wall, seed) {
  *   `base`: `{ high, surface, colour, out }`, its foot, counted from the first floor over the cellars;
  *   `bands`: `{ low, high, surface, colour, out, storeys }`, one along each floor, from `low` to `high` metres over it;
  *   `piers`: `{ every, width, out, surface, colour, from, to, ends }`, upright, from storey `from` to `to`; `fins` the same, thin;
+ *   `lean`: radians, how far it leans outward as it rises (`leaning-fronts.js`);
  *   `crown`: `{ kind: 'parapet' | 'eave' | 'none', high, out, surface, colour }`.
  * @param {object} o
  * @param {number} o.foot How far down it goes, metres.

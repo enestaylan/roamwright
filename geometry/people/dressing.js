@@ -13,6 +13,7 @@ import { addSoles } from './boot-soles.js';
 import { addButtons, addClasp, addLocks, addStuds } from './garment-fittings.js';
 import { putOn } from './garment-finish.js';
 import { fit } from './garment-fit.js';
+import { addLining } from './garment-lining.js';
 import { garmentOf } from './garment-kinds.js';
 import { FOLLOWS } from './outfit.js';
 import { addKerchief, addNecklace } from './trinkets.js';
@@ -148,6 +149,7 @@ function write(body, piece, { build, clothes, trails, far, seed, kinds, trunk, l
     seed,
   });
   if (far) return;
+  if (clothing.lined) addLining(body, made, finish, build, { colour, kind, below: piece.hem + clothing.lined });
   if (kind === 'fur') addLocks(body, shown, build, bones, { colour, long: clothing.hair });
   if (clothing.studs) addStuds(body, shown, build, bones, { colour: clothing.studs });
   if (clothing.kerchief) addKerchief(body, shown, build, bones, { colour: clothing.kerchief });
