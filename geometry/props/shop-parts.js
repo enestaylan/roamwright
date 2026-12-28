@@ -368,3 +368,135 @@ export const sortingBins = definePart(
     return { top: standAt(own, [0, high, 0], wide, deep) };
   },
 );
+
+/** A machine for coffee on a counter: its body with a warm top for cups, its groups with their handles, a pipe for steam at each side. Joint: `top`. */
+export const coffeeMachine = definePart(
+  'coffeeMachine',
+  {
+    groups: [2, 1, 4],
+    wide: [null, 0.2, 2, 'm'], // null, by its groups
+    high: [0.5, 0.2, 1, 'm'],
+    deep: [0.52, 0.2, 1, 'm'],
+    cups: [0.8, 0, 1], // the share of its top with cups on
+    metal: [STEEL],
+    side: [0x9a2f2c],
+    dark: [0x202122],
+    china: [0xeae7de],
+  },
+  (into, own) => {
+    const { groups, high, deep, cups, metal, side, dark, china, detail } = own,
+      wide = own.wide ?? 0.3 + groups * 0.24,
+      [x, z] = [wide / 2, deep / 2],
+      foot = 0.05,
+      ease = { ease: detail ? 0 : 0.01 },
+      crowd = mulberry32(own.seed);
+    within(into, 'iron', own, builder => {
+      const { casing, tube, plate } = metalBench(builder, own, metal),
+        black = metalBench(builder, own, dark),
+        painted = metalBench(builder, own, side);
+      for (const a of [-1, 1]) {
+        painted.casing([a > 0 ? x - 0.03 : -x, foot, -z], [a > 0 ? x : -x + 0.03, high, z - 0.06], ease);
+        for (const b of [-1, 1])
+          black.tube(
+            [
+              [a * (x - 0.06), 0, b * (z - 0.1)],
+              [a * (x - 0.06), foot, b * (z - 0.1)],
+            ],
+            { thick: 0.04 },
+          );
+        tube(
+          [
+            [a * (x - 0.09), high * 0.78, z - 0.12],
+            [a * (x - 0.09), high * 0.74, z - 0.02],
+            [a * (x - 0.09), high * 0.34, z],
+          ],
+          { thick: 0.011, bend: 0.03 },
+        );
+      }
+      casing([-x + 0.03, foot, -z], [x - 0.03, high, z - 0.24], ease);
+      casing([-x + 0.03, high * 0.66, z - 0.24], [x - 0.03, high, z - 0.08], ease);
+      casing([-x + 0.03, foot, z - 0.24], [x - 0.03, foot + 0.05, z - 0.02], ease); // the tray it drips into
+      if (detail < 2) black.casing([-x + 0.05, foot + 0.05, z - 0.22], [x - 0.05, foot + 0.054, z - 0.04]);
+      plate([-x + 0.02, high + 0.045, z - 0.1], [x - 0.02, high + 0.045, z - 0.1], 0.012, 0.012); // the rail that keeps the cups
+      for (let i = 0; i < groups; i++) {
+        const at = (i - (groups - 1) / 2) * 0.24;
+        tube(
+          [
+            [at, high * 0.68, z - 0.14],
+            [at, high * 0.55, z - 0.14],
+          ],
+          { thick: 0.075 },
+        );
+        black.tube(
+          [
+            [at, high * 0.57, z - 0.12],
+            [at, high * 0.54, z + 0.06],
+          ],
+          { thick: 0.028 },
+        );
+      }
+    });
+    if (detail < 2)
+      within(into, 'polished', own, builder => {
+        const across = Math.floor((wide - 0.1) / 0.085),
+          down = Math.floor((deep - 0.16) / 0.085);
+        for (let i = 0; i < across; i++)
+          for (let row = 0; row < down; row++)
+            if (crowd() < cups)
+              turned(
+                builder,
+                [
+                  [0.026, 0, 0.8],
+                  [0.036, 0.055],
+                  [0.03, 0.055, 0.8],
+                  [0.02, 0.012, 0.6],
+                  [0, 0.012, 0.6],
+                ],
+                { sides: detail ? 5 : 9, at: [(i - (across - 1) / 2) * 0.085, high, -z + 0.06 + row * 0.085] },
+                C(china),
+              );
+      });
+    return { top: standAt(own, [0, high, 0], wide, deep) };
+  },
+);
+
+/** Where one pays: a screen on its foot towards whoever sells, a small one towards whoever buys, at +z, and a reader for cards. Joint: `reader`. */
+export const payPoint = definePart(
+  'payPoint',
+  {
+    wide: [0.34, 0.1, 1, 'm'],
+    high: [0.34, 0.1, 1, 'm'],
+    drawer: [true], // the money's, under it
+    metal: [0x2b2d2f],
+    shown: [0x9fc3cf], // what the screens show; null for off
+    dark: [0x15181a],
+  },
+  (into, own) => {
+    const { wide, high, drawer, metal, shown, dark, detail } = own,
+      low = drawer ? 0.1 : 0,
+      tall = high * 0.72;
+    within(into, 'iron', own, builder => {
+      const { casing, tube } = metalBench(builder, own, metal),
+        ease = { ease: detail ? 0 : 0.006 };
+      if (drawer) casing([-wide / 2 - 0.03, 0, -0.2], [wide / 2 + 0.03, low, 0.18], ease);
+      casing([-0.1, low, -0.09], [0.1, low + 0.02, 0.09], ease);
+      tube(
+        [
+          [0, low + 0.02, 0],
+          [0, low + high - tall * 0.5, 0],
+        ],
+        { thick: 0.04 },
+      );
+      casing([-wide / 2, low + high - tall, -0.03], [wide / 2, low + high, 0], ease);
+      casing([-wide * 0.3, low + high - tall * 0.52, 0], [wide * 0.3, low + high - 0.02, 0.025], ease);
+      casing([wide / 2 + 0.08, 0, 0.02], [wide / 2 + 0.16, 0.035, 0.19], ease);
+    });
+    within(into, shown === null ? 'polished' : 'glow', own, builder => {
+      const color = C(shown ?? dark);
+      builder.box(0, low + high - tall + 0.015, -0.0315, wide - 0.03, tall - 0.03, 0.003, color);
+      builder.box(0, low + high - tall * 0.52 + 0.012, 0.0265, wide * 0.6 - 0.024, tall * 0.52 - 0.044, 0.003, color);
+      builder.box(wide / 2 + 0.12, 0.035, 0.065, 0.06, 0.002, 0.06, color);
+    });
+    return { reader: standAt(own, [wide / 2 + 0.12, 0.037, 0.1]) };
+  },
+);

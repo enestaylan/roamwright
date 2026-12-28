@@ -7052,7 +7052,7 @@ console.log(boards.length); // where what stands on them goes
 
 ## Shelves full of goods, books or bottles, in a shop or a store room
 
-`shelfGoods` of `geometry/props/goods-shelves.js`. Shelves of a shop with their goods: books, boxes, tins, bottles or folded cloth, in runs of one kind as a shop has them.
+`shelfGoods` of `geometry/props/goods-shelves.js`. Shelves of a shop with their goods: books, boxes, tins, bottles, cakes or folded cloth, in runs of one kind as a shop has them.
 
 ```js
 import { displayShelves, shelfGoods } from 'roamwright/geometry/props/goods-shelves.js';

@@ -1,5 +1,5 @@
 /**
- * Shelves of a shop with their goods: books, boxes, tins, bottles or folded cloth, in runs of one kind as a shop has them.
+ * Shelves of a shop with their goods: books, boxes, tins, bottles, cakes or folded cloth, in runs of one kind as a shop has them.
  *
  * ```js
  * import { displayShelves, shelfGoods } from 'roamwright/geometry/props/goods-shelves.js';
@@ -29,6 +29,7 @@ export const GOODS = Object.freeze({
   boxes: { wide: [0.08, 0.2], high: [0.1, 0.24], deep: 0.16, gap: 0.012, stuff: 'cloth' },
   tins: { wide: [0.07, 0.075], high: [0.1, 0.12], deep: 0.07, gap: 0.006, stuff: 'polished', round: true },
   bottles: { wide: [0.065, 0.085], high: [0.2, 0.3], deep: 0.08, gap: 0.012, stuff: 'polished', round: true, neck: true },
+  cakes: { wide: [0.06, 0.1], high: [0.035, 0.075], deep: 0.2, gap: 0.03, stuff: 'cloth', run: 4 },
   folded: { wide: [0.26, 0.32], high: [0.05, 0.16], deep: 0.24, gap: 0.04, stuff: 'cloth' },
 });
 
