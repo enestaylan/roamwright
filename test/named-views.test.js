@@ -77,6 +77,19 @@ test('the camera drifts slowly and not far until the visitor takes it', () => {
   assert.equal(camera.fov, 60);
 });
 
+test('in a corridor the camera does not drift through its walls', () => {
+  // walls 1 m to either side of the eye
+  const solids = { distance: x => 1 - Math.abs(x) },
+    { views, camera } = around({ views: [{ name: 'corridor', eye: [0, 1.7, 0], look: [0, 1.7, -60] }], solids });
+  views.open();
+  let far = 0;
+  for (let i = 0; i < 200; i++) {
+    views.update(0.5);
+    far = Math.max(far, Math.abs(camera.position.x));
+  }
+  assert.ok(far > 0.4 && far <= 0.6, `it swings ${far} m`);
+});
+
 test('number keys lead to the views, and a key that walks takes the camera', () => {
   const { views, told } = around();
   views.open();

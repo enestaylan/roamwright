@@ -36,12 +36,13 @@ export const VIEW_FIELDS = Object.freeze({
 
 /**
  * How the camera drifts, metres and seconds: it swings to either side by a share of how far off it looks, no more than `most`, or `onFoot` where
- * the eye is as low as a walker's, who has houses beside them; it comes a little nearer and rises a little, each in its own time, so that no
+ * the eye is as low as a walker's, who has houses beside them, and never into a wall; it comes a little nearer and rises a little, each in its own time, so that no
  * turn is seen again soon.
  */
 export const VIEW_DRIFT = Object.freeze({ share: 0.035, most: 9, onFoot: 1.2, near: 0.5, rise: 0.12, seconds: [46, 61, 37], comes: 5 });
 
 const WALKS_UNDER = 3.4, // metres over the ground: from higher one sets off on the wing
+  OFF_WALLS = 0.4, // metres the drifting eye keeps from what stands about it
   ACROSS = 42, // degrees a picture shows from side to side at the least, so that a phone held upright shows the subject whole,
   TALLEST = 78, //   and from top to bottom at the most for it
   SETS_OFF = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']),
@@ -77,6 +78,8 @@ export function checkViews(call, views) {
  *   still), and `fly` whether one sets off on the wing; by the height of the eye if it does not say.
  * @param {import('three').PerspectiveCamera} options.camera
  * @param {(x: number, z: number) => number} options.groundAt The ground's height, metres.
+ * @param {{ distance: (x: number, y: number, z: number, reach?: number) => number }} [options.solids] What stands there (`createSpaces().solids`): the drift
+ *   ends before it.
  * @param {object | null} [options.visitor=null] A `createWalkAndFly`, who takes the camera; its `onKey` hands the keys to `press`. Without one the
  *   camera is never taken, and the keys are heard here.
  * @param {(hour: number) => void} [options.setHour]
@@ -96,6 +99,7 @@ export function createNamedViews({
   views,
   camera,
   groundAt,
+  solids = { distance: () => Infinity },
   visitor = null,
   setHour = () => {},
   setRain = () => {},
@@ -190,10 +194,9 @@ export function createNamedViews({
       clock += seconds;
       setAngle(now.fov ?? usual); // the page may have been turned
       const far = Math.hypot(to.x - from.x, to.y - from.y, to.z - from.z),
-        reach =
-          Math.min(now.eye[1] < WALKS_UNDER ? drift.onFoot : drift.most, far * drift.share) *
-          (now.drift ?? 1) *
-          Math.min(1, clock / drift.comes),
+        wide = Math.min(now.eye[1] < WALKS_UNDER ? drift.onFoot : drift.most, far * drift.share) * (now.drift ?? 1),
+        free = solids.distance(from.x, from.y, from.z, wide + OFF_WALLS) - OFF_WALLS,
+        reach = Math.max(0, Math.min(wide, free)) * Math.min(1, clock / drift.comes),
         turned = i => Math.sin((clock / drift.seconds[i]) * Math.PI * 2);
       stand(turned(0) * reach, turned(1) * reach * drift.near, turned(2) * reach * drift.rise);
       return true;
