@@ -4,26 +4,25 @@
  * them by its name. Worker-safe.
  *
  * ```js
- * import { createHouseKit, createUnitShapes } from 'roamwright';
- * import { buildHouse } from 'roamwright/geometry/towns/house-kinds.js';
- * import { OVERHUNG_HOUSES } from 'roamwright/geometry/towns/overhung-houses.js';
- * import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
- *
- * for (const [name, kind] of Object.entries(OVERHUNG_HOUSES)) defineKind('house', name, kind); // then: { form: 'overhung', x: 4, z: 9, w: 7, d: 8 }
  * const houses = createHouseKit({ shapes: createUnitShapes() }),
- *   parts = { upper: { storeys: 2, wall: 0x8c4a36, bay: { wide: 2.6, out: 0.6 } } };
- * buildHouse(houses.site(houses.kitNew(), { seed: 3 }), OVERHUNG_HOUSES.overhung.recipe, { w: 7, d: 8, seed: 3, parts });
+ *   into = houses.site(houses.kitNew(), { seed: 3 });
+ * oldTownHouse(into, { aside: -4, turn: 0.1, parts: { upper: { storeys: 2, wall: 0x8c4a36, bay: { wide: 2.6, out: 0.6 } } } });
+ * oldTownHouse(into, { kind: 'tallStone', aside: 4, wide: 7.5, seed: 9 });
+ * for (const [name, kind] of Object.entries(OVERHUNG_HOUSES)) defineKind('house', name, kind); // then: { form: 'overhung', x: 4, z: 9, w: 7, d: 8 }
  * ```
  *
  * @level whole
  * @need an old town's houses of timber and stone, whose upper floors lean over the street
  * @module
  */
+import { assemble } from '../builder/assemble.js';
+import { placedPart } from '../builder/placed-part.js';
 import { chimney } from './house-parts.js';
 import { overhungStorey, ridgedRoof, rubbleStorey } from './overhung-parts.js';
 
 const stack = { part: chimney, on: 'roof.slope' };
 
+/** Each kind by its name, with its `title` and the `recipe` of its parts, as `defineKind('house', name, row)` takes them. */
 export const OVERHUNG_HOUSES = Object.freeze({
   overhung: {
     title: 'House with an overhanging floor',
@@ -50,3 +49,22 @@ export const OVERHUNG_HOUSES = Object.freeze({
     },
   },
 });
+
+/** One of them where you say. Its joints: `front`, before its door; `ridge`; and `solids`. */
+export const oldTownHouse = placedPart(
+  'oldTownHouse',
+  {
+    kind: ['overhung'], // or another of `OVERHUNG_HOUSES`
+    wide: [7, 2, 60, 'm'],
+    deep: [8, 2, 60, 'm'],
+    parts: [null], // what differs in one of its parts, by its name; null for a part leaves it out
+  },
+  (into, own) => {
+    const { kind, wide, deep, at, bone, seed, detail } = own;
+    if (!Object.hasOwn(OVERHUNG_HOUSES, kind))
+      throw new Error(`There is no old house "${kind}", only: ${Object.keys(OVERHUNG_HOUSES).join(', ')}`);
+    const { ground, ...over } = OVERHUNG_HOUSES[kind].recipe,
+      made = assemble(into, { ground: { ...ground, wide, deep }, ...over }, { at, bone, seed, detail, ...own.parts });
+    return { front: made.ground.front, ridge: made.roof?.ridge ?? made.ground.eaves, solids: made.ground.solids };
+  },
+);

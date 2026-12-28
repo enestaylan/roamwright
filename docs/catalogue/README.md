@@ -497,6 +497,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [an open bag or satchel standing on the ground or held in two arms](part.md#an-open-bag-or-satchel-standing-on-the-ground-or-held-in-two-arms): `openSatchel`
 - [an ornament to crown a back, a gate or a chest with, or bands of metal round its posts; a badge, a token or a brooch like a wheel; wings on a helm or a standard](part.md#an-ornament-to-crown-a-back-a-gate-or-a-chest-with-or-bands-of-metal-round-its-posts-a-badge-a-token-or-a-brooch-like-a-wheel-wings-on-a-helm-or-a-standard): `sunburst`
 - [an ox or a sheep that grazes, tosses its horns, goes down and dies in a film](part.md#an-ox-or-a-sheep-that-grazes-tosses-its-horns-goes-down-and-dies-in-a-film): `createCattleActing`
+- [an upper floor of timber that leans out over the street on brackets or struts](part.md#an-upper-floor-of-timber-that-leans-out-over-the-street-on-brackets-or-struts): `rubbleStorey`
 - [another head, hand, arm, leg or foot for a person, or horns, a tail and wings beside them](part.md#another-head-hand-arm-leg-or-foot-for-a-person-or-horns-a-tail-and-wings-beside-them): `putParts`
 - [barnacles on a beast, a hull or a rock](part.md#barnacles-on-a-beast-a-hull-or-a-rock): `barnacle`
 - [barnacles, mussels or other growth on the hull of a ship that has long been at sea](part.md#barnacles-mussels-or-other-growth-on-the-hull-of-a-ship-that-has-long-been-at-sea): `hullShells`
@@ -796,6 +797,7 @@ One thing by itself: a person, a horse, a house, a ship, a tree. Take it as it i
 - [an arch or a gate of bones, bundles of them twisted round one another](whole.md#an-arch-or-a-gate-of-bones-bundles-of-them-twisted-round-one-another): `archLine`
 - [an engine on a wall or a crane on a quay in a building's own recipe](whole.md#an-engine-on-a-wall-or-a-crane-on-a-quay-in-a-buildings-own-recipe): `placedMachine`
 - [an oak for woods and meadows, near and far](whole.md#an-oak-for-woods-and-meadows-near-and-far): `createBroadleaf`
+- [an old town's houses of timber and stone, whose upper floors lean over the street](whole.md#an-old-towns-houses-of-timber-and-stone-whose-upper-floors-lean-over-the-street): `oldTownHouse`
 - [an owl or a hawk that stoops on a mouse and carries it off](whole.md#an-owl-or-a-hawk-that-stoops-on-a-mouse-and-carries-it-off): `createHuntingBird`
 - [dead fish or other small animals that lie where they were put](whole.md#dead-fish-or-other-small-animals-that-lie-where-they-were-put): `layFish`
 - [dust, sparks, blood and smoke in a film, with nothing else set up](whole.md#dust-sparks-blood-and-smoke-in-a-film-with-nothing-else-set-up): `createFilmEffects`

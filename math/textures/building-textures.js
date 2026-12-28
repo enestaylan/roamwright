@@ -22,7 +22,7 @@ import { createSurfaceTextures } from './surface-textures.js';
  * @param {object} [options]
  * @param {number} [options.seed=0] Another seed, other stones and other boards.
  * @param {number} [options.threads=64] Threads of the cloth on a side of its tile.
- * @returns {Record<'stone' | 'rubble' | 'plaster' | 'wood' | 'roof' | 'timber' | 'weave' | 'crumple', { size: number, make: () => Function, cost?: number }>}
+ * @returns {Record<'stone' | 'rubble' | 'brick' | 'plaster' | 'wood' | 'roof' | 'timber' | 'weave' | 'crumple', { size: number, make: () => Function, cost?: number }>}
  *   Each with its `size` in texels, what `make`s it, and its `cost` beside an ordinary job's, as `createTextureFills` takes them.
  */
 export function buildingTextureFills({ seed = 0, threads = 64 } = {}) {
@@ -30,7 +30,8 @@ export function buildingTextureFills({ seed = 0, threads = 64 } = {}) {
     cloth = createClothTextures({ seed, foldSeed: seed + 4127, threads });
   return {
     stone: { size: 512, make: surfaces.ashlar, cost: 3 },
-    rubble: { size: 512, make: surfaces.rubble, cost: 4 },
+    rubble: { size: 512, make: () => surfaces.rubble({ mortar: 112 }), cost: 4 },
+    brick: { size: 256, make: () => surfaces.brick({ seed: 733 + seed, courses: 16, perCourse: 4 }), cost: 2 },
     plaster: { size: 256, make: () => surfaces.plaster({ courseDepth: 0, trowelled: true }) }, // laid on by hand: no courses show through it
     wood: { size: 256, make: surfaces.planks },
     roof: { size: 256, make: surfaces.roofTiles },

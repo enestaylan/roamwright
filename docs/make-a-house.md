@@ -145,6 +145,37 @@ A palace or a keep on a height stands on `batteredPlatform` (`battered-parts.js`
 
 Round and curved buildings have parts of their own: `round-hall-parts.js` (tiers of seats round a floor, a cone of a roof with its smoke hole), `vault-parts.js` (the round roof of a barn, a net of strands and stones under a vault). `timber-yard-parts.js` stacks logs (`burnt` chars a share of them) and holds a hull on its slip. What is open to its rafters, a smithy or a barn, has the `beamRoof` of `shed-parts.js`; `plankBridge` (`bridge-parts.js`) crosses a ditch on piles that reach whatever ground is under them, or arches over it with `rise`, its rails on `posts`; `laidHide` (`yard-parts.js`) covers a seat or a floor; `soakingPit` (`pit-parts.js`) is a tanner's or a dyer's; and a `railFence` told `follows` goes up and down with its ground.
 
+## A great tower, a town wall and the houses inside it
+
+Each of these is one call, and each is made of parts that stand by themselves too:
+
+- `greatTower` (`great-tower.js`): a round tower of any age. Rows of windows, slits and gun holes, bands of brick, a gallery with merlons or an iron rail, a set-back drum, a roof of seamed sheets with dormers, a door high in the wall and a stair to it. A lighthouse and a squat keep are the same call with other numbers. Its parts: `piercedDrum` (`pierced-drum.js`), whose openings are truly let into the wall, `galleryRing`, `seamedCone` and `stairAround` (`tower-head-parts.js`).
+- `townWall` (`town-wall.js`): a wall along any line over any ground, with its towers (`square`, `half` or `round`, open or under a cone) and its gates, their leaves ajar or shut. `rampart` (`rampart.js`) is a stretch of it, sound, robbed or fallen: a yard's low wall as well.
+- `oldTownHouse` (`overhung-houses.js`): a house of a steep old quarter, of one of the kinds in `OVERHUNG_HOUSES`, which `defineKind('house', ...)` takes too. `rubbleStorey`, `overhungStorey` and `ridgedRoof` (`overhung-parts.js`) make a stone ground floor with barred windows, timber floors thrust out over the street on struts, with a bay, lattices and shutters, and a low roof with broad eaves that sags a little.
+
+```js
+import { createHouseKit, createUnitShapes } from 'roamwright';
+import { greatTower } from 'roamwright/geometry/towns/great-tower.js';
+import { oldTownHouse } from 'roamwright/geometry/towns/overhung-houses.js';
+import { townWall } from 'roamwright/geometry/towns/town-wall.js';
+
+const houses = createHouseKit({ shapes: createUnitShapes() });
+const site = houses.site(houses.kitNew(), { seed: 4 });
+greatTower(site, { wide: 9, high: 24, bands: [{ up: 8 }], cone: 9, door: 3 });
+const line = [[-50, 14], [0, 20], [45, 10]]; // prettier-ignore
+const { gates, walk } = townWall(site, {
+  line,
+  high: 8,
+  courses: {}, // of brick, as many as it has room for
+  towers: [{ at: 20 }, { at: 78, form: 'half' }],
+  gates: [{ at: 50, wide: 3.2, ajar: 1.2 }],
+});
+const parts = { upper: { storeys: 2, wall: 0x8c4a36, bay: { wide: 2.6, out: 0.6 } } };
+oldTownHouse(site, { aside: 30, wide: 7, deep: 8, seed: 3, parts });
+```
+
+The kit's kind `brick` holds the courses in such a wall and any wall of nothing but brick.
+
 ## A part of your own
 
 ```js

@@ -777,6 +777,23 @@ partsGeometry(near);
 
 **Gives back:** `broadleaf(variant = 0)`: `{ near, far }` parts for `partsGeometry`, its foot at the origin; `broadleafArrays(variant = 0)`: the near tree as transferable arrays (`partsArrays`). Each variant grows from its own seed in one of the species' forms.
 
+## An old town's houses of timber and stone, whose upper floors lean over the street
+
+`oldTownHouse` of `geometry/towns/overhung-houses.js`. The houses of an old hill town as kinds: timber floors thrust out over a stone ground floor, a tall narrow house of rubble and brick, and a low one of a single room. A world tells them to its kit under their names, or takes one's recipe for a kind of its own; `parts` in a house's row changes any of them by its name. Worker-safe.
+
+```js
+import { createUnitShapes } from 'roamwright/geometry/builder/primitives.js';
+import { createHouseKit } from 'roamwright/geometry/towns/house-kit.js';
+import { OVERHUNG_HOUSES, oldTownHouse } from 'roamwright/geometry/towns/overhung-houses.js';
+import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
+
+const houses = createHouseKit({ shapes: createUnitShapes() }),
+  into = houses.site(houses.kitNew(), { seed: 3 });
+oldTownHouse(into, { aside: -4, turn: 0.1, parts: { upper: { storeys: 2, wall: 0x8c4a36, bay: { wide: 2.6, out: 0.6 } } } });
+oldTownHouse(into, { kind: 'tallStone', aside: 4, wide: 7.5, seed: 9 });
+for (const [name, kind] of Object.entries(OVERHUNG_HOUSES)) defineKind('house', name, kind); // then: { form: 'overhung', x: 4, z: 9, w: 7, d: 8 }
+```
+
 ## An owl or a hawk that stoops on a mouse and carries it off
 
 `createHuntingBird` of `rendering/animals/hunting-bird.js`. A bird of prey that hunts across a picture once: it leaves its perch on a few beats, glides down without a sound, strikes with its feet before it, and climbs away with what it caught.

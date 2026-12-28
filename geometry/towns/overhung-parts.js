@@ -214,7 +214,7 @@ export const overhungStorey = placedPart(
           [long, broad / 2, Math.PI / 2],
           [long, broad / 2, -Math.PI / 2],
         ]) {
-          const [s, c] = [Math.sin(turn), Math.cos(turn)],
+          const [sine, cosine] = [Math.sin(turn), Math.cos(turn)],
             lies = own.clad === 'boards',
             room = lies ? high - 0.32 : across - 0.12,
             count = Math.round(room / own.board),
@@ -224,12 +224,12 @@ export const overhungStorey = placedPart(
               tone = shaded(wall, vary, chance),
               lift = away - 0.02 + chance() * 0.012;
             // a lying board leans out a little at its foot, over the one beneath
-            if (lies) into.wood.box(s * lift, 0.16 + at0 - each / 2, c * lift, across - 0.1, each + 0.02, 0.03, tone, turn, 0.07);
+            if (lies) into.wood.box(sine * lift, 0.16 + at0 - each / 2, cosine * lift, across - 0.1, each + 0.02, 0.03, tone, turn, 0.07);
             else
               into.wood.box(
-                s * lift + c * (at0 - room / 2),
+                sine * lift + cosine * (at0 - room / 2),
                 0.16,
-                c * lift - s * (at0 - room / 2),
+                cosine * lift - sine * (at0 - room / 2),
                 each - 0.012,
                 high - 0.32,
                 0.03,
@@ -367,20 +367,20 @@ export const ridgedRoof = placedPart(
         }
       }
       for (const end of [-1, 1]) {
-        const [a, b, c] = [eave((end * long) / 2, -1), eave((end * long) / 2, 1), crest(end * (long / 2 - lean))],
+        const [left, right, tip] = [eave((end * long) / 2, -1), eave((end * long) / 2, 1), crest(end * (long / 2 - lean))],
           out = place(end, 0.01, 0);
         if (hipped > 0.05) {
-          corner3(builder, a, b, c, shaded(color, vary, chance), up);
-          if (boards) corner3(into.wood, thick(a), thick(b), thick(c), dim(timber, 0.7), [0, -1, 0]);
-          if (boards) quad(into.wood, thick(a), thick(b), b, a, timber, out);
+          corner3(builder, left, right, tip, shaded(color, vary, chance), up);
+          if (boards) corner3(into.wood, thick(left), thick(right), thick(tip), dim(timber, 0.7), [0, -1, 0]);
+          if (boards) quad(into.wood, thick(left), thick(right), right, left, timber, out);
         } else {
           const wall = own.gable === null ? { color: timber, target: into.wood } : { color: paint(into, own.gable), target: into.wall },
             inward =
               along =>
               ([x, y, z]) =>
                 isAlong ? [x - end * along, y, z] : [x, y, z - end * along];
-          corner3(wall.target, ...[a, b, c].map(inward(over)), wall.color, out);
-          for (const edge of [a, b]) quad(into.wood, thick(edge), thick(c), c, edge, timber, out);
+          corner3(wall.target, ...[left, right, tip].map(inward(over)), wall.color, out);
+          for (const edge of [left, right]) quad(into.wood, thick(edge), thick(tip), tip, edge, timber, out);
         }
       }
       if (own.ridgeTiles) caps();

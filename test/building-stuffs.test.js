@@ -33,11 +33,14 @@ test('its tiles are painted the same for the same seed', () => {
   for (const { tex } of Object.values(STUFF_LOOKS)) assert.ok(tex in buildingTextureFills());
 });
 
-test('what a kit has of sheets of metal comes to the page as a mesh of its own', () => {
+test('what a kit has of sheets of metal or of brick comes to the page as a mesh of its own', () => {
   const kit = createHouseKit({ shapes: createUnitShapes() }).kitNew(),
     { materials } = createBuildingStuffs();
   kit.metal.box(0, 1, 0, 2, 1, 2, [0.2, 0.2, 0.22]);
+  kit.brick.box(0, 0, 0, 2, 1, 2, [0.3, 0.12, 0.07]);
   const meshes = createHouseKitMeshes({ materials }).kitStatic(kit, new Group());
-  assert.equal(meshes.length, 1);
-  assert.equal(meshes[0].material, materials.metal);
+  assert.deepEqual(
+    meshes.map(mesh => mesh.material),
+    [materials.metal, materials.brick],
+  );
 });

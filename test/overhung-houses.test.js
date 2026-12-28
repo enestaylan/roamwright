@@ -5,7 +5,7 @@ import { createUnitShapes } from '../geometry/builder/primitives.js';
 import { KIT_KEYS } from '../geometry/builder/house-kit-palette.js';
 import { buildHouse } from '../geometry/towns/house-kinds.js';
 import { createHouseKit } from '../geometry/towns/house-kit.js';
-import { OVERHUNG_HOUSES } from '../geometry/towns/overhung-houses.js';
+import { oldTownHouse, OVERHUNG_HOUSES } from '../geometry/towns/overhung-houses.js';
 import { overhungStorey, ridgedRoof } from '../geometry/towns/overhung-parts.js';
 
 const houses = createHouseKit({ shapes: createUnitShapes() });
@@ -45,4 +45,11 @@ test('the same seed gives the same house, and another another', () => {
   const corners = seed => Array.from(built(into => buildHouse(into, OVERHUNG_HOUSES.overhung.recipe, { w: 7, d: 8, seed })).kit.wood.p);
   assert.deepEqual(corners(3), corners(3));
   assert.notDeepEqual(corners(3), corners(4));
+});
+
+test('one of them stands where it is told, and a kind there is not is named', () => {
+  const { joints, kit } = built(into => oldTownHouse(into, { kind: 'tallStone', aside: 40, wide: 6, parts: { stack: null } }));
+  assert.ok(reach(kit, 0)[0] > 35 && reach(kit, 0)[1] < 45);
+  assert.equal(joints.solids.length, 1);
+  assert.throws(() => built(into => oldTownHouse(into, { kind: 'igloo' })), /no old house "igloo".*overhung/);
 });

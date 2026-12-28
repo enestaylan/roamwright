@@ -195,7 +195,19 @@ export const townWall = placedPart(
       const foot = standing(at),
         deep = thick + deeper,
         spring = crown - (wide / 2) * (1 + pointed),
-        told = { wide: long, deep, high: high + over, clear: wide, spring, pointed, sunk: 2, stone: trim },
+        told = {
+          wide: long,
+          deep,
+          high: high + over,
+          clear: wide,
+          spring,
+          pointed,
+          sunk: 2,
+          stone: trim,
+          ringStuff: 'stone',
+          copingOut: 0.08,
+          ringThick: 0.5,
+        },
         way = take(archway(into, { at: foot.at, ...same(), ...told }));
       for (const [face, side] of [
         [deep / 2 - 0.3, 1],

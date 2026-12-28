@@ -5361,6 +5361,21 @@ const { poseActor } = createFigurePose({ creatures: { ox: createCattleActing({ g
 
 **Gives back:** `bearing`, `place`.
 
+## An upper floor of timber that leans out over the street on brackets or struts
+
+`rubbleStorey` of `geometry/towns/overhung-parts.js`. What an old town's houses are made of where the street is narrow and the ground falls: a ground floor of rubble with courses of brick and barred windows; timber storeys thrust out over the street on brackets, each farther than the one below, boarded or plastered, with a bay, rows of tall windows, lattices and shutters; and a low roof whose broad eaves sag a little. Any of them stands by itself or in a recipe of your own; `OVERHUNG_HOUSES` puts them together as kinds. Worker-safe.
+
+```js
+import { createHouseKit, createUnitShapes } from 'roamwright';
+import { overhungStorey, ridgedRoof, rubbleStorey } from 'roamwright/geometry/towns/overhung-parts.js';
+
+const houses = createHouseKit({ shapes: createUnitShapes() });
+const into = houses.site(houses.kitNew(), { seed: 4 });
+const { eaves } = rubbleStorey(into, { wide: 7, deep: 8, high: 3 });
+const upper = overhungStorey(into, { at: eaves.at, fits: eaves, out: 0.8, bay: { wide: 2.8, out: 0.6 }, lattice: 0.5 });
+ridgedRoof(into, { at: upper.eaves.at, fits: upper.eaves, over: 0.8 });
+```
+
 ## Another head, hand, arm, leg or foot for a person, or horns, a tail and wings beside them
 
 `putParts` of `geometry/people/person-parts.js`. What a person is put together from: the trunk, and on its joints the head, the arms with their hands and the legs with their feet. A people's row (motion/crowds/crowd-kinds.js) or a single look has `parts`: another part in the place of any of these, words for the engine's own (a hand with three fingers), null for none, or parts beside them, each on the joint it names. The body is built as it always is, what stands in for one of its parts takes that one's place on its bones, and everything else is the person's own: clothes, face, size, and the way they move.

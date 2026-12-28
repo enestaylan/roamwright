@@ -30,7 +30,7 @@ import { uprightJoint } from './house-parts.js';
 import { shaded, stoneOf } from './stonework-parts.js';
 
 /** Courses of brick in a wall: the lowest `from` so high up, then one `every` so many metres, each `high`. */
-export const COURSES = Object.freeze({ from: 2.2, every: 2.4, high: 0.42, out: 0.02, stone: 0x9b624b, stuff: null });
+export const COURSES = Object.freeze({ from: 2.2, every: 2.4, high: 0.42, out: 0.02, stone: 0x9b624b, stuff: 'brick' });
 
 /**
  * How high the ground is over a part's joint, at a place told from that joint.
@@ -175,7 +175,8 @@ export const rampart = placedPart(
     const isStanding = s => s.stands > high * STANDS,
       across = (s, up, side) => {
         const stray = uneven ? (vnoise(s.x * 0.35 + side * 40, s.z * 0.35 + up * 0.45) - 0.5) * 2 * uneven : 0,
-          away = side * (half + batter * (high - Math.max(0, up)) + stray) * s.wider;
+          calm = Math.min(1, Math.max(0, high - up) / 1.2), // its head is straight, where the parapet stands on it
+          away = side * (half + batter * (high - Math.max(0, up)) + stray * calm) * s.wider;
         return [s.x + s.nx * away, s.base + up, s.z + s.nz * away];
       },
       tone = (color, s, up) => {
