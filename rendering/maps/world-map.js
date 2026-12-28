@@ -104,7 +104,7 @@ const landHas = (land, places) => ({
 });
 
 /** Lays the map's elements into its frame. */
-function layMap(doc, frame, say, { atlas, mini, mount }) {
+function layMap(doc, frame, say, { atlas, mini, mount, credits }) {
   const make = (tag, given, ...children) => pageElement(doc, tag, given, ...children),
     button = (textContent, given) => make('button', { type: 'button', textContent, ...given }),
     fit = button('', { title: say.zoomFit, 'aria-label': say.zoomFit });
@@ -141,9 +141,13 @@ function layMap(doc, frame, say, { atlas, mini, mount }) {
       region: make('div', { className: 'wm-legend', role: 'region', 'aria-label': say.legend }),
       world: make('div', { className: 'wm-legend', role: 'region', 'aria-label': say.legend, hidden: true }),
     };
+  const told = credits.map(({ text, url }) =>
+    url ? make('a', { textContent: text, href: url, target: '_blank', rel: 'noopener' }) : make('span', { textContent: text }),
+  );
   frame.body.append(
     make('div', { className: 'wm-tabs' }, tabs.world, tabs.region, tabs.places),
     make('div', { className: 'wm-body' }, box, list, legends.region, legends.world),
+    ...(told.length ? [make('p', { className: 'wm-credits' }, ...told)] : []),
   );
   const isPlaced = mini && !mini.getContext && mini !== true,
     { corner = 'top right', size } = isPlaced ? checkOptions('createWorldMap, mini', mini, ['corner', 'size']) : {};
@@ -202,6 +206,7 @@ function layMap(doc, frame, say, { atlas, mini, mount }) {
  * @param {boolean | { corner?: 'top right' | 'top left' | 'bottom right' | 'bottom left', size?: number } | HTMLCanvasElement} [options.mini=true] The
  *   small map: made, not made, made in another corner or as wide as so many pixels, or the page's own canvas. The page's style may set its
  *   width (`--wm-mini`) and how far from the page's top or foot it stands (`--wm-mini-top`).
+ * @param {{ text: string, url?: string }[]} [options.credits=[]] Whose data the map is made of, told at the foot of the open map, as open data asks.
  * @param {object} [options.frame] A panel of the page's own, in place of `createPanelFrame`'s: `{ element, body, title, sub, isOpen, open,
  *   close }`.
  * @param {() => boolean} [options.mayOpen] Whether the key and the small map open it just now.
@@ -237,6 +242,7 @@ export function createWorldMap({
   font,
   key = 'KeyM',
   mini = true,
+  credits = [],
   mayOpen = () => true,
   mayWarm = () => true,
   host = globalThis,
@@ -249,6 +255,7 @@ export function createWorldMap({
     doc = host.document;
   checkRows('createWorldMap', 'places', places, { name: 'text', x: 'number', z: 'number', 'kind?': Object.keys(PLACE_KINDS) });
   addPageStyle(doc, 'wm-style', WORLD_MAP_CSS);
+  checkRows('createWorldMap', 'credits', credits, { text: 'text', 'url?': 'text' });
   checkOptions('createWorldMap, colours', colours, [...Object.keys(MAP_LAND_COLOURS), ...Object.keys(MAP_LINE_COLOURS)]);
   if (land) {
     const known = places.map(place => (place.kind ? place : { ...place, kind: 'landmark' }));
@@ -268,7 +275,7 @@ export function createWorldMap({
     host,
     mount,
   });
-  const elements = layMap(doc, frame, say, { atlas, mini, mount });
+  const elements = layMap(doc, frame, say, { atlas, mini, mount, credits });
 
   // What the sheet of a land asks; its layers and what can be tapped are the record's own.
   const asked = {

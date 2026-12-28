@@ -2,10 +2,12 @@
  * Beds of embers in one mesh: a flat patch of glowing coals between the walls of each of many burnt houses, or on a forge's or a pyre's floor.
  *
  * ```js
+ * import { createParticleSystem } from 'roamwright/rendering/effects/particles.js';
  * import { emberBeds } from 'roamwright/rendering/effects/ember-beds.js';
  *
- * const bed = { corners: [[0, 0], [4, 0], [4, 3], [0, 3]], y: 0.35, phase: 0.2, heat: 1 };
- * scene.add(emberBeds([bed], particles.emberMaterial(0.07))); // `particles`, of `createParticleSystem`
+ * const particles = createParticleSystem({ scene, pointScale: { value: 1 }, sceneDepth, elapsed: () => seconds }),
+ *   bed = { corners: [[0, 0], [4, 0], [4, 3], [0, 3]], y: 0.35, phase: 0.2, heat: 1 }; // one bed: four corners in turn
+ * scene.add(emberBeds([bed], particles.emberMaterial(0.07)));
  * ```
  *
  * @level part

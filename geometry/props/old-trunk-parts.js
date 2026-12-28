@@ -21,7 +21,7 @@ import { TAU, lerp } from '../../math/numbers/scalar.js';
 import { definePart } from '../builder/assemble.js';
 import { C } from '../builder/primitives.js';
 import { sampleSurface } from '../shapes/sampled-surface.js';
-import { standAt, within } from './craft.js';
+import { standAt, withinOwn } from './craft.js';
 import { limb } from './limb.js';
 
 const SIDES = [40, 24, 14],
@@ -75,7 +75,7 @@ export const furrowedTrunk = definePart(
           Math.cos(turn) * out + share * leans * Math.cos(away),
         ];
       };
-    within(into, own.stuff, own, builder =>
+    withinOwn(into, own, builder =>
       sampleSurface(
         builder,
         Math.max(SIDES[detail], detail > 1 ? 0 : furrows * 2),
@@ -114,11 +114,12 @@ export const cutFace = definePart(
     proud: [0.03, 0, 1, 'm'],
     line: [0.11, 0.01, 1], // how thick a brow is, a share of its breadth
     nose: [true],
+    mouth: [0, 0, 1], // how wide its mouth is, a share of its breadth; none at 0
     folds: [4, 0, 12], // forked cuts down each cheek
     light: [0xb48967], // the brows and the cuts
     dark: [0x261f23], // the eyes
     middle: [0x493734], // the nose, and the folds beside it
-    stuff: ['wood'],
+    stuff: ['wood'], // or 'rock', in a standing stone
   },
   (into, own) => {
     const { wide, high, folds, detail } = own,
@@ -133,7 +134,7 @@ export const cutFace = definePart(
           y = up * high;
         return round ? [Math.sin(x / round) * (round + proud), y, Math.cos(x / round) * (round + proud) - round] : [x, y, proud];
       };
-    within(into, own.stuff, own, builder => {
+    withinOwn(into, own, builder => {
       const cut = (points, share, color, tip = 0.3) =>
         limb(
           builder,
@@ -211,6 +212,13 @@ export const cutFace = definePart(
           1.2,
           middle,
           0.8,
+        );
+      if (own.mouth)
+        cut(
+          [-1, -0.45, 0, 0.45, 1].map(across => [across * own.mouth, -0.32 - 0.03 * across ** 2]),
+          0.7,
+          dark,
+          0.6,
         );
     });
     return { middle: { at: own.at ? own.at.clone() : new Matrix4() } };

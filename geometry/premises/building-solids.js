@@ -3,6 +3,11 @@
  * (`createPrismField`, motion/solids/prism-field.js), with nothing in its doorways. Worker-safe.
  *
  * ```js
+ * const plan = {
+ *   name: 'Reading room',
+ *   outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
+ *   storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [6, 8], wide: 1.8 }] } }],
+ * };
  * const field = createPrismField(buildingSolids(readBuilding(plan)));
  * spaces.addOverhead(field); // walkers
  * spaces.solids.add(field); // flyers

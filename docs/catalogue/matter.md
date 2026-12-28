@@ -299,6 +299,21 @@ const swell = createLandSwells({ noise: createNoise(7).fbm, swells: true });
 
 **Gives back:** `swellAt(x, z, inland, held)`: metres to add to the ground at (x, z), `inland` metres from the shore; `held` (0 to 1) is how far the place is kept level.
 
+## A pool or a bowl that mirrors stars that are not there
+
+`createStarWater` of `rendering/water/star-water.js`. Water that holds a night sky whatever sky is over it: stars and a faint cloud of light in an inky black, for the pool of a dream, a seer's bowl or a well into another world. It is painted once and lit by nothing.
+
+```js
+import { Object3D } from 'three';
+import { addStillPool } from 'roamwright/rendering/water/still-pool.js';
+import { createStarWater } from 'roamwright/rendering/water/star-water.js';
+
+const court = new Object3D();
+addStillPool(court, { y: 0.4, radius: 4.2, segments: 48, material: createStarWater() });
+```
+
+**Gives back:** Unlit, and no fog lies on it.
+
 ## A rod, a rail or a tube bent round its corners
 
 `bentPath` of `geometry/shapes/bent-path.js`. The line of a rod or a tube that is bent, not mitred: straight runs with a round bend of one radius at each corner, as a bending machine or a smith's horn leaves them.
@@ -358,6 +373,20 @@ import { detailLens, withinDetailRange } from 'roamwright/runtime/frames/detail-
 let near = false;
 near = withinDetailRange(38 ** 2, near, detailLens(camera), [40, 46]); // comes at forty metres, goes at forty-six
 ```
+
+## A town of today on a hill lit by its street lamps
+
+`laySlopingStreets` of `rendering/towns/street-heights.js`. How high the streets of a town lie, for all its materials: over a street the lamps hang, dirt splashes and houses are mirrored, and in a town on a hill each street has a height of its own. The vertex shaders read it from a map of the ground; a level town needs none, its one height stands in `uStreet`.
+
+```js
+import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
+import { laySlopingStreets } from 'roamwright/rendering/towns/street-heights.js';
+
+const uniforms = cityUniforms();
+laySlopingStreets(uniforms, { heightAt: (x, z) => 12 + x * 0.05, x: -200, z: -200, width: 400, depth: 400 });
+```
+
+**Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js).
 
 ## A town seen from far off, from a handful of numbers
 
@@ -490,7 +519,7 @@ const uniforms = cityUniforms(),
 uniforms.uWet.value = 1; // it has rained
 ```
 
-**Gives back:** `uWet`: 0 dry to 1 in the rain; `uNight`: 0 by day to 1; `uLampMap` and `uLampRect`: the lamps' light over the ground (`lampTexels`, `lampMapTexture`), its red the street lamps' in the colour `uLampColour`, linear, its green, blue and alpha that of shop windows and of signs in the columns of `uGlowColours` (`glowTexels`); `uBeamMap` and `uBeamRect`: the lamps of what drives by (`street-beams.js`); `uStreet`: the height of the streets, metres, over which the lamps hang; `uMirror`, `uMirrorAt` and `uMirrorOn`: the street as wet ground mirrors it, the matrix from the world to that picture, and 1 while there is one (`city-wet-mirror.js`); `uPlain`: 1 while the town is drawn for that picture, where nobody sees the grain of a wall or what stands in a room, and 0 else. **Shown by:** [modern-town-traffic.js](../../examples/modern-town-traffic.js), [modern-town.js](../../examples/modern-town.js).
+**Gives back:** `uWet`: 0 dry to 1 in the rain; `uNight`: 0 by day to 1; `uLampMap` and `uLampRect`: the lamps' light over the ground (`lampTexels`, `lampMapTexture`), its red the street lamps' in the colour `uLampColour`, linear, its green, blue and alpha that of shop windows and of signs in the columns of `uGlowColours` (`glowTexels`); `uBeamMap` and `uBeamRect`: the lamps of what drives by (`street-beams.js`); `uStreet`: the height of the streets, metres, over which the lamps hang, and `uStreetMap` and `uStreetRect` how it changes on a hill (`street-heights.js`); `uMirror`, `uMirrorAt` and `uMirrorOn`: the street as wet ground mirrors it, the matrix from the world to that picture, and 1 while there is one (`city-wet-mirror.js`); `uPlain`: 1 while the town is drawn for that picture, where nobody sees the grain of a wall or what stands in a room, and 0 else. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js), [modern-town-traffic.js](../../examples/modern-town-traffic.js).
 
 ## Broken stone at the foot of a cliff
 
@@ -626,7 +655,7 @@ const groundAt = (x, z) => 30 * fbm(x / 100, z / 100, 4, 7);
 const grainAt = (u, v) => tfbm(u, v, 8, 3, 11);
 ```
 
-**Shown by:** [galata-ground/ground.js](../../examples/galata-ground/ground.js), [stage.js](../../examples/stage.js).
+**Shown by:** [galata-ground/ground.js](../../examples/galata-ground/ground.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
 
 ## How a vehicle lies on its way, on slopes and round bends
 
@@ -1036,7 +1065,7 @@ buildFitting(faces, { kind: 'bench', x: 0, y: 0, z: 0, yaw: 0, pick: 0.4 });
 scene.add(cityMesh(faces, createCityMaterial(cityUniforms())));
 ```
 
-**Gives back:** The mesh. **Shown by:** [modern-town-traffic.js](../../examples/modern-town-traffic.js).
+**Gives back:** The mesh. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js), [modern-town-traffic.js](../../examples/modern-town-traffic.js).
 
 ## The grain and the marks of skin, one image for everybody
 
@@ -1253,6 +1282,20 @@ outlineRound([left, right]); // the one or more lines round both
 ```
 
 **Gives back:** Metres along the edge, in order, and which of the outline's sides it is.
+
+## The walls round a house or a yard from its corners, with a gap for its door
+
+`outlineWalls` of `math/plane/outline-walls.js`. The plan of the walls round a house, a yard or a precinct: one stretch from each corner of its outline to the next, and two where a door stands in the middle of a side. What the walls are, courses of stone, planks or thorn, is for whoever builds them.
+
+```js
+import { rectangleCorners } from 'roamwright/math/plane/rectangles.js';
+import { outlineWalls } from 'roamwright/math/plane/outline-walls.js';
+
+const shed = outlineWalls(rectangleCorners(0, 0, 6, 4, 0.2), { door: 1, gap: 1.4 }); // [{ from: [x, z], to: [x, z], side: 0 }, ...]
+const jambs = shed.filter(({ jamb }) => jamb !== undefined); // the two pieces beside its door
+```
+
+**Gives back:** Each stretch: the side it stands in and, beside the door, whether it comes before it (0) or after it (1).
 
 ## Thousands of still things whose places are worked out once
 

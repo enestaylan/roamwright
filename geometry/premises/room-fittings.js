@@ -3,7 +3,13 @@
  * what of it stops a walker and what is walked on. Worker-safe.
  *
  * ```js
- * const { floors } = buildCell(building, building.cells[0]),
+ * const building = readBuilding({
+ *     name: 'Reading room',
+ *     outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
+ *     storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [6, 8], wide: 1.8 }] } }],
+ *   }),
+ *   [room] = building.rooms,
+ *   { floors } = buildCell(building, building.cells[0]),
  *   fitted = fitRoom(building, room, floors.get(room.id));
  * ```
  *

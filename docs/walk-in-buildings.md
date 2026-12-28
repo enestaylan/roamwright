@@ -10,11 +10,16 @@ Tell a building as data, its outline, its storeys, its rooms, doors and stairs, 
 import { createWalkInBuilding } from 'roamwright/rendering/premises/walk-in-building.js';
 import { createWalkInKit } from 'roamwright/rendering/premises/walk-in-kit.js';
 
+const plan = {
+  name: 'Reading room',
+  outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
+  storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [6, 8], wide: 1.8 }] } }],
+};
 const kit = createWalkInKit({ mirrored: skyTexture }), // once for a page: all its buildings share it
   building = createWalkInBuilding({ plan, kit, parent: scene, spaces });
 
-// each frame, `sky` as `updateRoomLight` takes it, `bodies` whoever may come to a door
-kit.update(dt, sky);
+// each frame, `daylight` the sky's light now as `updateRoomLight` takes it, `bodies` whoever may come to a door
+kit.update(dt, daylight);
 building.update(dt, { camera, bodies: [visitor, ...walkers], visitor });
 ```
 
@@ -64,11 +69,11 @@ const plan = {
 **`rooms`** is a room, or a cut into parts, each a room or cut again:
 
 ```js
-rooms: { cut: 'z', at: [6, 8.4], parts: [     // cut by lines z = 6 and z = 8.4, from the smaller number to the larger
+const rooms = { cut: 'z', at: [6, 8.4], parts: [ // cut by lines z = 6 and z = 8.4, from the smaller number to the larger
   { cut: 'x', into: 5, part: { name: 'class', use: 'classroom', doors: ['corridor'] } }, // five equal ones: class1 ... class5
   { name: 'corridor' },
   { cut: 'x', at: [10], parts: [{ name: 'hall' }, { name: 'office', doors: ['corridor'] }] },
-] }
+] };
 ```
 
 - `cut: 'x'` cuts by lines of equal x, `cut: 'z'` of equal z. `at` holds the lines in the plan's own metres, so one line may be checked against the map. A slanting one: `{ line: [[x, z], [x, z]], parts: [left, right] }`, as one looks from the first point to the second.
@@ -101,10 +106,12 @@ rooms: { cut: 'z', at: [6, 8.4], parts: [     // cut by lines z = 6 and z = 8.4,
 `'corridor'` alone is a usual door in the middle of the wall shared with that room. Else:
 
 ```js
-{ to: 'corridor', along: 0.2, wide: 0.9, high: 2.1, leaves: 1, kind: 'hinged' }
-{ at: [6, 8], wide: 1.8, high: 2.4, leaves: 2, name: 'main' }                          // no `to`: it leads out of doors
-{ at: [6, 8], kind: 'revolving', radius: 1.2 }
-{ at: [6, 8], glazed: { wide: 6, high: 3.4, across: 6, up: [2.3, 1.1] }, wide: 2, leaves: 2 } // within a glazed front
+const doors = [
+  { to: 'corridor', along: 0.2, wide: 0.9, high: 2.1, leaves: 1, kind: 'hinged' },
+  { at: [6, 8], wide: 1.8, high: 2.4, leaves: 2, name: 'main' }, // no `to`: it leads out of doors
+  { at: [6, 8], kind: 'revolving', radius: 1.2 },
+  { at: [6, 8], glazed: { wide: 6, high: 3.4, across: 6, up: [2.3, 1.1] }, wide: 2, leaves: 2 }, // within a glazed front
+];
 ```
 
 | Word           | What it is                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | If not said                  |

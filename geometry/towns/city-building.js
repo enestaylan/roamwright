@@ -6,12 +6,21 @@
  * ```js
  * import { buildHouse } from 'roamwright/geometry/towns/city-building.js';
  *
- * const house = buildHouse({
- *   footprint: [[0, 0], [12, 0], [12, -14], [0, -14]], // counter-clockwise seen from above; the first side is the front
- *   height: 21, use: 'home', age: 110, seed: 7,
- *   sides: ['street', 'party', 'court', 'party'],
- * });
+ * const footprint = [[0, 0], [12, 0], [12, -14], [0, -14]], // counter-clockwise seen from above; the first side is the front
+ *   sides = ['street', 'party', 'court', 'party'];
+ * const house = buildHouse({ footprint, sides, height: 21, use: 'home', age: 110, seed: 7 });
  * house.walls.position; // arrays for rendering/towns/city-material.js, house.glass for rendering/towns/city-glass.js
+ *
+ * // a way of building by its name, with what is to be otherwise: closed bays three windows wide, arched windows, a tiled roof
+ * const flats = { like: 'apartment', roof: 'hip', walling: { arch: 1, over: ['surround'], quoins: 0.5 }, extras: { oriels: 1 } };
+ * buildHouse({ footprint, sides, height: 20, style: { ...flats, bays: { windows: [3], at: 'middle', depth: 0.9, foot: 'brackets' } } });
+ * // narrow bays of boards at both ends of a lower house
+ * buildHouse({ footprint, sides, height: 13, style: { ...flats, bays: { windows: [1], at: 'ends', timber: true } } });
+ * // on a street that falls by 1.2 m along the front and on round the corner
+ * buildHouse({ footprint, sides, height: 18, style: 'apartment', falls: [[0, -0.5, -1.2], [-1.2, -1.6], [-1.6, 0], [0, 0]] });
+ * // one of several masses: a broad foot with shops, a slab of glass on it that ends in a lower and a higher part
+ * const [slab, crown] = [[[1, -2], [9, -2], [9, -12], [1, -12]], [[1, -2], [5, -2], [5, -12], [1, -12]]];
+ * buildHouse({ footprint, height: 12, style: 'ribbon', tiers: [{ top: 12 }, { outline: slab, top: 60, style: 'glass' }, { outline: crown, top: 74, style: 'glass' }] });
  * ```
  *
  * @level whole
@@ -20,7 +29,7 @@
  */
 
 import { createHash, mulberry32 } from '../../math/numbers/random.js';
-import { insetPolygon } from '../../math/plane/polygon.js';
+import { insetPolygon, insidePolygon, polygonCentre } from '../../math/plane/polygon.js';
 import { CityFaces, OPEN_SKY, wallFrame } from '../builder/city-surface.js';
 import { buildFront, divideFront } from './city-facade.js';
 import { buildGroundFloor } from './city-ground-floor.js';
@@ -29,26 +38,45 @@ import { buildRoof } from './city-roof.js';
 import { CITY_STYLES, dressHouse, pickStyle } from './city-styles.js';
 import { LEVEL } from './city-window.js';
 
+/**
+ * One part of a house that is given and not drawn by rule.
+ * @typedef {object} HouseTier
+ * @property {number} top The height it ends at over the house's foot, metres.
+ * @property {number} [foot] The height it begins at; that of the first part under its middle, or 0, if not given.
+ * @property {number[][]} [outline] Its own outline, `[x, z]`, counter-clockwise seen from above; the house's if not given.
+ * @property {HouseSpec['sides']} [sides] What its sides look at; all a street if not given.
+ * @property {HouseSpec['style']} [style] How it is built; as the house if not given.
+ * @property {boolean} [bare] True for a part whose roof carries no plant.
+ */
+
 const LEAST_TIER = 6; // metres from the edge to the middle of a part that steps back, at least
 
 /**
  * A house as a world describes it.
  * @typedef {object} HouseSpec
- * @property {number[][]} footprint Its outline, `[x, z]` in metres, counter-clockwise seen from above; it bulges outward everywhere,
- *   and the first side is the front.
+ * @property {number[][]} footprint Its outline, `[x, z]` in metres, counter-clockwise seen from above, hollow or not; the first side
+ *   is the front.
  * @property {number} height Metres to the top of its walls.
  * @property {number} [y] The height of its foot in the world; 0 if not given.
  * @property {string} [use] `home`, `office`, `shop` or `works`; `home` if not given.
  * @property {number} [age] Years; 60 if not given.
  * @property {number} [seed] The same seed gives the same house; 0 if not given.
- * @property {string} [style] The name of its row in the styles; found from use, age and height if not given.
+ * @property {string | (Partial<import('./city-styles.js').CityStyle> & { like: string })} [style] The name of its row in the styles, or that
+ *   row (`like`) with some of its fields changed; found from use, age and height if not given.
+ * @property {HouseTier[]} [tiers] The parts it is made of, in place of those drawn by rule: a podium with a slab on it, a crown that steps
+ *   back at heights of its own, two towers on one foot.
  * @property {Array<'street' | 'party' | 'court'>} [sides] What each side looks at; all a street if not given.
  * @property {Array<{ gap: number, rise: number }>} [views] What stands opposite each side: how far, and how high, metres.
+ * @property {Array<number[] | null>} [falls] How high the ground lies along each side over the foot, evenly spread from the side's left end to
+ *   its right: `[0, -1.6]` where the street falls by 1.6 m. The foot stands where the highest of its streets passes, so before a street none
+ *   is over 0. Level if not given.
  * @property {import('./city-shops.js').ShopDeals} [trades] What its shops sell and what their signs say; trades of its own if not given.
+ * @property {readonly import('./shop-trades.js').ShopTrade[]} [painted] The trades whose words an old painted sign on a bare wall of it may show.
  */
 
 // The parts of a house one over another, each stepped back from the one below: [{ outline, foot, top, roles }].
-function tiersOf({ footprint, height, sides }, style, dress) {
+function tiersOf({ footprint, height, sides, tiers: given }, style, dress) {
+  if (given) return givenTiers({ footprint, sides, given });
   const tiers = [{ outline: footprint, foot: 0, top: height, roles: sides }],
     most = style.setbacks ?? 0,
     glass = style.front === 'curtain',
@@ -70,6 +98,17 @@ function tiersOf({ footprint, height, sides }, style, dress) {
   return tiers;
 }
 
+function givenTiers({ footprint, sides, given }) {
+  const tiers = [];
+  for (const { outline = footprint, top, foot, sides: own, style, bare } of given) {
+    const [x, z] = polygonCentre(outline),
+      under = tiers.filter(tier => tier.outline !== outline && tier.top < top && insidePolygon(tier.outline, x, z)),
+      begins = foot ?? Math.max(0, ...under.map(tier => tier.top - 0.4)); // a little into the roof it stands on
+    tiers.push({ outline, foot: begins, top, style, bare, roles: own ?? (outline === footprint ? sides : outline.map(() => 'street')) });
+  }
+  return tiers;
+}
+
 /**
  * What a house will look like, without building it: for telling whether two neighbours are alike.
  *
@@ -81,8 +120,8 @@ function tiersOf({ footprint, height, sides }, style, dress) {
 export function houseLook({ use = 'home', age = 60, seed = 0, height, style }, styles = CITY_STYLES) {
   const random = mulberry32(seed),
     picked = pickStyle({ use, age, height }, random, styles),
-    name = style ?? picked,
-    row = styles[name];
+    name = style?.like ?? style ?? picked,
+    row = style?.like && styles[name] ? { ...styles[name], ...style } : styles[name];
   if (!row) throw new RangeError(`Unknown way of building "${name}". Expected one of: ${Object.keys(styles).join(', ')}`);
   return { name, style: row, dress: dressHouse(row, age, random) };
 }
@@ -110,18 +149,27 @@ export function buildHouse(spec, { level = LEVEL.near, styles = CITY_STYLES } = 
       level,
       age,
       trades: spec.trades,
+      painted: spec.painted,
       chance: (storey, bay, salt) => hash(storey, bay, salt),
     },
-    tiers = tiersOf(whole, style, dress);
-  tiers.forEach(({ outline, foot, top, roles }, tier) => {
+    tiers = tiersOf(whole, style, dress),
+    workOf = tier => {
+      if (!tier.style) return work;
+      const own = houseLook({ ...spec, style: tier.style }, styles);
+      return { ...work, style: own.style, dress: own.dress };
+    };
+  tiers.forEach((given, tier) => {
+    const { outline, foot, top, roles, bare } = given,
+      own = workOf(given);
     outline.forEach((from, side) => {
       const { frame, length } = wallFrame(from, outline[(side + 1) % outline.length], y),
         wall = { frame, length, foot, top, role: roles[side], side: side + tier * 8, view: spec.views?.[side] ?? OPEN_SKY };
+      if (tier === 0 && spec.falls?.[side]) wall.falls = spec.falls[side];
       if (length < 0.5) return;
-      if (tier === 0 && wall.role !== 'party') buildGroundFloor(work, wall, divideFront(work, wall).floors[0]);
-      buildFront(work, wall);
+      if (foot === 0 && wall.role !== 'party') buildGroundFloor(own, wall, divideFront(own, wall).floors[0]);
+      buildFront(own, wall);
     });
-    buildRoof(work, { outline, roles, y, top, highest: tier === tiers.length - 1 });
+    buildRoof(own, { outline, roles, y, top, highest: spec.tiers ? !bare : tier === tiers.length - 1 });
   });
   return { walls: work.walls.parts(), glass: work.glass.parts(), style: name };
 }

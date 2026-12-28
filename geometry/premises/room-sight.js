@@ -3,8 +3,12 @@
  * what is left of the picture; from out of doors through the windows and doors near enough. Pure arithmetic.
  *
  * ```js
- * const sight = createRoomSight(building);
- * sight.look({ eye: [4, 1.7, 3], matrix: camera's projection times view, reach: 40 }); // Set of the numbers of the cells that are seen
+ * const sight = createRoomSight(readBuilding({
+ *   name: 'Reading room',
+ *   outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
+ *   storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [6, 8], wide: 1.8 }] } }],
+ * }));
+ * sight.look({ eye: [4, 1.7, 3], matrix, reach: 40 }); // `matrix`: the camera's projection times its view; a Set of the numbers of the cells that are seen
  * ```
  *
  * @level part

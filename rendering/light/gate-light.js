@@ -7,7 +7,7 @@
  *
  * const light = createGateLight({ a: 0, at: [40, 0, 0], y: 0, half: 3, height: 6 }, { gone: [700, 1100] });
  * scene.add(light.mesh);
- * light.update(eye, canvas); // each frame: `eye`, the camera's place in the gate's frame
+ * light.update(camera.position, canvas); // each frame: the camera's place in the frame the light's mesh stands in
  * ```
  *
  * @level part

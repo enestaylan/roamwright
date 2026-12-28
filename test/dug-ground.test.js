@@ -29,6 +29,8 @@ test('the ground under a part is told in the part its own frame, turned and move
   near(under(0, 0), 0, 1e-9, 'nought at its joint');
   near(under(0, 3), 0.6, 1e-9, 'up the slope');
   assert.equal(underOf({})(4, 4), 0);
+  near(underOf({ at, groundAt: true }, { groundAt: slope })(0, 3), 0.6, 1e-9, 'the ground its site knows');
+  assert.equal(underOf({ at, groundAt: true }, {})(0, 3), 0, 'level where the site knows of none');
 });
 
 test('a bank stands over the ground along its line, whole where it is told of no gaps, its ends down to the ground', () => {
