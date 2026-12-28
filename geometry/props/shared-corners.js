@@ -7,6 +7,21 @@
  */
 
 /**
+ * Adds a sheet of four corners to those of a shape.
+ *
+ * @param {number[][]} corners The shape's corners so far, as `writeShared` takes them; `triangles` likewise.
+ * @param {number[]} triangles
+ * @param {number[][]} points `[x, y, z]` metres, one after another, counter-clockwise as they are seen.
+ * @param {number[] | number[][]} normal The way it faces, or each corner's where it is one piece of a bent face.
+ * @param {number | number[]} [tone=1] How bright it is, or its own colour.
+ */
+export function addSheet(corners, triangles, points, normal, tone = 1) {
+  const first = corners.length;
+  for (const [i, point] of points.entries()) corners.push([...point, ...(normal[0].length ? normal[i] : normal), tone]);
+  triangles.push(first, first + 1, first + 2, first, first + 2, first + 3);
+}
+
+/**
  * Writes a shape's corners and the triangles between them. A builder that will be cut into cells (`pb`) or keeps its triangles `apart` takes no shared corners, and gets
  * each triangle's own.
  *

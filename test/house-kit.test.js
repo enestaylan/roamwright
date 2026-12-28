@@ -118,6 +118,17 @@ test('a house kit with nothing passed but its shapes builds every form, build an
   for (const windows of lit) for (const w of windows) assert.equal(w.filter(Number.isFinite).length, 5);
 });
 
+test('a shuttered house has two leaves over each of its openings, and is else the house it was', () => {
+  const kit = createHouseKit({ shapes }),
+    wood = told => kit.housesFromSpecs([spec('hip', told)]).kits[KIT_KEYS.indexOf('wood')],
+    open = wood({ extra: () => {} }),
+    shut = wood({ extra: 'shuttered', leaf: [10 / 255, 8 / 255, 5 / 255] }),
+    leaves = (shut.position.length - open.position.length) / 3 / shapes.boxF.attributes.position.count;
+  assert.ok(leaves >= 8 && leaves % 2 === 0, leaves + ' leaves');
+  assert.deepEqual(shut.position.slice(0, open.position.length), open.position);
+  assert.deepEqual([...shut.color.slice(-3)], [10, 8, 5], 'in the color it is told');
+});
+
 test('a hollow house has no floor between its storeys, where a closed one has one at each', () => {
   const kit = createHouseKit({ shapes });
   // the level faces over the middle of its footprint, above the plinth and under the eaves

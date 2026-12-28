@@ -42,3 +42,5 @@ export { createDoorProps } from './prop-door.js';
 export { createTombProps } from './prop-tombs.js';
 export { stallCover } from './stall-cover.js';
 export { holdOf } from './hold-of.js';
+export { setVeinCrystals, strewCrystals } from './small-crystals.js';
+export { weld, writeShared } from './shared-corners.js';
