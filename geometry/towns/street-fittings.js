@@ -10,6 +10,7 @@
 import { C } from '../builder/primitives.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { SIDE, SURFACE } from '../builder/city-surface.js';
+import { buildStreetCart } from './street-cart.js';
 import { beside, sectionAt } from './street-plan.js';
 import { STREET_LEVELS } from './street-kinds.js';
 
@@ -31,7 +32,7 @@ const LAMP = { post: 8.2, arm: 1.7, low: 4.4 };
  * One thing on a pavement.
  * @typedef {object} Fitting
  * @property {string} kind What it is: `lamp`, `lantern`, `signal`, `sign`, `bin`, `bench`, `bollard`, `hydrant`, `letters`, `cabinet`,
- *   `bicycles` or `pit` (a tree's).
+ *   `bicycles`, `pit` (a tree's) or `cart`, which a world places itself, with its `form` ({@link geometry/towns/street-cart!CART_FORMS}).
  * @property {number} x Where it stands, metres; `y` its foot, `z` with `x`.
  * @property {number} ax The way along the street with the road before it; `az` with it, of length one.
  * @property {number} leg The number of its street in the plan.
@@ -337,6 +338,8 @@ const BUILDERS = {
   bench,
   bicycles,
   pit,
+  cart: (faces, { x, y, z, ax, az, pick, form = 'grill' }) =>
+    buildStreetCart(faces, form, { x, y, z, turn: Math.atan2(-az, ax), seed: Math.floor(pick * 997) }),
   bin(faces, { pick }) {
     faces.use(SURFACE.metal, pick < 0.5 ? C(0x2f3f38) : IRON, 0.6);
     faces.drum([0, 0.06, 0], 0.8, [0.23, 0.26], 10, false);
