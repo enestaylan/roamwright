@@ -13,7 +13,7 @@
  * Somebody wears one on a chain by the word `pendant` of their look (geometry/people/neck-chain.js).
  *
  * @level part
- * @need a pendant, a charm or an amulet, on a neck or on a table
+ * @need a pendant, a charm or an amulet on a chain round somebody's neck, or on a table
  * @module
  */
 import { Matrix4 } from 'three';

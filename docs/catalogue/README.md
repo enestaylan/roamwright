@@ -41,6 +41,7 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 - [a rod, a rail or a tube bent round its corners](matter.md#a-rod-a-rail-or-a-tube-bent-round-its-corners): `bentPath`
 - [a rutted cart track or a foot trail over the ground](matter.md#a-rutted-cart-track-or-a-foot-trail-over-the-ground): `createCartTrackMaterial`
 - [a sheet of water, clear at its edge and dark where it is deep](matter.md#a-sheet-of-water-clear-at-its-edge-and-dark-where-it-is-deep): `createSimpleWater`
+- [a small raised picture on a pendant, a brooch, a seal or a plaque](matter.md#a-small-raised-picture-on-a-pendant-a-brooch-a-seal-or-a-plaque): `drawRelief`
 - [a texture from a few lines of arithmetic](matter.md#a-texture-from-a-few-lines-of-arithmetic): `pixelTexture`
 - [a thing drawn finely near by, with no flicker at the edge](matter.md#a-thing-drawn-finely-near-by-with-no-flicker-at-the-edge): `detailLens`
 - [a town of today on a hill lit by its street lamps](matter.md#a-town-of-today-on-a-hill-lit-by-its-street-lamps): `laySlopingStreets`
@@ -371,6 +372,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a part of my own, and a whole put together from parts](part.md#a-part-of-my-own-and-a-whole-put-together-from-parts): `definePart`
 - [a patch of rock, rubble or ash, or a few boulders, put down on any ground for as long as they are shown](part.md#a-patch-of-rock-rubble-or-ash-or-a-few-boulders-put-down-on-any-ground-for-as-long-as-they-are-shown): `layOnGround`
 - [a pedal cab, a rickshaw or a carrier's tricycle](part.md#a-pedal-cab-a-rickshaw-or-a-carriers-tricycle): `cabBench`
+- [a pendant, a charm or an amulet on a chain round somebody's neck, or on a table](part.md#a-pendant-a-charm-or-an-amulet-on-a-chain-round-somebodys-neck-or-on-a-table): `pendant`
 - [a pergola, an arbour, a covered walk or a vine on a trellis in a garden or before a house](part.md#a-pergola-an-arbour-a-covered-walk-or-a-vine-on-a-trellis-in-a-garden-or-before-a-house): `pergola`
 - [a person does one of the known acts by its name](part.md#a-person-does-one-of-the-known-acts-by-its-name): `actOf`
 - [a picture finished as a film is: glow, shade in the corners, a grade](part.md#a-picture-finished-as-a-film-is-glow-shade-in-the-corners-a-grade): `createPostProcessing`

@@ -3481,6 +3481,21 @@ const into = { mesh: new VehicleMesh(), glass: new VehicleMesh(), level: 0 }; //
 cabBench(into, { wide: 1.1, hood: 0.8 }).seats.length; // 2
 ```
 
+## A pendant, a charm or an amulet on a chain round somebody's neck, or on a table
+
+`pendant` of `geometry/people/pendant-part.js`. A pendant: a small picture in relief on a loop, for a chain round somebody's neck, a key ring or a jeweller's tray. The head of an eagle, a leaf, a sun, a drop and a plain disc are the engine's; any other is drawn in strokes of your own (geometry/shapes/drawn-relief.js).
+
+```js
+import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
+import { pendant } from 'roamwright/geometry/people/pendant-part.js';
+
+const into = new GeometryBuilder();
+pendant(into, { form: 'eagle', metal: 0xb9bcc0, dark: 0.8 }); // of old silver, 28 mm high
+pendant(into, { form: 'sun', high: 0.034, deep: 0.003, metal: 0xc9a13b, dark: 0.3 }); // broad and thin, of gold
+pendant(into, { form: 'leaf', high: 0.05, wide: 0.7, looks: 'left', metal: { color: 0x8a5a34, of: 'iron' } }); // long, of copper
+pendant(into, { strokes: [{ line: [[0, 0], [0, 1]], wide: [0.2, 0.05], high: 0.15 }] }); // one stroke of one's own
+```
+
 ## A pergola, an arbour, a covered walk or a vine on a trellis in a garden or before a house
 
 `pergola` of `geometry/towns/arbour-parts.js`. A walk under leaves: two rows of posts with beams along them and laths across, a climber grown up the posts and over the top, hanging where it has passed the edge, with its fruit under the laths. The plants go into the site's `plant`, a list the world grows with its others; without one the timber stands bare. Worker-safe.

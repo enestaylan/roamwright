@@ -13,7 +13,6 @@
  * ```
  *
  * @level part
- * @need a necklace, a chain or an amulet round somebody's neck
  * @module
  */
 import { Matrix4, Vector3 } from 'three';

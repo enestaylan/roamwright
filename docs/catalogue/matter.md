@@ -374,6 +374,19 @@ water.timeUniform.value = seconds; // once a frame
 
 **Gives back:** `mesh`, `material`, `timeUniform`, `update`, `dispose`. **Ends:** `dispose()`. **Shown by:** [small-world-land.js](../../examples/small-world-land.js).
 
+## A small raised picture on a pendant, a brooch, a seal or a plaque
+
+`drawRelief` of `geometry/shapes/drawn-relief.js`. A relief drawn in strokes: a small raised picture with an outline of its own, as on a pendant, a brooch, a seal, a coin or a plaque over a door. Each stroke is a line that swells and thins and stands up round over the others; one that is `cut` goes down into them. Where strokes meet the ground between them is darker, as old silver is.
+
+```js
+import { drawRelief } from 'roamwright/geometry/shapes/drawn-relief.js';
+
+// a sprig: its stalk, two leaves beside it and a line cut into each
+const leaf = side => ({ line: [[0, 0.1], [side * 0.3, 0.5], [side * 0.34, 0.8]], wide: [0.03, 0.13, 0.01], high: 0.1 });
+const vein = side => ({ line: [[side * 0.08, 0.2], [side * 0.3, 0.6]], wide: [0.012, 0.004], high: 0.03, cut: true });
+drawRelief(into, [{ line: [[0, 0], [0, 1]], wide: [0.03, 0.02], high: 0.12 }, leaf(-1), leaf(1), vein(-1), vein(1)], { size: 0.2, colour: [0.5, 0.36, 0.1] });
+```
+
 ## A texture from a few lines of arithmetic
 
 `pixelTexture` of `rendering/gpu/textures.js`. Textures from pixels a function works out or a canvas draws, and how they reach the graphics card without holding a frame.
