@@ -18,11 +18,11 @@ const STUFFS = {
   stone: { roughness: 0.85 },
   polished: { roughness: 0.22, metalness: 0.05 },
   clear: { roughness: 0.06, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false },
-  flame: { emissive: 0xffffff, emissiveIntensity: 0.9 },
 };
 const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true });
 renderer.setSize(innerWidth, innerHeight, false);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.setScissorTest(true);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 
@@ -34,6 +34,7 @@ const scene = new THREE.Scene(),
   materials = Object.fromEntries(
     Object.entries(STUFFS).map(([stuff, look]) => [stuff, new THREE.MeshStandardMaterial({ vertexColors: true, ...look })]),
   );
+materials.flame = new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(3, 3, 3) }); // as a room's: its hue in its vertices, over white
 scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.03).texture;
 floor.receiveShadow = wall.receiveShadow = sun.castShadow = true;
 sun.shadow.mapSize.set(4096, 4096);
@@ -42,11 +43,12 @@ scene.add(sun, sun.target, floor, wall);
 let shown = null;
 
 window.stand = ({ rows }) => {
+  if (!rows) return []; // a shot of `cells` sets each up as it is drawn
   shown?.traverse(({ geometry }) => geometry?.dispose());
   shown?.removeFromParent();
   shown = new THREE.Group();
   scene.add(shown);
-  const into = Object.fromEntries(Object.keys(STUFFS).map(stuff => [stuff, new GB()])),
+  const into = Object.fromEntries(Object.keys(materials).map(stuff => [stuff, new GB()])),
     drawn = () => Object.values(into).reduce((sum, builder) => sum + builder.drawn, 0) / 3,
     told = rows.map(({ thing, hall, x = 0, y = 0, z = 0, yaw = 0, ...words }) => {
       const before = drawn();
@@ -64,16 +66,21 @@ window.stand = ({ rows }) => {
   return told;
 };
 
-window.look = ({ eye, aim, fov = 32, turn = 0.5, high = 0.45, wall: behind = null, paint = [0xa9a69f, 0xd8d6d0], dark = false }) => {
+// Draws what stands there into a part of the picture, `[left, top, wide, high]` in pixels.
+function draw(
+  { eye, aim, fov = 32, turn = 0.5, high: up = 0.45, wall: behind = null, paint = [0xa9a69f, 0xd8d6d0], dark = false },
+  [left, top, wide, high],
+) {
   const box = new THREE.Box3().setFromObject(shown),
     ball = box.getBoundingSphere(new THREE.Sphere()),
     at = aim ? new THREE.Vector3(...aim) : ball.center;
   camera.fov = fov;
+  camera.aspect = wide / high;
   if (eye) camera.position.set(...eye);
   else {
     const narrow = Math.min(1, camera.aspect),
       off = (ball.radius * 0.64) / Math.sin((fov * Math.PI) / 360) / narrow;
-    camera.position.set(Math.sin(turn), high, Math.cos(turn)).normalize().multiplyScalar(off).add(at);
+    camera.position.set(Math.sin(turn), up, Math.cos(turn)).normalize().multiplyScalar(off).add(at);
   }
   camera.lookAt(at);
   camera.updateProjectionMatrix();
@@ -92,6 +99,8 @@ window.look = ({ eye, aim, fov = 32, turn = 0.5, high = 0.45, wall: behind = nul
     .add(ball.center);
   Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 0.1, far: reach * 6 });
   sun.shadow.camera.updateProjectionMatrix();
+  renderer.setViewport(left, innerHeight - top - high, wide, high);
+  renderer.setScissor(left, innerHeight - top - high, wide, high);
   renderer.render(scene, camera);
   return {
     metres: box
@@ -99,5 +108,14 @@ window.look = ({ eye, aim, fov = 32, turn = 0.5, high = 0.45, wall: behind = nul
       .toArray()
       .map(v => +v.toFixed(2)),
   };
+}
+
+window.look = ({ cells, cols = cells?.length, ...shot }) => {
+  if (!cells) return draw(shot, [0, 0, innerWidth, innerHeight]);
+  const [wide, high] = [Math.floor(innerWidth / cols), Math.floor(innerHeight / Math.ceil(cells.length / cols))];
+  return cells.map((cell, i) => ({
+    made: window.stand(cell),
+    ...draw(cell, [(i % cols) * wide, Math.floor(i / cols) * high, wide, high]),
+  }));
 };
 window.done = true;
