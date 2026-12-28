@@ -145,6 +145,62 @@ A palace or a keep on a height stands on `batteredPlatform` (`battered-parts.js`
 
 Round and curved buildings have parts of their own: `round-hall-parts.js` (tiers of seats round a floor, a cone of a roof with its smoke hole), `vault-parts.js` (the round roof of a barn, a net of strands and stones under a vault). `timber-yard-parts.js` stacks logs (`burnt` chars a share of them) and holds a hull on its slip. What is open to its rafters, a smithy or a barn, has the `beamRoof` of `shed-parts.js`; `plankBridge` (`bridge-parts.js`) crosses a ditch on piles that reach whatever ground is under them, or arches over it with `rise`, its rails on `posts`; `laidHide` (`yard-parts.js`) covers a seat or a floor; `soakingPit` (`pit-parts.js`) is a tanner's or a dyer's; and a `railFence` told `follows` goes up and down with its ground.
 
+## A great tower, a town wall and the houses inside it
+
+Each of these is one call, and each is made of parts that stand by themselves too:
+
+- `greatTower` (`great-tower.js`): a round tower of any age. Rows of windows, slits and gun holes, bands of brick, a gallery with merlons or an iron rail, a set-back drum, a roof of seamed sheets with dormers, a door high in the wall and a stair to it. A lighthouse and a squat keep are the same call with other numbers. Its parts: `piercedDrum` (`pierced-drum.js`), whose openings are truly let into the wall, `galleryRing`, `seamedCone` and `stairAround` (`tower-head-parts.js`).
+- `townWall` (`town-wall.js`): a wall along any line over any ground, with its towers (`square`, `half` or `round`, open or under a cone) and its gates, their leaves ajar or shut. `rampart` (`rampart.js`) is a stretch of it, sound, robbed or fallen: a yard's low wall as well.
+- `oldTownHouse` (`overhung-houses.js`): a house of a steep old quarter, of one of the kinds in `OVERHUNG_HOUSES`, which `defineKind('house', ...)` takes too. `rubbleStorey`, `overhungStorey` and `ridgedRoof` (`overhung-parts.js`) make a stone ground floor with barred windows, timber floors thrust out over the street on struts, with a bay, lattices and shutters, and a low roof with broad eaves that sags a little.
+
+```js
+import { createHouseKit, createUnitShapes } from 'roamwright';
+import { greatTower } from 'roamwright/geometry/towns/great-tower.js';
+import { oldTownHouse } from 'roamwright/geometry/towns/overhung-houses.js';
+import { townWall } from 'roamwright/geometry/towns/town-wall.js';
+
+const houses = createHouseKit({ shapes: createUnitShapes() });
+const site = houses.site(houses.kitNew(), { seed: 4 });
+greatTower(site, { wide: 9, high: 24, bands: [{ up: 8 }], cone: 9, door: 3 });
+const line = [[-50, 14], [0, 20], [45, 10]]; // prettier-ignore
+const { gates, walk } = townWall(site, {
+  line,
+  high: 8,
+  courses: {}, // of brick, as many as it has room for
+  towers: [{ at: 20 }, { at: 78, form: 'half' }],
+  gates: [{ at: 50, wide: 3.2, ajar: 1.2 }],
+});
+const parts = { upper: { storeys: 2, wall: 0x8c4a36, bay: { wide: 2.6, out: 0.6 } } };
+oldTownHouse(site, { aside: 30, wide: 7, deep: 8, seed: 3, parts });
+```
+
+Around them stand, each as one call that fits any place by its numbers:
+
+- `domedHall` (`domed-hall.js`): four walls under a dome of lead, with a pierced drum, a porch of arches and a slender tower where you ask for them. It is a small mosque, a church, a bathhouse lit by the holes of its dome, or a tomb. `sheetDome` and `domedPorch` are its parts.
+- `gabledHall` (`gabled-hall.js`): a long hall under a roof of tiles, with an arched gable for bells and a round end where you ask for them: a church of friars, a barn, a guildhall.
+- `slenderTower` (`slender-tower.js`): a many-sided shaft on a square foot, with balconies on corbels and a pointed cap: a minaret, the chimney of a works, a harbour light. `finial` (`finial.js`) is the ball, cross, crescent or vane on top of a roof.
+- `wallFountain` (`wall-fountain.js`): a niche with its spouts over a trough, at a street's corner or where a herd drinks.
+- `openGraves` (`open-graves.js`): graves in the open, as they were dug, their stones told by weight: slabs, turbans of stone, crosses, or cairns.
+- `planCloseRows` (`close-rows.js`): the plots of houses that stand close along crooked lanes, and which of them are empty.
+
+A house across the valley is the same house with `detail: 1`: a thousand of them are a million triangles.
+
+```js
+import { createHouseKit, createUnitShapes } from 'roamwright';
+import { planCloseRows } from 'roamwright/geometry/towns/close-rows.js';
+import { domedHall } from 'roamwright/geometry/towns/domed-hall.js';
+import { oldTownHouse } from 'roamwright/geometry/towns/overhung-houses.js';
+
+const houses = createHouseKit({ shapes: createUnitShapes() });
+const site = houses.site(houses.kitNew(), { seed: 5 });
+domedHall(site, { aside: -30, wide: 10, porch: 3, tower: 19 });
+const lanes = [{ line: [[0, 0], [30, 8], [55, 40]], width: 3 }]; // prettier-ignore
+for (const { x, z, wide, deep, turn } of planCloseRows({ lanes, seed: 5 }))
+  oldTownHouse(site, { aside: x, ahead: z, turn, wide, deep, detail: 1 });
+```
+
+The kit's kind `brick` holds the courses in such a wall and any wall of nothing but brick.
+
 ## A part of your own
 
 ```js
@@ -212,6 +268,25 @@ const kit = houses.kitNew();
 const into = houses.site(kit, { x: 4, z: 2, rot: 0.3, seed: 5 });
 boxWall(into, { wide: 6, deep: 4, high: 3, storeys: 1, wall: 0xb9ae98 }); // no roof on it yet
 wallDoor(into, { color: 0x3f6fae }); // and a blue door
+```
+
+Its kinds become meshes in weathered stuffs, or in others of yours. `into.metal` takes sheets of lead, copper or tin for a roof, a dome or a finial:
+
+```js
+import { Group } from 'three';
+import { createHouseKit, createUnitShapes } from 'roamwright';
+import { TRS } from 'roamwright/geometry/builder/primitives.js';
+import { createBuildingStuffs } from 'roamwright/rendering/towns/building-stuffs.js';
+import { createHouseKitMeshes } from 'roamwright/rendering/towns/house-kit-meshes.js';
+
+const shapes = createUnitShapes(),
+  kit = createHouseKit({ shapes }).kitNew(),
+  stuffs = createBuildingStuffs({ age: 0.3 }),
+  tower = new Group();
+kit.rubble.add(shapes.cyl16, [0.42, 0.39, 0.32], TRS(0, 0, 0, 4, 6, 4));
+kit.metal.add(shapes.cone, [0.11, 0.12, 0.13], TRS(0, 6, 0, 4.6, 3, 4.6));
+createHouseKitMeshes({ materials: stuffs.materials }).kitStatic(kit, tower);
+await stuffs.ready;
 ```
 
 A roof that is stood upon, or seen from close by, is laid tile by tile with `tiledSlope` (`geometry/towns/tiled-slope.js`), a hole through it where you say:

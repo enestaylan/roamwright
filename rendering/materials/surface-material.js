@@ -5,8 +5,12 @@
  *
  * ```js
  * const { surfaceMaterial } = createSurfaceMaterialFactory(),
- *   wall = surfaceMaterial({ kind: 'tri', vc: true, tex: stone, scale: 0.17 });
+ *   wall = surfaceMaterial({ kind: 'tri', vc: true, tex: stone, scale: 0.17 }),
+ *   cut = surfaceMaterial({ kind: 'tri', vc: true, tex: blocks, scale: 0.34, fine: 1.2, grain: plaster });
  * ```
+ *
+ * `fine` lays a grain over a triplanar surface for who stands near: its own tile again, smaller, which suits earth and rock. Where the tile shows
+ * joints that would draw little stones within the stones, so `grain` names another tile for it.
  *
  * @level part
  * @need stone, plaster, brick, wood, roofs and people's clothes, all of one family
@@ -89,7 +93,8 @@ const SCALE = 'uLook.x',
   WALL_LAMP = 'uMore.z',
   ROOF_TILE = 'uFloors.x';
 
-function defaultSurfaceUniforms() {
+/** @returns {Record<string, { value: unknown }>} The uniforms such materials read where no world gives its own: a dry day. */
+export function defaultSurfaceUniforms() {
   return {
     uNight: { value: 0 },
     uNightSky: { value: 1 },
@@ -242,11 +247,13 @@ ${roofColorGLSL({ scale: SCALE, gain: GAIN })}
     } else if (triPlain) {
       map = `/* glsl */
 ${triplanarColor({ texture: 'uTex', scale: SCALE, gain: GAIN, height: 'gH', level: LEVEL, athwart: ATHWART })}
-float wallHeight = vWy - 1000.0 * step(500.0, vWy);${beddedRockGLSL(TRI_BEDS)}${fineGrainGLSL(FINE, LEVEL, ATHWART)}${mossAndLichenGLSL({
-        scale: SCALE,
-        moss: MOSS,
-        tagged: TRI_TAG,
-      })}${weatheredWallGLSL({ wash: TRI_WASH, dustTint: wallDustTint, lampWash, gas: GAS, enabled: TRI_TAG })}`;
+float wallHeight = vWy - 1000.0 * step(500.0, vWy);${beddedRockGLSL(TRI_BEDS)}${fineGrainGLSL(FINE, LEVEL, ATHWART, !!options.grain)}${mossAndLichenGLSL(
+        {
+          scale: SCALE,
+          moss: MOSS,
+          tagged: TRI_TAG,
+        },
+      )}${weatheredWallGLSL({ wash: TRI_WASH, dustTint: wallDustTint, lampWash, gas: GAS, enabled: TRI_TAG })}`;
     } else {
       map = `/* glsl */
 ${triplanarColor({ texture: 'uTex', scale: SCALE, gain: GAIN, height: 'gH' })}${options.tag ? '\nfloat wallHeight = vWy - 1000.0 * step(500.0, vWy);' : ''}${
@@ -267,6 +274,7 @@ ${triplanarColor({ texture: 'uTex', scale: SCALE, gain: GAIN, height: 'gH' })}${
       uWind: windUniform,
       uDamp: surfU.uDamp,
     };
+    if (triPlain && options.grain) uniforms.uGrain = { value: options.grain };
     if (lampWash) {
       uniforms.uGas = surfU.uGas;
       uniforms.uLampMap = surfU.uLampMap;
@@ -312,7 +320,8 @@ ${triplanarColor({ texture: 'uTex', scale: SCALE, gain: GAIN, height: 'gH' })}${
       (leaf && !useTranslucency ? ':notrans' : '') +
       (!useRelief ? ':norelief' : '') +
       (options.planked ? ':planked' : '') +
-      (rock ? ':rock' : '');
+      (rock ? ':rock' : '') +
+      (triPlain && options.grain ? ':grain' : '');
     const cacheKey =
       (triPlain
         ? 'surf:tri:' + [!!options.flat, useLamp].join(':') + (lampWash ? '' : ':nolamp')
@@ -391,7 +400,7 @@ ${triplanarColor({ texture: 'uTex', scale: SCALE, gain: GAIN, height: 'gH' })}${
       },
       declarations:
         (hasCloudShade ? cloudShadeGLSL : '') +
-        `\nuniform sampler2D uTex; uniform float uNight, uNightSky, uDamp;${lampWash ? ' uniform vec3 uGas;' : ''} uniform vec4 uLook, uMore, uFloors; ` +
+        `\nuniform sampler2D uTex;${uniforms.uGrain ? ' uniform sampler2D uGrain;' : ''} uniform float uNight, uNightSky, uDamp;${lampWash ? ' uniform vec3 uGas;' : ''} uniform vec4 uLook, uMore, uFloors; ` +
         projectedVaryings +
         (leaf
           ? ' varying float vLeaf; varying vec3 vCard; varying vec3 vBark; uniform float uSunLight; uniform sampler2D uLeafCards; uniform mediump sampler2DArray uBark;'

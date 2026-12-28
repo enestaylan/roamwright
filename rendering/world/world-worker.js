@@ -1,5 +1,5 @@
 /**
- * The worker of a world made with `createWorld`: it builds people's bodies, fills the clouds' tiles and
+ * The worker of a world made with `createWorld`: it builds people's bodies, fills the tiles of the clouds and of what is built, paints the ground and
  * takes the pictures of trees seen from afar, which no frame has time for.
  * `createWorldWorkers` (rendering/world/world-workers.js) starts it.
  *

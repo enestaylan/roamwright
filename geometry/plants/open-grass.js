@@ -1,8 +1,9 @@
 /**
  * The grass of an open country, cell by cell round the eye: from what its ground is like at a place it says which tuft stands there, how high, how dry
  * and in what colour, and what else has its place among them: tide wrack on a shore, a wood's ferns, flowers, dead leaves where nothing grows. What
- * a tuft patch asks (`rendering/plants/plant-tuft-patch.js`). Two countries to begin from: `OPEN_GRASS.meadow`, and `OPEN_GRASS.steppe`, whose grass stands
- * in thin bunches, cured to straw. Worker-safe, and nothing is allocated for a tuft.
+ * a tuft patch asks (`rendering/plants/plant-tuft-patch.js`). Four to begin from: `OPEN_GRASS.meadow`; `OPEN_GRASS.steppe`, whose grass stands
+ * in thin bunches, cured to straw, and `OPEN_GRASS.bunches`, the same on ground as `createNaturalCover` tells it, green where it is damp; and
+ * `OPEN_GRASS.lawn`, mown short. Worker-safe, and nothing is allocated for a tuft.
  *
  * ```js
  * import { createOpenGrass } from 'roamwright/geometry/plants/open-grass.js';
@@ -62,6 +63,34 @@ export const OPEN_GRASS = Object.freeze({
     fair: Object.freeze([0.62, 0.3]),
     parched: cover => cover[2] + cover[0],
   }),
+  bunches: Object.freeze({
+    growth: Object.freeze({
+      ...{ short: 0.14, tall: 0.46, rank: 0.1, cover: 0.86, tussock: 1.3, plant: 'bunch' },
+      green: Object.freeze([0.96, 1.04, 0.72]),
+      straw: Object.freeze([1.3, 1.16, 0.84]),
+    }),
+    soil(cover, out) {
+      out.damp = cover[1] * 0.8;
+      out.dry = cover[0] * 0.75;
+      out.stones = cover[2] * 0.6;
+    },
+    hardpan: Object.freeze([0.5, 0.5]),
+    cured: Object.freeze([0.8, 1]),
+    fair: Object.freeze([0.5, 0.45]),
+    parched: cover => cover[0],
+  }),
+  lawn: Object.freeze({
+    growth: Object.freeze({ short: 0.07, tall: 0.105, rank: 0.02, cover: 1, tussock: 0.7 }),
+    soil(cover, out) {
+      out.damp = cover[1] * 0.4;
+      out.dry = cover[0] * 0.5;
+      out.stones = cover[2];
+    },
+    hardpan: null,
+    cured: null,
+    fair: Object.freeze([2, 2]), // mown before anything flowers
+    parched: () => 0,
+  }),
 });
 
 const SHORE = -0.7, // metres of water: nearer the water's level than this the ground is too wet for grass
@@ -77,7 +106,7 @@ const SHORE = -0.7, // metres of water: nearer the water's level than this the g
  * @param {(x: number, z: number) => number} country.ground The ground's height, metres.
  * @param {(x: number, z: number) => number} country.depth Metres of water there; less than 0 on dry land.
  * @param {(x: number, z: number, out: number[]) => ArrayLike<number>} country.coverAt What the ground is like: `[dry, damp, stony, built over]`.
- * @param {(x: number, z: number, out: number[]) => ArrayLike<number>} country.colorAt Its sRGB colour, 0 to 255.
+ * @param {(x: number, z: number, out: number[]) => ArrayLike<number>} country.colorAt Its sRGB colour, whole numbers from 0 to 255.
  * @param {(x: number, z: number, cover: ArrayLike<number>) => boolean} [country.bare] Where none grows: a road, a town, a field of corn.
  * @param {(x: number, z: number) => number} [country.clearOf] How much of it stands at a place, 0 to 1: less about what has trodden it down.
  * @param {(ix: number, iz: number, cell: number, spot: object) => boolean} [country.setOut] Which cells have a place for something set out

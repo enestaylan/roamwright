@@ -8,7 +8,8 @@
 import { dim } from '../../math/numbers/color.js';
 import { lerp, sstep } from '../../math/numbers/scalar.js';
 import { HEAD } from '../bodies/figure-bones.js';
-import { addSheet } from './laid-sheet.js';
+import { crown, onCrown, onHead } from './headwear-crown.js';
+import { HEADWEAR_OF_OLD, crownOfOld } from './headwear-of-old.js';
 import { C, stick, TRS } from '../builder/primitives.js';
 import { VEIL } from './scarves-today.js';
 import { PART } from './sewn-lines.js';
@@ -17,21 +18,9 @@ const TAU = Math.PI * 2,
   FREE = 32000,
   BLACK = C(0x17181a),
   STRAP = C(0x23211f),
-  AS_WORN = { hung: at => at }, // what is on the head is made where it is
   BARE = { hold: 0.93, over: 0.006 }; // what is under a cap reaches so far out toward it, and so far under its top (metres)
 
-/**
- * The crown of something worn on the head: round the head at a height between its rim and its top.
- * @typedef {object} Crown
- * @property {number[]} half Half its breadth and half its depth at the rim, metres.
- * @property {number} middle How far before the head's axis its middle lies.
- * @property {number} top The height of its top.
- * @property {function(number): number} rim The height of its rim at an angle from the front.
- * @property {number[]} round How it closes to the top: the powers of its breadth and of its height over a quarter turn.
- * @property {function(number, number): number} [full] How much wider it is at an angle and a share of the way up.
- */
-
-/** @type {Record<string, Crown>} */
+/** @type {Record<string, import('./headwear-crown.js').Crown>} */
 const CROWNS = {
   cap: {
     half: [0.0885, 0.104],
@@ -67,55 +56,6 @@ const CROWNS = {
   },
 };
 
-const turned = a => ((((a + Math.PI) % TAU) + TAU) % TAU) - Math.PI; // the same angle, -pi to pi
-
-// The point of a crown at an angle from the front and a share of the way from the rim to its top.
-function onCrown({ half, middle, top, rim, round, full }, a, t, off = 0) {
-  const q = (t * Math.PI) / 2,
-    wide = Math.cos(q) ** round[0] * (full ? full(turned(a), t) : 1),
-    low = rim(a);
-  return [
-    Math.sin(a) * (half[0] * wide + off * Math.cos(q)),
-    low + (top - low) * Math.sin(q) ** round[1] + off * Math.sin(q),
-    middle + Math.cos(a) * (half[1] * wide + off * Math.cos(q)),
-  ];
-}
-
-// Lays rows of points on the head, each given as [angle, points], in one colour or by place.
-const onHead = (made, rows, how) => addSheet(made, AS_WORN, { rows, follows: () => [HEAD, 1], ...how });
-
-// The crown as a sheet, its edge turned in; `panels` gores, sewn to one another.
-function crown({ made, low }, shape, { colour, tag, panels = 0, off = 0 }) {
-  const around = low ? 12 : 48,
-    up = low ? 4 : 11,
-    rows = [];
-  for (let i = 0; i < around; i++) {
-    const a = (i / around) * TAU,
-      inner = onCrown(shape, a, 0, -0.006);
-    rows.push([
-      [inner[0], inner[1] + 0.012, inner[2]],
-      ...Array.from({ length: up + 1 }, (_, j) => onCrown(shape, a, Math.min(0.995, (j / up) ** 0.9), off)),
-    ]);
-  }
-  onHead(made, rows, {
-    round: true,
-    colour: (_i, j) => (j ? colour : dim(colour, 0.4)),
-    tag,
-    lines: (i, j) => {
-      // a gore is as broad as the crown is round there, and its seams meet at the top
-      const apart = panels ? Math.abs((((i / around) * panels + 0.5) % 1) - 0.5) / panels : 1,
-        t = Math.max(0, j - 1) / up;
-      return [
-        Math.round(t * 130),
-        panels ? Math.round(apart * 560 * Math.cos((t * Math.PI) / 2)) : FREE,
-        FREE,
-        Math.round(rows[i][j][1] * 1000),
-      ];
-    },
-    cut: [0, PART.collar, 14, 0],
-  });
-}
-
 // A peak before a crown: `wide` radians to either side, reaching `out` metres, bowed down by `bow` at its sides.
 function peak({ made, low }, shape, { colour, tag, wide, out, bow, down }) {
   const across = low ? 6 : 22,
@@ -142,8 +82,9 @@ function peak({ made, low }, shape, { colour, tag, wide, out, bow, down }) {
 
 const RIMS = { half: [0.0245, 0.0195], corner: 2.7, thick: 0.0028, before: 0.0155, low: 0.004 }; // a lens' rim about the eye, metres
 
-/** Each is given the builder and its kit (carried-today.js), a colour and the place of the eyes. */
+/** Each is given the builder and its kit (carried-today.js), a colour, the place of the eyes, and what is told of it (headwear-of-old.js). */
 export const HEADWEAR = Object.freeze({
+  ...HEADWEAR_OF_OLD,
   /** A cap with a peak, sewn of six gores. */
   cap(kit, _sx, colour) {
     crown(kit, CROWNS.cap, { colour, tag: kit.cloth, panels: 6 });
@@ -308,7 +249,7 @@ export const underCloth = look => (veiled(look) ? { ...look, hood: true } : look
 export function pressedBy(look) {
   if (veiled(look)) return VEILED;
   const { has: things = [] } = look;
-  const shape = things.map(([name]) => CROWNS[name]).find(Boolean);
+  const shape = things.map(([name, , own]) => CROWNS[name] ?? crownOfOld(name, own)).find(Boolean);
   if (!shape) return null;
   const { half, middle, top, rim } = shape;
   return (at, i) => {
