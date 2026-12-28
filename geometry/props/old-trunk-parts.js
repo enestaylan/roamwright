@@ -21,13 +21,11 @@ import { TAU, lerp } from '../../math/numbers/scalar.js';
 import { definePart } from '../builder/assemble.js';
 import { C } from '../builder/primitives.js';
 import { sampleSurface } from '../shapes/sampled-surface.js';
-import { standAt, within, withinRock } from './craft.js';
+import { standAt, withinOwn } from './craft.js';
 import { limb } from './limb.js';
 
 const SIDES = [40, 24, 14],
-  ROWS = [22, 10, 5],
-  // turned to stone it is drawn as natural rock is, no wall's joints laid over it
-  write = (into, own, make) => (own.stuff === 'rock' ? withinRock(into, own, make) : within(into, own.stuff, own, make));
+  ROWS = [22, 10, 5];
 
 /**
  * A trunk of folds that run up it, fork and close again. Joints: `top`; `face`, on its bark at the height it is `looks`, facing its front, with how
@@ -77,7 +75,7 @@ export const furrowedTrunk = definePart(
           Math.cos(turn) * out + share * leans * Math.cos(away),
         ];
       };
-    write(into, own, builder =>
+    withinOwn(into, own, builder =>
       sampleSurface(
         builder,
         Math.max(SIDES[detail], detail > 1 ? 0 : furrows * 2),
@@ -136,7 +134,7 @@ export const cutFace = definePart(
           y = up * high;
         return round ? [Math.sin(x / round) * (round + proud), y, Math.cos(x / round) * (round + proud) - round] : [x, y, proud];
       };
-    write(into, own, builder => {
+    withinOwn(into, own, builder => {
       const cut = (points, share, color, tip = 0.3) =>
         limb(
           builder,

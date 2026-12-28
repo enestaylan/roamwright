@@ -18,7 +18,7 @@ import { TAU } from '../../math/numbers/scalar.js';
 import { definePart } from '../builder/assemble.js';
 import { C } from '../builder/primitives.js';
 import { creasedSheet } from '../shapes/creased-sheet.js';
-import { within } from './craft.js';
+import { withinOwn } from './craft.js';
 
 const STEP = [0.25, 0.5, 1.2]; // metres between two places along a ripple, by detail
 
@@ -36,17 +36,17 @@ export const rakedSand = definePart(
     within: [null, 0.1, 400, 'm'], // half the breadth of the square floor they lie on; none lies outside it
     sand: [0xeee8da],
     mottled: [0.03, 0, 0.5],
-    stuff: ['stone'],
+    stuff: ['stone'], // or 'rock', on which no wall's joints are drawn
   },
   (into, own) => {
-    const { from, rings, apart, broad, high, gone, drift, sand, mottled, stuff, detail, seed } = own,
+    const { from, rings, apart, broad, high, gone, drift, sand, mottled, detail, seed } = own,
       chance = mulberry32(seed),
       { fbm } = createNoise(seed),
       edge = own.within ?? Infinity,
       lies = (ring, a, r) =>
         (!gone || fbm(Math.cos(a) * drift + ring * 0.2 + 40, Math.sin(a) * drift + 40, 2) >= gone) &&
         Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a))) * r <= edge;
-    within(into, stuff, own, builder => {
+    withinOwn(into, own, builder => {
       const ripple = (r, angles) => {
         const tone = C(sand, mottled, chance),
           rows = angles.map((a, i) => {

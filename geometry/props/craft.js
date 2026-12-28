@@ -88,6 +88,18 @@ export function withinRock(into, own, write) {
 }
 
 /**
+ * Writes in the stuff a part is told (`own.stuff`), which may be `rock`: `within`, or `withinRock`.
+ *
+ * @param {object} into As `builderOf` takes it.
+ * @param {{ stuff: string, at?: Matrix4, bone?: number }} own What the part was told.
+ * @param {(builder: import('../builder/builder.js').GB) => void} write Writes the shape.
+ */
+export function withinOwn(into, own, write) {
+  if (own.stuff === 'rock') withinRock(into, own, write);
+  else within(into, own.stuff, own, write);
+}
+
+/**
  * A place on a part for another to stand on, upright: x across it, y up, z to its front.
  *
  * @param {{ at?: Matrix4, bone?: number }} own What the part was told.
