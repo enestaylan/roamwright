@@ -17,9 +17,9 @@ const TABLES = { table: { wide: 2.6, deep: 0.9, wood: WALNUT, legs: { shape: 'tu
 const seats = (across, colour) => ({
   thing: 'table',
   along: [across, 0.5],
-  rows: [6, 3],
+  rows: [6, 4],
   beside: 5.4,
-  aisle: 1.3,
+  aisle: 1.7,
   seats: ['paddedChair', { cloth: colour }],
   sides: 2,
   told: { wide: 2.6 },
@@ -28,7 +28,7 @@ const seats = (across, colour) => ({
 // The upper room's ceiling: boards that rise from the counters to the wall of glass, with a row of lights in them that go up through the roof.
 const CEILING = { x: 14.85, z: -18.2, y: 3.35, wide: 56.4, deep: 13.2, slope: 0.045 },
   LIGHTS = { x: 11.6, wide: 1.3, long: 3.4, at: [-42.75, -34.75, -26.75, -18.75, -10.75, -2.75, 5.25] },
-  HOOPS = [-38.75, -30.75, -14.75, -6.75, 1.25];
+  HOOPS = [-43.5, -38.2, -32.9, -17.8, -12.5, -7.2, -1.9, 3.4].flatMap(z => [15, 19].map(x => [x, z, 0]));
 
 const UPPER_ROOM = [
   { thing: 'paddedBench', against: 'front', along: 0.35 },
@@ -243,7 +243,7 @@ export default {
                     openings: LIGHTS.at.map(z => [z - CEILING.z, CEILING.x - LIGHTS.x, LIGHTS.long, LIGHTS.wide]),
                     ...{ shaft: 0.42, pane: false },
                   },
-                  { thing: 'hoopLamp', y: 3.36, places: HOOPS.map(z => [15.8, z, 0]) },
+                  { thing: 'hoopLamp', y: 3.36, drop: 0.7, light: 2.4, places: HOOPS },
                 ],
               },
             ],

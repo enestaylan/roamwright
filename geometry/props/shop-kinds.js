@@ -5,6 +5,7 @@
  * @level whole
  * @module
  */
+import { uprightShelving } from './desk-parts.js';
 import { rowedCarpet, speakingSteps, wallNiche } from './devotion-parts.js';
 import { vitrine } from './exhibit-parts.js';
 import { displayShelves, shelfGoods } from './goods-shelves.js';
@@ -15,13 +16,51 @@ import { coffeeMachine, footTable, menuBoard, queueRail, sortingBins, tubChair }
 // as wide, as deep and no higher than the glass allows, in the colors of a baker's window
 const CAKES = { wide: null, deep: null, high: 0.2, colors: [0x6a3a22, 0xd9a860, 0xf0e2c8, 0xb0452f, 0x8a5a34] };
 
+// The floor about a rail's posts, from the farthest of them to either side.
+const roomOfLine = (line, high) => {
+  const [wide, deep] = [0, 1].map(axis => 2 * Math.max(...line.map(post => Math.abs(post[axis]))) + 0.34);
+  return { wide, deep, high };
+};
+
 /** @type {Object<string, { title: string, usual?: object, recipe: object }>} By name, as `buildThing` takes them. */
 export const SHOP = {
-  displayShelves: { title: 'Shop shelves', recipe: { shelves: { part: displayShelves } } },
+  displayShelves: {
+    takesRoom: ({ wide = 1.8, deep = 0.36, high = 1.5, sides = 1 }) => ({
+      wide,
+      deep: deep * sides + 0.02,
+      high,
+      back: sides === 2 ? deep + 0.01 : 0.02,
+    }),
+    title: 'Shop shelves',
+    recipe: { shelves: { part: displayShelves } },
+  },
   bookDisplay: {
+    takesRoom: ({ wide = 1.8, deep = 0.36, high = 1.5, sides = 1 }) => ({
+      wide,
+      deep: deep * sides + 0.02,
+      high,
+      back: sides === 2 ? deep + 0.01 : 0.02,
+    }),
     title: 'Shelves of books',
     usual: { goods: 'books', sides: 2, metal: 0x8a6a48 },
     recipe: { shelves: { part: displayShelves } },
+  },
+  stockedShelves: {
+    title: 'Steel shelves with boxes',
+    usual: { wide: 1, deep: 0.4, high: 2 },
+    recipe: {
+      shelves: { part: uprightShelving },
+      boxes: {
+        part: shelfGoods,
+        on: 'shelves.boards',
+        wide: null,
+        deep: null,
+        high: 0.3,
+        goods: { wide: [0.16, 0.38], high: [0.14, 0.28], deep: 0.3, gap: 0.05, stuff: 'cloth', run: 1 },
+        colors: [0xb08d62, 0xa9875c, 0x8d979c, 0x4c6379],
+        full: 0.8,
+      },
+    },
   },
   shopCounter: {
     title: 'Counter to pay at',
@@ -43,17 +82,44 @@ export const SHOP = {
     usual: { wide: 1.6, deep: 0.7, high: 0.9 },
     recipe: { case: { part: counterCase }, machine: { part: coffeeMachine, on: 'case.top', wide: null, high: 0.5, deep: 0.52 } },
   },
-  menuBoard: { title: 'Menu board', bars: false, recipe: { board: { part: menuBoard } } },
-  queueRail: { title: 'Rail to queue along', recipe: { rail: { part: queueRail } } },
+  menuBoard: {
+    takesRoom: ({ panels = 3, each = 0.85, high = 0.6 }) => ({ wide: panels * each + 0.04, deep: 0.04, high, back: 0 }),
+    title: 'Menu board',
+    bars: false,
+    recipe: { board: { part: menuBoard } },
+  },
+  queueRail: {
+    takesRoom: ({
+      line = [
+        [-1.4, 0],
+        [1.4, 0],
+      ],
+      high = 0.96,
+    }) => roomOfLine(line, high),
+    title: 'Rail to queue along',
+    recipe: { rail: { part: queueRail } },
+  },
   footTable: { title: 'Table on one foot', recipe: { table: { part: footTable } } },
   highTable: { title: 'Table to stand at', usual: { wide: 0.6, high: 1.08 }, recipe: { table: { part: footTable } } },
   tubChair: { title: 'Tub chair', recipe: { chair: { part: tubChair } } },
-  sortingBins: { title: 'Bins for sorted waste', recipe: { bins: { part: sortingBins } } },
+  sortingBins: {
+    takesRoom: ({ colors = [1, 2, 3, 4], each = 0.38, deep = 0.36, high = 0.9 }) => ({ wide: colors.length * each, deep, high }),
+    title: 'Bins for sorted waste',
+    recipe: { bins: { part: sortingBins } },
+  },
 };
 
 /** @type {Object<string, { title: string, usual?: object, recipe: object }>} By name, as `buildThing` takes them. */
 export const DEVOTION = {
   rowedCarpet: { title: 'Carpet woven in rows', bars: false, recipe: { carpet: { part: rowedCarpet } } },
-  wallNiche: { title: 'Niche in a wall', recipe: { niche: { part: wallNiche } } },
-  speakingSteps: { title: 'Steps to speak from', recipe: { steps: { part: speakingSteps } } },
+  wallNiche: {
+    takesRoom: ({ wide = 1.1, high = 2.6 }) => ({ wide: wide + 0.7, deep: 0.45, high, back: 0 }),
+    title: 'Niche in a wall',
+    recipe: { niche: { part: wallNiche } },
+  },
+  speakingSteps: {
+    takesRoom: ({ wide = 0.8, high = 2.2 }) => ({ wide: wide + 0.2, deep: 2.5, high }),
+    title: 'Steps to speak from',
+    recipe: { steps: { part: speakingSteps } },
+  },
 };

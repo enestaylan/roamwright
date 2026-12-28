@@ -1201,6 +1201,30 @@ notes.remove();
 
 **Gives back:** A builder's notes for buildOnApproach.
 
+## Buildings of a world that one walks into
+
+`standWorldPremises` of `rendering/world/world-premises.js`. The buildings of a world that are walked into, in that world's own light: its sky by the hour in their panes and their rooms, its visitor at their doors.
+
+```js
+import { createWorld } from 'roamwright/rendering/world/world.js';
+import { standWorldPremises } from 'roamwright/rendering/world/world-premises.js';
+
+const school = {
+  name: 'School',
+  at: [0, 0],
+  outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
+  storeys: [{ height: 3.4, rooms: { name: 'class', use: 'classroom', doors: [{ at: [6, 8], wide: 1.2 }] } }],
+};
+let premises;
+await createWorld({
+  name: 'The square',
+  build: world => (premises = standWorldPremises(world, { plans: [school] })),
+  onFrame: seconds => premises?.update(seconds),
+});
+```
+
+**Gives back:** `update` once a frame, with whoever else may come to a door (`{ x, y, z, vx, vz, radius }`, `y` at their feet). **Ends:** `dispose()`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js).
+
 ## Buildings of my own kinds on a stage, from a list, with what stops a visitor
 
 `raiseHouses` of `geometry/towns/raised-houses.js`. Houses stood on a set from rows of data: each a kind told with `defineKind('house', ...)`, on the ground where its row says, with what stops a visitor, and the steps and floors that carry one, handed to the set. A set is any stage that knows its ground and holds a kit (`createSetFrame`, runtime/loading/lazy-sets.js).
@@ -1240,30 +1264,6 @@ console.log(typeof doors);
 ```
 
 **Gives back:** `build()` raises the lights of what stands now; `update()` runs each frame; `disarm()` as the visitor arrives anywhere, so that nobody is taken straight back through a door; `release(id)` when a space is let go, its lights with it; `buildingWithin(distance)` is the nearest place whose door is open and whose walls can be gone into, that many metres about the visitor or nearer.
-
-## Buildings one walks into, in a world made by `createWorld`
-
-`standWorldPremises` of `rendering/world/world-premises.js`. The buildings of a world that are walked into, in that world's own light: its sky by the hour in their panes and their rooms, its visitor at their doors.
-
-```js
-import { createWorld } from 'roamwright/rendering/world/world.js';
-import { standWorldPremises } from 'roamwright/rendering/world/world-premises.js';
-
-const school = {
-  name: 'School',
-  at: [0, 0],
-  outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
-  storeys: [{ height: 3.4, rooms: { name: 'class', use: 'classroom', doors: [{ at: [6, 8], wide: 1.2 }] } }],
-};
-let premises;
-await createWorld({
-  name: 'The square',
-  build: world => (premises = standWorldPremises(world, { plans: [school] })),
-  onFrame: seconds => premises?.update(seconds),
-});
-```
-
-**Gives back:** `update` once a frame, with whoever else may come to a door (`{ x, y, z, vx, vz, radius }`, `y` at their feet). **Ends:** `dispose()`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js).
 
 ## Candles, lamps and torches in a room, and light from nowhere to be seen
 

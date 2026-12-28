@@ -51,7 +51,7 @@ A word goes to every part that takes it, unless the kind's recipe has fixed it f
 | Planted before a door or on a sill        | `planter` (a stone trough with a clipped spiral), `plantTub` (wood, a cone), `plantBowl` (stone, round), `windowBox` (it hangs); `box: { ... }` tells the trough and `plant: { shape }` what grows in it: `'ball'`, `'cone'`, `'column'`, `'box'` or `'spiral'`                                                                                                                                                                                                                                                                                                                                                                                       |
 | In a laboratory                           | `labBench`, `labIsland` (one works at both its sides), `labSink`, `fumeCupboard` (`cabinet: { open }` its pane, from 0 to 1), `opticalTable`, `opticMount` (`mount: { holds }` a `'lens'`, `'mirror'`, `'laser'` or `'stage'`), `microscope` (`eyes`, `objectives`), `tubeRack`, `conicalFlask`, `roundFlask`, `beaker`, `measuringGlass`, `reagentBottle`, `drenchShower`                                                                                                                                                                                                                                                                            |
 | In a sickroom                             | `examCouch` and `hospitalBed` (`pads: { raised }` the head), `bedCurtain` (it hangs from the ceiling; `cloth: { drawn }`), `bodyScales`, `dripStand`, `medicineCabinet`, `trolley`                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| In a hall of many storeys                 | `piercedWall`, `tallWindow`, `barrelSkylight`, `galleryEdge`, `roundStair`: see [A hall of many storeys](#a-hall-of-many-storeys)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| In a hall of many storeys                 | `piercedWall`, `tallWindow`, `barrelSkylight`, `galleryEdge`, `roundStair`, and the green in it, `pottedPlant`, `hangingIvy`: see [A hall of many storeys](#a-hall-of-many-storeys)                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 
 A builder of your own takes everything in one mesh. A table of them by stuff (`{ wood, metal, cloth, stone }`), as a room and a house kit have, takes each stuff in its own. The silver of a mirror goes to `mirror` where the table has one, for `createRoomMirror` (`rendering/materials/room-mirror.js`), which shows a blurred room in it, and else with what is polished. What glows, a lantern's panes and a fire's coals, goes to `flame` in such a table, and leaves to `leaf`; both go with the cloth where there is none.
 
@@ -658,6 +658,8 @@ furnish(corridor, 'doorCanopy', { z: 6, wide: 7, deep: 3, high: 3.1, posts: 3, s
 
 ## Rooms for sport, craft, trade and prayer
 
+Whole rooms by their use, for `furnishRoom` and a plan's `use`: `drawingStudio`, `paintingStudio`, `workshop`, `pottery`, `photoStudio`, `gallery`, `gym`, `changingRoom`, `shop`, `bookshop`, `cafe` and `shoePorch` (`geometry/rooms/gathering-uses.js`). The larger the room, the more of each.
+
 What such a room has is told by its size and its use; each thing gives the joints that people and goods go on.
 
 ```js
@@ -733,6 +735,7 @@ stepOfRoundStair(stair, 0.2, 1.1); // how high whoever climbs it stands there, o
 - `galleryEdge` follows any `line`, up a stair too. `edge: { make }` is `'solid'`, `'rails'`, `'bars'` or `'glass'`.
 - `barrelSkylight` is round, or `pitched`; `ends: 'open'` for a walk between two houses.
 - `roundStair` winds the other way with `turn` under nought. With a broad `well` it is the grand stair of an entrance.
+- `pottedPlant` takes `plant: { high, leaves, stalk, broad, leaf }`: with `stalk: 0` and narrow leaves it is a tuft of blades. `hangingIvy` hangs from the height it is set at, `wide` along the edge and `long` at most.
 
 ## A style and a kind of your own
 
@@ -772,6 +775,8 @@ buildThing(room.B, 'divan', { at: new Matrix4().makeTranslation(8, 0, 0) }); // 
 
 Its rows take `against` a wall or a place in the room, `along` it from 0 to 1, `seats` (what people sit on round it; with words of its own, `['chair', { wood: 0x222222 }]`) with `sides` and `many`, `rows` (`[across, down]`: so many of it in ranks, as many as go in, with `aisle` and `beside` between them; `laid: 0.3` lets the things of `bears` stand on three of ten of them, as meals on the tables of a canteen), `next` (metres from the thing told before it, in one line with it: counters, stoves, cupboards), `told` (words for this one alone: `{ wide: 3 }`) and `bears` (what stands on its top, as shares of its half breadth and depth). `ROOM_USES` in `geometry/rooms/room-uses.js` has the engine's own to begin from.
 
+A kind of yours whose first part has no `wide` and `deep` that are its whole floor says the room it takes: `takesRoom: ({ count = 4, each = 0.5 }) => ({ wide: count * each, deep: 0.4, high: 1.8, back: 0 })`. `back` is how far it reaches behind its joint: 0 for what hangs on a wall or has its back at it; half its depth, if not said.
+
 ## The parts
 
 | Module                               | Parts                                                                                                                                          |
@@ -798,6 +803,7 @@ Its rows take `against` a wall or a place in the room, `along` it from 0 to 1, `
 | `geometry/props/sickroom-parts.js`   | `paddedTop`, `curtainRail`, `standingScales`, `dripStand`                                                                                      |
 | `geometry/props/hall-parts.js`       | `piercedWall`, `barrelSkylight`, `edgeRail`                                                                                                    |
 | `geometry/props/round-stair.js`      | `roundStair` (`stepOfRoundStair` tells how high its steps are)                                                                                 |
+| `geometry/props/house-plant.js`      | `archingLeaves`, `hangingStems`                                                                                                                |
 | `geometry/props/screen-parts.js`     | `flatScreen`, `keyPad`, `mouseOnPad`, `laptopBody`, `towerCase`, `deskTelephone`, `projectorBody`, `rollSheet`                                 |
 | `geometry/props/electric-parts.js`   | `lightCase`, `spotCan`, `cordShade`, `litSign`                                                                                                 |
 | `geometry/props/casework-parts.js`   | `doors`, `drawers`                                                                                                                             |

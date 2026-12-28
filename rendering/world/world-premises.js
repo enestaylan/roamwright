@@ -1,0 +1,119 @@
+/**
+ * The buildings of a world that are walked into, in that world's own light: its sky by the hour in their panes and their rooms, its visitor at their doors.
+ *
+ * ```js
+ * import { createWorld } from 'roamwright/rendering/world/world.js';
+ * import { standWorldPremises } from 'roamwright/rendering/world/world-premises.js';
+ *
+ * const school = {
+ *   name: 'School',
+ *   at: [0, 0],
+ *   outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
+ *   storeys: [{ height: 3.4, rooms: { name: 'class', use: 'classroom', doors: [{ at: [6, 8], wide: 1.2 }] } }],
+ * };
+ * let premises;
+ * await createWorld({
+ *   name: 'The square',
+ *   build: world => (premises = standWorldPremises(world, { plans: [school] })),
+ *   onFrame: seconds => premises?.update(seconds),
+ * });
+ * ```
+ *
+ * @level place
+ * @need buildings of a world that one walks into
+ * @module
+ */
+import * as THREE from 'three';
+import { createWalkInBuilding } from '../premises/walk-in-building.js';
+import { createWalkInKit } from '../premises/walk-in-kit.js';
+import { awakeAt } from '../towns/city-glass.js';
+
+const OVERHEAD = new THREE.Vector3(0, 1, 0),
+  PLAIN = new THREE.Color(1, 1, 1); // the sun of a sky that does not tell where it stands
+const RISE = 32, // steps of the mirrored sky from the horizon to overhead, and as many below it, which no pane reads
+  LIGHT = { through: 0.22, dayWindow: 1.1, sunBounce: 0.5, dayLamp: 0.2 }, // under a world's own sun, which is stronger than a bare scene's
+  CHANGED = 0.004, // how much a colour of the sky changes before the panes mirror another
+  SMALL_HOURS = 5, // till when an hour belongs to the evening before
+  // the light that falls in at a window, and that of a house front mirrored in it, linear: at night, and by day
+  DAYLIGHT = [[0.012, 0.015, 0.024], [0.9, 0.95, 1]], // prettier-ignore
+  FACING = [[0.02, 0.017, 0.016], [0.16, 0.14, 0.12]]; // prettier-ignore
+
+const between = ([low, high], share) => low.map((value, i) => value + (high[i] - value) * share);
+
+// The sky as panes mirror it: only how it goes over from the horizon to overhead.
+function createMirroredSky() {
+  const data = new Uint16Array(RISE * 2 * 4),
+    texture = new THREE.DataTexture(data, 1, RISE * 2, THREE.RGBAFormat, THREE.HalfFloatType),
+    last = { horizon: new THREE.Color(-1, -1, -1), zenith: new THREE.Color() },
+    shade = new THREE.Color(),
+    isLike = (one, other) => Math.max(Math.abs(one.r - other.r), Math.abs(one.g - other.g), Math.abs(one.b - other.b)) < CHANGED;
+  texture.minFilter = texture.magFilter = THREE.LinearFilter;
+  return {
+    texture,
+    paint({ horizon, zenith }) {
+      if (isLike(last.horizon, horizon) && isLike(last.zenith, zenith)) return;
+      last.horizon.copy(horizon);
+      last.zenith.copy(zenith);
+      for (let row = 0; row < RISE * 2; row++) {
+        const high = Math.max(0, (row + 0.5 - RISE) / RISE);
+        shade.lerpColors(horizon, zenith, Math.sqrt(high));
+        for (const [i, value] of [shade.r, shade.g, shade.b, 1].entries()) data[row * 4 + i] = THREE.DataUtils.toHalfFloat(value);
+      }
+      texture.needsUpdate = true;
+    },
+  };
+}
+
+/**
+ * Stands them.
+ *
+ * @param {object} world What `createWorld` hands to its `build`: `worldGroup`, `spaces`, `camera`, `land`, `sky` and `visitor` are read.
+ * @param {object} o
+ * @param {object[]} o.plans Each as `readBuilding` takes it.
+ * @param {object} [o.kit] More for `createWalkInKit`: `stuffs`, and other than here `through`, `dayWindow`, `sunBounce`, `dayLamp` ... Its `uniforms` are the land's, if that has any.
+ * @param {object} [o.list] The world's own kinds of things. @param {object} [o.reach] As `createWalkInBuilding` takes it.
+ * @param {number} [o.eye=1.7] How high the visitor's eye is over their feet, metres.
+ * @returns {{ kit: ReturnType<typeof createWalkInKit>, buildings: ReturnType<typeof createWalkInBuilding>[], update: (seconds: number, bodies?: object[]) => void, dispose: () => void }} `update` once a frame, with
+ *   whoever else may come to a door (`{ x, y, z, vx, vz, radius }`, `y` at their feet).
+ */
+export function standWorldPremises(world, { plans, kit: more = {}, list, reach, eye = 1.7 }) {
+  const { worldGroup: parent, spaces, camera, land, visitor } = world,
+    mirrored = createMirroredSky(),
+    kit = createWalkInKit({ mirrored: mirrored.texture, ...LIGHT, ...(land?.uniforms && { uniforms: land.uniforms }), ...more }),
+    buildings = plans.map(plan => createWalkInBuilding({ plan, kit, parent, spaces, list, reach })),
+    body = { x: 0, y: 0, z: 0, vx: 0, vz: 0, radius: 0.3, visitor: true },
+    light = { day: 1, dusk: 0, wet: 0, dust: 0, nightSky: 1, time: 0 };
+  function lightBy({ env, getHour }) {
+    const { day, dusk = 0, wet = 0, dust = 0, moonLit = 1, horizon, zenith, sunDir = OVERHEAD, sunCol = PLAIN } = env, // a world's own sky may tell less
+      hour = getHour();
+    Object.assign(light, { day, dusk, wet, dust, nightSky: moonLit, horizon, zenith, sunDir, sunColor: sunCol });
+    mirrored.paint(env);
+    kit.glass.uDaylight.value = between(DAYLIGHT, day);
+    kit.glass.uFacing.value = between(FACING, day);
+    kit.glass.uHour.value = hour < SMALL_HOURS ? hour + 24 : hour;
+    kit.glass.uAwake.value = awakeAt(kit.glass.uHour.value);
+  }
+  function update(seconds, bodies = []) {
+    const isAfoot = visitor?.going?.() === 'walk',
+      player = visitor?.player;
+    light.time += seconds;
+    lightBy(world.sky);
+    kit.update(seconds, light);
+    camera.updateMatrixWorld();
+    if (!isAfoot) for (const each of buildings) each.update(seconds, { camera, bodies });
+    else {
+      Object.assign(body, { x: player.x, y: player.y - eye, z: player.z, vx: player.vx, vz: player.vz });
+      for (const each of buildings) each.update(seconds, { camera, bodies: [body, ...bodies], visitor: body });
+      // a door that turns takes them along
+      if (body.vx !== player.vx || body.vz !== player.vz) Object.assign(player, { vx: body.vx, vz: body.vz });
+    }
+  }
+  return {
+    ...{ kit, buildings, update },
+    dispose() {
+      for (const each of buildings) each.dispose();
+      kit.dispose();
+      mirrored.texture.dispose();
+    },
+  };
+}

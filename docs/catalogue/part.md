@@ -3620,6 +3620,20 @@ gangplank(into, { to: [0, 1.4, -3.3], wide: 0.8, cleats: 7 });
 boardSteps(into, { high: 0.75, steps: 3 });
 ```
 
+## A plant in a pot, ivy that hangs from a balcony or a shelf
+
+`archingLeaves` of `geometry/props/house-plant.js`. Green indoors: the arching leaves of a plant in a pot, and stems that hang over an edge with their leaves on them.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { archingLeaves, hangingStems } from 'roamwright/geometry/props/house-plant.js';
+
+const green = new GeometryBuilder();
+archingLeaves(green, { high: 1.6, leaves: 26 }); // a tall one with broad leaves on stalks
+archingLeaves(green, { high: 0.5, leaves: 30, stalk: 0, broad: 0.08 }); // blades from the ground, as a spider plant has
+hangingStems(green, { wide: 2, long: 1.4 }); // ivy over a rail
+```
+
 ## A planter, a flower tub, a stone trough of plants, topiary, a clipped bush in a pot
 
 `planter` of `geometry/props/planter-parts.js`. What stands planted before a door: a box or a bowl of earth, and a plant clipped to a shape.
