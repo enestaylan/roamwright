@@ -6,9 +6,9 @@ import { CROWD_DYE as DYE } from 'roamwright/geometry/people/crowd-weld.js';
 
 const WHITE = 0xddd6c6,
   INK = 0x1c1a1b,
-  MADDER = 0x7d2a22,
+  MADDER = 0x713229,
   OCHRE = 0xa9843c,
-  INDIGO = 0x2a3550,
+  INDIGO = 0x30394d,
   UNDYED = 0x9c8f78,
   HIDE = 0x4a3626,
   YELLOW = 0xb58a2c, // the shoes of Muslims
@@ -28,7 +28,7 @@ export const LOOKS = Object.freeze([
   { name: 'merchant', ...MAN, does: GOES, weight: 2, age: 0.5, beard: 'full', hairStyle: 'cropped', wears: [shoes(YELLOW), gown(WHITE), sash(MADDER), kaftan(DYE)], has: [['turban', WHITE]] },
   { name: 'townsman', ...MAN, does: GOES, weight: 3, age: 0.4, beard: 'short', hairStyle: 'cropped', wears: [shoes(YELLOW), baggy(UNDYED), gown(DYE, { hem: 0.42 }), sash(OCHRE)], has: [['turban', WHITE, { wound: { out: 0.05, tall: 0.1, turns: 5 } }]] },
   { name: 'judge', ...MAN, does: ['walk', 'talk'], weight: 0.5, age: 0.8, grey: true, beard: 'full', hairStyle: 'cropped', wears: [shoes(YELLOW), gown(WHITE), sash(WHITE), kaftan(0x2f4a3a, { sleeve: 0.6, cloth: 'silk' })], has: [['turban', WHITE, { wound: { out: 0.088, tall: 0.165, turns: 10 }, crown: { top: 1.9 } }]] },
-  { name: 'janissary', ...MAN, does: ['wait'], weight: 0.6, age: 0.25, beard: 'moustache', hairStyle: 'cropped', w: 1.05, wears: [shoes(MADDER), baggy(INDIGO), gown(0x7e2b24, { hem: 0.4 }), sash(OCHRE), wear('waistcoat', INDIGO)], has: [['sleeve cap', WHITE]] },
+  { name: 'janissary', ...MAN, does: ['wait'], weight: 0.6, age: 0.25, beard: 'moustache', hairStyle: 'cropped', w: 1.05, wears: [shoes(MADDER), baggy(INDIGO), gown(0x74352b, { hem: 0.4 }), sash(OCHRE), wear('waistcoat', INDIGO)], has: [['sleeve cap', WHITE]] },
   { name: 'greek', ...MAN, does: GOES, weight: 3.4, age: 0.4, beard: 'short', hairStyle: 'wavy', wears: [shoes(INK), baggy(INDIGO), gown(DYE, { hem: 0.55 }), sash(INK, 0.07), wear('waistcoat', INK)], has: [['small turban', INDIGO, { inner: 0x23283a }]] },
   { name: 'greek of the harbour', ...MAN, does: GOES, weight: 2, age: 0.3, beard: 'stubble', hairStyle: 'curls', wears: [shoes(HIDE), baggy(UNDYED), wear('shirt', WHITE), sash(MADDER), wear('waistcoat', DYE)], has: [['skullcap', MADDER]] },
   { name: 'armenian', ...MAN, does: GOES, weight: 0.8, age: 0.55, beard: 'full', hairStyle: 'cropped', wears: [shoes(INK), gown(0x3a3430), sash(INDIGO), kaftan(0x4a3140)], has: [['fur cap', 0x3a2c38]] },
@@ -38,13 +38,13 @@ export const LOOKS = Object.freeze([
   { name: 'porter', ...MAN, does: ['walk', 'wait'], weight: 2, age: 0.35, beard: 'short', hairStyle: 'cropped', w: 1.06, wears: [baggy(HIDE), wear('tunic', UNDYED, { hem: 0.72, ragged: 0.4 }), sash(HIDE), wear('waistcoat', HIDE)], has: [['felt cap', UNDYED, { crown: { top: 1.88 } }]] },
   { name: 'woman in the street', ...WOMAN, does: GOES, weight: 2.4, wears: [shoes(YELLOW), gown(WHITE), kaftan(DYE, { sleeve: 0.6, hem: 0.1, open: [0.01, 0.015, 0.03] }), wear('headscarf', WHITE)] },
   { name: 'greek woman', ...WOMAN, does: GOES, weight: 2, hairStyle: 'bun', wears: [shoes(INK), gown(DYE, { flare: 1.75 }), wear('waistcoat', MADDER), sash(OCHRE, 0.05), wear('headscarf', WHITE)] },
-  { name: 'lady of pera', ...WOMAN, does: ['walk', 'talk'], weight: 0.8, hairStyle: 'bun', wears: [shoes(INK), gown(0x7a2036, { flare: 1.95, cloth: 'silk' }), sash(OCHRE, 0.03), wear('waistcoat', 0x8a6a2c)] },
+  { name: 'lady of pera', ...WOMAN, does: ['walk', 'talk'], weight: 0.8, hairStyle: 'bun', wears: [shoes(INK), gown(0x6d3a3c, { flare: 1.95, cloth: 'silk' }), sash(OCHRE, 0.03), wear('waistcoat', 0x8a6a2c)] },
   { name: 'boy', does: ['walk'], weight: 1.4, h: 0.72, child: 0.6, hairStyle: 'fade', wears: [baggy(UNDYED), wear('tunic', DYE, { hem: 0.62 }), sash(MADDER, 0.05)], has: [['skullcap', MADDER]] },
   { name: 'captive', ...MAN, does: ['wait'], weight: 0.1, age: 0.35, beard: 'stubble', hairStyle: 'bald', w: 0.92, wears: [wear('hose', UNDYED, { wide: 1.4, hem: 0.36, ragged: 0.7 }), wear('shirt', 0xa89c84, { ragged: 0.6 })] },
 ].map(Object.freeze)); // prettier-ignore
 
 /** The dyes there were: madder, indigo, weld, walnut, and wool as it grew. */
-export const DYES = Object.freeze([0x6e2a24, 0x2d3a55, 0x8a7038, 0x4a3a2c, 0x7f7462, 0x3f4a34, 0x5a2f3e, 0x9a8f7a, 0x35343a, 0x7a4a2a]);
+export const DYES = Object.freeze([0x69352c, 0x35405a, 0x86704a, 0x4a3a2c, 0x7f7462, 0x3f4a34, 0x573a42, 0x9a8f7a, 0x35343a, 0x7a4a2a]);
 
 /** Skins of the shores of the Mediterranean. */
 export const SKINS = Object.freeze([0xd6a784, 0xc99a7b, 0xbd8a65, 0xc08d6b, 0xb8835f, 0xd9ab8e]);

@@ -804,7 +804,7 @@ One thing by itself: a person, a horse, a house, a ship, a tree. Take it as it i
 - [a severed head, a mask or an oracle's head that looks about and blinks](whole.md#a-severed-head-a-mask-or-an-oracles-head-that-looks-about-and-blinks): `createBlinkingHead`
 - [a ship or a boat of my own, built from parts](whole.md#a-ship-or-a-boat-of-my-own-built-from-parts): `buildShip`
 - [a ship with her rigging and her sails](whole.md#a-ship-with-her-rigging-and-her-sails): `createShipMeshes`
-- [a small mosque with its porch and towerOn, a domed church, a bathhouse or a tomb](whole.md#a-small-mosque-with-its-porch-and-toweron-a-domed-church-a-bathhouse-or-a-tomb): `domedHall`
+- [a small mosque with its porch and minaret, a domed church, a bathhouse or a tomb](whole.md#a-small-mosque-with-its-porch-and-minaret-a-domed-church-a-bathhouse-or-a-tomb): `domedHall`
 - [a spear, an axe or a staff left standing against a wall or lying about, in a house's or a yard's own recipe](whole.md#a-spear-an-axe-or-a-staff-left-standing-against-a-wall-or-lying-about-in-a-houses-or-a-yards-own-recipe): `placedTool`
 - [a stepped tower with a mast in a town of today](whole.md#a-stepped-tower-with-a-mast-in-a-town-of-today): `buildSteppedTower`
 - [a stick doll, a charm of twigs, a scarecrow no longer than a hand](whole.md#a-stick-doll-a-charm-of-twigs-a-scarecrow-no-longer-than-a-hand): `buildTwigDoll`

@@ -48,7 +48,7 @@ export const openGraves = placedPart(
     cairn: [0, 0, 1], // the share with stones heaped on them
     lean: [0.16, 0, 1.2, 'radians'], // how far a stone may lean
     color: [0xb7b0a2],
-    earth: [0x7a6a50],
+    earth: [0x9a8566],
     vary: [0.14, 0, 1],
     earthStuff: ['rubble'], // the builder of its mounds; null for none
     solid: [false],

@@ -12,7 +12,7 @@
  * ```
  *
  * @level whole
- * @need a small mosque with its porch and towerOn, a domed church, a bathhouse or a tomb
+ * @need a small mosque with its porch and minaret, a domed church, a bathhouse or a tomb
  * @module
  */
 import { dim } from '../../math/numbers/color.js';
@@ -143,7 +143,7 @@ export const sheetDome = placedPart(
       if (own.ends === 'crescent')
         for (let i = 0; i < 9; i++) {
           // a horned moon that lies open upward
-          const angle = Math.PI * (0.62 + (i / 8) * 1.76),
+          const angle = Math.PI * (0.26 + (i / 8) * 1.48),
             thick = Math.sin((Math.PI * (i + 0.6)) / 9.2) * 0.075 + 0.015;
           into.metal.box(Math.sin(angle) * tall * 0.15, high + tall * (0.78 + Math.cos(angle) * 0.15), 0, tall * 0.075, tall * thick, tall * 0.03, gilt); // prettier-ignore
         }
@@ -239,7 +239,14 @@ export const domedHall = placedPart(
   },
   (into, own) => {
     const made = assemble(into, DOMED_HALL(own), { at: own.at, bone: own.bone, seed: own.seed, ...own.parts }),
-      towers = [made.tower, made.leftTower].filter(Boolean);
+      towers = [made.tower, made.leftTower].filter(Boolean),
+      deep = own.deep ?? own.wide,
+      flat = own.high > 3 ? 0.24 : 0.16;
+    // the cornice of the walls, and the sheets of lead that lie between it and the drum
+    inFrame(into, own, () => {
+      into.stone.box(0, own.high, 0, own.wide + 0.36, flat, deep + 0.36, stoneOf(into, null));
+      into.metal.box(0, own.high + flat, 0, own.wide - 0.1, 0.12, deep - 0.1, paint(into, own.roof ?? LEAD));
+    });
     return {
       door: made.porch?.front ?? made.walls.front,
       dome: made.dome?.top ?? made.walls.eaves,
