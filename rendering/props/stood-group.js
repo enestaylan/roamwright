@@ -3,9 +3,12 @@
  * set to show, to hide and to hang where it will.
  *
  * ```js
+ * import { GeometryBuilder } from 'roamwright';
  * import { createStoodGroup } from 'roamwright/rendering/props/stood-group.js';
+ * import { createSetFrame } from 'roamwright/runtime/loading/lazy-sets.js';
  *
- * const group = await createStoodGroup(set, { name: 'the camp', things: [{ kind: 'cookfire' }, { kind: 'stool', x: 1.6 }] }, breathe);
+ * const set = createSetFrame({ space: { ground: groundAt }, origin: { x: 0, z: 0 }, createKit: () => ({ rock: new GeometryBuilder() }) }), // a set's frame on a space's ground, with a builder for what its things are made of
+ *   group = await createStoodGroup(set, { name: 'the camp', things: [{ kind: 'cairn' }, { kind: 'cairn', x: 1.6 }] }); // kinds a world has told
  * ```
  *
  * @level place

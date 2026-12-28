@@ -4,10 +4,17 @@
  * of them cost the script nothing in a frame.
  *
  * ```js
+ * import { geometryOf, mulberry32, posedFigureGeometry } from 'roamwright';
  * import { stirringFigures } from 'roamwright/rendering/people/stirring-figures.js';
  *
+ * // a body of the page's `buildBody`, on bones by its `assembleFigure`, fixed in each of two attitudes
+ * const look = { garb: 'skin', h: 1, w: 1, skin: 0x8a6a50, hair: 0x2a2018, hairStyle: 'short' },
+ *   posed = attitude => {
+ *     const built = buildBody(look, 7, 1);
+ *     return posedFigureGeometry(assembleFigure(look, 'human', { ...built, geo: geometryOf(built.parts) }), attitude);
+ *   };
  * const clock = { value: 0 }; // seconds; the world winds it on each frame
- * stirringFigures(scene, [lying, straining], cloth, [{ at: matrix, tone: 0x3a2c20 }], { clock, random });
+ * stirringFigures(scene, [posed({ arms: [-2.4, -2.2], legs: [-0.3, 0.1] }), posed({ arms: [-2.8, -1.7], legs: [-0.7, 0.2], shins: [0.8, 0.2], nod: -0.4 })], material, [{ at: matrix, tone: 0x3a2c20 }], { clock, random: mulberry32(5) });
  * ```
  *
  * @level place

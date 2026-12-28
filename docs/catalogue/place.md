@@ -369,8 +369,8 @@ const shelters = [],
 ```js
 import { raiseCleftHarbour, raiseTownCliff } from 'roamwright/geometry/towns/town-cliffs.js';
 
-raiseCleftHarbour(kit, (u, v) => landHeight(...kit.f.world(u, v)));
-raiseTownCliff(kit);
+raiseCleftHarbour(city, groundAt); // `city`, the town's kit; the ground's height there before the cleft was cut
+raiseTownCliff(city);
 ```
 
 ## A quarter of a town of today drawn, near and far
@@ -402,12 +402,20 @@ view.update(camera.position); // each frame
 `burnRows` of `geometry/towns/burning-rows.js`. A fire gone through a town that is laid out in rows (street-rows.js): which of its houses are gutted, which of those still burn, and the soot on what stands near them; each gutted one as four broken walls with fallen rafters; the bed of embers where its floors were; and the fire and the smoke over it, as rows for the world's fires.
 
 ```js
-import { mulberry32 } from 'roamwright';
+import { GeometryBuilder, mulberry32 } from 'roamwright';
+import { createUnitShapes } from 'roamwright/geometry/builder/primitives.js';
 import { burnRows, fireOver, guttedHouse } from 'roamwright/geometry/towns/burning-rows.js';
+import { planStreetRows, raiseStreetRows } from 'roamwright/geometry/towns/street-rows.js';
+import { createTowns } from 'roamwright/rendering/towns/settlement-town.js';
 
-const random = mulberry32(9);
-burnRows(houses, { blazes: [[-58, 104], [18, 118]], random }); // after planStreetRows; then raiseStreetRows raises the others
+const { Town } = createTowns({ shapes: createUnitShapes(), farMaterial: () => material, gableMaterial: () => material }),
+  quarter = { wide: [5, 4], high: [5, 4], walls: [0x8a7a66, 0x9a8f7c], roofs: [0x5a3a30, 0x454a50], roof: { high: [2, 2], along: 0.7 }, chimney: 0.6, burns: true },
+  houses = planStreetRows({ across: [-200, 200], down: [0, 180], quarterAt: () => quarter, random: mulberry32(5) }), // as street-rows.js lays them
+  random = mulberry32(9);
+burnRows(houses, { blazes: [[-58, 104], [18, 118]], random }); // then raiseStreetRows raises the others, and each learns its height
+raiseStreetRows(new Town(material, material), houses, { groundAt: () => 0, random: mulberry32(6) });
 const burnt = houses.filter(house => house.burnt),
+  stone = new GeometryBuilder(), // the town's builder of stone
   beds = burnt.map(house => guttedHouse(stone, house, { random })), // for `emberBeds`
   fires = fireOver(burnt, { random }); // rows: { type, x, y, z, rate, size, ... }
 ```
@@ -510,10 +518,12 @@ soakedStains(room, { x: [-2, 2], z: [-1, 1], count: 5 });
 `lampsCanGoOut` of `rendering/rooms/lamps-out.js`. A room whose lamps can be put out, for a story that finds it dark or a visitor who blows them out: its flames are hidden, their lights taken from the world, and the glow baked into its walls falls to almost nothing, so that the windows' light is left.
 
 ```js
+import * as THREE from 'three';
 import { createRoomMaterials } from 'roamwright/rendering/rooms/room-materials.js';
 import { lampsCanGoOut } from 'roamwright/rendering/rooms/lamps-out.js';
 
-const space = { id: 'cellar', group, tick() {} }, // as `finishRoom` gives it
+const group = new THREE.Group(),
+  space = { id: 'cellar', group, tick() {} }, // as `finishRoom` gives it
   sites = []; // the world's lights
 lampsCanGoOut(space, { materials: createRoomMaterials(), sites }).setState('dark');
 ```
@@ -766,11 +776,11 @@ wisps.step(7); // in every frame, the seconds since they first showed
 
 ```js
 import { pitchRidgeTent } from 'roamwright/geometry/rooms/room-ridge-tent.js';
-import { finishRoom } from 'roamwright/rendering/rooms/room-space.js';
+import { furnish } from 'roamwright/geometry/rooms/furnish.js';
 
-const shell = pitchRidgeTent(room, { wide: 7.2, long: 6, eaves: 1.9, peak: 3.1, door: { at: 2, wide: 1.2, high: 1.8 } });
+const shell = pitchRidgeTent(room, { wide: 7.2, long: 6, eaves: 1.9, peak: 3.1, door: { at: 2, wide: 1.2, high: 1.8 } }); // `room`, just started
 furnish(room, 'cot', { x: -2.4, z: -1 });
-finishRoom(room, { ...shell, name: 'A tent' });
+// then the page finishes it as any room: `finishRoom(room, { ...shell, name: 'A tent' }, world)`
 ```
 
 **Gives back:** `half` its width and length, `doorway` the middle of its door, and what `finishRoom` takes of a shell: `ceiling` is the canvas overhead, in the room's frame.
@@ -921,12 +931,15 @@ console.log(falls.length); // 1
 `planStreetRows` of `geometry/towns/street-rows.js`. A town seen from over its roofs, laid out in rows: blocks of houses back to back between streets that all run one way, bent by a formula so that none is straight, each house after the quarter it falls in (its breadth, its height, its walls and its roof). It is the plainest way to a whole city that is looked down on from a wall or a hill and not walked in; one that is walked in is a settlement (`createTownPlan`). What a fire does to it is burning-rows.js.
 
 ```js
+import { createUnitShapes } from 'roamwright/geometry/builder/primitives.js';
 import { mulberry32 } from 'roamwright';
+import { createTowns } from 'roamwright/rendering/towns/settlement-town.js';
 import { planStreetRows, raiseStreetRows } from 'roamwright/geometry/towns/street-rows.js';
 
-const quarter = { wide: [5, 4], high: [5, 4], walls: [0x8a7a66, 0x9a8f7c], roofs: [0x5a3a30, 0x454a50], roof: { high: [2, 2], along: 0.7 }, chimney: 0.6 };
+const { Town } = createTowns({ shapes: createUnitShapes(), farMaterial: () => material, gableMaterial: () => material }),
+  quarter = { wide: [5, 4], high: [5, 4], walls: [0x8a7a66, 0x9a8f7c], roofs: [0x5a3a30, 0x454a50], roof: { high: [2, 2], along: 0.7 }, chimney: 0.6 };
 const houses = planStreetRows({ across: [-200, 200], down: [0, 180], quarterAt: () => quarter, random: mulberry32(5) });
-raiseStreetRows(town, houses, { groundAt: () => 0, random: mulberry32(6) }); // `town`, of `createTowns`; then `town.build(group)`
+raiseStreetRows(new Town(material, material), houses, { groundAt: () => 0, random: mulberry32(6) }); // then `town.build(group)`
 ```
 
 **Gives back:** The houses: `{ x, z, yaw, wide, deep, quarter }`, metres and radians.
@@ -1035,9 +1048,14 @@ const herdOf800 = herd.make(new THREE.Group(), 800); // rendering/animals/frame-
 
 ```js
 import { createCampLines } from 'roamwright/rendering/props/camp-lines.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
 
-const lines = createCampLines({ cookfire, woodpile, earth: rock, timber: wood, stakes: stakeInstances });
-const folk = lines.layCamp({ at, open }, { part, looks: 4, farFire: 900, farEvery: 6, tent, rows: 5 });
+// the props are a world's own: `cookfire` and `woodpile` build into the camp's part, `earth` and `timber` draw its bank and posts, `stakes` its stakes
+const lines = createCampLines({ cookfire, woodpile, earth: material, timber: material, stakes: drawStakes }),
+  works = lines.worksOf(part), // the camp's part, with its `bank`, `posts` and `stakes`
+  at = { x0: 0, z0: 0, Y: groundAt, ry: 0, world: (x, z) => [x, z] }; // the camp's place in the world
+lines.rampart(works, { at, camp: { width: 60, depth: 40 }, gates: ['front'], random: mulberry32(7) }); // the bank round a fortified camp
+await lines.raiseWorks(works, part.group, async () => {});
 ```
 
 ## Beasts grazing in pens and about a village
@@ -1539,10 +1557,17 @@ lanes(12, -40); // null in a lane; else the bearing a house there faces, to the 
 `stirringFigures` of `rendering/people/stirring-figures.js`. Many figures that stir where they are bound: the dead writhing in a gate, sleepers who turn, a host in chains. One body in two attitudes (posed-figure.js), and each of its copies goes from the one to the other and back in its own time. The graphics card mixes the two, so a hundred of them cost the script nothing in a frame.
 
 ```js
+import { geometryOf, mulberry32, posedFigureGeometry } from 'roamwright';
 import { stirringFigures } from 'roamwright/rendering/people/stirring-figures.js';
 
+// a body of the page's `buildBody`, on bones by its `assembleFigure`, fixed in each of two attitudes
+const look = { garb: 'skin', h: 1, w: 1, skin: 0x8a6a50, hair: 0x2a2018, hairStyle: 'short' },
+  posed = attitude => {
+    const built = buildBody(look, 7, 1);
+    return posedFigureGeometry(assembleFigure(look, 'human', { ...built, geo: geometryOf(built.parts) }), attitude);
+  };
 const clock = { value: 0 }; // seconds; the world winds it on each frame
-stirringFigures(scene, [lying, straining], cloth, [{ at: matrix, tone: 0x3a2c20 }], { clock, random });
+stirringFigures(scene, [posed({ arms: [-2.4, -2.2], legs: [-0.3, 0.1] }), posed({ arms: [-2.8, -1.7], legs: [-0.7, 0.2], shins: [0.8, 0.2], nod: -0.4 })], material, [{ at: matrix, tone: 0x3a2c20 }], { clock, random: mulberry32(5) });
 ```
 
 ## Many of one thing strewn about, in a ring or along a line, from one row of data
@@ -2255,9 +2280,12 @@ water.update(1 / 60); // each frame, the seconds since the last
 `createStoodGroup` of `rendering/props/stood-group.js`. What rows of data stand on a set, in one group of its own: houses and things together, made a few at a time so that frames can be drawn between them. For a scene's set to show, to hide and to hang where it will.
 
 ```js
+import { GeometryBuilder } from 'roamwright';
 import { createStoodGroup } from 'roamwright/rendering/props/stood-group.js';
+import { createSetFrame } from 'roamwright/runtime/loading/lazy-sets.js';
 
-const group = await createStoodGroup(set, { name: 'the camp', things: [{ kind: 'cookfire' }, { kind: 'stool', x: 1.6 }] }, breathe);
+const set = createSetFrame({ space: { ground: groundAt }, origin: { x: 0, z: 0 }, createKit: () => ({ rock: new GeometryBuilder() }) }), // a set's frame on a space's ground, with a builder for what its things are made of
+  group = await createStoodGroup(set, { name: 'the camp', things: [{ kind: 'cairn' }, { kind: 'cairn', x: 1.6 }] }); // kinds a world has told
 ```
 
 **Gives back:** The group, hung nowhere yet.

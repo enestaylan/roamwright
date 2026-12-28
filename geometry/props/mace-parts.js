@@ -3,8 +3,12 @@
  * top (tool-parts.js).
  *
  * ```js
+ * import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
+ * import { flangedHead } from 'roamwright/geometry/props/mace-parts.js';
+ * import { haft } from 'roamwright/geometry/props/tool-parts.js';
+ *
  * const into = new GeometryBuilder();
- * flangedHead(into, { at: haft(into, { ahead: 0.5 }).top.at });
+ * flangedHead(into, { at: haft(into, { ahead: 0.5 }).top.at }); // on the top of a haft half a metre ahead
  * ```
  *
  * @level part
