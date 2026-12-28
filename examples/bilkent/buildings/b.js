@@ -171,6 +171,7 @@ const freeLab = (name, side = 'galleryEast') => ({
   }),
   named = (use, ...names) => names.map(name => [name, use]);
 
+/** The house as `readBuilding` takes it: a cellar and four storeys, whole inside. */
 export default {
   name: 'Hukuk Fakültesi (B)',
   ...{ at: [-78.2, 53.1], y: 2, turn: -0.056 },
