@@ -83,15 +83,15 @@ export const WORLD_PARTS = Object.freeze({
   ),
   settings: row('createSettings', 'rows', 'title', 'sub', 'key', 'onChange', 'frame'),
   controls: row('createControlsPanel', 'controls', 'title', 'key', 'frame'),
-  guide: row('createKeyGuide', 'keys', 'corner', 'label'),
+  guide: row('createKeyGuide', 'keys', 'touches', 'corner', 'label'),
   buttons: row('createPageButtons', 'buttons'),
   warm: row('createShaderWarmup', 'pollIntervalMs'),
 });
 
 /**
  * The parts of a page that is all picture: the keys at the bottom left and the small map at the top right, which opens the whole one, and
- * neither title, words nor buttons. The search and the settings still open by their keys, and a thing is told of when it is tapped or
- * looked at. An author's own options follow it.
+ * neither title, words nor buttons. On a phone the keys' corner tells what a finger does. The search and the settings still open by
+ * their keys, and a thing is told of when it is tapped or looked at. An author's own options follow it.
  *
  * ```js
  * await createWorld({ ...BARE_PAGE, name: 'The square', views: [{ name: 'square', eye: [0, 1.7, 20], look: [0, 2, 0] }] });
@@ -122,5 +122,6 @@ export const WORLD_WORDS = Object.freeze({
   first: 'Drawing the first picture',
   views: 'the best views',
   day: 'day or night',
+  tells: 'what a thing is',
   failed: 'The world could not be made. Load the page again.',
 });

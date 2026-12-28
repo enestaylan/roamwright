@@ -5,12 +5,23 @@
  * @level matter
  * @module
  */
+import { sstep } from '../../math/numbers/scalar.js';
 
 import { screenLightRead } from './screen-light-read.js';
 
 // the light a little before a surface, so that a wall has none from behind it, and none from over the lantern it comes from
 const LIT_FROM = /* glsl */ `vec4 pool = texture2D(uLampMap, (vStands.xz + turned.xz * 0.9 - uLampRect.xy) * uLampRect.zw);
           float lamp = pool.r * (1.0 - smoothstep(-0.4, 2.4, vStands.y - uLampRise.x - uLampRise.y * pool.g));`;
+
+const DUSK = [0.15, 0.65]; // how dark it is as the first and the last flame is lit
+
+/**
+ * How brightly the lamps of a place burn, on the whole.
+ *
+ * @param {number} darkness How dark it is, 0 by day to 1.
+ * @returns {number} 0 to 1.
+ */
+export const lampsAt = darkness => sstep(DUSK[0], DUSK[1], darkness);
 
 /** The way to the world from what is drawn, whether it is drawn once, in instances or in a batch: for `standUnderLamps`. */
 export const ANY_WORLD = `modelMatrix

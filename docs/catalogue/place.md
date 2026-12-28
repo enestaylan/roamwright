@@ -2349,6 +2349,25 @@ lightStreets(uniforms, { items: fittings.items, houses }); // every material mad
 
 **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js), [modern-town.js](../../examples/modern-town.js).
 
+## The porch, the steps, the colonnade and the canopy of a house told beside its plan
+
+`layAround` of `geometry/premises/around-house.js`. What stands outside a house and belongs to it, told as data in the frame of its plan: porches, decks, colonnades, bridges and things, which the house brings with it, and steps, ramps and paving before its doors, which are laid with the ground. The words are in docs/walk-in-buildings.md, "Around a house". Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { groundAround, layAround } from 'roamwright/geometry/premises/around-house.js';
+import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+
+const plan = { name: 'The house', outline: [[0, 0], [0, 8], [12, 8], [12, 0]], storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [6, 8] }] } }] },
+  around = { flights: [{ from: [6, 11], to: [6, 9.8], y0: -0.6, y1: 0, width: 3, steps: 4 }], things: [{ thing: 'doorCanopy', wide: 3, places: [[6, 8, 0]] }] },
+  [faces, panes] = [new CityFaces(), new CityFaces()];
+const { areas, flights, grades } = groundAround(plan, around); // for `layGround` and `workedHeights`
+const { solids, build, things } = layAround(readBuilding(plan), around);
+build(faces, panes);
+```
+
+**Gives back:** All in the plan's frame; `things` are rows as `furnishRows` takes them; the glass goes into `panes`.
+
 ## The rest of a town of today, seen round its quarter and over its river
 
 `quarterBounds` of `geometry/towns/city-skyline.js`. What stands round a quarter of a town of today: where the quarter ends, and the houses beyond it and over its river. Worker-safe.

@@ -218,7 +218,7 @@ import { cityGlassUniforms } from 'roamwright/rendering/towns/city-glass.js';
 import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
 import { createVehicleFleet } from 'roamwright/rendering/vehicles/vehicle-fleet.js';
 
-const glass = cityGlassUniforms(cityUniforms(), null); // what vehicles mirror: set glass.uSkyMap.value to a picture of your sky
+const glass = cityGlassUniforms(cityUniforms(), null); // what vehicles mirror: createCityAir({ sky, uniforms: glass }) gives them your sky
 const fleet = createVehicleFleet({ group: scene, uniforms: glass });
 const taxi = { r: 0.87, g: 0.36, b: 0, metal: 0, roll: 0, steer: 0.2, lights: 2, signals: 2, seed: 0.31, crew: 2 };
 const bus = { r: 0.02, g: 0.1, b: 0.2, metal: -1, roll: 0, steer: 0, lights: 2, signals: 1, seed: 0.7, crew: 12 };

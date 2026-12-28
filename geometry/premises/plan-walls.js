@@ -116,11 +116,37 @@ const cross = (a, b) =>
 // What stands between two rooms, by what either says of the other.
 function sideOf(a, b) {
   const told = a.told.sides?.[b.name] ?? b.told.sides?.[a.name];
-  if (told && !['open', 'glass', 'wall'].includes(told))
-    throw new TypeError(`${a.where}: a side is 'open', 'glass' or 'wall' (it is ${JSON.stringify(told)})`);
+  if (told && !told.arches && !['open', 'glass', 'wall'].includes(told))
+    throw new TypeError(`${a.where}: a side is 'open', 'glass', 'wall' or { arches } (it is ${JSON.stringify(told)})`);
   return told ?? 'wall';
 }
-const kindBetween = (a, b) => (a.cell === b.cell ? 'open' : sideOf(a, b));
+
+// What a wall between two rooms is, but for where it stands.
+function between(a, b, style) {
+  const side = a.cell === b.cell ? 'open' : sideOf(a, b),
+    isDrop = Boolean(a.over) !== Boolean(b.over) && a.cell !== b.cell;
+  if (side.arches) {
+    const { thick = 0.4, tiers = [{ foot: 0, high: Math.min(a.height - 0.5, 3) }], ...words } = side.arches;
+    return { kind: 'arches', thick, arches: { ...words, thick, tiers }, falls: isDrop && tiers.some(({ foot }) => foot < 0.8) };
+  }
+  return { kind: side, thick: side === 'open' ? 0 : side === 'glass' ? GLASS_THICK : style.thick, falls: isDrop && side === 'open' };
+}
+
+/**
+ * The openings of a wall of arches, axis by axis.
+ *
+ * @param {object} wall Of `readBuilding`, of the kind 'arches': its `length`, `height` and `arches`, the words of `piercedWall`.
+ * @returns {{ u0: number, u1: number, tiers: { v0: number, v1: number }[] }[]} Metres along it and over its foot, the lowest tier first; the broadest of its tiers says how broad one is.
+ */
+export function archesIn({ length, arches }) {
+  const { tiers, across = Math.max(1, Math.round(length / 4)) } = arches,
+    bay = length / across,
+    half = Math.max(...tiers.map(({ wide = bay * 0.66 }) => wide)) / 2;
+  return Array.from({ length: across }, (_, i) => ({
+    ...{ u0: (i + 0.5) * bay - half, u1: (i + 0.5) * bay + half },
+    tiers: tiers.map(({ foot, high }) => ({ v0: foot, v1: foot + high })).sort((a, b) => a.v0 - b.v0),
+  }));
+}
 
 // Every wall of a storey, told once.
 function wallsIn(storey, { style, fronts }) {
@@ -150,11 +176,7 @@ function wallsIn(storey, { style, fronts }) {
           for (const { from, to } of overlapsOf(edge, round)) {
             taken.push({ from, to });
             if (b.isSky) add(from, to, { b: b.id, kind: 'outer', side: sideOf(a, b), falls: Boolean(b.over) });
-            else if (a.id < b.id) {
-              const kind = kindBetween(a, b),
-                falls = kind === 'open' && Boolean(a.over) !== Boolean(b.over) && a.cell !== b.cell;
-              add(from, to, { b: b.id, kind, thick: kind === 'open' ? 0 : kind === 'glass' ? GLASS_THICK : style.thick, falls });
-            }
+            else if (a.id < b.id) add(from, to, { b: b.id, ...between(a, b, style) });
           }
       }
       for (const { from, to } of leftOf(0, long, taken)) add(from, to, { kind: 'outer' });
@@ -211,7 +233,7 @@ function readDoor(told, room, { storey, walls, style }) {
   const wall = row.at
     ? pair.reduce((best, each) => (nearestOn(each, row.at).off < nearestOn(best, row.at).off ? each : best))
     : pair.reduce((best, each) => (each.length > best.length ? each : best));
-  if (wall.kind === 'open') throw new RangeError(`${room.where} has a door to "${other.name}", and that side is open`);
+  if (['open', 'arches'].includes(wall.kind)) throw new RangeError(`${room.where} has a door to "${other.name}", and that side is open`);
   if (row.at && nearestOn(wall, row.at).off > 1.5)
     throw new RangeError(`${room.where}: the door at ${row.at} is ${nearestOn(wall, row.at).off.toFixed(1)} m from its wall`);
   const { wide, high } = door.opening,

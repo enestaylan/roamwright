@@ -1,12 +1,12 @@
 /**
- * The keys and the mouse, told in a corner of the page for those who have them: two columns, the keys and what they do. It brings
- * its own style, themed through `--kg-*` custom properties, and takes no clicks. Where there is only a finger it is told what a finger does,
- * and goes a while after the first touch.
+ * The keys and the mouse, told in a corner of the page for those who have them: two columns, the keys and what they do. Where there is
+ * only a finger it tells what a finger does (`touches`), or is not shown. It brings its own style, themed through `--kg-*` custom
+ * properties, and takes no clicks.
  *
  * ```js
  * createKeyGuide(); // the keys of `createWalkAndFly`, at the bottom left
  * createKeyGuide({ keys: [['Space', 'pause'], ['← · →', 'ten seconds back · on']], corner: false });
- * createKeyGuide({ fingers: true }); // on a phone: what a finger does
+ * createKeyGuide({ touches: WALK_AND_FLY_TOUCHES }); // the same corner on a phone tells of the thumb and of dragging
  * const controls = createControlsPanel({ key: 'KeyK' }); // the same in a panel, and what a finger does where there is only a finger
  * controls.open();
  * ```
@@ -15,6 +15,7 @@
  * @need a corner that tells the keys, or a panel that explains the controls
  * @module
  */
+import { hasOnlyFingers } from '../device/device.js';
 import { checkRows } from '../kinds/check-rows.js';
 import { addPageStyle, pageElement, themed } from './page-theme.js';
 import { createPanelFrame } from './panel-frame.js';
@@ -28,12 +29,11 @@ export const WALK_AND_FLY_KEYS = Object.freeze([
   ['Esc · double click', 'free the mouse'],
 ]);
 
-/** The same for a finger, in few words: for {@link createKeyGuide} with `fingers`. */
+/** What a finger does there, in as few words as the keys, for the `touches` of {@link createKeyGuide}. */
 export const WALK_AND_FLY_TOUCHES = Object.freeze([
   ['Left thumb', 'walk or fly'],
-  ['Drag', 'look around'],
-  ['Tap', 'what a thing is'],
-  ['Rising arrow', 'take off'],
+  ['Drag', 'look round'],
+  ['Arrows, right', 'take off, rise · sink, land'],
 ]);
 
 /** What a finger does in a world walked by `createWalkAndFly`, for {@link createControlsPanel}. */
@@ -75,46 +75,46 @@ export const KEY_GUIDE_CSS = `
   text-align: right;
   white-space: nowrap;
 }
-.kg-keys.kg-fingers {
-  transition: opacity 1.2s;
-}
-.kg-keys.kg-gone {
-  opacity: 0;
-}
 @media (hover: none) and (pointer: coarse) {
-  .kg-keys:not(.kg-fingers) {
+  .kg-keys:not(.kg-touches) {
     display: none;
+  }
+  /* a phone has no room for both: a card (createInfoCard) on what was tapped takes the foot of the page while it is up */
+  body:has(.ic-card:not([hidden])) .kg-touches {
+    visibility: hidden;
   }
 }
 `;
-const READ = 6000; // milliseconds that what a finger does still stands there after the first touch
 
 /**
  * Puts a guide to the keys on the page.
  *
  * @param {object} [options]
  * @param {ReadonlyArray<readonly [string, string]>} [options.keys] The keys and what they do, line by line.
- * @param {boolean} [options.fingers=false] Whether it is for a finger: it then tells `WALK_AND_FLY_TOUCHES` unless `keys` are given, and goes
- *   a while after the first touch, for a thumb needs its place.
+ * @param {ReadonlyArray<readonly [string, string]> | null} [options.touches=null] What is told in their place where there is only a finger:
+ *   the gestures and what they do. Without them the guide is not shown there.
  * @param {HTMLElement} [options.root] What it is put into; the page's body unless given.
  * @param {boolean | 'bottom left' | 'bottom right'} [options.corner=true] Which corner of `root` it stands in, the bottom left for `true`; with
  *   `false` it flows with what is there.
  * @param {string} [options.label='Controls'] Its name for a screen reader.
  * @param {Document} [options.doc]
+ * @param {object} [options.host=globalThis] The browser's window, asked whether there is only a finger.
  * @returns {{ element: HTMLElement, tell: (keys: ReadonlyArray<readonly [string, string]>) => void, dispose: () => void }} `tell`
  *   puts other keys in its lines, as when a visitor goes from walking to a boat; hide it with `element.hidden`.
  */
 export function createKeyGuide({
-  fingers = false,
-  keys = fingers ? WALK_AND_FLY_TOUCHES : WALK_AND_FLY_KEYS,
+  keys = WALK_AND_FLY_KEYS,
+  touches = null,
+  host = globalThis,
   doc = globalThis.document,
   root = doc.body,
   corner = true,
   label = 'Controls',
 } = {}) {
   addPageStyle(doc, 'kg-style', KEY_GUIDE_CSS);
-  const element = doc.createElement('div');
-  element.className = `kg-keys${corner ? ' kg-corner' : ''}${corner === 'bottom right' ? ' kg-right' : ''}${fingers ? ' kg-fingers' : ''}`;
+  const element = doc.createElement('div'),
+    isTouched = !!touches && hasOnlyFingers(host);
+  element.className = `kg-keys${corner ? ' kg-corner' : ''}${corner === 'bottom right' ? ' kg-right' : ''}${isTouched ? ' kg-touches' : ''}`;
   element.setAttribute('role', 'note');
   element.setAttribute('aria-label', label);
   function tell(lines) {
@@ -126,17 +126,9 @@ export function createKeyGuide({
         element.append(cell);
       });
   }
-  tell(keys);
+  tell(isTouched ? touches : keys);
   root.append(element);
-  let going = null;
-  const touched = () => (going ??= setTimeout(() => element.classList.add('kg-gone'), READ));
-  if (fingers) doc.addEventListener('pointerdown', touched, { once: true });
-  function dispose() {
-    clearTimeout(going);
-    if (fingers) doc.removeEventListener('pointerdown', touched);
-    element.remove();
-  }
-  return { element, tell, dispose };
+  return { element, tell, dispose: () => element.remove() };
 }
 
 /** The panel's style, put into the page once. */
@@ -186,7 +178,7 @@ export function createControlsPanel({
   mount = host.document.body,
 } = {}) {
   const doc = host.document;
-  controls ??= host.matchMedia?.('(hover: none) and (pointer: coarse)').matches ? TOUCH_CONTROLS : WALK_AND_FLY_KEYS;
+  controls ??= hasOnlyFingers(host) ? TOUCH_CONTROLS : WALK_AND_FLY_KEYS;
   checkRows(
     'createControlsPanel',
     'controls',

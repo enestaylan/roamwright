@@ -18,7 +18,8 @@
 import { clamp, lerp } from '../../math/numbers/scalar.js';
 import { checkWholeRows } from '../../runtime/kinds/check-rows.js';
 import { checkOptions, partOf } from '../../runtime/kinds/check-options.js';
-import { WALK_AND_FLY_KEYS, createControlsPanel, createKeyGuide } from '../../runtime/pages/key-guide.js';
+import { WALK_AND_FLY_KEYS, WALK_AND_FLY_TOUCHES, createControlsPanel, createKeyGuide } from '../../runtime/pages/key-guide.js';
+import { hasOnlyFingers } from '../../runtime/device/device.js';
 import { PAGE_BASE_CSS } from '../../runtime/pages/page-base.js';
 import { PAGE_ICONS, createPageButtons } from '../../runtime/pages/page-buttons.js';
 import { addPageStyle } from '../../runtime/pages/page-theme.js';
@@ -59,6 +60,7 @@ const NEAREST_REACH = 90, // metres from the middle of the small map to its rim,
 /** The words of the page that no part of it has by itself. */
 export const PAGE_WORDS = Object.freeze({
   map: 'Map',
+  wholeMap: 'the whole map',
   settings: 'Settings',
   controls: 'Controls',
   sound: 'Sound',
@@ -94,9 +96,11 @@ export const PAGE_WORDS = Object.freeze({
  * @param {object | Function} [options.wiki] For `createWorldWiki`: `kinds` and `articles`, and what else `createWiki` takes. None unless given.
  * @param {boolean | object | Function} [options.settings] For `createSettings`; its `rows` stand under the engine's own.
  * @param {boolean | object | Function} [options.controls] For `createControlsPanel`.
- * @param {boolean | object | Function} [options.guide] For `createKeyGuide`: the keys told in a corner.
+ * @param {boolean | object | Function} [options.guide] For `createKeyGuide`: the keys told in a corner. Where there are
+ *   only fingers it tells what those do, on a page without `controls`, whose panel tells it at length.
  * @param {boolean | object | Function} [options.buttons] For `createPageButtons`; its `buttons` stand under the engine's own.
  * @param {Array<[string, string]>} [options.keys=[]] Keys of the world's own, told with the others.
+ * @param {Array<[string, string]>} [options.touches=[]] What a finger does in this world besides walking and looking.
  * @param {Partial<typeof PAGE_WORDS>} [options.words]
  * @param {object} [options.host=globalThis] The browser's window.
  * @param {HTMLElement} [options.mount]
@@ -121,6 +125,7 @@ export function createWorldPage({
   films = null,
   id = 'world',
   keys = [],
+  touches = [],
   words = {},
   host = globalThis,
   mount = host.document.body,
@@ -247,11 +252,11 @@ export function createWorldPage({
     ],
     controls =
       own('controls', createControlsPanel)?.({ ...onPage, mayOpen, key: 'KeyK', ...(!hasOnlyFingers(host) && { controls: told }) }) ?? null,
-    byFinger = hasOnlyFingers(host),
+    touched = [...(visitor ? WALK_AND_FLY_TOUCHES : []), ...touches, ...(map?.elements?.mini ? [['Small map', say.wholeMap]] : [])],
     guide =
-      byFinger && !visitor
+      controls && hasOnlyFingers(host)
         ? null
-        : own('guide', createKeyGuide)?.({ doc, root: element, ...(byFinger ? { fingers: true } : { keys: told }) }),
+        : own('guide', createKeyGuide)?.({ doc, host, root: element, keys: told, touches: touched.length ? touched : null }),
     openers = [
       ...(wiki ? [{ name: say.wiki, icon: PAGE_ICONS.wiki, key: 'I', press: () => wiki.open() }] : []),
       ...(map ? [{ name: say.map, icon: PAGE_ICONS.map, key: 'M', press: () => map.toggle() }] : []),
@@ -311,5 +316,3 @@ function extentOf(roads, homes) {
     middle: { x: (west + east) / 2, z: (north + south) / 2 },
   };
 }
-
-const hasOnlyFingers = host => !!host.matchMedia?.('(hover: none) and (pointer: coarse)').matches;

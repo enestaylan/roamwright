@@ -1,0 +1,123 @@
+/**
+ * What stands outside a house and belongs to it, told as data in the frame of its plan: porches, decks, colonnades, bridges and things, which the house brings
+ * with it, and steps, ramps and paving before its doors, which are laid with the ground. The words are in docs/walk-in-buildings.md, "Around a house". Worker-safe.
+ *
+ * ```js
+ * import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+ * import { groundAround, layAround } from 'roamwright/geometry/premises/around-house.js';
+ * import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+ *
+ * const plan = { name: 'The house', outline: [[0, 0], [0, 8], [12, 8], [12, 0]], storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [6, 8] }] } }] },
+ *   around = { flights: [{ from: [6, 11], to: [6, 9.8], y0: -0.6, y1: 0, width: 3, steps: 4 }], things: [{ thing: 'doorCanopy', wide: 3, places: [[6, 8, 0]] }] },
+ *   [faces, panes] = [new CityFaces(), new CityFaces()];
+ * const { areas, flights, grades } = groundAround(plan, around); // for `layGround` and `workedHeights`
+ * const { solids, build, things } = layAround(readBuilding(plan), around);
+ * build(faces, panes);
+ * ```
+ *
+ * @level place
+ * @need the porch, the steps, the colonnade and the canopy of a house told beside its plan
+ * @module
+ */
+import { cleanOutline } from '../../math/plane/polygon-cut.js';
+import { layColonnade } from './colonnade.js';
+import { layBridge } from './covered-bridge.js';
+import { layDeck, layPorch } from './level-decks.js';
+import { nearestSide } from './level-faces.js';
+
+const STANDING = { porches: layPorch, decks: layDeck, colonnades: layColonnade, bridges: layBridge },
+  LAID = ['flights', 'ramps', 'aprons'],
+  WORDS = ['things', ...LAID, ...Object.keys(STANDING)],
+  TO_DOOR = 6, // metres from the top of steps to the house within which the ground between is level
+  AT_DECK = 0.4, // metres
+  FOOT = 1.2, // metres of level ground before the first step
+  BLEND = 4; // metres over which the land comes to it
+
+function checked(around, name) {
+  for (const word of Object.keys(around))
+    if (!WORDS.includes(word)) throw new TypeError(`${name}: around a house there is no "${word}". It is one of ${WORDS.join(', ')}.`);
+  return around;
+}
+
+/**
+ * Lays what a house brings with it.
+ *
+ * @param {ReturnType<import('./building-plan.js').readBuilding>} building Of it are read its `name` and its `outline`, to whose walls roofs go back.
+ * @param {object} around Its `porches`, `decks`, `colonnades`, `bridges` and `things`; the other words are the ground's.
+ * @returns {{ solids: { points: number[][], y0: number, y1: number, floor?: boolean }[], things: object[], build: (faces: import('../builder/city-surface.js').CityFaces, panes: import('../builder/city-surface.js').CityFaces) => void }}
+ *   All in the plan's frame; `things` are rows as `furnishRows` takes them; the glass goes into `panes`.
+ */
+export function layAround({ name, outline }, around) {
+  checked(around, name);
+  const wallAt = point => nearestSide(outline, point).at,
+    made = Object.entries(STANDING).flatMap(([word, lay]) => (around[word] ?? []).map(row => lay({ ...row, wallAt })));
+  return {
+    solids: made.flatMap(({ solids }) => solids),
+    things: around.things ?? [],
+    build(faces, panes) {
+      for (const each of made) each.build(faces, panes);
+    },
+  };
+}
+
+// How far it is from a point on to the house, metres.
+function wayToHouse(outline, [x, z], [ux, uz]) {
+  let near = Infinity;
+  outline.forEach(([ax, az], i) => {
+    const [bx, bz] = outline[(i + 1) % outline.length],
+      [dx, dz] = [bx - ax, bz - az],
+      across = ux * dz - uz * dx;
+    if (Math.abs(across) < 1e-9) return;
+    const far = ((ax - x) * dz - (az - z) * dx) / across,
+      along = ((ax - x) * uz - (az - z) * ux) / across;
+    if (far > -0.05 && along >= 0 && along <= 1) near = Math.min(near, Math.max(0, far));
+  });
+  return near;
+}
+
+/**
+ * What a house needs of the ground: its steps, its ramps, its paving, and the levels the land comes to before them.
+ *
+ * @param {object} plan Of it are read `outline`, `at`, `y`, `turn` and `name`.
+ * @param {object} around Its `flights`, `ramps` and `aprons`, and where its `decks` lie; the other words are the house's own.
+ * @returns {{ areas: object[], flights: object[], grades: { points: number[][], y: number, blend: number }[] }} In the world: `areas` and `flights` for `layGround` (a ramp is a flight
+ *   that says `isRamp`), `grades` for `workedHeights`. The ground between the top of steps and the house is level.
+ */
+export function groundAround(plan, around) {
+  const { at = [0, 0], y = 0, turn = 0, outline, name } = plan,
+    { flights = [], ramps = [], aprons = [], decks = [] } = checked(around, name),
+    [cos, sin] = [Math.cos(turn), Math.sin(turn)],
+    toWorld = ([x, z]) => [at[0] + x * cos + z * sin, at[1] - x * sin + z * cos],
+    house = outline.map(toWorld),
+    slabs = decks.map(deck => deck.outline.map(toWorld)),
+    isAtDeck = end => slabs.some(slab => nearestSide(slab, end).off < AT_DECK), // what goes up to a deck ends in the air
+    areas = [],
+    grades = [],
+    level = (points, high) => grades.push({ points, y: high, blend: BLEND }),
+    laid = [...flights, ...ramps.map(ramp => ({ ...ramp, isRamp: true }))].map(row => {
+      const flight = { ...row, from: toWorld(row.from), to: toWorld(row.to), ...(row.y0 !== undefined && { y0: row.y0 + y }), ...(row.y1 !== undefined && { y1: row.y1 + y }) }, // prettier-ignore
+        { from, to, y0, y1, width } = flight,
+        run = Math.hypot(to[0] - from[0], to[1] - from[1]),
+        [ux, uz] = [(to[0] - from[0]) / run, (to[1] - from[1]) / run],
+        // the ground beyond one of its ends, `way` on from `from` to `to` or back
+        beyond = (end, way, far) => cleanOutline([[-1, 0], [1, 0], [1, 1], [-1, 1]].map(([u, v]) => [end[0] - (uz * u * width) / 2 + ux * way * v * far, end[1] + (ux * u * width) / 2 + uz * way * v * far])); // prettier-ignore
+      for (const [end, way, high] of [[from, -1, y0], [to, 1, y1]]) {
+        if (high === undefined || isAtDeck(end)) continue;
+        const far = wayToHouse(house, end, [ux * way, uz * way]);
+        if (far > TO_DOOR) level(beyond(end, way, FOOT), high);
+        else if (far > 0.05) {
+          const points = beyond(end, way, far + 0.05),
+            { surface = row.isRamp ? 'concrete' : 'granite', colour = 0x9b978f, wear = 0.5 } = row;
+          level(points, high);
+          areas.push({ points, y: high, surface, colour, wear });
+        }
+      } // prettier-ignore
+      return flight;
+    });
+  for (const { outline: points, y: high = 0, surface = 'flags', colour = 0xa39c8f, wear = 0.4 } of aprons) {
+    const paved = points.map(toWorld);
+    areas.push({ points: paved, y: high + y, surface, colour, wear });
+    level(cleanOutline(paved), high + y);
+  }
+  return { areas, flights: laid, grades };
+}

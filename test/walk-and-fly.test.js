@@ -124,27 +124,6 @@ test('a key written into a field, or dealt with by the page, moves nobody', () =
   assert.deepEqual(heard, ['N']);
 });
 
-test('the guide for a finger tells what a finger does until a while after the first touch', t => {
-  t.mock.timers.enable({ apis: ['setTimeout'] });
-  const { document } = page(),
-    heard = {},
-    doc = Object.assign(document, {
-      addEventListener: (type, run) => (heard[type] = run),
-      removeEventListener: type => delete heard[type],
-    }),
-    { element, dispose } = createKeyGuide({ doc, fingers: true }),
-    names = [];
-  element.classList = { add: name => names.push(name) };
-  assert.equal(element.children[0].text, WALK_AND_FLY_TOUCHES[0][0]);
-  t.mock.timers.tick(60000);
-  assert.deepEqual(names, [], 'it waits for a touch');
-  heard.pointerdown();
-  t.mock.timers.tick(10000);
-  assert.deepEqual(names, ['kg-gone']);
-  dispose();
-  assert.deepEqual(heard, {});
-});
-
 test('the guide tells the keys in two columns and brings its style once', () => {
   const { document } = page();
   const guide = createKeyGuide({ doc: document });
@@ -164,6 +143,18 @@ test('the guide tells the keys in two columns and brings its style once', () => 
   ]);
   guide.dispose();
   assert.equal(guide.element.gone, true);
+});
+
+test('where there is only a finger the guide tells what it does, and a mouse is told its keys', () => {
+  const { document } = page(),
+    pointer = matches => ({ matchMedia: () => ({ matches }) }),
+    first = (touches, onlyFingers) => {
+      const { element } = createKeyGuide({ doc: document, touches, host: pointer(onlyFingers) });
+      return [element.children[0].text, element.className.includes('kg-touches')];
+    };
+  assert.deepEqual(first(WALK_AND_FLY_TOUCHES, true), [WALK_AND_FLY_TOUCHES[0][0], true]);
+  assert.deepEqual(first(WALK_AND_FLY_TOUCHES, false), [WALK_AND_FLY_KEYS[0][0], false]);
+  assert.deepEqual(first(null, true), [WALK_AND_FLY_KEYS[0][0], false], 'and with nothing for a finger it is not shown there');
 });
 
 test('a visitor who arrives at a place is in flight before it, over what stands about, and looks at it', () => {

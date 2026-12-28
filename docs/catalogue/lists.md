@@ -535,11 +535,12 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 
 `createKeyGuide` of `runtime/pages/key-guide.js`.
 
-| Option   | What it is                                                                                                 |
-| -------- | ---------------------------------------------------------------------------------------------------------- |
-| `keys`   | The keys and what they do, line by line.                                                                   |
-| `corner` | Which corner of `root` it stands in, the bottom left for `true`; with `false` it flows with what is there. |
-| `label`  | Its name for a screen reader.                                                                              |
+| Option    | What it is                                                                                                                          |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `keys`    | The keys and what they do, line by line.                                                                                            |
+| `touches` | What is told in their place where there is only a finger: the gestures and what they do. Without them the guide is not shown there. |
+| `corner`  | Which corner of `root` it stands in, the bottom left for `true`; with `false` it flows with what is there.                          |
+| `label`   | Its name for a screen reader.                                                                                                       |
 
 ### buttons
 

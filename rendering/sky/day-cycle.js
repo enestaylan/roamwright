@@ -315,7 +315,7 @@ export function createDayCycle({
     if (own) ambIntensity = layOwnLight(hemi, own, ambIntensity, day);
     env.ambIntensity = ambIntensity;
     hemi.intensity = indoorRoom ? ambIntensity * 0.65 : ambIntensity * lerp(0.55, 0.14, day);
-    scene.environmentIntensity = indoorRoom ? 0.25 : lerp(1.15, 0.42, day) * (1 - 0.15 * wet);
+    scene.environmentIntensity = indoorRoom ? 0.25 : lerp(1.15, 0.42, day) * (1 - 0.15 * wet) * lerp(1, env.fill, day);
 
     if (surfaceUniforms) {
       if (surfaceUniforms.uNightSky) surfaceUniforms.uNightSky.value = Math.min(1, openLight() / lightCfg.fullMoonNight);
