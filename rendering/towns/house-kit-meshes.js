@@ -10,7 +10,8 @@ import * as THREE from 'three';
 import { geometryOf } from '../../geometry/meshes/geometry-view.js';
 import { padParts } from '../../geometry/meshes/part-ops.js';
 import { indexParts } from '../../geometry/meshes/index-parts.js';
-import { KIT_KEYS } from '../../geometry/builder/house-kit-palette.js';
+import { EXTRA_KEYS, KIT_KEYS } from '../../geometry/builder/house-kit-palette.js';
+import { extraKitParts } from '../../geometry/towns/house-kit-frame.js';
 import { meshWithStones } from '../../geometry/stones/loose-stones.js';
 import { markStill } from '../../geometry/meshes/still-mark.js';
 import { whiteInstanceColor } from '../../geometry/builder/instance-color.js';
@@ -19,8 +20,9 @@ import { createHandOver } from '../../runtime/workers/hand-over.js';
 import { reserveCellBatch } from '../batches/cell-batch.js';
 import { INDEX_BYTES } from '../batches/piece-batch-pack.js';
 
-// The kinds a kit's arrays may hold, in their order: the kit's own, then the hides of beasts put into it.
-const MESH_KEYS = Object.freeze([...KIT_KEYS, 'hide']);
+// The kinds a kit's arrays may hold, in their order.
+const MESH_KEYS = Object.freeze([...KIT_KEYS, ...EXTRA_KEYS]);
+const SHEET = Object.freeze({ roughness: 0.55, metalness: 0.4 }); // of old lead or copper
 const SYNC_HAND_OVER = createHandOver({ painted: () => Promise.resolve(), frameShare: () => Infinity });
 
 /**
@@ -37,13 +39,15 @@ const SYNC_HAND_OVER = createHandOver({ painted: () => Promise.resolve(), frameS
 export function createHouseKitMaterials({ keys = KIT_KEYS, doubleSide = false, roughness = 0.9, glassRoughness = 0.25 } = {}) {
   const solid = doubleSide ? { vertexColors: true, roughness, side: THREE.DoubleSide } : { vertexColors: true, roughness };
   const materials = {};
-  for (const key of keys.includes('hide') ? keys : [...keys, 'hide']) {
+  for (const key of new Set([...keys, ...EXTRA_KEYS])) {
     if (key === 'stain') {
       materials[key] = createStainMaterial();
     } else if (key === 'glass' && !doubleSide) {
       materials[key] = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: glassRoughness });
     } else if (key === 'cloth') {
       materials[key] = new THREE.MeshStandardMaterial({ vertexColors: true, roughness, side: THREE.DoubleSide });
+    } else if (key === 'metal') {
+      materials[key] = new THREE.MeshStandardMaterial({ ...solid, roughness: SHEET.roughness, metalness: SHEET.metalness });
     } else {
       materials[key] = new THREE.MeshStandardMaterial(solid);
     }
@@ -59,7 +63,7 @@ export function createHouseKitMaterials({ keys = KIT_KEYS, doubleSide = false, r
  *
  * @param {object} [options]
  * @param {Object<string, import('three').Material>} [options.materials] A material for each of the kit's kinds (`KIT_KEYS`) and
- * for its hides (`hide`: a figure's, which reads their tags), read when a mesh is made; defaults to `createHouseKitMaterials()`.
+ * for what few places have (`EXTRA_KEYS`: `hide` is a figure's, which reads its tags), read when a mesh is made; defaults to `createHouseKitMaterials()`.
  * @param {Function|null} [options.PieceBatch=null] The renderer's batch class (`createPieceBatch`), required only for `cellPieces`.
  * @param {(material: import('three').Material) => import('three').Material} [options.instancedMaterial] The material an
  * instanced copy draws with (a twin of the mesh's that reads the instance's matrix); the mesh's own if not given.
@@ -109,16 +113,15 @@ export function createHouseKitMeshes({
   // A filled kit as meshes, one to a kind, and the kit let go; materialOf(kind) gives each kind's material, where a place has
   // stone of its own.
   function kitStatic(kit, parent, materialOf = ownMaterial, pad = padded, weld = false) {
-    const parts = KIT_KEYS.map(k => kit[k].parts(true, pad)),
-      hide = kit.hide?.count ? kit.hide.parts(true, pad) : null;
-    for (const k of KIT_KEYS) kit[k].release();
-    kit.hide?.release();
-    return MESH_KEYS.flatMap((k, kind) => kindMesh(k, parts[kind] ?? hide, parent, materialOf, pad, weld));
+    const partsOf = k => kit[k].parts(true, pad),
+      parts = [...KIT_KEYS.map(partsOf), ...extraKitParts(kit, partsOf)];
+    for (const k of MESH_KEYS) kit[k]?.release();
+    return MESH_KEYS.flatMap((k, kind) => kindMesh(k, parts[kind], parent, materialOf, pad, weld));
   }
   // Same meshes as kitStatic, building and releasing one kit kind per breathe() so large sets do not hold a live frame.
   async function kitStaticPaced(kit, parent, breathe = async () => {}, materialOf = ownMaterial, pad = padded) {
     const out = [];
-    for (const k of kit.hide?.count ? MESH_KEYS : KIT_KEYS) {
+    for (const k of MESH_KEYS.filter(key => KIT_KEYS.includes(key) || kit[key]?.count)) {
       const part = kit[k].parts(true, pad);
       kit[k].release();
       const meshes = kindMesh(k, part, parent, materialOf, pad);
@@ -128,7 +131,7 @@ export function createHouseKitMeshes({
     }
     return out;
   }
-  // A kit's arrays (GB.parts, a kind to each of KIT_KEYS, hides last if there are any) as meshes, one to a kind that has any.
+  // A kit's arrays (GB.parts, a kind to each of KIT_KEYS, then what there is of EXTRA_KEYS) as meshes, one to a kind that has any.
   const kitMeshes = (parts, parent, materialOf = ownMaterial, pad = padded) =>
     MESH_KEYS.flatMap((k, kind) => kindMesh(k, parts[kind], parent, materialOf, pad));
   // Same meshes as kitMeshes, yielding via breathe() after each non-empty kit kind so large pooled sets never hold a live frame.

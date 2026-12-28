@@ -11,7 +11,7 @@
 import { Matrix4 } from 'three';
 import { insertPartGroups } from '../meshes/part-ranges.js';
 import { KIT_KEYS } from '../builder/house-kit-palette.js';
-import { kitCounts } from './house-kit-frame.js';
+import { extraKitParts, kitCounts } from './house-kit-frame.js';
 
 const UNMOVED = new Matrix4();
 
@@ -34,7 +34,7 @@ export const isPlain = spec => !Object.values(spec).some(value => typeof value =
  * @param {(parts: object[], parent: object, breathe: () => Promise<void>) => Promise<object[]>} [o.kitMeshesPaced] - Paced mesh builder used when `mesh(parent, breathe)` is given a breather.
  * @param {string} [o.job='houses'] - The workers' job name.
  * @returns {Function} The PooledKit class: `new PooledKit()` holds a fresh `kit`; `mesh(parent, breathe)` promises its meshes under
- * parent; `parts(breathe)` promises each kind's arrays with the pool's houses in their places, and the kit's hides last if it has any
+ * parent; `parts(breathe)` promises each kind's arrays with the pool's houses in their places, and what it has of `EXTRA_KEYS` last
  * (the kit is let go).
  */
 export function createPooledKit({ houseKit, pool, kitMeshes, kitMeshesPaced = null, job = 'houses' }) {
@@ -65,8 +65,8 @@ export function createPooledKit({ houseKit, pool, kitMeshes, kitMeshesPaced = nu
       }
       return kitMeshes(built, parent);
     }
-    // Each kind's arrays (GB.parts), in KIT_KEYS's order, with the pool's houses in their places, then the hides of the beasts the
-    // builder put in (no house has any); the kit is let go.
+    // Each kind's arrays (GB.parts), in KIT_KEYS's order, with the pool's houses in their places, then what there is of the
+    // kinds few places have (EXTRA_KEYS); the kit is let go.
     async parts(breathe = null) {
       const own = [];
       for (const k of KIT_KEYS) {
@@ -74,11 +74,13 @@ export function createPooledKit({ houseKit, pool, kitMeshes, kitMeshesPaced = nu
         this.kit[k].release();
         if (breathe) await breathe();
       }
-      const { hide } = this.kit,
-        hides = hide?.count ? [hide.parts(true)] : [];
-      hide?.release();
-      if (hides.length && breathe) await breathe();
-      if (!this.sent.length) return [...own, ...hides];
+      const extras = extraKitParts(this.kit, kind => {
+        const parts = this.kit[kind].parts(true);
+        this.kit[kind].release();
+        return parts;
+      });
+      if (extras.length && breathe) await breathe();
+      if (!this.sent.length) return [...own, ...extras];
       const specs = this.sent.map(s => s.spec),
         frames = this.sent.map(s => s.frame),
         at = this.sent.map(s => s.at);
@@ -89,7 +91,13 @@ export function createPooledKit({ houseKit, pool, kitMeshes, kitMeshesPaced = nu
       );
       if (breathe) await breathe();
       for (let i = this.sent.length - 1; i >= 0; i--) addLitWindows(built.lit[i], this.sent[i].lit); // the last first, so the places noted before it hold
-      return [...insertPartGroups(own, built.kits, at, built.ends), ...hides];
+      const theirs = built.kits.slice(KIT_KEYS.length),
+        joined = Array.from({ length: Math.max(extras.length, theirs.length) }, (_, i) =>
+          extras[i] && theirs[i]
+            ? insertPartGroups([extras[i]], [theirs[i]], [], [[theirs[i].position.length]])[0]
+            : (extras[i] ?? theirs[i] ?? null),
+        );
+      return [...insertPartGroups(own, built.kits, at, built.ends), ...joined];
     }
   };
 }

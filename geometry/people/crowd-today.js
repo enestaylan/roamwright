@@ -9,7 +9,7 @@
 import { HANDLES, carriedToday } from './carried-today.js';
 import { farCrowdFigure } from './crowd-far.js';
 import { crowdHead } from './crowd-head.js';
-import { crowdArrays, crowdJoint, hairSwings } from './crowd-weld.js';
+import { CROWD_DYE, crowdArrays, crowdJoint, hairSwings } from './crowd-weld.js';
 import { createFigureBuilder } from './figure-body.js';
 import { putParts } from './person-parts.js';
 import { HAIR_TODAY } from './hair-today.js';
@@ -26,6 +26,8 @@ const NEAR = 3; // the level of detail of a body near by (figure-body.js): peopl
 const GRIPS = {
   shopping: [0, HANDLES.shopping],
   briefcase: [0, HANDLES.briefcase],
+  'hand basket': [0, HANDLES['hand basket']],
+  jug: [0, HANDLES.jug],
   phone: [1, 'cradle'],
   'phone at the ear': [1, 'listen'],
   cup: [1, THING_GRIPS.cup],
@@ -47,11 +49,12 @@ function handsOf({ has = [] }, rides) {
 const headSizeOf = ({ h = 1, child }) => 1.04 * h ** -0.5 * (child ? 1.12 : 1);
 
 // A hand that carries something hangs a little forward of the hip.
-const bendOf = ({ has = [] }) => (has.some(([thing]) => thing === 'shopping' || thing === 'briefcase') ? -0.1 : 0);
+const HUNG = ['shopping', 'briefcase', 'hand basket', 'jug'],
+  bendOf = ({ has = [] }) => (has.some(([thing]) => HUNG.includes(thing)) ? -0.1 : 0);
 
 // What they have about them as the poser asks for it (motion/crowds/crowd-pose.js): a pack on the back, a phone in the hand.
 const bearingOf = ({ wears, has = [] }) => ({
-  laden: wears.some(({ cut }) => cut === 'backpack'),
+  laden: wears.some(({ cut }) => cut === 'backpack') || has.some(([thing]) => thing === 'back load'),
   beside: wears.some(({ cut }) => cut === 'cross bag' || cut === 'shoulder bag'),
   phone: has.some(([thing]) => thing === 'phone'),
 });
@@ -73,7 +76,11 @@ export const todaysBodies = list => createFigureBuilder({ kinds: todaysGarments(
  * @returns {{ far: object, figures: object[] }} As `buildCrowdLook` (crowd-look.js) gives them.
  */
 export function buildTodaysLook(buildBody, told, seed) {
-  const look = { ...told, ofCrowd: true }; // the hands of another skin are dyed as they are welded
+  const look = {
+    ...told,
+    wears: told.wears.map(piece => (piece.colour === CROWD_DYE ? { ...piece, worn: 0 } : piece)), // (the road's dust would hide the marker)
+    ofCrowd: true, // the hands of another skin are dyed as they are welded
+  };
   // the rig is hung on the far body, whose head it takes for one of the kit's own unless told otherwise
   const far = { ...buildBody(look, seed, 1), known: false },
     bodies = [buildBody(look, seed, NEAR), far, buildBody(look, seed, 2)];

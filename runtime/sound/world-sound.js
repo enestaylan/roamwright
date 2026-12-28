@@ -86,3 +86,26 @@ export function createWorldSound({
     ...soundscape,
   });
 }
+
+/**
+ * Lets a sound begin with the visitor's first touch or key, since a browser lets no page sound before it; at once where that has been, as on the way in.
+ *
+ * @param {{ mute?: (isMuted: boolean) => void, ctx?: AudioContext | null }} sound
+ * @param {object} [host=globalThis] The browser's window.
+ * @returns {() => void} Ends it: silent, and the browser's sound closed.
+ */
+export function soundFromFirstTouch(sound, host = globalThis) {
+  const touches = ['click', 'pointerup', 'keydown'],
+    still = () => touches.forEach(touch => host.removeEventListener(touch, wake, true));
+  function wake() {
+    still();
+    sound.mute?.(false);
+  }
+  if (host.navigator?.userActivation?.hasBeenActive) sound.mute?.(false);
+  else touches.forEach(touch => host.addEventListener(touch, wake, true));
+  return () => {
+    still();
+    sound.mute?.(true);
+    void sound.ctx?.close?.();
+  };
+}
