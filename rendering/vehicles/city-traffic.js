@@ -5,7 +5,10 @@
  *
  * ```js
  * const quarter = planQuarter({ seed: 7 }),
+ *   uniforms = cityUniforms(), // these two are what `standCityQuarter` gives, where it stands the quarter
+ *   glassUniforms = cityGlassUniforms(uniforms, null),
  *   traffic = createCityTraffic({ quarter, group: scene, uniforms, glassUniforms, renderer, scene, camera, pool, count: 60, seed: 7 });
+ * await traffic.ready;
  * // each frame: false by day; what `createStreetLife` is told of time comes back
  * const seconds = traffic.update(dt, false);
  * ```
