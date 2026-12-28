@@ -175,6 +175,33 @@ await createWorld({ ...place, people: { count: 12, kind: 'fenlanders' } });
 
 The wind of a world's sky blows their hair. A crowd by itself is told of it by the updater's `getWind` (`rendering/people/crowd-update.js`).
 
+## In clothes of another time
+
+`dressedPeople` makes the crowds of a small world from rows that say what each wears, piece by piece, and what is on their heads and in their hands. The rows are those of a street of today (`TodayLook`), so a town of any age is written the same way. Hats of old are a turban, a small turban, a felt cap, a sleeve cap, a skullcap, a bonnet, a round hat and a fur cap (`HEADWEAR_NAMES`), and each takes other numbers: a judge's turban has more turns, and a reaper's hat of straw is the round hat with a broad brim. In their hands or on their backs they have a `hand basket`, a `jug` or a `back load` (`carried-of-old.js`), whose numbers make a creel, a pedlar's pack or a bale of hay.
+
+```js
+import { createWorld } from 'roamwright';
+import { CROWD_DYE } from 'roamwright/geometry/people/crowd-weld.js';
+import { dressedPeople } from 'roamwright/rendering/world/dressed-people.js';
+
+const looks = [
+  {
+    name: 'judge',
+    does: ['walk', 'talk'],
+    wears: [{ cut: 'robe', colour: 0xd8d2c2 }, { cut: 'coat', colour: CROWD_DYE, hem: 0.13 }], // the marker takes each one's own dye
+    has: [['turban', 0xe4ddcc, { wound: { out: 0.09, turns: 10 } }]],
+  },
+  { name: 'reaper', does: ['walk'], wears: [{ cut: 'tunic', colour: CROWD_DYE }], has: [['round hat', 0xc8a860, { cloth: 'knit', brim: { out: 0.17 } }]] },
+];
+await createWorld({
+  name: 'The court',
+  roads: [{ line: [[-40, 0], [40, 0]] }],
+  people: { list: [{ x: 4, z: 7, look: 'judge' }], count: 12, createCrowds: dressedPeople({ looks }) },
+});
+```
+
+With workers that also do `todayJobs()` ([a world's own worker](make-a-world.md)) their bodies are made off the page, and the nearest have faces of their own.
+
 ## In a street of today
 
 `createStreetLife` (`rendering/towns/street-life.js`) takes them as `people`: a name for all, or how many of each there are beside the others, as `{ city: 4, weavers: 1 }`. They wear the clothes of the town. The example town shows it: `examples/modern-town/?meet=weavers`, whose people are told in `examples/modern-town/peoples.js`.

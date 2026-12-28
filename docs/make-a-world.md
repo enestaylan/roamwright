@@ -119,13 +119,30 @@ Whatever `place.js` exports goes into `createWorld` as an option. A helper for t
 
 Each part of the world is an option by its name. Leave it out and it is the engine's own; give it an object and its options change.
 
-**The land** is a valley, level where the roads and the houses are. `hills` says how high it rises round them, `sea` puts water at a height. For a land of your own, `heightAt` gives the ground's height at any point, and everything stands on it.
+**The land** is a valley, level where the roads and the houses are. `hills` says how high it rises round them, `sea` puts water at a height. For a land of your own, `heightAt` gives the ground's height at any point, and everything stands on it. The haze closes over its end; with `rim: 0` it does not, for a world whose `build` lays more lands beyond: a far shore, an island.
 
 ```js
 await createWorld({
   ...place,
   land: { size: 1200, sea: -2, heightAt: (x, z) => 24 * Math.exp(-(x * x + z * z) / 90000) - 6 },
   trees: { count: 900, kinds: ['olive', 'cypress', 'pine'] },
+});
+```
+
+**What grows on it** is a `country`: `meadow`, `steppe`, `lawn`, `heath` or `waste`. `areas` say where it is otherwise, `dry`, `damp`, `stony` or `worn`, each from 0 to 1, and `ways` are paths that feet have trodden. The ground is drawn by these rows and its grass grows by them, so a path is bare to look at and to walk on. The fields of [an area](catalogue/lists.md#an-area-of-the-land) and [a way](catalogue/lists.md#a-trodden-way) are in the lists; `grass: false` leaves the ground without blades.
+
+```js
+await createWorld({
+  ...place,
+  land: {
+    country: 'steppe',
+    tones: { earth: 0x8a6a48 },
+    areas: [
+      { x: 30, z: 20, radius: 14, damp: 0.9, dry: 0.1 }, // a green hollow
+      { points: [[-20, -8], [10, -8], [10, 9], [-20, 9]], worn: 0.9, soft: 5 }, // prettier-ignore
+    ],
+    ways: [{ line: [[-60, 30], [-10, 22], [40, 48]], width: 1.4 }], // prettier-ignore
+  },
 });
 ```
 
@@ -237,7 +254,7 @@ A house looks at the nearest road unless `rot` turns it. Trees keep off the road
 
 **Street lamps** come with `lamps: true`: they stand along the roads, on one side and the other, are lit at dusk, and their light falls on the ground, the houses and the people. `lamps: [{ x: 4, z: -3 }, ...]` stands them where you say; `lamps: { every: 30, color: 0xffd9a0, reach: 18 }` changes them, a `list` among it. What you add in `build` takes their light too, and `world.lamps.shineOn(mesh)` gives it to what comes later.
 
-**The people** are a number, or a row each, or both: `list` tells of those you know by name, `count` how many more walk about. A row needs `x` and `z`. `look` is what they wear and how their hair is cut ([the looks there are](catalogue/lists.md#looks-of-people)), `skin`, `hair` and `clothes` are colors, `build` is how broad and `size` how tall, 1 for most. Who has a `walk` goes to its points and back; the others stand, turned by `rot`. The search finds whoever has a `name`.
+**The people** are a number, or a row each, or both: `list` tells of those you know by name, `count` how many more walk about. A row needs `x` and `z`. `look` is what they wear and how their hair is cut ([the looks there are](catalogue/lists.md#looks-of-people)), `skin`, `hair` and `clothes` are colors, `build` is how broad and `size` how tall, 1 for most. `does` is what they do where they stand: `talk`, `sell`, `buy`, `sit`, `ground` or `kneel`. Who has a `walk` goes to its points and back; the others stand, turned by `rot`. The search finds whoever has a `name`.
 
 ```js
 await createWorld({
@@ -248,6 +265,21 @@ await createWorld({
       { name: 'The smith', x: 6, z: -4, rot: 1.6, look: 'apron', skin: 0x8a5a3c, hair: 0x2a5fd0, clothes: 0x46525c, build: 1.2 },
       { name: 'The water carrier', x: -30, z: 2, look: 'basket', walk: [[10, 2], [24, 1]] }, // prettier-ignore
     ],
+  },
+});
+```
+
+**What the houses are built of** has its texture, its relief and its weather from the first line: cut stone, rubble, plaster, boards, tiles, sheets of metal, canvas and panes. `age` says how weathered, `looks` changes one by its name, and `world.stuffs.materials` serves what you build yourself.
+
+```js
+import * as THREE from 'three';
+
+await createWorld({
+  ...place,
+  stuffs: { age: 0.9, looks: { rubble: { scale: 0.2 } } }, // an old damp town, its rubble of larger stones
+  build({ stuffs, worldGroup }) {
+    const well = new THREE.Mesh(new THREE.CylinderGeometry(1, 1.1, 1, 24), stuffs.surfaceMaterial({ kind: 'tri', tex: stuffs.texture('rubble'), scale: 0.4 }));
+    worldGroup.add(well); // the same stones, on a shape without colours of its own
   },
 });
 ```
@@ -278,7 +310,7 @@ await createWorld({
 
 The other families, tools and creatures among them, are in [Make a new kind](make-a-new-kind.md). Two worlds on one page keep a list each: `createKindList()` makes one, `defineKind(..., { list })` tells it, and `createWorld` takes it as `kinds`.
 
-**The sky** opens at an hour and lasts a day of so many minutes; `dayMinutes: 0` lets the hour stand still, `weather: false` keeps the sky clear. **A film** is rows too: the seconds, where the camera is and what it looks at, from the film's own place.
+**The sky** opens at an hour and lasts a day of so many minutes; `dayMinutes: 0` lets the hour stand still, `weather: false` keeps the sky clear, and `sees: 4000` thins the haze where the view goes over water or down from a height. **A film** is rows too: the seconds, where the camera is and what it looks at, from the film's own place.
 
 ```js
 const world = await createWorld({
@@ -306,7 +338,7 @@ A name, an option or a field of a row that is not there is told in one line, wit
 
 ## 4. Change the page
 
-The page comes with a title, a map (M), a search (`/`), settings (O), the controls (K), buttons for a finger, and a corner that tells the keys. What you add stands beside what is there.
+The page comes with a title, a map (M), a search (`/`), settings (O), the controls (K), buttons for a finger, and a corner that tells the keys, or on a phone what a finger does. What you add stands beside what is there.
 
 ```js
 let lanterns = true;

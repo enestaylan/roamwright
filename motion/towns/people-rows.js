@@ -27,6 +27,7 @@ export const PERSON_FIELDS = Object.freeze({
   z: 'number', // north is -z
   'name?': 'text', // what they are called: the search then finds them
   'rot?': 'number', // the way they face, radians: 0, as they are, faces +z
+  'does?': ['wait', 'talk', 'sell', 'buy', 'sit', 'ground', 'kneel'], // what they do where they stand: `wait` unless given; `ground` is to sit on it
   'walk?': 'points', // the points they walk to and back from, `[[x, z], ...]`, stopping at each end
   'kind?': Object.keys(PEOPLES), // what people they are of, or one of your own by its name: `city` unless given
   'look?': 'text', // their clothes and cut of hair, by a name of the crowd's looks: as their people wear, else `walker`
@@ -84,10 +85,10 @@ export function planPeople({ rows, random, looks = DEFAULT_CROWD_LOOKS, kind = '
     });
   }
   const people = rows.map(row => {
-    const { x, z, rot = 0, walk, size = 1 } = row,
+    const { x, z, rot = 0, walk, size = 1, does = 'wait' } = row,
       theirs = kindOfOne(row);
     return {
-      list: [walk ? walker(row, random) : stander(x, z, rot, random, { scale: size, role: 'wait' })],
+      list: [walk ? walker(row, random) : stander(x, z, rot, random, { scale: size, role: does })],
       clothes: row.clothes === undefined ? clothes : [row.clothes],
       ...{ x, z, kind: theirs, uniform: uniformOf(row, theirs) },
       reach: Math.max(0, ...(walk ?? []).map(([toX, toZ]) => Math.hypot(toX - x, toZ - z))),

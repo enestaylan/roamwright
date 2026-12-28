@@ -79,6 +79,21 @@ const barrow = domeRows({ x: 0, z: 0, wide: 9, height: 2.2, ground });
 const crater = bowlRows({ x: 20, z: 0, wide: 7, ground, rings: [[0.5, 0.1], [0.8, 0.5], [1, -0.2]] });
 ```
 
+## A basket, a jug or a porter's load for somebody of a crowd in another time
+
+`carriedNumbers` of `geometry/people/carried-of-old.js`. What people carried before there were bags from shops: a basket or a jug in the left hand, a corded load on a porter's back. Each takes other numbers, so that a basket is a fisher's creel or a flower girl's, and a load a pedlar's pack or a hay carrier's bale. They are named among a person's things as those of today (carried-today.js) and dressed people have them by a row (rendering/world/dressed-people.js).
+
+```js
+import { carriedNumbers } from 'roamwright/geometry/people/carried-of-old.js';
+import { carriedToday } from 'roamwright/geometry/people/carried-today.js';
+
+const has = [['back load', 0x8a7a5e, { wide: 0.34, high: 0.8 }], ['hand basket', 0x9a7d4e]];
+carriedToday(has, 0.2); // parts for `crowdArrays`
+carriedNumbers('jug', { high: 0.4 }); // all of a taller one
+```
+
+**Gives back:** Its numbers, those told over the usual ones.
+
 ## A basket's cane, a handle, a cork, what floats in a bowl, or the sherds of a broken jar
 
 `wickerBody` of `geometry/props/ware-parts.js`. What else is on a shelf's pots and baskets: a body woven of cane, a handle and a cork; and a pot in pieces. The bodies of pots and casks are in `vessel-parts.js`.
@@ -1173,6 +1188,22 @@ chainRound(into, [0, 6, 1], 0.6);
 chainTo(into, [0.6, 6, 1], [2, 9, 0], { slack: 0.25 });
 ```
 
+## A cross, a crescent, a ball or a weather vane on top of a roof
+
+`finial` of `geometry/towns/finial.js`. What crowns a dome, a cone, a gable or a tent's pole: balls on a rod, and over them a cross, a crescent or a vane. Worker-safe.
+
+```js
+import { createUnitShapes } from 'roamwright/geometry/builder/primitives.js';
+import { finial } from 'roamwright/geometry/towns/finial.js';
+import { createHouseKit } from 'roamwright/geometry/towns/house-kit.js';
+
+const houses = createHouseKit({ shapes: createUnitShapes() }),
+  into = houses.site(houses.kitNew(), { seed: 4 });
+finial(into, { up: 6, high: 1.2, ends: 'crescent' }); // on a dome
+finial(into, { aside: 4, up: 9, high: 1.6, ends: 'cross', balls: 1 }); // on the gable of a church
+finial(into, { aside: 8, up: 7, high: 1.4, ends: 'vane', gilt: 0x4a4c4e, turn: 0.7 }); // on a town hall
+```
+
 ## A crowd of the undead, mourners or pilgrims in shrouds that reach out for one
 
 `shroudedFigure` of `geometry/people/shrouded-figure.js`. One of the risen dead, a mourner, a leper or a ghost in a torn shroud: stooped under its hood, its bare skull lifted, its arms held out for what goes by. It stands still, so that a crowd of hundreds is a few of them drawn as copies.
@@ -1600,6 +1631,24 @@ const wander = createCoastWander({ noise: createNoise(7), hard: 0.6 });
 ```
 
 **Gives back:** `swingAt`: the headlands and wide bays, about -1 to 1 and to be multiplied by `headland[1]`; `rockAt`: how rocky the shore is, 0 to 1, on a headland (its `swing`) more than in a bay; `detailAt`: metres the shore's finer shape moves it, for that rock.
+
+## A drinking fountain in a wall at a street corner, or a long trough under spouts for beasts
+
+`wallFountain` of `geometry/towns/wall-fountain.js`. A fountain in a wall: a niche under an arch between piers of dressed stone, spouts of bronze in its back, a tablet over them, and a trough before it, under eaves or a plain coping. One finds it at the corner of a street, in a court, by a stable or on a road over a hill. Its water is the page's: a joint stands at each spout, and one on the trough's water. Worker-safe.
+
+```js
+import { createUnitShapes } from 'roamwright/geometry/builder/primitives.js';
+import { createHouseKit } from 'roamwright/geometry/towns/house-kit.js';
+import { wallFountain } from 'roamwright/geometry/towns/wall-fountain.js';
+
+const houses = createHouseKit({ shapes: createUnitShapes() }),
+  into = houses.site(houses.kitNew(), { seed: 2 });
+const { spouts } = wallFountain(into, { wide: 2.8, tablet: true, eaves: 0.5 }); // at a street's corner
+wallFountain(into, { aside: 6, wide: 1.5, high: 1.6, pointed: 0, trough: 0.4 }); // a plain one for whoever goes by
+wallFountain(into, { aside: 14, wide: 7, high: 2, spouts: 4, trough: 5.6, pointed: 0 }); // where a herd drinks
+```
+
+**Shown by:** [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
 
 ## A face alone, for a mask or a relief
 
@@ -2045,6 +2094,23 @@ const further = shoulder.add(new FollowingBone(figure.armL)); // what hangs from
 const lean = armOut(0); // radians out from the body, where its shoulder is a further arm's
 ```
 
+## A gallery with battlements or a railing round the head of a tower
+
+`galleryRing` of `geometry/towns/tower-head-parts.js`. What stands on a great round tower: a gallery thrust out on corbels, behind merlons, a plain parapet or an iron rail; a tall cone of lead or copper sheets with standing seams, dormers and a finial; and a stair that climbs round the tower's foot to a door above the ground. Each takes its breadth from what it stands on, or is told it. Worker-safe.
+
+```js
+import { createHouseKit, createUnitShapes } from 'roamwright';
+import { piercedDrum } from 'roamwright/geometry/towns/pierced-drum.js';
+import { galleryRing, seamedCone, stairAround } from 'roamwright/geometry/towns/tower-head-parts.js';
+
+const houses = createHouseKit({ shapes: createUnitShapes() });
+const into = houses.site(houses.kitNew(), { seed: 4 });
+const { top } = piercedDrum(into, { wide: 9, high: 14 });
+const { floor } = galleryRing(into, { at: top.at, fits: top, out: 0.8 });
+seamedCone(into, { at: floor.at, wide: 8, rise: 7, dormers: [{ up: 1.2, count: 4 }] });
+stairAround(into, { round: 9, high: 3, from: 1.2, to: 0 }); // up to a door in its front
+```
+
 ## A gargoyle or a stone beast on a pillar; a statue of a robed figure; what is left of a fallen colossus; masks carved up a doorway; a coiled serpent carved on a wall; the arms and horns of a great idol; beasts carved round a door
 
 `grotesque` of `geometry/towns/carved-parts.js`. Carved stone on a front or in a square: a grotesque crouching on a capital or a gatepost, masks between curled leaves in a column of blocks, a worm or a serpent coiled in relief, a standing figure in a long robe, the feet of a colossus that is gone, a limb or a horn along a line of its own, and any shape a world has, a beast or a flower, as a border round a door. Worker-safe.
@@ -2217,6 +2283,29 @@ const { poseActor } = createFigurePose({ creatures: { raptor: createSaurianActin
 
 **Gives back:** One with wings needs `flier: true` beside them.
 
+## A great round tower with windows let deep into its wall, bands of brick and an uneven face
+
+`piercedDrum` of `geometry/towns/pierced-drum.js`. The shaft of a great round tower, or any stretch of a round wall: smooth and a little uneven, drawing in as it rises, of several stones one over another, ringed by bands, and pierced by windows, slits and doors that are truly let into it, with jambs as deep as you say and a ring of stones about their heads. Several of it stand on one another: a shaft, a drum over its gallery, an attic. (`drumWall` of house-parts.js is a windmill's walls with a house's windows on them; `coursedTower` is laid block by block and far heavier.) Worker-safe.
+
+```js
+import { createHouseKit, createUnitShapes } from 'roamwright';
+import { piercedDrum } from 'roamwright/geometry/towns/pierced-drum.js';
+
+const houses = createHouseKit({ shapes: createUnitShapes() });
+const into = houses.site(houses.kitNew(), { seed: 4 });
+const shaft = piercedDrum(into, {
+  wide: 12,
+  high: 24,
+  narrows: 0.94,
+  bands: [{ up: 9, high: 0.6, stone: 0x9a5b42 }], // of brick
+  openings: [
+    { up: 5, count: 5, wide: 0.3, high: 1.5 }, // slits
+    { up: 17, count: 8, wide: 1.1, high: 2.6, head: 'pointed', trim: 0xa8674c },
+  ],
+});
+piercedDrum(into, { at: shaft.top.at, wide: 8, high: 4, openings: [{ up: 1, count: 12, wide: 1, high: 2.2, head: 'round' }] }); // a lantern on it
+```
+
 ## A great wave that rises out of a sea or a lake: a flood, a tidal bore, a spirit of the water
 
 `comber` of `geometry/land/comber.js`. A comber: one great wave that stands up over its trough, the lip curled over and broken into veins of foam. Its height, its place and its lean are the mesh's own, so that it runs in, rises and falls as one draw: a sea's wall before a coast, a lake lifted out of its bed. Worker-safe.
@@ -2347,6 +2436,19 @@ const through = [[-0.1, 0, 0.09], [0.05, 0.26, 0.11], [0.1, 0.4, 0], [0.05, 0.24
 strapThrough(new GeometryBuilder(), { through, about: [[-0.09, 0.2, 0], [0.09, 0.2, 0]], broad: 0.034 });
 rodThrough(new GeometryBuilder(), { through: [[0, 0, 0], [0, 1.8, 0], [0.05, 1.94, 0], [0.22, 1.9, 0]], thick: 0.016 }); // a crook
 ```
+
+## A hat, a cap or a helmet of my own over a head
+
+`onCrown` of `geometry/people/headwear-crown.js`. The crown of what is worn on a head, as numbers and as a sheet of cloth laid on it: what caps of today (headwear-today.js) and what was worn before them (headwear-of-old.js) are both made with.
+
+```js
+import { onCrown } from 'roamwright/geometry/people/headwear-crown.js';
+
+const shape = { half: [0.09, 0.106], middle: 0, top: 1.82, rim: () => 1.7, round: [0.6, 1] };
+const brow = onCrown(shape, 0, 0); // the middle of its rim before the forehead: [x, y, z], metres on somebody 1.8 m high
+```
+
+**Gives back:** [x, y, z], metres on somebody 1.8 m high.
 
 ## A head with its face, eyes, hair and beard, in any skin
 
@@ -3127,7 +3229,7 @@ import { geometryOf } from 'roamwright/geometry/meshes/geometry-view.js';
 const head = new THREE.Mesh(geometryOf(creaturePart('wyvern', 'head')), creatureMaterial(true)); // true: a bare hide
 ```
 
-**Gives back:** The material. **Shown by:** [small-world-life.js](../../examples/small-world-life.js).
+**Gives back:** The material. **Shown by:** [istanbul-1580/life.js](../../examples/istanbul-1580/life.js), [small-world-life.js](../../examples/small-world-life.js).
 
 ## A mattress, a cover and pillows on a bed
 
@@ -3169,6 +3271,22 @@ console.log(riseAt(0, -46), riseAt(0, 0)); // some 17 on its top, 0 on the plain
 ```
 
 **Gives back:** How far the rock stands over the plain there; 0 off it.
+
+## A minaret, a factory chimney or a slim light on a quay
+
+`slenderTower` of `geometry/towns/slender-tower.js`. A tower far higher than it is broad: a square foot, a many-sided shaft that narrows, balconies on corbels in steps, a set-back head and a pointed cap. The same call is a minaret, the chimney of a works or a light over a harbour. A broad round tower with windows is `greatTower` (great-tower.js). Worker-safe.
+
+```js
+import { createUnitShapes } from 'roamwright/geometry/builder/primitives.js';
+import { createHouseKit } from 'roamwright/geometry/towns/house-kit.js';
+import { slenderTower } from 'roamwright/geometry/towns/slender-tower.js';
+
+const houses = createHouseKit({ shapes: createUnitShapes() }),
+  into = houses.site(houses.kitNew(), { seed: 4 });
+slenderTower(into, { high: 18 }); // a minaret with one balcony
+slenderTower(into, { aside: 20, high: 34, wide: 2.6, sides: 16, balconies: [], head: 0, cap: 0, crown: 0.7, foot: 5, stuff: 'brick', wall: 0x8c4c38 }); // a chimney
+slenderTower(into, { aside: 40, high: 15, wide: 3.4, sides: 8, narrows: 0.7, footWide: 4.4, head: 2.2, headStuff: 'glass', cap: 1.4, ends: 'ball' }); // a harbour light
+```
 
 ## A monster like one there is, but heavier, leaner or with more arms
 
@@ -3497,7 +3615,7 @@ const viewport = createViewportSizer({ renderer, width: () => innerWidth, height
 viewport.resize();
 ```
 
-**Gives back:** `drawnSize` gives the picture's size, pixels.
+**Gives back:** `drawnSize` gives the picture's size, pixels. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js).
 
 ## A picture that keeps its frame rate on every device
 
@@ -3594,6 +3712,8 @@ const houses = createHouseKit({ shapes: createUnitShapes() });
 const into = houses.site({ ...houses.kitNew(), groundAt: (aside, ahead) => -3 + Math.abs(ahead) / 3 }, { seed: 2 });
 plankBridge(into, { wide: 3, long: 18, climbs: 0.6, piles: 5, rails: [0.5, 1] });
 ```
+
+**Shown by:** [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
 
 ## A plank door in its frame with hinges, a lock and a handle; a porthole or a round window with a brass rim
 
@@ -5165,6 +5285,21 @@ const PieceBatch = createPieceBatch({ renderer, camera });
 
 **Gives back:** A mesh constructor. Create one instance per batch material. **Shown by:** [from-map-town.js](../../examples/from-map-town.js), [from-map.js](../../examples/from-map.js).
 
+## A town's or a castle's wall along a line of my own, over falling ground, with a walk and merlons
+
+`rampart` of `geometry/towns/rampart.js`. A wall of old masonry along any line, over whatever ground there is: rubble with courses of brick, a little uneven, a walk along its top that climbs with the land, a parapet and merlons that step with it, whole or long fallen in. Closed, it is a square tower, a keep's bailey or a churchyard's wall. A town's whole wall with its towers and gates is `townWall` (town-wall.js), made of these. Worker-safe.
+
+```js
+import { createHouseKit, createUnitShapes } from 'roamwright';
+import { rampart } from 'roamwright/geometry/towns/rampart.js';
+
+const houses = createHouseKit({ shapes: createUnitShapes() });
+const into = houses.site({ ...houses.kitNew(), groundAt: (x, z) => -0.12 * x }, { seed: 2 });
+rampart(into, { line: [[-30, 0], [0, 4], [28, -3]], high: 8, thick: 2, courses: { from: 2, every: 1.8 } }); // a hill town's
+rampart(into, { line: [[-20, 20], [10, 24]], high: 2.2, thick: 0.6, parapet: 'none', ruin: 0.7 }); // an old yard's, half down
+rampart(into, { line: [[20, 20], [27, 20], [27, 27], [20, 27]], closed: true, high: 12, thick: 1.2, level: 12 }); // a square tower's walls
+```
+
 ## A town's own directions on a land: along its front, inland from it, out of its gates
 
 `townFrame` of `geometry/towns/town-frame.js`. A town's own frame on a land: `u` along its front, `v` inland from it, the frame of each of its gates, and how far a place lies in or about the town. Plain arithmetic, the same on a page and in a worker.
@@ -5277,6 +5412,18 @@ console.log(near.attributes.position.count > far.attributes.position.count);
 
 **Gives back:** In the layout of `geometry/plants/plant-parts.js`, its root at the origin.
 
+## A turban, a tall felt cap, a beret, a brimmed hat or a fur cap on somebody's head
+
+`crownOfOld` of `geometry/people/headwear-of-old.js`. What was worn on heads before the caps of today: a cloth wound round and round over a cap, a tall cap of felt, one whose end falls down the back, a skullcap, a soft flat bonnet, a round hat with a brim, a cap edged with fur. Each is a crown of numbers with a wound cloth, a rolled edge, a brim or a fall to it, so that other numbers make another: a rank's, a trade's, a people's. A look has one as `has: [['turban', 0xe8e2d4, { turns: 9 }]]` (crowd-today.js).
+
+```js
+import { crownOfOld } from 'roamwright/geometry/people/headwear-of-old.js';
+
+// a wide hat of straw for work in the field, from the numbers of a round one
+const look = { name: 'reaper', does: ['walk'], wears: [{ cut: 'tunic', colour: 0x8a7a5a }], has: [['round hat', 0xc8a860, { cloth: 'knit', brim: { out: 0.17, droop: 0.03 } }]] };
+const { half } = crownOfOld('round hat'); // half its breadth and half its depth, metres
+```
+
 ## A value that follows keys in time, easing from one to the next
 
 `easedKeys` of `math/numbers/eased-keys.js`. What a row of keys says at a moment: each key is a time and as many numbers as one likes, and between two keys every number goes over smoothly, at rest at both. The way of a thing through a film, a light that rises, a door that opens and shuts.
@@ -5319,6 +5466,20 @@ console.log(way.down > 1); // true: half a second into its fall
 ```
 
 **Gives back:** `at`: how far it has gone out over the edge, how far down, and how far it has turned over, so long after it is let go; `falls`: when it leaves the edge.
+
+## A waiter with a tray, a street seller or a street musician among a town's people
+
+`tradesOf` of `geometry/people/street-trades.js`. Those whose work is in the streets of today, as looks beside the everyday ones (looks-today.js): a waiter with a tray, sellers in their aprons' colours, a player with a long-necked lute, one in a cap and one in a scarf. They are met only where a world puts them, by the part they have there: a seat whose `role` is `serve`, `sell` or `play` (`createOpenWalkers`' `seats`).
+
+```js
+import { tradesOf } from 'roamwright/geometry/people/street-trades.js';
+
+const trades = tradesOf('waiter', 'lute player'); // for `createStreetLife({ characters: trades, ... })`
+const seats = [{ x: 4, z: 2, yaw: 0, role: 'serve' }, { x: 9, z: -3, yaw: 1.2, role: 'play' }];
+const mine = { ...trades[1], name: 'my player', has: [['lute', 0x3a2a1c], ['cap', 0x7a2f2a]] }; // another player, by a row of one's own
+```
+
+**Gives back:** For `characters` of `createStreetLife` or `todaysCrowd`. **Shown by:** [istanbul-today/life.js](../../examples/istanbul-today/life.js).
 
 ## A walk of boards on piles round a pond or along a bank
 
@@ -6025,6 +6186,21 @@ const { poseActor } = createFigurePose({ creatures: { ox: createCattleActing({ g
 
 **Gives back:** `bearing`, `place`.
 
+## An upper floor of timber that leans out over the street on brackets or struts
+
+`rubbleStorey` of `geometry/towns/overhung-parts.js`. What an old town's houses are made of where the street is narrow and the ground falls: a ground floor of rubble with courses of brick and barred windows; timber storeys thrust out over the street on brackets, each farther than the one below, boarded or plastered, with a bay, rows of tall windows, lattices and shutters; and a low roof whose broad eaves sag a little. Any of them stands by itself or in a recipe of your own; `OVERHUNG_HOUSES` puts them together as kinds. At `detail: 1` each is plain enough to stand by the hundred across a valley. Worker-safe.
+
+```js
+import { createHouseKit, createUnitShapes } from 'roamwright';
+import { overhungStorey, ridgedRoof, rubbleStorey } from 'roamwright/geometry/towns/overhung-parts.js';
+
+const houses = createHouseKit({ shapes: createUnitShapes() });
+const into = houses.site(houses.kitNew(), { seed: 4 });
+const { eaves } = rubbleStorey(into, { wide: 7, deep: 8, high: 3 });
+const upper = overhungStorey(into, { at: eaves.at, fits: eaves, out: 0.8, bay: { wide: 2.8, out: 0.6 }, lattice: 0.5 });
+ridgedRoof(into, { at: upper.eaves.at, fits: upper.eaves, over: 0.8 });
+```
+
 ## Another head, hand, arm, leg or foot for a person, or horns, a tail and wings beside them
 
 `putParts` of `geometry/people/person-parts.js`. What a person is put together from: the trunk, and on its joints the head, the arms with their hands and the legs with their feet. A people's row (motion/crowds/crowd-kinds.js) or a single look has `parts`: another part in the place of any of these, words for the engine's own (a hand with three fingers), null for none, or parts beside them, each on the joint it names. The body is built as it always is, what stands in for one of its parts takes that one's place on its bones, and everything else is the person's own: clothes, face, size, and the way they move.
@@ -6041,6 +6217,26 @@ const other = createFigureBuilder().buildBody({ garb: 'tunic' }, 7, 1); // or on
 const bends = { left: -1, right: -1, bones: BONES }; // no fingers of theirs bend
 putParts(other, { parts }, { detail: 1, seed: 7, skin: [0.6, 0.4, 0.3], bends, hand: { count: 4 }, larger: 1 });
 console.log(other.joints.head.crown);
+```
+
+## Balconies of iron, stone or glass on a house front, with flowers, washing and air conditioners
+
+`buildBalcony` of `geometry/towns/city-balconies.js`. The balconies of a town of today and what people keep on them. `says where a front has them: in columns, along whole storeys, in the middle or here and there, some left out and some of another make than the house's own. {@link buildBalcony` makes one, one window broad or many: behind iron bars, straight or bellied, behind stone balusters, a wall or glass, glazed in, or no more than a rail before a door; on brackets, on mouldings or on iron struts; with flowers, washing and an air conditioner. More plainly farther off. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildBalcony } from 'roamwright/geometry/towns/city-balconies.js';
+import { CITY_STYLES, dressHouse } from 'roamwright/geometry/towns/city-styles.js';
+import { createHash, mulberry32 } from 'roamwright/math/numbers/random.js';
+
+const walls = new CityFaces(),
+  random = mulberry32(3),
+  style = CITY_STYLES.apartment,
+  work = { walls, glass: new CityFaces(), style, dress: dressHouse(style, 110, random), level: 0, chance: createHash(3) };
+buildBalcony(work, [0, 1.8], 4); // iron bars on two brackets
+buildBalcony(work, [3, 9], 4, { kind: 'stone', foot: 'moulding', depth: 0.9, things: { plants: 0.7 } }); // a long one, of a great house
+buildBalcony(work, [10, 12.4], 4, { kind: 'closed', foot: 'struts', things: { cooler: 1 } }); // glazed in to win a room
+buildBalcony(work, [13, 15], 4, { kind: 'bellied', things: { washing: 1, plants: 0.4 } });
 ```
 
 ## Barnacles on a beast, a hull or a rock
@@ -7193,6 +7389,8 @@ const shelf = new GeometryBuilder();
 spread(shelf, { things: [THINGS.jug, THINGS.cup], lay: 'row', wide: 1.4, deep: 0.3, gone: [2] }); // somebody has the third
 ```
 
+**Shown by:** [istanbul-1580/plots.js](../../examples/istanbul-1580/plots.js).
+
 ## Marks on a road: crossings, lines between lanes, a strip for bicycles
 
 `roadMarks` of `geometry/ground/road-marks.js`. What is painted on a road, as areas for a laid ground: broad bars where people cross, with studded plates at both kerbs, lines whole or dashed between the lanes, a strip of colour for bicycles, a line to stop at. Each row follows a line of its own, bent as it may be. Worker-safe.
@@ -8326,7 +8524,8 @@ stocks(new GeometryBuilder(), { up: 0.4, holes: [[-0.5, 0.12], [-0.2, 0.12], [0.
 import { createSurfaceMaterialFactory } from 'roamwright/rendering/materials/surface-material.js';
 
 const { surfaceMaterial } = createSurfaceMaterialFactory(),
-  wall = surfaceMaterial({ kind: 'tri', vc: true, tex: stone, scale: 0.17 });
+  wall = surfaceMaterial({ kind: 'tri', vc: true, tex: stone, scale: 0.17 }),
+  cut = surfaceMaterial({ kind: 'tri', vc: true, tex: blocks, scale: 0.34, fine: 1.2, grain: plaster });
 ```
 
 **Gives back:** `surfaceMaterial`, `lightThrough`.
@@ -8344,6 +8543,25 @@ fall.update(12.5); // each frame, with the clock's seconds
 ```
 
 **Gives back:** `group`, `update`, `dispose`. **Ends:** `dispose()`.
+
+## Strings of lights, lanterns, pennants or wires across a street, from house to house
+
+`buildGarland` of `geometry/towns/street-garlands.js`. What hangs on lines over and along a street of any time: strings of bulbs, paper lanterns, pennants and bare wires from wall to wall, and ropes between posts. `finds the walls on both sides of a street to hang them from, {@link buildGarland` makes one, and `garlandGlows` is the light it throws on the ground by night. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildGarland } from 'roamwright/geometry/towns/street-garlands.js';
+
+const faces = new CityFaces();
+const span = { from: [0, 5, 0], to: [9, 5.4, 2] };
+buildGarland(faces, span); // a string of warm bulbs
+buildGarland(faces, { ...span, hangs: 'lanterns', every: 1.5, sag: 0.9, colours: [0xc23a2c, 0xe0a030] }); // paper lanterns for a feast
+buildGarland(faces, { ...span, hangs: 'pennants', every: 0.3, colours: [0xb8322c, 0xe8e2d2, 0x2f5d8a] }); // for a fair
+buildGarland(faces, { ...span, hangs: 'none', sag: 0.15, thick: 0.012 }); // a wire between two houses
+buildGarland(faces, { from: [0, 0.95, 4], to: [2, 0.95, 4], hangs: 'none', sag: 0.22, thick: 0.022, line: 0x7a1f28, posts: 0.95 }); // a rope for a queue
+```
+
+**Shown by:** [istanbul-today/square.js](../../examples/istanbul-today/square.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
 
 ## Tables and chairs of a cafe on a pavement, a terrace or a square
 
@@ -9832,6 +10050,21 @@ walls.show(false); // struck
 
 **Gives back:** `file` adds walls, now or later, half their breadth and depth and their turn in radians; `show` says whether all of them stand.
 
+## Walls, roofs, woodwork and windows of an old town that look weathered and not like cardboard
+
+`createBuildingStuffs` of `rendering/towns/building-stuffs.js`. What a town of any time before concrete is built of, as materials ready to wear: cut stone, rubble, plaster, boards, roof tiles, sheets of lead, canvas, window panes with rooms behind them. Each has its texture and its relief, damp at its foot, runs of rain, moss where it stays wet, tiles laid anew here and there; it darkens in the rain and lights its windows at night. They are the materials of a house kit's kinds, and serve as well for a wall, a tower or a boat put together from parts.
+
+```js
+import { createBuildingStuffs } from 'roamwright/rendering/towns/building-stuffs.js';
+
+const stuffs = createBuildingStuffs({ seed: 7, age: 0.8 }), // an old, damp town
+  { stone, rubble, roof } = stuffs.materials;
+await stuffs.ready; // its textures are painted
+stuffs.update(12, 1); // each frame: the seconds gone by, and how dark it is
+```
+
+**Gives back:** `materials` by the house kit's kinds; `uniforms`, which a sky sets (`createWorldSky({ surfaces })`); `surfaceMaterial`, for one more of the same family, with `texture(name)` for its tile; `ready` once all are painted; `update`, once a frame, with how dark it is, 0 to 1, and the hour, 0 to 24, by which the lamps in the windows go out.
+
 ## Washbasins under a mirror, a toilet, cubicles with doors, a soap or towel box, a hand dryer
 
 `basinRow` of `geometry/props/restroom-parts.js`. What a washroom has: basins in a row under a mirror, on a counter, on columns or on the wall; a closet to sit on or to squat over; cubicles with doors; and the box on the wall that gives soap, towels or warm air. Each has the wall at its back and its front to +z, its middle over its joint, x across.
@@ -10062,7 +10295,7 @@ const ships = createShipMeshes({ kit: createShipKit(), materials: { wood: create
 scene.add(ships.buildShip(SHIP_PRESETS.cog).group);
 ```
 
-**Gives back:** The material; its `uTex` texture is its own. **Shown by:** [small-world-life.js](../../examples/small-world-life.js).
+**Gives back:** The material; its `uTex` texture is its own. **Shown by:** [istanbul-1580/harbour.js](../../examples/istanbul-1580/harbour.js), [small-world-life.js](../../examples/small-world-life.js).
 
 ## Woods and meadows with ragged edges, that leave farms and hamlets free
 

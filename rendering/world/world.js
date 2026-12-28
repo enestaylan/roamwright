@@ -33,17 +33,18 @@ import { createLoadingBar } from '../../runtime/loading/loading-page.js';
 import { createTitlePage } from '../../runtime/loading/title-page.js';
 import { createFirstUse } from '../../runtime/loading/first-use.js';
 import { createNamedViews } from '../../runtime/visitor/named-views.js';
-import { createWorldSound } from '../../runtime/sound/world-sound.js';
+import { createWorldSound, soundFromFirstTouch } from '../../runtime/sound/world-sound.js';
 import { createRenderContext } from '../gpu/context.js';
 import { disposeUniqueMeshRoots } from '../gpu/dispose-meshes.js';
+import { growGrass } from '../plants/grass-about.js';
 import { createShaderWarmup } from '../loading/shader-warmup.js';
-import { openGround } from './open-ground.js';
+import { offRoads, openGround } from './open-ground.js';
 import { worldContract } from './world-contract.js';
 import { createWorldFilms, raiseWorldStage } from './world-films.js';
 import { rowsOf, worldData } from './world-data.js';
 import { raiseHouses } from './world-homes.js';
 import { standWorldLamps } from './world-lamps.js';
-import { createWorldLand } from './world-land.js';
+import { ROAD_WIDTH, createWorldLand } from './world-land.js';
 import { standWorldMachines } from './world-machines.js';
 import { createWorldTells } from './world-tells.js';
 import { createWorldPage, layPageGround, newCanvas } from './world-page.js';
@@ -52,6 +53,7 @@ import { standWorldPeople } from './world-people.js';
 import { createWorldPicture } from './world-picture.js';
 import { createWorldQuality } from './world-quality.js';
 import { createWorldSky } from './world-sky.js';
+import { createBuildingStuffs } from '../towns/building-stuffs.js';
 import { worldSteps } from './world-steps.js';
 import { standWorldTrees } from './world-trees.js';
 import { createWorldWorkers } from './world-workers.js';
@@ -80,6 +82,8 @@ const breath = () => new Promise(done => setTimeout(done)); // the page draws an
  * @param {{ line: number[][], name?: string, width?: number, surface?: 'earth' | 'cobbles' }[]} [options.roads=[]]
  * @param {number | object[] | object | false | Function} [options.houses] How many, along the roads; or rows of `HOME_FIELDS`; or the options of
  *   `planHomes`, with `houses` and `materials`. None unless given.
+ * @param {object | false | Function} [options.stuffs] For `createBuildingStuffs`, what they are built of: `age`, how weathered, and `looks`. Without it
+ *   they stand in plain colours.
  * @param {Record<string, object>} [options.styles] Styles for `createHouseKit`, over `HOME_STYLES`; the houses then stand in these.
  * @param {import('../../runtime/kinds/kinds.js').KindList} [options.kinds] The world's own list of kinds (`createKindList`), where a page has more than one
  *   world; else the page's, which `defineKind` tells. A house's `form` and a person's `kind` may name one, and the search finds where it stands.
@@ -87,6 +91,7 @@ const breath = () => new Promise(done => setTimeout(done)); // the page draws an
  *   `MACHINE_FIELDS`, or for `standWorldMachines`. None unless given.
  * @param {{ x: number, z: number }[] | object | true | Function} [options.lamps] Street lamps, lit at dusk: `true` for some along the roads, rows of
  *   `LAMP_FIELDS`, or for `standWorldLamps`. None unless given.
+ * @param {object | false | Function} [options.grass] For `growGrass`: `flowers`, `clearAt` ... It grows about the visitor on natural land; `false` for none.
  * @param {number | object | false | Function} [options.trees] How many, or for `standWorldTrees`. They keep off the roads, the houses and what the
  *   visitor sees first; `clearAt` adds to that.
  * @param {number | object[] | object | false | Function} [options.people] How many, or rows of `PERSON_FIELDS`, or for `standWorldPeople`: a `list` of
@@ -125,7 +130,8 @@ const breath = () => new Promise(done => setTimeout(done)); // the page draws an
  * @param {HTMLCanvasElement} [options.canvas] The page's first, or a new one that fills it.
  * @param {object} [options.host=globalThis] The browser's window.
  * @returns {Promise<object>} Once the world stands, whether the visitor is in or not: `renderer`, `scene`, `camera`, `worldGroup`, `canvas`,
- *   `kinds` as it was given, `spaces`, `homes`, each part by its name (null where there is none), `page`, `ground(x, z)`, `loop` and `dispose()`.
+ *   `kinds` as it was given, `spaces`, `homes`, each part by its name (null where there is none), `page`, `ground(x, z)`, `took`, how many milliseconds
+ *   each step of making it lasted (your own `build` and the `waiting` for textures and workers among them), `loop` and `dispose()`.
  * @throws {TypeError} In one line, for an option that is not there or holds what it cannot.
  */
 export async function createWorld(options = {}) {
@@ -138,9 +144,13 @@ export async function createWorld(options = {}) {
     context: part('context', ({ canvas, ...more }) => createRenderContext(canvas, more)),
     workers: part('workers', createWorldWorkers),
     land: part('land', createWorldLand),
+    stuffs: part('stuffs', createBuildingStuffs),
     houses: part('houses', raiseHouses),
     machines: part('machines', standWorldMachines),
     lamps: part('lamps', standWorldLamps),
+    grass: part('grass', ({ clearAt = () => true, openAt = () => true, ...more }) =>
+      growGrass({ ...more, clearAt: (x, z) => openAt(x, z) && clearAt(x, z) }),
+    ),
     // the author's rule and the world's own hold together
     trees: part('trees', ({ openAt, clearAt, ...more }) => standWorldTrees({ ...more, clearAt: (x, z) => openAt(x, z) && clearAt(x, z) })),
     people: part('people', standWorldPeople),
@@ -163,7 +173,7 @@ export async function createWorld(options = {}) {
   const canvas = options.canvas ?? doc.querySelector('canvas') ?? newCanvas(doc, name);
   canvas.classList.add('wd-canvas');
   const id = name.toLowerCase().replace(/\W+/g, '-'),
-    world = { name, seed, kinds, canvas, homes: [], ...makes.context({ canvas }) },
+    world = { name, seed, kinds, canvas, homes: [], took: {}, ...makes.context({ canvas }) },
     { renderer, scene, camera, worldGroup, fxScene } = world,
     undo = [];
   for (const each of Object.keys(WORLD_PARTS)) world[each] ??= null;
@@ -179,10 +189,27 @@ export async function createWorld(options = {}) {
     pictureCame;
   const firstPicture = new Promise(resolve => (pictureCame = resolve)); // what is told stays until then
   const tell = () => bar?.show(step + 1, steps.length, say[steps[step]]);
+  let since = performance.now(),
+    timed = 'start';
+  // What has gone by since the last was called belongs to that one.
+  function clock(what) {
+    const now = performance.now();
+    world.took[timed] = Math.round((world.took[timed] ?? 0) + now - since);
+    [since, timed] = [now, what];
+  }
   async function begin(what) {
+    clock(what);
     step = Math.max(0, steps.indexOf(what));
     tell();
     await breath();
+  }
+  // Waits for all of them; `took.waits` says how long each was waited for, so that it is seen which one keeps the page.
+  function everyOne(parts) {
+    const from = performance.now(),
+      waits = (world.took.waits = {});
+    return Promise.all(
+      Object.entries(parts).map(async ([part, ready]) => (await ready, (waits[part] = Math.round(performance.now() - from)))),
+    );
   }
   function enter() {
     hasEntered = true;
@@ -226,15 +253,23 @@ export async function createWorld(options = {}) {
     const shared = { parent: worldGroup, camera, seed, workers: world.workers };
 
     await begin('land');
+    world.stuffs = makes.stuffs?.({ seed, workers: world.workers }) ?? null;
     const rows = [...rowsOf(given.houses, 'houses'), ...rowsOf(given.machines, 'list')];
-    const land = (world.land = await makes.land({ parent: worldGroup, roads, seed, keepLevel: rows.map(({ x, z }) => [x, z]) })),
+    const land = (world.land = await makes.land({
+        parent: worldGroup,
+        roads,
+        seed,
+        workers: world.workers,
+        surfaces: world.stuffs?.uniforms,
+        keepLevel: rows.map(({ x, z }) => [x, z]),
+      })),
       waterLevel = land.seaLevel ?? undefined,
       spaces = (world.spaces = createSpaces({
         id,
         flyable: true,
         ground: land.groundAt,
         bound: land.bound,
-        rim: land.size / 2,
+        rim: land.rim ?? land.size / 2,
         ...land.extent, // of a land that does not lie round the origin
         waterLevel,
         water: waterLevel !== undefined, // which holds one who flies, and is not waded into over the knee
@@ -244,7 +279,16 @@ export async function createWorld(options = {}) {
 
     if (makes.houses) {
       await begin('houses');
-      world.houses = makes.houses({ parent: worldGroup, roads, ground: land.groundAt, seed, waterLevel, kit: styles, kinds });
+      world.houses = makes.houses({
+        parent: worldGroup,
+        stuffs: world.stuffs,
+        roads,
+        ground: land.groundAt,
+        seed,
+        waterLevel,
+        kit: styles,
+        kinds,
+      });
       world.homes = world.houses.homes ?? [];
       addHouses(spaces, homeOutlines(world.homes));
     }
@@ -259,15 +303,29 @@ export async function createWorld(options = {}) {
     }
     const posts = (world.lamps?.lamps ?? []).map(({ x, z }) => ({ x, z, w: 0, d: 0 })),
       engines = (world.machines?.machines ?? []).map(({ x, z, wide }) => ({ x, z, w: wide, d: wide })),
-      isOpen = openGround(land, [...world.homes, ...posts, ...engines], roads, start);
+      isOpen = openGround(land, [...world.homes, ...posts, ...engines], roads, start, rowsOf(given.views, 'views'));
+    const settled = land.settle?.([...homeOutlines(world.homes), ...(world.machines?.outlines ?? [])]);
     if (makes.trees) {
       await begin('trees');
       world.trees = makes.trees({ ...shared, groundAt: land.groundAt, size: land.size, openAt: isOpen, clearAt: isOpen });
     }
     if (makes.sky) {
       await begin('sky');
-      world.sky = makes.sky({ scene, camera, renderer, space: spaces.worldSpace, seed, workers: world.workers });
+      world.sky = makes.sky({
+        scene,
+        camera,
+        renderer,
+        space: spaces.worldSpace,
+        seed,
+        workers: world.workers,
+        surfaces: world.stuffs?.uniforms,
+      });
     }
+    if (makes.grass && land.cover)
+      world.grass = makes.grass({
+        ...{ parent: worldGroup, camera, seed, waterLevel: land.seaLevel, wind: world.sky?.wind },
+        ...{ cover: land.cover, groundAt: land.groundAt, openAt: offRoads(roads, ROAD_WIDTH) },
+      });
     if (makes.people) {
       await begin('people');
       world.people = makes.people({ ...shared, renderer, spaces, groundAt: land.groundAt, roads, homes: world.homes, kinds });
@@ -279,8 +337,16 @@ export async function createWorld(options = {}) {
     await world.films?.ready;
     makePage();
     world.loop = makeLoop();
+    clock('build');
     await build(world);
-    await Promise.all([world.trees?.ready, world.sky?.ready, world.people?.ready]);
+    clock('waiting');
+    await everyOne({
+      ground: settled,
+      stuffs: world.stuffs?.ready,
+      trees: world.trees?.ready,
+      sky: world.sky?.ready,
+      people: world.people?.ready,
+    });
     world.lamps?.shineOn?.(worldGroup); // on whatever stands there by now, before any of it is drawn
     await begin('picture');
     await warm();
@@ -289,6 +355,7 @@ export async function createWorld(options = {}) {
     host.addEventListener('resize', fitPage);
     undo.push(() => host.removeEventListener('resize', fitPage));
     host.requestAnimationFrame(world.loop.frame);
+    clock('shown');
     return world;
   }
 
@@ -329,7 +396,10 @@ export async function createWorld(options = {}) {
         share = to;
         fitPage();
       },
-      onLevel: level => world.people?.follow?.(level),
+      onLevel(level) {
+        world.people?.follow?.(level);
+        world.grass?.follow?.(level);
+      },
     }));
     quality.start?.();
     undo.push(
@@ -413,27 +483,15 @@ export async function createWorld(options = {}) {
         mayTell: () => !world.page.element.hidden && !world.map?.isOpen?.(),
       }) ?? null;
     if (!makes.sound) return;
-    const sound = (world.sound = makes.sound({
-        camera,
-        groundAt: land.groundAt,
-        air: sky?.env ?? STILL_AIR,
-        player: world.visitor?.player ?? null,
-        homes,
-        seaLevel: land.seaLevel,
-      })),
-      touches = ['click', 'pointerup', 'keydown'],
-      still = () => touches.forEach(touch => host.removeEventListener(touch, wake, true));
-    function wake() {
-      still();
-      sound.mute?.(false);
-    }
-    // a browser lets a page sound once it was touched; the way in may have been chosen before there was a sound
-    if (host.navigator?.userActivation?.hasBeenActive) sound.mute?.(false);
-    else touches.forEach(touch => host.addEventListener(touch, wake, true));
-    undo.push(still, () => {
-      sound.mute?.(true);
-      void sound.ctx?.close?.();
+    world.sound = makes.sound({
+      camera,
+      groundAt: land.groundAt,
+      air: sky?.env ?? STILL_AIR,
+      player: world.visitor?.player ?? null,
+      homes,
+      seaLevel: land.seaLevel,
     });
+    undo.push(soundFromFirstTouch(world.sound, host));
   }
   function makePage() {
     const { spaces, visitor, land, homes, sky, quality, sound, films, views } = world,

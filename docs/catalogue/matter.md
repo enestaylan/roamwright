@@ -242,6 +242,23 @@ const fragment = `${screenLightRead}
   vec3 lit(vec3 colour, vec3 at, vec3 way) { return colour * screenLightAt(at, way); }`;
 ```
 
+## A meadow, a steppe, a lawn or waste ground with paths trodden over it, near by and from the air
+
+`createNaturalGround` of `rendering/land/natural-ground.js`. Natural ground, drawn: turf, dry grass, bare earth, stones and trodden paths that meet softly, rock where it is too steep for earth to lie, sand by a sea, and all of it dark in the rain. What lies where is data (`createNaturalCover`); it is laid by the place in the world, so any mesh takes the material, and one that carries colours is tinted by them.
+
+```js
+import { createNaturalGround } from 'roamwright/rendering/land/natural-ground.js';
+
+const { material, paint } = createNaturalGround({
+  country: 'meadow',
+  span: 300, // metres of it that are painted finely
+  ways: [{ line: [[-60, 0], [0, 8], [60, 2]] }],
+});
+await paint(); // in a worker, if it is given some
+```
+
+**Gives back:** `paint` lays the map, with more `areas` over the others where a world has since built or trodden; `cover()` is what now lies there (`createNaturalCover`). **Ends:** `dispose()`.
+
 ## A model put together from coloured parts, as one mesh
 
 `GeometryBuilder` of `geometry/builder/builder.js`. Build static or skinned triangle geometry from coloured parts. Workers can produce attribute arrays for a renderer on the main thread.
@@ -385,6 +402,22 @@ import { detailLens, withinDetailRange } from 'roamwright/runtime/frames/detail-
 let near = false;
 near = withinDetailRange(38 ** 2, near, detailLens(camera), [40, 46]); // comes at forty metres, goes at forty-six
 ```
+
+## A tower, a city wall or a monument lit by floodlights from below at night
+
+`ringOfFloods` of `rendering/light/flood-light.js`. Floodlights: lamps at the foot of a tower, a wall or a monument that wash it from below by night, brightest low down and fading up its height. They light only what is made for them (`createCityMaterial(uniforms, { floods })`), throw no shadow and cost nothing by day. `sets them round a thing, {@link rowOfFloods` along one.
+
+```js
+import { ringOfFloods, rowOfFloods } from 'roamwright/rendering/light/flood-light.js';
+import { cityUniforms, createCityMaterial } from 'roamwright/rendering/towns/city-material.js';
+
+const round = ringOfFloods({ x: 0, y: 0, z: 0, away: 13, count: 6, up: 30 }); // a tower's, in warm white
+const wall = rowOfFloods({ from: [0, 0, 6], to: [40, 0, 6], count: 5, aim: [0, 9, -6], colour: 0xffb066 }); // along a city wall
+const bridge = rowOfFloods({ from: [0, 1, 0], to: [0, 1, 90], count: 4, aim: [8, 14, 0], colour: 0x6f8cff, strength: 3, spread: 0.9 }); // blue, on a pier
+const material = createCityMaterial(cityUniforms(), { floods: round });
+```
+
+**Shown by:** [istanbul-today/tower.js](../../examples/istanbul-today/tower.js).
 
 ## A town of today on a hill lit by its street lamps
 

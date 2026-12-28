@@ -210,12 +210,13 @@ test('the author adds what is the world’s own, and is told of each frame', asy
   const world = await createWorld({
     ...street,
     title: false,
-    land: { size: 400, hills: 0 },
+    land: { size: 400, hills: 0, rim: 0 },
     start: { x: 3, z: 4, look: [0, 0] },
     build: ({ worldGroup, ground }) => void worldGroup.add(new THREE.Group()) ?? seen.push(ground(0, 0)),
     onFrame: (seconds, { name }) => seen.push(name),
   });
   assert.equal(world.land.size, 400);
+  assert.equal(world.spaces.worldSpace.rim, 0, 'the haze leaves open what lies beyond');
   assert.deepEqual([world.camera.position.x, world.camera.position.y.toFixed(1), world.camera.position.z], [3, '1.7', 4]);
   run(2);
   assert.deepEqual(seen, [0, 'The valley']);
@@ -229,6 +230,7 @@ test('trees keep off what the visitor sees first, and the author’s rule adds t
       people: false,
       trees: { count: 300, clearAt: x => x < 150 },
       start: { x: -80, z: 60, look: [0, 60] },
+      views: [{ name: 'field', eye: [20, 1.7, -30], look: [90, 3, -30] }],
     }),
     { places } = world.trees;
   assert.ok(places.length > 50);
@@ -237,6 +239,7 @@ test('trees keep off what the visitor sees first, and the author’s rule adds t
     'off the road and the start, and where the author said',
   );
   assert.ok(!places.some(({ x, z }) => x > -80 && x < -40 && Math.abs(z - 60) < 4), 'none in the first view');
+  assert.ok(!places.some(({ x, z }) => x > 20 && x < 60 && Math.abs(z + 30) < 4), 'nor before a named view on foot');
   world.dispose();
 });
 
@@ -269,6 +272,11 @@ test('the small map dims with the day, and the open one lies on the place', asyn
 
 test('who begins on the wing begins over the ground', async () => {
   const world = await createWorld({ ...small, start: { x: 3, z: 4, look: [0, 0], fly: true, up: 9 } });
+  assert.ok(
+    ['land', 'build', 'waiting'].every(step => world.took[step] >= 0),
+    'it tells how long each step took',
+  );
+  assert.ok(world.took.waits.ground >= 0, 'and what it waited for');
   assert.equal(world.visitor.going(), 'fly');
   assert.ok(world.camera.position.y > 8);
   world.dispose();
@@ -437,6 +445,7 @@ function fileOf(call, folders) {
   const names = {
     createWorldWorkers: 'rendering/world/world-workers',
     createWorldLand: 'rendering/world/world-land',
+    createBuildingStuffs: 'rendering/towns/building-stuffs',
     standWorldMachines: 'rendering/world/world-machines',
     standWorldLamps: 'rendering/world/world-lamps',
     standWorldTrees: 'rendering/world/world-trees',
@@ -446,6 +455,7 @@ function fileOf(call, folders) {
     createWorldQuality: 'rendering/world/world-quality',
     createWorldFilms: 'rendering/world/world-films',
     createShaderWarmup: 'rendering/loading/shader-warmup',
+    growGrass: 'rendering/plants/grass-about',
     createWalkAndFly: 'motion/visitor/walk-and-fly',
     createNamedViews: 'runtime/visitor/named-views',
     createWorldTells: 'rendering/world/world-tells',

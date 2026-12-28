@@ -20,16 +20,17 @@ import { flatPiece, timber } from './timber.js';
 
 const SLENDER = 0.1; // metres: a leg or a rail thinner than this shows no change of light along half a metre of it
 
-// Where a stuff goes that has no builder of its own: a room keeps wood, metal and cloth, a house kit trim in place of metal.
+// Where a stuff goes that has no builder of its own: a room keeps wood, metal and cloth; a house kit has trim for small
+// ironwork, and its metal is sheets of lead on a roof.
 const BUILDERS = Object.freeze({
   wood: ['wood'],
-  iron: ['metal', 'trim', 'cloth'],
+  iron: ['trim', 'metal', 'cloth'],
   cloth: ['cloth'],
   clay: ['clay', 'cloth'], // earth and earthenware: matt, unless there is a builder for what the land is made of
   leaf: ['leaf', 'cloth', 'wood'], // matt as cloth is, with no grain of wood in it
   stone: ['stone', 'cloth'],
   rock: ['rock', 'rubble', 'stone', 'cloth'], // as it lies in the open: no builder that lays courses over it, where there is another
-  polished: ['polished', 'metal', 'trim'],
+  polished: ['polished', 'trim', 'metal'],
   clear: ['clear', 'cloth'], // glass one sees through, where somebody has a builder for it: `solid` of stage-props.js
   ice: ['ice', 'clear', 'cloth'],
   glow: ['flame', 'cloth'], // what shines by itself, where a room has a builder for its flames

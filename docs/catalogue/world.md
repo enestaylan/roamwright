@@ -369,7 +369,7 @@ createCrowdSystem({ scene, camera, orderCrowdLook: createBodyOrders(workers).ord
 
 ## A world's workers do work of its own besides
 
-`worldJobs` of `rendering/world/world-jobs.js`. What the workers of a world do: people's bodies, the tiles of the clouds, the pictures of trees seen from afar. A world that has more for them to do writes a worker of its own round these, and names it to `createWorldWorkers`.
+`worldJobs` of `rendering/world/world-jobs.js`. What the workers of a world do: people's bodies, the tiles of the clouds and of what is built, the cover of the ground, the pictures of trees seen from afar. A world that has more for them to do writes a worker of its own round these, and names it to `createWorldWorkers`.
 
 ```js
 // the world's own worker

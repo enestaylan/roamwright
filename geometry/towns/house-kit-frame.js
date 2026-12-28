@@ -10,7 +10,7 @@ import { Matrix4 } from 'three';
 import { boxFacePlacer, createBuilderFrame } from '../builder/builder-frame.js';
 import { GB } from '../builder/builder.js';
 import { sphereOf } from '../meshes/geometry-view.js';
-import { KIT_KEYS, tagGround } from '../builder/house-kit-palette.js';
+import { EXTRA_KEYS, KIT_KEYS, tagGround } from '../builder/house-kit-palette.js';
 import { TRS } from '../builder/primitives.js';
 import { TimberBuilder } from '../ships/ship-timber.js';
 import { dim } from '../../math/numbers/color.js';
@@ -75,13 +75,25 @@ export const kitCounts = kit => KIT_KEYS.map(kind => kit[kind].count);
  * @param {object} kit - A kit made by a house kit's `kitNew`.
  * @returns {object[]} One set of arrays a kind (`GB.parts`), empty where the kit has nothing of it.
  */
-export const finishedKitParts = kit =>
-  KIT_KEYS.map(kind => {
+export const finishedKitParts = kit => {
+  const finished = kind => {
     const parts = kit[kind].parts(true, true);
     kit[kind].release();
     parts.sphere = sphereOf(parts.position);
     return parts;
-  });
+  };
+  return [...KIT_KEYS.map(finished), ...extraKitParts(kit, finished)];
+};
+/**
+ * What a kit has of the kinds few places have ({@link EXTRA_KEYS}).
+ * @param {object} kit - A kit made by a house kit's `kitNew`, or one with none of them.
+ * @param {(kind: string) => object} partsOf - Gives a kind's arrays.
+ * @returns {(object | null)[]} In the order of the kinds, null for one there is nothing of; none after the last there is something of.
+ */
+export function extraKitParts(kit, partsOf) {
+  const last = EXTRA_KEYS.findLastIndex(kind => kit[kind]?.count);
+  return EXTRA_KEYS.slice(0, last + 1).map(kind => (kit[kind]?.count ? partsOf(kind) : null));
+}
 /**
  * A placer on one face of a box (the engine's `boxFacePlacer`): `put(builder, shape, colour, along, height, outward, sx, sy, sz, roll, pitch)`.
  * Faces are numbered +Z, -Z, +X, -X.
@@ -164,9 +176,11 @@ export function createKitFrame() {
       g.apart = apart;
       if (k === 'wall' || k === 'stone' || k === 'wood' || k === 'trim' || k === 'rubble' || k === 'cloth') g.tg = [];
     }
-    kit.hide = new GB();
-    kit.hide.M = kitFrame;
-    kit.hide.tg = [];
+    for (const k of EXTRA_KEYS) {
+      kit[k] = new GB();
+      kit[k].M = kitFrame;
+      kit[k].tg = [];
+    }
     return kit;
   }
   function kitPush(x, y, z, ry = 0, rz = 0) {
