@@ -738,6 +738,19 @@ chains.bind(0, 3, 0.7, 2, { round: 0.14, tilt: 0.45 });
 
 **Gives back:** `bind(i, x, y, z, collar)` lays the chain `i` to a place in `parent`'s space, its ring there turned by `collar`: `{ round, yaw, tilt }`, times a link's size and radians. `free(i)` leaves of it only what runs on behind its hold. **Ends:** `dispose()`.
 
+## A chair, a stool or a table of bent steel tube, with a moulded shell, an arm to write on or a coated top
+
+`tubeFrame` of `geometry/props/tube-parts.js`. What a seat or a table of bent steel tube is put together from: its frame, a moulded shell to sit in, an arm to write on and a coated top. Each stands upright at its joint, x across and its front to +z, and gives back the joints the next part stands on.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { shellSeat, tubeFrame } from 'roamwright/geometry/props/tube-parts.js';
+
+const into = new GeometryBuilder(),
+  { top } = tubeFrame(into, { stance: 'cantilever', high: 0.45, color: 0x2b2d30 });
+shellSeat(into, { at: top.at, wide: 0.46, deep: 0.44, shell: 0xb8432f });
+```
+
 ## A change of the picture that nobody sees happen
 
 `createUnseenMoment` of `rendering/picture/unseen-moment.js`. Tells the moments at which a picture may change without anybody seeing it change: while the lens turns fast, and at a cut.
@@ -1213,6 +1226,18 @@ bulwarks(yard, { at: ship.rail.at, fits: ship.rail });
 
 **Shown by:** [small-world-kinds.js](../../examples/small-world-kinds.js).
 
+## A desk on end panels, a steel case with drawers or doors, shelves on steel uprights
+
+`steelCase` of `geometry/props/desk-parts.js`. What an office, a school or a store keeps its things in and works at: a table on end panels, a case of sheet steel with drawers or doors, and shelves on steel uprights. Each stands upright at its joint, x across and its front to +z.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { steelCase } from 'roamwright/geometry/props/desk-parts.js';
+
+steelCase(new GeometryBuilder(), { wide: 0.46, high: 1.32, rows: 4, labels: true }); // a filing cabinet
+steelCase(new GeometryBuilder(), { wide: 0.6, high: 1.6, rows: 0, doors: 2, glazed: true, color: 0xe6e8e6 }); // a cabinet with glass doors
+```
+
 ## A dog, a wolf or a great cat of my own that acts in a film
 
 `createCanineActing` of `motion/acting/canine-acting.js`. An animal on the four-legged skeleton (rendering/animals/animal-canine-figure.js) as one of a film's cast: a dog, a wolf, a great cat, a bear. Its body rises and falls on its own legs, it prowls, guards, sits, cowers and strikes as a scene asks, and dead it lies on its side.
@@ -1289,6 +1314,19 @@ import { plankLeaf } from 'roamwright/geometry/props/door-leaf.js';
 
 plankLeaf(new GeometryBuilder(), { wide: 1.1, high: 2.1 });
 plankLeaf(new GeometryBuilder(), { split: 0.4, hangs: 0.06 }); // broken in, and off its upper hinge
+```
+
+## A door of today: flush, panelled or glazed, one leaf or two, with its case, handle and closer
+
+`hungLeaf` of `geometry/props/hung-doors.js`. Doors of a school, an office, a shop or a flat: a leaf with its panes, its grille, its handle and its closer, and the case it hangs in. The leaf is a part by itself, so that whatever swings or slides doors moves it, and it looks as it should from both its sides.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { doorCase, hungLeaf } from 'roamwright/geometry/props/hung-doors.js';
+
+const into = new GeometryBuilder(),
+  { leaves } = doorCase(into, { wide: 1.8, high: 2.3, leaves: 2, color: 0x222427 }); // each joint says how wide, how high, and which hand
+for (const fits of leaves) hungLeaf(into, { at: fits.at, fits, panes: [1, 1], handle: 'pull', color: 0x222427, open: 0.6 });
 ```
 
 ## A door that revolves, its drum and its wings, or a turnstile of bars
@@ -1922,6 +1960,20 @@ import { colossusFinger } from 'roamwright/geometry/towns/colossus-finger.js';
 const houses = createHouseKit({ shapes: createUnitShapes() });
 const into = houses.site(houses.kitNew(), { seed: 3 });
 const { tip } = colossusFinger(into, { long: 12, thick: 2.6, leans: 0.3, stone: 0x6f7a72 });
+```
+
+## A glass front with doors in it, straight or curved, for a hall, a shop or a station
+
+`glazedFront` of `geometry/props/glazed-front.js`. A wall of framed panes with doors in it: the front of a school's hall, a shop, a station or a winter garden, or a glass wall between two rooms. Its columns and rows are told as data, it stands straight or bent to a round, and it is planned by itself (`planGlazedFront`) for whoever draws its panes in another way, cuts its hole or needs to know where nobody walks through.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { glazedFront } from 'roamwright/geometry/props/glazed-front.js';
+import { hungLeaf } from 'roamwright/geometry/props/hung-doors.js';
+
+const into = new GeometryBuilder(),
+  { leaves } = glazedFront(into, { wide: 5, high: 3.4, across: 5, up: [2.3, 1.1], doors: [{ column: 2, leaves: 2, columns: 2 }] });
+for (const fits of leaves) hungLeaf(into, { at: fits.at, fits, panes: [1, 1], handle: 'pull', color: 0x232528 });
 ```
 
 ## A glow in the air, holy or uncanny, that gathers and lights what is round it
@@ -2922,6 +2974,18 @@ playing.set(seconds, { left: 1, high: 1.43 }); // his left is +x here, and his s
 
 **Gives back:** Where both are and where the palms go, all kept and filled anew by `set`, which is told the moment, on which side the left is (1 for +x, -1 for -x) and how high the shoulders are.
 
+## A name over a door, a room's number, a word on a sign, a shop or a plinth
+
+`letterRow` of `geometry/props/stroke-letters.js`. Letters made of strokes: a name over a door, the number of a room, a word on a plinth. Painted flat or standing out as solid letters, in capitals with figures, marks and the accents of many tongues; the breadth of the stroke, the space between letters and how broad they run are told. Up close they are true edges, with no picture to blur.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { letterRow } from 'roamwright/geometry/props/stroke-letters.js';
+
+letterRow(new GeometryBuilder(), { text: 'LIBRARY', high: 0.4, out: 0.04, of: 'iron', color: 0x2b2d30 }); // solid, on a wall
+letterRow(new GeometryBuilder(), { text: 'B-204', high: 0.05, stroke: 0.12, color: 0x1d3557 }); // painted, on a door's plate
+```
+
 ## A narrow way split through rock, partly roofed, and a hewn wall across it
 
 `rockCleft` of `geometry/land/rock-cleft.js`. A cleft split through rock: broken slabs shoulder to shoulder on both its sides, ledges along their foot, higher ones behind, and a stretch where slabs that lean together close over it; and a wall across it, faced with such slabs.
@@ -3489,6 +3553,18 @@ practicePost(into, { at: standing(4, 0, 0) });
 cuirass(into, { at: standing(2, 0, 0), straps: 2 }); // on its back, its straps loose
 ```
 
+## A radiator, a hose cabinet, an alarm, a socket, a switch or a room's plate for a wall
+
+`radiatorBody` of `geometry/props/wall-fittings.js`. What is fixed to the walls of a corridor or a room of today: radiators, cases with a door for a hose or first aid, small boxes with a button, sockets or switches, and the plate with a room's number.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { radiatorBody, wallCase } from 'roamwright/geometry/props/wall-fittings.js';
+
+radiatorBody(new GeometryBuilder(), { wide: 1.4, high: 0.6 });
+wallCase(new GeometryBuilder(), { color: 0xb3261e, holds: 'hose', open: 1.2 });
+```
+
 ## A ramp of heaped earth down from a height, a landslide one can walk
 
 `slumpedRampRows` of `geometry/land/slumped-ramp.js`. A ramp of earth as slides and feet leave it: heaped over the ground it runs down, coming to its height from under the brow it leans on, its edges and its toe ragged where they slump into the bed.
@@ -3886,6 +3962,17 @@ const { poseActor } = createFigurePose({ creatures: { scorpion: createScorpionAc
 ```
 
 **Gives back:** `motion`, `place`.
+
+## A screen, a keyboard, a laptop, a telephone, a projector and its sheet, for an office, a school, a shop or a control room
+
+`flatScreen` of `geometry/props/screen-parts.js`. Screens and what is typed on: a flat screen on a foot, on a wall or on an arm, a keyboard, a mouse, a computer that opens, its case, a telephone, a projector under a ceiling and the sheet it throws its picture on. A lit screen shows a page, lines of code, a chart or a picture of plain blocks, which no two have alike; it glows by itself, and lights nothing.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { flatScreen } from 'roamwright/geometry/props/screen-parts.js';
+
+flatScreen(new GeometryBuilder(), { wide: 1.4, high: 0.8, foot: 'wall', shows: 'chart', seed: 4 }); // on a wall, its middle at the joint
+```
 
 ## A sea serpent, a giant worm or a centipede as long as a ship, whose body follows the way its head has gone
 
@@ -6830,6 +6917,20 @@ fanShell(new GeometryBuilder(), { wide: 0.14, ribs: 7 });
 whorledShell(new GeometryBuilder(), { long: 0.3, turns: 5 }); // a conch
 ```
 
+## Seats side by side on one beam, for a waiting room or a station
+
+`seatBeam` of `geometry/props/beam-seats.js`. A steel beam that carries seats side by side, on feet that leave the floor free to sweep: waiting rooms, stations, the rows of a stand.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { seatBeam } from 'roamwright/geometry/props/beam-seats.js';
+import { shellSeat } from 'roamwright/geometry/props/tube-parts.js';
+
+const into = new GeometryBuilder(),
+  { seats } = seatBeam(into, { count: 4, tables: [3] }); // the last place is kept for a small table
+for (const { at } of seats) shellSeat(into, { at, shell: 0x2f6d8f });
+```
+
 ## Seats, a dashboard and a steering wheel, or the inside of a bus
 
 `carSeats` of `geometry/vehicles/vehicle-inside.js`. What is seen through the windows of a vehicle of today, as parts on the `inside` of a body or a chassis: `carSeats`, with the dashboard and the wheel, `doorCards`, and `busRoom` with rows of seats, poles and lamps. They are drawn near by only, but tell at every distance where people sit (their joints `seats`, the driver's first), and `rendering/vehicles/vehicle-riders.js` seats them there. Worker-safe.
@@ -7778,6 +7879,18 @@ update(1 / 60);
 ```
 
 **Gives back:** The stick, -1 to 1 to the right (`x`) and downwards (`y`), the finger on it (`joyId`, -1 for none) and where that came down (`x0`, `y0`, pixels); the finger that looks about (`lookId`) and where it was last (`lx`, `ly`); `up`, the button that climbs (1) or sinks (-1); `lockFail`, whether the browser refused to hold the mouse; `mouseDown`, and where and when it was pressed (`downX`, `downY`, pixels, `downT`, milliseconds), since a short press that stays there is a click.
+
+## The lamps of a school, an office, a shop, a workshop, a station: ceiling lights, spots, shades, exit signs
+
+`lightCase` of `geometry/props/electric-parts.js`. Lamps that burn by electricity: a case under a ceiling with a milky sheet, a grid of slats or bare tubes; a spot sunk into a ceiling, set under it or turned at a wall; a shade over a bulb on its cord; and a sign that shines from within. Lit they glow, unlit they are pale glass; the joint `flame` says where the light is, as with every lamp.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { lightCase } from 'roamwright/geometry/props/electric-parts.js';
+
+lightCase(new GeometryBuilder(), { wide: 0.6, deep: 0.6, front: 'slats' }); // an office's
+lightCase(new GeometryBuilder(), { wide: 0.18, deep: 1.5, front: 'tubes', tubes: 1, drop: 0.6 }); // a workshop's, on two wires
+```
 
 ## The legs, feelers, eyes and hairs of an animal in a shell
 
