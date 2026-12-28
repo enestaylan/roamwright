@@ -101,6 +101,10 @@ const goesAfter = (a, b) => a.pr > b.pr || (a.pr === b.pr && a.d > b.d);
  * @param {() => { width: number, height: number }} options.getViewport Live stage viewport in CSS pixels.
  * @param {() => { top: number, rightLeft: number, rightBottom: number }} options.getHudBounds HUD exclusion bounds in CSS pixels.
  * @param {(x0: number, y0: number, x1: number, y1: number) => boolean} [options.isBlocked] Extra screen-space occlusion test (page pixels: left, top, right, bottom).
+ * @param {(loc: object, x: number, y: number, z: number) => boolean} [options.isUnseen] Whether a wall hides the place whose name stands at that
+ *   point; asked each frame for every name in sight, so it answers from memory.
+ * @param {(loc: object) => readonly [number, number, number, number, number]} [options.styleOf] The tuple of one place on the open land, in
+ *   place of its kind's.
  * @param {(x: number, z: number, space: object) => number} [options.skylineBoost] Extra roofline height in metres along sight lines (e.g. inside a city).
  * @param {(sprite: THREE.Sprite) => void} [options.onSpriteCreated] Called when a sprite is created (for example to attach it to an overlay scene).
  * @param {string} [options.font=DEFAULT_MAP_FONT]
@@ -137,6 +141,8 @@ export function createPlaceNames({
   getViewport,
   getHudBounds,
   isBlocked = () => false,
+  isUnseen = () => false,
+  styleOf = null,
   skylineBoost = () => 0,
   onSpriteCreated = () => {},
   font = DEFAULT_MAP_FONT,
@@ -172,6 +178,7 @@ export function createPlaceNames({
 
   function tagKind(loc, small) {
     if (!small) {
+      if (styleOf) return styleOf(loc);
       const T = tagStyles[loc.kind];
       return loc.kind === 'landmark' && loc.h ? [T[0], T[1], loc.h, T[3], T[4]] : T;
     }
@@ -378,7 +385,7 @@ export function createPlaceNames({
           t.want = 0;
           continue;
         }
-        if (t.pr >= 2 && t.d > 120 && isHidden(t, space)) {
+        if ((t.pr >= 2 && t.d > 120 && isHidden(t, space)) || isUnseen(t.loc, t.x, t.y, t.z)) {
           t.want = 0;
           continue;
         }
