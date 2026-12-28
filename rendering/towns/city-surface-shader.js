@@ -68,7 +68,8 @@ const walls = /* glsl */ `
     relief = (1.0 - joint) * (1.0 - hole) * (0.9 + 0.1 * fine.r); cityRough = 0.86; cityStands = 0.004;
   } else if (${is('render')}) {
     float crack = smoothstep(0.9, 0.97, broad.a) * wear * (1.0 - afar), gone = smoothstep(0.7, 0.74, broad.r * 0.6 + mid.r * 0.4 + wear * 0.1);
-    tone *= (0.84 + 0.3 * broad.g) * (0.92 + 0.16 * mid.r) * (0.95 + 0.1 * fine.g) * (1.0 - 0.4 * crack);
+    // a coat that is kept clean is of one shade; it clouds with the years
+    tone *= mix(1.0, (0.84 + 0.3 * broad.g) * (0.92 + 0.16 * mid.r), 0.25 + 0.75 * smoothstep(0.0, 0.3, wear)) * (0.95 + 0.1 * fine.g) * (1.0 - 0.4 * crack);
     body = mix(body, vec3(0.34, 0.31, 0.28), gone * wear * 0.8);
     // here and there a patch of newer coat
     tone *= 1.0 + 0.1 * step(0.9, cityHash(floor(q / vec2(3.1, 2.3)) + seed)) * step(0.35, wear);

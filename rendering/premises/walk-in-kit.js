@@ -37,6 +37,7 @@ const CLEAR = { color: 0xcfdcdc, roughness: 0.06, transparent: true, opacity: 0.
  * @param {ReturnType<typeof cityUniforms>} [o.uniforms] Those a town's materials share already, so that rain and night fall on these buildings too.
  * @param {Record<string, THREE.Material>} [o.stuffs] A world's own materials for `wood`, `metal`, `cloth`, `stone` and `polished`, their colour in the vertices.
  * @param {number} [o.outdoors=0.22] How much of the scene's open sky light is left under a roof, 0 to 1.
+ * @param {number} [o.through=0.62] How much of the sun's own light their glass lets in, 0 to 1.
  * @param {number} [o.dayLamp=0.3] How bright the lamps are by day, 0 to 1.
  * @param {number} [o.dayWindow=2] How much light of the sky comes in by a window, and @param {number} [o.sunBounce=1] of the sun's: less than `ROOM_LIGHT` has for small windows.
  * @returns {{ outside: THREE.Material, painted: THREE.Material, clear: THREE.Material, inside: Record<string, THREE.Material>, glass: object, uniforms: object, update: (dt: number, sky: object) => void,
@@ -47,6 +48,7 @@ export function createWalkInKit({
   uniforms = cityUniforms(),
   stuffs = {},
   outdoors = 0.22,
+  through = 0.62,
   dayLamp = 0.3,
   dayWindow = 2,
   sunBounce = 1,
@@ -60,7 +62,7 @@ export function createWalkInKit({
       ]),
     ),
     share = { value: outdoors },
-    indoors = createIndoorKit({ city: createCityMaterial(dry), ...own }, { unlit: [], outdoors: share }),
+    indoors = createIndoorKit({ city: createCityMaterial(dry), ...own }, { unlit: [], outdoors: share, through: { value: through } }),
     clear = new THREE.MeshStandardMaterial(CLEAR),
     flame = new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(3, 3, 3) }),
     outside = createCityMaterial(uniforms),

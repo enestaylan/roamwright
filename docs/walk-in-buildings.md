@@ -20,6 +20,26 @@ building.update(dt, { camera, bodies: [visitor, ...walkers], visitor });
 
 The land has a hole where the building stands: `layGround({ holes: [groundUnder(plan)], ... })`. `test/walk-in-building.html` is a page with three of them: a house with a hall through two storeys, a gallery and a cellar; a lecture hall under a pitched roof; two storeys round a court.
 
+## In a world of `createWorld`
+
+`standWorldPremises` does all of the above for the buildings of a world: their panes and rooms follow the world's sky and hour, their doors its visitor. The land is one that is laid out (`createLaidLand`), with a hole for each.
+
+```js
+import { createWorld } from 'roamwright/rendering/world/world.js';
+import { createLaidLand } from 'roamwright/rendering/world/laid-land.js';
+import { standWorldPremises } from 'roamwright/rendering/world/world-premises.js';
+
+let premises;
+await createWorld({
+  name: 'The square',
+  land: given => createLaidLand({ ...given, size: 192, holes: plans.map(groundUnder) }),
+  build: world => (premises = standWorldPremises(world, { plans })),
+  onFrame: seconds => premises?.update(seconds),
+});
+```
+
+`examples/bilkent/building.html?name=sa` is such a world with one large building in it: a house of a university with four storeys round a hall, 89 rooms.
+
 ## Reading a plan by itself
 
 | You have                           | You call                                                                                                                                                               |

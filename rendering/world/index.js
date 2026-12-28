@@ -15,3 +15,4 @@ export { createWorldSky } from './world-sky.js';
 export { WORLD_TREES, standWorldTrees } from './world-trees.js';
 export { createWorldWorkers } from './world-workers.js';
 export { createLaidLand } from './laid-land.js';
+export { standWorldPremises } from './world-premises.js';

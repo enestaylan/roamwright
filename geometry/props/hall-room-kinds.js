@@ -1,12 +1,21 @@
 /**
  * The recipes of what gives a hall of several storeys its shape: a wall with round heads in tiers, a tall window, a skylight, the edge of a gallery and a round
- * stair; each may be set down by its name in a plan.
+ * stair, and the green that stands and hangs in it; each may be set down by its name in a plan.
  *
  * @level whole
  * @module
  */
 import { barrelSkylight, edgeRail, piercedWall } from './hall-parts.js';
+import { archingLeaves, hangingStems } from './house-plant.js';
 import { roundStair } from './round-stair.js';
+import { vessel } from './vessel-parts.js';
+
+const POT = [
+  [0.68, 0, 0.85],
+  [0.92, 0.82],
+  [1, 0.84, 1.05],
+  [1, 1, 1.05],
+]; // from its foot to its rim // prettier-ignore
 
 /** @type {Object<string, { title: string, usual?: object, recipe: object, bars?: boolean, takesRoom?: Function }>} By name, as `buildThing` takes them. */
 export const HALL_SHAPES = {
@@ -23,4 +32,13 @@ export const HALL_SHAPES = {
     takesRoom: ({ well = 0.6, wide = 1.2, high = 3.5 }) => ({ wide: (well + wide) * 2 + 0.2, deep: (well + wide) * 2 + 0.2, high }),
     recipe: { stair: { part: roundStair } },
   },
+  pottedPlant: {
+    title: 'Plant in a pot',
+    usual: { wide: 0.5 },
+    recipe: {
+      pot: { part: vessel, outline: POT, high: 0.44, thick: 0.02, full: 0.86, color: 0xb9b4aa, drink: 0x33281e, wear: 0.1 },
+      plant: { part: archingLeaves, on: 'pot.inside', wide: null, high: 1.5 },
+    },
+  },
+  hangingIvy: { title: 'Ivy over an edge', hangs: true, bars: false, recipe: { ivy: { part: hangingStems } } },
 };

@@ -1,12 +1,13 @@
 /**
  * Looks at a page of `examples/` from given places and saves a still of each, with what the page logged and how it ran.
  *
- *   node scripts/page-looks.mjs <page> [look ...] [--out=looks] [--phone] [--size=1600x900] [--wait=4] [--frames]
+ *   node scripts/page-looks.mjs <page> [look ...] [--out=looks] [--phone] [--size=1600x900] [--wait=4] [--frames[=free]]
  *     [--press=KeyM,Equal] [--tap=0.5,0.6]
  *
  * A look is what stands behind `#` or `?` of the page's address (`#view=park`, `?wet`), or, for a world of `createWorld`, a place
  * to stand and one to look at: `name:x,y,z>x,y,z@hour`, where `y` counts from the ground. `--frames` counts the frames of three seconds at
- * each look. `--phone` is a phone held upright. `--press` presses keys once the page stands, by their codes, and `--tap` taps (or clicks) at a
+ * each look, and `--frames=free` does so without waiting for the screen, which tells what a frame costs, with the megabytes the page's scripts and
+ * its shapes hold. `--phone` is a phone held upright. `--press` presses keys once the page stands, by their codes, and `--tap` taps (or clicks) at a
  * share of its width and height; the still is taken a second after.
  */
 import { spawn } from 'node:child_process';
@@ -34,20 +35,21 @@ const site = spawn('python3', ['-u', 'scripts/serve.py', '0'], {
   env: { ...process.env, SERVE_CERTIFICATE: '' },
   stdio: ['ignore', 'pipe', 'ignore'], // it tells of every request
 });
+const told = new Set();
 let browser;
 try {
   const [startup] = await once(createInterface({ input: site.stdout }), 'line'),
     base = 'http://localhost:' + startup.match(/ port (\d+)/)[1] + '/';
   browser = await chromium.launch({
     executablePath: process.env.CHROMIUM_EXECUTABLE || undefined,
-    args: ['--mute-audio', '--enable-webgl', '--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'],
+    args: ['--mute-audio', '--enable-webgl', '--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist',
+      ...(flags.frames === 'free' ? ['--disable-gpu-vsync', '--disable-frame-rate-limit', '--enable-precise-memory-info'] : [])], // prettier-ignore
   });
   const context = await browser.newContext({
       viewport: { width, height },
       ...(isPhone && { deviceScaleFactor: 2, isMobile: true, hasTouch: true }),
     }),
-    page = await context.newPage(),
-    told = new Set();
+    page = await context.newPage();
   page.on('pageerror', error => told.add('error: ' + error.message));
   page.on('console', message => {
     if (['error', 'warning'].includes(message.type()) && !message.text().includes('ReadPixels'))
@@ -114,12 +116,20 @@ try {
             requestAnimationFrame(tick);
           }),
       );
+    if (flags.frames === 'free')
+      frames += await page.evaluate(() => {
+        const shapes = new Set(),
+          inMegabytes = bytes => (bytes / 2 ** 20).toFixed(0);
+        window.world?.scene?.traverse(({ geometry }) => geometry && [...Object.values(geometry.attributes), geometry.index].forEach(each => each && shapes.add(each.array ?? each.data?.array))); // prettier-ignore
+        const held = [...shapes].reduce((sum, each) => sum + (each?.byteLength ?? 0), 0);
+        return `, scripts hold ${inMegabytes(performance.memory.usedJSHeapSize)} MB, shapes ${inMegabytes(held)} MB`;
+      });
     writeFileSync(`${out}/${name}${isPhone ? '-phone' : ''}.jpg`, await page.screenshot({ type: 'jpeg', quality: 86 }));
     const data = await page.evaluate(() => ({ ...document.querySelector('canvas').dataset }));
     console.log(`${name}:${frames} ${JSON.stringify(data)}`);
   }
-  for (const line of told) console.log(line);
 } finally {
+  for (const line of told) console.log(line); // of a page that never stood, too: it says why
   await browser?.close();
   site.kill();
 }
