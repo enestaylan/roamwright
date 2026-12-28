@@ -15,15 +15,15 @@ const BESIDE = 30; // metres of country drawn round the ground a visitor can rea
 const METRES_A_POINT = 2; // of the sheet, within its fewest and most points a side
 const FEWEST_POINTS = 256; // a shore stays a line where a small map stands close to it
 const MOST_POINTS = 512;
-const HOUSE_FILL = 'rgb(156,118,86)';
 
-/** The colours of a sheet's ground, sRGB 0 to 255: from the shore up, and where it is steep. */
+/** The colours of a sheet, sRGB 0 to 255: its ground from the shore up and where it is steep, its water, and its houses without a colour of their own. */
 export const MAP_LAND_COLOURS = Object.freeze({
   shore: [201, 187, 146],
   low: [128, 141, 94],
   high: [150, 140, 104],
   steep: [128, 121, 110],
-  street: [168, 160, 146],
+  water: [46, 92, 122],
+  house: [156, 118, 86],
 });
 
 /**
@@ -32,12 +32,13 @@ export const MAP_LAND_COLOURS = Object.freeze({
  * @param {(x: number, z: number) => number} ground
  * @param {number} [waterLevel] Metres; no shore is drawn where there is none.
  * @param {object} [options]
- * @param {typeof MAP_LAND_COLOURS} [options.colours]
+ * @param {Partial<typeof MAP_LAND_COLOURS>} [options.colours] Over {@link MAP_LAND_COLOURS}.
  * @param {number} [options.hills=60] Metres over the water at which the land is all hill.
  * @returns {(x: number, z: number, height: number) => number[]} The colour of a point; the array is used again for the next.
  */
-export function landTint(ground, waterLevel = NaN, { colours = MAP_LAND_COLOURS, hills = 60 } = {}) {
-  const out = [0, 0, 0],
+export function landTint(ground, waterLevel = NaN, { colours: changes = {}, hills = 60 } = {}) {
+  const colours = { ...MAP_LAND_COLOURS, ...changes },
+    out = [0, 0, 0],
     level = Number.isFinite(waterLevel) ? waterLevel : 0;
   return (x, z, height) => {
     const over = height - level,
@@ -84,10 +85,11 @@ function fineLine(line) {
  * @param {object} options
  * @param {object[]} options.places The world's places, each `{ name, x, z, kind }`.
  * @param {object} [options.spaces] The world's `createSpaces`, for its ground and its bounds.
+ * @param {Partial<typeof MAP_LAND_COLOURS>} [options.colours] Over {@link MAP_LAND_COLOURS}; a land with a `tint` has its ground from that.
  * @param {object} [options.host=globalThis]
  * @returns {object} The land as `createMapPanel` and `paintLandSheet` read it, its sheet painted.
  */
-export function makeMapLand(land, { places, spaces = null, host = globalThis }) {
+export function makeMapLand(land, { places, spaces = null, colours = {}, host = globalThis }) {
   if (land.base) return Object.assign(land, { locations: land.locations ?? places, plots: land.plots ?? [] });
   const space = spaces?.space ?? null,
     ground = land.ground ?? space?.ground,
@@ -120,8 +122,9 @@ export function makeMapLand(land, { places, spaces = null, host = globalThis }) 
       { line: 'line' },
     );
   const stride = Math.round(clamp(size / METRES_A_POINT, FEWEST_POINTS, MOST_POINTS)),
-    chart = { ground, waterLevel, mapTint: land.tint ?? landTint(ground, waterLevel) },
-    sheet = shaded => paintSpaceSheet(chart, shaded, { x0, z0, size, stride, noise: createNoise(1).vnoise, host });
+    chart = { ground, waterLevel, mapTint: land.tint ?? landTint(ground, waterLevel, { colours }) },
+    { water, house } = { ...MAP_LAND_COLOURS, ...colours },
+    sheet = shaded => paintSpaceSheet(chart, shaded, { x0, z0, size, stride, water, noise: createNoise(1).vnoise, host });
   let flat = null;
   return {
     id,
@@ -140,7 +143,7 @@ export function makeMapLand(land, { places, spaces = null, host = globalThis }) 
     roads: roads.map(fineLine),
     streets: streets.length ? streets.map(fineLine) : null,
     rivers: rivers.map(fineLine),
-    plots: houses.map(({ outline, x, z, w, d, rot = 0, round = false, colour = HOUSE_FILL }) =>
+    plots: houses.map(({ outline, x, z, w, d, rot = 0, round = false, colour = `rgb(${house})` }) =>
       outline ? { outline, f: colour } : { x, z, w, d, r: rot, c: round, f: colour },
     ),
     locations: places,

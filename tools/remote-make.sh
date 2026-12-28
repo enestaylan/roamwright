@@ -30,7 +30,7 @@
 #   REMOTE_MAKE_PATH       folders put first on PATH there (default: /opt/homebrew/bin:/usr/local/bin)
 #   REMOTE_MAKE_TURN_WAIT  seconds the make waits for a turn there (default: 1800)
 #   RUNNER_FLOOR_...       that Mac's memory, asked for the kinds make, suite and small (turns.sh FLOOR_TAKE); RUNNER_FLOOR_WAIT: a make that
-#                          found no room there in so many seconds ends with exit code 75, and may be made elsewhere
+#                          found no room there in so many seconds ends with exit code 75, as one ended there when memory ran short: ask again, or make it elsewhere
 #   REMOTE_MAKE_SUITE      non-empty: a build, checks or tests that open no browser take a suite's place, none of the three turns (turns.sh)
 #   REMOTE_MAKE_NO_TURN    non-empty: a make of seconds, which takes no turn there and gives way to a gate's (turns.sh GATE_RENICE)
 set -u
@@ -211,8 +211,8 @@ ssh "$HOST" "
   $ENV_THERE
   $SWEEP
   _rw_done=0
-  _rw_clean() { [ \"\$_rw_done\" = 1 ] && return 0; _rw_done=1; $STOP_WATCH; $RELEASE_TURN; }
-  trap '_rw_clean' EXIT
+  _rw_clean() { [ \"\$_rw_done\" = 1 ] && return 0; _rw_done=1; trap \"\" HUP INT TERM; $STOP_WATCH; $RELEASE_TURN; }
+  trap '_rw_clean; $FLOOR_ENDED' EXIT
   trap '_rw_clean; exit 129' HUP
   trap '_rw_clean; exit 130' INT
   trap '_rw_clean; exit 143' TERM
@@ -241,6 +241,7 @@ trap 'kill "$_ssh" 2>/dev/null; wait "$_ssh" 2>/dev/null; exit 143' HUP INT TERM
 wait "$_ssh"
 STATUS=$?
 trap - HUP INT TERM
+[ "$STATUS" != 75 ] || exit 75 # ended there for want of memory, or never begun: made/ is an earlier make's
 
 # ── Back: the outputs the make wrote, and every pass recorded there ──────────────────────────────────────────────────────
 # each line of made/ is "d <folder>" or "f <file>"

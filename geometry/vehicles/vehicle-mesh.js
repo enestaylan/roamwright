@@ -50,7 +50,8 @@ export const VEHICLE_LEVELS = Object.freeze([{ round: 32 }, { round: 18 }, { rou
 /** What a sign says, as the first number of its corners' marks: nothing, a taxi's word, or a line and where it goes. */
 export const VEHICLE_SIGN = Object.freeze({ blank: 9, taxi: 10, line: 11 });
 
-const NO_MARK = [9, 0, 0];
+const NO_MARK = [9, 0, 0],
+  OPEN_MARK = [9, 1, 0]; // no lamp of the vehicle's is over it
 
 // A place, or a direction, of one frame in another: `e` are a Matrix4's elements.
 const placed = (e, [x, y, z]) => [
@@ -70,7 +71,8 @@ function facing(e, [x, y, z]) {
 
 /**
  * Collects the triangles of a vehicle: places, smooth normals and what each corner belongs to. What is written while its `frame` is a
- * Matrix4 comes to lie in that frame, and in the vehicle's own while it is null.
+ * Matrix4 comes to lie in that frame, and in the vehicle's own while it is null; what is written while it is `open` stands under the sky, where
+ * the lamps inside a bus do not reach by night.
  */
 export class VehicleMesh {
   constructor() {
@@ -82,6 +84,7 @@ export class VehicleMesh {
     this.index = [];
     this.axle = [0, 0, 0];
     this.frame = null;
+    this.open = false;
   }
 
   /**
@@ -101,7 +104,7 @@ export class VehicleMesh {
    *   lamp or a tyre.
    * @returns {number} Its number.
    */
-  corner(at, normal, face, mark = NO_MARK) {
+  corner(at, normal, face, mark = this.open ? OPEN_MARK : NO_MARK) {
     if (this.frame) [at, normal] = [placed(this.frame.elements, at), facing(this.frame.elements, normal)];
     this.position.push(at[0], at[1], at[2]);
     this.normal.push(normal[0], normal[1], normal[2]);

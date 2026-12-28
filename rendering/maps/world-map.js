@@ -13,7 +13,7 @@
  * map.update(seconds); // once a frame
  * ```
  *
- * M opens and shuts it; + and - zoom, 0 shows all, Space goes to what is picked, Esc closes. `visitor` may be what `createWalkAndFly`
+ * M opens and shuts it; the arrows move the sheet, + and - zoom, 0 shows all, Space goes to what is picked, Esc closes. `visitor` may be what `createWalkAndFly`
  * gave: then the ways lead there by themselves, in flight.
  *
  * A world of several lands gives an `atlas`, a sheet on which they all lie, as a tab of its own; every rule the map works out by itself
@@ -26,14 +26,15 @@
  */
 import { clamp } from '../../math/numbers/scalar.js';
 import { addPageStyle, pageElement } from '../../runtime/pages/page-theme.js';
+import { checkOptions } from '../../runtime/kinds/check-options.js';
 import { checkRows } from '../../runtime/kinds/check-rows.js';
 import { createMapState, showMapLayers } from '../../runtime/maps/map-state.js';
 import { leadsThere, pickOfMark, pickOfPlace, wayWords, zoomOn } from '../../runtime/maps/map-picks.js';
 import { formatSpotCard, isOnLand } from '../../runtime/maps/map-spot.js';
 import { createPanelFrame } from '../../runtime/pages/panel-frame.js';
 import { drawMapGlyph } from './map-glyphs.js';
-import { makeMapLand } from './map-land.js';
-import { paintLandSheet } from './map-land-sheet.js';
+import { MAP_LAND_COLOURS, makeMapLand } from './map-land.js';
+import { MAP_LINE_COLOURS, paintLandSheet } from './map-land-sheet.js';
 import { bindLegendSwitches, drawLegendGlyphs, firstNames, landSwatches, mapLegendRows, markLegendSwitches } from './map-legend.js';
 import { createPlaceList } from './map-list.js';
 import { createMapPanel } from './map-panel.js';
@@ -76,6 +77,7 @@ export const LAND_LEGEND = Object.freeze([
 
 const KIND_ORDER = Object.keys(PLACE_KINDS); // a town first, then what is named for itself
 const KIND_GLYPH = { city: 'cities', landmark: 'landmarks', district: 'regions', region: 'regions' };
+const CORNERS = ['top right', 'top left', 'bottom right', 'bottom left']; // where the small map may stand
 const ROUND_IT = 1.25; // how much more than a place the open map first shows
 const NIGHT_SHEET = 0.45; // how bright the small map is at night, of its brightness by day
 const FIT_ICON = 'M2.5 6.5V3.5a1 1 0 0 1 1-1h3M11.5 2.5h3a1 1 0 0 1 1 1v3M15.5 11.5v3a1 1 0 0 1-1 1h-3M6.5 15.5h-3a1 1 0 0 1-1-1v-3';
@@ -88,6 +90,8 @@ const KEYS = {
   Numpad0: 'zoomFit',
   Space: 'go',
 };
+const PAN_KEYS = { ArrowLeft: [1, 0], ArrowRight: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }, // the way each moves the paper
+  PAN_STEP = 0.12; // of the sheet's shorter side, at each press or repeat of a key
 
 // Which rows of the legend a land has something for.
 const landHas = (land, places) => ({
@@ -141,9 +145,20 @@ function layMap(doc, frame, say, { atlas, mini, mount }) {
     make('div', { className: 'wm-tabs' }, tabs.world, tabs.region, tabs.places),
     make('div', { className: 'wm-body' }, box, list, legends.region, legends.world),
   );
-  let small = mini === true ? null : mini || undefined;
+  const isPlaced = mini && !mini.getContext && mini !== true,
+    { corner = 'top right', size } = isPlaced ? checkOptions('createWorldMap, mini', mini, ['corner', 'size']) : {};
+  if (!CORNERS.includes(corner)) throw new TypeError(`createWorldMap, mini: corner is one of ${CORNERS.join(', ')} (it is ${corner})`);
+  let small = mini === true || isPlaced ? null : mini || undefined;
   if (small === null) {
-    small = make('canvas', { className: 'wm-mini', tabIndex: 0, title: say.open, role: 'button', 'aria-label': say.open });
+    const beside = corner
+      .split(' ')
+      .filter(side => side === 'left' || side === 'bottom')
+      .map(side => ` wm-${side}`);
+    small = make('canvas', {
+      className: `wm-mini${beside.join('')}`,
+      ...{ tabIndex: 0, title: say.open, role: 'button', 'aria-label': say.open },
+    });
+    if (size) small.style.setProperty('--wm-mini', `${size}px`);
     mount.append(small);
   }
   return { panel: frame.element, title: frame.title, sub: frame.sub, tabs, canvas, box, list, legends, card, mini: small, ...zoom };
@@ -155,6 +170,9 @@ function layMap(doc, frame, say, { atlas, mini, mount }) {
  * @param {object} options
  * @param {object} [options.land] The land, as {@link rendering/maps/map-land!makeMapLand | makeMapLand} takes it: its name, its height function
  *   and square of ground, its water, roads, rivers and houses.
+ * @param {object} [options.colours] Its colours: of its ground, water and houses, sRGB 0 to 255, over
+ *   {@link rendering/maps/map-land!MAP_LAND_COLOURS | MAP_LAND_COLOURS}, and of its rivers and ways, as CSS writes them, over
+ *   {@link rendering/maps/map-land-sheet!MAP_LINE_COLOURS | MAP_LINE_COLOURS}.
  * @param {object} [options.spaces] The world's `createSpaces`: `land` then needs no height function and no size.
  * @param {{ name: string, x: number, z: number, kind?: string, desc?: string, enter?: boolean, group?: string }[]} [options.places=[]]
  *   `kind` one of {@link rendering/maps/place-kinds!PLACE_KINDS | PLACE_KINDS}, a landmark unless given; `enter` lights it as a door; `group` its heading in the list.
@@ -181,8 +199,9 @@ function layMap(doc, frame, say, { atlas, mini, mount }) {
  * @param {Function} [options.drawGlyph] Draws a glyph by its name, for a world with some of its own.
  * @param {string} [options.font] The sheets' letters.
  * @param {string|null} [options.key='KeyM'] The key that opens and shuts it, as `KeyboardEvent.code` writes it.
- * @param {boolean | HTMLCanvasElement} [options.mini=true] The small map in the corner: made, not made, or the page's own
- *   canvas. The page's style may set its width (`--wm-mini`) and how far below the top it stands (`--wm-mini-top`).
+ * @param {boolean | { corner?: 'top right' | 'top left' | 'bottom right' | 'bottom left', size?: number } | HTMLCanvasElement} [options.mini=true] The
+ *   small map: made, not made, made in another corner or as wide as so many pixels, or the page's own canvas. The page's style may set its
+ *   width (`--wm-mini`) and how far from the page's top or foot it stands (`--wm-mini-top`).
  * @param {object} [options.frame] A panel of the page's own, in place of `createPanelFrame`'s: `{ element, body, title, sub, isOpen, open,
  *   close }`.
  * @param {() => boolean} [options.mayOpen] Whether the key and the small map open it just now.
@@ -198,6 +217,7 @@ function layMap(doc, frame, say, { atlas, mini, mount }) {
  */
 export function createWorldMap({
   land = null,
+  colours = {},
   spaces = null,
   places = [],
   visitor = null,
@@ -229,9 +249,10 @@ export function createWorldMap({
     doc = host.document;
   checkRows('createWorldMap', 'places', places, { name: 'text', x: 'number', z: 'number', 'kind?': Object.keys(PLACE_KINDS) });
   addPageStyle(doc, 'wm-style', WORLD_MAP_CSS);
+  checkOptions('createWorldMap, colours', colours, [...Object.keys(MAP_LAND_COLOURS), ...Object.keys(MAP_LINE_COLOURS)]);
   if (land) {
     const known = places.map(place => (place.kind ? place : { ...place, kind: 'landmark' }));
-    state.land = makeMapLand(land, { places: known, spaces, host });
+    state.land = makeMapLand(land, { places: known, spaces, colours, host });
   }
   const where = typeof visitor === 'function' ? visitor : () => visitor?.where() ?? null,
     leads = travel ?? (visitor?.arrive ? to => visitor.arrive(to) : null),
@@ -258,6 +279,7 @@ export function createWorldMap({
     plain: at => at.plain(),
     plots: at => at.plots,
     hereLabel: say.here,
+    colours: { ...MAP_LINE_COLOURS, ...colours },
     ...sheet,
   };
   function paintRegion(context, view) {
@@ -399,8 +421,16 @@ export function createWorldMap({
   }
   // The keys of the open map; a field being written in keeps its own.
   function onKey(event) {
-    const does = KEYS[event.code];
-    if (!does || event.ctrlKey || event.metaKey || event.altKey || event.target?.closest?.('input')) return false;
+    const does = KEYS[event.code],
+      way = PAN_KEYS[event.code];
+    if ((!does && !way) || event.ctrlKey || event.metaKey || event.altKey || event.target?.closest?.('input')) return false;
+    if (way) {
+      if (state.view === 'places') return false; // the list scrolls by them
+      event.preventDefault();
+      const step = (PAN_STEP * Math.min(state.w, state.h)) / state.dpr;
+      panel.pan(way[0] * step, way[1] * step);
+      return true;
+    }
     const button = does === 'go' ? elements.card.go : elements[does];
     if (state.view === 'places' || (does === 'go' && (elements.card.root.hidden || button.hidden))) return false;
     event.preventDefault();

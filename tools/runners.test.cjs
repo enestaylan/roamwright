@@ -118,7 +118,10 @@ test('a measurement holds the Mac: looks go elsewhere or wait uncounted, the hol
   const held = sh('trap "$RELEASE_HOLD" EXIT; eval "$HOLD_TURNS"; ls ~/w | tr "\\n" " "', { vars: 'RUNNER_HOLD_WAIT=2' });
   assert.equal(held.status, 0, held.stdout + held.stderr);
   assert.match(held.stdout, /turn-1 turn-1\.pid turn-2 turn-2\.pid turn-3 turn-3\.pid turn-batch turn-held turn-held\.pid/);
-  assert.deepEqual(fs.readdirSync(w), ['turn-batch']);
+  assert.deepEqual(
+    fs.readdirSync(w).filter(name => name !== 'booted'),
+    ['turn-batch'],
+  );
   // A hold whose measurement died is swept, so it never blocks the Mac.
   fs.mkdirSync(path.join(w, 'turn-held'));
   fs.writeFileSync(path.join(w, 'turn-held.pid'), '999999');
@@ -134,13 +137,14 @@ function busyMac(t) {
   const bin = path.join(home, 'bin');
   for (const folder of [w, bin]) fs.mkdirSync(folder);
   const says = (name, script) => fs.writeFileSync(path.join(bin, name), `#!/bin/sh\n${script}\n`, { mode: 0o755 });
-  // a Mac of 24 GB: its idle cores and free memory in %, the MB swapped out and the memory pressure
-  const mac = (idle, free = 60, swapped = 0, pressure = 1) => {
+  // a Mac of 24 GB and 10 cores: its idle cores and free memory in %, the MB swapped out, the memory pressure, its load and when it started
+  const mac = (idle, free = 60, swapped = 0, pressure = 1, load = 2, booted = 1000) => {
     says('top', `echo "CPU usage: 1.0% user, 1.0% sys, ${idle}.5% idle"`);
     says(
       'sysctl',
       `case "$*" in *level) case "$*" in *pressure*) echo ${pressure} ;; *) echo ${free} ;; esac ;; *memsize) echo ${24 * 2 ** 30} ;;
-*swapusage) echo "total = 9216.00M  used = ${swapped}.00M  free = 1.00M" ;; *) echo 10 ;; esac`,
+*swapusage) echo "total = 9216.00M  used = ${swapped}.00M  free = 1.00M" ;; *loadavg) echo "{ ${load}.00 2.00 2.00 }" ;;
+*boottime) echo "{ sec = ${booted}, usec = 5 } then" ;; *bootsessionuuid) echo boot-${booted} ;; *) echo 10 ;; esac`,
     );
   };
   mac(60);
@@ -285,7 +289,7 @@ test('nothing starts without room in memory: what comes first on that Mac, what 
     return run;
   });
   const began = () => runs.filter(({ said }) => /began/.test(said)).length;
-  await waitFor(() => began() === 1 && runs.some(({ said }) => /waiting for memory/.test(said)), 'one of the two runs to begin');
+  await waitFor(() => began() === 1 && runs.some(({ said }) => /waiting for room/.test(said)), 'one of the two runs to begin');
   await new Promise(resolve => setTimeout(resolve, 1500));
   assert.equal(began(), 1);
   assert.equal(count('small'), '4', 'one that asks later does not pass it');
@@ -298,7 +302,7 @@ test('nothing starts without room in memory: what comes first on that Mac, what 
     runs
       .map(({ said }) => said)
       .join('')
-      .split('waiting for memory').length,
+      .split('waiting for room').length,
     2,
     'said once',
   );
@@ -314,6 +318,88 @@ test('nothing starts without room in memory: what comes first on that Mac, what 
   const before = new Date(Date.now() - 31_000);
   fs.utimesSync(at, before, before);
   assert.equal(count(), '1');
+});
+
+test('after a start of that Mac what was left there is swept, and runs begin one at a time then and under a load above twice its cores', t => {
+  const { w, mac, sh, holder } = busyMac(t);
+  const vars = 'RUNNER_FLOOR_KEEP=3072 RUNNER_FLOOR_NEEDS="look=1024" RUNNER_FLOOR_KIND=look';
+  const says = () => sh('sh -c "$FLOOR_SAYS"', vars).stdout;
+  const now = Math.round(Date.now() / 1000);
+  // two turns of before the start, whose numbers living processes have now, and one of after it
+  for (const name of [1, 2, 'g1']) holder(name);
+  const before = new Date((now - 900) * 1000);
+  for (const name of ['turn-1', 'turn-1.pid', 'turn-g1', 'turn-g1.pid']) fs.utimesSync(path.join(w, name), before, before);
+  const turns = () => fs.readdirSync(w).filter(name => name.startsWith('turn-'));
+  mac(60, 60, 0, 1, 2, now - 300);
+  sh('eval "$SWEEP"', vars);
+  assert.deepEqual(turns(), ['turn-2', 'turn-2.pid']);
+  fs.utimesSync(path.join(w, 'turn-2.pid'), before, before);
+  sh('eval "$SWEEP"', vars);
+  assert.deepEqual(turns(), ['turn-2', 'turn-2.pid'], 'once for each start');
+  // nobody began just now: there is room; with one that did there is none, small as it is, until the Mac has settled
+  assert.match(says(), /^room: restarted 5 min ago, .*one at a time \(it has just started\)$/m);
+  fs.mkdirSync(path.join(w, 'turn-floor'));
+  const claim = path.join(w, 'turn-floor/77');
+  fs.writeFileSync(claim, '77 test normal 10 small lane\nbegun\n');
+  assert.match(says(), /^no room: /);
+  mac(60, 60, 0, 1, 2, now - 3600);
+  assert.match(says(), /^room: \d/);
+  mac(60, 60, 0, 1, 21, now - 3600);
+  assert.match(says(), /^no room: .*load 21 on 10 cores/);
+  const older = new Date(Date.now() - 31_000);
+  fs.utimesSync(claim, older, older);
+  assert.match(says(), /^room: /);
+});
+
+test('while runs are at work a watch ends the youngest when memory runs short, a gate’s last, and nothing else', async t => {
+  const { home, w, mac } = busyMac(t);
+  const run = (name, more = '') => {
+    const at = { said: '' };
+    at.child = spawn(
+      'sh',
+      [
+        '-c',
+        `RUNNER_WORK_DIR=w RUNNER_FLOOR_KEEP=3072 RUNNER_FLOOR_NEEDS="look=100" RUNNER_FLOOR_KIND=look RUNNER_FLOOR_WATCH=0.2 RUNNER_WATCH_POLL=0.2 ${more} . "$1/turns.sh"
+        export WATCH_PARENT FLOOR_TAKE FLOOR_ENDED RELEASE_TURN STOP_WATCH
+        exec "$2" -c 'trap "trap \\"\\" HUP INT TERM; $STOP_WATCH; $RELEASE_TURN; $FLOOR_ENDED" EXIT; trap "exit 143" TERM; eval "$WATCH_PARENT"; eval "$FLOOR_TAKE"; echo began; sleep 300; exit 1 # /w/ ${name}'`,
+        '--',
+        TOOLS_DIR,
+        fs.existsSync('/bin/zsh') ? '/bin/zsh' : 'sh', // a Mac's own shell, which runs what is sent there
+      ],
+      {
+        env: { ...process.env, HOME: home, PATH: `${path.join(home, 'bin')}:${process.env.PATH}`, RUNNER_TURN_POLL: '0.2' },
+        detached: true,
+      },
+    );
+    for (const stream of ['stdout', 'stderr']) at.child[stream].on('data', text => (at.said += text));
+    t.after(() => {
+      try {
+        process.kill(-at.child.pid, 'SIGKILL');
+      } catch {}
+    });
+    return waitFor(() => /began/.test(at.said), `${name} to begin`).then(() => at);
+  };
+  const watch = () => (fs.existsSync(path.join(w, 'turn-watch')) ? +fs.readFileSync(path.join(w, 'turn-watch'), 'utf8') : 0);
+  const older = await run('older');
+  await new Promise(resolve => setTimeout(resolve, 1100)); // begun in another second
+  const younger = await run('younger');
+  await new Promise(resolve => setTimeout(resolve, 1100));
+  const gate = await run('gate', 'RUNNER_PRIORITY=1');
+  await waitFor(watch, 'the watch');
+  const pid = watch();
+  const over = () => [older, younger, gate].map(({ child }) => child.exitCode);
+  await new Promise(resolve => setTimeout(resolve, 1000));
+  assert.deepEqual(over(), [null, null, null], 'nobody is ended while there is room');
+  mac(60, 10);
+  await waitFor(() => younger.child.exitCode !== null, 'the youngest of a lane to end');
+  mac(60, 60);
+  assert.deepEqual(over(), [null, 75, null]);
+  assert.match(younger.said, /memory ran short \(2\.4 GB free\) on the second Mac: this run, the last begun, is ended/);
+  assert.equal(watch(), pid, 'one watch for all');
+  mac(60, 60, 0, 4);
+  await waitFor(() => over().every(code => code === 75), 'the others to end under critical pressure');
+  await waitFor(() => !watch(), 'the watch to end with the last');
+  await waitFor(() => spawnSync('ps', ['-p', String(pid)]).status !== 0, 'its process to end');
 });
 
 test('RUNNER_PRIORITY takes a gate turn at once though the lanes hold all three, a priority measurement goes ahead of waiting normal callers, and dead priority tickets are swept', async t => {

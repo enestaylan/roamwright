@@ -377,6 +377,14 @@ export const WORLD_MAP_CSS = `
   cursor: pointer;
   background: ${themed('ink')};
 }
+.wm-mini.wm-left {
+  right: auto;
+  left: calc(var(--sl, env(safe-area-inset-left, 0px)) + 10px);
+}
+.wm-mini.wm-bottom {
+  top: auto;
+  bottom: calc(var(--sb, env(safe-area-inset-bottom, 0px)) + var(--wm-mini-top, 10px));
+}
 @media (max-width: 900px), (max-height: 600px) {
   .wm-mini {
     width: var(--wm-mini, 140px);

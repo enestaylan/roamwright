@@ -22,6 +22,7 @@ import { VEHICLE_FACE, VEHICLE_LEVELS, VehicleMesh } from './vehicle-mesh.js';
 
 const FARTHEST = VEHICLE_LEVELS.length - 1,
   NEAR_ENOUGH = 1e-6, // metres it may stand off its middle
+  GOLDEN = 0.6180339887,
   CROWD = 8; // seats, from which it carries whoever comes and not a driver's friends
 
 /**
@@ -44,6 +45,15 @@ const allOf = (made, name) =>
   Object.values(made)
     .flat()
     .flatMap(joints => joints[name] ?? []);
+
+// The driver first, then the rest in an order that leaves no end of any deck empty however few come.
+const mingled = ([first, ...rest]) => [
+  first,
+  ...rest
+    .map((seat, i) => ({ seat, turn: (i * GOLDEN) % 1 }))
+    .sort((a, b) => a.turn - b.turn)
+    .map(({ seat }) => seat),
+];
 
 // Its shape, and how far its middle lies before the place its parts were built about.
 function shapeOfParts(made) {
@@ -72,7 +82,7 @@ function shapeOfParts(made) {
       axles: axles.map(({ s }) => s),
       tracks: axles.map(({ track }) => track),
       radius: hubs[0]?.radius ?? 0.3,
-      seats,
+      seats: seats.length > CROWD ? mingled(seats) : seats,
       crowd: seats.length > CROWD,
     },
   };
