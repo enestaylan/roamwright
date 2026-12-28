@@ -50,7 +50,7 @@ const ROAD = 0.18, // the share of the sun's light a street throws back
  * @param {object} options.uniforms What its windows share (`cityGlassUniforms`), which holds what its walls and streets do; for a town
  *   without windows or cars, `cityUniforms` alone.
  * @param {(hour: number, out: number[]) => number[]} [options.awake] The share of homes and of offices alight at an hour, 0 to 24, as
- *   {@link awakeAt} gives it: a town that never sleeps, or one that goes to bed with the sun, says so here.
+ *   {@link rendering/towns/city-glass!awakeAt | awakeAt} gives it: a town that never sleeps, or one that goes to bed with the sun, says so here.
  * @param {(darkness: number) => number} [options.lampsBurn] How brightly the lamps burn, 0 to 1, when it is so dark, 0 by day to 1.
  * @param {Partial<typeof CITY_AIR>} [options.light] Figures over {@link CITY_AIR}.
  * @param {number} [options.mirrored=512] Points across the picture of the sky in its panes and cars.
