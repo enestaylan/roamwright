@@ -27,7 +27,7 @@
  */
 import { InstancedMesh, Matrix4, Quaternion, Sphere, Vector3 } from 'three';
 import { mulberry32 } from '../../math/numbers/random.js';
-import { TAU, lerp, sstep } from '../../math/numbers/scalar.js';
+import { lerp, sstep } from '../../math/numbers/scalar.js';
 
 const UP = new Vector3(0, 1, 0);
 
