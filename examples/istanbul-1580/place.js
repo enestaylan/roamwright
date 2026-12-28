@@ -327,7 +327,7 @@ export const HARBOUR = Object.freeze({
 
 /** From where it is seen: `[x, up, z]`, metres over the ground there. The first is where the page opens. */
 export const VIEWS = Object.freeze([
-  { name: 'hill', eye: [-74, 47, -136], look: [22, 27, 90], hour: 17.6, fov: 46, fly: true },
+  { name: 'hill', eye: [-70, 46, -124], look: [24, 25, 90], hour: 16.7, fov: 46, fly: true },
   { name: 'gate', eye: [-23, 1.7, -55], look: [-1, 13, -14], hour: 7.4, fov: 58 },
   { name: 'yard', eye: [-14, 1.7, 15], look: [14, 8, -2], hour: 16.4, fov: 62 },
   { name: 'lane', eye: [3.6, 1.7, 92.8], look: [4, 11, 0], hour: 13.6, fov: 56 },
