@@ -7,6 +7,7 @@
  *   ringOf({ x: 4, z: 8, count: 4, wide: 0.9, rest: 'cross' }), // four on the grass
  *   ringOf({ x: -6, z: 2, count: 3, wide: 0.6, rest: 'talk' }), // three who stand and talk
  *   ...rowAlong({ line: [[0, 0], [9, 0]], y: 0.48, perch: 0.48, rest: 'ground' }), // on a low wall, their feet on the ground
+ *   ...onFlight({ from: [0, -4], to: [0, -7], y0: 0, y1: 1.5, steps: 10, width: 9, count: 5 }), // at the sides of a stair, where nobody walks
  *   ...strewn({ area: [[10, 10], [30, 10], [30, 30], [10, 30]], count: 8, seed: 3 }),
  * ];
  * ```
@@ -19,6 +20,8 @@ import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU, lerp } from '../../math/numbers/scalar.js';
 
 const HIPS_AHEAD = 0.27, // metres before their spot whoever sits on the ground has the hips (people/pastimes.js): a ring is as wide as they sit, not as they are put
+  BESIDE = 0.64, // from one to the next side by side
+  ON_STEP = 0.3, // from the front of a step to the spot of who sits on it
   TRIES = 30;
 
 /**
@@ -83,6 +86,49 @@ export function rowAlong({ line, y, perch = 0, apart = 0.62, between = 1.5, back
       stays.push({ spots, ...stay });
       at += between * lerp(0.6, 1.4, random());
     }
+  } // prettier-ignore
+  return stays;
+}
+
+/**
+ * People who sit on the steps of a stair, at its sides, so that others go up and down in the middle.
+ *
+ * @param {object} o What a `Stay` has, and besides
+ * @param {number[]} o.from `[x, z]` of the middle of the foot. @param {number[]} o.to And of the head.
+ * @param {number} o.y0 The height of the foot, metres. @param {number} o.y1 And of the head.
+ * @param {number} o.steps How many risers it has.
+ * @param {number} o.width Metres.
+ * @param {number} o.count How many groups, of one to three side by side.
+ * @param {number} [o.kept=0.45] The share of its breadth kept free in the middle.
+ * @param {number} [o.seed=0]
+ * @returns {Stay[]} Fewer where there is no room for them.
+ */
+export function onFlight({ from, to, y0, y1, steps, width, count, kept = 0.45, seed = 0, ...stay }) {
+  if (y1 < y0) return onFlight({ ...stay, from: to, to: from, y0: y1, y1: y0, steps, width, count, kept, seed });
+  const random = mulberry32(seed + 6301),
+    long = Math.hypot(to[0] - from[0], to[1] - from[1]),
+    [ux, uz] = [(to[0] - from[0]) / long, (to[1] - from[1]) / long],
+    [deep, rise] = [long / steps, (y1 - y0) / steps],
+    yaw = Math.atan2(-ux, -uz),
+    [inner, outer] = [(width / 2) * kept, width / 2 - 0.35],
+    taken = [],
+    stays = [];
+  for (let tries = 0; stays.length < count && tries < count * TRIES; tries++) {
+    const step = 2 + Math.floor(random() * Math.max(1, steps - 2)),
+      side = random() < 0.5 ? -1 : 1,
+      many = Math.min(1 + Math.floor(random() * 3), 1 + Math.floor((outer - inner) / BESIDE)),
+      first = inner + random() * Math.max(0, outer - inner - (many - 1) * BESIDE),
+      own = [side * first, side * (first + (many - 1) * BESIDE)].sort((a, b) => a - b);
+    if (outer < inner || taken.some(([on, a, b]) => Math.abs(on - step) < 3 && own[0] < b + BESIDE && own[1] > a - BESIDE)) continue;
+    taken.push([step, ...own]);
+    const back = (step - 1) * deep + Math.min(ON_STEP, deep * 0.8); // from the foot to the spot
+    stays.push({
+      spots: Array.from({ length: many }, (_, i) => {
+        const across = own[0] + i * BESIDE;
+        return { x: from[0] + ux * back + uz * across, z: from[1] + uz * back - ux * across, y: y0 + step * rise, perch: 2 * rise, yaw: yaw + (random() - 0.5) * 0.3 };
+      }),
+      ...{ rest: 'ground', ...stay },
+    });
   } // prettier-ignore
   return stays;
 }

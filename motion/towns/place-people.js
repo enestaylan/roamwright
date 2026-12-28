@@ -24,7 +24,7 @@ import { mulberry32 } from '../../math/numbers/random.js';
 import { wrapRadians } from '../../math/numbers/periodic.js';
 import { clamp, lerp } from '../../math/numbers/scalar.js';
 import { shareTalk } from '../people/crowd-talk.js';
-import { createFootLayer, createFootRoutes, footNet } from './foot-net.js';
+import { createFootLayer, createFootRoutes, footNet, islandsOf } from './foot-net.js';
 import { createFootSteps } from './foot-steps.js';
 import { footWay } from './pavement-ways.js';
 import { shareAt } from './place-hours.js';
@@ -119,15 +119,24 @@ export function createPlacePeople({
     out = 0, // how many parties are about
     isPlacing = false;
 
+  // A map has ways that lead nowhere else: what lies on them is left out, for nobody goes where no way leads.
+  const islands = islandsOf(net),
+    reached = places => places.filter(({ on }) => islands.of[on.link] === islands.most);
   // Each place where one may go: where it is on the net, and the points from there to it.
   const middleOf = spots => [spots.reduce((s, { x }) => s + x, 0) / spots.length, spots.reduce((s, { z }) => s + z, 0) / spots.length],
     ahead = ({ x, z, yaw }, by) => [x + Math.sin(yaw) * by, z + Math.cos(yaw) * by],
     placeOf = (told, from, by) => ({ told, on: nearest(...(by[0] ?? from)), by, busy: told.busy ?? 1, taken: 0 }),
-    doorPlaces = doors.map(door =>
-      placeOf(door, [door.x, door.z], door.yaw === undefined ? [] : [ahead(door, BEFORE_DOOR), ahead(door, -(door.behind ?? DOORSTEP))]),
+    doorPlaces = reached(
+      doors.map(door =>
+        placeOf(door, [door.x, door.z], door.yaw === undefined ? [] : [ahead(door, BEFORE_DOOR), ahead(door, -(door.behind ?? DOORSTEP))]),
+      ),
     ),
-    stayPlaces = stays.map(stay => placeOf(stay, middleOf(stay.spots), stay.by ?? [])),
-    queuePlaces = queues.map(queue => ({ ...placeOf(queue, queue.line.at(-1), []), line: queueSpots(queue.line), waits: [] }));
+    stayPlaces = reached(stays.map(stay => placeOf(stay, middleOf(stay.spots), stay.by ?? []))),
+    queuePlaces = reached(queues.map(queue => ({ ...placeOf(queue, queue.line.at(-1), []), line: queueSpots(queue.line), waits: [] })));
+  if (doorPlaces.length < 2)
+    throw new RangeError(
+      'createPlacePeople: no way leads from any of its `doors` to another; let their `ways` share a point (`joinWays`, foot-net.js)',
+    );
 
   function queueSpots(line) {
     const { apart, most } = manners.queue,
@@ -465,8 +474,8 @@ export function createPlacePeople({
     for (const party of parties) if (!party.isIn) step(party, dt);
   }
 
-  const reached = [...net.nodes, ...doors, ...stays.flatMap(({ spots }) => spots)],
-    [xs, zs] = [reached.map(({ x }) => x), reached.map(({ z }) => z)],
+  const spread = [...net.nodes, ...doors, ...stays.flatMap(({ spots }) => spots)],
+    [xs, zs] = [spread.map(({ x }) => x), spread.map(({ z }) => z)],
     middle = { x: (Math.min(...xs) + Math.max(...xs)) / 2, z: (Math.min(...zs) + Math.max(...zs)) / 2 };
   isWet = !!isRaining();
   putAll();

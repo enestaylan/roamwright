@@ -7995,15 +7995,18 @@ clearings.clearOf(70, 0); // half way back to what covers the land
 `ringOf` of `motion/towns/place-spots.js`. Where people come to rest about a place, as groups of spots for `createPlacePeople`: a ring on a lawn or on a square, a row along a step, a wall or a kerb, the places round a bench that is told, people strewn over a lawn.
 
 ```js
-import { ringOf, rowAlong, strewn } from 'roamwright/motion/towns/place-spots.js';
+import { onFlight, ringOf, rowAlong, strewn } from 'roamwright/motion/towns/place-spots.js';
 
 const stays = [
   ringOf({ x: 4, z: 8, count: 4, wide: 0.9, rest: 'cross' }), // four on the grass
   ringOf({ x: -6, z: 2, count: 3, wide: 0.6, rest: 'talk' }), // three who stand and talk
   ...rowAlong({ line: [[0, 0], [9, 0]], y: 0.48, perch: 0.48, rest: 'ground' }), // on a low wall, their feet on the ground
+  ...onFlight({ from: [0, -4], to: [0, -7], y0: 0, y1: 1.5, steps: 10, width: 9, count: 5 }), // at the sides of a stair, where nobody walks
   ...strewn({ area: [[10, 10], [30, 10], [30, 30], [10, 30]], count: 8, seed: 3 }),
 ];
 ```
+
+**Shown by:** [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js).
 
 ## Plain painted things, or far stand-ins, with no texture
 
@@ -9788,7 +9791,7 @@ const net = footNet([{ line: [[0, 0], [40, 0]], width: 4 }, { line: [[40, 0], [4
 for (const { link, from, to } of route(nearest(2, 1), nearest(40, 28))) lay(way, net.links[link], from, to, 0.4);
 ```
 
-**Gives back:** `nodes`, `links`.
+**Gives back:** `nodes`, `links`. **Shown by:** [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js).
 
 ## The skeleton of a great beast or a dragon, standing
 

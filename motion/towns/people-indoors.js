@@ -24,6 +24,7 @@ import { insidePolygon } from '../../math/plane/polygon.js';
 import { boxesOfRoom } from '../../geometry/premises/room-boxes.js';
 import { fitRoom, isFitted } from '../../geometry/premises/room-fittings.js';
 import { buildCell } from '../../geometry/premises/room-faces.js';
+import { joinWays } from './foot-net.js';
 import { shareAt } from './place-hours.js';
 import { PLACE_PEOPLE } from './place-people.js';
 import { MOST_SEATS_APART, SEAT_HEIGHT } from './seat-measures.js';
@@ -72,8 +73,9 @@ const middleOf = points => [
 ];
 
 // The line one walks along in a box of a room, with a tap to each of its doors: down the middle of a corridor, before the furniture of a room that has some.
-function waysOfBox({ x, z, yaw, wide, deep, doors }, isFurnished) {
+function waysOfBox({ x, z, yaw, wide, deep, doors: hung }, isFurnished, open) {
   const [cos, sin] = [Math.cos(yaw), Math.sin(yaw)],
+    doors = [...hung, ...open.map(([px, pz]) => [(px - x) * cos - (pz - z) * sin, (px - x) * sin + (pz - z) * cos])],
     out = ([u, v]) => [x + u * cos + v * sin, z - u * sin + v * cos],
     isAcross = isFurnished || wide >= deep,
     half = (isAcross ? wide : deep) / 2 - WALL,
@@ -96,6 +98,11 @@ function waysOfBox({ x, z, yaw, wide, deep, doors }, isFurnished) {
     },
   };
 }
+
+// The points of two lines that are next to one another.
+const shortest = (one, other) =>
+  one.flatMap(from => other.map(to => [from, to])).reduce((best, pair) => (lengthOf(pair) < lengthOf(best) ? pair : best));
+const lengthOf = ([[ax, az], [bx, bz]]) => Math.hypot(ax - bx, az - bz);
 
 // How many of all are there by the hour, and how many of those sit: as full as the rooms are, and those who pass.
 function dayOf(seated, passing) {
@@ -158,12 +165,17 @@ export function peopleIndoors(building, rows, { seed = 0, doings = INDOORS, kind
       if (!isPassage && !told.has(room.name)) continue;
       const within = floorOf(room),
         boxes = boxesOfRoom(building, room, within),
-        lines = boxes.slice(0, isPassage ? 3 : 1).map(box => waysOfBox(box, !isPassage)),
+        // where nothing but air is between two rooms, one goes over in the middle
+        open = building.walls
+          .filter(({ a, b, kind, falls }) => kind === 'open' && !falls && (a === room.id || b === room.id))
+          .map(({ from, to }) => middleOf([from, to])),
+        lines = boxes.slice(0, isPassage ? 3 : 1).map((box, i) => waysOfBox(box, !isPassage, i ? [] : open)),
         fitted = isFitted(building, room) ? fitRoom(building, room, within, { detail: 2, list: kinds }) : { seats: [], solids: [] };
       lines.forEach(({ line, width, taps }, i) => {
         ways.push({ line: line.map(([px, pz]) => put(px, pz)), width });
-        // (a room of two boxes: its doors are reached from the larger)
-        if (!i) for (const tap of taps) ways.push({ line: tap.map(([px, pz]) => put(px, pz)), width: 1 });
+        // (a room of two boxes: its doors are reached from the larger, and the others from there)
+        const links = i ? [shortest(line, lines[0].line)] : taps;
+        for (const link of links) ways.push({ line: link.map(([px, pz]) => put(px, pz)), width: 1 });
       });
       for (const { points, y0, y1, floor } of fitted.solids) {
         if (floor || y0 > y + HIGH || y1 < y + LOW) continue;
@@ -206,7 +218,7 @@ export function peopleIndoors(building, rows, { seed = 0, doings = INDOORS, kind
       doors.push({ x, z, busy: 1 });
     } // prettier-ignore
     return {
-      ...{ ways, doors, stays, blocks, seed: seed + storey, count: count + passing },
+      ...{ ways: joinWays(ways), doors, stays, blocks, seed: seed + storey, count: count + passing },
       heightAt: () => building.y + y,
       isFree: (x, z) => !walls.some(points => insidePolygon(points, x, z)),
       day: dayOf(seated, passing),

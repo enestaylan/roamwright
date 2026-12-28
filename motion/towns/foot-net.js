@@ -17,11 +17,67 @@
 import { clamp } from '../../math/numbers/scalar.js';
 
 const MEET = 0.8, // metres at which two points of the map's lines are one
+  SAME = 0.1, // and at which they are drawn as one
   NARROWED = 7, // times a way that runs into a wall is drawn in
   LAID = 1.25; // metres between two points of a way on foot
 
 /** Metres people keep from the houses beside a way, unless told. */
 export const FROM_WALLS = 0.7;
+
+/**
+ * Ways of a map with a point wherever two of them cross, or one ends on another, for `footNet` to join them there: a drawn line tells only of its own bends.
+ *
+ * @template {{ line: number[][] }} T
+ * @param {readonly T[]} ways
+ * @returns {T[]} The same ways, each with a line of its own.
+ */
+export function joinWays(ways) {
+  const adds = ways.map(({ line }) => line.map(() => [])); // behind each point: `[share of the piece, x, z]`
+  ways.forEach(({ line: own }, n) => {
+    for (let i = 1; i < own.length; i++) {
+      const [[ax, az], [bx, bz]] = [own[i - 1], own[i]],
+        [dx, dz] = [bx - ax, bz - az],
+        long = Math.hypot(dx, dz);
+      if (long < MEET) continue;
+      const add = (x, z) => {
+        const share = ((x - ax) * dx + (z - az) * dz) / (long * long);
+        if (share * long > MEET && (1 - share) * long > MEET) adds[n][i - 1].push([share, x, z]);
+      };
+      ways.forEach(({ line }, other) => {
+        if (other === n) return;
+        for (const [x, z] of [line[0], line.at(-1)]) {
+          const off = Math.abs((x - ax) * dz - (z - az) * dx) / long;
+          if (off < MEET) add(x, z);
+        }
+        for (let k = 1; k < line.length; k++) {
+          const [[px, pz], [qx, qz]] = [line[k - 1], line[k]],
+            sides = [px, pz, qx, qz, ax, az, bx, bz],
+            meets = crossingOf(sides);
+          if (meets) add(...meets);
+        }
+      });
+    }
+  });
+  // two that all but coincide are the same to the last digit, for `footNet` rounds them
+  const known = [],
+    same = point => {
+      const met = known.find(([x, z]) => Math.hypot(x - point[0], z - point[1]) < SAME);
+      if (!met) known.push(point);
+      return met ?? point;
+    };
+  return ways.map((way, n) => ({
+    ...way,
+    line: way.line.flatMap((point, i) => [point, ...adds[n][i].sort((a, b) => a[0] - b[0]).map(([, x, z]) => [x, z])]).map(same),
+  }));
+}
+function crossingOf([px, pz, qx, qz, ax, az, bx, bz]) {
+  const [ux, uz, vx, vz] = [qx - px, qz - pz, bx - ax, bz - az],
+    turn = ux * vz - uz * vx;
+  if (Math.abs(turn) < 1e-9) return null;
+  const s = ((ax - px) * vz - (az - pz) * vx) / turn,
+    t = ((ax - px) * uz - (az - pz) * ux) / turn;
+  return s >= 0 && s <= 1 && t >= 0 && t <= 1 ? [px + ux * s, pz + uz * s] : null;
+}
 
 /**
  * The places where ways meet, and the links between them.
@@ -49,12 +105,40 @@ export function footNet(ways) {
         length = points.slice(1).reduce((sum, [x, z], k) => sum + Math.hypot(x - points[k][0], z - points[k][1]), 0),
         ends = [nodeAt(points[0]), nodeAt(points.at(-1))];
       from = i;
-      if (length < MEET) continue;
+      if (length < MEET && ends[0] === ends[1]) continue;
       const link = links.push({ points, length, width, ends, crosses, busy: crowded * length * Math.sqrt(width) }) - 1;
       for (const end of new Set(ends)) nodes[end].links.push(link);
     }
   }
   return { nodes, links };
+}
+
+/**
+ * Which of a net's links hang together.
+ *
+ * @param {ReturnType<typeof footNet>} net
+ * @returns {{ of: number[], most: number }} The island of each link, by a number, and the number of the one with the longest ways.
+ */
+export function islandsOf({ nodes, links }) {
+  const of = links.map(() => -1),
+    long = [];
+  links.forEach((_link, first) => {
+    if (of[first] >= 0) return;
+    const island = long.push(0) - 1,
+      left = [first];
+    of[first] = island;
+    while (left.length) {
+      const { length, ends } = links[left.pop()];
+      long[island] += length;
+      for (const end of ends)
+        for (const next of nodes[end].links)
+          if (of[next] < 0) {
+            of[next] = island;
+            left.push(next);
+          }
+    }
+  });
+  return { of, most: long.indexOf(Math.max(...long)) };
 }
 
 /**
