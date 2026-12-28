@@ -232,7 +232,7 @@ const people = {
 };
 ```
 
-`test/place-people.html` is such a square, and `test/place-people.html?poses` shows every way of resting beside every thing hands do there. In a building's rooms the same people sit at its own desks: [Whoever is in it](walk-in-buildings.md#whoever-is-in-it).
+`test/place-people.html` is such a square, and `test/place-people.html?poses` shows every way of resting beside every thing hands do there. No two who sit side by side sit alike: each has a way of their own out of `REST_WAYS` (`motion/people/rest-ways.js`: a leg over the other, back on the hands, the elbows on the knees), which a world adds rows to; a skirt lies on the thighs, and a laptop on the lap as it slopes. In a building's rooms the same people sit at its own desks: [Whoever is in it](walk-in-buildings.md#whoever-is-in-it).
 
 **The roads** are lines of two points or more, `width` metres wide, of `earth` or of `cobbles`. **The houses** are a number, and then they stand along the roads, or a row each. A row needs `x` and `z`; what else it may say of itself, its forms and its measures, is in the [list of a house's fields](catalogue/lists.md#a-house).
 
