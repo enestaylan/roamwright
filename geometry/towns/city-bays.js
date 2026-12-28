@@ -26,7 +26,7 @@ import { LEVEL, buildWindow } from './city-window.js';
 /**
  * Where a front's bays stand.
  *
- * @param {import('./city-window.js').HouseWork} work The house; `style.bays` tells how its bays are.
+ * @param {import('./city-window.js').HouseWork} work The house: `style.bays` tells how its bays are, `dress` whether it has any (`has.oriels`).
  * @param {number} count How many windows wide the front is.
  * @param {number} storeys How many storeys it has over the ground.
  * @returns {FrontBay[]} From left to right; none for a house without `oriels`.
@@ -89,9 +89,9 @@ function carry(work, { foot, depth, windows }, [u0, u1], floor, pitch) {
 /**
  * Builds one bay.
  *
- * @param {import('./city-window.js').HouseWork} work The house.
+ * @param {import('./city-window.js').HouseWork} work The house: `walls` and `glass` take the bay's faces and panes.
  * @param {import('./city-facade.js').HouseWall} wall The front it stands out of.
- * @param {object} plan How the front is divided (`divideFront`).
+ * @param {object} plan How the front is divided (`divideFront`): its windows, and the height of its `floors`.
  * @param {FrontBay} bay Where it stands and how it is ({@link placeBays}).
  */
 export function buildBay(work, wall, plan, bay) {

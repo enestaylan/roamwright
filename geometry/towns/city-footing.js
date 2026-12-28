@@ -57,8 +57,8 @@ export const wallFoot = (wall, across) => (wall.falls ? Math.min(0, groundOver(w
 /**
  * Draws with the foot of the wall moved up or down, so that what is made for a floor at nought stands on another.
  *
- * @param {import('./city-window.js').HouseWork} work The house.
- * @param {import('./city-facade.js').HouseWall} wall The wall; its frame is set again after.
+ * @param {import('./city-window.js').HouseWork} work The house; the frames of its `walls` and its `glass` are moved.
+ * @param {import('./city-facade.js').HouseWall} wall The wall: its frame, and the `view` from its panes. Both are set again after.
  * @param {number} floor The floor's height over the house's foot, metres.
  * @param {() => void} draw What draws.
  * @returns {void}

@@ -27,6 +27,11 @@ import { clipTo, convexParts } from '../../math/plane/polygon-cut.js';
 import { flightsAlong } from './outdoor-flight.js';
 
 const STONE = 0x8f8c86;
+// what a square is paved with where it says nothing else
+const SQUARE_STONES = {
+  field: { surface: 'flags', colour: 0x85827c, seed: 2 },
+  bands: { surface: 'setts', colour: 0x8a5646, seed: 3 },
+};
 
 /** How a way is made, by name; whatever a way says of itself goes before these. */
 export const WAY_MAKES = Object.freeze({
@@ -138,8 +143,8 @@ const ringOutline = ([x, z], radius) => {
 export function pavedSquare({ points, middle, rings = [], rays = 0, raysFrom, band = 1.2, field, stone, rise = 0, edge }) {
   const at = middle ?? [0, 1].map(axis => points.reduce((sum, point) => sum + point[axis], 0) / points.length),
     group = 'square',
-    ground = { surface: 'flags', colour: 0x85827c, seed: 2, ...field, rise, group },
-    bands = { surface: 'setts', colour: 0x8a5646, seed: 3, ...stone, rise, group },
+    ground = { ...SQUARE_STONES.field, ...field, rise, group },
+    bands = { ...SQUARE_STONES.bands, ...stone, rise, group },
     parts = convexParts(points),
     reach = Math.max(...points.map(([x, z]) => Math.hypot(x - at[0], z - at[1]))) + band,
     begin = raysFrom ?? rings[0] ?? 0,

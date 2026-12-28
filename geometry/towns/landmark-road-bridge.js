@@ -29,7 +29,19 @@ const STEEL = C(0x9aa3a6),
   CONCRETE = C(0x9a968c),
   ASPHALT = C(0x45474a),
   FLAGS = C(0xa39d92),
-  GLOW = [1, 0.8, 0.55];
+  GLOW = [1, 0.8, 0.55],
+  TRACK = C(0x7d7a74), // the ground of the trams' own way
+  KERBS = C(0x8c8a85),
+  PLASTER = C(0xcfc6b4), // the back walls of the rooms
+  LAMPLIT = [0.9, 0.86, 0.7], // a keeper's windows
+  RODS = [0x24282c, 0x5a2a20, 0x2c3f52].map(C),
+  // the lit boards over the rooms
+  BOARDS = [
+    [1, 0.5, 0.2],
+    [0.9, 0.85, 0.7],
+    [0.3, 0.6, 1],
+    [1, 0.2, 0.15],
+  ];
 const KERB = 0.16, // metres the walks stand over the road
   RAIL = 1.08, // metres over the walk
   DEEP = 1.1, // of the girders under the deck
@@ -115,9 +127,9 @@ export function buildRoadBridge(spec, options = {}) {
   // the deck from its middle outward: the tracks, the road, the kerb, the walk and the girder under its edge
   const track = trams ? 3.4 : 0,
     road = half - walk;
-  if (trams) strip(SURFACE.setts, C(0x7d7a74), [0.02, track], [0.02, -track], 0.6);
+  if (trams) strip(SURFACE.setts, TRACK, [0.02, track], [0.02, -track], 0.6);
   both(SURFACE.asphalt, ASPHALT, [0, road], [0, track], 0.6);
-  both(SURFACE.granite, C(0x8c8a85), [0, road], [KERB, road], 0.5);
+  both(SURFACE.granite, KERBS, [0, road], [KERB, road], 0.5);
   strip(SURFACE.flags, FLAGS, [KERB, half], [KERB, road], 0.5);
   strip(SURFACE.flags, FLAGS, [KERB, -road], [KERB, -half], 0.5);
   strip(SURFACE.metal, painted, [-DEEP, half], [KERB, half], 0.45);
@@ -159,7 +171,7 @@ export function buildRoadBridge(spec, options = {}) {
   }
   if (!isFar)
     for (const { u, side, lean } of rodPlaces({ length, opening, rods, random })) {
-      walls.use(SURFACE.paint, C([0x24282c, 0x5a2a20, 0x2c3f52][Math.floor(lean * 3)]), 0.2);
+      walls.use(SURFACE.paint, RODS[Math.floor(lean * 3)], 0.2);
       const foot = deckAt(u) + KERB,
         reach = 2.6 + lean * 1.4;
       walls.bar([u, foot + 0.55, side * (half - 0.45)], [u + (lean - 0.5) * 0.5, foot + 1.35 + reach * 0.5, side * (half + reach)], 0.012);
@@ -218,7 +230,7 @@ function layRooms({ walls, glass, level, random }, { side, half, length, opening
     const over = Math.min(deckAt(from), deckAt(to));
     walls.use(SURFACE.concrete, CONCRETE, 0.6);
     walls.slab([from, to], [over + floor - 0.3, over + floor], spanOn(side, front - ROOMS.back, half), SIDE.all);
-    walls.use(SURFACE.render, C(0xcfc6b4), 0.5);
+    walls.use(SURFACE.render, PLASTER, 0.5);
     walls.slab([from, to], [over + floor, over - DEEP], spanOn(side, front - ROOMS.back, front - 0.12), SIDE.all - SIDE.top - SIDE.bottom);
     const outward =
       side > 0
@@ -254,16 +266,7 @@ function layRooms({ walls, glass, level, random }, { side, half, length, opening
       walls.slab([u - 0.07, u + 0.07], [over + floor, over - DEEP], [front - 0.1, front], SIDE.noBack);
       if (i % 5 === 2) {
         // a board with a light over each
-        walls.use(
-          SURFACE.lamp,
-          [
-            [1, 0.5, 0.2],
-            [0.9, 0.85, 0.7],
-            [0.3, 0.6, 1],
-            [1, 0.2, 0.15],
-          ][Math.floor(random(shop, 7, 9) * 4)],
-          0.35,
-        );
+        walls.use(SURFACE.lamp, BOARDS[Math.floor(random(shop, 7, 9) * 4)], 0.35);
         walls.slab([u - wide * 0.7, u + wide * 0.7], [over - DEEP - 0.32, over - DEEP - 0.02], [front, front + 0.08], SIDE.noBack);
       }
     }
@@ -294,7 +297,7 @@ function keeper(walls, [u, deck, out], { painted, level, down }) {
   const half = 1.6;
   walls.use(SURFACE.concrete, CONCRETE, 0.5);
   walls.slab([u - half, u + half], [-down, deck + 5.2], [out - half, out + half], SIDE.all - SIDE.bottom);
-  walls.use(SURFACE.lamp, [0.9, 0.86, 0.7], 0.7);
+  walls.use(SURFACE.lamp, LAMPLIT, 0.7);
   walls.slab([u - half - 0.35, u + half + 0.35], [deck + 5.9, deck + 7.5], [out - half - 0.35, out + half + 0.35], SIDE.all - SIDE.top);
   walls.use(SURFACE.metal, painted, 0.4);
   walls.slab([u - half - 0.4, u + half + 0.4], [deck + 5.2, deck + 5.9], [out - half - 0.4, out + half + 0.4], SIDE.all);

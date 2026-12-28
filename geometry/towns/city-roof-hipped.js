@@ -135,8 +135,10 @@ function mitre(one, next, isShut) {
 /**
  * Builds a hipped roof.
  *
- * @param {import('./city-window.js').HouseWork & { age: number }} work The house.
- * @param {import('./city-roof.js').RoofPlan} plan The part of the house it covers.
+ * @param {import('./city-window.js').HouseWork & { age: number }} work The house: `walls` take the roof's faces, `dress` gives its tiles and its
+ *   trim, `chance` its slope and what stands on it.
+ * @param {import('./city-roof.js').RoofPlan} plan The part of the house it covers: its outline, the `roles` of its sides (eaves hang over those that
+ *   are free), the `y` of the house and the top of its walls.
  * @returns {boolean} False where the outline has no side that eaves could hang over: it wants another roof.
  */
 export function buildHippedRoof(work, { outline, roles, y, top }) {

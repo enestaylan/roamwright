@@ -46,7 +46,7 @@ function band(walls, below, above, out) {
  * Closes the corners of a hole whose head is round: the wall over the curve, and the curve's own under side back to the pane. The wall's
  * material is set by who calls.
  *
- * @param {import('../builder/city-surface.js').CityFaces} walls What it is added to.
+ * @param {import('../builder/city-surface.js').CityFaces} walls What it is added to; its `shade` is lowered for the under side and set again.
  * @param {{ u0: number, u1: number, v1: number }} opening The hole, square, up to the crown of its head.
  * @param {number} rise How high the round is ({@link archRise}).
  * @param {{ near: boolean, back?: number, out?: number }} how `near`: whether it is seen from near; `back`: how deep the pane sits, below nought, none if
