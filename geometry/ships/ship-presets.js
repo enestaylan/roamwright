@@ -1,7 +1,7 @@
 /**
  * Vessels any world on water might have, as specs for the ship kit (createShipKit): a one-masted cargo boat, an open rowing and
- * sailing boat, a shallow-draught clinker longboat under oars and a single square sail, a three-masted ship, and a galley under
- * oars. A world tells its own kinds with `defineKind('ship', name, spec)`; these are starting points, in metres in the
+ * sailing boat, a shallow-draught clinker longboat under oars and a single square sail, a three-masted ship, a galley under
+ * oars, a war galley of a warm sea, a narrow skiff that carries passengers over a harbour, and a coaster with two lateen sails. A world tells its own kinds with `defineKind('ship', name, spec)`; these are starting points, in metres in the
  * ship's frame (middle on the waterline, bow to -z, starboard +x), colours as sRGB hex.
  *
  * @level whole
@@ -10,7 +10,7 @@
 
 /**
  * The kit's presets, by name.
- * @type {Record<'cog' | 'rowingBoat' | 'longboat' | 'threeMaster' | 'galley', object>}
+ * @type {Record<'cog' | 'rowingBoat' | 'longboat' | 'threeMaster' | 'galley' | 'warGalley' | 'waterSkiff' | 'lateenCoaster', object>}
  */
 export const SHIP_PRESETS = {
   // A beamy cargo boat, clinker-built: one mast with a square sail, a deckhouse aft and a hatch over her hold.
@@ -166,5 +166,86 @@ export const SHIP_PRESETS = {
       { z: 14, height: 12, rig: 'lateen', yard: [11, 0.92, 0.5] },
     ],
     gear: ['steering', 'anchors', 'sweeps', 'colours'],
+  },
+  // A war galley of a warm sea: low, very long and narrow, a beak before her, some twenty-four oars a side on outriggers, two lateen sails.
+  warGalley: {
+    len: 42,
+    L: 21,
+    beam: 2.7,
+    draught: 1.2,
+    waist: 1.15,
+    rail: 0.75,
+    sheer: [0.8, 1.5],
+    rake: [0.06, 0.05],
+    beak: 4.6,
+    sternpost: { rise: 1.5, curl: 1.1 },
+    outrigger: [0.95, 1.1],
+    stern: 'transom',
+    build: 'carvel',
+    strakes: 10,
+    wales: [0.3, 0.8],
+    fore: [-15.5, 0.9],
+    aft: [14, 1.1],
+    hull: 0x5b4334,
+    deckTone: 0x8f7d62,
+    paint: [0, 1, 0x7d2b22],
+    sail: 0xd8ccb0,
+    spar: 0x6d5840,
+    hatch: [-1, 1, 1.4],
+    oars: { banks: [0.7], n: 24, z: -13.2, gap: 1.08 },
+    masts: [
+      { z: -6.5, height: 13, rig: 'lateen', yard: [17, 0.94, 0.55] },
+      { z: 3.5, height: 15, rig: 'lateen', yard: [21, 0.94, 0.55] },
+    ],
+    gear: ['steering', 'anchors', 'sweeps', 'colours', 'lanterns'],
+  },
+  // A light double-ended skiff that a man or two row across a harbour with a few passengers: long, thin and dark, with no mast.
+  waterSkiff: {
+    len: 8.4,
+    L: 4.2,
+    beam: 0.72,
+    draught: 0.26,
+    waist: 0.02,
+    rail: 0.4,
+    sheer: [0.5, 0.42],
+    rake: [0.24, 0.2],
+    stern: 'pointed',
+    build: 'carvel',
+    strakes: 5,
+    open: true,
+    thwarts: [-0.5, -0.2, 0.12, 0.44],
+    hull: 0x4a3a2c,
+    deckTone: 0x8c7758,
+    paint: [0, 0, 0x2c2a26],
+    sail: 0xd6caa8,
+    masts: [],
+    oars: { banks: [0.44], n: 2, z: -1.4, gap: 1.6, reach: [0.8, 2.1] },
+    gear: ['sweeps'],
+  },
+  // A round-bellied coaster of a warm sea: two lateen sails, a hatch between them, a low cabin aft.
+  lateenCoaster: {
+    len: 19,
+    L: 9.5,
+    beam: 2.9,
+    draught: 1.5,
+    waist: 0.95,
+    rail: 0.7,
+    sheer: [1.2, 0.9],
+    rake: [0.16, 0.06],
+    stern: 'transom',
+    build: 'carvel',
+    strakes: 11,
+    wales: [0.4, 0.9],
+    hull: 0x75614a,
+    deckTone: 0x9a8768,
+    paint: [0, 0, 0x3f5a58],
+    sail: 0xcfc2a4,
+    hatch: [-0.6, 1.1, 1.5],
+    cabin: [3.8, 7.6, 1.4],
+    masts: [
+      { z: -4.6, height: 9.5, rig: 'lateen', yard: [13, 0.94, 0.7] },
+      { z: 1.8, height: 11.5, rig: 'lateen', yard: [15.5, 0.94, 0.7] },
+    ],
+    gear: ['tiller', 'anchors', 'fenders', 'coils', 'casks', 'lanterns'],
   },
 };

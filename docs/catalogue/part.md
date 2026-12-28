@@ -3292,6 +3292,8 @@ const into = houses.site({ ...houses.kitNew(), groundAt: (aside, ahead) => -3 + 
 plankBridge(into, { wide: 3, long: 18, climbs: 0.6, piles: 5, rails: [0.5, 1] });
 ```
 
+**Shown by:** [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
+
 ## A plank door in its frame with hinges, a lock and a handle; a porthole or a round window with a brass rim
 
 `plankDoor` of `geometry/props/plank-door.js`. A door of planks shut in its frame, for a cabin, a cellar, a hut or a gate's wicket: strap hinges with their studs, a lock and a handle; and a round light with a metal rim for the wall beside it. For a door that swings on a cue there is `createCalledDoor`.
@@ -5363,7 +5365,7 @@ const { poseActor } = createFigurePose({ creatures: { ox: createCattleActing({ g
 
 ## An upper floor of timber that leans out over the street on brackets or struts
 
-`rubbleStorey` of `geometry/towns/overhung-parts.js`. What an old town's houses are made of where the street is narrow and the ground falls: a ground floor of rubble with courses of brick and barred windows; timber storeys thrust out over the street on brackets, each farther than the one below, boarded or plastered, with a bay, rows of tall windows, lattices and shutters; and a low roof whose broad eaves sag a little. Any of them stands by itself or in a recipe of your own; `OVERHUNG_HOUSES` puts them together as kinds. Worker-safe.
+`rubbleStorey` of `geometry/towns/overhung-parts.js`. What an old town's houses are made of where the street is narrow and the ground falls: a ground floor of rubble with courses of brick and barred windows; timber storeys thrust out over the street on brackets, each farther than the one below, boarded or plastered, with a bay, rows of tall windows, lattices and shutters; and a low roof whose broad eaves sag a little. Any of them stands by itself or in a recipe of your own; `OVERHUNG_HOUSES` puts them together as kinds. At `detail: 1` each is plain enough to stand by the hundred across a valley. Worker-safe.
 
 ```js
 import { createHouseKit, createUnitShapes } from 'roamwright';
@@ -8888,7 +8890,7 @@ const ships = createShipMeshes({ kit: createShipKit(), materials: { wood: create
 scene.add(ships.buildShip(SHIP_PRESETS.cog).group);
 ```
 
-**Gives back:** The material; its `uTex` texture is its own. **Shown by:** [small-world-life.js](../../examples/small-world-life.js).
+**Gives back:** The material; its `uTex` texture is its own. **Shown by:** [istanbul-1580/harbour.js](../../examples/istanbul-1580/harbour.js), [small-world-life.js](../../examples/small-world-life.js).
 
 ## Woods and meadows with ragged edges, that leave farms and hamlets free
 

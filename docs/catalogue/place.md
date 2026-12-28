@@ -857,6 +857,8 @@ const { gates } = townWall(into, {
 // gates[0].front is the foot of its arch on the outside: a bridge goes there
 ```
 
+**Shown by:** [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
+
 ## A waterfall
 
 `createRiverFalls` of `rendering/water/river-falls.js`. The falls of a world's rivers, from their lines: the falling water, its wet rock and mist (`rendering/water/falling-water`), and the boulders beside it, all the falls that run by one clock in one set of materials.
@@ -1219,6 +1221,20 @@ const faces = cliffs.layFaces([{ outline, distance }], sheet);
 cliffs.adopt(faces, sheet); // from now on cliffs.heightAt(x, z) is the rock's height
 ```
 
+## Close-set houses along crooked lanes, without a gap and without two in one place
+
+`planCloseRows` of `geometry/towns/close-rows.js`. Houses wall to wall along lanes that bend and climb, as an old town grew: each of its own breadth and depth, its front on the lane and square to it, none standing in another, on another lane or outside the town, with plots left empty where you say. What stands on each plot is the caller's: rows of `HOME_FIELDS`, `oldTownHouse`, a stall or a shed. Houses with gardens round them, in a village, are `standHousesAlong`.
+
+```js
+import { planCloseRows } from 'roamwright/geometry/towns/close-rows.js';
+
+const lanes = [{ line: [[-60, 0], [-10, 8], [40, -4]], width: 3 }, { line: [[-10, 8], [-16, 60]], width: 2.5, stepped: true }];
+const plots = planCloseRows({ lanes, empty: (x, z) => (z > 40 ? 0.5 : 0.1), seed: 7 });
+const house = plots[0]; // { x, z, wide, deep, turn, lane, along, side }: the middle of its ground, its front towards its lane
+```
+
+**Shown by:** [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
+
 ## Country that runs on past my land, to the horizon
 
 `createWildCountry` of `geometry/land/wild-country.js`. Country that goes on for ever: where woods stand and how lush the ground lies at any place, worked out from the place alone, with no grid laid out first. For the ground past a land's edge, which is seen for kilometres and never baked, and for a land whose every thread asks after its woods. The ground's shader draws the same country pixel by pixel from the same numbers (`rendering/land/wild-country-surface.js`), so the trees planted by this stand in the woods it paints. Woods gather in the hollows of the land's own swells and leave the crowns bare; a land with finished heights to read has `open-country.js`, which knows its slopes and streams too.
@@ -1462,7 +1478,7 @@ const land = createHeightfieldMesh({
 scene.add(land);
 ```
 
-**Gives back:** The ground, with vertex colours and `receiveShadow` set; sample it with `heightfieldSampler`. **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [scenes.js](../../examples/scenes.js).
+**Gives back:** The ground, with vertex colours and `receiveShadow` set; sample it with `heightfieldSampler`. **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [istanbul-1580/ground.js](../../examples/istanbul-1580/ground.js).
 
 ## Ground many kilometres wide, fine underfoot and coarse far off
 
@@ -1633,6 +1649,24 @@ carveFlanks(heights, width, mask, { spacing: 8, noise: vnoise, hash: createHash(
 
 **Gives back:** How far each vertex is a flank that was cut, 0 to 1. **Costs:** A sheet of 1025 by 1025 points takes a second or two: make it in a worker.
 
+## Old graves in the open: leaning headstones, sunken mounds, cairns
+
+`openGraves` of `geometry/towns/open-graves.js`. A burial ground without a wall: graves scattered over a field or a slope as they were dug, near one another and none in another, all lying the same way, the old ones sunk and leaning, some without a stone any more. Its stones are told by weight, so that it is a churchyard, a field of the dead before a town of long ago, or a few cairns on a hill. `onGround` as all parts: each grave stands on the ground under it. A walled one, in rows, is `createTownCemetery`.
+
+```js
+import { createUnitShapes } from 'roamwright/geometry/builder/primitives.js';
+import { createHouseKit } from 'roamwright/geometry/towns/house-kit.js';
+import { openGraves } from 'roamwright/geometry/towns/open-graves.js';
+
+const houses = createHouseKit({ shapes: createUnitShapes() }),
+  into = houses.site(houses.kitNew(), { seed: 3 });
+openGraves(into, { points: [[-20, -12], [18, -16], [24, 14], [-14, 10]], count: 60, turn: 0.6 }); // slabs at head and foot
+openGraves(into, { aside: 60, count: 24, stones: { cross: 2, round: 3 }, foot: 0, mound: 0.3 }); // a churchyard
+openGraves(into, { aside: -60, count: 9, stones: { none: 1 }, cairn: 1, apart: 3 }); // heaps of stones over the dead
+```
+
+**Shown by:** [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
+
 ## One person as you want them, among many
 
 `planPeople` of `motion/towns/people-rows.js`. People told one by one: a row of data says where somebody stands, where they walk and how they look, and becomes what a crowd system takes. Each is a crowd of one, in a uniform of their own, so that their colors are theirs and nobody else's, and a lower quality leaves them out last.
@@ -1781,7 +1815,7 @@ moor(SHIP_PRESETS.cog, 4, 0, -2, 0, 14, mulberry32(5)); // fourteen metres long,
 moored; // for `createMooredFleet`, which raises them all
 ```
 
-**Gives back:** moor(ship, x, y, z, ry, len, R, out) moors a vessel at (x, y, z), `ship` the name of her kind or her row (`Ship`, geometry/ships/ship-kinds.js; those of one name, or of one row, are drawn together, and `moored` has them under the name wherever the row is a kind's), her bow to `ry` as a prop's front (+z turned by ry), `len` metres long; a fishing boat is given `out`, the way from her berth to open water ([x, z], a metre long), to put out by day. It gives back her berth, which carries scaled hull dimensions (`len`, `beam`, `draught`, `weight`, `freeboard`, `underway`) so the fleet's motion rule scales naturally by hull size without reading mesh shape. noteMoorings() notes the vessels moored from then on, in place of mooring them, until the function it gives back is called: that returns the list, which can be sent to a page for its moorAll(list).
+**Gives back:** moor(ship, x, y, z, ry, len, R, out) moors a vessel at (x, y, z), `ship` the name of her kind or her row (`Ship`, geometry/ships/ship-kinds.js; those of one name, or of one row, are drawn together, and `moored` has them under the name wherever the row is a kind's), her bow to `ry` as a prop's front (+z turned by ry), `len` metres long; a fishing boat is given `out`, the way from her berth to open water ([x, z], a metre long), to put out by day. It gives back her berth, which carries scaled hull dimensions (`len`, `beam`, `draught`, `weight`, `freeboard`, `underway`) so the fleet's motion rule scales naturally by hull size without reading mesh shape. noteMoorings() notes the vessels moored from then on, in place of mooring them, until the function it gives back is called: that returns the list, which can be sent to a page for its moorAll(list). **Shown by:** [istanbul-1580/harbour.js](../../examples/istanbul-1580/harbour.js).
 
 ## Still pools lying about on ice, rock or mud
 

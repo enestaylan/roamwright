@@ -53,3 +53,11 @@ test('one of them stands where it is told, and a kind there is not is named', ()
   assert.equal(joints.solids.length, 1);
   assert.throws(() => built(into => oldTownHouse(into, { kind: 'igloo' })), /no old house "igloo".*overhung/);
 });
+
+test('across a valley a house has a fraction of its points and keeps its size', () => {
+  const at = detail => built(into => oldTownHouse(into, { wide: 7, deep: 8, seed: 3, detail })).kit,
+    points = kit => KIT_KEYS.reduce((sum, kind) => sum + (kit[kind]?.p.length ?? 0) / 3, 0),
+    [near, plain] = [at(0), at(1)];
+  assert.ok(points(plain) < points(near) / 12, `${points(plain)} of ${points(near)}`);
+  for (const axis of [0, 1, 2]) assert.ok(Math.abs(reach(near, axis)[1] - reach(plain, axis)[1]) < 1.2);
+});

@@ -228,6 +228,8 @@ greatTower(into, { aside: 40, wide: 7, high: 22, drum: 3.5, setBack: 1, parapet:
 greatTower(into, { aside: 70, wide: 13, high: 17, cone: 0, drum: 0, parts: { stair: null } }); // a squat keep, open to the sky
 ```
 
+**Shown by:** [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
+
 ## A horn, an ear or a hoof by itself
 
 `beastPart` of `geometry/animals/breed-parts.js`. Parts of a four-legged beast to be had alone, cut from the beast itself: an ear, a horn, a hoof. Any breed's, or one's told by a world: a ram's horn to blow, a bull's horns over a door, a horse's hoof for a farrier. Each comes about the place where it was cut, in metres, the beast's nose to +z.
@@ -794,6 +796,8 @@ oldTownHouse(into, { kind: 'tallStone', aside: 4, wide: 7.5, seed: 9 });
 for (const [name, kind] of Object.entries(OVERHUNG_HOUSES)) defineKind('house', name, kind); // then: { form: 'overhung', x: 4, z: 9, w: 7, d: 8 }
 ```
 
+**Shown by:** [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
+
 ## An owl or a hawk that stoops on a mouse and carries it off
 
 `createHuntingBird` of `rendering/animals/hunting-bird.js`. A bird of prey that hunts across a picture once: it leaves its perch on a few beats, glides down without a sound, strikes with its feet before it, and climbs away with what it caught.
@@ -1156,7 +1160,7 @@ const steps = doorSteps(houses.site(houses.kitNew()), { count: 5 });
 for (const { x, y, z, halfWide, halfDeep } of standingGround(steps).treads) console.log(x, y, z, halfWide, halfDeep); // to the world's floors
 ```
 
-**Gives back:** In the order they were built.
+**Gives back:** In the order they were built. **Shown by:** [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
 
 ## Water that takes the light of the hour, the rain and the wind
 

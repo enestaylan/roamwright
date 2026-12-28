@@ -2,7 +2,7 @@
  * What an old town's houses are made of where the street is narrow and the ground falls: a ground floor of rubble with courses of brick and barred
  * windows; timber storeys thrust out over the street on brackets, each farther than the one below, boarded or plastered, with a bay, rows of tall
  * windows, lattices and shutters; and a low roof whose broad eaves sag a little. Any of them stands by itself or in a recipe of your own;
- * `OVERHUNG_HOUSES` puts them together as kinds. Worker-safe.
+ * `OVERHUNG_HOUSES` puts them together as kinds. At `detail: 1` each is plain enough to stand by the hundred across a valley. Worker-safe.
  *
  * ```js
  * import { createHouseKit, createUnitShapes } from 'roamwright';
@@ -33,7 +33,21 @@ import { rampart } from './rampart.js';
 import { shaded, stoneOf } from './stonework-parts.js';
 
 const TILE = 0x97573f,
-  FAR = 2; // the detail of a house that is only a few blocks
+  PLAIN = 1, // the detail of a house across a valley: its walls, roof and panes, a hundredth of the points
+  FAR = 2; // and of one that is only a few blocks
+
+// Windows as bare panes on a joint, some lit.
+function panes(into, { at }, { bone, columns, sills, wide, high, lit, chance }) {
+  inFrame(into, { at, bone }, () => {
+    for (const x of columns)
+      for (const up of sills) {
+        const { lamplight, dark } = into.tools,
+          color = chance() < lit ? lamplight[Math.floor(chance() * lamplight.length)] : dark,
+          [left, right, top] = [x - wide / 2, x + wide / 2, up + high];
+        for (const [px, py] of [[left, up], [right, up], [right, top], [left, up], [right, top], [left, top]]) into.glass.raw(px, py, 0.03, 0, 0, 1, ...color); // prettier-ignore
+      }
+  });
+}
 
 // The four faces of a box, each a joint at its foot that looks out.
 const facesOf = (own, wide, deep, up = 0) => ({
@@ -85,8 +99,18 @@ export const rubbleStorey = placedPart(
       inFrame(into, own, () => into.far.add('box', { y: -own.sunk, wide, high: total + own.sunk, deep, color: stoneOf(into, wall) }));
       return { ...faces, eaves, solids };
     }
-    const chance = mulberry32(seed + 11),
-      thick = 0.5,
+    const chance = mulberry32(seed + 11);
+    if (own.detail === PLAIN) {
+      inFrame(into, own, () => into[stuff].box(0, -own.sunk, 0, wide, total + own.sunk, deep, stoneOf(into, wall)));
+      for (const [name, face] of Object.entries(faces)) {
+        const count = countFor(face.wide, own.apart),
+          columns = Array.from({ length: count }, (_, i) => ((i + 0.5) / count - 0.5) * face.wide),
+          sills = Array.from({ length: storeys }, (_, row) => row * high + own.sills);
+        if (name === 'front' || chance() < own.sides) panes(into, face, { bone, columns, sills, wide: windowWide, high: windowHigh, lit: own.lit, chance }); // prettier-ignore
+      }
+      return { ...faces, eaves, solids };
+    }
+    const thick = 0.5,
       [x, z] = [(wide - thick) / 2, (deep - thick) / 2],
       line = [
         [-x, -z],
@@ -179,6 +203,22 @@ export const overhungStorey = placedPart(
       outer = facesOf({ ...own, at: uprightJoint(own, [0, 0, ahead]).at }, wide, deep);
     if (own.detail === FAR && into.far) {
       inFrame(into, own, () => into.far.add('box', { z: ahead, y: 0, wide, high: high * storeys, deep, color: wall }));
+      return { ...outer, eaves };
+    }
+    if (own.detail === PLAIN) {
+      for (let storey = 0; storey < storeys; storey++) {
+        const reach = reachOf(storey),
+          foot = uprightJoint(own, [0, storey * high, reach / 2]);
+        inFrame(into, { at: foot.at, bone }, () => {
+          builder.box(0, 0, 0, wide, high, depth + reach, wall);
+          into.wood.box(0, 0, 0, wide + 0.08, 0.16, depth + reach + 0.08, timber);
+        });
+        for (const [name, face] of Object.entries(facesOf({ ...own, at: foot.at }, wide, depth + reach))) {
+          const count = countFor(face.wide, own.apart),
+            columns = Array.from({ length: count }, (_, i) => ((i + 0.5) / count - 0.5) * face.wide);
+          if (name === 'front' || chance() < own.sides) panes(into, face, { bone, columns, sills: [own.sills], wide: own.windowWide, high: own.windowHigh, lit: own.lit, chance }); // prettier-ignore
+        }
+      }
       return { ...outer, eaves };
     }
     for (let storey = 0; storey < storeys; storey++) {
@@ -351,7 +391,8 @@ export const ridgedRoof = placedPart(
         into.far.add('pyr', { y: foot, wide: isAlong ? long : broad, high: rise, deep: isAlong ? broad : long, color });
         return;
       }
-      const pieces = Math.max(4, Math.round(long / 1.2)),
+      const isPlain = own.detail === PLAIN,
+        pieces = isPlain ? 1 : Math.max(4, Math.round(long / 1.2)),
         onCrest = along => Math.max(-long / 2 + lean, Math.min(long / 2 - lean, along)),
         up = [0, 1, 0],
         thick = point => [point[0], point[1] - boards, point[2]];
@@ -361,7 +402,7 @@ export const ridgedRoof = placedPart(
           const tone = shaded(color, vary, chance),
             [a, b, c, d] = [eave(from, side), eave(to, side), crest(onCrest(to)), crest(onCrest(from))];
           quad(builder, a, b, c, d, tone, up);
-          if (!boards) continue;
+          if (!boards || isPlain) continue;
           quad(into.wood, thick(a), thick(b), thick(c), thick(d), dim(timber, 0.7), [0, -1, 0]);
           quad(into.wood, thick(a), thick(b), b, a, timber, place(0, 0, side));
         }
@@ -383,7 +424,7 @@ export const ridgedRoof = placedPart(
           for (const edge of [left, right]) quad(into.wood, thick(edge), thick(tip), tip, edge, timber, out);
         }
       }
-      if (own.ridgeTiles) caps();
+      if (own.ridgeTiles && !isPlain) caps();
     });
     // half-round tiles laid over the ridge and down the hips, none quite in line
     function caps() {
