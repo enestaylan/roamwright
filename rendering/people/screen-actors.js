@@ -1,9 +1,9 @@
 /**
- * People to be on screens (`screen-cast.js`): each made as `createPerson` makes one, in the clothes of today, moving as asked, and filmed twice, once whole
+ * People to be on screens (`rendering/light/screen-cast.js`): each made as `createPerson` makes one, in the clothes of today, moving as asked, and filmed twice, once whole
  * and once close, where they look into the camera, turn, smile and blink.
  *
  * ```js
- * import { createScreenActor } from 'roamwright/rendering/light/screen-actors.js';
+ * import { createScreenActor } from 'roamwright/rendering/people/screen-actors.js';
  * import { createScreenCast } from 'roamwright/rendering/light/screen-cast.js';
  *
  * const singer = createScreenActor({ fem: true, hairStyle: 'wavy', skin: 0x8a5a3c, does: ['cheer', 'stand'], wears: [{ cut: 'dress', colour: 0xc02040 }] }),
@@ -19,7 +19,7 @@
 import { HAIR_TODAY } from '../../geometry/people/hair-today.js';
 import { todaysGarments } from '../../geometry/people/wardrobe-today.js';
 import { naturalEyelidClosure } from '../../motion/people/biped-posture.js';
-import { createPerson, personLook } from '../people/person.js';
+import { createPerson, personLook } from './person.js';
 
 const FACE = { up: 1.615, middle: 1.53, high: 0.66, away: 2.6 }, // metres: how high a face is, the middle of a close picture and how much it holds, and how far off its camera stands
   WHOLE = { high: 2.12, middle: 1.02, away: 9 }, // the same of a whole figure, whose feet are at the picture's foot
@@ -37,7 +37,7 @@ const FACE = { up: 1.615, middle: 1.53, high: 0.66, away: 2.6 }, // metres: how 
  * @param {object} [options]
  * @param {number} [options.detail=0] As for `createPerson`; 1 for a page with little to spend.
  * @param {{ far: object, near?: object }} [options.bodies] Their bodies, where a worker has built them.
- * @returns {{ face: import('./screen-cast.js').ScreenTake, figure: import('./screen-cast.js').ScreenTake, person: object }}
+ * @returns {{ face: import('../light/screen-cast.js').ScreenTake, figure: import('../light/screen-cast.js').ScreenTake, person: object }}
  */
 export function createScreenActor(
   { does = ['stand'], mood = 'glad', smiles = 0.7, turned = 0.25, seed = 1, ...words },
@@ -108,7 +108,7 @@ export function createScreenActor(
 }
 
 /**
- * Makes actors whose bodies workers build meanwhile (`screenCastJobs`), in place of some tenths of a second each on the page.
+ * Makes actors whose bodies workers build meanwhile (`screenActorJobs`), in place of some tenths of a second each on the page.
  *
  * @param {{ run: Function } | null} workers The world's pool (`world.workers`); without one the page builds them.
  * @param {readonly object[]} rows Each as {@link createScreenActor} takes it.

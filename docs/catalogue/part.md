@@ -4822,7 +4822,7 @@ scene.add(screens.mesh);
 onFrame(seconds => screens.update(seconds, 0.2)); // the day, from 1 at noon to 0 by night
 ```
 
-**Gives back:** The screens. `update` once a frame: at which second, and how much day there is, 1 to 0. **Shown by:** [times-square/world.js](../../examples/times-square/world.js).
+**Gives back:** The screens. `update` once a frame: at which second, and how much day there is, 1 to 0; it films the cast it was given by `setCast` too. **Shown by:** [times-square/world.js](../../examples/times-square/world.js).
 
 ## A squat tower of rough slabs, a broch, a hunched or bowed wall, fossils in a stone face
 
@@ -7719,6 +7719,27 @@ const built = createFigureBuilder().buildBody({ garb: 'tunic' }, 7, 1);
 growArms(built, [1.43, 1.24], { bends: { left: -1, right: -1, bones: BONES }, fingers: 4 }); // the first height is that of the arms it has
 ```
 
+## People, beasts or machines of my world on its screens, posters and advertisements, moving
+
+`createScreenCast` of `rendering/light/screen-cast.js`. What screens show of a world itself: its people, beasts and machines, each filmed by a camera of its own, moving, cut out from what is behind them, on one sheet that all screens read. A few of them are filmed anew each frame by turns, so a dozen screens with people on them cost two small pictures a frame.
+
+```js
+import * as THREE from 'three';
+import { createPerson } from 'roamwright/rendering/people/person.js';
+import { createScreenCast } from 'roamwright/rendering/light/screen-cast.js';
+
+const dancer = createPerson({ seed: 4 });
+dancer.move('cheer');
+const cast = createScreenCast({
+  faces: [{ object: dancer.group, from: [0.3, 1.66, 1.4], at: [0, 1.6, 0], high: 0.42 }],
+  figures: [{ object: dancer.group, from: [0, 1.2, 6], at: [0, 0.95, 0], high: 2, update: seconds => dancer.update(seconds % 1.8) }],
+  things: [{ object: new THREE.Mesh(new THREE.TorusKnotGeometry(0.3, 0.1), new THREE.MeshStandardMaterial()), from: [0, 1, 3], at: [0, 0, 0], high: 1 }],
+});
+onFrame(seconds => cast.update(renderer, seconds)); // and `screens.setCast(cast)`
+```
+
+**Gives back:** The sheet, how many faces, figures and things are on it one after the other, what readies the card for them without a halt, and what films them, once a frame. The objects stay their maker's. **Ends:** `dispose()`. **Shown by:** [times-square/actors.js](../../examples/times-square/actors.js).
+
 ## Places a land keeps as they are, off which its fields and its rain stay
 
 `createClearings` of `geometry/land/land-clearings.js`. Ground a land keeps as it is. `holds circles round the places a world's story uses (a scene's ground, a landmark), which whatever spreads over the land keeps off: fields, runoff. {@link createLineClearings` holds strips along lines the same way: roads, with their banks and ditches, which the rain's wear is taken off again (`layBack` in erosion.js). `createRainRule` says how far rain may wear each point of a land (the mask `erosion.js` takes): only its higher ground, back from the shore, clear of rivers, of the land's edge, of the clearings, and of everything a land has laid out there.
@@ -7927,7 +7948,7 @@ scene.add(screens.mesh);
 onFrame(seconds => screens.update(seconds));
 ```
 
-**Gives back:** `mesh`: all of them; `update` shows them as they are at a time. **Ends:** `dispose()`.
+**Gives back:** `mesh`: all of them; `update` shows them as they are at a time; `setCast` gives them people and things to show (`screen-cast.js`), without whom the pictures `face`, `show`, `walk` and `thing` are others. **Ends:** `dispose()`.
 
 ## Sea shells, on a beach, an altar or a sill
 

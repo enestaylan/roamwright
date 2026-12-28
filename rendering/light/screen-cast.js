@@ -3,6 +3,7 @@
  * sheet that all screens read. A few of them are filmed anew each frame by turns, so a dozen screens with people on them cost two small pictures a frame.
  *
  * ```js
+ * import * as THREE from 'three';
  * import { createPerson } from 'roamwright/rendering/people/person.js';
  * import { createScreenCast } from 'roamwright/rendering/light/screen-cast.js';
  *
@@ -39,17 +40,20 @@ const ROOM = CAST_SHEET.columns * CAST_SHEET.rows,
  */
 
 // A lamp at each side a little behind, that edges them with light, and a large soft one before.
+const SOFT = { sky: 0xe8eefc, ground: 0x6a5a52, strength: 0.9 };
+const LAMPS = [
+  { strength: 1.9, from: [1.3, 0.55, 3], colour: 0xfff0e0 },
+  { strength: 0.8, from: [-1.6, 0.2, 3], colour: 0xf4f2ff },
+  { strength: 2.4, from: [-3, 1.4, -1.6], colour: 0xcfe0ff },
+  { strength: 1.8, from: [3, 1.2, -2], colour: 0xffdcc0 },
+];
 function studio(scene) {
-  const lamp = (strength, x, y, z, colour) => {
+  scene.add(new THREE.HemisphereLight(SOFT.sky, SOFT.ground, SOFT.strength));
+  for (const { strength, from, colour } of LAMPS) {
     const light = new THREE.DirectionalLight(colour, strength);
-    light.position.set(x, y, z);
+    light.position.set(...from);
     scene.add(light);
-  };
-  scene.add(new THREE.HemisphereLight(0xe8eefc, 0x6a5a52, 0.9));
-  lamp(1.9, 1.3, 0.55, 3, 0xfff0e0);
-  lamp(0.8, -1.6, 0.2, 3, 0xf4f2ff);
-  lamp(2.4, -3, 1.4, -1.6, 0xcfe0ff);
-  lamp(1.8, 3, 1.2, -2, 0xffdcc0);
+  }
 }
 
 /**

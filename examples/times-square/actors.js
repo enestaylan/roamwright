@@ -1,8 +1,9 @@
 /** Who and what is on the advertisements of the square: people of no name, a horse and a car of no maker. @module */
 import { orderVehicles } from 'roamwright/geometry/vehicles/vehicle-jobs.js';
-import { orderScreenActors } from 'roamwright/rendering/light/screen-actors.js';
+import { orderScreenActors } from 'roamwright/rendering/people/screen-actors.js';
 import { createScreenCast } from 'roamwright/rendering/light/screen-cast.js';
-import { screenHorse, screenVehicle } from 'roamwright/rendering/light/screen-things.js';
+import { screenHorse } from 'roamwright/rendering/animals/screen-horse.js';
+import { screenVehicle } from 'roamwright/rendering/vehicles/screen-vehicle.js';
 
 const HORSE = 0x4a2412,
   SMALL = 700; // a page narrower than this is a phone's
@@ -32,7 +33,10 @@ const PEOPLE = [
 ]; // prettier-ignore
 
 /**
- * @param {object} world What `createWorld` made. @param {object} uniforms What the town's panes share.
+ * @param {object} world What `createWorld` made.
+ * @param {object} world.workers Its workers.
+ * @param {THREE.WebGLRenderer} world.renderer What draws it.
+ * @param {object} uniforms What the town's panes share.
  * @returns {Promise<ReturnType<typeof createScreenCast>>} The sheet for the screens, once all are there.
  */
 export async function castScreens({ workers, renderer }, uniforms) {

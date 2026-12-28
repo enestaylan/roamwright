@@ -53,10 +53,10 @@ export const screens = [
 
   // the old houses behind their boards, and a frame of steel over the corner of 46th Street
   { line: front('old1', 0, 0), span: [-15, -0.6], up: [6, 17], show: { shots: ['show', 'face', 'bottle'] } },
-  { line: front('old1', 1, 1), up: [5.6, 18.5], show: { shots: ['land', 'walk', 'thing'] } },
+  { line: front('old1', 1, 1), out: 0.9, up: [5.6, 18.5], show: { shots: ['land', 'walk', 'thing'] } },
   { line: front('old1', 0, 1), span: [-24, -5], up: [21, 46], cells: [1, 2], lattice: 19.5, show: { shots: GLIDES } },
-  { line: front('old2', 0, 0), up: [5.6, 18], show: { shots: ['walk', 'bottle'], hold: 6 } },
-  { line: front('old3', 0, 0), up: [5.2, 17], cells: [2, 2], show: { ...{ room: [0, 0.8] }, shots: ['bottle', 'show', 'face', 'words'], hold: 0 } },
+  { line: front('old2', 0, 0), out: 0.9, up: [5.6, 18], show: { shots: ['walk', 'bottle'], hold: 6 } },
+  { line: front('old3', 0, 0), out: 0.9, up: [5.2, 17], cells: [2, 2], show: { room: [0, 0.8], shots: ['bottle', 'show', 'face', 'words'], hold: 0 } },
   { line: front('old4', 0, 0), up: [5.2, 15], show: { shots: ['show', 'bars'], hold: 5 } },
   { line: front('slim', 5, 5), up: [6, 29], show: { shots: UPRIGHT } },
 
@@ -70,7 +70,7 @@ export const screens = [
   { line: front('dusk', 3, 0), span: [6, 54], up: [9.5, 46], show: { shots: LARGE, hold: 11 } },
 
   // the east side, from 47th Street down
-  { line: front('beige', 3, 3), span: [1, 16.5], up: [13, 37], show: { shots: UPRIGHT } },
+  { line: front('beige', 3, 3), span: [1, 16.5], up: [13, 37], show: { room: [0.28, 1], shots: UPRIGHT } },
   { line: front('stack', 3, 0), span: [3.5, 21], up: [18.2, 48], cells: [1, 3], gap: 0.6, lattice: 17, show: { shots: THINGS } },
   { line: front('stack', 3, 0), span: [1, 26], up: [5.4, 15.6], show: { shots: ['face', 'thing', 'flight'] } },
   { line: front('gifts', 0, 1), span: [14, 38.6], up: [5.4, 15], cells: [2, 1], show: { shots: ['show', 'shapes', 'bottle'], hold: 6 } },

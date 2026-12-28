@@ -26,19 +26,19 @@
 import * as THREE from 'three';
 import { buildScreens } from '../../geometry/towns/screen-walls.js';
 import { sineHash, sineHashOfThree } from '../../math/numbers/random.js';
-import { SCREEN_PALETTES, SCREEN_SHOTS, screenPictures } from './screen-pictures.js';
+import { SCREEN_PALETTES, SCREEN_SHOTS, SCREEN_SIDES, screenPictures } from './screen-pictures.js';
 import { createScreenSheet } from './screen-sheet.js';
 
 const BOARD = { color: 0x08090a, roughness: 0.42, metalness: 0, emissive: 0xffffff }; // what shows between the lamps
-const TEXELS = 5; // to a panel in the table the shader reads
+const TEXELS = 5 + SCREEN_SIDES; // to a panel in the table the shader reads
 const NAME_STEP = 5; // from the first name of a panel to that of the next
 
 const linear = hex => new THREE.Color().setHex(hex);
 
-// The table of what each panel shows, five texels a row.
+// The table of what each panel shows, a row of texels to each.
 function tableOf(panels, words, palettes) {
   const data = new Float32Array(panels.length * TEXELS * 4);
-  panels.forEach(({ row: { show = {}, holes }, cell, width, height, flat = [0, width], times = 1 }, i) => {
+  panels.forEach(({ row: { show = {}, holes }, cell, width, height, flat = [0, width], stages, times = 1 }, i) => {
     const seed = sineHashOfThree(show.seed ?? i * 7 + 3, cell, 11),
       kinds = (show.shots ?? SCREEN_SHOTS).map(kind => {
         const at = SCREEN_SHOTS.indexOf(kind);
@@ -50,6 +50,7 @@ function tableOf(panels, words, palettes) {
       [first, many] = show.words ?? [(i * NAME_STEP) % words, 3],
       room = show.room ? show.room.map(share => share * width) : flat,
       wide = room[1] - room[0],
+      sides = !show.room && stages ? stages : [{ from: room[0], to: room[1], until: width }],
       colours = show.colours === undefined ? (show.run ? 6 : -1) : show.colours % palettes;
     data.set(
       [
@@ -60,6 +61,8 @@ function tableOf(panels, words, palettes) {
         show.pitch ?? 0.01, holes?.size ?? 0, ...(holes?.apart ?? [1, 1]),
         // the middle and the breadth of what is seen from one place, and after how many metres it comes again
         (room[0] + room[1]) / 2, wide, times > 1 && !show.room ? width / times : 0, 0,
+        // the same of each of its sides, where that ends, and whether it goes without a name
+        ...sides.flatMap(({ from, to, until, bent }) => [until, (from + to) / 2, to - from, bent && sides.length > 1 ? 1 : 0]),
       ],
       i * TEXELS * 4,
     ); // prettier-ignore
