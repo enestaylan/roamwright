@@ -1,13 +1,13 @@
 /**
- * The recipes of what is on the walls of a corridor and a room of today: radiators, a hose cabinet, first aid, a fuse box, an alarm, switches, sockets, a room's plate
+ * The recipes of what is on the walls of a corridor and a room of today: radiators, a hose cabinet, first aid, a fuse box, an alarm, switches, sockets, a clock, a room's plate
  * and a name in solid letters.
  *
  * @level whole
  * @module
  */
 import { letterRow } from './stroke-letters.js';
+import { clockFace } from './telling-parts.js';
 import { radiatorBody, wallBox, wallCase, wallPlate } from './wall-fittings.js';
-import { onWall } from './spread.js';
 
 /** @type {Object<string, { title: string, usual?: object, recipe: object, bars?: boolean }>} By name, as `buildThing` takes them. */
 export const CORRIDOR = {
@@ -44,6 +44,13 @@ export const CORRIDOR = {
   },
   lightSwitch: { title: 'Light switch', bars: false, recipe: { box: { part: wallBox } } },
   wallSocket: { title: 'Socket', bars: false, recipe: { box: { part: wallBox, front: 'socket', from: 0.35 } } },
+  wallClock: {
+    takesRoom: ({ wide = 0.34, deep = 0.05 }) => ({ wide, deep: deep + 0.01, high: wide / 2, back: 0 }),
+    title: 'Clock on a wall',
+    hangs: true,
+    bars: false,
+    recipe: { clock: { part: clockFace } },
+  },
   roomSign: {
     title: 'Room’s plate',
     bars: false,
@@ -54,10 +61,10 @@ export const CORRIDOR = {
     },
   },
   wallName: {
-    takesRoom: onWall(1.1, 0.04, 0.3),
+    takesRoom: ({ text = 'NAME', high = 0.3, out = 0.035 }) => ({ wide: text.length * high * 0.92, deep: out + 0.005, high, back: 0 }),
     title: 'Name in solid letters',
     bars: false,
-    usual: { text: 'NAME', high: 0.3, out: 0.035 },
-    recipe: { letters: { part: letterRow, of: 'iron' } },
+    usual: { text: 'NAME', high: 0.3, out: 0.035, of: 'iron' },
+    recipe: { letters: { part: letterRow } },
   },
 };

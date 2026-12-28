@@ -43,6 +43,7 @@ export const HALL_SHAPES = {
     recipe: { stair: { part: roundStair } },
   },
   pottedPlant: {
+    takesRoom: ({ wide = 0.5 }) => ({ wide: Math.max(1.3, wide), deep: Math.max(1.3, wide), high: 1.9 }), // its leaves arch out over the pot
     title: 'Plant in a pot',
     usual: { wide: 0.5 },
     recipe: {
