@@ -1867,7 +1867,7 @@ const looks = [
 const people = { list: [{ x: 4, z: 7, look: 'merchant' }], createCrowds: dressedPeople({ looks }) }; // `people` of createWorld
 ```
 
-**Gives back:** What `standWorldPeople` takes as `createCrowds`; its `looks` are those its rows may name. **Shown by:** [istanbul-1580/world.js](../../examples/istanbul-1580/world.js).
+**Gives back:** What `standWorldPeople` takes as `createCrowds`; its `looks` are those its rows may name, and `sendAhead(workers, kinds)` sends for the first of their bodies before there is a crowd. **Shown by:** [istanbul-1580/world.js](../../examples/istanbul-1580/world.js).
 
 ## People about a place, without planning each
 
