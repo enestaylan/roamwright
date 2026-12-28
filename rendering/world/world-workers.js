@@ -17,8 +17,6 @@ import { readDevice } from '../../runtime/device/device.js';
 import { createPool, PHONE_WORN_MS } from '../../runtime/workers/pool.js';
 import { workerImports } from '../../runtime/workers/worker-imports.js';
 
-const ENGINE = new URL('../../', import.meta.url);
-
 /**
  * @param {object} [options]
  * @param {object} [options.host=globalThis] The browser's window: without a `Worker` in it the page does all the work itself.
@@ -34,7 +32,10 @@ export async function createWorldWorkers({ host = globalThis, script: own, ...po
   let script = null;
   try {
     const three = import.meta.resolve?.('three');
-    if (three) script = await workerImports(own ?? new URL('./world-worker.js', import.meta.url), { three, 'roamwright/': ENGINE });
+    if (three) {
+      const engines = new URL('./world-worker.js', import.meta.url);
+      script = await workerImports(own ?? engines, { three, 'roamwright/': new URL('../../', engines) }); // the engine's own folder
+    }
   } catch {
     // no import map names it: a bundler wrote the worker with all it needs
   }
