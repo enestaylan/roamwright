@@ -35,6 +35,7 @@ export const SURFACE = Object.freeze({
   signal: 19, // alight by day and by night
   quay: 20, // a wall in water: its metres up are counted from the water's level
   cloth: 21,
+  pantiles: 23, // a sloping roof's hollow tiles: metres along are along its eaves, metres up run up its slope
 });
 
 /** What lies behind a pane, as the number its corners carry; `rendering/towns/city-glass.js` draws each. */
