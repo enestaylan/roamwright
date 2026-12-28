@@ -1,7 +1,7 @@
 /**
  * The title page as text and one style: the world's name with a line over it and one under it, the parts it has in a numbered column, the
  * ways in, its search, what is to be credited, the keys, and the bar that tells how far the world has come. A build writes it into the page,
- * where it is seen before any script has run and read by a search engine; `createTitlePage` writes the same into a page that has none.
+ * where it is seen before any script has run and read by a search engine; `layTitle` writes the same into a page that has none.
  *
  * ```js
  * import { titleHtml } from 'roamwright/runtime/loading/title-markup.js';
@@ -17,6 +17,7 @@
  */
 import { checkRows } from '../kinds/check-rows.js';
 import { escapeHtml } from '../pages/html-text.js';
+import { joinSingleKeys } from '../pages/key-guide.js';
 import { PAGE_ICONS, iconHtml } from '../pages/page-buttons.js';
 import { loadingBarHtml } from './loading-page.js';
 
@@ -52,6 +53,14 @@ const wayHtml = ({ name, id, value }) =>
   `<button type="button" class="tt-way"${id ? ` id="${escapeHtml(id)}"` : ''}${value ? ` data-way="${escapeHtml(value)}"` : ''}>${escapeHtml(name)}</button>`;
 
 /**
+ * The keys and what they do, as the two columns of `.tt-hints`.
+ *
+ * @param {ReadonlyArray<readonly [string, string]>} lines
+ * @returns {string}
+ */
+export const linesHtml = lines => lines.map(([keys, does]) => `<b>${escapeHtml(keys)}</b><span>${escapeHtml(does)}</span>`).join('');
+
+/**
  * The title as HTML. Its parts have the ids a page's scripts find them by: `title`, `t-sky` (its canvas), `t-books` (the column),
  * `t-updated`, `t-route` (the card of an address), `t-enter` (the ways), `t-search`, `t-credit`, `load`, `load-text`, `load-bar` (the bar)
  * and `hints`.
@@ -69,10 +78,12 @@ const wayHtml = ({ name, id, value }) =>
  * @param {{ line: string, open: string, paragraphs: ReadonlyArray<ReadonlyArray<string | { work: string } | { name: string, href: string }>> } | null}
  *   [options.credits=null] A line that says what the world is after, the word that opens the rest, and the rest: each paragraph pieces of
  *   text, names of works and links.
- * @param {ReadonlyArray<readonly [string, string]>} [options.hints=[]] The keys and what they do, line by line.
+ * @param {ReadonlyArray<readonly [string, string]>} [options.hints=[]] Lines in the title's own words of the keys and what they do.
+ * @param {ReadonlyArray<readonly [string, string]>} [options.keys=[]] In their place the rows that the page's corner tells (`createKeyGuide`), joined as
+ *   there.
  * @param {ReadonlyArray<{ name: string, href: string }>} [options.links=[]] Smaller links under the ways.
  * @param {boolean} [options.canvas=true] Whether there is a canvas behind the words, for a backdrop.
- * @param {boolean} [options.bar=true] Whether the loading bar stands in the column.
+ * @param {boolean | string} [options.bar=true] Whether the loading bar stands in the column; as a text, what it says before the first step.
  * @returns {string}
  */
 export function titleHtml({
@@ -86,6 +97,7 @@ export function titleHtml({
   search = null,
   credits = null,
   hints = [],
+  keys = [],
   links = [],
   canvas = true,
   bar = true,
@@ -98,18 +110,18 @@ export function titleHtml({
     nameHtml({ name, sub, parts }),
     updated && `<p id="t-updated" class="tt-updated">${escapeHtml(updated)} <time datetime="@build:updated-iso">@build:updated</time></p>`,
     card && PAGE_CARD_PLACE,
-    `<div id="t-enter" class="tt-ways">${ways.map(wayHtml).join('')}${
+    `<div id="t-enter" class="tt-ways"${ways.length || search ? '' : ' hidden'}>${ways.map(wayHtml).join('')}${
       search
         ? `<button type="button" id="t-search" class="tt-search" title="${escapeHtml(search.note ?? search.name)}">` +
           `${iconHtml(PAGE_ICONS.search)}${escapeHtml(search.name)}</button>`
         : ''
     }</div>`,
     credits && creditsHtml(credits),
-    bar && loadingBarHtml({ inline: true }),
+    bar && loadingBarHtml({ inline: true, text: bar === true ? '' : bar }),
     links.length &&
       `<div class="tt-links">${links.map(link => `<a href="${escapeHtml(link.href)}">${escapeHtml(link.name)}</a>`).join('')}</div>`,
-    hints.length &&
-      `<div id="hints" class="tt-hints">${hints.map(([keys, does]) => `<b>${escapeHtml(keys)}</b><span>${escapeHtml(does)}</span>`).join('')}</div>`,
+    (hints.length || keys.length) &&
+      `<div id="hints" class="tt-hints${hints.length ? '' : ' tt-keys'}">${linesHtml(hints.length ? hints : joinSingleKeys(keys))}</div>`,
   ];
   return `<div id="title" class="tt-page">\n${lines
     .filter(Boolean)

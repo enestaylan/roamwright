@@ -316,8 +316,8 @@ export function paintMountainRange(
  * @param {number} height Canvas height in pixels.
  * @param {object} [options]
  * @param {string | null} [options.shade='#dcd6cc'] Multiplicative overlay colour (null to skip).
- * @param {{ x: number, y: number, radius: number, stops: Array<[number, string]> } | null} [options.veil]
- *   Radial centre veil definition (null to skip).
+ * @param {{ x: number, y: number, radius: number, flat?: number, stops: Array<[number, string]> } | null} [options.veil]
+ *   The veil round the middle (null to skip): `radius` across as a share of the picture's longer side, and `flat` times that up and down (1).
  */
 export function applyBackdropFinish(context, width, height, { shade = '#dcd6cc', veil = DEFAULT_BACKDROP_VEIL } = {}) {
   if (shade) {
@@ -328,11 +328,15 @@ export function applyBackdropFinish(context, width, height, { shade = '#dcd6cc',
   }
   if (veil) {
     context.globalCompositeOperation = 'source-over';
+    const { flat = 1 } = veil;
     const cx = width * veil.x;
-    const cy = height * veil.y;
+    const cy = (height * veil.y) / flat;
     const radial = context.createRadialGradient(cx, cy, 0, cx, cy, Math.max(width, height) * veil.radius);
+    context.save();
+    context.scale(1, flat);
     for (let i = 0; i < veil.stops.length; i++) radial.addColorStop(veil.stops[i][0], veil.stops[i][1]);
     context.fillStyle = radial;
-    context.fillRect(0, 0, width, height);
+    context.fillRect(0, 0, width, height / flat);
+    context.restore();
   }
 }

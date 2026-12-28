@@ -25,7 +25,10 @@ import { turned, turnedAt } from './turned.js';
 
 const DARK = 0x1a1c1e,
   EMBER = 0xffb45a, // a lamp in an oven
-  DIGITS = 0xff5a3a;
+  DIGITS = 0xff5a3a,
+  OVEN_PANE = 0x6e7674,
+  TAP_BOWL = 0xdfe8e8,
+  HANGER = 0xd8dad8;
 
 /** A great kettle hung between two pillars, which tilts to be poured out, with a lid and a wheel. Joints: `inside`, `lip`. */
 export const tiltKettle = definePart(
@@ -149,7 +152,7 @@ export const steamOven = definePart(
           }
         });
     });
-    within(into, 'clear', own, builder => metalBench(builder, own, 0x6e7674).casing([left, low, z - 0.012], [right, top, z]));
+    within(into, 'clear', own, builder => metalBench(builder, own, OVEN_PANE).casing([left, low, z - 0.012], [right, top, z]));
     if (lit)
       within(into, 'glow', own, builder => {
         metalBench(builder, own, glow).casing([left + 0.01, low + 0.02, -z + 0.031], [left + 0.03, top - 0.02, -z + 0.05]);
@@ -262,7 +265,7 @@ export const drinksTap = definePart(
         shape(builder, [-0.004, foot + tall, foot + tall + 0.035], RUBBER, i);
       }),
     );
-    if (seen) within(into, 'clear', own, builder => middles.forEach((_, i) => shape(builder, [0, foot, foot + tall], 0xdfe8e8, i)));
+    if (seen) within(into, 'clear', own, builder => middles.forEach((_, i) => shape(builder, [0, foot, foot + tall], TAP_BOWL, i)));
     const mouth = back + (round ? half : deep * 0.3) + 0.05;
     return {
       taps: middles.map(middle => standAt(own, [middle, foot - 0.015, mouth])),
@@ -316,7 +319,7 @@ export const airDuct = definePart(
     });
     if (detail < 2 && blows.length)
       within(into, 'cloth', own, builder => {
-        const { casing } = metalBench(builder, own, 0xd8dad8),
+        const { casing } = metalBench(builder, own, HANGER),
           broad = round ? wide * 0.4 : wide * 0.72;
         for (const x of blows) {
           const y = middle - high / 2 - (round ? -high * 0.03 : 0.006);

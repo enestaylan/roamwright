@@ -61,8 +61,7 @@ try {
   const stands = () =>
     page
       .waitForFunction(
-        () =>
-          window.ROAMWRIGHT ? document.querySelector('canvas')?.dataset.drawn !== undefined : document.querySelector('canvas')?.width > 300,
+        () => (window.ROAMWRIGHT ? !!document.querySelector('canvas[data-drawn]') : document.querySelector('canvas')?.width > 300),
         null,
         { timeout: LOAD },
       )
@@ -134,7 +133,7 @@ try {
         return `, scripts hold ${inMegabytes(performance.memory.usedJSHeapSize)} MB, shapes ${inMegabytes(held)} MB`;
       });
     writeFileSync(`${out}/${name}${isPhone ? '-phone' : ''}.jpg`, await page.screenshot({ type: 'jpeg', quality: 86 }));
-    const data = await page.evaluate(() => ({ ...document.querySelector('canvas').dataset }));
+    const data = await page.evaluate(() => ({ ...document.querySelector('canvas[data-drawn], canvas')?.dataset }));
     console.log(`${name}:${frames} ${JSON.stringify(data)}`);
   }
 } finally {

@@ -29,7 +29,7 @@ import { lay } from './level-faces.js';
 import { buildRoofLightFrame, roofLightsOver, roundRoofLights } from './roof-lights.js';
 
 const FELT = 0x77736b,
-  FOOTING = 1.5, // metres its walls go down under its lowest floor: the land beside may lie lower
+  FOOTING = 2.5, // metres its walls go down under its lowest floor: the land beside may lie lower
   FAR_ROOM = 3.2, // metres a painted room is broad at the least
   CURTAIN = 0x8f8a80,
   EDGE = 0.16, // metres the edge of a pitched roof is high

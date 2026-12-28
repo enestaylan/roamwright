@@ -203,3 +203,14 @@ test('a vehicle dips as it brakes, shows where it turns before it steers, and th
   );
   assert.ok(cars.some(({ look }) => Math.abs(look.steer) > 0.1) && cars.every(({ look }) => look.crew === 0));
 });
+
+test('at the kerbs of a street in which all drive one way, all stand one way', () => {
+  const towards = plan => {
+      const legs = plan.legs.map(leg => ({ ...leg }));
+      return standingCars({ ...plan, legs }, { heightAt: () => 0, seed: 5 }).map(({ yaw }) => yaw);
+    },
+    leg = town.plan.legs.find(({ parking, lanes }) => parking && lanes > 1),
+    spread = yaws => Math.min(...yaws.map(yaw => Math.cos(yaw - yaws[0])));
+  assert.ok(spread(towards({ ...town.plan, legs: [leg] })) < 0, 'on either side the way that side is driven');
+  assert.ok(spread(towards({ ...town.plan, legs: [{ ...leg, oneWay: true }] })) > 0.5);
+});

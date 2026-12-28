@@ -24,7 +24,7 @@ test('a small world is a few short files, data included', () => {
     rules = ['.gitignore', 'AGENTS.md', 'CLAUDE.md'],
     own = files.filter(name => !rules.includes(name)),
     lines = own.flatMap(name => read(name).split('\n')).filter(line => /\S/.test(line));
-  assert.deepEqual(files, [...rules, 'index.html', 'package.json', 'place.js', 'world.js']);
+  assert.deepEqual(files, [...rules, 'index.html', 'package.json', 'place.js', 'title.js', 'world.js']);
   assert.ok(lines.length <= 150, `${lines.length} lines in ${own.length} files`);
 });
 

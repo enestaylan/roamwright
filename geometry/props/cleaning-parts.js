@@ -25,7 +25,8 @@ import { writeShared } from './shared-corners.js';
 import { letterRow } from './stroke-letters.js';
 import { turned, turnedAt } from './turned.js';
 
-const YELLOW = 0xe8bd1c;
+const YELLOW = 0xe8bd1c,
+  MOP_WATER = 0x6e7672;
 
 // A box that widens to its top, `foot` and `top` its half sizes `[x, z]`, from one height to another; its top is open.
 function flaredBox(builder, foot, top, [low, high], color, isInside = false) {
@@ -229,7 +230,7 @@ export const mopBucket = definePart(
       red.casing([-x * 0.94, high * 0.62, -z * 0.98], [x * 0.94, high + 0.08, -z * 0.86]);
       red.casing([-x * 0.94, high - 0.02, -z * 0.1], [x * 0.94, high + 0.08, -z * 0.0]);
       for (const s of [-1, 1]) red.casing([s * x * 0.94 - 0.01, high - 0.02, -z * 0.98], [s * x * 0.94 + 0.01, high + 0.08, 0]);
-      if (full) metalBench(builder, own, 0x6e7672).casing([-x * 0.86, high * full - 0.004, -z * 0.86], [x * 0.86, high * full, z * 0.88]);
+      if (full) metalBench(builder, own, MOP_WATER).casing([-x * 0.86, high * full - 0.004, -z * 0.86], [x * 0.86, high * full, z * 0.88]);
       const rubber = C(RUBBER);
       for (const sx of [-1, 1]) for (const sz of [-1, 1]) turnedAt(builder, new Matrix4().makeRotationZ(Math.PI / 2).setPosition(sx * x * 0.66 + 0.012, 0.03, sz * z * 0.7), [[0, 0], [0.03, 0], [0.03, 0.024], [0, 0.024]], { sides: detail ? 6 : 12 }, rubber); // prettier-ignore
       if (mop) {
