@@ -86,7 +86,10 @@ try {
         { eye: place[2].split(',').map(Number), aim: place[3].split(',').map(Number), hour: place[4] },
       );
     await page.waitForTimeout(settle);
-    for (const code of flags.press?.split(',') ?? []) await page.keyboard.press(code);
+    for (const code of flags.press?.split(',') ?? []) {
+      await page.keyboard.press(code);
+      await page.waitForTimeout(400); // what it opened is drawn before the next is pressed
+    }
     if (flags.tap) {
       const [across, down] = flags.tap.split(',').map(Number);
       await page[isPhone ? 'touchscreen' : 'mouse'][isPhone ? 'tap' : 'click'](across * width, down * height);
