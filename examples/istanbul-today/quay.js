@@ -9,6 +9,7 @@ import { besideLine, strewBeside } from 'roamwright/geometry/towns/beside-line.j
 import { FERRY_HALLS } from 'roamwright/geometry/towns/ferry-hall.js';
 import { bridgeAnglers } from 'roamwright/geometry/towns/landmark-road-bridge.js';
 import { tableSeats } from 'roamwright/geometry/towns/pavement-tables.js';
+import { zigzagOver } from 'roamwright/geometry/towns/street-garlands.js';
 import { trackLine } from 'roamwright/geometry/towns/tram-line.js';
 import { FERRY_FORMS } from 'roamwright/geometry/vehicles/ferry.js';
 import { boatsAlong } from 'roamwright/rendering/vehicles/moored-boats.js';
@@ -236,19 +237,18 @@ export const quayThings = [
 ];
 /** Strings of bulbs in a zigzag over the fish stalls and the low tables, on posts, for `buildGarland`. */
 export const quayGarlands = [
-  [-76, -38, 5],
-  [-33, -13, 5],
-].flatMap(([from, to, step]) => {
+  [
+    [-76, 411],
+    [-38, 410.6],
+  ],
+  [
+    [-33, 411.4],
+    [-13, 411.2],
+  ],
+].flatMap(line =>
   // prettier-ignore
-  const post = i => [from + i * step, LEVELS.quay + 3.5, i % 2 ? 415.4 : 407.2 - 0.02 * i];
-  return Array.from({ length: Math.round((to - from) / step) }, (_, i) => ({
-    from: post(i),
-    to: post(i + 1),
-    sag: 0.55,
-    every: 0.75,
-    posts: 3.5,
-  }));
-});
+  zigzagOver({ line, wide: 8, y: LEVELS.quay, more: { every: 0.75 } }),
+);
 /** Trees on the square and before the hall. */
 export const quayTrees = TREES.map(asPlace);
 
