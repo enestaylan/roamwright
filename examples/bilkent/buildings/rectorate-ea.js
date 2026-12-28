@@ -389,6 +389,7 @@ export const around = {
   ],
   ramps: [{ from: [1.3, -13.4], to: [1.3, -4.2], y0: -0.6, y1: 0, width: 1.6, wall: { high: 0.9, surface: 'concrete', colour: CREAM } }],
   things: [
+    { thing: 'wallName', text: 'EA', high: 0.7, color: 0xe8dfca, y: 1.6, places: [[14.92, 3.3, Math.PI / 2]] },
     { thing: 'flagpole', high: 9, stripes: [0xffffff], places: [[19, -7, 0]] },
     { thing: 'flagpole', high: 9, cloth: 0x1f3f8f, places: [[19, -9.4, 0]] },
   ],

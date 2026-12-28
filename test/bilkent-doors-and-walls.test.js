@@ -1,14 +1,21 @@
-// Every building of the campus (examples/bilkent/buildings), furnished: a visitor goes in and out by each of its doors, walking and flying, and is held by its
+// Every building of the campus (examples/bilkent/buildings), furnished, with what stands around it: all of it is built, a visitor goes in and out by each of its doors, walking and flying, and is held by its
 // outer walls on every storey; only over the rail of a terrace, or into a court, one flies. A file laid into that folder is tried too; nothing is to be told here.
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 import test from 'node:test';
 
-import { readBuilding } from '../geometry/premises/building-plan.js';
+import { CityFaces } from '../geometry/builder/city-surface.js';
+import { workedHeights } from '../geometry/ground/ground-heights.js';
+import { layGround } from '../geometry/ground/laid-ground.js';
+import { groundAround, layAround } from '../geometry/premises/around-house.js';
+import { buildOutside } from '../geometry/premises/building-outside.js';
+import { groundUnder, readBuilding } from '../geometry/premises/building-plan.js';
 import { buildingSolids } from '../geometry/premises/building-solids.js';
-import { hangDoor } from '../geometry/premises/hung-ways.js';
+import { DOOR_STUFFS, hangDoor } from '../geometry/premises/hung-ways.js';
 import { buildCell } from '../geometry/premises/room-faces.js';
 import { fitRoom } from '../geometry/premises/room-fittings.js';
+import { furnishRows } from '../geometry/rooms/furnish.js';
+import { startRoom } from '../geometry/rooms/room-frame.js';
 import { insidePolygon } from '../math/plane/polygon.js';
 import { createDoorRevolving } from '../motion/rooms/door-revolving.js';
 import { createPrismField } from '../motion/solids/prism-field.js';
@@ -24,8 +31,8 @@ const FOLDER = new URL('../examples/bilkent/buildings/', import.meta.url),
   DEEP = -90; // where the land lies under a house
 const listed = value => (Array.isArray(value) ? value : [value]);
 
-// The building by itself at the origin, its furniture in it, and a visitor. `land.y` is the land round it.
-function visit(plan) {
+// The building by itself at the origin, what stands around it, its furniture in it, and a visitor. `land.y` is the land round it.
+function visit(plan, around) {
   const building = readBuilding({ ...plan, at: [0, 0], y: 0, turn: 0 }),
     furniture = building.cells.flatMap(cell => {
       const floors = cell.isSky ? new Map(cell.rooms.map(room => [room.id, room.parts])) : buildCell(building, cell).floors;
@@ -33,7 +40,7 @@ function visit(plan) {
         .filter(({ told: { use, things, hall } }) => use || things || hall)
         .flatMap(room => fitRoom(building, room, floors.get(room.id), { detail: 2 }).solids);
     }),
-    field = createPrismField([...buildingSolids(building), ...furniture]),
+    field = createPrismField([...buildingSolids(building), ...layAround(building, around).solids, ...furniture]),
     land = { y: 0 },
     spaces = createSpaces({
       ...{ id: 'land', bound: 400, ceiling: () => 80, waterLevel: DEEP - 1 },
@@ -63,10 +70,32 @@ function goTo({ player, input, update }, [x, z], { fly = false, turning, seconds
   return left > 0;
 }
 
-for (const file of readdirSync(FOLDER).filter(name => name.endsWith('.js')))
-  for (const plan of listed((await import(new URL(file, FOLDER))).default)) {
+for (const file of readdirSync(FOLDER).filter(name => name.endsWith('.js'))) {
+  const { default: plans, around: rounds } = await import(new URL(file, FOLDER));
+  listed(plans).forEach((plan, which) => {
+    const around = listed(rounds)[which] ?? {};
+    test(`${plan.name}: it is built, inside, outside and around`, () => {
+      const alone = { ...plan, at: [0, 0], y: 0, turn: 0 },
+        building = readBuilding(alone),
+        outside = buildOutside(building),
+        stands = layAround(building, around),
+        [faces, panes] = [new CityFaces(), new CityFaces()],
+        room = startRoom('around', { x: 0, z: 0 }, { surfaces: DOOR_STUFFS });
+      stands.build(faces, panes);
+      furnishRows(room, stands.things);
+      for (const { text } of stands.things) if (text) assert.ok(room.B.metal.count > 0, text);
+      const { areas, flights, grades } = groundAround(alone, around),
+        ground = layGround({
+          ...{ rect: { x0: -120, z0: -120, x1: 120, z1: 120 }, areas, flights, holes: [groundUnder(alone)] },
+          heightAt: workedHeights({ heightAt: () => -0.5, grades }),
+        });
+      assert.ok(outside.faces.faces > 0 && ground.tiles().some(tile => tile.faces.faces > 0));
+      for (const cell of building.cells) if (!cell.isSky) assert.ok(buildCell(building, cell).floors.size > 0);
+      for (const door of building.doors) assert.ok(hangDoor(door, building));
+    });
+
     test(`${plan.name}: one goes in and out by every door, walking and flying`, () => {
-      const { building, land, actor } = visit(plan),
+      const { building, land, actor } = visit(plan, around),
         faults = [];
       for (const door of building.doors.filter(({ barred }) => !barred)) {
         const { x, z, y, nx, nz, name, kind, a, b } = door,
@@ -87,7 +116,7 @@ for (const file of readdirSync(FOLDER).filter(name => name.endsWith('.js')))
     });
 
     test(`${plan.name}: its outer walls hold whoever runs or flies at them`, () => {
-      const { building, land, actor } = visit(plan),
+      const { building, land, actor } = visit(plan, around),
         { fronts, storeys, doors, outline, rooms } = building,
         faults = [];
       let tries = 0;
@@ -117,4 +146,5 @@ for (const file of readdirSync(FOLDER).filter(name => name.endsWith('.js')))
       assert.ok(tries > 20, `${tries} tries`);
       assert.deepEqual(faults, []);
     });
-  }
+  });
+}

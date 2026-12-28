@@ -268,19 +268,13 @@ export const around = {
       colour: 0x9a958c,
       parapet: { high: 0.9, surface: 'granite', colour: 0x8d877d },
       rail: { colour: 0xa9adb0 },
+      open: [
+        [0, 0],
+        [-8.8, 0],
+      ], // to the door, and to the land
     },
   ],
   flights: [{ from: [51.6, -9.4], to: [48.6, -9.4], y0: -9.3, y1: -8.4, width: 3, steps: 6 }],
-  tubs: {
-    places: [
-      [-5.8, -5.4],
-      [-5.8, 5.6],
-      [-2.3, -5.4],
-      [-2.3, 5.6],
-    ],
-    plant: 'small conifer',
-    high: 1.6,
-  },
 };
 
 /** Where one sees it best: `eye` and `look` as `[x, height over its ground floor, z]` in the plan's frame. */

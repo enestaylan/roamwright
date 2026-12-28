@@ -244,19 +244,6 @@ export const around = {
       colour: 0x4b5056,
     },
   ],
-  planters: {
-    places: [
-      [-3.6, -6.15],
-      [1.8, 5.65],
-      [-0.4, -38.75],
-      [-0.1, -47.75],
-    ],
-    size: [2.4, 0.9, 0.7],
-    surface: 'stone',
-    colour: TRAVERTINE,
-    plant: 'spiral topiary',
-    high: 1.9,
-  },
 };
 
 /** Where one sees it best: `eye` and `look` as `[x, height over its ground floor, z]` in the plan's frame. */

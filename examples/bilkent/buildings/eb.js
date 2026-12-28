@@ -222,14 +222,6 @@ export const around = {
       ],
     },
   ],
-  planters: { places: [[-74, -17.4]], round: true, size: [1, 1, 0.7], surface: 'stone', colour: 0xbab09a },
-  creeper: {
-    near: [
-      [-61, -66.1],
-      [-70.6, -56],
-      [-65.3, -38],
-    ],
-  },
 };
 
 /** Where one sees it best: `eye` and `look` as `[x, height over its ground floor, z]` in the plan's frame. */

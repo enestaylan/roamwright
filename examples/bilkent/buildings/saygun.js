@@ -116,6 +116,14 @@ export const around = {
   ramps: [{ from: [-2.1, 8.1], to: [-1.4, 1.4], y0: -0.3, y1: 0, width: 1.5, rail: { colour: GREY } }],
   things: [
     {
+      thing: 'wallName',
+      text: 'AHMED ADNAN SAYGUN MERKEZİ',
+      high: 0.45,
+      color: 0x4a4d50,
+      y: 3.5,
+      places: [[-0.12, 0, -Math.PI / 2 - 0.09]],
+    },
+    {
       thing: 'domeAwning',
       y: 2.6,
       color: GREY,
@@ -125,7 +133,6 @@ export const around = {
       ],
     },
   ],
-  letters: { text: 'AHMED ADNAN SAYGUN MERKEZİ', high: 0.45, near: [-0.1, 0], colour: 0x4a4d50 },
 };
 
 /** Where one sees it best: `eye` and `look` as `[x, height over its ground floor, z]` in the plan's frame. */
