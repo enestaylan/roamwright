@@ -14,6 +14,7 @@
  */
 'use strict';
 const files = require('fs');
+const path = require('path');
 const { openDone } = require('./page-done.cjs');
 
 const INSTALLED = /(?:\/|(?:\.\.\/)*)node_modules\/roamwright\//g, // where a page's import map finds the engine
@@ -72,7 +73,7 @@ function parseLabWords(words) {
  *
  * @param {object} driver Page driver from `createPageDriver`.
  * @param {object} options
- * @param {string} options.page The page's name, without `.html`.
+ * @param {string} options.page The page's name, without `.html`, or its path from `folder`; a still is called by the last part of it.
  * @param {string} options.name What the stills are called.
  * @param {string} [options.folder=''] Where the pages lie, from the address the driver opens.
  * @param {string[]} [options.asks=['']] The queries, a still each.
@@ -104,7 +105,7 @@ async function runLabStills(driver, { page: of, name, folder = '', asks = [''], 
       await route.fulfill({ response: answer, body: html.replace(INSTALLED, engine) });
     });
   const save = async (mark, told) => {
-    const still = `${of}-${name}-${mark}`;
+    const still = `${path.basename(of)}-${name}-${mark}`;
     await page.screenshot({ path: `${driver.OUT}/${still}.jpg`, type: 'jpeg', quality: 88 });
     console.log('saved', still, told);
     saved.push(still);

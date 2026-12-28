@@ -33,7 +33,7 @@ test('demoteSiteHeading leaves one top-level heading: the site heading becomes a
   assert.equal(demoteSiteHeading('<h1 id="x" class="big t-brand wide">A</h1>', 't-brand'), '<p id="x" class="big t-brand wide">A</p>');
 });
 
-const COVER = 'docs/small-world.jpg';
+const COVER = 'docs/modern-town.jpg';
 const folderFor = t => {
   const folder = mkdtempSync(path.join(tmpdir(), 'site-pages-'));
   t.after(() => rmSync(folder, { recursive: true, force: true }));
