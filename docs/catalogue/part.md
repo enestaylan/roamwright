@@ -4672,6 +4672,24 @@ sprig(green); // juniper
 sprig(green, { long: 0.18, leaf: 0.03, broad: 0.5, leaves: 9, green: 0x6d8a4a }); // an olive branch
 ```
 
+## A square lit by its screens and advertisements, by day, at dusk and by night
+
+`createLitScreens` of `rendering/light/lit-screens.js`. The screens of a square in one call: drawn, moving, and lighting the ground, the fronts, the cars and the people round them. By day they are as bright as a white wall in the sun and hardly light anything; at dusk they take over, and by night the place has its light from them.
+
+```js
+import { createLitScreens } from 'roamwright/rendering/light/lit-screens.js';
+import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
+
+const uniforms = cityUniforms(); // of the materials round them
+const screens = createLitScreens([{ line: [[0, 0], [14, 0]], up: [5, 13] }, { line: [[20, -8], [20, 0], [34, 0]], up: [5, 18] }], {
+  ...{ words: ['OROLO', 'Tansy'], lines: ['Rain by nightfall'], renderer, uniforms, bounds: { x0: -40, x1: 60, z0: -40, z1: 60 } },
+});
+scene.add(screens.mesh);
+onFrame(seconds => screens.update(seconds, 0.2)); // the day, from 1 at noon to 0 by night
+```
+
+**Gives back:** The screens. `update` once a frame: at which second, and how much day there is, 1 to 0. **Shown by:** [times-square/world.js](../../examples/times-square/world.js).
+
 ## A squat tower of rough slabs, a broch, a hunched or bowed wall, fossils in a stone face
 
 `rakedWalls` of `geometry/towns/raked-parts.js`. Squat, misshapen towers of rough slabs: four faces that rake in from a broad foot, each bowed its own way, hunched over to one side, course on course of slabs no two of which lie true; and the shells and backbones of old seas that stand out of the stone. A broch, a hermit's tower, a worn stepped tomb. Worker-safe.
@@ -4757,7 +4775,7 @@ import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
 import { stepStand } from 'roamwright/geometry/towns/step-stand.js';
 
 // glass steps alight from within, spreading towards the back, panes at the sides
-const glow = stepStand({ x: 0, z: 0, yaw: 0, width: 10, back: 16, deep: 18, high: 5, steps: 28, tread: { surface: 'signal', colour: 0xc8102e } });
+const glow = stepStand({ x: 0, z: 0, yaw: 0, width: 10, back: 16, deep: 18, high: 5, steps: 28, tread: { surface: 'signal', colour: 0xc8102e }, strip: {} });
 // three high rows of boards on a court
 stepStand({ x: 30, z: 0, yaw: Math.PI / 2, width: 24, deep: 4, high: 1.5, steps: 3, tread: { surface: 'wood', colour: 0x9a7650 }, sides: 'none' });
 // steps of stone before a hall, low walls beside them
@@ -5318,6 +5336,25 @@ flagFloor(into, { ahead: 3, wide: 14, deep: 5, size: 1.2 });
 roundTower(into, { aside: 9, pair: true, wide: 5, high: 9, loops: 6 });
 stairFlight(into, { ahead: -9, long: 6, rise: 3, wide: 4, cheek: 0.5 }); // up to its back
 ```
+
+## A wall of moving light on a front, round a corner or round a drum
+
+`arcLine` of `geometry/towns/screen-walls.js`. Walls of moving light as shapes: a screen follows any line on the ground plan, so it lies flat on a front, bends with it, folds round a corner or closes round a drum; it can be one picture or a wall of boards, have windows left free in it, stand before the wall on a frame of steel. What it shows is `rendering/light/screens.js`'s. Worker-safe.
+
+```js
+import { arcLine, buildScreens } from 'roamwright/geometry/towns/screen-walls.js';
+
+const { panels, face } = buildScreens([
+  { line: [[0, 0], [14, 0]], up: [5, 13] }, // flat, looking to +z
+  { line: [[20, -8], [20, 0], [34, 0]], up: [5, 18] }, // folded round a corner
+  { line: arcLine([50, 0], 9, 0.2, Math.PI - 0.2), up: [10, 40], holes: { size: 1.7, apart: [5, 6] } }, // round a drum
+  { line: [[60, 0], [100, 0]], up: [4.5, 17], cells: [4, 2] }, // eight boards
+]);
+panels.length; // 11
+face.index.length / 3; // its triangles
+```
+
+**Gives back:** The points, as `ScreenRow` wants them. **Shown by:** [times-square/signs.js](../../examples/times-square/signs.js).
 
 ## A wall of obsidian or black glass in a cliff, with shapes that move inside it
 
@@ -7693,6 +7730,27 @@ loose.update(camera.position); // each frame: the camera's place in the group's 
 
 **Gives back:** `solidFaces` gives the faces of those as large as `least`, laid as they lie, for the ground that is walked on.
 
+## Screens and advertisements that move, lit walls, letters that run round a building
+
+`createScreens` of `rendering/light/screens.js`. Walls of moving light: any number of screens of any shape (`geometry/towns/screen-walls.js`), each with pictures of its own that move and are cut one to the next, letters that run along it, and near by the lamps it is made of; all in one draw. The light they throw on what is round them is `screen-light.js`'s.
+
+```js
+import { createScreens } from 'roamwright/rendering/light/screens.js';
+
+const screens = createScreens(
+  [
+    { line: [[0, 0], [14, 0]], up: [5, 13], show: { shots: ['silk', 'bottle'], words: [0, 1] } },
+    { line: [[20, -8], [20, 0], [34, 0]], up: [5, 18] }, // folded round a corner, all kinds by turns
+    { line: [[0, 0.1], [14, 0.1]], up: [3.4, 4.4], show: { run: 3, colours: 6 } }, // letters that run
+  ],
+  { words: ['VELOUR', 'Nimbus', 'KITE & CO'], lines: ['Rain by nightfall', 'The harbour line is open again'] },
+);
+scene.add(screens.mesh);
+onFrame(seconds => screens.update(seconds));
+```
+
+**Gives back:** `mesh`: all of them; `update` shows them as they are at a time. **Ends:** `dispose()`.
+
 ## Sea shells, on a beach, an altar or a sill
 
 `fanShell` of `geometry/props/shell-parts.js`. What a shore gives and people carry off: a fan shell with its ribs, and a whorled one, as large as is blown for a horn.
@@ -8831,6 +8889,26 @@ scene.add(lampWashMesh(lampWashArrays(spots, [1, 0.5, 0.25]), wash));
 
 **Gives back:** The material.
 
+## The light of screens and large signs on a street, in their own colours
+
+`createScreenLight` of `rendering/light/screen-light.js`. The light that screens throw on the street: on the ground, the houses, the cars and the people, each in the colours that the screens show at that moment and from the side they stand on. Every time it is told to, the card reckons how bright each screen is by now, and from that the light at every few metres of the place and at several heights, once for all that stands there; a material then only looks it up, so forty screens cost a wall no more than one.
+
+```js
+import { createScreenLight } from 'roamwright/rendering/light/screen-light.js';
+import { createScreens } from 'roamwright/rendering/light/screens.js';
+import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
+
+const uniforms = cityUniforms(),
+  screens = createScreens([{ line: [[0, 0], [14, 0]], up: [5, 13] }], { words: ['OROLO', 'Tansy'] });
+const light = createScreenLight(screens, { bounds: { x0: -40, x1: 60, z0: -40, z1: 60 }, uniforms });
+onFrame(seconds => {
+  screens.update(seconds);
+  light.update(renderer);
+});
+```
+
+**Gives back:** `update`, once a frame, reckons it as the screens are now, one of its heights after the other; all at once the first time, and where it is told `whole`. **Ends:** `dispose()`.
+
 ## The lines of a playing court on a floor or a yard, by the measures of its game, or of a ring to fight in
 
 `courtPlan` of `geometry/props/court-lines.js`. The lines of playing courts as data, and the part that paints them: basketball, volleyball, badminton, tennis and handball by their rules' own measures, or a court of a world's own told in the same words. A court lies along x, its middle at the joint.
@@ -9706,6 +9784,20 @@ walls.show(false); // struck
 ```
 
 **Gives back:** `file` adds walls, now or later, half their breadth and depth and their turn in radians; `show` says whether all of them stand.
+
+## Washbasins under a mirror, a toilet, cubicles with doors, a soap or towel box, a hand dryer
+
+`basinRow` of `geometry/props/restroom-parts.js`. What a washroom has: basins in a row under a mirror, on a counter, on columns or on the wall; a closet to sit on or to squat over; cubicles with doors; and the box on the wall that gives soap, towels or warm air. Each has the wall at its back and its front to +z, its middle over its joint, x across.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { basinRow, closet, cubicles } from 'roamwright/geometry/props/restroom-parts.js';
+
+const into = new GeometryBuilder(),
+  { places } = cubicles(into, { across: 4, ajar: 0.5 });
+for (const place of places) closet(into, { at: place.at });
+basinRow(into, { basins: 1, stand: 'column', mirror: 0 }); // one alone, on its foot
+```
 
 ## Water in turmoil over one spot of a pond or a mere: something sinks, drowns or rises there
 

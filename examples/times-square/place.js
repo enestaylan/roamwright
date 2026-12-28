@@ -12,13 +12,13 @@ const from = (name, [x, z], up, bearing, [away, high], more) => ({
 
 /** The best views: the first is where the world opens. */
 export const views = [
-  from('steps', [52.2, -135.4], 1.6, 207, [190, 34], { hour: 15.6, fov: 56 }),
-  from('traffic', [35.4, -96.2], 1.7, 209, [120, 24], { hour: 14.2, fov: 58 }),
+  from('steps', [52.2, -135.4], 1.6, 207, [190, 34], { hour: 17.75, fov: 56 }),
+  from('traffic', [35.4, -96.2], 1.7, 209, [120, 24], { hour: 20.4, rain: 0.35, fov: 58 }),
   from('north', [26, -62], 1.7, 27, [120, 26], { hour: 12.4, fov: 60 }),
   from('clock', [-9, 40], 1.7, 233, [96, 44], { hour: 10.2, fov: 64 }),
-  from('wedge', [-56, 112], 1.7, 203, [90, 44], { hour: 16.4, fov: 62 }),
-  from('crossing', [1, -9], 1.7, 238, [70, 20], { hour: 17.8, fov: 62 }),
-  from('wing', [100, -318], 205, 205, [330, 0], { hour: 10, fov: 50, fly: true }),
+  from('wedge', [-56, 112], 1.7, 203, [90, 44], { hour: 21.2, fov: 62 }),
+  from('crossing', [1, -9], 1.7, 238, [70, 20], { hour: 14.2, fov: 62 }),
+  from('wing', [100, -318], 205, 205, [330, 0], { hour: 18, fov: 50, fly: true }),
 ];
 
 /** What has a name here, for the map and for whoever looks at it. */

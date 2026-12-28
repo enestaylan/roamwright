@@ -182,6 +182,18 @@ function bedLinen(cloth, x, y, z, { width, length, tick, cover, drop, coverTone,
   }
 }
 
+/** The side of a firm pad from its seam to its middle, as `linenCase` takes a `profile`: square at its edges, a little crowned. */
+export const FIRM_PAD = [
+  [0, 0],
+  [0.94, 0],
+  [0.985, 0.12],
+  [1, 0.45],
+  [0.985, 0.8],
+  [0.93, 0.93],
+  [0.6, 0.98],
+  [0, 1],
+];
+
 /**
  * Append a two-sided cloth canopy between side rails at height y. Width and length are in metres.
  *

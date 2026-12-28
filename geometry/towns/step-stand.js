@@ -8,7 +8,7 @@
  * import { stepStand } from 'roamwright/geometry/towns/step-stand.js';
  *
  * // glass steps alight from within, spreading towards the back, panes at the sides
- * const glow = stepStand({ x: 0, z: 0, yaw: 0, width: 10, back: 16, deep: 18, high: 5, steps: 28, tread: { surface: 'signal', colour: 0xc8102e } });
+ * const glow = stepStand({ x: 0, z: 0, yaw: 0, width: 10, back: 16, deep: 18, high: 5, steps: 28, tread: { surface: 'signal', colour: 0xc8102e }, strip: {} });
  * // three high rows of boards on a court
  * stepStand({ x: 30, z: 0, yaw: Math.PI / 2, width: 24, deep: 4, high: 1.5, steps: 3, tread: { surface: 'wood', colour: 0x9a7650 }, sides: 'none' });
  * // steps of stone before a hall, low walls beside them
@@ -26,6 +26,7 @@ import { paint } from '../builder/stuff.js';
 import { addPane } from './city-window.js';
 
 const NOSE = { width: 0.05, surface: 'metal', colour: 0xb9bcbd, wear: 0.3 },
+  STRIP = { high: 0.05, surface: 'metal', colour: 0x2a2022, wear: 0.3 },
   TREAD = { surface: 'stone', colour: 0xb2aa9c, wear: 0.4 },
   WALL = { surface: 'metal', colour: 0x5b5f62, wear: 0.3 },
   PANE = [0.32, 0.4, 0.4], // linear: the tint of the panes at its sides
@@ -49,11 +50,27 @@ export const STAND_SIDES = Object.freeze(['glass', 'wall', 'none']);
  * @param {number} [o.y=0] The height of the ground it stands on.
  * @param {{ surface?: string, colour?: number, wear?: number }} [o.tread] What the steps are of, a name of `SURFACE`; `signal` is alight by day and by night, `lamp` by night.
  * @param {{ width?: number, surface?: string, colour?: number, wear?: number } | null} [o.nose=null] The edge of every step, `width` metres of its tread and the whole of its riser, of another colour or stuff, by which one tells them apart.
+ * @param {{ high?: number, surface?: string, colour?: number, wear?: number } | null} [o.strip=null] A strip of metal along the front of every step, `high` metres, a finger before it: steps of one colour are told apart by it from far off, and glass has its frame.
  * @param {'glass' | 'wall' | 'none'} [o.sides='glass'] What stands beside them. @param {{ surface?: string, colour?: number, wear?: number }} [o.wall] What walls and frames are of.
  * @returns {{ areas: object[], outline: number[][], solids: object[], build: (walls: import('../builder/city-surface.js').CityFaces, glass: import('../builder/city-surface.js').CityFaces) => void }}
  *   `areas` for `layGround`, after those it stands on; `outline` its ground plan; `solids` what holds a walker at its sides and its back, for `addHouses`; `build` adds the sides and the back.
  */
-export function stepStand({ x, z, yaw = 0, width, back = width, deep, high, steps, y = 0, tread, nose = null, sides = 'glass', wall }) {
+export function stepStand({
+  x,
+  z,
+  yaw = 0,
+  width,
+  back = width,
+  deep,
+  high,
+  steps,
+  y = 0,
+  tread,
+  nose = null,
+  strip = null,
+  sides = 'glass',
+  wall,
+}) {
   if (!STAND_SIDES.includes(sides)) throw new RangeError(`stepStand: sides are one of ${STAND_SIDES.join(', ')} (they are ${sides})`);
   if (!(steps >= 1 && deep > 0 && width > 0)) throw new RangeError('stepStand: it has a width, a depth and at least one step');
   const [sin, cos] = [Math.sin(yaw), Math.cos(yaw)],
@@ -119,6 +136,16 @@ export function stepStand({ x, z, yaw = 0, width, back = width, deep, high, step
         addPane(glass, [0.03, length - 0.03], [low, up + RAIL], 0, room);
         walls.bar([0, left + RAIL, -THIN / 2], [length, right + RAIL, -THIN / 2], THIN / 2);
         walls.slab([0, THIN], [0, left + RAIL], [-THIN, 0], SIDE.all);
+      }
+      if (strip) {
+        const { high: tall, ...own } = { ...STRIP, ...strip };
+        walls.use(SURFACE[own.surface], paint(walls, own.colour), own.wear, 5);
+        for (let i = 0; i < steps; i++) {
+          const { frame, length } = wallFrame(...[-1, 1].map(side => at(side * halfAt(i * stepDeep), i * stepDeep)), y),
+            top = rise * (i + 1);
+          walls.place(frame, OPEN_SKY);
+          walls.slab([0, length], [top - tall, top + 0.004], [-0.01, 0.02], SIDE.front + SIDE.top + SIDE.bottom);
+        }
       }
       const { frame, length } = wallFrame(outline[2], outline[3], y);
       walls.place(frame, OPEN_SKY);

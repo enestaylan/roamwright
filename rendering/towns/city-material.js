@@ -23,6 +23,7 @@ import { streetHeightUniforms } from './street-heights.js';
 import { cityColour, cityDeclarations, cityVertex } from './city-surface-shader.js';
 import { createProjectedMaterial, projectedVaryings, surfaceRelief } from '../materials/surface-projection.js';
 import { onCardOnly } from '../gpu/textures.js';
+import { screenLightRead, screenLightUniforms } from '../light/screen-light-read.js';
 
 const DETAIL = 256; // texels a side
 const CELLS = 5; // cracks part the tile into so many plates a side
@@ -86,14 +87,16 @@ export function createCityDetail(seed = 5) {
  * @param {object} [o]
  * @param {THREE.Texture} [o.detail] The texture of {@link createCityDetail}; made if not given.
  * @returns {{ uDetail: object, uLampMap: object, uLampRect: object, uLampColour: object, uGlowColours: object, uBeamMap: object, uBeamRect: object, uWet: object, uNight: object, uStreet: object, uStreetMap: object, uStreetRect: object,
- *   uMirror: object, uMirrorAt: object, uMirrorOn: object, uPlain: object }} `uWet`: 0 dry
+ *   uMirror: object, uMirrorAt: object, uMirrorOn: object, uPolish: object, uPlain: object }} `uWet`: 0 dry
  *   to 1 in the rain; `uNight`: 0 by day to 1; `uLampMap` and `uLampRect`: the lamps' light over the ground (`lampTexels`,
  *   `lampMapTexture`), its red the street lamps' in the colour `uLampColour`, linear, its green, blue and alpha that of shop windows and
  *   of signs in the columns of `uGlowColours` (`glowTexels`); `uBeamMap` and `uBeamRect`: the lamps of what drives by
  *   (`street-beams.js`); `uStreet`: the height of
  *   the streets, metres, over which the lamps hang, and `uStreetMap` and `uStreetRect` how it changes on a hill (`street-heights.js`); `uMirror`, `uMirrorAt` and `uMirrorOn`: the street as wet
  *   ground mirrors it, the matrix from the world to that picture, and 1 while there is one (`city-wet-mirror.js`);
- *   `uPlain`: 1 while the town is drawn for that picture, where nobody sees the grain of a wall or what stands in a room, and 0 else.
+ *   `uPolish`: how smooth many feet and wheels have worn the ground, 0 to 1: so much of that picture it shows when it is dry, blurred;
+ *   `uPlain`: 1 while the town is drawn for that picture, where nobody sees the grain of a wall or what stands in a room, and 0 else;
+ *   and the light of screens on the town's fronts, dark until there is some (`screenLightUniforms`).
  */
 export function cityUniforms({ detail = createCityDetail() } = {}) {
   const dark = new THREE.DataTexture(new Uint8Array(4), 1, 1);
@@ -112,7 +115,9 @@ export function cityUniforms({ detail = createCityDetail() } = {}) {
     uMirror: { value: dark },
     uMirrorAt: { value: new THREE.Matrix4() },
     uMirrorOn: { value: 0 },
+    uPolish: { value: 0 },
     uPlain: { value: 0 },
+    ...screenLightUniforms(),
   };
 }
 
@@ -143,13 +148,20 @@ const light = /* glsl */ `
     // low over a wet street the houses are mirrored, not the sky
     float mirroredUp = reflect(normalize(vL - cameraPosition), normalize(vLN)).y;
     reflectedLight.indirectSpecular *= mix(0.2, 1.0, citySky * citySky) * (vLN.y > 0.9 ? mix(0.4, 1.0, cityWetness) : 1.0) * mix(0.3, 1.0, smoothstep(0.03, 0.5, abs(mirroredUp) + citySky - 0.75));
-    if (uMirrorOn > 0.0 && vLN.y > 0.9 && cityWetness > 0.05) {
+    if (uMirrorOn > 0.0 && vLN.y > 0.9 && max(cityWetness, uPolish) > 0.05) {
       // what stands along the street, drawn out downward by the film of water, clear in a puddle
       vec4 at = uMirrorAt * vec4(vL, 1.0); vec2 spot = at.xy / at.w; float away = length(vViewPosition), film = 1.0 - cityPool;
       vec2 ripple = (texture2D(uDetail, vL.xz * 0.9).rg - 0.5) * mix(${glslOf(RIPPLE.puddle)}, ${glslOf(RIPPLE.film)}, film) / (1.0 + away * ${glslOf(RIPPLE.calms)}); vec3 seen = vec3(0.0);
       for (int i = 0; i < ${READS}; i++) seen += min(texture2D(uMirror, clamp(spot + ripple * (1.0 + float(i) * ${glslOf(RIPPLE.spread)}) + vec2(0.0, (float(i) - ${glslOf((READS - 1) / 2)}) * ${glslOf(APART)} * film), 0.002, 0.998)).rgb, vec3(6.0));
       float facing = clamp(dot(normalize(vViewPosition), normal), 0.0, 1.0), share = mix(0.035, 1.0, pow(1.0 - facing, 5.0));
-      reflectedLight.indirectSpecular = mix(reflectedLight.indirectSpecular, seen / ${glslOf(READS)} * share * mix(0.5, 1.0, cityPool), cityWetness * uMirrorOn);
+      reflectedLight.indirectSpecular = mix(reflectedLight.indirectSpecular, seen / ${glslOf(READS)} * share * mix(0.5, 1.0, cityPool), max(cityWetness, uPolish) * uMirrorOn);
+    }
+    {
+      // the screens on the fronts light what is round them by day and by night; metal and glazed stone mirror them, as a road does far off
+      vec3 way = normalize(vLN), shine = reflect(normalize(vL - cameraPosition), way);
+      reflectedLight.directDiffuse += diffuseColor.rgb * (1.0 - 0.7 * cityPool) * screenLightAt(vL + way * 0.3, way);
+      float graze = 1.0 - abs(dot(normalize(vL - cameraPosition), way));
+      reflectedLight.directSpecular += screenLightAt(vL + shine * 1.5, shine) * mix(vec3(0.03 + 0.25 * pow(graze, 5.0)), diffuseColor.rgb, metalnessFactor) * (1.0 - 0.7 * roughnessFactor);
     }
     if (uNight > 0.0) {
       vec3 way = normalize(vLN);
@@ -188,7 +200,7 @@ export function createCityMaterial(uniforms, { over = false } = {}) {
     cacheKey: 'city-surface',
     uniforms,
     vertex: cityVertex,
-    declarations: projectedVaryings + cityDeclarations,
+    declarations: projectedVaryings + cityDeclarations + screenLightRead,
     color: cityColour,
     normal: `float cityHeight = gH * cityStands * (1.0 - cityPool);${relief}`,
     finish(shader) {

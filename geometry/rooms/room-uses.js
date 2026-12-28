@@ -29,7 +29,7 @@ import { WORKPLACES } from './workplace-uses.js';
  * @property {number} [up=0] Metres over the floor, of what hangs on a wall.
  * @property {number} [next] It stands in one line with the thing told before it, at the right of it as one faces them, so many metres on: 0 is side by side. It then needs no `against`.
  * @property {object} [told] What this one alone is told, beside the style: `{ wide: 3 }`.
- * @property {string} [seats] What people sit on at it: chairs along its free sides.
+ * @property {string | [string, object]} [seats] What people sit on at it, and what that alone is told, `['chair', { wood: 0x222222 }]`: chairs along its free sides.
  * @property {number} [sides=4] At how many of its sides: 1 its front, 2 the long ones, 4 all.
  * @property {number} [many] At most how many on one side.
  * @property {Array<[string, number, number, object?]>} [bears] What stands on its top: a thing, how far from the middle, as shares of its half breadth and depth, and what it alone is told.
@@ -233,7 +233,8 @@ export function* furnishingSteps(room, use, options) {
   let last = null; // what was put down last on the floor, for the next in its line
   const put = (row, tries = Infinity) => {
     const size = sizeOf(row.thing, row.told),
-      seat = row.seats && sizeOf(row.seats),
+      [seatOf, seatTold] = [row.seats ?? []].flat(),
+      seat = seatOf && sizeOf(seatOf, seatTold),
       seats = seat ? seatsAt(size, seat, row) : [],
       isNext = row.next !== undefined,
       wished = isNext ? (last ? [inLine(last, size, row.next)] : []) : placeIn(row, size, wide, deep),
@@ -253,7 +254,7 @@ export function* furnishingSteps(room, use, options) {
         .map(joint => joint.top)
         .filter(each => each?.wide)
         .reduce((most, each) => (most && most.wide > each.wide ? most : each), null); // the desk's, and not that of the drawers under it
-    for (const each of seats) stand(row.seats, inRoom(beside(at, each)));
+    for (const each of seats) stand(seatOf, inRoom(beside(at, each)), seatTold);
     if (top)
       for (const [thing, u, v, told] of row.bears ?? [])
         stand(thing, { on: top, x: (u * top.wide) / 2, z: (v * top.deep) / 2, yaw: u - v }, told);
