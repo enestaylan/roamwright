@@ -16,7 +16,7 @@ import { TAU, lerp } from '../../math/numbers/scalar.js';
 import { definePart } from '../builder/assemble.js';
 import { beddedCrag } from '../stones/bedded-crag.js';
 import { C } from '../builder/primitives.js';
-import { standAt, within } from './craft.js';
+import { standAt, withinRock } from './craft.js';
 import { stone as looseStone } from './rock-parts.js';
 import { writeShared } from './shared-corners.js';
 
@@ -67,7 +67,7 @@ export const crag = definePart(
       frame = own.at ?? new Matrix4(),
       { y } = new Vector3().setFromMatrixPosition(frame),
       ground = groundAt ?? (() => y);
-    within(into, 'rock', own, builder => writeShared(builder, rock.corners, rock.triangles, C(stone, mottled, chance)));
+    withinRock(into, own, builder => writeShared(builder, rock.corners, rock.triangles, C(stone, mottled, chance)));
     if (!detail && rock.ledges.length)
       for (let i = 0; i < rubble; i++) {
         const { x, z, room, out } = rock.ledges[i % rock.ledges.length],

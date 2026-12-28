@@ -656,6 +656,31 @@ for (const tile of ground.tiles()) scene.add(cityMesh(tile.faces, material));
 
 **Gives back:** `heightAt(x, z)` is where one stands, on a step and a rim too; `surfaceAt(x, z)` the name of what one stands on; `areaAt(x, z)` its row, or null; `tiles()` goes through `{ x, z, faces }`; `solids` are the flights' rails, as `createSpaces().addSolids` takes them.
 
+## A stream of things that fall, drift or are drawn through the air from one place to another, for ever
+
+`createTumblingStream` of `rendering/effects/tumbling-stream.js`. Things that tumble along a way without end: out of one far point, past the watcher, and into whatever stands at the other end, where the first of them comes out again. A river of statues through a void, wreckage drawn to a whirlpool, leaves down a flue. Each sort is one draw.
+
+```js
+import { BoxGeometry, DodecahedronGeometry, MeshStandardMaterial, Scene } from 'three';
+import { createTumblingStream } from 'roamwright/rendering/effects/tumbling-stream.js';
+
+const scene = new Scene(), stone = new MeshStandardMaterial();
+const river = createTumblingStream({
+  from: [-200, 10, -900],
+  to: [100, 0, 600],
+  speed: 14,
+  sorts: [
+    { shape: new BoxGeometry(1, 3, 1), material: stone, count: 20, size: [40, 60] },
+    { shape: new DodecahedronGeometry(), material: stone, count: 60, size: [2, 9], spin: 0.15 },
+  ],
+  aside: [-60, 60],
+  parent: scene,
+});
+river.update(3); // each frame, the seconds
+```
+
+**Gives back:** `dispose` leaves shapes and materials to their owner. **Ends:** `dispose()`.
+
 ## A street dug up for repair
 
 `createPropDig` of `rendering/props/prop-dig.js`. A street dug up for repair: a dark hollow ringed by a lip of thrown earth, spoil heaps, the lifted cobbles stacked by the hole, crates, a plank, a shovel, a pick and a barrow. Its centre is the hole; it is built round the origin, as meshes.
@@ -1750,6 +1775,27 @@ const folk = streetCrowd({
 ```
 
 **Gives back:** What `walker` made, the walkers of all the spans first.
+
+## People, souls or spirits shut up in a jewel, a sphere, a bubble or a phial
+
+`crowdedOrb` of `rendering/people/crowded-orb.js`. A hollow ball of clear stone packed with figures who writhe in it, so close that none can get away: prisoners in a jewel, souls in a phial, a drowned host in a drop of water. From outside one looks through its skin at those who press against it; from inside its wall shuts out all else. The figures are one draw, and the skin two.
+
+```js
+import { crowdedOrb } from 'roamwright/rendering/people/crowded-orb.js';
+import { createLitRimStone } from 'roamwright/rendering/materials/lit-rim-stone.js';
+
+const orb = crowdedOrb(scene, {
+  at: [0, 30, 0],
+  radius: 18,
+  attitudes: [reaching, curled], // one body in two attitudes, as for the stirring figures
+  material: createLitRimStone(),
+  skin: createLitRimStone({ opacity: 0.4 }),
+  wall: 0x184830,
+  clock, // { value: seconds }, wound on by the world
+});
+```
+
+**Gives back:** `dispose` leaves the materials given to their owner. **Ends:** `dispose()`.
 
 ## Rock faces on the steep walls of a land's mesas, with its roads and rivers left as they run
 

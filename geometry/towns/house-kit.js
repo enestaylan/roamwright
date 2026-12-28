@@ -65,7 +65,7 @@ const plainHash = (x, z, salt) => {
  * engine's for one kind of land (`LAND_HOUSES`: a longhouse, a keep, a hut of reeds, a turf house); a spec whose `ruin` is
  * under 1 is built as a ruin. `build` names one of `builds` (built in place of a house: street clutter, or `minaret`, a slender
  * tower from the spec's `tower`: house-kit-towers.js), and `extra` one of
- * `extras` (built after it; `scorched`, soot over a burned house's openings, among them; the marks of years without care are
+ * `extras` (built after it; `scorched`, soot over a burned house's openings, and `shuttered`, leaves shut over them, among them; the marks of years without care are
  * house-kit-neglect.js's, for a world that asks for them), or either is a function of the caller's own (which only the page can call, not a worker).
  *
  * A style (`styles[spec.style]`, {@link geometry/towns/house-measures!PLAIN_HOUSE_STYLE PLAIN_HOUSE_STYLE} where none): `material` ('stone', 'wood', or 'wall' for render
