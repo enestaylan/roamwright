@@ -622,7 +622,7 @@ const { flames } = furnishRoom(room, 'tavern', {
 });
 ```
 
-The uses are `study`, `bedchamber`, `diningHall`, `tavern`, `store` and `barracks`, and of today `office`, `computerRoom`, `classroom`, `seminarRoom` and `waitingRoom` (`geometry/rooms/workplace-uses.js`), whose back wall has the board and whose front the door. What finds no room is left out, the least needed first. `style` is told to every thing that takes the word, and a kind's name in it changes that kind alone. `flames` are the places where candles burn, for your lamps.
+The uses are `study`, `bedchamber`, `diningHall`, `tavern`, `store` and `barracks`, and of today `office`, `computerRoom`, `classroom`, `seminarRoom` and `waitingRoom` (`geometry/rooms/workplace-uses.js`), whose back wall has the board and whose front the door, and `refectory`, `servery`, `kitchen`, `meetingRoom`, `electronicsLab` and `soundStudio` (`geometry/rooms/premises-uses.js`). What finds no room is left out, the least needed first. `style` is told to every thing that takes the word, and a kind's name in it changes that kind alone. `flames` are the places where candles burn, for your lamps.
 
 ## A hall whose seats rise, and its door
 
@@ -684,7 +684,7 @@ furnishRoom(room, teaRoom, { wide: 5, deep: 4, style: { wood: 0x2c1c16, cloth: 0
 buildThing(room.B, 'divan', { at: new Matrix4().makeTranslation(8, 0, 0) }); // and one alone, outside
 ```
 
-Its rows take `against` a wall or a place in the room, `along` it from 0 to 1, `seats` (what people sit on round it) with `sides` and `many`, `rows` (`[across, down]`: so many of it in ranks, as many as go in, with `aisle` and `beside` between them) and `bears` (what stands on its top, as shares of its half breadth and depth). `ROOM_USES` in `geometry/rooms/room-uses.js` has the engine's own to begin from.
+Its rows take `against` a wall or a place in the room, `along` it from 0 to 1, `seats` (what people sit on round it) with `sides` and `many`, `rows` (`[across, down]`: so many of it in ranks, as many as go in, with `aisle` and `beside` between them), `next` (metres from the thing told before it, in one line with it: counters, stoves, cupboards), `told` (words for this one alone: `{ wide: 3 }`) and `bears` (what stands on its top, as shares of its half breadth and depth). `ROOM_USES` in `geometry/rooms/room-uses.js` has the engine's own to begin from.
 
 ## The parts
 
