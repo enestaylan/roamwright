@@ -4,6 +4,7 @@ import { Matrix4, PerspectiveCamera } from 'three';
 
 import { groundUnder, readBuilding } from '../geometry/premises/building-plan.js';
 import { buildingSolids } from '../geometry/premises/building-solids.js';
+import { planFront } from '../geometry/premises/front-plan.js';
 import { hangDoor } from '../geometry/premises/hung-ways.js';
 import { buildCell } from '../geometry/premises/room-faces.js';
 import { fitRoom } from '../geometry/premises/room-fittings.js';
@@ -234,4 +235,17 @@ test('nothing stands on a stair nor before it, and a room has a style of its own
   const plain = fitRoom(building, { ...room, told: { ...room.told, style: undefined } }, floors.get(room.id)),
     coloursOf = ({ builders }) => builders.wood.build().getAttribute('color').array.slice(0, 3).join();
   assert.notEqual(coloursOf(fits[0]), coloursOf(plain.fits[0]));
+});
+
+test('a ribbon has a window in every bay, and a storey its own front, a cellar too', () => {
+  const ribbon = planFront({ margin: 0.5, windows: { every: 2, band: true } }, { length: 13, levels: [0, 3.4] });
+  assert.equal(ribbon.length, 6);
+  for (let i = 1; i < ribbon.length; i++) assert.ok(ribbon[i].u0 - ribbon[i - 1].u1 < 0.1, `a bay is left out before ${ribbon[i].u0}`);
+  const [cellar, ...above] = SMALL_HOUSE.storeys,
+    cellarWindows = plan =>
+      readBuilding(plan).fronts.flatMap(({ holes, storeys }) =>
+        holes.filter(({ storey, kind }) => storeys[storey] === 0 && kind === 'window'),
+      );
+  assert.equal(cellarWindows(SMALL_HOUSE).length, 0);
+  assert.ok(cellarWindows({ ...SMALL_HOUSE, storeys: [{ ...cellar, front: { windows: {} } }, ...above] }).length > 8);
 });

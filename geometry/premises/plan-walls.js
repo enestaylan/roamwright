@@ -86,10 +86,14 @@ export function frontsOf({ storeys, front, fronts, cellars }) {
     each.words = mine.filter(({ named }) => !named).reduce((words, row) => frontWith(words, row.words), frontWith(FRONT_DEFAULTS, front));
     // what each of its storeys is: the building's, over that the storey's, over that what is said of this wall
     each.own = each.storeys.map((index, k) => {
-      const { front: told, height } = storeys[index],
+      const { told: { front: told }, height } = storeys[index],
         list = [told, ...mine.filter(({ named }) => !named || named.includes(index)).map(row => row.words)].filter(row => row !== undefined),
         own = list.reduce((words, row) => (row === null ? { ...words, windows: null } : glazedAll(frontWith(words, row), row, { height, length: each.length })), frontWith(FRONT_DEFAULTS, front)); // prettier-ignore
-      return k >= each.lowest || list.some(row => row?.windows || row?.glazed) ? own : { ...own, windows: null };
+      // a cellar has windows only by its own front or by a row that names it
+      const isTold = [told, ...mine.filter(({ named }) => named?.includes(index)).map(row => row.words)].some(
+        row => row?.windows || row?.glazed,
+      );
+      return k >= each.lowest || isTold ? own : { ...own, windows: null };
     });
   }
   return all;

@@ -86,7 +86,8 @@ export function planFront(front, { length, levels, lowest = 0, doors = [], isOpe
       v0: levels[door.storey],
       v1: levels[door.storey] + door.high,
     })),
-    taken = (u0, u1, v0, v1) => holes.some(hole => hole.u0 < u1 + 0.2 && hole.u1 > u0 - 0.2 && hole.v0 < v1 && hole.v1 > v0);
+    taken = (u0, u1, v0, v1) =>
+      holes.some(hole => hole.kind === 'door' && hole.u0 < u1 + 0.2 && hole.u1 > u0 - 0.2 && hole.v0 < v1 && hole.v1 > v0);
   for (let storey = 0; storey + 1 < levels.length; storey++) {
     const own = front.storeys?.[storey - lowest];
     if (own === null || (storey < lowest && own === undefined && !front.cellar)) continue;
