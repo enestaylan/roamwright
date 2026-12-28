@@ -6,6 +6,7 @@ export { createPreShow } from './pre-show.js';
 export { createShadowReveal } from './shadow-reveal.js';
 export { createPackedMaterialWarmer } from './settlement-quarter-warm.js';
 export { createTableWarmer, drawTableOnce, standInGeometry, standInMaterial } from './stand-ins.js';
+export { createNewcomers, LINKED } from './newcomers.js';
 export { namesToWarm } from './name-warmup.js';
 export { createShaderWarmup } from './shader-warmup.js';
 export { createFirstDraws } from './unseen-draws.js';

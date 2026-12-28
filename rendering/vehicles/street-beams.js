@@ -64,8 +64,9 @@ void main() {
  * @param {number} [options.span=150] How many metres of the town round the viewer the map covers, each way.
  * @param {number} [options.size=512] Its texels each way.
  * @param {number} [options.capacity=200] The most vehicles it draws.
- * @returns {{ begin: (camera: THREE.Camera) => void, put: (x: number, z: number, yaw: number, wide: number, long: number, lamps?: { head?:
- *   number, tail?: number, turn?: number }) => void, draw: (on: boolean) => void, dispose: () => void }} Once a frame `begin`, then `put`
+ * @returns {{ ready: () => Promise<void>, begin: (camera: THREE.Camera) => void, put: (x: number, z: number, yaw: number, wide: number, long: number, lamps?: { head?:
+ *   number, tail?: number, turn?: number }) => void, draw: (on: boolean) => void, dispose: () => void }} `ready` is kept once the card can draw it: a dusk that waits for it
+ *   holds no frame. Once a frame `begin`, then `put`
  *   for every vehicle: its middle and the way it heads (`yaw`, 0 towards +z), its breadth and length in metres, and how bright its
  *   lamps are, `turn` 1 for the left indicator and -1 for the right; then `draw`, before the scene; not `on` by day, when nothing is
  *   drawn or read.
@@ -109,6 +110,13 @@ export function createStreetBeams({ renderer, uniforms, span = 150, size = 512, 
     midZ = 0;
 
   return {
+    async ready() {
+      const shown = renderer.getRenderTarget();
+      renderer.setRenderTarget(target); // for a picture of its own the program is another than for the page
+      const linked = renderer.compileAsync(scene, camera);
+      renderer.setRenderTarget(shown);
+      await linked;
+    },
     begin(eye) {
       count = 0;
       eye.getWorldDirection(ahead);

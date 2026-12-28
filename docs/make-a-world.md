@@ -83,6 +83,48 @@ const world = await createWorld({ ...place, sky: { hour: 9.5, dayMinutes: 33 } }
 window.world = world; // to try things from the browser's console: world.sky.setHour(21)
 ```
 
+`title.js` is what stands on the page while the rest is made: its words, and a picture behind them, drawn from this list.
+
+```js
+/** Its title, which stands on the page before the rest is there. @module */
+
+/** The words, and the picture behind them. Sizes are shares of the screen. */
+export const TITLE = {
+  name: 'The valley',
+  sub: 'A street of ten houses between the hills',
+  backdrop: {
+    layers: [
+      { kind: 'sky' },
+      { kind: 'clouds' },
+      { kind: 'hills', height: 0.3, top: 0.44, colours: ['#9fb4b8', '#c3cfc4'] },
+      { kind: 'hills', height: 0.24, top: 0.58, colours: ['#a3b48c', '#bcc79a'] },
+      {
+        kind: 'skyline',
+        base: 0.92,
+        climb: [[0, 0.09], [0.4, 0.02], [1, 0.1]], // prettier-ignore
+        ground: ['#a7b27a', '#7f9058'],
+        of: [
+          'ground',
+          { form: 'trees', count: 26, high: [0.045, 0.085] },
+          {
+            form: 'houses',
+            from: 0.2,
+            to: 0.84,
+            below: 0.02,
+            wide: [0.05, 0.066],
+            high: [0.036, 0.046],
+            roof: 'gable',
+            window: [0.015, 0.018],
+            full: 0.6,
+          },
+          { form: 'trees', count: 9, high: [0.06, 0.1], foot: 0.09 },
+        ],
+      },
+    ],
+  },
+};
+```
+
 `index.html` is all the page there is. The import map tells the browser where the two packages lie.
 
 ```html
@@ -106,6 +148,12 @@ window.world = world; // to try things from the browser's console: world.sky.set
   </head>
   <body>
     <noscript><h1>The valley</h1></noscript>
+    <script type="module" data-title="./title.js">
+      import { openTitle } from 'roamwright/rendering/pages/open-title.js';
+      import { TITLE } from './title.js';
+
+      openTitle(TITLE);
+    </script>
     <script type="module" src="./world.js"></script>
   </body>
 </html>
@@ -338,13 +386,13 @@ A name, an option or a field of a row that is not there is told in one line, wit
 
 ## 4. Change the page
 
-The page comes with a title, a map (M), a search (`/`), settings (O), the controls (K), buttons for a finger, and a corner that tells the keys, or on a phone what a finger does. What you add stands beside what is there.
+The page comes with a title over a drawn picture, which tells step by step how the world is made and goes by itself; a map (M), a search (`/`), settings (O), the controls (K), buttons for a finger, and a corner that tells the keys, or on a phone what a finger does. What you add stands beside what is there. [Make the page round a world](make-a-page.md) tells of each part, and how the title is there with the page's first bytes.
 
 ```js
 let lanterns = true;
 await createWorld({
   ...place,
-  title: { over: 'A walk through', sub: 'Ten houses and a hill' },
+  title: { over: 'A walk through', sub: 'Ten houses and a hill', waits: true }, // it waits for the visitor to come in
   settings: { rows: [{ name: 'Lanterns', kind: 'switch', get: () => lanterns, set: on => (lanterns = on) }] },
   map: { key: 'Tab', mini: false },
   guide: false,
@@ -352,7 +400,7 @@ await createWorld({
 });
 ```
 
-**A page that is all picture** is `BARE_PAGE`: the keys at the bottom left and the small map at the top right, and neither title nor buttons. The world's `places` are named over their roofs, from as far off as each is tall, and on both maps; a wall that hides a place hides its name, `h` and `far` of its row say otherwise, and `names: false` leaves them out. The small map or `M` opens the whole one, which is moved and zoomed by mouse, by touch and by the arrows, `+` and `-`; `Esc` closes it. On a phone the same corner tells what a finger does in place of the keys; `guide: { touches }` tells it in words of your own. The world opens at the first of its `views`, where the camera drifts slowly until somebody drags, taps or walks. The number keys lead from view to view, and so does the page's address (`#view=roofs`). A thing says what it is when it is tapped or looked at for a moment: each place within its `reach`, and whatever `tells.whatAt` answers for a point. A key of the world's own is a row of `keys`, told with the others: `keys: [['R', 'rain', () => world.sky.holdRain(1)]]`.
+**A page that is all picture** is `BARE_PAGE`: the keys at the bottom left and the small map at the top right, and no buttons. The world's `places` are named over their roofs, from as far off as each is tall, and on both maps; a wall that hides a place hides its name, `h` and `far` of its row say otherwise, and `names: false` leaves them out. The small map or `M` opens the whole one, which is moved and zoomed by mouse, by touch and by the arrows, `+` and `-`; `Esc` closes it. On a phone the same corner tells what a finger does in place of the keys; `guide: { touches }` tells it in words of your own. The world opens at the first of its `views`, where the camera drifts slowly until somebody drags, taps or walks. The number keys lead from view to view, and so does the page's address (`#view=roofs`). A thing says what it is when it is tapped or looked at for a moment: each place within its `reach`, and whatever `tells.whatAt` answers for a point. A key of the world's own is a row of `keys`, told with the others: `keys: [['R', 'rain', () => world.sky.holdRain(1)]]`.
 
 ```js
 import { BARE_PAGE } from 'roamwright/rendering/world/world-parts.js';
@@ -610,5 +658,5 @@ For this small place (ten houses, a street, twenty people, day and night, and a 
 
 |                                                      | Lines you write |   Files |
 | ---------------------------------------------------- | --------------: | ------: |
-| This guide: the files as they are laid, data and all |              68 |       4 |
+| This guide: the files as they are laid, data and all |             109 |       5 |
 | The goal                                             |       up to 150 | up to 5 |

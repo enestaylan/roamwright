@@ -10,6 +10,32 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 
 Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole.md). [All needs](README.md).
 
+## A backpack, a sports bag or a cloth bag put down on a floor or a bench
+
+`carriedBag` of `geometry/props/carried-bags.js`. Bags of today where people put them down: a pack for the day, a long bag for sport, a bag of cloth. One part makes them all, by its measures.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { carriedBag } from 'roamwright/geometry/props/carried-bags.js';
+
+carriedBag(new GeometryBuilder(), { color: 0x2f4a6a }); // a pack for the day
+carriedBag(new GeometryBuilder(), { wide: 0.58, high: 0.28, deep: 0.27, zip: 'along', handles: 0.16, straps: 0, pocket: 0 }); // for sport
+carriedBag(new GeometryBuilder(), { wide: 0.38, high: 0.38, deep: 0.1, zip: 'none', handles: 0.24, straps: 0, pocket: 0 }); // of cloth
+```
+
+## A ball, balls on a rack in a sports hall or a shop
+
+`playBall` of `geometry/props/ball-parts.js`. Balls to play with, and the rack they are kept on between two games.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { ballRack, playBall } from 'roamwright/geometry/props/ball-parts.js';
+
+playBall(new GeometryBuilder(), { wide: 0.24, color: 0xc4622d }); // for basketball
+playBall(new GeometryBuilder(), { wide: 0.65, color: 0x4f7fa8, seams: 0 }); // to sit and stretch on
+ballRack(new GeometryBuilder(), { across: 5, down: 3, balls: [0xc4622d, 0xe6e2d4, 0x2f5f9a] });
+```
+
 ## A balustrade round a terrace or a roof, an urn, a stone bench, a garden pool with a fountain, a square's great fountain of bowls
 
 `balustrade` of `geometry/towns/terrace-parts.js`. What a terrace, a stair head or a formal garden is furnished with in stone: a balustrade of turned balusters between newels, an urn with a clipped bush, a bench, a round basin with its fountain, the bowls of a great one. Each stands on its joint, its front to +z, is built into a house's site (`houseKit.site`), and says what stops a walker. Worker-safe.
@@ -77,6 +103,20 @@ import { bowlRows, domeRows } from 'roamwright/geometry/land/round-earth.js';
 const ground = (x, z) => 0.05 * x;
 const barrow = domeRows({ x: 0, z: 0, wide: 9, height: 2.2, ground });
 const crater = bowlRows({ x: 20, z: 0, wide: 7, ground, rings: [[0.5, 0.1], [0.8, 0.5], [1, -0.2]] });
+```
+
+## A basement's front court, a light well or the way down to a door under the street
+
+`layAreaway` of `geometry/premises/areaway.js`. A narrow court dug down along a house, before the doors or the windows of a storey that lies under the street: walls that hold the land back, with a rail on them, open where steps lead down. Its floor is laid with the ground (`groundAround`). Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { layAreaway } from 'roamwright/geometry/premises/areaway.js';
+
+const house = [[0, 0], [0, 8], [12, 8], [12, 0]],
+  dug = layAreaway({ house, outline: [[2, 8], [2, 9.6], [10, 9.6], [10, 8]], y: -2.4, top: 0, open: [[2, 8.8]], rail: { colour: 0x222222 } });
+dug.build(new CityFaces());
+dug.solids.length; // the walls and the rails on them
 ```
 
 ## A basket, a jug or a porter's load for somebody of a crowd in another time
@@ -1591,6 +1631,20 @@ const { poseActor } = createFigurePose({ creatures: { dragon: createWingedActing
 ```
 
 **Gives back:** `flier`, `motion`, `bearing`, `place`.
+
+## A drainpipe, a ventilation unit or a vent for a large house of today
+
+`downPipe` of `geometry/props/facade-parts.js`. What a house of today has on its outer walls and its roof: the pipe that brings the rain down, the case that airs its rooms, the hood over a shaft.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { downPipe, roofUnit, ventHood } from 'roamwright/geometry/props/facade-parts.js';
+
+downPipe(new GeometryBuilder(), { high: 9, hopper: true }); // of zinc, from a box under the eave
+downPipe(new GeometryBuilder(), { high: 6, square: true, color: 0x3a3c3e, spills: false }); // flat, into the drain
+roofUnit(new GeometryBuilder(), { wide: 4.2, fans: 3, duct: 2.5 });
+ventHood(new GeometryBuilder(), { wide: 0.5, high: 0.9 });
+```
 
 ## A drawing, a plan, a poster, a painting or a page of print for a wall, a table or a board, each another
 
@@ -4742,6 +4796,20 @@ const into = houses.site(houses.kitNew(), { seed: 2 });
 hangingSign(into, { at: wallMass(into, { wide: 6, deep: 8, high: 6 }).front.at, up: 3 });
 ```
 
+## A signpost or direction board, a wall clock, a scoreboard
+
+`wayBoard` of `geometry/props/telling-parts.js`. What tells people something from afar: a board with the ways to places, a clock on a wall, the points of a game.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { clockFace, pointsBoard, wayBoard } from 'roamwright/geometry/props/telling-parts.js';
+
+wayBoard(new GeometryBuilder(), { rows: ['< LIBRARY', 'SPORTS HALL >'] }); // on two posts
+wayBoard(new GeometryBuilder(), { rows: ['EXIT >'], posts: 0, wide: 0.9, each: 0.25, high: 0.3, color: 0x1f7a4a }); // on a wall
+clockFace(new GeometryBuilder(), { wide: 0.4, hour: 10.15 });
+pointsBoard(new GeometryBuilder(), { home: 48, away: 52, left: '07:35' });
+```
+
 ## A skeletal spiral stair of bronze or iron, or a narrow winding stair of planks
 
 `windingStair` of `geometry/towns/winding-stair.js`. An open stair of metal or wood that winds round a newel in the middle of a room or up the inside of a tower, seen through from every side: treads fanned round the newel, a post at the outer end of each and a rail that climbs with them. A stair of stone that fills its shaft is `spiralStair` of a room (geometry/rooms/room-stairs.js).
@@ -7814,7 +7882,7 @@ const sight = createRoomSight(readBuilding({
 sight.look({ eye: [4, 1.7, 3], matrix, reach: 40 }); // `matrix`: the camera's projection times its view; a Set of the numbers of the cells that are seen
 ```
 
-**Gives back:** `look` takes the eye in the plan's frame, the matrix from that frame to the picture (sixteen numbers, column by column), how far off a window is still looked through from outside (40 metres), and which doors are shut and not seen through; its set is its own and changes with the next look. `cellAt` is the cell a point is in, null out of doors. `next` has the cells beside each.
+**Gives back:** `look` takes the eye in the plan's frame, the matrix from that frame to the picture (sixteen numbers, column by column), how far off a window is still looked through from outside (40 metres), and which doors are shut and not seen through; its set is its own and changes with the next look. `cellAt` is the cell a point is in, null out of doors. `next` has the cells beside each, `wide` those of them that lie behind an open side.
 
 ## Outcrops and fallen rock along the uphill side of a mountain road
 
@@ -8666,7 +8734,7 @@ scene.add(steam.mesh);
 onFrame(seconds => steam.update(seconds, 1)); // 1 by day, 0 by night
 ```
 
-**Gives back:** `update`, once a frame, takes the clock and how light it is, 0 by night to 1. **Ends:** `dispose()`. **Shown by:** [times-square/life.js](../../examples/times-square/life.js).
+**Gives back:** `update`, once a frame, takes the clock and how light it is, 0 by night to 1. **Ends:** `dispose()`. **Shown by:** [times-square/world.js](../../examples/times-square/world.js).
 
 ## Steps in the open: before a door, up a park or a lane, with landings, side walls and rails
 
@@ -10318,6 +10386,28 @@ import { softenFieldCoverage } from 'roamwright/geometry/towns/field-map.js';
 const map = new Uint8Array(4 * 64 * 64);
 softenFieldCoverage(map, 64, 64); // the fields' edges no longer step from square to square
 ```
+
+## What I add to a running world does not make it stutter
+
+`createNewcomers` of `rendering/loading/newcomers.js`. Whatever joins a scene that is drawn already waits, unseen, until the card has linked what it is drawn with. A mesh with a new material that is drawn at once has its program linked in the middle of that frame, in the first picture that shows it, a mirror's too: some tenths of a second, for a large shader a whole one, in which the page stands still. Here it joins a few frames later instead, and no frame waits.
+
+```js
+import * as THREE from 'three';
+import { createNewcomers } from 'roamwright/rendering/loading/newcomers.js';
+import { createShaderWarmup } from 'roamwright/rendering/loading/shader-warmup.js';
+
+const warmup = createShaderWarmup({ renderer, scene, camera }),
+  newcomers = createNewcomers({
+    root: scene,
+    link: async those => {
+      await Promise.all([warmup.compiledPaced(those, camera, scene), warmup.warmShadowPass(those)]);
+    },
+  });
+scene.add(new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial())); // from now on at any time
+newcomers.step(); // each frame, before anything is drawn
+```
+
+**Gives back:** `step`, once a frame before the first picture is drawn: sends for what has joined since and lets in what is ready. `waiting`: how many meshes are not seen yet. **Ends:** `dispose()`.
 
 ## What is left beside a wine press, or thrown out of a kitchen
 

@@ -160,9 +160,11 @@ function readReference(file, html, files) {
  * @param {string} options.address The site's address, ending in `/`.
  * @param {Record<string, [string, string]>} [options.previous={}] What the live site keeps of its pages' days (`fetchPageDates`).
  * @param {string} [options.today] `YYYY-MM-DD`.
+ * @param {boolean} [options.isWhole=true] Whether the guides (`docs/`) are laid out too, which lead to some of the examples and are led to: every
+ *   link is then followed.
  * @returns {number} The pages listed.
  */
-export function describeSite(site, { address, previous = {}, today = new Date().toISOString().slice(0, 10) }) {
+export function describeSite(site, { address, isWhole = true, previous = {}, today = new Date().toISOString().slice(0, 10) }) {
   const at = file => path.join(site, file),
     urlOf = file => address + file.replace(/(^|\/)index\.html$/, '$1'),
     landing = readFileSync(at('index.html'), 'utf8'),
@@ -298,7 +300,7 @@ export function describeSite(site, { address, previous = {}, today = new Date().
   writeFileSync(at(PAGE_DATES), JSON.stringify(dates));
   writeFileSync(at('sitemap.xml'), sitemapText(listed.map(page => ({ url: urlOf(page.path), day: dates[page.path][1] }))));
   writeFileSync(at('404.html'), notFoundPage(address));
-  assertPagesFound(site, file => file === 'index.html' || /^(?:examples|docs)\//.test(file), { address });
+  assertPagesFound(site, file => file === 'index.html' || /^(?:examples|docs)\//.test(file), { address: isWhole ? address : undefined });
   return listed.length;
 }
 

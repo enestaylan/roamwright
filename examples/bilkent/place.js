@@ -1,5 +1,6 @@
 /** What has a name on the campus: the best places to stand, by their keys, and what the map shows. @module */
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
+import { BUILDINGS } from './buildings.js';
 import { HOUSES } from './data/houses.js';
 
 /** Where one stands and what one looks at, `[x, metres over the ground there, z]`; the keys 1 to 9 lead there. The visit opens at the first. */
@@ -23,7 +24,7 @@ export const spots = { 'statue-man': { place: 'statue-man', x: -32.4, z: 25.3, y
 const middleOf = points => points.reduce(([x, z], point) => [x + point[0] / points.length, z + point[1] / points.length], [0, 0]),
   round = value => Math.round(value * 10) / 10;
 
-// a house by its letters and its name: as its row says, once
+// a house by its letters and its name: as its row says, once; what the file of one that is walked into tells of itself goes before it
 const buildings = HOUSES.filter(({ name }) => name).map(({ name, letter, line, file }) => {
   const points = readMapLine(line),
     [x, z] = middleOf(points);
@@ -31,6 +32,7 @@ const buildings = HOUSES.filter(({ name }) => name).map(({ name, letter, line, f
     ...{ name: letter && !name.includes(letter) ? `${letter} · ${name}` : name, x: round(x), z: round(z) },
     kind: 'landmark',
     reach: Math.round(Math.max(...points.map(([px, pz]) => Math.hypot(px - x, pz - z))) * 0.8),
+    ...BUILDINGS[file]?.place,
   };
 });
 
