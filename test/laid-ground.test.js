@@ -2,6 +2,7 @@
 // the grading and the working of heights it stands on.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { Ray, Vector3 } from 'three';
 import { basinArea, roundOutline } from '../geometry/ground/basin.js';
 import { gradeWays } from '../geometry/ground/graded-ways.js';
 import { workedHeights } from '../geometry/ground/ground-heights.js';
@@ -113,10 +114,51 @@ test('every square metre is laid once, whatever lies over what', () => {
         laid += polygonArea([a, b, c]) + polygonArea([c, b, d]);
       }
     }
-    const { rect, holes = [] } = told;
-    near(laid, (rect.x1 - rect.x0) * (rect.z1 - rect.z0) - holes.reduce((all, { points }) => all + Math.abs(polygonArea(points)), 0), 0.5);
+    const { rect } = told;
+    near(laid, (rect.x1 - rect.x0) * (rect.z1 - rect.z0), 0.5); // the floors of its pits too
     assert.ok(laid > 1000, name);
   }
+});
+
+// Whether a ray from a point meets a face that looks towards it.
+function meets(faces, eye, way) {
+  const { position, faces: count } = faces.parts();
+  for (let f = 0; f < count; f++)
+    for (const [i, j, k] of [
+      [0, 1, 2],
+      [2, 1, 3],
+    ]) {
+      // prettier-ignore
+      const [a, b, c] = [i, j, k].map(v => new Vector3().fromArray(position, (f * 4 + v) * 3));
+      if (new Ray(eye, way).intersectTriangle(a, b, c, true, new Vector3())) return true;
+    }
+  return false;
+}
+
+test('nobody sees through the land where it is cut away, on a slope and beside a deck', () => {
+  const { eye: _eye, aim: _aim, ...garden } = FORMS.garden(),
+    slope = { rect: garden.rect, areas: [], heightAt: (x, z) => x * 0.2 + Math.sin(z * 0.4), holes: [{ points: [[-9, -7], [-6, 6], [5, 8], [8, -3]], y: -6 }] }; // prettier-ignore
+  for (const [told, middle] of [
+    [garden, [0, -14]],
+    [slope, [0, 0]],
+  ]) {
+    // prettier-ignore
+    const tiles = [...layGround(told).tiles()].map(({ faces }) => faces),
+      [{ points }] = told.holes;
+    for (let i = 0; i < 24; i++) {
+      const angle = (i * Math.PI) / 12,
+        eye = new Vector3(middle[0] + Math.cos(angle) * 21, 6, middle[1] + Math.sin(angle) * 21);
+      for (const [x, z] of [...points.map(([px, pz]) => [px * 0.96 + middle[0] * 0.04, pz * 0.96 + middle[1] * 0.04]), middle]) {
+        const way = new Vector3(x, -1, z).sub(eye).normalize();
+        assert.ok(
+          tiles.some(faces => meets(faces, eye, way)),
+          `the sky is seen through the ground at ${x}, ${z}, from ${eye.toArray()}`,
+        );
+      }
+    }
+  }
+  const house = [...layGround({ ...slope, holes: [{ ...slope.holes[0], open: true }] }).tiles()];
+  assert.ok(!house.some(({ faces }) => meets(faces, new Vector3(0, 6, 0), new Vector3(0, -1, 0))), 'a house closes its own');
 });
 
 test('no face of a laid ground looks away from the side it is seen from', () => {

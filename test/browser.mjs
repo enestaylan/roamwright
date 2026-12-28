@@ -42,6 +42,7 @@ const fixtures = [
   'engine-pieces',
   'stone-and-thread',
   'laid-ground',
+  'walk-in-building',
 ];
 const examples = [
   'small-world.html',
@@ -50,6 +51,7 @@ const examples = [
   'scenes.html',
   'modern-town.html',
   'small-place/index.html',
+  'times-square/index.html',
 ];
 // BROWSER_TEST_SINCE=<revision> runs only the pages the files changed since then can reach (test/browser-reach.mjs), and
 // BROWSER_TEST_CHANGED names those files outright for a copy with no git; without either every page runs.

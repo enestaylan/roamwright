@@ -1,0 +1,236 @@
+/**
+ * What of a building stands in the way of whoever walks or flies, and what bears them: its floors, walls, stairs, rails and roof as upright prisms
+ * (`createPrismField`, motion/solids/prism-field.js), with nothing in its doorways. Worker-safe.
+ *
+ * ```js
+ * const field = createPrismField(buildingSolids(readBuilding(plan)));
+ * spaces.addOverhead(field); // walkers
+ * spaces.solids.add(field); // flyers
+ * ```
+ *
+ * @level part
+ * @need the floors, walls and stairs of a building with rooms, to walk on and be stopped by
+ * @module
+ */
+import { convexParts, cutBy } from '../../math/plane/polygon-cut.js';
+import { SLAB } from './building-plan.js';
+import { drumWalls } from '../props/revolving-parts.js';
+
+const RAIL_THICK = 0.07,
+  SOFFIT = 0.3, // metres of stuff under a stair's steps
+  PARAPET = 0.9,
+  ROOF_STEP = 0.35; // metres of height between two layers of a pitched roof
+
+const offset = ({ from, to, length }, u, out) => {
+  const [ax, az] = [(to[0] - from[0]) / length, (to[1] - from[1]) / length];
+  return [from[0] + ax * u - az * out, from[1] + az * u + ax * out];
+};
+// The ground plan of a stretch of wall, from `in` to `out` metres off its line, counter-clockwise.
+const strip = (line, u0, u1, inner, outer) => [
+  offset(line, u0, inner),
+  offset(line, u0, outer),
+  offset(line, u1, outer),
+  offset(line, u1, inner),
+];
+
+/**
+ * The rails of a building: where a floor ends over a drop.
+ *
+ * @param {ReturnType<import('./building-plan.js').readBuilding>} building
+ * @returns {{ from: number[], to: number[], length: number, y: number, room: number }[]} The drop to the right of each, `room` the one it stands in.
+ */
+export function railsOf(building) {
+  const { rooms, walls, stairs } = building;
+  const rails = walls
+    .filter(wall => wall.falls)
+    .map(({ a, b, from, to, length, y }) =>
+      rooms[a].over ? { from: to, to: from, length, y, room: b } : { from, to, length, y, room: a },
+    );
+  for (const stair of stairs) {
+    const room = rooms[stair.above];
+    if (room.over || !stair.rail) continue;
+    const { hole, arrives } = stair;
+    // round the hole with it to the right
+    [...hole].reverse().forEach((from, i, round) => {
+      const to = round[(i + 1) % round.length],
+        length = Math.hypot(to[0] - from[0], to[1] - from[1]),
+        middle = [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2],
+        onIt = Math.abs((to[0] - from[0]) * (arrives[1] - from[1]) - (to[1] - from[1]) * (arrives[0] - from[0])) / length < 0.05;
+      if (onIt) return;
+      // a side along a wall needs none
+      const atWall = room.round.some(round2 =>
+        round2.some((a, k) => {
+          const b = round2[(k + 1) % round2.length],
+            long = Math.hypot(b[0] - a[0], b[1] - a[1]),
+            along = ((middle[0] - a[0]) * (b[0] - a[0]) + (middle[1] - a[1]) * (b[1] - a[1])) / long,
+            off = Math.abs((b[0] - a[0]) * (middle[1] - a[1]) - (b[1] - a[1]) * (middle[0] - a[0])) / long;
+          return along > 0 && along < long && off < 0.45;
+        }),
+      );
+      if (!atWall) rails.push({ from, to, length, y: room.y, room: room.id });
+    });
+  }
+  return rails;
+}
+
+/**
+ * The floor of a room without the holes of its stairs, as convex pieces.
+ *
+ * @param {object} room Of `readBuilding`.
+ * @param {number[][][]} [parts] In place of its own, what lies within its walls.
+ * @param {number[][][]} [holes] In place of those of its floor.
+ * @returns {number[][][]}
+ */
+export const floorOf = (room, parts = room.parts, holes = room.holes.map(({ hole }) => hole)) =>
+  holes.reduce((list, hole) => list.flatMap(part => cutBy(part, hole).outside), parts);
+
+// The steps of a flight, each a prism to stand on, and its rails.
+function flightSolids(flight, add) {
+  const { from, to, y0, y1, width, steps, rail } = flight,
+    length = Math.hypot(to[0] - from[0], to[1] - from[1]),
+    line = { from, to, length },
+    rise = (y1 - y0) / steps,
+    tread = length / steps;
+  for (let i = 0; i < steps; i++) {
+    const top = y0 + rise * (i + 1),
+      [u0, u1] = [tread * i, tread * (i + 1)];
+    add({ points: strip(line, u0, u1, -width / 2, width / 2), y0: Math.max(y0 - SLAB, top - rise - SOFFIT), y1: top, floor: true });
+    if (rail)
+      for (const side of [-1, 1]) {
+        const v = side * (width / 2 - RAIL_THICK / 2);
+        add({ points: strip(line, u0, u1, v - RAIL_THICK / 2, v + RAIL_THICK / 2), y0: top, y1: top + 0.95 });
+      }
+  }
+}
+
+// A roof that slopes from the edges of a convex outline, as layers that may be stood on.
+function pitchedSolids(outline, { slope, y }, add) {
+  let left = outline;
+  const sides = outline.map((from, i) => {
+    const to = outline[(i + 1) % outline.length],
+      length = Math.hypot(to[0] - from[0], to[1] - from[1]);
+    return { from, to, length };
+  });
+  for (let layer = 0; layer < 60; layer++) {
+    const inwards = ((layer + 0.5) * ROOF_STEP) / slope;
+    left = outline;
+    for (const side of sides) {
+      // the half of the plan that lies so far within this side
+      const far = strip(side, -1e3, side.length + 1e3, -1e3, -inwards);
+      left = left && cutBy(left, far).inside;
+    }
+    if (!left) return;
+    add({ points: left, y0: y + layer * ROOF_STEP - 0.05, y1: y + (layer + 1) * ROOF_STEP, floor: true });
+  }
+}
+
+/**
+ * All that stands, as prisms.
+ *
+ * @param {ReturnType<import('./building-plan.js').readBuilding>} building Of it are read `rooms`, `walls`, `stairs`, `doors`, `fronts` and `storeys`, and where it stands: `at`, `y`, `turn`.
+ * @returns {{ points: number[][], y0: number, y1: number, floor?: boolean }[]} In the world.
+ */
+export function buildingSolids(building) {
+  const { rooms, walls, stairs, doors, fronts, storeys, roof, at, y, turn } = building,
+    [cos, sin] = [Math.cos(turn), Math.sin(turn)],
+    solids = [],
+    add = ({ points, y0, y1, ...more }) =>
+      solids.push({
+        points: points.map(([x, z]) => [at[0] + x * cos + z * sin, at[1] - x * sin + z * cos]),
+        y0: y0 + y,
+        y1: y1 + y,
+        ...more,
+      });
+  for (const room of rooms) if (!room.over) for (const points of floorOf(room)) add({ points, y0: room.y - SLAB, y1: room.y, floor: true });
+  for (const wall of walls) {
+    if (wall.kind === 'open') continue;
+    const [inner, outer] = wall.kind === 'outer' ? [-wall.thick, 0] : [-wall.thick / 2, wall.thick / 2],
+      end = wall.kind === 'outer' ? 0 : wall.thick / 2, // it reaches into the walls it meets
+      doorways = wall.doors
+        .filter(door => !door.barred)
+        .flatMap(({ u, opening, glazed, high, ways: places }) =>
+          places.map(({ off, wide }) => {
+            const half = (glazed ? wide : opening.wide) / 2;
+            return { u0: u + off - half, u1: u + off + half, v1: wall.y + (glazed ? high : opening.high) };
+          }),
+        ),
+      ways = [...doorways, ...wall.holes.filter(hole => hole.kind === 'way')].sort((a, b) => a.u0 - b.u0),
+      [low, high] = [wall.y - (wall.kind === 'outer' ? SLAB : 0), wall.y + wall.height];
+    let left = -end;
+    for (const { u0, u1, v0 = wall.y, v1 } of ways) {
+      if (u0 > left) add({ points: strip(wall, left, u0, inner, outer), y0: low, y1: high });
+      add({ points: strip(wall, u0, u1, inner, outer), y0: v1, y1: high });
+      if (v0 > wall.y + 0.05) add({ points: strip(wall, u0, u1, inner, outer), y0: low, y1: v0 });
+      left = u1;
+    }
+    add({ points: strip(wall, left, wall.length + end, inner, outer), y0: low, y1: high });
+  }
+  for (const door of doors) {
+    if (door.kind !== 'revolving') continue;
+    for (const [x0, z0, x1, z1] of drumWalls({ radius: door.radius + 0.03, piece: 0.4 })) {
+      const place = (px, pz) => [door.x + door.ax * px + door.nx * pz, door.z + door.az * px + door.nz * pz],
+        [from, to] = [place(x0, z0), place(x1, z1)],
+        line = { from, to, length: Math.hypot(to[0] - from[0], to[1] - from[1]) };
+      add({ points: strip(line, 0, line.length, -0.03, 0.03), y0: door.y, y1: door.y + door.high + 0.35 });
+    }
+  }
+  for (const { flights, landing, rail } of stairs) {
+    for (const flight of flights) flightSolids({ ...flight, rail }, add);
+    if (landing) add({ points: landing.points, y0: landing.y - SOFFIT, y1: landing.y, floor: true });
+  }
+  for (const { from, to, length, y: foot } of railsOf(building))
+    add({ points: strip({ from, to, length }, 0, length, -RAIL_THICK, 0), y0: foot - 0.05, y1: foot + 1 });
+  for (const room of rooms) for (const each of columnsOf(room)) add({ points: each.points, y0: room.y, y1: room.y + room.height });
+  // over the last storey, and over what of a storey the next one leaves free
+  for (const storey of storeys) {
+    const top = storey.y + storey.height,
+      over = storeys[storey.index + 1],
+      isPitched = roof.kind === 'pitched' && !over;
+    if (isPitched)
+      for (const part of roof.parts ?? [storey.outline])
+        for (const piece of convexParts(part)) pitchedSolids(piece, { slope: roof.slope, y: top }, add);
+    else for (const points of openTop(storey, over)) add({ points, y0: top - SLAB, y1: top, floor: true });
+  }
+  for (const front of fronts) {
+    const { kind = 'parapet', high = PARAPET } = front.words.crown ?? {};
+    if (kind !== 'parapet' || (roof.kind === 'pitched' && front.storeys.includes(storeys.length - 1))) continue;
+    for (const { from, to } of front.bare)
+      add({ points: strip(front, from, to, -0.25, 0), y0: front.levels.at(-1), y1: front.levels.at(-1) + high });
+  }
+  return solids;
+}
+
+/**
+ * What of a storey's rooms nothing is built over, as convex pieces.
+ *
+ * @param {object} storey @param {object} [over] The next one, if there is one.
+ * @returns {number[][][]}
+ */
+export function openTop(storey, over) {
+  const cover = over ? over.rooms.flatMap(room => room.parts) : [];
+  return storey.rooms
+    .filter(room => !room.isSky)
+    .flatMap(room => cover.reduce((list, by) => list.flatMap(part => cutBy(part, by).outside), room.parts));
+}
+
+/**
+ * Where the columns of a room stand.
+ *
+ * @param {object} room Of `readBuilding`.
+ * @returns {{ x: number, z: number, wide: number, round: boolean, points: number[][], told: object }[]}
+ */
+export function columnsOf(room) {
+  const told = room.told.columns;
+  if (!told || room.over) return [];
+  const { every = [6, 6], wide = 0.45, round = false } = told,
+    all = room.parts.flat(),
+    [x0, x1] = [Math.min(...all.map(p => p[0])), Math.max(...all.map(p => p[0]))],
+    [z0, z1] = [Math.min(...all.map(p => p[1])), Math.max(...all.map(p => p[1]))],
+    row = (low, high, step) => {
+      const count = Math.max(0, Math.round((high - low) / step) - 1);
+      return Array.from({ length: count }, (_, i) => low + ((high - low) * (i + 1)) / (count + 1));
+    },
+    places = told.at ?? row(x0, x1, every[0]).flatMap(x => row(z0, z1, every[1]).map(z => [x, z])),
+    half = wide / 2;
+  return places.map(([x, z]) => ({ x, z, wide, round, told, points: [[x - half, z - half], [x - half, z + half], [x + half, z + half], [x + half, z - half]] })); // prettier-ignore
+}
