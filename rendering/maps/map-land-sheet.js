@@ -15,6 +15,7 @@
 import { TAU, sstep } from '../../math/numbers/scalar.js';
 import { clusterMapPoints } from '../../runtime/maps/map-view.js';
 import { DEFAULT_MAP_FONT, drawMapGlyph } from './map-glyphs.js';
+import { paintFloor } from './map-floor.js';
 import { drawMapNote, drawMapScaleBar } from './map-furniture.js';
 import { createMapLabelSet, spacedCaps } from './map-labels.js';
 import { keepOffPick, paintMapPick, paintMapVisitor } from './map-signs.js';
@@ -38,13 +39,16 @@ const SHEET_CSS = 600, // the sheet's width in CSS pixels at which a zoom is the
     ['street', 0],
   ];
 
-/** The colours of the ways and rivers drawn over a sheet, and of the dark edge beside each way, as CSS writes them. */
+/** The colours of the ways and rivers drawn over a sheet, of the dark edge beside each way, and of the floor of a house one stands in, as CSS writes them. */
 export const MAP_LINE_COLOURS = Object.freeze({
   river: '#5a9cc4',
   street: '#e6dcc0',
   kerb: 'rgba(40,32,22,.55)',
   road: '#ecd9a8',
   verge: 'rgba(30,22,14,.8)',
+  floor: '#ddd8cb',
+  wall: '#3a3834',
+  stair: '#a9a294',
 });
 
 // The scale bar's view when it stands above a page's footer, set in place each paint.
@@ -296,6 +300,8 @@ function paintVisitor(context, sheet, layers, names, options) {
  * @param {object|null} [options.selection] What is picked: its `x`, `z`, `name`, `world` (on the world sheet, so not here)
  *   and `ref` (the place, which is then named).
  * @param {string} [options.unbuilt=''] The note on a land whose ground is not built yet.
+ * @param {(land: object) => object | null} [options.floor] The floor the visitor stands on, where that is in a house: as `sketchFloor`
+ *   (geometry/premises/floor-sketch.js) gives it.
  * @param {(land: object) => HTMLCanvasElement} [options.plain] The land's sheet without its shading, shown while the
  *   `terrain` layer is off.
  * @param {(land: object) => object[]} [options.plots] The footprints of the land's buildings: `{ x, z, w, d, r, c, f }`
@@ -340,6 +346,7 @@ export function paintLandSheet(context, view, options) {
     unbuilt = '',
     plain,
     plots,
+    floor,
     marks = [],
     markOpen = () => true,
     placeOpen = () => true,
@@ -393,8 +400,10 @@ export function paintLandSheet(context, view, options) {
     land.size * k,
   );
   paintLines(context, land, sheet, layers, view, colours);
+  const indoors = floor?.(land) ?? null;
   if (mini) {
     if (plots && k / u >= HOUSES_FROM) paintPlots(context, plots(land), sheet);
+    if (indoors) paintFloor(context, indoors, sheet, colours);
     for (const m of marks) if (m.space === land.id && markShown(m)) drawGlyph(context, 'scenes', sheet.X(m.x), sheet.Z(m.z), u * 0.8);
     return;
   }
@@ -436,6 +445,7 @@ export function paintLandSheet(context, view, options) {
   names.keep(48 * u, foot - 14 * u, 48 * u);
   names.keep(width - 26 * u, foot - 30 * u, 22 * u);
   if (plots && layers.cities && k / u >= HOUSES_FROM) paintPlots(context, plots(land), sheet);
+  if (indoors && layers.cities && k / u >= HOUSES_FROM) paintFloor(context, indoors, sheet, colours);
   paintWorks?.(context, land, sheet, layers);
   paintPlaces(context, land, sheet, layers, names, hits, zoom, painting);
   for (let i = 0; i < figures.length; i++) {

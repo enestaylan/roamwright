@@ -24,14 +24,16 @@
  * @module
  */
 import * as THREE from 'three';
+import { sketchFloor, storeyAt } from '../../geometry/premises/floor-sketch.js';
 import { createWalkInBuilding } from '../premises/walk-in-building.js';
 import { createWalkInKit } from '../premises/walk-in-kit.js';
 import { awakeAt } from '../towns/city-glass.js';
 
 const OVERHEAD = new THREE.Vector3(0, 1, 0),
   PLAIN = new THREE.Color(1, 1, 1); // the sun of a sky that does not tell where it stands
+const CORNERS = 0.3; // of the picture's own darkening of corners: a room's baked light has it already
 const RISE = 32, // steps of the mirrored sky from the horizon to overhead, and as many below it, which no pane reads
-  LIGHT = { through: 0.22, dayWindow: 1.1, sunBounce: 0.5, dayLamp: 0.2 }, // under a world's own sun, which is stronger than a bare scene's
+  LIGHT = { through: 0.22, dayWindow: 1.3, sunBounce: 0.5, dayLamp: 0.32 }, // under a world's own sun, which is stronger than a bare scene's
   CHANGED = 0.004, // how much a colour of the sky changes before the panes mirror another
   SMALL_HOURS = 5, // till when an hour belongs to the evening before
   // the light that falls in at a window, and that of a house front mirrored in it, linear: at night, and by day
@@ -73,8 +75,9 @@ function createMirroredSky() {
  * @param {object} [o.kit] More for `createWalkInKit`: `stuffs`, and other than here `through`, `dayWindow`, `sunBounce`, `dayLamp` ... Its `uniforms` are the land's, if that has any.
  * @param {object} [o.list] The world's own kinds of things. @param {object} [o.reach] As `createWalkInBuilding` takes it.
  * @param {number} [o.eye=1.7] How high the visitor's eye is over their feet, metres.
- * @returns {{ kit: ReturnType<typeof createWalkInKit>, buildings: ReturnType<typeof createWalkInBuilding>[], update: (seconds: number, bodies?: object[]) => void, dispose: () => void }} `update` once a frame, with
- *   whoever else may come to a door (`{ x, y, z, vx, vz, radius }`, `y` at their feet).
+ * @returns {{ kit: ReturnType<typeof createWalkInKit>, buildings: ReturnType<typeof createWalkInBuilding>[], update: (seconds: number, bodies?: object[]) => void, floor: () => object | null, dispose: () => void }} `update` once a frame, with
+ *   whoever else may come to a door (`{ x, y, z, vx, vz, radius }`, `y` at their feet); `floor` is the floor the visitor stands on, null out of doors, for the world's
+ *   map: `map: { sheet: { floor: () => premises?.floor() } }`.
  */
 export function standWorldPremises(world, { plans, kit: more = {}, list, reach, eye = 1.7 }) {
   const { worldGroup: parent, spaces, camera, land, visitor } = world,
@@ -83,6 +86,7 @@ export function standWorldPremises(world, { plans, kit: more = {}, list, reach, 
     buildings = plans.map(plan => createWalkInBuilding({ plan, kit, parent, spaces, list, reach })),
     body = { x: 0, y: 0, z: 0, vx: 0, vz: 0, radius: 0.3, visitor: true },
     light = { day: 1, dusk: 0, wet: 0, dust: 0, nightSky: 1, time: 0 };
+  let corners = 1;
   function lightBy({ env, getHour }) {
     const { day, dusk = 0, wet = 0, dust = 0, moonLit = 1, horizon, zenith, sunDir = OVERHEAD, sunCol = PLAIN } = env, // a world's own sky may tell less
       hour = getHour();
@@ -97,6 +101,9 @@ export function standWorldPremises(world, { plans, kit: more = {}, list, reach, 
     const isAfoot = visitor?.going?.() === 'walk',
       player = visitor?.player;
     light.time += seconds;
+    const wished = buildings.some(({ told }) => told.within) ? CORNERS : 1;
+    corners += (wished - corners) * Math.min(1, seconds * 3);
+    world.picture?.shade?.(corners);
     lightBy(world.sky);
     kit.update(seconds, light);
     camera.updateMatrixWorld();
@@ -108,8 +115,21 @@ export function standWorldPremises(world, { plans, kit: more = {}, list, reach, 
       if (body.vx !== player.vx || body.vz !== player.vz) Object.assign(player, { vx: body.vx, vz: body.vz });
     }
   }
+  // the floor the visitor stands on, as the world's map takes it (`map: { sheet: { floor } }`); one sketch to a storey
+  const sketches = new Map();
+  function floor() {
+    const { x, y, z } = visitor?.where?.() ?? camera.position;
+    for (const { building } of buildings) {
+      const storey = storeyAt(building, [x, y - eye, z]);
+      if (storey === null) continue;
+      const key = `${building.name} ${building.at} ${storey}`;
+      if (!sketches.has(key)) sketches.set(key, sketchFloor(building, storey));
+      return sketches.get(key);
+    }
+    return null;
+  }
   return {
-    ...{ kit, buildings, update },
+    ...{ kit, buildings, update, floor },
     dispose() {
       for (const each of buildings) each.dispose();
       kit.dispose();

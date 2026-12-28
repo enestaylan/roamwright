@@ -8,6 +8,9 @@
  *
  * @module
  */
+import { CHANGES, DAY, EVENING, LECTURES, OFFICE } from '../hours.js';
+import { COMMON, SCIENCE } from '../notices.js';
+
 const WHITE = 0xe3e1da,
   RENDER = 0xe6e7e6,
   FLOORS = 0x8f8880, // the brown-grey storeys of its rear
@@ -34,12 +37,12 @@ const quiet = { floor: { surface: 'tile', colour: 0xbdb8ad, wear: 0.12 }, lamps:
 // What hangs and stands along the corridors of every storey, where no door is in any of them.
 const DRESS = {
   south: [
-    { thing: 'noticeBoard', wide: 2.4, y: 0.95, places: [[19, 18.29]] },
+    { thing: 'noticeBoard', wide: 2.4, texts: [...SCIENCE, ...COMMON], y: 0.95, places: [[19, 18.29]] },
     { thing: 'hoseCabinet', y: 0.7, places: [[10.4, 18.29]] },
     { thing: 'beamSeats', count: 3, places: [[18.2, 20.12, Math.PI]] },
   ],
   north: [
-    { thing: 'noticeBoard', wide: 2.4, y: 0.95, places: [[-20.21, -12.3, Math.PI / 2]] },
+    { thing: 'noticeBoard', wide: 2.4, texts: [...SCIENCE, ...COMMON], y: 0.95, places: [[-20.21, -12.3, Math.PI / 2]] },
     { thing: 'hoseCabinet', y: 0.7, places: [[-20.21, 1.7, Math.PI / 2]] },
     { thing: 'beamSeats', count: 3, places: [[-18.38, -14, -Math.PI / 2]] },
   ],
@@ -487,6 +490,33 @@ export const around = {
     { from: [15.5, 29.9], to: [15.7, 44.6], y: 4.2, wide: 2.4, high: 1.1, open: true, name: 'to SL' }, // a way in the open, with rails
   ],
 };
+
+/** Who is in it and when, for whoever lets people in: `use`, the things or the way of a room they use, `rooms` by name (all that have it, unless told), what they
+ *  do, which `share` of the places is taken (or how `many` there are), and the hours of the clock. */
+export const people = [
+  { use: 'tabletChair', does: 'listen', share: 0.65, hours: LECTURES },
+  { use: 'whiteboard', does: 'teach', many: 1, hours: LECTURES },
+  { use: 'corridor', does: 'walk', many: 24, hours: CHANGES },
+  { use: 'corridor', does: 'walk', many: 4, hours: DAY },
+  { use: 'stair', does: 'walk', many: 12, hours: CHANGES },
+  { rooms: ['hall', 'back'], use: 'beamSeats', does: 'sit', with: ['book', 'coffee', 'laptop'], share: 0.6, hours: DAY },
+  { rooms: ['hall'], does: 'talk', many: 8, hours: CHANGES },
+  { rooms: ['gallerySouth', 'galleryNorth'], use: 'rail', does: 'lean', many: 5, hours: DAY },
+  { rooms: ['corridorSouth', 'corridorNorth'], use: 'beamSeats', does: 'sit', with: ['book', 'phone'], share: 0.35, hours: DAY },
+  {
+    use: 'highStool',
+    does: 'work',
+    share: 0.4,
+    hours: [
+      [9.5, 12.33],
+      [13.5, 17.33],
+    ],
+  },
+  { use: 'swivelChair', does: 'write', share: 0.55, hours: OFFICE },
+  { use: 'computerPlace', does: 'type', share: 0.5, hours: DAY },
+  { use: 'computerPlace', does: 'type', share: 0.25, hours: EVENING },
+  { rooms: ['around'], use: 'sittingWall', does: 'sit', with: ['coffee', 'phone', 'book'], many: 8, hours: DAY },
+];
 
 /** Where one sees it best: `eye` and `look` as `[x, height over its ground floor, z]` in the plan's frame. */
 export const views = [

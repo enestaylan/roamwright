@@ -30,6 +30,7 @@ window.world = await createWorld({
   start: { x: eye[0], z: eye[2], look: [look[0], look[2]] },
   sky: { hour: 10.5, dayMinutes: 0 },
   trees: false,
+  map: { sheet: { floor: () => premises?.floor() ?? null } }, // in the house, the rooms of the storey one stands on
   land: given =>
     createLaidLand({
       ...given,

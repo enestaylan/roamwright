@@ -61,5 +61,12 @@ test('its door opens before the visitor, who walks in', () => {
     premises.update(1 / 60);
   }
   assert.ok(walker.player.z < 5, `stopped at ${walker.player.z.toFixed(1)}`);
+  // and the map has the floor they came to: its door is a gap in the wall
+  const { rooms, walls } = premises.floor();
+  assert.equal(rooms.length, 1);
+  assert.deepEqual(walls.filter(([[, z0], [, z1]]) => z0 === 6 && z1 === 6).map(([[x0], [x1]]) => Math.abs(x1 - x0)), [3.5, 3.5]); // prettier-ignore
+  walker.place(4, 9, 0);
+  walker.applyCamera(world.camera);
+  assert.equal(premises.floor(), null);
   premises.dispose();
 });

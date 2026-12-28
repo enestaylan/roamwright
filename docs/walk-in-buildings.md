@@ -27,7 +27,7 @@ The land has a hole where the building stands: `layGround({ holes: [groundUnder(
 
 ## In a world of `createWorld`
 
-`standWorldPremises` does all of the above for the buildings of a world: their panes and rooms follow the world's sky and hour, their doors its visitor. The land is one that is laid out (`createLaidLand`), with a hole for each. Its `kit` takes what `createWalkInKit` does: `through` is how much of the sun's own light the panes let in, `dayWindow` how much of the sky's.
+`standWorldPremises` does all of the above for the buildings of a world: their panes and rooms follow the world's sky and hour, their doors its visitor. The land is one that is laid out (`createLaidLand`), with a hole for each. Its `kit` takes what `createWalkInKit` does: `through` is how much of the sun's own light the panes let in, `dayWindow` how much of the sky's. On the world's map, one who is in a house has the rooms of the storey they stand on round them, given `map: { sheet: { floor: () => premises?.floor() } }`.
 
 ```js
 import { groundUnder } from 'roamwright/geometry/premises/building-plan.js';

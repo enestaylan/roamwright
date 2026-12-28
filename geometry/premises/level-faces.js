@@ -7,6 +7,7 @@
 import { OPEN_SKY, SIDE, SURFACE, wallFrame } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
 import { convexParts } from '../../math/plane/polygon-cut.js';
+import { SLAB } from './building-plan.js';
 
 /**
  * Lays a convex piece as faces, its height told by the place.
@@ -65,12 +66,14 @@ export function buildBlock(faces, outline, [low, top]) {
 export function buildRail(faces, { from, to, length, y }, { high, colour, hand, filled }, { front = true, back = true } = {}) {
   faces.place(wallFrame(from, to, y).frame, OPEN_SKY);
   if (filled) {
-    const sides = (front ? SIDE.front + SIDE.bottom : 0) + (back ? SIDE.back : 0),
+    const sides = (front ? SIDE.front : 0) + (back ? SIDE.back : 0),
       lengths = Math.max(1, Math.round(length / 1.4)); // light is baked at the corners, and those at its ends stand in the walls
     faces.use(SURFACE.paint, C(colour), 0.1, 0);
     for (let i = 0; i < lengths; i++) {
       const [u0, u1] = [i, i + 1].map(k => (length * k) / lengths);
-      for (const [low, top] of [[-0.05, 0.08], [0.08, high - 0.02]]) faces.slab([u0, u1], [low, top], [-0.1, 0.012], sides); // prettier-ignore
+      // the lower one covers the edge of the floor to its underside: ending over it, it would throw a frayed shadow there
+      faces.slab([u0, u1], [-SLAB, 0.08], [-0.1, 0.012], sides + (front ? SIDE.bottom : 0));
+      faces.slab([u0, u1], [0.08, high - 0.02], [-0.1, 0.012], sides);
     }
   } else {
     faces.use(SURFACE.metal, C(colour), 0.2, 0);

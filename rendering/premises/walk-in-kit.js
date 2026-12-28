@@ -27,6 +27,7 @@ export const FURNITURE_STUFFS = Object.freeze({
 });
 
 const CLEAR = { color: 0xcfdcdc, roughness: 0.06, transparent: true, opacity: 0.16, depthWrite: false },
+  NO_STREET = -1e4, // the height of the street whose mud splashes a wall's foot: far under every room
   NOWHERE = { x0: 0, x1: 1, y0: 0, y1: 1, z0: 0, z1: 1 };
 
 /**
@@ -72,6 +73,7 @@ export function createWalkInKit({
       dayWindow,
       sunBounce,
     });
+  dry.uStreet.value = NO_STREET;
   return {
     ...{ outside, painted, clear, glass, uniforms },
     inside: { ...indoors.materials, clear, flame },

@@ -56,9 +56,9 @@ export const WALK_IN = Object.freeze({
  * @param {Partial<typeof WALK_IN>} [o.reach] Of {@link WALK_IN}, what is otherwise.
  * @param {() => Promise<void>} [o.yieldFrame] Waits for the next frame, while a room is built.
  * @returns {{ building: object, group: THREE.Group, field: object, doors: object[], update: (dt: number, frame: { camera: THREE.Camera, bodies?: object[], visitor?: object }) => void,
- *   settle: () => Promise<void>, told: { seen: number, built: number, shells: number }, dispose: () => void }} `update` takes who is near its doors as `bodies` (`{ x, y, z, vx, vz, radius }`, y
+ *   settle: () => Promise<void>, told: { seen: number, built: number, shells: number, within: boolean }, dispose: () => void }} `update` takes who is near its doors as `bodies` (`{ x, y, z, vx, vz, radius }`, y
  *   their feet), and as `visitor` the one of them whose `vx` and `vz` a revolving door may turn; `settle` waits for the rooms begun; `told` counts the rooms drawn now, those built,
- *   and those whose walls had to be built in the frame that showed them.
+ *   those whose walls had to be built in the frame that showed them, and whether the eye is in one of them.
  */
 export function createWalkInBuilding({ plan, around = plan.around, kit, parent, spaces = null, list, reach = {}, yieldFrame }) {
   const building = readBuilding(plan),
@@ -72,7 +72,7 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
     built = new Map(), // the rooms there are, by their numbers, the last seen at the end
     hung = new Map(), // the doors, likewise
     takeAway = [],
-    told = { seen: 0, built: 0, shells: 0 },
+    told = { seen: 0, built: 0, shells: 0, within: false },
     [cos, sin] = [Math.cos(turn), Math.sin(turn)],
     toPlan = ([x, z]) => [(x - at[0]) * cos - (z - at[1]) * sin, (x - at[0]) * sin + (z - at[1]) * cos],
     toWorld = ([x, z]) => [at[0] + x * cos + z * sin, at[1] - x * sin + z * cos],
@@ -192,6 +192,7 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
       glaze(() => false);
       for (const each of built.values()) each.group.visible = false;
       told.seen = 0;
+      told.within = false;
       return;
     }
     for (const each of hung.values()) each.step(dt, bodies);
@@ -206,6 +207,7 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
     matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).multiply(stands.matrix);
     const seen = sight.look(ask),
       home = sight.cellAt(ex, ey, ez);
+    told.within = home !== null;
     // from within, a room that is seen and not there would be a hole: its walls are built at once
     if (home !== null)
       for (const id of seen)

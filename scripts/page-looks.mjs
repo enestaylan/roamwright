@@ -1,13 +1,13 @@
 /**
  * Looks at a page of `examples/` from given places and saves a still of each, with what the page logged and how it ran.
  *
- *   node scripts/page-looks.mjs <page> [look ...] [--out=looks] [--phone] [--size=1600x900] [--wait=4] [--frames[=free]]
+ *   node scripts/page-looks.mjs <page> [look ...] [--out=looks] [--phone] [--size=1600x900] [--wait=4] [--frames[=free]] [--why]
  *     [--press=KeyM,Equal] [--tap=0.5,0.6]
  *
  * A look is what stands behind `#` or `?` of the page's address (`#view=park`, `?wet`), or, for a world of `createWorld`, a place
  * to stand and one to look at: `name:x,y,z>x,y,z@hour`, where `y` counts from the ground. `--frames` counts the frames of three seconds at
  * each look, and `--frames=free` does so without waiting for the screen, which tells what a frame costs, with the megabytes the page's scripts and
- * its shapes hold. `--phone` is a phone held upright. `--press` presses keys once the page stands, by their codes, and `--tap` taps (or clicks) at a
+ * its shapes hold; `--why` beside it names the functions the longest of them was spent in. `--phone` is a phone held upright. `--press` presses keys once the page stands, by their codes, and `--tap` taps (or clicks) at a
  * share of its width and height; the still is taken a second after.
  */
 import { spawn } from 'node:child_process';
@@ -37,6 +37,26 @@ const site = spawn('python3', ['-u', 'scripts/serve.py', '0'], {
 });
 const told = new Set();
 let browser;
+
+// What a stretch of a cpu profile was spent in: the functions with the most time under them, the page's own only, in milliseconds.
+function spentIn({ nodes, samples, timeDeltas }, [from, to]) {
+  const byId = new Map(nodes.map(node => [node.id, node])),
+    parents = new Map(nodes.flatMap(({ id, children = [] }) => children.map(child => [child, id]))),
+    spent = new Map();
+  let at = 0;
+  samples.forEach((sample, i) => {
+    at += timeDeltas[i] / 1000;
+    if (at < from || at > to) return;
+    const names = new Set();
+    for (let id = sample; id; id = parents.get(id)) {
+      const { functionName, url, lineNumber } = byId.get(id).callFrame;
+      if (functionName !== '(root)')
+        names.add(`${functionName || 'a function'}${url ? ` ${url.split('/').at(-1)}:${lineNumber + 1}` : ''}`);
+    }
+    for (const name of names) spent.set(name, (spent.get(name) ?? 0) + timeDeltas[i] / 1000);
+  });
+  return [...spent].sort((a, b) => b[1] - a[1]).slice(0, 16).map(([name, time]) => `  ${time.toFixed(0)} ms ${name}`); // prettier-ignore
+}
 try {
   const [startup] = await once(createInterface({ input: site.stdout }), 'line'),
     base = 'http://localhost:' + startup.match(/ port (\d+)/)[1] + '/';
@@ -104,25 +124,38 @@ try {
       await page[isPhone ? 'touchscreen' : 'mouse'][isPhone ? 'tap' : 'click'](across * width, down * height);
     }
     if (flags.press || flags.tap) await page.waitForTimeout(1000);
-    let frames = '';
-    if ('frames' in flags)
-      frames = await page.evaluate(
-        () =>
-          new Promise(done => {
-            const from = performance.now();
-            let count = 0,
-              last = from,
-              longest = 0;
-            const tick = now => {
-              count++;
-              longest = Math.max(longest, now - last);
-              last = now;
-              if (now - from < 3000) requestAnimationFrame(tick);
-              else done(` ${((count * 1000) / (now - from)).toFixed(1)} frames a second, the longest ${longest.toFixed(0)} ms`);
-            };
-            requestAnimationFrame(tick);
-          }),
-      );
+    let frames = '',
+      why = [];
+    if ('frames' in flags) {
+      const watch = 'why' in flags ? await context.newCDPSession(page) : null;
+      await watch?.send('Profiler.enable');
+      await watch?.send('Profiler.start');
+      const began = await page.evaluate(() => performance.now()),
+        { rate, longest, at } = await page.evaluate(
+          () =>
+            new Promise(done => {
+              const from = performance.now();
+              let count = 0,
+                last = from,
+                longest = 0,
+                at = from; // when the longest was over
+              const tick = now => {
+                count++;
+                if (now - last > longest) [longest, at] = [now - last, now];
+                last = now;
+                if (now - from < 3000) requestAnimationFrame(tick);
+                else done({ rate: (count * 1000) / (now - from), longest, at });
+              };
+              requestAnimationFrame(tick);
+            }),
+        );
+      frames = ` ${rate.toFixed(1)} frames a second, the longest ${longest.toFixed(0)} ms`;
+      if (watch) {
+        const { profile } = await watch.send('Profiler.stop');
+        why = spentIn(profile, [at - longest - began, at - began]);
+        await watch.detach();
+      }
+    }
     if (flags.frames === 'free')
       frames += await page.evaluate(() => {
         const shapes = new Set(),
@@ -134,6 +167,7 @@ try {
     writeFileSync(`${out}/${name}${isPhone ? '-phone' : ''}.jpg`, await page.screenshot({ type: 'jpeg', quality: 86 }));
     const data = await page.evaluate(() => ({ ...document.querySelector('canvas').dataset }));
     console.log(`${name}:${frames} ${JSON.stringify(data)}`);
+    for (const line of why) console.log(line);
   }
 } finally {
   for (const line of told) console.log(line); // of a page that never stood, too: it says why
