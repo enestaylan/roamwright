@@ -43,7 +43,7 @@ export function createSkyPMREM({ renderer, skyMaterial, dome, cubeSize = 32 }) {
   const returned = { value: new THREE.Vector4(0, 0, 0, 0) }; // what sunlit ground throws back into the shade (returned-light.js)
   const uSky = skyMaterial.uniforms;
 
-  const probeMat = new THREE.ShaderMaterial({
+  const probe = {
     side: THREE.BackSide,
     depthTest: false,
     depthWrite: false,
@@ -72,7 +72,11 @@ export function createSkyPMREM({ renderer, skyMaterial, dome, cubeSize = 32 }) {
       varying vec3 vDir;
       void main() {
         vDir = position;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        #ifdef WHOLE_SKY
+          gl_Position = vec4(position.xy, 0.0, 1.0);
+        #else
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        #endif
       }`,
     fragmentShader: `/* glsl */
       uniform vec3 uSunDir, uZenith, uHorizon, uSunCol, uGlow, uGlowDir, uCloudDir, uCloudLight, uGroundBounce;
@@ -87,7 +91,12 @@ export function createSkyPMREM({ renderer, skyMaterial, dome, cubeSize = 32 }) {
         return (1.0 - anisotropy * anisotropy) / (phaseTerm * sqrt(phaseTerm));
       }
       void main() {
-        vec3 d = normalize(vDir);
+        #ifdef WHOLE_SKY
+          vec2 at = vDir.xy * vec2(3.14159265, 1.57079633); // round the sky, and up it
+          vec3 d = vec3(cos(at.x) * cos(at.y), sin(at.y), sin(at.x) * cos(at.y));
+        #else
+          vec3 d = normalize(vDir);
+        #endif
         vec4 state = vec4(uDay, uLow, uDusk, uDust);
         vec3 hor = atmosphereHorizon(d, uSunDir, uZenith, uHorizon, uSunCol, state);
         vec3 col;
@@ -119,14 +128,16 @@ export function createSkyPMREM({ renderer, skyMaterial, dome, cubeSize = 32 }) {
         }
         gl_FragColor = vec4(min(col, vec3(6.0)), 1.0);
       }`,
-  });
+  };
+  const probeMat = new THREE.ShaderMaterial(probe);
 
   const probeMesh = new THREE.Mesh(new THREE.SphereGeometry(2, 20, 12), probeMat);
   probeMesh.frustumCulled = false;
   const probeScene = new THREE.Scene();
   probeScene.add(probeMesh);
 
-  let pmremRT = null;
+  let pmremRT = null,
+    whole = null; // the sky in one picture, once somebody has asked for it: `{ target, scene, camera }`
   let lastBakeElapsed = -1e9;
   const lastState = {
     sunX: NaN,
@@ -138,6 +149,39 @@ export function createSkyPMREM({ renderer, skyMaterial, dome, cubeSize = 32 }) {
     indoorW: NaN,
     bounceR: NaN,
   };
+
+  function paintWhole() {
+    renderer.setRenderTarget(whole.target);
+    renderer.render(whole.scene, whole.camera);
+  }
+
+  /**
+   * The sky with its clouds as one equirectangular picture, linear, with its smaller copies for what mirrors it dimly. It is made when it is
+   * first asked for and kept up to date with the light from then on. The sun's disc is not in it: a lit surface has its glint already.
+   *
+   * @param {number} [width=512] Points round the sky; half as many up it. The first to ask settles it.
+   * @returns {THREE.Texture} The same one each time.
+   */
+  function picture(width = 512) {
+    if (whole) return whole.target.texture;
+    const target = new THREE.WebGLRenderTarget(width, width / 2, {
+        type: THREE.HalfFloatType,
+        wrapS: THREE.RepeatWrapping,
+        magFilter: THREE.LinearFilter,
+        minFilter: THREE.LinearMipmapLinearFilter,
+        generateMipmaps: true,
+        depthBuffer: false,
+      }),
+      sheet = new THREE.Mesh(
+        new THREE.PlaneGeometry(2, 2),
+        new THREE.ShaderMaterial({ ...probe, side: THREE.DoubleSide, defines: { WHOLE_SKY: '' } }),
+      );
+    target.texture.mapping = THREE.EquirectangularReflectionMapping;
+    sheet.frustumCulled = false;
+    whole = { target, sheet, scene: new THREE.Scene().add(sheet), camera: new THREE.Camera() };
+    bakeNow();
+    return target.texture;
+  }
 
   function bakeNow() {
     const prevTarget = renderer.getRenderTarget(),
@@ -152,6 +196,7 @@ export function createSkyPMREM({ renderer, skyMaterial, dome, cubeSize = 32 }) {
       renderer.shadowMap.autoUpdate = false;
       cubeCam.update(renderer, probeScene);
       pmremRT = pmrem.fromCubemap(cubeRT.texture, pmremRT);
+      if (whole) paintWhole();
     } finally {
       renderer.toneMapping = prevToneMapping;
       renderer.autoClear = prevAutoClear;
@@ -226,11 +271,16 @@ export function createSkyPMREM({ renderer, skyMaterial, dome, cubeSize = 32 }) {
     probeMesh.geometry.dispose();
     probeMat.dispose();
     pmremRT = null;
+    whole?.target.dispose();
+    whole?.sheet.geometry.dispose();
+    whole?.sheet.material.dispose();
+    whole = null;
   }
 
   return {
     init,
     update,
+    picture,
     dispose,
     get texture() {
       return pmremRT?.texture ?? null;
