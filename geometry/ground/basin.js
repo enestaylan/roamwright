@@ -20,7 +20,7 @@ import { cleanOutline } from '../../math/plane/polygon-cut.js';
 
 /** What the rim of a basin is that does not say. */
 export const BASIN_RIM = Object.freeze({ width: 0.4, surface: 'granite', colour: 0x9c9890, wear: 0.4 });
-/** And its floor. */
+/** What the water stands over, under the rim, where the basin tells nothing else: bare grey concrete, a little stained. */
 export const BASIN_FLOOR = Object.freeze({ surface: 'concrete', colour: 0x7c9296, wear: 0.4 });
 
 /**
