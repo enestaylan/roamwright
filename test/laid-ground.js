@@ -1,0 +1,223 @@
+// Ground laid out in areas, in forms that share nothing but the calls: a town's square with a fountain, a park on a slope, a villa's garden with a
+// pool. `?form=square|park|garden`; `looks` of each are in FORMS.
+import * as THREE from 'three';
+import { basinArea, roundOutline } from 'roamwright/geometry/ground/basin.js';
+import { workedHeights } from 'roamwright/geometry/ground/ground-heights.js';
+import { layGround } from 'roamwright/geometry/ground/laid-ground.js';
+import { createCityMaterial, cityUniforms } from 'roamwright/rendering/towns/city-material.js';
+import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
+import { createBasinWater } from 'roamwright/rendering/water/basin-water.js';
+
+const box = (x0, z0, x1, z1) => [[x0, z0], [x0, z1], [x1, z1], [x1, z0]]; // prettier-ignore
+const rect = { x0: -48, z0: -48, x1: 48, z1: 48 };
+
+export const FORMS = {
+  square() {
+    const pool = basinArea({
+      ...{ points: roundOutline(0, 0, 5.5), y: 0, rise: 0.45, depth: 0.6, floor: { surface: 'tile', colour: 0x5f98a0 } },
+      jets: [
+        { x: 0, z: 0, high: 3.2, thick: 0.09 },
+        ...Array.from({ length: 8 }, (_, i) => ({
+          x: Math.cos(i * 0.785) * 4.2,
+          z: Math.sin(i * 0.785) * 4.2,
+          high: 1.6,
+          toX: Math.cos(i * 0.785) * 1.4,
+          toZ: Math.sin(i * 0.785) * 1.4,
+        })),
+      ],
+    });
+    return {
+      ...{
+        rect,
+        basins: [pool],
+        heightAt: workedHeights({ heightAt: (x, z) => x * 0.02 - z * 0.015, grades: [{ points: box(-24, -18, 24, 18), y: 0, blend: 12 }] }),
+      },
+      base: { surface: 'flags', colour: 0x9d978c, wear: 0.5, seed: 1 },
+      areas: [
+        {
+          line: [
+            [-48, 24],
+            [48, 24],
+          ],
+          width: 8,
+          surface: 'asphalt',
+          colour: 0x54545a,
+          rise: -0.13,
+          seed: 2,
+          group: 'road',
+          edge: { width: 0.15 },
+        },
+        { points: box(-24, -18, 24, 18), y: 0, surface: 'setts', colour: 0x9a8f80, edge: { width: 0.35, rise: 0, colour: 0xc9c2b2 } },
+        { points: roundOutline(0, 0, 9), y: 0, surface: 'granite', colour: 0xb7ada0, edge: { width: 0.25, colour: 0x5f5a55 } },
+        ...[-17, 17].map(x => ({
+          points: box(x - 3, -13, x + 3, 13),
+          y: 0.1,
+          surface: 'grass',
+          colour: 0x66803a,
+          edge: { width: 0.35, y: 0.45, colour: 0xc9c2b2, surface: 'stone' },
+        })),
+        pool.area,
+      ],
+      eye: [-19, 5, 21],
+      aim: [2, 0.4, -1], // prettier-ignore
+    };
+  },
+  park() {
+    const y = z => (z > 14 ? 0 : z > -8 ? 2.4 : 4.8);
+    return {
+      ...{
+        rect,
+        basins: [],
+        heightAt: workedHeights({
+          heightAt: (x, z) => -z * 0.12 + Math.sin(x * 0.1) * 0.6,
+          grades: [box(-20, 14, 20, 30), box(-20, -8, 20, 9), box(-20, -30, 20, -13)].map((points, i) => ({
+            points,
+            y: i * 2.4,
+            blend: 5,
+          })),
+        }),
+      },
+      areas: [
+        ...[box(-20, 14, 20, 30), box(-20, -8, 20, 9), box(-20, -30, 20, -13)].map((points, i) => ({
+          points,
+          y: i * 2.4,
+          surface: 'grass',
+          colour: 0x5f7a36,
+          edge: { width: 0.45, rise: 0.06, surface: 'stone', colour: 0xa89c86 },
+        })),
+        ...[box(-3, 14, 3, 30), box(-3, -8, 3, 9), box(-3, -30, 3, -13)].map((points, i) => ({
+          points,
+          y: i * 2.4 + 0.01,
+          surface: 'gravel',
+          colour: 0xb09c78,
+          edge: { width: 0.1, rise: 0.03 },
+        })),
+      ],
+      flights: [
+        {
+          from: [0, 14.4],
+          to: [0, 9],
+          width: 6,
+          steps: 15,
+          y0: y(20),
+          y1: y(0),
+          landings: [{ after: 7, long: 1 }],
+          cheeks: { width: 0.45, rise: 0.25, surface: 'stone', colour: 0xa89c86 },
+          rail: { at: [0.5] },
+        },
+        {
+          from: [0, -7.8],
+          to: [0, -13],
+          width: 6,
+          steps: 15,
+          y0: y(0),
+          y1: y(-20),
+          landings: [{ after: 7, long: 1 }],
+          cheeks: { width: 0.45, rise: 0.25, surface: 'stone', colour: 0xa89c86 },
+          rail: { at: [0.5] },
+        },
+      ],
+      eye: [-13, 6, 36],
+      aim: [1, 2.4, 0], // prettier-ignore
+    };
+  },
+  garden() {
+    const swim = basinArea({
+      points: box(-6, -2, 6, 4),
+      y: 0.6,
+      rise: 0.02,
+      depth: 1.8,
+      full: 0.94,
+      rim: { width: 0.5, colour: 0xd8cfbd, surface: 'stone' },
+      floor: { surface: 'tile', colour: 0x6fc0cc, seed: 15 },
+    });
+    return {
+      ...{
+        rect,
+        basins: [swim],
+        heightAt: workedHeights({ heightAt: (x, z) => -z * 0.05, grades: [{ points: box(-12, -8, 12, 8), y: 0.6, blend: 3 }] }),
+      },
+      areas: [
+        {
+          points: [
+            [-12, -8],
+            [-12, 8],
+            [8, 8],
+            [12, 4],
+            [12, -8],
+          ],
+          y: 0.6,
+          surface: 'wood',
+          colour: 0x9b7650,
+          edge: { width: 0.2, surface: 'wood', colour: 0x7a5a3a, rise: 0 },
+        },
+        {
+          line: [
+            [-4.2, 11],
+            [-6, 20],
+            [6, 34],
+            [20, 40],
+          ],
+          width: 1.6,
+          surface: 'gravel',
+          colour: 0xbda98a,
+          rise: 0.02,
+          edge: { width: 0.08, rise: 0.03, surface: 'metal', colour: 0x6a4a35 },
+        },
+        swim.area,
+      ],
+      flights: [{ from: [-4.2, 11], to: [-4.2, 8], width: 2.4, steps: 5, y1: 0.6, surface: 'wood', colour: 0x9b7650 }],
+      holes: [{ points: box(-10, -20, 10, -8), y: -2 }],
+      eye: [-12, 5.5, 17],
+      aim: [1, 0.4, 0], // prettier-ignore
+    };
+  },
+};
+
+if (typeof document !== 'undefined') {
+  const form = FORMS[new URLSearchParams(location.search).get('form') ?? 'square'](),
+    canvas = document.querySelector('#view'),
+    result = document.querySelector('#result'),
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true }),
+    scene = new THREE.Scene(),
+    camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 500),
+    sun = new THREE.DirectionalLight(0xfff0d8, 3.4),
+    sky = new THREE.Color(0x9fc1e6);
+  renderer.setSize(innerWidth, innerHeight, false);
+  renderer.shadowMap.enabled = true;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  scene.background = sky;
+  scene.add(new THREE.HemisphereLight(0xbcd4f0, 0x6a5c48, 1.6), sun, sun.target);
+  sun.position.set(-40, 38, 30);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(4096, 4096);
+  Object.assign(sun.shadow.camera, { left: -45, right: 45, top: 45, bottom: -45, far: 160 });
+  sun.shadow.normalBias = 0.04;
+  // a sky to be mirrored
+  const dome = new THREE.Scene();
+  dome.background = sky;
+  dome.add(
+    new THREE.Mesh(
+      new THREE.SphereGeometry(50, 16, 8, 0, Math.PI * 2, 0, 1),
+      new THREE.MeshBasicMaterial({ color: 0x4d86cf, side: THREE.BackSide }),
+    ),
+  );
+  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(dome).texture;
+  scene.environmentIntensity = 0.5;
+  const ground = layGround(form),
+    material = createCityMaterial(cityUniforms());
+  for (const { faces } of ground.tiles()) scene.add(cityMesh(faces, material));
+  const water = createBasinWater({ parent: scene, basins: form.basins });
+  water.update(3);
+  camera.position.set(...form.eye);
+  camera.lookAt(...form.aim);
+  renderer.setAnimationLoop(() => {
+    water.update(1 / 60);
+    renderer.render(scene, camera);
+    canvas.dataset.drawn = '';
+    if (result.textContent) return;
+    const { triangles } = renderer.info.render,
+      isDrawn = triangles > 1000 && renderer.getContext().getError() === 0;
+    result.textContent = `${isDrawn ? 'PASS' : 'FAIL'}: ${triangles} triangles of ground and water drawn`;
+  });
+}

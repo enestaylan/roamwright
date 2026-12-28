@@ -77,6 +77,28 @@ test('the map opens and shuts by its key, its mini-map and Esc, and holds the ke
   assert.equal(map.isOpen(), false);
 });
 
+test('the small map stands in the corner and at the size a page asks for', () => {
+  const small = mini => mapOn({ mini }).map.elements.mini;
+  assert.equal(small(true).className, 'wm-mini', 'at the top right, unasked');
+  const other = small({ corner: 'bottom left', size: 180 });
+  assert.equal(other.className, 'wm-mini wm-bottom wm-left');
+  assert.equal(other.style['--wm-mini'], '180px');
+  assert.equal(small({ corner: 'top left' }).className, 'wm-mini wm-left');
+  assert.throws(() => small({ corner: 'middle' }), /corner is one of top right, .*it is middle/);
+  assert.throws(() => small({ wide: 3 }), /wide/);
+});
+
+test("a map is painted in a world's own colours, each over the usual one", () => {
+  const usual = landTint(() => 20, 0),
+    own = landTint(() => 20, 0, { colours: { high: [10, 20, 200] } });
+  assert.ok(own(0, 0, 20)[2] > usual(0, 0, 20)[2] + 5, 'the hills are bluer');
+  assert.notEqual(own(0, 0, 0.1)[0], undefined, 'and the shore is still the usual');
+  const land = mapOn({ colours: { house: [1, 2, 3], river: '#123456' } }).map.state.land;
+  assert.equal(land.plots[1].f, 'rgb(1,2,3)');
+  assert.equal(mapOn().map.state.land.plots[1].f, 'rgb(156,118,86)');
+  assert.throws(() => mapOn({ colours: { hills: [1, 2, 3] } }), /hills/);
+});
+
 test('the open map and the small one are painted, the small one a few times a second', () => {
   const { map } = mapOn();
   map.update(1);
@@ -113,6 +135,24 @@ test('the keys zoom the sheet and show all of it again', () => {
   assert.equal(map.state.zoom, 1.5);
   press('Digit0', map.element);
   assert.equal(map.state.zoom, 1);
+});
+
+test('the arrows move the open sheet, and leave the list of places its own', () => {
+  const { map, press } = mapOn();
+  map.open();
+  map.update(0.01);
+  press('Equal', map.element);
+  map.update(0.01);
+  const { cx, cz } = map.state;
+  press('ArrowRight', map.element);
+  press('ArrowUp', map.element);
+  assert.ok(map.state.cx > cx, 'to the right is east');
+  assert.ok(map.state.cz < cz, 'and up is north');
+  press('ArrowLeft', map.element);
+  press('ArrowDown', map.element);
+  assert.ok(Math.abs(map.state.cx - cx) + Math.abs(map.state.cz - cz) < 1e-9, 'and back again');
+  map.panel.setView('places');
+  assert.equal(map.key({ code: 'ArrowDown', preventDefault: () => assert.fail('the list scrolls') }), false);
 });
 
 test('the list finds a place by half a word or a misspelling, and leads there', () => {

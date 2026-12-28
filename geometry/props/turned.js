@@ -5,6 +5,8 @@
  * @level matter
  * @module
  */
+import { Matrix4 } from 'three';
+import { layFrame } from '../builder/builder-frame.js';
 import { writeShared } from './shared-corners.js';
 
 const TAU = Math.PI * 2,
@@ -158,9 +160,10 @@ function seenInto(profile, thick, floor) {
  * @param {number} [shape.flat=1] How deep it is beside its breadth: under 1 a flask, flat from front to back.
  * @param {(angle: number, height: number) => number} [shape.drawn] How far it strays from round there, 1 for not at all: a hand's work, a
  *   lip drawn out to pour. The angle goes from +z towards +x.
+ * @param {number[]} [shape.at=[0, 0, 0]] Where the upright it is turned round stands, `[x, y, z]` metres.
  * @param {number[]} color Linear colour.
  */
-export function turned(builder, profile, { sides = 16, flat = 1, drawn }, color) {
+export function turned(builder, profile, { sides = 16, flat = 1, drawn, at: [x, rise, z] = [0, 0, 0] }, color) {
   const faces = facings(profile),
     corners = [],
     triangles = [];
@@ -173,7 +176,7 @@ export function turned(builder, profile, { sides = 16, flat = 1, drawn }, color)
         wide = radius * (drawn ? drawn(angle, y) : 1),
         nz = (cos * out) / flat,
         long = Math.hypot(sin * out, up, nz) || 1;
-      corners.push([sin * wide, y, cos * wide * flat, (sin * out) / long, up / long, nz / long, bright]);
+      corners.push([x + sin * wide, rise + y, z + cos * wide * flat, (sin * out) / long, up / long, nz / long, bright]);
     }
   }
   for (let ring = 0; ring < profile.length - 1; ring++) {
@@ -188,6 +191,21 @@ export function turned(builder, profile, { sides = 16, flat = 1, drawn }, color)
     }
   }
   writeShared(builder, corners, triangles, color);
+}
+
+/**
+ * Turns a profile round an upright that stands elsewhere, or leans: a glide under a chair's leg, a tap on a bench, a castor's wheel.
+ *
+ * @param {import('../builder/builder.js').GB} builder The builder of its stuff.
+ * @param {number[] | Matrix4} place Where its foot is, `[x, y, z]` metres, or a frame of its own, for one that leans or lies.
+ * @param {number[][]} profile As `turned` takes it.
+ * @param {object} shape As `turned` takes it.
+ * @param {number[]} color Linear colour.
+ */
+export function turnedAt(builder, place, profile, shape, color) {
+  const takeOff = layFrame(builder, Array.isArray(place) ? new Matrix4().makeTranslation(...place) : place);
+  turned(builder, profile, shape, color);
+  takeOff();
 }
 
 /**

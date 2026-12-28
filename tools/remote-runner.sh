@@ -37,7 +37,10 @@
 #                         site is written there from that build, not on this Mac
 #   RUNNER_REPO2          a second checkout whose build is served beside the first, on RUNNER_SLOT2 (default <slot>main) and
 #                         RUNNER_PORT2 (default the port plus 100), and named to the tool as <ENV>_BASE2 (remote Mac only)
-#   RUNNER_ROOM_MEMORY    how many percent of the remote Mac's memory must be free for a second look of the lanes' there (turns.sh)
+#   RUNNER_FLOOR_KEEP, RUNNER_FLOOR_NEEDS, RUNNER_FLOOR_RESPECT, RUNNER_FLOOR_MOST
+#                         the remote Mac's memory: what no run may use, what each kind needs ("look", "measure"; remote-make.sh's are
+#                         "make", "suite", "small"), and whose share comes first (turns.sh FLOOR_TAKE). Exit code 75: no room there within
+#                         RUNNER_FLOOR_WAIT, or ended there when memory ran short: nothing is wrong with the run, ask again
 #   RUNNER_LOOKS_MOST     how many of the lanes' looks may run there at once while its cores and memory are free too (3; turns.sh)
 #   RUNNER_PW_CARRY       1: the tool drives this Mac's Playwright (<ENV>_PW) and its Chromium builds on the remote Mac, sent once
 #   RUNNER_PRIORITY       non-empty: a gate's or ship's run: on the remote Mac it takes a gate turn (RUNNER_GATE_TURNS, turns.sh),
@@ -96,12 +99,14 @@ KIND="${RUNNER_KIND:-measure}"
 # HOLDS: a measurement that has the remote Mac alone from its start to its end; COUNTS: one that holds the others while it counts
 HOLDS= COUNTS=
 [ "$KIND" != measure ] || [ -n "${RUNNER_HELD:-}" ] || if [ -n "${RUNNER_COUNTS:-}" ]; then COUNTS=1; else HOLDS=1; fi
+RUNNER_FLOOR_KIND=$KIND
 . "$ENGINE_TOOLS_DIR/turns.sh"
 . "$ENGINE_TOOLS_DIR/turn-queue.sh"
 TAKE=$TAKE_TURN GIVE=$RELEASE_TURN HAS="\$TURN"
 [ -z "$HOLDS" ] || { TAKE=$HOLD_TURNS && GIVE=$RELEASE_HOLD && HAS=held; }
 # (a look's turn comes while a gate runs too, which would stop the measurement at once: it is given back then, until the gate ends)
 [ -z "$COUNTS" ] || TAKE="while :; do $WAIT_GATE; $TAKE_TURN; $GATE_LIVE || break; $RELEASE_TURN; done"
+TAKE="$TAKE; $FLOOR_TAKE"
 # GATED: a non-priority run that waits while a gate runs (a measurement, or a heavy look RUNNER_GATE_HOLDS names); PREEMPT: a
 # measurement holding the remote Mac itself, which a gate that begins mid-run stops and runs again after.
 GATED= PREEMPT= LATE=${RUNNER_MEASURE_LATE:-90} STILL=${RUNNER_MEASURE_STILL:-120} MOST=${RUNNER_MEASURE_MOST:-900}
@@ -340,7 +345,9 @@ if [ "$KIND" = look ] && [ -z "${RUNNER_THERE:-}" ] && { [ -n "${RUNNER_HERE:-}"
     [3-9])
       ELSEWHERE=
       TURN_ELSEWHERE=second_mac_free
-      run_here "the second Mac's three turns being taken, or held for a measurement" "$@"
+      full="the second Mac's three turns being taken, or held for a measurement"
+      [ "$(echo $taken)" != 4 ] || full="the second Mac having no memory to spare"
+      run_here "$full" "$@"
       rc=$?
       [ -n "$ELSEWHERE" ] || exit "$rc"
       ;;
@@ -473,8 +480,8 @@ ssh "$HOST" "
   ${SLOT2:+sh ~/$WORK_DIR/servers.sh use $SLOT2 \$\$ && sh ~/$WORK_DIR/servers.sh unstage $SLOT2 $STAGE_TOKEN}
   [ -n \"${RUNNER_KEEP:-}\" ] && mkdir -p ~/$WORK && touch ~/$WORK/keep
   _rw_done=0
-  _rw_clean() { [ \"\$_rw_done\" = 1 ] && return 0; _rw_done=1; $STOP_WATCH; cd ~/$WORK_DIR 2>/dev/null || cd; $LET_GO $GIVE; rm -rf ~/$WORK_DIR/tmp/run-\$\$; }
-  trap '_rw_clean' EXIT
+  _rw_clean() { [ \"\$_rw_done\" = 1 ] && return 0; _rw_done=1; trap \"\" HUP INT TERM; $STOP_WATCH; cd ~/$WORK_DIR 2>/dev/null || cd; $LET_GO $GIVE; rm -rf ~/$WORK_DIR/tmp/run-\$\$; }
+  trap '_rw_clean; $FLOOR_ENDED' EXIT
   trap '_rw_clean; exit 129' HUP
   trap '_rw_clean; exit 130' INT
   trap '_rw_clean; exit 143' TERM

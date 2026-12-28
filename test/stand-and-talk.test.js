@@ -184,6 +184,29 @@ test('the eyes go first, then the head, then the chest', () => {
   if (reached.eye) assert.ok(reached.eye < reached.head);
 });
 
+test('who leans toward what they look at does not stand up from it in one frame as they step off, nor lean in one as they stop', () => {
+  const { motion, clock } = pipeline(),
+    a = person(LOOK, { seed: 0.4 }),
+    tilt = () => a.group.rotation.x;
+  a.pose = 'lean';
+  a.watch = { x: 7, y: 1.6, z: 7 };
+  play(motion, [a], 4, clock);
+  let most = 0;
+  const turns = seconds => {
+    for (let t = 0; t < seconds; t += DT) {
+      const was = tilt();
+      play(motion, [a], DT, clock);
+      most = Math.max(most, Math.abs(tilt() - was));
+    }
+  };
+  const heeds = a.heedLean;
+  assert.ok(heeds > 0.01, `leans ${heeds}`);
+  a.move = motion.newMove(a, a.x, a.z - 0.3, 0.6, undefined, { back: true });
+  turns(0.2);
+  assert.ok(a.heedLean < heeds, 'it lets go');
+  assert.ok(most < 0.012, `${most} radians in one frame`);
+});
+
 test('the hips of one who stands are over one leg, then over the other', () => {
   const { motion, clock } = pipeline(),
     a = person(LOOK, { seed: 0.7 }),

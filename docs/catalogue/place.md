@@ -49,6 +49,34 @@ const { flames, solid } = pitchCamp(kit, { x: 40, z: -12, tents: 5, groundAt });
 
 **Gives back:** How far it goes from its fire, where everything stands, where its fires burn, where people can sit and which way they look, and what bars the way. **Shown by:** [camps-shelters.js](../../examples/camps-shelters.js).
 
+## A caravans' camp with its herd, and a caravan that goes out along the road and comes back
+
+`caravanCamp` of `motion/herds/caravan-camp.js`. The beasts of a caravans' camp by a road: the camp's herd at graze on the open ground to the road's side, a file of pack beasts that walks out along the road, halts a while and comes back, and the places the camp's dogs keep to. Every beast is a crowd member on a timed round (motion/crowds/crowd-routine.js), for a crowd registry to draw. Arithmetic only, worker-safe.
+
+```js
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+import { caravanCamp } from 'roamwright/motion/herds/caravan-camp.js';
+
+const at = (along, across) => [across, along], // the camp's road runs south from the origin
+  { herd, file } = caravanCamp(mulberry32(7), { at, roads: [[[0, 100], [0, 600]]] });
+herd.list.length + file.list.length; // the members of two crowds
+```
+
+**Gives back:** The two crowds' members and where each is told to be, and the dogs' spots, `[x, z, count, reach]` (`beastsAbout`, motion/herds/crowd-beasts.js).
+
+## A copse in a meadow, or the palms and scrub that ring a desert's water
+
+`plantCopse` of `geometry/plants/plant-clumps.js`. Knots of plants set out together, as they grow: a copse of trees in open grass with scrub round its eaves, and the groves about a lake or a spring in a dry land. They say only what stands where; what draws it is the caller's (`rendering/plants/plant-cover.js`).
+
+```js
+import { plantCopse, waterGroves } from 'roamwright/geometry/plants/plant-clumps.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+
+const random = mulberry32(5),
+  plants = waterGroves({ x: 0, z: 0, rx: 60, rz: 40 }, { random });
+plantCopse((kind, x, z, size) => plants.push([kind, x, z, size]), { x: 300, z: 0, random });
+```
+
 ## A crowd of today's people, in the clothes of their city
 
 `paintStreetPeople` of `rendering/towns/street-people.js`. The people of a town of today as one crowd: their looks (geometry/people/crowd-today.js), made on workers, the materials they are drawn with under the town's lamps, and for the few nearest the eye a head of their own (crowd-heads.js).
@@ -266,6 +294,21 @@ time.value += 1 / 60; // each frame
 
 **Gives back:** `strikes`: where each lands, how broad and with what speed. **Ends:** `dispose()`.
 
+## A lecture hall, a cinema or a theatre: rising rows of seats, a stage and what stands on it
+
+`tieredHall` of `geometry/rooms/tiered-hall.js`. A hall whose seats rise in rows before a stage: a lecture hall with desks and sliding boards, a cinema or a theatre with stuffed seats round its front, a council's or a court's. Whoever speaks stands at +z of the first row; the rows climb away to -z.
+
+```js
+import { startRoom } from 'roamwright/geometry/rooms/room-frame.js';
+import { tieredHall } from 'roamwright/geometry/rooms/tiered-hall.js';
+
+const room = startRoom('hall', { x: 0, z: 0 });
+const { heightAt, seats } = tieredHall(room, { wide: 12, rows: 11, rise: 0.3 }); // 11 rows with desks, and two pairs of boards
+tieredHall(room, { kind: 'auditorium', wide: 14, rows: 12, radius: 14, stage: { high: 0.9, deep: 6 }, boards: null }); // a theatre
+```
+
+**Gives back:** In the room's own metres: the floor's height, the seats, where whoever speaks stands, the stage's and `back`, how far behind the first row's front the last one ends.
+
 ## A net of streets, with its crossings and building plots
 
 `planStreets` of `geometry/towns/street-plan.js`. Works out a street plan from its lines: where they meet, how far each street's own strip reaches before the junction begins, the rounded corners between two streets, and the blocks of building ground the streets enclose. Lines may cross at any angle, meet end to side, bend and end. Nothing is drawn here: `street-build.js` lays the streets and `city-lots.js` divides the blocks. Worker-safe.
@@ -400,14 +443,24 @@ place.faults; // what in the map cannot be so, each in words
 `raiseGorge` of `rendering/land/gorge-works.js`. What a land's cells are too broad to draw of a river's gorge: a rock face on each of its walls from under the water to the rim, ice floes that ride its water, and one great stone arch for each road that crosses it.
 
 ```js
+import { Group, MeshStandardMaterial } from 'three';
 import { raiseGorge } from 'roamwright/rendering/land/gorge-works.js';
 
-const { walls, arches, decks } = raiseGorge(river, { group, ground, riverLevel, seaLevel: 0, places, roads, materials: { rock, ice, stone } });
+const river = { line: [[0, -200], [0, -100], [0, 0], [0, 100]], width: 14, mouthT: 1, level: () => 2, gorge: { walls: 9 }, bridges: ['ford'] },
+  { walls, arches, decks } = raiseGorge(river, {
+    group: new Group(),
+    ground: (x, z) => (Math.abs(x) < 8 ? 0 : 24 + 0.01 * z),
+    riverLevel: () => 2,
+    seaLevel: 0,
+    places: { ford: { x: 60, z: -50 } },
+    roads: [{ pts: [[-60, -50], [0, -50], [60, -50]] }],
+    materials: { rock: new MeshStandardMaterial(), ice: new MeshStandardMaterial(), stone: new MeshStandardMaterial() },
+  });
 ```
 
 **Gives back:** Each arch as `{ x, z, dx, dz, len, hw }`, and the floors one walks on.
 
-## A room furnished by its use, in a style of my own
+## A room furnished by its use, in a style of my own: a study, a tavern, an office, a class, a waiting room
 
 `furnishRoom` of `geometry/rooms/room-uses.js`. A room furnished by its use: a study, a bedchamber, a hall to eat in. A use is a list of what stands in such a room and where, and a style is told to all of it at once. A world gives a use of its own as a list like these, with its own kinds in it.
 
@@ -526,9 +579,28 @@ houses.kitAt(kit, 4, 0, 2, 0.3, false, stoneFence, mulberry32(3)); // at x 4, z 
 `raiseTownYards` of `geometry/towns/town-yards.js`. The craft yards of a town, from rows: slipways, seasoning timber, log piles, saw trestles, log rafts and drying racks (geometry/towns/craft-yards.js), corrals of post and rail with their trough and fodder, and boats drawn up on a beach. Each is built into the town's own timber and stone, so a yard is seen as far as the town's quay and piers are, and keeps the visitor off its ground.
 
 ```js
+import { Matrix4 } from 'three';
+import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
 import { raiseTownYards } from 'roamwright/geometry/towns/town-yards.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
 
-raiseTownYards(kit, [{ kind: 'slipway', u: 40, v: 6, rise: 0.4, hull: { length: 20 } }, { kind: 'corral', u: -30, v: 50, r: 9, horses: 4 }], random);
+const M = new Matrix4(), // the town's frame, shared by its builders
+  town = {
+    wood: Object.assign(new GeometryBuilder(), { M }),
+    grey: Object.assign(new GeometryBuilder(), { M }),
+    f: { world: (u, v) => [u, -v], water: 0 },
+    Y: () => 2,
+    solid: () => {}, // told the ground a yard keeps the visitor off
+    herds: [],
+  };
+raiseTownYards(
+  town,
+  [
+    { kind: 'slipway', u: 40, v: 6, rise: 0.4, hull: { length: 20 } },
+    { kind: 'corral', u: -30, v: 50, r: 9, horses: 4 },
+  ],
+  mulberry32(3),
+);
 ```
 
 ## A sky, a storm on the horizon, a bank of cloud or a gateway of a realm unlike the land
@@ -560,6 +632,70 @@ const island = new Group(),
 country.ground(island, { x: 0, z: 0, size: 160, cells: 32, heightAt: groundAt, tint: () => [170, 150, 110], reach: 2000 });
 country.sea(island, { x: 0, z: -900, width: 1800, depth: 900, y: 0.4 });
 ```
+
+## A sports hall, a playing field or a ring to fight in, with its lines, hoops, net and a stand
+
+`playingHall` of `geometry/rooms/playing-hall.js`. A hall or a yard to play in: a court's floor with the lines of one game or of several over each other, the hoops or the net it is played at, bars up a wall and a stand for those who look on.
+
+```js
+import { startRoom } from 'roamwright/geometry/rooms/room-frame.js';
+import { playingHall } from 'roamwright/geometry/rooms/playing-hall.js';
+
+const room = startRoom('sports', { x: 0, z: 0 });
+const { rings, seats } = playingHall(room, { games: ['basketball', 'volleyball', 'badminton'], stand: { rows: 5 }, bars: 8 }); // a school's
+playingHall(room, { games: ['tennis'], net: { thing: 'tennisNet' }, hoops: null, floor: 0x9a5a3c, around: 5 }); // a clay court out of doors
+playingHall(room, { games: [{ long: 14, wide: 14, lines: [{ ring: [0, 0], radius: 5 }] }], hoops: null, stand: { rows: 3 }, floor: 0xb49a6c }); // a ring to wrestle in
+```
+
+**Gives back:** The rings' middles in the world, the seats and the floor's height as `tieredHall` gives them, and how far the floor goes along x and along z, metres.
+
+## A square, a park or a campus: paving, lawns, roads, terraces, walls and steps cut exactly along their edges
+
+`layGround` of `geometry/ground/laid-ground.js`. Ground laid out in areas, as in a park, a square or a campus: paving, lawns, roads and beds, each cut exactly along its edge, some lower or higher than what is beside them, with kerbs and walls where two meet, flights of steps between two levels, and holes where houses stand. One call tells how high it is anywhere, what it is made of, and gives it square by square as faces of the town's material. Worker-safe.
+
+```js
+import { layGround } from 'roamwright/geometry/ground/laid-ground.js';
+import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
+
+const ground = layGround({
+  heightAt: (x, z) => x * 0.03,
+  rect: { x0: -60, z0: -60, x1: 60, z1: 60 },
+  areas: [
+    { points: [[-20, -20], [20, -20], [20, 20], [-20, 20]], surface: 'setts', colour: 0x9a948a, edge: { width: 0.3, rise: 0.02 } },
+    { line: [[20, 0], [60, 4]], width: 6, surface: 'asphalt', colour: 0x55555a, rise: -0.12, group: 'road', edge: { width: 0.15 } },
+  ],
+  flights: [{ from: [-20, 0], to: [-23, 0], width: 5, steps: 6, y0: 0, y1: -0.9 }],
+});
+ground.heightAt(0, 0);
+for (const tile of ground.tiles()) scene.add(cityMesh(tile.faces, material));
+```
+
+**Gives back:** `heightAt(x, z)` is where one stands, on a step and a rim too; `surfaceAt(x, z)` the name of what one stands on; `areaAt(x, z)` its row, or null; `tiles()` goes through `{ x, z, faces }`; `solids` are the flights' rails, as `createSpaces().addSolids` takes them.
+
+## A stream of things that fall, drift or are drawn through the air from one place to another, for ever
+
+`createTumblingStream` of `rendering/effects/tumbling-stream.js`. Things that tumble along a way without end: out of one far point, past the watcher, and into whatever stands at the other end, where the first of them comes out again. A river of statues through a void, wreckage drawn to a whirlpool, leaves down a flue. Each sort is one draw.
+
+```js
+import { BoxGeometry, DodecahedronGeometry, MeshStandardMaterial, Scene } from 'three';
+import { createTumblingStream } from 'roamwright/rendering/effects/tumbling-stream.js';
+
+const scene = new Scene(), stone = new MeshStandardMaterial();
+const river = createTumblingStream({
+  from: [-200, 10, -900],
+  to: [100, 0, 600],
+  speed: 14,
+  sorts: [
+    { shape: new BoxGeometry(1, 3, 1), material: stone, count: 20, size: [40, 60] },
+    { shape: new DodecahedronGeometry(), material: stone, count: 60, size: [2, 9], spin: 0.15 },
+  ],
+  aside: [-60, 60],
+  parent: scene,
+});
+river.update(3); // each frame, the seconds
+```
+
+**Gives back:** `dispose` leaves shapes and materials to their owner. **Ends:** `dispose()`.
 
 ## A street dug up for repair
 
@@ -649,6 +785,30 @@ standOnGround(kit, 'crate', { x: 2.8, z: -1, yaw: 0.3, wood: 0x6d583f });
 ```
 
 **Gives back:** The joints of its parts. **Shown by:** [camps-shelters.js](../../examples/camps-shelters.js).
+
+## A town seen across a strait or a plain, by day and by night
+
+`createFarTown` of `rendering/towns/far-town.js`. A town on a far shore, in two draws: blocks of a coarse grid for its roofs and walls, and a point of light to each lamp, a pixel or two wide however far off it is, lit as the night comes. The rows are those `outlineTown` (geometry/towns/roof-cells.js) makes of a built town.
+
+```js
+import * as THREE from 'three';
+import { createFarTown } from 'roamwright/rendering/towns/far-town.js';
+
+const night = { value: 1 },
+  town = createFarTown({
+    roofs: [[0, 0, 12, 0], [1, 0, 7, 1]],
+    lamps: [[3, 14.5, 6]],
+    colours: [[0.6, 0.5, 0.36], [0.4, 0.3, 0.2]],
+    origin: { x: 900, z: -400 },
+    ground: () => 4,
+    material: new THREE.MeshLambertMaterial({ vertexColors: true }),
+    night,
+  });
+new THREE.Scene().add(town.blocks, town.lights);
+town.tick(); // once a frame
+```
+
+**Gives back:** To be added where the world is drawn; `tick` lights the lamps with the night, once a frame.
 
 ## A town that keeps room for the films played in it
 
@@ -800,6 +960,28 @@ updatePackedWoods(grove, camera); // each frame, before it is drawn
 
 **Gives back:** `eyeMeshes`, `lightMesh`, `shadeMeshes`, `mirrorMeshes`, `update`.
 
+## A world whose ground is a square, a campus, a park or streets, with levels, steps and pools
+
+`createLaidLand` of `rendering/world/laid-land.js`. The land of a world laid out in areas (`layGround`): a square, a campus, a park or a town's streets, with its levels, its steps and its basins, in place of the green valley a world has of itself.
+
+```js
+import { createWorld } from 'roamwright/rendering/world/world.js';
+import { createLaidLand } from 'roamwright/rendering/world/laid-land.js';
+
+await createWorld({
+  name: 'The square',
+  land: given =>
+    createLaidLand({
+      ...given,
+      size: 192,
+      heightAt: (x, z) => z * 0.02,
+      areas: [{ points: [[-20, -20], [-20, 20], [20, 20], [20, -20]], y: 0, surface: 'setts', colour: 0x9a948a, edge: { width: 0.3 } }],
+    }),
+});
+```
+
+**Gives back:** What `createWorldLand` gives, and `solids`, the steps' rails for `spaces.addSolids`; `strikes`, where the fountains fall, for their sound.
+
 ## An army or a herd of great beasts, hundreds of them
 
 `createStrideHerd` of `rendering/animals/stride-herd.js`. Hundreds of one beast in a few draws, each as fine as its distance asks: a figure is baked standing and at the moments of its stride in every one of its skins, and each of the herd is an instance of one of them (rendering/animals/frame-beasts.js).
@@ -910,6 +1092,22 @@ strewThings(kit, [{ kind: 'boulder', x: 0, z: 0, wide: 60, deep: 40, count: 12, 
 ```
 
 **Gives back:** Where each of them stands.
+
+## Bring a settlement's detail in and out as one on approach
+
+`settlementDetail` of `rendering/towns/settlement-detail.js`. A settlement's near groups, cells and moving parts, put into the land together when ready and withdrawn together on departure. The notes are the result of a builder passed to `buildOnApproach` (settlement-approach.js). Only the finished entries stay alive with them, never a worker's plan.
+
+```js
+import { Group } from 'three';
+import { settlementDetail } from 'roamwright/rendering/towns/settlement-detail.js';
+
+const land = { nearGroups: [], ticks: [] }, gate = new Group();
+const notes = settlementDetail(land, { seen: [{ group: gate, x: 0, z: 0, range: 300 }], late: true });
+notes.add(); // hidden until updateNearGroups runs
+notes.remove();
+```
+
+**Gives back:** A builder's notes for buildOnApproach.
 
 ## Buildings of my own kinds on a stage, from a list, with what stops a visitor
 
@@ -1096,6 +1294,25 @@ flock.update(0, 50, 0, 20, 4, seconds); // each frame: round what they fly, how 
 
 **Gives back:** `mesh` to add to the scene, and what sends the flock on its way (`flockFlight`).
 
+## Draw what a town's builders order from a worker: trees, pools, lamplight on walls, plants, masonry
+
+`createSettlementOrders` of `rendering/towns/settlement-orders.js`. What the builders of a town order of the page. They may run in a worker, which has no materials and no meshes, so they hand back plain rows and arrays, and here each order is drawn: its trees in cells, its pools and lit panes, the lamplight on its walls, its plants, its carved pillars, its water, and whatever else is a mesh of the builders' own arrays.
+
+```js
+import { BoxGeometry, Group, Matrix4, MeshStandardMaterial, SphereGeometry } from 'three';
+import { createSettlementOrders } from 'roamwright/rendering/towns/settlement-orders.js';
+
+const leaf = new MeshStandardMaterial(),
+  stand = createSettlementOrders({
+    trees: { palms: { kind: 'palm', models: () => [{ near: new SphereGeometry(2), far: new BoxGeometry(3, 3, 3) }] } },
+    treeMaterial: () => leaf,
+  }),
+  seen = []; // for updateNearGroups, once a frame
+stand({ palms: new Float32Array(new Matrix4().makeTranslation(4, 0, 9).elements) }, { parent: new Group(), seen });
+```
+
+**Gives back:** Draws one order.
+
 ## Drystone walls laid over the fields, near and far
 
 `createWallCells` of `geometry/towns/wall-cells.js`. Puts field walls into the world square by square, their stones near the eye and a plain ridge far off.
@@ -1143,6 +1360,19 @@ console.log(farms[0].angle, tracks[0].pts); // it looks down to the road
 ```
 
 **Gives back:** The yards, their fronts turned `angle` radians; the tracks to them, as roads; and the ground a meadow keeps off, as roads of no length.
+
+## Find what holds a frame as it is built in a drawn world
+
+`createWatchedRaise` of `runtime/loading/watched-raise.js`. Raises things in a world that is being drawn and tells of each that held a frame: it begins on a frame of its own, the frames drawn while it rises are watched, and the longest is told with its name when anyone would have seen it.
+
+```js
+import { createWatchedRaise } from 'roamwright/runtime/loading/watched-raise.js';
+
+const raise = createWatchedRaise({ isDrawn: () => true, onHeld: (id, ms) => console.log(`${id} held a frame for ${ms} ms`) });
+await raise('the mill', async () => {});
+```
+
+**Gives back:** Raises one.
 
 ## Furniture and small things on a stage, from a list, with what stops a visitor
 
@@ -1478,6 +1708,27 @@ const folk = streetCrowd({
 
 **Gives back:** What `walker` made, the walkers of all the spans first.
 
+## People, souls or spirits shut up in a jewel, a sphere, a bubble or a phial
+
+`crowdedOrb` of `rendering/people/crowded-orb.js`. A hollow ball of clear stone packed with figures who writhe in it, so close that none can get away: prisoners in a jewel, souls in a phial, a drowned host in a drop of water. From outside one looks through its skin at those who press against it; from inside its wall shuts out all else. The figures are one draw, and the skin two.
+
+```js
+import { crowdedOrb } from 'roamwright/rendering/people/crowded-orb.js';
+import { createLitRimStone } from 'roamwright/rendering/materials/lit-rim-stone.js';
+
+const orb = crowdedOrb(scene, {
+  at: [0, 30, 0],
+  radius: 18,
+  attitudes: [reaching, curled], // one body in two attitudes, as for the stirring figures
+  material: createLitRimStone(),
+  skin: createLitRimStone({ opacity: 0.4 }),
+  wall: 0x184830,
+  clock, // { value: seconds }, wound on by the world
+});
+```
+
+**Gives back:** `dispose` leaves the materials given to their owner. **Ends:** `dispose()`.
+
 ## Rock faces on the steep walls of a land's mesas, with its roads and rivers left as they run
 
 `createLandCliffs` of `geometry/land/land-cliffs.js`. The cliffs of a land's benches, and of the mesas in its dry basin, as rock: which walls are too steep for the points of its sheet, and where each of them is given a face (`cliff-faces.js`). What people cut or built keeps its ground: no rim is worked where a road climbs the wall or a river falls over it, a wall's foot is left where a road runs along it, and so is every wall the land names.
@@ -1525,6 +1776,25 @@ mirrored.openWater({ id: 'bay', space: 'coast', level: 0, uniforms: water.materi
 ```
 
 **Gives back:** `landWaters` offers all of the land's, once it is baked: its `sea` level, and the uniforms of its `open` water and of its `streams`. `openWater` offers one water by itself, a coast, a harbour or a flood: `id`, the `space` it lies in, `level` in metres where it is sampled, `levelNow` its level now for one that rises, `stands` whether it stands at all now, its `uniforms`, more `materials` of its own, `minX`, `maxX`, `minZ` and `maxZ` where it is looked for, a point every `step` metres, where `groundAt` lies under it, and none further than `maxCellDistance` metres from the eye (0 for no limit).
+
+## Sheaves standing in rows on reaped fields, or the trees of a planted grove
+
+`createFieldOrchard` of `geometry/plants/field-rows.js`. What stands in rows on the parcels of worked fields (`irrigated-fields.js`), square of ground by square: the stooks of a reaped parcel down the lanes of its strip, and the trees of an orchard or a date grove, one to each square of its rows. The parcels bend with the land, and the rows with them.
+
+```js
+import { createIrrigatedFields } from 'roamwright/geometry/plants/irrigated-fields.js';
+import { createFieldOrchard } from 'roamwright/geometry/plants/field-rows.js';
+import { createNoise } from 'roamwright/math/numbers/noise.js';
+import { createHash, mulberry32 } from 'roamwright/math/numbers/random.js';
+
+const fields = createIrrigatedFields({ noise: createNoise(7).vnoise, hash: createHash(7) }),
+  parcelAt = (x, z) => fields.fieldsAt(x, z, [], Infinity, true),
+  plantOrchards = createFieldOrchard({ fields, parcelAt, isPlanted: parcel => parcel.use === 'grove' }),
+  palms = [];
+plantOrchards([9000, 9200, 9000, 9200], mulberry32(3), (kind, x, z, size) => palms.push([x, z, size]));
+```
+
+**Gives back:** Plants those that stand in the square [x0, x1, z0, z1).
 
 ## Ships at their berths, told by a world's builders one by one
 
@@ -1750,6 +2020,19 @@ placeOn(net.lanes[0], 12, {}); // twelve metres along the first lane: `{ x, z, d
 
 **Gives back:** `crossings`: where people cross, by the numbers the lanes give; twice the street's number, one more at its far end. **Shown by:** [modern-town-traffic.js](../../examples/modern-town-traffic.js).
 
+## The lit and paved streets of several towns drawn by one ground
+
+`packStreetMaps` of `rendering/towns/street-atlas.js`. The street maps of several towns side by side in one texture, so that the ground's shader reads one however many towns stand on it. Empty columns between two keep one town's edge from bleeding into the next in the texture's smaller copies. A town that may go dark has a second copy of its map with no lantern light in it, so that putting its lamps out touches neither a shader nor the graphics card.
+
+```js
+import { packStreetMaps } from 'roamwright/rendering/towns/street-atlas.js';
+
+const map = { width: 2, depth: 1, data: new Uint8Array(8).fill(200), dark: true },
+  atlas = packStreetMaps([map]); // map.x0 is 0 and map.darkX0 is 18: the columns its two copies begin at
+```
+
+**Gives back:** The atlas, smoothed and with its smaller copies; its bytes are let go once they are on the card.
+
 ## The lush, the parched and the shaded reaches of open country in the ground's own colours
 
 `colourOpenCountry` of `geometry/land/open-country-colour.js`. The tones of a land's open country laid over its sheet's own: lush and parched by the lie of the land and its soil, and the shaded floor of its woods (`open-country.js` says where each lies). What must keep its own colour (trodden, tilled, sandy, white, a face of rock) is the caller's to say. Plain arithmetic, for a worker as for the page.
@@ -1890,6 +2173,22 @@ trees.update(camera.position); // each frame
 
 **Gives back:** `update`, once a frame: draws those near the eye in full and the rest lightly. **Shown by:** [modern-town.js](../../examples/modern-town.js).
 
+## The water and the jets of a fountain, a basin or a pool of any outline
+
+`createBasinWater` of `rendering/water/basin-water.js`. The water of basins and pools of any outline (`basinArea`, geometry/ground/basin.js): clear when one looks down into it, a mirror of the sky from the side, stirred by a light wind, with rings that run out from where its jets fall back; and those jets. All sheets are one draw, the jets two more.
+
+```js
+import * as THREE from 'three';
+import { basinArea, roundOutline } from 'roamwright/geometry/ground/basin.js';
+import { createBasinWater } from 'roamwright/rendering/water/basin-water.js';
+
+const pool = basinArea({ points: roundOutline(0, 0, 5), y: 0, jets: [{ x: 0, z: 0, high: 2 }] }),
+  water = createBasinWater({ parent: new THREE.Group(), basins: [pool] });
+water.update(1 / 60); // each frame, the seconds since the last
+```
+
+**Gives back:** `strikes`: where the jets fall in, for a sound there; `setJets` turns the fountain off and on. **Ends:** `dispose()`.
+
 ## Things and houses from rows of data in one group that is shown, hidden or moved as one
 
 `createStoodGroup` of `rendering/props/stood-group.js`. What rows of data stand on a set, in one group of its own: houses and things together, made a few at a time so that frames can be drawn between them. For a scene's set to show, to hide and to hang where it will.
@@ -1901,6 +2200,22 @@ const group = await createStoodGroup(set, { name: 'the camp', things: [{ kind: '
 ```
 
 **Gives back:** The group, hung nowhere yet.
+
+## Thousands of planned plants or stones turned into instanced batches, leaning and tinted
+
+`copiesInCells` of `geometry/land/cover-copies.js`. The plants and stones of a country, once each has its place, made into the copies they are drawn as: a matrix and a tint to each, by cells of ground, so that only the cells near by are drawn. It is done on a worker or on the page, and comes out the same.
+
+```js
+import { copiesInCells, createCoverCopies } from 'roamwright/geometry/land/cover-copies.js';
+import { createHash, mulberry32 } from 'roamwright/math/numbers/random.js';
+
+const makeCopies = createCoverCopies({ hash: createHash(7) }),
+  random = mulberry32(3),
+  bushes = [[4, 0, 9, 1.1, 0.3, 0], [260, 0, 12, 0.8, 2.1, 0]]; // x, y, z, size, yaw, how steep
+for (const cell of copiesInCells(bushes, 192)) console.log(makeCopies({ tones: [0xffffff, 0xe8e0c8] }, cell, random).matrices.length / 16);
+```
+
+**Gives back:** The places of each cell that has any, in the order they came.
 
 ## Tiers of benches round a floor, for a council, a lecture or a play
 

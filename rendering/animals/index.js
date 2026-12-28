@@ -1,7 +1,7 @@
 /** Animals: beasts, birds, fish, insects and creatures of any kind, alone, in herds and in swarms: what `roamwright` gives of them. @module */
 
 export { DEFAULT_LIVESTOCK_CASTS, createLivestockCache } from './farm-livestock.js';
-export { createStaticBeastLod } from './static-beast-lod.js';
+export { beastSkins, createStaticBeastLod, standBeastLines } from './static-beast-lod.js';
 export { createFallenHerd, onItsSide } from './fallen-herd.js';
 export { createStillHerds } from './still-herd.js';
 export { rigHorse, rigHorseAtOnce } from './animal-horse-figure.js';

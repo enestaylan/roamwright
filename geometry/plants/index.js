@@ -1,11 +1,13 @@
 /** What grows: trees, shrubs, grass, crops and leaves: what `roamwright` gives of them. @module */
 
 export { ROOT_TIP_SHARE, buildRootTube, growRootBranch, rootRadius } from './plant-roots.js';
-export { MARSH_DEPTHS, marshBeds, planShoreReeds } from './shore-reeds.js';
+export { MARSH_DEPTHS, QUAY_REEDS, marshBeds, planShoreReeds, quayReeds } from './shore-reeds.js';
 export { CREEPERS } from './creeper-kinds.js';
 export { HERBS } from './herb-kinds.js';
 export { MARSH_PLANTS } from './marsh-kinds.js';
 export { creeperGeometry } from './plant-creeper.js';
+export { createFieldOrchard, createFieldStooks, FIELD_ORCHARD, STOOK_ROWS } from './field-rows.js';
+export { COPSE, plantCopse, WATER_GROVES, waterGroves } from './plant-clumps.js';
 export { blossomGeometry, createPlantList, GARDEN_PLANT_SEEN } from './plant-garden.js';
 export { HERB_DRIFTS, createDrifts, herbGeometry } from './plant-herb.js';
 export { marshGeometry } from './plant-marsh.js';
@@ -59,3 +61,4 @@ export { partsGeometry } from './foliage.js';
 export { createPlantTints } from './plant-tints.js';
 export { createTrees } from './plant-trees.js';
 export { laidCrown } from './laid-crown.js';
+export { crownRoosts } from './crown-roosts.js';

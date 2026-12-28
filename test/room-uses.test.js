@@ -29,6 +29,32 @@ test('a small room keeps what matters most', () => {
   assert.ok(placed.length < furnishRoom(startRoom('hall', { x: 0, z: 0 }), 'bedchamber', ROOM).placed.length);
 });
 
+test('rows of one thing: as many as go in, in ranks, all looking one way', () => {
+  const chairs = (wide, deep) =>
+      furnishRoom(startRoom('class', { x: 0, z: 0 }), [{ thing: 'shellChair', rows: [6, 5], yaw: Math.PI, aisle: 0.4 }], { wide, deep })
+        .placed,
+    [large, small] = [chairs(9, 9), chairs(2.4, 2)];
+  assert.equal(large.length, 30);
+  assert.equal(new Set(large.map(({ z }) => z.toFixed(3))).size, 5);
+  assert.ok(small.length < 12 && small.length > 3);
+  assert.ok([...large, ...small].every(({ yaw }) => yaw === Math.PI));
+});
+
+test('who sits in a class or at the computers faces the board', () => {
+  for (const [use, seat] of [
+    ['classroom', 'tabletChair'],
+    ['computerRoom', 'swivelChair'],
+  ]) {
+    const { placed } = furnishRoom(startRoom(use, { x: 0, z: 0 }), use, { wide: 9, deep: 8, doors: [[3.5, 4]] }),
+      seats = placed.filter(({ thing }) => thing === seat);
+    assert.ok(seats.length > 8 && placed.some(({ thing, z }) => thing === 'rollScreen' && z < -3.5));
+    assert.ok(
+      seats.every(({ yaw }) => Math.cos(yaw) < -0.99),
+      `${use}: every seat looks to the back wall`,
+    );
+  }
+});
+
 test('a use, a kind and a style of a world of its own', () => {
   const list = createKindList();
   defineKind('thing', 'couch', { ...THINGS.settle, title: 'Couch', usual: { wide: 1.8, deep: 0.7, high: 0.34 } }, { list });
