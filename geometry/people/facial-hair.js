@@ -407,22 +407,22 @@ function shadeUnder(look) {
  */
 function sweptWarp(warp, line) {
   const moved = line.map(([x, y]) => {
-      const p = [x, y, before(x, y, LIE)];
-      return warp(p, [0, 0, 0]).map((v, k) => v - p[k]);
+      const skin = [x, y, before(x, y, LIE)];
+      return warp(skin, [0, 0, 0]).map((v, k) => v - skin[k]);
     }),
     [first, last] = [moved[0], moved[moved.length - 1]],
     far = line[line.length - 1][0];
-  return (p, out) => {
-    warp(p, out);
-    const ax = Math.abs(p[0]),
-      side = p[0] < 0 ? -1 : 1,
+  return (place, out) => {
+    warp(place, out);
+    const ax = Math.abs(place[0]),
+      side = place[0] < 0 ? -1 : 1,
       s = clamp((ax - line[0][0]) / (far - line[0][0]), 0, 1),
       i = clamp(line.findIndex(([x]) => x > ax) - 1, 0, line.length - 2),
       f = clamp((ax - line[i][0]) / (line[i + 1][0] - line[i][0]), 0, 1),
       even = k => lerp(first[k], last[k], s) + WITH_SKIN * (lerp(moved[i][k], moved[i + 1][k], f) - lerp(first[k], last[k], s));
-    out[0] = p[0] + side * even(0) * sstep(0, 12, ax);
-    out[1] = p[1] + even(1);
-    out[2] = Math.max(out[2], p[2] + even(2));
+    out[0] = place[0] + side * even(0) * sstep(0, 12, ax);
+    out[1] = place[1] + even(1);
+    out[2] = Math.max(out[2], place[2] + even(2));
     return out;
   };
 }

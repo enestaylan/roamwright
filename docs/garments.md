@@ -69,9 +69,27 @@ const shirt = { cut: 'buttoned shirt', colour: 0xe9ebee, hem: 0.8, curved: 0.05,
 const guest = createPerson({ wears: [{ cut: 'jeans', colour: 0x2f3d55 }, shirt] }, { kinds: todaysGarments(), material: sewnClothes() });
 ```
 
-`curved` gives it round tails, `lined` draws its inner side so far above the hem, `ironed` leaves it only the long soft folds a body makes, `cuffs` buttons its cuffs, `pocket` sews one on its breast, `open` says how far it is undone, and `collar` how its collar lies (`addFoldedCollar`). Trousers with `taut` near 1 hang straight to the hem.
+`curved` gives it round tails, `lined` draws its inner side so far above the hem, `ironed` leaves it only the long soft folds a body makes, `cuffs` buttons its cuffs, `pocket` sews one on its breast, `open` says how far it is undone, and `collar` how its collar lies (`addFoldedCollar`). Trousers with `taut` near 1 hang straight to the hem, and `heel` leads them out over the heel of a shoe.
 
 A watch, a bracelet and rings are `armBands` and `fingerRings` in the look (`geometry/people/worn-bands.js`).
+
+## A pendant on a chain
+
+`pendant` in a look hangs one round the neck, on the skin under whatever collar there is (`geometry/people/neck-chain.js`):
+
+```js
+import { createPerson } from 'roamwright/rendering/people/person.js';
+import { todaysGarments } from 'roamwright/geometry/people/wardrobe-today.js';
+import { sewnClothes } from 'roamwright/rendering/materials/sewn-clothes.js';
+
+const open = [[1.47, 0.036], [1.39, 0.002], [1.38, -0.01]]; // how far a shirt is undone: heights, and half the gap there
+createPerson(
+  { wears: [{ cut: 'buttoned shirt', open }], pendant: { form: 'eagle', falls: 0.01, dark: 0.9, chain: { thick: 0.0015 } } },
+  { kinds: todaysGarments(), material: sewnClothes() },
+);
+```
+
+`form` is one of `PENDANT_FORMS` (`'eagle'`, `'leaf'`, `'sun'`, `'drop'`, `'disc'`), `high` and `deep` its size in metres, `falls` how far under the pit of the throat it hangs, `metal` its colour and `dark` how far its grooves have tarnished. With `sewnClothes` the metal mirrors the sky on its ridges. For a form of your own give `strokes`: lines that swell and thin and stand up round, or are `cut` in (`geometry/shapes/drawn-relief.js`). The same `pendant` lies on a table or hangs on a hook by itself (`geometry/people/pendant-part.js`).
 
 ## A garment of your own
 

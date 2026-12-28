@@ -80,7 +80,7 @@ export const person = {
   },
   wears: [
     { cut: 'shoes', colour: 0x17181a, kind: 'sneaker' },
-    { cut: 'trousers', colour: 0x18181b, wide: 1.02, knee: 1.14, ankle: 1.24, folds: 0, stiff: 0.6, taut: 0.3 },
+    { cut: 'trousers', colour: 0x18181b, wide: 1.02, knee: 1.12, ankle: 1.14, heel: 0.094, folds: 0, stiff: 0.6, taut: 0.3 },
     {
       cut: 'buttoned shirt',
       colour: 0xe9ebee,

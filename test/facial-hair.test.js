@@ -4,6 +4,8 @@ import { farNet } from '../geometry/people/far-face.js';
 import { hangBeard } from '../geometry/people/far-beard.js';
 import { beardOutline, growMoustache } from '../geometry/people/facial-hair.js';
 import { BEARDS, beard, hairlineAt } from '../geometry/people/hair-cuts.js';
+import { FleshMesh, STRANDS } from '../geometry/people/flesh-mesh.js';
+import { headMesh } from '../geometry/people/head-mesh.js';
 import { cutOf, moustacheOf } from '../geometry/people/hair-choice.js';
 import { fromAfar } from '../geometry/people/hair-single.js';
 
@@ -115,6 +117,36 @@ test('a moustache is as long, as broad and as high at its tips as it is told', (
   assert.equal(typeof growMoustache, 'function');
   const { long, tips } = moustacheOf({ moustache: { long: 70, tips: 12 } });
   assert.deepEqual([long, tips], [70, 12]);
+});
+
+test('over a smile a moustache rises in one sweep, and does not fold where the skin is drawn up', () => {
+  // the skin lifted by 20 mm beside the corners of the mouth, and nowhere else
+  const smile = (p, out) => {
+      out[0] = p[0];
+      out[1] = p[1] + 20 * Math.exp(-(((Math.abs(p[0]) - 28) / 9) ** 2));
+      out[2] = p[2];
+      return out;
+    },
+    highest = warp => {
+      const mesh = new FleshMesh(24000, STRANDS),
+        points = [];
+      let seed = 1;
+      const chance = () => (seed = (seed * 16807) % 2147483647) / 2147483647,
+        set = (p, out) => {
+          points.push([p[0], p[1]]);
+          return Object.assign(out, p);
+        };
+      growMoustache(
+        { mesh, warp, set, chance, before: new Set() },
+        { mesh: headMesh() },
+        { colour: [0.1, 0.1, 0.1] },
+        { long: 60, wide: 1.4 },
+      );
+      return Math.max(...points.filter(([x]) => Math.abs(x) > 20 && Math.abs(x) < 36).map(([, y]) => y));
+    },
+    still = highest((p, out) => Object.assign(out, p)),
+    risen = highest(smile) - still;
+  assert.ok(risen > 2 && risen < 14, `${risen} mm`);
 });
 
 test('from afar the chin under a long beard is covered where a head keeps its likeness', () => {

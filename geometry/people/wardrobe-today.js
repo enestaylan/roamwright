@@ -175,6 +175,7 @@ function top({
  * @param {number} [o.hem=0.03] The height they end at.
  * @param {number} [o.wide=1.02] How many times as wide as plain trousers they are at the thigh, `knee` at the knee and `ankle` at the hem.
  * @param {number} [o.rise=1.035] How high they are worn.
+ * @param {number} [o.heel] How far behind the leg's middle their back is led over the heel of a shoe, metres (0.09 for those of today); without it they fall as they are cut.
  * @param {number} [o.taut=0] How far they keep the form they are cut in all the way down, 0 to 1: pressed cloth, which does not gather at the knee.
  */
 function trousers({ fem, hem = 0.03, wide = 1.02, knee = 1, ankle = 1, rise = 1.035, long = 1.004, taut = 0, ...how }) {

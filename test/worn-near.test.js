@@ -79,3 +79,16 @@ test('square shoulders stand higher at their ends, and the hands hang where they
     Math.min(...Array.from({ length: position.length / 3 }, (_, i) => (skinIndex[i * 4] === HAND_L ? position[i * 3 + 1] : 9)));
   assert.ok(Math.abs(lowest(square) - lowest(common)) < 1e-6);
 });
+
+test('trousers told of a heel go out over it behind, and nowhere else', () => {
+  const legOf = words => bodyOf({ wears: [{ cut: 'trousers', colour: 0x18181b, ...words }] }).position,
+    [cut, led] = [legOf({}), legOf({ heel: 0.094 })],
+    behind = at =>
+      Math.min(...Array.from({ length: at.length / 3 }, (_, i) => (at[i * 3 + 1] > 0.05 && at[i * 3 + 1] < 0.1 ? at[i * 3 + 2] : 0)));
+  assert.equal(cut.length, led.length);
+  assert.ok(behind(led) < behind(cut) - 0.003 && behind(led) < -0.088, `${behind(led)} and ${behind(cut)}`);
+  // (cloth is let fall anew: its folds at the knee lie a little otherwise)
+  const above = Array.from({ length: cut.length / 3 }, (_, i) => i * 3).filter(i => cut[i + 1] > 0.3),
+    moved = above.reduce((sum, i) => sum + Math.abs(cut[i + 2] - led[i + 2]), 0) / above.length;
+  assert.ok(moved < 0.002, `${moved} m`);
+});

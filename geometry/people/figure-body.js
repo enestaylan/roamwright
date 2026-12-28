@@ -329,6 +329,7 @@ function buildBody(kit, look, seed, lod) {
  * A look's `scar`, `wound` and its person's `scars` lie where they are seen on the person, +x their left, whichever their hand is.
  * `armBands` are bands of metal or hide round the arms of a near body, `{ left, right }`, each `{ heights, width, colour }`: their heights (figure units from the
  * shoulder, so below 0) and how wide each is, on the wrist itself, under the end of a sleeve, where it is `bare`, and with a `dial` a watch: `{ colour, rim }`, `radius` and `high` in metres; `fingerRings` the rings on the first bones of the fingers, `{ left: { 1: 0xc8c4b8 } }`, by hand and finger, 0 the first; one may be told whole: `{ colour, wide, thick, stone: { colour, radius, long } }`, the sizes in metres and `long` how many times as long as broad the stone is.
+ * `pendant` hangs one on a chain round the neck of a near body (neck-chain.js, pendant-part.js): its `form` or own `strokes`, `high`, `metal`, how far it `falls`, its `chain`.
  * A look with bodyFur grows a fine coat over its exposed trunk and limbs, leaving the face, hands and soles bare.
  * Optional anatomy on a look: `limbFolds` gives the signed forward bend, in figure metres,
  * halfway down each forearm and shin (left, right). Endpoints keep their solved hand and foot placements.
