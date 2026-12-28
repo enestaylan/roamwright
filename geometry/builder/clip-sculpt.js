@@ -6,12 +6,17 @@
  */
 
 /**
- * Adds a sculptMesh, tinted between two colours by its first channel. `cut(dir)` leaves out what it is true for; the triangles its edge
+ * Adds a sculpted shape, tinted between two colours by its first channel. `cut(dir)` leaves out what it is true for; the triangles its edge
  * crosses are clipped where the edge runs (found by halving along each crossed side), so the edge is a smooth line and not the sphere's
  * triangles.
  *
  * @param {GeometryBuilder} builder Added to, at its own place (`ox`, `oy`, `oz`) and on its own bone.
- * @param {object} sculptedMesh The shape, as a sculptor gives it.
+ * @param {object} sculptedMesh The shape, as `sculptMesh` gives it.
+ * @param {ArrayLike<number>} sculptedMesh.P Its positions, three numbers to a vertex.
+ * @param {ArrayLike<number>} sculptedMesh.N Its normals, three to a vertex.
+ * @param {ArrayLike<number>} sculptedMesh.A How far each vertex goes to the second colour, 0 to 1.
+ * @param {ArrayLike<number>} sculptedMesh.B How bright each vertex is.
+ * @param {ArrayLike<number>} sculptedMesh.D The direction each vertex was sculpted in, three to a vertex: what `cut` is asked about.
  * @param {object} look
  * @param {number[]} look.color Linear colour.
  * @param {number[]} look.secondColor The one it runs into where the shape says so.
