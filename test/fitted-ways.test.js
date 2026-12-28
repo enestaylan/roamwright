@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { fillGap, footOfDoor, leadToWays, landingsOf } from '../geometry/ground/fitted-ways.js';
+import { fillGap, footOfDoor, groundThrough, inOneFall, leadToWays, landingsOf } from '../geometry/ground/fitted-ways.js';
 import { workedHeights } from '../geometry/ground/ground-heights.js';
 import { insidePolygon } from '../math/plane/polygon.js';
 
@@ -99,4 +99,27 @@ test('steps meet a level landing at both ends, on land held at points far apart 
     assert.ok(Math.abs(held(x, -2.6) + 0.93) < 0.05, `foot at ${x}: ${held(x, -2.6)}`);
   }
   assert.ok(Math.abs(held(20, 0) - 2) < 1e-6); // far off the land is as it was
+});
+
+test('flights that follow one another share one fall, and the ground between them never climbs again', () => {
+  // told the wrong way about, on a land with a hump between them; the third lies aside and is no part of the row
+  const heightAt = (x, z) => z * 0.1 + (z > -9 && z < -5 ? 0.8 : 0),
+    set = [
+      { from: [0, 0], to: [0, -3], width: 6, y0: 0, y1: -0.9 },
+      { from: [0, -12], to: [0, -9], width: 6, y0: -1.2, y1: -0.3 },
+      { from: [30, 0], to: [30, -3], width: 6, y0: 5, y1: 4 },
+    ],
+    [upper, lower, aside] = inOneFall(set, { heightAt, fall: 0.01 });
+  assert.ok(Math.abs(upper.y1 - lower.y1 - 0.06) < 1e-9, `${upper.y1} to ${lower.y1}`); // 6 m on, 1 cm a metre
+  assert.ok(Math.abs(upper.y0 - upper.y1 - 0.9) < 1e-9 && Math.abs(lower.y1 - lower.y0 - 0.9) < 1e-9); // each keeps its rise
+  assert.deepEqual([lower.from, lower.to], [set[1].from, set[1].to]);
+  assert.deepEqual(aside, set[2]);
+});
+
+test('a ground through known heights meets them, and runs from one to the other without a hump', () => {
+  const heightAt = groundThrough([[0, 0, 2], [20, 0, 0]], { soft: 1 }), // prettier-ignore
+    along = Array.from({ length: 21 }, (_, x) => heightAt(x, 0));
+  assert.ok(Math.abs(along[0] - 2) < 0.01 && Math.abs(along[20]) < 0.01);
+  assert.ok(Math.abs(along[10] - 1) < 1e-9);
+  assert.ok(along.every((y, i) => !i || y <= along[i - 1] + 1e-9));
 });
