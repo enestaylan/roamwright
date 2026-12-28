@@ -22,7 +22,8 @@ const boxOf = ([x0, z0, x1, z1]) => {
 /**
  * Reads one stair of a storey.
  *
- * @param {object} told Its row in the plan: `area`, or `round`, the middle of a round one.
+ * @param {object} told Its row in the plan: `area`, or `round`, the middle of a round one; `up`, the way of its first step; `turns` and to which `hand`; `wide`; `rise`, about how high a step
+ *   is; `surface` and `colour`; its `rail`. A round one has `well`, `wide`, `turn`, `from` and `steps`.
  * @param {{ storey: object, where: string, style: object }} o The storey, its name for an error, and the building's `style`.
  * @returns {object} `flights` with their `landing`, or `round`, the words of `roundStair` with `at`; the `hole` over it, and that as convex `pieces`; the `gate` one arrives by, two points, and the
  *   `mouth`, the side of the hole that has no rail; and what it `keeps` free, on its own floor and on the one above.

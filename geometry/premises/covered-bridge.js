@@ -20,6 +20,7 @@ const FLOOR = 0.35, // metres its floor is thick
   ROOF = 0.25,
   WALL = 0.14,
   LOOK = Object.freeze({ surface: 'concrete', colour: 0xb9b4a8, wear: 0.35 }),
+  OUTER = Object.freeze({ surface: 'render', colour: 0xcfc8ba }),
   INNER = Object.freeze({ surface: 'paint', colour: 0xdedad0, wear: 0.05 }),
   RAIL = Object.freeze({ high: 1.05, colour: 0x55585c, hand: 0x7a5534 });
 
@@ -97,7 +98,7 @@ export function layBridge({
           holes = planFront(words, { length, levels: [y, lid] });
         buildFront(
           faces,
-          { from: begins, to: ends, levels: [y, lid], holes, words: { ...words, wall: { surface: 'render', colour: 0xcfc8ba, ...wall } } },
+          { from: begins, to: ends, levels: [y, lid], holes, words: { ...words, wall: { ...OUTER, ...wall } } },
           { foot: y, crowned: false },
         );
         panes.place(outer, OPEN_SKY);
