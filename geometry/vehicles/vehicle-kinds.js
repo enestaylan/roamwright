@@ -13,8 +13,9 @@
  * @module
  */
 
-import { kindOf, kindsOf } from '../../runtime/kinds/kinds.js';
+import { defineKind, kindOf, kindsOf } from '../../runtime/kinds/kinds.js';
 import { cycleFrame, spokedWheel } from './bicycle.js';
+import { cabBench, pedalFrame } from './pedal-cab.js';
 import { CARS } from './vehicle-cars.js';
 import { LARGE_VEHICLES } from './vehicle-large.js';
 import { chassis } from './vehicle-running.js';
@@ -27,6 +28,7 @@ import { chassis } from './vehicle-running.js';
  *   road, facing +z. How long it is, where its wheels and seats are and how wide a shade it throws follow from the joints of its parts.
  * @property {string | Array<[number, number, number]>} paint Which paints it comes in: a name of {@link VEHICLE_PAINTS}, or rows like those there.
  * @property {StreetKind} [street] How it drives among the others of a town; one without it is seen only where somebody puts it.
+ * @property {boolean} [asked] Not every town has it: it is made and driven only where the world asks for it ({@link defineCityVehicles}).
  */
 
 /**
@@ -56,6 +58,23 @@ export const VEHICLE_KINDS = Object.freeze({
     paint: 'bicycle',
     street: { length: 1.8, width: 0.6, gains: 0.9, brakes: 2, pace: 5.2, often: 2.4, slender: true },
   },
+  pedalCab: {
+    title: 'Pedal cab',
+    recipe: {
+      chassis: { part: chassis, long: 2.5, wide: 1.2, axles: [0.36, 2.02], tracks: [0, 1.2], radius: 0.33 },
+      wheels: { part: spokedWheel, on: 'chassis.wheels', tread: 0.045, spokes: 14 },
+      frame: { part: pedalFrame, on: 'chassis.inside' },
+      bench: { part: cabBench, on: 'chassis.inside' },
+    },
+    paint: [
+      [0x1d7a3f, 1, 0],
+      [0xc2321f, 1, 0],
+      [0x23306b, 1, 0],
+      [0xe0a417, 1, 0],
+    ],
+    street: { length: 2.5, width: 1.25, gains: 0.7, brakes: 1.8, pace: 3.6, often: 0.5, slender: true },
+    asked: true,
+  },
 });
 
 /**
@@ -68,13 +87,15 @@ export const VEHICLE_KINDS = Object.freeze({
 export const vehicleKind = (kind, list) => (typeof kind === 'string' ? kindOf('vehicle', kind, { builtIn: VEHICLE_KINDS, list }) : kind);
 
 /**
- * Every kind of vehicle a fleet can draw, the engine's and the world's own.
+ * Every kind of vehicle a fleet of this world draws, the engine's and the world's own; those that not every town has only where it asked for them.
  *
  * @param {import('../../runtime/kinds/kinds.js').KindList} [list] The world's own list, where a page has more than one world.
  * @returns {Object<string, VehicleKind>} Rows by name. Carts and wagons, which wear no paint of today, are not among them.
  */
 export const vehicleKinds = list =>
-  Object.fromEntries(Object.entries(kindsOf('vehicle', { builtIn: VEHICLE_KINDS, list })).filter(([, { paint }]) => paint));
+  Object.fromEntries(
+    Object.entries(kindsOf('vehicle', { builtIn: VEHICLE_KINDS, list })).filter(([, { paint, asked }]) => paint && !asked),
+  );
 
 /**
  * The kinds that drive about a town at will, as `createStreetTraffic` (motion/towns/street-traffic.js) takes them.
@@ -84,6 +105,39 @@ export const vehicleKinds = list =>
  */
 export const drivenKinds = list =>
   Object.entries(vehicleKinds(list)).flatMap(([name, { street }]) => (street ? [{ name, ...street }] : []));
+
+/**
+ * Tells of the vehicles a city has in its own way: how often each is met there, what it is painted, and those that not every town has. Do it in a module
+ * that the page and its workers both import, as with `defineKind`.
+ *
+ * ```js
+ * defineCityVehicles({
+ *   taxi: { often: 9, paint: [[0xf2a900, 1, 0]] }, // every third car
+ *   tallTaxi: { often: 4, paint: [[0xf2a900, 1, 0]] },
+ *   tourBus: {}, // for `createStreetTraffic({ rounds })`
+ *   hatch: { often: 0.5 },
+ * });
+ * drivenKinds().find(({ name }) => name === 'taxi').often; // 9
+ * ```
+ *
+ * @param {Object<string, { often?: number, paint?: VehicleKind['paint'], street?: Partial<StreetKind> }>} rows By the name of the kind; `often` beside the others' (0: never),
+ *   whatever is not said stays as it is.
+ * @param {import('../../runtime/kinds/kinds.js').KindList} [list] The world's own list, where a page has more than one world.
+ * @returns {string[]} Their names.
+ */
+export function defineCityVehicles(rows, list) {
+  for (const [name, { often, paint, street }] of Object.entries(rows)) {
+    const kind = vehicleKind(name, list),
+      drives = kind.street || street ? { ...kind.street, ...street, ...(often !== undefined && { often }) } : undefined;
+    defineKind(
+      'vehicle',
+      name,
+      { ...kind, asked: false, ...(paint && { paint }), ...(drives && { street: drives }) },
+      { replace: true, list },
+    );
+  }
+  return Object.keys(rows);
+}
 
 /**
  * Paints by what comes in them: `[colour, how often, how metallic]`, the usual colours of a street in about their usual shares. How
@@ -108,6 +162,7 @@ export const VEHICLE_PAINTS = Object.freeze({
     [0x7fa3ad, 1, 0.2], // pale blue
   ],
   taxi: [[0xf0a202, 1, 0]],
+  tour: [[0xb3171c, 1, -1]],
   van: [
     [0xe2e3e0, 9, 0],
     [0x8b9094, 1.4, 0.7],
