@@ -100,18 +100,114 @@ const foodCourt = {
             floor: { surface: 'felt', colour: 0x596b62 },
             doors: [{ to: 'plants', at: [20, 17.8], wide: 1.6, leaves: 2, sign: 'Öğrenci Merkezi' }],
             use: [
-              { thing: 'tableTennis', along: [0.2, 0.3] },
-              table([4, 2], 'tubChair', 0.6, 0.7),
-              { thing: 'noticeBoard', against: 'back', along: 0.5, off: 0, up: 0.9 },
-              { thing: 'paddedBench', against: 'left', along: 0.8 },
-              { thing: 'openShelves', against: 'back', along: 0.05 },
-              { thing: 'pottedPlant', against: 'right', along: 0.02 },
-              { thing: 'sortingBins', against: 'front', along: 0.05 },
-              { thing: 'standingBoard', against: 'left', along: 0.3, off: 0.4 },
-              { thing: 'wallClock', against: 'back', along: 0.8, off: 0, up: 2.4, flat: true },
-              { thing: 'coolingBox', against: 'left', along: 0.5, off: 0, up: 2.6, flat: true },
+              table([4, 2], 'tubChair', 0.62, 0.68),
+              table([2, 2], 'shellChair', 0.2, 0.7),
               { thing: 'laptop', against: 'left', along: 0.3, off: 5, up: 0.74, flat: true },
-              { thing: 'extinguisher', against: 'front', along: 0.95, off: 0, up: 0.45, flat: true },
+            ],
+            // each club has its shelf and its board; a corner to sit in, two tables to play at, a long one to paint banners on
+            things: [
+              {
+                thing: 'tableTennis',
+                places: [
+                  [4.2, 4.4, 0],
+                  [10.4, 4.4, 0],
+                ],
+              },
+              {
+                thing: 'openShelves',
+                places: [
+                  [1.4, 0.32, 0],
+                  [2.7, 0.32, 0],
+                  [7.2, 0.32, 0],
+                ],
+              },
+              {
+                thing: 'bookcase',
+                places: [
+                  [4.1, 0.34, 0],
+                  [5.5, 0.34, 0],
+                ],
+              },
+              {
+                thing: 'noticeBoard',
+                y: 0.9,
+                places: [
+                  [9, 0.13, 0],
+                  [11.4, 0.13, 0],
+                  [13.6, 0.13, 0],
+                  [5, 17.67, Math.PI],
+                  [8, 17.67, Math.PI],
+                  [11, 17.67, Math.PI],
+                ],
+              },
+              {
+                thing: 'framedPicture',
+                wide: 0.7,
+                high: 1,
+                y: 1.5,
+                places: [
+                  [3, 17.67, Math.PI],
+                  [13.2, 17.67, Math.PI],
+                  [14.4, 17.67, Math.PI],
+                  [0.13, 9, RIGHT],
+                  [21.87, 9, LEFT],
+                ],
+              },
+              { thing: 'rug', cloth: 0x8a3b32, border: 0xd8c9a4, bands: [], fringe: 0, wide: 4.4, deep: 3.4, places: [[18.2, 3.4, 0]] },
+              { thing: 'paddedBench', places: [[18.2, 0.6, 0]] },
+              { thing: 'paddedBench', places: [[21.4, 3.4, LEFT]] },
+              {
+                thing: 'tubChair',
+                places: [
+                  [16.3, 3, 1.4],
+                  [17.4, 5, 2.9],
+                  [19.2, 5.1, 3.4],
+                ],
+              },
+              { thing: 'footTable', wide: 0.9, high: 0.45, top: 0xa9835a, places: [[18.2, 3.1, 0]] },
+              {
+                thing: 'teaGlass',
+                y: 0.45,
+                places: [
+                  [18, 3, 0],
+                  [18.4, 3.3, 1],
+                ],
+              },
+              { thing: 'hungScreen', y: 1.4, places: [[15.9, 0.13, 0]] },
+              { thing: 'trestleTable', places: [[14.6, 7.6, 0]] },
+              {
+                thing: 'radiator',
+                places: [
+                  [0.16, 3, RIGHT],
+                  [0.16, 7, RIGHT],
+                  [0.16, 11, RIGHT],
+                  [0.16, 15, RIGHT],
+                ],
+              },
+              { thing: 'lockers', places: [[21.7, 12, LEFT]] },
+              {
+                thing: 'pottedPlant',
+                wide: 0.55,
+                places: [
+                  [21.3, 0.7, 0],
+                  [0.8, 17.1, 0],
+                ],
+              },
+              { thing: 'sortingBins', places: [[16.6, 17.5, Math.PI]] },
+              { thing: 'standingBoard', places: [[0.9, 13, RIGHT]] },
+              {
+                thing: 'dayPack',
+                places: [
+                  [1.2, 1.1, 0.4],
+                  [16, 0.5, 0.2],
+                  [13.2, 7.1, 1],
+                ],
+              },
+              { thing: 'playBall', places: [[7.4, 1.2, 0]] },
+              { thing: 'wallClock', y: 2.4, places: [[21.87, 7, LEFT]] },
+              { thing: 'doormat', wide: 1.6, places: [[20, 16.9, 0]] },
+              { thing: 'extinguisher', y: 0.45, places: [[18.2, 17.66, Math.PI]] },
+              { thing: 'exitSign', y: 2.5, places: [[20, 17.66, Math.PI]] },
             ],
           },
           {
@@ -420,10 +516,14 @@ const bookshop = {
           {
             thing: 'bookDisplay',
             sides: 2,
+            metal: 0xe6e4de,
+            edge: WHITE,
             places: [3, 5.4, 11.6, 14].flatMap((z, k) => [25.1, 27.3, 32.7, 34.9].map(x => [x, z, 0]).slice(0, k > 1 ? 3 : 4)),
           },
           {
             thing: 'displayShelves',
+            metal: 0xe6e4de,
+            edge: WHITE,
             goods: 'books',
             high: 2.1,
             shelves: 6,
@@ -432,6 +532,8 @@ const bookshop = {
           // the paper, sheet on sheet in every colour, across the back wall
           {
             thing: 'displayShelves',
+            metal: 0xe6e4de,
+            edge: WHITE,
             goods: PAPER,
             colors: PAPERS,
             wide: 2.4,
@@ -441,6 +543,8 @@ const bookshop = {
           },
           {
             thing: 'displayShelves',
+            metal: 0xe6e4de,
+            edge: WHITE,
             goods: 'boxes',
             high: 1.9,
             shelves: 5,
