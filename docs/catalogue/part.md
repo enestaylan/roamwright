@@ -982,6 +982,20 @@ import { skewer } from 'roamwright/geometry/props/cookshop-parts.js';
 skewer(new GeometryBuilder(), { long: 0.6, pieces: 5, fruit: null, of: 'wood' });
 ```
 
+## A counter people slide a tray along, with sunk pans of food, a glass guard and warm lamps, or a bain-marie of my own
+
+`counterCase` of `geometry/props/serving-parts.js`. What a serving line is put together from: the counter's case, the pans sunk into it, the glass over them, the rail a tray slides along and the lamps that keep the food warm. Each stands upright at its joint, x along the line and its front, where the guests pass, to +z.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { counterCase, sunkPans, trayRail } from 'roamwright/geometry/props/serving-parts.js';
+
+const into = new GeometryBuilder(),
+  { opening, front } = counterCase(into, { wide: 2.4, opened: 0.7 });
+sunkPans(into, { at: opening.at, fits: opening, pans: 5 });
+trayRail(into, { at: front.at, fits: front });
+```
+
 ## A courtyard, a roof terrace, a wind tower
 
 `courtyardWalls` of `geometry/towns/courtyard-parts.js`. A courtyard house in parts: its walls (one block, four wings round an open court, or a tower of six faces), the buttresses and the stair against them, the parapet, and what stands on the roof: a sleeping gallery, a room, a wind tower, a dome, and the terrace with its awning, washing and jars. Each stands on any flat roof as well as on its own house. Worker-safe.
@@ -1314,6 +1328,38 @@ const into = new GeometryBuilder(),
   { leaves } = doorCase(into, { wide: 1.8, high: 2.3, leaves: 2, color: 0x222427 }); // each joint says how wide, how high, and which hand
 for (const fits of leaves) hungLeaf(into, { at: fits.at, fits, panes: [1, 1], handle: 'pull', color: 0x222427, open: 0.6 });
 ```
+
+## A door that revolves, its drum and its wings, or a turnstile of bars
+
+`drumWalls` of `geometry/props/revolving-parts.js`. What a door that revolves is made from: the drum it stands in, with its two mouths, and the wings that turn in it about their shaft. Both stand upright on the floor at the shaft, one mouth to +z. The drum never moves; the wings are built into a builder of their own where they are to turn, as `createDoorRevolving` (`motion/rooms/door-revolving.js`) says. The same two make a hotel's door, a wide one with a motor, and a turnstile of bars as high as a man.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { doorDrum, drumWalls, revolvingWings } from 'roamwright/geometry/props/revolving-parts.js';
+
+const still = new GeometryBuilder(),
+  turning = new GeometryBuilder();
+doorDrum(still, { radius: 1.1, high: 2.2, color: 0x4a3222 });
+revolvingWings(turning, { radius: 1.1, high: 2.2, color: 0x4a3222 }); // a mesh whose rotation.y is the door's angle
+const solids = drumWalls({ radius: 1.1 }); // what stops a visitor, beside the wings: `[x0, z0, x1, z1]` each
+```
+
+**Gives back:** `[x0, z0, x1, z1]` metres from the shaft, one mouth to +z.
+
+## A door that revolves, pushed by whoever walks through it or driven by a motor, or a turnstile
+
+`createDoorRevolving` of `motion/rooms/door-revolving.js`. How a door of wings about a shaft turns for whoever goes through it: pushed on by the one who walks in it, or driven slowly as somebody comes, never into the back of anyone, and left to run down until its wings close both its mouths again. It is asked and answers as a leaf on a hinge does (`door-swing.js`), so whatever hangs the one can hang the other. Pure: no meshes, no world.
+
+```js
+import { createDoorRevolving } from 'roamwright/motion/rooms/door-revolving.js';
+
+const door = createDoorRevolving({ x: 0, z: 0, y: 0, nx: 0, nz: 1, radius: 1.1, height: 2.2 }),
+  walker = { x: 0.6, y: 0, z: 1, vx: 0, vz: -1.1, radius: 0.24 };
+door.carry(walker, walker); // in the drum one goes round with the door, and not against its shaft
+door.step(0.016, [walker]); // each frame; then turn what is drawn by `door.angle` about the upright
+```
+
+**Gives back:** `angle` is how far its wings are turned about the upright, `rate` how fast they go. `step` moves them and answers whether they moved; `hold(angle)` keeps them at an angle for a script, `hold(null)` lets them go; `settle` closes its mouths at once. `crosses` says whether a straight step goes through a wing, `bars` whether a circle at a point touches one. `carry` writes into `out.vx` and `out.vz` how one in the drum goes round with it, or on its threshold steps clear of a wing, in place of straight on, and answers whether it did. `passage` gives the line of a walk through it, `[x, z]` each, in by the mouth at `side` (1 at `nx, nz`, -1 opposite) and out by the other, for people who go by a route.
 
 ## A door, a gate or a shutter that opens and shuts on a cue
 
@@ -4310,6 +4356,19 @@ lid.close(0.8, new Color(0x5a616c));
 
 **Gives back:** `close` says how much of the sky it hides, 0 to 1, and its colour.
 
+## A stove, a steel worktop, a hood, a sink, wire shelves or a refrigerator, for a kitchen, a laundry or a laboratory
+
+`stoveBody` of `geometry/props/kitchen-parts.js`. What a large kitchen is put together from: a worktop on legs, a stove with its burners, a hood that draws off the steam, a sink with its tap, a rack of wire shelves and a cold cabinet. Each stands upright at its joint, x across and its front, where the cook stands, to +z.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { burners, stoveBody } from 'roamwright/geometry/props/kitchen-parts.js';
+
+const into = new GeometryBuilder(),
+  { top } = stoveBody(into, { wide: 1.6, ovens: 2 });
+burners(into, { at: top.at, fits: top, across: 4 }); // where pots stand: its `rings`
+```
+
 ## A stretcher, or somebody asleep or sick under a blanket
 
 `carryingPoles` of `geometry/props/stretcher-parts.js`. What the sick and the hurt are carried on: two poles with the bars that hold them apart, and somebody who lies under a blanket, seen by the shape of it: for a stretcher, a hospital's cots, a camp asleep. Risen at one end and drawn together there, the poles are a travois.
@@ -4632,6 +4691,19 @@ const frame = new GeometryBuilder();
 buildTravois(frame, { shaft: 0x6a5438 });
 const straps = new GeometryBuilder();
 buildTravoisStraps(straps); // hidden when he breaks them
+```
+
+## A tray with a meal on it, a pile of trays, or a trolley for the used ones
+
+`tray` of `geometry/props/tray-parts.js`. A tray and what lies on it: the tray itself, the settings of a meal in their places, a pile of trays, and the trolley the used ones are pushed into. Each stands upright at its joint, x across and the eater's side to +z.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { cutlery, tray } from 'roamwright/geometry/props/tray-parts.js';
+
+const into = new GeometryBuilder(),
+  { places } = tray(into, { wide: 0.46, deep: 0.36, color: 0x6b4a34 });
+cutlery(into, { at: places[3].at }); // a fork, a knife and a spoon beside the plates
 ```
 
 ## A trodden road, a drove or a causeway of mud over a plain or a flood, with ragged edges
