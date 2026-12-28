@@ -30,7 +30,7 @@ import * as THREE from 'three';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { inFrame } from '../builder/assemble.js';
 import { placedPart } from '../builder/placed-part.js';
-import { TRS } from '../builder/primitives.js';
+import { TRS, defaultUnitShapes } from '../builder/primitives.js';
 import { paint } from '../builder/stuff.js';
 import { facePut } from './house-kit-frame.js';
 import { kitSmudge, kitSoot, kitStain } from './house-kit-marks.js';
@@ -38,6 +38,8 @@ import { shaded } from './stonework-parts.js';
 
 const ON_FACE = facePut(0, 0, 0);
 const GOLDEN = Math.PI * (3 - Math.sqrt(5)); // from one cushion of moss to the next, so that they lie all round
+const shapesOf = into => into.shapes ?? defaultUnitShapes(); // a bare table of builders has none of its own
+
 const MARK = {
   thick: [0.03, 0.002, 2, 'm'], // how broad a stroke is
   out: [0.01, 0.001, 0.5, 'm'], // how far it stands out of the wall: just clear of it
@@ -84,10 +86,10 @@ export const signRows = placedPart(
             tone = shaded(color, own.vary, chance),
             half = tall * 0.43;
           if (gone) continue;
-          stroke(into[stuff], into.shapes, [x, y], [x - Math.sin(up) * tall, y + Math.cos(up) * tall], own, tone);
+          stroke(into[stuff], shapesOf(into), [x, y], [x - Math.sin(up) * tall, y + Math.cos(up) * tall], own, tone);
           stroke(
             into[stuff],
-            into.shapes,
+            shapesOf(into),
             [x - Math.cos(across) * half, y + tall * 0.6 - Math.sin(across) * half],
             [x + Math.cos(across) * half, y + tall * 0.6 + Math.sin(across) * half],
             own,
@@ -130,7 +132,7 @@ export const wallDrawing = placedPart(
     inFrame(into, own, () => {
       for (const line of [...lines, ...circles])
         for (let i = 1; i < line.length; i++)
-          stroke(into[stuff], into.shapes, placed(line[i - 1]), placed(line[i]), own, shaded(color, own.vary, chance));
+          stroke(into[stuff], shapesOf(into), placed(line[i - 1]), placed(line[i]), own, shaded(color, own.vary, chance));
     });
     return {};
   },
@@ -142,13 +144,13 @@ export const handPrint = placedPart('handPrint', { ...MARK, tall: [0.2, 0.02, 10
     color = shaded(paint(into, own.color), own.vary, mulberry32(own.seed)),
     finger = { thick: tall * 0.09, out, flat: own.flat };
   inFrame(into, own, () => {
-    stroke(into[stuff], into.shapes, [0, 0], [0, tall * 0.48], { ...finger, thick: tall * 0.42 }, color);
+    stroke(into[stuff], shapesOf(into), [0, 0], [0, tall * 0.48], { ...finger, thick: tall * 0.42 }, color);
     for (let i = 0; i < 4; i++) {
       const x = (i - 1.5) * tall * 0.115 * side,
         long = tall * [0.36, 0.46, 0.5, 0.42][i];
-      stroke(into[stuff], into.shapes, [x, tall * 0.48], [x * 1.35, tall * 0.48 + long], finger, color);
+      stroke(into[stuff], shapesOf(into), [x, tall * 0.48], [x * 1.35, tall * 0.48 + long], finger, color);
     }
-    stroke(into[stuff], into.shapes, [-tall * 0.18 * side, tall * 0.18], [-tall * 0.42 * side, tall * 0.44], finger, color);
+    stroke(into[stuff], shapesOf(into), [-tall * 0.18 * side, tall * 0.18], [-tall * 0.42 * side, tall * 0.44], finger, color);
   });
   return {};
 });

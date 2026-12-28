@@ -21,7 +21,7 @@
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';
-import { TAU } from '../../math/numbers/scalar.js';
+import { lerp, TAU } from '../../math/numbers/scalar.js';
 import { along, wayThrough } from '../../math/plane/ways.js';
 import { C, TRS } from '../builder/primitives.js';
 
@@ -63,7 +63,7 @@ const SHOD = [
   ];
 
 /**
- * Strews small stones or cinders over an area, more of them small than large.
+ * Strews small stones, cinders, needles or splinters over an area, along a way or wherever a function says, more of them small than large.
  *
  * @param {{ add: Function }} sink
  * @param {object} options Metres.
@@ -72,13 +72,22 @@ const SHOD = [
  * @param {[number, number, number, number]} [options.area] From `[x, z]` to `[x, z]`.
  * @param {number[][]} [options.line] In place of an area, a trodden way of `[x, z]` points: more of it lies towards its edges.
  * @param {number | ((x: number, z: number) => number)} [options.wide=2.5] The breadth of that way, or what it is there.
+ * @param {(chance: () => number, i: number) => [number, number] | null} [options.spot] In place of both, where the next one lies: along a
+ *   shore, about a hill, down a slope; null leaves it out.
  * @param {(x: number, z: number) => number} options.ground The height of the ground.
  * @param {(x: number, z: number) => boolean} [options.but] Where none may lie.
- * @param {[number, number]} [options.size=[0.02, 0.12]] The smallest and the largest.
- * @param {number} [options.high=0.68] How high each is, times its breadth: under that for what is trodden into the ground.
+ * @param {[number, number] | ((x: number, z: number, i: number) => [number, number])} [options.size=[0.02, 0.12]] The smallest and the
+ *   largest, or what they are there: smaller by a path, larger far from it.
+ * @param {number} [options.rare=2] How seldom the large ones are: 1 as often as the small, 4 hardly any.
+ * @param {number | [number, number]} [options.high=0.68] How high each is, times its breadth, or from the flattest to the steepest: little for
+ *   what is trodden into the ground.
+ * @param {number} [options.deep=0.82] How far it goes the other way, times its breadth: 3 and more for a needle or a splinter.
+ * @param {number} [options.sunk=0] How much of its height lies under the ground's own.
  * @param {number} [options.tip=1] How far one may be tipped over, radians: 0 for what lies flat, as dust, petals or leaves do.
  * @param {number[]} [options.colors] Taken by turns.
  * @param {number} [options.vary=0.28] How far the tone of one may be from another's.
+ * @param {(stone: { x: number, z: number, r: number }) => void} [options.block] Told of each one in the way of whoever walks there.
+ * @param {number} [options.bars=0.45] How high one has to be for that, metres.
  * @param {number} [options.seed=1]
  */
 export function strewGrit(
@@ -89,25 +98,41 @@ export function strewGrit(
     area,
     line,
     wide = 2.5,
+    spot,
     ground,
     but,
-    size: [small, large] = [0.02, 0.12],
+    size = [0.02, 0.12],
+    rare = 2,
     high = 0.68,
+    deep = 0.82,
+    sunk = 0,
     tip = 1,
     colors = [0x6a6258],
     vary = 0.28,
+    block,
+    bars = 0.45,
     seed = 1,
   },
 ) {
   const chance = mulberry32(seed),
-    somewhere = line ? alongWay(line, wide, chance) : withinArea(area, chance);
+    somewhere = spot ?? (line ? alongWay(line, wide, chance) : withinArea(area, chance)),
+    [flat, steep] = typeof high === 'number' ? [high, high] : high;
   for (let i = 0; i < count; i++) {
-    const [x, z] = somewhere(),
-      size = small + (large - small) * chance() ** 2,
+    const at = somewhere(chance, i);
+    if (!at) continue;
+    const [x, z] = at,
+      [small, large] = typeof size === 'function' ? size(x, z, i) : size,
+      across = small + (large - small) * chance() ** rare,
       turn = chance() * TAU,
-      tipped = chance() * tip;
+      tipped = chance() * tip,
+      up = across * (flat === steep ? flat : lerp(flat, steep, chance()));
     if (but?.(x, z)) continue;
-    sink.add(shape, C(colors[i % colors.length], vary, chance), TRS(x, ground(x, z), z, size, size * high, size * 0.82, turn, tipped));
+    sink.add(
+      shape,
+      C(colors[i % colors.length], vary, chance),
+      TRS(x, ground(x, z) - sunk * up, z, across, up, across * deep, turn, tipped),
+    );
+    if (up > bars) block?.({ x, z, r: (across * Math.max(1, deep)) / 2 });
   }
 }
 

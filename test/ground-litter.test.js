@@ -32,6 +32,26 @@ test('grit lies on the ground, within its area and out of the way it is told', (
   assert.deepEqual(one.pieces, again.pieces);
 });
 
+test('grit lies where a function says, by its own sizes, and what is high is told of', () => {
+  const laid = sink(),
+    barred = [];
+  strewGrit(laid, {
+    shape: rock,
+    count: 200,
+    spot: (chance, i) => (i % 4 ? [10 + chance(), i] : null),
+    size: x => [x / 10, x / 5],
+    high: [0.5, 1],
+    sunk: 0.5,
+    ground,
+    bars: 1,
+    block: stone => barred.push(stone),
+    seed: 5,
+  });
+  assert.equal(laid.pieces.length, 150);
+  assert.ok(laid.pieces.every(({ x, y, z }) => x >= 10 && x <= 11 && y < ground(x, z) - 0.24 && y > ground(x, z) - 1.11));
+  assert.ok(barred.length > 5 && barred.length < 100);
+});
+
 test('footfalls go left and right by turns along the whole of a bent line', () => {
   const falls = footfalls([[0, 0], [0, 6], [6, 6]], { step: 0.6, apart: 0.3, wander: 0 }); // prettier-ignore
   assert.equal(falls.length, 20);
