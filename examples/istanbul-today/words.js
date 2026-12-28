@@ -7,7 +7,7 @@
 export const TRADES = Object.freeze([
   { goods: 'bread', words: ['FIRIN', 'SİMİT EVİ', 'BÖREKÇİ', 'PASTANE'] },
   { goods: 'crockery', words: ['ÇİNİ', 'HEDİYELİK EŞYA', 'SERAMİK', 'BAKIRCI'] },
-  { goods: 'clothes', words: ['TERZİ', 'GİYİM', 'KUMAŞÇI', 'ATÖLYE'] },
+  { goods: 'clothes', words: ['TERZİ', 'GİYİM', 'KUMAŞ', 'ATÖLYE'] },
   { goods: 'grocer', words: ['BAKKAL', 'MANAV', 'KURUYEMİŞ', 'ŞARKÜTERİ'] },
   { goods: 'books', words: ['KİTABEVİ', 'SAHAF', 'PLAK VE KİTAP'] },
   { goods: 'bottles', words: ['ŞERBETÇİ', 'ZEYTİNYAĞI', 'ESANS'] },
