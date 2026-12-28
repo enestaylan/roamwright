@@ -3,7 +3,7 @@
  *
  * @module
  */
-/** Of a house of science. */
+/** Seminars, exams and lost things, for the boards where physics and mathematics are taught. */
 export const SCIENCE = [
   'Seminar\nKnots and what unties them\nWednesday 15.40\nroom Z04',
   'Ara sınav\nKalkülüs I\nCumartesi 10.00\nZ01 - Z04',

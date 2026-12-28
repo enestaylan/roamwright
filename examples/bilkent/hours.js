@@ -12,6 +12,7 @@ export const OFFICE = [
   [8.75, 12.25],
   [13.25, 17.5],
 ];
-/** While there are students in the house, and in the evening, when a few still work there. */
+/** While there are students in the house. */
 export const DAY = [[8.25, 18.5]];
+/** When the lectures are over and a few still work at the computers. */
 export const EVENING = [[18.5, 22.5]];

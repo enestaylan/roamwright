@@ -98,6 +98,7 @@ const upper = (index, letter) =>
     index < 3 && { stairs: STAIRS },
   );
 
+/** The house as `readBuilding` takes it: four storeys, whole inside. */
 export default {
   name: 'Fen Fakültesi (SB)',
   ...{ at: [-54.7, 76], y: 4.4, turn: -0.056 },
