@@ -10,7 +10,8 @@ import { lerp, sstep } from '../../math/numbers/scalar.js';
 import { headNear } from './head-near.js';
 import { scalp } from './hair-cuts.js';
 
-const EVEN = 1.05, // how high it stands all over, of the height its cut has: no lower over the corners of the brow
+const KEPT = 0.55, // how much of its hair a place still has where a lock may lie that comes from above it
+  EVEN = 1.05, // how high it stands all over, of the height its cut has: no lower over the corners of the brow
   HIGHEST = [-40, 50], // from how far back on the head on it is brushed up, and where wholly (millimetres before the ears)
   BESIDE = [0.42, 4, 26], // how high it stands close beside the parting, of that, and between what distances from it it comes to all of it (millimetres)
   EDGE_HIGH = 0.4, // how high it stands at its very edge, of its height behind that: higher, and it would stand out before the brow
@@ -64,4 +65,18 @@ function bandOf(cut, root) {
   return 1 + BAND_DEEP[0] * Math.sin(line * BANDS[0]) + BAND_DEEP[1] * Math.sin(line * BANDS[1] + 1.7);
 }
 
-export { bandOf, brushedUp, surfaceOf };
+/**
+ * Cuts a lock off where it comes to hang over clipped hair, as a barber does: whoever wears a fade has no long hair lying on it.
+ *
+ * @param {{ points: number[][], outs: number[][] }} path A lock as it was laid (hair-ribbon.js); it is made shorter itself.
+ * @param {object} cut
+ */
+function trimmed(path, { faded }) {
+  if (!faded) return;
+  const last = path.points.findIndex((p, i) => i > 1 && faded(p[0], p[1], p[2]) < KEPT);
+  if (last < 0) return;
+  path.points.length = last + 1;
+  path.outs.length = last + 1;
+}
+
+export { bandOf, brushedUp, surfaceOf, trimmed };

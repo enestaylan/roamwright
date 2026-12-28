@@ -121,6 +121,8 @@ function sideOfHead(f) {
  * @property {boolean} [ears=true] - Left out under a helmet or a hood.
  * @property {function(number, number, number): number} [roots] - How thick hair stands at a place of the sculpted head, 0 to 1.
  * @property {number[]} [hair] - The colour of that hair.
+ * @property {number} [underHair=1] - How light the skin is under the thickest of it: near 0 no scalp shows between dark locks.
+ * @property {number} [eyeWhites=1] - How bright the whites of the eyes are, of the common ones'.
  * @property {function(number, number, number): number} [brows] - How much of their brows' colour the skin has at a place, 0 to 1.
  * @property {number[]} [browColour]
  * @property {{ colour: number[], at: function(number, number, number): number }} [paint] - What is drawn on the face, and how
@@ -182,8 +184,8 @@ function buildPersonHead(look, set, flesh = new FleshMesh(9000)) {
       // all three parts of the colour by one share: each by its own would leave the skin under grey hair green
       const share = (brightness(look.hair) < brightness(colour) ? 0.93 : lerp(0.7, 0.85, pale)) * rooted;
       // where it stands thickest no light comes down to the skin at all
-      const deep = lerp(1, 0.35, sstep(0.8, 1, root) * (1 - pale));
-      for (let k = 0; k < 3; k++) colour[k] = lerp(colour[k], look.hair[k] * lerp(0.6, 0.44, pale) * deep, share);
+      const deep = lerp(1, look.underHair ?? 1, sstep(0.55, 0.9, root) * (1 - pale));
+      for (let k = 0; k < 3; k++) colour[k] = lerp(colour[k], look.hair[k] * lerp(0.6, 0.44, pale), share) * deep;
     }
     skinBones(x, y, z, low, bones);
     if (kind === RING.lowerLid) dropLid(bones);

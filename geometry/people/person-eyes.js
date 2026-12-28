@@ -200,7 +200,7 @@ function eyelids(add, flesh, side, { mesh, warp, person, ball }) {
  */
 function eyeball(add, flesh, side, { warp, person, ball }) {
   const centre = warp(mirrored(EYE.at, side), [0, 0, 0]),
-    whites = whitesOf(person.skin),
+    whites = whitesOf(person.skin) * (person.eyeWhites ?? 1),
     first = flesh.count,
     bone = HEAD_BONES.eye[side < 0 ? 0 : 1],
     tag = FLESH.eye + (person.slit ? 0.5 : 0);

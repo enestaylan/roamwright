@@ -47,6 +47,9 @@ const CHIN = -118, // the underside of the chin,
  * @property {number} [round=2.6] How broad and flat its end is: 1 a point, 2 round, 4 cut nearly straight.
  * @property {number} [forward=16] How far it goes forward of the chin before it falls.
  * @property {number} [tuck=0.35] How far its end goes back to the chest again, of `forward`.
+ * @property {number[]} [behind] What grows before the ear, seen from behind: how broad it hangs, of the breadth it springs at, and how far below the edge of the jaw. Without it
+ *   it goes with `swell` and `jaw`; near `[0.95, 25]` it closes on the neck.
+ * @property {number} [soft=0] How unevenly long its hairs are, 0 to 1: at 0 most end at its outline, near 1 it thins out toward a soft round end.
  * @property {number} [deep=52] How thick it is from front to back.
  * @property {number} [dense=1] How closely its locks stand.
  * @property {number} [wave=1] How far they wind.
@@ -74,6 +77,7 @@ const SHAPE = {
   strays: 220,
   gleam: 0.3,
   bands: 0,
+  soft: 0,
 };
 
 /**
@@ -85,7 +89,7 @@ const SHAPE = {
  *   by the root and by how deep within the beard the lock lies (0 to 1); `frontAt` how far forward its front stands at a height, `halfAt` half its breadth there.
  */
 function beardOutline(long, own = {}) {
-  const { jaw, swell, narrow, round, forward, tuck, deep } = { ...SHAPE, ...own },
+  const { jaw, swell, narrow, round, forward, tuck, deep, behind = [1 + 0.6 * (swell - 1), jaw] } = { ...SHAPE, ...own },
     low = CHIN - long,
     halfAt = y => HALF * lerp(swell, narrow, sstep(lerp(JAW, low, 0.12), lerp(JAW, low, 0.92), y)),
     // it leaves the chin forward and then hangs; what hangs low goes back a little to the chest
@@ -104,8 +108,8 @@ function beardOutline(long, own = {}) {
         up = clamp(Math.max(across ** round, (1 - front) ** 2.2), 0, 1),
         // its end is round from front to back as well: neither its face nor its back hangs as low as its middle
         rolled = 0.36 * long * Math.abs(2 * within - 0.9) ** 3;
-      out[1] = lerp(low, JAW - jaw, up) + rolled * (1 - up);
-      out[0] = side * lerp(across * halfAt(out[1]), Math.abs(x) * (1 + 0.6 * (swell - 1)) + 3, (1 - front) * 0.6);
+      out[1] = lerp(low, JAW - lerp(behind[1], jaw, front), up) + rolled * (1 - up);
+      out[0] = side * lerp(across * halfAt(out[1]), Math.abs(x) * behind[0] + 3, (1 - front) * 0.6);
       const rounded = frontAt(out[1]) - 0.42 * HALF * (out[0] / HALF) ** 2 - within * deep;
       out[2] = lerp(Math.min(z + 12, rounded), rounded, front);
       return out;
@@ -210,7 +214,7 @@ function growShapedBeard(grown, head, look, kind) {
         // under the lip it is short too, and the mass comes from beneath the chin
         grownOut = sstep(shape.begins, LONG_AT - UNDER_LIP * sstep(50, 74, root[2]), root[1] - 0.25 * Math.max(0, 40 - root[2])),
         full =
-          lerp(shape.cheek * lerp(0.75, 1.25, chance()), whole * (1 - 0.5 * chance() ** 2.8), grownOut) *
+          lerp(shape.cheek * lerp(0.75, 1.25, chance()), whole * (1 - 0.5 * chance() ** lerp(2.8, 1.1, shape.soft)), grownOut) *
           lerp(0.4, 1, Math.min(1, thick * 1.5)),
         reach = clamp(full / Math.max(1, whole), 0.03, single ? 1.03 : 1.02),
         astray = shape.dry * (single ? STRAY.over : 1) * lerp(2, 13, reach),

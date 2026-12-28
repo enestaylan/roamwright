@@ -216,4 +216,4 @@ function drawLock(
   }
 }
 
-export { LIE, SEEDS, STRAND, drawLock, layLock };
+export { LIE, RISEN, SEEDS, STRAND, drawLock, layLock };

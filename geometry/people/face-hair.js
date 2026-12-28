@@ -31,6 +31,7 @@ const BROW_HAIRS = 620,
  * @property {number} [apart] - How much further from the middle they begin,
  * @property {number} [long] - and how much further out they end.
  * @property {number} [dense=1] - How closely their hairs stand.
+ * @property {number} [thins=0] - How much they thin out toward their outer ends, in breadth and number, 0 to 1.
  */
 /**
  * The brows of a look: where they begin and end; the height of their line at a share of the way along it, and how far their hair
@@ -41,7 +42,7 @@ const BROW_HAIRS = 620,
  * @param {object} [look.browForm] How they differ from the common ones: higher, more arched, longer, thicker.
  * @returns {object} The brow.
  */
-function browOf({ brow = 1, browForm: { up = 0, arch = 0, tail = 0, apart = 0, long = 0, dense = 1 } = {} }) {
+function browOf({ brow = 1, browForm: { up = 0, arch = 0, tail = 0, apart = 0, long = 0, dense = 1, thins = 0 } = {} }) {
   const [inner, outer] = [BROW_ENDS[0] + apart, BROW_ENDS[1] + long];
   return {
     inner,
@@ -51,7 +52,8 @@ function browOf({ brow = 1, browForm: { up = 0, arch = 0, tail = 0, apart = 0, l
       up +
       arch * Math.exp(-(((u - 0.62) / 0.3) ** 2)) +
       tail * sstep(0.45, 1, u),
-    band: u => (4.1 * sstep(-0.14, 0.2, u) * sstep(1.25, 0.35, u) + 0.9) * lerp(0.6, 1.2, brow),
+    band: u => (4.1 * sstep(-0.14, 0.2, u) * sstep(1.25, 0.35, u) + 0.9) * lerp(0.6, 1.2, brow) * (1 - 0.6 * thins * sstep(0.35, 1, u)),
+    keeps: u => 1 - 0.75 * thins * sstep(0.4, 1, u),
     dense: dense * Math.min(1.35, 0.68 + 0.32 * brow),
   };
 }
@@ -66,7 +68,7 @@ function growBrows(grown, look) {
   if ((look.brow ?? 1) <= 0) return;
   const { chance } = grown,
     thick = look.brow ?? 1,
-    { inner, outer, line, band, dense } = browOf(look),
+    { inner, outer, line, band, dense, keeps } = browOf(look),
     count = Math.round(BROW_HAIRS * dense);
   for (const side of [-1, 1])
     for (let i = 0; i < count; i++) {
@@ -79,6 +81,7 @@ function growBrows(grown, look) {
       let z = 110;
       for (let k = 0; k < 40; k++) z -= Math.max(0, headNear.distance(x, y, z)) * 0.8;
       if (look.browGap?.(side * x, y)) continue;
+      if (look.browForm?.thins && chance() > keeps(u)) continue;
       const lean = lerp(0.95, -0.34, sstep(0, 0.5, u)) - 0.2 * row,
         path = layLock([side * x, y, z], {
           long: lerp(4.4, 6.6, chance()) * lerp(0.85, 1.05, thick) * lerp(1, 0.72, u),

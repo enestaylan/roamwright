@@ -61,6 +61,7 @@ const inkedFace = (face, hair) => ({
   ...colours(face, ['skin', 'lips', 'iris', 'teeth']),
   hair: hair.colour,
   roots: rootsOf(hair),
+  ...(hair.quiff && { underHair: 0.08 }),
   brows: browsOf(hair),
   browColour: hair.browColour ?? hair.colour,
 });

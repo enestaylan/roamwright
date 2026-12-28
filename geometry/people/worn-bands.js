@@ -287,13 +287,13 @@ export function addFingerRings(fig, made, side) {
   for (const [finger, ring] of Object.entries(look.fingerRings?.[side < 0 ? 'left' : 'right'] ?? {})) {
     if (finger >= of.fingers) continue;
     const [, high, beside] = of.root[finger],
-      { wide = RING.wide, stone = null, colour } = ring?.colour === undefined ? { colour: ring } : ring,
+      { wide = RING.wide, thick = RING.thick, stone = null, colour } = ring?.colour === undefined ? { colour: ring } : ring,
       points = [];
     made.bones.forEach((bones, i) => {
       if (Math.abs(made.rest[i * 3 + 2] - beside) < RING.beside)
         points.push({ at: [made.at[i * 3], made.at[i * 3 + 1], made.at[i * 3 + 2]], bones, down: high - made.rest[i * 3 + 1], i });
     });
-    if (bandRound(body, points, { down: RING.down, wide, thick: RING.thick, colour, sides: FINGER_ROUND, near: wide }) && stone)
+    if (bandRound(body, points, { down: RING.down, wide, thick, colour, sides: FINGER_ROUND, near: wide }) && stone)
       setStone(body, made, points, { metal: colour, ...stone });
   }
 }
