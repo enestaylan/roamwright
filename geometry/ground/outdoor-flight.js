@@ -22,7 +22,7 @@
  * @need steps in the open: before a door, up a park or a lane, with landings, side walls and rails
  * @module
  */
-import { CityFaces, OPEN_SKY, SIDE, SURFACE } from '../builder/city-surface.js';
+import { OPEN_SKY, SIDE, SURFACE } from '../builder/city-surface.js';
 import { paint } from '../builder/stuff.js';
 
 const FOOT = 0.4, // metres it goes down under its lowest step
@@ -50,7 +50,7 @@ const FOOT = 0.4, // metres it goes down under its lowest step
  *
  * @param {OutdoorFlight} flight
  * @returns {{ outline: number[][], middle: { x: number, z: number }, foot: number, top: number, stepAt: (x: number, z: number) => number,
- *   walls: { outline: number[][], topAt: Function }[], solids: object[], build: (faces: CityFaces) => void }} `stepAt` is how high one stands on it; `walls` are its cheeks; `solids`
+ *   walls: { outline: number[][], topAt: Function }[], solids: object[], build: (faces: import('../builder/city-surface.js').CityFaces) => void }} `stepAt` is how high one stands on it; `walls` are its cheeks; `solids`
  *   its rails as `createSpaces().addSolids` takes them; `build` adds its faces.
  */
 export function layFlight(flight) {

@@ -11,14 +11,13 @@
  * @need one wall of a large building, its windows with their bars, its piers and its crown
  * @module
  */
-import { CityFaces, OPEN_SKY, ROOM, SIDE, SURFACE, wallFrame } from '../builder/city-surface.js';
-import { linearColour } from '../ground/laid-ground.js';
+import { OPEN_SKY, ROOM, SIDE, SURFACE, wallFrame } from '../builder/city-surface.js';
+import { C } from '../builder/primitives.js';
 import { addPane } from '../towns/city-window.js';
 import { FRONT_DEFAULTS } from './front-plan.js';
 
 const FAR_ROOM = 3.2; // metres a painted room is broad at most
-const paintedWith = (faces, { surface = 'render', colour, wear = 0.35 }, seed) =>
-  faces.use(SURFACE[surface], linearColour(colour), wear, seed);
+const paintedWith = (faces, { surface = 'render', colour, wear = 0.35 }, seed) => faces.use(SURFACE[surface], C(colour), wear, seed);
 const hash = (a, b, c) => {
   const x = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453;
   return x - Math.floor(x);
@@ -27,7 +26,7 @@ const hash = (a, b, c) => {
 /**
  * A stretch of wall round holes that may stand anywhere in it.
  *
- * @param {CityFaces} faces Its frame and stuff set.
+ * @param {import('../builder/city-surface.js').CityFaces} faces Its frame and stuff set.
  * @param {number[]} across `[u0, u1]`.
  * @param {number[]} up `[v0, v1]`.
  * @param {{ u0: number, u1: number, v0: number, v1: number }[]} holes
@@ -55,7 +54,7 @@ export function wallRound(faces, [u0, u1], [v0, v1], holes, out = 0, drip = 0) {
 /**
  * A pane with its bars in a hole, and the hole's own sides.
  *
- * @param {{ walls: CityFaces, glass: CityFaces }} work Their frames set.
+ * @param {{ walls: import('../builder/city-surface.js').CityFaces, glass: import('../builder/city-surface.js').CityFaces }} work Their frames set.
  * @param {object} hole As `planFront` gives it.
  * @param {{ wall: object, seed: number, floor: number, high: number }} o The wall's stuff, the window's own number, and the floor and height of the room behind it.
  */
@@ -68,7 +67,7 @@ export function buildPane({ walls, glass }, hole, { wall, seed, floor, high }) {
   walls.shade = 1;
   addPane(glass, [u0, u1], [v0, v1], -sunk, {
     ...{ kind: ROOM[room], u: (u0 + u1 - wide) / 2, v: floor, width: Math.min(25, wide), height: Math.max(2.4, Math.min(25, high)), seed },
-    colour: linearColour(0x8f8a80),
+    colour: C(0x8f8a80),
   });
   if (bar > 0) {
     paintedWith(walls, { surface: 'paint', colour: frame, wear: 0.2 }, seed);
@@ -131,7 +130,7 @@ const holesOf = ({ u, v, across, up, hole, apart }) => {
 /**
  * Builds one wall.
  *
- * @param {{ walls: CityFaces, glass: CityFaces, seed?: number }} work What it is added to.
+ * @param {{ walls: import('../builder/city-surface.js').CityFaces, glass: import('../builder/city-surface.js').CityFaces, seed?: number }} work What it is added to.
  * @param {object} o
  * @param {number[]} o.from `[x, z]`, its left end as seen from outside.
  * @param {number[]} o.to Its right end.
@@ -321,7 +320,7 @@ function buildGalleries({ walls, glass }, { galleries, levels, openStoreys, leng
         const [u0, u1] = [(length * i) / parts, (length * (i + 1)) / parts];
         addPane(glass, [u0 + 0.04, u1 - 0.04], [floor + 0.05, next - 0.3], -deep, {
           ...{ kind: ROOM.office, u: u0, v: floor, width: 3, height: next - floor, seed: (own + i * 7) & 255 },
-          colour: linearColour(0x7a8088),
+          colour: C(0x7a8088),
         });
         paintedWith(walls, { surface: 'wood', colour: frame, wear: 0.3 }, own);
         walls.slab([u0 - 0.05, u0 + 0.05], [floor, next - 0.25], [-deep - 0.02, -deep + 0.07], SIDE.front + SIDE.left + SIDE.right);
