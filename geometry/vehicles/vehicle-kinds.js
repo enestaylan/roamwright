@@ -41,6 +41,7 @@ import { chassis } from './vehicle-running.js';
  * @property {number} pace The most it goes, metres a second.
  * @property {number} often How often it is met, beside the others.
  * @property {boolean} [slender] It rides at the edge of a lane and is overtaken.
+ * @property {boolean} [keepsOn] It turns off only where its street ends: a bus on its line.
  * @property {boolean} [parks] It is left standing in the bays along a street.
  */
 

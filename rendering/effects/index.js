@@ -6,6 +6,7 @@ export { createEffectsFrame, syncEffectsUniforms } from './effects-frame.js';
 export { createWaterRises } from './effects-water-rises.js';
 export { CALM_DOME_DEFAULTS, createCalmDome } from './calm-dome.js';
 export { FALLING_FIRE_DEFAULTS, createFallingFire } from './falling-fire.js';
+export { createSteam } from './steam.js';
 export { createSkyImpact } from './sky-impact.js';
 export { CREEPING_POOL, HEAVY_DRIP, createCreepingPool, createHeavyDrip, creepTo, dripAt } from './creeping-pool.js';
 export { FIRE_NET, createFireNet } from './fire-net.js';

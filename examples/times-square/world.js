@@ -20,9 +20,15 @@ import { lightStreets } from 'roamwright/rendering/towns/street-light-map.js';
 import { createLaidLand } from 'roamwright/rendering/world/laid-land.js';
 import { createLitScreens } from 'roamwright/rendering/light/lit-screens.js';
 import { BARE_PAGE } from 'roamwright/rendering/world/world-parts.js';
+import { signalPosts } from 'roamwright/geometry/towns/street-fittings.js';
+import { placeThings } from 'roamwright/geometry/towns/quarter-things.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+import { isOnFoot, plan } from './streets.js';
 import { createTownAir } from './air.js';
+import { things } from './crowd.js';
 import { fittings, ground, redSteps } from './ground.js';
 import { CREDITS, STREETS } from './map.js';
+import { bringLife } from './life.js';
 import { places, views } from './place.js';
 import { lines, screens, words } from './signs.js';
 import { beyond, homes, houses } from './towers.js';
@@ -36,10 +42,9 @@ let frame = () => {};
 function build(world) {
   const { worldGroup: group, renderer, scene, camera, workers, seed } = world,
     mirror = createWetStreetMirror({ renderer, scene, camera, uniforms, bounds: { x0: -150, x1: 130, back: -240, edge: 250 } }),
-    quarter = {
-      ...{ houses, landmarks: [], fittings: { items: fittings } },
-      pieces: fittings.map(({ x, z }, of) => ({ kind: 'fittings', of, x, z })),
-    },
+    posts = signalPosts(plan, { heightAt: world.ground, seed, isStand: isOnFoot }),
+    stands = placeThings([...fittings, ...things, ...posts], { heightAt: world.ground, random: mulberry32(seed) }),
+    quarter = { ...{ houses, landmarks: [], fittings: stands }, pieces: stands.pieces },
     view = createCityQuarterView({
       ...{ group, quarter, uniforms, glassUniforms, beyond, makeHouse: orderCityHouses(workers) },
       Batch: createPieceBatch({ renderer, camera }),
@@ -52,22 +57,25 @@ function build(world) {
   const signs = createLitScreens(screens, { words, lines, renderer, uniforms, faces: walls });
   group.add(signs.mesh, cityMesh(walls, solid), cityMesh(panes, createCityGlass(glassUniforms)));
   addHouses(world.spaces, redSteps.solids, { room: 0.2 });
-  let count = 0;
-  frame = () => {
+  let count = 0,
+    live = null;
+  bringLife({ world, uniforms, glassUniforms, houses, posts }).then(update => (live = update));
+  frame = dt => {
     tellAir(world.sky);
     const { day } = world.sky.env;
     signs.update(performance.now() / 1000, day);
     // by night the worn plates and the asphalt mirror the screens
     uniforms.uPolish.value = 0.5 * (1 - day);
     mirror.draw(0, camera.position.y < 40 && (day < 0.9 || uniforms.uWet.value > 0.05), count++);
-    world.canvas.dataset.settled = String(view.update(camera.position));
+    const isPeopled = !!live?.(dt);
+    world.canvas.dataset.settled = String(view.update(camera.position) && isPeopled);
   };
 }
 
 window.world = await createWorld({
   ...BARE_PAGE,
   ...{ name: 'Times Square', seed: 7, places, views, build },
-  onFrame: () => frame(),
+  onFrame: dt => frame(dt),
   start: { x: views[0].eye[0], z: views[0].eye[2], look: [views[0].look[0], views[0].look[2]] },
   roads: STREETS.map(({ name, width, line }) => ({ name, width, line: readMapLine(line) })),
   land: given => createLaidLand({ ...given, ...ground, uniforms, material: solid }),

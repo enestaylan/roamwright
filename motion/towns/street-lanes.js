@@ -7,6 +7,10 @@
  * const { plan } = planQuarter({ seed: 7 }),
  *   net = streetLanes(plan, { drive: 'left' });
  * placeOn(net.lanes[0], 12, {}); // twelve metres along the first lane: `{ x, z, dx, dz }`
+ *
+ * // one-way streets of a real town: what drives out at an end of the map comes in again at another
+ * const avenue = { kind: 'avenue', oneWay: true, lanes: 4, parking: 0, aside: 1.2, points: [[0, -90], [0, 90]] };
+ * streetLanes(planStreets({ lines: [avenue, { kind: 'lane', points: [[-60, 0], [60, 0]] }] }), { through: true });
  * ```
  *
  * @level place
@@ -21,6 +25,7 @@ import { beside } from '../../geometry/towns/street-plan.js';
 const STRAIGHT_ON = 0.6, // radians within which one goes straight on
   PIECES = 12, // of a link
   APART = 2.5, // metres: two links nearer each other than that cannot be driven at once
+  AWAY = 1, // metres of a link that leads out of the map
   BEFORE_LINE = 0.35, // metres a vehicle stops before a line
   PACES = { avenue: 12, quay: 11, street: 8.5, lane: 4.5 }, // metres a second, by the kind of street
   RANKS = { avenue: 3, quay: 3, street: 2, lane: 1 };
@@ -31,7 +36,7 @@ const STRAIGHT_ON = 0.6, // radians within which one goes straight on
  * @property {number} id Its number among the lanes.
  * @property {number} leg The number of its street in the plan.
  * @property {boolean} reversed Whether it runs against the way the street was drawn.
- * @property {number} index 0 for the lane by the middle of the street, 1 for the next.
+ * @property {number} index 0 for the lane by the middle of the street, 1 for the next; on a one-way street 0 is the one farthest from the side driven on.
  * @property {number} offset Metres from the middle of the street to its left, as that was drawn.
  * @property {object} way The line it is driven along (math/plane/ways.js).
  * @property {number} length Its length, metres.
@@ -54,6 +59,7 @@ const STRAIGHT_ON = 0.6, // radians within which one goes straight on
  * @property {object} way The line it is driven along; `length` its length, metres.
  * @property {number} pace The most it is driven at, metres a second.
  * @property {number[]} crosses The numbers of the links that cannot be driven while it is.
+ * @property {boolean} [isAway] It leads out of the map and in again at another end: nobody sees it driven.
  */
 
 const headingAt = ({ pts }, end) => {
@@ -66,18 +72,20 @@ const headingAt = ({ pts }, end) => {
 const crossingId = (leg, end) => leg * 2 + end;
 
 function lanesOf(leg, number, drive) {
-  const each = leg.lanes === 1 ? 1 : leg.lanes / 2,
+  const isOneWay = leg.oneWay || leg.lanes === 1,
+    each = isOneWay ? leg.lanes : leg.lanes / 2,
     side = drive === 'left' ? 1 : -1,
+    first = isOneWay ? (1 - each) / 2 : 0.5, // widths of a lane from the middle of the street to that of the first
     lanes = [];
-  for (const reversed of leg.lanes === 1 ? [false] : [false, true])
+  for (const reversed of isOneWay ? [false] : [false, true])
     for (let index = 0; index < each; index++) {
-      const offset = leg.lanes === 1 ? 0 : side * (reversed ? -1 : 1) * (index + 0.5) * leg.laneWidth,
+      const offset = side * (reversed ? -1 : 1) * (index + first) * leg.laneWidth - (leg.aside ?? 0),
         points = leg.sections.map(section => beside(section, offset)),
         way = wayThrough(reversed ? points.reverse() : points),
-        first = leg.sections[0].s,
-        last = leg.sections.at(-1).s,
+        begins = leg.sections[0].s,
+        ends = leg.sections.at(-1).s,
         // metres along the lane of a place along the street
-        here = s => ((reversed ? last - s : s - first) * way.length) / (last - first),
+        here = s => ((reversed ? ends - s : s - begins) * way.length) / (ends - begins),
         spanAt = end => {
           const span = leg.crossings[end];
           return span ? [here(span[reversed ? 1 : 0]), here(span[reversed ? 0 : 1])] : null;
@@ -169,13 +177,16 @@ const near = (one, other) => {
  * Works out the lanes and links of a plan.
  *
  * @param {ReturnType<typeof import('../../geometry/towns/street-plan.js').planStreets>} plan The plan. A street may carry a `pace` (metres a
- *   second) and a `rank` of its own; the lower rank gives way.
+ *   second) and a `rank` of its own; the lower rank gives way. With `oneWay` all its lanes go the way its line was drawn; `aside` is how many metres
+ *   its lanes lie to the right of that line, where a strip for bicycles or a rank of taxis takes one side. One of no `lanes` is for people on foot.
  * @param {object} [options]
  * @param {'right' | 'left'} [options.drive='right'] The side of the road vehicles keep to.
+ * @param {boolean} [options.through=false] Whether what comes to the end of a street drives on out of the map and comes in at another end; it turns back
+ *   there if not, and on a one-way street it always drives on.
  * @returns {{ lanes: Lane[], links: Link[], crossings: Map<number, { leg: number, end: number, node: number }> }} `crossings`: where
  *   people cross, by the numbers the lanes give; twice the street's number, one more at its far end.
  */
-export function streetLanes(plan, { drive = 'right' } = {}) {
+export function streetLanes(plan, { drive = 'right', through = false } = {}) {
   const lanes = [],
     links = [],
     crossings = new Map();
@@ -185,11 +196,30 @@ export function streetLanes(plan, { drive = 'right' } = {}) {
       (span, end) => span && crossings.set(crossingId(number, end), { leg: number, end, node: end ? leg.to : leg.from }),
     );
   });
+  // Out of the map from the end of a lane, and in again wherever a street begins: the busier it is the sooner.
+  const isEnd = node => plan.nodes[node].legs.length < 2,
+    entrances = lanes.filter(({ from }) => isEnd(from) && (through || !lanes.some(({ to }) => to === from)));
+  function leadAway(from, node) {
+    for (const to of entrances.filter(({ leg }) => leg !== from.leg || entrances.every(other => other.leg === leg))) {
+      const [x, z] = to.way.pts[0],
+        [dx, dz] = headingAt(to.way, false),
+        way = wayThrough([[x - dx * AWAY, z - dz * AWAY], [x, z]]); // prettier-ignore
+      from.links.push(links.length);
+      links.push({
+        ...{ id: links.length, node, from: from.id, to: to.id, turn: 'on', way, length: way.length },
+        ...{ pace: Math.min(from.pace, to.pace), crosses: [], isAway: true },
+      });
+    }
+  }
   plan.nodes.forEach((_, node) => {
     const coming = lanes.filter(lane => lane.to === node),
       going = lanes.filter(lane => lane.from === node),
       here = [];
     for (const from of coming) {
+      if (entrances.length && isEnd(node) && (through || !going.length)) {
+        leadAway(from, node);
+        continue;
+      }
       const others = going.filter(to => to.leg !== from.leg),
         out = others.length ? choices(from, others, drive) : going.map(to => ({ to, turn: Math.PI }));
       for (const { to, turn } of out) {

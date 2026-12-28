@@ -66,3 +66,14 @@ test('a strip along every step tells steps of one colour apart', () => {
   };
   assert.equal(count({}) - count(null), glow.steps * 3);
 });
+
+test('people sit on its steps, by parties, each on their own step and looking out over the square', () => {
+  const stand = stepStand(glow),
+    ground = groundUnder(stand),
+    sat = stand.seats({ taken: 0.5, seed: 3 });
+  assert.ok(sat.length > 80 && sat.length < stand.seats({ taken: 1, seed: 3 }).length);
+  for (const { x, y, z, yaw, perch } of sat) {
+    assert.ok(Math.abs(ground.heightAt(x, z) - y) < 1e-6, `${x}, ${z}`);
+    assert.ok(Math.abs(ground.heightAt(x, z + 0.45) - (y - perch)) < 1e-6 && Math.abs(yaw) < 0.3);
+  }
+});

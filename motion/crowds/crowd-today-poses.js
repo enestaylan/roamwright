@@ -1,5 +1,6 @@
 /**
- * What people of today do that others did not, as poses of the crowd's rig (`crowd-pose.js`): look at a telephone, and ride a bicycle.
+ * What people of today do that others did not, as poses of the crowd's rig (`crowd-pose.js`): look at a telephone, take a picture with it, wave to who goes by, and ride a
+ * bicycle.
  *
  * @level part
  * @module
@@ -14,6 +15,8 @@ const HEAD_DOWN = 0.42, // radians the head is bent over a telephone
   // The arm that holds it before the breast, so that its face looks to the eyes and its top is up, as it lies in the hand (hand-grasp.js,
   // CRADLED): the upper arm, the forearm's bend, the wrist's, the turn of the forearm and of the wrist, and the wrist's lean to a side
   HOLDS = [-0.02, -0.6, 0.43, -1.88, 0.55, 1.46, 0.04, -0.18],
+  // the same arm with the telephone up before the eyes, its glass to them
+  RAISED = [-1.081, -0.649, 0.435, -1.389, 0.722, 1.508, -0.246, -0.485],
   // and the other, the end of whose first finger is just over the glass and comes down on it, its hand clear of the one that holds it: for
   // shoulders of a common breadth, and how much more of each turn for each metre a shoulder stands further out
   TAPS = [0.128, -0.492, 0.128, -2.223, 0.368, -0.556, -0.202, -0.322],
@@ -58,6 +61,46 @@ export function phonePose({ head, left, right }, t, own, free, share = 1) {
     const broader = Math.abs(left.upper.position.x) - COMMON_BREADTH;
     for (let k = 0; k < TAPS.length; k++) _taps[k] = TAPS[k] + TAPS_BROADER[k] * broader;
     armTo(left, _taps, sway * 0.4 + 0.012 * Math.sin(t * 9 + own), tap); // (it sways with the hand that holds it)
+  }
+}
+
+/**
+ * Someone who takes a picture: the telephone in their right hand held up before their eyes, and now and then brought down to be looked at.
+ * @param {import('../../geometry/bodies/skeleton.js').Body} body Of it `head` and `right` are turned.
+ * @param {number} t Clock seconds.
+ * @param {number} own The figure's phase.
+ * @param {number} [up=0] Radians over level at which they aim.
+ */
+export function snapPose({ head, right }, t, own, up = 0) {
+  const aims = sstep(-0.75, -0.6, Math.sin(t * 0.36 + own * 3.1)),
+    sway = Math.sin(t * 0.6 + own) * 0.02;
+  head.rotation.x = lerp(head.rotation.x, lerp(HEAD_DOWN, 0.02 - up * 0.5, aims), 1);
+  head.rotation.y = lerp(0.1, 0, aims);
+  for (let k = 0; k < RAISED.length; k++) _taps[k] = lerp(HOLDS[k], RAISED[k], aims);
+  armTo(right, _taps, sway - up * 0.4 * aims, 1);
+}
+
+const WAVE = { every: 0.5, arm: [-0.35, 0, 2.35], fore: -0.5, swings: 0.42, pace: 6.2, sways: 0.09, dips: 0.035 }; // radians, metres, radians a second
+
+/**
+ * Someone who plays to whoever goes by: from foot to foot, one arm up and waving, then the other, both out between.
+ * @param {import('../../geometry/bodies/skeleton.js').Body} body `root`, `chest`, `head`, `left` and `right` are turned.
+ * @param {number} t Clock seconds.
+ * @param {number} own The figure's phase.
+ */
+export function beckonPose({ root, chest, head, left, right }, t, own) {
+  const turn = Math.sin(t * WAVE.every + own),
+    beat = Math.sin(t * 2.6 + own * 2);
+  root.rotation.z = WAVE.sways * beat;
+  root.position.y -= WAVE.dips * (0.5 - 0.5 * Math.cos(t * 5.2 + own * 4));
+  chest.rotation.z = -WAVE.sways * 0.8 * beat;
+  head.rotation.set(-0.05, 0.3 * turn, 0.12 * beat);
+  for (const arm of [left, right]) {
+    const waves = sstep(-0.15, 0.5, turn * arm.side),
+      swing = WAVE.swings * Math.sin(t * WAVE.pace + own);
+    arm.upper.rotation.set(lerp(-0.25, WAVE.arm[0], waves), 0, arm.side * lerp(0.55 + 0.1 * beat, WAVE.arm[2], waves));
+    arm.fore.rotation.set(lerp(-0.7, WAVE.fore, waves), 0, arm.side * waves * swing);
+    arm.hand.rotation.set(0, 0, arm.side * waves * swing * 0.5);
   }
 }
 
