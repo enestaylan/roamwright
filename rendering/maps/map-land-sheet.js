@@ -19,6 +19,7 @@ import { drawMapNote, drawMapScaleBar } from './map-furniture.js';
 import { createMapLabelSet, spacedCaps } from './map-labels.js';
 import { keepOffPick, paintMapPick, paintMapVisitor } from './map-signs.js';
 
+const MINI_NAMED = 0.72; // of the mini-map's radius: a name further out would be cut by its rim
 const SMALL_NAME = 11.5; // the height of a district's and a landmark's name, in the sheet's units
 
 const SHEET_CSS = 600, // the sheet's width in CSS pixels at which a zoom is the zoom that data such as a place's `zoom` speaks of
@@ -38,13 +39,16 @@ const SHEET_CSS = 600, // the sheet's width in CSS pixels at which a zoom is the
     ['street', 0],
   ];
 
-/** The colours of the ways and rivers drawn over a sheet, and of the dark edge beside each way, as CSS writes them. */
+/** The colours of the ways and rivers drawn over a sheet, of the dark edge beside each way, and of the places' names and the edge round their letters, as CSS writes
+ * them; `null` for the usual light names on a dark edge. */
 export const MAP_LINE_COLOURS = Object.freeze({
   river: '#5a9cc4',
   street: '#e6dcc0',
   kerb: 'rgba(40,32,22,.55)',
   road: '#ecd9a8',
   verge: 'rgba(30,22,14,.8)',
+  name: null,
+  halo: null,
 });
 
 // The scale bar's view when it stands above a page's footer, set in place each paint.
@@ -183,6 +187,7 @@ function paintLines(context, land, sheet, layers, v, colours) {
 function paintPlaces(context, land, sheet, layers, names, hits, zoom, options) {
   const at = loc => [sheet.X(loc.x), sheet.Z(loc.z)],
     picked = options.selection && options.selection.ref,
+    { colours } = options,
     named = land.locations.length <= FEW_PLACES;
   for (const loc of land.locations) {
     if (!options.placeOpen(loc)) continue;
@@ -201,13 +206,16 @@ function paintPlaces(context, land, sheet, layers, names, hits, zoom, options) {
   if (layers.regions)
     for (const loc of land.locations)
       if (options.placeOpen(loc) && loc.kind === 'region' && !(loc.zoom > zoom)) {
-        const p = names.on(spacedCaps(loc.name), ...at(loc), 13 * sheet.u, { italic: true, color: 'rgba(243,236,217,.82)' });
+        const p = names.on(spacedCaps(loc.name), ...at(loc), 13 * sheet.u, {
+          italic: true,
+          color: colours.name ?? 'rgba(243,236,217,.82)',
+        });
         if (p) hits.push({ x: p.x, y: p.y, r: 26 * sheet.u, loc });
       }
   if (layers.cities && (named || zoom >= DISTRICTS_FROM))
     for (const loc of land.locations)
       if (options.placeOpen(loc) && loc.kind === 'district') {
-        const p = names.on(loc.name, ...at(loc), SMALL_NAME * sheet.u, { italic: true, color: 'rgba(243,236,217,.9)' });
+        const p = names.on(loc.name, ...at(loc), SMALL_NAME * sheet.u, { italic: true, color: colours.name ?? 'rgba(243,236,217,.9)' });
         if (p) hits.push({ x: p.x, y: p.y, r: 20 * sheet.u, loc });
       }
   if (layers.landmarks)
@@ -220,6 +228,25 @@ function paintPlaces(context, land, sheet, layers, names, hits, zoom, options) {
     names.beside(loc.name, px, py, 12 * sheet.u, { italic: true, color: ADRIFT_NAME, gap: 19, ...look });
     hits.push({ x: px, y: py, r: 16 * sheet.u, loc });
   }
+}
+
+// The landmarks on the round mini-map: a sign for each in it, a name for each that has room for one.
+function paintMiniPlaces(context, places, sheet, { width, drawGlyph, font }) {
+  const names = createMapLabelSet(context, width, width, sheet.u, { font, reserved: [] }),
+    middle = width / 2;
+  names.keep(middle, middle, 9 * sheet.u); // the visitor's own sign
+  const near = places
+    .filter(place => place.kind === 'landmark')
+    .map(place => ({ name: place.name, x: sheet.X(place.x), y: sheet.Z(place.z) }))
+    .map(place => ({ ...place, out: Math.hypot(place.x - middle, place.y - middle) / middle }))
+    .filter(({ out }) => out < 1)
+    .sort((a, b) => a.out - b.out);
+  for (const { x, y } of near) {
+    drawGlyph(context, 'landmarks', x, y, sheet.u * 0.8);
+    names.keep(x, y, 5 * sheet.u);
+  }
+  for (const { name, x, y, out } of near) if (out < MINI_NAMED) names.beside(name, x, y, SMALL_NAME * sheet.u);
+  names.flush();
 }
 
 function paintMarks(context, clusters, sheet, names, hits, zoom, options) {
@@ -265,7 +292,8 @@ function paintVisitor(context, sheet, layers, names, options) {
   }
   if (!layers.player) return;
   paintMapVisitor(context, px, py, sheet.u, options.visitor.yaw);
-  names.beside(options.hereLabel, px, py + 2 * sheet.u, 10.5 * sheet.u, { italic: true, color: '#ffffff', must: true, gap: -15 });
+  const color = options.colours.name ?? '#ffffff';
+  names.beside(options.hereLabel, px, py + 2 * sheet.u, 10.5 * sheet.u, { italic: true, color, must: true, gap: -15 });
 }
 
 /**
@@ -308,6 +336,7 @@ function paintVisitor(context, sheet, layers, names, options) {
  * @param {(loc: object) => boolean} [options.hasDoorway] Whether a place is marked as a building that can be entered: one with
  *   `enter`, unless a world keeps some shut.
  * @param {(mark: object) => boolean} [options.markShown] Whether a mark shows on the mini-map.
+ * @param {boolean} [options.miniNames=false] Whether the mini-map shows the landmarks too, and names those well inside its rim.
  * @param {(mark: object) => string} [options.markLabel] The short label written in one mark.
  * @param {(mark: object) => string} [options.markTitle] The name written beside one mark, close in.
  * @param {(count: number) => string} [options.countLabel] The name beside a counted mark.
@@ -345,6 +374,7 @@ export function paintLandSheet(context, view, options) {
     placeOpen = () => true,
     hasDoorway = loc => !!loc.enter,
     markShown = () => true,
+    miniNames = false,
     markLabel = () => '',
     markTitle = () => '',
     countLabel = n => `${n} marks`,
@@ -396,9 +426,10 @@ export function paintLandSheet(context, view, options) {
   if (mini) {
     if (plots && k / u >= HOUSES_FROM) paintPlots(context, plots(land), sheet);
     for (const m of marks) if (m.space === land.id && markShown(m)) drawGlyph(context, 'scenes', sheet.X(m.x), sheet.Z(m.z), u * 0.8);
+    if (miniNames) paintMiniPlaces(context, land.locations.filter(placeOpen), sheet, { width, drawGlyph, font });
     return;
   }
-  const names = createMapLabelSet(context, width, height, u, { font }),
+  const names = createMapLabelSet(context, width, height, u, { font, ink: colours.name, halo: colours.halo ?? undefined }),
     zoom = ((k / u) * land.size) / SHEET_CSS, // the zoom this scale would be on a sheet of the usual size
     clusters = layers.scenes
       ? clusterMapPoints(
@@ -422,6 +453,7 @@ export function paintLandSheet(context, view, options) {
       placeOpen,
       hasDoorway,
       adrift,
+      colours,
     };
   hits.length = 0;
   // names keep off the marks, the scale bar and the north arrow

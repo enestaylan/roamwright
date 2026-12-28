@@ -178,6 +178,34 @@ test('on a phone a page that is all picture tells what a finger does, and one wi
   whole.dispose();
 });
 
+test('a key of the world’s own is told and does what it says, and a repeat of it nothing', async () => {
+  let pressed = 0;
+  const world = await createWorld({ ...small, keys: [['R', 'rain', () => pressed++], ['H', 'only told']] }), // prettier-ignore
+    press = (code, more) =>
+      globalThis.tell('keydown', { code, repeat: false, timeStamp: 0, preventDefault() {}, stopPropagation() {}, ...more });
+  press('KeyR');
+  press('KeyR', { repeat: true });
+  press('KeyH');
+  assert.equal(pressed, 1);
+  const { textContent } = world.guide.element;
+  assert.ok(textContent.includes('rain') && !textContent.includes('=>'), textContent);
+  world.dispose();
+});
+
+test('a land that others draw says how far one gets and what the map shows, and its water holds a visitor', async () => {
+  const groundAt = (x, z) => (z > 40 ? -9 : 0),
+    land = { groundAt, seaLevel: -3, size: 900, bound: 200, extent: { cx: 20, cz: -30, bx: 80, bz: 90 }, roads: [] },
+    world = await createWorld({ ...small, houses: false, land: () => ({ ...land, map: { x0: -100, z0: -150, size: 240 } }) }),
+    { space } = world.spaces;
+  assert.deepEqual([space.cx, space.cz, space.bx, space.bz], [20, -30, 80, 90]);
+  assert.equal(space.water, true, 'nobody walks on the bed of the river');
+  assert.equal(world.map.state.land.size, 240);
+  world.dispose();
+  const dry = await createWorld(small);
+  assert.equal(dry.spaces.space.water, false);
+  dry.dispose();
+});
+
 test('the author adds what is the world’s own, and is told of each frame', async () => {
   const seen = [];
   const world = await createWorld({
@@ -453,6 +481,7 @@ function fileOf(call, folders) {
     createWalkAndFly: 'motion/visitor/walk-and-fly',
     createNamedViews: 'runtime/visitor/named-views',
     createWorldTells: 'rendering/world/world-tells',
+    createWorldNames: 'rendering/world/world-names',
     createWorldSound: 'runtime/sound/world-sound',
     createTitlePage: 'runtime/loading/title-page',
     createWorldSearch: 'runtime/search/world-search-page',

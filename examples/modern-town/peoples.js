@@ -1,9 +1,9 @@
 /**
- * The town-of-today page's own people, told once: they have four arms and go among the others in the clothes of the town (`?meet=weavers`).
+ * The town's own people, told once: they have four arms and go among the others in the clothes of the town (`?meet=weavers`).
  * @module
  */
 
-import { defineKind } from '../runtime/kinds/kinds.js';
+import { defineKind } from '../../runtime/kinds/kinds.js';
 
 defineKind('people', 'weavers', {
   title: 'Weavers',
