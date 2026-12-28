@@ -128,3 +128,19 @@ test('letters take the marks of other tongues over and under them', () => {
   }
   assert.throws(() => writeText('Ø'), RangeError);
 });
+
+test('from below no corner of the eaves is open to the sky', () => {
+  const footprint = [[0, 0], [12, 0], [12, -10], [0, -10]], // prettier-ignore
+    { walls } = buildHouse({ footprint, height: 9, seed: 3, style: { like: 'apartment', roof: 'hip' } }),
+    boards = [];
+  for (let i = 0; i < walls.position.length / 3; i += 4) {
+    const corners = [0, 1, 2, 3].map(k => [...walls.position.subarray((i + k) * 3, (i + k) * 3 + 3)]);
+    if (walls.normal[i * 4 + 1] < -100 && corners.every(([, y]) => Math.abs(y - 8.94) < 0.02)) boards.push(corners);
+  }
+  // each corner of the eaves is the corner of a board of both its sides
+  for (const x of [-0.6, 12.6])
+    for (const z of [0.6, -10.6]) {
+      const meet = boards.filter(corners => corners.some(corner => Math.hypot(corner[0] - x, corner[2] - z) < 0.06));
+      assert.equal(meet.length, 2, `at ${x}, ${z}`);
+    }
+});

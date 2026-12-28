@@ -181,6 +181,8 @@ function bracket(faces, { up = LAMP.bracket }) {
   faces.bar([0, up + 0.22, reach], [0, up + 0.08, reach], 0.012);
   faces.drum([0, up, reach], 0.1, [0.17, 0.04], 6);
   faces.drum([0, up - 0.38, reach], 0.03, [0.09, 0.1], 6);
+  // from below one sees its foot
+  faces.turned([0, up - 0.38, reach], [[0, 0], [0.09, 0]], { sides: 6 }); // prettier-ignore
   faces.use(SURFACE.lamp, WARM, 0);
   faces.drum([0, up - 0.35, reach], 0.35, [0.1, 0.15], 6, false);
 }

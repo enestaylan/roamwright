@@ -124,6 +124,14 @@ function buildRidges(walls, slopes, toFrame) {
     });
 }
 
+// How far two sides' eaves reach past the corner between them, a metre out from the wall: they meet there in a mitre. A party wall has none.
+function mitre(one, next, isShut) {
+  if (isShut) return 0;
+  const sine = -(one.out[0] * next.way[0] + one.out[1] * next.way[1]),
+    cosine = one.way[0] * next.way[0] + one.way[1] * next.way[1];
+  return Math.max(-1, Math.min(3, sine / Math.max(0.05, 1 + cosine)));
+}
+
 /**
  * Builds a hipped roof.
  *
@@ -194,12 +202,27 @@ export function buildHippedRoof(work, { outline, roles, y, top }) {
     if (roles[i] === 'party' || length < 0.5) return;
     const { frame } = wallFrame(from, outline[(i + 1) % outline.length], y);
     walls.place(frame, ROOF_VIEW);
-    // the boards under the eaves, and the gutter
+    // the boards under the eaves, and the gutter, round the corners too
+    const count = whole.length,
+      [before, after] = [(i + count - 1) % count, (i + 1) % count],
+      starts = mitre(whole[before], whole[i], roles[before] === 'party'),
+      ends = mitre(whole[i], whole[after], roles[after] === 'party'),
+      rim = HIPPED.eaves - 0.04,
+      line = (v, out) => [
+        [-0.02 - starts * Math.max(0, out), v, out],
+        [length + 0.02 + ends * Math.max(0, out), v, out],
+      ];
     wearPart(work, 'trim');
-    walls.slab([-0.05, length + 0.05], [top - 0.06, foot], [-0.3, HIPPED.eaves - 0.04], SIDE.bottom + SIDE.front);
+    walls.face([...line(top - 0.06, -0.3), ...line(top - 0.06, rim)]);
+    walls.face([...line(top - 0.06, rim), ...line(foot, rim)]);
     if (level === LEVEL.far) return;
     wearPart(work, 'iron');
-    walls.slab([-0.1, length + 0.1], [foot - 0.06, foot + 0.07], [HIPPED.eaves - 0.08, HIPPED.eaves + 0.05], SIDE.all);
+    walls.slab(
+      [-0.02 - starts * HIPPED.eaves, length + 0.02 + ends * HIPPED.eaves],
+      [foot - 0.06, foot + 0.07],
+      [HIPPED.eaves - 0.08, HIPPED.eaves + 0.05],
+      SIDE.all,
+    );
   });
   whole.forEach(({ from, length }, i) => {
     if (roles[i] !== 'party' || length < 5 || (i % 2 && whole.length > 3)) return;

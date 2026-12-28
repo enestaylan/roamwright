@@ -75,7 +75,7 @@ export const things = [
   ...[[-8.9, -12.8], [13.6, 11.4], [-13.2, -31.2], [5.9, -33.8]].map(([x, z]) => ({ kind: 'bin', x, z })), // prettier-ignore
   // the simit seller's red cart where Büyük Hendek opens on the square, and the chestnut roaster by the old wall
   { kind: 'cart', x: -11.6, z: -27.4, yaw: 2.2, form: { base: 'rings', name: 'SİMİT', paint: 0xa3161a, trim: 0xe0a91f } },
-  { kind: 'cart', x: 3.4, z: -32.6, yaw: 0.4, form: { base: 'roaster', name: 'KESTANE' } },
+  { kind: 'cart', x: 8.6, z: -21.4, yaw: -1.4, form: { base: 'roaster', name: 'KESTANE' } },
   { kind: 'lamp', x: 9.6, z: -15.2, yaw: -2.2 },
   { kind: 'lamp', x: 13.4, z: -33.6, yaw: 3.1 },
   { kind: 'lamp', x: 17.4, z: 6.4, yaw: -1.7 },
@@ -96,12 +96,16 @@ export const trees = [
 ].map(([x, z]) => ({ x, z }));
 
 /**
- * Where people sit, for `createOpenWalkers`.
+ * Who stays where they are, for `createOpenWalkers`: those at the cafés' tables, and the sellers behind their carts.
  * @param {(x: number, z: number) => number} heightAt - The ground's height.
  */
-export const sitting = heightAt =>
-  cafes
+export const staying = heightAt => [
+  ...cafes
     .filter(({ kind }) => kind === 'tables')
     .flatMap(({ yaw, ...set }, table) =>
       tableSeats({ ...set, y: heightAt(set.x, set.z), turn: -yaw }).filter((_, i) => hash(table * 7 + i, 5) < TAKEN),
-    );
+    ),
+  ...things
+    .filter(({ kind }) => kind === 'cart')
+    .map(({ x, z, yaw }) => ({ x: x - Math.sin(yaw) * 0.85, z: z - Math.cos(yaw) * 0.85, yaw, role: 'wait' })),
+];

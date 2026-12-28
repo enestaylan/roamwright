@@ -57,11 +57,19 @@ function raiseBridge(group) {
   group.add(cityMesh(walls, solid), cityMesh(glass, createCityGlass(glassUniforms)));
 }
 
+// A hill of stone: the map has no green but the garden's.
+const MAP_COLOURS = { low: [196, 188, 170], high: [176, 166, 146], road: '#f4efe2', street: '#f4efe2' };
+
 // The small map and the whole one: the houses as they stand, and whose numbers these are.
 const drawMap = given =>
   createWorldMap({
     ...given,
-    land: { ...given.land, houses: quarter.houses.map(({ footprint }) => ({ outline: footprint })), middle: TOWER, reach: 110 },
+    land: {
+      ...given.land,
+      ...{ middle: TOWER, reach: 110, streets: hill.map.streets.map(({ line, width = 5, name }) => ({ line, width, name })) },
+      houses: quarter.houses.map(({ footprint }) => ({ outline: footprint })),
+    },
+    colours: MAP_COLOURS,
     credits: CREDITS,
   });
 

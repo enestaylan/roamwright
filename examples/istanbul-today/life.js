@@ -6,7 +6,7 @@ import { createBirdFlock } from 'roamwright/rendering/animals/bird-flock.js';
 import { createCityFerry } from 'roamwright/rendering/towns/city-ferry.js';
 import { createStreetLife } from 'roamwright/rendering/towns/street-life.js';
 import { TOWER } from '../galata-ground/tower.js';
-import { sitting, things, trees } from './square.js';
+import { staying, things, trees } from './square.js';
 
 const BUSY = 130; // metres from the tower within which people walk
 
@@ -42,7 +42,7 @@ export function bringLife({ world, uniforms, pool, streets, houseAt, seed }) {
         ...trees.map(({ x, z }) => ({ x, z, r: 0.8 })),
       ],
       isFree: (x, z) => houseAt(x, z) < 0,
-      seats: sitting(ground),
+      seats: staying(ground),
       count: 170,
       seed,
     }),
