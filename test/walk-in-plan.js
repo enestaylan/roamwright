@@ -140,4 +140,91 @@ COURT_HOUSE.storeys[0].rooms.parts[1].doors = [
   { at: [18, 21], wide: 1.6, high: 2.3, leaves: 2, glazed: { wide: 14, high: 3, across: 10, doors: [0.1, 0.35, 0.65, 0.9] }, name: 'main' },
 ];
 
-export const FORMS = { small: SMALL_HOUSE, wing: HALL_WING, court: COURT_HOUSE };
+/** The fourth: a hall open to a skylight, with a round stair and a straight one up to its gallery, a wall of arches, a library with a bay, a cellar with windows. */
+export const GATE_HOUSE = {
+  name: 'The gate house',
+  outline: [[0, 0], [0, 4], [-3, 4], [-3, 10], [0, 10], [0, 14], [24, 14], [24, 0]], // prettier-ignore
+  cellars: 1,
+  front: {
+    wall: { surface: 'render', colour: 0xd9cfba },
+    windows: { every: 3, width: 1.4, sill: 0.9, head: 2.7 },
+    base: { high: 0.4, surface: 'stone', colour: 0x8d877b },
+    piers: { every: 8, width: 0.5, out: 0.3 },
+  },
+  fronts: [{ near: [12, 14], storeys: [0], windows: { every: 3, width: 1.2, sill: 2, head: 2.7 } }],
+  roof: { kind: 'pitched', slope: 0.4, eave: 0.6, surface: 'tile', colour: 0x9a5038, parts: [[[0, 0], [0, 14], [7, 14], [7, 0]]] }, // prettier-ignore
+  storeys: [
+    { height: 3, rooms: { name: 'stores' }, stairs: [{ area: [17.4, 8, 18.6, 13], up: '-z' }] },
+    {
+      height: 3.6,
+      rooms: {
+        ...{ cut: 'x', at: [7, 16] },
+        parts: [
+          { name: 'library', use: 'office', doors: ['hall'], sides: { hall: 'wall' } },
+          {
+            ...{ name: 'hall', floor: { surface: 'granite', colour: 0xa39c90 } },
+            ...{ sides: { nave: { arches: { across: 3, tiers: [{ foot: 0, high: 2.9, wide: 2.6 }] } } } },
+            doors: [{ at: [11.5, 14], wide: 1.8, leaves: 2, name: 'main' }],
+          },
+          { name: 'nave', doors: [{ at: [24, 4], wide: 1.8, kind: 'open', name: 'through' }] },
+        ],
+      },
+      stairs: [
+        { round: [10, 2.4], well: 0.5, wide: 1.1, turn: 4.6, from: 0.2 },
+        { area: [14.2, 5, 15.4, 10.4], up: '-z' },
+      ],
+    },
+    {
+      height: 3.4,
+      rooms: {
+        ...{ cut: 'x', at: [7, 16] },
+        parts: [
+          { name: 'class', use: 'classroom', doors: ['gallery'] },
+          {
+            ...{ cut: 'z', at: [5] },
+            parts: [
+              { name: 'gallery', sides: { light: 'open' }, doors: [{ at: [12.8, 0], kind: 'open', name: 'over' }] },
+              { name: 'light', over: 'hall', ceiling: 'open' },
+            ],
+          },
+          { name: 'office', use: 'office', doors: ['gallery'] },
+        ],
+      },
+    },
+  ],
+};
+
+/** What stands round it: every word of "Around a house". */
+export const ROUND_GATE_HOUSE = {
+  things: [
+    { thing: 'barrelSkylight', y: 7, wide: 9, long: 9, rise: 1.8, every: 1.5, places: [[11.5, 9.5]] },
+    { thing: 'wallName', letters: { text: 'GATE', high: 0.5, out: 0.05, color: 0x4a4642 }, y: 3.5, places: [[11.5, 14.02]] },
+  ],
+  flights: [
+    { from: [11.5, 18.4], to: [11.5, 17.2], y0: -0.64, y1: 0, width: 5, steps: 4, rail: { at: [0, 1] } },
+    { from: [-10.2, 7], to: [-9, 7], y0: -0.64, y1: 0.1, width: 4, steps: 5 },
+  ],
+  ramps: [{ from: [18.4, 15], to: [14.4, 15], y0: -0.64, y1: 0, width: 1.5, rail: { at: [0] }, wall: { high: 0.15 } }],
+  aprons: [{ outline: [[8.6, 14], [8.6, 17.2], [14.4, 17.2], [14.4, 14]], y: 0 }], // prettier-ignore
+  porches: [{ outline: [[8.6, 14.1], [8.6, 17], [14.4, 17], [14.4, 14.1]], under: 3, thick: 0.35, piers: { places: [[9, 16.6], [14, 16.6]], size: [0.45, 0.45] } }], // prettier-ignore
+  decks: [{ outline: [[-9, 4], [-9, 10], [-3.1, 10], [-3.1, 4]], y: 0.1, rail: {}, parapet: { high: 0.5 }, open: [[-9, 7]] }], // prettier-ignore
+  colonnades: [
+    {
+      line: [[36, 17], [30, 18], [24, 18], [17, 18]], // prettier-ignore
+      ...{ foot: -0.65, high: 3.6, every: 3.5, pair: 0.8, column: { kind: 'round', broad: 0.42 }, roof: 'wall' },
+      gap: { near: [27, 18], wide: 3, columns: { kind: 'fluted', broad: 0.34, many: 2 } },
+    },
+  ],
+  bridges: [{ from: [12.8, 0], to: [12.8, -10], y: 3.6, wide: 2.4, high: 2.8, glazed: true }],
+};
+
+/** Another house wall to wall with it, a door in the same place of both: one goes and sees from one into the other. */
+export const TWIN_HOUSE = {
+  name: 'The house beside it',
+  at: [24, 0],
+  outline: [[0, 0], [0, 14], [10, 14], [10, 0]], // prettier-ignore
+  front: GATE_HOUSE.front,
+  storeys: [{ height: 3.6, rooms: { name: 'shop', doors: [{ at: [0, 4], wide: 1.8, name: 'through' }] } }],
+};
+
+export const FORMS = { small: SMALL_HOUSE, wing: HALL_WING, court: COURT_HOUSE, gate: { ...GATE_HOUSE, around: ROUND_GATE_HOUSE } };

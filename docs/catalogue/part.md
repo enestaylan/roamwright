@@ -1092,6 +1092,20 @@ const { eaves } = courtyardWalls(into, { wide: 18, deep: 16, high: 6.4, court: [
 windTower(into, { at: eaves.at, fits: eaves, x: -7, z: 6 }); // or in a recipe: { part: windTower, on: 'walls.eaves', x: -7 }
 ```
 
+## A covered bridge between two houses, storey to storey
+
+`layBridge` of `geometry/premises/covered-bridge.js`. A way from one building to another over what lies between them: glazed, walled with windows, or open with rails. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { layBridge } from 'roamwright/geometry/premises/covered-bridge.js';
+
+const [faces, panes] = [new CityFaces(), new CityFaces()];
+layBridge({ from: [0, 0], to: [0, 14], y: 4.2, wide: 2.4, high: 2.8, glazed: true }).build(faces, panes);
+```
+
+**Gives back:** `solids`, `build`.
+
 ## A cow heard from the herd that stands there
 
 `createCallPlaces` of `runtime/sound/call-places.js`. Where the voices of a country come from: herds in their pens, a farm's dog and cock. Each place is put down once, as its beasts are, and calls now and then while the listener is near, so that a low is heard from the herd that stands there and not from an empty field.
@@ -3680,6 +3694,37 @@ const { water } = kerbedPool(into, { wide: 3.7, deep: 5, high: 0.42, tile: [0x2f
 console.log(water.wide, water.deep); // of the sheet to lay at water.at
 ```
 
+## A porch on piers over a door, or a terrace that stands free of the ground
+
+`layPorch` of `geometry/premises/level-decks.js`. Level slabs in the open beside a house: a porch, which is a roof on piers one walks under, and a deck, which is a way one walks over with a rail or a parapet round it. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { layDeck, layPorch } from 'roamwright/geometry/premises/level-decks.js';
+
+const faces = new CityFaces();
+const porch = layPorch({ outline: [[0, 0], [0, 4], [8, 4], [8, 0]], under: 3.2, piers: { places: [[0.5, 3.5], [7.5, 3.5]] } }),
+  deck = layDeck({ outline: [[0, 4], [0, 9], [8, 9], [8, 4]], y: 1.2, rail: {}, open: [[4, 9]] });
+for (const made of [porch, deck]) made.build(faces);
+```
+
+**Gives back:** `solids`, `build`.
+
+## A portico, a colonnade or a curved screen of columns
+
+`layColonnade` of `geometry/premises/colonnade.js`. A row of columns under a beam along any line, bent as it likes: before the front of a house with a roof back to its wall, or free in a square as a screen. Columns stand one by one or in pairs, and others, slender, may stand at a gap before a door. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { layColonnade } from 'roamwright/geometry/premises/colonnade.js';
+
+const faces = new CityFaces();
+const made = layColonnade({ line: [[0, 0], [8, 1], [14, 5]], high: 4.6, every: 4, pair: 0.85, column: { kind: 'square', broad: 0.55 } });
+made.build(faces);
+```
+
+**Gives back:** `columns` with their `x`, `z`, `kind` and `broad`.
+
 ## A pose of a figure that sits, kneels, rides, hangs or lies
 
 `sitPose` of `motion/walking/body-poses.js`. What a body does that stays where it is, as poses of any skeleton (geometry/bodies/skeleton.js): sit on a seat or on the ground, kneel and tend a fire, ride, hang, turn a crank, go down on the knees and lie fallen. A pose writes the turns of the bones and the root's place; lengths and places are the body's own. The crowd's people and a movement had alone (movement.js) are posed by the same functions.
@@ -3844,6 +3889,18 @@ import { radiatorBody, wallCase } from 'roamwright/geometry/props/wall-fittings.
 
 radiatorBody(new GeometryBuilder(), { wide: 1.4, high: 0.6 });
 wallCase(new GeometryBuilder(), { color: 0xb3261e, holds: 'hose', open: 1.2 });
+```
+
+## A ramp beside the steps to a door
+
+`layRamp` of `geometry/ground/outdoor-ramp.js`. A ramp in the open: up to a door for a wheelchair or a cart, with low walls or a rail at its sides. It answers as a flight of steps does (`outdoor-flight.js`), so `layGround` takes it among its `flights`, where it says `isRamp`. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { layRamp } from 'roamwright/geometry/ground/outdoor-ramp.js';
+
+const faces = new CityFaces();
+layRamp({ from: [5, 1.3], to: [1.2, 1.3], y0: -0.22, y1: 0, width: 1.5, rail: { at: [1] } }).build(faces);
 ```
 
 ## A ramp of heaped earth down from a height, a landslide one can walk
@@ -8786,6 +8843,24 @@ lightCase(new GeometryBuilder(), { wide: 0.6, deep: 0.6, front: 'slats' }); // a
 lightCase(new GeometryBuilder(), { wide: 0.18, deep: 1.5, front: 'tubes', tubes: 1, drop: 0.6 }); // a workshop's, on two wires
 ```
 
+## The largest box in a room of any outline, and its bays
+
+`boxesOfRoom` of `geometry/premises/room-boxes.js`. The boxes a room is furnished in: the largest that lies within its walls, turned to its door, and then what a bay or a cut corner leaves beside it. Worker-safe.
+
+```js
+import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+import { boxesOfRoom } from 'roamwright/geometry/premises/room-boxes.js';
+import { buildCell } from 'roamwright/geometry/premises/room-faces.js';
+
+const plan = { name: 'The house', outline: [[0, 0], [0, 8], [12, 8], [12, 0]], storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [6, 8] }] } }] },
+  building = readBuilding(plan),
+  [room] = building.rooms,
+  { floors } = buildCell(building, building.cells[0]);
+const [main, ...bays] = boxesOfRoom(building, room, floors.get(room.id));
+```
+
+**Gives back:** The largest first; the others are at least two metres each way. `yaw` turns a box's +z to the wall of the room's first door; the `doors` in its own frame.
+
 ## The legs, feelers, eyes and hairs of an animal in a shell
 
 `chain` of `geometry/animals/arthropod-parts.js`. What animals in a shell are made of: legs in three links that a foot can hold to the ground, plates, eyes, feelers and hairs, laid down by a HideBuilder with both ways of moving them (`limb` for a crowd's shader, `bone` for a skeleton of its own).
@@ -9861,7 +9936,7 @@ const glassUniforms = cityGlassUniforms(cityUniforms(), texture), // the sky the
 glassUniforms.uAwake.value = awakeAt(21.5); // how many rooms are alight at half past nine
 ```
 
-**Gives back:** The share of rooms alight at home, then in offices, 0 to 1: homes fill towards evening and go to bed round midnight, offices empty as they do, but for who works late and who cleans. **Shown by:** [istanbul-today/air.js](../../examples/istanbul-today/air.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
+**Gives back:** The share of rooms alight at home, then in offices, 0 to 1: homes fill towards evening and go to bed round midnight, offices empty as they do, but for who works late and who cleans; before the sun is up the first are at breakfast, and the offices fill after them. **Shown by:** [istanbul-today/air.js](../../examples/istanbul-today/air.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
 
 ## Winged monkeys, or an ape with a bat's wings
 

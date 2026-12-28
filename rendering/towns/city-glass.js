@@ -156,7 +156,7 @@ const shade = /* glsl */ `
 const mirror = /* glsl */ `
 vec3 mirrored(vec3 ray, vec3 normal, vec3 plain) {
   vec3 r = reflect(ray, normal); float turn = atan(r.z, r.x), over = 1.0 - vSeen.y;
-  vec3 sky = texture2D(uSkyMap, vec2(turn / 6.2831853 + 0.5, asin(clamp(abs(r.y), 0.0, 1.0)) / 3.14159265 + 0.5)).rgb * uSkyLevel;
+  vec3 sky = textureLod(uSkyMap, vec2(turn / 6.2831853 + 0.5, asin(clamp(abs(r.y), 0.0, 1.0)) / 3.14159265 + 0.5), 0.0).rgb * uSkyLevel;
   float away = 19.0 / max(dot(r, plain), 0.3), pixel = (length(vL - cameraPosition) + away) * 0.0012; vec3 q = vL + r * away;
   float along = dot(q, vec3(plain.z, 0.0, -plain.x)), block = floor(along / 13.0), one = paneHash(vec2(block, 3.0)), up = q.y - vStreet;
   float tall = 9.0 + 34.0 * one * one; if (over > 0.05) tall = max(tall, vL.y - vStreet + 19.0 * over / sqrt(max(1.0 - over * over, 0.05)) * (0.6 + 0.4 * one));
@@ -212,17 +212,22 @@ const ease = (from, to, value) => {
   return t * t * (3 - 2 * t);
 };
 
+const STILLEST = 4; // the hour at which the night before ends and the next day begins
+
 /**
  * How many windows are alight at an hour.
  *
- * @param {number} hour The time, hours; past midnight 24 and over.
+ * @param {number} hour The time, hours; past midnight 24 and over, or from 0 again.
+ * @param {number[]} [out] Where to write it; a new list unless given.
  * @returns {number[]} The share of rooms alight at home, then in offices, 0 to 1: homes fill towards evening and go to bed round
- *   midnight, offices empty as they do, but for who works late and who cleans.
+ *   midnight, offices empty as they do, but for who works late and who cleans; before the sun is up the first are at breakfast, and the
+ *   offices fill after them.
  */
-export function awakeAt(hour) {
-  const home = 0.04 + 0.52 * ease(16.5, 19.5, hour) * (1 - ease(21.5, 25.5, hour)),
-    office = 0.05 + 0.5 * (1 - ease(17.5, 20.5, hour)) + 0.24 * (1 - ease(20.5, 24.5, hour));
-  return [home, office];
+export function awakeAt(hour, out = [0, 0]) {
+  const at = ((((hour - STILLEST) % 24) + 24) % 24) + STILLEST;
+  out[0] = 0.04 + 0.52 * ease(16.5, 19.5, at) * (1 - ease(21.5, 25.5, at)) + 0.34 * ease(4.8, 6.8, at) * (1 - ease(7.2, 9, at));
+  out[1] = 0.05 + (0.5 * (1 - ease(17.5, 20.5, at)) + 0.24 * (1 - ease(20.5, 24.5, at))) * ease(5.5, 9, at);
+  return out;
 }
 
 /**

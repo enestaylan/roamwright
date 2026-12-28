@@ -19,6 +19,7 @@
 import { cleanOutline } from '../../math/plane/polygon-cut.js';
 import { insidePolygon, polygonArea } from '../../math/plane/polygon.js';
 import { cutRooms } from './plan-rooms.js';
+import { readStair } from './plan-stairs.js';
 import { frontsOf, wallsOf } from './plan-walls.js';
 
 /** The thickness of a floor with the ceiling's slab under it, metres. */
@@ -36,63 +37,7 @@ export const ROOM_STYLE = Object.freeze({
 });
 
 const ROOF = Object.freeze({ kind: 'flat', slope: 0.5, eave: 0.5, surface: 'felt', colour: 0x77736b, wear: 0.5 }), // what it has that says nothing of it
-  WAYS = { '+x': [1, 0], '-x': [-1, 0], '+z': [0, 1], '-z': [0, -1] },
-  CLEAR = 1.1, // metres kept free before a stair
-  LEAST_TREAD = 0.2; // metres: on less nobody walks
-
-const boxOf = ([x0, z0, x1, z1]) => {
-  const [a, b, c, d] = [Math.min(x0, x1), Math.min(z0, z1), Math.max(x0, x1), Math.max(z0, z1)];
-  return [[a, b], [a, d], [c, d], [c, b]]; // prettier-ignore
-};
-const isIn = (room, [x, z]) => room.parts.some(part => insidePolygon(part, x, z));
-
-// One stair of a storey: its flights from the foot up, with the hole it needs over it.
-function readStair(told, { storey, where, style }) {
-  const { area, up = '-z', turns = 0, hand = 1, rise = 0.165, surface = 'granite', colour = 0x9d988f, rail = {} } = told,
-    way = WAYS[up];
-  if (!way) throw new TypeError(`${where}: a stair goes up by ${Object.keys(WAYS).join(', ')} (it is ${JSON.stringify(up)})`);
-  if (!(area?.length === 4)) throw new TypeError(`${where}: a stair needs its \`area\`, [x0, z0, x1, z1]`);
-  const hole = boxOf(area),
-    [[x0, z0], , [x1, z1]] = hole,
-    middle = [(x0 + x1) / 2, (z0 + z1) / 2],
-    along = way[0] ? x1 - x0 : z1 - z0,
-    across = way[0] ? z1 - z0 : x1 - x0,
-    left = [way[1], -way[0]], // of one who goes up it
-    count = Math.max(turns ? 4 : 2, Math.round(storey.height / rise)),
-    at = (u, v) => [middle[0] + way[0] * (u - along / 2) + left[0] * v, middle[1] + way[1] * (u - along / 2) + left[1] * v],
-    look = { surface, colour, rail: rail && { ...style.rail, ...rail } };
-  const flights = [];
-  let landing = null;
-  if (turns) {
-    const wide = Math.min(told.wide ?? across / 2 - 0.05, across / 2),
-      deep = Math.max(told.landing ?? wide, 0.8),
-      first = Math.ceil(count / 2),
-      half = storey.y + (storey.height * first) / count,
-      side = hand * (across / 2 - wide / 2),
-      run = along - deep;
-    if (run / first < LEAST_TREAD)
-      throw new RangeError(`${where}: a stair of ${count} steps in two flights needs more than ${along.toFixed(1)} m of length`);
-    flights.push(
-      { ...look, from: at(0, -side), to: at(run, -side), y0: storey.y, y1: half, width: wide, steps: first },
-      { ...look, from: at(run, side), to: at(0, side), y0: half, y1: storey.y + storey.height, width: wide, steps: count - first },
-    );
-    const [a, b] = [at(run, -across / 2), at(along, across / 2)];
-    landing = { points: boxOf([...a, ...b]), y: half };
-  } else {
-    const wide = Math.min(told.wide ?? across, across);
-    if (along / count < LEAST_TREAD)
-      throw new RangeError(`${where}: a stair of ${count} steps needs more than ${along.toFixed(1)} m of length`);
-    flights.push({ ...look, from: at(0, 0), to: at(along, 0), y0: storey.y, y1: storey.y + storey.height, width: wide, steps: count });
-  }
-  // the side one arrives over, as the middle of that edge of the hole
-  return { ...look, hole, middle, flights, landing, way, arrives: turns ? at(0, 0) : at(along, 0), storey: storey.index };
-}
-
-// The ground a stair takes with what must be free before one of its ends, as an outline.
-function beforeIt({ hole: [[x0, z0], , [x1, z1]], way: [wx, wz] }, end) {
-  const [ox, oz] = [wx * end * CLEAR, wz * end * CLEAR];
-  return boxOf([x0 + Math.min(0, ox), z0 + Math.min(0, oz), x1 + Math.max(0, ox), z1 + Math.max(0, oz)]);
-}
+  isIn = (room, [x, z]) => room.parts.some(part => insidePolygon(part, x, z));
 
 /**
  * Reads a plan.
@@ -139,8 +84,14 @@ export function readBuilding(plan) {
           ...{
             floor: stuffOf('floor', words.floor),
             wall: stuffOf('wall', words.wall),
-            ceiling: stuffOf('ceiling', words.ceiling),
-            lamps: words.lamps === undefined ? style.lamps : words.lamps && { ...ROOM_STYLE.lamps, ...style.lamps, ...words.lamps },
+            ceiling: words.ceiling === 'open' ? null : stuffOf('ceiling', words.ceiling),
+            isOpenAbove: words.ceiling === 'open',
+            lamps:
+              words.ceiling === 'open'
+                ? null
+                : words.lamps === undefined
+                  ? style.lamps
+                  : words.lamps && { ...ROOM_STYLE.lamps, ...style.lamps, ...words.lamps },
           },
         });
       });
@@ -171,10 +122,10 @@ export function readBuilding(plan) {
       if (!above) throw new RangeError(`${storey.where}: a stair at ${stair.middle} has no storey over it to lead to`);
       Object.assign(stair, { room: room.id, above: above.id });
       // nothing else stands on it, nor where one sets foot on it or leaves it
-      room.taken.push(beforeIt(stair, -1));
-      above.taken.push(beforeIt(stair, stair.landing ? -1 : 1));
+      room.taken.push(stair.keeps[0]);
+      above.taken.push(stair.keeps[1]);
       if (!above.over) {
-        room.wells.push(stair.hole);
+        room.wells.push(stair);
         above.holes.push(stair);
       }
       return stair;

@@ -4,7 +4,7 @@ import test from 'node:test';
 import * as THREE from 'three';
 import { addHouses } from '../motion/solids/house-solids.js';
 import { createSpaces } from '../motion/solids/spaces.js';
-import { WALK_AND_FLY_KEYS, createKeyGuide } from '../runtime/pages/key-guide.js';
+import { WALK_AND_FLY_KEYS, WALK_AND_FLY_TOUCHES, createKeyGuide } from '../runtime/pages/key-guide.js';
 import { createWalkAndFly } from '../motion/visitor/walk-and-fly.js';
 
 function element(tag) {
@@ -143,6 +143,18 @@ test('the guide tells the keys in two columns and brings its style once', () => 
   ]);
   guide.dispose();
   assert.equal(guide.element.gone, true);
+});
+
+test('where there is only a finger the guide tells what it does, and a mouse is told its keys', () => {
+  const { document } = page(),
+    pointer = matches => ({ matchMedia: () => ({ matches }) }),
+    first = (touches, onlyFingers) => {
+      const { element } = createKeyGuide({ doc: document, touches, host: pointer(onlyFingers) });
+      return [element.children[0].text, element.className.includes('kg-touches')];
+    };
+  assert.deepEqual(first(WALK_AND_FLY_TOUCHES, true), [WALK_AND_FLY_TOUCHES[0][0], true]);
+  assert.deepEqual(first(WALK_AND_FLY_TOUCHES, false), [WALK_AND_FLY_KEYS[0][0], false]);
+  assert.deepEqual(first(null, true), [WALK_AND_FLY_KEYS[0][0], false], 'and with nothing for a finger it is not shown there');
 });
 
 test('a visitor who arrives at a place is in flight before it, over what stands about, and looks at it', () => {
