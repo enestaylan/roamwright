@@ -575,7 +575,10 @@ fall.update(12.5);
 - A rent has four colors, linear RGB: its lips (`edge`), the light in the air round it (`glow`), the walls behind it (`deep`) and what lies at the end (`dark`). `glow` over a bright sky darkens it as cloud does.
 - `ragged` is how far the lips are torn, `taper` draws it out from an oval to a slit, `depth` is how far back its walls stand, and `swirl` winds its light about it. `pace` slows it, or stops it.
 - The same sheet two metres high is a gate that opens in a room: `createSkyRent({ width: 1.1, height: 2.3, taper: 1 })`, its `open` run from 0 to 1.
+- `flames: {}` sets its lips on fire, with tongues that lick outward as far as `high`; `arms: { count: 7 }` winds arms of storm out of it, as far as its `reach`. Each takes only what differs, and a rent without them costs no more than before.
 - Stones come out of the `mouth`, turn as they fall and begin again at the top. Large, slow ones look far away.
+- What is drawn along a way and not dropped is `createTumblingStream` (`tumbling-stream.js`): statues, wreckage or stones that tumble `from` one point `to` another, past the watcher, for ever. With `opens: 0.3` they come out of a single point and have spread by a third of the way.
+- Stone that glows from within, with lit rims, is `createLitRimStone` (`lit-rim-stone.js`): jade unless told. A clear one (`opacity: 0.4`) is the skin of a `crowdedOrb` (`crowded-orb.js`), a ball packed with figures who writhe.
 
 ## Doors, glazed fronts and names
 

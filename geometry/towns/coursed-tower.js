@@ -27,8 +27,7 @@ import { paint } from '../builder/stuff.js';
 import { uprightJoint } from './house-parts.js';
 import { shaded, stoneOf } from './stonework-parts.js';
 
-const JOINT = 0.02, // metres between two stones
-  RAGGED = 0.22; // how uneven a broken wall's edge is, a share of the tower's height
+const JOINT = 0.02; // metres between two stones
 
 /**
  * The whole tower, its foot on the joint. Joints: `top`, on the walk behind its parapet; `slits`, the foot of each, looking out; and `solids`.
@@ -45,6 +44,7 @@ export const coursedTower = placedPart(
     broken: [0, 0, 1], // how much of its height is gone where it has come down the furthest; over 0 it has no head and no core
     brokenTo: [0, -20, 20, 'radians'], // the side of that, from +x towards +z
     breach: [4, 0.1, 6.3, 'radians'], // and how far round it the breach reaches
+    ragged: [0.22, 0, 1], // how uneven its broken edge is, a share of its height
     weathered: [0.07, 0, 1], // the share of its stones that have worn back
     strings: [[]], // courses that stand proud, as shares of its height
     out: [0.1, 0, 1, 'm'], // and how far
@@ -83,8 +83,8 @@ export const coursedTower = placedPart(
       // a block of so many metres in, up and round, its outer face so far from the middle
       block = (angle, up, reach, [deep, tall, broad], color) =>
         builder.box(Math.cos(angle) * (reach - deep / 2), up, Math.sin(angle) * (reach - deep / 2), deep, tall, broad, color, -angle),
-      // how much of the wall still stands there, a share of its height: whole across from the breach, and never a stone over a gap
-      gone = broken ? Array.from({ length: blocks }, () => chance() * RAGGED) : [],
+      // how much of the wall still stands there, a share of its height: whole across from the breach
+      gone = broken ? Array.from({ length: blocks }, () => chance() * own.ragged) : [],
       stands = angle => {
         const at = ((angle / TAU) * blocks + blocks) % blocks,
           uneven = Math.max(gone[Math.floor(at)], gone[Math.ceil(at) % blocks]);
@@ -94,19 +94,25 @@ export const coursedTower = placedPart(
       made = [];
     inFrame(into, own, () => {
       if (!broken) builder.add(into.shapes.cyl16, core, TRS(0, 0, 0, radius(high) * 2 - 0.5, high, radius(high) * 2 - 0.5));
+      let below = null; // which stones of the course under this one stand: none is laid over a gap
       for (let row = 0; row < rows; row++) {
-        const up = row * each,
+        const laid = new Set(),
+          up = row * each,
           reach = radius(up),
           isString = proud.has(row),
           foot = up < high * 0.12 ? 0.9 : 1; // damp and dust at the foot
         for (let k = 0; k < blocks; k++) {
           const angle = ((k + (row % 2) / 2) / blocks) * TAU;
           if (broken && row && (row + 0.5) / rows > stands(angle)) continue;
+          // the course under it lies half a stone over: of a whole one to its right, of a half one to its left
+          if (broken && row && !below.has(k) && !below.has((k + (row % 2 ? 1 : blocks - 1)) % blocks)) continue;
+          laid.add(k);
           const worn = chance(),
             set = isString ? out : worn < weathered ? -0.12 : (chance() - 0.5) * 0.05,
             tone = shaded(dim(stone, isString ? 1.08 : foot * (0.9 + 0.2 * worn)), vary, chance);
           block(angle, up, reach + set, [own.deep, each - (isString ? each * 0.33 : JOINT), (TAU * reach) / blocks - JOINT], tone); // prettier-ignore
         }
+        below = laid;
       }
       if (broken) return;
       for (let k = 0; k < slits; k++) {

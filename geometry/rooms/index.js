@@ -19,3 +19,4 @@ export { DUST_CURTAIN_SHAPE, dustCurtainArrays } from './curtain-sheets.js';
 export { boardsInTriangles, readTops, readTopsOfSet, readTopsPaced } from './board-tops.js';
 export { solidsInTriangles } from './solid-tops.js';
 export { splitCrag } from './split-crag-part.js';
+export { CAVERN_GRID, cleftCavern, layCavernSkin } from './cleft-cavern.js';
