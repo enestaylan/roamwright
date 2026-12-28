@@ -161,7 +161,7 @@ const controls = createControlsPanel({ key: 'KeyK' }); // the same in a panel, a
 controls.open();
 ```
 
-**Gives back:** `tell` puts other keys in its lines, as when a visitor goes from walking to a boat; hide it with `element.hidden`. **Ends:** `dispose()`. **Shown by:** [modern-town.js](../../examples/modern-town.js).
+**Gives back:** `tell` puts other keys in its lines, as when a visitor goes from walking to a boat; hide it with `element.hidden`. **Ends:** `dispose()`.
 
 ## A drawing of my own in a wiki, in an article or as a page of a tab
 
@@ -934,7 +934,7 @@ visitor.begin();
 visitor.update(1 / 60); // once a frame, the seconds since the last
 ```
 
-**Gives back:** `update` moves the visitor and the camera, once a frame; `begin` sets off from where the camera is, on the wing unless told `false`; `arrive` sets them down in flight before a place, facing it, over what stands in between; `where` is the visitor, or the camera while nobody goes about. **Ends:** `dispose()`. **Shown by:** [modern-town.js](../../examples/modern-town.js).
+**Gives back:** `update` moves the visitor and the camera, once a frame; `begin` sets off from where the camera is, on the wing unless told `false`; `arrive` sets them down in flight before a place, facing it, over what stands in between; `where` is the visitor, or the camera while nobody goes about. **Ends:** `dispose()`.
 
 ## A whole world from its data, in one call
 
