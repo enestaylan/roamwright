@@ -106,6 +106,7 @@ export const MOVEMENTS = {
     begins: (go, now) => void (go.sway = idleSway(now.t, now.person.ph, 1)),
     pose(body, now) {
       _ease.t = now.t;
+      _ease.look = now.look;
       idleLife(body, now.person, _ease);
     },
   },
@@ -168,12 +169,14 @@ function comeTo({ t, seconds }) {
  *   faces; for `fall` 1 on the back or -1 on the face.
  * @param {'left' | 'right'} [options.hand] The hand that reaches; left out, the one nearer.
  * @param {number} [options.arms=0] Which pair of arms it reaches with, the first or a further one.
+ * @param {Array<Array<number[] | null>>} [options.habits] For `stand`: what this one does with their hands, by turns, instead of what anybody does; rows like those of
+ *   `HABITS` (crowd-idle.js), the left arm's and the right one's.
  * @param {import('../../runtime/kinds/kinds.js').KindList} [options.list] The world's own list of kinds, where a page has more than one world.
  * @returns {{ pose: (seconds: number) => void, body: import('../../geometry/bodies/skeleton.js').Body, travels: number, seconds: number }} `pose` turns the
  *   bones to a moment; `travels` is how fast it goes, metres a second, for whoever moves the figure along; `seconds` how long it takes, or Infinity.
  */
 export function createMovement(name, options = {}) {
-  const { skeleton, bones, weight = 0, seed = 0, to, hand, arms = 0, list } = options,
+  const { skeleton, bones, weight = 0, seed = 0, to, hand, arms = 0, habits, list } = options,
     row = kindOf('movement', name, { builtIn: BUILT_IN, list }),
     act = Array.isArray(row.act) ? defineAct(...row.act) : row.act,
     mood = moodOf(options.mood ?? 'calm'),
@@ -189,7 +192,20 @@ export function createMovement(name, options = {}) {
     stride = size * crowdStride(speed / length) * manner.stride,
     quick = pace / (1 + HEAVY.slower * weight), // how fast an act goes by
     person = { ph: seed * TAU, vary: (seed * 7.13) % 1, fall: typeof to === 'number' ? to : 1 },
-    now = { t: 0, own: seed, rest: 0, shift: 0, pace, reach, weight, seconds: Infinity, to, arm: armFor(body, to, hand, arms), person };
+    now = {
+      t: 0,
+      own: seed,
+      rest: 0,
+      shift: 0,
+      pace,
+      reach,
+      weight,
+      seconds: Infinity,
+      to,
+      arm: armFor(body, to, hand, arms),
+      person,
+      look: habits && { habits },
+    };
   if (name === 'reach' && !Array.isArray(to)) throw new Error('A hand that reaches is told where: { to: [x, y, z] }');
   if (act) now.seconds = act.seconds / quick;
   else if (row.seconds) now.seconds = typeof row.seconds === 'number' ? row.seconds / quick : row.seconds(body, now);

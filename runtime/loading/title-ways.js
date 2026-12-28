@@ -110,7 +110,7 @@ export function createTitleWays({
     element.hidden = true;
     endBackdrop?.();
     endBackdrop = null;
-    element.dispatchEvent(new Event('gone')); // for what another script draws on it (`openTitle`)
+    element.dispatchEvent(new globalThis.Event('gone')); // for what another script draws on it (`openTitle`)
     if (isOwnBar) loading.hide();
   }
   function leave() {

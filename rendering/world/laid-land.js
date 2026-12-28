@@ -23,9 +23,7 @@
  * @module
  */
 import * as THREE from 'three';
-import { basinArea } from '../../geometry/ground/basin.js';
-import { workedHeights } from '../../geometry/ground/ground-heights.js';
-import { layGround } from '../../geometry/ground/laid-ground.js';
+import { beginLandTiles, layCountry, takeLandTiles } from '../../geometry/ground/laid-country.js';
 import { createBreather } from '../../runtime/loading/lazy-sets.js';
 import { cityUniforms, createCityMaterial } from '../towns/city-material.js';
 import { cityMesh } from '../towns/city-mesh.js';
@@ -33,14 +31,6 @@ import { createBasinWater } from '../water/basin-water.js';
 import { createSimpleWater } from '../water/water-simple.js';
 
 const BOUND = 0.445; // of the side: how far from the middle one gets
-
-// The coarser country round a land; its own squares end where the land's begin.
-function roundOf({ size, cell = 16, base, areas = [] }, heightAt, inner) {
-  const half = Math.ceil(size / 2 / cell) * cell,
-    rect = { x0: -half, z0: -half, x1: half, z1: half };
-  if (inner.x1 % cell) throw new RangeError(`The land's side, ${inner.x1 * 2} m, is no even number of the ${cell} m squares round it`);
-  return { rect, ground: layGround({ heightAt, rect, areas, base, cell, within: inner, tile: cell * 32 }) };
-}
 
 /**
  * @param {object} o
@@ -58,6 +48,7 @@ function roundOf({ size, cell = 16, base, areas = [] }, heightAt, inner) {
  *   not given, the water at `seaLevel` is another's to draw.
  * @param {ReturnType<typeof cityUniforms>} [o.uniforms] The light its stuffs share with the houses': night, wet. @param {THREE.Material} [o.material] What the ground is drawn with.
  * @param {object} [o.water] Changes to the pools' water (`createBasinWater`).
+ * @param {object | null} [o.builders] A pool whose workers do `landJobs` of these same options: a large land then stands in a share of the time. The page builds the tiles itself unless given.
  * @param {() => Promise<void>} [o.breathe] Waited for between two tiles of the ground, so that the page goes on.
  * @returns {Promise<{ mesh: THREE.Group, groundAt: Function, surfaceAt: Function, areaAt: Function, solids: object[], strikes: object[], seaLevel: number | null,
  *   size: number, bound: number, roads: object[], uniforms: object, water: object, update: (elapsed: number, air?: object) => void, dispose: () => void }>} What `createWorldLand` gives, and
@@ -82,31 +73,26 @@ export async function createLaidLand({
   uniforms = cityUniforms(),
   material = createCityMaterial(uniforms),
   water: look = {},
+  builders = null,
   breathe = createBreather(),
 }) {
-  const half = Math.ceil(size / 2 / cell) * cell,
-    pools = basins.map(basinArea),
-    worked = grades.length ? workedHeights({ heightAt, grades }) : heightAt,
-    rect = { x0: -half, z0: -half, x1: half, z1: half },
-    ground = layGround({
-      ...{ base, flights, holes, cell, rect },
-      heightAt: worked,
-      areas: [...areas, ...pools.map(({ area }) => area)],
-      skirt: round ? (round.hem ?? 2) : 0,
-    }),
-    mesh = new THREE.Group();
-  async function lay({ tiles }) {
-    for (const { faces } of tiles()) {
-      const tile = cityMesh(faces, material);
-      tile.matrixAutoUpdate = false;
-      mesh.add(tile);
+  const mesh = new THREE.Group();
+  function lay(faces) {
+    const tile = cityMesh(faces, material);
+    tile.matrixAutoUpdate = false;
+    mesh.add(tile);
+  }
+  // workers begin before the page lays its own, for that takes a second of a large land
+  const started = builders?.pooled() && beginLandTiles(builders),
+    laid = layCountry({ size, heightAt, grades, areas, base, flights, holes, cell, basins, round });
+  if (started) await takeLandTiles(started, lay, laid);
+  else
+    for (let i = 0; i < laid.tiles.length; i++) {
+      const faces = laid.buildTile(i);
+      if (faces.faces) lay(faces);
       await breathe();
     }
-  }
-  await lay(ground);
-  const coarse = round && roundOf({ base, ...round }, worked, rect),
-    whole = coarse?.rect.x1 ?? half;
-  if (coarse) await lay(coarse.ground);
+  const { half, whole, worked, pools } = laid;
   const waves =
     sea && seaLevel !== null
       ? createSimpleWater({
@@ -117,12 +103,11 @@ export async function createLaidLand({
       : null;
   if (waves) mesh.add(waves.mesh);
   const clock = { value: 0 },
-    from = name => (coarse ? (x, z) => (Math.max(Math.abs(x), Math.abs(z)) <= half ? ground : coarse.ground)[name](x, z) : ground[name]),
     water = createBasinWater({ ...look, parent: mesh, basins: pools, time: clock });
   parent.add(mesh);
   return {
     ...{ mesh, water, uniforms, roads, seaLevel },
-    ...{ groundAt: from('heightAt'), surfaceAt: from('surfaceAt'), areaAt: from('areaAt'), solids: ground.solids, strikes: water.strikes },
+    ...{ groundAt: laid.heightAt, surfaceAt: laid.surfaceAt, areaAt: laid.areaAt, solids: laid.solids, strikes: water.strikes },
     ...{ size: whole * 2, bound: bound ?? Math.round(half * 2 * BOUND) },
     // the hour and the weather, where the world has a sky
     update(elapsed, air) {

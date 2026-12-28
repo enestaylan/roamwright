@@ -9,12 +9,34 @@ import { lerp, sstep } from '../../math/numbers/scalar.js';
 import { cross, unitInPlace } from '../../math/numbers/vectors.js';
 import { headNear } from './head-near.js';
 
+/**
+ * How many locks one ribbon stands for at a place: the whole number told where hair lies thick over the next, and single locks along its edges, whose
+ * ends are seen.
+ *
+ * @param {number} ribbon The look's own (person-hair.js, HairLook).
+ * @param {number} thick How thick hair stands there, 0 to 1.
+ * @returns {number}
+ */
+const manyOf = (ribbon, thick) => (ribbon > 1 ? Math.max(1, Math.round(lerp(1, ribbon, sstep(0.45, 0.95, thick)))) : 1);
+
+/**
+ * Whether a lock is left out because others hide it: where ribbons are drawn that stand for several, most of those deep under them are.
+ *
+ * @param {number} ribbon The look's own.
+ * @param {number} layer How far out it lies among the others, 0 to 1.
+ * @param {() => number} chance Gives the next number from 0 to 1.
+ * @returns {boolean}
+ */
+const hiddenIn = (ribbon, layer, chance) => ribbon > 1 && layer < UNDER.layer && chance() > UNDER.kept;
+
 /** What a strand is to its material: a lock of many hairs, one that hangs together by its weight almost to its end, or a single hair. */
 const STRAND = { lock: 0, heavy: -1, single: 1 },
   SEEDS = 32000, // how many locks can be told from each other
   FULL = 1000, // along a ribbon, in its coordinate
   WIDTH = 100, // across it: half its breadth there, in hundredths of a millimetre, less than nothing on its one side
   ROOT_STEP = 9, // the first step of a long lock (millimetres)
+  RISEN = 2.2, // how soon a lock comes up to such a surface where it is not said
+  UNDER = { layer: 0.68, kept: 0.07 }, // up to how far out others hide a lock, and how many of those there are all the same
   LIE = 0.5, // the least a lock lies off the skin (millimetres)
   SETTLES = [45, -100], // heights between which hanging hair takes the side of the shoulder it falls to
   GATHERED = 34, // the step (millimetres) a fall's strength is told for: a lock of more points gathers as far as one of few
@@ -30,7 +52,7 @@ const _g = [0, 0, 0],
 /**
  * Lays the path of a lock over the sculpted head, from its root.
  * @param {number[]} root
- * @param {object} way - `long`, `lift`, `bend`, `off` (how far off the head it lies at its end), `segments`, `flow`, `aside`
+ * @param {object} way - `long`, `lift`, `bend`, `off` (how far off the head it lies at its end), `stands` (how far off it lies at a place, millimetres, instead of `off`: locks that all lie so are one combed surface), `rises` (how soon it has come up to that: at 1 only at its end, more the sooner), `segments`, `flow`, `aside`
  *   (radians it strays from the combed way), `wave`, `turns`, `phase`, `held` (kept on the head, toward `tie`), `level` (a
  *   height below which it is cut), `coil` and `pitch` (the breadth of its curl and the length of a turn, millimetres), `over`
  *   (shoulder-form.js, what it falls over), `falls` (where hanging hair
@@ -43,6 +65,7 @@ function layLock(root, way) {
       lift,
       bend,
       off,
+      stands = null,
       segments,
       flow,
       aside = 0,
@@ -109,10 +132,10 @@ function layLock(root, way) {
     for (let k = 0; k < 3; k++) point[k] += (direction[k] + side[k] * wind + n[k] * rise) * step;
     if (point[1] < level) point[1] = level;
     if (over?.(point, off * 0.6)) moved.add(segment);
-    const least = LIE + (off - LIE) * Math.min(1, t * 2.2),
+    const least = LIE + (stands ? stands(point) * Math.min(1, t * (way.rises ?? RISEN)) : (off - LIE) * Math.min(1, t * 2.2)),
       deep = least - headNear.distance(point[0], point[1], point[2]);
     headNear.gradient(point[0], point[1], point[2], n);
-    if (deep > 0 || (held && deep < 0)) for (let k = 0; k < 3; k++) point[k] += n[k] * deep;
+    if (deep > 0 || ((held || stands) && deep < 0)) for (let k = 0; k < 3; k++) point[k] += n[k] * deep;
     const before = points[segment - 1];
     for (let k = 0; k < 3; k++) direction[k] = point[k] - before[k];
     unitInPlace(direction);
@@ -162,12 +185,13 @@ function wind(points, outs, coil, pitch, phase) {
  * @param {object} o - `wide` half its breadth (millimetres), `colour`, `tone`, `turn` (radians its face is rolled), `seed`,
  * `bones(t, p, out, rest)` what it follows along it (`rest`: how far it lies on a shoulder there), `kind`, `shade(t)` how open to the
  * light it is along it, `rests` how far a lock lies on a shoulder at a point, `round` how far its
- *   edges turn away, `taper` whether it narrows to a point.
+ *   edges turn away, `taper` whether it narrows to a point; `many` how many locks lying side by side one ribbon stands for (1 to 100): it is as many times as
+ *   broad and has as many times the hairs drawn on it, for as many times fewer points. All of them are heavy.
  */
 function drawLock(
   grown,
   { points, outs, rests },
-  { wide, colour, tone = 1, turn = 0, seed, bones, kind = STRAND.lock, shade, round = 0.5, taper = 0.8 },
+  { wide, colour, tone = 1, turn = 0, seed, bones, kind = STRAND.lock, shade, round = 0.5, taper = 0.8, many = 1 },
 ) {
   const { mesh, warp, set, broad = 1 } = grown,
     last = points.length - 1,
@@ -187,7 +211,7 @@ function drawLock(
       [c, s] = [Math.cos(turn), Math.sin(turn)],
       way = [0, 1, 2].map(k => side[k] * c + face[k] * s),
       top = [0, 1, 2].map(k => face[k] * c - side[k] * s),
-      half = wide * broad * lerp(0.3, 1, Math.min(1, last > 6 ? i : t * 2.6)) * (1 - taper * t ** 1.7);
+      half = wide * many * broad * lerp(0.3, 1, Math.min(1, last > 6 ? i : t * 2.6)) * (1 - taper * t ** 1.7);
     // the lock is lit as part of the head it covers, not as a flat strip
     held.length = 0;
     bones(t, points[i], held, rests ? rests[i] : 0);
@@ -195,7 +219,7 @@ function drawLock(
     for (const k of [-1, 1]) {
       for (let q = 0; q < 3; q++) {
         _p[q] = at[i][q] + way[q] * half * k;
-        _q[q] = top[q] * 0.45 + out[q] * 0.75 + way[q] * round * k;
+        _q[q] = top[q] * 0.45 + out[q] * 0.75 + way[q] * (round / many) * k;
       }
       mesh.add(
         set(_p, _g),
@@ -205,7 +229,7 @@ function drawLock(
         t * FULL,
         lerp(shade(t), 1, PALE.shaded * pale) * 255,
         seed,
-        { run, kind },
+        { run, kind: many > 1 ? STRAND.heavy * many : kind },
         held,
       );
     }
@@ -214,4 +238,4 @@ function drawLock(
   }
 }
 
-export { LIE, SEEDS, STRAND, drawLock, layLock };
+export { LIE, RISEN, SEEDS, STRAND, drawLock, hiddenIn, layLock, manyOf };

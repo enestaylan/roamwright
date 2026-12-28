@@ -23,7 +23,7 @@ import { drawClothes } from '../materials/clothes-surface.js';
 import { paintPersonTexturesBy, personTexturesPainted } from '../materials/person-textures.js';
 import { createSurfaceMaterialFactory } from '../materials/surface-material.js';
 import { createCrowdSystem } from '../people/crowd-system.js';
-import { creaseTile } from '../towns/street-people-material.js';
+import { creaseTile } from '../materials/sewn-clothes.js';
 
 const HAIR_GLOSS = 1, // clean and dry (person-strands.js)
   STAND_IN = { skin: 0xc09070, hair: 0x2a1c14 };
