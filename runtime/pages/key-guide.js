@@ -29,6 +29,9 @@ export const WALK_AND_FLY_KEYS = Object.freeze([
   ['Esc · double click', 'free the mouse'],
 ]);
 
+/** And what the bird brings that they fly as (`rendering/animals/visitor-bird.js`). */
+export const BIRD_KEYS = Object.freeze([['V · X held · wheel', 'in flight: the bird’s own eyes · look about · nearer']]);
+
 /** What a finger does there, in as few words as the keys, for the `touches` of {@link createKeyGuide}. */
 export const WALK_AND_FLY_TOUCHES = Object.freeze([
   ['Left thumb', 'walk or fly'],

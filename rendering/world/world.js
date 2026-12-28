@@ -32,6 +32,7 @@ import { createWorldLoop } from '../../runtime/frames/world-loop.js';
 import { createLoadingBar } from '../../runtime/loading/loading-page.js';
 import { createTitlePage } from '../../runtime/loading/title-page.js';
 import { createFirstUse } from '../../runtime/loading/first-use.js';
+import { BIRD_KEYS } from '../../runtime/pages/key-guide.js';
 import { createNamedViews } from '../../runtime/visitor/named-views.js';
 import { createWorldSound, soundFromFirstTouch } from '../../runtime/sound/world-sound.js';
 import { createVisitorBird } from '../animals/visitor-bird.js';
@@ -521,7 +522,7 @@ export async function createWorld(options = {}) {
       quality: makes.quality && given.quality !== false ? quality : null,
       keys: [
         ...(views?.views ? [[views.views.length > 1 ? `1 – ${Math.min(9, views.views.length)}` : '1', say.views]] : []),
-        ...(world.bird ? [['V · X held · wheel', say.bird]] : []),
+        ...(world.bird ? BIRD_KEYS : []),
         ...(visitor && canTurnDay() ? [['N', say.day]] : []),
         ...keys.map(([key, does]) => [key, does]),
       ],

@@ -286,6 +286,21 @@ const into = { mesh: new VehicleMesh(), glass: new VehicleMesh(), level: 0 }; //
 spokedWheel(into, { radius: 0.3, spokes: 12 }); // it stands on the ground, by itself
 ```
 
+## A bird of prey, or any other, that flies where it is steered
+
+`createSteeredBird` of `motion/animals/steered-bird.js`. A bird that somebody else steers, as a visitor in flight does: it is told each frame where it is, how fast it goes and which way they look, and shows the flight that takes it there, by its weight and the air it has under its wings. It beats them to rise, to gather speed and to hang on the spot; goes level on long glides with a few beats between; leans into its turns; folds its wings and stoops where it goes down fast; throws them up to brake; springs off the ground and comes down on its feet. Left alone high up it circles on the wind. The steering never waits for it: it only follows, without a jump between any two of these. Arithmetic only, with nothing allocated in a frame.
+
+```js
+import { birdKind } from 'roamwright/geometry/animals/bird-breeds.js';
+import { birdFrame } from 'roamwright/geometry/animals/bird-frame.js';
+
+const bird = createSteeredBird(birdFrame(birdKind('eagle')));
+bird.update(1 / 60, { vx: 0, vy: 0, vz: -24, yaw: 0, pitch: 0 }); // on a glide to the north
+bird.pose; // for `poseBird`; `bird.yaw` the way its nose points, `bird.x`, `bird.y`, `bird.z` how far it is off the place it was steered to
+```
+
+**Gives back:** The bird: `pose`, for `poseBird`, about the middle of its shoulders; `yaw`, the way its nose points, as a visitor's (0 is -z, growing to the left); `roll`, over 0 its left side is up; `x`, `y`, `z`, metres it is off the place it is steered to; `speed`; the shares 0 to 1 `beating`, `hovering`, `stooping`, `braking`; `strokes`, how many times its wings have come down; `isCircling`; `standing`, 1 once it has landed. And - `update(seconds, way, about)`: `way` is `{ vx, vy, vz, yaw, pitch }`, `about` what is round it: `isFast` whether they hurry, `isLeft` whether nobody steers or looks about, `room` metres to the nearest thing, `over` metres of air under its feet; - `rise()`: it springs off the ground; `join()`: it comes up into sight, in the air; `land()`: it comes down, and stands once there is no more air under it; `settle()`: it is on the wing already.
+
 ## A blade along a line of my own
 
 `forgeBlade` of `geometry/props/forged-blade.js`. A blade forged along a line: ridged down the middle and ground to an edge on either side. A sword, straight or curved, a spear's head, an axe's bit; and whatever else is thin and runs along a line, a feather's vane or a pennon.
@@ -643,6 +658,21 @@ const sight = createInstanceSight();
 ```
 
 **Gives back:** `add` a mesh, `obstructed` for a line of sight, `around` for a camera's own place, and `clear` for a place that is left.
+
+## A camera that follows from behind and never stands in a wall
+
+`createFollowingEye` of `motion/visitor/following-eye.js`. The eye behind a visitor who is seen from outside, as one who flies as a bird is: a little behind and above what it follows, which stands in the lower third of the picture and leaves its middle free. It draws back with speed, comes closer where a wall, a roof or the ground is behind it, swings a little late into a turn, leans a little with it, looks about without turning the visitor, and goes into their own head and out again. It moves a camera that already stands at the visitor's own eyes, so that none of it is seen in one who walks.
+
+```js
+import { createFollowingEye } from 'roamwright/motion/visitor/following-eye.js';
+
+const eye = createFollowingEye(),
+  camera = { position: { x: 0, y: 9, z: 0 }, rotation: { x: 0, y: 0, z: 0 } };
+eye.update(1 / 60, { yaw: 0, pitch: 0, roll: 0, haste: 0, share: 1 });
+eye.applyTo(camera); // it now stands behind and above (0, 9, 0), and looks the same way
+```
+
+**Gives back:** `update` takes the way the visitor looks, the bank of what it follows (over 0: its left side up), how fast it is for its fastest, 0 to 1, and `share`, 0 at the visitor's own eyes to 1 behind. `applyTo` moves a camera (its `position`, and its `rotation` in the order YXZ) from their eyes and gives the metres it is away. `look` turns it about, radians, till `letGo`. `zoom` brings it nearer, under 1, or further; `inHead` puts it into the head or out; `settle` puts it where it goes at once.
 
 ## A camp's fire, a chimney's smoke, mist over a marsh
 

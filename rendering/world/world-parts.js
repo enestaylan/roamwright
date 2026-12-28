@@ -123,7 +123,6 @@ export const WORLD_WORDS = Object.freeze({
   picture: 'Making the picture ready',
   first: 'Drawing the first picture',
   views: 'the best views',
-  bird: 'through the bird’s eyes · look about · nearer',
   day: 'day or night',
   tells: 'what a thing is',
   failed: 'The world could not be made. Load the page again.',
