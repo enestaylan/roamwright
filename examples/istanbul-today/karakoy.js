@@ -80,6 +80,8 @@ export const QUAY_LINE = readMapLine(NORTH_SHORE).filter(([x, z]) => x > -290 &&
 const BEHIND = readMapLine('256,384 248,388 190,409 140,423 97,428 62,398 -8,398 -80,398 -163,392 -198,386 -290,378');
 /** The paving of the quay: all from the edge to the houses. */
 export const QUAY = [...QUAY_LINE, ...BEHIND];
+/** The open ground under the trees between the square and the banks. */
+export const GROVE_GROUND = readMapLine('81,363 96,350 99,357 103,426 97,428 62,398');
 
 /**
  * How the ground is worked here: from the quay it climbs gently to the foot of the hill, and the square is level.

@@ -7,7 +7,7 @@ import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { planMappedQuarter } from 'roamwright/geometry/towns/mapped-quarter.js';
 import { SQUARE } from '../galata-ground/map.js';
 import { FRONTS, WORN } from './fronts.js';
-import { BLOCKS_BELOW, HEAD_SQUARE, QUAY } from './karakoy.js';
+import { BLOCKS_BELOW, GROVE_GROUND, HEAD_SQUARE, QUAY } from './karakoy.js';
 import { quayThings, quayTrees } from './quay.js';
 import { players, things, trees } from './square.js';
 import { OUTLINES } from './outlines.js';
@@ -38,7 +38,7 @@ export function planTown({ heightAt, map }) {
     houses: [...FRONTS.map(front => ({ ...front, outline: readMapLine(front.outline) })), ...OUTLINES.map(told)],
     blocks: BLOCKS_BELOW,
     streets: map.streets.map(({ line, width = 5 }) => ({ line, width })),
-    squares: [readMapLine(SQUARE), HEAD_SQUARE, QUAY],
+    squares: [readMapLine(SQUARE), HEAD_SQUARE, QUAY, GROVE_GROUND],
     heightAt,
     seed: SEED,
     defaults: { kinds: KINDS },
