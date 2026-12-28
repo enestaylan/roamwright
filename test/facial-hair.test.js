@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { farNet } from '../geometry/people/far-face.js';
 import { hangBeard } from '../geometry/people/far-beard.js';
 import { beardOutline, growMoustache } from '../geometry/people/facial-hair.js';
 import { BEARDS, beard, hairlineAt } from '../geometry/people/hair-cuts.js';
@@ -114,4 +115,19 @@ test('a moustache is as long, as broad and as high at its tips as it is told', (
   assert.equal(typeof growMoustache, 'function');
   const { long, tips } = moustacheOf({ moustache: { long: 70, tips: 12 } });
   assert.deepEqual([long, tips], [70, 12]);
+});
+
+test('from afar the chin under a long beard is covered where a head keeps its likeness', () => {
+  const skin = [0.5, 0.3, 0.2],
+    hair = { cut: 'short', beard: 'broad', colour: [0.01, 0.01, 0.01] };
+  const least = alike => {
+    const { mesh, grows } = farNet({ skin, lips: skin, traits: {}, warmth: 0.5, alike }, hair, 3);
+    let bare = 1;
+    for (let i = 0; i < mesh.at.length / 3; i++) {
+      const [x, y, z] = [mesh.at[i * 3], mesh.at[i * 3 + 1], mesh.at[i * 3 + 2]];
+      if (Math.abs(x) < 25 && y < -91 && y > -100 && z > 65) bare = Math.min(bare, grows.jaw[i]);
+    }
+    return bare;
+  };
+  assert.ok(least(true) > 0.95 && least(false) < 0.85, `${least(true)}, ${least(false)}`);
 });
