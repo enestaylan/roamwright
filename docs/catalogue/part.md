@@ -3335,6 +3335,19 @@ addStillPool(scene, { x: 4, y: 0.3, z: -2, width: 3.2, depth: 2.4 }); // a round
 addStillPool(scene, { x: 9, y: 0.3, z: -2, width: 3, depth: 5, square: true, material }); // within a kerb, in the page's own water
 ```
 
+## A pool or a fountain's basin of any outline in a square, a park or a garden, sunk or raised
+
+`roundOutline` of `geometry/ground/basin.js`. A basin of water in a ground: of any outline, sunk under the paving or standing over it, with a rim of stone and a floor. It is given as an area for `layGround` and the sheet of water that lies in it, which `createBasinWater` draws. Worker-safe. (`kerbedPool` is a square one of a house's own stones.)
+
+```js
+import { basinArea, roundOutline } from 'roamwright/geometry/ground/basin.js';
+
+const round = basinArea({ points: roundOutline(0, 0, 4), y: 0, rise: 0.45, jets: [{ x: 0, z: 0, high: 2.5 }] }), // a fountain one may sit on
+  long = basinArea({ points: [[-9, 8], [9, 8], [9, 11], [-9, 11]], y: 0, rise: 0, depth: 0.25, rim: { width: 0.3 } }), // a still sheet, level with the paving
+  deep = basinArea({ points: [[-6, 20], [6, 20], [6, 33], [-6, 33]], y: 0, rise: 0.05, depth: 1.8, full: 0.9, floor: { surface: 'tile', colour: 0x7fc4cf } }); // to swim in
+// layGround({ areas: [round.area, long.area, deep.area], ... }), createBasinWater({ basins: [round, long, deep] })
+```
+
 ## A pool, a basin or a fountain's trough in a court or a garden
 
 `kerbedPool` of `geometry/towns/basin-parts.js`. Water kept in a court: a pool with its kerb of dressed stone and its floor of glazed tiles. The water is a sheet of its own, for the page's own material lies on it: the joint `water` says where and how large (`addStillPool`, rendering/water/still-pool.js). Worker-safe.
@@ -7313,6 +7326,28 @@ brokenCrown(into, { at: top.at, fits: top });
 rubbleHeap(into, { ahead: 4, wide: 3 });
 riprap(into, { ahead: 12, long: 30 }); // along a breakwater
 ```
+
+## Steps in the open: before a door, up a park or a lane, with landings, side walls and rails
+
+`layFlight` of `geometry/ground/outdoor-flight.js`. Flights of steps in the open, of today's stone or concrete: any width, landings between, walls at their sides, rails. A flight knows how high one stands on it at every point, so whoever climbs it stands on its steps, and it is laid into a ground (`layGround`) or built by itself. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { flightsAlong, layFlight } from 'roamwright/geometry/ground/outdoor-flight.js';
+
+const faces = new CityFaces();
+// before a door
+layFlight({ from: [0, 3], to: [0, 0], y0: 0, y1: 0.6, width: 4, steps: 4 }).build(faces);
+// up a park, with two landings, low walls and a rail in the middle
+layFlight({
+  ...{ from: [10, 20], to: [10, 0], y0: 0, y1: 3.6, width: 7, steps: 24, landings: [{ after: 8, long: 2 }, { after: 16, long: 2 }] },
+  ...{ cheeks: { width: 0.4, rise: 0.3 }, rail: { at: [0.5] } },
+}).build(faces);
+// a lane that climbs between houses, in as many steps as it takes
+for (const flight of flightsAlong([[20, 0, 20], [21, 2, 12], [24, 5, 0]], { width: 2.2, surface: 'stone' })) layFlight(flight).build(faces);
+```
+
+**Gives back:** `stepAt` is how high one stands on it; `walls` are its cheeks; `solids` its rails as `createSpaces().addSolids` takes them; `build` adds its faces.
 
 ## Stocks or a pillory on a square, in a court or before a gaol
 
