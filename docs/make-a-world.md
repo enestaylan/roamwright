@@ -338,6 +338,8 @@ A name, an option or a field of a row that is not there is told in one line, wit
 
 **The bird one flies as.** In flight the visitor is a golden eagle, seen from behind and a little above. It is steered as ever: the bird only shows the flight, and nobody waits for it. It beats its wings to rise and to gather speed, glides, leans into its turns, folds its wings where it goes down fast with Shift, hangs on the spot, circles on the wind when it is left alone high up, and lands on its feet. V goes through its eyes and out again, which is kept for the next visit (on a phone, a switch in the settings); the wheel brings the eye nearer; X, held, looks about while it flies on. A world says which bird, how it flies and where the eye stands:
 
+![The golden eagle over the campus of examples/bilkent](fly-as-a-bird.jpg)
+
 ```js
 await createWorld({
   ...place,
