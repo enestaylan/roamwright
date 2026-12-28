@@ -186,6 +186,8 @@ test('a key of the world’s own is told and does what it says, and a repeat of 
   press('KeyR', { repeat: true });
   press('KeyH');
   assert.equal(pressed, 1);
+  const { textContent } = world.guide.element;
+  assert.ok(textContent.includes('rain') && !textContent.includes('=>'), textContent);
   world.dispose();
 });
 

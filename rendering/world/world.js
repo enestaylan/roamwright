@@ -448,7 +448,7 @@ export async function createWorld(options = {}) {
       keys: [
         ...(views?.views ? [[views.views.length > 1 ? `1 – ${Math.min(9, views.views.length)}` : '1', say.views]] : []),
         ...(visitor && canTurnDay() ? [['N', say.day]] : []),
-        ...keys,
+        ...keys.map(([key, does]) => [key, does]),
       ],
       touches: options.tells ? [['Tap', say.tells]] : [],
     });
