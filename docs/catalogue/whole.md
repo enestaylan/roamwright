@@ -213,6 +213,21 @@ const { walls, glass } = buildDomedHall({ x: 0, z: 0, size: [60, 50], height: 42
 
 **Gives back:** Its faces, the panes apart, as `buildHouse` gives a house's. **Shown by:** [modern-town-landmarks.js](../../examples/modern-town-landmarks.js).
 
+## A great stone tower over a town, with a gallery, a pointed lead roof and a stair to its door
+
+`greatTower` of `geometry/towns/great-tower.js`. A great round tower in one call: the pierced shaft with its bands of brick, a gallery thrust out near its head, a drum of windows set back over it, a tall cone of lead, and a stair to a door high above the ground. It is a recipe of public parts (`GREAT_TOWER`): any of them is changed or left out by its name, so the same call gives a town's watchtower, a lighthouse, a keep or a water tower. Worker-safe.
+
+```js
+import { createHouseKit, createUnitShapes } from 'roamwright';
+import { greatTower } from 'roamwright/geometry/towns/great-tower.js';
+
+const houses = createHouseKit({ shapes: createUnitShapes() });
+const into = houses.site(houses.kitNew(), { seed: 4 });
+greatTower(into, { wide: 16, high: 45, cone: 18 });
+greatTower(into, { aside: 40, wide: 7, high: 22, drum: 3.5, setBack: 1, parapet: 'rail', cone: 2.4, wall: 0xe6e0d2 }); // a lighthouse
+greatTower(into, { aside: 70, wide: 13, high: 17, cone: 0, drum: 0, parts: { stair: null } }); // a squat keep, open to the sky
+```
+
 ## A horn, an ear or a hoof by itself
 
 `beastPart` of `geometry/animals/breed-parts.js`. Parts of a four-legged beast to be had alone, cut from the beast itself: an ear, a horn, a hoof. Any breed's, or one's told by a world: a ram's horn to blow, a bull's horns over a door, a horse's hoof for a farrier. Each comes about the place where it was cut, in metres, the beast's nose to +z.
@@ -593,7 +608,7 @@ looseTool(into, { tool: 'sword', leans: 1.2, down: 'head' }); // on its point
 
 ## A table, a chest, a jug: any furniture or small thing, as it is or with a part changed
 
-`buildThing` of `geometry/props/thing-kinds.js`. The engine's things by name, and the one call that builds one of them, or a world's own. Their recipes are in furniture-kinds.js, audience-kinds.js, entrance-kinds.js, vessel-kinds.js, small-kinds.js, goods-kinds.js, light-kinds.js, camp-kinds.js, carried-kinds.js, cookshop-kinds.js, hall-kinds.js, street-kinds.js, cloth-kinds.js, remains-kinds.js, ruin-kinds.js, rock-kinds.js and growth-kinds.js, made of the parts in the `-parts.js` modules beside them.
+`buildThing` of `geometry/props/thing-kinds.js`. The engine's things by name, and the one call that builds one of them, or a world's own. Their recipes are in furniture-kinds.js, audience-kinds.js, entrance-kinds.js, vessel-kinds.js, small-kinds.js, goods-kinds.js, light-kinds.js, camp-kinds.js, carried-kinds.js, cookshop-kinds.js, hall-kinds.js, street-kinds.js, cloth-kinds.js, remains-kinds.js, ruin-kinds.js, rock-kinds.js, growth-kinds.js, serving-kinds.js, kitchen-kinds.js and doorway-kinds.js, made of the parts in the `-parts.js` modules beside them.
 
 ```js
 import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';

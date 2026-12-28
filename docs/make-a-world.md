@@ -148,6 +148,31 @@ await createWorld({
 
 The kinds of trees, and all other options of each part, are in the [lists](catalogue/lists.md). Rivers, cliffs and coasts are cut into a height function by the modules under "ground" in the [catalogue](catalogue/place.md); [From map data to a world](map-data.md) begins with a real place's heights.
 
+**A square, a campus, a park or a town's streets** is a land of its own kind, `createLaidLand`: areas of paving, lawn or asphalt given by their outlines or as a way with a width, each cut exactly along its edge. An area lies on the land (`rise` higher or lower) or at a height of its own (`y`); where two levels meet, `edge` makes the kerb, the rim or the wall. `flights` are steps between two levels, `basins` pools with their jets, `holes` the room for houses with cellars.
+
+```js
+import { createLaidLand } from 'roamwright/rendering/world/laid-land.js';
+
+await createWorld({
+  ...place,
+  land: given =>
+    createLaidLand({
+      ...given,
+      size: 192,
+      heightAt: (x, z) => x * 0.02,
+      grades: [{ points: [[-20, -20], [-20, 20], [20, 20], [20, -20]], y: 0, blend: 10 }], // prettier-ignore
+      areas: [
+        { points: [[-20, -20], [-20, 20], [20, 20], [20, -20]], y: 0, surface: 'setts', colour: 0x9a948a, edge: { width: 0.4 } }, // prettier-ignore
+        { line: [[-96, 40], [96, 40]], width: 7, rise: -0.13, surface: 'asphalt', colour: 0x54545a, group: 'road', edge: { width: 0.15 } }, // prettier-ignore
+      ],
+      flights: [{ from: [-20, 0], to: [-23, 0], width: 5, steps: 4, cheeks: { width: 0.3, rise: 0.25 } }],
+      basins: [{ points: [[-5, -4], [-5, 4], [5, 4], [5, -4]], y: 0, rise: 0.4, jets: [{ x: 0, z: 0, high: 2 }] }], // prettier-ignore
+    }),
+});
+```
+
+`gradeWays` works out the heights of a net of paths between counted steps, and `workedHeights` brings the land to them.
+
 **The roads** are lines of two points or more, `width` metres wide, of `earth` or of `cobbles`. **The houses** are a number, and then they stand along the roads, or a row each. A row needs `x` and `z`; what else it may say of itself, its forms and its measures, is in the [list of a house's fields](catalogue/lists.md#a-house).
 
 ```js

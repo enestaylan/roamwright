@@ -299,20 +299,20 @@ export const piercedDrum = placedPart(
           );
     }
     // what an opening is: the wall made up over its head, its jambs, its back, and the stones round it
-    function letIn(o) {
-      const { angle, up, line, deep, splay } = o,
-        [s, c] = [Math.sin(angle), Math.cos(angle)],
-        laid = masonry.findLast(({ from }) => up + o.high / 2 >= from),
+    function letIn(opening) {
+      const { angle, up, line, deep, splay } = opening,
+        [sine, cosine] = [Math.sin(angle), Math.cos(angle)],
+        laid = masonry.findLast(({ from }) => up + opening.high / 2 >= from),
         builder = into[laid.stuff],
-        reach = radius(up + o.high / 2),
+        reach = radius(up + opening.high / 2),
         color = tone(laid.wall, angle, up),
         // a point of the opening's own upright plane, `aside` to its left as one looks out, `ahead` of the wall's face
-        plane = (aside, y, ahead) => [s * (reach + ahead) + c * aside, up + y, c * (reach + ahead) - s * aside],
+        plane = (aside, y, ahead) => [sine * (reach + ahead) + cosine * aside, up + y, cosine * (reach + ahead) - sine * aside],
         // the wall's face there: straight between the corners that the wall about it has
-        edge = half(o),
+        edge = half(opening),
         [cornerA, cornerB] = [angle - edge, angle + edge],
         face = (aside, y) => {
-          const share = Math.min(1, Math.max(0, (aside / (o.wide / 2) + 1) / 2)),
+          const share = Math.min(1, Math.max(0, (aside / (opening.wide / 2) + 1) / 2)),
             [p, q] = [cornerA, cornerB].map(corner => [
               Math.sin(corner) * out(corner, up + y, 0),
               Math.cos(corner) * out(corner, up + y, 0),
@@ -320,42 +320,47 @@ export const piercedDrum = placedPart(
           return [lerp(p[0], q[0], share), up + y, lerp(p[1], q[1], share)];
         },
         whole = [...line.map(([aside, y]) => [aside, y]), ...line.toReversed().map(([aside, y]) => [-aside, y])], // once round, from the right of the sill
-        normal = [s * level, slope * level, c * level];
+        normal = [sine * level, slope * level, cosine * level];
       for (const side of [1, -1])
         for (let k = 0; k + 1 < line.length; k++) {
           const [a, b] = [line[k], line[k + 1]];
-          if (a[0] > o.wide / 2 - CLOSE && b[0] > o.wide / 2 - CLOSE) continue; // an upright jamb leaves nothing to make up
-          const rim = o.head === 'hole' && (a[1] + b[1]) / 2 < o.high / 2 ? 0 : o.high,
+          if (a[0] > opening.wide / 2 - CLOSE && b[0] > opening.wide / 2 - CLOSE) continue; // an upright jamb leaves nothing to make up
+          const rim = opening.head === 'hole' && (a[1] + b[1]) / 2 < opening.high / 2 ? 0 : opening.high,
             corners = [face(side * a[0], a[1]), face(side * a[0], rim), face(side * b[0], rim), face(side * b[0], b[1])];
           flat(builder, corners, normal, color);
         }
       const lies = dim(laid.wall, 0.62); // the light does not reach far in
       for (let k = 0; k < whole.length; k++) {
-        const [a, b] = [whole[k], whole[(k + 1) % whole.length]],
-          [dx, dy] = [b[0] - a[0], b[1] - a[1]],
+        const [from, to] = [whole[k], whole[(k + 1) % whole.length]],
+          [dx, dy] = [to[0] - from[0], to[1] - from[1]],
           long = Math.hypot(dx, dy);
         if (long < CLOSE) continue;
-        const narrow = 1 - splay,
-          inner = [
-            [a[0] * narrow, a[1]],
-            [b[0] * narrow, b[1]],
-          ],
+        const inner = [from, to].map(([aside, y]) => plane(aside * (1 - splay), y, -deep)),
           [nx, ny] = [-dy / long, dx / long]; // into the opening
-        flat(builder, [face(...a), plane(...inner[0], -deep), plane(...inner[1], -deep), face(...b)], [c * nx, ny, -s * nx], lies);
+        flat(builder, [face(...from), ...inner, face(...to)], [cosine * nx, ny, -sine * nx], lies);
       }
-      if (o.back !== null) {
-        const dark = paint(into, o.back);
+      if (opening.back !== null) {
+        const dark = paint(into, opening.back);
         flat(
-          into[o.backStuff],
+          into[opening.backStuff],
           whole.map(([aside, y]) => plane(aside * (1 - splay), y, -deep)),
-          [s, 0, c],
+          [sine, 0, cosine],
           dark,
         );
       }
-      if (o.trim !== null) stonesRound(o, plane);
-      if (o.sill) {
-        const slab = o.trim === null ? dim(laid.wall, 1.1) : paint(into, o.trim);
-        into.stone.box(s * (reach + 0.02), up - o.sill, c * (reach + 0.02), o.wide + 0.3, o.sill, 0.3, slab, angle);
+      if (opening.trim !== null) stonesRound(opening, plane);
+      if (opening.sill) {
+        const slab = opening.trim === null ? dim(laid.wall, 1.1) : paint(into, opening.trim);
+        into.stone.box(
+          sine * (reach + 0.02),
+          up - opening.sill,
+          cosine * (reach + 0.02),
+          opening.wide + 0.3,
+          opening.sill,
+          0.3,
+          slab,
+          angle,
+        );
       }
     }
     // cut stones or bricks set round an opening, standing a little out of the wall
@@ -374,7 +379,6 @@ export const piercedDrum = placedPart(
           const [a, b] = [line[k], line[k + 1]],
             pieces = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.42)),
             [m, n] = [away(k), away(k + 1)];
-          if (head === 'pointed' || head === 'round') if (k === 0 && b[0] === a[0]) [m[0], m[1]] = [1, 0];
           for (let i = 0; i < pieces; i++) {
             const at = share => {
                 const [x, y] = [lerp(a[0], b[0], share), lerp(a[1], b[1], share)],

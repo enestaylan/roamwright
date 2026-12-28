@@ -220,23 +220,19 @@ export const seamedCone = placedPart(
             at = Math.floor((j / fine) * rows + shift);
           if (at !== sheetAt) [sheetAt, tone] = [at, shaded(color, vary, chance)];
           for (let i = 0; i < per; i++) {
-            const [a, b] = [((strip * per + i) / sides) * TAU, ((strip * per + i + 1) / sides) * TAU];
-            for (const [angle, up] of j === fine - 1
-              ? [
-                  [a, low],
-                  [b, low],
-                  [b, high],
-                ]
-              : [
-                  [a, low],
-                  [b, low],
-                  [b, high],
-                  [a, low],
-                  [b, high],
-                  [a, high],
-                ])
-              // prettier-ignore
-              corner(angle, up, 0, tone);
+            const [left, right] = [strip * per + i, strip * per + i + 1].map(side => (side / sides) * TAU),
+              under = [
+                [left, low],
+                [right, low],
+                [right, high],
+              ],
+              over = [
+                [left, low],
+                [right, high],
+                [left, high],
+              ];
+            // at the tip the upper half of a sheet has no breadth
+            for (const [angle, up] of j === fine - 1 ? under : [...under, ...over]) corner(angle, up, 0, tone);
           }
         }
       }
@@ -276,11 +272,11 @@ export const seamedCone = placedPart(
     }
     // a small gabled window that looks out of the slope
     function dormer({ up, wide: broad, high }, angle) {
-      const [s, c] = [Math.sin(angle), Math.cos(angle)],
+      const [sine, cosine] = [Math.sin(angle), Math.cos(angle)],
         ahead = radius(up) + 0.06,
         gable = broad * 0.5,
         deep = ahead - radius(Math.min(rise, up + high + gable)) + 0.1,
-        at = (aside, y, out) => [s * out + c * aside, y, c * out - s * aside],
+        at = (aside, y, out) => [sine * out + cosine * aside, y, cosine * out - sine * aside],
         box = (target, aside, y, out, size, tone, roll = 0) => {
           const [x, h, z] = at(aside, y, out);
           target.box(x, h, z, ...size, tone, angle, 0, roll);
@@ -297,7 +293,7 @@ export const seamedCone = placedPart(
         [broad / 2, up + high],
         [0, up + high + gable],
       ])
-        into.wood.raw(...at(aside, y, ahead - 0.01), s, 0, c, ...wood);
+        into.wood.raw(...at(aside, y, ahead - 0.01), sine, 0, cosine, ...wood);
     }
     return { top: uprightJoint(own, [0, rise + own.finial * 1.9, 0]) };
   },

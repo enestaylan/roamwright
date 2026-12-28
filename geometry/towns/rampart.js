@@ -203,21 +203,21 @@ export const rampart = placedPart(
       if (own.slits) arrowSlits();
     });
 
-    function faces(s, t, side) {
-      const [nx, nz] = [(s.nx + t.nx) / 2, (s.nz + t.nz) / 2],
+    function faces(here, next, side) {
+      const [nx, nz] = [(here.nx + next.nx) / 2, (here.nz + next.nz) / 2],
         long = Math.hypot(nx, nz) || 1,
         out = [(side * nx) / long, batter, (side * nz) / long];
       for (let j = 0; j + 1 < rows.length; j++) {
         const [from, to] = [rows[j], rows[j + 1]];
-        if (from >= Math.max(s.stands, t.stands)) break;
+        if (from >= Math.max(here.stands, next.stands)) break;
         const isBrick = bands.some(([a, b]) => from > a - 0.01 && to < b + 0.01),
           color = isBrick ? paint(into, courses.stone) : wall,
-          tops = [Math.min(to, s.stands), Math.min(to, t.stands)].map(up => Math.max(up, from));
+          tops = [Math.min(to, here.stands), Math.min(to, next.stands)].map(up => Math.max(up, from));
         face(
           isBrick && courses.stuff ? into[courses.stuff] : builder,
-          [across(s, from, side), across(t, from, side), across(t, tops[1], side), across(s, tops[0], side)],
+          [across(here, from, side), across(next, from, side), across(next, tops[1], side), across(here, tops[0], side)],
           out,
-          [tone(color, s, from), tone(color, t, from), tone(color, t, tops[1]), tone(color, s, tops[0])],
+          [tone(color, here, from), tone(color, next, from), tone(color, next, tops[1]), tone(color, here, tops[0])],
         );
       }
     }
@@ -274,20 +274,20 @@ export const rampart = placedPart(
     function pointAt(along) {
       const i = Math.max(
           1,
-          stations.findIndex(s => s.along >= along),
+          stations.findIndex(last => last.along >= along),
         ),
-        [s, t] = [stations[i - 1], stations[i]],
-        share = (along - s.along) / (t.along - s.along),
-        [dx, dz] = [t.x - s.x, t.z - s.z],
+        [last, next] = [stations[i - 1], stations[i]],
+        share = (along - last.along) / (next.along - last.along),
+        [dx, dz] = [next.x - last.x, next.z - last.z],
         long = Math.hypot(dx, dz);
       return {
-        x: lerp(s.x, t.x, share),
-        z: lerp(s.z, t.z, share),
-        top: lerp(s.base + s.stands, t.base + t.stands, share),
-        base: lerp(s.base, t.base, share),
+        x: lerp(last.x, next.x, share),
+        z: lerp(last.z, next.z, share),
+        top: lerp(last.base + last.stands, next.base + next.stands, share),
+        base: lerp(last.base, next.base, share),
         nx: -dz / long,
         nz: dx / long,
-        whole: s.stands > high * 0.985 && t.stands > high * 0.985,
+        whole: last.stands > high * 0.985 && next.stands > high * 0.985,
       };
     }
     function arrowSlits() {

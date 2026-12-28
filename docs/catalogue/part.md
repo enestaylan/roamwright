@@ -969,6 +969,20 @@ import { skewer } from 'roamwright/geometry/props/cookshop-parts.js';
 skewer(new GeometryBuilder(), { long: 0.6, pieces: 5, fruit: null, of: 'wood' });
 ```
 
+## A counter people slide a tray along, with sunk pans of food, a glass guard and warm lamps, or a bain-marie of my own
+
+`counterCase` of `geometry/props/serving-parts.js`. What a serving line is put together from: the counter's case, the pans sunk into it, the glass over them, the rail a tray slides along and the lamps that keep the food warm. Each stands upright at its joint, x along the line and its front, where the guests pass, to +z.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { counterCase, sunkPans, trayRail } from 'roamwright/geometry/props/serving-parts.js';
+
+const into = new GeometryBuilder(),
+  { opening, front } = counterCase(into, { wide: 2.4, opened: 0.7 });
+sunkPans(into, { at: opening.at, fits: opening, pans: 5 });
+trayRail(into, { at: front.at, fits: front });
+```
+
 ## A courtyard, a roof terrace, a wind tower
 
 `courtyardWalls` of `geometry/towns/courtyard-parts.js`. A courtyard house in parts: its walls (one block, four wings round an open court, or a tower of six faces), the buttresses and the stair against them, the parapet, and what stands on the roof: a sleeping gallery, a room, a wind tower, a dome, and the terrace with its awning, washing and jars. Each stands on any flat roof as well as on its own house. Worker-safe.
@@ -1276,6 +1290,38 @@ import { plankLeaf } from 'roamwright/geometry/props/door-leaf.js';
 plankLeaf(new GeometryBuilder(), { wide: 1.1, high: 2.1 });
 plankLeaf(new GeometryBuilder(), { split: 0.4, hangs: 0.06 }); // broken in, and off its upper hinge
 ```
+
+## A door that revolves, its drum and its wings, or a turnstile of bars
+
+`drumWalls` of `geometry/props/revolving-parts.js`. What a door that revolves is made from: the drum it stands in, with its two mouths, and the wings that turn in it about their shaft. Both stand upright on the floor at the shaft, one mouth to +z. The drum never moves; the wings are built into a builder of their own where they are to turn, as `createDoorRevolving` (`motion/rooms/door-revolving.js`) says. The same two make a hotel's door, a wide one with a motor, and a turnstile of bars as high as a man.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { doorDrum, drumWalls, revolvingWings } from 'roamwright/geometry/props/revolving-parts.js';
+
+const still = new GeometryBuilder(),
+  turning = new GeometryBuilder();
+doorDrum(still, { radius: 1.1, high: 2.2, color: 0x4a3222 });
+revolvingWings(turning, { radius: 1.1, high: 2.2, color: 0x4a3222 }); // a mesh whose rotation.y is the door's angle
+const solids = drumWalls({ radius: 1.1 }); // what stops a visitor, beside the wings: `[x0, z0, x1, z1]` each
+```
+
+**Gives back:** `[x0, z0, x1, z1]` metres from the shaft, one mouth to +z.
+
+## A door that revolves, pushed by whoever walks through it or driven by a motor, or a turnstile
+
+`createDoorRevolving` of `motion/rooms/door-revolving.js`. How a door of wings about a shaft turns for whoever goes through it: pushed on by the one who walks in it, or driven slowly as somebody comes, never into the back of anyone, and left to run down until its wings close both its mouths again. It is asked and answers as a leaf on a hinge does (`door-swing.js`), so whatever hangs the one can hang the other. Pure: no meshes, no world.
+
+```js
+import { createDoorRevolving } from 'roamwright/motion/rooms/door-revolving.js';
+
+const door = createDoorRevolving({ x: 0, z: 0, y: 0, nx: 0, nz: 1, radius: 1.1, height: 2.2 }),
+  walker = { x: 0.6, y: 0, z: 1, vx: 0, vz: -1.1, radius: 0.24 };
+door.carry(walker, walker); // in the drum one goes round with the door, and not against its shaft
+door.step(0.016, [walker]); // each frame; then turn what is drawn by `door.angle` about the upright
+```
+
+**Gives back:** `angle` is how far its wings are turned about the upright, `rate` how fast they go. `step` moves them and answers whether they moved; `hold(angle)` keeps them at an angle for a script, `hold(null)` lets them go; `settle` closes its mouths at once. `crosses` says whether a straight step goes through a wing, `bars` whether a circle at a point touches one. `carry` writes into `out.vx` and `out.vz` how one in the drum goes round with it, or on its threshold steps clear of a wing, in place of straight on, and answers whether it did. `passage` gives the line of a walk through it, `[x, z]` each, in by the mouth at `side` (1 at `nx, nz`, -1 opposite) and out by the other, for people who go by a route.
 
 ## A door, a gate or a shutter that opens and shuts on a cue
 
@@ -1798,6 +1844,23 @@ const further = shoulder.add(new FollowingBone(figure.armL)); // what hangs from
 const lean = armOut(0); // radians out from the body, where its shoulder is a further arm's
 ```
 
+## A gallery with battlements or a railing round the head of a tower
+
+`galleryRing` of `geometry/towns/tower-head-parts.js`. What stands on a great round tower: a gallery thrust out on corbels, behind merlons, a plain parapet or an iron rail; a tall cone of lead or copper sheets with standing seams, dormers and a finial; and a stair that climbs round the tower's foot to a door above the ground. Each takes its breadth from what it stands on, or is told it. Worker-safe.
+
+```js
+import { createHouseKit, createUnitShapes } from 'roamwright';
+import { piercedDrum } from 'roamwright/geometry/towns/pierced-drum.js';
+import { galleryRing, seamedCone, stairAround } from 'roamwright/geometry/towns/tower-head-parts.js';
+
+const houses = createHouseKit({ shapes: createUnitShapes() });
+const into = houses.site(houses.kitNew(), { seed: 4 });
+const { top } = piercedDrum(into, { wide: 9, high: 14 });
+const { floor } = galleryRing(into, { at: top.at, fits: top, out: 0.8 });
+seamedCone(into, { at: floor.at, wide: 8, rise: 7, dormers: [{ up: 1.2, count: 4 }] });
+stairAround(into, { round: 9, high: 3, from: 1.2, to: 0 }); // up to a door in its front
+```
+
 ## A gargoyle or a stone beast on a pillar; a statue of a robed figure; what is left of a fallen colossus; masks carved up a doorway; a coiled serpent carved on a wall; the arms and horns of a great idol; beasts carved round a door
 
 `grotesque` of `geometry/towns/carved-parts.js`. Carved stone on a front or in a square: a grotesque crouching on a capital or a gatepost, masks between curled leaves in a column of blocks, a worm or a serpent coiled in relief, a standing figure in a long robe, the feet of a colossus that is gone, a limb or a horn along a line of its own, and any shape a world has, a beast or a flower, as a border round a door. Worker-safe.
@@ -1955,6 +2018,29 @@ const { poseActor } = createFigurePose({ creatures: { raptor: createSaurianActin
 ```
 
 **Gives back:** One with wings needs `flier: true` beside them.
+
+## A great round tower with windows let deep into its wall, bands of brick and an uneven face
+
+`piercedDrum` of `geometry/towns/pierced-drum.js`. The shaft of a great round tower, or any stretch of a round wall: smooth and a little uneven, drawing in as it rises, of several stones one over another, ringed by bands, and pierced by windows, slits and doors that are truly let into it, with jambs as deep as you say and a ring of stones about their heads. Several of it stand on one another: a shaft, a drum over its gallery, an attic. (`drumWall` of house-parts.js is a windmill's walls with a house's windows on them; `coursedTower` is laid block by block and far heavier.) Worker-safe.
+
+```js
+import { createHouseKit, createUnitShapes } from 'roamwright';
+import { piercedDrum } from 'roamwright/geometry/towns/pierced-drum.js';
+
+const houses = createHouseKit({ shapes: createUnitShapes() });
+const into = houses.site(houses.kitNew(), { seed: 4 });
+const shaft = piercedDrum(into, {
+  wide: 12,
+  high: 24,
+  narrows: 0.94,
+  bands: [{ up: 9, high: 0.6, stone: 0x9a5b42 }], // of brick
+  openings: [
+    { up: 5, count: 5, wide: 0.3, high: 1.5 }, // slits
+    { up: 17, count: 8, wide: 1.1, high: 2.6, head: 'pointed', trim: 0xa8674c },
+  ],
+});
+piercedDrum(into, { at: shaft.top.at, wide: 8, high: 4, openings: [{ up: 1, count: 12, wide: 1, high: 2.2, head: 'round' }] }); // a lantern on it
+```
 
 ## A great wave that rises out of a sea or a lake: a flood, a tidal bore, a spirit of the water
 
@@ -3276,6 +3362,19 @@ addStillPool(scene, { x: 4, y: 0.3, z: -2, width: 3.2, depth: 2.4 }); // a round
 addStillPool(scene, { x: 9, y: 0.3, z: -2, width: 3, depth: 5, square: true, material }); // within a kerb, in the page's own water
 ```
 
+## A pool or a fountain's basin of any outline in a square, a park or a garden, sunk or raised
+
+`roundOutline` of `geometry/ground/basin.js`. A basin of water in a ground: of any outline, sunk under the paving or standing over it, with a rim of stone and a floor. It is given as an area for `layGround` and the sheet of water that lies in it, which `createBasinWater` draws. Worker-safe. (`kerbedPool` is a square one of a house's own stones.)
+
+```js
+import { basinArea, roundOutline } from 'roamwright/geometry/ground/basin.js';
+
+const round = basinArea({ points: roundOutline(0, 0, 4), y: 0, rise: 0.45, jets: [{ x: 0, z: 0, high: 2.5 }] }), // a fountain one may sit on
+  long = basinArea({ points: [[-9, 8], [9, 8], [9, 11], [-9, 11]], y: 0, rise: 0, depth: 0.25, rim: { width: 0.3 } }), // a still sheet, level with the paving
+  deep = basinArea({ points: [[-6, 20], [6, 20], [6, 33], [-6, 33]], y: 0, rise: 0.05, depth: 1.8, full: 0.9, floor: { surface: 'tile', colour: 0x7fc4cf } }); // to swim in
+// layGround({ areas: [round.area, long.area, deep.area], ... }), createBasinWater({ basins: [round, long, deep] })
+```
+
 ## A pool, a basin or a fountain's trough in a court or a garden
 
 `kerbedPool` of `geometry/towns/basin-parts.js`. Water kept in a court: a pool with its kerb of dressed stone and its floor of glazed tiles. The water is a sheet of its own, for the page's own material lies on it: the joint `water` says where and how large (`addStillPool`, rendering/water/still-pool.js). Worker-safe.
@@ -4223,6 +4322,19 @@ lid.close(0.8, new Color(0x5a616c));
 
 **Gives back:** `close` says how much of the sky it hides, 0 to 1, and its colour.
 
+## A stove, a steel worktop, a hood, a sink, wire shelves or a refrigerator, for a kitchen, a laundry or a laboratory
+
+`stoveBody` of `geometry/props/kitchen-parts.js`. What a large kitchen is put together from: a worktop on legs, a stove with its burners, a hood that draws off the steam, a sink with its tap, a rack of wire shelves and a cold cabinet. Each stands upright at its joint, x across and its front, where the cook stands, to +z.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { burners, stoveBody } from 'roamwright/geometry/props/kitchen-parts.js';
+
+const into = new GeometryBuilder(),
+  { top } = stoveBody(into, { wide: 1.6, ovens: 2 });
+burners(into, { at: top.at, fits: top, across: 4 }); // where pots stand: its `rings`
+```
+
 ## A stretcher, or somebody asleep or sick under a blanket
 
 `carryingPoles` of `geometry/props/stretcher-parts.js`. What the sick and the hurt are carried on: two poles with the bars that hold them apart, and somebody who lies under a blanket, seen by the shape of it: for a stretcher, a hospital's cots, a camp asleep. Risen at one end and drawn together there, the poles are a travois.
@@ -4503,6 +4615,21 @@ const PieceBatch = createPieceBatch({ renderer, camera });
 
 **Gives back:** A mesh constructor. Create one instance per batch material. **Shown by:** [from-map-town.js](../../examples/from-map-town.js), [from-map.js](../../examples/from-map.js).
 
+## A town's or a castle's wall along a line of my own, over falling ground, with a walk and merlons
+
+`rampart` of `geometry/towns/rampart.js`. A wall of old masonry along any line, over whatever ground there is: rubble with courses of brick, a little uneven, a walk along its top that climbs with the land, a parapet and merlons that step with it, whole or long fallen in. Closed, it is a square tower, a keep's bailey or a churchyard's wall. A town's whole wall with its towers and gates is `townWall` (town-wall.js), made of these. Worker-safe.
+
+```js
+import { createHouseKit, createUnitShapes } from 'roamwright';
+import { rampart } from 'roamwright/geometry/towns/rampart.js';
+
+const houses = createHouseKit({ shapes: createUnitShapes() });
+const into = houses.site({ ...houses.kitNew(), groundAt: (x, z) => -0.12 * x }, { seed: 2 });
+rampart(into, { line: [[-30, 0], [0, 4], [28, -3]], high: 8, thick: 2, courses: { from: 2, every: 1.8 } }); // a hill town's
+rampart(into, { line: [[-20, 20], [10, 24]], high: 2.2, thick: 0.6, parapet: 'none', ruin: 0.7 }); // an old yard's, half down
+rampart(into, { line: [[20, 20], [27, 20], [27, 27], [20, 27]], closed: true, high: 12, thick: 1.2, level: 12 }); // a square tower's walls
+```
+
 ## A town's own directions on a land: along its front, inland from it, out of its gates
 
 `townFrame` of `geometry/towns/town-frame.js`. A town's own frame on a land: `u` along its front, `v` inland from it, the frame of each of its gates, and how far a place lies in or about the town. Plain arithmetic, the same on a page and in a worker.
@@ -4545,6 +4672,19 @@ const frame = new GeometryBuilder();
 buildTravois(frame, { shaft: 0x6a5438 });
 const straps = new GeometryBuilder();
 buildTravoisStraps(straps); // hidden when he breaks them
+```
+
+## A tray with a meal on it, a pile of trays, or a trolley for the used ones
+
+`tray` of `geometry/props/tray-parts.js`. A tray and what lies on it: the tray itself, the settings of a meal in their places, a pile of trays, and the trolley the used ones are pushed into. Each stands upright at its joint, x across and the eater's side to +z.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { cutlery, tray } from 'roamwright/geometry/props/tray-parts.js';
+
+const into = new GeometryBuilder(),
+  { places } = tray(into, { wide: 0.46, deep: 0.36, color: 0x6b4a34 });
+cutlery(into, { at: places[3].at }); // a fork, a knife and a spoon beside the plates
 ```
 
 ## A trodden road, a drove or a causeway of mud over a plain or a flood, with ragged edges
@@ -7191,6 +7331,28 @@ brokenCrown(into, { at: top.at, fits: top });
 rubbleHeap(into, { ahead: 4, wide: 3 });
 riprap(into, { ahead: 12, long: 30 }); // along a breakwater
 ```
+
+## Steps in the open: before a door, up a park or a lane, with landings, side walls and rails
+
+`layFlight` of `geometry/ground/outdoor-flight.js`. Flights of steps in the open, of today's stone or concrete: any width, landings between, walls at their sides, rails. A flight knows how high one stands on it at every point, so whoever climbs it stands on its steps, and it is laid into a ground (`layGround`) or built by itself. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { flightsAlong, layFlight } from 'roamwright/geometry/ground/outdoor-flight.js';
+
+const faces = new CityFaces();
+// before a door
+layFlight({ from: [0, 3], to: [0, 0], y0: 0, y1: 0.6, width: 4, steps: 4 }).build(faces);
+// up a park, with two landings, low walls and a rail in the middle
+layFlight({
+  ...{ from: [10, 20], to: [10, 0], y0: 0, y1: 3.6, width: 7, steps: 24, landings: [{ after: 8, long: 2 }, { after: 16, long: 2 }] },
+  ...{ cheeks: { width: 0.4, rise: 0.3 }, rail: { at: [0.5] } },
+}).build(faces);
+// a lane that climbs between houses, in as many steps as it takes
+for (const flight of flightsAlong([[20, 0, 20], [21, 2, 12], [24, 5, 0]], { width: 2.2, surface: 'stone' })) layFlight(flight).build(faces);
+```
+
+**Gives back:** `stepAt` is how high one stands on it; `walls` are its cheeks; `solids` its rails as `createSpaces().addSolids` takes them; `build` adds its faces.
 
 ## Stocks or a pillory on a square, in a court or before a gaol
 
