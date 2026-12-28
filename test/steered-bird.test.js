@@ -10,6 +10,7 @@ import { POSE, WING } from '../motion/animals/bird-pose.js';
 import { createSteeredBird } from '../motion/animals/steered-bird.js';
 import { addHouses } from '../motion/solids/house-solids.js';
 import { createSpaces } from '../motion/solids/spaces.js';
+import { createBirdReins } from '../motion/visitor/bird-reins.js';
 import { createFollowingEye } from '../motion/visitor/following-eye.js';
 import { createPlayer } from '../motion/visitor/player.js';
 import { createVisitorBird } from '../rendering/animals/visitor-bird.js';
@@ -203,6 +204,30 @@ test('in the bird’s own head the eye is where it was without one, and that is 
   assert.equal(second.bird.zoom(1.3), true);
   second.go(3);
   assert.ok(second.away() > 2.5);
+});
+
+test('the reins of a bird that is not there yet turn the head, and then a key held looks about it', () => {
+  const asked = [],
+    told =
+      name =>
+      (...with_) => (asked.push([name, ...with_]), true),
+    keys = new Set(['KeyX']);
+  let bird = null;
+  const reins = createBirdReins({ make: () => bird, keys, isFlying: () => true, turn: told('turn') });
+  reins.look(3, 4, 0.5);
+  reins.update(FRAME);
+  assert.equal(reins.press('KeyV'), false);
+  assert.deepEqual(asked, [['turn', 3, 4, 0.5]]);
+  bird = Object.fromEntries(['look', 'letGo', 'update', 'applyTo', 'press', 'zoom'].map(name => [name, told(name)]));
+  reins.applyTo('camera');
+  reins.look(3, 4, 0.5);
+  reins.update(FRAME);
+  keys.clear();
+  reins.update(FRAME);
+  assert.deepEqual(asked.slice(1), [['applyTo', 'camera'], ['look', -1.5, -2], ['update', FRAME], ['letGo'], ['update', FRAME]]);
+  let isKept = false;
+  reins.wheel({ deltaY: 100, preventDefault: () => (isKept = true) });
+  assert.ok(isKept && asked.at(-1)[1] > 1);
 });
 
 test('who asks for less motion has a level horizon', () => {

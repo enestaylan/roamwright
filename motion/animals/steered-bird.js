@@ -59,7 +59,7 @@ const SLOW = [1.5, 7], // metres a second: under the first it hangs on the spot,
   AHEAD = 0.9; // radians its nose is off its way at the most that it is told of, so that it comes round as fast from behind as from the side
 
 /**
- * @param {object} frame The bird's measures (`birdFrame`).
+ * @param {object} frame The bird's measures (`birdFrame`), its `kind` among them.
  * @param {Partial<typeof STEERED_FLIGHT> & { random?: () => number }} [options] Changes to {@link STEERED_FLIGHT}, and the chance its bouts are drawn by.
  * @returns {object} The bird: `pose`, for `poseBird`, about the middle of its shoulders; `yaw`, the way its nose points, as a visitor's (0 is -z, growing to the left); `roll`, over 0
  *   its left side is up; `x`, `y`, `z`, metres it is off the place it is steered to; `speed`; the shares 0 to 1 `beating`, `hovering`, `stooping`, `braking`; `strokes`, how many times its wings have

@@ -26,6 +26,7 @@
 import { createPlayer } from './player.js';
 import { spaceFlightExtent } from '../solids/spaces.js';
 import { createTouchParts, createWorldControls } from '../../runtime/visitor/world-controls.js';
+import { createBirdReins } from './bird-reins.js';
 import { askBy, createPad } from './walk-keys.js';
 
 const SETS_OFF = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD']);
@@ -37,8 +38,6 @@ const ARRIVAL = Object.freeze({
   turns: [0, 0.8, -0.8, 1.6, -1.6, 2.4, -2.4, Math.PI], // radians off the way they came from, that one first
   climb: 0.6, // metres of height one would rather climb than turn a radian further away
 });
-const LOOKS_ABOUT = 'KeyX',
-  WHEEL = 0.0012; // of the eye's distance to a pixel the wheel is turned
 const TOUCHES = 0.05; // metres over the ground at which one who sinks has landed
 const AHEAD = 40; // metres before the eye that an orbit camera turns about once it has the view back
 
@@ -103,7 +102,8 @@ export function createWalkAndFly({
       eyeHeight: pace.eye ?? VISITOR_PACE.eye,
       fastest: pace.flyFast ?? VISITOR_PACE.flyFast,
     }) ?? null;
-  const keys = new Set();
+  const keys = new Set(),
+    reins = createBirdReins({ make: () => bird, keys, isFlying: () => input.fly && going !== null, turn: look });
   const pad = createPad();
   const { stick, knob, lift, rise, sink } = createTouchParts(doc, root),
     isTouched = host.matchMedia?.('(hover: none) and (pointer: coarse)').matches ?? true;
@@ -195,16 +195,7 @@ export function createWalkAndFly({
     bird?.rest();
     become(null);
   }
-  // Held, the key for it turns the eye about the bird, which flies on.
-  const looksAbout = () => bird !== null && input.fly && keys.has(LOOKS_ABOUT);
-  function turn(dx, dy, sensitivity) {
-    if (looksAbout()) bird.look(-dx * sensitivity, -dy * sensitivity);
-    else look(dx, dy, sensitivity);
-  }
-  function onWheel(event) {
-    if (going && bird?.zoom(Math.exp(event.deltaY * WHEEL))) event.preventDefault();
-  }
-  if (bird) canvas.addEventListener('wheel', onWheel, { passive: false });
+  if (bird) canvas.addEventListener('wheel', reins.wheel, { passive: false });
 
   const takeOff = () => going === 'walk' && change(true);
   rise.addEventListener('pointerdown', takeOff);
@@ -218,7 +209,7 @@ export function createWalkAndFly({
     canvas,
     keys,
     pad,
-    look: turn,
+    look: reins.look,
     isPlaying: () => going !== null,
     onDoubleClick: freeMouse,
     canDoubleSpace: () => going !== null,
@@ -230,7 +221,7 @@ export function createWalkAndFly({
       const written = event.target?.closest?.('input, textarea, select') || event.ctrlKey || event.metaKey || event.altKey;
       if (written || onKey(event) === true) return true;
       if (event.code === 'KeyF' && !event.repeat) begin(!input.fly);
-      else if (going && bird?.press(event.code)) return true;
+      else if (reins.press(event.code)) return true;
       else if (!going && SETS_OFF.has(event.code)) begin();
       return !going;
     },
@@ -253,15 +244,13 @@ export function createWalkAndFly({
       update(seconds);
       if (input.fly && pad.up < 0 && isDown()) change(false); // a finger has no key to walk by
       applyCamera(camera);
-      if (!bird) return;
-      if (!looksAbout()) bird.letGo();
-      bird.update(seconds);
-      bird.applyTo(camera);
+      reins.update(seconds);
+      reins.applyTo(camera);
     },
     dispose() {
       end();
       controls.dispose();
-      canvas.removeEventListener('wheel', onWheel);
+      canvas.removeEventListener('wheel', reins.wheel);
       bird?.dispose();
       rise.removeEventListener('pointerdown', takeOff);
       stick.remove();

@@ -10,6 +10,7 @@
  * @module
  */
 
+const CLEARINGS = [4, 0.9]; // metres about a point that are searched for plants, one after the other
 const CROWN_SLICES = 8; // vertical bands for real-tree radial crown profiles
 
 function computeHeightSlices(geometry, cx, cz, y0, y1) {
@@ -94,8 +95,8 @@ function sphereFromMatrices(geometry, matrices, count) {
  * @param {object} [options]
  * @param {number} [options.widthFraction=0.7] The share of a crown's breadth that counts as solid.
  * @param {number} [options.nearSubject=0.6] Metres about the subject within which nothing counts.
- * @returns {object} `add` a mesh, `obstructed` for a line of sight, `around` for a camera's own place, and `clear` for a place that is
- *   left.
+ * @returns {object} `add` a mesh, `obstructed` for a line of sight, `around` for a camera's own place, `crowns` for the eye behind a visitor who flies
+ *   (`createVisitorBird`'s `spaces.crowns`), told a function that gives the space's id, and `clear` for a place that is left.
  */
 export function createInstanceSight({ widthFraction = 0.7, nearSubject = 0.6 } = {}) {
   const bySpace = new Map(), // space id -> [entry]
@@ -273,8 +274,23 @@ export function createInstanceSight({ widthFraction = 0.7, nearSubject = 0.6 } =
     return false;
   }
 
+  // The plants of a space as `createCrowns` tells of a world's: how many metres about a point are surely free of them, for the eye behind a visitor who flies.
+  function crownsIn(spaceId) {
+    const eye = { x: 0, y: 0, z: 0 },
+      isClear = room => !plantAround(spaceId(), eye, room);
+    return {
+      distance(x, y, z) {
+        eye.x = x;
+        eye.y = y;
+        eye.z = z;
+        return CLEARINGS.find(isClear) ?? 0;
+      },
+    };
+  }
+
   return {
     add: addSightPlants,
+    crowns: crownsIn,
     bindGroup,
     obstructed: plantInTheWay,
     around: plantAround,

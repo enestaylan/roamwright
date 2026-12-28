@@ -658,7 +658,7 @@ import { createInstanceSight } from 'roamwright/motion/solids/instance-sight.js'
 const sight = createInstanceSight();
 ```
 
-**Gives back:** `add` a mesh, `obstructed` for a line of sight, `around` for a camera's own place, and `clear` for a place that is left.
+**Gives back:** `add` a mesh, `obstructed` for a line of sight, `around` for a camera's own place, `crowns` for the eye behind a visitor who flies (`createVisitorBird`'s `spaces.crowns`), told a function that gives the space's id, and `clear` for a place that is left.
 
 ## A camera that follows from behind and never stands in a wall
 
@@ -3485,6 +3485,24 @@ import { marchPack } from 'roamwright/geometry/props/pack-parts.js';
 const leather = new GeometryBuilder();
 const { top } = marchPack(leather, { wide: 0.4, high: 0.42, pouches: 'right' });
 ```
+
+## A page with a player of its own that flies as a bird
+
+`createBirdReins` of `motion/visitor/bird-reins.js`. What a visitor's hands ask of the bird they are in flight, for a page with a player of its own: a key held looks about while the bird flies on, the wheel brings the eye nearer and takes it away, a key goes into the bird's own eyes. The bird may come later than the player, as when its feathers wait for the page's materials: until then all of this asks nobody.
+
+```js
+import { createPlayer } from 'roamwright/motion/visitor/player.js';
+import { createSpaces } from 'roamwright/motion/solids/spaces.js';
+
+const { player, look } = createPlayer(createSpaces()),
+  keys = new Set(), // held down, by their codes
+  reins = createBirdReins({ make: () => null, keys, isFlying: () => true, turn: look });
+// in each frame, after the player has moved and once the camera stands at their eyes:
+reins.update(1 / 60);
+reins.applyTo({ position: { x: player.x, y: player.y, z: player.z }, rotation: { x: 0, y: 0, z: 0 } });
+```
+
+**Gives back:** `look` takes the drag in the place of `turn`; `press` a key, and says whether it was the bird's; `wheel` the event of the canvas. The others are the bird's own.
 
 ## A painted picture of food on a board, a sign or a menu
 
