@@ -101,3 +101,4 @@ export { hullOutline, hullCollar, hullCollarReach } from './hull-collar.js';
 export { TODAY_TONES, wardrobeOf } from './peoples-today.js';
 export { TODAY_JOBS } from './crowd-today-jobs.js';
 export { todaysCrowd } from './crowd-today.js';
+export { breakBody, layPiece } from './broken-body.js';

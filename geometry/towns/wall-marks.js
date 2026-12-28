@@ -68,17 +68,19 @@ export const signRows = placedPart(
     tall: [0.14, 0.005, 8, 'm'], // one sign
     slant: [0.6, 0, 1.5, 'rad'], // how far a stroke may lean
     worn: [0, 0, 1], // the share that is gone
+    narrows: [0, 0, 1], // how much shorter the topmost row is than the lowest, a share: on a gable or an obelisk
     ...MARK,
   },
   (into, own) => {
-    const { columns, rows, apart, line, tall, slant, worn, stuff } = own,
+    const { columns, rows, apart, line, tall, slant, worn, narrows, stuff } = own,
       chance = mulberry32(own.seed),
       color = paint(into, own.color),
       lean = () => (chance() - 0.5) * 2 * slant;
     inFrame(into, own, () => {
-      for (let row = 0; row < rows; row++)
-        for (let i = 0; i < columns; i++) {
-          const x = (i - (columns - 1) / 2) * apart,
+      for (let row = 0; row < rows; row++) {
+        const signs = Math.max(1, Math.round(columns * (1 - (narrows * row) / Math.max(1, rows - 1))));
+        for (let i = 0; i < signs; i++) {
+          const x = (i - (signs - 1) / 2) * apart,
             y = row * line,
             gone = chance() < worn,
             up = lean(),
@@ -96,6 +98,7 @@ export const signRows = placedPart(
             tone,
           );
         }
+      }
     });
     return {};
   },

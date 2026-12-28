@@ -29,10 +29,11 @@ import { facePut } from './house-kit-frame.js';
  * (bx, by, bz) of the spec's origin; `laneBeam`, a timber bracing two houses across a tight lane, between the same ends.
  * `extras`, by name, each called as (kit, house, spec) once its house is built: `belvedere`, a railed lookout astride the
  * ridge, sometimes a pigeon loft; `butt`, a water butt and downpipe at a front corner; `stalls`, roofed stalls against a
- * stable's front (the spec's `stalls`: { aisle, depth, bays }, metres and a count). `propWashing` is the washing line alone.
+ * stable's front (the spec's `stalls`: { aisle, depth, bays }, metres and a count); `shuttered`, two plank leaves shut over
+ * every opening of the house (the spec's `leaf`, their linear colour). `propWashing` is the washing line alone.
  */
 export function createHouseKitExtras({ U: shapes, kitPush, kitPop, palette, kitBarrel }) {
-  const { black: BLACK, cloths: CLOTHS, hemp: HEMP } = palette;
+  const { black: BLACK, cloths: CLOTHS, hemp: HEMP, shutters: SHUTTERS } = palette;
   function kitBelvedere(builders, house, spec) {
     // a timber lookout platform astride the ridge, railed, sometimes with a pigeon loft on it
     const random = house.R,
@@ -213,10 +214,22 @@ export function createHouseKitExtras({ U: shapes, kitPush, kitPop, palette, kitB
       }
     }
   }
+  // The house shut up, for a night of trouble or an owner away: over each opening its body laid (`house.openings`, five numbers to
+  // one: put, along, head, width, storey top) two leaves of planking that meet at its middle, flush on the glass and its frame.
+  function kitShuttered(kit, house, { leaf: color = C(SHUTTERS[0]) }) {
+    const { openings = [], st: style } = house,
+      high = style.windowH ?? 1.4;
+    for (let k = 0; k < openings.length; k += 5) {
+      const [put, along, head, wide] = openings.slice(k, k + 5),
+        leaf = wide / 2 + 0.06;
+      for (const side of [-1, 1])
+        put(kit.wood, shapes.boxF, color, along + (side * leaf) / 2, head - high, 0.07, leaf - 0.02, high + 0.06, 0.05);
+    }
+  }
 
   return {
     builds: { washing: propWashing, laneBeam: propLaneBeam },
-    extras: { belvedere: kitBelvedere, butt: kitButt, stalls: kitStalls },
+    extras: { belvedere: kitBelvedere, butt: kitButt, stalls: kitStalls, shuttered: kitShuttered },
     propWashing,
   };
 }
