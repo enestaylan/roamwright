@@ -6,7 +6,7 @@ title: Make a film
 
 A film is a small play in your world: people who come and go, speak, hand one another things, ride, fight and fall, and a camera that watches them. You write it as data: who is in it, what each of them does and at which second. The engine dresses the people, makes what they hold, walks them round what stands in their way, chooses the pictures and lets it be heard.
 
-This page makes one film from nothing, and then lists everything that a film can have somebody do. The world is the valley of [Make a world](make-a-world.md).
+This page makes one film from nothing, and then lists everything that a film can have somebody do. The world is the valley of [Make a world](make-a-world.md). The [scenes example](https://enestaylan.github.io/roamwright/examples/scenes.html) shows duels, camera cuts and a staged rain at work.
 
 ## 1. A film of two people
 
