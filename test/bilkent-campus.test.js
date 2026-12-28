@@ -9,7 +9,7 @@ import { BUILDINGS, plans } from '../examples/bilkent/buildings.js';
 import { HOUSES } from '../examples/bilkent/data/houses.js';
 import { campusGround } from '../examples/bilkent/ground.js';
 import { LEVELS } from '../examples/bilkent/levels.js';
-import { views } from '../examples/bilkent/place.js';
+import { spots, views } from '../examples/bilkent/place.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
@@ -29,6 +29,8 @@ test('the square lies at nought, the terraces over it, and one stands on the gro
     if (insidePolygon(points, x, z)) assert.ok(Math.abs(campus.heightAt(x, z) - y) < 1, `${name}: ${campus.heightAt(x, z)}`);
   }
   assert.equal(campus.heightAt(-28, 14), 0);
+  const { x, z } = spots['statue-man'];
+  for (const [a, b] of [[0, 0], [0.7, 0], [-0.7, 0], [0, 0.5], [0, -0.7]]) assert.equal(campus.heightAt(x + a, z + b), 0); // prettier-ignore
   for (const { name, eye, fly } of views) {
     const inside = HOUSES.find(({ line }) => insidePolygon(readMapLine(line), eye[0], eye[2]));
     assert.ok(fly || !inside, `${name} is seen from inside ${inside?.name}`);

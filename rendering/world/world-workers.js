@@ -6,8 +6,8 @@
  * createCrowdSystem({ scene, camera, orderCrowdLook: createBodyOrders(workers).orderCrowdLook });
  * ```
  *
- * On a page without a bundler the worker's modules are given the address of Three.js that the page's import map names, and that of
- * `roamwright/`, since the map does not reach into a worker.
+ * On a page without a bundler the worker's modules are given the addresses of Three.js and of the engine (`roamwright/`) that the page's
+ * import map names, since the map does not reach into a worker.
  *
  * @level world
  * @need a world's slow work done by workers
@@ -16,6 +16,15 @@
 import { readDevice } from '../../runtime/device/device.js';
 import { createPool, PHONE_WORN_MS } from '../../runtime/workers/pool.js';
 import { workerImports } from '../../runtime/workers/worker-imports.js';
+
+// Where the page's import map has the engine's folder, for a world's own worker that names its modules as the page does.
+function engineByName() {
+  try {
+    return { 'roamwright/': import.meta.resolve('roamwright/') };
+  } catch {
+    return {}; // the map tells of no such name
+  }
+}
 
 /**
  * @param {object} [options]
@@ -32,11 +41,7 @@ export async function createWorldWorkers({ host = globalThis, script: own, ...po
   let script = null;
   try {
     const three = import.meta.resolve?.('three');
-    if (three)
-      script = await workerImports(own ?? new URL('./world-worker.js', import.meta.url), {
-        three,
-        'roamwright/': new URL('../../', import.meta.url),
-      });
+    if (three) script = await workerImports(own ?? new URL('./world-worker.js', import.meta.url), { three, ...engineByName() });
   } catch {
     // no import map names it: a bundler wrote the worker with all it needs
   }
