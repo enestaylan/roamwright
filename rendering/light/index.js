@@ -6,7 +6,7 @@ export { flatFittingGeometry, glowMesh } from './glow-mesh.js';
 export { createLampLightMap } from './lamp-light-map.js';
 export { createCityLamplight, createNearestLampMaps, lampMapTexture } from './lamp-maps.js';
 export { bakeInteriorLightAsync } from './interior-bake.js';
-export { FLAME_KINDS, addFireSites, createFireSite, createFlameSources, createSmokeSite } from './flame-sources.js';
+export { FLAME_KINDS, addFireSites, createFireSite, createFlameSources, createSmokeSite, fireSitesAlong } from './flame-sources.js';
 export { createFireLightWatch } from './fire-light-watch.js';
 export { createLightWatch } from './light-watch.js';
 export { createFirePools } from './fire-pools.js';
