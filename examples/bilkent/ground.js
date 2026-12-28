@@ -69,8 +69,9 @@ const PLACE = { half: 1.8, deep: 2.6, blend: 5 };
  * @param {object[]} plans All of them.
  * @returns {boolean}
  */
-export function leadsOn({ at, turn = 0, around = {} }, [x, z], plans) {
-  const [cos, sin] = [Math.cos(turn), Math.sin(turn)],
+export function leadsOn(plan, [x, z], plans) {
+  const { at, turn = 0, around = {} } = plan,
+    [cos, sin] = [Math.cos(turn), Math.sin(turn)],
     place = [at[0] + x * cos + z * sin, at[1] - x * sin + z * cos],
     isOnBridge = ({ at: [ox, oz], turn: turned = 0, around: { bridges = [] } = {} }) => {
       const [c, s, dx, dz] = [Math.cos(turned), Math.sin(turned), place[0] - ox, place[1] - oz],
@@ -85,7 +86,9 @@ export function leadsOn({ at, turn = 0, around = {} }, [x, z], plans) {
       const [c, s, dx, dz] = [Math.cos(other.turn ?? 0), Math.sin(other.turn ?? 0), place[0] - other.at[0], place[1] - other.at[1]];
       return insidePolygon(other.outline, dx * c - dz * s, dx * s + dz * c);
     };
-  return (around.decks ?? []).some(({ outline }) => insidePolygon(outline, x, z)) || plans.some(plan => isOnBridge(plan) || isWithin(plan));
+  return (
+    (around.decks ?? []).some(({ outline }) => insidePolygon(outline, x, z)) || plans.some(other => isOnBridge(other) || isWithin(other))
+  );
 }
 
 function doorPlaces(plan, plans) {
