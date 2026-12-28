@@ -97,7 +97,7 @@ const AROUND = {
   // a page's figure builder and assembler
   buildBody: () => engine.createFigureBuilder().buildBody,
   assembleFigure: () => engine.createFigureAssembler({ material: new THREE.MeshStandardMaterial({ vertexColors: true }) }).assembleFigure,
-  // a camp's part: the house kit's meshes in a space, at a spot, as a page that lays a camp has made it
+  // a camp's part: the house kit's meshes in a space, at a spot, as a page that lays a camp has made it; and the world's own prop builders its lines ask for
   part: () => {
     const houseKit = createHouseKit({ shapes: createUnitShapes() }),
       mat = new THREE.MeshBasicMaterial();
@@ -108,6 +108,9 @@ const AROUND = {
       ...createHouseKitMeshes({ materials: { stone: mat, rubble: mat, wood: mat }, kitNew: houseKit.kitNew }),
     });
   },
+  cookfire: () => () => {},
+  woodpile: () => () => {},
+  drawStakes: () => () => {},
   into: () => new GB(), // the builder a part writes into
   groundAt: () => (x, z) => 0.02 * (x + z),
   // a straight cut with a level bed, and one figure that stands in it
