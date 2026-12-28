@@ -81,8 +81,8 @@ export function featherMaterial() {
  * @param {() => void} [options.onCall] Told when it calls, which is seldom.
  * @param {object} [options.host=globalThis] The browser's window.
  * @returns {{ group: THREE.Group, bird: object, eye: object, update: (seconds: number) => void, applyTo: (camera: THREE.Camera) => void, look: (across: number, up: number) => void,
- *   letGo: () => void, press: (code: string) => boolean, zoom: (by: number) => boolean, hide: () => void, rest: () => void, settle: () => void, isShown: () => boolean, dispose: () => void }} `press` takes a key and
- *   says whether it was the bird's; `zoom` brings the eye nearer (under 1) or further, and says whether anybody flies; `hide` takes the bird out of the picture until the next `update`, as for a
+ *   letGo: () => void, press: (code: string) => boolean, inHead: (on: boolean) => void, isInHead: () => boolean, zoom: (by: number) => boolean, hide: () => void, rest: () => void, settle: () => void, isShown: () => boolean, dispose: () => void }} `press` takes a key and
+ *   says whether it was the bird's; `inHead` puts the eye into its head, or behind it, and keeps that; `zoom` brings the eye nearer (under 1) or further, and says whether anybody flies; `hide` takes the bird out of the picture until the next `update`, as for a
  *   film; `rest` ends the flight without a landing; `settle` has it on the wing at once, where the visitor has been put.
  */
 export function createVisitorBird({
@@ -234,10 +234,11 @@ export function createVisitorBird({
     letGo: eye.letGo,
     press(code) {
       if (code !== 'KeyV') return false;
-      eye.inHead(!eye.isInHead());
-      keep();
+      inHead(!eye.isInHead());
       return true;
     },
+    inHead,
+    isInHead: eye.isInHead,
     zoom(by) {
       if (!isFlying) return false;
       const was = eye.isInHead();
@@ -267,6 +268,10 @@ export function createVisitorBird({
     },
   };
 
+  function inHead(on) {
+    eye.inHead(on);
+    keep();
+  }
   function hide() {
     group.visible = false;
     slipstream.hide();

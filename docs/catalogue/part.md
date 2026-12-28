@@ -673,7 +673,7 @@ eye.update(1 / 60, { yaw: 0, pitch: 0, roll: 0, haste: 0, share: 1 });
 eye.applyTo(camera); // it now stands behind and above (0, 9, 0), and looks the same way
 ```
 
-**Gives back:** `update` takes the way the visitor looks, the bank of what it follows (over 0: its left side up), how fast it is for its fastest, 0 to 1, and `share`, 0 at the visitor's own eyes to 1 behind. `applyTo` moves a camera (its `position`, and its `rotation` in the order YXZ) from their eyes and gives the metres it is away. `look` turns it about, radians, till `letGo`. `zoom` brings it nearer, under 1, or further; `inHead` puts it into the head or out; `settle` puts it where it goes at once.
+**Gives back:** `update` takes the way the visitor looks, the bank of what it follows (over 0: its left side up), how fast it is for its fastest, 0 to 1, how much it stoops, and `share`, 0 at the visitor's own eyes to 1 behind. `applyTo` moves a camera (its `position`, and its `rotation` in the order YXZ) from their eyes and gives the metres it is away. `look` turns it about, radians, till `letGo`. `zoom` brings it nearer, under 1, or further; `inHead` puts it into the head or out; `settle` puts it where it goes at once.
 
 ## A camp's fire, a chimney's smoke, mist over a marsh
 

@@ -317,7 +317,7 @@ applyCamera(camera); // of createPlayer: the visitor's own eyes
 bird.applyTo(camera);
 ```
 
-**Gives back:** `press` takes a key and says whether it was the bird's; `zoom` brings the eye nearer (under 1) or further, and says whether anybody flies; `hide` takes the bird out of the picture until the next `update`, as for a film; `rest` ends the flight without a landing; `settle` has it on the wing at once, where the visitor has been put. **Ends:** `dispose()`.
+**Gives back:** `press` takes a key and says whether it was the bird's; `inHead` puts the eye into its head, or behind it, and keeps that; `zoom` brings the eye nearer (under 1) or further, and says whether anybody flies; `hide` takes the bird out of the picture until the next `update`, as for a film; `rest` ends the flight without a landing; `settle` has it on the wing at once, where the visitor has been put. **Ends:** `dispose()`.
 
 ## A visitor who is handed to a film and set down again after it
 
