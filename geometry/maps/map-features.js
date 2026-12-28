@@ -20,6 +20,7 @@
  * @property {MapFootprint[]} [footprints] - The ground plans of buildings.
  * @property {MapTree[]} [trees] - Single trees.
  * @property {MapQuay[]} [quays] - Where the shore is a wall of stone.
+ * @property {MapSpot[]} [spots] - Single measured heights between the grid's points, as a map prints them beside a square or a stair.
  */
 /** @typedef {{ line: [number, number][], width?: number, depth?: number, name?: string }} MapRiver - A river's middle line, its width (8 m if not said) and its depth (a sixth of its width, 0.8 to 5 m), metres. */
 /** @typedef {{ outline: [number, number][], level?: number, depth?: number, name?: string }} MapLake - A lake's shore, the height of its water (just under the lowest ground on its shore if not said) and its depth in the middle (3 m), metres. */
@@ -27,9 +28,28 @@
 /** @typedef {{ outline: [number, number][], holes?: [number, number][][], height?: number, storeys?: number, kind?: string, name?: string }} MapFootprint - A building's outer wall, its courts, its height to the eaves in metres, its storeys, and what it is, in the data's own word. */
 /** @typedef {{ x: number, z: number, height?: number }} MapTree - A tree, and how tall it is in metres. */
 /** @typedef {{ line: [number, number][], height?: number }} MapQuay - The water's edge of a quay, the land on its left, and how high its top stands over the sea, metres (1.8 if not said). */
+/** @typedef {{ x: number, z: number, height: number, reach?: number }} MapSpot - A measured height, and over how many metres the ground is drawn to it (15 if not said). */
 
 /** The lists of a {@link MapData} that hold features. */
 export const MAP_PARTS = Object.freeze(['coast', 'shores', 'rivers', 'lakes', 'streets', 'footprints', 'trees', 'quays']);
+
+/**
+ * A line of a data file written short, as `x,z x,z ...`, the way vector drawings write theirs: a file of streets is a third as long so.
+ * @param {string} text - The points, a comma within each and a space between them.
+ * @returns {[number, number][]} The points.
+ * @throws {RangeError} If a point is not two numbers.
+ */
+export function readMapLine(text) {
+  return text
+    .trim()
+    .split(/\s+/)
+    .map(pair => {
+      const [x, z, more] = pair.split(',').map(Number);
+      if (!Number.isFinite(x) || !Number.isFinite(z) || more !== undefined)
+        throw new RangeError(`readMapLine: "${pair}" is not a point; a line reads "x,z x,z"`);
+      return [x, z];
+    });
+}
 
 const WATERWAYS = new Set(['river', 'stream', 'canal', 'ditch', 'drain']);
 
