@@ -24,7 +24,7 @@ import { drawSection } from '../shapes/drawn-section.js';
 const ROUND = [88, 48, 24], // points round a rim, near, in the middle and far
   LENS_RINGS = 6,
   EARS = [0.0755, 0.012, -0.104], // where an arm bends down behind the ear on a common head, from between the lenses (metres: aside, up, forward)
-  HOOK = 0.042, // how much of an arm lies behind the ear
+  HOOK = 0.034, // how much of an arm lies behind the ear
   BEND = 11; // how far a lens bulges: the curve of its face to a metre
 
 /**
