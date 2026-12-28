@@ -18,7 +18,6 @@ const STUFFS = {
   stone: { roughness: 0.85 },
   polished: { roughness: 0.22, metalness: 0.05 },
   clear: { roughness: 0.06, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false },
-  flame: { emissive: 0xffffff, emissiveIntensity: 0.9 },
 };
 const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true });
 renderer.setSize(innerWidth, innerHeight, false);
@@ -35,6 +34,7 @@ const scene = new THREE.Scene(),
   materials = Object.fromEntries(
     Object.entries(STUFFS).map(([stuff, look]) => [stuff, new THREE.MeshStandardMaterial({ vertexColors: true, ...look })]),
   );
+materials.flame = new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(3, 3, 3) }); // as a room's: its hue in its vertices, over white
 scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.03).texture;
 floor.receiveShadow = wall.receiveShadow = sun.castShadow = true;
 sun.shadow.mapSize.set(4096, 4096);
@@ -48,7 +48,7 @@ window.stand = ({ rows }) => {
   shown?.removeFromParent();
   shown = new THREE.Group();
   scene.add(shown);
-  const into = Object.fromEntries(Object.keys(STUFFS).map(stuff => [stuff, new GB()])),
+  const into = Object.fromEntries(Object.keys(materials).map(stuff => [stuff, new GB()])),
     drawn = () => Object.values(into).reduce((sum, builder) => sum + builder.drawn, 0) / 3,
     told = rows.map(({ thing, hall, x = 0, y = 0, z = 0, yaw = 0, ...words }) => {
       const before = drawn();
