@@ -345,9 +345,13 @@ const house = buildHouse({
   sides: ['street', 'party', 'court', 'party'],
 });
 house.walls.position; // arrays for rendering/towns/city-material.js, house.glass for rendering/towns/city-glass.js
+
+// one of several masses: a broad foot with shops, a slab of glass on it that ends in a lower and a higher part
+const [slab, crown] = [[[1, -2], [9, -2], [9, -12], [1, -12]], [[1, -2], [5, -2], [5, -12], [1, -12]]];
+buildHouse({ footprint, height: 12, style: 'ribbon', tiers: [{ top: 12 }, { outline: slab, top: 60, style: 'glass' }, { outline: crown, top: 74, style: 'glass' }] });
 ```
 
-**Gives back:** Its faces as arrays, the panes apart from all else, and the name of its row.
+**Gives back:** Its faces as arrays, the panes apart from all else, and the name of its row. **Shown by:** [times-square/towers.js](../../examples/times-square/towers.js).
 
 ## A kind of house of my own, from our walls and roofs
 

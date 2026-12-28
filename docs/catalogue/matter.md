@@ -1053,7 +1053,7 @@ buildFitting(faces, { kind: 'bench', x: 0, y: 0, z: 0, yaw: 0, pick: 0.4 });
 scene.add(cityMesh(faces, createCityMaterial(cityUniforms())));
 ```
 
-**Gives back:** The mesh. **Shown by:** [modern-town-traffic.js](../../examples/modern-town-traffic.js).
+**Gives back:** The mesh. **Shown by:** [modern-town-traffic.js](../../examples/modern-town-traffic.js), [times-square/world.js](../../examples/times-square/world.js).
 
 ## The grain and the marks of skin, one image for everybody
 
