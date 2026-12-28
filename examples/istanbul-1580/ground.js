@@ -4,12 +4,12 @@ import { sstep } from 'roamwright/math/numbers/scalar.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { createOpenGroundMaterial } from 'roamwright/rendering/land/open-ground.js';
 import { createGalataGround } from '../galata-ground/ground.js';
-import { DITCH, WALL } from './place.js';
+import { DITCH, SEA_WALL, WALL } from './place.js';
 
 /** Metres of the near land's side: beyond it the ground is laid in broad cells. */
 export const SIZE = 900;
 const hill = createGalataGround({ keeps: () => false }),
-  TOWN = [...WALL.line, [-352, 620], [352, 620]],
+  TOWN = [...WALL.line, ...SEA_WALL.line.slice(1, -1).reverse()],
   FAR = { side: 6400, x: 650, z: 400, cells: 320, under: 6 };
 
 /**
@@ -31,7 +31,9 @@ export function outsideWall(x, z) {
 }
 
 /** Whether a house may stand at a point: inside the wall, and dry. @type {(x: number, z: number) => boolean} */
-export const isInTown = (x, z) => outsideWall(x, z) < -4 && hill.shoreAt(x, z) > 9;
+export const isInTown = (x, z) => outsideWall(x, z) < -4 && hill.shoreAt(x, z) > 19;
+/** The hill as it is without the ditch, and the lands about it. @type {(x: number, z: number) => number} */
+export const landAt = hill.heightAt;
 /** Metres from the water's edge, less than 0 in it. @type {(x: number, z: number) => number} */
 export const shoreAt = hill.shoreAt;
 
@@ -44,7 +46,7 @@ export const shoreAt = hill.shoreAt;
  */
 export function heightAt(x, z) {
   const { from, wide, deep } = DITCH,
-    height = hill.heightAt(x, z);
+    height = hill.heightAt(x, z) - 6 * sstep(424, 434, z) * (1 - sstep(520, 560, z)) * sstep(150, 186, x) * (1 - sstep(250, 270, x)); // the pier of today was not there
   if (height < 1) return height;
   const out = outsideWall(x, z) - WALL.thick / 2;
   return height - deep * sstep(from, from + 3, out) * (1 - sstep(from + wide - 4, from + wide, out));

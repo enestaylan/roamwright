@@ -2998,7 +2998,7 @@ import { geometryOf } from 'roamwright/geometry/meshes/geometry-view.js';
 const head = new THREE.Mesh(geometryOf(creaturePart('wyvern', 'head')), creatureMaterial(true)); // true: a bare hide
 ```
 
-**Gives back:** The material. **Shown by:** [small-world-life.js](../../examples/small-world-life.js).
+**Gives back:** The material. **Shown by:** [istanbul-1580/life.js](../../examples/istanbul-1580/life.js), [small-world-life.js](../../examples/small-world-life.js).
 
 ## A mattress, a cover and pillows on a bed
 
@@ -6687,7 +6687,7 @@ const shelf = new GeometryBuilder();
 spread(shelf, { things: [THINGS.jug, THINGS.cup], lay: 'row', wide: 1.4, deep: 0.3, gone: [2] }); // somebody has the third
 ```
 
-**Shown by:** [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
+**Shown by:** [istanbul-1580/plots.js](../../examples/istanbul-1580/plots.js).
 
 ## Meat for many, cooked over an open fire
 

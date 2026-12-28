@@ -12,7 +12,7 @@
  * ```
  *
  * @level whole
- * @need a small mosque with its porch and minaret, a domed church, a bathhouse or a tomb
+ * @need a small mosque with its porch and towerOn, a domed church, a bathhouse or a tomb
  * @module
  */
 import { dim } from '../../math/numbers/color.js';
@@ -205,15 +205,14 @@ export const DOMED_HALL = own => {
   const { wide, high, wall, stuff, roof, drumHigh, lights, ends, porch, tower } = own,
     deep = own.deep ?? wide,
     span = Math.min(wide, deep) * 0.86,
-    side = own.towerSide === 'left' ? -1 : 1;
+    towerOn = side => ({ part: greatTower, on: 'walls.front', aside: side * (wide / 2 + own.towerWide * 0.3), ahead: -own.towerWide * 0.45, wide: own.towerWide, high: tower, narrows: 0.9, sunk: 1, wall, stuff: 'stone', windows: [{ up: tower * 0.35, count: 1, wide: 0.16, high: 0.7, stray: 1 }, { up: tower * 0.68, count: 1, wide: 0.16, high: 0.7, stray: 1 }], out: 0.42, parapet: 'wall', drum: own.towerWide * 1.5, setBack: 0.32, drumWindows: [], cone: own.towerWide * 1.9, roof, door: 0 }); // prettier-ignore
   return {
-    walls: { part: rubbleStorey, wide, deep, high, wall, stuff, door: 1.5, doorHigh: 2.6, windowWide: 0.8, windowHigh: 1.7, sills: high * 0.42, apart: 2.7, arched: true, sides: 1, bare: true, lit: 0, courses: own.courses },
+    walls: { part: rubbleStorey, wide, deep, high, wall, stuff, door: 1.5, doorHigh: 2.6, windowWide: 0.8, windowHigh: 1.7, sills: Math.min(9, high * 0.42), apart: 2.7, arched: true, sides: 1, bare: true, lit: 0, courses: own.courses },
     drum: drumHigh ? { part: piercedDrum, on: 'walls.eaves', wide: span, high: drumHigh, foot: 0, sunk: 0.2, wall, stuff, solid: false, openings: [{ up: drumHigh * 0.3, count: own.drumWindows, wide: 0.5, high: Math.min(1.5, drumHigh * 0.55), head: 'round' }] } : null, // prettier-ignore
     dome: { part: sheetDome, on: drumHigh ? 'drum.top' : 'walls.eaves', wide: span + 0.3, roof, lights, ends },
     porch: porch ? { part: domedPorch, on: 'walls.front', wide, bays: porch, high: Math.min(high * 0.78, 4.4), roof } : null,
-    tower: tower
-      ? { part: greatTower, on: 'walls.front', aside: side * (wide / 2 + own.towerWide * 0.3), ahead: -own.towerWide * 0.45, wide: own.towerWide, high: tower, narrows: 0.9, sunk: 1, wall, stuff: 'stone', windows: [{ up: tower * 0.35, count: 1, wide: 0.16, high: 0.7, stray: 1 }, { up: tower * 0.68, count: 1, wide: 0.16, high: 0.7, stray: 1 }], out: 0.42, parapet: 'wall', drum: own.towerWide * 1.5, setBack: 0.32, drumWindows: [], cone: own.towerWide * 1.9, roof, door: 0 } // prettier-ignore
-      : null,
+    tower: tower && own.towerSide !== 'left' ? towerOn(1) : null,
+    leftTower: tower && own.towerSide !== 'right' ? towerOn(-1) : null,
   };
 }; // prettier-ignore
 
@@ -231,7 +230,7 @@ export const domedHall = placedPart(
     porch: [0, 0, 12], // how many arches stand before its door
     tower: [0, 0, 120, 'm'], // how high the gallery of its tower is
     towerWide: [2.3, 0.8, 20, 'm'],
-    towerSide: ['right'], // or `left`, as one looks out of its door
+    towerSide: ['right'], // or `left`, as one looks out of its door, or `both`
     courses: [{ from: 1, every: 1.2, high: 0.26 }], // of brick in its walls; null for none
     wall: [null],
     roof: [null],
@@ -239,12 +238,13 @@ export const domedHall = placedPart(
     parts: [null], // what differs in one of its rows, by its name; null for the row leaves it out
   },
   (into, own) => {
-    const made = assemble(into, DOMED_HALL(own), { at: own.at, bone: own.bone, seed: own.seed, ...own.parts });
+    const made = assemble(into, DOMED_HALL(own), { at: own.at, bone: own.bone, seed: own.seed, ...own.parts }),
+      towers = [made.tower, made.leftTower].filter(Boolean);
     return {
       door: made.porch?.front ?? made.walls.front,
       dome: made.dome?.top ?? made.walls.eaves,
-      gallery: made.tower?.gallery ?? made.walls.eaves,
-      solids: [...made.walls.solids, ...(made.porch?.solids ?? []), ...(made.tower?.solids ?? [])],
+      gallery: towers[0]?.gallery ?? made.walls.eaves,
+      solids: [...made.walls.solids, ...(made.porch?.solids ?? []), ...towers.flatMap(({ solids }) => solids)],
     };
   },
 );

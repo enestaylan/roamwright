@@ -9,7 +9,7 @@
 import { HANDLES, carriedToday } from './carried-today.js';
 import { farCrowdFigure } from './crowd-far.js';
 import { crowdHead } from './crowd-head.js';
-import { crowdArrays, crowdJoint, hairSwings } from './crowd-weld.js';
+import { CROWD_DYE, crowdArrays, crowdJoint, hairSwings } from './crowd-weld.js';
 import { createFigureBuilder } from './figure-body.js';
 import { putParts } from './person-parts.js';
 import { HAIR_TODAY } from './hair-today.js';
@@ -71,7 +71,11 @@ export const todaysBodies = list => createFigureBuilder({ kinds: todaysGarments(
  * @returns {{ far: object, figures: object[] }} As `buildCrowdLook` (crowd-look.js) gives them.
  */
 export function buildTodaysLook(buildBody, told, seed) {
-  const look = { ...told, ofCrowd: true }; // the hands of another skin are dyed as they are welded
+  const look = {
+    ...told,
+    wears: told.wears.map(piece => (piece.colour === CROWD_DYE ? { ...piece, worn: 0 } : piece)), // (the road's dust would hide the marker)
+    ofCrowd: true, // the hands of another skin are dyed as they are welded
+  };
   // the rig is hung on the far body, whose head it takes for one of the kit's own unless told otherwise
   const far = { ...buildBody(look, seed, 1), known: false },
     bodies = [buildBody(look, seed, NEAR), far, buildBody(look, seed, 2)];

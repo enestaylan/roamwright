@@ -24,6 +24,21 @@ export const WALL = Object.freeze({
   stone: 0xa59a88,
 });
 
+/** The lower wall along the harbour, and the gates in it: guesses, as nothing of it is left. */
+export const SEA_WALL = Object.freeze({
+  // prettier-ignore
+  line: [[352, 178], [348, 322], [300, 352], [250, 380], [180, 408], [100, 426], [40, 410], [-30, 400], [-100, 410], [-160, 396], [-240, 384], [-300, 358], [-348, 344], [-352, 176]],
+  gates: [
+    [-232, 385],
+    [-100, 410],
+    [-30, 400],
+    [100, 426],
+    [215, 394],
+  ],
+  high: 6.4,
+  thick: 1.8,
+});
+
 /** Its ditch: metres from the wall's face to its near edge, its breadth and its depth. */
 export const DITCH = Object.freeze({ from: 4, wide: 13, deep: 5.2 });
 
@@ -43,7 +58,7 @@ export const GRAVES = Object.freeze({
 /** Houses of prayer, `[x, z, the way their doors look]` with the words of a domed hall. The little one by the tower is a guess; the others are known. */
 export const HALLS = Object.freeze([
   { name: 'The mosque on the steps', at: [40, 48, -1.2], wide: 8.5, porch: 3, tower: 16, wall: 0xb8ac98 },
-  { name: 'A church of the Franks', at: [-52, 74, 0.6], wide: 8, deep: 15, high: 7, drumHigh: 2.6, ends: 'cross', wall: 0xcbbda0 },
+  { name: 'A church of the Franks', at: [-66, 68, 2.1], wide: 8, deep: 15, high: 7, drumHigh: 2.6, ends: 'cross', wall: 0xcbbda0 },
   { name: 'The mosque of the governor', at: [118, 236, 2.4], wide: 13, high: 7, porch: 5, tower: 24, wall: 0xc4b9a6 },
   { name: 'The baths', at: [-128, 214, 0.2], wide: 12, high: 4.2, drumHigh: 0, lights: 36, ends: 'none' },
   { name: 'The mosque of the harbour', at: [30, 330, 1.9], wide: 11, high: 6.4, porch: 3, tower: 21, wall: 0xbdb19c },
@@ -83,14 +98,202 @@ export const TRACKS = Object.freeze([
 const NOT_YET = /Fırçacı|Serdar|Hendek|Hendeği|Galip Dede|Şahkapısı|Meşrutiyet|Belediye|Kamondo/, // the ditch, the graves and all beyond, and what was cut through later
   MOST = 4.2; // metres: no lane of the old town was broader
 
+/** More lanes, which no map tells: the made ground of the harbour behind its wall, and the hollow under the tower. */
+export const GUESSED = Object.freeze([
+  // prettier-ignore
+  { width: 3.4, line: [[318, 316], [250, 352], [180, 380], [100, 398], [40, 384], [-30, 374], [-100, 384], [-160, 370], [-240, 358], [-316, 326]] },
+  {
+    width: 2.6,
+    line: [
+      [-214, 284],
+      [-232, 358],
+      [-232, 380],
+    ],
+  },
+  {
+    width: 2.6,
+    line: [
+      [-112, 314],
+      [-100, 384],
+      [-100, 405],
+    ],
+  },
+  {
+    width: 2.6,
+    line: [
+      [-34, 318],
+      [-30, 374],
+      [-30, 395],
+    ],
+  },
+  {
+    width: 2.6,
+    line: [
+      [62, 330],
+      [70, 390],
+    ],
+  },
+  {
+    width: 2.6,
+    line: [
+      [84, 322],
+      [100, 398],
+      [100, 420],
+    ],
+  },
+  {
+    width: 2.4,
+    line: [
+      [-216, 330],
+      [-160, 342],
+      [-106, 350],
+      [-32, 346],
+      [38, 354],
+      [92, 362],
+      [160, 346],
+      [232, 306],
+      [300, 262],
+    ],
+  },
+  {
+    width: 2.6,
+    line: [
+      [150, 272],
+      [160, 346],
+      [180, 380],
+    ],
+  },
+  {
+    width: 2.6,
+    line: [
+      [196, 238],
+      [232, 306],
+      [250, 352],
+    ],
+  },
+  {
+    width: 2.6,
+    line: [
+      [246, 192],
+      [300, 262],
+      [318, 316],
+    ],
+  },
+  {
+    width: 2.4,
+    line: [
+      [-298, 124],
+      [-316, 200],
+      [-312, 326],
+    ],
+  },
+  {
+    width: 2.4,
+    line: [
+      [-240, 184],
+      [-290, 226],
+      [-314, 262],
+    ],
+  },
+  {
+    width: 2.4,
+    line: [
+      [-234, 262],
+      [-280, 300],
+      [-314, 306],
+    ],
+  },
+  {
+    width: 2.2,
+    line: [
+      [-46, 8],
+      [-50, 30],
+      [-42, 50],
+    ],
+  },
+  {
+    width: 2.2,
+    line: [
+      [-104, 26],
+      [-94, 62],
+      [-104, 100],
+      [-122, 130],
+    ],
+  },
+  {
+    width: 2.2,
+    line: [
+      [-42, 50],
+      [-34, 84],
+      [-38, 120],
+      [-30, 168],
+    ],
+  },
+  {
+    width: 2.2,
+    line: [
+      [-94, 62],
+      [-66, 52],
+      [-50, 30],
+    ],
+  },
+  {
+    width: 2.2,
+    line: [
+      [-34, 84],
+      [-4, 98],
+    ],
+  },
+  {
+    width: 2.2,
+    line: [
+      [-104, 100],
+      [-38, 120],
+    ],
+  },
+  {
+    width: 2.4,
+    line: [
+      [64, 30],
+      [104, 52],
+      [150, 54],
+      [196, 34],
+      [256, 62],
+    ],
+  },
+  {
+    width: 2.2,
+    line: [
+      [150, 54],
+      [148, 82],
+    ],
+  },
+  {
+    width: 2.2,
+    line: [
+      [196, 34],
+      [192, 100],
+    ],
+  },
+]);
+
 /** Its lanes: the streets of today that may be as old, as narrow as they were. */
-export const LANES = Object.freeze(
-  STREETS.filter(street => !NOT_YET.test(street.name ?? 'Hendek')).map(({ name: called, width, line }) => ({
+export const LANES = Object.freeze([
+  ...STREETS.filter(street => !NOT_YET.test(street.name ?? 'Hendek')).map(({ name: called, width, line }) => ({
     name: called,
     width: Math.min(MOST, width * 0.6),
     line: readMapLine(line),
   })),
-);
+  ...GUESSED,
+]);
+
+/** The old city over the water: its great mosques `[x, z, breadth, the height of its walls and of its towers]`, which stood by 1580, and rows of its houses. */
+export const OLD_CITY = Object.freeze({
+  // prettier-ignore
+  mosques: [[-869, 1043, 46, 26, 62], [-458, 883, 22, 13, 32], [-747, 1704, 40, 22, 52], [-1435, 1305, 38, 22, 54], [489, 1901, 62, 34, 58], [-2050, 653, 46, 24, 56], [-165, 2542, 26, 14, 34]],
+  // prettier-ignore
+  rows: [[-1000, 720, 1040, 960], [-900, 800, 960, 1040], [-860, 900, 1000, 1130], [-900, 1130, 900, 1240], [-1000, 1230, 760, 1350], [-1100, 1350, 700, 1470], [-1200, 1470, 600, 1600], [-1300, 1600, 600, 1730]],
+});
 
 /** The ships: `[kind, x, z, turn]` of those that lie at anchor or at the shore, and the courses of those under way. */
 export const HARBOUR = Object.freeze({
@@ -113,12 +316,12 @@ export const HARBOUR = Object.freeze({
 
 /** From where it is seen: `[x, up, z]`, metres over the ground there. The first is where the page opens. */
 export const VIEWS = Object.freeze([
-  { name: 'hill', eye: [-78, 46, -122], look: [22, 21, 44], hour: 6.9, fov: 46, fly: true },
+  { name: 'hill', eye: [-74, 44, -136], look: [14, 26, 90], hour: 17.5, fov: 46, fly: true },
   { name: 'gate', eye: [-23, 1.7, -55], look: [-1, 13, -14], hour: 7.4, fov: 58 },
-  { name: 'yard', eye: [-22, 1.7, 14], look: [2, 9, -4], hour: 8.2, fov: 62 },
-  { name: 'lane', eye: [21, 1.7, 55], look: [12, 14, 8], hour: 16.8, fov: 58 },
-  { name: 'steps', eye: [60, 3.2, 14], look: [63, -14, 210], hour: 17.4, fov: 52 },
-  { name: 'crown', eye: [-5, 46, -6], look: [-120, -6, 260], hour: 18.1, fov: 56, fly: true },
+  { name: 'yard', eye: [-13, 1.7, 12], look: [14, 8, -2], hour: 16.4, fov: 62 },
+  { name: 'lane', eye: [17.6, 1.7, 60], look: [15, 15, 8], hour: 16.8, fov: 60 },
+  { name: 'steps', eye: [62.6, 2, 21], look: [62, -8, 200], hour: 8.4, fov: 50 },
+  { name: 'crown', eye: [-5, 46, 9], look: [-170, 34, 520], hour: 17.7, fov: 56, fly: true },
   { name: 'horn', eye: [40, 14, 640], look: [10, 34, 60], hour: 17.8, fov: 40, fly: true },
 ]);
 

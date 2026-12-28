@@ -3,11 +3,13 @@ import { BARE_PAGE, createWorld } from 'roamwright';
 import { createWorldMap } from 'roamwright/rendering/maps/world-map.js';
 import { dressedPeople } from 'roamwright/rendering/world/dressed-people.js';
 import { CREDITS } from '../galata-ground/map.js';
-import { heightAt, layFarLands, outsideWall, shoreAt, SIZE } from './ground.js';
+import { heightAt, landAt, layFarLands, SIZE } from './ground.js';
 import { raiseHarbour } from './harbour.js';
+import { raiseFarCity } from './far-city.js';
 import { BEASTS, bringLife } from './life.js';
 import { DYES, HAIR, LOOKS, SKINS, STANDING } from './people.js';
 import { LANES, name, PLACES, seed, TRACKS, VIEWS } from './place.js';
+import { openForTrees } from './plots.js';
 import { raiseTown } from './town.js';
 
 const WALKED = 150, // metres from the tower as far as one can go
@@ -30,7 +32,7 @@ const world = await createWorld({
   },
   map: given => createWorldMap({ ...given, credits: CREDITS }),
   context: { far: 7000 },
-  trees: { count: 420, kinds: ['cypress', 'olive', 'fruitTree'], clearAt: (x, z) => outsideWall(x, z) > 24 && shoreAt(x, z) > 20 },
+  trees: { count: 900, kinds: ['cypress', 'olive', 'fruitTree'], clearAt: openForTrees },
   ...{ houses: false, lamps: false },
   workers: { script: new URL('./worker.js', import.meta.url) },
   people: {
@@ -44,6 +46,7 @@ const world = await createWorld({
   async build(made) {
     layFarLands(made.worldGroup);
     raiseTown(made);
+    raiseFarCity(made, landAt);
     fly = bringLife(made);
     sail = await raiseHarbour(made);
   },

@@ -186,7 +186,7 @@ const cattle = grazeHerd(mulberry32(7), { count: 12, x: 0, z: 0, radius: 20 });
 cattle.length; // the grown and their young, for `addCrowd` with the kind 'herd'
 ```
 
-**Gives back:** Crowd members, the grown first, then the young; each young one's `mother` is her place in the list. **Shown by:** [small-world-life.js](../../examples/small-world-life.js).
+**Gives back:** Crowd members, the grown first, then the young; each young one's `mother` is her place in the list. **Shown by:** [istanbul-1580/life.js](../../examples/istanbul-1580/life.js), [small-world-life.js](../../examples/small-world-life.js).
 
 ## A herd killed at a cliff's foot, or beasts dead on a field
 
@@ -222,7 +222,7 @@ const { herdLook } = createHerdSkins({ creatures: creatureHerd }), // whose herd
 const cast = creatureHerd(input, {}); // the work itself, in steps, as a worker does it
 ```
 
-**Gives back:** Its value at the end: `skins`, `skin`, and the rests and the walk. **Shown by:** [small-world-life.js](../../examples/small-world-life.js).
+**Gives back:** Its value at the end: `skins`, `skin`, and the rests and the walk. **Shown by:** [istanbul-1580/life.js](../../examples/istanbul-1580/life.js), [small-world-life.js](../../examples/small-world-life.js).
 
 ## A herd or a pack of any creature that has a name
 
@@ -236,7 +236,7 @@ const herdSkins = createHerdSkins({ creatures: creatureHerd });
 const look = herdSkins.herdLook('grazer'); // any kind of creature, by its name: `addCrowd(members, { tones, x, z, range, kind: 'herd', beasts: look })`
 ```
 
-**Shown by:** [small-world-life.js](../../examples/small-world-life.js).
+**Shown by:** [istanbul-1580/life.js](../../examples/istanbul-1580/life.js), [small-world-life.js](../../examples/small-world-life.js).
 
 ## A herd that goes down to the water and back, by the hour
 
@@ -1029,7 +1029,7 @@ scene.add(gulls.mesh);
 gulls.update(0, 26, 0, 40, 8, seconds, 9); // round (0, 26, 0), 40 m wide and 8 m deep, at 9 m a second
 ```
 
-**Shown by:** [small-world-life.js](../../examples/small-world-life.js).
+**Shown by:** [istanbul-1580/life.js](../../examples/istanbul-1580/life.js), [small-world-life.js](../../examples/small-world-life.js).
 
 ## Boats that put out from their berths, sail a lake or a bay, and come home
 
@@ -1233,7 +1233,7 @@ const plots = planCloseRows({ lanes, empty: (x, z) => (z > 40 ? 0.5 : 0.1), seed
 const house = plots[0]; // { x, z, wide, deep, turn, lane, along, side }: the middle of its ground, its front towards its lane
 ```
 
-**Shown by:** [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
+**Shown by:** [istanbul-1580/far-city.js](../../examples/istanbul-1580/far-city.js), [istanbul-1580/plots.js](../../examples/istanbul-1580/plots.js).
 
 ## Country that runs on past my land, to the horizon
 
