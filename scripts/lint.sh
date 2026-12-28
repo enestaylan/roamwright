@@ -59,6 +59,7 @@ console.log("boundary: math/ and runtime/ stay free of three");
   node scripts/levels.mjs
   node scripts/readable.mjs
   node scripts/catalogue.mjs --check
+  node scripts/example-worlds.mjs
 elif [ -n "${LINT_READABLE:-}" ]; then
   # shellcheck disable=SC2086 # one word an argument
   node "$ENGINE_ROOT/scripts/readable.mjs" $LINT_READABLE
