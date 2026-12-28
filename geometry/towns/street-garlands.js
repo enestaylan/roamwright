@@ -72,7 +72,12 @@ const HUNG = {
   pennants(faces, [u, v], colour, luck) {
     faces.use(SURFACE.cloth, C(colour), 0.1);
     const [half, high, blown] = [0.1, 0.26, (luck - 0.5) * 0.2];
-    for (const way of [1, -1]) faces.face([[u, v - high, blown + way * 0.002], [u, v - high, blown + way * 0.002], [u - half * way, v, 0], [u + half * way, v, 0]]); // prettier-ignore
+    const tip = [u, v - high, blown];
+    // seen from both sides
+    for (const way of [1, -1]) {
+      const [left, right] = [[u - half * way, v, 0], [u + half * way, v, 0]]; // prettier-ignore
+      faces.face([tip, right, left, left]);
+    }
   },
   none() {},
 };

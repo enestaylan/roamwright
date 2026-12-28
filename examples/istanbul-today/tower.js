@@ -5,7 +5,6 @@
  */
 import { CityFaces, ROOM, SURFACE } from 'roamwright/geometry/builder/city-surface.js';
 import { C } from 'roamwright/geometry/builder/primitives.js';
-import { archRise, roundHead } from 'roamwright/geometry/towns/city-window-head.js';
 import { addPane } from 'roamwright/geometry/towns/city-window.js';
 import { ringOfFloods } from 'roamwright/rendering/light/flood-light.js';
 import { HEAD_TODAY, TOWER } from '../galata-ground/tower.js';
@@ -66,8 +65,7 @@ export function raiseTower(heightAt) {
     },
     // openings round it, one every so many, each a lit room behind a pane under a round head
     openings = (count, up, [wide, high], out, { skip = 0, room = 'stair' } = {}) => {
-      const half = wide / 2,
-        hole = { u0: -half, u1: half, v0: 0, v1: high };
+      const half = wide / 2;
       for (let i = 0; i < count; i++) {
         facing(((i + skip) / count) * 2 * Math.PI, up, out);
         use('stone', FRAME, 0.6);
@@ -75,7 +73,12 @@ export function raiseTower(heightAt) {
         faces.panel(-half - 0.17, 0, half + 0.17, high + 0.17, 0.05);
         glass.place(faces.frame);
         addPane(glass, [-half, half], [0, high], 0.06, { kind: ROOM[room], u: -half - 1, v: -0.8, width: wide + 2, height: high + 1.4, seed: (i * 37 + up * 5) & 255, colour: [0.5, 0.42, 0.3] }); // prettier-ignore
-        roundHead(faces, hole, archRise(hole, 1), { near: true, out: 0.07 });
+        // what closes the pane's upper corners over its round head
+        const bow = k => [Math.cos((k / 10) * Math.PI) * half, high - half + Math.sin((k / 10) * Math.PI) * half];
+        for (let k = 0; k < 10; k++) {
+          const [[u0, v0], [u1, v1]] = [bow(k + 1), bow(k)];
+          faces.face([[u0, v0, 0.07], [u1, v1, 0.07], [u0, high, 0.07], [u1, high, 0.07]]); // prettier-ignore
+        }
         if (wide < 1) continue;
         use('metal', 0x2b2f31, 0.3);
         faces.slab([-0.03, 0.03], [0, high - 0.02], [0.05, 0.1]);

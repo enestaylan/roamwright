@@ -124,8 +124,10 @@ export function placeBalconies({ style, dress, chance }, { count, storeys, isFre
  * @param {number[]} deep Where its ends begin and where its front stands, metres out of the wall.
  * @param {number} [bellies=0] How far its bars swell out low down, metres.
  */
-export function buildRailing({ walls, dress, level }, [u0, u1], floor, [back, front], bellies = 0) {
-  const top = floor + RAIL_HEIGHT,
+export function buildRailing({ walls, dress, level }, across, floor, deep, bellies = 0) {
+  const [u0, u1] = across,
+    [back, front] = deep,
+    top = floor + RAIL_HEIGHT,
     thin = 0.011,
     { iron, wear, seed } = dress;
   walls.use(iron.surface, iron.colour, wear, seed);
@@ -142,7 +144,7 @@ export function buildRailing({ walls, dress, level }, [u0, u1], floor, [back, fr
     count = Math.max(1, Math.round((u1 - u0) / apart)),
     ends = Math.round((front - back) / apart),
     both = SIDE.front + SIDE.back,
-    across = SIDE.left + SIDE.right;
+    aside = SIDE.left + SIDE.right;
   for (let i = 0; i <= count; i++) {
     const u = u0 + 0.017 + ((u1 - u0 - 0.034) * i) / count;
     if (bellies && near) {
@@ -156,7 +158,7 @@ export function buildRailing({ walls, dress, level }, [u0, u1], floor, [back, fr
   }
   for (let i = 1; i < ends; i++) {
     const out = back + ((front - back) * i) / ends;
-    for (const u of [u0 + 0.017, u1 - 0.017]) walls.slab([u - 0.004, u + 0.004], [floor + 0.1, top], [out - half, out + half], across);
+    for (const u of [u0 + 0.017, u1 - 0.017]) walls.slab([u - 0.004, u + 0.004], [floor + 0.1, top], [out - half, out + half], aside);
   }
 }
 

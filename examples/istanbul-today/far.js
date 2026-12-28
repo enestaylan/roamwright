@@ -45,7 +45,7 @@ export const FAR = Object.freeze([
 
 const TOWN = FAR.filter(({ kind }) => kind === 'roofs');
 /**
- * The lights of the old city and of Beyoğlu by night, and the lamps along the Galata Bridge and both quays.
+ * The lights of the old city and of Beyoğlu by night, and the lamps along the quay of Eminönü.
  * @param {(x: number, z: number) => number} heightAt - The ground's height, metres.
  * @returns {{ positions: Float32Array, seeds: Float32Array, isRoad: boolean }[]} Rows for `createLightPoints`.
  */
@@ -53,7 +53,6 @@ export const lightsOf = heightAt => [
   ...TOWN.map(({ outline }, i) => ({ ...farLights({ outline, every: i < 1 ? 17 : 34, share: 0.75, up: [4, 15], heightAt, seed: i }), isRoad: false })),
   ...[
     [[-880, 545], [-560, 690], [-400, 750], [-150, 838], [120, 915], [330, 950]], // the quay of Eminönü
-    [[-290, 345], [-120, 425], [60, 470], [270, 285]], // Karaköy's
   ].map(line => ({ ...farLights({ line, every: 30, share: 1, up: [7, 7], heightAt }), isRoad: true })),
 ]; // prettier-ignore
 

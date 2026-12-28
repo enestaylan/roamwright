@@ -19,9 +19,20 @@ const DENIM = 0x2f3d55,
   CREAM = 0xc9c0ae,
   TAN = 0x7a4a2c;
 
-/** A garment by its pattern (wardrobe-today.js) and colour, sRGB, new or little worn; with what else its pattern takes. */
+/**
+ * A garment, new or little worn.
+ *
+ * @param {string} cut Its pattern (wardrobe-today.js).
+ * @param {number} colour sRGB. @param {object} [own] What else its pattern takes: `hem`, `sleeve`, `knee` ..., as shares of the body.
+ * @returns {object} For a look's `wears`.
+ */
 export const wear = (cut, colour, own) => ({ cut, colour, worn: 0, ...own });
-/** Shoes of a kind (shoes-today.js) and colour. */
+/**
+ * Shoes.
+ *
+ * @param {string} kind One of shoes-today.js. @param {number} colour sRGB.
+ * @returns {object} For a look's `wears`.
+ */
 export const shoes = (kind, colour) => wear('shoes', colour, { kind });
 const tucked = { hem: 0.97 },
   UNDER_JACKET = { hem: 0.97, sleeve: 0, wide: 1.02, hips: 1.01, deep: 0, stands: 0.006 }; // a tee of which a jacket leaves the neck to be seen
