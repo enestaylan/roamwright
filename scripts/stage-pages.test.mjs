@@ -107,7 +107,7 @@ test("the engine's own pages are staged whole", async t => {
   const { pages, workers } = checkReferences(site, await stagePages(path.resolve(import.meta.dirname, '..'), site));
   const examples = readdirSync(path.join(import.meta.dirname, '../examples')).filter(name => name.endsWith('.html'));
   assert.ok(pages.length > examples.length, 'each example, the small place and the landing page');
-  assert.deepEqual([...workers].sort(), ['./from-map-worker.js', './modern-town-worker.js', './world-worker.js']);
+  assert.deepEqual([...workers].sort(), ['./from-map-worker.js', './modern-town-worker.js', './worker.js', './world-worker.js']);
   assert.match(readFileSync(path.join(site, 'licenses/three.txt'), 'utf8'), /three\.js authors/);
 });
 
