@@ -90,6 +90,11 @@ const walls = /* glsl */ `
     float rust = wear * max(all, max(runs * 1.2, pits * 0.7));
     tone *= 0.88 + 0.24 * mid.g; body = mix(body, vec3(0.2, 0.09, 0.045) * (0.6 + 0.8 * fine.g), rust * 0.75);
     cityMetal = 0.55 * (1.0 - rust); cityRough = mix(0.4 + 0.2 * mid.r, 0.95, rust);
+  } else if (${is('steel')}) {
+    // rubbed along its length: fine lines that part the light, wiped clean in arcs, a little hollow between its folds; fat and fingers dull it
+    float lines = afar < 1.0 ? mix(texture2D(uDetail, vec2(q.x * 0.23, q.y * 7.3) + own).r, 0.5, afar) : 0.5, dull = wear * smoothstep(0.4, 0.75, mid.b * 0.6 + broad.r * 0.4);
+    tone *= (0.95 + 0.1 * lines) * (0.98 + 0.04 * broad.g) * (1.0 - 0.14 * dull);
+    cityMetal = 0.88 - 0.2 * dull; cityRough = 0.2 + 0.12 * lines + 0.05 * mid.r + 0.16 * dull;
   } else if (${is('slate')}) {
     vec2 size = vec2(0.26, 0.2), c = q / size; c.x += 0.5 * mod(floor(c.y), 2.0);
     vec2 f = fract(c); float joint = cityJoints(f, size, 0.004, pixel), far = smoothstep(0.3, 1.1, pixel / size.y);

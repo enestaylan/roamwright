@@ -249,7 +249,7 @@ const lowerDeck = {
     ]),
     line: [2.27, 1.3, 0.2],
   },
-  room: { ...bus.room, along: [0.5, 10.5], roof: 2.3, rows: [], driver: 1.2 },
+  room: { ...bus.room, along: [0.5, 10.5], roof: 2.3, rows: line('2.2 4.5, 6.3 10'), driver: 1.2 },
 };
 const openDeck = { along: [0.12, 10.8], wide: 2.52, floor: 2.56, rail: 0.82, rows: line('1.5 10.4'), round: 0.4 };
 

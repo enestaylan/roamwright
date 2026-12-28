@@ -84,7 +84,7 @@ const surface = /* glsl */ `
     if (painted) {
       // an old one has been washed and has stood in the sun too often: paler, and a duller mirror
       float old = smoothstep(0.72, 1.0, years);
-      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1))) * 1.1 + 0.01, old * 0.22); coatRough = mix(0.018, 0.16, old); coatShare = 1.0 - 0.35 * old;
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1))) * 1.1 + 0.01, old * 0.07); coatRough = mix(0.018, 0.16, old); coatShare = 1.0 - 0.35 * old;
     }
     // dust gathers low down and behind the wheels, and is washed off by the rain
     float cloud = softNoise(vPlace.zy * 3.1 + seed * 71.0) * 0.6 + softNoise(vPlace.zy * 13.0 + seed * 9.0) * 0.4;
@@ -201,11 +201,13 @@ const light = /* glsl */ `#include <lights_fragment_end>
     }
     if (coatShare > 0.0) {
       vec3 bent = inverseTransformDirection(reflect(-eye, normal), viewMatrix);
-      float facing = clamp(dot(normal, eye), 0.0, 1.0), fresnel = 0.055 + 0.945 * pow(1.0 - facing, 5.0);
+      float facing = clamp(dot(normal, eye), 0.0, 1.0), fresnel = 0.04 + 0.96 * pow(1.0 - facing, 5.0);
       fresnel = min(1.0, fresnel * coatShare);
       reflectedLight.directDiffuse *= 1.0 - fresnel; reflectedLight.indirectDiffuse *= 1.0 - fresnel;
-      // under the lacquer only the flakes shine by themselves
-      reflectedLight.indirectSpecular = reflectedLight.indirectSpecular * mix(1.0, min(1.0, bodyMetal * 1.6), min(1.0, coatShare))
+      // under the lacquer only the flakes shine by themselves, in the sun as in the light of the sky: a second dull gloss would pale the paint
+      float under = mix(1.0, min(1.0, bodyMetal * 1.6), min(1.0, coatShare));
+      reflectedLight.directSpecular *= under;
+      reflectedLight.indirectSpecular = reflectedLight.indirectSpecular * under
          + streetMirror(bent, coatRough) * fresnel;
       #if NUM_DIR_LIGHTS > 0
         // the sun's own glint in the lacquer

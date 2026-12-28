@@ -32,7 +32,7 @@ const LAMP = { post: 8.2, arm: 1.7, low: 4.4 };
  * One thing on a pavement.
  * @typedef {object} Fitting
  * @property {string} kind What it is: `lamp`, `lantern`, `signal`, `sign`, `bin`, `bench`, `bollard`, `hydrant`, `letters`, `cabinet`,
- *   `bicycles`, `pit` (a tree's) or `cart`, which a world places itself, with its `form` ({@link geometry/towns/street-cart!CART_FORMS}).
+ *   `bicycles`, `pit` (a tree's) or `cart`, which a world places itself, with its `form` ({@link geometry/towns/cart-forms!CART_FORMS}).
  * @property {number} x Where it stands, metres; `y` its foot, `z` with `x`.
  * @property {number} ax The way along the street with the road before it; `az` with it, of length one.
  * @property {number} leg The number of its street in the plan.

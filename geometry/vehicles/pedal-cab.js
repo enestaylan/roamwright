@@ -48,7 +48,8 @@ export const pedalFrame = definePart(
       for (const side of [1, -1]) bar([side * 0.05, high - 0.1, wheel - 0.22], [side * 0.06, radius, wheel], 0.013, bright);
       bar(head, grips, 0.014, bright);
       bar([-0.3, grips[1], grips[2]], [0.3, grips[1], grips[2]], 0.013, dark);
-      addPad(mesh, { at: [0, high, hip[2] - 0.04], size: [0.24, 0.07, 0.28], round: 0.03, face: rubber, few: true });
+      if (level > 3) addBox(mesh, [-0.12, high - 0.035, hip[2] - 0.18], [0.12, high + 0.035, hip[2] + 0.1], rubber);
+      else addPad(mesh, { at: [0, high, hip[2] - 0.04], size: [0.24, 0.07, 0.28], round: 0.03, face: rubber, few: true });
       if (level > 1) return;
       mesh.axle = [crank[2], -crank[1], 0]; // all of it turns
       for (const side of [1, -1]) {
@@ -84,27 +85,36 @@ export const cabBench = definePart(
       addPad(mesh, { at: [0, high - 0.2, z], size: [wide, 0.3, 0.62], round: 0.05, face: paint, few });
       addPad(mesh, { at: [0, high + 0.22, z - 0.34], size: [wide, 0.72, 0.08], round: 0.04, tilt: 0.16, face: paint, few });
       addBox(mesh, [-half + 0.06, 0.3, z + 0.28], [half - 0.06, 0.34, z + 0.78], dark);
-      addPad(mesh, { at: [0, high, z + 0.02], size: [wide - 0.12, 0.13, 0.52], round: 0.05, face: cloth, few });
-      addPad(mesh, { at: [0, high + 0.32, z - 0.26], size: [wide - 0.12, 0.5, 0.1], round: 0.04, tilt: 0.16, face: cloth, few });
+      if (level > 3) addBox(mesh, [-half + 0.06, high - 0.065, z - 0.24], [half - 0.06, high + 0.065, z + 0.28], cloth);
+      else addPad(mesh, { at: [0, high, z + 0.02], size: [wide - 0.12, 0.13, 0.52], round: 0.05, face: cloth, few });
+      if (level < 3)
+        addPad(mesh, { at: [0, high + 0.32, z - 0.26], size: [wide - 0.12, 0.5, 0.1], round: 0.04, tilt: 0.16, face: cloth, few });
       for (const side of [1, -1]) {
-        addPad(mesh, { at: [side * (half - 0.03), high + 0.17, z - 0.05], size: [0.06, 0.26, 0.56], round: 0.03, face: paint, few });
+        if (level < 3)
+          addPad(mesh, { at: [side * (half - 0.03), high + 0.17, z - 0.05], size: [0.06, 0.26, 0.56], round: 0.03, face: paint, few });
         // mudguards
-        const arc = Array.from({ length: 7 }, (_, i) => {
-          const turn = -0.2 + (i / 6) * (Math.PI + 0.3);
-          return [side * (half + 0.03), radius + Math.sin(turn) * (radius + 0.05), front - axles.at(-1) + Math.cos(turn) * (radius + 0.05)];
-        });
+        const steps = [8, 6, 4, 3, 2][level],
+          arc = Array.from({ length: steps + 1 }, (_, i) => {
+            const turn = -0.2 + (i / steps) * (Math.PI + 0.3);
+            return [
+              side * (half + 0.03),
+              radius + Math.sin(turn) * (radius + 0.05),
+              front - axles.at(-1) + Math.cos(turn) * (radius + 0.05),
+            ];
+          });
         mesh.grid([arc.map(([x, y, w]) => [x - 0.07, y, w]), arc.map(([x, y, w]) => [x + 0.07, y, w])], () => paint, false);
-        mesh.grid([arc.map(([x, y, w]) => [x - 0.07, y - 0.004, w]), arc.map(([x, y, w]) => [x + 0.07, y - 0.004, w])], () => dark, true);
+        if (level < 3)
+          mesh.grid([arc.map(([x, y, w]) => [x - 0.07, y - 0.004, w]), arc.map(([x, y, w]) => [x + 0.07, y - 0.004, w])], () => dark, true);
         if (!level)
           addPad(mesh, { at: [side * (half - 0.08), high - 0.18, z - 0.4], size: [0.08, 0.06, 0.02], round: 0.01, face: tail, few: true });
       }
       if (!hood) return;
       // the hood: canvas over three bows that turn about the arms of the bench
-      const ribs = level > 2 ? 3 : 6,
-        across = level > 1 ? 5 : 9,
+      const ribs = [6, 6, 4, 3, 2][level],
+        across = [9, 9, 5, 5, 3][level],
         rows = Array.from({ length: ribs + 1 }, (_, i) => {
           const turn = Math.PI * 1.02 - (i / ribs) * Math.PI * 0.52 * Math.min(1.3, hood / 0.85),
-            reach = 0.98 + 0.06 * Math.sin((i / ribs) * Math.PI);
+            reach = 0.86 + 0.05 * Math.sin((i / ribs) * Math.PI);
           return Array.from({ length: across + 1 }, (_, k) => {
             const side = (k / across) * 2 - 1,
               low = Math.abs(side) ** 5;
@@ -116,7 +126,7 @@ export const cabBench = definePart(
           });
         });
       mesh.grid(rows, i => (fringe && i === ribs - 1 ? second : paint), false);
-      mesh.grid(rows.map(row => row.map(([x, y, w]) => [x * 0.985, y - 0.012, w])), () => dark, true); // prettier-ignore
+      if (level < 4) mesh.grid(rows.map(row => row.map(([x, y, w]) => [x * 0.985, y - 0.012, w])), () => dark, true); // prettier-ignore
       if (level < 2) for (const i of [2, 4, 6]) if (rows[i]) addTube(mesh, rows[i].map(([x, y, w]) => [x * 0.99, y - 0.014, w]), { thick: 0.008, face: bright, round: 4 }); // prettier-ignore
     });
     return { seats: [0.25, -0.25].map(x => jointOn(told, [x * wide, high + 0.06 + DRIVES.hip, z + 0.02])) };

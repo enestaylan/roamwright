@@ -32,11 +32,11 @@ const SEAT = 0.44, // metres over the floor
 // `inset` within the wall's outside.
 function outline([from, to], wide, round, pieces, inset) {
   const half = wide / 2,
-    r = Math.max(0.02, round - inset),
+    bend = Math.max(0.02, round - inset),
     corner = (x, s, first) =>
       Array.from({ length: pieces + 1 }, (_, i) => {
         const turn = first + (i / pieces) * (Math.PI / 2);
-        return [x + Math.cos(turn) * r, s - Math.sin(turn) * r];
+        return [x + Math.cos(turn) * bend, s - Math.sin(turn) * bend];
       });
   const [front, rear, side] = [from + round, to - round, half - round];
   return [
@@ -44,7 +44,7 @@ function outline([from, to], wide, round, pieces, inset) {
     ...corner(side, front, 0),
     ...corner(-side, front, Math.PI / 2),
     ...corner(-side, rear, Math.PI),
-    [side, rear + r],
+    [side, rear + bend],
   ];
 }
 
@@ -142,14 +142,16 @@ export const upperDeck = definePart(
       if (level < 3)
         for (const [x, s] of seats) {
           if (level > 1 && x > 0 !== (s * 10) % 2 > 1) continue;
+          if (level) {
+            // from a few metres on nobody sees how round a cushion is
+            addBox(mesh, [x - 0.21, floor + SEAT - 0.035, z - s - 0.2], [x + 0.21, floor + SEAT + 0.035, z - s + 0.2], cloth);
+            addBox(mesh, [x - 0.21, floor + 0.46, z - s - 0.25], [x + 0.21, floor + 1.1, z - s - 0.19], cloth);
+            continue;
+          }
           addPad(mesh, { at: [x, floor + SEAT, z - s], size: [0.42, 0.07, 0.4], round: 0.025, face: cloth, few: true });
           addPad(mesh, { at: [x, floor + 0.78, z - s - 0.21], size: [0.42, 0.66, 0.06], round: 0.025, tilt: 0.14, face: cloth, few: true });
         }
     });
-    // taken here and there, more in front, and not row by row
-    const order = [...seats].sort((a, b) => a[1] * 0.4 + chance(a) * 4 - (b[1] * 0.4 + chance(b) * 4));
-    return { seats: order.map(([x, s]) => jointOn(told, [x, floor + SEAT + 0.05 + DRIVES.hip, front - s - 0.02])) };
+    return { seats: seats.map(([x, s]) => jointOn(told, [x, floor + SEAT + 0.05 + DRIVES.hip, front - s - 0.02])) };
   },
 );
-
-const chance = ([x, s]) => (Math.abs(Math.sin(x * 12.9898 + s * 78.233)) * 43758.5453) % 1;
