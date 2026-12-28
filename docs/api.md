@@ -174,9 +174,43 @@ Pass that path to {@link rendering/effects/sky-impact!createSkyImpact | createSk
 
 {@link geometry/towns/camp-shelters!createCampShelters | createCampShelters} builds what stands at a camp's edge or in the ruins of a town: rags on two poles, homes of canvas or wicker on brick footings with an awning of reeds, a market's awning and a broken wall bay upon bay ({@link geometry/towns/camp-shelters!SHELTER_RUNS | SHELTER_RUNS} says how long one is), a dry-stone fence. Each takes a kit's builders and its random stream, so any camp or town can place them, and your world gives the colours that differ. They stand in a lane of the [camps example](https://enestaylan.github.io/roamwright/examples/camps-and-villages.html?view=shelters).
 
+### Carts that sell in a street
+
+{@link geometry/towns/street-cart!buildStreetCart | buildStreetCart} adds a cart with its goods to the faces of a town: `grill`, `rings` (a baker's), `barrow`, `roaster`, `chest` (ice cream) or `wagon`, or a row of your own that begins from one of them. It tells where who sells stands and who buys, where smoke rises, and how much ground it takes.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildStreetCart } from 'roamwright/geometry/towns/street-cart.js';
+import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
+
+defineKind('cart', 'flowers', { base: 'barrow', long: 1.6, paint: 0x2f5d3a, goods: [{ what: 'fruit', high: 2, colours: [0xd8436b, 0xf0c33c] }] });
+
+const faces = new CityFaces();
+const { seller, buyers, smoke } = buildStreetCart(faces, 'grill', { x: 4, z: -2, turn: 0.3, seed: 5 });
+buildStreetCart(faces, { base: 'wagon', name: 'SOUP', paint: 0x23306b }, { x: 9, z: -2 });
+buildStreetCart(faces, 'flowers', { x: 14, z: -2 });
+```
+
+On a pavement of a planned town it is the fitting `{ kind: 'cart', form: 'grill' }`. What a row can say is in {@link geometry/towns/cart-forms!CartForm | CartForm}.
+
 ### Cars, taxis and buses of today
 
-One fleet draws every vehicle of a town. Make it once, then hand it in each frame what stands and what drives. The names are those of {@link geometry/vehicles/vehicle-kinds!VEHICLE_KINDS | VEHICLE_KINDS}: `hatch`, `saloon`, `estate`, `tall`, `taxi`, `van`, `lorry`, `bus`, `tramEnd`, `tramMiddle` and `bicycle`.
+One fleet draws every vehicle of a town. Make it once, then hand it in each frame what stands and what drives. The names are those of {@link geometry/vehicles/vehicle-kinds!VEHICLE_KINDS | VEHICLE_KINDS}: `hatch`, `saloon`, `estate`, `tall`, `taxi`, `van`, `lorry`, `bus`, `tramEnd`, `tramMiddle` and `bicycle`. Four more are not in every town, `tallTaxi`, `tourBus` (two decks, the upper one open), `doubleDecker` and `pedalCab`: they are made and driven only once a world asks for them.
+
+A city has its own colours and its own mix of what drives. Say so once, in a module that the page and its workers both import:
+
+```js
+import { defineCityVehicles, drivenKinds } from 'roamwright/geometry/vehicles/vehicle-kinds.js';
+
+const yellow = [[0xf2a900, 1, 0]]; // a colour, how often it is met, how much metal is in it
+defineCityVehicles({
+  taxi: { often: 9, paint: yellow },
+  tallTaxi: { often: 4, paint: yellow },
+  pedalCab: {}, // as it comes
+  hatch: { often: 0.5 }, // hardly ever
+});
+drivenKinds().some(({ name }) => name === 'pedalCab'); // true: the traffic takes it in among the others
+```
 
 ```js
 import { cityGlassUniforms } from 'roamwright/rendering/towns/city-glass.js';

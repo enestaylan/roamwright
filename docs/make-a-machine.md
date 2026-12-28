@@ -202,6 +202,8 @@ fleet.end();
 | `cycleFrame`, `spokedWheel`     | `bicycle.js`                 | see the row `bicycle`                               | the bicycle's own frame, and its wheels of wire                                               |
 | `carSeats`                      | `vehicle-inside.js`          | `seats`, `head`                                     | `hip`, `front`, `rear`, `aside`, `dash`, `dashTop`, `wide`                                    |
 | `busRoom`                       | `vehicle-inside.js`          | `seats`, `head`                                     | `along`, `rows`, `floor`, `roof`, `wide`, `pitch`, `driver`                                   |
+| `upperDeck`                     | `upper-deck.js`              | `seats`                                             | `along`, `rows`, `floor`, `cover`: the upper deck of a bus, open, covered in part or closed   |
+| `pedalFrame`, `cabBench`        | `pedal-cab.js`               | `seats`                                             | `saddle`, `high`; `wide`, `hood`: a cab that is pedalled, on a `chassis` with one wheel ahead |
 | `panel`, `tray`, `canopy`       | `vehicle-fixtures.js`        | `tray`: `floor`, `front`, `back`                    | `long`, `wide`, `high`, `stuff`: `paint`, `trim`, `cloth`, `glass`, `bright`                  |
 | `lamp`, `seat`, `handlebars`    | `vehicle-fixtures.js`        | `seat`: `seats`, `head`; `handlebars`: `grips`      | `size`, `pair`, `kind`; `people`, `back`, `lean`; `wide`, `high`                              |
 | `mirrors`, `plates`, `lineSign` | `vehicle-fittings.js`        | nothing                                             | what a body's `skin` wears                                                                    |

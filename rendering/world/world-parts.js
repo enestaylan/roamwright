@@ -53,10 +53,12 @@ export const WORLD_PARTS = Object.freeze({
   picture: row('createWorldPicture', 'light', 'grade', 'bloom', 'post'),
   quality: row('createWorldQuality', 'name', 'level', 'levels', 'phone', 'ladder', 'idle', 'device', 'onChange'),
   visitor: row('createWalkAndFly', 'orbit', 'pace', 'onChange', 'onKey', 'root'),
+  views: row('createNamedViews', 'views', 'address', 'drift', 'onView'),
+  tells: row('createWorldTells', 'whatAt', 'looks', 'seconds', 'far'),
   sound: row('createWorldSound', 'surfaceAt', 'also', 'soundscape'),
   films: row('createWorldFilms', 'films', 'stage', 'words', 'mount'),
   title: row('createTitlePage', 'title', 'over', 'sub', 'links', 'backdrop', 'onChoose', 'onFail', 'fadeMs', 'mount'),
-  map: row('createWorldMap', 'atlas', 'legend', 'legendMore', 'shadeOf', 'groups', 'listWords', 'words', 'sheet', 'hooks', 'drawGlyph', 'font', 'key', 'mini', 'read', 'hasArticle', 'travel'), // prettier-ignore
+  map: row('createWorldMap', 'colours', 'atlas', 'legend', 'legendMore', 'shadeOf', 'groups', 'listWords', 'words', 'sheet', 'hooks', 'drawGlyph', 'font', 'key', 'mini', 'read', 'hasArticle', 'travel'), // prettier-ignore
   search: row(
     'createWorldSearch',
     'entries',
@@ -82,6 +84,23 @@ export const WORLD_PARTS = Object.freeze({
   warm: row('createShaderWarmup', 'pollIntervalMs'),
 });
 
+/**
+ * The parts of a page that is all picture: the keys at the bottom left and the small map at the top right, which opens the whole one, and
+ * neither title, words nor buttons. The search and the settings still open by their keys, and a thing is told of when it is tapped or
+ * looked at. An author's own options follow it.
+ *
+ * ```js
+ * await createWorld({ ...BARE_PAGE, name: 'The square', views: [{ name: 'square', eye: [0, 1.7, 20], look: [0, 2, 0] }] });
+ * ```
+ */
+export const BARE_PAGE = Object.freeze({
+  title: false,
+  buttons: false,
+  controls: false,
+  search: Object.freeze({ button: false }),
+  tells: true,
+});
+
 /** Those of them that stand on the page (`createWorldPage`). */
 export const PAGE_PARTS = Object.freeze(['wiki', 'map', 'search', 'settings', 'controls', 'guide', 'buttons']);
 
@@ -97,6 +116,7 @@ export const WORLD_WORDS = Object.freeze({
   page: 'Setting out the map',
   picture: 'Making the picture ready',
   first: 'Drawing the first picture',
+  views: 'the best views',
   day: 'day or night',
   failed: 'The world could not be made. Load the page again.',
 });

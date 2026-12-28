@@ -9,6 +9,8 @@ import { LIGHTS } from '../geometry/props/light-kinds.js';
 import { buildThing } from '../geometry/props/thing-kinds.js';
 import { createRoomKit } from '../geometry/rooms/room-kit.js';
 
+// they hang by their cap, or are let into a ceiling, and shine under it; the others over where they stand; a lit sign at its own height
+const UNDER = ['hangingGlobe', 'ceilingBox', 'tubeLight', 'downlight', 'shadeLamp', 'wallGlobe', 'exitSign'];
 const near = (a, b, off = 1e-6) => assert.ok(Math.abs(a - b) <= off, `${a} is not ${b}`);
 const lit = (name, options) => {
   const sites = [],
@@ -30,7 +32,7 @@ test('every light burns where its own flame joints are, and gives the room and t
       near(sites[i].y + sites[i].lift, y + (LIGHTS[name].flame.lift ?? 0.04)); // a fire's site lies on its coals, its light where any flame's is
       near(room.lamps[i].power, 0.7 * 1.35);
       assert.equal(sites[i].light, 0.7);
-      const low = name === 'hangingGlobe' ? 0 : 0.5; // it hangs by its cap and shines under it, the others over where they stand
+      const low = UNDER.includes(name) ? -0.7 : 0.5;
       assert.ok(y > low && Math.hypot(x - 41, z + 8) < 0.6, name);
     });
   }
@@ -64,7 +66,7 @@ test("a lantern's own frame and foot stand clear of its light, which throws no s
 });
 
 test('one that is out lights nothing, and its coals and glass do not glow', () => {
-  for (const name of ['brazier', 'lantern', 'wallCresset', 'candlestick']) {
+  for (const name of ['brazier', 'lantern', 'wallCresset', 'candlestick', 'ceilingBox', 'tubeLight', 'downlight', 'shadeLamp']) {
     const { room, sites } = lit(name, { lit: false });
     assert.deepEqual([room.lamps.length, sites.length, room.B.flame.count], [0, 0, 0], name);
   }
@@ -72,7 +74,7 @@ test('one that is out lights nothing, and its coals and glass do not glow', () =
 });
 
 test('what hangs or is on a wall lets a walker by, what stands does not', () => {
-  for (const name of ['hangingLamp', 'hangingLantern', 'wallTorch', 'wallCresset', 'wallSconce'])
+  for (const name of ['hangingLamp', 'hangingLantern', 'wallTorch', 'wallCresset', 'wallSconce', 'ceilingBox', 'shadeLamp', 'wallGlobe'])
     assert.equal(lit(name, { y: 2 }).room.solid.length, 0, name);
   for (const name of ['brazier', 'columnBrazier', 'censer']) assert.equal(lit(name).room.solid.length, 1, name);
 });
@@ -89,7 +91,7 @@ test('a chain goes up to the ceiling from wherever it hangs', () => {
 });
 
 test('what is fixed to a wall keeps before it', () => {
-  for (const name of ['wallTorch', 'wallCresset', 'wallSconce']) {
+  for (const name of ['wallTorch', 'wallCresset', 'wallSconce', 'wallGlobe', 'exitSign']) {
     const into = { wood: new GB(), cloth: new GB() };
     buildThing(into, name);
     for (const { positions } of Object.values(into))

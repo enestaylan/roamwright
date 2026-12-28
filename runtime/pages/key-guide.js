@@ -55,6 +55,10 @@ export const KEY_GUIDE_CSS = `
   bottom: calc(var(--sb, 0px) + 10px);
   z-index: 2;
 }
+.kg-keys.kg-right {
+  left: auto;
+  right: calc(var(--sr, 0px) + 10px);
+}
 .kg-keys b {
   color: var(--kg-key, ${themed('text')});
   font-weight: 600;
@@ -74,7 +78,8 @@ export const KEY_GUIDE_CSS = `
  * @param {object} [options]
  * @param {ReadonlyArray<readonly [string, string]>} [options.keys] The keys and what they do, line by line.
  * @param {HTMLElement} [options.root] What it is put into; the page's body unless given.
- * @param {boolean} [options.corner=true] Whether it stands at the bottom left of `root`; else it flows with what is there.
+ * @param {boolean | 'bottom left' | 'bottom right'} [options.corner=true] Which corner of `root` it stands in, the bottom left for `true`; with
+ *   `false` it flows with what is there.
  * @param {string} [options.label='Controls'] Its name for a screen reader.
  * @param {Document} [options.doc]
  * @returns {{ element: HTMLElement, tell: (keys: ReadonlyArray<readonly [string, string]>) => void, dispose: () => void }} `tell`
@@ -89,7 +94,7 @@ export function createKeyGuide({
 } = {}) {
   addPageStyle(doc, 'kg-style', KEY_GUIDE_CSS);
   const element = doc.createElement('div');
-  element.className = corner ? 'kg-keys kg-corner' : 'kg-keys';
+  element.className = `kg-keys${corner ? ' kg-corner' : ''}${corner === 'bottom right' ? ' kg-right' : ''}`;
   element.setAttribute('role', 'note');
   element.setAttribute('aria-label', label);
   function tell(lines) {

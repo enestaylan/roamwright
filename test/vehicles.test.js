@@ -52,7 +52,8 @@ test('every kind of vehicle stands on the road at every distance, as long and as
 test('a vehicle farther off has far fewer triangles, and the same numbers give the same vehicle', () => {
   for (const [name, levels] of built) {
     const counts = levels.map(({ index }) => index.length / 3);
-    if (VEHICLE_KINDS[name].recipe.frame) assert.ok(counts[0] <= 1200 && counts.at(-1) <= 250, `${name}: ${counts}`);
+    const { frame, bench } = VEHICLE_KINDS[name].recipe;
+    if (frame && !bench) assert.ok(counts[0] <= 1200 && counts.at(-1) <= 250, `${name}: ${counts}`);
     else {
       // the last is a bus's: from 150 m on its row of windows still has straight edges, which takes nine hundred more
       [64000, 25000, 11000, 4200, 2100].forEach((most, level) => assert.ok(counts[level] < most, `${name}: ${counts}`));
@@ -157,7 +158,8 @@ test('the gaps between the panels run through: along a door every place in the g
 
 test('every kind has paints, and its wheels turn about its own axles', () => {
   for (const [name, kind] of kinds) {
-    if (kind.paint) assert.ok(VEHICLE_PAINTS[kind.paint].length > 0, `${name} has no paint`);
+    if (kind.paint)
+      assert.ok((typeof kind.paint === 'string' ? VEHICLE_PAINTS[kind.paint] : kind.paint).length > 0, `${name} has no paint`);
     else assert.ok(!DRIVEN.some(row => row.name === name), `${name} is driven and has no paint`);
     const { wheel, position } = built.get(name)[0],
       { axles, radius } = shapeOf(kind);

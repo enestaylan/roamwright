@@ -8,7 +8,7 @@
  * ```
  *
  * @level place
- * @need a room furnished by its use, in a style of my own
+ * @need a room furnished by its use, in a style of my own: a study, a tavern, an office, a class, a waiting room
  * @module
  */
 import { kindOf } from '../../runtime/kinds/kinds.js';
@@ -16,6 +16,7 @@ import { flamesOf } from '../props/craft.js';
 import { roomOf } from '../props/spread.js';
 import { THINGS, styled } from '../props/thing-kinds.js';
 import { furnish } from './furnish.js';
+import { WORKPLACES } from './workplace-uses.js';
 
 /**
  * @typedef {object} Placed
@@ -24,11 +25,15 @@ import { furnish } from './furnish.js';
  * @property {number} [along=0.5] Where along that wall, 0 to 1 from the left as one faces it; or `[across, down]` in the room, likewise.
  * @property {number} [yaw=0] Its turn, out in the room.
  * @property {number} [off=0.03] Metres it stands off the wall.
+ * @property {number} [up=0] Metres over the floor, of what hangs on a wall.
  * @property {string} [seats] What people sit on at it: chairs along its free sides.
  * @property {number} [sides=4] At how many of its sides: 1 its front, 2 the long ones, 4 all.
  * @property {number} [many] At most how many on one side.
  * @property {Array<[string, number, number]>} [bears] What stands on its top: a thing, and how far from the middle, as shares of its half breadth and depth.
  * @property {boolean} [flat] It lies on the floor, under what stands there.
+ * @property {number[]} [rows] As many of them, `[across, down]`, in rows over the middle of the room, all turned the same way; those that find no room are left out.
+ * @property {number} [aisle=0.7] Metres from one row to the next; `beside`, metres between two side by side.
+ * @property {number} [beside=0.12]
  * @property {number} [least=0] It is only there where the room is at least so many square metres.
  */
 
@@ -42,8 +47,9 @@ const SETTING = [
   ['dish', 0.62, -0.45],
 ];
 
-/** @type {Object<string, Placed[]>} The engine's uses. What does not fit is left out, so what matters most comes first. */
+/** @type {Object<string, Placed[]>} The engine's uses, those of today from workplace-uses.js. What does not fit is left out, so what matters most comes first. */
 export const ROOM_USES = {
+  ...WORKPLACES,
   study: [
     {
       thing: 'desk',
@@ -199,29 +205,52 @@ export function furnishRoom(room, use, { wide, deep, x = 0, y = 0, z = 0, doors 
       placed.push({ thing, x: place.x, z: place.z, yaw: place.yaw ?? 0, joints });
       return joints;
     };
-  for (const row of rows) {
-    if (wide * deep < (row.least ?? 0)) continue;
+  const put = (row, tries = Infinity) => {
     const size = sizeOf(row.thing),
       seat = row.seats && sizeOf(row.seats),
       seats = seat ? seatsAt(size, seat, row) : [],
-      at = placeIn(row, size, wide, deep).find(place => {
-        const areas = [footprint({ ...place, ...size }), ...seats.map(each => footprint({ ...beside(place, each), ...seat }))];
-        if (row.flat) return within(areas[0]);
-        if (!free(areas)) return false;
-        taken.push(...areas);
-        return true;
-      });
-    if (!at) continue;
-    const inRoom = place => ({ x: x + place.x, y, z: z + place.z, yaw: place.yaw }),
-      joints = stand(row.thing, inRoom(at)),
+      at = placeIn(row, size, wide, deep)
+        .slice(0, tries)
+        .find(place => {
+          const areas = [footprint({ ...place, ...size }), ...seats.map(each => footprint({ ...beside(place, each), ...seat }))];
+          if (row.flat) return within(areas[0]);
+          if (!free(areas)) return false;
+          taken.push(...areas);
+          return true;
+        });
+    if (!at) return;
+    const inRoom = (place, up = 0) => ({ x: x + place.x, y: y + up, z: z + place.z, yaw: place.yaw }),
+      joints = stand(row.thing, inRoom(at, row.up)),
       top = Object.values(joints)
         .flat()
         .findLast(each => each.top?.wide)?.top;
     for (const each of seats) stand(row.seats, inRoom(beside(at, each)));
     if (top)
       for (const [thing, u, v] of row.bears ?? []) stand(thing, { on: top, x: (u * top.wide) / 2, z: (v * top.deep) / 2, yaw: u - v });
+  };
+  for (const row of rows) {
+    if (wide * deep < (row.least ?? 0)) continue;
+    if (row.rows) {
+      for (const along of rowsIn(row, sizeOf(row.thing), wide, deep)) put({ ...row, along }, 1);
+      continue;
+    }
+    put(row);
   }
   return { placed, flames: placed.flatMap(({ joints }) => flamesOf(joints)) };
+}
+
+// Where the many of one row stand, as `along` says it: in ranks over the middle of the room, no more than go into it.
+function rowsIn({ rows: [across, down], yaw = 0, aisle = 0.7, beside: gap = 0.12, along: [u, v] = [0.5, 0.5] }, size, wide, deep) {
+  const { hx, hz } = footprint({ x: 0, z: 0, yaw, ...size }),
+    isTurned = Math.abs(Math.sin(yaw)) > 0.7, // they stand side by side along their own breadth, and one row behind another along their depth
+    [stepX, stepZ] = [hx * 2 + (isTurned ? aisle : gap), hz * 2 + (isTurned ? gap : aisle)],
+    many = (asked, step, half, room) => Math.max(1, Math.min(asked, 1 + Math.floor((room - half * 2) / step + 1e-6))),
+    [columns, ranks] = [many(across, stepX, hx, wide), many(down, stepZ, hz, deep)],
+    share = (i, count, step, half, room, middle) => (room > half * 2 ? middle + ((i - (count - 1) / 2) * step) / (room - half * 2) : 0.5);
+  return Array.from({ length: ranks * columns }, (_, i) => [
+    share(i % columns, columns, stepX, hx, wide, u),
+    share(Math.floor(i / columns), ranks, stepZ, hz, deep, v),
+  ]);
 }
 
 // The places a row may stand at, the one it asks for first and then ever further from it: along its wall, or about the room.

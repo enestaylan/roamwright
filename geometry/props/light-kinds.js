@@ -1,11 +1,13 @@
 /**
  * The recipes of what gives light: lamps, lanterns, torches, braziers and a censer, each a row of parts. A row's `flame` says how large its
  * fire is and how much light it gives; the joint `flame` of one of its parts says where it burns. What hangs has a chain to the ceiling
- * (`ceiling`, or `chain: { long }`), and what is on a wall has the wall at its back.
+ * (`ceiling`, or `chain: { long }`), and what is on a wall has the wall at its back. The lamps of today that are let into a ceiling or hang on a cord
+ * of their own (`drop`) have the ceiling where they are set down.
  *
  * @level whole
  * @module
  */
+import { cordShade, lightCase, litSign, spotCan } from './electric-parts.js';
 import { trunk } from './hearth-parts.js';
 import { bracket, branches, fireBasket, glowGlobe, glowStone, jetRing, lanternBody, wick } from './light-parts.js';
 import { candle } from './small-parts.js';
@@ -158,6 +160,47 @@ export const LIGHTS = {
     bars: false,
     flame: { size: 0.02, light: 1.4, tint: [1, 0.74, 0.42] },
     recipe: { ring: { part: jetRing }, chain: { part: chain, on: 'ring.hub', color: BRASS, detail: 1 } },
+  },
+  ceilingBox: {
+    title: 'Ceiling light',
+    bars: false,
+    flame: { size: 0.02, light: 1.1, tint: [0.94, 0.97, 1] },
+    recipe: { case: { part: lightCase } },
+  },
+  tubeLight: {
+    title: 'Bare tube in its case',
+    bars: false,
+    usual: { wide: 1.25, deep: 0.09, high: 0.07 },
+    flame: { size: 0.02, light: 0.9, tint: [0.92, 0.98, 1] },
+    recipe: { case: { part: lightCase, front: 'tubes', tubes: 1 } },
+  },
+  downlight: {
+    title: 'Spot in a ceiling',
+    bars: false,
+    flame: { size: 0.02, light: 0.45, tint: [1, 0.88, 0.72] },
+    recipe: { can: { part: spotCan } },
+  },
+  shadeLamp: {
+    title: 'Lamp with a shade on a cord',
+    bars: false,
+    flame: { size: 0.05, light: 0.7, tint: [1, 0.84, 0.62] },
+    recipe: { shade: { part: cordShade } },
+  },
+  wallGlobe: {
+    title: 'Globe lamp on a wall',
+    bars: false,
+    usual: { color: IRON },
+    flame: { size: 0.08, light: 0.55, tint: [1, 0.86, 0.66] },
+    recipe: {
+      bracket: { part: bracket, high: 0.2, wide: 0.07, reach: 0.16, thick: 0.018, hangs: 0.03 },
+      globe: { part: glowGlobe, on: 'bracket.hung', wide: 0.2 },
+    },
+  },
+  exitSign: {
+    title: 'Lit sign of the way out',
+    bars: false,
+    flame: { size: 0.01, light: 0.08, tint: [0.4, 1, 0.6] },
+    recipe: { sign: { part: litSign } },
   },
   torch: { title: 'Torch', flame: { size: 0.26, light: 0.8 }, recipe: { torch: { part: torchStave } } },
   poleTorch: STREET.poleTorch,

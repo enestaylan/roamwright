@@ -84,7 +84,7 @@ const surface = /* glsl */ `
     if (painted) {
       // an old one has been washed and has stood in the sun too often: paler, and a duller mirror
       float old = smoothstep(0.72, 1.0, years);
-      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1))) * 1.1 + 0.01, old * 0.22); coatRough = mix(0.018, 0.16, old); coatShare = 1.0 - 0.35 * old;
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1))) * 1.1 + 0.01, old * 0.07); coatRough = mix(0.018, 0.16, old); coatShare = 1.0 - 0.35 * old;
     }
     // dust gathers low down and behind the wheels, and is washed off by the rain
     float cloud = softNoise(vPlace.zy * 3.1 + seed * 71.0) * 0.6 + softNoise(vPlace.zy * 13.0 + seed * 9.0) * 0.4;
@@ -163,8 +163,8 @@ const surface = /* glsl */ `
     if (vMark.x > 10.5) { diffuseColor.rgb = vec3(0.006); bodyRough = 0.3; coatShare = 1.0; coatRough = 0.01; glow = vec3(1.0, 0.56, 0.08) * ink * lit(0.5) * mix(1.3, 2.4, lit(NIGHT)); }
     else { diffuseColor.rgb = mix(vec3(0.78, 0.6, 0.14), vec3(0.012), ink); bodyRough = 0.4; coatShare = 0.7; coatRough = 0.05; glow = vec3(1.0, 0.72, 0.24) * lit(NIGHT) * 1.6 * (1.0 - ink); }
   }
-  // a bus and a tram are lit within by night
-  if (vPaint.a < -0.5 && (${any('cloth', 'board', 'steel')} || within || (${is('bright')} && vMark.x != 5.0))) glow += (diffuseColor.rgb + 0.01) * vec3(1.0, 0.88, 0.66) * lit(NIGHT) * 0.55;
+  // a bus and a tram are lit within by night, but for a deck under the sky
+  if (vPaint.a < -0.5 && !(vMark.x > 8.5 && vMark.y > 0.5) && (${any('cloth', 'board', 'steel')} || within || (${is('bright')} && vMark.x != 5.0))) glow += (diffuseColor.rgb + 0.01) * vec3(1.0, 0.88, 0.66) * lit(NIGHT) * 0.55;
   // the gap to the next panel: dark, its edges rolled in, as broad from every side; farther off a line of shade a pixel broad
   vec3 dx = dFdx(-vViewPosition), dy = dFdy(-vViewPosition), plain = normalize(vNormal);
   vec2 slope = vec2(dFdx(vMark.x), dFdy(vMark.x));
@@ -200,11 +200,13 @@ const light = /* glsl */ `#include <lights_fragment_end>
     }
     if (coatShare > 0.0) {
       vec3 bent = inverseTransformDirection(reflect(-eye, normal), viewMatrix);
-      float facing = clamp(dot(normal, eye), 0.0, 1.0), fresnel = 0.055 + 0.945 * pow(1.0 - facing, 5.0);
+      float facing = clamp(dot(normal, eye), 0.0, 1.0), fresnel = 0.04 + 0.96 * pow(1.0 - facing, 5.0);
       fresnel = min(1.0, fresnel * coatShare);
       reflectedLight.directDiffuse *= 1.0 - fresnel; reflectedLight.indirectDiffuse *= 1.0 - fresnel;
-      // under the lacquer only the flakes shine by themselves
-      reflectedLight.indirectSpecular = reflectedLight.indirectSpecular * mix(1.0, min(1.0, bodyMetal * 1.6), min(1.0, coatShare))
+      // under the lacquer only the flakes shine by themselves, in the sun as in the light of the sky: a second dull gloss would pale the paint
+      float under = mix(1.0, min(1.0, bodyMetal * 1.6), min(1.0, coatShare));
+      reflectedLight.directSpecular *= under;
+      reflectedLight.indirectSpecular = reflectedLight.indirectSpecular * under
          + streetMirror(bent, coatRough) * fresnel;
       #if NUM_DIR_LIGHTS > 0
         // the sun's own glint in the lacquer

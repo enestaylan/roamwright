@@ -55,9 +55,9 @@ function lookOf({ paint }, chance, seed) {
   };
 }
 
-// How many sit in one that drives: a car's owner alone more often than not, a bus or a tram half full.
+// How many sit in one that drives: a car's owner alone more often than not, a bus or a tram at most half full, the driver always there.
 const crewOf = ({ crowd, seats }, chance) =>
-  crowd ? 5 + Math.floor(chance * 11) : Math.min(seats.length || 1, chance < 0.62 ? 1 : chance < 0.86 ? 2 : 3);
+  crowd ? Math.round(seats.length * (0.14 + 0.36 * chance)) : Math.min(seats.length || 1, chance < 0.62 ? 1 : chance < 0.86 ? 2 : 3);
 
 /**
  * Decides which cars stand in the bays of a plan.

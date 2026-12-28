@@ -318,6 +318,49 @@ await createWorld({
 });
 ```
 
+**A page that is all picture** is `BARE_PAGE`: the keys at the bottom left and the small map at the top right, and neither title nor buttons. The small map or `M` opens the whole one, which is moved and zoomed by mouse, by touch and by the arrows, `+` and `-`; `Esc` closes it. The world opens at the first of its `views`, where the camera drifts slowly until somebody drags, taps or walks. The number keys lead from view to view, and so does the page's address (`#view=roofs`). A thing says what it is when it is tapped or looked at for a moment: each place within its `reach`, and whatever `tells.whatAt` answers for a point.
+
+```js
+import { BARE_PAGE } from 'roamwright/rendering/world/world-parts.js';
+
+await createWorld({
+  ...place,
+  ...BARE_PAGE,
+  views: [
+    { name: 'street', eye: [-44, 1.7, 3], look: [0, 4, 0], hour: 18.5 }, // [x, metres over the ground, z]
+    { name: 'roofs', eye: [60, 40, 70], look: [0, 4, 0], hour: 18.5, rain: 1 },
+  ],
+  places: [{ name: 'The well', x: 0, z: 6, reach: 4, desc: 'It has never run dry.' }],
+});
+```
+
+The same page takes other forms by its options alone: where the small map stands and how large it is, the colours of land, water and lines, where the keys stand, and how much each view drifts. This one is for a night over the hill, its map dark and low on the left, and its keys on the right:
+
+```js
+await createWorld({
+  ...place,
+  ...BARE_PAGE,
+  map: { mini: { corner: 'bottom left', size: 160 }, colours: { low: [24, 34, 48], water: [10, 18, 34], road: '#8fa3b8' } },
+  guide: { corner: 'bottom right' },
+  views: [{ name: 'hill', eye: [-190, 12, -30], look: [0, 0, 0], hour: 23, fov: 34, drift: 2, fly: true }],
+});
+```
+
+And this one is a still picture, for a wall or a screen nobody touches, with nothing at all over it:
+
+```js
+await createWorld({
+  ...place,
+  ...BARE_PAGE,
+  map: false,
+  guide: false,
+  tells: false,
+  views: [{ name: 'door', eye: [6, 1.6, 9], look: [0, 1.4, 6], hour: 7.5, drift: 0 }],
+});
+```
+
+`MAP_LAND_COLOURS` and `MAP_LINE_COLOURS` (`rendering/maps/`) name every colour a map has.
+
 **A wiki** is its kinds of articles and the articles. Its button and `I` open it, the search finds what it tells of, and an article called as a place or a person of the world leads there; the map then says "Read about it". `place` names another place, or `{ x, z }`. Nothing of it is fetched before somebody opens it. [Make a wiki](make-a-wiki.md) tells what else an article may hold.
 
 ```js
