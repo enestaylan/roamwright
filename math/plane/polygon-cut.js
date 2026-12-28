@@ -207,9 +207,9 @@ export function wayGround(line, width) {
     at = (p, angle, reach) => [p[0] + Math.cos(angle) * reach, p[1] + Math.sin(angle) * reach],
     parts = [];
   for (let i = 0; i < points.length; i++) {
-    const p = points[i],
-      before = i ? Math.atan2(p[1] - points[i - 1][1], p[0] - points[i - 1][0]) : null,
-      after = i + 1 < points.length ? Math.atan2(points[i + 1][1] - p[1], points[i + 1][0] - p[0]) : null,
+    const point = points[i],
+      before = i ? Math.atan2(point[1] - points[i - 1][1], point[0] - points[i - 1][0]) : null,
+      after = i + 1 < points.length ? Math.atan2(points[i + 1][1] - point[1], points[i + 1][0] - point[0]) : null,
       was = before ?? after,
       now = after ?? before,
       turn = Math.atan2(Math.sin(now - was), Math.cos(now - was)),
@@ -225,9 +225,9 @@ export function wayGround(line, width) {
       ['right', Math.PI / 2],
     ]) {
       const isOuter = turn > 0 === side < 0;
-      rows[name].push(fan.length && isOuter ? fan.map(angle => at(p, angle + side, half)) : [at(p, middle + side, reach)]);
+      rows[name].push(fan.length && isOuter ? fan.map(angle => at(point, angle + side, half)) : [at(point, middle + side, reach)]);
     }
-    if (fan.length) parts.push(cleanOutline([p, ...rows[turn > 0 ? 'left' : 'right'][i]]));
+    if (fan.length) parts.push(cleanOutline([point, ...rows[turn > 0 ? 'left' : 'right'][i]]));
   }
   for (let i = 0; i + 1 < points.length; i++) {
     const [l0, l1, r0, r1] = [rows.left[i].at(-1), rows.left[i + 1][0], rows.right[i].at(-1), rows.right[i + 1][0]];

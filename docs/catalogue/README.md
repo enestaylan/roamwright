@@ -566,7 +566,6 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [one level of quality put to use over a whole picture, and a close view that asks for less](part.md#one-level-of-quality-put-to-use-over-a-whole-picture-and-a-close-view-that-asks-for-less): `createPictureQuality`
 - [one part many times: a pair, a row, or wherever a list says](part.md#one-part-many-times-a-pair-a-row-or-wherever-a-list-says): `placedPart`
 - [one picture of many trees from every side, for woods far off](part.md#one-picture-of-many-trees-from-every-side-for-woods-far-off): `createTreeImpostorAtlas`
-- [one wall of a large building, its windows with their bars, its piers and its crown](part.md#one-wall-of-a-large-building-its-windows-with-their-bars-its-piers-and-its-crown): `buildFrontWall`
 - [one wide still mesh of which only what is in view is drawn](part.md#one-wide-still-mesh-of-which-only-what-is-in-view-is-drawn): `tiledMesh`
 - [outcrops and fallen rock along the uphill side of a mountain road](part.md#outcrops-and-fallen-rock-along-the-uphill-side-of-a-mountain-road): `trailCuttings`
 - [paint, tattoos or a pattern on the skin of a body](part.md#paint-tattoos-or-a-pattern-on-the-skin-of-a-body): `mixSkin`
@@ -688,7 +687,6 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [the water of a fountain, still in its bowls and falling between them](part.md#the-water-of-a-fountain-still-in-its-bowls-and-falling-between-them): `createFountainWater`
 - [the watered fields round a walled city or along a river](part.md#the-watered-fields-round-a-walled-city-or-along-a-river): `createIrrigatedFields`
 - [the wave and the foam behind a boat under way](part.md#the-wave-and-the-foam-behind-a-boat-under-way): `createWakes`
-- [the windows, bands and piers of a school, an office, a hospital or a hall as data](part.md#the-windows-bands-and-piers-of-a-school-an-office-a-hospital-or-a-hall-as-data): `planFront`
 - [the wreck of a ship or a boat: a keel, bare ribs and what is left of her planks](part.md#the-wreck-of-a-ship-or-a-boat-a-keel-bare-ribs-and-what-is-left-of-her-planks): `shipBones`
 - [things of my own standing on a ship, a cart or a lift that ride with it](part.md#things-of-my-own-standing-on-a-ship-a-cart-or-a-lift-that-ride-with-it): `createRidingGroup`
 - [thousands of soldiers or people on the horizon, far too many to draw as people](part.md#thousands-of-soldiers-or-people-on-the-horizon-far-too-many-to-draw-as-people): `distantFigure`

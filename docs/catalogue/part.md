@@ -6413,18 +6413,6 @@ const atlas = createTreeImpostorAtlas([new THREE.ConeGeometry(1.4, 6)]); // a ro
 
 **Gives back:** Baked impostor atlas `{ texture, speciesTexture, mipmaps, width, height, tileSize, headings, columns, rowsPerColumn, species, dispose }`.
 
-## One wall of a large building, its windows with their bars, its piers and its crown
-
-`buildFrontWall` of `geometry/premises/front-faces.js`. The faces of a large building's wall as it is seen from outside: the wall round its holes, the panes with their bars, panels, ledges, piers, fins, fields of small pierced squares, sloping parapets of open galleries, its foot and its crown (`planFront` plans the holes). Worker-safe.
-
-```js
-import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
-import { buildFrontWall } from 'roamwright/geometry/premises/front-faces.js';
-
-const work = { walls: new CityFaces(), glass: new CityFaces(), seed: 3 };
-buildFrontWall(work, { from: [0, 0], to: [24, 0], levels: [0, 3.6, 7.2], foot: -1, front, holes });
-```
-
 ## One wide still mesh of which only what is in view is drawn
 
 `tiledMesh` of `rendering/batches/frustum-tiles.js`. A large static mesh drawn in tiles that the frustum test culls one by one (`geometry/meshes/triangle-tiles.js` splits it). Every tile is its own geometry with its own bounds, but all of them read the source's attribute buffers and one reordered index, each through its own draw range: the card holds the vertices and the triangles once, as before the split.
@@ -8147,21 +8135,6 @@ const wakes = createWakes();
 ```
 
 **Gives back:** `followWake(object, length, beam, velocity)` for each hull, `updateWakes(dt, eye)` once a frame, and the shader text and uniforms for the water's material.
-
-## The windows, bands and piers of a school, an office, a hospital or a hall as data
-
-`planFront` of `geometry/premises/front-plan.js`. The front of a large building told as data: which windows it has in which storey, singly, in groups or as one long band, over one floor or two, sunk or flush; its piers, fins and bays; its foot and its crown. From that the holes in each of its walls are planned, the same for whoever draws the wall from the street, whoever draws the room behind it, and what stops a walker. Worker-safe.
-
-```js
-import { planFront } from 'roamwright/geometry/premises/front-plan.js';
-
-const holes = planFront({ windows: { every: 3.3, width: 0.9, group: 2, gap: 0.3, sill: 0.9, head: 2.4 } }, {
-  length: 24,
-  levels: [0, 3.6, 7.2, 10.8], // the floors, and the top of the wall
-});
-```
-
-**Gives back:** From left to right by storeys: `{ u0, u1, v0, v1, storey, kind: 'window' | 'door', ... }` with what the window or the door says of itself.
 
 ## The wreck of a ship or a boat: a keel, bare ribs and what is left of her planks
 

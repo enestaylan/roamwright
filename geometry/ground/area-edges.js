@@ -15,6 +15,15 @@ const OUTWARD = 0.05, // metres past an edge at which is asked what lies there
   FOOT = 0.2; // metres a kerb or a wall goes down into the ground
 
 /**
+ * @typedef {object} Beam A straight piece of an edge, as {@link beamsAlong} gives it.
+ * @property {number[]} from `[x, z]`, where it begins; the area lies to its left. @property {number[]} to Where it ends.
+ * @property {number} length Metres. @property {number} width How broad it is, into the area; 0 for a bare step.
+ * @property {number[]} low How low it goes at both ends, metres. @property {number[]} top How high it stands there.
+ * @property {number[]} inset How far its inner side is drawn in at both ends, so that two meet at a corner on one line.
+ * @property {number} starts How far along its edge it begins, metres. @property {*} there What lies beside it.
+ */
+
+/**
  * Where along a line what lies beside it changes.
  *
  * @param {number} long Metres.
@@ -54,8 +63,7 @@ export function stretchesOf(long, ask) {
  * @param {number} o.width How broad the beam is, into the area.
  * @param {(x: number, z: number) => *} o.beyond What lies at a place outside, or null where nothing is to be laid; asked just past the edge.
  * @param {(there: *, x: number, z: number) => number[]} o.levels `[low, top]` of the beam at a place of the edge, beside what lies there.
- * @returns {{ from: number[], to: number[], length: number, low: number[], top: number[], inset: number[], width: number, there: * }[]} Each with its lows and tops at both ends and how far
- *   its inner side is drawn in there, so that two meet at a corner on one line.
+ * @returns {Beam[]}
  */
 export function beamsAlong({ line, closed, width, beyond, levels }) {
   const beams = [],
@@ -98,11 +106,12 @@ export function beamsAlong({ line, closed, width, beyond, levels }) {
 /**
  * The ground a beam stands on.
  *
- * @param {object} beam
+ * @param {Beam} beam
  * @returns {number[][]}
  */
-export function beamOutline({ from, to, width, inset, length }) {
-  const { frame } = wallFrame(from, to, 0),
+export function beamOutline(beam) {
+  const { from, to, width, inset, length } = beam,
+    { frame } = wallFrame(from, to, 0),
     at = (u, out) => [from[0] + frame.ax * u + frame.nx * out, from[1] + frame.az * u + frame.nz * out];
   return [at(0, 0), at(length, 0), at(length - inset[1], -width), at(inset[0], -width)];
 }
@@ -111,10 +120,11 @@ export function beamOutline({ from, to, width, inset, length }) {
  * Adds a beam's faces.
  *
  * @param {import('../builder/city-surface.js').CityFaces} faces What they are added to, its stuff set.
- * @param {object} beam
+ * @param {Beam} beam
  */
-export function buildBeam(faces, { from, to, length, width, low, top, inset, starts }) {
-  const { frame } = wallFrame(from, to, 0),
+export function buildBeam(faces, beam) {
+  const { from, to, length, width, low, top, inset, starts } = beam,
+    { frame } = wallFrame(from, to, 0),
     [i0, i1] = inset,
     along = corners => corners.map(([u, v, out]) => [u + starts, Math.abs(corners[0][1] - corners[2][1]) < 0.02 ? out : v]);
   faces.place(frame, faces.view);
@@ -129,10 +139,11 @@ export function buildBeam(faces, { from, to, length, width, low, top, inset, sta
  * Adds the bare face of a step between two levels, seen from the lower.
  *
  * @param {import('../builder/city-surface.js').CityFaces} faces What it is added to, its stuff set.
- * @param {object} beam One of no width.
+ * @param {Beam} beam One of no width.
  * @param {boolean} isInner Whether the area is the lower side.
  */
-export function buildStep(faces, { from, to, length, low, top, starts }, isInner) {
+export function buildStep(faces, beam, isInner) {
+  const { from, to, length, low, top, starts } = beam;
   faces.place(wallFrame(from, to, 0).frame, faces.view);
   const corners = [[0, low[0], 0], [length, low[1], 0], [0, top[0], 0], [length, top[1], 0]], // prettier-ignore
     seen = isInner ? [corners[1], corners[0], corners[3], corners[2]] : corners;
