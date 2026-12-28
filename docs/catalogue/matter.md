@@ -283,6 +283,21 @@ const swell = createLandSwells({ noise: createNoise(7).fbm, swells: true });
 
 **Gives back:** `swellAt(x, z, inland, held)`: metres to add to the ground at (x, z), `inland` metres from the shore; `held` (0 to 1) is how far the place is kept level.
 
+## A pool or a bowl that mirrors stars that are not there
+
+`createStarWater` of `rendering/water/star-water.js`. Water that holds a night sky whatever sky is over it: stars and a faint cloud of light in an inky black, for the pool of a dream, a seer's bowl or a well into another world. It is painted once and lit by nothing.
+
+```js
+import { Object3D } from 'three';
+import { addStillPool } from 'roamwright/rendering/water/still-pool.js';
+import { createStarWater } from 'roamwright/rendering/water/star-water.js';
+
+const court = new Object3D();
+addStillPool(court, { y: 0.4, radius: 4.2, segments: 48, material: createStarWater() });
+```
+
+**Gives back:** Unlit, and no fog lies on it.
+
 ## A rutted cart track or a foot trail over the ground
 
 `createCartTrackMaterial` of `rendering/land/cart-track.js`. A rutted cart track: packed earth with a wandering edge, two wheel ruts that drift across the way as a pair, grass on the crown between them, and puddles lying in the ruts after rain. And a foot trail worn by feet and hooves: no ruts, a packed line where the feet fall, edges broken by tufts of grass.

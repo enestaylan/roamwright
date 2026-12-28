@@ -30,7 +30,7 @@ const RAILS = { every: 0.8, thick: 0.45, in: 0.93, off: 0.3 }, // metres, and a 
  * @param {{ group: import('three').Object3D, deckAt: (x: number, z: number) => number, half: (z: number) => number,
  *   hanging?: { update: Function } }} ship As `buildShip` gives her, her bow to -z.
  * @param {object} options Metres.
- * @param {object} options.spec The row of numbers she is built from.
+ * @param {object} options.spec Her specification: the row of numbers she is built from.
  * @param {number} [options.x=0]
  * @param {number} [options.z=0]
  * @param {number} [options.level=0] The height of the water.
@@ -67,7 +67,7 @@ export function createShipAtSea(ship, { spec, x = 0, z = 0, level = 0, sea = {},
  *
  * @param {{ half: (z: number) => number }} ship
  * @param {object} options
- * @param {object} options.spec
+ * @param {object} options.spec Her specification.
  * @param {number} [options.x=0]
  * @param {number} [options.z=0]
  * @param {number} [options.mast=0.52] The radius kept clear about a mast.

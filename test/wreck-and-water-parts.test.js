@@ -7,13 +7,18 @@ import { GB } from '../geometry/builder/builder.js';
 import { createHouseKit } from '../geometry/towns/house-kit.js';
 import { createUnitShapes } from '../geometry/builder/primitives.js';
 import { flotsam } from '../geometry/props/flotsam-parts.js';
+import { headHeap } from '../geometry/props/head-heap.js';
 import { rakedSand } from '../geometry/props/raked-sand.js';
-import { stoveHole } from '../geometry/ships/stove-hull.js';
+import { shipLines } from '../geometry/ships/ship-lines.js';
+import { onHullSide, stoveHole } from '../geometry/ships/stove-hull.js';
+import { mulberry32 } from '../math/numbers/random.js';
+import { placesApart } from '../math/plane/apart.js';
 import { createShipAtSea, shipStops } from '../motion/ships/ship-at-sea.js';
 import { createChainStorm } from '../rendering/props/chain-storm.js';
 import { createFallingDrops } from '../rendering/effects/falling-drops.js';
 import { coverHand } from '../rendering/people/covered-hand.js';
 import { createRaceSheet } from '../rendering/water/race-sheet.js';
+import { createStarWater } from '../rendering/water/star-water.js';
 import { createWaterRings } from '../rendering/water/water-rings.js';
 
 function madeBy(part, told) {
@@ -151,4 +156,64 @@ test('a storm of chains strikes over its arc while it rages, and is still before
   const before = struck.length;
   pass(12, 15);
   assert.ok(struck.length === before && !storm.chains.mesh.visible);
+});
+
+test('a place on a hull faces out of her side, upright along her planks, on either side and either way round', () => {
+  const lines = shipLines({ L: 9, beam: 2, draught: 0.9, waist: 0.7, stern: 'pointed' });
+  for (const side of [-1, 1])
+    for (const turned of [false, true]) {
+      const frame = onHullSide(lines, { along: 3, up: 0.6, side, turned }),
+        [across, up, out, at] = [0, 1, 2, 3].map(column => new Vector3().setFromMatrixColumn(frame, column)),
+        way = turned ? -1 : 1;
+      assert.ok(Math.abs(frame.determinant() - 1) < 1e-9, 'not mirrored');
+      assert.ok(Math.abs(across.y) < 0.4 && up.y > 0.5);
+      assert.ok(out.x * side * way > 0.5 && at.x * side * way > 0.3, `out of side ${side}`);
+      assert.ok(Math.abs(at.y - 0.6) < 1e-9 && Math.abs(at.z - 3 * way) < 1e-9);
+    }
+});
+
+test('heads lie in a low heap, two eyes each, and the same heap for the same seed', () => {
+  const shapes = createUnitShapes(),
+    heap = seed => {
+      const into = new GB(),
+        eyes = headHeap(into, shapes, { count: 12, x: 5, z: -2, wide: 1.3, deep: 0.8, high: 0.4, seed });
+      return { eyes, position: into.parts(false).position };
+    },
+    { eyes, position } = heap(4);
+  assert.equal(eyes.length, 24);
+  for (const { centre, forward, radius } of eyes) {
+    assert.ok(Math.abs(centre[0] - 5) < 1.7 && Math.abs(centre[2] + 2) < 1.2 && centre[1] < 0.9 && radius > 0);
+    assert.ok(Math.abs(Math.hypot(...forward) - 1) < 1e-6);
+  }
+  assert.deepEqual(heap(4).position, position);
+  assert.notDeepEqual(heap(5).position, position);
+});
+
+test('things strewn apart keep their distance and their ground, and are fewer where there is no room', () => {
+  const ground = { wide: 700, deep: 500, keeps: (x, z) => Math.hypot(x, z) > 50 },
+    places = placesApart({ ...ground, count: 20, apart: 34, random: mulberry32(7) });
+  assert.equal(places.length, 20);
+  for (const [i, [x, z]] of places.entries()) {
+    assert.ok(Math.abs(x) <= 350 && Math.abs(z) <= 250 && Math.hypot(x, z) > 50);
+    for (const other of places.slice(0, i)) assert.ok(Math.hypot(other[0] - x, other[1] - z) >= 34);
+  }
+  assert.ok(placesApart({ ...ground, count: 200, apart: 200, random: mulberry32(7) }).length < 20);
+});
+
+test('star water is painted with as many stars as it is told and lit by nothing', () => {
+  let stars = 0;
+  const pen = {
+    createRadialGradient: () => ({ addColorStop() {} }),
+    fillRect() {},
+    beginPath() {},
+    arc: (x, y, radius) => void (stars += x >= 0 && x <= 256 && y >= 0 && y <= 256 && radius > 0),
+    fill() {},
+  };
+  globalThis.document = { createElement: () => ({ getContext: () => pen }) };
+  try {
+    const water = createStarWater({ stars: 120, size: 256 });
+    assert.ok(water.isMeshBasicMaterial && water.map && !water.fog && stars === 120);
+  } finally {
+    delete globalThis.document;
+  }
 });

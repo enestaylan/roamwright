@@ -16,7 +16,7 @@
  * @module
  */
 import * as THREE from 'three';
-import { createRippleRingMaterial } from '../effects/effects-water-rises.js';
+import { createRippleRingMaterial } from './ripple-ring.js';
 
 const OVER = 0.006, // metres over the water, so that the two do not fight
   LONG_AGO = -1e4;

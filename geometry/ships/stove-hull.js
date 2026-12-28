@@ -22,11 +22,9 @@
 import { Matrix4, Quaternion, Vector3 } from 'three';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU } from '../../math/numbers/scalar.js';
-import { inFrame } from '../builder/assemble.js';
+import { inFrame, jointAt } from '../builder/assemble.js';
 import { placedPart } from '../builder/placed-part.js';
 import { C } from '../builder/primitives.js';
-import { writeShared } from '../props/shared-corners.js';
-import { uprightJoint } from '../towns/house-parts.js';
 import { brokenTimber } from './ship-wreckage.js';
 
 const EDGE = 26; // corners of the hole's edge
@@ -54,12 +52,16 @@ export const stoveHole = placedPart(
       swells = [chance() * TAU, chance() * TAU],
       reach = y => (wide / 2) * Math.sqrt(Math.max(0, 1 - ((2 * y) / high) ** 2)); // of the hole, so far over its middle
     inFrame(into, own, () => {
-      const edge = Array.from({ length: EDGE }, (_, i) => {
-        const a = (i / EDGE) * TAU,
-          strays = 1 + ragged * (0.6 * Math.sin(3 * a + swells[0]) + 0.4 * Math.sin(7 * a + swells[1]));
-        return [Math.cos(a) * (wide / 2) * strays, Math.sin(a) * (high / 2) * strays, 0.004, 0, 0, 1, 1];
-      });
-      writeShared(builder, [[0, 0, 0.004, 0, 0, 1, 1], ...edge], edge.flatMap((_, i) => [0, 1 + i, 1 + ((i + 1) % EDGE)]), C(dark)); // prettier-ignore
+      const [red, green, blue] = C(dark),
+        edge = Array.from({ length: EDGE }, (_, i) => {
+          const a = (i / EDGE) * TAU,
+            strays = 1 + ragged * (0.6 * Math.sin(3 * a + swells[0]) + 0.4 * Math.sin(7 * a + swells[1]));
+          return [Math.cos(a) * (wide / 2) * strays, Math.sin(a) * (high / 2) * strays];
+        });
+      if (builder.pb) builder.endPart(); // the dark is a part of its own
+      for (const [i, corner] of edge.entries())
+        for (const [x, y] of [[0, 0], corner, edge[(i + 1) % EDGE]]) builder.raw(x, y, 0.004, 0, 0, 1, red, green, blue);
+      if (builder.pb) builder.endPart();
       const rows = Math.ceil(high / strake / 2);
       for (let row = -rows; row <= rows; row++)
         for (const side of [-1, 1]) {
@@ -82,7 +84,7 @@ export const stoveHole = placedPart(
           );
         }
     });
-    return { through: { ...uprightJoint(own, [0, 0, 0], { wide }), high } };
+    return { through: { ...jointAt(own, 0, wide), high } };
   },
 );
 
