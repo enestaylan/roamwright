@@ -7,7 +7,7 @@
  * @module
  */
 import { KIND, TAG_STEPS } from '../../geometry/bodies/garment-tags.js';
-import { PART, SEWN } from '../../geometry/people/sewn-lines.js';
+import { IRONED, PART, SEWN } from '../../geometry/people/sewn-lines.js';
 
 const CUFF = 62; // how deep a shirt's cuff is, millimetres
 const float = value => value.toFixed(4);
@@ -68,6 +68,14 @@ const COLOUR = /* glsl */ `
     else if (part > 3.5) bent = hung = 0.06;
     vec4 rumple = mix(texture2D(uCrumple, lies.zy * 0.0031), texture2D(uCrumple, lies.xy * 0.0031), ahead),
       fine = mix(texture2D(uCrumple, lies.zy * 0.0113 + 0.31), texture2D(uCrumple, lies.xy * 0.0113 + 0.31), ahead);
+    if (vCut.z >= ${float(IRONED)} && part < 3.5) {
+      // ironed: of all creases only soft long folds, down from the shoulder and at the elbow's bend
+      vec2 long_ = vec2(0.0021, 0.0005);
+      rumple = mix(texture2D(uCrumple, lies.zy * long_), texture2D(uCrumple, lies.xy * long_), ahead);
+      fine = vec4(0.0);
+      bent *= part == ${float(PART.sleeve)} ? 0.3 : 0.1;
+      hung *= 0.6;
+    }
     float folds = bent * rumple.r + hung * rumple.g;
     // at the armhole a sleeve's numbers meet the trunk's, and mean nothing between the two: what is drawn by them ends short of it
     bool spans = abs(vPart - part) > 0.004;
@@ -80,7 +88,7 @@ const COLOUR = /* glsl */ `
       float dark = 0.0, thread = 0.0, tall = 0.0;
       bool denim = stuff == ${KIND.denim}, knit = stuff == ${KIND.knit}, jeans = sewnHas(${float(SEWN.jeans)});
       // a hem is turned in and sewn down
-      float hem = vCut.z;
+      float hem = mod(vCut.z, ${float(IRONED)});
       if (hem > 0.5 && !sewnHas(${float(SEWN.ribbed)})) {
         float off = edge - hem;
         tall += 0.5 * smoothstep(1.2, -1.2, off);

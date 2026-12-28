@@ -66,8 +66,9 @@ export const person = {
     heads: 7.7,
     neck: 1.28,
     neckLong: 0.95,
-    slope: 1.06,
-    shoulders: 1.07,
+    slope: 1.3,
+    square: 0.025,
+    shoulders: 1.09,
     chest: 1.1,
     depth: 1.06,
     waist: 0.95,
@@ -89,14 +90,16 @@ export const person = {
       pocket: true,
       cuffs: true,
       collar: { close: 0.006, belly: 0.0012 },
-      deep: 0.02,
-      folds: 0.8,
-      wide: 1.17,
-      hips: 1.12,
+      deep: 0.01,
+      ironed: true,
+      folds: 0.25,
+      stiff: 0.55,
+      wide: 1.13,
+      hips: 1.15,
       flanks: 0.16,
-      lean: 0.1,
+      lean: 0.2,
       arms: 1.34,
-      mouth: 1.42,
+      mouth: 1.36,
       sleeve: 0.575,
       button: 0xdcdcd2,
       open: [
@@ -205,17 +208,15 @@ export const person = {
   },
 };
 
-// What he does with his hands while he stands: both hang easily, now the one and now the other a little forward.
-const AT_EASE = [
-  [
-    [-0.02, 0.06, 0.12, -0.38, 0.04, 0, -0.1],
-    [0.05, 0.05, 0.12, -0.24, 0, 0, 0],
-  ],
-  [
-    [0.03, 0.05, 0.12, -0.26, 0, 0, 0],
-    [-0.01, 0.06, 0.12, -0.36, 0.04, 0, -0.1],
-  ],
-];
+// What he does with his hands while he stands: both hang close and loose, now the one and now the other a little forward, and at times
+// the thumb of the right one is hooked where the pocket is.
+const LEFT = [0.02, 0.05, 0.045, -0.22, 0, 0, 0],
+  RIGHT = [-0.02, 0.04, 0.045, -0.3, 0.04, 0, -0.05],
+  AT_EASE = [
+    [LEFT, RIGHT],
+    [RIGHT, LEFT],
+    [LEFT, [0.48, -0.51, 0.45, -1.2, 0.58, 0.63, -0.02]],
+  ];
 
 /**
  * Makes him, with what he wears.
@@ -224,7 +225,7 @@ const AT_EASE = [
  */
 export function createGraduate({ bare = false, ...words } = {}) {
   const him = createPerson({ ...person, ...words }, { kinds: todaysGarments(), material: sewnClothes() });
-  him.move('stand', { habits: AT_EASE });
+  him.move('stand', { habits: AT_EASE, hands: 'slack' });
   if (!bare) wearGlasses(him, GLASSES);
   return him;
 }

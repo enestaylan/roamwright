@@ -64,6 +64,7 @@ const WRIST = 0.645, // down the arm from the shoulder's joint
   NECKED = [1.4, 1.6], // over which heights the shoulders pass into the neck, whose breadth is its own
   KEEPS = [1.24, 1.5], // over which heights a starved trunk passes into the neck, which carries the same head and keeps its bones' depth
   NECK_DEEP = 0.4, // how much of what a neck is thicker it is before and behind: muscle lies at its sides, over the same bones
+  SQUARED = [0.03, 0.17, 1.28, 1.42, 0.2], // from where to where across, and up, the shoulders are lifted that stand squarer, and how far down the arm,
   NECK_HALF = 0.055, // half that breadth, and the shoulders beyond it are moved out no further
   THIGHS_APART = 0.05, // how much further apart the legs stand for each part that their girth is more: thicker thighs need the room
   BESIDE = 0.052,
@@ -190,7 +191,7 @@ function createBuild({
   bony = muscle,
 }) {
   const over = breadth - 1,
-    { shoulders = 1, arms = 1, legs = 1 } = proportions ?? {},
+    { shoulders = 1, arms = 1, legs = 1, square = 0 } = proportions ?? {},
     sx = (SHOULDER_AT[fem] + 0.06 * over) * shoulders,
     lx = HIP_AT[fem] + 0.045 * over + THIGHS_APART * (legs - 1),
     arm = (1 + 0.55 * over) * (1 - WASTED[1] * gaunt) * arms,
@@ -209,7 +210,8 @@ function createBuild({
       trunk = lerp(1 - WASTED[0] * gaunt, 1, sstep(KEEPS[0], KEEPS[1], y));
     let tx = (x * (1 + _b[0] * over) * _own[0] + n * clamp(x, -NECK_HALF, NECK_HALF)) * trunk,
       tz = (z * (1 + _b[1] * over) * _own[1] + n * NECK_DEEP * clamp(z, -NECK_HALF, NECK_HALF)) * trunk;
-    const ty = y;
+    // squarer shoulders stand higher at their ends, over a joint that stays where it is
+    const ty = square ? y + square * sstep(SQUARED[0], SQUARED[1], Math.abs(x)) * sstep(SQUARED[2], SQUARED[3], y) : y;
     if (belly) {
       const up = y - PAUNCH.at,
         l = Math.hypot(tx, tz) || 1,
@@ -241,7 +243,7 @@ function createBuild({
         thick = arms === 1 ? arm : (arm / arms) * armShareAt(arms, s),
         fuller = muscle ? 1 + armRelief(s, Math.atan2(z, off), muscle) / Math.max(0.02, Math.hypot(off, z)) : 1,
         ax = side * (sx + SIN * s + COS * off * thick * fuller),
-        ay = SHOULDERS - COS * s + SIN * off * thick * fuller,
+        ay = SHOULDERS - COS * s + SIN * off * thick * fuller + (square && square * sstep(SQUARED[4], 0, s)),
         az = z * thick * fuller;
       tx = lerp(tx, ax, a);
       out[1] = lerp(ty, ay, a);

@@ -32,7 +32,7 @@ import { layStrap } from './figure-straps.js';
 import { KIND, garmentTag } from '../bodies/garment-tags.js';
 import { C } from '../builder/primitives.js';
 import { SCARVES_TODAY } from './scarves-today.js';
-import { PART, SEWN } from './sewn-lines.js';
+import { IRONED, PART, SEWN } from './sewn-lines.js';
 import { addShoes } from './shoes-today.js';
 import { armGirth, trunkGirth } from './trunk-girth.js';
 import { BELT_AT } from './wardrobe.js';
@@ -333,7 +333,7 @@ const UNDONE = [
   // a coat's collar goes round a scarf, flat on the shoulders
   roundScarf = ({ over }, how) => (over.some(({ cut }) => cut === 'scarf') ? { ...how, stand: how.stand * 0.4, close: 0.03 } : how),
   TAILORED = { stand: 0.028, falls: 0.045, point: 0.05, close: 0.017 };
-const cutBytes = (bits, rib = 0, low = 0) => [bits, rib, Math.round(low * 100)];
+const cutBytes = (bits, rib = 0, low = 0, ironed = false) => [bits, rib + (ironed ? IRONED : 0), Math.round(low * 100)];
 
 /** The patterns, by the name a look's `wears` gives as `cut` (wardrobe.js, `PATTERNS`, has what a row means). */
 export const GARMENTS_TODAY = Object.freeze({
@@ -391,7 +391,7 @@ export const GARMENTS_TODAY = Object.freeze({
     usual: { arms: 1.14, mouth: 1.15, stiff: 0.32, hips: 1.02, hem: 0.875, neck: { loose: -0.004 }, open: UNDONE },
     cloth: 'linen',
     goes: 'gown',
-    sewn: ({ hem, pocket }) => cutBytes(SEWN.buttoned | (pocket ? SEWN.pockets : 0), 9, hem),
+    sewn: ({ hem, pocket, ironed }) => cutBytes(SEWN.buttoned | (pocket ? SEWN.pockets : 0), 9, hem, ironed),
     trims: on => {
       const { open = UNDONE, hem = 0.875, button = 0xe4e0d6, cuffs, collar } = on.clothing;
       addFoldedCollar(on, { ...(open ? { gap: gapOf(open), close: 0.009, spread: 0.7 } : { open: 0.02, close: 0.003 }), ...collar });

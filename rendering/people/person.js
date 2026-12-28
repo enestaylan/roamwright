@@ -22,6 +22,7 @@ import * as THREE from 'three';
 import { createFigureBuilder } from '../../geometry/people/figure-body.js';
 import { lookOf, ofPeople } from '../../geometry/people/people-look.js';
 import { putParts } from '../../geometry/people/person-parts.js';
+import { easeGrip, gripShape } from '../../motion/people/figure-grip.js';
 import { createMovement } from '../../motion/people/movement.js';
 import { RENDER_LAYERS } from '../gpu/context.js';
 import { createFigureMaker } from './figure-maker.js';
@@ -62,7 +63,8 @@ const plainMaterials = () =>
  * @property {THREE.Group} group What to put into your scene: the person stands on its origin and faces +z.
  * @property {Object<string, Object<string, Joint | Joint[]>>} parts The parts by name (`trunk`, `head`, `leftArm`, `rightHand` …) with the joints of each.
  * @property {(name: string, how?: object) => object} move Begins a movement by its name (motion/people/movement.js) and gives it back: `travels`, how many
- *   metres a second it goes, and `seconds`, how long it takes.
+ *   metres a second it goes, and `seconds`, how long it takes. `hands` says how empty hands are held meanwhile: `'open'`, or `'slack'` as they hang when nobody
+ *   minds them (figure-grip.js, `gripShape`).
  * @property {(seconds: number, eye?: THREE.Vector3) => void} update Poses them so many seconds into it. Told where the `eye` is (the camera's position in the
  *   world), it shows their plain body from 27 metres on and the near one again within 24.
  * @property {(thing: THREE.Object3D, on: string) => THREE.Object3D} hang Hangs something of yours on a joint, `'rightHand.palm'`: it goes with the part from then on.
@@ -135,8 +137,13 @@ export function createPerson(words = {}, { detail = 0, material, head, kit = {},
   // a world's people stand on the layer that its still water leaves out; one made alone is seen by a camera that knows of no layers
   figure.group.traverse(one => one.layers.enable(RENDER_LAYERS.main));
   let movement = null;
-  const move = (name, { pace = 1, ...how } = {}) => {
+  const move = (name, { pace = 1, hands = 'open', ...how } = {}) => {
     // whoever is taller takes longer over a step, by the root of their height
+    for (const grip of [figure.gripL, figure.gripR])
+      if (grip) {
+        gripShape(grip, hands, (seed * 0.317 + grip.s * 0.23 + 1) % 1);
+        easeGrip(grip, grip.takes);
+      }
     movement = createMovement(name, { seed: (seed * 0.618) % 1, ...how, pace: pace / Math.sqrt(tall), bones: figure, list: kinds });
     return { ...movement, travels: movement.travels * tall };
   };
