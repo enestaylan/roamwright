@@ -32,7 +32,10 @@ Everything is in metres, x to the east, z to the **south**, heights over the sea
 | `streets`    | `{ line, kind, width }`                                                           | The width, by the kind; a bridge where one crosses a river, high enough for its water (`mapBridges`) |
 | `footprints` | `{ outline, holes, height, storeys, kind }`                                       | Height and storeys, from the size of the house and its neighbours; whole houses, if you ask          |
 | `quays`      | `{ line, height }` with the land on their left                                    |                                                                                                      |
+| `spots`      | `{ x, z, height, reach }`: single measured heights, as a map prints them          | Nothing; they hold a level square or the head of a stair that the grid is too wide to show           |
 | `trees`      | `{ x, z, height }`                                                                | Woods, on ground that is free (`mapTrees`; `woods: null` for none)                                   |
+
+A long line may be written short in a data file, as `'0,12 40,-3 55,-8'`: {@link geometry/maps/map-features!readMapLine readMapLine} reads it. [`examples/galata-ground/`](https://github.com/enestaylan/roamwright/tree/main/examples/galata-ground) is a real hill town so written, with its notices, for any world that stands there.
 
 What is made up comes from a seed: the same data and the same seed make the same place.
 
