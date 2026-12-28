@@ -1,0 +1,78 @@
+/**
+ * Rooms people work, learn and wait in today: an office, a room of computers, a class, a table for a seminar, a waiting room. Each a list as `ROOM_USES` has it, for
+ * `furnishRoom`; its front wall, +z, has the door and its back wall the board. Told less room they hold less.
+ *
+ * ```js
+ * import { startRoom } from 'roamwright/geometry/rooms/room-frame.js';
+ * import { furnishRoom } from 'roamwright/geometry/rooms/room-uses.js';
+ *
+ * import { WORKPLACES } from 'roamwright/geometry/rooms/workplace-uses.js';
+ *
+ * const room = { wide: 9, deep: 7, doors: [[3.6, 3.5]] };
+ * furnishRoom(startRoom('lab', { x: 0, z: 0 }), 'computerRoom', room);
+ * const withoutScreen = WORKPLACES.classroom.filter(({ thing }) => thing !== 'rollScreen'); // or one of them changed
+ * furnishRoom(startRoom('class', { x: 20, z: 0 }), withoutScreen, room);
+ * ```
+ *
+ * @level place
+ * @module
+ */
+
+/**
+ * What stands in each such room and where, what matters most first; `ROOM_USES` has them all, and a world changes a copy.
+ *
+ * @type {Object<string, import('./room-uses.js').Placed[]>}
+ */
+export const WORKPLACES = {
+  office: [
+    {
+      thing: 'officeDesk',
+      along: [0.5, 0.32],
+      yaw: Math.PI, // whoever works at it sees the door
+      bears: [
+        ['monitor', -0.2, -0.3],
+        ['keyboard', -0.2, 0.35],
+        ['deskPhone', 0.72, -0.1],
+        ['papers', 0.42, 0.3],
+      ],
+    },
+    { thing: 'swivelChair', along: [0.5, 0.06] },
+    { thing: 'steelShelves', against: 'left', along: 0.3 },
+    { thing: 'filingCabinet', against: 'right', along: 0.2 },
+    { thing: 'shellChair', against: 'left', along: 0.85, off: 0.1 },
+    { thing: 'shellChair', against: 'right', along: 0.75, off: 0.1 },
+    { thing: 'glassCabinet', against: 'back', along: 0.05, least: 14 },
+  ],
+  computerRoom: [
+    {
+      thing: 'computerPlace',
+      along: [0.5, 0.55],
+      rows: [6, 5],
+      yaw: Math.PI,
+      beside: 0.02,
+      aisle: 0.95,
+      seats: 'swivelChair',
+      sides: 1,
+      many: 1,
+    },
+    { thing: 'officeDesk', against: 'back', along: 0.9, off: 0.2 },
+    { thing: 'rollScreen', against: 'back', along: 0.4, off: 0 },
+  ],
+  classroom: [
+    { thing: 'tabletChair', along: [0.5, 0.7], rows: [8, 7], yaw: Math.PI, beside: 0.1, aisle: 0.32 },
+    { thing: 'tubeTable', against: 'back', along: 0.75, off: 0.8 },
+    { thing: 'rollScreen', against: 'back', along: 0.2, off: 0 },
+  ],
+  seminarRoom: [
+    { thing: 'tubeTable', along: [0.5, 0.5], rows: [3, 1], beside: 0, seats: 'shellChair', sides: 2, bears: [['laptop', 0.4, 0.3]] },
+    { thing: 'wallScreen', against: 'back', along: 0.5, off: 0, up: 1.45 },
+    { thing: 'steelShelves', against: 'left', along: 0.1, least: 18 },
+  ],
+  waitingRoom: [
+    { thing: 'beamSeats', against: 'back', along: 0.5 },
+    { thing: 'beamSeats', against: 'left', along: 0.5 },
+    { thing: 'tubeTable', along: [0.5, 0.5], bears: [['papers', 0, 0]] },
+    { thing: 'shellChair', against: 'right', along: 0.3, off: 0.08 },
+    { thing: 'shellChair', against: 'right', along: 0.7, off: 0.08 },
+  ],
+};
