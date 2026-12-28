@@ -75,8 +75,8 @@ export const HILL = Object.freeze({
   ],
 });
 
-/** Single heights that the grid is too wide to hold, `[x, z, metres, how far each reaches]`: the level square and what falls away from it. */
 // prettier-ignore
+/** Single heights that the grid is too wide to hold, `[x, z, metres, how far each reaches]`: the level square and what falls away from it. */
 export const SPOTS = Object.freeze([
   [0, -22, 42.7, 26],
   [12, -31, 42.9, 26],
@@ -98,8 +98,8 @@ export const SPOTS = Object.freeze([
   [56, 11, 35.4, 22],
 ]);
 
-/** The streets, the nearest to the tower first. `width` is from house to house, `steps` how many a stair has. */
 // prettier-ignore
+/** The streets, the nearest to the tower first. `width` is from house to house, `steps` how many a stair has. */
 export const STREETS = Object.freeze([
   { kind: 'steps', width: 1.8, surface: 'slabs', steps: 16, line: '-0.8,7 -3.8,4.8 -5.2,2.5 -8.4,-0.9' },
   { name: 'Büyük Hendek Caddesi', kind: 'residential', width: 6.4, surface: 'setts', line: '0.3,13.7 -6.3,5.2 -10.4,-5.2 -16.5,-13.3 -24.5,-25.3' },
@@ -273,12 +273,13 @@ export const STREETS = Object.freeze([
   { name: 'Vekilharç Sokağı', kind: 'residential', width: 5.5, line: '298.1,27.6 335.5,71' },
 ]);
 
-/** The open square about the tower, and the strip of trees between it and the old wall. */
+/** The open square about the tower. */
 export const SQUARE =
   '7.6,11.7 0.3,13.7 -6.3,5.2 -10.4,-5.2 -16.5,-13.3 -24.5,-25.3 -13.4,-34.3 -5.5,-39.6 1.3,-37.7 11.7,-37.2 21.4,-34.7 ' +
   '28.6,-33.9 31.8,-24.7 26.9,-23.4 22.6,-27.6 14.4,-31.4 3.3,-31.9 3.6,-28.7 13.5,-29.1 17.8,-27.2 13.8,-26.6 14.3,-24.3 ' +
   '16,-20.3 14.7,-19.8 12.6,-21.3 11.6,-23.2 8.9,-24.2 8.4,-21.3 11.4,-16.7 10.1,-15.6 11.6,-13.1 14.6,-9.9 15.4,-8.1 ' +
   '16.7,-3.8 15.8,5.2 18.7,7.8 18.7,11.9 13.8,14.6 7.6,11.7';
+/** The strip of trees between the square and the old wall. */
 export const GARDEN =
   '20.5,-21 24.4,-19.4 25.6,-17.2 24.9,-13.9 26,-12 24.4,-12.7 21.7,-12.7 20.2,-12.2 20.2,-9.7 21.2,-6.1 22.3,-4.5 ' +
   '27.6,-0.2 27.7,3.4 24.5,4.9 23.4,6.3 22.6,11.3 21.4,13.2 18.7,11.9 18.7,7.8 15.8,5.2 16.7,-3.8 14.6,-9.9 11.6,-13.1 ' +
@@ -287,7 +288,7 @@ export const GARDEN =
 /** What still stands of the town's wall: from its southern end round to the square. */
 export const OLD_WALL = '28.1,-11 26,-19.1 21.7,-26.5 13.1,-30.6 4.2,-30.7';
 
-/** The shores as the map has them, the land on the left: the north side of the Golden Horn and the Bosphorus, and the old city's side. */
+/** The shore north of the Golden Horn and along the Bosphorus as the map has it, the land on the left. */
 export const NORTH_SHORE =
   '-1827,-1028 -1500,-1010 -1200,-960 -930,-760 -720,-640 -660.3,-548.5 -648.6,-535.4 -634.2,-494.7 -645.4,-486.3 ' +
   '-603.6,-431.7 -616.2,-408 -577.9,-363.7 -588.6,-348.1 -641.6,-366.7 -680.1,-262.6 -670.8,-235.2 -647.3,-227.9 ' +
@@ -297,6 +298,7 @@ export const NORTH_SHORE =
   '-257.2,408.4 -198.1,407.1 -163.5,415.7 -118.5,431.5 -113.5,436.8 -88.6,435.2 -84,430.4 -79.3,434.9 -66.2,424.2 ' +
   '-56.3,420.5 -31,417 -22.1,423.3 -9.4,424.8 1,423.5 4.8,418.1 47.1,432.7 83.2,452.6 128.8,444.5 191.2,427.4 211.4,505.4 ' +
   '237,500 217.9,420.8 228.8,417.8 303.3,368.1 310.9,377.2 697.9,38.2 1208.8,-276.5';
+/** The old city's shore along the Golden Horn as the map has it, the land on the left. */
 export const SOUTH_SHORE =
   '101.4,910.8 104,904 75.4,889.2 68.6,893.9 50.8,885.7 5.9,861.9 10.2,853.9 -17.7,839.6 -21.4,847 -80,816.4 -81.4,808.1 ' +
   '-99.2,811.5 -97.5,819.2 -170.7,832.5 -215.3,809.7 -235.9,811.7 -298.3,769.5 -296.1,765.1 -332.5,744.5 -334.4,747.8 ' +
@@ -312,8 +314,8 @@ export const BRIDGES = Object.freeze({
   ataturk: { name: 'Atatürk Köprüsü', line: '-541,26 -938,269', width: 25 },
 });
 
-/** The great buildings seen from here, by their middles. */
 // prettier-ignore
+/** The great buildings seen from here, by their middles. */
 export const LANDMARKS = Object.freeze([
   { name: 'Arap Camii', x: -261, z: 143 },
   { name: 'Kemankeş Karamustafa Paşa Camii', x: 213, z: 322 },
@@ -338,11 +340,11 @@ export const LANDMARKS = Object.freeze([
   { name: 'Mihrimah Sultan Camii', x: 3510, z: -132 },
 ]);
 
+// prettier-ignore
 /**
  * Beyond the map: heights and shores set by hand from what is commonly known of the city, true in their order and not to the metre
  * (`estimate`). `FAR_HEIGHTS` is `[x, z, metres]` for hills and valleys; the shores go on from the ends of the mapped ones.
  */
-// prettier-ignore
 export const FAR_HEIGHTS = Object.freeze([
   // the old city: the palace's point, the ridge of the great mosques, the valley under the aqueduct, and its western hills
   [827, 1418, 42], [650, 1230, 16], [489, 1893, 38], [208, 2236, 33], [-165, 2520, 8], [-316, 1690, 52], [-747, 1697, 57],
@@ -354,8 +356,8 @@ export const FAR_HEIGHTS = Object.freeze([
   // Asia
   [3480, -160, 9], [3350, 600, 34], [3700, 60, 55], [3300, 1600, 26], [3750, 2500, 30], [3750, -900, 60],
 ]);
-/** Where the mapped shores go on, from their ends to the edge of the land: the west and east of each side, and Asia's shore. */
 // prettier-ignore
+/** Where the mapped shores go on, from their ends to the edge of the land: the west and east of each side, and Asia's shore. */
 export const FAR_SHORES = Object.freeze({
   northWest: '-2700,-1950 -2450,-1500 -2150,-1150',
   northEast: '1171,-367 1290,-560 1580,-1010 1980,-1420 2460,-1880 2900,-2400',
