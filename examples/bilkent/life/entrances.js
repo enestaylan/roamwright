@@ -3,7 +3,7 @@
  * @module
  */
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
-import { nearestSide } from 'roamwright/geometry/premises/level-faces.js';
+import { doorInWall } from 'roamwright/motion/towns/place-spots.js';
 import { HOUSES } from '../data/houses.js';
 
 const NEAR = 1; // metres a door may be from the wall it is told for
@@ -24,15 +24,10 @@ const houses = HOUSES.map(house => ({ ...house, outline: readMapLine(house.line)
  */
 export const entrances = ENTRANCES.flatMap(({ busy, at }) =>
   readMapLine(at).map(([x, z]) => {
-    const [{ house, at: wall, side }] = houses
-        .map(each => ({ house: each, ...nearestSide(each.outline, [x, z]) }))
-        .sort((a, b) => a.off - b.off),
-      { outline } = house,
-      [ax, az] = outline[side],
-      [bx, bz] = outline[(side + 1) % outline.length],
-      area = outline.reduce((sum, [px, pz], i) => sum + outline.at(i - 1)[0] * pz - px * outline.at(i - 1)[1], 0),
-      out = Math.sign(area);
-    if (Math.hypot(x - wall[0], z - wall[1]) > NEAR) throw new Error(`An entrance at ${x},${z} is in no wall`);
-    return { x: wall[0], z: wall[1], yaw: Math.atan2((bz - az) * out, (ax - bx) * out), busy, house };
+    const [{ house, off, ...door }] = houses
+      .map(each => ({ house: each, ...doorInWall(each.outline, [x, z]) }))
+      .sort((a, b) => a.off - b.off);
+    if (off > NEAR) throw new Error(`An entrance at ${x},${z} is in no wall`);
+    return { ...door, busy, house };
   }),
 );

@@ -16,6 +16,7 @@
  * @need places for people to sit in a ring, on a step, on a wall, about a lawn
  * @module
  */
+import { nearestSide } from '../../geometry/premises/level-faces.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU, lerp } from '../../math/numbers/scalar.js';
 
@@ -88,6 +89,20 @@ export function rowAlong({ line, y, perch = 0, apart = 0.62, between = 1.5, back
     }
   } // prettier-ignore
   return stays;
+}
+
+/**
+ * A door of a house for the `doors` of `createPlacePeople`: in the wall nearest to a point, as the end of a map's path, looking out.
+ *
+ * @param {number[][]} outline The house's `[x, z]` corners, either way round.
+ * @param {number[]} point
+ * @returns {{ x: number, z: number, yaw: number, off: number }} `yaw` is the way one looks who comes out, radians, 0 to +z; `off` how far from the point the wall is, metres.
+ */
+export function doorInWall(outline, point) {
+  const { at, side, off } = nearestSide(outline, point),
+    [[ax, az], [bx, bz]] = [outline[side], outline[(side + 1) % outline.length]],
+    way = Math.sign(outline.reduce((sum, [x, z], i) => sum + outline.at(i - 1)[0] * z - x * outline.at(i - 1)[1], 0));
+  return { x: at[0], z: at[1], yaw: Math.atan2((bz - az) * way, (ax - bx) * way), off };
 }
 
 /**
