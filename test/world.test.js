@@ -225,6 +225,10 @@ test('the small map dims with the day, and the open one lies on the place', asyn
 
 test('who begins on the wing begins over the ground', async () => {
   const world = await createWorld({ ...small, start: { x: 3, z: 4, look: [0, 0], fly: true, up: 9 } });
+  assert.ok(
+    ['land', 'build', 'waiting'].every(step => world.took[step] >= 0),
+    'it tells how long each step took',
+  );
   assert.equal(world.visitor.going(), 'fly');
   assert.ok(world.camera.position.y > 8);
   world.dispose();

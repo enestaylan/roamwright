@@ -127,7 +127,8 @@ const breath = () => new Promise(done => setTimeout(done)); // the page draws an
  * @param {HTMLCanvasElement} [options.canvas] The page's first, or a new one that fills it.
  * @param {object} [options.host=globalThis] The browser's window.
  * @returns {Promise<object>} Once the world stands, whether the visitor is in or not: `renderer`, `scene`, `camera`, `worldGroup`, `canvas`,
- *   `kinds` as it was given, `spaces`, `homes`, each part by its name (null where there is none), `page`, `ground(x, z)`, `loop` and `dispose()`.
+ *   `kinds` as it was given, `spaces`, `homes`, each part by its name (null where there is none), `page`, `ground(x, z)`, `took`, how many milliseconds
+ *   each step of making it lasted (your own `build` and the `waiting` for textures and workers among them), `loop` and `dispose()`.
  * @throws {TypeError} In one line, for an option that is not there or holds what it cannot.
  */
 export async function createWorld(options = {}) {
@@ -169,7 +170,7 @@ export async function createWorld(options = {}) {
   const canvas = options.canvas ?? doc.querySelector('canvas') ?? newCanvas(doc, name);
   canvas.classList.add('wd-canvas');
   const id = name.toLowerCase().replace(/\W+/g, '-'),
-    world = { name, seed, kinds, canvas, homes: [], ...makes.context({ canvas }) },
+    world = { name, seed, kinds, canvas, homes: [], took: {}, ...makes.context({ canvas }) },
     { renderer, scene, camera, worldGroup, fxScene } = world,
     undo = [];
   for (const each of Object.keys(WORLD_PARTS)) world[each] ??= null;
@@ -185,7 +186,16 @@ export async function createWorld(options = {}) {
     pictureCame;
   const firstPicture = new Promise(resolve => (pictureCame = resolve)); // what is told stays until then
   const tell = () => bar?.show(step + 1, steps.length, say[steps[step]]);
+  let since = performance.now(),
+    timed = 'start';
+  // What has gone by since the last was called belongs to that one.
+  function clock(what) {
+    const now = performance.now();
+    world.took[timed] = Math.round((world.took[timed] ?? 0) + now - since);
+    [since, timed] = [now, what];
+  }
   async function begin(what) {
+    clock(what);
     step = Math.max(0, steps.indexOf(what));
     tell();
     await breath();
@@ -314,7 +324,9 @@ export async function createWorld(options = {}) {
     await world.films?.ready;
     makePage();
     world.loop = makeLoop();
+    clock('build');
     await build(world);
+    clock('waiting');
     await Promise.all([settled, world.stuffs?.ready, world.trees?.ready, world.sky?.ready, world.people?.ready]);
     world.lamps?.shineOn?.(worldGroup); // on whatever stands there by now, before any of it is drawn
     await begin('picture');
@@ -324,6 +336,7 @@ export async function createWorld(options = {}) {
     host.addEventListener('resize', fitPage);
     undo.push(() => host.removeEventListener('resize', fitPage));
     host.requestAnimationFrame(world.loop.frame);
+    clock('shown');
     return world;
   }
 
