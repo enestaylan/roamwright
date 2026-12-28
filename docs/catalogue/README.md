@@ -307,6 +307,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a narrow way split through rock, partly roofed, and a hewn wall across it](part.md#a-narrow-way-split-through-rock-partly-roofed-and-a-hewn-wall-across-it): `rockCleft`
 - [a nest of silk in a tree's forks](part.md#a-nest-of-silk-in-a-trees-forks): `silkNest`
 - [a net slung across a harbour, over a pit or under a high bridge](part.md#a-net-slung-across-a-harbour-over-a-pit-or-under-a-high-bridge): `createSlungNet`
+- [a net, a cage or a web of fire, thrown over somebody by a spell](part.md#a-net-a-cage-or-a-web-of-fire-thrown-over-somebody-by-a-spell): `createFireNet`
 - [a pack on someone's back or on the ground by a fire](part.md#a-pack-on-someones-back-or-on-the-ground-by-a-fire): `marchPack`
 - [a painter at work out of doors: an easel, a painting half done](part.md#a-painter-at-work-out-of-doors-an-easel-a-painting-half-done): `easel`
 - [a palace's or a fort's gate barred from inside, whole or battered](part.md#a-palaces-or-a-forts-gate-barred-from-inside-whole-or-battered): `barredGate`

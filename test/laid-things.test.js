@@ -13,6 +13,7 @@ import { pressedFruit } from '../geometry/props/pressed-fruit.js';
 import { spitRoast } from '../geometry/props/spit-roast.js';
 import { breachedWall } from '../geometry/towns/breached-wall.js';
 import { mulberry32 } from '../math/numbers/random.js';
+import { createFireNet } from '../rendering/effects/fire-net.js';
 import { createHeldFlames, tonguesOnCoals } from '../rendering/effects/held-flames.js';
 import { keepOnGround, layOnGround } from '../rendering/land/laid-on-ground.js';
 import { createLooseCloth } from '../rendering/props/loose-cloth.js';
@@ -114,17 +115,46 @@ test("a hunters' camp takes a world's own colours, one at a time", () => {
 test('held flames lick from their own roots, and those on coals are seated on the bed', () => {
   const tongues = tonguesOnCoals({ y: 1, wide: 0.6 }),
     { group, update } = createHeldFlames(tongues);
-  assert.equal(group.children.length, 7);
+  const [lit] = group.children,
+    tallest = i => Math.hypot(...lit.instanceMatrix.array.slice(i * 16 + 4, i * 16 + 7));
+  assert.equal(group.children.length, 1, 'one draw');
+  assert.equal(lit.count, 7);
   assert.ok(tongues.every(({ x, y, z }) => Math.hypot(x, z) < 0.3 && y <= 1 && y > 0.9));
   assert.ok(tongues[0].high > tongues[6].high, 'the tall ones in the middle');
-  const heights = () => group.children.map(({ scale }) => scale.y),
-    before = heights();
+  const before = tongues.map((_, i) => tallest(i));
   update(0.07);
-  assert.notDeepEqual(heights(), before);
-  assert.deepEqual(
-    group.children.map(({ position }) => position.y),
-    tongues.map(({ y }) => y),
-  );
+  tongues.forEach(({ x, y, z, high }, i) => {
+    assert.notEqual(tallest(i), before[i]);
+    assert.ok(tallest(i) > high * 0.69 && tallest(i) < high * 1.31);
+    assert.deepEqual([...lit.instanceMatrix.array.slice(i * 16 + 12, i * 16 + 15)], [...Float32Array.of(x, y, z)]);
+  });
+});
+
+test('a net of fire is knotted from its foot to its head, as wide as its rings, and flickers in three draws', () => {
+  const rings = [
+      [0.05, 0.9],
+      [0.9, 0.8],
+      [1.8, 0.3],
+    ],
+    { group, update } = createFireNet(rings, { knots: 10, ripple: 0, thick: 0.03 }),
+    box = new THREE.Box3().setFromObject(group.children[0]),
+    drawn = [];
+  group.traverse(node => node.isMesh && drawn.push(node));
+  assert.equal(drawn.length, 3);
+  assert.ok(drawn[0].geometry === drawn[1].geometry && drawn[2].material.forceSinglePass);
+  assert.throws(() => createFireNet(rings, { every: 0 }), RangeError);
+  assert.equal(drawn[0].count, 3 * 10 + 2 * 2 * 10, 'three hoops, and two threads up from each knot that has a ring over it');
+  assert.equal(drawn[2].count, 10, 'a tongue at every other knot over the first ring');
+  assert.ok(Math.abs(box.max.x - 0.9) < 0.03 && Math.abs(box.max.y - 1.8) < 0.03 && box.min.y > 0);
+  // every thread is short: it runs to the knots beside it, and to no other
+  const place = new THREE.Matrix4(),
+    longest = Math.max(
+      ...Array.from({ length: drawn[0].count }, (_, i) => (drawn[0].getMatrixAt(i, place), Math.hypot(...place.elements.slice(4, 7)))),
+    );
+  assert.ok(longest < 1.1, `${longest} m`);
+  const before = drawn[0].material.opacity;
+  update(0.2);
+  assert.notEqual(drawn[0].material.opacity, before);
 });
 
 test('a loose cloth bellies out and ripples, with its cords when it has any', () => {

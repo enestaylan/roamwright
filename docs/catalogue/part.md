@@ -2748,6 +2748,20 @@ const net = createSlungNet({
 });
 ```
 
+## A net, a cage or a web of fire, thrown over somebody by a spell
+
+`createFireNet` of `rendering/effects/fire-net.js`. A net of fire thrown over somebody or something by a power: strands of flame knotted into a mesh of diamonds, hung in rings from its foot to its head and drawn in wherever a ring is told narrower, with tongues that lick from its knots. All of it flickers, and is drawn in three goes.
+
+```js
+import { createFireNet } from 'roamwright/rendering/effects/fire-net.js';
+
+const net = createFireNet([[0.05, 0.9], [0.9, 0.8], [1.6, 0.5], [1.9, 0.2]], { knots: 12 }); // over a man on his knees
+scene.add(net.group);
+net.update(1 / 60);
+```
+
+**Gives back:** Its group, and what makes it flicker: called each frame with the seconds since the last.
+
 ## A pack on someone's back or on the ground by a fire
 
 `marchPack` of `geometry/props/pack-parts.js`. A soldier's or a traveller's pack: a soft sack that sags to its foot, drawn in under a flap that is buckled down before it, with straps to go over the shoulders behind and a pouch at each side it is told. A bedroll, a pan or a spade goes on its `top`, or at its `sides`.
