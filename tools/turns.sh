@@ -17,7 +17,7 @@
 # normal looks keep running beside it, and running normal turns are reniced (GATE_RENICE):
 #   SWEEP         frees stale turns, gate turns, holds, priority tickets and gate holds (immediately if the holder PID exited,
 #                 was reparented to PID 1, or belongs to a non-runner process after PID reuse, printing one line to stderr; or
-#                 after 20 minutes if unowned).
+#                 after 20 minutes if unowned). The first after that Mac started again takes away all that was left from before.
 #   COUNT         prints how full the Mac is for the caller, 0..3 (3: full, so a look that may run on either Mac goes to the
 #                 other one): for a normal caller the lanes' turns held, or 3 when the gate turns leave no room for
 #                 another look, or only the last turn is free to a lane that holds one; for a priority caller 3 less its free gate turns; 3 while a measurement holds the Mac (for
@@ -35,9 +35,9 @@
 #                 wait and resume times to stderr (no-op for priority callers).
 #   WATCH_PARENT  starts a detached-stdio background watcher checking the remote shell's parent ($PPID, e.g. sshd-session)
 #                 every RUNNER_WATCH_POLL seconds (default 1); when the parent exits, it terminates the run's process group
-#                 and descendants (SIGTERM, 2 s grace, then SIGKILL stubborn children so the shell runs its cleanup trap, then
+#                 and descendants (SIGTERM, the shell first, which else goes on past the command that ended, 2 s grace, then SIGKILL stubborn children so the shell runs its cleanup trap, then
 #                 SIGKILL the shell itself, free the turns it still held or had half given back, and last SIGKILL its group, which
-#                 holds the watcher). A Mac too busy for ps to answer ends nothing.
+#                 holds the watcher). A Mac too busy for ps to answer ends nothing. So it ends a run whose claim says "ended" (FLOOR_TAKE).
 #   STOP_WATCH    stops the watcher started by WATCH_PARENT when the run ends normally.
 #   FLOOR_TAKE    the one question of memory, asked by every run and make once it has its turn, a gate's too: it waits, however long,
 #                 until the Mac has the caller's need free beside RUNNER_FLOOR_KEEP MB that are never given out, beside what will
@@ -50,6 +50,15 @@
 #                 stand in turn-short/, a gate's first, and no try is counted against anybody meanwhile; those at work are in
 #                 turn-floor/<pid> ("<pid> <host> <normal|priority> <MB> <kind> <lane>"). RUNNER_FLOOR_WAIT ends the wait
 #                 after that many seconds with exit code 75, for a caller that may go elsewhere. Without RUNNER_FLOOR_KEEP nothing is asked.
+#                 In the first ten minutes after that Mac started, and whenever its load is above its cores, runs begin one at a
+#                 time: none in the first 30 s of another.
+#                 The first at work starts a watch, which ends with the last: every RUNNER_FLOOR_WATCH seconds (2) it reads the memory.
+#                 With less than RUNNER_FLOOR_KEEP MB free, or a GB more swapped out than three looks before, for three looks, or
+#                 under critical pressure at once, it writes "ended <why>" into the claim of the youngest at work, a lane's before
+#                 a gate's; that run's own watcher (WATCH_PARENT) ends it. The watch itself signals nobody. The next goes after six looks more, or two under
+#                 critical pressure.
+#   FLOOR_ENDED   the last word of an EXIT trap: a run the watch ended says so and exits 75: nothing is wrong with it, and its caller
+#                 asks again for room, on whichever Mac has it. The trap ignores HUP, INT and TERM first: the watcher sends more than one.
 #   FLOOR_SAYS    prints whether there is room for the caller now, and how the memory stands: "room: 14.1 GB free, ..." or "no room: ...".
 _turns_work="${RUNNER_WORK_DIR:-roamwright-work}"
 _turns_poll="${RUNNER_TURN_POLL:-2}"
@@ -60,9 +69,11 @@ _turns_gate_turns="${RUNNER_GATE_TURNS:-4}"
 _turns_lane="${RUNNER_LANE:-${RUNNER_REPO:-}}"
 _turns_lane=$(printf '%s' "${_turns_lane##*/}" | tr -c 'A-Za-z0-9._-' _)
 _turns_alive='case "$p" in 0|*[!0-9]*) alive=0 ;; *) alive=0; if kill -0 "$p" 2>/dev/null; then _tp=$(ps -o ppid= -p "$p" 2>/dev/null | tr -d " "); _tc=$(ps -o comm= -p "$p" 2>/dev/null | tr -d " "); _ta=$(ps -ww -o args= -p "$p" 2>/dev/null); if [ -z "$_tp" ] || [ -z "$_tc" ] || [ -z "$_ta" ]; then alive=1; elif [ "$_tp" != 1 ]; then case "${_tc##*/}" in sh|zsh|bash|dash|ksh|-sh|-zsh|-bash|-dash|-ksh) case "$_ta" in *"/'"$_turns_work"'/"*|*turn-held*|*turn-1*|*turn-gate*|*turns.sh*|*TAKE_TURN*|*HOLD_TURNS*) alive=1 ;; esac ;; esac; fi; fi ;; esac'
-SWEEP="for f in \$(find ~/$_turns_work -maxdepth 1 -type f -name 'turn-[0-9].pid' -o -maxdepth 1 -type f -name 'turn-g[0-9]*.pid' -o -maxdepth 1 -type f -name 'turn-[0-9]s.pid' -o -maxdepth 1 -type f -name 'turn-held.pid' 2>/dev/null); do [ -d \${f%.pid} ] || rm -f \$f; done; for t in \$(find ~/$_turns_work -maxdepth 1 -type d -name 'turn-[0-9]' -o -maxdepth 1 -type d -name 'turn-g[0-9]*' -o -maxdepth 1 -type d -name 'turn-[0-9]s' -o -maxdepth 1 -type d -name 'turn-held' 2>/dev/null); do p=; { read -r p _ <\$t.pid; } 2>/dev/null; if [ -n \"\$p\" ]; then $_turns_alive; if [ \"\$alive\" != 1 ]; then p2=; { read -r p2 _ <\$t.pid; } 2>/dev/null; if [ \"\$p2\" = \"\$p\" ]; then rm -f \$t.pid; rmdir \$t 2>/dev/null && echo \"removed a stale \$t left by pid \$p\" >&2; fi; fi; else if [ -n \"\$(find \$t -maxdepth 0 -mmin +20 2>/dev/null)\" ]; then rmdir \$t 2>/dev/null && echo \"removed a stale \$t left by pid unknown\" >&2; fi; fi; done; for g in \$(find ~/$_turns_work/turn-priority ~/$_turns_work/turn-wait ~/$_turns_work/turn-small ~/$_turns_work/turn-floor ~/$_turns_work/turn-short ~/$_turns_work/turn-gate -maxdepth 1 -type f 2>/dev/null); do p=; { read -r p _ <\$g; } 2>/dev/null; if [ -n \"\$p\" ]; then $_turns_alive; if [ \"\$alive\" != 1 ]; then p2=; { read -r p2 _ <\$g; } 2>/dev/null; [ \"\$p2\" = \"\$p\" ] && rm -f \$g && echo \"removed a stale \$g left by pid \$p\" >&2; fi; else if [ -n \"\$(find \$g -maxdepth 0 -mmin +20 2>/dev/null)\" ]; then rm -f \$g && echo \"removed a stale \$g left by pid unknown\" >&2; fi; fi; done; rmdir ~/$_turns_work/turn-gate 2>/dev/null || true"
+# _turns_booted: what is older than that Mac's start is nobody's, though another process may have its number now
+_turns_booted="_bs=\$(sysctl -n kern.bootsessionuuid 2>/dev/null); if [ -n \"\$_bs\" ] && ! grep -qxF -- \"\$_bs\" ~/$_turns_work/booted 2>/dev/null && [ -d ~/$_turns_work ]; then echo \"\$_bs\" >~/$_turns_work/booted.\$\$; touch -t \"\$(date -r \"\$(sysctl -n kern.boottime | sed 's/^[^=]*= *\([0-9]*\).*/\1/')\" +%Y%m%d%H%M.%S)\" ~/$_turns_work/booted.\$\$ && find ~/$_turns_work -mindepth 1 -maxdepth 2 -path '*/$_turns_work/turn-*' ! -newer ~/$_turns_work/booted.\$\$ -delete 2>/dev/null; mv -f ~/$_turns_work/booted.\$\$ ~/$_turns_work/booted; fi"
+SWEEP="$_turns_booted; for f in \$(find ~/$_turns_work -maxdepth 1 -type f -name 'turn-[0-9].pid' -o -maxdepth 1 -type f -name 'turn-g[0-9]*.pid' -o -maxdepth 1 -type f -name 'turn-[0-9]s.pid' -o -maxdepth 1 -type f -name 'turn-held.pid' 2>/dev/null); do [ -d \${f%.pid} ] || rm -f \$f; done; for t in \$(find ~/$_turns_work -maxdepth 1 -type d -name 'turn-[0-9]' -o -maxdepth 1 -type d -name 'turn-g[0-9]*' -o -maxdepth 1 -type d -name 'turn-[0-9]s' -o -maxdepth 1 -type d -name 'turn-held' 2>/dev/null); do p=; { read -r p _ <\$t.pid; } 2>/dev/null; if [ -n \"\$p\" ]; then $_turns_alive; if [ \"\$alive\" != 1 ]; then p2=; { read -r p2 _ <\$t.pid; } 2>/dev/null; if [ \"\$p2\" = \"\$p\" ]; then rm -f \$t.pid; rmdir \$t 2>/dev/null && echo \"removed a stale \$t left by pid \$p\" >&2; fi; fi; else if [ -n \"\$(find \$t -maxdepth 0 -mmin +20 2>/dev/null)\" ]; then rmdir \$t 2>/dev/null && echo \"removed a stale \$t left by pid unknown\" >&2; fi; fi; done; for g in \$(find ~/$_turns_work/turn-priority ~/$_turns_work/turn-wait ~/$_turns_work/turn-small ~/$_turns_work/turn-floor ~/$_turns_work/turn-short ~/$_turns_work/turn-gate -maxdepth 1 -type f 2>/dev/null); do p=; { read -r p _ <\$g; } 2>/dev/null; if [ -n \"\$p\" ]; then $_turns_alive; if [ \"\$alive\" != 1 ]; then p2=; { read -r p2 _ <\$g; } 2>/dev/null; [ \"\$p2\" = \"\$p\" ] && rm -f \$g && echo \"removed a stale \$g left by pid \$p\" >&2; fi; else if [ -n \"\$(find \$g -maxdepth 0 -mmin +20 2>/dev/null)\" ]; then rm -f \$g && echo \"removed a stale \$g left by pid unknown\" >&2; fi; fi; done; rmdir ~/$_turns_work/turn-gate 2>/dev/null || true"
 GATE_RENICE="_rb=-B; [ -z \"\$(find ~/$_turns_work -maxdepth 1 -type d -name 'turn-g[0-9]*' 2>/dev/null | head -1)\" ] || _rb=-b; for _rf in \$(find ~/$_turns_work ~/$_turns_work/turn-small -maxdepth 1 -type f \( -name 'turn-[0-9].pid' -o -name 'turn-[0-9]s.pid' -o -name 'turn-held.pid' -o -path '*/turn-small/*' \) 2>/dev/null); do _rp=; _rh=; _rk=; read -r _rp _rh _rk <\"\$_rf\" 2>/dev/null; case \"\$_rk\" in priority*) continue ;; esac; case \"\$_rp\" in ''|0|*[!0-9]*) continue ;; esac; kill -0 \"\$_rp\" 2>/dev/null || continue; ps -Ao pid=,ppid=,nice=,pri= 2>/dev/null | awk -v r=\"\$_rp\" -v s=\$\$ -v b=\$_rb '{ par[\$1] = \$2; ni[\$1] = \$3; low[\$1] = \$4 <= 4; a[++n] = \$1 } END { for (i = 1; i <= n; i++) { x = a[i]; if (x == s) continue; c = x; while (c > 1 && c != r) c = par[c]; if (c != r) continue; if (ni[x] < 15) print \"renice +15 -p\", x; if (low[x] != (b == \"-b\")) print \"taskpolicy\", b, \"-p\", x } }' | sh >/dev/null 2>&1 || true; done"
-WATCH_PARENT='_rw_wp=$PPID; _rw_wr=$$; _rw_watch=; if [ -n "$_rw_wp" ] && [ "$_rw_wp" -gt 1 ] 2>/dev/null; then sh -c '\''r=$1 p=$2 poll=$3 work=$4; _desc() { ps -Ao pid=,ppid= 2>/dev/null | awk -v r="$r" -v s="$$" "{ par[\$1] = \$2; a[++n] = \$1 } END { for (i = 1; i <= n; i++) { x = a[i]; c = x; while (c > 1) { if (c == s) break; if (c == r) { if (x != r) print x; break } c = par[c] } } }"; }; while sleep "$poll"; do kill -0 "$r" 2>/dev/null || exit 0; cur=$(ps -o ppid= -p "$r" 2>/dev/null | tr -d " "); if ! kill -0 "$p" 2>/dev/null || [ "${cur:-$p}" != "$p" ]; then trap "" HUP INT TERM; own=; for f in "$work"/turn-*.pid; do h=; { read -r h _ <"$f"; } 2>/dev/null; [ "$h" != "$r" ] || own="$own ${f%.pid}"; done; pg=$(ps -o pgid= -p "$r" 2>/dev/null | tr -d " "); for d in $(_desc); do kill -TERM "$d" 2>/dev/null; done; if [ "$pg" = "$r" ]; then kill -TERM -- -"$r" 2>/dev/null; else kill -TERM "$r" 2>/dev/null; fi; i=0; while [ $i -lt 20 ] && kill -0 "$r" 2>/dev/null; do sleep 0.1; i=$((i + 1)); done; if kill -0 "$r" 2>/dev/null; then for d in $(_desc); do kill -KILL "$d" 2>/dev/null; done; i=0; while [ $i -lt 10 ] && kill -0 "$r" 2>/dev/null; do sleep 0.1; i=$((i + 1)); done; if kill -0 "$r" 2>/dev/null; then kill -KILL "$r" 2>/dev/null; for f in "$work"/turn-*.pid; do h=; { read -r h _ <"$f"; } 2>/dev/null; [ "$h" != "$r" ] || { rm -f "$f"; rmdir "${f%.pid}"; } 2>/dev/null; done; else pg=; fi; else pg=; fi; for t in $own; do [ -d "$t" ] && [ ! -e "$t.pid" ] || continue; sleep 1; [ -e "$t.pid" ] || rmdir "$t" 2>/dev/null; done; [ "$pg" != "$r" ] || kill -KILL -- -"$r" 2>/dev/null; exit 0; fi; done'\'' -- "$_rw_wr" "$_rw_wp" "'"$_turns_watch_poll"'" ~/"'"$_turns_work"'" </dev/null >/dev/null 2>&1 & _rw_watch=$!; fi'
+WATCH_PARENT='_rw_wp=$PPID; _rw_wr=$$; _rw_watch=; if [ -n "$_rw_wp" ] && [ "$_rw_wp" -gt 1 ] 2>/dev/null; then sh -c '\''r=$1 p=$2 poll=$3 work=$4; _desc() { ps -Ao pid=,ppid= 2>/dev/null | awk -v r="$r" -v s="$$" "{ par[\$1] = \$2; a[++n] = \$1 } END { for (i = 1; i <= n; i++) { x = a[i]; c = x; while (c > 1) { if (c == s) break; if (c == r) { if (x != r) print x; break } c = par[c] } } }"; }; while sleep "$poll"; do kill -0 "$r" 2>/dev/null || exit 0; cur=$(ps -o ppid= -p "$r" 2>/dev/null | tr -d " "); if ! kill -0 "$p" 2>/dev/null || [ "${cur:-$p}" != "$p" ] || grep -qs "^ended" "$work/turn-floor/$r"; then trap "" HUP INT TERM; own=; for f in "$work"/turn-*.pid; do h=; { read -r h _ <"$f"; } 2>/dev/null; [ "$h" != "$r" ] || own="$own ${f%.pid}"; done; pg=$(ps -o pgid= -p "$r" 2>/dev/null | tr -d " "); ds=$(_desc); if [ "$pg" = "$r" ]; then kill -TERM -- -"$r" 2>/dev/null; else kill -TERM "$r" 2>/dev/null; fi; for d in $ds; do kill -TERM "$d" 2>/dev/null; done; i=0; while [ $i -lt 20 ] && kill -0 "$r" 2>/dev/null; do sleep 0.1; i=$((i + 1)); done; if kill -0 "$r" 2>/dev/null; then for d in $(_desc); do kill -KILL "$d" 2>/dev/null; done; i=0; while [ $i -lt 10 ] && kill -0 "$r" 2>/dev/null; do sleep 0.1; i=$((i + 1)); done; if kill -0 "$r" 2>/dev/null; then kill -KILL "$r" 2>/dev/null; for f in "$work"/turn-*.pid; do h=; { read -r h _ <"$f"; } 2>/dev/null; [ "$h" != "$r" ] || { rm -f "$f"; rmdir "${f%.pid}"; } 2>/dev/null; done; else pg=; fi; else pg=; fi; for t in $own; do [ -d "$t" ] && [ ! -e "$t.pid" ] || continue; sleep 1; [ -e "$t.pid" ] || rmdir "$t" 2>/dev/null; done; [ "$pg" != "$r" ] || kill -KILL -- -"$r" 2>/dev/null; exit 0; fi; done'\'' -- "$_rw_wr" "$_rw_wp" "'"$_turns_watch_poll"'" ~/"'"$_turns_work"'" </dev/null >/dev/null 2>&1 & _rw_watch=$!; fi'
 STOP_WATCH='[ -n "${_rw_watch:-}" ] && kill "$_rw_watch" 2>/dev/null; _rw_watch='
 GATE_LIVE="[ -n \"\$(find ~/$_turns_work/turn-gate -maxdepth 1 -type f 2>/dev/null | head -1)\" ]"
 _turns_gate_take=
@@ -81,29 +92,75 @@ _turns_urgent="{ [ -f ~/$_turns_work/turn-gate/run-\$\$ ] || { mkdir -p ~/$_turn
 # measurement). _turns_first: true while no earlier one of the kinds in \$_tf waits, so runs go in the order they asked and no
 # measurement follows another past a run that waits.
 _turns_since="${RUNNER_SINCE:-}"
-# _turns_floor_sees: sets, in MB, _ff to the memory free, _fk to what will come back into it and _fn
-# to the needs of those that have just begun; _fp to the system's pressure (1: none). _turns_fits: true when the caller has room and
-# none waits before it. A job writes its need down before it looks, so of two at once at most one goes on.
+# _turns_floor_free: sets _ff to the memory free, in MB, and _fp to the system's pressure (1: none, 4: critical). _turns_floor_sees: that,
+# and _fk to what will come back into it, _fn to the needs of those that have just begun, _fu to the minutes since that Mac started and
+# _fl to why runs begin one at a time, if they do. _turns_fits: true when the caller has room and none waits before it. A job writes its need down before it looks, so of two at once at most one goes on.
 _turns_floor_leave=:
 _turns_fits=true
 _turns_short=false
 FLOOR_TAKE=:
 FLOOR_SAYS=:
+FLOOR_ENDED=:
 if [ -n "${RUNNER_FLOOR_KEEP:-}" ]; then
   _turns_need=$(printf '%s' "${RUNNER_FLOOR_NEEDS:-}" | tr ' ' '\n' | awk -F= -v kind="${RUNNER_FLOOR_KIND:-}" '$1 == kind { is = $2 } $2 > most { most = $2 } END { print (is ? is : most) + 0 }')
-  _turns_floor_sees="{ _ff=\$((\$(sysctl -n hw.memsize) / 1048576 * \$(sysctl -n kern.memorystatus_level) / 100)); _fp=\$(sysctl -n kern.memorystatus_vm_pressure_level); _fm=\$({ ${RUNNER_FLOOR_MOST:-echo 0}; } 2>/dev/null); _fk=\$(ps -Ao rss=,comm= | awk -v most=\"\$_fm\" -v name='${RUNNER_FLOOR_RESPECT:-}' -v swapped=\"\$(sysctl -n vm.swapusage)\" 'name != \"\" && \$0 ~ name { has += \$1 } END { split(swapped, words, \" +\"); left = int(most - has / 1024); out = int(words[6]); print (left > out ? left : out) }'); _fn=\$(find ~/$_turns_work/turn-floor -type f ! -name \$\$ -mtime -30s -exec cat {} + 2>/dev/null | awk '{ all += \$4 } END { print all + 0 }'); }"
+  _turns_floor_free="{ _ff=\$((\$(sysctl -n hw.memsize) / 1048576 * \$(sysctl -n kern.memorystatus_level) / 100)); _fp=\$(sysctl -n kern.memorystatus_vm_pressure_level); }"
+  _turns_floor_sees="{ $_turns_floor_free; _fm=\$({ ${RUNNER_FLOOR_MOST:-echo 0}; } 2>/dev/null); _fk=\$(ps -Ao rss=,comm= | awk -v most=\"\$_fm\" -v name='${RUNNER_FLOOR_RESPECT:-}' -v swapped=\"\$(sysctl -n vm.swapusage)\" 'name != \"\" && \$0 ~ name { has += \$1 } END { split(swapped, words, \" +\"); left = int(most - has / 1024); out = int(words[6]); print (left > out ? left : out) }'); _fn=\$(find ~/$_turns_work/turn-floor -type f ! -name \$\$ -mtime -30s -exec cat {} + 2>/dev/null | awk '\$1 + 0 { all += \$4 } END { print all + 0 }'); _fu=\$(((\$(date +%s) - \$(sysctl -n kern.boottime | sed 's/^[^=]*= *\([0-9]*\).*/\1/')) / 60)); _fl=\$(sysctl -n vm.loadavg | awk -v cores=\"\$(sysctl -n hw.ncpu)\" -v up=\$_fu '\$2 > cores { printf \"load %d on %d cores\", \$2, cores; exit } up < 10 { print \"it has just started\" }'); }"
   _turns_rank=normal _turns_order=1
   [ -z "$_turns_prio" ] || _turns_rank=priority _turns_order=0
   _turns_floor_mine=": \"\${_fb:=${_turns_since:-\$(date +%s)}}\"; _fi=$_turns_order-\$(printf '%010d' \"\$_fb\")-\$\$"
   _turns_floor_first="{ $_turns_floor_mine; [ \"\$({ ls ~/$_turns_work/turn-short 2>/dev/null; echo \$_fi; } | sort | head -1)\" = \$_fi ]; }"
-  _turns_fits="{ $_turns_floor_first && { $_turns_floor_sees; [ \"\$_fp\" = 1 ] && [ \$((_ff - _fk - _fn - $RUNNER_FLOOR_KEEP)) -ge $_turns_need ]; }; }"
-  _turns_floor_words="$_turns_floor_sees; echo \"\$_ff \$_fk \$_fn $RUNNER_FLOOR_KEEP \$_fp\" | awk '{ printf \"%.1f GB free, %.1f of them owed to what comes first there or is swapped out, %.1f for runs just begun, %.1f never given out%s\", \$1 / 1024, \$2 / 1024, \$3 / 1024, \$4 / 1024, (\$5 == 1 ? \"\" : \", and it is under memory pressure\") }'"
+  _turns_fits="{ $_turns_floor_first && { $_turns_floor_sees; [ \"\$_fp\" = 1 ] && { [ -z \"\$_fl\" ] || [ \"\$_fn\" = 0 ]; } && [ \$((_ff - _fk - _fn - $RUNNER_FLOOR_KEEP)) -ge $_turns_need ]; }; }"
+  _turns_floor_words="$_turns_floor_sees; [ \$_fu -ge 30 ] || printf 'restarted %d min ago, ' \$_fu; echo \"\$_ff \$_fk \$_fn $RUNNER_FLOOR_KEEP \$_fp\" | awk '{ printf \"%.1f GB free, %.1f of them owed to what comes first there or is swapped out, %.1f for runs just begun, %.1f never given out%s\", \$1 / 1024, \$2 / 1024, \$3 / 1024, \$4 / 1024, (\$5 == 1 ? \"\" : \", and it is under memory pressure\") }'; [ -z \"\$_fl\" ] || printf ', and runs begin one at a time (%s)' \"\$_fl\""
   _turns_short="[ -n \"\$(find ~/$_turns_work/turn-short -type f 2>/dev/null | head -1)\" ]"
-  _turns_floor_leave="{ rm -f ~/$_turns_work/turn-floor/\$\$; [ -z \"\${_fi:-}\" ] || rm -f ~/$_turns_work/turn-short/\$_fi; }"
+  _turns_floor_leave="{ [ -n \"\${_fe:-}\" ] || _fe=\$(sed -n 's/^ended //p' ~/$_turns_work/turn-floor/\$\$ 2>/dev/null); rm -f ~/$_turns_work/turn-floor/\$\$; [ -z \"\${_fi:-}\" ] || rm -f ~/$_turns_work/turn-short/\$_fi; }"
   FLOOR_SAYS="{ if $_turns_fits; then printf 'room: '; else printf 'no room: '; fi; $_turns_floor_words; echo; }"
   _turns_floor_end=:
   [ -z "${RUNNER_FLOOR_WAIT:-}" ] || _turns_floor_end="[ \$((\$(date +%s) - _fa)) -lt $RUNNER_FLOOR_WAIT ] || exit 75"
-  FLOOR_TAKE="{ mkdir -p ~/$_turns_work/turn-floor ~/$_turns_work/turn-short; _fa=\$(date +%s); _fo=; until $_turns_floor_first && printf '%s %s %s %s %s %s\n' \$\$ \"\$(hostname -s)\" $_turns_rank $_turns_need '${RUNNER_FLOOR_KIND:--}' '$_turns_lane' >~/$_turns_work/turn-floor/\$\$ && $_turns_fits; do rm -f ~/$_turns_work/turn-floor/\$\$; if [ -z \"\$_fo\" ]; then _fo=1; echo \"$_turns_name: waiting for memory on the second Mac: \$($_turns_floor_words); this run needs \$(echo $_turns_need | awk '{ printf \"%.1f\", \$1 / 1024 }')\" >&2; fi; $_turns_floor_end; echo \"\$\$ \$(hostname -s)\" >~/$_turns_work/turn-short/\$_fi; sleep $_turns_poll; $SWEEP; done; rm -f ~/$_turns_work/turn-short/\$_fi; }"
+  FLOOR_ENDED="[ -z \"\${_fe:-}\" ] || { echo \"$_turns_name: \$_fe on the second Mac: this run, the last begun, is ended and asks for room again\" >&2; exit 75; }"
+  # The watch, given the work folder without a slash after it: a flight, which holds the runs (hush.cjs), leaves it at work
+  _turns_floor_looks='w=$1 low=0
+at_work() {
+  live=
+  for p in $(ls -t "$w/turn-floor" 2>/dev/null); do
+    case $(ps -ww -o args= -p "$p" 2>/dev/null) in *"/${w##*/}/"*) ! grep -qx begun "$w/turn-floor/$p" 2>/dev/null || live="$live $p" ;; esac
+  done
+  [ -n "$live" ]
+}
+watches() { case $(ps -ww -o args= -p "$(cat "$w/turn-watch" 2>/dev/null || echo 0)" 2>/dev/null) in *floor-watch*) ;; *) return 1 ;; esac }
+while at_work; do
+  ! watches || exit 0
+  rm -f "$w/turn-watch"
+  (set -C && echo $$ >"$w/turn-watch") 2>/dev/null || exit 0
+  while at_work; do
+    [ "$(cat "$w/turn-watch" 2>/dev/null)" = $$ ] || exit 0
+    '"$(printf '%s' "$_turns_floor_free" | sed "s/\\\\//g")"'
+    out=$(sysctl -n vm.swapusage | awk "{ print int(\$6) }")
+    grew=$((out - ${out3:-$out})) out3=${out2:-$out} out2=${out1:-$out} out1=$out
+    if [ "$_fp" -ge 4 ]; then
+      low=$((low + 3))
+    elif [ "$_ff" -lt '"$RUNNER_FLOOR_KEEP"' ] || [ "$grew" -ge 1024 ]; then
+      low=$((low + 1))
+    else
+      low=0
+    fi
+    if [ "$low" -ge 3 ]; then
+      why=$(awk -v free="$_ff" -v grew="$grew" -v hard="$_fp" "BEGIN { printf \"memory ran short (%.1f GB free%s%s)\", free / 1024, (grew >= 1024 ? sprintf(\", %.1f more swapped out\", grew / 1024) : \"\"), (hard >= 4 ? \", critical pressure\" : \"\") }")
+      for rank in normal priority; do
+        for p in $live; do
+          if grep -q "^$p [^ ]* $rank " "$w/turn-floor/$p" 2>/dev/null && ! grep -q "^ended" "$w/turn-floor/$p"; then
+            echo "ended $why" >>"$w/turn-floor/$p"
+            break 2
+          fi
+        done
+      done
+      low=-3
+    fi
+    sleep '"${RUNNER_FLOOR_WATCH:-2}"'
+  done
+  rm -f "$w/turn-watch"
+done'
+  _turns_floor_watch="perl -MPOSIX=setsid -e 'exit if fork; setsid(); exec @ARGV' sh -c '$(printf '%s' "$_turns_floor_looks" | sed "s/'/'\\\\''/g")' floor-watch ~/$_turns_work </dev/null >/dev/null 2>&1"
+  FLOOR_TAKE="{ mkdir -p ~/$_turns_work/turn-floor ~/$_turns_work/turn-short; _fa=\$(date +%s); _fo=; until $_turns_floor_first && printf '%s %s %s %s %s %s\n' \$\$ \"\$(hostname -s)\" $_turns_rank $_turns_need '${RUNNER_FLOOR_KIND:--}' '$_turns_lane' >~/$_turns_work/turn-floor/\$\$ && $_turns_fits; do rm -f ~/$_turns_work/turn-floor/\$\$; if [ -z \"\$_fo\" ]; then _fo=1; echo \"$_turns_name: waiting for room on the second Mac: \$($_turns_floor_words); this run needs \$(echo $_turns_need | awk '{ printf \"%.1f\", \$1 / 1024 }')\" >&2; fi; $_turns_floor_end; echo \"\$\$ \$(hostname -s)\" >~/$_turns_work/turn-short/\$_fi; sleep $_turns_poll; $SWEEP; done; rm -f ~/$_turns_work/turn-short/\$_fi; echo begun >>~/$_turns_work/turn-floor/\$\$; $_turns_floor_watch; }"
 fi
 # _turns_tick: counts a look in vain, unless the line stands for want of memory: that is nobody's fault
 _turns_tick="{ $_turns_short || n=\$((n+1)); }"

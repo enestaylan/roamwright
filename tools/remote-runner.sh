@@ -39,7 +39,8 @@
 #                         RUNNER_PORT2 (default the port plus 100), and named to the tool as <ENV>_BASE2 (remote Mac only)
 #   RUNNER_FLOOR_KEEP, RUNNER_FLOOR_NEEDS, RUNNER_FLOOR_RESPECT, RUNNER_FLOOR_MOST
 #                         the remote Mac's memory: what no run may use, what each kind needs ("look", "measure"; remote-make.sh's are
-#                         "make", "suite", "small"), and whose share comes first (turns.sh FLOOR_TAKE)
+#                         "make", "suite", "small"), and whose share comes first (turns.sh FLOOR_TAKE). Exit code 75: no room there within
+#                         RUNNER_FLOOR_WAIT, or ended there when memory ran short: nothing is wrong with the run, ask again
 #   RUNNER_LOOKS_MOST     how many of the lanes' looks may run there at once while its cores and memory are free too (3; turns.sh)
 #   RUNNER_PW_CARRY       1: the tool drives this Mac's Playwright (<ENV>_PW) and its Chromium builds on the remote Mac, sent once
 #   RUNNER_PRIORITY       non-empty: a gate's or ship's run: on the remote Mac it takes a gate turn (RUNNER_GATE_TURNS, turns.sh),
@@ -479,8 +480,8 @@ ssh "$HOST" "
   ${SLOT2:+sh ~/$WORK_DIR/servers.sh use $SLOT2 \$\$ && sh ~/$WORK_DIR/servers.sh unstage $SLOT2 $STAGE_TOKEN}
   [ -n \"${RUNNER_KEEP:-}\" ] && mkdir -p ~/$WORK && touch ~/$WORK/keep
   _rw_done=0
-  _rw_clean() { [ \"\$_rw_done\" = 1 ] && return 0; _rw_done=1; $STOP_WATCH; cd ~/$WORK_DIR 2>/dev/null || cd; $LET_GO $GIVE; rm -rf ~/$WORK_DIR/tmp/run-\$\$; }
-  trap '_rw_clean' EXIT
+  _rw_clean() { [ \"\$_rw_done\" = 1 ] && return 0; _rw_done=1; trap \"\" HUP INT TERM; $STOP_WATCH; cd ~/$WORK_DIR 2>/dev/null || cd; $LET_GO $GIVE; rm -rf ~/$WORK_DIR/tmp/run-\$\$; }
+  trap '_rw_clean; $FLOOR_ENDED' EXIT
   trap '_rw_clean; exit 129' HUP
   trap '_rw_clean; exit 130' INT
   trap '_rw_clean; exit 143' TERM
