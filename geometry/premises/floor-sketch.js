@@ -23,21 +23,6 @@ const REACH = 30, // metres round whoever stands in it that a small map shows of
   LEAST = 0.05; // metres: a shorter piece of wall is not drawn
 
 /**
- * The storey a place lies in.
- *
- * @param {ReturnType<import('./building-plan.js').readBuilding>} building
- * @param {number[]} point `[x, y, z]` in the world.
- * @returns {number | null} The storey's number; null out of doors.
- */
-export function storeyAt({ at, y: ground, turn, storeys }, [x, y, z]) {
-  const [cos, sin] = [Math.cos(turn), Math.sin(turn)],
-    [dx, dz, up] = [x - at[0], z - at[1], y - ground],
-    [px, pz] = [dx * cos - dz * sin, dx * sin + dz * cos],
-    storey = storeys.find(each => up >= each.y - 0.3 && up < each.y + each.height - 0.3 && insidePolygon(each.outline, px, pz));
-  return storey?.index ?? null;
-}
-
-/**
  * The sketch.
  *
  * @param {ReturnType<import('./building-plan.js').readBuilding>} building
@@ -64,4 +49,19 @@ export function sketchFloor({ at, turn, storeys, walls, stairs }, index) {
     walls: lines,
     stairs: stairs.filter(({ storey }) => storey === index || storey === index - 1).map(({ hole }) => hole.map(put)),
   };
+}
+
+/**
+ * The storey a place lies in.
+ *
+ * @param {ReturnType<import('./building-plan.js').readBuilding>} building
+ * @param {number[]} point `[x, y, z]` in the world.
+ * @returns {number | null} The storey's number; null out of doors.
+ */
+export function storeyAt({ at, y: ground, turn, storeys }, [x, y, z]) {
+  const [cos, sin] = [Math.cos(turn), Math.sin(turn)],
+    [dx, dz, up] = [x - at[0], z - at[1], y - ground],
+    [px, pz] = [dx * cos - dz * sin, dx * sin + dz * cos],
+    storey = storeys.find(each => up >= each.y - 0.3 && up < each.y + each.height - 0.3 && insidePolygon(each.outline, px, pz));
+  return storey?.index ?? null;
 }

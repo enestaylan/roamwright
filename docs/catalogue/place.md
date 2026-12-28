@@ -44,7 +44,7 @@ kit.update(dt, daylight); // the sky's light now, as `updateRoomLight` takes it
 building.update(dt, { camera, bodies: [visitor] });
 ```
 
-**Gives back:** `update` takes who is near its doors as `bodies` (`{ x, y, z, vx, vz, radius }`, y their feet), and as `visitor` the one of them whose `vx` and `vz` a revolving door may turn; `settle` waits for the rooms begun; `told` counts the rooms drawn now, those built, and those whose walls had to be built in the frame that showed them. **Ends:** `dispose()`.
+**Gives back:** `update` takes who is near its doors as `bodies` (`{ x, y, z, vx, vz, radius }`, y their feet), and as `visitor` the one of them whose `vx` and `vz` a revolving door may turn; `settle` waits for the rooms begun; `told` counts the rooms drawn now, those built, those whose walls had to be built in the frame that showed them, and whether the eye is in one of them. **Ends:** `dispose()`.
 
 ## A camp of huts in rows with lanes between, for slaves, miners or soldiers
 
@@ -1244,7 +1244,7 @@ await createWorld({
 });
 ```
 
-**Gives back:** `update` once a frame, with whoever else may come to a door (`{ x, y, z, vx, vz, radius }`, `y` at their feet). **Ends:** `dispose()`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js).
+**Gives back:** `update` once a frame, with whoever else may come to a door (`{ x, y, z, vx, vz, radius }`, `y` at their feet); `floor` is the floor the visitor stands on, null out of doors, for the world's map: `map: { sheet: { floor: () => premises?.floor() } }`. **Ends:** `dispose()`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js).
 
 ## Buildings of my own kinds on a stage, from a list, with what stops a visitor
 

@@ -739,6 +739,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [the feathers of an arrow or a bolt, or its head](part.md#the-feathers-of-an-arrow-or-a-bolt-or-its-head): `fletching`
 - [the fire and the light of a brazier that stands in the open](part.md#the-fire-and-the-light-of-a-brazier-that-stands-in-the-open): `brazierFire`
 - [the fires, smokes and mists of a town, only those near by at work](part.md#the-fires-smokes-and-mists-of-a-town-only-those-near-by-at-work): `fireOnCoals`
+- [the floor plan of the storey one stands on, for a map](part.md#the-floor-plan-of-the-storey-one-stands-on-for-a-map): `sketchFloor`
 - [the floor underfoot and the sounds about, the same question in a land and in a room](part.md#the-floor-underfoot-and-the-sounds-about-the-same-question-in-a-land-and-in-a-room): `stoneUnder`
 - [the floor, walls, ceiling and stairs of a room told in a plan](part.md#the-floor-walls-ceiling-and-stairs-of-a-room-told-in-a-plan): `buildCell`
 - [the floors, walls and stairs of a building with rooms, to walk on and be stopped by](part.md#the-floors-walls-and-stairs-of-a-building-with-rooms-to-walk-on-and-be-stopped-by): `buildingSolids`

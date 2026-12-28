@@ -1594,13 +1594,14 @@ const { poseActor } = createFigurePose({ creatures: { dragon: createWingedActing
 
 ## A drawing, a plan, a poster, a painting or a page of print for a wall, a table or a board, each another
 
-`drawnSheet` of `geometry/props/drawn-sheet.js`. A sheet of paper, card or canvas with something on it: a plan of a building, a page of words, a sketch of a head or a pot, blocks of colour, a hill against a sky, a poster. What is on it comes from its seed, so a wall of them has no two alike.
+`drawnSheet` of `geometry/props/drawn-sheet.js`. A sheet of paper, card or canvas with something on it: a plan of a building, a page of words, a sketch of a head or a pot, blocks of colour, a hill against a sky, a poster, a notice that can be read. What is on it comes from its seed, so a wall of them has no two alike.
 
 ```js
 import { drawnSheet } from 'roamwright/geometry/props/drawn-sheet.js';
 
 drawnSheet(into, { wide: 0.84, high: 0.59, shows: 'plan' }); // pinned to a wall, its lower edge at the joint
 drawnSheet(into, { wide: 0.6, high: 0.8, shows: 'fields', paper: 0xd8c7a0, inks: [0x8a3b2a, 0x274a5e, 0xd09a3a], lies: true });
+drawnSheet(into, { text: 'Chess club\nThursday 17.30\nroom 104', paper: 0xf2e39a }); // a notice, its first row the largest
 ```
 
 ## A drawn shadow, a burn, a dark opening, or a line drawn in the sand or on a wall while somebody watches
@@ -8791,6 +8792,24 @@ const sites = [fireOnCoals({ x: 0, y: 0.6, z: 0 })],
 ```
 
 **Gives back:** The site, for the world's list.
+
+## The floor plan of the storey one stands on, for a map
+
+`sketchFloor` of `geometry/premises/floor-sketch.js`. The floor of a building as a map draws it: its rooms, its walls with the doors left open, its stairs, in the world. Worker-safe.
+
+```js
+import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+import { sketchFloor, storeyAt } from 'roamwright/geometry/premises/floor-sketch.js';
+
+const building = readBuilding({
+  name: 'Reading room',
+  outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
+  storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [6, 8], wide: 1.8 }] } }],
+});
+const { rooms, walls } = sketchFloor(building, storeyAt(building, [6, 1.7, 4]));
+```
+
+**Gives back:** Outlines and lines of `[x, z]`, metres of the world; `reach` as the map's `floor` takes it.
 
 ## The floor underfoot and the sounds about, the same question in a land and in a room
 
