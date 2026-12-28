@@ -40,8 +40,11 @@ export const SURFACE = Object.freeze({
   pantiles: 24, // a sloping roof's hollow tiles: metres along are along its eaves, metres up run up its slope
 });
 
-/** What lies behind a pane, as the number its corners carry; `rendering/towns/city-glass.js` draws each. */
-export const ROOM = Object.freeze({ home: 0, office: 1, shop: 2, curtain: 3, stair: 4, lobby: 5, store: 6, rail: 7 });
+/**
+ * What lies behind a pane, as the number its corners carry; `rendering/towns/city-glass.js` draws each. A `hall` is full of light all evening, as a
+ * museum's rooms or a restaurant's are.
+ */
+export const ROOM = Object.freeze({ home: 0, office: 1, shop: 2, curtain: 3, stair: 4, lobby: 5, store: 6, rail: 7, hall: 8 });
 
 /** The faces of a {@link CityFaces.slab} that can be left out, added together. */
 export const SIDE = Object.freeze({ front: 1, back: 2, left: 4, right: 8, top: 16, bottom: 32, all: 63, noBack: 61 });
