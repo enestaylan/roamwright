@@ -4,7 +4,7 @@ import { cabBench, pedalFrame } from '../geometry/vehicles/pedal-cab.js';
 import { upperDeck } from '../geometry/vehicles/upper-deck.js';
 import { buildVehicle } from '../geometry/vehicles/vehicle-build.js';
 import { defineCityVehicles, drivenKinds, vehicleKind } from '../geometry/vehicles/vehicle-kinds.js';
-import { VEHICLE_LEVELS, VehicleMesh } from '../geometry/vehicles/vehicle-mesh.js';
+import { VEHICLE_FACE, VEHICLE_LEVELS, VehicleMesh } from '../geometry/vehicles/vehicle-mesh.js';
 import { createKindList } from '../runtime/kinds/kinds.js';
 
 const levels = VEHICLE_LEVELS.map((_, level) => level),
@@ -69,4 +69,19 @@ test('a pedal cab has a bench for two behind its driver, with a hood or without'
   assert.ok(hooded.mesh.parts().index.length > bare.mesh.parts().index.length);
   assert.throws(() => pedalFrame(room(0), {}), /chassis/);
   assert.equal(buildVehicle(vehicleKind('pedalCab'), 0).shape.seats.length, 3);
+});
+
+test('by night the lamps of a bus light the seats under its roof, and none on a deck under the sky', () => {
+  const openSeats = cover => {
+    const into = { mesh: new VehicleMesh(), glass: new VehicleMesh(), level: 0 };
+    upperDeck(into, { along: [0.3, 9], floor: 2.5, rows: [[1.6, 8.6]], ...(cover && { cover }) });
+    assert.equal(into.mesh.open, false, 'what is laid after the deck is inside again');
+    const { face, mark } = into.mesh.parts(),
+      cloth = [...face.keys()].filter(i => face[i] === VEHICLE_FACE.cloth);
+    return cloth.filter(i => mark[i * 3 + 1] === 1).length / cloth.length;
+  };
+  assert.equal(openSeats(null), 1);
+  assert.equal(openSeats([0, 9]), 0);
+  const some = openSeats([0.3, 3.4]);
+  assert.ok(some > 0.5 && some < 1, `${some} of its seats are under the sky`);
 });

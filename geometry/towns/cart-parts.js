@@ -382,5 +382,6 @@ export function layWagonWalls(faces, form) {
   for (const u of [left + 0.02, right - 0.02]) faces.bar([u, top - 0.3, back], [u, top, back + 0.44], 0.008);
   for (const across of [[left - 0.03, left], [right, right + 0.03]]) faces.slab(across, [counter, top], [back, back + 0.012], SIDE.all); // prettier-ignore
   faces.use(SURFACE.lamp, WARM, 0.2);
-  faces.slab([left + 0.2, right - 0.2], [high - 0.05, high - 0.03], [-0.1, 0.05], SIDE.all);
+  // low enough to be seen from the street, behind the head of the hatch
+  faces.slab([left + 0.12, right - 0.12], [top - 0.05, top - 0.02], [back - 0.3, back - 0.2], SIDE.all);
 }

@@ -131,17 +131,22 @@ export const upperDeck = definePart(
       const z = z0 + front,
         half = wide / 2 - THICK;
       addBox(mesh, [-half, floor - 0.05, z - along[1] + 0.03], [half, floor, z - along[0] - own.round * 0.4], dark);
+      const roofed = s => Boolean(cover) && s >= cover[0] && s <= cover[1];
+      mesh.open = !roofed(along[1] - 0.05);
       layWall(mesh, own, z, pieces);
+      mesh.open = false;
       if (cover) layCover(mesh, glass, own, z, pieces, level);
       if (level < 2) {
         // a rail along the edge, where one looks over it
         const edge = outline(along, wide, own.round, pieces, THICK * 0.5).filter(([, s]) => !cover || s > cover[1]);
-        if (edge.length > 2 && !(cover && cover[1] >= along[1] - 0.05))
+        mesh.open = true;
+        if (edge.length > 2 && !roofed(along[1] - 0.05))
           addTube(mesh, edge.map(([x, s]) => [x, floor + rail + 0.09, z - s]), { thick: 0.018, face: bright, round: 4, closed: !cover }); // prettier-ignore
       }
       if (level < 3)
         for (const [x, s] of seats) {
           if (level > 1 && x > 0 !== (s * 10) % 2 > 1) continue;
+          mesh.open = !roofed(s);
           if (level) {
             // from a few metres on nobody sees how round a cushion is
             addBox(mesh, [x - 0.21, floor + SEAT - 0.035, z - s - 0.2], [x + 0.21, floor + SEAT + 0.035, z - s + 0.2], cloth);
@@ -151,6 +156,7 @@ export const upperDeck = definePart(
           addPad(mesh, { at: [x, floor + SEAT, z - s], size: [0.42, 0.07, 0.4], round: 0.025, face: cloth, few: true });
           addPad(mesh, { at: [x, floor + 0.78, z - s - 0.21], size: [0.42, 0.66, 0.06], round: 0.025, tilt: 0.14, face: cloth, few: true });
         }
+      mesh.open = false;
     });
     return { seats: seats.map(([x, s]) => jointOn(told, [x, floor + SEAT + 0.05 + DRIVES.hip, front - s - 0.02])) };
   },

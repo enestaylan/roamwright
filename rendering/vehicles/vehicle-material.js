@@ -163,8 +163,8 @@ const surface = /* glsl */ `
     if (vMark.x > 10.5) { diffuseColor.rgb = vec3(0.006); bodyRough = 0.3; coatShare = 1.0; coatRough = 0.01; glow = vec3(1.0, 0.56, 0.08) * ink * lit(0.5) * mix(1.3, 2.4, lit(NIGHT)); }
     else { diffuseColor.rgb = mix(vec3(0.78, 0.6, 0.14), vec3(0.012), ink); bodyRough = 0.4; coatShare = 0.7; coatRough = 0.05; glow = vec3(1.0, 0.72, 0.24) * lit(NIGHT) * 1.6 * (1.0 - ink); }
   }
-  // a bus and a tram are lit within by night
-  if (vPaint.a < -0.5 && (${any('cloth', 'board', 'steel')} || within || (${is('bright')} && vMark.x != 5.0))) glow += (diffuseColor.rgb + 0.01) * vec3(1.0, 0.88, 0.66) * lit(NIGHT) * 0.55;
+  // a bus and a tram are lit within by night, but for a deck under the sky
+  if (vPaint.a < -0.5 && !(vMark.x > 8.5 && vMark.y > 0.5) && (${any('cloth', 'board', 'steel')} || within || (${is('bright')} && vMark.x != 5.0))) glow += (diffuseColor.rgb + 0.01) * vec3(1.0, 0.88, 0.66) * lit(NIGHT) * 0.55;
   // the gap to the next panel: dark, its edges rolled in, as broad from every side; farther off a line of shade a pixel broad
   vec3 dx = dFdx(-vViewPosition), dy = dFdy(-vViewPosition), plain = normalize(vNormal);
   vec2 slope = vec2(dFdx(vMark.x), dFdy(vMark.x));
