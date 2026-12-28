@@ -37,7 +37,12 @@ export const DESK_WORK = {
     },
   },
   steelShelves: { title: 'Steel shelves', recipe: { shelves: { part: uprightShelving } } },
-  monitor: { title: 'Screen on its foot', bars: false, recipe: { screen: { part: flatScreen } } },
+  monitor: {
+    takesRoom: ({ wide = 0.54, high = 0.32 }) => ({ wide, deep: 0.2, high: high + 0.12, back: 0.13 }),
+    title: 'Screen on its foot',
+    bars: false,
+    recipe: { screen: { part: flatScreen } },
+  },
   wallScreen: {
     title: 'Screen on a wall',
     bars: false,
@@ -46,15 +51,23 @@ export const DESK_WORK = {
     recipe: { screen: { part: flatScreen, foot: 'wall' } },
   },
   keyboard: { title: 'Keyboard', recipe: { keys: { part: keyPad } } },
-  mouse: { title: 'Mouse on its pad', recipe: { mouse: { part: mouseOnPad } } },
-  laptop: { title: 'Laptop', recipe: { body: { part: laptopBody } } },
+  mouse: {
+    takesRoom: ({ pad = 0.22 }) => ({ wide: pad, deep: pad * 0.82, high: 0.04 }),
+    title: 'Mouse on its pad',
+    recipe: { mouse: { part: mouseOnPad } },
+  },
+  laptop: {
+    takesRoom: ({ wide = 0.32, deep = 0.22 }) => ({ wide, deep: deep + 0.1, high: 0.24, back: deep / 2 + 0.1 }),
+    title: 'Laptop',
+    recipe: { body: { part: laptopBody } },
+  },
   computerCase: { title: 'Computer’s case', recipe: { case: { part: towerCase } } },
   deskPhone: { title: 'Telephone of a desk', recipe: { phone: { part: deskTelephone } } },
   projector: { title: 'Projector', bars: false, recipe: { body: { part: projectorBody } } },
   rollScreen: {
     title: 'Sheet for a thrown picture',
     bars: false,
-    takesRoom: ({ wide = 2.4, high = 1.6 }) => ({ wide: wide + 0.12, deep: 0.18, high }),
+    takesRoom: ({ wide = 2.4, high = 1.6 }) => ({ wide: wide + 0.12, deep: 0.18, high, back: 0 }),
     recipe: { sheet: { part: rollSheet } },
   },
   computerPlace: {

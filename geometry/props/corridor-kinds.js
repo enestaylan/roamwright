@@ -7,18 +7,30 @@
  */
 import { letterRow } from './stroke-letters.js';
 import { radiatorBody, wallBox, wallCase, wallPlate } from './wall-fittings.js';
+import { onWall } from './spread.js';
 
 /** @type {Object<string, { title: string, usual?: object, recipe: object, bars?: boolean }>} By name, as `buildThing` takes them. */
 export const CORRIDOR = {
-  radiator: { title: 'Radiator', recipe: { body: { part: radiatorBody } } },
-  hoseCabinet: { title: 'Cabinet with a fire hose', bars: false, recipe: { case: { part: wallCase, holds: 'hose', sign: 'hose' } } },
+  radiator: {
+    takesRoom: ({ wide = 1.2, high = 0.6, off = 0.04, deep = 0.1 }) => ({ wide, deep: off + deep + 0.02, high, back: 0 }),
+    title: 'Radiator',
+    recipe: { body: { part: radiatorBody } },
+  },
+  hoseCabinet: {
+    takesRoom: ({ wide = 0.6, high = 0.7, deep = 0.2 }) => ({ wide, deep: deep + 0.02, high, back: 0 }),
+    title: 'Cabinet with a fire hose',
+    bars: false,
+    recipe: { case: { part: wallCase, holds: 'hose', sign: 'hose' } },
+  },
   firstAidCase: {
+    takesRoom: ({ wide = 0.36, high = 0.42, deep = 0.14 }) => ({ wide, deep: deep + 0.02, high, back: 0 }),
     title: 'First-aid case',
     bars: false,
     usual: { wide: 0.36, high: 0.42, deep: 0.14, color: 0xf1f2ee },
     recipe: { case: { part: wallCase, from: 1.3, holds: 'shelves', sign: 'cross', ink: 0x1f8a4c } },
   },
   fuseBox: {
+    takesRoom: ({ wide = 0.5, high = 0.7 }) => ({ wide, deep: 0.14, high, back: 0.1 }),
     title: 'Fuse box',
     bars: false,
     usual: { wide: 0.5, high: 0.7, deep: 0.12, color: 0xc9ccc9 },
@@ -42,6 +54,7 @@ export const CORRIDOR = {
     },
   },
   wallName: {
+    takesRoom: onWall(1.1, 0.04, 0.3),
     title: 'Name in solid letters',
     bars: false,
     recipe: { letters: { part: letterRow, text: 'NAME', high: 0.3, out: 0.035, of: 'iron' } },
