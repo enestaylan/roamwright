@@ -60,7 +60,8 @@ const LOOK = /* glsl */ `#include <color_fragment>
   float underfoot = (1.0 - smoothstep(9.0, 30.0, far)) * bare;
   soil *= 1.0 + underfoot * groundGrit(uGrain, vGround.xz, clamp(stony + 0.2, 0.0, 1.0), gritSun());
   vec3 ground = mix(turf, soil, bare) * grained * mix(vec3(1.0), close * 1.45, near * (1.0 - 0.6 * bare));
-  gTH = 0.5 + ((dot(close, vec3(0.3)) - 0.2) * 0.45 * near + dot(middling, vec3(0.2)) - 0.14 + plants * 0.1 * local) * (1.0 - bare)
+  // every part of the turf's relief is told from its own mean: a path's edge is then a low lip and not a step
+  gTH = 0.5 + ((dot(close, vec3(0.3)) - 0.62) * 0.45 * near + dot(middling, vec3(0.2)) - 0.41 + (plants - 0.5) * 0.1 * local + 0.05) * (1.0 - bare)
       + (stony * 0.35 + 0.15) * (close.r - 0.69) * near * bare;
   float steep = rockShare(up.y, 0.54, 0.78, (middling.g + broad.g - 1.42) * 0.6).x;
   if (steep > 0.003) {

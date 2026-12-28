@@ -30,9 +30,9 @@ import { segmentDistance } from '../ground/path-field.js';
  * (`OPEN_GRASS`); and the `tones` of its soil, sRGB hex: `grass`, `straw`, `earth`, `stones`, `rock` and the `sand` of a shore.
  */
 export const COUNTRIES = Object.freeze({
-  meadow: country([0.24, 0.3, 0.05, 0], 0.45, 'meadow', [0x67723f, 0x978c5c, 0x7c6547, 0x8a8374, 0x7c7970, 0xb5a47e]),
-  steppe: country([0.82, 0.04, 0.3, 0.06], 0.4, 'bunches', [0x787a4a, 0xa0906a, 0x8f7655, 0x978d7c, 0x857d6f, 0xbba983]),
-  lawn: country([0.05, 0.3, 0, 0], 0.12, 'lawn', [0x60733c, 0x8a8653, 0x74603f, 0x8a8374, 0x7c7970, 0xb5a47e]),
+  meadow: country([0.24, 0.3, 0.05, 0], 0.45, 'meadow', [0x67723f, 0x978c5c, 0x7b6b52, 0x8a8374, 0x7c7970, 0xb5a47e]),
+  steppe: country([0.82, 0.04, 0.3, 0.06], 0.4, 'bunches', [0x787a4a, 0xa0906a, 0x8f7c5f, 0x978d7c, 0x857d6f, 0xbba983]),
+  lawn: country([0.05, 0.3, 0, 0], 0.12, 'lawn', [0x60733c, 0x8a8653, 0x75674c, 0x8a8374, 0x7c7970, 0xb5a47e]),
   heath: country([0.55, 0.25, 0.35, 0.05], 0.6, 'bunches', [0x5d6138, 0x857448, 0x584b3a, 0x7d7a70, 0x6e6c66, 0xa89a7c]),
   waste: country([1, 0, 0.6, 0.75], 0.5, 'bunches', [0x84805a, 0xa39369, 0x9a8260, 0x9c9180, 0x8b8273, 0xbfae8a]),
 });

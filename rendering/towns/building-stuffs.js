@@ -34,12 +34,12 @@ const MOSS = 0.6; // how thick it grows on the oldest stone
 
 /**
  * How each stuff lies on its walls: `tex` is its tile, `scale` how many of it to a metre, `gain` how bright, `bump` how deep its relief, `fine` a grain
- * for who stands near, `tag` that it knows how high over the street it is, for the damp and the dust, `mossy` that moss grows on it.
+ * for who stands near, `grain` the tile that grain is of where it is not its own, `tag` that it knows how high over the street it is, for the damp and the dust, `mossy` that moss grows on it.
  */
 export const STUFF_LOOKS = Object.freeze({
   wall: { kind: 'tri', tex: 'plaster', scale: 0.14, gain: 1.75, bump: 2.4, fine: 1, tag: true, wash: true },
-  stone: { kind: 'tri', tex: 'stone', scale: 0.34, gain: 1.9, bump: 3.6, fine: 1.2, tag: true, mossy: true },
-  rubble: { kind: 'tri', tex: 'rubble', scale: 0.3, gain: 1.85, bump: 4, fine: 1.1, tag: true, mossy: true },
+  stone: { kind: 'tri', tex: 'stone', scale: 0.34, gain: 1.9, bump: 3.6, fine: 1.2, grain: 'plaster', tag: true, mossy: true },
+  rubble: { kind: 'tri', tex: 'rubble', scale: 0.3, gain: 1.85, bump: 4, fine: 1.1, grain: 'plaster', tag: true, mossy: true },
   wood: { kind: 'tri', tex: 'wood', scale: 0.3, gain: 2, bump: 3.6, fine: 1.3, tag: true },
   roof: { kind: 'tile', tex: 'roof', scale: 0.3, gain: 3.3, bump: 7 },
   metal: { kind: 'tri', tex: 'plaster', scale: 0.09, gain: 1.5, bump: 1.6, rough: 0.58, metal: 0.35 },
@@ -95,8 +95,14 @@ export function createBuildingStuffs({
   }
   const materials = createHouseKitMaterials(); // for what has no look of its own: marks of weather, hides
   for (const [name, usual] of Object.entries(STUFF_LOOKS)) {
-    const { tex, mossy, ...look } = { ...usual, ...looks[name] };
-    materials[name] = surfaceMaterial({ vc: true, ...look, moss: look.moss ?? (mossy ? MOSS * age : 0), tex: texture(tex) });
+    const { tex, grain, mossy, ...look } = { ...usual, ...looks[name] };
+    materials[name] = surfaceMaterial({
+      vc: true,
+      ...look,
+      moss: look.moss ?? (mossy ? MOSS * age : 0),
+      tex: texture(tex),
+      grain: grain && texture(grain),
+    });
     materials[name].name = 'stuff.' + name;
   }
   materials.trim = materials.wood;
