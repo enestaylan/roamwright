@@ -137,7 +137,7 @@ const things = [
 const mesh = cityMesh(buildFarShore({ things, heightAt: ground.heightAt, seed: 7 }), createCityMaterial(uniforms));
 ```
 
-**Gives back:** Its faces, for `cityMesh` with `createCityMaterial`.
+**Gives back:** Its faces, for `cityMesh` with `createCityMaterial`. **Shown by:** [bench-things.js](../../examples/bench-things.js).
 
 ## A ferry that crosses the river of a town of today
 
@@ -410,7 +410,7 @@ const uniforms = cityUniforms(),
 view.update(camera.position); // each frame
 ```
 
-**Gives back:** `update`, once a frame: shows the level each house is due and makes what is missing for up to `share` seconds, the nearest first; true once nothing is missing and no house is changing. `setReach`: all distances times this, for a slower device. `faces`: how many faces the levels now shown have. **Ends:** `dispose()`. **Shown by:** [modern-town.js](../../examples/modern-town.js).
+**Gives back:** `update`, once a frame: shows the level each house is due and makes what is missing for up to `share` seconds, the nearest first; true once nothing is missing and no house is changing. `setReach`: all distances times this, for a slower device. `faces`: how many faces the levels now shown have. **Ends:** `dispose()`. **Shown by:** [bench-houses.js](../../examples/bench-houses.js), [bench-things.js](../../examples/bench-things.js).
 
 ## A quarter of a town of today on its real map, on a slope
 
@@ -430,7 +430,7 @@ const quarter = planMappedQuarter({
 quarter.houses[0].falls[0]; // how the street falls along its front, metres over its foot
 ```
 
-**Gives back:** As `planQuarter` gives it, without streets of its own: the ground is the world's. `houses`: descriptions for `buildHouse` with their middle `x`, `z`, in the order given.
+**Gives back:** As `planQuarter` gives it, without streets of its own: the ground is the world's. `houses`: descriptions for `buildHouse` with their middle `x`, `z`, in the order given. **Shown by:** [istanbul-today/town.js](../../examples/istanbul-today/town.js).
 
 ## A quarter of a town on fire, seen from above it
 
@@ -706,7 +706,7 @@ ground.heightAt(0, 0);
 for (const tile of ground.tiles()) scene.add(cityMesh(tile.faces, material));
 ```
 
-**Gives back:** `heightAt(x, z)` is where one stands, on a step and a rim too; `surfaceAt(x, z)` the name of what one stands on; `areaAt(x, z)` its row, or null; `tiles()` goes through `{ x, z, faces }`; `solids` are the flights' rails, as `createSpaces().addSolids` takes them.
+**Gives back:** `heightAt(x, z)` is where one stands, on a step and a rim too; `surfaceAt(x, z)` the name of what one stands on; `areaAt(x, z)` its row, or null; `tiles()` goes through `{ x, z, faces }`; `solids` are the flights' rails, as `createSpaces().addSolids` takes them. **Shown by:** [bench-things.js](../../examples/bench-things.js).
 
 ## A street dug up for repair
 
@@ -1831,6 +1831,29 @@ lamps.update(1 / 60, 1 - sky.env.day); // each frame
 ```
 
 **Gives back:** `lamps`: where the flames are; `outlines`: the posts, for `addHouses`; `under` lets a material take their light before it is first drawn, and `shineOn` all lit materials below an object; `update` is told how dark it is, 0 by day to 1. **Ends:** `dispose()`. **Costs:** three draws and the points of light, however many lamps; one read of a texture for each point of a lit surface
+
+## Streets with kerbs, gutters and pavements, sett lanes, stepped lanes and a banded square laid along their lines
+
+`pavedWays` of `geometry/ground/paved-ways.js`. Streets, lanes and squares as they are paved: a carriageway laid along every bend, gutters at its sides or down its middle, kerbs and pavements beside it, stairs where a street climbs in steps, and bands of another stone that ring a square's middle and run out from it. Rows for `layGround`. Worker-safe.
+
+```js
+import { layGround } from 'roamwright/geometry/ground/laid-ground.js';
+import { pavedSquare, pavedWays } from 'roamwright/geometry/ground/paved-ways.js';
+
+const heightAt = (x, z) => z * 0.06,
+  { areas, flights } = pavedWays({
+    heightAt,
+    ways: [
+      { line: [[0, -60], [0, -14]], width: 7, make: 'street' },
+      { line: [[14, 4], [40, 12], [46, 40]], width: 3, make: 'lane' }, // setts in arcs, a gutter down its middle
+      { line: [[-14, 4], [-40, 9]], width: 2.4, make: 'steps' },
+    ],
+  }),
+  square = pavedSquare({ points: [[-14, -14], [-14, 14], [14, 14], [14, -14]], middle: [0, 0], rings: [5, 10], rays: 8 });
+layGround({ heightAt, rect: { x0: -64, z0: -64, x1: 64, z1: 64 }, areas: [...square, ...areas], flights });
+```
+
+**Gives back:** As `layGround` takes them. **Shown by:** [bench-things.js](../../examples/bench-things.js).
 
 ## The bodies of my people and beasts made on a worker, not in a frame
 

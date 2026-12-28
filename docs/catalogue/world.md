@@ -287,7 +287,7 @@ const picture = createCityPicture({ renderer, scene, camera });
 picture.draw(seconds); // each frame, in place of `renderer.render`
 ```
 
-**Gives back:** `draw` draws a frame, `size` fits the passes to the canvas. **Shown by:** [modern-town.js](../../examples/modern-town.js).
+**Gives back:** `draw` draws a frame, `size` fits the passes to the canvas. **Shown by:** [bench-houses.js](../../examples/bench-houses.js), [bench-things.js](../../examples/bench-things.js).
 
 ## A visitor who is handed to a film and set down again after it
 
@@ -665,7 +665,7 @@ light.set({ rain: false, night: true });
 light.follow(camera); // each frame
 ```
 
-**Gives back:** `way` leads to the sun; `set` changes the hour and returns what the river needs of it; `tell` says what time it is, hours, past midnight 24 and over, by which windows go on and off; `follow` keeps the shadows round what is looked at, and is true when they were drawn anew. **Shown by:** [modern-town.js](../../examples/modern-town.js).
+**Gives back:** `way` leads to the sun; `set` changes the hour and returns what the river needs of it; `tell` says what time it is, hours, past midnight 24 and over, by which windows go on and off; `follow` keeps the shadows round what is looked at, and is true when they were drawn anew. **Shown by:** [bench-houses.js](../../examples/bench-houses.js), [bench-things.js](../../examples/bench-things.js).
 
 ## The light of the sky on everything, without a stall as the hours pass
 

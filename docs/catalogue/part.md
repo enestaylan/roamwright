@@ -3059,6 +3059,8 @@ buildParasol(faces, { x: 6, y: 0, z: 1, sides: 8, reach: 1.2, colours: [[0.5, 0.
 buildParasol(faces, { x: 9, y: 0, z: 1, sides: 6, reach: 1.5, open: 0 }); // folded up and tied
 ```
 
+**Shown by:** [bench-things.js](../../examples/bench-things.js).
+
 ## A part of a ship that the engine has not, written by myself
 
 `aboard` of `geometry/ships/ship-vessel.js`. What the parts of a ship share: the numbers of her hull, which her joints carry to all that stands on her; the builders she is written into; and the frame she is built in. A part of a ship goes ahead along +z, as every part does. The shipwright's own arithmetic behind it has her middle at the origin on the waterline, her bow to -z and starboard to +x: a half turn lies between the two. Worker-safe.
@@ -3526,7 +3528,7 @@ import { createRenderContext } from 'roamwright/rendering/gpu/context.js';
 const { renderer, scene, camera } = createRenderContext(document.querySelector('canvas'));
 ```
 
-**Gives back:** The renderer, main scene, camera, world group and a separate scene for effects. **Shown by:** [stage.js](../../examples/stage.js).
+**Gives back:** The renderer, main scene, camera, world group and a separate scene for effects. **Shown by:** [bench-houses.js](../../examples/bench-houses.js), [bench-things.js](../../examples/bench-things.js).
 
 ## A ring of stones round a fire's ash, or a felled log to sit on
 
@@ -4588,7 +4590,7 @@ import { createPieceBatch } from 'roamwright/rendering/batches/piece-batch.js';
 const PieceBatch = createPieceBatch({ renderer, camera });
 ```
 
-**Gives back:** A mesh constructor. Create one instance per batch material. **Shown by:** [from-map-town.js](../../examples/from-map-town.js), [from-map.js](../../examples/from-map.js).
+**Gives back:** A mesh constructor. Create one instance per batch material. **Shown by:** [bench-houses.js](../../examples/bench-houses.js), [bench-things.js](../../examples/bench-things.js).
 
 ## A town's own directions on a land: along its front, inland from it, out of its gates
 
@@ -5193,6 +5195,8 @@ buildAwning(work, [0.3, 4.7], 3.4, 0.8); // on folding arms, as the house is dre
 buildAwning(work, [0.3, 4.7], 3.4, 1, { kind: 'drop', pattern: 'edged', edge: 'straight' });
 buildAwning(work, [0.3, 1.9], 2.9, 1, { kind: 'hood', out: 0.9, fall: 0.9, pattern: 'plain' });
 ```
+
+**Shown by:** [bench-things.js](../../examples/bench-things.js).
 
 ## An engine of war of my own
 
@@ -8751,7 +8755,7 @@ const glassUniforms = cityGlassUniforms(cityUniforms(), texture), // the sky the
 glassUniforms.uAwake.value = awakeAt(21.5); // how many rooms are alight at half past nine
 ```
 
-**Gives back:** The share of rooms alight at home, then in offices, 0 to 1: homes fill towards evening and go to bed round midnight, offices empty as they do, but for who works late and who cleans. **Shown by:** [modern-town.js](../../examples/modern-town.js).
+**Gives back:** The share of rooms alight at home, then in offices, 0 to 1: homes fill towards evening and go to bed round midnight, offices empty as they do, but for who works late and who cleans. **Shown by:** [bench-houses.js](../../examples/bench-houses.js), [bench-things.js](../../examples/bench-things.js).
 
 ## Winged monkeys, or an ape with a bat's wings
 

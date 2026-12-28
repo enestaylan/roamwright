@@ -158,6 +158,8 @@ layFerry(faces.place(frame), FERRY_FORMS.harbour); // a harbour's steamer: two s
 layFerry(faces.place(frame), { ...FERRY, length: 14, beam: 4.4, seats: 2, wheelhouses: 'fore', colours: { hull: 0xe6e2d6, house: 0x8a5a34 } });
 ```
 
+**Shown by:** [bench-things.js](../../examples/bench-things.js).
+
 ## A floating mountain of basalt columns that a visitor flies round and lands on
 
 `createTornRock` of `geometry/land/torn-rock.js`. A mountain that hangs free, of basalt columns: the leaning blocks of columns that fill its outline (torn-rock-shape.js), its loose stone, its colours, and what keeps a flyer out of it. It draws nothing and may be built on workers, each block by one of its own; `columnRockMaterial` draws it, and its small stones are `createLooseStones`.
@@ -303,7 +305,7 @@ buildHouse({ footprint, sides, height: 13, style: { ...flats, bays: { windows: [
 buildHouse({ footprint, sides, height: 18, style: 'apartment', falls: [[0, -0.5, -1.2], [-1.2, -1.6], [-1.6, 0], [0, 0]] });
 ```
 
-**Gives back:** Its faces as arrays, the panes apart from all else, and the name of its row.
+**Gives back:** Its faces as arrays, the panes apart from all else, and the name of its row. **Shown by:** [bench-houses.js](../../examples/bench-houses.js), [bench-things.js](../../examples/bench-things.js).
 
 ## A kind of house of my own, from our walls and roofs
 
@@ -461,7 +463,7 @@ buildRoadBridge({ x: 0, y: 3, z: 0, size: [90, 11] }, { rise: 2.4, span: 15, pie
 buildRoadBridge({ x: 0, y: 6, z: 0, size: [300, 25] }, { span: 30, lampsAt: 'middle' });
 ```
 
-**Gives back:** Its faces, and the panes of its rooms.
+**Gives back:** Its faces, and the panes of its rooms. **Shown by:** [bench-things.js](../../examples/bench-things.js).
 
 ## A scaffold, a gallows or a stage of planks that is kicked away and falls over
 
