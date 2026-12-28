@@ -5889,10 +5889,12 @@ skullcap(new GeometryBuilder(), { iron: 0x645f54 });
 `needle` of `geometry/towns/needle-parts.js`. A needle of one stone: an obelisk, or a pyramid drawn out tall. It may be withered by weather or fire on every side but its front, which was dressed smooth and keeps its lines for whatever is cut into it.
 
 ```js
+import { createHouseKit, createUnitShapes } from 'roamwright';
 import { needle } from 'roamwright/geometry/towns/needle-parts.js';
 import { signRows } from 'roamwright/geometry/towns/wall-marks.js';
 
-// `into` is a house site (`raiseHouses`)
+const houses = createHouseKit({ shapes: createUnitShapes() });
+const into = houses.site(houses.kitNew(), { seed: 4 });
 const { face } = needle(into, { wide: 2.6, head: 0.5, high: 9.5, withered: 0.5 });
 signRows(into, { at: face.at, up: 1.4, columns: 8, rows: 11, line: 0.6, narrows: 0.6 });
 ```
@@ -7426,10 +7428,15 @@ const plain = tiledMesh(new THREE.PlaneGeometry(900, 900, 200, 200), new THREE.M
 `createRoomSight` of `geometry/premises/room-sight.js`. Which rooms of a building can be seen: from the room the eye is in through every doorway, window and open side, and on from there, each time only by what is left of the picture; from out of doors through the windows and doors near enough. Pure arithmetic.
 
 ```js
+import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
 import { createRoomSight } from 'roamwright/geometry/premises/room-sight.js';
 
-const sight = createRoomSight(building);
-sight.look({ eye: [4, 1.7, 3], matrix: camera's projection times view, reach: 40 }); // Set of the numbers of the cells that are seen
+const sight = createRoomSight(readBuilding({
+  name: 'Reading room',
+  outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
+  storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [6, 8], wide: 1.8 }] } }],
+}));
+sight.look({ eye: [4, 1.7, 3], matrix, reach: 40 }); // `matrix`: the camera's projection times its view; a Set of the numbers of the cells that are seen
 ```
 
 **Gives back:** `look` takes the eye in the plan's frame, the matrix from that frame to the picture (sixteen numbers, column by column), how far off a window is still looked through from outside (40 metres), and which doors are shut and not seen through; its set is its own and changes with the next look. `cellAt` is the cell a point is in, null out of doors. `next` has the cells beside each.
@@ -8408,7 +8415,11 @@ const { depth, rect } = waterDepthMap(bytes, grid); // the uniforms uDepth and u
 import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
 import { hangDoor } from 'roamwright/geometry/premises/hung-ways.js';
 
-const building = readBuilding(plan),
+const building = readBuilding({
+    name: 'Reading room',
+    outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
+    storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [6, 8], wide: 1.8 }] } }],
+  }),
   { still, moving } = hangDoor(building.doors[0], building);
 ```
 
@@ -8511,7 +8522,11 @@ import { buildCell } from 'roamwright/geometry/premises/room-faces.js';
 import { cityUniforms, createCityMaterial } from 'roamwright/rendering/towns/city-material.js';
 import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
 
-const building = readBuilding(plan),
+const building = readBuilding({
+    name: 'Reading room',
+    outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
+    storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [6, 8], wide: 1.8 }] } }],
+  }),
   { faces, windows, lamps } = buildCell(building, building.cells[0]);
 scene.add(cityMesh(faces, createCityMaterial(cityUniforms())));
 ```
@@ -8527,6 +8542,11 @@ import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
 import { buildingSolids } from 'roamwright/geometry/premises/building-solids.js';
 import { createPrismField } from 'roamwright/motion/solids/prism-field.js';
 
+const plan = {
+  name: 'Reading room',
+  outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
+  storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [6, 8], wide: 1.8 }] } }],
+};
 const field = createPrismField(buildingSolids(readBuilding(plan)));
 spaces.addOverhead(field); // walkers
 spaces.solids.add(field); // flyers
@@ -8861,6 +8881,11 @@ import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
 import { cityUniforms, createCityMaterial } from 'roamwright/rendering/towns/city-material.js';
 import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
 
+const plan = {
+  name: 'Reading room',
+  outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
+  storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [6, 8], wide: 1.8 }] } }],
+};
 const { faces, panes } = buildOutside(readBuilding(plan));
 scene.add(cityMesh(faces, createCityMaterial(cityUniforms())));
 ```
