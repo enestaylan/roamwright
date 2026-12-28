@@ -348,8 +348,8 @@ const upper = floor => ({
       lobby: floor === 1 && {
         doors: [{ at: [22.1, 53], wide: 0.95, high: 2.3, leaves: 1, name: 'south-west', glazed: { wide: 5.2, high: 2.9, across: 5, up: [2.4, 0.5], frame: DARK, doors: [0.1, 0.3, 0.5, 0.7, 0.9] } }], // prettier-ignore
       },
-      north: ma(floor, '02', '03', '04'),
-      bays: ma(floor, '05', '06'),
+      north: highNames(floor, '02', '03', '04'),
+      bays: highNames(floor, '05', '06'),
       // between two bays; over the promenade a glazed bridge begins there
       nook: {
         ...{ name: 'nook', ...WHITE, sides: { corridorMA: 'open' } },
@@ -373,7 +373,7 @@ const upper = floor => ({
               },
               doors: [{ to: 'corridorMA', at: [58.7, 45.2], wide: 1.6, high: 2.3, leaves: 2, look: { panes: true, color: DARK } }],
             }
-          : classroom(ma(floor, '01')[0], '-x', 'corridorMA', [58.5, 45.2]),
+          : classroom(highNames(floor, '01')[0], '-x', 'corridorMA', [58.5, 45.2]),
       hall:
         floor === 2
           ? { name: 'hallMA', over: 'hallMA' }
