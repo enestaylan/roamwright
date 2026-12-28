@@ -86,20 +86,29 @@ export const KEY_GUIDE_CSS = `
 }
 `;
 
+const MOST_LETTERS = 22; // of what the keys of one line do, so that no line is wider than those of the walking
+
 /**
- * Puts the lines that tell of one letter or sign each into one line, where the first of them stood, so that the guide takes little room.
+ * Puts the lines that tell of one letter or sign each together, as many to a line as stay short, where the first of them stood: the guide then
+ * takes little room and is no wider for it.
  *
  * ```js
  * joinSingleKeys([['Shift', 'faster'], ['N', 'day or night'], ['M', 'map']]); // [['Shift', 'faster'], ['N · M', 'day or night · map']]
  * ```
  *
  * @param {ReadonlyArray<readonly [string, string]>} lines The keys and what they do.
+ * @param {number} [most=22] The most letters of what the keys of one line do.
  * @returns {Array<[string, string]>} The other lines as they were.
  */
-export function joinSingleKeys(lines) {
+export function joinSingleKeys(lines, most = MOST_LETTERS) {
   const singles = lines.filter(([key]) => key.length === 1),
-    joined = [0, 1].map(column => singles.map(line => line[column]).join(' · '));
-  return lines.flatMap(line => (line[0].length > 1 ? [[...line]] : line === singles[0] ? [joined] : []));
+    joined = [];
+  for (const [key, does] of singles) {
+    const last = joined.at(-1);
+    if (last && `${last[1]} · ${does}`.length <= most) joined[joined.length - 1] = [`${last[0]} · ${key}`, `${last[1]} · ${does}`];
+    else joined.push([key, does]);
+  }
+  return lines.flatMap(line => (line[0].length > 1 ? [[...line]] : line === singles[0] ? joined : []));
 }
 
 /**
