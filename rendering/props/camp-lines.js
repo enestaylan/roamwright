@@ -4,9 +4,14 @@
  *
  * ```js
  * import { createCampLines } from 'roamwright/rendering/props/camp-lines.js';
+ * import { mulberry32 } from 'roamwright/math/numbers/random.js';
  *
- * const lines = createCampLines({ cookfire, woodpile, earth: rock, timber: wood, stakes: stakeInstances });
- * const folk = lines.layCamp({ at, open }, { part, looks: 4, farFire: 900, farEvery: 6, tent, rows: 5 });
+ * // the props are a world's own: `cookfire` and `woodpile` build into the camp's part, `earth` and `timber` draw its bank and posts, `stakes` its stakes
+ * const lines = createCampLines({ cookfire, woodpile, earth: material, timber: material, stakes: drawStakes }),
+ *   works = lines.worksOf(part), // the camp's part, with its `bank`, `posts` and `stakes`
+ *   at = { x0: 0, z0: 0, Y: groundAt, ry: 0, world: (x, z) => [x, z] }; // the camp's place in the world
+ * lines.rampart(works, { at, camp: { width: 60, depth: 40 }, gates: ['front'], random: mulberry32(7) }); // the bank round a fortified camp
+ * await lines.raiseWorks(works, part.group, async () => {});
  * ```
  *
  * @level place
