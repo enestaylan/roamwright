@@ -16,27 +16,17 @@
 import * as THREE from 'three';
 import { stillMesh } from '../meshes/still-mesh.js';
 import { box, TRS } from './primitives.js';
+import { clipSculpt } from './clip-sculpt.js';
+import { cornersWithin, partsOf } from './filled-parts.js';
 import { letGo, roomier } from '../../math/numbers/array-room.js';
-import { flattenInPlace, padded } from '../meshes/part-ops.js';
-import { geometryOf } from '../meshes/geometry-view.js';
+import { flattenInPlace } from '../meshes/part-ops.js';
+import { geometryOf, nonIndexedOf } from '../meshes/geometry-view.js';
 import { meshWithStones } from '../stones/loose-stones.js';
-import { MASS_KIND, noteLooseStones, noteStones, stoneFamily, stoneIndexAt } from '../stones/stone-family.js';
+import { MASS_KIND, stoneFamily, stoneIndexAt } from '../stones/stone-family.js';
 
 const _n3 = new THREE.Matrix3(),
   scratchVertex = new THREE.Vector3(),
-  _m5 = new THREE.Matrix4(),
-  // Keyed by geometry identity rather than geometry.userData: Three.js BufferGeometry.clone() copies userData by reference,
-  // so storing toNonIndexed() on userData would share one clone's cached shape with every other clone.
-  nonIndexedCache = new WeakMap();
-function nonIndexedOf(geometry) {
-  if (!geometry.index) return geometry;
-  let nonIndexed = nonIndexedCache.get(geometry);
-  if (!nonIndexed) {
-    nonIndexed = geometry.toNonIndexed();
-    nonIndexedCache.set(geometry, nonIndexed);
-  }
-  return nonIndexed;
-}
+  _m5 = new THREE.Matrix4();
 /**
  * A mesh of a builder's arrays (`parts`), as `mesh` makes one, in `parent`
  * @param {THREE.Material} material What it is drawn with.
@@ -55,8 +45,7 @@ const ROOM = 768, // initial capacity in scalar components
   NO_COLOUR_BYTES = new Uint8Array(0);
 // A normal's or a colour's number as the byte a compact geometry stores (the typed array it goes into wraps what is out of range).
 const normalByte = component => Math.round(component * 127),
-  colourByte = component => Math.min(255, Math.round(component * 255)),
-  OPAQUE = 255; // a padded colour's fourth byte: an alpha of one
+  colourByte = component => Math.min(255, Math.round(component * 255));
 /**
  * Accumulate coloured primitives and triangles in one set of vertex buffers. Import this class as `GeometryBuilder` from the package root.
  * Use `parts` to transfer the result from a worker, or `mesh` to add it directly to a scene.
@@ -406,25 +395,6 @@ class GeometryBuilder {
     return count;
   }
   /**
-   * Fill the element buffer once the final number of vertices (and hence the index width) is known.
-   * @returns {Uint16Array | Uint32Array} The numbers.
-   */
-  elementArray() {
-    const vertices = this.count / 3,
-      count = this.drawn;
-    // WebGL 2 reserves the largest unsigned index for primitive restart.
-    const index = vertices <= 65535 ? new Uint16Array(count) : new Uint32Array(count);
-    let v = 0,
-      at = 0;
-    for (const { first, end, corners } of this.indexed) {
-      while (v < first) index[at++] = v++;
-      for (let i = 0; i < corners.length; i++) index[at++] = first + corners[i];
-      v = end;
-    }
-    while (v < vertices) index[at++] = v++;
-    return index;
-  }
-  /**
    * Takes the numbers `from`..`to` of another builder's vertices as they are, with their tags where both keep tags.
    * @param {GeometryBuilder} other The builder to copy from.
    */
@@ -441,27 +411,7 @@ class GeometryBuilder {
         const begins = Math.max(start, part.first),
           ends = Math.min(end, part.end);
         if (begins >= ends) continue;
-        let corners = part.corners;
-        if (begins !== part.first || ends !== part.end) {
-          // A partial range can only draw triangles whose three vertices were taken.
-          corners = [];
-          const skip = begins - part.first,
-            limit = ends - begins;
-          for (let i = 0; i < part.corners.length; i += 3) {
-            const firstCorner = part.corners[i] - skip,
-              secondCorner = part.corners[i + 1] - skip,
-              thirdCorner = part.corners[i + 2] - skip;
-            if (
-              firstCorner >= 0 &&
-              firstCorner < limit &&
-              secondCorner >= 0 &&
-              secondCorner < limit &&
-              thirdCorner >= 0 &&
-              thirdCorner < limit
-            )
-              corners.push(firstCorner, secondCorner, thirdCorner);
-          }
-        }
+        const corners = begins !== part.first || ends !== part.end ? cornersWithin(part, begins, ends) : part.corners;
         this.triangles(first + begins - start, corners, first + ends - start);
       }
     }
@@ -469,99 +419,14 @@ class GeometryBuilder {
     if (this.tg && other.tg) for (let i = from / 3; i < to / 3; i++) this.tg.push(other.tg[i]);
   }
   /**
-   * A sculptMesh, tinted between two colours by its first channel. cut(dir) leaves out what it is true for; the triangles its edge crosses
-   * are clipped where the edge runs (found by halving along each crossed side), so a hairline, beard or hood ends in a smooth line instead
-   * of the sphere's triangles.
+   * A sculptMesh, tinted between two colours by its first channel, clipped to a smooth edge where `cut(dir)` leaves some of it out.
    * @param {object} sculptedMesh The shape, as a sculptor gives it.
    * @param {number[]} color Linear colour.
    * @param {number[]} secondColor The one it runs into where the shape says so.
    * @param {number} [scale=1] Times as large.
    */
   sculpt(sculptedMesh, color, secondColor, cut, scale = 1) {
-    const { P: positions, N: normals, A: tintWeights, B: shades, D: directions } = sculptedMesh,
-      boneIndex = this.bone,
-      ox = this.ox,
-      oy = this.oy,
-      oz = this.oz;
-    const emit = vertex => {
-      const tintWeight = vertex[9],
-        shade = vertex[10];
-      this.raw(
-        vertex[0] * scale + ox,
-        vertex[1] * scale + oy,
-        vertex[2] * scale + oz,
-        vertex[3],
-        vertex[4],
-        vertex[5],
-        (color[0] + (secondColor[0] - color[0]) * tintWeight) * shade,
-        (color[1] + (secondColor[1] - color[1]) * tintWeight) * shade,
-        (color[2] + (secondColor[2] - color[2]) * tintWeight) * shade,
-        boneIndex,
-        boneIndex,
-        1,
-      );
-    };
-    const vert = i => [
-      positions[i * 3],
-      positions[i * 3 + 1],
-      positions[i * 3 + 2],
-      normals[i * 3],
-      normals[i * 3 + 1],
-      normals[i * 3 + 2],
-      directions[i * 3],
-      directions[i * 3 + 1],
-      directions[i * 3 + 2],
-      tintWeights[i],
-      shades[i],
-    ];
-    const mix = (startVertex, endVertex, fraction) => {
-      const interpolated = startVertex.map((x, j) => x + (endVertex[j] - x) * fraction),
-        directionLength = Math.hypot(interpolated[6], interpolated[7], interpolated[8]) || 1,
-        normalLength = Math.hypot(interpolated[3], interpolated[4], interpolated[5]) || 1;
-      interpolated[6] /= directionLength;
-      interpolated[7] /= directionLength;
-      interpolated[8] /= directionLength;
-      interpolated[3] /= normalLength;
-      interpolated[4] /= normalLength;
-      interpolated[5] /= normalLength;
-      return interpolated;
-    };
-    const out = vertex => !!cut(vertex[6], vertex[7], vertex[8]);
-    for (let triangleStart = 0; triangleStart < sculptedMesh.n; triangleStart += 3) {
-      const directionOffset = triangleStart * 3,
-        o0 = cut ? !!cut(directions[directionOffset], directions[directionOffset + 1], directions[directionOffset + 2]) : false,
-        o1 = cut ? !!cut(directions[directionOffset + 3], directions[directionOffset + 4], directions[directionOffset + 5]) : false,
-        o2 = cut ? !!cut(directions[directionOffset + 6], directions[directionOffset + 7], directions[directionOffset + 8]) : false;
-      if (o0 && o1 && o2) continue;
-      if (!o0 && !o1 && !o2) {
-        for (let i = triangleStart; i < triangleStart + 3; i++) emit(vert(i));
-        continue;
-      }
-      const tri = [vert(triangleStart), vert(triangleStart + 1), vert(triangleStart + 2)],
-        outsideFlags = [o0, o1, o2],
-        poly = [];
-      for (let e = 0; e < 3; e++) {
-        const edgeStart = tri[e],
-          edgeEnd = tri[(e + 1) % 3],
-          startOutside = outsideFlags[e];
-        if (!startOutside) poly.push(edgeStart);
-        if (startOutside !== outsideFlags[(e + 1) % 3]) {
-          let lo = 0,
-            hi = 1;
-          for (let iteration = 0; iteration < 7; iteration++) {
-            const mid = (lo + hi) / 2;
-            if (out(mix(edgeStart, edgeEnd, mid)) === startOutside) lo = mid;
-            else hi = mid;
-          }
-          poly.push(mix(edgeStart, edgeEnd, startOutside ? hi : lo));
-        }
-      }
-      for (let i = 1; i < poly.length - 1; i++) {
-        emit(poly[0]);
-        emit(poly[i]);
-        emit(poly[i + 1]);
-      }
-    }
+    clipSculpt(this, sculptedMesh, { color, secondColor, cut, scale });
   }
   /**
    * Gives a vertex another direction to face, in floats and in bytes.
@@ -581,61 +446,14 @@ class GeometryBuilder {
     return this;
   }
   /**
-   * Copy the filled attributes into right-sized typed arrays for `geometryOf`. The arrays can be transferred to another thread. The builder
-   * retains its own storage.
+   * Copy what is filled into right-sized typed arrays for `geometryOf`, which can go to another thread; the builder keeps its own.
    * @param {boolean} [compact] - Store normals and colours as normalized bytes.
    * @param {boolean} [pad] - Pad compact normals and colours to four bytes per vertex for aligned GPU uploads.
    * @returns {object} The arrays by name (`position`, `normal`, `color` and those that were asked for), for `geometryOf`.
    */
   parts(compact, pad = false) {
     if (this.spent) throw new Error('GB: built again after its parts were let go (release)');
-    const filled = array => array.slice(0, this.count),
-      bytes = (array, fourth) => (pad ? padded(array, this.count, fourth) : filled(array)),
-      parts = {
-        position: filled(this.positions),
-        normal: compact ? bytes(this.normalBytes, 0) : filled(this.normals),
-        color: compact ? bytes(this.colourBytes, OPAQUE) : filled(this.colours),
-      };
-    if (this.indexed) parts.index = this.elementArray();
-    if (this.stones && !this.settled) noteStones(parts.position, this.stones);
-    if (this.loose) noteLooseStones(parts.position, this.loose);
-    if (this.tg) parts.aTag = new Float32Array(this.tg);
-    if (this.sewn) {
-      parts.aSewn = new Int16Array((this.count / 3) * 4);
-      parts.aCut = new Uint8Array(parts.aSewn.length);
-      for (const { first, lines, cut } of this.sewn) {
-        parts.aSewn.set(lines, first * 4);
-        parts.aCut.set(cut, first * 4);
-      }
-    }
-    if (this.paintOn) {
-      parts.aPaint = new Uint8Array(this.count / 3);
-      for (const [vertex, share] of this.paintOn) parts.aPaint[vertex] = Math.round(share * 255);
-    }
-    if (this.sk) {
-      // rigid skinning: every vertex follows exactly one bone
-      const vertexCount = this.sk.length,
-        skinIndices = (parts.skinIndex = new Uint8Array(vertexCount * 4)),
-        skinWeights = (parts.skinWeight = new Uint8Array(vertexCount * 4));
-      for (let i = 0; i < vertexCount; i++) {
-        const w = this.sk2 ? Math.round(this.skw[i] * 255) : 255;
-        skinIndices[i * 4] = this.sk[i];
-        skinWeights[i * 4] = w;
-        if (this.sk2) {
-          skinIndices[i * 4 + 1] = this.sk2[i];
-          skinWeights[i * 4 + 1] = 255 - w;
-        }
-      }
-      if (this.sk3)
-        for (const [i, third] of this.sk3) {
-          skinIndices[i * 4 + 2] = third[0];
-          skinWeights[i * 4 + 2] = Math.min(255 - skinWeights[i * 4], Math.round(third[1] * 255));
-          skinIndices[i * 4 + 3] = third[2];
-          skinWeights[i * 4 + 3] = Math.min(255 - skinWeights[i * 4] - skinWeights[i * 4 + 2], Math.round(third[3] * 255));
-          skinWeights[i * 4 + 1] = 255 - skinWeights[i * 4] - skinWeights[i * 4 + 2] - skinWeights[i * 4 + 3];
-        }
-    }
-    return parts;
+    return partsOf(this, compact, pad);
   }
   /**
    * A geometry of what has been filled: byte normals and colours (a quarter of the floats' memory, and the same numbers to within the

@@ -30,8 +30,11 @@ geometry/people/looks-today.js geometry/people/peoples-today.js TODAY_TONES TODA
 geometry/people/person-hair.js geometry/people/hair-choice.js beardOf cutOf shortnessOf
 geometry/plants/leaf-atlas.js geometry/plants/leaf-tiles.js LEAF_CARD_TILES TILES_ACROSS
 geometry/props/remains.js geometry/props/bone-heaps.js charredBoneScatter ashBoneMound emberBoneHeap
+geometry/props/ruin-parts.js geometry/props/column-ruins.js brokenColumn fallenDrums
 geometry/props/tool-kinds.js geometry/props/blade-kind.js bladeKind
 geometry/props/tool-kinds.js geometry/props/build-tool.js toolOf buildTool buildSheath lyingFlat
+geometry/props/tool-parts.js geometry/props/bow-parts.js crossbowProd windingStuds bowStave
+geometry/props/tool-parts.js geometry/props/mace-parts.js flangedHead slackChain spikedBall
 geometry/stones/stone-edges.js math/numbers/vectors.js unit
 geometry/towns/camp-layout.js geometry/towns/camp-primitives.js CAMP_DEFAULTS RAMPART_DEFAULTS buildCampRampart buildTentLines buildWagonLine campFootprintStrip campWalker createCampGround inCamp routeCampLooks
 geometry/towns/camp-layout.js geometry/towns/wagon-camp.js buildPicketLine buildWagonCamp
@@ -40,6 +43,7 @@ geometry/towns/city-facade.js geometry/towns/city-facade-windows.js pierceWall
 geometry/towns/fort-city-walls.js geometry/towns/fort-parts.js CITY_WALL
 geometry/towns/fort-parts.js geometry/ground/ramp-deck.js addRampDeck
 geometry/towns/fort-parts.js geometry/towns/fort-palisade.js PALISADE_DEFAULTS buildLogPalisade planVillagePalisade
+geometry/towns/front-parts.js geometry/towns/sign-parts.js wallRoundel boss hangingSign hungStrips
 geometry/towns/harbour-kit.js geometry/towns/harbour-front.js HARBOUR_WATERFRONT CRANE_EDGE mooringRing craneX bollardsAlong quayDeck
 geometry/towns/house-kit-frame.js geometry/builder/house-kit-palette.js HOUSE_KEYS KIT_KEYS
 geometry/towns/house-kit-openings.js geometry/towns/window-dress.js litAt
@@ -56,6 +60,7 @@ motion/bodies/body-side.js geometry/people/handedness.js LEFT_HANDED builtLook i
 motion/crowds/crowd-hold.js geometry/bodies/figure-bones.js BEARER_POLE
 motion/crowds/crowd-pose.js motion/walking/body-poses.js WELL_ARM WELL_CRANK WELL_STAND windlass
 motion/fights/melee-exchange.js motion/fights/melee-flank.js flankOf sideOn
+motion/herds/herd-run.js motion/herds/herd-run-path.js herdRunLength herdRunPathAt
 motion/people/body-joints.js motion/people/body-segments.js JOINT JOINTS MASS THICK DRAG BONES LIMITS
 motion/people/figure-acts.js motion/people/figure-act-moments.js GRASP HAND_SHAPE HAND_SHAPES HAS_LEFT HAS_RIGHT HIPS_TURN
 motion/people/figure-fingers.js geometry/people/hand-bones.js HAND_JOINTS
@@ -70,10 +75,12 @@ rendering/camera/scene-coverage.js rendering/camera/coverage-poses.js DEFAULT_PO
 rendering/camera/shot-sight-solver.js rendering/camera/shot-sight-bounds.js SHOT_SIGHT_BOUNDS
 rendering/films/scene-beams.js rendering/films/beam-styles.js DEFAULT_BEAM_STYLES DEFAULT_BEAM_STYLE DEFAULT_BEAM_COLORS
 rendering/loading/pre-show.js rendering/loading/pre-show-collect.js collectSubtreeTextures geometryByteSize textureByteSize
+rendering/maps/map-glyphs.js rendering/maps/map-furniture.js drawMapCompass drawMapScaleBar drawMapNote
 rendering/maps/world-map.js rendering/maps/place-kinds.js PLACE_KINDS
 rendering/marks/nameplates.js rendering/marks/nameplate-canvas.js DEFAULT_PLATE_BACKDROP DEFAULT_PLATE_FONTS renderNameplateCanvas wrapSubtitle
 rendering/materials/material-lod.js geometry/builder/instance-color.js whiteInstanceColor
 rendering/materials/still-casters.js geometry/meshes/still-mark.js STILL_LAYER
+rendering/materials/surface-snippets.js rendering/materials/facade-color.js facadeColorGLSL
 rendering/pages/title-backdrop.js rendering/pages/title-backdrop-sprites.js DEFAULT_BACKDROP_VEIL applyBackdropFinish createCanvasSprite paintCumulusSprite paintMountainRange paintSkyGradient ridgeNoise
 rendering/people/crowd-batches.js rendering/people/crowd-rows.js CROWD_POSE_ROWS foldOf
 rendering/people/crowd-batches.js rendering/people/crowd-walks.js bakeCrowdWalks
@@ -91,5 +98,6 @@ rendering/towns/ruins-fittings.js rendering/water/still-pool.js addStillPool
 rendering/water/water-material.js rendering/water/water-variants.js tintedWater rippledStream landWater
 rendering/water/water-waves.js motion/weather/wind-waves.js WATER_GUST_GLSL WATER_WARP_GLSL WAVE_TILE WIND_WAVES WIND_WAVE_VARIANCE waterGust waterWarp waveDrift
 rendering/world/world-page.js rendering/maps/place-kinds.js PLACE_FIELDS
+runtime/device/quality-fit.js runtime/device/quality-offer.js offerFor
 runtime/films/caption-place.js runtime/films/caption-slots.js CAPTION_PLACES CAPTION_PLACE_DEFAULTS projectScreenFaces captionSlotRect chooseCaptionPlace
 runtime/visitor/place-set-down.js runtime/visitor/marker-framing.js MARKER_ARRIVAL_DEFAULTS projectCameraNdc isMarkerFramed arriveFacingMarker

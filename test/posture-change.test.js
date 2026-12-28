@@ -2,6 +2,7 @@
 // long the whole takes, and that the feet stand while the body goes over them.
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { postureUnderWay } from '../motion/people/posture-change.js';
 import { DT, LOOK, people, pipeline, play, world } from './figure-stage.js';
 
 const person = people();
@@ -97,7 +98,48 @@ test('someone rises from a knee and from the ground without the hips sinking aga
   }
 });
 
+test('someone rises from their haunches over feet that stay where they stand, and only then steps back to their place', () => {
+  const frames = change('crouch', 'idle', 6),
+    rising = frames.filter(({ t }) => t < 1.8);
+  for (const i of [0, 1]) {
+    const slid = Math.max(...rising.map(({ feet }) => Math.abs(feet[i].z - frames[0].feet[i].z)));
+    assert.ok(slid < 0.015, `foot ${i} slides ${slid}`);
+  }
+  let best = 0;
+  for (const { hips, t } of rising) {
+    best = Math.max(best, hips);
+    assert.ok(hips > best - 0.03, `the hips do not sink again (${t}): ${hips} after ${best}`);
+  }
+  const up = rising.at(-1),
+    lean = most(frames, ({ trunk }) => trunk);
+  assert.ok(up.hips > 0.88 && Math.abs((up.feet[0].z + up.feet[1].z) / 2 - up.ahead) < 0.05, `over the feet: ${up.ahead}`);
+  assert.ok(lean.trunk > 25 && lean.trunk < 45 && lean.t < 0.6, `${lean.trunk} degrees at ${lean.t}`);
+  assert.ok(Math.abs(frames.at(-1).ahead) < 0.09, `home at ${frames.at(-1).ahead}`);
+});
+
+test('going down on the haunches, the feet step there one after the other and never slide', () => {
+  const frames = change('idle', 'crouch', 2.5),
+    sunk = frames.at(-1);
+  assert.ok(sunk.hips < 0.5, `${sunk.hips}`);
+  for (const i of [0, 1])
+    frames.slice(1).forEach(({ feet, t }, n) => {
+      const was = frames[n].feet[i];
+      if (Math.abs(feet[i].z - was.z) / DT > 1) assert.ok(feet[i].y > 0.093, `foot ${i} slides at ${t}: ${feet[i].y}`);
+    });
+  const moves = i => frames.find(({ feet }) => Math.abs(feet[i].z - frames[0].feet[i].z) > 0.02).t;
+  assert.ok(moves(1) > moves(0) + 0.15, 'the right one after the left');
+});
+
 test('the feet of someone sitting on the ground rest on it', () => {
   const { feet } = change('idle', 'rest', 4).at(-1);
   for (const foot of feet) assert.ok(foot.y > 0.03 && foot.y < 0.16, `${foot.y}`);
+});
+
+test('the forecast has whoever rises where the figure is, until they are back at their place', () => {
+  for (const from of ['crouch', 'kneel', 'rest'])
+    for (const { t, ahead } of change(from, 'idle', 9)) {
+      if (t < 1.2) continue;
+      const told = postureUnderWay(from, 'up', t).ahead;
+      assert.ok(Math.abs(told - ahead) < 0.08, `${from}, ${t} s: ${told} for ${ahead}`);
+    }
 });

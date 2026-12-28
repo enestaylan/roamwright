@@ -20,6 +20,7 @@ export function createSculptor({ vertexTag } = {}) {
   const _lp = [],
     _ln = [],
     _lt = [],
+    _lf = [],
     _pt = [0, 0, 0];
   function setCoarseness(level) {
     coarseness = level;
@@ -51,8 +52,10 @@ export function createSculptor({ vertexTag } = {}) {
       places = _lp,
       normals = _ln,
       tints = _lt,
+      turned = _lf,
       { fold, lay, tint } = options,
-      up = rings[ringCount - 1][0] > rings[0][0];
+      up = rings[ringCount - 1][0] > rings[0][0],
+      facing = up ? -1 : 1; // the sign that has a normal look out of its triangles' drawn side
     for (let i = 0; i < ringCount; i++) {
       const r = rings[i];
       for (let j = 0; j < sideCount; j++) {
@@ -88,10 +91,13 @@ export function createSculptor({ vertexTag } = {}) {
           ny = tz * ux - tx * uz,
           nz = tx * uy - ty * ux,
           l = Math.hypot(nx, ny, nz) || 1,
+          // away from the middle, the way a relief stands out; the light's normal is turned below to the side that is seen: a flat
+          // end and the inside of a turned hem have none by the middle, or the wrong one
           s = nx * (places[start] - ox - ring[3]) + nz * (places[start + 2] - oz - ring[4]) < 0 ? -1 : 1;
         normals[start] = (nx / l) * s;
         normals[start + 1] = (ny / l) * s;
         normals[start + 2] = (nz / l) * s;
+        turned[start / 3] = s === facing ? 1 : -1;
       }
     if (options.relief) raise(rings, sideCount, closed, fromAngle, (toAngle - fromAngle) / segments, vertexOffset, options.relief);
     const tag = builder.tv,
@@ -101,6 +107,7 @@ export function createSculptor({ vertexTag } = {}) {
           ring = rings[i],
           ringColor = ring[5],
           t = tint ? tints[start / 3] : 1,
+          turn = turned[start / 3],
           angle = fromAngle + ((toAngle - fromAngle) * j) / segments;
         if (vertexTag) builder.tv = vertexTag(builder, ring, angle, options, tag);
         const binding = sk ? sk(ring[0], angle, ring) : null;
@@ -108,9 +115,9 @@ export function createSculptor({ vertexTag } = {}) {
           places[start],
           places[start + 1],
           places[start + 2],
-          normals[start],
-          normals[start + 1],
-          normals[start + 2],
+          normals[start] * turn,
+          normals[start + 1] * turn,
+          normals[start + 2] * turn,
           ringColor[0] * t,
           ringColor[1] * t,
           ringColor[2] * t,

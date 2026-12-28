@@ -6,7 +6,9 @@
  */
 
 import { TAU, clamp, lerp, sstep } from '../../math/numbers/scalar.js';
-import { ankleOffset, bentLegLength, heelRise, solveBipedLeg } from './biped-leg.js';
+import { ankleOffset, bentLegLength, heelRise } from './biped-leg.js';
+import { createBipedReach } from './biped-reach.js';
+import { newStep } from './biped-step.js';
 import { TURN_DUTY, footPhase, leftAside, sideStep } from './biped-foot-phase.js';
 import { SETTLE_FROM, footNow, footWay, holdFeet, moveFoot, newFeet, outOfPlace } from './biped-foot-path.js';
 import { createFootGround } from './biped-foot-ground.js';
@@ -29,7 +31,6 @@ const LEAST_LIFT = 0.5, // of the walk's own lift, in the slowest step: any lowe
   NOD = [0.018, 0.035], // radians a walker's and a runner's trunk nods each way with each step, a walker's furthest forward soon after the
   NODS_AT = 0.05, // landing and a runner's furthest back (Thorstensson and others 1984, Acta Physiologica Scandinavica 121, 9)
   UPRIGHT = 0.72, // of their full height the hips ride at, at the least, while the legs bear the body: lower, it kneels, sits or falls
-  LEAST_DROP = 0.36, // figure units a lifted ankle stays below its hip
   OVERREACH = [0.68, 0.8], // figure units from the hips at which a planted foot is lifted before its time, walking and running
   ROLLS = 60, // a second, how closely a striding sole keeps to the roll of its stride
   HIPS_RISE = 3.2, // figure units a second the legs lift the hips at most, and let them down
@@ -37,8 +38,6 @@ const LEAST_LIFT = 0.5, // of the walk's own lift, in the slowest step: any lowe
   STANDS = 0.03, // metres a second under which a body has stopped, whatever its eased speed still says,
   STALLS = 0.12, // once it has for so many seconds: held up for a frame or two in a walk, it goes on with its step
   HEEL_TURNS = [13, 16], // radians a second a heel comes up with at the most, walking and running
-  FOLDS = 0.85, // the least share of its measured bend a knee has in the air, until so far through its swing
-  FOLDS_TO = [0.45, 0.7],
   BRISK_ARMS = 0.2, // how much further the arms go in a brisk walk than at an easy one
   APART = 0.1, // figure units one foot is ahead of the other for someone to set off from there, and not from a stand
   COMES_IN = 5, // a second, how fast the trunk and arms take up a stride or a run, and leave it: the feet are there at once
@@ -58,99 +57,19 @@ const eased = (was, to, deltaSeconds, rate = COMES_IN) => (was === undefined ? t
  * @param {object} options.pace How the figure moves: its strides and how quickly its body follows.
  */
 export function createBipedStride({ rig, foot, pace, ground }) {
-  const reach = rig.thigh + rig.shin - 0.0005,
-    human = createHumanStride(rig),
+  const human = createHumanStride(rig),
+    { reach, soleAt, toesAt, overLeg, carries, heelOff, underHip, foldedIn, legTo } = createBipedReach(rig, human),
     weight = createFootWeight(),
     way = footWay(),
     footL = footNow(0),
     footR = footNow(1),
     uneven = unevenLegs(); // what each leg has of the stride, for one who limps
-  const { footLevel, groundUnder, offRiser, stairSeen, treadStep } = createFootGround({ foot, ground });
-  const _leg = [0, 0],
-    _ankle = [0, 0],
+  const { clearOfEdge, footLevel, groundUnder, stairSeen, treadStep } = createFootGround({ foot, ground });
+  const _ankle = [0, 0],
     _body = { right: 0, walks: 0 }, // for carryBody
     _held = [0, 0, 0, 0]; // where each foot's spot of the ground now is from the body: forward (left, right), then to the side
-  // What the legs do this frame, filled by stride(): thigh and knee angles, how far the figure's origin rides above the ground,
-  // the measure of the stride the arms and trunk swing to, the hips' own turn (to the right is less) and list (the left side
-  // down is more), each sole's pitch against the trunk the legs are solved in (toes down is more), how far its toes bend up to
-  // stay on the ground, the roll both soles take on cross-slopes, plus pivot-step and slope-adaptation diagnostics.
-  const step = {
-    lateralL: 0,
-    lateralR: 0,
-    thighL: 0,
-    kneeL: 0,
-    thighR: 0,
-    kneeR: 0,
-    rise: 0,
-    swing: 0,
-    arms: 0,
-    elbows: 0,
-    armReach: 0,
-    sway: 1,
-    nod: 0,
-    go: 0,
-    run: 0,
-    bearing: 0,
-    lean: 0,
-    turn: 0,
-    list: 0,
-    soleL: 0,
-    soleR: 0,
-    toesL: 0,
-    toesR: 0,
-    roll: 0,
-    turnStepPhase: 0,
-    turnActive: 0,
-    slopeLean: 0,
-    kneeAbsorb: 0,
-  };
-
+  const step = newStep(); // what the legs do this frame, filled by stride()
   const fraction = x => ((x % 1) + 1) % 1;
-  // The sole of foot i, its pitch at share u of its stride, as it was measured: toes up as the heel lands, by the share `strike`,
-  // flat, then up on the toes by the share `push`. What a foot had beyond that as it left the ground (`lifts`) it loses in the air:
-  // one that lifts flat, as in the first step from a stand, comes to its stride's pitch and does not whip its heel up (`most`, for
-  // a foot that was on the ground a frame ago: as far as a heel turns in a frame, and beyond that it is flat).
-  function soleAt(feet, i, u, duty, back, strike, push, most) {
-    const planted = u < duty,
-      s = planted ? u / duty : (u - duty) / (1 - duty),
-      pitch = planted ? human.stood(back ? 1 - s : s) : human.sole(back ? 1 - s : s),
-      own = pitch * (pitch < 0 ? strike : push);
-    if (planted) feet[26 + i] = 0;
-    else if (most && own - feet[6 + i] > most) feet[26 + i] = feet[6 + i] - own;
-    return planted ? own : own + feet[26 + i] * sstep(0.35, 0, s);
-  }
-  // How far the toes of foot i have come up over their tips at share u of its stride, by the share `push`: never further than its sole.
-  const toesAt = (feet, i, u, duty, push) =>
-    Math.min(push * (u < duty ? human.tips(u / duty) : human.trails((u - duty) / (1 - duty))), Math.max(0, feet[6 + i]));
-  // How high over its ankle a leg `leg` long carries its hip, which stands `over2` (squared) from the ankle over the ground.
-  const overLeg = (leg, over2) => Math.sqrt(Math.max(0.05, leg * leg - over2));
-  // How high a bearing leg carries the hips at share s of its time on the ground: its knee gives and straightens as it was
-  // measured until the body is over the foot, and from there the hips go on as they were measured, the heel rising for it.
-  function carries(s, back, forward, aside, pitch, slope, toes, ground, ride, folds) {
-    const at = back ? 1 - s : s,
-      past = sstep(0.35, 0.6, at);
-    ankleOffset(_ankle, rig, pitch, slope, toes);
-    const z = forward + _ankle[0],
-      bent = past < 1 ? _ankle[1] + overLeg(Math.min(reach, bentLegLength(rig, human.knee(at) * folds)), z * z + aside * aside) : 0;
-    return ground + lerp(bent, ride, past);
-  }
-  // How far the leg left behind has lifted its heel: enough for the knee to bend as it was measured, but turning no faster than
-  // to `most` this frame, the knee straighter for it; and never less than a straight leg needs to reach the ground.
-  function heelOff(most, pitch, slope, forward, up, leg, toes) {
-    const eager = heelRise(rig, pitch, slope, forward, up, leg, toes);
-    return eager <= most ? eager : Math.max(most, heelRise(rig, pitch, slope, forward, up, reach, toes));
-  }
-  // A foot is lifted no nearer to the hip than a bent leg folds: hips that ride low, as in a crouch, take lower steps.
-  // (`stood`: where the ankle would be planted, which hips lower still than that, of someone sitting on the ground, come down to)
-  const underHip = (y, stood) => Math.min(y, -Math.min(LEAST_DROP, -stood));
-  // (`share`: how much of its bend the knee has, a stiff one next to none)
-  // By what share the way from the hip to the ankle of a leg `s` through its swing is shortened, for its knee to bend no less
-  // than so much of what was measured: a foot left far behind would trail on a straight leg and then whip forward.
-  function foldedIn(s, z, y, share) {
-    if (!(s > 0) || s > FOLDS_TO[1]) return 1;
-    const folds = share * FOLDS * human.folds(s) * sstep(0, 0.15, s) * sstep(FOLDS_TO[1], FOLDS_TO[0], s);
-    return Math.min(1, bentLegLength(rig, folds) / Math.sqrt(z * z + y * y));
-  }
   // The legs of someone on their feet this frame, written into `step`. lean: the trunk's lean forward; sink: how far the pose
   // lowers the hips; hipZ: how far it shifts them forward; stanceL, stanceR: where the pose plants each foot, forward of the
   // middle; free: standing on open ground (the ground under each foot is then looked up, and a.y set between them); rests:
@@ -308,11 +227,8 @@ export function createBipedStride({ rig, foot, pace, ground }) {
       if (!(gone > 0 && u >= stands && (i ? liftsR : liftsL))) continue;
       feet[30 + i] = 0;
       if (!free || onward <= 0) continue;
-      const sin = Math.sin(actor.yaw),
-        cos = Math.cos(actor.yaw),
-        on = (landing + (1 - u) * 2 * len) * size, // where it would come down from where the body is now
-        out = mirror * (i ? actor.lx + feet[19] : feet[18] - actor.lx) * size;
-      feet[30 + i] = offRiser(actor.x + sin * on + cos * out, actor.z + cos * on - sin * out, sin, cos, size) / size;
+      const on = (landing + (1 - u) * 2 * len) * size; // where it would come down from where the body is now
+      feet[30 + i] = clearOfEdge(actor, i, on, mirror, size);
     }
     way.gone = gone;
     way.back = v < 0;
@@ -537,23 +453,11 @@ export function createBipedStride({ rig, foot, pace, ground }) {
     let z = ankleZL - hipAt - jointZ,
       y = underHip(ankleYL - actor.hip + jointY, standsL - actor.hip + jointY),
       drawn = foldedIn(feet[22], z, y, legs[0].folds);
-    z *= drawn;
-    y *= drawn;
-    const downL = -(y * cosL + z * sinL);
-    step.lateralL = dxL ? Math.atan2(dxL, Math.max(0.2, downL)) : 0;
-    solveBipedLeg(_leg, rig, z * cosL - y * sinL, dxL ? -Math.sqrt(downL * downL + dxL * dxL) : -downL, 0.3);
-    step.thighL = _leg[0];
-    step.kneeL = _leg[1];
+    [step.thighL, step.kneeL, step.lateralL] = legTo(z * drawn, y * drawn, dxL, cosL, sinL);
     z = ankleZR - hipAt + jointZ;
     y = underHip(ankleYR - actor.hip - jointY, standsR - actor.hip - jointY);
     drawn = foldedIn(feet[23], z, y, legs[1].folds);
-    z *= drawn;
-    y *= drawn;
-    const downR = -(y * cosL + z * sinL);
-    step.lateralR = dxR ? Math.atan2(dxR, Math.max(0.2, downR)) : 0;
-    solveBipedLeg(_leg, rig, z * cosL - y * sinL, dxR ? -Math.sqrt(downR * downR + dxR * dxR) : -downR, 0.3);
-    step.thighR = _leg[0];
-    step.kneeR = _leg[1];
+    [step.thighR, step.kneeR, step.lateralR] = legTo(z * drawn, y * drawn, dxR, cosL, sinL);
     step.soleL = feet[6] + feet[8] - lean; // against the leaning trunk the legs are solved in
     step.soleR = feet[7] + feet[9] - lean;
     step.toesL = -Math.max(0, feet[6] - feet[28]) * sstep(foot.toeReleaseHeight, 0, airL); // the toes stay on the ground while the heel rises

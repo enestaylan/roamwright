@@ -302,7 +302,10 @@ export function createFigureGroundChange({ ground, takePose }) {
         else if (ownLegs(a)) start(a, 'rises', false);
       } else if (a.low === null || (placed.has(a) && a.pose !== 'dead'))
         layDown(a); // set down there lying: nobody lies down before one's eyes
-      else if (a.pose !== 'dead' && (a.low === 'up' || a.low === 'kneel' || a.low === 'rest' || stood.get(a) === 'crawl'))
+      else if (
+        a.pose !== 'dead' &&
+        (a.low === 'up' || a.low === 'kneel' || a.low === 'rest' || a.low === 'crouch' || stood.get(a) === 'crawl')
+      )
         start(a, 'lowers', false);
     },
   };

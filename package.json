@@ -95,6 +95,7 @@
     "scripts/world-shape.mjs",
     "scripts/browser-scripts.mjs",
     "scripts/build-cache.mjs",
+    "scripts/engine-groups.mjs",
     "scripts/vendor.mjs",
     "scripts/three-link.mjs",
     "scripts/default-param-guard.mjs",

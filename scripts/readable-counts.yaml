@@ -54,7 +54,7 @@ motion/walking/biped-leg.js: long-calls 1
 motion/walking/figure-round-horse.js: long-calls 1
 motion/walking/path-steering.js: long-calls 3
 rendering/camera/stage-framing.js: long-calls 3
-rendering/maps/map-glyphs.js: long-calls 3
+rendering/maps/map-glyphs.js: long-calls 2
 rendering/maps/map-signs.js: long-calls 2
 rendering/mirrors/mirror-bounds.js: long-calls 1
 rendering/mirrors/planar-water-fit.js: long-calls 2

@@ -125,6 +125,17 @@ const strip = document.createElement('div');
 strip.innerHTML = compassStripHtml({ pxPerDeg: 2 }); // three turns of points and ticks; `createCompassStrip` scrolls it
 ```
 
+## A compass, a scale bar or a note on a drawn map
+
+`drawMapCompass` of `rendering/maps/map-furniture.js`. What stands at the edge of a drawn map: its compass, its scale and its notes.
+
+```js
+import { drawMapCompass } from 'roamwright/rendering/maps/map-furniture.js';
+
+const pen = canvas.getContext('2d');
+drawMapCompass(pen, 20, 20, 1);
+```
+
 ## A compass, a small map, buttons and a stick at the edges of the view, there before any script
 
 `hudHtml` of `runtime/visitor/hud-markup.js`. What a visitor has at the edges of the view while they walk or fly: the compass and the name of the place at the head, the column of buttons at the left, the small map and the quality at the right, the stick and the two buttons to rise and sink on a touched screen, the keys in a corner, the cross-hair, the waypoint, the ways out of a place and back from a journey, a short message and a box of numbers. All of it as text, for a page whose markup is there before any script, and one style.
@@ -1584,18 +1595,17 @@ const view = { x0: 0, z0: 0, k: 2, w: 600, h: 400 }; // its corner in metres, pi
 console.log(lineMissesView(view, [900, 900, 950, 990], 4)); // true: a road out there paints nothing on it
 ```
 
-## The signs, letters and compass of a drawn map
+## The signs and letters of a drawn map
 
-`drawPeak` of `rendering/maps/map-glyphs.js`. Cartographic 2D canvas glyphs, lettering, compass rose, scale bar, and sheet notes shared by world sheets, land sheets, mini-maps, legends, and gazetteers.
+`drawPeak` of `rendering/maps/map-glyphs.js`. Cartographic 2D canvas glyphs and lettering shared by world sheets, land sheets, mini-maps, legends, and gazetteers. The compass, the scale and the notes are in map-furniture.js.
 
 ```js
-import { drawMapCompass, drawMapGlyph, drawMapLabel, drawPeak } from 'roamwright/rendering/maps/map-glyphs.js';
+import { drawMapGlyph, drawMapLabel, drawPeak } from 'roamwright/rendering/maps/map-glyphs.js';
 
 const pen = canvas.getContext('2d');
 drawPeak(pen, 80, 60, 14);
 drawMapGlyph(pen, 'cities', 120, 90, 1.2);
 drawMapLabel(pen, 'Low Haven', 120, 108, 13, { italic: true });
-drawMapCompass(pen, 20, 20, 1);
 ```
 
 ## The whole page of a world from its words, there before any script

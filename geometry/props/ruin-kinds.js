@@ -5,7 +5,8 @@
  * @level whole
  * @module
  */
-import { beamHeap, brokenColumn, brokenWall, fallenDrums, houseShell } from './ruin-parts.js';
+import { beamHeap, brokenWall, houseShell } from './ruin-parts.js';
+import { brokenColumn, fallenDrums } from './column-ruins.js';
 import { stones } from './rock-parts.js';
 import { holeThrough } from './wall-hole.js';
 

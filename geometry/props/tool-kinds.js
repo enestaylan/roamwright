@@ -12,11 +12,8 @@ import {
   BLADE_LINES,
   beardedBit,
   blade,
-  bowStave,
   collar,
   crossHead,
-  crossbowProd,
-  flangedHead,
   forgedBlade,
   haft,
   hilt,
@@ -25,6 +22,8 @@ import {
   pole,
   scabbard,
 } from './tool-parts.js';
+import { bowStave, crossbowProd } from './bow-parts.js';
+import { flangedHead } from './mace-parts.js';
 import { WORK_TOOLS } from './work-tools.js';
 import { bladeKind } from './blade-kind.js';
 // A blade forged along a curve, by its back's height over the hand.

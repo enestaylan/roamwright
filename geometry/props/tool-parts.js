@@ -13,12 +13,11 @@
  * @need a handle, a blade, or a tool's head
  * @module
  */
-import { IcosahedronGeometry, Matrix4 } from 'three';
-import { sstep } from '../../math/numbers/scalar.js';
+import { Matrix4 } from 'three';
 import { definePart, inFrame, jointAt } from '../builder/assemble.js';
 import { C, TRS, plainUnitShapes, stick } from '../builder/primitives.js';
 import { rod } from '../shapes/rod.js';
-import { paint } from '../builder/stuff.js';
+import { paint, stuffsOf } from '../builder/stuff.js';
 import { curveThrough, forgeBlade } from './forged-blade.js';
 
 const SHAPES = plainUnitShapes(),
@@ -29,9 +28,6 @@ const SHAPES = plainUnitShapes(),
   LEATHER = 0x69493d,
   METAL = 0x7b7f86,
   FLATS_X = [1, 0, 0];
-
-const FAR_BALL = new IcosahedronGeometry(0.5, 0),
-  ballAt = detail => (detail ? FAR_BALL : SHAPES.sph);
 
 // Rows of a run with the colour of each put in: a row's fourth word is the name of a stuff, how many times as bright as the usual, or a colour.
 const colored = (into, rows, usual, stuffs = {}) =>
@@ -48,8 +44,6 @@ const colored = (into, rows, usual, stuffs = {}) =>
           : paint(into, stuff),
     aside,
   ]);
-const stuffsOf = (into, own) =>
-  Object.fromEntries(['wood', 'iron', 'edge', 'steel', 'leather', 'metal'].filter(k => k in own).map(k => [k, paint(into, own[k])]));
 const rowsOf = ({ rings, detail }) => (typeof rings === 'function' ? rings(detail) : rings);
 const moved = ({ at }, frame) => (at ? at.clone().multiply(frame) : frame);
 
@@ -348,22 +342,6 @@ export const beardedBit = definePart(
   },
 );
 
-/** A mace's head: a ball with `flanges` of iron standing out of it, `wide` across them. Joints: `top`. */
-export const flangedHead = definePart('flangedHead', { wide: [0.19, 0.03, 0.6, 'm'], flanges: [8, 2, 16], steel: [STEEL] }, (into, own) => {
-  const { wide, steel, detail } = own,
-    flanges = detail ? Math.min(own.flanges, 4) : own.flanges,
-    color = paint(into, steel);
-  inFrame(into, own, () => {
-    into.add(ballAt(detail), color, TRS(0, 0, 0, wide * 0.63, wide * 0.63, wide * 1.05));
-    // each blade of iron goes through the middle, and makes two flanges
-    for (let i = 0; i < flanges / 2; i++) {
-      const roll = (i * 2 * Math.PI) / flanges;
-      into.add(SHAPES.box, color, TRS((Math.sin(roll) * wide) / 2, (-Math.cos(roll) * wide) / 2, 0, 0.018, wide, wide * 0.74, 0, 0, roll));
-    }
-  });
-  return { top: jointAt(own, wide * 0.53) };
-});
-
 /** A block of iron about a haft: a socket, a collar, a butt. `long` along it, its middle at the joint. Joints: `top`. */
 export const collar = definePart(
   'collar',
@@ -428,56 +406,6 @@ export const scabbard = definePart(
   },
 );
 
-/** The bow of a crossbow across its stock, drawn and strung, and the rail the quarrel lies on. */
-export const crossbowProd = definePart(
-  'crossbowProd',
-  { wide: [0.6, 0.2, 2, 'm'], iron: [IRON], steel: [STEEL], cord: [0xb8ac90] },
-  (into, own) => {
-    const { wide, iron, steel, cord } = own,
-      share = wide / 0.6;
-    inFrame(into, own, () => {
-      for (const side of [-1, 1]) {
-        into.add(SHAPES.box, paint(into, iron), TRS(side * 0.14 * share, 0.006, 0.44, 0.3 * share, 0.02, 0.032, side * 0.28));
-        into.add(SHAPES.box, paint(into, cord), TRS(side * 0.135 * share, 0.012, 0.335, 0.31 * share, 0.005, 0.005, -side * 0.52));
-      }
-      into.add(SHAPES.box, paint(into, steel), TRS(0, 0.018, 0.2, 0.012, 0.008, 0.26));
-    });
-    return {};
-  },
-);
-
-/** Links of a chain that hangs, folding, from a haft's top while it is at rest: `links` of them. Joints: `end`. */
-export const slackChain = definePart('slackChain', { links: [7, 1, 40], metal: [METAL] }, (into, own) => {
-  const { links, metal, detail } = own,
-    link = ballAt(detail),
-    color = paint(into, metal);
-  inFrame(into, own, () => {
-    for (let i = 0; i < links; i++)
-      for (const side of [-1, 1]) into.add(link, color, TRS(side * (i % 2 ? 0.004 : 0.01), -0.022 * i, 0.009 * i, 0.008, 0.032, 0.012));
-  });
-  return { end: jointAt(own, 0.061 * (links / 7), 0, 0, new Matrix4().makeTranslation(0, -0.173 * (links / 7), 0)) };
-});
-
-/** A ball of iron with `spikes` round it. */
-export const spikedBall = definePart(
-  'spikedBall',
-  { wide: [0.092, 0.02, 0.4, 'm'], spikes: [6, 0, 24], metal: [METAL], steel: [STEEL] },
-  (into, own) => {
-    const { wide, spikes, metal, steel, detail } = own,
-      out = wide * 0.4457;
-    inFrame(into, own, () => {
-      into.add(ballAt(detail), paint(into, metal), TRS(0, 0, 0, wide, wide * 1.065, wide));
-      if (detail) return; // its spikes are two centimetres long
-      const points = paint(into, steel);
-      for (let i = 0; i < spikes; i++) {
-        const turn = (i * 2 * Math.PI) / spikes;
-        into.add(SHAPES.cone6, points, TRS(-out * Math.sin(turn), out * Math.cos(turn), 0, 0.017, 0.025, 0.017, 0, 0, turn));
-      }
-    });
-    return {};
-  },
-);
-
 /** A strip of cloth in two tails, tied under a spear's head and hanging slack down its shaft: `long` metres. */
 export const pennon = definePart('pennon', { long: [0.36, 0.05, 2, 'm'], cloth: [0x8a3a30] }, (into, own) => {
   const { long, cloth, detail } = own,
@@ -502,55 +430,3 @@ export const pennon = definePart('pennon', { long: [0.36, 0.05, 2, 'm'], cloth: 
   });
   return {};
 });
-
-/** Studs or cuts that wind up a shaft: `count` of them from `from` on, `round` the shaft, eight to a turn. */
-export const windingStuds = definePart(
-  'windingStuds',
-  { from: [0.12, -4, 4, 'm'], count: [56, 1, 400], rise: [0.012, 0.001, 0.2, 'm'], round: [0.019, 0.004, 0.2, 'm'], color: [0xa5987e] },
-  (into, own) => {
-    const { from, count, rise, round, color, detail } = own,
-      stuff = paint(into, color);
-    if (!detail)
-      inFrame(into, own, () => {
-        for (let i = 0; i < count; i++) {
-          const a = (i * Math.PI) / 4;
-          into.add(SHAPES.sph, stuff, TRS(round * Math.cos(a), round * Math.sin(a), from + i * rise, 0.006, 0.006, 0.018));
-        }
-      });
-    return {};
-  },
-);
-
-/** The stave of a recurved bow along z, its belly towards -y, with its string: `long` from tip to tip. Without it (`strung`) its bend goes out of it. */
-export const bowStave = definePart(
-  'bowStave',
-  {
-    long: [1.24, 0.3, 3, 'm'],
-    bend: [0.2, 0, 1, 'm'],
-    recurve: [0.04, 0, 0.5, 'm'],
-    strung: [true],
-    wood: [0x6a4a2a],
-    leather: [0x2c2018],
-    cord: [0xcfc4a4],
-  },
-  (into, own) => {
-    const { long, recurve, strung, cord, detail } = own,
-      bend = own.bend * (strung ? 1 : 0.4),
-      { wood, leather } = stuffsOf(into, own),
-      count = detail ? 6 : 16,
-      back = s => bend * s * s - recurve * sstep(0.7, 1, Math.abs(s)),
-      half = long / 2;
-    rod(
-      into,
-      own,
-      Array.from({ length: count + 1 }, (_, i) => {
-        const s = -1 + (2 * i) / count,
-          thin = 1 - 0.55 * Math.abs(s),
-          held = Math.abs(s) < 0.1;
-        return [s * half, 0.017 * thin * (held ? 1.12 : 1), 0.0105 * thin * (held ? 1.3 : 1), held ? leather : wood, -back(s)];
-      }),
-    );
-    if (strung) inFrame(into, own, () => stick(into, [0, back(1), half], [0, back(1), -half], 0.0042, paint(into, cord)));
-    return { grip: jointAt(own, 0, 0.03, 0.03) };
-  },
-);
