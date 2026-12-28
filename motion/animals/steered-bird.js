@@ -42,8 +42,9 @@ export const STEERED_FLIGHT = Object.freeze({
   glide: [5, 11], // seconds between two bouts of beats in level flight
   bout: [1.1, 1.9], // seconds of beating
   idle: 5, // seconds till one left alone begins to circle
-  ring: 13, // metres from the middle of its round to it
-  ringSpeed: 10.5,
+  ring: 9, // metres from the middle of its round to it,
+  ringAhead: 17, // and from the place it is steered to, ahead, to that middle
+  ringSpeed: 8.5,
   height: 1.7, // metres the place it is steered to is over its feet when it stands on the ground
 });
 
@@ -53,6 +54,7 @@ const SLOW = [1.5, 7], // metres a second: under the first it hangs on the spot,
   JOIN = 0.95, // seconds in which one who takes over in the air comes up into sight
   BELOW = 1.9, // metres it comes from beneath
   DOWNSTROKE = 0.25, // of a beat: there its wings come down fastest
+  ROUNDS = 1.25, // radians a second it comes round at, at the most, as it finds its circle
   AHEAD = 0.9; // radians its nose is off its way at the most that it is told of, so that it comes round as fast from behind as from the side
 
 /**
@@ -95,10 +97,13 @@ export function createSteeredBird(frame, { random = Math.random, ...changes } = 
     clock = random() * 100,
     ringYaw = 0,
     ringSpeed = 0,
+    ringX = 0, // the middle of it
+    ringZ = 0,
     side = 1, // which way it circles
     stage = 'flying', // or 'rising', 'joining', 'landing'
     gone = 0, // of that stage, 0 to 1
     from = 0, // metres beneath, as it began
+    isPlaced = false, // whether its nose points somewhere already
     turnedLast = 0; // the way it last came round by
 
   const bird = {
@@ -132,6 +137,7 @@ export function createSteeredBird(frame, { random = Math.random, ...changes } = 
       for (const each of [offX, offY, offZ]) each.set(0);
       ringSpeed = alone = 0;
       bird.isCircling = false;
+      isPlaced = false;
     },
   };
   function begin(next, beneath) {
@@ -147,7 +153,7 @@ export function createSteeredBird(frame, { random = Math.random, ...changes } = 
   function wander(seconds, way, about) {
     const still = Math.hypot(way.vx, way.vy, way.vz) < 0.5;
     alone = about.isLeft && still && stage === 'flying' ? alone + seconds : 0;
-    const mayCircle = alone > how.idle && about.room > how.ring * 2 + kind.span && about.over > how.ring;
+    const mayCircle = alone > how.idle && about.room > how.ring + how.ringAhead + kind.span && about.over > how.ring;
     if (!mayCircle) {
       const rate = still ? 1.9 : 3.6;
       bird.isCircling = false;
@@ -162,9 +168,16 @@ export function createSteeredBird(frame, { random = Math.random, ...changes } = 
       ringYaw = yaw.at;
       side = random() < 0.5 ? -1 : 1;
       ringSpeed = Math.hypot(offX.speed, offZ.speed);
+      ringX = offX.at - Math.sin(way.yaw) * how.ringAhead;
+      ringZ = offZ.at - Math.cos(way.yaw) * how.ringAhead;
     }
     ringSpeed += (how.ringSpeed - ringSpeed) * (1 - Math.exp(-0.9 * seconds));
-    const turn = (side * ringSpeed) / how.ring,
+    // round the middle, and towards it by as much as it is too far out
+    const inX = ringX - offX.at,
+      inZ = ringZ - offZ.at,
+      apart = Math.hypot(inX, inZ),
+      goes = Math.atan2(-inX, -inZ) - side * lerp(0, Math.PI / 2, clamp(1 - (apart - how.ring) / how.ring, 0, 1.4)),
+      turn = clamp(angleDiff(goes, ringYaw) * 2.2, -ROUNDS, ROUNDS),
       vx = -Math.sin(ringYaw) * ringSpeed,
       vz = -Math.cos(ringYaw) * ringSpeed;
     ringYaw += turn * seconds;
@@ -184,6 +197,11 @@ export function createSteeredBird(frame, { random = Math.random, ...changes } = 
 
   function update(seconds, way, about) {
     clock += seconds;
+    if (!isPlaced) {
+      yaw.set(way.yaw);
+      headYaw.set(0);
+      isPlaced = true;
+    }
     const turning = wander(seconds, way, about),
       vx = way.vx + offX.speed,
       vy = way.vy + (stage === 'flying' ? offY.speed : 0),
@@ -246,7 +264,7 @@ export function createSteeredBird(frame, { random = Math.random, ...changes } = 
     for (let i = 0; i < 2; i++) pose[POSE.wing + i * WING.count + WING.load] += 0.035 * Math.sin(clock * (7.3 + i * 0.9)) * sway; // the fingers feel the air
     if (beating.at > 0.002) mixPoses(pose, flapPose(frame, other, phase), beating.at * (1 - hovering.at), pose);
     if (hovering.at > 0.002) mixPoses(pose, hoverPose(frame, other, phase), hovering.at, pose);
-    if (braking.at > 0.002) mixPoses(pose, brakePose(frame, other), braking.at * (1 - 0.8 * hovering.at), pose);
+    if (braking.at > 0.002) mixPoses(pose, brakePose(frame, other), braking.at * (1 - 0.8 * hovering.at) * (1 - 0.45 * forward), pose);
     if (stooping.at > 0.002) mixPoses(pose, stoopPose(frame, other), stooping.at, pose);
     goOn(seconds, about, way);
     const share = stage === 'landing' ? 1 - sstep(0.2, 0.7, gone) : 1;

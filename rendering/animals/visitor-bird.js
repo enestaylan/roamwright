@@ -113,7 +113,7 @@ export function createVisitorBird({
     slipstream = createSlipstream(parent, { colour: kind.plumage.base }),
     key = name && `${name}:flies-in-head`,
     about = { isFast: false, isLeft: true, room: Infinity, over: 0 },
-    seen = { yaw: 0, pitch: 0, roll: 0, haste: 0, share: 0 },
+    seen = { yaw: 0, pitch: 0, roll: 0, haste: 0, share: 0, stoop: 0 },
     last = { x: NaN, y: 0, z: 0, yaw: 0, pitch: 0 },
     place = new THREE.Vector3();
   let isFlying = false,
@@ -215,6 +215,7 @@ export function createVisitorBird({
       seen.pitch = player.pitch;
       seen.roll = bird.roll;
       seen.haste = sstep(8, fastest, bird.speed);
+      seen.stoop = bird.stooping;
       seen.share = mayShow() ? drawn : 0;
       eye.update(seconds, seen);
       group.position.set(player.x + bird.x, player.y + bird.y * size, player.z + bird.z);

@@ -20,8 +20,9 @@ import { createSpring } from '../../math/numbers/spring.js';
 /** Where the eye stands unless told otherwise: metres and radians; a `rate` is how quickly it follows, a second. */
 export const FOLLOWING_EYE = Object.freeze({
   back: 3.8, // behind what it follows,
-  up: 1.06, // above it, square to where it looks,
+  up: 1.3, // above it, square to where it looks,
   side: 0, // and to its right
+  over: 1.15, // how much higher it stands over one that stoops, so that its back is seen,
   haste: 0.42, // how much further back it is at full speed, as a share
   hasteRate: 1.4,
   swing: 0.13, // radians it hangs back in a turn, at the most,
@@ -35,12 +36,14 @@ export const FOLLOWING_EYE = Object.freeze({
   enters: 5, // how quickly it goes into the head and out
 });
 
+const NARROW = 1.45; // how many times as far off it stands at the most in a picture higher than it is wide, which the wings would fill
+
 /**
  * @param {Partial<typeof FOLLOWING_EYE> & { room?: (x: number, y: number, z: number, dx: number, dy: number, dz: number, far: number) => number }} [options] Changes to
  *   {@link FOLLOWING_EYE}. `room` tells how many metres are free from a point along a direction of length 1, at the most `far`; all of them unless given.
- * @returns {{ update: (seconds: number, about: { yaw: number, pitch: number, roll: number, haste: number, share: number }) => void,
+ * @returns {{ update: (seconds: number, about: { yaw: number, pitch: number, roll: number, haste: number, share: number, stoop?: number }) => void,
  *   applyTo: (camera: object) => number, look: (across: number, up: number) => void, letGo: () => void, zoom: (by: number) => void, inHead: (on: boolean, isAtOnce?: boolean) => void, isInHead: () => boolean,
- *   zoomed: () => number, settle: () => void }} `update` takes the way the visitor looks, the bank of what it follows (over 0: its left side up), how fast it is for its fastest, 0 to 1, and
+ *   zoomed: () => number, settle: () => void }} `update` takes the way the visitor looks, the bank of what it follows (over 0: its left side up), how fast it is for its fastest, 0 to 1, how much it stoops, and
  *   `share`, 0 at the visitor's own eyes to 1 behind. `applyTo` moves a camera (its `position`, and its `rotation` in the order YXZ) from their eyes and gives the metres it is away. `look`
  *   turns it about, radians, till `letGo`. `zoom` brings it nearer, under 1, or further; `inHead` puts it into the head or out; `settle` puts it where it goes at once.
  */
@@ -49,6 +52,7 @@ export function createFollowingEye({ room = (x, y, z, dx, dy, dz, far) => far, .
     hastens = createSpring(),
     swings = createSpring(),
     leans = createSpring(),
+    dives = createSpring(),
     outside = createSpring(1),
     zooming = createSpring(1),
     aside = createSpring(),
@@ -85,6 +89,7 @@ export function createFollowingEye({ room = (x, y, z, dx, dy, dz, far) => far, .
       hastens.towards(about.haste, how.hasteRate, passed);
       swings.towards(clamp(turned * 0.09, -how.swing, how.swing), how.swingRate, passed);
       leans.towards(-about.roll * how.lean, 5, passed);
+      dives.towards(about.stoop ?? 0, 3, passed);
       outside.towards(isHead ? 0 : 1, how.enters, passed);
       zooming.towards(size, 6, passed);
       if (isFree) return;
@@ -106,9 +111,9 @@ export function createFollowingEye({ room = (x, y, z, dx, dy, dz, far) => far, .
         cosYaw = Math.cos(from),
         sinPitch = Math.sin(pitch),
         cosPitch = Math.cos(pitch),
-        far = zooming.at * lerp(1, 1 + how.haste, hastens.at) * out,
+        far = Math.min(NARROW, Math.sqrt(1 / Math.min(1, camera.aspect ?? 1))) * zooming.at * lerp(1, 1 + how.haste, hastens.at) * out,
         back = how.back * far,
-        up = how.up * far,
+        up = (how.up + how.over * dives.at) * far,
         side = how.side * far,
         // back from where it looks, up and to the right of it
         dx = sinYaw * cosPitch * back + sinYaw * sinPitch * up + cosYaw * side,
