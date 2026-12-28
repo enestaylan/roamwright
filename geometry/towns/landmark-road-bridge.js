@@ -34,7 +34,7 @@ const STEEL = C(0x9aa3a6),
   KERBS = C(0x8c8a85),
   PLASTER = C(0xcfc6b4), // the back walls of the rooms
   LAMPLIT = [0.9, 0.86, 0.7], // a keeper's windows
-  RODS = [0x24282c, 0x5a2a20, 0x2c3f52].map(C),
+  RODS = [0x24282c, 0x5a2a20, 0x2c3f52].map(colour => C(colour)),
   // the lit boards over the rooms
   BOARDS = [
     [1, 0.5, 0.2],
