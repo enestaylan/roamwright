@@ -149,13 +149,14 @@ const markup = hudHtml({ buttons: [{ id: 'b-map', name: 'Map', key: 'M', icon: P
 
 ## A corner that tells the keys, or a panel that explains the controls
 
-`createKeyGuide` of `runtime/pages/key-guide.js`. The keys and the mouse, told in a corner of the page for those who have them: two columns, the keys and what they do. It brings its own style, themed through `--kg-*` custom properties, takes no clicks, and is not shown where there is only a finger.
+`createKeyGuide` of `runtime/pages/key-guide.js`. The keys and the mouse, told in a corner of the page for those who have them: two columns, the keys and what they do. It brings its own style, themed through `--kg-*` custom properties, and takes no clicks. Where there is only a finger it is told what a finger does, and goes a while after the first touch.
 
 ```js
 import { createControlsPanel, createKeyGuide } from 'roamwright/runtime/pages/key-guide.js';
 
 createKeyGuide(); // the keys of `createWalkAndFly`, at the bottom left
 createKeyGuide({ keys: [['Space', 'pause'], ['← · →', 'ten seconds back · on']], corner: false });
+createKeyGuide({ fingers: true }); // on a phone: what a finger does
 const controls = createControlsPanel({ key: 'KeyK' }); // the same in a panel, and what a finger does where there is only a finger
 controls.open();
 ```
@@ -526,7 +527,7 @@ const map = createWorldMap({
 map.update(seconds); // once a frame
 ```
 
-**Gives back:** `show` picks a place on its sheet; `setDay` tells it how light the day is, 0 to 1; `opened` is called by a page that opens a frame of its own; `key` works a key pressed while it is open, for a page that hears them itself. **Ends:** `dispose()`. **Costs:** One sheet of at most 512 x 512 points, painted while loading; the small map eight times a second; the open one each frame. **Shown by:** [istanbul-1580/world.js](../../examples/istanbul-1580/world.js), [modern-town.js](../../examples/modern-town.js).
+**Gives back:** `show` picks a place on its sheet; `setDay` tells it how light the day is, 0 to 1; `opened` is called by a page that opens a frame of its own; `key` works a key pressed while it is open, for a page that hears them itself. **Ends:** `dispose()`. **Costs:** One sheet of at most 512 x 512 points, painted while loading; the small map eight times a second; the open one each frame. **Shown by:** [istanbul-1580/map.js](../../examples/istanbul-1580/map.js), [modern-town.js](../../examples/modern-town.js).
 
 ## A map's card that says what was picked and offers the way there
 

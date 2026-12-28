@@ -247,7 +247,11 @@ export function createWorldPage({
     ],
     controls =
       own('controls', createControlsPanel)?.({ ...onPage, mayOpen, key: 'KeyK', ...(!hasOnlyFingers(host) && { controls: told }) }) ?? null,
-    guide = hasOnlyFingers(host) ? null : own('guide', createKeyGuide)?.({ doc, root: element, keys: told }),
+    byFinger = hasOnlyFingers(host),
+    guide =
+      byFinger && !visitor
+        ? null
+        : own('guide', createKeyGuide)?.({ doc, root: element, ...(byFinger ? { fingers: true } : { keys: told }) }),
     openers = [
       ...(wiki ? [{ name: say.wiki, icon: PAGE_ICONS.wiki, key: 'I', press: () => wiki.open() }] : []),
       ...(map ? [{ name: say.map, icon: PAGE_ICONS.map, key: 'M', press: () => map.toggle() }] : []),

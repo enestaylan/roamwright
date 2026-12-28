@@ -4,7 +4,7 @@ import test from 'node:test';
 import * as THREE from 'three';
 import { addHouses } from '../motion/solids/house-solids.js';
 import { createSpaces } from '../motion/solids/spaces.js';
-import { WALK_AND_FLY_KEYS, createKeyGuide } from '../runtime/pages/key-guide.js';
+import { WALK_AND_FLY_KEYS, WALK_AND_FLY_TOUCHES, createKeyGuide } from '../runtime/pages/key-guide.js';
 import { createWalkAndFly } from '../motion/visitor/walk-and-fly.js';
 
 function element(tag) {
@@ -122,6 +122,27 @@ test('a key written into a field, or dealt with by the page, moves nobody', () =
   key('keydown', 'KeyN');
   assert.equal(visitor.going(), null);
   assert.deepEqual(heard, ['N']);
+});
+
+test('the guide for a finger tells what a finger does until a while after the first touch', t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { document } = page(),
+    heard = {},
+    doc = Object.assign(document, {
+      addEventListener: (type, run) => (heard[type] = run),
+      removeEventListener: type => delete heard[type],
+    }),
+    { element, dispose } = createKeyGuide({ doc, fingers: true }),
+    names = [];
+  element.classList = { add: name => names.push(name) };
+  assert.equal(element.children[0].text, WALK_AND_FLY_TOUCHES[0][0]);
+  t.mock.timers.tick(60000);
+  assert.deepEqual(names, [], 'it waits for a touch');
+  heard.pointerdown();
+  t.mock.timers.tick(10000);
+  assert.deepEqual(names, ['kg-gone']);
+  dispose();
+  assert.deepEqual(heard, {});
 });
 
 test('the guide tells the keys in two columns and brings its style once', () => {

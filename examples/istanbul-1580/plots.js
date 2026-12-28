@@ -28,7 +28,7 @@ export const PLOTS = planCloseRows({
   lanes: LANES,
   within: isInTown,
   keepOff: TAKEN,
-  empty: (x, z) => (fromTower(x, z) < 90 ? 0.16 : 0.1),
+  empty: (x, z) => (fromTower(x, z) < 90 ? 0.18 : 0.17),
   seed,
 });
 

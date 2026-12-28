@@ -310,7 +310,7 @@ A name, an option or a field of a row that is not there is told in one line, wit
 
 ## 4. Change the page
 
-The page comes with a title, a map (M), a search (`/`), settings (O), the controls (K), buttons for a finger, and a corner that tells the keys. What you add stands beside what is there.
+The page comes with a title, a map (M), a search (`/`), settings (O), the controls (K), buttons for a finger, and a corner that tells the keys, or on a phone what a finger does. What you add stands beside what is there.
 
 ```js
 let lanterns = true;

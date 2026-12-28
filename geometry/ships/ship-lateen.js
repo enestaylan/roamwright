@@ -133,22 +133,23 @@ export function lateenYardsApart(vessel) {
   return apart;
 }
 
-// Where a lateen mast's head, the sling of its yard, the yard's two ends and the sail's after corner lie.
+// Where a lateen mast's head, the sling of its yard, the yard's two ends and the sail's after corner lie: this one low, and little aft of the peak.
 function lateenLines(lines, m) {
   const y0 = lines.deck(m.z),
     [len, up, angle] = m.yard,
     head = [0, y0 + m.height, m.z - 0.12 * m.height],
     sling = [0, y0 + m.height * up, m.z - 0.12 * m.height * up],
     dir = [0, Math.sin(angle), Math.cos(angle)],
-    tack = [0, sling[1] - dir[1] * len * 0.42, sling[2] - dir[2] * len * 0.42];
+    tack = [0, sling[1] - dir[1] * len * 0.42, sling[2] - dir[2] * len * 0.42],
+    peak = [0, sling[1] + dir[1] * len * 0.58, sling[2] + dir[2] * len * 0.58];
   return {
     y0,
     len,
     head,
     sling,
     tack,
-    peak: [0, sling[1] + dir[1] * len * 0.58, sling[2] + dir[2] * len * 0.58],
-    clew: [0, lines.top(lines.L * 0.6) + 0.35, Math.min(lines.L * 0.78, tack[2] + len * 0.82)],
+    peak,
+    clew: [0, lines.top(lines.L * 0.6) + 0.35, Math.min(lines.L * 0.78, tack[2] + len * 0.82, peak[2] + len * 0.12)],
   };
 }
 

@@ -1,10 +1,12 @@
 /**
  * The keys and the mouse, told in a corner of the page for those who have them: two columns, the keys and what they do. It brings
- * its own style, themed through `--kg-*` custom properties, takes no clicks, and is not shown where there is only a finger.
+ * its own style, themed through `--kg-*` custom properties, and takes no clicks. Where there is only a finger it is told what a finger does,
+ * and goes a while after the first touch.
  *
  * ```js
  * createKeyGuide(); // the keys of `createWalkAndFly`, at the bottom left
  * createKeyGuide({ keys: [['Space', 'pause'], ['← · →', 'ten seconds back · on']], corner: false });
+ * createKeyGuide({ fingers: true }); // on a phone: what a finger does
  * const controls = createControlsPanel({ key: 'KeyK' }); // the same in a panel, and what a finger does where there is only a finger
  * controls.open();
  * ```
@@ -24,6 +26,14 @@ export const WALK_AND_FLY_KEYS = Object.freeze([
   ['F · Space twice', 'fly or walk'],
   ['Space · Q', 'rise or jump · sink'],
   ['Esc · double click', 'free the mouse'],
+]);
+
+/** The same for a finger, in few words: for {@link createKeyGuide} with `fingers`. */
+export const WALK_AND_FLY_TOUCHES = Object.freeze([
+  ['Left thumb', 'walk or fly'],
+  ['Drag', 'look around'],
+  ['Tap', 'what a thing is'],
+  ['Rising arrow', 'take off'],
 ]);
 
 /** What a finger does in a world walked by `createWalkAndFly`, for {@link createControlsPanel}. */
@@ -65,18 +75,27 @@ export const KEY_GUIDE_CSS = `
   text-align: right;
   white-space: nowrap;
 }
+.kg-keys.kg-fingers {
+  transition: opacity 1.2s;
+}
+.kg-keys.kg-gone {
+  opacity: 0;
+}
 @media (hover: none) and (pointer: coarse) {
-  .kg-keys {
+  .kg-keys:not(.kg-fingers) {
     display: none;
   }
 }
 `;
+const READ = 6000; // milliseconds that what a finger does still stands there after the first touch
 
 /**
  * Puts a guide to the keys on the page.
  *
  * @param {object} [options]
  * @param {ReadonlyArray<readonly [string, string]>} [options.keys] The keys and what they do, line by line.
+ * @param {boolean} [options.fingers=false] Whether it is for a finger: it then tells `WALK_AND_FLY_TOUCHES` unless `keys` are given, and goes
+ *   a while after the first touch, for a thumb needs its place.
  * @param {HTMLElement} [options.root] What it is put into; the page's body unless given.
  * @param {boolean | 'bottom left' | 'bottom right'} [options.corner=true] Which corner of `root` it stands in, the bottom left for `true`; with
  *   `false` it flows with what is there.
@@ -86,7 +105,8 @@ export const KEY_GUIDE_CSS = `
  *   puts other keys in its lines, as when a visitor goes from walking to a boat; hide it with `element.hidden`.
  */
 export function createKeyGuide({
-  keys = WALK_AND_FLY_KEYS,
+  fingers = false,
+  keys = fingers ? WALK_AND_FLY_TOUCHES : WALK_AND_FLY_KEYS,
   doc = globalThis.document,
   root = doc.body,
   corner = true,
@@ -94,7 +114,7 @@ export function createKeyGuide({
 } = {}) {
   addPageStyle(doc, 'kg-style', KEY_GUIDE_CSS);
   const element = doc.createElement('div');
-  element.className = `kg-keys${corner ? ' kg-corner' : ''}${corner === 'bottom right' ? ' kg-right' : ''}`;
+  element.className = `kg-keys${corner ? ' kg-corner' : ''}${corner === 'bottom right' ? ' kg-right' : ''}${fingers ? ' kg-fingers' : ''}`;
   element.setAttribute('role', 'note');
   element.setAttribute('aria-label', label);
   function tell(lines) {
@@ -108,7 +128,15 @@ export function createKeyGuide({
   }
   tell(keys);
   root.append(element);
-  return { element, tell, dispose: () => element.remove() };
+  let going = null;
+  const touched = () => (going ??= setTimeout(() => element.classList.add('kg-gone'), READ));
+  if (fingers) doc.addEventListener('pointerdown', touched, { once: true });
+  function dispose() {
+    clearTimeout(going);
+    if (fingers) doc.removeEventListener('pointerdown', touched);
+    element.remove();
+  }
+  return { element, tell, dispose };
 }
 
 /** The panel's style, put into the page once. */

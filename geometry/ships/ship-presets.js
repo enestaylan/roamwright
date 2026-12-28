@@ -194,8 +194,8 @@ export const SHIP_PRESETS = {
     hatch: [-1, 1, 1.4],
     oars: { banks: [0.7], n: 24, z: -13.2, gap: 1.08 },
     masts: [
-      { z: -6.5, height: 13, rig: 'lateen', yard: [17, 0.94, 0.55] },
-      { z: 3.5, height: 15, rig: 'lateen', yard: [21, 0.94, 0.55] },
+      { z: -6.5, height: 9.5, rig: 'lateen', yard: [23, 0.94, 0.86] },
+      { z: 3.5, height: 11.5, rig: 'lateen', yard: [28, 0.94, 0.88] },
     ],
     gear: ['steering', 'anchors', 'sweeps', 'colours', 'lanterns'],
   },
@@ -243,8 +243,8 @@ export const SHIP_PRESETS = {
     hatch: [-0.6, 1.1, 1.5],
     cabin: [3.8, 7.6, 1.4],
     masts: [
-      { z: -4.6, height: 9.5, rig: 'lateen', yard: [13, 0.94, 0.7] },
-      { z: 1.8, height: 11.5, rig: 'lateen', yard: [15.5, 0.94, 0.7] },
+      { z: -4.2, height: 6.4, rig: 'lateen', yard: [15, 0.94, 0.86] },
+      { z: 1.8, height: 7.8, rig: 'lateen', yard: [19, 0.94, 0.86] },
     ],
     gear: ['tiller', 'anchors', 'fenders', 'coils', 'casks', 'lanterns'],
   },

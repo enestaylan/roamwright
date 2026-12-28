@@ -22,7 +22,7 @@ const CELL = 70, // metres of the town drawn or left out together
   BOARDS = [0x8a7f72, 0x7c6f60, 0x84493a, 0x6f655a, 0x94887a, 0x7a4a3c],
   RENDER = [0xcdbd9d, 0xbfa984, 0xd6cbb2],
   WINDOWS = { bare: true, windowWide: 0.78, windowHigh: 1.15 },
-  TILES = [0xd08a62, 0xc27a54, 0xd9a07a, 0xb87258, 0xcf9470],
+  TILES = [0xc08a68, 0xa97a5e, 0xa08872, 0xbd9674, 0x94765f, 0xc48462, 0x8f8068],
   RUBBLE = [0xa39885, 0x958a78, 0xb0a590];
 
 /** The tower as it stood after the great earthquake of 1509: old work below, lighter new stone above, a prison for captives. */

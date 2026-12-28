@@ -1,13 +1,12 @@
 /** Istanbul 1580: the town of Galata under its tower, with the Golden Horn and the old city beyond. */
 import { BARE_PAGE, createWorld } from 'roamwright';
-import { createWorldMap } from 'roamwright/rendering/maps/world-map.js';
 import { dressedPeople } from 'roamwright/rendering/world/dressed-people.js';
-import { CREDITS } from '../galata-ground/map.js';
 import { heightAt, landAt, layFarLands, SIZE } from './ground.js';
 import { raiseHarbour } from './harbour.js';
 import { raiseFarCity } from './far-city.js';
 import { BEASTS, bringLife } from './life.js';
 import { DYES, HAIR, LOOKS, SKINS, STANDING } from './people.js';
+import { drawMap } from './map.js';
 import { LANES, name, PLACES, seed, TRACKS, VIEWS } from './place.js';
 import { openForTrees } from './plots.js';
 import { raiseTown } from './town.js';
@@ -32,9 +31,9 @@ const world = await createWorld({
     ways: [...TRACKS, ...near.map(({ line, width }) => ({ line, width, soft: 0.6 }))],
     areas: [{ name: 'the yard of the tower', x: 2, z: 2, radius: 20, worn: 0.85 }],
   },
-  map: given => createWorldMap({ ...given, credits: CREDITS }),
+  map: drawMap,
   context: { far: 7000 },
-  trees: { count: 900, kinds: ['cypress', 'olive', 'fruitTree'], clearAt: openForTrees },
+  trees: { count: 1300, kinds: ['cypress', 'olive', 'fruitTree'], clearAt: openForTrees },
   ...{ houses: false, lamps: false },
   workers: { script: new URL('./worker.js', import.meta.url) },
   people: {
