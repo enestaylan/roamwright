@@ -18,9 +18,10 @@
  * @module
  */
 import { Matrix4 } from 'three';
+import { kindOf } from '../../runtime/kinds/kinds.js';
 import { piercedWall } from '../props/hall-parts.js';
 import { roundStair } from '../props/round-stair.js';
-import { kindOf } from '../../runtime/kinds/kinds.js';
+import { roomOf } from '../props/spread.js';
 import { THINGS } from '../props/thing-kinds.js';
 import { furnish, furnishRows } from '../rooms/furnish.js';
 import { createRoomFlames } from '../rooms/room-flames.js';
@@ -39,6 +40,7 @@ const FRESH = 0.02, // metres a prism may rise over what is found and still be o
   SEATED = 0.85, // metres a row of seats is high
   AISLES = 2.4, // metres of its breadth that are stairs
   STRIDE = 1.4, // metres before a door that stay free, as wide as the door, for who comes through it
+  BEFORE = 0.6, // metres kept free before a thing that stands where the plan has it
   LEAST = 1.2; // metres: in less nothing is furnished
 
 const flames = createRoomFlames(),
@@ -101,11 +103,27 @@ function wordsOfHall({ foot: _, yaw: __, seats, ...words }, [x0, x1, z0], begins
 const wayOf = ({ x, z, nx, nz, wide }) =>
   [[-1, -1], [-1, 1], [1, 1], [1, -1]].map(([u, v]) => [x + (v * nz * wide) / 2 + u * nx * STRIDE, z - (v * nx * wide) / 2 + u * nz * STRIDE]); // prettier-ignore
 
-// What of a room's floor is to stay free: its stairs, its columns and the way in at each door, as boxes of the frame it is furnished in.
-function takenIn({ doors }, room, { x, z, yaw }) {
+// The floor under the things a plan has put down itself, and what whoever comes to them stands on.
+function* putDown({ things = [] }, list) {
+  for (const { thing, places = [], y = 0, ...told } of things) {
+    const kind = kindOf('thing', thing, { builtIn: THINGS, list });
+    if (kind.hangs || kind.bars === false || y > 0.5) continue;
+    for (const place of places) {
+      const [x, z, yaw = 0] = Array.isArray(place) ? place : [place.x, place.z, place.yaw],
+        { wide, deep } = roomOf(kind, told),
+        [cos, sin] = [Math.cos(yaw), Math.sin(yaw)],
+        [half, back, front] = [wide / 2, -deep / 2, deep / 2 + BEFORE];
+      yield [[-half, back], [-half, front], [half, front], [half, back]].map(([u, v]) => [x + u * cos + v * sin, z - u * sin + v * cos]); // prettier-ignore
+    }
+  }
+}
+
+// What of a room's floor is to stay free: its stairs, its columns, the way in at each door and the things that have their own places, as boxes of the frame it
+// is furnished in.
+function takenIn({ doors }, room, { x, z, yaw }, list) {
   const [cos, sin] = [Math.cos(yaw), Math.sin(yaw)],
     ways = doors.filter(({ a, b }) => a === room.id || b === room.id).map(wayOf);
-  return [...room.taken, ...columnsOf(room).map(({ points }) => points), ...ways].map(outline => {
+  return [...room.taken, ...columnsOf(room).map(({ points }) => points), ...ways, ...putDown(room.told, list)].map(outline => {
     const corners = outline.map(([px, pz]) => [(px - x) * cos - (pz - z) * sin, (px - x) * sin + (pz - z) * cos]),
       [us, vs] = [corners.map(([u]) => u), corners.map(([, v]) => v)],
       [u0, u1, v0, v1] = [Math.min(...us), Math.max(...us), Math.min(...vs), Math.max(...vs)];
@@ -250,7 +268,7 @@ export function* fittingSteps(building, room, within, { list, detail = 0 } = {})
           wide,
           deep,
           doors,
-          taken: takenIn(building, room, box),
+          taken: takenIn(building, room, box, list),
           style,
           list,
           seed: room.id * 37 + 1 + i,
