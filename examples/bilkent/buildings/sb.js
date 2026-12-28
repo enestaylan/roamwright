@@ -8,8 +8,10 @@
  *
  * @module
  */
-import { DRESSED, board, hose, picture, pots, seated, seats, studied } from '../dress.js';
-import { forUse } from '../house-uses.js';
+import { storeyRooms } from 'roamwright/geometry/premises/storey-pattern.js';
+import { seatedRound, studyTables } from 'roamwright/geometry/rooms/furniture-groups.js';
+import { DRESSED, board, hose, picture, pots, seats } from '../dress.js';
+import { USES } from '../house-uses.js';
 import { CHANGES, DAY, EVENING, LECTURES, OFFICE } from '../hours.js';
 import { SCIENCE } from '../notices.js';
 
@@ -20,11 +22,7 @@ const RENDER = 0xe3e3df,
   BLUE = 0x3b5a78,
   LINEN = 0x9aa39a;
 
-const room = (name, use, corridor, more) => ({ name, use, doors: [{ to: corridor, along: 0.3 }], ...more }),
-  // one comes into a classroom beside its board
-  classroom = (name, corridor) => ({ name, use: 'classroom', towards: '-x', sign: name, doors: [{ to: corridor, along: 0.88 }] }),
-  row = (names, use, corridor) => names.map(name => room(name, use, corridor)),
-  way = { floor: { surface: 'tile', colour: 0xbdb9af, wear: 0.25 } },
+const way = { floor: { surface: 'tile', colour: 0xbdb9af, wear: 0.25 } },
   hallFloor = { floor: { surface: 'granite', colour: 0xb7b2a8, wear: 0.2 } };
 
 // The hall's walls are clad with pale stone as high as a hand reaches.
@@ -38,79 +36,81 @@ const DRESS = {
 };
 
 // One floor: the hall at the east end, the wing along the walk, the wing to the south, and what lies between them behind the curved front.
-const storey = (height, { hall, beside, north, west, first, second, last, bridge }, more) => ({
-  ...{ height, ...more },
-  rooms: {
-    ...{ cut: 'x', at: [-9] },
-    parts: [
-      {
-        ...{ cut: 'z', at: [0, 2.4] },
-        parts: [
-          { cut: 'x', at: [-33, -25, -17], parts: north },
-          {
-            name: 'corridorEast',
-            ...way,
-            things: DRESS.east,
-            sides: { corridorWest: 'open' },
-            doors: [{ to: 'hall', wide: 1.8, leaves: 2, high: 2.3, look: { panes: true } }],
-          },
-          {
-            ...{ cut: 'x', at: [-36.4, -34] },
-            parts: [
-              {
-                cut: 'z',
-                at: [10, 18.6, 27, 30.6, 39],
-                parts: [...west.slice(0, 3), { name: 'stairWest', sides: { corridorWest: 'open' } }, ...west.slice(3)],
-              },
-              { name: 'corridorWest', ...way, things: DRESS.west, doors: bridge },
-              {
-                ...{ cut: 'z', at: [11.4, 13.6, 24] },
-                parts: [
-                  { cut: 'x', at: [-25.6, -17.2], parts: first },
-                  { name: 'corridorMiddle', ...way, things: DRESS.middle, sides: { corridorWest: 'open' } },
-                  { cut: 'x', at: [-24.6], parts: second },
-                  { cut: 'z', at: [35], parts: last },
-                ],
-              },
-            ],
-          },
-        ],
-      },
-      { cut: 'z', at: [8.5], parts: [{ name: 'hall', ...hallFloor, ...hall }, beside] },
-    ],
-  },
-});
+const FLOOR = {
+  ...{ cut: 'x', at: [-9] },
+  parts: [
+    {
+      ...{ cut: 'z', at: [0, 2.4] },
+      parts: [
+        { cut: 'x', at: [-33, -25, -17], parts: [{ slot: 'north', to: 'corridorEast' }] },
+        {
+          name: 'corridorEast',
+          ...way,
+          things: DRESS.east,
+          sides: { corridorWest: 'open' },
+          doors: [{ to: 'hall', wide: 1.8, leaves: 2, high: 2.3, look: { panes: true } }],
+        },
+        {
+          ...{ cut: 'x', at: [-36.4, -34] },
+          parts: [
+            {
+              cut: 'z',
+              at: [10, 18.6, 27, 30.6, 39],
+              parts: [
+                { slot: 'west', to: 'corridorWest' },
+                { name: 'stairWest', sides: { corridorWest: 'open' } },
+                { slot: 'southWest', to: 'corridorWest' },
+              ],
+            },
+            { name: 'corridorWest', ...way, things: DRESS.west },
+            {
+              ...{ cut: 'z', at: [11.4, 13.6, 24] },
+              parts: [
+                { cut: 'x', at: [-25.6, -17.2], parts: [{ slot: 'first', to: 'corridorMiddle' }] },
+                { name: 'corridorMiddle', ...way, things: DRESS.middle, sides: { corridorWest: 'open' } },
+                { cut: 'x', at: [-24.6], parts: [{ slot: 'second', to: 'corridorMiddle' }] },
+                { cut: 'z', at: [35], parts: [{ slot: 'last', to: 'corridorWest' }] },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+    {
+      cut: 'z',
+      at: [8.5],
+      parts: [
+        { name: 'hall', ...hallFloor, wall: HALL_WALL },
+        { slot: 'beside', to: 'hall' },
+      ],
+    },
+  ],
+};
 
 const STAIRS = [
   { area: [-8.6, -9.4, -5.4, -3.6], up: '-z', turns: 1, surface: 'granite', colour: GRANITE },
   { area: [-43, 27.2, -37.4, 30.4], up: '-x', turns: 1, surface: 'granite', colour: GRANITE },
 ];
 
-const upper = (index, letter) =>
-  storey(
-    3.6,
-    {
-      ...(index === 1 && { bridge: [{ at: [-35.2, 48.18], wide: 1.8, high: 2.4, kind: 'open', name: 'to SA' }] }),
-      hall: {
-        wall: HALL_WALL,
-        things: [
-          ...[seats([-5, 8.16, Math.PI]), pots([-0.8, 7.7], [-8.3, 7.7], [-0.7, -9.2])],
-          ...studied(BLUE, [-2.2, -6.6], [-2.2, -3.2]),
-          ...[picture([-8.97, 4.4, Math.PI / 2]), board(SCIENCE, [-8.89, -1.9, Math.PI / 2])],
-        ],
-      },
-      beside: { ...room(`office${letter}Hall`, 'office'), doors: [{ to: 'hall', along: 0.72 }] },
-      north: row([1, 2, 3, 4].map(number => `office${letter}${number}`), 'office', 'corridorEast'), // prettier-ignore
-      west: [
-        ...row([5, 6, 7, 8].map(number => `office${letter}${number}`), 'office', 'corridorWest'), // prettier-ignore
-        { ...room('washroom', 'washroom', 'corridorWest'), ...forUse('washroom') },
-      ],
-      first: ['A', 'B', 'C'].map(each => classroom(`class${letter}${each}`, 'corridorMiddle')), // prettier-ignore
-      second: ['D', 'E'].map(each => classroom(`class${letter}${each}`, 'corridorMiddle')), // prettier-ignore
-      last: [room(`seminar${letter}`, 'seminarRoom', 'corridorWest'), room(`computers${letter}`, 'computerRoom', 'corridorWest')],
-    },
-    index < 3 && { stairs: STAIRS },
-  );
+// What the three upper floors have, each with its letter.
+const UPPER = {
+  hall: {
+    things: [
+      ...[seats([-5, 8.16, Math.PI]), pots([-0.8, 7.7], [-8.3, 7.7], [-0.7, -9.2])],
+      ...studyTables(BLUE, [-2.2, -6.6], [-2.2, -3.2]),
+      ...[picture([-8.97, 4.4, Math.PI / 2]), board(SCIENCE, [-8.89, -1.9, Math.PI / 2])],
+    ],
+  },
+  beside: [['office{floor}Hall', 'office', 0.72]],
+  north: ['office{floor}1', 'office{floor}2', 'office{floor}3', 'office{floor}4'],
+  west: ['office{floor}5', 'office{floor}6', 'office{floor}7'],
+  southWest: ['office{floor}8', ['washroom', 'washroom']],
+  first: [['class{floor}A', 'classroom'], ['class{floor}B', 'classroom'], ['class{floor}C', 'classroom']], // prettier-ignore
+  second: [['class{floor}D', 'classroom'], ['class{floor}E', 'classroom']], // prettier-ignore
+  last: [['seminar{floor}', 'seminarRoom'], ['computers{floor}', 'computerRoom']], // prettier-ignore
+};
+const ON_THE_BRIDGE = { corridorWest: { doors: [{ at: [-35.2, 48.18], wide: 1.8, high: 2.4, kind: 'open', name: 'to SA' }] } };
+const upper = (floor, more) => storeyRooms(FLOOR, { ...UPPER, ...more }, { uses: USES, use: 'office', words: { floor } });
 
 /** The house as `readBuilding` takes it: four storeys, whole inside. */
 export default {
@@ -144,42 +144,48 @@ export default {
     ...[[-8, 18], [-16, 24], [-20, 30], [-23, 37]].map(near => ({ near, windows: { band: true, every: 1.5, sill: 0.95, head: 2.4, panes: [1, 1], bar: 0.06, frame: DARK } })), // prettier-ignore
   ],
   storeys: [
-    storey(
-      4.7, // the first floor lies as high as SA's, for the bridge between them
-      {
-        hall: {
-          doors: [
-            { at: [0, 1.2], wide: 1.8, high: 2.4, leaves: 2, name: 'main', look: { panes: true, color: DARK, of: 'iron' } },
-            { at: [0, 4.2], wide: 1.8, high: 2.4, leaves: 2, name: 'beside', look: { panes: true, color: DARK, of: 'iron' } },
-          ],
-          wall: HALL_WALL,
-          things: [
-            ...[
-              board(SCIENCE, [-3.2, 8.39, Math.PI]),
-              seats([-4.4, 8.16, Math.PI]),
-              pots([-0.8, 7.7], [-0.8, -1], [-0.8, -9.1], [-8.4, 7.8]),
+    {
+      height: 4.7, // the first floor lies as high as SA's, for the bridge between them
+      stairs: STAIRS,
+      rooms: storeyRooms(
+        FLOOR,
+        {
+          hall: {
+            doors: [
+              { at: [0, 1.2], wide: 1.8, high: 2.4, leaves: 2, name: 'main', look: { panes: true, color: DARK, of: 'iron' } },
+              { at: [0, 4.2], wide: 1.8, high: 2.4, leaves: 2, name: 'beside', look: { panes: true, color: DARK, of: 'iron' } },
             ],
-            { thing: 'radiator', places: [[-3, -9.4, 0]] },
-            { thing: 'doormat', wide: 1.8, deep: 1.1, places: [[-0.95, 1.2, Math.PI / 2], [-0.95, 4.2, Math.PI / 2]] }, // prettier-ignore
-            // low chairs round two low tables on a carpet, beside the windows
-            { thing: 'rug', wide: 3.4, deep: 5.6, places: [[-2.4, -5.4]] },
-            { thing: 'roundTable', wide: 0.8, high: 0.42, places: [[-2.4, -6.9], [-2.4, -3.9]] }, // prettier-ignore
-            ...[[-2.4, -6.9], [-2.4, -3.9]].map(middle => seated('tubChair', middle, 4, 1.05, { cloth: LINEN })), // prettier-ignore
-            // what the house shows of its science: models behind glass, and pictures over them
-            { thing: 'showcase', wide: 1.1, places: [[-8.72, 4, Math.PI / 2], [-8.72, 5.6, Math.PI / 2]] }, // prettier-ignore
-            picture([-8.97, -1.2, Math.PI / 2], [-8.97, -2.5, Math.PI / 2]),
-          ],
+            things: [
+              ...[
+                board(SCIENCE, [-3.2, 8.39, Math.PI]),
+                seats([-4.4, 8.16, Math.PI]),
+                pots([-0.8, 7.7], [-0.8, -1], [-0.8, -9.1], [-8.4, 7.8]),
+              ],
+              { thing: 'radiator', places: [[-3, -9.4, 0]] },
+              { thing: 'doormat', wide: 1.8, deep: 1.1, places: [[-0.95, 1.2, Math.PI / 2], [-0.95, 4.2, Math.PI / 2]] }, // prettier-ignore
+              // low chairs round two low tables on a carpet, beside the windows
+              { thing: 'rug', wide: 3.4, deep: 5.6, places: [[-2.4, -5.4]] },
+              { thing: 'roundTable', wide: 0.8, high: 0.42, places: [[-2.4, -6.9], [-2.4, -3.9]] }, // prettier-ignore
+              ...[[-2.4, -6.9], [-2.4, -3.9]].map(middle => seatedRound('tubChair', middle, 4, 1.05, { cloth: LINEN })), // prettier-ignore
+              // what the house shows of its science: models behind glass, and pictures over them
+              { thing: 'showcase', wide: 1.1, places: [[-8.72, 4, Math.PI / 2], [-8.72, 5.6, Math.PI / 2]] }, // prettier-ignore
+              picture([-8.97, -1.2, Math.PI / 2], [-8.97, -2.5, Math.PI / 2]),
+            ],
+          },
+          beside: [['porter', 'office', 0.72]],
+          north: ['Z01', 'Z02', 'Z03', 'Z04'],
+          west: [['officeA', 'office'], ['officeB', 'office'], ['officeC', 'office']], // prettier-ignore
+          southWest: [['officeD', 'office'], ['officeE', 'office']], // prettier-ignore
+          first: ['Z10', 'Z11', 'Z12'],
+          second: ['Z05', ['waiting', 'waitingRoom']],
+          last: [['computers', 'computerRoom'], ['seminar', 'seminarRoom']], // prettier-ignore
         },
-        beside: { ...room('porter', 'office'), doors: [{ to: 'hall', along: 0.72 }] },
-        north: ['Z01', 'Z02', 'Z03', 'Z04'].map(name => classroom(name, 'corridorEast')),
-        west: row(['officeA', 'officeB', 'officeC', 'officeD', 'officeE'], 'office', 'corridorWest'),
-        first: ['Z10', 'Z11', 'Z12'].map(name => classroom(name, 'corridorMiddle')),
-        second: [classroom('Z05', 'corridorMiddle'), room('waiting', 'waitingRoom', 'corridorMiddle')],
-        last: [room('computers', 'computerRoom', 'corridorWest'), room('seminar', 'seminarRoom', 'corridorWest')],
-      },
-      { stairs: STAIRS },
-    ),
-    ...['A', 'B', 'C'].map((letter, i) => upper(i + 1, letter)),
+        { uses: USES, use: 'classroom' },
+      ),
+    },
+    { height: 3.6, stairs: STAIRS, rooms: upper('A', ON_THE_BRIDGE) },
+    { height: 3.6, stairs: STAIRS, rooms: upper('B') },
+    { height: 3.6, rooms: upper('C') },
   ],
   roof: { kind: 'flat' },
 };

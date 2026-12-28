@@ -4,13 +4,15 @@
  *
  * @module
  */
-import { closedHouse } from '../closed-house.js';
+import { hallOnlyPlan } from 'roamwright/geometry/premises/hall-only-plan.js';
+import { PLAIN_HOUSE } from '../dress.js';
 import { OFFICE } from '../hours.js';
 
 const CLADDING = 0x85796c;
 
 /** The house as `readBuilding` takes it: three storeys, all but the hall behind shut doors. */
-export default closedHouse({
+export default hallOnlyPlan({
+  ...PLAIN_HOUSE,
   name: 'NANOTAM',
   ...{ at: [-170, 193.3], y: 14.2, turn: -0.045 },
   outline: [[-9.2, -48.2], [-3.5, 0], [14.3, 0], [5.6, -43.6], [1.4, -43.4], [0.4, -50.8]], // prettier-ignore

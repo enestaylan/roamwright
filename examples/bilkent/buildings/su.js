@@ -5,14 +5,16 @@
  *
  * @module
  */
-import { closedHouse } from '../closed-house.js';
+import { hallOnlyPlan } from 'roamwright/geometry/premises/hall-only-plan.js';
+import { PLAIN_HOUSE } from '../dress.js';
 import { OFFICE } from '../hours.js';
 
 const TILES = 0x9c3b2a,
   PIER = 0xb4aa9a;
 
 /** The house as `readBuilding` takes it: five storeys and an attic that stands back, all but the hall behind shut doors. */
-export default closedHouse({
+export default hallOnlyPlan({
+  ...PLAIN_HOUSE,
   name: 'UNAM (SU)',
   ...{ at: [-96.1, 153.5], y: 6.6, turn: -0.038 },
   outline: [[0, 19.4], [0, -3], [2.4, -3.6], [2.4, -22.3], [-46.3, -22.4], [-46.2, -7.2], [-40.2, -7.3], [-40.2, 5.1], [-21, 5.1], [-21, 19.4]], // prettier-ignore

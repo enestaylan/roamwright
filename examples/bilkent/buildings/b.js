@@ -8,8 +8,10 @@
  *
  * @module
  */
-import { DRESSED, board, hose, pots, seats, studied } from '../dress.js';
-import { forUse } from '../house-uses.js';
+import { storeyRooms } from 'roamwright/geometry/premises/storey-pattern.js';
+import { studyTables } from 'roamwright/geometry/rooms/furniture-groups.js';
+import { DRESSED, board, hose, pots, seats } from '../dress.js';
+import { USES, forUse } from '../house-uses.js';
 import { CHANGES, DAY, EVENING, LECTURES, OFFICE } from '../hours.js';
 import { COMPUTING, LAW } from '../notices.js';
 
@@ -32,7 +34,7 @@ const box = (x0, z0, x1, z1) => [[x0, z0], [x0, z1], [x1, z1], [x1, z0]]; // pre
 
 // Where one sits between two lectures, in the middle of the hall of each upper floor.
 const BETWEEN_LECTURES = [
-  ...studied(0x5d7a66, [-2.6, -6.9], [-2.6, -3.3]),
+  ...studyTables(0x5d7a66, [-2.6, -6.9], [-2.6, -3.3]),
   { thing: 'standingNotices', places: [[0.5, -8.4, 0]] },
   { thing: 'sortingBins', places: [[-4.95, -0.9, Math.PI / 2]] },
 ];
@@ -56,19 +58,18 @@ const GROUND = {
   roundNorth: [[-12.3, -25], [5.9, -25], [5.7, -25.4], [0.9, -29.3], [-5.5, -32.3], [-8.8, -32.8], [-10.6, -32.8], [-10.5, -30.9], [-12.3, -30.8]], // prettier-ignore
   roundEast: [[-1.5, -25], [-1.5, -12.5], [9.9, -12.5], [9.6, -14.1], [9, -18.9], [5.9, -25]], // prettier-ignore
   corridorSouth: box(-24.7, -12.5, 8, -9.7),
-  arm: [box(-26.5, -9.7, -16, 0), box(-16, -9.7, -5.5, 0), box(5.5, -9.7, 16.7, 0)],
+  arm: [box(-26.5, -9.7, -16, 0), box(-16, -9.7, -5.5, 0)],
+  armEast: [box(5.5, -9.7, 16.7, 0)],
   hall: box(-5.5, -9.7, 5.5, 0),
 };
 
 // What hangs and stands along the corridors of every storey, where no door is in any of them.
+const HOSES = { west: hose([-25.6, -24.89, 0]), south: hose([-11.6, -9.81, Math.PI]) },
+  SEATS = { west: seats([-43.6, -24.66, 0], [-43.4, -22.34, Math.PI], [-15.8, -24.66, 0]), south: seats([-17.6, -12.16, 0]) },
+  POTS = { west: pots([-48.5, -24.5, 0], [-48.5, -22.6, 2]), south: pots([7.4, -10.4, 1]) };
 const dress = texts => ({
-  west: [
-    board(texts, [-34, -24.89, 0], [-32.6, -22.11, Math.PI]),
-    hose([-25.6, -24.89, 0]),
-    seats([-43.6, -24.66, 0], [-43.4, -22.34, Math.PI], [-15.8, -24.66, 0]),
-    pots([-48.5, -24.5, 0], [-48.5, -22.6, 2]),
-  ],
-  south: [board(texts, [-20.4, -12.39, 0]), hose([-11.6, -9.81, Math.PI]), seats([-17.6, -12.16, 0]), pots([7.4, -10.4, 1])],
+  corridorWest: { things: [board(texts, [-34, -24.89, 0], [-32.6, -22.11, Math.PI]), HOSES.west, SEATS.west, POTS.west] },
+  corridorSouth: { things: [board(texts, [-20.4, -12.39, 0]), HOSES.south, SEATS.south, POTS.south] },
 });
 
 const terrazzo = { floor: { surface: 'granite', colour: 0xc4b698, wear: 0.15 } },
@@ -118,70 +119,40 @@ const WOODEN = { top: { color: OAK } },
     { thing: 'sortingBins', against: 'left', along: 0.95 },
   ];
 
-const room = (name, use, corridor, outline, more) => ({ name, ...forUse(use), outline, doors: [{ to: corridor, along: 0.3 }], ...more }),
-  // one comes into a classroom beside its board
-  classroom = (name, corridor, outline) => ({
-    ...room(name, LECTURE, corridor, outline),
-    serves: 'classroom',
-    towards: '-x',
-    sign: name,
-    doors: [{ to: corridor, along: 0.88 }],
-  }),
-  any = ([name, use], corridor, outline) => (use === 'classroom' ? classroom(name, corridor, outline) : room(name, use, corridor, outline));
+// One floor: the rooms along the west wing's north side, its south side and in the arm; `roundNorth` and `roundEast` stand before the well's gallery, behind glass
+// or walls.
+const WHITE_COLUMN = { wide: 0.45, round: true, surface: 'paint', colour: 0xf0eee8 };
+const FLOOR = [
+  { slot: 'north', to: 'corridorWest', outlines: GROUND.north },
+  { slot: 'south', to: 'corridorWest', outlines: GROUND.south },
+  { slot: 'arm', to: 'corridorSouth', outlines: GROUND.arm },
+  { slot: 'armEast', to: 'hall', outlines: GROUND.armEast }, // beyond the foot of the stair, which stands before its wall
+  { name: 'corridorWest', ...terrazzo, outline: GROUND.corridorWest, sides: { galleryWest: 'open', stairWest: 'open' } },
+  { name: 'stairWest', outline: GROUND.stairWest },
+  {
+    ...{ name: 'galleryWest', ...terrazzo, outline: GROUND.galleryWest },
+    sides: { galleryEast: 'open', corridorSouth: 'open', well: 'open' },
+    columns: { at: [[-11.2, -23.8], [-11.2, -13.7]], ...WHITE_COLUMN }, // prettier-ignore
+  },
+  {
+    ...{ name: 'galleryEast', ...terrazzo, outline: GROUND.galleryEast },
+    sides: { corridorSouth: 'open', well: 'open' },
+    columns: { at: [[-2.6, -23.8], [-2.6, -13.7]], ...WHITE_COLUMN }, // prettier-ignore
+  },
+  { name: 'well', ...terrazzo, outline: GROUND.well },
+  { slot: 'roundNorth', outline: GROUND.roundNorth },
+  { slot: 'roundEast', outline: GROUND.roundEast },
+  { name: 'corridorSouth', ...terrazzo, outline: GROUND.corridorSouth, sides: { hall: 'open' } },
+  { name: 'hall', ...terrazzo, outline: GROUND.hall, things: BETWEEN_LECTURES },
+];
 
-// One floor: `rooms` are the names and uses of those along the west wing's north side, its south side, and in the arm; `roundNorth` and `roundEast` stand
-// before the well's gallery, behind glass or walls.
-const storey = (height, { north, south, arm, roundNorth, roundEast, over, hall, texts = LAW }, more) => ({
-  ...{ height, ...more },
-  rooms: [
-    ...north.map((told, i) => any(told, 'corridorWest', GROUND.north[i])),
-    ...south.map((told, i) => any(told, 'corridorWest', GROUND.south[i])),
-    // the last beyond the foot of the stair, which stands before its wall
-    ...arm.map((told, i) =>
-      i < 2 ? any(told, 'corridorSouth', GROUND.arm[i]) : { ...any(told, 'hall', GROUND.arm[i]), doors: [{ to: 'hall', along: 0.87 }] },
-    ),
-    {
-      name: 'corridorWest',
-      ...terrazzo,
-      things: dress(texts).west,
-      outline: GROUND.corridorWest,
-      sides: { galleryWest: 'open', stairWest: 'open' },
-    },
-    { name: 'stairWest', outline: GROUND.stairWest },
-    {
-      ...{
-        name: 'galleryWest',
-        ...terrazzo,
-        outline: GROUND.galleryWest,
-        sides: { galleryEast: 'open', corridorSouth: 'open', ...(over !== undefined && { well: 'open' }) },
-      },
-      columns: { at: [[-11.2, -23.8], [-11.2, -13.7]], wide: 0.45, round: true, surface: 'paint', colour: 0xf0eee8 }, // prettier-ignore
-    },
-    {
-      ...{
-        name: 'galleryEast',
-        ...terrazzo,
-        outline: GROUND.galleryEast,
-        sides: { corridorSouth: 'open', ...(over !== undefined && { well: 'open' }) },
-      },
-      columns: { at: [[-2.6, -23.8], [-2.6, -13.7]], wide: 0.45, round: true, surface: 'paint', colour: 0xf0eee8 }, // prettier-ignore
-    },
-    { name: 'well', ...terrazzo, outline: GROUND.well, ...(over && { over }) },
-    { outline: GROUND.roundNorth, ...roundNorth },
-    { outline: GROUND.roundEast, ...roundEast },
-    { name: 'corridorSouth', ...terrazzo, things: dress(texts).south, outline: GROUND.corridorSouth, sides: { hall: 'open' } },
-    { name: 'hall', ...terrazzo, outline: GROUND.hall, things: BETWEEN_LECTURES, ...hall },
-  ],
-});
-
-const freeLab = (name, side = 'galleryEast') => ({
-    name,
-    use: 'computerRoom',
-    sides: { [side]: 'glass' },
-    doors: [{ to: side, along: 0.8 }],
-    sign: 'FREE LAB',
-  }),
-  named = (use, ...names) => names.map(name => [name, use]);
+// The free laboratory behind its glazed wall, on either side of the well.
+const FREE_LAB = { use: 'computerRoom', sign: 'FREE LAB' },
+  WEST_LAB = { ...FREE_LAB, sides: { galleryWest: 'glass' }, doors: [{ to: 'galleryWest', along: 0.8 }] },
+  EAST_LAB = { ...FREE_LAB, sides: { galleryEast: 'glass' }, doors: [{ to: 'galleryEast', along: 0.8 }] };
+const ROOMS = { ...USES, classroom: { ...USES.classroom, use: LECTURE, serves: 'classroom' } },
+  floor = (told, texts = LAW) => storeyRooms(FLOOR, { ...dress(texts), ...told }, { uses: ROOMS, use: 'classroom' });
+const OPEN_WELL = { well: { over: 'well' } };
 
 /** The house as `readBuilding` takes it: a cellar and four storeys, whole inside. */
 export default {
@@ -216,27 +187,25 @@ export default {
   // the half round: tall windows between flat piers
   fronts: [[9.5, -16.5], [7.4, -22.2], [3.3, -27.4], [-2.3, -30.8], [-7.2, -32.6]].map(near => ({ near, windows: { every: 1.9, width: 1.1, sill: 0.5, head: 2.9, panes: [1, 3], frame: DARK }, piers: { every: 1.9, width: 0.5, out: 0.1, surface: 'render', colour: RENDER } })), // prettier-ignore
   storeys: [
-    storey(
-      3.4,
-      {
-        north: [...named('classroom', 'B10', 'B11'), ...named('store', 'archive'), ...named('plant', 'plant')],
-        south: [...named('washroom', 'women', 'men'), ...named('store', 'storeC')],
-        arm: [...named('store', 'storeD'), ...named('plant', 'boilers'), ...named('store', 'storeF')],
+    {
+      ...{ height: 3.4, stairs: STAIRS, front: { wall: SMOOTH, windows: { group: 2, sill: 1.6, head: 2.6, panes: [1, 1] } } },
+      rooms: floor({
+        north: ['B10', 'B11', ['archive', 'store'], ['plant', 'plant']],
+        south: [['women', 'washroom'], ['men', 'washroom'], ['storeC', 'store']], // prettier-ignore
+        arm: [['storeD', 'store'], ['boilers', 'plant']], // prettier-ignore
+        armEast: [['storeF', 'store', 0.87]],
         roundNorth: { name: 'lawBooks', use: BOOKS, serves: 'library', doors: ['galleryWest'], sign: 'HUKUK KİTAPLIĞI' },
         roundEast: { name: 'storeG', ...forUse('store'), doors: ['galleryEast'] },
-        hall: {},
-        over: null,
-      },
-      { stairs: STAIRS, front: { wall: SMOOTH, windows: { group: 2, sill: 1.6, head: 2.6, panes: [1, 1] } } },
-    ),
-    storey(
-      3.6,
-      {
-        over: null, // the well's foot: the rail round it begins a floor higher
-        north: named('classroom', 'Z01', 'Z02', 'Z03', 'Z04'),
-        south: named('classroom', 'Z05', 'Z06', 'Z07'),
-        arm: [...named('classroom', 'Z08'), ...named('office', 'studentAffairs', 'porter')],
-        roundNorth: freeLab('freeLab', 'galleryWest'),
+      }),
+    },
+    {
+      ...{ height: 3.6, stairs: STAIRS, front: { wall: SMOOTH, windows: { group: 2, sill: 0.9, head: 2.4, panes: [1, 1] } } },
+      rooms: floor({
+        north: ['Z01', 'Z02', 'Z03', 'Z04'],
+        south: ['Z05', 'Z06', 'Z07'],
+        arm: ['Z08', ['studentAffairs', 'office']],
+        armEast: [['porter', 'office', 0.87]],
+        roundNorth: { name: 'freeLab', ...WEST_LAB },
         roundEast: {
           ...{ name: 'cafe', floor: { surface: 'wood', colour: 0x9a7448 }, wall: { surface: 'paint', colour: 0xe9dcc0 } },
           ...{ use: CAFE, serves: 'café', towards: '+z', lamps: { every: 3.2, power: 0.8 } },
@@ -251,41 +220,47 @@ export default {
             { thing: 'standingNotices', places: [[-3, -7.6, Math.PI / 2]] },
           ],
         },
-      },
-      { stairs: STAIRS, front: { wall: SMOOTH, windows: { group: 2, sill: 0.9, head: 2.4, panes: [1, 1] } } },
-    ),
-    storey(
-      3.6,
-      {
-        over: 'well',
-        north: named('classroom', '101', '102', '103', '104'),
-        south: named('classroom', '105', '106', '107'),
-        arm: [...named('classroom', '108', '109'), ...named('office', 'officeA')],
+      }),
+    },
+    {
+      ...{ height: 3.6, stairs: STAIRS, front: { windows: { head: 3.58 } } }, // with those above it, windows two storeys high
+      rooms: floor({
+        ...OPEN_WELL,
+        north: ['101', '102', '103', '104'],
+        south: ['105', '106', '107'],
+        arm: ['108', '109'],
+        armEast: [['officeA', 'office', 0.87]],
         roundNorth: { name: 'practiceCourt', use: COURT, serves: 'court', towards: '-x', doors: ['galleryWest'], sign: 'KURGUSAL DURUŞMA' },
         roundEast: { name: 'seminarB', use: 'seminarRoom', doors: ['galleryEast'] },
-      },
-      { stairs: STAIRS, front: { windows: { head: 3.58 } } }, // with those above it, windows two storeys high
-    ),
-    storey(
-      3.6,
-      {
-        over: 'well',
-        north: named('classroom', '201', '202', '203', '204'),
-        south: named('classroom', '205', '206', '207'),
-        arm: named('office', 'officeA', 'officeB', 'officeC'),
+      }),
+    },
+    {
+      ...{ height: 3.6, stairs: STAIRS, front: { windows: { sill: 0.02 } } },
+      rooms: floor({
+        ...OPEN_WELL,
+        north: ['201', '202', '203', '204'],
+        south: ['205', '206', '207'],
+        arm: [['officeA', 'office'], ['officeB', 'office']], // prettier-ignore
+        armEast: [['officeC', 'office', 0.87]],
         roundNorth: { name: 'seminarA', use: 'seminarRoom', doors: ['galleryWest'] },
         roundEast: { name: 'dean', use: 'office', doors: ['galleryEast'] },
-      },
-      { stairs: STAIRS, front: { windows: { sill: 0.02 } } },
-    ),
-    storey(3.6, {
-      ...{ over: 'well', texts: COMPUTING },
-      north: named('classroom', '302', '303', '304', '305'),
-      south: [...named('classroom', '306', '307'), ...named('office', 'officeA')],
-      arm: named('office', 'officeB', 'officeC', 'officeD'),
-      roundNorth: freeLab('310', 'galleryWest'),
-      roundEast: freeLab('freeLab'),
-    }),
+      }),
+    },
+    {
+      height: 3.6,
+      rooms: floor(
+        {
+          ...OPEN_WELL,
+          north: ['302', '303', '304', '305'],
+          south: ['306', '307', ['officeA', 'office']],
+          arm: [['officeB', 'office'], ['officeC', 'office']], // prettier-ignore
+          armEast: [['officeD', 'office', 0.87]],
+          roundNorth: { name: '310', ...WEST_LAB },
+          roundEast: { name: 'freeLab', ...EAST_LAB },
+        },
+        COMPUTING,
+      ),
+    },
   ],
   // low, and purple-red: over the long wing, the arm to the south and the half round
   roof: {

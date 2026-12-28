@@ -10,7 +10,8 @@
  *
  * @module
  */
-import { DRESSED, board, hose, picture, pots, seated, seats, studied } from '../dress.js';
+import { seatedRound, studyTables } from 'roamwright/geometry/rooms/furniture-groups.js';
+import { DRESSED, board, hose, picture, pots, seats } from '../dress.js';
 import { forUse } from '../house-uses.js';
 import { CHANGES, DAY, EVENING, LECTURES, OFFICE } from '../hours.js';
 import { TRADE } from '../notices.js';
@@ -37,7 +38,7 @@ const room = (name, use, corridor, at, more) => ({ name, use, doors: [{ to: corr
   open = (to, more) => ({ to, kind: 'open', wide: 2, high: 2.6, ...more }),
   easy = (thing, cloth, ...middles) => [
     { thing: 'roundTable', wide: 0.8, high: 0.45, places: middles },
-    ...middles.map(middle => seated(thing, middle, 4, 1.05, { cloth })),
+    ...middles.map(middle => seatedRound(thing, middle, 4, 1.05, { cloth })),
   ];
 
 // Each of the three wings has its own ways: A of white marble with a grey foot, H of warm tiles and oak, MA of travertine and white.
@@ -94,7 +95,7 @@ const north = ({ foyer = {}, link, lane, classes, eastRoom, laneSide, end, south
           things: [
             board(TRADE, [11.4, -38.09], [21, -38.09]),
             seats([18.2, -37.86]),
-            ...studied(BLUE, [22.6, -32.6], [26, -32.6]),
+            ...studyTables(BLUE, [22.6, -32.6], [26, -32.6]),
             pots([29.5, -31.4]),
           ],
         },
@@ -177,7 +178,7 @@ const body = ({ west, hall, middle, bays }) => ({
       ...{ cut: 'z', at: [-6.7, 7.2, 22.6] },
       parts: [
         ...bays.map(([name, use], i) => room(name, use, 'galleryEast', [18, [-18.8, -5.3][i]], { sign: name })),
-        { name: 'bayNorth', ...MARBLED, things: [...studied(BLUE, [20.8, 15], [20.8, 18.6]), pots([20, 8.2])] },
+        { name: 'bayNorth', ...MARBLED, things: [...studyTables(BLUE, [20.8, 15], [20.8, 18.6]), pots([20, 8.2])] },
         { name: 'baySouth', ...MARBLED, things: [...easy('tubChair', BRICK_RED, [20.6, 31.4]), pots([22.6, 34.4])] },
       ],
     },
@@ -196,7 +197,7 @@ const south = ({ lobby, corner, north: upper, bays, nook, last, hall }) => ({
           ...{ name: 'lobbySouth', ...MARBLED, sides: { galleryEast: 'open' }, ...lobby },
           things: [
             board(TRADE, [14.11, 42.6, QUARTER], [14.11, 46.2, QUARTER]),
-            ...studied(BLUE, [28, 48], [28, 52]),
+            ...studyTables(BLUE, [28, 48], [28, 52]),
             ...easy('tubChair', LEATHER, [17, 50]),
             pots([30.6, 40.4], [14.8, 39.2]),
           ],
@@ -384,7 +385,7 @@ const upper = floor => ({
                 doors: [{ at: [82.7, 43.1], wide: 1.8, high: 2.4, leaves: 2, name: 'east main', glazed: { wide: 5, high: 3.3, across: 5, up: [2.4, 0.9], frame: DARK } }], // prettier-ignore
               }),
               things: [
-                ...(floor === 1 ? [{ thing: 'doormat', wide: 2.4, deep: 1.4, places: [[81.5, 43.1, QUARTER]] }, { thing: 'standingNotices', places: [[83.6, 39.2, Math.PI]] }] : studied(BRICK_RED, [79.6, 43])), // prettier-ignore
+                ...(floor === 1 ? [{ thing: 'doormat', wide: 2.4, deep: 1.4, places: [[81.5, 43.1, QUARTER]] }, { thing: 'standingNotices', places: [[83.6, 39.2, Math.PI]] }] : studyTables(BRICK_RED, [79.6, 43])), // prettier-ignore
                 { thing: 'rug', wide: 4, deep: 4, places: [[73.6, 43]] },
                 ...easy('tubChair', LEATHER, [73.6, 43]),
                 pots([70, 39], [77, 45.4], [85.8, 39.2]),
@@ -666,7 +667,7 @@ export default {
             hall: {
               ...{ name: 'hall', ...MARBLED },
               things: [
-                ...studied(BLUE, [9.9, -8.6], [13.7, -8.6], [9.9, -0.2], [13.7, -0.2]),
+                ...studyTables(BLUE, [9.9, -8.6], [13.7, -8.6], [9.9, -0.2], [13.7, -0.2]),
                 ...easy('tubChair', BRICK_RED, [10, -4.4], [13.6, -4.4]),
                 pots([8.8, 4], [14.8, 4], [8.8, -11.8], [14.8, -11.8]),
                 { thing: 'standingNotices', places: [[11.8, 3.6, Math.PI]] },

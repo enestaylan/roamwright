@@ -47,18 +47,18 @@ const use = (faces, { surface = 'paint', colour = 0xe6e2d8, wear = 0.2, seed = 0
   farFrom = ([ax, az], [bx, bz]) => Math.hypot(bx - ax, bz - az);
 
 // Where the faces of two walls meet that follow each other round a room, each `offset` within its line `a` to `b`: one point, or a step from `before` to `after`.
-function facesMeet(p, q, point = Infinity) {
-  const [wayP, wayQ] = [p, q].map(({ a, b }) => [b[0] - a[0], b[1] - a[1]]),
+function facesMeet(first, next, point = Infinity) {
+  const [wayP, wayQ] = [first, next].map(({ a, b }) => [b[0] - a[0], b[1] - a[1]]),
     moved = ({ a, b, offset }, point) => {
       const long = farFrom(a, b);
       return [point[0] + ((b[1] - a[1]) / long) * offset, point[1] - ((b[0] - a[0]) / long) * offset];
     },
-    met = lineCrossing(moved(p, p.a), wayP, moved(q, q.a), wayQ),
+    met = lineCrossing(moved(first, first.a), wayP, moved(next, next.a), wayQ),
     isAlong = wayP[0] * wayQ[0] + wayP[1] * wayQ[1] > 0;
   // two in one line that stand differently far in are joined by a step, and so are two that all but are in one: their faces would meet far out of the house
-  return met && farFrom(met, p.b) < (isAlong ? FAR_MET : point)
+  return met && farFrom(met, first.b) < (isAlong ? FAR_MET : point)
     ? { before: met, after: met }
-    : { before: moved(p, p.b), after: moved(q, q.a) };
+    : { before: moved(first, first.b), after: moved(next, next.a) };
 }
 
 /**

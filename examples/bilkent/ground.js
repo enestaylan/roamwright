@@ -3,8 +3,8 @@
  * @module
  */
 import { groundAround } from 'roamwright/geometry/premises/around-house.js';
-import { groundUnder, readBuilding } from 'roamwright/geometry/premises/building-plan.js';
-import { insidePolygon } from 'roamwright/math/plane/polygon.js';
+import { groundUnder } from 'roamwright/geometry/premises/building-plan.js';
+import { doorPlaces } from 'roamwright/geometry/premises/door-places.js';
 import { roadMarks } from 'roamwright/geometry/ground/road-marks.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { BEDS, LAWNS, PARKING, PATHS, POINTS, ROADS, WALLS, WOODS } from './data/map.js';
@@ -57,55 +57,6 @@ function zebras() {
     const { px, pz, ux, uz, half } = best;
     return [{ line: [[px - uz * half, pz + ux * half], [px + uz * half, pz - ux * half]], bars: { long: 3.4, wide: 0.5, gap: 0.5 } }]; // prettier-ignore
   });
-}
-
-// A level place before every door that leads out, for the land to come up to it where nothing is told to stand round that side of the house.
-const PLACE = { half: 1.8, deep: 2.6, blend: 5 };
-/**
- * Whether a door leads on to a bridge or a deck of its own house or straight into the house beside it, and not to the land.
- *
- * @param {object} plan Of `buildings.js`, the door's.
- * @param {number[]} before `[x, z]`, a metre before the door, in the plan's frame.
- * @param {object[]} plans All of them.
- * @returns {boolean}
- */
-export function leadsOn(plan, [x, z], plans) {
-  const { at, turn = 0, around = {} } = plan,
-    [cos, sin] = [Math.cos(turn), Math.sin(turn)],
-    place = [at[0] + x * cos + z * sin, at[1] - x * sin + z * cos],
-    isOnBridge = ({ at: [ox, oz], turn: turned = 0, around: { bridges = [] } = {} }) => {
-      const [c, s, dx, dz] = [Math.cos(turned), Math.sin(turned), place[0] - ox, place[1] - oz],
-        [px, pz] = [dx * c - dz * s, dx * s + dz * c];
-      return bridges.some(({ from: [ax, az], to: [bx, bz], wide = 2.4 }) => {
-        const [ux, uz] = [bx - ax, bz - az],
-          share = Math.max(0, Math.min(1, ((px - ax) * ux + (pz - az) * uz) / (ux * ux + uz * uz)));
-        return Math.hypot(px - ax - ux * share, pz - az - uz * share) < wide / 2 + 0.6;
-      });
-    },
-    isWithin = other => {
-      const [c, s, dx, dz] = [Math.cos(other.turn ?? 0), Math.sin(other.turn ?? 0), place[0] - other.at[0], place[1] - other.at[1]];
-      return insidePolygon(other.outline, dx * c - dz * s, dx * s + dz * c);
-    };
-  return (
-    (around.decks ?? []).some(({ outline }) => insidePolygon(outline, x, z)) || plans.some(other => isOnBridge(other) || isWithin(other))
-  );
-}
-
-function doorPlaces(plan, plans) {
-  const { doors, at, y, turn } = readBuilding(plan),
-    [cos, sin] = [Math.cos(turn), Math.sin(turn)],
-    put = (x, z) => [at[0] + x * cos + z * sin, at[1] - x * sin + z * cos];
-  return doors
-    .filter(({ isOuter, barred, b, x, z, nx, nz }) => isOuter && !barred && b === null && !leadsOn(plan, [x + nx, z + nz], plans))
-    .map(({ x, z, nx, nz, y: over }) => ({
-      points: [
-        [-PLACE.half, 0],
-        [PLACE.half, 0],
-        [PLACE.half, PLACE.deep],
-        [-PLACE.half, PLACE.deep],
-      ].map(([along, out]) => put(x + nx * out - nz * along, z + nz * out + nx * along)),
-      ...{ y: y + over, blend: PLACE.blend },
-    }));
 }
 
 /**

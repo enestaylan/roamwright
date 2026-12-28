@@ -89,67 +89,8 @@ export const pots = (...places) => ({ thing: 'pottedPlant', wide: 0.55, places }
  */
 export const picture = (...places) => ({ thing: 'framedPicture', wide: 0.9, high: 1.2, y: 1.7, places });
 
-/**
- * Sets chairs round the middle of a table, each facing it.
- *
- * @param {string} thing The kind of chair.
- * @param {number[]} middle `[x, z]`, metres.
- * @param {number} many How many chairs.
- * @param {number} far Metres from the middle to each.
- * @param {object} [more={}] The chairs' own words, as `color`.
- * @returns {object} A row for a room's `things`.
- */
-export const seated = (thing, [x, z], many, far, more = {}) => ({
-  ...{ thing, ...more },
-  places: Array.from({ length: many }, (_, i) => {
-    const turn = ((i + 0.5) * 2 * Math.PI) / many;
-    return [x + Math.sin(turn) * far, z + Math.cos(turn) * far, turn + Math.PI];
-  }),
-});
-
-/**
- * Furnishes a place to work between two lectures: round tables, each with four chairs.
- *
- * @param {number} color The chairs' colour.
- * @param {...number[]} middles The tables' `[x, z]`, metres.
- * @returns {object[]} Rows for a room's `things`.
- */
-export const studied = (color, ...middles) => [
-  { thing: 'roundTable', wide: 1.1, places: middles },
-  ...middles.map(middle => seated('shellChair', middle, 4, 0.86, { color })),
-];
-
-/**
- * Furnishes a place to sit and wait: a low round table with a plant's bowl or a paper on it, and tub chairs round it on a carpet.
- *
- * @param {number} color The chairs' colour.
- * @param {...number[]} middles The tables' `[x, z]`, metres.
- * @returns {object[]} Rows for a room's `things`.
- */
-export const lounge = (color, ...middles) => [
-  { thing: 'roundTable', wide: 0.7, high: 0.45, places: middles },
-  { thing: 'papers', y: 0.45, places: middles.map(([x, z], i) => [x + 0.08, z - 0.06, i + 0.4]) },
-  { thing: 'cup', y: 0.45, places: middles.map(([x, z]) => [x - 0.16, z + 0.14]) },
-  ...middles.map(middle => seated('tubChair', middle, 3, 1.02, { cloth: color })),
-];
-
-/**
- * Sets the porter's desk of an entrance hall with what is on it and behind it: a screen, a telephone, papers and a cup of tea, a chair, a cabinet for the keys.
- *
- * @param {number[]} place `[x, z, yaw]`: its middle, and where who sits at it looks.
- * @param {object} [look={}] The desk's own words, as `color` and `wide`.
- * @returns {object[]} Rows for a room's `things`.
- */
-export const porter = ([x, z, yaw], look = {}) => {
-  const at = (u, v, turn = 0) => [x + u * Math.cos(yaw) + v * Math.sin(yaw), z - u * Math.sin(yaw) + v * Math.cos(yaw), yaw + turn];
-  return [
-    { thing: 'receptionDesk', ...look, places: [at(0, 0)] },
-    { thing: 'monitor', y: 0.74, places: [at(-0.45, 0.02, Math.PI - 0.2)] },
-    { thing: 'keyboard', y: 0.74, places: [at(-0.4, -0.24, Math.PI)] },
-    { thing: 'deskPhone', y: 0.74, places: [at(0.55, -0.1, Math.PI + 0.3)] },
-    { thing: 'papers', y: 0.74, places: [at(0.12, -0.18, 0.2)] },
-    { thing: 'cup', y: 0.74, places: [at(0.3, 0.05)] },
-    { thing: 'swivelChair', places: [at(-0.1, -0.85, 0.35)] },
-    { thing: 'filingCabinet', places: [at(0.95, -1.3)] },
-  ];
+/** What the houses have in common of which only the entrance hall is walked into: pale walls over a foot of stone, and a floor of granite. */
+export const PLAIN_HOUSE = {
+  style: { ...DRESSED, wall: { surface: 'paint', colour: 0xeeece6, wear: 0.08, skirting: { colour: 0x8c8a84, surface: 'granite' } } },
+  floor: { surface: 'granite', colour: 0xb1aca2, wear: 0.15 },
 };

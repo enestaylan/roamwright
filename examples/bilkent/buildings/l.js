@@ -6,8 +6,8 @@
  *
  * @module
  */
+import { storeyRooms } from 'roamwright/geometry/premises/storey-pattern.js';
 import { DRESSED, board, pots } from '../dress.js';
-import { forUse } from '../house-uses.js';
 import { CHANGES, DAY, LECTURES, OFFICE } from '../hours.js';
 import { TONGUES } from '../notices.js';
 
@@ -15,20 +15,20 @@ const BEIGE = 0xa8916f,
   CREAM = 0xdad3be,
   WHITE = 0xecebe6;
 
-const BLOCKS = ['LA', 'LB', 'LC'],
-  // `along` the way from the north: at the ends of the blocks their corridors are too narrow for a door
-  room = (name, use, corridor) => ({ name, ...forUse(use), doors: [{ to: corridor, along: corridor.endsWith('north') ? 0.7 : 0.3 }] });
-
 // One end of a block: rooms on both sides of its own corridor, which begins at the long one.
-const wing = (block, side, use, lines) => {
-  const corridor = `${block}corridor${side}`,
-    rooms = from => ({
-      cut: 'z',
-      at: lines,
-      parts: Array.from({ length: lines.length + 1 }, (_, i) => room(`${block}${side}${from + i}`, use, corridor)),
-    });
-  return [rooms(1), { name: corridor, sides: { corridor: 'open' } }, rooms(lines.length + 2)];
-};
+const wing = (end, at) => [
+  { cut: 'z', at, parts: [{ slot: `${end}West`, to: `${end}Corridor` }] },
+  { name: `${end}Corridor`, sides: { corridor: 'open' } },
+  { cut: 'z', at, parts: [{ slot: `${end}East`, to: `${end}Corridor` }] },
+];
+// The rooms of a block. At its north end the corridor is too narrow for a door but at `far` along the way.
+const roomsIn = (block, use, far = 0.7) => ({
+  [`${block}northWest`]: [1, 2].map(number => [`${block}{floor}north${number}`, use, far]),
+  [`${block}northEast`]: [3, 4].map(number => [`${block}{floor}north${number}`, use, far]),
+  [`${block}southWest`]: [1, 2, 3].map(number => [`${block}{floor}south${number}`, use, 0.3]),
+  [`${block}southEast`]: [4, 5, 6].map(number => [`${block}{floor}south${number}`, use, 0.3]),
+});
+
 // Where the corridor widens between two blocks: two machines with drinks and a high table to stand at.
 const NICHE = [
     { thing: 'glassRefrigerator', places: [[20.4, -2.2, Math.PI / 2], [20.4, -2.95, Math.PI / 2]] }, // prettier-ignore
@@ -38,41 +38,33 @@ const NICHE = [
   LINES = [-12.9, -10.7, -5.6, 4.8, 11.1, 13.3, 19.65, 28.4, 35, 37.2],
   SOUTH_LINES = [-12.9, -10.7, -4.25, 5.35, 11.1, 13.3, 19.65, 28.3, 35, 37.2];
 
-const storey = (height, floor, lobby, more) => {
-  const ends = (side, lines) => BLOCKS.map((block, i) => wing(block, `${floor}${side}`, (i + floor) % 2 ? 'office' : 'classroom', lines)),
-    [northA, northB, northC] = ends('north', [-15.6]),
-    [southA, southB, southC] = ends('south', [4.6, 13]);
-  return {
-    ...{ height, ...more },
-    rooms: {
-      ...{ cut: 'z', at: [-6.1, -3.7] },
+const NORTH = [-15.6],
+  SOUTH = [4.6, 13];
+const FLOOR = {
+  ...{ cut: 'z', at: [-6.1, -3.7] },
+  parts: [
+    {
+      ...{ cut: 'x', at: LINES },
       parts: [
-        {
-          cut: 'x',
-          at: LINES,
-          parts: [
-            ...northA,
-            { name: 'stairWest', sides: { corridor: 'open' } },
-            ...northB,
-            { name: 'stairEast', sides: { corridor: 'open' } },
-            ...northC,
-          ],
-        },
-        { name: 'corridor' },
-        {
-          cut: 'x',
-          at: SOUTH_LINES,
-          parts: [
-            ...southA,
-            { name: 'lobby', sides: { corridor: 'open' }, ...lobby },
-            ...southB,
-            { name: 'niche', sides: { corridor: 'open' }, things: NICHE },
-            ...southC,
-          ],
-        },
+        ...wing('LAnorth', NORTH),
+        { name: 'stairWest', sides: { corridor: 'open' } },
+        ...wing('LBnorth', NORTH),
+        { name: 'stairEast', sides: { corridor: 'open' } },
+        ...wing('LCnorth', NORTH),
       ],
     },
-  };
+    { name: 'corridor' },
+    {
+      ...{ cut: 'x', at: SOUTH_LINES },
+      parts: [
+        ...wing('LAsouth', SOUTH),
+        { name: 'lobby', sides: { corridor: 'open' } },
+        ...wing('LBsouth', SOUTH),
+        { name: 'niche', sides: { corridor: 'open' }, things: NICHE },
+        ...wing('LCsouth', SOUTH),
+      ],
+    },
+  ],
 };
 
 /** The house as `readBuilding` takes it: two storeys, whole inside. */
@@ -106,29 +98,42 @@ export default {
   // the ends of the blocks: blind and brown
   fronts: [[-15, 18.5], [-8, 22.4], [9, 17.8], [16.5, 21.1], [32, 17.1], [40, 20.4]].map(near => ({ near, wall: { colour: BEIGE }, windows: null, piers: null })), // prettier-ignore
   storeys: [
-    storey(
-      3.75,
-      0,
-      {
-        doors: [
-          {
-            at: [0.4, -0.1],
-            wide: 1.1,
-            high: 2.2,
-            leaves: 1,
-            name: 'main',
-            glazed: { wide: 5.4, high: 2.8, across: 5, up: [2.3, 0.5], frame: WHITE },
+    {
+      height: 3.75,
+      stairs: [{ area: [-3.9, -8.9, 2.6, -6.4], up: '+x', turns: 1 }, { area: [20.6, -9.6, 27.1, -6.9], up: '+x', turns: 1 }], // prettier-ignore
+      rooms: storeyRooms(
+        FLOOR,
+        {
+          lobby: {
+            doors: [
+              {
+                at: [0.4, -0.1],
+                wide: 1.1,
+                high: 2.2,
+                leaves: 1,
+                name: 'main',
+                glazed: { wide: 5.4, high: 2.8, across: 5, up: [2.3, 0.5], frame: WHITE },
+              },
+            ],
+            things: [
+              board(TONGUES, [-4, -1.8, Math.PI / 2]),
+              pots([4.6, -0.8]),
+              { thing: 'doormat', wide: 1.8, deep: 1.1, places: [[0.4, -1, 0]] },
+            ],
           },
-        ],
-        things: [
-          board(TONGUES, [-4, -1.8, Math.PI / 2]),
-          pots([4.6, -0.8]),
-          { thing: 'doormat', wide: 1.8, deep: 1.1, places: [[0.4, -1, 0]] },
-        ],
-      },
-      { stairs: [{ area: [-3.9, -8.9, 2.6, -6.4], up: '+x', turns: 1 }, { area: [20.6, -9.6, 27.1, -6.9], up: '+x', turns: 1 }] }, // prettier-ignore
-    ),
-    storey(3.75, 1),
+          ...{ ...roomsIn('LA', 'classroom'), ...roomsIn('LB', 'office'), ...roomsIn('LC', 'classroom') },
+        },
+        { words: { floor: '0' } },
+      ),
+    },
+    {
+      height: 3.75,
+      rooms: storeyRooms(
+        FLOOR,
+        { ...roomsIn('LA', 'office'), ...roomsIn('LB', 'classroom'), ...roomsIn('LC', 'office') },
+        { words: { floor: '1' } },
+      ),
+    },
   ],
 };
 

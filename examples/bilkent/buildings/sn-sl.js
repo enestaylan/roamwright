@@ -4,7 +4,8 @@
  *
  * @module
  */
-import { closedHouse } from '../closed-house.js';
+import { hallOnlyPlan } from 'roamwright/geometry/premises/hall-only-plan.js';
+import { PLAIN_HOUSE } from '../dress.js';
 import { OFFICE } from '../hours.js';
 
 const RENDER = 0xd6d0c2,
@@ -19,7 +20,8 @@ const RENDER = 0xd6d0c2,
   },
   door = { wide: 1.6, high: 2.3, leaves: 2, name: 'main', look: { panes: true, of: 'iron' } };
 
-const narrowHouse = closedHouse({
+const narrowHouse = hallOnlyPlan({
+  ...PLAIN_HOUSE,
   ...{ ...common, name: 'SN', at: [-83.5, 198.7], y: 8.2 },
   outline: [[5.4, 0], [5.5, 10], [6.2, 18.4], [6.2, 22.5], [-5.2, 22.7], [-5.3, 0]], // prettier-ignore
   hall: [null, null, null, 6],
@@ -27,7 +29,8 @@ const narrowHouse = closedHouse({
   things: [{ thing: 'beamSeats', count: 3, places: [[3.6, 5.5, Math.PI]] }], // prettier-ignore
 });
 
-const longHouse = closedHouse({
+const longHouse = hallOnlyPlan({
+  ...PLAIN_HOUSE,
   ...{ ...common, name: 'SL', at: [-60, 200], y: 8 },
   outline: [[-14.5, 9.8], [-14.3, 18.2], [-11.8, 18.1], [-11.8, 25.3], [19.5, 25.2], [19.4, 18.4], [24.2, 18.3], [24.1, 0], [-14.5, 0]], // prettier-ignore
   hall: [-4, null, 4, 7],
