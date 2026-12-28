@@ -29,6 +29,7 @@ import { partOf } from '../../runtime/kinds/check-options.js';
 import { watchContextLost } from '../../runtime/device/context-lost.js';
 import { openedByHand } from '../../runtime/device/quality-store.js';
 import { createWorldLoop } from '../../runtime/frames/world-loop.js';
+import { createBreather } from '../../runtime/loading/lazy-sets.js';
 import { createLoadingBar } from '../../runtime/loading/loading-page.js';
 import { createTitlePage } from '../../runtime/loading/title-page.js';
 import { createFirstUse } from '../../runtime/loading/first-use.js';
@@ -76,7 +77,8 @@ const breath = () => new Promise(done => setTimeout(done)); // the page draws an
  * @param {string} [options.name='A small world']
  * @param {number} [options.seed=0] Decides all that is left to chance.
  * @param {object | Function} [options.land] For `createWorldLand`: `size`, `heightAt`, `hills`, `sea`, `colorAt` ... Without a height of its own
- *   the land is a valley, level where the roads and the houses are. A function may give another land, or a promise of one (`createLaidLand`).
+ *   the land is a valley, level where the roads and the houses are. A function may give another land, or a promise of one (`createLaidLand`);
+ *   it is told a `breathe` to wait for between two parts of it, which gives a frame back only after a long slice, as none shows anything yet.
  * @param {{ line: number[][], name?: string, width?: number, surface?: 'earth' | 'cobbles' }[]} [options.roads=[]]
  * @param {number | object[] | object | false | Function} [options.houses] How many, along the roads; or rows of `HOME_FIELDS`; or the options of
  *   `planHomes`, with `houses` and `materials`. None unless given.
@@ -259,6 +261,7 @@ export async function createWorld(options = {}) {
         workers: world.workers,
         surfaces: world.stuffs?.uniforms,
         keepLevel: rows.map(({ x, z }) => [x, z]),
+        breathe: createBreather({ unseen: () => !drawn }), // no frame shows anything yet: one given back is only waited for
       })),
       waterLevel = land.seaLevel ?? undefined,
       spaces = (world.spaces = createSpaces({

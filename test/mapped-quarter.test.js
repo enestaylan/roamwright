@@ -95,3 +95,11 @@ test('what a world puts in the streets stands on their ground, and lanterns hang
   assert.ok(quarter.pieces.length >= 2);
   for (const piece of quarter.pieces) assert.ok(buildQuarterPiece(quarter, piece).faces > 0);
 });
+
+test('the street a side looks at is found however long and broad it is, and none that is too far', () => {
+  const sidesBy = (middle, width) =>
+    planMappedQuarter({ houses: [{ outline: box(100, 112, 0, -10) }], streets: [{ line: [[-900, middle], [900, middle]], width }] }).houses[0].sides; // prettier-ignore
+  assert.equal(sidesBy(36, 62)[0], 'street', 'its middle is far away, its edge near');
+  assert.equal(sidesBy(36, 56)[0], 'court', 'its edge is over the verge');
+  assert.equal(sidesBy(-46, 62).filter(side => side === 'street').length, 1, 'the one behind it is not the front’s');
+});

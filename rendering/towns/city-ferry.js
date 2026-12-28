@@ -20,7 +20,7 @@
 import { CityFaces } from '../../geometry/builder/city-surface.js';
 import { FERRY, LANDING, layFerry, layLanding } from '../../geometry/vehicles/ferry.js';
 import { createFerryRun } from '../../motion/ships/ferry-run.js';
-import { cityUniforms, createCityMaterial } from './city-material.js';
+import { createCityMaterial, darkMap } from './city-material.js';
 import { cityMesh } from './city-mesh.js';
 
 const GAP = 2.2; // metres between a landing and the wall behind it
@@ -67,7 +67,7 @@ function crossing({ x, over, river: { level, wide, edge }, form, landings }) {
 export function createCityFerry({ group, uniforms, x, over = 70, river, route, form = FERRY, late = 0 }) {
   if (!river && !route) throw new TypeError('A ferry needs a `river` to cross or a `route` to follow');
   const // no street lamp shines on the water
-    afloat = createCityMaterial({ ...uniforms, uLampMap: cityUniforms().uLampMap }),
+    afloat = createCityMaterial({ ...uniforms, uLampMap: { value: darkMap() } }),
     landings = new CityFaces(),
     hull = new CityFaces(),
     { level, ...way } = route ?? crossing({ x, over, river, form, landings }),

@@ -83,6 +83,17 @@ export function createCityDetail(seed = 5) {
 }
 
 /**
+ * A map of light, or a mirror's picture, with nothing in it: what a material reads that no lamp shines on.
+ *
+ * @returns {THREE.DataTexture}
+ */
+export function darkMap() {
+  const dark = new THREE.DataTexture(new Uint8Array(4), 1, 1);
+  dark.needsUpdate = true;
+  return dark;
+}
+
+/**
  * What the light of a town does to all its materials, as uniforms that they share.
  *
  * @param {object} [o]
@@ -100,8 +111,7 @@ export function createCityDetail(seed = 5) {
  *   and the light of screens on the town's fronts, dark until there is some (`screenLightUniforms`).
  */
 export function cityUniforms({ detail = createCityDetail() } = {}) {
-  const dark = new THREE.DataTexture(new Uint8Array(4), 1, 1);
-  dark.needsUpdate = true;
+  const dark = darkMap();
   return {
     uDetail: { value: detail },
     uLampMap: { value: dark },

@@ -74,21 +74,28 @@ const boundsOf = outline => {
   return [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)];
 };
 
-// Finds the house, if any, that covers a point: a grid over the outlines, so that a quarter of hundreds is asked quickly.
-function houseFinder(outlines, cell = 16) {
+// A grid over boxes `[x0, z0, x1, z1]`: which of them may hold a point, in their order, so that a quarter of hundreds is asked quickly.
+function boxesAt(boxes, cell = 16) {
   const cells = new Map(),
-    bounds = outlines.map(boundsOf),
-    keyOf = (x, z) => Math.floor(x / cell) + ',' + Math.floor(z / cell);
-  bounds.forEach(([x0, z0, x1, z1], index) => {
-    for (let i = Math.floor(x0 / cell); i <= Math.floor(x1 / cell); i++)
-      for (let j = Math.floor(z0 / cell); j <= Math.floor(z1 / cell); j++) {
-        const key = i + ',' + j;
+    keyOf = (i, j) => i + ',' + j,
+    of = metres => Math.floor(metres / cell);
+  boxes.forEach(([x0, z0, x1, z1], index) => {
+    for (let i = of(x0); i <= of(x1); i++)
+      for (let j = of(z0); j <= of(z1); j++) {
+        const key = keyOf(i, j);
         if (!cells.has(key)) cells.set(key, []);
         cells.get(key).push(index);
       }
   });
+  return (x, z) => cells.get(keyOf(of(x), of(z))) ?? [];
+}
+
+// Finds the house, if any, that covers a point.
+function houseFinder(outlines) {
+  const bounds = outlines.map(boundsOf),
+    maybe = boxesAt(bounds);
   return (x, z, but = -1) => {
-    for (const index of cells.get(keyOf(x, z)) ?? []) {
+    for (const index of maybe(x, z)) {
       if (index === but) continue;
       const [x0, z0, x1, z1] = bounds[index];
       if (x >= x0 && x <= x1 && z >= z0 && z <= z1 && insidePolygon(outlines[index], x, z)) return index;
@@ -97,28 +104,38 @@ function houseFinder(outlines, cell = 16) {
   };
 }
 
-// The nearest way to a point: how far its edge is, and the point on its middle line.
-function nearestWay(ways, x, z) {
-  let best = { away: Infinity, at: null };
-  for (const { line, width } of ways)
-    for (let i = 0; i + 1 < line.length; i++) {
-      const [a, b] = [line[i], line[i + 1]],
+// Finds the nearest way to a point, if one has its edge within `reach` metres of it: the point on its middle line.
+function wayFinder(ways, reach) {
+  const parts = ways.flatMap(({ line, width }) => line.slice(1).map((b, i) => ({ a: line[i], b, half: width / 2 }))),
+    maybe = boxesAt(
+      parts.map(({ a, b, half }) => {
+        const [x0, z0, x1, z1] = boundsOf([a, b]),
+          out = half + reach;
+        return [x0 - out, z0 - out, x1 + out, z1 + out];
+      }),
+    );
+  return (x, z) => {
+    let nearest = reach,
+      at = null;
+    for (const index of maybe(x, z)) {
+      const { a, b, half } = parts[index],
         [dx, dz] = [b[0] - a[0], b[1] - a[1]],
         t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1))),
-        at = [a[0] + dx * t, a[1] + dz * t],
-        away = Math.hypot(x - at[0], z - at[1]) - width / 2;
-      if (away < best.away) best = { away, at };
+        on = [a[0] + dx * t, a[1] + dz * t],
+        away = Math.hypot(x - on[0], z - on[1]) - half;
+      if (at ? away < nearest : away <= nearest) [nearest, at] = [away, on];
     }
-  return best;
+    return at;
+  };
 }
 
 // What a place before a side is: against a neighbour, on a street or a square, or in a yard.
-function roleAt([x, z], out, own, { houseAt, streets, squares }) {
+function roleAt([x, z], out, own, { houseAt, wayBy, squares }) {
   if (houseAt(x + out[0] * TOUCH, z + out[1] * TOUCH, own) >= 0) return 'party';
   const [px, pz] = [x + out[0] * 1.5, z + out[1] * 1.5];
   if (squares.some(square => insidePolygon(square, px, pz))) return 'street';
-  const { away, at } = nearestWay(streets, px, pz);
-  if (away > VERGE) return 'court';
+  const at = wayBy(px, pz);
+  if (!at) return 'court';
   // a street behind another house is none of this side's, nor one that lies behind its own back
   if ((at[0] - x) * out[0] + (at[1] - z) * out[1] < 0) return 'court';
   for (const share of [0.3, 0.6]) if (houseAt(px + (at[0] - px) * share, pz + (at[1] - pz) * share) >= 0) return 'court';
@@ -265,9 +282,10 @@ export function planMappedQuarter({
     { kinds } = { ...DEFAULTS, ...defaults },
     outlines = houses.map(({ outline }) => cleanOutline(outline)),
     houseAt = houseFinder(outlines),
+    wayBy = wayFinder(streets, VERGE),
     planned = [];
   houses.forEach((told, own) => {
-    const parted = turnToFront(partSides(outlines[own], own, { houseAt, streets, squares })),
+    const parted = turnToFront(partSides(outlines[own], own, { houseAt, wayBy, squares })),
       [x, z] = polygonCentre(parted.footprint),
       plot = { ...parted, ...layFeet(parted, heightAt), x, z },
       beside = planned.filter(other => Math.hypot(other.x - x, other.z - z) < 24);
