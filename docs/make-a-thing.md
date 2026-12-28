@@ -143,8 +143,8 @@ import { createMovingProp } from 'roamwright/rendering/props/moving-prop.js';
 const material = new MeshStandardMaterial({ vertexColors: true });
 const chest = createMovingProp(
   [
- { build: [{ thing: 'chest', lid: null }] },
- { build: into => lid(into, { wide: 0.95, deep: 0.52 }), at: [0, 0.46, -0.26], track: [[1, {}], [2.2, { tip: -1.4 }]] }, // opens from the first second on
+    { build: [{ thing: 'chest', lid: null }] },
+    { build: into => lid(into, { wide: 0.95, deep: 0.52 }), at: [0, 0.46, -0.26], track: [[1, {}], [2.2, { tip: -1.4 }]] }, // opens from the first second on
   ],
   { material },
 );
@@ -247,9 +247,9 @@ const slope = (x, z) => 0.04 * x + 0.01 * z;
 strewThings(
   kit,
   [
- { kind: 'boulder', wide: 90, deep: 60, count: 30, least: 0.5, most: 5, told: { moss: 0x69704a, mossy: 0.4 }, bars: 1.5 },
- { kind: 'scrub', word: 'long', wide: 90, deep: 60, count: 60, least: 0.4, most: 0.9 },
- { kind: 'driftwood', word: 'high', line: [[-40, 32], [45, 36]], wide: 5, deep: 5, count: 9, least: 1.5, most: 5, by: { thick: 0.07 } },
+    { kind: 'boulder', wide: 90, deep: 60, count: 30, least: 0.5, most: 5, told: { moss: 0x69704a, mossy: 0.4 }, bars: 1.5 },
+    { kind: 'scrub', word: 'long', wide: 90, deep: 60, count: 60, least: 0.4, most: 0.9 },
+    { kind: 'driftwood', word: 'high', line: [[-40, 32], [45, 36]], wide: 5, deep: 5, count: 9, least: 1.5, most: 5, by: { thick: 0.07 } },
   ],
   { groundAt: slope, keeps: (x, z, size) => Math.abs(z) > 2 + size / 2, block: ({ x, z, r }) => {} },
 );
@@ -325,12 +325,12 @@ import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
 defineKind('thing', 'prayerPost', {
   title: 'Prayer post',
   recipe: {
- post: { part: bole, high: 2.2, thick: 0.3, narrows: 0.9, flare: 0 },
- hand: { part: roundPaint, on: 'post.foot', wide: 0.3, up: 1.1, dabs: [{ at: [0, 0], wide: 0.14 }], color: 0xb0402c },
- band: { part: wrap, on: 'post.foot', wide: 0.3, up: 1.5, turns: 3, tails: 4, tail: 0, spreads: 6.28, cloth: [0x7a2c24, 0xa8884a, 0x3a4a6a] },
- cords: { part: hangingRope, on: 'band.ends', long: 0.3, thick: 0.012 },
- gifts: { part: hungThing, on: 'cords.end', thing: [THINGS.jug, THINGS.basket, THINGS.beastSkull], by: 'foot', size: 0.5 },
- line: { part: plait, on: 'post.top', to: [5, -0.3, 0], sag: 0.6, broad: 0.07 },
+    post: { part: bole, high: 2.2, thick: 0.3, narrows: 0.9, flare: 0 },
+    hand: { part: roundPaint, on: 'post.foot', wide: 0.3, up: 1.1, dabs: [{ at: [0, 0], wide: 0.14 }], color: 0xb0402c },
+    band: { part: wrap, on: 'post.foot', wide: 0.3, up: 1.5, turns: 3, tails: 4, tail: 0, spreads: 6.28, cloth: [0x7a2c24, 0xa8884a, 0x3a4a6a] },
+    cords: { part: hangingRope, on: 'band.ends', long: 0.3, thick: 0.012 },
+    gifts: { part: hungThing, on: 'cords.end', thing: [THINGS.jug, THINGS.basket, THINGS.beastSkull], by: 'foot', size: 0.5 },
+    line: { part: plait, on: 'post.top', to: [5, -0.3, 0], sag: 0.6, broad: 0.07 },
   },
 });
 ```
@@ -371,8 +371,8 @@ import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
 defineKind('thing', 'brokenCauseway', {
   title: 'Causeway taken apart',
   recipe: {
- bank: { part: earthBank, crown: 5, high: 1.6, runs: [5, 9], gaps: [3, 6] },
- paving: { part: stones, on: 'bank.gaps', wide: 8, count: 3, least: 0.5, most: 0.9, made: 'slab' },
+    bank: { part: earthBank, crown: 5, high: 1.6, runs: [5, 9], gaps: [3, 6] },
+    paving: { part: stones, on: 'bank.gaps', wide: 8, count: 3, least: 0.5, most: 0.9, made: 'slab' },
   },
 });
 defineKind('thing', 'crater', {
@@ -469,8 +469,8 @@ const rays = createLightShafts({ shafts: shaftsAbout({ count: 7, out: 3, from: 1
 const place = new Matrix4();
 function frame(seconds) {
   for (let i = 0; i < 2; i++) {
- rays.set(i, place.makeTranslation(i * 40, 0, 0));
- hands.set(i, place.multiply(new Matrix4().makeScale(90, 90, 90)), 0.5 + 0.5 * Math.sin(seconds + i)); // the wrist stands at the place
+    rays.set(i, place.makeTranslation(i * 40, 0, 0));
+    hands.set(i, place.multiply(new Matrix4().makeScale(90, 90, 90)), 0.5 + 0.5 * Math.sin(seconds + i)); // the wrist stands at the place
   }
 }
 ```
@@ -634,9 +634,9 @@ defineKind('thing', 'divan', {
   title: 'Divan',
   usual: { wide: 2, deep: 0.8, high: 0.24 },
   recipe: {
- legs: { part: legs, shape: 'turned', rails: 'none' },
- seat: { part: plankTop, on: 'legs.top' },
- mattress: { part: cushion, on: 'seat.top', wide: null, deep: null, thick: 0.16 },
+    legs: { part: legs, shape: 'turned', rails: 'none' },
+    seat: { part: plankTop, on: 'legs.top' },
+    mattress: { part: cushion, on: 'seat.top', wide: null, deep: null, thick: 0.16 },
   },
 });
 
