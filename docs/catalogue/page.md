@@ -1552,6 +1552,26 @@ line({ race: 'Human', role: 'Miller' }); // 'Miller'
 
 **Gives back:** `detail`: what follows the people: the role, or a faction in its place.
 
+## The names of a small world's places over their roofs
+
+`createWorldNames` of `rendering/world/world-names.js`. The names of a world's places, written over them as the visitor goes about: each stands above its own roof, is read from as far off as the thing is tall, and goes when a wall hides what it names. They keep clear of one another and of the page's small map and keys. `createWorld` makes them of its `places`; `names: false` leaves them out.
+
+```js
+import { createSpaces } from 'roamwright/motion/solids/spaces.js';
+import { createWorldNames } from 'roamwright/rendering/world/world-names.js';
+
+const names = createWorldNames({
+  renderer,
+  camera,
+  canvas,
+  spaces: createSpaces({ id: 'square', flyable: true, ground: (x, z) => 0, bound: 200 }),
+  places: [{ name: 'The clock tower', x: 12, z: -40, h: 34 }],
+});
+names.update(1 / 60); // each frame
+```
+
+**Gives back:** `names` is what `createPlaceNames` gave; `shown`, those that are read just now. **Ends:** `dispose()`.
+
 ## The names of places over the world, clear of the page and of one another
 
 `createPlaceNames` of `rendering/marks/place-names.js`. Floating 3D world-space place-name sprites with staggered canvas creation and next-frame GPU texture upload (preventing first-frame hitches), priority + distance sorting with zero per-frame allocations, HUD-margin and other-label avoidance, terrain/skyline occlusion, and smooth opacity fading.

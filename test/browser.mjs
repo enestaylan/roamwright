@@ -185,7 +185,9 @@ try {
     async (page, example) => {
       const { errors, warnings } = page;
       await page.goto(base + '/examples/' + example);
-      await page.waitForFunction(() => document.querySelector('canvas')?.width === innerWidth);
+      await page.waitForFunction(() => document.documentElement.dataset.broken || document.querySelector('canvas')?.width === innerWidth);
+      const broken = await page.evaluate(() => document.documentElement.dataset.broken);
+      assert.equal(broken, undefined, `${example} could not run: ${broken}`);
       // the canvas fills the page: a page shot skips Playwright's wait for a live canvas to hold still, which a busy Mac fails
       const opened = await page.screenshot({ style: 'header, footer, aside { visibility: hidden }', timeout: 60000 });
       if (example === 'scenes.html') {

@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { chromium } from 'playwright';
+import { loadingBarHtml } from '../runtime/loading/loading-page.js';
 import { describeSite } from '../scripts/public-pages.mjs';
 import { stagePages } from '../scripts/stage-pages.mjs';
 
@@ -122,6 +123,18 @@ try {
     await drawn(after);
     if (!keepScripts) assert.ok(askedFor(`/${folder}/from-map.js`) > 0, 'the kept page asked for the files that are gone');
     console.log(`opened again after a publish, scripts ${keepScripts ? 'kept' : 'not kept'}: ${await folderOf(after)}`);
+    await context.close();
+  }
+
+  // While a world tells on a bar how far it has come, the page's own notice says nothing: two lines would lie over each other.
+  {
+    const context = await browser.newContext(),
+      page = await openPage(context);
+    await page.setContent(readFileSync(new URL('../scripts/page-opening.html', import.meta.url), 'utf8'));
+    const colour = () => notice(page).evaluate(element => getComputedStyle(element).color);
+    assert.notEqual(await colour(), 'rgba(0, 0, 0, 0)');
+    await page.evaluate(html => document.body.insertAdjacentHTML('beforeend', html), loadingBarHtml());
+    assert.equal(await colour(), 'rgba(0, 0, 0, 0)', 'the bar tells it alone');
     await context.close();
   }
 
