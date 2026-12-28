@@ -159,8 +159,9 @@ test('the doors out of a turned house stand in the world, a level place before e
   assert.equal(doors.length, 1); // the barred one is none
   assert.deepEqual(
     [door.z, door.y, door.nx, door.nz].map(value => Math.round(value * 1e3) / 1e3 + 0),
-    [48, 4, 2, 1, 0],
+    [4, 2, 1, 0],
   );
+  assert.ok(door.x > 47.6 && door.x < 48, `${door.x}`); // within the thickness of its wall
   const { points, y } = placeBefore(door, { half: 1, deep: 3 });
   assert.equal(y, 2);
   assert.ok(insidePolygon(points, 50, 4) && !insidePolygon(points, 47, 4) && !insidePolygon(points, 50, 5.5));
