@@ -4,6 +4,7 @@ import test from 'node:test';
 import { Vector3 } from 'three';
 import { ROOM } from '../geometry/builder/city-surface.js';
 import { GB } from '../geometry/builder/builder.js';
+import { groundAround } from '../geometry/premises/around-house.js';
 import { buildOutside } from '../geometry/premises/building-outside.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { stripedFloor } from '../geometry/premises/floor-stripes.js';
@@ -120,4 +121,12 @@ test('a rail of glass has panes, and its painted windows are those of the rooms 
   assert.ok(shown.some(([kind, foot]) => foot > 3.6 && kind === ROOM.office));
   assert.ok(shown.some(([kind]) => kind === ROOM.hall));
   assert.ok(!shown.some(([kind, foot]) => foot < 3 && kind === ROOM.office), 'where they eat is no office');
+});
+
+test('paving before a door has the edge it is told, and none if not', () => {
+  const outline = [[0, 0], [0, 6], [6, 6], [6, 0]], // prettier-ignore
+    paved = { outline: [[1, 6], [1, 9], [5, 9], [5, 6]] }, // prettier-ignore
+    edgeOf = more => groundAround({ outline }, { aprons: [{ ...paved, ...more }] }).areas[0].edge;
+  assert.equal(edgeOf({}), undefined);
+  assert.deepEqual(edgeOf({ edge: { width: 0.2 } }), { width: 0.2 });
 });

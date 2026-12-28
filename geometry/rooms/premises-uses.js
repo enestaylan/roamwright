@@ -1,5 +1,5 @@
 /**
- * Rooms where many are fed, meet, measure and speak to those far away: a dining hall, the room its food is given out in, a large kitchen, a
+ * Rooms where many are fed, meet, measure and speak to those far away: a dining hall, the room its food is given out in, a large kitchen with its scullery, a
  * room to meet in, a laboratory of electronics, a studio, a washroom. Each a list as `ROOM_USES` has it, for `furnishRoom`; the front wall, +z, has the
  * door. Told less room they hold less.
  *
@@ -22,13 +22,8 @@ const MEALS = [-0.62, 0.02, 0.64].flatMap(u =>
   [-1, 1].map(side => [side * u > 0.3 ? 'usedTray' : 'mealTray', u, side * 0.42, { yaw: side > 0 ? 0 : Math.PI }]),
 );
 
-// What each dish is and what it costs, on the ledge before the wells.
-const CARDS = [-0.8, -0.42, 0.05, 0.4, 0.78].map((u, i) => [
-    'standingCard',
-    u,
-    0.86,
-    { text: ['TODAY\n45', 'SOUP\n20', 'RICE\n25', 'SALAD\n30', 'GRILL\n85'][i], yaw: 0 },
-  ]),
+// What each dish costs, on the ledge before the wells.
+const CARDS = [-0.8, -0.42, 0.05, 0.4, 0.78].map((u, i) => ['standingCard', u, 0.86, { text: ['45', '20', '25', '30', '85'][i], yaw: 0 }]),
   AT_THE_TILL = [
     ['till', 0, -0.1],
     ['napkinBox', 0.6, 0.2],
@@ -70,7 +65,7 @@ export const PREMISES_USES = {
       against: i > 2 ? 'left' : 'right',
       ...{ along, up: 1.35, off: 0, flat: true, least: 60, told: { wide: 0.9, high: 0.65 } },
     })),
-    { thing: 'exitSign', against: 'front', along: 0.5, up: 2.75, off: 0, flat: true, least: 60 },
+    { thing: 'exitSign', against: 'front', along: 0.5, up: 2.75, off: 0.01, flat: true, least: 60 },
   ],
   servery: [
     // one line from the trays to the till; who serves stands behind it, with their back to the wall
@@ -152,19 +147,20 @@ export const PREMISES_USES = {
     // a very large one cooks in the middle too, a hood over each range, and prepares in rows
     {
       thing: 'busyStove',
-      along: [0.27, 0.5],
-      rows: [1, 9],
-      aisle: 2.6,
+      along: [0.5, 0.5],
+      rows: [9, 9],
+      beside: 2.4,
+      aisle: 4.3,
       least: 160,
       told: { wide: 2.4 },
       bears: [['extractHood', 0, 0, { wide: 2.8, under: 1.15 }]],
     },
     {
       thing: 'steelTable',
-      along: [0.72, 0.5],
-      rows: [2, 9],
-      beside: 0.05,
-      aisle: 2.6,
+      along: [0.5, 0.71],
+      rows: [12, 9],
+      beside: 0.9,
+      aisle: 4.5,
       least: 160,
       bears: [
         ['basin', -0.55, 0, STEEL],
@@ -214,14 +210,18 @@ export const PREMISES_USES = {
     { thing: 'refrigerator', against: 'right', along: 0.1 },
     { thing: 'refrigerator', next: 0.03 },
     { thing: 'potShelves', against: 'right', along: 0.9 },
+    { thing: 'potShelves', next: 0.05, least: 60 },
     { thing: 'potShelves', next: 0.05, least: 160 },
+    { thing: 'canShelves', next: 0.05, least: 160 },
+    { thing: 'crate', next: 0.2, least: 160 },
+    { thing: 'crate', next: 0.08, least: 160 },
     { thing: 'canShelves', against: 'left', along: 0.95, least: 26 },
     { thing: 'steelSink', against: 'left', along: 0.1, least: 60 },
     { thing: 'stove', against: 'back', along: 0.04, least: 60 },
     { thing: 'panRail', against: 'back', along: 0.68, off: 0, up: 1.75, flat: true },
     { thing: 'ladleRail', against: 'left', along: 0.5, off: 0, up: 1.7, flat: true },
     { thing: 'knifeStrip', against: 'left', along: 0.3, off: 0, up: 1.4, flat: true },
-    { thing: 'apronHooks', against: 'front', along: 0.12, off: 0, up: 1.65, flat: true },
+    { thing: 'apronHooks', against: 'front', along: 0.12, off: 0.01, up: 1.65, flat: true },
     { thing: 'extinguisher', against: 'front', along: 0.3, off: 0, up: 0.85, flat: true },
     { thing: 'noticeBoard', against: 'right', along: 0.5, off: 0, up: 1.1, flat: true, told: { wide: 1.4, high: 0.9 } },
     { thing: 'wheeledBin', against: 'right', along: 0.62, off: 0.08 },
@@ -230,7 +230,47 @@ export const PREMISES_USES = {
     { thing: 'mopBucket', against: 'left', along: 0.02, off: 0.1, least: 40 },
     { thing: 'trayTrolley', against: 'front', along: 0.85, off: 0.08, least: 60 },
     { thing: 'trayTrolley', next: 0.05, least: 160 },
+    { thing: 'trayTrolley', next: 0.05, least: 160 },
+    { thing: 'wetFloorSign', along: [0.2, 0.3], yaw: 0.6, least: 60 },
     { thing: 'floorDrain', along: [0.5, 0.33], rows: [2, 5], beside: 3, aisle: 5, flat: true, told: { long: 1.6 } },
+  ],
+  // where all that was eaten from is washed up: a line from the trolleys it comes on to the shelves it dries on
+  scullery: [
+    { thing: 'hoodWasher', against: 'back', along: 0.5 },
+    { thing: 'steelSink', next: 0.05 },
+    { thing: 'hoodWasher', next: 0.5, least: 90 },
+    { thing: 'steelSink', next: 0.05, least: 90 },
+    {
+      thing: 'steelTable',
+      along: [0.5, 0.55],
+      rows: [5, 2],
+      beside: 0.7,
+      aisle: 1.8,
+      bears: [
+        ['glassRack', -0.62, 0, { racks: 3 }],
+        ['platePile', 0.05, -0.1],
+        ['bowlPile', 0.66, 0.2],
+        ['trayPile', 0.62, -0.1, {}, 0.3],
+      ],
+      laid: 0.8,
+    },
+    { thing: 'potShelves', against: 'right', along: 0.1 },
+    { thing: 'potShelves', next: 0.05 },
+    { thing: 'potShelves', next: 0.05, least: 60 },
+    { thing: 'trayTrolley', against: 'left', along: 0.1, off: 0.08 },
+    { thing: 'trayTrolley', next: 0.08 },
+    { thing: 'trayTrolley', next: 0.08, least: 40 },
+    { thing: 'trayTrolley', next: 0.08, least: 90 },
+    { thing: 'roundBin', against: 'left', along: 0.6, off: 0.08 },
+    { thing: 'wheeledBin', next: 0.08, least: 40 },
+    { thing: 'mopBucket', against: 'left', along: 0.95, off: 0.1 },
+    { thing: 'panRail', against: 'back', along: 0.2, off: 0, up: 1.75, flat: true },
+    { thing: 'ladleRail', against: 'right', along: 0.8, off: 0, up: 1.7, flat: true },
+    { thing: 'apronHooks', against: 'right', along: 0.97, off: 0, up: 1.65, flat: true, least: 40 },
+    { thing: 'extinguisher', against: 'left', along: 0.8, off: 0, up: 0.85, flat: true },
+    { thing: 'noticeBoard', against: 'left', along: 0.45, off: 0, up: 1.1, flat: true, told: { wide: 1.2, high: 0.9 } },
+    { thing: 'floorDrain', along: [0.5, 0.2], rows: [2, 1], beside: 3, flat: true, told: { long: 2 } },
+    { thing: 'wetFloorSign', along: [0.3, 0.3], yaw: 0.5 },
   ],
   meetingRoom: [
     {
@@ -296,7 +336,7 @@ export const PREMISES_USES = {
       ],
     },
     { thing: 'steelShelves', against: 'right', along: 0.3 },
-    { thing: 'exitSign', against: 'front', along: 0.05, off: 0, up: 2.2 },
+    { thing: 'exitSign', against: 'front', along: 0.05, off: 0.01, up: 2.2 },
   ],
   washroom: [
     { thing: 'cubicles', against: 'back', along: 0.5, off: 0, told: { across: 2 } },

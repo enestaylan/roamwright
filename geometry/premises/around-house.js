@@ -114,9 +114,9 @@ export function groundAround(plan, around) {
       } // prettier-ignore
       return flight;
     });
-  for (const { outline: points, y: high = 0, surface = 'flags', colour = 0xa39c8f, wear = 0.4 } of aprons) {
+  for (const { outline: points, y: high = 0, surface = 'flags', colour = 0xa39c8f, wear = 0.4, edge } of aprons) {
     const paved = points.map(toWorld);
-    areas.push({ points: paved, y: high + y, surface, colour, wear });
+    areas.push({ points: paved, y: high + y, surface, colour, wear, ...(edge && { edge }) });
     level(cleanOutline(paved), high + y);
   }
   return { areas, flights: laid, grades };

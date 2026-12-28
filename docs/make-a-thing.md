@@ -633,7 +633,7 @@ const { flames } = furnishRoom(room, 'tavern', {
 });
 ```
 
-The uses are `study`, `bedchamber`, `diningHall`, `tavern`, `store` and `barracks`, and of today `office`, `computerRoom`, `classroom`, `seminarRoom`, `laboratory`, `waitingRoom` and `examinationRoom` (`geometry/rooms/workplace-uses.js`), whose back wall has the board and whose front the door, and `refectory`, `servery`, `kitchen`, `meetingRoom`, `electronicsLab`, `soundStudio` and `washroom` (`geometry/rooms/premises-uses.js`). What finds no room is left out, the least needed first. `style` is told to every thing that takes the word, and a kind's name in it changes that kind alone. `flames` are the places where candles burn, for your lamps.
+The uses are `study`, `bedchamber`, `diningHall`, `tavern`, `store` and `barracks`, and of today `office`, `computerRoom`, `classroom`, `seminarRoom`, `laboratory`, `waitingRoom` and `examinationRoom` (`geometry/rooms/workplace-uses.js`), whose back wall has the board and whose front the door, and `refectory`, `servery`, `kitchen`, `scullery`, `meetingRoom`, `electronicsLab`, `soundStudio` and `washroom` (`geometry/rooms/premises-uses.js`). What finds no room is left out, the least needed first. `style` is told to every thing that takes the word, and a kind's name in it changes that kind alone. `flames` are the places where candles burn, for your lamps.
 
 ## A hall whose seats rise, and its door
 

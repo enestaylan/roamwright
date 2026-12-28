@@ -32,7 +32,7 @@ const seats = (across, colour) => ({
     ['mealTray', -0.3, -0.42, { yaw: Math.PI }],
     ['usedTray', 0.4, -0.42, { yaw: Math.PI }],
   ],
-  laid: 0.2,
+  laid: 0.32,
 });
 
 // The upper room's ceiling: boards that rise from the counters to the wall of glass, with a row of lights in them that go up through the roof.
@@ -56,14 +56,16 @@ const UPPER_ROOM = [
 ];
 
 const STRIPES = { colour: 0x6f6e6b, wide: [0.9, 0.45], along: 'x' }, // two greys of stone
-  WORN = { dado: { high: 1.15, colour: 0xc9bfae, wear: 0.55 } }, // where chairs and trolleys rub the walls
-  TILED = { surface: 'tile', colour: 0xe8e7e2, wear: 0.35 },
-  KITCHEN_FLOOR = { surface: 'tile', colour: 0xa9a499, wear: 0.6 };
+  WORN = { dado: { high: 1.15, surface: 'wood', colour: 0xa9794c, wear: 0.5 } }, // where chairs and trolleys rub the walls
+  TILED = { surface: 'tile', colour: 0xefe9da, wear: 0.3, dado: null },
+  KITCHEN_FLOOR = { surface: 'tile', colour: 0xa9a499, wear: 0.6, stripes: null };
 
 // what hangs on the halls' walls, `[x, z, turn]`: how high, and what
 const hung = (thing, y, places, told = {}) => ({ thing, y, places, ...told }),
   EAST = Math.PI / 2, // its face to the east
   WEST = -Math.PI / 2;
+
+const SLIPPERY = { wetFloorSign: { text: 'KAYGAN\nZEMİN' } };
 
 // the low wall one goes along with one's tray, open where the line begins and ends
 const LINE_WALLS = [
@@ -74,7 +76,46 @@ const LINE_WALLS = [
       [7.75, -26.4, EAST],
       [7.75, -13.2, EAST],
     ],
-    { wide: 8.6, color: 0xe2dccd, cap: 0x6a432c },
+    { wide: 8.6, color: 0xe6d9bd, cap: 0x6a432c },
+  ),
+  // along it, to be taken on the way to the counters: trays, cutlery, plates; and on the way back tea, juice, glasses, bread
+  hung('cutleryStand', 0, [
+    [7.2, -29.4, WEST],
+    [7.2, -16.4, WEST],
+  ]),
+  hung('plainCounter', 0, [[7.05, -27.2, WEST]], { wide: 2.6 }),
+  hung('trayPile', 0.9, [
+    [7.1, -28.1, WEST],
+    [7.1, -27.4, WEST],
+  ]),
+  hung('platePile', 0.9, [[7.1, -26.5, WEST]], { piles: 3 }),
+  hung('plainCounter', 0, [[7.05, -12.4, WEST]], { wide: 3.4 }),
+  hung('teaUrn', 0.9, [[7.1, -13.7, WEST]], { tanks: 2 }),
+  hung('juiceTap', 0.9, [[7.1, -12.7, WEST]], { tanks: 3 }),
+  hung('glassRack', 0.9, [[7.1, -11.9, WEST]], { racks: 3 }),
+  hung('breadBasket', 0.9, [[7.1, -11.2, 0]]),
+  hung('roundBin', 0, [
+    [7.2, -9.9, WEST],
+    [7.2, -23.4, WEST],
+  ]),
+  hung('pottedPlant', 0, [
+    [7.2, -21.6, 0.4],
+    [7.2, -18.2, 2],
+  ]),
+  hung(
+    'queueRail',
+    0,
+    [
+      [4.6, -24.6, EAST],
+      [4.6, -15.4, EAST],
+    ],
+    {
+      line: [
+        [-3, 0],
+        [0, 0],
+        [3, 0],
+      ],
+    },
   ),
 ];
 
@@ -95,7 +136,7 @@ export default {
   cellars: 1,
   style: {
     floor: { surface: 'stone', colour: 0xa3a19b, wear: 0.45, stripes: STRIPES },
-    wall: { surface: 'paint', colour: 0xe8e2d6, wear: 0.18, ...WORN },
+    wall: { surface: 'paint', colour: 0xf0dfbe, wear: 0.12, ...WORN },
     ceiling: { surface: 'panel', colour: 0xe8e6e0 },
     rail: { glass: true, colour: 0x6c7174, hand: 0x4c3526 },
   },
@@ -131,8 +172,8 @@ export default {
                 doors: [{ to: 'kitchen', wide: 1.4, leaves: 2, swings: 'both' }],
                 floor: KITCHEN_FLOOR,
                 things: [
-                  hung('mopBucket', 0, [[6, -37.2, 0]]),
-                  hung('wheeledBin', 0, [[6.9, -37.3, 0]]),
+                  hung('mopBucket', 0, [[3, -37.2, 0]]),
+                  hung('wheeledBin', 0, [[4, -37.3, 0]]),
                   hung('extinguisher', 0.85, [[7.86, -33, WEST]]),
                 ],
               },
@@ -164,7 +205,7 @@ export default {
           },
           {
             cut: 'z',
-            at: [-43.75, -9.75],
+            at: [-43.75, -20.75, -9.75],
             parts: [
               {
                 name: 'delivery',
@@ -189,6 +230,7 @@ export default {
               {
                 name: 'kitchen',
                 use: 'kitchen',
+                style: SLIPPERY,
                 floor: KITCHEN_FLOOR,
                 wall: TILED,
                 things: [
@@ -196,17 +238,26 @@ export default {
                     'airDuct',
                     3.3,
                     [
-                      [11.4, -27, EAST],
-                      [18.6, -27, EAST],
+                      [11.4, -32.2, EAST],
+                      [18.6, -32.2, EAST],
                     ],
-                    { long: 30, wide: 0.55, high: 0.35, drop: 0.04 },
+                    { long: 21, wide: 0.55, high: 0.35, drop: 0.04 },
                   ),
                 ],
               },
               {
+                name: 'scullery',
+                use: 'scullery',
+                style: SLIPPERY,
+                floor: KITCHEN_FLOOR,
+                wall: TILED,
+                doors: [{ to: 'kitchen', wide: 1.8, leaves: 2, swings: 'both' }, 'store'],
+                things: [hung('airDuct', 3.3, [[14.5, -15.2, 0]], { long: 12, wide: 0.45, high: 0.3, drop: 0.04 })],
+              },
+              {
                 name: 'staffRoom',
                 use: 'waitingRoom',
-                doors: ['kitchen'],
+                doors: ['scullery'],
                 things: [
                   hung('apronHooks', 1.65, [
                     [8.12, -5, EAST],
@@ -259,7 +310,7 @@ export default {
                     ],
                     { wide: 1.1, high: 0.8 },
                   ),
-                  hung('wetFloorSign', 0, [[3.8, -44.6, -1.2]]),
+                  hung('wetFloorSign', 0, [[3.8, -44.6, -1.2]], SLIPPERY.wetFloorSign),
                 ],
               },
               {
@@ -277,6 +328,7 @@ export default {
               {
                 name: 'servery',
                 use: 'servery',
+                style: SLIPPERY,
                 towards: '-x',
                 sides: { lowerHall: 'open' },
                 floor: KITCHEN_FLOOR,
@@ -316,6 +368,9 @@ export default {
               { thing: 'washbasins', places: [[8.4, -5.6, Math.PI / 2]] },
               { thing: 'towelBox', y: 1.1, places: [[8.14, -3.9, Math.PI / 2]] },
               { thing: 'noticeBoard', y: 1.1, wide: 2.4, glazed: true, places: [[8.14, 6.4, Math.PI / 2]] },
+              hung('soapBox', 1.12, [[8.14, -6.9, EAST]]),
+              hung('framedPicture', 1.3, [[8.14, -1.9, EAST]], { wide: 1.2, high: 0.85 }),
+              hung('noticeBoard', 1.1, [[8.14, -2.95, EAST]], { wide: 0.6, high: 0.8 }),
               hung('roundBin', 0, [[8.5, -7.2, EAST]]),
               hung('extinguisher', 0.85, [
                 [8.14, -33, EAST],
@@ -336,7 +391,7 @@ export default {
               ),
               hung('noticeBoard', 1.1, [[8.14, -43, EAST]], { wide: 1.8 }),
               hung('mopBucket', 0, [[8.5, -56.8, EAST]]),
-              hung('wetFloorSign', 0, [[10.2, -6.4, 1.2]]),
+              hung('wetFloorSign', 0, [[10.2, -6.4, 1.2]], SLIPPERY.wetFloorSign),
             ],
           },
         ],
@@ -368,6 +423,7 @@ export default {
               {
                 name: 'servery',
                 use: 'servery',
+                style: SLIPPERY,
                 towards: '-x',
                 sides: { upperRoom: 'open' },
                 floor: KITCHEN_FLOOR,
@@ -476,7 +532,20 @@ const troughs = {
 /** What stands before its doors, for the land and the place; the plan has nothing of it. */
 export const around = {
   things: [troughs],
-  flights: [{ from: [-5.8, -42.75], to: [0.4, -43.15], y0: -0.96, y1: 0, width: 7, steps: 6, colour: 0x4a4b4d }],
+  // the last one climbs the bank from the slate to the campus's footpath
+  flights: [
+    { from: [-5.8, -42.75], to: [0.4, -43.15], y0: -0.96, y1: 0, width: 7, steps: 6, colour: 0x4a4b4d },
+    {
+      from: [-6.45, 1],
+      to: [-11.4, 1],
+      y0: 0,
+      y1: 2,
+      width: 3,
+      steps: 13,
+      colour: 0x6b6a68,
+      rail: { at: [0, 1], high: 0.9, bars: 1, surface: 'metal', colour: 0x55595c },
+    },
+  ],
   // slate flags before the main door, and on either side of the steps to the north one, as far as the troughs stand
   aprons: [
     [
@@ -502,7 +571,7 @@ export const around = {
       [1, -46.7],
       [1.15, -49.2],
     ],
-  ].map(outline => ({ outline, y: 0, surface: 'flags', colour: 0x4b5056 })),
+  ].map(outline => ({ outline, y: 0, surface: 'flags', colour: 0x4b5056, edge: { width: 0.18, surface: 'granite', colour: 0x8d877d } })),
 };
 
 /** Where one sees it best: `eye` and `look` as `[x, height over its ground floor, z]` in the plan's frame. */
@@ -517,7 +586,8 @@ export const views = [
   { name: 'counters', eye: [9.2, 5.7, -27], look: [3, 5, -17] },
   { name: 'window', eye: [15.5, 5.7, -20], look: [40, 3, -34] },
   { name: 'basins', eye: [11.6, 1.7, -2.6], look: [8, 1.3, -5.8] },
-  { name: 'kitchen', eye: [10, -1.9, -12], look: [17, -2.6, -30] },
+  { name: 'kitchen', eye: [19.6, -1.9, -21.8], look: [11, -2.7, -36] },
+  { name: 'scullery', eye: [19.6, -1.9, -10.6], look: [10, -2.7, -18] },
 ];
 
 /**
@@ -577,9 +647,19 @@ export const life = [
     ],
   },
   {
+    room: 'scullery',
+    does: 'wash up',
+    before: ['hoodWasher', 'steelSink'],
+    hours: [
+      [9, 11.5, 0.3],
+      [12, 15.5, 1],
+      [18, 20, 1],
+    ],
+  },
+  {
     room: 'kitchen',
     does: 'cook',
-    before: ['busyStove', 'steelTable'],
+    before: ['busyStove', 'steelTable', 'tiltKettle'],
     hours: [
       [7.5, 13, 0.8],
       [13, 15.5, 0.3],
@@ -603,6 +683,8 @@ export const guessed = [
   'the lower hall under the upper room, with a serving line of its own',
   'the kitchen, stores, staff room and delivery door in a storey under it, open to the east where the land falls',
   'the service stair',
+  'the scullery beside the kitchen',
+  'the steps from the slate up to the footpath',
   'the room apart at the north end',
   'red braces drawn as upright piers',
   'how far the walls lean outward: 0.05 radians, 0.4 m at the top',
