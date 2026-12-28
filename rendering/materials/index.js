@@ -17,6 +17,7 @@ export { paintPersonTexturesBy, personTexturesPainted } from './person-textures.
 export { POSED_HIDE } from './creature-hide.js';
 export { addFigureWound, WOUNDS } from './figure-wounds.js';
 export { drawClothes } from './clothes-surface.js';
+export { creaseTile, sewnClothes } from './sewn-clothes.js';
 export { crustGLSL } from './crust.js';
 export { depthFirstMesh } from './depth-first.js';
 export { mappedRoom } from './interior-mapping.js';

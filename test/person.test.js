@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { PerspectiveCamera, Quaternion, Vector3 } from 'three';
+import { BoxGeometry, Mesh, PerspectiveCamera, Quaternion, Vector3 } from 'three';
 import { definePart, jointAt } from '../geometry/builder/assemble.js';
 import { ARM_L, BONES, FORE_L, HAND_L, HAND_R, HEAD } from '../geometry/bodies/figure-bones.js';
 import { createFigureBuilder } from '../geometry/people/figure-body.js';
@@ -99,4 +99,27 @@ test('in a film somebody with four arms does what they are told with the further
   assert.ok(motion.startAct(actor, 'beckon'));
   const [first, further] = lifted(1.9).map((now, i) => now - hanging[i]);
   assert.ok(first > 0.3 && further > 0.15 && further < first, `${first}, ${further}`);
+});
+
+test('one person goes over to a plain body from afar, back when near again, and keeps what they wear on their head', () => {
+  const friend = createPerson({ wears: [{ cut: 'tunic', colour: 0x6a4a3a }] }),
+    { hi, lo } = friend.figure,
+    eye = new Vector3(),
+    hat = friend.hang(new Mesh(new BoxGeometry(0.1, 0.1, 0.1)), 'head.crown'),
+    seenAt = metres => {
+      friend.update(0, eye.set(0, 1.7, metres));
+      return { near: hi.layers.mask !== 0, far: lo.visible };
+    };
+  friend.update(0);
+  assert.deepEqual([hi.layers.mask !== 0, lo.visible], [true, false], 'told of no eye, they are seen near by');
+  assert.deepEqual(seenAt(30), { near: false, far: true });
+  assert.deepEqual(seenAt(25.5), { near: false, far: true }, 'between the two distances nothing changes');
+  let shown = true;
+  hat.traverseAncestors(one => (shown &&= one.visible));
+  assert.ok(shown);
+  assert.deepEqual(seenAt(20), { near: true, far: false });
+  assert.deepEqual(seenAt(25.5), { near: true, far: false });
+  const count = mesh => mesh.geometry?.attributes.position.count ?? 0;
+  assert.ok(5 * count(lo) < hi.children.reduce((sum, skin) => sum + count(skin), count(hi)));
+  friend.dispose();
 });

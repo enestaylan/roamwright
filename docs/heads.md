@@ -57,11 +57,35 @@ grown.tip.at; // where something of yours may hang
 | `ears`, `earSize`, `earPoint`, `filed`            | face                 | whether it has ears, how large and how pointed; filed teeth                                                              |
 | `shut`, `gape`                                    | face                 | how far the lids are down, 0 to 1; how far the jaw is, in radians                                                        |
 | `iris`, `white`, `pupil`, `gaze`, `radius`        | eye                  | `'round'`, `'slit'` or `'bar'`; radians aside and up; metres, in a face as large as it has them                          |
-| `cut`, `beardCut`                                 | face, hair and beard | a name (`CUTS`, `BEARDS` in `hair-cuts.js`), a row of your own, or `'none'`; not said, one that goes with the years      |
+| `cut`, `beardCut`, `moustacheCut`, `fade`         | face, hair and beard | a name (`CUTS`, `BEARDS` in `hair-cuts.js`), a row of your own, or `'none'`; not said, one that goes with the years      |
 | `hairColour`, `beardColour`, `browColour`, `grey` | face, hair and beard | the face takes them for its brows and the skin under its hair                                                            |
 | `length`, `beardLength`, `volume`, `brow`         | face, hair and beard | times the cut's own                                                                                                      |
 
 A face gives back `eyes` and `ears` (two each, its own right first), `mouth`, `brow`, `crown`, `scalp`, `jaw` and `neck`; an eye gives back `gaze`. A hat stands on `face.crown`. A head stands on the foot of its neck, faces +z and has y up.
+
+## Glasses
+
+`glasses` (`geometry/people/glasses-part.js`) stands on `head.bridge`, which tells it where the ears are and where the skull behind them runs (`hook`). `wearGlasses` (`rendering/people/glasses.js`) puts a pair with tinted lenses on a person and fits it to their nose and ears:
+
+```js
+import { createPerson } from 'roamwright/rendering/people/person.js';
+import { wearGlasses } from 'roamwright/rendering/people/glasses.js';
+
+const reader = createPerson({ age: 60 });
+wearGlasses(reader, { lens: [0.046, 0.046], square: 0, rim: 0.0012, frame: 0xb8a878 }); // round, of wire
+```
+
+## A person near by and from afar
+
+A person of `createPerson` is one of a kind: hair by hair near by, with fewer and broader locks the farther off they are. Tell `update` where the eye is, and from 27 metres they go over to a plain body in the same clothes, whose hair, beard and brows keep their outlines; within 24 metres they come back. What hangs on them stays.
+
+```js
+import * as THREE from 'three';
+import { createPerson } from 'roamwright/rendering/people/person.js';
+
+const guest = createPerson({ person: { hair: { cut: 'short', beard: 'broad' } } });
+onFrame(seconds => guest.update(seconds, new THREE.Vector3(0, 1.7, 30)));
+```
 
 ## What they keep to
 

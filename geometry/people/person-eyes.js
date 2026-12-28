@@ -89,7 +89,7 @@ const whitesOf = skin => lerp(0.5, 1, sstep(0.01, 0.3, skin[1]));
 function eyelids(add, flesh, side, { mesh, warp, person, ball }) {
   const centre = warp(mirrored(EYE.at, side), [0, 0, 0]),
     { skin, warmth } = person,
-    dim = whitesOf(skin) ** 2,
+    dim = (whitesOf(skin) * (person.eyeWhites ?? 1)) ** 2,
     rim = skin.map((v, k) => v * lerp(1, [1, 0.72, 0.68][k], 0.5 + 0.5 * warmth)),
     wet = skin.map((v, k) => lerp(v, [0.62, 0.3, 0.27][k] * dim, 0.5)),
     upper = mesh.loops.upperLid,
@@ -200,7 +200,7 @@ function eyelids(add, flesh, side, { mesh, warp, person, ball }) {
  */
 function eyeball(add, flesh, side, { warp, person, ball }) {
   const centre = warp(mirrored(EYE.at, side), [0, 0, 0]),
-    whites = whitesOf(person.skin),
+    whites = whitesOf(person.skin) * (person.eyeWhites ?? 1),
     first = flesh.count,
     bone = HEAD_BONES.eye[side < 0 ? 0 : 1],
     tag = FLESH.eye + (person.slit ? 0.5 : 0);
