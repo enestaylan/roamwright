@@ -448,6 +448,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a stain, a burn, a pool or a drawn shadow of any outline on the ground](part.md#a-stain-a-burn-a-pool-or-a-drawn-shadow-of-any-outline-on-the-ground): `laidOutlines`
 - [a stair or a walk up and round a natural hill, a path cut into a hillside with its retaining walls](part.md#a-stair-or-a-walk-up-and-round-a-natural-hill-a-path-cut-into-a-hillside-with-its-retaining-walls): `hillStair`
 - [a stair, a tunnel or a niche cut through rock](part.md#a-stair-a-tunnel-or-a-niche-cut-through-rock): `createRoomHewn`
+- [a stand of steps to sit on and look out from: glowing glass, boards or stone](part.md#a-stand-of-steps-to-sit-on-and-look-out-from-glowing-glass-boards-or-stone): `stepStand`
 - [a statue, a scarecrow, a doll or a body broken in pieces on the ground](part.md#a-statue-a-scarecrow-a-doll-or-a-body-broken-in-pieces-on-the-ground): `breakBody`
 - [a storey parted into rooms by a few lines](part.md#a-storey-parted-into-rooms-by-a-few-lines): `cutRooms`
 - [a storm's cloud that closes over the whole sky and opens again](part.md#a-storms-cloud-that-closes-over-the-whole-sky-and-opens-again): `createCloudLid`
@@ -610,6 +611,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [lockers, a changing bench, showers, a row of taps or a shoe rack](part.md#lockers-a-changing-bench-showers-a-row-of-taps-or-a-shoe-rack): `lockers`
 - [many dead or sleeping beasts over hilly ground](part.md#many-dead-or-sleeping-beasts-over-hilly-ground): `layBodies`
 - [many things set out in a row, strewn, heaped or stacked](part.md#many-things-set-out-in-a-row-strewn-heaped-or-stacked): `spread`
+- [marks on a road: crossings, lines between lanes, a strip for bicycles](part.md#marks-on-a-road-crossings-lines-between-lanes-a-strip-for-bicycles): `roadMarks`
 - [meat for many, cooked over an open fire](part.md#meat-for-many-cooked-over-an-open-fire): `spitRoast`
 - [melons, gourds, pumpkins or a wild vine that runs along the ground](part.md#melons-gourds-pumpkins-or-a-wild-vine-that-runs-along-the-ground): `creepingVine`
 - [mesas and benches of level rock over a plain, their rims worn and their walls clear of roads](part.md#mesas-and-benches-of-level-rock-over-a-plain-their-rims-worn-and-their-walls-clear-of-roads): `createLandBenches`
@@ -984,6 +986,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [still pools lying about on ice, rock or mud](place.md#still-pools-lying-about-on-ice-rock-or-mud): `createOpenPools`
 - [street lamps at night, whose light falls on what is about them](place.md#street-lamps-at-night-whose-light-falls-on-what-is-about-them): `standWorldLamps`
 - [the bodies of my people and beasts made on a worker, not in a frame](place.md#the-bodies-of-my-people-and-beasts-made-on-a-worker-not-in-a-frame): `crowdJobs`
+- [the city beyond a quarter: a skyline of towers on a grid, with the known ones in their places](place.md#the-city-beyond-a-quarter-a-skyline-of-towers-on-a-grid-with-the-known-ones-in-their-places): `planSkyline`
 - [the coast of a land from a few points set down by hand](place.md#the-coast-of-a-land-from-a-few-points-set-down-by-hand): `createCoast`
 - [the colours and covers of a land's ground from its data: meadow, desert, woods, scree, snow](place.md#the-colours-and-covers-of-a-lands-ground-from-its-data-meadow-desert-woods-scree-snow): `createLandPainter`
 - [the country round a land running on to the horizon as the land's own ground does](place.md#the-country-round-a-land-running-on-to-the-horizon-as-the-lands-own-ground-does): `createLandPastEdge`

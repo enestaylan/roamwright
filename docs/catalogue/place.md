@@ -395,7 +395,7 @@ const uniforms = cityUniforms(),
 view.update(camera.position); // each frame
 ```
 
-**Gives back:** `update`, once a frame: shows the level each house is due and makes what is missing for up to `share` seconds, the nearest first; true once nothing is missing and no house is changing. `setReach`: all distances times this, for a slower device. `faces`: how many faces the levels now shown have. **Ends:** `dispose()`. **Shown by:** [modern-town.js](../../examples/modern-town.js).
+**Gives back:** `update`, once a frame: shows the level each house is due and makes what is missing for up to `share` seconds, the nearest first; true once nothing is missing and no house is changing. `setReach`: all distances times this, for a slower device. `faces`: how many faces the levels now shown have. **Ends:** `dispose()`. **Shown by:** [modern-town.js](../../examples/modern-town.js), [times-square/world.js](../../examples/times-square/world.js).
 
 ## A quarter of a town on fire, seen from above it
 
@@ -997,7 +997,7 @@ await createWorld({
 });
 ```
 
-**Gives back:** What `createWorldLand` gives, and `solids`, the steps' rails for `spaces.addSolids`; `strikes`, where the fountains fall, for their sound.
+**Gives back:** What `createWorldLand` gives, and `solids`, the steps' rails for `spaces.addSolids`; `strikes`, where the fountains fall, for their sound. **Shown by:** [times-square/world.js](../../examples/times-square/world.js).
 
 ## An army or a herd of great beasts, hundreds of them
 
@@ -1873,6 +1873,23 @@ const jobs = crowdJobs({
 
 **Gives back:** The jobs by name, for `attachWorker`: each gives its arrays, a promise of them, or work in steps.
 
+## The city beyond a quarter: a skyline of towers on a grid, with the known ones in their places
+
+`planSkyline` of `geometry/towns/skyline.js`. The city round a quarter, seen over its roofs and at the end of its streets: blocks of towers on a grid, turned as the city's is, thinner the farther out they lie, with the known towers of its skyline each in its place. The houses are descriptions for `buildHouse`, which `createCityQuarterView` draws in their plainest form as its `beyond`. (`skylineHouses` in `city-skyline.js` is for a quarter with a quay: rows on the far bank.) Worker-safe.
+
+```js
+import { planSkyline } from 'roamwright/geometry/towns/skyline.js';
+
+// a dense grid of towers, with one far above the others
+const beyond = planSkyline({ seed: 4, turn: 0.5, block: [240, 60], streets: [28, 20], reach: 900, inner: 300, towers: [{ x: 380, z: -930, height: 470, wide: 30 }] });
+// a low old city of small blocks, one house in twenty a tower
+planSkyline({ seed: 4, block: [70, 45], streets: [12, 10], reach: 500, inner: 150, heights: [9, 22], tall: { share: 0.05, heights: [50, 80] } });
+// only the known towers, over a plain
+planSkyline({ reach: 0, towers: [{ x: -900, z: 200, height: 250, wide: 45, age: 8 }] });
+```
+
+**Gives back:** The houses, the known towers first. **Shown by:** [times-square/towers.js](../../examples/times-square/towers.js).
+
 ## The coast of a land from a few points set down by hand
 
 `createCoast` of `geometry/land/coastline.js`. A coast from a few hand-placed points. A land's outline drawn by hand is a polygon: straight for a kilometre, then a corner. `createCoast` answers the signed distance to the shore that nature would have made of it: corners worn round, headlands where the rock is hard and curved bays between them, small coves in rocky shores and long gentle lines on low sandy ones, skerries off the points, sand spits along the beaches, and a widened mouth with its bars where a river comes out.
@@ -2104,7 +2121,7 @@ const { fittings, houses } = planQuarter({ seed: 7 }),
 lightStreets(uniforms, { items: fittings.items, houses }); // every material made with these reads it
 ```
 
-**Shown by:** [modern-town.js](../../examples/modern-town.js).
+**Shown by:** [modern-town.js](../../examples/modern-town.js), [times-square/world.js](../../examples/times-square/world.js).
 
 ## The rest of a town of today, seen round its quarter and over its river
 
