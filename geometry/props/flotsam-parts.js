@@ -1,6 +1,6 @@
 /**
- * Wreckage afloat: broken planks, spars and shingles that ride just awash, thrown together any way or carried along by a current, with casks among
- * them if one likes. Each lies half under, a little tipped.
+ * Wreckage afloat: broken planks, spars and shingles that ride just awash, thrown together any way or carried along by a current. Each lies half
+ * under, a little tipped.
  *
  * ```js
  * import { flotsam } from 'roamwright/geometry/props/flotsam-parts.js';
@@ -10,7 +10,7 @@
  * ```
  *
  * @level part
- * @need planks, spars and casks afloat after a wreck, jammed in a channel or heaped along a flood's edge
+ * @need planks and spars afloat after a wreck, jammed in a channel or heaped along a flood's edge
  * @module
  */
 import { mulberry32, pickR } from '../../math/numbers/random.js';

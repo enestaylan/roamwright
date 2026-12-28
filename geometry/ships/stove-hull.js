@@ -4,18 +4,22 @@
  *
  * ```js
  * import { createHouseKit, createUnitShapes } from 'roamwright';
- * import { stoveHole } from 'roamwright/geometry/ships/stove-hull.js';
+ * import { shipLines } from 'roamwright/geometry/ships/ship-lines.js';
+ * import { onHullSide, stoveHole } from 'roamwright/geometry/ships/stove-hull.js';
  *
  * const houses = createHouseKit({ shapes: createUnitShapes() });
  * const into = houses.site(houses.kitNew(), { seed: 2 });
  * stoveHole(into, { up: 0.8, wide: 4.8, high: 3.6, wood: 0x221e1c }); // what a ram has done
  * stoveHole(into, { aside: 8, wide: 1.2, high: 0.5, strake: 0.12, wood: 0x5a4a3a }); // a boat's side on a rock
+ * const lines = shipLines({ L: 9, beam: 2, draught: 0.9, waist: 0.7, stern: 'pointed' });
+ * stoveHole(into, { at: onHullSide(lines, { along: 3, up: 0.6, side: -1 }), wide: 1, high: 0.4 }); // where her planks run there
  * ```
  *
  * @level part
  * @need a hole stove in a ship's or a boat's side, by a ram, a rock or a shot
  * @module
  */
+import { Matrix4, Quaternion, Vector3 } from 'three';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU } from '../../math/numbers/scalar.js';
 import { inFrame } from '../builder/assemble.js';
@@ -81,3 +85,29 @@ export const stoveHole = placedPart(
     return { through: { ...uprightJoint(own, [0, 0, 0], { wide }), high } };
   },
 );
+
+/**
+ * Where a hull's own planks run: a frame on her side, its z out of her and its y up along her planking, for a hole, a shield or a patch.
+ *
+ * @param {ReturnType<typeof import('./ship-lines.js').shipLines>} lines Her lines, in her own frame, the bow to -z.
+ * @param {object} place Metres.
+ * @param {number} place.along Her station, aft of her middle.
+ * @param {number} place.up How high over the water she floats in.
+ * @param {number} [place.side=1] 1 to starboard, -1 to port.
+ * @param {boolean} [place.turned=false] For one built with her bow to +z, as a ship in a house kit is.
+ * @returns {Matrix4}
+ */
+export function onHullSide(lines, { along, up, side = 1, turned = false }) {
+  const at = (z, y) => new Vector3(side * lines.frame(z, lines.uAt(z, y))[0], y, z),
+    middle = at(along, up),
+    aft = at(along + 0.2, up)
+      .sub(at(along - 0.2, up))
+      .normalize(),
+    rises = at(along, up + 0.1)
+      .sub(at(along, up - 0.1))
+      .normalize(),
+    out = new Vector3().crossVectors(rises, aft).multiplyScalar(side).normalize(),
+    across = new Vector3().crossVectors(rises, out).normalize(),
+    frame = new Matrix4().makeBasis(across, rises.crossVectors(out, across), out).setPosition(middle);
+  return turned ? frame.premultiply(new Matrix4().makeRotationFromQuaternion(new Quaternion(0, 1, 0, 0))) : frame;
+}

@@ -1,5 +1,5 @@
 // What a wreck leaves on the water and what touches a pool: wreckage afloat, a hole stove in a hull, raked sand, a current through a gap, rings,
-// drops and what covers a hand.
+// drops and what covers a hand; and a ship in a storm of chains.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Object3D, Vector3 } from 'three';
@@ -9,6 +9,8 @@ import { createUnitShapes } from '../geometry/builder/primitives.js';
 import { flotsam } from '../geometry/props/flotsam-parts.js';
 import { rakedSand } from '../geometry/props/raked-sand.js';
 import { stoveHole } from '../geometry/ships/stove-hull.js';
+import { createShipAtSea, shipStops } from '../motion/ships/ship-at-sea.js';
+import { createChainStorm } from '../rendering/props/chain-storm.js';
 import { createFallingDrops } from '../rendering/effects/falling-drops.js';
 import { coverHand } from '../rendering/people/covered-hand.js';
 import { createRaceSheet } from '../rendering/water/race-sheet.js';
@@ -114,4 +116,39 @@ test('what covers a hand hangs on its wrist, reaches past every finger and says 
   for (let i = 0; i < position.count; i++) low = Math.min(low, position.getY(i));
   assert.ok(low < -0.14 && low > -0.24, `${low} m under the wrist`);
   assert.ok(tips.every(tip => tip.every(Number.isFinite)) && Math.min(...tips.map(tip => tip[1])) - low < 0.003);
+});
+
+test('a ship at sea carries who walks her deck, and none beside her', () => {
+  const spec = { L: 12, beam: 3, draught: 1.6, masts: [{ z: -2 }] },
+    ship = { group: new Object3D(), deckAt: () => 1.4, half: z => 3 * Math.sqrt(Math.max(0, 1 - (z / 12) ** 2)) },
+    lies = createShipAtSea(ship, { spec, x: 40, z: 10, level: 0.5, sea: { open: 0 } });
+  lies.update(3);
+  assert.deepEqual(ship.group.position.toArray(), [40, 0.5, 10]);
+  assert.ok(Math.abs(lies.deckHeight(41, 12, 3) - 1.9) < 1e-9 && lies.deckHeight(90, 12, 3) === null);
+  lies.sea.open = 1.4;
+  const heights = Array.from({ length: 40 }, (_, i) => lies.deckHeight(41, 12, i * 0.7));
+  assert.ok(Math.max(...heights) - Math.min(...heights) > 0.05, 'she moves as the sea gets up');
+  const stops = shipStops(ship, { spec, x: 40, z: 10 });
+  assert.ok(stops.some(stop => stop.x === 40 && stop.z === 8) && stops.every(stop => Math.abs(stop.x - 40) < 3.2));
+});
+
+test('a storm of chains strikes over its arc while it rages, and is still before and after', () => {
+  const struck = [],
+    storm = createChainStorm({ faces: Math.PI / 2, arc: 0.5, near: 100, far: 200, level: 2, onStrike: at => struck.push([...at]) }),
+    pass = (from, to) => {
+      for (let t = from; t < to; t += 0.05) storm.update(t, 0.05);
+    };
+  pass(0, 3);
+  assert.equal(struck.length, 0);
+  storm.rage(3);
+  pass(3, 12);
+  assert.ok(struck.length > 12);
+  for (const [x, y, z] of struck) {
+    const out = Math.hypot(x, z);
+    assert.ok(y === 2 && out >= 100 && out <= 200 && Math.abs(Math.atan2(z, x)) <= 0.5 + 1e-9, 'towards +x, within the arc');
+  }
+  storm.still();
+  const before = struck.length;
+  pass(12, 15);
+  assert.ok(struck.length === before && !storm.chains.mesh.visible);
 });
