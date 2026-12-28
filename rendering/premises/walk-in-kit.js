@@ -1,0 +1,68 @@
+/**
+ * What all buildings that are walked into share: their materials out of doors and indoors, the glass, and the one light of their rooms by the hour.
+ * Made once for a page: each material is a shader of its own.
+ *
+ * ```js
+ * const kit = createWalkInKit({ mirrored: skyTexture });
+ * kit.update(dt, sky); // once a frame, `sky` as `updateRoomLight` takes it
+ * ```
+ *
+ * @level matter
+ * @need the materials of buildings one walks into, lit by their windows and lamps
+ * @module
+ */
+import * as THREE from 'three';
+import { createIndoorKit } from '../rooms/indoor-kit.js';
+import { createRoomLightRuntime, updateRoomLight } from '../rooms/room-light.js';
+import { cityGlassUniforms, createCityGlass } from '../towns/city-glass.js';
+import { cityUniforms, createCityMaterial } from '../towns/city-material.js';
+
+/** How the stuffs of furniture and doors take the light, as `MeshStandardMaterial` has it. */
+export const FURNITURE_STUFFS = Object.freeze({
+  wood: Object.freeze({ roughness: 0.62 }),
+  metal: Object.freeze({ roughness: 0.42, metalness: 0.45 }),
+  cloth: Object.freeze({ roughness: 0.95 }),
+  stone: Object.freeze({ roughness: 0.85 }),
+  polished: Object.freeze({ roughness: 0.22, metalness: 0.05 }),
+});
+
+const CLEAR = { color: 0xcfdcdc, roughness: 0.06, transparent: true, opacity: 0.16, depthWrite: false },
+  NOWHERE = { x0: 0, x1: 1, y0: 0, y1: 1, z0: 0, z1: 1 };
+
+/**
+ * Makes the kit.
+ *
+ * @param {object} o
+ * @param {THREE.Texture} o.mirrored The sky that windows seen from afar mirror (`cityGlassUniforms`).
+ * @param {ReturnType<typeof cityUniforms>} [o.uniforms] Those a town's materials share already, so that rain and night fall on these buildings too.
+ * @param {Record<string, THREE.Material>} [o.stuffs] A world's own materials for `wood`, `metal`, `cloth`, `stone` and `polished`, their colour in the vertices.
+ * @param {number} [o.outdoors=0.22] How much of the scene's open sky light is left under a roof, 0 to 1.
+ * @param {number} [o.dayLamp=0.6] How bright the lamps are by day, 0 to 1.
+ * @returns {{ outside: THREE.Material, painted: THREE.Material, clear: THREE.Material, inside: Record<string, THREE.Material>, glass: object, uniforms: object, update: (dt: number, sky: object) => void,
+ *   dispose: () => void }} `inside.city` for what is built of `CityFaces`, the others for `GeometryBuilder`s; `glass` the uniforms of the painted panes.
+ */
+export function createWalkInKit({ mirrored, uniforms = cityUniforms(), stuffs = {}, outdoors = 0.22, dayLamp = 0.6 }) {
+  const dry = cityUniforms({ detail: uniforms.uDetail.value }), // no rain and no street lamp under a roof
+    glass = cityGlassUniforms(uniforms, mirrored),
+    own = Object.fromEntries(
+      Object.entries(FURNITURE_STUFFS).map(([name, look]) => [
+        name,
+        stuffs[name] ?? new THREE.MeshStandardMaterial({ vertexColors: true, ...look }),
+      ]),
+    ),
+    share = { value: outdoors },
+    indoors = createIndoorKit({ city: createCityMaterial(dry), ...own }, { unlit: [], outdoors: share }),
+    clear = new THREE.MeshStandardMaterial(CLEAR),
+    flame = new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(3, 3, 3) }),
+    outside = createCityMaterial(uniforms),
+    painted = createCityGlass(glass),
+    light = Object.assign(createRoomLightRuntime({ id: 'premises', bounds: NOWHERE, uniforms: indoors.uniforms }), { dayLamp });
+  return {
+    ...{ outside, painted, clear, glass, uniforms },
+    inside: { ...indoors.materials, clear, flame },
+    update: (dt, sky) => updateRoomLight(light, dt, sky),
+    dispose() {
+      for (const material of [outside, painted, clear, flame, ...Object.values(indoors.materials)]) material.dispose();
+    },
+  };
+}

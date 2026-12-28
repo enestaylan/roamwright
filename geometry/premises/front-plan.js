@@ -55,7 +55,12 @@ export const FRONT_DEFAULTS = Object.freeze({
  */
 export function frontWith(front, more = {}) {
   const windows = more.windows === null || more.windows === false ? null : { ...front.windows, ...more.windows };
-  return { ...front, ...more, wall: { ...front.wall, ...more.wall }, windows: front.windows === null && !more.windows ? null : windows };
+  return {
+    ...front,
+    ...more,
+    wall: { ...front.wall, ...more.wall },
+    windows: front.windows === null && !more.windows ? null : windows && { ...FRONT_DEFAULTS.windows, ...windows },
+  };
 }
 
 /**

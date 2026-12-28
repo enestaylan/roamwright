@@ -286,6 +286,11 @@ function roomLightsChunk() {
   return chunk.slice(0, dirStart) + patchedDirSection + chunk.slice(dirEnd);
 }
 
+// Under a roof only a share of the open sky's own light is left.
+const SHELTERED = `  float intOpen = vInteriorSky.x < 0.01 ? 1.0 : uOutdoors;
+  reflectedLight.indirectDiffuse *= intOpen;
+  reflectedLight.indirectSpecular *= intOpen;`;
+
 let cachedRoomLights = null;
 
 /**
@@ -300,9 +305,11 @@ let cachedRoomLights = null;
  * @param {boolean} [options.clone] Clone `material` before attaching the interior shader hook so shared outdoor materials stay
  *   untouched.
  * @param {string} [options.cacheKey] Optional suffix distinguishing shader variants.
+ * @param {{ value: number } | null} [options.outdoors] For a room that stands in an open place: a uniform, how much of the open sky's own light (the scene's
+ *   hemisphere and its mirrored sky) reaches what is baked, 0 to 1. What is not baked, as the outer side of a door, has all of it.
  * @returns {THREE.MeshStandardMaterial} The material, or its clone.
  */
-export function patchInteriorMaterial(material, uniforms, { clone = false, cacheKey = 'interior-bake' } = {}) {
+export function patchInteriorMaterial(material, uniforms, { clone = false, cacheKey = 'interior-bake', outdoors = null } = {}) {
   // The material's own hook and cache key, taken as they are now, the key bound to the material. A material patched in place
   // (no clone) has both replaced on it below: read through the material's property after that, the new key would call itself
   // and never return.
@@ -320,6 +327,7 @@ export function patchInteriorMaterial(material, uniforms, { clone = false, cache
     shader.uniforms.uShadowLift = uniforms.uShadowLift;
     shader.uniforms.uSunDir = uniforms.uSunDir;
     shader.uniforms.uSunBend = uniforms.uSunBend;
+    if (outdoors) shader.uniforms.uOutdoors = outdoors;
 
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -348,7 +356,7 @@ uniform vec3 uShadowLift;
 uniform vec3 uSunDir;
 uniform float uSunBend;
 varying vec4 vInteriorSky;
-varying vec3 vInteriorLamp;`,
+varying vec3 vInteriorLamp;${outdoors ? '\nuniform float uOutdoors;' : ''}`,
       )
       .replace('#include <lights_fragment_begin>', cachedRoomLights)
       .replace(
@@ -358,7 +366,7 @@ varying vec3 vInteriorLamp;`,
   // Unbaked meshes have default attribute aInteriorSky.x == 0.0 and fall back cleanly to ao = 1.0.
   float intAo = vInteriorSky.x < 0.01 ? 1.0 : vInteriorSky.x;
   reflectedLight.indirectDiffuse *= intAo;
-
+${outdoors ? SHELTERED : ''}
   // Outward horizontal direction of the window(s) lighting this vertex (-inwardNormal.xz).
   float intSideLen = length( vInteriorSky.zw );
   vec2 intSunHoriz = length( uSunDir.xz ) > 1e-4 ? normalize( uSunDir.xz ) : vec2( 1.0, 0.0 );
@@ -382,6 +390,6 @@ varying vec3 vInteriorLamp;`,
       );
   };
 
-  target.customProgramCacheKey = () => `${baseCacheKey()}:${cacheKey}`;
+  target.customProgramCacheKey = () => `${baseCacheKey()}:${cacheKey}${outdoors ? ':sheltered' : ''}`;
   return target;
 }

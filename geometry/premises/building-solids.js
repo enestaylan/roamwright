@@ -33,8 +33,14 @@ const strip = (line, u0, u1, inner, outer) => [
   offset(line, u1, inner),
 ];
 
-/** The rails of a building: where a floor ends over a drop. Each `{ from, to, length, y, room }`, the drop to its right. */
-export function railsOf({ rooms, walls, stairs }) {
+/**
+ * The rails of a building: where a floor ends over a drop.
+ *
+ * @param {ReturnType<import('./building-plan.js').readBuilding>} building
+ * @returns {{ from: number[], to: number[], length: number, y: number, room: number }[]} The drop to the right of each, `room` the one it stands in.
+ */
+export function railsOf(building) {
+  const { rooms, walls, stairs } = building;
   const rails = walls
     .filter(wall => wall.falls)
     .map(({ a, b, from, to, length, y }) =>
@@ -140,16 +146,21 @@ export function buildingSolids(building) {
     if (wall.kind === 'open') continue;
     const [inner, outer] = wall.kind === 'outer' ? [-wall.thick, 0] : [-wall.thick / 2, wall.thick / 2],
       end = wall.kind === 'outer' ? 0 : wall.thick / 2, // it reaches into the walls it meets
-      ways = wall.doors
-        .map(door => (door.glazed ? { ...door, opening: { wide: door.wide, high: door.high } } : door))
-        .sort((a, b) => a.u - b.u),
+      doorways = wall.doors
+        .filter(door => !door.barred)
+        .flatMap(({ u, opening, glazed, high, ways: places }) =>
+          places.map(({ off, wide }) => {
+            const half = (glazed ? wide : opening.wide) / 2;
+            return { u0: u + off - half, u1: u + off + half, v1: wall.y + (glazed ? high : opening.high) };
+          }),
+        ),
+      ways = [...doorways, ...wall.holes.filter(hole => hole.kind === 'way')].sort((a, b) => a.u0 - b.u0),
       [low, high] = [wall.y - (wall.kind === 'outer' ? SLAB : 0), wall.y + wall.height];
     let left = -end;
-    for (const { u, opening, barred } of ways) {
-      if (barred) continue;
-      const [u0, u1] = [u - opening.wide / 2, u + opening.wide / 2];
+    for (const { u0, u1, v0 = wall.y, v1 } of ways) {
       if (u0 > left) add({ points: strip(wall, left, u0, inner, outer), y0: low, y1: high });
-      add({ points: strip(wall, u0, u1, inner, outer), y0: wall.y + opening.high, y1: high });
+      add({ points: strip(wall, u0, u1, inner, outer), y0: v1, y1: high });
+      if (v0 > wall.y + 0.05) add({ points: strip(wall, u0, u1, inner, outer), y0: low, y1: v0 });
       left = u1;
     }
     add({ points: strip(wall, left, wall.length + end, inner, outer), y0: low, y1: high });
@@ -176,7 +187,8 @@ export function buildingSolids(building) {
       over = storeys[storey.index + 1],
       isPitched = roof.kind === 'pitched' && !over;
     if (isPitched)
-      for (const part of roof.parts ?? [storey.outline]) pitchedSolids(convexParts(part)[0], { slope: roof.slope, y: top }, add);
+      for (const part of roof.parts ?? [storey.outline])
+        for (const piece of convexParts(part)) pitchedSolids(piece, { slope: roof.slope, y: top }, add);
     else for (const points of openTop(storey, over)) add({ points, y0: top - SLAB, y1: top, floor: true });
   }
   for (const front of fronts) {

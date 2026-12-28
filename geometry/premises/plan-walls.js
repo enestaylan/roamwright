@@ -5,11 +5,12 @@
  * @module
  */
 import { leftOf, outlineRound, overlapsOf } from '../../math/plane/shared-edges.js';
-import { planFront } from './front-plan.js';
+import { FRONT_DEFAULTS, frontWith, planFront } from './front-plan.js';
 
 const NEAR = 0.02, // metres at which two corners are one
   JAMB = 0.12, // metres of wall a door keeps beside it
-  FRONT_THICK = 0.35,
+  PARAPET = 1, // metres of wall left where an open side would be a fall into a court
+  GLASS_ENDS = 0.4, // metres under the next floor where a wall of glass ends
   GLASS_THICK = 0.08,
   LEAST_PANE = 0.25; // metres: a window cut by a wall leaves no narrower piece
 
@@ -73,32 +74,49 @@ export function frontsOf({ storeys, front, fronts, cellars }) {
   for (const each of all) {
     each.bare ??= [{ from: 0, to: each.length }];
     each.lowest = each.storeys.filter(index => index < cellars).length;
-    each.words = { thick: FRONT_THICK, ...front };
   }
-  for (const own of fronts) {
-    const { near, ...words } = own,
-      least = Math.min(...all.map(each => nearestOn(each, near).off)),
-      nearest = all.find(each => nearestOn(each, near).off === least);
-    for (const each of all) {
-      const sameWay = nearestOn(each, near).off < least + 0.3 && Math.abs(cross(each, nearest)) < 0.05;
-      if (sameWay) each.words = { ...each.words, ...words, wall: { ...each.words.wall, ...words.wall }, windows: words.windows === undefined ? each.words.windows : words.windows && { ...each.words.windows, ...words.windows } }; // prettier-ignore
-    }
+  const rows = fronts.map(({ near, storeys: named = null, ...words }) => {
+    const nearest = all.reduce((best, each) => (nearestOn(each, near).off < nearestOn(best, near).off ? each : best)),
+      least = nearestOn(nearest, near).off;
+    // one wall that a room's end parts, or that stands back over a storey, is one front still
+    return { words, named, of: all.filter(each => nearestOn(each, near).off < least + 0.3 && Math.abs(cross(each, nearest)) < 0.05) };
+  });
+  for (const each of all) {
+    const mine = rows.filter(({ of }) => of.includes(each));
+    each.words = mine.filter(({ named }) => !named).reduce((words, row) => frontWith(words, row.words), frontWith(FRONT_DEFAULTS, front));
+    // what each of its storeys is: the building's, over that the storey's, over that what is said of this wall
+    each.own = each.storeys.map((index, k) => {
+      const { front: told, height } = storeys[index],
+        list = [told, ...mine.filter(({ named }) => !named || named.includes(index)).map(row => row.words)].filter(row => row !== undefined),
+        own = list.reduce((words, row) => (row === null ? { ...words, windows: null } : glazedAll(frontWith(words, row), row, { height, length: each.length })), frontWith(FRONT_DEFAULTS, front)); // prettier-ignore
+      return k >= each.lowest || list.some(row => row?.windows || row?.glazed) ? own : { ...own, windows: null };
+    });
   }
-  for (const each of all)
-    each.words = { ...each.words, storeys: each.storeys.filter(index => index >= cellars).map(index => storeys[index].told.front) };
   return all;
+}
+
+// A wall that is all one glass front: one window from end to end and from floor to ceiling, parted as `glazedFront` parts it.
+function glazedAll(words, { glazed }, { height, length }) {
+  if (!glazed) return words;
+  const { across = Math.max(1, Math.round(length / 1.3)), up = 2, frame, bar } = glazed,
+    many = steps => (Array.isArray(steps) ? steps.length : steps);
+  return {
+    ...words,
+    margin: Math.min(0.2, length / 10),
+    windows: { ...words.windows, band: true, every: length / many(across), sill: 0.06, head: height - GLASS_ENDS, span: 1, panes: [1, many(up)], ...(frame === undefined ? {} : { frame }), ...(bar === undefined ? {} : { bar }) }, // prettier-ignore
+  };
 }
 const cross = (a, b) =>
   ((a.to[0] - a.from[0]) * (b.to[1] - b.from[1]) - (a.to[1] - a.from[1]) * (b.to[0] - b.from[0])) / (a.length * b.length);
 
 // What stands between two rooms, by what either says of the other.
-function kindBetween(a, b) {
+function sideOf(a, b) {
   const told = a.told.sides?.[b.name] ?? b.told.sides?.[a.name];
-  if (a.cell === b.cell) return 'open';
   if (told && !['open', 'glass', 'wall'].includes(told))
     throw new TypeError(`${a.where}: a side is 'open', 'glass' or 'wall' (it is ${JSON.stringify(told)})`);
   return told ?? 'wall';
 }
+const kindBetween = (a, b) => (a.cell === b.cell ? 'open' : sideOf(a, b));
 
 // Every wall of a storey, told once.
 function wallsIn(storey, { style, fronts }) {
@@ -127,7 +145,7 @@ function wallsIn(storey, { style, fronts }) {
         for (const round of b.round)
           for (const { from, to } of overlapsOf(edge, round)) {
             taken.push({ from, to });
-            if (b.isSky) add(from, to, { b: b.id, kind: 'outer' });
+            if (b.isSky) add(from, to, { b: b.id, kind: 'outer', side: sideOf(a, b), falls: Boolean(b.over) });
             else if (a.id < b.id) {
               const kind = kindBetween(a, b),
                 falls = kind === 'open' && Boolean(a.over) !== Boolean(b.over) && a.cell !== b.cell;
@@ -153,9 +171,23 @@ function wallsIn(storey, { style, fronts }) {
 
 // How large the hole of a door is, with all that stands in it.
 function openingOf(door) {
-  if (door.glazed) return { wide: door.glazed.wide ?? 4, high: door.glazed.high ?? 3 };
+  if (door.glazed) return { wide: door.glazed.wide ?? 4, high: Math.max(door.high, door.glazed.high ?? 3) };
   if (door.kind === 'revolving') return { wide: door.radius * 2 + 0.12, high: door.high + 0.35 };
   return { wide: door.wide, high: door.high };
+}
+
+// Its doorways: one, or as many as a glazed front says it has, each in the columns of the front nearest to where it is told. `off` metres along the wall from the
+// middle of the hole, the first of its columns counted from the wall's left end as seen from outside.
+function waysOf({ glazed, opening, wide }) {
+  if (!glazed) return [{ off: 0, wide }];
+  const { across = Math.max(3, Math.round(opening.wide / 1.2)), doors = [0.5] } = glazed,
+    columns = Array.isArray(across) ? across.length : across,
+    broad = opening.wide / columns,
+    over = Math.max(1, Math.min(columns, Math.round(wide / broad)));
+  return doors.map(share => {
+    const column = Math.max(0, Math.min(columns - over, Math.round(share * columns - over / 2 - 0.01)));
+    return { off: (column + over / 2) * broad - opening.wide / 2, wide: over * broad, column, over, columns };
+  });
 }
 
 function readDoor(told, room, { storey, walls, style }) {
@@ -168,7 +200,7 @@ function readDoor(told, room, { storey, walls, style }) {
     );
   if (!pair.length)
     throw new RangeError(`${room.where} has a door ${other ? `to "${other.name}"` : 'out of doors'}, and no wall between them`);
-  const door = { ...(isOuter ? DOORS.outer : DOORS.inner), ...style.door, ...row };
+  const door = { ...(isOuter ? DOORS.outer : DOORS.inner), ...row, look: { ...style.door, ...row.look } };
   if (!KINDS.includes(door.kind)) throw new TypeError(`${room.where}: a door is ${KINDS.join(', ')} (it is "${door.kind}")`);
   if (door.kind === 'revolving') Object.assign(door, { radius: row.radius ?? 1.1, high: row.high ?? 2.2 });
   door.opening = openingOf(door);
@@ -182,8 +214,11 @@ function readDoor(told, room, { storey, walls, style }) {
     room2 = wall.length - wide - JAMB * 2;
   if (room2 < -JAMB)
     throw new RangeError(`${room.where}: a door ${wide.toFixed(2)} m wide does not go into a wall of ${wall.length.toFixed(2)} m`);
-  if (high > wall.height - 0.05)
-    throw new RangeError(`${room.where}: a door ${high.toFixed(2)} m high does not go into a storey of ${wall.height} m`);
+  const free = (door.glazed && wall.front ? wall.front.levels.at(-1) - wall.y : wall.height) - 0.05; // a glass front may go up through several storeys
+  if (high > free)
+    throw new RangeError(
+      `${room.where}: a door ${high.toFixed(2)} m high does not go into ${door.glazed ? 'a front' : 'a storey'} of ${(free + 0.05).toFixed(1)} m`,
+    );
   const isTurned = wall.a !== room.id,
     share = isTurned ? 1 - (row.along ?? 0.5) : (row.along ?? 0.5),
     asked = row.at ? nearestOn(wall, row.at).u : wall.length * share,
@@ -214,9 +249,28 @@ function readDoor(told, room, { storey, walls, style }) {
     door.x -= (door.nx * wall.thick) / 2;
     door.z -= (door.nz * wall.thick) / 2;
   }
+  door.ways = waysOf(door);
   wall.doors.push(door);
   if (wall.kind !== 'outer') wall.holes.push({ kind: 'door', door, u0: u - wide / 2, u1: u + wide / 2, v0: wall.y, v1: wall.y + high });
   return door;
+}
+
+// Where a room is open to a court, or parted from it by glass alone, its wall is one hole beside its doors.
+function courtSide(wall, front) {
+  const { side, u0, length, y, height, doors, falls, storey } = wall;
+  if (side !== 'open' && side !== 'glass') return [];
+  const taken = doors.map(({ u, opening }) => ({ from: u - opening.wide / 2 - JAMB, to: u + opening.wide / 2 + JAMB })),
+    { windows } = front.own[front.storeys.indexOf(storey)];
+  return leftOf(JAMB, length - JAMB, taken).map(({ from, to }) => ({
+    ...(side === 'glass' ? { ...FRONT_DEFAULTS.windows, ...windows, kind: 'window', hood: null, under: null, over: null, panes: [Math.max(1, Math.round((to - from) / 1.3)), 2] } : { kind: 'way' }), // prettier-ignore
+    ...{
+      u0: u0 + from,
+      u1: u0 + to,
+      v0: y + (side === 'glass' ? 0.06 : falls ? PARAPET : 0),
+      v1: y + height - GLASS_ENDS,
+      storey: front.storeys.indexOf(storey),
+    },
+  }));
 }
 
 // A window that a wall meets from within is two, one on either side of it.
@@ -266,10 +320,11 @@ export function wallsOf({ storeys, style, fronts, who }) {
           high: door.opening.high,
         })),
       );
-    front.holes = partedBy(
-      planFront(front.words, { length: front.length, levels: front.levels, lowest: front.lowest, doors: told }),
-      own,
-      style.thick,
+    const sides = own.flatMap(wall => courtSide(wall, front)),
+      isFree = hole => !sides.some(side => side.u0 < hole.u1 && side.u1 > hole.u0 && side.v0 < hole.v1 && side.v1 > hole.v0),
+      planned = planFront({ ...front.words, storeys: front.own }, { length: front.length, levels: front.levels, doors: told });
+    front.holes = [...partedBy([...planned.filter(hole => hole.kind === 'door' || isFree(hole)), ...sides], own, style.thick)].sort(
+      (a, b) => a.u0 - b.u0 || a.v0 - b.v0,
     );
     // each wall has what of a hole lies in it
     for (const wall of own)

@@ -1,12 +1,20 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { Matrix4, PerspectiveCamera } from 'three';
 
 import { groundUnder, readBuilding } from '../geometry/premises/building-plan.js';
 import { buildingSolids } from '../geometry/premises/building-solids.js';
+import { hangDoor } from '../geometry/premises/hung-ways.js';
+import { buildCell } from '../geometry/premises/room-faces.js';
+import { fitRoom } from '../geometry/premises/room-fittings.js';
+import { createRoomSight } from '../geometry/premises/room-sight.js';
+import { cutBy } from '../math/plane/polygon-cut.js';
+import { createDoorRevolving } from '../motion/rooms/door-revolving.js';
+import { createDoorSliding } from '../motion/rooms/door-sliding.js';
 import { createPrismField } from '../motion/solids/prism-field.js';
 import { createSpaces } from '../motion/solids/spaces.js';
 import { createPlayer } from '../motion/visitor/player.js';
-import { SMALL_HOUSE } from './walk-in-plan.js';
+import { COURT_HOUSE, SMALL_HOUSE } from './walk-in-plan.js';
 
 const EYE = 1.7,
   TICK = 1 / 60;
@@ -110,4 +118,116 @@ test('a flyer comes in by an open door and is kept in by floors and ceilings', (
   actor.input.up = 1;
   for (let i = 0; i < 240; i++) actor.update(TICK);
   assert.ok(actor.player.y < 3.4, `under the gallery's floor, at ${actor.player.y}`);
+});
+
+// The matrix from the plan's frame to the picture of an eye that looks along `yaw`, sixty degrees high and as wide as high.
+function pictureFrom([x, y, z], yaw) {
+  const camera = new PerspectiveCamera(60, 1, 0.1, 500);
+  camera.position.set(x, y, z);
+  camera.rotation.y = yaw;
+  camera.updateMatrixWorld();
+  return { eye: [x, y, z], matrix: new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).elements };
+}
+
+test('only the rooms are seen that lie behind an opening in the picture', () => {
+  const building = readBuilding(SMALL_HOUSE),
+    sight = createRoomSight(building),
+    names = seen => [...seen].map(id => building.rooms[id].name).sort(),
+    [north, south, west, east] = [0, Math.PI, Math.PI / 2, -Math.PI / 2];
+  assert.equal(sight.cellAt(10, 5, 9), sight.cellAt(10, 1, 9), 'the hall goes up through both storeys');
+  assert.equal(sight.cellAt(10, 1, 13), null);
+  assert.deepEqual(
+    names(sight.look(pictureFrom([3, 1.6, 9], south))),
+    ['class2'],
+    'with its back to its door one sees a class and no more',
+  );
+  assert.ok(names(sight.look(pictureFrom([10, 1.6, 9], east))).includes('reading'), 'through the glass');
+  assert.ok(names(sight.look(pictureFrom([10, 5, 11], north))).includes('gallery'));
+  assert.ok(
+    !names(sight.look({ ...pictureFrom([10, 1.6, 9], west), isShut: () => true })).includes('class1'),
+    'a shut door hides what is behind it',
+  );
+  assert.ok(names(sight.look({ ...pictureFrom([9, 1.6, 10.5], west), isShut: () => false })).includes('class2'));
+  assert.ok(names(sight.look(pictureFrom([10, 1.6, 20], north))).includes('hall'), 'from the street');
+  assert.deepEqual(names(sight.look(pictureFrom([10, 1.6, 20], south))), []);
+  assert.deepEqual(names(sight.look({ ...pictureFrom([10, 1.6, 70], north), reach: 40 })), [], 'and not from afar');
+});
+
+test('a sliding door opens before one who comes and closes behind them', () => {
+  const door = createDoorSliding({ x: 0, z: 0, y: 0, nx: 0, nz: 1, width: 1.8 }),
+    body = { x: 0, y: 0, z: 3, vx: 0, vz: -1.3, radius: 0.3 };
+  assert.ok(door.crosses(0, 1, 0, -1));
+  for (let i = 0; i < 420; i++) {
+    door.step(TICK, [body]);
+    body.z += body.vz * TICK;
+    assert.ok(!door.bars(body.x, body.z, body.radius), `it bars the way at ${body.z.toFixed(2)} m`);
+  }
+  assert.equal(door.angle, 0);
+});
+
+test('one goes in and out by the revolving door, and round with it', () => {
+  const { building, actor } = visitorAt(SMALL_HOUSE),
+    door = building.doors.find(({ kind }) => kind === 'revolving'),
+    [{ motion }] = hangDoor(door, building).moving,
+    turns = createDoorRevolving(motion),
+    way = { vx: 0, vz: 0 };
+  for (const [from, to] of [
+    [3, -3],
+    [-3, 3],
+  ]) {
+    // prettier-ignore
+    actor.place(door.x + 0.1, door.z + from, 0);
+    const { player } = actor;
+    for (let i = 0; i < 1200 && Math.abs(player.z - door.z - to) > 0.3; i++) {
+      player.yaw = Math.atan2(player.x - door.x, player.z - door.z - to);
+      actor.input.forward = 1;
+      const body = { x: player.x, y: 0, z: player.z, vx: player.vx, vz: player.vz, radius: 0.3, visitor: true };
+      turns.step(TICK, [body]);
+      if (turns.carry(body, way)) Object.assign(player, way);
+      actor.update(TICK);
+    }
+    assert.ok(Math.abs(player.z - door.z - to) < 0.31, `${from > 0 ? 'in' : 'out'}: stands at ${(player.z - door.z).toFixed(2)} m`);
+  }
+});
+
+test('a court is open through all storeys, its sides glass, open or walls with windows', () => {
+  const { building, actor } = visitorAt(COURT_HOUSE),
+    { rooms, cells, fronts, walls } = building,
+    courts = rooms.filter(({ name }) => name === 'court');
+  assert.equal(new Set(courts.map(({ cell }) => cell)).size, 1);
+  assert.ok(cells.find(({ rooms: own }) => own.includes(courts[0])).isSky);
+  assert.equal(createRoomSight(building).cellAt(10, 1, 10), null, 'who stands in it is out of doors');
+  const toCourt = walls.filter(({ b }) => b === courts[0].id);
+  assert.ok(toCourt.some(({ holes }) => holes.some(({ kind }) => kind === 'way')));
+  assert.ok(toCourt.some(({ holes }) => holes.some(({ kind, u0, u1 }) => kind === 'window' && u1 - u0 > 2)));
+  // in by the front, over the corridor into the court by its open side, and up to a rail over it
+  actor.place(3, 23, 0);
+  assert.ok(goBy(actor, [[3, 18.4], [10, 18.4], [10, 10]]), `into the court, at ${actor.player.x}, ${actor.player.z}`); // prettier-ignore
+  actor.place(10, 18.4, 0);
+  actor.player.y = 3.4 + EYE;
+  goBy(actor, [[10, 10]], { seconds: 3 });
+  assert.ok(Math.abs(actor.player.y - 3.4 - EYE) < 0.1 && actor.player.z > 15, `held by the rail at ${actor.player.y}, ${actor.player.z}`);
+  // one wall is blind in one storey only, and the canteen's front has its four doors
+  const blind = fronts.find(({ from, to }) => from[0] === 0 && to[0] === 0);
+  assert.deepEqual([...new Set(blind.holes.map(({ storey }) => storey))], [1]);
+  const { door } = walls.flatMap(({ doors }) => doors.map(each => ({ door: each }))).find(({ door: each }) => each.glazed);
+  assert.equal(hangDoor(door, building).moving.length, 8);
+  for (const { off } of door.ways) {
+    actor.place(door.x + off, door.z + 3, 0);
+    assert.ok(goBy(actor, [[door.x + off, door.z - 1]]), `by the doorway at ${off.toFixed(1)} m`);
+  }
+});
+
+test('nothing stands on a stair nor before it, and a room has a style of its own', () => {
+  const building = readBuilding(COURT_HOUSE),
+    room = building.rooms.find(({ name }) => name === 'canteen'),
+    cell = building.cells.find(({ id }) => id === room.cell),
+    { floors } = buildCell(building, cell),
+    { solids, fits } = fitRoom(building, room, floors.get(room.id)),
+    [taken] = room.taken;
+  assert.ok(solids.length > 10, `${solids.length} things`);
+  for (const { points } of solids) assert.equal(cutBy(points, taken).inside, null, `one stands on the stair at ${points[0]}`);
+  const plain = fitRoom(building, { ...room, told: { ...room.told, style: undefined } }, floors.get(room.id)),
+    coloursOf = ({ builders }) => builders.wood.build().getAttribute('color').array.slice(0, 3).join();
+  assert.notEqual(coloursOf(fits[0]), coloursOf(plain.fits[0]));
 });

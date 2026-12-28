@@ -36,6 +36,7 @@ export const ROOM_STYLE = Object.freeze({
 });
 
 const WAYS = { '+x': [1, 0], '-x': [-1, 0], '+z': [0, 1], '-z': [0, -1] },
+  CLEAR = 1.1, // metres kept free before a stair
   LEAST_TREAD = 0.2; // metres: on less nobody walks
 
 const boxOf = ([x0, z0, x1, z1]) => {
@@ -86,6 +87,12 @@ function readStair(told, { storey, where, style }) {
   return { ...look, hole, middle, flights, landing, way, arrives: turns ? at(0, 0) : at(along, 0), storey: storey.index };
 }
 
+// The ground a stair takes with what must be free before one of its ends, as an outline.
+function beforeIt({ hole: [[x0, z0], , [x1, z1]], way: [wx, wz] }, end) {
+  const [ox, oz] = [wx * end * CLEAR, wz * end * CLEAR];
+  return boxOf([x0 + Math.min(0, ox), z0 + Math.min(0, oz), x1 + Math.max(0, ox), z1 + Math.max(0, oz)]);
+}
+
 /**
  * Reads a plan.
  *
@@ -127,7 +134,7 @@ export function readBuilding(plan) {
         const { told: words } = room;
         return Object.assign(room, {
           ...{ id: rooms.length, storey: index, where: `${where}, room "${room.name}"` },
-          ...{ y: storey.y, height: told.height, isSky: words.sky === true, over: words.over ?? null, holes: [], wells: [] },
+          ...{ y: storey.y, height: told.height, isSky: words.sky === true, over: words.over ?? null, holes: [], wells: [], taken: [] },
           ...{
             floor: stuffOf('floor', words.floor),
             wall: stuffOf('wall', words.wall),
@@ -162,6 +169,9 @@ export function readBuilding(plan) {
       if (!room) throw new RangeError(`${storey.where}: a stair stands outside every room, at ${stair.middle}`);
       if (!above) throw new RangeError(`${storey.where}: a stair at ${stair.middle} has no storey over it to lead to`);
       Object.assign(stair, { room: room.id, above: above.id });
+      // nothing else stands on it, nor where one sets foot on it or leaves it
+      room.taken.push(beforeIt(stair, -1));
+      above.taken.push(beforeIt(stair, stair.landing ? -1 : 1));
       if (!above.over) {
         room.wells.push(stair.hole);
         above.holes.push(stair);
@@ -185,11 +195,11 @@ export function readBuilding(plan) {
  * The ground a building takes out of the land, as a hole of `layGround`: without it grass grows through its floor.
  *
  * @param {object} plan
- * @returns {{ points: number[][], y: number }} In the world.
+ * @returns {import('../ground/laid-ground.js').GroundHole} In the world; `open`, for the building closes it.
  */
 export function groundUnder(plan) {
   const { at = [0, 0], y = 0, turn = 0, cellars = 0, storeys } = plan,
     [cos, sin] = [Math.cos(turn), Math.sin(turn)],
     deep = storeys.slice(0, cellars).reduce((sum, { height }) => sum + height, 0);
-  return { points: plan.outline.map(([x, z]) => [at[0] + x * cos + z * sin, at[1] - x * sin + z * cos]), y: y - deep - SLAB };
+  return { points: plan.outline.map(([x, z]) => [at[0] + x * cos + z * sin, at[1] - x * sin + z * cos]), y: y - deep - SLAB, open: true };
 }

@@ -1,0 +1,368 @@
+/**
+ * The inside of a building's rooms as faces: floors, ceilings, walls with their doorways and window reveals, columns, stairs, rails and lamps, in
+ * fields small enough to carry the light that is worked out for each corner. Worker-safe.
+ *
+ * ```js
+ * const building = readBuilding(plan),
+ *   { faces, windows, lamps } = buildCell(building, building.cells[0]);
+ * scene.add(cityMesh(faces, createCityMaterial(cityUniforms())));
+ * ```
+ *
+ * @level part
+ * @need the floor, walls, ceiling and stairs of a room told in a plan
+ * @module
+ */
+import { CityFaces, OPEN_SKY, SIDE, SURFACE, wallFrame } from '../builder/city-surface.js';
+import { C } from '../builder/primitives.js';
+import { layFlight } from '../ground/outdoor-flight.js';
+import { convexParts, cutBy, splitByLine } from '../../math/plane/polygon-cut.js';
+import { lineCrossing, polygonArea } from '../../math/plane/polygon.js';
+import { overlapsOf } from '../../math/plane/shared-edges.js';
+import { SLAB } from './building-plan.js';
+import { columnsOf, floorOf, railsOf } from './building-solids.js';
+import { wallRound } from './wall-round.js';
+
+const FIELD = 1.3, // metres: the longest side of a face that carries light
+  POST = 0.05, // the bars of a glass wall
+  PANE_WIDE = 1.5,
+  LAMP = [1.2, 0.3], // metres of a flat lamp
+  LAMP_REACH = 9;
+
+const use = (faces, { surface = 'paint', colour = 0xe6e2d8, wear = 0.2, seed = 0 }) => faces.use(SURFACE[surface], C(colour), wear, seed),
+  farFrom = ([ax, az], [bx, bz]) => Math.hypot(bx - ax, bz - az);
+
+/**
+ * The walls of a room as it sees them from within, corner to corner.
+ *
+ * @param {object} building Of `readBuilding`.
+ * @param {object} room
+ * @returns {{ wall: object, line: { from: number[], to: number[], length: number }, inner: number[][], offset: number, isB: boolean }[][]} One row for each line round it.
+ *   `line` has the other side to its right, `inner` is where the face of the wall begins and ends, `offset` metres within the line.
+ */
+export function innerWalls({ walls }, room) {
+  const own = walls.filter(wall => wall.a === room.id || wall.b === room.id);
+  return room.round.map(round => {
+    const pieces = round.flatMap((from, i) => {
+      const edge = [from, round[(i + 1) % round.length]],
+        long = farFrom(...edge),
+        at = u => [edge[0][0] + ((edge[1][0] - edge[0][0]) * u) / long, edge[0][1] + ((edge[1][1] - edge[0][1]) * u) / long];
+      return own
+        .flatMap(wall => {
+          const isB = wall.b === room.id,
+            line = isB ? { from: wall.to, to: wall.from, length: wall.length } : { from: wall.from, to: wall.to, length: wall.length };
+          return overlapsOf(edge, [line.from, line.to], true)
+            .filter(({ side }) => side === 0)
+            .map(({ from: u0, to: u1 }) => ({
+              wall,
+              line,
+              isB,
+              u0,
+              u1,
+              a: at(u0),
+              b: at(u1),
+              offset: wall.kind === 'outer' ? wall.thick : wall.thick / 2,
+            }));
+        })
+        .sort((p, q) => p.u0 - q.u0);
+    });
+    return pieces.map((piece, i) => {
+      const meet = (p, q) => {
+        const [wayP, wayQ] = [p, q].map(({ a, b }) => [b[0] - a[0], b[1] - a[1]]),
+          moved = ({ a, b, offset }, point) => {
+            const long = farFrom(a, b);
+            return [point[0] + ((b[1] - a[1]) / long) * offset, point[1] - ((b[0] - a[0]) / long) * offset];
+          };
+        // two in one line that stand differently far in are joined by a step
+        return lineCrossing(moved(p, p.a), wayP, moved(q, q.a), wayQ) ?? { before: moved(p, p.b), after: moved(q, q.a) };
+      };
+      const [start, end] = [meet(pieces.at(i - 1), piece), meet(piece, pieces[(i + 1) % pieces.length])];
+      return { ...piece, inner: [start.after ?? start, end.before ?? end] };
+    });
+  });
+}
+
+// The light that comes in by an opening, for the bake.
+const lightFrom = (frame, { u0, u1, v0, v1 }, out, weight) => {
+  const u = (u0 + u1) / 2;
+  return {
+    ...{ x: frame.x + frame.ax * u + frame.nx * out, y: (v0 + v1) / 2, z: frame.z + frame.az * u + frame.nz * out },
+    ...{ w: u1 - u0, h: v1 - v0, nx: frame.nx, ny: 0, nz: frame.nz, weight },
+  };
+};
+
+// Convex pieces cut into squares of the plan.
+function gridded(parts) {
+  const pieces = [];
+  for (const part of parts) {
+    let rest = [part];
+    for (const axis of [0, 1]) {
+      const values = part.map(point => point[axis]),
+        [low, high] = [Math.min(...values), Math.max(...values)],
+        count = Math.ceil((high - low) / FIELD);
+      const done = [];
+      for (let i = 1; i < count; i++) {
+        const value = low + ((high - low) * i) / count,
+          line = axis ? [[-1e4, value], [1e4, value]] : [[value, 1e4], [value, -1e4]]; // prettier-ignore
+        rest = rest.flatMap(piece => {
+          const { left, right } = splitByLine(piece, ...line);
+          if (left) done.push(left);
+          return right ? [right] : [];
+        });
+      }
+      rest = [...done, ...rest];
+    }
+    pieces.push(...rest);
+  }
+  return pieces;
+}
+
+// A level face over a convex piece, looking up or down.
+function level(faces, piece, y, looks) {
+  const corners = looks > 0 ? piece : [...piece].reverse();
+  for (let i = 1; i + 1 < corners.length; i += 2) {
+    const start = faces.claim();
+    [corners[0], corners[i], corners[Math.min(i + 2, corners.length - 1)], corners[i + 1]].forEach(([x, z], k) =>
+      faces.corner(start + k, [x, y, z], [0, looks, 0], [x, z], [0, 1]),
+    );
+  }
+}
+
+/**
+ * The faces round a hole through a wall, from the face of the wall back to what fills it.
+ *
+ * @param {CityFaces} faces Its frame set.
+ * @param {{ u0: number, u1: number, v0: number, v1: number, goesUp?: boolean, goesDown?: boolean }} hole
+ * @param {number[]} deep `[back, front]`, metres out of the frame.
+ * @param {{ stuff: object, sill?: object }} o What it is of, and its foot, a doorway's floor.
+ */
+export function buildReveal(faces, { u0, u1, v0, v1, goesUp, goesDown }, [back, front], { stuff, sill = stuff }) {
+  if (front - back < 0.005) return;
+  use(faces, stuff);
+  faces.face([[u0, v0, front], [u0, v0, back], [u0, v1, front], [u0, v1, back]]); // prettier-ignore
+  faces.face([[u1, v0, back], [u1, v0, front], [u1, v1, back], [u1, v1, front]]); // prettier-ignore
+  if (!goesUp) faces.face([[u0, v1, back], [u1, v1, back], [u0, v1, front], [u1, v1, front]]); // prettier-ignore
+  use(faces, sill);
+  if (!goesDown) faces.face([[u0, v0, front], [u1, v0, front], [u0, v0, back], [u1, v0, back]]); // prettier-ignore
+}
+
+// The bars of a glass wall between two rooms, the half that looks into one of them; its panes go to `panes`.
+function buildGlassWall(faces, { across: [u0, u1], up: [v0, v1], holes, colour, panes }) {
+  const doors = holes.filter(({ kind }) => kind === 'door'),
+    count = Math.max(1, Math.round((u1 - u0) / PANE_WIDE)),
+    step = (u1 - u0) / count,
+    deep = [0, 0.04],
+    barred = u => doors.find(door => u > door.u0 - 0.02 && u < door.u1 + 0.02);
+  use(faces, { surface: 'metal', colour, wear: 0.15 });
+  const post = (u, low) => faces.slab([u - POST / 2, u + POST / 2], [low, v1], deep, SIDE.front + SIDE.left + SIDE.right);
+  for (let i = 0; i <= count; i++) {
+    const u = Math.max(u0 + POST / 2, Math.min(u1 - POST / 2, u0 + step * i));
+    post(u, barred(u)?.v1 ?? v0);
+  }
+  for (const door of doors) for (const u of [door.u0, door.u1]) post(u, v0);
+  const rail = (from, to, low, high) => to - from > 0.01 && faces.slab([from, to], [low, high], deep, SIDE.front + SIDE.top + SIDE.bottom);
+  rail(u0, u1, v1 - POST, v1);
+  let left = u0;
+  for (const door of [...doors].sort((a, b) => a.u0 - b.u0)) {
+    rail(left, door.u0, v0, v0 + 0.1);
+    rail(door.u0, door.u1, door.v1, door.v1 + POST);
+    left = door.u1;
+  }
+  rail(left, u1, v0, v0 + 0.1);
+  if (panes) wallRound(panes, { across: [u0, u1], up: [v0, v1], holes: doors });
+}
+
+const stuffAt = (room, middle) => {
+  const own = (room.told.walls ?? []).filter(({ near }) => farFrom(near, middle) < 1e3),
+    nearest = own.reduce((best, each) => (!best || farFrom(each.near, middle) < farFrom(best.near, middle) ? each : best), null);
+  return nearest && farFrom(nearest.near, middle) < 2 ? { ...room.wall, ...nearest } : room.wall;
+};
+
+/**
+ * Builds a cell of a building: its room, with what lies over it without a floor between.
+ *
+ * @param {ReturnType<import('./building-plan.js').readBuilding>} building
+ * @param {object} cell One of its `cells`.
+ * @param {{ bars?: number }} [look] The colour of the bars of its glass walls, sRGB.
+ * @returns {{ faces: CityFaces, panes: CityFaces, windows: object[], lamps: object[], occluders: object[], bounds: object, floors: Map<number, number[][][]> }} In the plan's
+ *   frame: the faces of all that does not move, those of glass between rooms, and what its light is worked out from (`bakeInteriorLight`). `floors` has the floor of each of
+ *   its rooms within the walls, by the room's number.
+ */
+export function buildCell(building, cell, { bars = 0x33363a } = {}) {
+  const faces = new CityFaces(),
+    panes = new CityFaces(),
+    [windows, lamps, occluders] = [[], [], []],
+    floors = new Map(),
+    { rooms, stairs } = building,
+    box = { x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity, y0: cell.y0, y1: cell.y1 };
+  panes.use(0, [1, 1, 1], 0);
+  for (const room of cell.rooms) {
+    const lines = innerWalls(building, room),
+      above = rooms.filter(each => each.under === room),
+      hung = room.ceiling?.high ?? room.height - SLAB,
+      lid = room.y + Math.min(hung, room.height - SLAB),
+      top = above.length ? room.y + room.height : lid,
+      foot = room.over ? room.y - SLAB : room.y,
+      loops = lines.map(line => line.flatMap(({ inner }) => inner).filter((p, i, all) => farFrom(p, all.at(i - 1)) > 0.002)),
+      outer = loops.reduce((best, loop) => (polygonArea(loop) > polygonArea(best) ? loop : best)),
+      within = loops.filter(loop => loop !== outer).flatMap(loop => convexParts(loop)).reduce((list, hole) => list.flatMap(part => cutBy(part, hole).outside), convexParts(outer)); // prettier-ignore
+    floors.set(room.id, within);
+    for (const [x, z] of outer)
+      Object.assign(box, { x0: Math.min(box.x0, x), x1: Math.max(box.x1, x), z0: Math.min(box.z0, z), z1: Math.max(box.z1, z) });
+    faces.place(wallFrame([0, 0], [1, 0], 0).frame, OPEN_SKY);
+    if (!room.over) {
+      use(faces, room.floor);
+      for (const piece of gridded(floorOf(room, within))) level(faces, piece, room.y, 1);
+    }
+    const covered = floorOf(room, within, [...room.wells, ...above.flatMap(({ parts }) => parts)]);
+    use(faces, room.ceiling ?? { surface: 'concrete', colour: 0xa8a49b, wear: 0.3 });
+    for (const piece of gridded(covered)) level(faces, piece, lid, -1);
+    if (cell.rooms.length > 1)
+      for (const part of covered) {
+        const [xs, zs] = [part.map(p => p[0]), part.map(p => p[1])],
+          [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
+        occluders.push({
+          x: (x0 + x1) / 2,
+          y: room.y + room.height - SLAB / 2,
+          z: (z0 + z1) / 2,
+          hx: (x1 - x0) / 2,
+          hy: SLAB / 2 - 0.02,
+          hz: (z1 - z0) / 2,
+        });
+      }
+    // the edge of the floor above round each stair that goes up through it
+    for (const well of room.wells)
+      well.forEach((from, i) => {
+        const to = well[(i + 1) % well.length],
+          { frame, length } = wallFrame(to, from, 0);
+        faces.place(frame, OPEN_SKY);
+        use(faces, room.ceiling ?? room.wall);
+        faces.panel(0, lid, length, room.y + room.height);
+      });
+    for (const line of lines)
+      line.forEach((piece, i) => {
+        buildInnerWall(piece, { room, foot, top });
+        const next = line[(i + 1) % line.length],
+          [from, to] = [piece.inner[1], next.inner[0]];
+        if (farFrom(from, to) < 0.005 || piece.wall.kind === 'open' || next.wall.kind === 'open') return;
+        const { frame, length } = wallFrame(to, from, 0);
+        faces.place(frame, OPEN_SKY);
+        use(faces, room.wall);
+        faces.panel(0, foot, length, top);
+      });
+    for (const { x, z, wide, round, told } of columnsOf(room)) {
+      faces.place({ x, y: 0, z, ax: 1, az: 0, nx: 0, nz: 1 }, OPEN_SKY);
+      use(faces, { ...room.wall, ...told });
+      if (round) faces.drum([0, room.y, 0], top - room.y, [wide / 2, wide / 2], 14, false);
+      else for (const [low, high] of [[room.y, (room.y + top) / 2], [(room.y + top) / 2, top]]) faces.slab([-wide / 2, wide / 2], [low, high], [-wide / 2, wide / 2], SIDE.all - SIDE.top - SIDE.bottom); // prettier-ignore
+      occluders.push({ x, y: (room.y + top) / 2, z, hx: wide / 2, hy: (top - room.y) / 2, hz: wide / 2 });
+    }
+    if (room.lamps && !above.length) hangLamps(room, covered, lid);
+  }
+
+  function buildInnerWall({ wall, line, inner, offset, isB }, { room, foot, top }) {
+    // seen from within: along it from the line's end to its beginning, out of it into the room
+    const { frame, length } = wallFrame(line.to, line.from, 0),
+      uOf = ([x, z]) => (x - line.to[0]) * frame.ax + (z - line.to[1]) * frame.az,
+      across = [uOf(inner[1]), uOf(inner[0])];
+    if (across[1] - across[0] < 0.005) return;
+    faces.place(frame, OPEN_SKY);
+    if (wall.kind === 'open') {
+      // where it looks at the edge of a floor
+      if (room.over && wall.falls) {
+        use(faces, room.wall);
+        faces.panel(across[0], foot, across[1], room.y, 0);
+      }
+      if (rooms[isB ? wall.a : wall.b].cell !== cell.id)
+        windows.push(lightFrom(frame, { u0: across[0], u1: across[1], v0: room.y + (wall.falls ? 0.2 : 0), v1: top }, 0, 0.45));
+      return;
+    }
+    const holes = wall.holes.map(hole => ({ ...hole, ...(isB ? {} : { u0: length - hole.u1, u1: length - hole.u0 }) })),
+      stuff = stuffAt(room, [(inner[0][0] + inner[1][0]) / 2, (inner[0][1] + inner[1][1]) / 2]);
+    if (wall.kind === 'glass') {
+      panes.place(frame, OPEN_SKY);
+      buildGlassWall(faces, { across, up: [room.y, top], holes, colour: bars, panes: isB ? null : panes });
+      windows.push(lightFrom(frame, { u0: across[0], u1: across[1], v0: room.y, v1: top }, 0, 0.4));
+      return;
+    }
+    const { dado } = stuff,
+      band = dado ? Math.min(top, room.y + (dado.high ?? 1.1)) : foot;
+    if (dado) {
+      use(faces, { ...stuff, ...dado });
+      wallRound(faces, { across, up: [foot, band], holes, out: offset, step: FIELD });
+    }
+    use(faces, stuff);
+    wallRound(faces, { across, up: [band, top], holes, out: offset, step: FIELD });
+    for (const hole of holes) {
+      const isDoor = hole.kind !== 'window',
+        back = wall.kind !== 'outer' ? 0 : isDoor ? wall.thick / 2 : (hole.sunk ?? 0.18);
+      buildReveal(faces, hole, [back, offset], { stuff, sill: isDoor ? room.floor : { surface: 'paint', colour: 0xd9d5ca, wear: 0.2 } });
+      if (wall.kind === 'outer' && (!isDoor || hole.kind === 'way' || hole.door.glazed || hole.door.look.panes))
+        windows.push(lightFrom(frame, hole, offset, 1));
+    }
+  }
+  function hangLamps(room, covered, lid) {
+    const { every, colour, power } = room.lamps,
+      shine = C(colour);
+    for (const part of covered) {
+      const [xs, zs] = [part.map(p => p[0]), part.map(p => p[1])],
+        [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)],
+        [across, down] = [Math.max(1, Math.round((x1 - x0) / every)), Math.max(1, Math.round((z1 - z0) / every))];
+      if (x1 - x0 < 0.6 || z1 - z0 < 0.6) continue;
+      for (let i = 0; i < across; i++)
+        for (let k = 0; k < down; k++) {
+          const x = x0 + ((x1 - x0) * (i + 0.5)) / across,
+            z = z0 + ((z1 - z0) * (k + 0.5)) / down,
+            [long, wide] = x1 - x0 > z1 - z0 ? LAMP : [LAMP[1], LAMP[0]];
+          if (part.length !== 4 && !convexHas(part, x, z)) continue;
+          faces.place({ x, y: 0, z, ax: 1, az: 0, nx: 0, nz: 1 }, OPEN_SKY);
+          faces.use(SURFACE.metal, C(0xdadad6), 0.05, 0);
+          faces.slab(
+            [-long / 2 - 0.03, long / 2 + 0.03],
+            [lid - 0.05, lid],
+            [-wide / 2 - 0.03, wide / 2 + 0.03],
+            SIDE.all - SIDE.top - SIDE.bottom,
+          );
+          faces.use(SURFACE.signal, shine, 0, 0);
+          faces.slab([-long / 2 - 0.03, long / 2 + 0.03], [lid - 0.05, lid], [-wide / 2 - 0.03, wide / 2 + 0.03], SIDE.bottom);
+          lamps.push({ x, y: lid - 0.15, z, r: shine[0], g: shine[1], b: shine[2], power: 1.6 * power, range: LAMP_REACH });
+        }
+    }
+  }
+
+  for (const stair of stairs) {
+    if (rooms[stair.room].cell !== cell.id) continue;
+    for (const flight of stair.flights) {
+      const { rail } = stair;
+      layFlight({ ...flight, thick: 0.18, rail: rail ? { at: [0, 1], high: 0.95, bars: 3, surface: 'metal', ...rail } : null }).build(
+        faces,
+      );
+    }
+    if (!stair.landing) continue;
+    const { points, y } = stair.landing;
+    faces.place({ x: 0, y: 0, z: 0, ax: 1, az: 0, nx: 0, nz: 1 }, OPEN_SKY);
+    use(faces, stair);
+    faces.slab([points[0][0], points[2][0]], [y - 0.2, y], [points[0][1], points[2][1]], SIDE.all);
+  }
+  for (const { from, to, length, y, room } of railsOf(building)) {
+    if (rooms[room].cell !== cell.id) continue;
+    const { frame } = wallFrame(from, to, y),
+      { high, colour, hand } = building.style.rail;
+    faces.place(frame, OPEN_SKY);
+    use(faces, { surface: 'metal', colour, wear: 0.2 });
+    const posts = Math.max(1, Math.round(length / 1.4));
+    for (let i = 0; i <= posts; i++) {
+      const u = 0.03 + ((length - 0.06) * i) / posts;
+      faces.bar([u, -0.05, -0.05], [u, high, -0.05], 0.02);
+    }
+    for (const v of [0.12, 0.34, 0.56, 0.78]) faces.bar([0, v, -0.05], [length, v, -0.05], 0.009);
+    use(faces, { surface: 'wood', colour: hand, wear: 0.2 });
+    faces.slab([0, length], [high - 0.02, high + 0.03], [-0.085, -0.015], SIDE.all);
+  }
+  return { faces, panes, windows, lamps, occluders, bounds: box, floors };
+}
+
+const convexHas = (part, x, z) =>
+  part.every(([ax, az], i) => {
+    const [bx, bz] = part[(i + 1) % part.length];
+    return (bz - az) * (x - ax) - (bx - ax) * (z - az) >= 0;
+  });
