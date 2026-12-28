@@ -19,17 +19,19 @@ const DENIM = 0x2f3d55,
   CREAM = 0xc9c0ae,
   TAN = 0x7a4a2c;
 
-// Clothes by their patterns (wardrobe-today.js), new or little worn.
-const wear = (cut, colour, own) => ({ cut, colour, worn: 0, ...own }),
-  shoes = (kind, colour) => wear('shoes', colour, { kind }),
-  tucked = { hem: 0.97 },
+/** A garment by its pattern (wardrobe-today.js) and colour, sRGB, new or little worn; with what else its pattern takes. */
+export const wear = (cut, colour, own) => ({ cut, colour, worn: 0, ...own });
+/** Shoes of a kind (shoes-today.js) and colour. */
+export const shoes = (kind, colour) => wear('shoes', colour, { kind });
+const tucked = { hem: 0.97 },
   UNDER_JACKET = { hem: 0.97, sleeve: 0, wide: 1.02, hips: 1.01, deep: 0, stands: 0.006 }; // a tee of which a jacket leaves the neck to be seen
 
 /**
  * One look of the people of today.
  * @typedef {object} TodayLook
  * @property {string} name What it goes by.
- * @property {string[]} does What those who have it may be found doing: `walk`, `wait`, `phone`, `talk`, `shop`, `sit`, `cycle`, `dog` (goes out with one).
+ * @property {string[]} does What those who have it may be found doing: `walk`, `wait`, `phone`, `talk`, `shop`, `sit`, `cycle`, `dog` (goes out with one),
+ *   `play` an instrument, `serve` or `sell` (street-trades.js).
  *   Who is on the `phone` needs one among what they have; who is to `sit` can have no bag in the hand, which would stand out before them.
  * @property {object[]} wears Their clothes, the innermost first (wardrobe-today.js); the marker colour `CROWD_DYE` is each one's own.
  * @property {Array<[string, number]>} [has] What they have about them (`carried-today.js`), each with its colour.

@@ -9,6 +9,8 @@ import { todaysCrowd } from '../geometry/people/crowd-today.js';
 import { CROWD_DYE, CROWD_PANTS, PAINTED_SKIN } from '../geometry/people/crowd-weld.js';
 import { createFigureBuilder } from '../geometry/people/figure-body.js';
 import { TODAY_LOOKS } from '../geometry/people/looks-today.js';
+import { wardrobeOf } from '../geometry/people/peoples-today.js';
+import { STREET_TRADES, tradesOf } from '../geometry/people/street-trades.js';
 import { createKindList, defineKind } from '../runtime/kinds/kinds.js';
 
 const first = (_index, _salt, list) => list[0],
@@ -118,4 +120,15 @@ test('people of today told to have hands of another color have them, holding wha
       today.buildCrowdLook({ ...marks, ...one }, 7).figures.map(({ aPalette }) => aPalette.filter(slot => slot === PAINTED_SKIN).length);
   for (const count of stained(look)) assert.ok(count > 20, `${count} points of blue`);
   assert.deepEqual(stained(before), [0, 0, 0]);
+});
+
+test('who is told a look by its name has that, and works in the street by their part', () => {
+  const today = todaysCrowd({ looks: wardrobeOf({ city: 'turkish', trades: tradesOf() }) }),
+    { looks, dress } = createCrowdDresser({ looks: today.looks, byRole: today.byRole }),
+    { lookOf } = dress({ kind: 'city' }),
+    named = member => looks[lookOf(member, 0, first)][0];
+  assert.equal(named({ role: 'play', look: 'old lute player' }), 'old lute player');
+  assert.equal(named({ role: 'serve' }), 'waiter');
+  assert.ok(!STREET_TRADES.some(({ name }) => name === named({ role: 'walk', look: 'nobody here' })));
+  assert.throws(() => tradesOf('juggler'), /Unknown trade/);
 });

@@ -95,7 +95,8 @@ const drawn = (weights, chance) => {
  *   and between how many metres from it they stand; `crowd` of them stand there already.
  * @param {{ x: number, z: number, r: number }[]} [o.blocks=[]] Round things nobody walks through: a tower, a cart, a tree.
  * @param {(x: number, z: number) => boolean} [o.isFree] Whether one can stand at a place: not where a house reaches into a street that a map has too broad.
- * @param {{ x: number, y?: number, z: number, yaw: number, role?: string }[]} [o.seats=[]] Who sits or stands where and stays: `sit` unless given, `talk`, `wait` ...
+ * @param {{ x: number, y?: number, z: number, yaw: number, role?: string, look?: string, home?: number }[]} [o.seats=[]] Who sits or stands where and stays: `sit` unless given,
+ *   `talk`, `wait` ...; `look` names one of the crowd's looks for them, and `home`, 0 to 1, is how late they stay: with 1 they are there all night.
  * @param {number} o.count How many walk, those who go beside another among them.
  * @param {number} [o.talking] How many knots of two or three stand and talk.
  * @param {number} [o.seed=0] The same seed gives the same people.
@@ -353,7 +354,7 @@ export function createOpenWalkers({
   }
 
   // ── Who stays where they are ──
-  for (const { x, y, z, yaw, role = 'sit' } of seats) figureOf(x, z, yaw, role, y === undefined ? {} : { ground: y });
+  for (const { x, y, z, yaw, role = 'sit', ...own } of seats) figureOf(x, z, yaw, role, y === undefined ? own : { ...own, ground: y });
   const isOpen = (x, z) => isFree(x, z) && blocks.every(block => Math.hypot(x - block.x, z - block.z) > block.r);
   for (const {
     x,

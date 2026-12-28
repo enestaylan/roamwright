@@ -10,6 +10,11 @@
 const LIT_FROM = /* glsl */ `vec4 pool = texture2D(uLampMap, (vStands.xz + turned.xz * 0.9 - uLampRect.xy) * uLampRect.zw);
           float lamp = pool.r * (1.0 - smoothstep(-0.4, 2.4, vStands.y - uLampRise.x - uLampRise.y * pool.g));`;
 
+// Low over a street the shops' windows and signs shine on whoever goes by, and the sky over a town is never quite dark.
+const LIT_AMONG_SHOPS = /* glsl */ `vec4 pool = texture2D(uLampMap, (vStands.xz + turned.xz * 0.9 - uLampRect.xy) * uLampRect.zw);
+          float lamp = pool.r;
+          vec3 besides = uGlowColours * pool.gba * mix(0.75, 0.4, abs(over)) + vec3(0.24, 0.25, 0.33) * (0.7 + 0.3 * over);`;
+
 /** The way to the world from what is drawn, whether it is drawn once, in instances or in a batch: for `standUnderLamps`. */
 export const ANY_WORLD = `modelMatrix
 #ifdef USE_BATCHING
@@ -24,13 +29,22 @@ export const ANY_WORLD = `modelMatrix
  * Lets a lit material's shader take the lamps' light by night.
  *
  * @param {object} shader The shader being built, as `onBeforeCompile` is given it.
- * @param {{ uNight: object, uLampMap: object, uLampRect: object, uLampColour: object, uLampRise?: object }} uniforms The town's own (`cityUniforms`,
+ * @param {{ uNight: object, uLampMap: object, uLampRect: object, uLampColour: object, uLampRise?: object, uGlowColours?: object }} uniforms The town's own (`cityUniforms`,
  *   city-material.js); with `uLampRise`, what the heights in the map stand for (`lampTexels`), nothing over the lamps is lit, and a wall only
- *   on the side the lamps are on.
+ *   on the side the lamps are on; with `uGlowColours` and without that, shop windows and signs shine on it too, as on people in a street.
  * @param {string} [world] The shader's matrix from what is drawn to the world.
  */
-export function standUnderLamps(shader, { uNight, uLampMap, uLampRect, uLampColour, uLampRise }, world = 'modelMatrix') {
-  Object.assign(shader.uniforms, { uNight, uLampMap, uLampRect, uLampColour, ...(uLampRise && { uLampRise }) });
+export function standUnderLamps(shader, { uNight, uLampMap, uLampRect, uLampColour, uLampRise, uGlowColours }, world = 'modelMatrix') {
+  const amongShops = !!uGlowColours && !uLampRise,
+    more = [uLampRise && ' uniform vec2 uLampRise;', amongShops && ' uniform mat3 uGlowColours;'].filter(Boolean).join('');
+  Object.assign(shader.uniforms, {
+    uNight,
+    uLampMap,
+    uLampRect,
+    uLampColour,
+    ...(uLampRise && { uLampRise }),
+    ...(amongShops && { uGlowColours }),
+  });
   shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vStands, vTurned;').replace(
     '#include <project_vertex>',
     `/* glsl */\n#include <project_vertex>
@@ -41,7 +55,7 @@ export function standUnderLamps(shader, { uNight, uLampMap, uLampRect, uLampColo
   shader.fragmentShader = shader.fragmentShader
     .replace(
       '#include <common>',
-      `#include <common>\nvarying vec3 vStands, vTurned; uniform sampler2D uLampMap; uniform vec4 uLampRect; uniform vec3 uLampColour;${night}${uLampRise ? ' uniform vec2 uLampRise;' : ''}`,
+      `#include <common>\nvarying vec3 vStands, vTurned; uniform sampler2D uLampMap; uniform vec4 uLampRect; uniform vec3 uLampColour;${night}${more}`,
     )
     .replace(
       '#include <lights_fragment_end>',
@@ -50,8 +64,8 @@ export function standUnderLamps(shader, { uNight, uLampMap, uLampRect, uLampColo
           // the lamps hang over the street: light falls on what is turned up, and the road throws some of it back
           vec3 turned = normalize(vTurned) * (gl_FrontFacing ? 1.0 : -1.0);
           float over = turned.y;
-          ${uLampRise ? LIT_FROM : 'float lamp = texture2D(uLampMap, (vStands.xz - uLampRect.xy) * uLampRect.zw).r;'}
-          reflectedLight.directDiffuse += BRDF_Lambert(diffuseColor.rgb) * uLampColour * uNight * lamp * (0.62 + 0.38 * over);
+          ${uLampRise ? LIT_FROM : amongShops ? LIT_AMONG_SHOPS : 'float lamp = texture2D(uLampMap, (vStands.xz - uLampRect.xy) * uLampRect.zw).r;'}
+          reflectedLight.directDiffuse += BRDF_Lambert(diffuseColor.rgb) * (uLampColour * lamp * (0.62 + 0.38 * over)${amongShops ? ' + besides' : ''}) * uNight;
         }`,
     );
 }
@@ -71,6 +85,7 @@ export function putUnderLamps(material, uniforms, world) {
     compile.call(material, shader, renderer);
     standUnderLamps(shader, uniforms, world);
   };
-  material.customProgramCacheKey = () => key.call(material) + (uniforms.uLampRise ? ':under-high-lamps' : ':under-lamps');
+  material.customProgramCacheKey = () =>
+    key.call(material) + (uniforms.uLampRise ? ':under-high-lamps' : uniforms.uGlowColours ? ':among-shops' : ':under-lamps');
   return material;
 }

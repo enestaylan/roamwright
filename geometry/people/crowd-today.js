@@ -33,9 +33,11 @@ const GRIPS = {
   'furled umbrella': [0, THING_GRIPS['furled umbrella']],
   stick: [1, THING_GRIPS.stick],
   lead: [0, THING_GRIPS.lead],
+  tray: [0, 'flat'],
 };
 const BAR = 0.014; // how thick the handlebar is that a rider's hands close on
 function handsOf({ has = [] }, rides) {
+  if (has.some(([thing]) => thing === 'lute')) return { hold: [THING_GRIPS.lute, 'slack'] };
   const hold = rides || has.some(([thing]) => thing === 'pram') ? [BAR, BAR] : ['slack', 'slack'];
   for (const [thing] of has) if (GRIPS[thing]) hold[GRIPS[thing][0]] = GRIPS[thing][1];
   return { hold };

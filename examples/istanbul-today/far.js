@@ -3,6 +3,7 @@
  * far hills of Beyoğlu, each by its place on the map. Heights and forms are commonly known ones; those marked `estimate` were judged.
  * @module
  */
+import { farLights } from 'roamwright/geometry/towns/far-lights.js';
 
 // prettier-ignore
 /** The things of the far shore, as `buildFarShore` takes them. */
@@ -41,6 +42,20 @@ export const FAR = Object.freeze([
   { kind: 'tower', bearing: 8, distance: 5200, width: 38, height: 150, y: 90, isGlass: true },
   { kind: 'tower', bearing: 14, distance: 6100, width: 50, height: 170, y: 95, isGlass: true, tiers: 2 },
 ]);
+
+const TOWN = FAR.filter(({ kind }) => kind === 'roofs');
+/**
+ * The lights of the old city and of Beyoğlu by night, and the lamps along the Galata Bridge and both quays.
+ * @param {(x: number, z: number) => number} heightAt - The ground's height, metres.
+ * @returns {{ positions: Float32Array, seeds: Float32Array, isRoad: boolean }[]} Rows for `createLightPoints`.
+ */
+export const lightsOf = heightAt => [
+  ...TOWN.map(({ outline }, i) => ({ ...farLights({ outline, every: i < 1 ? 17 : 34, share: 0.75, up: [4, 15], heightAt, seed: i }), isRoad: false })),
+  ...[
+    [[-880, 545], [-560, 690], [-400, 750], [-150, 838], [120, 915], [330, 950]], // the quay of Eminönü
+    [[-290, 345], [-120, 425], [60, 470], [270, 285]], // Karaköy's
+  ].map(line => ({ ...farLights({ line, every: 30, share: 1, up: [7, 7], heightAt }), isRoad: true })),
+]; // prettier-ignore
 
 /**
  * The mosques and churches on this hill, on their outlines, for `buildFarShore`.

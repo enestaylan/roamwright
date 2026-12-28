@@ -1,6 +1,6 @@
 /**
  * What people of today hold as they go, made to be held (motion/crowds/held-things.js): a paper cup, an umbrella up or furled, a stick, a child's carriage,
- * a dog's lead. What goes with a hand is made in the hand that hangs at the side, what stands by itself about its own origin on the bone for that.
+ * a dog's lead, a waiter's tray, a lute with a long neck. What goes with a hand is made in the hand that hangs at the side, what stands by itself about its own origin on the bone for that.
  *
  * @level part
  * @module
@@ -29,7 +29,10 @@ const STEEL = C(0x8d9194),
   LIPS = C(0xb56f63),
   LASHES = C(0x3a2a22),
   BONNET = C(0xe6dcc0),
-  LID = C(0x2a2622);
+  LID = C(0x2a2622),
+  TEA = C(0x8c2f12),
+  SPRUCE = C(0xc89a62);
+const LUTE = { long: 0.36, wide: 0.23, deep: 0.19, neck: 0.72, head: 0.15 }; // metres
 const CUP = { high: 0.112, top: 0.041, foot: 0.029, held: 0.05 },
   CANOPY = { over: 0.86, wide: 0.53, deep: 0.2, ribs: 8 }, // how far over the hand it ends, its half breadth and depth, metres
   FURLED = { long: 0.58, wide: 0.03 },
@@ -309,6 +312,35 @@ export const HELD_TODAY = {
       0.0045,
       colour,
     );
+    made.bone = 0;
+  },
+  /** A round tray with small glasses on it: its origin in its middle. */
+  tray({ made, shapes, low }, _sx, colour) {
+    made.bone = THING;
+    made.add(shapes.cyl, colour, TRS(0, 0, 0, 0.34, 0.012, 0.34));
+    for (let i = 0; i < (low ? 3 : 5); i++) {
+      const [x, z] = [Math.sin(i * 2.5) * 0.1, Math.cos(i * 2.5) * (i ? 0.09 : 0.02)];
+      made.add(shapes.cyl, i % 3 ? TEA : PAPER, TRS(x, 0.02, z, 0.042, 0.075, 0.042));
+      if (!low) made.add(shapes.cyl, PAPER, TRS(x, 0.012, z, 0.08, 0.008, 0.08));
+    }
+    made.bone = 0;
+  },
+  /** A lute with a long neck, as a saz or a tanbur is: its origin in the middle of its bowl, its strings to the front, its neck straight up. */
+  lute({ made, shapes, low }, _sx, colour) {
+    const { long, wide, deep, neck, head } = LUTE,
+      face = 0.045;
+    made.bone = THING;
+    made.add(shapes.sph, colour, TRS(0, 0, -0.035, wide, long, deep));
+    made.add(shapes.sph, SPRUCE, TRS(0, 0, face - 0.012, wide * 0.97, long * 0.97, 0.05));
+    stick(made, [0, long * 0.42, face], [0, neck, face], 0.0125, dim(colour, 0.6));
+    stick(made, [0, neck, face], [0, neck + head, face - 0.03], 0.0145, dim(colour, 0.5));
+    if (!low) {
+      made.add(shapes.sph, dim(colour, 0.35), TRS(0, 0.02, face + 0.02, 0.045, 0.045, 0.012));
+      stick(made, [-0.03, -long * 0.3, face + 0.025], [0.03, -long * 0.3, face + 0.025], 0.005, dim(colour, 0.4));
+      for (const x of [-0.006, 0, 0.006]) stick(made, [x * 2, -long * 0.3, face + 0.03], [x, neck, face + 0.015], 0.0012, STEEL);
+      for (let i = 0; i < 3; i++)
+        for (const side of [-1, 1]) stick(made, [0, neck + 0.03 + i * 0.035, face], [side * 0.045, neck + 0.03 + i * 0.035, face], 0.0045, dim(colour, 0.4)); // prettier-ignore
+    }
     made.bone = 0;
   },
 };

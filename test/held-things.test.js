@@ -44,6 +44,29 @@ test('a stick comes down to the ground under the hand that holds it, and the han
   }
 });
 
+test('a player has one hand at the neck of the lute and the other over its strings, and a tray lies level on a hand', () => {
+  for (const name of ['lute player', 'old lute player']) {
+    const person = personToday(buildBody, name);
+    for (const t of [0, 1.3, 7.9]) {
+      const points = person.pose({ focus: 'play', t }),
+        lute = pointsOn(person, points, THING),
+        // along its strings, from the bowl to the head of the neck
+        strings = Array.from({ length: 60 }, (_, i) => person.placed(THING, [0, i / 60 - 0.1, 0.05]));
+      for (const bone of [HAND_L, HAND_R]) {
+        const off = Math.min(...pointsOn(person, points, bone).map(a => Math.min(...strings.map(b => apart(a, b)))));
+        assert.ok(off < 0.05, `the hand ${bone} of the ${name} is ${off} m from it at ${t}`);
+      }
+      assert.ok(Math.min(...lute.map(([, , z]) => z)) > 0.05, 'it is before the body');
+    }
+  }
+  const waiter = personToday(buildBody, 'waiter'),
+    points = waiter.pose({ focus: 'serve' }),
+    tray = pointsOn(waiter, points, THING),
+    under = Math.min(...tray.map(([, y]) => y)),
+    off = Math.min(...pointsOn(waiter, points, HAND_L).map(a => Math.min(...tray.map(b => apart(a, b)))));
+  assert.ok(under > 1.1 && under < 1.5 && off < 0.06, `${under} ${off}`);
+});
+
 test('both hands are on the bar of a carriage, whose wheels stand on the ground', () => {
   const person = personToday(buildBody, 'parent');
   for (const phase of [0, 0.35, 0.7]) {

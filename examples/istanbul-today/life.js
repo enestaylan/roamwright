@@ -1,12 +1,14 @@
 /** Who is about in Galata today, on foot, on wings and on the water. @module */
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
+import { tradesOf } from 'roamwright/geometry/people/street-trades.js';
 import { createOpenWalkers } from 'roamwright/motion/towns/open-walkers.js';
 import { FERRY_FORMS } from 'roamwright/geometry/vehicles/ferry.js';
 import { createBirdFlock } from 'roamwright/rendering/animals/bird-flock.js';
 import { createCityFerry } from 'roamwright/rendering/towns/city-ferry.js';
 import { createStreetLife } from 'roamwright/rendering/towns/street-life.js';
 import { TOWER } from '../galata-ground/tower.js';
-import { staying, things, trees } from './square.js';
+import { players, staying, things, trees } from './square.js';
+import { queue } from './tower.js';
 
 const BUSY = 130; // metres from the tower within which people walk
 
@@ -35,19 +37,33 @@ export function bringLife({ world, uniforms, pool, streets, houseAt, seed }) {
     walkers = createOpenWalkers({
       ways: streets.filter(near).map(({ line, width = 5, name }) => ({ line, width, crowded: name === 'Büyük Hendek Caddesi' ? 3 : 1 })),
       heightAt: ground,
-      sights: [{ x: TOWER.x, z: TOWER.z, up: 45, from: [TOWER.radius + 3, 30], crowd: 46 }],
+      sights: [
+        { x: TOWER.x, z: TOWER.z, up: 45, from: [TOWER.radius + 4, 30], crowd: 46 },
+        { x: players[0].x, z: players[0].z, up: 1.3, from: [2.6, 5.5], crowd: 9 },
+      ],
       blocks: [
-        { x: TOWER.x, z: TOWER.z, r: TOWER.radius + 0.8 },
+        { x: TOWER.x, z: TOWER.z, r: TOWER.radius + 2.7 },
         ...things.map(({ x, z, kind }) => ({ x, z, r: kind === 'tables' ? 1 : 0.6 })),
+        ...players.map(({ x, z }) => ({ x, z, r: 1.2 })),
         ...trees.map(({ x, z }) => ({ x, z, r: 0.8 })),
       ],
       isFree: (x, z) => houseAt(x, z) < 0,
-      seats: staying(ground),
+      seats: [...staying(ground), ...queue()],
       count: 170,
       seed,
     }),
     life = createStreetLife({
-      ...{ walkers, heightAt: ground, city: 'turkish', season: 'warm', quarter: 'shops', seed, range: 260, beasts: BEASTS },
+      ...{
+        walkers,
+        heightAt: ground,
+        city: 'turkish',
+        season: 'warm',
+        quarter: 'shops',
+        seed,
+        range: 260,
+        beasts: BEASTS,
+        trades: tradesOf(),
+      },
       ...{ pool, uniforms, group, scene, renderer, camera, sun: sky.sun },
     }),
     gulls = createBirdFlock({ count: 26, kind: 'gull', lens: camera, random }),
