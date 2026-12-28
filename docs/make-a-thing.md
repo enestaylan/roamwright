@@ -708,18 +708,20 @@ What a tall hall under a glass roof is put together from: the entrance of a scho
 ```js
 import { GeometryBuilder } from 'roamwright';
 import { buildThing } from 'roamwright/geometry/props/thing-kinds.js';
+import { Matrix4 } from 'three';
 import { stepOfRoundStair } from 'roamwright/geometry/props/round-stair.js';
 
 const hall = new GeometryBuilder(),
+  on = (...place) => new Matrix4().makeTranslation(...place),
   stair = { high: 4, well: 0.6, wide: 1.2, turn: 4.7 },
   tiers = [
     { foot: 0, high: 3.1 }, // arches one goes through
     { foot: 4.4, high: 2.6 },
   ];
 buildThing(hall, 'piercedWall', { wide: 16, high: 8, across: 4, ribs: 0.4, tiers });
-buildThing(hall, 'galleryEdge', { at: [0, 4, 2], line: [[-8, 0, 0], [8, 0, 0], [8, 0, 6]] }); // round a corner
-buildThing(hall, 'barrelSkylight', { at: [0, 8, 6], wide: 6, long: 12 });
-buildThing(hall, 'roundStair', { at: [4, 0, 6], ...stair });
+buildThing(hall, 'galleryEdge', { at: on(0, 4, 2), line: [[-8, 0, 0], [8, 0, 0], [8, 0, 6]] }); // round a corner
+buildThing(hall, 'barrelSkylight', { at: on(0, 8, 6), wide: 6, long: 12 });
+buildThing(hall, 'roundStair', { at: on(4, 0, 6), ...stair });
 stepOfRoundStair(stair, 0.2, 1.1); // how high whoever climbs it stands there, or null
 ```
 
