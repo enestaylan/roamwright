@@ -1,0 +1,17 @@
+# What each file still makes by hand, from before the check (roamwright's scripts/world-shape.mjs): shapes, meshes, materials,
+# shaders and movements by the place, code by the line. Written by the check, never by hand: a count may only fall.
+# `--lower` takes in what has fallen, `--moved <old> <new>...` a module that was renamed or split.
+bodies.js: code 22
+building.js: code 15
+buildings/eb.js: code 25
+buildings/ee.js: code 53
+buildings/marmara.js: code 18
+buildings/rectorate-ea.js: code 36
+buildings/sa.js: code 57
+buildings/v.js: code 62
+ground.js: code 16
+levels.js: code 10
+planting.js: materials 1, code 17
+square.js: code 45
+statue.js: shapes 3, meshes 1, materials 1, code 26
+things.js: code 35

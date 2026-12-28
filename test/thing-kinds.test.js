@@ -332,3 +332,9 @@ test('a log split down its length is the half of it, on its back with the riven 
   assert.ok(Math.abs(Math.min(...half) - Math.min(...whole)) < 0.01);
   assert.ok(Math.max(...half) < 0.65 * Math.max(...whole));
 });
+
+test('letters on a wall say what the thing is told, as a plan of a house writes it, and not only what its part is', () => {
+  const drawn = told => madeOf('wallName', told).drawn;
+  assert.notDeepEqual(drawn({ text: 'I' }), drawn({}), 'the name told is the one that stands there');
+  assert.deepEqual(drawn({ text: 'EA', high: 0.7 }), drawn({ letters: { text: 'EA', high: 0.7 } }));
+});

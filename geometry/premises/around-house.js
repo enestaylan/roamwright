@@ -26,7 +26,7 @@ import { layDeck, layPorch } from './level-decks.js';
 import { nearestSide } from './level-faces.js';
 
 const STANDING = { porches: layPorch, decks: layDeck, colonnades: layColonnade, bridges: layBridge },
-  LAID = ['flights', 'ramps', 'aprons'],
+  LAID = ['flights', 'ramps', 'aprons', 'ways'],
   WORDS = ['things', ...LAID, ...Object.keys(STANDING)],
   TO_DOOR = 6, // metres from the top of steps to the house within which the ground between is level
   AT_DECK = 0.4, // metres
@@ -79,13 +79,13 @@ function wayToHouse(outline, [x, z], [ux, uz]) {
  * What a house needs of the ground: its steps, its ramps, its paving, and the levels the land comes to before them.
  *
  * @param {object} plan Of it are read `outline`, `at`, `y`, `turn` and `name`.
- * @param {object} around Its `flights`, `ramps` and `aprons`, and where its `decks` lie; the other words are the house's own.
+ * @param {object} around Its `flights`, `ramps`, `aprons` and `ways`, and where its `decks` lie; the other words are the house's own.
  * @returns {{ areas: object[], flights: object[], grades: { points: number[][], y: number, blend: number }[] }} In the world: `areas` and `flights` for `layGround` (a ramp is a flight
  *   that says `isRamp`), `grades` for `workedHeights`. The ground between the top of steps and the house is level.
  */
 export function groundAround(plan, around) {
   const { at = [0, 0], y = 0, turn = 0, outline, name } = plan,
-    { flights = [], ramps = [], aprons = [], decks = [] } = checked(around, name),
+    { flights = [], ramps = [], aprons = [], ways = [], decks = [] } = checked(around, name),
     [cos, sin] = [Math.cos(turn), Math.sin(turn)],
     toWorld = ([x, z]) => [at[0] + x * cos + z * sin, at[1] - x * sin + z * cos],
     house = outline.map(toWorld),
@@ -119,5 +119,8 @@ export function groundAround(plan, around) {
     areas.push({ points: paved, y: high + y, surface, colour, wear });
     level(cleanOutline(paved), high + y);
   }
+  // a way follows the land from a door to the street, and lies under what is laid level
+  for (const { line, width = 2, surface = 'flags', colour = 0xa39c8f, wear = 0.4, ...more } of ways)
+    areas.unshift({ line: line.map(toWorld), width, surface, colour, wear, ...more });
   return { areas, flights: laid, grades };
 }

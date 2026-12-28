@@ -52,6 +52,14 @@ function visit(plan, around) {
   return { building, field, land, actor };
 }
 
+// Whether a place lies on one of the bridges that lead away from the house.
+const onBridge = ({ bridges = [] }, [x, z]) =>
+  bridges.some(({ from: [ax, az], to: [bx, bz], wide = 2.4 }) => {
+    const [dx, dz] = [bx - ax, bz - az],
+      share = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)));
+    return Math.hypot(x - ax - dx * share, z - az - dz * share) < wide / 2 + 0.3;
+  });
+
 // Goes straight for a point, round with `turning` where that is a door that revolves; whether it came there.
 function goTo({ player, input, update }, [x, z], { fly = false, turning, seconds = 6 } = {}) {
   const way = { vx: 0, vz: 0 };

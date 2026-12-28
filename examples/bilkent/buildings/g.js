@@ -118,7 +118,7 @@ const storey = (floor, height, doors = {}, more) => {
                 ...rooms([classroom, classroom], 'corridorAvenue'),
               ],
             },
-            { name: 'corridorAvenue', sides: { hallEast: 'open' } },
+            { name: 'corridorAvenue', sides: { hallEast: 'open' }, doors: doors.bridge },
             {
               cut: 'z',
               at: [9.6, 20.2],
@@ -341,9 +341,10 @@ export default {
         stairs: STAIRS,
       },
     ),
-    storey('Z', 3.4, DOORS, { stairs: STAIRS }),
-    storey('1', 3.4, {}, { stairs: STAIRS }),
-    storey('2', 3.4),
+    // low, so that the bridge over the lane comes from H's first floor to the second here
+    storey('Z', 3.05, DOORS, { stairs: STAIRS }),
+    storey('1', 3.05, {}, { stairs: STAIRS }),
+    storey('2', 3.6, { bridge: [{ at: [85.2, 33.05], wide: 1.8, high: 2.4, kind: 'open', name: 'to H' }] }),
   ],
 };
 
@@ -385,6 +386,26 @@ export const around = {
       letters: { text: 'EĞİTİM FAKÜLTESİ', high: 0.32, out: 0.03, color: 0x4a4642 },
       y: 3.25,
       places: [[104.22, 3, Math.PI / 2]],
+    },
+  ],
+  // from the steps to the pavement of the avenue
+  ways: [
+    {
+      line: [
+        [107.2, 3],
+        [112.4, 2.6],
+      ],
+      width: 9,
+      surface: 'stone',
+      colour: 0xcdbfa4,
+    },
+    {
+      line: [
+        [97.8, -7],
+        [105.6, -7],
+        [107, -1.4],
+      ],
+      width: 2.4,
     },
   ],
   flights: [

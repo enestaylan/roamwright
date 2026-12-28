@@ -670,6 +670,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [one ghost, wraith or spirit that floats before somebody](part.md#one-ghost-wraith-or-spirit-that-floats-before-somebody): `cowledShade`
 - [one level of quality put to use over a whole picture, and a close view that asks for less](part.md#one-level-of-quality-put-to-use-over-a-whole-picture-and-a-close-view-that-asks-for-less): `createPictureQuality`
 - [one part many times: a pair, a row, or wherever a list says](part.md#one-part-many-times-a-pair-a-row-or-wherever-a-list-says): `placedPart`
+- [one person of my own in clothes of today: shirts, trousers, jackets and coats, cut as I say](part.md#one-person-of-my-own-in-clothes-of-today-shirts-trousers-jackets-and-coats-cut-as-i-say): `todaysGarments`
 - [one picture of many trees from every side, for woods far off](part.md#one-picture-of-many-trees-from-every-side-for-woods-far-off): `createTreeImpostorAtlas`
 - [one wall of a large building, its windows with their bars, its piers and its crown](part.md#one-wall-of-a-large-building-its-windows-with-their-bars-its-piers-and-its-crown): `buildFront`
 - [one wide still mesh of which only what is in view is drawn](part.md#one-wide-still-mesh-of-which-only-what-is-in-view-is-drawn): `tiledMesh`
@@ -680,6 +681,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [people round a fire who talk with one another, without a crowd or a film](part.md#people-round-a-fire-who-talk-with-one-another-without-a-crowd-or-a-film): `settleToTalk`
 - [people who keep hours, and change places at once when the visitor turns the clock](part.md#people-who-keep-hours-and-change-places-at-once-when-the-visitor-turns-the-clock): `createDailyClock`
 - [people with four arms, or six](part.md#people-with-four-arms-or-six): `growArms`
+- [people, beasts or machines of my world on its screens, posters and advertisements, moving](part.md#people-beasts-or-machines-of-my-world-on-its-screens-posters-and-advertisements-moving): `createScreenCast`
 - [places a land keeps as they are, off which its fields and its rain stay](part.md#places-a-land-keeps-as-they-are-off-which-its-fields-and-its-rain-stay): `createClearings`
 - [plain painted things, or far stand-ins, with no texture](part.md#plain-painted-things-or-far-stand-ins-with-no-texture): `createDullMaterial`
 - [planks and spars afloat after a wreck, jammed in a channel or heaped along a flood's edge](part.md#planks-and-spars-afloat-after-a-wreck-jammed-in-a-channel-or-heaped-along-a-floods-edge): `flotsam`
@@ -710,7 +712,6 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [shelves full of goods, books or bottles, in a shop or a store room](part.md#shelves-full-of-goods-books-or-bottles-in-a-shop-or-a-store-room): `shelfGoods`
 - [shields along a ship's side, or a beast's head carved on her stem](part.md#shields-along-a-ships-side-or-a-beasts-head-carved-on-her-stem): `hungShields`
 - [ships sailing past in the distance, or something adrift on the water](part.md#ships-sailing-past-in-the-distance-or-something-adrift-on-the-water): `createShipsPassing`
-- [shirts, trousers, jackets and coats of today, cut as I say](part.md#shirts-trousers-jackets-and-coats-of-today-cut-as-i-say): `todaysGarments`
 - [small farms in open country, their fields ending in no straight edge and their yards left free](part.md#small-farms-in-open-country-their-fields-ending-in-no-straight-edge-and-their-yards-left-free): `createFarmPlots`
 - [smoke, dust and flames by the thousand, moved by the graphics card](part.md#smoke-dust-and-flames-by-the-thousand-moved-by-the-graphics-card): `createParticleSystem`
 - [smoke, fires and mist driven once a frame by the sky and the wind](part.md#smoke-fires-and-mist-driven-once-a-frame-by-the-sky-and-the-wind): `createEffectsFrame`
@@ -883,6 +884,7 @@ One thing by itself: a person, a horse, a house, a ship, a tree. Take it as it i
 - [a great domed hall in a town of today](whole.md#a-great-domed-hall-in-a-town-of-today): `buildDomedHall`
 - [a great stone tower over a town, with a gallery, a pointed lead roof and a stair to its door](whole.md#a-great-stone-tower-over-a-town-with-a-gallery-a-pointed-lead-roof-and-a-stair-to-its-door): `greatTower`
 - [a horn, an ear or a hoof by itself](whole.md#a-horn-an-ear-or-a-hoof-by-itself): `beastPart`
+- [a horse for an advertisement on a screen](whole.md#a-horse-for-an-advertisement-on-a-screen): `screenHorse`
 - [a horse that stands, grazes and walks](whole.md#a-horse-that-stands-grazes-and-walks): `rigHorseAtOnce`
 - [a house of long ago from a line of data](whole.md#a-house-of-long-ago-from-a-line-of-data): `createHouseKit`
 - [a house round a court, with its door where I want it](whole.md#a-house-round-a-court-with-its-door-where-i-want-it): `middleDoor`
@@ -933,8 +935,11 @@ One thing by itself: a person, a horse, a house, a ship, a tree. Take it as it i
 - [one scorpion close up, or two locked together](whole.md#one-scorpion-close-up-or-two-locked-together): `createScorpionFigure`
 - [rocks or things strewn over whatever ground a scene is shown on](whole.md#rocks-or-things-strewn-over-whatever-ground-a-scene-is-shown-on): `thingsOnGround`
 - [several things as one: an armful, a load on a back, a laid table, a hoard](whole.md#several-things-as-one-an-armful-a-load-on-a-back-a-laid-table-a-hoard): `buildGroup`
+- [somebody for an advertisement, a poster or a film on a screen](whole.md#somebody-for-an-advertisement-a-poster-or-a-film-on-a-screen): `createScreenActor`
 - [something dragged on a chain behind a horse, a cart or a person](whole.md#something-dragged-on-a-chain-behind-a-horse-a-cart-or-a-person): `createDraggedLoads`
 - [straps, blades or a pendant on a person's breast](whole.md#straps-blades-or-a-pendant-on-a-persons-breast): `chestStrap`
+- [the bodies of who is on a screen are built on a worker](whole.md#the-bodies-of-who-is-on-a-screen-are-built-on-a-worker): `screenActorJobs`
+- [the body of a horse on a screen is built on a worker](whole.md#the-body-of-a-horse-on-a-screen-is-built-on-a-worker): `screenHorseJobs`
 - [the clothes of a world's people hung when it is built, not when they are first seen](whole.md#the-clothes-of-a-worlds-people-hung-when-it-is-built-not-when-they-are-first-seen): `clothesAhead`
 - [the great buildings of a town from a list, with their guards, lamps, steps and gardens](whole.md#the-great-buildings-of-a-town-from-a-list-with-their-guards-lamps-steps-and-gardens): `createLandmarks`
 - [the head of a killed beast, or its skin with the head on](whole.md#the-head-of-a-killed-beast-or-its-skin-with-the-head-on): `createBeastSkin`
@@ -953,6 +958,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [a building one walks into through its own door, with rooms, stairs and furniture](place.md#a-building-one-walks-into-through-its-own-door-with-rooms-stairs-and-furniture): `createWalkInBuilding`
 - [a camp of huts in rows with lanes between, for slaves, miners or soldiers](place.md#a-camp-of-huts-in-rows-with-lanes-between-for-slaves-miners-or-soldiers): `hutRanks`
 - [a camp, whole: tents, a fire, seats and goods, on any ground](place.md#a-camp-whole-tents-a-fire-seats-and-goods-on-any-ground): `pitchCamp`
+- [a car for an advertisement on a screen](place.md#a-car-for-an-advertisement-on-a-screen): `screenVehicle`
 - [a caravans' camp with its herd, and a caravan that goes out along the road and comes back](place.md#a-caravans-camp-with-its-herd-and-a-caravan-that-goes-out-along-the-road-and-comes-back): `caravanCamp`
 - [a copse in a meadow, or the palms and scrub that ring a desert's water](place.md#a-copse-in-a-meadow-or-the-palms-and-scrub-that-ring-a-deserts-water): `plantCopse`
 - [a crowd of today's people, in the clothes of their city](place.md#a-crowd-of-todays-people-in-the-clothes-of-their-city): `paintStreetPeople`
@@ -966,6 +972,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [a herd of a creature of my own kind](place.md#a-herd-of-a-creature-of-my-own-kind): `creatureHerd`
 - [a herd or a pack of any creature that has a name](place.md#a-herd-or-a-pack-of-any-creature-that-has-a-name): `createHerdSkins`
 - [a herd that goes down to the water and back, by the hour](place.md#a-herd-that-goes-down-to-the-water-and-back-by-the-hour): `driveToWater`
+- [a laid-out land with country round it, its tiles built in any order or by several workers](place.md#a-laid-out-land-with-country-round-it-its-tiles-built-in-any-order-or-by-several-workers): `layCountry`
 - [a land of a million points baked in seconds, with its wear, its horizon and its woods each on a core of its own](place.md#a-land-of-a-million-points-baked-in-seconds-with-its-wear-its-horizon-and-its-woods-each-on-a-core-of-its-own): `bakeLandInOrder`
 - [a land's ground from two or three functions of your own](place.md#a-lands-ground-from-two-or-three-functions-of-your-own): `createLand`
 - [a leaking dam, a failing dyke or spouts, moving and with their spray](place.md#a-leaking-dam-a-failing-dyke-or-spouts-moving-and-with-their-spray): `createWaterJets`
@@ -1142,6 +1149,7 @@ What holds for the whole of it: sky, weather, sound, the visitor who walks and f
 - [an address for each place, that the browser's Back and Forward follow](world.md#an-address-for-each-place-that-the-browsers-back-and-forward-follow): `parseRoutePath`
 - [an arrival behind the dark whose first view is spread over frames](world.md#an-arrival-behind-the-dark-whose-first-view-is-spread-over-frames): `movesPeople`
 - [another sky on another day: clear, veiled, a broken deck, tall heaps](world.md#another-sky-on-another-day-clear-veiled-a-broken-deck-tall-heaps): `createSkyKinds`
+- [buildings of a plan's kind that nobody goes into: neighbours, a skyline of a campus, what is not told from within yet](world.md#buildings-of-a-plans-kind-that-nobody-goes-into-neighbours-a-skyline-of-a-campus-what-is-not-told-from-within-yet): `standClosedHouses`
 - [buttons on the page for what the keys do](world.md#buttons-on-the-page-for-what-the-keys-do): `createPageButtons`
 - [clouds whose shadows lie under them](world.md#clouds-whose-shadows-lie-under-them): `createCloudField`
 - [clouds with depth for a few thousand pixels a frame](world.md#clouds-with-depth-for-a-few-thousand-pixels-a-frame): `createCloudDome`

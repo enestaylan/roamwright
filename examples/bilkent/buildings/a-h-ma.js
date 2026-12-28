@@ -744,6 +744,23 @@ export const around = {
     },
     { thing: 'doorCanopy', wide: 2.6, deep: 1.5, high: 2.6, thick: 0.3, posts: 0, lamps: 1, color: 0x4b4640, places: [[34.2, -22.7, 0]] },
   ],
+  ways: [
+    {
+      line: [
+        [30.3, -47.2],
+        [31.8, -47.2],
+        [31, -49.8],
+      ],
+      width: 1.6,
+    }, // the small door in the shrubs of the lane
+    {
+      line: [
+        [34.2, -17.4],
+        [38.4, -15.6],
+      ],
+      width: 3,
+    },
+  ],
   flights: [
     // down from the lane, which lies higher than the lowest floor
     {
@@ -761,7 +778,7 @@ export const around = {
   bridges: [
     {
       from: [69.6, -42.7],
-      to: [80.8, -54.4],
+      to: [74.4, -53.6],
       y: 3.9,
       wide: 2.6,
       high: 3,
@@ -769,7 +786,7 @@ export const around = {
       windows: { band: true, sill: 1, head: 2.3 },
       name: 'to G',
     }, // over the lane
-    { from: [56.1, 52.4], to: [56.3, 69.2], y: 7.5, wide: 3.4, high: 3, glazed: true, name: 'to V' },
+    { from: [56.1, 52.4], to: [56.3, 69.2], y: 7.5, wide: 3, high: 3, glazed: true, name: 'to V' },
   ],
 };
 

@@ -9,6 +9,7 @@ import { OFFICE } from '../hours.js';
 
 const CLADDING = 0x85796c;
 
+/** The house as `readBuilding` takes it: three storeys, all but the hall behind shut doors. */
 export default closedHouse({
   name: 'NANOTAM',
   ...{ at: [-170, 193.3], y: 14.2, turn: -0.045 },
@@ -45,6 +46,15 @@ export const around = {
       of: 'iron',
       color: 0xeeeeea,
       places: [[-0.4, 0, 0]],
+    },
+  ],
+  ways: [
+    {
+      line: [
+        [-0.4, 2.8],
+        [-0.4, 5.4],
+        [-4.4, 5.6],
+      ],
     },
   ],
   flights: [{ from: [-0.4, 2.9], to: [-0.4, 1.9], y0: -0.48, y1: 0, width: 3.4, steps: 3 }],

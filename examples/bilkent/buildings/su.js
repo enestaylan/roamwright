@@ -11,6 +11,7 @@ import { OFFICE } from '../hours.js';
 const TILES = 0x9c3b2a,
   PIER = 0xb4aa9a;
 
+/** The house as `readBuilding` takes it: five storeys and an attic that stands back, all but the hall behind shut doors. */
 export default closedHouse({
   name: 'UNAM (SU)',
   ...{ at: [-96.1, 153.5], y: 6.6, turn: -0.038 },
@@ -78,6 +79,15 @@ export const around = {
       places: [[0, 0, Math.PI / 2]],
     },
   ],
+  ways: [
+    {
+      line: [
+        [4.4, 0],
+        [9.4, 0.4],
+      ],
+      width: 4,
+    },
+  ], // to the service road
   flights: [{ from: [4.6, 0], to: [3, 0], y0: -0.75, y1: 0, width: 5, steps: 5, surface: 'stone', colour: 0xc9bfa8, cheeks: { width: 0.9, rise: 0.5, surface: 'stone', colour: 0xcdbfa4 } }], // prettier-ignore
 };
 

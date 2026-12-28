@@ -10,6 +10,7 @@ import { OFFICE } from '../hours.js';
 const WHITE = 0xe6e4de,
   STONE = 0xc9b99a;
 
+/** The house as `readBuilding` takes it: five storeys, all but the hall behind shut doors. */
 export default closedHouse({
   name: 'AB',
   ...{ at: [-162.2, 112.7], y: 6.8, turn: 0.11 },
@@ -31,6 +32,15 @@ export const around = {
   things: [
     { thing: 'wallName', letters: { text: 'AB', high: 0.6, out: 0.05, color: 0x4a4642 }, y: 3.2, places: [[0.03, 3.4, Math.PI / 2]] },
     { thing: 'doorCanopy', wide: 3.8, deep: 1.8, high: 2.8, thick: 0.22, posts: 0, lamps: 2, color: STONE, places: [[0, 0, Math.PI / 2]] },
+  ],
+  ways: [
+    {
+      line: [
+        [2.8, 0],
+        [5.6, 0],
+      ],
+      width: 3.4,
+    },
   ],
   flights: [{ from: [2.9, 0], to: [1.9, 0], y0: -0.48, y1: 0, width: 3.4, steps: 3, colour: 0xb7aa90 }],
 };

@@ -38,7 +38,7 @@ const DRESS = {
 };
 
 // One floor: the hall at the east end, the wing along the walk, the wing to the south, and what lies between them behind the curved front.
-const storey = (height, { hall, beside, north, west, first, second, last }, more) => ({
+const storey = (height, { hall, beside, north, west, first, second, last, bridge }, more) => ({
   ...{ height, ...more },
   rooms: {
     ...{ cut: 'x', at: [-9] },
@@ -62,7 +62,7 @@ const storey = (height, { hall, beside, north, west, first, second, last }, more
                 at: [10, 18.6, 27, 30.6, 39],
                 parts: [...west.slice(0, 3), { name: 'stairWest', sides: { corridorWest: 'open' } }, ...west.slice(3)],
               },
-              { name: 'corridorWest', ...way, things: DRESS.west },
+              { name: 'corridorWest', ...way, things: DRESS.west, doors: bridge },
               {
                 ...{ cut: 'z', at: [11.4, 13.6, 24] },
                 parts: [
@@ -90,6 +90,7 @@ const upper = (index, letter) =>
   storey(
     3.6,
     {
+      ...(index === 1 && { bridge: [{ at: [-35.2, 48.18], wide: 1.8, high: 2.4, kind: 'open', name: 'to SA' }] }),
       hall: {
         wall: HALL_WALL,
         things: [
@@ -144,7 +145,7 @@ export default {
   ],
   storeys: [
     storey(
-      4.2,
+      4.7, // the first floor lies as high as SA's, for the bridge between them
       {
         hall: {
           doors: [
