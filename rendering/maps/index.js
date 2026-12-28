@@ -6,16 +6,14 @@ export {
   MAP_GLYPHS,
   drawDune,
   drawMapArch,
-  drawMapCompass,
   drawMapDisc,
   drawMapGlyph,
   drawMapLabel,
-  drawMapNote,
   drawMapPoly,
-  drawMapScaleBar,
   drawPeak,
   drawTree,
 } from './map-glyphs.js';
+export { drawMapCompass, drawMapNote, drawMapScaleBar } from './map-furniture.js';
 export { createMapLabelSet, spacedCaps, turnAlongLine } from './map-labels.js';
 export { paintMapPick, paintMapVisitor } from './map-signs.js';
 export { atlasMark, createWorldSheet, sheetMark, WORLD_SHEET_FRAME } from './map-world-sheet.js';

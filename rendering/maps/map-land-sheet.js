@@ -14,7 +14,8 @@
  */
 import { TAU, sstep } from '../../math/numbers/scalar.js';
 import { clusterMapPoints } from '../../runtime/maps/map-view.js';
-import { DEFAULT_MAP_FONT, drawMapGlyph, drawMapNote, drawMapScaleBar } from './map-glyphs.js';
+import { DEFAULT_MAP_FONT, drawMapGlyph } from './map-glyphs.js';
+import { drawMapNote, drawMapScaleBar } from './map-furniture.js';
 import { createMapLabelSet, spacedCaps } from './map-labels.js';
 import { keepOffPick, paintMapPick, paintMapVisitor } from './map-signs.js';
 
@@ -362,7 +363,7 @@ export function paintLandSheet(context, view, options) {
   context.fillStyle = SHEET_GROUND;
   context.fillRect(0, 0, width, height);
   if (!land.base) {
-    drawMapNote(context, unbuilt, width, height, u, { font });
+    drawMapNote(context, unbuilt, { width, height, u, font });
     return;
   }
   if (land.extras) {

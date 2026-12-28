@@ -27,7 +27,7 @@ import {
 } from '../geometry/towns/window-dress.js';
 import { ROUND_TOWER } from '../geometry/towns/house-kit-frame.js';
 import { createTownHouses } from '../geometry/towns/town-houses.js';
-import { facadeColorGLSL } from '../rendering/materials/surface-snippets.js';
+import { facadeColorGLSL } from '../rendering/materials/facade-color.js';
 
 const shapes = createUnitShapes();
 

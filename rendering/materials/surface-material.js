@@ -37,7 +37,6 @@ import {
 } from './surface-projection.js';
 import {
   beddedRockGLSL,
-  facadeColorGLSL,
   fineGrainGLSL,
   foliageColorGLSL,
   lampWashGLSL,
@@ -46,6 +45,7 @@ import {
   tileRoofColorGLSL,
   weatheredWallGLSL,
 } from './surface-snippets.js';
+import { facadeColorGLSL } from './facade-color.js';
 
 // A wall's window dressing (window-dress.js), one to each instance: a town's far house shows the windows its near build lays. A
 // wall's mesh carries a round tower's openings (aDressDrum) only where one stands; the others read zeros, which none looks at.
