@@ -5,9 +5,12 @@
  * to go into is `room-tent.js`'s.
  *
  * ```js
- * const shell = pitchRidgeTent(room, { wide: 7.2, long: 6, eaves: 1.9, peak: 3.1, door: { at: 2, wide: 1.2, high: 1.8 } });
+ * import { pitchRidgeTent } from 'roamwright/geometry/rooms/room-ridge-tent.js';
+ * import { furnish } from 'roamwright/geometry/rooms/furnish.js';
+ *
+ * const shell = pitchRidgeTent(room, { wide: 7.2, long: 6, eaves: 1.9, peak: 3.1, door: { at: 2, wide: 1.2, high: 1.8 } }); // `room`, just started
  * furnish(room, 'cot', { x: -2.4, z: -1 });
- * finishRoom(room, { ...shell, name: 'A tent' });
+ * // then the page finishes it as any room: `finishRoom(room, { ...shell, name: 'A tent' }, world)`
  * ```
  *
  * @level place

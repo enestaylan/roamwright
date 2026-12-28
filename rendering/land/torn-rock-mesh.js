@@ -2,9 +2,13 @@
  * The mesh of a mountain that hangs free (`createTornRock`), of basalt columns: one, from every distance.
  *
  * ```js
+ * import { createTornRock } from 'roamwright/geometry/land/torn-rock.js';
+ * import { columnRockMaterial } from 'roamwright/rendering/land/column-rock-material.js';
  * import { tornRockMesh } from 'roamwright/rendering/land/torn-rock-mesh.js';
+ * import { createNoise } from 'roamwright/math/numbers/noise.js';
  *
- * scene.add(tornRockMesh(rock.whole(), columnRockMaterial({ texture })));
+ * const rock = createTornRock({}, { noise: createNoise(7), seed: 7 }).whole(); // a mountain as TORN_ROCK has it
+ * scene.add(tornRockMesh(rock, columnRockMaterial({ texture }))); // the grain of its stone
  * ```
  *
  * @level part

@@ -4,8 +4,13 @@
  * page makes its crowd of them, and a worker can work them out.
  *
  * ```js
- * const folk = townFolk(kit, mulberry32(4), plan, { isBlocked: (x, z) => solidAt(x, z) }),
- *   garrison = paradeFolk(kit, mulberry32(5)); // { drill, ranks }, or null
+ * import { layTown } from 'roamwright/geometry/towns/town-plan.js';
+ * import { mulberry32 } from 'roamwright/math/numbers/random.js';
+ * import { paradeFolk, townFolk } from 'roamwright/motion/crowds/town-folk.js';
+ *
+ * const plan = layTown({ half: 160, depth: 220, town: { margin: 6, kept: [], squares: [], streets: [{ pts: [[-80, 0], [80, 0]], w: 8 }], districts: [] } }, mulberry32(3)), // a town's ways and squares
+ *   folk = townFolk(city, mulberry32(4), plan), // `city`, the town's kit: a frame `f` and a layout `p`
+ *   garrison = paradeFolk(city, mulberry32(5)); // { drill, ranks }, or null
  * ```
  *
  * The town's `kit` holds its frame `f` (`world(u, v)` gives a place's x and z) and its layout `p`: `half`, `depth`, `quayHalf`, `streets` (`along` and
