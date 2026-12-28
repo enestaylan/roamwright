@@ -9,7 +9,7 @@
  * @level whole
  * @module
  */
-import { crag } from './crag-part.js';
+import { crag, splitCrag } from './crag-part.js';
 import { FITTED } from './craft.js';
 import { GROWTH } from './growth-kinds.js';
 import { ledgedStone, stone, stones } from './rock-parts.js';
@@ -52,6 +52,7 @@ export const ROCK = {
     recipe: { ring: { part: stones, lay: 'ring' } },
     bars: false,
   },
+  splitCrag: { title: 'Fissured cliff', recipe: { face: { part: splitCrag } } },
   crag: { title: 'Crag', recipe: { crag: { part: crag } } },
   // a stretch of cliff: the crag, what fell from it before its foot, and a dead tree that holds on at its top
   rockFace: {

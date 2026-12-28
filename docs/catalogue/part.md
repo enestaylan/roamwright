@@ -4231,9 +4231,10 @@ tieredRoof(into, { at: eaves.at, fits: eaves, rise: 3, laid: 'bark' });
 `crag` of `geometry/props/crag-part.js`. A crag of bedded rock that stands by itself: a tor, a sea stack, a stretch of cliff with ground all round it. The kinds `crag` and `rockFace` (rock-kinds.js) are made with it.
 
 ```js
-import { crag } from 'roamwright/geometry/props/crag-part.js';
+import { crag, splitCrag } from 'roamwright/geometry/props/crag-part.js';
 
 const { front, top } = crag(into, { wide: 14, high: 7, beds: 6, dip: 0.2, stone: 0x8f8a80 });
+splitCrag(into, { wide: 18, high: 8, cracks: 10, cut: 1.2 }); // a steep face with long fissures
 ```
 
 ## A torc, an arm ring or a bangle of twisted wire
@@ -4489,6 +4490,28 @@ rootWall(roots, crowns, { from: [-10, 0], to: [10, 4], height: 7, way: 1, random
 groundRoot(roots, { x: 0, z: 9, turn: 0.4, length: 14, radius: 0.3, depth: 1, random, groundAt: () => 0 });
 ```
 
+## A wall or a tower that leans before it falls, or a slab, a lid or a door that is heaved over on its edge
+
+`createFootLean` of `motion/machines/heavy-lean.js`. Leans what is heavy about its foot or its edge, as a scene tells it: a tower that groans, sinks and hangs over before it falls, a slab that people heave over against a wall. How fast it goes is the caller's: rows of a cue (`createSetMotion`), its own weight (`createTopple`, motion/physics/topple.js) or the hands that push it.
+
+```js
+import { Group, Mesh, BoxGeometry, Vector3 } from 'three';
+import { createEdgeTurn, createFootLean } from 'roamwright/motion/machines/heavy-lean.js';
+
+const tower = new Mesh(new BoxGeometry(4, 12, 4).translate(30, 6, 8)), // built where it stands
+  lean = createFootLean(tower, { axis: new Vector3(0, 0, 1) });
+lean(0.07, 0.3); // a little toward -x, its foot 0.3 m down
+lean(0); // upright again
+
+const carried = new Group(), // what the scene moves
+  slab = new Group(), // its far edge at its origin, the slab before it
+  turn = createEdgeTurn(carried, slab, { half: 1.5 });
+carried.position.z -= 0.75; // its middle is half-way to the edge
+console.log(turn()); // 0.5: and it stands half over on that edge, which has not moved
+```
+
+**Gives back:** Sets it so many radians over and so many metres down, counted from how it was built.
+
 ## A wall, a gate or a court sheathed in the light of a power
 
 `createWallSheen` of `rendering/effects/wall-sheen.js`. A sheen of light that stands over a line on the ground, as a power does over the walls it guards: brightest at its foot and fading to nothing at its head, over every side of a court or along one wall. It adds light and hides nothing. One draw.
@@ -4711,6 +4734,19 @@ const houses = createHouseKit({ shapes: createUnitShapes() });
 const into = houses.site(houses.kitNew(), { seed: 4 });
 timberJetty(into, { bays: 4 }); // out over the water to +z
 timberJetty(into, { aside: 20, bays: 1, lost: 3, water: 1.8 });
+```
+
+## A wound where a blade or an arrow went in, on a body or a carcass
+
+`wound` of `geometry/people/wound-part.js`. An open wound on somebody, or on a beast: torn flesh with a ragged rim, dark and wet at its middle, that stands a little proud of the skin round whatever made it. It lies on what it is worn on; blood soaked into cloth is `soakedStain` (geometry/props/worn-parts.js).
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { wound } from 'roamwright/geometry/people/wound-part.js';
+
+const into = new GeometryBuilder();
+wound(into, { wide: 0.03 }); // where an arrow went in
+wound(into, { wide: 0.02, high: 0.09, ragged: 0.4 }); // a cut
 ```
 
 ## A yurt or a ger: the tent of a people of the plains
