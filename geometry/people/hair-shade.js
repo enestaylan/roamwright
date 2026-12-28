@@ -14,7 +14,7 @@ const LIP_ALONE = { cheek: 0, lip: 1, chin: 0 },
 // Combed over its own hairline, hair shades the skin there nearly as much as where it stands thickest: no bare patch shows
 // between the first locks.
 // (under a front line cut `square`, only from where its locks stand: the skin before them would be smudged)
-const closed = (thick, square = 0) => Math.max(thick * (1 - square), 0.88 * sstep(lerp(0.02, 0.25, square), lerp(0.4, 0.8, square), thick));
+const closed = (thick, square = 0) => Math.max(thick * (1 - square), 0.88 * sstep(lerp(0.02, 0.62, square), lerp(0.4, 1, square), thick));
 
 /**
  * How thick hair stands at a place of a head with this look, which its skin is darkened by.

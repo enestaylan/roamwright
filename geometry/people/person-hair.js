@@ -29,6 +29,7 @@ const LOOSE = 120, // hairs that lie as they will, over a head of hair
   PART_ROOTS = 420,
   PART_FINE = 0.42, // the share of a full lock each of them is,
   BESIDE = 3.5, //   and how near the line no broader one begins (millimetres),
+  PART_SHOWS = 64, //   and how far forward such a closed one begins to show at all,
   PART_FRONT = 52, //   but for its front end, where the locks part from each other at the brow and would leave a bare wedge
   FALLS = [-52, -150], // heights between which hanging hair passes from the head's keeping to the swing of the nape's bone
   LAID = 0.72, // the share of its weight that hair lying on a shoulder gives to it
@@ -94,7 +95,7 @@ function* partRoots(cut, zone, chance, closed = false) {
     const side = i % 2 ? 1 : -1,
       bent = 1.6 * Math.sin(i * 0.09) + 0.7 * Math.sin(i * 0.31),
       z = lerp(front, behind, (i + chance()) / PART_ROOTS),
-      x = cut.part + bent + side * lerp(0.4, 1.7, chance()) * (closed && z < PART_FRONT ? -1.4 : 1);
+      x = cut.part + bent + side * lerp(0.4, 1.7, chance()) * (closed && z < PART_SHOWS ? -2 : 1);
     let y = 150;
     for (let k = 0; k < 40; k++) y -= Math.max(0, headNear.distance(x, y, z)) * 0.8;
     const thick = zone(x, y, z);
@@ -268,7 +269,7 @@ function growScalp(grown, head, look, cut) {
           volume *
           lerp(0.12, cut.together ? 0.78 : 1, layer) *
           lerp(0.35, 1, thick),
-      segments: cut.faded && long < 9 ? 1 : (cut.segments ?? 4) + (cut.together ? bendsOf(layer) : 0),
+      segments: cut.faded && long < 9 ? 1 : (cut.segments ?? 4) + (cut.together ? bendsOf(layer) : brushed && long > 24 ? 2 : 0),
       flow,
       tie: cut.held ? cut.tie : null,
       held: cut.held,
