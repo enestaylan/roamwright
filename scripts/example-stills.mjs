@@ -89,6 +89,7 @@ try {
     if (item.drawn)
       await page.waitForFunction(() => document.querySelector('canvas')?.dataset.settled === 'true', null, { timeout: 60000 });
     await page.waitForFunction(() => (document.querySelector('canvas')?.width ?? 0) >= 600, { timeout: 15000 });
+    await page.evaluate(() => window.world?.people?.whole); // everybody near has come
     await page.waitForTimeout(500);
     const target = docsDir + item.file;
     let quality = 82;

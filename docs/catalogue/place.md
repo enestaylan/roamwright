@@ -1884,7 +1884,7 @@ await people.ready; // their bodies have come from the workers
 people.update(1 / 60, sky.env.lightDir); // each frame
 ```
 
-**Gives back:** `ready` is kept once they stand: until then `update` does nothing; by its hour of the day most of those along the roads go in at night, and those of the list stay. `follow` takes a level of `createWorldQuality`: the share of the people shown, and how far out they keep their detail.
+**Gives back:** `ready` is kept once they stand, those near only as their own bodies come from the workers, the nearest first, and `whole` once all have: until `ready` `update` does nothing; by its hour of the day most of those along the roads go in at night, and those of the list stay. `follow` takes a level of `createWorldQuality`: the share of the people shown, and how far out they keep their detail.
 
 ## People of a crowd who make way for one another and look up as one passes
 

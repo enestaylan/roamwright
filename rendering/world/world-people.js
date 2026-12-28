@@ -51,8 +51,9 @@ const SEEN_WITHIN = 300; // metres past the outermost of them
  * @param {object} [options.crowds] More for `createCrowdSystem`: looks, skins, hair, materials ...
  * @param {(options: object) => object} [options.createCrowds=createCrowdSystem] Another maker of crowds: `dressedPeople` (dressed-people.js), for people in clothes
  *   of the world's own. It is told all that `createCrowdSystem` is, and `workers`.
- * @returns {{ people: object[], crowds: object, ready: Promise<void>, update: (seconds: number, lightDir: object, hour?: number, wind?: object) => void, follow: (level: {
- *   crowd: number, detail: number }) => void }} `ready` is kept once they stand: until then `update` does nothing; by its hour of the day most of
+ * @returns {{ people: object[], crowds: object, ready: Promise<void>, whole: Promise<void>, update: (seconds: number, lightDir: object, hour?: number, wind?: object) => void, follow: (level: {
+ *   crowd: number, detail: number }) => void }} `ready` is kept once they stand, those near only as their own
+ *   bodies come from the workers, the nearest first, and `whole` once all have: until `ready` `update` does nothing; by its hour of the day most of
  *   those along the roads go in at night, and those of the list stay. `follow` takes a level of
  *   `createWorldQuality`: the share of the people shown, and how far out they keep their detail.
  * @throws {TypeError} In one line, where people are to walk and there is no road.
@@ -100,7 +101,9 @@ export function standWorldPeople({
     light = null,
     away = 0,
     hourWas = null,
-    isTurned = false;
+    isTurned = false,
+    everyoneCame;
+  const whole = new Promise(resolve => (everyoneCame = resolve));
   for (const { list: person, x, z, reach, kind: theirs, uniform, clothes: dyes } of own.people)
     crowds.addCrowd(person, { tones: dyes, x, z, range: reach + SEEN_WITHIN, kind: theirs, uniform });
   if (walkers.length) {
@@ -127,23 +130,39 @@ export function standWorldPeople({
     getLightDir: () => light,
     getCrowdQuality: () => share,
     getDetailScale: () => detail,
+    getStandIns: () => false, // nobody is seen changing into who they are
     getAwayShare: () => away,
     isClockTurned: () => isTurned,
   });
-  /** The body all are drawn as from afar comes first, then each one's own: nobody is seen changing into who they are. */
+  /** How far off the nearest is who wears each look, metres squared. */
+  function nearestBy({ position: eye }) {
+    const away = new Map();
+    for (const { look, x, z, ax = x, az = z } of [...own.people.flatMap(person => person.list), ...walkers])
+      away.set(look, Math.min(away.get(look) ?? Infinity, (ax - eye.x) ** 2 + (az - eye.z) ** 2));
+    return look => away.get(look) ?? Infinity;
+  }
+  /** The body all are drawn as from afar comes first, and the world opens with it; then each one's own, the nearest first. */
   async function raise() {
     const { batches } = crowds;
     batches.orderWalker();
     await batches.walkerOrdered();
     crowds.build();
-    for (const variant of batches.batches.variants) if (variant?.size) batches.wantLook(variant);
-    await batches.raiseWantedLooks();
+    const worn = batches.batches.variants.filter(variant => variant?.size);
+    if (workers?.pooled()) {
+      const awayOf = nearestBy(camera);
+      for (const variant of worn.sort((a, b) => awayOf(a.i) - awayOf(b.i))) batches.wantLook(variant, awayOf(variant.i));
+      batches.raiseWantedLook(); // sends for them: they are raised one a frame, as they come
+    } else {
+      worn.forEach(variant => batches.wantLook(variant));
+      await batches.raiseWantedLooks(); // the page makes them, before it opens
+    }
     stand = true;
   }
   return {
     people: [...own.people.flatMap(person => person.list), ...walkers],
     crowds,
     ready: raise(),
+    whole,
     follow(level) {
       ({ crowd: share, detail } = level);
     },
@@ -158,6 +177,7 @@ export function standWorldPeople({
       isTurned = Math.min(gone, 24 - gone) > TURNED * seconds;
       hourWas = hour;
       updater.updateCrowds();
+      if (everyoneCame && !crowds.batches.looksWanted?.()) everyoneCame = everyoneCame();
     },
   };
 }
