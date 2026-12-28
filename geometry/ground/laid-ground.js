@@ -21,6 +21,7 @@
  * @need a square, a park or a campus: paving, lawns, roads, terraces, walls and steps cut exactly along their edges
  * @module
  */
+import { insidePolygon } from '../../math/plane/polygon.js';
 import { cleanOutline, convexParts, cutBy, wayGround } from '../../math/plane/polygon-cut.js';
 import { CityFaces, OPEN_SKY, SURFACE, wallFrame } from '../builder/city-surface.js';
 import { paint } from '../builder/stuff.js';
@@ -305,15 +306,15 @@ export function layGround({
     for (const each of left) layPiece(faces, each, null);
   }
   // The sides of the pits, seen from within them: up to the ground beside, wherever that steps or falls. A flight cut into a slope is one too,
-  // where no wall of its own stands beside it.
+  // but for the sides where a wall of its own stands.
   const pits = [
     ...holes.filter(({ open }) => !open).map(({ y, ...hole }) => ({ ...hole, floorAt: () => y })),
-    ...stairs
-      .filter(({ walls }) => !walls.length)
-      .map(({ outline, stepAt, surface = 'granite', colour, wear }) => ({ points: outline, floorAt: stepAt, surface, colour, wear })),
+    ...stairs.map(({ outline, stepAt, walls, surface = 'granite', colour, wear }) => ({
+      ...{ points: outline, floorAt: stepAt, walls, surface, colour, wear },
+    })),
   ];
   function digSides(faces, box) {
-    for (const { points, floorAt, surface = 'gravel', colour = 0x75614a, wear = 0.6 } of pits) {
+    for (const { points, floorAt, walls = [], surface = 'gravel', colour = 0x75614a, wear = 0.6 } of pits) {
       cleanOutline(points).forEach((to, i, outline) => {
         const from = outline[(i + 1) % outline.length], // the other way round: it looks into the pit
           { frame, length } = wallFrame(from, to, 0),
@@ -330,6 +331,8 @@ export function layGround({
             return lines;
           }),
           stops = [0, ...crossings.filter(u => u > 0.01 && u < length - 0.01).sort((a, b) => a - b), length];
+        const beyond = [(from[0] + to[0]) / 2 - frame.nx * BESIDE, (from[1] + to[1]) / 2 - frame.nz * BESIDE];
+        if (walls.some(({ outline: wall }) => insidePolygon(wall, ...beyond))) return;
         faces.place(frame, OPEN_SKY);
         faces.use(SURFACE[surface], paint(faces, colour), wear);
         const dig = (u0, u1) => {

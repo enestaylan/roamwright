@@ -82,8 +82,8 @@ function doorPlaces(plan) {
  * @returns {object} The options of `createLaidLand`.
  */
 export function campusGround(plans) {
-  const { roads, paths, flights, steps } = gradeCampus(),
-    rounds = plans.map(plan => groundAround(plan, plan.around ?? {})),
+  const rounds = plans.map(plan => groundAround(plan, plan.around ?? {})),
+    { roads, paths, flights, steps } = gradeCampus(rounds.flatMap(round => round.flights)),
     graded = (rows, spare, blend) => rows.map(({ line, width }) => ({ line, width: width + spare, blend }));
   return {
     ...{ size: 832, cell: 2, bound: 470, heightAt: bareLand },

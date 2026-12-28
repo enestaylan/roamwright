@@ -82,18 +82,30 @@ function riseOf({ count, climbs, line }) {
   return count * RISER * (climbs ?? (land < 0 ? -1 : 1));
 }
 
+// Steps of the map that a house brings with it as well: the house's own are laid, and what leads to them ends at their height.
+const SAME = 2; // metres between the middles of the two
+const middleOf = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2],
+  offOf = ([ax, az], [bx, bz]) => Math.hypot(ax - bx, az - bz),
+  ownOf = (line, own) => own.find(({ from, to }) => offOf(middleOf(from, to), middleOf(line[0], line.at(-1))) < SAME);
+
 /**
  * The ways of the campus, each with its line as `[x, y, z]`.
+ * @param {{ from: number[], to: number[], y0: number, y1: number }[]} [own] The steps the houses bring with them.
  * @returns {{ roads: object[], paths: object[], flights: object[], steps: object[] }} `flights` for `layGround`, `steps` their lines.
  */
-export function gradeCampus() {
+export function gradeCampus(own = []) {
   const read = (rows, more) => rows.map(row => ({ ...row, ...more, line: readMapLine(row.line) })),
+    stairs = read(STEPS, { isFlight: true }),
+    ends = stairs.flatMap(({ line }) => {
+      const { from, to, y0, y1 } = ownOf(line, own) ?? {};
+      return from ? [line[0], line.at(-1)].map(end => ({ x: end[0], z: end[1], y: offOf(end, from) < offOf(end, to) ? y0 : y1 })) : [];
+    }),
     ways = [
       ...read(ROADS, { isRoad: true }),
       ...read(PATHS),
-      ...read(STEPS, { isFlight: true }).map(row => ({ ...row, rise: riseOf(row) })),
+      ...stairs.filter(({ line }) => !ownOf(line, own)).map(row => ({ ...row, rise: riseOf(row) })),
     ],
-    graded = gradeWays({ heightAt: bareLand, ways, pins: pinsOf(ways) }).map(({ line }, i) => ({ ...ways[i], line })),
+    graded = gradeWays({ heightAt: bareLand, ways, pins: [...ends, ...pinsOf(ways)] }).map(({ line }, i) => ({ ...ways[i], line })),
     steps = graded.filter(({ isFlight }) => isFlight);
   return {
     roads: graded.filter(({ isRoad }) => isRoad),

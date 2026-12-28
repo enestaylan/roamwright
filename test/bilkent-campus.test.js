@@ -55,6 +55,16 @@ test('the ground comes up to the doors of the buildings one walks into', () => {
   assert.deepEqual(off, []);
 });
 
+test('no steps of the map run through those a house brings with it', () => {
+  const { flights } = campusGround(plans),
+    middleOf = ({ from, to }) => [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2];
+  flights.forEach((flight, i) => {
+    const [x, z] = middleOf(flight),
+      twin = flights.slice(i + 1).find(other => Math.hypot(middleOf(other)[0] - x, middleOf(other)[1] - z) < 1);
+    assert.equal(twin, undefined, `two flights at ${x.toFixed(1)}, ${z.toFixed(1)}`);
+  });
+});
+
 test('every closed body is a building that can be read, on its own outline', () => {
   for (const house of HOUSES) {
     const { outline, at } = readBuilding(closedBody(house, campus.heightAt)),
