@@ -76,7 +76,11 @@ export const LABORATORY = {
     },
   },
   opticMount: { title: 'Lens on its rod', recipe: { mount: { part: rodMount } } },
-  microscope: { title: 'Microscope', recipe: { body: { part: microscopeBody } } },
+  microscope: {
+    takesRoom: ({ high = 0.38 }) => ({ wide: high * 0.48, deep: high * 0.62, high }),
+    title: 'Microscope',
+    recipe: { body: { part: microscopeBody } },
+  },
   tubeRack: { title: 'Rack of test tubes', recipe: { rack: { part: tubeRack } } },
   drenchShower: {
     title: 'Shower for whoever spilt something',

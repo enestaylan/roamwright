@@ -558,7 +558,7 @@ building.rooms.map(room => room.name); // ['hall']
 building.doors[0].b; // null: it leads out of doors
 ```
 
-**Gives back:** All in the plan's own frame, metres, heights counted from its ground floor. A `room` has its `parts`, its `round`, `y` and `height`, its stuffs and the `cell` it belongs to: rooms with no floor between them are one cell. A `wall` has its two rooms `a` and `b` (null: out of doors), the line `from` `to` with b to its right, its `kind` ('wall', 'open', 'glass' or 'outer'), and its `holes`.
+**Gives back:** All in the plan's own frame, metres, heights counted from its ground floor. A `room` has its `parts`, its `round`, `y` and `height`, its stuffs and the `cell` it belongs to: rooms with no floor between them are one cell. A `wall` has its two rooms `a` and `b` (null: out of doors), the line `from` `to` with b to its right, its `kind` ('wall', 'open', 'glass' or 'outer'), and its `holes`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js).
 
 ## A cabin, a hold or an oar deck that one can go down into, under the decks of a ship
 
@@ -3618,6 +3618,20 @@ import { boardSteps, gangplank } from 'roamwright/geometry/props/boarding-parts.
 
 gangplank(into, { to: [0, 1.4, -3.3], wide: 0.8, cleats: 7 });
 boardSteps(into, { high: 0.75, steps: 3 });
+```
+
+## A plant in a pot, ivy that hangs from a balcony or a shelf
+
+`archingLeaves` of `geometry/props/house-plant.js`. Green indoors: the arching leaves of a plant in a pot, and stems that hang over an edge with their leaves on them.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { archingLeaves, hangingStems } from 'roamwright/geometry/props/house-plant.js';
+
+const green = new GeometryBuilder();
+archingLeaves(green, { high: 1.6, leaves: 26 }); // a tall one with broad leaves on stalks
+archingLeaves(green, { high: 0.5, leaves: 30, stalk: 0, broad: 0.08 }); // blades from the ground, as a spider plant has
+hangingStems(green, { wide: 2, long: 1.4 }); // ivy over a rail
 ```
 
 ## A playing card or a tarot card with a sigil on it
@@ -9936,7 +9950,7 @@ const glassUniforms = cityGlassUniforms(cityUniforms(), texture), // the sky the
 glassUniforms.uAwake.value = awakeAt(21.5); // how many rooms are alight at half past nine
 ```
 
-**Gives back:** The share of rooms alight at home, then in offices, 0 to 1: homes fill towards evening and go to bed round midnight, offices empty as they do, but for who works late and who cleans. **Shown by:** [istanbul-today/air.js](../../examples/istanbul-today/air.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
+**Gives back:** The share of rooms alight at home, then in offices, 0 to 1: homes fill towards evening and go to bed round midnight, offices empty as they do, but for who works late and who cleans; before the sun is up the first are at breakfast, and the offices fill after them. **Shown by:** [istanbul-today/air.js](../../examples/istanbul-today/air.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
 
 ## Winged monkeys, or an ape with a bat's wings
 

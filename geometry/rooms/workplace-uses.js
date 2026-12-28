@@ -58,9 +58,10 @@ export const WORKPLACES = {
     { thing: 'rollScreen', against: 'back', along: 0.4, off: 0 },
   ],
   classroom: [
-    { thing: 'tabletChair', along: [0.5, 0.7], rows: [8, 7], yaw: Math.PI, beside: 0.1, aisle: 0.32 },
+    { thing: 'tabletChair', along: [0.5, 0.7], rows: [8, 7], yaw: Math.PI, beside: 0.05, aisle: 0.12 },
+    { thing: 'whiteboard', against: 'back', along: 0.6, off: 0, up: 0.9 },
     { thing: 'tubeTable', against: 'back', along: 0.75, off: 0.8 },
-    { thing: 'rollScreen', against: 'back', along: 0.2, off: 0 },
+    { thing: 'rollScreen', against: 'back', along: 0.12, off: 0 },
   ],
   seminarRoom: [
     { thing: 'tubeTable', along: [0.5, 0.5], rows: [3, 1], beside: 0, seats: 'shellChair', sides: 2, bears: [['laptop', 0.4, 0.3]] },
