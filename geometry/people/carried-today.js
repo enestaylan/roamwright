@@ -14,6 +14,7 @@ import { handle, ring } from './carried-parts.js';
 import { CROWD_DYE } from './crowd-weld.js';
 import { loft } from './figure-sculpt.js';
 import { HANGS, KIND, garmentTag } from '../bodies/garment-tags.js';
+import { COSTUME_HEADS } from './costume-heads.js';
 import { HEADWEAR } from './headwear-today.js';
 import { HELD_TODAY } from './held-things-today.js';
 import { C, plainUnitShapes, TRS } from '../builder/primitives.js';
@@ -47,6 +48,7 @@ function telephone({ made, shapes }, sx, lies, colour, glass) {
 // Each is given the builder, half the breadth of the shoulders, its colour and where the eyes are.
 const THINGS = {
   ...HEADWEAR,
+  ...COSTUME_HEADS,
   ...HELD_TODAY,
   ...CARRIED_OF_OLD,
   /** A paper or cloth bag from a shop, hanging from the left hand by two loops. */
@@ -114,8 +116,8 @@ export const CARRIED_TODAY = Object.freeze(Object.keys(THINGS));
 /**
  * Builds what one of a crowd has about them.
  *
- * @param {Array<[string, number, object?]>} things What: the names (`CARRIED_TODAY`), each with its colour as 0xrrggbb and, for a thing or a hat of old, what is told of it (carried-of-old.js, headwear-of-old.js); the crowd's marker colour
- *   `CROWD_DYE` takes the colour of the one who has it.
+ * @param {Array<[string, number, object?]>} things What: the names (`CARRIED_TODAY`), each with its colour as 0xrrggbb; the crowd's marker colour
+ *   `CROWD_DYE` takes the colour of the one who has it. A third says more of it, where it comes in many forms (costume-heads.js, carried-of-old.js, headwear-of-old.js).
  * @param {number} sx Half the breadth of the shoulders, metres.
  * @param {number} [low=0] Above 0 for the plainer forms of those farther off.
  * @param {number[]} [eyes] Where the eye on the side x > 0 is, for what is worn before it.

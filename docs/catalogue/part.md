@@ -573,7 +573,7 @@ building.rooms.map(room => room.name); // ['hall']
 building.doors[0].b; // null: it leads out of doors
 ```
 
-**Gives back:** All in the plan's own frame, metres, heights counted from its ground floor. A `room` has its `parts`, its `round`, `y` and `height`, its stuffs and the `cell` it belongs to: rooms with no floor between them are one cell. A `wall` has its two rooms `a` and `b` (null: out of doors), the line `from` `to` with b to its right, its `kind` ('wall', 'open', 'glass' or 'outer'), and its `holes`.
+**Gives back:** All in the plan's own frame, metres, heights counted from its ground floor. A `room` has its `parts`, its `round`, `y` and `height`, its stuffs and the `cell` it belongs to: rooms with no floor between them are one cell. A `wall` has its two rooms `a` and `b` (null: out of doors), the line `from` `to` with b to its right, its `kind` ('wall', 'open', 'glass' or 'outer'), and its `holes`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js).
 
 ## A cabin, a hold or an oar deck that one can go down into, under the decks of a ship
 
@@ -3740,6 +3740,20 @@ gangplank(into, { to: [0, 1.4, -3.3], wide: 0.8, cleats: 7 });
 boardSteps(into, { high: 0.75, steps: 3 });
 ```
 
+## A plant in a pot, ivy that hangs from a balcony or a shelf
+
+`archingLeaves` of `geometry/props/house-plant.js`. Green indoors: the arching leaves of a plant in a pot, and stems that hang over an edge with their leaves on them.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { archingLeaves, hangingStems } from 'roamwright/geometry/props/house-plant.js';
+
+const green = new GeometryBuilder();
+archingLeaves(green, { high: 1.6, leaves: 26 }); // a tall one with broad leaves on stalks
+archingLeaves(green, { high: 0.5, leaves: 30, stalk: 0, broad: 0.08 }); // blades from the ground, as a spider plant has
+hangingStems(green, { wide: 2, long: 1.4 }); // ivy over a rail
+```
+
 ## A playing card or a tarot card with a sigil on it
 
 `buildCardEmblem` of `geometry/props/card-emblem.js`. Procedural playing, tarot and heraldic card-face geometry. Builds ornate bordered card faces, corner pips, title cartouches, and a central sigil purely from layered coloured triangles with zero external textures or Three.js dependencies. The sigil is drawn by a caller's function through the card's own drawing helpers (see `a few plain heraldic sigils come as presets in {@link CARD_SIGILS`.
@@ -4904,7 +4918,7 @@ const walls = new CityFaces(), glass = new CityFaces();
 glow.build(walls, glass);
 ```
 
-**Gives back:** `areas` for `layGround`, after those it stands on; `outline` its ground plan; `solids` what holds a walker at its sides and its back, for `addHouses`; `build` adds the sides and the back. **Shown by:** [times-square/ground.js](../../examples/times-square/ground.js).
+**Gives back:** `areas` for `layGround`, after those it stands on; `outline` its ground plan; `solids` what holds a walker at its sides and its back, for `addHouses`; `build` adds the sides and the back; `seats({ taken, seed, from })` tells who sits on its steps, for `createOpenWalkers`: the share of its places taken, by parties, from which step up. **Shown by:** [times-square/ground.js](../../examples/times-square/ground.js).
 
 ## A statue, a scarecrow, a doll or a body broken in pieces on the ground
 
@@ -8170,6 +8184,21 @@ function frame(seconds) {
 }
 ```
 
+## Somebody in a costume with a big soft head
+
+`plushCostume` of `geometry/people/costume-heads.js`. The heads of costumes: a large soft one worn over one's own, of no known character. A row of numbers makes a bear, a rabbit, a horned thing or one with a fin, for who plays to the public in a square or hands out leaflets before a shop. With clothes of one colour and `skin` of the same (looks-today.js) the whole figure is of one stuff.
+
+```js
+import { plushCostume } from 'roamwright/geometry/people/costume-heads.js';
+
+const bear = plushCostume({ name: 'bear', colour: 0x3f7fc1, face: 0xe9dcc0 });
+const imp = plushCostume({ name: 'imp', colour: 0xb8322f, ears: 'horns', trim: 0x2b2320, snout: 0.2, eyes: 0.05 });
+const hare = plushCostume({ name: 'hare', colour: 0xd9d2c4, ears: 'long', snout: 0.6, does: ['sell'] }); // before a shop, with leaflets
+// `createStreetLife({ characters: [bear, imp, hare], ... })`, and a seat of `createOpenWalkers` with `role: 'beckon'` or 'sell'
+```
+
+**Gives back:** The character: a look as looks-today.js has them. **Shown by:** [times-square/crowd.js](../../examples/times-square/crowd.js).
+
 ## Somebody who stands or paces about a camp
 
 `inCamp` of `geometry/towns/camp-primitives.js`. Low-level encampment geometry primitives: local camp transforms, open-ground clearance, footprint strips, look routing, pitched tent grids, wagon lines, and fortified earthen ramparts with stakes. Worker-safe (no Three.js imports).
@@ -8401,6 +8430,24 @@ rubbleHeap(into, { ahead: 4, wide: 3 });
 riprap(into, { ahead: 12, long: 30 }); // along a breakwater
 ```
 
+## Steam from a manhole, a pipe, a food cart
+
+`createSteam` of `rendering/effects/steam.js`. Steam that rises without end from where it is hot: a manhole in a street in winter, a pipe over a kitchen, the grill of a food cart, a cup. Soft puffs that widen, lean with the air and thin out, all in one draw and moved by the card alone; in a town of today they take the light of its screens and its lamps (`cityUniforms`).
+
+```js
+import { createSteam } from 'roamwright/rendering/effects/steam.js';
+
+const steam = createSteam([
+  { x: 0, y: 0, z: 0 }, // from a manhole
+  { x: 4, y: 2.7, z: 1, wide: 0.12, high: 1.6, seconds: 2.6, much: 0.7 }, // from a cart's flue
+  { x: 9, y: 0, z: -3, wide: 0.9, high: 7, seconds: 9, much: 1.4 }, // a leak under the road, as high as a house
+], { wind: [0.5, 0.1] });
+scene.add(steam.mesh);
+onFrame(seconds => steam.update(seconds, 1)); // 1 by day, 0 by night
+```
+
+**Gives back:** `update`, once a frame, takes the clock and how light it is, 0 by night to 1. **Ends:** `dispose()`. **Shown by:** [times-square/life.js](../../examples/times-square/life.js).
+
 ## Steps in the open: before a door, up a park or a lane, with landings, side walls and rails
 
 `layFlight` of `geometry/ground/outdoor-flight.js`. Flights of steps in the open, of today's stone or concrete: any width, landings between, walls at their sides, rails. A flight knows how high one stands on it at every point, so whoever climbs it stands on its steps, and it is laid into a ground (`layGround`) or built by itself. Worker-safe.
@@ -8478,7 +8525,7 @@ buildTableSet(faces, { x: 6, y: 0, z: 0, size: 0.55, height: 0.46, seats: 3, cha
 const seats = tableSeats({ x: 0, y: 0, z: 0 }); // [{ x, y, z, yaw }, ...]
 ```
 
-**Gives back:** One a chair; none at a stool, which is too low for the pose. **Shown by:** [istanbul-today/square.js](../../examples/istanbul-today/square.js).
+**Gives back:** One a chair; none at a stool, which is too low for the pose. **Shown by:** [istanbul-today/square.js](../../examples/istanbul-today/square.js), [times-square/crowd.js](../../examples/times-square/crowd.js).
 
 ## Tall grass that does not hide a film's people
 

@@ -25,6 +25,34 @@ building.update(dt, { camera, bodies: [visitor, ...walkers], visitor });
 
 The land has a hole where the building stands: `layGround({ holes: [groundUnder(plan)], ... })`. `test/walk-in-building.html` is a page with four of them: a house with a hall through two storeys, a gallery and a cellar; a lecture hall under a pitched roof; two storeys round a court; a hall open to a skylight with arches, a round stair and all that can stand round a house.
 
+## In a world of `createWorld`
+
+`standWorldPremises` does all of the above for the buildings of a world: their panes and rooms follow the world's sky and hour, their doors its visitor. The land is one that is laid out (`createLaidLand`), with a hole for each. Its `kit` takes what `createWalkInKit` does: `through` is how much of the sun's own light the panes let in, `dayWindow` how much of the sky's.
+
+```js
+import { groundUnder } from 'roamwright/geometry/premises/building-plan.js';
+import { createWorld } from 'roamwright/rendering/world/world.js';
+import { createLaidLand } from 'roamwright/rendering/world/laid-land.js';
+import { standWorldPremises } from 'roamwright/rendering/world/world-premises.js';
+
+const readingRoom = {
+  name: 'Reading room',
+  at: [-6, -4],
+  outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
+  storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [6, 8], wide: 1.8, leaves: 2 }] } }],
+};
+const plans = [readingRoom];
+let premises;
+await createWorld({
+  name: 'The square',
+  land: given => createLaidLand({ ...given, size: 192, holes: plans.map(groundUnder) }),
+  build: world => (premises = standWorldPremises(world, { plans })),
+  onFrame: seconds => premises?.update(seconds),
+});
+```
+
+`examples/bilkent/building.html?name=sa` is such a world with one large building in it: a house of a university with four storeys round a hall, 89 rooms.
+
 ## Whole buildings to read
 
 `examples/bilkent/buildings/` has buildings of a university of today as such plans, one a file, each with what stands `around` it: an office tower of eight storeys, lecture rooms, laboratories round a court, a refectory over its kitchen, a café. `test/bilkent-doors-and-walls.test.js` tries every file laid there: a visitor goes in and out by each door, walking and flying, the revolving ones too, past the furniture, and is held by every outer wall on every storey. Write such a test for a place of your own, and let it count its tries.
@@ -64,7 +92,7 @@ const plan = {
 | `front`           | its outside: wall, windows, piers, crown, below                                                                                                                                 | rendered wall, windows every 3 m |
 | `fronts`          | where one wall is otherwise: `[{ near: [x, z], ...words of front }]`, the outer wall nearest to that point                                                                      | `[]`                             |
 | `roof`            | `{ kind: 'flat' \| 'pitched', slope: 0.5, eave: 0.5, surface, colour, parts: [outline, ...] }`; `parts` cuts a pitched roof over an outline that is not convex into convex ones | flat, behind the front's parapet |
-| `style`           | what every room has that does not say: `floor`, `wall`, `ceiling`, `door`, `lamps`, `rail`                                                                                      | below                            |
+| `style`           | what every room has that does not say: `floor`, `wall`, `ceiling`, `door`, `lamps`, `rail`; `rail: { high, colour, hand, filled: true }` is a closed balcony                    | below                            |
 
 ## A storey
 
@@ -98,7 +126,7 @@ const rooms = { cut: 'z', at: [6, 8.4], parts: [ // cut by lines z = 6 and z = 8
 | `ceiling`   | `{ surface, colour, high }`: `high` where it hangs lower than the storey; `null` for the bare slab; `'open'` for none at all and no roof over it either: a skylight stands there, as a thing of `around`                                                                                                                                                                                                                                                                      |
 | `lamps`     | `{ every: 3, colour, power, kind }`, a grid of flat lamps; `null` for none                                                                                                                                                                                                                                                                                                                                                                                                    |
 | `columns`   | `{ every: [6, 6], at?: [[x, z], ...], wide: 0.45, round: false, surface, colour }`                                                                                                                                                                                                                                                                                                                                                                                            |
-| `use`       | one of the engine's `ROOM_USES` by name (`'classroom'`, `'office'`, `'refectory'`, ...), or a list of the same form. Its front wall is the one with the room's first door                                                                                                                                                                                                                                                                                                     |
+| `use`       | one of the engine's `ROOM_USES` by name (`'classroom'`, `'office'`, `'refectory'`, ...), or a list of the same form. Its front wall is the one with the room's first door; `towards: '-x'` says which way those in it look instead, so that a board does not hang in the windows                                                                                                                                                                                              |
 | `things`    | rows as `furnishRows` takes them, `{ thing, places: [[x, z, yaw], ...] }`, **in the plan's own metres**, `y` over the floor                                                                                                                                                                                                                                                                                                                                                   |
 | `style`     | what the things of its `use` are told, to all (`wood: 0x5a4030`) and to one kind by its name (`table: { wide: 2.6 }`), in that thing's own words. Nothing of a `use` is set on a stair, before it, on a column or in a doorway                                                                                                                                                                                                                                                |
 | `hall`      | the words of `tieredHall`, for a room that rises in rows, with `foot: [x, z]` the middle of its stage and `yaw` the way its seats look. The room rises over its own floor: give it a high storey, or an `over` above. `seats: 300` asks for as many rows as so many people fill, as far as there is room; without `foot` its stage is at the wall across from the door                                                                                                        |

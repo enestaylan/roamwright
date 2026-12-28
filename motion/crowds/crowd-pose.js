@@ -43,7 +43,7 @@ import {
 } from '../walking/body-poses.js';
 import { turnForearm, walkBones } from './crowd-bones.js';
 import { poseMoreArms } from './crowd-more-arms.js';
-import { cyclePose, phonePose } from './crowd-today-poses.js';
+import { beckonPose, cyclePose, phonePose, snapPose } from './crowd-today-poses.js';
 
 // Whoever is off their feet, or in the thick of a fight, does not start at a blast.
 const NO_START = new Set(['sit', 'kneel', 'ground', 'ride', 'cycle', 'hang', 'writhe', 'crank', 'fight']);
@@ -51,7 +51,7 @@ const NO_START = new Set(['sit', 'kneel', 'ground', 'ride', 'cycle', 'hang', 'wr
 const VARIETY = { arms: 0.2, sway: 0.3, hips: 0.25, lift: 0.15, narrow: 0.3, elbow: 0.3, lean: 0.015 };
 
 // What a crowd's people do that is posed here; any other focus is looked for among the movements a world told (movement.js).
-const OWN = new Set(['walk', 'talk', 'wait', 'sell', 'buy', 'well', 'crank', 'sit', 'kneel', 'ground', 'ride', 'cycle', 'phone', 'hang', 'writhe', 'fight', 'ready', 'guidePlough', 'pullPlough', 'driveWagon']); // prettier-ignore
+const OWN = new Set(['walk', 'talk', 'wait', 'sell', 'buy', 'well', 'crank', 'sit', 'kneel', 'ground', 'ride', 'cycle', 'phone', 'snap', 'beckon', 'hang', 'writhe', 'fight', 'ready', 'guidePlough', 'pullPlough', 'driveWagon']); // prettier-ignore
 const _told = { t: 0, own: 0, rest: 0, shift: 0, pace: 1, reach: 1, weight: 0 };
 const CLOAK_BACK = { sits: 0.5, kneels: 0.75, ground: 0.9 }; // radians a cloak lies back over what its wearer is on
 
@@ -305,6 +305,8 @@ export function createCrowdPoser({
       // (held to the ear, below)
     } else if (focus === 'phone') phonePose(body, t, member.ph, !carrying);
     else if (focus !== 'talk' && idle > 0 && variant.look?.phone) phonePose(body, t, member.ph, !carrying, idle);
+    if (focus === 'snap') snapPose(body, t, member.ph, -(member.gaze?.pitch ?? 0));
+    else if (focus === 'beckon') beckonPose(body, t, member.ph);
     if (holds) {
       _now.t = t;
       _now.own = member.ph;
@@ -331,7 +333,7 @@ export function createCrowdPoser({
       if (variant.firewood) tendFire(body, rest);
     }
     if (focus === 'ground') {
-      groundPose(body, rest, shift);
+      groundPose(body, rest, shift, (member.perch ?? 0) / scale);
       if (cloak) cloak.rotation.set(CLOAK_BACK.ground, 0, 0);
     }
     if (focus === 'hang') hangPose(body);

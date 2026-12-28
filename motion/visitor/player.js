@@ -41,7 +41,8 @@ const WALKER_DEPTH = 0.6; // how far within a solid, in clearances, a walker's e
  * A walker who steps off a height falls as a body does, with `gravity` against an air that holds them at `terminal`, keeps the way
  * they had (`airEase` is how much of it they can change), and lands in knees that give (`motion/visitor/walker-drop.js`): `onLand(speed)`
  * is called as their feet meet the ground, and `falling()` tells the speed of the fall till then. Steps down of up to `dropHeight`
- * metres are taken on foot, no faster than a fall.
+ * metres are taken on foot, no faster than a fall. A floor `slopeScan` metres and more over their feet a little way ahead is the storey above,
+ * as beside the landing of a stair, and no slope that is too steep.
  * @param spatial - Registry returned by `createSpaces`.
  * @param options - Movement, collision and camera settings, with optional initial player state in `start`.
  */
@@ -81,6 +82,7 @@ export function createPlayer(spatial, options = {}) {
     stepSlope = 1,
     maxStep = 0.5,
     slopeProbe = 0.8,
+    slopeScan = 1.6,
     maxSlope = 1,
     flightFloorProbe = 0.1,
     dropHeight = 0.4,
@@ -135,7 +137,7 @@ export function createPlayer(spatial, options = {}) {
     }
     const x2 = nx + dirx * slopeProbe,
       z2 = nz + dirz * slopeProbe;
-    const g2 = Math.max(space.ground(x2, z2), overhead.ground(x2, z2, ceiling));
+    const g2 = Math.max(space.ground(x2, z2), overhead.ground(x2, z2, feet + slopeScan));
     return (g2 - groundHeight) / slopeProbe <= maxSlope;
   }
 

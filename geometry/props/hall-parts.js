@@ -121,11 +121,14 @@ export const piercedWall = definePart(
           const spare = holes.filter(({ foot, crown }) => y > foot && y < crown).map(({ middle, half, topAt }) => [middle, sideAt(y, middle, half, topAt)]).sort((a, b) => a[0] - b[0]); // prettier-ignore
           let from = -x;
           for (const [until, next] of [...spare.map(([middle, half]) => [middle - half, middle + half]), [x, x]]) {
-            if (until - from > 0.01) {
-              const [low, up, out] = [y - 0.012, y + 0.012, z + rib];
-              put([[from, low, out], [until, low, out], [until, up, out], [from, up, out]], [0, 0, 1], 1.03); // prettier-ignore
-              put([[from, low, z], [until, low, z], [until, low, out], [from, low, out]], [0, -1, 0], 0.8); // prettier-ignore
-              put([[from, up, out], [until, up, out], [until, up, z], [from, up, z]], [0, 1, 0], 1); // prettier-ignore
+            // a bay at a time at most: light is baked at its corners, and those at the wall's ends are dark
+            const lengths = until - from > 0.01 ? Math.ceil((until - from) / bay) : 0;
+            for (let i = 0; i < lengths; i++) {
+              const [a, b] = [i, i + 1].map(k => from + ((until - from) * k) / lengths),
+                [low, up, out] = [y - 0.012, y + 0.012, z + rib];
+              put([[a, low, out], [b, low, out], [b, up, out], [a, up, out]], [0, 0, 1], 1.03); // prettier-ignore
+              put([[a, low, z], [b, low, z], [b, low, out], [a, low, out]], [0, -1, 0], 0.8); // prettier-ignore
+              put([[a, up, out], [b, up, out], [b, up, z], [a, up, z]], [0, 1, 0], 1); // prettier-ignore
             }
             from = next;
           }

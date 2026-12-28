@@ -1271,7 +1271,7 @@ const saloon = vehicleKind('saloon');
 defineKind('vehicle', 'longSaloon', { ...saloon, recipe: { ...saloon.recipe, body: { ...saloon.recipe.body, long: 5.4 } } });
 ```
 
-**Gives back:** Its row.
+**Gives back:** Its row. **Shown by:** [times-square/streets.js](../../examples/times-square/streets.js).
 
 ## To change one part of a ship there is, or to know a ship of parts by her measures
 
