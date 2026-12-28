@@ -41,7 +41,12 @@ export const landAt = hill.heightAt;
 /** Metres from the water's edge, less than 0 in it. @type {(x: number, z: number) => number} */
 export const shoreAt = hill.shoreAt;
 
-/** A place out on the Golden Horn, metres to the south, by how far to the east. @type {(x: number) => number} */
+/**
+ * A place out on the Golden Horn.
+ *
+ * @param {number} x Metres to the east.
+ * @returns {number} Metres to the south.
+ */
 export const OUT_ON_THE_HORN = x => (x < -1000 ? -400 : 560);
 
 /**
