@@ -18,7 +18,6 @@
  * @module
  */
 import * as THREE from 'three';
-import { VISITOR_PACE } from '../../motion/visitor/walk-and-fly.js';
 import { createWalkInBuilding } from '../premises/walk-in-building.js';
 import { createWalkInKit } from '../premises/walk-in-kit.js';
 import { awakeAt } from '../towns/city-glass.js';
@@ -65,11 +64,11 @@ function createMirroredSky() {
  * @param {object[]} o.plans Each as `readBuilding` takes it.
  * @param {object} [o.kit] More for `createWalkInKit`: `stuffs`, and other than here `through`, `dayWindow`, `sunBounce`, `dayLamp` ... Its `uniforms` are the land's, if that has any.
  * @param {object} [o.list] The world's own kinds of things. @param {object} [o.reach] As `createWalkInBuilding` takes it.
- * @param {number} [o.eye] How high the visitor's eye is over their feet, metres.
+ * @param {number} [o.eye=1.7] How high the visitor's eye is over their feet, metres.
  * @returns {{ kit: ReturnType<typeof createWalkInKit>, buildings: ReturnType<typeof createWalkInBuilding>[], update: (seconds: number, bodies?: object[]) => void, dispose: () => void }} `update` once a frame, with
  *   whoever else may come to a door (`{ x, y, z, vx, vz, radius }`, `y` at their feet).
  */
-export function standWorldPremises(world, { plans, kit: more = {}, list, reach, eye = VISITOR_PACE.eye }) {
+export function standWorldPremises(world, { plans, kit: more = {}, list, reach, eye = 1.7 }) {
   const { worldGroup: parent, spaces, camera, land, visitor } = world,
     mirrored = createMirroredSky(),
     kit = createWalkInKit({ mirrored: mirrored.texture, ...LIGHT, ...(land?.uniforms && { uniforms: land.uniforms }), ...more }),
