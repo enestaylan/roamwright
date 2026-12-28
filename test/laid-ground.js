@@ -177,6 +177,7 @@ export const FORMS = {
 if (typeof document !== 'undefined') {
   const form = FORMS[new URLSearchParams(location.search).get('form') ?? 'square'](),
     canvas = document.querySelector('#view'),
+    result = document.querySelector('#result'),
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true }),
     scene = new THREE.Scene(),
     camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 500),
@@ -214,5 +215,9 @@ if (typeof document !== 'undefined') {
     water.update(1 / 60);
     renderer.render(scene, camera);
     canvas.dataset.drawn = '';
+    if (result.textContent) return;
+    const { triangles } = renderer.info.render,
+      isDrawn = triangles > 1000 && renderer.getContext().getError() === 0;
+    result.textContent = `${isDrawn ? 'PASS' : 'FAIL'}: ${triangles} triangles of ground and water drawn`;
   });
 }
