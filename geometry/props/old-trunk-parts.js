@@ -114,6 +114,7 @@ export const cutFace = definePart(
     proud: [0.03, 0, 1, 'm'],
     line: [0.11, 0.01, 1], // how thick a brow is, a share of its breadth
     nose: [true],
+    mouth: [0, 0, 1], // how wide its mouth is, a share of its breadth; none at 0
     folds: [4, 0, 12], // forked cuts down each cheek
     light: [0xb48967], // the brows and the cuts
     dark: [0x261f23], // the eyes
@@ -211,6 +212,13 @@ export const cutFace = definePart(
           1.2,
           middle,
           0.8,
+        );
+      if (own.mouth)
+        cut(
+          [-1, -0.45, 0, 0.45, 1].map(across => [across * own.mouth, -0.32 - 0.03 * across ** 2]),
+          0.7,
+          dark,
+          0.6,
         );
     });
     return { middle: { at: own.at ? own.at.clone() : new Matrix4() } };

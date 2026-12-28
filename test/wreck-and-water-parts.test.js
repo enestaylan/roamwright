@@ -60,6 +60,16 @@ test('a hole stove in a hull has its dark and its planks about its middle, sprun
   assert.ok(deepest(-0.4) < -0.1);
 });
 
+test('a hole seen from afar has its planks ended square, at a fraction of the weight', () => {
+  const houses = createHouseKit({ shapes: createUnitShapes() }),
+    weight = told => {
+      const kit = houses.kitNew();
+      stoveHole(houses.site(kit, { seed: 2 }), { wide: 1.5, high: 0.4, strake: 0.09, ...told });
+      return kit.wood.parts(false).position.length;
+    };
+  assert.ok(weight({ splinters: 0 }) < weight({}) / 4);
+});
+
 test('raked sand lies in rings about its middle and on its floor alone', () => {
   const { position, spans } = madeBy(rakedSand, { from: 5, rings: 14, within: 8 });
   assert.ok(spans[0][1] <= 8.1 && spans[2][0] >= -8.1 && spans[1][0] >= 0 && spans[1][1] < 0.04);

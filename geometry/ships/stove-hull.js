@@ -40,13 +40,14 @@ export const stoveHole = placedPart(
     thick: [0.08, 0.005, 1, 'm'], // and its thickness
     broken: [0.32, 0, 1], // how far a snapped end still reaches into the hole, a share of half its width
     sprung: [0.3, -1.4, 1.4, 'rad'], // how far it stands out of her side; under nought, driven in
+    splinters: [5, 0, 12], // each end broke into; 0 ends it square, for a hole seen from afar at a fraction of the weight
     wood: [0x5a4a3a],
     vary: [0.1, 0, 1],
     dark: [0x050505],
     stuff: ['wood'],
   },
   (into, own) => {
-    const { wide, high, ragged, strake, thick, broken, sprung, wood, vary, dark, seed } = own,
+    const { wide, high, ragged, strake, thick, broken, sprung, splinters, wood, vary, dark, seed } = own,
       chance = mulberry32(seed),
       builder = into[own.stuff],
       swells = [chance() * TAU, chance() * TAU],
@@ -79,6 +80,7 @@ export const stoveHole = placedPart(
               depth: strake * 0.92,
               colour: C(wood, vary, chance),
               bend: 0,
+              splinters,
               seed: seed + row * 2 + side,
             },
           );
