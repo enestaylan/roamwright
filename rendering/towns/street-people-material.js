@@ -7,29 +7,10 @@
  */
 
 import * as THREE from 'three';
-import { CREASE_TILE, creasePixels } from '../../math/textures/cloth-textures.js';
 import { drawClothes } from '../materials/clothes-surface.js';
+import { creaseTile } from '../materials/sewn-clothes.js';
 import { putUnderLamps, standUnderLamps } from '../light/lamp-light.js';
 import { createSurfaceMaterialFactory } from '../materials/surface-material.js';
-
-let creases = null;
-/**
- * The tile of creases in everybody's clothes, made once for the page.
- *
- * @param {Uint8Array} [pixels] Its bytes (`creasePixels`), if they were worked out already.
- * @returns {THREE.DataTexture} Do not dispose of it.
- */
-export function creaseTile(pixels) {
-  if (creases) return creases;
-  creases = new THREE.DataTexture(pixels ?? creasePixels(), CREASE_TILE.size, CREASE_TILE.size);
-  creases.wrapS = creases.wrapT = THREE.RepeatWrapping;
-  creases.magFilter = THREE.LinearFilter;
-  creases.minFilter = THREE.LinearMipmapLinearFilter;
-  creases.generateMipmaps = true;
-  creases.anisotropy = 4;
-  creases.needsUpdate = true;
-  return creases;
-}
 
 /**
  * Makes the material of a crowd that stands under a town's lamps, for `createCrowdSystem`'s `createColourMaterial`.

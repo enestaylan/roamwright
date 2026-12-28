@@ -9,13 +9,14 @@ import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
 import { CHEST, HEAD, HEAD_BONES, NECK } from '../bodies/figure-bones.js';
 import { SHADOWED, evened } from './far-hair.js';
 import { paintedAt } from './face-marks.js';
-import { browOf } from './face-hair.js';
+import { browOf, browsOf } from './face-hair.js';
 import { beard, scalp } from './hair-cuts.js';
 import { headForm } from './head-form.js';
 import { RING, headMesh } from './head-mesh.js';
 import { headWarp } from './head-traits.js';
-import { fromAfar } from './person-hair.js';
+import { fromAfar } from './hair-single.js';
 import { beardOf, cutOf } from './hair-choice.js';
+import { rootsOf } from './hair-shade.js';
 import { neckFollow } from './neck-follow.js';
 import { jawShare } from './person-head.js';
 import { complexion, skinColour } from './person-skin-colour.js';
@@ -31,6 +32,11 @@ const NEAR = 3, // the level of detail of a crowd seen near by,
   FOOT = [-112, -148], // between which heights a near neck passes into the light of the body it stands on (millimetres)
   LASHES = 0.16, // how dark the upper lid's edge is, with its lashes,
   PARTED = 0.3, //   and the line between the lips, in shares of their colour, which runs out toward the corners
+  CLEAN = [0.2, 0.55], // how thick hair must stand to hide the skin where a head keeps its likeness,
+  CLIPPED = [0.12, 0.5], //   and how much of its length the clipper must have left it,
+  DEEP = 0.6, // how light its hair is, of its colour: a smooth shell has none of the shade between the locks,
+  BROWN = 1.5, // how much more a brow's colour covers the skin than under the hairs of a near one,
+  UNDER_LIP = [-80, -90, 40], // between which heights a long beard covers the chin, and how far to either side (millimetres)
   LIPS = 0.9, // how much of the lips' own red is in it
   SPREAD = [-1, -0.5, 0, 0.5, 1], // where about a point what is drawn on the face is looked at, as a share of how far it is looked round
   ROUNDS = [2.5, 9, 9, 2.5], // and how far that is by the level of detail (millimetres): as much of the face as a point of its net stands for
@@ -90,6 +96,26 @@ function growthOf(mesh, cut, kind, close) {
   return { head, jaw, thick: head.map((v, i) => Math.max(v, jaw[i])) };
 }
 
+// The same where a head keeps its likeness (`alike`): the net is fine enough for the very edges of what grows close by.
+function likeness(mesh, cut, kind) {
+  const { at, ring } = mesh,
+    count = at.length / 3,
+    each = thick => Float64Array.from({ length: count }, (_, i) => thick(at[i * 3], at[i * 3 + 1], at[i * 3 + 2], i));
+  const head = each((x, y, z) =>
+      cut ? sstep(...CLEAN, scalp(x, y, z, cut)) * (cut.faded ? sstep(...CLIPPED, cut.faded(x, y, z)) : 1) : 0,
+    ),
+    jaw = each((x, y, z, i) => {
+      if (!kind || (ring[i] > 0 && ring[i] < RING.nostril)) return 0;
+      const hangs =
+        kind.shape && z > MOUSTACHE[2] ? sstep(UNDER_LIP[0], UNDER_LIP[1], y) * sstep(UNDER_LIP[2], UNDER_LIP[2] - 10, Math.abs(x)) : 0;
+      return Math.max(
+        hangs,
+        sstep(...CLEAN, Math.max(beard(x, y, z, kind.parts), overLip(x, y, z, kind.parts))) * sstep(...THROAT, y + 0.9 * z),
+      );
+    });
+  return { head, jaw, thick: head.map((v, i) => Math.max(v, jaw[i])) };
+}
+
 /**
  * The two bones a point of the head's skin follows, and the share of the first: the jaw and the head, or what a neck does.
  *
@@ -108,21 +134,24 @@ function twoBones(jaw, x, y, z) {
 /**
  * A head at one of the coarser levels of detail, as what is made of it needs it.
  *
- * @param {import('./person-head.js').PersonLook} look
+ * @param {import('./person-head.js').PersonLook} look With `alike` its net is the finest, and hair and brows have the outlines they have close by: of one
+ *   whom somebody sees go over from the near head to this one.
  * @param {import('./person-hair.js').HairLook} hair
  * @param {0 | 1 | 2 | 3} lod 1, 2 for the lightest, 3 for one in a crowd near by, 0 for the finest net, as a part close by has it.
  * @param {boolean} [close] Whether its hair lies on it as a shell of its own; if not, the net itself is raised where hair grows.
  * @returns {object} The net and all that is worked out on it once.
  */
 function farNet(look, hair, lod, close = lod !== LIGHT) {
-  const mesh = headMesh(COARSE[lod]),
+  const { alike = false } = look,
+    fineness = alike ? COARSE[0] : COARSE[lod],
+    mesh = headMesh(fineness),
     cut = cutOf(hair),
     kind = beardOf(hair),
-    drawn = spread(look.paint, ROUNDS[lod], !!kind);
+    drawn = spread(look.paint, ROUNDS[alike ? 0 : lod], !!kind);
   return {
     mesh,
     count: mesh.at.length / 3,
-    facing: facingOf(mesh, COARSE[lod]),
+    facing: facingOf(mesh, fineness),
     warp: headWarp(look.traits, look.chance ?? null),
     look,
     hair,
@@ -134,9 +163,12 @@ function farNet(look, hair, lod, close = lod !== LIGHT) {
     drawn, // what is painted on the face
     person: complexion({ ...look, lips: lod > 1 ? look.skin : look.lips, paint: look.dyed ? null : drawn }), // (the coarsest net has no point within a lip)
     brow: browOf(hair),
-    hairColour: fromAfar(hair.colour, hair.grey),
-    beardColour: fromAfar(hair.beardColour ?? hair.colour, hair.grey),
-    grows: growthOf(mesh, cut, kind, close),
+    hairColour: fromAfar(hair.colour, hair.grey).map(v => v * (alike ? DEEP : 1)),
+    beardColour: fromAfar(hair.beardColour ?? hair.colour, hair.grey).map(v => v * (alike ? DEEP : 1)),
+    grows: alike ? likeness(mesh, cut, kind) : growthOf(mesh, cut, kind, close),
+    // how the skin is darkened by the hair on it, and by the brows, as it is close by
+    roots: alike ? rootsOf(hair) : null,
+    browned: alike ? browsOf(hair) : null,
   };
 }
 
@@ -161,7 +193,10 @@ function skinAt(net, i) {
     const corner = sstep(0.62, 0.95, mesh.share[i]);
     for (let k = 0; k < 3; k++) colour[k] = lerp(colour[k], look.lips[k], LIPS * (1 - corner)) * lerp(PARTED, 0.8, corner);
   }
-  if (z > 40) {
+  if (net.browned) {
+    const share = Math.min(1, BROWN * net.browned(x, y, z));
+    for (let k = 0; k < 3; k++) colour[k] = lerp(colour[k], (hair.browColour ?? hair.colour)[k] * SHADOWED, share);
+  } else if (z > 40) {
     const u = (Math.abs(x) - brow.inner) / (brow.outer - brow.inner),
       off = (y + lower - brow.line(clamp(u, 0, 1))) / (broad * lerp(0.85, 1.3, clamp((hair.brow ?? 1) - 0.5, 0, 1))),
       share = darkens * Math.min(1, hair.brow ?? 1) * Math.exp(-off * off) * sstep(-0.14, 0.09, u) * sstep(1.18, 0.88, u);

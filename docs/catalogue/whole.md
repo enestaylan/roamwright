@@ -1058,10 +1058,10 @@ import { createPerson } from 'roamwright/rendering/people/person.js';
 const smith = createPerson({ skin: 0x8a5a3c, age: 55, build: 1.2, wears: [{ cut: 'tunic', colour: 0x6a4a3a }, { cut: 'hose', colour: 0x2c2a28 }] });
 scene.add(smith.group);
 smith.move('walk');
-// each frame: smith.update(seconds);
+// each frame: smith.update(seconds, camera.position); told where the eye is, they go over to a plain body from afar
 ```
 
-**Shown by:** [bilkent/statue.js](../../examples/bilkent/statue.js), [scenes.js](../../examples/scenes.js).
+**Shown by:** [bilkent/graduate.js](../../examples/bilkent/graduate.js), [bilkent/statue.js](../../examples/bilkent/statue.js).
 
 ## One person, of any build, face and dress, as a body on bones
 

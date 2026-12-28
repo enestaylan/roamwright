@@ -18,6 +18,7 @@ import { PART } from './sewn-lines.js';
 const FREE = 32000,
   HOLLOW = 0.82, // how light the inside of a collar is
   ABOUT = 0.017, // metres round a place within which the garment's points say how it lies there
+  BELLY = 0.005, // how much further between its fold and that edge,
   THICK = 0.0045, // how far off the garment a collar lies at its edge
   CLOSEST = 0.045, // the most a collar leans in to be near the neck
   NOTCH = { half: 0.007, deep: 0.45 }, // half the opening between collar and lapel at the edge, and how much of the breadth is left at its foot
@@ -165,10 +166,15 @@ function evenRound(lines) {
  * @param {number} [o.spread=0.5] How far its ends point outward, a share of how far they point down.
  * @param {number} [o.close=0.006] How far off the neck it stands, metres.
  * @param {number} [o.open=0.05] Radians left open to either side of the front, of a garment that is not open below.
+ * @param {number} [o.thick=0.0045] How far off the garment it lies: stiffened cloth more than a shirt's two layers.
+ * @param {number} [o.belly=0.005] How much further it stands off between its fold and its edge.
  * @param {function(number): number} [o.gap] Half the garment's opening at a height, of one that is.
  * @param {{ to: number, broad: number }} [o.lapel] The lapels it runs on into: the height they are fastened at, and their greatest breadth.
  */
-export function addFoldedCollar(on, { stand = 0.026, falls = 0.036, point = 0.062, spread = 0.5, close = 0.006, open = 0.05, gap, lapel }) {
+export function addFoldedCollar(
+  on,
+  { stand = 0.026, falls = 0.036, point = 0.062, spread = 0.5, close = 0.006, open = 0.05, thick = THICK, belly = BELLY, gap, lapel },
+) {
   const { made, piece, build, bones, body, wearer, colour, kind, far } = on,
     { fem } = build,
     corner = gap ? Math.asin(Math.min(0.95, gap(1.455) / 0.069)) : open,
@@ -232,7 +238,7 @@ export function addFoldedCollar(on, { stand = 0.026, falls = 0.036, point = 0.06
           there = moved(place.at, falling, q * wide),
           on_ = cloth(there),
           // it bellies a little on its way, and its edge goes down to the cloth: that it is another layer is seen there
-          off = (k > across ? -0.001 : THICK + 0.005 * Math.sin(Math.PI * q) * (1 - 0.6 * t)) - dot(minus(there, on_.middle), on_.faces),
+          off = (k > across ? -0.001 : thick + belly * Math.sin(Math.PI * q) * (1 - 0.6 * t)) - dot(minus(there, on_.middle), on_.faces),
           falls_ = (1 - q) ** 1.5;
         row.push(moved(moved(moved(there, on_.faces, off), [0, 1, 0], up * 0.96 * falls_), lean, 0.6 * falls_));
         base.push(on_.base);

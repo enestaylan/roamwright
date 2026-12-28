@@ -18,12 +18,15 @@ import { along } from './head-mesh-folds.js';
 import { CUTS } from './hair-cuts.js';
 import { inkedFace, inkedHair } from './head-look.js';
 import { headWarp } from './head-traits.js';
+import { seatsOf } from './head-seats.js';
 import { buildFarHead } from './person-far.js';
 import { SHUT, lidsAtRest } from './person-eyes.js';
+import { isRightHanded } from './handedness.js';
 import { growPersonHair } from './person-hair.js';
 import { beardOf, cutOf, shortnessOf } from './hair-choice.js';
 import { ontoBody } from './neck-join.js';
 import { CHART_CODE } from './hand-skin.js';
+import { addNeckChain } from './neck-chain.js';
 import { addFlesh } from './person-flesh.js';
 import { buildPersonHead, ownSkin } from './person-head.js';
 import { personOf } from './person-of.js';
@@ -74,6 +77,7 @@ function readied(fig, face) {
   const grown = worn.hood && !worn.hoodDown && beardOf(hair);
   if (grown) hair.beard = { ...grown, parts: { ...grown.parts, within: HOOD_OPEN } };
   const [wide, deep] = worn.cloak ? CLOAKED : [SHOULDER, THICK[worn.garb] ?? 0];
+  hair.mirrored = isRightHanded(worn, fig.seed);
   hair.over = shoulderForm(fig.sx / MILLIMETRE + wide, CHEST_DEEP * fig.w ** 0.5 + deep);
   return {
     hair,
@@ -122,7 +126,7 @@ function reachOf({ position }, [, y0, z0]) {
  * @param {object} face - The face (faceOf).
  * @param {object} build - Their build (person-dress.js, buildOf).
  * @param {object} dressed - What they wear, put on (person-dress.js, dressPerson).
- * @returns {{ lidA: number, lidRest: number, eyeP: number[], browP: number[], swings: string, hd: object, known: boolean, short: number, own: ?object }} What
+ * @returns {{ lidA: number, lidRest: number, eyeP: number[], browP: number[], seats: Record<string, number[]>, swings: string, hd: object, known: boolean, short: number, own: ?object }} What
  *   the skeleton needs, the same of the near body and the far one, and the view of the head's bone what is worn on it is built in
  *   (as buildHead's); `swings` is not empty for hair that does; `short` how short the hair is (hair-choice.js, `shortnessOf`); `own`, of a near body, is the head's two skins: `flesh` and `hair` (their arrays), `shade` (the corners the flesh casts its shade with), `marks` (what is drawn on the skin, face-marks.js), `always` (how many of the hair's corners are drawn at any distance), `hairShade` (the corners the hair casts its shade with), and
  *   the balls they lie in: how far `up` the head's joint their middle is, and the `reach` of each (metres).
@@ -146,13 +150,15 @@ function buildPerson(fig, face, build, dressed) {
     browLine = along(BROW, BROW_AT);
   let front = 110;
   for (let k = 0; k < 40; k++) front -= Math.max(0, headForm.distance(BROW_AT, browLine, front)) * 0.8;
-  const cut = cutOf(hair),
+  const seats = Object.fromEntries(Object.entries(seatsOf()).map(([name, p]) => [name, placed(p)])),
+    cut = cutOf(hair),
     swings = !!cut && (!!cut.hang || !!cut.plaits || cut.long(60, 40, -40) * (hair.length ?? 1) > HANGS),
     head = {
       lidA: SHUT,
       lidRest: lidsAtRest(look.traits, warp),
       eyeP: placed(EYE.at),
       browP: placed([BROW_AT, browLine, front]),
+      seats,
       known: true,
       short: shortnessOf(hair),
       swings: swings ? 'long' : '',
@@ -167,7 +173,13 @@ function buildPerson(fig, face, build, dressed) {
   };
   if (lod) {
     addFlesh(fig, dressed, build, { ...skin, flesh: null });
-    buildFarHead(fig.body, { ...look, chance: chance() }, hair, { skin: setFlesh, hair: set, onBody: neck.facingAt }, lod);
+    buildFarHead(
+      fig.body,
+      { ...look, alike: figureLook.alike, chance: chance() },
+      hair,
+      { skin: setFlesh, hair: set, onBody: neck.facingAt },
+      lod,
+    );
     return head;
   }
   const made = buildPersonHead({ ...look, chance: chance() }, setFlesh),
@@ -175,6 +187,7 @@ function buildPerson(fig, face, build, dressed) {
     strands = grown.parts();
   neck.facing(made.flesh);
   addFlesh(fig, dressed, build, { ...skin, flesh: made.flesh });
+  if (figureLook.pendant) addNeckChain(fig.body, { net: dressed.wearer.net, build, neck: made.flesh }, figureLook.pendant);
   const flesh = made.flesh.parts();
   for (const skin of [flesh, strands]) shutLids(skin, head.eyeP, SHUT);
   head.own = {
