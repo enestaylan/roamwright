@@ -30,15 +30,15 @@ import { SCREEN_PALETTES, SCREEN_SHOTS, screenPictures } from './screen-pictures
 import { createScreenSheet } from './screen-sheet.js';
 
 const BOARD = { color: 0x08090a, roughness: 0.42, metalness: 0, emissive: 0xffffff }; // what shows between the lamps
-const TEXELS = 4; // to a panel in the table the shader reads
+const TEXELS = 5; // to a panel in the table the shader reads
 const NAME_STEP = 5; // from the first name of a panel to that of the next
 
 const linear = hex => new THREE.Color().setHex(hex);
 
-// The table of what each panel shows, four texels a row.
+// The table of what each panel shows, five texels a row.
 function tableOf(panels, words, palettes) {
   const data = new Float32Array(panels.length * TEXELS * 4);
-  panels.forEach(({ row: { show = {}, holes }, cell, width, height }, i) => {
+  panels.forEach(({ row: { show = {}, holes }, cell, width, height, flat = [0, width], times = 1 }, i) => {
     const seed = sineHashOfThree(show.seed ?? i * 7 + 3, cell, 11),
       kinds = (show.shots ?? SCREEN_SHOTS).map(kind => {
         const at = SCREEN_SHOTS.indexOf(kind);
@@ -48,6 +48,8 @@ function tableOf(panels, words, palettes) {
       hold = show.hold ?? 8,
       // neighbours have names of their own, three by turns
       [first, many] = show.words ?? [(i * NAME_STEP) % words, 3],
+      room = show.room ? show.room.map(share => share * width) : flat,
+      wide = room[1] - room[0],
       colours = show.colours === undefined ? (show.run ? 6 : -1) : show.colours % palettes;
     data.set(
       [
@@ -56,6 +58,8 @@ function tableOf(panels, words, palettes) {
         hold * (0.8 + 0.4 * sineHash(i, 5)), 100 * seed, show.bright ?? 1, show.run ?? 0,
         colours, first, Math.max(1, many), show.run ? 1 : 0,
         show.pitch ?? 0.01, holes?.size ?? 0, ...(holes?.apart ?? [1, 1]),
+        // the middle and the breadth of what is seen from one place, and after how many metres it comes again
+        (room[0] + room[1]) / 2, wide, times > 1 && !show.room ? width / times : 0, 0,
       ],
       i * TEXELS * 4,
     ); // prettier-ignore
@@ -92,15 +96,21 @@ const colour = /* glsl */ `
  * @param {number} [o.level=1] How bright white on them is, in the light of the scene.
  * @param {ReturnType<typeof buildScreens>} [o.built] The same rows built already, by a worker.
  * @returns {{ mesh: THREE.Mesh, panels: import('../../geometry/towns/screen-walls.js').ScreenPanel[], lights: object[], uniforms: object, update: (seconds: number) => void,
- *   setLevel: (level: number) => void, dispose: () => void }} `mesh`: all of them; `update` shows them as they
- *   are at a time.
+ *   setLevel: (level: number) => void,
+ *   setCast: (cast: ReturnType<typeof import('./screen-cast.js').createScreenCast> | null) => void, dispose: () => void }} `mesh`: all of them; `update` shows them as they
+ *   are at a time; `setCast` gives them people and things to show (`screen-cast.js`), without whom the pictures `face`, `show`, `walk` and `thing` are others.
  */
 export function createScreens(rows, { words, lines, palettes = SCREEN_PALETTES, faces, level = 1, built = buildScreens(rows, { faces }) }) {
   const { panels, lights, face } = built,
     sets = SCREEN_PALETTES.map((_, i) => palettes[i % palettes.length]);
-  const uniforms = {
+  const { sheet, breadths } = createScreenSheet({ words, lines }),
+    nobody = new THREE.DataTexture(new Uint8Array(4), 1, 1),
+    uniforms = {
       uScreens: { value: tableOf(panels, words.length, palettes.length) },
-      uScreenWords: { value: createScreenSheet({ words, lines }) },
+      uScreenWords: { value: sheet },
+      uScreenBreadths: { value: breadths },
+      uScreenCast: { value: nobody },
+      uScreenCastCounts: { value: new THREE.Vector3() },
       uScreenPalettes: { value: sets.flat().map(linear) },
       uScreenSeconds: { value: 0 },
       uScreenLevel: { value: level },
@@ -137,6 +147,10 @@ export function createScreens(rows, { words, lines, palettes = SCREEN_PALETTES, 
     update(seconds) {
       uniforms.uScreenSeconds.value = seconds;
     },
+    setCast(cast) {
+      uniforms.uScreenCast.value = cast?.texture ?? nobody;
+      uniforms.uScreenCastCounts.value.fromArray(cast?.counts ?? [0, 0, 0]);
+    },
     setLevel(to) {
       uniforms.uScreenLevel.value = to;
     },
@@ -145,6 +159,7 @@ export function createScreens(rows, { words, lines, palettes = SCREEN_PALETTES, 
       material.dispose();
       uniforms.uScreens.value.dispose();
       uniforms.uScreenWords.value.dispose();
+      nobody.dispose();
     },
   };
 }

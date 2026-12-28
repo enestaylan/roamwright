@@ -8,8 +8,27 @@
  * @module
  */
 
+import { CAST_SHEET } from './screen-cast-sheet.js';
+
 /** The kinds of picture there are, in the order the shader counts them. */
-export const SCREEN_SHOTS = Object.freeze(['silk', 'words', 'land', 'bottle', 'shapes', 'eye', 'lights', 'stage', 'bars', 'sea']);
+export const SCREEN_SHOTS = Object.freeze([
+  'silk',
+  'words',
+  'land',
+  'bottle',
+  'shapes',
+  'eye',
+  'lights',
+  'stage',
+  'bars',
+  'sea',
+  'city',
+  'flight',
+  'face',
+  'show',
+  'walk',
+  'thing',
+]);
 
 /** How the sheet of words is divided: so many words to a row, so many rows of them, and under them so many rows of a running line each. */
 export const WORD_SHEET = Object.freeze({ columns: 4, rows: 14, lines: 4, width: 2048, height: 2048 });
@@ -41,7 +60,9 @@ const float = number => number.toFixed(6);
  */
 export const screenPictures = /* glsl */ `
 uniform highp sampler2D uScreens;
-uniform sampler2D uScreenWords;
+uniform sampler2D uScreenWords, uScreenCast;
+uniform float uScreenBreadths[${WORD_SHEET.columns * WORD_SHEET.rows}];
+uniform vec3 uScreenCastCounts;
 uniform vec3 uScreenPalettes[${PALETTES * 3}];
 float shotHash(float n) { return fract(sin(n * 91.3458 + 4.117) * 47453.5453); }
 float shotHash2(vec2 p) { vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973)); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
@@ -55,6 +76,17 @@ float shotWord(float which, vec2 at, float high, float grain) {
   vec2 spot = vec2((mod(n, ${float(WORD_SHEET.columns)}) + cell.x) * ${float(word)}, (floor(n / ${float(WORD_SHEET.columns)}) + 1.0 - cell.y) * ${float(row)});
   return smoothstep(0.35, 0.65, textureLod(uScreenWords, spot, clamp(log2(max(grain / high * ${float(WORD_SHEET.height * row)}, 1.0)), 0.0, 5.0)).r);
 }
+// how high a name is set so that it is whole within a room, and no higher than told
+float shotFits(float which, float room, float highest) { return min(highest, room * 0.25 / uScreenBreadths[int(mod(which, ${float(WORD_SHEET.columns * WORD_SHEET.rows)}))]); }
+// one of those filmed, cut out: at is its place in its picture, 0 to 1, grain a point's size there
+// whom a picture shows: the next in the row at each cut, and beside it another
+float shotTurn; float shotWho(float k, float many) { return mod(shotTurn + k, max(many, 1.0)); }
+vec4 shotCast(float which, vec2 at, float grain) {
+  if (at.x < 0.004 || at.x > 0.996 || at.y < 0.004 || at.y > 0.996) return vec4(0.0);
+  vec2 cell = vec2(mod(which, ${float(CAST_SHEET.columns)}), floor(which / ${float(CAST_SHEET.columns)})), sheet = vec2(${float(CAST_SHEET.columns)}, ${float(CAST_SHEET.rows)});
+  return textureLod(uScreenCast, (cell + at) / sheet, clamp(log2(max(grain * float(textureSize(uScreenCast, 0).x) / sheet.x, 1.0)), 0.0, 4.0));
+}
+vec3 shotOver(vec3 behind, vec4 cut) { return behind * (1.0 - clamp(cut.a, 0.0, 1.0)) + cut.rgb; }
 float shotLine(float x, float y, float grain) {
   float n = floor(x / ${float(lineLong)}), along = fract(x / ${float(lineLong)});
   return textureLod(uScreenWords, vec2(along, ${float(linesFrom)} + (mod(n, ${float(WORD_SHEET.lines)}) + 1.0 - y) * ${float(lineHigh)}), clamp(log2(max(grain * ${float(WORD_SHEET.height * lineHigh)}, 1.0)), 0.0, 4.0)).r;
@@ -66,6 +98,8 @@ vec3 shotSilk(vec2 q, float t, float s, vec3 a, vec3 b, vec3 c) {
   return mix(b, a, fold) * (0.35 + 0.8 * fold) + c * sheen * 0.55;
 }
 vec3 shotLand(vec2 q, float t, float s, vec3 a, vec3 b, vec3 c) {
+  // (a land has colours of its own; the picture's only tint them)
+  float hour = shotHash(s + 8.0); a = mix(hour < 0.5 ? vec3(0.62, 0.3, 0.2) : vec3(0.2, 0.42, 0.66), a, 0.3); b = mix(hour < 0.5 ? vec3(0.09, 0.1, 0.24) : vec3(0.05, 0.16, 0.17), b, 0.3); c = mix(hour < 0.5 ? vec3(1.0, 0.66, 0.3) : vec3(0.95, 0.93, 0.85), c, 0.3);
   float pan = t * 0.02 + s * 9.0, level = -0.16; vec2 at = q; float wet = 0.0;
   if (q.y < level) { wet = 1.0; at.y = 2.0 * level - q.y; at.x += (shotNoise(vec2(q.x * 7.0, q.y * 60.0 - t * 1.3)) - 0.5) * 0.12 * (level - q.y + 0.08); }
   vec2 sun = vec2(0.35 * sin(s * 5.0), 0.13);
@@ -129,10 +163,10 @@ vec3 shotLights(vec2 q, float t, float s, vec3 a, vec3 b, vec3 c) {
   }
   return seen;
 }
-vec3 shotStage(vec2 q, float t, float s, vec3 a, vec3 b, vec3 c, float name, float grain) {
+vec3 shotStage(vec2 q, float t, float s, vec3 a, vec3 b, vec3 c, float name, float wide, float grain) {
   float wash = smoothstep(0.9, 0.0, length(q - vec2(0.35 * sin(t * 0.35 + s * 4.0), 0.1))); vec3 seen = mix(b, a, wash) * (0.5 + 0.75 * wash);
   float ray = 0.5 + 0.5 * sin(atan(q.y + 0.9, q.x) * 22.0 + t * 0.4); seen += c * 0.08 * ray;
-  seen = mix(seen, c, 0.85 * shotWord(name, q - vec2(0.12 * sin(t * 0.13), 0.12), 0.62, grain));
+  seen = mix(seen, c, 0.85 * shotWord(name, q - vec2(0.03 * sin(t * 0.13) * wide, 0.12), shotFits(name, 0.86 * wide, 0.62), grain));
   return seen;
 }
 vec3 shotBars(vec2 q, float t, float s, vec3 a, vec3 b, vec3 c, float grain) {
@@ -141,30 +175,112 @@ vec3 shotBars(vec2 q, float t, float s, vec3 a, vec3 b, vec3 c, float grain) {
   return seen * (0.82 + 0.25 * in_) * (1.0 - 0.6 * (smoothstep(soft, 0.0, in_)));
 }
 vec3 shotSea(vec2 q, float t, float s, vec3 a, vec3 b, vec3 c) {
+  float hour = shotHash(s + 8.0); a = mix(hour < 0.6 ? vec3(0.09, 0.32, 0.5) : vec3(0.3, 0.2, 0.32), a, 0.14); b = mix(hour < 0.6 ? vec3(0.01, 0.07, 0.15) : vec3(0.03, 0.035, 0.1), b, 0.22); c = mix(hour < 0.6 ? vec3(0.9, 0.95, 0.95) : vec3(1.0, 0.6, 0.28), c, 0.14);
   float level = 0.2; if (q.y > level) return mix(c, a, smoothstep(level - 0.05, 0.75, q.y)) * (0.8 + 0.3 * shotNoise(vec2(q.x * 2.0 + t * 0.05, q.y * 7.0)));
   float deep = 0.07 / (level + 0.03 - q.y); vec2 at = vec2(q.x * deep * 9.0, deep * 14.0 + t * 0.7); float wave = shotNoise(at * 1.3) * 0.6 + shotNoise(at * 3.1 + t * 0.4) * 0.4;
   return mix(b, a, wave * 0.8) + c * smoothstep(0.7, 0.86, wave) * 0.8;
 }
+// a city by night, looked at from over the water, the lights of its streets going by
+vec3 shotCity(vec2 q, float t, float s, vec3 a, vec3 b, vec3 c, float grain) {
+  float shore = -0.24; vec2 at = q; float wet = 0.0;
+  if (q.y < shore) { wet = 1.0; at.y = 2.0 * shore - q.y; at.x += (shotNoise(vec2(q.x * 9.0, q.y * 70.0 - t * 1.1)) - 0.5) * 0.14 * (shore - q.y + 0.06); }
+  vec3 seen = mix(mix(vec3(0.75, 0.3, 0.16), a, 0.35), mix(vec3(0.02, 0.035, 0.11), b, 0.25), smoothstep(-0.28, 0.4, at.y + 0.05 * shotNoise(vec2(at.x * 2.0, at.y * 9.0) + t * 0.03)));
+  for (int i = 0; i < 3; i++) {
+    float k = float(i), many = 9.0 - 2.4 * k, x = at.x * many + t * (0.05 + 0.07 * k) + s * 40.0 + k * 13.0, n = floor(x), in_ = fract(x), h = shotHash(n + k * 57.0), high = shore + 0.1 + (0.5 - 0.11 * k) * h * h + 0.07 * shotHash(n * 3.0 + k);
+    float narrow = step(at.y, high - 0.07) + step(0.22, in_) * step(in_, 0.78); if (at.y > high || narrow < 0.5) continue;
+    vec2 pane = vec2(in_ * 7.0, (at.y - shore) * (62.0 - 12.0 * k)); float lit = step(0.52 + 0.2 * h, shotHash2(floor(pane) + n * 11.0 + k * 5.0)); vec2 within = fract(pane);
+    float shape = mix(smoothstep(0.12, 0.2, within.x) * smoothstep(0.88, 0.8, within.x) * smoothstep(0.2, 0.3, within.y), 0.45, smoothstep(0.004, 0.016, grain));
+    seen = mix(seen, vec3(0.012, 0.016, 0.035) * (3.0 - k), 0.94) + mix(vec3(1.0, 0.72, 0.36), c, 0.25) * lit * shape * (0.3 + 0.25 * k) * (0.6 + 0.6 * shotHash2(floor(pane) + 3.0));
+  }
+  if (wet < 0.5) { float run = at.y - shore - 0.012, car = shotHash2(vec2(floor(at.x * 26.0 - t * 1.9), 3.0 + s)); seen += (car > 0.6 ? vec3(1.0, 0.85, 0.6) : vec3(0.7, 0.05, 0.02)) * step(0.35, car) * smoothstep(0.008, 0.0, abs(run)) * smoothstep(0.5, 0.2, abs(fract(at.x * 26.0 - t * 1.9) - 0.5)); }
+  return wet > 0.5 ? seen * 0.62 + vec3(0.004, 0.008, 0.02) : seen;
+}
+// over the clouds, towards the light
+vec3 shotFlight(vec2 q, float t, float s, vec3 a, vec3 b, vec3 c) {
+  float level = 0.12, early = shotHash(s + 6.0); vec2 sun = vec2(0.3 * sin(s * 9.0), level + 0.1); float off = length(q - sun);
+  vec3 low = mix(early < 0.7 ? vec3(1.0, 0.55, 0.3) : vec3(0.7, 0.82, 0.92), c, 0.2), high = mix(early < 0.7 ? vec3(0.12, 0.2, 0.45) : vec3(0.06, 0.24, 0.6), a, 0.25);
+  vec3 sky = mix(low, high, smoothstep(level, level + 0.5, q.y)) + low * (0.9 * exp(-off * 9.0) + 0.9 * smoothstep(0.045, 0.035, off));
+  if (q.y > level + 0.03) return sky;
+  float deep = 0.12 / (level + 0.05 - q.y); vec2 at = vec2((q.x - sun.x) * deep * 7.0, deep * 8.0 + t * 0.6); float heap = 0.0, shaded = 0.0, share = 0.5; vec2 p = at;
+  for (int i = 0; i < 4; i++) { heap += share * shotNoise(p); shaded += share * shotNoise(p + vec2(0.0, 0.42)); p = p * 2.07 + 3.1; share *= 0.5; }
+  // heaps lit from where the light is, their near sides in shade, and the sea between them
+  float lit = clamp(0.42 + (heap - shaded) * 3.4, 0.0, 1.0), there = smoothstep(0.3, 0.5, heap);
+  vec3 cloud = mix(high * 0.55 + low * 0.08, low * 1.05 + 0.05, lit), sea = high * 0.2 + low * 0.5 * exp(-abs(q.x - sun.x) * 5.0) * smoothstep(0.35, 0.6, shotNoise(at * vec2(3.0, 9.0)));
+  return mix(mix(sea, cloud, there), low, 0.8 * smoothstep(level - 0.2, level + 0.03, q.y));
+}
+// a face, close, before a coloured ground with lights out of focus; the wall beside it is left to a name
+vec3 shotFace(vec2 q, vec2 size, float t, float s, vec3 a, vec3 b, vec3 c, float grain) {
+  float aside = size.x > 1.5 ? 0.22 * size.x * (shotHash(s + 2.0) < 0.5 ? 1.0 : -1.0) : 0.0, large = max(1.62 * (1.0 + 0.008 * t), (0.5 * size.y + 0.07) / 0.6);
+  vec3 seen = mix(b, a, smoothstep(1.1, 0.0, length(q - vec2(-aside * 0.4, 0.15)))) * (0.55 + 0.45 * smoothstep(-0.6, 0.6, q.y));
+  for (int i = 0; i < 5; i++) { float k = float(i), h = shotHash(k + s * 19.0); vec2 at = vec2((h - 0.5) * size.x * 1.2 + 0.05 * sin(t * 0.3 + k), (shotHash(k * 5.0 + s) - 0.4) * size.y); float r = 0.05 + 0.1 * shotHash(k + s * 3.0); seen += (k < 2.0 ? c : a) * 0.13 * smoothstep(r, r * 0.86, length(q - at)); }
+  vec2 at = (q - vec2(aside, 0.07)) / large + vec2(0.5, 0.628);
+  return shotOver(seen, shotCast(shotWho(0.0, uScreenCastCounts.x), at, grain / large));
+}
+// players on a stage under lamps that move, the title of their play over them
+vec3 shotShow(vec2 q, vec2 size, float t, float s, vec3 a, vec3 b, vec3 c, float name, float grain) {
+  float foot = -0.44 * size.y, up = q.y - foot; vec3 seen = b * (0.16 + 0.3 * smoothstep(size.y, 0.0, up)) + a * 0.05;
+  for (int i = 0; i < 5; i++) { float k = float(i), x = (k - 2.0) * 0.27 * size.x, lean = 0.34 * sin(t * (0.3 + 0.07 * k) + k * 2.0 + s * 6.0), off = abs(q.x - x - lean * (0.5 * size.y - q.y)); seen += mix(a, c, fract(k * 0.4)) * 0.4 * smoothstep(0.05 + 0.12 * (0.5 * size.y - q.y), 0.0, off) * (0.35 + 0.65 * smoothstep(-0.5, 0.5, q.y / size.y)); }
+  if (up < 0.0) seen = mix(a, b, 0.4) * (0.28 + 1.5 * (up + 0.06)); 
+  float many = size.x > 1.35 ? 3.0 : 1.0, large = min(0.86 * size.y, many > 1.0 ? 0.92 : 1.08);
+  for (int i = int(many) - 1; i >= 0; i--) {
+    float k = float(i), side = k < 0.5 ? 0.0 : k < 1.5 ? -1.0 : 1.0, tall = large * (k < 0.5 ? 1.0 : 0.84), who = shotWho(k, uScreenCastCounts.y);
+    vec2 at = vec2(q.x - side * min(0.62, 0.27 * size.x), up + (k < 0.5 ? 0.05 : 0.0)) / tall + vec2(0.5, 0.02);
+    seen = shotOver(seen, shotCast(uScreenCastCounts.x + who, at, grain / tall));
+  }
+  float high = shotFits(name, 0.88 * size.x, 0.3), deep = foot + 0.1 + high * 0.5; seen *= 1.0 - 0.72 * smoothstep(deep + high * 1.2, deep - high * 0.2, q.y);
+  seen = mix(seen, mix(c, vec3(1.0), 0.5), shotWord(name, q - vec2(0.0, deep), high, grain));
+  float line = 0.045, small = (q.y - foot - 0.02) / line; // who plays in it, too small to read from afar
+  if (small > 0.0 && small < 1.0 && abs(q.x) < 0.36 * size.x) seen = mix(seen, vec3(0.8), 0.7 * shotLine((q.x + 9.0 + s * 30.0) / line, small, grain / line));
+  return seen;
+}
+// clothes: somebody walks before their maker's name, which stands behind them as high as a door
+vec3 shotWalk(vec2 q, vec2 size, float t, float s, vec3 a, vec3 b, vec3 c, float name, float grain) {
+  float foot = -0.4 * size.y, up = q.y - foot; vec3 light = mix(mix(c, a, 0.28), vec3(0.82, 0.8, 0.77), 0.45), seen = light * (0.72 + 0.34 * smoothstep(0.9, 0.0, length(q - vec2(0.0, 0.1))));
+  if (up < 0.0) seen = light * (0.62 + 0.9 * (up + 0.12));
+  // on a wide one the name has a side to itself, on an upright one the room over their heads, else it lies before their feet
+  bool beside = size.x > 1.3, over = size.y > 1.45; float large = min(beside || over ? 0.95 * size.y : 0.9, 1.3), high = shotFits(name, beside ? 0.5 * size.x : 0.92 * size.x, 0.42);
+  vec2 stands = beside ? vec2(-0.23 * size.x, 0.05) : over ? vec2(0.0, foot + large + 0.02 + 0.6 * high) : vec2(0.0, foot + 0.02); if (beside || over) seen = mix(seen, mix(a, b, 0.5), 0.92 * shotWord(name, q - stands, high, grain));
+  float many = size.x > 2.4 ? 3.0 : size.x > 1.7 ? 2.0 : 1.0;
+  for (int i = 0; i < int(many); i++) {
+    float k = float(i), who = shotWho(k, uScreenCastCounts.y), x = (beside ? 0.27 * size.x : 0.0) + (k - 0.5 * (many - 1.0)) * 0.56 + 0.05 * sin(t * 0.12 + s * 6.0);
+    vec2 at = vec2(q.x - x, up) / large + vec2(0.5, 0.02);
+    seen *= 1.0 - 0.35 * smoothstep(0.2, 0.0, length(vec2(q.x - x, up * 4.0)));
+    if (up < 0.0) { vec4 mirrored = shotCast(uScreenCastCounts.x + who, vec2(at.x, 0.04 - at.y), grain * 3.0); seen = shotOver(seen, mirrored * 0.22 * smoothstep(-0.1, 0.0, up)); }
+    seen = shotOver(seen, shotCast(uScreenCastCounts.x + who, at, grain / large));
+  }
+  if (!beside && !over) { float off = (q.y - stands.y) / (high * 1.2); seen = mix(seen * (1.0 - 0.3 * exp(-off * off)), mix(a, b, 0.7) * 0.6, shotWord(name, q - stands, high, grain)); }
+  return seen;
+}
+// a thing for sale on a dark mirror
+vec3 shotThing(vec2 q, vec2 size, float t, float s, vec3 a, vec3 b, vec3 c, float grain) {
+  float floor_ = -0.2, large = min(1.18 * size.y, size.x * 0.96), who = uScreenCastCounts.x + uScreenCastCounts.y + shotWho(0.0, uScreenCastCounts.z); bool below = q.y < floor_; float up = below ? floor_ - q.y : q.y - floor_;
+  vec3 seen = mix(b * 0.35, mix(a, c, 0.3), smoothstep(0.75, 0.0, length(vec2(q.x, up) * vec2(0.7, 1.3)))) * (below ? 0.35 : 1.0);
+  vec4 cut = shotCast(who, vec2(q.x, up) / large + vec2(0.5, 0.085), grain / large);
+  return shotOver(seen, below ? cut * 0.35 * smoothstep(0.3, 0.0, up) : cut);
+}
 vec3 screenPicture(int panel, vec2 at, float grain, float seconds) {
-  vec4 one = texelFetch(uScreens, ivec2(0, panel), 0), two = texelFetch(uScreens, ivec2(1, panel), 0), three_ = texelFetch(uScreens, ivec2(2, panel), 0);
-  float least = min(one.x, one.y); vec2 metres = (at - 0.5) * one.xy, q = metres / least; grain /= least;
+  vec4 one = texelFetch(uScreens, ivec2(0, panel), 0), two = texelFetch(uScreens, ivec2(1, panel), 0), three_ = texelFetch(uScreens, ivec2(2, panel), 0), five = texelFetch(uScreens, ivec2(4, panel), 0);
+  // all is composed about the stretch that is seen from one place, and comes again where the screen goes on round a drum
+  float least = min(five.y, one.y); vec2 metres = vec2(at.x * one.x - five.x, (at.y - 0.5) * one.y), q = metres / least, size = vec2(five.y, one.y) / least; grain /= least;
+  if (five.z > 0.0) q.x = mod(q.x + 0.5 * five.z / least, five.z / least) - 0.5 * five.z / least;
   if (three_.w > 0.5) {
     // a running line, its letters made of the lamps that are there
     float x = at.x * one.x / one.y + seconds * two.w / one.y; vec3 ink = uScreenPalettes[int(three_.x) * 3 + 2]; float lit = shotLine(x + one.z * 50.0, at.y, grain * least / one.y);
     return uScreenPalettes[int(three_.x) * 3 + 1] * 0.12 + ink * lit * 1.1;
   }
-  float spent = seconds + two.y, shot = two.x > 0.0 ? floor(spent / two.x) : 0.0, t = two.x > 0.0 ? spent - shot * two.x : 0.0, s = shotHash(one.z * 57.0 + shot * 1.37), slow = two.x > 0.0 ? t : 3.0;
+  float spent = seconds + two.y, shot = two.x > 0.0 ? floor(spent / two.x) : 0.0, t = two.x > 0.0 ? spent - shot * two.x : 0.0, s = shotHash(one.z * 57.0 + shot * 1.37), slow = two.x > 0.0 ? t : 3.0; shotTurn = shot + float(panel);
   int set = three_.x < 0.0 ? int(shotHash(s * 77.0) * ${float(PALETTES - 0.001)}) : int(three_.x);
   vec3 a = uScreenPalettes[set * 3], b = uScreenPalettes[set * 3 + 1], c = uScreenPalettes[set * 3 + 2];
   // which of the kinds it may show: the so-manieth that is among them
   int may = int(one.w + 0.5), many = 0; for (int i = 0; i < ${SCREEN_SHOTS.length}; i++) many += (may >> i) & 1;
   int left = int(shotHash(s * 13.0 + 0.5) * (float(many) - 0.001)), kind = 0; for (int i = 0; i < ${SCREEN_SHOTS.length}; i++) if (((may >> i) & 1) == 1) { if (left == 0) { kind = i; break; } left--; }
-  float name = three_.y + floor(shotHash(one.z * 9.0 + (three_.z > 1.5 ? floor(s * 3.0) : 0.0)) * three_.z), wide = one.x / least, fits = min(0.9, wide * 0.27);
+  float name = three_.y + floor(shotHash(one.z * 9.0 + (three_.z > 1.5 ? floor(s * 3.0) : 0.0)) * three_.z), wide = size.x;
+  if ((kind == 12 && uScreenCastCounts.x < 0.5) || ((kind == 13 || kind == 14) && uScreenCastCounts.y < 0.5) || (kind == 15 && uScreenCastCounts.z < 0.5)) kind = kind == 12 ? 5 : kind == 13 ? 7 : kind == 14 ? 0 : 3; // nobody has come to be filmed
   vec3 seen;
   if (kind == 0) seen = shotSilk(q, slow, s, a, b, c);
   else if (kind == 1) {
-    vec3 ground = s < 0.5 ? mix(a, b, 0.5 + 0.5 * sin(q.x * 1.5 + slow * 0.4)) : a; float high = fits * (1.0 + 0.02 * slow);
-    if (one.y > one.x * 1.15) { seen = ground; for (int i = 0; i < 4; i++) seen = mix(seen, i == int(mod(slow * 1.5, 4.0)) ? c : mix(ground, c, 0.35), shotWord(name, q - vec2(0.0, (1.5 - float(i)) * high * 1.15), high, grain)); }
+    vec3 ground = s < 0.5 ? mix(a, b, 0.5 + 0.5 * sin(q.x * 1.5 + slow * 0.4)) : a; float high = shotFits(name, 0.88 * wide, 0.8) * (0.94 + 0.007 * min(slow, 9.0));
+    if (one.y > one.x * 1.15) { seen = ground; for (int i = 0; i < 4; i++) seen = mix(seen, i == int(mod(slow * 1.5, 4.0)) ? c : mix(ground, c, 0.35), shotWord(name, q - vec2(0.0, (1.5 - float(i)) * min(high * 1.5, 0.22 * size.y)), high, grain)); }
     else { seen = mix(ground, c, shotWord(name, q - vec2(0.0, 0.04), high, grain)); }
   }
   else if (kind == 2) seen = shotLand(q, slow, s, a, b, c);
@@ -172,13 +288,23 @@ vec3 screenPicture(int panel, vec2 at, float grain, float seconds) {
   else if (kind == 4) seen = shotShapes(q, slow, s, a, b, c, grain);
   else if (kind == 5) seen = shotEye(q, slow, s, a, b, c);
   else if (kind == 6) seen = shotLights(q, slow, s, a, b, c);
-  else if (kind == 7) seen = shotStage(q, slow, s, a, b, c, name, grain);
+  else if (kind == 7) seen = shotStage(q, slow, s, a, b, c, name, wide, grain);
   else if (kind == 8) seen = shotBars(q, slow, s, a, b, c, grain);
-  else seen = shotSea(q, slow, s, a, b, c);
+  else if (kind == 9) seen = shotSea(q, slow, s, a, b, c);
+  else if (kind == 10) seen = shotCity(q, slow, s, a, b, c, grain);
+  else if (kind == 11) seen = shotFlight(q, slow, s, a, b, c);
+  else if (kind == 12) seen = shotFace(q, size, slow, s, a, b, c, grain);
+  else if (kind == 13) seen = shotShow(q, size, slow, s, a, b, c, name, grain);
+  else if (kind == 14) seen = shotWalk(q, size, slow, s, a, b, c, name, grain);
+  else seen = shotThing(q, size, slow, s, a, b, c, grain);
   // whose picture it is stands small at one side or under it
-  if (kind != 1 && kind != 7) {
-    bool aside = kind == 3 && wide > 1.6; float high = aside ? min(0.42, wide * 0.13) : min(0.26, wide * 0.17); vec2 where_ = aside ? vec2(-0.2 * wide, 0.05) : vec2(0.0, kind == 5 || kind == 2 ? -0.38 : -0.36);
-    float bright = dot(seen, vec3(0.3, 0.5, 0.2)); seen = mix(seen, bright > 0.55 ? b * 0.5 : vec3(1.0), 0.95 * shotWord(name, q - where_, high, grain));
+  if (kind != 1 && kind != 7 && kind != 13 && kind != 14) {
+    bool aside = (kind == 3 && wide > 1.6) || (kind == 12 && wide > 1.5); float room = aside ? 0.46 * wide : 0.8 * wide, high = shotFits(name, room, aside ? 0.36 : 0.2);
+    vec2 where_ = aside ? vec2(kind == 3 || shotHash(s + 2.0) < 0.5 ? -0.24 * wide : 0.24 * wide, 0.02) : vec2(0.0, -0.5 * size.y + max(0.1, high * 0.75));
+    // dark letters on a light ground, else white ones, with a little shade behind them
+    bool dark = dot(a, vec3(0.3, 0.55, 0.15)) > 0.42 && (kind == 0 || kind == 4 || kind == 8 || kind == 12) && aside; vec2 off = (q - where_) / vec2(room * 0.62, high * 1.3);
+    if (!dark) seen *= 1.0 - 0.42 * exp(-dot(off, off) * 1.4);
+    seen = mix(seen, dark ? b * 0.25 : vec3(1.0), 0.95 * shotWord(name, q - where_, high, grain));
   }
   return seen;
 }

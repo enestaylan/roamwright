@@ -25,6 +25,7 @@ import { along, wayThrough } from '../../math/plane/ways.js';
 import { SIDE, SURFACE, wallFrame } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
 
+const SEEN_BENT = 1.1; // radians: how far a line may turn altogether and still be read from one place
 const SMOOTH = 0.5; // radians: a line that turns less than this between two pieces is one that bends, not one that is folded
 const LIGHT_PIECE = 11; // metres: a wider screen lights what is round it as several
 const STEEL = C(0x2a2c2e),
@@ -55,6 +56,8 @@ const LATTICE_STEP = 3.2; // metres between the posts of an open frame
  * @property {number} [hold=8] Seconds each is held before the next; 0 for a poster that stays.
  * @property {number} [colours] Which set of `SCREEN_PALETTES` or of those given; a new one each time if not given.
  * @property {number[]} [words] `[first, how many]` of the names given are its own; three of all, others than its neighbours', if not given.
+ * @property {number[]} [room] `[from, to]`, shares of its breadth, where names and people stand, for one whose rest is hidden from where it is mostly seen; its
+ *   {@link ScreenPanel} `flat` if not given.
  * @property {number} [run=0] Metres a second at which letters run along it, instead of pictures.
  * @property {number} [bright=1] How bright it is beside the others.
  * @property {number} [pitch=0.01] Metres from one of its lamps to the next, seen from near by.
@@ -68,6 +71,8 @@ const LATTICE_STEP = 3.2; // metres between the posts of an open frame
  * @property {number} cell Its number among the row's.
  * @property {number} width Metres along its line.
  * @property {number} height Metres.
+ * @property {number[]} flat `[from, to]`, metres along it: the longest stretch that one sees from one place, not folded round a corner nor bent out of sight.
+ * @property {number} times How often the picture comes one beside the other, so that one round a drum is whole from every side; 1 on all others.
  */
 
 /**
@@ -123,6 +128,26 @@ const outOf = (a, b) => {
   return [-(b.z - a.z) / long, (b.x - a.x) / long];
 };
 
+// The longest stretch of a screen that is read from one place.
+function flatOf(points) {
+  const turns = points.map((point, i) => {
+    if (!i || i + 1 === points.length) return 0;
+    const [before, after] = [outOf(points[i - 1], point), outOf(point, points[i + 1])];
+    return Math.acos(Math.min(1, before[0] * after[0] + before[1] * after[1]));
+  });
+  let best = [0, 0];
+  for (let i = 0; i + 1 < points.length; i++) {
+    let turned = 0,
+      j = i + 1;
+    for (; j + 1 < points.length && turns[j] < SMOOTH && turned + turns[j] < SEEN_BENT; j++) turned += turns[j];
+    const stretch = [points[i].s - points[0].s, points[j].s - points[0].s];
+    if (stretch[1] - stretch[0] > best[1] - best[0]) best = stretch;
+  }
+  const whole = points.at(-1).s - points[0].s,
+    times = turns.some(turn => turn >= SMOOTH) ? 1 : Math.max(1, Math.round(whole / (best[1] - best[0])));
+  return times > 1 ? { flat: [0, whole / times], times } : { flat: best, times };
+}
+
 function layFace(face, points, [y0, y1], width, panel) {
   points.slice(1).forEach((to, i) => {
     const from = points[i],
@@ -172,15 +197,17 @@ function layLattice(faces, points, foot, [, top], deep) {
   faces.use(SURFACE.metal, POSTS, 0.4, 0);
   points.slice(1).forEach((to, i) => {
     const { frame, length } = wallFrame([points[i].x, points[i].z], [to.x, to.z], 0),
-      wide = Math.max(1, Math.round(length / LATTICE_STEP)),
+      // at a corner it keeps behind the picture round it too, in whose plane its own posts would else stand
+      [begin, end] = [i ? deep + 0.2 : 0, length - (i + 2 < points.length ? deep + 0.2 : 0)],
+      wide = Math.max(1, Math.round((end - begin) / LATTICE_STEP)),
       high = Math.max(1, Math.round((top - foot) / LATTICE_STEP)),
-      u = k => (length * k) / wide,
+      u = k => begin + ((end - begin) * k) / wide,
       v = k => foot + ((top - foot) * k) / high,
       [near, far] = [-deep - 0.1, -deep - 1.5];
     faces.place(frame);
     for (let k = 0; k <= wide; k++) for (const out of [near, far]) faces.bar([u(k), foot, out], [u(k), top, out], 0.07);
     for (let j = 0; j <= high; j++) {
-      for (const out of [near, far]) faces.bar([0, v(j), out], [length, v(j), out], 0.05);
+      for (const out of [near, far]) faces.bar([begin, v(j), out], [end, v(j), out], 0.05);
       for (let k = 0; k <= wide; k++) faces.bar([u(k), v(j), near], [u(k), v(j), far], 0.04);
       if (j < high) for (let k = 0; k < wide; k++) faces.bar([u(k + (j % 2)), v(j), far], [u(k + 1 - (j % 2)), v(j + 1), far], 0.035);
     }
@@ -230,7 +257,7 @@ export function buildScreens(rows, { faces } = {}) {
           foot = y + up[0] + j * (tall + gap),
           span = [foot, foot + tall],
           points = stretch(way, from, from + wide),
-          panel = panels.push({ row, cell: j * columns + i, width: wide, height: tall }) - 1;
+          panel = panels.push({ row, cell: j * columns + i, width: wide, height: tall, ...flatOf(points) }) - 1;
         layFace(face, points, span, wide, panel);
         if (faces) layFrame(faces, points, span, { rim, deep: Math.min(0.3, out * 0.8) });
         const pieces = Math.max(1, Math.ceil(wide / LIGHT_PIECE), Math.min(6, points.length - 1));
