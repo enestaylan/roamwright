@@ -24,7 +24,7 @@ const ROWS = 9,
   LINES = 7,
   crest = share => (share < 0.62 ? sstep(0, 0.62, share) : 1 - sstep(0.62, 1, share)); // from the windward edge, 0, to the lee, 1
 
-/** The drift. It is drawn with natural rock. */
+/** The drift. It is drawn with natural rock, unless told another stuff: soft ash or snow shows no stone. */
 export const windDrift = definePart(
   'windDrift',
   {
@@ -35,6 +35,7 @@ export const windDrift = definePart(
     sand: [0xcdb586],
     vary: [0.04, 0, 1],
     groundAt: [null], // the ground's height by place, `(x, z) => y`, in the frame the whole is built in; level if not said
+    stuff: ['rock'],
   },
   (into, own) => {
     const { wide, deep, high, sunk, sand, vary } = own,
@@ -69,7 +70,7 @@ export const windDrift = definePart(
           triangles.push(here, here - 1, here - LINES - 2, here, here - LINES - 2, here - LINES - 1);
         }
       }
-    within(into, 'rock', own, builder => writeShared(builder, corners, triangles, C(sand, vary, chance)));
+    within(into, own.stuff, own, builder => writeShared(builder, corners, triangles, C(sand, vary, chance)));
     return {};
   },
 );
