@@ -16,7 +16,7 @@ const LIT_FROM = /* glsl */ `vec4 pool = texture2D(uLampMap, (vStands.xz + turne
 // Low over a street the shops' windows and signs shine on whoever goes by, and the sky over a town is never quite dark.
 const LIT_AMONG_SHOPS = /* glsl */ `vec4 pool = texture2D(uLampMap, (vStands.xz + turned.xz * 0.9 - uLampRect.xy) * uLampRect.zw);
           float lamp = pool.r;
-          vec3 besides = uGlowColours * pool.gba * mix(0.75, 0.4, abs(over)) + vec3(0.24, 0.25, 0.33) * (0.7 + 0.3 * over);`;
+          vec3 besides = uGlowColours * pool.gba * mix(0.75, 0.4, abs(over)) + vec3(0.34, 0.34, 0.42) * (0.75 + 0.25 * over);`;
 const DUSK = [0.15, 0.65]; // how dark it is as the first and the last flame is lit
 
 /**

@@ -143,7 +143,10 @@ export function raiseTower(heightAt) {
     if (!isLast) faces.bar([-half, top + 0.9, width - 0.08], [half, top + 0.9 + (door.height - start) / (steps + 1), width - 0.08], 0.022);
     else faces.bar([half, top + 0.95, width - 0.08], [-half, top + 0.95, width - 0.08], 0.022);
   }
-  // what the lamp over the door and the flood lamps' own spill throw on the ground
-  const lit = [round(door.angle, radius + 2.4), round(stair.from + 0.4, radius + 2), round(-1.2, radius + 3)].map(([px, pz]) => ({ x: px, z: pz, height: 3.5, reach: 13, strength: 0.7 })); // prettier-ignore
+  // what the lamp over the door throws on the ground, and the washed stone all round the square
+  const lit = [
+    ...[round(door.angle, radius + 2.4), round(stair.from + 0.4, radius + 2)].map(([px, pz]) => ({ x: px, z: pz, height: 3.5, reach: 13, strength: 0.7 })),
+    ...Array.from({ length: 8 }, (_, i) => round((i / 8) * 2 * Math.PI, radius + 9)).map(([px, pz]) => ({ x: px, z: pz, height: 9, reach: 22, strength: 0.55 })),
+  ]; // prettier-ignore
   return { walls: faces, glass, lit };
 }
