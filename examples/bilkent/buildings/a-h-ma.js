@@ -11,6 +11,7 @@
  * @module
  */
 import { DRESSED, board, hose, picture, pots, seated, seats, studied } from '../dress.js';
+import { forUse } from '../house-uses.js';
 import { CHANGES, DAY, EVENING, LECTURES, OFFICE } from '../hours.js';
 import { TRADE } from '../notices.js';
 
@@ -310,7 +311,7 @@ const upper = floor => ({
     {
       link: room(`${plan('A', floor)}24`, 'office', 'foyer', [1.9, -38.2]),
       classes: ['25', '26'].map(number => plan('A', floor) + number),
-      lane: { name: 'storeLane', doors: [{ to: 'foyer', at: [28.3, -38.2] }] },
+      lane: { name: 'storeLane', ...forUse('store'), doors: [{ to: 'foyer', at: [28.3, -38.2] }] },
       eastRoom: `${plan('A', floor)}27`,
       laneSide: ['32', '33', '34', '35'].map(number => plan('H', floor) + number),
       // on the first floor one goes on from here over the lane into G
@@ -321,7 +322,7 @@ const upper = floor => ({
               ...OAKEN,
               doors: [open('corridorH', { wide: 1.8 }), { at: [69.6, -42.7], wide: 1.8, high: 2.4, kind: 'open', name: 'to G' }],
             }
-          : { name: 'storeH', doors: ['corridorH'] },
+          : { name: 'washroomH', ...forUse('washroom'), doors: ['corridorH'] },
       south: [
         room(`${plan('H', floor)}01`, 'office', 'corridorH', [31.6, -33.8]),
         room(`${plan('H', floor)}02`, floor === 2 ? 'meetingRoom' : 'office', 'corridorH', [46, -33.8]),
@@ -641,7 +642,7 @@ export default {
             },
             eastRoom: 'AZ27',
             laneSide: ['HZ57', 'HZ58', 'HZ59', 'HZ60'],
-            end: { name: 'storeH', doors: ['corridorH'] },
+            end: { name: 'washroomH', ...forUse('washroom'), doors: ['corridorH'] },
             south: [
               {
                 ...{ name: 'lobbyH', ...OAKEN },
@@ -768,7 +769,7 @@ export const around = {
       windows: { band: true, sill: 1, head: 2.3 },
       name: 'to G',
     }, // over the lane
-    { from: [56.3, 52.4], to: [56.5, 69.2], y: 7.5, wide: 2.6, high: 3, glazed: true, name: 'to V' },
+    { from: [56.1, 52.4], to: [56.3, 69.2], y: 7.5, wide: 3.4, high: 3, glazed: true, name: 'to V' },
   ],
 };
 

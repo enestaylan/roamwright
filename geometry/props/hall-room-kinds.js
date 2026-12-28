@@ -45,6 +45,7 @@ export const HALL_SHAPES = {
   pottedPlant: {
     title: 'Plant in a pot',
     usual: { wide: 0.5 },
+    takesRoom: ({ wide = 0.5 }) => ({ wide: wide + 0.4, deep: wide + 0.4, high: 1.4 }), // its leaves reach beyond the pot
     recipe: {
       pot: { part: vessel, outline: POT, high: 0.44, thick: 0.02, full: 0.86, color: 0xb9b4aa, drink: 0x33281e, wear: 0.1 },
       plant: { part: archingLeaves, on: 'pot.inside', wide: null, high: 1.5 },

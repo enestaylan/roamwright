@@ -106,6 +106,21 @@ test('a plate reads the number of its room: its sign, its name, or the next free
   assert.deepEqual(plates.map(({ told }) => [told.name.text, told.under.text]).sort(), [['101', ''], ['102', ''], ['Z04', 'Teacher']]); // prettier-ignore
 });
 
+test('pictures hang by their middle and benches stand along the wall, none before a door', () => {
+  const { dressed, building } = read(),
+    all = dressed('way', [
+      { thing: 'beamSeats', at: 'wall', every: 5, lies: true },
+      { thing: 'framedPicture', at: 'wall', every: 4, joint: 'middle', up: 1.6 },
+    ]),
+    seats = all.filter(({ thing }) => thing === 'beamSeats');
+  assert.ok(seats.length >= 2 && all.length > seats.length, JSON.stringify(all));
+  for (const { x, y, z } of seats) {
+    assert.equal(y, 0);
+    assert.ok(Math.min(z - 6, 8.4 - z) > 0.3, `${z}`); // off the wall
+    for (const door of building.doors) assert.ok(Math.hypot(x - door.x, z - door.z) > 0.8);
+  }
+});
+
 test('a world tells its own list: torches of a castle and curtains by its windows', () => {
   const { dressed } = read(),
     way = dressed('way', DRESSINGS.old),
@@ -120,5 +135,7 @@ test('a house says it for all its rooms, and a room for itself', () => {
   const bare = cornersOf(read().fitted('greek')),
     all = cornersOf(read({ style: { dressing: 'today' } }).fitted('greek'));
   assert.ok(all > bare + 1000, `${bare} and ${all}`);
+  for (const name of ['greek', 'way'])
+    assert.ok(cornersOf(read({ style: { dressing: 'old' } }).fitted(name)) > cornersOf(read().fitted(name)) + 500);
   assert.throws(() => read({ style: { dressing: 'tomorrow' } }).fitted('greek'), /There is no dressing "tomorrow"/);
 });

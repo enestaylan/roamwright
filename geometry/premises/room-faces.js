@@ -214,7 +214,7 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
       above = rooms.filter(each => each.under === room),
       hung = room.ceiling?.high ?? room.height - SLAB,
       lid = room.y + Math.min(hung, room.height - SLAB),
-      top = above.length || room.isOpenAbove ? room.y + room.height : lid,
+      top = room.isOpenAbove ? room.y + room.height : lid, // over it the wall of the storey above begins, a slab's thickness under its floor
       foot = room.over ? room.y - SLAB : room.y,
       loops = lines.map(line => line.flatMap(({ inner }) => inner).filter((p, i, all) => farFrom(p, all.at(i - 1)) > 0.002)),
       outer = loops.reduce((best, loop) => (polygonArea(loop) > polygonArea(best) ? loop : best)),

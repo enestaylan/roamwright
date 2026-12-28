@@ -42,16 +42,18 @@ import { innerWalls, lampPlaces } from './room-faces.js';
  * @property {'door' | 'window' | 'wall' | 'corner' | 'ceiling'} at What it is set beside: at each of them.
  * @property {'rooms' | 'ways' | string[]} [in] Only in rooms that have a `use`, only in those without one (corridors, halls, stairs), or only in those of these uses.
  * @property {number} [up=0] Metres of its joint over the floor. Beside a window, over its lower edge if `under` is not said; over a door, over its opening.
+ * @property {'foot' | 'middle'} [joint='foot'] Where the joint of what hangs on a wall is: a picture is hung by its middle.
  * @property {number} [below] In place of `up`: metres under the ceiling.
  * @property {number} [beside=0.15] Of 'door' and 'corner': metres from the opening's edge, or from the corner, to the thing. By a door it is on the side of the handle.
  * @property {boolean} [over] Of 'door': over its middle.
  * @property {boolean} [under] Of 'window': before the wall under it, on the floor, where that is high enough.
- * @property {boolean} [lies] Of 'door' and 'corner': it stands on the floor, a little off the wall, and keeps out of everybody's way.
+ * @property {boolean} [lies] Of 'door', 'wall' and 'corner': it stands on the floor, a little off the wall, and keeps out of everybody's way.
  * @property {'out' | 'way' | 'room'} [leads] Of 'door': only at one that leads out of doors, into a room without a use, or into one with a use.
  * @property {number} [every] Of 'wall' and 'ceiling': metres from one to the next. One in the middle, if not said.
  * @property {number} [most] No more than so many in a room.
  * @property {number} [chance=1] How likely each is, 0 to 1.
  * @property {number} [fits] It is made as wide as the window or the free wall, times this; at a window as high too.
+ * @property {string} [height='high'] The word it is told by how high the window is: a curtain is `long`.
  * @property {number} [each] Of what `fits`: the widest one may be, metres; a longer window has several side by side.
  * @property {number} [least=0] Of what `fits`: nothing where there is less room, metres.
  * @property {'back' | 'front'} [before] Of 'ceiling': before that wall of a room with a use, and looking at it, `beside` metres off.
@@ -95,7 +97,7 @@ export const DRESSINGS = Object.freeze({
   ],
   // a hall of stone or a house of timber, lit by fire
   old: [
-    { thing: 'curtain', at: 'window', in: 'rooms', fits: 1.25, each: 3, least: 0.6, up: 0.12, chance: 0.7 },
+    { thing: 'curtain', at: 'window', in: 'rooms', fits: 1.25, each: 3, least: 0.6, up: 0.12, height: 'long', chance: 0.7 },
     { thing: 'wallTorch', at: 'wall', in: 'ways', every: 5, up: 1.7 },
     { thing: 'wallSconce', at: 'wall', in: 'rooms', every: 4, up: 1.6 },
     { thing: 'pegRail', at: 'corner', in: 'rooms', beside: 0.3, up: 1.6, most: 1 },
@@ -107,8 +109,12 @@ const PLACES = ['door', 'window', 'wall', 'corner', 'ceiling'],
   HAIR = 0.02, // metres kept between two things
   OFF_WALL = 0.05, // metres from the wall to the back of what stands on the floor
   SILL_LEAST = 0.45, // metres: under a window lower than this no radiator goes
-  WAY = 1.3, // metres before a door that stay free on the floor, as wide as the door
+  WAY = 1.45, // metres before a door that stay free on the floor,
+  SHOULDERS = 0.6, // and past its ends
+  PAST = 1.1, // metres that stay free before what stands along a wall, for who walks past it
+  BESIDE = 0.2, // and beside it, for the shoulders of who comes through
   SHIFTS = [0, 0.3, -0.3, 0.6, -0.6, 1, -1], // metres it is moved along the wall to find room
+  CORNERS = [[-1, 0], [1, 0], [1, 1], [-1, 1]], // prettier-ignore
   LAMP = 0.75; // metres round a lamp's middle where nothing else hangs
 
 const spanOf = values => [Math.min(...values), Math.max(...values)];
@@ -224,12 +230,27 @@ export function dressRoom(building, room, within, { rules, taken = [], frame: bo
       ({ holes, frame, offset }) =>
       holes
         .filter(({ kind }) => kind !== 'window')
-        .map(({ u0, u1 }) => boxRound([[u0, 0], [u1, 0], [u0, WAY], [u1, WAY]].map(([u, out]) => [frame.x + frame.ax * u + frame.nx * (offset + out), frame.z + frame.az * u + frame.nz * (offset + out)]), room.y, room.y + 2)), // prettier-ignore
+        .map(({ u0, u1 }) => boxRound([[u0 - BESIDE, 0], [u1 + BESIDE, 0], [u0 - BESIDE, WAY], [u1 + BESIDE, WAY]].map(([u, out]) => [frame.x + frame.ax * u + frame.nx * (offset + out), frame.z + frame.az * u + frame.nz * (offset + out)]), room.y, room.y + 2)), // prettier-ignore
     ),
+    aisles = [], // and what is kept free before the things along the walls
     placed = [];
 
   for (const [index, rule] of rules.entries()) {
-    const { thing, at, most = Infinity, every, over, lies, beside = 0.15, told = {}, varies = {}, fits, least = 0 } = rule;
+    const {
+      thing,
+      at,
+      most = Infinity,
+      every,
+      over,
+      lies,
+      beside = 0.15,
+      told = {},
+      varies = {},
+      fits,
+      least = 0,
+      joint,
+      height: tall = 'high',
+    } = rule;
     if (!PLACES.includes(at)) throw new Error(`A rule for "${thing}" is \`at\` "${at}". It is one of ${PLACES.join(', ')}.`);
     if (at === 'wall' && room.told.hall) continue; // its floor climbs along its walls
     if (Array.isArray(rule.in) ? !rule.in.includes(use) : rule.in && (rule.in === 'rooms') !== Boolean(use)) continue;
@@ -244,13 +265,20 @@ export function dressRoom(building, room, within, { rules, taken = [], frame: bo
       const { wide, deep, high, back = deep / 2 } = sizeOf(words),
         [cos, sin] = [Math.cos(yaw), Math.sin(yaw)],
         corners = [[-wide / 2, -back], [wide / 2, -back], [wide / 2, deep - back], [-wide / 2, deep - back]].map(([u, v]) => [x + u * cos + v * sin, z - u * sin + v * cos]), // prettier-ignore
-        [low, top] = tests.hangs ? [y - high, y] : [y, y + Math.max(high, 0.02)],
+        [low, top] = tests.hangs ? [y - high, y] : joint === 'middle' ? [y - high / 2, y + high / 2] : [y, y + Math.max(high, 0.02)],
         area = boxRound(corners, room.y + low + 0.001, room.y + top - 0.001);
       if (top > lid + 0.01 || low < -0.01) return false;
       if (tests.isInside && !corners.every(([px, pz]) => within.some(part => insidePolygon(part, px, pz)))) return false;
-      const near = { ...area, x0: area.x0 - HAIR, x1: area.x1 + HAIR, z0: area.z0 - HAIR, z1: area.z1 + HAIR };
-      if (full.some(other => meets(near, other)) || (low < 1.9 && deep - back > 0.13 && ways.some(way => meets(near, way)))) return false;
+      const before =
+          lies && at !== 'door' && boxRound(CORNERS.map(([side, ahead]) => [side * (wide / 2 + SHOULDERS), ahead * (deep - back + PAST)]).map(([u, v]) => [x + u * cos + v * sin, z - u * sin + v * cos]), room.y + 0.1, room.y + 1.8), // prettier-ignore
+        near = { ...area, x0: area.x0 - HAIR, x1: area.x1 + HAIR, z0: area.z0 - HAIR, z1: area.z1 + HAIR };
+      if (
+        full.some(other => meets(near, other) || (before && meets(before, other))) ||
+        (low < 1.9 && deep - back > 0.13 && [...ways, ...aisles].some(way => meets(near, way)))
+      )
+        return false;
       full.push(area);
+      if (before) aisles.push(before);
       const own = Object.fromEntries(Object.entries(varies).map(([word, [from, to]]) => [word, from + (to - from) * chance()]));
       placed.push({ thing, x, y, z, yaw, told: { seed: seed * 31 + index * 101 + count, ...usual, ...told, ...words, ...own } });
       count++;
@@ -301,8 +329,8 @@ export function dressRoom(building, room, within, { rules, taken = [], frame: bo
           if (rule.under && low < SILL_LEAST) continue;
           for (let i = 0; i < many; i++) {
             const u = u0 + ((i + 0.5) * (u1 - u0)) / many;
-            if (rule.under) onWall(stretch, u, 0, fits ? { wide, high: Math.min(0.6, low - 0.2) } : {});
-            else onWall(stretch, u, top + (rule.up ?? 0), fits ? { wide, high: top - low + (rule.up ?? 0) } : {}, { hangs: true });
+            if (rule.under) onWall(stretch, u, 0, fits ? { wide, [tall]: Math.min(0.6, low - 0.2) } : {});
+            else onWall(stretch, u, top + (rule.up ?? 0), fits ? { wide, [tall]: top - low + (rule.up ?? 0) } : {}, { hangs: true });
           }
         }
       }
@@ -315,12 +343,13 @@ export function dressRoom(building, room, within, { rules, taken = [], frame: bo
             if (long * fits >= least) onWall(stretch, (from + to) / 2, height, { wide: Math.min(long * fits, rule.each ?? Infinity) });
             continue;
           }
-          const { wide } = sizeOf(),
+          const { wide, deep, back = deep / 2 } = sizeOf(),
+            out = lies ? { out: back + OFF_WALL, isInside: true } : {},
             many = every ? Math.max(long > every * 0.5 ? 1 : 0, Math.round(long / every)) : 1;
           if (long < wide + 0.1) continue;
           for (let i = 0; i < many; i++) {
             const u = from + ((i + 0.5) * long) / many;
-            SHIFTS.map(shift => Math.max(from + wide / 2 + 0.05, Math.min(to - wide / 2 - 0.05, u + shift))).some(each => onWall(stretch, each, height)); // prettier-ignore
+            SHIFTS.map(shift => Math.max(from + wide / 2 + 0.05, Math.min(to - wide / 2 - 0.05, u + shift))).some(each => onWall(stretch, each, lies ? 0 : height, {}, out)); // prettier-ignore
           }
         }
       }

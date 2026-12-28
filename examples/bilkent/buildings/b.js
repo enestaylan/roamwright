@@ -9,6 +9,7 @@
  * @module
  */
 import { DRESSED, board, hose, pots, seats } from '../dress.js';
+import { forUse } from '../house-uses.js';
 import { CHANGES, DAY, EVENING, LECTURES, OFFICE } from '../hours.js';
 import { COMPUTING, LAW } from '../notices.js';
 
@@ -105,7 +106,7 @@ const WOODEN = { top: { color: OAK } },
     { thing: 'sortingBins', against: 'left', along: 0.95 },
   ];
 
-const room = (name, use, corridor, outline, more) => ({ name, use, outline, doors: [{ to: corridor, along: 0.3 }], ...more }),
+const room = (name, use, corridor, outline, more) => ({ name, ...forUse(use), outline, doors: [{ to: corridor, along: 0.3 }], ...more }),
   // one comes into a classroom beside its board
   classroom = (name, corridor, outline) => ({
     ...room(name, LECTURE, corridor, outline),
@@ -206,11 +207,11 @@ export default {
     storey(
       3.4,
       {
-        north: [...named('classroom', 'B10', 'B11'), ...named(undefined, 'archive', 'plant')],
-        south: named(undefined, 'storeA', 'storeB', 'storeC'),
-        arm: named(undefined, 'storeD', 'storeE', 'storeF'),
+        north: [...named('classroom', 'B10', 'B11'), ...named('store', 'archive'), ...named('plant', 'plant')],
+        south: [...named('washroom', 'women', 'men'), ...named('store', 'storeC')],
+        arm: [...named('store', 'storeD'), ...named('plant', 'boilers'), ...named('store', 'storeF')],
         roundNorth: { name: 'lawBooks', use: BOOKS, serves: 'library', doors: ['galleryWest'], sign: 'HUKUK KİTAPLIĞI' },
-        roundEast: { name: 'storeG', doors: ['galleryEast'] },
+        roundEast: { name: 'storeG', ...forUse('store'), doors: ['galleryEast'] },
         hall: {},
         over: null,
       },

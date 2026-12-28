@@ -53,3 +53,20 @@ export const TRADE = [
   'Debate night\nIs growth\nstill good?',
   'Muhasebe I\nara sınav\nsonuçları asıldı',
 ];
+/** Of a house where teachers are taught. */
+export const TEACHING = [
+  'Okul deneyimi\nyerleştirme listesi\n2. kat panosu',
+  'Story hour\nreaders wanted\nSaturday 11.00',
+  'Ara sınav\nölçme ve değerlendirme\nPazartesi 13.40\nZ15',
+  'Puppet workshop\nbring one old sock\nThursday 17.30',
+  'Kayıp\nkırmızı kalem kutusu\nkantinde görüldü',
+  'Portfolio week\nhand in at the desk\nuntil Friday noon',
+];
+/** Of a house where tongues are taught. */
+export const TONGUES = [
+  'Speaking corner\ntea and mistakes\nevery Tuesday 17.40',
+  'Seviye sınavı\nsonuçlar 2. katta\nitirazlar cumaya dek',
+  'Tandem\nTürkçe - Deutsch\nleave your number below',
+  'Kelime yarışması\n4 kişilik takımlar\nÇarşamba 12.40',
+  'Found\nan umbrella with ducks\nroom 104',
+];

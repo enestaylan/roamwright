@@ -9,6 +9,7 @@
  * @module
  */
 import { DRESSED, board, hose, picture, pots, seated, seats, studied } from '../dress.js';
+import { forUse } from '../house-uses.js';
 import { CHANGES, DAY, EVENING, LECTURES, OFFICE } from '../hours.js';
 import { SCIENCE } from '../notices.js';
 
@@ -99,7 +100,10 @@ const upper = (index, letter) =>
       },
       beside: { ...room(`office${letter}Hall`, 'office'), doors: [{ to: 'hall', along: 0.72 }] },
       north: row([1, 2, 3, 4].map(number => `office${letter}${number}`), 'office', 'corridorEast'), // prettier-ignore
-      west: row([5, 6, 7, 8, 9].map(number => `office${letter}${number}`), 'office', 'corridorWest'), // prettier-ignore
+      west: [
+        ...row([5, 6, 7, 8].map(number => `office${letter}${number}`), 'office', 'corridorWest'), // prettier-ignore
+        { ...room('washroom', 'washroom', 'corridorWest'), ...forUse('washroom') },
+      ],
       first: ['A', 'B', 'C'].map(each => classroom(`class${letter}${each}`, 'corridorMiddle')), // prettier-ignore
       second: ['D', 'E'].map(each => classroom(`class${letter}${each}`, 'corridorMiddle')), // prettier-ignore
       last: [room(`seminar${letter}`, 'seminarRoom', 'corridorWest'), room(`computers${letter}`, 'computerRoom', 'corridorWest')],

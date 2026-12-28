@@ -9,6 +9,7 @@
  * @module
  */
 import { DRESSED, board, hose, seats } from '../dress.js';
+import { forUse } from '../house-uses.js';
 import { CHANGES, DAY, EVENING, LECTURES, OFFICE } from '../hours.js';
 import { SCIENCE } from '../notices.js';
 
@@ -270,7 +271,7 @@ export default {
           outer: room('labOptics', 'laboratory', 'corridorSouth'),
           cuts: [-4, 5.5, 15],
           rooms: [
-            { name: 'storeSouth', doors: ['corridorSouth'] },
+            { name: 'storeSouth', ...forUse('store'), doors: ['corridorSouth'] },
             ...['Z18', 'Z19', 'Z20'].map(name => ({ ...room(name, 'classroom', 'corridorSouth'), towards: '-x', sign: name })),
           ],
         },
@@ -286,7 +287,7 @@ export default {
               doors: ['corridorNorth', { at: [-28.8, -2.9], wide: 1, high: 2.1, leaves: 1, swings: 'out', name: 'side' }],
             },
             { name: 'Z04', ...classroom },
-            { name: 'storeNorth', doors: ['corridorNorth'] },
+            { name: 'washroom', ...forUse('washroom'), doors: ['corridorNorth'] },
           ],
           outer: room('labMechanics', 'laboratory', 'corridorNorth'),
           inner: room('porter', 'office', 'corridorNorth'),
@@ -310,7 +311,7 @@ export default {
         rooms: [
           ...['labD', 'labE'].map(name => room(name, 'laboratory', 'corridorNorth')),
           room('officeC', 'office', 'corridorNorth'),
-          { name: 'storeNorth', doors: ['corridorNorth'] },
+          { name: 'washroom', ...forUse('washroom'), doors: ['corridorNorth'] },
         ],
         outer: room('labF', 'laboratory', 'corridorNorth'),
         inner: room('officeD', 'office', 'corridorNorth'),
@@ -329,7 +330,7 @@ export default {
         cuts: [-20, -13.5, -7, -0.5, 6.2],
         rooms: [
           ...['officeE', 'officeF', 'officeG', 'officeH', 'officeI'].map(name => room(name, 'office', 'corridorNorth')),
-          { name: 'storeNorth', doors: ['corridorNorth'] },
+          { name: 'washroom', ...forUse('washroom'), doors: ['corridorNorth'] },
         ],
         outer: room('labC', 'laboratory', 'corridorNorth'),
         inner: room('officeJ', 'office', 'corridorNorth'),
@@ -351,7 +352,7 @@ export default {
         rooms: [
           ...['labC', 'labD'].map(name => room(name, 'laboratory', 'corridorNorth')),
           room('officeB', 'office', 'corridorNorth'),
-          { name: 'storeNorth', doors: ['corridorNorth'] },
+          { name: 'washroom', ...forUse('washroom'), doors: ['corridorNorth'] },
         ],
         outer: room('labE', 'laboratory', 'corridorNorth'),
         inner: room('officeC', 'office', 'corridorNorth'),

@@ -9,6 +9,7 @@
  * @module
  */
 import { DRESSED, board, hose, picture, pots, seated, seats, studied } from '../dress.js';
+import { forUse } from '../house-uses.js';
 import { CHANGES, DAY, EVENING, LECTURES, OFFICE } from '../hours.js';
 import { HEALTH, SCIENCE } from '../notices.js';
 
@@ -83,16 +84,6 @@ const BAR = [
     { thing: 'medicineCabinet', against: 'back', along: 0.35 },
     { thing: 'refrigerator', against: 'back', along: 0.6 },
     { thing: 'labSink', against: 'back', along: 0.92 },
-  ],
-  SHELVES = [
-    ...['left', 'right'].flatMap(against => [0.2, 0.5, 0.8].map(along => ({ thing: 'steelShelves', against, along }))),
-    { thing: 'filingCabinet', against: 'back', along: 0.5 },
-  ],
-  MACHINES = [
-    ...[0.12, 0.2, 0.28].map(along => ({ thing: 'equipmentRack', against: 'back', along })),
-    ...[0.5, 0.62].map(along => ({ thing: 'coolingBox', against: 'back', along })),
-    { thing: 'fuseBox', against: 'back', along: 0.8, off: 0, up: 1.3 },
-    { thing: 'ladder', against: 'left', along: 0.5 },
   ];
 
 // The strip at the east side, the same on both upper floors: a classroom at its north end, and the stair, which opens on the way along the foyer.
@@ -215,7 +206,7 @@ const beds = [-59, -56.7, -54.4],
                         room('officeHealth', 'office', 'corridorHealth'),
                       ],
                     },
-                    { name: 'plant', use: MACHINES, doors: ['stair'], floor: { surface: 'concrete', colour: 0x9a9893 } },
+                    { name: 'plant', ...forUse('plant'), doors: ['stair'], floor: { surface: 'concrete', colour: 0x9a9893 } },
                   ],
                 },
               ],
@@ -258,7 +249,7 @@ const beds = [-59, -56.7, -54.4],
         {
           ...{ cut: 'z', at: [-65.2, -48.6] },
           parts: [
-            { name: 'archive', use: SHELVES, doors: [{ to: 'stair', at: [-0.8, -65.2] }] },
+            { name: 'archive', ...forUse('store'), doors: [{ to: 'stair', at: [-0.8, -65.2] }] },
             { name: 'stair', wall: GREY, things: [pots([4.9, -64.4], [4.9, -49.4])] },
             {
               name: 'washroom',

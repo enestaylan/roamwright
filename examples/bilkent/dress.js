@@ -4,12 +4,27 @@
  *
  * @module
  */
+import { DRESSINGS } from 'roamwright/geometry/premises/room-dressing.js';
 import { COMMON } from './notices.js';
+
+const TODAY = DRESSINGS.today,
+  ALONG = TODAY.findIndex(({ at }) => at === 'wall');
+// What stands and hangs in the corridors of a university besides what every house has: notices, benches of three seats, pictures of the students' own.
+const CORRIDORS = [
+  { thing: 'noticeBoard', at: 'wall', in: 'ways', every: 16, up: 0.95, told: { wide: 2, texts: COMMON } },
+  { thing: 'beamSeats', at: 'wall', in: 'ways', every: 13, lies: true, told: { count: 3 } },
+  { thing: 'framedPicture', at: 'wall', in: 'ways', every: 11, joint: 'middle', up: 1.6, chance: 0.7, told: { wide: 0.7, high: 0.95 } },
+  { thing: 'framedPicture', at: 'wall', in: ['office', 'meetingRoom'], every: 5, most: 2, joint: 'middle', up: 1.6, chance: 0.6, told: { wide: 0.6, high: 0.45 } }, // prettier-ignore
+  { thing: 'pegRail', at: 'corner', in: ['office'], beside: 0.25, up: 1.65, most: 1, told: { wide: 0.6 } },
+  { thing: 'pottedPlant', at: 'corner', in: 'ways', lies: true, beside: 0.02, most: 2, chance: 0.5, told: { wide: 0.5 } },
+  { thing: 'pottedPlant', at: 'corner', in: ['office', 'meetingRoom', 'seminarRoom'], lies: true, beside: 0.02, most: 1, chance: 0.5, told: { wide: 0.4 } }, // prettier-ignore
+];
 
 /** What a house's `style` says so that its rooms have what every room of a university has: switches, sockets, blinds, radiators, plates, detectors, signs. The
  *  plates say in the house's own language what a room is for. */
 export const DRESSED = {
-  dressing: 'today',
+  // what is large before what is small, and after what belongs to the doors and windows
+  dressing: [...TODAY.slice(0, ALONG), ...CORRIDORS, ...TODAY.slice(ALONG)],
   called: {
     classroom: 'Derslik',
     seminarRoom: 'Seminer Odası',
@@ -20,6 +35,11 @@ export const DRESSED = {
     waitingRoom: 'Bekleme',
     examinationRoom: 'Muayene Odası',
     meetingRoom: 'Toplantı Odası',
+    washroom: 'Tuvalet',
+    store: 'Depo',
+    plant: 'Teknik Servis',
+    library: 'Kitaplık',
+    kitchen: 'Mutfak',
   },
 };
 
@@ -37,7 +57,7 @@ export const board = (texts, ...places) => ({ thing: 'noticeBoard', wide: 2.4, y
  * @param {...number[]} places Each `[x, z, yaw]`, metres and radians.
  * @returns {object} A row for a room's `things`.
  */
-export const hose = (...places) => ({ thing: 'hoseCabinet', y: 0.7, places });
+export const hose = (...places) => ({ thing: 'hoseCabinet', y: 0.1, places });
 /**
  * Sets benches of three seats on a beam, for who waits by a door, each 0.34 m off the middle of its wall.
  *

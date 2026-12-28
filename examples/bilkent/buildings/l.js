@@ -1,0 +1,173 @@
+/**
+ * L: three low blocks of two storeys, LA, LB and LC, side by side and joined by a bar with one corridor through all three.
+ *
+ * The plan lies along the house's own walls. Its outline is from OpenStreetMap (© OpenStreetMap contributors, ODbL). Known: the outline, the one door with its
+ * ramp in the inner corner, the panels in two colours. All rooms and both stairs are a guess.
+ *
+ * @module
+ */
+import { DRESSED, board, pots } from '../dress.js';
+import { forUse } from '../house-uses.js';
+import { CHANGES, DAY, LECTURES, OFFICE } from '../hours.js';
+import { TONGUES } from '../notices.js';
+
+const BEIGE = 0xa8916f,
+  CREAM = 0xdad3be,
+  WHITE = 0xecebe6;
+
+const BLOCKS = ['LA', 'LB', 'LC'],
+  // `along` the way from the north: at the ends of the blocks their corridors are too narrow for a door
+  room = (name, use, corridor) => ({ name, ...forUse(use), doors: [{ to: corridor, along: corridor.endsWith('north') ? 0.7 : 0.3 }] });
+
+// One end of a block: rooms on both sides of its own corridor, which begins at the long one.
+const wing = (block, side, use, lines) => {
+  const corridor = `${block}corridor${side}`,
+    rooms = from => ({
+      cut: 'z',
+      at: lines,
+      parts: Array.from({ length: lines.length + 1 }, (_, i) => room(`${block}${side}${from + i}`, use, corridor)),
+    });
+  return [rooms(1), { name: corridor, sides: { corridor: 'open' } }, rooms(lines.length + 2)];
+};
+// Where the corridor widens between two blocks: two machines with drinks and a high table to stand at.
+const NICHE = [
+    { thing: 'glassRefrigerator', places: [[20.4, -2.2, Math.PI / 2], [20.4, -2.95, Math.PI / 2]] }, // prettier-ignore
+    { thing: 'highTable', wide: 0.7, places: [[24, -2.9]] },
+    { thing: 'sortingBins', places: [[27, -2.2, Math.PI]] },
+  ],
+  LINES = [-12.9, -10.7, -5, 4.8, 11.1, 13.3, 19.65, 28.4, 35, 37.2],
+  SOUTH_LINES = [-12.9, -10.7, -4.25, 5.35, 11.1, 13.3, 19.65, 28.3, 35, 37.2];
+
+const storey = (height, floor, lobby, more) => {
+  const ends = (side, lines) => BLOCKS.map((block, i) => wing(block, `${floor}${side}`, (i + floor) % 2 ? 'office' : 'classroom', lines)),
+    [northA, northB, northC] = ends('north', [-15.6]),
+    [southA, southB, southC] = ends('south', [4.6, 13]);
+  return {
+    ...{ height, ...more },
+    rooms: {
+      ...{ cut: 'z', at: [-6.1, -3.7] },
+      parts: [
+        {
+          cut: 'x',
+          at: LINES,
+          parts: [
+            ...northA,
+            { name: 'stairWest', sides: { corridor: 'open' } },
+            ...northB,
+            { name: 'stairEast', sides: { corridor: 'open' } },
+            ...northC,
+          ],
+        },
+        { name: 'corridor' },
+        {
+          cut: 'x',
+          at: SOUTH_LINES,
+          parts: [
+            ...southA,
+            { name: 'lobby', sides: { corridor: 'open' }, ...lobby },
+            ...southB,
+            { name: 'niche', sides: { corridor: 'open' }, things: NICHE },
+            ...southC,
+          ],
+        },
+      ],
+    },
+  };
+};
+
+/** The house as `readBuilding` takes it: two storeys, whole inside. */
+export default {
+  name: 'L Binası',
+  ...{ at: [59, -19], y: -0.9, turn: -0.05 },
+  outline: [
+    ...[[-11.3, 22.5], [-4.1, 22.4], [-4.5, 0], [5.3, -0.2], [5.6, 17.8], [13, 17.8], [13.1, 21.2], [20, 21], [19.5, -1.6], [28.1, -1.8]], // prettier-ignore
+    ...[[28.5, 17.2], [35.9, 17.1], [36, 20.5], [44, 20.3], [43.1, -25.1], [35.5, -25], [35.5, -21.6], [28.3, -21.4], [28.4, -10.4], [19.7, -10.2]], // prettier-ignore
+    ...[[19.5, -25.1], [12.2, -24.9], [12.2, -20.8], [4.7, -20.8], [4.8, -9.5], [-5.5, -9.2], [-5.7, -23.8], [-11.5, -23.8], [-11.5, -19.6], [-19.2, -19.6]], // prettier-ignore
+    ...[[-18.5, 18.6], [-11.4, 18.5]], // prettier-ignore
+  ],
+  style: {
+    ...DRESSED,
+    wall: {
+      surface: 'paint',
+      colour: 0xe9e5da,
+      wear: 0.18,
+      dado: { high: 1.1, surface: 'paint', colour: 0xc2b59c },
+      skirting: { colour: 0x7f796c, surface: 'granite' },
+    },
+    floor: { surface: 'tile', colour: 0xb8b2a4, wear: 0.3 },
+    door: { color: 0xb08a5c },
+  },
+  front: {
+    wall: { surface: 'panel', colour: CREAM, wear: 0.35 },
+    windows: { every: 3.1, width: 0.85, group: 2, gap: 0.12, sill: 1, head: 2.3, panes: [1, 1], frame: WHITE },
+    piers: { every: 3.1, width: 1.05, out: 0.03, surface: 'panel', colour: BEIGE },
+    crown: { kind: 'parapet', high: 0.45, surface: 'panel', colour: BEIGE },
+  },
+  // the ends of the blocks: blind and brown
+  fronts: [[-15, 18.5], [-8, 22.4], [9, 17.8], [16.5, 21.1], [32, 17.1], [40, 20.4]].map(near => ({ near, wall: { colour: BEIGE }, windows: null, piers: null })), // prettier-ignore
+  storeys: [
+    storey(
+      3.75,
+      0,
+      {
+        doors: [
+          {
+            at: [0.4, -0.1],
+            wide: 1.1,
+            high: 2.2,
+            leaves: 1,
+            name: 'main',
+            glazed: { wide: 5.4, high: 2.8, across: 5, up: [2.3, 0.5], frame: WHITE },
+          },
+        ],
+        things: [
+          board(TONGUES, [-4, -1.8, Math.PI / 2]),
+          pots([4.6, -0.8]),
+          { thing: 'doormat', wide: 1.8, deep: 1.1, places: [[0.4, -1, 0]] },
+        ],
+      },
+      { stairs: [{ area: [-3.9, -8.9, 2.6, -6.4], up: '+x', turns: 1 }, { area: [20.6, -9.6, 27.1, -6.9], up: '+x', turns: 1 }] }, // prettier-ignore
+    ),
+    storey(3.75, 1),
+  ],
+};
+
+const COOLED = [
+  [0.35, [-19.05, 2.5, -Math.PI / 2], [-18.75, 11.6, -Math.PI / 2], [43.4, -14.2, Math.PI / 2], [44, 12.4, Math.PI / 2]],
+  [4.1, [-19.15, -8.4, -Math.PI / 2], [-18.85, 8.5, -Math.PI / 2], [43.55, -6.4, Math.PI / 2], [43.85, 5.6, Math.PI / 2]],
+];
+
+/** What stands outside it, in the plan's frame, heights over its ground floor: `things` as a room has them, `flights` as `layFlight` takes them (each foot is the
+ *  land's level there), `colonnades` and `bridges` as the questions on the form of a plan have them. */
+export const around = {
+  things: [
+    { thing: 'wallName', letters: { text: 'L', high: 0.55, out: 0.05, color: 0x4a4642 }, y: 3, places: [[4.4, -0.14, 0]] },
+    // the air conditioners, on brackets under the windows as their rooms got them
+    ...COOLED.map(([y, ...places]) => ({ thing: 'coolingBox', y, places })),
+    { thing: 'glassCanopy', wide: 5.6, deep: 1.7, high: 2.9, color: WHITE, places: [[0.4, -0.1, 0]] },
+  ],
+  // a ramp up to the door, along the wall
+  ramps: [{ from: [5, 1.3], to: [1.2, 1.3], y0: -0.22, y1: 0, width: 1.5, rail: { at: [1] } }],
+};
+
+/** Who is in it and when, for whoever lets people in: `use`, the things or the way of a room they use, `rooms` by name (all that have it, unless told), what they
+ *  do, which `share` of the places is taken (or how `many` there are), and the hours of the clock. */
+export const people = [
+  { use: 'tabletChair', does: 'listen', with: ['book'], share: 0.6, hours: LECTURES },
+  { use: 'whiteboard', does: 'teach', many: 1, hours: LECTURES },
+  { use: 'corridor', does: 'walk', many: 18, hours: CHANGES },
+  { use: 'corridor', does: 'walk', many: 3, hours: DAY },
+  { use: 'stair', does: 'walk', many: 6, hours: CHANGES },
+  { use: 'beamSeats', does: 'sit', with: ['book', 'phone'], share: 0.35, hours: DAY },
+  { use: 'swivelChair', does: 'write', share: 0.55, hours: OFFICE },
+  { rooms: ['lobby', 'niche'], does: 'talk', many: 4, hours: CHANGES },
+];
+
+/** Where one sees it best: `eye` and `look` as `[x, height over its ground floor, z]` in the plan's frame. */
+export const views = [
+  { name: 'front', eye: [-14, 0.9, 42], look: [6, 3, 8] },
+  { name: 'door', eye: [2.6, 1.2, 13], look: [0.2, 1.8, 0] },
+  { name: 'corridor', eye: [-17.4, 1.7, -4.9], look: [20, 1.4, -4.9] },
+  { name: 'lobby', eye: [4.4, 1.7, -3.2], look: [-3.4, 1.4, -1.2], fov: 72 },
+  { name: 'classroom', eye: [-13.6, 1.7, -3], look: [-18, 1.2, 2.4], fov: 68 },
+];
