@@ -169,6 +169,6 @@ export function createCrowdMinding({ isBlocked }) {
 export const minds = ({ look, holds }, focus, speed) =>
   holds?.ear && (focus === 'phone' || (focus === 'wait' && speed < 0.2))
     ? 'calls'
-    : look?.phone && focus !== 'talk' && speed < 0.2
+    : look?.phone && focus !== 'talk' && focus !== 'snap' && speed < 0.2
       ? 'phone'
       : focus;
