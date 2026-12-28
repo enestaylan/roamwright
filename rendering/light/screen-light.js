@@ -161,7 +161,7 @@ export function createScreenLight(screens, { bounds: { x0, x1, z0, z1 }, uniform
   return {
     update(renderer, whole = false) {
       const before = renderer.getRenderTarget(),
-        xr = renderer.xr.enabled;
+        inHeadset = renderer.xr.enabled;
       renderer.xr.enabled = false;
       renderer.setRenderTarget(bright);
       renderer.render(looks.scene, camera);
@@ -171,7 +171,7 @@ export function createScreenLight(screens, { bounds: { x0, x1, z0, z1 }, uniform
       renderer.setRenderTarget(map);
       renderer.render(reckons.scene, camera);
       renderer.setRenderTarget(before);
-      renderer.xr.enabled = xr;
+      renderer.xr.enabled = inHeadset;
       uniforms.uScreenLightGrid.value.w = strength;
     },
     setStrength(to) {
