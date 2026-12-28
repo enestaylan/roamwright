@@ -45,3 +45,11 @@ export const HEALTH = [
   'First aid course\ntwo Saturdays\nask at the desk',
   'Kayıp\nbir çift gözlük\namfi, son sıra',
 ];
+/** Of a house of economics and administration. */
+export const TRADE = [
+  'Vaka yarışması\ndört kişilik ekipler\nson gün 14 Kasım',
+  'Supply & demand\nproblem session\nThu 17.40',
+  'Staj semineri\nözgeçmiş nasıl\nyazılır?',
+  'Debate night\nIs growth\nstill good?',
+  'Muhasebe I\nara sınav\nsonuçları asıldı',
+];
