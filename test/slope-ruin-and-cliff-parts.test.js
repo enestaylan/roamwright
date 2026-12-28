@@ -198,7 +198,12 @@ test('stones from a cliff lie the larger the further they rolled', () => {
   close(size(places(1), false), size(places(1), true), 0.05, 'and all alike, if not told');
 });
 
-for (const [name, long] of [['plough', 2.2], ['palmFrond', 2.4], ['helmet', 0.3]]) // prettier-ignore
+for (const [name, long] of [
+  ['plough', 2.2],
+  ['palmFrond', 2.4],
+  ['helmet', 0.3],
+])
+  // prettier-ignore
   test(`${name}: made of real size, on the ground`, () => {
     const made = thing(name);
     assert.ok(made.length);
