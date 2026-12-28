@@ -477,19 +477,32 @@ const troughs = {
 export const around = {
   things: [troughs],
   flights: [{ from: [-5.8, -42.75], to: [0.4, -43.15], y0: -0.96, y1: 0, width: 7, steps: 6, colour: 0x4a4b4d }],
+  // slate flags before the main door, and on either side of the steps to the north one, as far as the troughs stand
   aprons: [
-    {
-      outline: [
-        [-6.5, 2.25],
-        [-2.5, -4.25],
-        [1.4, 2.45],
-        [-2.8, 8.65],
-      ],
-      y: 0,
-      surface: 'flags',
-      colour: 0x4b5056,
-    },
-  ],
+    [
+      [-6.5, 2.25],
+      [-5.8, -5.4],
+      [-4.3, -7.8],
+      [-1.7, -7.4],
+      [-1.9, -3],
+      [1.7, 2.75],
+      [3.9, 5.6],
+      [2.6, 8.2],
+      [-2.8, 8.65],
+    ],
+    [
+      [-1.6, -39.6],
+      [-1.6, -37.3],
+      [0.45, -37.3],
+      [0.6, -39.6],
+    ],
+    [
+      [-1.4, -49.2],
+      [-1.4, -46.7],
+      [1, -46.7],
+      [1.15, -49.2],
+    ],
+  ].map(outline => ({ outline, y: 0, surface: 'flags', colour: 0x4b5056 })),
 };
 
 /** Where one sees it best: `eye` and `look` as `[x, height over its ground floor, z]` in the plan's frame. */
