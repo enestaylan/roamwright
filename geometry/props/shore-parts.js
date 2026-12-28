@@ -41,14 +41,14 @@ export const wrackLine = definePart(
     mottled: [0.1, 0, 0.5],
     shells: [0.4, 0, 20], // how many lie in each metre of it
     shell: [0xd8cdb6],
-    groundAt: [null], // the ground's height by place, `(x, z) => y`, in the frame the whole is built in: `at` counts for it. Level if not said
+    groundAt: [null], // the ground's height by place, `(x, z) => y`, in the frame the whole is built in: `at` counts for it; `true`, as its site knows it. Level if not said
     stuff: ['cloth'],
   },
   (into, own) => {
     const { lines, wide, high, piece, gone, strays, mottled, shells, shell, stuff, detail, seed } = own;
     if (!lines?.length) throw new Error('A strand of weed runs along lines of places: `lines: [[[0, 0], [30, 2]]]`');
     const chance = mulberry32(seed),
-      ground = underOf(own),
+      ground = underOf(own, into),
       tones = [own.weed].flat(),
       lying = [],
       strands = [];

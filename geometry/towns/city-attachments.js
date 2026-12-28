@@ -26,7 +26,7 @@ function railing({ walls, dress, level }, [u0, u1], floor, [back, front]) {
   rail(floor + 0.08);
   const apart = level === LEVEL.near ? 0.12 : 0.36,
     half = level === LEVEL.near ? thin : 0.02,
-    count = Math.round((u1 - u0) / apart),
+    count = Math.max(1, Math.round((u1 - u0) / apart)),
     ends = Math.round((front - back) / apart),
     both = SIDE.front + SIDE.back,
     across = SIDE.left + SIDE.right;

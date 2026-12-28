@@ -13,6 +13,7 @@ export {
   streamDying,
   riverRibbon,
 } from './still-water.js';
+export { createRippleRingMaterial } from './ripple-ring.js';
 export { addStillPool } from './still-pool.js';
 export { stirredWater } from './stirred-water.js';
 export { createWaterVeil, VEIL_SHEETS } from './water-veil.js';

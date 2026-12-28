@@ -182,9 +182,11 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 
 `createWorldWorkers` of `rendering/world/world-workers.js`.
 
-| Option       | What it is                |
-| ------------ | ------------------------- |
-| `maxWorkers` | As `createPool` takes it. |
+| Option         | What it is                                                                                                                                                                                                |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `maxWorkers`   | As `createPool` takes it.                                                                                                                                                                                 |
+| `script`       | The world's own worker in place of the engine's, with `worldJobs` and what else it has to do. Where a bundler writes the page, give `createWorker` instead, for it finds a worker only where one is made. |
+| `createWorker` | Starts one.                                                                                                                                                                                               |
 
 ### land
 
@@ -403,6 +405,7 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 | `font`       | The sheets' letters.                                                                                                                                                                                                                |
 | `key`        | The key that opens and shuts it, as `KeyboardEvent.code` writes it.                                                                                                                                                                 |
 | `mini`       | The small map: made, not made, made in another corner or as wide as so many pixels, or the page's own canvas. The page's style may set its width (`--wm-mini`) and how far from the page's top or foot it stands (`--wm-mini-top`). |
+| `credits`    | Whose data the map is made of, told at the foot of the open map, as open data asks.                                                                                                                                                 |
 | `read`       | Opens a place's article; without it there is no such button.                                                                                                                                                                        |
 | `hasArticle` | Whether a place has one: all have unless told.                                                                                                                                                                                      |
 | `travel`     | Takes the visitor there; the visitor's own `arrive` unless given. Without either, nothing offers a way.                                                                                                                             |

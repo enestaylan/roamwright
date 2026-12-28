@@ -158,6 +158,23 @@ const trophy = new THREE.Mesh(geometryOf(creaturePart('dragon', 'head', { hide: 
 
 **Gives back:** The arrays for `geometryOf` (geometry/builder/builder.js), in metres.
 
+## A ferry or a harbour steamer of today
+
+`layFerry` of `geometry/vehicles/ferry.js`. The ferries of a town of today and the landing they lie at, made of a town's own faces (`city-surface.js`): double-ended hulls with one saloon or two over each other, windows all round that are alight by night, an open upper deck with a rail and seats, a wheelhouse in the middle or one at each end, a funnel, a mast. They have no name and no mark. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { FERRY, FERRY_FORMS, layFerry } from 'roamwright/geometry/vehicles/ferry.js';
+
+const faces = new CityFaces(),
+  frame = { x: 40, y: 0, z: 12, ax: 1, az: 0, nx: 0, nz: 1 }; // at the water, her bow along `ax`, `az`
+layFerry(faces.place(frame)); // a river's: one saloon under an open deck, a wheelhouse in the middle
+layFerry(faces.place(frame), FERRY_FORMS.harbour); // a harbour's steamer: two saloons, a wheelhouse at each end, a tall funnel
+layFerry(faces.place(frame), { ...FERRY, length: 14, beam: 4.4, seats: 2, wheelhouses: 'fore', colours: { hull: 0xe6e2d6, house: 0x8a5a34 } });
+```
+
+**Shown by:** [istanbul-today/life.js](../../examples/istanbul-today/life.js).
+
 ## A floating mountain of basalt columns that a visitor flies round and lands on
 
 `createTornRock` of `geometry/land/torn-rock.js`. A mountain that hangs free, of basalt columns: the leaning blocks of columns that fill its outline (torn-rock-shape.js), its loose stone, its colours, and what keeps a flyer out of it. It draws nothing and may be built on workers, each block by one of its own; `columnRockMaterial` draws it, and its small stones are `createLooseStones`.
@@ -229,6 +246,23 @@ shape.update(1 / 60, new Color(1, 0.84, 0.66));
 ```
 
 **Gives back:** `light` is the colour the dust holds, linear.
+
+## A god's or a warren's storm, chains lashing the sea or a field out of the clouds
+
+`createChainStorm` of `rendering/props/chain-storm.js`. A storm of chains: one after another they lash down out of a cloud ahead, here and there over an arc, some near and some far, for as long as it goes on. The chains are `createLashingChains`' (lashing-chains.js), and one may be sent at a place of the world's own between them.
+
+```js
+import { Object3D } from 'three';
+import { createChainStorm } from 'roamwright/rendering/props/chain-storm.js';
+
+const sea = new Object3D(), storm = createChainStorm({ parent: sea, arc: 0.8, near: 145, far: 400 });
+storm.rage(0); // from the clock's 0 s on
+storm.update(0.5, 0.016); // every frame: the clock's seconds, and since the last
+storm.chains.strike([0, 300, -90], [0, 0, -40]); // one of my own
+storm.still();
+```
+
+**Gives back:** `chains`, `rage`, `still`, `update`.
 
 ## A great domed hall in a town of today
 
@@ -304,15 +338,24 @@ const house = { form: 'courtyard', x: 0, z: 0, w: 9, d: 8, h: 6, n: 2, doorK: mi
 ```js
 import { buildHouse } from 'roamwright/geometry/towns/city-building.js';
 
-const house = buildHouse({
-  footprint: [[0, 0], [12, 0], [12, -14], [0, -14]], // counter-clockwise seen from above; the first side is the front
-  height: 21, use: 'home', age: 110, seed: 7,
-  sides: ['street', 'party', 'court', 'party'],
-});
+const footprint = [[0, 0], [12, 0], [12, -14], [0, -14]], // counter-clockwise seen from above; the first side is the front
+  sides = ['street', 'party', 'court', 'party'];
+const house = buildHouse({ footprint, sides, height: 21, use: 'home', age: 110, seed: 7 });
 house.walls.position; // arrays for rendering/towns/city-material.js, house.glass for rendering/towns/city-glass.js
+
+// a way of building by its name, with what is to be otherwise: closed bays three windows wide, arched windows, a tiled roof
+const flats = { like: 'apartment', roof: 'hip', walling: { arch: 1, over: ['surround'], quoins: 0.5 }, extras: { oriels: 1 } };
+buildHouse({ footprint, sides, height: 20, style: { ...flats, bays: { windows: [3], at: 'middle', depth: 0.9, foot: 'brackets' } } });
+// narrow bays of boards at both ends of a lower house
+buildHouse({ footprint, sides, height: 13, style: { ...flats, bays: { windows: [1], at: 'ends', timber: true } } });
+// on a street that falls by 1.2 m along the front and on round the corner
+buildHouse({ footprint, sides, height: 18, style: 'apartment', falls: [[0, -0.5, -1.2], [-1.2, -1.6], [-1.6, 0], [0, 0]] });
+// one of several masses: a broad foot with shops, a slab of glass on it that ends in a lower and a higher part
+const [slab, crown] = [[[1, -2], [9, -2], [9, -12], [1, -12]], [[1, -2], [5, -2], [5, -12], [1, -12]]];
+buildHouse({ footprint, height: 12, style: 'ribbon', tiers: [{ top: 12 }, { outline: slab, top: 60, style: 'glass' }, { outline: crown, top: 74, style: 'glass' }] });
 ```
 
-**Gives back:** Its faces as arrays, the panes apart from all else, and the name of its row.
+**Gives back:** Its faces as arrays, the panes apart from all else, and the name of its row. **Shown by:** [times-square/towers.js](../../examples/times-square/towers.js).
 
 ## A kind of house of my own, from our walls and roofs
 
@@ -453,6 +496,24 @@ update(3); // seconds from its beginning
 ```
 
 **Gives back:** The prop, its parts in their order, and what puts them where they are so long after its beginning; any moment may be asked for, in any order.
+
+## A road bridge over a harbour or a broad river of today
+
+`buildRoadBridge` of `geometry/towns/landmark-road-bridge.js`. A long low bridge for a street of today over broad water: a carriageway with its lanes and tram rails between two walks, on piers or columns, level or humped, with rails that people lean and fish from, lamps, a row of glazed rooms under the deck along both sides where it has them, and a stretch that can be lifted between four keepers' towers. A maker for `planQuarter({ landmarks })`. Worker-safe.
+
+```js
+import { buildRoadBridge } from 'roamwright/geometry/towns/landmark-road-bridge.js';
+
+// wide, with trams in the middle, cafes under its deck, a stretch that opens, and rods along its rails
+const long = { x: -83, y: 5, z: 620, yaw: 2.07, size: [460, 42] };
+buildRoadBridge(long, { trams: true, rooms: true, opens: 60, rods: 60 });
+// two lanes on slim columns, humped, without a room or a tower
+buildRoadBridge({ x: 0, y: 3, z: 0, size: [90, 11] }, { rise: 2.4, span: 15, piers: 'columns' });
+// a broad one of many piers, level, its lamps in the middle
+buildRoadBridge({ x: 0, y: 6, z: 0, size: [300, 25] }, { span: 30, lampsAt: 'middle' });
+```
+
+**Gives back:** Its faces, and the panes of its rooms. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js).
 
 ## A scaffold, a gallows or a stage of planks that is kicked away and falls over
 
@@ -661,6 +722,21 @@ const hammer = into.build();
 ```
 
 **Gives back:** The joints of each part. **Shown by:** [scenes-bench.js](../../examples/scenes-bench.js), [scenes-tailor.js](../../examples/scenes-tailor.js).
+
+## A town's houses built without holding a frame
+
+`cityHouseJobs` of `geometry/towns/city-house-jobs.js`. The houses of a town of today built on workers, one form of one house at a time: a finely made house is some tens of milliseconds' work, which no frame has when one walks into a street.
+
+```js
+import { cityHouseJobs, orderCityHouses } from 'roamwright/geometry/towns/city-house-jobs.js';
+import { createPool } from 'roamwright/runtime/workers/pool.js';
+
+// the worker: attachWorker({ port: self, jobs: cityHouseJobs() });
+const pool = createPool({ createWorker: () => new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }) });
+const makeHouse = orderCityHouses(pool); // the `makeHouse` of `createCityQuarterView`; without workers the page builds them itself
+```
+
+**Gives back:** The job by its name, for `attachWorker`. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js).
 
 ## A town's vehicles, my own among them, made without holding up the page
 

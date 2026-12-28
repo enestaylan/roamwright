@@ -28,10 +28,38 @@ import { SURFACE } from '../builder/city-surface.js';
  * @property {number[]} frames Colours of window frames, sRGB.
  * @property {Array<[string, number]>} grounds What the lowest storey is (`shop`, `home`, `lobby`, `dock`), each with how often.
  * @property {'heavy' | 'plain' | 'coping' | 'cap'} top How the wall ends.
- * @property {'flat' | 'mansard' | 'gable'} roof The roof.
+ * @property {'flat' | 'mansard' | 'gable' | 'hip' | Array<[string, number]>} roof The roof, or several, each with how often.
  * @property {number} [setbacks] How many times the house steps back on its way up, at most.
  * @property {Object<string, number>} extras How often it has each of: `balconies`, `loggias`, `fireStair`, `awnings`, `oriels`, `tank`,
- *   `coolers`, 0 to 1.
+ *   `coolers`, `pilasters`, 0 to 1.
+ * @property {WallDress} [walling] What is laid on its fronts of stone or plaster; as plain as its make of window has it if not given.
+ * @property {BayPlan} [bays] The bays that stand out of its fronts, where it has `oriels`; narrow ones from the first floor up if not given.
+ * @property {import('./city-awning.js').AwningForm} [awning] How its awnings are made; striped cloth on folding arms if not given.
+ * @property {number[]} [doors] Colours of its doors, sRGB; `fascias`, `awnings`, `slates` those of its shops' boards, its canvas and its sloping
+ *   roofs. The engine's own if not given.
+ * @property {boolean} [asked] True for a row that only a house which names it is built by.
+ */
+
+/**
+ * What is laid on a front of stone or plaster, over the bare wall.
+ * @typedef {object} WallDress
+ * @property {number} [arch=0] How round the heads of its windows are: 0 flat, 1 half a circle.
+ * @property {string[]} [over] What stands over the windows of each storey, from the first floor up, the last for all above it: `lintel`,
+ *   `surround`, `hood`, `pediment` or `none`.
+ * @property {number} [quoins=0] How far the stones at a front's corners reach along it, metres.
+ * @property {number} [courses=0] How high the band at each floor is, metres.
+ */
+
+/**
+ * How bays stand out of a front.
+ * @typedef {object} BayPlan
+ * @property {number[]} [windows=[1]] How many windows wide they may be.
+ * @property {number} [depth=0.7] How far they stand out, metres.
+ * @property {number} [from=0] The storey they begin at, 0 the first over the ground.
+ * @property {number} [short=0] How many storeys they end under the top.
+ * @property {'every' | 'middle' | 'ends'} [at='every'] Where they stand: here and there along the front, in its middle or at both ends.
+ * @property {'brackets' | 'moulding'} [foot='moulding'] What carries them.
+ * @property {boolean} [timber=false] Whether they are of boards, in the colour of the window frames, or of the stuff of the trim.
  */
 
 const BRICKS = [0x8a4b37, 0x9a5a42, 0x7b4335, 0xa06a4c, 0x6e4a3d, 0xb08a68, 0x8f5f4c];
@@ -306,6 +334,40 @@ export const CITY_STYLES = Object.freeze({
     setbacks: 1,
     extras: { balconies: 0.6, awnings: 0.2 },
   },
+  // the tall plastered houses of flats of a port's great years: shops below, stone about every window, closed bays over the street
+  apartment: {
+    asked: true,
+    uses: ['home', 'shop'],
+    ages: [95, 150],
+    heights: [10, 28],
+    storey: 3.4,
+    ground: 4.3,
+    bay: [1.75, 2.35],
+    front: 'openings',
+    walls: [
+      ['render', [0xd9ccb0, 0xcfc6b4, 0xd6bb8c, 0xc8b48c]],
+      ['render', [0xd9a98c, 0xc98f76, 0xb9b3a6, 0xa79f98]],
+      ['render', [0xc9d6c6, 0x9fb0b4, 0xe0b48c]],
+      ['stone', [0xc9bda4, 0xb5aa98]],
+      ['brick', [0xa0583f, 0x9a5a42]],
+    ],
+    trim: ['stone', [0xe2dccc, 0xd8cfba, 0xc8bea8]],
+    window: { kind: 'casement', share: [0.5, 0.58], height: 0.72, reveal: 0.2 },
+    frames: [0xe8e4da, 0xd9d6cc, 0x5a4636, 0x39453f],
+    grounds: [
+      ['shop', 4],
+      ['home', 1],
+    ],
+    top: 'heavy',
+    roof: [
+      ['flat', 3],
+      ['hip', 2],
+    ],
+    slates: [0x9a6a55, 0x8f5f4c, 0xa67a62, 0x86604f],
+    extras: { balconies: 0.6, awnings: 0.5, oriels: 0.5, coolers: 0.12, pilasters: 0.3 },
+    walling: { arch: 0, over: ['pediment', 'hood', 'surround'], quoins: 0.42, courses: 0.16 },
+    bays: { windows: [1, 2, 3], depth: 0.85, short: 0, at: 'middle', foot: 'brackets' },
+  },
 });
 
 const within = (value, [least, most]) => value >= least && value <= most;
@@ -323,7 +385,7 @@ const within = (value, [least, most]) => value >= least && value <= most;
  *   nearest in height.
  */
 export function pickStyle({ use = 'home', age = 60, height = 18 }, random, styles = CITY_STYLES) {
-  const names = Object.keys(styles),
+  const names = Object.keys(styles).filter(name => !styles[name].asked),
     forUse = names.filter(name => styles[name].uses.includes(use)),
     fitting = forUse.filter(name => within(height, styles[name].heights)),
     ofAge = fitting.filter(name => within(age, styles[name].ages));
@@ -365,7 +427,7 @@ const SLATES = [0x4b5056, 0x5a5c5e, 0x434a4e, 0x6a5248];
  * @param {() => number} random Gives the next number from 0 to 1.
  * @returns {object} `wall`, `trim`, `frame`, `door`, `fascia`, `awning`, `roof`, `slate`, `iron`, each `{ surface, colour }`; `wear` 0 to
  *   1; `ground` the lowest storey's use; `has` the extras it has, true or false; `seed` 0 to 255; `share` how much of its bay a window
- *   fills.
+ *   fills; `roofForm` the roof it has.
  */
 export function dressHouse(style, age, random) {
   const [wallKind, wallColours] = pickR(random, style.walls),
@@ -374,15 +436,18 @@ export function dressHouse(style, age, random) {
     painted = (hexes, by) => ({ surface: SURFACE.paint, colour: varied(pickR(random, hexes), random, by) }),
     has = {};
   for (const [extra, often] of Object.entries(style.extras)) has[extra] = random() < often;
+  const roofForm = typeof style.roof === 'string' ? style.roof : weighted(random, style.roof),
+    tiled = roofForm === 'hip';
   return {
+    roofForm,
     wall: { surface: SURFACE[wallKind], colour: varied(pickR(random, wallColours), random) },
     trim: { surface: SURFACE[trimKind], colour: varied(pickR(random, trimColours), random, 0.08) },
     frame: painted(style.frames, 0.06),
-    door: painted(DOORS),
-    fascia: painted(FASCIAS),
-    awning: painted(AWNINGS),
+    door: painted(style.doors ?? DOORS),
+    fascia: painted(style.fascias ?? FASCIAS),
+    awning: painted(style.awnings ?? AWNINGS),
     roof: { surface: SURFACE.felt, colour: varied(pickR(random, FELTS), random) },
-    slate: { surface: SURFACE.slate, colour: varied(pickR(random, SLATES), random) },
+    slate: { surface: tiled ? SURFACE.pantiles : SURFACE.slate, colour: varied(pickR(random, style.slates ?? SLATES), random) },
     iron: { surface: SURFACE.metal, colour: varied(0x26292a, random, 0.2) },
     wear: Math.min(0.95, 0.12 + (age / 140) * (0.5 + random() * 0.5)),
     ground: weighted(random, style.grounds),

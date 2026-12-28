@@ -26,7 +26,7 @@ import { C } from '../builder/primitives.js';
 import { standAt, underOf, within } from '../props/craft.js';
 import { ringed, unround } from '../props/limb.js';
 
-const GROUND = [null], // the ground's height by place, `(x, z) => y`, in the frame the whole is built in: `at` counts for it. Level if not said
+const GROUND = [null], // the ground's height by place, `(x, z) => y`, in the frame the whole is built in: `at` counts for it; `true`, as its site knows it. Level if not said
   EARTH = 0xa89070;
 
 // Earth of no one brightness: broad patches and fine ones.
@@ -76,7 +76,7 @@ export const earthBank = definePart(
     const { line, crown, high, flank, step, runs, gaps, earth, seed } = own;
     if (!(line?.length > 1)) throw new Error('A bank runs along a line of places: `line: [[0, 0], [40, 12]]`');
     const chance = mulberry32(seed),
-      ground = underOf(own),
+      ground = underOf(own, into),
       tone = patchy(chance, C(earth)),
       pick = ([least, most]) => least + Math.floor(chance() * (most - least + 1)),
       points = line.slice(1).flatMap(([bx, bz], k) => {
@@ -131,7 +131,7 @@ export const craterRim = definePart(
       radius = wide / 2,
       base = own.base ?? radius * 0.8,
       chance = mulberry32(seed),
-      ground = underOf(own),
+      ground = underOf(own, into),
       crest = unround(chance, 0.1, 3),
       count = [56, 40, 20][detail],
       waves = [chance() * TAU, chance() * TAU, chance() * TAU],
@@ -176,7 +176,7 @@ export const holeMouth = definePart(
     const { wide, lip, round, earth, dark, detail, seed } = own,
       deep = own.deep ?? wide,
       chance = mulberry32(seed),
-      ground = underOf(own),
+      ground = underOf(own, into),
       edge = unround(chance, 0.07, 3),
       sides = [24, 16, 8][detail],
       [clay, inside] = [C(earth), C(dark)],
@@ -244,7 +244,7 @@ export const dugTrench = definePart(
     const { line, wide, bank, high, spoil, step, rough, earth, dark, seed } = own;
     if (!(line?.length > 1)) throw new Error('A trench runs along a line of places: `line: [[0, 0], [12, 3]]`');
     const chance = mulberry32(seed),
-      ground = underOf(own),
+      ground = underOf(own, into),
       [lit, deep] = [patchy(chance, C(earth)), patchy(chance, C(dark))],
       heaped = side => (spoil === 'both' || side < 0 === (spoil === 'left') ? high : high * 0.3),
       points = line.slice(1).flatMap(([bx, bz], k) => {
@@ -319,7 +319,7 @@ export const blastPit = definePart(
       [soot, land] = [C(scorched), C(earth)],
       tones = PIT.map(([, , share]) => soot.map((value, k) => lerp(value, land[k], share))),
       [[, middle], ...rings] = PIT.map(([share, up]) => [share, up * high]),
-      rows = bowlRows({ x: 0, z: 0, wide: wide / 2, ground: underOf(own), rings, middle, chance }),
+      rows = bowlRows({ x: 0, z: 0, wide: wide / 2, ground: underOf(own, into), rings, middle, chance }),
       shade = patchy(chance, [1, 1, 1]);
     within(into, 'rock', own, builder =>
       layEarthRows(builder, rows, (x, y, z, ring) => shade(x, y, z).map((bright, k) => bright * tones[ring][k])),

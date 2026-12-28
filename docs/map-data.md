@@ -146,6 +146,41 @@ makers: { old: createOldHouses(), today: myTowerMaker },
 makerOf: building => (building.storeys > 6 ? 'today' : 'old'),
 ```
 
+## A quarter of today, house by house
+
+Where the houses stand wall to wall and people walk among them, `planMappedQuarter` plans each on its own outline: which sides face a street and how it falls along them, what stands against the others, on which floor each shop stands, and what the map does not tell from the ways of building you name. `createCityQuarterView` draws it, near and far, and `createLaidLand` the paving under it.
+
+```js
+import { planMappedQuarter } from 'roamwright/geometry/towns/mapped-quarter.js';
+import { createCityQuarterView } from 'roamwright/rendering/towns/city-quarter-view.js';
+import { cityGlassUniforms } from 'roamwright/rendering/towns/city-glass.js';
+import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
+import { createPieceBatch } from 'roamwright/rendering/batches/piece-batch.js';
+
+const quarter = planMappedQuarter({
+  houses: [
+    { outline: [[0, 0], [12, 0], [12, -14], [0, -14]], storeys: 5, style: 'apartment' }, // prettier-ignore
+    { outline: [[12, 0], [20, 0], [20, -14], [12, -14]], style: { like: 'apartment', roof: 'hip', storeys: [3, 3] } }, // prettier-ignore
+    { outline: [[20, 0], [31, 0], [31, -14], [20, -14]] }, // prettier-ignore
+  ],
+  streets: [{ line: [[-20, 5], [50, 5]], width: 8 }], // prettier-ignore
+  heightAt: (x, z) => -0.06 * x,
+  things: [{ kind: 'tables', x: 6, z: 3, seats: 4 }, { kind: 'parasol', x: 6, z: 4 }, { kind: 'cart', x: 16, z: 6, form: 'rings' }], // prettier-ignore
+  lanterns: { every: 12 },
+  trees: [{ x: 26, z: 4 }],
+  defaults: { kinds: [{ weight: 3, use: 'home', style: 'apartment', ages: [90, 140], storeys: [4, 6] }, { weight: 1, use: 'office', style: 'infill', ages: [5, 30], storeys: [5, 7] }] }, // prettier-ignore
+  seed: 7,
+});
+const uniforms = cityUniforms();
+const view = createCityQuarterView({
+  Batch: createPieceBatch({ renderer, camera }),
+  ...{ group: scene, quarter, uniforms, glassUniforms: cityGlassUniforms(uniforms, null) },
+});
+view.update(camera.position); // each frame
+```
+
+`things` are what stands in its streets, each a kind of `street-fittings.js` at a place of yours, on the ground there; `lanterns` hang on its walls, one every so many metres; `createStreetTrees` draws its `fittings.trees`, and `lightStreets` lets its lamps and windows shine on the streets by night. `trade` gives the shops their words, in any language, and the old painted signs on bare walls take them too. [`examples/istanbul-today/`](https://github.com/enestaylan/roamwright/tree/main/examples/istanbul-today) is a whole quarter made this way.
+
 ## Bigger places, and time
 
 Give `openMapPlace` a pool and workers do the long work: each lays the place out once, and then they bake the ground by rows and answer for one tile of houses or trees at a time, the nearest first. The worker is one line:
@@ -181,7 +216,7 @@ One sheet of ground holds the whole place, and a pool holds one place at a time.
 
 Open map data is free to use, not free of terms. The engine cannot know where your numbers came from, so the notes are yours to keep:
 
-- **Say where it came from, where people see it.** OpenStreetMap's data is under the Open Database License. It asks you to credit OpenStreetMap and its contributors and to make the licence clear; a link to [openstreetmap.org/copyright](https://www.openstreetmap.org/copyright) does that. For games and simulations its [attribution guidelines](https://osmfoundation.org/wiki/Licence/Attribution_Guidelines) name the opening screen, the view, the credits or the menu as places for it.
+- **Say where it came from, where people see it.** OpenStreetMap's data is under the Open Database License. It asks you to credit OpenStreetMap and its contributors and to make the licence clear; a link to [openstreetmap.org/copyright](https://www.openstreetmap.org/copyright) does that. For games and simulations its [attribution guidelines](https://osmfoundation.org/wiki/Licence/Attribution_Guidelines) name the opening screen, the view, the credits or the menu as places for it. A world's map tells it at its foot: `map: { credits: [{ text: 'Map data © OpenStreetMap contributors', url: 'https://www.openstreetmap.org/copyright' }] }`.
 - **Mended data may have to be shared.** If you alter or add to OpenStreetMap's data and pass the _data_ on, it stays under the same licence. A page that sends the outlines to its visitors passes data on. What `mendMapData` gives back is altered data.
 - **Heights have their own owners.** Each source has its own notice, often word for word. The Copernicus elevation model, for one, asks for a set sentence, and another where you changed the data: copy both from [its licence](https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf).
 - **Keep a note beside the data:** the source, the day you took it, the licence, and what you changed. Two sources mean two notes, and their terms must agree with each other.
