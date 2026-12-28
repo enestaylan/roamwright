@@ -57,6 +57,7 @@ export function createWorldTitle({
 }) {
   const element = openTitle(title, host);
   element.style.setProperty('--tt-fade', `${fadeMs}ms`);
+  element.addEventListener('gone', () => element.remove(), { once: true }); // and its canvas is let go
   const page = createTitleWays({
     ...{ element, onChoose, onEnter, fadeMs, doc: host.document },
     ways: [{ name: enter, go }],
