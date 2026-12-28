@@ -38,7 +38,13 @@ function mirrorOf(share) {
 // What every pair is drawn with, made for the first.
 function materials() {
   if (shared) return shared;
-  const frame = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.06 }),
+  const frame = new THREE.MeshPhysicalMaterial({
+      vertexColors: true,
+      roughness: 0.5,
+      specularIntensity: 0.3,
+      clearcoat: 1,
+      clearcoatRoughness: 0.03,
+    }),
     metal = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.22, metalness: 1 }),
     // what is seen through the lens takes its colour; what the lens throws back is laid over that
     tint = new THREE.MeshBasicMaterial({

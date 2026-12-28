@@ -9,6 +9,8 @@ import { lerp, sstep } from '../../math/numbers/scalar.js';
 import { BEARDS, CUTS, MOUSTACHES, hairlineAt } from './hair-cuts.js';
 
 const SQUARED = { high: 73, corner: [46, 54] }, // how high a squared hairline runs across the brow (millimetres), and between which bearings it turns down (degrees)
+  STEP_DOWN = 34, // over how much the hair of the top comes down to that of clipped sides (millimetres),
+  CLIPPED = 0.66, //   and how much of its hair's shade the skin there has
   TOP = [0, 90, 0], // the place whose hair tells how long a head's is,
   SHORT_TO = [45, 90]; //   and between which lengths there it passes from short to long (millimetres)
 
@@ -42,15 +44,29 @@ function cutOf(look) {
     cut = worn && look.fade ? { ...worn, ...faded(worn, look.fade) } : worn,
     back = look.recede ?? 0,
     own = look.hairline;
-  if (!cut || !(back || own)) return cut;
+  if (!cut) return cut;
+  if (!(back || own)) return turnedOver(look, cut);
   const line = cut.line;
-  return {
+  return turnedOver(look, {
     ...cut,
+    ...(own?.square && { ragged: (cut.edge ? 0.33 : 1) * (1 - own.square) }),
     line: at =>
       (line?.(at) ?? 0) +
       back * (11 + 10 * Math.exp(-(((Math.abs(at) - 32) / 13) ** 2))) * sstep(62, 48, Math.abs(at)) +
       (own ? ownLine(own, at) : 0),
+  });
+}
+
+// Cuts are written as combed over to the left of the head as it is built, and a right-handed figure is drawn as the mirror image of what is built.
+function turnedOver({ combed, mirrored = false }, cut) {
+  if (!combed || cut.part === undefined || (combed === 'right') === mirrored) return cut;
+  const turned = { ...cut, part: -cut.part };
+  for (const name of ['long', 'swells', 'faded']) if (cut[name]) turned[name] = (x, y, z) => cut[name](-x, y, z);
+  turned.flow = ([x, y, z], out) => {
+    cut.flow([-x, y, z], out);
+    out[0] = -out[0];
   };
+  return turned;
 }
 
 /**
@@ -60,21 +76,44 @@ function cutOf(look) {
  * @property {number} [to=2] Where it has come down to its shortest.
  * @property {number} [least=0.8] How long it is there, millimetres: under 1 the skin shows.
  * @property {number} [bend=1.6] How soon it grows short: 1 evenly, more the sooner.
+ * @property {number} [sides] How long the sides are clipped above the fade, millimetres: the hair of the top comes down to that at once, and thins out from there; without it the one
+ *   goes over into the other all the way down.
  * @property {number} [behind=0] How much lower than at the sides it lies at the back of the head.
  */
 // What a cut becomes with a fade: `long` by the height, and `faded`, how much of a place's hair is left, which its skin is shaded by.
 function faded(cut, fade) {
-  const { from = 58, to = 2, least = 0.8, bend = 1.6, behind = 0 } = fade,
+  const { from = 58, to = 2, least = 0.8, bend = 1.6, behind = 0, sides } = fade,
     // before the temple the hair of the front goes over into the side
     left = (y, z) => sstep(to, from, y + behind * sstep(0, -70, z)) ** bend;
+  if (sides) {
+    const edge = from - STEP_DOWN,
+      low = (y, z) => sstep(to, edge, y + behind * sstep(0, -70, z)) ** bend,
+      // where the hair is parted, all beyond the parting is clipped
+      // (on the side it is combed over to, the hair of the top lies down farther)
+      high = (x, y, z) =>
+        sstep(
+          cut.part === undefined ? edge : edge - STEP_DOWN * Math.max(sstep(-10, 40, x), sstep(10, -60, z)),
+          from,
+          y + behind * sstep(0, -70, z),
+        ) * (cut.part === undefined ? 1 : sstep(cut.part - 14, cut.part + 2, x));
+    return {
+      long: (x, y, z) => lerp(lerp(least, sides, low(y, z)), cut.long(x, y, z), high(x, y, z)),
+      faded: (x, y, z) => lerp(CLIPPED * low(y, z), 1, high(x, y, z)),
+      least,
+    };
+  }
   return {
     long: (x, y, z) => lerp(least, cut.long(x, y, z), left(y, z)),
-    faded: (y, z) => left(y, z),
+    faded: (x, y, z) => left(y, z),
     least,
   };
 }
 
-/** The moustache a person wears: its row (facial-hair.js), none for one without. */
+/**
+ * The moustache a person wears.
+ * @param {object} look The person's look.
+ * @returns {object | null} Its row (facial-hair.js, Moustache); none for one without.
+ */
 const moustacheOf = ({ moustache: kind }) => MOUSTACHES[kind] ?? (typeof kind === 'object' ? kind : null);
 
 /**

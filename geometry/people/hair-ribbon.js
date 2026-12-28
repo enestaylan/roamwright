@@ -9,8 +9,9 @@ import { lerp, sstep } from '../../math/numbers/scalar.js';
 import { cross, unitInPlace } from '../../math/numbers/vectors.js';
 import { headNear } from './head-near.js';
 
-/** What a strand is to its material: a lock of many hairs, one that hangs together by its weight almost to its end, or a single hair. */
-const STRAND = { lock: 0, heavy: -1, single: 1 },
+/** What a strand is to its material: a lock of many hairs, one that hangs together by its weight almost to its end, a single hair, or, from `whole` on, no strand but a closed body of hair,
+ *  a hundredth more the shorter it stands (whole-hair.js). */
+const STRAND = { lock: 0, heavy: -1, single: 1, whole: 2 },
   SEEDS = 32000, // how many locks can be told from each other
   FULL = 1000, // along a ribbon, in its coordinate
   WIDTH = 100, // across it: half its breadth there, in hundredths of a millimetre, less than nothing on its one side

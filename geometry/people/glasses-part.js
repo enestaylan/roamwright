@@ -31,16 +31,19 @@ const ROUND = [88, 48, 24], // points round a rim, near, in the middle and far
  * The outline of a lens: a place on it, from the wearer's nose outward and up, in metres from its own middle.
  *
  * @param {number} angle Radians from outward, over the top.
- * @param {{ lens: number[], square: number, flat: number, raise: number, taper: number }} own As the part takes them.
+ * @param {{ lens: number[], square: number, flat: number, raise: number, taper: number, nasal?: number }} own As the part takes them.
  * @returns {number[]} Outward and up.
  */
-export function lensOutline(angle, { lens: [wide, high], square, flat, raise, taper }) {
+export function lensOutline(angle, { lens: [wide, high], square, flat, raise, taper, nasal = 0 }) {
   const [c, s] = [Math.cos(angle), Math.sin(angle)],
     // between an ellipse and a box; above it may be straighter than below
-    power = 2 / (2 + 3.2 * clamp(square + (s > 0 ? flat : -flat * 0.5), 0, 1.6)),
+    power = 2 / (2 + 3.2 * clamp(square + (s > 0 ? flat : -flat * 0.5) - (c < 0 && s < 0 ? nasal : 0), -0.2, 1.6)),
     x = Math.sign(c) * Math.abs(c) ** power,
     y = Math.sign(s) * Math.abs(s) ** power;
-  return [(x * wide * (1 - taper * 0.5 * (1 - y))) / 2, (y * high) / 2 + raise * high * sstep(-0.2, 1, x) * sstep(-0.6, 1, y)];
+  return [
+    (x * wide * (1 - taper * (x > 0 ? 1 : 0.4) * 0.5 * (1 - y))) / 2,
+    (y * high) / 2 + raise * high * sstep(-0.2, 1, x) * sstep(-0.6, 1, y),
+  ];
 }
 
 /**
@@ -58,7 +61,8 @@ export const glasses = definePart(
     square: [0.55, 0, 1], // 0 a round lens, 1 a square one
     flat: [0.25, 0, 1], // how much straighter it runs above than below
     raise: [0.04, -0.2, 0.4], // how much higher its outer corner stands, of its height
-    taper: [0.06, 0, 0.6], // how much narrower it is below
+    taper: [0.06, 0, 0.6], // how much narrower it is below, most of it at its outer edge
+    nasal: [0, 0, 0.8], // how much rounder its lower corner beside the nose is than the outer one
     high: [0.17, -0.1, 0.46], // how high the bridge stands between the lenses, of their height from the middle: near 0.45 it is one bar with the tops of the rims
     bar: [null], // how high the bridge is itself, metres; else as thick as the rims
     rim: [0.0034, 0.0004, 0.012, 'm'],
@@ -120,13 +124,15 @@ export const glasses = definePart(
         path = [];
       for (let i = 0; i <= 12; i++) {
         const t = (i / 12) * 2 - 1,
-          y = lift + 0.0022 * (1 - t * t) * sstep(0.4, 0.2, high),
+          // a bar grows downward into the rims, its upper edge one line with theirs
+          grows = bar ? bar * 0.55 * t ** 4 : 0,
+          y = lift - grows / 2 + 0.0022 * (1 - t * t) * sstep(0.4, 0.2, high),
           slope = unitInPlace([1, -0.0044 * t * half * 30, 0]);
         path.push({
           at: set([t * half, y, 0.0004]),
           u: way([-slope[1], slope[0], 0]),
           v: way([0, 0, 1]),
-          wide: bar ? bar * (1 + 0.5 * t ** 4) : rim * (1.25 + 0.55 * t * t) * (1 + heavy * 0.3),
+          wide: bar ? bar + grows : rim * (1.25 + 0.55 * t * t) * (1 + heavy * 0.3),
           high: deep * 0.92,
           round,
         });
@@ -138,7 +144,7 @@ export const glasses = definePart(
       let corner = 0;
       for (let i = 0; i <= count / 4; i++) if (edge(1, i)[1] <= lens[1] * Math.max(0.3, high - 0.1)) corner = i;
       const [x, y] = edge(side, corner),
-        outer = Math.abs(x) + rim * 1.1,
+        outer = Math.abs(x) + rim * 0.7,
         [hx, hy, hz] = set([side * outer, y, -deep * 0.35]),
         ear = [side * (Math.max(ears[0], 0.05) + arm * 0.1), ears[1], ears[2]],
         steps = detail ? 10 : 26,

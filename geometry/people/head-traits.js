@@ -115,7 +115,7 @@ const TOUCHES = {
   // a mouth that smiles at rest: its corners out, up and back, the cheeks lifted over them and the lips drawn a little flat
   smile: [
     { at: [28, -69, 85], far: [27, 15, 28], by: [2.6, 2.6, -1.4] },
-    { at: [42, -40, 70], far: [32, 26, 38], by: [1.4, 3, 2.8] },
+    { at: [38, -40, 76], far: [26, 22, 30], by: [0, 2, 1.4] },
     { at: [0, -69.5, 98], far: [34, 13, 22], by: [0, -0.5, -0.6] },
   ],
   muzzle: [{ at: [0, -68, 88], far: [46, 34, 44], by: [0, 0, 6] }],

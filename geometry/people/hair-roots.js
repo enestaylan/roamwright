@@ -10,14 +10,32 @@ import { cross } from '../../math/numbers/vectors.js';
 import { HEAD, NECK } from '../bodies/figure-bones.js';
 import { neckFollow } from './neck-follow.js';
 
-const EDGE_HAIR = 2.6; // how many more locks stand along a hairline than inside it, each as much finer
+/** How many more locks stand along a hairline than inside it, each as much finer. */
+const EDGE_HAIR = 2.6;
 
 const GREY = { colour: [0.43, 0.42, 0.4], share: 0.4 }; // a hair gone grey (linear), and how many of a lock's are: a lock all grey is a white fleck
+/** A colour (linear) as a lock of it streaked with grey has it. */
 const greyed = colour => colour.map((v, k) => lerp(v, GREY.colour[k], GREY.share));
-// The colour of the next lock: of a head going grey, some of them are streaked with it.
+/**
+ * The colour of the next lock: of a head going grey, some of them are streaked with it.
+ *
+ * @param {number[]} colour Linear.
+ * @param {number} grey The share gone grey, 0 to 1.
+ * @param {() => number} chance Gives the next number from 0 to 1.
+ * @returns {number[]} The colour, or that of a streaked lock.
+ */
 const nextColour = (colour, grey, chance) => (grey && chance() < grey ? greyed(colour) : colour);
-// Roots spread evenly over the skin where a zone lets hair grow: a place on the sculpted head, how thick it stands there.
-// (`more`: how many times as close along its edge, and finer.)
+/**
+ * Roots spread evenly over the skin where a zone lets hair grow.
+ *
+ * @param {object} head The near head: its `mesh`.
+ * @param {(x: number, y: number, z: number) => number} zone How thick hair stands at a place, 0 to 1.
+ * @param {number} perArea How many to a square centimetre.
+ * @param {() => number} chance Gives the next number from 0 to 1.
+ * @param {number} [more=2.6] How many times as close they stand along its edge, and finer.
+ * @yields {{ root: number[], thick: number }} A place on the sculpted head, and how thick hair stands there.
+ * @returns {Generator<{ root: number[], thick: number }>} The roots, one after another.
+ */
 function* rootsOver(head, zone, perArea, chance, more = EDGE_HAIR) {
   const { at, index } = head.mesh;
   let owed = chance();
@@ -39,7 +57,13 @@ function* rootsOver(head, zone, perArea, chance, more = EDGE_HAIR) {
 }
 
 const _follows = [1, 0];
-// What the skin there follows besides, of the share that is `left`: the head and, down the nape and the throat, the neck's own bone.
+/**
+ * What the skin at a place follows besides, of the share that is left: the head and, down the nape and the throat, the neck's own bone.
+ *
+ * @param {number[]} place On the sculpted head.
+ * @param {number[]} held The bones a point follows and their shares, bone then share: added to.
+ * @param {number} left The share that is left.
+ */
 function withNeck([x, y, z], held, left) {
   const [head] = neckFollow(x, y, z, _follows);
   if (head < 0.99) held.push(NECK, left * (1 - head));

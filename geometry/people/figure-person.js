@@ -21,6 +21,7 @@ import { headWarp } from './head-traits.js';
 import { seatsOf } from './head-seats.js';
 import { buildFarHead } from './person-far.js';
 import { SHUT, lidsAtRest } from './person-eyes.js';
+import { isRightHanded } from './handedness.js';
 import { growPersonHair } from './person-hair.js';
 import { beardOf, cutOf, shortnessOf } from './hair-choice.js';
 import { ontoBody } from './neck-join.js';
@@ -75,6 +76,7 @@ function readied(fig, face) {
   const grown = worn.hood && !worn.hoodDown && beardOf(hair);
   if (grown) hair.beard = { ...grown, parts: { ...grown.parts, within: HOOD_OPEN } };
   const [wide, deep] = worn.cloak ? CLOAKED : [SHOULDER, THICK[worn.garb] ?? 0];
+  hair.mirrored = isRightHanded(worn, fig.seed);
   hair.over = shoulderForm(fig.sx / MILLIMETRE + wide, CHEST_DEEP * fig.w ** 0.5 + deep);
   return {
     hair,

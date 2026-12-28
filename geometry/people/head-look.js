@@ -13,7 +13,7 @@ import { BEARDS, CUTS, MOUSTACHES } from './hair-cuts.js';
 import { AGES } from './hand-part.js';
 import { headWarp } from './head-traits.js';
 import { lidsAtRest } from './person-eyes.js';
-import { rootsOf } from './person-hair.js';
+import { rootsOf } from './hair-shade.js';
 import { personOf } from './person-of.js';
 import { sizeAtAge } from './size-at-age.js';
 

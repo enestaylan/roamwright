@@ -41,16 +41,16 @@ const bearing = (x, z) => (Math.atan2(Math.abs(x), z) * 180) / Math.PI;
  * @param {number} x
  * @param {number} y
  * @param {number} z
- * @param {{ line?: function(number, number): number, bald?: number, nape?: number, below?: number, edge?: number }} cut - `line` moves the hairline over the
+ * @param {{ line?: function(number, number): number, bald?: number, nape?: number, below?: number, edge?: number, ragged?: number }} cut - `line` moves the hairline over the
  *   brow (by the bearing, and the side of it); `bald` how far up the sides a bare crown begins; `nape` raises the line behind;
- *   `below` the height under which alone it is seen, of one who wears a helmet; `edge` over how much the hairline comes to its full thickness (millimetres).
+ *   `below` the height under which alone it is seen, of one who wears a helmet; `ragged` how uneven it runs, 1 as it grows and 0 drawn with a blade; `edge` over how much the hairline comes to its full thickness (millimetres).
  * @returns {number} 0 to 1.
  */
 function scalp(x, y, z, cut = {}) {
   const at = bearing(x, z),
     raise = (cut.line?.(x < 0 ? -at : at) ?? 0) + (cut.nape ?? 0) * sstep(112, 135, at),
     ragged = 2.2 * Math.sin(x * 0.55 + z * 0.3) + 1.6 * Math.sin(z * 0.8 - x * 0.27);
-  let thick = sstep(0, cut.edge ?? EDGE, y - along(LINE, at) - raise + ragged * (cut.edge ? cut.edge / EDGE : 1));
+  let thick = sstep(0, cut.edge ?? EDGE, y - along(LINE, at) - raise + ragged * (cut.ragged ?? (cut.edge ? cut.edge / EDGE : 1)));
   if (cut.bald) {
     // the crown is bare from the brow back, above a band round the sides
     const top = lerp(46, 58, sstep(90, 180, at));
@@ -66,12 +66,12 @@ function scalp(x, y, z, cut = {}) {
  * @param {number} x
  * @param {number} y
  * @param {number} z
- * @param {{ cheek?: number, lip?: number, chin?: number, within?: number, drop?: number, soft?: number }} parts - How much of it grows on the cheeks, the upper lip, the
+ * @param {{ cheek?: number, lip?: number, chin?: number, within?: number, drop?: number, soft?: number, tuft?: number }} parts - How much of it grows on the cheeks, the upper lip, the
  *   chin, and how far round from the nose it shows (degrees) where cloth lies over the rest; `drop` how much lower than common its upper line runs beside the mouth, and
- *   `soft` over how much it comes to its full thickness there (millimetres).
+ *   `soft` over how much it comes to its full thickness there, and `tuft` half the breadth of the hair under the lower lip (millimetres).
  * @returns {number} 0 to 1.
  */
-function beard(x, y, z, { cheek = 1, lip = 1, chin = 1, within = 180, drop = 0, soft = 15 }) {
+function beard(x, y, z, { cheek = 1, lip = 1, chin = 1, within = 180, drop = 0, soft = 15, tuft = 7 }) {
   const ax = Math.abs(x),
     ragged = 1.6 * Math.sin(x * 0.7 + y * 0.45) + 1.2 * Math.sin(y * 0.9 - x * 0.33),
     mouth = SEAM[SEAM.length - 1][0];
@@ -86,7 +86,7 @@ function beard(x, y, z, { cheek = 1, lip = 1, chin = 1, within = 180, drop = 0, 
     top = lerp(-52 - drop, -16, sstep(28, 74, at)) + 7 * bell(at - 50, 16) * -1,
     side = sstep(6, 6 - soft, y - top + ragged) * sstep(ax < 40 ? 24 : 0, 34, ax + (y < -78 ? 14 : 0)) * sstep(96, 82, at),
     over = z > 74 && y > -68 ? sstep(-53.5, -57.5, y + 0.12 * ax) * sstep(mouth + 9, mouth + 1, ax) * lerp(0.62, 1, sstep(1, 6, ax)) : 0,
-    under = z > 62 && y < -74 ? sstep(34, 20, ax) * Math.max(sstep(-90, -96 - 0.5 * (soft - 15), y), bell(ax, 7) * 0.9) : 0,
+    under = z > 62 && y < -74 ? sstep(34, 20, ax) * Math.max(sstep(-90, -96 - 0.5 * (soft - 15), y), bell(ax, tuft) * 0.9) : 0,
     neck =
       sstep(-90, -104, y) *
       sstep(96, 80, at) *
@@ -107,11 +107,12 @@ function beard(x, y, z, { cheek = 1, lip = 1, chin = 1, within = 180, drop = 0, 
 // it falls over (0 stiff, 1 limp); `flow`: which way it is combed; `full`: how far off the head the hair stands (millimetres);
 // `wide`: half a lock's breadth; `roots`: how many locks a square centimetre; `wave` and `turns`: how far it winds and how
 // often; `held`: it is drawn along the head to a tie, at `tie`; `hang`: what hangs from the tie; `coil` and `pitch`:
-// its curl; `whorl`: where the hair of the crown turns out from; `part`: where across the head it is parted; `taper`: how far a lock narrows to its end;
+// its curl; `whorl`: where the hair of the crown turns out from; `part`: where across the head it is parted; `taper`: how far a lock narrows to its end; `swells`: how many times as high it stands at a place; `neat`: how far its locks keep to the way they are combed, 0 to 1;
 // `together`: how far neighbouring locks wind and fall as one, for long hair of some weight; `fore`: how much of it falls before the
 // shoulders, and `spread` how broadly (1: in one fall); `also`: further cuts worn with it on the same head, each `within` its own part of it; `plaits` and `temples`: how many thin
 // plaits hang among it, and whether they hang from the temples.
 const crown = [0, 104, -38];
+const ASIDE = -46; // where hair that is combed over to one side is parted
 const FLOW = {
   // out from the whorl at the crown and down, pushed off the brow and to one side
   crown: ([x, y, z], out) => {
@@ -126,10 +127,11 @@ const FLOW = {
     // it stands up off the hairline and goes over, or it would hang before the brow
     const top = Math.max(sstep(56, 80, y - 0.12 * z), sstep(40, 58, z) * sstep(44, 60, y)),
       front = sstep(44, 74, z);
-    out[0] = lerp(0.12 * x, 52, top);
-    out[1] = lerp(-58, 16 * front, top);
+    // from the parting on the other side it lies down as the sides do
+    out[0] = lerp(0.12 * x, 52, top) * (x < ASIDE ? -0.3 : 1);
+    out[1] = x < ASIDE ? -58 : lerp(-58, 10 * front - 46 * sstep(26, 60, x), top); // and down again on the far side
     // where it comes to the far temple it turns back, and does not hang over it
-    out[2] = lerp(-14, lerp(lerp(-34, 9, sstep(-50, 30, z)), -22 - 70 * sstep(14, 40, x), front), top);
+    out[2] = lerp(-14, lerp(-26, -20 - 34 * sstep(16, 52, x), front), top);
   },
   forward: ([x, y, z], out) => {
     out[0] = 0.5 * x;
@@ -277,15 +279,23 @@ const CUTS = {
     ...SHORT,
     flow: FLOW.aside,
     whorl: undefined,
-    long: (x, y) => 20 + 14 * sstep(30, 90, y),
-    lift: 0.17,
-    bend: 0.12,
-    full: 7,
-    roots: 7.5,
+    long: (x, y) => 20 + 26 * sstep(30, 90, y),
+    lift: 0.04,
+    bend: 0.04,
+    full: 9,
+    wide: 2.6,
+    roots: 6.5,
     wave: 0.02,
-    segments: 5,
-    taper: 0.6,
-    uneven: 0.3,
+    segments: 6,
+    taper: 0.55,
+    uneven: 0.2,
+    neat: 0.8,
+    part: ASIDE,
+    swells: (x, y, z) =>
+      0.8 +
+      0.4 * Math.exp(-(((Math.abs(x + 7) - 32) / 18) ** 2)) * sstep(-60, 40, z) -
+      0.6 * sstep(30, 58, x) * sstep(10, 56, z) -
+      0.55 * sstep(ASIDE + 26, ASIDE - 2, x), // squared: higher over the corners of the brow than between them, and low along the parting
     edge: 5,
   },
   curly: {
