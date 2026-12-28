@@ -1,5 +1,7 @@
 /**
- * Runs every example the docs print: the README, the pages of docs/ and of its catalogue, and the `@example` parts of the modules' comments.
+ * Runs every example the docs print: the README, the pages of docs/ and of its catalogue, the `@example` parts of the modules' comments, and the block
+ * each component's opening comment shows, which the catalogue reprints as that component's example. A reprint that is word for word its module's block
+ * is one example, named by both: a change to either runs it.
  * The guide docs/make-a-world.md begins with the files `npx roamwright new` lays, word for word; what follows them changes that place.
  * An example may name what the page around it has (a scene, a figure, a clock); `AROUND` stands in for that and nothing else, so a
  * name the engine no longer exports, or an option it no longer takes, is found here.
@@ -9,15 +11,22 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import test, { afterEach, beforeEach } from 'node:test';
 import * as THREE from 'three';
 import * as engine from '../index.js';
+import { importPaths, readComponents, withImports } from '../scripts/catalogue.mjs';
 import { fakePage } from '../tools/fake-page.mjs';
 import { todayJobs } from '../geometry/people/crowd-today-jobs.js';
 import { GB } from '../geometry/builder/builder.js';
 import { oarPorts } from '../geometry/ships/ship-oars.js';
 import { startRoom } from '../geometry/rooms/room-frame.js';
 import { createKitFrame } from '../geometry/towns/house-kit-frame.js';
+import { createHouseKit } from '../geometry/towns/house-kit.js';
+import { townFrame } from '../geometry/towns/town-frame.js';
+import { createUnitShapes } from '../geometry/builder/primitives.js';
+import { createHouseKitMeshes } from '../rendering/towns/house-kit-meshes.js';
+import { createCampPart } from '../rendering/props/camp-parts.js';
 import { createCrowdLookBuilder } from '../geometry/people/crowd-look.js';
 import { FIGURE_ACTS } from '../motion/people/figure-acts.js';
 import { createWorld } from '../rendering/world/world.js';
@@ -68,6 +77,40 @@ const AROUND = {
   family: () => ({ id: 'family' }),
   crowd: () => ({ createUpdater: ({ isGateOpen }) => ({ updateCrowds: () => assert.equal(typeof isGateOpen, 'function') }) }),
   kit: () => createKitFrame().kitNew(),
+  // a town's kit, as the land that has it gives its builders: the house kit's, the land's own among them (rock, grey, strata, cliff,
+  // rig), in the frame of a plan with a cleft and a cliff
+  city: () => {
+    const plan = { yaw: 0, half: 160, depth: 220, quayHalf: 90, quay: 3, rise: 10, gates: [], waterline: [[-160, 0], [160, 0]], cleft: { pts: [[0, -40], [0, 60]], width: 30 }, cliff: { off: 7 } }, // prettier-ignore
+      kit = createKitFrame().kitNew();
+    for (const name of ['rock', 'grey', 'strata', 'cliff', 'rig']) Object.assign((kit[name] = new GB()), { M: kit.stone.M });
+    return {
+      ...kit,
+      p: plan,
+      f: townFrame({ id: 'port', plan, x: 0, z: 0, water: 0 }),
+      Y: groundAt,
+      solid() {},
+      herds: [],
+      sp: { decks: [] },
+      G: groundAt,
+    };
+  },
+  // a page's figure builder and assembler
+  buildBody: () => engine.createFigureBuilder().buildBody,
+  assembleFigure: () => engine.createFigureAssembler({ material: new THREE.MeshStandardMaterial({ vertexColors: true }) }).assembleFigure,
+  // a camp's part: the house kit's meshes in a space, at a spot, as a page that lays a camp has made it; and the world's own prop builders its lines ask for
+  part: () => {
+    const houseKit = createHouseKit({ shapes: createUnitShapes() }),
+      mat = new THREE.MeshBasicMaterial();
+    return createCampPart({
+      space: { id: 'camp', group: new THREE.Group(), nearGroups: [], ticks: [] },
+      spot: { x0: 0, z0: 0, Y: groundAt },
+      getEye: () => new THREE.Vector3(),
+      ...createHouseKitMeshes({ materials: { stone: mat, rubble: mat, wood: mat }, kitNew: houseKit.kitNew }),
+    });
+  },
+  cookfire: () => () => {},
+  woodpile: () => () => {},
+  drawStakes: () => () => {},
   into: () => new GB(), // the builder a part writes into
   groundAt: () => (x, z) => 0.02 * (x + z),
   // a straight cut with a level bed, and one figure that stands in it
@@ -221,8 +264,7 @@ async function run(code) {
 }
 
 const GUIDE = 'docs/make-a-world.md';
-const OF_CHANGE = 30, // examples of the files a change touches, at the most
-  BY_CHANCE = 15; // of the others
+const BY_CHANCE = 15; // examples of the files a change does not name
 const pagesOf = folder =>
   readdirSync(new URL(`../${folder}/`, import.meta.url))
     .filter(file => file.endsWith('.md'))
@@ -288,12 +330,20 @@ test('what the docs name in their text is there', () => {
   }
 });
 
-const examples = []; // each `{ file, name, code }`
+// Every example by its code, with the files that print it: a page, a module, or the two where the catalogue reprints a component's block.
+const written = new Map(),
+  root = fileURLToPath(new URL('../', import.meta.url)),
+  components = readComponents(root),
+  sourceOf = importPaths(root, components), // where each exported name is imported from
+  keep = (file, said) => {
+    const code = said.trimEnd(); // a page's block ends in the newline before its fence; a module's does not
+    const one = written.get(code);
+    if (one) one.files.push(file);
+    else written.set(code, { files: [file], code });
+  };
 // the guide's `place.js` is data and is read by `./place.js`
-for (const file of pages)
-  for (const code of codeOf(read(file)).filter(each => !each.includes('\nexport const')))
-    examples.push({ file, name: `${file}: ${code.match(/^(?!import).*\w.*$/m)[0].slice(0, 70)}`, code });
-
+for (const file of pages) for (const code of codeOf(read(file)).filter(each => !each.includes('\nexport const'))) keep(file, code);
+for (const component of components) if (component.example) keep(component.path, withImports(component, sourceOf)); // as the catalogue prints it
 for (const folder of ['geometry', 'math', 'motion', 'rendering', 'runtime'])
   for (const name of readdirSync(new URL(`../${folder}/`, import.meta.url), { recursive: true }).filter(name => name.endsWith('.js'))) {
     const file = `${folder}/${name}`,
@@ -301,30 +351,47 @@ for (const folder of ['geometry', 'math', 'motion', 'rendering', 'runtime'])
     if (!source.includes('@example')) continue;
     for (const [comment] of source.matchAll(/\/\*\*[\s\S]*?\*\//g)) {
       const example = comment.replace(/^\s*\* ?/gm, '').match(/@example\n([\s\S]*?)(?=^@|\/$|$(?![\s\S]))/m)?.[1];
-      if (example) examples.push({ file, name: file, code: example.replace(/^```.*$/gm, '') });
+      if (example) keep(file, example.replace(/^```.*$/gm, ''));
     }
   }
+const examples = [...written.values()].map(({ files, code }) => ({
+  files,
+  // named by the first file that prints it, as ever: a failure of main's own is told from the lane's by name (main_then.py)
+  name: `${files[0]}: ${code.match(/^(?!import).*\w.*$/m)[0].slice(0, 70)}`,
+  code,
+}));
 
-/** Few of `all`, the same ones for the same words: at most `OF_CHANGE` of the files that `words` names, and `BY_CHANCE` of the others. */
+/** All of `all` whose files `words` names, and `BY_CHANCE` of the others, the same ones for the same words. */
 function drawn(all, words) {
-  const rank = new Map(all.map((one, i) => [one, createHash('sha1').update(`${words} ${i}`).digest('hex')])),
-    [named, others] = [true, false].map(is =>
-      all.filter(one => words.split(' ').includes(one.file) === is).sort((a, b) => (rank.get(a) < rank.get(b) ? -1 : 1)),
-    );
-  return [...named.slice(0, OF_CHANGE), ...others.slice(0, BY_CHANCE)];
+  const named = all.filter(one => one.files.some(file => words.split(' ').includes(file))),
+    rank = one =>
+      createHash('sha1')
+        .update(`${words} ${all.indexOf(one)}`)
+        .digest('hex');
+  return [
+    ...named,
+    ...all
+      .filter(one => !named.includes(one))
+      .sort((a, b) => (rank(a) < rank(b) ? -1 : 1))
+      .slice(0, BY_CHANCE),
+  ];
 }
 
-// EXAMPLES="<any word> <changed file> ...": a change's own check runs few of them; without it all are run
+// EXAMPLES="<any word> <changed file> ...": a change's own check runs every example of the files it names and few others; without it all are run
 const { EXAMPLES } = process.env;
 for (const { name, code } of EXAMPLES ? drawn(examples, EXAMPLES) : examples) test(name, () => run(code));
 
-test('a change runs its own examples and few others, the same for the same words', () => {
-  const { file } = examples.at(-1),
-    words = `a1b2 ${file}`,
-    few = drawn(examples, words);
-  assert.ok(few.length <= OF_CHANGE + BY_CHANCE && few.length > BY_CHANCE);
-  assert.ok(few.some(one => one.file === file));
-  assert.deepEqual(drawn(examples, words), few);
+test('a change runs every example of the files it names and few others, the same for the same words', () => {
+  // a component's block, as the catalogue reprints it word for word: one example, named by the page and by the module
+  const reprint = examples.find(one => one.files.some(file => file.endsWith('.md')) && one.files.some(file => file.endsWith('.js')));
+  assert.ok(reprint, 'the catalogue reprints no block as its module has it: run node scripts/catalogue.mjs');
+  for (const file of reprint.files) {
+    const few = drawn(examples, `a1b2 ${file}`),
+      named = examples.filter(one => one.files.includes(file));
+    assert.ok(named.length > 0 && few.slice(0, named.length).every(one => named.includes(one)), `${file}: every example of it is drawn`);
+    assert.ok(few.slice(named.length).length <= BY_CHANCE, `${file}: few others are drawn`);
+    assert.deepEqual(drawn(examples, `a1b2 ${file}`), few);
+  }
   assert.notDeepEqual(drawn(examples, 'c3d4'), drawn(examples, 'a1b2'));
 });
 
