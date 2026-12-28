@@ -7212,7 +7212,8 @@ stocks(new GeometryBuilder(), { up: 0.4, holes: [[-0.5, 0.12], [-0.2, 0.12], [0.
 import { createSurfaceMaterialFactory } from 'roamwright/rendering/materials/surface-material.js';
 
 const { surfaceMaterial } = createSurfaceMaterialFactory(),
-  wall = surfaceMaterial({ kind: 'tri', vc: true, tex: stone, scale: 0.17 });
+  wall = surfaceMaterial({ kind: 'tri', vc: true, tex: stone, scale: 0.17 }),
+  cut = surfaceMaterial({ kind: 'tri', vc: true, tex: blocks, scale: 0.34, fine: 1.2, grain: plaster });
 ```
 
 **Gives back:** `surfaceMaterial`, `lightThrough`.
