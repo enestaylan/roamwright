@@ -3526,7 +3526,7 @@ import { createRenderContext } from 'roamwright/rendering/gpu/context.js';
 const { renderer, scene, camera } = createRenderContext(document.querySelector('canvas'));
 ```
 
-**Gives back:** The renderer, main scene, camera, world group and a separate scene for effects. **Shown by:** [bench-houses.js](../../examples/bench-houses.js), [bench-town.js](../../examples/bench-town.js).
+**Gives back:** The renderer, main scene, camera, world group and a separate scene for effects. **Shown by:** [stage.js](../../examples/stage.js).
 
 ## A ring of stones round a fire's ash, or a felled log to sit on
 
@@ -4588,7 +4588,7 @@ import { createPieceBatch } from 'roamwright/rendering/batches/piece-batch.js';
 const PieceBatch = createPieceBatch({ renderer, camera });
 ```
 
-**Gives back:** A mesh constructor. Create one instance per batch material. **Shown by:** [bench-houses.js](../../examples/bench-houses.js), [bench-town.js](../../examples/bench-town.js).
+**Gives back:** A mesh constructor. Create one instance per batch material. **Shown by:** [from-map-town.js](../../examples/from-map-town.js), [from-map.js](../../examples/from-map.js).
 
 ## A town's own directions on a land: along its front, inland from it, out of its gates
 
@@ -8751,7 +8751,7 @@ const glassUniforms = cityGlassUniforms(cityUniforms(), texture), // the sky the
 glassUniforms.uAwake.value = awakeAt(21.5); // how many rooms are alight at half past nine
 ```
 
-**Gives back:** The share of rooms alight at home, then in offices, 0 to 1: homes fill towards evening and go to bed round midnight, offices empty as they do, but for who works late and who cleans. **Shown by:** [bench-houses.js](../../examples/bench-houses.js), [bench-town.js](../../examples/bench-town.js).
+**Gives back:** The share of rooms alight at home, then in offices, 0 to 1: homes fill towards evening and go to bed round midnight, offices empty as they do, but for who works late and who cleans. **Shown by:** [modern-town.js](../../examples/modern-town.js).
 
 ## Winged monkeys, or an ape with a bat's wings
 

@@ -115,19 +115,49 @@ crowds.updateCrowds(); // once a frame
 
 **Gives back:** Crowd system handle with `crowds`, `addCrowd`, `batches`, `poseTexture`, `herdSkins`, `herdRenderer`, `streetBeasts`, `beastsAbout`, `beastsLed`, `alarms`, `visibility`, `crowdPose`, `build`, `heads`, `createUpdater`, `updater`, `updateCrowds`, `orderLooksAround`, and `dispose`. **Ends:** `dispose()`. **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [small-world-life.js](../../examples/small-world-life.js).
 
-## A ferry that crosses the river of a town of today
+## A far shore or skyline of roofs, domes and towers
 
-`createCityFerry` of `rendering/towns/city-ferry.js`. The ferry of a town of today, which crosses its river and back, and the landings she lies at.
+`buildFarShore` of `geometry/towns/far-shore.js`. What stands far off round a town of today: a shore or a ridge of roofs over each other, great domed halls with half domes and slender towers, round or square towers that end as they like, and long rows of arches. Each thing is one plain row that says where it is, by a place on the map or by a bearing and a distance, and how large; what it needs of faces is what is seen of it from half a kilometre and more. Its windows are alight by night. For `createCityMaterial`. Worker-safe.
 
 ```js
+import { buildFarShore } from 'roamwright/geometry/towns/far-shore.js';
+import { createCityMaterial } from 'roamwright/rendering/towns/city-material.js';
+import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
+
+const things = [
+  // a hall with a dome, two half domes, a court before it and four slender towers
+  { kind: 'domes', x: -870, z: 1040, size: 60, height: 53, halves: 2, court: true, spires: [76, 76, 56, 56] },
+  // a small one with a single tower beside it, by its bearing (0 north, 90 east) and how far off it is
+  { kind: 'domes', bearing: 190, distance: 940, size: 18, height: 15, spires: [31] },
+  { kind: 'tower', bearing: 215, distance: 1600, width: 11, height: 85, cap: 'dome', tiers: 3 }, // an old one of stone
+  { kind: 'tower', bearing: 350, distance: 6000, width: 42, height: 230, isGlass: true, tiers: 2, cap: 'mast' }, // a high one of glass
+  { kind: 'arches', x: -1596, z: 1052, length: 900, height: 27, turn: 0.6 },
+  { kind: 'roofs', outline: [[-600, 860], [100, 960], [400, 1900], [-1400, 1900]], heights: [9, 17], every: 15 },
+];
+const mesh = cityMesh(buildFarShore({ things, heightAt: ground.heightAt, seed: 7 }), createCityMaterial(uniforms));
+```
+
+**Gives back:** Its faces, for `cityMesh` with `createCityMaterial`.
+
+## A ferry that crosses the river of a town of today
+
+`createCityFerry` of `rendering/towns/city-ferry.js`. The ferries of a town of today, which cross its water and back, and the landings they lie at: over a straight river from bank to bank, or between any two places of a harbour, in any of the forms of `ferry.js`.
+
+```js
+import { FERRY_FORMS } from 'roamwright/geometry/vehicles/ferry.js';
 import { createCityFerry } from 'roamwright/rendering/towns/city-ferry.js';
 import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
 
 const ferry = createCityFerry({ group: scene, uniforms: cityUniforms(), x: 20, river }); // `river` as `createCityRiver` gives it
 ferry.update(1 / 60, seconds, camera); // each frame
+// a harbour's steamer from one quay to another, already under way
+createCityFerry({
+  group: scene, uniforms, form: FERRY_FORMS.harbour, late: 90,
+  route: { from: { x: -60, z: 440 }, to: { x: 900, z: 1100 }, stream: [0.8, 0.6], level: 0 },
+});
 ```
 
-**Gives back:** `mesh`, `update`. **Shown by:** [modern-town.js](../../examples/modern-town.js).
+**Gives back:** `at`: where she is now and how fast, metres and radians. **Shown by:** [modern-town.js](../../examples/modern-town.js).
 
 ## A few houses of a town set down one by one from a list, to be seen from near and from afar
 
@@ -380,7 +410,7 @@ const uniforms = cityUniforms(),
 view.update(camera.position); // each frame
 ```
 
-**Gives back:** `update`, once a frame: shows the level each house is due and makes what is missing for up to `share` seconds, the nearest first; true once nothing is missing and no house is changing. `setReach`: all distances times this, for a slower device. `faces`: how many faces the levels now shown have. **Ends:** `dispose()`. **Shown by:** [bench-houses.js](../../examples/bench-houses.js), [bench-town.js](../../examples/bench-town.js).
+**Gives back:** `update`, once a frame: shows the level each house is due and makes what is missing for up to `share` seconds, the nearest first; true once nothing is missing and no house is changing. `setReach`: all distances times this, for a slower device. `faces`: how many faces the levels now shown have. **Ends:** `dispose()`. **Shown by:** [modern-town.js](../../examples/modern-town.js).
 
 ## A quarter of a town of today on its real map, on a slope
 

@@ -146,6 +146,18 @@ const trophy = new THREE.Mesh(geometryOf(creaturePart('dragon', 'head', { hide: 
 
 **Gives back:** The arrays for `geometryOf` (geometry/builder/builder.js), in metres.
 
+## A ferry or a harbour steamer of today
+
+`layFerry` of `geometry/vehicles/ferry.js`. The ferries of a town of today and the landing they lie at, made of a town's own faces (`city-surface.js`): double-ended hulls with one saloon or two over each other, windows all round that are alight by night, an open upper deck with a rail and seats, a wheelhouse in the middle or one at each end, a funnel, a mast. They have no name and no mark. Worker-safe.
+
+```js
+import { FERRY, FERRY_FORMS, layFerry } from 'roamwright/geometry/vehicles/ferry.js';
+
+layFerry(faces.place(frame)); // a river's: one saloon under an open deck, a wheelhouse in the middle
+layFerry(faces.place(frame), FERRY_FORMS.harbour); // a harbour's steamer: two saloons, a wheelhouse at each end, a tall funnel
+layFerry(faces.place(frame), { ...FERRY, length: 14, beam: 4.4, seats: 2, wheelhouses: 'fore', colours: { hull: 0xe6e2d6, house: 0x8a5a34 } });
+```
+
 ## A floating mountain of basalt columns that a visitor flies round and lands on
 
 `createTornRock` of `geometry/land/torn-rock.js`. A mountain that hangs free, of basalt columns: the leaning blocks of columns that fill its outline (torn-rock-shape.js), its loose stone, its colours, and what keeps a flyer out of it. It draws nothing and may be built on workers, each block by one of its own; `columnRockMaterial` draws it, and its small stones are `createLooseStones`.
@@ -291,7 +303,7 @@ buildHouse({ footprint, sides, height: 13, style: { ...flats, bays: { windows: [
 buildHouse({ footprint, sides, height: 18, style: 'apartment', falls: [[0, -0.5, -1.2], [-1.2, -1.6], [-1.6, 0], [0, 0]] });
 ```
 
-**Gives back:** Its faces as arrays, the panes apart from all else, and the name of its row. **Shown by:** [bench-houses.js](../../examples/bench-houses.js).
+**Gives back:** Its faces as arrays, the panes apart from all else, and the name of its row.
 
 ## A kind of house of my own, from our walls and roofs
 
@@ -432,6 +444,24 @@ update(3); // seconds from its beginning
 ```
 
 **Gives back:** The prop, its parts in their order, and what puts them where they are so long after its beginning; any moment may be asked for, in any order.
+
+## A road bridge over a harbour or a broad river of today
+
+`buildRoadBridge` of `geometry/towns/landmark-road-bridge.js`. A long low bridge for a street of today over broad water: a carriageway with its lanes and tram rails between two walks, on piers or columns, level or humped, with rails that people lean and fish from, lamps, a row of glazed rooms under the deck along both sides where it has them, and a stretch that can be lifted between four keepers' towers. A maker for `planQuarter({ landmarks })`. Worker-safe.
+
+```js
+import { buildRoadBridge } from 'roamwright/geometry/towns/landmark-road-bridge.js';
+
+// wide, with trams in the middle, cafes under its deck, a stretch that opens, and rods along its rails
+const long = { x: -83, y: 5, z: 620, yaw: 2.07, size: [460, 42] };
+buildRoadBridge(long, { trams: true, rooms: true, opens: 60, rods: 60 });
+// two lanes on slim columns, humped, without a room or a tower
+buildRoadBridge({ x: 0, y: 3, z: 0, size: [90, 11] }, { rise: 2.4, span: 15, piers: 'columns' });
+// a broad one of many piers, level, its lamps in the middle
+buildRoadBridge({ x: 0, y: 6, z: 0, size: [300, 25] }, { span: 30, lampsAt: 'middle' });
+```
+
+**Gives back:** Its faces, and the panes of its rooms.
 
 ## A scaffold, a gallows or a stage of planks that is kicked away and falls over
 
