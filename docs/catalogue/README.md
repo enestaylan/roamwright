@@ -1110,6 +1110,7 @@ What holds for the whole of it: sky, weather, sound, the visitor who walks and f
 - [sound: wind, water, a crowd, footsteps, with no recordings](world.md#sound-wind-water-a-crowd-footsteps-with-no-recordings): `createSoundscape`
 - [the films of a world to be found by walking up to them](world.md#the-films-of-a-world-to-be-found-by-walking-up-to-them): `createStoryGuide`
 - [the height one stands at on bridges, quays and stairs over the ground](world.md#the-height-one-stands-at-on-bridges-quays-and-stairs-over-the-ground): `createDeckSurface`
+- [the light of a town of today under a world's own sky, at any hour and in any weather](world.md#the-light-of-a-town-of-today-under-a-worlds-own-sky-at-any-hour-and-in-any-weather): `createCityAir`
 - [the light of a town of today: a clear day, a wet one, a night](world.md#the-light-of-a-town-of-today-a-clear-day-a-wet-one-a-night): `createCityLight`
 - [the light of the sky on everything, without a stall as the hours pass](world.md#the-light-of-the-sky-on-everything-without-a-stall-as-the-hours-pass): `createSkyPMREM`
 - [the order of all that a world does in a frame, and what of it rests unseen](world.md#the-order-of-all-that-a-world-does-in-a-frame-and-what-of-it-rests-unseen): `createWorldLoop`
