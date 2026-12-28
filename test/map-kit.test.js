@@ -321,3 +321,16 @@ test('a name that must be written stays beside its own mark while no other name 
   names.flush();
   assert.ok(Math.abs(drawn[0].y - 200) <= 12 * 1.9 && Math.abs(drawn[0].x - 300) <= 12, JSON.stringify(drawn[0]));
 });
+
+test('on a round sheet a name takes the side that lies within the circle, and one with no such side is left out', () => {
+  const ctx = { measureText: text => ({ width: text.length * 6 }) },
+    placed = [];
+  for (const round of [false, true]) {
+    const names = createMapLabelSet(ctx, 200, 200, 1, { reserved: [], round, drawLabel() {} });
+    placed.push([names.beside('The old gate', 160, 60, 10, { gap: 12 }), names.beside('The recruiting booth', 100, 4, 10, { gap: 12 })]);
+  }
+  const [[square], [turned, atRim]] = placed;
+  assert.ok(square, 'a square sheet has room for it');
+  assert.ok(Math.hypot(Math.abs(turned.x - 100) + 36, turned.y - 100) <= 100, JSON.stringify(turned));
+  assert.equal(atRim, null);
+});
