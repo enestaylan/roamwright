@@ -22,7 +22,8 @@ export const FOLLOWING_EYE = Object.freeze({
   back: 2.5, // behind what it follows,
   up: 0.86, // above it, square to where it looks,
   side: 0, // and to its right
-  over: 0.75, // how much higher it stands over one that stoops, so that its back is seen,
+  over: 0.55, // how much higher it stands over one that stoops, so that its back is seen,
+  bows: 0.2, // and radians it looks further down then, which keeps that in the picture
   haste: 0.42, // how much further back it is at full speed, as a share
   hasteRate: 1.4,
   swing: 0.13, // radians it hangs back in a turn, at the most,
@@ -133,7 +134,7 @@ export function createFollowingEye({ room = (x, y, z, dx, dy, dz, far) => far, .
       position.x += wx * reach;
       position.y += wy * reach;
       position.z += wz * reach;
-      rotation.x = pitch;
+      rotation.x = Math.max(-1.5, pitch - how.bows * dives.at * out);
       rotation.y = yaw;
       rotation.z += leans.at * out;
       return reach;

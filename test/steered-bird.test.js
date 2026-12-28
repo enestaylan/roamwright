@@ -118,8 +118,9 @@ test('left alone high up it circles and stays near, and comes back when it is st
   for (let i = 0; i < 20; i++) {
     go(1, { isLeft: true });
     furthest = Math.max(furthest, Math.hypot(bird.x, bird.z));
+    if (i > 2) assert.ok(Math.abs(bird.x) < 1.1 * (2.5 - bird.z), `before their eyes: ${bird.x}, ${bird.z}`);
   }
-  assert.ok(furthest > 15 && furthest < 40 && bird.beating < 0.1 && Math.abs(bird.roll) > 0.4);
+  assert.ok(furthest > 9 && furthest < 18 && bird.beating < 0.1 && Math.abs(bird.roll) > 0.4);
   go(2, { speed: 24 });
   assert.ok(!bird.isCircling && Math.hypot(bird.x, bird.y, bird.z) < 0.3);
 });

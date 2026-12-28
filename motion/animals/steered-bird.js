@@ -42,9 +42,9 @@ export const STEERED_FLIGHT = Object.freeze({
   glide: [5, 11], // seconds between two bouts of beats in level flight
   bout: [1.1, 1.9], // seconds of beating
   idle: 5, // seconds till one left alone begins to circle
-  ring: 9, // metres from the middle of its round to it,
-  ringAhead: 17, // and from the place it is steered to, ahead, to that middle
-  ringSpeed: 8.5,
+  ring: 5, // metres from the middle of its round to it,
+  ringAhead: 9, // and from the place it is steered to, the way they look, to that middle
+  ringSpeed: 6.5,
   height: 1.7, // metres the place it is steered to is over its feet when it stands on the ground
 });
 
@@ -99,6 +99,7 @@ export function createSteeredBird(frame, { random = Math.random, ...changes } = 
     ringYaw = 0,
     ringSpeed = 0,
     ringX = 0, // the middle of it
+    ringY = 0,
     ringZ = 0,
     side = 1, // which way it circles
     stage = 'flying', // or 'rising', 'joining', 'landing'
@@ -169,8 +170,10 @@ export function createSteeredBird(frame, { random = Math.random, ...changes } = 
       ringYaw = yaw.at;
       side = random() < 0.5 ? -1 : 1;
       ringSpeed = Math.hypot(offX.speed, offZ.speed);
-      ringX = offX.at - Math.sin(way.yaw) * how.ringAhead;
-      ringZ = offZ.at - Math.cos(way.yaw) * how.ringAhead;
+      const ahead = Math.cos(way.pitch) * how.ringAhead;
+      ringX = -Math.sin(way.yaw) * ahead;
+      ringY = Math.max(Math.sin(way.pitch) * how.ringAhead, how.ring - about.over);
+      ringZ = -Math.cos(way.yaw) * ahead;
     }
     ringSpeed += (how.ringSpeed - ringSpeed) * (1 - Math.exp(-0.9 * seconds));
     // round the middle, and towards it by as much as it is too far out
@@ -184,7 +187,7 @@ export function createSteeredBird(frame, { random = Math.random, ...changes } = 
     ringYaw += turn * seconds;
     offX.set(offX.at + vx * seconds, vx);
     offZ.set(offZ.at + vz * seconds, vz);
-    offY.towards(1.1 * Math.sin(alone * 0.4), 0.8, seconds); // the air lifts it on one side of its round
+    offY.towards(ringY + 0.6 * Math.sin(alone * 0.4), 0.8, seconds); // the air lifts it on one side of its round
     return turn;
   }
 

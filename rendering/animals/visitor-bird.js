@@ -38,6 +38,7 @@ const DRAWS_BACK = 1.15, // seconds the eye takes from the visitor's own eyes to
   STEPS = 28, // of the way from the bird to the eye, at the most
   LEAVES = 0.15, // of a landing, after which the eye goes back into the visitor's head,
   THERE = 0.8, //   and where it is there
+  SHEEN = '0.35', // of the sky's light, along the rims of its feathers: they stand out from the ground at dusk
   CALLS = [40, 110]; // seconds between two of its calls
 
 /**
@@ -56,7 +57,8 @@ export function featherMaterial() {
       /* glsl */ `#include <lights_fragment_begin>
 #if NUM_DIR_LIGHTS > 0
   { float behind = max(0.0, -dot(normal, directionalLights[0].direction)); reflectedLight.directDiffuse += vThin * 0.4 * behind * directionalLights[0].color * BRDF_Lambert(material.diffuseColor); }
-#endif`,
+#endif
+  reflectedLight.indirectDiffuse += ${SHEEN} * irradiance * RECIPROCAL_PI * pow(1.0 - saturate(dot(geometryNormal, geometryViewDir)), 3.0);`,
     );
   };
   material.customProgramCacheKey = () => 'bird-feathers';
@@ -225,7 +227,7 @@ export function createVisitorBird({
       }
       seen.yaw = player.yaw;
       seen.pitch = player.pitch;
-      seen.roll = bird.roll;
+      seen.roll = bird.isCircling ? 0 : bird.roll; // it is watched then, not followed
       seen.haste = sstep(8, fastest, bird.speed);
       seen.stoop = bird.stooping;
       seen.share = mayShow() ? drawn : 0;
