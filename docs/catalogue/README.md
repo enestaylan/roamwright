@@ -827,6 +827,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [country that runs on past my land, to the horizon](place.md#country-that-runs-on-past-my-land-to-the-horizon): `createWildCountry`
 - [cranes, gates, bridges or engines that work by themselves in a place of my own](place.md#cranes-gates-bridges-or-engines-that-work-by-themselves-in-a-place-of-my-own): `createMachines`
 - [dragons or winged lizards far off in the sky](place.md#dragons-or-winged-lizards-far-off-in-the-sky): `createFlock`
+- [draw what a town's builders order from a worker: trees, pools, lamplight on walls, plants, masonry](place.md#draw-what-a-towns-builders-order-from-a-worker-trees-pools-lamplight-on-walls-plants-masonry): `createSettlementOrders`
 - [drystone walls laid over the fields, near and far](place.md#drystone-walls-laid-over-the-fields-near-and-far): `createWallCells`
 - [everything that stands about a camp, a market, a quay, a farm or a road, from one call](place.md#everything-that-stands-about-a-camp-a-market-a-quay-a-farm-or-a-road-from-one-call): `createProps`
 - [farms scattered over a country, each at the end of a track of its own](place.md#farms-scattered-over-a-country-each-at-the-end-of-a-track-of-its-own): `planFarmsteads`

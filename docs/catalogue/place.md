@@ -1164,6 +1164,25 @@ flock.update(0, 50, 0, 20, 4, seconds); // each frame: round what they fly, how 
 
 **Gives back:** `mesh` to add to the scene, and what sends the flock on its way (`flockFlight`).
 
+## Draw what a town's builders order from a worker: trees, pools, lamplight on walls, plants, masonry
+
+`createSettlementOrders` of `rendering/towns/settlement-orders.js`. What the builders of a town order of the page. They may run in a worker, which has no materials and no meshes, so they hand back plain rows and arrays, and here each order is drawn: its trees in cells, its pools and lit panes, the lamplight on its walls, its plants, its carved pillars, its water, and whatever else is a mesh of the builders' own arrays.
+
+```js
+import { BoxGeometry, Group, Matrix4, MeshStandardMaterial, SphereGeometry } from 'three';
+import { createSettlementOrders } from 'roamwright/rendering/towns/settlement-orders.js';
+
+const leaf = new MeshStandardMaterial(),
+  stand = createSettlementOrders({
+    trees: { palms: { kind: 'palm', models: () => [{ near: new SphereGeometry(2), far: new BoxGeometry(3, 3, 3) }] } },
+    treeMaterial: () => leaf,
+  }),
+  seen = []; // for updateNearGroups, once a frame
+stand({ palms: new Float32Array(new Matrix4().makeTranslation(4, 0, 9).elements) }, { parent: new Group(), seen });
+```
+
+**Gives back:** Draws one order.
+
 ## Drystone walls laid over the fields, near and far
 
 `createWallCells` of `geometry/towns/wall-cells.js`. Puts field walls into the world square by square, their stones near the eye and a plain ridge far off.

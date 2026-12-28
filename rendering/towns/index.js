@@ -18,3 +18,4 @@ export { createFarTown } from './far-town.js';
 export { packStreetMaps } from './street-atlas.js';
 export { createStreetPeopleMaterial } from './street-people-material.js';
 export { settlementDetail } from './settlement-detail.js';
+export { TOWN_TREES, createSettlementOrders } from './settlement-orders.js';
