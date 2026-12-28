@@ -1,5 +1,5 @@
 /**
- * What the workers of a world do: people's bodies, the tiles of the clouds, the pictures of trees seen from afar. A world that has more for them
+ * What the workers of a world do: people's bodies, the tiles of the clouds and of what is built, the cover of the ground, the pictures of trees seen from afar. A world that has more for them
  * to do writes a worker of its own round these, and names it to `createWorldWorkers`.
  *
  * ```js
@@ -15,6 +15,8 @@
  * @module
  */
 import { crowdJobs } from '../../geometry/people/crowd-jobs.js';
+import { paintNaturalCover } from '../../geometry/land/natural-cover.js';
+import { buildingTextureFills } from '../../math/textures/building-textures.js';
 import { cloudTextureFills } from '../../math/textures/cloud-textures.js';
 import { fillPixels } from '../../math/textures/surface-textures.js';
 import { bakeTreeImpostorRow } from '../batches/tree-impostor-row.js';
@@ -23,5 +25,7 @@ import { bakeTreeImpostorRow } from '../batches/tree-impostor-row.js';
 export const worldJobs = () => ({
   ...crowdJobs(),
   'cloud texture': ({ name, seed }) => fillPixels(cloudTextureFills({ seed })[name]),
+  'building texture': ({ name, seed }) => fillPixels(buildingTextureFills({ seed })[name]),
+  'natural cover': paintNaturalCover,
   'tree picture': tree => bakeTreeImpostorRow(tree),
 });

@@ -65,6 +65,9 @@ test('one of a people of the world’s own is as that people are, but for what t
 
 test('one stands where the row says, another walks to its points and back', () => {
   const [stands, walks] = plan([{ x: 4, z: -7, rot: 1, size: 0.9 }, { x: 0, z: 0, walk: [[10, 0], [10, 5]] }]).people.map(({ list }) => list[0]); // prettier-ignore
+  assert.equal(stands.role, 'wait');
+  assert.equal(plan([{ x: 1, z: 1, does: 'sell' }]).people[0].list[0].role, 'sell');
+  assert.throws(() => plan([{ x: 1, z: 1, does: 'swim' }]), /does/);
   assert.deepEqual([stands.ax, stands.az, stands.yaw, stands.s], [4, -7, 1, 0.9]);
   assert.deepEqual(
     walks.legs.map(({ x0, z0 }) => [x0, z0]),

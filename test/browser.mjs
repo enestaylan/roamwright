@@ -50,6 +50,7 @@ const examples = [
   'from-map.html',
   'scenes.html',
   'modern-town.html',
+  'istanbul-1580/index.html',
   'small-place/index.html',
   'istanbul-today/index.html',
   'times-square/index.html',

@@ -117,6 +117,16 @@ test('with a certificate, one port answers http and https', async () => {
   assert.match(Buffer.concat(await answer.toArray()).toString(), /answer = 42/);
 });
 
+test('a certificate that is not there is named, and nothing is served', async () => {
+  const run = spawn('python3', [serveScript, '0'], {
+      env: { ...process.env, SERVE_CERTIFICATE: 'gone/site.crt' },
+      stdio: ['ignore', 'ignore', 'pipe'],
+    }),
+    [said, [code]] = await Promise.all([run.stderr.toArray(), once(run, 'exit')]);
+  assert.equal(code, 1);
+  assert.match(Buffer.concat(said).toString(), /SERVE_CERTIFICATE needs gone\/site\.crt/);
+});
+
 test('the fallback can be turned off', async () => {
   const plain = await serve({ SERVE_ROUTE_PARAM: '' });
   assert.equal((await get(plain + '/location/harbour')).status, 404);

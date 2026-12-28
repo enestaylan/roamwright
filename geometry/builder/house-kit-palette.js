@@ -26,11 +26,17 @@ export const HOUSE_KEYS = Object.freeze(['wall', 'stone', 'wood', 'roof', 'glass
 /**
  * The kinds of a kit: a house's ({@link HOUSE_KEYS}) and after them `timber`, the planks and spars of the boats that lie at a place,
  * whose marks a ship's own material reads (rendering/materials/timber-surface.js).
- * A kit also carries `hide`, outside this list since no house has any: the skins of beasts that stand still in a place, whose tags
- * a figure's own material reads.
+ * What few places have is in {@link EXTRA_KEYS}.
  * @type {ReadonlyArray<string>}
  */
 export const KIT_KEYS = Object.freeze([...HOUSE_KEYS, 'timber']);
+/**
+ * The kinds a kit carries besides, for what few houses and places have. Their arrays follow those of {@link KIT_KEYS}, in this order, and only if
+ * there is something in them: `hide`, the skins of beasts that stand still in a place, whose tags a figure's own material reads; `metal`, sheets of
+ * lead, copper or tin on a roof, a dome or a finial; `brick`, courses of it in a wall of stone, or a wall of nothing else.
+ * @type {ReadonlyArray<string>}
+ */
+export const EXTRA_KEYS = Object.freeze(['hide', 'metal', 'brick']);
 
 /**
  * Sets the ground's height that a kit's walls, woodwork and glass are tagged with. Its cloth is left alone: a cloth's tag says how
@@ -40,6 +46,7 @@ export const KIT_KEYS = Object.freeze([...HOUSE_KEYS, 'timber']);
  */
 export const tagGround = (kit, tag) => {
   for (const k of KIT_KEYS) if (k !== 'cloth' && k !== 'timber') kit[k].tv = tag;
+  for (const k of ['metal', 'brick']) if (kit[k]) kit[k].tv = tag;
 };
 
 /**

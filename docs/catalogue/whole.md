@@ -93,6 +93,24 @@ console.log(mira.x, mira.z, actorNameSeed('mira')); // 4 9, and the number her l
 
 **Gives back:** Unsigned 32-bit integer seed.
 
+## A church with a gabled roof and a bell over its door, a barn, a school or a guildhall
+
+`gabledHall` of `geometry/towns/gabled-hall.js`. A long hall under a gabled roof of tiles, as most places that hold a crowd have been: with an arched gable for a bell over its door and a round end it is a church of the Latin rite; without them a barn, a guildhall or a school. It is a recipe of public parts. Worker-safe.
+
+```js
+import { createUnitShapes } from 'roamwright/geometry/builder/primitives.js';
+import { gabledHall } from 'roamwright/geometry/towns/gabled-hall.js';
+import { createHouseKit } from 'roamwright/geometry/towns/house-kit.js';
+
+const houses = createHouseKit({ shapes: createUnitShapes() }),
+  into = houses.site(houses.kitNew(), { seed: 4 });
+gabledHall(into, { wide: 9, deep: 20, high: 7.5, bells: 1, apse: true }); // a small church of friars
+gabledHall(into, { aside: 24, wide: 11, deep: 26, high: 4, pitch: 0.75, stuff: 'wood', wall: 0x6b5844, doorWide: 3.6, doorHigh: 3.4, courses: null }); // a barn
+gabledHall(into, { aside: 48, wide: 12, deep: 16, high: 7, storeys: 2, bells: 2, ends: 'vane', roof: 0x565a60 }); // a guildhall
+```
+
+**Shown by:** [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
+
 ## A crane, a gate, a drawbridge, a lift or an engine of war, of the engine or of my own parts
 
 `buildMachine` of `geometry/machines/machine-kinds.js`. The engine's machines, each a recipe of the parts in this folder with how those move and what they do by themselves, and the one call that builds one where it stands: one of these, or a world's own. What draws them working is `createMachines` (rendering/machines/machines.js), and `createMovingWhole` (rendering/vehicles/moving-whole.js) for one alone.
@@ -275,6 +293,23 @@ const { walls, glass } = buildDomedHall({ x: 0, z: 0, size: [60, 50], height: 42
 ```
 
 **Gives back:** Its faces, the panes apart, as `buildHouse` gives a house's. **Shown by:** [modern-town-landmarks.js](../../examples/modern-town-landmarks.js).
+
+## A great stone tower over a town, with a gallery, a pointed lead roof and a stair to its door
+
+`greatTower` of `geometry/towns/great-tower.js`. A great round tower in one call: the pierced shaft with its bands of brick, a gallery thrust out near its head, a drum of windows set back over it, a tall cone of lead, and a stair to a door high above the ground. It is a recipe of public parts: any of them is changed or left out by its name, so the same call gives a town's watchtower, a lighthouse, a keep or a water tower. Worker-safe.
+
+```js
+import { createHouseKit, createUnitShapes } from 'roamwright';
+import { greatTower } from 'roamwright/geometry/towns/great-tower.js';
+
+const houses = createHouseKit({ shapes: createUnitShapes() });
+const into = houses.site(houses.kitNew(), { seed: 4 });
+greatTower(into, { wide: 16, high: 45, cone: 18 });
+greatTower(into, { aside: 40, wide: 7, high: 22, drum: 3.5, setBack: 1, parapet: 'rail', cone: 2.4, wall: 0xe6e0d2 }); // a lighthouse
+greatTower(into, { aside: 70, wide: 13, high: 17, cone: 0, drum: 0, parts: { stair: null } }); // a squat keep, open to the sky
+```
+
+**Shown by:** [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
 
 ## A horn, an ear or a hoof by itself
 
@@ -598,6 +633,24 @@ scene.add(cog.group);
 
 **Gives back:** buildShip(spec, options) a ship now, her `spec` the name of a kind, a row, or a kind with other words beside it (`Ship`, geometry/ships/ship-kinds.js); orderShip(spec, options) the promise of her, built by the pool; shipOf(spec, options, parts) one from her arrays; raiseOars(parent, spec, lines) her oars to pull. A ship is `{ group, set, setOther, furl, yard, stow, half, lines, ridingLight, deckAt? }`: her canvas set either way or furled (meshes, null where none), a lateen yard's two poses (groups), half(z) half her breadth, deckAt(x, z) a decked ship's deck height. Options: `far` (the light hull, which casts no shadow), `moving` (oars left out, to be rowed), `tacks` (lateen sails set on both sides), `yardApart` (the lateen yard built apart, hoisted or stowed), `riding` (the riding light, a group to take in when she puts out). `splitMast` builds a square mast above its break as `mast`, with a pivoted group and hull-connected stays that can be hidden. **Shown by:** [from-map-town.js](../../examples/from-map-town.js), [small-world-life.js](../../examples/small-world-life.js).
 
+## A small mosque with its porch and minaret, a domed church, a bathhouse or a tomb
+
+`domedHall` of `geometry/towns/domed-hall.js`. A hall under one dome, as people have built it for a dozen faiths and uses: four walls of rubble, a drum pierced by windows, a dome of lead sheets, and where it has them a porch of arches under small domes and a slender tower with a gallery. It is a recipe of public parts: with other words it is a small mosque, a church of a village by the sea, a bathhouse lit by the holes of its dome, or a tomb. Worker-safe.
+
+```js
+import { createUnitShapes } from 'roamwright/geometry/builder/primitives.js';
+import { domedHall } from 'roamwright/geometry/towns/domed-hall.js';
+import { createHouseKit } from 'roamwright/geometry/towns/house-kit.js';
+
+const houses = createHouseKit({ shapes: createUnitShapes() }),
+  into = houses.site(houses.kitNew(), { seed: 4 });
+domedHall(into, { wide: 10, porch: 3, tower: 19 }); // a small mosque
+domedHall(into, { aside: 30, wide: 9, deep: 14, drumHigh: 3.4, ends: 'cross', tower: 0, wall: 0xd8cdb8 }); // a church
+domedHall(into, { aside: 60, wide: 13, high: 4, drumHigh: 0, lights: 40, tower: 0, ends: 'none', parts: { walls: { windowWide: 0.3, windowHigh: 0.4 } } }); // a bathhouse
+```
+
+**Shown by:** [istanbul-1580/far-city.js](../../examples/istanbul-1580/far-city.js), [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
+
 ## A spear, an axe or a staff left standing against a wall or lying about, in a house's or a yard's own recipe
 
 `placedTool` of `geometry/towns/placed-tool.js`. Any tool or weapon by its kind's name (a spear, a broom, an axe, one of the world's own) as a part of a larger recipe: leaning on a wall, laid on a table, hung over a hearth. What is hung on the pegs of a rack is `hungTool` (geometry/props/hung-tools.js). Worker-safe.
@@ -694,7 +747,7 @@ buildThing(into, 'table', { wide: 1.6, wood: 0x6b4a2c, legs: { shape: 'turned' }
 const table = into.build();
 ```
 
-**Gives back:** The joints of its parts, by which more can be set on it. **Shown by:** [camps-shelters.js](../../examples/camps-shelters.js), [scenes-room.js](../../examples/scenes-room.js).
+**Gives back:** The joints of its parts, by which more can be set on it. **Shown by:** [camps-shelters.js](../../examples/camps-shelters.js), [istanbul-1580/plots.js](../../examples/istanbul-1580/plots.js).
 
 ## A thing built from a few recipes, in a page that is not to load all of them
 
@@ -866,6 +919,25 @@ partsGeometry(near);
 ```
 
 **Gives back:** `broadleaf(variant = 0)`: `{ near, far }` parts for `partsGeometry`, its foot at the origin; `broadleafArrays(variant = 0)`: the near tree as transferable arrays (`partsArrays`). Each variant grows from its own seed in one of the species' forms.
+
+## An old town's houses of timber and stone, whose upper floors lean over the street
+
+`oldTownHouse` of `geometry/towns/overhung-houses.js`. The houses of an old hill town as kinds: timber floors thrust out over a stone ground floor, a tall narrow house of rubble and brick, and a low one of a single room. A world tells them to its kit under their names, or takes one's recipe for a kind of its own; `parts` in a house's row changes any of them by its name. Worker-safe.
+
+```js
+import { createUnitShapes } from 'roamwright/geometry/builder/primitives.js';
+import { createHouseKit } from 'roamwright/geometry/towns/house-kit.js';
+import { OVERHUNG_HOUSES, oldTownHouse } from 'roamwright/geometry/towns/overhung-houses.js';
+import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
+
+const houses = createHouseKit({ shapes: createUnitShapes() }),
+  into = houses.site(houses.kitNew(), { seed: 3 });
+oldTownHouse(into, { aside: -4, turn: 0.1, parts: { upper: { storeys: 2, wall: 0x8c4a36, bay: { wide: 2.6, out: 0.6 } } } });
+oldTownHouse(into, { kind: 'tallStone', aside: 4, wide: 7.5, seed: 9 });
+for (const [name, kind] of Object.entries(OVERHUNG_HOUSES)) defineKind('house', name, kind); // then: { form: 'overhung', x: 4, z: 9, w: 7, d: 8 }
+```
+
+**Shown by:** [istanbul-1580/far-city.js](../../examples/istanbul-1580/far-city.js), [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
 
 ## An owl or a hawk that stoops on a mouse and carries it off
 
@@ -1199,7 +1271,7 @@ const saloon = vehicleKind('saloon');
 defineKind('vehicle', 'longSaloon', { ...saloon, recipe: { ...saloon.recipe, body: { ...saloon.recipe.body, long: 5.4 } } });
 ```
 
-**Gives back:** Its row.
+**Gives back:** Its row. **Shown by:** [times-square/streets.js](../../examples/times-square/streets.js).
 
 ## To change one part of a ship there is, or to know a ship of parts by her measures
 
@@ -1229,7 +1301,7 @@ const steps = doorSteps(houses.site(houses.kitNew()), { count: 5 });
 for (const { x, y, z, halfWide, halfDeep } of standingGround(steps).treads) console.log(x, y, z, halfWide, halfDeep); // to the world's floors
 ```
 
-**Gives back:** In the order they were built.
+**Gives back:** In the order they were built. **Shown by:** [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
 
 ## Water that takes the light of the hour, the rain and the wind
 

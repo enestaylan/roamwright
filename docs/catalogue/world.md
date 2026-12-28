@@ -358,7 +358,7 @@ createCrowdSystem({ scene, camera, orderCrowdLook: createBodyOrders(workers).ord
 
 ## A world's workers do work of its own besides
 
-`worldJobs` of `rendering/world/world-jobs.js`. What the workers of a world do: people's bodies, the tiles of the clouds, the pictures of trees seen from afar. A world that has more for them to do writes a worker of its own round these, and names it to `createWorldWorkers`.
+`worldJobs` of `rendering/world/world-jobs.js`. What the workers of a world do: people's bodies, the tiles of the clouds and of what is built, the cover of the ground, the pictures of trees seen from afar. A world that has more for them to do writes a worker of its own round these, and names it to `createWorldWorkers`.
 
 ```js
 // the world's own worker
@@ -680,7 +680,7 @@ const uniforms = cityUniforms(),
 air.update(); // each frame, after the sky's own
 ```
 
-**Gives back:** `isDark`: whether cars have their lamps on; `water`: the hour as `createCityRiver`'s `light` takes it, kept up to date in place. **Costs:** a few sums a frame; and a picture of the sky, 512 x 256 points, whenever the sky has changed enough to be seen
+**Gives back:** `isDark`: whether cars have their lamps on; `water`: the hour as `createCityRiver`'s `light` takes it, kept up to date in place. **Costs:** a few sums a frame; and a picture of the sky, 512 x 256 points, whenever the sky has changed enough to be seen **Shown by:** [times-square/world.js](../../examples/times-square/world.js).
 
 ## The light of a town of today: a clear day, a wet one, a night
 

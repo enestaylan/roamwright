@@ -395,3 +395,32 @@ test('a pool that keeps its workers however long they worked neither renews them
   assert.equal(await pool.run('id'), 1);
   assert.equal(started, 1);
 });
+
+test('a worker that never came up is started again with its jobs, and a script that never does is given up', async () => {
+  const messages = [],
+    started = [],
+    poolOf = isBroken =>
+      createPool({
+        maxWorkers: 2,
+        idleMs: 1,
+        warn: message => messages.push(message),
+        createWorker() {
+          const worker = {
+            terminate: () => (worker.isOver = true),
+            postMessage({ job, input }) {
+              setTimeout(() => !worker.isOver && !worker.fails && worker.onmessage({ data: { result: `${job} ${input}` } }));
+            },
+          };
+          worker.fails = isBroken(started.push(worker));
+          if (worker.fails) setTimeout(() => worker.onerror?.({}));
+          return worker;
+        },
+      });
+  const pool = poolOf(count => count === 1);
+  assert.deepEqual(await Promise.all([pool.run('a', 1), pool.run('b', 2), pool.run('c', 3)]), ['a 1', 'b 2', 'c 3']);
+  assert.deepEqual([started.length, messages.length, pool.pooled()], [3, 0, true]);
+  const broken = poolOf(() => true);
+  await assert.rejects(broken.run('a', 1), /could not start/);
+  assert.equal(broken.pooled(), false);
+  assert.equal(messages.length, 1);
+});

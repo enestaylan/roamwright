@@ -1,0 +1,98 @@
+/**
+ * The people of a small world in clothes a world tells itself, piece by piece: rows of looks (`TodayLook`, geometry/people/looks-today.js) with what they wear,
+ * what is on their heads and in their hands, of any time and any people. Their clothes are drawn by how they are sewn, and the few nearest the eye get a face of
+ * their own. It is given to a world as the maker of its crowds; the worker of that world does `todayJobs()` beside `worldJobs()`.
+ *
+ * ```js
+ * const looks = [
+ *   { name: 'porter', does: ['walk', 'wait'], wears: [{ cut: 'hose', colour: 0x5a5148 }, { cut: 'tunic', colour: CROWD_DYE }], has: [['skullcap', 0x7d1f1b]] },
+ *   { name: 'merchant', does: ['walk', 'talk'], wears: [{ cut: 'robe', colour: CROWD_DYE }], has: [['turban', 0xe4ddcc]] },
+ * ];
+ * const people = { list: [{ x: 4, z: 7, look: 'merchant' }], createCrowds: dressedPeople({ looks }) }; // `people` of createWorld
+ * ```
+ *
+ * @level place
+ * @need people about a place in clothes of another time, told piece by piece
+ * @module
+ */
+import * as THREE from 'three';
+import { TODAY_JOBS } from '../../geometry/people/crowd-today-jobs.js';
+import { todaysCrowd } from '../../geometry/people/crowd-today.js';
+import { createBodyOrders } from '../../runtime/workers/figure-orders.js';
+import { drawClothes } from '../materials/clothes-surface.js';
+import { paintPersonTexturesBy, personTexturesPainted } from '../materials/person-textures.js';
+import { createSurfaceMaterialFactory } from '../materials/surface-material.js';
+import { createCrowdSystem } from '../people/crowd-system.js';
+import { creaseTile } from '../towns/street-people-material.js';
+
+const HAIR_GLOSS = 1, // clean and dry (person-strands.js)
+  STAND_IN = { skin: 0xc09070, hair: 0x2a1c14 };
+
+// Cloth by its sewn lines, under the world's own light.
+function clothMaterial({ far = false } = {}) {
+  const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: far ? 0.86 : 0.62, side: THREE.DoubleSide });
+  if (far) return material;
+  material.onBeforeCompile = shader => drawClothes(shader, { value: creaseTile() });
+  material.customProgramCacheKey = () => 'dressed-people';
+  return material;
+}
+
+function headMaterials() {
+  const { surfaceMaterial } = createSurfaceMaterialFactory(),
+    make = own => surfaceMaterial({ kind: 'tri', vc: true, relief: false, skin: true, tex: null, folds: [null, null], ...own });
+  return {
+    flesh: make({ person: 'flesh', side: THREE.FrontSide }),
+    hair: make({ person: 'strands', side: THREE.DoubleSide, gloss: HAIR_GLOSS }),
+  };
+}
+
+/**
+ * @param {object} options
+ * @param {readonly import('../../geometry/people/looks-today.js').TodayLook[]} options.looks Who there is, each with how often it is met (`weight`).
+ * @param {string} [options.city] Whose skins and hair they have (`peoplesOf`, geometry/people/peoples-today.js).
+ * @param {number[]} [options.skins] Their skins instead, 0xrrggbb.
+ * @param {number[]} [options.hair] Their hair instead.
+ * @param {{ count?: number, within?: number } | null} [options.nearHeads] How many of the nearest get a head of their own, and within how many metres; null for
+ *   none. Without workers nobody does.
+ * @returns {(options: object) => ReturnType<typeof createCrowdSystem>} What `standWorldPeople` takes as `createCrowds`; its `looks` are those its rows may name.
+ */
+export function dressedPeople({ looks, city, skins, hair, nearHeads = {} }) {
+  const told = looks.map(({ name, ...look }) => [name, look]);
+  return Object.assign(createCrowds, { looks: told });
+  function createCrowds({ workers = null, kinds, ...options }) {
+    const { fars, pickSkinHair, ...dressed } = todaysCrowd({ looks, city, kinds }),
+      pooled = !!workers?.pooled();
+    if (pooled) {
+      paintPersonTexturesBy(what => workers.run(TODAY_JOBS.skin, what));
+      workers.run(TODAY_JOBS.creases).then(creaseTile, () => {}); // the page paints what no worker could
+    }
+    const crowd = createCrowdSystem({
+        createColourMaterial: () => clothMaterial(),
+        createFarMaterial: () => clothMaterial({ far: true }),
+        ...options,
+        ...dressed,
+        pickSkinHair:
+          skins || hair
+            ? (group, member, i, pick, look) => {
+                const [skin, own] = pickSkinHair(group, member, i, pick, look);
+                return [skins ? pick(i, 39, skins) : skin, hair && !dressed.looks[look]?.[1].grey ? pick(i, 40, hair) : own];
+              }
+            : pickSkinHair,
+        kinds,
+        ...(pooled && {
+          orderCrowdLook: createBodyOrders(workers, { lookJob: TODAY_JOBS.look }).orderCrowdLook,
+          looksAtOnce: () => workers.poolSize() + 1,
+        }),
+        nearHeads: pooled &&
+          nearHeads && {
+            createMaterials: headMaterials,
+            order: (look, seed) => workers.run(TODAY_JOBS.head, { look, seed }),
+            prepare: () => personTexturesPainted(),
+            ...nearHeads,
+          },
+      }),
+      { build } = crowd;
+    crowd.heads?.warm({ ...dressed.looks[0][1], ...STAND_IN }, 1);
+    return Object.assign(crowd, { build: () => build(fars()) });
+  }
+}

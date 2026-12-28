@@ -148,13 +148,16 @@ export const archway = placedPart(
     ringThick: [0.65, 0.05, 10, 'm'], // the stones that show on its faces
     stones: [19, 3, 99], // in each ring
     coping: [0.35, 0, 10, 'm'],
+    copingOut: [0.5, 0, 10, 'm'], // how far that stands out at its two ends
     wall: [null],
     stone: [null],
     stuff: ['wall'],
+    ringStuff: [null], // of the stones that show; null, as the wall
     solid: [true],
   },
   (into, own) => {
-    const { wide, deep, high, clear, spring, pointed, sunk, ringThick, coping } = own,
+    const { wide, deep, high, clear, spring, pointed, sunk, ringThick, coping, copingOut } = own,
+      dressed = into[own.ringStuff ?? own.stuff],
       builder = into[own.stuff],
       wall = own.wall === null ? stoneOf(into, null) : paint(into, own.wall),
       stone = stoneOf(into, own.stone),
@@ -166,7 +169,7 @@ export const archway = placedPart(
       for (const side of [-1, 1]) {
         const x = (side * (clear + jamb)) / 2;
         archRing(
-          builder,
+          dressed,
           ON_FACE,
           stone,
           0,
@@ -180,9 +183,9 @@ export const archway = placedPart(
           own.stones,
         );
         builder.box(x, -sunk, 0, jamb, spring + sunk, deep, wall);
-        builder.box(x, spring - 0.2, 0, jamb + 0.2, 0.27, deep + 0.25, stone);
+        dressed.box(x, spring - 0.2, 0, jamb + 0.2, 0.27, deep + 0.25, stone);
       }
-      if (coping) builder.box(0, high - 0.15, 0, wide + 1, coping, deep + 0.15, stone);
+      if (coping) dressed.box(0, high - 0.15, 0, wide + copingOut * 2, coping, deep + 0.15, stone);
     });
     const face = side => uprightJoint(own, [0, 0, (side * deep) / 2], { wide, deep: high }, side > 0 ? 0 : Math.PI);
     return {

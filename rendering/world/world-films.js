@@ -33,7 +33,8 @@ import { addPageStyle, pageElement, themed } from '../../runtime/pages/page-them
 import { createCameraTrackSampler } from '../camera/camera-track.js';
 
 const FADE = 430, // milliseconds of each curtain
-  LEAST = 0.6; // metres the camera keeps over the ground
+  LEAST = 0.6, // metres the camera keeps over the ground
+  BREAST = 1.2; // metres over the ground at which a wall stops one who acts, and the lens
 
 /** The style put into the page once, with the first films. */
 export const WORLD_FILMS_CSS = `
@@ -288,8 +289,6 @@ export function createWorldFilms({
     },
   };
 }
-
-const BREAST = 1.2; // metres over the ground at which a wall stops one who acts, and a film's lens
 
 /**
  * The stage of the films whose people act, fetched only for a world that has one.

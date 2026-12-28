@@ -76,6 +76,7 @@ test('instanced triplanar colour samples each instance from its own place on the
   // the tile origin is where a seam sits; a thin instance projected from its own origin would read only that sliver
   const shift = /vec3 tq = vL \+ vec3\(vSeed, 0\.0, vSeed \* [\d.]+\);/;
   assert.match(glsl, shift);
-  for (const plane of ['zy', 'xz', 'xy']) assert.match(glsl, new RegExp(`texture2D\\(uTex, tq\\.${plane} \\* 0\\.3\\)`));
+  for (const plane of ['\\(tq\\.zy \\* faceX\\)', 'tq\\.xz', '\\(tq\\.xy \\* faceZ\\)'])
+    assert.match(glsl, new RegExp(`texture2D\\(uTex, ${plane} \\* 0\\.3\\)`));
   assert.doesNotMatch(glsl, /texture2D\(uTex, vL\./, 'no plane samples the unshifted position');
 });
