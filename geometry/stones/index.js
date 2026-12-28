@@ -12,3 +12,4 @@ export { STAIN_SKIN_DEFAULTS, stainSkin, stainTowerFaces, stainWallFaces, stainW
 export { chipEdges, cutAlong } from './stone-edges.js';
 export { beddedCrag } from './bedded-crag.js';
 export { buildSnowDrift, iceBody, layIceBody } from './ice-block.js';
+export { setVeinCrystals, strewCrystals } from './small-crystals.js';
