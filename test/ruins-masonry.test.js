@@ -293,15 +293,21 @@ test('a fire on coals is tongues rooted on its bed, and one site the size of it'
     [x, y, z] = place,
     { core, site, update } = addFlame(group, { origin: { x: 10, z: 20 }, x, y, z, bed });
   assert.equal(core.parent, group);
-  assert.ok(core.children.length > 2);
-  for (const tongue of core.children) {
-    assert.ok(Math.hypot(tongue.position.x - 10 - x, tongue.position.z - 20 - z) < bed.wide / 2, 'over its coals');
-    assert.ok(tongue.position.y <= y - bed.under + 1e-9 && tongue.position.y > y - bed.under - bed.heap - 0.05, 'and rooted on them');
+  const [tongues] = core.children, // all in one draw
+    one = new THREE.Matrix4(),
+    seat = new THREE.Vector3(),
+    tall = () => (tongues.getMatrixAt(0, one), seat.setFromMatrixColumn(one, 1).length());
+  assert.ok(tongues.count > 2);
+  for (let i = 0; i < tongues.count; i++) {
+    tongues.getMatrixAt(i, one);
+    seat.setFromMatrixPosition(one);
+    assert.ok(Math.hypot(seat.x - 10 - x, seat.z - 20 - z) < bed.wide / 2, 'over its coals');
+    assert.ok(seat.y <= y - bed.under + 1e-6 && seat.y > y - bed.under - bed.heap - 0.05, 'and rooted on them');
   }
   assert.equal(site.bed, bed.wide);
-  const high = core.children[0].scale.y;
+  const high = tall();
   update(0.2);
-  assert.notEqual(core.children[0].scale.y, high, 'they lick');
+  assert.notEqual(tall(), high, 'they lick');
 });
 
 test('flame cores share a material per colour and brightness and keep custom mesh factories', () => {

@@ -505,7 +505,7 @@ const spaces = createSpaces({ id: 'valley' });
 const takeAway = addHouses(spaces, [{ points: [[0, 0], [8, 0], [8, 6], [0, 6]], y0: 0, y1: 7 }]);
 ```
 
-**Gives back:** Takes them all away again. **Shown by:** [modern-town.js](../../examples/modern-town.js), [small-world-town.js](../../examples/small-world-town.js).
+**Gives back:** Takes them all away again. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js), [modern-town.js](../../examples/modern-town.js).
 
 ## One look for everything that stands round the world
 
@@ -601,6 +601,7 @@ const far = createFarShadow({ scene, camera, direction, ground: () => 0, config:
 `createWorldSound` of `runtime/sound/world-sound.js`. What a small world sounds like: wind that grows with height, the sea at its shore, rain, talk among the houses by day, songbirds in the open, crickets and an owl at night, and the visitor's own steps. It is `createSoundscape` with those rules in it.
 
 ```js
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
 import { createWorldSound } from 'roamwright/runtime/sound/world-sound.js';
 
 const sound = createWorldSound({ camera, groundAt, air: sky.env, player: visitor.player, homes });
@@ -654,6 +655,7 @@ guide.update(1 / 60, seconds); // each frame
 `createDeckSurface` of `motion/solids/deck-surface.js`. How high one stands where there may be floors over the ground: bridges, quays, stairs, platforms.
 
 ```js
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
 import { createDeckSurface } from 'roamwright/motion/solids/deck-surface.js';
 
 const decks = [{ x: 0, z: 0, hx: 3, hz: 7, y: 3, k: 0, c: 1, s: 0 }]; // a bridge three metres up
@@ -737,7 +739,7 @@ const life = createStreetLife({
 life.update(dt, seconds, false); // each frame, after the traffic's; false by day
 ```
 
-**Gives back:** `walkers.on` tells the traffic who is on a crossing. `update`, once a frame after the traffic's, moves and draws them, and is true once every one of their bodies is made and the card is ready for their heads and their dogs. **Shown by:** [modern-town-people.js](../../examples/modern-town-people.js).
+**Gives back:** `walkers.on` tells the traffic who is on a crossing. `update`, once a frame after the traffic's, moves and draws them, and is true once every one of their bodies is made and the card is ready for their heads and their dogs. **Shown by:** [istanbul-today/life.js](../../examples/istanbul-today/life.js), [modern-town-people.js](../../examples/modern-town-people.js).
 
 ## The people of one place in the cast, what they share told once, and a list of them for the page of who is who
 

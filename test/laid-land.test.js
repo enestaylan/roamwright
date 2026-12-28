@@ -29,3 +29,21 @@ test('a laid land gives a world its ground, its water and what bars the way', as
   land.dispose();
   assert.equal(parent.children.length, 0);
 });
+
+test('a town on a hill by the sea is laid finely, the country round it in broad squares, and the water over all of it', async () => {
+  const parent = new THREE.Group(),
+    heightAt = (x, z) => 20 - z * 0.05,
+    land = await createLaidLand({
+      ...{ parent, heightAt, size: 128, seaLevel: 0, sea: { segs: 8 } },
+      breathe: async () => {},
+      base: { surface: 'granite', colour: 0x777777 },
+      round: { size: 1024, cell: 32, base: { surface: 'gravel', colour: 0x888888 } },
+    });
+  assert.equal(land.size, 1024);
+  assert.equal(land.bound, 57);
+  assert.equal(land.surfaceAt(10, 10), 'granite');
+  assert.equal(land.surfaceAt(200, 10), 'gravel');
+  assert.ok(Math.abs(land.groundAt(200, 500) - heightAt(200, 500)) < 1e-6);
+  land.dispose();
+  await assert.rejects(createLaidLand({ parent, size: 96, breathe: async () => {}, round: { size: 1024, cell: 32 } }), /squares round it/);
+});
