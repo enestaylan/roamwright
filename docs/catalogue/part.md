@@ -4076,7 +4076,7 @@ sternLantern(quay, { at: stern.at, fits: stern });
 
 **Shown by:** [small-world-kinds.js](../../examples/small-world-kinds.js).
 
-## A shop or a café: a menu board, a queue, tables, tub chairs and bins
+## A shop or a coffee house: a menu board, a queue, tables, tub chairs and bins
 
 `menuBoard` of `geometry/props/shop-parts.js`. What a shop or a café of today is fitted with beside its counter and its shelves (goods-shelves.js): a board over the counter with what there is, rails to queue between, a round table on one foot, a chair like a tub, bins in a row by what goes into them.
 

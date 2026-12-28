@@ -12,7 +12,7 @@
  * ```
  *
  * @level part
- * @need a shop or a café: a menu board, a queue, tables, tub chairs and bins
+ * @need a shop or a coffee house: a menu board, a queue, tables, tub chairs and bins
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';

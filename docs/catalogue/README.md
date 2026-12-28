@@ -408,7 +408,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a shield, to lean, lie or hang by itself](part.md#a-shield-to-lean-lie-or-hang-by-itself): `shield`
 - [a ship that lies in the water, not on the picture of it](part.md#a-ship-that-lies-in-the-water-not-on-the-picture-of-it): `createHullWater`
 - [a ship's lanterns, flag, fenders, nets and stores](part.md#a-ships-lanterns-flag-fenders-nets-and-stores): `sternLantern`
-- [a shop or a café: a menu board, a queue, tables, tub chairs and bins](part.md#a-shop-or-a-caf-a-menu-board-a-queue-tables-tub-chairs-and-bins): `menuBoard`
+- [a shop or a coffee house: a menu board, a queue, tables, tub chairs and bins](part.md#a-shop-or-a-coffee-house-a-menu-board-a-queue-tables-tub-chairs-and-bins): `menuBoard`
 - [a shrouded body, a bundle, a bedroll, a cloth over something](part.md#a-shrouded-body-a-bundle-a-bedroll-a-cloth-over-something): `boundCloth`
 - [a sign over a door, a round of rings on a wall, or cloth hung down a front](part.md#a-sign-over-a-door-a-round-of-rings-on-a-wall-or-cloth-hung-down-a-front): `hangingSign`
 - [a skeletal spiral stair of bronze or iron, or a narrow winding stair of planks](part.md#a-skeletal-spiral-stair-of-bronze-or-iron-or-a-narrow-winding-stair-of-planks): `windingStair`
