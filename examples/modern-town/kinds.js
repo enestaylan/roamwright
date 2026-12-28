@@ -1,15 +1,15 @@
 /**
- * The town-of-today page's own kind of vehicle: a carrier on three wheels, put together from the engine's parts. The page and its worker both
+ * The town's own kind of vehicle: a carrier on three wheels, put together from the engine's parts. The page and its worker both
  * import this, and nothing else has to know of it: it drives, steers, parks and lights its lamps among the cars, and its wheels turn.
  * @module
  */
 
-import { cargoBox } from '../geometry/vehicles/vehicle-bodywork.js';
-import { lamp, panel } from '../geometry/vehicles/vehicle-fixtures.js';
-import { carSeats } from '../geometry/vehicles/vehicle-inside.js';
-import { plainBody } from '../geometry/vehicles/vehicle-plain-body.js';
-import { chassis, roadWheel } from '../geometry/vehicles/vehicle-running.js';
-import { defineKind } from '../runtime/kinds/kinds.js';
+import { cargoBox } from '../../geometry/vehicles/vehicle-bodywork.js';
+import { lamp, panel } from '../../geometry/vehicles/vehicle-fixtures.js';
+import { carSeats } from '../../geometry/vehicles/vehicle-inside.js';
+import { plainBody } from '../../geometry/vehicles/vehicle-plain-body.js';
+import { chassis, roadWheel } from '../../geometry/vehicles/vehicle-running.js';
+import { defineKind } from '../../runtime/kinds/kinds.js';
 
 defineKind('vehicle', 'carrier', {
   title: 'Carrier on three wheels',

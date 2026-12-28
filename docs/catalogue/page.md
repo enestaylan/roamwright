@@ -161,7 +161,7 @@ const controls = createControlsPanel({ key: 'KeyK' }); // the same in a panel, a
 controls.open();
 ```
 
-**Gives back:** `tell` puts other keys in its lines, as when a visitor goes from walking to a boat; hide it with `element.hidden`. **Ends:** `dispose()`. **Shown by:** [modern-town.js](../../examples/modern-town.js).
+**Gives back:** `tell` puts other keys in its lines, as when a visitor goes from walking to a boat; hide it with `element.hidden`. **Ends:** `dispose()`.
 
 ## A drawing of my own in a wiki, in an article or as a page of a tab
 
@@ -934,7 +934,7 @@ visitor.begin();
 visitor.update(1 / 60); // once a frame, the seconds since the last
 ```
 
-**Gives back:** `update` moves the visitor and the camera, once a frame; `begin` sets off from where the camera is, on the wing unless told `false`; `arrive` sets them down in flight before a place, facing it, over what stands in between; `where` is the visitor, or the camera while nobody goes about. **Ends:** `dispose()`. **Shown by:** [modern-town.js](../../examples/modern-town.js).
+**Gives back:** `update` moves the visitor and the camera, once a frame; `begin` sets off from where the camera is, on the wing unless told `false`; `arrive` sets them down in flight before a place, facing it, over what stands in between; `where` is the visitor, or the camera while nobody goes about. **Ends:** `dispose()`.
 
 ## A whole world from its data, in one call
 
@@ -1551,6 +1551,26 @@ line({ race: 'Human', role: 'Miller' }); // 'Miller'
 ```
 
 **Gives back:** `detail`: what follows the people: the role, or a faction in its place.
+
+## The names of a small world's places over their roofs
+
+`createWorldNames` of `rendering/world/world-names.js`. The names of a world's places, written over them as the visitor goes about: each stands above its own roof, is read from as far off as the thing is tall, and goes when a wall hides what it names. They keep clear of one another and of the page's small map and keys. `createWorld` makes them of its `places`; `names: false` leaves them out.
+
+```js
+import { createSpaces } from 'roamwright/motion/solids/spaces.js';
+import { createWorldNames } from 'roamwright/rendering/world/world-names.js';
+
+const names = createWorldNames({
+  renderer,
+  camera,
+  canvas,
+  spaces: createSpaces({ id: 'square', flyable: true, ground: (x, z) => 0, bound: 200 }),
+  places: [{ name: 'The clock tower', x: 12, z: -40, h: 34 }],
+});
+names.update(1 / 60); // each frame
+```
+
+**Gives back:** `names` is what `createPlaceNames` gave; `shown`, those that are read just now. **Ends:** `dispose()`.
 
 ## The names of places over the world, clear of the page and of one another
 

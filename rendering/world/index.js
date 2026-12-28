@@ -8,6 +8,7 @@ export { standHomes } from './world-homes.js';
 export { ROAD_FIELDS, createWorldLand } from './world-land.js';
 export { WORLD_CLOTHES, standWorldPeople } from './world-people.js';
 export { createSightRay, createWorldTells } from './world-tells.js';
+export { createWorldNames } from './world-names.js';
 export { createFramePicture } from './frame-picture.js';
 export { createWorldPicture } from './world-picture.js';
 export { PHONE_FRAME, PHONE_LEVELS, PHONE_STEPS, QUALITY_FULLER, QUALITY_LEVELS, createWorldQuality } from './world-quality.js';

@@ -32,6 +32,13 @@ picture is there, and sees that it does. It carries its own style, for the page'
   body:has(canvas[data-drawn]) .opening {
     display: none;
   }
+  /* a world that tells on a bar how far it has come: this keeps the ground, and leaves the words to the bar */
+  body:has(.ld-bar) .opening:not(.failed) {
+    color: transparent;
+  }
+  body:has(.ld-bar) .opening:not(.failed)::after {
+    display: none;
+  }
   .opening button {
     min-height: 40px;
     padding: 0 1rem;
