@@ -33,7 +33,7 @@ const square = ([x, z, wide, deep], more = 0) => {
  *
  * @param {number[][] | { at: number[][], high?: number, frame?: number, colour?: number, lining?: number, glass?: number }} [told] Each `[x, z, wide, deep]`, metres
  *   in the plan's own frame, `x` and `z` its middle; or these under `at`, with how they are.
- * @param {object} room Its `parts` and `where` it is.
+ * @param {object} room Its `parts`, `where` it is, and whether its ceiling `isOpenAbove`.
  * @param {number[][][]} [over=[]] What the storey above covers.
  * @returns {object[]} Each with its `hole`, counter-clockwise from above, and the words of {@link ROOF_LIGHT}.
  */

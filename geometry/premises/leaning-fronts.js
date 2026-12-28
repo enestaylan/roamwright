@@ -66,7 +66,7 @@ export function leansOf(fronts) {
 /**
  * Leans the faces a front was built of.
  *
- * @param {import('../builder/city-surface.js').CityFaces} faces
+ * @param {import('../builder/city-surface.js').CityFaces} faces Its `position` is written over in place.
  * @param {number} first The number of its first face; it has all from there on.
  * @param {object} front
  * @param {{ from: number[], to: number[] }} ways Of {@link leansOf}.
