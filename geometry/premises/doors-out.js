@@ -17,22 +17,30 @@
  * @module
  */
 import { wayGround } from '../../math/plane/polygon-cut.js';
+import { insidePolygon } from '../../math/plane/polygon.js';
 import { readBuilding } from './building-plan.js';
 
 /**
- * @param {object} plan As `readBuilding` takes it.
- * @param {{ least?: number, spare?: number }} [o] How broad the way to a door is: `least` 2.4 m, and `spare` 0.8 m more than the door.
+ * @param {object} plan As `readBuilding` takes it, with what stands round it as `around`.
+ * @param {object} [o]
+ * @param {number} [o.least=2.4] Metres the way to a door is broad at the least. @param {number} [o.spare=0.8] And how much broader than the door.
+ * @param {number[][][]} [o.leaveOut=[]] Outlines in the world: a door that leads into one is left out, as one into a court dug down (`sunk` of `groundAround`), to which the land must not come up.
+ * @param {boolean} [o.onDecks=true] Whether those are told too that lead onto a deck of the house's own.
  * @returns {{ x: number, z: number, y: number, nx: number, nz: number, width: number }[]} Those that open: their middles, halfway through the wall, and sills in the world, the way out of them, and how broad a way to them is.
  */
-export function doorsOut(plan, { least = 2.4, spare = 0.8 } = {}) {
+export function doorsOut(plan, { least = 2.4, spare = 0.8, leaveOut = [], onDecks = true } = {}) {
   const { doors, at, y, turn } = readBuilding(plan),
-    [cos, sin] = [Math.cos(turn), Math.sin(turn)];
+    [cos, sin] = [Math.cos(turn), Math.sin(turn)],
+    toWorld = ([x, z]) => [at[0] + x * cos + z * sin, at[1] - x * sin + z * cos],
+    decks = onDecks ? [] : (plan.around?.decks ?? []).map(({ outline }) => outline.map(toWorld)),
+    closed = [...leaveOut, ...decks];
   return doors
     .filter(({ isOuter, barred, b }) => isOuter && !barred && b === null)
-    .map(({ x, z, nx, nz, y: over, wide = 1.8 }) => ({
-      ...{ x: at[0] + x * cos + z * sin, z: at[1] - x * sin + z * cos, nx: nx * cos + nz * sin, nz: nz * cos - nx * sin },
-      ...{ y: y + over, width: Math.max(least, wide + spare) },
-    }));
+    .map(({ x: u, z: v, nx, nz, y: over, wide = 1.8 }) => {
+      const [x, z] = toWorld([u, v]);
+      return { x, z, nx: nx * cos + nz * sin, nz: nz * cos - nx * sin, y: y + over, width: Math.max(least, wide + spare) };
+    })
+    .filter(({ x, z, nx, nz }) => !closed.some(points => insidePolygon(points, x + nx, z + nz)));
 }
 
 /**

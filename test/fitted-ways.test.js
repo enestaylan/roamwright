@@ -149,6 +149,14 @@ test('a stepped paving meets its rim, both ends of its flight and its door, not 
   assert.ok(y(10, 7) < 0, `the mound shows: ${y(10, 7)}`);
 });
 
+test("a stepped paving comes to the brink of a court beside it at the height that is told, not the land's", () => {
+  const o = { points: box(0, 0, 20, 30), heightAt: () => 2 },
+    edges = [10, 12, 14, 16].map(z => [-0.5, z, 1.5]);
+  assert.ok(Math.abs(steppedPaving(o).y(0.5, 13) - 2) < 0.01);
+  assert.ok(Math.abs(steppedPaving({ ...o, edges }).y(0.5, 13) - 1.5) < 0.1);
+  assert.ok(Math.abs(steppedPaving({ ...o, edges }).y(19, 2) - 2) < 0.05);
+});
+
 test('the doors out of a turned house stand in the world, a level place before each', () => {
   const plan = {
       ...{ name: 'store', at: [40, 10], y: 2, turn: Math.PI / 2, outline: box(0, 0, 12, 8) },
@@ -162,6 +170,12 @@ test('the doors out of a turned house stand in the world, a level place before e
     [4, 2, 1, 0],
   );
   assert.ok(door.x > 47.6 && door.x < 48, `${door.x}`); // within the thickness of its wall
+  // onto a deck of its own, told in the house's frame, or into a court dug down, told in the world's
+  const decked = { ...plan, around: { decks: [{ outline: box(3, 8, 9, 11) }] } };
+  assert.equal(doorsOut(decked).length, 1);
+  assert.equal(doorsOut(decked, { onDecks: false }).length, 0);
+  assert.equal(doorsOut(plan, { onDecks: false }).length, 1);
+  assert.equal(doorsOut(plan, { leaveOut: [box(48, 0, 52, 8)] }).length, 0);
   const { points, y } = placeBefore(door, { half: 1, deep: 3 });
   assert.equal(y, 2);
   assert.ok(insidePolygon(points, 50, 4) && !insidePolygon(points, 47, 4) && !insidePolygon(points, 50, 5.5));

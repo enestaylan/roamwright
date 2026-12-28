@@ -28,13 +28,26 @@ const ACROSS = [-0.4, 0, 0.4]; // where over its breadth the end of a flight is 
  * @param {(x: number, z: number) => number} o.heightAt The land round it, its roads and levels worked in (`workedHeights`).
  * @param {{ from: number[], to: number[], width: number, y0: number, y1: number }[]} [o.flights=[]] All there are; those with an end in the paving are met.
  * @param {{ x: number, z: number, y: number }[]} [o.doors=[]] All there are; those in the paving are met.
+ * @param {number[][]} [o.edges=[]] Points `[x, z, y]` at its rim, or in it, whose height is known better than the land's: the brink of a court dug down beside it, a wall's top. The land is not asked
+ *   within `every` metres of one.
  * @param {number} [o.every=5] Metres from one place to the next at which its rim is met.
  * @param {number} [o.sparse=18] Metres between the places within it where it keeps the land's own height; none lies nearer to a flight than that.
  * @param {number[]} [o.first] `[x, z]`, the corner their rows begin at; half a step within the outline if not said.
  * @param {number} [o.soft=3] As `groundThrough` takes it. @param {number} [o.blend=3] Metres over which it passes into the land outside.
  * @returns {{ points: number[][], y: (x: number, z: number) => number, blend: number }} A grade for `layGround` and `workedHeights`.
  */
-export function steppedPaving({ points, heightAt, flights = [], doors = [], every = 5, sparse = 18, first, soft = 3, blend = 3 }) {
+export function steppedPaving({
+  points,
+  heightAt,
+  flights = [],
+  doors = [],
+  edges = [],
+  every = 5,
+  sparse = 18,
+  first,
+  soft = 3,
+  blend = 3,
+}) {
   const isIn = ([x, z]) => insidePolygon(points, x, z),
     steps = flights.filter(({ from, to }) => isIn(from) || isIn(to)),
     rim = points.flatMap(([ax, az], i) => {
@@ -49,7 +62,10 @@ export function steppedPaving({ points, heightAt, flights = [], doors = [], ever
     for (let z = z0; z < Math.max(...zs); z += sparse)
       if (isIn([x, z]) && steps.every(({ from }) => Math.hypot(from[0] - x, from[1] - z) > sparse)) open.push([x, z]);
   const known = [
-    ...[...rim, ...open].map(([x, z]) => [x, z, heightAt(x, z)]),
+    ...[...rim, ...open]
+      .filter(([x, z]) => edges.every(([ex, ez]) => Math.hypot(ex - x, ez - z) > every))
+      .map(([x, z]) => [x, z, heightAt(x, z)]),
+    ...edges,
     ...steps.flatMap(({ from, to, width, y0, y1 }) => {
       const run = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1,
         across = [(-(to[1] - from[1]) / run) * width, ((to[0] - from[0]) / run) * width];

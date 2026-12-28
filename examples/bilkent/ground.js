@@ -68,16 +68,19 @@ const UP = 3; // metres over the land from which on a door is one to a roof or a
  */
 export function campusGround(plans) {
   const rounds = plans.map(plan => groundAround(plan, plan.around ?? {})),
-    doors = plans.map(plan => doorsOut(plan).filter(({ x, z, y }) => y - bareLand(x, z) < UP)),
+    doors = plans.map((plan, i) =>
+      doorsOut(plan, { leaveOut: rounds[i].sunk, onDecks: false }).filter(({ x, z, y }) => y - bareLand(x, z) < UP),
+    ),
     { roads, paths, flights } = gradeCampus({
       own: rounds.flatMap(round => round.flights),
       feet: doors.flatMap((each, i) => each.map(door => footOfDoor(door, laidBefore(rounds[i], door)))),
     }),
     graded = (rows, spare, blend) => rows.map(({ line, width }) => ({ line, width: width + spare, blend })),
-    // the paths of the map end at the paving: over it the ground runs from step to step
+    // the paths of the map end at the paving, over which the ground runs from step to step, and at a court dug down, whose floor is no land
+    apart = [PRECINCT, ...rounds.flatMap(({ sunk }) => sunk)],
     legs = paths
       .flatMap(({ line, width }) => line.slice(1).map((to, i) => ({ line: [line[i], to], width })))
-      .filter(({ line: [a, b] }) => !insidePolygon(PRECINCT, (a[0] + b[0]) / 2, (a[2] + b[2]) / 2)),
+      .filter(({ line: [a, b] }) => !apart.some(points => insidePolygon(points, (a[0] + b[0]) / 2, (a[2] + b[2]) / 2))),
     fixed = [
       ...LEVELS.map(({ points, y }) => ({ points, y, blend: 3 })),
       ...doors.flat().map(door => placeBefore(door)),
@@ -95,6 +98,7 @@ export function campusGround(plans) {
         heightAt: workedHeights({ heightAt: bareLand, grades: [...around, ...fixed] }),
         flights,
         doors: doors.flat(),
+        edges: rounds.flatMap(({ brinks, grades }) => [...brinks, ...grades.flatMap(({ points, y }) => points.map(([x, z]) => [x, z, y]))]),
       }),
       ...landingsOf(flights, { cell: CELL, blend: 5 }),
       ...fixed,
