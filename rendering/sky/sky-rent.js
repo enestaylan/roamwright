@@ -1,7 +1,8 @@
 /**
  * A rent torn in the sky, or in the air of a room: a ragged hole into some other place. Its lips are shreds that glow and thin out into
  * the air round it, light winds about it as cloud does about a storm's eye, and what lies behind stands back in layers, so that the
- * hole has a depth as one walks past. All of it drifts, slowly and for ever. One draw, no texture.
+ * hole has a depth as one walks past. All of it drifts, slowly and for ever. Its lips may burn, and storms may wind out of it in long arms. One draw, no
+ * texture.
  *
  * ```js
  * import { createSkyRent } from 'roamwright/rendering/sky/sky-rent.js';
@@ -10,6 +11,8 @@
  * rent.mesh.position.set(0, 180, -400); // it faces +z
  * rent.update(12.5); // each frame, with the clock's seconds
  * rent.update(13, 0.5); // half torn open
+ *
+ * const wound = createSkyRent({ reach: 2.4, flames: { high: 0.3 }, arms: { count: 9 } }); // fire along its lips, and arms of cloud
  * ```
  *
  * @level part
@@ -35,6 +38,25 @@ export const SKY_RENT_LOOK = Object.freeze({
   pace: 1, // how fast it all drifts; 1 a turn in about six minutes
 });
 
+/** The fire along the lips of a rent that burns. Colours are linear RGB. */
+export const RENT_FLAMES = Object.freeze({
+  color: Object.freeze([3.6, 0.8, 0.12]), // at the tips
+  root: Object.freeze([4, 2.4, 0.7]), // at the lip
+  high: 0.22, // how far the tongues reach, in halves of the rent's size
+  close: 14, // how many tongues, about: this many to each radian
+  pace: 1.2, // how fast they lick
+});
+
+/** The arms of storm that wind out of a rent. */
+export const RENT_ARMS = Object.freeze({
+  color: Object.freeze([0.26, 0.24, 0.25]), // linear RGB
+  count: 7,
+  wind: 2.2, // how far they are wound: radians for each doubling of the way out
+  thin: 5, // how thin: 1 broad bands, 12 threads
+  opacity: 0.55,
+  pace: 0.006, // radians a second they go round
+});
+
 const TURN = 0.018; // radians a second the light goes round at pace 1
 
 const vertexShader = /* glsl */ `
@@ -50,6 +72,13 @@ const fragmentShader = /* glsl */ `
 uniform vec3 uEdge, uGlow, uDeep, uDark;
 uniform vec2 uHalf;
 uniform float uTime, uRagged, uTaper, uReach, uOpacity, uDepth, uSwirl, uOpen;
+#ifdef FLAMES
+uniform vec3 uFlame, uFlameRoot, uLick; // uLick: how far, how close, how fast
+#endif
+#ifdef ARMS
+uniform vec4 uArm; // colour, opacity
+uniform vec3 uWind; // how far wound, how thin, how fast
+#endif
 varying vec2 vAt;
 varying vec3 vRay;
 ${driftNoiseGLSL}
@@ -93,7 +122,25 @@ void main() {
   float lip = exp(-abs(d) * 13.0) * (0.3 + 0.9 * fibre) + exp(-out_ * 34.0) * 0.45 * (1.0 - hole);
   vec3 air = uGlow * (0.8 + 0.9 * strands) + uEdge * lip * fade;
   vec3 colour = mix(air, within + uEdge * lip * 0.5, hole);
-  gl_FragColor = vec4(colour, max(hole, uOpacity * clamp(haze + 0.6 * lip * fade * uOpen, 0.0, 1.0)));
+  float solid = max(hole, uOpacity * clamp(haze + 0.6 * lip * fade * uOpen, 0.0, 1.0));
+#ifdef ARMS
+  // log spirals, torn by the currents, that spring at the lips and thin out to points; they pass behind the lips' own light
+  float about = atan(e.y, e.x) + uTime * uWind.z, arm = 0.5 + 0.5 * cos(ARMS * (about - uWind.x * log2(far)) + 2.2 * bend.x + 1.4 * shreds);
+  float outward = clamp((far - 0.8) / (uReach * 0.96 - 0.8), 0.0, 1.0), torn = noise2(wound * 5.0 + far * 3.0 - uTime * 0.03);
+  arm = pow(arm, uWind.y * (1.0 + 5.0 * outward)) * smoothstep(0.0, 0.08, outward) * (1.0 - outward) * smoothstep(0.1, 0.55, torn + 0.35 * (1.0 - outward));
+  float cloudy = arm * uArm.a * uOpen * (1.0 - hole);
+  colour = mix(uArm.rgb * (0.7 + 0.6 * torn), colour, solid / max(solid + cloudy * (1.0 - solid), 1e-4));
+  solid += cloudy * (1.0 - solid);
+#endif
+#ifdef FLAMES
+  // tongues that stand outward from the lip, each of its own length, and lick; the fire is light added to what is there
+  vec2 spoke = e / far * uLick.y;
+  float t = uTime * uLick.z, tongue = noise2(spoke + vec2(t, -0.6 * t)) * noise2(spoke * 0.43 + vec2(-0.7 * t, t) + 5.3) * 1.5 + 0.18;
+  float up = d / (uLick.x * tongue), burning = smoothstep(1.0, 0.1, up) * smoothstep(-0.35, 0.0, up) * uOpen;
+  colour = mix(colour, mix(uFlameRoot, uFlame, smoothstep(0.0, 0.6, up)), burning);
+  solid = max(solid, burning);
+#endif
+  gl_FragColor = vec4(colour, solid);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`;
@@ -115,11 +162,13 @@ void main() {
  * @param {number} [options.depth] How far back its walls stand, as a share of its smaller side.
  * @param {number} [options.swirl] How far the light is wound about it; under 0 the other way round.
  * @param {number} [options.pace] How fast it drifts; 0 stands still.
+ * @param {object | null} [options.flames=null] Fire along its lips: what differs from {@link RENT_FLAMES}; none unless given.
+ * @param {object | null} [options.arms=null] Arms of storm that wind out of it as far as its `reach`: what differs from {@link RENT_ARMS}; none unless given.
  * @param {THREE.Object3D | null} [options.parent=null] Where to add the mesh.
  * @returns {{ mesh: THREE.Mesh, update: (seconds: number, open?: number) => void, dispose: () => void }} `update` sets it to a moment;
  *   `open` (0 shut, 1 whole) lets it tear open or heal.
  */
-export function createSkyRent({ width = 20, height = 10, parent = null, ...options } = {}) {
+export function createSkyRent({ width = 20, height = 10, parent = null, flames = null, arms = null, ...options } = {}) {
   const look = { ...SKY_RENT_LOOK, ...options },
     reach = Math.max(1.05, look.reach),
     geometry = new THREE.PlaneGeometry(width * reach, height * reach),
@@ -138,8 +187,23 @@ export function createSkyRent({ width = 20, height = 10, parent = null, ...optio
       uSwirl: { value: look.swirl },
       uOpen: { value: 1 },
     },
-    material = new THREE.ShaderMaterial({
+    defines = {};
+  if (flames) {
+    const { color, root, high, close, pace } = { ...RENT_FLAMES, ...flames };
+    defines.FLAMES = 1;
+    uniforms.uFlame = { value: new THREE.Vector3(...color) };
+    uniforms.uFlameRoot = { value: new THREE.Vector3(...root) };
+    uniforms.uLick = { value: new THREE.Vector3(high, close, pace) };
+  }
+  if (arms) {
+    const { color, count, wind, thin, opacity, pace } = { ...RENT_ARMS, ...arms };
+    defines.ARMS = Math.max(1, Math.round(count)).toFixed(1); // whole, or they would not meet where the circle closes
+    uniforms.uArm = { value: new THREE.Vector4(...color, opacity) };
+    uniforms.uWind = { value: new THREE.Vector3(wind, thin, pace) };
+  }
+  const material = new THREE.ShaderMaterial({
       uniforms,
+      defines,
       vertexShader,
       fragmentShader,
       transparent: true,

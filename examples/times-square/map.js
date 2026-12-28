@@ -16,8 +16,8 @@ export const CREDITS = Object.freeze([{ text: 'Map data © OpenStreetMap contrib
 /** The middle of the sheet on the globe. */
 export const ORIGIN = Object.freeze({ latitude: 40.758, longitude: -73.9855 });
 
-/** The blocks by their kerbs. */
 // prettier-ignore
+/** The blocks by their kerbs. */
 export const BLOCKS = Object.freeze([
   '38.5,-53.6 36.9,-51.8 8.1,-0.9 7.3,0.9 7.2,2.2 7.6,3.3 8.5,4.4 11.1,6.1 226.3,125 227.8,125.2 229,125 230.1,124.4 230.9,123.3 261.6,67.8 262,66.4 261.5,64.7 260.3,63.7 45.3,-54 44.3,-54.4 41.6,-54.6 40,-54.5',
   '-69.8,139.8 -69.9,140.9 -69.4,141.8 -68.6,142.5 -40.7,158.3 149.4,263.4 151.7,263.5 153.1,262.9 183.7,208.5 184.3,206.7 184.1,204.7 182.8,203.1 -35.2,82.5 -36.5,82.1 -37.7,82.3 -38.8,83.1',
@@ -38,8 +38,8 @@ export const BLOCKS = Object.freeze([
   '72.6,408.9 103.1,353.3 103.1,351.5 102.1,350 -68,255.5 -69.1,255.3 -69.9,255.9 -86.4,324 -86.3,324.9',
 ]);
 
-/** The paving of the square itself, within the blocks: from kerb to house front. */
 // prettier-ignore
+/** The paving of the square itself, within the blocks: from kerb to house front. */
 export const PLAZAS = Object.freeze([
   '-60.8,230.3 -60,221.6 -49.5,179.5 -47.4,176.5 -44.4,174.9 -43,168.6 -73.1,152.2 -75.3,151.7 -77.3,152.9 -110.1,211.6 -110.5,213.2 -109.5,214.5 -62.8,239.8',
   '-95.9,139 -107.3,159 -108.2,158.5 -118,175.1 -120.8,178.7 -120.4,180.8 -117,183.7 -118.2,185.9 -120.6,184.4 -121.8,187.2 -123.6,189.4 -126.1,191.1 -132.1,201.8 -126.3,205.1 -123.6,205.2 -121.6,203.8 -90.1,147.1 -89.3,144.9 -89.8,143 -90.6,142.1',
@@ -56,8 +56,8 @@ export const PLAZAS = Object.freeze([
   '-125.6,241 -152.3,289.5 -152.1,290.7 -106.9,315.3 -104.6,315.1 -102.8,313.8 -86.2,247.2 -86.4,246.3 -122.7,225.6 -123.2,225.7 -126.6,231.3',
 ]);
 
-/** The streets by their middle lines, with the width of the roadway. Seventh Avenue runs one way, south. */
 // prettier-ignore
+/** The streets by their middle lines, with the width of the roadway. Seventh Avenue runs one way, south. */
 export const STREETS = Object.freeze([
   { name: 'Seventh Avenue', width: 15.3, line: '171,-309 155,-279 112,-204 74,-135 35,-66 22,-41 2,-4 -3,4 -43,73 -81,143 -122,217 -164,290' },
   { name: 'Sixth Avenue', width: 18, line: '197,205 235,136 274,67 312,-2 347,-65' },
@@ -72,8 +72,8 @@ export const STREETS = Object.freeze([
   { name: '48th Street', width: 10.6, line: '284,-108 197,-156 112,-204 57,-234 -117,-330' },
 ]);
 
-/** Where one crosses a roadway, from kerb to kerb. */
 // prettier-ignore
+/** Where one crosses a roadway, from kerb to kerb. */
 export const CROSSINGS = Object.freeze([
   '-109.8,211.1 -122.1,204.2',
   '-69.5,139.4 -82.3,132.5',
@@ -118,11 +118,11 @@ export const CROSSINGS = Object.freeze([
   '-135.6,218.9 -127.6,204.3',
 ]);
 
+// prettier-ignore
 /**
  * The houses: a name where `towers.js` says more of one, height, the year it was built, what each side looks at (`s` a street, `c` a yard, `p` a
  * neighbour's wall), the outline, and for one of several masses the top and the outline of each that stands on it.
  */
-// prettier-ignore
 export const HOUSES = Object.freeze([
   ['', 5.5, 0, 'ssss', '-59.9,134.6 -55.4,123.8 -58.7,122.4 -63.2,133.2'],
   ['', 3, 0, 'ssps', '-82.2,123.8 -76.3,113 -80.5,110.7 -86.5,121.4'],
@@ -310,8 +310,8 @@ export const HOUSES = Object.freeze([
   ['', 175, 1974, 'ssss', '331.7,113.4 284.1,87.3 257.9,134.8 305.6,160.9'],
 ]);
 
-/** Tall towers farther off: where, how high and the year. */
 // prettier-ignore
+/** Tall towers farther off: where, how high and the year. */
 export const FAR_TOWERS = Object.freeze([
   [71, -451, 203, 1970],
   [494, -126, 260, 1933],
