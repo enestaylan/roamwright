@@ -55,10 +55,21 @@ export const GRAVES = Object.freeze({
   count: 230,
   facing: 0.55,
 });
-/** Houses of prayer, `[x, z, the way their doors look]` with the words of a domed hall. The little one by the tower is a guess; the others are known. */
+/** Houses of prayer, `[x, z, the way their doors look]` with the words of a domed hall, or of a `gabled` one. The little one by the tower is a guess; the others are known. */
 export const HALLS = Object.freeze([
   { name: 'The mosque on the steps', at: [40, 48, -1.2], wide: 8.5, porch: 3, tower: 16, wall: 0xb8ac98 },
-  { name: 'A church of the Franks', at: [-66, 68, 2.1], wide: 8, deep: 15, high: 7, drumHigh: 2.6, ends: 'cross', wall: 0xcbbda0 },
+  {
+    name: 'The church of the friars',
+    form: 'gabled',
+    at: [-66, 68, 2.1],
+    wide: 8.5,
+    deep: 17,
+    high: 7.5,
+    bells: 1,
+    apse: true,
+    wall: 0xb9a98c,
+    roof: 0x9a5a42,
+  },
   { name: 'The mosque of the governor', at: [118, 236, 2.4], wide: 13, high: 7, porch: 5, tower: 24, wall: 0xc4b9a6 },
   { name: 'The baths', at: [-128, 214, 0.2], wide: 12, high: 4.2, drumHigh: 0, lights: 36, ends: 'none' },
   { name: 'The mosque of the harbour', at: [30, 330, 1.9], wide: 11, high: 6.4, porch: 3, tower: 21, wall: 0xbdb19c },
@@ -316,13 +327,13 @@ export const HARBOUR = Object.freeze({
 
 /** From where it is seen: `[x, up, z]`, metres over the ground there. The first is where the page opens. */
 export const VIEWS = Object.freeze([
-  { name: 'hill', eye: [-74, 44, -136], look: [14, 26, 90], hour: 17.5, fov: 46, fly: true },
+  { name: 'hill', eye: [-74, 47, -136], look: [22, 27, 90], hour: 17.1, fov: 46, fly: true },
   { name: 'gate', eye: [-23, 1.7, -55], look: [-1, 13, -14], hour: 7.4, fov: 58 },
   { name: 'yard', eye: [-13, 1.7, 12], look: [14, 8, -2], hour: 16.4, fov: 62 },
-  { name: 'lane', eye: [17.6, 1.7, 60], look: [15, 15, 8], hour: 16.8, fov: 60 },
-  { name: 'steps', eye: [62.6, 2, 21], look: [62, -8, 200], hour: 8.4, fov: 50 },
-  { name: 'crown', eye: [-5, 46, 9], look: [-170, 34, 520], hour: 17.7, fov: 56, fly: true },
-  { name: 'horn', eye: [40, 14, 640], look: [10, 34, 60], hour: 17.8, fov: 40, fly: true },
+  { name: 'lane', eye: [-37.6, 1.7, 47], look: [-4, 17, 10], hour: 16.6, fov: 60 },
+  { name: 'steps', eye: [63.4, 2, 16], look: [62, -8, 200], hour: 8.4, fov: 50 },
+  { name: 'crown', eye: [-5, 46, 9], look: [-190, 34, 520], hour: 17.2, fov: 56, fly: true },
+  { name: 'horn', eye: [-110, 9, 720], look: [10, 44, 60], hour: 16.9, fov: 42, fly: true },
 ]);
 
 /** What has a name, for the map and for whoever looks at it. */

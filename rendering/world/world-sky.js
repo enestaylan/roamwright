@@ -47,6 +47,8 @@ export const CLOUD_LEVELS = Object.freeze({
 /** The weather of a temperate land: a shower every quarter of an hour or so, and mist at dawn. As a space's `weather`. */
 export const FAIR_WEATHER = Object.freeze({ spell: 'rain', every: [500, 1100], lasts: [90, 200], mist: { depth: 14, thick: 0.5 } });
 
+const LEFT = 0.05; // what the haze leaves of a thing at the distance one sees
+
 // How the haze thins with height, over land and under water or in the air.
 const OVER_LAND = { fall: 1 / 40, floor: 0.3 },
   ELSEWHERE = { fall: 1 / 83, floor: Math.sqrt(0.2) };
@@ -92,6 +94,8 @@ function createRain({ scene, camera, sky: { env, hemi }, wind, random }) {
  * @param {number} [options.dayMinutes=33] How long a day of the world lasts; 0 lets the hour stand still.
  * @param {object | false} [options.weather=FAIR_WEATHER] What the space has where it says nothing itself; `false` for a sky always clear.
  * @param {keyof typeof CLOUD_LEVELS} [options.clouds='high'] How finely the clouds are drawn; `setClouds` changes it.
+ * @param {number} [options.sees=1650] How far one sees by a dry day, metres: there the haze leaves a twentieth of what stands. A place that lives by its
+ *   view, over water or from a height, wants several thousand.
  * @param {object} [options.wind] As `createWind` takes it.
  * @param {object} [options.palette] Colours over `DEFAULT_SKY_PALETTE` (rendering/sky/day-cycle-defaults.js).
  * @param {object} [options.day] More for `createDayCycle`: `orbit`, `lighting`, `shadow`, `defaultRidges` ...
@@ -114,6 +118,7 @@ export function createWorldSky({
   dayMinutes = 33,
   weather = FAIR_WEATHER,
   clouds = 'high',
+  sees,
   wind: windOptions = {},
   palette = {},
   day = {},
@@ -122,6 +127,7 @@ export function createWorldSky({
   surfaces = null,
 }) {
   if (!(hour >= 0 && hour <= 24)) throw new TypeError(`createWorldSky: hour is a number from 0 to 24 (it is ${hour})`);
+  if (sees !== undefined && !(sees > 0)) throw new TypeError(`createWorldSky: sees is a distance in metres (it is ${sees})`);
   if (!Object.hasOwn(CLOUD_LEVELS, clouds))
     throw new TypeError(`createWorldSky: there are no clouds "${clouds}", only: ${Object.keys(CLOUD_LEVELS).join(', ')}`);
   const random = mulberry32(seed + 9127),
@@ -193,6 +199,7 @@ export function createWorldSky({
         getWindDrift: () => wind.uniforms.uWindDrift.value,
       },
       haze: {
+        ...(sees && { fogDensity: Math.sqrt(Math.log(1 / LEFT)) / sees }),
         ...day.haze,
         setHaze: (sun, base, isLand, zenith, sunColour, low, x, z, edge, atmos) =>
           haze.setHaze(sun, base, isLand ? OVER_LAND : ELSEWHERE, zenith, sunColour, low, x, z, edge, atmos),

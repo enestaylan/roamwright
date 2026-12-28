@@ -42,7 +42,7 @@ const world = await createWorld({
     clothes: DYES,
     createCrowds: dressedPeople({ looks: LOOKS, skins: SKINS, hair: HAIR }),
   },
-  sky: { hour: 6.9, dayMinutes: 48 },
+  sky: { hour: 17.2, dayMinutes: 48, sees: 4200 },
   async build(made) {
     layFarLands(made.worldGroup);
     raiseTown(made);

@@ -177,6 +177,8 @@ oldTownHouse(site, { aside: 30, wide: 7, deep: 8, seed: 3, parts });
 Around them stand, each as one call that fits any place by its numbers:
 
 - `domedHall` (`domed-hall.js`): four walls under a dome of lead, with a pierced drum, a porch of arches and a slender tower where you ask for them. It is a small mosque, a church, a bathhouse lit by the holes of its dome, or a tomb. `sheetDome` and `domedPorch` are its parts.
+- `gabledHall` (`gabled-hall.js`): a long hall under a roof of tiles, with an arched gable for bells and a round end where you ask for them: a church of friars, a barn, a guildhall.
+- `slenderTower` (`slender-tower.js`): a many-sided shaft on a square foot, with balconies on corbels and a pointed cap: a minaret, the chimney of a works, a harbour light. `finial` (`finial.js`) is the ball, cross, crescent or vane on top of a roof.
 - `wallFountain` (`wall-fountain.js`): a niche with its spouts over a trough, at a street's corner or where a herd drinks.
 - `openGraves` (`open-graves.js`): graves in the open, as they were dug, their stones told by weight: slabs, turbans of stone, crosses, or cairns.
 - `planCloseRows` (`close-rows.js`): the plots of houses that stand close along crooked lanes, and which of them are empty.

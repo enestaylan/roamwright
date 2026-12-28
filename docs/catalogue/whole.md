@@ -93,6 +93,24 @@ console.log(mira.x, mira.z, actorNameSeed('mira')); // 4 9, and the number her l
 
 **Gives back:** Unsigned 32-bit integer seed.
 
+## A church with a gabled roof and a bell over its door, a barn, a school or a guildhall
+
+`gabledHall` of `geometry/towns/gabled-hall.js`. A long hall under a gabled roof of tiles, as most places that hold a crowd have been: with an arched gable for a bell over its door and a round end it is a church of the Latin rite; without them a barn, a guildhall or a school. It is a recipe of public parts (`GABLED_HALL`). Worker-safe.
+
+```js
+import { createUnitShapes } from 'roamwright/geometry/builder/primitives.js';
+import { gabledHall } from 'roamwright/geometry/towns/gabled-hall.js';
+import { createHouseKit } from 'roamwright/geometry/towns/house-kit.js';
+
+const houses = createHouseKit({ shapes: createUnitShapes() }),
+  into = houses.site(houses.kitNew(), { seed: 4 });
+gabledHall(into, { wide: 9, deep: 20, high: 7.5, bells: 1, apse: true }); // a small church of friars
+gabledHall(into, { aside: 24, wide: 11, deep: 26, high: 4, pitch: 0.75, stuff: 'wood', wall: 0x6b5844, doorWide: 3.6, doorHigh: 3.4, courses: null }); // a barn
+gabledHall(into, { aside: 48, wide: 12, deep: 16, high: 7, storeys: 2, bells: 2, ends: 'vane', roof: 0x565a60 }); // a guildhall
+```
+
+**Shown by:** [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
+
 ## A crane, a gate, a drawbridge, a lift or an engine of war, of the engine or of my own parts
 
 `buildMachine` of `geometry/machines/machine-kinds.js`. The engine's machines, each a recipe of the parts in this folder with how those move and what they do by themselves, and the one call that builds one where it stands: one of these, or a world's own. What draws them working is `createMachines` (rendering/machines/machines.js), and `createMovingWhole` (rendering/vehicles/moving-whole.js) for one alone.

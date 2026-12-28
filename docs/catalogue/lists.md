@@ -103,6 +103,7 @@ In `people`, or `people.list`.
 | `z` (needed) | number                                                       | north is -z                                                                                        |
 | `name`       | words                                                        | what they are called: the search then finds them                                                   |
 | `rot`        | number                                                       | the way they face, radians: 0, as they are, faces +z                                               |
+| `does`       | `wait`, `talk`, `sell`, `buy`, `sit`, `ground`, `kneel`      | what they do where they stand: `wait` unless given; `ground` is to sit on it                       |
 | `walk`       | `[[x, z], ...]`                                              | the points they walk to and back from, `[[x, z], ...]`, stopping at each end                       |
 | `kind`       | `city`, `plain`, `camp`, `guard`, `mob`, `trooper`, `raider` | what people they are of, or one of your own by its name: `city` unless given                       |
 | `look`       | words                                                        | their clothes and cut of hair, by a name of the crowd's looks: as their people wear, else `walker` |
@@ -330,16 +331,17 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 
 `createWorldSky` of `rendering/world/world-sky.js`.
 
-| Option       | What it is                                                                       |
-| ------------ | -------------------------------------------------------------------------------- |
-| `hour`       | The hour it opens at, 0 to 24.                                                   |
-| `dayMinutes` | How long a day of the world lasts; 0 lets the hour stand still.                  |
-| `weather`    | What the space has where it says nothing itself; `false` for a sky always clear. |
-| `clouds`     | How finely the clouds are drawn; `setClouds` changes it.                         |
-| `wind`       | As `createWind` takes it.                                                        |
-| `palette`    | Colours over `DEFAULT_SKY_PALETTE` (rendering/sky/day-cycle-defaults.js).        |
-| `day`        | More for `createDayCycle`: `orbit`, `lighting`, `shadow`, `defaultRidges` ...    |
-| `seed`       | Decides what is left to chance; the world's own unless given.                    |
+| Option       | What it is                                                                                                                                                                    |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `hour`       | The hour it opens at, 0 to 24.                                                                                                                                                |
+| `dayMinutes` | How long a day of the world lasts; 0 lets the hour stand still.                                                                                                               |
+| `weather`    | What the space has where it says nothing itself; `false` for a sky always clear.                                                                                              |
+| `clouds`     | How finely the clouds are drawn; `setClouds` changes it.                                                                                                                      |
+| `sees`       | How far one sees by a dry day, metres: there the haze leaves a twentieth of what stands. A place that lives by its view, over water or from a height, wants several thousand. |
+| `wind`       | As `createWind` takes it.                                                                                                                                                     |
+| `palette`    | Colours over `DEFAULT_SKY_PALETTE` (rendering/sky/day-cycle-defaults.js).                                                                                                     |
+| `day`        | More for `createDayCycle`: `orbit`, `lighting`, `shadow`, `defaultRidges` ...                                                                                                 |
+| `seed`       | Decides what is left to chance; the world's own unless given.                                                                                                                 |
 
 ### picture
 

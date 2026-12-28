@@ -5,6 +5,7 @@ import { standingGround } from 'roamwright/geometry/ground/standing-ground.js';
 import { plankBridge } from 'roamwright/geometry/towns/bridge-parts.js';
 import { standOnGround } from 'roamwright/geometry/props/on-ground.js';
 import { domedHall } from 'roamwright/geometry/towns/domed-hall.js';
+import { gabledHall } from 'roamwright/geometry/towns/gabled-hall.js';
 import { greatTower } from 'roamwright/geometry/towns/great-tower.js';
 import { openGraves } from 'roamwright/geometry/towns/open-graves.js';
 import { oldTownHouse } from 'roamwright/geometry/towns/overhung-houses.js';
@@ -153,9 +154,16 @@ export function raiseTown(world) {
   for (const {
     name: _,
     at: [x, z, turn],
+    form,
     ...words
   } of HALLS)
-    stand(domedHall(siteAt(x, z), { at: new Matrix4().makeRotationY(turn).setPosition(x, ground(x, z), z), seed, ...words }));
+    stand(
+      (form === 'gabled' ? gabledHall : domedHall)(siteAt(x, z), {
+        at: new Matrix4().makeRotationY(turn).setPosition(x, ground(x, z), z),
+        seed,
+        ...words,
+      }),
+    );
 
   for (const {
     name: _,

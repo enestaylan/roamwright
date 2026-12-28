@@ -21,15 +21,20 @@ import { TAU } from '../../math/numbers/scalar.js';
 import { assemble, inFrame } from '../builder/assemble.js';
 import { placedPart } from '../builder/placed-part.js';
 import { paint } from '../builder/stuff.js';
+import { FINIALS, finial } from './finial.js';
 import { archway } from './gate-parts.js';
-import { greatTower } from './great-tower.js';
+import { facePut } from './house-kit-frame.js';
 import { uprightJoint } from './house-parts.js';
 import { rubbleStorey } from './overhung-parts.js';
 import { piercedDrum } from './pierced-drum.js';
+import { columnStack } from './portico.js';
+import { slenderTower } from './slender-tower.js';
 import { shaded, stoneOf } from './stonework-parts.js';
 
-const LEAD = 0x767e83,
-  TIPS = ['ball', 'crescent', 'cross', 'none'];
+const FLAT = facePut(0, 0, 0),
+  LEAD = 0x767e83,
+  THICK = 0.46, // metres: the wall over a porch's arches
+  TIPS = [...FINIALS, 'none'];
 
 /** A dome of sheets of lead laid in gores, a seam between each two, on a round or a square wall. Joints: `top`, the tip of what stands on it. */
 export const sheetDome = placedPart(
@@ -42,7 +47,7 @@ export const sheetDome = placedPart(
     gores: [24, 6, 120],
     rows: [12, 3, 60],
     lights: [0, 0, 400], // round holes under thick glass, in rings
-    ends: ['ball'], // or `crescent`, `cross`, `none`
+    ends: ['ball'], // of `finial`, or `none`
     endHigh: [null, 0.1, 20, 'm'], // null, by the dome
     eaves: [0.14, 0, 3, 'm'],
     vary: [0.07, 0, 1],
@@ -76,10 +81,9 @@ export const sheetDome = placedPart(
         }
       }
       if (own.lights) holes();
-      tip();
     });
-    const up = own.ends === 'none' ? high : high + (own.endHigh ?? 0.5 + wide * 0.08);
-    return { top: uprightJoint(own, [0, up, 0]) };
+    const top = uprightJoint(own, [0, high, 0]);
+    return own.ends === 'none' ? { top } : finial(into, { at: top.at, bone: own.bone, high: own.endHigh ?? 0.5 + wide * 0.08, ends: own.ends, gilt: own.gilt }); // prettier-ignore
 
     function ring(across, tall) {
       return (
@@ -129,35 +133,6 @@ export const sheetDome = placedPart(
         }
       }
     }
-    function tip() {
-      if (own.ends === 'none') return;
-      const tall = own.endHigh ?? 0.5 + wide * 0.08,
-        gilt = paint(into, own.gilt),
-        put = (across, up, share, deep = across) => into.metal.box(0, high + tall * up, 0, tall * across, tall * share, tall * deep, gilt);
-      into.metal.add(into.shapes.cyl6, gilt, rod(0.035 * tall, -0.06 * tall, tall));
-      for (const [up, size] of [[0.22, 0.2], [0.44, 0.13]]) into.metal.add(into.shapes.sph, gilt, ball(up * tall, size * tall)); // prettier-ignore
-      if (own.ends === 'cross') {
-        put(0.07, 0.56, 0.44, 0.05);
-        put(0.3, 0.76, 0.07, 0.05);
-      }
-      if (own.ends === 'crescent')
-        for (let i = 0; i < 9; i++) {
-          // a horned moon that lies open upward
-          const angle = Math.PI * (0.26 + (i / 8) * 1.48),
-            thick = Math.sin((Math.PI * (i + 0.6)) / 9.2) * 0.075 + 0.015;
-          into.metal.box(Math.sin(angle) * tall * 0.15, high + tall * (0.78 + Math.cos(angle) * 0.15), 0, tall * 0.075, tall * thick, tall * 0.03, gilt); // prettier-ignore
-        }
-    }
-    function rod(across, from, to) {
-      return uprightJoint({}, [0, high + from, 0])
-        .at.clone()
-        .scale({ x: across, y: to - from, z: across });
-    }
-    function ball(up, across) {
-      return uprightJoint({}, [0, high + up, 0])
-        .at.clone()
-        .scale({ x: across, y: across, z: across });
-    }
   },
 );
 
@@ -170,7 +145,8 @@ export const domedPorch = placedPart(
     high: [3.6, 1.5, 40, 'm'],
     bays: [3, 1, 40],
     pointed: [0.35, 0, 1],
-    pier: [0.5, 0.1, 6, 'm'],
+    column: [0.3, 0, 4, 'm'], // how thick the columns are that carry the arches; 0 for piers of stone
+    pier: [0.5, 0.1, 6, 'm'], // the stone between two arches
     domes: [true],
     stone: [null],
     roof: [null],
@@ -182,17 +158,62 @@ export const domedPorch = placedPart(
       wide = own.wide ?? own.fits?.wide ?? 8,
       bay = wide / bays,
       clear = bay - pier,
+      spring = Math.max(0.6, high - 0.42 - clear * (0.5 + own.pointed * 0.36)),
       place = (x, up, z) => uprightJoint({ at, bone }, [x, up, z]).at,
       solids = [];
     for (let k = 0; k < bays; k++) {
       const x = (k - (bays - 1) / 2) * bay;
-      archway(into, { at: place(x, 0, deep), bone, seed: seed + k, wide: bay, deep: 0.5, high, clear, spring: Math.max(0.6, high - 0.5 - clear * 0.62), pointed: own.pointed, coping: 0.18, copingOut: 0.06, ringThick: 0.24, stones: 13, wall: own.stone, stone: own.stone, stuff: own.stuff, solid: false }); // prettier-ignore
+      if (own.column) overColumns(x, k);
+      else archway(into, { at: place(x, 0, deep), bone, seed: seed + k, wide: bay, deep: 0.5, high, clear, spring, pointed: own.pointed, coping: 0.18, copingOut: 0.06, ringThick: 0.24, stones: 13, wall: own.stone, stone: own.stone, stuff: own.stuff, solid: false }); // prettier-ignore
       if (own.domes) sheetDome(into, { at: place(x, high + 0.12, deep / 2), bone, seed: seed + k, wide: Math.min(bay, deep) * 0.92, gores: 12, rows: 6, ends: 'none', roof: own.roof }); // prettier-ignore
     }
-    for (let k = 0; own.solid && k <= bays; k++)
-      solids.push({ ...uprightJoint(own, [(k - bays / 2) * bay, 0, deep], { wide: pier, deep: 0.5 }) });
+    for (let k = 0; own.solid && k <= bays; k++) solids.push(uprightJoint(own, [(k - bays / 2) * bay, 0, deep], { wide: pier, deep: 0.5 }));
+    if (own.column) for (let k = 0; k <= bays; k++) column((k - bays / 2) * bay);
     inFrame(into, own, () => into[own.stuff].box(0, high - 0.1, deep / 2, wide, 0.24, deep + 0.3, stoneOf(into, own.stone)));
     return { front: uprightJoint(own, [0, 0, deep + 0.25], { wide }), solids };
+
+    // the ring and the wall over one arch, from the capitals up, and the iron rod that ties its two feet
+    function overColumns(x, k) {
+      const stone = stoneOf(into, own.stone);
+      inFrame(into, { at: place(x, 0, deep), bone, seed: seed + k }, () => {
+        into.tools.archOpening(
+          into[own.stuff],
+          into[own.stuff],
+          FLAT,
+          stone,
+          stone,
+          0,
+          spring,
+          clear / 2,
+          0,
+          THICK,
+          own.pointed,
+          bay / 2,
+          high,
+        );
+        for (const side of [-1, 1])
+          into[own.stuff].box((side * (bay - pier / 2)) / 2, spring - 0.02, 0, pier / 2, 0.3, THICK - 0.02, stone);
+        into.metal.box(0, spring + 0.02, 0, clear, 0.05, 0.05, paint(into, 0x3a3632));
+      });
+    }
+    // a slim shaft on its base, with a capital that spreads to the breadth of the wall it carries
+    function column(x) {
+      const stone = stoneOf(into, own.stone),
+        across = own.column,
+        parts = [
+          { width: across * 1.7, height: 0.16, box: true, shade: 1.02 },
+          { width: across * 1.35, height: 0.1 },
+          { width: across, height: spring - 0.62, shade: 1.08 },
+          { width: across * 1.2, height: 0.06, shade: 0.95 },
+          { width: across * 1.32, height: 0.12, shade: 1.03 },
+          { width: across * 1.55, height: 0.1, shade: 0.97 },
+          { width: Math.max(pier, across * 1.75), height: 0.1, box: true, shade: 1.05 },
+        ];
+      inFrame(into, { at: place(x, 0, deep), bone, seed }, () =>
+        columnStack(into[own.stuff], 0, 0, 0, { parts, color: stone, shapes: into.shapes }),
+      );
+      inFrame(into, { at: place(x, 0, deep), bone, seed }, () => into[own.stuff].box(0, -1, 0, across * 2.2, 1.02, across * 2.2, stone));
+    }
   },
 );
 
@@ -205,11 +226,16 @@ export const DOMED_HALL = own => {
   const { wide, high, wall, stuff, roof, drumHigh, lights, ends, porch, tower } = own,
     deep = own.deep ?? wide,
     span = Math.min(wide, deep) * 0.86,
-    towerOn = side => ({ part: greatTower, on: 'walls.front', aside: side * (wide / 2 + own.towerWide * 0.3), ahead: -own.towerWide * 0.45, wide: own.towerWide, high: tower, narrows: 0.9, sunk: 1, wall, stuff: 'stone', windows: [{ up: tower * 0.35, count: 1, wide: 0.16, high: 0.7, stray: 1 }, { up: tower * 0.68, count: 1, wide: 0.16, high: 0.7, stray: 1 }], out: 0.42, parapet: 'wall', drum: own.towerWide * 1.5, setBack: 0.32, drumWindows: [], cone: own.towerWide * 1.9, roof, door: 0 }); // prettier-ignore
+towerOn = side => ({ part: slenderTower, on: 'walls.front', aside: side * (wide / 2 + own.towerWide * 0.5), ahead: -own.towerWide * 0.7, wide: own.towerWide, high: tower, foot: high * 0.8, balconies: own.balconies, head: tower * 0.2, cap: tower * 0.21, wall, roof }), // prettier-ignore
+    corner = Math.min(wide, deep) - span + 0.5;
   return {
     walls: { part: rubbleStorey, wide, deep, high, wall, stuff, door: 1.5, doorHigh: 2.6, windowWide: 0.8, windowHigh: 1.7, sills: Math.min(9, high * 0.42), apart: 2.7, arched: true, sides: 1, bare: true, lit: 0, courses: own.courses },
     drum: drumHigh ? { part: piercedDrum, on: 'walls.eaves', wide: span, high: drumHigh, foot: 0, sunk: 0.2, wall, stuff, solid: false, openings: [{ up: drumHigh * 0.3, count: own.drumWindows, wide: 0.5, high: Math.min(1.5, drumHigh * 0.55), head: 'round' }] } : null, // prettier-ignore
     dome: { part: sheetDome, on: drumHigh ? 'drum.top' : 'walls.eaves', wide: span + 0.3, roof, lights, ends },
+    ...(own.corners &&
+      Object.fromEntries(
+        [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, z], k) => [`corner${k}`, { part: sheetDome, on: 'walls.eaves', aside: (x * (wide - corner)) / 2, ahead: (z * (deep - corner)) / 2, wide: corner, high: corner * 0.5, gores: 8, rows: 4, up: 0.2, eaves: 0, roof, ends: 'none' }]), // prettier-ignore
+      )),
     porch: porch ? { part: domedPorch, on: 'walls.front', wide, bays: porch, high: Math.min(high * 0.78, 4.4), roof } : null,
     tower: tower && own.towerSide !== 'left' ? towerOn(1) : null,
     leftTower: tower && own.towerSide !== 'right' ? towerOn(-1) : null,
@@ -229,7 +255,9 @@ export const domedHall = placedPart(
     ends: ['crescent'], // of `sheetDome`
     porch: [0, 0, 12], // how many arches stand before its door
     tower: [0, 0, 120, 'm'], // how high the gallery of its tower is
-    towerWide: [2.3, 0.8, 20, 'm'],
+    towerWide: [1.5, 0.4, 20, 'm'],
+    balconies: [[1]], // of its tower, each at a share of its height
+    corners: [true], // a little dome over each corner that the drum leaves
     towerSide: ['right'], // or `left`, as one looks out of its door, or `both`
     courses: [{ from: 1, every: 1.2, high: 0.26 }], // of brick in its walls; null for none
     wall: [null],

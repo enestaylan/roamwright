@@ -24,7 +24,7 @@ export function raiseFarCity(world, heightAt) {
     stoodAt = (x, z, turn) => new Matrix4().makeRotationY(turn).setPosition(x, heightAt(x, z), z);
   for (const [x, z, wide, high, tower] of OLD_CITY.mosques)
     domedHall(site, {
-      ...{ at: stoodAt(x, z, TOWARDS_MECCA), wide, high, tower, seed, towerSide: 'both', towerWide: 3 + wide / 24 },
+      ...{ at: stoodAt(x, z, TOWARDS_MECCA), wide, high, tower, seed, towerSide: 'both', towerWide: 2.4 + wide / 30, balconies: [0.72, 1] },
       ...{ drumHigh: wide * 0.16, drumWindows: 24, courses: null, stuff: 'stone', wall: 0xc9c0b0, roof: 0x7b838a },
     });
   const lanes = OLD_CITY.rows.map(([x0, z0, x1, z1]) => ({

@@ -1090,6 +1090,22 @@ chainRound(into, [0, 6, 1], 0.6);
 chainTo(into, [0.6, 6, 1], [2, 9, 0], { slack: 0.25 });
 ```
 
+## A cross, a crescent, a ball or a weather vane on top of a roof
+
+`finial` of `geometry/towns/finial.js`. What crowns a dome, a cone, a gable or a tent's pole: balls on a rod, and over them a cross, a crescent or a vane. Worker-safe.
+
+```js
+import { createUnitShapes } from 'roamwright/geometry/builder/primitives.js';
+import { finial } from 'roamwright/geometry/towns/finial.js';
+import { createHouseKit } from 'roamwright/geometry/towns/house-kit.js';
+
+const houses = createHouseKit({ shapes: createUnitShapes() }),
+  into = houses.site(houses.kitNew(), { seed: 4 });
+finial(into, { up: 6, high: 1.2, ends: 'crescent' }); // on a dome
+finial(into, { aside: 4, up: 9, high: 1.6, ends: 'cross', balls: 1 }); // on the gable of a church
+finial(into, { aside: 8, up: 7, high: 1.4, ends: 'vane', gilt: 0x4a4c4e, turn: 0.7 }); // on a town hall
+```
+
 ## A crowd of the undead, mourners or pilgrims in shrouds that reach out for one
 
 `shroudedFigure` of `geometry/people/shrouded-figure.js`. One of the risen dead, a mourner, a leper or a ghost in a torn shroud: stooped under its hood, its bare skull lifted, its arms held out for what goes by. It stands still, so that a crowd of hundreds is a few of them drawn as copies.
@@ -3027,6 +3043,22 @@ settle(({ from }) => from <= 2); // whether each stands: on the second day the c
 ```
 
 **Gives back:** Asks of each whether it stands now, and lays again the grass of those that have come or gone.
+
+## A minaret, a factory chimney or a slim light on a quay
+
+`slenderTower` of `geometry/towns/slender-tower.js`. A tower far higher than it is broad: a square foot, a many-sided shaft that narrows, balconies on corbels in steps, a set-back head and a pointed cap. The same call is a minaret, the chimney of a works or a light over a harbour. A broad round tower with windows is `greatTower` (great-tower.js). Worker-safe.
+
+```js
+import { createUnitShapes } from 'roamwright/geometry/builder/primitives.js';
+import { createHouseKit } from 'roamwright/geometry/towns/house-kit.js';
+import { slenderTower } from 'roamwright/geometry/towns/slender-tower.js';
+
+const houses = createHouseKit({ shapes: createUnitShapes() }),
+  into = houses.site(houses.kitNew(), { seed: 4 });
+slenderTower(into, { high: 18 }); // a minaret with one balcony
+slenderTower(into, { aside: 20, high: 34, wide: 2.6, sides: 16, balconies: [], head: 0, cap: 0, crown: 0.7, foot: 5, stuff: 'brick', wall: 0x8c4c38 }); // a chimney
+slenderTower(into, { aside: 40, high: 15, wide: 3.4, sides: 8, narrows: 0.7, footWide: 4.4, head: 2.2, headStuff: 'glass', cap: 1.4, ends: 'ball' }); // a harbour light
+```
 
 ## A monster like one there is, but heavier, leaner or with more arms
 
