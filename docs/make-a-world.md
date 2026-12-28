@@ -265,6 +265,22 @@ await createWorld({
 });
 ```
 
+**A page that is all picture** is `BARE_PAGE`: the keys at the bottom left and the small map at the top right, and neither title nor buttons. The small map or `M` opens the whole one. The world opens at the first of its `views`, where the camera drifts slowly until somebody drags, taps or walks. The number keys lead from view to view, and so does the page's address (`#view=roofs`). A thing says what it is when it is tapped or looked at for a moment: each place within its `reach`, and whatever `tells.whatAt` answers for a point.
+
+```js
+import { BARE_PAGE } from 'roamwright/rendering/world/world-parts.js';
+
+await createWorld({
+  ...place,
+  ...BARE_PAGE,
+  views: [
+    { name: 'street', eye: [-44, 1.7, 3], look: [0, 4, 0], hour: 18.5 }, // [x, metres over the ground, z]
+    { name: 'roofs', eye: [60, 40, 70], look: [0, 4, 0], hour: 18.5, rain: 1 },
+  ],
+  places: [{ name: 'The well', x: 0, z: 6, reach: 4, desc: 'It has never run dry.' }],
+});
+```
+
 **A wiki** is its kinds of articles and the articles. Its button and `I` open it, the search finds what it tells of, and an article called as a place or a person of the world leads there; the map then says "Read about it". `place` names another place, or `{ x, z }`. Nothing of it is fetched before somebody opens it. [Make a wiki](make-a-wiki.md) tells what else an article may hold.
 
 ```js

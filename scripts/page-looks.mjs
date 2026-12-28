@@ -1,0 +1,109 @@
+/**
+ * Looks at a page of `examples/` from given places and saves a still of each, with what the page logged and how it ran.
+ *
+ *   node scripts/page-looks.mjs <page> [look ...] [--out=looks] [--phone] [--size=1600x900] [--wait=4] [--frames]
+ *
+ * A look is what stands behind `#` or `?` of the page's address (`#view=park`, `?wet`), or, for a world of `createWorld`, a place
+ * to stand and one to look at: `name:x,y,z>x,y,z@hour`, where `y` counts from the ground. `--frames` counts the frames of three seconds at
+ * each look. `--phone` is a phone held upright.
+ */
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { createInterface } from 'node:readline';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright';
+
+const root = fileURLToPath(new URL('../', import.meta.url)),
+  words = process.argv.slice(2),
+  flags = Object.fromEntries(words.filter(word => word.startsWith('--')).map(word => word.slice(2).split('='))),
+  [address, ...looks] = words.filter(word => !word.startsWith('--'));
+if (!address) throw new Error('page-looks: name a page, as examples/small-world.html');
+const isPhone = 'phone' in flags,
+  [width, height] = (flags.size ?? (isPhone ? '430x932' : '1600x900')).split('x').map(Number),
+  out = flags.out ?? 'looks',
+  LOAD = 90000, // milliseconds a page may take to stand
+  settle = Number(flags.wait ?? 4) * 1000;
+mkdirSync(out, { recursive: true });
+
+const site = spawn('python3', ['-u', 'scripts/serve.py', '0'], { cwd: root, stdio: ['ignore', 'pipe', 'ignore'] });
+let browser;
+try {
+  const [startup] = await once(createInterface({ input: site.stdout }), 'line'),
+    base = 'http://localhost:' + startup.match(/ port (\d+)/)[1] + '/';
+  browser = await chromium.launch({
+    executablePath: process.env.CHROMIUM_EXECUTABLE || undefined,
+    args: ['--mute-audio', '--enable-webgl', '--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'],
+  });
+  const context = await browser.newContext({
+      viewport: { width, height },
+      ...(isPhone && { deviceScaleFactor: 2, isMobile: true, hasTouch: true }),
+    }),
+    page = await context.newPage(),
+    told = new Set();
+  page.on('pageerror', error => told.add('error: ' + error.message));
+  page.on('console', message => {
+    if (['error', 'warning'].includes(message.type()) && !message.text().includes('ReadPixels'))
+      told.add(message.type() + ': ' + message.text());
+  });
+  await page.route('**/favicon.ico', route => route.fulfill({ status: 204 }));
+  const stands = () =>
+    page.waitForFunction(
+      () =>
+        window.ROAMWRIGHT ? document.querySelector('canvas')?.dataset.drawn !== undefined : document.querySelector('canvas')?.width > 300,
+      null,
+      { timeout: LOAD },
+    );
+  let isOpen = false;
+  for (const look of looks.length ? looks : ['']) {
+    const place = look.match(/^([\w-]+):([-\d.,]+)>([-\d.,]+)(?:@([\d.]+))?$/),
+      name = place?.[1] ?? (look.replace(/^[#?]/, '').replace(/[^\w.-]+/g, '-') || 'first'),
+      began = Date.now();
+    if (!place || !isOpen) {
+      await page.goto('about:blank');
+      await page.goto(base + address + (place ? '' : look), { timeout: LOAD });
+      await stands();
+      isOpen = true;
+      console.log(`${name}: stands after ${((Date.now() - began) / 1000).toFixed(1)} s`);
+    }
+    if (place)
+      await page.evaluate(
+        ({ eye, aim, hour }) => {
+          const { visitor, camera, ground, sky } = window.world;
+          visitor?.end?.();
+          window.world.views?.leave();
+          if (hour) sky.setHour(Number(hour));
+          camera.position.set(eye[0], ground(eye[0], eye[2]) + eye[1], eye[2]);
+          camera.lookAt(aim[0], ground(aim[0], aim[2]) + aim[1], aim[2]);
+        },
+        { eye: place[2].split(',').map(Number), aim: place[3].split(',').map(Number), hour: place[4] },
+      );
+    await page.waitForTimeout(settle);
+    let frames = '';
+    if ('frames' in flags)
+      frames = await page.evaluate(
+        () =>
+          new Promise(done => {
+            const from = performance.now();
+            let count = 0,
+              last = from,
+              longest = 0;
+            const tick = now => {
+              count++;
+              longest = Math.max(longest, now - last);
+              last = now;
+              if (now - from < 3000) requestAnimationFrame(tick);
+              else done(` ${((count * 1000) / (now - from)).toFixed(1)} frames a second, the longest ${longest.toFixed(0)} ms`);
+            };
+            requestAnimationFrame(tick);
+          }),
+      );
+    writeFileSync(`${out}/${name}${isPhone ? '-phone' : ''}.jpg`, await page.screenshot({ type: 'jpeg', quality: 86 }));
+    const data = await page.evaluate(() => ({ ...document.querySelector('canvas').dataset }));
+    console.log(`${name}:${frames} ${JSON.stringify(data)}`);
+  }
+  for (const line of told) console.log(line);
+} finally {
+  await browser?.close();
+  site.kill();
+}

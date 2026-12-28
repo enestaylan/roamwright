@@ -84,10 +84,11 @@ function fineLine(line) {
  * @param {object} options
  * @param {object[]} options.places The world's places, each `{ name, x, z, kind }`.
  * @param {object} [options.spaces] The world's `createSpaces`, for its ground and its bounds.
+ * @param {Partial<typeof MAP_LAND_COLOURS>} [options.colours] Over {@link MAP_LAND_COLOURS}, for a land without a `tint`.
  * @param {object} [options.host=globalThis]
  * @returns {object} The land as `createMapPanel` and `paintLandSheet` read it, its sheet painted.
  */
-export function makeMapLand(land, { places, spaces = null, host = globalThis }) {
+export function makeMapLand(land, { places, spaces = null, colours = {}, host = globalThis }) {
   if (land.base) return Object.assign(land, { locations: land.locations ?? places, plots: land.plots ?? [] });
   const space = spaces?.space ?? null,
     ground = land.ground ?? space?.ground,
@@ -120,7 +121,7 @@ export function makeMapLand(land, { places, spaces = null, host = globalThis }) 
       { line: 'line' },
     );
   const stride = Math.round(clamp(size / METRES_A_POINT, FEWEST_POINTS, MOST_POINTS)),
-    chart = { ground, waterLevel, mapTint: land.tint ?? landTint(ground, waterLevel) },
+    chart = { ground, waterLevel, mapTint: land.tint ?? landTint(ground, waterLevel, { colours: { ...MAP_LAND_COLOURS, ...colours } }) },
     sheet = shaded => paintSpaceSheet(chart, shaded, { x0, z0, size, stride, noise: createNoise(1).vnoise, host });
   let flat = null;
   return {

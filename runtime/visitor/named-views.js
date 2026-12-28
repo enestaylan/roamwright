@@ -1,0 +1,201 @@
+/**
+ * The named views of a world, without a button on the page: each has an address (`#view=square`) and a number key, and the first is where
+ * the world opens. The camera drifts slowly about what it looks at until the visitor takes it, by a drag, a key or a finger, and goes on
+ * from there on foot or on the wing.
+ *
+ * ```js
+ * const views = createNamedViews({
+ *   views: [{ name: 'square', eye: [4, 1.7, 30], look: [0, 3, 0], hour: 18.2 }, { name: 'roofs', eye: [40, 34, 60], look: [0, 6, 0] }],
+ *   camera: new THREE.PerspectiveCamera(50, 16 / 9),
+ *   groundAt: (x, z) => 0,
+ *   setHour: hour => console.log(`it is ${hour}`), // `setHour` of a `createWorldSky`
+ * });
+ * views.open(); // the one the address names, else the first
+ * views.update(1 / 60); // each frame, before the picture
+ * ```
+ *
+ * @level page
+ * @need views of a world by address and number key, with a camera that drifts until somebody takes it
+ * @module
+ */
+import { checkOptions } from '../kinds/check-options.js';
+import { checkWholeRows } from '../kinds/check-rows.js';
+
+/** What a view's row holds: where the eye is and what it looks at as `[x, up, z]`, metres, `up` over the ground there. */
+export const VIEW_FIELDS = Object.freeze({
+  name: 'text', // in the address
+  eye: 'numbers',
+  look: 'numbers',
+  'hour?': 'number',
+  'rain?': 'number',
+  'fov?': 'number',
+  'drift?': 'number',
+  'fly?': 'boolean',
+});
+
+/**
+ * How the camera drifts, metres and seconds: it swings to either side by a share of how far off it looks, no more than `most`, comes a
+ * little nearer and rises a little, each in its own time, so that no turn is seen again soon.
+ */
+export const DRIFT = Object.freeze({ share: 0.035, most: 9, near: 0.5, rise: 0.12, seconds: [46, 61, 37], comes: 5 });
+
+const WALKS_UNDER = 3.4, // metres over the ground: from higher one sets off on the wing
+  ACROSS = 42, // degrees a picture shows from side to side at the least, so that a phone held upright shows the subject whole,
+  TALLEST = 78, //   and from top to bottom at the most for it
+  SETS_OFF = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']),
+  IN_ADDRESS = /(?:^#|&)view=([^&]+)/,
+  RADIANS = Math.PI / 180;
+
+/**
+ * Checks the rows of views.
+ *
+ * @param {string} call The function they were given to.
+ * @param {object[]} views
+ * @returns {object[]} The views, all right.
+ * @throws {TypeError} In one line, for the first that is wrong.
+ */
+export function checkViews(call, views) {
+  checkWholeRows(call, 'views', views, VIEW_FIELDS);
+  if (!views.length) throw new TypeError(`${call}: views has no view`);
+  views.forEach(({ name, ...view }, i) => {
+    for (const field of ['eye', 'look'])
+      if (view[field].length !== 3)
+        throw new TypeError(`${call}: views[${i}] ("${name}"): ${field} is [x, up, z] in metres (it is ${JSON.stringify(view[field])})`);
+  });
+  return views;
+}
+
+/**
+ * Lays the views out.
+ *
+ * @param {object} options
+ * @param {object[]} options.views The views, rows of {@link VIEW_FIELDS}: the first nine have the keys 1 to 9. `hour` turns the day there, `rain`
+ *   (0 to 1) lets it rain at once, or keeps it dry with 0, `fov` is the camera's angle, `drift` how much of the usual it drifts (0 holds it
+ *   still), and `fly` whether one sets off on the wing; by the height of the eye if it does not say.
+ * @param {import('three').PerspectiveCamera} options.camera
+ * @param {(x: number, z: number) => number} options.groundAt The ground's height, metres.
+ * @param {object | null} [options.visitor=null] A `createWalkAndFly`, who takes the camera; its `onKey` hands the keys to `press`. Without one the
+ *   camera is never taken, and the keys are heard here.
+ * @param {(hour: number) => void} [options.setHour]
+ * @param {(rain: number | null) => void} [options.setRain] Told of each view's rain, null for the weather as it comes.
+ * @param {HTMLElement | null} [options.canvas=null] What the visitor presses to take the camera.
+ * @param {boolean} [options.address=true] Whether the page's address leads to them, and follows them.
+ * @param {Partial<typeof DRIFT>} [options.drift] Changes to {@link DRIFT}.
+ * @param {(view: object) => void} [options.onView] Told of each view that is gone to.
+ * @param {object} [options.host=globalThis] The browser's window.
+ * @returns {{ views: object[], now: () => object | null, open: () => void, go: (name: string | number) => boolean, take: () => void,
+ *   leave: () => void, press: (event: KeyboardEvent) => boolean, update: (seconds: number) => boolean, dispose: () => void }} `open` goes to
+ *   the view that the address names, or the first; `go` to one by its name or its number from 0, and says whether there is one; `now` is the
+ *   view on show, null once the camera is somebody else's; `take` gives the camera to the visitor, `leave` to nobody; `update` says whether
+ *   it has moved the camera.
+ */
+export function createNamedViews({
+  views,
+  camera,
+  groundAt,
+  visitor = null,
+  setHour = () => {},
+  setRain = () => {},
+  canvas = null,
+  address = true,
+  drift: changes = {},
+  onView = () => {},
+  host = globalThis,
+}) {
+  checkViews('createNamedViews', views);
+  const drift = { ...DRIFT, ...checkOptions('createNamedViews, drift', changes, Object.keys(DRIFT)) },
+    usual = camera.fov,
+    from = { x: 0, y: 0, z: 0 },
+    to = { x: 0, y: 0, z: 0 };
+  let now = null,
+    clock = 0;
+
+  const lay = ([x, up, z], out) => Object.assign(out, { x, y: groundAt(x, z) + up, z });
+  function stand(aside, nearer, higher) {
+    const [dx, dz] = [to.x - from.x, to.z - from.z],
+      away = Math.hypot(dx, dz) || 1,
+      [ux, uz] = [dx / away, dz / away];
+    camera.position.set(from.x - uz * aside + ux * nearer, from.y + higher, from.z + ux * aside + uz * nearer);
+    camera.lookAt(to.x, to.y, to.z);
+  }
+  function setAngle(wanted) {
+    const across = Math.atan(Math.tan((ACROSS / 2) * RADIANS) / camera.aspect) / RADIANS,
+      fov = now ? Math.max(wanted, Math.min(TALLEST, across * 2)) : wanted;
+    if (Math.abs(camera.fov - fov) < 1e-4) return;
+    camera.fov = fov;
+    camera.updateProjectionMatrix();
+  }
+  function go(which) {
+    const view = typeof which === 'number' ? views[which] : views.find(({ name }) => name === which);
+    if (!view) return false;
+    visitor?.end();
+    now = view;
+    clock = 0;
+    lay(view.eye, from);
+    lay(view.look, to);
+    setAngle(view.fov ?? usual);
+    stand(0, 0, 0);
+    if (view.hour !== undefined) setHour(view.hour);
+    setRain(view.rain ?? null);
+    onView(view);
+    return true;
+  }
+  function named() {
+    const found = address && host.location?.hash?.match(IN_ADDRESS);
+    return found ? decodeURIComponent(found[1]) : null;
+  }
+  const open = () => void (go(named()) || go(0));
+  function leave() {
+    if (!now) return;
+    now = null;
+    setAngle(usual);
+    setRain(null);
+  }
+  function take() {
+    if (!now || !visitor) return;
+    const isAloft = now.fly ?? now.eye[1] > WALKS_UNDER;
+    leave();
+    visitor.begin(isAloft);
+  }
+  function press(event) {
+    if (event.repeat || event.target?.closest?.('input, textarea, select') || event.ctrlKey || event.metaKey || event.altKey) return false;
+    if (now && visitor && (SETS_OFF.has(event.code) || event.code === 'KeyF')) {
+      take();
+      return event.code === 'KeyF'; // the others go on to the visitor, who walks by them
+    }
+    const number = /^(?:Digit|Numpad)([1-9])$/.exec(event.code);
+    if (!number || !go(Number(number[1]) - 1)) return false;
+    if (address) host.history?.replaceState?.(null, '', `#view=${encodeURIComponent(now.name)}`);
+    return true;
+  }
+  const follow = () => void (named() && go(named()));
+  if (!visitor) host.addEventListener?.('keydown', press);
+  if (address) host.addEventListener?.('hashchange', follow);
+  canvas?.addEventListener?.('pointerdown', take, true); // before the visitor hears it, who then looks about by the same drag
+
+  return {
+    views,
+    now: () => now,
+    open,
+    go,
+    take,
+    leave,
+    press,
+    update(seconds) {
+      if (now && visitor?.going()) leave(); // a map or a search has set them down elsewhere
+      if (!now) return false;
+      clock += seconds;
+      setAngle(now.fov ?? usual); // the page may have been turned
+      const far = Math.hypot(to.x - from.x, to.y - from.y, to.z - from.z),
+        reach = Math.min(drift.most, far * drift.share) * (now.drift ?? 1) * Math.min(1, clock / drift.comes),
+        turned = i => Math.sin((clock / drift.seconds[i]) * Math.PI * 2);
+      stand(turned(0) * reach, turned(1) * reach * drift.near, turned(2) * reach * drift.rise);
+      return true;
+    },
+    dispose() {
+      host.removeEventListener?.('keydown', press);
+      host.removeEventListener?.('hashchange', follow);
+      canvas?.removeEventListener?.('pointerdown', take, true);
+    },
+  };
+}

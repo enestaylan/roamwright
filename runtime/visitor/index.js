@@ -7,6 +7,7 @@ export { DAY_SWITCH_HOURS, DAY_SWITCH_WORDS, FLY_WORDS, createDaySwitch, createF
 export { COMPASS_CSS, COMPASS_POINTS, compassStripHtml, createCompassStrip } from './compass-strip.js';
 export { HUD_CSS, HUD_OVER_HTML, HUD_WORDS, hudHtml } from './hud-markup.js';
 export { worldDocument } from './world-document.js';
+export { DRIFT, VIEW_FIELDS, createNamedViews } from './named-views.js';
 export { createWayBack } from './way-back.js';
 export { createGuidedJourneys } from './guided-journey.js';
 export { createVisitorStand } from './visitor-stand.js';
