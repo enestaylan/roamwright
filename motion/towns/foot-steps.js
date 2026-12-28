@@ -2,7 +2,7 @@
  * The steps of people who go along a line of their own (foot-net.js): each frame a figure is brought on towards a point a little ahead of it, slower uphill, and
  * round whoever is in its way.
  *
- * @level part
+ * @level place
  * @module
  */
 import { wrapRadians } from '../../math/numbers/periodic.js';

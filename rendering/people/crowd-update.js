@@ -4,7 +4,6 @@
  * @level place
  * @module
  */
-
 import * as THREE from 'three';
 import { FALLEN } from '../../motion/walking/body-poses.js';
 import { clamp, TAU } from '../../math/numbers/scalar.js';
@@ -24,10 +23,9 @@ import { flushCrowdBatch } from './crowd-skinning.js';
 import { createMassPacer } from './crowd-far-batches.js';
 import { crowdLens } from './crowd-levels.js';
 import { createLooksAhead } from './crowd-looks-ahead.js';
-import { createTierChoice, crowdView, farPoseRow, remoteEdge } from './crowd-tiers.js';
+import { createTierChoice, crowdView, farPoseRow, remoteEdge, riggedScaleAfter } from './crowd-tiers.js';
 
 const MIDDLE = 0.92; // metres to the middle of a person of full size, about which it is looked for in the view
-
 const BEAST_TURN = 2.5, // heading ease rate for herd beasts (1/s),
   CURVE_TURN = 12, // and on a way that is a curve itself,
   TURNS_MOST = 1.7, // the most one turns in a second, radians,
@@ -492,14 +490,9 @@ export function createCrowdUpdater({
       flushCrowdBatch(batch, depthFirst, view.reflect);
     }
     things?.end();
-    if (!intermediate && batches.poseTexture) {
-      nearHeads?.settle(view.t, batches.poseTexture.image.data);
-      uploadCrowdPoses(renderer, batches.poseTexture, view.posed);
-    }
-    const maxRigged = getMaxRigged();
-    if (!Number.isFinite(maxRigged)) riggedScale = 1;
-    else if (view.posed > maxRigged) riggedScale = clamp(riggedScale * Math.sqrt(maxRigged / view.posed), 0.55, 1);
-    else if (riggedScale < 1 && view.posed < maxRigged * 0.85) riggedScale = Math.min(1, riggedScale * 1.06);
+    if (nearHeads && !intermediate && batches.poseTexture) nearHeads.settle(view.t, batches.poseTexture.image.data);
+    if (!intermediate && batches.poseTexture) uploadCrowdPoses(renderer, batches.poseTexture, view.posed);
+    riggedScale = riggedScaleAfter(riggedScale, view.posed, getMaxRigged());
     batches.raiseWantedLook();
   }
 

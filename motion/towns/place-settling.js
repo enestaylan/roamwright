@@ -7,7 +7,7 @@
  * if (settle(member, 'cross', dt)) passTime(party, member, 'cross', { now, dt });
  * ```
  *
- * @level part
+ * @level place
  * @module
  */
 import { wrapRadians } from '../../math/numbers/periodic.js';

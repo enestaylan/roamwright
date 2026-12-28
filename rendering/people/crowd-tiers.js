@@ -5,6 +5,7 @@
  * @level place
  * @module
  */
+import { clamp } from '../../math/numbers/scalar.js';
 import { CROWD_FAR_FRAMES, CROWD_FAR_SIT, CROWD_FAR_STILL, CROWD_FAR_STILLS } from './crowd-rig.js';
 import { crowdTier } from './crowd-levels.js';
 
@@ -128,4 +129,18 @@ export function farPoseRow(focus, speed, phase, idle) {
   return clip === CROWD_FAR_SIT
     ? clip * CROWD_FAR_FRAMES + still * CROWD_FAR_STILL + Math.floor(beat * CROWD_FAR_STILL)
     : clip * CROWD_FAR_FRAMES + Math.floor(beat * CROWD_FAR_FRAMES);
+}
+
+/**
+ * How far out people are posed joint by joint in the next frame, where a page allows only so many of them.
+ *
+ * @param {number} scale The share of the usual distance in this frame.
+ * @param {number} posed How many were posed so in it.
+ * @param {number} most How many there may be; Infinity for as many as there are.
+ * @returns {number} 0.55 to 1: at once less where there were too many, and slowly more again.
+ */
+export function riggedScaleAfter(scale, posed, most) {
+  if (!Number.isFinite(most)) return 1;
+  if (posed > most) return clamp(scale * Math.sqrt(most / posed), 0.55, 1);
+  return scale < 1 && posed < most * 0.85 ? Math.min(1, scale * 1.06) : scale;
 }
