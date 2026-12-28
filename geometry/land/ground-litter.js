@@ -17,7 +17,7 @@
  * ```
  *
  * @level part
- * @need footprints or a horse's hoofprints in dust, ash or snow; grit and cinders over a plain; the broken edge of a hole
+ * @need footprints, a great beast's clawed tracks or a horse's hoofprints in dust, ash or snow; grit and cinders over a plain; the broken edge of a hole
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';
@@ -173,6 +173,14 @@ export function footfalls(line, { step = 0.68, apart = 0.24, wander = 0.18, seed
   return falls;
 }
 
+/** A great beast's foot for `layFootprints`: a pad and three long claws before it. */
+export const CLAWED_FOOT = Object.freeze([
+  [0, -0.17, 0.47, 0.6],
+  [-0.28, 0.26, 0.11, 0.36, -0.4],
+  [0, 0.34, 0.11, 0.36],
+  [0.28, 0.26, 0.11, 0.36, 0.4],
+]);
+
 /**
  * Lays the prints of somebody's soles along a line: a ball and a heel each, darker than the ground they are pressed into.
  *
@@ -183,18 +191,23 @@ export function footfalls(line, { step = 0.68, apart = 0.24, wander = 0.18, seed
  * @param {(x: number, z: number) => number} options.ground The height of the ground.
  * @param {number} [options.long=0.28] A sole's length.
  * @param {boolean} [options.bare=false] A bare foot's, with its toes.
+ * @param {readonly number[][]} [options.foot] Any other's: what of it presses into the ground, `[aside, ahead, wide, deep, turn]` as shares of its
+ *   length and radians, of a right foot; `CLAWED_FOOT` is one.
  * @param {number} [options.high=0.036] How thick each lies, half of it over the ground less a centimetre: a few millimetres for a wet print on a floor.
  * @param {number} [options.color=0x4b433c]
  * @returns {number} How many steps it was.
  */
-export function layFootprints(sink, { shape, line, ground, long = 0.28, bare = false, high = 0.036, color = 0x4b433c, ...way }) {
+export function layFootprints(
+  sink,
+  { shape, line, ground, long = 0.28, bare = false, foot = bare ? BARE : SHOD, high = 0.036, color = 0x4b433c, ...way },
+) {
   const falls = footfalls(line, way);
   for (const { x, z, turn, side } of falls) {
     const tone = C(color, 0.16, mulberry32(Math.round((x + z) * 1000)));
-    for (const [aside, ahead, wide, deep] of bare ? BARE : SHOD) {
+    for (const [aside, ahead, wide, deep, splay = 0] of foot) {
       const px = x + (Math.sin(turn) * ahead + Math.cos(turn) * aside * side) * long,
         pz = z + (Math.cos(turn) * ahead - Math.sin(turn) * aside * side) * long;
-      sink.add(shape, tone, TRS(px, ground(px, pz) - 0.01, pz, wide * long, high, deep * long, turn));
+      sink.add(shape, tone, TRS(px, ground(px, pz) - 0.01, pz, wide * long, high, deep * long, turn + splay * side));
     }
   }
   return falls.length;

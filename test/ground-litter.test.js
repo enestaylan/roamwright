@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Vector3 } from 'three';
-import { footfalls, layFootprints, layHoofprints, lipStones, strewGrit } from '../geometry/land/ground-litter.js';
+import { CLAWED_FOOT, footfalls, layFootprints, layHoofprints, lipStones, strewGrit } from '../geometry/land/ground-litter.js';
 import { potsherd } from '../geometry/props/potsherd.js';
 import { hewnFace, rockCleft } from '../geometry/land/rock-cleft.js';
 import { createUnitShapes } from '../geometry/builder/primitives.js';
@@ -131,6 +131,20 @@ test('a bare foot leaves its toes, the great one on the inner side of each', () 
     assert.ok(Math.abs(great[0]) < Math.abs(small[0]), 'the great toe lies nearer the middle of the way');
     assert.ok(great[1] > heel[1], 'ahead of the heel');
   }
+});
+
+test('a clawed foot leaves its pad with three claws before it, splayed to either side', () => {
+  const at = [],
+    sink = { add: (shape, color, matrix) => at.push(matrix.clone()) },
+    steps = layFootprints(sink, { shape: null, line: [[0, 0], [0, 20]], ground: () => 0, wander: 0, step: 3, long: 2, foot: CLAWED_FOOT }); // prettier-ignore
+  assert.equal(at.length, steps * 4);
+  const [pad, one, middle, other] = at.map(({ elements }) => ({
+    x: elements[12],
+    z: elements[14],
+    turned: Math.atan2(elements[8], elements[10]),
+  }));
+  for (const claw of [one, middle, other]) assert.ok(claw.z > pad.z + 0.5);
+  assert.ok((one.x - middle.x) * (other.x - middle.x) < 0 && (one.turned - middle.turned) * (other.turned - middle.turned) < 0);
 });
 
 test('a gallop leaves four open shoes to a stride, on both sides of its line', () => {

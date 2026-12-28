@@ -38,7 +38,7 @@ const STANCES = ['legs', 'sled', 'cantilever', 'star'],
 /**
  * The frame of a seat or a table, of round tube. `stance` says how it stands: on four `legs`, as a `sled` on two runners, as a `cantilever` that
  * springs from its front, or as a `star`: one column on arms, with castors or without. Joints: `top` (what lies on it), `back` (its rear edge),
- * `front`, `feet` (where it meets the floor) and `posts` (the tops of its back's posts, where it was told how far they run on: `back`).
+ * `front`, `ring` (what lies on the rail all round), `feet` (where it meets the floor) and `posts` (the tops of its back's posts, where it was told how far they run on: `back`).
  */
 export const tubeFrame = definePart(
   'tubeFrame',
@@ -57,12 +57,12 @@ export const tubeFrame = definePart(
     ring: [0, 0, 1], // a rail for the feet all round, its share of the height; 0 for none
     arms: [5, 3, 8], // of a star
     reach: [0.3, 0.05, 1.2, 'm'], // of each arm, from the column out
-    castors: [false],
+    castors: [false], // under a star or four legs, for what is rolled about
     color: [STEEL],
     foot: [RUBBER], // the glides under it, or the castors
   },
   (into, own) => {
-    const { wide, deep, high, thick, tube, bend, stance, splay, inset, tall, lean, ring, arms, reach, color, foot, detail } = own;
+    const { wide, deep, high, thick, tube, bend, stance, splay, inset, tall, lean, ring, arms, reach, castors, color, foot, detail } = own;
     if (!STANCES.includes(stance)) throw new Error(`tubeFrame has no stance "${stance}". It is one of ${STANCES.join(', ')}.`);
     const under = high - thick - tube / 2,
       x = wide / 2 - inset - tube / 2,
@@ -70,6 +70,7 @@ export const tubeFrame = definePart(
       feet = [],
       posts = [],
       low = tube / 2,
+      sole = castors ? CASTOR * 1.1 : 0.004, // how high a leg ends
       rear = tall ? under * 0.96 : under + tube * 0.4, // a leg that ends under the seat goes into the rail; one that goes on up as a post turns below it
       headY = under + tall,
       headZ = -z - Math.sin(lean) * tall,
@@ -89,8 +90,8 @@ export const tubeFrame = definePart(
           const post = tall ? [[side * x, headY, headZ]] : [],
             out = side * (x + splay);
           if (stance === 'legs') {
-            bent([[out, 0.004, z + splay], [side * x, under, z], [side * x, under, -z]]); // prettier-ignore
-            bent([[out, 0.004, -z - splay], [side * x, rear, -z], ...post]); // prettier-ignore
+            bent([[out, sole, z + splay], [side * x, under, z], [side * x, under, -z]]); // prettier-ignore
+            bent([[out, sole, -z - splay], [side * x, rear, -z], ...post]); // prettier-ignore
             feet.push([out, 0, z + splay], [out, 0, -z - splay]);
           } else if (stance === 'sled') {
             bent([[side * x, under, z], [out, low, z + splay], [out, low, -z - splay], [side * x, rear, -z], ...post]); // prettier-ignore
@@ -112,10 +113,11 @@ export const tubeFrame = definePart(
           for (const s of [-1, 1])
             bentRod(builder, [[s * wider, y, -deeper], [s * wider, y, deeper]], { thick: tube, sides, sunk: true }, steel); // prettier-ignore
         }
-        if (stance === 'legs') glides.push(...feet.map(([px, , pz]) => [px, 0, pz, tube * 0.72, 0.022]));
+        if (stance === 'legs' && !castors) glides.push(...feet.map(([px, , pz]) => [px, 0, pz, tube * 0.72, 0.022]));
       }
     });
-    if (stance === 'star' && detail < 2) within(into, 'cloth', own, builder => shoes(builder, own, feet, C(foot)));
+    if ((stance === 'star' || (stance === 'legs' && castors)) && detail < 2)
+      within(into, 'cloth', own, builder => shoes(builder, own, feet, C(foot)));
     if (detail < 2 && glides.length)
       within(into, 'cloth', own, builder => {
         for (const [px, y, pz, radius, high] of glides)
@@ -127,6 +129,7 @@ export const tubeFrame = definePart(
       front: standAt(own, [0, high - thick, deep / 2], wide, deep),
       feet: feet.map(place => standAt(own, place)),
       posts: posts.map(place => standAt(own, place, tube, tube)),
+      ring: ring ? standAt(own, [0, under * ring + tube / 2, 0], (x + splay * (1 - ring)) * 2, (z + splay * (1 - ring)) * 2) : undefined,
     };
   },
 );
@@ -151,7 +154,7 @@ function starFoot(builder, { arms, tube, under, castors, detail }, feet, steel) 
   }
 }
 
-// What a star stands on: twin wheels under each arm's end, each turned its own way, or a glide.
+// What a star or a trolley's legs stand on: twin wheels under each end, each turned its own way, or a glide.
 function shoes(builder, { castors, detail }, feet, color) {
   const sides = detail ? 5 : 9,
     half = CASTOR / 2;
