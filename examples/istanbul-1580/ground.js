@@ -1,6 +1,6 @@
 /** The hill of Galata with the ditch dug before its wall, and the lands across the water. */
 import { createHeightfieldMesh } from 'roamwright/geometry/land/heightfield.js';
-import { sstep } from 'roamwright/math/numbers/scalar.js';
+import { lerp, sstep } from 'roamwright/math/numbers/scalar.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { createOpenGroundMaterial } from 'roamwright/rendering/land/open-ground.js';
 import { createGalataGround } from '../galata-ground/ground.js';
@@ -10,6 +10,7 @@ import { DITCH, SEA_WALL, WALL } from './place.js';
 export const SIZE = 900;
 const hill = createGalataGround({ keeps: () => false }),
   TOWN = [...WALL.line, ...SEA_WALL.line.slice(1, -1).reverse()],
+  BEACH = { out: -12, in: 13, deep: -3.2 }, // metres from the water's edge, and its depth out there
   FAR = { side: 6400, x: 650, z: 400, cells: 320, under: 6 };
 
 /**
@@ -47,7 +48,10 @@ export const shoreAt = hill.shoreAt;
 export function heightAt(x, z) {
   const { from, wide, deep } = DITCH,
     height = hill.heightAt(x, z) - 6 * sstep(424, 434, z) * (1 - sstep(520, 560, z)) * sstep(150, 186, x) * (1 - sstep(250, 270, x)); // the pier of today was not there
-  if (height < 1) return height;
+  if (height < 1.6) {
+    const shore = hill.shoreAt(x, z); // a beach where the quays of today are
+    return shore > BEACH.in ? height : lerp(BEACH.deep, 1.5, sstep(BEACH.out, BEACH.in, shore));
+  }
   const out = outsideWall(x, z) - WALL.thick / 2;
   return height - deep * sstep(from, from + 3, out) * (1 - sstep(from + wide - 4, from + wide, out));
 }
