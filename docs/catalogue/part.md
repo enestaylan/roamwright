@@ -1391,6 +1391,20 @@ door.reset(); // shut at once, for a scene that starts again
 
 **Gives back:** `open` says how far it is to stand open from then on, 0 to 1; `tick` moves it and answers whether it moved; `reset` shuts it at once.
 
+## A double-deck bus, open or closed
+
+`upperDeck` of `geometry/vehicles/upper-deck.js`. The upper deck of a bus as a part on the `inside` of a body: a floor over the lower roof, a wall round it with rounded corners in the vehicle's paint, rows of seats; open to the sky, covered over a part of its length, or closed all along with windows. Those who sit up there are seen from the street (its joint `seats`). Worker-safe.
+
+```js
+import { upperDeck } from 'roamwright/geometry/vehicles/upper-deck.js';
+import { VehicleMesh } from 'roamwright/geometry/vehicles/vehicle-mesh.js';
+
+const into = { mesh: new VehicleMesh(), glass: new VehicleMesh(), level: 0 }; // as near as can be
+upperDeck(into, { along: [0.3, 9], floor: 2.5, rows: [[1.6, 8.6]] }); // open
+upperDeck(into, { along: [0.3, 9], floor: 2.5, rows: [[1.6, 8.6]], cover: [0.3, 3.4] }); // a roof over the front third
+upperDeck(into, { along: [0.1, 9], floor: 2.4, rows: [[1.2, 8.6]], cover: [0, 9] }).seats.length; // closed: 40
+```
+
 ## A dragon far off that costs next to nothing
 
 `wearRemoteSkin` of `rendering/animals/remote-skin.js`. A third, lightest skin for a great beast, worn while it is a small thing in the picture.
@@ -3074,6 +3088,19 @@ const leather = new GeometryBuilder();
 const { top } = marchPack(leather, { wide: 0.4, high: 0.42, pouches: 'right' });
 ```
 
+## A painted picture of food on a board, a sign or a menu
+
+`layFoodPicture` of `geometry/towns/food-pictures.js`. Pictures of food as a sign painter does them, flat on a board: each thing its shade, itself and the light on it, in coats a hair apart. For the boards of a cart, a shop's sign, a menu by a door. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { layFoodPicture } from 'roamwright/geometry/towns/food-pictures.js';
+
+const faces = new CityFaces();
+layFoodPicture(faces, 'cup', { at: [0, 1.2, 0.01], size: 0.2 }); // on a wall that looks along `out`
+layFoodPicture(faces, 'cone', { at: [1, 1.2, 0.01], size: 0.2, tones: { upper: [0x4f7a3a, 0x9cc76a, 0xd6ecb8] } }); // of another taste
+```
+
 ## A painter at work out of doors: an easel, a painting half done
 
 `easel` of `geometry/props/easel-parts.js`. A painter's easel, and the board that stands on it with what has been painted so far: two colors that meet along a rough line, as a horizon, a hill against a sky or a field against another does.
@@ -3177,6 +3204,18 @@ const ash = groundBed({ rings: 5, sides: 20, reach: [3, 3], random: mulberry32(2
   prop = layOnGround([ash], { material, groundAt });
 prop.position.set(12, groundAt(12, 4), 4);
 prop.userData.tick();
+```
+
+## A pedal cab, a rickshaw or a carrier's tricycle
+
+`cabBench` of `geometry/vehicles/pedal-cab.js`. What a cab that is pedalled is made of, as parts on the `inside` of a `chassis` with one wheel ahead and two behind: `pedalFrame`, the tubes, fork, bars, saddle and cranks its driver sits on, and `cabBench`, a bench for two with its mudguards and, over it, a folding hood. With a box for goods in the bench's place it is a carrier's tricycle. Worker-safe.
+
+```js
+import { cabBench } from 'roamwright/geometry/vehicles/pedal-cab.js';
+import { VehicleMesh } from 'roamwright/geometry/vehicles/vehicle-mesh.js';
+
+const into = { mesh: new VehicleMesh(), glass: new VehicleMesh(), level: 0 }; // as near as can be
+cabBench(into, { wide: 1.1, hood: 0.8 }).seats.length; // 2
 ```
 
 ## A pergola, an arbour, a covered walk or a vine on a trellis in a garden or before a house
@@ -5097,6 +5136,21 @@ wheel(yard, { high: 1.4, spokes: 12 });
 wheel(yard, { at: new THREE.Matrix4().makeTranslation(2, 0, 0), high: 0.5, spokes: 0 }); // a disc of planks
 ```
 
+## A wheel, a glass case, a grill with a flue or a striped roof for a stand or a cart in a street
+
+`layWheels` of `geometry/towns/cart-parts.js`. The parts of a cart that sells in a street of today, in the frame of its middle: wheels, body with its painted boards, handle, case, grill with its flue, roof, and the walls of a wagon. `buildStreetCart` (`geometry/towns/street-cart.js`) puts them together. Each takes the whole of a `CartForm` and leaves out what that does not have. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { cartForm } from 'roamwright/geometry/towns/cart-forms.js';
+import { layRoof, layWheels } from 'roamwright/geometry/towns/cart-parts.js';
+
+const faces = new CityFaces(),
+  stand = cartForm({ base: 'grill', wheels: { count: 4, radius: 0.2 } });
+layWheels(faces, stand); // the wheels alone, under a counter of your own
+layRoof(faces, stand); // and its striped roof
+```
+
 ## A whiteboard or a blackboard on a wall, sliding in pairs or on wheels, with writing on it
 
 `writingBoard` of `geometry/props/writing-board.js`. A board to write on before a class: white, black or green, fixed to a wall, in pairs that slide over each other, or on a stand with castors. What was written on it is lines, rows of words and a drawn figure or two, in the hand of its seed.
@@ -5561,6 +5615,19 @@ import { bookRow, quills } from 'roamwright/geometry/props/book-parts.js';
 
 quills(into, { count: 3, long: 0.3, feather: 0x1c1c24 }); // a crow's
 bookRow(into, { wide: 0.8 });
+```
+
+## Bread, fruit, nuts, cans or bottles set out on a shelf in a street
+
+`layGoods` of `geometry/towns/cart-goods.js`. What a cart or a stand of today has to sell, as faces for a town's material: rings of bread, rolls, cobs, a heap of nuts with paper cones in it, fruit in a pyramid, cans, bottles. `layGoods` fills a shelf of any size with one of them. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { layGoods } from 'roamwright/geometry/towns/cart-goods.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+
+const faces = new CityFaces().place({ x: 0, y: 0, z: 0, ax: 1, az: 0, nx: 0, nz: 1 });
+layGoods(faces, { what: 'cans', across: [-0.5, 0.5], deep: [-0.2, 0.2], up: 0.9, random: mulberry32(3) });
 ```
 
 ## Breakers over a reef or a bar at a river's mouth
