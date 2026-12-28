@@ -36,7 +36,7 @@ const GLASSES = {
 export const person = {
   seed: 7,
   age: 37,
-  size: 1.95 / 1.8,
+  size: 1.965 / 1.8,
   build: 1.06,
   skin: 0xd49b79,
   hair: BLACK,
@@ -63,11 +63,11 @@ export const person = {
   },
   features: { spread: 0 },
   proportions: {
-    heads: 7.9,
+    heads: 7.8,
     neck: 1.28,
     neckLong: 0.95,
     slope: 1.3,
-    square: 0.025,
+    square: 0.01,
     shoulders: 1.09,
     chest: 1.1,
     depth: 1.06,
@@ -98,8 +98,8 @@ export const person = {
       hips: 1.15,
       flanks: 0.16,
       lean: 0.2,
-      arms: 1.34,
-      mouth: 1.36,
+      arms: 1.2,
+      mouth: 1.24,
       sleeve: 0.575,
       button: 0xdcdcd2,
       open: [
@@ -209,8 +209,8 @@ export const person = {
       brow: 1.5,
       browForm: { up: -0.8, arch: 0.8, tail: 0.5, apart: 4.5, long: 1, dense: 2, thins: 0.3 },
       length: 1.25,
-      volume: 1.12,
-      quiff: 11,
+      volume: 1.2,
+      quiff: 9,
       ribbon: 4,
       through: 1.9,
       recede: 0,
@@ -220,8 +220,8 @@ export const person = {
 
 // What he does with his hands while he stands: both hang close and loose, now the one and now the other a little forward, and at times
 // the thumb of the right one is hooked where the pocket is.
-const LEFT = [0.02, 0.05, 0.045, -0.22, 0, 0, 0],
-  RIGHT = [-0.02, 0.04, 0.045, -0.3, 0.04, 0, -0.05],
+const LEFT = [0.09, 0.05, 0.07, -0.14, 0, 0, 0],
+  RIGHT = [-0.07, 0.04, 0.06, -0.2, 0.04, 0, -0.03],
   AT_EASE = [
     [LEFT, RIGHT],
     [RIGHT, LEFT],

@@ -25,7 +25,7 @@ const LOOK = {
   heavy: { open: [0.12, 0.8], shortest: 0.76 }, // the same of a lock that hangs together by its weight (hair-ribbon.js, STRAND.heavy)
   open: [0.03, 0.45], // between which parts of its length a lock opens into its strands,
   half: [0.3, 0.5], //   and half of a strand's breadth there, of its share of the lock
-  ends: 0.55, // and at what share of a pixel's breadth it has come to its end
+  ends: [0.45, 1.25], // and between what shares of a pixel's breadth it has come to its end, each at its own: ending all alike they would end the lock bluntly
   tones: 0.6, // how unlike each other the hairs of a lock are
   wrap: 0.42, // how far round the head the light reaches into the hair
   surface: { width: 44, share: 0.03, shift: -0.09 }, // the band off a hair's surface: how narrow, how bright, and how far toward the root
@@ -59,7 +59,7 @@ vec2 strandAt(float across, float along, float count, float seed) {
   float broad = mix(0.62, mix(${LOOK.half.map(literal).join(', ')}, own), smoothstep(mix(${literal(LOOK.open[0])}, ${literal(LOOK.heavy.open[0])}, heavy), mix(${literal(LOOK.open[1])}, ${literal(LOOK.heavy.open[1])}, heavy), along)) * (1.0 - gone * gone * gone * mix(1.0, gone * gone * gone, heavy));
   // a strand is a pixel broad to its end, and has ended where it would be much finer: what lies between two pixels comes and goes as dots
   float least = gAcross * count * 0.5;
-  if (broad < least * ${literal(LOOK.ends)}) return vec2(-1.0, own);
+  if (broad < least * mix(${LOOK.ends.map(literal).join(', ')}, hairHash(vec2(cell + 7.0, seed)))) return vec2(-1.0, own);
   return vec2((max(broad, least) - abs(at - cell - 0.5)) / count, own);
 }`;
 

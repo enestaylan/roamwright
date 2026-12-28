@@ -17,13 +17,13 @@ const KEPT = 0.55, // how much of its hair a place still has where a lock may li
   THINNED = 0.7, // how thick hair stands at least along that edge where a lock may still end,
   EVEN = 1.05, // how high it stands all over, of the height its cut has: no lower over the corners of the brow
   HIGHEST = [-40, 50], // from how far back on the head on it is brushed up, and where wholly (millimetres before the ears)
-  BESIDE = [0.94, 2, 10], // how high it stands close beside the parting, of that, and between what distances from it it comes to all of it (millimetres)
+  BESIDE = [0.4, 0, 38], // how high it stands close beside the parting, of that, and between what distances from it it comes to all of it (millimetres)
   EDGE_HIGH = 0.4, // how high it stands at its very edge, of its height behind that: higher, and it would stand out before the brow
   BANDS = [0.34, 0.83], // how near each other the bands lie that run along the combing (radians to a millimetre), broad and narrow ones,
   BAND_DEEP = [0.16, 0.12]; //   and how much lighter and darker they are
 
 // How far beside the parting it is brushed up (`past`: millimetres from it), and lies down again over the far temple.
-const over = past => sstep(-34, 26, past) * lerp(1, 0.55, sstep(98, 124, past));
+const over = past => sstep(-8, 44, past) * lerp(1, 0.55, sstep(98, 124, past));
 
 /**
  * How far the hair of a place is brushed up off the brow: all along the front from the parting on, less toward the crown.

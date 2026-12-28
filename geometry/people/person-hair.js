@@ -47,8 +47,9 @@ const LOOSE = 120, // hairs that lie as they will, over a head of hair
   BRUSHED_CLEAN = 20, // from how far forward on no hair of a brushed-up front goes astray (millimetres),
   PARTED = 32, // how far beside a parting the hair that is combed off it needs to be to be covered by others (millimetres)
   RISES = 0.2, // how much steeper than the rest hair brushed up off the brow leaves its root (radians),
-  FRONT_FINE = 0.5, //   and how broad its locks are, of a common one's breadth: they end the hair before the bare brow
+  FRONT_FINE = 0.7, //   and how broad its locks are, of a common one's breadth: they end the hair before the bare brow
   CLIPPED = 4, // the shortest hair of a clipper that is drawn by itself (millimetres); what is shorter is a shade of the skin
+  FILLED = 0.08, // how few of its locks are left out beside the parting it rises from, where the sky would show through under them,
   SWEPT_EDGE = 7, // how many times as close the roots of such hair stand along that line: no skin shows between them
   BROAD = 2, // half the breadth of a cut's locks from which on half as many are drawn as one ribbon (millimetres): broader, it would not lie round the head
   BENDS = 6, // the length for each of the points a lock bends at that is one of few (millimetres),
@@ -158,8 +159,9 @@ function growScalp(grown, head, look, cut) {
     // clipped hair does not lie over its neighbours: it takes more of it to look as thick
     // (beside a parting no neighbour lies over the skin: there it stands as close as clipped hair)
     const up = look.quiff ? brushedUp(cut, root) : 0,
-      covered = cut.part === undefined ? 1 : lerp(0.3, 1, sstep(4, PARTED, Math.abs(root[0] - cut.part)));
-    if (through > 1 && chance() > 1.4 / through) continue; // (the longer they are, the more of them lie over each place)
+      covered =
+        cut.part === undefined ? 1 : lerp(brushed ? FILLED : 0.3, 1, sstep(4, brushed ? 2 * PARTED : PARTED, Math.abs(root[0] - cut.part)));
+    if (through > 1 && chance() > lerp(1, 1.4 / through, sstep(0.3, 1, covered))) continue; // (the longer they are, the more of them lie over each place)
     if (cut.faded && chance() < (1 - 1 / CLOSER) * covered * lerp(1, 0.7, Math.min(1, 2 * up)) * sstep(6, 16, long) * lerp(0.9, 1, up))
       continue;
     const own = cut.together ? gathers(root) : 0;
