@@ -1,0 +1,191 @@
+/**
+ * The water of basins and pools of any outline (`basinArea`, geometry/ground/basin.js): clear when one looks down into it, a mirror of the sky from the
+ * side, stirred by a light wind, with rings that run out from where its jets fall back; and those jets. All sheets are one draw, the jets two more.
+ *
+ * ```js
+ * import * as THREE from 'three';
+ * import { basinArea, roundOutline } from 'roamwright/geometry/ground/basin.js';
+ * import { createBasinWater } from 'roamwright/rendering/water/basin-water.js';
+ *
+ * const pool = basinArea({ points: roundOutline(0, 0, 5), y: 0, jets: [{ x: 0, z: 0, high: 2 }] }),
+ *   water = createBasinWater({ parent: new THREE.Group(), basins: [pool] });
+ * water.update(1 / 60); // each frame, the seconds since the last
+ * ```
+ *
+ * @level part
+ * @need the water and the jets of a fountain, a basin or a pool of any outline
+ * @module
+ */
+import * as THREE from 'three';
+import { convexParts } from '../../math/plane/polygon-cut.js';
+import { GRAVITY } from '../../motion/physics/free-fall.js';
+import { createWaterJets } from './water-jets.js';
+
+const MOST_RINGS = 24, // places whose rings the water knows
+  LEAN = 0.35; // metres a jet that goes straight up comes down beside where it rose
+
+/** What the water has that does not say. */
+export const BASIN_WATER = Object.freeze({
+  color: 0x24474a, // what its depth hides the floor behind, sRGB
+  clear: 1.1, // metres of depth at which half the floor is hidden
+  wind: 0.5, // how stirred it is, 0 to 1
+});
+
+/**
+ * How a jet of a basin is thrown, as `createWaterJets` takes it.
+ *
+ * @param {{ x: number, y: number, z: number, high: number, thick: number, toX?: number, toZ?: number }} jet As `basinArea` gives it.
+ * @param {number} [number=0] Its own, for the way it leans.
+ * @returns {object}
+ */
+export function jetThrown({ x, y, z, high, thick, toX, toZ }, number = 0) {
+  const lean = number * 2.4,
+    [dx, dz] = toX === undefined ? [Math.sin(lean) * LEAN, Math.cos(lean) * LEAN] : [toX - x, toZ - z],
+    up = Math.sqrt(2 * GRAVITY * high),
+    away = (Math.hypot(dx, dz) * GRAVITY) / (2 * up);
+  return {
+    ...{ x, y, z, thick, foot: y, seed: number + 1 },
+    ...{ speed: Math.hypot(up, away), rises: Math.atan2(up, away), turn: Math.atan2(dx, dz) },
+    ...{ spreads: 0.05, breaks: high * 0.5 },
+  };
+}
+
+function sheetGeometry(sheets) {
+  const position = [],
+    deep = [];
+  for (const { points, y, depth } of sheets)
+    for (const part of convexParts(points))
+      for (let i = 1; i + 1 < part.length; i++)
+        for (const [x, z] of [part[0], part[i], part[i + 1]]) {
+          position.push(x, y, z);
+          deep.push(depth);
+        }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
+  geometry.setAttribute(
+    'normal',
+    new THREE.Float32BufferAttribute(
+      position.map((_, i) => (i % 3 === 1 ? 1 : 0)),
+      3,
+    ),
+  );
+  geometry.setAttribute('aDeep', new THREE.Float32BufferAttribute(deep, 1));
+  return geometry;
+}
+
+/**
+ * The stuff of such water, for sheets that carry how deep they are (`aDeep`, metres).
+ *
+ * @param {object} [o]
+ * @param {number} [o.color] sRGB. @param {number} [o.clear] @param {number} [o.wind] As {@link BASIN_WATER}.
+ * @param {{ value: number }} [o.time] The clock, seconds.
+ * @param {{ x: number, z: number, thick?: number }[]} [o.strikes=[]] Where something falls into it, for the rings; the first {@link BASIN_WATER} many.
+ * @returns {THREE.MeshStandardMaterial}
+ */
+export function createBasinWaterMaterial({
+  color = BASIN_WATER.color,
+  clear = BASIN_WATER.clear,
+  wind = BASIN_WATER.wind,
+  time = { value: 0 },
+  strikes = [],
+} = {}) {
+  const rings = Array.from({ length: MOST_RINGS }, (_, i) => {
+      const strike = strikes[i];
+      return strike ? new THREE.Vector3(strike.x, strike.z, 0.4 + (strike.thick ?? 0.2)) : new THREE.Vector3();
+    }),
+    material = new THREE.MeshStandardMaterial({ color, roughness: 0.06, metalness: 0, transparent: true, depthWrite: false }),
+    uniforms = {
+      uBasinTime: time,
+      uBasinWind: { value: wind },
+      uBasinClear: { value: clear },
+      uRings: { value: rings },
+      uRingCount: { value: Math.min(MOST_RINGS, strikes.length) },
+    };
+  material.onBeforeCompile = shader => {
+    Object.assign(shader.uniforms, uniforms);
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute float aDeep; varying float vDeep; varying vec3 vBasin;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvDeep = aDeep; vBasin = (modelMatrix * vec4(position, 1.0)).xyz;');
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        /* glsl */ `#include <common>
+uniform float uBasinTime, uBasinWind, uBasinClear; uniform vec3 uRings[${MOST_RINGS}]; uniform int uRingCount;
+varying float vDeep; varying vec3 vBasin;
+// the slope of the water: small waves from many sides, and the rings of what falls in
+vec2 basinSlope(vec2 p) {
+  vec2 slope = vec2(0.0); float pixel = length(fwidth(p)) + 1e-4;
+  for (int i = 0; i < 6; i++) {
+    float a = float(i) * 2.399 + 0.4, k = 5.0 + float(i) * 4.7; vec2 way = vec2(cos(a), sin(a));
+    float seen = 1.0 - smoothstep(0.6, 2.4, k * pixel);
+    slope += way * cos(dot(p, way) * k + sin(dot(p, way.yx) * k * 0.31 + float(i)) * 1.7 - uBasinTime * sqrt(9.8 * k) * 0.55) * 0.028 * uBasinWind * seen;
+  }
+  for (int i = 0; i < ${MOST_RINGS}; i++) {
+    if (i >= uRingCount) break;
+    vec2 off = p - uRings[i].xy; float far = length(off) + 1e-3, run = max(0.0, far - 0.12), k = 21.0;
+    slope += off / far * sin(far * k - uBasinTime * 12.0 + float(i) * 1.9) * 0.22 * uRings[i].z * exp(-run * 1.05) * (1.0 - smoothstep(0.6, 2.4, k * pixel));
+  }
+  return slope;
+}`,
+      )
+      .replace(
+        '#include <normal_fragment_maps>',
+        /* glsl */ `#include <normal_fragment_maps>
+vec2 basin = basinSlope(vBasin.xz);
+vec3 basinUp = normalize(vec3(-basin.x, 1.0, -basin.y));
+normal = normalize((viewMatrix * vec4(basinUp, 0.0)).xyz);`,
+      )
+      .replace(
+        '#include <opaque_fragment>',
+        /* glsl */ `float basinGlance = pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 5.0);
+float basinMirror = 0.02 + 0.98 * basinGlance, basinHides = 1.0 - exp2(-vDeep / uBasinClear);
+// what it throws back stands whole over it, what it is hides the floor by its depth alone
+diffuseColor.a = clamp(max(basinMirror, basinHides) + max(outgoingLight.r, outgoingLight.b) * 0.12, 0.0, 1.0);
+#include <opaque_fragment>`,
+      );
+  };
+  material.customProgramCacheKey = () => 'roamwright-basin-water-1';
+  material.userData.uniforms = uniforms;
+  return material;
+}
+
+/**
+ * @param {object} o
+ * @param {THREE.Object3D | null} [o.parent] What the meshes join.
+ * @param {{ water: object | null, jets: object[] }[]} o.basins From `basinArea`.
+ * @param {number} [o.color] @param {number} [o.clear] @param {number} [o.wind] As {@link BASIN_WATER}.
+ * @param {THREE.Material} [o.material] The world's own water in place of this one's.
+ * @param {{ value: number }} [o.time] A clock of the world's own, seconds.
+ * @returns {{ mesh: THREE.Mesh | null, jets: THREE.Mesh[], strikes: object[], setJets: (on: boolean) => void, update: (seconds: number) => void, dispose: () => void }} `strikes`: where the jets
+ *   fall in, for a sound there; `setJets` turns the fountain off and on.
+ */
+export function createBasinWater({ parent = null, basins, color, clear, wind, material = null, time = { value: 0 } }) {
+  const sheets = basins.map(({ water }) => water).filter(Boolean),
+    thrown = basins.flatMap(({ jets }) => jets ?? []).map(jetThrown),
+    fountain = thrown.length ? createWaterJets({ parent, jets: thrown, time }) : null,
+    strikes = fountain?.strikes ?? [],
+    stuff = material ?? createBasinWaterMaterial({ color, clear, wind, time, strikes }),
+    mesh = sheets.length ? new THREE.Mesh(sheetGeometry(sheets), stuff) : null;
+  if (mesh) {
+    mesh.receiveShadow = true;
+    mesh.renderOrder = 2;
+    parent?.add(mesh);
+  }
+  return {
+    ...{ mesh, strikes, jets: fountain?.meshes ?? [] },
+    setJets(on) {
+      for (const jet of fountain?.meshes ?? []) jet.visible = on;
+      const { uRingCount } = stuff.userData.uniforms ?? {};
+      if (uRingCount) uRingCount.value = on ? Math.min(MOST_RINGS, strikes.length) : 0;
+    },
+    update(seconds) {
+      time.value += seconds;
+    },
+    dispose() {
+      fountain?.dispose();
+      mesh?.removeFromParent();
+      mesh?.geometry.dispose();
+      if (!material) stuff.dispose();
+    },
+  };
+}

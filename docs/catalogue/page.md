@@ -378,6 +378,7 @@ day.toggle(); // Night
 `createWorldStart` of `runtime/loading/world-start.js`. The start of a world whose lands are raised one to a page: the steps of the chosen land done behind the bar, each timed and the slow ones written down, a failure told, and what the visitor came for done once they are in.
 
 ```js
+import { layGround } from 'roamwright/geometry/ground/laid-ground.js';
 import { nextFrame } from 'roamwright/runtime/frames/frame-yield.js';
 import { arriveBy, createWorldStart } from 'roamwright/runtime/loading/world-start.js';
 

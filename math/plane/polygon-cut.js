@@ -1,0 +1,241 @@
+/**
+ * Polygons cut by one another into convex pieces: a floor round a stair's hole, a square of ground along the edge of a path. Points are
+ * `[x, z]`, metres, and every outline given back runs counter-clockwise seen from above, as `polygon.js` has it. Pure arithmetic, worker-safe.
+ *
+ * ```js
+ * const parts = convexParts([[0, 0], [8, 0], [8, 6], [4, 3], [0, 6]]); // a hollow outline as convex ones
+ * const { inside, outside } = cutBy([[0, 0], [2, 0], [2, 2], [0, 2]], parts[0]);
+ * ```
+ *
+ * @level matter
+ * @need an outline cut into convex pieces, or by another outline
+ * @module
+ */
+
+import { polygonArea } from './polygon.js';
+
+const HAIR = 1e-6, // square metres under which a turn is none, and a piece nothing
+  SAME = 1e-5; // metres at which two points are one
+
+// Twice the area of the corner a, b, c: over 0 where it turns as an outline does, counter-clockwise seen from above.
+const cross = (a, b, c) => (b[1] - a[1]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[1] - a[1]);
+
+/**
+ * An outline without points that repeat or lie on a straight line, counter-clockwise.
+ *
+ * @param {number[][]} points
+ * @returns {number[][]}
+ */
+export function cleanOutline(points) {
+  let list = points.filter(([x, z], i) => {
+    const [px, pz] = points[(i + points.length - 1) % points.length];
+    return Math.hypot(x - px, z - pz) > SAME;
+  });
+  for (let again = true; again && list.length > 3; ) {
+    again = false;
+    for (let i = 0; i < list.length && list.length > 3; i++) {
+      const before = list[(i + list.length - 1) % list.length],
+        after = list[(i + 1) % list.length];
+      if (Math.abs(cross(before, list[i], after)) > HAIR) continue;
+      list = list.filter((_, k) => k !== i);
+      again = true;
+    }
+  }
+  return polygonArea(list) < 0 ? list.reverse() : list;
+}
+
+const within = (p, a, b, c) => cross(a, b, p) >= -HAIR && cross(b, c, p) >= -HAIR && cross(c, a, p) >= -HAIR;
+
+/**
+ * An outline as triangles.
+ *
+ * @param {number[][]} points Any outline that does not cross itself, whichever way it runs.
+ * @returns {number[][][]}
+ */
+export function trianglesOf(points) {
+  const left = cleanOutline(points),
+    triangles = [];
+  for (let guard = left.length * left.length; left.length > 3 && guard > 0; guard--) {
+    let cut = -1;
+    for (let i = 0; i < left.length && cut < 0; i++) {
+      const a = left[(i + left.length - 1) % left.length],
+        b = left[i],
+        c = left[(i + 1) % left.length];
+      if (cross(a, b, c) <= HAIR) continue;
+      if (left.some(p => p !== a && p !== b && p !== c && within(p, a, b, c))) continue;
+      cut = i;
+    }
+    if (cut < 0) cut = 0; // an outline that touches itself: any ear, rather than none
+    const a = left[(cut + left.length - 1) % left.length],
+      c = left[(cut + 1) % left.length];
+    if (cross(a, left[cut], c) > HAIR) triangles.push([a, left[cut], c]);
+    left.splice(cut, 1);
+  }
+  if (left.length === 3 && polygonArea(left) > HAIR) triangles.push(left);
+  return triangles;
+}
+
+// Two convex outlines joined over the edge they share, or null where the whole would not be convex.
+function joined(one, other) {
+  for (let i = 0; i < one.length; i++) {
+    const a = one[i],
+      b = one[(i + 1) % one.length],
+      at = other.findIndex((p, k) => p === b && other[(k + 1) % other.length] === a);
+    if (at < 0) continue;
+    const whole = [];
+    for (let k = 1; k <= one.length; k++) whole.push(one[(i + k) % one.length]);
+    for (let k = 2; k < other.length; k++) whole.push(other[(at + k) % other.length]);
+    const isConvex = whole.every((p, k) => cross(whole[(k + whole.length - 1) % whole.length], p, whole[(k + 1) % whole.length]) >= -HAIR);
+    return isConvex ? whole : null;
+  }
+  return null;
+}
+
+/**
+ * An outline as few convex pieces.
+ *
+ * @param {number[][]} points
+ * @returns {number[][][]}
+ */
+export function convexParts(points) {
+  const parts = trianglesOf(points);
+  for (let i = 0; i < parts.length; i++)
+    for (let k = i + 1; k < parts.length; k++) {
+      const whole = joined(parts[i], parts[k]);
+      if (!whole) continue;
+      parts[i] = whole;
+      parts.splice(k, 1);
+      k = i; // whatever it touches now
+    }
+  return parts;
+}
+
+/**
+ * What of a convex outline lies on either side of a line.
+ *
+ * @param {number[][]} piece Convex.
+ * @param {number[]} a The line runs through `a`
+ * @param {number[]} b and `b`.
+ * @returns {{ left: number[][] | null, right: number[][] | null }} `left` is the side on which an outline with `a` to `b` for an edge lies; null where
+ *   there is nothing.
+ */
+export function splitByLine(piece, a, b) {
+  const long = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1,
+    off = piece.map(p => cross(a, b, p) / long),
+    left = [],
+    right = [];
+  if (off.every(d => d >= -SAME)) return { left: piece, right: null };
+  if (off.every(d => d <= SAME)) return { left: null, right: piece };
+  for (let i = 0; i < piece.length; i++) {
+    const k = (i + 1) % piece.length,
+      [d, e] = [off[i], off[k]];
+    if (d >= -SAME) left.push(piece[i]);
+    if (d <= SAME) right.push(piece[i]);
+    if ((d > SAME && e < -SAME) || (d < -SAME && e > SAME)) {
+      const share = d / (d - e),
+        at = [piece[i][0] + (piece[k][0] - piece[i][0]) * share, piece[i][1] + (piece[k][1] - piece[i][1]) * share];
+      left.push(at);
+      right.push(at);
+    }
+  }
+  const whole = part => (part.length > 2 && polygonArea(part) > HAIR ? part : null);
+  return { left: whole(left), right: whole(right) };
+}
+
+/**
+ * Cuts a convex piece by a convex outline.
+ *
+ * @param {number[][]} piece Convex, counter-clockwise.
+ * @param {number[][]} by Convex, counter-clockwise.
+ * @returns {{ inside: number[][] | null, outside: number[][][] }} Convex pieces that together are the whole.
+ */
+export function cutBy(piece, by) {
+  const outside = [];
+  let inside = piece;
+  for (let i = 0; i < by.length && inside; i++) {
+    const { left, right } = splitByLine(inside, by[i], by[(i + 1) % by.length]);
+    if (right) outside.push(right);
+    inside = left;
+  }
+  return inside ? { inside, outside } : { inside: null, outside: [piece] };
+}
+
+/**
+ * What of an outline lies in a convex one.
+ *
+ * @param {number[][]} points Any outline.
+ * @param {number[][]} by Convex, counter-clockwise.
+ * @returns {number[][]} One outline; empty where nothing is left. A hollow outline that would fall into several comes back as one with edges that meet.
+ */
+export function clipTo(points, by) {
+  let left = points;
+  for (let i = 0; i < by.length && left.length; i++) {
+    const a = by[i],
+      b = by[(i + 1) % by.length],
+      next = [];
+    for (let k = 0; k < left.length; k++) {
+      const p = left[k],
+        q = left[(k + 1) % left.length],
+        [d, e] = [cross(a, b, p), cross(a, b, q)];
+      if (d >= -HAIR) next.push(p);
+      if ((d > HAIR && e < -HAIR) || (d < -HAIR && e > HAIR)) {
+        const share = d / (d - e);
+        next.push([p[0] + (q[0] - p[0]) * share, p[1] + (q[1] - p[1]) * share]);
+      }
+    }
+    left = next;
+  }
+  return left.length > 2 && Math.abs(polygonArea(left)) > HAIR ? cleanOutline(left) : [];
+}
+
+const ROUND = 0.6, // radians a way may bend before its outer side is rounded, not brought to a point
+  STEP = 0.35; // radians of a rounded bend that are one straight piece
+
+/**
+ * The ground a way covers: a line that is so wide.
+ *
+ * @param {number[][]} line `[x, z]` points.
+ * @param {number} width Metres.
+ * @returns {{ parts: number[][][], sides: number[][][] }} Convex pieces that together are it, which overlap at sharp bends; and its two sides as lines, each with
+ *   the way to its left as one goes along it, as an outline has what it holds.
+ */
+export function wayGround(line, width) {
+  const half = width / 2,
+    points = line.filter((p, i) => !i || Math.hypot(p[0] - line[i - 1][0], p[1] - line[i - 1][1]) > SAME),
+    // two rows of points, over the way's left and its right as one goes along it
+    rows = { left: [], right: [] },
+    at = (p, angle, reach) => [p[0] + Math.cos(angle) * reach, p[1] + Math.sin(angle) * reach],
+    parts = [];
+  for (let i = 0; i < points.length; i++) {
+    const p = points[i],
+      before = i ? Math.atan2(p[1] - points[i - 1][1], p[0] - points[i - 1][0]) : null,
+      after = i + 1 < points.length ? Math.atan2(points[i + 1][1] - p[1], points[i + 1][0] - p[0]) : null,
+      was = before ?? after,
+      now = after ?? before,
+      turn = Math.atan2(Math.sin(now - was), Math.cos(now - was)),
+      middle = was + turn / 2,
+      reach = half / Math.max(0.35, Math.cos(turn / 2)),
+      fan = [];
+    if (Math.abs(turn) > ROUND) {
+      const steps = Math.ceil(Math.abs(turn) / STEP);
+      for (let k = 0; k <= steps; k++) fan.push(was + (turn * k) / steps);
+    }
+    for (const [name, side] of [
+      ['left', -Math.PI / 2],
+      ['right', Math.PI / 2],
+    ]) {
+      const isOuter = turn > 0 === side < 0;
+      rows[name].push(fan.length && isOuter ? fan.map(angle => at(p, angle + side, half)) : [at(p, middle + side, reach)]);
+    }
+    if (fan.length) parts.push(cleanOutline([p, ...rows[turn > 0 ? 'left' : 'right'][i]]));
+  }
+  for (let i = 0; i + 1 < points.length; i++) {
+    const [l0, l1, r0, r1] = [rows.left[i].at(-1), rows.left[i + 1][0], rows.right[i].at(-1), rows.right[i + 1][0]];
+    for (const part of [
+      [points[i], l0, l1, points[i + 1]],
+      [points[i], r0, r1, points[i + 1]],
+    ])
+      parts.push(...convexParts(part));
+  }
+  return { parts, sides: [rows.right.flat(), rows.left.flat().reverse()] };
+}

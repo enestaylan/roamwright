@@ -1,0 +1,62 @@
+/**
+ * A basin of water in a ground: of any outline, sunk under the paving or standing over it, with a rim of stone and a floor. It is given as an area for
+ * `layGround` and the sheet of water that lies in it, which `createBasinWater` draws. Worker-safe. (`kerbedPool` is a square one of a house's own stones.)
+ *
+ * ```js
+ * import { basinArea, roundOutline } from 'roamwright/geometry/ground/basin.js';
+ *
+ * const round = basinArea({ points: roundOutline(0, 0, 4), y: 0, rise: 0.45, jets: [{ x: 0, z: 0, high: 2.5 }] }), // a fountain one may sit on
+ *   long = basinArea({ points: [[-9, 8], [9, 8], [9, 11], [-9, 11]], y: 0, rise: 0, depth: 0.25, rim: { width: 0.3 } }), // a still sheet, level with the paving
+ *   deep = basinArea({ points: [[-6, 20], [6, 20], [6, 33], [-6, 33]], y: 0, rise: 0.05, depth: 1.8, full: 0.9, floor: { surface: 'tile', colour: 0x7fc4cf } }); // to swim in
+ * // layGround({ areas: [round.area, long.area, deep.area], ... }), createBasinWater({ basins: [round, long, deep] })
+ * ```
+ *
+ * @level part
+ * @need a pool or a fountain's basin of any outline in a square, a park or a garden, sunk or raised
+ * @module
+ */
+import { polygonCentre } from '../../math/plane/polygon.js';
+import { cleanOutline } from '../../math/plane/polygon-cut.js';
+
+/**
+ * A round or oval outline.
+ *
+ * @param {number} x Its middle. @param {number} z
+ * @param {number} rx Metres from the middle to its edge along x. @param {number} [rz=rx] Along z.
+ * @param {number} [parts] How many straight pieces; as many as look round unless given.
+ * @returns {number[][]}
+ */
+export const roundOutline = (x, z, rx, rz = rx, parts = Math.max(12, Math.min(64, Math.round(Math.max(rx, rz) * 8)))) =>
+  Array.from({ length: parts }, (_, i) => {
+    const angle = (i / parts) * Math.PI * 2;
+    return [x + Math.cos(angle) * rx, z + Math.sin(angle) * rz];
+  });
+
+/**
+ * @param {object} o
+ * @param {number[][]} o.points Its outline over the rim, `[x, z]`.
+ * @param {number} o.y The height of the ground round it.
+ * @param {number} [o.rise=0.35] How high the rim stands over that, metres; 0 for a sheet level with the paving.
+ * @param {number} [o.depth=0.4] From the rim's top to the floor.
+ * @param {number} [o.full=0.8] How high the water stands in it, of its depth; 0 for a dry one.
+ * @param {{ width?: number, surface?: string, colour?: number, wear?: number }} [o.rim] Its stone.
+ * @param {{ surface?: string, colour?: number, wear?: number, seed?: number }} [o.floor]
+ * @param {{ x: number, z: number, high?: number, thick?: number, toX?: number, toZ?: number }[]} [o.jets=[]] Jets that rise `high` metres over the water; one with `toX` and `toZ`
+ *   leaps to there in an arc.
+ * @returns {{ area: object, water: { points: number[][], y: number, depth: number } | null, jets: object[] }}
+ */
+export function basinArea({ points, y, rise = 0.35, depth = 0.4, full = 0.8, rim = {}, floor = {}, jets = [] }) {
+  const outline = cleanOutline(points),
+    { width = 0.4, surface = 'granite', colour = 0x9c9890, wear = 0.4 } = rim,
+    bed = y + rise - depth,
+    level = bed + depth * full;
+  return {
+    area: {
+      ...{ points: outline, y: bed, surface: 'concrete', colour: 0x7c9296, wear: 0.4, ...floor },
+      edge: { width, rise: y + rise - Math.max(y, bed), surface, colour, wear },
+    },
+    // it goes in under the rim, so that no line of the floor shows beside it
+    water: full > 0 ? { points: outline, y: level, depth: level - bed, centre: polygonCentre(outline) } : null,
+    jets: full > 0 ? jets.map(jet => ({ high: 1.5, thick: 0.05, ...jet, y: level })) : [],
+  };
+}

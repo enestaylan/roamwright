@@ -1,0 +1,307 @@
+/**
+ * Ground laid out in areas, as in a park, a square or a campus: paving, lawns, roads and beds, each cut exactly along its edge, some lower or
+ * higher than what is beside them, with kerbs and walls where two meet, flights of steps between two levels, and holes where houses stand.
+ * One call tells how high it is anywhere, what it is made of, and gives it square by square as faces of the town's material. Worker-safe.
+ *
+ * ```js
+ * const ground = layGround({
+ *   heightAt: (x, z) => x * 0.03,
+ *   rect: { x0: -60, z0: -60, x1: 60, z1: 60 },
+ *   areas: [
+ *     { points: [[-20, -20], [20, -20], [20, 20], [-20, 20]], surface: 'setts', colour: 0x9a948a, edge: { width: 0.3, rise: 0.02 } },
+ *     { line: [[20, 0], [60, 4]], width: 6, surface: 'asphalt', colour: 0x55555a, rise: -0.12, group: 'road', edge: { width: 0.15 } },
+ *   ],
+ *   flights: [{ from: [-20, 0], to: [-23, 0], width: 5, steps: 6, y0: 0, y1: -0.9 }],
+ * });
+ * ground.heightAt(0, 0);
+ * for (const tile of ground.tiles()) scene.add(cityMesh(tile.faces, material));
+ * ```
+ *
+ * @level place
+ * @need a square, a park or a campus: paving, lawns, roads, terraces, walls and steps cut exactly along their edges
+ * @module
+ */
+import { cleanOutline, convexParts, cutBy, wayGround } from '../../math/plane/polygon-cut.js';
+import { CityFaces, OPEN_SKY, SURFACE, wallFrame } from '../builder/city-surface.js';
+import { paint } from '../builder/stuff.js';
+import { beamOutline, beamsAlong, buildBeam, buildStep } from './area-edges.js';
+import { layFlight } from './outdoor-flight.js';
+
+const FILED = 8, // metres, of the squares the areas are filed in
+  STANDS = 0.02, // metres under which a rim is walked over, and a step between two areas left open
+  SLOPE = 0.5; // metres either side at which the lie of the ground is read
+
+/** What an area may say of itself. */
+export const GROUND_FIELDS = Object.freeze({
+  'points?': 'outline', // [[x, z], ...]
+  'line?': 'line', // or a line, with `width`
+  'width?': 'number',
+  'holes?': 'outlines',
+  surface: Object.keys(SURFACE),
+  colour: 'colour',
+  'wear?': 'number',
+  'seed?': 'number', // what the surface makes of it: another pattern, lanes on a road
+  'turn?': 'number', // radians its pattern is turned by
+  'y?': 'number', // its own height
+  'rise?': 'number', // or how much higher than the land it lies
+  'group?': 'text', // no edge between two of one group
+  'edge?': 'edge', // { width, rise, y, surface, colour, wear }: the stone along it, `rise` metres over the higher side or its top at `y`; without one, a bare step
+});
+
+const boxOf = points => {
+  let [x0, z0, x1, z1] = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const [x, z] of points) {
+    x0 = Math.min(x0, x);
+    z0 = Math.min(z0, z);
+    x1 = Math.max(x1, x);
+    z1 = Math.max(z1, z);
+  }
+  return { x0, z0, x1, z1 };
+};
+
+const inConvex = (part, x, z) => {
+  for (let i = 0, j = part.length - 1; i < part.length; j = i++)
+    if ((part[i][1] - part[j][1]) * (x - part[j][0]) - (part[i][0] - part[j][0]) * (z - part[j][1]) < 0) return false;
+  return true;
+};
+
+const keyOf = (i, j) => i * 8192 + j;
+
+/**
+ * @param {object} options
+ * @param {(x: number, z: number) => number} options.heightAt The land, metres (`workedHeights`).
+ * @param {{ x0: number, z0: number, x1: number, z1: number }} options.rect What is laid.
+ * @param {object[]} options.areas Rows of {@link GROUND_FIELDS}; a later one lies over the earlier.
+ * @param {object} [options.base] What lies where no area does: `surface`, `colour`, `wear`. Grass unless given.
+ * @param {import('./outdoor-flight.js').OutdoorFlight[]} [options.flights=[]] Steps between two levels; one that says no `y0` or `y1` ends on what is laid there.
+ * @param {{ points: number[][], y: number }[]} [options.holes=[]] Where nothing is laid, and how deep a body would stand there: under a house.
+ * @param {number} [options.cell=2] The side of a square of the land, metres.
+ * @param {{ x0: number, z0: number, x1: number, z1: number }} [options.within] What is laid finely elsewhere, and left out here; its sides must fall on this ground's own squares.
+ * @param {number} [options.skirt=0] How far a hem hangs down from its border, metres, to close the seam to a coarser ground round it.
+ * @param {number} [options.tile=48] The side of what is given at once, metres.
+ * @returns {{ heightAt: Function, surfaceAt: Function, areaAt: Function, tiles: Function, flights: object[], solids: object[] }} `heightAt(x, z)` is where one stands, on a step and
+ *   a rim too; `surfaceAt(x, z)` the name of what one stands on; `areaAt(x, z)` its row, or null; `tiles()` goes through `{ x, z, faces }`; `solids` are the
+ *   flights' rails, as `createSpaces().addSolids` takes them.
+ */
+export function layGround({
+  heightAt: land,
+  rect,
+  areas,
+  base = { surface: 'grass', colour: 0x7a8052, wear: 0.4 },
+  flights = [],
+  holes = [],
+  cell = 2,
+  within = null,
+  skirt = 0,
+  tile = 48,
+}) {
+  const pieces = new Map(), // what lies where, by squares
+    rims = new Map(), // and what stands on it
+    lines = new Map(); // of each area: the lines of its edge
+  let filed = 0;
+  function file(into, part, row) {
+    const box = boxOf(part),
+      piece = { ...row, part, box, order: filed++ };
+    for (let i = Math.floor(box.x0 / FILED); i <= Math.floor(box.x1 / FILED); i++)
+      for (let j = Math.floor(box.z0 / FILED); j <= Math.floor(box.z1 / FILED); j++) {
+        const key = keyOf(i, j),
+          list = into.get(key);
+        if (list) list.push(piece);
+        else into.set(key, [piece]);
+      }
+  }
+  function at(from, x, z) {
+    const list = from.get(keyOf(Math.floor(x / FILED), Math.floor(z / FILED)));
+    if (list) for (let i = list.length - 1; i >= 0; i--) if (inConvex(list[i].part, x, z)) return list[i];
+    return null;
+  }
+
+  // The land is level across each of its squares, as it is drawn: two pieces of a square then meet without a gap.
+  const nodes = new Map();
+  function node(i, j) {
+    const key = i * 65536 + j;
+    let y = nodes.get(key);
+    if (y === undefined) nodes.set(key, (y = land(rect.x0 + i * cell, rect.z0 + j * cell)));
+    return y;
+  }
+  function drawnLand(x, z) {
+    const u = (x - rect.x0) / cell,
+      v = (z - rect.z0) / cell,
+      i = Math.floor(u),
+      j = Math.floor(v),
+      a = u - i,
+      b = v - j;
+    return (node(i, j) * (1 - a) + node(i + 1, j) * a) * (1 - b) + (node(i, j + 1) * (1 - a) + node(i + 1, j + 1) * a) * b;
+  }
+  const areaAt = (x, z) => at(pieces, x, z)?.area ?? null,
+    heightOf = (area, x, z) => (area ? (area.stepAt?.(x, z) ?? area.y ?? drawnLand(x, z) + (area.rise ?? 0)) : drawnLand(x, z)),
+    heightAt = (x, z) => at(rims, x, z)?.topAt(x, z) ?? heightOf(areaAt(x, z), x, z);
+
+  // ── What is laid ──
+  for (const area of areas) {
+    const { parts, sides } = area.points ? { parts: convexParts(area.points), sides: null } : wayGround(area.line, area.width),
+      cuts = (area.holes ?? []).map(hole => cleanOutline(hole));
+    lines.set(area, [
+      ...(sides ? sides.map(line => ({ line, closed: false })) : [{ line: cleanOutline(area.points), closed: true }]),
+      ...cuts.map(hole => ({ line: [...hole].reverse(), closed: true })),
+    ]);
+    const by = cuts.flatMap(convexParts);
+    for (const part of parts)
+      for (const left of by.reduce((list, cut) => list.flatMap(each => cutBy(each, cut).outside), [part])) file(pieces, left, { area });
+  }
+  const stairs = flights.map(flight =>
+    layFlight({
+      ...flight,
+      y0: flight.y0 ?? heightOf(areaAt(...flight.from), ...flight.from),
+      y1: flight.y1 ?? heightOf(areaAt(...flight.to), ...flight.to),
+    }),
+  );
+  for (const flight of stairs) {
+    file(pieces, flight.outline, { area: flight });
+    for (const { outline, topAt } of flight.walls) file(rims, outline, { topAt });
+  }
+  for (const { points, y } of holes) for (const part of convexParts(points)) file(pieces, part, { area: { y, isHole: true } });
+
+  // ── What stands along the edges ──
+  const groupOf = area => area?.group ?? area,
+    beams = new Map();
+  function beamsOf(area) {
+    let list = beams.get(area);
+    if (list) return list;
+    const { edge = null } = area,
+      { width = 0.15, rise = 0, y } = edge ?? { width: 0 };
+    list = lines.get(area).flatMap(({ line, closed }) =>
+      beamsAlong({
+        ...{ line, closed, width },
+        beyond(x, z, inX, inZ) {
+          const there = areaAt(x, z);
+          if (areaAt(inX, inZ) !== area || there?.isHole || there?.stepAt || (there && groupOf(there) === groupOf(area))) return null;
+          return there ?? base;
+        },
+        levels(there, x, z) {
+          const inner = heightOf(area, x, z),
+            outer = heightOf(there === base ? null : there, x, z);
+          return [Math.min(inner, outer), y ?? Math.max(inner, outer) + rise];
+        },
+      }),
+    );
+    beams.set(area, list);
+    return list;
+  }
+  for (const area of areas) {
+    if (!area.edge || !(area.edge.y !== undefined || area.edge.rise > STANDS)) continue;
+    for (const beam of beamsOf(area)) {
+      const { frame, length } = wallFrame(beam.from, beam.to, 0),
+        [y0, y1] = beam.top;
+      file(rims, beamOutline(beam), {
+        topAt: (x, z) =>
+          y0 + (y1 - y0) * Math.max(0, Math.min(1, ((x - beam.from[0]) * frame.ax + (z - beam.from[1]) * frame.az) / length)),
+      });
+    }
+  }
+  function buildEdges(faces, box) {
+    for (const area of areas) {
+      const { edge } = area;
+      for (const beam of beamsOf(area)) {
+        const x = (beam.from[0] + beam.to[0]) / 2,
+          z = (beam.from[1] + beam.to[1]) / 2;
+        if (x < box.x0 || x >= box.x1 || z < box.z0 || z >= box.z1) continue;
+        if (edge) {
+          const { surface = 'granite', colour = 0x8f8c86, wear = 0.5 } = edge;
+          faces.use(SURFACE[surface], paint(faces, colour), wear, (area.seed ?? 0) & 255);
+          buildBeam(faces, beam);
+          continue;
+        }
+        const inner = heightOf(area, x, z),
+          outer = heightOf(beam.there === base ? null : beam.there, x, z);
+        if (Math.abs(inner - outer) < STANDS) continue;
+        const higher = inner > outer ? area : beam.there;
+        faces.use(SURFACE[higher.surface], paint(faces, higher.colour), higher.wear ?? 0.4, higher.seed ?? 0);
+        buildStep(faces, beam, inner < outer);
+      }
+    }
+  }
+
+  // ── The land, square by square ──
+  function lieOf(x, z, area) {
+    if (area?.y !== undefined) return [0, 1, 0];
+    const dx = (drawnLand(x + SLOPE, z) - drawnLand(x - SLOPE, z)) / (2 * SLOPE),
+      dz = (drawnLand(x, z + SLOPE) - drawnLand(x, z - SLOPE)) / (2 * SLOPE),
+      long = Math.hypot(dx, 1, dz);
+    return [-dx / long, 1 / long, -dz / long];
+  }
+  function layPiece(faces, part, area) {
+    const { surface, colour, wear = 0.4, seed = 0, turn = 0 } = area ?? base,
+      [sin, cos] = [Math.sin(turn), Math.cos(turn)],
+      corners = part.map(([x, z]) => [[x, heightOf(area, x, z), z], lieOf(x, z, area), [x * cos + z * sin, z * cos - x * sin]]);
+    faces.use(SURFACE[surface], paint(faces, colour), wear, seed);
+    // two triangles at a time, round its first corner
+    for (let i = 1; i + 1 < corners.length; i += 2) {
+      const start = faces.claim();
+      [corners[0], corners[i], corners[Math.min(i + 2, corners.length - 1)], corners[i + 1]].forEach(([point, lie, along], k) =>
+        faces.corner(start + k, point, lie, along, [0, 1]),
+      );
+    }
+  }
+  function laySquare(faces, x, z) {
+    const over = new Set(),
+      [i1, j1] = [Math.floor((x + cell - 1e-6) / FILED), Math.floor((z + cell - 1e-6) / FILED)];
+    for (let i = Math.floor(x / FILED); i <= i1; i++)
+      for (let j = Math.floor(z / FILED); j <= j1; j++)
+        for (const piece of pieces.get(keyOf(i, j)) ?? [])
+          if (piece.box.x1 > x && piece.box.x0 < x + cell && piece.box.z1 > z && piece.box.z0 < z + cell) over.add(piece);
+    let left = [[[x, z], [x, z + cell], [x + cell, z + cell], [x + cell, z]]]; // prettier-ignore
+    for (const { part, area } of [...over].sort((a, b) => b.order - a.order)) {
+      left = left.flatMap(each => {
+        const { inside, outside } = cutBy(each, part);
+        if (inside && !area.isHole && !area.stepAt) layPiece(faces, inside, area);
+        return outside;
+      });
+      if (!left.length) return;
+    }
+    for (const each of left) layPiece(faces, each, null);
+  }
+  // a hem down from the border, seen from outside
+  function hang(faces, box) {
+    const row = (from, to, isBorder) => {
+      if (!isBorder) return;
+      const [a, b] = [heightAt(...from), heightAt(...to)],
+        { frame, length } = wallFrame(from, to, 0);
+      faces.place(frame, OPEN_SKY);
+      faces.use(SURFACE[base.surface], paint(faces, base.colour), base.wear ?? 0.4);
+      faces.face([[0, a - skirt, 0], [length, b - skirt, 0], [0, a, 0], [length, b, 0]]); // prettier-ignore
+    };
+    for (let x = box.x0; x < box.x1 - 1e-6; x += cell) {
+      row([x, rect.z1], [x + cell, rect.z1], box.z1 === rect.z1);
+      row([x + cell, rect.z0], [x, rect.z0], box.z0 === rect.z0);
+    }
+    for (let z = box.z0; z < box.z1 - 1e-6; z += cell) {
+      row([rect.x1, z + cell], [rect.x1, z], box.x1 === rect.x1);
+      row([rect.x0, z], [rect.x0, z + cell], box.x0 === rect.x0);
+    }
+  }
+
+  return {
+    heightAt,
+    areaAt,
+    surfaceAt: (x, z) => areaAt(x, z)?.surface ?? base.surface,
+    flights: stairs,
+    solids: stairs.flatMap(({ solids }) => solids),
+    *tiles() {
+      const side = Math.round(tile / cell) * cell,
+        isElsewhere = (x, z) => within && x >= within.x0 && x < within.x1 && z >= within.z0 && z < within.z1;
+      for (let z0 = rect.z0; z0 < rect.z1 - 1e-6; z0 += side)
+        for (let x0 = rect.x0; x0 < rect.x1 - 1e-6; x0 += side) {
+          const faces = new CityFaces(),
+            box = { x0, z0, x1: Math.min(rect.x1, x0 + side), z1: Math.min(rect.z1, z0 + side) };
+          for (let z = z0; z < box.z1 - 1e-6; z += cell)
+            for (let x = x0; x < box.x1 - 1e-6; x += cell) if (!isElsewhere(x, z)) laySquare(faces, x, z);
+          buildEdges(faces, box);
+          for (const { middle, build } of stairs)
+            if (middle.x >= x0 && middle.x < box.x1 && middle.z >= z0 && middle.z < box.z1) build(faces);
+          if (skirt) hang(faces, box);
+          if (faces.faces) yield { x: (x0 + box.x1) / 2, z: (z0 + box.z1) / 2, faces };
+        }
+    },
+  };
+}

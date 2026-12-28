@@ -119,6 +119,11 @@ const walls = /* glsl */ `
     tone *= (0.9 + 0.2 * broad.r) * mix(1.0, 0.86 + 0.28 * weave, 1.0 - smoothstep(0.0004, 0.0014, pixel)) * (0.95 + 0.1 * mid.r);
     body = mix(body, vec3(0.13, 0.13, 0.1), smoothstep(0.52, 0.85, streak.r * 0.6 + broad.b * 0.4) * wear * 0.55);
     cityRough = 0.95; cityStands = 0.0; relief = 0.5;
+  } else if (${is('tile')}) {
+    // each fired a shade of its own and set a hair out of true, in pale grout
+    vec2 size = vec2(seed < 2.0 ? 0.1 : seed * 0.01), c = q / size, id = floor(c); float joint = cityJoints(fract(c), size, 0.0022, pixel), far = smoothstep(0.3, 1.1, pixel / size.y);
+    tone *= mix(0.86 + 0.24 * cityHash(id), 0.98, far) * (0.95 + 0.1 * mid.r); body = mix(body * tone, vec3(0.5, 0.5, 0.47) * (0.8 + 0.3 * mid.g - 0.4 * wear), joint * 0.85); tone = vec3(1.0);
+    relief = 1.0 - joint; cityRough = mix(0.16 + 0.1 * cityHash(id * 1.3), 0.9, joint); cityStands = 0.003;
   }`;
 
 // The ground, which lies in the world's own metres where a crossroads has no along and across.
