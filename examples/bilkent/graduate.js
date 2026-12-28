@@ -145,7 +145,7 @@ export const person = {
       lidLow: 2.3,
       slope: 0.35,
       forehead: 0.5,
-      corners: 1.3,
+      corners: 2,
       smile: 6,
       beam: 2.4,
       lips: 0.45,

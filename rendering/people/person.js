@@ -101,7 +101,7 @@ export function createPeopleMaker({ material, head, kit = {}, kinds, mount, plai
     }),
     { buildFigure } = createFigureMaker({ buildBody, assembleFigure, keepsPoints: true });
   return (look, seed, isNear = true, bodies) => {
-    const far = bodies?.far ?? buildBody(look, seed, isNear ? level : 1),
+    const far = bodies?.far ?? buildBody(isNear && level === BETWEEN ? { ...look, alike: true } : look, seed, isNear ? level : 1),
       near = isNear ? (bodies?.near ?? buildBody(look, seed, 0)) : null;
     return { figure: buildFigure(look, seed, isNear, [far, near]), far, near };
   };

@@ -4,7 +4,7 @@ import { hangBeard } from '../geometry/people/far-beard.js';
 import { beardOutline, growMoustache } from '../geometry/people/facial-hair.js';
 import { BEARDS, beard, hairlineAt } from '../geometry/people/hair-cuts.js';
 import { cutOf, moustacheOf } from '../geometry/people/hair-choice.js';
-import { fromAfar } from '../geometry/people/person-hair.js';
+import { fromAfar } from '../geometry/people/hair-single.js';
 
 const FRONT = [0, -108, 80],
   SIDE = [54, -80, 4];

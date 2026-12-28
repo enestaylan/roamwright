@@ -172,7 +172,13 @@ function buildPerson(fig, face, build, dressed) {
   };
   if (lod) {
     addFlesh(fig, dressed, build, { ...skin, flesh: null });
-    buildFarHead(fig.body, { ...look, chance: chance() }, hair, { skin: setFlesh, hair: set, onBody: neck.facingAt }, lod);
+    buildFarHead(
+      fig.body,
+      { ...look, alike: figureLook.alike, chance: chance() },
+      hair,
+      { skin: setFlesh, hair: set, onBody: neck.facingAt },
+      lod,
+    );
     return head;
   }
   const made = buildPersonHead({ ...look, chance: chance() }, setFlesh),
