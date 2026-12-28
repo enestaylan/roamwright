@@ -139,14 +139,16 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a boot or a shoe that somebody took off or lost](part.md#a-boot-or-a-shoe-that-somebody-took-off-or-lost): `boot`
 - [a boulder, a slab, a rock with a level top to sit or to lie on, a standing stone, a rock carved by the wind, or loose stones strewn, heaped or in a ring](part.md#a-boulder-a-slab-a-rock-with-a-level-top-to-sit-or-to-lie-on-a-standing-stone-a-rock-carved-by-the-wind-or-loose-stones-strewn-heaped-or-in-a-ring): `stone`
 - [a bound beast that still breathes, or a thing that stirs by itself](part.md#a-bound-beast-that-still-breathes-or-a-thing-that-stirs-by-itself): `breatheBound`
+- [a bow or a crossbow of my own](part.md#a-bow-or-a-crossbow-of-my-own): `bowStave`
 - [a box canyon, a dead-end ravine, the walls of a quarry on a land with a hollow in it](part.md#a-box-canyon-a-dead-end-ravine-the-walls-of-a-quarry-on-a-land-with-a-hollow-in-it): `gorgeWalls`
 - [a box of boards with a lid and iron on it, whose lid is a shape of its own that opens](part.md#a-box-of-boards-with-a-lid-and-iron-on-it-whose-lid-is-a-shape-of-its-own-that-opens): `boardBox`
 - [a bracelet, a bound sleeve or a ring on somebody](part.md#a-bracelet-a-bound-sleeve-or-a-ring-on-somebody): `bandRound`
 - [a bracket on a wall, a lantern, a fire basket, a wick, a glowing globe, a ring of gas jets, or a flame that stands still, for a lamp of my own](part.md#a-bracket-on-a-wall-a-lantern-a-fire-basket-a-wick-a-glowing-globe-a-ring-of-gas-jets-or-a-flame-that-stands-still-for-a-lamp-of-my-own): `bracket`
 - [a branch, a tooth, a tusk or a rope along a line of my own](part.md#a-branch-a-tooth-a-tusk-or-a-rope-along-a-line-of-my-own): `bentLine`
 - [a bridge wherever a road crosses a river](part.md#a-bridge-wherever-a-road-crosses-a-river): `planRoadBridges`
+- [a broken column, or the drums of a fallen one](part.md#a-broken-column-or-the-drums-of-a-fallen-one): `brokenColumn`
 - [a broken rainbow, a shimmering sky, light in shards over a gate](part.md#a-broken-rainbow-a-shimmering-sky-light-in-shards-over-a-gate): `createBrokenBow`
-- [a broken wall, a house without its roof, a broken column of my own](part.md#a-broken-wall-a-house-without-its-roof-a-broken-column-of-my-own): `brokenWall`
+- [a broken wall, a house without its roof](part.md#a-broken-wall-a-house-without-its-roof): `brokenWall`
 - [a cabin, a hold or an oar deck that one can go down into, under the decks of a ship](part.md#a-cabin-a-hold-or-an-oar-deck-that-one-can-go-down-into-under-the-decks-of-a-ship): `roomBelow`
 - [a cabin, a store or a shrine of logs or driftwood, and a walk of branches laid over mud](part.md#a-cabin-a-store-or-a-shrine-of-logs-or-driftwood-and-a-walk-of-branches-laid-over-mud): `logWalls`
 - [a cable's way over a rail and the post it is made fast on: a fairlead, a roller, a bitt with rope wound round it](part.md#a-cables-way-over-a-rail-and-the-post-it-is-made-fast-on-a-fairlead-a-roller-a-bitt-with-rope-wound-round-it): `cableCheeks`
@@ -290,6 +292,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a lookout's basket on a mast, a tower or a tree; a steering sweep over the stern of a ship, a boat or a raft](part.md#a-lookouts-basket-on-a-mast-a-tower-or-a-tree-a-steering-sweep-over-the-stern-of-a-ship-a-boat-or-a-raft): `lookoutBasket`
 - [a low wall of piled stones round a yard or beside a lane, or an iron gate in one](part.md#a-low-wall-of-piled-stones-round-a-yard-or-beside-a-lane-or-an-iron-gate-in-one): `fieldstoneWall`
 - [a lump of ice, or icicles under an eave](part.md#a-lump-of-ice-or-icicles-under-an-eave): `iceBlock`
+- [a mace, a flail, or a ball on a chain](part.md#a-mace-a-flail-or-a-ball-on-a-chain): `flangedHead`
 - [a machine that stands still, half open or let down, in one shape with what is round it](part.md#a-machine-that-stands-still-half-open-or-let-down-in-one-shape-with-what-is-round-it): `assembleAs`
 - [a many-legged beast of my own that acts in a film](part.md#a-many-legged-beast-of-my-own-that-acts-in-a-film): `createLimbedActing`
 - [a map on a table, spread out and weighted at its corners](part.md#a-map-on-a-table-spread-out-and-weighted-at-its-corners): `spreadMap`
@@ -380,6 +383,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a ship that lies in the water, not on the picture of it](part.md#a-ship-that-lies-in-the-water-not-on-the-picture-of-it): `createHullWater`
 - [a ship's lanterns, flag, fenders, nets and stores](part.md#a-ships-lanterns-flag-fenders-nets-and-stores): `sternLantern`
 - [a shrouded body, a bundle, a bedroll, a cloth over something](part.md#a-shrouded-body-a-bundle-a-bedroll-a-cloth-over-something): `boundCloth`
+- [a sign over a door, a round of rings on a wall, or cloth hung down a front](part.md#a-sign-over-a-door-a-round-of-rings-on-a-wall-or-cloth-hung-down-a-front): `hangingSign`
 - [a skeletal spiral stair of bronze or iron, or a narrow winding stair of planks](part.md#a-skeletal-spiral-stair-of-bronze-or-iron-or-a-narrow-winding-stair-of-planks): `windingStair`
 - [a skeleton of my own proportions for a movement to turn: a child, a giant, a puppet, four arms](part.md#a-skeleton-of-my-own-proportions-for-a-movement-to-turn-a-child-a-giant-a-puppet-four-arms): `skeletonOf`
 - [a skull of my own, of a person or a beast](part.md#a-skull-of-my-own-of-a-person-or-a-beast): `beastSkull`
@@ -981,6 +985,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [a chart of a world's numbers, in an article or on a page](page.md#a-chart-of-a-worlds-numbers-in-an-article-or-on-a-page): `createChart`
 - [a clear place to stand before what was looked for](page.md#a-clear-place-to-stand-before-what-was-looked-for): `createSpotPicker`
 - [a compass at the head of the page, with the places near by on it](page.md#a-compass-at-the-head-of-the-page-with-the-places-near-by-on-it): `compassStripHtml`
+- [a compass, a scale bar or a note on a drawn map](page.md#a-compass-a-scale-bar-or-a-note-on-a-drawn-map): `drawMapCompass`
 - [a compass, a small map, buttons and a stick at the edges of the view, there before any script](page.md#a-compass-a-small-map-buttons-and-a-stick-at-the-edges-of-the-view-there-before-any-script): `hudHtml`
 - [a corner that tells the keys, or a panel that explains the controls](page.md#a-corner-that-tells-the-keys-or-a-panel-that-explains-the-controls): `createKeyGuide`
 - [a drawing of my own in a wiki, in an article or as a page of a tab](page.md#a-drawing-of-my-own-in-a-wiki-in-an-article-or-as-a-page-of-a-tab): `figureOf`
@@ -1073,7 +1078,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [the names of places over the world, clear of the page and of one another](page.md#the-names-of-places-over-the-world-clear-of-the-page-and-of-one-another): `createPlaceNames`
 - [the sheet of a whole world, with its places to tap and the names in their order](page.md#the-sheet-of-a-whole-world-with-its-places-to-tap-and-the-names-in-their-order): `atlasMark`
 - [the sheet of one land: its ground, roads, houses, places and people, at any zoom](page.md#the-sheet-of-one-land-its-ground-roads-houses-places-and-people-at-any-zoom): `lineMissesView`
-- [the signs, letters and compass of a drawn map](page.md#the-signs-letters-and-compass-of-a-drawn-map): `drawPeak`
+- [the signs and letters of a drawn map](page.md#the-signs-and-letters-of-a-drawn-map): `drawPeak`
 - [the whole page of a world from its words, there before any script](page.md#the-whole-page-of-a-world-from-its-words-there-before-any-script): `worldDocument`
 - [to drag, pinch and press a drawing](page.md#to-drag-pinch-and-press-a-drawing): `createGraphPointer`
 - [to know what in a drawing was pressed](page.md#to-know-what-in-a-drawing-was-pressed): `nodeAtPoint`

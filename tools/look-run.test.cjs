@@ -110,6 +110,13 @@ test('a walk begins where a person can stand, and a place with no such spot is t
   const sea = fakePage({ director: {} });
   sea.space.waterLevel = 1;
   assert.equal(beginLookInPage({ debug: 'APP', path: { fly: false, seed: 1, spots: [0.2] } }).seconds, 0, 'nobody walks on open water');
+  sea.space.ground = () => -30;
+  window.__look.arrival = null;
+  beginLookInPage({ debug: 'APP', path: { fly: true, seed: 1, spots: [] } });
+  assert.ok(
+    window.__look.points.every(p => p.y > 1),
+    'and a flight there keeps over it',
+  );
 });
 
 test('a walk in a room keeps within the bounds that hold a visitor', async () => {

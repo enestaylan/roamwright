@@ -18,7 +18,7 @@ import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { BASE_RULES, SHARED_GLOBALS, createEslintConfig } from './eslint-config.mjs';
-import { partitionOptionalEngine } from './vendor.mjs';
+import { partitionOptionalEngine } from './engine-groups.mjs';
 
 const SCRIPTS_DIR = dirname(fileURLToPath(import.meta.url));
 
@@ -268,25 +268,11 @@ test('partitionOptionalEngine keeps land imports ahead of lazy feature groups', 
     ['roamwright/runtime/graph/ties-layout.js', 'optional-lazy-graph'],
     ['roamwright/rendering/measure/part-costs.js', 'optional-lazy-diagnostics'],
     ['roamwright/rendering/sky/storm-silhouette.js', 'optional-lazy-scenes'],
-    ['roamwright/geometry/rooms/room-halls.js', 'optional'],
+    ['roamwright/geometry/rooms/room-halls.js', 'optional-land-0'],
   ]);
   const groups = partitionOptionalEngine([...expected.keys(), 'roamwright/rendering/core.js'], {
     excluded: new Set(['roamwright/rendering/core.js']),
     lands: [
-      new Set([
-        'roamwright/motion/animals/flier-lamp-swarm.js',
-        'roamwright/geometry/plants/plant-tussock.js',
-        'roamwright/geometry/rooms/room-halls.js',
-      ]),
-      new Set([
-        'roamwright/motion/animals/flier-flight-air.js',
-        'roamwright/geometry/plants/plant-tussock.js',
-        'roamwright/rendering/animals/flier-carpet.js',
-        'roamwright/geometry/animals/plated-body.js',
-        'roamwright/geometry/rooms/room-halls.js',
-      ]),
-    ],
-    staticLands: [
       new Set([
         'roamwright/motion/animals/flier-lamp-swarm.js',
         'roamwright/geometry/plants/plant-tussock.js',

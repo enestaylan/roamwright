@@ -359,3 +359,23 @@ export {
   uploadedBufferOf,
   viewSource,
 };
+
+// Keyed by geometry identity rather than geometry.userData: Three.js BufferGeometry.clone() copies userData by reference,
+// so storing toNonIndexed() on userData would share one clone's cached shape with every other clone.
+const nonIndexedCache = new WeakMap();
+
+/**
+ * A geometry with corners of its own for every triangle, made once and kept.
+ *
+ * @param {THREE.BufferGeometry} geometry It is not changed.
+ * @returns {THREE.BufferGeometry} The geometry itself where no corner is shared.
+ */
+export function nonIndexedOf(geometry) {
+  if (!geometry.index) return geometry;
+  let nonIndexed = nonIndexedCache.get(geometry);
+  if (!nonIndexed) {
+    nonIndexed = geometry.toNonIndexed();
+    nonIndexedCache.set(geometry, nonIndexed);
+  }
+  return nonIndexed;
+}

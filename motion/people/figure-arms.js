@@ -16,11 +16,12 @@ import { actOf } from './figure-acts.js';
 import { POSE_LIE, POSE_TRUNK } from '../bodies/figure-pose-table.js';
 import { ONE_HAND_DRAGS } from './figure-limb-drags.js';
 import { handLies } from './figure-at-furniture.js';
-import { easeGrip, gripOn, gripPlace, gripShape } from './figure-grip.js';
+import { easeGrip, gripShape } from './figure-grip.js';
 import { WRIST_REACH, shieldArm, spearHeld } from '../fights/figure-spear-shield.js';
 import { liftToSpeak, sinks } from './speech-gesture.js';
 import { STOWED_SCALE as STOWED, createFigureOwnGear } from './figure-own-gear.js';
 import { sizeThing } from './figure-put-away.js';
+import { createHandHold } from './hand-hold.js';
 
 /** Which arm carries something at rest (the work record's `restArm`), as the pose's places name them. */
 const LEFT = 0,
@@ -47,7 +48,8 @@ const BY_THE_GROUP = a => a.group.parent;
  */
 function createFigureArms({ gestureOf, letGo = () => null, seat, blade, flier = () => false, dropInto = BY_THE_GROUP, ground = () => 0 }) {
   const { onTable, seatedArms } = seat,
-    { carried, dropItem, gearGone, giveGear, ownGrip, takeGear, wornBlade } = createFigureOwnGear({ blade, dropInto, ground });
+    { carried, dropItem, gearGone, giveGear, ownGrip, takeGear, wornBlade } = createFigureOwnGear({ blade, dropInto, ground }),
+    { closeHand, inHand, openHand } = createHandHold(ownGrip);
   const RECOIL_FADE = 1.6, // how fast a recoil passes, a second; how far it throws the trunk back and the arms up
     RECOIL_LEAN = 0.2,
     RECOIL_ARMS = 0.5;
@@ -467,28 +469,6 @@ function createFigureArms({ gestureOf, letGo = () => null, seat, blade, flier = 
     a.armL.rotation.z = outL;
     a.armR.rotation.x = a.kind === 'human' ? work.armR : 0;
     a.armR.rotation.z = outR;
-  }
-
-  // Closes the right hand of actor a round a thing of radius r (metres) that a scene has put in it, if the hand has fingers that
-  // bend and holds nothing of its own; `atOnce` for a figure built with the thing already in its hand. Returns whether the hand
-  // could take it yet (a figure not yet built has no hand).
-  function closeHand(a, r, atOnce, left = false) {
-    const grip = left ? a.gripL : a.gripR;
-    if (!grip) return false;
-    if (!ownGrip(a, left)) gripOn(grip, r / a.group.scale.y, atOnce);
-    return true;
-  }
-  // Opens the hand unless it still holds its own equipment.
-  function openHand(a, left = false) {
-    const grip = left ? a.gripL : a.gripR;
-    if (grip && !ownGrip(a, left)) gripOn(grip, 0);
-  }
-  // The grip centre in world metres, or the wrist for a creature with rigid fingers.
-  function inHand(a, r, out, left = false) {
-    const grip = left ? a.gripL : a.gripR,
-      wrist = left ? a.handL : a.handR;
-    if (grip) return gripPlace(grip, wrist, r / a.group.scale.y, out);
-    return wrist ? wrist.getWorldPosition(out) : out.copy(a.group.position);
   }
 
   // One who fell to their death lets go as their body lies there, once their bones are the fall's (figure-pose-frame.js); one who

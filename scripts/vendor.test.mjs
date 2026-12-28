@@ -2,7 +2,8 @@ import { bundleApp } from './bundle.mjs';
 import assert from 'node:assert/strict';
 import { parse } from 'acorn';
 import test from 'node:test';
-import { engineGroup, engineImports, exportPrefix, partitionJobEngine, usedEngineExports } from './vendor.mjs';
+import { engineGroup, partitionJobEngine, sharedChunks } from './engine-groups.mjs';
+import { engineImports, exportName, usedEngineExports } from './vendor.mjs';
 
 test('engineImports keeps each engine subpath once and leaves everything else out', () => {
   const imports = [
@@ -64,9 +65,23 @@ test("engineGroup keeps what only the workers' jobs build with out of the file t
   ]);
 });
 
-test('exportPrefix is a module`s own, whatever other modules there are, and an export may begin with it', () => {
-  assert.match(exportPrefix('roamwright/math/numbers/noise.js'), /^m[0-9a-f]{5}_$/);
-  assert.notEqual(exportPrefix('roamwright/math/numbers/noise.js'), exportPrefix('roamwright/math/numbers/scalar.js'));
+test('a short export name belongs to one binding whatever other imports the world adds', () => {
+  const name = exportName('a.js', 'height');
+  assert.match(name, /^m[\w$]{7}$/);
+  assert.notEqual(name, exportName('b.js', 'height'));
+  assert.notEqual(name, exportName('a.js', 'width'));
+  assert.equal(name, exportName('a.js', 'height'));
+});
+
+test('a job and a land sharing a builder keep its parts out of unrelated jobs', () => {
+  const entries = {
+    'work-town': ['roof', 'wall', 'stone'],
+    'optional-work-town': ['wall', 'stone', 'gate'],
+    'work-rocks': ['stone', 'cliff'],
+    'optional-lazy-scenes': ['gate'],
+  };
+  const chunks = sharedChunks(new Set(Object.values(entries).flat()), Object.keys(entries), name => new Set(entries[name]));
+  assert.deepEqual(Object.fromEntries(chunks), { wall: 'shared-work-town', stone: 'shared-work', gate: 'shared-work-town' });
 });
 
 test('partitionJobEngine gives a job a file of its own of what no other job uses', () => {

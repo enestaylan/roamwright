@@ -23,7 +23,8 @@ import { createCrowdMinding, gradeAhead, minds, standOnGround, turnPerson } from
 import { flushCrowdBatch } from './crowd-skinning.js';
 import { createMassPacer } from './crowd-far-batches.js';
 import { crowdLens } from './crowd-levels.js';
-import { LOOK_AHEAD, PRESS_FRONT, createTierChoice, crowdView, farPoseRow, remoteEdge } from './crowd-tiers.js';
+import { createLooksAhead } from './crowd-looks-ahead.js';
+import { createTierChoice, crowdView, farPoseRow, remoteEdge } from './crowd-tiers.js';
 
 const MIDDLE = 0.92; // metres to the middle of a person of full size, about which it is looked for in the view
 
@@ -211,6 +212,17 @@ export function createCrowdUpdater({
   }
 
   const rangeOf = crowd => Math.max(crowd.range, view.leastRange);
+  const orderLooksAround = createLooksAhead({
+    crowds,
+    batches,
+    here,
+    rangeOf,
+    isGateOpen,
+    getTime,
+    getCrowdQuality,
+    getPressed,
+    getDetailScale,
+  });
   const followRoutine = member => routineAt(member, view.t, here, headAtHalt);
 
   function drawBeast(herd, member) {
@@ -357,31 +369,6 @@ export function createCrowdUpdater({
       batch.shadowRows.array[si * 2] = poseRow;
       batch.shadowRows.array[si * 2 + 1] = member.row;
     }
-  }
-
-  /** Prefetches worker look bodies for crowd members whose routine currently lies within `LOOK_AHEAD` of `(x, z)` in `land`. */
-  function orderLooksAround(land, x, z) {
-    const active = batches.batches,
-      variants = active?.variants,
-      was = view.t;
-    if (!variants) return;
-    view.t = getTime();
-    const crowdShare = getCrowdQuality();
-    for (let group = 0; group < active.groupCount; group++) {
-      const crowd = crowds[group];
-      if (crowd.space !== land || crowd.beasts || Math.hypot(x - crowd.cx, z - crowd.cz) >= rangeOf(crowd) || !isGateOpen(crowd)) continue;
-      const count = Math.ceil(crowd.list.length * crowdShare);
-      for (let i = 0; i < count; i++) {
-        const member = crowd.list[i],
-          press = getPressed() ? member.press || crowd.press || 0 : 0,
-          variant = variants[member.look];
-        if (press >= 2) continue;
-        const reach = press === 1 ? PRESS_FRONT : LOOK_AHEAD * Math.max(1, getDetailScale());
-        if (variant && !variant.lod && followRoutine(member) && (here.x - x) ** 2 + (here.z - z) ** 2 < reach * reach)
-          batches.orderLook(variant);
-      }
-    }
-    view.t = was;
   }
 
   /**

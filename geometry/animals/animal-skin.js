@@ -174,7 +174,7 @@ function tubeGrid({ rings, n, sub, at, stations, x0, side, centres, asides, opti
  * the other; `bone` is a place along options.chain (1.5: halfway between its second and third bones); squareness 2 is an ellipse, more is
  * boxier; lean moves the station outwards (inwards when negative) from the path's own side. A thigh is better described by its edges
  * at each height than by sections across its bone, so a station may lie `level` (0 to 1): level, the section lies across the body's
- * upright plane at the station's height, `rise` towards the nose and `fall` towards the tail (geometry/animals/animal-haunch.js). The stations
+ * upright plane at the station's height, `rise` towards the nose and `fall` towards the tail. The stations
  * are joined by a spline, options.sub rings to a span, options.around points to a ring.
  *   options.upright     hold the rings vertical along a forward path, even where its centre rises sharply
  *   options.x, options.side   the path's place to the side, and -1 to mirror the section for a left limb

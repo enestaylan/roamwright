@@ -379,6 +379,18 @@ breatheBound(group, { ribs: rig.bones.chest, gives: [rig.bones.neck, rig.bones.h
 const { poseActor } = createFigurePose({ creatures: { captive: createBoundActing() } });
 ```
 
+## A bow or a crossbow of my own
+
+`bowStave` of `geometry/props/bow-parts.js`. What shoots is put together from: a bow's stave, a crossbow's prod and the studs it is wound by. They stand on a haft as a tool's head does (tool-parts.js): the middle of the grip is the origin.
+
+```js
+import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
+import { bowStave } from 'roamwright/geometry/props/bow-parts.js';
+
+const into = new GeometryBuilder();
+bowStave(into, {});
+```
+
 ## A box canyon, a dead-end ravine, the walls of a quarry on a land with a hollow in it
 
 `gorgeWalls` of `geometry/land/blind-gorge.js`. The walls of a ravine that ends blind: one face of bedded rock up one side, round its closed end and down the other, its top at the edge of the land it was cut in, and what has fallen from it banked along its foot. The land's own ground is its floor.
@@ -462,6 +474,17 @@ if (bridge) console.log(bridge.x, bridge.z, bridge.len); // its middle and its l
 
 **Gives back:** `bridge`, `bridges`.
 
+## A broken column, or the drums of a fallen one
+
+`brokenColumn` of `geometry/props/column-ruins.js`. What is left of a column: the shaft that stands, snapped off, and the drums of one that fell, in the order they lay in it.
+
+```js
+import { standing } from 'roamwright/geometry/props/craft.js';
+import { brokenColumn } from 'roamwright/geometry/props/column-ruins.js';
+
+brokenColumn(into, { at: standing(6, 0, 2), high: 2.6, wide: 0.9 });
+```
+
 ## A broken rainbow, a shimmering sky, light in shards over a gate
 
 `createBrokenBow` of `rendering/sky/broken-bow.js`. A rainbow in pieces: shards of coloured light in an arch across the sky, each faded at its edges and standing at a depth of its own, so that they part from each other as one walks by. It sways and breathes, slowly. One draw, no texture.
@@ -476,16 +499,14 @@ bow.update(12.5); // each frame, with the clock's seconds
 
 **Gives back:** `mesh`, `update`, `dispose`. **Ends:** `dispose()`.
 
-## A broken wall, a house without its roof, a broken column of my own
+## A broken wall, a house without its roof
 
-`brokenWall` of `geometry/props/ruin-parts.js`. What is left of a building: a wall laid in courses and broken down as far as it is told, the four walls of a house round its floor, a column snapped off, and the drums of one that fell. The wall is dressed stone, brick or mud by its `course`, `block` and colours.
+`brokenWall` of `geometry/props/ruin-parts.js`. What is left of a building: a wall laid in courses and broken down as far as it is told, and the four walls of a house round its floor (what is left of a column is in column-ruins.js). The wall is dressed stone, brick or mud by its `course`, `block` and colours.
 
 ```js
-import { standing } from 'roamwright/geometry/props/craft.js';
-import { brokenColumn, brokenWall } from 'roamwright/geometry/props/ruin-parts.js';
+import { brokenWall } from 'roamwright/geometry/props/ruin-parts.js';
 
 brokenWall(into, { long: 8, high: 3.2, fallen: 0.5, openings: [[3, 4.4, 0, 2.2]] }); // a doorway 1.4 m wide, 3 m from its left end
-brokenColumn(into, { at: standing(6, 0, 2), high: 2.6, wide: 0.9 });
 ```
 
 ## A cabin, a hold or an oar deck that one can go down into, under the decks of a ship
@@ -2511,6 +2532,18 @@ iceBlock(into, { wide: 5, high: 2.6, deep: 4, dirt: 0.4 });
 icicles(into, { wide: 6, up: 4, count: 20, long: 1.8 }); // under the edge of a roof
 ```
 
+## A mace, a flail, or a ball on a chain
+
+`flangedHead` of `geometry/props/mace-parts.js`. The heavy heads of weapons: a mace's flanges, a ball with its spikes, and the slack chain a flail's ball hangs on. Each stands on a haft's top (tool-parts.js).
+
+```js
+import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
+import { flangedHead } from 'roamwright/geometry/props/mace-parts.js';
+
+const into = new GeometryBuilder();
+flangedHead(into, { at: haft(into, { ahead: 0.5 }).top.at });
+```
+
 ## A machine that stands still, half open or let down, in one shape with what is round it
 
 `assembleAs` of `geometry/builder/posed-build.js`. A whole whose parts can move, built as it stands at one moment: a bridge half drawn up, an engine wound, a hook let down. For what never moves in a picture; it is then part of what it is built into, and costs nothing of its own. Worker-safe.
@@ -3786,6 +3819,20 @@ import { buildThing } from 'roamwright/geometry/props/thing-kinds.js';
 boundCloth(into, { shape: 'shroud', long: 1.8 });
 const { lid } = buildThing(into, 'chest');
 cover(into, { at: lid.top.at, fits: lid.top, hangs: 0.4, cloth: 0x2b2a33 });
+```
+
+## A sign over a door, a round of rings on a wall, or cloth hung down a front
+
+`hangingSign` of `geometry/towns/sign-parts.js`. What hangs on a front to be seen from the street: a round of rings, a boss, a board hung out on its arm, and strips of cloth. Each lies on a wall's face, its front to +z, and is built into a house's site (`houseKit.site`). Worker-safe.
+
+```js
+import { createHouseKit, createUnitShapes } from 'roamwright';
+import { hangingSign } from 'roamwright/geometry/towns/sign-parts.js';
+import { wallMass } from 'roamwright/geometry/towns/stonework-parts.js';
+
+const houses = createHouseKit({ shapes: createUnitShapes() });
+const into = houses.site(houses.kitNew(), { seed: 2 });
+hangingSign(into, { at: wallMass(into, { wide: 6, deep: 8, high: 6 }).front.at, up: 3 });
 ```
 
 ## A skeletal spiral stair of bronze or iron, or a narrow winding stair of planks
@@ -6327,7 +6374,7 @@ slungThreads(new GeometryBuilder(), { points: [[0, 2, 0], [3, 2.4, 1], [6, 2.1, 
 
 ## Rows of windows, a gate of two leaves, a balcony or barred shutters on a wall
 
-`windowRows` of `geometry/towns/front-parts.js`. What stands on the front of a great building: rows of windows, a ring of stones over an arch, a door of one or two strapped leaves between its jambs, a fanlight, a balcony, barred shutters, a round of rings for a sign, a board hung out over the street. Each lies on a wall's face (`wallMass`, `boxWall`), its front to +z, and is built into a house's site (`houseKit.site`). Worker-safe.
+`windowRows` of `geometry/towns/front-parts.js`. What stands on the front of a great building: rows of windows, a ring of stones over an arch, a door of one or two strapped leaves between its jambs, a fanlight, a balcony, barred shutters (its signs are in sign-parts.js). Each lies on a wall's face (`wallMass`, `boxWall`), its front to +z, and is built into a house's site (`houseKit.site`). Worker-safe.
 
 ```js
 import { createHouseKit, createUnitShapes } from 'roamwright';

@@ -15,11 +15,12 @@
  */
 
 import { createQualityPatience } from './quality-patience.js';
+import { createOfferScale } from './quality-offer.js';
+import { CEILING_MS, LEVEL_VERDICTS, TRIAL_VERDICTS, createQualityReckoning } from './quality-reckoning.js';
 import { BY_HAND, LEVELS, presetOf } from './quality-store.js';
 
 const HELD_BACK = 2.5, // frames that come this many times slower than they cost are held back by the browser (a page not in front, a power saver), not by the work
   ROOM = 0.8, // a preset that costs less than this share of a frame holds the target with room to spare
-  HOLDS = 0.95, // and what the preset above is reckoned to cost, from when it was last seen, may take of a frame to be tried
   PROBE_MS = 500, // how often a frame is timed
   LATE_PROBE_MS = 200, // and while frames are late, for the answer is then wanted sooner
   WINDOW = 5, // the timed frames a verdict is drawn from (their median)
@@ -27,43 +28,15 @@ const HELD_BACK = 2.5, // frames that come this many times slower than they cost
   UNPROVEN_VERDICTS = 2, // and those that do for a level just gone up to, which was only reckoned to hold …
   CLEARLY_LATE = 0.92, // … or one, with less than this share of the frames that would do; and one after a step down, for the load is known
   FAR_TOO_SLOW = 2, // a frame that costs so many times what it may needs no second verdict
-  TRIAL_VERDICTS = 5, // and the roomy ones in a row before the next preset up is tried …
-  // … or the next level of a ladder, a small step, and whatever has held on this page before.
-  LEVEL_VERDICTS = 2,
-  // A card with little to do lowers its clock, and a light frame then takes it nearly as long as a heavy one. So a level is also tried on the
-  // strength of verdicts with every frame shown in time: so many for the next of a ladder, and so many for a preset.
-  LEVEL_STEADY_VERDICTS = 4,
-  STEADY_VERDICTS = 8,
-  MAY_HOLD = 1.25, // … unless what it is reckoned to cost is over so much of a frame
-  STRIDE = 3, // where a card shows no room, a step back up that holds lets the next one go so many times as far
-  EASED = 0.85, // a level that costs less than this share of what it cost when a late frame led to it has seen the load go
-  HELPS = 0.97, // a level that is reckoned to cost more than this share of the one in use is no help to a frame that is late
   // The card's time mostly holds the script's too, for the card is waited for from when the script began: the script is the slow side where it
   // takes more than this share of it.
   SCRIPT_LEADS = 0.7,
   LOOKED_AT_MS = 1000, // a late frame waits no longer than this for a moment at which nobody sees the picture change
   BACK_MS = 6000, // nor longer than this what one load took away and is to come back
-  CEILING_MS = 180000, // a drawn size that missed the target is not tried again for this long: the miss may have been a passing load
   HELD_MS = 60000, // a level that has held for so long is where the next page opens, and what was missed before is forgotten
   SETTLE_MS = 3000, // allow uploads and shader compilation to settle after reconfiguration
-  OFFER_FRAMES = 40, // timed frames of the highest preset, none of a second that missed the target, before one taken by hand only is suggested
-  QUICKEST = 0.1, // the share of them that tells what a frame costs a card at its full clock
   LEVEL_SETTLE_MS = 500, // a step on a ladder has little of either
   ARRIVAL_SETTLE_MS = 10000; // initial asset uploads may take longer than a preset change
-
-const OFFER_SHARE = 0.6; // of a frame, that the highest preset may take where one that holds nothing back is suggested
-
-/**
- * What a page may suggest and never take by itself, for `createQualityFit`'s `offers`: on a desktop the level that holds nothing back, on
- * a phone or a tablet nothing, whatever its frames show.
- *
- * @param {import('./device.js').Device} device What the page is on.
- * @param {{ level?: string, share?: number }} [options] The level, and the share of a frame the highest preset of Automatic may take, by
- *   both the card and the script, in the quickest tenth of the frames timed.
- * @returns {{ level: string, share: number } | null}
- */
-export const offerFor = (device, { level = BY_HAND.at(-1), share = OFFER_SHARE } = {}) =>
-  device.kind === 'desktop' && !device.handheld ? { level, share } : null;
 
 /**
  * Fits the quality preset (and, optionally, the share of the picture the world is drawn at) to what the device holds, by timing
@@ -102,7 +75,7 @@ export const offerFor = (device, { level = BY_HAND.at(-1), share = OFFER_SHARE }
  *   `byHand` is taken and left by a new page, the choice already kept, so that a page is built whole for the one or the other.
  * @param {{ level: string, share: number } | null} [options.offers] A preset of `byHand` that may be suggested, never taken by the page: where
  *   the highest preset is in time for some twenty seconds and the quickest tenth of its frames cost less than this share of one, by both the card
- *   and the script. Not the middle one: a strong card lowers its clock until its work fills the frame, but none draws faster than it can. {@link offerFor}
+ *   and the script. Not the middle one: a strong card lowers its clock until its work fills the frame, but none draws faster than it can. {@link runtime/device/quality-offer!offerFor | offerFor}
  *   gives it for a desktop, and none for a phone or a tablet.
  * The other options bind the application: its state, post-processing, the card's fences, the kept choices, and its callbacks.
  * @param {object} options.state The world's settings as they are now, with the preset in use.
@@ -189,7 +162,7 @@ export function createQualityFit({
     next: 0, // when the next frame is timed
     slow: 0, // verdicts in a row that the preset is too heavy, and that it leaves room
     roomy: 0,
-    ample: [], // what frames of the highest preset were read to cost, the last OFFER_FRAMES of them
+    ample: [], // what frames of the highest preset were read to cost, the last of them (quality-offer.js)
     offered: offers && store.keptOffer?.() === offers.level, // whether the device was seen to have room for the preset of `offers`
     steady: 0, // verdicts with every frame in time since the last that was too heavy, whatever the frames seemed to cost
     scaleAt: 0, // the index in scales of the share the world is drawn at
@@ -205,6 +178,17 @@ export function createQualityFit({
 
   // Where the world was put to another preset past the fit (a measurement), that one.
   const levelNow = () => (fit.level && presetOf(fit.level) === state.quality ? fit.level : state.quality);
+  const { above, below, compared, isUnproven } = createQualityReckoning({
+    fit,
+    ladder,
+    patience,
+    frameMs,
+    idle,
+    levelNow,
+    levelsNow: () => levels,
+    deviceQuality,
+  });
+  const weighOffer = createOfferScale({ fit, offers, store, frameMs, slowFps, tell: () => emit('quality', state.quality) });
   // At a preset the two orders of a ladder meet: there the one of the side that is slow is taken, and nothing changes in the picture.
   function followSide({ card, script }) {
     const order = ladder?.orders[script > card * SCRIPT_LEADS ? 'script' : 'card'];
@@ -395,40 +379,6 @@ export function createQualityFit({
       verdict({ cost: Math.max(script, card), card, script }, now);
     });
   }
-  // What levels[level] is reckoned to cost, from what the one in use does; null where a ladder does not say.
-  function reckoned(level, { card, script }) {
-    const times = ladder?.timesOf(levelNow(), levels[level], idle());
-    return times ? Math.max(card * times.card, script * times.script) : null;
-  }
-  // The level to step down to: the one a step up came from that did not hold; else the one below, or on a ladder the first reckoned to hold,
-  // as far as the preset it stands on. That preset itself where the level in use was reckoned so and did not hold.
-  function below(at, cost) {
-    const from = isUnproven() ? levels.indexOf(fit.rose) : -1;
-    if (from >= 0 && from < at) return from;
-    let to = at - 1;
-    for (; to > 0 && !isPreset(levels[to]); to--) {
-      if (fit.fell && isUnproven()) continue;
-      const then = reckoned(to, cost);
-      if (then === null || then < Math.min(frameMs * HOLDS, cost.cost * HELPS)) break;
-    }
-    return Math.max(0, to);
-  }
-  // The level in use has not been seen to hold yet.
-  const isUnproven = () => (fit.rose || fit.fell) && !fit.proven;
-  // Whether the device has room for the preset that is only suggested: seen on the highest preset alone, drawn whole. Frames that miss
-  // the target there take the word back.
-  function weighOffer(at, costs, isLate, fps) {
-    if (!offers || at !== levels.length - 1 || fit.scaleAt > 0) return;
-    if (isLate) fit.ample = [];
-    else if (fps >= slowFps) fit.ample = [...fit.ample, ...costs].slice(-OFFER_FRAMES);
-    const quickest = fit.ample.length < OFFER_FRAMES ? Infinity : [...fit.ample].sort((a, b) => a - b)[OFFER_FRAMES * QUICKEST],
-      has = !isLate && (fit.offered || quickest < frameMs * offers.share);
-    if (has === fit.offered) return;
-    store.keepOffer?.(has ? offers.level : null);
-    if (has && store.keptOffer?.() === null) return; // a page was lost with it lately
-    fit.offered = has;
-    emit('quality', state.quality); // only the suggestion shown beside it changes
-  }
   // Frames too slow for the preset: a performance problem in the page's log, with what was measured and what the fit does.
   function slowNoted(cost, fps, at) {
     const down = levels[below(at, cost)];
@@ -447,59 +397,12 @@ export function createQualityFit({
       `frames too slow: ${cost.cost.toFixed(1)} ms a frame (card ${cost.card.toFixed(1)}, script ${cost.script.toFixed(1)}), ${fps.toFixed(0)} shown a second, at ${levelNow()} drawn at ${scales[fit.scaleAt]}: ${does}`,
     );
   }
-  // How many times what the preset below it costs levels[level] is believed to cost; 0 while not known.
-  const timesDearer = (level, now) => (now < fit.dearer[level].until ? fit.dearer[level].times : 0);
-  // What a preset costs beside the one below it, from the last verdict of the one left and the first of the one taken. Stepping up
-  // it is seen. Stepping down it may be the load that went and not the preset, which would then look dear for good: the smaller of the two is
-  // believed where one is known, nothing where it or a higher one had held before, and otherwise a guess that is forgotten after a while.
-  function compared(at, cost, now) {
-    const before = fit.before;
-    fit.before = { at, cost };
-    if (!before || Math.abs(before.at - at) !== 1 || !(before.cost > 0 && cost > 0)) return;
-    if (at > before.at) {
-      fit.dearer[at] = { times: cost / before.cost, until: Infinity };
-      return;
-    }
-    const times = before.cost / cost,
-      known = timesDearer(before.at, now);
-    if (known) fit.dearer[before.at].times = Math.min(known, times);
-    else if (before.at > fit.held) fit.dearer[before.at] = { times, until: now + CEILING_MS };
-  }
   // The level in use has missed the target. The steps down that one load makes are one miss.
   function missed(at) {
     if (fit.chosen) return; // it stays, however late it is
     if (fit.rose) patience.missed(at, { inVain: !fit.proven });
     else if (!fit.fell || fit.proven) patience.missed(at);
     fit.stride = 1;
-  }
-  // The level to step up to now, or -1. What has held on this page comes back in strides, and the rest one level at a time. `read` is what a
-  // frame was read to take, however long the frames waited for each other: it falls when a load goes, though every frame was in time before.
-  function above(at, cost, read, now) {
-    const next = at + 1;
-    if (next > fit.top) return -1;
-    const hasHeld = next <= fit.held,
-      isStep = !!ladder?.timesOf(levelNow(), levels[next]) && patience.isFirst(),
-      holds = then => then < frameMs * HOLDS,
-      times = timesDearer(next, now),
-      then = times ? cost.cost * times : reckoned(next, cost),
-      hasRoom = fit.roomy >= (hasHeld || isStep ? LEVEL_VERDICTS : TRIAL_VERDICTS) && holds(then ?? 0);
-    if (!hasRoom && !mayHold()) return -1;
-    const hasEased = read < fit.loaded * EASED;
-    if (fit.rose)
-      fit.stride *= STRIDE; // the last step up has held: on, without a wait
-    else if (now - fit.lateAt < patience.waits({ hasHeld, hasRoom, hasEased })) return -1;
-    let to = next;
-    const farthest = hasRoom && (hasEased || patience.isFirst()) ? fit.held : Math.min(fit.held, at + fit.stride);
-    while (to < farthest && (!hasRoom || holds(reckoned(to + 1, cost) ?? Infinity))) to++;
-    return to;
-
-    // Every frame has been in time for long: may it be tried though no frame was cheap? One that this page has had, or that was guessed for
-    // the device, where it is not known to be far too dear; or the next level of a ladder, which is a small step.
-    function mayHold() {
-      if (fit.steady < (hasHeld ? LEVEL_VERDICTS : isStep ? LEVEL_STEADY_VERDICTS : STEADY_VERDICTS)) return false;
-      if (hasHeld && !fit.roomy) return true; // what was timed on a card at its low clock says nothing of it
-      return then === null ? next <= Math.max(fit.held, levels.indexOf(deviceQuality())) : then < frameMs * MAY_HOLD;
-    }
   }
   // Frames that wait for each other in the card's queue are read as longer than they are: none costs more than the time between two frames.
   const noDearerThan = (between, { cost, card, script }) => ({
@@ -529,7 +432,7 @@ export function createQualityFit({
       : Math.max(0, fit.slow - 1); // under a load at the limit every third second or so is in time, and does not undo the late ones
     const isLate = isSlow && fit.slow >= (isUnproven() ? UNPROVEN_VERDICTS : VERDICTS);
     fit.roomy = cost < frameMs * ROOM ? fit.roomy + 1 : 0;
-    weighOffer(at, reads, isLate, fps);
+    if (at === levels.length - 1 && fit.scaleAt === 0) weighOffer(reads, isLate, fps);
     if (isSlow && fit.wanted?.up) fit.wanted = null; // the room it was to fill is gone
     if (isSlow) fit.steady = 0;
     else if (fps >= slowFps) fit.steady++;
