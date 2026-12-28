@@ -9710,6 +9710,20 @@ walls.show(false); // struck
 
 **Gives back:** `file` adds walls, now or later, half their breadth and depth and their turn in radians; `show` says whether all of them stand.
 
+## Washbasins under a mirror, a toilet, cubicles with doors, a soap or towel box, a hand dryer
+
+`basinRow` of `geometry/props/restroom-parts.js`. What a washroom has: basins in a row under a mirror, on a counter, on columns or on the wall; a closet to sit on or to squat over; cubicles with doors; and the box on the wall that gives soap, towels or warm air. Each has the wall at its back and its front to +z, its middle over its joint, x across.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { basinRow, closet, cubicles } from 'roamwright/geometry/props/restroom-parts.js';
+
+const into = new GeometryBuilder(),
+  { places } = cubicles(into, { across: 4, ajar: 0.5 });
+for (const place of places) closet(into, { at: place.at });
+basinRow(into, { basins: 1, stand: 'column', mirror: 0 }); // one alone, on its foot
+```
+
 ## Water in turmoil over one spot of a pond or a mere: something sinks, drowns or rises there
 
 `stirredWater` of `rendering/water/stirred-water.js`. A sheet of still water that something stirs from below: a few steps of it whirl, heap up and foam about one place, and the rest lies calm to the horizon. The outer squares of the same sheet are stretched, so that it is one draw and has no seam. It is drawn with a material of water that reads a stream's current (`aCurrent`, `aFlow`, `aBank`; `streamWater` of terrain and rendering/water).
