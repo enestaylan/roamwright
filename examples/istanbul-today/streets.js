@@ -53,7 +53,7 @@ export function layTown({ heightAt, map }) {
       ...areas,
       ...square,
       { points: readMapLine(TEA_GARDEN), surface: 'gravel', colour: 0xa09480, edge: { width: 0.2, rise: 0.04 } },
-      { points: readMapLine(GARDEN), rise: 0.12, surface: 'soil', colour: 0x5b4b38, edge: { width: 0.25, rise: 0.16 } },
+      { points: readMapLine(GARDEN), rise: 0.12, surface: 'grass', colour: 0x66713f, edge: { width: 0.25, rise: 0.16 } },
     ],
     base: { surface: 'concrete', colour: 0x7d7a74, wear: 0.6 },
     round: { size: REACH.land, cell: 16, base: { surface: 'soil', colour: 0x6f6a5e }, areas: [NORTH_SHORE, SOUTH_SHORE].map(shore) },

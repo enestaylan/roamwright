@@ -85,6 +85,8 @@ try {
       await page.waitForTimeout(1500);
     }
     await page.waitForFunction(() => (document.querySelector('canvas')?.width ?? 0) >= 600, { timeout: 15000 });
+    // a world that tells when all near it stands is waited for
+    await page.waitForFunction(() => (document.querySelector('canvas').dataset.settled ?? 'true') === 'true', { timeout: 60000 });
     await page.waitForTimeout(500);
     const target = docsDir + item.file;
     let quality = 82;
