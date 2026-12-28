@@ -154,6 +154,23 @@ export function gateFrame(plan, gate) {
   return { u: s * plan.half, v: gate.v, out: [s, 0] };
 }
 
+/**
+ * The ground before a gate of a town: the places so far out along its road and to the road's side, on the land.
+ * @param {{ plan: TownPlan, world: (u: number, v: number) => number[] }} frame - The town's frame (`townFrame`).
+ * @param {object} gate - One of its plan's gates, as `gateFrame` takes it.
+ * @returns {{ at: (along: number, across: number) => number[], openSide: number }} `at` gives the ground `[x, z]` so many metres out from
+ *   the gate and to the road's side; `openSide` is the side, 1 or -1, away from a walled compound of the plan (`compound`), 0 where both are open.
+ */
+export function gateApproach(frame, gate) {
+  const { u, v, out } = gateFrame(frame.plan, gate),
+    side = [-out[1], out[0]],
+    { compound } = frame.plan;
+  return {
+    at: (along, across) => frame.world(u + out[0] * along + side[0] * across, v + out[1] * along + side[1] * across),
+    openSide: compound ? -Math.sign(side[0] * (compound.u - u) + side[1] * (compound.v - v)) || 1 : 0,
+  };
+}
+
 /** Metres of `v` from which a port's mask fades out before its front, over 200 m, out over its harbour (an inland town's fades
  * from its mask's `near` reach before its front, over the rest of its reach). */
 export const TOWN_MASK_FRONT = { port: -220 };

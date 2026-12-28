@@ -49,6 +49,21 @@ const { flames, solid } = pitchCamp(kit, { x: 40, z: -12, tents: 5, groundAt });
 
 **Gives back:** How far it goes from its fire, where everything stands, where its fires burn, where people can sit and which way they look, and what bars the way. **Shown by:** [camps-shelters.js](../../examples/camps-shelters.js).
 
+## A caravans' camp with its herd, and a caravan that goes out along the road and comes back
+
+`caravanCamp` of `motion/herds/caravan-camp.js`. The beasts of a caravans' camp by a road: the camp's herd at graze on the open ground to the road's side, a file of pack beasts that walks out along the road, halts a while and comes back, and the places the camp's dogs keep to. Every beast is a crowd member on a timed round (motion/crowds/crowd-routine.js), for a crowd registry to draw. Arithmetic only, worker-safe.
+
+```js
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+import { caravanCamp } from 'roamwright/motion/herds/caravan-camp.js';
+
+const at = (along, across) => [across, along], // the camp's road runs south from the origin
+  { herd, file } = caravanCamp(mulberry32(7), { at, roads: [[[0, 100], [0, 600]]] });
+herd.list.length + file.list.length; // the members of two crowds
+```
+
+**Gives back:** The two crowds' members and where each is told to be, and the dogs' spots, `[x, z, count, reach]` (`beastsAbout`, motion/herds/crowd-beasts.js).
+
 ## A copse in a meadow, or the palms and scrub that ring a desert's water
 
 `plantCopse` of `geometry/plants/plant-clumps.js`. Knots of plants set out together, as they grow: a copse of trees in open grass with scrub round its eaves, and the groves about a lake or a spring in a dry land. They say only what stands where; what draws it is the caller's (`rendering/plants/plant-cover.js`).
