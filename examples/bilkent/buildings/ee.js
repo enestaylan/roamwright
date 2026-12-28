@@ -1,5 +1,9 @@
-// Electrical and electronics engineering, EE (OpenStreetMap relation 3102667; map data © OpenStreetMap contributors, ODbL), in metres from its main door.
-// Known: outline, court, the portal on the west, the corridor of glass round the court, its café, the numbers of some rooms. Guessed: the other walls, which storey is which.
+/**
+ * Electrical and electronics engineering, EE (OpenStreetMap relation 3102667; map data © OpenStreetMap contributors, ODbL), in metres from its main door.
+ * Known: outline, court, the portal on the west, the corridor of glass round the court, its café, the numbers of some rooms. Guessed: the other walls, which storey is which.
+ *
+ * @module
+ */
 const TRAVERTINE = 0xd2c2a0,
   FRAME = 0x6d8494,
   WHITE = { surface: 'paint', colour: 0xe8e7e3 };
@@ -68,6 +72,7 @@ const upperStorey = (floor, more) => ({
   ...more,
 });
 
+/** Five storeys round a court open to the sky; one comes in on the third. */
 export default {
   name: 'Elektrik ve Elektronik Mühendisliği (EE)',
   at: [126.8, -318.6],

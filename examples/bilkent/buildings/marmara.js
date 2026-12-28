@@ -1,5 +1,9 @@
-// The Marmara canteen (OpenStreetMap way 266737081; map data © OpenStreetMap contributors, ODbL), in metres from its main door.
-// Known: outline, the two glass walls on the west, the upper room along the east front with its stair at the window. Guessed: the lower hall, the kitchen under it.
+/**
+ * The Marmara canteen (OpenStreetMap way 266737081; map data © OpenStreetMap contributors, ODbL), in metres from its main door.
+ * Known: outline, the two glass walls on the west, the upper room along the east front with its stair at the window. Guessed: the lower hall, the kitchen under it.
+ *
+ * @module
+ */
 const TRAVERTINE = 0xcdb793,
   WALNUT = 0x6a3324,
   STEEL = 0x8f969a,
@@ -27,6 +31,7 @@ const UPPER_ROOM = [
   { thing: 'trayTrolley', against: 'front', along: 0.98, off: 0.08 },
 ];
 
+/** Two halls over a kitchen on falling ground, behind walls of glass. */
 export default {
   name: 'Marmara Yemekhanesi',
   at: [116, -142.25],

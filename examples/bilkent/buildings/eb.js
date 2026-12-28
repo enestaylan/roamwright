@@ -1,5 +1,9 @@
-// Engineering, EB, with the Mithat Çoruh lecture hall (the western wing of OpenStreetMap way 195602068; map data © OpenStreetMap contributors, ODbL), in the frame of
-// rectorate-ea.js, whose cellar its upper storey meets. Known: outline, the door on the west with its porch, the hall, EB-101 to EB-204. Guessed: inner walls, 300 seats.
+/**
+ * Engineering, EB, with the Mithat Çoruh lecture hall (the western wing of OpenStreetMap way 195602068; map data © OpenStreetMap contributors, ODbL), in the frame of
+ * rectorate-ea.js, whose cellar its upper storey meets. Known: outline, the door on the west with its porch, the hall, EB-101 to EB-204. Guessed: inner walls, 300 seats.
+ *
+ * @module
+ */
 const TRAVERTINE = 0xcabd9f,
   BROWN = 0x3d2a20;
 
@@ -30,6 +34,7 @@ const classes = floor => ({
   ],
 });
 
+/** Lecture rooms along a broad corridor, and a hall of rising rows at the end. */
 export default {
   name: 'Mühendislik (EB)',
   at: [85, -228.2],

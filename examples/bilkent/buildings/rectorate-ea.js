@@ -1,6 +1,10 @@
-// The rectorate, EA (the eastern bar of OpenStreetMap way 195602068; map data © OpenStreetMap contributors, ODbL). The plan's frame is the bar's own: z along it, its
-// [0, 0] in the middle of the porch. Known: outline, eight storeys, the two revolving doors, the numbers of some classrooms, the radio 20 steps over the fifth floor, the
-// terrace on the roof. Guessed: every inner wall.
+/**
+ * The rectorate, EA (the eastern bar of OpenStreetMap way 195602068; map data © OpenStreetMap contributors, ODbL). The plan's frame is the bar's own: z along it, its
+ * [0, 0] in the middle of the porch. Known: outline, eight storeys, the two revolving doors, the numbers of some classrooms, the radio 20 steps over the fifth floor, the
+ * terrace on the roof. Guessed: every inner wall.
+ *
+ * @module
+ */
 const CREAM = 0xe3dac6,
   BROWN = 0x4a3a2e,
   STONE = { surface: 'stone', colour: 0xb9ad98 };
@@ -94,6 +98,7 @@ const ofClasses = floor =>
     south: inner(SOUTH, ['waiting', 'waitingRoom'], ['assistants', 'office'], ['seminar', 'seminarRoom']),
   });
 
+/** Eight storeys of offices and classes along two corridors, over a cellar and under a terrace. */
 export default {
   name: 'Rektörlük (EA)',
   at: [85, -228.2],

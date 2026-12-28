@@ -1,8 +1,13 @@
-// The Ahmed Adnan Saygun centre with its café (OpenStreetMap way 423422475; map data © OpenStreetMap contributors, ODbL), in metres from its main door.
-// Known: outline, the west door under its grey awning, what stands in the café. Guessed: the side rooms and the storey under it, open to the east.
+/**
+ * The Ahmed Adnan Saygun centre with its café (OpenStreetMap way 423422475; map data © OpenStreetMap contributors, ODbL), in metres from its main door.
+ * Known: outline, the west door under its grey awning, what stands in the café. Guessed: the side rooms and the storey under it, open to the east.
+ *
+ * @module
+ */
 const CREAM = 0xe6dcc4,
   GREY = 0x6a6d70;
 
+/** A café with its side rooms over a room to practise in. */
 export default {
   name: 'Ahmed Adnan Saygun Merkezi',
   at: [115.3, -104.6],
