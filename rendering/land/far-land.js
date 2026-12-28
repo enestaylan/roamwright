@@ -13,7 +13,7 @@
  * });
  * ```
  *
- * @level matter
+ * @level place
  * @need the country round my land as the map has it, in the colours of its woods, fields and towns
  * @module
  */

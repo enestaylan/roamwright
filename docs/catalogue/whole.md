@@ -950,27 +950,6 @@ partsGeometry(near);
 
 **Gives back:** `broadleaf(variant = 0)`: `{ near, far }` parts for `partsGeometry`, its foot at the origin; `broadleafArrays(variant = 0)`: the near tree as transferable arrays (`partsArrays`). Each variant grows from its own seed in one of the species' forms.
 
-## An old city over the water, with its great domes and thousands of roofs
-
-`buildFarCity` of `geometry/towns/far-city.js`. A whole city seen over water or across a valley: its great halls in full (`greatDomedHall`), each with the courts and tombs that belong to it, and round them everything a far shore has (`buildFarShore`): dense quarters that keep off the halls, a wall, towers, smaller domes. Quarters and walls may follow a shore instead of an outline of their own. Worker-safe: it gives arrays, for `kitMeshes` and `cityMesh`.
-
-```js
-import { buildFarCity } from 'roamwright/geometry/towns/far-city.js';
-
-const { halls, shore } = buildFarCity({
-  halls: [{ x: 0, z: 1200, turn: Math.PI, dome: 24, high: 46, towers: [{ at: 'door', high: 40, wide: 3 }], around: [[70, 0, 40, 34]] }],
-  things: [
-    { kind: 'roofs', shore: [-600, 600], away: 28, outline: [[600, 1900], [-600, 1900]], heights: [5, 9], every: 12 },
-    { kind: 'wall', shore: [-600, 600], away: 18, height: 9 },
-  ],
-  shoreAt: (x, z) => z - 800,
-  out: () => 500,
-  heightAt: (x, z) => Math.max(0, (z - 800) / 12),
-});
-```
-
-**Gives back:** The halls' arrays by what they are made of, for `kitMeshes`; the rest, for `cityMesh`. **Shown by:** [istanbul-1580/far-city.js](../../examples/istanbul-1580/far-city.js).
-
 ## An old town's houses of timber and stone, whose upper floors lean over the street
 
 `oldTownHouse` of `geometry/towns/overhung-houses.js`. The houses of an old hill town as kinds: timber floors thrust out over a stone ground floor, a tall narrow house of rubble and brick, and a low one of a single room. A world tells them to its kit under their names, or takes one's recipe for a kind of its own; `parts` in a house's row changes any of them by its name. Worker-safe.

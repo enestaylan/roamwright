@@ -18,7 +18,7 @@
  * });
  * ```
  *
- * @level whole
+ * @level place
  * @need an old city over the water, with its great domes and thousands of roofs
  * @module
  */

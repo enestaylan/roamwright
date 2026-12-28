@@ -1146,25 +1146,6 @@ const { box, cyl } = createUnitShapes(); // each one metre across, to be stretch
 
 **Gives back:** The shapes by name. `rock` is one stone of a family: a builder and the instanced placers lay, at each place, the one that belongs there. **Shown by:** [bilkent/things.js](../../examples/bilkent/things.js), [camps-and-villages.js](../../examples/camps-and-villages.js).
 
-## The country round my land as the map has it, in the colours of its woods, fields and towns
-
-`layFarLand` of `rendering/land/far-land.js`. The land round a world's own ground, out to its horizon, where its heights are known: one broad mesh in the colours of what grows there, a zone at a time (a city's trodden earth, a park, scrub with fields), sunk a little under the near ground so that the two never shimmer.
-
-```js
-import { layFarLand } from 'roamwright/rendering/land/far-land.js';
-
-layFarLand({
-  parent: worldGroup,
-  heightAt: (x, z) => 20 * Math.sin(x / 700),
-  size: 6000,
-  near: 400,
-  tones: { open: [0.27, 0.24, 0.125], grown: [0.12, 0.15, 0.065], every: 170, fields: [90, 130] },
-  zones: [{ points: [[500, 500], [1500, 500], [1000, 1500]], open: [0.27, 0.22, 0.15], grown: [0.15, 0.17, 0.07], every: 55, octaves: 1 }],
-});
-```
-
-**Shown by:** [istanbul-1580/ground.js](../../examples/istanbul-1580/ground.js).
-
 ## The faces of a town of today as a mesh of their own
 
 `cityMesh` of `rendering/towns/city-mesh.js`. The faces of a town of today (`CityFaces`, geometry/builder/city-surface.js) as three.js takes them: a geometry for a batch, or a mesh.

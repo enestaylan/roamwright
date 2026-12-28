@@ -1190,6 +1190,27 @@ lines.rampart(works, { at, camp: { width: 60, depth: 40 }, gates: ['front'], ran
 await lines.raiseWorks(works, part.group, async () => {});
 ```
 
+## An old city over the water, with its great domes and thousands of roofs
+
+`buildFarCity` of `geometry/towns/far-city.js`. A whole city seen over water or across a valley: its great halls in full (`greatDomedHall`), each with the courts and tombs that belong to it, and round them everything a far shore has (`buildFarShore`): dense quarters that keep off the halls, a wall, towers, smaller domes. Quarters and walls may follow a shore instead of an outline of their own. Worker-safe: it gives arrays, for `kitMeshes` and `cityMesh`.
+
+```js
+import { buildFarCity } from 'roamwright/geometry/towns/far-city.js';
+
+const { halls, shore } = buildFarCity({
+  halls: [{ x: 0, z: 1200, turn: Math.PI, dome: 24, high: 46, towers: [{ at: 'door', high: 40, wide: 3 }], around: [[70, 0, 40, 34]] }],
+  things: [
+    { kind: 'roofs', shore: [-600, 600], away: 28, outline: [[600, 1900], [-600, 1900]], heights: [5, 9], every: 12 },
+    { kind: 'wall', shore: [-600, 600], away: 18, height: 9 },
+  ],
+  shoreAt: (x, z) => z - 800,
+  out: () => 500,
+  heightAt: (x, z) => Math.max(0, (z - 800) / 12),
+});
+```
+
+**Gives back:** The halls' arrays by what they are made of, for `kitMeshes`; the rest, for `cityMesh`. **Shown by:** [istanbul-1580/far-city.js](../../examples/istanbul-1580/far-city.js).
+
 ## Beasts grazing in pens and about a village
 
 `pastureHerds` of `motion/herds/pasture-herds.js`. The herds of the pastures about a place, gathered into one crowd for each kind of beast: a herd inside a round pen's rails, one spread in a wide ring about something, or beasts loose each at a spot of its own. Every beast is a crowd member at graze (motion/herds/herd-graze.js, motion/herds/pen-flocks.js), for a crowd registry to draw. Arithmetic only, worker-safe.
@@ -2270,6 +2291,25 @@ past.heightAt(-300, 500); // the ground 300 m past the western edge
 ```
 
 **Gives back:** `layOut` makes the grid of the land laid out, plain data with its `tones` for the ground's shader (`aEdgeTone`, `aEdgeCover`), on a page or in a worker; `take` has one that a worker made taken for the land `id`. `grid` is the grid joined to the finished sheet, laid out here where none was taken, and `heightAt` its ground, NaN within the land's sheet and off the grid.
+
+## The country round my land as the map has it, in the colours of its woods, fields and towns
+
+`layFarLand` of `rendering/land/far-land.js`. The land round a world's own ground, out to its horizon, where its heights are known: one broad mesh in the colours of what grows there, a zone at a time (a city's trodden earth, a park, scrub with fields), sunk a little under the near ground so that the two never shimmer.
+
+```js
+import { layFarLand } from 'roamwright/rendering/land/far-land.js';
+
+layFarLand({
+  parent: worldGroup,
+  heightAt: (x, z) => 20 * Math.sin(x / 700),
+  size: 6000,
+  near: 400,
+  tones: { open: [0.27, 0.24, 0.125], grown: [0.12, 0.15, 0.065], every: 170, fields: [90, 130] },
+  zones: [{ points: [[500, 500], [1500, 500], [1000, 1500]], open: [0.27, 0.22, 0.15], grown: [0.15, 0.17, 0.07], every: 55, octaves: 1 }],
+});
+```
+
+**Shown by:** [istanbul-1580/ground.js](../../examples/istanbul-1580/ground.js).
 
 ## The deep of the sea, a void or a dream with nothing in it to stand on
 
