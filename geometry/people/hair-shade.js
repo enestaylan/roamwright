@@ -32,7 +32,7 @@ function rootsOf(look) {
   return (x, y, z) =>
     Math.max(
       shaven && shaven * beard(x, y, z, {}),
-      cut ? shaded(scalp(x, y, z, cut)) * (cut.faded ? lerp(CLIPPED_SHADE, 1, cut.faded(x, y, z) ** 0.27) : 1) : 0,
+      cut ? shaded(scalp(x, y, z, cut)) * (cut.faded ? lerp(CLIPPED_SHADE, 1, cut.faded(x, y, z) ** 0.45) : 1) : 0,
       kind ? beard(x, y, z, kind.parts) * 0.75 * stubbled(kind, x, y, z) : 0,
       lip ? beard(x, y, z, LIP_ALONE) * 0.75 : 0,
     );

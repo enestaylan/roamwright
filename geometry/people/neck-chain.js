@@ -195,7 +195,7 @@ function layLinks(body, line, follows, { pitch, thick, colour }) {
   const shape = linkShape(0.42, 2),
     { position, normal } = shape.attributes,
     corners = Array.from(shape.index.array),
-    p = new Vector3(),
+    corner = new Vector3(),
     n = new Vector3(),
     turned = new Matrix4();
   for (const place of chainAlong(line, { pitch, wide: thick * 0.36, thick: thick * 0.4 })) {
@@ -205,12 +205,12 @@ function layLinks(body, line, follows, { pitch, thick, colour }) {
       bones = follows[nearest];
     turned.copy(place).invert().transpose();
     for (let i = 0; i < position.count; i++) {
-      p.fromBufferAttribute(position, i).applyMatrix4(place);
+      corner.fromBufferAttribute(position, i).applyMatrix4(place);
       n.fromBufferAttribute(normal, i).transformDirection(turned);
       body.raw(
-        p.x,
-        p.y,
-        p.z,
+        corner.x,
+        corner.y,
+        corner.z,
         n.x,
         n.y,
         n.z,
