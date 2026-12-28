@@ -3,6 +3,10 @@
  * `layGround` takes it among its `flights`, where it says `isRamp`. Worker-safe.
  *
  * ```js
+ * import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+ * import { layRamp } from 'roamwright/geometry/ground/outdoor-ramp.js';
+ *
+ * const faces = new CityFaces();
  * layRamp({ from: [5, 1.3], to: [1.2, 1.3], y0: -0.22, y1: 0, width: 1.5, rail: { at: [1] } }).build(faces);
  * ```
  *

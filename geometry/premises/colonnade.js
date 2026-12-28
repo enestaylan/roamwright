@@ -3,6 +3,10 @@
  * stand one by one or in pairs, and others, slender, may stand at a gap before a door. Worker-safe.
  *
  * ```js
+ * import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+ * import { layColonnade } from 'roamwright/geometry/premises/colonnade.js';
+ *
+ * const faces = new CityFaces();
  * const made = layColonnade({ line: [[0, 0], [8, 1], [14, 5]], high: 4.6, every: 4, pair: 0.85, column: { kind: 'square', broad: 0.55 } });
  * made.build(faces);
  * ```

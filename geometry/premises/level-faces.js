@@ -18,10 +18,11 @@ import { convexParts } from '../../math/plane/polygon-cut.js';
  */
 export function lay(faces, piece, heightAt, looks = 1) {
   const corners = (looks > 0 ? piece : [...piece].reverse()).map(([x, z]) => [x, heightAt(x, z), z]),
-    [a, b, c] = corners,
-    [ux, uy, uz] = [b[0] - a[0], b[1] - a[1], b[2] - a[2]],
-    [vx, vy, vz] = [c[0] - a[0], c[1] - a[1], c[2] - a[2]],
-    normal = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx],
+    // over all its sides, for two of its corners may be one
+    normal = corners.reduce(([x, y, z], [ax, ay, az], i) => {
+      const [bx, by, bz] = corners[(i + 1) % corners.length];
+      return [x + (ay - by) * (az + bz), y + (az - bz) * (ax + bx), z + (ax - bx) * (ay + by)];
+    }, [0, 0, 0]), // prettier-ignore
     long = Math.hypot(...normal) || 1,
     unit = normal.map(value => value / long);
   for (let i = 1; i + 1 < corners.length; i += 2) {

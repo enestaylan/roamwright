@@ -181,10 +181,24 @@ What stands outside a house and belongs to it is `around`, told to `createWalkIn
 Porches, decks, colonnades, bridges and things come with the house. Steps, ramps and aprons are laid with the ground, so that no grass grows through them:
 
 ```js
+import { workedHeights } from 'roamwright/geometry/ground/ground-heights.js';
+import { layGround } from 'roamwright/geometry/ground/laid-ground.js';
+import { groundAround } from 'roamwright/geometry/premises/around-house.js';
+import { groundUnder } from 'roamwright/geometry/premises/building-plan.js';
+
+const plan = {
+  name: 'Reading room',
+  outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
+  storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [6, 8], wide: 1.8 }] } }],
+};
+const around = {
+  flights: [{ from: [6, 11], to: [6, 9.8], y0: -0.6, y1: 0, width: 3, steps: 4 }],
+  things: [{ thing: 'doorCanopy', wide: 3, places: [[6, 8, 0]] }],
+};
 const { areas, flights, grades } = groundAround(plan, around),
   ground = layGround({
-    ...{ rect, areas, flights, holes: [groundUnder(plan)] },
-    heightAt: workedHeights({ heightAt: land, grades }), // the land comes to the foot of the steps and to the paving
+    ...{ rect: { x0: -40, z0: -40, x1: 40, z1: 40 }, areas, flights, holes: [groundUnder(plan)] },
+    heightAt: workedHeights({ heightAt: (x, z) => -0.6 - z * 0.01, grades }), // the land comes to the foot of the steps and to the paving
   });
 ```
 

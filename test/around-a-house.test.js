@@ -17,7 +17,7 @@ import { insidePolygon } from '../math/plane/polygon.js';
 import { createPrismField } from '../motion/solids/prism-field.js';
 import { createSpaces } from '../motion/solids/spaces.js';
 import { createPlayer } from '../motion/visitor/player.js';
-import { GATE_HOUSE, ROUND_GATE_HOUSE, TWIN_HOUSE } from './walk-in-plan.js';
+import { GATE_HOUSE, HALL_WING, ROUND_GATE_HOUSE, TWIN_HOUSE } from './walk-in-plan.js';
 
 const EYE = 1.7,
   TICK = 1 / 60,
@@ -129,6 +129,17 @@ test('a room that says its ceiling is open has none, nor a roof, and lets the li
     'the flat part is stood on',
   );
   assert.ok(!roofs.some(({ points: outline }) => insidePolygon(outline, 11.5, 9.5)), 'and nothing is over the hall');
+});
+
+test('every slope of a pitched roof looks up and out', () => {
+  const { position, normal } = buildOutside(readBuilding(HALL_WING)).faces.parts(),
+    size = normal.length / (position.length / 3),
+    slopes = new Set();
+  for (let face = 0; face < position.length / 12; face++) {
+    if (Math.max(...[1, 4, 7, 10].map(k => position[face * 12 + k])) < 6.2) continue;
+    slopes.add([0, 1, 2].map(k => Math.sign(normal[face * 4 * size + k])).join());
+  }
+  assert.deepEqual([...slopes].sort(), ['-1,1,0', '0,1,-1', '0,1,1', '1,1,0']);
 });
 
 test('piers end under the eave, and the base of a front goes round the windows of a cellar', () => {
