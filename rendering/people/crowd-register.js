@@ -148,6 +148,27 @@ export function registerCrowd(
 }
 
 /**
+ * Adds some of a list as a crowd of their own, and puts the records the crowd makes of them back in their places in the list: whoever moves
+ * people by their numbers in it then moves those that are drawn.
+ *
+ * @param {(list: object[], told: object) => object} addCrowd A crowd system's, or `registerCrowd` with its list of crowds given.
+ * @param {object[]} figures All of them; those chosen are replaced.
+ * @param {(index: number) => boolean} isOne Whether the one of that number is of this crowd.
+ * @param {object} told For `addCrowd`.
+ * @returns {?object} The crowd, or null where nobody is of it.
+ */
+export function addOfList(addCrowd, figures, isOne, told) {
+  const numbers = figures.flatMap((_figure, i) => (isOne(i) ? [i] : []));
+  if (!numbers.length) return null;
+  const crowd = addCrowd(
+    numbers.map(i => figures[i]),
+    told,
+  );
+  numbers.forEach((i, n) => (figures[i] = crowd.list[n]));
+  return crowd;
+}
+
+/**
  * Async, frame-paced counterpart to {@link registerCrowd} that initializes members (including terrain height queries)
  * `slice` at a time with `breathe()` between slices so large armies never stall a frame during lazy set raises.
  *

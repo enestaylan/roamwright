@@ -26,6 +26,7 @@ import { createStreetWalkers } from '../../motion/towns/street-walkers.js';
 import { createSpaces } from '../../motion/solids/spaces.js';
 import { createHash, mulberry32 } from '../../math/numbers/random.js';
 import { overFrames } from '../../runtime/frames/in-steps.js';
+import { addOfList } from '../people/crowd-register.js';
 import { createStreetPeople } from './street-people.js';
 import { createFirstDraws } from '../loading/unseen-draws.js';
 
@@ -165,10 +166,8 @@ export function createStreetLife({
   const shares = typeof people === 'string' ? { [people]: 1 } : people,
     kindOf = drawnBy(shares, createHash(seed));
   for (const { figures } of [walkers, riders])
-    for (const kind of Object.keys(shares)) {
-      const theirs = figures.filter((_figure, i) => kindOf(i) === kind);
-      if (theirs.length) crowd.addCrowd(theirs, { tones: TODAY_TONES, x: middle[0], z: middle[1], range, kind });
-    }
+    for (const kind of Object.keys(shares))
+      addOfList(crowd.addCrowd, figures, i => kindOf(i) === kind, { tones: TODAY_TONES, x: middle[0], z: middle[1], range, kind });
   crowd.beastsLed('dog', dogs.figures, middle[0], middle[1], range);
   const straying = mulberry32(seed + 8011);
   for (const { kind, spots } of beasts) crowd.beastsAbout(kind, spots, straying, middle[0], middle[1], range);
