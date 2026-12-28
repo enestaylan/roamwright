@@ -470,6 +470,8 @@ import { attachWorker } from 'roamwright/runtime/workers/worker.js';
 attachWorker({ port: self, jobs: { double: ({ value }) => value * 2 } });
 ```
 
+**Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js).
+
 ## An outline cut into convex pieces, or by another outline
 
 `convexParts` of `math/plane/polygon-cut.js`. Polygons cut by one another into convex pieces: a floor round a stair's hole, a square of ground along the edge of a path. Points are `[x, z]`, metres, and every outline given back runs counter-clockwise seen from above, as `polygon.js` has it. Pure arithmetic, worker-safe.
@@ -568,7 +570,7 @@ const random = mulberry32(7);
 random(); // from 0 to 1; the next call gives the next number, and seed 7 always the same run
 ```
 
-**Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [camps-longhouse.js](../../examples/camps-longhouse.js).
+**Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js), [camps-and-villages.js](../../examples/camps-and-villages.js).
 
 ## Copies with no tint drawn by the program of tinted ones
 
@@ -667,7 +669,7 @@ const groundAt = (x, z) => 30 * fbm(x / 100, z / 100, 4, 7);
 const grainAt = (u, v) => tfbm(u, v, 8, 3, 11);
 ```
 
-**Shown by:** [galata-ground/ground.js](../../examples/galata-ground/ground.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
+**Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js), [galata-ground/ground.js](../../examples/galata-ground/ground.js).
 
 ## How a vehicle lies on its way, on slopes and round bends
 
@@ -1060,7 +1062,7 @@ import { box, createUnitShapes } from 'roamwright/geometry/builder/primitives.js
 const { box, cyl } = createUnitShapes(); // each one metre across, to be stretched
 ```
 
-**Gives back:** The shapes by name. `rock` is one stone of a family: a builder and the instanced placers lay, at each place, the one that belongs there. **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [camps-longhouse.js](../../examples/camps-longhouse.js).
+**Gives back:** The shapes by name. `rock` is one stone of a family: a builder and the instanced placers lay, at each place, the one that belongs there. **Shown by:** [bilkent/things.js](../../examples/bilkent/things.js), [camps-and-villages.js](../../examples/camps-and-villages.js).
 
 ## The faces of a town of today as a mesh of their own
 
@@ -1077,7 +1079,7 @@ buildFitting(faces, { kind: 'bench', x: 0, y: 0, z: 0, yaw: 0, pick: 0.4 });
 scene.add(cityMesh(faces, createCityMaterial(cityUniforms())));
 ```
 
-**Gives back:** The mesh. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js), [modern-town-traffic.js](../../examples/modern-town-traffic.js).
+**Gives back:** The mesh. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
 
 ## The grain and the marks of skin, one image for everybody
 
@@ -1105,7 +1107,7 @@ const graded = gradeWays({
 graded[1].line; // [[0, y, 40], [0, y - 1.5, 44]]
 ```
 
-**Gives back:** For each way its points as `[x, y, z]`.
+**Gives back:** For each way its points as `[x, y, z]`. **Shown by:** [bilkent/levels.js](../../examples/bilkent/levels.js).
 
 ## The hole a great blow has left in the ground
 

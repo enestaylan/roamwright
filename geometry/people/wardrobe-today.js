@@ -3,7 +3,16 @@
  * from the breast to the hem where those are drawn in at the waist, close at the shoulder and the sleeve, closed by a collar at the
  * neck, with their seams told to the material (sewn-lines.js). A look says what someone wears by their names and numbers.
  *
+ * ```js
+ * import { todaysGarments } from 'roamwright/geometry/people/wardrobe-today.js';
+ * import { createPerson } from 'roamwright/rendering/people/person.js';
+ *
+ * const clerk = createPerson({ wears: [{ cut: 'trousers', colour: 0x2f3438 }, { cut: 'crew tee', colour: 0xd8d4c8 }] }, { kinds: todaysGarments() });
+ * scene.add(clerk.group);
+ * ```
+ *
  * @level part
+ * @need one person of my own in clothes of today
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';

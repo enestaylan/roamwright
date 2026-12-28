@@ -67,7 +67,8 @@ export function createPool({
     idleDelay = idleMs,
     wornAfter = wornMs,
     idle = 0,
-    held = 0;
+    held = 0,
+    hasLost = false;
 
   const pooled = () => !broken;
   const poolSize = () => slots.length;
@@ -142,10 +143,24 @@ export function createPool({
     rest();
     for (const task of waiting) task.refuse(new Error('pool: ' + reason));
   }
+  // One worker whose script did not come, beside others that live, is a lost request and no lack of workers: they take over what it was given.
+  // A second one is.
+  function passOn(slot) {
+    if (!elastic || slot.answered || slots.length < 2 || hasLost) return false;
+    hasLost = true;
+    slots.splice(slots.indexOf(slot), 1);
+    end(slot);
+    for (const { job, again, keep, refuse } of slot.tasks)
+      if (again) again().then(keep, refuse);
+      else refuse(new Error(`pool: ${job}: its worker could not start`));
+    return true;
+  }
   function attach(worker) {
-    const slot = { worker, tasks: [], holds: new Set(), worked: 0, since: 0, told: false, worn: false, ahead: false };
+    const slot = { worker, tasks: [], holds: new Set(), worked: 0, since: 0, told: false, worn: false, ahead: false, answered: false };
     worker.onmessage = ({ data }) => finish(slot, data);
-    worker.onerror = event => giveUp(event.message || 'a worker could not start');
+    worker.onerror = event => {
+      if (event.message || !passOn(slot)) giveUp(event.message || 'a worker could not start');
+    };
     worker.onmessageerror = () => giveUp('an answer could not be read');
     slots.push(slot);
   }
@@ -197,6 +212,7 @@ export function createPool({
   function finish(slot, answer) {
     const task = slot.tasks.shift(),
       now = performance.now();
+    slot.answered = true;
     slot.worked += now - slot.since;
     slot.since = now;
     if (slot.worked >= wornAfter && !slot.told) slot.worn = true;
@@ -218,7 +234,8 @@ export function createPool({
         return;
       }
       if (!slot.tasks.length) slot.since = performance.now();
-      slot.tasks.push({ job, keep, refuse, cost, needs, prepares, spoiled: null });
+      const again = transfer.length || prepares ? null : () => runOnWorker(job, input, [], needs, cost); // what was handed over whole is gone
+      slot.tasks.push({ job, keep, refuse, again, cost, needs, prepares, spoiled: null });
       clearTimeout(idle);
     });
   }

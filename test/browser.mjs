@@ -52,6 +52,7 @@ const examples = [
   'modern-town.html',
   'small-place/index.html',
   'istanbul-today/index.html',
+  'bilkent/index.html',
   'times-square/index.html',
 ];
 // BROWSER_TEST_SINCE=<revision> runs only the pages the files changed since then can reach (test/browser-reach.mjs), and

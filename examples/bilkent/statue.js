@@ -19,7 +19,11 @@ const LOOK = {
   ],
 };
 
-/** @param {THREE.Object3D} parent @returns {THREE.Group} */
+/**
+ * Sets the bronze upon the slab of its plinth (`things.js`), looking north over the square.
+ * @param {THREE.Object3D} parent What it is added to.
+ * @returns {THREE.Group} The figure with its pillar and books.
+ */
 export function raiseStatue(parent) {
   const bronze = new THREE.MeshStandardMaterial({ color: 0x8b8674, roughness: 0.48, metalness: 0.3 }),
     person = createPerson(LOOK, { material: bronze, head: () => ({ flesh: bronze, hair: bronze }), kinds: todaysGarments() }),

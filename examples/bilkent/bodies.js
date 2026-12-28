@@ -36,13 +36,21 @@ const LOOKS = {
 const TILES = { kind: 'flat', surface: 'tiles', colour: 0xa9573c },
   FELT = { kind: 'flat', surface: 'gravel', colour: 0x97938a };
 
-/** @returns {number} The ground floor of a house: its own, or by the land under its corners. */
+/**
+ * @param {object} house A row of `HOUSES`. @param {number} [house.y] Its ground floor, metres, where that is known. @param {string} house.line Its outline.
+ * @param {(x: number, z: number) => number} groundAt The land.
+ * @returns {number} The ground floor: its own, or by the land under its corners.
+ */
 export function floorOf({ y, line }, groundAt) {
   if (y !== undefined) return y;
   const heights = readMapLine(line).map(([x, z]) => groundAt(x, z)),
     [low, high] = [Math.min(...heights), Math.max(...heights)];
   return low + (high - low) * LOW;
 }
+
+// A coat in the sun of a picture: lighter than the stone it was matched to, and a little warmer.
+const paler = colour =>
+  [16, 8, 0].reduce((all, at, i) => all | (Math.round(((colour >> at) & 255) * 0.86 + 255 * [0.14, 0.13, 0.11][i]) << at), 0);
 
 // The middle of its longest wall: there its door is, shut.
 function doorOf(points) {
@@ -56,7 +64,10 @@ function doorOf(points) {
 }
 
 /**
- * @param {object} house A row of `HOUSES`.
+ * @param {object} house A row of `HOUSES`, with what follows of it.
+ * @param {string} [house.name='Bina'] @param {string} [house.letter] What it is called, the letter before the name. @param {string} house.line Its outline, `x,z` by `x,z`.
+ * @param {number[]} house.storeys How high each is, from the lowest. @param {number} [house.cellars=0] How many of them lie under the ground floor.
+ * @param {number} house.colour Its walls. @param {string} [house.roof] `'tiles'`, or flat with gravel. @param {string} [house.look='faculty'] One of the kinds of front above.
  * @param {(x: number, z: number) => number} groundAt The land.
  * @returns {object} A plan for `readBuilding`.
  */
@@ -69,7 +80,7 @@ export function closedBody({ name = 'Bina', letter, line, storeys, cellars = 0, 
     levels = [{ height: FOOT, front: null }, ...storeys.map((height, i) => ({ height, ...(i < cellars && { front: { windows } }) }))];
   return {
     ...{ name: letter ?? name, at: [x0, z0], y: floorOf({ ...rest, line }, groundAt), outline, cellars: cellars + 1 },
-    front: { ...LOOKS[look], wall: { surface: 'render', colour } },
+    front: { ...LOOKS[look], wall: { surface: 'render', colour: paler(colour), wear: 0.12 } },
     storeys: levels.map((level, i) => ({ ...level, rooms: { name: 'rooms', ...(i === cellars + 1 && { doors: [doorOf(outline)] }) } })),
     roof: roof === 'tiles' ? TILES : FELT,
   };

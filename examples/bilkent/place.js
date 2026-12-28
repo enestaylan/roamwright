@@ -4,14 +4,14 @@ import { HOUSES } from './data/houses.js';
 
 /** Where one stands and what one looks at, `[x, metres over the ground there, z]`; the keys 1 to 9 lead there. The visit opens at the first. */
 export const views = [
-  { name: 'statue', eye: [-23.5, 1.7, 14.2], look: [-31.5, 3.4, 30], hour: 9.5 },
+  { name: 'statue', eye: [-28.4, 1.7, 13.2], look: [-30.6, 3.3, 28.3], hour: 9.5 },
   { name: 'terrace', eye: [-32.5, 1.7, 53.5], look: [-29, 2.6, 0], hour: 10.5 },
   { name: 'aerial', eye: [-145, 78, -133], look: [-41.5, 23, 90], hour: 10, fly: true },
   { name: 'fountain', eye: [-20.5, 1.7, 129], look: [-60, 3.5, 141], hour: 11 },
   { name: 'library', eye: [14, 1.7, -64], look: [44, 5, -110], hour: 9 },
   { name: 'promenade', eye: [-25.5, 1.7, 190], look: [-27, 6, 260], hour: 10 },
   { name: 'court', eye: [24, 1.7, 283], look: [4, 3, 268], hour: 13 },
-  { name: 'lawn', eye: [206, 1.7, 150], look: [120, 12, -40], hour: 17.5 },
+  { name: 'lawn', eye: [206, 1.7, 150], look: [120, 12, -40], hour: 15 },
 ];
 
 const middleOf = points => points.reduce(([x, z], point) => [x + point[0] / points.length, z + point[1] / points.length], [0, 0]),

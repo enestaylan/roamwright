@@ -16,7 +16,7 @@
  * standClosedHouses({ plans: [shed], kit, parent: scene });
  * ```
  *
- * @level place
+ * @level world
  * @need buildings of a plan's kind that nobody goes into: neighbours, a skyline of a campus, what is not told from within yet
  * @module
  */

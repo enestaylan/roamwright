@@ -20,7 +20,7 @@ const KINDS = {
     pine: { tree: 'pine', tint: [0.8, 0.86, 0.84] },
     cedar: { tree: 'cedar', tint: [0.95, 1.02, 1.08] },
     maple: { tree: 'broadleaf', tint: [1.02, 1.08, 0.9] },
-    copper: { tree: 'broadleaf', tint: [1.35, 0.52, 0.5] },
+    copper: { tree: 'broadleaf', tint: [2.7, 0.62, 0.95] },
     ash: { tree: 'broadleaf', tint: [0.92, 0.98, 0.86] },
   },
   NAMES = Object.keys(KINDS),
@@ -84,7 +84,8 @@ function tinted(part, tint) {
 }
 
 /**
- * @param {object} world What `createWorld` hands to `build`.
+ * @param {object} world What `createWorld` hands to `build`: the group the trees go into (`worldGroup`), who looks (`camera`), the ground they stand on (`land`),
+ *   who takes their pictures (`workers`), and the `seed` of it all.
  * @param {(x: number, z: number) => boolean} isOpen Whether a tree may stand there.
  * @returns {{ update: () => void, ready: Promise<number> }}
  */

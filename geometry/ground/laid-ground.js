@@ -304,14 +304,22 @@ export function layGround({
     }
     for (const each of left) layPiece(faces, each, null);
   }
-  // The sides of the pits, seen from within them: up to the ground beside, wherever that steps or falls.
+  // The sides of the pits, seen from within them: up to the ground beside, wherever that steps or falls. A flight cut into a slope is one too,
+  // where no wall of its own stands beside it.
+  const pits = [
+    ...holes.filter(({ open }) => !open).map(({ y, ...hole }) => ({ ...hole, floorAt: () => y })),
+    ...stairs
+      .filter(({ walls }) => !walls.length)
+      .map(({ outline, stepAt, surface = 'granite', colour, wear }) => ({ points: outline, floorAt: stepAt, surface, colour, wear })),
+  ];
   function digSides(faces, box) {
-    for (const { points, y, open, surface = 'gravel', colour = 0x75614a, wear = 0.6 } of holes) {
-      if (open) continue;
+    for (const { points, floorAt, surface = 'gravel', colour = 0x75614a, wear = 0.6 } of pits) {
       cleanOutline(points).forEach((to, i, outline) => {
         const from = outline[(i + 1) % outline.length], // the other way round: it looks into the pit
           { frame, length } = wallFrame(from, to, 0),
-          topAt = u => heightAt(from[0] + frame.ax * u - frame.nx * BESIDE, from[1] + frame.az * u - frame.nz * BESIDE),
+          beside = (height, u, off) => height(from[0] + frame.ax * u + frame.nx * off, from[1] + frame.az * u + frame.nz * off),
+          topAt = u => beside(heightAt, u, -BESIDE),
+          footAt = u => beside(floorAt, u, BESIDE),
           crossings = [0, 1].flatMap(axis => {
             const [a, b] = [from[axis], to[axis]],
               first = axis ? rect.z0 : rect.x0,
@@ -325,12 +333,13 @@ export function layGround({
         faces.place(frame, OPEN_SKY);
         faces.use(SURFACE[surface], paint(faces, colour), wear);
         const dig = (u0, u1) => {
-          const [a, b] = [topAt(u0 + 1e-3), topAt(u1 - 1e-3)];
-          if (Math.abs(a - b) > STANDS && u1 - u0 > 0.02) {
+          const [a, b] = [topAt(u0 + 1e-3), topAt(u1 - 1e-3)],
+            [c, d] = [footAt(u0 + 1e-3), footAt(u1 - 1e-3)];
+          if (Math.max(Math.abs(a - b), Math.abs(c - d)) > STANDS && u1 - u0 > 0.02) {
             // it may step between them: found by halves
             dig(u0, (u0 + u1) / 2);
             dig((u0 + u1) / 2, u1);
-          } else if (Math.max(a, b) > y) faces.face([[u0, y, 0], [u1, y, 0], [u0, Math.max(y, a), 0], [u1, Math.max(y, b), 0]]); // prettier-ignore
+          } else if (a > c || b > d) faces.face([[u0, c, 0], [u1, d, 0], [u0, Math.max(c, a), 0], [u1, Math.max(d, b), 0]]); // prettier-ignore
         };
         for (let k = 0; k + 1 < stops.length; k++) {
           const u = (stops[k] + stops[k + 1]) / 2,

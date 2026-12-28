@@ -37,7 +37,11 @@ const smooth = grid => createRasterGround(grid, { noise: null, shape: { relief: 
   [EAST, SOUTH] = [CAMPUS.x0 + (CAMPUS.columns - 1) * CAMPUS.spacing[0], CAMPUS.z0 + (CAMPUS.rows - 1) * CAMPUS.spacing[1]],
   clampTo = (value, from, to) => Math.max(from + 1, Math.min(to - 1, value));
 
-/** The bare land, metres over the square, as the height file has it. */
+/**
+ * The bare land as the height file has it: the campus's own grid, and the coarser one of the country from its edge on.
+ * @param {number} x Metres east. @param {number} z Metres south.
+ * @returns {number} Metres over the square.
+ */
 export function bareLand(x, z) {
   const inside = Math.min(x - CAMPUS.x0, EAST - x, z - CAMPUS.z0, SOUTH - z),
     share = sstep(0, EDGE, inside),

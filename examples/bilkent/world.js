@@ -8,17 +8,14 @@ import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { addHouses } from 'roamwright/motion/solids/house-solids.js';
-import { VISITOR_PACE } from 'roamwright/motion/visitor/walk-and-fly.js';
 import { createWorldMap } from 'roamwright/rendering/maps/world-map.js';
 import { standClosedHouses } from 'roamwright/rendering/premises/closed-houses.js';
-import { createWalkInBuilding } from 'roamwright/rendering/premises/walk-in-building.js';
-import { createWalkInKit } from 'roamwright/rendering/premises/walk-in-kit.js';
 import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
 import { lightStreets } from 'roamwright/rendering/towns/street-light-map.js';
 import { createLaidLand } from 'roamwright/rendering/world/laid-land.js';
-import { createCampusAir, createMirroredSky } from './air.js';
+import { standWorldPremises } from 'roamwright/rendering/world/world-premises.js';
 import { closedBody } from './bodies.js';
-import { BUILDINGS, plans } from './buildings/index.js';
+import { BUILDINGS, plans } from './buildings.js';
 import { HOUSES } from './data/houses.js';
 import { CREDITS } from './data/map.js';
 import { campusGround } from './ground.js';
@@ -26,10 +23,6 @@ import { places, views } from './place.js';
 import { plantCampus } from './planting.js';
 import { raiseStatue } from './statue.js';
 import { buildThings } from './things.js';
-
-const mirrored = createMirroredSky(),
-  kit = createWalkInKit({ mirrored: mirrored.texture, dayWindow: 1.1, sunBounce: 0.5, dayLamp: 0.2 }),
-  tellAir = createCampusAir(kit.glass);
 
 const closed = HOUSES.filter(({ file }) => !BUILDINGS[file]), // those that nobody walks into yet
   ground = campusGround(plans),
@@ -48,32 +41,25 @@ const drawMap = given =>
     credits: CREDITS,
   });
 
+const isHard = new Set(['asphalt', 'flags', 'setts', 'granite', 'concrete', 'tile']);
 let frame = () => {};
 
 function build(world) {
-  const { worldGroup: group, spaces, land, camera, visitor } = world,
-    premises = plans.map(plan => createWalkInBuilding({ plan, kit, parent: group, spaces })),
+  const { worldGroup: group, spaces, land } = world,
+    premises = standWorldPremises(world, { plans }),
+    { kit } = premises,
     faces = new CityFaces(),
-    { lamps, solids } = buildThings(faces, land.groundAt);
+    { lamps, solids } = buildThings(faces, land.groundAt),
+    trees = plantCampus(world, (x, z) => !isHard.has(land.surfaceAt(x, z)) && !outlines.some(points => insidePolygon(points, x, z)));
   standClosedHouses({ plans: closed.map(house => closedBody(house, land.groundAt)), kit, parent: group, spaces });
   group.add(cityMesh(faces, kit.outside));
   raiseStatue(group);
   addHouses(spaces, solids, { room: 0.2 });
   lightStreets(kit.uniforms, { items: lamps, houses: [] });
-  const isHard = new Set(['asphalt', 'flags', 'setts', 'granite', 'concrete', 'tile']),
-    trees = plantCampus(world, (x, z) => !isHard.has(land.surfaceAt(x, z)) && !outlines.some(points => insidePolygon(points, x, z)));
-  const body = { x: 0, y: 0, z: 0, vx: 0, vz: 0, radius: 0.3, visitor: true };
   let stands = false;
   trees.ready.then(() => (stands = true));
   frame = seconds => {
-    mirrored.paint(world.sky.env);
-    kit.update(seconds, tellAir(world.sky, seconds));
-    camera.updateMatrixWorld();
-    const { player } = visitor,
-      isAfoot = visitor.going?.() === 'walk';
-    Object.assign(body, { x: player.x, y: player.y - VISITOR_PACE.eye, z: player.z, vx: player.vx, vz: player.vz });
-    for (const each of premises) each.update(seconds, { camera, bodies: isAfoot ? [body] : [], visitor: isAfoot ? body : null });
-    if (isAfoot && (body.vx !== player.vx || body.vz !== player.vz)) Object.assign(player, { vx: body.vx, vz: body.vz }); // a door that turns takes them along
+    premises.update(seconds);
     trees.update();
     world.canvas.dataset.settled = String(stands);
   };
@@ -82,7 +68,7 @@ function build(world) {
 window.world = await createWorld({
   ...{ name: 'Bilkent University', seed: 11, places, views, build },
   onFrame: seconds => frame(seconds),
-  land: given => createLaidLand({ ...given, ...ground, builders: given.workers, uniforms: kit.uniforms, material: kit.outside }),
+  land: given => createLaidLand({ ...given, ...ground, builders: given.workers }),
   map: drawMap,
   sky: { hour: views[0].hour, dayMinutes: 48 },
   workers: { script: new URL('./worker.js', import.meta.url) },

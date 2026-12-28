@@ -30,7 +30,7 @@ const at = (x, y, z) => wallFrame([x, z], [x + 1, z], y).frame;
 function globeLamp(faces, x, y, z) {
   faces.place(at(x, y, z));
   faces.use(SURFACE.metal, IRON, 0.3);
-  faces.turned([0, 0, 0], [[0.13, 0], [0.13, 0.35], [0.05, 0.45], [0.045, 2.75], [0.1, 2.85], [0.1, 2.92]], { sides: 10 }); // prettier-ignore
+  faces.turned([0, 0, 0], [[0.13, 0], [0.13, 0.35], [0.04, 0.45], [0.032, 2.75], [0.1, 2.85], [0.1, 2.92]], { sides: 10 }); // prettier-ignore
   faces.use(SURFACE.lamp, GLOBE, 0);
   faces.turned(
     [0, 3.12, 0],
@@ -41,7 +41,7 @@ function globeLamp(faces, x, y, z) {
 function bowlPost(faces, x, y, z) {
   faces.place(at(x, y, z));
   faces.use(SURFACE.metal, IRON, 0.35);
-  faces.turned([0, 0, 0], [[0.2, 0], [0.2, 0.12], [0.1, 0.3], [0.085, 3], [0.16, 3.1], [0.34, 3.42], [0.36, 3.5], [0.3, 3.5], [0, 3.36]], { sides: 12 }); // prettier-ignore
+  faces.turned([0, 0, 0], [[0.2, 0], [0.2, 0.12], [0.07, 0.3], [0.055, 3], [0.16, 3.1], [0.34, 3.42], [0.36, 3.5], [0.3, 3.5], [0, 3.36]], { sides: 12 }); // prettier-ignore
 }
 // A box planter of travertine with two flagpoles in it, both bare.
 function flagPlanter(faces, x, y, z) {
@@ -83,17 +83,12 @@ export function buildThings(faces, groundAt) {
   plinth(faces);
   const y = (x, z) => groundAt(x, z),
     lamps = [];
-  for (const [x, z] of GLOBE_LAMPS) {
+  for (const [x, z] of [...GLOBE_LAMPS, ...WALK_LAMPS]) {
     globeLamp(faces, x, y(x, z), z);
     lamps.push({ kind: 'lantern', x, y: y(x, z), z, ax: 1, az: 0 });
   }
   for (const [x, z] of BOWLS) bowlPost(faces, x, y(x, z), z);
   for (const { x, z } of PLANTERS) flagPlanter(faces, x, y(x, z), z);
-  for (const [x, z] of WALK_LAMPS) {
-    const lamp = { kind: 'lantern', x, y: y(x, z), z, ax: 0, az: 1, pick: 0.4 };
-    buildFitting(faces, lamp);
-    lamps.push(lamp);
-  }
   // a bench looks to the pool or to the walk before it
   for (const [x, z] of readMapLine(POINTS.benches)) {
     const turn = Math.abs(x + 30) < 14 && z > 20 && z < 56 ? Math.atan2(38 - z, -30.5 - x) : 0;

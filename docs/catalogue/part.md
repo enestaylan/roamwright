@@ -558,7 +558,7 @@ building.rooms.map(room => room.name); // ['hall']
 building.doors[0].b; // null: it leads out of doors
 ```
 
-**Gives back:** All in the plan's own frame, metres, heights counted from its ground floor. A `room` has its `parts`, its `round`, `y` and `height`, its stuffs and the `cell` it belongs to: rooms with no floor between them are one cell. A `wall` has its two rooms `a` and `b` (null: out of doors), the line `from` `to` with b to its right, its `kind` ('wall', 'open', 'glass' or 'outer'), and its `holes`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js).
+**Gives back:** All in the plan's own frame, metres, heights counted from its ground floor. A `room` has its `parts`, its `round`, `y` and `height`, its stuffs and the `cell` it belongs to: rooms with no floor between them are one cell. A `wall` has its two rooms `a` and `b` (null: out of doors), the line `from` `to` with b to its right, its `kind` ('wall', 'open', 'glass' or 'outer'), and its `holes`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/ground.js](../../examples/bilkent/ground.js).
 
 ## A cabin, a hold or an oar deck that one can go down into, under the decks of a ship
 
@@ -3692,7 +3692,7 @@ const round = basinArea({ points: roundOutline(0, 0, 4), y: 0, rise: 0.45, jets:
 // layGround({ areas: [round.area, long.area, deep.area], ... }), createBasinWater({ basins: [round, long, deep] })
 ```
 
-**Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js).
+**Shown by:** [bilkent/square.js](../../examples/bilkent/square.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
 
 ## A pool, a basin or a fountain's trough in a court or a garden
 
@@ -7209,7 +7209,7 @@ const marks = roadMarks([
 const ground = layGround({ heightAt: () => 0, rect: { x0: -8, z0: -8, x1: 24, z1: 96 }, areas: marks, base: { surface: 'asphalt', colour: 0x4a4a4c } });
 ```
 
-**Gives back:** Areas for `layGround`; they come after the road's and the pavement's own, which they lie on. **Shown by:** [times-square/ground.js](../../examples/times-square/ground.js).
+**Gives back:** Areas for `layGround`; they come after the road's and the pavement's own, which they lie on. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js), [times-square/ground.js](../../examples/times-square/ground.js).
 
 ## Meat for many, cooked over an open fire
 
@@ -7410,6 +7410,20 @@ bollard(quay, { ring: 12, ahead: 6 }); // twelve in a circle, 6 m from the middl
 ```
 
 **Gives back:** `(into, options) => joints`: a list where it was built more than once.
+
+## One person of my own in clothes of today
+
+`todaysGarments` of `geometry/people/wardrobe-today.js`. The patterns clothes of today are cut by, as kinds of garment beside the engine's older ones (garment-kinds.js): cut straight from the breast to the hem where those are drawn in at the waist, close at the shoulder and the sleeve, closed by a collar at the neck, with their seams told to the material (sewn-lines.js). A look says what someone wears by their names and numbers.
+
+```js
+import { todaysGarments } from 'roamwright/geometry/people/wardrobe-today.js';
+import { createPerson } from 'roamwright/rendering/people/person.js';
+
+const clerk = createPerson({ wears: [{ cut: 'trousers', colour: 0x2f3438 }, { cut: 'crew tee', colour: 0xd8d4c8 }] }, { kinds: todaysGarments() });
+scene.add(clerk.group);
+```
+
+**Shown by:** [bilkent/statue.js](../../examples/bilkent/statue.js).
 
 ## One picture of many trees from every side, for woods far off
 
@@ -8271,7 +8285,7 @@ layFlight({
 for (const flight of flightsAlong([[20, 0, 20], [21, 2, 12], [24, 5, 0]], { width: 2.2, surface: 'stone' })) layFlight(flight).build(faces);
 ```
 
-**Gives back:** `stepAt` is how high one stands on it; `walls` are its cheeks; `solids` its rails as `createSpaces().addSolids` takes them; `build` adds its faces.
+**Gives back:** `stepAt` is how high one stands on it; `walls` are its cheeks; `solids` its rails as `createSpaces().addSolids` takes them; `build` adds its faces. **Shown by:** [bilkent/levels.js](../../examples/bilkent/levels.js).
 
 ## Stocks or a pillory on a square, in a court or before a gaol
 

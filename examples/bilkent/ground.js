@@ -3,7 +3,7 @@
  * @module
  */
 import { groundAround } from 'roamwright/geometry/premises/around-house.js';
-import { groundUnder } from 'roamwright/geometry/premises/building-plan.js';
+import { groundUnder, readBuilding } from 'roamwright/geometry/premises/building-plan.js';
 import { roadMarks } from 'roamwright/geometry/ground/road-marks.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { BEDS, LAWNS, PARKING, PATHS, POINTS, ROADS, WALLS, WOODS } from './data/map.js';
@@ -58,6 +58,25 @@ function zebras() {
   });
 }
 
+// A level place before every door that leads out, for the land to come up to it where nothing is told to stand round that side of the house.
+const PLACE = { half: 1.8, deep: 2.6, blend: 5 };
+function doorPlaces(plan) {
+  const { doors, at, y, turn } = readBuilding(plan),
+    [cos, sin] = [Math.cos(turn), Math.sin(turn)],
+    put = (x, z) => [at[0] + x * cos + z * sin, at[1] - x * sin + z * cos];
+  return doors
+    .filter(({ isOuter, barred, b }) => isOuter && !barred && b === null)
+    .map(({ x, z, nx, nz, y: over }) => ({
+      points: [
+        [-PLACE.half, 0],
+        [PLACE.half, 0],
+        [PLACE.half, PLACE.deep],
+        [-PLACE.half, PLACE.deep],
+      ].map(([along, out]) => put(x + nx * out - nz * along, z + nz * out + nx * along)),
+      ...{ y: y + over, blend: PLACE.blend },
+    }));
+}
+
 /**
  * @param {object[]} plans The buildings that are walked into, each with what stands round it as `around`.
  * @returns {object} The options of `createLaidLand`.
@@ -74,6 +93,7 @@ export function campusGround(plans) {
       ...graded(paths, 0.6, 6),
       ...graded(steps, 0, 3),
       ...LEVELS.map(({ points, y }) => ({ points, y, blend: 3 })),
+      ...plans.flatMap(doorPlaces),
       ...rounds.flatMap(({ grades }) => grades),
     ],
     areas: [

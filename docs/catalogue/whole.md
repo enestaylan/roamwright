@@ -989,7 +989,7 @@ smith.move('walk');
 // each frame: smith.update(seconds);
 ```
 
-**Shown by:** [scenes.js](../../examples/scenes.js).
+**Shown by:** [bilkent/statue.js](../../examples/bilkent/statue.js), [scenes.js](../../examples/scenes.js).
 
 ## One person, of any build, face and dress, as a body on bones
 
