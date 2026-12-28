@@ -24,6 +24,7 @@ export const STILLS = [
   { file: 'camps-and-villages.jpg', path: '/examples/camps-and-villages.html' },
   { file: 'scenes.jpg', path: '/examples/scenes.html' },
   { file: 'modern-town.jpg', path: '/examples/modern-town.html' },
+  { file: 'istanbul-1580.jpg', path: '/examples/istanbul-1580/index.html' },
   { file: 'istanbul-today.jpg', path: '/examples/istanbul-today/index.html', drawn: true },
   { file: 'times-square.jpg', path: '/examples/times-square/index.html', drawn: true },
 ];

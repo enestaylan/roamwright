@@ -85,7 +85,10 @@ export const withoutCard = (options, { onDraw, onCrowd } = {}) => {
     sky: sky === false || typeof sky === 'function' ? sky : () => skyOf(sky),
     ...{ picture: false, warm: false, workers: false },
     ...((people ?? options.roads?.length) && {
-      people: { ...(isRows(people) ? { [rowsAs(people)]: people } : people), createCrowds: crowdsOf(onCrowd) },
+      people: {
+        ...(isRows(people) ? { [rowsAs(people)]: people } : people),
+        createCrowds: Object.assign(crowdsOf(onCrowd), { looks: people?.createCrowds?.looks }),
+      },
     }),
   };
 };

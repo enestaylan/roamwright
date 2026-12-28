@@ -42,6 +42,19 @@ test('createSurfaceMaterialFactory works with defaults (lampWash off) across wal
   assert.doesNotMatch(lightThrough(0.4, 0.3, 0.45), /sunShadow/);
 });
 
+test('the near grain of a jointed surface is of another tile, and its program is its own', () => {
+  const { surfaceMaterial } = createSurfaceMaterialFactory(),
+    tex = new THREE.Texture(),
+    grain = new THREE.Texture(),
+    own = surfaceMaterial({ kind: 'tri', tex, fine: 1.2 }),
+    other = surfaceMaterial({ kind: 'tri', tex, fine: 1.2, grain }),
+    shader = compile(other);
+  assert.equal(shader.uniforms.uGrain.value, grain);
+  assert.match(shader.fragmentShader, /uniform sampler2D uGrain;[^]*texture2D\(uGrain,/);
+  assert.doesNotMatch(compile(own).fragmentShader, /uGrain/);
+  assert.notEqual(own.customProgramCacheKey(), other.customProgramCacheKey());
+});
+
 test('lampWash option enables city lamp map sampling and distinct cache keys', () => {
   const tex = new THREE.DataTexture(new Uint8Array([180, 180, 180, 255]), 1, 1);
   const plain = createSurfaceMaterialFactory({ lampWash: false }).surfaceMaterial({ kind: 'tri', tex, tag: true });

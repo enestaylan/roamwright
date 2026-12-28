@@ -8,10 +8,14 @@ const FILES = {
   'http://town/plain.js': 'export const plain = 1;\n',
 };
 const real = { fetch: globalThis.fetch, create: URL.createObjectURL };
-let written;
+let written, asked;
 beforeEach(() => {
   written = [];
-  globalThis.fetch = async url => ({ ok: url in FILES, status: 404, text: async () => FILES[url] });
+  asked = [];
+  globalThis.fetch = async url => {
+    asked.push(url);
+    return { ok: url in FILES, status: 404, text: async () => FILES[url] };
+  };
   URL.createObjectURL = blob => `blob:${written.push(blob) - 1}`;
 });
 afterEach(() => {
@@ -19,16 +23,21 @@ afterEach(() => {
   URL.createObjectURL = real.create;
 });
 
-test('a module that names what a page maps is given anew, with all that lead to it, and no other', async () => {
+test('each module is asked for once and given anew, with the names of the page written out', async () => {
   const entry = await workerImports('http://town/worker.js', { three: 'http://town/three.js' });
-  assert.equal(written.length, 2);
-  assert.match(entry, /^blob:/);
-  const texts = await Promise.all(written.map(blob => blob.text()));
-  assert.ok(texts[0].includes("from 'http://town/three.js'"));
-  assert.ok(texts[1].includes("from 'blob:0'") && texts[1].includes('plain.js'));
+  assert.deepEqual(asked.toSorted(), Object.keys(FILES).toSorted());
+  const texts = await Promise.all(written.map(blob => blob.text())),
+    named = text => Array.from(text.matchAll(/from '([^']+)'/g), found => found[1]);
+  assert.deepEqual(
+    texts.flatMap(named).filter(name => !name.startsWith('blob:')),
+    ['http://town/three.js'],
+    'a worker asks for nothing else',
+  );
+  const last = texts.at(Number(entry.slice(5)));
+  assert.equal(named(last).length, 2);
+  assert.match(last, /sourceURL=http:\/\/town\/worker\.js/, 'an error in it is told by its own name');
 });
 
-test('a worker that names nothing is loaded from where it is, and one that is missing is told', async () => {
-  assert.equal(await workerImports('http://town/plain.js', { three: 'http://town/three.js' }), 'http://town/plain.js');
+test('a worker that is missing is told', async () => {
   await assert.rejects(workerImports('http://town/none.js', {}), /none\.js: 404/);
 });

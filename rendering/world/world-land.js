@@ -1,6 +1,7 @@
 /**
  * The land of a small world in one call: its ground, the roads that lie on it, and a sea if it has one. Without a word about it, a green
- * valley: hills round a level middle as wide as what stands there.
+ * valley: hills round a level middle as wide as what stands there. Its ground is natural (`createNaturalGround`): a `country`, `areas` that are wet, dry,
+ * stony or worn, and `ways` that feet have trodden; it lies bare round what is built and along the roads, and `growGrass` plants it.
  *
  * ```js
  * const land = createWorldLand({ parent: worldGroup, roads: [{ line: [[-50, 0], [50, 0]], width: 6 }], seed: 7 });
@@ -18,6 +19,7 @@ import { nearestOnRoads } from '../../geometry/towns/home-rows.js';
 import { createNoise } from '../../math/numbers/noise.js';
 import { sstep } from '../../math/numbers/scalar.js';
 import { checkWholeRows } from '../../runtime/kinds/check-rows.js';
+import { createNaturalGround } from '../land/natural-ground.js';
 import { createOpenGroundMaterial } from '../land/open-ground.js';
 import { layRoads } from '../land/road-ribbons.js';
 import { createStreetSurfaces } from '../land/street-surfaces.js';
@@ -39,6 +41,8 @@ const WORN_END = 7, // metres over which a road that leads nowhere runs out into
   MOST_CELLS = 600, // along a side
   LEVEL_ROUND = 18, // metres of level ground round what stands there
   HILLS_WITHIN = 180, // metres farther out the hills have their full height
+  VERGE = Object.freeze({ wide: 1.6, worn: 0.62, soft: 2.2 }), // the ground trodden beside a road, metres and share
+  WALLS = Object.freeze({ worn: 1, soft: 1.7 }), // and round what is built
   BOUND = 0.445; // of the side: how far from the middle one gets
 
 // How far a place lies outside the box round the points, in metres.
@@ -56,22 +60,28 @@ function outsideOf(points) {
  * @param {(x: number, z: number) => number} [options.heightAt] The ground's height, metres; hills round a level middle if not given.
  * @param {number} [options.hills=70] How high those hills are, metres; 0 for a plain.
  * @param {number[][]} [options.keepLevel=[]] Places `[x, z]`, besides the roads, round which they leave the ground level.
- * @param {(x: number, y: number, z: number, up: number, out: THREE.Color) => void} [options.colorAt] Paints a point of the ground; `up` is
- *   1 on the level and 0 on a cliff. Grass and rock if not given.
- * @param {number} [options.grass=0x6b7f4b] The meadows, sRGB hex.
- * @param {number} [options.rock=0x7c7970] Where it is steep.
- * @param {number} [options.sand=0xb5a47e] The ground by the sea.
+ * @param {string} [options.country='meadow'] What lies there where nothing else is said: `meadow`, `steppe`, `lawn`, `heath` or `waste` (`COUNTRIES`).
+ * @param {object[]} [options.areas=[]] Rows of `AREA_FIELDS`: what of it is `dry`, `damp`, `stony` or `worn`.
+ * @param {object[]} [options.ways=[]] Rows of `WAY_FIELDS`: paths that feet have trodden over it, unlike `roads`, which were laid.
+ * @param {object} [options.tones] Colours of its soil over the country's, sRGB hex: `grass`, `straw`, `earth`, `stones`, `rock`, `sand`.
+ * @param {(x: number, y: number, z: number, up: number, out: THREE.Color) => void} [options.colorAt] Paints the ground by hand instead, point by point,
+ *   and no grass grows; `up` is 1 on the level and 0 on a cliff.
  * @param {number} [options.shallows=0x6b9c98] The sea over its shallows.
  * @param {number} [options.deep=0x235465] The sea where it is deep.
  * @param {object} [options.roadColours] The colours of the roads and the grass beside them, as `createStreetSurfaces` takes them.
  * @param {number | null} [options.sea=null] The height of a sea, metres; null for none.
  * @param {number} [options.bound] How far from the middle the visitor gets, metres; not quite to the land's edge if not given.
+ * @param {number} [options.rim=size/2] How far from the middle the haze closes over the land's end, metres; 0 where the world lays lands of its own beyond it.
  * @param {{ name?: string, line: number[][], width?: number, surface?: 'earth' | 'cobbles' }[]} [options.roads=[]] Roads, `width` 5 m and of
  *   earth if they do not say.
  * @param {number} [options.seed=0] Decides what is left to chance; the world's own unless given.
- * @param {THREE.Material} [options.material] What the ground is drawn with, in the colours of its points.
- * @returns {{ mesh: THREE.Mesh, groundAt: (x: number, z: number) => number, seaLevel: number | null, size: number, bound: number,
- *   roads: object[], update: (elapsed: number) => void }} `groundAt` reads the ground as it is drawn; `update`, once a frame, moves the sea.
+ * @param {THREE.Material} [options.material] What the ground is drawn with instead.
+ * @param {{ pooled: () => boolean, run: Function } | null} [options.workers=null] A pool (`createWorldWorkers`) that paints the ground's map.
+ * @param {object} [options.surfaces] The uniforms of the world's surfaces (`createBuildingStuffs`): how wet it is.
+ * @returns {{ mesh: THREE.Mesh, groundAt: (x: number, z: number) => number, seaLevel: number | null, size: number, bound: number, rim: number,
+ *   roads: object[], cover: (() => object) | null, settle: (outlines?: { points: number[][] }[]) => Promise<void>, update: (elapsed: number) => void }}
+ *   `groundAt` reads the ground as it is drawn; `cover()` is what lies on it (`createNaturalCover`), null where it is painted by hand; `settle`, once what
+ *   is built there is known, lays that ground bare and paints it all; `update`, once a frame, moves the sea.
  * @throws {TypeError} In one line, for a road that is wrong.
  */
 export function createWorldLand({
@@ -80,46 +90,54 @@ export function createWorldLand({
   heightAt,
   hills = 70,
   keepLevel = [],
+  country,
+  areas,
+  ways = [],
+  tones,
   colorAt,
-  grass = 0x6b7f4b,
-  rock = 0x7c7970,
-  sand = 0xb5a47e,
   shallows = 0x6b9c98,
   deep = 0x235465,
   roadColours,
   sea = null,
   bound = Math.round(size * BOUND),
+  rim = size / 2,
   roads = [],
   seed = 0,
-  material = createOpenGroundMaterial(),
+  material,
+  workers = null,
+  surfaces,
 }) {
   checkWholeRows('createWorldLand', 'roads', roads, ROAD_FIELDS);
   const noise = createNoise(seed),
     away = outsideOf([...roads.flatMap(({ line }) => line), ...keepLevel]),
     valley = (x, z) => hills * noise.fbm(x * 0.006, z * 0.006, 4, 1) * sstep(LEVEL_ROUND, LEVEL_ROUND + HILLS_WITHIN, away(x, z)),
     height = heightAt ?? valley,
-    [GRASS, ROCK, SAND] = [grass, rock, sand].map(hex => new THREE.Color(hex));
+    verges = roads.map(({ line, width = ROAD_WIDTH }) => ({ line, width: width + VERGE.wide, worn: VERGE.worn, soft: VERGE.soft })),
+    natural =
+      !(colorAt || material) &&
+      createNaturalGround({ country, areas, ways: [...verges, ...ways], tones, seed, span: size, sea, workers, uniforms: surfaces }),
+    seen = [0, 0, 0];
+  // The colours of its points: what a map of it shows, for a natural ground is drawn from its own.
   function paint(x, y, z, up, out) {
-    out.copy(GRASS).lerp(ROCK, 1 - sstep(0.7, 0.92, up));
-    if (sea !== null) out.lerp(SAND, 1 - sstep(sea + 0.6, sea + 2.2, y + noise.vnoise(x * 0.05, z * 0.05, 5)));
-    out.multiplyScalar(0.8 + 0.22 * noise.vnoise(x * 0.12, z * 0.12, 3) + 0.18 * noise.vnoise(x * 0.015, z * 0.015, 4));
+    natural.cover().colorAt(x, z, seen);
+    out.setRGB(seen[0] / 255, seen[1] / 255, seen[2] / 255, THREE.SRGBColorSpace);
   }
   const mesh = createHeightfieldMesh({
       size,
       segs: Math.min(MOST_CELLS, Math.round(size / CELL)),
       heightAt: height,
-      colorAt: colorAt ?? paint,
-      material,
+      colorAt: colorAt ?? (natural ? paint : undefined),
+      material: natural ? natural.material : (material ?? createOpenGroundMaterial()),
     }),
     groundAt = heightfieldSampler(mesh.geometry, height);
   mesh.matrixAutoUpdate = false;
   parent.add(mesh);
 
   if (roads.length) {
-    const { verge, ...surfaces } = createStreetSurfaces(roadColours);
+    const { verge, ...laidWith } = createStreetSurfaces({ ...(natural && { verge: natural.cover().tones.earth }), ...roadColours });
     for (const road of roads) {
       const { line, width = ROAD_WIDTH, surface = 'earth' } = road,
-        { material: laid, tone } = surfaces[surface],
+        { material: laid, tone } = laidWith[surface],
         [first, last] = [line[0], line.at(-1)],
         isRing = Math.hypot(last[0] - first[0], last[1] - first[1]) < width,
         others = roads.filter(other => other !== road),
@@ -150,7 +168,10 @@ export function createWorldLand({
     seaLevel: sea,
     size,
     bound,
+    rim,
     roads,
+    cover: natural ? natural.cover : null,
+    settle: async (outlines = []) => natural && (await natural.paint(outlines.map(({ points }) => ({ points, ...WALLS })))),
     update(elapsed) {
       if (water) water.timeUniform.value = elapsed;
     },
