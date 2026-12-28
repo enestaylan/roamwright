@@ -1,5 +1,5 @@
 /**
- * What `things.html` draws: things built by their names, or whole halls (`{ hall: { ...the words of tieredHall } }`), on a floor before a wall, in even
+ * What `things.html` draws: things built by their names, parts by the address of their module (`{ part, from }`), or whole halls (`{ hall: { ...the words of tieredHall } }`), on a floor before a wall, in even
  * daylight with one low sun.
  * @module
  */
@@ -44,19 +44,23 @@ sun.shadow.normalBias = 0.02;
 scene.add(sun, sun.target, floor, wall);
 let shown = null;
 
-window.stand = ({ rows }) => {
+window.stand = async ({ rows }) => {
   if (!rows) return []; // a shot of `cells` sets each up as it is drawn
+  const parts = await Promise.all(
+    rows.map(({ from, part }) => from && import(new URL(`../${from}`, import.meta.url).href).then(own => own[part])),
+  );
   shown?.traverse(({ geometry }) => geometry?.dispose());
   shown?.removeFromParent();
   shown = new THREE.Group();
   scene.add(shown);
   const into = Object.fromEntries(Object.keys(materials).map(stuff => [stuff, new GB()])),
     drawn = () => Object.values(into).reduce((sum, builder) => sum + builder.drawn, 0) / 3,
-    told = rows.map(({ thing, hall, x = 0, y = 0, z = 0, yaw = 0, ...words }) => {
+    told = rows.map(({ thing, hall, part, from: _, x = 0, y = 0, z = 0, yaw = 0, ...words }, i) => {
       const before = drawn();
       if (hall) tieredHall({ ...startRoom('hall', { x, z }), B: into }, hall);
+      else if (part) parts[i](into, { at: standing(x, y, z, yaw), ...words });
       else buildThing(into, thing, { at: standing(x, y, z, yaw), ...words });
-      return { thing: thing ?? 'tieredHall', triangles: Math.round(drawn() - before) };
+      return { thing: thing ?? part ?? 'tieredHall', triangles: Math.round(drawn() - before) };
     });
   for (const [stuff, builder] of Object.entries(into)) {
     if (!builder.count) continue;
@@ -112,12 +116,12 @@ function draw(
   };
 }
 
-window.look = ({ cells, cols = cells?.length, ...shot }) => {
+window.look = async ({ cells, cols = cells?.length, ...shot }) => {
   if (!cells) return draw(shot, [0, 0, innerWidth, innerHeight]);
   const [wide, high] = [Math.floor(innerWidth / cols), Math.floor(innerHeight / Math.ceil(cells.length / cols))];
-  return cells.map((cell, i) => ({
-    made: window.stand(cell),
-    ...draw(cell, [(i % cols) * wide, Math.floor(i / cols) * high, wide, high]),
-  }));
+  const told = [];
+  for (const [i, cell] of cells.entries())
+    told.push({ made: await window.stand(cell), ...draw(cell, [(i % cols) * wide, Math.floor(i / cols) * high, wide, high]) });
+  return told;
 };
 window.done = true;

@@ -30,7 +30,7 @@ export const hangingHoop = definePart(
   {
     wide: [1.6, 0.2, 12, 'm'],
     drop: [1.4, 0.05, 30, 'm'], // from the ceiling to its middle
-    strips: [14, 1, 80],
+    strips: [10, 1, 80],
     strip: [0.035, 0.005, 1.5, 'm'], // how broad each is
     loose: [0.09, 0, 0.6, 'm'], // how far they wander in and out and up and down
     waves: [5, 1, 40], // how often, to a turn
@@ -89,7 +89,8 @@ export const hangingHoop = definePart(
     });
     if (lit)
       within(into, 'glow', own, builder => {
-        const line = places(detail ? 14 : 28).map(([x, z]) => [x * (radius - thick), -drop, z * (radius - thick)]);
+        const within = radius - thick / 2 - loose * 0.55 - 0.02, // clear of the strips, and seen between them
+          line = places(detail ? 14 : 28).map(([x, z]) => [x * within, -drop, z * within]);
         metalBench(builder, own, glow).tube(line, { thick: Math.min(0.03, Math.max(0.012, strip * 0.5)), closed: true, tone: 1 });
       });
     within(into, 'iron', own, builder => {
