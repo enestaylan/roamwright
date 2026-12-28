@@ -14,7 +14,8 @@ import { installShadowDepth, shadowDepthFor } from 'roamwright/rendering/materia
 import { createSkyOcclusionShader } from 'roamwright/rendering/light/sky-occlusion.js';
 import { createStainMaterial } from 'roamwright/rendering/materials/stain-material.js';
 import { createSurfaceMaterialFactory } from 'roamwright/rendering/materials/surface-material.js';
-import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
+import { cityUniforms, createCityMaterial } from 'roamwright/rendering/towns/city-material.js';
+import { ringOfFloods } from 'roamwright/rendering/light/flood-light.js';
 import { ANY_WORLD, putUnderLamps } from 'roamwright/rendering/light/lamp-light.js';
 
 function makeTex() {
@@ -172,6 +173,7 @@ export function run(canvas) {
         allMaterials.push(
           putUnderLamps(new THREE.MeshStandardMaterial({ vertexColors: true }), { ...cityUniforms(), uLampRise }, ANY_WORLD),
         );
+      allMaterials.push(createCityMaterial(cityUniforms(), { floods: ringOfFloods({ x: 0, z: 0, away: 9 }) }));
       if (depthLeaf) allMaterials.push(depthLeaf);
       if (distLeaf) allMaterials.push(distLeaf);
 

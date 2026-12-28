@@ -51,7 +51,7 @@ const NO_START = new Set(['sit', 'kneel', 'ground', 'ride', 'cycle', 'hang', 'wr
 const VARIETY = { arms: 0.2, sway: 0.3, hips: 0.25, lift: 0.15, narrow: 0.3, elbow: 0.3, lean: 0.015 };
 
 // What a crowd's people do that is posed here; any other focus is looked for among the movements a world told (movement.js).
-const OWN = new Set(['walk', 'talk', 'wait', 'sell', 'buy', 'well', 'crank', 'sit', 'kneel', 'ground', 'ride', 'cycle', 'phone', 'snap', 'beckon', 'hang', 'writhe', 'fight', 'ready', 'guidePlough', 'pullPlough', 'driveWagon']); // prettier-ignore
+const OWN = new Set(['walk', 'talk', 'wait', 'sell', 'buy', 'well', 'crank', 'sit', 'kneel', 'ground', 'ride', 'cycle', 'phone', 'snap', 'beckon', 'hang', 'writhe', 'fight', 'ready', 'guidePlough', 'pullPlough', 'driveWagon', 'play', 'serve']); // prettier-ignore
 const _told = { t: 0, own: 0, rest: 0, shift: 0, pace: 1, reach: 1, weight: 0 };
 const CLOAK_BACK = { sits: 0.5, kneels: 0.75, ground: 0.9 }; // radians a cloak lies back over what its wearer is on
 

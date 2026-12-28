@@ -3615,7 +3615,7 @@ const viewport = createViewportSizer({ renderer, width: () => innerWidth, height
 viewport.resize();
 ```
 
-**Gives back:** `drawnSize` gives the picture's size, pixels.
+**Gives back:** `drawnSize` gives the picture's size, pixels. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js).
 
 ## A picture that keeps its frame rate on every device
 
@@ -5467,6 +5467,20 @@ console.log(way.down > 1); // true: half a second into its fall
 
 **Gives back:** `at`: how far it has gone out over the edge, how far down, and how far it has turned over, so long after it is let go; `falls`: when it leaves the edge.
 
+## A waiter with a tray, a street seller or a street musician among a town's people
+
+`tradesOf` of `geometry/people/street-trades.js`. Those whose work is in the streets of today, as looks beside the everyday ones (looks-today.js): a waiter with a tray, sellers in their aprons' colours, a player with a long-necked lute, one in a cap and one in a scarf. They are met only where a world puts them, by the part they have there: a seat whose `role` is `serve`, `sell` or `play` (`createOpenWalkers`' `seats`).
+
+```js
+import { tradesOf } from 'roamwright/geometry/people/street-trades.js';
+
+const trades = tradesOf('waiter', 'lute player'); // for `createStreetLife({ characters: trades, ... })`
+const seats = [{ x: 4, z: 2, yaw: 0, role: 'serve' }, { x: 9, z: -3, yaw: 1.2, role: 'play' }];
+const mine = { ...trades[1], name: 'my player', has: [['lute', 0x3a2a1c], ['cap', 0x7a2f2a]] }; // another player, by a row of one's own
+```
+
+**Gives back:** For `characters` of `createStreetLife` or `todaysCrowd`. **Shown by:** [istanbul-today/life.js](../../examples/istanbul-today/life.js).
+
 ## A walk of boards on piles round a pond or along a bank
 
 `boardwalk` of `geometry/towns/boardwalk-parts.js`. A walk of boards on piles along a bank, as a part of a recipe: straight, bent, or right round a pond. It lies level and its piles go down to whatever is under them. It says what carries a walker, what stops one, and where a lamp hangs. Worker-safe.
@@ -6203,6 +6217,26 @@ const other = createFigureBuilder().buildBody({ garb: 'tunic' }, 7, 1); // or on
 const bends = { left: -1, right: -1, bones: BONES }; // no fingers of theirs bend
 putParts(other, { parts }, { detail: 1, seed: 7, skin: [0.6, 0.4, 0.3], bends, hand: { count: 4 }, larger: 1 });
 console.log(other.joints.head.crown);
+```
+
+## Balconies of iron, stone or glass on a house front, with flowers, washing and air conditioners
+
+`buildBalcony` of `geometry/towns/city-balconies.js`. The balconies of a town of today and what people keep on them. `says where a front has them: in columns, along whole storeys, in the middle or here and there, some left out and some of another make than the house's own. {@link buildBalcony` makes one, one window broad or many: behind iron bars, straight or bellied, behind stone balusters, a wall or glass, glazed in, or no more than a rail before a door; on brackets, on mouldings or on iron struts; with flowers, washing and an air conditioner. More plainly farther off. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildBalcony } from 'roamwright/geometry/towns/city-balconies.js';
+import { CITY_STYLES, dressHouse } from 'roamwright/geometry/towns/city-styles.js';
+import { createHash, mulberry32 } from 'roamwright/math/numbers/random.js';
+
+const walls = new CityFaces(),
+  random = mulberry32(3),
+  style = CITY_STYLES.apartment,
+  work = { walls, glass: new CityFaces(), style, dress: dressHouse(style, 110, random), level: 0, chance: createHash(3) };
+buildBalcony(work, [0, 1.8], 4); // iron bars on two brackets
+buildBalcony(work, [3, 9], 4, { kind: 'stone', foot: 'moulding', depth: 0.9, things: { plants: 0.7 } }); // a long one, of a great house
+buildBalcony(work, [10, 12.4], 4, { kind: 'closed', foot: 'struts', things: { cooler: 1 } }); // glazed in to win a room
+buildBalcony(work, [13, 15], 4, { kind: 'bellied', things: { washing: 1, plants: 0.4 } });
 ```
 
 ## Barnacles on a beast, a hull or a rock
@@ -8523,6 +8557,25 @@ fall.update(12.5); // each frame, with the clock's seconds
 ```
 
 **Gives back:** `group`, `update`, `dispose`. **Ends:** `dispose()`.
+
+## Strings of lights, lanterns, pennants or wires across a street, from house to house
+
+`buildGarland` of `geometry/towns/street-garlands.js`. What hangs on lines over and along a street of any time: strings of bulbs, paper lanterns, pennants and bare wires from wall to wall, and ropes between posts. `finds the walls on both sides of a street to hang them from, {@link buildGarland` makes one, and `garlandGlows` is the light it throws on the ground by night. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildGarland } from 'roamwright/geometry/towns/street-garlands.js';
+
+const faces = new CityFaces();
+const span = { from: [0, 5, 0], to: [9, 5.4, 2] };
+buildGarland(faces, span); // a string of warm bulbs
+buildGarland(faces, { ...span, hangs: 'lanterns', every: 1.5, sag: 0.9, colours: [0xc23a2c, 0xe0a030] }); // paper lanterns for a feast
+buildGarland(faces, { ...span, hangs: 'pennants', every: 0.3, colours: [0xb8322c, 0xe8e2d2, 0x2f5d8a] }); // for a fair
+buildGarland(faces, { ...span, hangs: 'none', sag: 0.15, thick: 0.012 }); // a wire between two houses
+buildGarland(faces, { from: [0, 0.95, 4], to: [2, 0.95, 4], hangs: 'none', sag: 0.22, thick: 0.022, line: 0x7a1f28, posts: 0.95 }); // a rope for a queue
+```
+
+**Shown by:** [istanbul-today/square.js](../../examples/istanbul-today/square.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
 
 ## Tables and chairs of a cafe on a pavement, a terrace or a square
 

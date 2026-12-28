@@ -384,15 +384,23 @@ export function drawMapGlyph(ctx, id, x, y, scale, { font = DEFAULT_MAP_FONT, ex
  * @param {object} [options]
  * @param {boolean} [options.italic=false]
  * @param {string} [options.color=MAP_COLORS.paper]
+ * @param {string} [options.halo] The edge round the letters, which parts them from what lies under them: dark unless given.
  * @param {CanvasTextAlign} [options.align='center']
  * @param {string} [options.font=DEFAULT_MAP_FONT]
  */
-export function drawMapLabel(ctx, text, x, y, px, { italic = false, color, align, font = DEFAULT_MAP_FONT } = {}) {
+export function drawMapLabel(
+  ctx,
+  text,
+  x,
+  y,
+  px,
+  { italic = false, color, halo = 'rgba(6,12,14,.85)', align, font = DEFAULT_MAP_FONT } = {},
+) {
   ctx.font = (italic ? 'italic ' : '') + px + 'px ' + font;
   ctx.textAlign = align || 'center';
   ctx.textBaseline = 'middle';
   ctx.lineWidth = px * 0.28;
-  ctx.strokeStyle = 'rgba(6,12,14,.85)';
+  ctx.strokeStyle = halo;
   ctx.strokeText(text, x, y);
   ctx.fillStyle = color || MAP_COLORS.paper;
   ctx.fillText(text, x, y);

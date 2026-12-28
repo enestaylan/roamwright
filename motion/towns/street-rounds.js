@@ -68,3 +68,35 @@ export function stopsOn(net, round, length, every = 2) {
   });
   return stops;
 }
+
+/**
+ * The rounds of a quarter as `planQuarter` lays it, with a quay in front, one avenue along it and one that leads away from the water: the trams go along the
+ * quay and back by the avenue, the buses along the other avenue and round one side of the quarter.
+ *
+ * @param {ReturnType<typeof import('../../geometry/towns/street-plan.js').planStreets>} plan The plan.
+ * @param {ReturnType<typeof import('./street-lanes.js').streetLanes>} net Its lanes.
+ * @param {{ trams?: number, buses?: number }} [counts] How many go on each: two trams and three buses unless told; with 0 there is no such round.
+ * @returns {{ kind: object, count: number, round: object, stops: Map<number, number> }[]} For `createStreetTraffic`; empty where the plan has no such
+ *   streets. The trams' comes first, if there is one.
+ */
+export function quarterRounds(plan, net, { trams = 2, buses = 3 } = {}) {
+  const lineOf = (kind, back) =>
+      plan.legs.find(({ kind: is, way: { pts } }) => {
+        const [a, b] = [pts[0], pts.at(-1)];
+        return is === kind && Math.abs(b[1] - a[1]) > Math.abs(b[0] - a[0]) === back;
+      })?.line,
+    lines = [lineOf('quay', false), lineOf('avenue', false), lineOf('avenue', true)];
+  if (lines.includes(undefined)) return [];
+  const [quay, avenue, away] = lines.map(line => junctionsAlong(plan, line)),
+    shared = quay.filter(node => plan.nodes[node].legs.length > 2),
+    middle = away.find(node => avenue.includes(node)),
+    going = ({ name }, count, corners) => {
+      const kind = ROUND_KINDS[name],
+        round = wideRound(net, corners);
+      return { kind, count, round, stops: stopsOn(net, round, kind.length) };
+    };
+  return [
+    ...(trams ? [going(ROUND_KINDS.tram, trams, [shared[0], shared.at(-1), avenue.at(-1), avenue[0]])] : []),
+    ...(buses ? [going(ROUND_KINDS.bus, buses, [away[0], quay.at(-1), avenue.at(-1), middle])] : []),
+  ];
+}
