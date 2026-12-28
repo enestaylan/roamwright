@@ -4527,6 +4527,22 @@ sprig(green); // juniper
 sprig(green, { long: 0.18, leaf: 0.03, broad: 0.5, leaves: 9, green: 0x6d8a4a }); // an olive branch
 ```
 
+## A square lit by its screens and advertisements, by day, at dusk and by night
+
+`createLitScreens` of `rendering/light/lit-screens.js`. The screens of a square in one call: drawn, moving, and lighting the ground, the fronts, the cars and the people round them. By day they are as bright as a white wall in the sun and hardly light anything; at dusk they take over, and by night the place has its light from them.
+
+```js
+import { createLitScreens } from 'roamwright/rendering/light/lit-screens.js';
+
+const screens = createLitScreens([{ line: [[0, 0], [14, 0]], up: [5, 13] }, { line: [[20, -8], [20, 0], [34, 0]], up: [5, 18] }], {
+  ...{ words: ['OROLO', 'Tansy'], lines: ['Rain by nightfall'], renderer, uniforms: city, bounds: { x0: -40, x1: 60, z0: -40, z1: 60 } },
+}); // `city`: `cityUniforms()`
+scene.add(screens.mesh);
+loop(({ seconds }) => screens.update(seconds, 0.2)); // the day, from 1 at noon to 0 by night
+```
+
+**Gives back:** The screens. `update` once a frame: at which second, and how much day there is, 1 to 0. **Shown by:** [times-square/world.js](../../examples/times-square/world.js).
+
 ## A squat tower of rough slabs, a broch, a hunched or bowed wall, fossils in a stone face
 
 `rakedWalls` of `geometry/towns/raked-parts.js`. Squat, misshapen towers of rough slabs: four faces that rake in from a broad foot, each bowed its own way, hunched over to one side, course on course of slabs no two of which lie true; and the shells and backbones of old seas that stand out of the stone. A broch, a hermit's tower, a worn stepped tomb. Worker-safe.
@@ -4612,7 +4628,7 @@ import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
 import { stepStand } from 'roamwright/geometry/towns/step-stand.js';
 
 // glass steps alight from within, spreading towards the back, panes at the sides
-const glow = stepStand({ x: 0, z: 0, yaw: 0, width: 10, back: 16, deep: 18, high: 5, steps: 28, tread: { surface: 'signal', colour: 0xc8102e } });
+const glow = stepStand({ x: 0, z: 0, yaw: 0, width: 10, back: 16, deep: 18, high: 5, steps: 28, tread: { surface: 'signal', colour: 0xc8102e }, strip: {} });
 // three high rows of boards on a court
 stepStand({ x: 30, z: 0, yaw: Math.PI / 2, width: 24, deep: 4, high: 1.5, steps: 3, tread: { surface: 'wood', colour: 0x9a7650 }, sides: 'none' });
 // steps of stone before a hall, low walls beside them
@@ -5173,6 +5189,25 @@ flagFloor(into, { ahead: 3, wide: 14, deep: 5, size: 1.2 });
 roundTower(into, { aside: 9, pair: true, wide: 5, high: 9, loops: 6 });
 stairFlight(into, { ahead: -9, long: 6, rise: 3, wide: 4, cheek: 0.5 }); // up to its back
 ```
+
+## A wall of moving light on a front, round a corner or round a drum
+
+`arcLine` of `geometry/towns/screen-walls.js`. Walls of moving light as shapes: a screen follows any line on the ground plan, so it lies flat on a front, bends with it, folds round a corner or closes round a drum; it can be one picture or a wall of boards, have windows left free in it, stand before the wall on a frame of steel. What it shows is `rendering/light/screens.js`'s. Worker-safe.
+
+```js
+import { arcLine, buildScreens } from 'roamwright/geometry/towns/screen-walls.js';
+
+const { panels, face } = buildScreens([
+  { line: [[0, 0], [14, 0]], up: [5, 13] }, // flat, looking to +z
+  { line: [[20, -8], [20, 0], [34, 0]], up: [5, 18] }, // folded round a corner
+  { line: arcLine([50, 0], 9, 0.2, Math.PI - 0.2), up: [10, 40], holes: { size: 1.7, apart: [5, 6] } }, // round a drum
+  { line: [[60, 0], [100, 0]], up: [4.5, 17], cells: [4, 2] }, // eight boards
+]);
+panels.length; // 11
+face.index.length / 3; // its triangles
+```
+
+**Gives back:** The points, as `ScreenRow` wants them. **Shown by:** [times-square/signs.js](../../examples/times-square/signs.js).
 
 ## A wall of obsidian or black glass in a cliff, with shapes that move inside it
 
@@ -7456,6 +7491,27 @@ loose.update(eye); // each frame: the camera's place in the group's frame
 ```
 
 **Gives back:** `solidFaces` gives the faces of those as large as `least`, laid as they lie, for the ground that is walked on.
+
+## Screens and advertisements that move, lit walls, letters that run round a building
+
+`createScreens` of `rendering/light/screens.js`. Walls of moving light: any number of screens of any shape (`geometry/towns/screen-walls.js`), each with pictures of its own that move and are cut one to the next, letters that run along it, and near by the lamps it is made of; all in one draw. The light they throw on what is round them is `screen-light.js`'s.
+
+```js
+import { createScreens } from 'roamwright/rendering/light/screens.js';
+
+const screens = createScreens(
+  [
+    { line: [[0, 0], [14, 0]], up: [5, 13], show: { shots: ['silk', 'bottle'], words: [0, 1] } },
+    { line: [[20, -8], [20, 0], [34, 0]], up: [5, 18] }, // folded round a corner, all kinds by turns
+    { line: [[0, 0.1], [14, 0.1]], up: [3.4, 4.4], show: { run: 3, colours: 6 } }, // letters that run
+  ],
+  { words: ['VELOUR', 'Nimbus', 'KITE & CO'], lines: ['Rain by nightfall', 'The harbour line is open again'] },
+);
+scene.add(screens.mesh);
+loop(({ seconds }) => screens.update(seconds));
+```
+
+**Gives back:** `mesh`: all of them; `update` shows them as they are at a time. **Ends:** `dispose()`.
 
 ## Sea shells, on a beach, an altar or a sill
 

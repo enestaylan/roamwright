@@ -57,3 +57,12 @@ test('panes, walls and nothing at its sides are three things to look at', () => 
   assert.deepEqual([counts[1][1], counts[2][1]], [0, 0]);
   assert.ok(counts[1][0] > counts[2][0] && counts[0][0] > counts[2][0]);
 });
+
+test('a strip along every step tells steps of one colour apart', () => {
+  const count = strip => {
+    const walls = new CityFaces();
+    stepStand({ ...glow, sides: 'none', strip }).build(walls, new CityFaces());
+    return walls.faces;
+  };
+  assert.equal(count({}) - count(null), glow.steps * 3);
+});

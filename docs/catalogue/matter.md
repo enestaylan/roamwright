@@ -490,7 +490,7 @@ const uniforms = cityUniforms(),
 uniforms.uWet.value = 1; // it has rained
 ```
 
-**Gives back:** `uWet`: 0 dry to 1 in the rain; `uNight`: 0 by day to 1; `uLampMap` and `uLampRect`: the lamps' light over the ground (`lampTexels`, `lampMapTexture`), its red the street lamps' in the colour `uLampColour`, linear, its green, blue and alpha that of shop windows and of signs in the columns of `uGlowColours` (`glowTexels`); `uBeamMap` and `uBeamRect`: the lamps of what drives by (`street-beams.js`); `uStreet`: the height of the streets, metres, over which the lamps hang; `uMirror`, `uMirrorAt` and `uMirrorOn`: the street as wet ground mirrors it, the matrix from the world to that picture, and 1 while there is one (`city-wet-mirror.js`); `uPlain`: 1 while the town is drawn for that picture, where nobody sees the grain of a wall or what stands in a room, and 0 else. **Shown by:** [modern-town-traffic.js](../../examples/modern-town-traffic.js), [modern-town.js](../../examples/modern-town.js).
+**Gives back:** `uWet`: 0 dry to 1 in the rain; `uNight`: 0 by day to 1; `uLampMap` and `uLampRect`: the lamps' light over the ground (`lampTexels`, `lampMapTexture`), its red the street lamps' in the colour `uLampColour`, linear, its green, blue and alpha that of shop windows and of signs in the columns of `uGlowColours` (`glowTexels`); `uBeamMap` and `uBeamRect`: the lamps of what drives by (`street-beams.js`); `uStreet`: the height of the streets, metres, over which the lamps hang; `uMirror`, `uMirrorAt` and `uMirrorOn`: the street as wet ground mirrors it, the matrix from the world to that picture, and 1 while there is one (`city-wet-mirror.js`); `uPolish`: how smooth many feet and wheels have worn the ground, 0 to 1: so much of that picture it shows when it is dry, blurred; `uPlain`: 1 while the town is drawn for that picture, where nobody sees the grain of a wall or what stands in a room, and 0 else; and the light of screens on the town's fronts, dark until there is some (`screenLightUniforms`). **Shown by:** [modern-town-traffic.js](../../examples/modern-town-traffic.js), [modern-town.js](../../examples/modern-town.js).
 
 ## Broken stone at the foot of a cliff
 
@@ -1145,6 +1145,22 @@ const lightGround = createGroundLight({
 ```
 
 **Gives back:** The step.
+
+## The light of screens and large signs on a street, in their own colours
+
+`createScreenLight` of `rendering/light/screen-light.js`. The light that screens throw on the street: on the ground, the houses, the cars and the people, each in the colours that the screens show at that moment and from the side they stand on. Every time it is told to, the card reckons how bright each screen is by now, and from that the light at every few metres of the place and at several heights, once for all that stands there; a material then only looks it up, so forty screens cost a wall no more than one.
+
+```js
+import { createScreenLight } from 'roamwright/rendering/light/screen-light.js';
+
+const light = createScreenLight(screens, { bounds: { x0: -40, x1: 60, z0: -40, z1: 60 }, uniforms: city }); // `cityUniforms()`
+loop(({ seconds, renderer }) => {
+  screens.update(seconds);
+  light.update(renderer);
+});
+```
+
+**Gives back:** `update`, once a frame, reckons it as the screens are now, one of its heights after the other; all at once the first time, and where it is told `whole`. **Ends:** `dispose()`.
 
 ## The mottled colour of a bare hide
 

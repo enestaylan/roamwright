@@ -339,7 +339,7 @@ const uniforms = cityUniforms(),
 mirror.draw(0, true, 0); // before each frame: the road's height, whether it is wet, and the frame's number
 ```
 
-**Gives back:** `draw`, before each frame: `level`, the road's height in metres near the viewer; `on`, whether the ground is wet and the viewer near enough to see it. `size`, when the screen's size has changed. **Ends:** `dispose()`. **Shown by:** [modern-town.js](../../examples/modern-town.js).
+**Gives back:** `draw`, before each frame: `level`, the road's height in metres near the viewer; `on`, whether the ground is wet and the viewer near enough to see it. `size`, when the screen's size has changed. **Ends:** `dispose()`. **Shown by:** [modern-town.js](../../examples/modern-town.js), [times-square/world.js](../../examples/times-square/world.js).
 
 ## A world's slow work done by workers
 

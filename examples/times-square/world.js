@@ -14,13 +14,16 @@ import { cityGlassUniforms, createCityGlass } from 'roamwright/rendering/towns/c
 import { cityUniforms, createCityMaterial } from 'roamwright/rendering/towns/city-material.js';
 import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
 import { createCityQuarterView } from 'roamwright/rendering/towns/city-quarter-view.js';
+import { createWetStreetMirror } from 'roamwright/rendering/towns/city-wet-mirror.js';
 import { lightStreets } from 'roamwright/rendering/towns/street-light-map.js';
 import { createLaidLand } from 'roamwright/rendering/world/laid-land.js';
+import { createLitScreens } from 'roamwright/rendering/light/lit-screens.js';
 import { BARE_PAGE } from 'roamwright/rendering/world/world-parts.js';
 import { createTownAir } from './air.js';
 import { fittings, ground, redSteps } from './ground.js';
 import { CREDITS, STREETS } from './map.js';
 import { places, views } from './place.js';
+import { lines, screens, words } from './signs.js';
 import { beyond, homes, houses } from './towers.js';
 
 const uniforms = cityUniforms(),
@@ -30,7 +33,8 @@ const uniforms = cityUniforms(),
 
 let frame = () => {};
 function build(world) {
-  const { worldGroup: group, renderer, camera, seed } = world,
+  const { worldGroup: group, renderer, scene, camera, seed } = world,
+    mirror = createWetStreetMirror({ renderer, scene, camera, uniforms, bounds: { x0: -150, x1: 130, back: -240, edge: 250 } }),
     quarter = {
       ...{ houses, landmarks: [], fittings: { items: fittings } },
       pieces: fittings.map(({ x, z }, of) => ({ kind: 'fittings', of, x, z })),
@@ -44,10 +48,17 @@ function build(world) {
   lightStreets(uniforms, { items: fittings, houses });
   camera.layers.enable(RENDER_LAYERS.unmirrored);
   redSteps.build(walls, panes);
-  group.add(cityMesh(walls, solid), cityMesh(panes, createCityGlass(glassUniforms)));
+  const signs = createLitScreens(screens, { words, lines, renderer, uniforms, faces: walls });
+  group.add(signs.mesh, cityMesh(walls, solid), cityMesh(panes, createCityGlass(glassUniforms)));
   addHouses(world.spaces, redSteps.solids, { room: 0.2 });
+  let count = 0;
   frame = () => {
     tellAir(world.sky);
+    const { day } = world.sky.env;
+    signs.update(performance.now() / 1000, day);
+    // by night the worn plates and the asphalt mirror the screens
+    uniforms.uPolish.value = 0.5 * (1 - day);
+    mirror.draw(0, camera.position.y < 40 && (day < 0.9 || uniforms.uWet.value > 0.05), count++);
     world.canvas.dataset.settled = String(view.update(camera.position));
   };
 }

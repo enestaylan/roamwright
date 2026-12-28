@@ -60,7 +60,7 @@ const LEAST_TIER = 6; // metres from the edge to the middle of a part that steps
  *   row (`like`) with some of its fields changed; found from use, age and height if not given.
  * @property {HouseTier[]} [tiers] The parts it is made of, in place of those drawn by rule: a podium with a slab on it, a crown that steps
  *   back at heights of its own, two towers on one foot.
- * @property {Array<'street' | 'party' | 'court'>} [sides] What each side looks at; all a street if not given.
+ * @property {Array<'street' | 'party' | 'court' | 'blind'>} [sides] What each side looks at, `blind` a street from a wall without windows over its lowest storey, for a board or a screen; all a street if not given.
  * @property {Array<{ gap: number, rise: number }>} [views] What stands opposite each side: how far, and how high, metres.
  * @property {import('./city-shops.js').ShopDeals} [trades] What its shops sell and what their signs say; trades of its own if not given.
  */
