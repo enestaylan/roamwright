@@ -10,7 +10,7 @@
 import { createHash, mulberry32 } from '../../math/numbers/random.js';
 import { buildAwning } from './city-awning.js';
 import { HALL_SHADES, buildDoorLeaf } from './city-doors.js';
-import { pierceWall, useWall } from './city-facade-windows.js';
+import { pierceWall, useWall } from './city-walling.js';
 import { buildBase, climbTo, floorOf, groundOver, onFloor, pierceStrips, stripsUnder, wallFoot, windowsUnder } from './city-footing.js';
 import { ROOM, SIDE, SURFACE, wallFrame, wearPart } from '../builder/city-surface.js';
 import { LEVEL, addPane, buildWindow, frontSides } from './city-window.js';
@@ -282,7 +282,7 @@ function buildShop(work, shop, top, least = 0) {
       walls.slab([u - 0.06, u + 0.06], [fascia[1] + 0.065, fascia[1] + 0.1], [0.37, 0.49], SIDE.bottom);
     }
   }
-  if (awning) buildAwning(work, [u0 + 0.05, u1 - 0.05], fascia[0] + 0.02, 0.35 + chance(unit, 7, 58) * 0.65);
+  if (awning) buildAwning(work, [u0 + 0.05, u1 - 0.05], fascia[0] + 0.02, 0.35 + chance(unit, 7, 58) * 0.65, work.style.awning);
 }
 
 // A shop on a street that falls: its floor by the ground at its door, on a base, steps up to it where it stands clear; and where that

@@ -11,7 +11,7 @@
 
 import { SIDE, wearPart } from '../builder/city-surface.js';
 import { buildSteps } from './city-doors.js';
-import { pierceWall } from './city-facade-windows.js';
+import { pierceWall } from './city-walling.js';
 
 const BURIED = 0.15; // metres that a wall goes on under the lowest ground before it
 const STEP = 0.06; // metres of height under which a door needs no step

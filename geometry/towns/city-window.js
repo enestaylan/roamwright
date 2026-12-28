@@ -7,6 +7,7 @@
  */
 
 import { SIDE, SURFACE, skyShare } from '../builder/city-surface.js';
+import { archRise, crownWindow, roundFrame, roundHead } from './city-window-head.js';
 
 /** Levels of detail: `near` has every bar, `middle` depth without bars, `far` panes laid on a plain wall. */
 export const LEVEL = Object.freeze({ near: 0, middle: 1, far: 2 });
@@ -119,16 +120,26 @@ function barsOf(kind, width, height, pick) {
  * @param {object} [options]
  * @param {number} [options.reveal] How deep it sits, metres; as its style has it if not given.
  * @param {boolean} [options.sill=true] Whether it has a sill.
- * @param {'lintel' | 'surround' | 'hood' | 'none'} [options.over='none'] What is over it: a stone across, a border all round, or a
- *   small roof on brackets.
+ * @param {'lintel' | 'surround' | 'hood' | 'pediment' | 'none'} [options.over='none'] What is over it ({@link crownWindow}).
+ * @param {number} [options.arch=0] How round its head is: 0 flat, 1 half a circle.
  * @param {number} [options.pick=0.5] 0 to 1: which division of its panes it has.
  */
-export function buildWindow(work, opening, room, { reveal = work.style.window.reveal, sill = true, over = 'none', pick = 0.5 } = {}) {
+export function buildWindow(
+  work,
+  opening,
+  room,
+  { reveal = work.style.window.reveal, sill = true, over = 'none', arch = 0, pick = 0.5 } = {},
+) {
   const { walls, glass, dress, style, level } = work,
     { u0, u1, v0, v1 } = opening,
-    { kind } = style.window;
+    { kind } = style.window,
+    near = level === LEVEL.near,
+    rise = arch && archRise(opening, arch);
   if (level === LEVEL.far) {
     addPane(glass, [u0, u1], [v0, v1], FAR_LIFT, room);
+    if (!rise) return;
+    walls.use(dress.wall.surface, dress.wall.colour, dress.wear, dress.seed);
+    roundHead(walls, opening, rise, { near, out: FAR_LIFT + 0.01 });
     return;
   }
   const back = -reveal,
@@ -136,6 +147,7 @@ export function buildWindow(work, opening, room, { reveal = work.style.window.re
   walls.use(wall.surface, wall.colour, wear, seed);
   walls.shade = 0.7;
   if (reveal > 0.02) walls.recess([u0, u1], [v0, v1], [back - 0.05, 0]);
+  if (rise) roundHead(walls, opening, rise, { near, back: back - 0.05 });
   walls.shade = 0.85;
   walls.use(frame.surface, frame.colour, wear * 0.7, seed);
   const bars = level === LEVEL.near ? barsOf(kind, u1 - u0, v1 - v0, pick) : barsOf(kind, u1 - u0, v1 - v0, pick).slice(0, 1);
@@ -150,25 +162,14 @@ export function buildWindow(work, opening, room, { reveal = work.style.window.re
       else walls.panel(u0, v0 + (v1 - v0) * share - half, u1, v0 + (v1 - v0) * share + half, back);
     }
   }
+  if (rise) roundFrame(walls, opening, rise, { near, out: back + 0.002, broad: 0.065 });
   glass.shade = 0.9;
   addPane(glass, [u0 + 0.03, u1 - 0.03], [v0 + 0.03, v1 - 0.03], back - 0.03, room);
   glass.shade = 1;
   walls.shade = 1;
   walls.use(trim.surface, trim.colour, wear, seed);
-  const near = level === LEVEL.near;
   if (sill) walls.slab([u0 - 0.09, u1 + 0.09], [v0 - 0.1, v0], [back, 0.09], near ? SIDE.noBack : SIDE.front + SIDE.top);
-  if (over === 'lintel') walls.slab([u0 - 0.12, u1 + 0.12], [v1, v1 + 0.24], [0, 0.03], near ? SIDE.noBack : SIDE.front);
-  if (over === 'surround' || over === 'hood') {
-    const broad = 0.16,
-      sides = near ? SIDE.noBack : SIDE.front;
-    walls.slab([u0 - broad, u0], [v0, v1 + broad], [0, 0.05], sides);
-    walls.slab([u1, u1 + broad], [v0, v1 + broad], [0, 0.05], sides);
-    walls.slab([u0, u1], [v1, v1 + broad], [0, 0.05], near ? SIDE.front + SIDE.top + SIDE.bottom : SIDE.front);
-  }
-  if (over === 'hood') {
-    walls.slab([u0 - 0.28, u1 + 0.28], [v1 + 0.3, v1 + 0.42], [0, 0.24], SIDE.noBack);
-    if (near) for (const u of [u0 - 0.14, u1 + 0.06]) walls.slab([u, u + 0.09], [v1 + 0.02, v1 + 0.3], [0, 0.16], SIDE.noBack);
-  }
+  crownWindow(walls, opening, over, { near, rise });
 }
 
 /**

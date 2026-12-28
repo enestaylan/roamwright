@@ -12,7 +12,8 @@ import { ROOM, SIDE, SURFACE } from '../builder/city-surface.js';
 import { hangOnBlank, hangOnFront } from './city-wall-things.js';
 import { wallFoot } from './city-footing.js';
 import { LEVEL, addPane, buildWindow } from './city-window.js';
-import { pierceWall, useWall, useTrim, roomAt, windowsInWall } from './city-facade-windows.js';
+import { windowsInWall } from './city-facade-windows.js';
+import { pierceWall, roomAt, useTrim, useWall } from './city-walling.js';
 
 /** How high each way of ending a wall is, metres: what stands over the last storey's ceiling. */
 export const CROWN_HEIGHT = Object.freeze({ heavy: 1.25, plain: 0.8, coping: 1.05, cap: 0.7 });

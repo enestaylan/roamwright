@@ -9,6 +9,7 @@
 import { convexParts } from '../../math/plane/polygon-cut.js';
 import { insetPolygon, insidePolygon, polygonArea, polygonCentre } from '../../math/plane/polygon.js';
 import { ROOM, SIDE, wallFrame, wearPart } from '../builder/city-surface.js';
+import { buildHippedRoof } from './city-roof-hipped.js';
 import { buildChimney, buildDormer, buildRoofThing } from './city-roof-things.js';
 import { LEVEL } from './city-window.js';
 
@@ -236,7 +237,11 @@ function gableRoof(work, plan) {
   }
 }
 
-const ROOFS = { flat: flatRoof, mansard: mansardRoof, gable: gableRoof };
+function hipRoof(work, plan) {
+  if (!buildHippedRoof(work, plan)) flatRoof(work, plan);
+}
+
+const ROOFS = { flat: flatRoof, mansard: mansardRoof, gable: gableRoof, hip: hipRoof };
 
 /**
  * Builds the roof of a house or of a part of it that steps back.
@@ -246,6 +251,6 @@ const ROOFS = { flat: flatRoof, mansard: mansardRoof, gable: gableRoof };
  */
 export function buildRoof(work, plan) {
   work.walls.shade = 1;
-  if (plan.highest) ROOFS[work.style.roof](work, plan);
+  if (plan.highest) ROOFS[work.dress.roofForm](work, plan);
   else flatRoof(work, plan);
 }

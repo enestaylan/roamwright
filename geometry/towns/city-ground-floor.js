@@ -8,7 +8,7 @@
 
 import { ROOM, SIDE, SURFACE, wearPart } from '../builder/city-surface.js';
 import { HALL_SHADES, buildDoorLeaf } from './city-doors.js';
-import { pierceWall } from './city-facade-windows.js';
+import { pierceWall } from './city-walling.js';
 import { buildBase, climbTo, groundOver, pierceStrips, stripsUnder, wallFoot, windowsUnder } from './city-footing.js';
 import { buildShopFronts } from './city-shops.js';
 import { LEVEL, addPane, frontSides, buildWindow } from './city-window.js';

@@ -41,7 +41,8 @@ const LEAST_TIER = 6; // metres from the edge to the middle of a part that steps
  * @property {string} [use] `home`, `office`, `shop` or `works`; `home` if not given.
  * @property {number} [age] Years; 60 if not given.
  * @property {number} [seed] The same seed gives the same house; 0 if not given.
- * @property {string} [style] The name of its row in the styles; found from use, age and height if not given.
+ * @property {string | (Partial<import('./city-styles.js').CityStyle> & { like: string })} [style] The name of its row in the styles, or that
+ *   row (`like`) with some of its fields changed; found from use, age and height if not given.
  * @property {Array<'street' | 'party' | 'court'>} [sides] What each side looks at; all a street if not given.
  * @property {Array<{ gap: number, rise: number }>} [views] What stands opposite each side: how far, and how high, metres.
  * @property {Array<number[] | null>} [falls] How high the ground lies along each side over the foot, evenly spread from the side's left end to
@@ -84,8 +85,8 @@ function tiersOf({ footprint, height, sides }, style, dress) {
 export function houseLook({ use = 'home', age = 60, seed = 0, height, style }, styles = CITY_STYLES) {
   const random = mulberry32(seed),
     picked = pickStyle({ use, age, height }, random, styles),
-    name = style ?? picked,
-    row = styles[name];
+    name = style?.like ?? style ?? picked,
+    row = style?.like && styles[name] ? { ...styles[name], ...style } : styles[name];
   if (!row) throw new RangeError(`Unknown way of building "${name}". Expected one of: ${Object.keys(styles).join(', ')}`);
   return { name, style: row, dress: dressHouse(row, age, random) };
 }
