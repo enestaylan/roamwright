@@ -20,7 +20,7 @@ export function worldSteps(world, { page, onFrame = () => {} }) {
   return [
     seconds => world.films?.update(seconds) || world.views?.update(seconds) || world.visitor?.update(seconds),
     seconds => world.sky?.update(seconds),
-    () => world.land.update?.(page.elapsed),
+    () => world.land.update?.(page.elapsed, world.sky?.env),
     () => world.houses?.update?.(page.elapsed, world.sky?.wind),
     function turnMachines() {
       if (!world.machines) return;

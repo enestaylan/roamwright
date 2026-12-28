@@ -1,0 +1,203 @@
+/**
+ * Flights of steps in the open, of today's stone or concrete: any width, landings between, walls at their sides, rails. A flight knows how high one
+ * stands on it at every point, so whoever climbs it stands on its steps, and it is laid into a ground (`layGround`) or built by itself. Worker-safe.
+ *
+ * ```js
+ * import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+ * import { flightsAlong, layFlight } from 'roamwright/geometry/ground/outdoor-flight.js';
+ *
+ * const faces = new CityFaces();
+ * // before a door
+ * layFlight({ from: [0, 3], to: [0, 0], y0: 0, y1: 0.6, width: 4, steps: 4 }).build(faces);
+ * // up a park, with two landings, low walls and a rail in the middle
+ * layFlight({
+ *   ...{ from: [10, 20], to: [10, 0], y0: 0, y1: 3.6, width: 7, steps: 24, landings: [{ after: 8, long: 2 }, { after: 16, long: 2 }] },
+ *   ...{ cheeks: { width: 0.4, rise: 0.3 }, rail: { at: [0.5] } },
+ * }).build(faces);
+ * // a lane that climbs between houses, in as many steps as it takes
+ * for (const flight of flightsAlong([[20, 0, 20], [21, 2, 12], [24, 5, 0]], { width: 2.2, surface: 'stone' })) layFlight(flight).build(faces);
+ * ```
+ *
+ * @level part
+ * @need steps in the open: before a door, up a park or a lane, with landings, side walls and rails
+ * @module
+ */
+import { OPEN_SKY, SIDE, SURFACE } from '../builder/city-surface.js';
+import { paint } from '../builder/stuff.js';
+
+const FOOT = 0.4, // metres it goes down under its lowest step
+  NOSE = 0.02, // metres a tread stands out over its riser
+  SLAB = 0.05, // how thick that lip is
+  RISER = 0.16,
+  TREAD = 0.32,
+  STEEL = 0x8b8e90;
+
+/**
+ * @typedef {object} OutdoorFlight
+ * @property {number[]} from `[x, z]`, the middle of its edge at one end. @property {number[]} to And at the other; either may be the higher.
+ * @property {number} y0 The height at `from`, metres. @property {number} y1 And at `to`. In a ground both are the land's unless given.
+ * @property {number} width Metres. @property {number} steps How many risers.
+ * @property {{ after: number, long: number }[]} [landings=[]] Level places: after how many steps from its foot, and how long.
+ * @property {{ width: number, rise: number, sides?: number[], surface?: string, colour?: number }} [cheeks] Walls at its sides, `rise` metres over the steps; `sides`
+ *   -1 for the left of who climbs, 1 for the right, both unless given.
+ * @property {{ at?: number[], high?: number, every?: number, thick?: number, bars?: number, surface?: string, colour?: number }} [rail] Handrails, `at` shares of the width
+ *   from the left (`[0, 1]`: one at each side), `high` over the steps, a post every so many metres, and so many bars under the hand's.
+ * @property {string} [surface='granite'] A name of `SURFACE`. @property {number} [colour] sRGB. @property {number} [wear=0.5]
+ */
+
+/**
+ * Lays a flight.
+ *
+ * @param {OutdoorFlight} flight
+ * @returns {{ outline: number[][], middle: { x: number, z: number }, foot: number, top: number, stepAt: (x: number, z: number) => number,
+ *   walls: { outline: number[][], topAt: Function }[], solids: object[], build: (faces: import('../builder/city-surface.js').CityFaces) => void }} `stepAt` is how high one stands on it; `walls` are its cheeks; `solids`
+ *   its rails as `createSpaces().addSolids` takes them; `build` adds its faces.
+ */
+export function layFlight(flight) {
+  const {
+      width,
+      steps,
+      landings = [],
+      surface = 'granite',
+      colour = 0x9b978f,
+      wear = 0.5,
+      cheeks = null,
+      rail = null,
+      y0 = 0,
+      y1 = 0,
+    } = flight,
+    climbs = y1 >= y0,
+    [from, to] = climbs ? [flight.from, flight.to] : [flight.to, flight.from],
+    [foot, top] = climbs ? [y0, y1] : [y1, y0],
+    run = Math.hypot(to[0] - from[0], to[1] - from[1]),
+    level = landings.reduce((sum, { long }) => sum + long, 0);
+  if (!(run > level) || !(steps >= 1))
+    throw new RangeError(`A flight of ${steps} steps needs more ground than its ${level} m of landings; it has ${run.toFixed(2)} m`);
+  const [ux, uz] = [(to[0] - from[0]) / run, (to[1] - from[1]) / run],
+    [nx, nz] = [-uz, ux], // to the right of who climbs
+    half = width / 2,
+    tread = (run - level) / steps,
+    riser = (top - foot) / steps,
+    begins = [0]; // where each tread begins along the flight
+  for (let i = 1; i <= steps; i++) begins.push(begins[i - 1] + tread + (landings.find(({ after }) => after === i)?.long ?? 0));
+  begins[steps] = run;
+  const levelOf = along => {
+      let i = 0;
+      while (i + 1 < steps && along >= begins[i + 1]) i++;
+      return foot + riser * (i + 1);
+    },
+    // the line its walls and rails follow: even over the steps, level over a landing
+    line = [[0, foot + riser]];
+  for (const { after, long } of [...landings].sort((a, b) => a.after - b.after)) {
+    if (after >= steps) continue;
+    const y = foot + riser * after,
+      ends = begins[after];
+    line.push([ends - long, y], [ends, y + riser]);
+  }
+  line.push([run - tread, top], [run, top]);
+  const lineAt = along => {
+      let i = 1;
+      while (i + 1 < line.length && along > line[i][0]) i++;
+      const [a, b] = [line[i - 1], line[i]];
+      return a[1] + (b[1] - a[1]) * Math.max(0, Math.min(1, (along - a[0]) / (b[0] - a[0] || 1)));
+    },
+    across = (u, along) => [from[0] + nx * u + ux * along, from[1] + nz * u + uz * along],
+    strip = (u0, u1, a0, a1) => [across(u0, a0), across(u0, a1), across(u1, a1), across(u1, a0)].reverse(),
+    alongOf = (x, z) => (x - from[0]) * ux + (z - from[1]) * uz,
+    sides = cheeks ? (cheeks.sides ?? [-1, 1]) : [],
+    rails = rail ? (rail.at ?? [0, 1]).map(share => (share - 0.5) * (width - 0.12)) : [];
+  return {
+    ...{ outline: strip(-half, half, 0, run), surface, colour, foot, top, run, width, steps, from, to },
+    middle: { x: (from[0] + to[0]) / 2, z: (from[1] + to[1]) / 2 },
+    stepAt: (x, z) => levelOf(alongOf(x, z)),
+    walls: sides.map(side => ({
+      outline: side < 0 ? strip(-half - cheeks.width, -half, 0, run) : strip(half, half + cheeks.width, 0, run),
+      topAt: (x, z) => lineAt(alongOf(x, z)) + cheeks.rise,
+    })),
+    solids: rails.map(u => {
+      const [x, z] = across(u, run / 2);
+      return { x, z, hx: run / 2, hz: 0.04, rot: Math.atan2(-uz, ux) };
+    }),
+    build(faces) {
+      // seen by who stands before it: along it to the right of who climbs, out of it towards them
+      faces.place({ x: from[0], y: 0, z: from[1], ax: nx, az: nz, nx: -ux, nz: -uz }, OPEN_SKY);
+      const stuff = () => faces.use(SURFACE[surface], paint(faces, colour), wear, Math.round(Math.abs(from[0] * 7 + from[1] * 13)) & 255);
+      stuff();
+      for (let i = 0; i < steps; i++) {
+        const y = foot + riser * (i + 1);
+        faces.shade = 0.8;
+        faces.panel(-half, y - riser - (i ? 0 : FOOT), half, y - SLAB, -begins[i]);
+        faces.shade = 1;
+        faces.slab([-half, half], [y - SLAB, y], [-begins[i + 1], -begins[i] + NOSE], SIDE.top + SIDE.front + SIDE.left + SIDE.right);
+      }
+      // its sides, where no wall hides them: up to every tread
+      for (const side of [-1, 1].filter(each => !sides.includes(each)))
+        for (let i = 0; i < steps; i++) {
+          const y = foot + riser * (i + 1) - SLAB,
+            [a, b] = side < 0 ? [-begins[i + 1], -begins[i]] : [-begins[i], -begins[i + 1]],
+            u = half * side;
+          faces.face([[u, foot - FOOT, a], [u, foot - FOOT, b], [u, y, a], [u, y, b]]); // prettier-ignore
+        }
+      const beam = (u0, u1, lift) => {
+        for (let i = 0; i + 1 < line.length; i++) {
+          const [[a0, h0], [a1, h1]] = [line[i], line[i + 1]],
+            low = foot - FOOT;
+          faces.face([[u0, low, -a1], [u0, low, -a0], [u0, h1 + lift, -a1], [u0, h0 + lift, -a0]]); // prettier-ignore
+          faces.face([[u1, low, -a0], [u1, low, -a1], [u1, h0 + lift, -a0], [u1, h1 + lift, -a1]]); // prettier-ignore
+          faces.face([[u0, h0 + lift, -a0], [u1, h0 + lift, -a0], [u0, h1 + lift, -a1], [u1, h1 + lift, -a1]]); // prettier-ignore
+        }
+        faces.panel(u0, foot - FOOT, u1, foot + riser + lift, 0);
+        faces.face([[u1, foot - FOOT, -run], [u0, foot - FOOT, -run], [u1, top + lift, -run], [u0, top + lift, -run]]); // prettier-ignore
+      };
+      if (cheeks) {
+        faces.use(SURFACE[cheeks.surface ?? surface], paint(faces, cheeks.colour ?? colour), wear);
+        for (const side of sides) beam(side < 0 ? -half - cheeks.width : half, side < 0 ? -half : half + cheeks.width, cheeks.rise);
+      }
+      if (!rail) return;
+      const { high = 0.95, every = 1.5, thick = 0.045, bars = 0, surface: metal = 'metal', colour: shade = STEEL } = rail;
+      faces.use(SURFACE[metal], paint(faces, shade), 0.25);
+      for (const u of rails) {
+        for (let i = 0; i + 1 < line.length; i++) {
+          const [[a0, h0], [a1, h1]] = [line[i], line[i + 1]];
+          for (let k = 0; k <= bars; k++) {
+            const lift = high * (1 - k / (bars + 1));
+            faces.bar([u, h0 + lift, -a0], [u, h1 + lift, -a1], k ? thick * 0.3 : thick / 2);
+          }
+        }
+        const count = Math.max(1, Math.round(run / every));
+        for (let i = 0; i <= count; i++) {
+          const along = Math.max(0.06, Math.min(run - 0.06, (run * i) / count));
+          faces.bar([u, levelOf(along) - 0.01, -along], [u, lineAt(along) + high, -along], thick * 0.4);
+        }
+      }
+    },
+  };
+}
+
+/**
+ * The flights of a way that climbs: each straight piece of it becomes one, with as many steps as its climb takes and what ground is left over as landings.
+ *
+ * @param {number[][]} line `[x, y, z]` points (`gradeWays`, or a line over the land).
+ * @param {object} o What each flight has besides (`width`, `surface`, `cheeks`, `rail` ...), and
+ * @param {number} [o.riser=0.16] How high a step is, about. @param {number} [o.tread=0.32] How deep, where there is ground enough.
+ * @param {number} [o.together=12] How many steps follow one another at the most before a landing.
+ * @returns {OutdoorFlight[]} None for a piece that climbs less than half a step.
+ */
+export function flightsAlong(line, { riser = RISER, tread = TREAD, together = 12, ...rest }) {
+  const flights = [];
+  for (let i = 0; i + 1 < line.length; i++) {
+    const [[x0, y0, z0], [x1, y1, z1]] = [line[i], line[i + 1]],
+      run = Math.hypot(x1 - x0, z1 - z0),
+      climb = Math.abs(y1 - y0);
+    if (climb < riser / 2 || run < 1e-3) continue;
+    const steps = Math.max(1, Math.round(climb / riser)),
+      left = run - steps * tread,
+      many = Math.ceil(steps / together) - 1,
+      landings =
+        left > 0.4 * many
+          ? Array.from({ length: many }, (_, k) => ({ after: Math.round((steps * (k + 1)) / (many + 1)), long: left / many }))
+          : [];
+    flights.push({ ...rest, from: [x0, z0], to: [x1, z1], y0, y1, steps, landings });
+  }
+  return flights;
+}
