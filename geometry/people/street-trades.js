@@ -20,7 +20,7 @@ import { shoes, wear } from './looks-today.js';
 
 const [INK, WHITE, WALNUT, MAPLE, SILVER, DENIM] = [0x1d1f24, 0xd9d8d2, 0x6b3a1e, 0xa8642c, 0xb4b6b8, 0x2f3d55];
 
-/** The rows ({@link import('./looks-today.js').TodayLook}), each with the one part it is met in. */
+/** The rows ({@link geometry/people/looks-today!TodayLook}), each with the one part it is met in. */
 export const STREET_TRADES = Object.freeze([
   {
     name: 'waiter',
