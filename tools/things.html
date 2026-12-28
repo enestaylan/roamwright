@@ -1,0 +1,29 @@
+<!doctype html>
+<!-- Things and parts by themselves, side by side on one floor's light, from the source modules with no build: `lab <path to this page> <name> <width> <height> '[{ ... }]'`.
+     A shot: `cells`, each a `thing` (a kind by its name) with what it is `told`, or `things` (rows as buildGroup takes them), or `from` (the address of a module, from the engine's folder)
+     and `make` (what of it is called with a table of builders and what it is `told`); `cols` of them to a row, `kinds` (addresses of modules that tell kinds of their own).
+     To any cell its own `turn` (radians round from the front), `up` (radians from above), `near` (times nearer), `at` ([x, y, z] metres looked at), `eye` ([x, y, z], to stand there),
+     `lens` (degrees), `light` (day, room, dusk), `wall` (true: a wall behind it) and `floor` (0xrrggbb, or null for none). -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Things by themselves</title>
+    <style>
+      html,body{margin:0;background:#777}canvas{display:block}
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../../../vendor/three/three.module.min.js",
+          "three/addons/": "../../../node_modules/three/examples/jsm/",
+          "roamwright": "../index.js",
+          "roamwright/": "../"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <canvas id="sheet"></canvas>
+    <script type="module" src="./things-page.js"></script>
+  </body>
+</html>
