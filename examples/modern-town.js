@@ -30,7 +30,7 @@ import { createStillSunShadow } from 'roamwright/rendering/shadows/still-sun-sha
 import { lightStreets } from 'roamwright/rendering/towns/street-light-map.js';
 import { paintStreetPeople } from 'roamwright/rendering/towns/street-people.js';
 import { createStreetTrees } from 'roamwright/rendering/towns/street-trees.js';
-import { WALK_AND_FLY_KEYS, createKeyGuide } from 'roamwright/runtime/pages/key-guide.js';
+import { WALK_AND_FLY_KEYS, WALK_AND_FLY_TOUCHES, createKeyGuide } from 'roamwright/runtime/pages/key-guide.js';
 import { createWalkAndFly } from 'roamwright/motion/visitor/walk-and-fly.js';
 import { initExample } from './stage.js';
 import { townLandmarks } from './modern-town-landmarks.js';
@@ -235,6 +235,7 @@ const orbit = createOrbitCamera({
   maxFov: 72,
   far: 2600,
   enablePan: true,
+  viewButtons: false,
   onDraw: () => {},
 });
 
@@ -253,24 +254,35 @@ addHouses(sky, [
   ...standing.map(({ footprint, y, height }) => ({ points: footprint, y0: y - 4, y1: y + height })),
   ...bridgeSolids(bridge),
 ]);
-const about = document.getElementById('fly');
+// The page's own keys: a digit takes one of the best views, from wherever the visitor has got to.
+const best = ['street', 'front', 'crossing', 'carrier', 'roofs', 'river', 'air'];
+function onKey({ code, repeat }) {
+  const name = best[Number(/^Digit([1-7])$/.exec(code)?.[1]) - 1];
+  if (repeat || !(name || code === 'KeyN' || code === 'KeyR')) return false;
+  if (name) {
+    visitor.end();
+    orbit.selectView(name);
+  } else {
+    const changed = code === 'KeyN' ? 'night' : 'rain';
+    hour[changed] = !hour[changed];
+    shadows.cloud(hour.rain);
+    river.light(light.set(hour));
+  }
+  return true;
+}
 const visitor = createWalkAndFly({
   camera,
   canvas,
   orbit,
   spaces: sky,
   pace: { flightCeiling: 320 },
-  onChange(going) {
-    about.setAttribute('aria-pressed', String(going === 'fly'));
-    document.body.classList.toggle('going', going !== null);
-    if (going) for (const button of document.querySelectorAll('[data-view]')) button.setAttribute('aria-pressed', 'false');
-  },
-  onKey: event => event.code === 'KeyN' && !event.repeat && (document.getElementById('night').click(), true),
+  onKey,
 });
-about.addEventListener('click', () => visitor.begin(visitor.going() !== 'fly'));
-// A viewpoint is taken from wherever the visitor has got to.
-for (const button of document.querySelectorAll('[data-view]')) button.addEventListener('click', visitor.end, true);
-createKeyGuide({ keys: [...WALK_AND_FLY_KEYS, ['M · N', 'map · day or night']], root: document.querySelector('.caption'), corner: false });
+visitor.begin(camera.position.y > 3); // on foot from the start, but from a view high up on the wing
+createKeyGuide({
+  keys: [...WALK_AND_FLY_KEYS, ['1 – 7', 'the best views'], ['N', 'day or night'], ['R', 'rain'], ['M', 'map']],
+  touches: [...WALK_AND_FLY_TOUCHES, ['Small map', 'the whole map']],
+});
 
 // The map: the town's own plan, and what in it has a name.
 const named = (name, kind, { x, z }, desc) => ({ name, kind, x, z, desc });
@@ -293,17 +305,6 @@ const map = createWorldMap({
     named('The avenue', 'district', cross, 'Trees, trams and offices.'),
   ],
 });
-
-for (const name of ['rain', 'night']) {
-  const button = document.getElementById(name);
-  button.setAttribute('aria-pressed', String(hour[name]));
-  button.addEventListener('click', () => {
-    hour[name] = !hour[name];
-    shadows.cloud(hour.rain);
-    button.setAttribute('aria-pressed', String(hour[name]));
-    river.light(light.set(hour));
-  });
-}
 
 // By night the clock goes on from the evening to the small hours, an hour in two minutes, and windows with it.
 const EVENING = 20.5;
