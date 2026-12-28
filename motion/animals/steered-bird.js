@@ -9,7 +9,8 @@
  * import { birdFrame } from 'roamwright/geometry/animals/bird-frame.js';
  *
  * const bird = createSteeredBird(birdFrame(birdKind('eagle')));
- * bird.update(1 / 60, { vx: 0, vy: 0, vz: -24, yaw: 0, pitch: 0 }); // on a glide to the north
+ * // on a glide to the north, 60 metres over the ground, with nothing near
+ * bird.update(1 / 60, { vx: 0, vy: 0, vz: -24, yaw: 0, pitch: 0 }, { isFast: false, isLeft: false, room: Infinity, over: 60 });
  * bird.pose; // for `poseBird`; `bird.yaw` the way its nose points, `bird.x`, `bird.y`, `bird.z` how far it is off the place it was steered to
  * ```
  *

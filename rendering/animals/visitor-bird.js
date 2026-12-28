@@ -4,8 +4,10 @@
  * and the camera is left where it is. A key (V) or the wheel goes into the bird's own head and out again, which is kept for the next visit; holding X looks about while it flies on.
  *
  * ```js
- * const bird = createVisitorBird({ parent: scene, spaces, player, input, name: 'town' });
- * // each frame, after `update` of createPlayer
+ * const { player, input, update, applyCamera } = createPlayer(spaces, { fly: 24, flyFast: 70 }),
+ *   bird = createVisitorBird({ parent: scene, spaces, player, input, name: 'town' });
+ * // each frame
+ * update(1 / 60);
  * bird.update(1 / 60);
  * applyCamera(camera); // of createPlayer: the visitor's own eyes
  * bird.applyTo(camera);

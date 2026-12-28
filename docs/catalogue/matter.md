@@ -516,6 +516,21 @@ import { attachWorker } from 'roamwright/runtime/workers/worker.js';
 attachWorker({ port: self, jobs: { double: ({ value }) => value * 2 } });
 ```
 
+## An eye behind something that flies kept out of the trees
+
+`createCrowns` of `motion/solids/crowns.js`. The crowns of trees, for an eye that is to keep out of the leaves: a walker passes beneath them and a bird may fly through, so nothing here stops anybody. Each is an egg of leaves on a bare trunk; whoever plants trees tells of them (`createSpaces(...).crowns`).
+
+```js
+import { createCrowns } from 'roamwright/motion/solids/crowns.js';
+
+const crowns = createCrowns();
+crowns.add([{ x: 0, y: 0, z: 0, tall: 10, wide: 8 }]);
+crowns.distance(0, 14, 0, 30); // 4: metres from a point over it to the nearest leaves
+crowns.distance(0, 1.7, 0, 30); // and beneath it, some two
+```
+
+**Gives back:** `add` takes trees by the foot of their trunk, their height and their breadth, metres. `distance` is how far a point is from the leaves of the nearest, under 0 among them, and `far` where none is nearer; it is reckoned within a cell of 16 metres and those about it.
+
 ## An outline cut into convex pieces, or by another outline
 
 `convexParts` of `math/plane/polygon-cut.js`. Polygons cut by one another into convex pieces: a floor round a stair's hole, a square of ground along the edge of a path. Points are `[x, z]`, metres, and every outline given back runs counter-clockwise seen from above, as `polygon.js` has it. Pure arithmetic, worker-safe.
