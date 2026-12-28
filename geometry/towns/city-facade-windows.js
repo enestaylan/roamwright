@@ -7,7 +7,8 @@
  */
 
 import { ROOM, SIDE } from '../builder/city-surface.js';
-import { buildBalcony, buildFireStair } from './city-attachments.js';
+import { buildFireStair } from './city-attachments.js';
+import { buildAirUnit, buildBalcony, placeBalconies } from './city-balconies.js';
 import { buildBay, placeBays } from './city-bays.js';
 import { pierceWall, roomAt, standOut, useTrim, useWall } from './city-walling.js';
 import { LEVEL, addPane, buildCooler, buildWindow } from './city-window.js';
@@ -15,8 +16,8 @@ import { LEVEL, addPane, buildCooler, buildWindow } from './city-window.js';
 const NARROW = 1.3; // metres: a column of windows less broad has no balcony and no bay,
 const BLIND = 0.75; // and one less broad than this no window either
 
-// What each column of a front of windows is: `window`, `oriel` where a bay stands over some storeys, `loggia`, `balcony`, or `stair` with
-// small panes between the floors.
+// What each column of a front of windows is: `window`, `oriel` where a bay stands over some storeys, `loggia`, or `stair` with small panes
+// between the floors.
 function columnsOf(work, wall, count, bays) {
   const { dress, chance } = work,
     { has } = dress,
@@ -27,10 +28,9 @@ function columnsOf(work, wall, count, bays) {
     return columns;
   }
   for (const { first, windows } of bays) columns.fill('oriel', first, first + windows);
-  const set = has.loggias ? 'loggia' : has.balconies ? 'balcony' : null;
-  if (set) {
+  if (has.loggias) {
     const step = 1 + (dress.seed % 3);
-    for (let i = dress.seed % step; i < count; i += step) if (columns[i] === 'window') columns[i] = set;
+    for (let i = dress.seed % step; i < count; i += step) if (columns[i] === 'window') columns[i] = 'loggia';
   }
   if (has.loggias && count > 4) columns[Math.floor(count / 2)] = 'stair';
   return columns;
@@ -147,7 +147,13 @@ export function windowsInWall(work, wall, plan) {
     columns = narrow ? new Array(count).fill('window') : columnsOf(work, wall, count, standing),
     inBay = (bay, k) => standing.some(({ first, windows, from, to }) => bay >= first && bay < first + windows && k >= from && k < to),
     onBay = (bay, k) => standing.some(({ first, windows, to }) => bay >= first && bay < first + windows && k === to),
-    { arch = 0 } = (street && style.walling) || {};
+    { arch = 0 } = (street && style.walling) || {},
+    isFree = (k, bay) => columns[bay] === 'window' && (k > 0 || floors[0] > 3) && !onBay(bay, k),
+    salt = wall.side * 8,
+    places = { count, storeys: floors.length - 1, isFree, salt },
+    balconies = street && !narrow && dress.has.balconies && !dress.has.loggias ? placeBalconies(work, places) : [],
+    hasBalcony = (k, bay) => balconies.some(({ storey, first, windows }) => k === storey && bay >= first && bay < first + windows),
+    isSplit = style.coolers === 'split';
   for (let k = 0; k + 1 < floors.length; k++) {
     const holes = [],
       windows = [];
@@ -169,7 +175,7 @@ export function windowsInWall(work, wall, plan) {
           v1: Math.min(hole.v1 + storey * 0.22, floors[k + 1] - 0.05),
         });
       }
-      const french = (column === 'balcony' && (k > 0 || floors[0] > 3)) || onBay(bay, k);
+      const french = hasBalcony(k, bay) || onBay(bay, k);
       if (french) hole.v0 = floors[k] + 0.12;
       holes.push(hole);
       windows.push({ hole, bay, column, french });
@@ -182,12 +188,19 @@ export function windowsInWall(work, wall, plan) {
         room = roomAt(work, wall, plan, k, bay);
       if (column === 'stair') room.kind = ROOM.stair;
       buildWindow(work, hole, room, { over, arch: column === 'stair' ? 0 : arch, sill: !french, pick });
-      if (street && french && column === 'balcony') {
-        const wide = Math.min(plan.bay - 0.1, hole.u1 - hole.u0 + 0.9),
-          middle = (hole.u0 + hole.u1) / 2,
-          kind = style.window.kind === 'tilt' ? 'glass' : 'iron';
-        buildBalcony(work, [middle - wide / 2, middle + wide / 2], hole.v0 - 0.02, { kind, depth: kind === 'glass' ? 1.35 : 0.75 });
-      } else if (dress.has.coolers && column === 'window' && chance(k, bay, wall.side * 8 + 4) < 0.22) buildCooler(work, hole);
+      if (!dress.has.coolers || column !== 'window' || french) continue;
+      const luck = chance(k, bay, salt + 4);
+      if (!isSplit && luck < 0.22) buildCooler(work, hole);
+      // one of two halves hangs beside a window, over the floor below
+      else if (isSplit && luck < 0.3 && level !== LEVEL.far && plan.bay > 1.5 && !onBay(bay, k))
+        buildAirUnit(work, [(hole.u0 + hole.u1) / 2, hole.v0 - 0.74]);
+    }
+    for (const { storey: at, first, windows: many, kind, depth, foot, things } of balconies) {
+      if (at !== k) continue;
+      const [left, right] = [windowHole(work, wall, plan, k, first), windowHole(work, wall, plan, k, first + many - 1)],
+        half = Math.min(plan.bay - 0.1, left.u1 - left.u0 + 0.9) / 2,
+        across = [(left.u0 + left.u1) / 2 - half, (right.u0 + right.u1) / 2 + half];
+      buildBalcony(work, across, floors[k] + 0.1, { kind, depth, foot, things });
     }
   }
   for (const bay of standing) buildBay(work, wall, plan, bay);

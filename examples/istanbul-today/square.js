@@ -4,6 +4,7 @@
  * @module
  */
 import { createHash } from 'roamwright/math/numbers/random.js';
+import { spansAcross } from 'roamwright/geometry/towns/street-garlands.js';
 import { tableSeats } from 'roamwright/geometry/towns/pavement-tables.js';
 
 const hash = createHash(29),
@@ -16,9 +17,16 @@ const BENT = { chair: 'bent', colour: 0x4b2f1e, seats: 2 },
   RED = [[0.38, 0.03, 0.035]],
   CREAM = [[0.74, 0.7, 0.58]];
 
-// Rows of tables: `from` and `to` are the ends of the first, each further one lies `apart` metres to its right; every so many has a parasol over it.
+// Rows of tables: `from` and `to` are the ends of the first, each further one lies `apart` metres to its right; every so many has a parasol over it, from the `first` on.
 const CAFES = [
-  { from: [-38.2, -50], to: [-23.7, -32.5], count: 9, rows: 1, table: BENT, parasol: { every: 2, colours: NAVY, sides: 4, reach: 1.9 } },
+  {
+    from: [-38.2, -50],
+    to: [-23.7, -32.5],
+    count: 9,
+    rows: 1,
+    table: BENT,
+    parasol: { every: 3, first: 2, colours: NAVY, sides: 4, reach: 1.9 },
+  },
   { from: [-18.5, -29.5], to: [-12.6, -34.6], count: 4, rows: 1, table: BENT, parasol: { every: 2, colours: NAVY, sides: 4, reach: 1.9 } },
   { from: [-26.6, -24.7], to: [-20.9, -17.9], count: 5, rows: 1, table: SLATS },
   { from: [12, -41.4], to: [25.5, -39.4], count: 7, rows: 1, table: BENT, parasol: { every: 3, colours: CREAM, sides: 8, reach: 1.5 } },
@@ -56,7 +64,7 @@ const cafes = CAFES.flatMap(({ from, to, count, rows, apart = 0, table, parasol 
     // where a table stands under a parasol, its pole stands beside it
     return [
       set,
-      ...(parasol && !(n % parasol.every)
+      ...(parasol && n % parasol.every === (parasol.first ?? 0)
         ? [{ ...parasol, kind: 'parasol', x: x - (dz / long) * 0.55, z: z + (dx / long) * 0.55, yaw }]
         : []),
     ];
@@ -95,8 +103,16 @@ export const trees = [
   [40.4, 9.2], // prettier-ignore
 ].map(([x, z]) => ({ x, z }));
 
+/** Two who play the lute before the tower, for whom people stop. */
+export const players = [
+  { x: 5.4, z: -19.6, yaw: 2.75, role: 'play', look: 'old lute player', home: 1 },
+  { x: 6.9, z: -18.9, yaw: 3.3, role: 'play', look: 'lute player', home: 1 },
+];
+// Waiters between the tables: where, and which way they look.
+const WAITERS = [[-34.6, -44.2, 2.4], [-24.6, -21.4, 1.2], [18.6, -38.6, 0.4], [28.9, -1.5, -1.4]]; // prettier-ignore
+
 /**
- * Who stays where they are, for `createOpenWalkers`: those at the cafés' tables, and the sellers behind their carts.
+ * Who stays where they are, for `createOpenWalkers`: those at the cafés' tables and who serves them, the sellers behind their carts and the players.
  * @param {(x: number, z: number) => number} heightAt The ground's height, metres.
  * @returns {{ x: number, y?: number, z: number, yaw: number, role?: string }[]} Rows of its `seats`.
  */
@@ -108,5 +124,28 @@ export const staying = heightAt => [
     ),
   ...things
     .filter(({ kind }) => kind === 'cart')
-    .map(({ x, z, yaw }) => ({ x: x - Math.sin(yaw) * 0.85, z: z - Math.cos(yaw) * 0.85, yaw, role: 'wait' })),
+    .map(({ x, z, yaw }) => ({ x: x - Math.sin(yaw) * 0.85, z: z - Math.cos(yaw) * 0.85, yaw, role: 'sell' })),
+  ...players,
+  ...WAITERS.map(([x, z, yaw]) => ({ x, z, yaw, role: 'serve', home: 1 })),
 ];
+
+// What is strung from house to house: bulbs over the café street and Camekan, wires over the lanes.
+const STRUNG = [
+  { over: ['Büyük Hendek Caddesi'], every: 5.5, skew: 3, up: 6.4, from: 2, to: 44, hangs: { every: 0.7, sag: 0.5 } },
+  { over: ['Camekan Sokağı'], every: 7, skew: 3.5, up: 5.2, hangs: { every: 0.7, sag: 0.45 } },
+  { over: null, every: 23, up: 8.5, from: 9, hangs: { hangs: 'none', sag: 0.5, thick: 0.012 } },
+];
+
+/**
+ * The strings of lights and the wires over the streets.
+ * @param {{ streets: object[], isHouse: (x: number, z: number) => boolean, heightAt: (x: number, z: number) => number }} town - What they hang in.
+ * @returns {object[]} Rows for `buildGarland`.
+ */
+export const garlandsOf = ({ streets, ...town }) =>
+  STRUNG.flatMap(({ over, hangs, ...spans }) =>
+    streets
+      .filter(({ name, line: [[x, z]] }) =>
+        over ? over.includes(name) && Math.hypot(x, z) < 45 : !STRUNG.some(row => row.over?.includes(name)) && Math.hypot(x, z) < 90,
+      )
+      .flatMap(({ line }) => spansAcross({ line, ...town, ...spans }).map((span, i) => ({ ...span, ...hangs, seed: i }))),
+  );
