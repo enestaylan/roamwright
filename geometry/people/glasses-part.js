@@ -158,7 +158,11 @@ export const glasses = definePart(
       }
       for (let i = 1; i <= 7; i++) {
         const t = i / 7;
-        points.push([ear[0] - side * 0.009 * t ** 0.7, ear[1] - HOOK * 0.8 * t ** 1.5, ear[2] - HOOK * 0.72 * t]);
+        points.push([
+          ear[0] - side * 0.009 * t ** 0.7,
+          ear[1] - HOOK * 0.95 * t ** 1.3,
+          ear[2] - HOOK * 0.34 * Math.sin((Math.PI / 2) * t),
+        ]);
       }
       const path = points.map((at, i) => {
         const [a, b] = [points[Math.max(0, i - 1)], points[Math.min(points.length - 1, i + 1)]],

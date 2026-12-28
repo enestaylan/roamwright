@@ -20,8 +20,7 @@ import { headNear } from './head-near.js';
 import { EDGE_HAIR, greyed, nextColour, rootsOver, withNeck } from './hair-roots.js';
 import { jawShare } from './person-head.js';
 import { beardOf, cutOf, moustacheOf } from './hair-choice.js';
-import { growMoustache, growShapedBeard, stubbled } from './facial-hair.js';
-import { growWholeBeard, growWholeHair } from './whole-hair.js';
+import { growMoustache, growShapedBeard } from './facial-hair.js';
 
 const LOOSE = 120, // hairs that lie as they will, over a head of hair
   FREE = 45, // the length (millimetres) up to which such a hair stands off as it likes
@@ -45,7 +44,10 @@ const LOOSE = 120, // hairs that lie as they will, over a head of hair
   WHITENED = [0.42, 0.415, 0.41], //   and its colour
   CLOSER = 8, // how many times as many locks clipped hair is drawn with
   FINE = 0.17, // how broad a lock of the shortest is, of a common one's breadth
-  CLIPPED = 1.2, // the shortest hair of a clipper that is drawn by itself (millimetres); what is shorter is a shade of the skin
+  PARTED = 32, // how far beside a parting the hair that is combed off it needs to be to be covered by others (millimetres)
+  RISES = 0.9, // how much steeper than the rest hair brushed up off the brow leaves its root (radians),
+  FRONT_FINE = 0.5, //   and how broad its locks are, of a common one's breadth: they end the hair before the bare brow
+  CLIPPED = 2.6, // the shortest hair of a clipper that is drawn by itself (millimetres); what is shorter is a shade of the skin
   LOCKED = 0.3; // how thick hair stands where it first gathers into locks: outside of that it is single short hairs (growEdge)
 
 const EDGE = { hairs: 64, thick: [0.02, 0.85], long: [16, 40], wide: [0.05, 0.1] }; // to a square centimetre; where along the hairline; millimetres
@@ -112,7 +114,10 @@ function growEdge(grown, head, look, cut) {
         long,
         lift: Math.min(0.35, cut.lift) * chance(),
         bend: cut.bend,
-        off: LIE + cut.full * lerp(0.1, 0.5, chance()) * lerp(0.4, 1, thick),
+        off:
+          LIE +
+          cut.full * lerp(0.1, 0.5, chance()) * lerp(0.4, 1, thick) +
+          (look.quiff ? 0.6 * chance() * look.quiff * brushedUp(cut, root) : 0),
         segments: long > 24 ? 3 : 2,
         flow: cut.flow,
         tie: cut.held ? cut.tie : null,
@@ -141,6 +146,14 @@ const gathers = ([x, y, z]) =>
     Math.sin(z * GATHERS[2] * 1.9 - y * GATHERS[1] * 1.3 + (x < 0 ? 2.1 : 0)) +
     Math.sin(x * 0.11 - z * 0.09)) /
   3;
+
+// How far the hair of a place is brushed up off the brow, 0 to 1: all along the front edge from the parting on, less toward the crown, and
+// lying down again over the far temple.
+const brushedUp = (cut, [x, y, z]) =>
+  sstep(-64, 62, z) ** 1.5 *
+  sstep(40, 60, y) *
+  (cut.part === undefined ? sstep(62, 40, Math.abs(x)) : cut.part < 0 ? QUIFF(x - cut.part) : QUIFF(cut.part - x));
+const QUIFF = past => sstep(0, 17, past) * lerp(1, 0.3, sstep(74, 104, past));
 
 // Which outer strands of heavy hair are the lighter ones, 0 to 1: a few narrow ones, not every other.
 const gleams = ([x, y, z]) => (Math.sin(x * 0.61 + z * 0.37 + y * 0.12) - 0.72) / 0.28;
@@ -209,7 +222,8 @@ function growScalp(grown, head, look, cut) {
     length = look.length ?? 1;
   let roots = [...rootsOver(head, zone, cut.roots * share * (cut.faded ? CLOSER : 1), chance, cut.together ? HEAVY_EDGE : EDGE_HAIR)];
   if (cut.part !== undefined) {
-    roots = roots.filter(({ root: [x, y, z] }) => y < 60 || z > PART_FRONT || Math.abs(x - cut.part) > BESIDE);
+    // (clipped hair is so close beside the line that it hides it)
+    if (!cut.faded) roots = roots.filter(({ root: [x, y, z] }) => y < 60 || z > PART_FRONT || Math.abs(x - cut.part) > BESIDE);
     roots.push(...partRoots(cut, zone, chance));
   }
   for (const { root, thick } of roots) {
@@ -230,16 +244,21 @@ function growScalp(grown, head, look, cut) {
       long = cut.long(...root) * length * (1 - (cut.uneven ?? 0.22) * chance()) * lerp(0.28, 1, Math.min(1, thick * 1.3));
     if (long < (cut.faded ? CLIPPED : 2)) continue;
     // clipped hair does not lie over its neighbours: it takes more of it to look as thick
-    if (cut.faded && chance() < (1 - 1 / CLOSER) * sstep(6, 16, long)) continue;
-    const own = cut.together ? gathers(root) : 0;
+    // (beside a parting no neighbour lies over the skin: there it stands as close as clipped hair)
+    const covered = cut.part === undefined ? 1 : lerp(0.3, 1, sstep(4, PARTED, Math.abs(root[0] - cut.part)));
+    if (cut.faded && chance() < (1 - 1 / CLOSER) * covered * sstep(6, 16, long)) continue;
+    const own = cut.together ? gathers(root) : 0,
+      up = look.quiff ? brushedUp(cut, root) : 0;
     let reach = long;
     if (cut.held) reach = Math.max(12, Math.hypot(...root.map((v, k) => v - cut.tie[k])) * 1.12);
     const path = layLock(root, {
       long: reach,
-      lift: cut.lift * lerp(0.6, 1.3, chance()) * lerp(0.55, 1, thick),
+      lift: cut.lift * lerp(0.6, 1.3, chance()) * lerp(0.55, 1, thick) + RISES * up,
       bend: cut.bend,
+      soon: lerp(2.2, 4, up),
       off:
         LIE +
+        up * (look.quiff ?? 0) * lerp(0.05, 1, layer) +
         (cut.swells?.(...root) ?? 1) *
           (cut.faded ? Math.min(cut.full, long * 0.42 * sstep(3, 26, long)) : cut.full) *
           volume *
@@ -271,6 +290,7 @@ function growScalp(grown, head, look, cut) {
       wide:
         cut.wide *
         (cut.faded ? lerp(FINE, 1, sstep(4, 18, long)) : 1) *
+        (look.quiff ? lerp(1, FRONT_FINE, up * sstep(50, 70, root[2])) : 1) *
         lerp(0.7, 1.25, chance()) *
         lerp(0.05, 1, Math.min(1, thick * 1.1)),
       colour: nextColour(look.colour, typeof look.grey === 'object' ? 0 : look.grey, chance),
@@ -402,9 +422,9 @@ function growBeard(grown, head, look, kind) {
  * @property {import('./hair-choice.js').Fade} [fade] - The sides and the nape clipped.
  * @property {'left' | 'right'} [combed] - The side of the person the hair of a parted cut is combed over to; without it as the cut is built. `mirrored` tells that the figure is
  *   drawn as the mirror image of what is built, as a right-handed one is (handedness.js): buildPerson knows it.
- * @property {boolean} [whole=false] - Beard, moustache and hair each drawn as one closed body in place of locks (whole-hair.js).
  * @property {number} [length=1] - Longer or shorter than the cut's; `beardLength` the beard's.
  * @property {number} [volume=1]
+ * @property {number} [quiff=0] - How far the hair over the brow is brushed up off it, millimetres: highest along the front edge, and less toward the crown.
  * @property {number} [recede=0] - How far the hairline has gone back.
  * @property {{ peak?: number, temples?: number, lean?: number, phase?: number, square?: number }} [hairline] - How one's own runs: millimetres its peak and its
  *   corners lie higher, how far it leans (millimetres a degree), and a chance; `square` how straight it runs
@@ -460,20 +480,11 @@ function growPersonHair(look, head, set, chance) {
     lip = moustacheOf(look);
   growBrows(grown, look);
   if (look.lashes !== false) growLashes(grown, look, head);
-  if (look.whole) {
-    const from = mesh.corners.length;
-    if (cut) growWholeHair(grown, head, look, cut, hairBones);
-    if (kind || lip) growWholeBeard(grown, head, look, { kind, lip, thin: (x, y, z) => stubbled(kind ?? {}, x, y, z) });
-    // a body is drawn at any distance, and casts the shade of all of it
-    mesh.always = mesh.corners.length;
-    mesh.shade = mesh.corners.slice(from);
-    return mesh;
-  }
   mesh.always = mesh.corners.length;
   if (cut) for (const part of [cut, ...(cut.also ?? [])]) growScalp(grown, head, look, part);
   if (cut && typeof look.grey === 'object') growGreys(grown, head, look, cut);
   if (kind) growBeard(grown, head, look, kind);
-  if (lip) growMoustache(grown, head, look, lip);
+  if (lip) growMoustache(grown, head, look, lip, kind);
   mesh.shade = shuffleLocks(mesh, mesh.always, chance, grown.before);
   return mesh;
 }
@@ -493,7 +504,7 @@ function growLocks(grown, look) {
   if (cut)
     for (const part of [cut, ...(cut.also ?? [])]) growScalp({ ...into, ...(part.together ? SOLID.long : SOLID.short) }, head, look, part);
   if (kind) growBeard({ ...into, ...SOLID.short }, head, look, kind);
-  if (lip) growMoustache({ ...into, ...SOLID.short }, head, look, lip);
+  if (lip) growMoustache({ ...into, ...SOLID.short }, head, look, lip, kind);
 }
 
 export { fromAfar, growLocks, growPersonHair };

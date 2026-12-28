@@ -22,7 +22,8 @@ import { createBodyOrders } from '../../runtime/workers/figure-orders.js';
 import { createCrowdSystem } from '../people/crowd-system.js';
 import { createHerdSkins } from '../animals/crowd-herd.js';
 import { paintPersonTexturesBy, personTexturesPainted } from '../materials/person-textures.js';
-import { createStreetBeastMaterial, createStreetPeopleMaterial, creaseTile, streetHeadMaterials } from './street-people-material.js';
+import { creaseTile } from '../materials/sewn-clothes.js';
+import { createStreetBeastMaterial, createStreetPeopleMaterial, streetHeadMaterials } from './street-people-material.js';
 
 const STAND_IN = { skin: 0xc09070, hair: 0x2a1c14 };
 

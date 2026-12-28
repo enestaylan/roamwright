@@ -10,7 +10,7 @@ import { BEARDS, CUTS, MOUSTACHES, hairlineAt } from './hair-cuts.js';
 
 const SQUARED = { high: 73, corner: [46, 54] }, // how high a squared hairline runs across the brow (millimetres), and between which bearings it turns down (degrees)
   STEP_DOWN = 34, // over how much the hair of the top comes down to that of clipped sides (millimetres),
-  CLIPPED = 0.66, //   and how much of its hair's shade the skin there has
+  CLIPPED = 0.92, //   and how much of its hair's shade the skin there has
   TOP = [0, 90, 0], // the place whose hair tells how long a head's is,
   SHORT_TO = [45, 90]; //   and between which lengths there it passes from short to long (millimetres)
 
@@ -95,7 +95,7 @@ function faded(cut, fade) {
           cut.part === undefined ? edge : edge - STEP_DOWN * Math.max(sstep(-10, 40, x), sstep(10, -60, z)),
           from,
           y + behind * sstep(0, -70, z),
-        ) * (cut.part === undefined ? 1 : sstep(cut.part - 14, cut.part + 2, x));
+        ) * (cut.part === undefined ? 1 : sstep(cut.part, cut.part + 14, x));
     return {
       long: (x, y, z) => lerp(lerp(least, sides, low(y, z)), cut.long(x, y, z), high(x, y, z)),
       faded: (x, y, z) => lerp(CLIPPED * low(y, z), 1, high(x, y, z)),

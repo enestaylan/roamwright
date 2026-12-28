@@ -28,7 +28,7 @@ const GROWS = [
   ],
   CHILD = [11, 17], // the years over which a child's face becomes a grown one's
   NONE = ['bald', 'none', 'shaved'],
-  COLOURS = ['colour', 'browColour', 'beardColour', 'lashColour', 'cord'];
+  COLOURS = ['colour', 'browColour', 'beardColour', 'moustacheColour', 'lashColour', 'cord'];
 
 /**
  * How large a head is at an age, beside a grown one's.

@@ -9,9 +9,8 @@ import { lerp, sstep } from '../../math/numbers/scalar.js';
 import { cross, unitInPlace } from '../../math/numbers/vectors.js';
 import { headNear } from './head-near.js';
 
-/** What a strand is to its material: a lock of many hairs, one that hangs together by its weight almost to its end, a single hair, or, from `whole` on, no strand but a closed body of hair,
- *  a hundredth more the shorter it stands (whole-hair.js). */
-const STRAND = { lock: 0, heavy: -1, single: 1, whole: 2 },
+/** What a strand is to its material: a lock of many hairs, one that hangs together by its weight almost to its end, or a single hair. */
+const STRAND = { lock: 0, heavy: -1, single: 1 },
   SEEDS = 32000, // how many locks can be told from each other
   FULL = 1000, // along a ribbon, in its coordinate
   WIDTH = 100, // across it: half its breadth there, in hundredths of a millimetre, less than nothing on its one side
@@ -31,7 +30,7 @@ const _g = [0, 0, 0],
 /**
  * Lays the path of a lock over the sculpted head, from its root.
  * @param {number[]} root
- * @param {object} way - `long`, `lift`, `bend`, `off` (how far off the head it lies at its end), `segments`, `flow`, `aside`
+ * @param {object} way - `long`, `lift`, `bend`, `off` (how far off the head it lies at its end), `soon` (how early it stands so far off: 2.2 before half its length), `segments`, `flow`, `aside`
  *   (radians it strays from the combed way), `wave`, `turns`, `phase`, `held` (kept on the head, toward `tie`), `level` (a
  *   height below which it is cut), `coil` and `pitch` (the breadth of its curl and the length of a turn, millimetres), `over`
  *   (shoulder-form.js, what it falls over), `falls` (where hanging hair
@@ -44,6 +43,7 @@ function layLock(root, way) {
       lift,
       bend,
       off,
+      soon = 2.2,
       segments,
       flow,
       aside = 0,
@@ -110,7 +110,7 @@ function layLock(root, way) {
     for (let k = 0; k < 3; k++) point[k] += (direction[k] + side[k] * wind + n[k] * rise) * step;
     if (point[1] < level) point[1] = level;
     if (over?.(point, off * 0.6)) moved.add(segment);
-    const least = LIE + (off - LIE) * Math.min(1, t * 2.2),
+    const least = LIE + (off - LIE) * Math.min(1, t * soon),
       deep = least - headNear.distance(point[0], point[1], point[2]);
     headNear.gradient(point[0], point[1], point[2], n);
     if (deep > 0 || (held && deep < 0)) for (let k = 0; k < 3; k++) point[k] += n[k] * deep;

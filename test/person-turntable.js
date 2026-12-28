@@ -78,7 +78,7 @@ function person() {
       cut: ask.get('cut') ?? face.hair.cut,
       beard: ask.get('beard') ?? face.hair.beard,
       ...Object.fromEntries(
-        ['colour', 'browColour', 'beardColour', 'lashColour'].filter(k => k in face.hair).map(k => [k, C(face.hair[k])]),
+        ['colour', 'browColour', 'beardColour', 'moustacheColour', 'lashColour'].filter(k => k in face.hair).map(k => [k, C(face.hair[k])]),
       ),
     },
     built = buildPersonHead(

@@ -66,12 +66,13 @@ function scalp(x, y, z, cut = {}) {
  * @param {number} x
  * @param {number} y
  * @param {number} z
- * @param {{ cheek?: number, lip?: number, chin?: number, within?: number, drop?: number, soft?: number, tuft?: number }} parts - How much of it grows on the cheeks, the upper lip, the
+ * @param {{ cheek?: number, lip?: number, chin?: number, within?: number, drop?: number, soft?: number, tuft?: number, burns?: number }} parts - How much of it grows on the cheeks, the upper lip, the
  *   chin, and how far round from the nose it shows (degrees) where cloth lies over the rest; `drop` how much lower than common its upper line runs beside the mouth, and
- *   `soft` over how much it comes to its full thickness there, and `tuft` half the breadth of the hair under the lower lip (millimetres).
+ *   `soft` over how much it comes to its full thickness there, `tuft` half the breadth of the hair under the lower lip (millimetres),
+ *   and `burns` how thick the sideburn stands that joins it to the hair of the temple.
  * @returns {number} 0 to 1.
  */
-function beard(x, y, z, { cheek = 1, lip = 1, chin = 1, within = 180, drop = 0, soft = 15, tuft = 7 }) {
+function beard(x, y, z, { cheek = 1, lip = 1, chin = 1, within = 180, drop = 0, soft = 15, tuft = 7, burns = 0 }) {
   const ax = Math.abs(x),
     ragged = 1.6 * Math.sin(x * 0.7 + y * 0.45) + 1.2 * Math.sin(y * 0.9 - x * 0.33),
     mouth = SEAM[SEAM.length - 1][0];
@@ -93,9 +94,10 @@ function beard(x, y, z, { cheek = 1, lip = 1, chin = 1, within = 180, drop = 0, 
       sstep(80, 62, z) *
       lerp(cheek, Math.max(cheek, chin), sstep(38, 22, ax)) *
       (within < 180 ? 0 : 1),
+    burn = burns && burns * bell(at - 77, 9) * sstep(-72, -52, y) * sstep(26, 8, y),
     ring = z > 62 && y < -58 ? bell(ax - mouth - 4, 7) * sstep(-56, -64, y) : 0;
   return clamp(
-    Math.max(side * cheek, over * lip, under * chin, neck, ring * Math.min(lip, chin)) *
+    Math.max(side * cheek, burn, over * lip, under * chin, neck, ring * Math.min(lip, chin)) *
       throat *
       (within < 180 ? sstep(within, within - 10, at) : 1),
     0,

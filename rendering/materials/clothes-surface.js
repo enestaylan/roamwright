@@ -9,6 +9,7 @@
 import { KIND, TAG_STEPS } from '../../geometry/bodies/garment-tags.js';
 import { PART, SEWN } from '../../geometry/people/sewn-lines.js';
 
+const CUFF = 62; // how deep a shirt's cuff is, millimetres
 const float = value => value.toFixed(4);
 
 /** What each stuff is to the light, by `KIND`: how rough, how much of its rim is lit through its nap, how deep its creases go (mm). */
@@ -117,7 +118,14 @@ const COLOUR = /* glsl */ `
           tall += 1.6 * smoothstep(24.0, 22.5, across) * smoothstep(-80.0, -20.0, across) * smoothstep(low + 25.0, low - 25.0, along);
           dark += 0.75 * ridge(across - 24.0, 1.1) + 0.2 * smoothstep(33.0, 24.0, across) * step(24.0, across);
         }
-        if (sewnHas(${float(SEWN.pockets)}) && vLiesOut.z > -0.2) {
+        if (sewnHas(${float(SEWN.pockets)}) && sewnHas(${float(SEWN.buttoned)}) && vLiesOut.z > -0.2) {
+          // a shirt's one pocket, a patch on the left breast that ends in a blunt point
+          vec2 at = vec2(across + 88.0, along - 1262.0);
+          float patch_ = max(boxed(at, vec2(56.0, 66.0)), (abs(at.x) * 0.36 - at.y - 64.0) * 0.94);
+          tall += 0.9 * smoothstep(1.0, -1.0, patch_);
+          dark += 0.3 * ridge(patch_, 1.2) + 0.2 * ridge(at.y - 45.0, 0.9) * step(patch_, 0.0);
+          thread += stitched(patch_ + 4.0, along + across);
+        } else if (sewnHas(${float(SEWN.pockets)}) && vLiesOut.z > -0.2) {
           float flap = boxed(vec2(abs(across) - 105.0, along - 905.0 - (abs(across) - 105.0) * 0.12), vec2(62.0, 20.0));
           if (sewnHas(${float(SEWN.ribbed)})) flap = max(boxed(vec2(across, along - 985.0), vec2(135.0, 72.0)), (abs(across) + (along - 985.0) * 0.8 - 148.0) * 0.78);
           tall += 1.1 * smoothstep(1.0, -1.0, flap);
@@ -129,6 +137,13 @@ const COLOUR = /* glsl */ `
           tall += 11.0 * sleeved * sqrt(max(0.0, 1.0 - row * row * row));
           dark += 0.3 * sleeved * smoothstep(0.9, 1.0, row);
         }
+      }
+      if (part == ${float(PART.sleeve)} && sewnHas(${float(SEWN.buttoned)}) && along > 400.0) {
+        // a cuff of two layers, into which the sleeve is gathered in little pleats
+        float cuff = edge - ${float(CUFF)}, above = smoothstep(0.0, 6.0, cuff) * smoothstep(70.0, 8.0, cuff);
+        tall += 1.1 * smoothstep(1.2, -1.2, cuff) + 1.6 * above * sin(atan(vLies.z, abs(vLies.x) - 0.3) * 13.0);
+        dark += 0.34 * ridge(cuff, 1.1);
+        thread += stitched(cuff + 4.0, lies.z);
       }
       if (part == ${float(PART.leg)}) {
         bool front = vLiesOut.z > 0.0;
@@ -182,7 +197,8 @@ const COLOUR = /* glsl */ `
       }
       thread = min(1.0, thread) * near_ * (1.0 - smoothstep(0.7, 2.2, size));
       gClothHeight += near_ * tall + thread * 0.25;
-      diffuseColor.rgb *= 1.0 - near_ * min(0.8, dark);
+      // (light goes through pale cloth into its seams: they are no dark lines on it)
+      diffuseColor.rgb *= 1.0 - near_ * min(0.8, dark) * mix(1.0, 0.3, smoothstep(0.25, 0.8, dot(diffuseColor.rgb, vec3(0.3333))));
       diffuseColor.rgb = mix(diffuseColor.rgb, jeans ? vec3(0.42, 0.2, 0.06) : diffuseColor.rgb * 0.72, thread * 0.75);
     }
   }

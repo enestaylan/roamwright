@@ -31,6 +31,8 @@ const CHIN = -118, // the underside of the chin,
   CLOSER = 3, // how many times as many of the short fine hairs of the cheek there may be as locks of the beard,
   FINE = 0.22, //   and how broad each is, of a lock's breadth
   GLEAM = [0.075, 0.072, 0.08], // what a hair that catches the light has over its own colour (linear)
+  BACK = 13, // how far back each piece of a moustache's hair may go at most: past the side of the face there is no skin to lie on
+  LONG = 45, // from this length on the hairs of a moustache bend at more points (millimetres)
   STRAY = { over: 1.2, wide: [0.03, 0.055], curl: 2.1 }; // how much further than a lock a single hair out of its place goes astray, and half its breadth
 
 /**
@@ -48,10 +50,11 @@ const CHIN = -118, // the underside of the chin,
  * @property {number} [deep=52] How thick it is from front to back.
  * @property {number} [dense=1] How closely its locks stand.
  * @property {number} [wave=1] How far they wind.
- * @property {number} [dry=1] How far their ends go astray from each other.
+ * @property {number} [dry=1] How far their ends go astray from each other, and how many of them open: near 0 it is groomed, and its tips close to one line.
  * @property {number} [fluff=0] How far fine hairs stand out beside the corners of the jaw (millimetres).
  * @property {number} [strays=220] Single hairs that stand off its edge.
  * @property {number} [gleam=0.3] The share of its hairs and locks that catch the light, and part the dark of the rest.
+ * @property {number} [bands=0] How much lighter than the rest the broad soft bands are that lie down a combed beard.
  * @property {{ colour: number[], share: number }} [cast] A second colour (linear) that shows where it is thin and light comes through, at the cheeks, and how much of it.
  */
 const SHAPE = {
@@ -70,6 +73,7 @@ const SHAPE = {
   dry: 1,
   strays: 220,
   gleam: 0.3,
+  bands: 0,
 };
 
 /**
@@ -101,13 +105,16 @@ function beardOutline(long, own = {}) {
         // its end is round from front to back as well: neither its face nor its back hangs as low as its middle
         rolled = 0.36 * long * Math.abs(2 * within - 0.9) ** 3;
       out[1] = lerp(low, JAW - jaw, up) + rolled * (1 - up);
-      out[0] = side * lerp(across * halfAt(out[1]), Math.abs(x) + 3, (1 - front) * 0.6);
+      out[0] = side * lerp(across * halfAt(out[1]), Math.abs(x) * (1 + 0.6 * (swell - 1)) + 3, (1 - front) * 0.6);
       const rounded = frontAt(out[1]) - 0.42 * HALF * (out[0] / HALF) ** 2 - within * deep;
       out[2] = lerp(Math.min(z + 12, rounded), rounded, front);
       return out;
     },
   };
 }
+
+// Which hairs lie in a band that catches the light, 0 to 1: they spring side by side, about a finger's breadth of them.
+const bandAt = ([x, , z]) => Math.max(0, Math.sin(x * 0.17 + z * 0.06 + 0.8)) ** 2;
 
 const _n = [0, 0, 0],
   _end = [0, 0, 0];
@@ -236,10 +243,10 @@ function growShapedBeard(grown, head, look, kind) {
           : lerp(0.55, 1.25, chance()) * lerp(FINE, 1, grownOut) * lerp(0.2, 1, Math.min(1, thick * 1.3)),
         colour: single || typeof look.grey === 'object' ? own : nextColour(own, look.grey, chance),
         // a few locks turn to the light, or the whole would be one dark cloth
-        tone: lerp(0.8, 1.2, chance()) + (chance() < shape.gleam ? 4.5 * chance() ** 2 * layer : 0),
+        tone: lerp(0.8, 1.2, chance()) * (1 + shape.bands * bandAt(root)) + (chance() < shape.gleam ? 4.5 * chance() ** 2 * layer : 0),
         turn: (chance() - 0.5) * 1.1,
         seed: Math.floor(chance() * SEEDS),
-        kind: single ? STRAND.single : reach * whole > 45 && chance() < 0.5 ? STRAND.heavy : STRAND.lock,
+        kind: single ? STRAND.single : reach * whole > 45 && chance() < 1 - 0.5 * shape.dry ? STRAND.heavy : STRAND.lock,
         bones: beardBones(root, jaw),
         shade: single ? () => 0.95 : t => lerp(0.5, 1, layer) * lerp(0.6, 1, Math.min(1, t * 1.6)),
         taper: 0.72,
@@ -271,6 +278,7 @@ const COMBED = [
  * @property {number} [long=26] How long its hairs are.
  * @property {number} [wide=1] How far out its ends reach, of the common one's 47 mm.
  * @property {number} [sweep=0] How far its ends rise (less than 0: hang).
+ * @property {number} [tips=0] How far their last part turns up again.
  * @property {number} [over=7] How far it hangs over the lip.
  * @property {number} [full=8] How far it stands off the lip.
  * @property {number} [out=6] How far its ends stand off the cheek.
@@ -280,7 +288,7 @@ const COMBED = [
  * @property {number} [wisps=0] The share of the hairs of its ends that stand out loose past the corners of the mouth.
  * @property {number} [dense=1] How closely its hairs stand.
  */
-const WORN = { long: 26, wide: 1, sweep: 0, over: 7, full: 8, out: 6, parted: 1, gathers: 0.55, falls: 0, wisps: 0, dense: 1 };
+const WORN = { long: 26, wide: 1, sweep: 0, tips: 0, over: 7, full: 8, out: 6, parted: 1, gathers: 0.55, falls: 0, wisps: 0, dense: 1 };
 
 // The place on that line at a share of the way out, past its end straight on.
 function combedAt(line, s, out) {
@@ -294,6 +302,13 @@ function combedAt(line, s, out) {
     if (s > 1) out[k] += (s - 1) * (line.length - 1) * (line[line.length - 1][k] - line[line.length - 2][k]);
   }
   return out;
+}
+
+// How far forward the face of a beard with a form of its own stands at a place, which a long moustache lies on; none for another.
+function faceOf(look, kind) {
+  if (!kind?.shape) return () => -Infinity;
+  const { frontAt } = beardOutline(kind.long * (look.beardLength ?? 1), kind.shape);
+  return (x, y) => (y > -84 ? -Infinity : frontAt(y) - 0.42 * HALF * (x / HALF) ** 2);
 }
 
 // Before the face, where a place across and up lies so far off its skin.
@@ -310,18 +325,20 @@ function before(x, y, off) {
  * @param {object} head The person's near head.
  * @param {import('./person-hair.js').HairLook} look
  * @param {Moustache} kind A row like those of `MOUSTACHES` (hair-cuts.js).
+ * @param {object | null} [over=null] The row of the beard it is worn over.
  */
-function growMoustache(grown, head, look, kind) {
+function growMoustache(grown, head, look, kind, over = null) {
   const { chance, share = 1 } = grown,
     own = { ...WORN, ...kind },
     line = COMBED.map(([x, y], i) => [
       x <= 13 ? x : 13 + (x - 13) * own.wide,
-      y + own.sweep * [0, 0, 0.1, 0.45, 1][i] - (i === 0 ? 0 : 0.18 * own.over),
+      y + own.sweep * [0, 0, 0.1, 0.45, 1][i] + (i === COMBED.length - 1 ? own.tips : 0) - (i === 0 ? 0 : 0.18 * own.over),
     ]),
     zone = (x, y, z) => beard(x, y, z, { cheek: 0, lip: 1, chin: 0 }) * lerp(1, sstep(0.4, 3.2, Math.abs(x)), own.parted),
     length = own.long * (look.beardLength && !look.beard ? look.beardLength : 1),
     run = line.reduce((sum, p, i) => (i ? sum + Math.hypot(p[0] - line[i - 1][0], p[1] - line[i - 1][1]) : 0), 0),
     colour = look.moustacheColour ?? look.beardColour ?? look.colour,
+    face = faceOf(look, over),
     _c = [0, 0];
   for (const { root, thick } of rootsOver(head, zone, 105 * own.dense * share, chance)) {
     if (chance() > thick * 2.2) continue;
@@ -333,7 +350,7 @@ function growMoustache(grown, head, look, kind) {
       middle = sstep(9, 2, ax), // right under the nose they fall straight over the lip
       goes = (length * lerp(1, 0.2, middle) * lerp(0.65, 1.1, chance()) * lerp(0.55, 1, thick) * lerp(0.6, 1, sstep(0, 0.2, from))) / run,
       far = Math.min(from + goes, 1 + 0.1 * chance()),
-      segments = 5,
+      segments = length > LONG ? 8 : 5,
       hangs = own.over * lerp(lerp(0.2, 0.75, middle * (1 - own.parted)), 1, chance()) * sstep(-52, -60, root[1]),
       points = [root.slice()],
       outs = [headNear.gradient(...root, [0, 0, 0]).slice()],
@@ -358,7 +375,7 @@ function growMoustache(grown, head, look, kind) {
           LIE +
           Math.min(1, t * 2.2) *
             (own.full * lerp(0.15, 1, layer) * lerp(1, 0.6, gone) + own.out * sstep(0.62, 1, gone) * lerp(0.7, 1.2, layer)),
-        pz = before(px, py, off);
+        pz = Math.max(before(px, py, off), face(px, py) + off * sstep(-84, -96, py), points[i - 1][2] - BACK);
       points.push([px, py, pz]);
       headNear.gradient(px, py, pz, _n);
       outs.push(unitInPlace([_n[0], _n[1] + 0.35 * (layer - 0.3), _n[2]]));

@@ -30,6 +30,10 @@ const EVER = 9,
   NECK = { from: 1.37, z: -0.012, round: 0.068, behind: 0.054, nape: 1.526, rises: 0.1 }, // how low the neck's line can be, the middle of the neck there, how
   //   far round it the line runs, nearer `behind` where a slim back would be cut into below the neck, and how high it is at the most beside the neck, a little higher behind: at the foot of the neck, clear of the hair
   WRIST = 0.628,
+  CUFF_BUTTONS = [
+    [0.014, -0.03],
+    [0.04, -0.03],
+  ], // how far above the end of a sleeve each of a cuff's buttons is, and how far behind the arm's middle
   UPPER = 0.13, // how far down the arm a sleeve is widest
   TUCKED = 0.95, // a hem above this is tucked in
   FLANKS = 0.5, // metres to a metre a top comes in under the fullest place at its sides and behind: a belly holds it out before, and it goes in to the hips
@@ -62,6 +66,7 @@ const gapOf = open => y => {
  * @param {object} o
  * @param {0|1} o.fem
  * @param {number} [o.hem=0.87] The height it ends at.
+ * @param {number} [o.curved=0] How much higher it ends at its sides, metres: the round tails of a shirt.
  * @param {number} [o.sleeve=WRIST] How far down the arm its sleeves reach; 0 for none.
  * @param {object} [o.neck] How `deep` its neck is before and how `loose` all round, metres.
  * @param {number} [o.wide=1.05] How many times the breast's girth it is there,
@@ -79,6 +84,7 @@ const gapOf = open => y => {
 function top({
   fem,
   hem = 0.87,
+  curved = 0,
   sleeve = WRIST,
   neck = {},
   wide = 1.05,
@@ -119,7 +125,7 @@ function top({
       const arm = armShare(x, y, fem),
         end = sleeve ? (arm > 0.5 ? sleeve - downArm(x, y, fem) : EVER) : (0.4 - arm) * 0.1,
         half = gap && z > -0.02 && arm < 0.5 ? gap(y) : -1;
-      return Math.min(y - hem, end, half > 0 ? Math.abs(x) - half : EVER, under(x, y, z));
+      return Math.min(y - hem - curved * sstep(0.06, 0.17, Math.abs(x)), end, half > 0 ? Math.abs(x) - half : EVER, under(x, y, z));
     },
     ease: (x, y) => {
       if (sleeved(x, y, fem)) return [sleeveWide(downArm(x, y, fem)), long, 1];
@@ -212,35 +218,58 @@ function pointAt({ base }, x, y) {
   return best;
 }
 
+// One button on its seat, marked as such for the material.
+function buttonOn({ body }, on, colour, radius) {
+  const first = body.count / 3;
+  knob(body, on, {
+    radius,
+    high: 0.0024,
+    sides: 8,
+    rings: [
+      [1, 0, 0.9, 0.6],
+      [0.92, 0.9, 0.3, 1.05],
+    ],
+    colour: C(colour),
+  });
+  const count = body.count / 3 - first;
+  body.stitch(
+    first,
+    new Int16Array(count * 4).fill(32000),
+    Uint8Array.from({ length: count * 4 }, (_, k) => (k % 4 === 1 ? PART.button : 0)),
+  );
+}
+
 // Buttons at heights down the front, `x` to one side.
 function buttons({ body, made, build, bones, far }, heights, x, colour, radius = 0.0062) {
   if (far) return;
   for (const y of heights) {
     const i = pointAt(made, x, y);
     if (i < 0) continue;
-    const on = seat(made, build, bones, i),
-      first = body.count / 3;
+    const on = seat(made, build, bones, i);
     // from the cloth's nearest point to the very place, along the cloth
     const [dx, dy] = [x - made.base[i * 3], y - made.base[i * 3 + 1]],
       dz = -(on.n[0] * dx + on.n[1] * dy) / Math.max(0.3, on.n[2]);
     on.p = [on.p[0] + dx, on.p[1] + dy, on.p[2] + dz];
-    knob(body, on, {
-      radius,
-      high: 0.0024,
-      sides: 8,
-      rings: [
-        [1, 0, 0.9, 0.6],
-        [0.92, 0.9, 0.3, 1.05],
-      ],
-      colour: C(colour),
-    });
-    const count = body.count / 3 - first;
-    body.stitch(
-      first,
-      new Int16Array(count * 4).fill(32000),
-      Uint8Array.from({ length: count * 4 }, (_, k) => (k % 4 === 1 ? PART.button : 0)),
-    );
+    buttonOn({ body }, on, colour, radius);
   }
+}
+// The two buttons of a cuff, on the little finger's side of each wrist, where a sleeve reaches that far.
+function cuffButtons(on, colour) {
+  const { made, clothing } = on,
+    { fem } = on.build,
+    ends = clothing.sleeve ?? WRIST;
+  if (on.far || ends < 0.5) return;
+  for (const side of [-1, 1])
+    for (const [up, back] of CUFF_BUTTONS) {
+      let [best, least] = [-1, Infinity];
+      for (let i = 0; i < made.base.length / 3; i++) {
+        const [x, y, z] = [made.base[i * 3], made.base[i * 3 + 1], made.base[i * 3 + 2]];
+        if (x * side <= 0 || !sleeved(x, y, fem)) continue;
+        const off = (downArm(x, y, fem) - ends + up) ** 2 + 0.4 * (z - back) ** 2 - 0.02 * x * side;
+        if (off < least) [best, least] = [i, off];
+      }
+      if (best >= 0) buttonOn(on, seat(made, on.build, on.bones, best), colour, 0.0052);
+    }
 }
 // What is worn over a waist and closed there: the band under it would only show as a ridge.
 const HIDES_WAIST = new Set(['crew tee', 'jersey', 'hoodie', 'buttoned shirt', 'blazer', 'long coat', 'jacket', 'dress']);
@@ -272,6 +301,8 @@ const LAPELLED = to => [
   [0.9, -0.01],
   [0.8, 0.012],
 ];
+// The height a garment that is open before is closed from.
+const shutAt = open => open.find(([, half]) => half <= 0.002)[0];
 // A shirt with its top button undone, and a jacket whose zip is drawn most of the way: [height, half the opening].
 const UNDONE = [
     [1.47, 0.027],
@@ -344,11 +375,23 @@ export const GARMENTS_TODAY = Object.freeze({
     usual: { arms: 1.14, mouth: 1.15, stiff: 0.32, hips: 1.02, hem: 0.875, neck: { loose: -0.004 }, open: UNDONE },
     cloth: 'linen',
     goes: 'gown',
-    sewn: ({ hem }) => cutBytes(SEWN.buttoned, 9, hem),
+    sewn: ({ hem, pocket }) => cutBytes(SEWN.buttoned | (pocket ? SEWN.pockets : 0), 9, hem),
     trims: on => {
       const closed = on.clothing.open === false;
-      addFoldedCollar(on, closed ? { open: 0.02, close: 0.003 } : { gap: gapOf(UNDONE), close: 0.009, spread: 0.7 });
-      buttons(on, down(closed ? 1.42 : 1.365, (on.clothing.hem ?? 0.875) + 0.05, 0.085), 0, on.clothing.button ?? 0xe4e0d6, 0.0052);
+      addFoldedCollar(
+        on,
+        closed
+          ? { open: 0.02, close: 0.003, thick: 0.002 }
+          : { gap: gapOf(on.clothing.open ?? UNDONE), close: 0.006, spread: 0.7, thick: 0.002 },
+      );
+      buttons(
+        on,
+        down(closed ? 1.42 : shutAt(on.clothing.open ?? UNDONE) - 0.035, (on.clothing.hem ?? 0.875) + 0.05, 0.085),
+        0,
+        on.clothing.button ?? 0xe4e0d6,
+        0.0052,
+      );
+      cuffButtons(on, on.clothing.button ?? 0xe4e0d6);
     },
   },
   blazer: {

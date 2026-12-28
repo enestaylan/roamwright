@@ -61,3 +61,11 @@ test('grey said for parts of a head makes it a little lighter from afar, and non
   const grey = fromAfar(dark, { temples: 0.3, top: 0.1 });
   assert.ok(grey[0] > dark[0] && grey[0] < 0.2);
 });
+
+test('the side hair is combed to is the person`s own, whichever way the figure is drawn', () => {
+  const cut = { cut: 'combed', fade: { from: 90, sides: 6 } },
+    longAt = (look, x) => cutOf({ ...cut, ...look }).long(x, 84, 0);
+  assert.ok(longAt({ combed: 'left' }, 60) > longAt({ combed: 'left' }, -60) + 5);
+  assert.ok(longAt({ combed: 'right' }, -60) > longAt({ combed: 'right' }, 60) + 5);
+  assert.equal(longAt({ combed: 'left', mirrored: true }, -60), longAt({ combed: 'left' }, 60));
+});

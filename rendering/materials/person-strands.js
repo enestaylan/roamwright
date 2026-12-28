@@ -14,7 +14,6 @@
  */
 import { COLOUR_KEPT } from '../../geometry/people/flesh-mesh.js';
 import { keptClean } from './person-skin.js';
-import { wholeHair } from './whole-hair.js';
 
 const literal = v => v.toFixed(5);
 const LOOK = {
@@ -55,8 +54,7 @@ vec2 strandAt(float across, float along, float count, float seed) {
   // the hairs of a lock lie close at its root, and part toward its end
   float broad = mix(0.62, mix(${LOOK.half.map(literal).join(', ')}, own), smoothstep(mix(${literal(LOOK.open[0])}, ${literal(LOOK.heavy.open[0])}, heavy), mix(${literal(LOOK.open[1])}, ${literal(LOOK.heavy.open[1])}, heavy), along)) * (1.0 - gone * gone * gone * mix(1.0, gone * gone * gone, heavy));
   return vec2((broad - abs(at - cell - 0.5)) / count, own);
-}
-${wholeHair.declarations}`;
+}`;
 
 const COUNTS = LOOK.strands.map(literal),
   COARSEST = COUNTS.length - 1;
@@ -65,8 +63,7 @@ const countAt = (level, i = 0) =>
   i === COARSEST ? COUNTS[i] : `(${level} < ${literal(i + 0.5)} ? ${COUNTS[i]} : ${countAt(level, i + 1)})`;
 
 const COLOUR = `/* glsl */
-      if (vFlesh > 1.5) ${wholeHair.color}
-      else {
+      {
         float across = vFace.x * 0.001, along = clamp(vFace.y * 0.001, 0.0, 1.0), seed = floor(vFace.w + 0.5);
         gShade = clamp(vFace.z / 255.0, 0.0, 1.0);
         float pixel = fwidth(across); // how much of the ribbon's breadth a pixel covers
@@ -90,7 +87,7 @@ const NORMAL = `/* glsl */
 #ifndef FLAT_SHADED
         normal = normalize(vNormal);
 #endif
-        gAlong = normalize(vRun + vec3(1e-5));${wholeHair.normal}`;
+        gAlong = normalize(vRun + vec3(1e-5));`;
 
 const lightsOf = gloss => `/* glsl */
 void strandLight(const in vec3 lamp, const in vec3 toLamp, const in vec3 facing, const in vec3 eye, const in PhysicalMaterial stuff, inout ReflectedLight sum) {
@@ -100,7 +97,7 @@ void strandLight(const in vec3 lamp, const in vec3 toLamp, const in vec3 facing,
   vec3 come = lamp * lit;
   sum.directDiffuse += come * stuff.diffuseContribution * (0.318310 * (0.35 + 0.65 * sqrt(max(0.0, 1.0 - tl * tl))));
   vec3 between = normalize(toLamp + eye);
-  float open = smoothstep(-0.05, 0.4, dot(facing, toLamp)) * gShade * (1.0 - ${literal(LOOK.blended.shine)} * gBlend) * (1.0 - 0.45 * gWhole), wide = 1.0 - ${literal(LOOK.blended.width)} * gBlend;
+  float open = smoothstep(-0.05, 0.4, dot(facing, toLamp)) * gShade * (1.0 - ${literal(LOOK.blended.shine)} * gBlend), wide = 1.0 - ${literal(LOOK.blended.width)} * gBlend;
   th = dot(normalize(hair + facing * ${literal(LOOK.surface.shift)}), between);
   sum.directSpecular += lamp * (open * ${literal(LOOK.surface.share * gloss)} * pow(max(0.0, 1.0 - th * th), ${literal(LOOK.surface.width)} * wide));
   th = dot(normalize(hair + facing * ${literal(LOOK.through.shift)}), between);
@@ -116,7 +113,7 @@ const closedOf = gloss => `/* glsl */
           dim = uNight * exp(-${literal(LOOK.sky.lamp)} * dot(about + reflectedLight.directDiffuse / max(diffuseColor.rgb, vec3(0.002)), vec3(0.3333)));
         reflectedLight.indirectSpecular += about * (vec3(${literal(LOOK.sky.share * gloss)}) + ${literal(LOOK.sky.through)} * sqrt(diffuseColor.rgb) * diffuseColor.rgb) *
           (pow(max(0.0, 1.0 - th * th), ${literal(LOOK.sky.width)}) * mix(1.0, ${literal(LOOK.sky.room)}, uNight - dim) * (1.0 + ${literal(LOOK.sky.night)} * dim * (1.0 - smoothstep(0.02, 0.2, diffuseColor.g))) *
-            (1.0 - ${literal(LOOK.blended.shine)} * gBlend) * gShade * gShade / ${literal(LOOK.bounce)});${wholeHair.sky} }
+            (1.0 - ${literal(LOOK.blended.shine)} * gBlend) * gShade * gShade / ${literal(LOOK.bounce)}); }
       reflectedLight.indirectDiffuse *= gShade;
       reflectedLight.directDiffuse *= mix(1.0, gShade, 0.75);
       reflectedLight.indirectSpecular *= ${literal(LOOK.bounce)} * gShade;
@@ -141,10 +138,10 @@ function personStrands({ wear, gloss = 1 }) {
     vertexDeclarations:
       '\nattribute vec4 aFace; attribute vec4 aRun; uniform float uBroader, uPixel; varying vec4 vFace; varying float vFlesh; varying vec3 vRun;',
     vertexAssign: `
-        vFace = vec4(aRun.w > 1.5 ? aFace.x : step(0.0, aFace.x) * 1000.0, aFace.yzw); vFlesh = aRun.w; ${COLOUR_KEPT}
+        vFace = vec4(step(0.0, aFace.x) * 1000.0, aFace.yzw); vFlesh = aRun.w; ${COLOUR_KEPT}
         // where only some of the locks are drawn, each is the broader (hairShown); and what is still finer than a pixel is a pixel
         // broad or not drawn at all, as often as it would have covered that pixel
-        if (aRun.w < 1.5) { float own = (abs(aFace.x) - 1.0) * 1e-5, half_ = own * (vFlesh < 0.5 ? uBroader : 1.0), least = 0.5 * uPixel;
+        { float own = (abs(aFace.x) - 1.0) * 1e-5, half_ = own * (vFlesh < 0.5 ? uBroader : 1.0), least = 0.5 * uPixel;
           if (half_ < least) half_ = fract(aFace.w * 0.6180340) * least < half_ ? least : 0.0;
           vec3 aside = cross(aRun.xyz, normal);
           transformed += aside * (sign(aFace.x) * (half_ - own) / max(length(aside), 1e-4));
