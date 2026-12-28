@@ -1,0 +1,28 @@
+<!doctype html>
+<!-- One person as somebody standing before them sees them, from the source modules with no build: `lab <path to this page> <name> <width> <height> '[{ ... }]'`.
+     A shot: `who` (the address of a module, from the engine's folder, whose one function makes them, or the words of createPerson), `also` (words laid over them; `glasses`, a pair to put on them), `cells`, each a
+     `view` (front, right, left: three quarters, side, back, near, nape; body, bodySide, bodyBack, bodyLeft; rightHand, leftHand) in a `light` (noon, shade, dusk), `cols` of them to a row,
+     and to any cell its own `turn` (radians round), `metres` off, `high` (metres up), `lens` (millimetres). -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>A person by themselves</title>
+    <style>
+      html,body{margin:0;background:#777}canvas{display:block}
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../../../vendor/three/three.module.min.js",
+          "three/addons/": "../../../node_modules/three/examples/jsm/",
+          "roamwright": "../index.js",
+          "roamwright/": "../"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <canvas id="sheet"></canvas>
+    <script type="module" src="./portrait-page.js"></script>
+  </body>
+</html>

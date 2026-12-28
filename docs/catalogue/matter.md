@@ -343,6 +343,17 @@ addStillPool(court, { y: 0.4, radius: 4.2, segments: 48, material: createStarWat
 
 **Gives back:** Unlit, and no fog lies on it.
 
+## A rim, a band or a wire that follows any line, with rounded edges
+
+`drawSection` of `geometry/shapes/drawn-section.js`. A section drawn along a path: a rim, a band, a wire, a strap, a moulding. The section may change from place to place, and has rounded edges that keep their own facing, so that a glossy thing has a clear line of light along each.
+
+```js
+import { drawSection } from 'roamwright/geometry/shapes/drawn-section.js';
+
+const ring = Array.from({ length: 48 }, (_, i) => (i / 48) * Math.PI * 2);
+drawSection(into, ring.map(a => ({ at: [Math.cos(a), Math.sin(a), 0], u: [Math.cos(a), Math.sin(a), 0], v: [0, 0, 1], wide: 0.1, high: 0.2 })), { colour: [0.4, 0.3, 0.1], closed: true });
+```
+
 ## A rod, a rail or a tube bent round its corners
 
 `bentPath` of `geometry/shapes/bent-path.js`. The line of a rod or a tube that is bent, not mitred: straight runs with a round bend of one radius at each corner, as a bending machine or a smith's horn leaves them.
@@ -379,6 +390,19 @@ water.timeUniform.value = seconds; // once a frame
 ```
 
 **Gives back:** `mesh`, `material`, `timeUniform`, `update`, `dispose`. **Ends:** `dispose()`. **Shown by:** [small-world-land.js](../../examples/small-world-land.js).
+
+## A small raised picture on a pendant, a brooch, a seal or a plaque
+
+`drawRelief` of `geometry/shapes/drawn-relief.js`. A relief drawn in strokes: a small raised picture with an outline of its own, as on a pendant, a brooch, a seal, a coin or a plaque over a door. Each stroke is a line that swells and thins and stands up round over the others; one that is `cut` goes down into them. Where strokes meet the ground between them is darker, as old silver is.
+
+```js
+import { drawRelief } from 'roamwright/geometry/shapes/drawn-relief.js';
+
+// a sprig: its stalk, two leaves beside it and a line cut into each
+const leaf = side => ({ line: [[0, 0.1], [side * 0.3, 0.5], [side * 0.34, 0.8]], wide: [0.03, 0.13, 0.01], high: 0.1 });
+const vein = side => ({ line: [[side * 0.08, 0.2], [side * 0.3, 0.6]], wide: [0.012, 0.004], high: 0.03, cut: true });
+drawRelief(into, [{ line: [[0, 0], [0, 1]], wide: [0.03, 0.02], high: 0.12 }, leaf(-1), leaf(1), vein(-1), vein(1)], { size: 0.2, colour: [0.5, 0.36, 0.1] });
+```
 
 ## A texture from a few lines of arithmetic
 
