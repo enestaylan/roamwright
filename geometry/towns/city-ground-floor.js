@@ -16,6 +16,7 @@ import { LEVEL, addPane, frontSides, buildWindow } from './city-window.js';
 const PLAIN_DOOR = { width: 1.05, height: 2.25 }; // metres
 const CLIMB = 1.1; // metres of steps up to a front door at most: where the street lies lower, the door goes down to it
 const LEAF = { high: 0.62, gap: 0.018 }; // metres: a sheet of a loading door, and the seam under it
+
 // The wall between a front's floor and ground that falls away from it, with the windows that find room there. `bays`: the left and right of
 // the window over each bay, null where there is a door; `doors`: the holes that may reach down into it.
 function buildCellar(work, wall, { bays, doors, pitch, kind }) {
@@ -40,6 +41,7 @@ function buildCellar(work, wall, { bays, doors, pitch, kind }) {
     });
 }
 
+// A front door between windows, for a house of homes.
 function homeFront(work, wall, top) {
   const { walls, dress, style, level } = work,
     { length } = wall,
@@ -138,7 +140,7 @@ function lobbyFront(work, wall, top) {
   }
   for (let i = 0; i < count; i++) {
     const [u0, u1] = [pitch * i + half, pitch * (i + 1) - half];
-    addPane(glass, [u0, u1], [0.12, high], -0.3, room);
+    addPane(glass, [u0, u1], [level === LEVEL.far ? 0 : 0.12, high], -0.3, room);
     if (level === LEVEL.far) continue;
     wearPart(work, 'frame');
     walls.slab([u0, u1], [0, 0.14], [-0.4, -0.22], SIDE.front + SIDE.top);

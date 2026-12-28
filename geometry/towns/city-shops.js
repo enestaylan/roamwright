@@ -238,10 +238,15 @@ function buildShop(work, shop, top, least = 0) {
   else {
     addPane(glass, [left, right], [low, fascia[0]], -0.12, room);
     wearPart(work, 'fascia', dress.wear * 0.7);
-    for (const [a, b] of [
-      [left, doorAt],
-      [doorAt + DOOR.width, right],
-    ]) {
+    // far off no door is drawn, so the low wall goes on where it would stand
+    const stretches =
+      level === LEVEL.far
+        ? [[left, right]]
+        : [
+            [left, doorAt],
+            [doorAt + DOOR.width, right],
+          ];
+    for (const [a, b] of stretches) {
       walls.slab([a, b], [0, low], [-0.3, -0.03], frontSides(level));
       if (level === LEVEL.near && low > 0.3 && b - a > 0.6) {
         const count = Math.max(1, Math.round((b - a) / 1.1)),
