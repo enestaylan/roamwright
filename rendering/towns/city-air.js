@@ -23,7 +23,9 @@ import { awakeAt } from './city-glass.js';
 /**
  * How a town takes its sky's light. `front`: the colour of its house fronts, on the whole, linear; `open`: the share of a front that stands
  * in the sun and not in a neighbour's shade; `inside`: how bright a room by a window looks against the light before it; `shut`: how much
- * of that is lost to the eye by night, beside the lamps; `lamps`: the share of a street lamp's light that lies on the fronts.
+ * of that is lost to the eye by night, beside the lamps; `lamps`: the share of a street lamp's light that lies on the fronts. `shade`: how much more of the
+ * sky's light by day everything has that stands between its fronts, for they throw it to and fro (`env.fill` of the sky), and `dull`: as much
+ * again under a closed cloud, when the eye opens.
  */
 export const CITY_AIR = Object.freeze({
   front: Object.freeze([0.5, 0.43, 0.36]),
@@ -31,6 +33,8 @@ export const CITY_AIR = Object.freeze({
   inside: 1.5,
   shut: 0.6,
   lamps: 0.003,
+  shade: 2,
+  dull: 2,
 });
 
 const ROAD = 0.18, // the share of the sun's light a street throws back
@@ -54,7 +58,7 @@ const ROAD = 0.18, // the share of the sun's light a street throws back
  *   `isDark`: whether cars have their lamps on; `water`: the hour as `createCityRiver`'s `light` takes it, kept up to date in place.
  */
 export function createCityAir({ sky, uniforms, awake = awakeAt, lampsBurn = lampsAt, light = {}, mirrored = 512 }) {
-  const { front, open, inside, shut, lamps } = { ...CITY_AIR, ...light },
+  const { front, open, inside, shut, lamps, shade, dull } = { ...CITY_AIR, ...light },
     { env, sun } = sky,
     { uNight, uWet, uDaylight, uFacing, uHour, uAwake, uSkyMap, uLampColour } = uniforms,
     water = { sun: env.lightDir, colour: sun.color.clone(), horizon: [0, 0, 0], zenith: [0, 0, 0], rain: 0 };
@@ -70,6 +74,7 @@ export function createCityAir({ sky, uniforms, awake = awakeAt, lampsBurn = lamp
       given = sky.lightOfSky(),
       // fronts face every way: the mean of the sun's light over them all, and what the road throws up at them
       onFronts = (sun.intensity / Math.PI) * ((Math.sqrt(1 - up * up) / Math.PI) * open + up * ROAD * 0.5);
+    env.fill = shade * (1 + (dull - 1) * env.wet);
     uNight.value = night;
     uWet.value = env.damp;
     water.colour.copy(sun.color).multiplyScalar(sun.intensity * SUN_ON_WATER);

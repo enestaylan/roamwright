@@ -13,7 +13,7 @@ function skyAt({ hour = 12, day = 1, damp = 0, rain = 0, high = 0.8, horizon = [
     sky = {
       asked,
       env: {
-        ...{ day, damp, rain },
+        ...{ day, damp, rain, wet: damp },
         lightDir: new THREE.Vector3(0, high, Math.sqrt(1 - high * high)),
         horizon: new THREE.Color(...horizon),
         zenith: new THREE.Color(0.1, 0.27, 0.68),
@@ -64,6 +64,12 @@ test('the streets are as wet as the ground of the world, and the river is told t
   assert.equal(uniforms.uWet.value, 0.7);
   assert.equal(air.water.rain, 0.4);
   assert.ok(air.water.sun.y > 0 && air.water.colour.r > 0);
+});
+
+test('between its fronts a town has more of the sky than open land, and more yet under a closed cloud', () => {
+  const [clear, dull] = [skyAt(), skyAt({ damp: 1 })];
+  for (const sky of [clear, dull]) createCityAir({ sky, uniforms: cityUniforms() });
+  assert.ok(clear.env.fill > 1 && dull.env.fill > clear.env.fill);
 });
 
 test("a night's hours go on past midnight, and windows go out one after the other, never by a jump", () => {
