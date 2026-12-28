@@ -99,7 +99,8 @@ function createRain({ scene, camera, sky: { env, hemi }, wind, random }) {
  * @param {object | null} [options.workers=null] A pool (`createWorldWorkers`) that fills the clouds' tiles; else the page does.
  * @returns {object} `env`, the sky's state (`createDayCycle`), with `sun`, `hemi`, `wind` and `skyMask`; `update(seconds)`, once a
  *   drawn frame; `getHour()` and `setHour(hour)`, `turnTo(hour)`, which lets the sky
- *   run there; `isPassing()` and `letPass(passes)`; `setClouds(level)`, `setRain(density)`; `ready`,
+ *   run there; `isPassing()` and `letPass(passes)`; `setClouds(level)`, `holdRain(rain)`, which lets it rain so hard (0 to 1) at once, or keeps it
+ *   dry with 0, until it is given null; `setRain(density)`, how thickly rain is drawn; `ready`,
  *   a promise kept when the clouds can be drawn; `cycle`, all `createDayCycle` gave; `dispose()`.
  */
 export function createWorldSky({
@@ -152,6 +153,7 @@ export function createWorldSky({
     state = { mode: 'play', elapsed: 0, frame: 0 };
   let rainDensity = 1,
     weathered = null,
+    heldRain = null, // what a view holds, whatever the weather would be
     here = null; // the space with this sky's weather
 
   const cycle = createDayCycle({
@@ -170,10 +172,10 @@ export function createWorldSky({
         around.x = camera.position.x;
         around.z = camera.position.z;
         // and what a film calls for while it plays
-        around.rain = env.sceneRain;
-        around.rainComes = env.sceneRainComes;
+        around.rain = heldRain ?? env.sceneRain;
+        around.rainComes = heldRain ? 0 : env.sceneRainComes;
         around.ambientDust = env.sceneDust;
-        around.quiet = !!env.sceneCalm;
+        around.quiet = !!env.sceneCalm || heldRain === 0;
         stepWeather(env, seconds, clock, around);
         env.wet = Math.max(env.wet, env.sceneOvercast ?? 0);
       },
@@ -243,6 +245,10 @@ export function createWorldSky({
       env.flow = passes;
     },
     setClouds: level => dome.setDetail(CLOUD_LEVELS[level]),
+    holdRain(rain) {
+      heldRain = rain;
+      if (rain === 0) env.wet = env.rain = env.damp = env.gust = 0;
+    },
     setRain(density) {
       rainDensity = density;
     },

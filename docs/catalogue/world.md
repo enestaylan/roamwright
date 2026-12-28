@@ -228,7 +228,7 @@ sky.update(1 / 60); // each frame
 sky.setHour(23); // the visitor asks for the night
 ```
 
-**Gives back:** `env`, the sky's state (`createDayCycle`), with `sun`, `hemi`, `wind` and `skyMask`; `update(seconds)`, once a drawn frame; `getHour()` and `setHour(hour)`, `turnTo(hour)`, which lets the sky run there; `isPassing()` and `letPass(passes)`; `setClouds(level)`, `setRain(density)`; `ready`, a promise kept when the clouds can be drawn; `cycle`, all `createDayCycle` gave; `dispose()`. **Ends:** `dispose()`.
+**Gives back:** `env`, the sky's state (`createDayCycle`), with `sun`, `hemi`, `wind` and `skyMask`; `update(seconds)`, once a drawn frame; `getHour()` and `setHour(hour)`, `turnTo(hour)`, which lets the sky run there; `isPassing()` and `letPass(passes)`; `setClouds(level)`, `holdRain(rain)`, which lets it rain so hard (0 to 1) at once, or keeps it dry with 0, until it is given null; `setRain(density)`, how thickly rain is drawn; `ready`, a promise kept when the clouds can be drawn; `cycle`, all `createDayCycle` gave; `dispose()`. **Ends:** `dispose()`.
 
 ## A sky, a sun with shadows, and haze
 
@@ -854,6 +854,26 @@ addEventListener('keydown', keys.press);
 ```
 
 **Gives back:** `press` says whether a row took the key; the browser then does nothing with it. A key held down counts once, unless its row `repeats`. Keys pressed in a field, or with Ctrl, Alt or Meta, are the field's and the browser's.
+
+## Views of a world by address and number key, with a camera that drifts until somebody takes it
+
+`createNamedViews` of `runtime/visitor/named-views.js`. The named views of a world, without a button on the page: each has an address (`#view=square`) and a number key, and the first is where the world opens. The camera drifts slowly about what it looks at until the visitor takes it, by a drag, a key or a finger, and goes on from there on foot or on the wing.
+
+```js
+import * as THREE from 'three';
+import { createNamedViews } from 'roamwright/runtime/visitor/named-views.js';
+
+const views = createNamedViews({
+  views: [{ name: 'square', eye: [4, 1.7, 30], look: [0, 3, 0], hour: 18.2 }, { name: 'roofs', eye: [40, 34, 60], look: [0, 6, 0] }],
+  camera: new THREE.PerspectiveCamera(50, 16 / 9),
+  groundAt: (x, z) => 0,
+  setHour: hour => console.log(`it is ${hour}`), // `setHour` of a `createWorldSky`
+});
+views.open(); // the one the address names, else the first
+views.update(1 / 60); // each frame, before the picture
+```
+
+**Gives back:** `open` goes to the view that the address names, or the first; `go` to one by its name or its number from 0, and says whether there is one; `now` is the view on show, null once the camera is somebody else's; `take` gives the camera to the visitor, `leave` to nobody; `update` says whether it has moved the camera. **Ends:** `dispose()`.
 
 ## Walking and looking by keys, mouse or thumb
 

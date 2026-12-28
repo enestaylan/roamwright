@@ -34,9 +34,19 @@ const SHEET_CSS = 600, // the sheet's width in CSS pixels at which a zoom is the
   SHEET_GROUND = '#0b1114',
   ADRIFT_NAME = '#c2cdf0', // the name of what does not stand still, unless its `look` says another
   STREET_STROKES = [
-    ['rgba(40,32,22,.55)', 1.4],
-    ['#e6dcc0', 0],
+    ['kerb', 1.4],
+    ['street', 0],
   ];
+
+/** The colours of the ways and rivers drawn over a sheet, and of the dark edge beside each way, as CSS writes them. */
+export const MAP_LINE_COLOURS = Object.freeze({
+  river: '#5a9cc4',
+  street: '#e6dcc0',
+  kerb: 'rgba(40,32,22,.55)',
+  road: '#ecd9a8',
+  verge: 'rgba(30,22,14,.8)',
+});
+
 // The scale bar's view when it stands above a page's footer, set in place each paint.
 const LIFTED = { w: 0, h: 0, k: 1, u: 1 };
 
@@ -120,7 +130,7 @@ export function lineMissesView(view, bounds, metres) {
   );
 }
 
-function paintLines(context, land, sheet, layers, v) {
+function paintLines(context, land, sheet, layers, v, colours) {
   const path = pts => {
     context.beginPath();
     for (let i = 0; i < pts.length; i += 2) context.lineTo(sheet.X(pts[i][0]), sheet.Z(pts[i][1]));
@@ -128,7 +138,7 @@ function paintLines(context, land, sheet, layers, v) {
   // The mini-map shows a few hundred metres of a land whose lines run for miles: a line that cannot reach its window,
   // stroke included, is not stroked at all.
   if (layers.rivers || v.mini) {
-    context.strokeStyle = '#5a9cc4';
+    context.strokeStyle = colours.river;
     context.lineCap = 'round';
     for (const river of land.rivers) {
       const width = Math.max(1.3 * sheet.u, river.w * sheet.k * 0.8);
@@ -141,7 +151,7 @@ function paintLines(context, land, sheet, layers, v) {
   if (land.streets && (layers.roads || v.mini)) {
     // a town's streets as they lie, at their own width: a kerb's dark edge under a pale way
     for (const [style, over] of STREET_STROKES) {
-      context.strokeStyle = style;
+      context.strokeStyle = colours[style];
       context.lineCap = 'round';
       for (const street of land.streets) {
         context.lineWidth = Math.max(1.2 * sheet.u, street.w * sheet.k) + over * sheet.u;
@@ -155,11 +165,11 @@ function paintLines(context, land, sheet, layers, v) {
     for (const r of land.roads) {
       if (v.mini && lineMissesView(v, lineBounds(r), reach)) continue;
       path(r.fine);
-      context.strokeStyle = 'rgba(30,22,14,.8)';
+      context.strokeStyle = colours.verge;
       context.lineWidth = ROAD_UNDER_WIDTH * sheet.u;
       context.setLineDash([]);
       context.stroke();
-      context.strokeStyle = '#ecd9a8';
+      context.strokeStyle = colours.road;
       context.lineWidth = ROAD_OVER_WIDTH * sheet.u;
       context.setLineDash([5 * sheet.u, 3.5 * sheet.u]);
       context.stroke();
@@ -317,6 +327,7 @@ function paintVisitor(context, sheet, layers, names, options) {
  *   named beside its glyph and picked by a tap.
  * @param {number} [options.bottomInset=0] CSS pixels kept clear along the sheet's foot (a page's own footer over the
  *   canvas): the scale bar and the north arrow stand above them.
+ * @param {typeof MAP_LINE_COLOURS} [options.colours] The colours of its rivers and ways.
  */
 export function paintLandSheet(context, view, options) {
   const {
@@ -348,6 +359,7 @@ export function paintLandSheet(context, view, options) {
     nameWorks,
     adrift = () => [],
     bottomInset = 0,
+    colours = MAP_LINE_COLOURS,
   } = options;
   const { land, w: width, h: height, k, u, mini } = view,
     sheet = {
@@ -380,7 +392,7 @@ export function paintLandSheet(context, view, options) {
     land.size * k,
     land.size * k,
   );
-  paintLines(context, land, sheet, layers, view);
+  paintLines(context, land, sheet, layers, view, colours);
   if (mini) {
     if (plots && k / u >= HOUSES_FROM) paintPlots(context, plots(land), sheet);
     for (const m of marks) if (m.space === land.id && markShown(m)) drawGlyph(context, 'scenes', sheet.X(m.x), sheet.Z(m.z), u * 0.8);

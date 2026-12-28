@@ -6,6 +6,7 @@
  */
 import { checkHomes } from '../../geometry/towns/home-rows.js';
 import { checkPeople } from '../../motion/towns/people-rows.js';
+import { checkViews } from '../../runtime/visitor/named-views.js';
 import { checkRows, checkWholeRows } from '../../runtime/kinds/check-rows.js';
 import { checkOptions } from '../../runtime/kinds/check-options.js';
 import { MACHINE_FIELDS } from '../machines/machine-fields.js';
@@ -71,6 +72,8 @@ export function worldData(options) {
     trees: byNumber(options.trees, 'count'),
     people: byNumber(options.people ?? (roads.length ? {} : false), Array.isArray(options.people) ? 'list' : 'count'),
     films: byNumber(options.films ?? false, 'films'),
+    views: Array.isArray(options.views) ? { views: options.views } : (options.views ?? false),
+    tells: options.tells ?? false,
   };
   checkWholeRows('createWorld', 'roads', roads, ROAD_FIELDS);
   checkWholeRows('createWorld', 'places', places, PLACE_FIELDS);
@@ -85,6 +88,7 @@ export function worldData(options) {
     styles: given.houses?.styles ?? (styles && Object.keys(styles)),
     kinds,
   });
+  if (given.views?.views) checkViews('createWorld', given.views.views);
   const start = startOf(options.start, roads);
   return { name, seed, roads, places, styles, kinds, keys, host, build, onFrame, given, start };
 }
