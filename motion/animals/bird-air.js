@@ -14,7 +14,7 @@ import { LEG, POSE, WING, levelPose } from './bird-pose.js';
 
 const WINGS = [POSE.wing, POSE.wing + WING.count],
   LEGS = [POSE.leg, POSE.leg + LEG.count],
-  HOVER = { lean: 0.62, stroke: 0.66, up: 0.16, legs: 0.35 }, // radians, of the stroke in level flight, radians, how far the feet come down
+  HOVER = { lean: 0.62, stroke: 0.66, up: 0.16, legs: 0.12 }, // radians, of the stroke in level flight, radians, how far the feet come down
   BRAKE = { lean: 0.5, up: 0.42, legs: 0.6 };
 
 // Brings the feet from under the tail towards where the bird would stand, `share` of the way.

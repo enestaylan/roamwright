@@ -439,7 +439,7 @@ function poseWing(frame, pose, out, side, sign, y, z) {
 }
 
 // Where the feet are held in flight, against the feathers under the root of the tail, clear of it as it works: under the back's line, of the body's half width; behind the knee, of the leg.
-const TUCK = { under: 0.62, back: 0.8 };
+const TUCK = { under: 0.42, back: 0.7 };
 
 /**
  * Sets a pose to flight held level: the wings out, the head before the shoulders, the legs drawn up beneath the tail.
