@@ -64,7 +64,7 @@ const LAST_STEPS = ['page', 'waiting', 'picture', 'first'], // of making a world
   EYES = 1.7, // metres
   FLIGHT = 12, // over the ground, where one begins on the wing
   FIRST_FRAMES = 3, // drawn behind the title, so that all is on the card when it opens
-  SETTLE_MS = 20000, // the longest a title waits for what a world raises after its first frame
+  SETTLE_MS = 10000, // the longest a title waits for what a world raises after its first frame
   DAY = [6, 19], // the hours it is light, for the key that turns the day
   NOON_AND_NIGHT = [11, 23];
 

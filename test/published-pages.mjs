@@ -17,7 +17,7 @@ const work = mkdtempSync(path.join(tmpdir(), 'published-pages-')),
   first = path.join(work, 'first'),
   second = path.join(work, 'second');
 const { folder } = await stagePages(path.resolve(import.meta.dirname, '..'), first);
-describeSite(first, { address: JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).homepage });
+describeSite(first, { address: JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).homepage, isWhole: false });
 
 // Another version of the site: the same pages, with their files in a folder of another name.
 const secondFolder = 'made-000000000000',

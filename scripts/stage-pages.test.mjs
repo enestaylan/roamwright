@@ -62,7 +62,7 @@ function checkReferences(site, { folder, files }) {
 
 test('a page that opens on its title has its words, its style and its picture in it, ahead of the world', async t => {
   const root = engine(t, {
-      'examples/a.html': `<html><head>${MAP}</head><body><canvas></canvas><script type="module" data-title="./title.js">
+      'examples/a.html': `<html><head>${MAP}</head><body><noscript><h1>Haven</h1></noscript><canvas></canvas><script type="module" data-title="./title.js">
         import { openTitle } from '../rendering/pages/open-title.js';
         import { TITLE } from './title.js';
         openTitle(TITLE);
@@ -82,6 +82,7 @@ test('a page that opens on its title has its words, its style and its picture in
       return html.indexOf(text);
     };
   assert.doesNotMatch(html, /data-title|the words again/);
+  assert.equal(html.match(/<h1/g).length, 1, 'one heading, the title’s');
   assert.ok(at('<style id="tt-style">') < at('</head>'));
   assert.match(html, /--tt-ground: ?linear-gradient\(#123456 0%, ?#fedcba 100%\)/, 'its sky stands before the picture');
   assert.match(html, /<h1 class="tt-name">Haven</);

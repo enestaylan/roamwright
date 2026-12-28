@@ -35,6 +35,10 @@ await createWorld({
 
 `title: false` leaves it out. A name that is not there is told in one line, with what there is instead.
 
+The titles of six example worlds, each drawn from its own `title.js`:
+
+![Six titles, each with its world's name, the steps on a bar, the keys and a drawn picture: two of Istanbul, New York, a campus, a town by a river and a valley.](titles.jpg)
+
 This one is changed much: a night, with letters of its own, and a picture of high buildings and walls of light.
 
 ```js

@@ -23,6 +23,7 @@ import { precompressAssets } from './precompress.mjs';
 const IMPORT_MAP = /\s*<script type="importmap">([\s\S]*?)<\/script>/,
   MODULE_SCRIPT = /<script type="module"(?: src="([^"]+)")?>([\s\S]*?)<\/script>/,
   TITLE_SCRIPT = /<script type="module" data-title="([^"]+)">([\s\S]*?)<\/script>/,
+  PLAIN_HEADING = /\s*<noscript>\s*<h1>[\s\S]*?<\/h1>\s*<\/noscript>/, // which the title's own name takes the place of
   COMMENTS = /\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm,
   STYLESHEET = /(<link rel="stylesheet" href=")(\.[^"]+)"/g,
   NAMED_FILE = /\s(?:src|href)="(?![a-z]+:|\/|#)([^"?#]+)["?#]/g, // what a page names beside it: a picture, an icon
@@ -236,6 +237,7 @@ function pageOnSite({ file, html, title }, { folder, outputs, opening }) {
       .replace(IMPORT_MAP, '')
       .replace('</head>', () => (title ? `${title.head}\n</head>` : '</head>'))
       .replace(TITLE_SCRIPT, () => title.body)
+      .replace(title ? PLAIN_HEADING : '', '')
       .replace(STYLESHEET, (all, before, href) => `${before}${to}${styleOf(href)}.css"`)
       .replace(MODULE_SCRIPT, opened),
   );
