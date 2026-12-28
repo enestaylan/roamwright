@@ -21,6 +21,7 @@ import { EDGE_HAIR, greyed, nextColour, rootsOver, withNeck } from './hair-roots
 import { jawShare } from './person-head.js';
 import { beardOf, cutOf, moustacheOf } from './hair-choice.js';
 import { growMoustache, growShapedBeard } from './facial-hair.js';
+import { bandOf, brushedUp, surfaceOf } from './hair-combed.js';
 
 const LOOSE = 120, // hairs that lie as they will, over a head of hair
   FREE = 45, // the length (millimetres) up to which such a hair stands off as it likes
@@ -44,10 +45,12 @@ const LOOSE = 120, // hairs that lie as they will, over a head of hair
   WHITENED = [0.42, 0.415, 0.41], //   and its colour
   CLOSER = 8, // how many times as many locks clipped hair is drawn with
   FINE = 0.17, // how broad a lock of the shortest is, of a common one's breadth
+  BESIDE_PART = 10, // how near a parting the locks come up at once, or a trench would run along it (millimetres),
   PARTED = 32, // how far beside a parting the hair that is combed off it needs to be to be covered by others (millimetres)
-  RISES = 0.6, // how much steeper than the rest hair brushed up off the brow leaves its root (radians),
+  RISES = 0.2, // how much steeper than the rest hair brushed up off the brow leaves its root (radians),
   FRONT_FINE = 0.5, //   and how broad its locks are, of a common one's breadth: they end the hair before the bare brow
   CLIPPED = 4, // the shortest hair of a clipper that is drawn by itself (millimetres); what is shorter is a shade of the skin
+  LINED = 0.06, // how thick hair brushed up off a clean front line stands where its locks begin,
   LOCKED = 0.3; // how thick hair stands where it first gathers into locks: outside of that it is single short hairs (growEdge)
 
 const EDGE = { hairs: 64, thick: [0.02, 0.85], long: [16, 40], wide: [0.05, 0.1] }; // to a square centimetre; where along the hairline; millimetres
@@ -84,19 +87,26 @@ function hairBones(t, p, held, rest = 0) {
 }
 
 // The roots along a parting: close beside the line on either side, so that no more than a thread of scalp shows between.
-function* partRoots(cut, zone, chance) {
+// (`closed`: behind the brow the locks begin beyond the line they are combed from and lie over it, as thick hair does)
+function* partRoots(cut, zone, chance, closed = false) {
   const [front, behind] = [76, -66];
   for (let i = 0; i < PART_ROOTS; i++) {
     const side = i % 2 ? 1 : -1,
       bent = 1.6 * Math.sin(i * 0.09) + 0.7 * Math.sin(i * 0.31),
       z = lerp(front, behind, (i + chance()) / PART_ROOTS),
-      x = cut.part + bent + side * lerp(0.4, 1.7, chance());
+      x = cut.part + bent + side * lerp(0.4, 1.7, chance()) * (closed && z < PART_FRONT ? -1.4 : 1);
     let y = 150;
     for (let k = 0; k < 40; k++) y -= Math.max(0, headNear.distance(x, y, z)) * 0.8;
     const thick = zone(x, y, z);
-    if (thick > 0.05) yield { root: [x, y, z], thick: thick * PART_FINE };
+    if (thick > 0.05) yield { root: [x, y, z], thick: thick * PART_FINE, ...(closed && { flow: from(cut, side) }) };
   }
 }
+
+// How the hair of one side of a parting is combed, wherever it lies.
+const from =
+  (cut, side) =>
+  ([x, y, z], out) =>
+    cut.flow([side > 0 ? Math.max(x, cut.part + 1) : Math.min(x, cut.part - 1), y, z], out);
 
 // The fine short hairs a hairline is made of, lying with the locks that begin behind it.
 function growEdge(grown, head, look, cut) {
@@ -116,7 +126,7 @@ function growEdge(grown, head, look, cut) {
         lift: Math.min(0.35, cut.lift) * chance(),
         bend: cut.bend,
         off: LIE + cut.full * lerp(0.1, 0.5, chance()) * lerp(0.4, 1, thick),
-        stands: brushed && brushed(chance(), 1),
+        stands: brushed && brushed(chance(), Math.min(1, cut.long(...root) / 26)),
         segments: long > 24 ? 3 : 2,
         flow: cut.flow,
         tie: cut.held ? cut.tie : null,
@@ -145,19 +155,6 @@ const gathers = ([x, y, z]) =>
     Math.sin(z * GATHERS[2] * 1.9 - y * GATHERS[1] * 1.3 + (x < 0 ? 2.1 : 0)) +
     Math.sin(x * 0.11 - z * 0.09)) /
   3;
-
-// How far the hair of a place is brushed up off the brow, 0 to 1: all along the front edge from the parting on, less toward the crown, and
-// lying down again over the far temple.
-const brushedUp = (cut, [x, y, z]) =>
-  sstep(-64, 62, z) ** 1.5 *
-  sstep(40, 60, y) *
-  (cut.part === undefined ? sstep(62, 40, Math.abs(x)) : cut.part < 0 ? QUIFF(x - cut.part) : QUIFF(cut.part - x));
-const QUIFF = past => sstep(-2, 28, past) * (lerp(1, 0.5, sstep(92, 122, past)) + 0.55 * Math.exp(-(((past - 84) / 20) ** 2))); // (rounder over the far side of the brow)
-
-// The surface hair brushed up off the brow is combed to, by how deep under it a lock lies (1 on it) and how much of it its length
-// allows: how far off the skin that is at a place.
-const surfaceOf = (look, cut) => (layer, may) => place =>
-  layer * may * ((cut.swells?.(...place) ?? 1) * cut.full * (look.volume ?? 1) + look.quiff * brushedUp(cut, place));
 
 // Which outer strands of heavy hair are the lighter ones, 0 to 1: a few narrow ones, not every other.
 const gleams = ([x, y, z]) => (Math.sin(x * 0.61 + z * 0.37 + y * 0.12) - 0.72) / 0.28;
@@ -229,10 +226,10 @@ function growScalp(grown, head, look, cut) {
   if (cut.part !== undefined) {
     // (clipped hair is so close beside the line that it hides it)
     if (!cut.faded) roots = roots.filter(({ root: [x, y, z] }) => y < 60 || z > PART_FRONT || Math.abs(x - cut.part) > BESIDE);
-    roots.push(...partRoots(cut, zone, chance));
+    roots.push(...partRoots(cut, zone, chance, !!brushed));
   }
-  for (const { root, thick } of roots) {
-    if (thick < (solid ? SOLID.from : cut.stubble ? STUBBLED : LOCKED)) continue;
+  for (const { root, thick, flow = cut.flow } of roots) {
+    if (thick < (solid ? SOLID.from : cut.stubble ? STUBBLED : brushed ? LINED : LOCKED)) continue;
     // clipped hair has no longer locks behind its edge to cover it: it thins out there hair by hair
     if ((cut.stubble || cut.bald) && chance() > thick * (cut.bald ? 1 : THINS)) continue;
     const layer = chance(),
@@ -248,11 +245,12 @@ function growScalp(grown, head, look, cut) {
         : 1,
       long = cut.long(...root) * length * (1 - (cut.uneven ?? 0.22) * chance()) * lerp(0.28, 1, Math.min(1, thick * 1.3));
     if (long < (cut.faded ? CLIPPED : 2)) continue;
+    if (brushed && chance() > sstep(CLIPPED, CLIPPED + 5, long)) continue; // (a fade thins out by number too, or it ends in a row of strokes)
     // clipped hair does not lie over its neighbours: it takes more of it to look as thick
     // (beside a parting no neighbour lies over the skin: there it stands as close as clipped hair)
     const up = look.quiff ? brushedUp(cut, root) : 0,
       covered = cut.part === undefined ? 1 : lerp(0.3, 1, sstep(4, PARTED, Math.abs(root[0] - cut.part)));
-    if (cut.faded && chance() < (1 - 1 / CLOSER) * covered * lerp(1, 0.72, Math.min(1, 2 * up)) * sstep(6, 16, long) * lerp(0.9, 1, up))
+    if (cut.faded && chance() < (1 - 1 / CLOSER) * covered * lerp(1, 0.7, Math.min(1, 2 * up)) * sstep(6, 16, long) * lerp(0.9, 1, up))
       continue;
     const own = cut.together ? gathers(root) : 0;
     let reach = long;
@@ -261,7 +259,8 @@ function growScalp(grown, head, look, cut) {
       long: reach,
       lift: cut.lift * lerp(0.6, 1.3, chance()) * lerp(0.55, 1, thick) + RISES * up,
       bend: cut.bend,
-      stands: brushed && brushed(lerp(0.06, 1, layer ** 0.7), Math.min(1, long / 24)),
+      stands: brushed && brushed(lerp(0.06, 1, layer ** 0.7), Math.min(1, long / 26)),
+      rises: cut.part !== undefined && Math.abs(root[0] - cut.part) < BESIDE_PART ? 8 : undefined,
       off:
         LIE +
         (cut.swells?.(...root) ?? 1) *
@@ -270,7 +269,7 @@ function growScalp(grown, head, look, cut) {
           lerp(0.12, cut.together ? 0.78 : 1, layer) *
           lerp(0.35, 1, thick),
       segments: cut.faded && long < 9 ? 1 : (cut.segments ?? 4) + (cut.together ? bendsOf(layer) : 0),
-      flow: cut.flow,
+      flow,
       tie: cut.held ? cut.tie : null,
       held: cut.held,
       aside:
@@ -303,16 +302,17 @@ function growScalp(grown, head, look, cut) {
       // the strands of heavy hair are each of one tone, not every lock its own
       tone: cut.together
         ? 1 + 0.1 * own + 0.1 * (chance() - 0.5) + (layer > 0.6 ? GLINT * Math.max(0, gleams(root)) : 0)
-        : lerp(0.9, 1.1, chance()),
+        : lerp(0.9, 1.1, chance()) * (brushed ? bandOf(cut, root) : 1),
       // (combed to one surface, its locks all face the same way out of it)
       turn: (chance() - 0.5) * (cut.together ? 0.3 : lerp(0.5, 0.06, Math.min(1, 2 * up))),
       seed: Math.floor(chance() * SEEDS),
-      kind: cut.together || up > 0.1 ? STRAND.heavy : STRAND.lock, // (combed hair lies together to its ends)
+      kind: cut.together || (brushed && long > 12) ? STRAND.heavy : STRAND.lock, // (combed hair lies together to its ends)
       bones: hairBones,
       // what lies under the other locks is in their shade, and every root
       // (where a lock of combed hair rises to its surface it is still among the others, and catches no light)
-      shade: t => lerp(cut.together ? 0.3 : 0.42, 1, layer) * lerp(lerp(0.5, 0.06, Math.min(1, 2 * up)), 1, Math.min(1, t * 2.4)),
-      taper: cut.taper ?? 0.82,
+      shade: t =>
+        lerp(cut.together ? 0.3 : 0.42, 1, layer) * lerp(lerp(0.5, 0.45, Math.min(1, 2 * up)), 1, Math.min(1, t * (brushed ? 1.7 : 2.4))),
+      taper: brushed ? 0.96 : (cut.taper ?? 0.82), // (combed to one surface, blunt ends would lie on it like shingles)
     });
   }
   // single hairs out of their place, standing off the rest
@@ -330,7 +330,7 @@ function growScalp(grown, head, look, cut) {
         lift: cut.lift * 0.8 + 0.3 * chance() * free * (1 - (cut.neat ?? 0)),
         bend: cut.bend * lerp(1, 0.6, free),
         off: LIE + cut.full * volume * lerp(0.9, 1 + 0.5 * free * (1 - (cut.neat ?? 0)), chance()),
-        stands: brushed && brushed(lerp(0.95, 1.12, chance()), 1),
+        stands: brushed && brushed(lerp(0.9, 1.02, chance()), Math.min(1, cut.long(...root) / 26)),
         segments: Math.min(9, (cut.segments ?? 4) + 2),
         flow: cut.flow,
         aside: (chance() - 0.5) * (cut.held ? 0.8 : 1.6) * free * (1 - (cut.neat ?? 0)),

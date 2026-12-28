@@ -223,6 +223,22 @@ export function addArmBands(fig, surfaces, fem) {
 }
 
 // The dial of a watch, on the outer side of a wrist: a flat case with its rim, the face let into it, and two hands.
+// A stone in its setting on the back of a finger.
+function setStone(body, made, points, { colour, metal, radius = 0.0052, long = 1.35 }) {
+  const near = points.filter(p => Math.abs(p.down - RING.down) < RING.wide * 1.5);
+  if (!near.length) return;
+  // the back of a finger is what faces away from the palm
+  const { i, at, bones } = near.reduce((best, p) => (made.facing[p.i * 3] < made.facing[best.i * 3] ? p : best)),
+    on = { p: at, n: unit([0, 1, 2].map(k => made.normal[i * 3 + k])), follows: bones },
+    before = body.tv;
+  body.tv = garmentTag(0.1, KIND.plate);
+  knob(body, on, { radius: radius * 1.22, high: RING.thick * 1.9, long, sides: FINGER_ROUND, colour: C(metal), rings: [[1, -0.6, 1], [1, 0.8, 0.6], [0.8, 1, 0.2]] }); // prettier-ignore
+  const lifted = { ...on, p: at.map((v, k) => v + on.n[k] * RING.thick * 1.5) };
+  knob(body, lifted, { radius, high: radius * 0.42, long, sides: FINGER_ROUND, colour: C(colour), rings: [[1, 0, 0.8], [0.8, 0.6, 0.5], [0.42, 0.93, 0.2]] }); // prettier-ignore
+  body.tv = before;
+}
+
+// The dial of a watch on a wrist, with its marks and hands.
 function addDial(body, points, { down, side, radius = 0.019, high = 0.008, colour, rim, hands = 0x20242c }) {
   const here = points.filter(p => Math.abs(p.down - down) < radius * 0.6),
     middle = middleOf(here),
@@ -239,14 +255,15 @@ function addDial(body, points, { down, side, radius = 0.019, high = 0.008, colou
   knob(body, lifted, { ...rings, high: 0.0004, colour: C(colour), rings: [[0.87, 0, 0], [0.86, 1, 0], [0.02, 1, 0]] }); // prettier-ignore
   const across = unit(cross([0, 1, 0], way)),
     up = cross(way, across);
-  // ten past ten, as a watch is shown
-  for (const [turn, long, broad] of DIAL_HANDS) {
+  // ten past ten, as a watch is shown, and a mark at every hour
+  const marks = Array.from({ length: 12 }, (_, hour) => [(hour / 12) * TAU, 0.8, hour % 3 ? 0.0002 : 0.0004, 0.68]);
+  for (const [turn, long, broad, from = -0.12 * long] of [...marks, ...DIAL_HANDS]) {
     const run = across.map((v, k) => v * Math.sin(turn) + up[k] * Math.cos(turn)),
       beside = cross(way, run),
       first = body.count / 3;
-    for (const [along, off] of [[-0.12, -1], [-0.12, 1], [1, 1], [1, -1]]) // prettier-ignore
+    for (const [along, off] of [[from, -1], [from, 1], [long, 1], [long, -1]]) // prettier-ignore
       body.raw(
-        ...lifted.p.map((v, k) => v + way[k] * 0.0009 + run[k] * along * long * radius + beside[k] * off * broad),
+        ...lifted.p.map((v, k) => v + way[k] * 0.0009 + run[k] * along * radius + beside[k] * off * broad),
         ...way,
         ...C(hands),
         outer.bones[0],
@@ -267,14 +284,16 @@ function addDial(body, points, { down, side, radius = 0.019, high = 0.008, colou
  */
 export function addFingerRings(fig, made, side) {
   const { body, L: look, hand: of } = fig;
-  for (const [finger, colour] of Object.entries(look.fingerRings?.[side < 0 ? 'left' : 'right'] ?? {})) {
+  for (const [finger, ring] of Object.entries(look.fingerRings?.[side < 0 ? 'left' : 'right'] ?? {})) {
     if (finger >= of.fingers) continue;
     const [, high, beside] = of.root[finger],
+      { wide = RING.wide, stone = null, colour } = ring?.colour === undefined ? { colour: ring } : ring,
       points = [];
     made.bones.forEach((bones, i) => {
       if (Math.abs(made.rest[i * 3 + 2] - beside) < RING.beside)
-        points.push({ at: [made.at[i * 3], made.at[i * 3 + 1], made.at[i * 3 + 2]], bones, down: high - made.rest[i * 3 + 1] });
+        points.push({ at: [made.at[i * 3], made.at[i * 3 + 1], made.at[i * 3 + 2]], bones, down: high - made.rest[i * 3 + 1], i });
     });
-    bandRound(body, points, { down: RING.down, wide: RING.wide, thick: RING.thick, colour, sides: FINGER_ROUND, near: RING.wide });
+    if (bandRound(body, points, { down: RING.down, wide, thick: RING.thick, colour, sides: FINGER_ROUND, near: wide }) && stone)
+      setStone(body, made, points, { metal: colour, ...stone });
   }
 }

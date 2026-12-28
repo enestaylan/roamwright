@@ -160,8 +160,9 @@ function top({
  * @param {number} [o.hem=0.03] The height they end at.
  * @param {number} [o.wide=1.02] How many times as wide as plain trousers they are at the thigh, `knee` at the knee and `ankle` at the hem.
  * @param {number} [o.rise=1.035] How high they are worn.
+ * @param {number} [o.taut=0] How far they keep the form they are cut in all the way down, 0 to 1: pressed cloth, which does not gather at the knee.
  */
-function trousers({ fem, hem = 0.03, wide = 1.02, knee = 1, ankle = 1, rise = 1.035, long = 1.004, ...how }) {
+function trousers({ fem, hem = 0.03, wide = 1.02, knee = 1, ankle = 1, rise = 1.035, long = 1.004, taut = 0, ...how }) {
   return {
     form: 'legs',
     keep: (x, y, z) => Math.min(y - hem - 0.034 * sstep(-0.03, 0.045, z), rise - y, armShare(x, y, fem) > 0.02 ? -1 : EVER),
@@ -176,7 +177,7 @@ function trousers({ fem, hem = 0.03, wide = 1.02, knee = 1, ankle = 1, rise = 1.
     ],
     girt: (x, y) => 0.9 * sstep(rise - 0.045, rise - 0.02, y),
     // sewn to a band above, and what is under it at the ankle is a shoe and no foot
-    held: (x, y) => Math.max(0.6 * sstep(rise - 0.05, rise - 0.02, y), 0.1 * sstep(0.62, 0.4, y) + 0.2 * sstep(0.2, 0.1, y)),
+    held: (x, y) => Math.max(taut, 0.6 * sstep(rise - 0.05, rise - 0.02, y), 0.1 * sstep(0.62, 0.4, y) + 0.2 * sstep(0.2, 0.1, y)),
     neat: 24,
     thick: 0.0035,
     stiff: 0.25,

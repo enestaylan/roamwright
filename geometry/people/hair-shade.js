@@ -13,7 +13,8 @@ const LIP_ALONE = { cheek: 0, lip: 1, chin: 0 },
   CLIPPED_SHADE = 0.1; // how much of the shade of its hair the skin has where a clipper went closest
 // Combed over its own hairline, hair shades the skin there nearly as much as where it stands thickest: no bare patch shows
 // between the first locks.
-const closed = thick => Math.max(thick, 0.88 * sstep(0.02, 0.4, thick));
+// (under a front line cut `square`, only from where its locks stand: the skin before them would be smudged)
+const closed = (thick, square = 0) => Math.max(thick * (1 - square), 0.88 * sstep(lerp(0.02, 0.25, square), lerp(0.4, 0.8, square), thick));
 
 /**
  * How thick hair stands at a place of a head with this look, which its skin is darkened by.
@@ -27,11 +28,11 @@ function rootsOf(look) {
     lip = moustacheOf(look);
   const shaven = kind ? 0 : (look.shaven ?? 0) * 0.34; // the shadow of a beard shaved off
   if (!cut && !kind && !lip && !shaven) return () => 0;
-  const shaded = cut?.bald ? thick => thick * thick : closed; // round a bare crown the hair falls away from its edge, and hides none of it
+  const shaded = cut?.bald ? thick => thick * thick : thick => closed(thick, look.hairline?.square); // round a bare crown the hair falls away from its edge, and hides none of it
   return (x, y, z) =>
     Math.max(
       shaven && shaven * beard(x, y, z, {}),
-      cut ? shaded(scalp(x, y, z, cut)) * (cut.faded ? lerp(CLIPPED_SHADE, 1, cut.faded(x, y, z) ** 0.42) : 1) : 0,
+      cut ? shaded(scalp(x, y, z, cut)) * (cut.faded ? lerp(CLIPPED_SHADE, 1, cut.faded(x, y, z) ** 0.27) : 1) : 0,
       kind ? beard(x, y, z, kind.parts) * 0.75 * stubbled(kind, x, y, z) : 0,
       lip ? beard(x, y, z, LIP_ALONE) * 0.75 : 0,
     );

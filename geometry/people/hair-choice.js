@@ -79,10 +79,11 @@ function turnedOver({ combed, mirrored = false }, cut) {
  * @property {number} [sides] How long the sides are clipped above the fade, millimetres: the hair of the top comes down to that at once, and thins out from there; without it the one
  *   goes over into the other all the way down.
  * @property {number} [behind=0] How much lower than at the sides it lies at the back of the head.
+ * @property {number} [topBehind=behind] The same of where the hair of the top ends, with `sides`: less, and the back is clipped higher up.
  */
 // What a cut becomes with a fade: `long` by the height, and `faded`, how much of a place's hair is left, which its skin is shaded by.
 function faded(cut, fade) {
-  const { from = 58, to = 2, least = 0.8, bend = 1.6, behind = 0, sides } = fade,
+  const { from = 58, to = 2, least = 0.8, bend = 1.6, behind = 0, topBehind = behind, sides } = fade,
     // before the temple the hair of the front goes over into the side
     left = (y, z) => sstep(to, from, y + behind * sstep(0, -70, z)) ** bend;
   if (sides) {
@@ -94,7 +95,7 @@ function faded(cut, fade) {
         sstep(
           cut.part === undefined ? edge : edge - STEP_DOWN * Math.max(sstep(-10, 40, x), sstep(10, -60, z)),
           from,
-          y + behind * sstep(0, -70, z),
+          y + topBehind * sstep(0, -70, z),
         ) * (cut.part === undefined ? 1 : sstep(cut.part, cut.part + 14, x));
     return {
       long: (x, y, z) => lerp(lerp(least, sides, low(y, z)), cut.long(x, y, z), high(x, y, z)),
