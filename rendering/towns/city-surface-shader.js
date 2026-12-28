@@ -21,7 +21,7 @@ uniform mat4 uMirrorAt;
 uniform vec4 uLampRect;
 uniform vec3 uLampColour, uBeamRect;
 uniform mat3 uGlowColours;
-uniform float uWet, uNight, uMirrorOn, uPlain;
+uniform float uWet, uNight, uMirrorOn, uPolish, uPlain;
 ${streetHeightFragment}
 varying vec4 vPaint; varying vec2 vAlong; varying vec2 vSeen; flat varying vec2 vMade;
 float cityGloss, cityMetal, cityGlow, cityRough, cityStands;
