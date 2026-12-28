@@ -82,14 +82,21 @@ function build(world) {
   };
 }
 
-window.world = await createWorld({
+let isRaining = false;
+function turnRain() {
+  isRaining = !isRaining;
+  world.sky.holdRain(isRaining ? 1 : null);
+}
+
+const world = (window.world = await createWorld({
   ...BARE_PAGE,
   ...{ name: 'A town', seed: SEED, places, views, build },
   onFrame: dt => frame(dt),
+  keys: [['R', 'rain', turnRain]],
   land: () => land,
   sky: { hour: views[0].hour, dayMinutes: 48 },
   map: { colours: { low: [203, 198, 186], high: [203, 198, 186], shore: [203, 198, 186], house: [150, 132, 116], street: '#fbfaf5' } },
   workers: { script: new URL('./worker.js', import.meta.url) },
   context: { far: 2600 },
   ...{ houses: false, trees: false, people: false, lamps: false },
-});
+}));

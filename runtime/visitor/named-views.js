@@ -77,7 +77,7 @@ export function checkViews(call, views) {
  * @param {object | null} [options.visitor=null] A `createWalkAndFly`, who takes the camera; its `onKey` hands the keys to `press`. Without one the
  *   camera is never taken, and the keys are heard here.
  * @param {(hour: number) => void} [options.setHour]
- * @param {(rain: number | null) => void} [options.setRain] Told of each view's rain, null for the weather as it comes.
+ * @param {(rain: number | null) => void} [options.setRain] Told of the rain of a view that has any, and null, for the weather as it comes, when it is left.
  * @param {HTMLElement | null} [options.canvas=null] What the visitor presses to take the camera.
  * @param {boolean} [options.address=true] Whether the page's address leads to them, and follows them.
  * @param {Partial<typeof VIEW_DRIFT>} [options.drift] Changes to {@link VIEW_DRIFT}.
@@ -103,6 +103,7 @@ export function createNamedViews({
   host = globalThis,
 }) {
   checkViews('createNamedViews', views);
+  let isHeld = false; // whether the view now shown holds the rain
   const drift = { ...VIEW_DRIFT, ...checkOptions('createNamedViews, drift', changes, Object.keys(VIEW_DRIFT)) },
     usual = camera.fov,
     from = { x: 0, y: 0, z: 0 },
@@ -125,6 +126,11 @@ export function createNamedViews({
     camera.fov = fov;
     camera.updateProjectionMatrix();
   }
+  // A view that tells of no rain leaves it as the visitor or the weather has it.
+  function rainAs(rain) {
+    if (rain !== undefined || isHeld) setRain(rain ?? null);
+    isHeld = rain !== undefined;
+  }
   function go(which) {
     const view = typeof which === 'number' ? views[which] : views.find(({ name }) => name === which);
     if (!view) return false;
@@ -136,7 +142,7 @@ export function createNamedViews({
     setAngle(view.fov ?? usual);
     stand(0, 0, 0);
     if (view.hour !== undefined) setHour(view.hour);
-    setRain(view.rain ?? null);
+    rainAs(view.rain);
     onView(view);
     return true;
   }
@@ -149,7 +155,7 @@ export function createNamedViews({
     if (!now) return;
     now = null;
     setAngle(usual);
-    setRain(null);
+    rainAs();
   }
   function take() {
     if (!now || !visitor) return;

@@ -119,7 +119,8 @@ const breath = () => new Promise(done => setTimeout(done)); // the page draws an
  * @param {object | Function} [options.context] For `createRenderContext`: `fov`, `far` ...
  * @param {(world: object) => void | Promise<void>} [options.build] Adds what is the world's own, once the rest stands and before it is shown.
  * @param {(seconds: number, world: object) => void} [options.onFrame] Once a frame, before it is drawn.
- * @param {Array<[string, string]>} [options.keys=[]] Keys of the world's own, for the controls.
+ * @param {Array<[string, string, (() => void)?]>} [options.keys=[]] Keys of the world's own, told with the others: the key, what it does in words, and, for a
+ *   letter, the function that does it: `[['R', 'rain', () => letItRain()]]`.
  * @param {object} [options.words] Over `WORLD_WORDS` and `PAGE_WORDS`.
  * @param {HTMLCanvasElement} [options.canvas] The page's first, or a new one that fills it.
  * @param {object} [options.host=globalThis] The browser's window.
@@ -370,6 +371,12 @@ export async function createWorld(options = {}) {
       isLight = hour > DAY[0] && hour < DAY[1];
     world.sky.turnTo(NOON_AND_NIGHT[isLight ? 1 : 0]);
   }
+  // The world's own keys, and N for the day; true if it was one of them.
+  function pressOwn(code) {
+    const does = keys.find(([key, , act]) => act && code === `Key${key}`)?.[2] ?? (code === 'KeyN' && canTurnDay() ? turnDay : null);
+    does?.();
+    return !!does;
+  }
   function makeVisitor() {
     const { spaces, land, homes, sky } = world;
     world.visitor =
@@ -378,7 +385,7 @@ export async function createWorld(options = {}) {
         canvas,
         spaces,
         host,
-        onKey: event => world.views?.press?.(event) || (event.code === 'KeyN' && !event.repeat && canTurnDay() && (turnDay(), true)),
+        onKey: event => world.views?.press?.(event) || (!event.repeat && pressOwn(event.code)),
       }) ?? null;
     world.films =
       makes.films?.({

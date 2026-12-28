@@ -177,6 +177,18 @@ test('on a phone a page that is all picture tells what a finger does, and one wi
   whole.dispose();
 });
 
+test('a key of the world’s own is told and does what it says, and a repeat of it nothing', async () => {
+  let pressed = 0;
+  const world = await createWorld({ ...small, keys: [['R', 'rain', () => pressed++], ['H', 'only told']] }), // prettier-ignore
+    press = (code, more) =>
+      globalThis.tell('keydown', { code, repeat: false, timeStamp: 0, preventDefault() {}, stopPropagation() {}, ...more });
+  press('KeyR');
+  press('KeyR', { repeat: true });
+  press('KeyH');
+  assert.equal(pressed, 1);
+  world.dispose();
+});
+
 test('a land that others draw says how far one gets and what the map shows, and its water holds a visitor', async () => {
   const groundAt = (x, z) => (z > 40 ? -9 : 0),
     land = { groundAt, seaLevel: -3, size: 900, bound: 200, extent: { cx: 20, cz: -30, bx: 80, bz: 90 }, roads: [] },
