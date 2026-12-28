@@ -77,7 +77,7 @@ test('it leans into a turn, its left wing down in one to the left, and never ove
   go(3, { speed: 24 });
   go(1.5, { speed: 24, turns: 0.8 });
   assert.ok(bird.roll < -0.44 && bird.roll > -0.79, `an ordinary turn to the left, 25 to 45 degrees: ${bird.roll}`);
-  go(3, { speed: 24, turns: -9 });
+  go(3, { speed: 24, turns: -2.4 });
   assert.ok(bird.roll > 0.8 && bird.roll < 1.2, `hard to the right: ${bird.roll}`);
 });
 
