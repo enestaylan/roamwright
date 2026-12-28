@@ -70,13 +70,13 @@ function beginLookInPage({ debug, captionId = '', path: way = null, views = [], 
   if (!way) return { seconds: Infinity, stopped: 0 };
 
   const { ground, drowned, blocked } = look.footing(app),
-    from = (look.arrival ??= camera.position.clone());
+    from = (look.arrival ??= look.townOf(app, camera.position.clone()));
   // the arrival, or the first of the place's own spots a person can stand on
   const starts = [from, ...way.spots.map(look.standingSpot).map(s => ({ x: from.x + Math.sin(s.bearing) * s.away, z: from.z + Math.cos(s.bearing) * s.away }))]; // prettier-ignore
   const start = way.fly ? from : starts.find(s => !blocked(s.x, s.z));
   if (!start) return starts.every(s => drowned(s.x, s.z)) ? { seconds: 0, stopped: 0 } : null;
   const random = look.seededRandom(way.seed),
-    place = { from: { x: start.x, z: start.z }, ground, blocked, yaw: random() * 2 * Math.PI, reach: way.fly ? 120 : 60 };
+    place = { from: { x: start.x, z: start.z }, ground, waterLevel: app.space.waterLevel, blocked, yaw: random() * 2 * Math.PI, reach: way.fly ? 120 : 60 }; // prettier-ignore
   let stopped = 0;
   if (way.fly) look.points = look.flightPath(place, random);
   else ({ points: look.points, stopped } = look.walkPath(place, random));
@@ -142,7 +142,7 @@ function standInPage({ debug, spot, setHour }) {
   const look = window.__look,
     app = window[debug],
     { camera, space, env } = app,
-    from = (look.arrival ??= camera.position.clone()),
+    from = (look.arrival ??= look.townOf(app, camera.position.clone())),
     dx = Math.sin(spot.bearing),
     dz = Math.cos(spot.bearing);
   app.holdQuality?.(true);
@@ -166,7 +166,7 @@ function standInPage({ debug, spot, setHour }) {
   const x = from.x + dx * spot.away,
     z = from.z + dz * spot.away;
   camera.position.set(x, Math.max(space.ground(x, z), space.waterLevel ?? -Infinity) + look.PATHS.eye, z);
-  camera.lookAt(from.x, space.ground(from.x, from.z) + 2, from.z);
+  camera.lookAt(from.x, Math.max(space.ground(from.x, from.z), space.waterLevel ?? -Infinity) + 2, from.z);
 }
 
 /**

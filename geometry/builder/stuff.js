@@ -30,10 +30,27 @@ import { C } from './primitives.js';
  */
 export function paint(into, stuff) {
   if (typeof stuff === 'number') return C(stuff);
-  if (Array.isArray(stuff)) return stuff;
+  if (Array.isArray(stuff)) {
+    // no light is that strong: these are colours in a list, which would be drawn as one garish one
+    if (stuff.some(channel => channel > 255))
+      throw new Error(
+        `One colour is asked for here, and a list of ${stuff.length} is given. An array is the red, green and blue of one linear colour.`,
+      );
+    return stuff;
+  }
   const { color, of, worn = 0 } = stuff;
   if (!(of in KIND)) throw new Error(`No stuff is named "${of}". There are ${Object.keys(KIND).join(', ')}.`);
   const linear = C(color);
   into.tags?.set(linear, garmentTag(worn, KIND[of]));
   return linear;
 }
+
+/**
+ * The linear colours of all the stuffs a tool's part was told, by their names.
+ *
+ * @param {object} into The builder.
+ * @param {Object<string, Stuff>} own What the part was told; of it `wood`, `iron`, `edge`, `steel`, `leather` and `metal` are read.
+ * @returns {Object<string, number[]>}
+ */
+export const stuffsOf = (into, own) =>
+  Object.fromEntries(['wood', 'iron', 'edge', 'steel', 'leather', 'metal'].filter(k => k in own).map(k => [k, paint(into, own[k])]));

@@ -286,7 +286,8 @@ export const pole = definePart(
 
 /**
  * Two poles for a line, a net or a hide to hang between, along x. Joints: `tops`, the two of them, the left one first, turned towards each
- * other; `rail`, the middle under the rail that joins them, where there is one, as wide as it is.
+ * other; `rail`, the middle under the rail that joins them, where there is one, as wide as it is; `across`, the same on top of it, for what is
+ * laid over it.
  */
 export const polePair = definePart(
   'polePair',
@@ -328,6 +329,7 @@ export const polePair = definePart(
     return {
       tops: [-1, 1].map(side => standAt(own, [side * (wide / 2 + (high - 0.06) * out), top - 0.06, 0])),
       rail: standAt(own, [0, top - thick * 0.85, thick * 0.75], wide * 0.97),
+      across: standAt(own, [0, top - thick * 0.05, thick * 0.75], wide * 0.97),
     };
   },
 );

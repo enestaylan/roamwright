@@ -12,6 +12,7 @@
  * @need a candle, a lantern, a torch or a hearth that gives light
  * @module
  */
+import { turnedAbout } from '../../math/plane/turned.js';
 
 /**
  * What a kind of small light is: its linear colour, its strength at night in candela, the share of that it keeps by day, how
@@ -121,13 +122,15 @@ export function createFlameSources({ kinds = FLAME_KINDS, poolSpread = 1.3, ligh
  * @param {number} [options.soot=0.15] - Soot share.
  * @param {number} [options.lift] - Optional light elevation override in metres.
  * @param {number} [options.light] - Optional light strength override in `lightUnit`s.
+ * @param {[number, number]} [options.out] - How far its light stands from it over the ground, `[x, z]` metres: off a wall it burns close to.
  * @returns {object} Fire site record.
  */
-export function createFireSite({ space = 'world', x, y, z, kind, rate = 6, size = 0.45, hot = 1, soot = 0.15, lift, light }) {
+export function createFireSite({ space = 'world', x, y, z, kind, rate = 6, size = 0.45, hot = 1, soot = 0.15, lift, light, out }) {
   const site = { space, type: 'fire', x, y, z, rate, size, hot, soot };
   if (kind !== undefined) site.kind = kind;
   if (lift !== undefined) site.lift = lift;
   if (light !== undefined) site.light = light;
+  if (out !== undefined) site.out = out;
   return site;
 }
 
@@ -169,15 +172,16 @@ export function createSmokeSite({ space = 'world', x, y, z, rate = 0.8, size = 2
  * @param {number} [options.soot=0.15] - Fire soot share.
  * @param {number} [options.lift] - Optional light height override.
  * @param {number} [options.light] - Optional light strength override.
+ * @param {[number, number]} [options.out] - How far its light stands from it over the ground, `[x, z]` metres: off a wall it burns close to.
  * @param {number | false | { y?: number, rate?: number, size?: number, heat?: number, dark?: number }} [options.smoke=1]
  *   - Smoke scale (`> 0`), explicit smoke config object, or `false` / `0` for no smoke site.
  * @returns {{ fire: object, smoke: object | null }}
  */
 export function addFireSites(
   sites,
-  { space = 'world', x, y, z, fireY = 0.15, size = 0.5, rate = 4 + size * 10, kind, hot = 1, soot = 0.15, lift, light, smoke = 1 },
+  { space = 'world', x, y, z, fireY = 0.15, size = 0.5, rate = 4 + size * 10, kind, hot = 1, soot = 0.15, lift, light, out, smoke = 1 },
 ) {
-  const fire = createFireSite({ space, x, y: y + fireY, z, kind, rate, size, hot, soot, lift, light });
+  const fire = createFireSite({ space, x, y: y + fireY, z, kind, rate, size, hot, soot, lift, light, out });
   sites.push(fire);
   let smokeSite = null;
   if (smoke !== false && smoke !== null && smoke !== 0) {
@@ -208,4 +212,57 @@ export function addFireSites(
     sites.push(smokeSite);
   }
   return { fire, smoke: smokeSite };
+}
+
+/**
+ * Fires strewn along a line, the greatest at its middle, with smoke off some of them: a ship alight from end to end, a burning roof or rampart.
+ *
+ * ```js
+ * for (const site of fireSitesAlong({ x: 0, y: 2, z: 0, turn: 0.4, long: 14 })) sites.push(site);
+ * ```
+ *
+ * @param {object} options
+ * @param {number} options.x The line's middle, metres.
+ * @param {number} options.y How high its fires burn, metres.
+ * @param {number} options.z
+ * @param {number} [options.turn=0] Which way it runs, radians: at nought along +z.
+ * @param {number} [options.long=10] How long it is, metres.
+ * @param {number} [options.count=6] How many fires.
+ * @param {number} [options.wide=1.2] How far they stray from it to either side together, metres.
+ * @param {number[]} [options.size=[2.75, 1.45]] How big the flames are at its middle and at its ends, metres.
+ * @param {number} [options.uneven=0.5] How much bigger or smaller one is than its place has it, both together, metres.
+ * @param {() => number} [options.chance] Random numbers from 0 to 1.
+ * @param {number} [options.smokes=3] One in how many gives smoke; 0 for none.
+ * @param {object} [options.fire] What else `createFireSite` takes, for each.
+ * @param {object} [options.smoke] What else `createSmokeSite` takes, and `up`, how far over its fire the smoke is.
+ * @param {object} [options.more] What each site carries besides: `{ far: 260 }`.
+ * @param {string} [options.space='world'] The space they are in.
+ * @returns {object[]} The sites.
+ */
+export function fireSitesAlong({
+  x,
+  y,
+  z,
+  turn = 0,
+  long = 10,
+  count = 6,
+  wide = 1.2,
+  size: [greatest, least] = [2.75, 1.45],
+  uneven = 0.5,
+  chance = Math.random,
+  smokes = 3,
+  fire = {},
+  smoke: { up = 3, ...smoke } = {},
+  more = {},
+  space = 'world',
+}) {
+  const place = turnedAbout(x, z, turn);
+  return Array.from({ length: count }, (_, i) => {
+    const share = (i + 0.5) / count - 0.5,
+      [fireX, fireZ] = place((chance() - 0.5) * wide, share * long),
+      size = greatest + (least - greatest) * 2 * Math.abs(share) + (chance() - 0.5) * uneven,
+      burning = { ...createFireSite({ space, x: fireX, y, z: fireZ, rate: 9, size, soot: 0.3, ...fire }), ...more };
+    if (!smokes || i % smokes !== Math.floor(smokes / 2)) return [burning];
+    return [burning, { ...createSmokeSite({ space, x: fireX, y: y + up, z: fireZ, rate: 1.5, size: 3.4, heat: 0.8, dark: 0.8, ...smoke }), ...more }]; // prettier-ignore
+  }).flat();
 }

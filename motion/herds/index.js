@@ -13,6 +13,7 @@ export {
   herdRunStill,
   planHerdRun,
 } from './herd-run.js';
+export { herdRunLength, herdRunPathAt } from './herd-run-path.js';
 export { restLying } from './crowd-herd.js';
 export { HERD_GRAZE_DEFAULTS, grazeHerd } from './herd-graze.js';
 export { CARAVAN_CAMP_DEFAULTS, caravanCamp, caravanWay, roadsideHerd, walkInFile } from './caravan-camp.js';

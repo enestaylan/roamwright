@@ -14,16 +14,9 @@ import { pathToFileURL } from 'node:url';
 import { heldIn, takeOut } from '../runtime/loading/held-back.js';
 import { linkApp } from './app-parts.mjs';
 import { checkedLiteral, walkReach } from './module-graph.mjs';
+import { partitionJobEngine, partitionOptionalEngine } from './engine-groups.mjs';
 import { buildThreeSubset, linkWithThree, threeNames } from './three-link.mjs';
-import {
-  buildRoamwright,
-  buildThree,
-  engineImports,
-  partitionJobEngine,
-  partitionOptionalEngine,
-  pruneEngine,
-  usedEngineExports,
-} from './vendor.mjs';
+import { buildRoamwright, buildThree, engineImports, pruneEngine, usedEngineExports } from './vendor.mjs';
 
 const STATIC = ['import-statement'];
 const TIMES = process.env.BUNDLE_TIMES === '1';
@@ -210,15 +203,13 @@ export async function bundleApp({
   const jobGroups = partitionJobEngine(new Map(jobScripts.map(script => [script, engineUsedBy(reach([script], STATIC))])));
   const optionalGroups = partitionOptionalEngine(allEngine, {
     excluded: new Set([...workerStartupEngine, ...workerJobsEngine, ...startupEngine]),
-    lands: landEntries.map(p => engineUsedBy(reach([resolve(p)]))),
-    staticLands: lands.map(land => engineUsedBy(land)),
+    lands: lands.map(land => engineUsedBy(land)),
   });
-  // What the jobs of a worker and a land both build with is a file of its own: a land that needs a wall of it does not read all that only the
-  // jobs know (`work`).
+  // A land can use a job's builders without its other imports. Keep the job's name so that this does not join unrelated jobs.
   for (const id of lands.flatMap(land => [...engineUsedBy(land)]))
     if (workerJobsEngine.has(id) && !startupEngine.has(id) && !workerStartupEngine.has(id)) {
       workerJobsEngine.delete(id);
-      optionalGroups.set(id, 'optional-work');
+      optionalGroups.set(id, `optional-${jobGroups.get(id) ?? 'work'}`);
     }
   const usedOfEngine = usedEngineExports(outputFiles, metafile.outputs, { parse });
   const define = revisionsScript

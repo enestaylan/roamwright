@@ -6,3 +6,4 @@ export { DEFAULT_SHADOW_STILLNESS, createDayShadowController } from './shadow-al
 export { createShadeTurns } from './shade-turns.js';
 export { withShadowRead } from './shadow-filter.js';
 export { createShadowMiddle } from './shadow-middle.js';
+export { createCastSwitch } from './cast-switch.js';

@@ -21,6 +21,7 @@ import { TAU } from '../../math/numbers/scalar.js';
 import { definePart } from '../builder/assemble.js';
 import { C, TRS, createUnitShapes } from '../builder/primitives.js';
 import { builderOf, standAt, within } from './craft.js';
+import { writeShared } from './shared-corners.js';
 import { sidesFor, turned } from './turned.js';
 
 const STONES = 14,
@@ -102,33 +103,78 @@ export const stoneHearth = definePart(
   },
 );
 
-/** A length of a felled trunk lying along x, its bark on, for a seat or a chopping block. Joint: `top`. */
+const RIVEN = 0.1; // how far over its heart a trunk is split, of its half thickness
+
+// The face a trunk is split to, over the half of it that is left: long splinters stand and sink along the grain, and catch the light by turns.
+function riven(builder, { long, half, detail }, chance, color) {
+  const steps = Math.max(2, Math.min(24, Math.round(long / (detail ? 1.2 : 0.5)))),
+    grains = detail ? 3 : 5,
+    wide = half * 0.95,
+    corners = [],
+    triangles = [],
+    tones = Array.from({ length: grains + 1 }, () => 0.75 + 0.4 * chance());
+  for (let step = 0; step <= steps; step++)
+    for (let grain = 0; grain <= grains; grain++) {
+      const edge = grain % grains && step % steps ? 1 : 0,
+        rise = half * (RIVEN + 0.02 + edge * 0.12 * chance()),
+        lean = edge * (chance() - 0.5) * 0.5,
+        nz = lean / Math.hypot(1, lean);
+      corners.push([
+        -rise,
+        (long * step) / steps,
+        wide * ((2 * grain) / grains - 1),
+        -Math.sqrt(1 - nz * nz),
+        0,
+        nz,
+        tones[grain] * (0.9 + 0.2 * chance()),
+      ]);
+      if (!step || !grain) continue;
+      const here = step * (grains + 1) + grain,
+        under = here - grains - 1;
+      triangles.push(under - 1, under, here, under - 1, here, here - 1);
+    }
+  writeShared(builder, corners, triangles, color);
+}
+
+/**
+ * A length of a felled trunk lying along x, its bark on, for a seat or a chopping block; or the half of one split down its length, on its back
+ * with the riven face up. Joint: `top`.
+ */
 export const trunk = definePart(
   'trunk',
   {
     long: [1.3, 0.1, 40, 'm'],
     thick: [0.38, 0.05, 2, 'm'],
     upright: [false], // stood on its end
+    split: [false], // the half of it, `thick` still the whole one's
     bark: [0x4f3d2c],
     cut: [0x8f7350],
   },
   (into, told) => {
-    const { long, thick, upright, bark, cut, seed, detail } = told,
+    const { long, thick, upright, split, bark, cut, seed, detail } = told,
       half = thick / 2,
       chance = mulberry32(seed),
       sides = sidesFor(half, detail),
       at = standAt(told, [0, upright ? 0 : half * 0.92, 0]).at, // it has sunk a little under its own weight
       along = upright ? { at } : { at: at.multiply(TRS(-long / 2, 0, 0, 1, 1, 1, 0, 0, -Math.PI / 2).clone()) },
-      tone = 0.85 + 0.3 * chance();
+      tone = 0.85 + 0.3 * chance(),
+      // of a split one, what was over the face is gone
+      drawn = split ? angle => Math.min(1, RIVEN / Math.max(-Math.sin(angle), 1e-6)) : undefined,
+      shape = { sides, drawn };
     within(into, 'wood', { ...told, ...along }, builder => {
       const barked = C(bark).map(part => part * tone),
         sawn = C(cut).map(part => part * tone);
-      turned(builder, (detail ? [0, 0.6, 1] : [0, 0.35, 0.7, 1]).map(share => [half * (share % 1 ? 0.93 + 0.1 * chance() : 0.96), long * share, 0.9 + 0.2 * chance()]), { sides }, barked); // prettier-ignore
+      turned(builder, (detail ? [0, 0.6, 1] : [0, 0.35, 0.7, 1]).map(share => [half * (share % 1 ? 0.93 + 0.1 * chance() : 0.96), long * share, 0.9 + 0.2 * chance()]), shape, barked); // prettier-ignore
       const rings = detail ? [[half * 0.96, 0.95], [0, 0.9]] : [[half * 0.96, 0.8], [half * 0.5, 1.1], [0, 0.85]], // prettier-ignore
         face = (up, out) => rings.map(([radius, shade], ring) => [radius, up + (ring ? out : 0), shade]);
-      turned(builder, face(long, 0.002), { sides }, sawn);
-      if (!upright) turned(builder, face(0, -0.002).reverse(), { sides }, sawn);
+      turned(builder, face(long, 0.002), shape, sawn);
+      if (!upright) turned(builder, face(0, -0.002).reverse(), shape, sawn);
+      if (split) riven(builder, { long, half, detail }, chance, sawn);
     });
-    return { top: upright ? standAt(told, [0, long, 0], thick, thick) : standAt(told, [0, thick * 0.94, 0], long, thick * 0.6) };
+    return {
+      top: upright
+        ? standAt(told, [0, long, 0], thick, thick)
+        : standAt(told, [0, split ? half * 1.04 : thick * 0.94, 0], long, thick * 0.6),
+    };
   },
 );

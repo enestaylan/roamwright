@@ -41,7 +41,7 @@ import {
 import { LEFT, RIGHT } from './figure-arms.js';
 import { HAS_LEFT, HAS_RIGHT } from './figure-act-moments.js';
 import { bowInHands } from './figure-bow-draw.js';
-import { RISEN_AFTER, changePosture } from './posture-change.js';
+import { changePosture } from './posture-change.js';
 import { mounting, placeMounting } from './figure-mount-up.js';
 import { wander } from '../bodies/wander.js';
 import { warpFigure } from './figure-warp.js';
@@ -356,7 +356,7 @@ function createFigurePoseFrame(steps, { creatures, still }) {
     work.drift = a.drifts > 0.001 ? restingPostureDrift(t, a.seed, _drifts, _drift) : null;
     easePose(a, target, dt, changes ? work.change.rate : undefined);
     work.onFeet = work.human && !a.mount ? (1 - a.legsOff) * (1 - sstep(0.02, 0.3, pose[POSE_LIE])) : 0;
-    a.rising = (changes && work.change.up && a.changeT < RISEN_AFTER) || getsUp(a, work, target);
+    a.rising = (changes && work.change.rising) || getsUp(a, work, target);
     if (work.onFeet < 0.01) a.phase += dt * (work.walking ? STEP_RATE + a.speed * STEP_PER_SPEED : REST_RATE); // otherwise the stride keeps it
     work.twist = (work.transition ? work.transition.trunkTwist : 0) + (work.drift ? work.drift.trunkTwist : 0) + a.chestTwist;
     work.lean =

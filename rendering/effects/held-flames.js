@@ -67,16 +67,25 @@ function tongueGlow() {
     depthWrite: false,
     side: THREE.DoubleSide,
   });
+  // Both sides add light, so the order of their fragments makes no difference.
+  glow.forceSinglePass = true;
   glow.onBeforeCompile = shader => {
-    shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vOut, vEye;')
-      .replace('#include <project_vertex>', '#include <project_vertex>\nvOut = normalMatrix * normal; vEye = mvPosition.xyz;');
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vOut, vEye;').replace(
+      '#include <project_vertex>',
+      /* glsl */ `#include <project_vertex>
+        { vec3 out_ = normal;
+        #ifdef USE_INSTANCING
+          mat3 own = mat3(instanceMatrix);
+          out_ = own * (out_ / vec3(dot(own[0], own[0]), dot(own[1], own[1]), dot(own[2], own[2])));
+        #endif
+        vOut = normalMatrix * out_; vEye = mvPosition.xyz; }`,
+    );
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vOut, vEye;')
       // a flame is thinnest at its rim, so it ends in nothing and not in an edge
       .replace(
         '#include <color_fragment>',
-        `#include <color_fragment>
+        /* glsl */ `#include <color_fragment>
         { float deep = abs(dot(normalize(vOut), normalize(vEye))); diffuseColor.rgb *= ${THICK.toFixed(1)} * deep * deep; }`,
       );
   };
@@ -84,10 +93,55 @@ function tongueGlow() {
   return glow;
 }
 
-// What the tongues of a fire are drawn with, made with the first: one shape and one material, or a material to each where they have hues of their own.
-function tongueLook(hues) {
-  if (!hues) return (shared ??= { shape: tongueShape(false), glow: tongueGlow() });
-  return { shape: (colorless ??= tongueShape(true)) };
+// How high the tongue of a number stands at a time, times its height as it burns quietly.
+const licks = (t, i) => 1 + LICK.by * Math.sin(t * LICK.fast + i * 2.1) * Math.sin(t * LICK.slow + i);
+
+// The tongues of a common fire, all in one draw with the one shape and the one material that every such fire has. Returns what sets them to a time.
+function ofOneHue(tongues, group) {
+  shared ??= { shape: tongueShape(false), glow: tongueGlow() };
+  const count = tongues.length,
+    lit = new THREE.InstancedMesh(shared.shape, shared.glow, count),
+    { array } = lit.instanceMatrix,
+    one = new THREE.Object3D();
+  tongues.forEach(({ x, y, z, high, wide = 1, back = 0 }, i) => {
+    one.position.set(x, y, z);
+    one.rotation.x = -back;
+    one.scale.set(wide, high * (1 + LICK.by), wide);
+    one.updateMatrix();
+    lit.setMatrixAt(i, one.matrix);
+  });
+  lit.computeBoundingSphere(); // round them at their tallest
+  lit.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  group.add(lit);
+  // the way up each of them, at its quiet height
+  const ups = Float32Array.from({ length: count * 3 }, (_, k) => array[Math.floor(k / 3) * 16 + 4 + (k % 3)] / (1 + LICK.by));
+  return t => {
+    for (let i = 0; i < count; i++) {
+      const high = licks(t, i);
+      for (let k = 0; k < 3; k++) array[i * 16 + 4 + k] = ups[i * 3 + k] * high;
+    }
+    lit.instanceMatrix.needsUpdate = true;
+  };
+}
+
+// Those of a fire of no wood, a material to each for the hue it has.
+function manyHued(tongues, group, { turns = 0.12, apart = 0.126, strong = 0.9, bright = 2.2 }) {
+  colorless ??= tongueShape(true);
+  const lit = tongues.map(({ x, y, z, high, wide = 1, back = 0 }) => {
+    const flame = new THREE.Mesh(colorless, tongueGlow());
+    flame.position.set(x, y, z);
+    flame.rotation.x = -back;
+    flame.scale.set(wide, high, wide);
+    group.add(flame);
+    return { scale: flame.scale, high, color: flame.material.color };
+  });
+  return t => {
+    for (let i = 0; i < lit.length; i++) {
+      const { scale, high, color } = lit[i];
+      scale.y = high * licks(t, i);
+      color.setHSL((t * turns + i * apart) % 1, strong, 0.55).multiplyScalar(bright);
+    }
+  };
 }
 
 /**
@@ -111,25 +165,12 @@ function tongueLook(hues) {
  *   the last.
  */
 export function createHeldFlames(tongues, { hues } = {}) {
-  const { shape, glow } = tongueLook(hues),
-    { turns = 0.12, apart = 0.126, strong = 0.9, bright = 2.2 } = hues ?? {},
-    group = new THREE.Group(),
-    lit = tongues.map(({ x, y, z, high, wide = 1, back = 0 }) => {
-      const flame = new THREE.Mesh(shape, glow ?? tongueGlow());
-      flame.position.set(x, y, z);
-      flame.rotation.x = -back;
-      flame.scale.set(wide, high, wide);
-      group.add(flame);
-      return { scale: flame.scale, high, color: flame.material.color };
-    });
+  const group = new THREE.Group(),
+    burn = (hues ? manyHued : ofOneHue)(tongues, group, hues);
   let t = 0;
   function update(dt) {
     t += dt;
-    for (let i = 0; i < lit.length; i++) {
-      const { scale, high, color } = lit[i];
-      scale.y = high * (1 + LICK.by * Math.sin(t * LICK.fast + i * 2.1) * Math.sin(t * LICK.slow + i));
-      if (hues) color.setHSL((t * turns + i * apart) % 1, strong, 0.55).multiplyScalar(bright);
-    }
+    burn(t);
   }
   update(0);
   return { group, update };

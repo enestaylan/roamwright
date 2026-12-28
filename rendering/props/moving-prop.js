@@ -48,6 +48,30 @@ function numbered(track) {
 }
 
 /**
+ * Stands one part of a prop in its group, in a frame of its own that it moves in.
+ *
+ * @param {Group} group
+ * @param {{ build: any, at?: number[], faces?: number }} part As {@link MovingPart} has them.
+ * @param {{ material?: object, shadow?: boolean, houses?: object }} [options] As `createMovingProp` takes them.
+ * @returns {Group} What moves.
+ */
+export function standPart(group, { build, at = [0, 0, 0], faces = 0 }, { material, shadow = true, houses } = {}) {
+  const builder = new GeometryBuilder(),
+    stand = new Group(),
+    part = new Group();
+  if (build.isObject3D) part.add(build);
+  else {
+    if (typeof build === 'function') build(builder);
+    else buildGroup(builder, build, { houses });
+    builder.mesh(material, part, shadow);
+  }
+  stand.position.set(...at);
+  stand.rotation.y = faces;
+  group.add(stand.add(part));
+  return part;
+}
+
+/**
  * A part of it.
  *
  * @typedef {object} MovingPart
@@ -57,8 +81,9 @@ function numbered(track) {
  * @property {number} [faces=0] Which way its front looks, radians from +z towards +x; it moves in its own frame.
  * @property {Array<[number, object, Function?]>} [track] How it goes: `[seconds, { x, y, z, turn, tip, roll }, ease]`, metres and radians from where it
  *   stands. What a row does not say stays as it was. It eases from row to row, or as the function `ease` has it (0 to 1 of 0 to 1).
- * @property {{ after: number, high: number, to: number, from?: number, springs?: number }} [drops] It is let go `after` so many seconds and falls about its
- *   origin by its own weight, `high` metres long, until it strikes something at the lean `to`, radians (under 0, to its back), and springs a little.
+ * @property {{ after: number, high: number, to: number, from?: number, push?: number, springs?: number }} [drops] It is let go `after` so many seconds and falls about its
+ *   origin by its own weight, `high` metres long, until it strikes something at the lean `to`, radians (under 0, to its back), and springs a little. `push`:
+ *   radians a second it is sent over with: a gate that is shouldered down.
  * @property {Object<string, [number, number, number?]>} [sways] What it does without end besides, by the same words as a track's: `{ tip: [0.16, 2.3], turn: [0.2, 3.1, 0.5] }`
  *   swings it so far to either side, metres or radians, so many radians of a sine a second, the third where in it it begins.
  * @property {[number, number]} [shown] From when to when it is seen, seconds; always if not said.
@@ -78,22 +103,10 @@ function numbered(track) {
 export function createMovingProp(parts, { material, shadow = true, houses } = {}) {
   const group = new Group(),
     pose = new Float64Array(WAYS.length),
-    made = parts.map(({ build, at = [0, 0, 0], faces = 0, track, drops, sways, shown }) => {
-      const builder = new GeometryBuilder(),
-        stand = new Group(),
-        part = new Group();
-      if (build.isObject3D) part.add(build);
-      else {
-        if (typeof build === 'function') build(builder);
-        else buildGroup(builder, build, { houses });
-        builder.mesh(material, part, shadow);
-      }
-      stand.position.set(...at);
-      stand.rotation.y = faces;
-      stand.add(part);
-      group.add(stand);
-      const { after = 0, to = 0, high = 1, from, springs } = drops ?? {},
-        fall = drops && createTopple({ height: high, to: Math.abs(to), from, springs });
+    made = parts.map(({ track, drops, sways, shown, ...made }) => {
+      const part = standPart(group, made, { material, shadow, houses });
+      const { after = 0, to = 0, high = 1, from, push, springs } = drops ?? {},
+        fall = drops && createTopple({ height: high, to: Math.abs(to), from, push, springs });
       return { part, rows: track && numbered(track), swings: swingsOf(sways), fall, after, way: Math.sign(to), shown };
     });
   function update(seconds) {

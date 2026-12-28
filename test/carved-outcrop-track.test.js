@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { splitCrag } from '../geometry/rooms/split-crag-part.js';
+import { standing } from '../geometry/props/craft.js';
 import { GB } from '../geometry/builder/builder.js';
 import { carvedOutcrop } from '../geometry/land/carved-outcrop.js';
 import { buildLogTrack } from '../geometry/props/timber-deck.js';
@@ -62,4 +64,20 @@ test('the clay kiln is open into its dark firing chamber', async () => {
     if (position[i + 1] < 0 && position[i + 2] > 0) assert.ok(Math.abs(position[i]) > 0.3);
   }
   assert.ok(atCrown > 0);
+});
+
+test('a split crag follows a slope when turned and cuts cracks only into its face', () => {
+  function face(cracks) {
+    const builder = new GB(),
+      at = standing(7, 1, 5, Math.PI / 2),
+      groundAt = x => 1 + (x - 7) / 4,
+      { foot } = splitCrag(builder, { at, groundAt, deep: 8, cracks, columns: 60, rows: 15 });
+    assert.deepEqual(foot.at.elements.slice(12, 15), [11, 2, 5]);
+    return builder.parts().position;
+  }
+  const plain = face(0),
+    cut = face(8);
+  assert.ok(cut.every(Number.isFinite));
+  assert.ok(cut.some((v, i) => i % 3 === 0 && v < plain[i] - 0.3));
+  for (let i = 0; i < plain.length; i += 3) if (plain[i] < 6) assert.equal(cut[i], plain[i]);
 });

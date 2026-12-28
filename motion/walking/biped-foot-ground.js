@@ -18,7 +18,7 @@ const GROUND_KEPT = 0.04, // metres a foot's spot may move before the ground und
  * @param {{ stairSlope: number, treadRange: [number, number], stairMemory: number, groundResponse: number[],
  *   edgePace: [number, number], edgeSlope: number, toes: number }} options.foot - The rig's feet.
  * @param {(x: number, z: number) => number} options.ground - The surface's height (metres) at (x, z).
- * @returns {{ footLevel: function(number, number, number, number, number): number, groundUnder: function(object, number, number, number): number, offRiser: function(number, number, number, number, number): number,
+ * @returns {{ footLevel: function(number, number, number, number, number): number, groundUnder: function(object, number, number, number): number, clearOfEdge: function(object, number, number, number, number): number,
  *   treadStep: function(object, number, number): number,
  *   stairSeen: function(object, number): void }}
  */
@@ -84,5 +84,14 @@ export function createFootGround({ foot, ground }) {
     }
     return above < reach / 2 ? above + PAST_EDGE : below - reach - SHORT_OF_EDGE;
   }
-  return { footLevel, groundUnder, offRiser, stairSeen, treadStep };
+  // How far on foot i of actor a, about to come down `on` metres ahead of the body, is to be set to be clear of a step's edge, in the
+  // figure's own units. mirror: 1, or -1 for one whose left and right are changed over.
+  function clearOfEdge(actor, i, on, mirror, size) {
+    const feet = actor.feet,
+      sin = Math.sin(actor.yaw),
+      cos = Math.cos(actor.yaw),
+      out = mirror * (i ? actor.lx + feet[19] : feet[18] - actor.lx) * size;
+    return offRiser(actor.x + sin * on + cos * out, actor.z + cos * on - sin * out, sin, cos, size) / size;
+  }
+  return { clearOfEdge, footLevel, groundUnder, stairSeen, treadStep };
 }

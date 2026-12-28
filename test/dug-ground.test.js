@@ -5,7 +5,7 @@ import { Vector3 } from 'three';
 import { GB } from '../geometry/builder/builder.js';
 import { boardSteps, gangplank } from '../geometry/props/boarding-parts.js';
 import { standing, underOf } from '../geometry/props/craft.js';
-import { craterRim, earthBank, holeMouth } from '../geometry/towns/earthwork-parts.js';
+import { blastPit, craterRim, dugTrench, earthBank, holeMouth } from '../geometry/towns/earthwork-parts.js';
 import { antNest, sward } from '../geometry/props/ground-parts.js';
 import { stones } from '../geometry/props/rock-parts.js';
 import { buildThing } from '../geometry/props/thing-kinds.js';
@@ -124,4 +124,27 @@ test('a plank goes from its foot to where it is told, and steps rise to their he
   near(steps.top, 0.9, 0.01, 'the highest');
   const levels = new Set(steps.places.filter(([x]) => Math.abs(x) > 0.4).map(([, y]) => Math.round(y * 10)));
   assert.ok([3, 6, 9].every(level => levels.has(level)));
+});
+
+test('a trench has a dark floor on the ground and its spoil beside it, on the side it is told', () => {
+  const told = { line: [[0, 0], [12, 0], [20, 6]], wide: 2, bank: 1, high: 0.6, rough: 0, groundAt: slope }, // prettier-ignore
+    { places, joints } = made(into => dugTrench(into, { ...told, spoil: 'right' })),
+    over = ([x, y, z]) => y - slope(x, z),
+    beside = side => places.filter(([x, , z]) => x > 2 && x < 9 && z * side > 1.1); // its right is towards +z as one goes along +x
+  near(Math.max(...beside(1).map(over)), 0.62, 0.02, 'its spoil');
+  assert.ok(Math.max(...beside(-1).map(over)) < 0.25, 'a low lip on the other side');
+  assert.ok(
+    places.filter(([x, , z]) => x > 2 && x < 9 && Math.abs(z) < 0.5).every(place => over(place) < 0.05),
+    'its floor lies on the ground',
+  );
+  const [x, y, z] = placeOf(joints.floor);
+  near(y, slope(x, z), 1e-6, 'its joint is on the ground');
+  assert.throws(() => dugTrench(new GB(), {}), /line/);
+});
+
+test('what a blast has burned lies on the ground, goes under it at its edge, and is black in its middle', () => {
+  const { places, joints } = made(into => blastPit(into, { wide: 12, high: 0.2, groundAt: slope }));
+  assert.ok(places.filter(([x, , z]) => Math.hypot(x, z) < 1).every(([x, y, z]) => Math.abs(y - slope(x, z) - 0.2) < 0.02));
+  assert.ok(places.some(([x, y, z]) => y < slope(x, z) - 0.1));
+  assert.equal(joints.middle.wide, 12);
 });

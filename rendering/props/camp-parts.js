@@ -12,6 +12,7 @@ import { GB } from '../../geometry/builder/builder.js';
 import { farFormMatrix, fitKitFarForm, placeFarForm } from '../../geometry/builder/far-forms.js';
 import { lieOnGround, lyingProp } from '../../geometry/land/ground-lie.js';
 import { TRS, stick } from '../../geometry/builder/primitives.js';
+import { standThings } from '../../geometry/props/things-on-set.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { movedWalker } from '../../motion/crowds/crowd-stander.js';
 import { addFireSites } from '../light/flame-sources.js';
@@ -160,6 +161,8 @@ export function stakeInstances(part, stakes, group, { material, nearSeen = CAMP_
  * @param {Function} options.kitStatic
  * @param {Function} [options.kitStaticPaced] - `kitStatic` over frames, for the props stood once each as the viewer comes near.
  * @param {Function} options.kitInstanced
+ * @param {(set: object, rows: object[]) => unknown} [options.raiseHouses] - Raises kinds of house on a set from rows (`raiseHouses` of
+ *   geometry/towns/raised-houses.js with the world's own kit), for what `stand` is told as `houses`.
  * @param {() => THREE.Material} options.farTintedMaterial - Material factory for instanced far forms.
  * @param {THREE.Material} options.farMeshMaterial - Material for merged unique-prop far forms.
  * @param {() => { x: number, y: number, z: number }} options.getEye - Returns current camera position.
@@ -247,6 +250,34 @@ export function createCampPart(options) {
     },
     whenRaised(step) {
       raising.push(step);
+    },
+    // Things from rows of data (geometry/props/things-on-set.js), in the spot frame, shown and hidden with the part's own meshes: a trench,
+    // a cairn, a table; `houses`, rows of kinds of house (raised-houses.js). `seed` is their own chance, `detail` how finely they are made, `meshKit(kit, group)` makes the kit's meshes where
+    // some of it is to be drawn in the land's own rock.
+    stand(
+      rows,
+      { houses = [], detail = 1, seed = 1, meshKit = (kit, into, breathe) => (kitStaticPaced ?? kitStatic)(kit, into, breathe) } = {},
+    ) {
+      this.whenRaised(async (into, breathe) => {
+        const kit = kitNew(),
+          random = mulberry32(seed);
+        const stood = (row, stand) =>
+          kitAt(
+            kit,
+            ...[at.x0, 0, at.z0, 0, false],
+            made => stand({ Y: at.Y, build: make => make(made, random), block() {} }, [row]),
+            random,
+          );
+        for (const row of rows) {
+          stood(row, (set, one) => standThings(set, one, { detail }));
+          await breathe?.();
+        }
+        for (const row of houses) {
+          stood(row, options.raiseHouses);
+          await breathe?.();
+        }
+        await meshKit(kit, into, breathe);
+      });
     },
     // A fire at (x, z) of the spot frame: `far` the distance it is still seen from at night; `up` metres over the ground its
     // flames burn (a torch's head on its pole), `light` its own strength (`createFlameSources`) and `lift` its light's height over

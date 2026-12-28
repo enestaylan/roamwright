@@ -20,6 +20,9 @@ const PATHS = Object.freeze({
   flightLow: 9, // least height over the ground, and over what the flight will come to in the next second
   flightHigh: 32,
   flightClimb: 7, // most metres up or down a second
+  shoreRing: 30, // metres between the rings on which dry land is looked for around an arrival at sea,
+  shoreFar: 900, // as far out as this
+  townWide: 14, // and how far round a spot its walls count
 });
 
 /** The part of `r` left after stretching it, so one number gives several choices that do not move together. */
@@ -42,6 +45,36 @@ function footing({ space, collide }) {
     outside = (x, z) => (round ? Math.hypot(x - cx, z - cz) > bound : Math.abs(x - cx) > bx || Math.abs(z - cz) > bz);
   const blocked = (x, z) => !Number.isFinite(ground(x, z)) || outside(x, z) || drowned(x, z) || Boolean(collide?.(x, z, PATHS.body));
   return { ground, drowned, blocked };
+}
+
+/**
+ * Where a place is looked at from: its arrival, or, where that lies out at sea, the town it is the harbour of, for open water
+ * shows nothing of the place. That is the dry spot with the most walls round it for the way it is off.
+ *
+ * @param {{ space: object, collide?: (x: number, z: number, r: number) => unknown }} app As `footing` takes it.
+ * @param {{ x: number, z: number }} arrival
+ * @returns {{ x: number, z: number }} The arrival itself where it is dry, or where there is no land round it.
+ */
+function townOf(app, arrival) {
+  const { ground, drowned } = footing(app),
+    dry = (x, z) => Number.isFinite(ground(x, z)) && !drowned(x, z);
+  if (!drowned(arrival.x, arrival.z)) return arrival;
+  const round = (at, away, count) =>
+    Array.from({ length: count }, (_, i) => {
+      const angle = (i / count) * 2 * Math.PI;
+      return { x: at.x + Math.sin(angle) * away, z: at.z + Math.cos(angle) * away };
+    });
+  let town = arrival,
+    best = -Infinity;
+  for (let away = PATHS.shoreRing; away <= PATHS.shoreFar; away += PATHS.shoreRing)
+    for (const spot of round(arrival, away, 24)) {
+      if (!dry(spot.x, spot.z)) continue;
+      const near = [...round(spot, PATHS.townWide, 8), ...round(spot, PATHS.townWide / 2, 4)],
+        walls = near.filter(({ x, z }) => app.collide?.(x, z, 2)).length / near.length,
+        worth = walls - away / PATHS.shoreFar;
+      if (worth > best) [town, best] = [spot, worth];
+    }
+  return town;
 }
 
 /**
@@ -117,30 +150,32 @@ function walkPath({ from, ground, blocked = () => false, yaw = 0, reach = PATHS.
 }
 
 /**
- * A flight of ten seconds over a place, in wide turns that keep to it, clear of the ground it will come to.
+ * A flight of ten seconds over a place, in wide turns that keep to it, clear of the ground and the water it will come to.
  *
  * @param {object} place `{ from, ground, yaw?, reach? }` as `walkPath` takes them.
+ * @param {number} [place.waterLevel=-Infinity] The height of the water's face, which hides whatever ground lies under it.
  * @param {() => number} random
  * @param {Partial<typeof PATHS>} [limits]
  * @returns {Array<{ t: number, x: number, y: number, z: number, yaw: number, pitch: number }>}
  */
-function flightPath({ from, ground, yaw = 0, reach = PATHS.farthest * 2 }, random, limits) {
+function flightPath({ from, ground, waterLevel = -Infinity, yaw = 0, reach = PATHS.farthest * 2 }, random, limits) {
   const { seconds, rate, flightPace, flightTurn, flightLow, flightHigh, flightClimb } = { ...PATHS, ...limits },
+    face = (x, z) => Math.max(ground(x, z), waterLevel),
     step = 1 / rate,
     points = [];
   let { x, z } = from,
     heading = yaw,
     bend = 0,
     over = flightLow + (flightHigh - flightLow) * random(),
-    y = ground(x, z) + over;
+    y = face(x, z) + over;
   for (let i = 0; i <= seconds * rate; i++) {
     // the ground from here to a second ahead: the flight rises before a hill, not on it
     let floor = -Infinity;
     for (let k = 0; k <= 4; k++) {
       const far = (flightPace * k) / 4;
-      floor = Math.max(floor, ground(x + Math.sin(heading) * far, z + Math.cos(heading) * far));
+      floor = Math.max(floor, face(x + Math.sin(heading) * far, z + Math.cos(heading) * far));
     }
-    y = Math.max(y + clamp(floor + over - y, -flightClimb * step, flightClimb * step), ground(x, z) + flightLow);
+    y = Math.max(y + clamp(floor + over - y, -flightClimb * step, flightClimb * step), face(x, z) + flightLow);
     points.push({ t: i * step, x, y, z, yaw: heading, pitch: -0.28 });
     if (i % (rate * 2) === 0) {
       bend = (random() * 2 - 1) * flightTurn;
@@ -155,4 +190,4 @@ function flightPath({ from, ground, yaw = 0, reach = PATHS.farthest * 2 }, rando
   return points;
 }
 
-module.exports = { PATHS, flightPath, footing, standingSpot, walkPath };
+module.exports = { PATHS, flightPath, footing, standingSpot, townOf, walkPath };

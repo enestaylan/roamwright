@@ -1,5 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
+import { Vector3 } from 'three';
 import { GB } from '../geometry/builder/builder.js';
 import { createSculptor, triangle } from '../geometry/shapes/sculpt.js';
 
@@ -40,6 +41,24 @@ test('indexed relief and its triangle stream describe identical shaded, weighted
           assert.deepEqual(indexed[name].subarray(vertex * size, (vertex + 1) * size), flat[name].subarray(i * size, (i + 1) * size));
         }
       }
+    }
+  }
+});
+
+test('a loft is lit on the side its triangles are seen from: at a flat end, at either way up, and inside a turned hem', () => {
+  const { loft } = createSculptor(),
+    ring = (y, r) => [y, r, r, 0, 0, color],
+    ended = [ring(0, 0.01), ring(0, 1), ring(2, 1), ring(2, 0.01)],
+    hem = [ring(3, 1), ring(0, 1), ring(0, 0.95), ring(0.4, 0.95)];
+  for (const [rings, relief] of [[ended], [[...ended].reverse()], [hem], [hem, () => 0.01]]) {
+    const gb = new GB();
+    loft(gb, 0, 0, 0, rings, 12, { relief });
+    const { position, normal } = gb.parts(),
+      at = (from, i) => new Vector3().fromArray(from, i * 3);
+    for (let i = 0; i < position.length / 3; i += 3) {
+      const [a, b, c] = [0, 1, 2].map(k => at(position, i + k)),
+        seen = b.sub(a).cross(c.sub(a)).normalize();
+      for (let k = 0; k < 3; k++) assert.ok(at(normal, i + k).dot(seen) > -0.05, `corner ${i + k} of ${rings.length} rings`);
     }
   }
 });

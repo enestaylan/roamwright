@@ -1128,6 +1128,16 @@ const random = mulberry32(7),
   shards = strewShards({ count: 200, reach: [4, 5], random, tint: () => [0.4, 0.38, 0.33] });
 ```
 
+## The texture of a soft round light
+
+`createLightPoolTexture` of `rendering/light/light-pool-texture.js`. The picture of a soft round light: white, and clearer from its middle out to its edge. For a pool of lamplight on the ground, a glow in the air, or whatever else is brightest in the middle.
+
+```js
+import { createLightPoolTexture } from 'roamwright/rendering/light/light-pool-texture.js';
+
+const map = createLightPoolTexture({ size: 128, falloff: [[0, 1], [0.3, 0.2], [1, 0]] });
+```
+
 ## The walk of a film's people along a road, in a file or as a group, without working out each leg's seconds
 
 `walkSteps` of `runtime/films/script-ways.js`. The steps of a film for people who are on their way: along marks at one pace, each leg begun as the last one ends; a part of a long road that many share, each at a place in the file; a group that keeps its order; and guards who do not wait like posts. Each gives rows of a scene's script (`scene-script.js`), to be put among the others in the order of their times. Metres and seconds are written to the hundredth.

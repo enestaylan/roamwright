@@ -17,8 +17,8 @@
 import { atOnce, frame as pageFrame, isWork, overFrames } from '../../runtime/frames/in-steps.js';
 import { createMapState, panMap, resetMapView, zoomMap, zoomToCluster } from '../../runtime/maps/map-state.js';
 import { zoomOn } from '../../runtime/maps/map-picks.js';
-import { fitMapDimensions, frameMapSheet, pickMapHit } from '../../runtime/maps/map-view.js';
-import { bindMapInput, fitMapCanvas } from './map-input.js';
+import { frameMapSheet, pickMapHit } from '../../runtime/maps/map-view.js';
+import { bindMapInput, fitMapCanvas, measureShutMap } from './map-input.js';
 import { paintMiniMap } from './map-mini.js';
 import { createStrokeSettler } from './stroke-settler.js';
 
@@ -144,45 +144,11 @@ export function createMapPanel({
     let height = useLive ? state.h : 0;
     let dpr = useLive ? state.dpr : 0;
     if (width <= 0 || height <= 0) {
-      if (hooks.measure) {
-        const dims = hooks.measure();
-        width = dims.w;
-        height = dims.h;
-        dpr = dims.dpr;
-      } else {
-        const box = page.box;
-        const parent = box?.parentNode;
-        const panel = page.panel;
-        if (!box || !parent) return null;
-        const wasHidden = !!panel?.hidden;
-        const prevVis = panel?.style?.visibility ?? '';
-        const prevPtr = panel?.style?.pointerEvents ?? '';
-        try {
-          if (wasHidden) {
-            panel.style.visibility = 'hidden';
-            panel.style.pointerEvents = 'none';
-            panel.hidden = false;
-          }
-          const stacked = host.getComputedStyle(parent).flexDirection === 'column';
-          const dims = fitMapDimensions({
-            stacked,
-            parentWidth: parent.clientWidth,
-            boxWidth: box.clientWidth,
-            boxHeight: box.clientHeight,
-            viewportHeight: hooks.viewportHeight ? hooks.viewportHeight() : host.innerHeight,
-            devicePixelRatio: host.devicePixelRatio || 1,
-          });
-          width = dims.pixelWidth;
-          height = dims.pixelHeight;
-          dpr = dims.dpr;
-        } finally {
-          if (wasHidden) {
-            panel.hidden = true;
-            panel.style.visibility = prevVis;
-            panel.style.pointerEvents = prevPtr;
-          }
-        }
-      }
+      const dims = hooks.measure ? hooks.measure() : measureShutMap(page.panel, page.box, { viewportHeight: hooks.viewportHeight, host });
+      if (!dims) return null;
+      width = dims.w;
+      height = dims.h;
+      dpr = dims.dpr;
     }
     if (width <= 0 || height <= 0) return null;
     const predicted = { land: null, x0: 0, z0: 0, k: 1, w: 0, h: 0, u: 1, mini: false };

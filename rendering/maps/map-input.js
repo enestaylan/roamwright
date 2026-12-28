@@ -6,6 +6,20 @@
  */
 import { fitMapDimensions } from '../../runtime/maps/map-view.js';
 
+// The room a map's box has for its canvas, as it is laid out now.
+function roomOf(box, { viewportHeight, host, ...limits }) {
+  const parent = box.parentNode;
+  return fitMapDimensions({
+    stacked: host.getComputedStyle(parent).flexDirection === 'column',
+    parentWidth: parent.clientWidth,
+    boxWidth: box.clientWidth,
+    boxHeight: box.clientHeight,
+    viewportHeight: viewportHeight ? viewportHeight() : host.innerHeight,
+    devicePixelRatio: host.devicePixelRatio || 1,
+    ...limits,
+  });
+}
+
 /**
  * Resizes a map canvas to fill its layout box at screen pixel density (capped at `maxDpr`),
  * returning the updated `{ w, h, dpr }` physical pixel metrics.
@@ -21,24 +35,45 @@ import { fitMapDimensions } from '../../runtime/maps/map-view.js';
  * @returns {{ w: number, h: number, dpr: number }}
  */
 export function fitMapCanvas(canvas, box, { viewportHeight, narrowShare = 0.52, minSide = 240, maxDpr = 2, host = globalThis } = {}) {
-  const parent = box.parentNode;
-  const stacked = host.getComputedStyle(parent).flexDirection === 'column';
-  const dims = fitMapDimensions({
-    stacked,
-    parentWidth: parent.clientWidth,
-    boxWidth: box.clientWidth,
-    boxHeight: box.clientHeight,
-    viewportHeight: viewportHeight ? viewportHeight() : host.innerHeight,
-    narrowShare,
-    minSide,
-    maxDpr,
-    devicePixelRatio: host.devicePixelRatio || 1,
-  });
+  const dims = roomOf(box, { viewportHeight, narrowShare, minSide, maxDpr, host });
   canvas.style.width = dims.cssWidth + 'px';
   canvas.style.height = dims.cssHeight + 'px';
   if (canvas.width !== dims.pixelWidth) canvas.width = dims.pixelWidth;
   if (canvas.height !== dims.pixelHeight) canvas.height = dims.pixelHeight;
   return { w: dims.pixelWidth, h: dims.pixelHeight, dpr: dims.dpr };
+}
+
+/**
+ * Measures the canvas a map's box would have, without touching the canvas: a panel that is shut is laid out unseen for as long as
+ * it takes to measure, and put back as it was.
+ *
+ * @param {HTMLElement | undefined} panel The panel the box is in, if it can be hidden.
+ * @param {HTMLElement | undefined} box Container element holding the canvas.
+ * @param {object} [options]
+ * @param {() => number} [options.viewportHeight] Live viewport height in CSS pixels.
+ * @param {object} [options.host=globalThis] Host exposing `getComputedStyle`, `innerHeight`, `devicePixelRatio`.
+ * @returns {?{ w: number, h: number, dpr: number }} As `fitMapCanvas`; null where there is no box on the page.
+ */
+export function measureShutMap(panel, box, { viewportHeight, host = globalThis } = {}) {
+  if (!box?.parentNode) return null;
+  const wasHidden = !!panel?.hidden;
+  const visibility = panel?.style?.visibility ?? '';
+  const pointerEvents = panel?.style?.pointerEvents ?? '';
+  try {
+    if (wasHidden) {
+      panel.style.visibility = 'hidden';
+      panel.style.pointerEvents = 'none';
+      panel.hidden = false;
+    }
+    const dims = roomOf(box, { viewportHeight, host });
+    return { w: dims.pixelWidth, h: dims.pixelHeight, dpr: dims.dpr };
+  } finally {
+    if (wasHidden) {
+      panel.hidden = true;
+      panel.style.visibility = visibility;
+      panel.style.pointerEvents = pointerEvents;
+    }
+  }
 }
 
 /**

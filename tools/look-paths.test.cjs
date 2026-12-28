@@ -1,7 +1,7 @@
 'use strict';
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const { PATHS, flightPath, footing, standingSpot, walkPath } = require('./look-paths.cjs');
+const { PATHS, flightPath, footing, standingSpot, townOf, walkPath } = require('./look-paths.cjs');
 const { seededRandom } = require('./look-picker.cjs');
 
 const flat = () => 0;
@@ -62,6 +62,25 @@ test('a flight clears the hills it comes to, turns wide and keeps to its place',
     assert.ok(points.slice(1).every((p, i) => Math.abs(Math.sin(p.yaw - points[i].yaw)) <= PATHS.flightTurn / PATHS.rate + 1e-6));
     assert.ok(points.every(p => Math.hypot(p.x - from.x, p.z - from.z) < 145));
   }
+});
+
+test('a flight keeps over the sea, not over its bed', () => {
+  const bed = x => (x > 20 ? 3 : -40);
+  for (let seed = 0; seed < 12; seed++)
+    for (const { x, y } of flightPath({ from, ground: bed, waterLevel: 0.5, reach: 60 }, seededRandom(seed)))
+      assert.ok(y >= Math.max(bed(x), 0.5) + PATHS.flightLow - 1e-9);
+});
+
+test('a place reached by sea is looked at over its town', () => {
+  const ground = x => (x < 100 ? -20 : 4), // the shore, and a town behind it
+    collide = (x, z) => Math.hypot(x - 180, z - 60) < 40;
+  const town = townOf({ space: { ground, waterLevel: 0 }, collide }, { x: 0, z: 0 });
+  assert.ok(Math.hypot(town.x - 180, town.z - 60) < 40, `${town.x}, ${town.z}`);
+  assert.equal(townOf({ space: { ground, waterLevel: 0 } }, { x: 0, z: 0 }).x >= 100, true, 'or over the shore, where nothing is built');
+  const dry = { x: 120, z: 0 },
+    adrift = { x: -5000, z: 0 };
+  assert.equal(townOf({ space: { ground, waterLevel: 0 }, collide }, dry), dry);
+  assert.equal(townOf({ space: { ground, waterLevel: 0 }, collide }, adrift), adrift, 'with no land about, where one arrives');
 });
 
 test('a visitor stands within the bounds of the space, on dry ground, clear of what is in the way', () => {

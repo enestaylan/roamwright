@@ -320,3 +320,13 @@ test('bands lie round the posts of a seat, also where they lean or splay', () =>
   });
   for (const post of joints.legs.posts) assert.ok(Math.abs(where(post).y - (throne.usual.high - throne.recipe.seat.thick)) < 0.05);
 });
+
+test('a log split down its length is the half of it, on its back with the riven face up', () => {
+  const heights = split => {
+    const { position } = madeOf('logSeat', { long: 4, thick: 0.6, split });
+    return position.filter((_, i) => i % 3 === 1);
+  };
+  const [whole, half] = [heights(false), heights(true)];
+  assert.ok(Math.abs(Math.min(...half) - Math.min(...whole)) < 0.01);
+  assert.ok(Math.max(...half) < 0.65 * Math.max(...whole));
+});

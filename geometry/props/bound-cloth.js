@@ -25,6 +25,7 @@ import { standAt, within } from './craft.js';
 import { ringed, unround } from './limb.js';
 import { ropeAlong } from './rope-parts.js';
 import { weld } from './shared-corners.js';
+import { bentRod } from './turned.js';
 
 const LINEN = 0xa89a7e,
   HEMP = 0x6f5c40;
@@ -64,9 +65,11 @@ export const boundCloth = definePart(
     cloth: [LINEN],
     cord: [HEMP],
     stained: [null], // the colour of a stain that comes through it, if any
+    stuffed: [null], // the colour of the straw or grass it is stuffed with, which sticks out at both ends, if any
+    stalks: [18, 1, 200], // of it, at each end
   },
   (into, own) => {
-    const { shape, long, cords, folds, cloth, cord, stained, detail, seed } = own,
+    const { shape, long, cords, folds, cloth, cord, stained, stuffed, stalks, detail, seed } = own,
       rows = SHAPES[shape];
     if (!rows) throw new Error(`Cloth is bound as one of ${Object.keys(SHAPES).join(', ')}, not as "${shape}"`);
     const wide = own.wide ?? long * { shroud: 0.29, bundle: 0.7, roll: 0.32 }[shape],
@@ -159,6 +162,19 @@ export const boundCloth = definePart(
             { thick, detail: Math.min(2, detail + 1) },
             dim(C(cord), 0.85 + 0.3 * chance()),
           );
+      if (stuffed === null) return;
+      const straw = C(stuffed);
+      for (const end of [0, 1])
+        for (let i = 0; i < stalks / (detail + 1); i++) {
+          const [a, deep, out] = [chance() * TAU, Math.sqrt(chance()) * 0.9, long * (0.08 + 0.1 * chance())],
+            [rimX, rimY, rimZ] = point(end, a),
+            middle = (share(rows, end, 2) * high) / 2,
+            from = [rimX - (end * 2 - 1) * 0.02, lerp(middle, rimY, deep), rimZ * deep],
+            sags = (chance() - 0.75) * out,
+            to = [rimX + (end * 2 - 1) * out, Math.max(0.004, from[1] + sags), from[2] * (1 + 0.8 * chance())],
+            halfway = from.map((value, k) => (value + to[k]) / 2 + (k === 1 ? out * 0.15 : 0));
+          bentRod(builder, [from, halfway, to], { thick: wide * 0.035, sides: 3, across: [0, 0, 1] }, dim(straw, 0.75 + 0.45 * chance()));
+        }
     });
     return { top: standAt(own, [0, share(rows, 0.5, 2) * high, 0], long * 0.5, wide * 0.6) };
   },

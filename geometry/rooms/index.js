@@ -18,3 +18,4 @@ export { PORTAL_VEIL_DEFAULTS, archHalfWidth, portalVeilArrays } from './portal-
 export { DUST_CURTAIN_SHAPE, dustCurtainArrays } from './curtain-sheets.js';
 export { boardsInTriangles, readTops, readTopsOfSet, readTopsPaced } from './board-tops.js';
 export { solidsInTriangles } from './solid-tops.js';
+export { splitCrag } from './split-crag-part.js';

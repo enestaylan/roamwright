@@ -1403,6 +1403,19 @@ const wall = [
 fromWall(0, 0); // metres, less than nought inside
 ```
 
+## Lanes that wind between huts or tents, and which way each door faces
+
+`bentLanes` of `geometry/ground/bent-lanes.js`. Lanes that wind through a quarter nobody planned: families of them, each on its own bearing, as far apart as told and bent by slow waves. Asked at a place it says how far the nearest lane is and which way a door there looks out onto it.
+
+```js
+import { bentLanes } from 'roamwright/geometry/ground/bent-lanes.js';
+
+const lanes = bentLanes([{ every: 23, half: 1.5, turn: 0.3, seed: 1.3 }, { every: 37, half: 1.4, turn: 1.87, seed: 4.1 }]);
+lanes(12, -40); // null in a lane; else the bearing a house there faces, to the first family's nearest
+```
+
+**Gives back:** The turn of a door there, onto the first family's nearest; null in any of the lanes.
+
 ## Many bodies that writhe, struggle or turn in their sleep, each in its own time
 
 `stirringFigures` of `rendering/people/stirring-figures.js`. Many figures that stir where they are bound: the dead writhing in a gate, sleepers who turn, a host in chains. One body in two attitudes (posed-figure.js), and each of its copies goes from the one to the other and back in its own time. The graphics card mixes the two, so a hundred of them cost the script nothing in a frame.
@@ -1575,6 +1588,24 @@ console.log(near.length); // who stands within 40 metres of a point
 ```
 
 **Gives back:** Where their feet are, metres.
+
+## People walking up and down a street, thick along its market, and buyers standing at the stalls
+
+`streetCrowd` of `motion/crowds/street-crowd.js`. Who is in a street: people going both ways along it, thicker over some stretches than over others, and those who stand at the stalls on either side.
+
+```js
+import { mulberry32 } from 'roamwright';
+import { campWalker } from 'roamwright/geometry/towns/camp-primitives.js';
+import { streetCrowd } from 'roamwright/motion/crowds/street-crowd.js';
+
+const folk = streetCrowd({
+  ...{ from: [0, 0], to: [120, 0], wide: 9, walker: campWalker, random: mulberry32(3) },
+  spans: [[0, 40, 6], [40, 90, 2], [90, 120, 6]], // a walker for every 6 m, and one for every 2 along the market
+  stands: [{ from: 40, to: 90, every: 3, out: [2.4, 3.6] }],
+});
+```
+
+**Gives back:** What `walker` made, the walkers of all the spans first.
 
 ## Rock faces on the steep walls of a land's mesas, with its roads and rivers left as they run
 
@@ -1769,6 +1800,21 @@ past.heightAt(-300, 500); // the ground 300 m past the western edge
 ```
 
 **Gives back:** `layOut` makes the grid of the land laid out, plain data with its `tones` for the ground's shader (`aEdgeTone`, `aEdgeCover`), on a page or in a worker; `take` has one that a worker made taken for the land `id`. `grid` is the grid joined to the finished sheet, laid out here where none was taken, and `heightAt` its ground, NaN within the land's sheet and off the grid.
+
+## The deep of the sea, a void or a dream with nothing in it to stand on
+
+`createEmptyDark` of `rendering/effects/empty-dark.js`. A place with no ground, no sky and no walls: the deep of a sea, a void, a dream. A dark that closes round it on every side, and a scatter of drifting motes in it, by which one sees that one moves.
+
+```js
+import { Scene } from 'three';
+import { createEmptyDark } from 'roamwright/rendering/effects/empty-dark.js';
+
+const scene = new Scene();
+const deep = createEmptyDark({ reach: 80, color: 0x04121e, motes: { count: 3400, wide: 23, high: [-12, 22], color: 0x68bbca }, pointScale: { value: 800 }, parent: scene });
+deep.motes.rotation.y = 0.1; // they drift as the world says
+```
+
+**Gives back:** `dark`, `motes`, `dispose`. **Ends:** `dispose()`.
 
 ## The ground plan of a buried town laid bare: streets, houses, canals, bridges
 
@@ -2004,6 +2050,18 @@ trees.update(camera.position); // each frame
 ```
 
 **Gives back:** `update`, once a frame: draws those near the eye in full and the rest lightly. **Shown by:** [modern-town.js](../../examples/modern-town.js).
+
+## Things and houses from rows of data in one group that is shown, hidden or moved as one
+
+`createStoodGroup` of `rendering/props/stood-group.js`. What rows of data stand on a set, in one group of its own: houses and things together, made a few at a time so that frames can be drawn between them. For a scene's set to show, to hide and to hang where it will.
+
+```js
+import { createStoodGroup } from 'roamwright/rendering/props/stood-group.js';
+
+const group = await createStoodGroup(set, { name: 'the camp', things: [{ kind: 'cookfire' }, { kind: 'stool', x: 1.6 }] }, breathe);
+```
+
+**Gives back:** The group, hung nowhere yet.
 
 ## Thousands of planned plants or stones turned into instanced batches, leaning and tinted
 

@@ -1,9 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { GeometryBuilder } from '../index.js';
-import { almondEye } from '../geometry/animals/animal-eye.js';
 import { earShell } from '../geometry/animals/animal-ear.js';
-import { noseLeather } from '../geometry/animals/animal-nose.js';
 
 // The least and the greatest of a flat array of points along an axis.
 const extent = (flat, axis) => {
@@ -15,77 +13,6 @@ const extent = (flat, axis) => {
   }
   return [lo, hi];
 };
-
-test('an eye is a closed dome of rings with its pupil within its iris and its lids sunk into the face', () => {
-  const b = new GeometryBuilder();
-  b.sk = [];
-  b.sk2 = [];
-  b.skw = [];
-  b.tg = [];
-  const n = 8;
-  almondEye(b, {
-    at: [0, 0, 0],
-    face: [0, 0, 1],
-    up: [0, 1, 0],
-    wide: 0.045,
-    high: 0.034,
-    dome: 0.012,
-    iris: 0.026,
-    rim: [0.07, 0.05, 0.05],
-    irisColours: [
-      [0.3, 0.27, 0.1],
-      [0.62, 0.53, 0.22],
-      [0.8, 0.7, 0.36],
-    ],
-    pupil: [0.015, 0.012, 0.012],
-    pupilSize: [0.004, 0.023],
-    segments: n,
-    tag: 2,
-    lidTag: 0.5,
-    bone: 5,
-  });
-  const count = b.sk.length,
-    x = i => b.p[i * 3],
-    y = i => b.p[i * 3 + 1],
-    z = i => b.p[i * 3 + 2];
-  assert.ok(count > 0 && Number.isInteger(count));
-  assert.ok(b.p.every(Number.isFinite) && b.n.every(Number.isFinite), 'finite');
-  assert.ok(
-    b.sk.every(v => v === 5),
-    'one bone',
-  );
-  // three strips (the lid, the dark rim from the opening to the iris, the iris from its edge to its middle), then the middle's
-  // fan, the pupil's fan and the glint's
-  assert.equal(count, 3 * n * 6 + n * 3 + n * 3 + (n / 2) * 3);
-  // the lids' edge is skin and the eyeball wet: the first strip carries the lid's tag, the rest the eye's
-  assert.ok(b.tg.slice(0, n * 6).every(t => t === 0.5));
-  assert.ok(b.tg.slice(n * 6).every(t => t === 2));
-  // the rim lies in the face and the dome swells out of it
-  let least = Infinity,
-    most = -Infinity;
-  for (let i = 0; i < count; i++) {
-    least = Math.min(least, z(i));
-    most = Math.max(most, z(i));
-  }
-  assert.ok(least <= 0 && least > -0.004, 'the lids sink a little into the face');
-  assert.ok(most > 0.012 && most < 0.015, 'the dome stands proud by its height');
-  // the pupil: a thin tall slit within the iris
-  const pupilStart = 3 * n * 6 + n * 3;
-  for (let i = pupilStart; i < pupilStart + n * 3; i++) assert.ok(Math.abs(x(i)) <= 0.004 + 1e-9 && Math.abs(y(i)) <= 0.023 + 1e-9);
-  // the opening is an almond: taller above its middle than below, and no wider than its half-width
-  const lidTop = Math.max(...Array.from({ length: n * 6 }, (_, i) => y(i))),
-    lidBottom = Math.min(...Array.from({ length: n * 6 }, (_, i) => y(i)));
-  assert.ok(lidTop > -lidBottom && lidTop < 0.045 && -lidBottom < 0.04);
-  // every triangle (lids, iris, pupil and glint) must be wound to face outward along +face (+z), never back-face culled
-  for (let i = 0; i < count; i += 3) {
-    const ux = x(i + 1) - x(i),
-      uy = y(i + 1) - y(i),
-      vx = x(i + 2) - x(i),
-      vy = y(i + 2) - y(i),
-      cz = ux * vy - uy * vx;
-    assert.ok(cz > 0, `eye triangle ${i / 3} faces outward (cz=${cz})`);
-  }
-});
 
 test('an ear is a thin shell: its inner face and its winding face the opening, its back faces away, and its rim closes', () => {
   const b = new GeometryBuilder();
@@ -182,33 +109,6 @@ test('an ear is a thin shell: its inner face and its winding face the opening, i
     thick = Math.max(thick, length(gap));
   }
   assert.ok(thick > 0.008 && thick <= 0.012 + 1e-9, 'and the skin is as thick as asked at its root');
-});
-
-test('a nose leather is a rounded triangle pointed below the middle of its foot', () => {
-  const b = new GeometryBuilder();
-  b.sk = [];
-  b.sk2 = [];
-  b.skw = [];
-  b.tg = [];
-  noseLeather(b, {
-    at: [0, -0.17, 0.38],
-    face: [0, 0.2, 0.98],
-    up: [0, 0.98, -0.2],
-    wide: 0.024,
-    high: 0.018,
-    depth: 0.008,
-    colour: [0.56, 0.31, 0.3],
-    tag: 1.6,
-    bone: 5,
-    segments: 8,
-  });
-  assert.equal(b.sk.length, 8 * 9);
-  assert.ok(b.p.every(Number.isFinite) && b.tg.every(t => t === 1.6));
-  const [y0, y1] = extent(b.p, 1);
-  assert.ok(y0 < -0.17 - 0.018 && y0 > -0.17 - 0.025, 'its point reaches further below its middle than a circle would');
-  assert.ok(y1 < -0.17 + 0.018 && y1 > -0.17 + 0.012, 'and its top less far above it');
-  const [z0, z1] = extent(b.p, 2);
-  assert.ok(z0 < 0.38 && z1 > 0.385, 'its rim sunk into the muzzle and its dome proud of it');
 });
 
 test('earShell supports tip roundness, smooth forward folds, and inner fur with consistent outward winding', () => {

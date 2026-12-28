@@ -30,6 +30,7 @@ import * as domes from '../geometry/towns/dome-parts.js';
 import * as floors from '../geometry/towns/floor-parts.js';
 import * as fallen from '../geometry/towns/fallen-roof.js';
 import * as fronts from '../geometry/towns/front-parts.js';
+import * as signs from '../geometry/towns/sign-parts.js';
 import * as gardens from '../geometry/towns/garden-parts.js';
 import * as gates from '../geometry/towns/gate-parts.js';
 import { buildHouse } from '../geometry/towns/house-kinds.js';
@@ -774,10 +775,10 @@ test('a house may be told the level its floor is on, over water or over a drop',
 test('any part may be one mass of rock or earth, with no courses laid over it', () => {
   const kit = houses.kitNew(),
     site = houses.site(kit, { seed: 5 });
-  fronts.boss(site, { wide: 2, stuff: 'rubble' });
+  signs.boss(site, { wide: 2, stuff: 'rubble' });
   assert.ok(!kit.rubble.loose?.length);
   const first = kit.rubble.count;
-  fronts.boss(site, { wide: 2, stuff: 'rubble', uncut: true, aside: 5 });
+  signs.boss(site, { wide: 2, stuff: 'rubble', uncut: true, aside: 5 });
   assert.deepEqual(kit.rubble.loose, [first, kit.rubble.count]);
 });
 
