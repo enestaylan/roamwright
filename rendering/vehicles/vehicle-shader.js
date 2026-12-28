@@ -74,7 +74,9 @@ vec3 streetMirror(vec3 r, float rough) {
   house += vec3(1.0, 0.74, 0.45) * uNight * shop * (0.35 + 0.55 * hash21(vec2(floor(along / 4.0), 5.0)));
   // the road lies darker near by, where the thing itself keeps the light off it
   vec3 road = uFacing * vec3(0.62, 0.64, 0.68) * mix(0.35, 1.0, smoothstep(-0.95, -0.15, r.y));
-  vec3 seen = mix(mix(road, house, smoothstep(-0.1 - rough, 0.02 + rough, rise)), sky, over);
+  // pressed sheet is never quite flat: in lacquer the foot of the houses melts into the road, or every ripple would draw it ragged
+  float melt = min(1.0, rough * 45.0);
+  vec3 seen = mix(mix(road, house, smoothstep(-0.1 - rough - 0.12 * melt, 0.02 + rough + 0.24 * melt, rise)), sky, over);
   if (uNight > 0.0) {
     // the lamps over the pavements, one after another
     vec2 off = vec2((fract(along / 24.0) - 0.5) * 24.0, height - 7.5) / (0.45 + rough * 14.0);

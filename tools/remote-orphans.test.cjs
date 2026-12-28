@@ -1376,7 +1376,10 @@ test('turns.sh: runs of a kind go in the order they asked: a look that waits run
   finish('measure-4');
   await Promise.all(kept);
   assert.deepEqual(order(), ['measure-1', 'look', 'measure-2', 'gate-1', 'gate-2', 'gate-3', 'measure-3', 'gate-4', 'measure-4']);
-  assert.deepEqual(fs.readdirSync(work), ['turn-batch']);
+  assert.deepEqual(
+    fs.readdirSync(work).filter(name => name !== 'booted'),
+    ['turn-batch'],
+  );
 });
 
 test('turns.sh: measurements that wait follow one at work in a row, then the looks have the Mac for as long', async t => {

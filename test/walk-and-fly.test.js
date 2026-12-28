@@ -128,6 +128,7 @@ test('the guide tells the keys in two columns and brings its style once', () => 
   const { document } = page();
   const guide = createKeyGuide({ doc: document });
   createKeyGuide({ doc: document, root: element('div'), corner: false });
+  assert.match(createKeyGuide({ doc: document, corner: 'bottom right' }).element.className, /kg-corner kg-right/);
   const texts = () => guide.element.children.map(({ tag, text }) => [tag, text]);
   assert.equal(document.head.children.length, 1);
   assert.deepEqual(texts().slice(0, 2), [

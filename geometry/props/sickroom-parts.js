@@ -129,10 +129,11 @@ export const standingScales = definePart(
     color: [WHITE],
     tread: [RUBBER],
     ink: [0x2a2c2e],
+    hand: [0xb23a2e], // the dial's pointer
     metal: [STEEL],
   },
   (into, own) => {
-    const { wide, deep, high, rod, slide, dial, color, tread, ink, metal, detail } = own,
+    const { wide, deep, high, rod, slide, dial, color, tread, ink, hand, metal, detail } = own,
       [x, z] = [wide / 2, deep / 2],
       back = -z + 0.03,
       plate = 0.06;
@@ -154,7 +155,7 @@ export const standingScales = definePart(
             0.0015,
           );
         }
-      metalBench(builder, { ...own, detail: 2 }, 0xb23a2e).plate(spot(face, 0, 0, 0.008), spot(face, dial * 0.24, dial * 0.27, 0.008), 0.004, 0.002); // prettier-ignore
+      metalBench(builder, { ...own, detail: 2 }, hand).plate(spot(face, 0, 0, 0.008), spot(face, dial * 0.24, dial * 0.27, 0.008), 0.004, 0.002); // prettier-ignore
     });
     within(into, 'cloth', own, builder => {
       const { casing } = metalBench(builder, own, tread);

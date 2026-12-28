@@ -125,12 +125,13 @@ export const rodMount = definePart(
     long: [0.3, 0.05, 2, 'm'], // the laser's case
     beam: [0, 0, 60, 'm'], // how far its light is seen
     light: [0x46ff5a],
+    silver: [0xdfe6ea], // a mirror's face
     color: [BLACK],
     metal: [STEEL],
     glass: [GLASS],
   },
   (into, own) => {
-    const { holds, high, wide, rod, long, beam, light, color, metal, glass, detail } = own;
+    const { holds, high, wide, rod, long, beam, light, silver, color, metal, glass, detail } = own;
     if (!HOLDS.includes(holds)) throw new Error(`rodMount holds no "${holds}". It is one of ${HOLDS.join(', ')}.`);
     const half = wide / 2,
       sides = [16, 8, 5][detail],
@@ -144,7 +145,7 @@ export const rodMount = definePart(
       if (holds === 'lens') turnedAt(builder, lying(0), [[half * 0.94, -0.006], [half * 1.16, -0.006], [half * 1.16, 0.006], [half * 0.94, 0.006], [half * 0.94, -0.006]], { sides }, C(color)); // prettier-ignore
       if (holds === 'mirror') {
         dark.casing([-half * 1.2, high - half * 1.16, -0.02], [half * 1.2, high + half * 1.2, -0.004]);
-        turnedAt(builder, lying(0), [[0, -0.004], [half, -0.004], [half, 0.003], [0, 0.003]], { sides }, C(0xdfe6ea)); // prettier-ignore
+        turnedAt(builder, lying(0), [[0, -0.004], [half, -0.004], [half, 0.003], [0, 0.003]], { sides }, C(silver)); // prettier-ignore
       }
       if (holds === 'laser') dark.casing([-wide * 0.55, high - wide * 0.7, -long / 2], [wide * 0.55, high + wide * 0.7, long / 2]);
       if (holds === 'stage') metalBench(builder, own, metal).casing([-half, high - half * 1.16, -half], [half, high - half * 0.96, half]);
