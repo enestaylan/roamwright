@@ -33,7 +33,7 @@ export const STEERED_FLIGHT = Object.freeze({
   leanRate: 6,
   shareRate: 5, // from one way of flying to another
   bank: 1.12, // the most it leans over
-  bankSpeed: 15, // metres a second it is reckoned to turn at, at the most: at the speed of a game it would stand on its wing
+  bankSpeed: 9, // metres a second it is reckoned to turn at, at the most: 25 to 45 degrees in an ordinary turn, more only in a hard one
   climb: 0.62, // the most its nose goes up,
   sink: 0.5, // and down on open wings,
   stoop: 1.18, // and as it stoops
@@ -55,6 +55,7 @@ const SLOW = [1.5, 7], // metres a second: under the first it hangs on the spot,
   BELOW = 1.9, // metres it comes from beneath
   DOWNSTROKE = 0.25, // of a beat: there its wings come down fastest
   ROUNDS = 1.25, // radians a second it comes round at, at the most, as it finds its circle
+  INTO = 0.3, // seconds of its turn its head looks ahead by
   AHEAD = 0.9; // radians its nose is off its way at the most that it is told of, so that it comes round as fast from behind as from the side
 
 /**
@@ -262,6 +263,8 @@ export function createSteeredBird(frame, { random = Math.random, ...changes } = 
     // ── its body ──
     glidePose(frame, pose, spreading.at);
     for (let i = 0; i < 2; i++) pose[POSE.wing + i * WING.count + WING.load] += 0.035 * Math.sin(clock * (7.3 + i * 0.9)) * sway; // the fingers feel the air
+    pose[POSE.tailPitch] += (0.045 * Math.sin(clock * 1.7) - 0.12 * clamp(pitch.speed, -1, 1)) * sway; // and the tail works
+    pose[POSE.tailRoll] += 0.07 * Math.sin(clock * 2.3 + 2) * sway;
     if (beating.at > 0.002) mixPoses(pose, flapPose(frame, other, phase), beating.at * (1 - hovering.at), pose);
     if (hovering.at > 0.002) mixPoses(pose, hoverPose(frame, other, phase), hovering.at, pose);
     if (braking.at > 0.002) mixPoses(pose, brakePose(frame, other), braking.at * (1 - 0.8 * hovering.at) * (1 - 0.45 * forward), pose);
@@ -273,7 +276,7 @@ export function createSteeredBird(frame, { random = Math.random, ...changes } = 
     leanTrunk(frame, pose, pitch.at * share, roll.at * share);
 
     // ── its head, level where the body leans, looks where they look ──
-    headYaw.towards(clamp(angleDiff(way.yaw, yaw.at), -1.15, 1.15) * 0.8, 7, seconds);
+    headYaw.towards(clamp(angleDiff(way.yaw, yaw.at) * 0.8 + INTO * yaw.speed * forward, -1, 1), 7, seconds);
     headPitch.towards(clamp(way.pitch * 0.55, -0.7, 0.45), 7, seconds);
     pose[POSE.headYaw] += headYaw.at * share;
     pose[POSE.headPitch] += (headPitch.at * (1 - 0.6 * stooping.at) + 0.5 * pitch.at) * share;

@@ -19,16 +19,16 @@ import { createSpring } from '../../math/numbers/spring.js';
 
 /** Where the eye stands unless told otherwise: metres and radians; a `rate` is how quickly it follows, a second. */
 export const FOLLOWING_EYE = Object.freeze({
-  back: 3.8, // behind what it follows,
-  up: 1.3, // above it, square to where it looks,
+  back: 2.5, // behind what it follows,
+  up: 0.86, // above it, square to where it looks,
   side: 0, // and to its right
-  over: 1.15, // how much higher it stands over one that stoops, so that its back is seen,
+  over: 0.75, // how much higher it stands over one that stoops, so that its back is seen,
   haste: 0.42, // how much further back it is at full speed, as a share
   hasteRate: 1.4,
   swing: 0.13, // radians it hangs back in a turn, at the most,
   swingRate: 7,
-  lean: 0.11, // and how much of the bank its horizon takes on; 0 keeps it level
-  close: 1.25, // metres: nearer than this it would look through the bird, and goes into its head
+  lean: 0.33, // and how much of the bank its horizon takes on; 0 keeps it level
+  close: 1.1, // metres: nearer than this it would look through the bird, and goes into its head
   nears: 14, // how quickly it comes in from a wall,
   leaves: 2.2, // and goes out again
   least: 0.55, // of its distance, how near the visitor may bring it before it goes into the head,
@@ -36,7 +36,7 @@ export const FOLLOWING_EYE = Object.freeze({
   enters: 5, // how quickly it goes into the head and out
 });
 
-const NARROW = 1.45; // how many times as far off it stands at the most in a picture higher than it is wide, which the wings would fill
+const NARROW = 1.8; // how many times as far off it stands at the most in a picture higher than it is wide, which the wings would fill
 
 /**
  * @param {Partial<typeof FOLLOWING_EYE> & { room?: (x: number, y: number, z: number, dx: number, dy: number, dz: number, far: number) => number }} [options] Changes to
@@ -111,7 +111,7 @@ export function createFollowingEye({ room = (x, y, z, dx, dy, dz, far) => far, .
         cosYaw = Math.cos(from),
         sinPitch = Math.sin(pitch),
         cosPitch = Math.cos(pitch),
-        far = Math.min(NARROW, Math.sqrt(1 / Math.min(1, camera.aspect ?? 1))) * zooming.at * lerp(1, 1 + how.haste, hastens.at) * out,
+        far = Math.min(NARROW, 1 / Math.min(1, camera.aspect ?? 1)) * zooming.at * lerp(1, 1 + how.haste, hastens.at) * out,
         back = how.back * far,
         up = (how.up + how.over * dives.at) * far,
         side = how.side * far,

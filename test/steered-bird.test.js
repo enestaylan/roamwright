@@ -76,9 +76,9 @@ test('it leans into a turn, its left wing down in one to the left, and never ove
   const { bird, go } = flown();
   go(3, { speed: 24 });
   go(1.5, { speed: 24, turns: 0.8 });
-  assert.ok(bird.roll < -0.5, `to the left: ${bird.roll}`);
+  assert.ok(bird.roll < -0.44 && bird.roll > -0.79, `an ordinary turn to the left, 25 to 45 degrees: ${bird.roll}`);
   go(3, { speed: 24, turns: -9 });
-  assert.ok(bird.roll > 0.5 && bird.roll < 1.2, `hard to the right: ${bird.roll}`);
+  assert.ok(bird.roll > 0.8 && bird.roll < 1.2, `hard to the right: ${bird.roll}`);
 });
 
 test('it stoops where it goes down fast, and throws its wings up to brake', () => {
@@ -160,7 +160,7 @@ test('on foot nothing is changed; taking off the eye draws back, and landing it 
     most = Math.max(most, Math.abs(away() - before));
     before = away();
   });
-  assert.ok(away() > 3.6 && bird.isShown() && most < 0.25, `${away()} m behind, ${most} m in a frame`);
+  assert.ok(away() > 2.5 && bird.isShown() && most < 0.25, `${away()} m behind, ${most} m in a frame`);
   input.fly = false;
   go(4);
   assert.ok(player.grounded && away() === 0 && !bird.isShown());
@@ -201,7 +201,7 @@ test('in the bird’s own head the eye is where it was without one, and that is 
   assert.ok(furthest < 0.01);
   assert.equal(second.bird.zoom(1.3), true);
   second.go(3);
-  assert.ok(second.away() > 3.6);
+  assert.ok(second.away() > 2.5);
 });
 
 test('who asks for less motion has a level horizon', () => {
@@ -210,7 +210,7 @@ test('who asks for less motion has a level horizon', () => {
   for (let i = 0; i < 60; i++) eye.update(FRAME, { yaw: 0, pitch: 0, roll: 1, haste: 0, share: 1 });
   eye.applyTo(camera);
   assert.equal(Math.abs(camera.rotation.z), 0);
-  assert.ok(camera.position.z > 3.6 && camera.position.y > 9.9);
+  assert.ok(camera.position.z > 2.4 && camera.position.y > 9.8);
 });
 
 test('the eye keeps out of the leaves of a tree the bird goes past', () => {

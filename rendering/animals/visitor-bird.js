@@ -24,11 +24,12 @@ import { birdKind } from '../../geometry/animals/bird-breeds.js';
 import { clamp, sstep } from '../../math/numbers/scalar.js';
 import { createSteeredBird } from '../../motion/animals/steered-bird.js';
 import { poseBird } from '../../motion/animals/bird-pose.js';
-import { createFollowingEye } from '../../motion/visitor/following-eye.js';
+import { FOLLOWING_EYE, createFollowingEye } from '../../motion/visitor/following-eye.js';
 import { createBirdFigure } from './bird-figure.js';
 import { createSlipstream } from './bird-slipstream.js';
 
 const DRAWS_BACK = 1.15, // seconds the eye takes from the visitor's own eyes to its place behind the bird
+  SPAN = 2.1, // metres of the wings that the distances of `FOLLOWING_EYE` are for: from behind a larger bird the eye stands as many times as far
   SEEN_FROM = 1.05, // metres from the bird: nearer, its feathers would fill the picture
   CLEAR = 0.4, // metres the eye keeps from a wall and the ground
   ROOM = 32, // metres about the bird in which it is asked what is near
@@ -72,7 +73,7 @@ export function featherMaterial() {
  * @param {object} [options.look] Its own colours over its kind's.
  * @param {number} [options.size=1] How many times as large as its kind it is.
  * @param {THREE.Material} [options.material] A material for skinned figures that reads the corners' colours; `featherMaterial` if not given.
- * @param {object} [options.eye] Changes to `FOLLOWING_EYE`: how far behind, how high, how much its horizon leans.
+ * @param {object} [options.eye] Changes to `FOLLOWING_EYE`, whose distances are else taken by the bird's span: how far behind, how high, how much its horizon leans.
  * @param {object} [options.flight] Changes to `STEERED_FLIGHT`.
  * @param {number} [options.eyeHeight=1.7] Metres the visitor's place is over their feet, as `createPlayer` has it.
  * @param {number} [options.fastest=70] Metres a second at which the eye has drawn back as far as it goes.
@@ -109,7 +110,14 @@ export function createVisitorBird({
     { group } = figure,
     bird = createSteeredBird(frame, { height: eyeHeight / size, ...flight }),
     isStill = !!host.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches,
-    eye = createFollowingEye({ room: roomAlong, ...(isStill && { lean: 0, swing: 0 }), ...eyeChanges }),
+    reach = (kind.span * size) / SPAN,
+    { back, up, over, close } = FOLLOWING_EYE,
+    eye = createFollowingEye({
+      room: roomAlong,
+      ...{ back: back * reach, up: up * reach, over: over * reach, close: close * reach },
+      ...(isStill && { lean: 0, swing: 0 }),
+      ...eyeChanges,
+    }),
     slipstream = createSlipstream(parent, { colour: kind.plumage.base }),
     key = name && `${name}:flies-in-head`,
     about = { isFast: false, isLeft: true, room: Infinity, over: 0 },
@@ -231,7 +239,7 @@ export function createVisitorBird({
     },
     applyTo(camera) {
       const away = isFlying || isLanding ? eye.applyTo(camera) : 0;
-      group.visible = away > SEEN_FROM && camera.position.distanceTo(place.copy(group.position)) > SEEN_FROM;
+      group.visible = away > SEEN_FROM * reach && camera.position.distanceTo(place.copy(group.position)) > SEEN_FROM * reach;
       if (!group.visible) slipstream.hide();
     },
     look: eye.look,

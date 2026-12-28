@@ -98,7 +98,7 @@ export function glidePose(frame, pose, spread) {
     pose[offset + WING.load] = lerp(0.14, 0.3, spread);
     pose[offset + WING.sweep] = lerp(-0.05, 0.06, spread);
   }
-  pose[POSE.tailFan] = lerp(0.04, 0.62, spread);
+  pose[POSE.tailFan] = lerp(0.14, 0.62, spread);
   return pose;
 }
 

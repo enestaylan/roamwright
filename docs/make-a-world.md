@@ -344,7 +344,7 @@ await createWorld({
   bird: {
     kind: 'gull', // or `eagle`, `bonelli`, `raven`, `hawk`: any bird `birdKind` knows, or a breed of your own
     size: 1.4, // times its living size
-    eye: { back: 3.4, up: 0.95, lean: 0 }, // metres behind it and above it; a level horizon
+    eye: { back: 3.4, up: 0.95, lean: 0 }, // metres behind it and above it, else by its span; a level horizon
     flight: { bank: 0.8, glide: [3, 7] }, // it leans less, and beats its wings more often
   },
 });
