@@ -1305,6 +1305,17 @@ const { poseActor } = createFigurePose({ creatures: { dragon: createWingedActing
 
 **Gives back:** `flier`, `motion`, `bearing`, `place`.
 
+## A drawing, a plan, a poster, a painting or a page of print for a wall, a table or a board, each another
+
+`drawnSheet` of `geometry/props/drawn-sheet.js`. A sheet of paper, card or canvas with something on it: a plan of a building, a page of words, a sketch of a head or a pot, blocks of colour, a hill against a sky, a poster. What is on it comes from its seed, so a wall of them has no two alike.
+
+```js
+import { drawnSheet } from 'roamwright/geometry/props/drawn-sheet.js';
+
+drawnSheet(into, { wide: 0.84, high: 0.59, shows: 'plan' }); // pinned to a wall, its lower edge at the joint
+drawnSheet(into, { wide: 0.6, high: 0.8, shows: 'fields', paper: 0xd8c7a0, inks: [0x8a3b2a, 0x274a5e, 0xd09a3a], lies: true });
+```
+
 ## A drawn shadow, a burn, a dark opening, or a line drawn in the sand or on a wall while somebody watches
 
 `createLaidShapes` of `rendering/land/laid-marks.js`. Marks laid on the ground or on a wall while a scene is shown: flat shapes one can see through (a shadow drawn by hand, a burn, the dark of an opening), and lines that are drawn before one's eyes (a finger in the sand, a dagger on a wall, chalk on a floor).
@@ -1682,6 +1693,22 @@ buildPlankedFloor(wood, { xMin: -4, xMax: 4, zMin: -4, zMax: 4 }, (x, z) => -0.2
   color: [0.35, 0.26, 0.18],
 });
 ```
+
+## A floor that rises in rows, for a lecture hall, a cinema or a stand, with steps up its aisles
+
+`rowsPlan` of `geometry/props/raised-rows.js`. A floor that rises in rows, straight or bent round its front, with ways up through it: under the seats of a lecture hall, a cinema, a chapel or a stand by a playing field. The first row lies at the joint, its front edge to +z; each further one lies behind it and higher.
+
+```js
+import { raisedRows, rowsPlan } from 'roamwright/geometry/props/raised-rows.js';
+
+const told = { wide: 12, rows: 11, rise: 0.3, aisles: [[-0.96, 1.1], [0.96, 1.1]] };
+const { rows } = raisedRows(into, told); // a joint for each stretch of seats
+const { heightAt } = rowsPlan(told); // how high the floor is, for whoever walks there
+raisedRows(into, { wide: 14, rows: 9, rise: 0.25, radius: 11, aisles: [[0, 1.2]] }); // a theatre's, bent round its stage
+raisedRows(into, { wide: 24, rows: 5, deep: 0.7, rise: 0.42, base: 0.42, open: true, thick: 0.05, floor: 0x7a6248 }); // boards by a tilting yard
+```
+
+**Gives back:** The stretches between the aisles and the ways themselves, `from` and `to` as shares of half the breadth; `place` the point at a depth and a share.
 
 ## A folding stool or chair, or cloth slung between two rails
 
@@ -2866,6 +2893,17 @@ net.update(1 / 60);
 
 **Gives back:** Its group, and what makes it flicker: called each frame with the seconds since the last.
 
+## A notice board with its papers, in a corridor, at a gate, a harbour or a village green
+
+`noticeBoard` of `geometry/props/notice-parts.js`. A board with what people have pinned to it: sheets of many sizes, a little askew, over each other's edges where it is full. In a frame on a wall, behind glass, or out of doors on two posts under a little roof.
+
+```js
+import { noticeBoard } from 'roamwright/geometry/props/notice-parts.js';
+
+noticeBoard(into, { wide: 2.4, full: 0.9 }); // a corridor's, in term time
+noticeBoard(into, { wide: 1.2, stands: true, roofed: true, surface: 0x4a3626, shows: ['words'] }); // a village's
+```
+
 ## A pack on someone's back or on the ground by a fire
 
 `marchPack` of `geometry/props/pack-parts.js`. A soldier's or a traveller's pack: a soft sack that sags to its foot, drawn in under a flap that is buckled down before it, with straps to go over the shoulders behind and a pouch at each side it is told. A bedroll, a pan or a spade goes on its `top`, or at its `sides`.
@@ -3503,6 +3541,18 @@ post(into, { aside: 4, pair: true, row: 3, gap: 4, rowAlong: 'ahead', wide: 0.4,
 beamRoof(into, { up: 3.6, wide: 8, deep: 8, rise: 2.4, rafters: 5, ties: 3, boards: 7 });
 ```
 
+## A roof over a door or an entrance: a flat, folded, arched or glass canopy, on posts or hung from the wall
+
+`entranceCanopy` of `geometry/props/canopy-parts.js`. The roof over an entrance: a slab, a slope, folded concrete, a barrel or the quarter-round of an awning, of any stuff or of glass on ribs, held by posts, by rods from the wall or by nothing to be seen, with lamps in its underside and a face for the name of the house.
+
+```js
+import { entranceCanopy } from 'roamwright/geometry/props/canopy-parts.js';
+
+const { face, lamps } = entranceCanopy(into, { wide: 7, deep: 3, high: 3.1, posts: 3, shape: 'folded', of: 'stone' });
+entranceCanopy(into, { wide: 2.2, deep: 1.1, shape: 'sloped', held: 'rods', glazed: true }); // a pane over a side door
+entranceCanopy(into, { wide: 2.4, deep: 1.6, high: 2.2, shape: 'sloped', rise: 0.6, of: 'wood', color: 0x5a4330, posts: 2, post: 'square', broad: 0.14, thick: 0.06 }); // a farmhouse porch
+```
+
 ## A roof whose tiles are seen one by one, whole or with a hole in it
 
 `tiledSlope` of `geometry/towns/tiled-slope.js`. One slope of a roof, tile by tile: courses of tiles, slates or shingles that lie one over another, a hole blown or fallen through them, and what of them is strewn about it. For a roof that is seen from close by or stood upon; a street's roofs have their tiles in the picture on them (`gableRoof`).
@@ -3661,6 +3711,19 @@ const into = houses.site(houses.kitNew(), { seed: 2 });
 const { floor } = boulderRing(into, { wide: 7 });
 const { eaves } = logRing(into, { at: floor.at, fits: floor, high: 2.8, wall: 0x7a6248 });
 turfRoof(into, { at: eaves.at, fits: eaves, rise: 2.4, roof: 0x5a6b3c });
+```
+
+## A row of folding seats, for a lecture hall, a theatre, a cinema or a stand; the long desk before one
+
+`tipSeats` of `geometry/props/hall-seat-parts.js`. What an audience sits in: a row of seats that tip up, bolted to the floor, and the long desk before them. Both run along a straight row or a bent one, so they stand on the joints of `raisedRows` with nothing told.
+
+```js
+import { rowDesk, tipSeats } from 'roamwright/geometry/props/hall-seat-parts.js';
+
+const { seats } = tipSeats(into, { wide: 6, filled: 'padded', cloth: 0x7a2430, arms: true, tipped: 0.4 }); // a cinema's, some of them up
+tipSeats(into, { wide: 3, high: 0.5, tall: 0.75, tipped: 1, foot: 'none', wood: 0x3d2718 }); // choir stalls, hung from the wall behind
+rowDesk(into, { wide: 6 }); // a lecture hall's, with a skirt before the knees
+rowDesk(into, { wide: 3, front: 'open', slope: 0.3, high: 1, wood: 0x3d2718 }); // a lectern as long as a pew
 ```
 
 ## A rubbish tip, a broken wheel, a path of flagstones, an old road's broken paving, a kerb round a lawn, a street's cobbles or a burial mound beside a house
@@ -4771,6 +4834,18 @@ import { wheel } from 'roamwright/geometry/vehicles/cart-wheel.js';
 const yard = new GeometryBuilder();
 wheel(yard, { high: 1.4, spokes: 12 });
 wheel(yard, { at: new THREE.Matrix4().makeTranslation(2, 0, 0), high: 0.5, spokes: 0 }); // a disc of planks
+```
+
+## A whiteboard or a blackboard on a wall, sliding in pairs or on wheels, with writing on it
+
+`writingBoard` of `geometry/props/writing-board.js`. A board to write on before a class: white, black or green, fixed to a wall, in pairs that slide over each other, or on a stand with castors. What was written on it is lines, rows of words and a drawn figure or two, in the hand of its seed.
+
+```js
+import { writingBoard } from 'roamwright/geometry/props/writing-board.js';
+
+writingBoard(into, { wide: 4.8, across: 2, sliding: 2 }); // a lecture hall's: two pairs of boards, one before the other
+writingBoard(into, { surface: 0x2c4a3e, ink: [0xe8e6da], written: 0.8, frame: 0x6a4a30, stand: 'castors' }); // a schoolroom's of long ago
+writingBoard(into, { wide: 0.6, high: 0.9, surface: 0x222424, ink: [0xe8e6da], stand: 'legs', tray: false }); // an inn's slate at its door
 ```
 
 ## A whole land's ground: turf, rock, fields, trails, a paved town, a camp, a lake's shore, and the plain past its border
@@ -6067,6 +6142,19 @@ cut.mesh.position.set(0, 2.6, 0); // the middle of the crystal
 ```
 
 **Gives back:** `mesh`, `dispose`. **Ends:** `dispose()`.
+
+## Lines painted on a floor, a board or a page: a court's, a car park's, a drawing's
+
+`arcOf` of `geometry/props/painted-line.js`. Flat lines of an even breadth written into a builder: the lines of a playing court, a marker's words on a board, the plan on a drawing table, a border on a carpet. Corners are mitred, so a rectangle has whole ones.
+
+```js
+import { arcOf, paintedLine } from 'roamwright/geometry/props/painted-line.js';
+
+paintedLine(into, [[-7, 4], [7, 4], [7, -4], [-7, -4]], { wide: 0.05, closed: true, lies: true }, [1, 1, 1]);
+paintedLine(into, arcOf(1.8), { wide: 0.05, closed: true, lies: true }, [1, 1, 1]);
+```
+
+**Gives back:** The points.
 
 ## Living roots that seize a man, a house or a grave; a burnt body
 

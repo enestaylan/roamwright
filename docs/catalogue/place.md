@@ -266,6 +266,21 @@ time.value += 1 / 60; // each frame
 
 **Gives back:** `strikes`: where each lands, how broad and with what speed. **Ends:** `dispose()`.
 
+## A lecture hall, a cinema or a theatre: rising rows of seats, a stage and what stands on it
+
+`tieredHall` of `geometry/rooms/tiered-hall.js`. A hall whose seats rise in rows before a stage: a lecture hall with desks and sliding boards, a cinema or a theatre with stuffed seats round its front, a council's or a court's. Whoever speaks stands at +z of the first row; the rows climb away to -z.
+
+```js
+import { startRoom } from 'roamwright/geometry/rooms/room-frame.js';
+import { tieredHall } from 'roamwright/geometry/rooms/tiered-hall.js';
+
+const room = startRoom('hall', { x: 0, z: 0 });
+const { heightAt, seats } = tieredHall(room, { wide: 12, rows: 11, rise: 0.3 }); // 11 rows with desks, and two pairs of boards
+tieredHall(room, { kind: 'auditorium', wide: 14, rows: 12, radius: 14, stage: { high: 0.9, deep: 6 }, boards: null }); // a theatre
+```
+
+**Gives back:** In the room's own metres: the floor's height, the seats, where whoever speaks stands, the stage's and `back`, how far behind the first row's front the last one ends.
+
 ## A net of streets, with its crossings and building plots
 
 `planStreets` of `geometry/towns/street-plan.js`. Works out a street plan from its lines: where they meet, how far each street's own strip reaches before the junction begins, the rounded corners between two streets, and the blocks of building ground the streets enclose. Lines may cross at any angle, meet end to side, bend and end. Nothing is drawn here: `street-build.js` lays the streets and `city-lots.js` divides the blocks. Worker-safe.
