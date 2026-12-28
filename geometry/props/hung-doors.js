@@ -1,0 +1,263 @@
+/**
+ * Doors of a school, an office, a shop or a flat: a leaf with its panes, its grille, its handle and its closer, and the case it hangs in. The leaf is a
+ * part by itself, so that whatever swings or slides doors moves it, and it looks as it should from both its sides.
+ *
+ * Every leaf keeps to one contract: its hinge stands along y at its joint, it reaches out along +x (along -x with `hand: -1`), and its face looks to +z.
+ * To open it, turn its joint about y; to slide it, move the joint along x.
+ *
+ * ```js
+ * import { GeometryBuilder } from 'roamwright';
+ * import { doorCase, hungLeaf } from 'roamwright/geometry/props/hung-doors.js';
+ *
+ * const into = new GeometryBuilder(),
+ *   { leaves } = doorCase(into, { wide: 1.8, high: 2.3, leaves: 2, color: 0x222427 }); // each joint says how wide, how high, and which hand
+ * for (const fits of leaves) hungLeaf(into, { at: fits.at, fits, panes: [1, 1], handle: 'pull', color: 0x222427, open: 0.6 });
+ * ```
+ *
+ * @level part
+ * @need a door of today: flush, panelled or glazed, one leaf or two, with its case, handle and closer
+ * @module
+ */
+import { Matrix4 } from 'three';
+import { definePart } from '../builder/assemble.js';
+import { C } from '../builder/primitives.js';
+import { standAt, within } from './craft.js';
+import { metalBench, STEEL } from './sheet-metal.js';
+import { timber } from './timber.js';
+import { bentRod, turnedAt } from './turned.js';
+
+const OAK = 0x7a5534,
+  PLAY = 0.004, // metres free round a leaf
+  GLASS = 0xc4d2d0,
+  PANE = 0.008,
+  HANDLES = ['lever', 'pull', 'push', 'knob', 'none'];
+
+// What a leaf is told of its make.
+const LEAF = {
+  thick: [0.042, 0.008, 0.3, 'm'],
+  panes: [null], // `[across, up]`: fields between stiles and rails; none for a flush leaf
+  fill: ['glass'], // of those fields: or 'panel'
+  stile: [0.09, 0.01, 0.6, 'm'], // the frame round them
+  foot: [0.18, 0.01, 1.5, 'm'], // the rail at its foot
+  bar: [0.03, 0.004, 0.3, 'm'], // between two fields
+  peep: [null], // of a flush leaf: `[wide, high, middle]` metres, a small pane and how high its middle is
+  grille: [0, 0, 1.2, 'm'], // slats at the foot of a flush leaf, so high
+  kick: [0, 0, 1, 'm'], // a metal plate at the foot, so high
+  handle: ['lever'], // or 'pull', a long bar, 'push', a bar across, 'knob', 'none'
+  grip: [1.02, 0.2, 2, 'm'], // how high the hand finds it
+  closer: [false],
+  of: ['wood'],
+  color: [OAK],
+  metal: [STEEL],
+  glass: [GLASS],
+};
+
+// Boxes of one stuff between two corners given in any order, turned over for a leaf hung at its other side.
+function handed(builder, own, color, hand) {
+  const { casing } = metalBench(builder, own, color);
+  return (x0, x1, y0, y1, z0, z1, more) => {
+    const [a, b] = [x0 * hand, x1 * hand];
+    if (x1 - x0 > 1e-4 && y1 - y0 > 1e-4) casing([Math.min(a, b), y0, z0], [Math.max(a, b), y1, z1], more);
+  };
+}
+
+// The fields of a framed leaf, `[x0, x1, y0, y1]`.
+function fieldsOf([across, up], { wide, high, stile, foot, bar }) {
+  const w = (wide - stile * 2 - bar * (across - 1)) / across,
+    h = (high - stile - foot - bar * (up - 1)) / up,
+    fields = [];
+  for (let k = 0; k < up; k++)
+    for (let i = 0; i < across; i++) {
+      const [x, y] = [stile + i * (w + bar), foot + k * (h + bar)];
+      fields.push([x, x + w, y, y + h]);
+    }
+  return fields;
+}
+
+/** One leaf of a door. Joints: `latch`, its free edge at the height of the hand, and `handles`, one on each face. */
+export const hungLeaf = definePart(
+  'hungLeaf',
+  {
+    wide: [null, 0.2, 6, 'm'],
+    high: [null, 0.3, 8, 'm'],
+    hand: [null, -1, 1], // 1 where it reaches out along +x from its hinge, -1 along -x
+    open: [0, -3.1, 3.1, 'radians'], // how far it stands open towards +z
+    ...LEAF,
+  },
+  (into, own) => {
+    const { fits, thick, panes, fill, stile, foot, bar, peep, grille, kick, handle, grip, closer, of, color, metal, glass, open, detail } =
+        own,
+      hand = (own.hand ?? fits?.hand ?? 1) < 0 ? -1 : 1,
+      wide = own.wide ?? fits?.wide ?? 0.9,
+      high = own.high ?? fits?.high ?? 2.1,
+      z = thick / 2,
+      hung = standAt(own, [0, 0, 0], undefined, undefined, { turn: -open * hand }),
+      placed = { ...own, at: hung.at },
+      clear = [];
+    if (!HANDLES.includes(handle)) throw new Error(`hungLeaf has no handle "${handle}". It is one of ${HANDLES.join(', ')}.`);
+    within(into, of, placed, builder => {
+      const put = handed(builder, own, color, hand);
+      if (panes) {
+        put(0, stile, 0, high, -z, z);
+        put(wide - stile, wide, 0, high, -z, z);
+        put(stile, wide - stile, 0, foot, -z, z);
+        put(stile, wide - stile, high - stile, high, -z, z);
+        const fields = fieldsOf(panes, { wide, high, stile, foot, bar });
+        for (let i = 1; i < panes[0]; i++) put(fields[i][0] - bar, fields[i][0], foot, high - stile, -z * 0.8, z * 0.8);
+        for (let k = 1; k < panes[1]; k++) {
+          const y = fields[k * panes[0]][2];
+          for (const [x0, x1] of fields.slice(0, panes[0])) put(x0, x1, y - bar, y, -z * 0.8, z * 0.8);
+        }
+        if (fill === 'glass') clear.push(...fields);
+        else
+          for (const [x0, x1, y0, y1] of fields) {
+            put(x0, x1, y0, y1, -z * 0.35, z * 0.35, { tone: 0.94 });
+            const rise = Math.min(0.05, (x1 - x0) * 0.2, (y1 - y0) * 0.2);
+            if (!detail) put(x0 + rise, x1 - rise, y0 + rise, y1 - rise, -z * 0.65, z * 0.65); // raised in its middle
+          }
+        return;
+      }
+      const slats = grille ? [wide * 0.2, wide * 0.8, 0.14, 0.14 + grille] : null,
+        eye = peep ? [(wide - peep[0]) / 2, (wide + peep[0]) / 2, peep[2] - peep[1] / 2, peep[2] + peep[1] / 2] : null;
+      if (!slats && !eye) return void put(0, wide, 0, high, -z, z);
+      // one sheet with openings in it: whole across between them, from the foot up, and beside each, with no edge and no other tone where two pieces meet
+      const sheet = (x0, x1, y0, y1) => {
+        const x = ((x0 + x1) / 2) * hand;
+        timber(builder, [x, y0, 0], [x, y1, 0], { wide: x1 - x0, thick, ease: 0, end: 1, step: Infinity }, C(color));
+      };
+      let from = 0;
+      for (const [x0, x1, y0, y1] of [slats, eye].filter(Boolean)) {
+        sheet(0, wide, from, y0);
+        sheet(0, x0, y0, y1);
+        sheet(x1, wide, y0, y1);
+        from = y1;
+      }
+      sheet(0, wide, from, high);
+      if (slats) {
+        const count = detail ? 1 : Math.max(2, Math.round(grille / 0.035)),
+          each = grille / count;
+        for (let i = 0; i < count; i++)
+          put(slats[0], slats[1], slats[2] + i * each + (detail ? 0 : each * 0.14), slats[2] + (i + 1) * each - (detail ? 0 : each * 0.14), -z * 0.7, z * 0.7, { tone: 0.8 }); // prettier-ignore
+      }
+      if (eye) clear.push(eye);
+    });
+    if (clear.length)
+      within(into, 'clear', placed, builder => {
+        const put = handed(builder, { ...own, detail: 2 }, glass, hand);
+        for (const [x0, x1, y0, y1] of clear) put(x0, x1, y0, y1, -PANE / 2, PANE / 2);
+      });
+    const gripX = wide - (panes ? stile / 2 : 0.065);
+    within(into, 'iron', placed, builder => {
+      const put = handed(builder, own, metal, hand);
+      if (kick) for (const face of [-1, 1]) put(0.02, wide - 0.02, 0.02, kick, face > 0 ? z : -z - 0.0015, face > 0 ? z + 0.0015 : -z);
+      if (detail < 2)
+        for (const face of [-1, 1]) furnishFace(builder, put, { face, z, gripX, grip, handle, wide, hand, detail, shade: C(metal) });
+      if (closer && detail < 2) {
+        put(0.1, 0.36, high - 0.075, high - 0.015, z, z + 0.05);
+        const arm = [[0.23 * hand, high - 0.01, z + 0.03], [0.44 * hand, high - 0.004, z + 0.1], [0.12 * hand, high + 0.02, z + 0.03]]; // prettier-ignore
+        if (!detail) bentRod(builder, arm, { thick: 0.012, wide: 0.02, across: [0, 0, 1], sides: 4 }, C(metal));
+      }
+    });
+    return {
+      latch: standAt(placed, [wide * hand, grip, 0]),
+      handles: [1, -1].map(face => standAt(placed, [gripX * hand, grip, face * (z + 0.05)])),
+    };
+  },
+);
+
+// The handle on one face of a leaf.
+function furnishFace(builder, put, { face, z, gripX, grip, handle, wide, hand, detail, shade }) {
+  const out = face * (z + 0.05),
+    sides = detail ? 5 : 8,
+    laid = (x0, x1, y0, y1, near, far) => put(x0, x1, y0, y1, Math.min(face * near, face * far), Math.max(face * near, face * far));
+  if (handle === 'lever') {
+    laid(gripX - 0.02, gripX + 0.02, grip - 0.11, grip + 0.06, z, z + 0.006);
+    bentRod(builder, [[gripX * hand, grip, face * z], [gripX * hand, grip, out], [(gripX - 0.02) * hand, grip, out + face * 0.004], [(gripX - 0.13) * hand, grip, out]], { thick: 0.018, across: [0, 1, 0], sides }, shade); // prettier-ignore
+  } else if (handle === 'pull') {
+    const [low, high] = [grip - 0.3, grip + 0.3];
+    bentRod(builder, [[gripX * hand, low, out], [gripX * hand, high, out]], { thick: 0.028, sides }, shade); // prettier-ignore
+    for (const y of [low + 0.08, high - 0.08]) bentRod(builder, [[gripX * hand, y, face * z], [gripX * hand, y, out]], { thick: 0.016, sides: 5, sunk: true }, shade); // prettier-ignore
+  } else if (handle === 'push') {
+    const [from, to] = [0.09, wide - 0.09];
+    bentRod(builder, [[from * hand, grip, out], [to * hand, grip, out]], { thick: 0.032, across: [0, 1, 0], sides }, shade); // prettier-ignore
+    for (const x of [from + 0.02, to - 0.02]) laid(x - 0.02, x + 0.02, grip - 0.045, grip + 0.045, z, z + 0.05);
+  } else if (handle === 'knob') {
+    const ahead = new Matrix4().makeRotationX((face * Math.PI) / 2).setPosition(gripX * hand, grip, face * z);
+    turnedAt(builder, ahead, [[0.028, 0], [0.026, 0.005], [0.011, 0.008], [0.011, 0.026], [0.026, 0.036], [0.028, 0.05], [0.018, 0.06], [0, 0.062]], { sides: detail ? 6 : 12 }, shade); // prettier-ignore
+  }
+}
+
+/**
+ * Where the leaves of a doorway hang: in pairs at its two sides, or one at the side it is told.
+ *
+ * @param {{ at?: Matrix4, bone?: number }} own What the part was told that has the doorway in it.
+ * @param {number[]} place The middle of the doorway's foot in that part's frame, `[x, y, z]` metres.
+ * @param {object} way
+ * @param {number} way.wide Metres between its jambs.
+ * @param {number} way.high Metres from its foot to its head.
+ * @param {number} way.leaves How many, 0 for none.
+ * @param {number} [way.hand=1] Of a single leaf: 1 hung at its left as one looks at its +z face, -1 at its right.
+ * @returns {(import('../builder/assemble.js').Joint & { high: number, hand: number })[]} The joints for `hungLeaf`, from left to right.
+ */
+export function leavesIn(own, [x, y, z], { wide, high, leaves, hand = 1 }) {
+  const each = leaves ? wide / leaves : 0;
+  return Array.from({ length: leaves }, (_, i) => {
+    const side = leaves === 1 ? (hand < 0 ? -1 : 1) : i % 2 ? -1 : 1, // of each pair the first hangs at its left, the second at its right
+      edge = x - wide / 2 + (side > 0 ? i : i + 1) * each;
+    return { ...standAt(own, [edge + side * PLAY, y + PLAY, z], each - PLAY * 2, undefined, { high: high - PLAY * 2 }), hand: side };
+  });
+}
+
+/**
+ * The case a door hangs in: its jambs and head, as deep as the wall, with a stop the leaf falls against and a threshold; a light of glass over it where it
+ * is told. Its joint is on the floor in the middle of the opening, in the wall's middle. Joints: `leaves`, where each hangs, with its breadth, its height and its
+ * `hand`; `over`, the top of the case.
+ */
+export const doorCase = definePart(
+  'doorCase',
+  {
+    wide: [1, 0.3, 12, 'm'], // the opening in the wall
+    high: [2.15, 0.5, 10, 'm'],
+    deep: [0.2, 0.02, 3, 'm'], // the wall's thickness
+    leaves: [1, 0, 8], // hung in pairs at the two sides; 0 for a doorway with none
+    hand: [1, -1, 1], // of a single leaf
+    jamb: [0.05, 0.01, 0.5, 'm'],
+    trim: [0.06, 0, 0.5, 'm'], // how far a board round it lies over the wall, on both sides
+    light: [0, 0, 4, 'm'], // the height of the glass over the leaves
+    threshold: [0.012, 0, 0.2, 'm'],
+    face: [0, -1, 1], // where in the wall's depth the leaves hang: 1 at its +z face
+    of: ['wood'],
+    color: [OAK],
+    metal: [STEEL],
+    glass: [GLASS],
+  },
+  (into, own) => {
+    const { wide, high, deep, leaves, hand, jamb, trim, light, threshold, face, of, color, metal, glass } = own,
+      x = wide / 2,
+      z = deep / 2,
+      top = high - jamb - (light ? light + jamb : 0),
+      inner = wide - jamb * 2,
+      line = face * Math.max(0, z - 0.03);
+    within(into, of, own, builder => {
+      const { casing } = metalBench(builder, own, color);
+      for (const s of [-1, 1]) casing([s > 0 ? x - jamb : -x, 0, -z], [s > 0 ? x : -x + jamb, high, z]);
+      casing([-x + jamb, high - jamb, -z], [x - jamb, high, z]);
+      if (light) casing([-x + jamb, top, -z * 0.8], [x - jamb, top + jamb, z * 0.8]);
+      if (trim)
+        for (const s of [-1, 1]) {
+          const [near, far] = s > 0 ? [z, z + 0.012] : [-z - 0.012, -z];
+          for (const side of [-1, 1])
+            casing([side > 0 ? x - 0.008 : -x - trim, 0, near], [side > 0 ? x + trim : -x + 0.008, high + trim, far]);
+          casing([-x + 0.008, high - 0.008, near], [x - 0.008, high + trim, far]);
+        }
+    });
+    if (threshold)
+      within(into, 'iron', own, builder =>
+        metalBench(builder, own, metal).casing([-x + jamb, 0, line - 0.05], [x - jamb, threshold, line + 0.05]),
+      );
+    if (light)
+      within(into, 'clear', own, builder => metalBench(builder, { ...own, detail: 2 }, glass).casing([-x + jamb, top + jamb, -PANE / 2], [x - jamb, high - jamb, PANE / 2])); // prettier-ignore
+    const hung = leavesIn(own, [0, threshold, line], { wide: inner, high: top - threshold, leaves, hand });
+    return { leaves: hung, over: standAt(own, [0, high, 0], wide, deep) };
+  },
+);
