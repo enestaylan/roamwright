@@ -1248,7 +1248,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [a timeline of a world's events, in an article or on a page](page.md#a-timeline-of-a-worlds-events-in-an-article-or-on-a-page): `createTimeline`
 - [a title of the page's own markup that leads into the world](page.md#a-title-of-the-pages-own-markup-that-leads-into-the-world): `createTitleWays`
 - [a title page in the page's own markup, there before any script](page.md#a-title-page-in-the-pages-own-markup-there-before-any-script): `titleHtml`
-- [a title: the first page, with the way into the world](page.md#a-title-the-first-page-with-the-way-into-the-world): `createTitlePage`
+- [a title that tells how the world is made and goes over into it](page.md#a-title-that-tells-how-the-world-is-made-and-goes-over-into-it): `createWorldTitle`
 - [a tool or a journey that goes on once something else has happened](page.md#a-tool-or-a-journey-that-goes-on-once-something-else-has-happened): `until`
 - [a visitor set down facing what they came to see](page.md#a-visitor-set-down-facing-what-they-came-to-see): `sceneMarkersIn`
 - [a visitor who walks and flies, on a desk and on a phone](page.md#a-visitor-who-walks-and-flies-on-a-desk-and-on-a-phone): `createWalkAndFly`
@@ -1256,6 +1256,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [a wiki of a world, whose articles know their places](page.md#a-wiki-of-a-world-whose-articles-know-their-places): `createWorldWiki`
 - [a wiki of a world: its people, places and things, linked both ways](page.md#a-wiki-of-a-world-its-people-places-and-things-linked-both-ways): `createWiki`
 - [a word in the log where a broken light would draw the world black](page.md#a-word-in-the-log-where-a-broken-light-would-draw-the-world-black): `createLightWatch`
+- [a world's title and its drawn background, there before the world's script](page.md#a-worlds-title-and-its-drawn-background-there-before-the-worlds-script): `openTitle`
 - [an arrival whose first view is whole when the dark lifts](page.md#an-arrival-whose-first-view-is-whole-when-the-dark-lifts): `stageArrival`
 - [an even rate of frames on a device that cannot always keep up](page.md#an-even-rate-of-frames-on-a-device-that-cannot-always-keep-up): `createSteadyFrames`
 - [an open page that takes up a new build without disturbing the visitor](page.md#an-open-page-that-takes-up-a-new-build-without-disturbing-the-visitor): `extractBuildId`

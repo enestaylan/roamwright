@@ -25,7 +25,7 @@ const SOURCE = 'examples/small-place/',
   RULES = 'scripts/world-rules.md'; // what is laid as AGENTS.md
 
 /** The files a new world begins with, which are those of the example. */
-export const WORLD_FILES = Object.freeze(['index.html', 'place.js', 'world.js']);
+export const WORLD_FILES = Object.freeze(['index.html', 'place.js', 'title.js', 'world.js']);
 
 /**
  * Lays a small world in a folder, which it makes if need be.

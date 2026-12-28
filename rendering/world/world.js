@@ -28,9 +28,9 @@ import { createWalkAndFly } from '../../motion/visitor/walk-and-fly.js';
 import { partOf } from '../../runtime/kinds/check-options.js';
 import { watchContextLost } from '../../runtime/device/context-lost.js';
 import { openedByHand } from '../../runtime/device/quality-store.js';
+import { painted } from '../../runtime/frames/frame-yield.js';
 import { createWorldLoop } from '../../runtime/frames/world-loop.js';
 import { createLoadingBar } from '../../runtime/loading/loading-page.js';
-import { createTitlePage } from '../../runtime/loading/title-page.js';
 import { createFirstUse } from '../../runtime/loading/first-use.js';
 import { createNamedViews } from '../../runtime/visitor/named-views.js';
 import { createWorldSound, soundFromFirstTouch } from '../../runtime/sound/world-sound.js';
@@ -49,6 +49,7 @@ import { ROAD_WIDTH, createWorldLand } from './world-land.js';
 import { standWorldMachines } from './world-machines.js';
 import { createWorldNames } from './world-names.js';
 import { createWorldTells } from './world-tells.js';
+import { createWorldTitle } from './world-title.js';
 import { createWorldPage, layPageGround, newCanvas } from './world-page.js';
 import { PAGE_PARTS, WORLD_PARTS, WORLD_WORDS } from './world-parts.js';
 import { sendAheadForPeople, standWorldPeople } from './world-people.js';
@@ -60,10 +61,11 @@ import { worldSteps } from './world-steps.js';
 import { standWorldTrees } from './world-trees.js';
 import { createWorldWorkers } from './world-workers.js';
 
-const LAST_STEPS = ['page', 'picture', 'first'], // of making a world, whatever its parts
+const LAST_STEPS = ['page', 'waiting', 'picture', 'first'], // of making a world, whatever its parts
   EYES = 1.7, // metres
   FLIGHT = 12, // over the ground, where one begins on the wing
   FIRST_FRAMES = 3, // drawn behind the title, so that all is on the card when it opens
+  SETTLE_MS = 10000, // the longest a title waits for what a world raises after its first frame
   DAY = [6, 19], // the hours it is light, for the key that turns the day
   NOON_AND_NIGHT = [11, 23];
 
@@ -114,7 +116,8 @@ const breath = () => new Promise(done => setTimeout(done)); // the page draws an
  * @param {object | false | Function} [options.sound] For `createWorldSound`; it begins with the visitor's first touch or key.
  * @param {object[] | object | false | Function} [options.films] The films, or for `createWorldFilms`, with more for `createFilmStage` as `stage`: their camera, their
  *   lines, and in one with a `cast` who acts in it and what they do. None unless given.
- * @param {object | false | Function} [options.title] For `createTitlePage`: `over`, `sub`, `links`, `backdrop` ... Without it the bar alone tells what is made.
+ * @param {object | false | Function} [options.title] For `createWorldTitle`: `over`, `sub`, `light`, `theme`, `backdrop` ...; `waits` for a visitor who presses to
+ *   come in. A title that the page opened on (`openTitle`) is taken as it stands. Without it the bar alone tells what is made.
  * @param {object | false | Function} [options.map] The page's parts, as `createWorldPage` takes them: so too `wiki`, `search`, `settings`, `controls`, `guide`
  *   and `buttons`.
  * @param {object | Function} [options.wiki] For `createWorldWiki`: `kinds`, `articles` ... None unless given.
@@ -125,8 +128,10 @@ const breath = () => new Promise(done => setTimeout(done)); // the page draws an
  * @param {object | false | Function} [options.buttons]
  * @param {object | false | Function} [options.warm] For `createShaderWarmup`; without it programs are made as they are first seen.
  * @param {object | Function} [options.context] For `createRenderContext`: `fov`, `far` ...
- * @param {(world: object) => void | Promise<void>} [options.build] Adds what is the world's own, once the rest stands and before it is shown.
- * @param {(seconds: number, world: object) => void} [options.onFrame] Once a frame, before it is drawn.
+ * @param {(world: object, tell: (text: string) => Promise<void>) => void | Promise<void>} [options.build] Adds what is the world's own, once the rest
+ *   stands and before it is shown. `await tell('Raising the towers')` says on the bar what comes next, and resolves once that has been drawn.
+ * @param {(seconds: number, world: object) => void} [options.onFrame] Once a frame, before it is drawn. A world that goes on raising houses there says so on
+ *   its canvas, `world.canvas.dataset.settled = 'false'` until all stands and `'true'` then: the title stays till then.
  * @param {Array<[string, string, (() => void)?]>} [options.keys=[]] Keys of the world's own, told with the others: the key, what it does in words, and, for a
  *   letter, the function that does it: `[['R', 'rain', () => letItRain()]]`.
  * @param {object} [options.words] Over `WORLD_WORDS` and `PAGE_WORDS`.
@@ -166,7 +171,7 @@ export async function createWorld(options = {}) {
     views: part('views', createNamedViews),
     tells: part('tells', createWorldTells),
     names: part('names', createWorldNames),
-    title: part('title', createTitlePage),
+    title: part('title', createWorldTitle),
     warm: part('warm', createShaderWarmup),
   };
   for (const each of PAGE_PARTS) part(each, () => {}); // made by the page, once there is one
@@ -174,7 +179,7 @@ export async function createWorld(options = {}) {
     if (!makes[needed]) throw new TypeError(`createWorld: a world has a ${needed}: give its options, or a function that makes it`);
 
   layPageGround(doc);
-  const canvas = options.canvas ?? doc.querySelector('canvas') ?? newCanvas(doc, name);
+  const canvas = options.canvas ?? doc.querySelector('canvas:not([aria-hidden])') ?? newCanvas(doc, name);
   canvas.classList.add('wd-canvas');
   const id = name.toLowerCase().replace(/\W+/g, '-'),
     world = { name, seed, kinds, canvas, homes: [], took: {}, ...makes.context({ canvas }) },
@@ -183,16 +188,18 @@ export async function createWorld(options = {}) {
   for (const each of Object.keys(WORLD_PARTS)) world[each] ??= null;
 
   // ── What is told while it is made ──
-  const steps = ['land', 'houses', 'machines', 'trees', 'sky', 'people', 'page', 'picture', 'first'].filter(
-    step => LAST_STEPS.includes(step) || makes[step],
+  const steps = ['land', 'houses', 'machines', 'trees', 'sky', 'people', 'page', 'build', 'waiting', 'picture', 'first', 'settling'].filter(
+    step => LAST_STEPS.includes(step) || makes[step] || (['build', 'settling'].includes(step) && options.build),
   );
   let step = 0,
     bar = null,
     hasEntered = false,
     drawn = 0,
+    settlingSince = null, // when what the world still raises by its frames began to be waited for
+    hasCome = false,
     pictureCame;
   const firstPicture = new Promise(resolve => (pictureCame = resolve)); // what is told stays until then
-  const tell = () => bar?.show(step + 1, steps.length, say[steps[step]]);
+  const tell = (text = say[steps[step]]) => bar?.show(step + 1, steps.length, text);
   let since = performance.now(),
     timed = 'start';
   // What has gone by since the last was called belongs to that one.
@@ -227,20 +234,13 @@ export async function createWorld(options = {}) {
   const standing = make();
   world.title =
     makes.title?.({
-      title: name,
-      mount: doc.body,
-      doc,
-      ways: [
-        {
-          name: say.enter,
-          async go(loading) {
-            bar = loading;
-            tell();
-            await standing;
-            await firstPicture;
-          },
-        },
-      ],
+      ...{ name, host, enter: say.enter, again: say.again, failed: say.failed },
+      async go(loading) {
+        bar = loading;
+        tell();
+        await standing;
+        await firstPicture;
+      },
       onEnter: enter,
     }) ?? null;
   const door = world.title?.element?.querySelector?.('.tt-way');
@@ -342,9 +342,13 @@ export async function createWorld(options = {}) {
     await world.films?.ready;
     makePage();
     world.loop = makeLoop();
-    clock('build');
-    await build(world);
-    clock('waiting');
+    if (options.build) await begin('build');
+    else clock('build');
+    await build(world, async text => {
+      tell(text);
+      await painted();
+    });
+    await begin('waiting');
     await everyOne({
       ground: settled,
       stuffs: world.stuffs?.ready,
@@ -519,6 +523,7 @@ export async function createWorld(options = {}) {
       touches: options.tells ? [['Tap', say.tells]] : [],
     });
     for (const each of PAGE_PARTS) world[each] = world.page[each];
+    world.title?.tellKeys?.(world.page.keys);
     world.names =
       (places.length &&
         makes.names?.({
@@ -533,7 +538,17 @@ export async function createWorld(options = {}) {
 
   // ── The frame ──
   let isOver = false;
-  const isBehind = () => world.title?.isOpen() && drawn >= FIRST_FRAMES;
+  const isBehind = () => world.title?.isOpen() && hasCome;
+  // What a world goes on raising frame by frame is waited for, as long as it says on its canvas that not all of it stands.
+  function isSettling() {
+    if (canvas.dataset.settled !== 'false') return false;
+    if (settlingSince === null) {
+      settlingSince = performance.now();
+      step = steps.indexOf('settling');
+      if (step >= 0) tell();
+    }
+    return performance.now() - settlingSince < SETTLE_MS;
+  }
   function drawPicture(seconds) {
     if (world.picture) world.picture.draw(seconds);
     else renderer.render(scene, camera);
@@ -548,9 +563,11 @@ export async function createWorld(options = {}) {
       render(seconds) {
         drawPicture(seconds);
         if (!drawn) canvas.dataset.drawn = ''; // a notice that the page opens can go
-        if (++drawn !== FIRST_FRAMES) return;
+        if (++drawn === FIRST_FRAMES && hasEntered) world.quality?.settle?.();
+        if (hasCome || drawn < FIRST_FRAMES || isSettling()) return;
+        hasCome = true;
+        world.took.settling = settlingSince === null ? 0 : Math.round(performance.now() - settlingSince);
         pictureCame();
-        if (hasEntered) world.quality?.settle?.();
       },
       fit: world.quality?.timing,
     });
