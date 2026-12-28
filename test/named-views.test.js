@@ -1,0 +1,123 @@
+// The named views of a world and what is told of a thing in it: where the camera stands, who has it, and what a tap meets.
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import * as THREE from 'three';
+import { createSightRay } from '../rendering/world/world-tells.js';
+import { VIEW_DRIFT, createNamedViews } from '../runtime/visitor/named-views.js';
+
+const VIEWS = [
+  { name: 'square', eye: [0, 1.7, 30], look: [0, 3, 0], hour: 17, rain: 0 },
+  { name: 'roofs', eye: [40, 34, 60], look: [0, 6, 0], fov: 50 },
+];
+
+function around({ hash = '', going = null, ...more } = {}) {
+  const heard = {},
+    told = { hours: [], rains: [], begun: [], address: [] },
+    host = {
+      location: { hash },
+      history: { replaceState: (_state, _title, to) => told.address.push(to) },
+      addEventListener: (type, hear) => (heard[type] = hear),
+      removeEventListener: type => delete heard[type],
+    },
+    canvas = { addEventListener: (type, hear) => (heard[type] = hear), removeEventListener: type => delete heard[type] },
+    visitor = { going: () => going, end: () => (going = null), begin: fly => ((going = fly ? 'fly' : 'walk'), told.begun.push(going)) },
+    camera = new THREE.PerspectiveCamera(60, 16 / 9),
+    views = createNamedViews({
+      ...{ views: VIEWS, camera, canvas, visitor, host, groundAt: () => 2 },
+      ...{ setHour: hour => told.hours.push(hour), setRain: rain => told.rains.push(rain) },
+      ...more,
+    });
+  return { views, camera, told, heard, host, visitor };
+}
+const key = code => ({ code });
+
+test('a world opens at the first view, or at the one its address names', () => {
+  const { views, camera, told } = around();
+  views.open();
+  assert.equal(views.now().name, 'square');
+  assert.deepEqual(camera.position.toArray(), [0, 3.7, 30], 'over the ground there');
+  assert.deepEqual([told.hours, told.rains], [[17], [0]]);
+  const other = around({ hash: '#view=roofs' });
+  other.views.open();
+  assert.equal(other.views.now().name, 'roofs');
+  assert.equal(other.camera.fov, 50);
+  other.host.location.hash = '#view=square';
+  other.heard.hashchange();
+  assert.equal(other.views.now().name, 'square');
+  const lost = around({ hash: '#view=nowhere' });
+  lost.views.open();
+  assert.equal(lost.views.now().name, 'square');
+});
+
+test('the camera drifts slowly and not far until the visitor takes it', () => {
+  const { views, camera, told, heard } = around(),
+    stood = new THREE.Vector3();
+  views.open();
+  stood.copy(camera.position);
+  let farthest = 0,
+    fastest = 0;
+  for (let i = 0; i < 60 * 90; i++) {
+    const before = camera.position.clone();
+    assert.equal(views.update(1 / 60), true);
+    fastest = Math.max(fastest, camera.position.distanceTo(before) * 60);
+    farthest = Math.max(farthest, camera.position.distanceTo(stood));
+  }
+  assert.ok(farthest > 0.5 && farthest < 30 * VIEW_DRIFT.share * 1.3, `${farthest} m`);
+  assert.ok(fastest < 0.35, `${fastest} m a second`);
+  heard.pointerdown();
+  assert.deepEqual(told.begun, ['walk']);
+  assert.equal(told.rains.at(-1), null, 'the weather goes on as it comes');
+  assert.equal(views.update(1 / 60), false);
+  assert.equal(camera.fov, 60);
+});
+
+test('number keys lead to the views, and a key that walks takes the camera', () => {
+  const { views, told } = around();
+  views.open();
+  assert.equal(views.press(key('Digit2')), true);
+  assert.deepEqual([views.now().name, told.address], ['roofs', ['#view=roofs']]);
+  assert.equal(views.press(key('Digit7')), false, 'there are two');
+  assert.equal(views.press({ code: 'Digit1', target: { closest: () => ({}) } }), false, 'a number is written into a field');
+  assert.equal(views.press(key('KeyW')), false, 'and goes on to the visitor');
+  assert.deepEqual(told.begun, ['fly'], 'from so high one flies');
+  assert.equal(views.now(), null);
+  assert.equal(views.press(key('Digit1')), true, 'and back, from wherever one is');
+  assert.equal(views.press(key('KeyF')), true);
+  assert.deepEqual(told.begun, ['fly', 'walk']);
+});
+
+test('who is set down elsewhere by a map has the camera', () => {
+  const { views, visitor } = around();
+  views.open();
+  visitor.begin(true);
+  assert.equal(views.update(1 / 60), false);
+  assert.equal(views.now(), null);
+});
+
+test('a phone held upright still sees the subject from side to side', () => {
+  const { views, camera } = around();
+  camera.aspect = 430 / 932;
+  views.open();
+  const across = (2 * Math.atan(Math.tan((camera.fov * Math.PI) / 360) * camera.aspect) * 180) / Math.PI;
+  assert.ok(across > 40 && camera.fov <= 78.001, `${across} of ${camera.fov}`);
+});
+
+test('a wrong view is told in one line', () => {
+  const wrong = (views, message) => assert.throws(() => around({ views }), message);
+  wrong([], /createNamedViews: views has no view/);
+  wrong([{ name: 'a', eye: [0, 1], look: [0, 0, 0] }], /views\[0\] \("a"\): eye is \[x, up, z\] in metres \(it is \[0,1\]\)/);
+  wrong([{ name: 'a', eye: [0, 1, 0], loko: [0, 0, 0] }], /there is no field "loko" \(did you mean "look"\?\)/);
+});
+
+test('a ray of sight ends at the first wall or at the ground', () => {
+  const ball = { distance: (x, y, z) => Math.hypot(x, y - 5, z + 40) - 5 },
+    firstOf = createSightRay({ groundAt: () => 0, solids: ball, far: 200 }),
+    from = new THREE.Vector3(0, 5, 0),
+    met = new THREE.Vector3(),
+    towards = (x, y, z) => new THREE.Vector3(x, y, z).normalize();
+  assert.equal(firstOf(from, towards(0, 0, -1), met), 'solid');
+  assert.ok(Math.abs(met.z + 35) < 0.3, String(met.z));
+  assert.equal(firstOf(from, towards(0, -1, 1), met), 'ground');
+  assert.ok(Math.abs(met.z - 5) < 0.3, String(met.z));
+  assert.equal(firstOf(from, towards(0, 1, 1), met), null);
+});

@@ -288,3 +288,29 @@ export function createWorldFilms({
     },
   };
 }
+
+const BREAST = 1.2; // metres over the ground at which a wall stops one who acts, and a film's lens
+
+/**
+ * The stage of the films whose people act, fetched only for a world that has one.
+ *
+ * @param {object[]} films
+ * @param {object} options What the author gave for the stage, as `createFilmStage` takes it.
+ * @param {object} [options.effects] Its effects, over the picture's depth, which a world with a picture gives them.
+ * @param {{ world: object, renderer: object, fxScene: object, camera: object, worldGroup: object, kinds?: object, seed: number }} around
+ * @returns {Promise<object>} As `createFilmStage` gives it.
+ */
+export async function raiseWorldStage(films, { effects, ...more }, { world, worldGroup: parent, ...around }) {
+  const { createFilmStage } = await import('../films/film-stage.js'),
+    { land, spaces, sky, picture, sound, people, workers } = world;
+  return createFilmStage({
+    ...around,
+    ...{ films, parent, sound, workers, groundAt: land.groundAt, space: spaces.worldSpace },
+    // what stops a walker, and the walls that keep a flyer out, felt a little over the ground
+    collide: (x, z, radius) => spaces.collide(x, z, radius) || spaces.solids.distance(x, land.groundAt(x, z) + BREAST, z, radius) < radius,
+    ...(sky && { air: sky.env, sun: sky.sun, hemi: sky.hemi, wind: sky.wind?.wind }),
+    crowds: people?.crowds?.crowds ?? [],
+    ...more,
+    effects: { ...(picture && { sceneDepth: picture.pipeline.sceneDepth }), ...effects },
+  });
+}

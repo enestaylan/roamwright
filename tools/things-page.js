@@ -1,15 +1,15 @@
 /**
- * What `things.html` draws: things built by their names, or whole halls (`{ hall: { ...the words of tieredHall } }`), on a floor before a wall, in even
+ * What `things.html` draws: things built by their names, parts by the address of their module (`{ part, from }`), or whole halls (`{ hall: { ...the words of tieredHall } }`), on a floor before a wall, in even
  * daylight with one low sun.
  * @module
  */
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GB } from 'roamwright/geometry/builder/builder.js';
 import { standing } from 'roamwright/geometry/props/craft.js';
 import { buildThing } from 'roamwright/geometry/props/thing-kinds.js';
 import { startRoom } from 'roamwright/geometry/rooms/room-frame.js';
 import { tieredHall } from 'roamwright/geometry/rooms/tiered-hall.js';
+import { createSkyPanorama } from 'roamwright/rendering/sky/daylight-sky.js';
 
 const STUFFS = {
   wood: { roughness: 0.62 },
@@ -35,26 +35,32 @@ const scene = new THREE.Scene(),
     Object.entries(STUFFS).map(([stuff, look]) => [stuff, new THREE.MeshStandardMaterial({ vertexColors: true, ...look })]),
   );
 materials.flame = new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(3, 3, 3) }); // as a room's: its hue in its vertices, over white
-scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.03).texture;
+scene.environment = new THREE.PMREMGenerator(renderer).fromEquirectangular(
+  createSkyPanorama(undefined, { width: 1024, height: 512 }),
+).texture;
 floor.receiveShadow = wall.receiveShadow = sun.castShadow = true;
 sun.shadow.mapSize.set(4096, 4096);
 sun.shadow.normalBias = 0.02;
 scene.add(sun, sun.target, floor, wall);
 let shown = null;
 
-window.stand = ({ rows }) => {
+window.stand = async ({ rows }) => {
   if (!rows) return []; // a shot of `cells` sets each up as it is drawn
+  const parts = await Promise.all(
+    rows.map(({ from, part }) => from && import(new URL(`../${from}`, import.meta.url).href).then(own => own[part])),
+  );
   shown?.traverse(({ geometry }) => geometry?.dispose());
   shown?.removeFromParent();
   shown = new THREE.Group();
   scene.add(shown);
   const into = Object.fromEntries(Object.keys(materials).map(stuff => [stuff, new GB()])),
     drawn = () => Object.values(into).reduce((sum, builder) => sum + builder.drawn, 0) / 3,
-    told = rows.map(({ thing, hall, x = 0, y = 0, z = 0, yaw = 0, ...words }) => {
+    told = rows.map(({ thing, hall, part, from: _, x = 0, y = 0, z = 0, yaw = 0, ...words }, i) => {
       const before = drawn();
       if (hall) tieredHall({ ...startRoom('hall', { x, z }), B: into }, hall);
+      else if (part) parts[i](into, { at: standing(x, y, z, yaw), ...words });
       else buildThing(into, thing, { at: standing(x, y, z, yaw), ...words });
-      return { thing: thing ?? 'tieredHall', triangles: Math.round(drawn() - before) };
+      return { thing: thing ?? part ?? 'tieredHall', triangles: Math.round(drawn() - before) };
     });
   for (const [stuff, builder] of Object.entries(into)) {
     if (!builder.count) continue;
@@ -79,7 +85,7 @@ function draw(
   if (eye) camera.position.set(...eye);
   else {
     const narrow = Math.min(1, camera.aspect),
-      off = (ball.radius * 0.64) / Math.sin((fov * Math.PI) / 360) / narrow;
+      off = (ball.radius * 0.84) / Math.sin((fov * Math.PI) / 360) / narrow;
     camera.position.set(Math.sin(turn), up, Math.cos(turn)).normalize().multiplyScalar(off).add(at);
   }
   camera.lookAt(at);
@@ -110,12 +116,12 @@ function draw(
   };
 }
 
-window.look = ({ cells, cols = cells?.length, ...shot }) => {
+window.look = async ({ cells, cols = cells?.length, ...shot }) => {
   if (!cells) return draw(shot, [0, 0, innerWidth, innerHeight]);
   const [wide, high] = [Math.floor(innerWidth / cols), Math.floor(innerHeight / Math.ceil(cells.length / cols))];
-  return cells.map((cell, i) => ({
-    made: window.stand(cell),
-    ...draw(cell, [(i % cols) * wide, Math.floor(i / cols) * high, wide, high]),
-  }));
+  const told = [];
+  for (const [i, cell] of cells.entries())
+    told.push({ made: await window.stand(cell), ...draw(cell, [(i % cols) * wide, Math.floor(i / cols) * high, wide, high]) });
+  return told;
 };
 window.done = true;
