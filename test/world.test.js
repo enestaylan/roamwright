@@ -457,6 +457,7 @@ function fileOf(call, folders) {
     createShaderWarmup: 'rendering/loading/shader-warmup',
     growGrass: 'rendering/plants/grass-about',
     createWalkAndFly: 'motion/visitor/walk-and-fly',
+    createVisitorBird: 'rendering/animals/visitor-bird',
     createNamedViews: 'runtime/visitor/named-views',
     createWorldTells: 'rendering/world/world-tells',
     createWorldNames: 'rendering/world/world-names',

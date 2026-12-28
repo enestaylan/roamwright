@@ -1,12 +1,9 @@
 // a probe: a bird in poses from several eyes, in cells of one picture; #eagle|glide:ex,ey,ez>ax,ay,az~fov|...
 import * as THREE from 'three';
 import { createBirdFigure } from '../../rendering/animals/bird-figure.js';
-import { POSE, WING, LEG, poseBird, standPose, levelPose } from '../../motion/animals/bird-pose.js';
-import { flapPose, glidePose, mixPoses, landPose } from '../../motion/animals/bird-gaits.js';
-let own = {};
-try {
-  own = await import('../../motion/visitor/wing-flight.js');
-} catch {}
+import { POSE, poseBird, standPose } from '../../motion/animals/bird-pose.js';
+import { brakePose, hoverPose, leanTrunk, narrowWings, stoopPose, trimForTurn } from '../../motion/animals/bird-air.js';
+import { flapPose, glidePose, landPose, risePose } from '../../motion/animals/bird-gaits.js';
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 renderer.setSize(innerWidth, innerHeight);
 renderer.setPixelRatio(1);
@@ -40,12 +37,21 @@ for (const [i, cell] of cells.entries()) {
     { frame, skeleton } = figure.bird;
   const p = new Float32Array(POSE.count),
     t = Number(at);
-  figure.group.position.y = -frame.stands.y;
+  if (name === 'stand') figure.group.position.y = -frame.stands.y;
   if (name === 'glide') glidePose(frame, p, 1);
   else if (name === 'flap') flapPose(frame, p, t);
   else if (name === 'stand') standPose(frame, p);
   else if (name === 'land') landPose(frame, p, t);
-  else own.probePose?.(frame, p, name, t);
+  else if (name === 'rise') risePose(frame, p, t);
+  else if (name === 'hover') hoverPose(frame, p, t);
+  else if (name === 'stoop') leanTrunk(frame, stoopPose(frame, p), -t, 0);
+  else if (name === 'brake') brakePose(frame, p);
+  else if (name === 'narrow') narrowWings(glidePose(frame, p, 0.7), t);
+  else if (name === 'bank') {
+    glidePose(frame, p, 0.8);
+    trimForTurn(p, t);
+    leanTrunk(frame, p, 0, t);
+  }
   poseBird(frame, p, skeleton.matrices);
   skeleton.sent();
   scene.add(figure.group);
