@@ -114,6 +114,7 @@ function sideOfHead(f) {
  * @property {boolean} [slit=false] - A pupil like a cat's.
  * @property {number[]} [teeth] - The teeth's colour.
  * @property {boolean} [filed=false]
+ * @property {number} [earHollow=1] - How dark the opening of the ear is.
  * @property {number} [earSize=1]
  * @property {number} [earFlare=0]
  * @property {number} [earLobe=0]
@@ -254,6 +255,7 @@ const between = (x, y, z) =>
 
 function earOf(add, flesh, side, { warp, person, lines }) {
   const { at, index, back } = earForm(),
+    hollow = person.earHollow ?? 1,
     count = at.length / 3,
     placed = new Float64Array(at.length),
     own = { size: person.earSize ?? 1, flare: person.earFlare ?? 0, lobe: person.earLobe ?? 0, point: person.earPoint ?? 0, x: sideOfHead },
@@ -267,16 +269,16 @@ function earOf(add, flesh, side, { warp, person, lines }) {
   for (let i = 0; i < count; i++) {
     const [across, up, ahead] = [at[i * 3], at[i * 3 + 1], at[i * 3 + 2]],
       deep = i < back ? sstep(2, -10, ahead) : 0.25 * sstep(back, count, i),
-      hole = i < back ? Math.exp(-(((across - 4) / 5) ** 2) - ((up + 4) / 7) ** 2) : 0,
+      hole = i < back ? Math.exp(-(((across - 4) / (6.5 - 2.5 * hollow)) ** 2) - ((up + 4) / (10 - 5 * hollow)) ** 2) : 0,
       thin = sstep(18, 32, across) + sstep(-16, -28, up),
-      c = person.skin.map((v, k) => v * (1 + person.warmth * (0.35 + 0.45 * thin) * [0.05, -0.3, -0.32][k]) * (1 - 0.4 * hole));
+      c = person.skin.map((v, k) => v * (1 + person.warmth * (0.35 + 0.45 * thin) * [0.05, -0.3, -0.32][k]) * (1 - 0.6 * hollow * hole));
     add(
       placed.subarray(i * 3, i * 3 + 3),
       n.subarray(i * 3, i * 3 + 3),
       c,
       side * (120 + across),
       up,
-      BYTE * (1 - 0.62 * deep) * (1 - 0.35 * hole),
+      BYTE * (1 - 0.62 * deep) * (1 - 0.6 * hollow * hole),
       0,
       lines * 0.3,
       [HEAD, 1],

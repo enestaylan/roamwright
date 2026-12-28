@@ -138,7 +138,7 @@ const COLOUR = /* glsl */ `
           dark += 0.3 * sleeved * smoothstep(0.9, 1.0, row);
         }
       }
-      if (part == ${float(PART.sleeve)} && sewnHas(${float(SEWN.buttoned)}) && along > 400.0) {
+      if (FINE && part == ${float(PART.sleeve)} && sewnHas(${float(SEWN.buttoned)}) && along > 400.0) {
         // a cuff of two layers, into which the sleeve is gathered in little pleats
         float cuff = edge - ${float(CUFF)}, above = smoothstep(0.0, 6.0, cuff) * smoothstep(70.0, 8.0, cuff);
         tall += 1.1 * smoothstep(1.2, -1.2, cuff) + 1.6 * above * sin(atan(vLies.z, abs(vLies.x) - 0.3) * 13.0);
@@ -183,9 +183,9 @@ const COLOUR = /* glsl */ `
       }
       if (part == ${float(PART.sole)}) tall -= 0.9 * ridge(edge - 9.0, 1.1);
       // the threads themselves
-      float threads = (1.0 - smoothstep(0.35, 1.1, sewnHas(${float(SEWN.buttoned)}) ? size * 2.4 : size)) * smoothstep(0.0, 0.3, abs(ahead - 0.5));
+      float threads = (1.0 - smoothstep(0.35, 1.1, FINE && sewnHas(${float(SEWN.buttoned)}) ? size * 2.4 : size)) * smoothstep(0.0, 0.3, abs(ahead - 0.5));
       if (threads > 0.0) {
-        vec2 at = weft * (sewnHas(${float(SEWN.buttoned)}) ? 8.0 : 3.4); // (a shirt's threads are the finer)
+        vec2 at = weft * (FINE && sewnHas(${float(SEWN.buttoned)}) ? 8.0 : 3.4); // (a shirt's threads are the finer)
         float woven = denim ? sin((weft.x + weft.y) * 3.6) : knit ? sin(weft.x * 1.9 + 1.4 * abs(sin(weft.y * 1.25))) : sin(at.x) * sin(at.y);
         tall += threads * woven * (knit ? 0.35 : 0.07);
         diffuseColor.rgb *= 1.0 + threads * woven * (knit ? 0.12 : 0.07);
@@ -198,7 +198,7 @@ const COLOUR = /* glsl */ `
       thread = min(1.0, thread) * near_ * (1.0 - smoothstep(0.7, 2.2, size));
       gClothHeight += near_ * tall + thread * 0.25;
       // (light goes through pale cloth into its seams: they are no dark lines on it)
-      diffuseColor.rgb *= 1.0 - near_ * min(0.8, dark) * mix(1.0, 0.3, smoothstep(0.25, 0.8, dot(diffuseColor.rgb, vec3(0.3333))));
+      diffuseColor.rgb *= 1.0 - near_ * min(0.8, dark) * (FINE ? mix(1.0, 0.3, smoothstep(0.25, 0.8, dot(diffuseColor.rgb, vec3(0.3333)))) : 1.0);
       diffuseColor.rgb = mix(diffuseColor.rgb, jeans ? vec3(0.42, 0.2, 0.06) : diffuseColor.rgb * 0.72, thread * 0.75);
     }
   }
@@ -230,8 +230,10 @@ if (gNap > 0.0) {
  *
  * @param {object} shader What `onBeforeCompile` is given.
  * @param {{ value: import('three').Texture }} crumple A tile whose blue is how high creased cloth stands (cloth-textures.js, `crumple`).
+ * @param {object} [options]
+ * @param {boolean} [options.fine=false] For one who is seen at arm's length: a shirt has cuffs and finer threads, and pale cloth pale seams.
  */
-export function drawClothes(shader, crumple) {
+export function drawClothes(shader, crumple, { fine = false } = {}) {
   shader.uniforms.uCrumple = crumple;
   shader.vertexShader = shader.vertexShader
     .replace(
@@ -246,7 +248,7 @@ varying vec4 vSewn; varying vec3 vLies, vLiesOut; varying float vStuff, vPart; f
   vSewn = aSewn; vCut = aCut; vPart = aCut.y; vLies = position; vLiesOut = normal; vStuff = aTag / ${float(TAG_STEPS)};`,
     );
   shader.fragmentShader = shader.fragmentShader
-    .replace('#include <common>', `#include <common>\n${DECLARATIONS}`)
+    .replace('#include <common>', `#include <common>\nconst bool FINE = ${fine};\n${DECLARATIONS}`)
     .replace('#include <color_fragment>', `#include <color_fragment>\n${COLOUR}`)
     .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\n${ROUGH}`)
     .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${NORMAL}`)

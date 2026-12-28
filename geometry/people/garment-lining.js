@@ -24,20 +24,31 @@ const IN = 0.004, // how far within its cloth a garment's inner side lies (metre
  * @param {number} [o.below=Infinity] Under which height it is drawn, metres.
  */
 export function addLining(into, made, finish, build, { colour, kind, below = Infinity }) {
-  const { kept, corners, follows, light } = finish,
-    count = kept.length,
-    under = k => k < count && made.at[kept[k] * 3 + 1] < below,
+  const { kept, corners, moved, follows, light, dust } = finish,
+    under = k => k < kept.length && made.at[kept[k] * 3 + 1] < below,
     turned = [];
   for (let t = 0; t < corners.length; t += 3) {
     const [a, b, c] = [corners[t], corners[t + 1], corners[t + 2]];
     if (under(a) && under(b) && under(c)) turned.push(a, c, b);
   }
   if (!turned.length) return;
+  // only the points it needs
+  const used = [...new Set(turned)].sort((a, b) => a - b),
+    place = new Map(used.map((k, n) => [k, n]));
   putOn(
     into,
     { at: made.at.map((v, k) => v - made.normal[k] * IN), normal: made.normal.map(v => -v) },
     build,
-    { ...finish, corners: turned, rims: [], follows: follows.slice(0, count), light: light.map(v => v * LIGHT), lines: null },
+    {
+      kept: used.map(k => kept[k]),
+      corners: turned.map(k => place.get(k)),
+      moved: moved && used.flatMap(k => [moved[k * 3], moved[k * 3 + 1], moved[k * 3 + 2]]),
+      rims: [],
+      follows: used.map(k => follows[k]),
+      light: used.map(k => light[k] * LIGHT),
+      dust: used.map(k => dust[k]),
+      lines: null,
+    },
     { colour, tag: garmentTag(0.2, KIND[kind]), thick: 0 },
   );
 }

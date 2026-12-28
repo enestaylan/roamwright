@@ -380,21 +380,10 @@ export const GARMENTS_TODAY = Object.freeze({
     goes: 'gown',
     sewn: ({ hem, pocket }) => cutBytes(SEWN.buttoned | (pocket ? SEWN.pockets : 0), 9, hem),
     trims: on => {
-      const closed = on.clothing.open === false;
-      addFoldedCollar(
-        on,
-        closed
-          ? { open: 0.02, close: 0.003, belly: 0.0012 }
-          : { gap: gapOf(on.clothing.open ?? UNDONE), close: 0.006, spread: 0.7, belly: 0.0012 },
-      );
-      buttons(
-        on,
-        down(closed ? 1.42 : shutAt(on.clothing.open ?? UNDONE) - 0.035, (on.clothing.hem ?? 0.875) + 0.05, 0.085),
-        0,
-        on.clothing.button ?? 0xe4e0d6,
-        0.0052,
-      );
-      cuffButtons(on, on.clothing.button ?? 0xe4e0d6);
+      const { open = UNDONE, hem = 0.875, button = 0xe4e0d6, cuffs, collar } = on.clothing;
+      addFoldedCollar(on, { ...(open ? { gap: gapOf(open), close: 0.009, spread: 0.7 } : { open: 0.02, close: 0.003 }), ...collar });
+      buttons(on, down(open ? shutAt(open) - 0.035 : 1.42, hem + 0.05, 0.085), 0, button, 0.0052);
+      if (cuffs) cuffButtons(on, button);
     },
   },
   blazer: {

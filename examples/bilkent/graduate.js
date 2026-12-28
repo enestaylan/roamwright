@@ -87,6 +87,8 @@ export const person = {
       curved: 0.05,
       lined: 0.3,
       pocket: true,
+      cuffs: true,
+      collar: { close: 0.006, belly: 0.0012 },
       deep: 0.02,
       folds: 0.8,
       wide: 1.17,
@@ -122,6 +124,7 @@ export const person = {
   },
   person: {
     eyeWhites: 0.78,
+    earHollow: 0.6,
     weather: 0.12,
     oil: 0.6,
     warmth: 0.7,

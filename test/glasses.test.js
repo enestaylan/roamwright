@@ -3,6 +3,8 @@ import test from 'node:test';
 import { Vector3 } from 'three';
 import { GeometryBuilder } from '../geometry/builder/builder.js';
 import { face } from '../geometry/people/face-part.js';
+import { headForm } from '../geometry/people/head-form.js';
+import { seatsOf } from '../geometry/people/head-seats.js';
 import { glasses, lensOutline } from '../geometry/people/glasses-part.js';
 
 function made(told) {
@@ -64,4 +66,17 @@ test('farther off they have fewer triangles, and a word they do not know is refu
   const count = detail => made({ detail }).frame.index.count;
   assert.ok(count(1) < count(0) * 0.5 && count(2) < count(1));
   assert.throws(() => made({ lense: 1 }), /Did you mean "lens/);
+});
+
+test('behind the ear an arm goes down along the skull and stays outside of it', () => {
+  const { ear, behind, tip } = seatsOf();
+  assert.ok(ear[1] > behind[1] && behind[1] > tip[1] && ear[2] > behind[2]);
+  assert.ok(headForm.distance(...tip) > 0);
+  const from = [0.075, 0.02, -0.1],
+    hook = [
+      [0.074, 0.005, -0.115],
+      [0.07, -0.02, -0.119],
+    ],
+    { joints } = made({ fits: { ears: from, hook } });
+  assert.ok(placeOf(joints.tips[1]).distanceTo(new Vector3(...hook[1])) < 1e-6);
 });

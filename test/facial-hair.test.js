@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { beardOutline } from '../geometry/people/facial-hair.js';
+import { hangBeard } from '../geometry/people/far-beard.js';
+import { beardOutline, growMoustache } from '../geometry/people/facial-hair.js';
 import { BEARDS, beard, hairlineAt } from '../geometry/people/hair-cuts.js';
-import { cutOf } from '../geometry/people/hair-choice.js';
+import { cutOf, moustacheOf } from '../geometry/people/hair-choice.js';
 import { fromAfar } from '../geometry/people/person-hair.js';
 
 const FRONT = [0, -108, 80],
@@ -68,4 +69,49 @@ test('the side hair is combed to is the person`s own, whichever way the figure i
   assert.ok(longAt({ combed: 'left' }, 60) > longAt({ combed: 'left' }, -60) + 5);
   assert.ok(longAt({ combed: 'right' }, -60) > longAt({ combed: 'right' }, 60) + 5);
   assert.equal(longAt({ combed: 'left', mirrored: true }, -60), longAt({ combed: 'left' }, 60));
+});
+
+test('a sideburn joins a beard to the hair of the temple only where it is asked for', () => {
+  const beside = [66, 4, 22];
+  assert.ok(beard(...beside, { burns: 1 }) > beard(...beside, {}) + 0.3);
+});
+
+test('what a beard is behind the ear is told apart from its front', () => {
+  const ear = [60, -70, 4],
+    endOf = behind => beardOutline(100, { swell: 1.1, jaw: 80, behind }).endOf(ear, 0.4, []).slice(),
+    [plain, closed, broad] = [undefined, [0.8, 10], [1.2, 10]].map(endOf);
+  assert.ok(closed[1] > plain[1] + 30, 'it hangs less far before the ear than before the chin');
+  assert.ok(closed[0] < broad[0]);
+});
+
+test('a long beard is one closed body from afar, as long as near by, and a short one has none', () => {
+  const hung = beardLong => {
+    const points = [],
+      corners = [];
+    hangBeard(
+      { beard: { long: beardLong, full: 12, lift: 0.7, bend: 0.7, parts: {}, shape: { swell: 1.4 } }, colour: [0, 0, 0] },
+      { add: p => points.push(p.slice()) - 1, warp: (p, out) => p.map((v, k) => (out[k] = v)), colour: [0, 0, 0], corners },
+    );
+    return { points, corners };
+  };
+  assert.equal(hung(12).points.length, 0);
+  const { points, corners } = hung(90),
+    sides = new Map();
+  const short = Math.min(...points.map(p => p[1])) - beardOutline(90).low;
+  assert.ok(short > 0 && short < 25, `it ends ${short} mm above the tips of the longest hairs`);
+  for (let t = 0; t < corners.length; t += 3)
+    for (let k = 0; k < 3; k++) {
+      const side = [corners[t + k], corners[t + ((k + 1) % 3)]].join();
+      assert.ok(!sides.has(side), 'two triangles face against each other');
+      sides.set(side, true);
+    }
+  // only its upper rim is open, inside the jaw
+  const open = [...sides.keys()].filter(side => !sides.has(side.split(',').reverse().join()));
+  assert.ok(open.every(side => side.split(',').every(i => points[i][1] > -90)));
+});
+
+test('a moustache is as long, as broad and as high at its tips as it is told', () => {
+  assert.equal(typeof growMoustache, 'function');
+  const { long, tips } = moustacheOf({ moustache: { long: 70, tips: 12 } });
+  assert.deepEqual([long, tips], [70, 12]);
 });
