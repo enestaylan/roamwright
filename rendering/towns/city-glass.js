@@ -14,7 +14,7 @@
  */
 
 import { ROOM } from '../../geometry/builder/city-surface.js';
-import { screenLightRead } from '../light/screen-light.js';
+import { screenLightRead } from '../light/screen-light-read.js';
 import { shopGoods } from './city-shop-shader.js';
 import { cityVertex } from './city-surface-shader.js';
 import { mappedRoom } from '../materials/interior-mapping.js';

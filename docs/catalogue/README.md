@@ -30,6 +30,7 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 - [a lit window or a lamp's glass, for next to nothing](matter.md#a-lit-window-or-a-lamps-glass-for-next-to-nothing): `glowMesh`
 - [a low outcrop of bedded rock](matter.md#a-low-outcrop-of-bedded-rock): `beddedOutcrop`
 - [a map baked over a stretch of ground, for its shader to read](matter.md#a-map-baked-over-a-stretch-of-ground-for-its-shader-to-read): `bakeGroundMask`
+- [a material of one's own under the light of screens](matter.md#a-material-of-ones-own-under-the-light-of-screens): `screenLightUniforms`
 - [a model put together from coloured parts, as one mesh](matter.md#a-model-put-together-from-coloured-parts-as-one-mesh): `GeometryBuilder`
 - [a name that is read near by and fades far off](matter.md#a-name-that-is-read-near-by-and-fades-far-off): `createLabelRange`
 - [a near form that gives way to a far one without a jump](matter.md#a-near-form-that-gives-way-to-a-far-one-without-a-jump): `reachOf`
@@ -99,7 +100,6 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 - [the kinds of stuff a house is made of, to give each a material](matter.md#the-kinds-of-stuff-a-house-is-made-of-to-give-each-a-material): `tagGround`
 - [the layers of a rock, thick and thin, hard and soft](matter.md#the-layers-of-a-rock-thick-and-thin-hard-and-soft): `createBedProfile`
 - [the light of a low sun and the weather on a ground of my own](matter.md#the-light-of-a-low-sun-and-the-weather-on-a-ground-of-my-own): `createGroundLight`
-- [the light of screens and large signs on a street, in their own colours](matter.md#the-light-of-screens-and-large-signs-on-a-street-in-their-own-colours): `createScreenLight`
 - [the mottled colour of a bare hide](matter.md#the-mottled-colour-of-a-bare-hide): `blend`
 - [the place a part or a thing stands at, and which way it is turned](matter.md#the-place-a-part-or-a-thing-stands-at-and-which-way-it-is-turned): `standing`
 - [the plan of a maze, whole or in ruins, for hedges or walls](matter.md#the-plan-of-a-maze-whole-or-in-ruins-for-hedges-or-walls): `mazeWalls`
@@ -725,6 +725,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [the lamps of a school, an office, a shop, a workshop, a station: ceiling lights, spots, shades, exit signs](part.md#the-lamps-of-a-school-an-office-a-shop-a-workshop-a-station-ceiling-lights-spots-shades-exit-signs): `lightCase`
 - [the legs, feelers, eyes and hairs of an animal in a shell](part.md#the-legs-feelers-eyes-and-hairs-of-an-animal-in-a-shell): `chain`
 - [the light of lamps on a town's walls by night](part.md#the-light-of-lamps-on-a-towns-walls-by-night): `createLampWashMaterial`
+- [the light of screens and large signs on a street, in their own colours](part.md#the-light-of-screens-and-large-signs-on-a-street-in-their-own-colours): `createScreenLight`
 - [the lines of a playing court on a floor or a yard, by the measures of its game, or of a ring to fight in](part.md#the-lines-of-a-playing-court-on-a-floor-or-a-yard-by-the-measures-of-its-game-or-of-a-ring-to-fight-in): `courtPlan`
 - [the look of one of my people, with what their row says of all of them](part.md#the-look-of-one-of-my-people-with-what-their-row-says-of-all-of-them): `ofPeople`
 - [the nest of a large bird, a dragon or a swamp beast, on the ground, a tower or a crag](part.md#the-nest-of-a-large-bird-a-dragon-or-a-swamp-beast-on-the-ground-a-tower-or-a-crag): `stickNest`

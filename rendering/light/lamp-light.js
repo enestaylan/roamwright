@@ -6,7 +6,7 @@
  * @module
  */
 
-import { screenLightRead } from './screen-light.js';
+import { screenLightRead } from './screen-light-read.js';
 
 // the light a little before a surface, so that a wall has none from behind it, and none from over the lantern it comes from
 const LIT_FROM = /* glsl */ `vec4 pool = texture2D(uLampMap, (vStands.xz + turned.xz * 0.9 - uLampRect.xy) * uLampRect.zw);

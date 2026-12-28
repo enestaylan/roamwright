@@ -22,7 +22,7 @@ import { fillPixels } from '../../math/textures/surface-textures.js';
 import { cityColour, cityDeclarations, cityVertex } from './city-surface-shader.js';
 import { createProjectedMaterial, projectedVaryings, surfaceRelief } from '../materials/surface-projection.js';
 import { onCardOnly } from '../gpu/textures.js';
-import { screenLightRead, screenLightUniforms } from '../light/screen-light.js';
+import { screenLightRead, screenLightUniforms } from '../light/screen-light-read.js';
 
 const DETAIL = 256; // texels a side
 const CELLS = 5; // cracks part the tile into so many plates a side

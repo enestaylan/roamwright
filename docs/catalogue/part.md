@@ -8610,6 +8610,22 @@ scene.add(lampWashMesh(lampWashArrays(spots, [1, 0.5, 0.25]), wash));
 
 **Gives back:** The material.
 
+## The light of screens and large signs on a street, in their own colours
+
+`createScreenLight` of `rendering/light/screen-light.js`. The light that screens throw on the street: on the ground, the houses, the cars and the people, each in the colours that the screens show at that moment and from the side they stand on. Every time it is told to, the card reckons how bright each screen is by now, and from that the light at every few metres of the place and at several heights, once for all that stands there; a material then only looks it up, so forty screens cost a wall no more than one.
+
+```js
+import { createScreenLight } from 'roamwright/rendering/light/screen-light.js';
+
+const light = createScreenLight(screens, { bounds: { x0: -40, x1: 60, z0: -40, z1: 60 }, uniforms: city }); // `cityUniforms()`
+loop(({ seconds, renderer }) => {
+  screens.update(seconds);
+  light.update(renderer);
+});
+```
+
+**Gives back:** `update`, once a frame, reckons it as the screens are now, one of its heights after the other; all at once the first time, and where it is told `whole`. **Ends:** `dispose()`.
+
 ## The lines of a playing court on a floor or a yard, by the measures of its game, or of a ring to fight in
 
 `courtPlan` of `geometry/props/court-lines.js`. The lines of playing courts as data, and the part that paints them: basketball, volleyball, badminton, tennis and handball by their rules' own measures, or a court of a world's own told in the same words. A court lies along x, its middle at the joint.

@@ -230,6 +230,18 @@ const paved = bakeGroundMask({ x: -25, z: -25, width: 50, depth: 50, step: 0.5 }
 
 **Gives back:** The map and its rectangle.
 
+## A material of one's own under the light of screens
+
+`screenLightUniforms` of `rendering/light/screen-light-read.js`. How a surface reads the light that screens throw (`screen-light.js` reckons it): the uniforms it needs, dark until there are screens, and the shader's function that looks the light up by place and by the way a surface looks.
+
+```js
+import { screenLightRead, screenLightUniforms } from 'roamwright/rendering/light/screen-light-read.js';
+
+const uniforms = screenLightUniforms(); // shared with `createScreenLight`
+const fragment = `${screenLightRead}
+  vec3 lit(vec3 colour, vec3 at, vec3 way) { return colour * screenLightAt(at, way); }`;
+```
+
 ## A model put together from coloured parts, as one mesh
 
 `GeometryBuilder` of `geometry/builder/builder.js`. Build static or skinned triangle geometry from coloured parts. Workers can produce attribute arrays for a renderer on the main thread.
@@ -1145,22 +1157,6 @@ const lightGround = createGroundLight({
 ```
 
 **Gives back:** The step.
-
-## The light of screens and large signs on a street, in their own colours
-
-`createScreenLight` of `rendering/light/screen-light.js`. The light that screens throw on the street: on the ground, the houses, the cars and the people, each in the colours that the screens show at that moment and from the side they stand on. Every time it is told to, the card reckons how bright each screen is by now, and from that the light at every few metres of the place and at several heights, once for all that stands there; a material then only looks it up, so forty screens cost a wall no more than one.
-
-```js
-import { createScreenLight } from 'roamwright/rendering/light/screen-light.js';
-
-const light = createScreenLight(screens, { bounds: { x0: -40, x1: 60, z0: -40, z1: 60 }, uniforms: city }); // `cityUniforms()`
-loop(({ seconds, renderer }) => {
-  screens.update(seconds);
-  light.update(renderer);
-});
-```
-
-**Gives back:** `update`, once a frame, reckons it as the screens are now, one of its heights after the other; all at once the first time, and where it is told `whole`. **Ends:** `dispose()`.
 
 ## The mottled colour of a bare hide
 

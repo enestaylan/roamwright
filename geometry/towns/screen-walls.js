@@ -27,7 +27,8 @@ import { C } from '../builder/primitives.js';
 
 const SMOOTH = 0.5; // radians: a line that turns less than this between two pieces is one that bends, not one that is folded
 const LIGHT_PIECE = 11; // metres: a wider screen lights what is round it as several
-const STEEL = C(0x2a2c2e);
+const STEEL = C(0x2a2c2e),
+  POSTS = C(0x4a4d50);
 const LATTICE_STEP = 3.2; // metres between the posts of an open frame
 
 /**
@@ -168,7 +169,7 @@ function layFrame(faces, points, [y0, y1], { rim, deep }) {
 }
 
 function layLattice(faces, points, foot, [, top], deep) {
-  faces.use(SURFACE.metal, C(0x4a4d50), 0.4, 0);
+  faces.use(SURFACE.metal, POSTS, 0.4, 0);
   points.slice(1).forEach((to, i) => {
     const { frame, length } = wallFrame([points[i].x, points[i].z], [to.x, to.z], 0),
       wide = Math.max(1, Math.round(length / LATTICE_STEP)),

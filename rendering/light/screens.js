@@ -29,6 +29,7 @@ import { sineHash, sineHashOfThree } from '../../math/numbers/random.js';
 import { SCREEN_PALETTES, SCREEN_SHOTS, screenPictures } from './screen-pictures.js';
 import { createScreenSheet } from './screen-sheet.js';
 
+const BOARD = { color: 0x08090a, roughness: 0.42, metalness: 0, emissive: 0xffffff }; // what shows between the lamps
 const TEXELS = 4; // to a panel in the table the shader reads
 const NAME_STEP = 5; // from the first name of a panel to that of the next
 
@@ -105,7 +106,7 @@ export function createScreens(rows, { words, lines, palettes = SCREEN_PALETTES, 
       uScreenLevel: { value: level },
     },
     geometry = new THREE.BufferGeometry(),
-    material = new THREE.MeshStandardMaterial({ color: 0x08090a, roughness: 0.42, metalness: 0, emissive: 0xffffff });
+    material = new THREE.MeshStandardMaterial(BOARD);
   geometry.setAttribute('position', new THREE.BufferAttribute(face.position, 3));
   geometry.setAttribute('normal', new THREE.BufferAttribute(face.normal, 3));
   geometry.setAttribute('uv', new THREE.BufferAttribute(face.uv, 2));

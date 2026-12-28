@@ -19,5 +19,6 @@ export { createDrawnLights } from './drawn-lights.js';
 export { createLightShafts, shaftsAbout } from './light-shafts.js';
 export { SCREEN_HOURS, createLitScreens } from './lit-screens.js';
 export { createScreens } from './screens.js';
-export { createScreenLight, screenLightRead, screenLightUniforms } from './screen-light.js';
+export { createScreenLight } from './screen-light.js';
+export { screenLightRead, screenLightUniforms } from './screen-light-read.js';
 export { SCREEN_PALETTES, SCREEN_SHOTS } from './screen-pictures.js';

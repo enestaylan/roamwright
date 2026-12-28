@@ -15,53 +15,20 @@
  * ```
  *
  * The town's walls, its cars and its people read it by themselves (`cityUniforms`); a material of one's own takes `screenLightAt` into
- * its shader (`screenLightRead`).
+ * its shader (`screen-light-read.js`).
  *
- * @level matter
+ * @level part
  * @need the light of screens and large signs on a street, in their own colours
  * @module
  */
 
 import * as THREE from 'three';
 import { disposeFullScreen, fullScreen, quadCamera } from '../picture/post-quad.js';
+import { SCREEN_LIGHT_HEIGHTS } from './screen-light-read.js';
 import { screenPictures } from './screen-pictures.js';
 
-const LAYERS = 5; // heights at which the light is known
-const BASE = 3; // metres from the ground to the second of them; each further step is twice as long
+const { layers: LAYERS, base: BASE } = SCREEN_LIGHT_HEIGHTS;
 const EYES = [4, 3]; // places at which a piece of a screen is looked at for its mean colour
-
-/** What `screenLightAt` reads, dark until a {@link createScreenLight} fills it. */
-export function screenLightUniforms() {
-  const dark = new THREE.DataTexture(new Uint8Array(4), 1, 1);
-  dark.needsUpdate = true;
-  return {
-    uScreenLight: { value: dark },
-    uScreenLightRect: { value: new THREE.Vector4(0, 0, 1, 1) },
-    uScreenLightGrid: { value: new THREE.Vector4(0, 0, 0, 0) },
-  };
-}
-
-/** The declarations with `vec3 screenLightAt(vec3 at, vec3 way)`: the light that falls at a place of the world on a face turned that way, as a
- * share of what a white wall would throw back; without screens it costs one comparison. */
-export const screenLightRead = /* glsl */ `
-#ifndef SCREEN_LIGHT_READ
-#define SCREEN_LIGHT_READ
-uniform sampler2D uScreenLight; uniform highp vec4 uScreenLightRect, uScreenLightGrid;
-vec3 screenLightAt(vec3 at, vec3 way) {
-  if (uScreenLightGrid.w <= 0.0) return vec3(0.0);
-  vec2 p = (at.xz - uScreenLightRect.xy) * uScreenLightRect.zw, edge = smoothstep(0.0, 0.04, p) * smoothstep(1.0, 0.96, p);
-  if (edge.x * edge.y <= 0.0) return vec3(0.0);
-  p = clamp(p, uScreenLightGrid.xy, 1.0 - uScreenLightGrid.xy);
-  float layer = clamp(log2(1.0 + max(at.y - uScreenLightGrid.z, 0.0) / ${BASE.toFixed(1)}), 0.0, ${(LAYERS - 1).toFixed(1)} - 0.001), low = floor(layer), up = layer - low;
-  vec4 turned = vec4(way, 1.0); vec3 shone;
-  for (int i = 0; i < 3; i++) {
-    float x = (float(i) + p.x) / 3.0;
-    shone[i] = dot(mix(textureLod(uScreenLight, vec2(x, (low + p.y) / ${LAYERS}.0), 0.0), textureLod(uScreenLight, vec2(x, (low + 1.0 + p.y) / ${LAYERS}.0), 0.0), up), turned);
-  }
-  return max(shone, 0.0) * edge.x * edge.y * uScreenLightGrid.w;
-}
-#endif
-`;
 
 const corner = /* glsl */ `void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }`;
 
@@ -102,10 +69,10 @@ void main() {
 /**
  * Makes the light of screens.
  *
- * @param {ReturnType<typeof import('./screens.js').createScreens>} screens
+ * @param {ReturnType<typeof import('./screens.js').createScreens>} screens Whose light it is: their `lights`, `{ panel, middle, along, half, part }`, and `uniforms` are read.
  * @param {object} o
  * @param {{ x0: number, x1: number, z0: number, z1: number }} o.bounds The part of the place it is reckoned for, metres.
- * @param {object} o.uniforms Those that the materials share, with {@link screenLightUniforms} among them, as `cityUniforms` has; it fills them.
+ * @param {object} o.uniforms Those that the materials share, with {@link rendering/light/screen-light-read!screenLightUniforms screenLightUniforms} among them, as `cityUniforms` has; it fills them.
  * @param {number} [o.foot=0] The ground's height.
  * @param {number} [o.cell=2.5] Metres from one place to the next.
  * @param {number} [o.strength=1] Of the light, for a scene whose screens are drawn darker than they shine.
