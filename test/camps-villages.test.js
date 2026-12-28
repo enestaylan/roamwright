@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { createStoodGroup } from '../rendering/props/stood-group.js';
 import * as THREE from 'three';
 import {
   CAMP_PART_DEFAULTS,
@@ -350,4 +351,44 @@ test('ring camps, army camps, scatter camps, pickets, wagon forts and staged cam
   assert.equal(culledSpace.nearGroups[0].group.children.length, 1);
 
   mat.dispose();
+});
+
+test('a camp part stands things from rows of data on its own ground, in its own frame', async () => {
+  const houseKit = createHouseKit({ shapes }),
+    mat = new THREE.MeshBasicMaterial(),
+    kitMeshes = createHouseKitMeshes({ materials: { stone: mat, rubble: mat, wood: mat }, kitNew: houseKit.kitNew }),
+    space = { id: 'stand', group: new THREE.Group(), nearGroups: [], ticks: [] },
+    part = createCampPart({
+      ...{ space, spot: { x0: 100, z0: -50, Y: () => 7 }, getEye: () => new THREE.Vector3() },
+      ...{ kitNew: houseKit.kitNew, kitAt: houseKit.kitAt, kitStatic: kitMeshes.kitStatic, kitInstanced: kitMeshes.kitInstanced },
+      ...{ farTintedMaterial: () => mat, farMeshMaterial: mat },
+    });
+  part.stand([{ kind: 'cairn', x: 4, z: 6 }]);
+  await part.raise(async () => {});
+  const box = new THREE.Box3().setFromObject(part.group),
+    middle = box.getCenter(new THREE.Vector3());
+  assert.ok(Math.hypot(middle.x - 104, middle.z + 44) < 0.6, 'it stands at its place of the frame');
+  assert.ok(Math.abs(box.min.y - 7) < 0.4 && box.max.y > 7.3, 'and on the ground there');
+});
+
+test('things and houses from rows stand in one group that is hung nowhere yet, a few made between two frames', async () => {
+  const calls = [],
+    set = {
+      Y: () => 0,
+      build: make => make({}, () => 0.5),
+      block() {},
+      finishPaced: async (breathe, group, enter) => calls.push(['finished', group.name, enter]),
+    },
+    group = await createStoodGroup(
+      set,
+      {
+        name: 'the camp',
+        buildings: [{ kind: 'tower' }, { kind: 'gable' }],
+        raiseHouses: (_, [{ kind }]) => calls.push(kind),
+        more: into => calls.push(into.name),
+      },
+      async () => calls.push('frame'),
+    );
+  assert.deepEqual(calls, ['tower', 'frame', 'gable', 'frame', 'the camp', ['finished', 'the camp', false]]);
+  assert.equal(group.parent, null);
 });

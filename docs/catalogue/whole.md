@@ -365,6 +365,29 @@ scene.add(supper());
 
 **Gives back:** `solid(name, build, meta)`: a maker of a prop in one piece. `since(group, step)`: a prop that changes with the seconds it has been shown. `shed(name, light)`: a maker of a light with no body. `moving(name, make, how)`: a maker of a prop that has an `update` of its own. `sinceCue(name)`: how long ago a scene cued something.
 
+## A prop that is moved by a scene's cues: lifted, tipped, opened, set down again
+
+`createPosedProp` of `rendering/props/posed-prop.js`. A prop whose parts go from one place to another when they are told to, and not by the clock: a box that is lifted, tipped and set down as a scene's cues say so, a lid somebody takes off, a gate that is let fall. The places have names; a part goes to a named one in its own time, from wherever it is.
+
+```js
+import { MeshStandardMaterial, Scene } from 'three';
+import { createPosedProp } from 'roamwright/rendering/props/posed-prop.js';
+
+const box = createPosedProp(
+  [
+    { name: 'box', build: [{ thing: 'crate' }], poses: { up: { y: 0.8 }, tipped: { y: 0.8, roll: 2 } }, takes: 0.7 },
+    { name: 'lid', build: [{ thing: 'mapSheet' }], at: [0, 0.5, 0], poses: { off: { x: 0.9, y: -0.5 } }, takes: 0.5, arcs: 0.2 },
+  ],
+  { material: new MeshStandardMaterial({ vertexColors: true }) },
+);
+new Scene().add(box.group);
+box.go('off', 'lid'); // when its cue comes
+box.update(1 / 60); // every frame
+box.set('rest'); // as it stood
+```
+
+**Gives back:** `go` sends a part to a pose, every part that has it if none is named; `set` puts it there at once; `update` moves them, and makes nothing.
+
 ## A prop that opens, slides or drops by itself in a scene: a door, a lid, a ramp
 
 `createMovingProp` of `rendering/props/moving-prop.js`. A prop some parts of which move by themselves while it is seen: a door that opens and is slammed, a ship's ramp run out and let fall, a lid, a drawer, what hangs and swings. Each part is a list of things or a shape of its own, and the way it goes is rows of data.

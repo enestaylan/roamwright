@@ -50,3 +50,4 @@ export { createOpenPools } from './open-pools.js';
 export { createWaterJets } from './water-jets.js';
 export { WATER_LAYER, WATER_ORDER, waterMesh } from './water-meshes.js';
 export { createReefSurf } from './reef-surf.js';
+export { createSurgeFront } from './surge-front.js';

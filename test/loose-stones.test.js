@@ -2,11 +2,12 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
 import { GB } from '../geometry/builder/builder.js';
+import { stone as stonePart } from '../geometry/props/rock-parts.js';
 import { drawStonesWith, partStones } from '../geometry/stones/loose-stones.js';
 import { KIT_KEYS } from '../geometry/builder/house-kit-palette.js';
 import { TRS } from '../geometry/builder/primitives.js';
 import { MASS_KIND, enterStone, looseStones, stonesNoted } from '../geometry/stones/stone-family.js';
-import { settleStonesUnder } from '../geometry/stones/stone-rest.js';
+import { settleStones, settleStonesUnder } from '../geometry/stones/stone-rest.js';
 import { stoneShape } from '../geometry/stones/stones.js';
 import { createHouseKitMeshes } from '../rendering/towns/house-kit-meshes.js';
 
@@ -108,4 +109,17 @@ test('what is built as one uncut stone is drawn with the rock, and what is built
   const { built, stones } = partStones(builder.parts(false));
   assert.equal(built.position.length, stones.position.length);
   assert.ok(Math.min(...stones.position.filter((_, i) => i % 3 === 1)) > 1.7);
+});
+
+test('a stone that is rooted in the rock stays as it is told where a loose one is let down into the slope', () => {
+  const slope = x => x * 0.4,
+    topOf = rooted => {
+      const kit = new GB();
+      stonePart(kit, { rooted, made: 'block', wide: 3, high: 4, deep: 3, sunk: 0.25, level: 0.1 });
+      settleStones(kit, slope);
+      const { position } = kit.parts();
+      return Math.max(...position.filter((_, i) => i % 3 === 1));
+    };
+  assert.ok(Math.abs(topOf(true) - 4) < 1e-4);
+  assert.ok(Math.abs(topOf(false) - 4) > 0.1);
 });

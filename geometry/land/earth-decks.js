@@ -55,3 +55,51 @@ export function fileRowDecks(rows, decks, { span = 4, surface = 'earth' } = {}) 
   decks.push(...filed);
   return filed;
 }
+
+/**
+ * Files the surface of a ridge as decks across it as well as along it: at each row a strip between each two points of it, sloped as the flank runs
+ * from the one to the other, so that a body on the flank stands on it as on the crest.
+ * @param {number[][][]} rows - Rows of as many points each, `[x, y, z]`, along the ridge.
+ * @param {object[]} decks - The list they are filed in.
+ * @param {string} [surface] - What is walked on.
+ * @returns {{ deck: object, ends: number[][][], span: number }[]} Each deck with the points at its two ends and the metres between them, for what moves the
+ *   rows (`createPosedEarth`).
+ */
+export function fileRidgeDecks(rows, decks, surface = 'earth') {
+  const links = [];
+  for (let i = 0; i < rows.length; i++) {
+    const row = rows[i],
+      next = rows[Math.min(rows.length - 1, i + 1)],
+      before = rows[Math.max(0, i - 1)],
+      mid = (row.length - 1) >> 1,
+      wide = Math.hypot(next[mid][0] - before[mid][0], next[mid][2] - before[mid][2]) / (next === before ? 1 : 2);
+    for (let j = 0; j + 1 < row.length; j++) {
+      const [ax, ay, az] = row[j],
+        [bx, by, bz] = row[j + 1],
+        [dx, dz] = [bx - ax, bz - az],
+        span = Math.hypot(dx, dz) || 1,
+        deck = {
+          ...{ x: (ax + bx) / 2, z: (az + bz) / 2, hx: wide / 2 + 0.3, hz: span / 2 + 0.05 },
+          ...{ c: dz / span, s: dx / span, y: (ay + by) / 2, k: (by - ay) / span, surface },
+        };
+      decks.push(deck);
+      links.push({ deck, ends: [[row[j]], [row[j + 1]]], span });
+    }
+  }
+  return links;
+}
+
+/**
+ * The deck of a level top: a rectangle within its outline.
+ * @param {{ x: number, z: number, wide: number, stretch?: number, bearing?: number }} form - Its middle, its radius across its bearing, and along it
+ *   that times `stretch`.
+ * @param {number} y - Its height.
+ * @param {object} [options]
+ * @param {number} [options.share] - What share of those radii it covers.
+ * @param {string} [options.surface]
+ * @returns {object}
+ */
+export const topDeck = ({ x, z, wide, stretch = 1, bearing = 0 }, y, { share = 0.56, surface = 'earth' } = {}) => ({
+  ...{ x, z, hx: wide * stretch * share, hz: wide * share * 0.9 },
+  ...{ c: Math.cos(bearing), s: -Math.sin(bearing), y, surface },
+});

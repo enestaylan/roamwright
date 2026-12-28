@@ -31,3 +31,21 @@ export function easedKeys(keys, time, out = []) {
   for (let i = 1; i < from.length; i++) out[i - 1] = from[i] + (to[i] - from[i]) * share;
   return out;
 }
+
+/**
+ * Where a thing is that was told to go to one place after another, each way begun gently and ended so, a later order breaking in on an earlier one: a
+ * ship under way that strikes, a lift called to another floor.
+ *
+ * @param {number[][]} moves `[time, seconds, to]` each, by time: when it is told, how long the way would take, and where to.
+ * @param {number} [first=0] Where it is before the first.
+ * @returns {(time: number) => number} Where it is then.
+ */
+export function easedMoves(moves, first = 0) {
+  return time => {
+    let at = first;
+    moves.forEach(([from, seconds, to], i) => {
+      if (time > from) at += (to - at) * sstep(from, from + seconds, Math.min(time, moves[i + 1]?.[0] ?? Infinity));
+    });
+    return at;
+  };
+}

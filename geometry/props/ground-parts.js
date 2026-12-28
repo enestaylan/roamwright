@@ -1,6 +1,6 @@
 /**
  * What grows and is thrown up on open ground: tufts of grass with flowers among them, over a mound or on the level, the nest of a colony of
- * ants with its runs, and a heap of wet earth.
+ * ants with its runs, a heap of wet earth, and what has run or been trodden into a floor.
  *
  * ```js
  * import { graveMound } from 'roamwright/geometry/props/grave-parts.js';
@@ -12,7 +12,7 @@
  * ```
  *
  * @level part
- * @need grass and flowers on a mound, a roof or a plot, and the nest of ants; a heap of mud that slumps
+ * @need grass and flowers on a mound, a roof or a plot, and the nest of ants; a heap of mud that slumps; a stain of blood, soot or mud on a deck or a floor
  * @module
  */
 import { Matrix4 } from 'three';
@@ -217,5 +217,46 @@ export const mudPile = definePart(
       });
     within(into, 'clay', own, builder => ringed(builder, rings, wet));
     return { top: standAt(own, [0, high, 0], wide * narrow, wide * narrow) };
+  },
+);
+
+/**
+ * What has soaked, burned or been trodden into a floor: ragged, thickest in its middle, its rim going over into the colour of the floor under it. It lies level at
+ * its joint. No joints.
+ */
+export const floorStain = definePart(
+  'floorStain',
+  {
+    wide: [0.8, 0.01, 60, 'm'],
+    deep: [null, 0.01, 60, 'm'], // as wide, if not said
+    ragged: [0.28, 0, 0.6], // how far its rim runs in and out, a share of its breadth
+    up: [0.012, 0, 0.2, 'm'], // over the floor
+    color: [0x3e0c0a],
+    floor: [0x6a5844], // the colour it goes over into
+    stuff: ['wood'],
+  },
+  (into, own) => {
+    const { wide, ragged, up, stuff, detail, seed } = own,
+      deep = own.deep ?? wide,
+      chance = mulberry32(seed),
+      [first, second] = [chance() * TAU, chance() * TAU],
+      [stain, floor] = [C(own.color), C(own.floor)],
+      sides = detail ? 14 : 24,
+      rings = detail ? [0.45, 0.8, 1] : [0.3, 0.55, 0.75, 0.9, 1],
+      corners = [[0, up, 0, 0, 1, 0, stain]],
+      triangles = [];
+    for (const [k, out] of rings.entries())
+      for (let i = 0; i < sides; i++) {
+        const angle = (i / sides) * TAU,
+          reach = (out / 2) * (1 + ragged * out * (0.6 * Math.sin(3 * angle + first) + 0.4 * Math.sin(7 * angle + second))),
+          gone = clamp(out ** 2.4 * (0.85 + 0.15 * Math.sin(5 * angle + second)), 0, 1),
+          next = 1 + k * sides + ((i + 1) % sides),
+          here = 1 + k * sides + i;
+        corners.push([Math.sin(angle) * reach * wide, up, Math.cos(angle) * reach * deep, 0, 1, 0, stain.map((v, c) => v + (floor[c] - v) * (k + 1 < rings.length ? gone : 1))]); // prettier-ignore
+        if (!k) triangles.push(0, here, next);
+        else triangles.push(here - sides, here, next, here - sides, next, next - sides);
+      }
+    within(into, stuff, own, builder => writeShared(builder, corners, triangles, [1, 1, 1]));
+    return {};
   },
 );

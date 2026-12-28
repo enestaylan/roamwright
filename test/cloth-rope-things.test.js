@@ -8,7 +8,7 @@ import { boundCloth, cover } from '../geometry/props/bound-cloth.js';
 import { CLOTH } from '../geometry/props/cloth-kinds.js';
 import { clothSheet, threads } from '../geometry/props/cloth-sheet.js';
 import { standing } from '../geometry/props/craft.js';
-import { flag, hanging, pole } from '../geometry/props/hanging-parts.js';
+import { flag, hanging, pole, polePair } from '../geometry/props/hanging-parts.js';
 import { net, rope } from '../geometry/props/rope-parts.js';
 import { buildThing } from '../geometry/props/thing-kinds.js';
 
@@ -127,6 +127,11 @@ test('a net has holes, and what is bound in cloth lies on the ground', () => {
     near(lies.high[0] - lies.low[0], 1.75, 0.05, shape);
   }
   assert.throws(() => boundCloth(new GB(), { shape: 'knot' }), /shroud.*knot/s);
+  const roll = made(into => boundCloth(into, { shape: 'roll', long: 0.7, stuffed: 0x9a8a5a }));
+  assert.ok(roll.high[0] - roll.low[0] > 0.8, 'its straw sticks out at both ends');
+  assert.ok(roll.low[1] > -0.02, 'and lies on the ground');
+  const { joints } = made(into => polePair(into, { wide: 1.5, high: 0.7, thick: 0.05, sunk: 0.1, rail: true }));
+  assert.ok(placeOf(joints.across).y > placeOf(joints.rail).y, 'what is laid across the rail lies on it');
   const over = made(into => cover(into, { fits: { wide: 2, deep: 1 }, hangs: 0.5 }));
   near(over.low[1], -0.5, 0.06, 'a cover hangs down its sides');
   assert.ok(over.high[0] - over.low[0] > 2);

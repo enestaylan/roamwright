@@ -95,6 +95,17 @@ const eased = share => share * share * (3 - 2 * share);
 const bell = (off, wide) => Math.exp(-((off / wide) ** 2));
 
 /**
+ * A level top with a rounded fall on either side of it: a swell between two places.
+ *
+ * @param {number} value
+ * @param {number} from Where its top begins, and
+ * @param {number} to where it ends.
+ * @param {number} fade How far beyond either it is down to 0.
+ * @returns {number} 1 along the top, 0 past the falls.
+ */
+const plateau = (value, from, to, fade) => Math.cos((Math.PI / 2) * clamp(Math.max(from - value, value - to) / fade, 0, 1)) ** 2;
+
+/**
  * What is left of a number over the whole one below it: a phase wrapped to a turn.
  *
  * @param {number} x
@@ -110,4 +121,4 @@ const fraction = x => x - Math.floor(x);
  */
 const toByte = value => clamp(Math.round(value), 0, 255);
 
-export { angleDiff, bell, clamp, eased, fraction, lerp, melted, rectMask, sstep, stepTowards, TAU, toByte };
+export { angleDiff, bell, clamp, eased, fraction, lerp, melted, plateau, rectMask, sstep, stepTowards, TAU, toByte };

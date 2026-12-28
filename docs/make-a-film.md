@@ -98,6 +98,10 @@ The gaits are `plain`, `march`, `measured`, `stately`, `commanding`, `loping`, `
 
 `walk` they take by themselves.
 
+Bursts that go on, by turns at many places (`burstSteps`) or all along a front that comes on (`frontSteps`), are written for you by
+`runtime/films/burst-steps.js`. A film along a hall or a shore that lies aslant takes its marks from `runtime/films/turned-marks.js`, and
+people who share a race, a faction or a book their entries of the cast from `personOf` of `runtime/films/cast-rows.js`.
+
 Many steps of one walk are written for you by `runtime/films/script-ways.js`; spread them into the script.
 
 ```js

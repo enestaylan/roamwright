@@ -24,7 +24,7 @@ import { STONE_KINDS, stoneBody } from '../stones/stone-body.js';
 import { enterStone } from '../stones/stone-family.js';
 import { gravelStone, stoneShape } from '../stones/stones.js';
 import { weatheredBody } from '../shapes/weathered-body.js';
-import { standAt, within } from './craft.js';
+import { standAt, within, withinRock } from './craft.js';
 
 const STONE = 0x8a8173,
   PLAINER = [{}, { chips: 1, stepped: 0 }, { chips: 0, stepped: 0, breaks: 4, skin: 4 }], // near, across a clearing, far
@@ -97,6 +97,7 @@ export const stone = definePart(
     level: [0, 0, 0.9], // how much of its height is sheared off, so that its top is level; `high` is what is left
     falls: [0, 0, 4], // metres down for each metre to its right that the cut slopes, beyond the level part
     fallsFrom: [0, -40, 40, 'm'], // from where on: right of its middle, or left of it under 0
+    rooted: [false], // it stands out of the living rock: it stays as it is told where loose stones are let down into a slope (`settleStones`)
     stuff: ['rock'],
   },
   (into, own) => {
@@ -129,10 +130,13 @@ export const stone = definePart(
       tall = (max.y - min.y) * (1 - own.level),
       scale = over / (tall * (1 - sunk));
     if (own.level) sheared(shape, x => min.y + tall - (own.falls * Math.max(0, x * size - own.fallsFrom)) / scale);
-    enterStone(shape, made);
-    within(into, stuff, own, builder =>
-      builder.add(shape, C(own.stone, mottled, chance), TRS(0, -min.y * scale - (over * sunk) / (1 - sunk), 0, size, scale, size, 0, lean)),
-    );
+    const write = builder =>
+      builder.add(shape, C(own.stone, mottled, chance), TRS(0, -min.y * scale - (over * sunk) / (1 - sunk), 0, size, scale, size, 0, lean));
+    if (own.rooted) withinRock(into, own, write);
+    else {
+      enterStone(shape, made);
+      within(into, stuff, own, write);
+    }
     return { top: standAt(own, [0, over, Math.sin(lean) * over], wide * 0.6, deep * 0.6) };
   },
 );

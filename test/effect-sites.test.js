@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { PerspectiveCamera, Scene, Vector3 } from 'three';
-import { FLAME_KINDS, createFlameSources } from '../rendering/light/flame-sources.js';
+import { FLAME_KINDS, createFlameSources, fireSitesAlong } from '../rendering/light/flame-sources.js';
 import { createFireLightWatch, hourShadow } from '../rendering/light/fire-light-watch.js';
 import { shakeCamera } from '../rendering/effects/particle-emitters.js';
 import {
@@ -279,4 +279,14 @@ test('a wreck burns in several places, its smoke over some of its fires', () => 
   assert.ok(new Set(fires.map(({ size }) => size)).size === 6, 'no two alike');
   for (const column of smoke) assert.ok(fires.some(({ x, y, z }) => x === column.x && z === column.z && column.y >= y + 8));
   assert.deepEqual(wreckFires({ x: 0, z: 0, ground: () => 4, seed: 11 }), wreckFires({ x: 0, z: 0, ground: () => 4, seed: 11 }));
+});
+
+test('a line of fires is greatest at its middle and gives smoke off some', () => {
+  const sites = fireSitesAlong({ x: 10, y: 2, z: 5, turn: Math.PI / 2, long: 12, wide: 0, uneven: 0, more: { far: 260 } }),
+    [fires, smoke] = ['fire', 'smoke'].map(kind => sites.filter(({ type }) => type === kind));
+  assert.deepEqual([fires.length, smoke.length], [6, 2]);
+  assert.ok(fires[2].size > fires[1].size && fires[1].size > fires[0].size);
+  assert.ok(fires.every(({ x, z, y }) => Math.abs(z - 5) < 1e-9 && Math.abs(x - 10) <= 6 && y === 2));
+  assert.ok(smoke.every(({ y, far }) => y === 5 && far === 260));
+  assert.equal(fireSitesAlong({ x: 0, y: 0, z: 0, smokes: 0 }).length, 6);
 });

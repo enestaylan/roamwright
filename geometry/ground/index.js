@@ -5,3 +5,4 @@ export { nearestPathPoint, pathBox, pathSections } from './path-field.js';
 export { boundsFooting, boundsGroundSpan, rectFooting, rectGroundSpan } from './footing.js';
 export { addRampDeck } from './ramp-deck.js';
 export { packCellMask } from './cell-mask.js';
+export { bentLanes, toLane } from './bent-lanes.js';
