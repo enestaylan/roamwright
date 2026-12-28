@@ -21,6 +21,7 @@ export async function raiseHarbour(world) {
     fleet = createMooredFleet({
       kit: createShipKit({ hash: createHash(seed) }),
       moorings,
+      runOrHere: world.workers?.runOrHere,
       materials: { wood: createTimberMaterial(), cloth: materials.cloth, glass: materials.glass },
     }),
     moor = (kind, x, z, turn, ship = kind) => moorings.moor(ship, x, 0, z, turn, SHIP_PRESETS[kind].len * (0.92 + chance() * 0.16), chance),

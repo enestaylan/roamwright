@@ -50,10 +50,11 @@ export function rect(pen, place, colour) {
  * @param {string | CanvasGradient} colour
  * @param {readonly [number, number]} [part=[0, TURN]] Where it begins and ends, radians clockwise from the right.
  */
-export function round(pen, [x, y, across, down], colour, [from, to] = [0, TURN]) {
+export function round(pen, place, colour, part = [0, TURN]) {
   pen.fillStyle = colour;
+  const [x, y, across, down] = place;
   pen.beginPath();
-  pen.ellipse(x, y, across, down, 0, from, to);
+  pen.ellipse(x, y, across, down, 0, ...part);
   pen.fill();
 }
 

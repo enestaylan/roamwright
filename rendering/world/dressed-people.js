@@ -22,6 +22,7 @@ import { createBodyOrders } from '../../runtime/workers/figure-orders.js';
 import { drawClothes } from '../materials/clothes-surface.js';
 import { paintPersonTexturesBy, personTexturesPainted } from '../materials/person-textures.js';
 import { createSurfaceMaterialFactory } from '../materials/surface-material.js';
+import { walkerAsked } from '../people/crowd-batches.js';
 import { createCrowdSystem } from '../people/crowd-system.js';
 import { creaseTile } from '../materials/sewn-clothes.js';
 
@@ -54,11 +55,16 @@ function headMaterials() {
  * @param {number[]} [options.hair] Their hair instead.
  * @param {{ count?: number, within?: number } | null} [options.nearHeads] How many of the nearest get a head of their own, and within how many metres; null for
  *   none. Without workers nobody does.
- * @returns {(options: object) => ReturnType<typeof createCrowdSystem>} What `standWorldPeople` takes as `createCrowds`; its `looks` are those its rows may name.
+ * @returns {(options: object) => ReturnType<typeof createCrowdSystem>} What `standWorldPeople` takes as `createCrowds`; its `looks` are those its rows may name,
+ *   and `sendAhead(workers, kinds)` sends for the first of their bodies before there is a crowd.
  */
 export function dressedPeople({ looks, city, skins, hair, nearHeads = {} }) {
   const told = looks.map(({ name, ...look }) => [name, look]);
-  return Object.assign(createCrowds, { looks: told });
+  return Object.assign(createCrowds, { looks: told, sendAhead });
+  function sendAhead(workers, kinds) {
+    const table = todaysCrowd({ looks, city, kinds }).looks;
+    createBodyOrders(workers, { lookJob: TODAY_JOBS.look }).orderAhead(...walkerAsked(table, kinds));
+  }
   function createCrowds({ workers = null, kinds, ...options }) {
     const { fars, pickSkinHair, ...dressed } = todaysCrowd({ looks, city, kinds }),
       pooled = !!workers?.pooled();

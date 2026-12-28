@@ -6,7 +6,7 @@
  * @module
  */
 
-const NAMED = /(\bfrom\s*|^\s*import\s*)(['"])([^'"\n]+)\2/gm,
+const NAMED = /(\bfrom\s*|^\s*import\s*|\bimport\(\s*)(['"])([^'"\n]+)\2/gm,
   BY_PATH = /^(\.{0,2}\/|[a-z]+:)/,
   COMMENT = /^\s*(\*|\/\/|\/\*)/;
 
@@ -16,7 +16,8 @@ const isTold = (text, at) => COMMENT.test(text.slice(text.lastIndexOf('\n', at -
 /**
  * Prepares a worker's script: every module below it is given anew from its text, with the names of `imports` written out as addresses. The page asks for
  * each module once, and however many workers it starts, they ask the network for none of them again: a browser refuses a page some thousands of
- * requests at a time, which a dozen workers of a few hundred modules pass, and then a worker does not start.
+ * requests at a time, which a dozen workers of a few hundred modules pass, and then a worker does not start. What a module loads only when it is asked to
+ * (`import('./later.js')`) is prepared with the rest; the modules may not import one another in a ring.
  *
  * @param {string|URL} entry The worker's module.
  * @param {Record<string, string|URL>} imports What the names stand for; what they lead to is loaded from where it is. One that ends with `/` stands for a
