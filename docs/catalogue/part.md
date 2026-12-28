@@ -573,7 +573,7 @@ building.rooms.map(room => room.name); // ['hall']
 building.doors[0].b; // null: it leads out of doors
 ```
 
-**Gives back:** All in the plan's own frame, metres, heights counted from its ground floor. A `room` has its `parts`, its `round`, `y` and `height`, its stuffs and the `cell` it belongs to: rooms with no floor between them are one cell. A `wall` has its two rooms `a` and `b` (null: out of doors), the line `from` `to` with b to its right, its `kind` ('wall', 'open', 'glass' or 'outer'), and its `holes`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js).
+**Gives back:** All in the plan's own frame, metres, heights counted from its ground floor. A `room` has its `parts`, its `round`, `y` and `height`, its stuffs and the `cell` it belongs to: rooms with no floor between them are one cell. A `wall` has its two rooms `a` and `b` (null: out of doors), the line `from` `to` with b to its right, its `kind` ('wall', 'open', 'glass' or 'outer'), and its `holes`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/ground.js](../../examples/bilkent/ground.js).
 
 ## A cabin, a hold or an oar deck that one can go down into, under the decks of a ship
 
@@ -2347,6 +2347,23 @@ const kit = { f: { water: 0, world: (u, v) => [u, -v] }, Y: () => 4, solid: () =
 
 **Gives back:** Sixteen numbers a tree, its place in the land; a tree of scale 1 is an old one of full height.
 
+## A haircut with clipped sides, a parting and a front line of one's own
+
+`cutOf` of `geometry/people/hair-choice.js`. Which hair somebody has: the cut and the beard their look asks for, a parting of their own, how long it is, how a barber clipped its sides and which side it is combed over to.
+
+```js
+import { cutOf } from 'roamwright/geometry/people/hair-choice.js';
+import { createPerson } from 'roamwright/rendering/people/person.js';
+
+const wearing = hair => scene.add(createPerson({ person: { hair } }).group);
+wearing({ cut: 'combed', combed: 'left', fade: { from: 98, to: -6, sides: 9 }, quiff: 7 }); // brushed up and over, the sides clipped
+wearing({ cut: 'combed', combed: 'right', hairline: { temples: 6 } }); // flat to the other side, all of one length
+wearing({ cut: 'curly', fade: { from: 60, to: 5, least: 0.5 }, hairline: { square: 1, edge: 4 } }); // curls over a high fade, lined with a blade
+cutOf({ cut: 'short', fade: { from: 60, to: 5 } }).long(76, 10, -20); // how long it is over the ear, millimetres, for a cap to sit on
+```
+
+**Gives back:** The cut; null for a bald head.
+
 ## A hall or a cave hewn out of columns of rock
 
 `hewnHall` of `geometry/rooms/hewn-hall.js`. A hall hewn out of rock that stands in columns: wherever `openAt` says there is room over the floor the columns are cut away, their ends broken overhead and worn level underfoot. `createRoomHewn` cuts a passage out of plain rock instead.
@@ -3017,6 +3034,25 @@ const { top } = turnedMass(site, { shape: [[9, 0], [8, 1], [5.4, 18], [7.4, 19],
 shards(site, { count: 40, wide: 26, inner: 9, high: 6, falls: 0.7 });
 ```
 
+## A long beard with an outline, or a moustache
+
+`beardOutline` of `geometry/people/facial-hair.js`. A beard that has a form of its own, and a moustache: what person-hair.js grows for a beard whose row in hair-cuts.js says its `shape`, and for a look with a `moustache`. A short beard is hair of one length and lies as it grows; a long one is combed, and is known by its outline. So here every lock knows where in that outline it ends, and is drawn there from its root in one sweep: down the cheek, over the jaw, forward from the chin and down. The locks lie in layers of all lengths, wind together a little, and dry out toward their ends.
+
+```js
+import { beardOutline } from 'roamwright/geometry/people/facial-hair.js';
+import { createHair } from 'roamwright/rendering/people/hair.js';
+
+createHair({ cut: 'short', beardCut: 'broad', moustacheCut: 'handlebar', beardLength: 0.8 }); // as broad as the jaw, its moustache turned up
+createHair({ cut: 'none', beardCut: 'pointed', moustacheCut: 'thin' }); // drawn to a point under a line of a moustache
+createHair({ cut: 'short', beardCut: 'none', moustacheCut: { long: 30, over: 12, full: 9, sweep: -8 } }); // a heavy moustache alone
+// a spade of one's own: short at the cheeks, long on the chin, cut nearly straight below
+const shape = { cheek: 6, jaw: 40, narrow: 0.8, round: 4 };
+createHair({ beardCut: { parts: {}, long: 90, full: 10, bend: 0.75, lift: 0.7, shape } });
+beardOutline(90, shape).low; // how far under the eyes it ends (millimetres), for a chain or a collar worn below it
+```
+
+**Gives back:** `endOf` by the root and by how deep within the beard the lock lies (0 to 1); `frontAt` how far forward its front stands at a height, `halfAt` half its breadth there.
+
 ## A long bridge or causeway of stone that climbs over an abyss or runs raised over a plain, and a gate of two leaning piers under a lintel
 
 `easedProfile` of `geometry/towns/causeway-parts.js`. A way of great stones over nothing: a bridge or a causeway of slabs that climbs and falls as its profile says, on masses of masonry that go down out of sight or on a bank that stands on the ground under it, with no parapet unless one is told; and a gate of two piers that lean together under one lintel. Both are parts of a recipe. Worker-safe.
@@ -3563,6 +3599,21 @@ const into = { mesh: new VehicleMesh(), glass: new VehicleMesh(), level: 0 }; //
 cabBench(into, { wide: 1.1, hood: 0.8 }).seats.length; // 2
 ```
 
+## A pendant, a charm or an amulet on a chain round somebody's neck, or on a table
+
+`pendant` of `geometry/people/pendant-part.js`. A pendant: a small picture in relief on a loop, for a chain round somebody's neck, a key ring or a jeweller's tray. The head of an eagle, a leaf, a sun, a drop and a plain disc are the engine's; any other is drawn in strokes of your own (geometry/shapes/drawn-relief.js).
+
+```js
+import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
+import { pendant } from 'roamwright/geometry/people/pendant-part.js';
+
+const into = new GeometryBuilder();
+pendant(into, { form: 'eagle', metal: 0xb9bcc0, dark: 0.8 }); // of old silver, 28 mm high
+pendant(into, { form: 'sun', high: 0.034, deep: 0.003, metal: 0xc9a13b, dark: 0.3 }); // broad and thin, of gold
+pendant(into, { form: 'leaf', high: 0.05, wide: 0.7, looks: 'left', metal: { color: 0x8a5a34, of: 'iron' } }); // long, of copper
+pendant(into, { strokes: [{ line: [[0, 0], [0, 1]], wide: [0.2, 0.05], high: 0.15 }] }); // one stroke of one's own
+```
+
 ## A pergola, an arbour, a covered walk or a vine on a trellis in a garden or before a house
 
 `pergola` of `geometry/towns/arbour-parts.js`. A walk under leaves: two rows of posts with beams along them and laths across, a climber grown up the posts and over the top, hanging where it has passed the edge, with its fruit under the laths. The plants go into the site's `plant`, a list the world grows with its others; without one the timber stands bare. Worker-safe.
@@ -3754,6 +3805,19 @@ archingLeaves(green, { high: 0.5, leaves: 30, stalk: 0, broad: 0.08 }); // blade
 hangingStems(green, { wide: 2, long: 1.4 }); // ivy over a rail
 ```
 
+## A planter, a flower tub, a stone trough of plants, topiary, a clipped bush in a pot
+
+`planter` of `geometry/props/planter-parts.js`. What stands planted before a door: a box or a bowl of earth, and a plant clipped to a shape.
+
+```js
+import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
+import { clippedPlant, planter } from 'roamwright/geometry/props/planter-parts.js';
+
+const into = new GeometryBuilder(),
+  { soil } = planter(into, { wide: 2.4, deep: 0.9, high: 0.7, of: 'stone' });
+clippedPlant(into, { at: soil.at, shape: 'spiral', high: 1.4, wide: 0.7 });
+```
+
 ## A playing card or a tarot card with a sigil on it
 
 `buildCardEmblem` of `geometry/props/card-emblem.js`. Procedural playing, tarot and heraldic card-face geometry. Builds ornate bordered card faces, corner pips, title cartouches, and a central sigil purely from layered coloured triangles with zero external textures or Three.js dependencies. The sigil is drawn by a caller's function through the card's own drawing helpers (see `a few plain heraldic sigils come as presets in {@link CARD_SIGILS`.
@@ -3812,7 +3876,7 @@ const round = basinArea({ points: roundOutline(0, 0, 4), y: 0, rise: 0.45, jets:
 // layGround({ areas: [round.area, long.area, deep.area], ... }), createBasinWater({ basins: [round, long, deep] })
 ```
 
-**Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js).
+**Shown by:** [bilkent/square.js](../../examples/bilkent/square.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
 
 ## A pool, a basin or a fountain's trough in a court or a garden
 
@@ -4822,7 +4886,7 @@ scene.add(screens.mesh);
 onFrame(seconds => screens.update(seconds, 0.2)); // the day, from 1 at noon to 0 by night
 ```
 
-**Gives back:** The screens. `update` once a frame: at which second, and how much day there is, 1 to 0. **Shown by:** [times-square/world.js](../../examples/times-square/world.js).
+**Gives back:** The screens. `update` once a frame: at which second, and how much day there is, 1 to 0; it films the cast it was given by `setCast` too. **Shown by:** [times-square/world.js](../../examples/times-square/world.js).
 
 ## A squat tower of rough slabs, a broch, a hunched or bowed wall, fossils in a stone face
 
@@ -5613,6 +5677,26 @@ console.log(turn()); // 0.5: and it stands half over on that edge, which has not
 ```
 
 **Gives back:** Sets it so many radians over and so many metres down, counted from how it was built.
+
+## A wall that leans outward, a battered wall, an outside wider at its top than at its foot
+
+`leansOf` of `geometry/premises/leaning-fronts.js`. Fronts that lean: a front that says `lean` (radians, outward; less than 0 is a batter, inward) keeps its foot where the plan has it and goes out as it rises, and its neighbours go with it at the corner. What fills its holes stays upright, so its windows and doors lie the deeper in it the higher they are. Worker-safe.
+
+```js
+import { buildOutside } from 'roamwright/geometry/premises/building-outside.js';
+import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+import { leansOf } from 'roamwright/geometry/premises/leaning-fronts.js';
+
+const building = readBuilding({
+  name: 'Gallery',
+  outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
+  storeys: [{ height: 5, rooms: { name: 'hall', doors: [{ at: [6, 8], wide: 1.8 }] } }],
+  front: { lean: 0.06 },
+});
+console.log(leansOf(building.fronts).size, buildOutside(building).faces.faces > 0); // 4 true: its walls stand out 0.3 m at the top
+```
+
+**Gives back:** For those that move, the way each of their ends goes in a metre of height, `[x, z]`.
 
 ## A wall with round-headed openings in tiers, a barrel skylight, the parapet or rail of a gallery, a terrace or a stair
 
@@ -6684,6 +6768,24 @@ shaft.air.material.opacity = 0.02; // as the day outside goes
 
 **Gives back:** `air`, `opening`, `dispose`. **Ends:** `dispose()`.
 
+## Daylight from above in a room under a flat roof
+
+`roofLightsOver` of `geometry/premises/roof-lights.js`. Glass let into the flat roof over a room: the hole through ceiling and roof with its lined shaft, the frame that stands out of the roof round it, and its pane. A plan says `rooflights` in a room; `readBuilding` reads them, the room's own faces and the outside's build each their side. Worker-safe.
+
+```js
+import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+import { roofLightsOver } from 'roamwright/geometry/premises/roof-lights.js';
+
+const building = readBuilding({
+  name: 'Drawing room',
+  outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
+  storeys: [{ height: 3.6, rooms: { name: 'room', rooflights: { at: [[4, 4, 1, 3], [8, 4, 1, 3]], high: 0.4 }, doors: [{ at: [6, 8] }] } }],
+});
+console.log(roofLightsOver(building.storeys[0]).length); // 2
+```
+
+**Gives back:** Each with the `cell` it lights.
+
 ## Detail that comes and goes as one, though a world keeps it in several lists
 
 `listTogether` of `runtime/frames/listed-together.js`. Puts what one thing has in several lists of a world into them at once, and takes it out again at once: the near groups, the cells and the ticks of a town's detail, which come as the visitor nears it and go when it is long behind.
@@ -7059,6 +7161,36 @@ shadeKnot(shades, { members: [[0, 0, 1], [1.8, 4, 0.83]], tones: { hem: 0xdfe5ea
 console.log(shades.count / 3); // corners
 ```
 
+## Glasses of any outline, on a face or on a shelf
+
+`glasses` of `geometry/people/glasses-part.js`. Glasses: two rims round lenses of any outline, the bridge between them and the arms to the ears. Reading glasses, a round wire pair, dark ones for the sun and goggles for work are one part with other numbers.
+
+```js
+import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
+import { glasses } from 'roamwright/geometry/people/glasses-part.js';
+
+const into = new GeometryBuilder();
+glasses(into, { frame: 0x111111, tint: 0xc8641e }); // for a show case
+glasses(into, { lens: [0.046, 0.046], square: 0, rim: 0.0012, frame: { color: 0xb8a878, of: 'iron' } }); // round, of wire
+glasses(into, { lens: [0.054, 0.028], square: 0.9, flat: 0.6, lenses: false, frame: 0x5a2c1c }); // narrow and square, with no glass in them
+```
+
+## Glasses with real lenses, on somebody's face or on a table
+
+`createGlasses` of `rendering/people/glasses.js`. Glasses whose lenses are looked through: the engine's part (geometry/people/glasses-part.js) with a frame that shines, metal that is polished and tinted glass that colours what is behind it, mirrors the sky faintly and throws a thinner shadow than its frame.
+
+```js
+import { createPerson } from 'roamwright/rendering/people/person.js';
+import { createGlasses, wearGlasses } from 'roamwright/rendering/people/glasses.js';
+
+const pair = createGlasses({ tint: 0xc8641e, tintAbove: 0x6a3a1c, inlay: 0xd0d4d8 });
+scene.add(pair.group);
+const reader = createPerson({ age: 60 });
+wearGlasses(reader, { frame: 0x141210 }); // or on a person of createPerson, fitted to their nose and ears
+```
+
+**Gives back:** The pair, resting with its bridge on the origin and looking along +z. **Ends:** `dispose()`. **Shown by:** [bilkent/graduate.js](../../examples/bilkent/graduate.js).
+
 ## Glowing stones, crystals or panels in the walls of a vault, a mine or a buried keep
 
 `shiningStones` of `rendering/light/shining-stones.js`. Stones that shine of themselves, let into a wall: plates a hand deep, brightest at their middle, with veins of light through them. All of a place are one draw. What they light is the world's own: a lamp of its room before each.
@@ -7407,7 +7539,7 @@ const marks = roadMarks([
 const ground = layGround({ heightAt: () => 0, rect: { x0: -8, z0: -8, x1: 24, z1: 96 }, areas: marks, base: { surface: 'asphalt', colour: 0x4a4a4c } });
 ```
 
-**Gives back:** Areas for `layGround`; they come after the road's and the pavement's own, which they lie on. **Shown by:** [times-square/ground.js](../../examples/times-square/ground.js).
+**Gives back:** Areas for `layGround`; they come after the road's and the pavement's own, which they lie on. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js), [times-square/ground.js](../../examples/times-square/ground.js).
 
 ## Meat for many, cooked over an open fire
 
@@ -7609,6 +7741,24 @@ bollard(quay, { ring: 12, ahead: 6 }); // twelve in a circle, 6 m from the middl
 
 **Gives back:** `(into, options) => joints`: a list where it was built more than once.
 
+## One person of my own in clothes of today: shirts, trousers, jackets and coats, cut as I say
+
+`todaysGarments` of `geometry/people/wardrobe-today.js`. The patterns clothes of today are cut by, as kinds of garment beside the engine's older ones (garment-kinds.js): cut straight from the breast to the hem where those are drawn in at the waist, close at the shoulder and the sleeve, closed by a collar at the neck, with their seams told to the material (sewn-lines.js). A look says what someone wears by their names and numbers.
+
+```js
+import { todaysGarments } from 'roamwright/geometry/people/wardrobe-today.js';
+import { sewnClothes } from 'roamwright/rendering/materials/sewn-clothes.js';
+import { createPerson } from 'roamwright/rendering/people/person.js';
+
+const kinds = todaysGarments(),
+  dressed = shirt => createPerson({ wears: [{ cut: 'trousers', colour: 0x18181b }, { cut: 'buttoned shirt', ...shirt }] }, { kinds, material: sewnClothes() });
+dressed({ colour: 0xe9ebee, hem: 0.8, curved: 0.05, lined: 0.3, pocket: true, cuffs: true }); // loose, with round tails and buttoned cuffs
+dressed({ colour: 0x35506e, hem: 0.99, wide: 0.98, open: false }); // tucked in and closed to the neck
+dressed({ colour: 0xb4502c, sleeve: 0.24, arms: 1.4, open: [[1.47, 0.05], [1.3, 0.002], [1.29, -0.01]] }); // of short wide sleeves, open far down
+```
+
+**Shown by:** [bilkent/graduate.js](../../examples/bilkent/graduate.js), [bilkent/statue.js](../../examples/bilkent/statue.js).
+
 ## One picture of many trees from every side, for woods far off
 
 `createTreeImpostorAtlas` of `rendering/batches/tree-impostor-atlas.js`. The pictures far trees are drawn from: each tree of a list seen from eight sides, side by side in one texture that keeps the leaves' cover as it grows small.
@@ -7752,6 +7902,27 @@ import { growArms } from 'roamwright/geometry/people/more-arms.js';
 const built = createFigureBuilder().buildBody({ garb: 'tunic' }, 7, 1);
 growArms(built, [1.43, 1.24], { bends: { left: -1, right: -1, bones: BONES }, fingers: 4 }); // the first height is that of the arms it has
 ```
+
+## People, beasts or machines of my world on its screens, posters and advertisements, moving
+
+`createScreenCast` of `rendering/light/screen-cast.js`. What screens show of a world itself: its people, beasts and machines, each filmed by a camera of its own, moving, cut out from what is behind them, on one sheet that all screens read. A few of them are filmed anew each frame by turns, so a dozen screens with people on them cost two small pictures a frame.
+
+```js
+import * as THREE from 'three';
+import { createPerson } from 'roamwright/rendering/people/person.js';
+import { createScreenCast } from 'roamwright/rendering/light/screen-cast.js';
+
+const dancer = createPerson({ seed: 4 });
+dancer.move('cheer');
+const cast = createScreenCast({
+  faces: [{ object: dancer.group, from: [0.3, 1.66, 1.4], at: [0, 1.6, 0], high: 0.42 }],
+  figures: [{ object: dancer.group, from: [0, 1.2, 6], at: [0, 0.95, 0], high: 2, update: seconds => dancer.update(seconds % 1.8) }],
+  things: [{ object: new THREE.Mesh(new THREE.TorusKnotGeometry(0.3, 0.1), new THREE.MeshStandardMaterial()), from: [0, 1, 3], at: [0, 0, 0], high: 1 }],
+});
+onFrame(seconds => cast.update(renderer, seconds)); // and `screens.setCast(cast)`
+```
+
+**Gives back:** The sheet, how many faces, figures and things are on it one after the other, what readies the card for them without a halt, and what films them, once a frame. The objects stay their maker's. **Ends:** `dispose()`. **Shown by:** [times-square/actors.js](../../examples/times-square/actors.js).
 
 ## Places a land keeps as they are, off which its fields and its rain stay
 
@@ -7961,7 +8132,7 @@ scene.add(screens.mesh);
 onFrame(seconds => screens.update(seconds));
 ```
 
-**Gives back:** `mesh`: all of them; `update` shows them as they are at a time. **Ends:** `dispose()`.
+**Gives back:** `mesh`: all of them; `update` shows them as they are at a time; `setCast` gives them people and things to show (`screen-cast.js`), without whom the pictures `face`, `show`, `walk` and `thing` are others. **Ends:** `dispose()`.
 
 ## Sea shells, on a beach, an altar or a sill
 
@@ -7974,6 +8145,21 @@ import { fanShell, whorledShell } from 'roamwright/geometry/props/shell-parts.js
 fanShell(new GeometryBuilder(), { wide: 0.14, ribs: 7 });
 whorledShell(new GeometryBuilder(), { long: 0.3, turns: 5 }); // a conch
 ```
+
+## Seams, pockets and creases in the clothes of one person of today who is seen near by
+
+`sewnClothes` of `rendering/materials/sewn-clothes.js`. The material of somebody seen near by in clothes of today: the weave, seams, plackets, pockets, buttoned cuffs and creases of what they wear (clothes-surface.js), on the plain colours of their body.
+
+```js
+import { createPerson } from 'roamwright/rendering/people/person.js';
+import { sewnClothes } from 'roamwright/rendering/materials/sewn-clothes.js';
+import { todaysGarments } from 'roamwright/geometry/people/wardrobe-today.js';
+
+const wears = [{ cut: 'jeans', colour: 0x2f3d55 }, { cut: 'buttoned shirt', colour: 0xe9ebee, pocket: true }];
+const friend = createPerson({ wears }, { kinds: todaysGarments(), material: sewnClothes() });
+```
+
+**Gives back:** Do not dispose of it. **Shown by:** [bilkent/graduate.js](../../examples/bilkent/graduate.js).
 
 ## Seats side by side on one beam, for a waiting room or a station
 
@@ -8502,7 +8688,7 @@ layFlight({
 for (const flight of flightsAlong([[20, 0, 20], [21, 2, 12], [24, 5, 0]], { width: 2.2, surface: 'stone' })) layFlight(flight).build(faces);
 ```
 
-**Gives back:** `stepAt` is how high one stands on it; `walls` are its cheeks; `solids` its rails as `createSpaces().addSolids` takes them; `build` adds its faces.
+**Gives back:** `stepAt` is how high one stands on it; `walls` are its cheeks; `solids` its rails as `createSpaces().addSolids` takes them; `build` adds its faces. **Shown by:** [bilkent/levels.js](../../examples/bilkent/levels.js).
 
 ## Stocks or a pillory on a square, in a court or before a gaol
 
@@ -9276,7 +9462,7 @@ const { faces, panes } = buildOutside(readBuilding(plan));
 scene.add(cityMesh(faces, createCityMaterial(cityUniforms())));
 ```
 
-**Gives back:** In the plan's frame. `painted` has one face for each of `panes`, in their order, with a painted room behind it (`createCityGlass`); `cells` are the rooms that are really there, `isDoor` marks one that stands behind a door and is not of glass.
+**Gives back:** In the plan's frame. `painted` has one face for each of `panes`, in their order, with a painted room behind it (`createCityGlass`); `cells` are the rooms that are really there, `isDoor` marks one that stands behind a door and is not of glass. `lids` are the roof lights as they look from above while the room under them, `cell`, is not there.
 
 ## The pages of a broken book, letters or feathers that fly out and settle on the floor
 

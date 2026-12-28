@@ -66,6 +66,7 @@ export const WAY_FIELDS = Object.freeze({
 const SHARES = ['dry', 'damp', 'stony', 'worn'],
   AREA_SOFT = 3,
   WAY = { width: 1.1, soft: 0.9, worn: 1 },
+  CELL = 24, // metres a side of the squares the rows are looked up by
   STRAY = 0.55; // of its soft edge, how far a border strays to either side
 
 // A row as the sampler reads it: how far a point lies outside it, the box beyond which it says nothing, and what it says.
@@ -122,7 +123,20 @@ export function createNaturalCover({ country: named = 'meadow', areas = [], ways
     { vnoise } = createNoise(seed + 53),
     colours = { ...land.tones, ...tones },
     bytes = Object.fromEntries(Object.entries(colours).map(([name, hex]) => [name, [hex >> 16, (hex >> 8) & 255, hex & 255]])),
-    held = [0, 0, 0, 0];
+    held = [0, 0, 0, 0],
+    cells = new Map(); // the rows that say something in each, found as it is first asked for
+  let cell = null;
+  function rowsAt(x, z) {
+    const [cx, cz] = [Math.floor(x / CELL), Math.floor(z / CELL)];
+    if (cell?.cx === cx && cell.cz === cz) return cell.rows;
+    const key = `${cx},${cz}`;
+    if (!cells.has(key)) {
+      const [x0, z0] = [cx * CELL, cz * CELL];
+      cells.set(key, { cx, cz, rows: rows.filter(row => row.x1 >= x0 && row.x0 <= x0 + CELL && row.z1 >= z0 && row.z0 <= z0 + CELL) });
+    }
+    cell = cells.get(key);
+    return cell.rows;
+  }
 
   function at(x, z, out) {
     const broad = vnoise(x / 47, z / 47, 1) - 0.5,
@@ -134,7 +148,7 @@ export function createNaturalCover({ country: named = 'meadow', areas = [], ways
     out[3] = usual[3] ? clamp(usual[3] + small * 0.8, 0, 1) : 0;
     if (!rows.length) return out;
     const near = vnoise(x / 2.3, z / 2.3, 3) + 0.5 * vnoise(x / 0.9, z / 0.9, 4) - 0.75; // about -0.75 to 0.75
-    for (const { x0, x1, z0, z1, soft, away, says } of rows) {
+    for (const { x0, x1, z0, z1, soft, away, says } of rowsAt(x, z)) {
       if (x < x0 || x > x1 || z < z0 || z > z1) continue;
       const share = 1 - sstep(-soft * 0.35, soft, away(x, z) + near * soft * STRAY);
       if (share > 0) for (let i = 0; i < 4; i++) if (says[i] !== null) out[i] = lerp(out[i], says[i], share);
@@ -160,14 +174,15 @@ export function createNaturalCover({ country: named = 'meadow', areas = [], ways
  * @param {number} options.span Metres along a side of the square it holds.
  * @param {number[]} [options.middle=[0, 0]] Its middle, `[x, z]`.
  * @param {number} [options.texels=1024] Texels along a side.
+ * @param {[number, number]} [options.rows] The rows of texels to paint, from one to before another, where several workers share the map; all unless given.
  * @returns {Uint8Array} Row by row, z growing.
  */
-export function paintNaturalCover({ cover, span, middle: [mx, mz] = [0, 0], texels = 1024 }) {
+export function paintNaturalCover({ cover, span, middle: [mx, mz] = [0, 0], texels = 1024, rows: [from, to] = [0, texels] }) {
   const { at } = createNaturalCover(cover),
-    map = new Uint8Array(texels * texels * 4),
+    map = new Uint8Array((to - from) * texels * 4),
     shares = [0, 0, 0, 0],
     step = span / texels;
-  for (let row = 0, k = 0; row < texels; row++)
+  for (let row = from, k = 0; row < to; row++)
     for (let col = 0; col < texels; col++) {
       at(mx - span / 2 + (col + 0.5) * step, mz - span / 2 + (row + 0.5) * step, shares);
       for (const share of shares) map[k++] = Math.round(share * 255);

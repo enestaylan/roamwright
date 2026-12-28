@@ -46,6 +46,19 @@ import { bakeCrowdWalks } from './crowd-walks.js';
 
 const defaultHash = createHash(42);
 
+const dyed = look => ({ c1: CROWD_DYE, c2: CROWD_PANTS, shirt: CROWD_DYE, skin: 0xededed, hair: 0x0000e7, ...look });
+const seedIn = (looks, i) => looks[i][2] ?? lookSeed(i);
+const askedOf = ({ i, look }, looks, kinds) => [toBeSent(dyed(look), kinds), seedIn(looks, i)];
+/**
+ * What a worker is sent for the body that all of a crowd are drawn as from afar, the first look of its table: for `orderAhead`
+ * (runtime/workers/figure-orders.js), so that it is under way before there is a crowd to ask for it.
+ *
+ * @param {Array<[string, object, number?]>} [looks=DEFAULT_CROWD_LOOKS] The table the crowd is going to be given.
+ * @param {import('../../runtime/kinds/kinds.js').KindList} [kinds] The world's own list of kinds, where a page has more than one world.
+ * @returns {[look: object, seed: number]}
+ */
+export const walkerAsked = (looks = DEFAULT_CROWD_LOOKS, kinds) => askedOf({ i: 0, look: looks[0][1] }, looks, kinds);
+
 // How those of a look hold themselves (motion/crowds/crowd-pose.js): what is on their back, how far out an arm hangs beside a bag, the habits of their hands.
 const ownWays = (look, near, breadth) => ({
   laden: !!look.laden,
@@ -120,7 +133,7 @@ export function createCrowdBatches({
   const massForEveryone = () => (typeof farMass === 'function' ? farMass() : farMass);
   const dresser = createCrowdDresser({ looks: table, kinds, byRole, bearer, pickLook }),
     { looks } = dresser, // the table with what the peoples bring to it; it grows as crowds of new ones are planned
-    seedOf = i => looks[i][2] ?? lookSeed(i),
+    seedOf = i => seedIn(looks, i),
     rowOptions = { dresser, hash, pickSkinHair, skins, hair, nearHeads },
     resolveBandBytes = () => (typeof defaultBandBytes === 'function' ? defaultBandBytes() : defaultBandBytes),
     crowdRows = (groups, slice) => planCrowdRows(groups, rowOptions, slice);
@@ -135,9 +148,8 @@ export function createCrowdBatches({
     figures = [],
     walkTextures = [];
 
-  const dyed = look => ({ c1: CROWD_DYE, c2: CROWD_PANTS, shirt: CROWD_DYE, skin: 0xededed, hair: 0x0000e7, ...look });
   const wanted = createWantedLooks({
-    order: orderCrowdLook && (v => orderCrowdLook(toBeSent(dyed(v.look), kinds), seedOf(v.i))),
+    order: orderCrowdLook && (v => orderCrowdLook(...askedOf(v, looks, kinds))),
     isMade: i => !!figures[i],
     getAtOnce: looksAtOnce,
   });

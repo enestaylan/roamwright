@@ -28,21 +28,19 @@ import { laySlopingStreets } from 'roamwright/rendering/towns/street-heights.js'
 import { addHouses } from 'roamwright/motion/solids/house-solids.js';
 import { roundOutline } from 'roamwright/geometry/ground/basin.js';
 import { createLaidLand } from 'roamwright/rendering/world/laid-land.js';
-import { workedHeights } from 'roamwright/geometry/ground/ground-heights.js';
 import { buildQuay } from 'roamwright/geometry/towns/city-embankment.js';
-import { createGalataGround } from '../galata-ground/ground.js';
 import { createWorldSound } from 'roamwright/runtime/sound/world-sound.js';
 import { createWorldMap } from 'roamwright/rendering/maps/world-map.js';
 import { CREDITS } from '../galata-ground/map.js';
 import { HEAD_TODAY, TOWER } from '../galata-ground/tower.js';
 import { FAR, lightsOf, shrinesOf } from './far.js';
 import { bringLife } from './life.js';
-import { HEAD_WALLS, LEVELS, NEAR, QUAY_LINE, STREETS_BELOW, gradesBelow } from './karakoy.js';
+import { HEAD_WALLS, LEVELS, NEAR, QUAY_LINE } from './karakoy.js';
+import { hill, landOptions } from './land.js';
 import { SHRINES } from './outlines.js';
 import { places, views } from './place.js';
 import { BRIDGE, LANDING, bridgeDecks } from './quay.js';
 import { soundsOfTown } from './sounds.js';
-import { layTown } from './streets.js';
 import { garlandsOf } from './square.js';
 import { queueRopes, raiseTower, towerFloods } from './tower.js';
 import { planTown } from './town.js';
@@ -51,14 +49,7 @@ const SEED = 7;
 // Where the town talks: the square, its streets, the market by the water, the landing.
 const PEOPLED = [[0, -26], [-40, -48], [31, 0], [-30, 5], [24, 30], [-40, 408], [60, 420], [104, 440], [70, 390]].map(([x, z]) => ({ x, z })); // prettier-ignore
 
-// The ground both Galatas share, levelled by the water as it is today, with the streets there.
-const shared = createGalataGround(),
-  hill = {
-    ...shared,
-    heightAt: workedHeights({ heightAt: shared.heightAt, grades: gradesBelow(shared.shoreAt) }),
-    map: { ...shared.map, streets: [...shared.map.streets, ...STREETS_BELOW] },
-  },
-  uniforms = cityUniforms(),
+const uniforms = cityUniforms(),
   glassUniforms = cityGlassUniforms(uniforms, null),
   solid = createCityMaterial(uniforms);
 laySlopingStreets(uniforms, { heightAt: hill.heightAt, x: NEAR.x0, z: NEAR.z0, width: NEAR.x1 - NEAR.x0, depth: NEAR.z1 - NEAR.z0 });
@@ -113,7 +104,7 @@ let quarter = null,
 
 // The land, and the town planned on it, for the map shows both.
 async function layLand(given) {
-  const land = await createLaidLand({ ...given, ...layTown(hill), uniforms, material: solid, bound: 1200 });
+  const land = await createLaidLand({ ...given, ...landOptions(), uniforms, material: solid, bound: 1200, builders: given.workers });
   quarter = planTown({ ...hill, heightAt: land.groundAt });
   return land;
 }

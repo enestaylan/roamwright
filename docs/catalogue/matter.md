@@ -259,6 +259,18 @@ await paint(); // in a worker, if it is given some
 
 **Gives back:** `paint` lays the map, with more `areas` over the others where a world has since built or trodden; `cover()` is what now lies there (`createNaturalCover`). **Ends:** `dispose()`.
 
+## A mirror over a washbasin, on a wardrobe, behind a bar
+
+`createRoomMirror` of `rendering/materials/room-mirror.js`. A looking-glass on the wall of a room. Nothing is drawn twice for it: it shows a blurred room of its own across from it, with windows, a door, what stands along its wall and lamps on its ceiling, in the light that falls on the glass, so that what is seen moves as one walks by, and goes dark with the room.
+
+```js
+import { createRoomMirror } from 'roamwright/rendering/materials/room-mirror.js';
+import { createWalkInKit } from 'roamwright/rendering/premises/walk-in-kit.js';
+
+const mirror = createRoomMirror({ wall: 0xd8d2c4, low: 0x5a4632, deep: 3 });
+const kit = createWalkInKit({ mirrored: skyTexture, stuffs: { mirror } }); // a world's own; the kit has one already
+```
+
 ## A model put together from coloured parts, as one mesh
 
 `GeometryBuilder` of `geometry/builder/builder.js`. Build static or skinned triangle geometry from coloured parts. Workers can produce attribute arrays for a renderer on the main thread.
@@ -343,6 +355,17 @@ addStillPool(court, { y: 0.4, radius: 4.2, segments: 48, material: createStarWat
 
 **Gives back:** Unlit, and no fog lies on it.
 
+## A rim, a band or a wire that follows any line, with rounded edges
+
+`drawSection` of `geometry/shapes/drawn-section.js`. A section drawn along a path: a rim, a band, a wire, a strap, a moulding. The section may change from place to place, and has rounded edges that keep their own facing, so that a glossy thing has a clear line of light along each.
+
+```js
+import { drawSection } from 'roamwright/geometry/shapes/drawn-section.js';
+
+const ring = Array.from({ length: 48 }, (_, i) => (i / 48) * Math.PI * 2);
+drawSection(into, ring.map(a => ({ at: [Math.cos(a), Math.sin(a), 0], u: [Math.cos(a), Math.sin(a), 0], v: [0, 0, 1], wide: 0.1, high: 0.2 })), { colour: [0.4, 0.3, 0.1], closed: true });
+```
+
 ## A rod, a rail or a tube bent round its corners
 
 `bentPath` of `geometry/shapes/bent-path.js`. The line of a rod or a tube that is bent, not mitred: straight runs with a round bend of one radius at each corner, as a bending machine or a smith's horn leaves them.
@@ -379,6 +402,19 @@ water.timeUniform.value = seconds; // once a frame
 ```
 
 **Gives back:** `mesh`, `material`, `timeUniform`, `update`, `dispose`. **Ends:** `dispose()`. **Shown by:** [small-world-land.js](../../examples/small-world-land.js).
+
+## A small raised picture on a pendant, a brooch, a seal or a plaque
+
+`drawRelief` of `geometry/shapes/drawn-relief.js`. A relief drawn in strokes: a small raised picture with an outline of its own, as on a pendant, a brooch, a seal, a coin or a plaque over a door. Each stroke is a line that swells and thins and stands up round over the others; one that is `cut` goes down into them. Where strokes meet the ground between them is darker, as old silver is.
+
+```js
+import { drawRelief } from 'roamwright/geometry/shapes/drawn-relief.js';
+
+// a sprig: its stalk, two leaves beside it and a line cut into each
+const leaf = side => ({ line: [[0, 0.1], [side * 0.3, 0.5], [side * 0.34, 0.8]], wide: [0.03, 0.13, 0.01], high: 0.1 });
+const vein = side => ({ line: [[side * 0.08, 0.2], [side * 0.3, 0.6]], wide: [0.012, 0.004], high: 0.03, cut: true });
+drawRelief(into, [{ line: [[0, 0], [0, 1]], wide: [0.03, 0.02], high: 0.12 }, leaf(-1), leaf(1), vein(-1), vein(1)], { size: 0.2, colour: [0.5, 0.36, 0.1] });
+```
 
 ## A texture from a few lines of arithmetic
 
@@ -503,6 +539,8 @@ import { attachWorker } from 'roamwright/runtime/workers/worker.js';
 attachWorker({ port: self, jobs: { double: ({ value }) => value * 2 } });
 ```
 
+**Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js), [istanbul-1580/worker.js](../../examples/istanbul-1580/worker.js).
+
 ## An outline cut into convex pieces, or by another outline
 
 `convexParts` of `math/plane/polygon-cut.js`. Polygons cut by one another into convex pieces: a floor round a stair's hole, a square of ground along the edge of a path. Points are `[x, z]`, metres, and every outline given back runs counter-clockwise seen from above, as `polygon.js` has it. Pure arithmetic, worker-safe.
@@ -601,7 +639,7 @@ const random = mulberry32(7);
 random(); // from 0 to 1; the next call gives the next number, and seed 7 always the same run
 ```
 
-**Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [camps-longhouse.js](../../examples/camps-longhouse.js).
+**Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js), [camps-and-villages.js](../../examples/camps-and-villages.js).
 
 ## Copies with no tint drawn by the program of tinted ones
 
@@ -700,7 +738,7 @@ const groundAt = (x, z) => 30 * fbm(x / 100, z / 100, 4, 7);
 const grainAt = (u, v) => tfbm(u, v, 8, 3, 11);
 ```
 
-**Shown by:** [galata-ground/ground.js](../../examples/galata-ground/ground.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
+**Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js), [galata-ground/ground.js](../../examples/galata-ground/ground.js).
 
 ## How a vehicle lies on its way, on slopes and round bends
 
@@ -1093,7 +1131,7 @@ import { box, createUnitShapes } from 'roamwright/geometry/builder/primitives.js
 const { box, cyl } = createUnitShapes(); // each one metre across, to be stretched
 ```
 
-**Gives back:** The shapes by name. `rock` is one stone of a family: a builder and the instanced placers lay, at each place, the one that belongs there. **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [camps-longhouse.js](../../examples/camps-longhouse.js).
+**Gives back:** The shapes by name. `rock` is one stone of a family: a builder and the instanced placers lay, at each place, the one that belongs there. **Shown by:** [bilkent/things.js](../../examples/bilkent/things.js), [camps-and-villages.js](../../examples/camps-and-villages.js).
 
 ## The faces of a town of today as a mesh of their own
 
@@ -1110,7 +1148,7 @@ buildFitting(faces, { kind: 'bench', x: 0, y: 0, z: 0, yaw: 0, pick: 0.4 });
 scene.add(cityMesh(faces, createCityMaterial(cityUniforms())));
 ```
 
-**Gives back:** The mesh. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js), [times-square/world.js](../../examples/times-square/world.js).
+**Gives back:** The mesh. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
 
 ## The grain and the marks of skin, one image for everybody
 
@@ -1138,7 +1176,7 @@ const graded = gradeWays({
 graded[1].line; // [[0, y, 40], [0, y - 1.5, 44]]
 ```
 
-**Gives back:** For each way its points as `[x, y, z]`.
+**Gives back:** For each way its points as `[x, y, z]`. **Shown by:** [bilkent/levels.js](../../examples/bilkent/levels.js).
 
 ## The hole a great blow has left in the ground
 

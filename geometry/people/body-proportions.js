@@ -20,6 +20,7 @@ import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
  * @property {number} [heads] - How many of its own heads tall the figure stands. Without it a tall figure's head hardly grows with it.
  * @property {number} [shoulders] - The breadth of the shoulders, and how far out the arms hang from.
  * @property {number} [slope] - How far out the slope from the neck to the shoulders (the trapezius) is filled.
+ * @property {number} [square] - How much higher than a middling person's the ends of the shoulders stand, metres: squarer the more, and sloping below 0.
  * @property {number} [chest] - The breadth of the ribs and of the broad muscles of the back.
  * @property {number} [depth] - The depth of the chest, front to back.
  * @property {number} [waist] - The girth of the waist.
@@ -38,6 +39,7 @@ const PROPORTION_LIMITS = {
   heads: [5.5, 9],
   shoulders: [0.8, 1.35],
   slope: [0.8, 1.6],
+  square: [-0.02, 0.04],
   chest: [0.8, 1.3],
   depth: [0.8, 1.35],
   waist: [0.7, 1.3],
@@ -51,7 +53,7 @@ const PROPORTION_LIMITS = {
   muscle: [0, 1.4],
 };
 const NAMES = Object.keys(PROPORTION_LIMITS),
-  COUNTED = ['heads', 'muscle']; // which are no share of what the body has, and are left out where they are not named
+  COUNTED = ['heads', 'muscle', 'square']; // which are no share of what the body has, and are left out where they are not named
 
 // A middling neck: metres from the skull to the seventh vertebra, and how far forward of upright it leans (radians).
 const NECK = { long: 0.085, lean: 0.35 };
@@ -81,7 +83,7 @@ const ARM = [
  * The proportions a look names, held within their limits.
  *
  * @param {{ proportions?: BodyProportions }} look
- * @returns {?Required<Omit<BodyProportions, 'heads' | 'muscle'>> & { heads?: number, muscle?: number }} Every girth, 1 where the look says nothing, and `heads` and `muscle` if they are named; null for a look that names none.
+ * @returns {?Required<Omit<BodyProportions, 'heads' | 'muscle' | 'square'>> & { heads?: number, muscle?: number, square?: number }} Every girth, 1 where the look says nothing, and `heads`, `muscle` and `square` if they are named; null for a look that names none.
  * @throws {Error} When it names one there is not.
  */
 function proportionsOf({ proportions }) {

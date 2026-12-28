@@ -27,8 +27,21 @@ function defineGarmentKinds(names) {
   return kinds;
 }
 
-/** The kinds of cloth and armour the kit knows, by name. */
-const KIND = defineGarmentKinds(['wool', 'linen', 'silk', 'leather', 'mail', 'plate', 'denim', 'knit', 'iron', 'fur', 'boiled']);
+/** The kinds of cloth, armour and metal the kit knows, by name; `polished` is silver, gold or steel that mirrors what is round it. */
+const KIND = defineGarmentKinds([
+  'wool',
+  'linen',
+  'silk',
+  'leather',
+  'mail',
+  'plate',
+  'denim',
+  'knit',
+  'iron',
+  'fur',
+  'boiled',
+  'polished',
+]);
 // Optional integer attributes store this many steps per unit.
 const TAG_STEPS = 16;
 /**

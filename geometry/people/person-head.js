@@ -114,6 +114,7 @@ function sideOfHead(f) {
  * @property {boolean} [slit=false] - A pupil like a cat's.
  * @property {number[]} [teeth] - The teeth's colour.
  * @property {boolean} [filed=false]
+ * @property {number} [earHollow=1] - How dark the opening of the ear is.
  * @property {number} [earSize=1]
  * @property {number} [earFlare=0]
  * @property {number} [earLobe=0]
@@ -121,6 +122,8 @@ function sideOfHead(f) {
  * @property {boolean} [ears=true] - Left out under a helmet or a hood.
  * @property {function(number, number, number): number} [roots] - How thick hair stands at a place of the sculpted head, 0 to 1.
  * @property {number[]} [hair] - The colour of that hair.
+ * @property {number} [underHair=1] - How light the skin is under the thickest of it: near 0 no scalp shows between dark locks.
+ * @property {number} [eyeWhites=1] - How bright the whites of the eyes are, of the common ones'.
  * @property {function(number, number, number): number} [brows] - How much of their brows' colour the skin has at a place, 0 to 1.
  * @property {number[]} [browColour]
  * @property {{ colour: number[], at: function(number, number, number): number }} [paint] - What is drawn on the face, and how
@@ -181,7 +184,9 @@ function buildPersonHead(look, set, flesh = new FleshMesh(9000)) {
     if (rooted > 0 && look.hair) {
       // all three parts of the colour by one share: each by its own would leave the skin under grey hair green
       const share = (brightness(look.hair) < brightness(colour) ? 0.93 : lerp(0.7, 0.85, pale)) * rooted;
-      for (let k = 0; k < 3; k++) colour[k] = lerp(colour[k], look.hair[k] * lerp(0.6, 0.44, pale), share);
+      // where it stands thickest no light comes down to the skin at all
+      const deep = lerp(1, look.underHair ?? 1, sstep(0.55, 0.9, root) * (1 - pale));
+      for (let k = 0; k < 3; k++) colour[k] = lerp(colour[k], look.hair[k] * lerp(0.6, 0.44, pale), share) * deep;
     }
     skinBones(x, y, z, low, bones);
     if (kind === RING.lowerLid) dropLid(bones);
@@ -250,6 +255,7 @@ const between = (x, y, z) =>
 
 function earOf(add, flesh, side, { warp, person, lines }) {
   const { at, index, back } = earForm(),
+    hollow = person.earHollow ?? 1,
     count = at.length / 3,
     placed = new Float64Array(at.length),
     own = { size: person.earSize ?? 1, flare: person.earFlare ?? 0, lobe: person.earLobe ?? 0, point: person.earPoint ?? 0, x: sideOfHead },
@@ -263,16 +269,16 @@ function earOf(add, flesh, side, { warp, person, lines }) {
   for (let i = 0; i < count; i++) {
     const [across, up, ahead] = [at[i * 3], at[i * 3 + 1], at[i * 3 + 2]],
       deep = i < back ? sstep(2, -10, ahead) : 0.25 * sstep(back, count, i),
-      hole = i < back ? Math.exp(-(((across - 4) / 4) ** 2) - ((up + 4) / 5) ** 2) : 0,
+      hole = i < back ? Math.exp(-(((across - 4) / (6.5 - 2.5 * hollow)) ** 2) - ((up + 4) / (10 - 5 * hollow)) ** 2) : 0,
       thin = sstep(18, 32, across) + sstep(-16, -28, up),
-      c = person.skin.map((v, k) => v * (1 + person.warmth * (0.35 + 0.45 * thin) * [0.05, -0.3, -0.32][k]) * (1 - 0.6 * hole));
+      c = person.skin.map((v, k) => v * (1 + person.warmth * (0.35 + 0.45 * thin) * [0.05, -0.3, -0.32][k]) * (1 - 0.6 * hollow * hole));
     add(
       placed.subarray(i * 3, i * 3 + 3),
       n.subarray(i * 3, i * 3 + 3),
       c,
       side * (120 + across),
       up,
-      BYTE * (1 - 0.62 * deep) * (1 - 0.6 * hole),
+      BYTE * (1 - 0.62 * deep) * (1 - 0.6 * hollow * hole),
       0,
       lines * 0.3,
       [HEAD, 1],

@@ -232,7 +232,7 @@ function paintPlaces(context, land, sheet, layers, names, hits, zoom, options) {
 
 // The landmarks on the round mini-map: a sign for each in it, a name for each that has room for one.
 function paintMiniPlaces(context, places, sheet, { width, drawGlyph, font }) {
-  const names = createMapLabelSet(context, width, width, sheet.u, { font, reserved: [] }),
+  const names = createMapLabelSet(context, width, width, sheet.u, { font, reserved: [], round: true }),
     middle = width / 2;
   names.keep(middle, middle, 9 * sheet.u); // the visitor's own sign
   const near = places

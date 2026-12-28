@@ -39,6 +39,7 @@ export { BEND, FL, FR, LA, LEAN, LY, LZ, RA, RY, RZ, SHIFT, SINK, TWIST } from '
 export { TUCK, palm, placeCrawl, releaseCrawl, turnPalms } from './figure-crawl.js';
 export { carryOnBack } from './figure-body-links.js';
 export { hangIrons } from './figure-astride.js';
+export { naturalEyelidClosure } from './biped-posture.js';
 export { fallSideWithRoom, solveCrawlSlope, solveRecumbentSlope } from './biped-lie-ground.js';
 export { poseShapeAt, handHoldOf } from './pose-shapes.js';
 export { cupShare, cupTaken, levelCups } from './cup-in-hand.js';
