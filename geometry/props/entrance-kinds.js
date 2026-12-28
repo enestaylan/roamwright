@@ -7,30 +7,43 @@
 import { entranceCanopy } from './canopy-parts.js';
 import { coolingBox, doormat, extinguisher } from './doorside-parts.js';
 import { noticeBoard } from './notice-parts.js';
+import { onWall } from './spread.js';
+
+const canopyRoom = ({ wide = 4, deep = 2.2, high = 2.7 }) => ({ wide, deep, high, back: 0 }); // out from its wall
 
 /** @type {Object<string, { title: string, usual?: object, hangs?: boolean, recipe: object }>} By name, as `buildThing` takes them. */
 export const ENTRANCE = {
-  doorCanopy: { title: 'Canopy over a door', bars: false, usual: { posts: 2, lamps: 2 }, recipe: { canopy: { part: entranceCanopy } } },
+  doorCanopy: {
+    takesRoom: canopyRoom,
+    title: 'Canopy over a door',
+    bars: false,
+    usual: { posts: 2, lamps: 2 },
+    recipe: { canopy: { part: entranceCanopy } },
+  },
   foldedCanopy: {
+    takesRoom: canopyRoom,
     title: 'Folded concrete canopy',
     bars: false,
     usual: { wide: 9, deep: 3.2, high: 2.9 },
     recipe: { canopy: { part: entranceCanopy, shape: 'folded', folds: 6, rise: 0.4, thick: 0.14, posts: 3, broad: 0.34 } },
   },
   glassCanopy: {
+    takesRoom: canopyRoom,
     title: 'Glass canopy',
     bars: false,
     usual: { wide: 3, deep: 1.4, high: 2.6 },
     recipe: { canopy: { part: entranceCanopy, shape: 'sloped', rise: 0.25, glazed: true, held: 'rods' } },
   },
   domeAwning: {
+    takesRoom: canopyRoom,
     title: 'Awning rounded to the front',
     bars: false,
     usual: { wide: 2.6, deep: 1.2, high: 2.35, color: 0x7d8386 },
     recipe: { canopy: { part: entranceCanopy, shape: 'awning', rise: 0.9, thick: 0.02, of: 'cloth' } },
   },
-  noticeBoard: { title: 'Notice board', bars: false, recipe: { board: { part: noticeBoard } } },
+  noticeBoard: { takesRoom: onWall(1.8, 0.05, 1.2), title: 'Notice board', bars: false, recipe: { board: { part: noticeBoard } } },
   standingNotices: {
+    takesRoom: ({ wide = 1.5, high = 1.2 }) => ({ wide: wide + 0.44, deep: 0.76, high: high + 1.2 }),
     title: 'Notice board on posts',
     usual: { wide: 1.5 },
     recipe: {
@@ -38,6 +51,18 @@ export const ENTRANCE = {
     },
   },
   doormat: { title: 'Door mat', bars: false, recipe: { mat: { part: doormat } } },
-  coolingBox: { title: 'Air conditioner’s box', hangs: true, bars: false, recipe: { box: { part: coolingBox } } },
-  extinguisher: { title: 'Fire extinguisher', hangs: true, bars: false, recipe: { bottle: { part: extinguisher } } },
+  coolingBox: {
+    takesRoom: ({ wide = 0.8, high = 0.55 }) => ({ wide: wide + 0.18, deep: 0.43, high, back: 0 }),
+    title: 'Air conditioner’s box',
+    hangs: true,
+    bars: false,
+    recipe: { box: { part: coolingBox } },
+  },
+  extinguisher: {
+    takesRoom: ({ high = 0.5 }) => ({ wide: 0.22, deep: 0.21, high, back: 0 }),
+    title: 'Fire extinguisher',
+    hangs: true,
+    bars: false,
+    recipe: { bottle: { part: extinguisher } },
+  },
 };

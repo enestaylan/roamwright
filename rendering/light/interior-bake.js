@@ -286,10 +286,13 @@ function roomLightsChunk() {
   return chunk.slice(0, dirStart) + patchedDirSection + chunk.slice(dirEnd);
 }
 
-// Under a roof only a share of the open sky's own light is left.
+// Under a roof only a share of the open sky's own light is left, and the sun comes in through glass.
 const SHELTERED = `  float intOpen = vInteriorSky.x < 0.01 ? 1.0 : uOutdoors;
   reflectedLight.indirectDiffuse *= intOpen;
-  reflectedLight.indirectSpecular *= intOpen;`;
+  reflectedLight.indirectSpecular *= intOpen;
+  float intThrough = vInteriorSky.x < 0.01 ? 1.0 : uThrough;
+  reflectedLight.directDiffuse *= intThrough;
+  reflectedLight.directSpecular *= intThrough;`;
 
 let cachedRoomLights = null;
 
@@ -307,9 +310,14 @@ let cachedRoomLights = null;
  * @param {string} [options.cacheKey] Optional suffix distinguishing shader variants.
  * @param {{ value: number } | null} [options.outdoors] For a room that stands in an open place: a uniform, how much of the open sky's own light (the scene's
  *   hemisphere and its mirrored sky) reaches what is baked, 0 to 1. What is not baked, as the outer side of a door, has all of it.
+ * @param {{ value: number }} [options.through] Beside `outdoors`, a uniform: how much of the sun's own light the panes let through, all of it if not given.
  * @returns {THREE.MeshStandardMaterial} The material, or its clone.
  */
-export function patchInteriorMaterial(material, uniforms, { clone = false, cacheKey = 'interior-bake', outdoors = null } = {}) {
+export function patchInteriorMaterial(
+  material,
+  uniforms,
+  { clone = false, cacheKey = 'interior-bake', outdoors = null, through = { value: 1 } } = {},
+) {
   // The material's own hook and cache key, taken as they are now, the key bound to the material. A material patched in place
   // (no clone) has both replaced on it below: read through the material's property after that, the new key would call itself
   // and never return.
@@ -327,7 +335,7 @@ export function patchInteriorMaterial(material, uniforms, { clone = false, cache
     shader.uniforms.uShadowLift = uniforms.uShadowLift;
     shader.uniforms.uSunDir = uniforms.uSunDir;
     shader.uniforms.uSunBend = uniforms.uSunBend;
-    if (outdoors) shader.uniforms.uOutdoors = outdoors;
+    if (outdoors) Object.assign(shader.uniforms, { uOutdoors: outdoors, uThrough: through });
 
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -356,7 +364,7 @@ uniform vec3 uShadowLift;
 uniform vec3 uSunDir;
 uniform float uSunBend;
 varying vec4 vInteriorSky;
-varying vec3 vInteriorLamp;${outdoors ? '\nuniform float uOutdoors;' : ''}`,
+varying vec3 vInteriorLamp;${outdoors ? '\nuniform float uOutdoors, uThrough;' : ''}`,
       )
       .replace('#include <lights_fragment_begin>', cachedRoomLights)
       .replace(

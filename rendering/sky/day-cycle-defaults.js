@@ -178,6 +178,7 @@ export function createDayCycleState(clockCfg) {
     night: 0,
     dusk: 0,
     ambIntensity: 1,
+    fill: 1, // how much more of the sky's light by day a place gets that throws it to and fro, as a street of tall fronts does
     dazzle: 0,
     flashBloomBoost: 0,
     beamBloomBoost: 0,

@@ -58,19 +58,32 @@ export function buildBlock(faces, outline, [low, top]) {
  *
  * @param {import('../builder/city-surface.js').CityFaces} faces
  * @param {{ from: number[], to: number[], length: number, y: number }} edge The drop to its right.
- * @param {{ high: number, colour: number, hand: number }} look Metres, and the colours of the steel and the hand, sRGB.
+ * @param {{ high: number, colour: number, hand: number, filled?: boolean }} look Metres, and the colours of the steel and the hand, sRGB; `filled`, and it is one
+ *   closed sheet of that colour under its hand, as a balcony of masonry is.
+ * @param {{ front?: boolean, back?: boolean }} [seen] Of one that is filled, whether the side over the drop is built, and the one within with the hand.
  */
-export function buildRail(faces, { from, to, length, y }, { high, colour, hand }) {
+export function buildRail(faces, { from, to, length, y }, { high, colour, hand, filled }, { front = true, back = true } = {}) {
   faces.place(wallFrame(from, to, y).frame, OPEN_SKY);
-  faces.use(SURFACE.metal, C(colour), 0.2, 0);
-  const posts = Math.max(1, Math.round(length / 1.4));
-  for (let i = 0; i <= posts; i++) {
-    const u = 0.03 + ((length - 0.06) * i) / posts;
-    faces.bar([u, -0.05, -0.05], [u, high, -0.05], 0.02);
+  if (filled) {
+    const sides = (front ? SIDE.front + SIDE.bottom : 0) + (back ? SIDE.back : 0),
+      lengths = Math.max(1, Math.round(length / 1.4)); // light is baked at the corners, and those at its ends stand in the walls
+    faces.use(SURFACE.paint, C(colour), 0.1, 0);
+    for (let i = 0; i < lengths; i++) {
+      const [u0, u1] = [i, i + 1].map(k => (length * k) / lengths);
+      for (const [low, top] of [[-0.05, 0.08], [0.08, high - 0.02]]) faces.slab([u0, u1], [low, top], [-0.1, 0.012], sides); // prettier-ignore
+    }
+  } else {
+    faces.use(SURFACE.metal, C(colour), 0.2, 0);
+    const posts = Math.max(1, Math.round(length / 1.4));
+    for (let i = 0; i <= posts; i++) {
+      const u = 0.03 + ((length - 0.06) * i) / posts;
+      faces.bar([u, -0.05, -0.05], [u, high, -0.05], 0.02);
+    }
+    for (const v of [0.12, 0.34, 0.56, 0.78]) faces.bar([0, v, -0.05], [length, v, -0.05], 0.009);
   }
-  for (const v of [0.12, 0.34, 0.56, 0.78]) faces.bar([0, v, -0.05], [length, v, -0.05], 0.009);
+  if (!back) return;
   faces.use(SURFACE.wood, C(hand), 0.2, 0);
-  faces.slab([0, length], [high - 0.02, high + 0.03], [-0.085, -0.015], SIDE.all);
+  faces.slab([0, length], [high - 0.02, high + 0.03], filled ? [-0.12, 0.032] : [-0.085, -0.015], SIDE.all);
 }
 
 /**

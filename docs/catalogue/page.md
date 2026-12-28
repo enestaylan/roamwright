@@ -149,13 +149,14 @@ const markup = hudHtml({ buttons: [{ id: 'b-map', name: 'Map', key: 'M', icon: P
 
 ## A corner that tells the keys, or a panel that explains the controls
 
-`createKeyGuide` of `runtime/pages/key-guide.js`. The keys and the mouse, told in a corner of the page for those who have them: two columns, the keys and what they do. It brings its own style, themed through `--kg-*` custom properties, takes no clicks, and is not shown where there is only a finger.
+`createKeyGuide` of `runtime/pages/key-guide.js`. The keys and the mouse, told in a corner of the page for those who have them: two columns, the keys and what they do. Where there is only a finger it tells what a finger does (`touches`), or is not shown. It brings its own style, themed through `--kg-*` custom properties, and takes no clicks.
 
 ```js
-import { createControlsPanel, createKeyGuide } from 'roamwright/runtime/pages/key-guide.js';
+import { WALK_AND_FLY_TOUCHES, createControlsPanel, createKeyGuide } from 'roamwright/runtime/pages/key-guide.js';
 
 createKeyGuide(); // the keys of `createWalkAndFly`, at the bottom left
 createKeyGuide({ keys: [['Space', 'pause'], ['← · →', 'ten seconds back · on']], corner: false });
+createKeyGuide({ touches: WALK_AND_FLY_TOUCHES }); // the same corner on a phone tells of the thumb and of dragging
 const controls = createControlsPanel({ key: 'KeyK' }); // the same in a panel, and what a finger does where there is only a finger
 controls.open();
 ```
@@ -952,7 +953,7 @@ const world = await createWorld({
 world.sky.setHour(21);
 ```
 
-**Gives back:** Once the world stands, whether the visitor is in or not: `renderer`, `scene`, `camera`, `worldGroup`, `canvas`, `kinds` as it was given, `spaces`, `homes`, each part by its name (null where there is none), `page`, `ground(x, z)`, `loop` and `dispose()`. **Ends:** `dispose()`. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js), [small-place/world.js](../../examples/small-place/world.js).
+**Gives back:** Once the world stands, whether the visitor is in or not: `renderer`, `scene`, `camera`, `worldGroup`, `canvas`, `kinds` as it was given, `spaces`, `homes`, each part by its name (null where there is none), `page`, `ground(x, z)`, `loop` and `dispose()`. **Ends:** `dispose()`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
 
 ## A wiki of a world, whose articles know their places
 
