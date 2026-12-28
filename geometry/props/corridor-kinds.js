@@ -7,7 +7,6 @@
  */
 import { letterRow } from './stroke-letters.js';
 import { radiatorBody, wallBox, wallCase, wallPlate } from './wall-fittings.js';
-import { onWall } from './spread.js';
 
 /** @type {Object<string, { title: string, usual?: object, recipe: object, bars?: boolean }>} By name, as `buildThing` takes them. */
 export const CORRIDOR = {
@@ -54,9 +53,10 @@ export const CORRIDOR = {
     },
   },
   wallName: {
-    takesRoom: onWall(1.1, 0.04, 0.3),
+    takesRoom: ({ text = 'NAME', high = 0.3, out = 0.035 }) => ({ wide: text.length * high * 0.92, deep: out + 0.005, high, back: 0 }),
     title: 'Name in solid letters',
     bars: false,
-    recipe: { letters: { part: letterRow, text: 'NAME', high: 0.3, out: 0.035, of: 'iron' } },
+    usual: { text: 'NAME', high: 0.3, out: 0.035, of: 'iron' },
+    recipe: { letters: { part: letterRow } },
   },
 };
