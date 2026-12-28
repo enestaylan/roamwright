@@ -90,6 +90,7 @@ try {
     if (item.drawn)
       await page.waitForFunction(() => document.querySelector('canvas')?.dataset.settled === 'true', null, { timeout: 60000 });
     await page.waitForFunction(() => (document.querySelector('canvas')?.width ?? 0) >= 600, { timeout: 15000 });
+    await page.evaluate(() => window.world?.people?.whole); // everybody near has come
     // the names over the roofs are for who goes about in the world, not for its picture
     await page.evaluate(() => {
       const { names } = window.world ?? {};
