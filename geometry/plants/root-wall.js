@@ -5,7 +5,7 @@
  *
  * ```js
  * import { GB } from 'roamwright/geometry/builder/builder.js';
- * import { groundRoot, rootWall } from 'roamwright/geometry/plants/root-wall.js';
+ * import { groundRoot, rootNet, rootWall } from 'roamwright/geometry/plants/root-wall.js';
  * import { createNoise } from 'roamwright/math/numbers/noise.js';
  * import { mulberry32 } from 'roamwright/math/numbers/random.js';
  *
@@ -13,6 +13,7 @@
  *   random = mulberry32(4);
  * rootWall(roots, crowns, { from: [-10, 0], to: [10, 4], height: 7, way: 1, random, noise: createNoise(4) });
  * groundRoot(roots, { x: 0, z: 9, turn: 0.4, length: 14, radius: 0.3, depth: 1, random, groundAt: () => 0 });
+ * rootNet(roots, { count: 40, place: random => [random() * 60 - 30, 20 + random() * 30], random, groundAt: () => 0 });
  * ```
  *
  * @level part
@@ -312,6 +313,42 @@ export function groundRoot(builder, { x, z, turn, length, radius, depth = 0, col
       length: length * (1 - share) * 0.6,
       radius: radius * (1 - 0.8 * share) * 0.6,
       depth: depth - 1,
+    });
+  }
+}
+
+/**
+ * Roots that lie over a stretch of ground like a net, each from a place of its own and its own way.
+ *
+ * @param {import('../builder/builder.js').GB} builder
+ * @param {object} net
+ * @param {number} net.count How many are set out.
+ * @param {(random: () => number) => [number, number] | null} net.place Where the next comes out, [x, z] in metres; null where none may.
+ * @param {number[]} [net.length=[12, 14]] Metres: the shortest, and how much longer one may be.
+ * @param {number[]} [net.radius=[0.14, 0.4]] Half its thickness, metres: the thinnest, and how much thicker one may be.
+ * @param {boolean} [net.fewThick=true] Whether thick ones are few among many thin, else every thickness is as common.
+ * @param {number} [net.depth=2] As {@link groundRoot}'s, and so `color`, `random` and `groundAt`.
+ * @param {number} [net.color]
+ * @param {() => number} net.random
+ * @param {(x: number, z: number) => number} net.groundAt
+ */
+export function rootNet(
+  builder,
+  { count, place, length = [12, 14], radius = [0.14, 0.4], fewThick = true, depth = 2, color, random, groundAt },
+) {
+  for (let k = 0; k < count; k++) {
+    const at = place(random);
+    if (!at) continue;
+    groundRoot(builder, {
+      x: at[0],
+      z: at[1],
+      turn: random() * TAU,
+      length: length[0] + random() * length[1],
+      radius: radius[0] + random() * (fewThick ? random() : 1) * radius[1],
+      depth,
+      color,
+      random,
+      groundAt,
     });
   }
 }

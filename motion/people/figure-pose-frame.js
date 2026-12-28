@@ -107,6 +107,7 @@ function createFigurePoseFrame(steps, { creatures, still }) {
     _listener = {
       trunkTwist: 0,
       trunkLean: 0,
+      heedLean: 0,
       headNod: 0,
       headTurn: 0,
       headTilt: 0,
@@ -124,6 +125,7 @@ function createFigurePoseFrame(steps, { creatures, still }) {
       seatedKneeSpread: 0,
     };
   const CHEST_FOLLOWS = 3.2, // a second, how quickly the chest goes round after the head
+    HEED_LEANS = 0.2, // radians a second at the most that it leans toward what it heeds, and back as it steps or sets to something
     DRIFT_COMES = 1.6, // a second, how quickly the small drift of a body at rest comes and goes
     KNEE_GROUND = 0.5, // a kneeling figure less far down than this kneels on the ground under its knee
     EASE_RATE = 7, // a second, for the values eased gently
@@ -331,6 +333,8 @@ function createFigurePoseFrame(steps, { creatures, still }) {
     work.listener = work.look ? solveListenerPosture(a, listenerMode, work.look, _listener) : null;
     const targetChestTwist = work.listener ? work.listener.trunkTwist * (work.talking ? 0.55 : 1) : 0;
     a.chestTwist = Math.fround(a.chestTwist + (targetChestTwist - a.chestTwist) * Math.min(1, dt * CHEST_FOLLOWS));
+    const heed = (work.listener ? work.listener.heedLean : 0) - a.heedLean;
+    a.heedLean += clamp(heed, -HEED_LEANS * dt, HEED_LEANS * dt);
 
     const driftMode =
       work.human && !work.still && pose[POSE_LIE] < 0.1
@@ -359,7 +363,8 @@ function createFigurePoseFrame(steps, { creatures, still }) {
       (work.transition ? work.transition.trunkLean : 0) +
       (work.human ? work.change.lean : 0) +
       (work.drift ? work.drift.trunkLean : 0) +
-      (work.listener ? work.listener.trunkLean : 0) -
+      a.heedLean +
+      (work.listener ? work.listener.trunkLean - work.listener.heedLean : 0) -
       (work.groundConform && work.groundConform.mode === 1 ? work.groundConform.crawlPitch : 0);
     work.bob = 0;
     work.armL = pose[POSE_ARM_L];

@@ -210,3 +210,13 @@ export function paceTurn(shown, posed, last, most) {
   else last.copy(_turn);
   return late;
 }
+
+const _bare = new Quaternion();
+/**
+ * Lets a turn that was laid over a joint's pose die away at a pace, once what laid it lays no more: the joint would be back at its pose in a frame.
+ * @param {Quaternion} shown The joint's turn, as its pose has it; given what is left of the turn laid over it.
+ * @param {Quaternion} last The turn that was laid over the pose last; brought nearer to none.
+ * @param {number} most How far that may change now, radians.
+ * @returns {boolean} Whether some of it is left.
+ */
+export const fadeTurn = (shown, last, most) => paceTurn(shown, _bare.copy(shown), last, most);
