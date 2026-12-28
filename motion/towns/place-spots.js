@@ -42,6 +42,7 @@ const HIPS_AHEAD = 0.27, // metres before their spot whoever sits on the ground 
  * @param {number} o.count How many places.
  * @param {number} [o.wide=0.8] Metres from the middle to each.
  * @param {number} [o.turn=0] Radians it is turned.
+ * @param {number} [o.y] The height they rest on, metres; the ground's if left out.
  * @returns {Stay}
  */
 export function ringOf({ x, z, count, wide = 0.8, turn = 0, y, ...stay }) {

@@ -57,25 +57,25 @@ export function createThingsAtHand({ parent, createMaterial = () => new MeshStan
     }
     return mesh;
   }
-  function put(kind, ph, { x, y, z, s, ry }, m) {
+  function put(kind, ph, { x, y, z, s: scale, ry }, m) {
     const mesh = next(kind, ph),
       out = mesh.instanceMatrix.array,
-      o = mesh.count++ * 16,
+      first = mesh.count++ * 16,
       cos = Math.cos(ry),
       sin = Math.sin(ry);
     for (let k = 0; k < 4; k++) {
       const a = m[k * 3],
         b = m[k * 3 + 1],
         c = m[k * 3 + 2];
-      out[o + k * 4] = s * (cos * a + sin * c);
-      out[o + k * 4 + 1] = s * b;
-      out[o + k * 4 + 2] = s * (cos * c - sin * a);
-      out[o + k * 4 + 3] = 0;
+      out[first + k * 4] = scale * (cos * a + sin * c);
+      out[first + k * 4 + 1] = scale * b;
+      out[first + k * 4 + 2] = scale * (cos * c - sin * a);
+      out[first + k * 4 + 3] = 0;
     }
-    out[o + 12] += x;
-    out[o + 13] += y;
-    out[o + 14] += z;
-    out[o + 15] = 1;
+    out[first + 12] += x;
+    out[first + 13] += y;
+    out[first + 14] += z;
+    out[first + 15] = 1;
   }
   const each = run => kinds.forEach(forms => forms.forEach(run)),
     laid = new Float64Array(12);

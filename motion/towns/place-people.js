@@ -24,12 +24,12 @@ import { mulberry32 } from '../../math/numbers/random.js';
 import { wrapRadians } from '../../math/numbers/periodic.js';
 import { clamp, lerp } from '../../math/numbers/scalar.js';
 import { shareTalk } from '../people/crowd-talk.js';
-import { settlesIn, standsBefore } from '../people/pastimes.js';
 import { createFootLayer, createFootRoutes, footNet } from './foot-net.js';
 import { createFootSteps } from './foot-steps.js';
 import { footWay } from './pavement-ways.js';
 import { shareAt } from './place-hours.js';
-import { createGaze, leadGaze, lookBeside } from './street-gaze.js';
+import { createSettling, STANDING, standsAt } from './place-settling.js';
+import { createGaze, lookBeside } from './street-gaze.js';
 
 /** How the people of a place go about, metres, seconds and shares. */
 export const PLACE_PEOPLE = Object.freeze({
@@ -53,26 +53,20 @@ const HOURS = { out: 1, stay: 0.5 },
   STAY = 3,
   RISE = 4,
   LINE = 5,
-  STANDING = new Set(['talk', 'wait', 'phone']),
   TURNED = 0.5, // hours in one step, past which the day is not passing but was turned
   DOORSTEP = 0.75, // metres behind a door at which one is gone
   BEFORE_DOOR = 1.3,
   NEAR_DOOR = 5, // metres from a door within which its leaves are told of them
+  LINGERS = 40, // seconds after which who has stood at the end of a way in full view turns round
   THINK = 0.4; // seconds between two looks at how many are about
-
-const pickOf = (weights, chance) => {
-  const rows = Object.entries(weights);
-  let left = chance * rows.reduce((sum, [, weight]) => sum + weight, 0);
-  return (rows.find(([, weight]) => (left -= weight) <= 0) ?? rows[0])[0];
-};
 
 /**
  * Sets the people of a place going.
  *
  * @param {object} o
  * @param {Parameters<typeof footNet>[0]} o.ways Lines on foot, `{ line: [[x, z], ...], width? }`; those that share a point meet there.
- * @param {{ x: number, z: number, yaw?: number, busy?: number, hours?: number | [number, number][] }[]} o.doors Where they come from and go to: at least two. One without a `yaw` is the end of a way,
- *   where they are out of sight. `busy` is how much one is used beside the others (1), `hours` when.
+ * @param {{ x: number, z: number, yaw?: number, behind?: number, busy?: number, hours?: number | [number, number][] }[]} o.doors Where they come from and go to: at least two. One without a `yaw` is the end of a way,
+ *   where they are out of sight or go on unseen. `behind` is how far behind the door one is gone (0.75 m), `busy` is how much one is used beside the others (1), `hours` when.
  * @param {import('./place-spots.js').Stay[]} [o.stays=[]] Where they stay a while.
  * @param {{ line: number[][], serves?: number, hours?: number | [number, number][], busy?: number }[]} [o.queues=[]] Where they stand in a line: from the counter back; `serves`, seconds each is
  *   at it.
@@ -115,20 +109,22 @@ export function createPlacePeople({
     parties = [],
     bodies = [],
     steps = createFootSteps({ heightAt, figures }),
+    { comesTo, restAt, settle, passTime, getUp } = createSettling({ figures, steps, heightAt, manners, random }),
     share = (table, at) => shareAt(table ?? 1, at);
   if (!net.links.length) throw new RangeError('createPlacePeople: give `ways` with two points or more');
   let now = 0,
     hour = begins,
     thinks = 0,
     isWet = false,
-    out = 0; // how many parties are about
+    out = 0, // how many parties are about
+    isPlacing = false;
 
   // Each place where one may go: where it is on the net, and the points from there to it.
   const middleOf = spots => [spots.reduce((s, { x }) => s + x, 0) / spots.length, spots.reduce((s, { z }) => s + z, 0) / spots.length],
     ahead = ({ x, z, yaw }, by) => [x + Math.sin(yaw) * by, z + Math.cos(yaw) * by],
     placeOf = (told, from, by) => ({ told, on: nearest(...(by[0] ?? from)), by, busy: told.busy ?? 1, taken: 0 }),
     doorPlaces = doors.map(door =>
-      placeOf(door, [door.x, door.z], door.yaw === undefined ? [] : [ahead(door, BEFORE_DOOR), ahead(door, -DOORSTEP)]),
+      placeOf(door, [door.x, door.z], door.yaw === undefined ? [] : [ahead(door, BEFORE_DOOR), ahead(door, -(door.behind ?? DOORSTEP))]),
     ),
     stayPlaces = stays.map(stay => placeOf(stay, middleOf(stay.spots), stay.by ?? [])),
     queuePlaces = queues.map(queue => ({ ...placeOf(queue, queue.line.at(-1), []), line: queueSpots(queue.line), waits: [] }));
@@ -209,21 +205,15 @@ export function createPlacePeople({
 
   // ── The way there ──
   const isDoor = place => doorPlaces.includes(place),
-    isQueue = place => !!place.line,
-    comesTo = ({ spot, stands }) => (stands ? [spot.x + stands[0], spot.z + stands[1]] : [spot.x, spot.z]);
+    isQueue = place => !!place.line;
   function takeSpots(party, place) {
     const { spots, rest = 'sit' } = place.told;
     place.taken = party.size;
     // (those who come together sit next to one another)
     const first = Math.floor(random() * (spots.length - party.size + 1));
     party.members.forEach((member, i) => {
-      const spot = spots[first + i];
-      member.spot = spot;
-      member.stands = STANDING.has(rest)
-        ? null
-        : spot.table
-          ? [Math.cos(spot.yaw) * (spot.aside ?? 0.5), -Math.sin(spot.yaw) * (spot.aside ?? 0.5)]
-          : [Math.sin(spot.yaw) * standsBefore(rest), Math.cos(spot.yaw) * standsBefore(rest)];
+      member.spot = spots[first + i];
+      member.stands = standsAt(member.spot, rest);
     });
   }
   function leave(party) {
@@ -272,12 +262,16 @@ export function createPlacePeople({
   // (two do not go through a door in one another)
   const aside = ([x, z], { told: { yaw = 0 } }, by) => [x + Math.cos(yaw) * by * 0.6, z - Math.sin(yaw) * by * 0.6];
 
+  // Behind a door one is gone at once. At the open end of a way one stands until nobody looks: the crowd takes away who is at home, and only out of view (crowd-update.js).
   function show(party, isOut) {
+    const isHidden = party.at?.told.yaw !== undefined || isPlacing;
     party.isIn = !isOut;
     for (const { n } of party.members) {
-      figures[n].home = isOut ? 1 : -1;
-      figures[n].out = isOut ? 1 : 0;
-      figures[n].speed = 0;
+      const figure = figures[n];
+      figure.home = isOut ? 1 : -1;
+      if (isOut || isHidden) figure.out = isOut ? 1 : 0;
+      figure.speed = 0;
+      if (!isOut) figure.role = figure.role === 'phone' ? 'phone' : 'wait';
     }
   }
   function goIn(party) {
@@ -314,77 +308,6 @@ export function createPlacePeople({
     );
     for (const member of party.members) member.until = 0;
   }
-  function restAt(member, rest) {
-    const { spot } = member,
-      figure = figures[member.n];
-    figure.role = rest;
-    figure.perch = spot.perch ?? 0;
-    figure.table = spot.table ?? 0;
-    if (STANDING.has(rest)) return;
-    figure.ax = spot.x;
-    figure.az = spot.z;
-    figure.ground = spot.y ?? heightAt(spot.x, spot.z);
-  }
-  // The last steps, the turn, and down.
-  function settle(member, rest, dt) {
-    const figure = figures[member.n],
-      { spot } = member;
-    if (member.settled > 0) {
-      member.settled = Math.min(1, member.settled + dt / settlesIn(rest));
-      figure.settled = member.settled;
-      if (spot.table) slide(figure, member);
-      return member.settled >= 1;
-    }
-    const [x, z] = comesTo(member),
-      isThere = steps.creep(figure, x, z, dt);
-    if (!isThere) return false;
-    figure.speed = 0;
-    figure.yaw += clamp(wrapRadians(spot.yaw - figure.yaw), -2.6 * dt, 2.6 * dt);
-    if (Math.abs(wrapRadians(spot.yaw - figure.yaw)) > 0.06) return false;
-    if (STANDING.has(rest)) {
-      restAt(member, rest);
-      return true;
-    }
-    member.settled = 1e-3;
-    figure.settled = 1e-3;
-    restAt(member, rest);
-    if (spot.table) slide(figure, member);
-    return false;
-  }
-  // From beside a chair onto it: first the step aside, then down.
-  function slide(figure, { spot, stands, settled }) {
-    const left = 1 - clamp(settled / 0.45, 0, 1);
-    figure.ax = spot.x + stands[0] * left * left * (3 - 2 * left);
-    figure.az = spot.z + stands[1] * left * left * (3 - 2 * left);
-  }
-  function passTime(party, member, rest, dt) {
-    const figure = figures[member.n],
-      { at = {} } = party.at.told,
-      table = figure.table > 0;
-    figure.speed = 0;
-    if (STANDING.has(rest)) {
-      figure.role = rest;
-      leadGaze(figure.gaze, 0, 0, 0, dt);
-      return;
-    }
-    figure.bag = member.setsDown && !table && rest !== 'sit' && rest !== 'lean';
-    const isDue = now >= member.until && now < party.until - 3;
-    if (isDue || figure.at === undefined) {
-      const { chat = 0, ...alone } = at,
-        weights = party.chats ? { ...alone, chat: chat || 1 } : alone;
-      member.task = Object.keys(weights).length ? pickOf(weights, random()) : 'rest';
-      member.until = now + lerp(...manners.task, random());
-    }
-    // one thing is put away before the next is taken out
-    const wanted = figure.at === member.task && now < party.until - 1.2 ? 1 : 0;
-    figure.doing = clamp((figure.at ? figure.doing : 0) + ((wanted ? 1 : -1) * dt) / manners.takesUp, 0, 1);
-    if (figure.doing <= 0 && now < party.until - 1.2) {
-      figure.at = member.task;
-      figure.doing = 0.01;
-    }
-    if (party.chats) lookBeside(figure.gaze, 0, now, member.n * 3, dt);
-  }
-
   function goOn(party, dt) {
     const [lead] = party.members,
       length = lead.way.at.at(-1) ?? 0,
@@ -461,8 +384,8 @@ export function createPlacePeople({
       for (const member of party.members) all = settle(member, rest, dt) && all;
       if (all) arrive(party);
     } else if (state === STAY) {
-      for (const member of party.members) passTime(party, member, rest, dt);
-      if (now >= party.until || !isDry(place)) {
+      for (const member of party.members) passTime(party, member, rest, { now, dt });
+      if (now >= party.until || !isDry(place) || share(place.told.hours, hour) <= 0) {
         party.state = RISE;
         party.until = Math.min(party.until, now);
         party.members.forEach((member, i) => (member.until = now + 0.7 * i * random()));
@@ -472,28 +395,15 @@ export function createPlacePeople({
   function rise(party, rest, dt) {
     let all = true;
     for (const member of party.members) {
-      const figure = figures[member.n];
-      if (now < member.until || member.settled <= 0 || STANDING.has(rest)) {
-        all &&= member.settled <= 0 || STANDING.has(rest);
-        continue;
-      }
-      figure.at = '';
-      figure.bag = false;
-      member.settled = Math.max(0, member.settled - dt / settlesIn(rest));
-      figure.settled = Math.max(1e-3, member.settled);
-      if (member.spot.table) slide(figure, member);
-      all &&= member.settled <= 0;
-      if (member.settled > 0) continue;
-      [figure.ax, figure.az] = comesTo(member);
-      figure.ground = heightAt(figure.ax, figure.az);
-      figure.role = 'wait';
-      figure.settled = 1;
+      if (member.settled <= 0 || STANDING.has(rest)) continue;
+      all = now >= member.until && getUp(member, rest, dt) && all;
     }
     if (all) setOut(party, nextFor(party));
   }
 
   // ── All at once: as they are at this hour, wherever that is ──
   function putAll() {
+    isPlacing = true;
     for (const place of [...stayPlaces, ...queuePlaces]) {
       place.taken = 0;
       if (place.waits) place.waits.length = 0;
@@ -508,9 +418,8 @@ export function createPlacePeople({
       }
       comeOut(party);
       const { goal } = party;
-      if (isDoor(goal)) return along(party, 0.05 + 0.9 * random());
-      if (isQueue(goal)) return along(party, 1);
-      along(party, 1);
+      along(party, isDoor(goal) ? 0.05 + 0.9 * random() : 1);
+      if (isDoor(goal) || isQueue(goal)) return;
       for (const member of party.members) {
         const { rest = 'sit' } = goal.told;
         member.settled = STANDING.has(rest) ? 0 : 1;
@@ -520,6 +429,7 @@ export function createPlacePeople({
       arrive(party);
       party.until = now + (party.until - now) * random() + 4;
     });
+    isPlacing = false;
   }
   function along(party, far) {
     for (const member of party.members) {
@@ -528,13 +438,14 @@ export function createPlacePeople({
     }
   }
 
+  const isSeen = ({ members }) => members.some(({ n }) => figures[n].out === 1);
   function think() {
     isWet = !!isRaining();
     const wanted = share(day.out ?? 1, hour) * parties.length;
     out = parties.reduce((sum, { isIn }) => sum + (isIn ? 0 : 1), 0);
     for (const party of parties) {
       if (out >= wanted) break;
-      if (!party.isIn || now < party.until) continue;
+      if (!party.isIn || now < party.until || (isSeen(party) && now < party.until + LINGERS)) continue;
       comeOut(party);
       out++;
     }

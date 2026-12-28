@@ -65,6 +65,11 @@ const LYING = 0.115,
         [{ ankle: [-0.05, 0.44, -0.5], knee: [0, -1, 0], foot: 0.6 }, { ankle: [-0.05, 0.47, -0.58], knee: [0, -1, 0], foot: 0.6 }],
       ], // prettier-ignore
     },
+    // on hands and knees, on the way down to the front: nobody stays so
+    fours: {
+      ...{ hips: [0.5, -0.12], lean: 1.2, chest: 0.05, head: -0.5, arms: null },
+      legs: [[{ ankle: [0.02, 0.09, -0.4], knee: [0.1, 0, 1], foot: 1.1 }, { ankle: [0.02, 0.09, -0.4], knee: [0.1, 0, 1], foot: 1.1 }]], // prettier-ignore
+    },
     lean: {
       ...{ hips: [0.895, 0], lean: -0.1, chest: 0.02, head: 0.12, arms: 'folded' },
       legs: [
@@ -75,7 +80,7 @@ const LYING = 0.115,
   };
 
 /** The names of the ways a body rests that are posed here. */
-export const RESTING = Object.freeze(Object.keys(RESTS));
+export const RESTING = Object.freeze(Object.keys(RESTS).filter(name => name !== 'fours'));
 
 /** All the ways a crowd's people rest: these, on a seat, and on the ground or a step. */
 export const AT_REST = new Set(['sit', 'ground', ...RESTING]);
@@ -219,7 +224,8 @@ function legsOf(body, rest) {
  * @param {import('../../geometry/bodies/skeleton.js').Body} body All of it is set but the fingers.
  * @param {string} name Which.
  * @param {{ t: number, own: number, rest: number, shift: number, perch?: number, table?: boolean }} now The clock, the figure's own draw 0 to 1, the breath's slow sway and where they
- *   look (-1 to 1), and how many metres lower the feet of one on the `ground` stand.
+ *   look (-1 to 1), how many metres lower the feet of one on the `ground` stand, and, for `settlePose`, whether they sit at a `table`.
+ * @returns {void}
  */
 export function restPose(body, name, now) {
   const { t, own, rest, shift, perch = 0 } = now;
@@ -243,6 +249,15 @@ export function restPose(body, name, now) {
     thigh.rotation.set(turns[0], turns[1], turns[2]);
     shin.rotation.x = bend + swings;
     foot.rotation.x = sole;
+  }
+  if (!arms) {
+    // straight down to the ground
+    for (const { upper, fore, hand } of [body.left, body.right]) {
+      upper.rotation.set(-lean - bows - 0.1, 0, 0);
+      fore.rotation.set(-0.1, 0, 0);
+      hand.rotation.set(-1.2, 0, 0);
+    }
+    return;
   }
   const still = rowsOf(body, name, arms, false);
   if (still) {
@@ -342,16 +357,19 @@ export function poseHands(body, rest, at, now) {
 export const thingOf = (body, rest, at, table) => rowsOf(body, rest, at, table)?.thing ?? null;
 
 // ── Sitting down and getting up ──
-const STANDS = { sit: 0.6, ground: 0.62 }, // metres before the spot at which one stands who is about to sit there
-  BOWS = { sit: 0.62, ground: 0.95 }, // radians the trunk goes forward on the way, for the weight to stay over the feet
+const STANDS = { sit: 0.6, ground: 0.62, fours: -0.5 }, // metres before the spot at which one stands who is about to sit there, or behind it who kneels down
+  BOWS = { sit: 0.62, ground: 0.95, fours: 0.1 }, // radians the trunk goes forward on the way, for the weight to stay over the feet
   _leg = [0, 0];
 
 /**
  * How far before the spot of a seat, a step or a lawn one stands to sit down there.
  * @param {string} rest How they come to rest.
- * @returns {number} Metres.
+ * @returns {number} Metres; less than 0 behind it, where one goes down on hands and knees first.
  */
-export const standsBefore = rest => (rest === 'lean' ? 0 : STANDS[rest === 'sit' ? 'sit' : 'ground']);
+export const standsBefore = rest => STANDS[firstOf(rest)] ?? 0;
+
+// By which way of resting one comes to another: onto the back from sitting, onto the front from hands and knees.
+const firstOf = name => (name === 'sit' || name === 'lean' ? name : name === 'prone' ? 'fours' : 'ground');
 
 /**
  * How long it takes to come to rest so, or to get up.
@@ -395,11 +413,12 @@ function mixFrom({ bones, was }, body, share) {
  * @param {import('../../geometry/bodies/skeleton.js').Body} body
  * @param {string} name How they come to rest.
  * @param {number} settled How far they are, 0 (standing before the spot) to 1.
- * @param {Parameters<typeof restPose>[2]} now As for `restPose`.
+ * @param {Parameters<typeof restPose>[2]} now As for `restPose`; to a `table` one comes from beside the chair, and not from before it.
+ * @returns {void}
  */
 export function settlePose(body, name, settled, now) {
   if (settled >= 1) return restPose(body, name, now);
-  const first = name === 'sit' || name === 'lean' ? name : 'ground',
+  const first = firstOf(name),
     isMore = first !== name,
     down = isMore ? Math.min(1, settled / 0.62) : settled;
   const stood = keep(body),

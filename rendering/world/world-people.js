@@ -53,8 +53,8 @@ const SEEN_WITHIN = 300; // metres past the outermost of them
  * @param {object} [options.crowds] More for `createCrowdSystem`: looks, skins, hair, materials ...
  * @param {(options: object) => object} [options.createCrowds=createCrowdSystem] Another maker of crowds: `dressedPeople` (dressed-people.js), for people in clothes
  *   of the world's own. It is told all that `createCrowdSystem` is, and `workers`.
- * @param {(given: { groundAt: (x: number, z: number) => number, spaces: object, seed: number, clearAt?: Function }) => { figures: object[], middle: { x: number, z: number }, reach: number, update: (dt: number, hour: number) => void }[]} [options.movers]
- *   Gives people who go by their own hours, moved by whoever made them: `createPlacePeople` (motion/towns/place-people.js).
+ * @param {(given: { groundAt: (x: number, z: number) => number, spaces: object, seed: number, clearAt?: Function }) => { figures: object[], middle: { x: number, z: number }, reach: number, seen?: number, update: (dt: number, hour: number) => void }[]} [options.movers]
+ *   Gives people who go by their own hours, moved by whoever made them and drawn to `seen` metres past where they are: `createPlacePeople` (motion/towns/place-people.js).
  * @returns {{ people: object[], movers: object[], crowds: object, ready: Promise<void>, update: (seconds: number, lightDir: object, hour?: number, wind?: object) => void, follow: (level: {
  *   crowd: number, detail: number }) => void }} `ready` is kept once they stand: until then `update` does nothing; by its hour of the day most of
  *   those along the roads go in at night, and those of the list stay. `follow` takes a level of
@@ -100,8 +100,8 @@ export function standWorldPeople({
       kinds: own.kinds,
     });
   const moved = movers?.({ groundAt, spaces, seed, clearAt }) ?? [];
-  for (const { figures, middle, reach } of moved)
-    addOfList(crowds.addCrowd, figures, () => true, { tones: clothes, x: middle.x, z: middle.z, range: reach + SEEN_WITHIN, kind });
+  for (const { figures, middle, reach, seen = SEEN_WITHIN } of moved)
+    addOfList(crowds.addCrowd, figures, () => true, { tones: clothes, x: middle.x, z: middle.z, range: reach + seen, kind });
   let blown = null,
     passed = 0,
     frame = 0,
