@@ -8161,22 +8161,6 @@ const { eaves } = deepWall(into, { wide: 12, deep: 9, high: 14, doorway: false, 
 crenellatedHead(into, { at: eaves.at, fits: eaves, broken: 0.2 }); // a fifth of its merlons have fallen
 ```
 
-## The water and the jets of a fountain, a basin or a pool of any outline
-
-`createBasinWater` of `rendering/water/basin-water.js`. The water of basins and pools of any outline (`basinArea`, geometry/ground/basin.js): clear when one looks down into it, a mirror of the sky from the side, stirred by a light wind, with rings that run out from where its jets fall back; and those jets. All sheets are one draw, the jets two more.
-
-```js
-import * as THREE from 'three';
-import { basinArea, roundOutline } from 'roamwright/geometry/ground/basin.js';
-import { createBasinWater } from 'roamwright/rendering/water/basin-water.js';
-
-const pool = basinArea({ points: roundOutline(0, 0, 5), y: 0, jets: [{ x: 0, z: 0, high: 2 }] }),
-  water = createBasinWater({ parent: new THREE.Group(), basins: [pool] });
-water.update(1 / 60); // each frame, the seconds since the last
-```
-
-**Gives back:** `strikes`: where the jets fall in, for a sound there; `setJets` turns the fountain off and on. **Ends:** `dispose()`.
-
 ## The water of a fountain, still in its bowls and falling between them
 
 `createFountainWater` of `rendering/towns/fountain-water.js`. The water of a fountain of bowls: still in its basin and in each bowl, and let down between them in round sheets that foam where they land. It takes the joints of the engine's stonework as they are (`gardenBasin`, `fountainTiers`).

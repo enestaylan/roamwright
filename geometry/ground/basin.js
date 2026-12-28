@@ -18,6 +18,11 @@
 import { polygonCentre } from '../../math/plane/polygon.js';
 import { cleanOutline } from '../../math/plane/polygon-cut.js';
 
+/** What the rim of a basin is that does not say. */
+export const BASIN_RIM = Object.freeze({ width: 0.4, surface: 'granite', colour: 0x9c9890, wear: 0.4 });
+/** And its floor. */
+export const BASIN_FLOOR = Object.freeze({ surface: 'concrete', colour: 0x7c9296, wear: 0.4 });
+
 /**
  * A round or oval outline.
  *
@@ -47,12 +52,12 @@ export const roundOutline = (x, z, rx, rz = rx, parts = Math.max(12, Math.min(64
  */
 export function basinArea({ points, y, rise = 0.35, depth = 0.4, full = 0.8, rim = {}, floor = {}, jets = [] }) {
   const outline = cleanOutline(points),
-    { width = 0.4, surface = 'granite', colour = 0x9c9890, wear = 0.4 } = rim,
+    { width, surface, colour, wear } = { ...BASIN_RIM, ...rim },
     bed = y + rise - depth,
     level = bed + depth * full;
   return {
     area: {
-      ...{ points: outline, y: bed, surface: 'concrete', colour: 0x7c9296, wear: 0.4, ...floor },
+      ...{ points: outline, y: bed, ...BASIN_FLOOR, ...floor },
       edge: { width, rise: y + rise - Math.max(y, bed), surface, colour, wear },
     },
     // it goes in under the rim, so that no line of the floor shows beside it

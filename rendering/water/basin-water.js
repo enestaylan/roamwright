@@ -12,7 +12,7 @@
  * water.update(1 / 60); // each frame, the seconds since the last
  * ```
  *
- * @level part
+ * @level place
  * @need the water and the jets of a fountain, a basin or a pool of any outline
  * @module
  */
