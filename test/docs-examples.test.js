@@ -28,6 +28,7 @@ import { createUnitShapes } from '../geometry/builder/primitives.js';
 import { createHouseKitMeshes } from '../rendering/towns/house-kit-meshes.js';
 import { createCampPart } from '../rendering/props/camp-parts.js';
 import { createCrowdLookBuilder } from '../geometry/people/crowd-look.js';
+import { vehicleJobs } from '../geometry/vehicles/vehicle-jobs.js';
 import { FIGURE_ACTS } from '../motion/people/figure-acts.js';
 import { createWorld } from '../rendering/world/world.js';
 import { standWorldPeople } from '../rendering/world/world-people.js';
@@ -49,7 +50,7 @@ const nobody = () => new Proxy(() => {}, { get: (_, name) => (name === 'then' ||
 // What a page around an example has. Each is made anew for every example.
 const groundAt = () => 0,
   roads = [{ line: [[-50, 0], [50, 0]] }]; // prettier-ignore
-const todays = todayJobs();
+const todays = { ...todayJobs(), ...vehicleJobs() };
 const AROUND = {
   canvas: () => document.querySelector('canvas'),
   panel: () => document.body,

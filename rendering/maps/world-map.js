@@ -169,6 +169,10 @@ function layMap(doc, frame, say, { atlas, mini, mount, credits }) {
   return { panel: frame.element, title: frame.title, sub: frame.sub, tabs, canvas, box, list, legends, card, mini: small, ...zoom };
 }
 
+const PALE = 170, // of 255: ground this light takes dark names
+  DARK_NAMES = { name: '#2c2720', halo: 'rgba(252,249,241,.9)' };
+const namesOver = ({ low }) => (low && (low[0] + low[1] + low[2]) / 3 > PALE ? DARK_NAMES : null);
+
 /**
  * Makes a world's map. Call it while the world loads: the land's sheet is painted here.
  *
@@ -177,7 +181,7 @@ function layMap(doc, frame, say, { atlas, mini, mount, credits }) {
  *   and square of ground, its water, roads, rivers and houses.
  * @param {object} [options.colours] Its colours: of its ground, water and houses, sRGB 0 to 255, over
  *   {@link rendering/maps/map-land!MAP_LAND_COLOURS | MAP_LAND_COLOURS}, and of its rivers and ways, as CSS writes them, over
- *   {@link rendering/maps/map-land-sheet!MAP_LINE_COLOURS | MAP_LINE_COLOURS}.
+ *   {@link rendering/maps/map-land-sheet!MAP_LINE_COLOURS | MAP_LINE_COLOURS}. On pale ground the names are dark unless `name` and `halo` say another.
  * @param {object} [options.spaces] The world's `createSpaces`: `land` then needs no height function and no size.
  * @param {{ name: string, x: number, z: number, kind?: string, desc?: string, enter?: boolean, group?: string }[]} [options.places=[]]
  *   `kind` one of {@link rendering/maps/place-kinds!PLACE_KINDS | PLACE_KINDS}, a landmark unless given; `enter` lights it as a door; `group` its heading in the list.
@@ -289,7 +293,7 @@ export function createWorldMap({
     plots: at => at.plots,
     hereLabel: say.here,
     miniNames: true,
-    colours: { ...MAP_LINE_COLOURS, ...colours },
+    colours: { ...MAP_LINE_COLOURS, ...namesOver(colours), ...colours },
     ...sheet,
   };
   function paintRegion(context, view) {

@@ -1,0 +1,431 @@
+/**
+ * The lecture halls, V (OpenStreetMap way 194727778; map data © OpenStreetMap contributors, ODbL). [0, 0] is its north-west corner, x along its north wall.
+ * Known: outline, the door in the north wall, the high hall with its boards and gallery, the lecture halls V-01 to V-04 alike. Guessed: the other walls, which
+ * hall lies where, the upper rooms.
+ *
+ * @module
+ */
+const STONE = 0xb9a08d,
+  CREAM = 0xe2d8c2,
+  OAK = 0xc99c64,
+  DARK = 0x2b2a28;
+
+const FLOOR = { surface: 'granite', colour: 0x9a8f82, wear: 0.15 },
+  WHITE = { surface: 'paint', colour: 0xebe9e3 };
+
+const PANELS = { surface: 'wood', colour: OAK, wear: 0.1 };
+
+// Eleven rows that rise from a stage of oak at the north wall, beside the door.
+const lecture = (name, middle, door, sign) => ({
+  name,
+  hall: {
+    foot: [middle, 7.4],
+    yaw: Math.PI,
+    rows: 11,
+    wide: 10,
+    deep: 0.88,
+    rise: 0.2,
+    gap: 2,
+    stage: { deep: 2.4, wood: 0xb98d58 },
+    boards: { thing: 'slidingBoards', wide: 4.8 },
+    desks: { wood: 0xddd2ba, paint: 0x9b9d9e }, // cream boards before grey skirts, seats of red-brown wood
+    seats: { wood: 0x7a3f2a },
+  },
+  floor: { surface: 'granite', colour: 0x5c5650 },
+  wall: { ...PANELS, dado: { high: 1.2, surface: 'wood', colour: 0xab7f4e } },
+  ceiling: { surface: 'panel', colour: 0xc9c7c2, high: 6.6 },
+  things: [
+    { thing: 'rollScreen', places: [[middle, 5.9, 0]], y: 3.3, wide: 3.2, high: 2 },
+    { thing: 'tubeTable', places: [[middle + 3.4, 7.2, 0]], y: 0.2, wide: 1.6, deep: 0.7 },
+  ],
+  doors: [{ to: 'hall', at: [door, 5.6], wide: 1.6, high: 2.5, leaves: 2, look: { color: OAK }, sign }],
+});
+const services = {
+  cut: 'x',
+  at: [19.4],
+  parts: [
+    { name: 'stairs', sides: { hall: 'open' }, floor: FLOOR },
+    {
+      name: 'washrooms',
+      use: 'washroom',
+      doors: ['hall'],
+      floor: { surface: 'tile', colour: 0xd6d3cc },
+      wall: { surface: 'tile', colour: 0xe9e7e2 },
+    },
+  ],
+};
+const middle = back => ({ cut: 'z', at: [13.4], parts: [services, back] });
+const seminar = sign => ({ name: 'seminar', use: 'seminarRoom', doors: [{ to: 'stairs', at: [13, 13.4], wide: 0.95, sign }] });
+
+// One storey with the feet of two halls, and the one over it.
+const lower = (signs, north) => ({
+  height: 3.6,
+  rooms: {
+    cut: 'z',
+    at: [5.6],
+    parts: [
+      north,
+      {
+        cut: 'x',
+        at: [12.2, 27.6],
+        parts: [lecture('west', 6.1, 10.8, signs[0]), middle(seminar(signs[2])), lecture('east', 33.7, 29, signs[1])],
+      },
+    ],
+  },
+  stairs: [
+    { area: [13.9, 6.9, 18.7, 12.1], up: '+z', turns: 1, wide: 2, surface: 'granite', colour: 0x6b645d, rail: { colour: 0x1d1d1d } },
+  ],
+});
+const GALLERY = { name: 'hall', sides: { void: 'open' }, floor: FLOOR, walls: [23.5, 30.5].map(x => ({ near: [x, 5.6], ...PANELS })) };
+const over = (north, stairs) => ({
+  height: 3.6,
+  rooms: {
+    cut: 'z',
+    at: [5.6],
+    parts: [
+      north,
+      {
+        cut: 'x',
+        at: [12.2, 27.6],
+        parts: [
+          { name: 'west', over: 'west', wall: PANELS },
+          middle({ name: 'tutors', use: 'office', doors: [{ to: 'stairs', at: [13, 13.4], wide: 0.95 }] }),
+          { name: 'east', over: 'east', wall: PANELS },
+        ],
+      },
+    ],
+  },
+  stairs,
+});
+const UP = [
+  { area: [13.9, 6.9, 18.7, 12.1], up: '+z', turns: 1, wide: 2, surface: 'granite', colour: 0x6b645d, rail: { colour: 0x1d1d1d } },
+];
+
+/** Two lecture halls beside each other on the ground, and two over them, round a stair in the middle. */
+export default {
+  name: 'V',
+  at: [59.9, 221.2],
+  y: 11.3,
+  turn: -0.0377,
+  outline: [
+    [0, 0],
+    [0, 21.1],
+    [39.8, 21.1],
+    [39.8, 5.8],
+    [39.95, 5.8], // the glass corner stands out a hand's breadth
+    [39.95, -0.15],
+    [33.2, -0.15],
+    [33.2, 0],
+  ],
+  style: {
+    floor: FLOOR,
+    wall: WHITE,
+    ceiling: { surface: 'paint', colour: 0xebeae6 },
+    door: { color: 0x8a6a48 },
+    rail: { high: 1, colour: 0x1d1d1d, hand: 0x1d1d1d },
+  },
+  front: {
+    wall: { surface: 'render', colour: CREAM, wear: 0.3 },
+    thick: 0.4,
+    windows: { band: true, every: 3.2, sill: 1.1, head: 2.6, panes: [2, 1], frame: DARK },
+    bands: { low: -0.25, high: 0.15, out: 0.04, surface: 'stone', colour: STONE },
+    base: { high: 0.7, out: 0.05, surface: 'stone', colour: STONE },
+    crown: { high: 0.6, out: 0.15, surface: 'concrete', colour: 0xa79c8c, kind: 'parapet' },
+  },
+  fronts: [
+    // the ends are warm stone; the halls behind them are dark but for one window at the top of their back wall
+    { near: [0, 12], wall: { surface: 'stone', colour: STONE, wear: 0.25 }, windows: null },
+    { near: [39.8, 13], wall: { surface: 'stone', colour: STONE, wear: 0.25 }, windows: null },
+    { near: [39.8, 13], storeys: [1, 3], windows: { band: true, every: 3.2, sill: 1.5, head: 2.8, panes: [2, 1], frame: DARK } },
+    // the corner beside the door is glass from the ground to the roof
+    { near: [36.6, -0.15], glazed: { across: 4, up: 2, frame: DARK } },
+    { near: [39.95, 2.8], glazed: { across: 4, up: 2, frame: DARK } },
+    { near: [20, 21.1], windows: null },
+    { near: [20, 21.1], storeys: [1, 3], windows: { at: [6.1, 20, 33.7], width: 1.8, sill: 1.4, head: 2.8, frame: DARK } },
+  ],
+  storeys: [
+    lower(['V-01', 'V-02', 'V-05'], {
+      cut: 'x',
+      at: [9.4, 33.4],
+      parts: [
+        {
+          name: 'cafe',
+          use: 'cafe',
+          sides: { hall: 'glass' },
+          doors: [{ to: 'hall', wide: 1.6, leaves: 2, look: { panes: true }, sign: 'CAFÉ' }],
+        },
+        {
+          name: 'hall',
+          walls: [23.5, 30.5].map(x => ({ near: [x, 5.6], ...PANELS })),
+          sides: { corner: 'open' },
+          doors: [
+            {
+              at: [29.4, 0],
+              glazed: { wide: 6, high: 6.4, across: 5, up: [2.4, 1.6], frame: DARK },
+              wide: 1.9,
+              high: 2.4,
+              leaves: 2,
+              look: { color: DARK, panes: true },
+              name: 'main',
+            },
+          ],
+          things: [
+            {
+              thing: 'paddedBench',
+              places: [
+                [21.2, 5, Math.PI],
+                [26, 5, Math.PI],
+              ],
+            },
+            { thing: 'noticeBoard', places: [[15.5, 0.5, 0]], y: 0.9 },
+            { thing: 'doormat', places: [[29.4, 1.3, 0]] },
+          ],
+        },
+        {
+          name: 'corner',
+          things: [
+            {
+              thing: 'footTable',
+              places: [
+                [36.2, 1.8, 0],
+                [36.4, 4, 0],
+              ],
+            },
+            {
+              thing: 'tubChair',
+              places: [
+                [35, 1.8, Math.PI / 2],
+                [37.4, 1.8, -Math.PI / 2],
+                [35.2, 4, Math.PI / 2],
+                [37.6, 4, -Math.PI / 2],
+              ],
+            },
+          ],
+        },
+      ],
+    }),
+    over(
+      {
+        cut: 'x',
+        at: [9.4, 33.4],
+        parts: [
+          { name: 'reading', use: 'seminarRoom', doors: ['hall'] },
+          { cut: 'z', at: [3.4], parts: [{ name: 'void', over: 'hall' }, GALLERY] },
+          { name: 'office', use: 'office', doors: ['hall'] },
+        ],
+      },
+      UP,
+    ),
+    lower(['V-03', 'V-04', 'V-06'], {
+      cut: 'x',
+      at: [9.4, 33.4],
+      parts: [
+        { name: 'reading', use: 'seminarRoom', doors: ['hall'] },
+        {
+          name: 'hall',
+          things: [
+            {
+              thing: 'paddedBench',
+              places: [
+                [16, 1, 0],
+                [21, 1, 0],
+                [26, 1, 0],
+              ],
+            },
+            { thing: 'noticeBoard', places: [[21.5, 5.2, Math.PI]], y: 0.9 },
+          ],
+        },
+        { name: 'office', use: 'office', doors: ['hall'] },
+      ],
+    }),
+    over({
+      cut: 'x',
+      at: [9.4, 33.4],
+      parts: [
+        { name: 'reading', use: 'computerRoom', doors: ['hall'] },
+        {
+          name: 'hall',
+          things: [
+            {
+              thing: 'paddedBench',
+              places: [
+                [16, 1, 0],
+                [26, 1, 0],
+              ],
+            },
+          ],
+        },
+        { name: 'office', use: 'office', doors: ['hall'] },
+      ],
+    }),
+  ],
+};
+
+// The walk that goes from the door north to the next house: portals of concrete, a beam on two posts each, over red paving.
+const WALK = { x: 29.4, wide: 3.4, posts: [-1.6, -3.4, -5.2, -7, -8.8] };
+
+/** What stands outside it. */
+export const around = {
+  aprons: [
+    {
+      outline: [
+        [24.4, 0],
+        [39.8, 0],
+        [39.8, -3.2],
+        [24.4, -3.2],
+      ],
+      y: 0,
+      surface: 'flags',
+      colour: 0x9a948a,
+    },
+    {
+      outline: [
+        [WALK.x - 1.8, -3.2],
+        [WALK.x + 1.8, -3.2],
+        [WALK.x + 1.8, -9.6],
+        [WALK.x - 1.8, -9.6],
+      ],
+      y: 0,
+      surface: 'setts',
+      colour: 0x8f5a48,
+    },
+  ],
+  porches: WALK.posts.map(z => ({
+    outline: [
+      [WALK.x - WALK.wide / 2 - 0.3, z - 0.15],
+      [WALK.x - WALK.wide / 2 - 0.3, z + 0.15],
+      [WALK.x + WALK.wide / 2 + 0.3, z + 0.15],
+      [WALK.x + WALK.wide / 2 + 0.3, z - 0.15],
+    ],
+    ...{ under: 2.9, thick: 0.35, surface: 'concrete', colour: 0xb4b1aa },
+    piers: { places: [-1, 1].map(side => [WALK.x + (side * WALK.wide) / 2, z]), size: [0.28, 0.28], surface: 'concrete', colour: 0xb4b1aa },
+  })),
+};
+
+/** Where one sees it best: `eye` and `look` as `[x, height over its ground floor, z]` in the plan's frame. */
+export const views = [
+  { name: 'street', eye: [56, 1.7, -14], look: [30, 6, 6] },
+  { name: 'door', eye: [30.4, 1.7, -11.5], look: [29.4, 2.2, 0] },
+  { name: 'back', eye: [-15, 1.7, 36], look: [16, 6, 14] },
+  { name: 'hall', eye: [29.4, 1.7, 1.2], look: [18, 2.4, 4.4] },
+  { name: 'lecture hall', eye: [35.5, 3.9, 17.6], look: [33.4, 1.2, 6] },
+  { name: 'from the stage', eye: [30.5, 1.9, 8.2], look: [35.5, 2.6, 19] },
+  { name: 'coffee house', eye: [8.7, 1.6, 4.7], look: [2, 1.1, 1.2] },
+  { name: 'gallery', eye: [30.5, 5.3, 4.4], look: [24, 2, 0.5] },
+  { name: 'out of the glass corner', eye: [35, 1.7, 4.8], look: [40, 1.6, -2] },
+];
+
+/** What the map and the pictures tell of it. */
+export const known = [
+  'outline (map)',
+  'four storeys, 14 m, cream render, ribbon windows, warm stone blocks at the east end (pictures of 2014)',
+  'the glazed double door in a dark frame in the north wall, 10 m from the east end, level with the ground, beside a glass corner',
+  'the walk under concrete beams from the door north to the next house, over paving',
+  'lecture halls V-01 to V-04 alike: eleven rows, long desks, folding seats of red-brown wood, a stage of oak planks, two pairs of sliding white boards, oak panels, a tall double door of oak beside the stage, one window at the top of the back wall',
+  'the hall two storeys high with its boards and gallery, the coffee house',
+];
+/** What no source shows and is made up here. */
+export const guessed = [
+  'the south and the west wall',
+  'which hall lies where, and 154 seats in each',
+  'the stair, the washrooms, the seminar rooms, the offices and the room of computers',
+  'the breadth of the walk, how many portals, their height',
+  'the paving before the glass corner',
+];
+
+/**
+ * Who is where at which hours of a working day in term, for the people of the campus to be taken from: `{ storey, room, does, hours, people }`, hours in pairs of
+ * clock time, `people` at the fullest. Lectures begin at 40 past and end at half past, so between two of them the halls empty into the corridor.
+ */
+export const life = [
+  { storey: 0, room: 'west', does: 'a lecture: they sit in the rows and write, one speaks from the stage and writes on the boards', hours: [[8.67, 12.5], [13.67, 17.5]], people: 110 }, // prettier-ignore
+  {
+    storey: 0,
+    room: 'east',
+    does: 'a lecture, with pictures on the sheet and the lamps low',
+    hours: [
+      [9.67, 12.5],
+      [13.67, 16.5],
+    ],
+    people: 90,
+  },
+  {
+    storey: 2,
+    room: 'west',
+    does: 'a lecture',
+    hours: [
+      [8.67, 11.5],
+      [14.67, 17.5],
+    ],
+    people: 70,
+  },
+  {
+    storey: 2,
+    room: 'east',
+    does: 'a lecture; in the evening a club shows a film',
+    hours: [
+      [10.67, 12.5],
+      [13.67, 15.5],
+      [18.5, 20.5],
+    ],
+    people: 80,
+  },
+  {
+    storey: 0,
+    room: 'hall',
+    does: 'they wait on the benches before a lecture, read the notices, stream in and out when one ends',
+    hours: [[8.3, 17.7]],
+    people: 25,
+  },
+  { storey: 0, room: 'corner', does: 'two at each table over a cup, one with a laptop', hours: [[9.5, 18.5]], people: 4 },
+  {
+    storey: 0,
+    room: 'cafe',
+    does: 'one behind the counter, a queue of up to five between lectures, the tables full in the afternoon',
+    hours: [[8.3, 18.5]],
+    people: 14,
+  },
+  {
+    storey: 0,
+    room: 'seminar',
+    does: 'a seminar round the table',
+    hours: [
+      [9.67, 12.5],
+      [13.67, 16.5],
+    ],
+    people: 9,
+  },
+  { storey: 2, room: 'seminar', does: 'a seminar round the table', hours: [[13.67, 17.5]], people: 8 },
+  {
+    storey: 1,
+    room: 'reading',
+    does: 'a study group',
+    hours: [
+      [10, 12.5],
+      [14, 20],
+    ],
+    people: 6,
+  },
+  { storey: 3, room: 'reading', does: 'they work at the computers', hours: [[9, 21]], people: 8 },
+  {
+    storey: 1,
+    room: 'office',
+    does: 'one at the desk, now and then somebody before it',
+    hours: [
+      [9, 12],
+      [13.5, 17.5],
+    ],
+    people: 2,
+  },
+  {
+    storey: 1,
+    room: 'tutors',
+    does: 'one at the desk',
+    hours: [
+      [10, 12],
+      [14, 16],
+    ],
+    people: 2,
+  },
+  { storey: 1, room: 'hall', does: 'one or two at the rail of the gallery, looking down', hours: [[9, 17.5]], people: 3 },
+];
