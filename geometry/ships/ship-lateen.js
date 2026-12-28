@@ -149,7 +149,7 @@ function lateenLines(lines, m) {
     sling,
     tack,
     peak,
-    clew: [0, lines.top(lines.L * 0.6) + 0.35, Math.min(lines.L * 0.78, tack[2] + len * 0.82, peak[2] + len * 0.12)],
+    clew: [0, lines.top(lines.L * 0.6) + 0.35, Math.min(lines.L * 0.78, tack[2] + len * 0.82, peak[2] + len * 0.125)],
   };
 }
 
