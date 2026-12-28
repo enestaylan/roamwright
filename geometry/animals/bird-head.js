@@ -210,7 +210,7 @@ function drawBrow(mesh, frame, shape, plumage, steps) {
               BIRD_BONE.head,
             ),
           );
-        if (before) for (let j = 1; j < row.length; j++) mesh.square(before[j - 1], before[j], row[j - 1], row[j]);
+        if (before) for (let j = 1; j < row.length; j++) mesh.square(row[j - 1], row[j], before[j - 1], before[j]);
         before = row;
       }
     },

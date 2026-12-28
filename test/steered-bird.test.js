@@ -160,7 +160,7 @@ test('on foot nothing is changed; taking off the eye draws back, and landing it 
     most = Math.max(most, Math.abs(away() - before));
     before = away();
   });
-  assert.ok(away() > 4 && bird.isShown() && most < 0.25, `${away()} m behind, ${most} m in a frame`);
+  assert.ok(away() > 3.6 && bird.isShown() && most < 0.25, `${away()} m behind, ${most} m in a frame`);
   input.fly = false;
   go(4);
   assert.ok(player.grounded && away() === 0 && !bird.isShown());
@@ -201,7 +201,7 @@ test('in the bird’s own head the eye is where it was without one, and that is 
   assert.ok(furthest < 0.01);
   assert.equal(second.bird.zoom(1.3), true);
   second.go(3);
-  assert.ok(second.away() > 4);
+  assert.ok(second.away() > 3.6);
 });
 
 test('who asks for less motion has a level horizon', () => {
@@ -210,5 +210,22 @@ test('who asks for less motion has a level horizon', () => {
   for (let i = 0; i < 60; i++) eye.update(FRAME, { yaw: 0, pitch: 0, roll: 1, haste: 0, share: 1 });
   eye.applyTo(camera);
   assert.equal(Math.abs(camera.rotation.z), 0);
-  assert.ok(camera.position.z > 4 && camera.position.y > 10);
+  assert.ok(camera.position.z > 3.6 && camera.position.y > 9.9);
+});
+
+test('the eye keeps out of the leaves of a tree the bird goes past', () => {
+  const { spaces, player, input, camera, bird, go } = visitorIn();
+  spaces.crowns.add([{ x: 0, y: 0, z: -40, tall: 12, wide: 9 }]);
+  assert.ok(Math.abs(spaces.crowns.distance(0, 14, -40, 30) - 2) < 1e-9);
+  assert.equal(spaces.crowns.distance(60, 5, 0, 30), 30);
+  Object.assign(player, { x: 5.2, y: 7, z: -46, yaw: -1.2 });
+  input.fly = true;
+  bird.settle();
+  go(1.5);
+  let least = Infinity;
+  for (let i = 0; i < 40; i++) {
+    player.yaw += 0.2;
+    go(0.1, () => (least = Math.min(least, spaces.crowns.distance(camera.position.x, camera.position.y, camera.position.z, 30))));
+  }
+  assert.ok(least > 0.1, `${least} m from the leaves`);
 });

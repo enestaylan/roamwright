@@ -193,7 +193,7 @@ export function createSteeredBird(frame, { random = Math.random, ...changes } = 
       carried = sstep(SLOW[0], SLOW[1], speed),
       forward = sstep(SLOW[0], SLOW[1], level);
     bird.speed = speed;
-    recent += (speed - recent) * (1 - Math.exp(-MEMORY * seconds));
+    recent += (speed - recent) * (1 - Math.exp(-MEMORY * (1 + 2.5 * (1 - carried)) * seconds)); // what stands has soon forgotten it
     const change = (speed - recent) / (4 + 0.4 * Math.max(speed, recent));
 
     // ── where its nose points, and how it leans ──
@@ -210,7 +210,7 @@ export function createSteeredBird(frame, { random = Math.random, ...changes } = 
     );
     const falls = about.isFast ? sstep(0.22, 0.6, -slope) : 0.45 * sstep(0.6, 0.95, -slope),
       stoops = stage === 'landing' ? falls * (1 - gone) * 0.6 : falls;
-    stooping.towards(stoops * sstep(6, 14, speed), 4, seconds);
+    stooping.towards(stoops * sstep(6, 14, speed), stoops > stooping.at ? 5.5 : 3.5, seconds);
     pitch.towards(
       (slope > 0 ? how.climb * slope : lerp(how.sink, how.stoop, stooping.at) * slope) * carried + 0.012 * Math.sin(clock * 1.9) * sway,
       how.leanRate,
@@ -219,7 +219,7 @@ export function createSteeredBird(frame, { random = Math.random, ...changes } = 
 
     // ── how hard it works ──
     const climbs = sstep(0.05, 0.3, slope) * carried,
-      gathers = sstep(0.12, 0.5, change);
+      gathers = sstep(0.12, 0.5, change) * (1 - falls); // what goes down gathers it without a beat
     glides -= seconds * forward;
     if (glides < 0 && bout <= 0) bout = between(how.bout);
     if (bout > 0 && (bout -= seconds) <= 0) glides = between(how.glide);
@@ -228,7 +228,7 @@ export function createSteeredBird(frame, { random = Math.random, ...changes } = 
     hovering.towards(1 - carried, how.shareRate, seconds);
     beating.towards(
       Math.max(begins, hovering.at, climbs, gathers, strolls) * (1 - stooping.at),
-      Math.max(begins, climbs, gathers) > beating.at ? how.shareRate * 1.6 : how.shareRate * 0.7,
+      Math.max(begins, climbs, gathers, hovering.at) > beating.at ? how.shareRate * 1.6 : how.shareRate * lerp(0.7, 1.7, falls),
       seconds,
     );
     braking.towards(sstep(0.16, 0.6, -change) * (1 - stooping.at), 7, seconds);
@@ -245,7 +245,7 @@ export function createSteeredBird(frame, { random = Math.random, ...changes } = 
     for (let i = 0; i < 2; i++) pose[POSE.wing + i * WING.count + WING.load] += 0.035 * Math.sin(clock * (7.3 + i * 0.9)) * sway; // the fingers feel the air
     if (beating.at > 0.002) mixPoses(pose, flapPose(frame, other, phase), beating.at * (1 - hovering.at), pose);
     if (hovering.at > 0.002) mixPoses(pose, hoverPose(frame, other, phase), hovering.at, pose);
-    if (braking.at > 0.002) mixPoses(pose, brakePose(frame, other), braking.at * (1 - 0.35 * hovering.at), pose);
+    if (braking.at > 0.002) mixPoses(pose, brakePose(frame, other), braking.at * (1 - 0.8 * hovering.at), pose);
     if (stooping.at > 0.002) mixPoses(pose, stoopPose(frame, other), stooping.at, pose);
     goOn(seconds, about, way);
     const share = stage === 'landing' ? 1 - sstep(0.2, 0.7, gone) : 1;

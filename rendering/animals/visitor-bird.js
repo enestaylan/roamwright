@@ -136,13 +136,19 @@ export function createVisitorBird({
   }
   // How far one may go from a point before something is nearer than the eye may come.
   function roomAlong(x, y, z, dx, dy, dz, far) {
-    const { solids } = spaces;
+    const { solids, space, worldSpace } = spaces,
+      crowns = space === worldSpace && spaces.crowns?.distance(x, y, z, far) > CLEAR ? spaces.crowns : null; // among the leaves itself it brushes through them
     let gone = 0;
     for (let i = 0; i < STEPS && gone < far; i++) {
       const atX = x + dx * gone,
         atY = y + dy * gone,
         atZ = z + dz * gone,
-        free = Math.min(solids ? solids.distance(atX, atY, atZ, far + CLEAR) : Infinity, atY - floorAt(atX, atY, atZ)) - CLEAR;
+        free =
+          Math.min(
+            solids ? solids.distance(atX, atY, atZ, far + CLEAR) : Infinity,
+            atY - floorAt(atX, atY, atZ),
+            crowns ? crowns.distance(atX, atY, atZ, far + CLEAR) : Infinity,
+          ) - CLEAR;
       if (free <= 0) return gone;
       gone += Math.max(0.06, free * 0.9);
     }

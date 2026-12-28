@@ -315,7 +315,14 @@ export async function createWorld(options = {}) {
     const settled = land.settle?.([...homeOutlines(world.homes), ...(world.machines?.outlines ?? [])]);
     if (makes.trees) {
       await begin('trees');
-      world.trees = makes.trees({ ...shared, groundAt: land.groundAt, size: land.size, openAt: isOpen, clearAt: isOpen });
+      world.trees = makes.trees({
+        ...shared,
+        crowns: spaces.crowns,
+        groundAt: land.groundAt,
+        size: land.size,
+        openAt: isOpen,
+        clearAt: isOpen,
+      });
     }
     if (makes.sky) {
       await begin('sky');
