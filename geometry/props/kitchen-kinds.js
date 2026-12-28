@@ -1,9 +1,12 @@
 /**
- * The recipes of a large kitchen's things: a stove with pots on it, a worktop, a sink, a hood, wire shelves and a refrigerator.
+ * The recipes of a large kitchen's things: a stove with pots on it, a worktop, a sink, a hood, wire shelves, a refrigerator, and the machines of one that
+ * feeds hundreds.
  *
  * @level whole
  * @module
  */
+import { airDuct, drinksTap, floorDrain, hoodWasher, steamOven, tiltKettle } from './canteen-machine-parts.js';
+import { bottleRows } from './cookware-parts.js';
 import { FITTED } from './craft.js';
 import { burners, extractHood, legTable, sinkTop, stoveBody, uprightCabinet, wireShelving } from './kitchen-parts.js';
 import { vessel } from './vessel-parts.js';
@@ -53,5 +56,55 @@ export const KITCHEN = {
     title: 'Refrigerator with glass doors',
     usual: { wide: 1.2, doors: 2 },
     recipe: { cabinet: { part: uprightCabinet, glazed: true } },
+  },
+  drinksCabinet: {
+    takesRoom: ({ wide = 1.2, deep = 0.75, high = 2 }) => ({ wide, deep: deep + 0.06, high, back: deep / 2 }),
+    title: 'Glass cabinet with drinks',
+    usual: { wide: 1.2, doors: 2 },
+    recipe: { cabinet: { part: uprightCabinet, glazed: true }, drinks: { part: bottleRows, on: 'cabinet.boards', ...FITTED, high: 0.26 } },
+  },
+  tiltKettle: {
+    takesRoom: ({ wide = 1.2, deep = 0.85, high = 0.92 }) => ({ wide, deep: deep + 0.15, high, back: deep / 2 }),
+    title: 'Kettle that tilts',
+    recipe: { kettle: { part: tiltKettle } },
+  },
+  steamOven: {
+    takesRoom: ({ wide = 0.9, deep = 0.8, high = 1.75 }) => ({ wide, deep: deep + 0.08, high, back: deep / 2 }),
+    title: 'Oven of many trays',
+    recipe: { oven: { part: steamOven } },
+  },
+  hoodWasher: {
+    takesRoom: ({ wide = 0.68, deep = 0.72, high = 1.9, bench = 1.1 }) => ({
+      wide: wide + bench * 2,
+      deep: deep + 0.08,
+      high,
+      back: deep / 2,
+    }),
+    title: 'Washer for dishes with its benches',
+    recipe: { washer: { part: hoodWasher } },
+  },
+  juiceTap: {
+    takesRoom: ({ tanks = 2, each = 0.26, deep = 0.42, high = 0.62 }) => ({ wide: tanks * each, deep, high }),
+    title: 'Juice to be drawn',
+    recipe: { tap: { part: drinksTap } },
+  },
+  teaUrn: {
+    takesRoom: ({ tanks = 1, each = 0.34, deep = 0.42, high = 0.62 }) => ({ wide: tanks * each, deep, high }),
+    title: 'Urn of tea',
+    usual: { tanks: 1, each: 0.34 },
+    recipe: { tap: { part: drinksTap, seen: false, round: true } },
+  },
+  airDuct: {
+    takesRoom: ({ long = 6, wide = 0.5 }) => ({ wide: long, deep: wide, high: 0.5 }),
+    title: 'Air duct under a ceiling',
+    hangs: true,
+    bars: false,
+    recipe: { duct: { part: airDuct } },
+  },
+  floorDrain: {
+    takesRoom: ({ long = 1.2, wide = 0.25 }) => ({ wide: long, deep: wide, high: 0.01 }),
+    title: 'Drain in a floor',
+    bars: false,
+    recipe: { drain: { part: floorDrain } },
   },
 };
