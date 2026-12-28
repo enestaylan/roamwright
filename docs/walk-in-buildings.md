@@ -25,6 +25,10 @@ building.update(dt, { camera, bodies: [visitor, ...walkers], visitor });
 
 The land has a hole where the building stands: `layGround({ holes: [groundUnder(plan)], ... })`. `test/walk-in-building.html` is a page with four of them: a house with a hall through two storeys, a gallery and a cellar; a lecture hall under a pitched roof; two storeys round a court; a hall open to a skylight with arches, a round stair and all that can stand round a house.
 
+## Whole buildings to read
+
+`examples/bilkent/buildings/` has buildings of a university of today as such plans, one a file, each with what stands `around` it: an office tower of eight storeys, lecture rooms, laboratories round a court, a refectory over its kitchen, a café. `test/bilkent-doors-and-walls.test.js` tries every file laid there: a visitor goes in and out by each door, walking and flying, the revolving ones too, past the furniture, and is held by every outer wall on every storey. Write such a test for a place of your own, and let it count its tries.
+
 ## Reading a plan by itself
 
 | You have                           | You call                                                                                                                                                               |

@@ -30,6 +30,13 @@ const BAND = 0.025, // metres of height looked at together
   LEVEL = 0.98, // how straight up a top must face for a thing to stand on it
   ARMS_LENGTH = 0.2; // metres of a top's shorter side: on what is smaller nobody lays an arm
 
+// What of a thing bars the way, where its kind names the joints that tell it (`barsBy`): each as wide, deep and high as its joint says.
+const barriersOf = (joints, names) =>
+  names.flatMap(name => {
+    const [part, joint] = name.split('.');
+    return [joints[part]].flat().flatMap(each => each[joint] ?? []);
+  });
+
 const corner = new Vector3(),
   edges = [new Vector3(), new Vector3()],
   corners = [new Vector3(), new Vector3(), new Vector3()];
@@ -178,11 +185,20 @@ export function furnish(room, name, { x = 0, y = 0, z = 0, yaw = 0, on, bars, ..
     bars ??
     (!on && (kindOf('thing', name, { builtIn: THINGS, list }).bars ?? (stands && !(y > 0 && barred(room, middle.x, middle.z)))))
   ) {
-    const round = reach < broad * 0.58 && Math.min(wide, deep) > broad * 0.85;
-    const top = foot + high.y;
-    if (round) room.solid.push({ x: middle.x, z: middle.z, r: broad / 2, top });
-    else if (broad < BRUSHED_BY && !closed) room.solid.push({ x: middle.x, z: middle.z, r: (wide + deep) * 0.22, top });
-    else room.solid.push({ x: middle.x, z: middle.z, hx: wide / 2, hz: deep / 2, rot: turn, top });
+    const { barsBy } = kindOf('thing', name, { builtIn: THINGS, list });
+    if (barsBy) {
+      for (const each of barriersOf(joints, [barsBy].flat())) {
+        const { x: px, z: pz } = corner.setFromMatrixPosition(each.at),
+          [, , , , , , , , ax, , az] = each.at.elements;
+        room.solid.push({ x: px, z: pz, hx: each.wide / 2, hz: each.deep / 2, rot: Math.atan2(ax, az), top: foot + each.high });
+      }
+    } else {
+      const round = reach < broad * 0.58 && Math.min(wide, deep) > broad * 0.85;
+      const top = foot + high.y;
+      if (round) room.solid.push({ x: middle.x, z: middle.z, r: broad / 2, top });
+      else if (broad < BRUSHED_BY && !closed) room.solid.push({ x: middle.x, z: middle.z, r: (wide + deep) * 0.22, top });
+      else room.solid.push({ x: middle.x, z: middle.z, hx: wide / 2, hz: deep / 2, rot: turn, top });
+    }
   }
   if (!on && high.y > STEPPED_OVER && broad > SLIM)
     for (const top of topsOf(joints, home)) {
