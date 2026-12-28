@@ -62,7 +62,7 @@ export function clockValue(way, seconds) {
 /**
  * Puts a thing where its ways say at a moment. What they do not name stays as it is.
  *
- * @param {import('three').Object3D} thing
+ * @param {import('three').Object3D} thing Its `position`, `rotation` and `scale` are written.
  * @param {{ x?: ClockWay, y?: ClockWay, z?: ClockWay, tip?: ClockWay, turn?: ClockWay, roll?: ClockWay, size?: ClockWay }} ways Metres; radians
  *   about x (`tip`), y (`turn`) and z (`roll`); `size`: times as large every way.
  * @param {number} seconds
