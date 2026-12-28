@@ -13,3 +13,4 @@ export { PHONE_FRAME, PHONE_LEVELS, PHONE_STEPS, QUALITY_FULLER, QUALITY_LEVELS,
 export { createWorldSky } from './world-sky.js';
 export { WORLD_TREES, standWorldTrees } from './world-trees.js';
 export { createWorldWorkers } from './world-workers.js';
+export { createLaidLand } from './laid-land.js';

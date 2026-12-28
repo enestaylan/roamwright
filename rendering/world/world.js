@@ -73,7 +73,7 @@ const breath = () => new Promise(done => setTimeout(done)); // the page draws an
  * @param {string} [options.name='A small world']
  * @param {number} [options.seed=0] Decides all that is left to chance.
  * @param {object | Function} [options.land] For `createWorldLand`: `size`, `heightAt`, `hills`, `sea`, `colorAt` ... Without a height of its own
- *   the land is a valley, level where the roads and the houses are.
+ *   the land is a valley, level where the roads and the houses are. A function may give another land, or a promise of one (`createLaidLand`).
  * @param {{ line: number[][], name?: string, width?: number, surface?: 'earth' | 'cobbles' }[]} [options.roads=[]]
  * @param {number | object[] | object | false | Function} [options.houses] How many, along the roads; or rows of `HOME_FIELDS`; or the options of
  *   `planHomes`, with `houses` and `materials`. None unless given.
@@ -218,7 +218,7 @@ export async function createWorld(options = {}) {
 
     await begin('land');
     const rows = [...rowsOf(given.houses, 'houses'), ...rowsOf(given.machines, 'list')];
-    const land = (world.land = makes.land({ parent: worldGroup, roads, seed, keepLevel: rows.map(({ x, z }) => [x, z]) })),
+    const land = (world.land = await makes.land({ parent: worldGroup, roads, seed, keepLevel: rows.map(({ x, z }) => [x, z]) })),
       waterLevel = land.seaLevel ?? undefined,
       spaces = (world.spaces = createSpaces({
         id,
@@ -229,6 +229,7 @@ export async function createWorld(options = {}) {
         waterLevel,
       }));
     world.ground = spaces.worldSpace.ground;
+    if (land.solids) spaces.addSolids(spaces.worldSpace, land.solids);
 
     if (makes.houses) {
       await begin('houses');

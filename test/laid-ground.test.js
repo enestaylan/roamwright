@@ -1,0 +1,200 @@
+// Ground laid out in areas: what lies where and how high, without a gap or an overlap, its edges, its steps and its basins; and the cutting,
+// the grading and the working of heights it stands on.
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { basinArea, roundOutline } from '../geometry/ground/basin.js';
+import { gradeWays } from '../geometry/ground/graded-ways.js';
+import { workedHeights } from '../geometry/ground/ground-heights.js';
+import { layGround } from '../geometry/ground/laid-ground.js';
+import { flightsAlong, layFlight } from '../geometry/ground/outdoor-flight.js';
+import { convexParts, cutBy, wayGround } from '../math/plane/polygon-cut.js';
+import { insidePolygon, polygonArea } from '../math/plane/polygon.js';
+import { FORMS } from './laid-ground.js';
+
+const near = (a, b, by = 1e-6) => assert.ok(Math.abs(a - b) <= by, `${a} is not ${b}`);
+const sum = parts => parts.reduce((whole, part) => whole + polygonArea(part), 0);
+const square = (x, z, half) => [[x - half, z - half], [x - half, z + half], [x + half, z + half], [x + half, z - half]]; // prettier-ignore
+
+test('an outline is cut into convex pieces that together are it', () => {
+  const comb = [[0, 0], [0, 6], [2, 6], [2, 2], [4, 2], [4, 6], [6, 6], [6, 2], [8, 2], [8, 6], [10, 6], [10, 0]]; // prettier-ignore
+  for (const points of [comb, [...comb].reverse()]) {
+    const parts = convexParts(points);
+    near(sum(parts), 44);
+    for (const part of parts) assert.ok(polygonArea(part) > 0, 'a piece runs the wrong way');
+  }
+  const { inside, outside } = cutBy(square(0, 0, 2), square(2, 1, 2));
+  near(polygonArea(inside) + sum(outside), 16);
+  near(polygonArea(inside), 6);
+  assert.deepEqual(cutBy(square(0, 0, 1), square(9, 9, 1)), { inside: null, outside: [square(0, 0, 1)] });
+});
+
+test('a way covers its breadth round a bend, sharp or slight, and has it to the left of both its sides', () => {
+  for (const line of [
+    [
+      [0, 0],
+      [20, 0],
+      [38, 4],
+    ],
+    [
+      [0, 0],
+      [20, 0],
+      [20, 20],
+    ],
+    [
+      [0, 0],
+      [20, 0],
+      [8, 14],
+    ],
+  ]) {
+    // prettier-ignore
+    const { parts, sides } = wayGround(line, 3);
+    for (let i = 0; i + 1 < line.length; i++)
+      for (let k = 0; k <= 20; k++) {
+        const x = line[i][0] + ((line[i + 1][0] - line[i][0]) * k) / 20,
+          z = line[i][1] + ((line[i + 1][1] - line[i][1]) * k) / 20;
+        if ((i === 0 && k === 0) || (i === line.length - 2 && k === 20)) continue;
+        assert.ok(
+          parts.some(part => insidePolygon(part, x + 1e-4, z + 2e-4)),
+          `nothing lies at ${x}, ${z}`,
+        );
+      }
+    for (const side of sides) {
+      const [a, b] = side,
+        long = Math.hypot(b[0] - a[0], b[1] - a[1]),
+        left = [(a[0] + b[0]) / 2 + ((b[1] - a[1]) / long) * 0.1, (a[1] + b[1]) / 2 - ((b[0] - a[0]) / long) * 0.1];
+      assert.ok(
+        parts.some(part => insidePolygon(part, ...left)),
+        'a side has its way to the right',
+      );
+    }
+  }
+});
+
+test('a graded way keeps its counted steps and its pins, and shares the rest of the fall', () => {
+  const heightAt = (x, z) => -z * 0.05,
+    [first, flight, last] = gradeWays({
+      heightAt,
+      ways: [{ line: [[0, 0], [0, 40]] }, { line: [[0, 40], [0, 44]], rise: -1.5 }, { line: [[0, 44], [0, 90]] }], // prettier-ignore
+      pins: [
+        { x: 0, z: 0, y: 0 },
+        { x: 0, z: 90, y: -4.5 },
+      ],
+    });
+  near(flight.line[0][1] - flight.line[1][1], 1.5, 0.02);
+  assert.equal(first.line[0][1], 0);
+  assert.equal(last.line[1][1], -4.5);
+  assert.ok(first.line[1][1] < 0 && first.line[1][1] > -2, 'the way before the steps falls the other way');
+});
+
+test('worked land is level under a square and runs out into the land beside it', () => {
+  const heightAt = workedHeights({
+    heightAt: (x, z) => 10 + x * 0.1,
+    grades: [
+      { points: square(0, 0, 10), y: 10, blend: 8 },
+      { line: [[10, 10, 0], [40, 16, 0]], width: 4, blend: 3 }, // prettier-ignore
+    ],
+  });
+  near(heightAt(-4, 7), 10);
+  near(heightAt(25, 1.5), 13);
+  near(heightAt(-30, 0), 7);
+  assert.ok(heightAt(-13, 0) < 10 && heightAt(-13, 0) > 8.7);
+});
+
+test('every square metre is laid once, whatever lies over what', () => {
+  for (const [name, form] of Object.entries(FORMS)) {
+    const told = form(),
+      ground = layGround({ ...told, flights: [], areas: told.areas.map(({ edge: _edge, ...area }) => area) });
+    let laid = 0;
+    for (const { faces } of ground.tiles()) {
+      const { position, normal, faces: count } = faces.parts();
+      for (let f = 0; f < count; f++) {
+        if (normal[f * 16 + 1] < 30) continue; // a step's side
+        const [a, b, c, d] = [0, 1, 2, 3].map(k => [position[(f * 4 + k) * 3], position[(f * 4 + k) * 3 + 2]]);
+        laid += polygonArea([a, b, c]) + polygonArea([c, b, d]);
+      }
+    }
+    const { rect, holes = [] } = told;
+    near(laid, (rect.x1 - rect.x0) * (rect.z1 - rect.z0) - holes.reduce((all, { points }) => all + Math.abs(polygonArea(points)), 0), 0.5);
+    assert.ok(laid > 1000, name);
+  }
+});
+
+test('no face of a laid ground looks away from the side it is seen from', () => {
+  for (const form of Object.values(FORMS))
+    for (const { faces } of layGround({ ...form(), skirt: 1 }).tiles()) {
+      const { position, normal, faces: count } = faces.parts(),
+        at = v => [0, 1, 2].map(i => position[v * 3 + i]);
+      for (let f = 0; f < count; f++) {
+        const [a, b, c] = [at(f * 4), at(f * 4 + 1), at(f * 4 + 2)],
+          [p, q] = [b.map((n, i) => n - a[i]), c.map((n, i) => n - a[i])],
+          way = [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]],
+          with_ = way.reduce((all, n, i) => all + n * normal[f * 16 + i], 0);
+        assert.ok(with_ >= -1e-4, `face ${f} is seen from behind`);
+      }
+    }
+});
+
+test('one stands on the steps, the rims and the levels as they are drawn', () => {
+  const pool = basinArea({ points: roundOutline(0, 0, 4), y: 0, rise: 0.45, depth: 0.6 }),
+    ground = layGround({
+      heightAt: x => x * 0.03,
+      rect: { x0: -40, z0: -40, x1: 40, z1: 40 },
+      areas: [
+        { points: square(0, 0, 20), y: 0, surface: 'setts', colour: 0x9a948a },
+        { line: [[20, 0], [40, 3]], width: 6, rise: -0.12, surface: 'asphalt', colour: 0x55555a, edge: { width: 0.15 } }, // prettier-ignore
+        pool.area,
+      ],
+      flights: [{ from: [-20, 0], to: [-23, 0], width: 5, steps: 6, y1: -0.9, cheeks: { width: 0.3, rise: 0.3 }, rail: { at: [0.5] } }],
+      holes: [{ points: square(10, -12, 3), y: -3 }],
+    });
+  assert.equal(ground.heightAt(8, 3), 0);
+  near(ground.heightAt(0, 0), -0.15); // the basin's floor
+  near(ground.heightAt(3.75, 0), 0.45, 1e-3); // its rim
+  near(ground.heightAt(-22.9, 0), -0.75);
+  near(ground.heightAt(-20.1, 0), 0);
+  assert.ok(ground.heightAt(-21.5, 2.6) > ground.heightAt(-21.5, 2.4) + 0.2, 'nothing stands beside the steps');
+  assert.equal(ground.heightAt(10, -12), -3);
+  near(ground.heightAt(30, 1.5), 0.78, 1e-6);
+  assert.deepEqual([ground.surfaceAt(8, 3), ground.surfaceAt(30, 1.5), ground.surfaceAt(30, 20)], ['setts', 'asphalt', 'grass']);
+  assert.equal(ground.solids.length, 1);
+  assert.ok(pool.water.y < 0.45 && pool.water.y > pool.area.y);
+});
+
+test('a kerb stops where another way of its kind runs in', () => {
+  const ground = layGround({
+      heightAt: () => 0,
+      rect: { x0: -24, z0: -24, x1: 24, z1: 24 },
+      areas: [
+        { line: [[-24, 0], [24, 0]], width: 6, rise: -0.12, group: 'road', surface: 'asphalt', colour: 0x555555, edge: { width: 0.2 } }, // prettier-ignore
+        { line: [[0, 0], [0, 24]], width: 4, rise: -0.12, group: 'road', surface: 'asphalt', colour: 0x555555, edge: { width: 0.2 } }, // prettier-ignore
+      ],
+    }),
+    tops = [];
+  for (const { faces } of ground.tiles()) {
+    const { position, kind, normal, faces: count } = faces.parts();
+    for (let f = 0; f < count; f++)
+      if (kind[f * 16] === 9 && normal[f * 16 + 1] > 100)
+        tops.push([0, 1, 2, 3].map(k => [position[(f * 4 + k) * 3], position[(f * 4 + k) * 3 + 2]]));
+  }
+  const bars = tops.filter(top => top.every(([x, z]) => Math.abs(x) < 1.9 && z > 2.5 && z < 3.1));
+  assert.ok(tops.length > 20);
+  assert.equal(bars.length, 0, 'a kerb lies across the mouth of the way');
+});
+
+test('a flight has the steps it is told, level landings, and refuses more landing than ground', () => {
+  const flight = layFlight({ from: [0, 10], to: [0, 0], y0: 0, y1: 2.4, width: 3, steps: 15, landings: [{ after: 5, long: 2 }] });
+  const levels = new Set();
+  for (let z = 9.99; z > 0; z -= 0.02) levels.add(flight.stepAt(0, z).toFixed(3));
+  assert.equal(levels.size, 15);
+  near(flight.stepAt(0, 0.01), 2.4);
+  let level = 0;
+  for (let z = 9.99; z > 0; z -= 0.01) if (flight.stepAt(0, z).toFixed(3) === (0.16 * 5).toFixed(3)) level += 0.01;
+  near(level, 2 + 8 / 15, 0.03);
+  assert.throws(
+    () => layFlight({ from: [0, 1], to: [0, 0], y0: 0, y1: 1, width: 2, steps: 5, landings: [{ after: 2, long: 2 }] }),
+    /landings/,
+  );
+  const lane = flightsAlong([[0, 0, 0], [0, 4, -20], [6, 4, -20], [6, 6, -24]], { width: 2 }); // prettier-ignore
+  assert.deepEqual(lane.map(({ steps }) => steps), [25, 13]); // prettier-ignore
+  assert.equal(lane[0].landings.length, 2);
+});
