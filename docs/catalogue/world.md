@@ -680,7 +680,7 @@ const uniforms = cityUniforms(),
 air.update(); // each frame, after the sky's own
 ```
 
-**Gives back:** `isDark`: whether cars have their lamps on; `water`: the hour as `createCityRiver`'s `light` takes it, kept up to date in place. **Costs:** a few sums a frame; and a picture of the sky, 512 x 256 points, whenever the sky has changed enough to be seen **Shown by:** [try-bare/world.js](../../examples/try-bare/world.js).
+**Gives back:** `isDark`: whether cars have their lamps on; `water`: the hour as `createCityRiver`'s `light` takes it, kept up to date in place. **Costs:** a few sums a frame; and a picture of the sky, 512 x 256 points, whenever the sky has changed enough to be seen
 
 ## The light of a town of today: a clear day, a wet one, a night
 
