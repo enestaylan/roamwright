@@ -1,0 +1,5 @@
+{
+  "ready": "document.querySelector(\"canvas\")?.width===innerWidth",
+  "viewport": { "width": 720, "height": 405 },
+  "shots": [{ "name": "first", "js": "({took:window.world?.took,at:Math.round(performance.now()),cores:navigator.hardwareConcurrency})" }]
+}
