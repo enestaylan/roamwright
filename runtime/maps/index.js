@@ -40,10 +40,12 @@ export { WAY_WORDS, nearPlaces, placeOfNode, wayBetween } from './near-places.js
 export {
   COMPASS_CARDINALS,
   DEFAULT_PLACE_KINDS,
+  NAMED_REACH,
   bearingOf,
   createWhereabouts,
   distanceText,
   inSentence,
+  nearestNamed,
   roundedDistance,
 } from './whereabouts.js';
 export { linkCharts } from './chart-links.js';

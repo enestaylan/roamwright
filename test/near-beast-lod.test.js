@@ -30,7 +30,7 @@ import { canineBodyOf } from '../geometry/animals/canine-body.js';
 import { createFrameBeasts } from '../rendering/animals/frame-beasts.js';
 import { bindRunLook } from '../rendering/animals/herd-run-poses.js';
 import { createHerdRunRenderer } from '../rendering/animals/herd-run.js';
-import { createStaticBeastLod } from '../rendering/animals/static-beast-lod.js';
+import { beastSkins, createStaticBeastLod, standBeastLines } from '../rendering/animals/static-beast-lod.js';
 import { createTroopMounts } from '../rendering/people/troop-mounts.js';
 import { atOnce } from '../runtime/frames/in-steps.js';
 import { drawnLight, middleSkinFaults } from '../tools/drawn-light.mjs';
@@ -451,4 +451,29 @@ test('every species is lit alike in its middle skin and its near one, fliers are
     hp1.position.length / 9 <= 8400 && hp1.position.length / 9 >= 4200,
     'saddled horse q=1 stays inside budget while keeping mane, bridle and hooves',
   );
+});
+
+test('beasts stand at their lines once their middle and far skins have come, the near one asked for when they are looked at', async () => {
+  const asked = [],
+    skins = [0, 1, 2].map(() => new THREE.BoxGeometry(1, 1, 1)),
+    coat = beastSkins(lod => {
+      asked.push(lod);
+      return Promise.resolve(skins[lod]);
+    }),
+    camera = { position: new THREE.Vector3(0, 1.7, 300) },
+    parent = new THREE.Group();
+  assert.deepEqual(asked, [1, 0], 'asked for before the place is built');
+  const matrices = [2, 5].map(z => new THREE.Matrix4().makeTranslation(0, 0, z)),
+    lines = await standBeastLines({ groups: [{ matrices, material: new THREE.MeshStandardMaterial(), ...coat }], camera, parent }),
+    seen = () => lines.group.children.filter(mesh => mesh.visible).map(mesh => skins.indexOf(mesh.geometry));
+  assert.equal(parent.children[0], lines.group);
+  assert.deepEqual([seen(), asked], [[0], [1, 0]], 'the far skin, chosen already');
+  camera.position.z = 0;
+  for (let frame = 0; frame < 3; frame++) {
+    lines.update();
+    await new Promise(settled => setTimeout(settled, 1));
+  }
+  assert.deepEqual(asked, [1, 0, 2]);
+  assert.equal(lines.nearCount(), 2);
+  lines.dispose();
 });

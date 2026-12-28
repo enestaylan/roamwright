@@ -140,6 +140,18 @@ export function townFrame({ id, plan, x: ox, z: oz, water }) {
 }
 
 /**
+ * A gate in the middle of each of a town's four walls, as a plan's `gates` tells them: for an inland town, whose ways come from every side.
+ * @param {number} depth - Metres from its front wall to its back wall.
+ * @returns {{ side: string, u?: number, v?: number }[]}
+ */
+export const gateInEachWall = depth => [
+  { side: 'front', u: 0 },
+  { side: 'back', u: 0 },
+  { side: 'left', v: depth / 2 },
+  { side: 'right', v: depth / 2 },
+];
+
+/**
  * Where a gate of a town's plan stands and which way leads out of it, in the town's frame: in its back wall, its left or
  * right wall, or (an inland town's) its front wall.
  * @param {TownPlan} plan - The town's plan.
@@ -152,6 +164,23 @@ export function gateFrame(plan, gate) {
   if (gate.side === 'front') return { u: gate.u, v: 0, out: [0, -1] };
   const s = gate.side === 'left' ? -1 : 1;
   return { u: s * plan.half, v: gate.v, out: [s, 0] };
+}
+
+/**
+ * The ground before a gate of a town: the places so far out along its road and to the road's side, on the land.
+ * @param {{ plan: TownPlan, world: (u: number, v: number) => number[] }} frame - The town's frame (`townFrame`).
+ * @param {object} gate - One of its plan's gates, as `gateFrame` takes it.
+ * @returns {{ at: (along: number, across: number) => number[], openSide: number }} `at` gives the ground `[x, z]` so many metres out from
+ *   the gate and to the road's side; `openSide` is the side, 1 or -1, away from a walled compound of the plan (`compound`), 0 where both are open.
+ */
+export function gateApproach(frame, gate) {
+  const { u, v, out } = gateFrame(frame.plan, gate),
+    side = [-out[1], out[0]],
+    { compound } = frame.plan;
+  return {
+    at: (along, across) => frame.world(u + out[0] * along + side[0] * across, v + out[1] * along + side[1] * across),
+    openSide: compound ? -Math.sign(side[0] * (compound.u - u) + side[1] * (compound.v - v)) || 1 : 0,
+  };
 }
 
 /** Metres of `v` from which a port's mask fades out before its front, over 200 m, out over its harbour (an inland town's fades

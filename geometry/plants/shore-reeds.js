@@ -6,6 +6,7 @@
  */
 
 import { lerp, sstep, TAU } from '../../math/numbers/scalar.js';
+import { TRS } from '../builder/primitives.js';
 
 /**
  * Reed beds along a shore, in metres: where the ground may lie for reeds round the water's level, the steepest slope they
@@ -141,6 +142,90 @@ export function bankReeds({ box, ground, wet, random, step = 1.8, sunk = 0.06, s
       rows.push([atX, y - sunk, atZ, lerp(size[0], size[1], random()), random() * TAU, lerp(shade[0], shade[1], random())]);
     }
   return rows;
+}
+
+/** The beds of reeds either side of a quay, for {@link quayReeds}: metres, unless told otherwise. */
+export const QUAY_REEDS = Object.freeze({
+  /** From one place to the next, and how far a clump stands off its own. */
+  step: 2,
+  shake: 1.6,
+  /** The side of a cell of the shore, which has reeds or not; the share of the cells that have them; and the seed they are told by. */
+  bed: 12,
+  share: 0.7,
+  seed: 613,
+  /** How far inland of the quay's line they are looked for. */
+  inland: 6,
+  /** How far under the water a clump still stands, and how far over it on the wet shore. */
+  deep: 2.4,
+  dry: 0.3,
+  /** Stems to a place, and how far from its middle they stand. */
+  stems: 3,
+  spread: 0.7,
+  /** The kinds, one of them to a place, drawn evenly. */
+  kinds: Object.freeze(['reed', 'reed', 'reed', 'reedmace']),
+  /** How far a stem reaches over the water: the least, and how much more; and how tall its model stands (`marsh-kinds.js`). */
+  over: Object.freeze([2, 1.2]),
+  tall: 2.05,
+  /** How far it is rooted under the ground. */
+  sunk: 0.1,
+  /** Its shade: the darkest, and how much paler it may be. */
+  shade: Object.freeze([0.8, 0.3]),
+});
+
+// The stems of one place of a quay's beds, about (x, y, z).
+function quayClump(plant, random, { stems, spread, sunk }, { kind, shade, tall, x, y, z }) {
+  for (let i = 0; i < stems; i++) {
+    const a = random() * 6.28,
+      r = random() * spread;
+    plant(kind, [shade, shade, shade], TRS(x + Math.cos(a) * r, y - sunk, z + Math.sin(a) * r, 1, tall, 1, random() * 6.28));
+  }
+}
+
+/**
+ * Reeds in the shallows either side of a quay, in beds with open water between, each stem as tall as the water over its root asks.
+ *
+ * ```js
+ * const plant = createPlantList({ hash });
+ * quayReeds({ f: { water: 0, world: (u, v) => [u, -v] }, Y: (u, v) => v * 0.1 }, { from: 40, reach: 80, out: 16 }, { plant, hash, random });
+ * const orders = plant.orders();
+ * ```
+ *
+ * @need reeds standing in the shallows beside a town's quay
+ * @param {object} kit - The town's: `f`, its frame (`world(u, v)` gives a place's x and z, `water` is its water's level), and `Y(u, v)`,
+ *   the ground's height; u runs along the quay from its middle and v inland from its edge, metres.
+ * @param {{ from: number, reach: number, out: number, share?: number }} beds - From how far along the shore, for how far, and how far out
+ *   from the quay's line, metres; and the share of the shore's cells that have reeds ({@link QUAY_REEDS}`.share`).
+ * @param {object} by
+ * @param {(kind: string, colour: number[], matrix: object) => void} by.plant - Stands a plant (`createPlantList`).
+ * @param {(i: number, j: number, seed: number) => number} by.hash - A cell's own number, 0 to 1.
+ * @param {() => number} by.random - A repeatable stream.
+ * @param {Partial<typeof QUAY_REEDS>} [by.shape] - Changes to {@link QUAY_REEDS}.
+ * @returns {void}
+ */
+export function quayReeds(kit, { from, reach, out, share }, { plant, hash, random, shape = {} }) {
+  const own = { ...QUAY_REEDS, ...shape },
+    { step, shake, bed, seed, inland, deep, dry, kinds, over, tall } = own,
+    { water } = kit.f,
+    most = share ?? own.share;
+  for (const side of [-1, 1])
+    for (let a = from; a < from + reach; a += step)
+      for (let v = -out; v < inland; v += step) {
+        const u = side * a + (random() - 0.5) * shake,
+          w = v + (random() - 0.5) * shake,
+          y = kit.Y(u, w),
+          k = random();
+        if (hash(Math.floor(u / bed), Math.floor(w / bed), seed) > most) continue;
+        if (y < water - deep || y > water + dry) continue;
+        const [x, z] = kit.f.world(u, w);
+        quayClump(plant, random, own, {
+          kind: kinds[Math.floor(random() * kinds.length)],
+          shade: own.shade[0] + random() * own.shade[1],
+          tall: (over[0] + k * over[1] + (water - y)) / tall, // what stands over the water, on what stands in it
+          x,
+          y,
+          z,
+        });
+      }
 }
 
 /** Which marsh plant grows how deep, metres of water over its root (below zero: of wet ground over the water), for {@link marshBeds}. */

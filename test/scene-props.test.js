@@ -11,6 +11,7 @@ import { buildTool } from '../geometry/props/build-tool.js';
 import { createCrawlFlight } from '../motion/animals/flier-swarm-flight.js';
 import { createFlockCloud } from '../motion/animals/flier-flight-roost.js';
 import { createArmReach } from '../motion/bodies/arm-reach.js';
+import { DT, people, pipeline, play, world } from './figure-stage.js';
 
 test('a prop light follows the posed object and releases with the scene', () => {
   const obj = new Group(),
@@ -428,4 +429,44 @@ test("a prop that is a table tells the place's furniture of its top while it sta
   assert.equal(tops[1].x, 5);
   registry.clear();
   assert.equal(tops.length, 1);
+});
+
+test('a load goes from one hand into both and back with no arm and no load elsewhere from one frame to the next', () => {
+  const load = new Group(),
+    { clock, motion } = pipeline(),
+    actor = people()(undefined, { x: 0, z: 0, seed: 0.4 }),
+    { inHand, closeHand, openHand, reachArm } = motion,
+    registry = createSceneProps({ makers: { load: () => load }, inHand, closeHand, openHand, reachArm });
+  Object.assign(load.userData, { twoHanded: true, grip: 0.03, carrySpan: 0.13, carryOffset: [0, 0.05, 0.05], carryYaw: 0.4 });
+  const forearms = () =>
+    ['L', 'R'].map(side =>
+      world(actor[`hand${side}`], new Vector3())
+        .sub(world(actor[`fore${side}`], new Vector3()))
+        .normalize(),
+    );
+  function most(pose, seconds) {
+    let turned = 0,
+      went = 0;
+    actor.pose = pose;
+    for (let t = 0; t < seconds; t += DT) {
+      const before = forearms(),
+        at = load.position.clone();
+      play(motion, [actor], DT, clock);
+      registry.update(DT);
+      forearms().forEach((way, side) => (turned = Math.max(turned, way.angleTo(before[side]))));
+      went = Math.max(went, load.position.distanceTo(at));
+    }
+    return { turned, went };
+  }
+  most('crouch', 2);
+  registry.inHand('load', actor, 1);
+  registry.update(DT);
+  most('crouch', 0.5);
+  const one = load.position.clone();
+  for (const pose of ['carry', 'crouch']) {
+    const { turned, went } = most(pose, 1);
+    assert.ok(turned < 0.25, `into ${pose}: a forearm turned ${turned.toFixed(2)} radians in one frame`);
+    assert.ok(went < 0.06, `into ${pose}: the load went ${went.toFixed(3)} m in one frame`);
+    if (pose === 'carry') assert.ok(load.position.distanceTo(one) > 0.1, 'it is between both hands now');
+  }
 });
