@@ -6,7 +6,7 @@ import { GB } from '../geometry/builder/builder.js';
 import { burntRemains, graspingRoots } from '../geometry/props/grasping-roots.js';
 import { along, course } from '../math/plane/ways.js';
 import { berthAt, wayHomeTo, wayOutOf } from '../motion/ships/pier-berths.js';
-import { createCoverFit } from '../rendering/batches/cover-fit.js';
+import { coverViewOf, createCoverFit } from '../rendering/batches/cover-fit.js';
 import { kindsOfForms } from '../rendering/plants/plant-shade-trees.js';
 import { inTurn } from '../runtime/loading/in-turn.js';
 
@@ -76,4 +76,23 @@ test('kinds of tree take their models by form, and an arrival runs in its order'
     () => void done.push(4),
   ])();
   assert.deepEqual(done, [1, 2, 3, 4]);
+});
+
+test('a page tells the cover of its shadows and its shots, the watch asked before it is read', () => {
+  let range = 80,
+    preparing = false;
+  const cuts = {
+      inScene: false,
+      poll() {
+        this.inScene = true;
+        return false;
+      },
+    },
+    view = coverViewOf({ camera: {}, reach: () => ({ mid: 400 }), shadows: () => range, cuts, isPreparing: () => preparing });
+  assert.deepEqual(view.reach(), { shadowRange: 100, mid: 400 });
+  range = 0;
+  assert.equal(view.reach().shadowRange, 0, 'no shadows, none further off');
+  assert.deepEqual(view.shot(), { isCut: false, inShot: true });
+  preparing = true;
+  assert.ok(view.shot().isCut, 'a scene being prepared is a cut');
 });

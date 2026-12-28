@@ -11,7 +11,7 @@ import * as THREE from 'three';
 import { placeWornProp } from '../people/worn-props.js';
 import { sstep } from '../../math/numbers/scalar.js';
 import { sampleBallisticArc } from '../../motion/physics/ballistic-arc.js';
-import { createPropCarry } from '../../motion/people/prop-carry.js';
+import { borneShare, createPropCarry } from '../../motion/people/prop-carry.js';
 import { advanceTranslation, createPropCarriers } from './prop-carriers.js';
 import { createPropContact } from '../../motion/people/prop-contact.js';
 import { createPropRoll } from '../../motion/physics/prop-roll.js';
@@ -395,6 +395,7 @@ export function createSceneProps({
       if (prop.spin) prop.obj.rotation.y += prop.spin * dt;
       if (prop.contact && !prop.guided) advanceContact(prop, dt);
       prop.guided = false;
+      if (!prop.hand) prop.borneBy = null; // whoever takes it next takes it up anew
       if (prop.bone) {
         placeWornProp(prop);
       } else if (prop.hand) {
@@ -402,6 +403,7 @@ export function createSceneProps({
         const elbow = prop.left ? prop.hand.foreL : prop.hand.foreR,
           carrying = prop.hand.pose === 'carry',
           twoHands = prop.twoHanded && !prop.onForearm && !prop.contact;
+        const share = borneShare(prop, twoHands && carrying, dt);
         supportGrip(prop, twoHands && (carrying || !prop.obj.userData.blade), true);
         if (prop.onForearm && wrist && elbow) {
           wrist.getWorldPosition(prop.obj.position);
@@ -411,8 +413,8 @@ export function createSceneProps({
           if (!prop.taken) prop.taken = closeHand(prop.hand, prop.grip * prop.s, true, prop.left);
           inHand(prop.hand, prop.grip * prop.s, prop.obj.position, prop.left);
         }
-        if (twoHands && carrying && prop.hand.handL && prop.hand.handR) {
-          placeCarriedProp(prop);
+        if (twoHands && share > 0 && prop.hand.handL && prop.hand.handR) {
+          placeCarriedProp(prop, share);
         } else if (prop.obj.userData.blade && wrist) {
           const heldFrame = prop.replaces === prop.hand && !prop.left ? (prop.hand.itemR ?? wrist) : wrist;
           heldFrame.getWorldQuaternion(prop.obj.quaternion);

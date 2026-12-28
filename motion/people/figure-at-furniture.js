@@ -12,9 +12,9 @@
  */
 import { Vector3 } from 'three';
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
-import { ARM_THICK, keepArmAtEdge, newArmAtEdge } from './arm-at-edge.js';
+import { ARM_THICK, keepArmAtEdge, leaveEdge, newArmAtEdge } from './arm-at-edge.js';
 import { newArmPlaces, placeElbow, readArm, turnArmTo } from './arm-over-edge.js';
-import { groundCounts, keepArmOverGround, standsOnGround } from './arm-over-ground.js';
+import { groundCounts, keepArmOverGround, leaveGround, standsOnGround } from './arm-over-ground.js';
 import { bendTooFar } from './bend-at-edge.js';
 import { cupStands } from './cup-in-hand.js';
 import { HAS_LEFT, HAS_RIGHT } from './figure-act-moments.js';
@@ -300,6 +300,11 @@ export function createFigureAtFurniture({ tops = () => null, ground = null, plac
         if (holdsArm(left ? a.armL : a.armR)) continue;
         if (near) keepArmAtEdge(a, dt, left);
         if (share > 0 && height) keepArmOverGround(a, dt, left, height, floor);
+      }
+    } else if (!a.falls) {
+      for (let side = 0; side < 2; side++) {
+        if (near) leaveEdge(a, dt, side === 0);
+        leaveGround(a, dt, side === 0);
       }
     }
     if (near) near.fresh = false;
