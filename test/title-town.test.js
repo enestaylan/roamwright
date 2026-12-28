@@ -6,6 +6,7 @@ import { openTitle } from '../rendering/pages/open-title.js';
 import { createTitleBackdrop } from '../rendering/pages/title-backdrop.js';
 import { TITLE_BUILDINGS } from '../rendering/pages/title-buildings.js';
 import { TITLE_CITY_LAYERS } from '../rendering/pages/title-city-layers.js';
+import { createWorldTitle } from '../rendering/world/world-title.js';
 import { titleText } from '../runtime/loading/lay-title.js';
 import { landingCards } from '../scripts/public-pages.mjs';
 import { fakePage } from '../tools/fake-page.mjs';
@@ -83,6 +84,10 @@ test('a title is there with its picture when the call returns, and the picture e
   assert.equal(title.parentNode, host.document.body);
   assert.equal(canvas.style.visibility, '');
   assert.equal(openTitle({ name: 'Haven', backdrop: false }, host), title, 'one title for a page');
+  let drawnAgain = 0;
+  openTitle({ name: 'Haven', backdrop: () => void drawnAgain++ }, host);
+  createWorldTitle({ name: 'Haven', enter: 'Enter', go: () => new Promise(() => {}), backdrop: () => void drawnAgain++, host });
+  assert.equal(drawnAgain, 0, 'the world that takes the title over leaves its picture');
   assert.throws(() => titleText({ name: 'Haven', light: 'noon' }), /no light "noon", only: day, night/);
 });
 

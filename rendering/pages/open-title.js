@@ -23,7 +23,7 @@ import { titleLight } from '../../runtime/loading/title-lights.js';
 import { createTitleBackdrop } from './title-backdrop.js';
 
 /**
- * Lays the title, or takes the one that stands in the page, and draws its background until it is gone.
+ * Lays the title, or takes the one that stands in the page, and draws its background until it is gone. One that is drawn already keeps its picture.
  *
  * @param {object} title What `titleText` takes (`name`, `over`, `sub`, `credits`, `hints`, `opening`, `light`, `theme`, `look` ...), and:
  * @param {object | false | ((canvas: HTMLCanvasElement) => (() => void) | void)} [title.backdrop={}] For `createTitleBackdrop`: `layers`, `seed`,
@@ -35,7 +35,8 @@ export function openTitle(title, host = globalThis) {
   const { backdrop = {}, light = 'day' } = title,
     element = layTitle(title, host.document),
     canvas = element.querySelector('canvas');
-  if (!backdrop || !canvas) return element;
+  if (!backdrop || !canvas || element.dataset.drawn) return element; // drawn by the page's own script: that picture stays
+  element.dataset.drawn = 'true';
   const end =
     typeof backdrop === 'function'
       ? backdrop(canvas)
