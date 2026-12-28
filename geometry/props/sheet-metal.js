@@ -29,6 +29,7 @@ export const STEEL = 0xaeb3b5,
 
 const EASE = 0.0015, // metres a folded edge is rounded by
   STRAY = 0.05, // how far the tone of one piece may be from another's, all told
+  WHITEST = 0.95, // white paint, with what a plate's tone wanders along it on top
   BENDS = [4, 2, 1], // straight pieces to a quarter turn of a pipe: near, across a room, far
   FACES_ROUND = [10, 6, 4]; // of a pipe: near, across a room, far
 
@@ -60,7 +61,7 @@ export function metalBench(builder, { seed, detail }, color) {
     metal = C(color),
     toned = tone => {
       const own = tone * (1 - STRAY / 2 + STRAY * chance());
-      return metal.map(value => value * own);
+      return metal.map(value => Math.min(WHITEST, value * own));
     },
     plate = (from, to, wide, thick, { tone = 1, ease = detail ? 0 : EASE, end = 1, ...more } = {}) =>
       timber(builder, from, to, { wide, thick, ease, end, step: Infinity, ...more }, toned(tone));
