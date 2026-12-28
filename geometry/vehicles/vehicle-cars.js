@@ -1,5 +1,5 @@
 /**
- * The cars of a town of today as rows of numbers: a small hatchback, a saloon, an estate, a tall family car and a taxi. They are of no
+ * The cars of a town of today as rows of numbers: a small hatchback, a saloon, an estate, a tall family car, and a taxi low and tall. They are of no
  * maker and carry no name. Places are metres behind the front of the vehicle and metres over the road. Worker-safe.
  *
  * @level whole
@@ -242,6 +242,8 @@ const tall = {
 
 const taxi = { ...saloon, drawn: { ...saloon.drawn, roofSign: -0.25, fin: null, pipes: null }, rim: { spokes: 9, thick: 0.12 } };
 
+const tallTaxi = { ...tall, drawn: { ...tall.drawn, roofSign: -0.2, fin: null, rails: null }, rim: { spokes: 9, thick: 0.12 } };
+
 /** The engine's cars, by name ({@link geometry/vehicles/vehicle-kinds!VehicleKind}). */
 export const CARS = Object.freeze({
   hatch: {
@@ -273,5 +275,12 @@ export const CARS = Object.freeze({
     recipe: motorRecipe(taxi),
     paint: 'taxi',
     street: { length: 4.68, width: 1.83, gains: 2.4, brakes: 2.8, pace: 13.9, often: 1.6 },
+  },
+  tallTaxi: {
+    title: 'Tall taxi',
+    recipe: motorRecipe(tallTaxi),
+    paint: 'taxi',
+    street: { length: 4.5, width: 1.86, gains: 2.3, brakes: 2.7, pace: 13.6, often: 1 },
+    asked: true,
   },
 });

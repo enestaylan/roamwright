@@ -26,6 +26,7 @@ const FAMILIES = Object.freeze([
   'garb',
   'creature',
   'vehicle',
+  'cart',
   'ship',
   'machine',
   'movement',
@@ -90,8 +91,8 @@ function rowsOf(list, family) {
  * Tells the engine of a kind. Its name is new in its family, or it is said that the row stands in place of the one there was. The same row
  * again is no fault: two modules that need a kind may each tell it.
  *
- * @param {'tool' | 'thing' | 'house' | 'people' | 'garment' | 'garb' | 'creature' | 'vehicle' | 'ship' | 'movement'} family What sort of thing it is;
- *   a `garb` is a kind of clothes, what somebody wears together.
+ * @param {'tool' | 'thing' | 'house' | 'people' | 'garment' | 'garb' | 'creature' | 'vehicle' | 'cart' | 'ship' | 'movement'} family What sort of
+ *   thing it is; a `cart` is one that sells in a street, a `garb` is a kind of clothes, what somebody wears together.
  * @param {string} name What it is called by, wherever such a thing is placed.
  * @param {object} row What it is.
  * @param {object} [options]

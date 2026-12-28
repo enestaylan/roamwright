@@ -184,6 +184,9 @@
       .built p {
         margin: 0;
         color: var(--muted);
+        /* one line on every screen: about 31 letters' heights wide */
+        font-size: min(1rem, calc((100vw - 1.5rem) / 31.5));
+        white-space: nowrap;
       }
       @media (max-width: 44rem) {
         body {

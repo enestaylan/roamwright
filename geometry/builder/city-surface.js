@@ -36,6 +36,7 @@ export const SURFACE = Object.freeze({
   quay: 20, // a wall in water: its metres up are counted from the water's level
   cloth: 21,
   tile: 22, // glazed and square: a pool's, a kitchen's, a washroom's; its seed is the side of one in centimetres, ten where it is under two
+  steel: 23, // bright sheet that has been rubbed one way: a counter, a flue, a can; dull and dented as it wears
 });
 
 /** What lies behind a pane, as the number its corners carry; `rendering/towns/city-glass.js` draws each. */

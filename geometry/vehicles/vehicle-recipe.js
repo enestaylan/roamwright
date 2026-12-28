@@ -10,6 +10,7 @@
 import { bodywork, cargoBox } from './vehicle-bodywork.js';
 import { lampInsides, lineSign, mirrors, plates, trimmings } from './vehicle-fittings.js';
 import { busRoom, carSeats, doorCards } from './vehicle-inside.js';
+import { upperDeck } from './upper-deck.js';
 import { roadWheel } from './vehicle-running.js';
 
 const TRIM = Object.keys(trimmings.takes);
@@ -32,6 +33,7 @@ const TRIM = Object.keys(trimmings.takes);
  * @property {object} [seats] Its {@link geometry/vehicles/vehicle-inside!carSeats carSeats}, or `room`, its
  *   {@link geometry/vehicles/vehicle-inside!busRoom busRoom}.
  * @property {object} [room] See `seats`.
+ * @property {object} [upper] Its {@link geometry/vehicles/upper-deck!upperDeck upperDeck}; none if not said.
  */
 
 /**
@@ -40,7 +42,7 @@ const TRIM = Object.keys(trimmings.takes);
  * @param {MotorNumbers} numbers Its numbers.
  * @returns {Object<string, object>} The recipe, as `buildVehicle` and `assemble` take it.
  */
-export function motorRecipe({ form, cabin, drawn, tread, rim, body, box, boxWheels, mirrors: mirror, seats, room }) {
+export function motorRecipe({ form, cabin, drawn, tread, rim, body, box, boxWheels, mirrors: mirror, seats, room, upper }) {
   const wheel = { part: roadWheel, tread, rim },
     trim = Object.fromEntries(TRIM.filter(name => drawn[name] !== undefined).map(name => [name, drawn[name]])),
     [high, wide, tall] = drawn.line ?? [],
@@ -57,6 +59,7 @@ export function motorRecipe({ form, cabin, drawn, tread, rim, body, box, boxWhee
       seats: seats && { part: carSeats, on: 'body.inside', ...seats },
       doors: cabin && { part: doorCards, on: 'body.skin' },
       room: room && { part: busRoom, on: 'body.inside', ...room },
+      upper: upper && { part: upperDeck, on: 'body.inside', ...upper },
     };
   return Object.fromEntries(Object.entries(parts).filter(([, row]) => row));
 }
