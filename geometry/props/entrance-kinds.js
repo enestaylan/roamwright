@@ -5,9 +5,10 @@
  * @module
  */
 import { entranceCanopy } from './canopy-parts.js';
+import { coolingBox, doormat, extinguisher } from './doorside-parts.js';
 import { noticeBoard } from './notice-parts.js';
 
-/** @type {Object<string, { title: string, usual?: object, recipe: object }>} By name, as `buildThing` takes them. */
+/** @type {Object<string, { title: string, usual?: object, hangs?: boolean, recipe: object }>} By name, as `buildThing` takes them. */
 export const ENTRANCE = {
   doorCanopy: { title: 'Canopy over a door', bars: false, usual: { posts: 2, lamps: 2 }, recipe: { canopy: { part: entranceCanopy } } },
   foldedCanopy: {
@@ -36,4 +37,7 @@ export const ENTRANCE = {
       board: { part: noticeBoard, stands: true, roofed: true, of: 'wood', frame: 0x5a4330, surface: 0x7a5f42, rim: 0.05, full: 0.5 },
     },
   },
+  doormat: { title: 'Door mat', bars: false, recipe: { mat: { part: doormat } } },
+  coolingBox: { title: 'Air conditioner’s box', hangs: true, bars: false, recipe: { box: { part: coolingBox } } },
+  extinguisher: { title: 'Fire extinguisher', hangs: true, bars: false, recipe: { bottle: { part: extinguisher } } },
 };
