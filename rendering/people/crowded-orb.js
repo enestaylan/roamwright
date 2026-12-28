@@ -34,7 +34,7 @@ import { stirringFigures } from './stirring-figures.js';
  * @param {object} options Metres.
  * @param {number[]} [options.at=[0, 0, 0]] Its middle.
  * @param {number} options.radius
- * @param {import('three').BufferGeometry[]} options.attitudes `[at rest, strained]`, as {@link stirringFigures} takes them, and uses them up. They stand on
+ * @param {import('three').BufferGeometry[]} options.attitudes `[at rest, strained]`, as `stirringFigures` takes them, and uses them up. They stand on
  *   their feet; here they are turned about their middles.
  * @param {import('three').Material} options.material The figures'.
  * @param {import('three').Material} options.skin What one sees of the ball from outside: one that lets through what lies in it.
