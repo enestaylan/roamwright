@@ -27,7 +27,7 @@ export const SCREEN_TYPES = Object.freeze([
  * @param {readonly string[]} o.words The names, in Latin letters; those past the sheet's room are left out, and a short list is gone round again.
  * @param {readonly string[]} [o.lines] What the running lines say, one after another.
  * @param {readonly string[]} [o.types] The types, `{}` for the size.
- * @returns {THREE.Texture} Its red is the letters.
+ * @returns {{ sheet: THREE.Texture, breadths: number[] }} The sheet, whose red is the letters, and which share of its room each word takes in breadth.
  */
 export function createScreenSheet({ words, lines = words, types = SCREEN_TYPES }) {
   const { columns, rows, lines: running, width, height } = WORD_SHEET,
@@ -42,12 +42,15 @@ export function createScreenSheet({ words, lines = words, types = SCREEN_TYPES }
   pen.fillStyle = '#fff';
   pen.textBaseline = 'middle';
   pen.textAlign = 'center';
+  const breadths = Array.from({ length: columns * rows }, () => 1);
   for (let i = 0; i < columns * rows && words.length; i++) {
     const text = words[i % words.length],
       type = types[(i % words.length) % types.length],
       size = high * 0.86;
     pen.font = type.replace('{}', size + 'px');
-    const fits = Math.min(1, (wide * 0.94) / pen.measureText(text).width);
+    const long = pen.measureText(text).width,
+      fits = Math.min(1, (wide * 0.94) / long);
+    breadths[i] = (long * fits) / wide;
     pen.save();
     pen.translate(((i % columns) + 0.5) * wide, (Math.floor(i / columns) + 0.52) * high);
     // a long name is set smaller, and a little narrower before that
@@ -75,5 +78,5 @@ export function createScreenSheet({ words, lines = words, types = SCREEN_TYPES }
   sheet.generateMipmaps = true;
   sheet.minFilter = THREE.LinearMipmapLinearFilter;
   sheet.anisotropy = 4;
-  return onCardOnly(sheet);
+  return { sheet: onCardOnly(sheet), breadths };
 }
