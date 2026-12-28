@@ -507,7 +507,7 @@ map.state.layers.roads = true; // its record: which sheet, where, how near, what
 console.log(map.view, map.state.zoom);
 ```
 
-**Gives back:** The panel: `state`, `view`, `attach`, `bind`, `setView`, `fit`, `predictWorldView`, `open`, `opened`, `update`, `tap`, `select`, `zoom`, `resetView` and `dispose`; `showWorld(x, y, zoom)` opens the world's sheet about a point of it, and `showLand(land, place, zoom)` a land's about a place (`{ x, z, kind }`), as near as its kind is looked at unless `zoom` says. **Ends:** `dispose()`.
+**Gives back:** The panel: `state`, `view`, `attach`, `bind`, `setView`, `fit`, `predictWorldView`, `open`, `opened`, `update`, `tap`, `select`, `zoom`, `pan`, `resetView` and `dispose`; `showWorld(x, y, zoom)` opens the world's sheet about a point of it, and `showLand(land, place, zoom)` a land's about a place (`{ x, z, kind }`), as near as its kind is looked at unless `zoom` says. **Ends:** `dispose()`.
 
 ## A map with search, legend, ways to every place and a small one in the corner
 
@@ -951,7 +951,7 @@ const world = await createWorld({
 world.sky.setHour(21);
 ```
 
-**Gives back:** Once the world stands, whether the visitor is in or not: `renderer`, `scene`, `camera`, `worldGroup`, `canvas`, `kinds` as it was given, `spaces`, `homes`, each part by its name (null where there is none), `page`, `ground(x, z)`, `loop` and `dispose()`. **Ends:** `dispose()`. **Shown by:** [small-place/world.js](../../examples/small-place/world.js), [try-bare/world.js](../../examples/try-bare/world.js).
+**Gives back:** Once the world stands, whether the visitor is in or not: `renderer`, `scene`, `camera`, `worldGroup`, `canvas`, `kinds` as it was given, `spaces`, `homes`, each part by its name (null where there is none), `page`, `ground(x, z)`, `loop` and `dispose()`. **Ends:** `dispose()`. **Shown by:** [small-place/world.js](../../examples/small-place/world.js).
 
 ## A wiki of a world, whose articles know their places
 
