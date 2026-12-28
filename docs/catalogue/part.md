@@ -524,6 +524,41 @@ import { brokenWall } from 'roamwright/geometry/props/ruin-parts.js';
 brokenWall(into, { long: 8, high: 3.2, fallen: 0.5, openings: [[3, 4.4, 0, 2.2]] }); // a doorway 1.4 m wide, 3 m from its left end
 ```
 
+## A building of several storeys that one walks and flies through, held by its own floors, walls and doors
+
+`createPrismField` of `motion/solids/prism-field.js`. The floors, walls, stairs and furniture of a building of several storeys, for whoever walks or flies through it: each an upright prism over a convex outline. A walker stands on the highest floor under them, goes up what is no higher than a step and is pushed out of all that stands in their way between foot and head; a flyer is kept out of everything, and comes through whatever door a walker does. Pure arithmetic.
+
+```js
+import { createPrismField } from 'roamwright/motion/solids/prism-field.js';
+
+const field = createPrismField([
+  { points: [[0, 0], [0, 8], [6, 8], [6, 0]], y0: 2.7, y1: 3, floor: true }, // an upper floor
+  { points: [[0, 0], [0, 0.2], [6, 0.2], [6, 0]], y0: 3, y1: 5.7 }, // the wall along its edge
+]);
+const takeAway = spaces.addOverhead(field); // walkers
+spaces.solids.add(field); // flyers
+```
+
+**Gives back:** `ground` and `push` as `spaces.addOverhead` takes them, `clear` whether a walker has room at a point; the rest a solid for `createKeepOut`.
+
+## A building of several storeys whose rooms one walks into, out of a plan as data
+
+`readBuilding` of `geometry/premises/building-plan.js`. A building told as data (its outline, storeys, rooms, doors, stairs and front) read into what is built, walked through and seen: each room with its walls, each wall with its openings, and which rooms see one another by them. The whole form is in docs/walk-in-buildings.md. Worker-safe.
+
+```js
+import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+
+const building = readBuilding({
+  name: 'Reading room',
+  outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
+  storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [6, 8], wide: 1.8, leaves: 2 }] } }],
+});
+building.rooms.map(room => room.name); // ['hall']
+building.doors[0].b; // null: it leads out of doors
+```
+
+**Gives back:** All in the plan's own frame, metres, heights counted from its ground floor. A `room` has its `parts`, its `round`, `y` and `height`, its stuffs and the `cell` it belongs to: rooms with no floor between them are one cell. A `wall` has its two rooms `a` and `b` (null: out of doors), the line `from` `to` with b to its right, its `kind` ('wall', 'open', 'glass' or 'outer'), and its `holes`.
+
 ## A cabin, a hold or an oar deck that one can go down into, under the decks of a ship
 
 `roomBelow` of `geometry/ships/ship-rooms.js`. What lies under a ship's decks: a room between two bulkheads, floored, lined and beamed out to her own sides, with the masts' heels coming down through it; and the bench a rower sits on. A room is told where it begins and ends and how high its floor lies; its breadth, its sides and what is over it come of her hull, so that it fits any ship.
@@ -1430,6 +1465,20 @@ door.step(0.016, [walker]); // each frame; then turn what is drawn by `door.angl
 ```
 
 **Gives back:** `angle` is how far its wings are turned about the upright, `rate` how fast they go. `step` moves them and answers whether they moved; `hold(angle)` keeps them at an angle for a script, `hold(null)` lets them go; `settle` closes its mouths at once. `crosses` says whether a straight step goes through a wing, `bars` whether a circle at a point touches one. `carry` writes into `out.vx` and `out.vz` how one in the drum goes round with it, or on its threshold steps clear of a wing, in place of straight on, and answers whether it did. `passage` gives the line of a walk through it, `[x, z]` each, in by the mouth at `side` (1 at `nx, nz`, -1 opposite) and out by the other, for people who go by a route.
+
+## A door that slides open for whoever comes, as a shop's or a station's
+
+`createDoorSliding` of `motion/rooms/door-sliding.js`. How a door slides for whoever comes to it: its leaves draw apart as soon as somebody is near and going its way, stay open while anyone is in it, and close behind them. It keeps to the contract of `createDoorSwing` (door-swing.js), so that what drives doors need not know which it has. Pure: no meshes, no world.
+
+```js
+import { createDoorSliding } from 'roamwright/motion/rooms/door-sliding.js';
+
+const door = createDoorSliding({ x: 0, z: 0, y: 0, nx: 0, nz: 1, width: 1.8, height: 2.3 });
+door.step(1 / 60, [{ x: 0, y: 0, z: 1.5, vx: 0, vz: -1.2, radius: 0.3 }]);
+door.angle; // how far it stands open, 0 shut to 1
+```
+
+**Gives back:** `angle` is the share of its way that is open, 0 to 1; the rest as `createDoorSwing` has it.
 
 ## A door, a gate or a shutter that opens and shuts on a cue
 
@@ -4570,6 +4619,19 @@ layPiece(lying, trunk, { yaw: 1.9, pivot: [0, 0.7, 0], crushed: { above: 0.9, to
 layPiece(lying, head, { x: -2, yaw: 2.6, pivot: [0, 1.5, 0], torn: [{ at: [0, 1.4, 0] }] });
 ```
 
+## A storey parted into rooms by a few lines
+
+`cutRooms` of `geometry/premises/plan-rooms.js`. The rooms of a storey out of the cuts a plan tells: an outline cut by lines into parts, and those again. Worker-safe.
+
+```js
+import { cutRooms } from 'roamwright/geometry/premises/plan-rooms.js';
+
+const rooms = cutRooms({ cut: 'z', at: [5], parts: [{ name: 'hall' }, { cut: 'x', into: 3, part: { name: 'class' } }] }, [[0, 0], [0, 12], [18, 12], [18, 0]]);
+// hall, class1, class2, class3, each with the convex `parts` of its floor and the lines `round` it
+```
+
+**Gives back:** `parts` are convex pieces of its floor, `round` the lines round it, to the middle of the walls between two rooms.
+
 ## A storm's cloud that closes over the whole sky and opens again
 
 `createCloudLid` of `rendering/sky/cloud-lid.js`. A lid of cloud that closes over the stars, the moon and the sun, for a storm that comes up over one place while its scene is played.
@@ -7084,6 +7146,21 @@ const atlas = createTreeImpostorAtlas([new THREE.ConeGeometry(1.4, 6)]); // a ro
 
 **Gives back:** Baked impostor atlas `{ texture, speciesTexture, mipmaps, width, height, tileSize, headings, columns, rowsPerColumn, species, dispose }`.
 
+## One wall of a large building, its windows with their bars, its piers and its crown
+
+`buildFront` of `geometry/premises/front-faces.js`. The faces of a large building's wall as it is seen from outside: the wall round its holes, the bars of its windows, panels, ledges, piers, fins, its foot and its crown (`planFront` plans the holes). Behind the holes is nothing: a room's own walls (`buildCell`) meet them from within, and the panes are told by where they stand, for whoever draws them painted or clear. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildFront } from 'roamwright/geometry/premises/front-faces.js';
+import { planFront } from 'roamwright/geometry/premises/front-plan.js';
+
+const front = { from: [0, 0], to: [24, 0], levels: [0, 3.6, 7.2], words: { windows: { every: 3 } } },
+  faces = new CityFaces();
+front.holes = planFront(front.words, { length: 24, levels: front.levels });
+buildFront(faces, front, { foot: -1 });
+```
+
 ## One wide still mesh of which only what is in view is drawn
 
 `tiledMesh` of `rendering/batches/frustum-tiles.js`. A large static mesh drawn in tiles that the frustum test culls one by one (`geometry/meshes/triangle-tiles.js` splits it). Every tile is its own geometry with its own bounds, but all of them read the source's attribute buffers and one reordered index, each through its own draw range: the card holds the vertices and the triangles once, as before the split.
@@ -7094,6 +7171,19 @@ import { tiledMesh } from 'roamwright/rendering/batches/frustum-tiles.js';
 
 const plain = tiledMesh(new THREE.PlaneGeometry(900, 900, 200, 200), new THREE.MeshStandardMaterial());
 ```
+
+## Only the rooms drawn that can be seen, through doors and windows
+
+`createRoomSight` of `geometry/premises/room-sight.js`. Which rooms of a building can be seen: from the room the eye is in through every doorway, window and open side, and on from there, each time only by what is left of the picture; from out of doors through the windows and doors near enough. Pure arithmetic.
+
+```js
+import { createRoomSight } from 'roamwright/geometry/premises/room-sight.js';
+
+const sight = createRoomSight(building);
+sight.look({ eye: [4, 1.7, 3], matrix: camera's projection times view, reach: 40 }); // Set of the numbers of the cells that are seen
+```
+
+**Gives back:** `look` takes the eye in the plan's frame, the matrix from that frame to the picture (sixteen numbers, column by column), how far off a window is still looked through from outside (40 metres), and which doors are shut and not seen through; its set is its own and changes with the next look. `cellAt` is the cell a point is in, null out of doors. `next` has the cells beside each.
 
 ## Outcrops and fallen rock along the uphill side of a mountain road
 
@@ -8037,6 +8127,20 @@ const { depth, rect } = waterDepthMap(bytes, grid); // the uniforms uDepth and u
 
 **Gives back:** The texture, the offset and scale that take a place of the world into it, and the corner its first texel begins at.
 
+## The doors of a building with rooms, hung in its walls and ready to move
+
+`hangDoor` of `geometry/premises/hung-ways.js`. The doors of a building hung in its walls: for each its case (or its drum, or the glazed front it stands in), its leaves as parts of their own that are to move, and how each moves, as `motion/rooms/` takes it.
+
+```js
+import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+import { hangDoor } from 'roamwright/geometry/premises/hung-ways.js';
+
+const building = readBuilding(plan),
+  { still, moving } = hangDoor(building.doors[0], building);
+```
+
+**Gives back:** `still` in the building's frame; each of `moving` built about its own hinge, which stands at `x`, `y`, `z` in that frame turned by `yaw`; `motion` is what `createDoorSwing`, `createDoorSliding` or `createDoorRevolving` takes, in the world.
+
 ## The dried dead in a net, on a gallows or along a desert road, seen from some way off
 
 `layDriedBody` of `geometry/props/dried-body.js`. A body dried to old leather in a few rags, hung by the neck or lying across what caught it: the dead of a gallows, a net or a desert, seen from some metres away. Dozens of them go into one mesh. One that is come near to is a figure of the engine's own people (docs/make-a-new-people.md).
@@ -8123,6 +8227,39 @@ heardAt(coast, 0, 0, {}).shore; // 1
 ```
 
 **Gives back:** True on paving and rock.
+
+## The floor, walls, ceiling and stairs of a room told in a plan
+
+`buildCell` of `geometry/premises/room-faces.js`. The inside of a building's rooms as faces: floors, ceilings, walls with their doorways and window reveals, columns, stairs, rails and lamps, in fields small enough to carry the light that is worked out for each corner. Worker-safe.
+
+```js
+import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+import { buildCell } from 'roamwright/geometry/premises/room-faces.js';
+import { cityUniforms, createCityMaterial } from 'roamwright/rendering/towns/city-material.js';
+import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
+
+const building = readBuilding(plan),
+  { faces, windows, lamps } = buildCell(building, building.cells[0]);
+scene.add(cityMesh(faces, createCityMaterial(cityUniforms())));
+```
+
+**Gives back:** In the plan's frame: the faces of all that does not move, those of glass between rooms, and what its light is worked out from (`bakeInteriorLight`). `floors` has the floor of each of its rooms within the walls, by the room's number.
+
+## The floors, walls and stairs of a building with rooms, to walk on and be stopped by
+
+`buildingSolids` of `geometry/premises/building-solids.js`. What of a building stands in the way of whoever walks or flies, and what bears them: its floors, walls, stairs, rails and roof as upright prisms (`createPrismField`, motion/solids/prism-field.js), with nothing in its doorways. Worker-safe.
+
+```js
+import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+import { buildingSolids } from 'roamwright/geometry/premises/building-solids.js';
+import { createPrismField } from 'roamwright/motion/solids/prism-field.js';
+
+const field = createPrismField(buildingSolids(readBuilding(plan)));
+spaces.addOverhead(field); // walkers
+spaces.solids.add(field); // flyers
+```
+
+**Gives back:** In the world.
 
 ## The foot of a cliff, the way a slope falls, the first spot on a way that is as I want it
 
@@ -8438,6 +8575,22 @@ const posts = steppedLine(rim, 7);
 ```
 
 **Gives back:** `[x, y]`, not closed.
+
+## The outside of a building whose rooms are walked into
+
+`buildOutside` of `geometry/premises/building-outside.js`. All of a building that is seen from out of doors, as one batch of faces: its fronts, its roof, the undersides of what stands out over the street; and where its panes are, with the rooms that lie behind each. Worker-safe.
+
+```js
+import { buildOutside } from 'roamwright/geometry/premises/building-outside.js';
+import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+import { cityUniforms, createCityMaterial } from 'roamwright/rendering/towns/city-material.js';
+import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
+
+const { faces, panes } = buildOutside(readBuilding(plan));
+scene.add(cityMesh(faces, createCityMaterial(cityUniforms())));
+```
+
+**Gives back:** In the plan's frame. `painted` has one face for each of `panes`, in their order, with a painted room behind it (`createCityGlass`); `cells` are the rooms that are really there, `isDoor` marks one that stands behind a door and is not of glass.
 
 ## The pages of a broken book, letters or feathers that fly out and settle on the floor
 
@@ -8857,6 +9010,21 @@ const wakes = createWakes();
 ```
 
 **Gives back:** `followWake(object, length, beam, velocity)` for each hull, `updateWakes(dt, eye)` once a frame, and the shader text and uniforms for the water's material.
+
+## The windows, bands and piers of a school, an office, a hospital or a hall as data
+
+`planFront` of `geometry/premises/front-plan.js`. The front of a large building told as data: which windows it has in which storey, singly, in groups or as one long band, over one floor or two, sunk or flush; its piers, fins and bays; its foot and its crown. From that the holes in each of its walls are planned, the same for whoever draws the wall from the street, whoever draws the room behind it, and what stops a walker. Worker-safe.
+
+```js
+import { planFront } from 'roamwright/geometry/premises/front-plan.js';
+
+const holes = planFront({ windows: { every: 3.3, width: 0.9, group: 2, gap: 0.3, sill: 0.9, head: 2.4 } }, {
+  length: 24,
+  levels: [0, 3.6, 7.2, 10.8], // the floors, and the top of the wall
+});
+```
+
+**Gives back:** From left to right by storeys: `{ u0, u1, v0, v1, storey, kind: 'window' | 'door', ... }` with what the window or the door says of itself.
 
 ## The wreck of a ship or a boat: a keel, bare ribs and what is left of her planks
 
