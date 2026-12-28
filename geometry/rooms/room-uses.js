@@ -197,13 +197,34 @@ function seatsAt({ wide, deep }, seat, { sides = 4, many: most = Infinity }) {
  * @param {object} [options.style] What all its things are told, `{ wood: 0x3a2a20, wear: 0.8 }`, and what one kind is, by its name.
  * @param {number} [options.seed=1]
  * @param {import('../../runtime/kinds/kinds.js').KindList} [options.list] The world's own list of kinds.
+ * @param {{ x: number, z: number, hx: number, hz: number }[]} [options.taken] What else is to be left free, as a stair: its middle in the room's frame and its half sizes.
  * @returns {{ placed: Array<{ thing: string, x: number, z: number, yaw: number, joints: object }>, flames: number[][] }} What stands where,
  *   and where in the world a flame burns, `[x, y, z]`, for the page's lamps.
  */
-export function furnishRoom(room, use, { wide, deep, x = 0, y = 0, z = 0, doors = [], style = {}, seed = 1, list }) {
+export function furnishRoom(room, use, options) {
+  const steps = furnishingSteps(room, use, options);
+  let step = steps.next();
+  while (!step.done) step = steps.next();
+  return step.value;
+}
+
+/**
+ * The same, a thing at a time, for one who builds while a page runs.
+ *
+ * @param {object} room
+ * @param {string | Placed[]} use
+ * @param {object} options As `furnishRoom` takes them.
+ * @yields {void} After each thing with its seats.
+ * @returns {Generator<void, { placed: object[], flames: number[][] }>} At its end what `furnishRoom` returns.
+ */
+export function* furnishingSteps(room, use, options) {
+  const { wide, deep, x = 0, y = 0, z = 0, doors = [], taken: kept = [], style = {}, seed = 1, list } = options;
   const rows = typeof use === 'string' ? ROOM_USES[use] : use;
   if (!rows) throw new Error(`There is no use "${use}". There are ${Object.keys(ROOM_USES).join(', ')}.`);
-  const taken = doors.map(([doorX, doorZ]) => ({ x: doorX - x, z: doorZ - z, hx: CLEAR, hz: CLEAR })),
+  const taken = [
+      ...doors.map(([doorX, doorZ]) => ({ x: doorX - x, z: doorZ - z, hx: CLEAR, hz: CLEAR })),
+      ...kept.map(each => ({ ...each, x: each.x - x, z: each.z - z })),
+    ],
     placed = [],
     sizeOf = thing => roomOf(kindOf('thing', thing, { builtIn: THINGS, list }), styled(thing, style, list)),
     within = ({ x: u, z: v, hx, hz }) => Math.abs(u) + hx <= wide / 2 + 0.001 && Math.abs(v) + hz <= deep / 2 + 0.001,
@@ -239,10 +260,14 @@ export function furnishRoom(room, use, { wide, deep, x = 0, y = 0, z = 0, doors 
   for (const row of rows) {
     if (wide * deep < (row.least ?? 0)) continue;
     if (row.rows) {
-      for (const along of rowsIn(row, sizeOf(row.thing), wide, deep)) put({ ...row, along }, 1);
+      for (const along of rowsIn(row, sizeOf(row.thing), wide, deep)) {
+        put({ ...row, along }, 1);
+        yield;
+      }
       continue;
     }
     put(row);
+    yield;
   }
   return { placed, flames: placed.flatMap(({ joints }) => flamesOf(joints)) };
 }

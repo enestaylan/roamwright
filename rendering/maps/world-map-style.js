@@ -158,6 +158,18 @@ export const WORLD_MAP_CSS = `
   border-left: 1px solid ${themed('line')};
   -webkit-overflow-scrolling: touch;
 }
+.wm-credits {
+  flex: none;
+  margin: 0;
+  padding: 5px 12px 6px;
+  border-top: 1px solid ${themed('line')};
+  font: 11px/1.4 ${themed('font')};
+  color: ${themed('dim')};
+}
+.wm-credits > * {
+  margin-right: 14px;
+  color: inherit;
+}
 .wm-legend h4 {
   margin: 12px 2px 5px;
   font: 600 11px ${themed('font')};

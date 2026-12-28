@@ -6,6 +6,7 @@
  * @module
  */
 
+import { convexParts } from '../../math/plane/polygon-cut.js';
 import { insetPolygon, insidePolygon, polygonArea, polygonCentre } from '../../math/plane/polygon.js';
 import { ROOM, SIDE, wallFrame, wearPart } from '../builder/city-surface.js';
 import { buildChimney, buildDormer, buildRoofThing } from './city-roof-things.js';
@@ -27,9 +28,20 @@ const ROOF_VIEW = { gap: 30, rise: 0 };
  * @property {boolean} highest Whether it is the topmost part, where the plant stands.
  */
 
-// Faces that fill an outline that bulges outward everywhere, at one height.
-function fillOutline(walls, outline, height, frame) {
+const bulges = outline =>
+  outline.every((b, i) => {
+    const a = outline.at(i - 1),
+      c = outline[(i + 1) % outline.length];
+    return (b[1] - a[1]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[1] - a[1]) > -1e-6;
+  });
+
+// Faces that fill an outline at one height, a hollow one in convex parts.
+function fillOutline(walls, whole, height, frame) {
   walls.place(frame, ROOF_VIEW);
+  for (const part of bulges(whole) ? [whole] : convexParts(whole)) fillConvex(walls, part, height, frame);
+}
+
+function fillConvex(walls, outline, height, frame) {
   const local = outline.map(([x, z]) => {
     const [dx, dz] = [x - frame.x, z - frame.z];
     return [dx * frame.ax + dz * frame.az, height, dx * frame.nx + dz * frame.nz];

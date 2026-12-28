@@ -11,3 +11,4 @@ export { flightsAlong, layFlight } from './outdoor-flight.js';
 export { basinArea, roundOutline } from './basin.js';
 export { workedHeights } from './ground-heights.js';
 export { gradeWays } from './graded-ways.js';
+export { ROAD_MARK, roadMarks } from './road-marks.js';

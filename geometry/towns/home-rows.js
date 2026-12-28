@@ -197,11 +197,12 @@ export function planHomes({
 /**
  * The outlines of planned houses, for `addHouses` (motion/solids/house-solids.js) and a map.
  *
- * @param {object[]} homes What `planHomes` gave.
- * @returns {{ points: number[][], y0: number, y1: number }[]} The four corners of each, and the heights of its foot and its ridge.
+ * @param {object[]} homes What `planHomes` gave, or houses with an `outline` of their own, `[x, z]` points, their foot `y` and their height `h`.
+ * @returns {{ points: number[][], y0: number, y1: number }[]} The corners of each, and the heights of its foot and its ridge.
  */
 export const homeOutlines = homes =>
-  homes.map(({ x, z, y, w, d, h: walls, rise, rot }) => {
+  homes.map(({ x, z, y = 0, w, d, h: walls, rise = 0, rot = 0, outline }) => {
+    if (outline) return { points: outline, y0: y, y1: y + walls + rise };
     const [sin, cos] = [Math.sin(rot), Math.cos(rot)];
     return {
       points: [
