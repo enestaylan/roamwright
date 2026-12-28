@@ -24,7 +24,7 @@ import { createDogsOnLeads } from '../../motion/towns/dogs-on-leads.js';
 import { createStreetRiders } from '../../motion/towns/street-riders.js';
 import { createStreetWalkers } from '../../motion/towns/street-walkers.js';
 import { createSpaces } from '../../motion/solids/spaces.js';
-import { createHash } from '../../math/numbers/random.js';
+import { createHash, mulberry32 } from '../../math/numbers/random.js';
 import { overFrames } from '../../runtime/frames/in-steps.js';
 import { createStreetPeople } from './street-people.js';
 import { createFirstDraws } from '../loading/unseen-draws.js';
@@ -68,6 +68,8 @@ function drawnBy(shares, hash) {
  *   of the town, with their own bodies, skins, walk and ways.
  * @param {import('../../runtime/kinds/kinds.js').KindList} [o.kinds] The world's own list of kinds, where a page has more than one world.
  * @param {() => ?{ x: number, z: number, speed: number, gust: number }} [o.getWind] The wind in the streets, which their hanging hair answers (motion/weather/wind.js).
+ * @param {{ kind: string, spots: number[][] }[]} [o.beasts=[]] Cats, dogs and hens of the street itself: a kind of `STREET_BEAST_KINDS` (motion/herds/crowd-beasts.js) or
+ *   of the world's own, and `[x, z, how many, metres they stray]` for each place where some are at home.
  * @param {number} [o.heads=8] How many of the nearest have a head of their own; 0 for none.
  * @param {number} [o.range=1200] Metres from the middle of the town within which its people are moved and drawn.
  * @param {number} [o.casts=70] Metres within which they throw shadows.
@@ -100,6 +102,7 @@ export function createStreetLife({
   people = 'city',
   kinds,
   getWind,
+  beasts = [],
   heads = 8,
   range = 1200,
   casts = 70,
@@ -163,6 +166,8 @@ export function createStreetLife({
       if (theirs.length) crowd.addCrowd(theirs, { tones: TODAY_TONES, x: middle[0], z: middle[1], range, kind });
     }
   crowd.beastsLed('dog', dogs.figures, middle[0], middle[1], range);
+  const straying = mulberry32(seed + 8011);
+  for (const { kind, spots } of beasts) crowd.beastsAbout(kind, spots, straying, middle[0], middle[1], range);
   // they have been about for a while, and the traffic with them
   function* goneAbout() {
     for (let i = 0; i < WARMED; i++) yield walkers.update(STEP, i * STEP);
