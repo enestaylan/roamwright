@@ -27,6 +27,7 @@ import { readBuilding } from '../../geometry/premises/building-plan.js';
 import { SURFACE, wallFrame } from '../../geometry/builder/city-surface.js';
 import { C } from '../../geometry/builder/primitives.js';
 import { addHouses } from '../../motion/solids/house-solids.js';
+import { insetPolygon, polygonArea } from '../../math/plane/polygon.js';
 import { cityMesh } from '../towns/city-mesh.js';
 
 const LINED = { off: 0.35, colour: 0x17181a }; // metres behind the face of the walls
@@ -34,12 +35,14 @@ const LINED = { off: 0.35, colour: 0x17181a }; // metres behind the face of the 
 // Dark walls that look inward, behind the panes: a picture taken from inside such a house, or as one passes its corner, never shows its window frames
 // hanging in the air before the world outside.
 function line(faces, { outline, base, top }) {
-  outline.forEach((from, i) => {
-    const { frame, length } = wallFrame(outline[(i + 1) % outline.length], from, 0);
-    if (length < 0.1) return;
+  const isOutward = polygonArea(outline) > 0,
+    moved = insetPolygon(outline, isOutward ? LINED.off : -LINED.off),
+    behind = moved ?? outline; // a house too narrow for it has them right at its walls
+  faces.use(SURFACE.paint, C(LINED.colour), 0);
+  behind.forEach((from, i) => {
+    const { frame, length } = wallFrame(behind[(i + 1) % behind.length], from, 0);
     faces.place(frame);
-    faces.use(SURFACE.paint, C(LINED.colour), 0);
-    faces.panel(0, base, length, top, LINED.off);
+    faces.panel(0, base, length, top);
   });
 }
 
