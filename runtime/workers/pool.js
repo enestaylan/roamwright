@@ -18,6 +18,9 @@ import { isWork, overFrames } from '../frames/in-steps.js';
  */
 export const PHONE_WORN_MS = 2000;
 
+// How often a pool starts a worker anew that never came up, before it takes its script for broken: on a busy machine or a poor line one of many may fail.
+const STARTS_AGAIN = 3;
+
 /**
  * The pool can use every logical processor the browser exposes beyond its main thread.
  *
@@ -67,7 +70,8 @@ export function createPool({
     idleDelay = idleMs,
     wornAfter = wornMs,
     idle = 0,
-    held = 0;
+    held = 0,
+    startedAgain = 0;
 
   const pooled = () => !broken;
   const poolSize = () => slots.length;
@@ -142,11 +146,32 @@ export function createPool({
     rest();
     for (const task of waiting) task.refuse(new Error('pool: ' + reason));
   }
-  function attach(worker) {
-    const slot = { worker, tasks: [], holds: new Set(), worked: 0, since: 0, told: false, worn: false, ahead: false };
+  // Another worker for one whose script never came, with the jobs it was given; those whose input went over to it for good are lost.
+  function startAgain(slot) {
+    if (!elastic || slot.answered || startedAgain >= STARTS_AGAIN) return false;
+    startedAgain++;
+    try {
+      const worker = createWorker();
+      end(slot);
+      hear(slot, worker);
+      const waiting = slot.tasks;
+      slot.tasks = waiting.filter(({ input }) => input);
+      for (const { job, input } of slot.tasks) worker.postMessage({ job, input: input.sent });
+      for (const task of waiting) if (!task.input) task.refuse(new Error('pool: a worker could not start'));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  function hear(slot, worker) {
+    slot.worker = worker;
     worker.onmessage = ({ data }) => finish(slot, data);
-    worker.onerror = event => giveUp(event.message || 'a worker could not start');
+    worker.onerror = event => (!event.message && startAgain(slot)) || giveUp(event.message || 'a worker could not start');
     worker.onmessageerror = () => giveUp('an answer could not be read');
+  }
+  function attach(worker) {
+    const slot = { worker, tasks: [], holds: new Set(), worked: 0, since: 0, answered: false, told: false, worn: false, ahead: false };
+    hear(slot, worker);
     slots.push(slot);
   }
   function grow() {
@@ -197,6 +222,7 @@ export function createPool({
   function finish(slot, answer) {
     const task = slot.tasks.shift(),
       now = performance.now();
+    slot.answered = true;
     slot.worked += now - slot.since;
     slot.since = now;
     if (slot.worked >= wornAfter && !slot.told) slot.worn = true;
@@ -218,7 +244,16 @@ export function createPool({
         return;
       }
       if (!slot.tasks.length) slot.since = performance.now();
-      slot.tasks.push({ job, keep, refuse, cost, needs, prepares, spoiled: null });
+      slot.tasks.push({
+        job,
+        input: slot.answered || transfer.length ? null : { sent: input },
+        keep,
+        refuse,
+        cost,
+        needs,
+        prepares,
+        spoiled: null,
+      });
       clearTimeout(idle);
     });
   }

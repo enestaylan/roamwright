@@ -33,6 +33,7 @@ const NOSE = { width: 0.05, surface: 'metal', colour: 0xb9bcbd, wear: 0.3 },
   PANE = [0.32, 0.4, 0.4], // linear: the tint of the panes at its sides
   RAIL = 1.05, // metres a side stands over the steps
   THIN = 0.06, // and how thick a pane's frame is; a wall is
+  CLEAR = 0.02, // how far a pane is off the ends of the treads
   THICK = 0.35,
   SITS = { apart: 0.62, edge: 0.3, party: 3 }, // metres between two who sit on a step, and to its edge; and how many come together
   RUN = 2; // steps one piece of a side goes over
@@ -161,7 +162,7 @@ export function stepStand({
         }
         glass.place(frame, OPEN_SKY);
         const room = { kind: ROOM.rail, u: 0, v: low, width: length, height: 1, seed: from & 255, colour: PANE };
-        addPane(glass, [0.03, length - 0.03], [low, up + RAIL], 0, room);
+        addPane(glass, [0.03, length - 0.03], [low, up + RAIL], CLEAR, room);
         walls.bar([0, left + RAIL, -THIN / 2], [length, right + RAIL, -THIN / 2], THIN / 2);
         walls.slab([0, THIN], [0, left + RAIL], [-THIN, 0], SIDE.all);
       }

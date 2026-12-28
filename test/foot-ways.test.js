@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { before, test } from 'node:test';
 import { footWays, mapCrossings } from '../geometry/towns/foot-ways.js';
+import { signalPosts } from '../geometry/towns/street-fittings.js';
 import { planStreets } from '../geometry/towns/street-plan.js';
 import { insidePolygon } from '../math/plane/polygon.js';
 import { createOpenWalkers } from '../motion/towns/open-walkers.js';
@@ -96,4 +97,37 @@ test('people wait at the kerb for their light, and nobody drives over who crosse
   }
   assert.ok(over > 300, `${over}`);
   assert.ok(ids.every(id => walkers.on(id) >= 0));
+});
+
+test('nobody looks up from a road, and posts of lights in a road step back to the kerb', () => {
+  const isStand = (x, z) => blocks.some(block => insidePolygon(block, x, z)),
+    { figures } = createOpenWalkers({
+      ...{ ways, isStand, heightAt: () => 0, count: 0, talking: 0, seed: 2 },
+      sights: [{ x: 0, z: 0, up: 30, from: [6, 60], crowd: 80 }],
+    });
+  assert.ok(figures.length > 60, `${figures.length}`);
+  for (const { ax, az } of figures) assert.ok(isStand(ax, az), `one stands at ${ax}, ${az}`);
+  const usual = signalPosts(plan, { heightAt: () => 0 }),
+    back = signalPosts(plan, { heightAt: () => 0, isStand });
+  assert.equal(back.length, usual.length);
+  assert.ok(usual.some(({ x, z }) => !isStand(x, z)) && back.every(({ x, z }) => isStand(x, z)));
+});
+
+test('a bus keeps to its street where others turn off', () => {
+  const line = kind => {
+    const traffic = createStreetTraffic({ net: streetLanes(plan, { through: true }), signals: createSignals(plan), count: 16, seed: 9 });
+    let turned = 0;
+    for (const vehicle of traffic.vehicles) vehicle.kind = { ...vehicle.kind, keepsOn: kind };
+    const was = traffic.vehicles.map(({ piece }) => piece);
+    for (let i = 0; i < 1500; i++) {
+      traffic.update(0.1, i * 0.1);
+      for (const { id, piece } of traffic.vehicles) {
+        if (piece !== was[id] && i > 200 && (piece.turn === 'left' || piece.turn === 'right')) turned++;
+        was[id] = piece;
+      }
+    }
+    return turned;
+  };
+  assert.equal(line(true), 0);
+  assert.ok(line(false) > 0);
 });
