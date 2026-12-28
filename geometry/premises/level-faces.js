@@ -1,0 +1,94 @@
+/**
+ * Level things of any outline: a piece of floor or roof seen from above or below, a block with its sides, and the rail along an edge. Worker-safe.
+ *
+ * @level part
+ * @module
+ */
+import { OPEN_SKY, SIDE, SURFACE, wallFrame } from '../builder/city-surface.js';
+import { C } from '../builder/primitives.js';
+import { convexParts } from '../../math/plane/polygon-cut.js';
+
+/**
+ * Lays a convex piece as faces, its height told by the place.
+ *
+ * @param {import('../builder/city-surface.js').CityFaces} faces Its stuff set.
+ * @param {number[][]} piece Counter-clockwise from above.
+ * @param {(x: number, z: number) => number} heightAt
+ * @param {number} [looks=1] 1 for one seen from above, -1 from below.
+ */
+export function lay(faces, piece, heightAt, looks = 1) {
+  const corners = (looks > 0 ? piece : [...piece].reverse()).map(([x, z]) => [x, heightAt(x, z), z]),
+    // over all its sides, for two of its corners may be one
+    normal = corners.reduce(([x, y, z], [ax, ay, az], i) => {
+      const [bx, by, bz] = corners[(i + 1) % corners.length];
+      return [x + (ay - by) * (az + bz), y + (az - bz) * (ax + bx), z + (ax - bx) * (ay + by)];
+    }, [0, 0, 0]), // prettier-ignore
+    long = Math.hypot(...normal) || 1,
+    unit = normal.map(value => value / long);
+  for (let i = 1; i + 1 < corners.length; i += 2) {
+    const start = faces.claim();
+    [corners[0], corners[i], corners[Math.min(i + 2, corners.length - 1)], corners[i + 1]].forEach((point, k) =>
+      faces.corner(start + k, point, unit, [point[0], point[2]], [0, 1]),
+    );
+  }
+}
+
+/**
+ * A block over an outline: its top, its underside and its sides.
+ *
+ * @param {import('../builder/city-surface.js').CityFaces} faces Its stuff set.
+ * @param {number[][]} outline Counter-clockwise from above.
+ * @param {number[]} high `[low, top]`, metres.
+ */
+export function buildBlock(faces, outline, [low, top]) {
+  faces.place(wallFrame([0, 0], [1, 0], 0).frame, OPEN_SKY);
+  for (const piece of convexParts(outline)) {
+    lay(faces, piece, () => top);
+    lay(faces, piece, () => low, -1);
+  }
+  outline.forEach((from, i) => {
+    const { frame, length } = wallFrame(from, outline[(i + 1) % outline.length], 0);
+    faces.place(frame, OPEN_SKY);
+    faces.panel(0, low, length, top);
+  });
+}
+
+/**
+ * A rail of steel posts and bars under a wooden hand, along the edge of a floor.
+ *
+ * @param {import('../builder/city-surface.js').CityFaces} faces
+ * @param {{ from: number[], to: number[], length: number, y: number }} edge The drop to its right.
+ * @param {{ high: number, colour: number, hand: number }} look Metres, and the colours of the steel and the hand, sRGB.
+ */
+export function buildRail(faces, { from, to, length, y }, { high, colour, hand }) {
+  faces.place(wallFrame(from, to, y).frame, OPEN_SKY);
+  faces.use(SURFACE.metal, C(colour), 0.2, 0);
+  const posts = Math.max(1, Math.round(length / 1.4));
+  for (let i = 0; i <= posts; i++) {
+    const u = 0.03 + ((length - 0.06) * i) / posts;
+    faces.bar([u, -0.05, -0.05], [u, high, -0.05], 0.02);
+  }
+  for (const v of [0.12, 0.34, 0.56, 0.78]) faces.bar([0, v, -0.05], [length, v, -0.05], 0.009);
+  faces.use(SURFACE.wood, C(hand), 0.2, 0);
+  faces.slab([0, length], [high - 0.02, high + 0.03], [-0.085, -0.015], SIDE.all);
+}
+
+/**
+ * The side of an outline that lies nearest to a point.
+ *
+ * @param {number[][]} outline
+ * @param {number[]} point `[x, z]`
+ * @returns {{ side: number, at: number[], off: number }} The number of the corner it begins at, its nearest place, and how far that is, metres.
+ */
+export function nearestSide(outline, [x, z]) {
+  let best = { side: 0, at: outline[0], off: Infinity };
+  outline.forEach(([ax, az], side) => {
+    const [bx, bz] = outline[(side + 1) % outline.length],
+      [dx, dz] = [bx - ax, bz - az],
+      u = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))),
+      at = [ax + dx * u, az + dz * u],
+      off = Math.hypot(x - at[0], z - at[1]);
+    if (off < best.off) best = { side, at, off };
+  });
+  return best;
+}

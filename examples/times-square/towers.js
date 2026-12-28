@@ -15,6 +15,7 @@ const TODAY = 2026,
   // what stands opposite a side, metres: the canyon of an avenue, and a yard
   VIEWS = { street: { gap: 26, rise: 48 }, court: { gap: 7, rise: 24 }, party: { gap: 60, rise: 0 } };
 
+const SHOPS = { ground: 6, grounds: [['shop', 1]] }; // at the foot of what stands on the square
 const metal = (...colours) => ['metal', colours],
   dark = { like: 'glass', walls: [metal(0x3a4145, 0x343a3e)], trim: metal(0x24292c), frames: [0x191c1f], setbacks: 0 },
   light = { like: 'glass', walls: [metal(0x9aa1a3, 0x868e92)], trim: metal(0xb4b9ba), frames: [0x7e8688], setbacks: 0 },
@@ -24,23 +25,25 @@ const metal = (...colours) => ['metal', colours],
 const NAMED = {
   wedge: { style: { ...dark, like: 'ribbon', walls: [metal(0x25282b)], trim: metal(0x111315), frames: [0x1a1c1e] } },
   brick: { style: { like: 'bank', walls: [['brick', [0xb79f82]]], trim: ['stone', [0xd2c8b2]], setbacks: 0, extras: {} } },
-  fins: { style: { like: 'bank', walls: [['stone', [0xbdb6a8]]], trim: ['stone', [0xb4ad9f]], window: { kind: 'plate', share: [0.8, 0.84], height: 0.86, reveal: 0.34 }, frames: [0x24282a], top: 'cap', setbacks: 0, extras: {} } },
-  hotel: { style: { like: 'lattice', walls: [['concrete', [0x77716a, 0x6e6963]]], trim: ['concrete', [0x8a847b]], frames: [0x1d2022] } },
-  drum: { style: { like: 'bank', walls: [['stone', [0xb9b4a9]]], trim: metal(0x8a9092), window: { kind: 'plate', share: [0.84, 0.88], height: 0.8, reveal: 0.2 }, frames: [0x3d4448], top: 'cap', setbacks: 0, extras: {} } },
-  mast: { style: { ...dark, walls: [metal(0x2c3f42)], frames: [0x24363a] } },
+  fins: { style: { ...SHOPS, like: 'bank', walls: [['stone', [0xbdb6a8]]], trim: ['stone', [0xb4ad9f]], window: { kind: 'plate', share: [0.8, 0.84], height: 0.86, reveal: 0.34 }, frames: [0x24282a], top: 'cap', setbacks: 0, extras: {} } },
+  hotel: { style: { ...SHOPS, like: 'lattice', walls: [['concrete', [0x77716a, 0x6e6963]]], trim: ['concrete', [0x8a847b]], frames: [0x1d2022] } },
+  drum: { style: { ...SHOPS, like: 'bank', walls: [['stone', [0xb9b4a9]]], trim: metal(0x8a9092), window: { kind: 'plate', share: [0.84, 0.88], height: 0.8, reveal: 0.2 }, frames: [0x3d4448], top: 'cap', setbacks: 0, extras: {} } },
+  mast: { style: { ...SHOPS, ...dark, walls: [metal(0x2c3f42)], frames: [0x24363a] } },
   north: { style: { like: 'lattice', walls: [['concrete', [0xa9a398]]], frames: [0x2b2f31] } },
   beige: { style: { like: 'court', walls: [['brick', [0xbfa98a]]], setbacks: 0, extras: { tank: 1 } }, use: 'office', year: 1925 },
-  long: { style: { like: 'ribbon', walls: [['panel', [0x8b8d8d]]], setbacks: 0 }, use: 'shop', year: 1970 },
-  black: { style: dark },
-  dusk: { style: dark },
+  long: { style: { ...SHOPS, like: 'ribbon', walls: [['panel', [0x8b8d8d]]], setbacks: 0 }, use: 'shop', year: 1970 },
+  black: { style: { ...dark, ...SHOPS } },
+  dusk: { style: { ...dark, ...SHOPS } },
   bowed: { style: { like: 'lattice', walls: [['stone', [0x9c8274, 0x8f776b]]], frames: [0x33302e] } },
-  slim: { style: dark, year: 2008 },
+  slim: { style: { ...dark, ...SHOPS }, year: 2008 },
   dark: { style: dark },
   corner47: { style: light, year: 2022 },
-  curved: { style: light },
+  curved: { style: { ...light, ...SHOPS } },
   gifts: { style: brown, use: 'shop', year: 1910 },
   old1: { style: brown, use: 'shop', year: 1905 },
+  old2: { style: brown, use: 'shop', year: 1902 },
   old3: { style: brown, use: 'shop', year: 1905 },
+  old4: { style: brown, use: 'shop', year: 1899 },
 }; // prettier-ignore
 
 const middleOf = outline => [0, 1].map(axis => outline.reduce((sum, point) => sum + point[axis], 0) / outline.length);
