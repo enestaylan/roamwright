@@ -110,6 +110,39 @@ ${barkColorGLSL}      } else {
       }`;
 }
 
+const CARD_GLOW = 0.35; // a leaf card's glow with the sun straight behind it, beside the sun's own light on its face
+const CARD_SHEEN = 0.12; // and the sun's light on a card it reaches, besides the plain diffuse light
+/**
+ * The sun on a leaf card (leaf-cards.js). Cut-out shadows leave a backlit crown dark inside, with yellow-green light at its thin
+ * edges and gaps; sunlit faces also catch a warm sheen. The shadow already looked up for those faces is used again (`sunSeen`,
+ * far-shadow.js), so that only a backlit card needs a look of its own.
+ *
+ * @param {boolean} matte Whether the material's light is the matte one (`patchMatteSurfaceLight`), where `sunSeen` is always known.
+ * @returns {string} GLSL added to `outgoingLight`.
+ */
+export const leafCardGlowGLSL = matte => /* glsl */ `
+      #if NUM_DIR_LIGHTS > 0
+      if (vCard.z > 0.5) {
+        float sunOn = max(dot(normal, directionalLights[0].direction), 0.0);${
+          matte
+            ? ' sunOn *= sunSeen;'
+            : `
+        #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0 && defined( HAS_SUN_SHADOW )
+          if (receiveShadow && sunOn > 0.0) sunOn *= sunSeen;
+        #endif`
+        }
+        outgoingLight += diffuseColor.rgb * vec3(1.0, 1.0, 0.85) * directionalLights[0].color * (sunOn * ${CARD_SHEEN.toFixed(2)});
+        float against = max(-dot(normalize(vViewPosition), directionalLights[0].direction), 0.0);
+        if (against > 0.05) {
+          float reached = 1.0;
+          #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0 && defined( HAS_SUN_SHADOW )
+            if (receiveShadow) reached = sunOn > 0.0 ? sunSeen : sunShadow();
+          #endif
+          outgoingLight += diffuseColor.rgb * vec3(1.0, 1.15, 0.45) * directionalLights[0].color * (against * against * ${CARD_GLOW.toFixed(2)}) * reached * uSunLight;
+        }
+      }
+      #endif`;
+
 /**
  * Horizontal bedding laminae for sedimentary rock faces, fading via `fwidth` before sub-pixel aliasing.
  * Accepts either a fixed number of laminae per metre or a uniform GLSL expression (skipped when `<= 0`).

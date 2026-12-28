@@ -40,6 +40,7 @@ import {
   fineGrainGLSL,
   foliageColorGLSL,
   lampWashGLSL,
+  leafCardGlowGLSL,
   mossAndLichenGLSL,
   roofColorGLSL,
   tileRoofColorGLSL,
@@ -65,8 +66,6 @@ const DEFAULT_WALL_NIGHT = 0.6;
 const DEFAULT_WALL_NIGHT_SKY = [0.1, 0.13, 0.2];
 const DEFAULT_ROOF_NIGHT_ADAPTATION = 0.82;
 const DEFAULT_LEAF_GLOW = 0.45;
-const CARD_GLOW = 0.35; // a leaf card's glow with the sun straight behind it, beside the sun's own light on its face
-const CARD_SHEEN = 0.12; // and the sun's light on a card it reaches, besides the plain diffuse light
 const DEFAULT_WALL_DUST_TINT = 'vec3(0.5, 0.5, 0.5)';
 
 const SCALE = 'uLook.x',
@@ -165,31 +164,6 @@ export function createSurfaceMaterialFactory({
   const figureStages = createFigureStages({ scale: SCALE, threads: clothThreads, wear: garmentWear, hairLook, skinPattern });
   const hasCloudShade = !!(cloudShadeGLSL && cloudUniforms);
 
-  // Cut-out shadows leave a backlit crown dark inside, with yellow-green light at its thin edges and gaps.
-  // Sunlit faces also catch a warm sheen. Reuse sunSeen (far-shadow.js) for those faces so only a backlit
-  // card needs an extra shadow lookup.
-  const cardGlow = matte => /* glsl */ `
-      #if NUM_DIR_LIGHTS > 0
-      if (vCard.z > 0.5) {
-        float sunOn = max(dot(normal, directionalLights[0].direction), 0.0);${
-          matte
-            ? ' sunOn *= sunSeen;'
-            : `
-        #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0 && defined( HAS_SUN_SHADOW )
-          if (receiveShadow && sunOn > 0.0) sunOn *= sunSeen;
-        #endif`
-        }
-        outgoingLight += diffuseColor.rgb * vec3(1.0, 1.0, 0.85) * directionalLights[0].color * (sunOn * ${CARD_SHEEN.toFixed(2)});
-        float against = max(-dot(normalize(vViewPosition), directionalLights[0].direction), 0.0);
-        if (against > 0.05) {
-          float reached = 1.0;
-          #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0 && defined( HAS_SUN_SHADOW )
-            if (receiveShadow) reached = sunOn > 0.0 ? sunSeen : sunShadow();
-          #endif
-          outgoingLight += diffuseColor.rgb * vec3(1.0, 1.15, 0.45) * directionalLights[0].color * (against * against * ${CARD_GLOW.toFixed(2)}) * reached * uSunLight;
-        }
-      }
-      #endif`;
   const lightThrough = (sky, sun, glow = 0, where = '1.0') =>
     thinSurfaceLight({
       sky,
@@ -475,7 +449,7 @@ ${triplanarColor({ texture: 'uTex', scale: SCALE, gain: GAIN, height: 'gH' })}${
             skyOpenExpr: skyOcclusion ? 'skyOpen(normal)' : null,
             extraIrradiance: nightIrradiance,
             extraOutgoing: useTranslucency
-              ? lightThrough(0.4, 0.3, leafGlow).replace('#include <opaque_fragment>', '') + cardGlow(true)
+              ? lightThrough(0.4, 0.3, leafGlow).replace('#include <opaque_fragment>', '') + leafCardGlowGLSL(true)
               : '',
             dropPointShadows: matteLight.dropPointShadows ?? true,
             oneTapShadow: !!matteLight.oneTapShadow,
@@ -491,7 +465,7 @@ ${triplanarColor({ texture: 'uTex', scale: SCALE, gain: GAIN, height: 'gH' })}${
         if (useTranslucency && !useMatte)
           shader.fragmentShader = shader.fragmentShader.replace(
             '#include <opaque_fragment>',
-            cardGlow(false) + lightThrough(0.4, 0.3, leafGlow),
+            leafCardGlowGLSL(false) + lightThrough(0.4, 0.3, leafGlow),
           );
         if (figure) {
           shader.fragmentShader = figure.finish(shader.fragmentShader);
