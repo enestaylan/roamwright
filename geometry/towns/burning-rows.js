@@ -4,12 +4,20 @@
  * as rows for the world's fires.
  *
  * ```js
- * import { mulberry32 } from 'roamwright';
+ * import { GeometryBuilder, mulberry32 } from 'roamwright';
+ * import { createUnitShapes } from 'roamwright/geometry/builder/primitives.js';
  * import { burnRows, fireOver, guttedHouse } from 'roamwright/geometry/towns/burning-rows.js';
+ * import { planStreetRows, raiseStreetRows } from 'roamwright/geometry/towns/street-rows.js';
+ * import { createTowns } from 'roamwright/rendering/towns/settlement-town.js';
  *
- * const random = mulberry32(9);
- * burnRows(houses, { blazes: [[-58, 104], [18, 118]], random }); // after planStreetRows; then raiseStreetRows raises the others
+ * const { Town } = createTowns({ shapes: createUnitShapes(), farMaterial: () => material, gableMaterial: () => material }),
+ *   quarter = { wide: [5, 4], high: [5, 4], walls: [0x8a7a66, 0x9a8f7c], roofs: [0x5a3a30, 0x454a50], roof: { high: [2, 2], along: 0.7 }, chimney: 0.6, burns: true },
+ *   houses = planStreetRows({ across: [-200, 200], down: [0, 180], quarterAt: () => quarter, random: mulberry32(5) }), // as street-rows.js lays them
+ *   random = mulberry32(9);
+ * burnRows(houses, { blazes: [[-58, 104], [18, 118]], random }); // then raiseStreetRows raises the others, and each learns its height
+ * raiseStreetRows(new Town(material, material), houses, { groundAt: () => 0, random: mulberry32(6) });
  * const burnt = houses.filter(house => house.burnt),
+ *   stone = new GeometryBuilder(), // the town's builder of stone
  *   beds = burnt.map(house => guttedHouse(stone, house, { random })), // for `emberBeds`
  *   fires = fireOver(burnt, { random }); // rows: { type, x, y, z, rate, size, ... }
  * ```

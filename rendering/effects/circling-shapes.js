@@ -3,6 +3,7 @@
  * size, leans into its flight and bobs as it goes; all of them are one draw.
  *
  * ```js
+ * import * as THREE from 'three';
  * import { GeometryBuilder } from 'roamwright';
  * import { cowledShade } from 'roamwright/geometry/props/cowled-shade.js';
  * import { createCirclingShapes } from 'roamwright/rendering/effects/circling-shapes.js';
@@ -11,11 +12,13 @@
  * const shade = new GeometryBuilder();
  * cowledShade(shade);
  * const ghosts = createCirclingShapes({
- *   ...{ geometry: shade.geometry(), material: createFaintMaterial({ opacity: 0.6, both: true }) },
+ *   geometry: shade.build(),
+ *   material: createFaintMaterial({ opacity: 0.6, both: true }),
  *   orbits: [{ x: 0, z: 0, wide: 2.4, deep: 1.9, high: 0.6, speed: 0.4 }, { x: 0, z: 0, wide: 2.7, deep: 2.1, high: 0.8, speed: -0.3, from: 2 }],
  * });
+ * const group = new THREE.Group(); // the one they circle: hung under it, they follow it
  * group.add(ghosts.mesh);
- * ghosts.at(clock, { reach: 0.8 }); // each frame
+ * ghosts.at(seconds, { reach: 0.8 }); // each frame: the seconds since they began
  * ```
  *
  * @level part
