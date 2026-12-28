@@ -9,6 +9,7 @@ import { airDuct, drinksTap, floorDrain, hoodWasher, steamOven, tiltKettle } fro
 import { bottleRows } from './cookware-parts.js';
 import { FITTED } from './craft.js';
 import { burners, extractHood, legTable, sinkTop, stoveBody, uprightCabinet, wireShelving } from './kitchen-parts.js';
+import { spread } from './spread.js';
 import { vessel } from './vessel-parts.js';
 
 const POT = [
@@ -17,6 +18,13 @@ const POT = [
   [1, 0.94],
   [1.04, 1],
 ];
+
+const pot = (wide, high, color, closed = true) => ({
+    takesRoom: () => ({ wide: wide * 1.04, deep: wide * 1.04, high }),
+    recipe: { pot: { part: vessel, outline: POT, wide, high, thick: 0.004, wear: 0, of: 'polished', color, closed } },
+  }),
+  POTS = [pot(0.36, 0.28, 0xb0b4b4), pot(0.4, 0.14, 0xa7abab, false), pot(0.3, 0.24, 0xb9bcbb), pot(0.32, 0.12, 0xc3c0b6, false), pot(0.24, 0.2, 0xa9acac)], // prettier-ignore
+  CANS = [0xc8ccca, 0xb3372c, 0xd9d2bd, 0x3d6b45, 0xc99a3a, 0xb9bfc0];
 
 /** @type {Object<string, { title: string, usual?: object, recipe: object }>} By name, as `buildThing` takes them. */
 export const KITCHEN = {
@@ -46,6 +54,20 @@ export const KITCHEN = {
   },
   extractHood: { title: 'Hood over a stove', hangs: true, bars: false, recipe: { hood: { part: extractHood } } },
   wireShelves: { title: 'Wire shelves', recipe: { shelves: { part: wireShelving } } },
+  potShelves: {
+    title: 'Wire shelves with pots',
+    recipe: {
+      shelves: { part: wireShelving },
+      pots: { part: spread, on: 'shelves.boards', ...FITTED, things: POTS, lay: 'row', mixed: true, gap: 0.05 },
+    },
+  },
+  canShelves: {
+    title: 'Wire shelves with cans and bottles',
+    recipe: {
+      shelves: { part: wireShelving },
+      cans: { part: bottleRows, on: 'shelves.boards', ...FITTED, each: 0.12, high: 0.3, run: 4, rows: 2, canned: 0.7, colors: CANS },
+    },
+  },
   refrigerator: {
     takesRoom: ({ wide = 0.75, deep = 0.75, high = 2 }) => ({ wide, deep: deep + 0.06, high, back: deep / 2 }),
     title: 'Refrigerator',

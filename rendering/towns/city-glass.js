@@ -48,9 +48,10 @@ const shade = /* glsl */ `
   // together and leave together, and a few lamps burn all night
   float turn = works ? fract(uHour * (0.16 + 0.1 * paneHash(vec2(cell.y, seed + 5.0))) + mix(c, paneHash(vec2(cell.y, seed + 3.0)), 0.55)) : fract(uHour * (0.3 + 0.55 * a) + c);
   float awake = ${is('shop')} || ${is('lobby')} ? 1.0 : step(turn, works ? uAwake.y : uAwake.x), lit = mix(works ? step(0.45, c) * 0.28 : step(0.86, c) * 0.4, awake, uNight);
+  float shut = smoothstep(0.0, 0.3, uHour - 23.0 - 0.8 * paneHash(vec2(seed, 5.0))) * (1.0 - smoothstep(30.0, 31.0, uHour)) + 1.0 - smoothstep(6.0, 7.0, uHour); // a hall is dark from closing till morning
   if (${is('shop')} || ${is('lobby')}) lit = ${is('shop')} ? mix(0.5, 1.0, uNight) : mix(0.22, 0.62, uNight);
   if (${is('stair')}) lit = mix(0.15, 0.7, uNight);
-  if (${is('hall')}) lit = mix(0.12, 1.0, uNight); // full of light all evening
+  if (${is('hall')}) lit = mix(0.12, 1.0, uNight) * mix(1.0, 0.14, shut); // full of light all evening, until it is shut
   bool side = tm == tt.x, flat_ = tm == tt.y, back = tm == tt.z;
   vec3 warm = works ? mix(vec3(0.9, 0.97, 1.0), vec3(1.0, 0.84, 0.62), ${is('lobby')} ? 1.0 : step(0.5, paneHash(vec2(seed, cell.y)))) : mix(vec3(1.0, 0.66, 0.36), vec3(1.0, 0.84, 0.62), e);
   if (!works && !(${is('hall')}) && e > 0.93) warm = vec3(0.5, 0.65, 1.0); // somebody watches a screen

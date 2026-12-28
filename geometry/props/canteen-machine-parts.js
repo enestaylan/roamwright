@@ -216,9 +216,9 @@ export const drinksTap = definePart(
   'drinksTap',
   {
     tanks: [2, 1, 8],
-    each: [0.26, 0.08, 1, 'm'], // across one of them
-    deep: [0.42, 0.15, 1.2, 'm'],
-    high: [0.62, 0.2, 1.6, 'm'],
+    each: [0.26, 0.08, 1.5, 'm'], // across one of them
+    deep: [0.42, 0.15, 2, 'm'],
+    high: [0.62, 0.2, 3, 'm'],
     foot: [0.2, 0.05, 0.8, 'm'], // how high the tanks begin: room for a cup
     seen: [true], // tanks of clear stuff; false for urns of steel
     round: [false],

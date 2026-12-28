@@ -116,7 +116,7 @@ export const COOKWARE = {
   },
 };
 
-/** @type {typeof COOKWARE} */
+/** Bins, a mop and a sign: what every house of many guests is cleaned with. @type {typeof COOKWARE} */
 export const CLEANING = {
   wheeledBin: { title: 'Bin on wheels', recipe: { bin: { part: lidBin } } },
   roundBin: {
@@ -129,7 +129,7 @@ export const CLEANING = {
   mopBucket: { title: 'Mop in its bucket', recipe: { bucket: { part: mopBucket } } },
 };
 
-/** @type {typeof COOKWARE} */
+/** Walls one looks over, plain, with plants along the top or with a pane. @type {typeof COOKWARE} */
 export const DIVIDERS = {
   lowWall: { title: 'Low wall with a coping', recipe: { wall: { part: lowWall } } },
   plantedWall: {

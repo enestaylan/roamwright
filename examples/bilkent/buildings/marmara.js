@@ -18,12 +18,14 @@ const seats = (across, colour) => ({
   thing: 'table',
   along: [across, 0.5],
   rows: [6, 4],
+  askew: 0.6,
   beside: 5.4,
   aisle: 1.7,
   seats: ['paddedChair', { cloth: colour }],
   sides: 2,
   told: { wide: 2.6 },
   bears: [
+    ['tableStand', 0.1, 0, { yaw: Math.PI / 2 }, 1],
     ['mealTray', -0.62, 0.42],
     ['usedTray', 0.02, 0.42],
     ['mealTray', 0.62, 0.42],
@@ -49,6 +51,31 @@ const UPPER_ROOM = [
   seats(0.4, 0x8e2222),
   seats(0.6, 0x24211f),
   { thing: 'trayTrolley', against: 'front', along: 0.98, off: 0.08 },
+  { thing: 'trayTrolley', next: 0.05 },
+  { thing: 'sortingBins', against: 'front', along: 0.9, off: 0.05 },
+];
+
+const STRIPES = { colour: 0x6f6e6b, wide: [0.9, 0.45], along: 'x' }, // two greys of stone
+  WORN = { dado: { high: 1.15, colour: 0xc9bfae, wear: 0.55 } }, // where chairs and trolleys rub the walls
+  TILED = { surface: 'tile', colour: 0xe8e7e2, wear: 0.35 },
+  KITCHEN_FLOOR = { surface: 'tile', colour: 0xa9a499, wear: 0.6 };
+
+// what hangs on the halls' walls, `[x, z, turn]`: how high, and what
+const hung = (thing, y, places, told = {}) => ({ thing, y, places, ...told }),
+  EAST = Math.PI / 2, // its face to the east
+  WEST = -Math.PI / 2;
+
+// the low wall one goes along with one's tray, open where the line begins and ends
+const LINE_WALLS = [
+  hung(
+    'lowWall',
+    0,
+    [
+      [7.75, -26.4, EAST],
+      [7.75, -13.2, EAST],
+    ],
+    { wide: 8.6, color: 0xe2dccd, cap: 0x6a432c },
+  ),
 ];
 
 /** Two halls over a kitchen on falling ground, behind walls of glass. */
@@ -67,10 +94,10 @@ export default {
   ],
   cellars: 1,
   style: {
-    floor: { surface: 'stone', colour: 0x9c9a94 },
-    wall: { surface: 'paint', colour: 0xe8e2d6 },
+    floor: { surface: 'stone', colour: 0xa3a19b, wear: 0.45, stripes: STRIPES },
+    wall: { surface: 'paint', colour: 0xe8e2d6, wear: 0.18, ...WORN },
     ceiling: { surface: 'panel', colour: 0xe8e6e0 },
-    rail: { kind: 'glass' },
+    rail: { glass: true, colour: 0x6c7174, hand: 0x4c3526 },
   },
   storeys: [
     {
@@ -84,18 +111,52 @@ export default {
             cut: 'z',
             at: [-37.75, -31.75, -7.75],
             parts: [
-              { name: 'plant', doors: [{ to: 'service', at: [6.7, -37.75] }] },
-              { name: 'service', doors: [{ to: 'kitchen', wide: 1.4, leaves: 2, swings: 'both' }] },
+              {
+                name: 'plant',
+                doors: [{ to: 'service', at: [6.7, -37.75] }],
+                things: [
+                  hung('teaUrn', 0, [[2.6, -41, EAST]], { tanks: 3, each: 1.2, deep: 1.3, high: 2.3, foot: 0.3 }), // the boilers
+                  hung('equipmentRack', 0, [
+                    [7.4, -42, WEST],
+                    [7.4, -42.8, WEST],
+                    [7.4, -43.6, WEST],
+                  ]),
+                  hung('airDuct', 3.3, [[4.6, -45, EAST]], { long: 13, wide: 0.7, high: 0.45, drop: 0.05 }),
+                  hung('extinguisher', 0.85, [[7.86, -39, WEST]]),
+                  hung('wheeledBin', 0, [[6.9, -52, WEST]]),
+                ],
+              },
+              {
+                name: 'service',
+                doors: [{ to: 'kitchen', wide: 1.4, leaves: 2, swings: 'both' }],
+                floor: KITCHEN_FLOOR,
+                things: [
+                  hung('mopBucket', 0, [[6, -37.2, 0]]),
+                  hung('wheeledBin', 0, [[6.9, -37.3, 0]]),
+                  hung('extinguisher', 0.85, [[7.86, -33, WEST]]),
+                ],
+              },
               {
                 name: 'store',
-                use: [{ thing: 'wireShelves', rows: [6, 3], along: [0.5, 0.5], aisle: 1.1 }],
+                floor: KITCHEN_FLOOR,
+                use: [
+                  { thing: 'canShelves', rows: [6, 2], along: [0.5, 0.2], aisle: 1.1 },
+                  { thing: 'potShelves', rows: [6, 1], along: [0.5, 0.85] },
+                  { thing: 'crate', against: 'left', along: 0.5 },
+                  { thing: 'crate', next: 0.1 },
+                  { thing: 'extinguisher', against: 'right', along: 0.9, up: 0.85, off: 0, flat: true },
+                ],
                 doors: [{ to: 'kitchen', wide: 1.4, leaves: 2 }],
               },
               {
                 name: 'coldStore',
+                floor: KITCHEN_FLOOR,
                 use: [
                   { thing: 'refrigerator', against: 'back', along: 0.2 },
-                  { thing: 'refrigerator', against: 'back', along: 0.5 },
+                  { thing: 'refrigerator', next: 0.03 },
+                  { thing: 'refrigerator', next: 0.03 },
+                  { thing: 'crate', rows: [3, 1], along: [0.7, 0.6], beside: 0.3 },
+                  { thing: 'trayTrolley', against: 'left', along: 0.5 },
                 ],
                 doors: ['store'],
               },
@@ -111,9 +172,15 @@ export default {
                   { thing: 'crate', rows: [3, 2], along: [0.2, 0.3], beside: 0.3, aisle: 0.4 },
                   { thing: 'refrigerator', against: 'left', along: 0.8 },
                   { thing: 'refrigerator', next: 0.05 },
-                  { thing: 'wireShelves', against: 'left', along: 0.3 },
-                  { thing: 'wireShelves', next: 0.05 },
+                  { thing: 'canShelves', against: 'left', along: 0.3 },
+                  { thing: 'canShelves', next: 0.05 },
+                  { thing: 'wheeledBin', against: 'right', along: 0.2, off: 0.1 },
+                  { thing: 'wheeledBin', next: 0.08, told: { color: 0x2f6a3f } },
+                  { thing: 'wheeledBin', next: 0.08, told: { color: 0x2456a0 } },
+                  { thing: 'noticeBoard', against: 'right', along: 0.6, up: 1.1, off: 0, flat: true, told: { wide: 1.2, high: 0.9 } },
+                  { thing: 'extinguisher', against: 'right', along: 0.75, up: 0.85, off: 0, flat: true },
                 ],
+                floor: KITCHEN_FLOOR,
                 doors: [
                   { at: [22, -51.75], wide: 2.4, leaves: 2 },
                   { to: 'kitchen', wide: 1.8, leaves: 2, swings: 'both' },
@@ -122,10 +189,34 @@ export default {
               {
                 name: 'kitchen',
                 use: 'kitchen',
-                floor: { surface: 'tile', colour: 0xb9b4a8 },
-                wall: { surface: 'tile', colour: 0xe8e7e2 },
+                floor: KITCHEN_FLOOR,
+                wall: TILED,
+                things: [
+                  hung(
+                    'airDuct',
+                    3.3,
+                    [
+                      [11.4, -27, EAST],
+                      [18.6, -27, EAST],
+                    ],
+                    { long: 30, wide: 0.55, high: 0.35, drop: 0.04 },
+                  ),
+                ],
               },
-              { name: 'staffRoom', use: 'waitingRoom', doors: ['kitchen'] },
+              {
+                name: 'staffRoom',
+                use: 'waitingRoom',
+                doors: ['kitchen'],
+                things: [
+                  hung('apronHooks', 1.65, [
+                    [8.12, -5, EAST],
+                    [8.12, -3.4, EAST],
+                  ]),
+                  hung('noticeBoard', 1.1, [[8.12, 1, EAST]], { wide: 1.8 }),
+                  hung('extinguisher', 0.85, [[8.12, 3, EAST]]),
+                  hung('roundBin', 0, [[8.6, 4, EAST]]),
+                ],
+              },
             ],
           },
         ],
@@ -149,16 +240,48 @@ export default {
                   { at: [0.9, -43.15], glazed: GLASS_WALL, wide: 1.15, high: 2.3, leaves: 2, look: LEAF, name: 'north' },
                   { to: 'lowerHall', wide: 2.4, high: 2.6, kind: 'open' },
                 ],
-                things: [{ thing: 'noticeBoard', places: [[7.7, -48.75, -Math.PI / 2]], y: 1.1 }],
+                things: [
+                  hung('noticeBoard', 1.1, [[7.86, -50.75, WEST]], { wide: 2.4 }),
+                  hung('menuBoard', 1.5, [[7.86, -42.4, WEST]]),
+                  hung('doormat', 0, [[2.4, -43, -1.6]], { wide: 4.6, deep: 1.6 }),
+                  hung('pottedPlant', 0, [
+                    [1.9, -47.6, 0.4],
+                    [1.7, -38.6, 1],
+                  ]),
+                  hung('sortingBins', 0, [[4.6, -38, Math.PI]]),
+                  hung('extinguisher', 0.85, [[7.86, -40.2, WEST]]),
+                  hung(
+                    'framedPicture',
+                    1.3,
+                    [
+                      [7.86, -53.6, WEST],
+                      [7.86, -55.2, WEST],
+                    ],
+                    { wide: 1.1, high: 0.8 },
+                  ),
+                  hung('wetFloorSign', 0, [[3.8, -44.6, -1.2]]),
+                ],
               },
-              { name: 'service', doors: [{ to: 'servery', at: [6.7, -31.75] }] },
+              {
+                name: 'service',
+                doors: [{ to: 'servery', at: [6.7, -31.75] }],
+                floor: KITCHEN_FLOOR,
+                things: [
+                  hung('trayTrolley', 0, [
+                    [1.6, -37.2, 0],
+                    [6.6, -37.2, 0],
+                  ]),
+                  hung('apronHooks', 1.65, [[7.86, -35, WEST]]),
+                ],
+              },
               {
                 name: 'servery',
                 use: 'servery',
                 towards: '-x',
                 sides: { lowerHall: 'open' },
-                floor: { surface: 'tile', colour: 0xb9b4a8 },
-                wall: { surface: 'tile', colour: 0xe8e7e2 },
+                floor: KITCHEN_FLOOR,
+                wall: TILED,
+                things: LINE_WALLS,
               },
               {
                 name: 'southHall',
@@ -166,7 +289,19 @@ export default {
                   { at: [0, 0], glazed: GLASS_WALL, wide: 1.15, high: 2.3, leaves: 2, look: LEAF, name: 'main' },
                   { to: 'lowerHall', wide: 2.4, high: 2.6, kind: 'open' },
                 ],
-                things: [{ thing: 'noticeBoard', y: 1.1, wide: 3, heading: 0x1f3358, places: [[7.86, -4.6, -Math.PI / 2]] }],
+                things: [
+                  hung('noticeBoard', 1.1, [[7.86, -4.6, WEST]], { wide: 3, heading: 0x1f3358 }),
+                  hung('menuBoard', 1.5, [[7.86, 5.4, WEST]]),
+                  hung('doormat', 0, [[1.5, -0.9, -1.007]], { wide: 5, deep: 1.8 }),
+                  hung('pottedPlant', 0, [
+                    [-0.4, -6.9, 0.3],
+                    [2.7, 1.9, 2],
+                  ]),
+                  hung('sortingBins', 0, [[5.9, -7.45, 0]]),
+                  hung('paddedBench', 0, [[2.9, -7.4, 0]], { wide: 2 }),
+                  hung('extinguisher', 0.85, [[7.86, -2, WEST]]),
+                  hung('framedPicture', 1.3, [[7.86, 7.4, WEST]], { wide: 1.1, high: 0.8 }),
+                ],
                 columns: { at: [[4.5, 0.25]], round: true, wide: 0.6, surface: 'paint', colour: 0x1f3358 },
               },
             ],
@@ -181,6 +316,27 @@ export default {
               { thing: 'washbasins', places: [[8.4, -5.6, Math.PI / 2]] },
               { thing: 'towelBox', y: 1.1, places: [[8.14, -3.9, Math.PI / 2]] },
               { thing: 'noticeBoard', y: 1.1, wide: 2.4, glazed: true, places: [[8.14, 6.4, Math.PI / 2]] },
+              hung('roundBin', 0, [[8.5, -7.2, EAST]]),
+              hung('extinguisher', 0.85, [
+                [8.14, -33, EAST],
+                [8.14, 4.4, EAST],
+              ]),
+              hung('sortingBins', 0, [[8.35, -35, EAST]]),
+              hung(
+                'framedPicture',
+                1.3,
+                [
+                  [8.14, -37.4, EAST],
+                  [8.14, -39, EAST],
+                  [8.14, -40.6, EAST],
+                  [8.14, -52, EAST],
+                  [8.14, -53.6, EAST],
+                ],
+                { wide: 1.2, high: 0.85 },
+              ),
+              hung('noticeBoard', 1.1, [[8.14, -43, EAST]], { wide: 1.8 }),
+              hung('mopBucket', 0, [[8.5, -56.8, EAST]]),
+              hung('wetFloorSign', 0, [[10.2, -6.4, 1.2]]),
             ],
           },
         ],
@@ -214,7 +370,9 @@ export default {
                 use: 'servery',
                 towards: '-x',
                 sides: { upperRoom: 'open' },
-                floor: { surface: 'tile', colour: 0xb9b4a8 },
+                floor: KITCHEN_FLOOR,
+                wall: TILED,
+                things: LINE_WALLS,
               },
               { name: 'southVoid', over: 'southHall', sides: { upperRoom: 'open' } },
             ],
@@ -233,7 +391,7 @@ export default {
                 name: 'upperRoom',
                 use: UPPER_ROOM,
                 style: { ...TABLES, paddedBench: { wide: 3 } },
-                floor: { surface: 'stone', colour: 0x8d8c88 },
+                floor: { colour: 0x8f8e8a, stripes: { ...STRIPES, colour: 0x5f5e5c } },
                 ceiling: { surface: 'wood', colour: 0xdcae78 },
                 lamps: null,
                 rooflights: { at: LIGHTS.at.map(z => [LIGHTS.x, z, LIGHTS.wide, LIGHTS.long]), lining: 0xe4ddcd },
@@ -256,6 +414,25 @@ export default {
                     ...{ shaft: 0.42, pane: false },
                   },
                   { thing: 'hoopLamp', y: 3.36, drop: 0.7, light: 3.2, places: HOOPS },
+                  hung('pottedPlant', 0, [
+                    [20.2, 11.6, 0.5],
+                    [12.6, 13.2, 1.4],
+                    [20.8, -45.8, 2],
+                    [8.7, -32.6, 0],
+                    [8.7, -7, 1],
+                  ]),
+                  hung('extinguisher', 0.85, [[8.14, -36.2, EAST]]),
+                  hung('noticeBoard', 1.1, [[8.14, -38.6, EAST]], { wide: 1.8 }),
+                  hung(
+                    'framedPicture',
+                    1.3,
+                    [
+                      [8.14, -41, EAST],
+                      [8.14, -42.6, EAST],
+                      [8.14, -44.2, EAST],
+                    ],
+                    { wide: 1.2, high: 0.85 },
+                  ),
                 ],
               },
             ],
