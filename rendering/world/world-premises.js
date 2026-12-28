@@ -24,7 +24,7 @@ import { createWalkInKit } from '../premises/walk-in-kit.js';
 import { awakeAt } from '../towns/city-glass.js';
 
 const RISE = 32, // steps of the mirrored sky from the horizon to overhead, and as many below it, which no pane reads
-  LIGHT = { through: 0.34, dayWindow: 1.1, sunBounce: 0.5, dayLamp: 0.2 }, // under a world's own sun, which is stronger than a bare scene's
+  LIGHT = { through: 0.22, dayWindow: 1.1, sunBounce: 0.5, dayLamp: 0.2 }, // under a world's own sun, which is stronger than a bare scene's
   CHANGED = 0.004, // how much a colour of the sky changes before the panes mirror another
   SMALL_HOURS = 5, // till when an hour belongs to the evening before
   // the light that falls in at a window, and that of a house front mirrored in it, linear: at night, and by day

@@ -20,7 +20,10 @@
 import { Matrix4 } from 'three';
 import { piercedWall } from '../props/hall-parts.js';
 import { roundStair } from '../props/round-stair.js';
-import { furnishRows } from '../rooms/furnish.js';
+import { kindOf } from '../../runtime/kinds/kinds.js';
+import { THINGS } from '../props/thing-kinds.js';
+import { furnish, furnishRows } from '../rooms/furnish.js';
+import { createRoomFlames } from '../rooms/room-flames.js';
 import { startRoom } from '../rooms/room-frame.js';
 import { furnishingSteps } from '../rooms/room-uses.js';
 import { tieredHall } from '../rooms/tiered-hall.js';
@@ -35,6 +38,9 @@ const FRESH = 0.02, // metres a prism may rise over what is found and still be o
   SEATED = 0.85, // metres a row of seats is high
   AISLES = 2.4, // metres of its breadth that are stairs
   LEAST = 1.2; // metres: in less nothing is furnished
+
+const flames = createRoomFlames(),
+  burns = (thing, list) => Boolean(kindOf('thing', thing, { builtIn: THINGS, list }).flame); // a lamp also lights its room
 
 // The solids of a room's things as prisms of the building's frame.
 function prismsOf(solids, { x, y, z, yaw }) {
@@ -201,7 +207,7 @@ export function* fittingSteps(building, room, within, { list, detail = 0 } = {})
     const made = start();
     for (const row of things) {
       const before = made.solid.length;
-      furnishRows(made, [row]);
+      furnishRows(made, [row], (into, thing, told) => (burns(thing, list) ? flames.lamp : furnish)(into, thing, told, list));
       for (const each of made.solid.slice(before)) each.foot = row.y ?? 0; // what hangs or lies lower bars the way there
       yield;
     }

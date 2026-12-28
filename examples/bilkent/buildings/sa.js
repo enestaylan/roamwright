@@ -26,7 +26,7 @@ const HALL = { half: 6, begins: 6, ends: 26, gallery: 8.2 }, // metres
   BAY = (HALL.ends - HALL.begins) / BAYS,
   STOREYS = [4.2, 3.6, 3.6, 3.6];
 
-const quiet = { floor: { surface: 'tile', colour: 0xbdb8ad, wear: 0.12 }, lamps: null }, // round the hall: lit by its skylight
+const quiet = { floor: { surface: 'tile', colour: 0xbdb8ad, wear: 0.12 }, lamps: { every: 4.2, power: 0.7 } }, // round the hall
   bare = { floor: { surface: 'tile', colour: 0xc9c6bd, wear: 0.25 } },
   classroom = { use: 'classroom', towards: '-z', doors: [{ to: 'corridorNorth', along: 0.8 }] },
   room = (name, use, corridor, more) => ({ name, use, doors: [{ to: corridor, along: 0.3 }], ...more });
@@ -149,6 +149,12 @@ const GREEN = [
   ),
 ];
 
+// Small globes on its piers, one between two arches on every storey.
+const LAMPS = [0, 1, 2, 3].flatMap(
+  storey =>
+  [1, 2, 3, 4].flatMap(bay => [-1, 1].map(side => ({ thing: 'wallGlobe', y: STOREYS.slice(0, storey).reduce((sum, high) => sum + high, 0) + 2, places: [[...inHall(HALL.begins + bay * BAY, side * (HALL.half - 0.17)), side < 0 ? TURN : TURN - Math.PI]] }))), // prettier-ignore
+);
+
 const over = { name: 'hall', over: 'hall' };
 const upper = (index, wings) => ({
   ...storey(STOREYS[index], {
@@ -164,6 +170,7 @@ const upper = (index, wings) => ({
 // its hollow front, from the south-east wing to the north one
 const FRONT = [[24.3, 14.2], [24.3, 10.3], [19.5, 9.8], [13.7, 8.5], [8.3, 6.3], [4.6, 3.9], [1.1, 1.1], [-1.1, -1.1], [-3.6, -4], [-5.5, -6.8], [-7.9, -12], [-9.1, -17.4], [-9.8, -24.2], [-14.1, -24.4]]; // prettier-ignore
 
+/** The house as `readBuilding` takes it (docs/walk-in-buildings.md). */
 export default {
   name: 'Fen Fakültesi (SA)',
   at: [-60, 155.3],
@@ -229,6 +236,7 @@ export default {
               { ...ARCHES, places: [[...inHall(middleOf, -HALL.half), TURN], [...inHall(middleOf, HALL.half), TURN - Math.PI]] }, // prettier-ignore
               { thing: 'beamSeats', count: 4, places: [[...inHall(20, -3), TURN], [...inHall(20, 3), TURN - Math.PI]] }, // prettier-ignore
               ...GREEN,
+              ...LAMPS,
             ],
           },
           front: {
