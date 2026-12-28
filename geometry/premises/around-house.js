@@ -20,14 +20,27 @@
  * @module
  */
 import { cleanOutline } from '../../math/plane/polygon-cut.js';
+import { paint } from '../builder/stuff.js';
+import { flightsRound } from '../ground/outdoor-flight.js';
+import { buildParasol } from '../towns/parasol.js';
 import { layColonnade } from './colonnade.js';
 import { layBridge } from './covered-bridge.js';
 import { layDeck, layPorch } from './level-decks.js';
 import { nearestSide } from './level-faces.js';
 
-const STANDING = { porches: layPorch, decks: layDeck, colonnades: layColonnade, bridges: layBridge },
+// Parasols of one kind, each with the solid of its pole.
+const layParasols = ({ places, y = 0, colours, ...told }) => ({
+  solids: places.map(([x, z]) => ({ points: [[-1, -1], [-1, 1], [1, 1], [1, -1]].map(([u, w]) => [x + u * POLE, z + w * POLE]), y0: y, y1: y + (told.height ?? 2.35) })), // prettier-ignore
+  build(faces) {
+    for (const [x, z, turn = 0] of places)
+      buildParasol(faces, { ...told, x, y, z, turn, ...(colours && { colours: colours.map(colour => paint(faces, colour)) }) });
+  },
+});
+
+const STANDING = { porches: layPorch, decks: layDeck, colonnades: layColonnade, bridges: layBridge, parasols: layParasols },
   LAID = ['flights', 'ramps', 'aprons'],
   WORDS = ['things', ...LAID, ...Object.keys(STANDING)],
+  POLE = 0.06, // metres, half the breadth of what stands in one's way of a parasol
   TO_DOOR = 6, // metres from the top of steps to the house within which the ground between is level
   AT_DECK = 0.4, // metres
   FOOT = 1.2, // metres of level ground before the first step
@@ -94,26 +107,28 @@ export function groundAround(plan, around) {
     areas = [],
     grades = [],
     level = (points, high) => grades.push({ points, y: high, blend: BLEND }),
-    laid = [...flights, ...ramps.map(ramp => ({ ...ramp, isRamp: true }))].map(row => {
-      const flight = { ...row, from: toWorld(row.from), to: toWorld(row.to), ...(row.y0 !== undefined && { y0: row.y0 + y }), ...(row.y1 !== undefined && { y1: row.y1 + y }) }, // prettier-ignore
-        { from, to, y0, y1, width } = flight,
+    laid = [...flights.flatMap(row => (row.round ? flightsRound(row) : [row])), ...ramps.map(ramp => ({ ...ramp, isRamp: true }))].map(
+      row => {
+        const flight = { ...row, from: toWorld(row.from), to: toWorld(row.to), ...(row.y0 !== undefined && { y0: row.y0 + y }), ...(row.y1 !== undefined && { y1: row.y1 + y }) }, // prettier-ignore
+        { from, to, y0, y1, width, widthTo = width } = flight,
         run = Math.hypot(to[0] - from[0], to[1] - from[1]),
         [ux, uz] = [(to[0] - from[0]) / run, (to[1] - from[1]) / run],
         // the ground beyond one of its ends, `way` on from `from` to `to` or back
-        beyond = (end, way, far) => cleanOutline([[-1, 0], [1, 0], [1, 1], [-1, 1]].map(([u, v]) => [end[0] - (uz * u * width) / 2 + ux * way * v * far, end[1] + (ux * u * width) / 2 + uz * way * v * far])); // prettier-ignore
-      for (const [end, way, high] of [[from, -1, y0], [to, 1, y1]]) {
+        beyond = (end, way, far, width) => cleanOutline([[-1, 0], [1, 0], [1, 1], [-1, 1]].map(([u, v]) => [end[0] - (uz * u * width) / 2 + ux * way * v * far, end[1] + (ux * u * width) / 2 + uz * way * v * far])); // prettier-ignore
+        for (const [end, way, high, wide] of [[from, -1, y0, width], [to, 1, y1, widthTo]]) {
         if (high === undefined || isAtDeck(end)) continue;
         const far = wayToHouse(house, end, [ux * way, uz * way]);
-        if (far > TO_DOOR) level(beyond(end, way, FOOT), high);
+        if (far > TO_DOOR) level(beyond(end, way, FOOT, wide), high);
         else if (far > 0.05) {
-          const points = beyond(end, way, far + 0.05),
+          const points = beyond(end, way, far + 0.05, wide),
             { surface = row.isRamp ? 'concrete' : 'granite', colour = 0x9b978f, wear = 0.5 } = row;
           level(points, high);
           areas.push({ points, y: high, surface, colour, wear });
         }
       } // prettier-ignore
-      return flight;
-    });
+        return flight;
+      },
+    );
   for (const { outline: points, y: high = 0, surface = 'flags', colour = 0xa39c8f, wear = 0.4 } of aprons) {
     const paved = points.map(toWorld);
     areas.push({ points: paved, y: high + y, surface, colour, wear });

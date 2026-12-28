@@ -55,6 +55,34 @@ test('who sits in a class or at the computers faces the board', () => {
   }
 });
 
+test('what people left on tables and how they left their chairs: by chance, no two tables alike, within the tops', () => {
+  const furnished = (more, seed = 1) =>
+      furnishRoom(
+        startRoom('café', { x: 0, z: 0 }),
+        [{ thing: 'footTable', rows: [4, 3], beside: 1, aisle: 2, seats: 'tubChair', sides: 2, ...more }],
+        { wide: 16, deep: 16, seed },
+      ).placed,
+    left = { many: 1.5, of: [['teaGlass'], ['usedTray'], ['paperCup'], ['waterBottle', { full: 0.2 }]] },
+    [tidy, used] = [furnished({}), furnished({ left, askew: 1 })],
+    of = (placed, name) => placed.filter(({ thing }) => thing === name),
+    things = used.filter(({ thing }) => !['footTable', 'tubChair'].includes(thing));
+  assert.equal(of(used, 'footTable').length, 12);
+  assert.equal(of(used, 'tubChair').length, of(tidy, 'tubChair').length);
+  assert.ok(things.length > 9 && things.length < 28, `${things.length} things on twelve tables`);
+  assert.ok(new Set(things.map(({ thing }) => thing)).size >= 3);
+  assert.ok(
+    things.every(({ x, z }) => Math.abs(x) < 0.5 && Math.abs(z) < 0.5),
+    'on the top',
+  );
+  assert.ok(new Set(of(tidy, 'tubChair').map(({ yaw }) => yaw)).size === 2, 'set out this morning');
+  assert.ok(new Set(of(used, 'tubChair').map(({ yaw }) => yaw)).size > 12);
+  assert.deepEqual(
+    furnished({ left, askew: 1 }).map(({ x }) => x),
+    used.map(({ x }) => x),
+    'the same each time',
+  );
+});
+
 test('a use, a kind and a style of a world of its own', () => {
   const list = createKindList();
   defineKind('thing', 'couch', { ...THINGS.settle, title: 'Couch', usual: { wide: 1.8, deep: 0.7, high: 0.34 } }, { list });

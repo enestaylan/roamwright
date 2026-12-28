@@ -28,7 +28,7 @@ window.world = await createWorld({
   name: plan.name,
   views,
   start: { x: eye[0], z: eye[2], look: [look[0], look[2]] },
-  sky: { hour: 10.5, dayMinutes: 0 },
+  sky: { hour: Number(asked.get('hour') ?? 10.5), dayMinutes: 0 },
   trees: false,
   land: given =>
     createLaidLand({

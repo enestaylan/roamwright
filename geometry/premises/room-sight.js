@@ -26,7 +26,7 @@ const NEAR = 0.05, // of the depth of the picture: what is nearer to the eye's p
  * The openings between the cells of a building and out of doors.
  *
  * @param {ReturnType<import('./building-plan.js').readBuilding>} building Of it are read `walls`, `rooms` and `stairs`.
- * @returns {{ a: number, b: number | null, court: number | null, corners: number[][], n: number[], door: object | null }[]} `corners` round the opening, `n` the way from a to b. One that leads out
+ * @returns {{ a: number, b: number | null, court: number | null, corners: number[][], n: number[], door: object | null, isWide?: boolean }[]} `corners` round the opening, `n` the way from a to b, `isWide` a whole side that is open or of glass. One that leads out
  *   of doors has no `b`, and the cell of the court it leads into, if it is one, as `court`.
  */
 export function openingsOf({ walls, rooms, stairs }) {
@@ -38,12 +38,12 @@ export function openingsOf({ walls, rooms, stairs }) {
       b = !other || other.isSky ? null : other.cell,
       court = other?.isSky ? other.cell : null,
       [ax, az] = [(to[0] - from[0]) / length, (to[1] - from[1]) / length],
-      add = ({ u0, u1, v0, v1, door = null }) => {
+      add = ({ u0, u1, v0, v1, door = null, isWide = false }) => {
         const [p, q] = [u0, u1].map(u => [from[0] + ax * u, from[1] + az * u]);
-        openings.push({ a: a.cell, b, court, n: [-az, 0, ax], door, corners: [[p[0], v0, p[1]], [q[0], v0, q[1]], [q[0], v1, q[1]], [p[0], v1, p[1]]] }); // prettier-ignore
+        openings.push({ a: a.cell, b, court, n: [-az, 0, ax], door, isWide, corners: [[p[0], v0, p[1]], [q[0], v0, q[1]], [q[0], v1, q[1]], [p[0], v1, p[1]]] }); // prettier-ignore
       };
     if (b === a.cell) continue;
-    if (kind === 'open' || kind === 'glass' || kind === 'arches') add({ u0: 0, u1: length, v0: y, v1: y + height });
+    if (kind === 'open' || kind === 'glass' || kind === 'arches') add({ u0: 0, u1: length, v0: y, v1: y + height, isWide: true });
     else holes.forEach(add);
   }
   for (const { room, above, hole } of stairs) {
@@ -74,15 +74,16 @@ export function openingsOf({ walls, rooms, stairs }) {
  *
  * @param {ReturnType<import('./building-plan.js').readBuilding>} building
  * @returns {{ look: (o: { eye: number[], matrix: ArrayLike<number>, reach?: number, isShut?: (door: object) => boolean }) => Set<number>, cellAt: (x: number, y: number, z: number) => number | null,
- *   next: Map<number, Set<number>>, openings: object[] }} `look` takes the eye in the plan's frame, the matrix from that frame to the picture (sixteen numbers, column by column), how far
+ *   next: Map<number, Set<number>>, wide: Map<number, Set<number>>, openings: object[] }} `look` takes the eye in the plan's frame, the matrix from that frame to the picture (sixteen numbers, column by column), how far
  *   off a window is still looked through from outside (40 metres), and which doors are shut and not seen through; its set is its own and changes with the next look. `cellAt`
- *   is the cell a point is in, null out of doors. `next` has the cells beside each.
+ *   is the cell a point is in, null out of doors. `next` has the cells beside each, `wide` those of them that lie behind an open side.
  */
 export function createRoomSight(building) {
   const openings = openingsOf(building),
     byCell = new Map(building.cells.map(({ id }) => [id, []])),
     outer = [],
     next = new Map(building.cells.map(({ id }) => [id, new Set()])),
+    wide = new Map(building.cells.map(({ id }) => [id, new Set()])),
     seen = new Set(),
     rects = Array.from({ length: DEEPEST + 2 }, () => new Float64Array(4)),
     clip = [new Float64Array(24), new Float64Array(24)],
@@ -102,6 +103,10 @@ export function createRoomSight(building) {
       byCell.get(opening.b).push(opening);
       next.get(opening.a).add(opening.b);
       next.get(opening.b).add(opening.a);
+      if (opening.isWide) {
+        wide.get(opening.a).add(opening.b);
+        wide.get(opening.b).add(opening.a);
+      }
     }
   }
 
@@ -203,5 +208,5 @@ export function createRoomSight(building) {
     }
     return seen;
   }
-  return { look, cellAt, next, openings };
+  return { look, cellAt, next, wide, openings };
 }

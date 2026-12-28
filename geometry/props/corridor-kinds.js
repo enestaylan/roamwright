@@ -1,11 +1,12 @@
 /**
- * The recipes of what is on the walls of a corridor and a room of today: radiators, a hose cabinet, first aid, a fuse box, an alarm, switches, sockets, a room's plate
+ * The recipes of what is on the walls of a corridor and a room of today: radiators, a hose cabinet, first aid, a fuse box, an alarm, switches, sockets, a clock, a room's plate
  * and a name in solid letters.
  *
  * @level whole
  * @module
  */
 import { letterRow } from './stroke-letters.js';
+import { clockFace } from './telling-parts.js';
 import { radiatorBody, wallBox, wallCase, wallPlate } from './wall-fittings.js';
 
 /** @type {Object<string, { title: string, usual?: object, recipe: object, bars?: boolean }>} By name, as `buildThing` takes them. */
@@ -43,6 +44,13 @@ export const CORRIDOR = {
   },
   lightSwitch: { title: 'Light switch', bars: false, recipe: { box: { part: wallBox } } },
   wallSocket: { title: 'Socket', bars: false, recipe: { box: { part: wallBox, front: 'socket', from: 0.35 } } },
+  wallClock: {
+    takesRoom: ({ wide = 0.34, deep = 0.05 }) => ({ wide, deep: deep + 0.01, high: wide / 2, back: 0 }),
+    title: 'Clock on a wall',
+    hangs: true,
+    bars: false,
+    recipe: { clock: { part: clockFace } },
+  },
   roomSign: {
     title: 'Room’s plate',
     bars: false,

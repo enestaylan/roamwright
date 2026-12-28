@@ -11,6 +11,7 @@
  * @need a room furnished by its use, in a style of my own: a study, a tavern, an office, a class, a waiting room, a canteen, a large kitchen, a laboratory
  * @module
  */
+import { mulberry32 } from '../../math/numbers/random.js';
 import { kindOf } from '../../runtime/kinds/kinds.js';
 import { flamesOf } from '../props/craft.js';
 import { roomOf } from '../props/spread.js';
@@ -34,6 +35,8 @@ import { WORKPLACES } from './workplace-uses.js';
  * @property {number} [sides=4] At how many of its sides: 1 its front, 2 the long ones, 4 all.
  * @property {number} [many] At most how many on one side.
  * @property {Array<[string, number, number, object?]>} [bears] What stands on its top: a thing, how far from the middle, as shares of its half breadth and depth, and what it alone is told.
+ * @property {{ many: number, of: Array<[string, object?]> }} [left] What people have left on its top, by chance: `many` on one table in the mean, 0 to 4, each one `of` these things with what it alone is told. No two tables have the same.
+ * @property {number} [askew=0] How its seats were left, 0 to 1: at 0 as if set out this morning, at 1 each turned and pushed back by its own chance.
  * @property {boolean} [flat] It lies on the floor, under what stands there.
  * @property {number[]} [rows] As many of them, `[across, down]`, in rows over the middle of the room, all turned the same way; those that find no room are left out.
  * @property {number} [aisle=0.7] Metres from one row to the next; `beside`, metres between two side by side.
@@ -156,6 +159,12 @@ export const ROOM_USES = {
 const BACKS = { back: 0, left: Math.PI / 2, front: Math.PI, right: -Math.PI / 2 }, // which way one looks, with one's back to it
   STEP = 0.1, // metres a thing is moved along its wall until it finds room
   GAP = 0.04, // metres between two things
+  CORNERS = [
+    [-1, -1],
+    [1, 1],
+    [-1, 1],
+    [1, -1],
+  ], // prettier-ignore of a table, in the order they are taken: where who sits at it leaves a thing
   PULLED_OUT = 0.12, // metres from a table's edge to the front of its chairs
   CLEAR = 0.75; // metres kept free round each door
 
@@ -185,6 +194,22 @@ function seatsAt({ wide, deep }, seat, { sides = 4, many: most = Infinity }) {
   if (sides > 2) row(deep, wide, (u, out) => [out, u, -Math.PI / 2]);
   if (sides > 3) row(deep, wide, (u, out) => [-out, u, Math.PI / 2]);
   return places;
+}
+
+// What was left on a table's top: things at its corners, in the frame of the top, as `furnish` takes them.
+function* leftOn(top, { many, of }, chance) {
+  const first = Math.floor(chance() * CORNERS.length);
+  for (let i = 0; i < CORNERS.length; i++) {
+    if (chance() > many / CORNERS.length) continue;
+    const [u, v] = CORNERS[(first + i) % CORNERS.length],
+      [thing, told] = of[Math.floor(chance() * of.length)],
+      far = 0.36 + 0.14 * chance();
+    yield [
+      thing,
+      { on: top, x: (u * far * top.wide) / 2, z: (v * far * top.deep) / 2, yaw: (chance() - 0.5) * 1.2 + (v > 0 ? 0 : Math.PI) },
+      told,
+    ];
+  }
 }
 
 /**
@@ -263,15 +288,29 @@ export function* furnishingSteps(room, use, options) {
         .map(joint => joint.top)
         .filter(each => each?.wide)
         .reduce((most, each) => (most && most.wide > each.wide ? most : each), null); // the desk's, and not that of the drawers under it
-    for (const each of seats) stand(seatOf, inRoom(beside(at, each)), seatTold);
+    const chance = mulberry32(seed * 977 + placed.length * 131),
+      askew = row.askew ?? 0;
+    for (const [u, v, turn] of seats) {
+      const [pushed, turned] = [chance() * 0.1 * askew, (chance() - 0.5) * 1.1 * askew],
+        drawn = [u - Math.sin(turn) * pushed, v - Math.cos(turn) * pushed, turn + turned];
+      stand(seatOf, inRoom(beside(at, drawn)), seatTold);
+    }
     if (top)
       for (const [thing, u, v, told] of row.bears ?? [])
         stand(thing, { on: top, x: (u * top.wide) / 2, z: (v * top.deep) / 2, yaw: u - v }, told);
+    if (top && row.left) for (const [thing, place, told] of leftOn(top, row.left, chance)) stand(thing, place, told);
   };
   for (const row of rows) {
     if (wide * deep < (row.least ?? 0)) continue;
     if (row.rows) {
-      for (const along of rowsIn(row, sizeOf(row.thing, row.told), wide, deep)) {
+      const size = sizeOf(row.thing, row.told),
+        [seatOf, seatTold] = [row.seats ?? []].flat(),
+        seat = seatOf && sizeOf(seatOf, seatTold),
+        areas = [
+          { x: 0, z: 0, yaw: 0, ...size },
+          ...(seat ? seatsAt(size, seat, row) : []).map(([x, z, yaw]) => ({ x, z, yaw, ...seat })),
+        ].map(footprint);
+      for (const along of rowsIn(row, size, areas, wide, deep)) {
         put({ ...row, along }, 1);
         yield;
       }
@@ -283,13 +322,20 @@ export function* furnishingSteps(room, use, options) {
   return { placed, flames: placed.flatMap(({ joints }) => flamesOf(joints)) };
 }
 
-// Where the many of one row stand, as `along` says it: in ranks over the middle of the room, no more than go into it.
-function rowsIn({ rows: [across, down], yaw = 0, aisle = 0.7, beside: gap = 0.12, along: [u, v] = [0.5, 0.5] }, size, wide, deep) {
+// Where the many of one row stand, as `along` says it: in ranks over the middle of the room, no more than go into it with their seats (`areas`), and none so close
+// to the next that their seats meet.
+function rowsIn({ rows: [across, down], yaw = 0, aisle = 0.7, beside: gap = 0.12, along: [u, v] = [0.5, 0.5] }, size, areas, wide, deep) {
   const { hx, hz } = footprint({ x: 0, z: 0, yaw, ...size }),
     isTurned = Math.abs(Math.sin(yaw)) > 0.7, // they stand side by side along their own breadth, and one row behind another along their depth
-    [stepX, stepZ] = [hx * 2 + (isTurned ? aisle : gap), hz * 2 + (isTurned ? gap : aisle)],
-    many = (asked, step, half, room) => Math.max(1, Math.min(asked, 1 + Math.floor((room - half * 2) / step + 1e-6))),
-    [columns, ranks] = [many(across, stepX, hx, wide), many(down, stepZ, hz, deep)],
+    reach = side => 2 * Math.max(...areas.map(area => Math.abs(area[side[0]]) + area[side[1]])),
+    [alongX, alongZ] = [reach(['x', 'hx']), reach(['z', 'hz'])],
+    [allX, allZ] = isTurned ? [alongZ, alongX] : [alongX, alongZ],
+    [stepX, stepZ] = [
+      Math.max(hx * 2 + (isTurned ? aisle : gap), allX + GAP * 1.01),
+      Math.max(hz * 2 + (isTurned ? gap : aisle), allZ + GAP * 1.01),
+    ],
+    many = (asked, step, half, room) => Math.max(1, Math.min(asked, 1 + Math.floor((room - half) / step + 1e-6))),
+    [columns, ranks] = [many(across, stepX, allX, wide), many(down, stepZ, allZ, deep)],
     share = (i, count, step, half, room, middle) => (room > half * 2 ? middle + ((i - (count - 1) / 2) * step) / (room - half * 2) : 0.5);
   return Array.from({ length: ranks * columns }, (_, i) => [
     share(i % columns, columns, stepX, hx, wide, u),

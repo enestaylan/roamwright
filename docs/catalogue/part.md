@@ -10,6 +10,19 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 
 Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole.md). [All needs](README.md).
 
+## A ball, balls on a rack in a sports hall or a shop
+
+`playBall` of `geometry/props/ball-parts.js`. Balls to play with, and the rack they are kept on between two games.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { ballRack, playBall } from 'roamwright/geometry/props/ball-parts.js';
+
+playBall(new GeometryBuilder(), { wide: 0.24, color: 0xc4622d }); // for basketball
+playBall(new GeometryBuilder(), { wide: 0.65, color: 0x4f7fa8, seams: 0 }); // to sit and stretch on
+ballRack(new GeometryBuilder(), { across: 5, down: 3, balls: [0xc4622d, 0xe6e2d4, 0x2f5f9a] });
+```
+
 ## A balustrade round a terrace or a roof, an urn, a stone bench, a garden pool with a fountain, a square's great fountain of bowls
 
 `balustrade` of `geometry/towns/terrace-parts.js`. What a terrace, a stair head or a formal garden is furnished with in stone: a balustrade of turned balusters between newels, an urn with a clipped bush, a bench, a round basin with its fountain, the bowls of a great one. Each stands on its joint, its front to +z, is built into a house's site (`houseKit.site`), and says what stops a walker. Worker-safe.
@@ -1591,6 +1604,20 @@ const { poseActor } = createFigurePose({ creatures: { dragon: createWingedActing
 ```
 
 **Gives back:** `flier`, `motion`, `bearing`, `place`.
+
+## A drainpipe, a ventilation unit or a vent for a large house of today
+
+`downPipe` of `geometry/props/facade-parts.js`. What a house of today has on its outer walls and its roof: the pipe that brings the rain down, the case that airs its rooms, the hood over a shaft.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { downPipe, roofUnit, ventHood } from 'roamwright/geometry/props/facade-parts.js';
+
+downPipe(new GeometryBuilder(), { high: 9, hopper: true }); // of zinc, from a box under the eave
+downPipe(new GeometryBuilder(), { high: 6, square: true, color: 0x3a3c3e, spills: false }); // flat, into the drain
+roofUnit(new GeometryBuilder(), { wide: 4.2, fans: 3, duct: 2.5 });
+ventHood(new GeometryBuilder(), { wide: 0.5, high: 0.9 });
+```
 
 ## A drawing, a plan, a poster, a painting or a page of print for a wall, a table or a board, each another
 
@@ -4678,6 +4705,20 @@ const into = houses.site(houses.kitNew(), { seed: 2 });
 hangingSign(into, { at: wallMass(into, { wide: 6, deep: 8, high: 6 }).front.at, up: 3 });
 ```
 
+## A signpost or direction board, a wall clock, a scoreboard
+
+`wayBoard` of `geometry/props/telling-parts.js`. What tells people something from afar: a board with the ways to places, a clock on a wall, the points of a game.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { clockFace, pointsBoard, wayBoard } from 'roamwright/geometry/props/telling-parts.js';
+
+wayBoard(new GeometryBuilder(), { rows: ['< LIBRARY', 'SPORTS HALL >'] }); // on two posts
+wayBoard(new GeometryBuilder(), { rows: ['EXIT >'], posts: 0, wide: 0.9, each: 0.25, high: 0.3, color: 0x1f7a4a }); // on a wall
+clockFace(new GeometryBuilder(), { wide: 0.4, hour: 10.15 });
+pointsBoard(new GeometryBuilder(), { home: 48, away: 52, left: '07:35' });
+```
+
 ## A skeletal spiral stair of bronze or iron, or a narrow winding stair of planks
 
 `windingStair` of `geometry/towns/winding-stair.js`. An open stair of metal or wood that winds round a newel in the middle of a room or up the inside of a tower, seen through from every side: treads fanned round the newel, a post at the outer end of each and a rail that climbs with them. A stair of stone that fills its shaft is `spiralStair` of a room (geometry/rooms/room-stairs.js).
@@ -7664,7 +7705,7 @@ const sight = createRoomSight(readBuilding({
 sight.look({ eye: [4, 1.7, 3], matrix, reach: 40 }); // `matrix`: the camera's projection times its view; a Set of the numbers of the cells that are seen
 ```
 
-**Gives back:** `look` takes the eye in the plan's frame, the matrix from that frame to the picture (sixteen numbers, column by column), how far off a window is still looked through from outside (40 metres), and which doors are shut and not seen through; its set is its own and changes with the next look. `cellAt` is the cell a point is in, null out of doors. `next` has the cells beside each.
+**Gives back:** `look` takes the eye in the plan's frame, the matrix from that frame to the picture (sixteen numbers, column by column), how far off a window is still looked through from outside (40 metres), and which doors are shut and not seen through; its set is its own and changes with the next look. `cellAt` is the cell a point is in, null out of doors. `next` has the cells beside each, `wide` those of them that lie behind an open side.
 
 ## Outcrops and fallen rock along the uphill side of a mountain road
 

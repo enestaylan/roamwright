@@ -203,3 +203,19 @@ test("around a house: the steps, the ramp and the paving are the ground's, the r
   assert.ok(!go([-6, 7, 0.1], [[-6, 12]]).came, 'and not over its parapet');
   assert.throws(() => layAround(house, { porch: {} }), /no "porch"/);
 });
+
+test('parasols before a café: each over its own table, high enough to stand under, its pole in the way', () => {
+  const plan = { name: 'Café', outline: [[0, 0], [0, 6], [8, 6], [8, 0]], storeys: [{ height: 3, rooms: { name: 'room', doors: [{ at: [4, 6] }] } }] }, // prettier-ignore
+    { solids, build } = layAround(readBuilding(plan), {
+      parasols: [{ places: [[2, 9, 0], [6, 9, 1]], reach: 1.6, height: 2.3, colours: [0xa3283a, 0xf2efe6] }], // prettier-ignore
+    }),
+    faces = new CityFaces();
+  build(faces);
+  const over = Array.from({ length: faces.faces * 4 }, (_, i) => Array.from(faces.position.subarray(i * 3, i * 3 + 3))).filter(
+    ([, y]) => y > 1.9,
+  );
+  assert.equal(solids.length, 2);
+  assert.ok(insidePolygon(solids[0].points, 2, 9) && solids[0].y0 === 0 && solids[0].y1 >= 2.3);
+  assert.ok(over.every(([x, , z]) => Math.min(Math.hypot(x - 2, z - 9), Math.hypot(x - 6, z - 9)) < 1.9));
+  assert.ok(over.some(([x]) => x > 6.9) && over.some(([x]) => x < 1.1));
+});
