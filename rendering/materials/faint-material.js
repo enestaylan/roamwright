@@ -12,7 +12,7 @@
  * @need something seen through mist or magic, half there
  * @module
  */
-import { MeshStandardMaterial } from 'three';
+import { DoubleSide, MeshStandardMaterial } from 'three';
 
 /**
  * Makes one.
@@ -20,10 +20,12 @@ import { MeshStandardMaterial } from 'three';
  * @param {number} [o.opacity=0.1] How much of one surface is there, 0 to 1. Where several lie one behind another there is more.
  * @param {number} [o.foot=0] The height at which there is nothing of it, metres.
  * @param {number} [o.whole=0] The height from which it is as much there as it gets. Not over `foot`: it does not thin away.
+ * @param {boolean} [o.both=false] Seen from both sides, as rags and veils are.
  * @returns {MeshStandardMaterial} It writes no depth, so that nothing behind it is lost.
  */
-export function createFaintMaterial({ opacity = 0.1, foot = 0, whole = 0 } = {}) {
+export function createFaintMaterial({ opacity = 0.1, foot = 0, whole = 0, both = false } = {}) {
   const material = new MeshStandardMaterial({ vertexColors: true, transparent: true, depthWrite: false, opacity, roughness: 1 });
+  if (both) material.side = DoubleSide;
   if (whole <= foot) return material;
   material.onBeforeCompile = shader => {
     shader.uniforms.faintFrom = { value: [foot, whole] };

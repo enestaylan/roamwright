@@ -88,7 +88,7 @@ export const looseTool = definePart(
     if (!['butt', 'head'].includes(down)) throw new Error(`A tool leans with its butt or its head down, not "${down}"`);
     const words = wordsFor(tool, { steel, iron, leather, wood }),
       // laid flat its head is to +z; raised, that end is up, or the other
-      laid = new Matrix4().makeRotationX(down === 'head' && leans ? leans : -leans);
+      laid = new Matrix4().makeRotationX(-leans);
     if (down === 'head' && leans) laid.multiply(new Matrix4().makeRotationY(Math.PI));
     laid.multiply(lyingFlat()).scale(new Vector3(size, size, size));
     // where its lowest point is: what a tool measures is known once it is made

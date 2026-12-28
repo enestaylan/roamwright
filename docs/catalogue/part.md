@@ -5600,21 +5600,21 @@ gear.tell({ worn: { crown: (figure, words) => crown(figure.body, words) }, paint
 
 ```js
 import { GeometryBuilder } from 'roamwright';
-import { shadeKnot } from 'roamwright/geometry/props/torn-shade.js';
+import { cowledShade } from 'roamwright/geometry/props/cowled-shade.js';
 import { createCirclingShapes } from 'roamwright/rendering/effects/circling-shapes.js';
 import { createFaintMaterial } from 'roamwright/rendering/materials/faint-material.js';
 
 const shade = new GeometryBuilder();
-shadeKnot(shade);
+cowledShade(shade);
 const ghosts = createCirclingShapes({
-  ...{ geometry: shade.geometry(), material: createFaintMaterial({ opacity: 0.6 }) },
+  ...{ geometry: shade.geometry(), material: createFaintMaterial({ opacity: 0.6, both: true }) },
   orbits: [{ x: 0, z: 0, wide: 2.4, deep: 1.9, high: 0.6, speed: 0.4 }, { x: 0, z: 0, wide: 2.7, deep: 2.1, high: 0.8, speed: -0.3, from: 2 }],
 });
 group.add(ghosts.mesh);
-ghosts.at(clock); // each frame
+ghosts.at(clock, { reach: 0.8 }); // each frame
 ```
 
-**Gives back:** The mesh, and what puts them where they are at a time, seconds: `reach` times their ovals' size, `pace` times their speed, their middles `aside` metres in x and z.
+**Gives back:** The mesh, and what puts them where they are at a time, seconds: `reach` times their ovals' size, `pace` times their speed, the middle of each moved by its own of `asides`, metres in x and z.
 
 ## Ghosts, wraiths or shadows that run over the ground
 
@@ -6032,6 +6032,18 @@ const { nests, bare } = rockRoosts({ hollows: rock.hollows, perches: rock.perche
 ```
 
 **Gives back:** Each `[x, y, z, the way out in radians]`.
+
+## One ghost, wraith or spirit that floats before somebody
+
+`cowledShade` of `geometry/props/cowled-shade.js`. A cowled shade that hangs in the air upright: a narrow pointed cowl, open and hollow in front, gaunt shoulders, a shroud swept back that ends in rags, thin wisps streaming from it and two sleeves that reach ahead. A ghost, a wraith or a soul that circles somebody, where `shadeKnot` of torn-shade.js runs over the ground. It faces +z, its hem over the origin. Worker-safe.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { cowledShade } from 'roamwright/geometry/props/cowled-shade.js';
+
+const ghost = new GeometryBuilder();
+cowledShade(ghost, { high: 1.8, wisps: 5, tones: { core: 0x9aa4b0, cloth: 0xb9c2ca, rim: 0xdfe5ea } }); // a pale one
+```
 
 ## One level of quality put to use over a whole picture, and a close view that asks for less
 

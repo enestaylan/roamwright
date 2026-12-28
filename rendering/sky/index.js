@@ -24,6 +24,7 @@ export { createSunInPicture } from './sun-in-picture.js';
 export { ATMOSPHERE_GLSL } from './atmosphere.js';
 export { createCloudDome } from './cloud-dome.js';
 export { createCloudField } from './cloud-field.js';
+export { createDarkDome } from './dark-dome.js';
 export { installHeightHaze } from './height-haze.js';
 export { colourRain, createRainStreaks, RAIN_LIGHT } from './rain-streaks.js';
 export { createSkyPMREM } from './sky-pmrem.js';
