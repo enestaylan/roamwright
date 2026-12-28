@@ -49,7 +49,7 @@ export const shipBones = definePart(
     weed: [null], // the colour of what hangs on every third rib, if anything does
     bleached: [null], // the colour of the ribs' heads, where birds sit on them
     fallen: [4, 0, 200], // planks on the ground beside her
-    groundAt: [null], // the ground's height by place, `(x, z) => y`, in the frame the whole is built in: `at` counts for it. Level if not said
+    groundAt: [null], // the ground's height by place, `(x, z) => y`, in the frame the whole is built in: `at` counts for it; `true`, as its site knows it. Level if not said
     stuff: ['wood'], // 'rock', where she has turned to stone
   },
   (into, own) => {
@@ -58,7 +58,7 @@ export const shipBones = definePart(
       deep = own.deep ?? wide * 0.58,
       thick = own.thick ?? 0.05 + long * 0.0042,
       chance = mulberry32(seed),
-      ground = underOf(own),
+      ground = underOf(own, into),
       tones = [own.wood].flat(),
       tone = (color = pickR(chance, tones)) => C(color, mottled, chance),
       lines = shipLines({ L: long / 2, beam: wide / 2, draught: deep * 0.55, waist: deep * 0.15, rail: deep * 0.3, sheer: [deep * 0.22, deep * 0.16], rake: [0.12, 0.08], open: true, stern: stern === 'pointed' ? stern : undefined }), // prettier-ignore

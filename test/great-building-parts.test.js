@@ -960,6 +960,8 @@ test('a tool stands on its butt in a house and lies on its side where it is laid
   assert.ok(Math.abs(span(standing.corners, 1)[0]) < 0.01 && span(standing.corners, 1)[1] > 2);
   assert.ok(Math.abs(span(lying.corners, 1)[0] - 0.8) < 0.02 && span(lying.corners, 1)[1] < 0.95);
   assert.ok(span(lying.corners, 2)[1] > 1);
+  const half = built(into => placedTool(into, { kind: 'spear', size: 0.5 }));
+  assert.ok(Math.abs(span(half.corners, 1)[1] - span(standing.corners, 1)[1] / 2) < 0.02, 'half as large as its kind');
 });
 
 test('an arch told how high it rises is a piece of a larger circle', () => {

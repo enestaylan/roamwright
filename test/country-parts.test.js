@@ -53,6 +53,9 @@ test('an old trunk is as high as it is told, and its face stands on its bark', (
   const before = into.wood.p.length;
   cutFace(into, { at: face.at, wide: 1, high: 1 });
   assert.ok(into.wood.p.length > before);
+  const eyesAndNose = into.wood.p.length;
+  cutFace(into, { at: face.at, wide: 1, high: 1, mouth: 0.5 });
+  assert.ok(into.wood.p.length - eyesAndNose > eyesAndNose - before, 'a mouth is a cut more');
   sound(into.wood);
   furrowedTrunk(into, { high: 5, stuff: 'rock' });
   sound(into.rock);
