@@ -300,19 +300,6 @@ shadows.begin(); // each frame, before anything is drawn
 
 **Gives back:** `moves` tells of a mesh that moves; `begin`, once a frame before anything is drawn, has the moving shadows drawn anew with the next picture; `cloud`, when the hour changes, tells whether the sun stands behind closed cloud: it then casts no shadow, and none is drawn or read. No program is built anew for it. **Ends:** `dispose()`.
 
-## A town of today brought to the screen, with its dark corners and the glow of its lamps
-
-`createCityPicture` of `rendering/towns/city-picture.js`. How a town of today is brought to the screen: the engine's chain of passes, for the dark where things meet, the glow of lamps at night and smooth edges, gathered over several frames.
-
-```js
-import { createCityPicture } from 'roamwright/rendering/towns/city-picture.js';
-
-const picture = createCityPicture({ renderer, scene, camera });
-picture.draw(seconds); // each frame, in place of `renderer.render`
-```
-
-**Gives back:** `draw` draws a frame, `size` fits the passes to the canvas.
-
 ## A visitor who is handed to a film and set down again after it
 
 `createFilmVisitor` of `motion/films/film-visitor.js`. The visitor of a world that shows films: what the director asks of them (`runtime/films/scene-director.js`, its `visitor`). They let go of what they hold down as a film begins, are remembered where they stood, set down there again or beside the film's place after it, and have their own view back.
@@ -705,24 +692,6 @@ air.update(); // each frame, after the sky's own
 ```
 
 **Gives back:** `isDark`: whether cars have their lamps on; `water`: the hour as `createCityRiver`'s `light` takes it, kept up to date in place. **Costs:** a few sums a frame; and a picture of the sky, 512 x 256 points, whenever the sky has changed enough to be seen
-
-## The light of a town of today: a clear day, a wet one, a night
-
-`createCityLight` of `rendering/towns/city-light.js`. The light of a town of today: a clear day, a wet one and a night, each with its sky, its sun and what the panes mirror.
-
-```js
-import { createNoise } from 'roamwright/math/numbers/noise.js';
-import { cityGlassUniforms } from 'roamwright/rendering/towns/city-glass.js';
-import { createCityLight } from 'roamwright/rendering/towns/city-light.js';
-import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
-
-const uniforms = cityUniforms(),
-  light = createCityLight({ scene, renderer, noise: createNoise(5), uniforms, glassUniforms: cityGlassUniforms(uniforms, null) });
-light.set({ rain: false, night: true });
-light.follow(camera); // each frame
-```
-
-**Gives back:** `way` leads to the sun; `set` changes the hour and returns what the river needs of it; `tell` says what time it is, hours, past midnight 24 and over, by which windows go on and off; `follow` keeps the shadows round what is looked at, and is true when they were drawn anew.
 
 ## The light of the sky on everything, without a stall as the hours pass
 

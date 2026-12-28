@@ -25,12 +25,13 @@ export const landmarks = [
   { make: buildSuspensionBridge, solids: bridgeSolids, at: [97.5, 102.5], yaw: Math.PI / 2, size: [RIVER.wide, 7], height: 17 },
 ];
 
-/** Where one stands and what one looks at, `[x, metres over the ground there, z]`; the keys 1 to 9 lead there. The visit opens at the first. */
+/** Where one stands and what one looks at, `[x, metres over the ground there, z]`; the keys 1 to 9 lead there. The visit opens at the first. In a
+ * street the camera drifts less than it would, for there are walls and trees beside it. */
 export const views = [
-  { name: 'quay', eye: [-14, 1.7, 4.6], look: [-90, 7, 1], hour: 17.4 },
-  { name: 'street', eye: [-173.3, 1.7, -69.3], look: [-142.1, 4.6, -67], hour: 16.8 },
-  { name: 'front', eye: [-52, 1.7, -0.9], look: [-38.3, 3.2, -7.5], hour: 16.2 },
-  { name: 'avenue', eye: [-7, 1.7, -52], look: [3, 16, -150], hour: 16.6 },
+  { name: 'quay', eye: [-38.8, 1.7, 6.1], look: [-112, 7.5, 0.5], hour: 17.4, drift: 0.3 },
+  { name: 'street', eye: [-173.3, 1.7, -69.3], look: [-142.1, 4.6, -67], hour: 16.8, drift: 0.5 },
+  { name: 'front', eye: [-31.2, 1.7, -3.9], look: [-52, 2.6, -8.4], hour: 16.2, drift: 0.5 },
+  { name: 'avenue', eye: [-11.6, 1.7, -91], look: [3, 15, -150], hour: 16.6, drift: 0.3 },
   { name: 'carrier', eye: [-25, 1.4, -69.2], look: [-28.5, 0.8, -65.9], hour: 13 },
   { name: 'roofs', eye: [152, 44.4, -37.1], look: [102, 28.4, -85.1], hour: 17.3, fly: true },
   { name: 'river', eye: [-149.1, 5.4, 85.5], look: [-39.1, 19, -40], hour: 17.6, fly: true },
