@@ -43,7 +43,7 @@ export const splitCrag = definePart(
   },
   (into, own) => {
     const { wide, deep, high, cracks, breadth, cut, columns, rows, seed, grain } = own,
-      ground = underOf(own),
+      ground = underOf(own, into),
       noise = own.noise ?? createNoise(seed).vnoise,
       random = own.random ?? mulberry32(seed),
       spacing = 1.82 / Math.max(1, cracks),

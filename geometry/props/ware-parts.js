@@ -320,14 +320,14 @@ export const sherds = definePart(
     color: [0x9a6a47],
     spilled: [0x3a2c20],
     vary: [0.16, 0, 1],
-    groundAt: [null], // the ground's height by place, `(x, z) => y`, in the frame the whole is built in: `at` counts for it. Level if not said
+    groundAt: [null], // the ground's height by place, `(x, z) => y`, in the frame the whole is built in: `at` counts for it; `true`, as its site knows it. Level if not said
   },
   (into, own) => {
     const { wide, left, count, flung, stain, vary, detail } = own,
       chance = mulberry32(own.seed),
       clay = C(own.color),
       half = wide / 2,
-      under = underOf(own),
+      under = underOf(own, into),
       tone = () => dim(clay, 1 + (chance() - 0.5) * 2 * vary),
       // a piece of a round wall, `span` of its girth and so high, its outer face up; the inner is darker
       piece = (builder, at, span, high, around, up) => {

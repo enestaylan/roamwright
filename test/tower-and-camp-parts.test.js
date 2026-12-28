@@ -101,6 +101,9 @@ test('a broken wheel has lost a part of its rim, a whole one none', () => {
     whole,
   );
   assert.ok(corners(into => cartWheel(into, { spokes: 10, broken: 0.3 })).length < whole.length);
+  const alone = new GeometryBuilder(); // a thing by itself, with no house's shapes
+  cartWheel({ wood: alone }, { wood: 0x5a4a3a });
+  assert.ok(alone.count > 0);
 });
 
 test('places strewn round a middle keep their distance and what is in their way, and serve as a part’s places', () => {
