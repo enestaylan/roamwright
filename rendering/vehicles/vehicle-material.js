@@ -194,7 +194,6 @@ const light = /* glsl */ `#include <lights_fragment_end>
     // under the sill the road and the body itself keep the light off
     float low = smoothstep(-0.05, 0.5, vPlace.y) * 0.45 + 0.55; reflectedLight.indirectDiffuse *= low;
     vec3 out_ = inverseTransformDirection(normal, viewMatrix), eye = normalize(vViewPosition);
-    reflectedLight.directDiffuse += diffuseColor.rgb * screenLightAt(vStands + out_ * 0.3, out_) * insideShare;
     if (uNight > 0.0) {
       vec3 shone = lampShine(out_);
       reflectedLight.directDiffuse += diffuseColor.rgb * RECIPROCAL_PI * shone * (0.55 + 0.45 * max(0.0, out_.y)) * insideShare;

@@ -3,6 +3,17 @@
  * flue, roof, and the walls of a wagon. `buildStreetCart` (`geometry/towns/street-cart.js`) puts them together. Each takes the whole of
  * a `CartForm` and leaves out what that does not have. Worker-safe.
  *
+ * ```js
+ * import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+ * import { cartForm } from 'roamwright/geometry/towns/cart-forms.js';
+ * import { layRoof, layWheels } from 'roamwright/geometry/towns/cart-parts.js';
+ *
+ * const faces = new CityFaces(),
+ *   stand = cartForm({ base: 'grill', wheels: { count: 4, radius: 0.2 } });
+ * layWheels(faces, stand); // the wheels alone, under a counter of your own
+ * layRoof(faces, stand); // and its striped roof
+ * ```
+ *
  * @level part
  * @need a wheel, a glass case, a grill with a flue or a striped roof for a stand or a cart in a street
  * @module

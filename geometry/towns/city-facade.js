@@ -26,7 +26,7 @@ const DARK = [0.03, 0.03, 0.032];
  * @property {number} foot The height it begins at over the house's foot; more than 0 where the house steps back.
  * @property {number} top The height it ends at.
  * @property {{ gap: number, rise: number }} view What stands opposite (`skyShare`).
- * @property {'street' | 'court' | 'party' | 'blind'} role What it looks at; `blind` is a street's with no windows over its lowest storey.
+ * @property {'street' | 'court' | 'party'} role What it looks at.
  * @property {number} side Its number among the house's walls.
  */
 
@@ -266,12 +266,6 @@ export function buildFront(work, wall) {
   glass.place(wall.frame, wall.view);
   if (wall.role === 'party') {
     blankWall(work, wall);
-    return plan;
-  }
-  if (wall.role === 'blind') {
-    useWall(work);
-    walls.panel(0, plan.floors[0], wall.length, plan.crown);
-    buildCrown(work, wall, plan);
     return plan;
   }
   const { floors, crown } = plan;

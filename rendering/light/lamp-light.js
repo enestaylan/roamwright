@@ -6,8 +6,6 @@
  * @module
  */
 
-import { screenLightRead } from './screen-light.js';
-
 // the light a little before a surface, so that a wall has none from behind it, and none from over the lantern it comes from
 const LIT_FROM = /* glsl */ `vec4 pool = texture2D(uLampMap, (vStands.xz + turned.xz * 0.9 - uLampRect.xy) * uLampRect.zw);
           float lamp = pool.r * (1.0 - smoothstep(-0.4, 2.4, vStands.y - uLampRise.x - uLampRise.y * pool.g));`;
@@ -26,24 +24,13 @@ export const ANY_WORLD = `modelMatrix
  * Lets a lit material's shader take the lamps' light by night.
  *
  * @param {object} shader The shader being built, as `onBeforeCompile` is given it.
- * @param {{ uNight: object, uLampMap: object, uLampRect: object, uLampColour: object, uLampRise?: object, uScreenLight?: object, uScreenLightRect?: object, uScreenLightGrid?: object }} uniforms The town's own (`cityUniforms`,
+ * @param {{ uNight: object, uLampMap: object, uLampRect: object, uLampColour: object, uLampRise?: object }} uniforms The town's own (`cityUniforms`,
  *   city-material.js); with `uLampRise`, what the heights in the map stand for (`lampTexels`), nothing over the lamps is lit, and a wall only
- *   on the side the lamps are on; with those of `screenLightUniforms`, the light of screens falls on it too.
+ *   on the side the lamps are on.
  * @param {string} [world] The shader's matrix from what is drawn to the world.
  */
-export function standUnderLamps(
-  shader,
-  { uNight, uLampMap, uLampRect, uLampColour, uLampRise, uScreenLight, uScreenLightRect, uScreenLightGrid },
-  world = 'modelMatrix',
-) {
-  Object.assign(shader.uniforms, {
-    uNight,
-    uLampMap,
-    uLampRect,
-    uLampColour,
-    ...(uLampRise && { uLampRise }),
-    ...(uScreenLight && { uScreenLight, uScreenLightRect, uScreenLightGrid }),
-  });
+export function standUnderLamps(shader, { uNight, uLampMap, uLampRect, uLampColour, uLampRise }, world = 'modelMatrix') {
+  Object.assign(shader.uniforms, { uNight, uLampMap, uLampRect, uLampColour, ...(uLampRise && { uLampRise }) });
   shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vStands, vTurned;').replace(
     '#include <project_vertex>',
     `/* glsl */\n#include <project_vertex>
@@ -54,7 +41,7 @@ export function standUnderLamps(
   shader.fragmentShader = shader.fragmentShader
     .replace(
       '#include <common>',
-      `#include <common>\nvarying vec3 vStands, vTurned; uniform sampler2D uLampMap; uniform vec4 uLampRect; uniform vec3 uLampColour;${night}${uLampRise ? ' uniform vec2 uLampRise;' : ''}\n${uScreenLight ? screenLightRead : ''}`,
+      `#include <common>\nvarying vec3 vStands, vTurned; uniform sampler2D uLampMap; uniform vec4 uLampRect; uniform vec3 uLampColour;${night}${uLampRise ? ' uniform vec2 uLampRise;' : ''}`,
     )
     .replace(
       '#include <lights_fragment_end>',
@@ -64,7 +51,7 @@ export function standUnderLamps(
           vec3 turned = normalize(vTurned) * (gl_FrontFacing ? 1.0 : -1.0);
           float over = turned.y;
           ${uLampRise ? LIT_FROM : 'float lamp = texture2D(uLampMap, (vStands.xz - uLampRect.xy) * uLampRect.zw).r;'}
-          reflectedLight.directDiffuse += BRDF_Lambert(diffuseColor.rgb) * uLampColour * uNight * lamp * (0.62 + 0.38 * over);${uScreenLight ? '\n          reflectedLight.directDiffuse += diffuseColor.rgb * screenLightAt(vStands + turned * 0.2, turned);' : ''}
+          reflectedLight.directDiffuse += BRDF_Lambert(diffuseColor.rgb) * uLampColour * uNight * lamp * (0.62 + 0.38 * over);
         }`,
     );
 }
@@ -84,7 +71,6 @@ export function putUnderLamps(material, uniforms, world) {
     compile.call(material, shader, renderer);
     standUnderLamps(shader, uniforms, world);
   };
-  material.customProgramCacheKey = () =>
-    key.call(material) + (uniforms.uLampRise ? ':under-high-lamps' : ':under-lamps') + (uniforms.uScreenLight ? ':and-screens' : '');
+  material.customProgramCacheKey = () => key.call(material) + (uniforms.uLampRise ? ':under-high-lamps' : ':under-lamps');
   return material;
 }
