@@ -76,8 +76,10 @@ const AROUND = {
   barrier: () => new THREE.Object3D(),
   family: () => ({ id: 'family' }),
   crowd: () => ({ createUpdater: ({ isGateOpen }) => ({ updateCrowds: () => assert.equal(typeof isGateOpen, 'function') }) }),
-  // a port's kit: the house kit's builders, the land's own among them (rock, grey, strata, cliff, rig), in the frame of a plan with a cleft and a cliff
-  kit: () => {
+  kit: () => createKitFrame().kitNew(),
+  // a town's kit, as the land that has it gives its builders: the house kit's, the land's own among them (rock, grey, strata, cliff,
+  // rig), in the frame of a plan with a cleft and a cliff
+  city: () => {
     const plan = { yaw: 0, half: 160, depth: 220, quayHalf: 90, quay: 3, rise: 10, gates: [], waterline: [[-160, 0], [160, 0]], cleft: { pts: [[0, -40], [0, 60]], width: 30 }, cliff: { off: 7 } }, // prettier-ignore
       kit = createKitFrame().kitNew();
     for (const name of ['rock', 'grey', 'strata', 'cliff', 'rig']) Object.assign((kit[name] = new GB()), { M: kit.stone.M });
@@ -330,7 +332,8 @@ const written = new Map(),
   root = fileURLToPath(new URL('../', import.meta.url)),
   components = readComponents(root),
   sourceOf = importPaths(root, components), // where each exported name is imported from
-  keep = (file, code) => {
+  keep = (file, said) => {
+    const code = said.trimEnd(); // a page's block ends in the newline before its fence; a module's does not
     const one = written.get(code);
     if (one) one.files.push(file);
     else written.set(code, { files: [file], code });

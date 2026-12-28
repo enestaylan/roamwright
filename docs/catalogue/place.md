@@ -309,8 +309,8 @@ const shelters = [],
 ```js
 import { raiseCleftHarbour, raiseTownCliff } from 'roamwright/geometry/towns/town-cliffs.js';
 
-raiseCleftHarbour(kit, groundAt); // `kit`, the town's; the ground's height there before the cleft was cut
-raiseTownCliff(kit);
+raiseCleftHarbour(city, groundAt); // `city`, the town's kit; the ground's height there before the cleft was cut
+raiseTownCliff(city);
 ```
 
 ## A quarter of a town of today drawn, near and far
@@ -544,7 +544,7 @@ houses.kitAt(kit, 4, 0, 2, 0.3, false, stoneFence, mulberry32(3)); // at x 4, z 
 import { raiseTownYards } from 'roamwright/geometry/towns/town-yards.js';
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
 
-raiseTownYards(kit, [{ kind: 'slipway', u: 40, v: 6, rise: 0.4, hull: { length: 20 } }, { kind: 'corral', u: -30, v: 50, r: 9, horses: 4 }], mulberry32(7));
+raiseTownYards(city, [{ kind: 'slipway', u: 40, v: 6, rise: 0.4, hull: { length: 20 } }, { kind: 'corral', u: -30, v: 50, r: 9, horses: 4 }], mulberry32(7));
 ```
 
 ## A sky, a storm on the horizon, a bank of cloud or a gateway of a realm unlike the land

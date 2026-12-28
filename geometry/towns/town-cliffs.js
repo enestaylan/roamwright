@@ -6,8 +6,8 @@
  * ```js
  * import { raiseCleftHarbour, raiseTownCliff } from 'roamwright/geometry/towns/town-cliffs.js';
  *
- * raiseCleftHarbour(kit, groundAt); // `kit`, the town's; the ground's height there before the cleft was cut
- * raiseTownCliff(kit);
+ * raiseCleftHarbour(city, groundAt); // `city`, the town's kit; the ground's height there before the cleft was cut
+ * raiseTownCliff(city);
  * ```
  *
  * The town's `kit` holds its plan `p` (`cleft`, `cliff`, `waterline`), its frame `f` (`world(u, v)`, `yaw`, `water`), its builders `stone` and `rock`, both in
