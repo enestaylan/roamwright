@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Vector3 } from 'three';
 import { GB } from '../geometry/builder/builder.js';
+import { playingHall } from '../geometry/rooms/playing-hall.js';
+import { startRoom } from '../geometry/rooms/room-frame.js';
 import { COURTS, courtLines, courtPlan } from '../geometry/props/court-lines.js';
 import { rowedCarpet, speakingSteps, wallNiche } from '../geometry/props/devotion-parts.js';
 import { coolingBox, doormat, extinguisher } from '../geometry/props/doorside-parts.js';
@@ -172,4 +174,21 @@ test('a turned piece stands where it is told', () => {
       i % 3 === 0 ? value > 1.89 && value < 2.11 : i % 3 === 1 ? value >= 1 && value <= 2 : value > -3.11 && value < -2.89,
     ),
   );
+});
+
+test('a hall to play in hangs its rings where the game has them, and seats who look on so that they see the court', () => {
+  const room = startRoom('sports', { x: 50, z: 20 }),
+    { rings, seats, heightAt, long } = playingHall(room, { games: ['basketball', 'volleyball'], net: {}, stand: { rows: 4 }, bars: 6 });
+  assert.equal(long, 32);
+  assert.deepEqual(
+    rings.map(ring => +(ring.x - 50).toFixed(3)),
+    [-12.425, 12.425],
+  );
+  assert.ok(seats.length > 100);
+  for (const { x, y, z, yaw } of seats) assert.ok(z < -9.5 && near(y, heightAt(x, z), 1e-6) && near(yaw, 0) && y >= 0.4);
+  const ring = playingHall(startRoom('ring', { x: 0, z: 0 }), {
+    games: [{ long: 12, wide: 12, lines: [{ ring: [0, 0], radius: 4 }] }],
+    hoops: null,
+  });
+  assert.ok(ring.rings.length === 0 && ring.seats.length === 0 && ring.heightAt(0, 0) === 0);
 });
