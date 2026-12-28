@@ -23,7 +23,11 @@ import { piercedDrum } from './pierced-drum.js';
 import { coneRoof } from './house-parts.js';
 import { ridgedRoof, rubbleStorey } from './overhung-parts.js';
 
-/** What it is put together from, by its words. @type {(own: object) => object} */
+/**
+ * What it is put together from.
+ * @param {object} own Its words, as `gabledHall` takes them.
+ * @returns {Record<string, object | null>} The rows of a recipe (`assemble`).
+ */
 export const GABLED_HALL = own => {
   const { wide, deep, high, storeys, wall, stuff, roof, bells, pitch, bellWide } = own,
     total = high * storeys,
