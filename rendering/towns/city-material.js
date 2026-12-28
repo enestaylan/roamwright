@@ -19,6 +19,7 @@ import * as THREE from 'three';
 import { createNoise } from '../../math/numbers/noise.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { fillPixels } from '../../math/textures/surface-textures.js';
+import { streetHeightUniforms } from './street-heights.js';
 import { cityColour, cityDeclarations, cityVertex } from './city-surface-shader.js';
 import { createProjectedMaterial, projectedVaryings, surfaceRelief } from '../materials/surface-projection.js';
 import { onCardOnly } from '../gpu/textures.js';
@@ -84,13 +85,13 @@ export function createCityDetail(seed = 5) {
  *
  * @param {object} [o]
  * @param {THREE.Texture} [o.detail] The texture of {@link createCityDetail}; made if not given.
- * @returns {{ uDetail: object, uLampMap: object, uLampRect: object, uLampColour: object, uGlowColours: object, uBeamMap: object, uBeamRect: object, uWet: object, uNight: object, uStreet: object,
+ * @returns {{ uDetail: object, uLampMap: object, uLampRect: object, uLampColour: object, uGlowColours: object, uBeamMap: object, uBeamRect: object, uWet: object, uNight: object, uStreet: object, uStreetMap: object, uStreetRect: object,
  *   uMirror: object, uMirrorAt: object, uMirrorOn: object, uPlain: object }} `uWet`: 0 dry
  *   to 1 in the rain; `uNight`: 0 by day to 1; `uLampMap` and `uLampRect`: the lamps' light over the ground (`lampTexels`,
  *   `lampMapTexture`), its red the street lamps' in the colour `uLampColour`, linear, its green, blue and alpha that of shop windows and
  *   of signs in the columns of `uGlowColours` (`glowTexels`); `uBeamMap` and `uBeamRect`: the lamps of what drives by
  *   (`street-beams.js`); `uStreet`: the height of
- *   the streets, metres, over which the lamps hang; `uMirror`, `uMirrorAt` and `uMirrorOn`: the street as wet
+ *   the streets, metres, over which the lamps hang, and `uStreetMap` and `uStreetRect` how it changes on a hill (`street-heights.js`); `uMirror`, `uMirrorAt` and `uMirrorOn`: the street as wet
  *   ground mirrors it, the matrix from the world to that picture, and 1 while there is one (`city-wet-mirror.js`);
  *   `uPlain`: 1 while the town is drawn for that picture, where nobody sees the grain of a wall or what stands in a room, and 0 else.
  */
@@ -107,7 +108,7 @@ export function cityUniforms({ detail = createCityDetail() } = {}) {
     uBeamRect: { value: new THREE.Vector3(0, 0, 0) },
     uWet: { value: 0 },
     uNight: { value: 0 },
-    uStreet: { value: 0 },
+    ...streetHeightUniforms(),
     uMirror: { value: dark },
     uMirrorAt: { value: new THREE.Matrix4() },
     uMirrorOn: { value: 0 },
@@ -153,7 +154,7 @@ const light = /* glsl */ `
     if (uNight > 0.0) {
       vec3 way = normalize(vLN);
       vec4 glow = texture2D(uLampMap, (vL.xz + way.xz * 0.9 - uLampRect.xy) * uLampRect.zw);
-      float height = max(0.0, vL.y - uStreet), low = exp(-height * 0.55), up = max(way.y, 0.0);
+      float height = max(0.0, vL.y - vStreet), low = exp(-height * 0.55), up = max(way.y, 0.0);
       float hangs = mix(0.62 * exp(-pow(max(0.0, height - 4.5) * 0.24, 2.0)), 1.0 - smoothstep(6.0, 8.5, height), smoothstep(0.0, 0.7, way.y)) * mix(1.0, 0.4, smoothstep(0.2, 0.9, -way.y)); // nothing falls up on a ledge over the lamps
       vec3 shone = uLampColour * glow.r * hangs + uGlowColours * glow.gba * mix(0.3, 1.0, up) * low;
       // head lamps lie low: they rake the road and wash what stands beside it

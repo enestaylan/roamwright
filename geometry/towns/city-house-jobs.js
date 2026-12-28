@@ -1,0 +1,29 @@
+/**
+ * The houses of a town of today built on workers, one form of one house at a time: a finely made house is some tens of milliseconds' work, which no
+ * frame has when one walks into a street.
+ *
+ * ```js
+ * import { cityHouseJobs, orderCityHouses } from 'roamwright/geometry/towns/city-house-jobs.js';
+ * import { createPool } from 'roamwright/runtime/workers/pool.js';
+ *
+ * // the worker: attachWorker({ port: self, jobs: cityHouseJobs() });
+ * const pool = createPool({ createWorker: () => new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }) });
+ * const makeHouse = orderCityHouses(pool); // the `makeHouse` of `createCityQuarterView`; without workers the page builds them itself
+ * ```
+ *
+ * @level whole
+ * @need a town's houses built without holding a frame
+ * @module
+ */
+import { buildHouse } from './city-building.js';
+
+const HOUSE = 'city house';
+
+/** @returns {Record<string, Function>} The job by its name, for `attachWorker`. */
+export const cityHouseJobs = () => ({ [HOUSE]: ({ spec, level }) => buildHouse(spec, { level }) });
+
+/**
+ * @param {ReturnType<typeof import('../../runtime/workers/pool.js').createPool>} pool Workers that do {@link cityHouseJobs}.
+ * @returns {(spec: object, level: number) => Promise<object>} The `makeHouse` of `createCityQuarterView`: what a worker cannot do the page does.
+ */
+export const orderCityHouses = pool => (spec, level) => pool.run(HOUSE, { spec, level }).catch(() => buildHouse(spec, { level }));

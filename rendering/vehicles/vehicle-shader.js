@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import { BICYCLE_AT } from '../../geometry/vehicles/rider-on-bicycle.js';
 import { VEHICLE_FACE } from '../../geometry/vehicles/vehicle-mesh.js';
 import { LETTER_CELLS, letterTexels } from '../../math/textures/letter-texels.js';
+import { readStreetHeight, streetHeightFragment, streetHeightVertex } from '../towns/street-heights.js';
 
 const { dark } = VEHICLE_FACE;
 
@@ -17,6 +18,7 @@ const { dark } = VEHICLE_FACE;
 export const vehicleVertex = /* glsl */ `
 attribute float aFace; attribute vec3 aWheel, aMark; attribute vec4 iPaint, iState, iMore;
 flat varying int vFace; varying vec3 vMark, vPlace, vStands; flat varying vec4 vPaint, vState, vMore; flat varying vec2 vAhead;
+${streetHeightVertex}
 vec2 turnedBy(vec2 p, float a) { float c = cos(a), s = sin(a); return vec2(c * p.x - s * p.y, s * p.x + c * p.y); }
 // a caliper holds still beside its disc
 bool rolls() { return aWheel.y > 0.0 && !(int(aFace + 0.5) == ${dark} && aMark.x < -0.5); }
@@ -47,12 +49,13 @@ export const vehiclePlace = /* glsl */ `
 
 /** Where a copy stands; after three's `project_vertex`. */
 export const vehicleStands = /* glsl */ `
-  vStands = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz; vAhead = normalize((modelMatrix * instanceMatrix * vec4(0.0, 0.0, 1.0, 0.0)).xz);
+  vStands = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz; ${readStreetHeight('vStands.xz')} vAhead = normalize((modelMatrix * instanceMatrix * vec4(0.0, 0.0, 1.0, 0.0)).xz);
 `;
 
 /** Uniforms, varyings and functions of the fragment shaders. */
 export const vehicleFragment = /* glsl */ `
-uniform sampler2D uSkyMap, uLetters, uLampMap, uBeamMap; uniform vec4 uLampRect; uniform vec3 uFacing, uLampColour, uBeamRect; uniform mat3 uGlowColours; uniform float uSkyLevel, uNight, uWet, uStreet;
+uniform sampler2D uSkyMap, uLetters, uLampMap, uBeamMap; uniform vec4 uLampRect; uniform vec3 uFacing, uLampColour, uBeamRect; uniform mat3 uGlowColours; uniform float uSkyLevel, uNight, uWet;
+${streetHeightFragment}
 flat varying int vFace; varying vec3 vMark, vPlace, vStands; flat varying vec4 vPaint, vState, vMore; flat varying vec2 vAhead;
 float hash21(vec2 p) { vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973)); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float softNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f *= f * (3.0 - 2.0 * f); return mix(mix(hash21(i), hash21(i + vec2(1.0, 0.0)), f.x), mix(hash21(i + vec2(0.0, 1.0)), hash21(i + 1.0), f.x), f.y); }
@@ -64,7 +67,7 @@ vec3 streetMirror(vec3 r, float rough) {
   float reach = 8.5 / max(across, 0.05), along = dot(vStands.xz + r.xz / level * reach, vAhead), block = floor(along / 12.0), one = hash21(vec2(block, sign(side) + 3.0));
   float roof = (9.0 + 15.0 * one * one) / reach, soft = 0.09 + rough * 0.6;
   float over = smoothstep(roof - soft, roof + soft, rise);
-  float height = rise * reach + vStands.y - uStreet;
+  float height = rise * reach + vStands.y - vStreet;
   vec2 bay = vec2(along / 2.6, height / 3.3);
   float near = (1.0 - smoothstep(0.05, 0.5, max(fwidth(bay.x), fwidth(bay.y)) + rough)) * (1.0 - smoothstep(16.0, 40.0, reach));
   vec2 cell = abs(fract(bay) - 0.5);
@@ -88,7 +91,7 @@ vec3 streetMirror(vec3 r, float rough) {
 // lamps of what drives by, and a little of the sky
 vec3 lampShine(vec3 way) {
   vec4 glow = texture2D(uLampMap, (vStands.xz + way.xz * 0.9 - uLampRect.xy) * uLampRect.zw);
-  float height = max(0.0, vStands.y - uStreet), up = max(way.y, 0.0);
+  float height = max(0.0, vStands.y - vStreet), up = max(way.y, 0.0);
   vec3 shone = uLampColour * glow.r * mix(0.62, 1.0, smoothstep(0.0, 0.7, way.y)) + uGlowColours * glow.gba * exp(-height * 0.3);
   vec2 spot = (vStands.xz + way.xz * 0.5 - uBeamRect.xy) * uBeamRect.z;
   if (uBeamRect.z > 0.0 && abs(spot.x - 0.5) < 0.5 && abs(spot.y - 0.5) < 0.5) {
@@ -158,12 +161,27 @@ function letterTexture() {
 /**
  * The uniforms both shaders read.
  *
- * @param {object} uniforms What the town's windows share (`cityGlassUniforms`), with the lamps of its streets (`cityUniforms`).
+ * @param {object} uniforms What the town's windows share (`cityGlassUniforms`), with the lamps of its streets and how high these lie
+ *   (`cityUniforms`; `uStreetMap` and `uStreetRect` hold the heights, laid by `laySlopingStreets`).
  * @returns {object} Those of them that vehicles need.
  */
 export function vehicleUniforms(uniforms) {
-  const { uSkyMap, uFacing, uSkyLevel, uNight, uWet, uStreet, uLampMap, uLampRect, uLampColour, uGlowColours, uBeamMap, uBeamRect } =
-    uniforms;
+  const {
+    uSkyMap,
+    uFacing,
+    uSkyLevel,
+    uNight,
+    uWet,
+    uStreet,
+    uStreetMap,
+    uStreetRect,
+    uLampMap,
+    uLampRect,
+    uLampColour,
+    uGlowColours,
+    uBeamMap,
+    uBeamRect,
+  } = uniforms;
   return {
     uSkyMap,
     uFacing,
@@ -171,6 +189,8 @@ export function vehicleUniforms(uniforms) {
     uNight,
     uWet,
     uStreet,
+    uStreetMap,
+    uStreetRect,
     uLampMap,
     uLampRect,
     uLampColour,
