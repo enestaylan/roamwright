@@ -226,7 +226,7 @@ export const BIRD_BREEDS = Object.freeze({
         booted: true,
         stand: 1.05,
         carry: 0.5,
-        dihedral: 0.17,
+        dihedral: 0.13,
         air: 13,
       },
     },
