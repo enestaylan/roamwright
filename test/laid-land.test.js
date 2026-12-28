@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from 'three';
+import { landJobs } from '../geometry/ground/laid-country.js';
 import { createLaidLand } from '../rendering/world/laid-land.js';
 
 test('a laid land gives a world its ground, its water and what bars the way', async () => {
@@ -46,4 +47,25 @@ test('a town on a hill by the sea is laid finely, the country round it in broad 
   assert.ok(Math.abs(land.groundAt(200, 500) - heightAt(200, 500)) < 1e-6);
   land.dispose();
   await assert.rejects(createLaidLand({ parent, size: 96, breathe: async () => {}, round: { size: 1024, cell: 32 } }), /squares round it/);
+});
+
+test('a land whose tiles workers build is the same land, and the page builds what no worker could', async () => {
+  const options = { size: 128, heightAt: (x, z) => x * 0.03 + z * 0.01, round: { size: 512, cell: 16 } },
+    jobs = landJobs(() => options),
+    asked = [],
+    pool = {
+      pooled: () => true,
+      run: async (job, input) => {
+        asked.push(input.share);
+        if (input.share === 1) throw new Error('worker gone');
+        return jobs[job](input);
+      },
+    },
+    trianglesOf = ({ mesh }) => mesh.children.reduce((sum, { geometry }) => sum + (geometry?.index?.count ?? 0), 0),
+    own = await createLaidLand({ parent: new THREE.Group(), breathe: async () => {}, ...options }),
+    shared = await createLaidLand({ parent: new THREE.Group(), breathe: async () => {}, ...options, builders: pool });
+  assert.ok(asked.length > 1);
+  assert.ok(trianglesOf(own) > 0);
+  assert.equal(trianglesOf(shared), trianglesOf(own));
+  assert.equal(shared.groundAt(200, 40), own.groundAt(200, 40));
 });

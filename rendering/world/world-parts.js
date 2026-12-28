@@ -85,7 +85,7 @@ export const WORLD_PARTS = Object.freeze({
   ),
   settings: row('createSettings', 'rows', 'title', 'sub', 'key', 'onChange', 'frame'),
   controls: row('createControlsPanel', 'controls', 'title', 'key', 'frame'),
-  guide: row('createKeyGuide', 'keys', 'touches', 'corner', 'label'),
+  guide: row('createKeyGuide', 'keys', 'touches', 'corner', 'joined', 'label'),
   buttons: row('createPageButtons', 'buttons'),
   warm: row('createShaderWarmup', 'pollIntervalMs'),
 });

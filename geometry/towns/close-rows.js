@@ -19,7 +19,8 @@ import { mulberry32 } from '../../math/numbers/random.js';
 
 const STEP = 0.5, // metres between two points of a lane's curve
   NARROWER = 0.72, // of its breadth and depth, where the first does not fit
-  CELL = 24; // metres of the squares neighbours are looked for in
+  CELL = 24, // metres of the squares neighbours are looked for in
+  ACROSS = 2 ** 20; // more of them than any town has, so that a square is one number
 
 /**
  * @typedef {object} ClosePlot
@@ -63,7 +64,7 @@ export function planCloseRows({
     curves = lanes.map(lane => ({ lane, half: (lane.width ?? 3) / 2, points: spacedCurve(lane.line, STEP) })),
     plots = [],
     cells = new Map(),
-    cellOf = (x, z) => `${Math.floor(x / CELL)},${Math.floor(z / CELL)}`,
+    cellOf = (x, z) => Math.floor(x / CELL) * ACROSS + Math.floor(z / CELL),
     lanePoints = new Map();
   for (const { points, half } of curves)
     for (const [x, z] of points) {
@@ -71,23 +72,24 @@ export function planCloseRows({
       if (!lanePoints.has(cell)) lanePoints.set(cell, []);
       lanePoints.get(cell).push([x, z, half]);
     }
-  // all that is kept by square in the nine squares about a place
-  function* near(kept, x, z) {
-    for (const dx of [-CELL, 0, CELL]) for (const dz of [-CELL, 0, CELL]) yield* kept.get(cellOf(x + dx, z + dz)) ?? [];
+  // whether something is so of any kept in the nine squares about a place
+  function isAnyNear(kept, x, z, isSo) {
+    for (let dx = -CELL; dx <= CELL; dx += CELL)
+      for (let dz = -CELL; dz <= CELL; dz += CELL) if (kept.get(cellOf(x + dx, z + dz))?.some(isSo)) return true;
+    return false;
   }
   function fits(plot, corners) {
     const { x, z } = plot,
       [sine, cosine] = [Math.sin(plot.turn), Math.cos(plot.turn)];
-    if (!corners.every(([cx, cz]) => within(cx, cz))) return false;
-    const awayFrom = (px, pz) =>
-      Math.hypot(
-        Math.max(0, Math.abs((px - x) * cosine - (pz - z) * sine) - plot.wide / 2),
-        Math.max(0, Math.abs((px - x) * sine + (pz - z) * cosine) - plot.deep / 2),
-      );
-    if (keepOff.some(spot => awayFrom(spot.x, spot.z) < spot.reach)) return false;
-    for (const [px, pz, half] of near(lanePoints, x, z)) if (awayFrom(px, pz) < half) return false;
-    for (const other of near(cells, x, z)) if (rectanglesOverlap(corners, other.corners)) return false;
-    return true;
+    const isNearer = (px, pz, reach) => {
+      const across = Math.max(0, Math.abs((px - x) * cosine - (pz - z) * sine) - plot.wide / 2),
+        along = Math.max(0, Math.abs((px - x) * sine + (pz - z) * cosine) - plot.deep / 2);
+      return across * across + along * along < reach * reach;
+    };
+    if (keepOff.some(spot => isNearer(spot.x, spot.z, spot.reach))) return false;
+    if (isAnyNear(lanePoints, x, z, point => isNearer(point[0], point[1], point[2]))) return false;
+    if (isAnyNear(cells, x, z, other => rectanglesOverlap(corners, other.corners))) return false;
+    return corners.every(([cx, cz]) => within(cx, cz)); // the caller's rule last, for what it costs nobody here knows
   }
   for (const { lane, half, points } of curves) {
     if (lane.houses === false) continue;

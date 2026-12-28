@@ -14,6 +14,8 @@
 import { armShare, downArm } from './body-build.js';
 import { HIP_AT } from './body-form.js';
 
+/** What is added to the breadth of a garment's hem where it is freshly ironed: no small creases, only the long folds a body makes. */
+export const IRONED = 128;
 /** What is sewn on a garment, as bits of a byte. */
 export const SEWN = Object.freeze({ buttoned: 1, ribbed: 2, zipped: 4, jeans: 8, lapped: 16, pockets: 32, striped: 64, quilted: 128 });
 

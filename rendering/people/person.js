@@ -8,7 +8,7 @@
  * const smith = createPerson({ skin: 0x8a5a3c, age: 55, build: 1.2, wears: [{ cut: 'tunic', colour: 0x6a4a3a }, { cut: 'hose', colour: 0x2c2a28 }] });
  * scene.add(smith.group);
  * smith.move('walk');
- * // each frame: smith.update(seconds);
+ * // each frame: smith.update(seconds, camera.position); told where the eye is, they go over to a plain body from afar
  * ```
  *
  * For many people that nobody looks at closely there is a crowd (rendering/people/crowd-system.js), for actors in a film a cast (motion/films/cast-manager.js); both take
@@ -28,6 +28,12 @@ import { createFigureMaker } from './figure-maker.js';
 import { dropNearSkins } from './figure-near-skins.js';
 import { createFigureAssembler } from './figure-skeleton.js';
 import { createSurfaceMaterialFactory } from '../materials/surface-material.js';
+
+// Between which distances from the eye somebody goes over from their near body to their plain one and back (metres, of a person of common height):
+// from there on a face is a few points of the picture, and nobody sees the change. The one lies farther than the other, or whoever stands on the line would flicker.
+const PLAIN = [24, 27],
+  BETWEEN = 3, // the level of detail of that plain body: in the clothes of the near one, in fewer triangles, so that no hem moves at the change
+  _where = new THREE.Vector3();
 
 let plain = null; // the materials of everyone who is told none, made for the first of them
 
@@ -57,7 +63,8 @@ const plainMaterials = () =>
  * @property {Object<string, Object<string, Joint | Joint[]>>} parts The parts by name (`trunk`, `head`, `leftArm`, `rightHand` …) with the joints of each.
  * @property {(name: string, how?: object) => object} move Begins a movement by its name (motion/people/movement.js) and gives it back: `travels`, how many
  *   metres a second it goes, and `seconds`, how long it takes.
- * @property {(seconds: number) => void} update Poses them so many seconds into it.
+ * @property {(seconds: number, eye?: THREE.Vector3) => void} update Poses them so many seconds into it. Told where the `eye` is (the camera's position in the
+ *   world), it shows their plain body from 27 metres on and the near one again within 24.
  * @property {(thing: THREE.Object3D, on: string) => THREE.Object3D} hang Hangs something of yours on a joint, `'rightHand.palm'`: it goes with the part from then on.
  * @property {object} look The look they were built from.
  * @property {object} figure Its bones and meshes, for whoever poses them by hand (rendering/people/figure-skeleton.js).
@@ -80,10 +87,11 @@ export function personLook(words, kinds) {
  * What makes the figures of many people, in the same materials: for `createPerson`, and for the cast of a film.
  * @param {object} [options] `material`, `head`, `kit` and `kinds`, as `createPerson` takes them.
  * @param {(look: object, far: object) => object} [options.mount] What a rider sits on (`rigHorse`), where a look has a `horse`.
+ * @param {1|3} [options.plain=1] The level of detail of the far body beside a near one: 3 wears the near one's own clothes, in fewer triangles.
  * @returns {(look: object, seed: number, isNear?: boolean, bodies?: { far?: object, near?: object }) => { figure: object, far: object, near: object | null }}
  *   The figure of a look (`personLook`), with the bodies it was put together from; without a near one where `isNear` is false.
  */
-export function createPeopleMaker({ material, head, kit = {}, kinds, mount } = {}) {
+export function createPeopleMaker({ material, head, kit = {}, kinds, mount, plain: level = 1 } = {}) {
   const { buildBody } = createFigureBuilder({ ...kit, kinds, putParts }),
     { assembleFigure } = createFigureAssembler({
       material: material ?? plainMaterials().body,
@@ -93,7 +101,7 @@ export function createPeopleMaker({ material, head, kit = {}, kinds, mount } = {
     }),
     { buildFigure } = createFigureMaker({ buildBody, assembleFigure, keepsPoints: true });
   return (look, seed, isNear = true, bodies) => {
-    const far = bodies?.far ?? buildBody(look, seed, 1),
+    const far = bodies?.far ?? buildBody(isNear && level === BETWEEN ? { ...look, alike: true } : look, seed, isNear ? level : 1),
       near = isNear ? (bodies?.near ?? buildBody(look, seed, 0)) : null;
     return { figure: buildFigure(look, seed, isNear, [far, near]), far, near };
   };
@@ -121,7 +129,7 @@ export function createPeopleMaker({ material, head, kit = {}, kinds, mount } = {
 export function createPerson(words = {}, { detail = 0, material, head, kit = {}, bodies, kinds } = {}) {
   const { seed = 1, ...said } = words,
     look = personLook(said, kinds),
-    { figure, far, near } = createPeopleMaker({ material, head, kit, kinds })(look, seed, !detail, bodies),
+    { figure, far, near } = createPeopleMaker({ material, head, kit, kinds, plain: BETWEEN })(look, seed, !detail, bodies),
     parts = jointsBack(near ?? far),
     tall = figure.group.scale.y;
   // a world's people stand on the layer that its still water leaves out; one made alone is seen by a camera that knows of no layers
@@ -133,13 +141,28 @@ export function createPerson(words = {}, { detail = 0, material, head, kit = {},
     return { ...movement, travels: movement.travels * tall };
   };
   move('stand').pose(0);
+  const skins = [figure.hi, ...figure.hi.children.filter(one => one.isSkinnedMesh)],
+    seenOn = skins.map(skin => skin.layers.mask);
+  const seenFrom = eye => {
+    const { lo } = figure,
+      off = figure.group.getWorldPosition(_where).distanceTo(eye) / tall,
+      far = off > PLAIN[lo.visible ? 0 : 1];
+    if (lo.visible === far) return;
+    lo.visible = far;
+    // what they wear on their head and hands hangs on the near mesh's bones: that mesh stays, and only draws nothing
+    if (far) for (const skin of skins) skin.layers.disableAll();
+    else skins.forEach((skin, i) => (skin.layers.mask = seenOn[i]));
+  };
   return {
     group: figure.group,
     parts,
     figure,
     look,
     move,
-    update: seconds => movement.pose(seconds),
+    update(seconds, eye) {
+      movement.pose(seconds);
+      if (eye && near) seenFrom(eye);
+    },
     hang(thing, on) {
       const [name, joint] = on.split('.'),
         found = [parts[name]?.[joint]].flat()[0];

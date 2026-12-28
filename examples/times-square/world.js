@@ -28,6 +28,7 @@ import { isOnFoot, plan } from './streets.js';
 import { things } from './crowd.js';
 import { fittings, ground, redSteps } from './ground.js';
 import { CREDITS, STREETS } from './map.js';
+import { castScreens } from './actors.js';
 import { bringLife } from './life.js';
 import { places, views } from './place.js';
 import { lines, screens, words } from './signs.js';
@@ -66,7 +67,10 @@ function build(world) {
   addHouses(world.spaces, redSteps.solids, { room: 0.2 });
   let count = 0,
     live = null;
-  bringLife({ world, uniforms, glassUniforms, houses, posts }).then(update => (live = update));
+  bringLife({ world, uniforms, glassUniforms, houses, posts }).then(async update => {
+    live = update;
+    signs.setCast(await castScreens(world, glassUniforms));
+  });
   frame = dt => {
     air.update();
     const { day } = world.sky.env;

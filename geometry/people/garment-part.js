@@ -41,14 +41,14 @@ import {
   UPPER_ARM,
 } from '../bodies/figure-bones.js';
 import { definePart } from '../builder/assemble.js';
-import { KIND, garmentTag } from '../bodies/garment-tags.js';
 import { C } from '../builder/primitives.js';
 import { createBuild } from './body-build.js';
 import { headOffset, proportionsOf } from './body-proportions.js';
 import { dress } from './dressing.js';
 import { lineRound, piecesRound } from './figure-straps.js';
 import { ankleHeight } from './foot-place.js';
-import { finished, putOn } from './garment-finish.js';
+import { finished } from './garment-finish.js';
+import { addLining } from './garment-lining.js';
 import { createWearer } from './garment-sew.js';
 import { wristOf } from './hand-skin.js';
 import { AS_LAID } from './laid-sheet.js';
@@ -57,7 +57,6 @@ import { BELT_AT } from './wardrobe.js';
 import { boundTo } from './worn-bones.js';
 
 const LODS = [0, 3, 1], // the engine's own levels of a person for a part's three
-  LINING = { in: 0.004, light: 0.5 }, // how far within its cloth a garment's inner side lies, and how light that is
   NECK = [1.479, -0.023], // where the foot of a neck stands: its height, and how far forward
   UNDYED = 0x8a7a62, // what is worn, where nobody says its colour
   WOMANS_FOOT = [0.92, 0.95], // how long and how broad beside a man's
@@ -116,23 +115,10 @@ function bonesOf({ bone, bones }) {
 // what is worn over it hides from without are what is seen from within.
 function line(into, { made, finish, clothing, kind, goes, cut, seen }, build, far) {
   const whole =
-      far || seen.length === made.index.length
-        ? finish
-        : finished(made, { seen: made.index, bones: FOLLOWS[goes](build, 1, cut), hems: false }),
-    { kept, corners, follows } = whole,
-    count = kept.length,
-    turned = [];
-  for (let t = 0; t < corners.length; t += 3) {
-    const [a, b, c] = [corners[t], corners[t + 1], corners[t + 2]];
-    if (a < count && b < count && c < count) turned.push(a, c, b);
-  }
-  putOn(
-    into,
-    { at: made.at.map((v, k) => v - made.normal[k] * LINING.in), normal: made.normal.map(v => -v) },
-    build,
-    { ...whole, corners: turned, rims: [], follows: follows.slice(0, count), light: whole.light.map(v => v * LINING.light), lines: null },
-    { colour: C(clothing.colour), tag: garmentTag(0.2, KIND[kind]), thick: 0 },
-  );
+    far || seen.length === made.index.length
+      ? finish
+      : finished(made, { seen: made.index, bones: FOLLOWS[goes](build, 1, cut), hems: false });
+  addLining(into, made, whole, build, { colour: C(clothing.colour), kind });
 }
 
 // Where a limb goes out of the clothes, in the figure's metres: a hand and an arm point along +z, the back of the hand out from the side.

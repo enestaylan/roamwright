@@ -39,13 +39,15 @@ const corner = /* glsl */ `void main() { gl_Position = vec4(position.xy, 0.0, 1.
 // how bright each piece of a screen is, one pixel to a piece
 const brightness = /* glsl */ `
 precision highp float; precision highp int;
-uniform highp sampler2D uLights; uniform float uScreenSeconds, uScreenLevel;
+uniform highp sampler2D uLights; uniform float uScreenSeconds, uScreenLevel, uHue;
 ${screenPictures}
 out vec4 lit;
 void main() {
   int n = int(gl_FragCoord.x); vec4 one = texelFetch(uLights, ivec2(n, 1), 0), two = texelFetch(uLights, ivec2(n, 2), 0); int panel = int(one.w + 0.5);
   vec4 size = texelFetch(uScreens, ivec2(0, panel), 0); vec3 sum = vec3(0.0);
   for (int j = 0; j < ${EYES[1]}; j++) for (int i = 0; i < ${EYES[0]}; i++) sum += screenPicture(panel, vec2(mix(two.x, two.y, (float(i) + 0.5) / ${EYES[0]}.0), (float(j) + 0.5) / ${EYES[1]}.0), min(size.x, size.y) * 0.2, uScreenSeconds);
+  // what a screen throws has been scattered by all that is lit by the others: it keeps only a share of its own colour
+  sum = mix(vec3(dot(sum, vec3(0.3, 0.56, 0.14))) * vec3(1.02, 1.0, 0.98), sum, uHue);
   lit = vec4(sum / ${EYES[0] * EYES[1]}.0 * uScreenLevel * texelFetch(uScreens, ivec2(1, panel), 0).z, 1.0);
 }`;
 
@@ -80,10 +82,11 @@ void main() {
  * @param {number} [o.foot=0] The ground's height.
  * @param {number} [o.cell=2.5] Metres from one place to the next.
  * @param {number} [o.strength=1] Of the light, for a scene whose screens are drawn darker than they shine.
+ * @param {number} [o.hue=0.42] How much of its own colour the light of a screen keeps, 0 for white light to 1: in a square of many the colours mix, and no one of them dyes the ground.
  * @returns {{ update: (renderer: THREE.WebGLRenderer, whole?: boolean) => void, setStrength: (strength: number) => void, dispose: () => void }} `update`, once a frame, reckons it as the
  *   screens are now, one of its heights after the other; all at once the first time, and where it is told `whole`.
  */
-export function createScreenLight(screens, { bounds: { x0, x1, z0, z1 }, uniforms, foot = 0, cell = 2.5, strength = 1 }) {
+export function createScreenLight(screens, { bounds: { x0, x1, z0, z1 }, uniforms, foot = 0, cell = 2.5, strength = 1, hue = 0.42 }) {
   const { lights } = screens,
     many = lights.length,
     cells = [Math.ceil((x1 - x0) / cell), Math.ceil((z1 - z0) / cell)],
@@ -116,7 +119,7 @@ export function createScreenLight(screens, { bounds: { x0, x1, z0, z1 }, uniform
       });
       return { scene: fullScreen(material), material };
     },
-    looks = pass(brightness, { ...screens.uniforms, uLights: { value: table } }),
+    looks = pass(brightness, { ...screens.uniforms, uLights: { value: table }, uHue: { value: hue } }),
     reckons = pass(field(many), {
       uLights: { value: table },
       uBright: { value: bright.texture },
