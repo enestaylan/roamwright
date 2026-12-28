@@ -62,6 +62,7 @@ export const wallFoot = (wall, across) => (wall.falls ? Math.min(0, groundOver(w
  * @param {import('./city-facade.js').HouseWall} wall The wall; its frame is set again after.
  * @param {number} floor The floor's height over the house's foot, metres.
  * @param {() => void} draw What draws.
+ * @returns {void}
  */
 export function onFloor({ walls, glass }, { frame, view }, floor, draw) {
   if (!floor) return draw();

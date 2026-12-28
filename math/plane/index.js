@@ -5,4 +5,5 @@ export { insetPolygon, insidePolygon, lineCrossing, polygonArea, polygonCentre, 
 export { clipTo, convexParts, cutBy, wayGround } from './polygon-cut.js';
 export { createCentripetalProfile, uniformSpline } from './curve.js';
 export { frontageBays } from './frontage.js';
+export { clipTo, convexParts, cutBy, wayGround } from './polygon-cut.js';
 export { createMapWindow } from './map-window.js';
