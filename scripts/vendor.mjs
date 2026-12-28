@@ -293,19 +293,19 @@ export async function buildRoamwright(
     const groups = new Map(),
       aliases = new Set();
     for (const output of Object.values(api.metafile.outputs)) {
-      const m = sources.get(resolve(output.entryPoint));
-      const required = used.get(m.id);
-      m.names = required === null ? output.exports : output.exports.filter(name => required?.has(name));
-      if (!groups.has(m.group)) groups.set(m.group, []);
-      const list = m.names
+      const module = sources.get(resolve(output.entryPoint));
+      const required = used.get(module.id);
+      module.names = required === null ? output.exports : output.exports.filter(name => required?.has(name));
+      if (!groups.has(module.group)) groups.set(module.group, []);
+      const list = module.names
         .map(name => {
-          const alias = exportName(m.id, name);
-          if (aliases.has(alias)) throw new Error(`Duplicate engine export name for ${m.id}#${name}`);
+          const alias = exportName(module.id, name);
+          if (aliases.has(alias)) throw new Error(`Duplicate engine export name for ${module.id}#${name}`);
           aliases.add(alias);
           return `${name} as ${alias}`;
         })
         .join(', ');
-      groups.get(m.group).push(`export { ${list} } from ${JSON.stringify(m.id)};`);
+      groups.get(module.group).push(`export { ${list} } from ${JSON.stringify(module.id)};`);
     }
     return { groups, shaders };
   };
