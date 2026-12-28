@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from 'three';
-import { landJobs } from '../geometry/ground/laid-country.js';
+import { landJobs, layCountry } from '../geometry/ground/laid-country.js';
 import { createLaidLand } from '../rendering/world/laid-land.js';
 
 test('a laid land gives a world its ground, its water and what bars the way', async () => {
@@ -63,6 +63,18 @@ test('a land may be an oblong that reaches from a hill to its shore', async () =
   assert.equal(land.surfaceAt(90, 10), 'gravel');
   assert.ok(Math.abs(land.groundAt(10, 120) - heightAt(10, 120)) < 1e-6);
   land.dispose();
+});
+
+test('no edge of the country round a land stands up within the land', () => {
+  const strip = { points: [[-400, -10], [400, -10], [400, 10], [-400, 10]], y: 9, surface: 'granite', colour: 0x888888 }, // prettier-ignore
+    country = layCountry({ size: 128, round: { size: 512, cell: 16, areas: [strip] } });
+  country.tiles.forEach((_, i) => {
+    const { position } = country.buildTile(i).parts();
+    for (let k = 0; k < position.length; k += 12) {
+      const [x, z] = [0, 2].map(axis => (position[k + axis] + position[k + 3 + axis]) / 2);
+      if (Math.max(Math.abs(x), Math.abs(z)) < 60) assert.ok(position[k + 1] < 1 && position[k + 7] < 1, `${x}, ${z}`);
+    }
+  });
 });
 
 test('a land whose tiles workers build is the same land, and the page builds what no worker could', async () => {

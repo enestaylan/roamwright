@@ -76,7 +76,7 @@ export function bringLife({ world, uniforms, glassUniforms, water, pool, streets
         season: 'warm',
         quarter: 'shops',
         seed,
-        range: 260,
+        range: 480, // from the middle between the tower and the water
         beasts: BEASTS,
         characters: tradesOf(),
       },

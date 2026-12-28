@@ -22,6 +22,7 @@ import { addPane } from './city-window.js';
 const TAU = Math.PI * 2,
   SIDES = 64,
   IRON = ['metal', 0x2b2f31, 0.4],
+  RUNS = 5.5, // metres that the rain's dirt runs down from a sill
   SUNK = 6; // metres its foot goes into the ground
 
 /**
@@ -111,6 +112,36 @@ function faceOut(faces, { x, y, z }, turn, up, out) {
   return faces.place({ x: x + cos * out, y: y + up, z: z + sin * out, ax: sin, az: -cos, nx: cos, nz: sin });
 }
 const stand = (faces, { x, y, z }) => faces.place({ x, y, z, ax: 1, az: 0, nx: 0, nz: 1 });
+
+// A shaft's profile with the places in it where the rain runs down from sills, and how dirty it is there. The dirt begins under each sill and fades as it falls.
+function runsUnder(openings, onShaft, from) {
+  const points = [],
+    marks = [];
+  let low = from;
+  const rows = openings.filter(({ on = 'shaft', up }) => on === 'shaft' && up > from + 0.5).sort((a, b) => a.up - b.up);
+  for (const row of rows) {
+    const sill = row.up - 0.12;
+    if (sill < low + 0.3) continue;
+    for (const [up, mark] of [
+      [Math.max(low + 0.02, sill - RUNS), null],
+      [sill, row],
+      [sill + 0.01, null],
+    ]) {
+      // prettier-ignore
+      points.push([onShaft(up), up]);
+      marks.push(mark);
+    }
+    low = sill + 0.01;
+  }
+  const dirtAt = (share, k) => {
+    const row = marks[k];
+    if (!row) return 0;
+    const each = (((0.25 - share) * row.count - (row.turned ?? 0)) % 1) + 2.5, // shares of the way from one opening to the next
+      aside = (Math.abs((each % 1) - 0.5) / row.count) * TAU * onShaft(row.up);
+    return Math.max(0, 1 - Math.max(0, aside - row.size[0] / 2) / 0.9);
+  };
+  return { points, dirtAt };
+}
 
 const headPoint = (half, high, grown) => k => [
   Math.cos((k / 10) * Math.PI) * (half + grown),
@@ -205,13 +236,15 @@ export function buildRoundTower(at, form = ROUND_TOWERS.watch) {
     eave = floor + (drum?.high ?? 0),
     brim = wide + (drum?.eave ?? 0),
     onShaft = up => radius + ((topRadius - radius) * up) / floor,
-    ring = (stuff, profile) => {
+    ring = (stuff, profile, drip) => {
       use(walls, stuff);
-      walls.turned([0, 0, 0], profile, { sides: SIDES });
+      walls.turned([0, 0, 0], profile, { sides: SIDES, drip });
     };
   stand(walls, at);
-  const plinth = shaft.plinth ?? 0;
-  ring(shaft.stuff, [[radius + plinth, -SUNK], [radius + plinth, 0.5], [radius, 0.5 + plinth * 1.4], [topRadius, floor]]); // prettier-ignore
+  const plinth = shaft.plinth ?? 0,
+    base = [[radius + plinth, -SUNK], [radius + plinth, 0.5], [radius, 0.5 + plinth * 1.4]], // prettier-ignore
+    runs = runsUnder(openings, onShaft, base[2][1]);
+  ring(shaft.stuff, [...base, ...runs.points, [topRadius, floor]], (share, i) => runs.dirtAt(share, i - base.length));
   for (const { up, high, stuff } of shaft.bands ?? []) ring(stuff, [[onShaft(up) + 0.04, up], [onShaft(up + high) + 0.04, up + high]]); // prettier-ignore
   if (gallery) {
     const edge = topRadius + gallery.out;

@@ -137,23 +137,41 @@ function layFish(faces, [u, v, out], size, colour, slant) {
  */
 export function nets(faces, { pick, long = 2.4, deep = long * 0.62, high = 0.55 }) {
   const chance = chanceOf(pick),
-    [rounds, rings] = [14, 5],
-    phase = [0, 1, 2].map(k => chance(k, 1) * 6.28),
-    at = (a, r) => {
-      const angle = (a / rounds) * 2 * Math.PI,
-        wobble = 1 + 0.16 * Math.sin(angle * 2 + phase[0]) + 0.09 * Math.sin(angle * 5 + phase[1]),
+    [rounds, rings] = [22, 7],
+    phase = [0, 1, 2, 3].map(k => chance(k, 1) * 6.28),
+    // flung down in folds: lobes at its edge, soft ridges over it that thin out to nothing
+    at = (a, r, lift = 0) => {
+      const angle = ((a % rounds) / rounds) * 2 * Math.PI,
         t = r / rings,
-        up = high * (1 - t * t) * (0.8 + 0.2 * Math.sin(angle * 3 + phase[2]) + 0.12 * Math.sin(r * 2.7 + angle * 4));
-      return [Math.cos(angle) * (long / 2) * t * wobble, Math.max(0.01, up), Math.sin(angle) * (deep / 2) * t * wobble];
-    };
-  faces.use(SURFACE.cloth, NET[Math.floor(chance(3) * NET.length)], 0.9);
+        wobble = 1 + 0.15 * Math.sin(angle * 2 + phase[0]) + 0.1 * Math.sin(angle * 3 + phase[1]) + 0.05 * Math.sin(angle * 7 + phase[3]),
+        folds =
+          0.74 + 0.16 * Math.sin(angle * 3 + phase[2]) + 0.14 * Math.sin(angle * 6 + t * 5 + phase[1]) + 0.1 * Math.sin(t * 9 + phase[3]);
+      return [
+        Math.cos(angle) * (long / 2) * t * wobble,
+        Math.max(0.012, high * (1 - t ** 1.6) * folds) + lift,
+        Math.sin(angle) * (deep / 2) * t * wobble,
+      ];
+    },
+    // the way it looks there, from the places about it
+    look = (a, r) => {
+      const [p, q, s, t] = [at(a + 1, r), at(a - 1 + rounds, r), at(a, Math.min(rings, r + 0.6)), at(a, Math.max(0.05, r - 0.6))],
+        [x, y] = [q.map((n, k) => n - p[k]), s.map((n, k) => n - t[k])];
+      return r < 0.5 ? [0, 1, 0] : [y[1] * x[2] - y[2] * x[1], y[2] * x[0] - y[0] * x[2], y[0] * x[1] - y[1] * x[0]];
+    },
+    colour = NET[Math.floor(chance(3) * NET.length)];
+  faces.use(SURFACE.cloth, colour, 0.9);
   for (let a = 0; a < rounds; a++)
     for (let r = 0; r < rings; r++) {
-      const corners = [at(a + 1, r + 1), at(a, r + 1), at(a + 1, r), at(a, r)];
-      faces.face(
-        corners,
-        corners.map(([u, v, out]) => [(u + v) * 3, (out + v) * 3]),
-      );
+      const places = [[a + 1, r + 1], [a, r + 1], [a + 1, r], [a, r]], // prettier-ignore
+        corners = places.map(place => at(...place));
+      faces.face(corners, corners.map(([u, v, out]) => [(u + v) * 3, (out + v) * 3]), places.map(place => look(...place))); // prettier-ignore
+    }
+  // its strands, seen where it lies thin and over its folds
+  faces.use(SURFACE.cloth, colour.map(n => Math.min(1, n * 1.9 + 0.03)), 0.6); // prettier-ignore
+  for (let a = 0; a < rounds; a++)
+    for (let r = 1; r < rings; r++) {
+      faces.bar(at(a, r, 0.006), at(a + 1, r + 0.9, 0.006), 0.0045);
+      faces.bar(at(a + 1, r, 0.006), at(a, r + 0.9, 0.006), 0.0045);
     }
   // the floats, on a line that winds over it
   faces.use(SURFACE.paint, FLOAT[Math.floor(chance(4) * FLOAT.length)], 0.5);

@@ -19,7 +19,7 @@ const IRON = C(0x3a3733),
   DARK = [0.012, 0.012, 0.013],
   STONE = C(0x77746c),
   LEAF = [0x7a5a2c, 0x8a7a3a, 0x5c4326, 0x9a6a2e].map(colour => C(colour)),
-  SCRAP = [0xe2ded2, 0xd9cfae, 0xb3261e, 0xc9d2d6, 0x31507a].map(colour => C(colour)),
+  SCRAP = [0xc9c4b6, 0xbcae8c, 0x9a4a40, 0xb4bcc0, 0x5d6b7e, 0xd2cdc0].map(colour => C(colour)),
   END = C(0xcfa468),
   ASH = C(0xd9d6cf);
 
@@ -129,13 +129,13 @@ export function litter(
   for (let i = 0; i < scraps; i++) {
     const at = place();
     faces.use(SURFACE.paint, SCRAP[Math.floor(chance(n, 4) * SCRAP.length)], 0.6);
-    flat(at, 0.03 + 0.045 * chance(n, 9), 0.02 + 0.03 * chance(n, 10), 0.014);
+    flat(at, 0.02 + 0.04 * chance(n, 9), 0.014 + 0.026 * chance(n, 10), 0.014);
   }
   for (let i = 0; i < cups; i++) {
     const { u, out, turn } = place(),
       up = 0.036 + u * falls[0] + out * falls[1],
       [cos, sin] = [Math.cos(turn), Math.sin(turn)];
-    faces.use(SURFACE.paint, SCRAP[i % 2 ? 2 : 0], 0.4);
+    faces.use(SURFACE.paint, SCRAP[i % 2 ? 2 : 5], 0.4);
     faces.bar([u, up, out], [u + cos * 0.09, up, out + sin * 0.09], 0.034);
   }
 }

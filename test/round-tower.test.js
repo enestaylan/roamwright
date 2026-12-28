@@ -37,3 +37,15 @@ test('every part of it may be left out or told anew', () => {
   assert.ok(domed.out(watch.shaft.high + 14, watch.shaft.high + 16) > whole.out(watch.shaft.high + 14, watch.shaft.high + 16) + 0.5);
   assert.equal(measured({ ...watch, openings: [{ up: 5, count: 3, size: [1, 2] }] }).panes, whole.panes / 43 * 3); // prettier-ignore
 });
+
+test('the rain runs down under each sill of the shaft, and nowhere else', () => {
+  const dirty = form => {
+    const { kind } = buildRoundTower({ x: 0, y: 0, z: 0 }, form).walls.parts();
+    return Array.from({ length: kind.length / 4 }, (_, i) => kind[i * 4 + 2]).filter(Boolean).length;
+  };
+  const shaft = { radius: 8, high: 30, stuff: ['rubble', 0x8d8474, 0.8] },
+    opening = { up: 12, size: [1, 2] };
+  assert.equal(dirty({ shaft }), 0);
+  const [one, four] = [1, 4].map(count => dirty({ shaft, openings: [{ ...opening, count }] }));
+  assert.ok(one >= 4 && four > one * 3, `${one}, ${four}`);
+});

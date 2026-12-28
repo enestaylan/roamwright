@@ -71,8 +71,8 @@ const walls = /* glsl */ `
   } else if (${is('rubble')}) {
     // broken stones laid as they fit: rows that wander, each stone its own length and shade, their corners worn round, lime between them
     // and in patches of a few metres what was mended in another age: with small stuff, or with great squared blocks, greyer or redder than the rest
-    vec2 ragged = vec2(mid.r + broad.g, mid.g + broad.b) - 1.0; float mended = cityHash(floor((q + 0.9 * ragged) / vec2(3.7, 2.3)) + seed * 1.3), small = step(0.8, mended), great = step(mended, 0.2);
-    vec2 cell = vec2(0.43, 0.255) * (1.0 - 0.4 * small + 0.5 * great), p = (q + 0.07 * (vec2(mid.r, mid.g) - 0.5) + (0.3 - 0.24 * great) * (vec2(broad.g, broad.r) - 0.5)) / cell;
+    vec2 ragged = 2.0 * vec2(broad.g, broad.b) - 1.0; float mended = cityHash(floor((q + 0.9 * ragged) / vec2(3.7, 2.3)) + seed * 1.3), small = step(0.8, mended), great = step(mended, 0.2);
+    vec2 cell = vec2(0.43, 0.255) * (1.0 - 0.4 * small + 0.5 * great), p = (q + 0.03 * (vec2(mid.r, mid.g) - 0.5) + (0.3 - 0.24 * great) * (vec2(broad.g, broad.r) - 0.5)) / cell;
     vec3 row = cityUneven(p.y, seed), one = cityUneven(p.x + 7.3 * cityHash(vec2(row.x, seed)), row.x * 1.7 + seed);
     vec2 e = vec2(min(one.y, one.z), min(row.y, row.z)) * cell; float edge = 0.045 - length(max(vec2(0.045) - e, 0.0)), far = smoothstep(0.3, 1.1, pixel / cell.y);
     float h = cityHash(vec2(one.x, row.x) + seed), lot = fract(h * 7.31), joint = mix(cityJoint(edge, 0.005 + 0.013 * mid.b, pixel), 0.1, smoothstep(0.25, 0.7, pixel / cell.y));
@@ -83,7 +83,7 @@ const walls = /* glsl */ `
     body = mix(body * tone, vec3(0.3, 0.27, 0.225) * (0.66 + 0.68 * mid.g), joint * 0.8); tone = vec3(1.0);
     // dark where the rain has run for ages, pale where the lime was washed out over it, green and black low down
     float ran = smoothstep(0.5, 0.78, streak.r * 0.75 + broad.g * 0.3), damp = level ? 0.0 : 1.0 - smoothstep(0.3, 3.6, vL.y - vStreet + 2.4 * (broad.r - 0.5));
-    body *= 1.0 - 0.42 * wear * ran; body = mix(body, vec3(0.36, 0.34, 0.3), 0.3 * wear * smoothstep(0.6, 0.85, streak.g) * (1.0 - ran));
+    body *= 1.0 - 0.26 * wear * ran; body = mix(body, vec3(0.36, 0.34, 0.3), 0.3 * wear * smoothstep(0.6, 0.85, streak.g) * (1.0 - ran));
     body = mix(body, vec3(0.05, 0.062, 0.028), damp * wear * smoothstep(0.42, 0.72, broad.b * 0.6 + mid.b * 0.4) * 0.6);
     relief = (1.0 - joint) * smoothstep(-0.01, 0.045, edge) * (0.6 + 0.28 * mid.r + 0.12 * fine.g); cityRough = 0.94; cityStands = 0.024;
   } else if (${is('concrete')}) {
@@ -95,13 +95,13 @@ const walls = /* glsl */ `
     tone *= 1.0 - 0.12 * smoothstep(0.55, 0.9, mid.b) * wear;
     relief = (1.0 - joint) * (1.0 - hole) * (0.9 + 0.1 * fine.r); cityRough = 0.86; cityStands = 0.004;
   } else if (${is('render')}) {
-    float crack = smoothstep(0.9, 0.97, broad.a) * wear * (1.0 - afar), old = smoothstep(0.55, 0.92, wear), gone = smoothstep(0.7, 0.74, broad.r * 0.6 + mid.r * 0.4 + wear * 0.1 + 0.055 * old);
+    float crack = smoothstep(0.9, 0.97, broad.a) * wear * (1.0 - afar), old = smoothstep(0.55, 0.92, wear), gone = smoothstep(0.7, 0.74, broad.r * 0.6 + mid.r * 0.4 + wear * 0.1 + 0.036 * old);
     // a coat that is kept clean is of one shade; it clouds with the years
     tone *= mix(1.0, (0.84 + 0.3 * broad.g) * (0.92 + 0.16 * mid.r), 0.25 + 0.75 * smoothstep(0.0, 0.3, wear)) * (0.95 + 0.1 * fine.g) * (1.0 - 0.4 * crack);
     // where it has come off: the coarse coat under it, and in the midst of a great hole the bricks
     body = mix(body, vec3(0.34, 0.31, 0.28), gone * wear * 0.8);
     if (gone * old > 0.01) { vec2 size = vec2(0.225, 0.075), c = q / size; c.x += 0.5 * mod(floor(c.y), 2.0);
-      float bare = old * smoothstep(0.755, 0.785, broad.r * 0.6 + mid.r * 0.4 + wear * 0.1 + 0.055 * old), joint = cityJoints(fract(c), size, 0.006, pixel);
+      float bare = old * smoothstep(0.755, 0.785, broad.r * 0.6 + mid.r * 0.4 + wear * 0.1 + 0.036 * old), joint = cityJoints(fract(c), size, 0.006, pixel);
       body = mix(body, mix(vec3(0.27, 0.115, 0.07) * (0.7 + 0.5 * cityHash(floor(c) + seed)), vec3(0.33, 0.3, 0.26), joint * 0.8), bare); }
     // here and there a patch of newer coat
     tone *= 1.0 + 0.1 * step(0.9, cityHash(floor(q / vec2(3.1, 2.3)) + seed)) * step(0.35, wear);
@@ -163,7 +163,7 @@ const walls = /* glsl */ `
     if (level) {
       // where it is walked and worked on: slabs mended in another stone, oil, rust from the chains, what was trodden in, and here and there water from the boats
       float oil = smoothstep(0.62, 0.8, vast.b * 0.45 + broad.b * 0.55) * smoothstep(0.35, 0.65, mid.r), trod = cityHash(floor(vL.xz * 2.3) + 3.0); vec2 at = fract(vL.xz * 2.3) - 0.3 - 0.4 * vec2(trod, fract(trod * 9.0));
-      tone *= (1.0 + 0.22 * step(0.94, h) - 0.2 * step(h, 0.07)) * (1.0 - 0.42 * oil) * (1.0 - 0.36 * step(0.72, trod) * (1.0 - smoothstep(0.03, 0.05 + pixel * 2.0, length(at))));
+      tone *= mix(1.0, 1.0 / (0.78 + 0.4 * h), 0.6) * (1.0 + 0.1 * step(0.94, h) - 0.12 * step(h, 0.07)) * (1.0 - 0.42 * oil) * (1.0 - 0.36 * step(0.72, trod) * (1.0 - smoothstep(0.03, 0.05 + pixel * 2.0, length(at))));
       tone = mix(tone, tone * vec3(1.12, 0.9, 0.72), smoothstep(0.66, 0.84, broad.g * 0.7 + mid.g * 0.3)); tone *= 0.86 + 0.28 * smoothstep(0.3, 0.7, vast.r);
       float spilt = smoothstep(0.66, 0.7, vast.g * 0.35 + broad.r * 0.5 + mid.b * 0.15 + 0.12 * joint); tone *= 1.0 - 0.38 * spilt; cityRough = mix(cityRough, 0.22, spilt * 0.8);
     }

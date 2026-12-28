@@ -153,7 +153,12 @@ function wayFinder(ways, reach) {
 function roleAt([x, z], out, own, { houseAt, wayBy, squares }) {
   if (houseAt(x + out[0] * TOUCH, z + out[1] * TOUCH, own) >= 0) return 'party';
   const [px, pz] = [x + out[0] * 1.5, z + out[1] * 1.5];
-  if (squares.some(square => insidePolygon(square, px, pz))) return 'street';
+  // a square lies before it at once, or beyond a verge as broad as a street's may be
+  for (const away of [1.5, VERGE * 0.6, VERGE]) {
+    const [sx, sz] = [x + out[0] * away, z + out[1] * away];
+    if (houseAt(sx, sz, own) >= 0) break;
+    if (squares.some(square => insidePolygon(square, sx, sz))) return 'street';
+  }
   const at = wayBy(px, pz);
   if (!at) return 'court';
   // a street behind another house is none of this side's, nor one that lies behind its own back

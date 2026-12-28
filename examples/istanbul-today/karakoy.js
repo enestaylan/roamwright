@@ -19,7 +19,9 @@ const setts = (name, width, line) => ({ ...(name && { name }), width, surface: '
 export const STREETS_BELOW = [
   setts('Fermeneciler Caddesi', 7.4, '-240,352 -190,360 -110,362 30,362'),
   setts('Kemankeş Caddesi', 8, '92,351 144,347 194,336 256,318'),
-  ...['-150,322 -150,392', '-75.5,320 -75.5,399', '-4,324 -4,399', '144,292 144,424', '194,288 194,408'].map(line => setts('', 5.6, line)),
+  ...['-150,322 -150,392', '-75.5,320 -75.5,397.8', '-4,324 -4,397.8', '144,292 144,421.4', '194,288 194,407'].map(line =>
+    setts('', 5.6, line),
+  ),
 ];
 
 const [HEAD, FAR_END] = readMapLine(BRIDGES.galata.line),
@@ -88,7 +90,7 @@ export const gradesBelow = shoreAt => [
     blend: 52,
   },
   {
-    points: [byBridge(CAUSEWAY.from - 4, half), ...HEAD_SQUARE.slice(2, -2), byBridge(CAUSEWAY.from - 4, -half)],
+    points: [byBridge(CAUSEWAY.from + 4, half), ...HEAD_SQUARE.slice(2, -2), byBridge(CAUSEWAY.from + 4, -half)],
     y: LEVELS.bridge,
     blend: 24,
     firm: true,
@@ -124,8 +126,8 @@ const HANS = [
   ],
   BANKS = [
     { weight: 3, use: 'office', style: { like: 'bank', extras: {} }, ages: [95, 130], storeys: [4, 6] },
-    { weight: 3, use: 'home', style: { like: 'apartment', ...WORN }, ages: [95, 140], storeys: [4, 6] },
-    { weight: 2, use: 'home', style: 'infill', ages: [8, 40], storeys: [4, 6] },
+    { weight: 3, use: 'home', style: { like: 'apartment', ...WORN, grounds: [['shop', 1]] }, ages: [95, 140], storeys: [4, 6] },
+    { weight: 2, use: 'home', style: { like: 'infill', ...WORN, grounds: [['shop', 1]] }, ages: [8, 40], storeys: [4, 6] },
   ];
 const west = (outline, more) => ({ outline: readMapLine(outline), widths: [7, 13], depth: 12, kinds: HANS, ...more }),
   east = (outline, more) => ({ outline: readMapLine(outline), widths: [12, 22], depth: 16, kinds: BANKS, ...more });
