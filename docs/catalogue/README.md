@@ -978,9 +978,9 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [boats that put out from their berths, sail a lake or a bay, and come home](place.md#boats-that-put-out-from-their-berths-sail-a-lake-or-a-bay-and-come-home): `openWaterCourse`
 - [boulders, dead trees, driftwood or scrub scattered over open country, each on the ground and off the road](place.md#boulders-dead-trees-driftwood-or-scrub-scattered-over-open-country-each-on-the-ground-and-off-the-road): `strewThings`
 - [bring a settlement's detail in and out as one on approach](place.md#bring-a-settlements-detail-in-and-out-as-one-on-approach): `settlementDetail`
+- [buildings of a world that one walks into](place.md#buildings-of-a-world-that-one-walks-into): `standWorldPremises`
 - [buildings of my own kinds on a stage, from a list, with what stops a visitor](place.md#buildings-of-my-own-kinds-on-a-stage-from-a-list-with-what-stops-a-visitor): `raiseHouses`
 - [buildings one can enter, told by a soft light on their edges](place.md#buildings-one-can-enter-told-by-a-soft-light-on-their-edges): `createDoorwayLights`
-- [buildings one walks into, in a world made by `createWorld`](place.md#buildings-one-walks-into-in-a-world-made-by-createworld): `standWorldPremises`
 - [candles, lamps and torches in a room, and light from nowhere to be seen](place.md#candles-lamps-and-torches-in-a-room-and-light-from-nowhere-to-be-seen): `lightReaching`
 - [cars that drive about a town, keep their distance and stop at the lights](place.md#cars-that-drive-about-a-town-keep-their-distance-and-stop-at-the-lights): `createStreetTraffic`
 - [carts and wagons that roll along a road](place.md#carts-and-wagons-that-roll-along-a-road): `createVehicleTrains`

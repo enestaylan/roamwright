@@ -20,7 +20,7 @@
  * ```
  *
  * @level place
- * @need buildings one walks into, in a world made by `createWorld`
+ * @need buildings of a world that one walks into
  * @module
  */
 import * as THREE from 'three';
