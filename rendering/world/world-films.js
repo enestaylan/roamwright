@@ -296,6 +296,7 @@ export function createWorldFilms({
  * @param {object} world What `createWorld` has made so far: its `land`, `spaces`, `sky`, `picture`, `sound`, `people` and `workers`.
  * @param {object[]} films Those with a `cast`.
  * @param {object} [more] For `createFilmStage`, over what the world gives it.
+ * @param {object} [more.effects] Of the film, over the depth of the picture that it is given.
  * @returns {Promise<object>} As `createFilmStage` (`rendering/films/film-stage.js`) returns it.
  */
 export async function raiseFilmStage(world, films, { effects, ...more } = {}) {

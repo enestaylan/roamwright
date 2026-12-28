@@ -37,7 +37,7 @@ export const GRASS_FLOWERS = Object.freeze({
     fair: Object.freeze(['daisy', 'dandelion', 'clover', 'yarrow', 'poppy']),
     dry: Object.freeze(['yarrow', 'plantain', 'harebell']),
   }),
-  steppe: Object.freeze({
+  bunches: Object.freeze({
     damp: Object.freeze(['plantain', 'dandelion']),
     fair: Object.freeze(['yarrow', 'globeThistle']),
     dry: Object.freeze(['thistle', 'everlasting', 'globeThistle']),

@@ -1349,7 +1349,7 @@ meadow.update(); // each frame
 
 ## Grass over the open country of a world that has no fields there
 
-`createOpenGrass` of `geometry/plants/open-grass.js`. The grass of an open country, cell by cell round the eye: from what its ground is like at a place it says which tuft stands there, how high, how dry and in what colour, and what else has its place among them: tide wrack on a shore, a wood's ferns, flowers, dead leaves where nothing grows. What a tuft patch asks (`rendering/plants/plant-tuft-patch.js`). Three to begin from: `OPEN_GRASS.meadow`; `OPEN_GRASS.steppe`, whose grass stands in thin bunches, cured to straw; and `OPEN_GRASS.lawn`, mown short. Worker-safe, and nothing is allocated for a tuft.
+`createOpenGrass` of `geometry/plants/open-grass.js`. The grass of an open country, cell by cell round the eye: from what its ground is like at a place it says which tuft stands there, how high, how dry and in what colour, and what else has its place among them: tide wrack on a shore, a wood's ferns, flowers, dead leaves where nothing grows. What a tuft patch asks (`rendering/plants/plant-tuft-patch.js`). Four to begin from: `OPEN_GRASS.meadow`; `OPEN_GRASS.steppe`, whose grass stands in thin bunches, cured to straw, and `OPEN_GRASS.bunches`, the same on ground as `createNaturalCover` tells it, green where it is damp; and `OPEN_GRASS.lawn`, mown short. Worker-safe, and nothing is allocated for a tuft.
 
 ```js
 import { createOpenGrass } from 'roamwright/geometry/plants/open-grass.js';

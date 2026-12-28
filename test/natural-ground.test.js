@@ -2,7 +2,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
 import { COUNTRIES, createNaturalCover, paintNaturalCover } from '../geometry/land/natural-cover.js';
+import { createNoise } from '../math/numbers/noise.js';
+import { createHash } from '../math/numbers/random.js';
 import { createNaturalGround } from '../rendering/land/natural-ground.js';
+import { createOpenGrass, OPEN_GRASS } from '../geometry/plants/open-grass.js';
 import { growGrass } from '../rendering/plants/grass-about.js';
 
 const mean = (cover, x0, z0, side = 20) => {
@@ -57,6 +60,24 @@ test('ground is painted anew where a world has since built, and the last asked f
   assert.equal(ground.cover().at(5, 5, [])[3], 0);
   await Promise.all([ground.paint(), ground.paint([{ x: 5, z: 5, radius: 4, worn: 1 }])]);
   assert.equal(ground.cover().at(5, 5, [])[3], 1);
+});
+
+test('every country bears its grass, in colours that are numbers', () => {
+  const hash = createHash(3),
+    { vnoise: noise } = createNoise(5),
+    tuft = {};
+  for (const country of Object.keys(COUNTRIES)) {
+    const { at: coverAt, colorAt, grass } = createNaturalCover({ country }),
+      tuftAt = createOpenGrass({ look: OPEN_GRASS[grass], noise, ground: () => 2, depth: () => -9, coverAt, colorAt });
+    let blades = 0;
+    for (let i = 0; i < 2500; i++) {
+      const [x, z] = [(i % 50) * 3, Math.floor(i / 50) * 3];
+      if (!tuftAt(x, z, hash(x, z, 1), hash(x, z, 2), x, z, tuft, 0.36)) continue;
+      assert.ok(tuft.r > 0 && tuft.g > 0 && tuft.b > 0, `${country} at ${x}, ${z}: ${tuft.r}`);
+      if (tuft.plant !== 'litter') blades++;
+    }
+    assert.ok(blades > (country === 'waste' ? 200 : 900), `${country}: ${blades} of 2500 cells`);
+  }
 });
 
 test('grass stands on the country and not where it is worn or closed', () => {
