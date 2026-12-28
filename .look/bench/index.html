@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>bench</title>
+    <script type="importmap">
+      {"imports":{"three":"../../node_modules/three/build/three.module.js","three/addons/":"../../node_modules/three/examples/jsm/","roamwright":"../../index.js","roamwright/":"../../"}}
+    </script>
+  </head>
+  <body>
+    <script type="module">
+      const q = new URLSearchParams(location.search);
+      const { default: run } = await import('./' + (q.get('p') ?? 'small') + '.js');
+      await run(q);
+    </script>
+  </body>
+</html>

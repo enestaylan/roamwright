@@ -1,0 +1,16 @@
+{
+  "ready": "window.world?.loop",
+  "shots": [
+    {
+      "js": "[...document.querySelectorAll('button')].find(b=>/enter/i.test(b.textContent))?.click(); const v=window.world.visitor; world.sky.letPass(false); [world.homes.length, Object.keys(v).join(' ')]",
+      "name": "s0",
+      "wait": 3500
+    },
+    {
+      "name": "s1",
+      "js": "{const w=window.world,h=w.homes[0],c=w.camera; const g=w.ground(h.x,h.z)??0; w.visitor.update=()=>{c.position.set(h.x+Math.sin(h.ry??0)*13+4,g+3,h.z+Math.cos(h.ry??0)*13+3);c.lookAt(h.x,g+3.5,h.z);}; JSON.stringify(h).slice(0,300)}",
+      "wait": 2500
+    },
+    { "name": "s2", "js": "window.world.sky.setHour(20.8)", "wait": 3500 }
+  ]
+}
