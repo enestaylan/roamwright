@@ -175,7 +175,14 @@ const grounds = /* glsl */ `
     tone *= 1.0 - 0.28 * smoothstep(0.55, 0.8, broad.b) * smoothstep(0.4, 0.7, mid.r);
     relief = (1.0 - joint) * (0.9 + 0.1 * fine.g); cityRough = 0.85; cityStands = 0.006;
   } else if (${is('setts')}) {
-    vec2 size = vec2(0.2, 0.11), c = q.xy / size; c.x += 0.5 * mod(floor(c.y), 2.0);
+    // in rows across the way; of seed 2 small cubes in arcs that lean on one another, bay beside bay; of seed 3 cubes in plain rows
+    vec2 size = vec2(0.2, 0.11), c = q.xy / size;
+    if (seed == 2.0) {
+      float bay = q.x / 1.5, aside = (fract(bay) - 0.5) * 1.5, radius = 1.07; size = vec2(0.106);
+      c = vec2(asin(aside / radius) * radius, q.y - sqrt(radius * radius - aside * aside) + 0.05 * mod(floor(bay), 2.0)) / size + vec2(37.0 * floor(bay), 0.0);
+      c.y += 0.16 * (texture2D(uDetail, q * 0.31).r - 0.5);
+    } else if (seed == 3.0) size = vec2(0.1), c = q / size;
+    c.x += 0.5 * mod(floor(c.y), 2.0);
     vec2 f = fract(c); float joint = cityJoints(f, size, 0.009, pixel), far = smoothstep(0.3, 1.1, pixel / size.y), h = cityHash(floor(c));
     float crown = 1.0 - pow(max(abs(f.x - 0.5), abs(f.y - 0.5)) * 2.0, 4.0);
     tone *= mix(0.68 + 0.6 * h, 0.98, far) * (0.8 + 0.4 * broad.r) * (1.0 - 0.62 * joint); relief = (1.0 - joint) * mix(crown, 1.0, far); cityRough = 0.72; cityStands = 0.02;

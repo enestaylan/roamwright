@@ -40,8 +40,10 @@ export const GROUND_FIELDS = Object.freeze({
   surface: Object.keys(SURFACE),
   colour: 'colour',
   'wear?': 'number',
-  'seed?': 'number', // what the surface makes of it: another pattern, lanes on a road
+  'seed?': 'number', // what the surface makes of it: lanes on a road; `flags` of 1, 2 or 3 of three sizes; `setts` of 2 in arcs, of 3 as cubes in rows
   'turn?': 'number', // radians its pattern is turned by
+  'follows?': 'flag', // or it follows the bends of its line: rows of setts across a street, lanes along a road
+  'about?': 'number[]', // or it runs round a place: [x, z], and the metres from it at which its stones have their own breadth
   'y?': 'number', // its own height
   'rise?': 'number', // or how much higher than the land it lies
   'group?': 'text', // no edge between two of one group
@@ -66,6 +68,22 @@ const inConvex = (part, x, z) => {
 };
 
 const keyOf = (i, j) => i * 8192 + j;
+
+// Where a point lies in its stuff's pattern, metres; `near` is a corner of the same piece, for a pattern that runs round a place to count its turns from.
+function patternOf({ turn = 0, about }, lies, near) {
+  if (about) {
+    const [x0, z0, reach] = about,
+      first = Math.atan2(near[1] - z0, near[0] - x0);
+    return (x, z) => {
+      const past = Math.atan2(z - z0, x - x0) - first;
+      return [(first + Math.atan2(Math.sin(past), Math.cos(past))) * reach, Math.hypot(x - x0, z - z0)];
+    };
+  }
+  const [sin, cos] = [Math.sin(lies?.turn ?? turn), Math.cos(lies?.turn ?? turn)],
+    [x0, z0] = lies?.at ?? [0, 0],
+    along = lies?.along ?? 0;
+  return (x, z) => [(x - x0) * cos + (z - z0) * sin, along + (z - z0) * cos - (x - x0) * sin];
+}
 
 /**
  * @param {object} options
@@ -140,15 +158,17 @@ export function layGround({
 
   // ── What is laid ──
   for (const area of areas) {
-    const { parts, sides } = area.points ? { parts: convexParts(area.points), sides: null } : wayGround(area.line, area.width),
+    const { parts, sides, lies } = area.points ? { parts: convexParts(area.points) } : wayGround(area.line, area.width),
       cuts = (area.holes ?? []).map(hole => cleanOutline(hole));
     lines.set(area, [
       ...(sides ? sides.map(line => ({ line, closed: false })) : [{ line: cleanOutline(area.points), closed: true }]),
       ...cuts.map(hole => ({ line: [...hole].reverse(), closed: true })),
     ]);
     const by = cuts.flatMap(convexParts);
-    for (const part of parts)
-      for (const left of by.reduce((list, cut) => list.flatMap(each => cutBy(each, cut).outside), [part])) file(pieces, left, { area });
+    parts.forEach((part, i) => {
+      const row = { area, lies: area.follows && lies ? lies[i] : null };
+      for (const left of by.reduce((list, cut) => list.flatMap(each => cutBy(each, cut).outside), [part])) file(pieces, left, row);
+    });
   }
   const stairs = flights.map(flight =>
     layFlight({
@@ -235,10 +255,10 @@ export function layGround({
       long = Math.hypot(dx, 1, dz);
     return [-dx / long, 1 / long, -dz / long];
   }
-  function layPiece(faces, part, area) {
-    const { surface, colour, wear = 0.4, seed = 0, turn = 0 } = area ?? base,
-      [sin, cos] = [Math.sin(turn), Math.cos(turn)],
-      corners = part.map(([x, z]) => [[x, heightOf(area, x, z), z], lieOf(x, z, area), [x * cos + z * sin, z * cos - x * sin]]);
+  function layPiece(faces, part, area, lies) {
+    const { surface, colour, wear = 0.4, seed = 0 } = area ?? base,
+      placed = patternOf(area ?? base, lies, part[0]),
+      corners = part.map(([x, z]) => [[x, heightOf(area, x, z), z], lieOf(x, z, area), placed(x, z)]);
     faces.use(SURFACE[surface], paint(faces, colour), wear, seed);
     // two triangles at a time, round its first corner
     for (let i = 1; i + 1 < corners.length; i += 2) {
@@ -261,10 +281,10 @@ export function layGround({
   function laySquare(faces, x, z) {
     let left = [[[x, z], [x, z + cell], [x + cell, z + cell], [x + cell, z]]]; // prettier-ignore
     for (const { part } of overSquare(beds, x, z)) left = left.flatMap(each => cutBy(each, part).outside);
-    for (const { part, area } of [...overSquare(pieces, x, z)].sort((a, b) => b.order - a.order)) {
+    for (const { part, area, lies } of [...overSquare(pieces, x, z)].sort((a, b) => b.order - a.order)) {
       left = left.flatMap(each => {
         const { inside, outside } = cutBy(each, part);
-        if (inside && !area.isHole && !area.stepAt) layPiece(faces, inside, area);
+        if (inside && !area.isHole && !area.stepAt) layPiece(faces, inside, area, lies);
         return outside;
       });
       if (!left.length) return;

@@ -196,8 +196,9 @@ const ROUND = 0.6, // radians a way may bend before its outer side is rounded, n
  *
  * @param {number[][]} line `[x, z]` points.
  * @param {number} width Metres.
- * @returns {{ parts: number[][][], sides: number[][][] }} Convex pieces that together are it, which overlap at sharp bends; and its two sides as lines, each with
- *   the way to its left as one goes along it, as an outline has what it holds.
+ * @returns {{ parts: number[][][], sides: number[][][], lies: { at: number[], turn: number, along: number }[] }} Convex pieces that together are it, which overlap at sharp
+ *   bends; its two sides as lines, each with the way to its left as one goes along it, as an outline has what it holds; and how each piece lies: a point of the
+ *   line, how far along it that is, and the radians by which the plan is turned to have the way run along its second axis.
  */
 export function wayGround(line, width) {
   const half = width / 2,
@@ -205,7 +206,11 @@ export function wayGround(line, width) {
     // two rows of points, over the way's left and its right as one goes along it
     rows = { left: [], right: [] },
     at = (p, angle, reach) => [p[0] + Math.cos(angle) * reach, p[1] + Math.sin(angle) * reach],
-    parts = [];
+    parts = [],
+    lies = [],
+    far = [0]; // how far along it each point is
+  for (let i = 1; i < points.length; i++)
+    far.push(far[i - 1] + Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]));
   for (let i = 0; i < points.length; i++) {
     const point = points[i],
       before = i ? Math.atan2(point[1] - points[i - 1][1], point[0] - points[i - 1][0]) : null,
@@ -227,15 +232,21 @@ export function wayGround(line, width) {
       const isOuter = turn > 0 === side < 0;
       rows[name].push(fan.length && isOuter ? fan.map(angle => at(point, angle + side, half)) : [at(point, middle + side, reach)]);
     }
-    if (fan.length) parts.push(cleanOutline([point, ...rows[turn > 0 ? 'left' : 'right'][i]]));
+    if (!fan.length) continue;
+    parts.push(cleanOutline([point, ...rows[turn > 0 ? 'left' : 'right'][i]]));
+    lies.push({ at: point, turn: middle - Math.PI / 2, along: far[i] });
   }
   for (let i = 0; i + 1 < points.length; i++) {
-    const [l0, l1, r0, r1] = [rows.left[i].at(-1), rows.left[i + 1][0], rows.right[i].at(-1), rows.right[i + 1][0]];
+    const [l0, l1, r0, r1] = [rows.left[i].at(-1), rows.left[i + 1][0], rows.right[i].at(-1), rows.right[i + 1][0]],
+      turn = Math.atan2(points[i + 1][1] - points[i][1], points[i + 1][0] - points[i][0]) - Math.PI / 2;
     for (const part of [
       [points[i], l0, l1, points[i + 1]],
       [points[i], r0, r1, points[i + 1]],
     ])
-      parts.push(...convexParts(part));
+      for (const piece of convexParts(part)) {
+        parts.push(piece);
+        lies.push({ at: points[i], turn, along: far[i] });
+      }
   }
-  return { parts, sides: [rows.right.flat(), rows.left.flat().reverse()] };
+  return { parts, lies, sides: [rows.right.flat(), rows.left.flat().reverse()] };
 }
