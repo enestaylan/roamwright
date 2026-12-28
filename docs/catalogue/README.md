@@ -150,6 +150,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a blade along a line of my own](part.md#a-blade-along-a-line-of-my-own): `forgeBlade`
 - [a blade pieced together from shards, mottled, frosted or spotted with blood](part.md#a-blade-pieced-together-from-shards-mottled-frosted-or-spotted-with-blood): `piecedBlade`
 - [a blanket over a sleeper, a wounded man or a bed that is not slept in](part.md#a-blanket-over-a-sleeper-a-wounded-man-or-a-bed-that-is-not-slept-in): `blanketOver`
+- [a blind for a window: a roller, slats or upright strips](part.md#a-blind-for-a-window-a-roller-slats-or-upright-strips): `windowBlind`
 - [a board game with cups and stones, a pile of counters or coins, or a playing card with a picture on it](part.md#a-board-game-with-cups-and-stones-a-pile-of-counters-or-coins-or-a-playing-card-with-a-picture-on-it): `pitBoard`
 - [a boat with a lateen sail](part.md#a-boat-with-a-lateen-sail): `lateenMast`
 - [a bone, a rib cage, a skeleton of my own](part.md#a-bone-a-rib-cage-a-skeleton-of-my-own): `ribcage`
@@ -462,6 +463,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a skull of my own, of a person or a beast](part.md#a-skull-of-my-own-of-a-person-or-a-beast): `beastSkull`
 - [a slaughtered sheep, a goat or game hung up by its hind legs](part.md#a-slaughtered-sheep-a-goat-or-game-hung-up-by-its-hind-legs): `strungBeast`
 - [a sleeping gallery on a flat roof](part.md#a-sleeping-gallery-on-a-flat-roof): `galleryParts`
+- [a smoke detector, a camera, an air vent, an air conditioner, a cable duct or a waste bin](part.md#a-smoke-detector-a-camera-an-air-vent-an-air-conditioner-a-cable-duct-or-a-waste-bin): `ceilingHead`
 - [a smooth face of rock before a land's own steep wall](part.md#a-smooth-face-of-rock-before-a-lands-own-steep-wall): `rolledWall`
 - [a spider's web across a street, a gorge or a ruined tower, seen from below or from far off](part.md#a-spiders-web-across-a-street-a-gorge-or-a-ruined-tower-seen-from-below-or-from-far-off): `buildHungWeb`
 - [a spiders' lair, or someone wrapped in web](part.md#a-spiders-lair-or-someone-wrapped-in-web): `createSilkFall`
@@ -1076,6 +1078,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [the same face for somebody in all their clothes and years, and faces for everybody else](place.md#the-same-face-for-somebody-in-all-their-clothes-and-years-and-faces-for-everybody-else): `giveKnownPeople`
 - [the small rooms down both sides of a hallway, one behind each door](place.md#the-small-rooms-down-both-sides-of-a-hallway-one-behind-each-door): `hallwayRooms`
 - [the stone quays of a place from its map, and the water of its rivers](place.md#the-stone-quays-of-a-place-from-its-map-and-the-water-of-its-rivers): `buildMapQuays`
+- [the switches, sockets, blinds, radiators, signs and detectors of every room of a house, without naming their places](place.md#the-switches-sockets-blinds-radiators-signs-and-detectors-of-every-room-of-a-house-without-naming-their-places): `dressRoom`
 - [the traffic lights of a town, lit](place.md#the-traffic-lights-of-a-town-lit): `createSignalLamps`
 - [the trees along the pavements of a town of today](place.md#the-trees-along-the-pavements-of-a-town-of-today): `createStreetTrees`
 - [the water and the jets of a fountain, a basin or a pool of any outline](place.md#the-water-and-the-jets-of-a-fountain-a-basin-or-a-pool-of-any-outline): `createBasinWater`

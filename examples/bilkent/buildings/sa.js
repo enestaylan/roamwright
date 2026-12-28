@@ -8,7 +8,7 @@
  *
  * @module
  */
-import { board, hose, seats } from '../dress.js';
+import { DRESSED, board, hose, seats } from '../dress.js';
 import { CHANGES, DAY, EVENING, LECTURES, OFFICE } from '../hours.js';
 import { SCIENCE } from '../notices.js';
 
@@ -186,7 +186,8 @@ export default {
     ], // the last five round its tower // prettier-ignore
   ],
   style: {
-    wall: { surface: 'paint', colour: WHITE, wear: 0.1 },
+    ...DRESSED,
+    wall: { surface: 'paint', colour: WHITE, wear: 0.1, skirting: { colour: 0x8c8a84, surface: 'granite' } },
     floor: { surface: 'tile', colour: 0xc2beb4, wear: 0.2 },
     rail: { high: 1.02, colour: WHITE, hand: OAK, filled: true },
     door: { color: 0x8d6a45 },

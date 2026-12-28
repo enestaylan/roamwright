@@ -8,7 +8,7 @@
  *
  * @module
  */
-import { board, hose, pots, seats } from '../dress.js';
+import { DRESSED, board, hose, pots, seats } from '../dress.js';
 import { CHANGES, DAY, EVENING, LECTURES, OFFICE } from '../hours.js';
 import { COMPUTING, LAW } from '../notices.js';
 
@@ -16,6 +16,7 @@ const TRAVERTINE = 0xcfc4ac,
   RENDER = 0xb9b1a0,
   OAK = 0x9a6b3c,
   CREAM = 0xe6dfcd,
+  GREY = 0xa9a79f,
   DARK = 0x2a2c2e,
   SMOOTH = { surface: 'stone', colour: 0xd6ccb6, wear: 0.2 },
   WELL = { x: -6.9, z: -18.75, radius: 2.7 };
@@ -108,6 +109,7 @@ const room = (name, use, corridor, outline, more) => ({ name, use, outline, door
   // one comes into a classroom beside its board
   classroom = (name, corridor, outline) => ({
     ...room(name, LECTURE, corridor, outline),
+    serves: 'classroom',
     towards: '-x',
     sign: name,
     doors: [{ to: corridor, along: 0.88 }],
@@ -179,7 +181,14 @@ export default {
     ...[[-45.5, -27.7], [-49.1, -27.6], [-49.1, -14.8], [-46.1, -14.7], [-46.1, -12.5], [-24.7, -12.5], [-24.7, -9.7], [-26.5, -9.7]], // prettier-ignore
   ],
   style: {
-    wall: { surface: 'panel', colour: CREAM, wear: 0.12 },
+    ...DRESSED,
+    wall: {
+      surface: 'paint',
+      colour: CREAM,
+      wear: 0.12,
+      dado: { high: 1.1, surface: 'paint', colour: GREY },
+      skirting: { colour: 0x9a9184, surface: 'granite' },
+    },
     floor: { surface: 'tile', colour: 0xc6beab, wear: 0.2 },
     rail: { high: 1, colour: 0xe3e0d8, hand: OAK, filled: true },
     door: { color: CREAM },
@@ -200,7 +209,7 @@ export default {
         north: [...named('classroom', 'B10', 'B11'), ...named(undefined, 'archive', 'plant')],
         south: named(undefined, 'storeA', 'storeB', 'storeC'),
         arm: named(undefined, 'storeD', 'storeE', 'storeF'),
-        roundNorth: { name: 'lawBooks', use: BOOKS, doors: ['galleryWest'], sign: 'HUKUK KİTAPLIĞI' },
+        roundNorth: { name: 'lawBooks', use: BOOKS, serves: 'library', doors: ['galleryWest'], sign: 'HUKUK KİTAPLIĞI' },
         roundEast: { name: 'storeG', doors: ['galleryEast'] },
         hall: {},
         over: null,
@@ -217,7 +226,7 @@ export default {
         roundNorth: freeLab('freeLab', 'galleryWest'),
         roundEast: {
           ...{ name: 'cafe', floor: { surface: 'wood', colour: 0x9a7448 }, wall: { surface: 'paint', colour: 0xe9dcc0 } },
-          ...{ use: CAFE, towards: '+z', lamps: { every: 3.2, power: 0.8 } },
+          ...{ use: CAFE, serves: 'café', towards: '+z', lamps: { every: 3.2, power: 0.8 } },
           doors: [{ to: 'galleryEast', along: 0.35, wide: 1.7, leaves: 2, high: 2.3, look: { panes: true, color: 0xa8602c } }],
         },
         hall: {
@@ -239,7 +248,7 @@ export default {
         north: named('classroom', '101', '102', '103', '104'),
         south: named('classroom', '105', '106', '107'),
         arm: [...named('classroom', '108', '109'), ...named('office', 'officeA')],
-        roundNorth: { name: 'practiceCourt', use: COURT, towards: '-x', doors: ['galleryWest'], sign: 'KURGUSAL DURUŞMA' },
+        roundNorth: { name: 'practiceCourt', use: COURT, serves: 'court', towards: '-x', doors: ['galleryWest'], sign: 'KURGUSAL DURUŞMA' },
         roundEast: { name: 'seminarB', use: 'seminarRoom', doors: ['galleryEast'] },
       },
       { stairs: STAIRS, front: { windows: { head: 3.58 } } }, // with those above it, windows two storeys high

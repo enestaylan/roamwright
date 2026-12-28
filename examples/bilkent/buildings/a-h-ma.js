@@ -10,7 +10,7 @@
  *
  * @module
  */
-import { board, hose, picture, pots, seated, seats, studied } from '../dress.js';
+import { DRESSED, board, hose, picture, pots, seated, seats, studied } from '../dress.js';
 import { CHANGES, DAY, EVENING, LECTURES, OFFICE } from '../hours.js';
 import { TRADE } from '../notices.js';
 
@@ -301,7 +301,7 @@ const STAIRS = [
 
 const plan = (letter, floor) => (floor === 0 ? `${letter}Z` : `${letter}${floor}`), // as a floor is written on its doors
   // MA counts its floors from the avenue, a storey higher
-  ma = (floor, ...numbers) => numbers.map(number => `MA-${['', 'Z', '1', '2'][floor]}${number}`),
+  highNames = (floor, ...numbers) => numbers.map(number => `MA-${['', 'Z', '1', '2'][floor]}${number}`),
   offices = (floor, ...uses) => uses.map((use, i) => [`${plan('A', floor)}${i + 10}`, use]);
 
 const upper = floor => ({
@@ -401,7 +401,8 @@ export default {
   ...{ at: [20, 150], y: 5.1, turn: -0.05 },
   outline: [...ALL, ...SOUTH, ...WEST],
   style: {
-    wall: { surface: 'paint', colour: 0xf0eee9, wear: 0.1 },
+    ...DRESSED,
+    wall: { surface: 'paint', colour: 0xf0eee9, wear: 0.1, skirting: { colour: 0x8f8c82, surface: 'granite' } },
     floor: { surface: 'tile', colour: 0xbfbbb0, wear: 0.2 },
     rail: { high: 1.05, colour: 0xf0eee9, hand: 0xe4dcc4 },
     door: { color: DARK },

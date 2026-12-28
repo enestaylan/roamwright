@@ -325,6 +325,25 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
     }
     use(faces, stuff);
     wallRound(faces, { across, up: [band, top], holes, out: offset, step: FIELD });
+    if (stuff.skirting && !room.over) {
+      // the board along the foot of the wall, up to each doorway
+      const { high = 0.1, out: thick = 0.014, ...own } = stuff.skirting === true ? {} : stuff.skirting,
+        doorways = holes.filter(({ v0 }) => v0 < room.y + 0.05).sort((a, b) => a.u0 - b.u0);
+      use(faces, { ...stuff, ...own });
+      let left = across[0];
+      const board = to => {
+        for (let u = left, count = Math.ceil((to - left) / FIELD), i = 0; i < count && to - left > 0.01; i++) {
+          const next = left + ((to - left) * (i + 1)) / count;
+          faces.slab([u, next], [room.y, room.y + high], [offset, offset + thick], SIDE.front + SIDE.top + (i ? 0 : SIDE.left) + (i + 1 < count ? 0 : SIDE.right)); // prettier-ignore
+          u = next;
+        }
+      };
+      for (const { u0, u1 } of doorways) {
+        board(Math.min(u0 - 0.06, across[1]));
+        left = Math.max(left, u1 + 0.06);
+      }
+      board(across[1]);
+    }
     for (const hole of holes) {
       const isDoor = hole.kind !== 'window',
         back = wall.kind !== 'outer' ? 0 : isDoor ? wall.thick / 2 : (hole.sunk ?? 0.18);
@@ -334,43 +353,25 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
     }
   }
   function hangLamps(room, covered, lid) {
-    const { every, colour, power } = room.lamps,
+    const { colour, power } = room.lamps,
       shine = C(colour),
-      stronger = Math.max(1, (lid - lowestUnder(room)) / LAMP_HANGS),
-      hung = [];
-    for (const part of [...covered].sort((a, b) => polygonArea(b) - polygonArea(a))) {
-      const [xs, zs] = [part.map(p => p[0]), part.map(p => p[1])],
-        [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)],
-        [across, down] = [Math.max(1, Math.round((x1 - x0) / every)), Math.max(1, Math.round((z1 - z0) / every))];
-      if (x1 - x0 < 0.6 || z1 - z0 < 0.6) continue;
-      for (let i = 0; i < across; i++)
-        for (let k = 0; k < down; k++) {
-          const x = x0 + ((x1 - x0) * (i + 0.5)) / across,
-            z = z0 + ((z1 - z0) * (k + 0.5)) / down,
-            [long, wide] = x1 - x0 > z1 - z0 ? LAMP : [LAMP[1], LAMP[0]];
-          if (!convexHas(part, x, z) || hung.some(lamp => farFrom(lamp, [x, z]) < every * 0.6)) continue;
-          hung.push([x, z]);
-          faces.place({ x, y: 0, z, ax: 1, az: 0, nx: 0, nz: 1 }, OPEN_SKY);
-          faces.use(SURFACE.metal, C(LAMP_CASE), 0.05, 0);
-          faces.slab(
-            [-long / 2 - 0.03, long / 2 + 0.03],
-            [lid - 0.05, lid],
-            [-wide / 2 - 0.03, wide / 2 + 0.03],
-            SIDE.all - SIDE.top - SIDE.bottom,
-          );
-          faces.use(SURFACE.signal, shine, 0, 0);
-          faces.slab([-long / 2 - 0.03, long / 2 + 0.03], [lid - 0.05, lid], [-wide / 2 - 0.03, wide / 2 + 0.03], SIDE.bottom);
-          lamps.push({
-            x,
-            y: lid - LAMP_LOW * Math.sqrt(stronger),
-            z,
-            r: shine[0],
-            g: shine[1],
-            b: shine[2],
-            power: 1.6 * power * Math.sqrt(stronger),
-            range: LAMP_REACH * Math.min(2, stronger),
-          });
-        }
+      stronger = Math.max(1, (lid - lowestUnder(room)) / LAMP_HANGS);
+    for (const { x, z, long, wide } of lampPlaces(room, covered)) {
+      faces.place({ x, y: 0, z, ax: 1, az: 0, nx: 0, nz: 1 }, OPEN_SKY);
+      faces.use(SURFACE.metal, C(LAMP_CASE), 0.05, 0);
+      faces.slab([-long / 2 - 0.03, long / 2 + 0.03], [lid - 0.05, lid], [-wide / 2 - 0.03, wide / 2 + 0.03], SIDE.all - SIDE.top - SIDE.bottom); // prettier-ignore
+      faces.use(SURFACE.signal, shine, 0, 0);
+      faces.slab([-long / 2 - 0.03, long / 2 + 0.03], [lid - 0.05, lid], [-wide / 2 - 0.03, wide / 2 + 0.03], SIDE.bottom);
+      lamps.push({
+        x,
+        y: lid - LAMP_LOW * Math.sqrt(stronger),
+        z,
+        r: shine[0],
+        g: shine[1],
+        b: shine[2],
+        power: 1.6 * power * Math.sqrt(stronger),
+        range: LAMP_REACH * Math.min(2, stronger),
+      });
     }
   }
 
@@ -395,6 +396,31 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
     else if (isBefore && building.style.rail.filled) buildRail(faces, rail, building.style.rail, { back: false });
   }
   return { faces, panes, windows, lamps, occluders, bounds: box, floors };
+}
+
+/**
+ * Where the flat lamps of a room hang: a grid under each piece of its ceiling.
+ *
+ * @param {{ lamps: { every: number } }} room Of `readBuilding`, one that has lamps.
+ * @param {number[][][]} covered What of it has a ceiling, as convex pieces.
+ * @returns {{ x: number, z: number, long: number, wide: number }[]} The middle of each, and its size along x and z, metres.
+ */
+export function lampPlaces({ lamps: { every } }, covered) {
+  const hung = [];
+  for (const part of [...covered].sort((a, b) => polygonArea(b) - polygonArea(a))) {
+    const [xs, zs] = [part.map(p => p[0]), part.map(p => p[1])],
+      [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)],
+      [across, down] = [Math.max(1, Math.round((x1 - x0) / every)), Math.max(1, Math.round((z1 - z0) / every))],
+      [long, wide] = x1 - x0 > z1 - z0 ? LAMP : [LAMP[1], LAMP[0]];
+    if (x1 - x0 < 0.6 || z1 - z0 < 0.6) continue;
+    for (let i = 0; i < across; i++)
+      for (let k = 0; k < down; k++) {
+        const x = x0 + ((x1 - x0) * (i + 0.5)) / across,
+          z = z0 + ((z1 - z0) * (k + 0.5)) / down;
+        if (convexHas(part, x, z) && !hung.some(lamp => farFrom([lamp.x, lamp.z], [x, z]) < every * 0.6)) hung.push({ x, z, long, wide });
+      }
+  }
+  return hung;
 }
 
 const convexHas = (part, x, z) =>

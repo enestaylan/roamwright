@@ -6,6 +6,23 @@
  */
 import { COMMON } from './notices.js';
 
+/** What a house's `style` says so that its rooms have what every room of a university has: switches, sockets, blinds, radiators, plates, detectors, signs. The
+ *  plates say in the house's own language what a room is for. */
+export const DRESSED = {
+  dressing: 'today',
+  called: {
+    classroom: 'Derslik',
+    seminarRoom: 'Seminer Odası',
+    computerRoom: 'Bilgisayar Laboratuvarı',
+    laboratory: 'Laboratuvar',
+    lectureRoom: 'Amfi',
+    office: 'Öğretim Üyesi',
+    waitingRoom: 'Bekleme',
+    examinationRoom: 'Muayene Odası',
+    meetingRoom: 'Toplantı Odası',
+  },
+};
+
 /**
  * Hangs up notice boards with a house's own notices and those of any house. A board's middle is 0.11 m off the middle of its wall.
  *

@@ -1,0 +1,124 @@
+// The small things of every room: where a list of rules sets them, and that nothing stands in the way of a door, a window or another thing.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readBuilding } from '../geometry/premises/building-plan.js';
+import { DRESSINGS, dressRoom, signsOf } from '../geometry/premises/room-dressing.js';
+import { buildCell } from '../geometry/premises/room-faces.js';
+import { fitRoom } from '../geometry/premises/room-fittings.js';
+import { roomOf } from '../geometry/props/spread.js';
+import { THINGS } from '../geometry/props/thing-kinds.js';
+
+const plan = {
+  name: 'School',
+  outline: [[0, 0], [0, 12], [16, 12], [16, 0]], // prettier-ignore
+  front: { windows: { every: 4, width: 2.6, sill: 0.9, head: 2.7 } },
+  storeys: [
+    {
+      height: 3.6,
+      name: '1',
+      rooms: {
+        cut: 'z',
+        at: [6, 8.4],
+        parts: [
+          {
+            cut: 'x',
+            at: [8],
+            parts: [
+              { name: 'greek', use: 'classroom', doors: ['way'] },
+              { name: 'Z04', use: 'office', doors: ['way'] },
+            ],
+          },
+          { name: 'way', doors: [{ at: [0, 7.2], wide: 1.6 }] },
+          { name: 'reading', use: 'classroom', doors: ['way'] },
+        ],
+      },
+    },
+  ],
+};
+
+const read = (more = {}) => {
+  const building = readBuilding({ ...plan, ...more }),
+    floors = new Map(building.cells.flatMap(cell => [...buildCell(building, cell).floors]));
+  return {
+    building,
+    dressed: (name, rules, options = {}) => {
+      const room = building.rooms.find(each => each.name === name);
+      return dressRoom(building, room, floors.get(room.id), { rules, ...options });
+    },
+    fitted: name => {
+      const room = building.rooms.find(each => each.name === name);
+      return fitRoom(building, room, floors.get(room.id));
+    },
+  };
+};
+const cornersOf = ({ fits }) =>
+  fits.reduce((sum, { builders }) => sum + Object.values(builders).reduce((all, { count }) => all + count, 0), 0);
+
+test('every room of today has its switch by the door, a blind in each window and sockets along the walls', () => {
+  const { dressed } = read(),
+    all = dressed('greek', DRESSINGS.today),
+    of = thing => all.filter(each => each.thing === thing);
+  assert.equal(of('lightSwitch').length, 1);
+  assert.equal(of('wasteBin').length, 1);
+  assert.ok(of('windowBlind').length >= 3 && of('wallSocket').length >= 3 && of('smokeDetector').length >= 1, JSON.stringify(all));
+  // the switch stands beside the doorway at the height of a hand, in the wall to the corridor
+  const [{ x, y, z }] = of('lightSwitch');
+  assert.ok(Math.abs(z - 6) < 0.2 && y > 0.9 && y < 1.3 && x > 0 && x < 8);
+  // a blind covers its window
+  for (const { told } of of('windowBlind'))
+    assert.ok(told.wide > 1 && told.wide <= 2.05 && told.high > 1.7 && told.drawn >= 0 && told.drawn <= 0.8);
+});
+
+test('the same room is dressed the same, another otherwise', () => {
+  const { dressed } = read();
+  assert.deepEqual(dressed('greek', DRESSINGS.today, { seed: 3 }), dressed('greek', DRESSINGS.today, { seed: 3 }));
+  assert.notDeepEqual(dressed('greek', DRESSINGS.today, { seed: 3 }), dressed('greek', DRESSINGS.today, { seed: 4 }));
+});
+
+test('nothing it sets goes through the ceiling, the floor, or what is there', () => {
+  const { dressed } = read(),
+    shelf = { x0: 0, x1: 8, z0: 0, z1: 0.6, y0: 0, y1: 2.2 }; // before the whole wall of windows
+  for (const { thing, y } of dressed('greek', DRESSINGS.today)) {
+    assert.ok(y >= 0 && y <= 3.6, thing);
+  }
+  const behind = dressed('greek', DRESSINGS.today, { taken: [shelf] }).filter(
+    ({ thing, z }) => z < 0.5 && ['radiator', 'wallSocket'].includes(thing),
+  );
+  assert.deepEqual(behind, []);
+});
+
+test('what stands on the floor or out from the wall keeps out of a doorway', () => {
+  const { dressed, building } = read();
+  for (const name of ['greek', 'Z04', 'way', 'reading'])
+    for (const { thing, x, y, z, told } of dressed(name, DRESSINGS.today)) {
+      const { wide = 0, deep = 0 } = roomOf(THINGS[thing], told);
+      if (y > 2 || deep < 0.15) continue;
+      for (const door of building.doors)
+        assert.ok(Math.hypot(x - door.x, z - door.z) > door.opening.wide / 2 + wide / 2 - 0.05, `${thing} in a door of ${name}`);
+    }
+});
+
+test('a plate reads the number of its room: its sign, its name, or the next free one of its storey', () => {
+  const { building, dressed } = read({ style: { dressing: 'today', called: { office: 'Teacher' } } }),
+    byName = name => signsOf(building).get(building.rooms.find(room => room.name === name).id);
+  assert.deepEqual([byName('greek'), byName('Z04'), byName('reading'), byName('way')], ['101', 'Z04', '102', undefined]);
+  const plates = dressed('way', building.style.dressing === 'today' ? DRESSINGS.today : []).filter(({ thing }) => thing === 'roomSign');
+  assert.deepEqual(plates.map(({ told }) => [told.name.text, told.under.text]).sort(), [['101', ''], ['102', ''], ['Z04', 'Teacher']]); // prettier-ignore
+});
+
+test('a world tells its own list: torches of a castle and curtains by its windows', () => {
+  const { dressed } = read(),
+    way = dressed('way', DRESSINGS.old),
+    room = dressed('greek', DRESSINGS.old);
+  assert.ok(way.filter(({ thing }) => thing === 'wallTorch').length >= 2);
+  assert.ok(room.some(({ thing }) => thing === 'wallSconce') && !room.some(({ thing }) => thing === 'lightSwitch'));
+  assert.equal(dressed('greek', [{ thing: 'stool', at: 'corner', lies: true, most: 1 }]).length, 1);
+  assert.throws(() => dressed('greek', [{ thing: 'stool', at: 'roof' }]), /door, window, wall, corner, ceiling/);
+});
+
+test('a house says it for all its rooms, and a room for itself', () => {
+  const bare = cornersOf(read().fitted('greek')),
+    all = cornersOf(read({ style: { dressing: 'today' } }).fitted('greek'));
+  assert.ok(all > bare + 1000, `${bare} and ${all}`);
+  assert.throws(() => read({ style: { dressing: 'tomorrow' } }).fitted('greek'), /There is no dressing "tomorrow"/);
+});

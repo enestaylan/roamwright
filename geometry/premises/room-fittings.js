@@ -29,6 +29,7 @@ import { furnishingSteps } from '../rooms/room-uses.js';
 import { tieredHall } from '../rooms/tiered-hall.js';
 import { columnsOf } from './building-solids.js';
 import { DOOR_STUFFS } from './hung-ways.js';
+import { boxRound, dressRoom, DRESSINGS } from './room-dressing.js';
 import { boxesOfRoom } from './room-boxes.js';
 
 const FRESH = 0.02, // metres a prism may rise over what is found and still be one with it
@@ -112,6 +113,39 @@ function takenIn({ doors }, room, { x, z, yaw }) {
   });
 }
 
+// The rules a room is dressed by: its own, or its house's, a list or the name of one.
+function rulesOf({ style }, { told, isSky, over }) {
+  const { dressing = isSky || over ? null : style.dressing } = told;
+  if (!dressing) return null;
+  const rules = typeof dressing === 'string' ? DRESSINGS[dressing] : dressing;
+  if (!rules) throw new Error(`There is no dressing "${dressing}". There are ${Object.keys(DRESSINGS).join(', ')}.`);
+  return rules;
+}
+
+// Tells of what is built in a frame what room it takes, a thing at a time: each time it is asked, the box round what has come since.
+function measuring({ B }, { x, y, z, yaw }) {
+  const [cos, sin] = [Math.cos(yaw), Math.sin(yaw)],
+    ends = Object.fromEntries(Object.entries(B).map(([stuff, builder]) => [stuff, builder.count]));
+  return () => {
+    const [low, high] = [
+      [Infinity, Infinity, Infinity],
+      [-Infinity, -Infinity, -Infinity],
+    ];
+    for (const [stuff, builder] of Object.entries(B)) {
+      const { positions, count } = builder;
+      for (let i = ends[stuff] ?? 0; i < count; i++) {
+        const axis = i % 3;
+        if (positions[i] < low[axis]) low[axis] = positions[i];
+        if (positions[i] > high[axis]) high[axis] = positions[i];
+      }
+      ends[stuff] = count;
+    }
+    if (low[0] > high[0]) return [];
+    const corners = [[low[0], low[2]], [high[0], low[2]], [high[0], high[2]], [low[0], high[2]]].map(([u, v]) => [x + u * cos + v * sin, z - u * sin + v * cos]); // prettier-ignore
+    return [boxRound(corners, y + low[1], y + high[1])];
+  };
+}
+
 /**
  * Whether anything stands in a room that `fitRoom` builds.
  *
@@ -119,14 +153,17 @@ function takenIn({ doors }, room, { x, z, yaw }) {
  * @param {{ id: number, told: object }} room
  * @returns {boolean}
  */
-export const isFitted = (building, { id, told }) =>
-  Boolean(
-    told.use ||
+export const isFitted = (building, room) => {
+  const { id, told } = room;
+  return Boolean(
+    rulesOf(building, room) ||
+      told.use ||
       told.things ||
       told.hall ||
       building.stairs.some(({ round, room }) => round && room === id) ||
       building.walls.some(({ kind, a }) => kind === 'arches' && a === id),
   );
+};
 
 /**
  * Fits a room out.
@@ -157,7 +194,10 @@ export function fitRoom(building, room, within, o) {
  * @returns {Generator<void, ReturnType<typeof fitRoom>>} At its end what `fitRoom` returns.
  */
 export function* fittingSteps(building, room, within, { list, detail = 0 } = {}) {
-  const { use, things, hall, style } = room.told,
+  const { use, things, hall } = room.told,
+    style = { ...building.style.things, ...room.told.style },
+    rules = rulesOf(building, room),
+    taken = [], // the room each thing takes, for those that are set where nothing stands
     found = { fits: [], solids: [], occluders: [], lamps: [] },
     add = (made, frame) => {
       const [cos, sin] = [Math.cos(frame.yaw), Math.sin(frame.yaw)],
@@ -169,7 +209,7 @@ export function* fittingSteps(building, room, within, { list, detail = 0 } = {})
       for (const each of made.lamps) found.lamps.push({ ...each, ...put(each.x, each.z), y: each.y + frame.y });
     },
     start = () => startRoom(room.name, { x: 0, z: 0 }, { surfaces: DOOR_STUFFS, detail }),
-    boxes = use || hall ? boxesOfRoom(building, room, within).map(box => ({ ...box, y: room.y })) : [],
+    boxes = use || hall || rules ? boxesOfRoom(building, room, within).map(box => ({ ...box, y: room.y })) : [],
     [frame] = boxes;
   // what is built of it by parts: its round stairs, and its walls of arches
   for (const { round, room: foot, rail } of building.stairs) {
@@ -204,28 +244,46 @@ export function* fittingSteps(building, room, within, { list, detail = 0 } = {})
   } else if (use && Math.min(frame.wide, frame.deep) > LEAST) {
     for (const [i, box] of boxes.entries()) {
       const made = start(),
-        { wide, deep, doors } = box;
-      yield* furnishingSteps(made, use, {
-        wide,
-        deep,
-        doors,
-        taken: takenIn(building, room, box),
-        style,
-        list,
-        seed: room.id * 37 + 1 + i,
-      });
+        measure = measuring(made, box),
+        { wide, deep, doors } = box,
+        furnishing = furnishingSteps(made, use, {
+          wide,
+          deep,
+          doors,
+          taken: takenIn(building, room, box),
+          style,
+          list,
+          seed: room.id * 37 + 1 + i,
+        });
+      while (!furnishing.next().done) {
+        if (rules) taken.push(...measure());
+        yield;
+      }
       add(made, box);
     }
   }
-  if (things?.length) {
-    const made = start();
-    for (const row of things) {
+  if (things?.length || rules) {
+    const made = start(),
+      home = { x: 0, y: room.y, z: 0, yaw: 0 },
+      measure = measuring(made, home),
+      set = (into, thing, told) => (burns(thing, list) ? flames.lamp : furnish)(into, thing, told, list);
+    for (const row of things ?? []) {
       const before = made.solid.length;
-      furnishRows(made, [row], (into, thing, told) => (burns(thing, list) ? flames.lamp : furnish)(into, thing, told, list));
+      for (const place of row.places ?? [undefined]) {
+        furnishRows(made, [place ? { ...row, places: [place] } : row], set);
+        if (rules) taken.push(...measure());
+      }
       for (const each of made.solid.slice(before)) each.foot = row.y ?? 0; // what hangs or lies lower bars the way there
       yield;
     }
-    add(made, { x: 0, y: room.y, z: 0, yaw: 0 });
+    if (rules)
+      for (const { thing, told, ...place } of dressRoom(building, room, within, { rules, taken, frame, seed: room.id + 1, list })) {
+        const before = made.solid.length;
+        set(made, thing, { ...told, ...place });
+        for (const each of made.solid.slice(before)) each.foot = place.y;
+        yield;
+      }
+    add(made, home);
   }
   return found;
 }

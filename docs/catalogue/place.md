@@ -2524,6 +2524,28 @@ bollards[0]; // where the first stands, and the turn that looks out over the wat
 
 **Gives back:** Where each bollard stands, and the turn that looks out over the water: for lamps, boats and cranes. **Shown by:** [from-map-town.js](../../examples/from-map-town.js).
 
+## The switches, sockets, blinds, radiators, signs and detectors of every room of a house, without naming their places
+
+`dressRoom` of `geometry/premises/room-dressing.js`. The small things every room of a house has and no plan tells one by one: a switch and a sign beside each door, blinds in the windows, radiators under them, sockets along the walls, what hangs under the ceiling. A house names a list of rules, `style: { dressing: 'today' }`, and each room gets them where its own doors, windows, walls and lamps are, and where nothing stands yet. A list is data: a castle has torches along its walls and curtains by its windows by the same rules. Worker-safe.
+
+```js
+import { buildCell } from 'roamwright/geometry/premises/room-faces.js';
+import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+import { DRESSINGS, dressRoom } from 'roamwright/geometry/premises/room-dressing.js';
+
+const building = readBuilding({
+    name: 'Reading room',
+    outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
+    storeys: [{ height: 3.4, rooms: { name: 'hall', use: 'office', doors: [{ at: [6, 8], wide: 1.8 }] } }],
+  }),
+  [room] = building.rooms,
+  within = buildCell(building, building.cells[0]).floors.get(room.id);
+dressRoom(building, room, within, { rules: DRESSINGS.today }); // [{ thing: 'lightSwitch', x, y, z, yaw }, ...]
+dressRoom(building, room, within, { rules: [{ thing: 'wallTorch', at: 'wall', every: 4, up: 1.6 }] });
+```
+
+**Gives back:** In the plan's frame, `y` over the room's floor, as `furnish` takes them.
+
 ## The traffic lights of a town, lit
 
 `createSignalLamps` of `rendering/light/signal-lamps.js`. The lit lenses of a town's traffic lights, all in one draw: of each head the lens that shows what its street may do now.
