@@ -11,10 +11,11 @@ import { paintStreetPeople } from 'roamwright/rendering/towns/street-people.js';
 import { TOWER } from '../galata-ground/tower.js';
 import { letBirdsFly } from './birds.js';
 import { STREETS_BELOW } from './karakoy.js';
-import { BOATS, FERRY_LINES, LANES, RAILS, quayStaying, quayThings, quayTrees, quayWays } from './quay.js';
-import { players, staying, things, trees } from './square.js';
+import { BOATS, FERRY_LINES, LANES, RAILS, quayStaying, quayWays } from './quay.js';
+import { players, staying } from './square.js';
 import { queue } from './tower.js';
 
+const BROAD = { tables: 1, scooters: 1.1, container: 0.9, cart: 1 }; // metres kept from the middle of what is broader than most
 const BUSY = 130; // metres from the tower within which people walk
 
 // The cats of Galata and its dogs, who sleep where they like: where, how many, and how far they stray.
@@ -25,10 +26,10 @@ const BEASTS = [
 
 /**
  * @param {object} o What `createWorld` made (`world`), the town's `uniforms` and its windows' (`glassUniforms`), its `water`, the workers' `pool` and the numbers of the ground's `streets`,
- *   `houseAt`, which house stands at a place, and the `seed` of who goes where.
+ *   the `fittings` of the town as it is planned, `houseAt`, which house stands at a place, and the `seed` of who goes where.
  * @returns {{ update: (seconds: number, dt: number) => boolean, ferries: object[], traffic: object }} `update` once a frame gives whether all of them are there; the others for their sounds.
  */
-export function bringLife({ world, uniforms, glassUniforms, water, pool, streets, houseAt, seed }) {
+export function bringLife({ world, uniforms, glassUniforms, water, pool, streets, fittings, houseAt, seed }) {
   const { worldGroup: group, scene, renderer, camera, sky, ground } = world,
     random = mulberry32(seed),
     drawn = { group, uniforms, scene, renderer, camera },
@@ -55,9 +56,9 @@ export function bringLife({ world, uniforms, glassUniforms, water, pool, streets
         ],
         blocks: [
           { x: TOWER.x, z: TOWER.z, r: TOWER.radius + 2.7 },
-          ...[...things, ...quayThings].map(({ x, z, kind }) => ({ x, z, r: kind === 'tables' ? 1 : 0.6 })),
+          ...fittings.items.filter(({ kind }) => kind !== 'bracket').map(({ x, z, kind }) => ({ x, z, r: BROAD[kind] ?? 0.6 })),
           ...players.map(({ x, z }) => ({ x, z, r: 1.2 })),
-          ...[...trees, ...quayTrees].map(({ x, z }) => ({ x, z, r: 0.8 })),
+          ...fittings.trees.map(({ x, z }) => ({ x, z, r: 0.8 })),
         ],
         isFree: (x, z) => houseAt(x, z) < 0,
         seats: [...staying(ground), ...queue(), ...quayStaying(ground)],

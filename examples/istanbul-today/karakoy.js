@@ -24,14 +24,19 @@ export const STREETS_BELOW = [
 const [HEAD, FAR_END] = readMapLine(BRIDGES.galata.line),
   AWAY = Math.hypot(FAR_END[0] - HEAD[0], FAR_END[1] - HEAD[1]),
   [ax, az] = [(FAR_END[0] - HEAD[0]) / AWAY, (FAR_END[1] - HEAD[1]) / AWAY],
-  // a place by how far along the bridge it lies and how far to its right
-  byBridge = (along, out, isShare = false) => {
-    const far = isShare ? along * AWAY : along;
-    return [HEAD[0] + ax * far - az * out, HEAD[1] + az * far + ax * out];
-  },
   half = BRIDGES.galata.width / 2;
 
-export { byBridge };
+/**
+ * A place by where it lies about the bridge.
+ * @param {number} along - Metres out over the water from its head, or a share of the whole bridge.
+ * @param {number} out - Metres to the right of who walks out.
+ * @param {boolean} [isShare] - Whether `along` is a share.
+ * @returns {number[]} `[x, z]`.
+ */
+export function byBridge(along, out, isShare = false) {
+  const far = isShare ? along * AWAY : along;
+  return [HEAD[0] + ax * far - az * out, HEAD[1] + az * far + ax * out];
+}
 /** The square before the bridge, at its level, and its way on to it. */
 export const HEAD_SQUARE = [byBridge(0, half), byBridge(-75, half), [30, 345], [36, 333], [84, 327], [96, 334], [96, 350], byBridge(-75, -half), byBridge(0, -half)]; // prettier-ignore
 
@@ -122,7 +127,7 @@ const HANS = [
   ];
 const west = (outline, more) => ({ outline: readMapLine(outline), widths: [7, 13], depth: 12, kinds: HANS, ...more }),
   east = (outline, more) => ({ outline: readMapLine(outline), widths: [12, 22], depth: 16, kinds: BANKS, ...more });
-/** The blocks, for `planMappedQuarter`. */
+/** The merchants' rows west of the bridge and the banks east of it, each an outline whose houses the engine's planner cuts. */
 export const BLOCKS_BELOW = [
   west('-206,325 -153,321 -153,356 -188,355 -210,351'),
   west('-147,321 -79,327 -79,357 -147,357'),

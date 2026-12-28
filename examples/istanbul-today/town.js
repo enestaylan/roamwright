@@ -9,7 +9,7 @@ import { SQUARE } from '../galata-ground/map.js';
 import { FRONTS } from './fronts.js';
 import { BLOCKS_BELOW, HEAD_SQUARE, QUAY } from './karakoy.js';
 import { quayThings, quayTrees } from './quay.js';
-import { things, trees } from './square.js';
+import { players, things, trees } from './square.js';
 import { OUTLINES } from './outlines.js';
 import { TRADES } from './words.js';
 
@@ -42,7 +42,12 @@ export function planTown({ heightAt, map }) {
     heightAt,
     seed: SEED,
     defaults: { kinds: KINDS },
-    ...{ things: [...things, ...quayThings], trees: [...trees, ...quayTrees], lanterns: { every: 16 } },
+    ...{
+      things: [...things, ...quayThings],
+      trees: [...trees, ...quayTrees],
+      lanterns: { every: 16 },
+      small: { every: 3.4, others: players },
+    },
     trade: { trades: TRADES, places: [] },
   });
 }

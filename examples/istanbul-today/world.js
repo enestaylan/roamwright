@@ -158,7 +158,17 @@ async function build(world) {
     ...quarter.houses.map(({ footprint, y, height }) => ({ points: footprint, y0: y - 6, y1: y + height })),
     { points: roundOutline(TOWER.x, TOWER.z, TOWER.radius), y0: TOWER.foot - 4, y1: TOWER.foot + HEAD_TODAY.cone },
   ]);
-  live = bringLife({ world, uniforms, glassUniforms, water, pool: workers, streets: hill.map.streets, houseAt: quarter.houseAt, seed });
+  live = bringLife({
+    world,
+    uniforms,
+    glassUniforms,
+    water,
+    pool: workers,
+    streets: hill.map.streets,
+    fittings: quarter.fittings,
+    houseAt: quarter.houseAt,
+    seed,
+  });
   let seconds = 0;
   frame = dt => {
     seconds += dt;

@@ -13,6 +13,7 @@ import { SIDE, SURFACE } from '../builder/city-surface.js';
 import { buildStreetCart } from './street-cart.js';
 import { beside, sectionAt } from './street-plan.js';
 import { STREET_LEVELS } from './street-kinds.js';
+import { bags, board, bowls, cones, container, demijohns, pots, rack, scooters, stool } from './doorstep-things.js';
 import { coil, crates, drums, nets } from './quay-things.js';
 import { buildParasol } from './parasol.js';
 import { buildTableSet } from './pavement-tables.js';
@@ -380,6 +381,7 @@ const BUILDERS = {
   cart: (faces, { x, y, z, ax, az, pick, form = 'grill' }) =>
     buildStreetCart(faces, form, { x, y, z, turn: Math.atan2(-az, ax), seed: Math.floor(pick * 997) }),
   ...{ crates, nets, coil, drums },
+  ...{ bags, board, bowls, cones, container, demijohns, pots, rack, scooters, stool },
   bin(faces, { pick }) {
     faces.use(SURFACE.metal, pick < 0.5 ? C(0x2f3f38) : IRON, 0.6);
     faces.drum([0, 0.06, 0], 0.8, [0.23, 0.26], 10, false);

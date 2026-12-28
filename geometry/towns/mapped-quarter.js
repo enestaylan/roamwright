@@ -40,7 +40,7 @@ import { CROWN_HEIGHT } from './city-facade.js';
 import { divideBlock } from './city-lots.js';
 import { CITY_STYLES } from './city-styles.js';
 import { alike, dealShops } from './quarter-houses.js';
-import { placeThings, wallLanterns } from './quarter-things.js';
+import { doorsteps, placeThings, wallLanterns } from './quarter-things.js';
 
 const STEP = 1; // metres between the places at which a side is asked what stands before it
 const TOUCH = 0.7; // metres before a side at which a neighbour is one that it stands against
@@ -286,6 +286,8 @@ function setViews(houses, houseAt) {
  *   `y`, `z`, `height`.
  * @param {object[]} [options.things=[]] What stands in its streets: `{ kind, x, z, yaw }` and more, kinds of `buildFitting` (street-fittings.js).
  * @param {{ every?: number, up?: number } | null} [options.lanterns=null] Lanterns on its walls: how many metres from one to the next, and how high.
+ * @param {{ every?: number, kinds?: object[], others?: object[], passage?: number } | null} [options.small=null] The small things people leave before their doors, as `doorsteps`
+ *   (quarter-things.js) takes them; `{}` for its own, none if not given.
  * @param {object[]} [options.trees=[]] Its trees, `{ x, z }`, for `createStreetTrees`.
  * @returns {{ houses: object[], landmarks: object[], pieces: object[], fittings: { items: object[], trees: object[] }, heightAt: Function,
  *   seed: number, houseAt: (x: number, z: number) => number }} As `planQuarter` gives it, without streets of its own: the ground is the world's. `houses`: descriptions for
@@ -304,6 +306,7 @@ export function planMappedQuarter({
   landmarks = [],
   things = [],
   lanterns = null,
+  small = null,
   trees = [],
 }) {
   const random = mulberry32(seed + 31),
@@ -324,7 +327,17 @@ export function planMappedQuarter({
   setViews(planned, houseAt);
   dealShops(planned, mulberry32(seed + 977), trade);
   const lit = lanterns ? wallLanterns(planned, { ...lanterns, heightAt }) : [],
-    { items, pieces } = placeThings([...things, ...lit], { heightAt, random: mulberry32(seed + 53) });
+    strewn = small
+      ? doorsteps(planned, {
+          isFree: (x, z) => houseAt(x, z) < 0,
+          random: mulberry32(seed + 211),
+          ...small,
+          others: [...things, ...trees, ...(small.others ?? [])],
+        })
+      : [],
+    large = placeThings([...things, ...lit], { heightAt, random: mulberry32(seed + 53) }),
+    little = placeThings(strewn, { heightAt, random: mulberry32(seed + 59), kind: 'small', tile: 24, first: large.pieces.length }),
+    [items, pieces] = ['items', 'pieces'].map(part => [...large[part], ...little[part]]);
   return {
     ...{ houses: planned, landmarks: [...landmarks], pieces, heightAt, seed, houseAt },
     fittings: { items, trees: trees.map(({ x, z, ...tree }, i) => ({ x, y: heightAt(x, z), z, pick: (i * 0.618) % 1, ...tree })) },

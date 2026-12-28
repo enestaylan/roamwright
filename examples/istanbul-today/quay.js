@@ -27,7 +27,10 @@ export const BRIDGE = {
   },
   form: { trams: true, rooms: true, opens: 60, rods: 60 },
 };
-/** Its roadway and its two walks as floors, for `createSpaces`. */
+/**
+ * Its roadway and its two walks as floors one may stand on.
+ * @returns {object[]} Rows of a space's `decks`.
+ */
 export const bridgeDecks = () => {
   const { x, y, z, yaw, size } = BRIDGE.spec,
     [c, s] = [Math.cos(yaw), -Math.sin(yaw)],
@@ -76,7 +79,12 @@ export const LANES = [
   { line: TRAM, out: 1.7, kinds: ['tram'], every: 105, stops: [LENGTH + 58], pace: 9 },
   { line: back(TRAM), out: 1.7, kinds: ['tram'], every: 105, stops: [lengthOf(TRAM) - LENGTH - 26], pace: 9 },
 ];
-/** Whether a place lies on the bridge. */
+/**
+ * Whether a place lies on the bridge.
+ * @param {number} x - Metres east of the tower's square.
+ * @param {number} z - Metres south of it.
+ * @returns {boolean} True between its two rails.
+ */
 export const isBridge = (x, z) => {
   const [dx, dz] = [x - start[0], z - start[1]],
     [ax, az] = [(end[0] - start[0]) / LENGTH, (end[1] - start[1]) / LENGTH],
@@ -148,7 +156,13 @@ function behind(line, inland, every, first = every / 2) {
   }
   return places;
 }
-/** Places along the whole quay, so many metres behind its edge: `[x, z, yaw]`, looking out over the water. */
+/**
+ * Places along the whole quay, looking out over the water.
+ * @param {number} inland - Metres behind its edge.
+ * @param {number} every - Metres from one to the next.
+ * @param {number} [first] - Metres to the first; half of `every` if not given.
+ * @returns {number[][]} `[x, z, yaw]` of each.
+ */
 export const behindQuay = (inland, every, first) => behind(QUAY_LINE.filter(([x]) => x < 2 || (x > 40 && x < 200)), inland, every, first); // prettier-ignore
 const row = (kind, places, more = () => ({})) =>
     places.map(([x, z, yaw], i) => ({ kind, x, z, yaw, pick: hash(i, kind.length * 7), ...more(i) })),
@@ -292,7 +306,11 @@ export const quayWays = [
   })),
 ];
 const facing = Math.atan2(nx, nz);
-/** Who stays where they are: at the rails and on the quay with rods, behind their stalls, and those who wait for the ferry. */
+/**
+ * Who stays where they are: at the rails and on the quay with rods, behind their stalls, and those who wait for the ferry.
+ * @param {(x: number, z: number) => number} heightAt - The ground's height, metres.
+ * @returns {object[]} Rows of `createOpenWalkers`' `seats`.
+ */
 export const quayStaying = heightAt => [
   // those who hold their rods stand between the rods that lean there, an elbow apart
   ...bridgeAnglers(BRIDGE.spec, { ...BRIDGE.form, rods: 90, seed: 5 })

@@ -280,17 +280,17 @@ function turned({ x, y, z, ax, az, nx, nz }, across) {
 }
 
 // A hipped roof over a rectangle: its slopes, the boards of its edge and what is seen of it from below.
-function layHip(faces, [u0, u1, o0, o1], [foot, rise], { roof, edge, wall }) {
-  const middle = (o0 + o1) / 2,
-    run = (o1 - o0) / 2,
+function layHip(faces, [u0, u1, back, front], [foot, rise], { roof, edge, wall }) {
+  const middle = (back + front) / 2,
+    run = (front - back) / 2,
     ridge = [u0 + run, u1 - run],
     slant = Math.hypot(run, rise);
   faces.use(SURFACE.pantiles, roof, 0.45);
   const slopes = [
-    [[u0, foot, o1], [u1, foot, o1], [ridge[0], foot + rise, middle], [ridge[1], foot + rise, middle], u1 - u0],
-    [[u1, foot, o0], [u0, foot, o0], [ridge[1], foot + rise, middle], [ridge[0], foot + rise, middle], u1 - u0],
-    [[u0, foot, o0], [u0, foot, o1], [ridge[0], foot + rise, middle], [ridge[0], foot + rise, middle], run * 2],
-    [[u1, foot, o1], [u1, foot, o0], [ridge[1], foot + rise, middle], [ridge[1], foot + rise, middle], run * 2],
+    [[u0, foot, front], [u1, foot, front], [ridge[0], foot + rise, middle], [ridge[1], foot + rise, middle], u1 - u0],
+    [[u1, foot, back], [u0, foot, back], [ridge[1], foot + rise, middle], [ridge[0], foot + rise, middle], u1 - u0],
+    [[u0, foot, back], [u0, foot, front], [ridge[0], foot + rise, middle], [ridge[0], foot + rise, middle], run * 2],
+    [[u1, foot, front], [u1, foot, back], [ridge[1], foot + rise, middle], [ridge[1], foot + rise, middle], run * 2],
   ];
   for (const [a, b, c, d, wide] of slopes)
     faces.face(
@@ -309,10 +309,10 @@ function layHip(faces, [u0, u1, o0, o1], [foot, rise], { roof, edge, wall }) {
       [ridge[1], foot + rise + 0.03, middle],
     ],
     ...[
-      [u0, o0, ridge[0]],
-      [u0, o1, ridge[0]],
-      [u1, o0, ridge[1]],
-      [u1, o1, ridge[1]],
+      [u0, back, ridge[0]],
+      [u0, front, ridge[0]],
+      [u1, back, ridge[1]],
+      [u1, front, ridge[1]],
     ].map(([u, out, end]) => [
       [u, foot + 0.05, out],
       [end, foot + rise + 0.03, middle],
@@ -320,16 +320,16 @@ function layHip(faces, [u0, u1, o0, o1], [foot, rise], { roof, edge, wall }) {
   ])
     faces.bar(from, to, 0.085);
   faces.use(SURFACE.wood, edge, 0.35);
-  faces.slab([u0, u1], [foot - 0.2, foot + 0.03], [o0, o1], SIDE.front + SIDE.back + SIDE.left + SIDE.right);
+  faces.slab([u0, u1], [foot - 0.2, foot + 0.03], [back, front], SIDE.front + SIDE.back + SIDE.left + SIDE.right);
   faces.use(SURFACE.wood, wall, 0.4);
-  faces.slab([u0, u1], [foot - 0.12, foot], [o0, o1], SIDE.bottom);
+  faces.slab([u0, u1], [foot - 0.12, foot], [back, front], SIDE.bottom);
 }
 
 // A rail along the deck, with openings where `isOpen` says.
-function line(faces, deck, [u0, o0], [u1, o1], isOpen = () => false) {
-  const long = Math.hypot(u1 - u0, o1 - o0),
+function line(faces, deck, [u0, back], [u1, front], isOpen = () => false) {
+  const long = Math.hypot(u1 - u0, front - back),
     count = Math.max(1, Math.round(long / 1.1)),
-    at = i => [u0 + ((u1 - u0) * i) / count, o0 + ((o1 - o0) * i) / count];
+    at = i => [u0 + ((u1 - u0) * i) / count, back + ((front - back) * i) / count];
   for (let i = 0; i < count; i++) {
     const [[a, p], [b, q]] = [at(i), at(i + 1)];
     if (isOpen((a + b) / 2)) continue;
@@ -339,24 +339,24 @@ function line(faces, deck, [u0, o0], [u1, o1], isOpen = () => false) {
   }
 }
 
-function slope(faces, [u0, u1], [v0, o0], [v1, o1]) {
+function slope(faces, [u0, u1], [v0, back], [v1, front]) {
   faces.face([
-    [u0, v1, o1],
-    [u1, v1, o1],
-    [u0, v0, o0],
-    [u1, v0, o0],
+    [u0, v1, front],
+    [u1, v1, front],
+    [u0, v0, back],
+    [u1, v0, back],
   ]);
   faces.face([
-    [u1, v1 - 0.16, o1],
-    [u0, v1 - 0.16, o1],
-    [u1, v0 - 0.16, o0],
-    [u0, v0 - 0.16, o0],
+    [u1, v1 - 0.16, front],
+    [u0, v1 - 0.16, front],
+    [u1, v0 - 0.16, back],
+    [u0, v0 - 0.16, back],
   ]);
   for (const [u, way] of [
     [u0, -1],
     [u1, 1],
   ]) {
-    const [first, last] = way < 0 ? [[v0, o0], [v1, o1]] : [[v1, o1], [v0, o0]]; // prettier-ignore
+    const [first, last] = way < 0 ? [[v0, back], [v1, front]] : [[v1, front], [v0, back]]; // prettier-ignore
     faces.face([
       [u, first[0] - 0.16, first[1]],
       [u, last[0] - 0.16, last[1]],

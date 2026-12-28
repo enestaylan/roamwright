@@ -238,7 +238,7 @@ function placeLandmark(landmark, { plan, taken, heightAt }) {
 /**
  * One piece of a quarter's ground, which {@link buildQuarterPiece} makes.
  * @typedef {object} QuarterPiece
- * @property {'street' | 'marks' | 'crossroads' | 'yard' | 'fittings'} kind What it is.
+ * @property {'street' | 'marks' | 'crossroads' | 'yard' | 'fittings' | 'small'} kind What it is; what is `small` is seen from near by only.
  * @property {number} of The number of its street, junction or block.
  * @property {number} x Its middle, metres; `z` with it.
  */
