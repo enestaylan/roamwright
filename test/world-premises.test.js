@@ -1,0 +1,65 @@
+// Buildings of a world one walks into: they have its light by the hour and its visitor at their doors, and leave nothing behind.
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import * as THREE from 'three';
+
+import { createSpaces } from '../motion/solids/spaces.js';
+import { createPlayer } from '../motion/visitor/player.js';
+import { standWorldPremises } from '../rendering/world/world-premises.js';
+import { cityUniforms } from '../rendering/towns/city-material.js';
+
+const HUT = {
+  name: 'Hut',
+  outline: [[0, 0], [0, 6], [8, 6], [8, 0]], // prettier-ignore
+  storeys: [{ height: 3, rooms: { name: 'room', doors: [{ at: [4, 6], wide: 1 }] } }],
+};
+
+function worldBy(hour, day) {
+  const spaces = createSpaces({ id: 'land', bound: 100, ground: () => 0, ceiling: () => 60, waterLevel: -90 }),
+    walker = createPlayer(spaces, { eye: 1.7, radius: 0.3 });
+  return {
+    ...{ spaces, worldGroup: new THREE.Group(), camera: new THREE.PerspectiveCamera(60, 1.6, 0.1, 500) },
+    land: { uniforms: cityUniforms() },
+    visitor: { player: walker.player, going: () => 'walk', walker },
+    sky: {
+      getHour: () => hour,
+      env: {
+        ...{ day, dusk: 0, wet: 0, dust: 0, moonLit: 1, horizon: new THREE.Color(0.5, 0.6, 0.7), zenith: new THREE.Color(0.1, 0.2, 0.5) },
+        ...{ sunCol: new THREE.Color(1, 1, 1), sunDir: new THREE.Vector3(0, 1, 0) },
+      },
+    },
+  };
+}
+
+test('the panes mirror the sky of the hour, and the small hours belong to the evening before', () => {
+  const world = worldBy(2, 0),
+    premises = standWorldPremises(world, { plans: [HUT] }),
+    { glass } = premises.kit;
+  premises.update(1 / 60);
+  assert.equal(premises.kit.uniforms, world.land.uniforms);
+  assert.equal(glass.uHour.value, 26);
+  assert.ok(glass.uDaylight.value[0] < 0.05);
+  const { data } = glass.uSkyMap.value.image,
+    at = row => THREE.DataUtils.fromHalfFloat(data[row * 4 + 2]);
+  assert.ok(Math.abs(at(0) - 0.7) < 0.001 && Math.abs(at(63) - 0.5) < 0.01, `${at(0)} at the horizon, ${at(63)} overhead`);
+  world.sky.env.day = 1;
+  premises.update(1 / 60);
+  assert.ok(glass.uDaylight.value[0] > 0.8);
+  premises.dispose();
+  assert.equal(world.worldGroup.children.length, 0);
+});
+
+test('its door opens before the visitor, who walks in', () => {
+  const world = worldBy(12, 1),
+    premises = standWorldPremises(world, { plans: [HUT] }),
+    { walker } = world.visitor;
+  walker.place(4, 9, 0);
+  walker.input.forward = 1;
+  for (let i = 0; i < 240; i++) {
+    walker.update(1 / 60);
+    walker.applyCamera(world.camera);
+    premises.update(1 / 60);
+  }
+  assert.ok(walker.player.z < 5, `stopped at ${walker.player.z.toFixed(1)}`);
+  premises.dispose();
+});

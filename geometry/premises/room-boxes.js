@@ -21,7 +21,8 @@ import { insidePolygon } from '../../math/plane/polygon.js';
 
 const FIELD = 0.2, // metres: how finely a room that is no box is measured
   LEAST_BAY = 2, // metres: a bay narrower than this is left empty
-  MOST = 4; // boxes to a room
+  MOST = 4, // boxes to a room
+  WAYS = { '+x': [1, 0], '-x': [-1, 0], '+z': [0, 1], '-z': [0, -1] };
 
 const spanOf = values => [Math.min(...values), Math.max(...values)];
 
@@ -56,7 +57,8 @@ export function boxesOfRoom({ doors }, room, within) {
   const own = doors.filter(door => door.a === room.id || door.b === room.id),
     first = own.find(door => door.teller === room.id) ?? own[0],
     side = first?.b === room.id ? -1 : 1,
-    yaw = first ? Math.atan2(first.nx * side, first.nz * side) : 0,
+    looks = WAYS[room.told.towards] ?? null,
+    yaw = looks ? Math.atan2(-looks[0], -looks[1]) : first ? Math.atan2(first.nx * side, first.nz * side) : 0,
     [cos, sin] = [Math.cos(yaw), Math.sin(yaw)],
     into = ([x, z]) => [x * cos - z * sin, x * sin + z * cos],
     parts = within.map(part => part.map(into)),
