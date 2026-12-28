@@ -166,7 +166,7 @@ export const person = {
           cheek: 10,
           begins: -40,
           jaw: 82,
-          swell: 1.95,
+          swell: 2.2,
           narrow: 1.1,
           round: 2.5,
           forward: 20,
@@ -176,7 +176,7 @@ export const person = {
           wave: 0.9,
           dry: 0.3,
           soft: 0.75,
-          behind: [1.12, 45],
+          behind: [0.98, 30],
           strays: 200,
           gleam: 0,
           bands: 1.7,
@@ -197,6 +197,18 @@ export const person = {
   },
 };
 
+// What he does with his hands while he stands: both hang easily, now the one and now the other a little forward.
+const AT_EASE = [
+  [
+    [-0.02, 0.06, 0.12, -0.38, 0.04, 0, -0.1],
+    [0.05, 0.05, 0.12, -0.24, 0, 0, 0],
+  ],
+  [
+    [0.03, 0.05, 0.12, -0.26, 0, 0, 0],
+    [-0.01, 0.06, 0.12, -0.36, 0.04, 0, -0.1],
+  ],
+];
+
 /**
  * Makes him, with what he wears.
  * @param {object} [words] More words for `createPerson`, laid over his own; `bare` leaves out what he wears on his head and hands.
@@ -204,6 +216,7 @@ export const person = {
  */
 export function createGraduate({ bare = false, ...words } = {}) {
   const him = createPerson({ ...person, ...words }, { kinds: todaysGarments(), material: sewnClothes() });
+  him.move('stand', { habits: AT_EASE });
   if (!bare) wearGlasses(him, GLASSES);
   return him;
 }

@@ -23,6 +23,7 @@ const CHIN = -118, // the underside of the chin,
   FRONT = 88, //   and how far forward the chin stands
   HALF = 58, // half the breadth between the angles of the jaw, over which a beard is as broad as the face
   BEHIND = [-4, 54], // from how far back on the jaw a lock belongs to the side of the beard, to where it belongs to its front
+  BESIDE_EAR = [30, 2], // and to what hangs before the ear, where one sees it from behind (BeardShape, `behind`),
   LONG_AT = -94, // the height at which the hair has the length of the beard and no longer that of the cheek
   UNDER_LIP = 16, // and how much lower that is before the chin
   STEPS = 17, // millimetres of a lock to each of its points
@@ -89,7 +90,7 @@ const SHAPE = {
  *   by the root and by how deep within the beard the lock lies (0 to 1); `frontAt` how far forward its front stands at a height, `halfAt` half its breadth there.
  */
 function beardOutline(long, own = {}) {
-  const { jaw, swell, narrow, round, forward, tuck, deep, behind = [1 + 0.6 * (swell - 1), jaw] } = { ...SHAPE, ...own },
+  const { jaw, swell, narrow, round, forward, tuck, deep, behind = null } = { ...SHAPE, ...own },
     low = CHIN - long,
     halfAt = y => HALF * lerp(swell, narrow, sstep(lerp(JAW, low, 0.12), lerp(JAW, low, 0.92), y)),
     // it leaves the chin forward and then hangs; what hangs low goes back a little to the chest
@@ -105,11 +106,18 @@ function beardOutline(long, own = {}) {
       const side = x < 0 ? -1 : 1,
         across = Math.min(1, Math.abs(x) / HALF),
         front = sstep(BEHIND[0], BEHIND[1], z),
+        back = behind ? sstep(BESIDE_EAR[0], BESIDE_EAR[1], z) : 0,
         up = clamp(Math.max(across ** round, (1 - front) ** 2.2), 0, 1),
         // its end is round from front to back as well: neither its face nor its back hangs as low as its middle
         rolled = 0.36 * long * Math.abs(2 * within - 0.9) ** 3;
-      out[1] = lerp(low, JAW - lerp(behind[1], jaw, front), up) + rolled * (1 - up);
-      out[0] = side * lerp(across * halfAt(out[1]), Math.abs(x) * behind[0] + 3, (1 - front) * 0.6);
+      out[1] = lerp(low, JAW - (back ? lerp(jaw, behind[1], back) : jaw), up) + rolled * (1 - up);
+      out[0] =
+        side *
+        lerp(
+          across * halfAt(out[1]),
+          Math.abs(x) * (back ? lerp(1 + 0.6 * (swell - 1), behind[0], back) : 1 + 0.6 * (swell - 1)) + 3,
+          (1 - front) * 0.6,
+        );
       const rounded = frontAt(out[1]) - 0.42 * HALF * (out[0] / HALF) ** 2 - within * deep;
       out[2] = lerp(Math.min(z + 12, rounded), rounded, front);
       return out;

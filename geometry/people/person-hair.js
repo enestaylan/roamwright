@@ -48,6 +48,7 @@ const LOOSE = 120, // hairs that lie as they will, over a head of hair
   FINE = 0.17, // how broad a lock of the shortest is, of a common one's breadth
   BESIDE_PART = 10, // how near a parting the locks come up at once, or a trench would run along it (millimetres),
   RISES_IN = 18, //   and over what length elsewhere (millimetres),
+  BRUSHED_CLEAN = 20, // from how far forward on no hair of a brushed-up front goes astray (millimetres),
   PARTED = 32, // how far beside a parting the hair that is combed off it needs to be to be covered by others (millimetres)
   RISES = 0.2, // how much steeper than the rest hair brushed up off the brow leaves its root (radians),
   FRONT_FINE = 0.5, //   and how broad its locks are, of a common one's breadth: they end the hair before the bare brow
@@ -329,6 +330,7 @@ function growScalp(grown, head, look, cut) {
     let left = LOOSE;
     for (const { root, thick } of rootsOver(head, zone, (LOOSE * 1.6) / 600, chance)) {
       if (!left--) break;
+      if (brushed && root[2] > BRUSHED_CLEAN) continue; // nor before the front edge of combed hair
       if (cut.faded?.(...root) < 0.7) continue; // none is left loose where it is clipped
       const long = (cut.held ? 0.3 : 1) * cut.long(...root) * length * lerp(0.6, 1.1, chance()) * Math.max(0.35, thick),
         // a long hair is weighed down by its own length: it strays less far from the rest

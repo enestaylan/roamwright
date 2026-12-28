@@ -69,7 +69,8 @@ function bandOf(cut, root) {
  * Cuts a lock off where it comes to hang over clipped hair, as a barber does: whoever wears a fade has no long hair lying on it.
  *
  * @param {{ points: number[][], outs: number[][] }} path A lock as it was laid (hair-ribbon.js); it is made shorter itself.
- * @param {object} cut
+ * @param {object} cut The cut.
+ * @param {Function} [cut.faded] How much of its hair a clipper left a place, 0 to 1 (hair-choice.js).
  */
 function trimmed(path, { faded }) {
   if (!faded) return;
