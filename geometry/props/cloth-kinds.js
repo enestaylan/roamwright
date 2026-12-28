@@ -78,6 +78,7 @@ export const CLOTH = {
     },
   },
   wallPegs: {
+    takesRoom: ({ count = 4, apart = 0.3, out = 0.12 }) => ({ wide: count * apart, deep: out + 0.02, high: 0.2, back: 0 }),
     title: 'Pegs on a wall, a cloak on one of them',
     recipe: {
       pegs: { part: pegs },

@@ -11,22 +11,93 @@ import { changingBench, lockers, shoeRack, showerRow, tapRow } from './washroom-
 /** @type {Object<string, { title: string, usual?: object, hangs?: boolean, recipe: object }>} By name, as `buildThing` takes them. */
 export const SPORT = {
   courtLines: { title: 'Lines of a playing court', bars: false, recipe: { lines: { part: courtLines } } },
-  wallHoop: { title: 'Basketball hoop on a wall', hangs: true, bars: false, recipe: { hoop: { part: ballHoop } } },
-  postHoop: { title: 'Basketball hoop on a post', recipe: { hoop: { part: ballHoop, held: 'post' } } },
-  volleyballNet: { title: 'Volleyball net', recipe: { net: { part: courtNet } } },
+  wallHoop: {
+    takesRoom: ({ reach = 1.8, high = 1.05 }) => ({ wide: 1.8, deep: reach + 0.05, high, back: 0 }),
+    title: 'Basketball hoop on a wall',
+    hangs: true,
+    bars: false,
+    recipe: { hoop: { part: ballHoop } },
+  },
+  postHoop: {
+    takesRoom: ({ reach = 1.8, high = 1.05 }) => ({ wide: 1.8, deep: reach + 0.1, high: high + 2.9, back: 0.07 }),
+    title: 'Basketball hoop on a post',
+    recipe: { hoop: { part: ballHoop, held: 'post' } },
+  },
+  volleyballNet: {
+    takesRoom: ({ wide = 9.5, high = 2.43 }) => ({ wide: wide + 0.3, deep: 0.3, high }),
+    title: 'Volleyball net',
+    recipe: { net: { part: courtNet } },
+  },
   tennisNet: {
+    takesRoom: ({ wide = 12.8, high = 1.07 }) => ({ wide: wide + 0.3, deep: 0.3, high }),
     title: 'Tennis net',
     usual: { wide: 12.8, high: 1.07, deep: 1, sag: 0.155, mesh: 0.09 },
     recipe: { net: { part: courtNet } },
   },
-  wallBars: { title: 'Wall bars', recipe: { bars: { part: wallBars } } },
-  tableTennis: { title: 'Table for table tennis', recipe: { table: { part: playTable } } },
-  weightRack: { title: 'Rack of weights', recipe: { rack: { part: weightRack } } },
-  pressBench: { title: 'Bench with a bar of weights', recipe: { bench: { part: pressBench } } },
-  runningBelt: { title: 'Running belt', recipe: { belt: { part: runningBelt } } },
-  lockers: { title: 'Lockers', recipe: { lockers: { part: lockers } } },
-  changingBench: { title: 'Changing bench under pegs', recipe: { bench: { part: changingBench } } },
-  showerRow: { title: 'Row of showers', bars: false, recipe: { showers: { part: showerRow } } },
-  tapRow: { title: 'Row of taps', recipe: { taps: { part: tapRow } } },
-  shoeRack: { title: 'Shoe rack', recipe: { rack: { part: shoeRack } } },
+  wallBars: {
+    takesRoom: ({ bays = 3, each = 0.9, deep = 0.13, high = 2.6 }) => ({ wide: bays * each + 0.05, deep: deep + 0.05, high, back: 0 }),
+    title: 'Wall bars',
+    recipe: { bars: { part: wallBars } },
+  },
+  tableTennis: {
+    takesRoom: ({ wide = 2.74, deep = 1.52, high = 0.76 }) => ({ wide, deep: deep + 0.32, high }),
+    title: 'Table for table tennis',
+    recipe: { table: { part: playTable } },
+  },
+  weightRack: {
+    takesRoom: ({ wide = 2.1, deep = 0.55, high = 1.1 }) => ({ wide, deep: deep + 0.1, high, back: deep / 2 }),
+    title: 'Rack of weights',
+    recipe: { rack: { part: weightRack } },
+  },
+  pressBench: {
+    takesRoom: ({ wide = 0.3, long = 1.25, high = 0.44, forks = 1.02 }) => ({
+      wide: forks ? 2.2 : wide,
+      deep: long + 0.28,
+      high: Math.max(high, forks),
+      back: long / 2 + 0.27,
+    }),
+    title: 'Bench with a bar of weights',
+    recipe: { bench: { part: pressBench } },
+  },
+  runningBelt: {
+    takesRoom: ({ wide = 0.82, deep = 1.75, high = 1.4 }) => ({ wide, deep: deep + 0.18, high }),
+    title: 'Running belt',
+    recipe: { belt: { part: runningBelt } },
+  },
+  lockers: {
+    takesRoom: ({ across = 6, each = 0.3, deep = 0.48, high = 1.8 }) => ({ wide: across * each, deep: deep + 0.02, high, back: 0 }),
+    title: 'Lockers',
+    recipe: { lockers: { part: lockers } },
+  },
+  changingBench: {
+    takesRoom: ({ wide = 2, deep = 0.38, high = 1.7 }) => ({ wide, deep, high, back: 0 }),
+    title: 'Changing bench under pegs',
+    recipe: { bench: { part: changingBench } },
+  },
+  showerRow: {
+    takesRoom: ({ showers = 4, each = 0.95, deep = 1, high = 2 }) => ({ wide: showers * each + 0.06, deep, high, back: 0 }),
+    title: 'Row of showers',
+    bars: false,
+    recipe: { showers: { part: showerRow } },
+  },
+  tapRow: {
+    takesRoom: ({ taps = 4, each = 0.75, deep = 0.42, high = 0.95, stools }) => ({
+      wide: taps * each,
+      deep: deep + (stools ? 0.6 : 0.15),
+      high,
+      back: 0,
+    }),
+    title: 'Row of taps',
+    recipe: { taps: { part: tapRow } },
+  },
+  shoeRack: {
+    takesRoom: ({ across = 6, each = 0.25, down = 4, tall = 0.19, deep = 0.32 }) => ({
+      wide: across * each + 0.04,
+      deep,
+      high: down * tall + 0.1,
+      back: 0,
+    }),
+    title: 'Shoe rack',
+    recipe: { rack: { part: shoeRack } },
+  },
 };
