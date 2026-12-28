@@ -4,8 +4,13 @@
  * of copy gives way to the next (rendering/batches/cell-lod.js); low growth that is told as a `stand` is drawn as one (rendering/plants/plant-stand.js).
  *
  * ```js
- * const reach = () => ({ mid: 1700, high: 135, density: 1, scale: 1, farDistance: 900, impostorDistance: 3200 }),
- *   cover = await raisePlantCover(group, placed, { kinds, atlas, fitted: { camera, reach } });
+ * import { BoxGeometry, Color, Group, MeshStandardMaterial } from 'three';
+ * import { raisePlantCover } from 'roamwright/rendering/plants/plant-cover.js';
+ *
+ * const scrub = { mat: new MeshStandardMaterial(), near: new BoxGeometry(), far: new BoxGeometry(), nearTo: 60, range: 400 },
+ *   placed = [{ kind: 'scrub', tile: 0, matrices: new Float32Array(matrix.elements), colours: new Float32Array(new Color(0x6b7340).toArray()) }],
+ *   reach = () => ({ mid: 1700, high: 135, density: 1, scale: 1, farDistance: 900, impostorDistance: 3200 }),
+ *   cover = await raisePlantCover(new Group(), placed, { kinds: { scrub }, atlas: null, fitted: { camera, reach } });
  * cover.fit(); // every so often
  * ```
  *

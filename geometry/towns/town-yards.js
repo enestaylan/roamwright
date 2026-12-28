@@ -4,7 +4,28 @@
  * timber and stone, so a yard is seen as far as the town's quay and piers are, and keeps the visitor off its ground.
  *
  * ```js
- * raiseTownYards(kit, [{ kind: 'slipway', u: 40, v: 6, rise: 0.4, hull: { length: 20 } }, { kind: 'corral', u: -30, v: 50, r: 9, horses: 4 }], random);
+ * import { Matrix4 } from 'three';
+ * import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
+ * import { raiseTownYards } from 'roamwright/geometry/towns/town-yards.js';
+ * import { mulberry32 } from 'roamwright/math/numbers/random.js';
+ *
+ * const M = new Matrix4(), // the town's frame, shared by its builders
+ *   town = {
+ *     wood: Object.assign(new GeometryBuilder(), { M }),
+ *     grey: Object.assign(new GeometryBuilder(), { M }),
+ *     f: { world: (u, v) => [u, -v], water: 0 },
+ *     Y: () => 2,
+ *     solid: () => {}, // told the ground a yard keeps the visitor off
+ *     herds: [],
+ *   };
+ * raiseTownYards(
+ *   town,
+ *   [
+ *     { kind: 'slipway', u: 40, v: 6, rise: 0.4, hull: { length: 20 } },
+ *     { kind: 'corral', u: -30, v: 50, r: 9, horses: 4 },
+ *   ],
+ *   mulberry32(3),
+ * );
  * ```
  *
  * @level place

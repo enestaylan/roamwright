@@ -931,7 +931,11 @@ import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
 import { createNoise } from 'roamwright/math/numbers/noise.js';
 import { createStrataRock } from 'roamwright/rendering/land/strata-rock.js';
 
-const crag = new GeometryBuilder(),
+const palette = {
+    ...{ dark: [0.12, 0.08, 0.06], light: [0.42, 0.32, 0.22], iron: [0.3, 0.12, 0.06], shale: [0.1, 0.09, 0.09] },
+    ...{ dust: [0.45, 0.36, 0.25], lichen: [0.2, 0.2, 0.12], crust: [0.5, 0.45, 0.38], snow: [0.85, 0.88, 0.92] },
+  },
+  crag = new GeometryBuilder(),
   rockMesh = createStrataRock({ noise: createNoise(4).vnoise, texture, palette });
 crag.box(0, 6, 0, 20, 14, 12, [0.4, 0.4, 0.4]);
 scene.add(rockMesh(crag.parts(), { water: 0.5 }));
@@ -7462,10 +7466,13 @@ brokenTiles(new GeometryBuilder(), { across: 9, along: 11, figure: leaf, groundA
 `raisePlantCover` of `rendering/plants/plant-cover.js`. The plants of a whole country raised over its ground, once it is known where each stands: a batch of each kind to a square of ground, drawn only while the eye is within its range. Trees hand over one by one, near model to far to a picture of it, each at its own distance, so that no line shows where one kind of copy gives way to the next (rendering/batches/cell-lod.js); low growth that is told as a `stand` is drawn as one (rendering/plants/plant-stand.js).
 
 ```js
+import { BoxGeometry, Color, Group, MeshStandardMaterial } from 'three';
 import { raisePlantCover } from 'roamwright/rendering/plants/plant-cover.js';
 
-const reach = () => ({ mid: 1700, high: 135, density: 1, scale: 1, farDistance: 900, impostorDistance: 3200 }),
-  cover = await raisePlantCover(group, placed, { kinds, atlas, fitted: { camera, reach } });
+const scrub = { mat: new MeshStandardMaterial(), near: new BoxGeometry(), far: new BoxGeometry(), nearTo: 60, range: 400 },
+  placed = [{ kind: 'scrub', tile: 0, matrices: new Float32Array(matrix.elements), colours: new Float32Array(new Color(0x6b7340).toArray()) }],
+  reach = () => ({ mid: 1700, high: 135, density: 1, scale: 1, farDistance: 900, impostorDistance: 3200 }),
+  cover = await raisePlantCover(new Group(), placed, { kinds: { scrub }, atlas: null, fitted: { camera, reach } });
 cover.fit(); // every so often
 ```
 
@@ -7828,7 +7835,8 @@ layBetween(tongs, new Vector3(0, 1, 0), new Vector3(0.3, 1.2, 0), { long: 0.5 })
 import { createCellLod } from 'roamwright/rendering/batches/cell-lod.js';
 import { createCoverFit } from 'roamwright/rendering/batches/cover-fit.js';
 
-const lod = createCellLod(),
+const cells = [], // each square of ground's trees, as `createCellLod` takes them
+  lod = createCellLod(),
   cover = createCoverFit({ lod, cells, camera, reach: () => ({ mid: 400, high: 120, density: 1, scale: 1, far: 380 }) });
 await cover.batch(scene);
 cover.fit(); // every so often

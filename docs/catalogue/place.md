@@ -428,9 +428,19 @@ place.faults; // what in the map cannot be so, each in words
 `raiseGorge` of `rendering/land/gorge-works.js`. What a land's cells are too broad to draw of a river's gorge: a rock face on each of its walls from under the water to the rim, ice floes that ride its water, and one great stone arch for each road that crosses it.
 
 ```js
+import { Group, MeshStandardMaterial } from 'three';
 import { raiseGorge } from 'roamwright/rendering/land/gorge-works.js';
 
-const { walls, arches, decks } = raiseGorge(river, { group, ground, riverLevel, seaLevel: 0, places, roads, materials: { rock, ice, stone } });
+const river = { line: [[0, -200], [0, -100], [0, 0], [0, 100]], width: 14, mouthT: 1, level: () => 2, gorge: { walls: 9 }, bridges: ['ford'] },
+  { walls, arches, decks } = raiseGorge(river, {
+    group: new Group(),
+    ground: (x, z) => (Math.abs(x) < 8 ? 0 : 24 + 0.01 * z),
+    riverLevel: () => 2,
+    seaLevel: 0,
+    places: { ford: { x: 60, z: -50 } },
+    roads: [{ pts: [[-60, -50], [0, -50], [60, -50]] }],
+    materials: { rock: new MeshStandardMaterial(), ice: new MeshStandardMaterial(), stone: new MeshStandardMaterial() },
+  });
 ```
 
 **Gives back:** Each arch as `{ x, z, dx, dz, len, hw }`, and the floors one walks on.
@@ -554,9 +564,28 @@ houses.kitAt(kit, 4, 0, 2, 0.3, false, stoneFence, mulberry32(3)); // at x 4, z 
 `raiseTownYards` of `geometry/towns/town-yards.js`. The craft yards of a town, from rows: slipways, seasoning timber, log piles, saw trestles, log rafts and drying racks (geometry/towns/craft-yards.js), corrals of post and rail with their trough and fodder, and boats drawn up on a beach. Each is built into the town's own timber and stone, so a yard is seen as far as the town's quay and piers are, and keeps the visitor off its ground.
 
 ```js
+import { Matrix4 } from 'three';
+import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
 import { raiseTownYards } from 'roamwright/geometry/towns/town-yards.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
 
-raiseTownYards(kit, [{ kind: 'slipway', u: 40, v: 6, rise: 0.4, hull: { length: 20 } }, { kind: 'corral', u: -30, v: 50, r: 9, horses: 4 }], random);
+const M = new Matrix4(), // the town's frame, shared by its builders
+  town = {
+    wood: Object.assign(new GeometryBuilder(), { M }),
+    grey: Object.assign(new GeometryBuilder(), { M }),
+    f: { world: (u, v) => [u, -v], water: 0 },
+    Y: () => 2,
+    solid: () => {}, // told the ground a yard keeps the visitor off
+    herds: [],
+  };
+raiseTownYards(
+  town,
+  [
+    { kind: 'slipway', u: 40, v: 6, rise: 0.4, hull: { length: 20 } },
+    { kind: 'corral', u: -30, v: 50, r: 9, horses: 4 },
+  ],
+  mulberry32(3),
+);
 ```
 
 ## A sky, a storm on the horizon, a bank of cloud or a gateway of a realm unlike the land

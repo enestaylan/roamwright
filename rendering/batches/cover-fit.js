@@ -6,7 +6,8 @@
  * import { createCellLod } from 'roamwright/rendering/batches/cell-lod.js';
  * import { createCoverFit } from 'roamwright/rendering/batches/cover-fit.js';
  *
- * const lod = createCellLod(),
+ * const cells = [], // each square of ground's trees, as `createCellLod` takes them
+ *   lod = createCellLod(),
  *   cover = createCoverFit({ lod, cells, camera, reach: () => ({ mid: 400, high: 120, density: 1, scale: 1, far: 380 }) });
  * await cover.batch(scene);
  * cover.fit(); // every so often

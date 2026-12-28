@@ -47,6 +47,7 @@ const _arm = newArmPlaces(),
 export const newArmAtEdge = () => ({
   lies: 0, // how far it lies on a table, and whether an act has it
   sent: false,
+  sentFor: 0, // seconds that act has had it, before this frame
   stands: 0, // metres its hand must be over a top for the cup in it to stand there, 0 without one
   above: null, // the top it was last shown over: it leaves it over the edge, not down through it
   under: null, // the top its hand or its finger ends are under: it does not rise through it
@@ -262,6 +263,7 @@ export function keepArmAtEdge(a, dt, left) {
     own.bend.subVectors(_e, _s);
     own.armTurn.identity();
     own.foreTurn.identity();
+    own.sentFor = own.sent ? own.sentFor + dt : 0;
     noteAbove(near, own, size);
     return;
   }
@@ -321,6 +323,7 @@ export function keepArmAtEdge(a, dt, left) {
     readTips(hand, _t);
     _w.setFromMatrixPosition(hand.matrixWorld);
   }
+  own.sentFor = own.sent ? own.sentFor + dt : 0;
   noteAbove(near, own, size);
 }
 
