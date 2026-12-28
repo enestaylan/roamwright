@@ -230,6 +230,18 @@ const paved = bakeGroundMask({ x: -25, z: -25, width: 50, depth: 50, step: 0.5 }
 
 **Gives back:** The map and its rectangle.
 
+## A material of one's own under the light of screens
+
+`screenLightUniforms` of `rendering/light/screen-light-read.js`. How a surface reads the light that screens throw (`screen-light.js` reckons it): the uniforms it needs, dark until there are screens, and the shader's function that looks the light up by place and by the way a surface looks.
+
+```js
+import { screenLightRead, screenLightUniforms } from 'roamwright/rendering/light/screen-light-read.js';
+
+const uniforms = screenLightUniforms(); // shared with `createScreenLight`
+const fragment = `${screenLightRead}
+  vec3 lit(vec3 colour, vec3 at, vec3 way) { return colour * screenLightAt(at, way); }`;
+```
+
 ## A model put together from coloured parts, as one mesh
 
 `GeometryBuilder` of `geometry/builder/builder.js`. Build static or skinned triangle geometry from coloured parts. Workers can produce attribute arrays for a renderer on the main thread.
@@ -530,7 +542,7 @@ const uniforms = cityUniforms(),
 uniforms.uWet.value = 1; // it has rained
 ```
 
-**Gives back:** `uWet`: 0 dry to 1 in the rain; `uNight`: 0 by day to 1; `uLampMap` and `uLampRect`: the lamps' light over the ground (`lampTexels`, `lampMapTexture`), its red the street lamps' in the colour `uLampColour`, linear, its green, blue and alpha that of shop windows and of signs in the columns of `uGlowColours` (`glowTexels`); `uBeamMap` and `uBeamRect`: the lamps of what drives by (`street-beams.js`); `uStreet`: the height of the streets, metres, over which the lamps hang, and `uStreetMap` and `uStreetRect` how it changes on a hill (`street-heights.js`); `uMirror`, `uMirrorAt` and `uMirrorOn`: the street as wet ground mirrors it, the matrix from the world to that picture, and 1 while there is one (`city-wet-mirror.js`); `uPlain`: 1 while the town is drawn for that picture, where nobody sees the grain of a wall or what stands in a room, and 0 else. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js), [modern-town-traffic.js](../../examples/modern-town-traffic.js).
+**Gives back:** `uWet`: 0 dry to 1 in the rain; `uNight`: 0 by day to 1; `uLampMap` and `uLampRect`: the lamps' light over the ground (`lampTexels`, `lampMapTexture`), its red the street lamps' in the colour `uLampColour`, linear, its green, blue and alpha that of shop windows and of signs in the columns of `uGlowColours` (`glowTexels`); `uBeamMap` and `uBeamRect`: the lamps of what drives by (`street-beams.js`); `uStreet`: the height of the streets, metres, over which the lamps hang, and `uStreetMap` and `uStreetRect` how it changes on a hill (`street-heights.js`); `uMirror`, `uMirrorAt` and `uMirrorOn`: the street as wet ground mirrors it, the matrix from the world to that picture, and 1 while there is one (`city-wet-mirror.js`); `uPolish`: how smooth many feet and wheels have worn the ground, 0 to 1: so much of that picture it shows when it is dry, blurred; `uPlain`: 1 while the town is drawn for that picture, where nobody sees the grain of a wall or what stands in a room, and 0 else; and the light of screens on the town's fronts, dark until there is some (`screenLightUniforms`). **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js), [modern-town-traffic.js](../../examples/modern-town-traffic.js).
 
 ## Broken stone at the foot of a cliff
 

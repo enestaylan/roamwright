@@ -14,6 +14,7 @@
  */
 
 import { ROOM } from '../../geometry/builder/city-surface.js';
+import { screenLightRead } from '../light/screen-light-read.js';
 import { shopGoods } from './city-shop-shader.js';
 import { cityVertex } from './city-surface-shader.js';
 import { streetHeightFragment } from './street-heights.js';
@@ -197,6 +198,7 @@ const paint = /* glsl */ `
     float grazing = 1.0 - clamp(-dot(ray, normal), 0.0, 1.0), least = ${is('curtain')} ? 0.5 : ${is('office')} ? 0.26 : ${is('lobby')} ? 0.14 : 0.1;
     paneShare = least + (1.0 - least) * pow(grazing, 5.0);
     paneMirror = mirrored(ray, normal, plain) * (${is('curtain')} ? coated(paneHash(vec2(seed, 2.0))) : vec3(1.0));
+    { vec3 bent = reflect(ray, normal); paneMirror += screenLightAt(vL + bent * 7.0, bent); } // the screens over the way, out of focus
     // dust and the marks of rain
     float dirt = (0.05 + 0.09 * smoothstep(0.45, 0.8, wave.g * 0.4 + wave.r * 0.6)) * (${is('home')} || ${is('stair')} || ${is('store')} ? 1.0 : 0.4) * (1.0 - 0.6 * uWet);
     diffuseColor.rgb = vec3(0.4, 0.38, 0.34) * dirt; paneLight *= 1.0 - dirt;
@@ -264,7 +266,7 @@ export function createCityGlass(uniforms, { over = false } = {}) {
     cacheKey: 'city-glass',
     uniforms,
     vertex: cityVertex,
-    declarations: projectedVaryings + declarations,
+    declarations: projectedVaryings + declarations + screenLightRead,
     color: paint,
     finish(shader) {
       shader.fragmentShader = shader.fragmentShader
