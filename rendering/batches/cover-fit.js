@@ -53,6 +53,7 @@ export function impostorModels(cells) {
  * @param {number} [told.lens=68] The lens the distances are reckoned at, degrees upright: a longer one reaches further.
  * @param {() => { inShot: boolean, isCut: boolean }} [told.shot] Whether a scene's shot is held, and whether the picture has just been cut.
  * @param {(models: object[]) => Promise<object | null>} [told.atlas] Bakes the atlas of the models' pictures.
+ * @param {boolean} [told.isBatched=false] Whether the far copies stand already, so that it is fitted without `batch`.
  * @returns {{ batch: (group: import('three').Object3D) => Promise<object[]>, fit: Function, refit: Function, fitOnTurn: Function, flush: Function }} `batch`
  *   makes the far copies, and until then nothing is fitted; `refit` fits all of them whatever the shot; `flush` draws the pictures asked for so far.
  */
@@ -64,12 +65,12 @@ export function createCoverFit({
   lens = 68,
   shot = () => ({ inShot: false, isCut: false }),
   atlas = async () => null,
+  isBatched = false,
 }) {
   const ahead = new Vector3(),
     was = new Vector3(0, 0, 1),
     options = { camera };
-  let isBatched = false,
-    wasFov = 0;
+  let wasFov = 0;
   function refit(holdHandover = false) {
     if (!isBatched) return;
     was.set(0, 0, -1).applyQuaternion(camera.quaternion);

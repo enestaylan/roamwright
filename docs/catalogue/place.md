@@ -49,6 +49,19 @@ const { flames, solid } = pitchCamp(kit, { x: 40, z: -12, tents: 5, groundAt });
 
 **Gives back:** How far it goes from its fire, where everything stands, where its fires burn, where people can sit and which way they look, and what bars the way. **Shown by:** [camps-shelters.js](../../examples/camps-shelters.js).
 
+## A copse in a meadow, or the palms and scrub that ring a desert's water
+
+`plantCopse` of `geometry/plants/plant-clumps.js`. Knots of plants set out together, as they grow: a copse of trees in open grass with scrub round its eaves, and the groves about a lake or a spring in a dry land. They say only what stands where; what draws it is the caller's (`rendering/plants/plant-cover.js`).
+
+```js
+import { plantCopse, waterGroves } from 'roamwright/geometry/plants/plant-clumps.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+
+const random = mulberry32(5),
+  plants = waterGroves({ x: 0, z: 0, rx: 60, rz: 40 }, { random });
+plantCopse((kind, x, z, size) => plants.push([kind, x, z, size]), { x: 300, z: 0, random });
+```
+
 ## A crowd of today's people, in the clothes of their city
 
 `paintStreetPeople` of `rendering/towns/street-people.js`. The people of a town of today as one crowd: their looks (geometry/people/crowd-today.js), made on workers, the materials they are drawn with under the town's lamps, and for the few nearest the eye a head of their own (crowd-heads.js).
@@ -1495,6 +1508,25 @@ mirrored.openWater({ id: 'bay', space: 'coast', level: 0, uniforms: water.materi
 
 **Gives back:** `landWaters` offers all of the land's, once it is baked: its `sea` level, and the uniforms of its `open` water and of its `streams`. `openWater` offers one water by itself, a coast, a harbour or a flood: `id`, the `space` it lies in, `level` in metres where it is sampled, `levelNow` its level now for one that rises, `stands` whether it stands at all now, its `uniforms`, more `materials` of its own, `minX`, `maxX`, `minZ` and `maxZ` where it is looked for, a point every `step` metres, where `groundAt` lies under it, and none further than `maxCellDistance` metres from the eye (0 for no limit).
 
+## Sheaves standing in rows on reaped fields, or the trees of a planted grove
+
+`createFieldOrchard` of `geometry/plants/field-rows.js`. What stands in rows on the parcels of worked fields (`irrigated-fields.js`), square of ground by square: the stooks of a reaped parcel down the lanes of its strip, and the trees of an orchard or a date grove, one to each square of its rows. The parcels bend with the land, and the rows with them.
+
+```js
+import { createIrrigatedFields } from 'roamwright/geometry/plants/irrigated-fields.js';
+import { createFieldOrchard } from 'roamwright/geometry/plants/field-rows.js';
+import { createNoise } from 'roamwright/math/numbers/noise.js';
+import { createHash, mulberry32 } from 'roamwright/math/numbers/random.js';
+
+const fields = createIrrigatedFields({ noise: createNoise(7).vnoise, hash: createHash(7) }),
+  parcelAt = (x, z) => fields.fieldsAt(x, z, [], Infinity, true),
+  plantOrchards = createFieldOrchard({ fields, parcelAt, isPlanted: parcel => parcel.use === 'grove' }),
+  palms = [];
+plantOrchards([9000, 9200, 9000, 9200], mulberry32(3), (kind, x, z, size) => palms.push([x, z, size]));
+```
+
+**Gives back:** Plants those that stand in the square [x0, x1, z0, z1).
+
 ## Ships at their berths, told by a world's builders one by one
 
 `createMoorings` of `motion/ships/moorings.js`. The vessels moored by a world's builders, waiting to be raised as one fleet (rendering/ships/moored-fleet.js). It needs no page, so a worker's pass can note its berths and the page moor them after: a ship goes from one to the other by the name of her kind.
@@ -1843,6 +1875,22 @@ trees.update(camera.position); // each frame
 ```
 
 **Gives back:** `update`, once a frame: draws those near the eye in full and the rest lightly. **Shown by:** [modern-town.js](../../examples/modern-town.js).
+
+## Thousands of planned plants or stones turned into instanced batches, leaning and tinted
+
+`copiesInCells` of `geometry/land/cover-copies.js`. The plants and stones of a country, once each has its place, made into the copies they are drawn as: a matrix and a tint to each, by cells of ground, so that only the cells near by are drawn. It is done on a worker or on the page, and comes out the same.
+
+```js
+import { copiesInCells, createCoverCopies } from 'roamwright/geometry/land/cover-copies.js';
+import { createHash, mulberry32 } from 'roamwright/math/numbers/random.js';
+
+const makeCopies = createCoverCopies({ hash: createHash(7) }),
+  random = mulberry32(3),
+  bushes = [[4, 0, 9, 1.1, 0.3, 0], [260, 0, 12, 0.8, 2.1, 0]]; // x, y, z, size, yaw, how steep
+for (const cell of copiesInCells(bushes, 192)) console.log(makeCopies({ tones: [0xffffff, 0xe8e0c8] }, cell, random).matrices.length / 16);
+```
+
+**Gives back:** The places of each cell that has any, in the order they came.
 
 ## Tiers of benches round a floor, for a council, a lecture or a play
 

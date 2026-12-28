@@ -488,6 +488,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [every shader of a picture made of several scenes and passes, compiled before the first frame](part.md#every-shader-of-a-picture-made-of-several-scenes-and-passes-compiled-before-the-first-frame): `createSceneCompiles`
 - [everything a land bakes once and then reads, in one square grid](part.md#everything-a-land-bakes-once-and-then-reads-in-one-square-grid): `createLandSheet`
 - [far fields, some green and some ripe, as the colours of a plain](part.md#far-fields-some-green-and-some-ripe-as-the-colours-of-a-plain): `fieldPatchwork`
+- [far trees drawn as pictures of themselves, one atlas for all who plant the same kinds](part.md#far-trees-drawn-as-pictures-of-themselves-one-atlas-for-all-who-plant-the-same-kinds): `cardRows`
 - [farmland parted into fields, each put to its use, with its yards and tracks](part.md#farmland-parted-into-fields-each-put-to-its-use-with-its-yards-and-tracks): `createFieldSurvey`
 - [fibres or rags of bark hanging from a tree](part.md#fibres-or-rags-of-bark-hanging-from-a-tree): `hungBark`
 - [fields that keep to the ground a farmer could work](part.md#fields-that-keep-to-the-ground-a-farmer-could-work): `createWorkedGround`
@@ -757,6 +758,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [a boatman who rows his boat himself](place.md#a-boatman-who-rows-his-boat-himself): `createRower`
 - [a camp of huts in rows with lanes between, for slaves, miners or soldiers](place.md#a-camp-of-huts-in-rows-with-lanes-between-for-slaves-miners-or-soldiers): `hutRanks`
 - [a camp, whole: tents, a fire, seats and goods, on any ground](place.md#a-camp-whole-tents-a-fire-seats-and-goods-on-any-ground): `pitchCamp`
+- [a copse in a meadow, or the palms and scrub that ring a desert's water](place.md#a-copse-in-a-meadow-or-the-palms-and-scrub-that-ring-a-deserts-water): `plantCopse`
 - [a crowd of today's people, in the clothes of their city](place.md#a-crowd-of-todays-people-in-the-clothes-of-their-city): `paintStreetPeople`
 - [a crowd: many people, drawn for what a few would cost](place.md#a-crowd-many-people-drawn-for-what-a-few-would-cost): `createCrowdSystem`
 - [a ferry that crosses the river of a town of today](place.md#a-ferry-that-crosses-the-river-of-a-town-of-today): `createCityFerry`
@@ -842,6 +844,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [rock faces on the steep walls of a land's mesas, with its roads and rivers left as they run](place.md#rock-faces-on-the-steep-walls-of-a-lands-mesas-with-its-roads-and-rivers-left-as-they-run): `createLandCliffs`
 - [rocks and buildings that nobody flies into, for as long as their space stands](place.md#rocks-and-buildings-that-nobody-flies-into-for-as-long-as-their-space-stands): `markSolid`
 - [seas, lakes, rivers and harbours that mirror what stands over them](place.md#seas-lakes-rivers-and-harbours-that-mirror-what-stands-over-them): `createMirroredWaters`
+- [sheaves standing in rows on reaped fields, or the trees of a planted grove](place.md#sheaves-standing-in-rows-on-reaped-fields-or-the-trees-of-a-planted-grove): `createFieldOrchard`
 - [ships at their berths, told by a world's builders one by one](place.md#ships-at-their-berths-told-by-a-worlds-builders-one-by-one): `createMoorings`
 - [still pools lying about on ice, rock or mud](place.md#still-pools-lying-about-on-ice-rock-or-mud): `createOpenPools`
 - [street lamps at night, whose light falls on what is about them](place.md#street-lamps-at-night-whose-light-falls-on-what-is-about-them): `standWorldLamps`
@@ -863,6 +866,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [the stone quays of a place from its map, and the water of its rivers](place.md#the-stone-quays-of-a-place-from-its-map-and-the-water-of-its-rivers): `buildMapQuays`
 - [the traffic lights of a town, lit](place.md#the-traffic-lights-of-a-town-lit): `createSignalLamps`
 - [the trees along the pavements of a town of today](place.md#the-trees-along-the-pavements-of-a-town-of-today): `createStreetTrees`
+- [thousands of planned plants or stones turned into instanced batches, leaning and tinted](place.md#thousands-of-planned-plants-or-stones-turned-into-instanced-batches-leaning-and-tinted): `copiesInCells`
 - [tiers of benches round a floor, for a council, a lecture or a play](place.md#tiers-of-benches-round-a-floor-for-a-council-a-lecture-or-a-play): `ringTiers`
 - [to find the soldiers or the horses of one sort among a scene's troops](place.md#to-find-the-soldiers-or-the-horses-of-one-sort-among-a-scenes-troops): `holdsSort`
 - [townspeople about their day, planned](place.md#townspeople-about-their-day-planned): `planTownsfolk`

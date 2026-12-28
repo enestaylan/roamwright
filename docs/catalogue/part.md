@@ -5325,6 +5325,21 @@ const tint = fieldPatchwork({ fbm, plot: [43, 72], green: [65, 99, 48], ripe: [1
 tint(120, -40); // [red, green, blue], 0 to 255
 ```
 
+## Far trees drawn as pictures of themselves, one atlas for all who plant the same kinds
+
+`cardRows` of `rendering/plants/tree-cards.js`. The rows of a land's trees in the atlas of pictures that stand in for them far off (`batches/tree-impostor-atlas.js`): which row each kind's first model has, and the atlas itself, baked once for the same kinds however many lands or towns ask for it.
+
+```js
+import { cardRows, createTreeCards } from 'roamwright/rendering/plants/tree-cards.js';
+
+const trees = { palm: [{ impostor: {} }, { impostor: {} }], cedar: [{ impostor: {} }] },
+  cardsOf = createTreeCards({ bake: async models => ({ rows: models.length }) });
+cardRows(trees, ['palm', 'cedar']); // { palm: 0, cedar: 2 }
+cardsOf(trees, ['palm', 'cedar']) === cardsOf(trees, ['palm', 'cedar']); // true: one atlas
+```
+
+**Gives back:** The row of each kind's first model.
+
 ## Farmland parted into fields, each put to its use, with its yards and tracks
 
 `createFieldSurvey` of `geometry/towns/field-survey.js`. Parts a farmed land into parcels, as people have parted it over a long time, and says what each is put to.
@@ -7386,11 +7401,12 @@ brokenTiles(new GeometryBuilder(), { across: 9, along: 11, figure: leaf, groundA
 ```js
 import { raisePlantCover } from 'roamwright/rendering/plants/plant-cover.js';
 
-const cover = await raisePlantCover(group, placed, { kinds, atlas, view: geometry => geometry });
-cover.update({ x: 0, y: 2, z: 0 }, { nearCap: 135, density: 1, share: 1, lod: { lensScale: 1, farDistance: 900, impostorDistance: 3200, camera } });
+const reach = () => ({ mid: 1700, high: 135, density: 1, scale: 1, farDistance: 900, impostorDistance: 3200 }),
+  cover = await raisePlantCover(group, placed, { kinds, atlas, fitted: { camera, reach } });
+cover.fit(); // every so often
 ```
 
-**Gives back:** `update` shows the batches near the eye, its height counted, so that from the air the ground below is drawn as from that far; `now` holds `nearCap`, metres to which a near model is drawn at the most, `density` and `share`, how much of the plants and of their ranges is drawn, and `lod`, as `createCellLod` takes it.
+**Gives back:** Its `fit` and the rest.
 
 ## The wall round a round court or an arena, with bays and pilasters
 
