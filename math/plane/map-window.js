@@ -22,7 +22,7 @@
  * @property {(points: number[][]) => [number, number][]} path A line of points.
  * @property {(units: number) => number} metres A length.
  * @property {(row: Array<number | object>) => object} upland Higher ground as `createMountainRanges` (math/land/mountain-ranges.js) takes it, from
- *   [x, y, rx, ry, height in metres, how broken it is (0 a smooth swell, 1 a range of bare rock), its shape if it needs one of its own]: an
+ *   [x, y, rx, ry, height in metres, how broken it is (0 a smooth swell, 1 a range of bare rock), its shape if it needs one of its own], an
  *   ellipse whose crest runs along its longer radius. A shape: `axis`, the bearing of the crest (0 east, clockwise seen from above), with rx then
  *   along it and ry across it; `face`, the bearing an escarpment's steep face looks toward, its other side a long dip slope; `hills`, how many
  *   small ranges the ellipse holds in place of one.
