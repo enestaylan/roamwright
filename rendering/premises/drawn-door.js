@@ -10,7 +10,7 @@ import { bakeInteriorLightBuffers } from '../../math/light/interior-bake.js';
 import { createDoorRevolving } from '../../motion/rooms/door-revolving.js';
 import { createDoorSliding } from '../../motion/rooms/door-sliding.js';
 import { createDoorSwing } from '../../motion/rooms/door-swing.js';
-import { cornersOf, turnLight } from './drawn-cell.js';
+import { cornersOf, turnLight } from './late-light.js';
 
 const SHUT = 0.02, // radians, or shares of its way
   OUT = 0.25, // metres before the wall at which a door's face is asked for its light, so that the wall does not hide it

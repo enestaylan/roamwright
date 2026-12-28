@@ -12,7 +12,7 @@
  * building.doors[0].b; // null: it leads out of doors
  * ```
  *
- * @level place
+ * @level part
  * @need a building of several storeys whose rooms one walks into, out of a plan as data
  * @module
  */

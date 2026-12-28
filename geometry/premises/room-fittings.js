@@ -7,7 +7,7 @@
  *   fitted = fitRoom(building, room, floors.get(room.id));
  * ```
  *
- * @level part
+ * @level place
  * @need the furniture of a room told in a plan
  * @module
  */

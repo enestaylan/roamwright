@@ -7,7 +7,7 @@
  * kit.update(dt, sky); // once a frame, `sky` as `updateRoomLight` takes it
  * ```
  *
- * @level matter
+ * @level place
  * @need the materials of buildings one walks into, lit by their windows and lamps
  * @module
  */

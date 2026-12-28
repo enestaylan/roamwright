@@ -1,0 +1,166 @@
+---
+title: A building one walks into
+---
+
+# A building one walks into
+
+Tell a building as data, its outline, its storeys, its rooms, doors and stairs, and people walk into it from the street: through its own door, which swings, slides or turns before them, up its stairs and down to its cellar. There is no loading and no other scene. From outside one sees its rooms through its windows, and from inside the street. Walls, floors, rails and furniture hold a walker and a flyer alike.
+
+```js
+import { createWalkInBuilding } from 'roamwright/rendering/premises/walk-in-building.js';
+import { createWalkInKit } from 'roamwright/rendering/premises/walk-in-kit.js';
+
+const kit = createWalkInKit({ mirrored: skyTexture }), // once for a page: all its buildings share it
+  building = createWalkInBuilding({ plan, kit, parent: scene, spaces });
+
+// each frame, `sky` as `updateRoomLight` takes it, `bodies` whoever may come to a door
+kit.update(dt, sky);
+building.update(dt, { camera, bodies: [visitor, ...walkers], visitor });
+```
+
+The land has a hole where the building stands: `layGround({ holes: [groundUnder(plan)], ... })`. `test/walk-in-building.html` is a page with three of them: a house with a hall through two storeys, a gallery and a cellar; a lecture hall under a pitched roof; two storeys round a court.
+
+## Reading a plan by itself
+
+| You have                           | You call                                                                                                                                                               |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| a plan                             | `readBuilding(plan)` (`geometry/premises/building-plan.js`): its rooms, walls, doors, stairs and fronts, and an error that names the room where something cannot stand |
+| a walker and no picture            | `createPrismField(buildingSolids(readBuilding(plan)))` (`building-solids.js`, `motion/solids/prism-field.js`)                                                          |
+| a building seen from afar only     | `buildOutside(readBuilding(plan))` (`building-outside.js`)                                                                                                             |
+| a question what is seen from where | `createRoomSight(readBuilding(plan))` (`room-sight.js`)                                                                                                                |
+
+All of it but the pictures runs in a worker and in Node. A plan is plain data, with no functions in it. Metres everywhere, heights upwards; a plan has its own frame, `[x, z]`, x to the right (east when it is not turned), z towards the reader (south). Colours are `0xrrggbb`.
+
+## The smallest one
+
+```js
+const plan = {
+  name: 'Reading room',
+  at: [0, 0], // where [0, 0] of the plan stands in the world
+  outline: [[0, 0], [0, 8], [12, 8], [12, 0]], // the outer face of its walls, either way round
+  storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [6, 8], wide: 1.8, leaves: 2 }] } }],
+};
+```
+
+## The whole
+
+| Word              | What it is                                                                                                                                                                      | If not said                      |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| `name`            | on the map and when it is looked at                                                                                                                                             | needed                           |
+| `at`, `y`, `turn` | where the plan's `[0, 0]` stands in the world, the height of its ground floor there, how far it is turned (radians about the upright, as every `yaw`)                           | `[0, 0]`, 0, 0                   |
+| `outline`         | the outer face of its walls, `[[x, z], ...]`; a round end is a row of points                                                                                                    | needed                           |
+| `cellars`         | how many of its storeys lie under the ground floor                                                                                                                              | 0                                |
+| `storeys`         | from the lowest up, below                                                                                                                                                       | needed                           |
+| `front`           | its outside: wall, windows, piers, crown, below                                                                                                                                 | rendered wall, windows every 3 m |
+| `fronts`          | where one wall is otherwise: `[{ near: [x, z], ...words of front }]`, the outer wall nearest to that point                                                                      | `[]`                             |
+| `roof`            | `{ kind: 'flat' \| 'pitched', slope: 0.5, eave: 0.5, surface, colour, parts: [outline, ...] }`; `parts` cuts a pitched roof over an outline that is not convex into convex ones | flat, behind the front's parapet |
+| `style`           | what every room has that does not say: `floor`, `wall`, `ceiling`, `door`, `lamps`, `rail`                                                                                      | below                            |
+
+## A storey
+
+`{ height, rooms, outline?, stairs?, name?, front? }`: `height` from its floor to the next one's. `outline` only where it is smaller than the building's (a terrace lies on what is left free). `front` is what its windows and wall say otherwise; `front: null` has no windows.
+
+**`rooms`** is a room, or a cut into parts, each a room or cut again:
+
+```js
+rooms: { cut: 'z', at: [6, 8.4], parts: [     // cut by lines z = 6 and z = 8.4, from the smaller number to the larger
+  { cut: 'x', into: 5, part: { name: 'class', use: 'classroom', doors: ['corridor'] } }, // five equal ones: class1 ... class5
+  { name: 'corridor' },
+  { cut: 'x', at: [10], parts: [{ name: 'hall' }, { name: 'office', doors: ['corridor'] }] },
+] }
+```
+
+- `cut: 'x'` cuts by lines of equal x, `cut: 'z'` of equal z. `at` holds the lines in the plan's own metres, so one line may be checked against the map. A slanting one: `{ line: [[x, z], [x, z]], parts: [left, right] }`, as one looks from the first point to the second.
+- Cuts run to the outline, whatever its shape, and lie in the **middle** of the inner walls. An outer wall lies wholly within the outline.
+- Rooms that no cut gives: `rooms: [{ name, outline: [[x, z], ...] }, ...]`, which together fill the storey.
+
+## A room
+
+| Word        | What it is                                                                                                                                                                                                                                                                                                                                                                                       |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `name`      | its name within the storey, by which others speak of it; the same name may stand in another storey                                                                                                                                                                                                                                                                                               |
+| `doors`     | its ways out, below. Each door is told once, by one of its two rooms                                                                                                                                                                                                                                                                                                                             |
+| `sides`     | how it is parted from a neighbour where that is no wall: `{ hall: 'open', lab: 'glass' }`. `'open'` leaves the wall out (and puts a rail where one would fall), `'glass'` is a glazed wall. Told once, by either                                                                                                                                                                                 |
+| `over`      | `'hall'`: it is the upper part of the room of that name in the storey below, and has no floor. A gallery round it says `sides: { hall: 'open' }`                                                                                                                                                                                                                                                 |
+| `sky: true` | a court or a roof terrace: open above, its walls are outer walls with the front's windows; a neighbour's `sides` towards it may say `'glass'` or `'open'`. **A court through several storeys** is told in each: `{ name: 'court', sky: true, floor, things }` in the lowest, `{ name: 'court', sky: true, over: 'court' }` in every one above; there an `'open'` side has a parapet of one metre |
+| `floor`     | `{ surface, colour, wear }`                                                                                                                                                                                                                                                                                                                                                                      |
+| `wall`      | `{ surface, colour, wear, dado: { high, surface, colour } }`; `walls: [{ near: [x, z], ... }]` for one that is otherwise                                                                                                                                                                                                                                                                         |
+| `ceiling`   | `{ surface, colour, high }`: `high` where it hangs lower than the storey; `null` for the bare slab                                                                                                                                                                                                                                                                                               |
+| `lamps`     | `{ every: 3, colour, power, kind }`, a grid of flat lamps; `null` for none                                                                                                                                                                                                                                                                                                                       |
+| `columns`   | `{ every: [6, 6], at?: [[x, z], ...], wide: 0.45, round: false, surface, colour }`                                                                                                                                                                                                                                                                                                               |
+| `use`       | one of the engine's `ROOM_USES` by name (`'classroom'`, `'office'`, `'refectory'`, ...), or a list of the same form. Its front wall is the one with the room's first door                                                                                                                                                                                                                        |
+| `things`    | rows as `furnishRows` takes them, `{ thing, places: [[x, z, yaw], ...] }`, **in the plan's own metres**, `y` over the floor                                                                                                                                                                                                                                                                      |
+| `style`     | what the things of its `use` are told, to all (`wood: 0x5a4030`) and to one kind by its name (`table: { wide: 2.6 }`), in that thing's own words. Nothing of a `use` is set on a stair, before it, on a column or in a doorway                                                                                                                                                                   |
+| `hall`      | the words of `tieredHall`, for a room that rises in rows, with `foot: [x, z]` the middle of its stage and `yaw` the way its seats look. The room rises over its own floor: give it a high storey, or an `over` above. `seats: 300` asks for as many rows as so many people fill, as far as there is room; without `foot` its stage is at the wall across from the door                           |
+
+`surface` is one of the town's (`SURFACE` of `city-surface.js`): `paint`, `render`, `concrete`, `brick`, `stone`, `granite`, `flags`, `tile`, `wood`, `panel`, `metal`, `cloth` (a carpet), `felt`.
+
+## A door
+
+`'corridor'` alone is a usual door in the middle of the wall shared with that room. Else:
+
+```js
+{ to: 'corridor', along: 0.2, wide: 0.9, high: 2.1, leaves: 1, kind: 'hinged' }
+{ at: [6, 8], wide: 1.8, high: 2.4, leaves: 2, name: 'main' }                          // no `to`: it leads out of doors
+{ at: [6, 8], kind: 'revolving', radius: 1.2 }
+{ at: [6, 8], glazed: { wide: 6, high: 3.4, across: 6, up: [2.3, 1.1] }, wide: 2, leaves: 2 } // within a glazed front
+```
+
+| Word           | What it is                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | If not said                  |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| `to`           | the room behind it, in the same storey                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | out of doors                 |
+| `along`        | how far along the shared wall, 0 to 1; or `at: [x, z]`, the place in the plan nearest to which it stands                                                                                                                                                                                                                                                                                                                                                                                                              | the middle                   |
+| `wide`, `high` | the opening                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | 0.9 x 2.1; outer 1.8 x 2.3   |
+| `leaves`       | 1 or 2, `hand: -1` hangs a single one at its other side                                                                                                                                                                                                                                                                                                                                                                                                                                                               | 1; outer 2                   |
+| `kind`         | `'hinged'`, `'sliding'`, `'revolving'` (with `radius`, `wings`, `driven`), `'open'` (a way without a leaf)                                                                                                                                                                                                                                                                                                                                                                                                            | `'hinged'`                   |
+| `swings`       | `'in'` (into the room that tells it), `'out'`, `'both'`                                                                                                                                                                                                                                                                                                                                                                                                                                                               | inner `'in'`, outer `'both'` |
+| `look`         | the words of `hungLeaf` (`panes`, `peep`, `grille`, `handle`, `color`, `of`) or of `doorDrum`                                                                                                                                                                                                                                                                                                                                                                                                                         | the style's                  |
+| `glazed`       | `{ wide, high, across, up, frame, bar, doors }`: the glass front the door stands in. `high` may go up through several storeys; `across` is how many columns (or how broad each is beside the others), `up` the rows from the foot, as shares; `frame` the colour of its bars. **Several doors in one front:** `doors: [0.1, 0.35, 0.65, 0.9]`, where along it each stands, 0 to 1 from its left end as seen from outside; `wide`, `high` and `leaves` are then each one's. Without `doors` there is one in the middle | none                         |
+| `barred: true` | it is there and shut: nobody goes in                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |                              |
+
+**An outer door is the only way in.** Its sill is the floor of its storey: the ground, steps or ramp before it are the land's (`layGround`, `layFlight`). A door in an upper storey leads onto a terrace or a bridge.
+
+## Stairs
+
+`stairs: [{ area: [x0, z0, x1, z1], up: '-z', turns: 1, wide: 1.4 }]` in the storey they start from; they reach the next one's floor.
+
+- `area` is all the ground they take, and the hole in the floor above. `up` is the way one goes on the first step: `'+x'`, `'-x'`, `'+z'`, `'-z'`.
+- `turns: 0` is one straight flight through the length of the area; one arrives at its far end. `turns: 1` goes up to a landing at the far end and comes back beside itself (`hand: 1` turns to the left, `-1` to the right), arriving where one began.
+- The hole has a rail on every side but the one where one arrives. Also `rise: 0.165` (about how high a step is), `surface`, `colour`, `rail`.
+- A stair stands within one room; the room above it says nothing of it.
+
+## The front
+
+`{ wall: { surface, colour, wear }, thick: 0.35, margin: 1.1, windows, piers, bands, base, crown, storeys }`
+
+| Word            | What it is                                                                                                                                                                                                                                                                                               |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `windows`       | `{ every: 3, width: 1.2, group: 1, gap: 0.3, sill: 0.9, head: 2.4, span: 1, band: false, panes: [2, 1], bar, frame, sunk, hood, under, over }`: single ones or groups of them, or `band: true`, one long window; `span: 2` goes over two storeys (only before a hall that does). `null` for a blind wall |
+| `windows.at`    | their middles along the wall, metres from its left end seen from outside, in place of `every`                                                                                                                                                                                                            |
+| `piers`, `fins` | `{ every, width, out, surface, colour, from, to }`                                                                                                                                                                                                                                                       |
+| `bands`         | `{ low, high, out, surface, colour }` along each floor                                                                                                                                                                                                                                                   |
+| `base`, `crown` | `{ high, out, surface, colour }`; `crown.kind`: `'parapet'`, `'eave'`, `'none'`                                                                                                                                                                                                                          |
+| `glazed`        | in `fronts` only: `{ across, up, frame, bar }`: that whole wall is glass from floor to ceiling in every storey the row speaks of                                                                                                                                                                         |
+| `storeys`       | in a row of `fronts`: `[0, 1]`, the only storeys it speaks of, counted from the lowest, cellars too. A row without it speaks of the whole wall                                                                                                                                                           |
+
+What a wall is goes by this order, the later over the earlier: `front`, the storey's own `front`, the rows of `fronts`. **A cellar has no windows** unless its storey's `front` or a row that names the storey gives it some: `front: { windows: {} }` in the storey gives them all round, and `fronts: [{ near, storeys: [0], windows: null }]` takes them from the one wall that is under the ground.
+
+The holes are true ones: whoever stands outside sees the room behind, whoever stands within sees the land.
+
+## What it is not
+
+- Walls that lean outward, lifts, signs beside doors, rails of glass and glass in a roof are not there yet.
+- A `use` or a `thing` the engine does not have by that name is refused by name when its room is built; so is a word that a thing does not know.
+
+- Two buildings joined by a bridge are two plans and a third for the bridge, whose doors stand against theirs.
+- Wings that stand at different angles are one outline with slanting cuts, or two plans side by side.
+- Canopies, letters on a wall, ivy, steps and ramps before a door are not in the plan: they are things of the place.
+
+## What is drawn, and when
+
+- The outside is one mesh of walls and roof, and one of panes. Far off each pane shows a painted room. Within 38 metres (`reach.seesIn`) the pane is clear wherever the room behind it is built and in sight.
+- Rooms are built one at a time as somebody comes within 55 metres (`reach.builds`): first those that are seen, then those beside them. The walls stand in one frame, the furniture comes a thing at a time in the next ones, and then the light of windows and lamps. Beyond 95 metres (`reach.forgets`) they are let go.
+- Each frame draws only the rooms that can be seen: from the room the eye is in, on through every doorway, window, stairwell and open or glazed side, each time by what is left of the picture. A shut door of wood hides what is behind it.
+- `building.told` says how many rooms are drawn (`seen`), how many are kept (`built`), and how many had to be built in the very frame that showed them (`shells`), which happens only to one who is set down indoors.
+
+COST
