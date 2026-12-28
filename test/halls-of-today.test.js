@@ -7,6 +7,7 @@ import { GATHERING } from '../geometry/props/gathering-kinds.js';
 import { furnish } from '../geometry/rooms/furnish.js';
 import { playingHall } from '../geometry/rooms/playing-hall.js';
 import { startRoom } from '../geometry/rooms/room-frame.js';
+import { furnishRoom } from '../geometry/rooms/room-uses.js';
 import { COURTS, courtLines, courtPlan } from '../geometry/props/court-lines.js';
 import { rowedCarpet, speakingSteps, wallNiche } from '../geometry/props/devotion-parts.js';
 import { coolingBox, doormat, extinguisher } from '../geometry/props/doorside-parts.js';
@@ -16,6 +17,7 @@ import { queueRail, sortingBins } from '../geometry/props/shop-parts.js';
 import { ballHoop, courtNet, playTable, wallBars } from '../geometry/props/sport-parts.js';
 import { draftingTable, frameEasel, softLight } from '../geometry/props/studio-parts.js';
 import { changingBench, lockers, shoeRack, showerRow, tapRow } from '../geometry/props/washroom-parts.js';
+import { roomOf } from '../geometry/props/spread.js';
 import { benchVice, kiln, workBench } from '../geometry/props/workshop-parts.js';
 import { turned } from '../geometry/props/turned.js';
 
@@ -205,3 +207,70 @@ test('each of these things furnishes a room, with whatever it bears', () => {
     );
   }
 });
+
+test('a larger studio, shop or gym holds more, and whoever draws there has a stool and looks to the wall', () => {
+  for (const [use, thing] of [
+    ['drawingStudio', 'draftingTable'],
+    ['gym', 'pressBench'],
+    ['shop', 'displayShelves'],
+    ['cafe', 'footTable'],
+  ]) {
+    const [small, large] = [
+        [6, 5],
+        [14, 9],
+      ].map(([wide, deep]) => furnishRoom(startRoom(use, { x: 0, z: 0 }), use, { wide, deep, doors: [[0, deep / 2]] }).placed),
+      count = placed => placed.filter(each => each.thing === thing).length;
+    assert.ok(count(small) >= 2 && count(large) >= 2 * count(small), `${use}: ${count(small)}, ${count(large)}`);
+    if (use === 'drawingStudio') {
+      assert.equal(large.filter(each => each.thing === 'highStool').length, count(large));
+      assert.ok(large.filter(each => each.thing === 'highStool').every(({ yaw }) => Math.cos(yaw) < -0.99));
+    }
+  }
+});
+
+test('each thing for a studio, a hall or a shop stands on the floor it says it takes, so that none reaches through its wall nor hangs before it', () => {
+  const halls = ['lectureRows', 'auditorium', 'openStand', 'courtLines']; // laid out by their own planners
+  for (const [thing, told] of [
+    ...Object.keys(GATHERING).map(each => [each, {}]),
+    ['lockers', { across: 3, each: 0.5 }],
+    ['showerRow', { showers: 2 }],
+    ['framedPicture', { wide: 1.4 }],
+    ['queueRail', { line: [[-2, -1], [-2, 1], [2, 1]] }], // prettier-ignore
+    ['displayScreen', { leaves: 1 }],
+  ]) {
+    if (halls.includes(thing)) continue;
+    const room = startRoom('floor', { x: 0, z: 0 }),
+      { wide, deep, back = deep / 2 } = roomOf(GATHERING[thing], told);
+    furnish(room, thing, told);
+    const [[left, right], [behind, before]] = extentOf(room);
+    assert.ok(Math.max(-left, right) < wide / 2 + 0.03, `${thing} is ${right - left} wide and says ${wide}`);
+    assert.ok(
+      -behind < back + 0.03 && before < deep - back + 0.03,
+      `${thing} reaches from ${behind} to ${before} and says ${-back}, ${deep - back}`,
+    );
+    if (back === 0) assert.ok(before > deep - 0.16, `${thing} is ${before} deep and says ${deep}`);
+  }
+});
+
+test('what hangs in a furnished room lies on its wall', () => {
+  const { placed } = furnishRoom(startRoom('hung', { x: 0, z: 0 }), 'gallery', { wide: 8, deep: 6 }),
+    hung = placed.filter(each => each.thing === 'framedPicture');
+  assert.equal(hung.length, 8);
+  for (const { x, z } of hung) assert.ok(Math.abs(Math.abs(x) - 4) < 0.01 || Math.abs(Math.abs(z) - 3) < 0.01, `${x}, ${z}`);
+});
+
+// From where to where all that stands in a room reaches, along x and along z.
+function extentOf({ B }) {
+  const reach = [
+    [Infinity, -Infinity],
+    [Infinity, -Infinity],
+  ];
+  for (const stuff of Object.values(B)) {
+    if (!stuff?.count) continue;
+    const { array } = stuff.build().attributes.position;
+    for (let i = 0; i < array.length; i += 3)
+      for (const [axis, at] of [array[i], array[i + 2]].entries())
+        reach[axis] = [Math.min(reach[axis][0], at), Math.max(reach[axis][1], at)];
+  }
+  return reach;
+}

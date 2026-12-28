@@ -23,21 +23,37 @@ import { standAt } from './craft.js';
  * How much room a thing takes, from what the whole or its first part is told or takes, or as its kind reckons it (`takesRoom`), where no word says it: a row of
  * so many seats.
  *
- * @param {{ recipe: object, usual?: object, takesRoom?: (told: object) => { wide: number, deep: number, high: number } }} thing The kind's row.
+ * @param {{ recipe: object, usual?: object, takesRoom?: (told: object) => { wide: number, deep: number, high: number, back?: number } }} thing The kind's row.
  * @param {object} [told] What else the whole will be told.
- * @returns {{ wide: number, deep: number, high: number }} Metres.
+ * @returns {{ wide: number, deep: number, high: number, back?: number }} Metres; `back` where it does not stand about its middle: how far it reaches behind its joint, 0 for what hangs
+ *   on a wall or stands with its back at it.
  */
 export function roomOf({ recipe, usual, takesRoom }, told = {}) {
-  if (takesRoom) return takesRoom(told);
   const [first] = Object.values(recipe),
-    size = told.size ?? usual?.size ?? 1,
-    read = word => told[word] ?? first[word] ?? usual?.[word] ?? first.part.takes[word]?.[0];
+    size = told.size ?? usual?.size ?? 1;
+  if (takesRoom) {
+    const { wide, deep, high, back = deep / 2 } = takesRoom({ ...usual, ...told });
+    return { wide: wide * size, deep: deep * size, high: high * size, back: back * size };
+  }
+  const read = word => told[word] ?? first[word] ?? usual?.[word] ?? first.part.takes[word]?.[0];
   return {
     wide: (read('wide') ?? read('long') ?? 0.1) * size,
     deep: (read('deep') ?? (read('wide') ? (read('long') ?? read('wide')) : read('thick')) ?? 0.1) * size, // a scroll is long across
     high: (read('high') ?? read('thick') ?? 0) * size,
   };
 }
+
+/**
+ * The `takesRoom` of a kind that lies flat on a wall, its joint at the wall.
+ *
+ * @param {number} usualWide Its breadth where none is told, in metres; `usualHigh` likewise.
+ * @param {number} deep How far it stands out.
+ * @param {number} usualHigh
+ * @returns {(told: object) => { wide: number, deep: number, high: number, back: number }}
+ */
+export const onWall =
+  (usualWide, deep, usualHigh) =>
+  ({ wide = usualWide, high = usualHigh }) => ({ wide, deep, high, back: 0 });
 
 /**
  * Sets things out on a joint: in a row along it, strewn over it, heaped, or side by side in `courses` one on another. Each is a kind's row, `{ recipe, usual }`, taken by turns or, with

@@ -16,6 +16,7 @@ import { flamesOf } from '../props/craft.js';
 import { roomOf } from '../props/spread.js';
 import { THINGS, styled } from '../props/thing-kinds.js';
 import { furnish } from './furnish.js';
+import { GATHERING_USES } from './gathering-uses.js';
 import { WORKPLACES } from './workplace-uses.js';
 
 /**
@@ -47,9 +48,10 @@ const SETTING = [
   ['dish', 0.62, -0.45],
 ];
 
-/** @type {Object<string, Placed[]>} The engine's uses, those of today from workplace-uses.js. What does not fit is left out, so what matters most comes first. */
+/** @type {Object<string, Placed[]>} The engine's uses, those of today from workplace-uses.js and gathering-uses.js. What does not fit is left out, so what matters most comes first. */
 export const ROOM_USES = {
   ...WORKPLACES,
+  ...GATHERING_USES,
   study: [
     {
       thing: 'desk',
@@ -154,9 +156,15 @@ const BACKS = { back: 0, left: Math.PI / 2, front: Math.PI, right: -Math.PI / 2 
   CLEAR = 0.75; // metres kept free round each door
 
 // The floor a thing takes when it stands turned: only quarter turns are laid out exactly, others by the square about them.
-function footprint({ x, z, yaw, wide, deep }) {
-  const [cos, sin] = [Math.abs(Math.cos(yaw)), Math.abs(Math.sin(yaw))];
-  return { x, z, hx: (wide * cos + deep * sin) / 2, hz: (wide * sin + deep * cos) / 2 };
+function footprint({ x, z, yaw, wide, deep, back = deep / 2 }) {
+  const [cos, sin] = [Math.abs(Math.cos(yaw)), Math.abs(Math.sin(yaw))],
+    ahead = deep / 2 - back; // from its joint to the middle of its floor
+  return {
+    x: x + Math.sin(yaw) * ahead,
+    z: z + Math.cos(yaw) * ahead,
+    hx: (wide * cos + deep * sin) / 2,
+    hz: (wide * sin + deep * cos) / 2,
+  };
 }
 const meet = (a, b) => Math.abs(a.x - b.x) < a.hx + b.hx + GAP && Math.abs(a.z - b.z) < a.hz + b.hz + GAP;
 
@@ -266,7 +274,7 @@ function placeIn({ against, along = 0.5, yaw = 0, off = 0.03 }, size, wide, deep
   }
   const turn = BACKS[against],
     long = against === 'back' || against === 'front' ? wide : deep,
-    out = (against === 'back' || against === 'front' ? deep : wide) / 2 - size.deep / 2 - off,
+    out = (against === 'back' || against === 'front' ? deep : wide) / 2 - (size.back ?? size.deep / 2) - off,
     most = (long - size.wide) / 2,
     wished = (along - 0.5) * 2 * most,
     [cos, sin] = [Math.cos(turn), Math.sin(turn)];
