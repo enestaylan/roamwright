@@ -1,0 +1,66 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as THREE from 'three';
+import { addHouses } from '../motion/solids/house-solids.js';
+import { createSpaces } from '../motion/solids/spaces.js';
+import { createWorldNames } from '../rendering/world/world-names.js';
+
+// A square with a tower of 40 m behind a long wall, as `createWorld` hands them over.
+function square({ wall = false, places, ...more } = {}) {
+  const context = new Proxy(
+      { measureText: text => ({ width: text.length * 18 }) },
+      { get: (own, key) => own[key] ?? (() => {}), set: () => true },
+    ),
+    host = { document: { createElement: () => ({ getContext: () => context }) } },
+    canvas = { clientWidth: 1200, clientHeight: 700, getBoundingClientRect: () => ({ left: 0, top: 0 }) },
+    camera = new THREE.PerspectiveCamera(60, 1200 / 700, 0.1, 4000),
+    spaces = createSpaces({ id: 'square', flyable: true, ground: () => 0, bound: 2000 });
+  const block = (z, halfWide, halfDeep, y1) => ({
+    points: [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, d]) => [x * halfWide, z + d * halfDeep]), // prettier-ignore
+    ...{ y0: 0, y1 },
+  });
+  addHouses(spaces, [block(-200, 5, 5, 40), ...(wall ? [block(-40, 60, 1, 60)] : [])]);
+  camera.position.set(0, 1.7, 0);
+  camera.lookAt(0, 30, -200);
+  camera.updateMatrixWorld();
+  const names = createWorldNames({
+    ...{ camera, canvas, spaces, host, renderer: { initTexture() {} } },
+    places: places ?? [{ name: 'The tower', x: 0, z: -200 }],
+    ...more,
+  });
+  return { names, after: seconds => (Array.from({ length: Math.ceil(seconds * 30) }, () => names.update(1 / 30)), names.shown()) };
+}
+
+test('a place is named over its own roof, and from as far as it is tall', () => {
+  const { names, after } = square();
+  assert.deepEqual(after(2), ['The tower']);
+  const [{ T, y }] = names.names.tags;
+  assert.ok(y > 40 && y < 45, `its name stands at ${y} m`);
+  assert.ok(T[0] > 1000);
+  assert.deepEqual(square({ places: [{ name: 'The far tower', x: 0, z: -200, far: 90 }] }).after(2), [], 'its row says from how far');
+});
+
+test('who stands on a place does not read its name before his eyes', () => {
+  const at = reach => square({ places: [{ name: 'The steps', x: 0, z: -8, h: 6, reach }] }).after(2);
+  assert.deepEqual(at(14), []);
+  assert.deepEqual(at(5), ['The steps'], 'he stands beside it');
+});
+
+test('a wall between hides the name, and what stands higher than the wall does not', () => {
+  assert.deepEqual(square({ wall: true }).after(2), []);
+  assert.deepEqual(
+    square({ wall: true, places: [{ name: 'The peak', x: 0, z: -200, h: 330 }] }).after(2).length,
+    0,
+    'too high for the lens',
+  );
+});
+
+test('names keep off the corners of the page, and go under a map', () => {
+  const everywhere = { getBoundingClientRect: () => ({ left: 0, top: 0, right: 1200, bottom: 700, width: 1200 }) };
+  assert.deepEqual(square({ keepClear: () => [null, everywhere] }).after(2), []);
+  let open = false;
+  const { after } = square({ mayShow: () => !open });
+  assert.deepEqual(after(2), ['The tower']);
+  open = true;
+  assert.deepEqual(after(3), []);
+});

@@ -17,8 +17,8 @@ export const places = [
   { name: 'Galata Meydanı', x: 0, z: -26, reach: 14, kind: 'district', desc: 'The square round the tower.' },
   { name: 'Büyük Hendek Caddesi', x: -46, z: -53, kind: 'district', desc: 'Cafés on both sides, the tower at its end.' },
   { name: 'Camekan Sokağı', x: 31, z: 31, kind: 'district', desc: 'Stairs and small shops on the way down to the water.' },
-  { name: 'Galata Köprüsü', x: -83, z: 620, kind: 'landmark', desc: 'Anglers stand along it from dawn to night.' },
-  { name: 'Süleymaniye Camii', x: -869, z: 1043, kind: 'landmark', desc: 'Sinan built it from 1550 on the third hill.' },
-  { name: 'Yeni Cami', x: -176, z: 964, kind: 'landmark', desc: 'The mosque at the southern end of the bridge.' },
-  { name: 'Ayasofya', x: 489, z: 1901, kind: 'landmark', desc: 'The church of 537, a mosque since 1453.' },
+  { name: 'Galata Köprüsü', h: 12, far: 1200, x: -83, z: 620, kind: 'landmark', desc: 'Anglers stand along it from dawn to night.' },
+  { name: 'Süleymaniye Camii', h: 62, x: -869, z: 1043, kind: 'landmark', desc: 'Sinan built it from 1550 on the third hill.' },
+  { name: 'Yeni Cami', h: 44, x: -176, z: 964, kind: 'landmark', desc: 'The mosque at the southern end of the bridge.' },
+  { name: 'Ayasofya', h: 64, x: 489, z: 1901, kind: 'landmark', desc: 'The church of 537, a mosque since 1453.' },
 ];

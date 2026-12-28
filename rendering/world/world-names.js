@@ -1,0 +1,155 @@
+/**
+ * The names of a world's places, written over them as the visitor goes about: each stands above its own roof, is read from as far off as the
+ * thing is tall, and goes when a wall hides what it names or one stands on the place itself. They keep clear of one another and of the page's small map and keys.
+ * `createWorld` makes them of its `places`; `names: false` leaves them out.
+ *
+ * ```js
+ * const names = createWorldNames({
+ *   renderer,
+ *   camera,
+ *   canvas,
+ *   spaces: createSpaces({ id: 'square', flyable: true, ground: (x, z) => 0, bound: 200 }),
+ *   places: [{ name: 'The clock tower', x: 12, z: -40, h: 34 }],
+ * });
+ * names.update(1 / 60); // each frame
+ * ```
+ *
+ * @level page
+ * @need the names of a small world's places over their roofs
+ * @module
+ */
+import * as THREE from 'three';
+import { clamp } from '../../math/numbers/scalar.js';
+import { createPlaceNames, DEFAULT_PLACE_TAG_STYLES } from '../marks/place-names.js';
+import { createSightRay } from './world-tells.js';
+
+const OVER = 2.5, // metres a name stands above its roof
+  LEAST = Object.freeze({ landmark: 5, district: 9 }), // and at least above the ground
+  SKY = 460, // metres above the ground from which a roof is looked for
+  FROM_AFAR = Object.freeze({ perMetre: 40, least: 260, most: 4000 }), // how far off a name is read, for each metre of its height
+  TOO_NEAR = 0.8, // of its height: from nearer it would hang over one's head
+  OWN = 1.4, // of its reach: a wall so near its middle is its own
+  REACH = 10, // metres, where its row says none
+  ASKED = Object.freeze({ every: 0.3, apart: 0.037 }), // seconds between two looks at one name, and between two names
+  LAID_OUT = 1; // seconds after which the page's own corners are measured again
+
+/**
+ * Makes the names.
+ *
+ * @param {object} options
+ * @param {THREE.WebGLRenderer} options.renderer
+ * @param {THREE.PerspectiveCamera} options.camera
+ * @param {HTMLElement} options.canvas What they are seen on.
+ * @param {object} options.spaces What `createSpaces` gave: the ground, and the walls that hide.
+ * @param {object[]} [options.places=[]] Rows of `PLACE_FIELDS`. `h` is how high above the ground its name stands (else over the roof found there),
+ *   `far` from how far it is read.
+ * @param {number} [options.most=6] How many are read at once.
+ * @param {string} [options.font] As `createPlaceNames` takes it.
+ * @param {() => boolean} [options.mayShow] Whether any may be read just now (not in a film, nor under a map).
+ * @param {() => number} [options.getNight] 0 by day, 1 at night.
+ * @param {() => Array<HTMLElement | null | undefined>} [options.keepClear] What of the page they keep off.
+ * @param {(sprite: THREE.Sprite) => void} [options.add] Where a name is put: the overlay of the picture, or a scene.
+ * @param {object} [options.host=globalThis] The browser's window.
+ * @returns {{ names: object, shown: () => string[], update: (seconds: number) => void, dispose: () => void }} `names` is what `createPlaceNames`
+ *   gave; `shown`, those that are read just now.
+ */
+export function createWorldNames({
+  renderer,
+  camera,
+  canvas,
+  spaces,
+  places = [],
+  most = 6,
+  font,
+  mayShow = () => true,
+  getNight = () => 0,
+  keepClear = () => [],
+  add = () => {},
+  host = globalThis,
+}) {
+  const { solids } = spaces,
+    groundAt = spaces.worldSpace.ground,
+    firstOf = createSightRay({ groundAt, solids, far: FROM_AFAR.most }),
+    from = new THREE.Vector3(),
+    way = new THREE.Vector3(),
+    met = new THREE.Vector3(),
+    DOWN = new THREE.Vector3(0, -1, 0);
+
+  function roofOver({ x, z }) {
+    const ground = groundAt(x, z);
+    return firstOf(from.set(x, ground + SKY, z), DOWN, met) === 'solid' ? met.y - ground : 0;
+  }
+  function styleOf(place) {
+    const { kind } = place,
+      usual = DEFAULT_PLACE_TAG_STYLES[kind];
+    if (!(kind in LEAST)) return place.h ? [usual[0], usual[1], place.h, usual[3], usual[4]] : usual;
+    const height = place.h ?? Math.max(LEAST[kind], roofOver(place) + OVER),
+      far = place.far ?? clamp(height * FROM_AFAR.perMetre, FROM_AFAR.least, FROM_AFAR.most);
+    return [far, height * TOO_NEAR, height, usual[3], usual[4]];
+  }
+
+  // ── Whether a wall stands between: asked now and then, each name in its turn ──
+  const looked = new Map();
+  let now = 0;
+  // Who stands on the place itself, under its name or a little over it, does not have it before his eyes.
+  const isOn = ({ reach = 0 }, x, y, z) => {
+    const { position } = camera;
+    return Math.hypot(position.x - x, Math.max(0, position.y - y), position.z - z) < reach;
+  };
+  function isUnseen(place, x, y, z) {
+    if (isOn(place, x, y, z)) return true;
+    let last = looked.get(place);
+    if (!last) looked.set(place, (last = { is: false, next: 0 }));
+    if (now < last.next) return last.is;
+    last.next = now + ASKED.every + looked.size * ASKED.apart;
+    from.copy(camera.position);
+    const far = way.set(x, y, z).sub(from).length();
+    const on = firstOf(from, way.divideScalar(far), met);
+    last.is = !!on && met.distanceTo(from) < far && Math.hypot(met.x - x, met.z - z) > (place.reach ?? REACH) * OWN;
+    return last.is;
+  }
+
+  // ── What of the page is kept clear ──
+  let corners = [],
+    measured = -Infinity;
+  function measureCorners() {
+    if (now - measured < LAID_OUT) return;
+    measured = now;
+    const { left = 0, top = 0 } = canvas.getBoundingClientRect?.() ?? {};
+    corners = keepClear()
+      .map(element => element?.getBoundingClientRect?.())
+      .filter(box => box?.width)
+      .map(box => [box.left - left, box.top - top, box.right - left, box.bottom - top]);
+  }
+  const isBlocked = (x0, y0, x1, y1) => corners.some(([left, top, right, bottom]) => x0 < right && x1 > left && y0 < bottom && y1 > top);
+
+  const page = { width: 1, height: 1 },
+    bounds = { top: 0, rightLeft: 1, rightBottom: 0 },
+    rows = places.map(place => ({ kind: 'landmark', ...place })),
+    names = createPlaceNames({
+      ...{ camera, renderer, getNight, isBlocked, isUnseen, styleOf, host, maxVisible: most, hudLeftPx: 0 },
+      ...(font && { font }),
+      getLocations: () => rows,
+      getSpace: () => spaces.space,
+      getSpaces: () => spaces.spaces,
+      defaultSpaceId: spaces.worldSpace.id,
+      isBuilt: () => true,
+      isShown: mayShow,
+      getViewport: () => page,
+      getHudBounds: () => bounds,
+      onSpriteCreated: add,
+    });
+
+  return {
+    names,
+    shown: () => names.tags.filter(({ sp }) => sp.visible).map(({ loc }) => loc.name),
+    update(seconds) {
+      now += seconds;
+      page.width = bounds.rightLeft = canvas.clientWidth || 1;
+      page.height = canvas.clientHeight || 1;
+      measureCorners();
+      names.update(seconds);
+    },
+    dispose: names.dispose,
+  };
+}

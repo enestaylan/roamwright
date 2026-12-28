@@ -59,6 +59,7 @@ export const WORLD_PARTS = Object.freeze({
   visitor: row('createWalkAndFly', 'orbit', 'pace', 'onChange', 'onKey', 'root'),
   views: row('createNamedViews', 'views', 'address', 'drift', 'onView'),
   tells: row('createWorldTells', 'whatAt', 'looks', 'seconds', 'far'),
+  names: row('createWorldNames', 'most', 'font'),
   sound: row('createWorldSound', 'surfaceAt', 'also', 'soundscape'),
   films: row('createWorldFilms', 'films', 'stage', 'words', 'mount'),
   title: row('createTitlePage', 'title', 'over', 'sub', 'links', 'backdrop', 'onChoose', 'onFail', 'fadeMs', 'mount'),
@@ -83,7 +84,7 @@ export const WORLD_PARTS = Object.freeze({
   ),
   settings: row('createSettings', 'rows', 'title', 'sub', 'key', 'onChange', 'frame'),
   controls: row('createControlsPanel', 'controls', 'title', 'key', 'frame'),
-  guide: row('createKeyGuide', 'keys', 'touches', 'corner', 'label'),
+  guide: row('createKeyGuide', 'keys', 'touches', 'corner', 'joined', 'label'),
   buttons: row('createPageButtons', 'buttons'),
   warm: row('createShaderWarmup', 'pollIntervalMs'),
 });

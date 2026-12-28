@@ -92,6 +92,8 @@ In `places`.
 | `kind`          | `city`, `landmark`, `district`, `region` | its sign on the map: `landmark` unless given; a `region` and a `district` are written across the ground |
 | `desc`          | words                                    | a line about it, on its card                                                                            |
 | `reach`         | number                                   | how far about its middle a tap or a look finds it, metres (`createWorldTells`)                          |
+| `h`             | number                                   | how high above the ground its name stands, metres: over its roof unless given (`createWorldNames`)      |
+| `far`           | number                                   | from how far off its name is read, metres: the taller, the farther, unless given                        |
 
 ### A person
 
@@ -404,6 +406,15 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 | `seconds` | How long the card stays.                                                                                      |
 | `far`     | Metres a tap reaches.                                                                                         |
 
+### names
+
+`createWorldNames` of `rendering/world/world-names.js`.
+
+| Option | What it is                      |
+| ------ | ------------------------------- |
+| `most` | How many are read at once.      |
+| `font` | As `createPlaceNames` takes it. |
+
 ### sound
 
 `createWorldSound` of `runtime/sound/world-sound.js`.
@@ -540,6 +551,7 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 | `keys`    | The keys and what they do, line by line.                                                                                            |
 | `touches` | What is told in their place where there is only a finger: the gestures and what they do. Without them the guide is not shown there. |
 | `corner`  | Which corner of `root` it stands in, the bottom left for `true`; with `false` it flows with what is there.                          |
+| `joined`  | Whether keys of one letter share a line (`joinSingleKeys`).                                                                         |
 | `label`   | Its name for a screen reader.                                                                                                       |
 
 ### buttons

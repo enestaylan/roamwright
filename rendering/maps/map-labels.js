@@ -82,6 +82,7 @@ export function turnAlongLine(ax, ay, bx, by) {
  * @param {string | null} [options.ink] The colour of a name that is given none; `halo` that of its edge. Light on a dark edge unless given.
  * @param {string} [options.halo]
  * @param {Array<[number, number, number, number]>} [options.reserved] Initial obstacle boxes `[x0, y0, x1, y1]`; defaults to the top-right zoom-button corner.
+ * @param {boolean} [options.round=false] Whether the sheet is shown as the circle within it, as a mini-map is: `beside` then keeps names from its rim.
  * @param {(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, px: number, italic?: boolean, color?: string, align?: CanvasTextAlign) => void} [options.drawLabel]
  * @returns {{ keep: (x: number, y: number, r: number) => void, beside: (text: string, x: number, y: number, px: number, o?: object) => { x: number, y: number } | null,
  *   on: (text: string, x: number, y: number, px: number, o?: object) => { x: number, y: number } | null, flush: () => void,
@@ -98,6 +99,7 @@ export function createMapLabelSet(
     ink = null,
     halo = undefined,
     reserved = [[width - 50 * u, 0, width, 92 * u]],
+    round = false,
     drawLabel = (g, text, x, y, px, italic, color, align) =>
       drawMapLabel(g, text, x, y, px, { italic, color: color ?? ink, halo, align, font }),
   } = {},
@@ -121,7 +123,13 @@ export function createMapLabelSet(
     for (const o of names) if (box[0] < o[2] && o[0] < box[2] && box[1] < o[3] && o[1] < box[3]) return true;
     return false;
   };
-  const inside = box => box[0] >= 0 && box[2] <= width && box[1] >= 0 && box[3] <= height;
+  // from the sheet's middle to the corner of a box that lies furthest out, as shares of the half width and height
+  const reachOf = box =>
+    Math.hypot(
+      Math.max(Math.abs(box[0] * 2 - width), Math.abs(box[2] * 2 - width)) / width,
+      Math.max(Math.abs(box[1] * 2 - height), Math.abs(box[3] * 2 - height)) / height,
+    );
+  const inside = box => (round ? reachOf(box) <= 1 : box[0] >= 0 && box[2] <= width && box[1] >= 0 && box[3] <= height);
   const within = (c, half, size) => clamp(c, Math.min(half, size / 2), Math.max(size - half, size / 2));
 
   const write = (box, text, x, y, px, options, align) => {

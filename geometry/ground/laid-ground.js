@@ -21,6 +21,7 @@
  * @need a square, a park or a campus: paving, lawns, roads, terraces, walls and steps cut exactly along their edges
  * @module
  */
+import { insidePolygon } from '../../math/plane/polygon.js';
 import { cleanOutline, convexParts, cutBy, wayGround } from '../../math/plane/polygon-cut.js';
 import { CityFaces, OPEN_SKY, SURFACE, wallFrame } from '../builder/city-surface.js';
 import { paint } from '../builder/stuff.js';
@@ -108,8 +109,8 @@ function patternOf({ turn = 0, about }, lies, near) {
  * @param {{ x0: number, z0: number, x1: number, z1: number }} [options.within] What is laid finely elsewhere, and left out here; its sides must fall on this ground's own squares.
  * @param {number} [options.skirt=0] How far a hem hangs down from its border, metres, to close the seam to a coarser ground round it.
  * @param {number} [options.tile=48] The side of what is given at once, metres.
- * @returns {{ heightAt: Function, surfaceAt: Function, areaAt: Function, tiles: Function, flights: object[], solids: object[] }} `heightAt(x, z)` is where one stands, on a step and
- *   a rim too; `surfaceAt(x, z)` the name of what one stands on; `areaAt(x, z)` its row, or null; `tiles()` goes through `{ x, z, faces }`; `solids` are the
+ * @returns {{ heightAt: Function, surfaceAt: Function, areaAt: Function, tiles: Function, boxes: Function, buildBox: Function, flights: object[], solids: object[] }} `heightAt(x, z)` is where one stands, on a step and
+ *   a rim too; `surfaceAt(x, z)` the name of what one stands on; `areaAt(x, z)` its row, or null; `tiles()` goes through `{ x, z, faces }`, and `boxes()` with `buildBox(box)` builds them one by one in any order; `solids` are the
  *   flights' rails, as `createSpaces().addSolids` takes them.
  */
 export function layGround({
@@ -208,8 +209,9 @@ export function layGround({
         ...{ line, closed, width },
         beyond(x, z, inX, inZ) {
           const there = areaAt(x, z);
-          if (areaAt(inX, inZ) !== area || there?.isHole || there?.stepAt || (there && groupOf(there) === groupOf(area))) return null;
-          return there ?? base;
+          if (areaAt(inX, inZ) !== area || there?.isHole || there?.stepAt) return null;
+          const isOne = there && groupOf(there) === groupOf(area) && Math.abs(heightOf(there, x, z) - heightOf(area, x, z)) < STANDS;
+          return isOne ? null : (there ?? base);
         },
         levels(there, x, z) {
           const inner = heightOf(area, x, z),
@@ -303,14 +305,22 @@ export function layGround({
     }
     for (const each of left) layPiece(faces, each, null);
   }
-  // The sides of the pits, seen from within them: up to the ground beside, wherever that steps or falls.
+  // The sides of the pits, seen from within them: up to the ground beside, wherever that steps or falls. A flight cut into a slope is one too,
+  // but for the sides where a wall of its own stands.
+  const pits = [
+    ...holes.filter(({ open }) => !open).map(({ y, ...hole }) => ({ ...hole, floorAt: () => y })),
+    ...stairs.map(({ outline, stepAt, walls, surface = 'granite', colour, wear }) => ({
+      ...{ points: outline, floorAt: stepAt, walls, surface, colour, wear },
+    })),
+  ];
   function digSides(faces, box) {
-    for (const { points, y, open, surface = 'gravel', colour = 0x75614a, wear = 0.6 } of holes) {
-      if (open) continue;
+    for (const { points, floorAt, walls = [], surface = 'gravel', colour = 0x75614a, wear = 0.6 } of pits) {
       cleanOutline(points).forEach((to, i, outline) => {
         const from = outline[(i + 1) % outline.length], // the other way round: it looks into the pit
           { frame, length } = wallFrame(from, to, 0),
-          topAt = u => heightAt(from[0] + frame.ax * u - frame.nx * BESIDE, from[1] + frame.az * u - frame.nz * BESIDE),
+          beside = (height, u, off) => height(from[0] + frame.ax * u + frame.nx * off, from[1] + frame.az * u + frame.nz * off),
+          topAt = u => beside(heightAt, u, -BESIDE),
+          footAt = u => beside(floorAt, u, BESIDE),
           crossings = [0, 1].flatMap(axis => {
             const [a, b] = [from[axis], to[axis]],
               first = axis ? rect.z0 : rect.x0,
@@ -321,15 +331,18 @@ export function layGround({
             return lines;
           }),
           stops = [0, ...crossings.filter(u => u > 0.01 && u < length - 0.01).sort((a, b) => a - b), length];
+        const beyond = [(from[0] + to[0]) / 2 - frame.nx * BESIDE, (from[1] + to[1]) / 2 - frame.nz * BESIDE];
+        if (walls.some(({ outline: wall }) => insidePolygon(wall, ...beyond))) return;
         faces.place(frame, OPEN_SKY);
         faces.use(SURFACE[surface], paint(faces, colour), wear);
         const dig = (u0, u1) => {
-          const [a, b] = [topAt(u0 + 1e-3), topAt(u1 - 1e-3)];
-          if (Math.abs(a - b) > STANDS && u1 - u0 > 0.02) {
+          const [a, b] = [topAt(u0 + 1e-3), topAt(u1 - 1e-3)],
+            [c, d] = [footAt(u0 + 1e-3), footAt(u1 - 1e-3)];
+          if (Math.max(Math.abs(a - b), Math.abs(c - d)) > STANDS && u1 - u0 > 0.02) {
             // it may step between them: found by halves
             dig(u0, (u0 + u1) / 2);
             dig((u0 + u1) / 2, u1);
-          } else if (Math.max(a, b) > y) faces.face([[u0, y, 0], [u1, y, 0], [u0, Math.max(y, a), 0], [u1, Math.max(y, b), 0]]); // prettier-ignore
+          } else if (a > c || b > d) faces.face([[u0, c, 0], [u1, d, 0], [u0, Math.max(c, a), 0], [u1, Math.max(d, b), 0]]); // prettier-ignore
         };
         for (let k = 0; k + 1 < stops.length; k++) {
           const u = (stops[k] + stops[k + 1]) / 2,
@@ -359,28 +372,41 @@ export function layGround({
     }
   }
 
+  // ── A tile at a time ──
+  function boxes() {
+    const side = Math.round(tile / cell) * cell,
+      list = [];
+    for (let z0 = rect.z0; z0 < rect.z1 - 1e-6; z0 += side)
+      for (let x0 = rect.x0; x0 < rect.x1 - 1e-6; x0 += side)
+        list.push({ x0, z0, x1: Math.min(rect.x1, x0 + side), z1: Math.min(rect.z1, z0 + side) });
+    return list;
+  }
+  function buildBox(box) {
+    const faces = new CityFaces(),
+      isElsewhere = (x, z) => within && x >= within.x0 && x < within.x1 && z >= within.z0 && z < within.z1;
+    for (let z = box.z0; z < box.z1 - 1e-6; z += cell)
+      for (let x = box.x0; x < box.x1 - 1e-6; x += cell) if (!isElsewhere(x, z)) laySquare(faces, x, z);
+    buildEdges(faces, box);
+    digSides(faces, box);
+    for (const { middle, build } of stairs)
+      if (middle.x >= box.x0 && middle.x < box.x1 && middle.z >= box.z0 && middle.z < box.z1) build(faces);
+    if (skirt) hang(faces, box);
+    return faces;
+  }
+
   return {
     heightAt,
     areaAt,
     surfaceAt: (x, z) => areaAt(x, z)?.surface ?? base.surface,
     flights: stairs,
     solids: stairs.flatMap(({ solids }) => solids),
+    boxes,
+    buildBox,
     *tiles() {
-      const side = Math.round(tile / cell) * cell,
-        isElsewhere = (x, z) => within && x >= within.x0 && x < within.x1 && z >= within.z0 && z < within.z1;
-      for (let z0 = rect.z0; z0 < rect.z1 - 1e-6; z0 += side)
-        for (let x0 = rect.x0; x0 < rect.x1 - 1e-6; x0 += side) {
-          const faces = new CityFaces(),
-            box = { x0, z0, x1: Math.min(rect.x1, x0 + side), z1: Math.min(rect.z1, z0 + side) };
-          for (let z = z0; z < box.z1 - 1e-6; z += cell)
-            for (let x = x0; x < box.x1 - 1e-6; x += cell) if (!isElsewhere(x, z)) laySquare(faces, x, z);
-          buildEdges(faces, box);
-          digSides(faces, box);
-          for (const { middle, build } of stairs)
-            if (middle.x >= x0 && middle.x < box.x1 && middle.z >= z0 && middle.z < box.z1) build(faces);
-          if (skirt) hang(faces, box);
-          if (faces.faces) yield { x: (x0 + box.x1) / 2, z: (z0 + box.z1) / 2, faces };
-        }
+      for (const box of boxes()) {
+        const faces = buildBox(box);
+        if (faces.faces) yield { x: (box.x0 + box.x1) / 2, z: (box.z0 + box.z1) / 2, faces };
+      }
     },
   };
 }

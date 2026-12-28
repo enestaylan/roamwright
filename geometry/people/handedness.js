@@ -29,18 +29,19 @@ const SCAR = [47, 30, 56, -42], // a scar where the look does not say where: fro
 /**
  * A look as its body is built. What is marked on one side of a face (a look's `scar` and `wound`, a known person's `scars`) is
  * written as it is seen on the person, +x their left in millimetres, whichever their hand is; so for a right-handed one, who is
- * built the other way round, it goes across.
+ * built the other way round, it goes across, and a `pendant` that `looks` to a side looks to the other.
  * @param {object} look - Not changed.
  * @param {number} [seed] - The figure's (isRightHanded).
  * @returns {object} The look, or a changed copy of it.
  */
 export function builtLook(look, seed) {
-  const { scar, wound, person } = look;
-  if (!scar && !wound && !person?.scars) return look;
+  const { scar, wound, person, pendant } = look;
+  if (!scar && !wound && !person?.scars && !pendant) return look;
   const own = { ...look, ...(scar ? { scar: Array.isArray(scar) ? scar : SCAR } : {}) };
   if (!isRightHanded(look, seed)) return own;
   if (scar) own.scar = across(own.scar);
   if (wound) own.wound = across(wound);
+  if (pendant) own.pendant = { ...pendant, looks: pendant.looks === 'left' ? 'right' : 'left' };
   if (person?.scars) own.person = { ...person, scars: person.scars.map(across) };
   return own;
 }

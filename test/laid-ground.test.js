@@ -161,6 +161,30 @@ test('nobody sees through the land where it is cut away, on a slope and beside a
   assert.ok(!house.some(({ faces }) => meets(faces, new Vector3(0, 6, 0), new Vector3(0, -1, 0))), 'a house closes its own');
 });
 
+test('a flight cut into a slope has sides, and pavings of one kind a wall where one lies over the other', () => {
+  const tilesOf = told => [...layGround({ rect: { x0: -12, z0: -12, x1: 12, z1: 12 }, ...told }).tiles()].map(({ faces }) => faces),
+    sees = (tiles, eye, aim) => {
+      const way = new Vector3(...aim).sub(new Vector3(...eye)).normalize();
+      return tiles.some(faces => meets(faces, new Vector3(...eye), way));
+    },
+    // the land falls to the south faster than the steps do, so that it stands over them on the way
+    cut = tilesOf({ heightAt: (x, z) => 1 - z * 0.05, areas: [], flights: [{ from: [0, 6], to: [0, -6], y0: 0.1, y1: 1.3, width: 3, steps: 6 }] }), // prettier-ignore
+    paved = tilesOf({
+      heightAt: () => 0,
+      areas: [0, 1.2].map(y => ({
+        ...{ y, surface: 'setts', colour: 0x888888, group: 'paving', edge: { width: 0.3 } },
+        points: [[-9, y ? 0 : -9], [-9, y ? 9 : 0], [9, y ? 9 : 0], [9, y ? 0 : -9]], // prettier-ignore
+      })),
+    });
+  // level land under a flight that ends over it, and land that stands over the first step of one between walls
+  const over = tilesOf({ heightAt: () => 0, areas: [], flights: [{ from: [0, 3], to: [0, 0], y0: 0, y1: 0.9, width: 3, steps: 6 }] }),
+    sunk = tilesOf({ heightAt: () => 0.4, areas: [], flights: [{ from: [0, 3], to: [0, 0], y0: 0, y1: 0.9, width: 3, steps: 6, cheeks: { width: 0.3, rise: 0.1 } }] }); // prettier-ignore
+  assert.ok(sees(over, [0, 0.8, -4], [0, 0.7, 0]), 'the back of the top step is open');
+  assert.ok(sees(sunk, [0, 1.6, -1], [0, 0.3, 3]), 'the ground before the first step is open');
+  for (const z of [4.5, 2.5]) assert.ok(sees(cut, [-1.2, 1.1, z], [1.56, 0.85, z]), `the side is open at ${z}`);
+  assert.ok(sees(paved, [0, 0.6, -6], [0, 0.6, 3]), 'the lower paving runs on under the higher');
+});
+
 test('no face of a laid ground looks away from the side it is seen from', () => {
   for (const form of Object.values(FORMS))
     for (const { faces } of layGround({ ...form(), skirt: 1 }).tiles()) {

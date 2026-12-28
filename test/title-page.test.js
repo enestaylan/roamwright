@@ -1,7 +1,7 @@
 // The title, its loading bar and the panel of the controls, on the least of a page.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createControlsPanel, TOUCH_CONTROLS } from '../runtime/pages/key-guide.js';
+import { createControlsPanel, createKeyGuide, joinSingleKeys, TOUCH_CONTROLS } from '../runtime/pages/key-guide.js';
 import { createLoadingBar, loadingBarHtml } from '../runtime/loading/loading-page.js';
 import { titleHtml } from '../runtime/loading/title-markup.js';
 import { createTitlePage } from '../runtime/loading/title-page.js';
@@ -137,6 +137,18 @@ test('the controls are the keys, or what a finger does where there are only fing
   const touch = createControlsPanel({ host: Object.assign(fakePage(), { matchMedia: () => ({ matches: true }) }) });
   t.after(() => touch.dispose());
   assert.match(touch.body.textContent, new RegExp(TOUCH_CONTROLS[0][0]));
+});
+
+test('in the corner the keys of one letter share a line, and the others keep theirs', t => {
+  const lines = [['Shift', 'faster'], ['N', 'day or night'], ['1 – 7', 'the best views'], ['M', 'map'], ['/', 'search']]; // prettier-ignore
+  assert.deepEqual(joinSingleKeys(lines), [['Shift', 'faster'], ['N · M', 'day or night · map'], ['/', 'search'], ['1 – 7', 'the best views']]); // prettier-ignore
+  assert.deepEqual(joinSingleKeys([['Shift', 'faster']]), [['Shift', 'faster']]);
+  const root = fakePage().document.body,
+    guides = [true, false].map(joined =>
+      createKeyGuide({ keys: lines, root, joined, host: fakePage(), doc: root.ownerDocument ?? fakePage().document }),
+    );
+  t.after(() => guides.forEach(guide => guide.dispose()));
+  assert.deepEqual(guides.map(({ element }) => element.children.length / 2), [4, 5]); // prettier-ignore
 });
 
 test('what is wrong is said in one line', () => {

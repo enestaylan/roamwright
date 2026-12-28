@@ -46,10 +46,11 @@ import { raiseHouses } from './world-homes.js';
 import { standWorldLamps } from './world-lamps.js';
 import { ROAD_WIDTH, createWorldLand } from './world-land.js';
 import { standWorldMachines } from './world-machines.js';
+import { createWorldNames } from './world-names.js';
 import { createWorldTells } from './world-tells.js';
 import { createWorldPage, layPageGround, newCanvas } from './world-page.js';
 import { PAGE_PARTS, WORLD_PARTS, WORLD_WORDS } from './world-parts.js';
-import { standWorldPeople } from './world-people.js';
+import { sendAheadForPeople, standWorldPeople } from './world-people.js';
 import { createWorldPicture } from './world-picture.js';
 import { createWorldQuality } from './world-quality.js';
 import { createWorldSky } from './world-sky.js';
@@ -108,6 +109,7 @@ const breath = () => new Promise(done => setTimeout(done)); // the page draws an
  * @param {object[] | object | Function} [options.views] Named views, rows of `VIEW_FIELDS`, or for `createNamedViews`: the world opens at the first, or at the
  *   one its address names (`#view=square`), and the camera drifts there until the visitor takes it. None unless given.
  * @param {true | object | Function} [options.tells] For `createWorldTells`: a card says what a thing is when it is tapped or looked at. None unless given.
+ * @param {false | object | Function} [options.names] For `createWorldNames`: the `places` are named over their roofs. `false` leaves them out.
  * @param {object | false | Function} [options.sound] For `createWorldSound`; it begins with the visitor's first touch or key.
  * @param {object[] | object | false | Function} [options.films] The films, or for `createWorldFilms`, with more for `createFilmStage` as `stage`: their camera, their
  *   lines, and in one with a `cast` who acts in it and what they do. None unless given.
@@ -162,6 +164,7 @@ export async function createWorld(options = {}) {
     films: part('films', createWorldFilms),
     views: part('views', createNamedViews),
     tells: part('tells', createWorldTells),
+    names: part('names', createWorldNames),
     title: part('title', createTitlePage),
     warm: part('warm', createShaderWarmup),
   };
@@ -250,6 +253,7 @@ export async function createWorld(options = {}) {
   async function make() {
     await breath(); // the title is there first
     world.workers = (await makes.workers?.({ host })) ?? null;
+    if (makes.people && typeof given.people !== 'function') sendAheadForPeople(world.workers, { kinds, ...given.people });
     const shared = { parent: worldGroup, camera, seed, workers: world.workers };
 
     await begin('land');
@@ -511,6 +515,16 @@ export async function createWorld(options = {}) {
       touches: options.tells ? [['Tap', say.tells]] : [],
     });
     for (const each of PAGE_PARTS) world[each] = world.page[each];
+    world.names =
+      (places.length &&
+        makes.names?.({
+          ...{ renderer, camera, canvas, spaces, places, host },
+          mayShow: () => !world.page.element.hidden && !world.map?.isOpen?.(),
+          getNight: () => (sky ? 1 - sky.env.day : 0),
+          keepClear: () => [world.map?.elements?.mini, world.guide?.element],
+          add: world.picture?.pipeline?.drawnAtFullSize ?? (sprite => scene.add(sprite)),
+        })) ||
+      null;
   }
 
   // ── The frame ──
@@ -541,7 +555,7 @@ export async function createWorld(options = {}) {
     isOver = true;
     world.loop?.dispose();
     for (const each of undo) each();
-    for (const each of ['tells', 'page', 'title', 'films', 'views', 'visitor', 'picture', 'sky', 'lamps', 'machines'])
+    for (const each of ['tells', 'names', 'page', 'title', 'films', 'views', 'visitor', 'picture', 'sky', 'lamps', 'machines'])
       world[each]?.dispose?.();
     world.people?.crowds?.dispose?.();
     disposeUniqueMeshRoots([...worldGroup.children], scene);
