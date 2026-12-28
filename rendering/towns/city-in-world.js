@@ -1,0 +1,103 @@
+/**
+ * Sets a quarter of a town of today into a world of `createWorld`, as one call from its `build`: its houses, streets and trees, the light of its
+ * lamps and windows by the world's own sky, wet streets that mirror it, and walls one cannot walk through. The quarter may be planned from a seed
+ * (`planQuarter`) or stand on the outlines of a map (`planMappedQuarter`).
+ *
+ * ```js
+ * const quarter = planQuarter({ seed: 7 });
+ * let city = null;
+ * await createWorld({
+ *   name: 'The quarter',
+ *   land: () => quarterLand({ quarter, river: null }),
+ *   houses: false,
+ *   people: false,
+ *   build: world => void (city = standCityQuarter({ world, quarter })),
+ *   onFrame: () => city?.update(),
+ * });
+ * ```
+ *
+ * @level world
+ * @need a quarter of a town of today in a world of its own, by one call
+ * @module
+ */
+import { orderCityHouses } from '../../geometry/towns/city-house-jobs.js';
+import { quarterBounds } from '../../geometry/towns/city-skyline.js';
+import { addHouses } from '../../motion/solids/house-solids.js';
+import { createPieceBatch } from '../batches/piece-batch.js';
+import { RENDER_LAYERS } from '../gpu/context.js';
+import { createCityAir } from './city-air.js';
+import { cityGlassUniforms } from './city-glass.js';
+import { cityUniforms } from './city-material.js';
+import { createCityQuarterView } from './city-quarter-view.js';
+import { createWetStreetMirror } from './city-wet-mirror.js';
+import { lightStreets } from './street-light-map.js';
+import { createStreetTrees } from './street-trees.js';
+
+const FOOT = 6, // metres a house's walls go down into the ground, for a street that falls beside it
+  MIRRORS_UNDER = 40, // metres over the street up to which one sees what it mirrors
+  WET = 0.05; // how wet it is when it begins to
+
+const hasQuay = ({ plan }) => !!plan?.legs?.some(({ kind }) => kind === 'quay');
+
+/**
+ * @param {object} o
+ * @param {object} o.world What `createWorld` hands to `build`. Its workers make the houses where they do `cityHouseJobs()`; else the page does.
+ * @param {object} o.quarter The quarter: `houses`, `landmarks`, `fittings`, `heightAt` and what else its planner gave. A landmark with `solids`, a function
+ *   of itself that gives outlines as `addHouses` takes them, is walked on and round by those; else by its own outline.
+ * @param {object[]} [o.beyond=[]] Houses round it, always in their plainest form (`skylineHouses`).
+ * @param {object} [o.uniforms] What its surfaces share (`cityUniforms()`), where the land has them too; `glassUniforms` its windows.
+ * @param {object} [o.glassUniforms]
+ * @param {object} [o.air] More for `createCityAir`: who is up at which hour, when the lamps burn, the light between its fronts.
+ * @param {import('../../geometry/towns/city-skyline.js').QuarterBounds | null} [o.mirrors] The ground that mirrors the town when it is wet; a quarter with a
+ *   quay knows its own; `null` for a town without the mirror.
+ * @returns {{ uniforms: object, glassUniforms: object, view: object, air: object, update: () => boolean, dispose: () => void }} `update`, once a frame before the
+ *   picture; true once every house in reach stands in the form it is due. `air` tells `isDark()` and the light on the `water`.
+ */
+export function standCityQuarter({
+  world,
+  quarter,
+  beyond = [],
+  uniforms = cityUniforms(),
+  glassUniforms = cityGlassUniforms(uniforms, null),
+  air: airOptions = {},
+  mirrors = hasQuay(quarter) ? quarterBounds(quarter.plan) : null,
+}) {
+  const { worldGroup: group, renderer, scene, camera, spaces, sky, workers, seed } = world,
+    { houses, landmarks = [], fittings, heightAt = () => 0 } = quarter,
+    view = createCityQuarterView({
+      ...{ group, quarter, uniforms, glassUniforms, beyond },
+      ...(workers && { makeHouse: orderCityHouses(workers) }),
+      Batch: createPieceBatch({ renderer, camera }),
+    }),
+    trees = fittings.trees?.length ? createStreetTrees({ trees: fittings.trees, group, uniforms, seed }) : null,
+    air = createCityAir({ sky, uniforms: glassUniforms, ...airOptions }),
+    mirror = mirrors && createWetStreetMirror({ renderer, scene, camera, uniforms, bounds: mirrors }),
+    size = { width: 0, height: 0 };
+  let frame = 0;
+  camera.layers.enable(RENDER_LAYERS.unmirrored);
+  lightStreets(uniforms, { items: fittings.items, houses });
+  addHouses(
+    spaces,
+    [...houses, ...landmarks].flatMap(one => one.solids?.(one) ?? [{ points: one.footprint, y0: one.y - FOOT, y1: one.y + one.height }]),
+  );
+  return {
+    ...{ uniforms, glassUniforms, view, air },
+    update() {
+      const { x, y, z } = camera.position,
+        { width, height } = renderer.domElement;
+      air.update();
+      trees?.update(camera.position);
+      if (mirror) {
+        if (width !== size.width || height !== size.height) mirror.size();
+        Object.assign(size, { width, height });
+        const road = heightAt(x, z);
+        mirror.draw(road, uniforms.uWet.value > WET && y < road + MIRRORS_UNDER, frame++);
+      }
+      return view.update(camera.position);
+    },
+    dispose() {
+      view.dispose();
+      mirror?.dispose();
+    },
+  };
+}

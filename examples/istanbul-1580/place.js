@@ -338,11 +338,11 @@ export const VIEWS = Object.freeze([
 
 /** What has a name, for the map and for whoever looks at it. */
 export const PLACES = Object.freeze([
-  { name: 'The tower of Galata', x: 3.6, z: -0.5, reach: 10, desc: 'Built by the Genoese in 1348. The earthquake of 1509 threw down its head, and it was raised again. Captives are held in it now.' },
-  { name: 'The great gate of the tower', x: -9, z: -26, reach: 6, desc: 'It opens after the dawn prayer and shuts at dark. Outside there are only graves and gardens.' },
-  { name: 'The small gate of the tower', x: 47, z: 2.6, reach: 5, desc: 'The stepped street begins behind it and does not stop before the harbour.' },
+  { name: 'The tower of Galata', x: 3.6, z: -0.5, h: 67, reach: 10, desc: 'Built by the Genoese in 1348. The earthquake of 1509 threw down its head, and it was raised again. Captives are held in it now.' },
+  { name: 'The great gate of the tower', x: -9, z: -26, h: 9, reach: 6, desc: 'It opens after the dawn prayer and shuts at dark. Outside there are only graves and gardens.' },
+  { name: 'The small gate of the tower', x: 47, z: 2.6, h: 8, reach: 5, desc: 'The stepped street begins behind it and does not stop before the harbour.' },
   { name: 'The ditch', x: -28, z: -38, reach: 8, desc: 'Fifteen metres broad and dry. No water would stand on this hill.' },
   { name: 'The graves', x: -10, z: -100, reach: 34, desc: 'Nobody has put a fence about them. Sheep keep the grass down.' },
   { name: 'The stepped street', x: 63, z: 70, reach: 6, desc: 'Porters climb it from the harbour with everything the hill eats.' },
-  { name: 'The Golden Horn', x: 20, z: 620, desc: 'There is no bridge over it. One crosses in a skiff, for a small coin.' },
+  { name: 'The Golden Horn', x: 20, z: 620, h: 14, far: 1500, desc: 'There is no bridge over it. One crosses in a skiff, for a small coin.' },
 ].map(Object.freeze)); // prettier-ignore

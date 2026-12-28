@@ -79,6 +79,8 @@ export function turnAlongLine(ax, ay, bx, by) {
  * @param {number} u Physical pixels per CSS pixel.
  * @param {object} [options]
  * @param {string} [options.font=DEFAULT_MAP_FONT]
+ * @param {string | null} [options.ink] The colour of a name that is given none; `halo` that of its edge. Light on a dark edge unless given.
+ * @param {string} [options.halo]
  * @param {Array<[number, number, number, number]>} [options.reserved] Initial obstacle boxes `[x0, y0, x1, y1]`; defaults to the top-right zoom-button corner.
  * @param {(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, px: number, italic?: boolean, color?: string, align?: CanvasTextAlign) => void} [options.drawLabel]
  * @returns {{ keep: (x: number, y: number, r: number) => void, beside: (text: string, x: number, y: number, px: number, o?: object) => { x: number, y: number } | null,
@@ -93,8 +95,11 @@ export function createMapLabelSet(
   u,
   {
     font = DEFAULT_MAP_FONT,
+    ink = null,
+    halo = undefined,
     reserved = [[width - 50 * u, 0, width, 92 * u]],
-    drawLabel = (g, text, x, y, px, italic, color, align) => drawMapLabel(g, text, x, y, px, { italic, color, align, font }),
+    drawLabel = (g, text, x, y, px, italic, color, align) =>
+      drawMapLabel(g, text, x, y, px, { italic, color: color ?? ink, halo, align, font }),
   } = {},
 ) {
   const taken = reserved.map(box => [...box]);

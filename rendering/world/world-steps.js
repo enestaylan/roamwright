@@ -36,6 +36,7 @@ export function worldSteps(world, { page, onFrame = () => {} }) {
     () => world.grass?.update(page.elapsed),
     seconds => onFrame(seconds, world),
     seconds => world.tells?.update(seconds),
+    seconds => world.names?.update(seconds),
     seconds => world.page.update(seconds, world.sky ? world.sky.env.day : 1),
     seconds => world.sound?.update(seconds),
   ];

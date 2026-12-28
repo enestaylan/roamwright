@@ -78,7 +78,7 @@ export const PAGE_WORDS = Object.freeze({
  * @param {string} options.name The world's name.
  * @param {object} options.spaces A `createSpaces`.
  * @param {object | null} [options.visitor=null] A `createWalkAndFly`; without one the search needs a `travel` of its own to be there.
- * @param {{ groundAt: Function, seaLevel: number | null, size: number }} options.land What `createWorldLand` gave.
+ * @param {{ groundAt: Function, seaLevel: number | null, size: number, map?: object }} options.land What `createWorldLand` gave; `map` goes over what `makeMapLand` is told.
  * @param {object[]} [options.places=[]] Rows of {@link rendering/maps/place-kinds!PLACE_FIELDS | PLACE_FIELDS}.
  * @param {{ line: number[][], name?: string }[]} [options.roads=[]]
  * @param {object[]} [options.homes=[]] What `planHomes` gave.
@@ -186,6 +186,7 @@ export function createWorldPage({
         x0: -land.size / 2,
         z0: -land.size / 2,
         ...(land.seaLevel !== null && { waterLevel: land.seaLevel }),
+        ...land.map,
       },
       spaces,
       visitor,
