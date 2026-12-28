@@ -26,6 +26,8 @@ const NEAR = 3; // the level of detail of a body near by (figure-body.js): peopl
 const GRIPS = {
   shopping: [0, HANDLES.shopping],
   briefcase: [0, HANDLES.briefcase],
+  'hand basket': [0, HANDLES['hand basket']],
+  jug: [0, HANDLES.jug],
   phone: [1, 'cradle'],
   'phone at the ear': [1, 'listen'],
   cup: [1, THING_GRIPS.cup],
@@ -45,11 +47,12 @@ function handsOf({ has = [] }, rides) {
 const headSizeOf = ({ h = 1, child }) => 1.04 * h ** -0.5 * (child ? 1.12 : 1);
 
 // A hand that carries something hangs a little forward of the hip.
-const bendOf = ({ has = [] }) => (has.some(([thing]) => thing === 'shopping' || thing === 'briefcase') ? -0.1 : 0);
+const HUNG = ['shopping', 'briefcase', 'hand basket', 'jug'],
+  bendOf = ({ has = [] }) => (has.some(([thing]) => HUNG.includes(thing)) ? -0.1 : 0);
 
 // What they have about them as the poser asks for it (motion/crowds/crowd-pose.js): a pack on the back, a phone in the hand.
 const bearingOf = ({ wears, has = [] }) => ({
-  laden: wears.some(({ cut }) => cut === 'backpack'),
+  laden: wears.some(({ cut }) => cut === 'backpack') || has.some(([thing]) => thing === 'back load'),
   beside: wears.some(({ cut }) => cut === 'cross bag' || cut === 'shoulder bag'),
   phone: has.some(([thing]) => thing === 'phone'),
 });
