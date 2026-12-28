@@ -27,6 +27,9 @@ picture is there, and sees that it does. It carries its own style, for the page'
     background: linear-gradient(90deg, transparent, #ffd577, transparent) 0 0 / 50% 100% no-repeat #f7edcf30;
     animation: opening 1.4s ease-in-out infinite alternate;
   }
+  .opening.failed {
+    z-index: 9; /* over a title that stands in the page */
+  }
   .opening.failed::after,
   body:has(.tt-page) .opening:not(.failed), /* a world with a title of its own tells there what is made */
   body:has(canvas[data-drawn]) .opening {

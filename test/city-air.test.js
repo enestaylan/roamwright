@@ -115,3 +115,10 @@ test('over a town the night is brighter low down and under cloud than over open 
   for (const name of ['nightHor', 'ovNight']) assert.ok(sum(town[name].toArray()) > sum(plain[name].toArray()), name);
   assert.deepEqual(town.nightZen.toArray(), plain.nightZen.toArray());
 });
+
+test('a town that does not sleep has rooms alight at four in the morning, and by day no more than another', () => {
+  const alight = (hour, late) => townUnder({ ...NIGHT, hour }, { late }).uniforms.uAwake.value;
+  assert.ok(Math.max(...alight(4, 0)) < 0.2);
+  assert.ok(Math.min(...alight(4, 0.42)) >= 0.42);
+  assert.deepEqual([...alight(12, 0.42)], [...alight(12, 0)]);
+});

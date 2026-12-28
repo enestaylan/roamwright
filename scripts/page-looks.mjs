@@ -67,8 +67,7 @@ try {
   const stands = () =>
     page
       .waitForFunction(
-        () =>
-          window.ROAMWRIGHT ? document.querySelector('canvas')?.dataset.drawn !== undefined : document.querySelector('canvas')?.width > 300,
+        () => (window.ROAMWRIGHT ? !!document.querySelector('canvas[data-drawn]') : document.querySelector('canvas')?.width > 300),
         null,
         { timeout: LOAD },
       )
@@ -149,7 +148,7 @@ try {
         }),
       ))
         console.log(line);
-    const data = await page.evaluate(() => ({ ...document.querySelector('canvas').dataset }));
+    const data = await page.evaluate(() => ({ ...document.querySelector('canvas[data-drawn], canvas')?.dataset }));
     console.log(`${name}:${frames} ${JSON.stringify(data)}`);
   }
 } finally {

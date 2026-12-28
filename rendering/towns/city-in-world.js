@@ -51,6 +51,8 @@ const hasQuay = ({ plan }) => !!plan?.legs?.some(({ kind }) => kind === 'quay');
  * @param {object} [o.air] More for `createCityAir`: who is up at which hour, when the lamps burn, the light between its fronts.
  * @param {import('../../geometry/towns/city-skyline.js').QuarterBounds | null} [o.mirrors] The ground that mirrors the town when it is wet; a quarter with a
  *   quay knows its own; `null` for a town without the mirror.
+ * @param {number} [o.polish=0] How much of a mirror its dry ground is by night, 0 to 1: worn plates and asphalt under many lights.
+ * @param {boolean} [o.isSolid=true] Whether its houses are walls to whoever walks and flies; false where the world has them from its own `houses`.
  * @returns {{ uniforms: object, glassUniforms: object, view: object, air: object, update: () => boolean, dispose: () => void }} `update`, once a frame before the
  *   picture; true once every house in reach stands in the form it is due. `air` tells `isDark()` and the light on the `water`.
  */
@@ -62,6 +64,8 @@ export function standCityQuarter({
   glassUniforms = cityGlassUniforms(uniforms, null),
   air: airOptions = {},
   mirrors = hasQuay(quarter) ? quarterBounds(quarter.plan) : null,
+  polish = 0,
+  isSolid = true,
 }) {
   const { worldGroup: group, renderer, scene, camera, spaces, sky, workers, seed } = world,
     { houses, landmarks = [], fittings, heightAt = () => 0 } = quarter,
@@ -82,7 +86,9 @@ export function standCityQuarter({
   lightStreets(uniforms, { items: fittings.items, houses });
   addHouses(
     spaces,
-    [...houses, ...landmarks].flatMap(one => one.solids?.(one) ?? [{ points: one.footprint, y0: one.y - FOOT, y1: one.y + one.height }]),
+    (isSolid ? [...houses, ...landmarks] : []).flatMap(
+      one => one.solids?.(one) ?? [{ points: one.footprint, y0: one.y - FOOT, y1: one.y + one.height }],
+    ),
   );
   return {
     ...{ uniforms, glassUniforms, view, air },
@@ -96,7 +102,8 @@ export function standCityQuarter({
         if (width !== size.width || height !== size.height) mirror.size();
         Object.assign(size, { width, height });
         const road = heightAt(x, z);
-        mirror.draw(road, uniforms.uWet.value > WET && y < road + MIRRORS_UNDER, frame++);
+        uniforms.uPolish.value = polish * (1 - sky.env.day);
+        mirror.draw(road, Math.max(uniforms.uWet.value, uniforms.uPolish.value) > WET && y < road + MIRRORS_UNDER, frame++);
       }
       return view.update(camera.position);
     },

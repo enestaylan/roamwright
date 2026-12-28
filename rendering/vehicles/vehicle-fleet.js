@@ -91,7 +91,8 @@ function drawPlainer(mesh, own, plainer) {
  *   world's own if not said.
  * @param {Record<string, ReturnType<typeof vehicleForms>>} [o.forms] What they are drawn with, and
  * @param {Array<ReturnType<typeof import('../../geometry/vehicles/vehicle-jobs.js').vehicleRider>>} [o.seated] who sits in them, made ahead on workers
- *   (`orderVehicles`, geometry/vehicles/vehicle-jobs.js). What is left out is made here and now, which no page that is drawn has the time for.
+ *   (`orderVehicles`, geometry/vehicles/vehicle-jobs.js). What is left out is made here and now, which no page that is drawn has the time for; with
+ *   `seated: null` nobody sits in any of them.
  * @param {number} [o.capacity=260] The most of one kind.
  * @param {typeof FLEET_REACH} [o.reach] How far each level reaches.
  * @param {(mesh: THREE.InstancedMesh, tinted: boolean) => Promise<unknown>} [o.warm] Readies the card for panes one sees through and for who sits

@@ -286,7 +286,7 @@ const pages = ['README.md', ...pagesOf('docs'), ...pagesOf('docs/catalogue')];
 const codeOf = text => [...text.matchAll(/^```js\n([\s\S]*?)^```$/gm)].map(([, code]) => code);
 
 beforeEach(() => {
-  const { document, addEventListener, removeEventListener, location, history } = fakePage(),
+  const { document, addEventListener, removeEventListener, location, history, Path2D } = fakePage(),
     canvas = document.createElement('canvas');
   document.body.append(canvas);
   Object.assign(globalThis, {
@@ -297,6 +297,7 @@ beforeEach(() => {
     cancelAnimationFrame: clearTimeout,
     location,
     history,
+    Path2D,
     window: globalThis,
     innerWidth: 1280,
     innerHeight: 800,
