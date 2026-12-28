@@ -112,24 +112,35 @@ export const todaysHead = (buildBody, look, seed) =>
 // How finely a look's weight is told: it is named so many times among those a part is drawn from.
 const PARTS = 4;
 
+// Who has a telephone in the hand may take a picture with it, and who sits on a bench sits on a step too.
+const rolesOf = ({ does, has = [] }) => [
+  ...does,
+  ...(does.includes('phone') && has.some(([thing]) => thing === 'phone') ? ['snap'] : []),
+  ...(does.includes('sit') ? ['ground'] : []),
+];
+
 /**
  * What the crowd system needs for people of today.
  *
  * @param {object} [options]
  * @param {readonly import('./looks-today.js').TodayLook[]} [options.looks] Who they are, with how often each is met (`weight`):
  *   `wardrobeOf` (peoples-today.js) chooses them for a city.
+ * @param {readonly import('./looks-today.js').TodayLook[]} [options.characters=[]] Looks besides, of those who are only met where somebody plays that part: a costume, a uniform.
+ *   Each is worn by whoever has a role among its `does` that no other look has.
  * @param {string} [options.city] Whose skins and hair they have (`peoplesOf`).
  * @param {import('../../runtime/kinds/kinds.js').KindList} [options.kinds] The world's own list of kinds, where a page has more than one world.
  * @returns {{ looks: Array<[string, object]>, byRole: Object<string, string[]>, pickSkinHair: Function,
  *   buildCrowdLook: Function, fars: () => object[] }} Options for `createCrowdSystem`; `fars` makes the figures for its `build`.
  */
-export function todaysCrowd({ looks = wardrobeOf(), city, kinds } = {}) {
-  const byRole = {},
+export function todaysCrowd({ looks: worn = wardrobeOf(), characters = [], city, kinds } = {}) {
+  const looks = [...worn, ...characters],
+    byRole = {},
     peoples = peoplesOf(city),
     chances = Array.from({ length: 256 }, (_, i) => i / 256);
   let buildBody = null; // (made only where the page itself has to build)
-  for (const { name, does, weight = 1 } of looks)
-    for (const role of does) for (let i = 0; i < Math.max(1, Math.round(weight * PARTS)); i++) (byRole[role] ??= []).push(name);
+  for (const { name, does, has, weight = 1 } of looks)
+    for (const role of rolesOf({ does, has }))
+      for (let i = 0; i < Math.max(1, Math.round(weight * PARTS)); i++) (byRole[role] ??= []).push(name);
   // whoever plays a part nobody here has is dressed as those who walk
   byRole.other = byRole.walk ?? looks.map(({ name }) => name);
   return {
@@ -149,7 +160,7 @@ export function todaysCrowd({ looks = wardrobeOf(), city, kinds } = {}) {
     pickSkinHair: (_group, _member, i, pick, look) => {
       const chance = pick(i, 41, chances),
         { skins, hair } = peoples.find(({ share }) => chance < share) ?? peoples[0];
-      return [pick(i, 39, skins), pick(i, 40, looks[look]?.grey ? GREY_HAIR : hair)];
+      return [looks[look]?.skin ?? pick(i, 39, skins), pick(i, 40, looks[look]?.grey ? GREY_HAIR : hair)];
     },
     buildCrowdLook: (look, seed) => buildTodaysLook((buildBody ??= todaysBodies(kinds)), look, seed),
     fars: () =>

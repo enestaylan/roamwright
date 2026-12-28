@@ -18,6 +18,10 @@ import { isWork, overFrames } from '../frames/in-steps.js';
  */
 export const PHONE_WORN_MS = 2000;
 
+// After how many milliseconds a worker that never came up is started again, at its first try, its second and so on, before its script is taken for broken: many
+// workers that all fetch the modules of a large script at once can have more to ask for than the browser takes, and one of them goes without.
+const STARTS_AGAIN = [150, 500, 1500];
+
 /**
  * The pool can use every logical processor the browser exposes beyond its main thread.
  *
@@ -142,11 +146,48 @@ export function createPool({
     rest();
     for (const task of waiting) task.refuse(new Error('pool: ' + reason));
   }
-  function attach(worker) {
-    const slot = { worker, tasks: [], holds: new Set(), worked: 0, since: 0, told: false, worn: false, ahead: false };
+  // Another worker, a little later, for one whose script never came, with the jobs it was given; those whose input went over to it for good are lost.
+  function startAgain(slot) {
+    if (!elastic || slot.answered || slot.tries >= STARTS_AGAIN.length) return false;
+    end(slot);
+    slot.isDown = true;
+    setTimeout(() => {
+      if (broken || !slots.includes(slot)) return;
+      try {
+        hear(slot, createWorker());
+      } catch (error) {
+        giveUp(error.message);
+        return;
+      }
+      slot.isDown = false;
+      const waiting = slot.tasks;
+      slot.tasks = waiting.filter(({ input }) => input);
+      for (const { job, input } of slot.tasks) slot.worker.postMessage({ job, input: input.sent }, input.transfer);
+      for (const task of waiting) if (!task.input) task.refuse(new Error('pool: a worker could not start'));
+    }, STARTS_AGAIN[slot.tries++]);
+    return true;
+  }
+  function hear(slot, worker) {
+    slot.worker = worker;
     worker.onmessage = ({ data }) => finish(slot, data);
-    worker.onerror = event => giveUp(event.message || 'a worker could not start');
+    worker.onerror = event => (!event.message && startAgain(slot)) || giveUp(event.message || 'a worker could not start');
     worker.onmessageerror = () => giveUp('an answer could not be read');
+  }
+  function attach(worker) {
+    const slot = {
+      worker,
+      tasks: [],
+      holds: new Set(),
+      worked: 0,
+      since: 0,
+      answered: false,
+      tries: 0,
+      isDown: false,
+      told: false,
+      worn: false,
+      ahead: false,
+    };
+    hear(slot, worker);
     slots.push(slot);
   }
   function grow() {
@@ -197,6 +238,7 @@ export function createPool({
   function finish(slot, answer) {
     const task = slot.tasks.shift(),
       now = performance.now();
+    slot.answered = true;
     slot.worked += now - slot.since;
     slot.since = now;
     if (slot.worked >= wornAfter && !slot.told) slot.worn = true;
@@ -211,14 +253,23 @@ export function createPool({
   function send(slot, job, input, transfer, cost = 1, needs = null, prepares = null) {
     return new Promise((keep, refuse) => {
       try {
-        slot.worker.postMessage({ job, input }, transfer);
+        if (!slot.isDown) slot.worker.postMessage({ job, input }, transfer);
       } catch (error) {
         if (prepares) slot.holds.delete(prepares);
         refuse(refusal(job, error.message));
         return;
       }
       if (!slot.tasks.length) slot.since = performance.now();
-      slot.tasks.push({ job, keep, refuse, cost, needs, prepares, spoiled: null });
+      slot.tasks.push({
+        job,
+        input: slot.answered || (transfer.length && !slot.isDown) ? null : { sent: input, transfer },
+        keep,
+        refuse,
+        cost,
+        needs,
+        prepares,
+        spoiled: null,
+      });
       clearTimeout(idle);
     });
   }

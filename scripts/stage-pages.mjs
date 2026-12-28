@@ -9,6 +9,9 @@ import { walkFiles } from './module-graph.mjs';
 import { describeSite } from './public-pages.mjs';
 import { fetchPageDates } from './sitemap.mjs';
 
+// A page that is only for looking at one part while it is built says so itself (`noindex`), and stays at home.
+const isBuildersOwn = html => /<meta\s+name="robots"\s+content="noindex/.test(html);
+
 /**
  * Lays the site out.
  *
@@ -18,7 +21,7 @@ import { fetchPageDates } from './sitemap.mjs';
  */
 export async function stagePages(root, site) {
   const examples = walkFiles(path.join(root, 'examples'))
-      .filter(file => file.endsWith('.html'))
+      .filter(file => file.endsWith('.html') && !isBuildersOwn(readFileSync(file, 'utf8')))
       .map(file => path.relative(root, file).split(path.sep).join('/')),
     { folder, files, used } = await makePages({
       root,
