@@ -5,7 +5,7 @@
  */
 import { BARE_PAGE, createWorld } from 'roamwright';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
-import { orderCityHouses } from 'roamwright/geometry/towns/city-house-jobs.js';
+import { orderCityHouses, orderPlainHouses } from 'roamwright/geometry/towns/city-house-jobs.js';
 import { buildGarland, garlandGlows } from 'roamwright/geometry/towns/street-garlands.js';
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
 import { buildFarShore } from 'roamwright/geometry/towns/far-shore.js';
@@ -81,6 +81,7 @@ const drawMap = given =>
   });
 
 let quarter = null,
+  plain = [], // its houses' plainest forms, once the workers have made them
   live = null, // who is about
   frame = () => {};
 
@@ -88,13 +89,14 @@ let quarter = null,
 async function layLand(given) {
   const land = await createLaidLand({ ...given, ...landOptions(), uniforms, material: solid, bound: 1200, builders: given.workers });
   quarter = planTown({ ...hill, heightAt: land.groundAt });
+  plain = orderPlainHouses(given.workers, quarter.houses);
   return land;
 }
 
 async function build(world) {
   const { worldGroup: group, renderer, scene, camera, workers, seed } = world,
     view = createCityQuarterView({
-      ...{ group, quarter, uniforms, glassUniforms, makeHouse: orderCityHouses(workers) },
+      ...{ group, quarter, uniforms, glassUniforms, makeHouse: orderCityHouses(workers), plain: await plain },
       Batch: createPieceBatch({ renderer, camera }),
     }),
     air = createCityAir({ sky: world.sky, uniforms: glassUniforms }),
