@@ -557,7 +557,7 @@ const groundAt = (x, z) => 30 * fbm(x / 100, z / 100, 4, 7);
 const grainAt = (u, v) => tfbm(u, v, 8, 3, 11);
 ```
 
-**Shown by:** [stage.js](../../examples/stage.js).
+**Shown by:** [galata-ground/ground.js](../../examples/galata-ground/ground.js), [stage.js](../../examples/stage.js).
 
 ## How a vehicle lies on its way, on slopes and round bends
 
@@ -804,6 +804,18 @@ import { createCountryGroundMaterial } from 'roamwright/rendering/land/country-g
 const { uniforms, packedShadowGLSL } = createCloudField(),
   grain = new DataTexture(new Uint8Array(4), 1, 1),
   ground = createCountryGroundMaterial({ grain, clouds: { uniforms, shadeGLSL: packedShadowGLSL } });
+```
+
+## Put a printed map's coast, roads and mountains into a land's metres
+
+`createMapWindow` of `math/plane/map-window.js`. A window of a map, laid out as a square of ground: what turns the map's own units into that land's metres, so that a coast, a road or a mountain is written down as it is read off the map. North is -z, and up on the map.
+
+```js
+import { createMapWindow } from 'roamwright/math/plane/map-window.js';
+
+const { at, anchor, path, metres } = createMapWindow({ x: 100, y: 40, span: 200 }, { size: 4000, centre: { x: 0, z: 0 } });
+at(200, 140); // [0, 0], the middle
+metres(5); // 100
 ```
 
 ## Rows of a grid baked on a worker and put back in their place

@@ -230,6 +230,7 @@ function figureActor(figure, { id = '', look = {}, seed = 0.5, phase = 0, breath
     strikeTime: 0,
     works: 0,
     chestTwist: 0,
+    heedLean: 0,
     drifts: 0,
     brace: new Array(BRACE_PARTS).fill(0), // the hand and trunk that help it up or down (biped-posture.js)
     skirtPitch: 0,

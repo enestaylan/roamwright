@@ -10,7 +10,7 @@
 import { Quaternion, Vector3 } from 'three';
 import { clamp } from '../../math/numbers/scalar.js';
 import { ARM_THICK } from './arm-at-edge.js';
-import { newArmPlaces, paceTurn, placeElbow, readArm, swingArmTo } from './arm-over-edge.js';
+import { fadeTurn, newArmPlaces, paceTurn, placeElbow, readArm, swingArmTo } from './arm-over-edge.js';
 
 const REACH = 1.4, // figure units over the feet beyond which no hand meets the steepest ground anybody stands on,
   CLEAR = 0.4, // and over the ground under the wrist, beyond which the arm is clear of it
@@ -125,4 +125,17 @@ export function keepArmOverGround(a, dt, left, ground, floor = null) {
   }
   const late = paceTurn(arm.quaternion, _posedArm, own.arm, TURNS * dt);
   own.still = !paceTurn(fore.quaternion, _posedFore, own.fore, TURNS * dt) && !late && !lifted;
+}
+
+/**
+ * Lets one arm go from the ground no faster than an arm moves, as something else takes its hand.
+ * @param {object} a The figure.
+ * @param {number} dt Seconds.
+ * @param {boolean} left Whether it is the left arm.
+ */
+export function leaveGround(a, dt, left) {
+  const own = a.overGround?.arms[left ? 0 : 1];
+  if (!own || own.still) return;
+  const late = fadeTurn((left ? a.armL : a.armR).quaternion, own.arm, TURNS * dt);
+  own.still = !fadeTurn((left ? a.foreL : a.foreR).quaternion, own.fore, TURNS * dt) && !late;
 }
