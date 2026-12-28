@@ -47,6 +47,14 @@ const STEP = 3, // metres between the points of a street's fine line
   EVEN = 12, // metres either way over which its level is evened out
   CELL = 64; // metres to a cell of the index
 
+// How far a point lies past the end of a line, along the line's last stretch: 0 beside it. A street does not level the ground ahead of it.
+function pastEnd(line, t, x, z) {
+  if (t > 0 && t < 1) return 0;
+  const [end, before] = t > 0 ? [line.at(-1), line.at(-2)] : [line[0], line[1]],
+    [outX, outZ] = [end[0] - before[0], end[1] - before[1]];
+  return Math.max(0, ((x - end[0]) * outX + (z - end[1]) * outZ) / (Math.hypot(outX, outZ) || 1));
+}
+
 /**
  * @typedef {object} LaidStreet
  * @property {[number, number][]} pts - The line as the map has it.
@@ -72,10 +80,11 @@ export function layMapStreets(streets, ground) {
       raw = fine.map(([x, z]) => ground(x, z)),
       span = Math.round(EVEN / STEP),
       levels = Float32Array.from(raw, (_, i) => {
-        let sum = 0,
-          count = 0;
-        for (let k = Math.max(0, i - span); k <= Math.min(raw.length - 1, i + span); k++, count++) sum += raw[k];
-        return sum / count;
+        // as far behind as before, so that a street that climbs to its end reaches the height it ends at
+        const even = Math.min(span, i, raw.length - 1 - i);
+        let sum = 0;
+        for (let k = i - even; k <= i + even; k++) sum += raw[k];
+        return sum / (2 * even + 1);
       });
     return { pts: line, fine, w: width > 0 ? width : (STREET_WIDTHS[kind] ?? 5), kind, foot: FOOT_WAYS.has(kind), levels };
   });
@@ -105,7 +114,7 @@ export function layMapStreets(streets, ground) {
     for (const path of nearTo(x, z) ?? []) {
       const { street } = path;
       if (!nearestPathPoint(path, x, z, street.w / 2 + verge, near)) continue;
-      const weight = sstep(verge, 0, near.d - street.w / 2) + 1e-6,
+      const weight = sstep(verge, 0, near.d - street.w / 2) * sstep(street.w / 2 + verge, 0, pastEnd(street.fine, near.t, x, z)) + 1e-6,
         along = near.t * (street.fine.length - 1),
         first = Math.min(street.fine.length - 2, Math.floor(along));
       sum += weight * lerp(street.levels[first], street.levels[first + 1], along - first);
