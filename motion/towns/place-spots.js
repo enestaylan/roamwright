@@ -23,6 +23,7 @@ import { TAU, lerp } from '../../math/numbers/scalar.js';
 const HIPS_AHEAD = 0.27, // metres before their spot whoever sits on the ground has the hips (people/pastimes.js): a ring is as wide as they sit, not as they are put
   BESIDE = 0.64, // from one to the next side by side
   ON_STEP = 0.3, // from the front of a step to the spot of who sits on it
+  AGAINST_BACK = 0.13, // metres behind a bench's middle that the spot is, for their hips are before it: well on the seat, the back near its back
   TRIES = 30;
 
 /**
@@ -56,6 +57,23 @@ export function ringOf({ x, z, count, wide = 0.8, turn = 0, y, ...stay }) {
       return { x: x - Math.sin(yaw) * (wide + back), z: z - Math.cos(yaw) * (wide + back), yaw, ...(y !== undefined && { y }) };
     });
   return { spots, ...stay };
+}
+
+/**
+ * People on a bench with a back, side by side: the street's own (`buildFitting`, geometry/towns/street-fittings.js), or any as deep.
+ *
+ * @param {object} o What a `Stay` has, and besides
+ * @param {number} o.x Its middle. @param {number} o.z
+ * @param {number} o.yaw The way they face, radians, 0 to +z.
+ * @param {number} [o.count=2] How many it seats. @param {number} [o.apart=0.84] Metres from one to the next.
+ * @returns {Stay}
+ */
+export function onBench({ x, z, yaw, count = 2, apart = 0.84, ...stay }) {
+  const spots = Array.from({ length: count }, (_, i) => {
+    const by = (i - (count - 1) / 2) * apart;
+    return { x: x + Math.cos(yaw) * by - Math.sin(yaw) * AGAINST_BACK, z: z - Math.sin(yaw) * by - Math.cos(yaw) * AGAINST_BACK, yaw };
+  });
+  return { spots, rest: 'sit', ...stay };
 }
 
 /**

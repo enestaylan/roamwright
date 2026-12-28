@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { createFootRoutes, footNet } from '../motion/towns/foot-net.js';
 import { lessonHours, shareAt } from '../motion/towns/place-hours.js';
 import { createPlacePeople } from '../motion/towns/place-people.js';
-import { ringOf, rowAlong, strewn } from '../motion/towns/place-spots.js';
+import { onBench, ringOf, rowAlong, strewn } from '../motion/towns/place-spots.js';
 
 const DAY = { out: lessonHours({ first: 8.5, long: 5 / 6, gap: 1 / 6, count: 9 }), stay: 0.6 },
   square = own =>
@@ -80,6 +80,28 @@ test('people come, stay and go by the hour, and nobody jumps or walks through an
   assert.ok(people.told().staying > 5);
   people.update(1 / 30, 3);
   assert.ok(people.told().out < 20);
+});
+
+test('a clock turned from the busiest hour to a quiet one leaves some of them where they sit', () => {
+  const people = square({ hour: 9.42 }); // between two lessons
+  people.update(1 / 30, 9.42);
+  const { out } = people.told();
+  people.update(1 / 30, 20);
+  const later = people.told();
+  assert.ok(later.out > 0 && later.out < out && later.staying > 0, `${later.staying} of ${later.out} stay, ${out} were out before`);
+});
+
+test('two on a bench sit side by side, their hips on it and before its back', () => {
+  const AHEAD = 0.17; // metres before the spot that the hips of one who sits are (rest-ways.js)
+  for (const yaw of [0, 1.1, Math.PI]) {
+    const { spots } = onBench({ x: 4, z: -2, yaw });
+    assert.equal(spots.length, 2);
+    for (const { x, z } of spots) {
+      const deep = (x - 4) * Math.sin(yaw) + (z + 2) * Math.cos(yaw) + AHEAD,
+        along = (x - 4) * Math.cos(yaw) - (z + 2) * Math.sin(yaw);
+      assert.ok(deep > -0.08 && deep < 0.1 && Math.abs(Math.abs(along) - 0.42) < 1e-9);
+    }
+  }
 });
 
 test('the rain sends in who sat outside', () => {

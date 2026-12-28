@@ -6,7 +6,7 @@
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { joinWays } from 'roamwright/motion/towns/foot-net.js';
-import { onFlight, ringOf, rowAlong } from 'roamwright/motion/towns/place-spots.js';
+import { onBench, onFlight, ringOf, rowAlong } from 'roamwright/motion/towns/place-spots.js';
 import { HOUSES } from '../data/houses.js';
 import { PATHS, STEPS, WATERS } from '../data/map.js';
 import { LEVELS } from '../levels.js';
@@ -81,8 +81,8 @@ const nearOutline = (points, [x, z]) =>
 const HEART = [-56, 8, -4, 68], // the square about the pool, where nobody finds a bench free by day
   benchStays = within =>
     BENCHES.filter(({ x, z }) => isIn(within, x, z)).map(({ x, z, looks }) => ({
-      spots: [-0.42, 0.42].map(by => ({ x: x + Math.cos(looks) * by, z: z - Math.sin(looks) * by, yaw: looks })),
-      ...{ rest: 'sit', at: ON_A_BENCH, minutes: [3, 14], busy: isIn(HEART, x, z) ? 6 : 2 },
+      ...onBench({ x, z, yaw: looks, at: ON_A_BENCH, minutes: [3, 14] }),
+      busy: isIn(HEART, x, z) ? 6 : 2,
     }));
 
 // On the rim of the main pool, all round but for the arc at the terrace, and on the bowl of the science fountain.

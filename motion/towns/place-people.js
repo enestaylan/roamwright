@@ -418,6 +418,7 @@ export function createPlacePeople({
       if (place.waits) place.waits.length = 0;
     }
     const wanted = share(day.out ?? 1, hour) * parties.length;
+    out = 0; // (whoever was out at the hour before does not count)
     parties.forEach((party, i) => {
       party.at = doorPlaces[Math.floor(random() * doorPlaces.length)];
       if ((i * 0.618034) % 1 >= wanted / parties.length) {
