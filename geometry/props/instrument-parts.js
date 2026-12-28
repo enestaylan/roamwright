@@ -255,9 +255,11 @@ export const sliderDesk = definePart(
     meters: [true],
     color: [0x33373a],
     cheek: [0x6b4a30], // its two sides
+    caps: [[STEEL, 0xb94a3a, 0x3a6ea8, 0xd8b04a]], // the knobs', from the foot of a strip and again; the second is that of the last strips' sliders
+    slide: [0xdad8d2], // the other sliders'
   },
   (into, own) => {
-    const { wide, deep, high, strips, knobs, meters, color, cheek, detail } = own,
+    const { wide, deep, high, strips, knobs, meters, color, cheek, caps, slide, detail } = own,
       chance = mulberry32(own.seed ^ 0xb0a7),
       [x, z] = [wide / 2, deep / 2],
       low = high * 0.32,
@@ -284,12 +286,11 @@ export const sliderDesk = definePart(
       }
     });
     if (detail < 2) {
-      const caps = [STEEL, 0xb94a3a, 0x3a6ea8, 0xd8b04a];
       within(into, 'cloth', own, builder => {
         for (let i = 0; i < strips; i++) {
           const share = 0.1 + 0.26 * chance(),
             shown = i >= strips - Math.max(1, Math.round(strips / 8));
-          metalBench(builder, own, shown ? caps[1] : 0xdad8d2).plate(at(middle(i), share - 0.022, 0.008), at(middle(i), share + 0.022, 0.008), Math.min(0.014, each * 0.5), 0.014, { ...thin, tone: 1 }); // prettier-ignore
+          metalBench(builder, own, shown ? caps[1 % caps.length] : slide).plate(at(middle(i), share - 0.022, 0.008), at(middle(i), share + 0.022, 0.008), Math.min(0.014, each * 0.5), 0.014, { ...thin, tone: 1 }); // prettier-ignore
           if (detail) continue;
           for (let k = 0; k < knobs; k++) {
             const up = 0.47 + (0.47 * (k + 0.5)) / knobs;
