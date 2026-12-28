@@ -238,6 +238,22 @@ function toMeasure(traits, wanted) {
 }
 
 /**
+ * Gives a head the measures taken from somebody, or from a drawing: any of them; what is not said stays as it is. Where the `height` of the head is among them,
+ * all are read as parts of it, for how large a head is goes with the body it is on.
+ *
+ * @param {object} traits - As head-traits.js; changed in place.
+ * @param {Record<string, number>} taken - By MEASURES' names, millimetres.
+ * @returns {object} The same traits.
+ */
+function measuredAs(traits, taken) {
+  const unknown = Object.keys(taken).filter(name => !(name in MEASURES));
+  if (unknown.length) throw new Error(`There is no measure "${unknown[0]}" of a face. There are ${NAMES.join(', ')}.`);
+  const has = measuresOf(traits),
+    as = taken.height ? MEASURES.height.men[0] / taken.height : 1;
+  return toMeasure(traits, { ...has, ...Object.fromEntries(Object.entries(taken).map(([name, value]) => [name, value * as])) });
+}
+
+/**
  * The measures of one person of a kind.
  * @param {'men'|'women'|'children'} kind
  * @param {Record<string, number>} own - By MEASURES' names, how far each is off the middle in deviations, of what is its own.
@@ -258,4 +274,4 @@ function measuresFor(kind, own, size, broad) {
   return face;
 }
 
-export { MARK, MEASURES, measuresFor, measuresOf, toMeasure };
+export { MARK, MEASURES, measuredAs, measuresFor, measuresOf, toMeasure };

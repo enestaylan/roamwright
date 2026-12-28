@@ -51,8 +51,9 @@ function seat({ at, base, normal }, build, bones, i) {
  * @param {number} shape.sides How many corners round.
  * @param {number[][]} shape.rings Each [share of the radius, share of the height, how far its face leans out, its shade (1)].
  * @param {number[]} shape.colour Linear.
+ * @param {number} [shape.long=1] How many times as long as broad it is, up the seat: an oval stone.
  */
-function knob(body, { p: place, n: normal, follows }, { radius, high, sides, rings, colour }) {
+function knob(body, { p: place, n: normal, follows }, { radius, high, sides, rings, colour, long = 1 }) {
   const first = body.count / 3,
     across = unit(cross(Math.abs(normal[1]) > 0.8 ? [1, 0, 0] : [0, 1, 0], normal)),
     up = cross(normal, across),
@@ -65,7 +66,7 @@ function knob(body, { p: place, n: normal, follows }, { radius, high, sides, rin
   for (const [share, height, lean, shade = 1] of rings)
     for (let k = 0; k < sides; k++) {
       const a = (k / sides) * 2 * Math.PI,
-        out = across.map((v, c) => v * Math.cos(a) + up[c] * Math.sin(a));
+        out = across.map((v, c) => v * Math.cos(a) + up[c] * Math.sin(a) * long);
       put(
         place.map((v, c) => v + out[c] * radius * share + normal[c] * high * height),
         unit(out.map((v, c) => v * lean + normal[c] * (1 - lean))),
