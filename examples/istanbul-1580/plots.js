@@ -21,9 +21,9 @@ const at =
     ...STANDING_ABOUT.map(({ x, z, wide, deep }) => ({ x, z, reach: Math.hypot(wide, deep) / 2 + 0.6 })),
   ];
 
-/** Metres from the tower. */
+/** How far a point is from the middle of the great tower, by which a house is whole or plain: metres. @type {(x: number, z: number) => number} */
 export const fromTower = (x, z) => Math.hypot(x - TOWER.x, z - TOWER.z);
-/** The plots of its houses. */
+/** Where each house stands, close along the lanes: `{ x, z, wide, deep, turn }`, some places left empty for a yard. */
 export const PLOTS = planCloseRows({
   lanes: LANES,
   within: isInTown,

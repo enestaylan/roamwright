@@ -24,6 +24,7 @@ export const STILLS = [
   { file: 'camps-and-villages.jpg', path: '/examples/camps-and-villages.html' },
   { file: 'scenes.jpg', path: '/examples/scenes.html' },
   { file: 'modern-town.jpg', path: '/examples/modern-town.html' },
+  { file: 'istanbul-1580.jpg', path: '/examples/istanbul-1580/index.html' },
 ];
 
 const MAX_BYTES = 200 * 1024;
