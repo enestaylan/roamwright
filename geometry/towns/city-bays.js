@@ -3,7 +3,6 @@
  * on brackets or on a moulding, of stone or of boards, with panes to three sides. Worker-safe.
  *
  * @level part
- * @need a bay window that stands out of a front
  * @module
  */
 

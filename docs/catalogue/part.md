@@ -370,6 +370,7 @@ boot(new GeometryBuilder(), { high: 0.4, leather: 0x4a3a2c });
 
 ```js
 import { ledgedStone, stone, stones } from 'roamwright/geometry/props/rock-parts.js';
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
 
 const { top } = stone(into, { wide: 1.6, high: 0.9, made: 'boulder', stone: 0x7c776d });
 stone(into, { wide: 2.4, high: 6, deep: 2.2, made: 'block', wear: 0.5, relief: 0.08 }); // a standing stone, eaten by the weather
@@ -3044,6 +3045,20 @@ seat(into, { at: floor.at, ahead: 0.4, people: 2 });
 lamp(into, { at: front.at, pair: 0.9 });
 ```
 
+## A parasol over a table or a stall
+
+`buildParasol` of `geometry/towns/parasol.js`. The large parasols that stand over tables and stalls: a pole in a weighted foot, ribs, and cloth in as many breadths that sinks between them, round or square, wide or small, with a hem or none, a vent at its top or none, open or folded up. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildParasol } from 'roamwright/geometry/towns/parasol.js';
+
+const faces = new CityFaces();
+buildParasol(faces, { x: 2, y: 0, z: 1, sides: 4, reach: 1.9 }); // square, over a table of a tea garden
+buildParasol(faces, { x: 6, y: 0, z: 1, sides: 8, reach: 1.2, colours: [[0.5, 0.06, 0.05], [0.8, 0.78, 0.7]], lean: 0.2 }); // a street seller's
+buildParasol(faces, { x: 9, y: 0, z: 1, sides: 6, reach: 1.5, open: 0 }); // folded up and tied
+```
+
 ## A part of a ship that the engine has not, written by myself
 
 `aboard` of `geometry/ships/ship-vessel.js`. What the parts of a ship share: the numbers of her hull, which her joints carry to all that stands on her; the builders she is written into; and the frame she is built in. A part of a ship goes ahead along +z, as every part does. The shipwright's own arithmetic behind it has her middle at the origin on the waterline, her bow to -z and starboard to +x: a half turn lies between the two. Worker-safe.
@@ -3511,7 +3526,7 @@ import { createRenderContext } from 'roamwright/rendering/gpu/context.js';
 const { renderer, scene, camera } = createRenderContext(document.querySelector('canvas'));
 ```
 
-**Gives back:** The renderer, main scene, camera, world group and a separate scene for effects. **Shown by:** [stage.js](../../examples/stage.js).
+**Gives back:** The renderer, main scene, camera, world group and a separate scene for effects. **Shown by:** [bench-houses.js](../../examples/bench-houses.js), [bench-town.js](../../examples/bench-town.js).
 
 ## A ring of stones round a fire's ash, or a felled log to sit on
 
@@ -4573,7 +4588,7 @@ import { createPieceBatch } from 'roamwright/rendering/batches/piece-batch.js';
 const PieceBatch = createPieceBatch({ renderer, camera });
 ```
 
-**Gives back:** A mesh constructor. Create one instance per batch material. **Shown by:** [from-map-town.js](../../examples/from-map-town.js), [from-map.js](../../examples/from-map.js).
+**Gives back:** A mesh constructor. Create one instance per batch material. **Shown by:** [bench-houses.js](../../examples/bench-houses.js), [bench-town.js](../../examples/bench-town.js).
 
 ## A town's own directions on a land: along its front, inland from it, out of its gates
 
@@ -5166,6 +5181,18 @@ assemble(into, { arm: { part: arm, bend: 0.6 }, hand: { part: hand, on: 'arm.wri
 ```
 
 **Shown by:** [scenes-bench.js](../../examples/scenes-bench.js).
+
+## An awning over a shop or a window
+
+`buildAwning` of `geometry/towns/city-awning.js`. The awnings over the shops and windows of a town of today: canvas over ribs and a front bar, sagging a little between them, on folding arms, on straight arms that let it drop steeply, or over the bows of a hood that is closed at its sides; plain, striped or edged, its front hanging in scallops or straight, let down more or less far. Worker-safe.
+
+```js
+import { buildAwning } from 'roamwright/geometry/towns/city-awning.js';
+
+buildAwning(work, [0.3, 4.7], 3.4, 0.8); // on folding arms, as the house is dressed
+buildAwning(work, [0.3, 4.7], 3.4, 1, { kind: 'drop', pattern: 'edged', edge: 'straight' });
+buildAwning(work, [0.3, 1.9], 2.9, 1, { kind: 'hood', out: 0.9, fall: 0.9, pattern: 'plain' });
+```
 
 ## An engine of war of my own
 
@@ -6898,6 +6925,7 @@ useAtFrameStart(); // at the head of each frame
 `createGroundStream` of `rendering/effects/ground-stream.js`. A stream of shapes that pours over the ground for a while and is gone: shadows before an army, blown husks, a run of rats. Each shape sets out a little after the first, skims the ground at its own pace, swaying, and shrinks away at the end of its way. All are one instanced draw.
 
 ```js
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
 import { createGroundStream } from 'roamwright/rendering/effects/ground-stream.js';
 
@@ -8723,7 +8751,7 @@ const glassUniforms = cityGlassUniforms(cityUniforms(), texture), // the sky the
 glassUniforms.uAwake.value = awakeAt(21.5); // how many rooms are alight at half past nine
 ```
 
-**Gives back:** The share of rooms alight at home, then in offices, 0 to 1: homes fill towards evening and go to bed round midnight, offices empty as they do, but for who works late and who cleans. **Shown by:** [modern-town.js](../../examples/modern-town.js).
+**Gives back:** The share of rooms alight at home, then in offices, 0 to 1: homes fill towards evening and go to bed round midnight, offices empty as they do, but for who works late and who cleans. **Shown by:** [bench-houses.js](../../examples/bench-houses.js), [bench-town.js](../../examples/bench-town.js).
 
 ## Winged monkeys, or an ape with a bat's wings
 

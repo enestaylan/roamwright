@@ -281,9 +281,17 @@ const house = buildHouse({
   sides: ['street', 'party', 'court', 'party'],
 });
 house.walls.position; // arrays for rendering/towns/city-material.js, house.glass for rendering/towns/city-glass.js
+
+// a way of building by its name, with what is to be otherwise: closed bays three windows wide, arched windows, a tiled roof
+const flats = { like: 'apartment', roof: 'hip', walling: { arch: 1, over: ['surround'], quoins: 0.5 }, extras: { oriels: 1 } };
+buildHouse({ footprint, sides, height: 20, style: { ...flats, bays: { windows: [3], at: 'middle', depth: 0.9, foot: 'brackets' } } });
+// narrow bays of boards at both ends of a lower house
+buildHouse({ footprint, sides, height: 13, style: { ...flats, bays: { windows: [1], at: 'ends', timber: true } } });
+// on a street that falls by 1.2 m along the front and on round the corner
+buildHouse({ footprint, sides, height: 18, style: 'apartment', falls: [[0, -0.5, -1.2], [-1.2, -1.6], [-1.6, 0], [0, 0]] });
 ```
 
-**Gives back:** Its faces as arrays, the panes apart from all else, and the name of its row.
+**Gives back:** Its faces as arrays, the panes apart from all else, and the name of its row. **Shown by:** [bench-houses.js](../../examples/bench-houses.js).
 
 ## A kind of house of my own, from our walls and roofs
 

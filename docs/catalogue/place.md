@@ -43,6 +43,7 @@ const huts = hutRanks({ x: -40, z: -30, ranks: 6, columns: 9, apart: [9, 13] }, 
 
 ```js
 import { pitchCamp } from 'roamwright/geometry/props/camp.js';
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
 
 const { flames, solid } = pitchCamp(kit, { x: 40, z: -12, tents: 5, groundAt });
 ```
@@ -82,6 +83,7 @@ plantCopse((kind, x, z, size) => plants.push([kind, x, z, size]), { x: 300, z: 0
 `paintStreetPeople` of `rendering/towns/street-people.js`. The people of a town of today as one crowd: their looks (geometry/people/crowd-today.js), made on workers, the materials they are drawn with under the town's lamps, and for the few nearest the eye a head of their own (crowd-heads.js).
 
 ```js
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
 import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
 import { createStreetPeople, paintStreetPeople } from 'roamwright/rendering/towns/street-people.js';
 
@@ -378,7 +380,27 @@ const uniforms = cityUniforms(),
 view.update(camera.position); // each frame
 ```
 
-**Gives back:** `update`, once a frame: shows the level each house is due and makes what is missing for up to `share` seconds, the nearest first; true once nothing is missing and no house is changing. `setReach`: all distances times this, for a slower device. `faces`: how many faces the levels now shown have. **Ends:** `dispose()`. **Shown by:** [modern-town.js](../../examples/modern-town.js).
+**Gives back:** `update`, once a frame: shows the level each house is due and makes what is missing for up to `share` seconds, the nearest first; true once nothing is missing and no house is changing. `setReach`: all distances times this, for a slower device. `faces`: how many faces the levels now shown have. **Ends:** `dispose()`. **Shown by:** [bench-houses.js](../../examples/bench-houses.js), [bench-town.js](../../examples/bench-town.js).
+
+## A quarter of a town of today on its real map, on a slope
+
+`planMappedQuarter` of `geometry/towns/mapped-quarter.js`. A quarter of a town of today on its real map: every house on its own outline and its own piece of falling street. What each side of a house looks at, how the ground lies along it, what stands opposite and what its shops sell is worked out from the outlines, the streets and the ground; whatever the map tells of a house (its height, storeys, age, use, way of building) holds, the rest is drawn from a seed. The sister of `planQuarter` for a place that exists; the same view draws both. Worker-safe.
+
+```js
+import { planMappedQuarter } from 'roamwright/geometry/towns/mapped-quarter.js';
+
+const quarter = planMappedQuarter({
+  houses: [
+    { outline: [[0, 0], [12, 0], [12, -14], [0, -14]], storeys: 5, style: 'apartment' },
+    { outline: [[12, 0], [20, 0], [20, -14], [12, -14]] },
+  ],
+  streets: [{ line: [[-20, 5], [40, 5]], width: 8 }],
+  heightAt: (x, z) => -0.06 * x,
+});
+quarter.houses[0].falls[0]; // how the street falls along its front, metres over its foot
+```
+
+**Gives back:** As `planQuarter` gives it, without streets of its own: the ground is the world's. `houses`: descriptions for `buildHouse` with their middle `x`, `z`, in the order given.
 
 ## A quarter of a town on fire, seen from above it
 
@@ -1219,6 +1241,7 @@ const { wood, lush } = wild.at(5200, -8100, {}); // anywhere, however far, with 
 `createMachines` of `rendering/machines/machines.js`. Machines that work by themselves where they stand: cranes, gates, bridges, lifts, engines of war, each by the hour, the wind or its own round (motion/machines/machine-work.js). All of one make are drawn together, each part of them once, so ten cranes cost the draws of one.
 
 ```js
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
 import { createMachines } from 'roamwright/rendering/machines/machines.js';
 
 const works = createMachines({
@@ -1277,6 +1300,7 @@ stand({ palms: new Float32Array(new Matrix4().makeTranslation(4, 0, 9).elements)
 `createWallCells` of `geometry/towns/wall-cells.js`. Puts field walls into the world square by square, their stones near the eye and a plain ridge far off.
 
 ```js
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
 import { createWallCells } from 'roamwright/geometry/towns/wall-cells.js';
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
 
@@ -1374,6 +1398,7 @@ update(12.5); // each frame, the seconds that have passed
 `createTuftPatch` of `rendering/plants/plant-tuft-patch.js`. Small plants standing about the walker: grass and what grows in it, or a field's crop. The ground is a grid of cells, ring within ring (`SWARD_RINGS`), in each of which the caller's `place` stands a plant or none. The cells are filled and culled a tile at a time, so that what is behind the eye costs nothing, and all the tiles of a patch are one draw (`plant-batch.js`).
 
 ```js
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
 import { createHash } from 'roamwright/math/numbers/random.js';
 import { createTuftPatch } from 'roamwright/rendering/plants/plant-tuft-patch.js';
 
@@ -1623,6 +1648,7 @@ for (const { list, clothes, x, z, reach, kind, uniform } of people)
 `standWorldPeople` of `rendering/world/world-people.js`. The people of a small world in one call: who is about, some told one by one (`planPeople`) and as many more as are asked for (`planRoadWalkers`), drawn and moved by the engine's crowds, their bodies made by workers so that the page goes on meanwhile.
 
 ```js
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
 import { standWorldPeople } from 'roamwright/rendering/world/world-people.js';
 
 const people = standWorldPeople({ parent: worldGroup, camera, renderer, spaces, groundAt, roads, homes, count: 20, workers });
@@ -1766,6 +1792,7 @@ createOpenPools({ parent: new THREE.Group(), pools: [{ x: 0, y: 0.05, z: -12, wi
 `standWorldLamps` of `rendering/world/world-lamps.js`. The street lamps of a small world: posts along its roads, or where its author wants them, that are lit at dusk and light the ground, the houses and the people about them. Their light lies in one small picture of the ground that all these read, so ten lamps cost what one does.
 
 ```js
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
 import { standWorldLamps } from 'roamwright/rendering/world/world-lamps.js';
 
 const lamps = standWorldLamps({ parent: worldGroup, camera, renderer, roads, groundAt, homes });
@@ -2210,6 +2237,7 @@ people.length; // for `addCrowd` of a crowd system
 `standWorldTrees` of `rendering/world/world-trees.js`. Trees over a small world's open ground in one call: in groves with single trees between them, off the roads and clear of the houses, each drawn by how far off it stands (`standPlaceTrees`).
 
 ```js
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
 import { standWorldTrees } from 'roamwright/rendering/world/world-trees.js';
 
 const trees = standWorldTrees({ parent: worldGroup, camera, groundAt, size: 900, count: 500 });

@@ -1114,6 +1114,7 @@ attachPerfBoxWorker({ port: self }); // the whole of the worker's module
 `createWorldFilms` of `rendering/world/world-films.js`. Short films in a world: the camera flies a way of its own round a place while a few lines are read, between two dark curtains, and the visitor is then where they were. A film is data: rows for the camera and rows for the lines, and in one with people who act, who they are (`cast`), what they do (`steps`) and what they handle (`things`), all as `createFilmStage` (`rendering/films/film-stage.js`) takes it.
 
 ```js
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
 import { createWorldFilms } from 'roamwright/rendering/world/world-films.js';
 
 const films = createWorldFilms({

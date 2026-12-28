@@ -5,7 +5,6 @@
  * Heights are over the house's foot, which stands where the highest of its streets passes. A wall without `falls` stands on the level.
  *
  * @level part
- * @need a house that stands on a street that falls
  * @module
  */
 
