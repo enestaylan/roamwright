@@ -7,7 +7,6 @@
  * ```
  *
  * @level part
- * @need students, a campus full of people
  * @module
  */
 import { CROWD_DYE as DYE } from './crowd-weld.js';

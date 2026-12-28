@@ -4,6 +4,7 @@
  */
 import { lessonHours } from 'roamwright/motion/towns/place-hours.js';
 
+/** The first lecture's hour, how long one is and how long the change after it (hours), and how many the day holds. */
 export const LECTURE = { first: 8.5, long: 5 / 6, gap: 1 / 6, count: 9 };
 
 /** How many are out of doors by the hour of a working day in term, as a share of the busiest. */

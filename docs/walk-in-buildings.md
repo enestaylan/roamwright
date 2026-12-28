@@ -53,6 +53,38 @@ await createWorld({
 
 `examples/bilkent/building.html?name=sa` is such a world with one large building in it: a house of a university with four storeys round a hall, 89 rooms.
 
+### Whoever is in it
+
+`peopleIndoors` (`motion/towns/people-indoors.js`) puts people into its rooms from rows of data. It finds the chairs, benches and stools the rooms are furnished with by themselves, and the ways from door to door, up to the stairs; `createPlacePeople` sends people along them, who sit down to write, read, type, eat or talk, by the hours each row is told, and leave again. One storey after another: ask only for those that are seen.
+
+```js
+import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+import { peopleIndoors } from 'roamwright/motion/towns/people-indoors.js';
+import { createPlacePeople } from 'roamwright/motion/towns/place-people.js';
+
+const rows = [
+  { room: 'class', does: 'lecture', share: 0.7, hours: [[8.4, 0], [8.5, 1], [10.3, 1], [10.4, 0]] }, // prettier-ignore
+  { storey: 1, room: 'office', does: 'work', many: 2 },
+  { does: 'pass', many: 24 }, // along the corridors of the ground floor
+];
+const people = {
+  createCrowds: dressedPeople({ looks }),
+  movers: () => peopleIndoors(readBuilding(plan), rows).map(options => createPlacePeople(options)),
+};
+```
+
+| Word      | What it is                                                                                                                                | If left out           |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
+| `storey`  | the storey, 0 the ground floor                                                                                                            | 0                     |
+| `room`    | the room's name in the plan                                                                                                               | needed but for `pass` |
+| `does`    | a word of `INDOORS` (`lecture`, `exam`, `study`, `work`, `meet`, `eat`, `wait`), weights of your own (`{ read: 3, phone: 1 }`), or `pass` | needed                |
+| `share`   | the share of the seats that is taken; or `many`, how many people                                                                          | 0.5                   |
+| `minutes` | how long one stays, `[from, to]`                                                                                                          | that of `does`        |
+| `hours`   | how full it is by the hour, `[[hour, share], ...]`                                                                                        | always                |
+| `seats`   | only on these things, by their names (`['swivelChair']`)                                                                                  | on any                |
+
+`premises.update(seconds, people.movers.flatMap(({ bodies }) => bodies))` lets the doors open before them.
+
 ## Whole buildings to read
 
 `examples/bilkent/buildings/` has buildings of a university of today as such plans, one a file, each with what stands `around` it: an office tower of eight storeys, lecture rooms, laboratories round a court, a refectory over its kitchen, a café. `test/bilkent-doors-and-walls.test.js` tries every file laid there: a visitor goes in and out by each door, walking and flying, the revolving ones too, past the furniture, and is held by every outer wall on every storey. Write such a test for a place of your own, and let it count its tries.

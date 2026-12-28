@@ -8,7 +8,10 @@ const LECTURES = [0, 1, 2, 3, 5, 6, 7, 8],
   SEMINARS = [1, 2, 6, 7],
   OFFICES = [[8.2, 0], [8.8, 1], [17.2, 1], [18, 0]]; // prettier-ignore
 
-/** @type {Object<string, object[]>} */
+/**
+ * By house: the lectures of a weekday in term, the offices' hours, whoever waits on the seats of the hall and the corridors, and how many go along them.
+ * @type {Object<string, object[]>}
+ */
 export const INDOORS_HERE = {
   sa: [
     { room: 'Z18', does: 'lecture', share: 0.75, hours: heldAt(LECTURES) },
