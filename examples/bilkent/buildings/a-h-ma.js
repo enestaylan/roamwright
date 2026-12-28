@@ -772,7 +772,6 @@ export const around = {
       steps: 12,
       cheeks: { width: 0.25, rise: 0.9, surface: 'render', colour: PALE },
     },
-    { from: [22.1, 57.2], to: [22.1, 56], y0: 3.48, y1: 3.9, width: 8.4, steps: 3 },
     { from: [89.6, 43], to: [88.8, 43], y0: 3.6, y1: 3.9, width: 7.2, steps: 2, surface: 'stone', colour: TRAVERTINE },
   ],
   bridges: [

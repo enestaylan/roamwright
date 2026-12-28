@@ -188,7 +188,7 @@ export default {
  *  land's level there), `colonnades` and `bridges` as the questions on the form of a plan have them. */
 export const around = {
   // nine broad steps in the deep porch, up to the two doors
-  flights: [{ from: [4.6, 2.7], to: [1.6, 2.7], y0: -1.44, y1: 0, width: 6.4, steps: 9, surface: 'stone', colour: TRAVERTINE, cheeks: { width: 0.5, rise: 0.3, surface: 'stone', colour: TRAVERTINE } }], // prettier-ignore
+  flights: [{ from: [4.95, 2.7], to: [1.6, 2.7], y0: -1.6, y1: 0, width: 6.4, steps: 10, surface: 'stone', colour: TRAVERTINE, cheeks: { width: 0.5, rise: 0.3, surface: 'stone', colour: TRAVERTINE } }], // prettier-ignore
   // the canopy that flies in a curve towards the square, as a bridge would, on double square columns
   colonnades: [
     {

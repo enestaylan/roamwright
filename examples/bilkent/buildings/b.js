@@ -8,7 +8,7 @@
  *
  * @module
  */
-import { DRESSED, board, hose, pots, seats } from '../dress.js';
+import { DRESSED, board, hose, pots, seats, studied } from '../dress.js';
 import { forUse } from '../house-uses.js';
 import { CHANGES, DAY, EVENING, LECTURES, OFFICE } from '../hours.js';
 import { COMPUTING, LAW } from '../notices.js';
@@ -29,6 +29,13 @@ const round = (from, to) =>
     return [WELL.x + Math.sin(turn) * WELL.radius, WELL.z + Math.cos(turn) * WELL.radius];
   });
 const box = (x0, z0, x1, z1) => [[x0, z0], [x0, z1], [x1, z1], [x1, z0]]; // prettier-ignore
+
+// Where one sits between two lectures, in the middle of the hall of each upper floor.
+const BETWEEN_LECTURES = [
+  ...studied(0x5d7a66, [-2.6, -6.9], [-2.6, -3.3]),
+  { thing: 'standingNotices', places: [[0.5, -8.4, 0]] },
+  { thing: 'sortingBins', places: [[-4.95, -0.9, Math.PI / 2]] },
+];
 
 // Where the rooms lie, the same on every floor.
 const GROUND = {
@@ -163,7 +170,7 @@ const storey = (height, { north, south, arm, roundNorth, roundEast, over, hall, 
     { outline: GROUND.roundNorth, ...roundNorth },
     { outline: GROUND.roundEast, ...roundEast },
     { name: 'corridorSouth', ...terrazzo, things: dress(texts).south, outline: GROUND.corridorSouth, sides: { hall: 'open' } },
-    { name: 'hall', ...terrazzo, outline: GROUND.hall, ...hall },
+    { name: 'hall', ...terrazzo, outline: GROUND.hall, things: BETWEEN_LECTURES, ...hall },
   ],
 });
 

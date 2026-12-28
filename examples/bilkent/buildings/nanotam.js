@@ -57,7 +57,7 @@ export const around = {
       ],
     },
   ],
-  flights: [{ from: [-0.4, 2.9], to: [-0.4, 1.9], y0: -0.48, y1: 0, width: 3.4, steps: 3 }],
+  flights: [{ from: [-0.4, 2.55], to: [-0.4, 1.9], y0: -0.32, y1: 0, width: 3.4, steps: 2 }],
 };
 
 /** Who is in it and when, for whoever lets people in, as in the other houses. */

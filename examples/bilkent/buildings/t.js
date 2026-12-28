@@ -442,9 +442,32 @@ export const around = {
       places: [[-12.5, -38.2, 0]],
     },
   ],
+  // paved before the café, under its lean-to, and before the health centre
+  aprons: [
+    {
+      outline: [
+        [-27.9, -52.8],
+        [-31.8, -52.8],
+        [-31.8, -44],
+        [-27.9, -44],
+      ],
+      y: -3,
+    },
+    {
+      outline: [
+        [-30, -66.2],
+        [-32.4, -66.2],
+        [-32.4, -62.2],
+        [-30, -62.2],
+      ],
+      y: -3,
+      surface: 'brick',
+      colour: 0x9a5b45,
+    },
+  ],
   flights: [
-    { from: [-31.2, -64.2], to: [-30, -64.2], y0: -3.64, y1: -3, width: 2.2, steps: 4, surface: 'brick', colour: 0x9a5b45, cheeks: { width: 0.25, rise: 0.2, surface: 'brick', colour: 0x9a5b45 } }, // prettier-ignore
-    { from: [-12.5, -33.2], to: [-12.5, -34], y0: -0.32, y1: 0, width: 9, steps: 2 },
+    { from: [-33.2, -48.4], to: [-31.8, -48.4], y0: -2.2, y1: -3, width: 8, steps: 5, colour: 0x9b978f }, // the square lies higher than the café
+    { from: [-12.5, -32.6], to: [-12.5, -34], y0: -0.64, y1: 0, width: 9, steps: 4 },
   ],
 };
 

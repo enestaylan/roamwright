@@ -136,7 +136,7 @@ const storey = (floor, height, doors = {}, more) => {
 };
 
 // The stair behind the glass has round yellow lamps on its walls.
-const GLOBES = [{ thing: 'wallGlobe', y: 2, light: 0xffd27a, places: [[13.5, -19.4, Math.PI / 2], [13.5, -16.8, Math.PI / 2], [22.7, -18.2, -Math.PI / 2]] }]; // prettier-ignore
+const GLOBES = [{ thing: 'wallGlobe', y: 2, places: [[13.5, -19.4, Math.PI / 2], [13.5, -16.8, Math.PI / 2], [22.7, -18.2, -Math.PI / 2]] }]; // prettier-ignore
 
 // The café by the court: white boards before its counter under two scalloped awnings, small round tables, chairs in four colours.
 const TABLES = [[71.4, 3.6], [74.2, 1.4], [77, 1.2], [79.8, 1.2], [76, 3.7], [79, 3.6], [81.6, 3.2]], // prettier-ignore
@@ -410,12 +410,12 @@ export const around = {
   ],
   flights: [
     {
-      from: [18.1, -36.2],
+      from: [18.1, -38.4],
       to: [18.1, -34],
-      y0: -0.96,
+      y0: -1.92,
       y1: 0,
       width: 8.4,
-      steps: 6,
+      steps: 12,
       surface: 'stone',
       colour: 0xcdbfa4,
       rail: { at: [0, 1] },

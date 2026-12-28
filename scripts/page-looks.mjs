@@ -70,7 +70,17 @@ try {
       ...(isPhone && { deviceScaleFactor: 2, isMobile: true, hasTouch: true }),
     }),
     page = await context.newPage();
-  page.on('pageerror', error => told.add('error: ' + error.message));
+  // with the nearest places it came through
+  page.on('pageerror', error =>
+    told.add(
+      'error: ' +
+        (error.stack ?? error.message)
+          .split('\n')
+          .slice(0, 4)
+          .join(' ')
+          .replace(/https?:\/\/[^/]+/g, ''),
+    ),
+  );
   page.on('console', message => {
     if (['error', 'warning'].includes(message.type()) && !message.text().includes('ReadPixels'))
       told.add(message.type() + ': ' + message.text());

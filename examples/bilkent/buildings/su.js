@@ -82,13 +82,13 @@ export const around = {
   ways: [
     {
       line: [
-        [4.4, 0],
+        [6.4, 0],
         [9.4, 0.4],
       ],
       width: 4,
     },
   ], // to the service road
-  flights: [{ from: [4.6, 0], to: [3, 0], y0: -0.75, y1: 0, width: 5, steps: 5, surface: 'stone', colour: 0xc9bfa8, cheeks: { width: 0.9, rise: 0.5, surface: 'stone', colour: 0xcdbfa4 } }], // prettier-ignore
+  flights: [{ from: [6.6, 0], to: [3, 0], y0: -1.95, y1: 0, width: 5, steps: 12, surface: 'stone', colour: 0xc9bfa8, cheeks: { width: 0.9, rise: 0.5, surface: 'stone', colour: 0xcdbfa4 } }], // prettier-ignore
 };
 
 /** Who is in it and when, for whoever lets people in, as in the other houses. */
