@@ -431,6 +431,7 @@ function fileOf(call, folders) {
     createWalkAndFly: 'motion/visitor/walk-and-fly',
     createNamedViews: 'runtime/visitor/named-views',
     createWorldTells: 'rendering/world/world-tells',
+    createWorldNames: 'rendering/world/world-names',
     createWorldSound: 'runtime/sound/world-sound',
     createTitlePage: 'runtime/loading/title-page',
     createWorldSearch: 'runtime/search/world-search-page',

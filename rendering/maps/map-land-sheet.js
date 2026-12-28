@@ -19,6 +19,7 @@ import { drawMapNote, drawMapScaleBar } from './map-furniture.js';
 import { createMapLabelSet, spacedCaps } from './map-labels.js';
 import { keepOffPick, paintMapPick, paintMapVisitor } from './map-signs.js';
 
+const MINI_NAMED = 0.72; // of the mini-map's radius: a name further out would be cut by its rim
 const SMALL_NAME = 11.5; // the height of a district's and a landmark's name, in the sheet's units
 
 const SHEET_CSS = 600, // the sheet's width in CSS pixels at which a zoom is the zoom that data such as a place's `zoom` speaks of
@@ -222,6 +223,25 @@ function paintPlaces(context, land, sheet, layers, names, hits, zoom, options) {
   }
 }
 
+// The landmarks on the round mini-map: a sign for each in it, a name for each that has room for one.
+function paintMiniPlaces(context, places, sheet, { width, drawGlyph, font }) {
+  const names = createMapLabelSet(context, width, width, sheet.u, { font, reserved: [] }),
+    middle = width / 2;
+  names.keep(middle, middle, 9 * sheet.u); // the visitor's own sign
+  const near = places
+    .filter(place => place.kind === 'landmark')
+    .map(place => ({ name: place.name, x: sheet.X(place.x), y: sheet.Z(place.z) }))
+    .map(place => ({ ...place, out: Math.hypot(place.x - middle, place.y - middle) / middle }))
+    .filter(({ out }) => out < 1)
+    .sort((a, b) => a.out - b.out);
+  for (const { x, y } of near) {
+    drawGlyph(context, 'landmarks', x, y, sheet.u * 0.8);
+    names.keep(x, y, 5 * sheet.u);
+  }
+  for (const { name, x, y, out } of near) if (out < MINI_NAMED) names.beside(name, x, y, SMALL_NAME * sheet.u);
+  names.flush();
+}
+
 function paintMarks(context, clusters, sheet, names, hits, zoom, options) {
   for (const cluster of clusters) {
     const n = cluster.list.length,
@@ -308,6 +328,7 @@ function paintVisitor(context, sheet, layers, names, options) {
  * @param {(loc: object) => boolean} [options.hasDoorway] Whether a place is marked as a building that can be entered: one with
  *   `enter`, unless a world keeps some shut.
  * @param {(mark: object) => boolean} [options.markShown] Whether a mark shows on the mini-map.
+ * @param {boolean} [options.miniNames=false] Whether the mini-map shows the landmarks too, and names those well inside its rim.
  * @param {(mark: object) => string} [options.markLabel] The short label written in one mark.
  * @param {(mark: object) => string} [options.markTitle] The name written beside one mark, close in.
  * @param {(count: number) => string} [options.countLabel] The name beside a counted mark.
@@ -345,6 +366,7 @@ export function paintLandSheet(context, view, options) {
     placeOpen = () => true,
     hasDoorway = loc => !!loc.enter,
     markShown = () => true,
+    miniNames = false,
     markLabel = () => '',
     markTitle = () => '',
     countLabel = n => `${n} marks`,
@@ -396,6 +418,7 @@ export function paintLandSheet(context, view, options) {
   if (mini) {
     if (plots && k / u >= HOUSES_FROM) paintPlots(context, plots(land), sheet);
     for (const m of marks) if (m.space === land.id && markShown(m)) drawGlyph(context, 'scenes', sheet.X(m.x), sheet.Z(m.z), u * 0.8);
+    if (miniNames) paintMiniPlaces(context, land.locations.filter(placeOpen), sheet, { width, drawGlyph, font });
     return;
   }
   const names = createMapLabelSet(context, width, height, u, { font }),

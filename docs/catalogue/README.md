@@ -1266,6 +1266,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [the hour, the line that says where one is, and a passing message](page.md#the-hour-the-line-that-says-where-one-is-and-a-passing-message): `formatDayClock`
 - [the houses of a town on a map](page.md#the-houses-of-a-town-on-a-map): `townPlots`
 - [the line under a person's name](page.md#the-line-under-a-persons-name): `personLine`
+- [the names of a small world's places over their roofs](page.md#the-names-of-a-small-worlds-places-over-their-roofs): `createWorldNames`
 - [the names of places over the world, clear of the page and of one another](page.md#the-names-of-places-over-the-world-clear-of-the-page-and-of-one-another): `createPlaceNames`
 - [the sheet of a whole world, with its places to tap and the names in their order](page.md#the-sheet-of-a-whole-world-with-its-places-to-tap-and-the-names-in-their-order): `atlasMark`
 - [the sheet of one land: its ground, roads, houses, places and people, at any zoom](page.md#the-sheet-of-one-land-its-ground-roads-houses-places-and-people-at-any-zoom): `lineMissesView`

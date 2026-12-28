@@ -76,6 +76,7 @@ export const LAND_LEGEND = Object.freeze([
 ]);
 
 const KIND_ORDER = Object.keys(PLACE_KINDS); // a town first, then what is named for itself
+const NAMED_WHOLE = 40; // a land with no more landmarks has them all named on its whole sheet, where there is room
 const KIND_GLYPH = { city: 'cities', landmark: 'landmarks', district: 'regions', region: 'regions' };
 const CORNERS = ['top right', 'top left', 'bottom right', 'bottom left']; // where the small map may stand
 const ROUND_IT = 1.25; // how much more than a place the open map first shows
@@ -258,7 +259,8 @@ export function createWorldMap({
   checkRows('createWorldMap', 'credits', credits, { text: 'text', 'url?': 'text' });
   checkOptions('createWorldMap, colours', colours, [...Object.keys(MAP_LAND_COLOURS), ...Object.keys(MAP_LINE_COLOURS)]);
   if (land) {
-    const known = places.map(place => (place.kind ? place : { ...place, kind: 'landmark' }));
+    const landmarks = places.filter(({ kind = 'landmark' }) => kind === 'landmark').length,
+      known = places.map(place => ({ kind: 'landmark', ...(landmarks <= NAMED_WHOLE && { iso: true }), ...place })); // `iso`: named at every zoom
     state.land = makeMapLand(land, { places: known, spaces, colours, host });
   }
   const where = typeof visitor === 'function' ? visitor : () => visitor?.where() ?? null,
@@ -286,6 +288,7 @@ export function createWorldMap({
     plain: at => at.plain(),
     plots: at => at.plots,
     hereLabel: say.here,
+    miniNames: true,
     colours: { ...MAP_LINE_COLOURS, ...colours },
     ...sheet,
   };
