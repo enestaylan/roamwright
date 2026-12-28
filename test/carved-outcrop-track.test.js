@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { splitCrag } from '../geometry/props/crag-part.js';
+import { splitCrag } from '../geometry/rooms/split-crag-part.js';
 import { standing } from '../geometry/props/craft.js';
 import { GB } from '../geometry/builder/builder.js';
 import { carvedOutcrop } from '../geometry/land/carved-outcrop.js';

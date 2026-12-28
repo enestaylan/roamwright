@@ -943,6 +943,17 @@ tail.follow(camera.position); // each frame
 
 **Gives back:** `place` sets one at a bearing, from +x towards +z, and a height over the horizon, radians; `follow` keeps all of them as far from the eye as they were. **Ends:** `dispose()`.
 
+## A cook who sells in the open: a frame for his canvas, a built hearth, food on a skewer
+
+`skewer` of `geometry/props/cookshop-parts.js`. What a cook who sells in the open has: an open roof of posts to stretch canvas over, a hearth built up of masonry with coals in it, and food on a spit to lay across them.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { skewer } from 'roamwright/geometry/props/cookshop-parts.js';
+
+skewer(new GeometryBuilder(), { long: 0.6, pieces: 5, fruit: null, of: 'wood' });
+```
+
 ## A courtyard, a roof terrace, a wind tower
 
 `courtyardWalls` of `geometry/towns/courtyard-parts.js`. A courtyard house in parts: its walls (one block, four wings round an open court, or a tower of six faces), the buttresses and the stair against them, the parapet, and what stands on the roof: a sleeping gallery, a room, a wind tower, a dome, and the terrace with its awning, washing and jars. Each stands on any flat roof as well as on its own house. Worker-safe.
@@ -4278,10 +4289,9 @@ tieredRoof(into, { at: eaves.at, fits: eaves, rise: 3, laid: 'bark' });
 `crag` of `geometry/props/crag-part.js`. A crag of bedded rock that stands by itself: a tor, a sea stack, a stretch of cliff with ground all round it. The kinds `crag` and `rockFace` (rock-kinds.js) are made with it.
 
 ```js
-import { crag, splitCrag } from 'roamwright/geometry/props/crag-part.js';
+import { crag } from 'roamwright/geometry/props/crag-part.js';
 
 const { front, top } = crag(into, { wide: 14, high: 7, beds: 6, dip: 0.2, stone: 0x8f8a80 });
-splitCrag(into, { wide: 18, high: 8, cracks: 10, cut: 1.2 }); // a steep face with long fissures
 ```
 
 ## A torc, an arm ring or a bangle of twisted wire
@@ -7754,6 +7764,17 @@ const houses = createHouseKit({ shapes: createUnitShapes() });
 const into = houses.site(houses.kitNew(), { seed: 4 });
 const { bays } = roundWall(into, { round: 20, arc: 5.6, turn: Math.PI, high: 6 }); // open to the front
 for (const { at } of bays) ironRing(into, { at, up: 1.2, ahead: 0.1 }); // on its inner face, looking to the middle
+```
+
+## The walls of a cleft, a cliff with deep cracks
+
+`splitCrag` of `geometry/rooms/split-crag-part.js`. A cliff split from top to bottom by long fissures, one side of a cleft or a gully: two of them, face to face, make its walls. A crag that lies in beds is `crag` (geometry/props/crag-part.js).
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { splitCrag } from 'roamwright/geometry/rooms/split-crag-part.js';
+
+splitCrag(new GeometryBuilder(), { wide: 18, high: 8, cracks: 10, cut: 1.2 });
 ```
 
 ## The walls of a town that was burned or sacked

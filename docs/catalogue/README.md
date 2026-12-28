@@ -180,6 +180,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a coffin or a tomb of stone, open or shut](part.md#a-coffin-or-a-tomb-of-stone-open-or-shut): `stoneCoffin`
 - [a column of salt, ice or dripstone in a cave](part.md#a-column-of-salt-ice-or-dripstone-in-a-cave): `grownColumn`
 - [a comet's tail, a falling star's trail, or a haze about the moon](part.md#a-comets-tail-a-falling-stars-trail-or-a-haze-about-the-moon): `createSkyWisps`
+- [a cook who sells in the open: a frame for his canvas, a built hearth, food on a skewer](part.md#a-cook-who-sells-in-the-open-a-frame-for-his-canvas-a-built-hearth-food-on-a-skewer): `skewer`
 - [a courtyard, a roof terrace, a wind tower](part.md#a-courtyard-a-roof-terrace-a-wind-tower): `courtyardWalls`
 - [a cow heard from the herd that stands there](part.md#a-cow-heard-from-the-herd-that-stands-there): `createCallPlaces`
 - [a crane, a gate or an engine that works by itself](part.md#a-crane-a-gate-or-an-engine-that-works-by-itself): `machineState`
@@ -657,6 +658,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [the trees, palms, scrub and stones of a whole land raised from where they were planned to stand, near and far](part.md#the-trees-palms-scrub-and-stones-of-a-whole-land-raised-from-where-they-were-planned-to-stand-near-and-far): `raisePlantCover`
 - [the two sides of a gully, a riverbank, a low ridge beside a road, a line that is not ruled](part.md#the-two-sides-of-a-gully-a-riverbank-a-low-ridge-beside-a-road-a-line-that-is-not-ruled): `besideLine`
 - [the wall round a round court or an arena, with bays and pilasters](part.md#the-wall-round-a-round-court-or-an-arena-with-bays-and-pilasters): `roundWall`
+- [the walls of a cleft, a cliff with deep cracks](part.md#the-walls-of-a-cleft-a-cliff-with-deep-cracks): `splitCrag`
 - [the walls of a town that was burned or sacked](part.md#the-walls-of-a-town-that-was-burned-or-sacked): `sootWalls`
 - [the walls, the battlements or the great door of a castle](part.md#the-walls-the-battlements-or-the-great-door-of-a-castle): `deepWall`
 - [the water of a fountain, still in its bowls and falling between them](part.md#the-water-of-a-fountain-still-in-its-bowls-and-falling-between-them): `createFountainWater`

@@ -21,6 +21,7 @@ import { lerp, sstep } from '../../math/numbers/scalar.js';
 
 const ROWS = 18,
   CREST = 3,
+  CHURNED = { foam: 0xe4dfd2, silt: 0x8a6c46, mud: 0x6c5434 },
   // Its first rows from its foot: metres behind the lip, height as a share of the wall's, how much of it is foam.
   LIP = [
     [0, 0, 0.6], // the foot, spume where it strikes the ground
@@ -49,7 +50,7 @@ const ROWS = 18,
  *   fills a basin. `fade` is how much of it one sees.
  */
 export function createSurgeFront({ from, to, back, ground, x: ox = 0, z: oz = 0, step = 6, side = 90, thins = 0.45, tones }) {
-  const { foam, silt, mud } = { foam: 0xe4dfd2, silt: 0x8a6c46, mud: 0x6c5434, ...tones },
+  const { foam, silt, mud } = { ...CHURNED, ...tones },
     [white, brown, dark, color] = [new Color(foam), new Color(silt), new Color(mud), new Color()],
     columns = Math.max(2, Math.round((to - from) / step) + 1),
     across = Array.from({ length: columns }, (_, i) => lerp(from, to, i / (columns - 1))),

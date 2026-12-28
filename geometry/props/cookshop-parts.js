@@ -2,7 +2,15 @@
  * What a cook who sells in the open has: an open roof of posts to stretch canvas over, a hearth built up of masonry with coals in it, and
  * food on a spit to lay across them.
  *
+ * ```js
+ * import { GeometryBuilder } from 'roamwright';
+ * import { skewer } from 'roamwright/geometry/props/cookshop-parts.js';
+ *
+ * skewer(new GeometryBuilder(), { long: 0.6, pieces: 5, fruit: null, of: 'wood' });
+ * ```
+ *
  * @level part
+ * @need a cook who sells in the open: a frame for his canvas, a built hearth, food on a skewer
  * @module
  */
 import { Matrix4 } from 'three';

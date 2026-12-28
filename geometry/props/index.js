@@ -42,4 +42,3 @@ export { createDoorProps } from './prop-door.js';
 export { createTombProps } from './prop-tombs.js';
 export { stallCover } from './stall-cover.js';
 export { holdOf } from './hold-of.js';
-export { splitCrag } from './crag-part.js';
