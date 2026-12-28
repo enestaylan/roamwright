@@ -17,6 +17,7 @@ import { sstep } from '../../math/numbers/scalar.js';
 import { planPeople } from '../../motion/towns/people-rows.js';
 import { planRoadWalkers } from '../../motion/towns/road-walkers.js';
 import { createBodyOrders } from '../../runtime/workers/figure-orders.js';
+import { walkerAsked } from '../people/crowd-batches.js';
 import { addOfList } from '../people/crowd-register.js';
 import { createCrowdSystem } from '../people/crowd-system.js';
 
@@ -32,6 +33,19 @@ function awayAt(hour) {
 const TURNED = 0.5; // hours in a second, past which the day does not pass but is turned: nobody is then waited for to be out of sight
 const LONGEST = 0.25; // seconds a step of theirs is at most: after a stall nobody is thrown forward
 const SEEN_WITHIN = 300; // metres past the outermost of them
+
+/**
+ * Sends for the body that all are drawn as from afar, which a world waits for before it opens, ahead of the rest of the workers' work.
+ * `standWorldPeople` of the same people takes it up.
+ *
+ * @param {object | null} workers The pool; nothing is sent without workers.
+ * @param {object} [people] The `crowds` and `createCrowds` that `standWorldPeople` will be given, and the `kinds`.
+ */
+export function sendAheadForPeople(workers, { crowds = {}, createCrowds, kinds } = {}) {
+  if (!workers?.pooled() || crowds.orderCrowdLook) return;
+  if (createCrowds) createCrowds.sendAhead?.(workers, kinds);
+  else createBodyOrders(workers).orderAhead(...walkerAsked(crowds.looks, kinds));
+}
 
 /**
  * @param {object} options
@@ -55,8 +69,9 @@ const SEEN_WITHIN = 300; // metres past the outermost of them
  *   of the world's own. It is told all that `createCrowdSystem` is, and `workers`.
  * @param {(given: { groundAt: (x: number, z: number) => number, spaces: object, seed: number, clearAt?: Function }) => { figures: object[], middle: { x: number, z: number }, reach: number, seen?: number, update: (dt: number, hour: number) => void }[]} [options.movers]
  *   Gives people who go by their own hours, moved by whoever made them and drawn to `seen` metres past where they are: `createPlacePeople` (motion/towns/place-people.js).
- * @returns {{ people: object[], movers: object[], crowds: object, ready: Promise<void>, update: (seconds: number, lightDir: object, hour?: number, wind?: object) => void, follow: (level: {
- *   crowd: number, detail: number }) => void }} `ready` is kept once they stand: until then `update` does nothing; by its hour of the day most of
+ * @returns {{ people: object[], movers: object[], crowds: object, ready: Promise<void>, whole: Promise<void>, update: (seconds: number, lightDir: object, hour?: number, wind?: object) => void, follow: (level: {
+ *   crowd: number, detail: number }) => void }} `ready` is kept once they stand, those near only as their own
+ *   bodies come from the workers, the nearest first, and `whole` once all have: until `ready` `update` does nothing; by its hour of the day most of
  *   those along the roads go in at night, and those of the list stay. `follow` takes a level of
  *   `createWorldQuality`: the share of the people shown, and how far out they keep their detail.
  * @throws {TypeError} In one line, where people are to walk and there is no road.
@@ -108,7 +123,9 @@ export function standWorldPeople({
     light = null,
     away = 0,
     hourWas = null,
-    isTurned = false;
+    isTurned = false,
+    everyoneCame;
+  const whole = new Promise(resolve => (everyoneCame = resolve));
   for (const { list: person, x, z, reach, kind: theirs, uniform, clothes: dyes } of own.people)
     crowds.addCrowd(person, { tones: dyes, x, z, range: reach + SEEN_WITHIN, kind: theirs, uniform });
   if (walkers.length) {
@@ -135,24 +152,41 @@ export function standWorldPeople({
     getLightDir: () => light,
     getCrowdQuality: () => share,
     getDetailScale: () => detail,
+    getStandIns: () => false, // nobody is seen changing into who they are
     getAwayShare: () => away,
     isClockTurned: () => isTurned,
   });
-  /** The body all are drawn as from afar comes first, then each one's own: nobody is seen changing into who they are. */
+  const everybody = () => [...own.people.flatMap(person => person.list), ...walkers, ...moved.flatMap(({ figures }) => figures)];
+  /** How far off the nearest is who wears each look, metres squared. */
+  function nearestBy({ position: eye }) {
+    const away = new Map();
+    for (const { look, x, z, ax = x, az = z } of everybody())
+      away.set(look, Math.min(away.get(look) ?? Infinity, (ax - eye.x) ** 2 + (az - eye.z) ** 2));
+    return look => away.get(look) ?? Infinity;
+  }
+  /** The body all are drawn as from afar comes first, and the world opens with it; then each one's own, the nearest first. */
   async function raise() {
     const { batches } = crowds;
     batches.orderWalker();
     await batches.walkerOrdered();
     crowds.build();
-    for (const variant of batches.batches.variants) if (variant?.size) batches.wantLook(variant);
-    await batches.raiseWantedLooks();
+    const worn = batches.batches.variants.filter(variant => variant?.size);
+    if (workers?.pooled()) {
+      const awayOf = nearestBy(camera);
+      for (const variant of worn.sort((a, b) => awayOf(a.i) - awayOf(b.i))) batches.wantLook(variant, awayOf(variant.i));
+      batches.raiseWantedLook(); // sends for them: they are raised one a frame, as they come
+    } else {
+      worn.forEach(variant => batches.wantLook(variant));
+      await batches.raiseWantedLooks(); // the page makes them, before it opens
+    }
     stand = true;
   }
   return {
-    people: [...own.people.flatMap(person => person.list), ...walkers, ...moved.flatMap(({ figures }) => figures)],
+    people: everybody(),
     movers: moved,
     crowds,
     ready: raise(),
+    whole,
     follow(level) {
       ({ crowd: share, detail } = level);
     },
@@ -168,6 +202,7 @@ export function standWorldPeople({
       hourWas = hour;
       for (const mover of moved) mover.update(Math.min(seconds, LONGEST), hour);
       updater.updateCrowds();
+      if (everyoneCame && !crowds.batches.looksWanted?.()) everyoneCame = everyoneCame();
     },
   };
 }

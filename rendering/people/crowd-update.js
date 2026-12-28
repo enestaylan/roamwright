@@ -63,6 +63,8 @@ const _cc = new THREE.Color();
  * @param {() => number} [config.getLeastRange] Metres to which every crowd is drawn, though its own `range` is less (0).
  * @param {() => boolean} [config.getPressed] Whether who stands deep in a press is drawn in its packed forms; false gives everybody the
  *   body of their distance.
+ * @param {() => boolean} [config.getStandIns] Whether one who is near, and whose own body is not made yet, stands there meanwhile in the body all have from
+ *   afar; false shows them only as who they are.
  * @param {() => number} [config.getCastWithin] Metres within which a person throws a shadow.
  * @param {() => number} [config.getPressFrom] Metres from which a packed crowd is drawn with its lighter bodies.
  * @param {() => number} [config.getMassFrom] Metres from which a person is drawn in the farthest batch, that of the mass.
@@ -108,6 +110,7 @@ export function createCrowdUpdater({
   getRemoteScale = () => 1,
   getLeastRange = () => 0,
   getPressed = () => true,
+  getStandIns = () => true,
   getCastWithin = () => Infinity,
   getPressFrom = () => Infinity,
   getMassFrom = () => Infinity,
@@ -194,6 +197,7 @@ export function createCrowdUpdater({
     view.detailMore = Math.max(1, detailScale);
     view.leastRange = getLeastRange();
     view.pressed = getPressed();
+    view.standIns = getStandIns();
     const castWithin = getCastWithin() * lens;
     view.castWithinSq = castWithin * castWithin;
     const pressFrom = getPressFrom() * lens;
@@ -292,6 +296,7 @@ export function createCrowdUpdater({
     if (!visibility.inView(x, y + MIDDLE * scale, z, radius + pad, view.reflect, casts, currentLight, currentWater)) return;
     const inCamera = visibility.inCamera !== false;
     const batch = batchOf(member, variant, press, casts, distanceSquared, inCamera);
+    if (!batch) return;
     if (inCamera && member.lod && !member.fall && onFootShade) onFootShade(x, y, z, scale, distanceSquared);
     const isMass = active.farMass && (batch === active.mass || batch === active.massUnshadowed);
     if (!isMass) groupNonMass = true;

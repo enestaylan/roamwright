@@ -21,6 +21,10 @@ const NEAR_BODY = [0];
  */
 const pending = order => !!order && !order.bodies && !order.failed;
 
+// By its pool, what was ordered ahead of whoever is going to ask for it: each by its job and all it was sent.
+const AHEAD = new WeakMap();
+const sameOrder = (job, input) => JSON.stringify([job, input]);
+
 /**
  * Orders of people's bodies from a worker pool. The workers answer `job` with `{ look, seed, lods }` as input by building
  * those bodies (createFigureBuilder's buildBody for each lod), and `lookJob` with `{ look, seed }` by building a crowd's
@@ -29,11 +33,12 @@ const pending = order => !!order && !order.bodies && !order.failed;
  * @param {object} [names]
  * @param {string} [names.job='figure bodies'] - The workers' job that builds a person's bodies.
  * @param {string} [names.lookJob='crowd look'] - The workers' job that builds a crowd's look.
- * @returns {{readyBodies: Function, orderBodies: Function, orderCrowdLook: Function}} readyBodies(): has every worker fetch the
+ * @returns {{readyBodies: Function, orderBodies: Function, orderCrowdLook: Function, orderAhead: Function}} readyBodies(): has every worker fetch the
  *   job's script before the first order. orderBodies(look, seed, lods): the order of a person's bodies, those of `lods`
  *   (FAR_BODY or NEAR_BODY), whose `bodies` are null until they come (in the order of `lods`), whose `failed` is true if they
  *   never will, and whose `done` is kept either way; or null where workers cannot be had. orderCrowdLook(look, seed):
- *   the same, of a crowd's look.
+ *   the same, of a crowd's look. orderAhead(look, seed): sends for a crowd's look before there is a crowd; the first orderCrowdLook of
+ *   that look and seed from any orders of this pool is given that order.
  */
 function createBodyOrders(pool, { job = 'figure bodies', lookJob = 'crowd look' } = {}) {
   const placeOrder = (name, input, cost) => {
@@ -54,7 +59,19 @@ function createBodyOrders(pool, { job = 'figure bodies', lookJob = 'crowd look' 
       if (pool.pooled()) pool.ready(job);
     },
     orderBodies: (look, seed, lods) => placeOrder(job, { look, seed, lods }, COST),
-    orderCrowdLook: (look, seed) => placeOrder(lookJob, { look, seed }, LOOK_COST),
+    orderCrowdLook(look, seed) {
+      const sent = AHEAD.get(pool),
+        same = sent?.size ? sameOrder(lookJob, { look, seed }) : null,
+        order = sent?.get(same);
+      sent?.delete(same);
+      return order ?? placeOrder(lookJob, { look, seed }, LOOK_COST);
+    },
+    orderAhead(look, seed) {
+      const order = placeOrder(lookJob, { look, seed }, LOOK_COST);
+      if (!order) return;
+      if (!AHEAD.has(pool)) AHEAD.set(pool, new Map());
+      AHEAD.get(pool).set(sameOrder(lookJob, { look, seed }), order);
+    },
   };
 }
 

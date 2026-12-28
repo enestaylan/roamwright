@@ -1,9 +1,11 @@
 /** Istanbul 1580: the town of Galata under its tower, with the Golden Horn and the old city beyond. */
 import { BARE_PAGE, createWorld } from 'roamwright';
+import { createHouseKitMeshes } from 'roamwright/rendering/towns/house-kit-meshes.js';
 import { dressedPeople } from 'roamwright/rendering/world/dressed-people.js';
-import { heightAt, landAt, layFarLands, SIZE } from './ground.js';
+import { createWorldWorkers } from 'roamwright/rendering/world/world-workers.js';
+import { heightAt, layFarLands, SIZE } from './ground.js';
 import { raiseHarbour } from './harbour.js';
-import { raiseFarCity } from './far-city.js';
+import { farCityParts } from './far-city.js';
 import { BEASTS, bringLife } from './life.js';
 import { DYES, HAIR, LOOKS, SKINS, STANDING } from './people.js';
 import { drawMap } from './map.js';
@@ -14,7 +16,8 @@ import { raiseTown } from './town.js';
 const WALKED = 150, // metres from the tower as far as one can go
   near = LANES.filter(({ line }) => line.some(([x, z]) => Math.hypot(x, z) < WALKED + 40));
 
-let sail = () => {},
+let farCity = null, // the old city over the water, under way on a worker while the page lays the ground
+  sail = () => {},
   fly = () => {};
 const world = await createWorld({
   ...{ name, seed, places: PLACES, views: VIEWS },
@@ -35,7 +38,11 @@ const world = await createWorld({
   context: { far: 7000 },
   trees: { count: 1300, kinds: ['cypress', 'olive', 'fruitTree'], clearAt: openForTrees },
   ...{ houses: false, lamps: false },
-  workers: { script: new URL('./worker.js', import.meta.url) },
+  async workers(options) {
+    const pool = await createWorldWorkers({ ...options, script: new URL('./worker.js', import.meta.url) });
+    farCity = pool.runOrHere('far city', () => ({}), farCityParts);
+    return pool;
+  },
   people: {
     list: STANDING,
     crowds: BEASTS,
@@ -47,9 +54,9 @@ const world = await createWorld({
   async build(made) {
     layFarLands(made.worldGroup);
     raiseTown(made);
-    raiseFarCity(made, landAt);
     fly = bringLife(made);
-    sail = await raiseHarbour(made);
+    const city = createHouseKitMeshes({ materials: made.stuffs.materials });
+    [sail] = await Promise.all([raiseHarbour(made), farCity.then(parts => city.kitMeshes(parts, made.worldGroup))]);
   },
   onFrame() {
     const seconds = performance.now() / 1000;

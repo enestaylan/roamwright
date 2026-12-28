@@ -8771,7 +8771,7 @@ scene.add(steam.mesh);
 onFrame(seconds => steam.update(seconds, 1)); // 1 by day, 0 by night
 ```
 
-**Gives back:** `update`, once a frame, takes the clock and how light it is, 0 by night to 1. **Ends:** `dispose()`. **Shown by:** [times-square/life.js](../../examples/times-square/life.js).
+**Gives back:** `update`, once a frame, takes the clock and how light it is, 0 by night to 1. **Ends:** `dispose()`. **Shown by:** [times-square/world.js](../../examples/times-square/world.js).
 
 ## Steps in the open: before a door, up a park or a lane, with landings, side walls and rails
 
@@ -10440,6 +10440,28 @@ import { softenFieldCoverage } from 'roamwright/geometry/towns/field-map.js';
 const map = new Uint8Array(4 * 64 * 64);
 softenFieldCoverage(map, 64, 64); // the fields' edges no longer step from square to square
 ```
+
+## What I add to a running world does not make it stutter
+
+`createNewcomers` of `rendering/loading/newcomers.js`. Whatever joins a scene that is drawn already waits, unseen, until the card has linked what it is drawn with. A mesh with a new material that is drawn at once has its program linked in the middle of that frame, in the first picture that shows it, a mirror's too: some tenths of a second, for a large shader a whole one, in which the page stands still. Here it joins a few frames later instead, and no frame waits.
+
+```js
+import * as THREE from 'three';
+import { createNewcomers } from 'roamwright/rendering/loading/newcomers.js';
+import { createShaderWarmup } from 'roamwright/rendering/loading/shader-warmup.js';
+
+const warmup = createShaderWarmup({ renderer, scene, camera }),
+  newcomers = createNewcomers({
+    root: scene,
+    link: async those => {
+      await Promise.all([warmup.compiledPaced(those, camera, scene), warmup.warmShadowPass(those)]);
+    },
+  });
+scene.add(new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial())); // from now on at any time
+newcomers.step(); // each frame, before anything is drawn
+```
+
+**Gives back:** `step`, once a frame before the first picture is drawn: sends for what has joined since and lets in what is ready. `waiting`: how many meshes are not seen yet. **Ends:** `dispose()`.
 
 ## What is left beside a wine press, or thrown out of a kitchen
 

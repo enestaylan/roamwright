@@ -32,9 +32,23 @@ const TONES = ['grass', 'straw', 'earth', 'stones', 'rock', 'sand'], // in their
   NO_SEA = -1e6,
   FINE = 0.45, // metres a texel of the map may cover, so that a path a metre wide has its edges
   LEAST = 256, // texels along a side
+  BANDS = 4, // that share the painting, a power of two as the texels are
   MOST = { page: 1024, worker: 2048 }; // and at the most: a page that has no worker would stand still over more
 
 const texelsFor = (span, most) => Math.min(most, Math.max(LEAST, 2 ** Math.ceil(Math.log2(span / FINE))));
+
+// The map by several workers, each a band of it; one that fell leaves its own to the page.
+async function paintShared(job, workers) {
+  const { texels } = job,
+    map = new Uint8Array(texels * texels * 4);
+  await Promise.all(
+    Array.from({ length: BANDS }, async (_, i) => {
+      const band = { ...job, rows: [(i * texels) / BANDS, ((i + 1) * texels) / BANDS] };
+      map.set(await workers.run('natural cover', band).catch(() => paintNaturalCover(band)), band.rows[0] * texels * 4);
+    }),
+  );
+  return map;
+}
 
 const LOOK = /* glsl */ `#include <color_fragment>
 {
@@ -148,9 +162,7 @@ varying vec3 vGround, vUpright; uniform sampler2D uGrain, uCover; uniform vec3 u
     const isPooled = !!workers?.pooled(),
       side = texels ?? texelsFor(span, isPooled ? MOST.worker : MOST.page),
       job = { cover: data, span, middle, texels: side },
-      bytes = isPooled
-        ? await workers.run('natural cover', job, [], null, 2).catch(() => paintNaturalCover(job)) // a worker that fell leaves it to the page
-        : paintNaturalCover(job);
+      bytes = isPooled ? await paintShared(job, workers) : paintNaturalCover(job);
     if (own !== asked) return; // painted anew meanwhile
     map.dispose(); // it was another size
     map.image = { data: bytes, width: side, height: side };

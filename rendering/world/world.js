@@ -37,6 +37,7 @@ import { createWorldSound, soundFromFirstTouch } from '../../runtime/sound/world
 import { createRenderContext } from '../gpu/context.js';
 import { disposeUniqueMeshRoots } from '../gpu/dispose-meshes.js';
 import { growGrass } from '../plants/grass-about.js';
+import { createNewcomers } from '../loading/newcomers.js';
 import { createShaderWarmup } from '../loading/shader-warmup.js';
 import { offRoads, openGround } from './open-ground.js';
 import { worldContract } from './world-contract.js';
@@ -50,7 +51,7 @@ import { createWorldNames } from './world-names.js';
 import { createWorldTells } from './world-tells.js';
 import { createWorldPage, layPageGround, newCanvas } from './world-page.js';
 import { PAGE_PARTS, WORLD_PARTS, WORLD_WORDS } from './world-parts.js';
-import { standWorldPeople } from './world-people.js';
+import { sendAheadForPeople, standWorldPeople } from './world-people.js';
 import { createWorldPicture } from './world-picture.js';
 import { createWorldQuality } from './world-quality.js';
 import { createWorldSky } from './world-sky.js';
@@ -253,6 +254,7 @@ export async function createWorld(options = {}) {
   async function make() {
     await breath(); // the title is there first
     world.workers = (await makes.workers?.({ host })) ?? null;
+    if (makes.people && typeof given.people !== 'function') sendAheadForPeople(world.workers, { kinds, ...given.people });
     const shared = { parent: worldGroup, camera, seed, workers: world.workers };
 
     await begin('land');
@@ -425,11 +427,14 @@ export async function createWorld(options = {}) {
       { useProgram } = createFirstUse({ renderer }),
       warmup = makes.warm({ renderer, scene, camera, useProgram, ...(picture && { postMaterials: picture.materials }) });
     undo.push(warmup.dispose);
-    await Promise.all([
-      warmup.compiledPaced(scene, camera, scene, picture?.post.on ? picture.post.sceneRT : null),
-      picture && warmup.warmPostPasses(),
-      warmup.warmShadowPass(scene),
-    ]);
+    const link = those =>
+      Promise.all([
+        warmup.compiledPaced(those, camera, scene, picture?.post.on ? picture.post.sceneRT : null),
+        warmup.warmShadowPass(those),
+      ]);
+    world.newcomers = createNewcomers({ root: scene, link });
+    undo.push(world.newcomers.dispose);
+    await Promise.all([link(scene), picture && warmup.warmPostPasses()]);
   }
 
   // ── Who is there, and the page ──
