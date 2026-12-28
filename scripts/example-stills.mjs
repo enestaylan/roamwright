@@ -14,11 +14,11 @@ const docsDir = fileURLToPath(new URL('../docs/', import.meta.url));
 mkdirSync(docsDir, { recursive: true });
 
 /**
- * Ordered list of example pages and output JPEG filenames under docs/. A world that begins with its title is entered, and seen from `eye`
+ * Ordered list of example pages and output JPEG filenames under docs/. A world is seen, once its title has gone, from `eye`
  * towards `aim`, without what stands over it; one that opens by itself, `drawn`, is waited for until its houses stand.
  */
 export const STILLS = [
-  { file: 'small-place.jpg', path: '/examples/small-place/index.html', enter: 'Enter', eye: [-22, 1.9, 1], aim: [20, 1.6, 0] },
+  { file: 'small-place.jpg', path: '/examples/small-place/index.html', eye: [-22, 1.9, 1], aim: [20, 1.6, 0] },
   { file: 'small-world.jpg', path: '/examples/small-world.html' },
   { file: 'from-map.jpg', path: '/examples/from-map.html' },
   { file: 'camps-and-villages.jpg', path: '/examples/camps-and-villages.html' },
@@ -75,8 +75,7 @@ try {
     page.on('pageerror', onError);
     page.on('console', onConsole);
     await page.goto(base + item.path, { waitUntil: 'networkidle', timeout: 30000 });
-    if (item.enter) {
-      await page.getByText(item.enter, { exact: true }).click();
+    if (item.eye) {
       await page.waitForFunction(() => window.world && !window.world.title.isOpen(), { timeout: 60000 });
       await page.evaluate(({ eye, aim }) => {
         const { visitor, camera } = window.world;
@@ -87,9 +86,12 @@ try {
       }, item);
       await page.waitForTimeout(1500);
     }
-    if (item.drawn)
-      await page.waitForFunction(() => document.querySelector('canvas')?.dataset.settled === 'true', null, { timeout: 60000 });
-    await page.waitForFunction(() => (document.querySelector('canvas')?.width ?? 0) >= 600, { timeout: 15000 });
+    if (item.drawn) await page.waitForFunction(() => !!document.querySelector('canvas[data-settled="true"]'), null, { timeout: 60000 });
+    await page.waitForFunction(
+      () => Array.from(document.querySelectorAll('canvas:not([aria-hidden])')).some(({ width }) => width >= 600),
+      null,
+      { timeout: 15000 },
+    );
     await page.evaluate(() => window.world?.people?.whole); // everybody near has come
     // the names over the roofs are for who goes about in the world, not for its picture
     await page.evaluate(() => {
@@ -103,7 +105,7 @@ try {
     let quality = 82;
     let buffer;
     for (;;) {
-      buffer = await page.locator('canvas').first().screenshot({
+      buffer = await page.locator('canvas:not([aria-hidden])').first().screenshot({
         type: 'jpeg',
         quality,
         style: 'header, footer, aside, body:has(> .wd-canvas) > :not(canvas) { visibility: hidden !important; }',

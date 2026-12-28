@@ -6,80 +6,69 @@
 import { createWorld } from 'roamwright';
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
-import { orderCityHouses } from 'roamwright/geometry/towns/city-house-jobs.js';
+import { placeThings } from 'roamwright/geometry/towns/quarter-things.js';
+import { signalPosts } from 'roamwright/geometry/towns/street-fittings.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
 import { addHouses } from 'roamwright/motion/solids/house-solids.js';
-import { createPieceBatch } from 'roamwright/rendering/batches/piece-batch.js';
-import { RENDER_LAYERS } from 'roamwright/rendering/gpu/context.js';
+import { createSteam } from 'roamwright/rendering/effects/steam.js';
+import { createLitScreens } from 'roamwright/rendering/light/lit-screens.js';
 import { cityGlassUniforms, createCityGlass } from 'roamwright/rendering/towns/city-glass.js';
+import { standCityQuarter } from 'roamwright/rendering/towns/city-in-world.js';
 import { cityUniforms, createCityMaterial } from 'roamwright/rendering/towns/city-material.js';
 import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
-import { createCityQuarterView } from 'roamwright/rendering/towns/city-quarter-view.js';
-import { createWetStreetMirror } from 'roamwright/rendering/towns/city-wet-mirror.js';
-import { lightStreets } from 'roamwright/rendering/towns/street-light-map.js';
+import { fillCityStreets } from 'roamwright/rendering/vehicles/city-streets.js';
 import { createLaidLand } from 'roamwright/rendering/world/laid-land.js';
-import { createLitScreens } from 'roamwright/rendering/light/lit-screens.js';
 import { BARE_PAGE } from 'roamwright/rendering/world/world-parts.js';
-import { signalPosts } from 'roamwright/geometry/towns/street-fittings.js';
-import { placeThings } from 'roamwright/geometry/towns/quarter-things.js';
-import { awakeAt } from 'roamwright/rendering/towns/city-glass.js';
-import { createCityAir } from 'roamwright/rendering/towns/city-air.js';
-import { mulberry32 } from 'roamwright/math/numbers/random.js';
-import { isOnFoot, plan } from './streets.js';
-import { things } from './crowd.js';
+import { castScreens } from './actors.js';
+import { blocks, characters, sights, staying, steam, things } from './crowd.js';
 import { fittings, ground, redSteps } from './ground.js';
 import { CREDITS, STREETS } from './map.js';
-import { castScreens } from './actors.js';
-import { bringLife } from './life.js';
 import { places, views } from './place.js';
 import { lines, screens, words } from './signs.js';
+import { isOnFoot, plan, ways } from './streets.js';
 import { beyond, homes, houses } from './towers.js';
 
 const uniforms = cityUniforms(),
   glassUniforms = cityGlassUniforms(uniforms, null),
   solid = createCityMaterial(uniforms),
+  LATE = 0.42, // of its rooms at least are lit all night: nobody sleeps here
+  POLISH = 0.5, // by night the worn plates and the asphalt mirror the screens
+  MIRRORS = { x0: -150, x1: 130, back: -240, edge: 250 },
+  WALKING = 640,
+  DRIVING = 190,
   MAP_COLOURS = { low: [196, 194, 188], house: [142, 136, 130], street: '#fbfaf5', road: '#fbfaf5' };
-
-const LATE = 0.42; // of its rooms at least are lit all night: nobody sleeps here
-function awake(hour, out) {
-  awakeAt(hour, out);
-  if (hour > 17 || hour < 6) out.forEach((share, i) => (out[i] = Math.max(share, LATE)));
-  return out;
-}
 
 let frame = () => {};
 function build(world) {
-  const { worldGroup: group, renderer, scene, camera, workers, seed } = world,
-    mirror = createWetStreetMirror({ renderer, scene, camera, uniforms, bounds: { x0: -150, x1: 130, back: -240, edge: 250 } }),
-    posts = signalPosts(plan, { heightAt: world.ground, seed, isStand: isOnFoot }),
-    stands = placeThings([...fittings, ...things, ...posts], { heightAt: world.ground, random: mulberry32(seed) }),
-    quarter = { ...{ houses, landmarks: [], fittings: stands }, pieces: stands.pieces },
-    view = createCityQuarterView({
-      ...{ group, quarter, uniforms, glassUniforms, beyond, makeHouse: orderCityHouses(workers) },
-      Batch: createPieceBatch({ renderer, camera }),
+  const { worldGroup: group, renderer, ground: heightAt, seed, sky } = world,
+    posts = signalPosts(plan, { heightAt, seed, isStand: isOnFoot }),
+    { items, pieces } = placeThings([...fittings, ...things, ...posts], { heightAt, random: mulberry32(seed) }),
+    quarter = { plan, houses, landmarks: [], heightAt, pieces, fittings: { items } },
+    city = standCityQuarter({
+      ...{ world, quarter, beyond, uniforms, glassUniforms },
+      ...{ air: { late: LATE }, mirrors: MIRRORS, polish: POLISH, isSolid: false },
     }),
-    air = createCityAir({ sky: world.sky, uniforms: glassUniforms, awake }),
     [walls, panes] = [new CityFaces(), new CityFaces()];
-  lightStreets(uniforms, { items: fittings, houses });
-  camera.layers.enable(RENDER_LAYERS.unmirrored);
   redSteps.build(walls, panes);
-  const signs = createLitScreens(screens, { words, lines, renderer, uniforms, faces: walls });
-  group.add(signs.mesh, cityMesh(walls, solid), cityMesh(panes, createCityGlass(glassUniforms)));
+  const signs = createLitScreens(screens, { words, lines, renderer, uniforms, faces: walls }),
+    plumes = createSteam(steam, { uniforms, wind: [-0.35, 0.5] });
+  group.add(signs.mesh, plumes.mesh, cityMesh(walls, solid), cityMesh(panes, createCityGlass(glassUniforms)));
   addHouses(world.spaces, redSteps.solids, { room: 0.2 });
-  let count = 0,
-    live = null;
-  bringLife({ world, uniforms, glassUniforms, houses, posts }).then(async update => {
-    live = update;
-    signs.setCast(await castScreens(world, glassUniforms));
+  const streets = fillCityStreets({
+    ...{ world, city, quarter },
+    traffic: { count: DRIVING, trams: 0, buses: 0, parks: ({ kind }) => kind === 'street' },
+    walkers: { ways, sights, blocks, isStand: isOnFoot, count: WALKING, seats: staying(heightAt) },
+    people: { characters, city: 'american', season: 'cool', quarter: 'shops', range: 420, away: 0.08 },
   });
+  streets.ready.then(async () => signs.setCast(await castScreens(world, glassUniforms)));
+  let seconds = 0;
   frame = dt => {
-    air.update();
-    const { day } = world.sky.env;
-    signs.update(performance.now() / 1000, day);
-    // by night the worn plates and the asphalt mirror the screens
-    uniforms.uPolish.value = 0.5 * (1 - day);
-    mirror.draw(0, camera.position.y < 40 && (day < 0.9 || uniforms.uWet.value > 0.05), count++);
-    const isPeopled = !!live?.(dt);
-    world.canvas.dataset.settled = String(view.update(camera.position) && isPeopled);
+    seconds += dt;
+    signs.update(seconds, sky.env.day);
+    plumes.update(seconds, sky.env.day);
+    const stands = city.update(),
+      isPeopled = streets.update(dt);
+    world.canvas.dataset.settled = String(stands && isPeopled);
   };
 }
 
