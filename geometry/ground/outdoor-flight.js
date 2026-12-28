@@ -36,7 +36,7 @@ const FOOT = 0.4, // metres it goes down under its lowest step
  * @typedef {object} OutdoorFlight
  * @property {number[]} from `[x, z]`, the middle of its edge at one end. @property {number[]} to And at the other; either may be the higher.
  * @property {number} y0 The height at `from`, metres. @property {number} y1 And at `to`. In a ground both are the land's unless given.
- * @property {number} width Metres. @property {number} steps How many risers.
+ * @property {number} width Metres. @property {number} [widthTo] Its width at `to`, for one that spreads or narrows on its way. @property {number} steps How many risers.
  * @property {{ after: number, long: number }[]} [landings=[]] Level places: after how many steps from its foot, and how long.
  * @property {{ width: number, rise: number, sides?: number[], surface?: string, colour?: number }} [cheeks] Walls at its sides, `rise` metres over the steps; `sides`
  *   -1 for the left of who climbs, 1 for the right, both unless given.
@@ -77,7 +77,10 @@ export function layFlight(flight) {
     throw new RangeError(`A flight of ${steps} steps needs more ground than its ${level} m of landings; it has ${run.toFixed(2)} m`);
   const [ux, uz] = [(to[0] - from[0]) / run, (to[1] - from[1]) / run],
     [nx, nz] = [-uz, ux], // to the right of who climbs
-    half = width / 2,
+    ends = climbs ? [width, flight.widthTo ?? width] : [flight.widthTo ?? width, width], // at its foot and at its top
+    halfAt = along => (ends[0] + ((ends[1] - ends[0]) * along) / run) / 2,
+    // `share` of the half breadth there, and so many metres more
+    sideAt = (share, more, along) => share * halfAt(along) + more,
     tread = (run - level) / steps,
     riser = (top - foot) / steps,
     begins = [0]; // where each tread begins along the flight
@@ -104,21 +107,22 @@ export function layFlight(flight) {
       return a[1] + (b[1] - a[1]) * Math.max(0, Math.min(1, (along - a[0]) / (b[0] - a[0] || 1)));
     },
     across = (u, along) => [from[0] + nx * u + ux * along, from[1] + nz * u + uz * along],
-    strip = (u0, u1, a0, a1) => [across(u0, a0), across(u0, a1), across(u1, a1), across(u1, a0)].reverse(),
+    strip = ([s0, m0], [s1, m1]) => [across(sideAt(s0, m0, 0), 0), across(sideAt(s0, m0, run), run), across(sideAt(s1, m1, run), run), across(sideAt(s1, m1, 0), 0)].reverse(), // prettier-ignore
     alongOf = (x, z) => (x - from[0]) * ux + (z - from[1]) * uz,
     sides = cheeks ? (cheeks.sides ?? [-1, 1]) : [],
-    rails = rail ? (rail.at ?? [0, 1]).map(share => (share - 0.5) * (width - 0.12)) : [];
+    rails = rail ? (rail.at ?? [0, 1]).map(share => (share - 0.5) * 2) : [],
+    railAt = (share, along) => share * (halfAt(along) - 0.06);
   return {
-    ...{ outline: strip(-half, half, 0, run), surface, colour, foot, top, run, width, steps, from, to },
+    ...{ outline: strip([-1, 0], [1, 0]), surface, colour, foot, top, run, width, steps, from, to },
     middle: { x: (from[0] + to[0]) / 2, z: (from[1] + to[1]) / 2 },
     stepAt: (x, z) => levelOf(alongOf(x, z)),
     walls: sides.map(side => ({
-      outline: side < 0 ? strip(-half - cheeks.width, -half, 0, run) : strip(half, half + cheeks.width, 0, run),
+      outline: side < 0 ? strip([-1, -cheeks.width], [-1, 0]) : strip([1, 0], [1, cheeks.width]),
       topAt: (x, z) => lineAt(alongOf(x, z)) + cheeks.rise,
     })),
-    solids: rails.map(u => {
-      const [x, z] = across(u, run / 2);
-      return { x, z, hx: run / 2, hz: 0.04, rot: Math.atan2(-uz, ux) };
+    solids: rails.map(share => {
+      const [a, b] = [across(railAt(share, 0), 0), across(railAt(share, run), run)];
+      return { x: (a[0] + b[0]) / 2, z: (a[1] + b[1]) / 2, hx: Math.hypot(b[0] - a[0], b[1] - a[1]) / 2, hz: 0.04, rot: Math.atan2(a[1] - b[1], b[0] - a[0]) }; // prettier-ignore
     }),
     build(faces) {
       // seen by who stands before it: along it to the right of who climbs, out of it towards them
@@ -126,11 +130,22 @@ export function layFlight(flight) {
       const stuff = () => faces.use(SURFACE[surface], paint(faces, colour), wear, Math.round(Math.abs(from[0] * 7 + from[1] * 13)) & 255);
       stuff();
       for (let i = 0; i < steps; i++) {
-        const y = foot + riser * (i + 1);
+        const y = foot + riser * (i + 1),
+          [near, far] = [halfAt(begins[i]), halfAt(begins[i + 1])];
         faces.shade = 0.8;
-        faces.panel(-half, y - riser - (i || thick !== null ? 0 : FOOT), half, y - SLAB, -begins[i]);
+        faces.panel(-near, y - riser - (i || thick !== null ? 0 : FOOT), near, y - SLAB, -begins[i]);
         faces.shade = 1;
-        faces.slab([-half, half], [y - SLAB, y], [-begins[i + 1], -begins[i] + NOSE], SIDE.top + SIDE.front + SIDE.left + SIDE.right);
+        if (ends[0] === ends[1])
+          faces.slab([-near, near], [y - SLAB, y], [-begins[i + 1], -begins[i] + NOSE], SIDE.top + SIDE.front + SIDE.left + SIDE.right);
+        else {
+          const [front, back] = [-begins[i] + NOSE, -begins[i + 1]];
+          faces.panel(-near, y - SLAB, near, y, front);
+          faces.face([[-near, y, front], [near, y, front], [-far, y, back], [far, y, back]]); // prettier-ignore
+          for (const side of [-1, 1]) {
+            const [[u0, w0], [u1, w1]] = side < 0 ? [[-far, back], [-near, front]] : [[near, front], [far, back]]; // prettier-ignore
+            faces.face([[u0, y - SLAB, w0], [u1, y - SLAB, w1], [u0, y, w0], [u1, y, w1]]); // prettier-ignore
+          }
+        }
       }
       // its sides, where no wall hides them: up to every tread
       const under = i => (thick === null ? foot - FOOT : Math.max(foot, foot + riser * i - thick)); // its underside where the tread `i` begins
@@ -139,46 +154,52 @@ export function layFlight(flight) {
           const y = foot + riser * (i + 1) - SLAB,
             [near, far] = [under(i), under(i + 1)],
             [a, b] = side < 0 ? [-begins[i + 1], -begins[i]] : [-begins[i], -begins[i + 1]],
-            u = half * side;
-          faces.face([[u, side < 0 ? far : near, a], [u, side < 0 ? near : far, b], [u, y, a], [u, y, b]]); // prettier-ignore
+            [ua, ub] = [a, b].map(w => side * halfAt(-w));
+          faces.face([[ua, side < 0 ? far : near, a], [ub, side < 0 ? near : far, b], [ua, y, a], [ub, y, b]]); // prettier-ignore
         }
       // its back, where its top stands over what lies behind it
-      faces.face([[half, under(steps), -run], [-half, under(steps), -run], [half, top, -run], [-half, top, -run]]); // prettier-ignore
+      faces.face([[halfAt(run), under(steps), -run], [-halfAt(run), under(steps), -run], [halfAt(run), top, -run], [-halfAt(run), top, -run]]); // prettier-ignore
       if (thick !== null) {
         faces.shade = 0.6;
-        for (let i = 0; i < steps; i++)
-          faces.face([[-half, under(i + 1), -begins[i + 1]], [half, under(i + 1), -begins[i + 1]], [-half, under(i), -begins[i]], [half, under(i), -begins[i]]]); // prettier-ignore
+        for (let i = 0; i < steps; i++) {
+          const [near, far] = [halfAt(begins[i]), halfAt(begins[i + 1])];
+          faces.face([[-far, under(i + 1), -begins[i + 1]], [far, under(i + 1), -begins[i + 1]], [-near, under(i), -begins[i]], [near, under(i), -begins[i]]]); // prettier-ignore
+        }
         faces.shade = 1;
       }
-      const beam = (u0, u1, lift) => {
+      const beam = ([s0, m0], [s1, m1], lift) => {
+        const [left, right] = [along => sideAt(s0, m0, along), along => sideAt(s1, m1, along)];
         for (let i = 0; i + 1 < line.length; i++) {
           const [[a0, h0], [a1, h1]] = [line[i], line[i + 1]],
             low = foot - FOOT;
-          faces.face([[u0, low, -a1], [u0, low, -a0], [u0, h1 + lift, -a1], [u0, h0 + lift, -a0]]); // prettier-ignore
-          faces.face([[u1, low, -a0], [u1, low, -a1], [u1, h0 + lift, -a0], [u1, h1 + lift, -a1]]); // prettier-ignore
-          faces.face([[u0, h0 + lift, -a0], [u1, h0 + lift, -a0], [u0, h1 + lift, -a1], [u1, h1 + lift, -a1]]); // prettier-ignore
+          faces.face([[left(a1), low, -a1], [left(a0), low, -a0], [left(a1), h1 + lift, -a1], [left(a0), h0 + lift, -a0]]); // prettier-ignore
+          faces.face([[right(a0), low, -a0], [right(a1), low, -a1], [right(a0), h0 + lift, -a0], [right(a1), h1 + lift, -a1]]); // prettier-ignore
+          faces.face([[left(a0), h0 + lift, -a0], [right(a0), h0 + lift, -a0], [left(a1), h1 + lift, -a1], [right(a1), h1 + lift, -a1]]); // prettier-ignore
         }
-        faces.panel(u0, foot - FOOT, u1, foot + riser + lift, 0);
-        faces.face([[u1, foot - FOOT, -run], [u0, foot - FOOT, -run], [u1, top + lift, -run], [u0, top + lift, -run]]); // prettier-ignore
+        faces.panel(left(0), foot - FOOT, right(0), foot + riser + lift, 0);
+        faces.face([[right(run), foot - FOOT, -run], [left(run), foot - FOOT, -run], [right(run), top + lift, -run], [left(run), top + lift, -run]]); // prettier-ignore
       };
       if (cheeks) {
         faces.use(SURFACE[cheeks.surface ?? surface], paint(faces, cheeks.colour ?? colour), wear);
-        for (const side of sides) beam(side < 0 ? -half - cheeks.width : half, side < 0 ? -half : half + cheeks.width, cheeks.rise);
+        for (const side of sides)
+          if (side < 0) beam([-1, -cheeks.width], [-1, 0], cheeks.rise);
+          else beam([1, 0], [1, cheeks.width], cheeks.rise);
       }
       if (!rail) return;
       const { high = 0.95, every = 1.5, thick: bar = 0.045, bars = 0, surface: metal = 'metal', colour: shade = STEEL } = rail;
       faces.use(SURFACE[metal], paint(faces, shade), 0.25);
-      for (const u of rails) {
+      for (const share of rails) {
         for (let i = 0; i + 1 < line.length; i++) {
           const [[a0, h0], [a1, h1]] = [line[i], line[i + 1]];
           for (let k = 0; k <= bars; k++) {
             const lift = high * (1 - k / (bars + 1));
-            faces.bar([u, h0 + lift, -a0], [u, h1 + lift, -a1], k ? bar * 0.3 : bar / 2);
+            faces.bar([railAt(share, a0), h0 + lift, -a0], [railAt(share, a1), h1 + lift, -a1], k ? bar * 0.3 : bar / 2);
           }
         }
         const count = Math.max(1, Math.round(run / every));
         for (let i = 0; i <= count; i++) {
           const along = Math.max(0.06, Math.min(run - 0.06, (run * i) / count));
+          const u = railAt(share, along);
           faces.bar([u, levelOf(along) - 0.01, -along], [u, lineAt(along) + high, -along], bar * 0.4);
         }
       }
@@ -212,4 +233,40 @@ export function flightsAlong(line, { riser = RISER, tread = TREAD, together = 12
     flights.push({ ...rest, from: [x0, z0], to: [x1, z1], y0, y1, steps, landings });
   }
   return flights;
+}
+
+/**
+ * A flight whose steps are bent round a middle, before a round porch or a half-round court: so many narrow flights beside each other, each spreading outwards.
+ *
+ * @param {object} o What a flight has (`steps`, `y0`, `y1`, `surface`, `landings` ...; `rail.at` counts across the whole, 0 and 1 being its two ends), and
+ * @param {number[]} o.round `[x, z]`, the middle its steps are bent round.
+ * @param {number[]} o.from A point of its middle line at one end, `to` another on the same ray from `round`: it climbs outwards or inwards.
+ * @param {number[]} o.to
+ * @param {number} o.spread Radians it takes of the round.
+ * @param {number} [o.bend=0.14] Radians one straight edge of a step takes, about.
+ * @param {object} [o.rail] As a flight has it; none unless told.
+ * @param {object} [o.cheeks] As a flight has them, at the two ends of the whole alone; none unless told.
+ * @param {number} [o.width] Not read: `spread` says how broad it is.
+ * @returns {OutdoorFlight[]}
+ */
+export function flightsRound({ round: [x, z], from, to, spread, bend = 0.14, rail = null, cheeks = null, width: _, ...rest }) {
+  const middle = Math.atan2(from[1] - z, from[0] - x),
+    radii = [from, to].map(([px, pz]) => Math.hypot(px - x, pz - z)),
+    many = Math.max(1, Math.round(spread / bend)),
+    each = spread / many,
+    mirrored = radii[1] < radii[0] !== (rest.y1 ?? 0) >= (rest.y0 ?? 0) ? 1 : -1, // whether the left of who climbs is where the angle begins
+    [width, widthTo] = radii.map(radius => 2 * radius * Math.tan(each / 2)),
+    ends = rail ? (rail.at ?? [0, 1]).map(share => (mirrored < 0 ? 1 - share : share) * many) : [];
+  return Array.from({ length: many }, (_none, i) => {
+    const angle = middle - spread / 2 + each * (i + 0.5),
+      own = ends.filter(at => (at >= i && at < i + 1) || (at === many && i === many - 1)).map(at => (mirrored < 0 ? 1 - (at - i) : at - i)),
+      sides = [i === 0 && -mirrored, i === many - 1 && mirrored].filter(side => side && (cheeks?.sides ?? [-1, 1]).includes(side));
+    return {
+      ...rest,
+      ...{ width, widthTo, from: [x + Math.cos(angle) * radii[0], z + Math.sin(angle) * radii[0]] },
+      to: [x + Math.cos(angle) * radii[1], z + Math.sin(angle) * radii[1]],
+      rail: own.length ? { ...rail, at: own } : null,
+      cheeks: cheeks && sides.length ? { ...cheeks, sides } : null,
+    };
+  });
 }

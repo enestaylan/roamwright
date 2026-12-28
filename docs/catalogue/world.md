@@ -730,7 +730,7 @@ const uniforms = cityUniforms(),
 air.update(); // each frame, after the sky's own
 ```
 
-**Gives back:** `isDark`: whether cars have their lamps on; `water`: the hour as `createCityRiver`'s `light` takes it, kept up to date in place. **Costs:** a few sums a frame; and a picture of the sky, 512 x 256 points, whenever the sky has changed enough to be seen
+**Gives back:** `isDark`: whether cars have their lamps on; `water`: the hour as `createCityRiver`'s `light` takes it, kept up to date in place. **Costs:** a few sums a frame; and a picture of the sky, 512 x 256 points, whenever the sky has changed enough to be seen **Shown by:** [modern-town/world.js](../../examples/modern-town/world.js).
 
 ## The light of the sky on everything, without a stall as the hours pass
 

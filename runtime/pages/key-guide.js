@@ -32,6 +32,14 @@ export const WALK_AND_FLY_KEYS = Object.freeze([
 /** And what the bird brings that they fly as (`rendering/animals/visitor-bird.js`). */
 export const BIRD_KEYS = Object.freeze([['V · X held · wheel', 'in flight: the bird’s own eyes · look about · nearer']]);
 
+/** The keys that open the parts of a world's page, for whatever tells of them: the corner, the controls and the title. */
+export const PAGE_KEYS = Object.freeze({
+  wiki: Object.freeze(['I', 'wiki']),
+  map: Object.freeze(['M', 'map']),
+  search: Object.freeze(['/', 'search']),
+  settings: Object.freeze(['O', 'settings']),
+});
+
 /** What a finger does there, in as few words as the keys, for the `touches` of {@link createKeyGuide}. */
 export const WALK_AND_FLY_TOUCHES = Object.freeze([
   ['Left thumb', 'walk or fly'],

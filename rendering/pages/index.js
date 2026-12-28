@@ -9,7 +9,11 @@ export {
   paintSkyGradient,
   ridgeNoise,
 } from './title-backdrop-sprites.js';
+export { openTitle } from './open-title.js';
 export { createTitleBackdrop } from './title-backdrop.js';
+export { paintBoat } from './title-boats.js';
+export { TITLE_BUILDINGS } from './title-buildings.js';
+export { TITLE_CITY_LAYERS } from './title-city-layers.js';
 export { TITLE_LAYERS } from './title-layers.js';
 export {
   drawWingedBeast,

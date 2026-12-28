@@ -10,6 +10,32 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 
 Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole.md). [All needs](README.md).
 
+## A backpack, a sports bag or a cloth bag put down on a floor or a bench
+
+`carriedBag` of `geometry/props/carried-bags.js`. Bags of today where people put them down: a pack for the day, a long bag for sport, a bag of cloth. One part makes them all, by its measures.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { carriedBag } from 'roamwright/geometry/props/carried-bags.js';
+
+carriedBag(new GeometryBuilder(), { color: 0x2f4a6a }); // a pack for the day
+carriedBag(new GeometryBuilder(), { wide: 0.58, high: 0.28, deep: 0.27, zip: 'along', handles: 0.16, straps: 0, pocket: 0 }); // for sport
+carriedBag(new GeometryBuilder(), { wide: 0.38, high: 0.38, deep: 0.1, zip: 'none', handles: 0.24, straps: 0, pocket: 0 }); // of cloth
+```
+
+## A ball, balls on a rack in a sports hall or a shop
+
+`playBall` of `geometry/props/ball-parts.js`. Balls to play with, and the rack they are kept on between two games.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { ballRack, playBall } from 'roamwright/geometry/props/ball-parts.js';
+
+playBall(new GeometryBuilder(), { wide: 0.24, color: 0xc4622d }); // for basketball
+playBall(new GeometryBuilder(), { wide: 0.65, color: 0x4f7fa8, seams: 0 }); // to sit and stretch on
+ballRack(new GeometryBuilder(), { across: 5, down: 3, balls: [0xc4622d, 0xe6e2d4, 0x2f5f9a] });
+```
+
 ## A balustrade round a terrace or a roof, an urn, a stone bench, a garden pool with a fountain, a square's great fountain of bowls
 
 `balustrade` of `geometry/towns/terrace-parts.js`. What a terrace, a stair head or a formal garden is furnished with in stone: a balustrade of turned balusters between newels, an urn with a clipped bush, a bench, a round basin with its fountain, the bowls of a great one. Each stands on its joint, its front to +z, is built into a house's site (`houseKit.site`), and says what stops a walker. Worker-safe.
@@ -77,6 +103,20 @@ import { bowlRows, domeRows } from 'roamwright/geometry/land/round-earth.js';
 const ground = (x, z) => 0.05 * x;
 const barrow = domeRows({ x: 0, z: 0, wide: 9, height: 2.2, ground });
 const crater = bowlRows({ x: 20, z: 0, wide: 7, ground, rings: [[0.5, 0.1], [0.8, 0.5], [1, -0.2]] });
+```
+
+## A basement's front court, a light well or the way down to a door under the street
+
+`layAreaway` of `geometry/premises/areaway.js`. A narrow court dug down along a house, before the doors or the windows of a storey that lies under the street: walls that hold the land back, with a rail on them, open where steps lead down. Its floor is laid with the ground (`groundAround`). Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { layAreaway } from 'roamwright/geometry/premises/areaway.js';
+
+const house = [[0, 0], [0, 8], [12, 8], [12, 0]],
+  dug = layAreaway({ house, outline: [[2, 8], [2, 9.6], [10, 9.6], [10, 8]], y: -2.4, top: 0, open: [[2, 8.8]], rail: { colour: 0x222222 } });
+dug.build(new CityFaces());
+dug.solids.length; // the walls and the rails on them
 ```
 
 ## A basket, a jug or a porter's load for somebody of a crowd in another time
@@ -1622,6 +1662,20 @@ const { poseActor } = createFigurePose({ creatures: { dragon: createWingedActing
 ```
 
 **Gives back:** `flier`, `motion`, `bearing`, `place`.
+
+## A drainpipe, a ventilation unit or a vent for a large house of today
+
+`downPipe` of `geometry/props/facade-parts.js`. What a house of today has on its outer walls and its roof: the pipe that brings the rain down, the case that airs its rooms, the hood over a shaft.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { downPipe, roofUnit, ventHood } from 'roamwright/geometry/props/facade-parts.js';
+
+downPipe(new GeometryBuilder(), { high: 9, hopper: true }); // of zinc, from a box under the eave
+downPipe(new GeometryBuilder(), { high: 6, square: true, color: 0x3a3c3e, spills: false }); // flat, into the drain
+roofUnit(new GeometryBuilder(), { wide: 4.2, fans: 3, duct: 2.5 });
+ventHood(new GeometryBuilder(), { wide: 0.5, high: 0.9 });
+```
 
 ## A drawing, a plan, a poster, a painting or a page of print for a wall, a table or a board, each another
 
@@ -4691,6 +4745,21 @@ update(1 / 60);
 
 **Gives back:** Its group, and what moves it: called each frame with the seconds since the last.
 
+## A shelter where people wait for a tram or a bus
+
+`buildStop` of `geometry/towns/street-stop.js`. A stop of a tram or a bus on a pavement: a shelter open to the road, with a roof, a bench, a frame of panes or boards behind it, a poster lit from inside by night and a strip of light under the roof; or a post with a plate alone, where there is no room for more. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildStop } from 'roamwright/geometry/towns/street-stop.js';
+
+const faces = new CityFaces();
+faces.place({ x: 0, y: 0, z: 0, ax: 1, az: 0, nx: 0, nz: 1 });
+buildStop(faces); // of glass and steel, with a poster at its end
+buildStop(faces, { long: 3, back: 'boards', roof: 'arched', poster: false, paint: [0.02, 0.09, 0.05] }); // of timber, in a village
+buildStop(faces, { long: 0 }); // a post with a plate
+```
+
 ## A shield, to lean, lie or hang by itself
 
 `shield` of `geometry/props/shield-parts.js`. A shield by itself, to lean on a wall, lie on a table or hang in a hall: a board, round, oblong or drawn out to a point, bent a little about the arm behind it, in one colour or in the fields of a device, with its rim, its boss and the grip and strap at its back.
@@ -4789,6 +4858,20 @@ import { wallMass } from 'roamwright/geometry/towns/stonework-parts.js';
 const houses = createHouseKit({ shapes: createUnitShapes() });
 const into = houses.site(houses.kitNew(), { seed: 2 });
 hangingSign(into, { at: wallMass(into, { wide: 6, deep: 8, high: 6 }).front.at, up: 3 });
+```
+
+## A signpost or direction board, a wall clock, a scoreboard
+
+`wayBoard` of `geometry/props/telling-parts.js`. What tells people something from afar: a board with the ways to places, a clock on a wall, the points of a game.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { clockFace, pointsBoard, wayBoard } from 'roamwright/geometry/props/telling-parts.js';
+
+wayBoard(new GeometryBuilder(), { rows: ['< LIBRARY', 'SPORTS HALL >'] }); // on two posts
+wayBoard(new GeometryBuilder(), { rows: ['EXIT >'], posts: 0, wide: 0.9, each: 0.25, high: 0.3, color: 0x1f7a4a }); // on a wall
+clockFace(new GeometryBuilder(), { wide: 0.4, hour: 10.15 });
+pointsBoard(new GeometryBuilder(), { home: 48, away: 52, left: '07:35' });
 ```
 
 ## A skeletal spiral stair of bronze or iron, or a narrow winding stair of planks
@@ -6885,6 +6968,21 @@ boxSeat(yard, { at: front.at, fits: front });
 roofRail(yard, { at: top.at, fits: top });
 ```
 
+## Drops of rain that glitter in the light under street lamps
+
+`createLampDrizzle` of `rendering/towns/lamp-drizzle.js`. The rain that is seen under the lamps of a town by night: in the light that falls from each a cone of fine drops, brightest right under the lamp and lost before it comes to the ground. One draw for all lamps, and none by day or when it is dry.
+
+```js
+import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
+import { createLampDrizzle } from 'roamwright/rendering/towns/lamp-drizzle.js';
+
+const drizzle = createLampDrizzle({ lamps: [{ x: 4, y: 7.5, z: -2, high: 7.5 }], uniforms: cityUniforms() });
+scene.add(drizzle.mesh);
+drizzle.update(12.5, 0.8); // each frame: the clock, and how hard it rains
+```
+
+**Gives back:** `update`, once a frame: the clock, and how hard it rains, 0 to 1. **Ends:** `dispose()`.
+
 ## Dry stream beds and the trails of herds over a plain
 
 `createLandTrails` of `geometry/land/land-trails.js`. The dry beds water has left across a plain and the trails its herds have worn.
@@ -7863,7 +7961,7 @@ const sight = createRoomSight(readBuilding({
 sight.look({ eye: [4, 1.7, 3], matrix, reach: 40 }); // `matrix`: the camera's projection times its view; a Set of the numbers of the cells that are seen
 ```
 
-**Gives back:** `look` takes the eye in the plan's frame, the matrix from that frame to the picture (sixteen numbers, column by column), how far off a window is still looked through from outside (40 metres), and which doors are shut and not seen through; its set is its own and changes with the next look. `cellAt` is the cell a point is in, null out of doors. `next` has the cells beside each.
+**Gives back:** `look` takes the eye in the plan's frame, the matrix from that frame to the picture (sixteen numbers, column by column), how far off a window is still looked through from outside (40 metres), and which doors are shut and not seen through; its set is its own and changes with the next look. `cellAt` is the cell a point is in, null out of doors. `next` has the cells beside each, `wide` those of them that lie behind an open side.
 
 ## Outcrops and fallen rock along the uphill side of a mountain road
 

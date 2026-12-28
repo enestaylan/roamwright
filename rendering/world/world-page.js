@@ -18,7 +18,7 @@
 import { clamp, lerp } from '../../math/numbers/scalar.js';
 import { checkWholeRows } from '../../runtime/kinds/check-rows.js';
 import { checkOptions, partOf } from '../../runtime/kinds/check-options.js';
-import { WALK_AND_FLY_KEYS, WALK_AND_FLY_TOUCHES, createControlsPanel, createKeyGuide } from '../../runtime/pages/key-guide.js';
+import { PAGE_KEYS, WALK_AND_FLY_KEYS, WALK_AND_FLY_TOUCHES, createControlsPanel, createKeyGuide } from '../../runtime/pages/key-guide.js';
 import { hasOnlyFingers } from '../../runtime/device/device.js';
 import { PAGE_BASE_CSS } from '../../runtime/pages/page-base.js';
 import { PAGE_ICONS, createPageButtons } from '../../runtime/pages/page-buttons.js';
@@ -105,7 +105,7 @@ export const PAGE_WORDS = Object.freeze({
  * @param {Partial<typeof PAGE_WORDS>} [options.words]
  * @param {object} [options.host=globalThis] The browser's window.
  * @param {HTMLElement} [options.mount]
- * @returns {object} `element`, hidden until `show()`; `map`, `search`, `settings`, `controls`, `guide` and `buttons`, null where there is
+ * @returns {object} `element`, hidden until `show()`; `keys`, all that are told, line by line; `map`, `search`, `settings`, `controls`, `guide` and `buttons`, null where there is
  *   none; `update(seconds)`; `dispose()`.
  * @throws {TypeError} In one line, for a place or a part that is wrong.
  */
@@ -250,10 +250,10 @@ export function createWorldPage({
   const told = [
       ...(visitor ? WALK_AND_FLY_KEYS : []),
       ...keys,
-      ...(wiki ? [['I', 'wiki']] : []),
-      ...(map ? [['M', 'map']] : []),
-      ...(search ? [['/', 'search']] : []),
-      ...(settings ? [['O', 'settings']] : []),
+      ...(wiki ? [PAGE_KEYS.wiki] : []),
+      ...(map ? [PAGE_KEYS.map] : []),
+      ...(search ? [PAGE_KEYS.search] : []),
+      ...(settings ? [PAGE_KEYS.settings] : []),
     ],
     controls =
       own('controls', createControlsPanel)?.({ ...onPage, mayOpen, key: 'KeyK', ...(!hasOnlyFingers(host) && { controls: told }) }) ?? null,
@@ -277,6 +277,7 @@ export function createWorldPage({
   let isShown = false;
   return {
     element,
+    keys: told,
     ...all,
     show() {
       element.hidden = false;

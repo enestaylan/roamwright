@@ -63,7 +63,11 @@ export const WORLD_PARTS = Object.freeze({
   names: row('createWorldNames', 'most', 'font'),
   sound: row('createWorldSound', 'surfaceAt', 'also', 'soundscape'),
   films: row('createWorldFilms', 'films', 'stage', 'words', 'mount'),
-  title: row('createTitlePage', 'title', 'over', 'sub', 'links', 'backdrop', 'onChoose', 'onFail', 'fadeMs', 'mount'),
+  title: row(
+    'createWorldTitle',
+    ...['name', 'over', 'sub', 'parts', 'credits', 'hints', 'links', 'opening', 'light', 'theme', 'look', 'backdrop'],
+    ...['waits', 'onChoose', 'onFail', 'fadeMs'],
+  ),
   map: row('createWorldMap', 'colours', 'atlas', 'legend', 'legendMore', 'shadeOf', 'groups', 'listWords', 'words', 'sheet', 'hooks', 'drawGlyph', 'font', 'key', 'mini', 'credits', 'read', 'hasArticle', 'travel'), // prettier-ignore
   search: row(
     'createWorldSearch',
@@ -92,7 +96,7 @@ export const WORLD_PARTS = Object.freeze({
 
 /**
  * The parts of a page that is all picture: the keys at the bottom left and the small map at the top right, which opens the whole one, and
- * neither title, words nor buttons. On a phone the keys' corner tells what a finger does. The search and the settings still open by
+ * neither words nor buttons once its title has gone. On a phone the keys' corner tells what a finger does. The search and the settings still open by
  * their keys, and a thing is told of when it is tapped or looked at. An author's own options follow it.
  *
  * ```js
@@ -100,7 +104,6 @@ export const WORLD_PARTS = Object.freeze({
  * ```
  */
 export const BARE_PAGE = Object.freeze({
-  title: false,
   buttons: false,
   controls: false,
   search: Object.freeze({ button: false }),
@@ -120,10 +123,14 @@ export const WORLD_WORDS = Object.freeze({
   sky: 'Lighting the sky',
   people: 'Waking the people',
   page: 'Setting out the map',
+  build: 'Building the place',
+  waiting: 'Weathering walls and leaves',
+  settling: 'Raising what stands near',
   picture: 'Making the picture ready',
   first: 'Drawing the first picture',
   views: 'the best views',
   day: 'day or night',
   tells: 'what a thing is',
-  failed: 'The world could not be made. Load the page again.',
+  again: 'Try again',
+  failed: 'The world could not be made.',
 });

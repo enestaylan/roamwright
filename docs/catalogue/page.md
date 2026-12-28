@@ -668,7 +668,7 @@ page.show(); // the visitor is in
 page.update(1 / 60, sky.env.day); // each frame, and how light the day is
 ```
 
-**Gives back:** `element`, hidden until `show()`; `map`, `search`, `settings`, `controls`, `guide` and `buttons`, null where there is none; `update(seconds)`; `dispose()`. **Ends:** `dispose()`.
+**Gives back:** `element`, hidden until `show()`; `keys`, all that are told, line by line; `map`, `search`, `settings`, `controls`, `guide` and `buttons`, null where there is none; `update(seconds)`; `dispose()`. **Ends:** `dispose()`.
 
 ## A panel over the world that opens with a key and shuts with Esc
 
@@ -851,7 +851,7 @@ createTimeline({
 
 ## A title of the page's own markup that leads into the world
 
-`createTitleWays` of `runtime/loading/title-ways.js`. The ways into a world from a title that stands in the page's own markup (`titleHtml`), where it is seen before any script has run: its buttons, the bar that shows the world being made once one is pressed, and the title's end. `createTitlePage` makes a title and gives it these.
+`createTitleWays` of `runtime/loading/title-ways.js`. The ways into a world from a title that stands in the page's own markup (`titleHtml`), where it is seen before any script has run: its buttons, the bar that shows the world being made once one is pressed, and the title's end. `createWorldTitle` makes a title and gives it these.
 
 ```js
 import { titleHtml } from 'roamwright/runtime/loading/title-markup.js';
@@ -862,11 +862,11 @@ const title = createTitleWays({ element: document.getElementById('title'), ways:
 title.choose('Enter'); // what a click on the button does
 ```
 
-**Gives back:** `choose` takes a way by its name and resolves true once the visitor is in; `offer` puts other ways in place of these; `leave` fades the title away without one. **Ends:** `dispose()`.
+**Gives back:** `choose` takes a way by its name and resolves true once the visitor is in; `offer` puts other ways in place of these; `leave` fades the title away without one. Once it is out of the page its element hears `gone`. **Ends:** `dispose()`.
 
 ## A title page in the page's own markup, there before any script
 
-`titleHtml` of `runtime/loading/title-markup.js`. The title page as text and one style: the world's name with a line over it and one under it, the parts it has in a numbered column, the ways in, its search, what is to be credited, the keys, and the bar that tells how far the world has come. A build writes it into the page, where it is seen before any script has run and read by a search engine; `createTitlePage` writes the same into a page that has none.
+`titleHtml` of `runtime/loading/title-markup.js`. The title page as text and one style: the world's name with a line over it and one under it, the parts it has in a numbered column, the ways in, its search, what is to be credited, the keys, and the bar that tells how far the world has come. A build writes it into the page, where it is seen before any script has run and read by a search engine; `layTitle` writes the same into a page that has none.
 
 ```js
 import { titleHtml } from 'roamwright/runtime/loading/title-markup.js';
@@ -874,22 +874,18 @@ import { titleHtml } from 'roamwright/runtime/loading/title-markup.js';
 const markup = titleHtml({ name: 'Haven', sub: 'A small town by the water', ways: [{ id: 'enter', name: 'Enter' }] });
 ```
 
-## A title: the first page, with the way into the world
+## A title that tells how the world is made and goes over into it
 
-`createTitlePage` of `runtime/loading/title-page.js`. The page a world begins on: its name, the ways into it, and the bar that shows the world being made once one is chosen. When it stands, the title fades away; when it could not be made, the title says so and offers its ways again.
+`createWorldTitle` of `rendering/world/world-title.js`. The title of a world that `createWorld` makes: the one its page opened on (`openTitle`), or one laid now. It tells step by step on its bar how the world is made, over its drawn background, and fades over the first finished picture by itself, or waits for the visitor to come in.
 
 ```js
-import { createTitlePage } from 'roamwright/runtime/loading/title-page.js';
+import { createWorldTitle } from 'roamwright/rendering/world/world-title.js';
 
-const title = createTitlePage({
-  title: 'Haven',
-  sub: 'A small town by the water',
-  ways: [{ name: 'Enter', steps: [['Laying the land', () => {}], ['Raising the houses', () => {}]] }],
-});
-title.choose('Enter'); // what a click on the button does
+const title = createWorldTitle({ name: 'Haven', sub: 'A small town by the water', enter: 'Enter', go: async bar => bar.show(1, 1, 'Raising the houses') });
+title.isOpen(); // true until the world stands
 ```
 
-**Gives back:** As `createTitleWays` gives it: `choose` takes a way by its name and resolves true once the visitor is in; `offer` puts other ways in place of these; `leave` fades the title away without one. **Ends:** `dispose()`.
+**Gives back:** As `createTitleWays` gives it, and `tellKeys(rows)`, which puts the rows of the page's corner on it once the world knows them all.
 
 ## A tool or a journey that goes on once something else has happened
 
@@ -1007,6 +1003,22 @@ watch(); // each frame, after the lights are set
 ```
 
 **Gives back:** Asked once a frame, after the lights are set.
+
+## A world's title and its drawn background, there before the world's script
+
+`openTitle` of `rendering/pages/open-title.js`. The title that a world's page opens on: its words, its drawn background and the bar, there before the world's own script has come. A page calls it in a script of its own, ahead of the world's, with the data of the title; a build of the site writes that script and the words into the page itself, so that they are seen with its first bytes. `createWorld` then tells its steps on that title and fades it over the finished picture.
+
+```js
+import { openTitle } from 'roamwright/rendering/pages/open-title.js';
+
+openTitle({
+  name: 'Haven',
+  sub: 'A small town by the water',
+  backdrop: { layers: [{ kind: 'sky' }, { kind: 'water' }, { kind: 'skyline', of: [{ form: 'houses' }, { form: 'tower', x: 0.8 }] }] },
+});
+```
+
+**Gives back:** The title.
 
 ## An arrival whose first view is whole when the dark lifts
 

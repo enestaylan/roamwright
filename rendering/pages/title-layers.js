@@ -1,6 +1,7 @@
 /**
  * What a title's sky is made of (`createTitleBackdrop`), each told as a row by its `kind`: the sky itself, ranges of mountains, a shore of
- * dunes, clouds, ships under sail, a column of dust, a mountain adrift, winged beasts. Each has its size, pace and colours by itself, and
+ * dunes, clouds, ships under sail, a column of dust, a mountain adrift, winged beasts; and of a town, hills, water, its skyline, boats and
+ * gulls (`title-city-layers.js`). Each has its size, pace and colours by itself, and
  * its place from the back to the front (`depth`); a row changes what it likes. Lengths are shares of the picture: its width for what goes
  * across, its height for what goes down, and for the size of a thing its `unit`, the lesser of its width and 1.6 times its height.
  *
@@ -15,6 +16,7 @@ import {
   paintFloatingMountain,
   wingBeat,
 } from './title-backdrop-figures.js';
+import { TITLE_CITY_LAYERS } from './title-city-layers.js';
 
 // Where something that crosses the picture is, having come in at one side again whenever it left at the other.
 const round = (at, whole) => ((at % whole) + whole) % whole;
@@ -28,12 +30,22 @@ const many = (count, make) => Array.from({ length: count }, (_, i) => make(i));
  * - `sky`: `stops` and `sun` as `paintSkyGradient` has them.
  * - `range`: mountains `height` high, their top at `top`; `rock`, `haze` and `snowLine` as `paintMountainRange` has them.
  * - `clouds`: `count` of them, each `size[0]` wide and up to `size[1]` more, between `band[0]` and `band[0] + band[1]` of the height, going
- *   `pace[0]` of the width a second and up to `pace[1]` more.
+ *   `pace[0]` of the width a second and up to `pace[1]` more; their `look` as `paintCumulusSprite` has it (`puffStops`, `underStops`).
  * - `floatingMountain`: `size` wide at `top`, once across in `seconds`, begun at `from` of the way; it rises and sinks by `sway`.
  * - `beasts`: `count` of them, `span` from tip to tip, in `colour`, at `band`, going at `pace`, with `beat` wingbeats a second.
  * - `dustColumn`: `width` and `height`, its foot at `x` and `foot`, leaning to and fro by `sway`.
  * - `shore`: `height` high, its top at `top`.
  * - `ships`: `count` of them, `size` wide and each next one `grow` larger, from `x` across, the farthest at `y` and each next `apart` lower.
+ * - `hills`: soft ones `height` high, their top at `top`, in `colours` from the crest down, with a crest `lit`, and land below them down to
+ *   the picture's foot; the more `bends`, the rougher.
+ * - `haze`: the air between near and far, a band of `colour` at `top`, `height` high.
+ * - `water`: from `top` down to `foot`, in `colours` far and near; its `glints` shine most along the sun's `path`, `spread` wide.
+ * - `skyline`: what a town is seen as, in the forms of `TITLE_BUILDINGS`, listed in `of` from the back to the front; it stands at `base` of the
+ *   height, on ground that rises by `climb`, `[x, rise]` after `[x, rise]`. `ground` is that ground's colour above and below, laid last or
+ *   where `of` says `'ground'`; `haze` the air at its foot, `[colour, how far up]`; `mirror` how clearly the water before it shows it again.
+ * - `boats`: `count` of the `forms` `lateen`, `galley`, `ferry` and `row`, one after another, each next `apart` nearer and `grow` larger.
+ * - `gulls`: `count` of them, `span` from tip to tip, in `band`.
+ * - `signs`: walls of light, each `at` `[x, up, wide, high]` over `base`, showing one picture after another, `seconds` each.
  *
  * Any but `sky` may have an `opacity`.
  * @type {Record<string, { row: object, make: (tools: object, row: object) => any, draw: (frame: object, made: any, row: object) => void }>}
@@ -122,9 +134,9 @@ export const TITLE_LAYERS = {
   },
   clouds: {
     row: { depth: 9, opacity: 0.95, count: 8, size: [0.3, 0.35], band: [0.04, 0.46], pace: [0.003, 0.007] },
-    make: ({ width, height, unit, rng, paintCumulusSprite }, { count, size, band, pace }) =>
+    make: ({ width, height, unit, rng, paintCumulusSprite }, { count, size, band, pace, look }) =>
       many(count, i => ({
-        img: paintCumulusSprite(unit * (size[0] + rng() * size[1]), rng),
+        img: paintCumulusSprite(unit * (size[0] + rng() * size[1]), rng, look),
         y: height * (band[0] + (i / count) * band[1]),
         speed: (pace[0] + rng() * pace[1]) * width,
         x: rng() * width,
@@ -133,4 +145,5 @@ export const TITLE_LAYERS = {
       for (const { img, x, y, speed } of clouds) ctx.drawImage(img, round(x + t * speed, width + img.width) - img.width, y);
     },
   },
+  ...TITLE_CITY_LAYERS,
 };

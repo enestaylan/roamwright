@@ -34,7 +34,7 @@ const CLEAR_MORNING = [
   { kind: 'range', height: 0.3, top: 0.62, rock: '#7d8fa4', snowLine: 0.1 },
   { kind: 'clouds' },
 ];
-const OPTIONS = ['layers', 'kinds', 'held', 'seed', 'frameMs', 'pixelBudget', 'shade', 'veil', 'blobType', 'blobQuality', 'host'];
+const OPTIONS = ['layers', 'kinds', 'held', 'atOnce', 'seed', 'frameMs', 'pixelBudget', 'shade', 'veil', 'blobType', 'blobQuality', 'host'];
 
 /**
  * Paints the sky and keeps it going until it is stopped.
@@ -45,6 +45,8 @@ const OPTIONS = ['layers', 'kinds', 'held', 'seed', 'frameMs', 'pixelBudget', 's
  *   `TITLE_LAYERS`, each with what it changes. They are painted by their `depth`, the lowest first, and of one depth as they are listed.
  * @param {Record<string, { row?: object, make: Function, draw: Function }>} [options.kinds] Kinds of the world's own, beside the engine's.
  * @param {boolean} [options.held=false] Whether it stands still on its first frame.
+ * @param {boolean} [options.atOnce=false] Whether its first picture is painted before this returns, for a page that is only now being read;
+ *   else within the next frames.
  * @param {number} [options.seed=1709] The same seed and layers give the same picture.
  * @param {number} [options.frameMs=1000/30] The least time between two frames, milliseconds.
  * @param {number | { width: number, height: number }} [options.pixelBudget=2.6e6] The most pixels it is painted at.
@@ -61,6 +63,7 @@ export function createTitleBackdrop(canvas, options = {}) {
     layers = CLEAR_MORNING,
     kinds = {},
     held = false,
+    atOnce = false,
     seed = 1709,
     frameMs = 1000 / 30,
     pixelBudget = 2.6e6,
@@ -183,6 +186,8 @@ export function createTitleBackdrop(canvas, options = {}) {
       saveSnapshot();
     }
   });
+
+  if (atOnce && fit()) renderFrame(t0);
 
   const onResize = () => {
     if (frozen) drawStill();
