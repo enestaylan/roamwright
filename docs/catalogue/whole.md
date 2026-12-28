@@ -326,6 +326,20 @@ const horn = new THREE.Mesh(geometryOf(beastPart('goat', 'horn')), creatureMater
 
 **Gives back:** Its arrays, for `geometryOf`, without an index.
 
+## A horse for an advertisement on a screen
+
+`screenHorse` of `rendering/animals/screen-horse.js`. A horse that goes at any pace before a camera, to be filmed for screens (`rendering/light/screen-cast.js`).
+
+```js
+import { createScreenCast } from 'roamwright/rendering/light/screen-cast.js';
+import { screenHorse } from 'roamwright/rendering/animals/screen-horse.js';
+
+const cast = createScreenCast({ things: [screenHorse({ hex: 0x5a3420 }), screenHorse({ hex: 0xd8d2c6, speed: 1.5 })] });
+onFrame(seconds => cast.update(renderer, seconds));
+```
+
+**Shown by:** [times-square/actors.js](../../examples/times-square/actors.js).
+
 ## A horse that stands, grazes and walks
 
 `rigHorseAtOnce` of `rendering/animals/animal-horse-figure.js`. Horses, with or without their tack, as figures that stand near the visitor: skinned meshes on a skeleton that a gait or a pose can move.
@@ -806,7 +820,7 @@ const pool = { run: async (job, input) => jobs[job](input) };
 const made = await orderVehicles(pool, { names: ['taxi', 'bus'] });
 ```
 
-**Gives back:** The jobs by name, for `attachWorker`. **Shown by:** [times-square/life.js](../../examples/times-square/life.js).
+**Gives back:** The jobs by name, for `attachWorker`. **Shown by:** [times-square/actors.js](../../examples/times-square/actors.js), [times-square/life.js](../../examples/times-square/life.js).
 
 ## A wave of mist or magic that comes down a passage, or a gate of light adrift
 
@@ -1127,6 +1141,22 @@ const [plate, bread, sword] = buildGroup(into, [
 
 **Gives back:** The joints of each one's parts, by their names, in the rows' order.
 
+## Somebody for an advertisement, a poster or a film on a screen
+
+`createScreenActor` of `rendering/people/screen-actors.js`. People to be on screens (`rendering/light/screen-cast.js`): each made as `createPerson` makes one, in the clothes of today, moving as asked, and filmed twice, once whole and once close, where they look into the camera, turn, smile and blink.
+
+```js
+import { createScreenActor } from 'roamwright/rendering/people/screen-actors.js';
+import { createScreenCast } from 'roamwright/rendering/light/screen-cast.js';
+
+const singer = createScreenActor({ fem: true, hairStyle: 'wavy', skin: 0x8a5a3c, does: ['cheer', 'stand'], wears: [{ cut: 'dress', colour: 0xc02040 }] }),
+  walker = createScreenActor({ hairStyle: 'fade', does: ['walk'], mood: 'proud', turned: 0.4, wears: [{ cut: 'jeans', colour: 0x2a3850 }] }),
+  elder = createScreenActor({ age: 0.9, hairStyle: 'combed', smiles: 1, does: ['nod', 'stand'] });
+const cast = createScreenCast({ faces: [singer.face, elder.face], figures: [singer.figure, walker.figure] });
+```
+
+**Gives back:** `face`, `figure`, `person`. **Shown by:** [times-square/actors.js](../../examples/times-square/actors.js).
+
 ## Something dragged on a chain behind a horse, a cart or a person
 
 `createDraggedLoads` of `rendering/props/dragged-loads.js`. Loads dragged over the ground on chains behind whatever pulls them: a log behind a horse, a sledge's stones, a carcass, a boat's anchor. Each lies on its own underside, rocks from side to side with the way it has come, and stands on the ground under it, however that slopes.
@@ -1158,6 +1188,32 @@ const { buildBody } = createFigureBuilder({
   },
 });
 ```
+
+## The bodies of who is on a screen are built on a worker
+
+`screenActorJobs` of `geometry/people/screen-actor-jobs.js`. The bodies of people who are filmed for screens (`rendering/people/screen-actors.js`), built on workers: one in the clothes of today takes some tenths of a second near by, which no page that is drawn has to spare.
+
+```js
+import { screenActorJobs } from 'roamwright/geometry/people/screen-actor-jobs.js';
+
+// a world's worker: attachWorker({ port: self, jobs: { ...worldJobs(), ...screenActorJobs() } })
+const [far, near] = screenActorJobs()['screen person']({ look: { person: {}, wears: [] }, seed: 3 });
+```
+
+**Gives back:** The job by name, for `attachWorker`: `'screen person'` gives the far body and the near one of `{ look, seed }`.
+
+## The body of a horse on a screen is built on a worker
+
+`screenHorseJobs` of `geometry/animals/screen-horse-jobs.js`. The skins of a horse that is filmed for screens (`rendering/animals/screen-horse.js`), built on workers: near by it takes some tenths of a second, which no page that is drawn has to spare.
+
+```js
+import { screenHorseJobs } from 'roamwright/geometry/animals/screen-horse-jobs.js';
+
+// a world's worker: attachWorker({ port: self, jobs: { ...worldJobs(), ...screenHorseJobs() } })
+const [near, far] = screenHorseJobs()['screen horse']({ hex: 0x5a3420 });
+```
+
+**Gives back:** The job by name, for `attachWorker`: `'screen horse'` gives the two skins of `{ hex }`.
 
 ## The clothes of a world's people hung when it is built, not when they are first seen
 
