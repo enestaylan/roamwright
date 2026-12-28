@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { buildHouse } from '../geometry/towns/city-building.js';
+import { buildQuarterPiece } from '../geometry/towns/city-quarter.js';
 import { planMappedQuarter } from '../geometry/towns/mapped-quarter.js';
-import { polygonSides } from '../math/plane/polygon.js';
+import { insidePolygon, polygonSides } from '../math/plane/polygon.js';
 
 const box = (x0, x1, z0, z1) => [
   [x0, z0],
@@ -71,4 +72,26 @@ test('a crowd of outlines that share walls has no two shops side by side that se
     { houses: planned } = planMappedQuarter({ ...HILL, houses, trade: { places: [] } }),
     goods = planned.map(({ trades }) => [...Object.values(trades).flat()][0].goods);
   goods.forEach((one, i) => i && assert.notEqual(one, goods[i - 1]));
+});
+
+test('what a world puts in the streets stands on their ground, and lanterns hang out over it', () => {
+  const quarter = planMappedQuarter({
+      ...HILL,
+      things: [
+        { kind: 'tables', x: 4, z: 3, yaw: 0, seats: 3 },
+        { kind: 'parasol', x: 70, z: 3 },
+      ],
+      lanterns: { every: 9 },
+      trees: [{ x: 8, z: 5 }],
+    }),
+    { items, trees } = quarter.fittings,
+    hung = items.filter(({ kind }) => kind === 'bracket');
+  assert.equal(items[0].y, HILL.heightAt(4));
+  assert.equal(trees[0].y, HILL.heightAt(8));
+  assert.ok(hung.length >= 2);
+  for (const { x, z, ax, az } of hung)
+    for (const { footprint } of quarter.houses)
+      assert.ok(!insidePolygon(footprint, x - az * 0.5, z + ax * 0.5), 'a lantern hangs in a house');
+  assert.ok(quarter.pieces.length >= 2);
+  for (const piece of quarter.pieces) assert.ok(buildQuarterPiece(quarter, piece).faces > 0);
 });

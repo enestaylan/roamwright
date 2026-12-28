@@ -12,6 +12,8 @@ import { mulberry32 } from '../../math/numbers/random.js';
 import { SIDE, SURFACE } from '../builder/city-surface.js';
 import { beside, sectionAt } from './street-plan.js';
 import { STREET_LEVELS } from './street-kinds.js';
+import { buildParasol } from './parasol.js';
+import { buildTableSet } from './pavement-tables.js';
 
 const IRON = C(0x2b2f31),
   STEEL = C(0x8d9091),
@@ -25,13 +27,14 @@ export const FITTING_SETBACK = Object.freeze({ post: 0.55, tree: 0.95, front: 0.
 /** Half the side of the open ground round a street tree, metres. */
 export const PIT_HALF = 0.62;
 
-const LAMP = { post: 8.2, arm: 1.7, low: 4.4 };
+const LAMP = { post: 8.2, arm: 1.7, low: 4.4, bracket: 3.9, reach: 0.75 };
 
 /**
  * One thing on a pavement.
  * @typedef {object} Fitting
  * @property {string} kind What it is: `lamp`, `lantern`, `signal`, `sign`, `bin`, `bench`, `bollard`, `hydrant`, `letters`, `cabinet`,
- *   `bicycles` or `pit` (a tree's).
+ *   `bicycles` or `pit` (a tree's); and, where a world puts one, `bracket` (a lantern on an arm out of a wall `up` metres over the street), `tables` or
+ *   `parasol`, with what `buildTableSet` or `buildParasol` take besides.
  * @property {number} x Where it stands, metres; `y` its foot, `z` with `x`.
  * @property {number} ax The way along the street with the road before it; `az` with it, of length one.
  * @property {number} leg The number of its street in the plan.
@@ -165,6 +168,20 @@ function lantern(faces) {
   faces.drum([0, low + 0.4, 0], 0.13, [0.23, 0.05], 8);
   faces.use(SURFACE.lamp, WARM, 0);
   faces.drum([0, low, 0], 0.4, [0.13, 0.19], 8);
+}
+
+// An iron arm out of a wall with a lantern under its end; its place is at the foot of the wall.
+function bracket(faces, { up = LAMP.bracket }) {
+  const { reach } = LAMP;
+  faces.use(SURFACE.metal, IRON, 0.4);
+  faces.slab([-0.05, 0.05], [up - 0.3, up + 0.32], [0, 0.03], SIDE.all);
+  faces.bar([0, up + 0.22, 0.02], [0, up + 0.22, reach + 0.04], 0.018);
+  faces.bar([0, up - 0.22, 0.02], [0, up + 0.2, reach * 0.62], 0.012);
+  faces.bar([0, up + 0.22, reach], [0, up + 0.08, reach], 0.012);
+  faces.drum([0, up, reach], 0.1, [0.17, 0.04], 6);
+  faces.drum([0, up - 0.38, reach], 0.03, [0.09, 0.1], 6);
+  faces.use(SURFACE.lamp, WARM, 0);
+  faces.drum([0, up - 0.35, reach], 0.35, [0.1, 0.15], 6, false);
 }
 
 // The heads of a signal post: what looks along the street at who drives up to it, over the road on an arm where that is broad, and what
@@ -337,6 +354,9 @@ const BUILDERS = {
   bench,
   bicycles,
   pit,
+  bracket,
+  tables: (faces, { ax, az, ...set }) => buildTableSet(faces, { ...set, turn: Math.atan2(az, ax) }),
+  parasol: (faces, { ax, az, ...cloth }) => buildParasol(faces, { ...cloth, turn: Math.atan2(az, ax) }),
   bin(faces, { pick }) {
     faces.use(SURFACE.metal, pick < 0.5 ? C(0x2f3f38) : IRON, 0.6);
     faces.drum([0, 0.06, 0], 0.8, [0.23, 0.26], 10, false);
@@ -398,10 +418,14 @@ export function buildFitting(faces, item) {
 /**
  * Where the light of a lamp comes from.
  *
- * @param {Fitting} item A `lamp` or a `lantern`.
+ * @param {Fitting} item A `lamp`, a `lantern` or a `bracket`.
  * @returns {{ x: number, y: number, z: number }} The place, metres.
  */
 export function lampLight(item) {
+  if (item.kind === 'bracket') {
+    const { up = LAMP.bracket } = item;
+    return { x: item.x - item.az * LAMP.reach, y: item.y + up - 0.2, z: item.z + item.ax * LAMP.reach };
+  }
   if (item.kind === 'lantern') return { x: item.x, y: item.y + LAMP.low + 0.2, z: item.z };
   return { x: item.x - item.az * (LAMP.arm - 0.25), y: item.y + LAMP.post, z: item.z + item.ax * (LAMP.arm - 0.25) };
 }

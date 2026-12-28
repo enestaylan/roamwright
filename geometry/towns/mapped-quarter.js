@@ -30,6 +30,7 @@ import { houseLook } from './city-building.js';
 import { CROWN_HEIGHT } from './city-facade.js';
 import { CITY_STYLES } from './city-styles.js';
 import { alike, dealShops } from './quarter-houses.js';
+import { placeThings, wallLanterns } from './quarter-things.js';
 
 const STEP = 1; // metres between the places at which a side is asked what stands before it
 const TOUCH = 0.7; // metres before a side at which a neighbour is one that it stands against
@@ -239,6 +240,9 @@ function setViews(houses, houseAt) {
  * @param {Parameters<typeof dealShops>[2]} [options.trade] What shops sell here and what their signs say (`dealTrades`, shop-trades.js).
  * @param {readonly object[]} [options.landmarks=[]] What of the world's own stands among them, each in its place: `make`, `footprint`, `x`,
  *   `y`, `z`, `height`.
+ * @param {object[]} [options.things=[]] What stands in its streets: `{ kind, x, z, yaw }` and more, kinds of `buildFitting` (street-fittings.js).
+ * @param {{ every?: number, up?: number } | null} [options.lanterns=null] Lanterns on its walls: how many metres from one to the next, and how high.
+ * @param {object[]} [options.trees=[]] Its trees, `{ x, z }`, for `createStreetTrees`.
  * @returns {{ houses: object[], landmarks: object[], pieces: object[], fittings: { items: object[], trees: object[] }, heightAt: Function,
  *   seed: number }} As `planQuarter` gives it, without streets of its own: the ground is the world's. `houses`: descriptions for
  *   `buildHouse` with their middle `x`, `z`, in the order given.
@@ -253,6 +257,9 @@ export function planMappedQuarter({
   styles = CITY_STYLES,
   trade,
   landmarks = [],
+  things = [],
+  lanterns = null,
+  trees = [],
 }) {
   const random = mulberry32(seed + 31),
     { kinds } = { ...DEFAULTS, ...defaults },
@@ -268,5 +275,10 @@ export function planMappedQuarter({
   });
   setViews(planned, houseAt);
   dealShops(planned, mulberry32(seed + 977), trade);
-  return { houses: planned, landmarks: [...landmarks], pieces: [], fittings: { items: [], trees: [] }, heightAt, seed };
+  const lit = lanterns ? wallLanterns(planned, { ...lanterns, heightAt }) : [],
+    { items, pieces } = placeThings([...things, ...lit], { heightAt, random: mulberry32(seed + 53) });
+  return {
+    ...{ houses: planned, landmarks: [...landmarks], pieces, heightAt, seed },
+    fittings: { items, trees: trees.map(({ x, z, ...tree }, i) => ({ x, y: heightAt(x, z), z, pick: (i * 0.618) % 1, ...tree })) },
+  };
 }
