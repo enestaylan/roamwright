@@ -113,19 +113,19 @@ function windowRows(faces, [across, deep], [low, high], { every, rows, wide = 1.
 
 // A slender round tower with balconies and a pointed cap.
 function spire(faces, [u, out], height, stone, lead) {
-  const r = 0.62 + height * 0.021,
+  const radius = 0.62 + height * 0.021,
     rings = height > 60 ? [0.42, 0.56, 0.7] : height > 42 ? [0.5, 0.67] : [0.62],
     shaft = [
-      [r * 1.7, 0],
-      [r * 1.7, height * 0.13],
-      [r * 1.1, height * 0.19],
+      [radius * 1.7, 0],
+      [radius * 1.7, height * 0.13],
+      [radius * 1.1, height * 0.19],
     ];
   rings.forEach((share, i) => {
-    const thin = r * (1.1 - (i + 1) * 0.09);
+    const thin = radius * (1.1 - (i + 1) * 0.09);
     shaft.push(
-      [thin + r * 0.09, height * share - r * 1.4],
-      [r * 1.9, height * share],
-      [r * 1.9, height * share + 1.1],
+      [thin + radius * 0.09, height * share - radius * 1.4],
+      [radius * 1.9, height * share],
+      [radius * 1.9, height * share + 1.1],
       [thin, height * share + 1.12],
     );
   });
@@ -204,14 +204,14 @@ function domes(faces, thing, random) {
     faces.turned(middle, bowl(dome * 0.97, foot), { sides: 24, arc: [angle - 0.25, angle + 0.25] });
   }
   // little domes over the four corners, and a turret at each corner of the body
-  for (const a of [-1, 1])
-    for (const b of [-1, 1]) {
+  for (const right of [-1, 1])
+    for (const front of [-1, 1]) {
       const small = (half - waist) * 0.86;
       faces.use(SURFACE.metal, lead, 0.4);
-      faces.turned([a * (half - small * 1.1), 0, b * (half - small * 1.1)], bowl(small, low + 0.1), { sides: 14 });
+      faces.turned([right * (half - small * 1.1), 0, front * (half - small * 1.1)], bowl(small, low + 0.1), { sides: 14 });
       faces.use(SURFACE.concrete, stone, 0.4);
       faces.turned(
-        [a * waist * 0.93, 0, b * waist * 0.93],
+        [right * waist * 0.93, 0, front * waist * 0.93],
         [
           [size * 0.035, low],
           [size * 0.035, rim - 0.4],
@@ -219,7 +219,7 @@ function domes(faces, thing, random) {
         { sides: 8 },
       );
       faces.use(SURFACE.metal, lead, 0.4);
-      faces.turned([a * waist * 0.93, 0, b * waist * 0.93], bowl(size * 0.042, rim - 0.4, 1.2, 3), { sides: 8 });
+      faces.turned([right * waist * 0.93, 0, front * waist * 0.93], bowl(size * 0.042, rim - 0.4, 1.2, 3), { sides: 8 });
     }
   if (court) {
     const deep = size * 0.4,
@@ -336,25 +336,25 @@ function arches(faces, { length, height, rows = 2, stone = STONE }, heightOver) 
             u + pier + radius * (1 - Math.cos(share * Math.PI)),
             crown - radius * 1.3 + radius * Math.sin(share * Math.PI),
           ],
-          [a, b] = [at(k / 4), at((k + 1) / 4)];
+          [from, to] = [at(k / 4), at((k + 1) / 4)];
         faces.face([
-          [...a, thick],
-          [...b, thick],
-          [a[0], crown, thick],
-          [b[0], crown, thick],
+          [...from, thick],
+          [...to, thick],
+          [from[0], crown, thick],
+          [to[0], crown, thick],
         ]);
         faces.face([
-          [...b, -thick],
-          [...a, -thick],
-          [b[0], crown, -thick],
-          [a[0], crown, -thick],
+          [...to, -thick],
+          [...from, -thick],
+          [to[0], crown, -thick],
+          [from[0], crown, -thick],
         ]);
         faces.shade = 0.5;
         faces.face([
-          [...a, -thick],
-          [...b, -thick],
-          [...a, thick],
-          [...b, thick],
+          [...from, -thick],
+          [...to, -thick],
+          [...from, thick],
+          [...to, thick],
         ]);
         faces.shade = 1;
       }
@@ -366,38 +366,33 @@ function arches(faces, { length, height, rows = 2, stone = STONE }, heightOver) 
 // A house as a box with a few windows and a roof.
 function smallHouse(faces, { wide, deep, high, tiled, windows, random }) {
   const wall = C(WALLS[Math.floor(random() * WALLS.length)]),
-    [a, b] = [wide / 2, deep / 2];
+    [aside, ahead] = [wide / 2, deep / 2];
   faces.use(SURFACE.render, wall, 0.4 + random() * 0.4, Math.floor(random() * 255));
-  faces.slab([-a, a], [-7, high], [-b, b], UPRIGHT);
-  windowRows(faces, [wide, deep], [0, high], {
-    every: 3.1,
-    rows: Math.max(1, Math.round(high / 3.3)),
-    random,
-    lit: 0.22,
-    sides: 2,
-    share: windows,
-  });
+  faces.slab([-aside, aside], [-7, high], [-ahead, ahead], UPRIGHT);
+  const rows = Math.max(1, Math.round(high / 3.3));
+  windowRows(faces, [wide, deep], [0, high], { every: 3.1, rows, random, lit: 0.22, sides: 2, share: windows });
   if (random() >= tiled) {
     faces.use(SURFACE.felt, C(GREYS[Math.floor(random() * GREYS.length)]), 0.5);
-    faces.slab([-a, a], [high - 0.5, high], [-b, b], SIDE.top);
+    faces.slab([-aside, aside], [high - 0.5, high], [-ahead, ahead], SIDE.top);
     if (random() < 0.6) faces.slab([-1.6, 1.4], [high, high + 2.4], [-1.8, 1.2], UPRIGHT + SIDE.top);
     return;
   }
-  const rise = Math.min(a, b) * 0.62,
-    ridge = Math.max(0, a - b),
-    ridgeOut = Math.max(0, b - a),
-    [p, q] = [
-      [-ridge, high + rise, -ridgeOut],
-      [ridge, high + rise, ridgeOut],
-    ],
-    [e, f] = [a + 0.4, b + 0.4];
+  // four slopes that meet in a ridge along the longer side
+  const EAVES = 0.4,
+    top = high + Math.min(aside, ahead) * 0.62,
+    corner = ([right, front]) => [right * (aside + EAVES), high, front * (ahead + EAVES)],
+    ridge = ([right, front]) => [right * Math.max(0, aside - ahead), top, front * Math.max(0, ahead - aside)],
+    round = [
+      [-1, 1],
+      [1, 1],
+      [1, -1],
+      [-1, -1],
+    ];
   faces.use(SURFACE.felt, C(TILES[Math.floor(random() * TILES.length)]), 0.6);
-  const left = [-ridge, high + rise, ridgeOut],
-    right = [ridge, high + rise, -ridgeOut];
-  faces.face([[-e, high, f], [e, high, f], ridge ? left : q, q]);
-  faces.face([[e, high, f], [e, high, -f], q, right]);
-  faces.face([[e, high, -f], [-e, high, -f], right, ridge ? p : right]);
-  faces.face([[-e, high, -f], [-e, high, f], p, left]);
+  round.forEach((from, i) => {
+    const to = round[(i + 1) % 4];
+    faces.face([corner(from), corner(to), ridge(from), ridge(to)]);
+  });
 }
 
 function roofs(faces, { outline, heights = [8, 16], every = 15, tiled = 0.6, windows = 0.6 }, { heightAt, random, taken }) {
