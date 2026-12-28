@@ -134,7 +134,7 @@ export function hangOnFront(work, wall, { floors, bays, crown }) {
 }
 
 // A sign painted on a bare wall for who came along the street, before the house next door went up.
-function fadedSign({ walls, dress, level }, [u0, u1], [v0, v1]) {
+function fadedSign({ walls, dress, level, painted = SHOP_TRADES }, [u0, u1], [v0, v1]) {
   const random = mulberry32(dress.seed * 31 + 7),
     ground = FADED[dress.seed % FADED.length],
     wall = dress.wall.colour,
@@ -146,7 +146,7 @@ function fadedSign({ walls, dress, level }, [u0, u1], [v0, v1]) {
   walls.panel(u0, v0, u1, v1, 0.025);
   walls.use(dress.wall.surface, fade(C(0xd8cfb8), 0.7), 0.7, dress.seed);
   for (let i = 0; i < lines; i++) {
-    const { sign } = nameShop(SHOP_TRADES[Math.floor(random() * SHOP_TRADES.length)], random, []),
+    const { sign } = nameShop(painted[Math.floor(random() * painted.length)], random, []),
       room = u1 - u0 - 0.8,
       tall = Math.min(high * (i ? 0.62 : 1), room / textWidth(sign)),
       v = v1 - (v1 - v0) * (i ? 0.88 : 0.56);

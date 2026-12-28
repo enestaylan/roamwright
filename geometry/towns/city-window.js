@@ -34,6 +34,7 @@ const FAR_LIFT = 0.03; // metres a far pane lies off its wall
  * @property {(storey: number, bay: number, salt: number) => number} chance A number from 0 to 1 that belongs to a place on the front, so
  *   that every level of detail has the same window curtained.
  * @property {import('./city-shops.js').ShopDeals} [trades] What its shops sell; trades of its own if not given.
+ * @property {readonly import('./shop-trades.js').ShopTrade[]} [painted] The trades whose words its painted wall signs show.
  */
 
 /**

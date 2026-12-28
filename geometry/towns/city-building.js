@@ -57,6 +57,7 @@ const LEAST_TIER = 6; // metres from the edge to the middle of a part that steps
  *   its right: `[0, -1.6]` where the street falls by 1.6 m. The foot stands where the highest of its streets passes, so before a street none
  *   is over 0. Level if not given.
  * @property {import('./city-shops.js').ShopDeals} [trades] What its shops sell and what their signs say; trades of its own if not given.
+ * @property {readonly import('./shop-trades.js').ShopTrade[]} [painted] The trades whose words an old painted sign on a bare wall of it may show.
  */
 
 // The parts of a house one over another, each stepped back from the one below: [{ outline, foot, top, roles }].
@@ -122,6 +123,7 @@ export function buildHouse(spec, { level = LEVEL.near, styles = CITY_STYLES } = 
       level,
       age,
       trades: spec.trades,
+      painted: spec.painted,
       chance: (storey, bay, salt) => hash(storey, bay, salt),
     },
     tiers = tiersOf(whole, style, dress);

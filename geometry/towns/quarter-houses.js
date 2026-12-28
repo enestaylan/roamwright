@@ -25,13 +25,15 @@ export function alike(one, other) {
 
 /**
  * Gives every shop of a quarter its trade: its neighbours round the corner and over the way sell something else. A house that has its
- * `trades` keeps them.
+ * `trades` keeps them. The old signs painted on bare walls (`painted`) are of the same words.
  *
- * @param {object[]} houses Descriptions for `buildHouse` with their looks; their `trades` are filled in.
+ * @param {object[]} houses Descriptions for `buildHouse` with their looks; their `trades`, and `painted` where the options give trades, are filled in.
  * @param {() => number} random Gives the next number from 0 to 1.
  * @param {Parameters<typeof dealTrades>[2]} [options] What shops sell here and what their signs say.
  */
 export function dealShops(houses, random, options) {
+  // what is painted on a bare wall speaks the tongue of the shops
+  if (options?.trades) for (const house of houses) house.painted ??= options.trades;
   const units = houses
     .filter(house => !house.trades)
     .flatMap(house =>

@@ -76,10 +76,17 @@ const WHITE = C(0xd9d9d2),
   DARK = C(0x15181a),
   WINDOW = [0.13, 0.095, 0.055];
 
+// A lifebuoy cut through: how far from its middle, how far off the rail; its back is never seen.
+const BUOY = [
+  [[0.36, 0], [0.33, 0.07]],
+  [[0.33, 0.07], [0.24, 0.07]],
+  [[0.24, 0.07], [0.21, 0]],
+]; // prettier-ignore
+
 // Her half breadth and how high her side is, so far (-1 to 1) from her middle.
 const linesOf = ({ length, beam }) => ({
   length,
-  stations: Math.max(12, Math.round(length * 0.8)),
+  stations: Math.max(20, Math.round(length * 0.8)),
   breadthAt: t => (beam / 2) * (1 - Math.abs(t) ** 3.4) + 0.12,
   sheerAt: t => 0.0126 * length * t * t,
 });
@@ -282,15 +289,26 @@ export function layFerry(faces, form = FERRY) {
       faces.slab([a - 0.2, b + 0.2], [under, under + 0.05], [-edge, edge], SIDE.all);
     }
   }
-  // what floats if she does not: boxes and rings along her rail
-  faces.use(SURFACE.paint, C(0xc2562a), 0.5, 19);
+  // what floats if she does not: rings along her rail, white where the line is made fast
   const count = Math.max(1, Math.round((half * 2) / 6.2));
   for (let i = 0; i <= count; i++)
-    for (const side of [1, -1]) {
-      const u = (half - 2) * ((2 * i) / count - 1);
-      faces.slab([u - 0.34, u + 0.34], [upper + 0.28, upper + 0.92], [side * (edge + 0.06) - 0.05, side * (edge + 0.06) + 0.05], SIDE.all);
-    }
+    for (const side of [1, -1]) lifebuoy(faces, (half - 2) * ((2 * i) / count - 1), upper + 0.6, side * (edge + 0.06));
 }
+
+// A ring that hangs flat against the rail at `out`, its middle at `u`, `v`.
+function lifebuoy(faces, u, v, out) {
+  const around = 16,
+    look = Math.sign(out),
+    at = (k, radius, off) => {
+      const turn = (k / around) * 2 * Math.PI * look;
+      return [u + Math.cos(turn) * radius, v + Math.sin(turn) * radius, out + off * look];
+    };
+  for (let k = 0; k < around; k++) {
+    faces.use(SURFACE.paint, k % 4 ? C(0xc2562a) : WHITE, 0.5, 19);
+    for (const [[r0, o0], [r1, o1]] of BUOY) faces.face([at(k, r0, o0), at(k + 1, r0, o0), at(k, r1, o1), at(k + 1, r1, o1)]);
+  }
+}
+
 const thickOf = funnel => (funnel ? funnel.thick + 1.2 : 2);
 
 /**

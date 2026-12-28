@@ -22,6 +22,15 @@ test('a ferry of every form is as long, broad and deep as it says, and stands on
     assert.ok(high[2] - low[2] >= form.beam && high[2] - low[2] < form.beam + 1.2, `${name}: ${high[2] - low[2]} m broad`);
     assert.ok(Math.abs(low[1] + form.draught) < 0.01 && high[1] > form.upper + 4);
   }
+  // her rings look away from her on both sides
+  const faces = new CityFaces();
+  layFerry(faces);
+  const { position, normal } = faces.parts(),
+    most = Math.max(...position.filter((_, i) => i % 3 === 2));
+  const looks = [...position].flatMap((value, i) =>
+    i % 3 === 2 && Math.abs(value) > most - 0.01 ? [normal[((i - 2) / 3) * 4 + 2] * value] : [],
+  );
+  assert.ok(looks.every(look => look >= 0) && looks.some(look => look > 1));
   assert.throws(() => layFerry(new CityFaces(), { ...FERRY, wheelhouses: 'aft' }), /aft.*middle/);
 });
 

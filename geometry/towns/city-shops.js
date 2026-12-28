@@ -134,8 +134,8 @@ function buildBlade(work, { u0, u1, unit, light, deal: { badge } }, foot) {
   const { frame, view } = walls,
     size = half * 1.1,
     long = textWidth(badge) * size;
-  for (const way of [1, -1]) {
-    const at = walls.point(u + way * thick, 0, out);
+  // both places are told before the frame is turned to either side
+  for (const [way, at] of [1, -1].map(way => [way, walls.point(u + way * thick, 0, out)])) {
     walls.place({ x: at[0], y: at[1], z: at[2], ax: -frame.nx * way, az: -frame.nz * way, nx: frame.ax * way, nz: frame.az * way }, view);
     walls.use(SURFACE.paint, light.glow === GLOW.window ? [0.03, 0.03, 0.035] : [0.85, 0.83, 0.78], 0, dress.seed);
     layWriting(walls, badge, {
