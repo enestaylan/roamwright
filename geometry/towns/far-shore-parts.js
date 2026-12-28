@@ -16,18 +16,32 @@ import { SIDE, SURFACE } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
 
 const UPRIGHT = SIDE.all - SIDE.top - SIDE.bottom;
-/** The colours of what does not tell its own: its walls. */
+/** The stone of whatever is told no other, sRGB hex. */
 export const STONE = 0xb9ae9a;
-/** And its roofs. */
+/** Sheets of lead on a dome or a roof that has weathered, sRGB hex. */
 export const LEAD = 0x6f7a80;
 
-/** The frame of `CityFaces.place` for a thing that stands at a place and looks one way, its foot at `y`. */
+/**
+ * The frame of `CityFaces.place` for a thing that stands at a place and looks one way.
+ *
+ * @param {{ x: number, z: number, turn?: number }} thing Its middle, metres to the east (`x`) and to the south (`z`), and which way its front looks, radians (`turn`): 0, to +z.
+ * @param {number} y The height of its foot, metres.
+ * @returns {{ x: number, y: number, z: number, ax: number, az: number, nx: number, nz: number }} Its place, the way along its front and the way out of it.
+ */
 export const frameOf = ({ x, z, turn = 0 }, y) => {
   const [nx, nz] = [Math.sin(turn), Math.cos(turn)];
   return { x, y, z, ax: nz, az: -nx, nx, nz };
 };
 
-/** A quarter circle from its rim to its top, as a profile for `turned`; `flat` is its rise against its radius. */
+/**
+ * A quarter circle from its rim to its top, as a profile for `CityFaces.turned`.
+ *
+ * @param {number} radius Of its rim, metres.
+ * @param {number} foot The height of its rim, metres.
+ * @param {number} [flat=0.92] Its rise as a share of the radius.
+ * @param {number} [steps=6] Straight pieces from rim to top.
+ * @returns {number[][]} `[radius, height]`, from the rim up.
+ */
 export const bowl = (radius, foot, flat = 0.92, steps = 6) =>
   Array.from({ length: steps + 1 }, (_, i) => {
     const angle = (i / steps) * (Math.PI / 2);
@@ -38,8 +52,8 @@ export const bowl = (radius, foot, flat = 0.92, steps = 6) =>
  * A wall along a line, a stretch to each fall of its ground, with merlons as a row of teeth on its right, and square towers that stand out of it.
  *
  * @param {CityFaces} faces What it is built into.
- * @param {import('./far-shore.js').FarThing} words
- * @param {{ heightAt: (x: number, z: number) => number }} ground
+ * @param {import('./far-shore.js').FarThing} words `line`, `[x, z]` point by point; `height` to its walk, 9 m; `every`, metres from tower to tower, 45; `thick`, 2.4 m; `stone`, its colour.
+ * @param {{ heightAt: (x: number, z: number) => number }} ground `heightAt`, the ground's height at a point, metres.
  */
 export function farWall(faces, { line, height = 9, every = 45, thick = 2.4, stone = STONE }, { heightAt }) {
   const colour = C(stone),
@@ -75,7 +89,7 @@ export function farWall(faces, { line, height = 9, every = 45, thick = 2.4, ston
  * Rooms round a court, each under a small dome, with a porch of smaller ones before them: a school, an inn, a cloister, a hospital.
  *
  * @param {CityFaces} faces What it is built into, its frame in the middle of the court on the ground.
- * @param {import('./far-shore.js').FarThing} words `width`, `deep`, `height`, `every` (metres from one room to the next), `stone` and `roof`.
+ * @param {import('./far-shore.js').FarThing} words `width`, `deep`, `height`, `every` (metres from one room to the next), `stone` and `roof` (colours, sRGB hex).
  */
 export function farCells(faces, { width, deep = width, height = 5, every = 5.4, stone = STONE, roof = LEAD }) {
   const [aside, ahead, room] = [width / 2, deep / 2, every],

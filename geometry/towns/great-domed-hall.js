@@ -30,6 +30,7 @@ import { slenderTower } from './slender-tower.js';
 import { stoneOf } from './stonework-parts.js';
 
 const LEAD = 0x767e83,
+  IRON = 0x4a4640, // of the window grilles
   PLAIN = 1, // the detail of one that is seen across a valley: its walk has no arches, its windows are fewer
   // The sides of the hall as one stands in its door: the way each looks out, `[across, ahead]`, and its turn.
   SIDES = Object.freeze({ front: [0, 1, 0], right: [1, 0, Math.PI / 2], back: [0, -1, Math.PI], left: [-1, 0, -Math.PI / 2] }),
@@ -126,7 +127,7 @@ export const greatDomedHall = placedPart(
     function rowOf(at, across, count, up, size, tall) {
       if (count < 1) return;
       if (!isPlain) {
-        windowRows(into, { at: at.at, bone, seed, fits: { wide: across }, count, sills: [up], wide: size, high: tall, arched: true, coarse: true, bare: true, frame: 0x4a4640, sill: own.wall }); // prettier-ignore
+        windowRows(into, { at: at.at, bone, seed, fits: { wide: across }, count, sills: [up], wide: size, high: tall, arched: true, coarse: true, bare: true, frame: IRON, sill: own.wall }); // prettier-ignore
         return;
       }
       const round = size / 2,
