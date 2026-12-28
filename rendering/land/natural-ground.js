@@ -29,7 +29,12 @@ import { defaultGrainTexture } from './paved-ground.js';
 import { farRockGLSL, groundBumpGLSL, rockLeanGLSL } from './terrain-rock.js';
 
 const TONES = ['grass', 'straw', 'earth', 'stones', 'rock', 'sand'], // in their places in the shader's list
-  NO_SEA = -1e6;
+  NO_SEA = -1e6,
+  FINE = 0.45, // metres a texel of the map may cover, so that a path a metre wide has its edges
+  LEAST = 256, // texels along a side
+  MOST = { page: 1024, worker: 2048 }; // and at the most: a page that has no worker would stand still over more
+
+const texelsFor = (span, most) => Math.min(most, Math.max(LEAST, 2 ** Math.ceil(Math.log2(span / FINE))));
 
 const LOOK = /* glsl */ `#include <color_fragment>
 {
@@ -76,7 +81,7 @@ const LOOK = /* glsl */ `#include <color_fragment>
  * @param {number} [options.seed=0]
  * @param {number} [options.span=600] Metres along a side of the square that is painted; beyond it the ground goes on as it is at its edge.
  * @param {number[]} [options.middle=[0, 0]] The middle of that square, `[x, z]`.
- * @param {number} [options.texels=1024] Of the map along a side: how fine a path can be is `span / texels`.
+ * @param {number} [options.texels] Of the map along a side: how fine a path can be is `span / texels`; what the span asks for unless given.
  * @param {number | null} [options.sea=null] The height of a sea, metres, whose shore is of sand.
  * @param {THREE.Texture} [options.grain] The grain of the soil; the engine's own unless given.
  * @param {{ uDamp?: { value: number } }} [options.uniforms] Of the world's surfaces (`createBuildingStuffs`): how wet it is.
@@ -92,7 +97,7 @@ export function createNaturalGround({
   seed = 0,
   span = 600,
   middle = [0, 0],
-  texels = 1024,
+  texels,
   sea = null,
   grain = defaultGrainTexture(),
   uniforms = {},
@@ -139,13 +144,15 @@ varying vec3 vGround, vUpright; uniform sampler2D uGrain, uCover; uniform vec3 u
     const own = ++asked;
     data = { ...data, areas: [...areas, ...worn] };
     cover = createNaturalCover(data);
-    const job = { cover: data, span, middle, texels },
-      bytes = workers?.pooled()
+    const isPooled = !!workers?.pooled(),
+      side = texels ?? texelsFor(span, isPooled ? MOST.worker : MOST.page),
+      job = { cover: data, span, middle, texels: side },
+      bytes = isPooled
         ? await workers.run('natural cover', job, [], null, 2).catch(() => paintNaturalCover(job)) // a worker that fell leaves it to the page
         : paintNaturalCover(job);
     if (own !== asked) return; // painted anew meanwhile
     map.dispose(); // it was another size
-    map.image = { data: bytes, width: texels, height: texels };
+    map.image = { data: bytes, width: side, height: side };
     map.generateMipmaps = true;
     map.needsUpdate = true;
   }

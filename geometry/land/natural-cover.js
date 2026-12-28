@@ -43,10 +43,10 @@ function country([dry, damp, stony, worn], wander, grass, tones) {
 
 /** What a row of `areas` may hold: an outline (`points`), or a middle and a `radius`; what it does not say stays as the country has it. */
 export const AREA_FIELDS = Object.freeze({
-  'name?': 'text',
-  'points?': 'points', // its outline, `[[x, z], ...]`, metres
-  'x?': 'number', // or its middle
-  'z?': 'number',
+  'name?': 'text', // for whoever reads the data
+  'points?': 'points', // its outline, metres
+  'x?': 'number', // or its middle, to the east
+  'z?': 'number', // and to the south
   'radius?': 'number', // and how far it reaches from there, metres
   'soft?': 'number', // metres over which it passes into what lies round it: 3 unless given
   'dry?': 'number', // 0 to 1: green, or cured to straw
@@ -56,8 +56,8 @@ export const AREA_FIELDS = Object.freeze({
 });
 /** What a row of `ways` may hold: a path that feet have made, not a road that was laid. */
 export const WAY_FIELDS = Object.freeze({
-  'name?': 'text',
-  line: 'line', // its points in order, `[[x, z], ...]`, metres
+  'name?': 'text', // for whoever reads the data
+  line: 'line', // its points in order, metres
   'width?': 'number', // metres: 1.1 unless given
   'soft?': 'number', // metres over which the grass comes back beside it: 0.9 unless given
   'worn?': 'number', // 0 to 1: 1 unless given

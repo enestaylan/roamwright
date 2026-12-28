@@ -129,6 +129,23 @@ await createWorld({
 });
 ```
 
+**What grows on it** is a `country`: `meadow`, `steppe`, `lawn`, `heath` or `waste`. `areas` say where it is otherwise, `dry`, `damp`, `stony` or `worn`, each from 0 to 1, and `ways` are paths that feet have trodden. The ground is drawn by these rows and its grass grows by them, so a path is bare to look at and to walk on. The fields of [an area](catalogue/lists.md#an-area-of-the-land) and [a way](catalogue/lists.md#a-trodden-way) are in the lists; `grass: false` leaves the ground without blades.
+
+```js
+await createWorld({
+  ...place,
+  land: {
+    country: 'steppe',
+    tones: { earth: 0x8a6a48 },
+    areas: [
+      { x: 30, z: 20, radius: 14, damp: 0.9, dry: 0.1 }, // a green hollow
+      { points: [[-20, -8], [10, -8], [10, 9], [-20, 9]], worn: 0.9, soft: 5 }, // prettier-ignore
+    ],
+    ways: [{ line: [[-60, 30], [-10, 22], [40, 48]], width: 1.4 }], // prettier-ignore
+  },
+});
+```
+
 The kinds of trees, and all other options of each part, are in the [lists](catalogue/lists.md). Rivers, cliffs and coasts are cut into a height function by the modules under "ground" in the [catalogue](catalogue/place.md); [From map data to a world](map-data.md) begins with a real place's heights.
 
 **The roads** are lines of two points or more, `width` metres wide, of `earth` or of `cobbles`. **The houses** are a number, and then they stand along the roads, or a row each. A row needs `x` and `z`; what else it may say of itself, its forms and its measures, is in the [list of a house's fields](catalogue/lists.md#a-house).

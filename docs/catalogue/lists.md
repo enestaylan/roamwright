@@ -21,6 +21,35 @@ In `roads`.
 | `width`         | number                       | metres: 5 unless given                       |
 | `surface`       | `earth`, `cobbles`           | `earth` unless given                         |
 
+### An area of the land
+
+In `land.areas`.
+
+| Field    | Holds           | What it is                                                          |
+| -------- | --------------- | ------------------------------------------------------------------- |
+| `name`   | words           | for whoever reads the data                                          |
+| `points` | `[[x, z], ...]` | its outline, metres                                                 |
+| `x`      | number          | or its middle, to the east                                          |
+| `z`      | number          | and to the south                                                    |
+| `radius` | number          | and how far it reaches from there, metres                           |
+| `soft`   | number          | metres over which it passes into what lies round it: 3 unless given |
+| `dry`    | number          | 0 to 1: green, or cured to straw                                    |
+| `damp`   | number          | 0 to 1: rank and dark                                               |
+| `stony`  | number          | 0 to 1: its soil is stones                                          |
+| `worn`   | number          | 0 to 1: trodden until the earth lies bare                           |
+
+### A trodden way
+
+In `land.ways`.
+
+| Field           | Holds                        | What it is                                                         |
+| --------------- | ---------------------------- | ------------------------------------------------------------------ |
+| `name`          | words                        | for whoever reads the data                                         |
+| `line` (needed) | `[[x, z], ...]`, two or more | its points in order, metres                                        |
+| `width`         | number                       | metres: 1.1 unless given                                           |
+| `soft`          | number                       | metres over which the grass comes back beside it: 0.9 unless given |
+| `worn`          | number                       | 0 to 1: 1 unless given                                             |
+
 ### A house
 
 In `houses`.

@@ -33,7 +33,8 @@ import { addPageStyle, pageElement, themed } from '../../runtime/pages/page-them
 import { createCameraTrackSampler } from '../camera/camera-track.js';
 
 const FADE = 430, // milliseconds of each curtain
-  LEAST = 0.6; // metres the camera keeps over the ground
+  LEAST = 0.6, // metres the camera keeps over the ground
+  BREAST = 1.2; // metres over the ground at which a wall stops one who acts, and the lens
 
 /** The style put into the page once, with the first films. */
 export const WORLD_FILMS_CSS = `
@@ -287,4 +288,28 @@ export function createWorldFilms({
       dark.remove();
     },
   };
+}
+
+/**
+ * The stage on which the people of a world's films act, fetched only for a world that has such a film.
+ *
+ * @param {object} world What `createWorld` has made so far: its `land`, `spaces`, `sky`, `picture`, `sound`, `people` and `workers`.
+ * @param {object[]} films Those with a `cast`.
+ * @param {object} [more] For `createFilmStage`, over what the world gives it.
+ * @returns {Promise<object>} As `createFilmStage` (`rendering/films/film-stage.js`) returns it.
+ */
+export async function raiseFilmStage(world, films, { effects, ...more } = {}) {
+  const { createFilmStage } = await import('../films/film-stage.js'),
+    { land, spaces, sky, picture, people, worldGroup: parent } = world,
+    { camera, renderer, fxScene, kinds, seed, sound, workers } = world;
+  return createFilmStage({
+    ...{ films, parent, camera, renderer, fxScene, kinds, seed, sound, workers },
+    ...{ groundAt: land.groundAt, space: spaces.worldSpace },
+    // what stops a walker, and the walls that keep a flyer out, felt a little over the ground
+    collide: (x, z, radius) => spaces.collide(x, z, radius) || spaces.solids.distance(x, land.groundAt(x, z) + BREAST, z, radius) < radius,
+    ...(sky && { air: sky.env, sun: sky.sun, hemi: sky.hemi, wind: sky.wind?.wind }),
+    crowds: people?.crowds?.crowds ?? [],
+    ...more,
+    effects: { ...(picture && { sceneDepth: picture.pipeline.sceneDepth }), ...effects },
+  });
 }

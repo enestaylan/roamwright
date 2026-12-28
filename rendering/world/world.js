@@ -32,14 +32,14 @@ import { createWorldLoop } from '../../runtime/frames/world-loop.js';
 import { createLoadingBar } from '../../runtime/loading/loading-page.js';
 import { createTitlePage } from '../../runtime/loading/title-page.js';
 import { createFirstUse } from '../../runtime/loading/first-use.js';
-import { createWorldSound } from '../../runtime/sound/world-sound.js';
+import { createWorldSound, soundFromFirstTouch } from '../../runtime/sound/world-sound.js';
 import { createRenderContext } from '../gpu/context.js';
 import { disposeUniqueMeshRoots } from '../gpu/dispose-meshes.js';
 import { growGrass } from '../plants/grass-about.js';
 import { createShaderWarmup } from '../loading/shader-warmup.js';
 import { offRoads, openGround } from './open-ground.js';
 import { worldContract } from './world-contract.js';
-import { createWorldFilms } from './world-films.js';
+import { createWorldFilms, raiseFilmStage } from './world-films.js';
 import { rowsOf, worldData } from './world-data.js';
 import { raiseHouses } from './world-homes.js';
 import { standWorldLamps } from './world-lamps.js';
@@ -58,7 +58,6 @@ import { createWorldWorkers } from './world-workers.js';
 
 const LAST_STEPS = ['page', 'picture', 'first'], // of making a world, whatever its parts
   EYES = 1.7, // metres
-  BREAST = 1.2, // metres over the ground at which a wall stops one who acts, and a film's lens
   FLIGHT = 12, // over the ground, where one begins on the wing
   FIRST_FRAMES = 3, // drawn behind the title, so that all is on the card when it opens
   DAY = [6, 19], // the hours it is light, for the key that turns the day
@@ -396,33 +395,6 @@ export async function createWorld(options = {}) {
     const [x, z] = start.look;
     camera.lookAt(x, groundAt(x, z) + EYES, z);
   }
-  /** The stage of the films whose people act, fetched only for a world that has one. */
-  async function raiseStage(films, { effects, ...more }) {
-    const { createFilmStage } = await import('../films/film-stage.js'),
-      { land, spaces, sky, picture, sound, people, workers } = world;
-    return createFilmStage({
-      ...{
-        films,
-        parent: worldGroup,
-        camera,
-        renderer,
-        fxScene,
-        kinds,
-        seed,
-        sound,
-        workers,
-        groundAt: land.groundAt,
-        space: spaces.worldSpace,
-      },
-      // what stops a walker, and the walls that keep a flyer out, felt a little over the ground
-      collide: (x, z, radius) =>
-        spaces.collide(x, z, radius) || spaces.solids.distance(x, land.groundAt(x, z) + BREAST, z, radius) < radius,
-      ...(sky && { air: sky.env, sun: sky.sun, hemi: sky.hemi, wind: sky.wind?.wind }),
-      crowds: people?.crowds?.crowds ?? [],
-      ...more,
-      effects: { ...(picture && { sceneDepth: picture.pipeline.sceneDepth }), ...effects },
-    });
-  }
   const canTurnDay = () => !!world.sky?.turnTo;
   function turnDay() {
     const hour = world.sky.getHour(),
@@ -444,31 +416,19 @@ export async function createWorld(options = {}) {
         camera,
         groundAt: land.groundAt,
         host,
-        raiseStage,
+        raiseStage: (films, more) => raiseFilmStage(world, films, more),
         onChange: film => (film ? world.page.hide() : world.page.show()),
       }) ?? null;
     if (!makes.sound) return;
-    const sound = (world.sound = makes.sound({
-        camera,
-        groundAt: land.groundAt,
-        air: sky?.env ?? STILL_AIR,
-        player: world.visitor?.player ?? null,
-        homes,
-        seaLevel: land.seaLevel,
-      })),
-      touches = ['click', 'pointerup', 'keydown'],
-      still = () => touches.forEach(touch => host.removeEventListener(touch, wake, true));
-    function wake() {
-      still();
-      sound.mute?.(false);
-    }
-    // a browser lets a page sound once it was touched; the way in may have been chosen before there was a sound
-    if (host.navigator?.userActivation?.hasBeenActive) sound.mute?.(false);
-    else touches.forEach(touch => host.addEventListener(touch, wake, true));
-    undo.push(still, () => {
-      sound.mute?.(true);
-      void sound.ctx?.close?.();
+    world.sound = makes.sound({
+      camera,
+      groundAt: land.groundAt,
+      air: sky?.env ?? STILL_AIR,
+      player: world.visitor?.player ?? null,
+      homes,
+      seaLevel: land.seaLevel,
     });
+    undo.push(soundFromFirstTouch(world.sound, host));
   }
   function makePage() {
     const { spaces, visitor, land, homes, sky, quality, sound, films } = world,
