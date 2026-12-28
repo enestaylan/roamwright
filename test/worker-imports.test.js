@@ -39,6 +39,18 @@ test('each module is asked for once and given anew, with the names of the page w
   assert.match(last, /sourceURL=http:\/\/town\/worker\.js/, 'an error in it is told by its own name');
 });
 
+test('a name for a folder, and what is loaded only when asked for, are written out too', async () => {
+  Object.assign(FILES, {
+    'http://town/late.js': "/** @type {import('./no-such.js').Late} */\nexport const jobs = { late: () => import('./job.js') };\n",
+    'http://town/job.js': "import { plain } from 'town/plain.js';\nimport { gone } from 'elsewhere/gone.js';\n",
+  });
+  const entry = await workerImports('http://town/late.js', { 'town/': 'http://town/' }),
+    texts = await Promise.all(written.map(blob => blob.text()));
+  assert.deepEqual(asked, ['http://town/late.js', 'http://town/job.js', 'http://town/plain.js']);
+  assert.match(texts.at(Number(entry.slice(5))), /import\('\.\/no-such\.js'\)[^]*import\('blob:1'\)/);
+  assert.match(texts[1], /from 'blob:0'[^]*from 'elsewhere\/gone\.js'/);
+});
+
 test('a worker that is missing is told', async () => {
   await assert.rejects(workerImports('http://town/none.js', {}), /none\.js: 404/);
 });
