@@ -1231,6 +1231,19 @@ console.log(farms[0].angle, tracks[0].pts); // it looks down to the road
 
 **Gives back:** The yards, their fronts turned `angle` radians; the tracks to them, as roads; and the ground a meadow keeps off, as roads of no length.
 
+## Find what holds a frame as it is built in a drawn world
+
+`createWatchedRaise` of `runtime/loading/watched-raise.js`. Raises things in a world that is being drawn and tells of each that held a frame: it begins on a frame of its own, the frames drawn while it rises are watched, and the longest is told with its name when anyone would have seen it.
+
+```js
+import { createWatchedRaise } from 'roamwright/runtime/loading/watched-raise.js';
+
+const raise = createWatchedRaise({ isDrawn: () => true, onHeld: (id, ms) => console.log(`${id} held a frame for ${ms} ms`) });
+await raise('the mill', async () => {});
+```
+
+**Gives back:** Raises one.
+
 ## Furniture and small things on a stage, from a list, with what stops a visitor
 
 `standThings` of `geometry/props/things-on-set.js`. Things stood on a set from rows of data, each on the ground under it, with what stops a visitor handed to the set: the furniture of a hawker's place, what lies about a yard. A set is any stage that knows its ground and holds a kit (`createSetFrame`, runtime/loading/lazy-sets.js); `raiseHouses` does the same for houses.

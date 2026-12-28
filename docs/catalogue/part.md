@@ -922,6 +922,23 @@ places.pick('meadow', 0, 0, Math.random); // the place that calls now
 
 **Gives back:** `add` puts a place down, once for one voice at one spot; `release` lets a space's places go; `pick` gives any one of those within reach, or null.
 
+## A crag or a harbour's rock in the same beds as the land's cliffs
+
+`createStrataRock` of `rendering/land/strata-rock.js`. Bedded rock of any shape (a crag, a harbour's cleft, the foot of a sea wall) drawn as the land's own cliffs are: each corner is given its bed by its height, in beds of every thickness that dip, wander a little along the rock and have slipped at faults, some hard and some split in thin laminae, and how far it stands out of the water at its foot, where it is wet and dark.
+
+```js
+import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
+import { createNoise } from 'roamwright/math/numbers/noise.js';
+import { createStrataRock } from 'roamwright/rendering/land/strata-rock.js';
+
+const crag = new GeometryBuilder(),
+  rockMesh = createStrataRock({ noise: createNoise(4).vnoise, texture, palette });
+crag.box(0, 6, 0, 20, 14, 12, [0.4, 0.4, 0.4]);
+scene.add(rockMesh(crag.parts(), { water: 0.5 }));
+```
+
+**Gives back:** Makes the mesh of a builder's parts: `water` is the level at its foot, metres; `shade`, the share of the palette's lightness it takes (1), a material to each.
+
 ## A crane, a gate or an engine that works by itself
 
 `machineState` of `motion/machines/machine-work.js`. What machines do by themselves: a crane that lifts and lowers all day, a gate that opens in the morning, an engine that is wound and let go. Each is a function of the moment alone, `(state, reach) => void`: it reads the clock in `state` and writes there what the machine does now, which its parts move by (motion/machines/part-moves.js). So a film can go back, and two pages show the same. A kind has one in its row's `works`, or a list of them; one of your own is written the same way. Nothing here makes anything new in a frame. Worker-safe.
@@ -1562,6 +1579,19 @@ const { seat, rest } = crossedLegs(into, { wide: 0.55, back: 0.5 });
 slungCloth(into, { at: seat.at, fits: seat, cloth: 0x8b2f3a });
 slungCloth(into, { at: rest.at, fits: rest, cloth: 0x8b2f3a, sag: 0.02 });
 ```
+
+## A footpath that fades on rock, in a bog and at the water
+
+`createTrailWear` of `geometry/land/trail-wear.js`. How far the ground holds a foot trail's tread: it shows on earth and fades out on bare rock, in a bog's peat and at the water's edge.
+
+```js
+import { createTrailWear } from 'roamwright/geometry/land/trail-wear.js';
+
+const wear = createTrailWear({ groundAt: (x, z) => x * 0.1, depthAt: () => -20 });
+wear(4, 9); // 1: a gentle dry slope holds it
+```
+
+**Gives back:** 0 to 1, as a road's ribbon takes it (`wear`).
 
 ## A frame of posts and braces, boards for a wall, a floor or a lean-to, a ladder, a wreck's splinters
 
@@ -4382,7 +4412,7 @@ const isLevel = high - low < 0.3;
 
 ```js
 import { GB } from 'roamwright/geometry/builder/builder.js';
-import { groundRoot, rootWall } from 'roamwright/geometry/plants/root-wall.js';
+import { groundRoot, rootNet, rootWall } from 'roamwright/geometry/plants/root-wall.js';
 import { createNoise } from 'roamwright/math/numbers/noise.js';
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
 
@@ -4390,6 +4420,7 @@ const [roots, crowns] = [new GB(), new GB()],
   random = mulberry32(4);
 rootWall(roots, crowns, { from: [-10, 0], to: [10, 4], height: 7, way: 1, random, noise: createNoise(4) });
 groundRoot(roots, { x: 0, z: 9, turn: 0.4, length: 14, radius: 0.3, depth: 1, random, groundAt: () => 0 });
+rootNet(roots, { count: 40, place: random => [random() * 60 - 30, 20 + random() * 30], random, groundAt: () => 0 });
 ```
 
 ## A wall, a gate or a court sheathed in the light of a power

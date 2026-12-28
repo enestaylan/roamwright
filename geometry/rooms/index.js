@@ -16,5 +16,5 @@ export { createSpiralWalk } from './room-spiral-walk.js';
 export { HALL_OLD_STONE_TONE, HALL_STONE_TONE, HALL_WALL_THICKNESS, createStoneHalls } from './room-halls.js';
 export { PORTAL_VEIL_DEFAULTS, archHalfWidth, portalVeilArrays } from './portal-veil.js';
 export { DUST_CURTAIN_SHAPE, dustCurtainArrays } from './curtain-sheets.js';
-export { boardsInTriangles, readTops, readTopsPaced } from './board-tops.js';
+export { boardsInTriangles, readTops, readTopsOfSet, readTopsPaced } from './board-tops.js';
 export { solidsInTriangles } from './solid-tops.js';

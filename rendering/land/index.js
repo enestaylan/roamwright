@@ -6,6 +6,7 @@ export { createCrystalMaterial } from './rock-materials.js';
 export { columnRockMaterial } from './column-rock-material.js';
 export { ICE_SHADER_PARTS, createIceMaterial, createIceSheetTexture } from './ice-material.js';
 export { createStrataCliffs } from './strata-cliffs.js';
+export { STRATA_ROCK, createStrataRock } from './strata-rock.js';
 export { meshTalusStones } from './strata-talus.js';
 export { GROUND_DRAPE_FRAGMENT, createGroundDrape, createGroundDrapeMaterial } from './ground-drape.js';
 export { layRoads } from './road-ribbons.js';

@@ -140,6 +140,18 @@ export function townFrame({ id, plan, x: ox, z: oz, water }) {
 }
 
 /**
+ * A gate in the middle of each of a town's four walls, as a plan's `gates` tells them: for an inland town, whose ways come from every side.
+ * @param {number} depth - Metres from its front wall to its back wall.
+ * @returns {{ side: string, u?: number, v?: number }[]}
+ */
+export const gateInEachWall = depth => [
+  { side: 'front', u: 0 },
+  { side: 'back', u: 0 },
+  { side: 'left', v: depth / 2 },
+  { side: 'right', v: depth / 2 },
+];
+
+/**
  * Where a gate of a town's plan stands and which way leads out of it, in the town's frame: in its back wall, its left or
  * right wall, or (an inland town's) its front wall.
  * @param {TownPlan} plan - The town's plan.
