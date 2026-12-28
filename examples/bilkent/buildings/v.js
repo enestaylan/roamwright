@@ -315,6 +315,15 @@ export const views = [
   { name: 'out of the glass corner', eye: [35, 1.7, 4.8], look: [40, 1.6, -2] },
 ];
 
+/** Its name over its roof and on the maps: `h`, metres over the ground at which it stands. */
+export const place = {
+  name: 'V · Derslikler',
+  x: 79.5,
+  z: 232.4,
+  h: 18,
+  desc: 'The lecture halls V-01 to V-04, two over two: eleven rows of long desks before a stage of oak.',
+};
+
 /** What the map and the pictures tell of it. */
 export const known = [
   'outline (map)',

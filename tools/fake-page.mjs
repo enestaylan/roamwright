@@ -209,6 +209,10 @@ class FakeElement {
     for (let at = this; at && !event.isStopped; at = at.parentNode ?? at.above) at.heard[type]?.forEach(hear => hear(event));
     return event;
   }
+  dispatchEvent({ type }) {
+    this.tell(type);
+    return true;
+  }
   click() {
     this.tell('click');
   }
@@ -221,6 +225,7 @@ class FakeElement {
   getContext(kind) {
     return kind === '2d' ? (this.context ??= context2d()) : null;
   }
+  toBlob() {}
   getBoundingClientRect() {
     return { left: 0, top: 0, x: 0, y: 0, width: this.clientWidth, height: this.clientHeight };
   }
@@ -254,6 +259,11 @@ export function fakePage() {
     performance: { now: () => now },
     getComputedStyle: () => ({ flexDirection: 'row', getPropertyValue: () => '' }),
     setTimeout,
+    Path2D: class {
+      moveTo() {}
+      lineTo() {}
+      closePath() {}
+    },
     location: { pathname: '/', search: '', hash: '' },
     history: { state: null, pushState() {}, replaceState() {}, back() {} },
     ImageData: class {

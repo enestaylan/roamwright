@@ -43,6 +43,7 @@ window.world = await createWorld({
     createLaidLand({
       ...given,
       ...{ size: 256, areas, flights, grades, holes: [cellar] },
+      heightAt: () => one(file.street) ?? 0,
       base: { surface: 'grass', colour: 0x66803a, wear: 0.4 },
     }),
   build(world) {

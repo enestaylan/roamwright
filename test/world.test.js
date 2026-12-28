@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import test, { beforeEach } from 'node:test';
 import * as THREE from 'three';
 import { createWorld } from '../rendering/world/world.js';
+import { openTitle } from '../rendering/pages/open-title.js';
 import { BARE_PAGE, PAGE_PARTS, WORLD_PARTS } from '../rendering/world/world-parts.js';
 import { createKindList, defineKind } from '../runtime/kinds/kinds.js';
 import { fakePage } from '../tools/fake-page.mjs';
@@ -76,18 +77,93 @@ test('a street of ten houses and twenty people from its data alone', async () =>
   assert.equal(world.worldGroup.children.length, 0);
 });
 
-test('who enters while the world is made sees the title until the first picture is there', async () => {
-  const world = await createWorld(street),
-    entered = world.title.choose('Enter');
-  await new Promise(resolve => setTimeout(resolve, 5));
+const settled = () => new Promise(resolve => setTimeout(resolve, 5));
+
+test('the title tells each step on its one bar and goes by itself once the first picture is there', async () => {
+  const told = [],
+    say = () => told.push(body.querySelector('.ld-bar span').textContent);
+  const world = await createWorld({
+    ...street,
+    title: { sub: 'By the water' },
+    async build(_, tell) {
+      say();
+      await tell('Raising the towers');
+      say();
+    },
+  });
+  say();
+  assert.deepEqual(told, ['6 of 10 · Building the place', '7 of 11 · Raising the towers', '10 of 11 · Drawing the first picture']);
+  assert.equal(body.querySelectorAll('.ld-bar').length, 1, 'and nothing else tells of it');
+  assert.match(world.title.element.textContent, /The valleyBy the water/);
+  assert.equal(world.canvas.getAttribute('aria-label'), 'The valley', 'the world is not drawn on the title');
+  await settled();
   assert.equal(world.title.isOpen(), true, 'the title went before a picture');
+  assert.equal(world.page.element.hidden, true);
   run(9);
-  assert.equal(await entered, true);
-  assert.equal(drawn, 3);
+  await settled();
+  assert.equal(world.title.isOpen(), false);
+  assert.equal(world.page.element.hidden, false);
+  assert.equal(world.visitor.going(), 'walk');
 });
 
-test('behind its title the world is made at once, draws a few frames and waits', async () => {
-  const world = await createWorld(street);
+test('the title tells the keys of the page’s corner, the world’s own among them, unless it has lines of its own', async () => {
+  const linesOf = element => element.querySelectorAll('b').map(({ textContent }) => textContent),
+    world = await createWorld({ ...street, title: {}, keys: [['R', 'rain', () => {}]] });
+  assert.ok(linesOf(world.title.element).some(line => line.includes('R')));
+  assert.deepEqual(linesOf(world.title.element), linesOf(world.guide.element));
+  world.dispose();
+  const own = await createWorld({ ...street, title: { hints: [['Any key', 'go on']] } });
+  assert.deepEqual(linesOf(own.title.element), ['Any key']);
+  own.dispose();
+});
+
+test('a world that goes on raising houses by its frames keeps its title until they stand', async () => {
+  const world = await createWorld({
+    ...street,
+    title: {},
+    build: ({ canvas }) => (canvas.dataset.settled = 'false'),
+    onFrame: (_, { canvas }) => drawn > 11 && (canvas.dataset.settled = 'true'),
+  });
+  run(9);
+  await settled();
+  assert.equal(world.title.isOpen(), true);
+  assert.match(body.querySelector('.ld-bar span').textContent, /· Raising what stands near$/);
+  run(9);
+  await settled();
+  assert.equal(world.title.isOpen(), false);
+  assert.ok(world.took.settling >= 0);
+});
+
+test('a title that the page opened on is taken as it stands', async () => {
+  const opened = openTitle({ name: 'Haven', opening: 'One moment' }, globalThis);
+  assert.equal(opened.querySelector('.ld-bar span').textContent, 'One moment');
+  const world = await createWorld({ ...small, title: {} });
+  assert.equal(world.title.element, opened);
+  assert.equal(body.querySelectorAll('.tt-page').length, 1);
+  assert.equal(opened.querySelectorAll('.ld-bar').length, 1);
+  world.dispose();
+  assert.equal(opened.parentNode, null);
+});
+
+test('a world that cannot be made says so on its title, with a button that loads the page again', async t => {
+  t.mock.method(console, 'error', () => {});
+  const loads = [];
+  globalThis.location.reload = () => loads.push('again');
+  const broken = () => {
+    throw new Error('no ground');
+  };
+  await assert.rejects(createWorld({ ...small, title: {}, build: broken }), /no ground/);
+  await settled();
+  const element = body.querySelector('.tt-page'),
+    button = element.querySelectorAll('button').find(each => !each.hidden);
+  assert.match(element.querySelector('.ld-bar').textContent, /could not be made/);
+  assert.equal(button.textContent, 'Try again');
+  button.click();
+  assert.deepEqual(loads, ['again']);
+});
+
+test('behind a title that waits the world is made at once, draws a few frames and waits', async () => {
+  const world = await createWorld({ ...street, title: { waits: true } });
   run(9);
   assert.equal(drawn, 3);
   assert.equal(world.page.element.hidden, true);
@@ -137,7 +213,7 @@ test('a page that is all picture: its views, its keys, its map, and what a thing
       { name: 'street', eye: [-40, 1.7, 0], look: [0, 2, 0] },
     ],
   });
-  for (const part of ['title', 'buttons', 'controls']) assert.equal(world[part], null, part);
+  for (const part of ['buttons', 'controls']) assert.equal(world[part], null, part);
   assert.ok(world.map.elements.mini, 'the small map');
   assert.match(world.guide.textContent ?? world.guide.element?.textContent ?? '', /1 – 2/, 'the keys tell of the views');
   assert.equal(world.visitor.going(), null, 'the camera drifts');
@@ -431,6 +507,7 @@ test('the options told of each part are those its module takes', () => {
       houses: ['geometry/towns/home-rows', 'rendering/world/world-homes'],
       map: ['rendering/maps/world-map'],
       context: ['rendering/gpu/context'],
+      title: ['rendering/world/world-title', 'rendering/pages/open-title', 'runtime/loading/lay-title', 'runtime/loading/title-markup'],
     },
     folders = ['rendering', 'runtime', 'motion', 'geometry'];
   const index = folders.map(folder => readFileSync(new URL(`../${folder}/index.js`, import.meta.url), 'utf8')).join('\n');
@@ -461,7 +538,7 @@ function fileOf(call, folders) {
     createWorldTells: 'rendering/world/world-tells',
     createWorldNames: 'rendering/world/world-names',
     createWorldSound: 'runtime/sound/world-sound',
-    createTitlePage: 'runtime/loading/title-page',
+    createWorldTitle: 'rendering/world/world-title',
     createWorldSearch: 'runtime/search/world-search-page',
     createWorldWiki: 'runtime/wiki/world-wiki',
     createSettings: 'runtime/pages/settings-panel',

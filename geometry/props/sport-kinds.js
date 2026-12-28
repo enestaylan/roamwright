@@ -1,11 +1,13 @@
 /**
- * The recipes of a sports hall and its changing rooms: courts, hoops, nets, wall bars, weights, a running belt, lockers, benches, showers.
+ * The recipes of a sports hall and its changing rooms: courts, hoops, nets, wall bars, weights, a running belt, balls, the points of a game, lockers, benches, showers.
  *
  * @level whole
  * @module
  */
+import { ballRack, playBall } from './ball-parts.js';
 import { courtLines } from './court-lines.js';
 import { ballHoop, courtNet, playTable, pressBench, runningBelt, wallBars, weightRack } from './sport-parts.js';
+import { pointsBoard } from './telling-parts.js';
 import { changingBench, lockers, shoeRack, showerRow, tapRow } from './washroom-parts.js';
 
 /** @type {Object<string, { title: string, usual?: object, hangs?: boolean, recipe: object }>} By name, as `buildThing` takes them. */
@@ -33,6 +35,28 @@ export const SPORT = {
     title: 'Tennis net',
     usual: { wide: 12.8, high: 1.07, deep: 1, sag: 0.155, mesh: 0.09 },
     recipe: { net: { part: courtNet } },
+  },
+  playBall: {
+    takesRoom: ({ wide = 0.24 }) => ({ wide: wide * 1.05, deep: wide * 1.05, high: wide }),
+    title: 'Ball',
+    bars: false,
+    recipe: { ball: { part: playBall } },
+  },
+  ballRack: {
+    takesRoom: ({ across = 5, down = 3, ball = 0.24 }) => ({
+      wide: across * ball * 1.08 + 0.1,
+      deep: ball * 1.1,
+      high: ball * 1.45 * down + 0.15,
+    }),
+    title: 'Rack of balls',
+    recipe: { rack: { part: ballRack } },
+  },
+  pointsBoard: {
+    takesRoom: ({ wide = 2.4, high = 1.1, deep = 0.1 }) => ({ wide, deep: deep + 0.01, high, back: 0 }),
+    title: 'Board with the points of a game',
+    hangs: true,
+    bars: false,
+    recipe: { board: { part: pointsBoard } },
   },
   wallBars: {
     takesRoom: ({ bays = 3, each = 0.9, deep = 0.13, high = 2.6 }) => ({ wide: bays * each + 0.05, deep: deep + 0.05, high, back: 0 }),
