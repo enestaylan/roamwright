@@ -32,10 +32,15 @@ row(3.2 * seconds); // each frame: how far on the stroke is, radians
 import { createWalkInBuilding } from 'roamwright/rendering/premises/walk-in-building.js';
 import { createWalkInKit } from 'roamwright/rendering/premises/walk-in-kit.js';
 
+const plan = {
+  name: 'Reading room',
+  outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
+  storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [6, 8], wide: 1.8 }] } }],
+};
 const kit = createWalkInKit({ mirrored: skyTexture }),
   building = createWalkInBuilding({ plan, kit, parent: scene, spaces });
 // each frame:
-kit.update(dt, sky);
+kit.update(dt, daylight); // the sky's light now, as `updateRoomLight` takes it
 building.update(dt, { camera, bodies: [visitor] });
 ```
 
@@ -1831,17 +1836,20 @@ const folk = streetCrowd({
 `crowdedOrb` of `rendering/people/crowded-orb.js`. A hollow ball of clear stone packed with figures who writhe in it, so close that none can get away: prisoners in a jewel, souls in a phial, a drowned host in a drop of water. From outside one looks through its skin at those who press against it; from inside its wall shuts out all else. The figures are one draw, and the skin two.
 
 ```js
+import * as THREE from 'three';
 import { crowdedOrb } from 'roamwright/rendering/people/crowded-orb.js';
 import { createLitRimStone } from 'roamwright/rendering/materials/lit-rim-stone.js';
 
+const atRest = new THREE.CapsuleGeometry(0.25, 1.3, 4, 8), // one body in two attitudes, as for the stirring figures
+  strained = atRest.clone().rotateX(0.6);
 const orb = crowdedOrb(scene, {
   at: [0, 30, 0],
   radius: 18,
-  attitudes: [reaching, curled], // one body in two attitudes, as for the stirring figures
+  attitudes: [atRest, strained],
   material: createLitRimStone(),
   skin: createLitRimStone({ opacity: 0.4 }),
   wall: 0x184830,
-  clock, // { value: seconds }, wound on by the world
+  clock: { value: 0 }, // seconds, wound on by the world
 });
 ```
 
@@ -2102,10 +2110,17 @@ deep.motes.rotation.y = 0.1; // they drift as the world says
 `fitRoom` of `geometry/premises/room-fittings.js`. What stands in a room of a plan: its use (`furnishRoom`), things of its own, a hall's rising rows (`tieredHall`), built in the building's frame, with what of it stops a walker and what is walked on. Worker-safe.
 
 ```js
+import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
 import { buildCell } from 'roamwright/geometry/premises/room-faces.js';
 import { fitRoom } from 'roamwright/geometry/premises/room-fittings.js';
 
-const { floors } = buildCell(building, building.cells[0]),
+const building = readBuilding({
+    name: 'Reading room',
+    outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
+    storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [6, 8], wide: 1.8 }] } }],
+  }),
+  [room] = building.rooms,
+  { floors } = buildCell(building, building.cells[0]),
   fitted = fitRoom(building, room, floors.get(room.id));
 ```
 
@@ -2227,7 +2242,7 @@ colourOpenCountry({ sheet, tones, at: (x, z, out) => Object.assign(out, { wood: 
 import { createWalkInKit } from 'roamwright/rendering/premises/walk-in-kit.js';
 
 const kit = createWalkInKit({ mirrored: skyTexture });
-kit.update(dt, sky); // once a frame, `sky` as `updateRoomLight` takes it
+kit.update(dt, daylight); // once a frame: the sky's light now, as `updateRoomLight` takes it
 ```
 
 **Gives back:** `inside.city` for what is built of `CityFaces`, the others for `GeometryBuilder`s; `glass` the uniforms of the painted panes. **Ends:** `dispose()`.

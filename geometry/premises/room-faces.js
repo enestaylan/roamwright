@@ -3,7 +3,11 @@
  * fields small enough to carry the light that is worked out for each corner. Worker-safe.
  *
  * ```js
- * const building = readBuilding(plan),
+ * const building = readBuilding({
+ *     name: 'Reading room',
+ *     outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
+ *     storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [6, 8], wide: 1.8 }] } }],
+ *   }),
  *   { faces, windows, lamps } = buildCell(building, building.cells[0]);
  * scene.add(cityMesh(faces, createCityMaterial(cityUniforms())));
  * ```

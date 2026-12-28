@@ -163,6 +163,16 @@ const AROUND = {
   rock: () => new THREE.Texture(),
   stone: () => new THREE.Texture(),
   weave: () => new THREE.Texture(),
+  skyTexture: () => new THREE.Texture(),
+  walkers: () => [],
+  // the sky's light now, as `updateRoomLight` takes it
+  daylight: () => ({
+    ...{ day: 1, dusk: 0, wet: 0, dust: 0, nightSky: 1, time: 0 },
+    ...{ horizon: new THREE.Color(), zenith: new THREE.Color(), sunColor: new THREE.Color(), sunDir: new THREE.Vector3(0, 1, 0) },
+  }),
+  // a rock's strata, as `createStrataMaterial` tells them
+  palette: () =>
+    Object.fromEntries(['dark', 'light', 'iron', 'shale', 'dust', 'lichen', 'crust', 'snow'].map(name => [name, [0.3, 0.25, 0.2]])),
   crumple: () => new THREE.Texture(),
   tree: () => new THREE.ConeGeometry().setAttribute('color', new THREE.BufferAttribute(new Float32Array(300), 3)),
   sea: () => ({ uniforms: valuesOf() }),
