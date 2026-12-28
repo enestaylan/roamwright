@@ -30,7 +30,7 @@ import { uprightJoint } from './house-parts.js';
 import { shaded, stoneOf } from './stonework-parts.js';
 
 /** Courses of brick in a wall: the lowest `from` so high up, then one `every` so many metres, each `high`. */
-export const COURSES = Object.freeze({ from: 2.2, every: 2.4, high: 0.42, out: 0.02, stone: 0x9b624b, stuff: 'brick' });
+export const COURSES = Object.freeze({ from: 2.2, every: 2.4, high: 0.42, out: 0.02, stone: 0xb0806a, stuff: 'brick' });
 
 /**
  * How high the ground is over a part's joint, at a place told from that joint.

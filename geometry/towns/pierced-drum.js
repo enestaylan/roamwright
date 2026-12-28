@@ -76,7 +76,7 @@ const OPENING = Object.freeze({
   trimOut: 0.05,
   sill: 0,
 });
-const BAND = Object.freeze({ high: 0.5, out: 0.03, stone: 0x9a5f47, stuff: 'brick' });
+const BAND = Object.freeze({ high: 0.5, out: 0.03, stone: 0xac7d68, stuff: 'brick' });
 const ARCH = 5, // pieces to half a head
   CLOSE = 1e-3; // metres or radians within which two lines are one
 
