@@ -62,7 +62,12 @@ export const AUDIENCE = {
     usual: { wide: 10, rows: 5, deep: 0.75, rise: 0.4, base: 0.4, aisles: [] },
     recipe: { floor: { part: raisedRows, open: true, thick: 0.05, floor: 0xa9835a } },
   },
-  whiteboard: { title: 'Whiteboard', bars: false, recipe: { board: { part: writingBoard } } },
+  whiteboard: {
+    title: 'Whiteboard',
+    bars: false,
+    takesRoom: ({ wide = 2.4, high = 1.2 }) => ({ wide, deep: 0.12, high }),
+    recipe: { board: { part: writingBoard } },
+  },
   slidingBoards: {
     title: 'Sliding boards',
     bars: false,
@@ -74,6 +79,7 @@ export const AUDIENCE = {
     title: 'Blackboard',
     bars: false,
     usual: { wide: 3 },
+    takesRoom: ({ wide = 3, high = 1.2 }) => ({ wide, deep: 0.12, high }),
     recipe: { board: { part: writingBoard, surface: 0x2b463b, ink: [0xe9e6d8, 0xe9e6d8, 0xd8c26a], frame: 0x6a4a30, rim: 0.05 } },
   },
 };
