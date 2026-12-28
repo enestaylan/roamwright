@@ -20,11 +20,10 @@ import { mulberry32 } from '../../math/numbers/random.js';
 import { insidePolygon, polygonArea, polygonCentre, polygonSides } from '../../math/plane/polygon.js';
 import { houseLook } from './city-building.js';
 import { divideBlock } from './city-lots.js';
-import { shopsOf } from './city-shops.js';
 import { CITY_STYLES } from './city-styles.js';
 import { CityFaces, SURFACE } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
-import { dealTrades } from './shop-trades.js';
+import { alike, dealShops } from './quarter-houses.js';
 import { layCrossroads, layStreet, streetHeights } from './street-build.js';
 import { buildFitting, planFittings } from './street-fittings.js';
 import { STREET_KINDS, STREET_LEVELS } from './street-kinds.js';
@@ -144,14 +143,6 @@ function characterOf(block, centre, reach, random) {
   return near < 0.68 ? 'trade' : 'old';
 }
 
-// Whether two neighbours would look like one another: the same way of building in nearly the same colour, or the same height.
-function alike(one, other) {
-  if (!one || !other) return false;
-  const [a, b] = [one.look, other.look],
-    apart = a.dress.wall.colour.reduce((sum, n, i) => sum + Math.abs(n - b.dress.wall.colour[i]), 0);
-  return (a.name === b.name && apart < 0.16) || Math.abs(one.height - other.height) < 0.7;
-}
-
 function houseOn(lot, character, before, random) {
   for (let tried = 0; ; tried++) {
     const [use, ages, heights] = drawn(random, character.houses),
@@ -197,17 +188,6 @@ function setViews(houses, plan) {
       return { gap: leg.half * 2 + near + far, rise: across(house.legs[side], house.block) };
     });
   }
-}
-
-// Gives every shop of the quarter its trade: its neighbours round the corner and over the way sell something else.
-function dealShops(houses, random, options) {
-  const units = houses.flatMap(house =>
-    shopsOf(house).flatMap(({ side, frame, units }) => {
-      const deals = ((house.trades ??= house.footprint.map(() => []))[side] = []);
-      return units.map(({ u0, u1 }) => ({ x: frame.x + (frame.ax * (u0 + u1)) / 2, z: frame.z + (frame.az * (u0 + u1)) / 2, deals }));
-    }),
-  );
-  dealTrades(units, random, options).forEach((deal, i) => units[i].deals.push(deal));
 }
 
 /**
