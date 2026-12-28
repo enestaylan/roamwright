@@ -1,8 +1,8 @@
 /**
  * The grass of an open country, cell by cell round the eye: from what its ground is like at a place it says which tuft stands there, how high, how dry
  * and in what colour, and what else has its place among them: tide wrack on a shore, a wood's ferns, flowers, dead leaves where nothing grows. What
- * a tuft patch asks (`rendering/plants/plant-tuft-patch.js`). Two countries to begin from: `OPEN_GRASS.meadow`, and `OPEN_GRASS.steppe`, whose grass stands
- * in thin bunches, cured to straw. Worker-safe, and nothing is allocated for a tuft.
+ * a tuft patch asks (`rendering/plants/plant-tuft-patch.js`). Three to begin from: `OPEN_GRASS.meadow`; `OPEN_GRASS.steppe`, whose grass stands
+ * in thin bunches, cured to straw; and `OPEN_GRASS.lawn`, mown short. Worker-safe, and nothing is allocated for a tuft.
  *
  * ```js
  * import { createOpenGrass } from 'roamwright/geometry/plants/open-grass.js';
@@ -61,6 +61,18 @@ export const OPEN_GRASS = Object.freeze({
     cured: Object.freeze([0.92, 0.34]),
     fair: Object.freeze([0.62, 0.3]),
     parched: cover => cover[2] + cover[0],
+  }),
+  lawn: Object.freeze({
+    growth: Object.freeze({ short: 0.045, tall: 0.075, rank: 0.02, cover: 1, tussock: 0.7 }),
+    soil(cover, out) {
+      out.damp = cover[1] * 0.4;
+      out.dry = cover[0] * 0.5;
+      out.stones = cover[2];
+    },
+    hardpan: null,
+    cured: null,
+    fair: Object.freeze([2, 2]), // mown before anything flowers
+    parched: () => 0,
   }),
 });
 

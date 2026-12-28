@@ -1,5 +1,5 @@
 /**
- * Where the trees of a whole world may stand (world.js).
+ * Where the trees and the grass of a whole world may stand (world.js).
  *
  * @level place
  * @module
@@ -37,3 +37,11 @@ export function openGround({ groundAt, seaLevel }, homes, roads, start) {
     !(roads.length && nearestOnRoads(roads, x, z).away < VERGE) &&
     !homes.some(home => Math.hypot(home.x - x, home.z - z) < Math.hypot(home.w, home.d) / 2 + CROWN);
 }
+
+/**
+ * Whether grass may stand at a point: on no road that was laid.
+ * @param {{ line: number[][], width?: number }[]} roads
+ * @param {number} usual The width of a road that says none, metres.
+ * @returns {(x: number, z: number) => boolean}
+ */
+export const offRoads = (roads, usual) => (x, z) => !roads.some(road => nearestOnRoads([road], x, z).away < (road.width ?? usual) / 2);

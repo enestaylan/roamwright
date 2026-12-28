@@ -1,0 +1,81 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import * as THREE from 'three';
+import { COUNTRIES, createNaturalCover, paintNaturalCover } from '../geometry/land/natural-cover.js';
+import { createNaturalGround } from '../rendering/land/natural-ground.js';
+import { growGrass } from '../rendering/plants/grass-about.js';
+
+const mean = (cover, x0, z0, side = 20) => {
+  const sum = [0, 0, 0, 0],
+    here = [];
+  for (let i = 0; i < 100; i++)
+    cover.at(x0 + ((i % 10) / 10) * side, z0 + (Math.floor(i / 10) / 10) * side, here).forEach((share, k) => (sum[k] += share / 100));
+  return sum;
+};
+
+test('each country lies as it says, and rows of data lie softly over it', () => {
+  for (const country of Object.keys(COUNTRIES)) {
+    const [dry] = mean(createNaturalCover({ country }), 0, 0, 400);
+    assert.ok(Math.abs(dry - COUNTRIES[country].dry) < 0.25, `${country}: ${dry}`);
+  }
+  const cover = createNaturalCover({
+    areas: [
+      { x: 0, z: 0, radius: 10, soft: 4, worn: 1 },
+      { points: [[40, -20], [80, -20], [80, 20], [40, 20]], dry: 1, stony: 1 }, // prettier-ignore
+    ],
+    ways: [{ line: [[-60, 30], [60, 30]], width: 2 }], // prettier-ignore
+  });
+  assert.equal(cover.at(0, 0, [])[3], 1);
+  assert.equal(cover.at(0, 30, [])[3], 1);
+  assert.equal(cover.at(-40, -40, [])[3], 0);
+  assert.deepEqual(cover.at(60, 0, []).filter((_, i) => i === 0 || i === 2), [1, 1]); // prettier-ignore
+  const edge = [...Array(40)].map((_, i) => cover.at(8 + i * 0.2, 0, [])[3]);
+  assert.ok(edge.filter(share => share > 0.05 && share < 0.95).length > 8, 'it wears out over metres, not at a line');
+});
+
+test('what a worker paints is what the sampler says, and the tone follows it', () => {
+  const data = { country: 'steppe', areas: [{ x: 0, z: 0, radius: 6, worn: 1, stony: 0 }], seed: 4 },
+    map = paintNaturalCover({ cover: data, span: 32, texels: 16 }),
+    cover = createNaturalCover(data),
+    at = 4 * (8 * 16 + 8);
+  assert.deepEqual(
+    [...map.slice(at, at + 4)],
+    cover.at(1, 1, []).map(share => Math.round(share * 255)),
+  );
+  const { earth } = COUNTRIES.steppe.tones;
+  assert.deepEqual(cover.colorAt(0, 0, []).map(Math.round), [earth >> 16, (earth >> 8) & 255, earth & 255]);
+});
+
+test('a row or a country that is wrong is told in one line', () => {
+  assert.throws(() => createNaturalCover({ country: 'moon' }), /no country "moon".*heath/);
+  assert.throws(() => createNaturalCover({ areas: [{ worn: 1 }] }), /areas\[0\] has neither/);
+  assert.throws(() => createNaturalCover({ ways: [{ width: 2 }] }), /ways\[0\] has no/);
+});
+
+test('ground is painted anew where a world has since built, and the last asked for holds', async () => {
+  const ground = createNaturalGround({ span: 64, texels: 32 });
+  assert.equal(ground.cover().at(5, 5, [])[3], 0);
+  await Promise.all([ground.paint(), ground.paint([{ x: 5, z: 5, radius: 4, worn: 1 }])]);
+  assert.equal(ground.cover().at(5, 5, [])[3], 1);
+});
+
+test('grass stands on the country and not where it is worn or closed', () => {
+  const camera = new THREE.PerspectiveCamera(),
+    ground = createNaturalGround({ areas: [{ x: 0, z: 0, radius: 200, worn: 1 }] }),
+    count = options => {
+      const parent = new THREE.Group(),
+        grass = growGrass({ parent, camera, groundAt: () => 0, ...options });
+      camera.position.set(0, 1.7, 0);
+      for (let i = 0; i < 40; i++) grass.update(i / 60);
+      grass.tread(1, 1, 0.3);
+      grass.update(1);
+      grass.batch.choose(camera);
+      const stands = grass.batch.chosen().length;
+      grass.dispose();
+      return stands;
+    };
+  const meadow = count({ cover: createNaturalGround().cover });
+  assert.ok(meadow > 0);
+  assert.equal(count({ cover: ground.cover }), 0);
+  assert.equal(count({ cover: createNaturalGround().cover, clearAt: () => false }), 0);
+});
