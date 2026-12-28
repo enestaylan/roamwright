@@ -97,6 +97,8 @@ function createRain({ scene, camera, sky: { env, hemi }, wind, random }) {
  * @param {object} [options.day] More for `createDayCycle`: `orbit`, `lighting`, `shadow`, `defaultRidges` ...
  * @param {number} [options.seed=0] Decides what is left to chance; the world's own unless given.
  * @param {object | null} [options.workers=null] A pool (`createWorldWorkers`) that fills the clouds' tiles; else the page does.
+ * @param {Record<string, { value: unknown }> | null} [options.surfaces=null] The uniforms of the world's surfaces (`createBuildingStuffs`): the sky tells them of
+ *   rain, moonlight and what a pane mirrors.
  * @returns {object} `env`, the sky's state (`createDayCycle`), with `sun`, `hemi`, `wind` and `skyMask`; `update(seconds)`, once a
  *   drawn frame; `getHour()` and `setHour(hour)`, `turnTo(hour)`, which lets the sky
  *   run there; `isPassing()` and `letPass(passes)`; `setClouds(level)`, `setRain(density)`; `ready`,
@@ -116,6 +118,7 @@ export function createWorldSky({
   day = {},
   seed = 0,
   workers = null,
+  surfaces = null,
 }) {
   if (!(hour >= 0 && hour <= 24)) throw new TypeError(`createWorldSky: hour is a number from 0 to 24 (it is ${hour})`);
   if (!Object.hasOwn(CLOUD_LEVELS, clouds))
@@ -155,6 +158,7 @@ export function createWorldSky({
     here = null; // the space with this sky's weather
 
   const cycle = createDayCycle({
+      surfaceUniforms: surfaces,
       ...day,
       scene,
       camera,

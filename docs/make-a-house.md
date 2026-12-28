@@ -213,6 +213,25 @@ boxWall(into, { wide: 6, deep: 4, high: 3, storeys: 1, wall: 0xb9ae98 }); // no 
 wallDoor(into, { color: 0x3f6fae }); // and a blue door
 ```
 
+Its kinds become meshes in weathered stuffs, or in others of yours. `into.metal` takes sheets of lead, copper or tin for a roof, a dome or a finial:
+
+```js
+import { Group } from 'three';
+import { createHouseKit, createUnitShapes } from 'roamwright';
+import { TRS } from 'roamwright/geometry/builder/primitives.js';
+import { createBuildingStuffs } from 'roamwright/rendering/towns/building-stuffs.js';
+import { createHouseKitMeshes } from 'roamwright/rendering/towns/house-kit-meshes.js';
+
+const shapes = createUnitShapes(),
+  kit = createHouseKit({ shapes }).kitNew(),
+  stuffs = createBuildingStuffs({ age: 0.3 }),
+  tower = new Group();
+kit.rubble.add(shapes.cyl16, [0.42, 0.39, 0.32], TRS(0, 0, 0, 4, 6, 4));
+kit.metal.add(shapes.cone, [0.11, 0.12, 0.13], TRS(0, 6, 0, 4.6, 3, 4.6));
+createHouseKitMeshes({ materials: stuffs.materials }).kitStatic(kit, tower);
+await stuffs.ready;
+```
+
 A roof that is stood upon, or seen from close by, is laid tile by tile with `tiledSlope` (`geometry/towns/tiled-slope.js`), a hole through it where you say:
 
 ```js

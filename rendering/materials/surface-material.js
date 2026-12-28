@@ -89,7 +89,8 @@ const SCALE = 'uLook.x',
   WALL_LAMP = 'uMore.z',
   ROOF_TILE = 'uFloors.x';
 
-function defaultSurfaceUniforms() {
+/** @returns {Record<string, { value: unknown }>} The uniforms such materials read where no world gives its own: a dry day. */
+export function defaultSurfaceUniforms() {
   return {
     uNight: { value: 0 },
     uNightSky: { value: 1 },

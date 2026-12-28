@@ -207,6 +207,18 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 | `seed`        | Decides what is left to chance; the world's own unless given.                                       |
 | `material`    | What the ground is drawn with, in the colours of its points.                                        |
 
+### stuffs
+
+`createBuildingStuffs` of `rendering/towns/building-stuffs.js`.
+
+| Option    | What it is                                                                                |
+| --------- | ----------------------------------------------------------------------------------------- |
+| `seed`    | Another seed, other stones in the walls.                                                  |
+| `age`     | 0, a town just built, to 1, one long weathered in a damp air: the moss on its stone.      |
+| `looks`   | Over `STUFF_LOOKS`, by the stuff's name: `{ rubble: { scale: 0.22 } }` for larger stones. |
+| `dust`    | The dust of its streets on the feet of its walls, linear, as GLSL.                        |
+| `surface` | More for `createSurfaceMaterialFactory`: a world's own cloud shadows, lamps ...           |
+
 ### houses
 
 `standHomes` of `rendering/world/world-homes.js`.
@@ -218,8 +230,8 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 | `walls`     | What the walls are given in turn, sRGB hex.                                            |
 | `roofs`     | What the roofs are given in turn, sRGB hex.                                            |
 | `seed`      | Decides what the rows leave out.                                                       |
-| `lamplight` | What the windows shine with at night, sRGB hex.                                        |
-| `materials` | Materials by the kit's kinds, over its own.                                            |
+| `lamplight` | What the windows shine with at night, sRGB hex; lamps of oil and candles unless given. |
+| `materials` | Materials by the kit's kinds, over those.                                              |
 
 ### machines
 

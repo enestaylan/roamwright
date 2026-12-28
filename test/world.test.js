@@ -359,6 +359,7 @@ function fileOf(call, folders) {
   const names = {
     createWorldWorkers: 'rendering/world/world-workers',
     createWorldLand: 'rendering/world/world-land',
+    createBuildingStuffs: 'rendering/towns/building-stuffs',
     standWorldMachines: 'rendering/world/world-machines',
     standWorldLamps: 'rendering/world/world-lamps',
     standWorldTrees: 'rendering/world/world-trees',

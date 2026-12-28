@@ -197,6 +197,21 @@ await createWorld({
 });
 ```
 
+**What the houses are built of** has its texture, its relief and its weather from the first line: cut stone, rubble, plaster, boards, tiles, sheets of metal, canvas and panes. `age` says how weathered, `looks` changes one by its name, and `world.stuffs.materials` serves what you build yourself.
+
+```js
+import * as THREE from 'three';
+
+await createWorld({
+  ...place,
+  stuffs: { age: 0.9, looks: { rubble: { scale: 0.2 } } }, // an old damp town, its rubble of larger stones
+  build({ stuffs, worldGroup }) {
+    const well = new THREE.Mesh(new THREE.CylinderGeometry(1, 1.1, 1, 24), stuffs.surfaceMaterial({ kind: 'tri', tex: stuffs.texture('rubble'), scale: 0.4 }));
+    worldGroup.add(well); // the same stones, on a shape without colours of its own
+  },
+});
+```
+
 **A people of your own** is told in the same way, and a person's `kind` names it; `kind` beside `count` makes all the others of it. Its row says what they wear, how they are built and how they walk; what a person's own row says comes before it.
 
 ```js

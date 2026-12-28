@@ -44,6 +44,7 @@ export const WORLD_PARTS = Object.freeze({
     'seed',
     'material',
   ),
+  stuffs: row('createBuildingStuffs', 'seed', 'age', 'looks', 'dust', 'surface'),
   houses: row('standHomes', 'houses', 'styles', 'walls', 'roofs', 'seed', 'lamplight', 'materials'),
   machines: row('standWorldMachines', 'list', 'meshes'),
   lamps: row('standWorldLamps', 'list', 'every', 'color', 'light', 'reach', 'iron'),

@@ -8304,6 +8304,21 @@ walls.show(false); // struck
 
 **Gives back:** `file` adds walls, now or later, half their breadth and depth and their turn in radians; `show` says whether all of them stand.
 
+## Walls, roofs, woodwork and windows of an old town that look weathered and not like cardboard
+
+`createBuildingStuffs` of `rendering/towns/building-stuffs.js`. What a town of any time before concrete is built of, as materials ready to wear: cut stone, rubble, plaster, boards, roof tiles, sheets of lead, canvas, window panes with rooms behind them. Each has its texture and its relief, damp at its foot, runs of rain, moss where it stays wet, tiles laid anew here and there; it darkens in the rain and lights its windows at night. They are the materials of a house kit's kinds, and serve as well for a wall, a tower or a boat put together from parts.
+
+```js
+import { createBuildingStuffs } from 'roamwright/rendering/towns/building-stuffs.js';
+
+const stuffs = createBuildingStuffs({ seed: 7, age: 0.8 }), // an old, damp town
+  { stone, rubble, roof } = stuffs.materials;
+await stuffs.ready; // its textures are painted
+stuffs.update(12, 1); // each frame: the seconds gone by, and how dark it is
+```
+
+**Gives back:** `materials` by the house kit's kinds; `uniforms`, which a sky sets (`createWorldSky({ surfaces })`); `surfaceMaterial`, for one more of the same family, with `texture(name)` for its tile; `ready` once all are painted; `update`, once a frame, with how dark it is, 0 to 1, and the hour, 0 to 24, by which the lamps in the windows go out.
+
 ## Water in turmoil over one spot of a pond or a mere: something sinks, drowns or rises there
 
 `stirredWater` of `rendering/water/stirred-water.js`. A sheet of still water that something stirs from below: a few steps of it whirl, heap up and foam about one place, and the rest lies calm to the horizon. The outer squares of the same sheet are stretched, so that it is one draw and has no seam. It is drawn with a material of water that reads a stream's current (`aCurrent`, `aFlow`, `aBank`; `streamWater` of terrain and rendering/water).

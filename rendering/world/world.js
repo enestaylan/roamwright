@@ -50,6 +50,7 @@ import { standWorldPeople } from './world-people.js';
 import { createWorldPicture } from './world-picture.js';
 import { createWorldQuality } from './world-quality.js';
 import { createWorldSky } from './world-sky.js';
+import { createBuildingStuffs } from '../towns/building-stuffs.js';
 import { worldSteps } from './world-steps.js';
 import { standWorldTrees } from './world-trees.js';
 import { createWorldWorkers } from './world-workers.js';
@@ -77,6 +78,8 @@ const breath = () => new Promise(done => setTimeout(done)); // the page draws an
  * @param {{ line: number[][], name?: string, width?: number, surface?: 'earth' | 'cobbles' }[]} [options.roads=[]]
  * @param {number | object[] | object | false | Function} [options.houses] How many, along the roads; or rows of `HOME_FIELDS`; or the options of
  *   `planHomes`, with `houses` and `materials`. None unless given.
+ * @param {object | false | Function} [options.stuffs] For `createBuildingStuffs`, what they are built of: `age`, how weathered, and `looks`. Without it
+ *   they stand in plain colours.
  * @param {Record<string, object>} [options.styles] Styles for `createHouseKit`, over `HOME_STYLES`; the houses then stand in these.
  * @param {import('../../runtime/kinds/kinds.js').KindList} [options.kinds] The world's own list of kinds (`createKindList`), where a page has more than one
  *   world; else the page's, which `defineKind` tells. A house's `form` and a person's `kind` may name one, and the search finds where it stands.
@@ -131,6 +134,7 @@ export async function createWorld(options = {}) {
     context: part('context', ({ canvas, ...more }) => createRenderContext(canvas, more)),
     workers: part('workers', createWorldWorkers),
     land: part('land', createWorldLand),
+    stuffs: part('stuffs', createBuildingStuffs),
     houses: part('houses', raiseHouses),
     machines: part('machines', standWorldMachines),
     lamps: part('lamps', standWorldLamps),
@@ -232,7 +236,17 @@ export async function createWorld(options = {}) {
 
     if (makes.houses) {
       await begin('houses');
-      world.houses = makes.houses({ parent: worldGroup, roads, ground: land.groundAt, seed, waterLevel, kit: styles, kinds });
+      world.stuffs = makes.stuffs?.({ seed, workers: world.workers }) ?? null;
+      world.houses = makes.houses({
+        parent: worldGroup,
+        stuffs: world.stuffs,
+        roads,
+        ground: land.groundAt,
+        seed,
+        waterLevel,
+        kit: styles,
+        kinds,
+      });
       world.homes = world.houses.homes ?? [];
       addHouses(spaces, homeOutlines(world.homes));
     }
@@ -254,7 +268,15 @@ export async function createWorld(options = {}) {
     }
     if (makes.sky) {
       await begin('sky');
-      world.sky = makes.sky({ scene, camera, renderer, space: spaces.worldSpace, seed, workers: world.workers });
+      world.sky = makes.sky({
+        scene,
+        camera,
+        renderer,
+        space: spaces.worldSpace,
+        seed,
+        workers: world.workers,
+        surfaces: world.stuffs?.uniforms,
+      });
     }
     if (makes.people) {
       await begin('people');
@@ -268,7 +290,7 @@ export async function createWorld(options = {}) {
     makePage();
     world.loop = makeLoop();
     await build(world);
-    await Promise.all([world.trees?.ready, world.sky?.ready, world.people?.ready]);
+    await Promise.all([world.stuffs?.ready, world.trees?.ready, world.sky?.ready, world.people?.ready]);
     world.lamps?.shineOn?.(worldGroup); // on whatever stands there by now, before any of it is drawn
     await begin('picture');
     await warm();
