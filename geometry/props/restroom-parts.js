@@ -66,16 +66,16 @@ export const basinRow = definePart(
     const { basins, each, deep, high, stand, bowl, tall, apron, tap, mirror, over, single, of, color, china, metal, silver, detail } = own,
       wide = basins * each,
       spots = Array.from({ length: basins }, (_, i) => (i - (basins - 1) / 2) * each),
-      r = Math.min(bowl, each * 0.92, (deep - 0.06) * 1.2) / 2,
-      z = deep / 2 - r * 0.84 - 0.03, // the middle of the bowls
+      round = Math.min(bowl, each * 0.92, (deep - 0.06) * 1.2) / 2,
+      z = deep / 2 - round * 0.84 - 0.03, // the middle of the bowls
       side = [
         [0, 0, 0.8],
-        [r * 0.5, 0, 0.85],
-        [r * 0.82, tall * 0.4],
-        [r, tall],
-        [r * 0.93, tall],
-        [r * 0.72, tall * 0.42, 0.86],
-        [r * 0.4, tall * 0.16, 0.76],
+        [round * 0.5, 0, 0.85],
+        [round * 0.82, tall * 0.4],
+        [round, tall],
+        [round * 0.93, tall],
+        [round * 0.72, tall * 0.42, 0.86],
+        [round * 0.4, tall * 0.16, 0.76],
         [0, tall * 0.12, 0.7],
       ];
     if (stand === 'counter')
@@ -93,21 +93,21 @@ export const basinRow = definePart(
       });
     within(into, 'polished', own, builder => {
       for (const x of spots) {
-        turnedAt(builder, [x, high, z], side, { sides: sidesFor(r, detail), flat: 0.84 }, C(china));
+        turnedAt(builder, [x, high, z], side, { sides: sidesFor(round, detail), flat: 0.84 }, C(china));
         if (stand === 'column')
-          turnedAt(builder, [x, 0, z - r * 0.3], [[0, 0], [0.13, 0], [0.12, 0.03], [0.075, 0.2], [0.075, high * 0.75], [0.11, high]], { sides: sidesFor(0.12, detail) }, C(china)); // prettier-ignore
+          turnedAt(builder, [x, 0, z - round * 0.3], [[0, 0], [0.13, 0], [0.12, 0.03], [0.075, 0.2], [0.075, high * 0.75], [0.11, high]], { sides: sidesFor(0.12, detail) }, C(china)); // prettier-ignore
       }
       const { casing } = metalBench(builder, own, china);
       if (stand !== 'counter')
-        for (const x of spots) casing([x - r * 0.6, high + tall * 0.45, -deep / 2], [x + r * 0.6, high + tall, z - r * 0.6]); // the ledge it hangs by
+        for (const x of spots) casing([x - round * 0.6, high + tall * 0.45, -deep / 2], [x + round * 0.6, high + tall, z - round * 0.6]); // the ledge it hangs by
     });
     within(into, 'iron', own, builder => {
       const { tube } = metalBench(builder, own, metal),
         foot = stand === 'counter' ? high : high + tall,
-        behind = stand === 'counter' ? z - r * 0.84 - 0.045 : z - r * 0.75;
+        behind = stand === 'counter' ? z - round * 0.84 - 0.045 : z - round * 0.75;
       if (tap)
         for (const x of spots) {
-          tube([[x, foot, behind], [x, foot + tap, behind], [x, foot + tap, z - r * 0.3], [x, foot + tap - 0.04, z - r * 0.3]], { thick: 0.024, bend: 0.03 }); // prettier-ignore
+          tube([[x, foot, behind], [x, foot + tap, behind], [x, foot + tap, z - round * 0.3], [x, foot + tap - 0.04, z - round * 0.3]], { thick: 0.024, bend: 0.03 }); // prettier-ignore
           if (!detail) tube([[x, foot + tap * 0.55, behind], [x + 0.055, foot + tap * 0.6, behind]], { thick: 0.012 }); // prettier-ignore
         }
       if (stand === 'wall' && detail < 2) for (const x of spots) tube([[x, high + 0.01, z], [x, high - 0.16, z], [x, high - 0.16, -deep / 2]], { thick: 0.035, bend: 0.04, sunk: true }); // prettier-ignore
@@ -121,7 +121,7 @@ export const basinRow = definePart(
           });
       });
     return {
-      basins: spots.map(x => standAt(own, [x, high + tall * 0.12, z], r, r)),
+      basins: spots.map(x => standAt(own, [x, high + tall * 0.12, z], round, round)),
       places: spots.map(x => standAt(own, [x, 0, deep / 2 + 0.25], each, undefined, { turn: Math.PI })),
       ...(stand === 'counter' && { top: standAt(own, [0, high, 0], wide, deep) }),
     };
@@ -152,35 +152,35 @@ export const closet = definePart(
       tank = cistern === 'low' && !squat ? 0.17 : 0,
       long = deep - tank - 0.02,
       z = deep / 2 - long / 2, // the middle of the bowl
-      r = wide / 2;
+      half = wide / 2;
     within(into, 'polished', own, builder => {
       const { casing } = metalBench(builder, own, china);
       if (squat) {
-        casing([-r * 1.3, 0, -deep / 2], [r * 1.3, 0.035, deep / 2]);
-        for (const s of [-1, 1]) for (let i = 0; i < (detail ? 1 : 4); i++) casing([s * r * 0.86 - r * 0.28, 0.035, 0.02 + i * 0.05], [s * r * 0.86 + r * 0.28, detail ? 0.041 : 0.043, detail ? 0.2 : 0.05 + i * 0.05]); // prettier-ignore
+        casing([-half * 1.3, 0, -deep / 2], [half * 1.3, 0.035, deep / 2]);
+        for (const s of [-1, 1]) for (let i = 0; i < (detail ? 1 : 4); i++) casing([s * half * 0.86 - half * 0.28, 0.035, 0.02 + i * 0.05], [s * half * 0.86 + half * 0.28, detail ? 0.041 : 0.043, detail ? 0.2 : 0.05 + i * 0.05]); // prettier-ignore
       } else {
-        const inner = [[r, high - 0.02], [r * 0.99, high], [r * 0.74, high], [r * 0.66, high - 0.1, 0.85], [r * 0.3, high - 0.2, 0.65], [0, high - 0.2, 0.55]]; // prettier-ignore
+        const inner = [[half, high - 0.02], [half * 0.99, high], [half * 0.74, high], [half * 0.66, high - 0.1, 0.85], [half * 0.3, high - 0.2, 0.65], [0, high - 0.2, 0.55]]; // prettier-ignore
         turnedAt(
           builder,
           [0, 0, z],
-          [[0, 0], [r * 0.62, 0], [r * 0.6, high * 0.3], [r * 0.78, high * 0.65], ...(raised ? inner : [[r, high - 0.02], [0, high]])],
+          [[0, 0], [half * 0.62, 0], [half * 0.6, high * 0.3], [half * 0.78, high * 0.65], ...(raised ? inner : [[half, high - 0.02], [0, high]])],
           { sides, flat: long / wide },
           C(china),
         ); // prettier-ignore
-        casing([-r * 0.55, high * 0.45, -deep / 2], [r * 0.55, high, z - long * 0.3]);
-        if (tank) casing([-r * 1.02, high, -deep / 2], [r * 1.02, high + 0.36, -deep / 2 + tank], { ease: 0.012 });
+        casing([-half * 0.55, high * 0.45, -deep / 2], [half * 0.55, high, z - long * 0.3]);
+        if (tank) casing([-half * 1.02, high, -deep / 2], [half * 1.02, high + 0.36, -deep / 2 + tank], { ease: 0.012 });
       }
       if (cistern === 'high') casing([-0.22, 1.75, -deep / 2], [0.22, 2.05, -deep / 2 + 0.18], { ease: 0.012 });
     });
     if (squat)
-      within(into, 'polished', own, builder => flatPiece(builder, oval(r * 0.42, deep * 0.36, detail ? 8 : 16), { low: 0.03, high: 0.0365, ease: 0 }, C(DARK))); // prettier-ignore
+      within(into, 'polished', own, builder => flatPiece(builder, oval(half * 0.42, deep * 0.36, detail ? 8 : 16), { low: 0.03, high: 0.0365, ease: 0 }, C(DARK))); // prettier-ignore
     else {
       const hinge = z - long * 0.36,
-        shape = oval(r * 1.02, long * 0.5, detail ? 10 : 24, 0.74).map(([x, at]) => [x, at + long * 0.36]), // from its hinge on
+        shape = oval(half * 1.02, long * 0.5, detail ? 10 : 24, 0.74).map(([x, at]) => [x, at + long * 0.36]), // from its hinge on
         up = standAt(own, [0, high + 0.022, hinge]);
       within(into, lidOf, own, builder => {
         const { tube } = metalBench(builder, own, lid);
-        if (raised) tube(oval(r * 0.86, long * 0.43, detail ? 8 : 18, 0.8).map(([x, at]) => [x, high + 0.012, at + z]), { thick: 0.034, closed: true }); // prettier-ignore
+        if (raised) tube(oval(half * 0.86, long * 0.43, detail ? 8 : 18, 0.8).map(([x, at]) => [x, high + 0.012, at + z]), { thick: 0.034, closed: true }); // prettier-ignore
       });
       if (raised) up.at.multiply(standAt({}, [0, 0, 0]).at.makeRotationX(-Math.PI / 2 - 0.12));
       within(into, lidOf, { ...own, at: up.at }, builder => flatPiece(builder, shape, { low: -0.018, high: 0.008, ease: 0.008 }, C(lid)));
