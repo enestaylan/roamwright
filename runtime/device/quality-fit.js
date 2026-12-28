@@ -75,7 +75,7 @@ const HELD_BACK = 2.5, // frames that come this many times slower than they cost
  *   `byHand` is taken and left by a new page, the choice already kept, so that a page is built whole for the one or the other.
  * @param {{ level: string, share: number } | null} [options.offers] A preset of `byHand` that may be suggested, never taken by the page: where
  *   the highest preset is in time for some twenty seconds and the quickest tenth of its frames cost less than this share of one, by both the card
- *   and the script. Not the middle one: a strong card lowers its clock until its work fills the frame, but none draws faster than it can. {@link offerFor}
+ *   and the script. Not the middle one: a strong card lowers its clock until its work fills the frame, but none draws faster than it can. {@link runtime/device/quality-offer!offerFor | offerFor}
  *   gives it for a desktop, and none for a phone or a tablet.
  * The other options bind the application: its state, post-processing, the card's fences, the kept choices, and its callbacks.
  * @param {object} options.state The world's settings as they are now, with the preset in use.
