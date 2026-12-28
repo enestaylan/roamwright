@@ -80,3 +80,19 @@ test('a shape that a worker makes stands on the base when it comes, and is the o
   await statue.ready;
   assert.equal(statue.group.children.length, 1);
 });
+
+test('a figure that stands mirrored, as a person does, still shows its outside', () => {
+  const volumeOf = ({ position, index }) => {
+    const [a, b, c] = Array.from({ length: 3 }, () => new THREE.Vector3());
+    let volume = 0;
+    for (let i = 0; i < index.length; i += 3) {
+      [a, b, c].forEach((corner, k) => corner.fromArray(position, index[i + k] * 3));
+      volume += a.dot(b.cross(c)) / 6;
+    }
+    return volume;
+  };
+  const mirrored = block(1, 2, 0.5);
+  mirrored.scale.x = -1;
+  isNear(volumeOf(stillShape(block(1, 2, 0.5))), 1);
+  isNear(volumeOf(stillShape(mirrored)), 1);
+});

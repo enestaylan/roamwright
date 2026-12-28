@@ -64,8 +64,13 @@ export function stillShape(figure) {
       _n.fromBufferAttribute(attributes.normal, i).applyMatrix3(_turn).normalize().toArray(normal, (point + i) * 3); // prettier-ignore
       high = Math.max(high, _p.y);
     }
-    const all = own?.count ?? count;
-    for (let i = 0; i < all; i++) index[corner + i] = point + (own ? own.getX(i) : i);
+    const all = own?.count ?? count,
+      // what stands mirrored, as a person does, has its triangles the other way round
+      turned = at.determinant() < 0 ? [0, 2, 1] : [0, 1, 2];
+    for (let i = 0; i < all; i++) {
+      const from = i - (i % 3) + turned[i % 3];
+      index[corner + i] = point + (own ? own.getX(from) : from);
+    }
     point += count;
     corner += all;
   }

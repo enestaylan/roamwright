@@ -148,7 +148,7 @@ export function gradeCampus({ own = [], feet = [] } = {}) {
     roads: graded.filter(({ isRoad }) => isRoad),
     paths: [...graded.filter(({ isRoad, isFlight, isDoors }) => !isRoad && !isFlight && !isDoors), ...legs.filter(leg => !isSteep(leg))],
     steps: [...steps, ...steepLegs],
-    flights: [...steps, ...steepLegs].flatMap(flightsOf),
+    flights: [...steps, ...steepLegs].flatMap(flightsOf).filter(({ y0, y1 }) => Math.abs(y1 - y0) > 0.05), // the map has steps where none are
   };
 }
 

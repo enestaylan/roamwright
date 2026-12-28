@@ -156,3 +156,32 @@ export function fillGap(way, { outlines = [], lines = [], spare = 0, most = 8, o
     by = (one - other) / 2;
   return { ...way, line: line.map(([x, z]) => [x + left[0] * by, z + left[1] * by]), width: one + other };
 }
+
+/**
+ * The ground made to meet steps: a level landing at the head and the foot of each flight, as broad as it is, and the land beside it led down with it. Without them a
+ * flight stands proud of its ground at one end and digs into it at the other, wherever the land falls across it.
+ *
+ * @param {{ from: number[], to: number[], width: number, y0: number, y1: number }[]} flights As `layGround` takes them, each told how high both its ends are.
+ * @param {object} [o]
+ * @param {number} [o.long=0.8] Metres from its last step to the end of a landing. @param {number} [o.spare=0.3] Metres a landing is broader on each side.
+ * @param {number} [o.blend=2.5] Metres over which it runs out into the land. @param {number} [o.cell=0] How far apart the points are at which the land's height is held, metres:
+ *   a landing that is to be seen reaches a whole square further.
+ * @returns {object[]} Grades for `workedHeights` and for the lands that take them.
+ */
+export const landingsOf = (flights, { long = 0.8, spare = 0.3, blend = 2.5, cell = 0 } = {}) =>
+  flights.flatMap(({ from, to, width, y0, y1 }) => {
+    const run = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1,
+      [ux, uz] = [(to[0] - from[0]) / run, (to[1] - from[1]) / run],
+      half = width / 2 + spare + cell * 0.7,
+      reach = long + cell,
+      under = Math.min(cell * 0.7, run / 2), // it begins under the flight, which hides it
+      landing = ([x, z], way, y) => ({
+        ...{ y, blend, firm: true },
+        points: [[-under, -half], [-under, half], [reach, half], [reach, -half]].map(([out, side]) => [x + ux * way * out - uz * side, z + uz * way * out + ux * side]), // prettier-ignore
+      });
+    return [
+      landing(from, -1, y0),
+      landing(to, 1, y1),
+      { line: [[from[0], y0, from[1]], [to[0], y1, to[1]]], width, blend }, // prettier-ignore
+    ];
+  });

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { fillGap, footOfDoor, leadToWays } from '../geometry/ground/fitted-ways.js';
+import { fillGap, footOfDoor, leadToWays, landingsOf } from '../geometry/ground/fitted-ways.js';
+import { workedHeights } from '../geometry/ground/ground-heights.js';
 import { insidePolygon } from '../math/plane/polygon.js';
 
 const box = (x0, z0, x1, z1) => [
@@ -79,4 +80,23 @@ test('steps are as broad as the place between two beds, and keep their breadth a
   const one = fillGap(way, { outlines: [box(-9, 0, -4, 9)] });
   assert.equal(one.width, 5);
   assert.ok(Math.abs(one.line[0][0] + 1.5) < 1e-9);
+});
+
+test('steps meet a level landing at both ends, on land held at points far apart too', () => {
+  const flight = { from: [0, 0], to: [0, -2.2], width: 9, y0: 0, y1: -0.93 },
+    bare = x => x * 0.1, // the land falls across them
+    cell = 2,
+    worked = workedHeights({ heightAt: bare, grades: landingsOf([flight], { cell }) }),
+    // as a land holds it: between its points, straight
+    held = (x, z) => {
+      const [i, j] = [Math.floor(x / cell), Math.floor(z / cell)],
+        [u, w] = [x / cell - i, z / cell - j],
+        at = (a, b) => worked((i + a) * cell, (j + b) * cell);
+      return (at(0, 0) * (1 - u) + at(1, 0) * u) * (1 - w) + (at(0, 1) * (1 - u) + at(1, 1) * u) * w;
+    };
+  for (const x of [-4.4, 0, 4.4]) {
+    assert.ok(Math.abs(held(x, 0.4)) < 0.05, `head at ${x}: ${held(x, 0.4)}`);
+    assert.ok(Math.abs(held(x, -2.6) + 0.93) < 0.05, `foot at ${x}: ${held(x, -2.6)}`);
+  }
+  assert.ok(Math.abs(held(20, 0) - 2) < 1e-6); // far off the land is as it was
 });

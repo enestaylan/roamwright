@@ -102,7 +102,9 @@ export function strewPaving({ groundAt, isOpen = () => true, leaves = [], kerbs 
     count++;
   };
   const blot = (x, z, reach, tone, dark, rough = 0.35) => {
-    if (!isOpen(x, z)) return;
+    // a stain ends before what is not paving
+    const round = reach > 0.1 ? [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]] : [[0, 0]]; // prettier-ignore
+    if (!round.every(([u, w]) => isOpen(x + u * reach, z + w * reach))) return;
     const sides = reach > 0.1 ? 18 : 7,
       own = Array.from({ length: 4 }, () => [random() * TAU, rough * (0.3 + 0.7 * random())]),
       rim = k => 1 + own.reduce((sum, [phase, much], i) => sum + (sin((k / sides) * TAU * (i + 2) + phase) * much) / (i + 2), 0),

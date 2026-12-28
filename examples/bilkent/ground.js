@@ -4,7 +4,7 @@
  */
 import { groundAround } from 'roamwright/geometry/premises/around-house.js';
 import { groundUnder, readBuilding } from 'roamwright/geometry/premises/building-plan.js';
-import { footOfDoor } from 'roamwright/geometry/ground/fitted-ways.js';
+import { footOfDoor, landingsOf } from 'roamwright/geometry/ground/fitted-ways.js';
 import { roadMarks } from 'roamwright/geometry/ground/road-marks.js';
 import { wayGround } from 'roamwright/math/plane/polygon-cut.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
@@ -89,6 +89,7 @@ const laidBefore = ({ areas, flights }, { x, z }) => [
   })),
 ];
 
+const CELL = 2; // metres between the points at which the land's height is held
 const UP = 3; // metres over the land from which on a door is one to a roof or a balcony
 
 /**
@@ -104,12 +105,12 @@ export function campusGround(plans) {
     }),
     graded = (rows, spare, blend) => rows.map(({ line, width }) => ({ line, width: width + spare, blend }));
   return {
-    ...{ size: 832, cell: 2, bound: 470, heightAt: bareLand },
+    ...{ size: 832, cell: CELL, bound: 470, heightAt: bareLand },
     base: { surface: 'grass', colour: 0x7d8748, wear: 0.5, seed: 4 },
     grades: [
       ...graded(roads, 1.5, 9),
       ...graded(paths, 0.6, 6),
-      ...graded(steps, 0, 3),
+      ...landingsOf(flights, { cell: CELL }),
       ...LEVELS.map(({ points, y }) => ({ points, y, blend: 3 })),
       ...doors.flat().map(placeOf),
       ...rounds.flatMap(({ grades }) => grades),

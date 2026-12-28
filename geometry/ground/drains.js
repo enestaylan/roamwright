@@ -49,7 +49,7 @@ export function ironCover(x, z, { y, round = 0.32, square = false, turn = 0, col
             const way = turn + (k + 0.5) * (Math.PI / 2);
             return [x + Math.sin(way) * r * Math.SQRT2, z + Math.cos(way) * r * Math.SQRT2];
           })
-        : roundOutline(x, z, r),
+        : roundOutline(x, z, r, r, 24),
     layer = (r, tone, n, surface = 'metal') => ({
       ...more,
       ...{ points: outline(r), surface, colour: tone, wear: 0.8 },
