@@ -2477,7 +2477,7 @@ const stops = stopsOn(net, round, ROUND_KINDS.bus.length);
 // `createStreetTraffic({ rounds: [{ kind: ROUND_KINDS.bus, count: 3, round, stops }] })` sends three of them round
 ```
 
-**Gives back:** The junctions' numbers.
+**Gives back:** The junctions' numbers. **Shown by:** [modern-town/world.js](../../examples/modern-town/world.js).
 
 ## The same face for somebody in all their clothes and years, and faces for everybody else
 

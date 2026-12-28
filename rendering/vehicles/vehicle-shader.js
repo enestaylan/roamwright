@@ -7,6 +7,7 @@
  */
 
 import * as THREE from 'three';
+import { lampSpillRead } from '../light/lamp-light.js';
 import { BICYCLE_AT } from '../../geometry/vehicles/rider-on-bicycle.js';
 import { VEHICLE_FACE } from '../../geometry/vehicles/vehicle-mesh.js';
 import { LETTER_CELLS, letterTexels } from '../../math/textures/letter-texels.js';
@@ -57,7 +58,7 @@ export const vehicleStands = /* glsl */ `
 export const vehicleFragment = /* glsl */ `
 ${screenLightRead}uniform sampler2D uSkyMap, uLetters, uLampMap, uBeamMap; uniform vec4 uLampRect; uniform vec3 uFacing, uLampColour, uBeamRect; uniform mat3 uGlowColours; uniform float uSkyLevel, uNight, uWet;
 ${streetHeightFragment}
-flat varying int vFace; varying vec3 vMark, vPlace, vStands; flat varying vec4 vPaint, vState, vMore; flat varying vec2 vAhead;
+${lampSpillRead}flat varying int vFace; varying vec3 vMark, vPlace, vStands; flat varying vec4 vPaint, vState, vMore; flat varying vec2 vAhead;
 float hash21(vec2 p) { vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973)); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float softNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f *= f * (3.0 - 2.0 * f); return mix(mix(hash21(i), hash21(i + vec2(1.0, 0.0)), f.x), mix(hash21(i + vec2(0.0, 1.0)), hash21(i + 1.0), f.x), f.y); }
 // what a polished thing in a street sees: the road, the houses on both sides with their shops, and the sky over them, which opens along the street
@@ -101,7 +102,7 @@ vec3 lampShine(vec3 way) {
     vec3 beam = texture2D(uBeamMap, spot).rgb;
     shone += (vec3(1.5, 1.44, 1.3) * beam.r + (vec3(2.6, 0.09, 0.05) * beam.g + vec3(2.4, 0.9, 0.06) * beam.b) * 0.25) * exp(-height * 0.9) * mix(1.0, 0.5, up);
   }
-  return (shone + vec3(0.13, 0.14, 0.2)) * uNight;
+  return (shone + vec3(0.13, 0.14, 0.2) + lampSpillAt(vStands, height, way)) * uNight;
 }
 // a sign out of the picture of letters: 1 on its strokes
 float letter(vec2 at, float which) {
@@ -181,6 +182,7 @@ export function vehicleUniforms(uniforms) {
       uLampRect,
       uLampColour,
       uGlowColours,
+      uSpill,
       uBeamMap,
       uBeamRect,
     } = uniforms,
@@ -198,6 +200,7 @@ export function vehicleUniforms(uniforms) {
     uLampRect,
     uLampColour,
     uGlowColours,
+    uSpill,
     uBeamMap,
     uBeamRect,
     uScreenLight,

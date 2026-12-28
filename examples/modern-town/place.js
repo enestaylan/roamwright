@@ -31,7 +31,7 @@ export const views = [
   { name: 'quay', eye: [-38.8, 1.7, 6.1], look: [-112, 7.5, 0.5], hour: 17.4, drift: 0.3 },
   { name: 'street', eye: [-173.3, 1.7, -69.3], look: [-142.1, 4.6, -67], hour: 16.8, drift: 0.5 },
   { name: 'front', eye: [-31.2, 1.7, -3.9], look: [-52, 2.6, -8.4], hour: 16.2, drift: 0.5 },
-  { name: 'avenue', eye: [-11.6, 1.7, -91], look: [3, 15, -150], hour: 16.6, drift: 0.3 },
+  { name: 'avenue', eye: [9.5, 1.7, -75], look: [-3, 8, -150], hour: 16.6, drift: 0.3 },
   { name: 'carrier', eye: [-25, 1.4, -69.2], look: [-28.5, 0.8, -65.9], hour: 13 },
   { name: 'roofs', eye: [152, 44.4, -37.1], look: [102, 28.4, -85.1], hour: 17.3, fly: true },
   { name: 'river', eye: [-149.1, 5.4, 85.5], look: [-39.1, 19, -40], hour: 17.6, fly: true },

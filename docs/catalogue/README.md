@@ -450,6 +450,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a shark or a great fish that swims and strikes in a film](part.md#a-shark-or-a-great-fish-that-swims-and-strikes-in-a-film): `createSwimmerActing`
 - [a sharp shadow under the people a film looks at](part.md#a-sharp-shadow-under-the-people-a-film-looks-at): `createShadowMiddle`
 - [a sheet of cloth the wind has torn loose](part.md#a-sheet-of-cloth-the-wind-has-torn-loose): `createLooseCloth`
+- [a shelter where people wait for a tram or a bus](part.md#a-shelter-where-people-wait-for-a-tram-or-a-bus): `buildStop`
 - [a shield, to lean, lie or hang by itself](part.md#a-shield-to-lean-lie-or-hang-by-itself): `shield`
 - [a ship becalmed or hove to, that one walks aboard of while she moves](part.md#a-ship-becalmed-or-hove-to-that-one-walks-aboard-of-while-she-moves): `createShipAtSea`
 - [a ship that lies in the water, not on the picture of it](part.md#a-ship-that-lies-in-the-water-not-on-the-picture-of-it): `createHullWater`
@@ -599,6 +600,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [detail that comes and goes as one, though a world keeps it in several lists](part.md#detail-that-comes-and-goes-as-one-though-a-world-keeps-it-in-several-lists): `listTogether`
 - [dice or coins cast, that must fall as told](part.md#dice-or-coins-cast-that-must-fall-as-told): `createThrownThings`
 - [doors, windows, painted panels, lamps, a driver's box and a roof rail for a coach of my own](part.md#doors-windows-painted-panels-lamps-a-drivers-box-and-a-roof-rail-for-a-coach-of-my-own): `coachDoor`
+- [drops of rain that glitter in the light under street lamps](part.md#drops-of-rain-that-glitter-in-the-light-under-street-lamps): `createLampDrizzle`
 - [dry stream beds and the trails of herds over a plain](part.md#dry-stream-beds-and-the-trails-of-herds-over-a-plain): `createLandTrails`
 - [dunes laid by one wind, in a sand sea or thinly over a plain](part.md#dunes-laid-by-one-wind-in-a-sand-sea-or-thinly-over-a-plain): `createDuneField`
 - [dust and mud thrown up in the colour of the ground they come from](part.md#dust-and-mud-thrown-up-in-the-colour-of-the-ground-they-come-from): `createGroundAlbedo`

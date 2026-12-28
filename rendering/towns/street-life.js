@@ -93,6 +93,8 @@ export function addPeoples(addCrowd, figures, kindOf, told) {
  *   of the town, with their own bodies, skins, walk and ways.
  * @param {import('../../runtime/kinds/kinds.js').KindList} [o.kinds] The world's own list of kinds, where a page has more than one world.
  * @param {() => ?{ x: number, z: number, speed: number, gust: number }} [o.getWind] The wind in the streets, which their hanging hair answers (motion/weather/wind.js).
+ * @param {() => number} [o.getRain] How hard it rains, 0 to 1: who has an umbrella puts it up. If not said they are up.
+ * @param {number} [o.umbrellas] The share of them that has one with them, 0 to 1.
  * @param {{ kind: string, spots: number[][] }[]} [o.beasts=[]] Cats, dogs and hens of the street itself: a kind of `STREET_BEAST_KINDS` (motion/herds/crowd-beasts.js) or
  *   of the world's own, and `[x, z, how many, metres they stray]` for each place where some are at home.
  * @param {number} [o.heads=8] How many of the nearest have a head of their own; 0 for none.
@@ -129,6 +131,8 @@ export function createStreetLife({
   people = 'city',
   kinds,
   getWind,
+  getRain,
+  umbrellas,
   beasts = [],
   heads = 8,
   range = 1200,
@@ -160,7 +164,7 @@ export function createStreetLife({
   const crowd = createStreetPeople({
     uniforms,
     pool,
-    looks: wardrobeOf({ city, season, quarter, ages }),
+    looks: wardrobeOf({ city, season, quarter, ages, umbrellas }),
     characters,
     city,
     kinds,
@@ -179,6 +183,7 @@ export function createStreetLife({
     getLightDir: () => toSun,
     updaterOptions: {
       ...(getWind && { getWind }),
+      ...(getRain && { getRain }),
       getCastWithin: () => casts,
       getAwayShare: () => (dark ? away : 0),
       isClockTurned: () => frame < 3,

@@ -16,7 +16,8 @@
  */
 
 import { TRAM } from '../../geometry/vehicles/vehicle-kinds.js';
-import { roundThrough } from './street-lanes.js';
+import { STOP_FORM } from '../../geometry/towns/street-stop.js';
+import { roundThrough, streetLanes } from './street-lanes.js';
 
 const BEFORE_LIGHTS = 2.5, // metres a stop lies before the line one halts at
   ROOM = 8; // metres a street has to be longer than what stops in it
@@ -67,6 +68,32 @@ export function stopsOn(net, round, length, every = 2) {
     if (i % every === 0 && net.lanes[id].stop > length + ROOM) stops.set(id, net.lanes[id].stop - BEFORE_LIGHTS);
   });
   return stops;
+}
+
+const BEHIND_FRONT = 5; // metres from the front of what halts back to the middle of the shelter
+
+/**
+ * The stops of some rounds as things on the pavement, for the `stands` of `planQuarter` and `planFittings`: a stop where two rounds halt is there once.
+ *
+ * @param {ReturnType<typeof import('../../geometry/towns/street-plan.js').planStreets>} plan The plan.
+ * @param {ReturnType<typeof import('./street-lanes.js').streetLanes>} [net] Its lanes.
+ * @param {{ stops: Map<number, number> }[]} [rounds] The rounds, `quarterRounds` unless told.
+ * @param {import('../../geometry/towns/street-stop.js').StopForm} [form] How the stops are made.
+ * @returns {{ kind: 'stop', leg: number, side: number, s: number }[]} One for each, before the front of what halts there.
+ */
+export function roundStops(plan, net = streetLanes(plan), rounds = quarterRounds(plan, net), form = {}) {
+  const { long = STOP_FORM.long } = form,
+    made = new Map();
+  for (const { stops } of rounds)
+    for (const [id, at] of stops) {
+      const { leg, reversed, offset, length } = net.lanes[id],
+        { sections, aside = 0 } = plan.legs[leg],
+        [begins, ends] = [sections[0].s, sections.at(-1).s],
+        along = ((at - BEHIND_FRONT) * (ends - begins)) / length,
+        side = offset + aside > 0 ? 1 : -1;
+      made.set(`${leg},${side}`, { kind: 'stop', leg, side, s: reversed ? ends - along : begins + along, ...form, long });
+    }
+  return [...made.values()];
 }
 
 /**

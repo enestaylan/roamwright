@@ -49,6 +49,7 @@ const _cc = new THREE.Color();
  * @param {() => number} config.getTime The clock, seconds.
  * @param {() => ?{ x: number, z: number, speed: number, gust: number }} [config.getWind] The wind where the eye is (motion/weather/wind.js), which their hanging hair
  *   and their cloaks answer; null indoors. Still air by default.
+ * @param {() => number} [config.getRain] How hard it rains, 0 to 1: those who have an umbrella put it up. If not said they walk with it up.
  * @param {() => number} [config.getFrame] The number of the frame.
  * @param {() => boolean} [config.getShadowsEnabled] Whether anything casts shadows now.
  * @param {() => THREE.Vector3} config.getLightDir The direction towards the sun or moon.
@@ -94,6 +95,7 @@ export function createCrowdUpdater({
   renderer = null,
   getTime,
   getWind = () => null,
+  getRain = () => 1,
   getFrame = () => 0,
   getShadowsEnabled = () => !!renderer?.shadowMap?.enabled,
   getLightDir,
@@ -146,6 +148,7 @@ export function createCrowdUpdater({
 
   let currentSpace = null,
     currentWind = null,
+    currentRain = 1,
     currentLight = null,
     currentWater = 0,
     currentShadowRange = 120,
@@ -167,6 +170,7 @@ export function createCrowdUpdater({
     const eye = camera.position;
     currentSpace = getSpace();
     currentWind = getWind();
+    currentRain = getRain();
     currentLight = getLightDir();
     currentWater = getWaterLevel();
     currentShadowRange = getShadowRange();
@@ -329,6 +333,7 @@ export function createCrowdUpdater({
         motion.yaw = member.dir;
         motion.kind = kind;
         motion.wind = currentWind;
+        motion.rain = currentRain;
         motion.stage = alarms.stage;
         motion.alarm = alarms.agitationAt(x, z, t);
         motion.start = alarms.startOf(x, z, t, member.ph);
