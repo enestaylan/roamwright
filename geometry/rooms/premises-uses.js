@@ -1,6 +1,6 @@
 /**
  * Rooms where many are fed, meet, measure and speak to those far away: a dining hall, the room its food is given out in, a large kitchen, a
- * room to meet in, a laboratory of electronics, a studio. Each a list as `ROOM_USES` has it, for `furnishRoom`; the front wall, +z, has the
+ * room to meet in, a laboratory of electronics, a studio, a washroom. Each a list as `ROOM_USES` has it, for `furnishRoom`; the front wall, +z, has the
  * door. Told less room they hold less.
  *
  * ```js
@@ -158,5 +158,14 @@ export const PREMISES_USES = {
     },
     { thing: 'steelShelves', against: 'right', along: 0.3 },
     { thing: 'exitSign', against: 'front', along: 0.05, off: 0, up: 2.2 },
+  ],
+  washroom: [
+    { thing: 'cubicles', against: 'back', along: 0.5, off: 0, told: { across: 2 } },
+    { thing: 'cubicles', next: 0.05, least: 18, told: { across: 1, ajar: 0 } },
+    { thing: 'washbasins', against: 'left', along: 0.05, off: 0, told: { basins: 2 } },
+    { thing: 'handDryer', against: 'front', along: 0.98, off: 0, flat: true },
+    { thing: 'towelBox', against: 'right', along: 0.5, off: 0, flat: true },
+    { thing: 'washbasins', against: 'right', along: 0.95, off: 0, least: 20, told: { basins: 2 } },
+    { thing: 'basket', against: 'right', along: 0.3 },
   ],
 };
