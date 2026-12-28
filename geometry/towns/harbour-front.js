@@ -78,3 +78,32 @@ export function quayDeck(frame, half, top, apron = HARBOUR_WATERFRONT.apron, at 
   const [x, z] = at ? frame.world(at[0], at[1] + apron / 2 - 1.1) : frame.world(0, apron / 2 - 1.1);
   return { surface: 'stone', x, z, hx: half, hz: apron / 2 + 1.1, c: Math.cos(frame.yaw), s: Math.sin(frame.yaw), y: top };
 }
+
+/**
+ * Calls `moor` at staggered berths down alternate sides of a pier. Boats face out to sea.
+ *
+ * ```js
+ * const boats = [];
+ * pierBerths({ world: (u, v) => [u, -v], water: 2, yaw: 0 }, { u: 8, craft: 4 }, (...at) => boats.push(at));
+ * ```
+ *
+ * @need moor a file of small boats beside a pier
+ * @param {{ world: Function, water: number, yaw: number }} frame The port's world(along, inland), water height in metres and heading in radians.
+ * @param {object} pier
+ * @param {number} pier.u Metres along the quay.
+ * @param {number} [pier.v=0] Metres inland to its edge.
+ * @param {number} [pier.craft=3] Number of boats.
+ * @param {(x: number, y: number, z: number, yaw: number) => void} moor Receives each berth in world coordinates.
+ * @param {object} [spacing]
+ * @param {number} [spacing.first=9] Metres out to the first berth.
+ * @param {number} [spacing.gap=14] Metres between berths on the same side.
+ * @param {number} [spacing.off=3.3] Metres off the centre line.
+ */
+export function pierBerths(frame, { u, v = 0, craft = 3 }, moor, { first = 9, gap = 14, off = 3.3 } = {}) {
+  for (let i = 0; i < craft; i++) {
+    const side = i % 2 ? -1 : 1,
+      out = first + Math.floor(i / 2) * gap + (i % 2) * gap * 0.5,
+      [x, z] = frame.world(u + side * off, v - out);
+    moor(x, frame.water, z, frame.yaw);
+  }
+}

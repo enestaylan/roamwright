@@ -363,6 +363,33 @@ test('the hands of one who stands listening beside a table never start at once',
   }
 });
 
+test('hands at rest by a rail and a post under it gather their speed as a flinch lifts them over', () => {
+  // a rail over the head of a post, breast-high, and one who leans there at an angle to both
+  const tops = [
+    { x: 0.626, z: -1.44, hx: 1.05, hz: 0.084, c: 0, s: -1, top: 1.2417, under: 1.0737, thin: false },
+    { x: 0.537, z: -1.084, hx: 0.2366, hz: 0.0656, c: 0.2097, s: -0.9778, top: 1.198, under: 0.077, thin: false },
+  ];
+  for (const seed of [0.1, 0.3, 0.5, 0.7, 0.9]) {
+    const { clock, motion } = pipeline({ tops: () => tops }),
+      a = person({ ...LOOK, h: 1.056 }, { x: 0, z: 0, yaw: 2.70185, seed }),
+      was = {},
+      pace = { handL: 9, handR: 9 };
+    a.pose = 'lean';
+    play(motion, [a], 3, clock);
+    motion.startAct(a, 'flinch');
+    for (let frame = 0; frame < 40; frame++) {
+      for (const hand of ['handL', 'handR']) {
+        const at = world(a[hand]),
+          speed = was[hand] ? at.distanceTo(was[hand]) / DT : 0;
+        assert.ok(pace[hand] > 0.15 || speed < 1.6, `seed ${seed}: ${hand} goes from rest to ${speed.toFixed(1)} m/s, frame ${frame}`);
+        if (was[hand]) pace[hand] = speed;
+        was[hand] = at;
+      }
+      play(motion, [a], DT, clock);
+    }
+  }
+});
+
 test('who walks up to a chair and sits down on it is not pushed away from its seat', () => {
   for (const h of [0.75, 1, 1.1]) {
     const seat = furnitureTop({ x: 0, z: 0, hx: 0.23, hz: 0.22, top: 0.47, under: 0.42 }),

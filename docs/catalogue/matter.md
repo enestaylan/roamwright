@@ -823,6 +823,18 @@ const { uniforms, packedShadowGLSL } = createCloudField(),
   ground = createCountryGroundMaterial({ grain, clouds: { uniforms, shadeGLSL: packedShadowGLSL } });
 ```
 
+## Put a printed map's coast, roads and mountains into a land's metres
+
+`createMapWindow` of `math/plane/map-window.js`. A window of a map, laid out as a square of ground: what turns the map's own units into that land's metres, so that a coast, a road or a mountain is written down as it is read off the map. North is -z, and up on the map.
+
+```js
+import { createMapWindow } from 'roamwright/math/plane/map-window.js';
+
+const { at, anchor, path, metres } = createMapWindow({ x: 100, y: 40, span: 200 }, { size: 4000, centre: { x: 0, z: 0 } });
+at(200, 140); // [0, 0], the middle
+metres(5); // 100
+```
+
 ## Rows of a grid baked on a worker and put back in their place
 
 `cutRows` of `runtime/workers/grid-rows.js`. Rows of baked grids, cut out to be sent from a worker and put back in their place on the page. A grid is a typed array of `rows` rows, with any number of values to a row (a height, three of a normal, four of a cover).

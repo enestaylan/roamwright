@@ -151,8 +151,8 @@ export { buildRibbedTent } from './ribbed-tent.js';
 export { createTrench } from './passage-path.js';
 export { buildPassage } from './passage-cut.js';
 export { createQuayMasonry } from './quay-masonry.js';
-export { buildGangway } from './harbour-gangway.js';
-export { CRANE_EDGE, HARBOUR_WATERFRONT, bollardsAlong, craneX, mooringRing, quayDeck } from './harbour-front.js';
+export { buildGangway, layPlank } from './harbour-gangway.js';
+export { CRANE_EDGE, HARBOUR_WATERFRONT, bollardsAlong, craneX, mooringRing, pierBerths, quayDeck } from './harbour-front.js';
 export { createHarbourKit } from './harbour-kit.js';
 export {
   CAMP_DEFAULTS,
@@ -174,7 +174,7 @@ export { BURNED_QUAY, burnedPier, quayDebris } from './burned-quay.js';
 export { sootWalls, WALL_SOOT } from './burned-walls.js';
 export { DRY_CONDUIT, conduitRun } from './dry-conduit.js';
 export { buildTimberBay } from './timber-bay.js';
-export { buildClayKiln } from './clay-kiln.js';
+export { buildClayKiln, buildClayOven } from './clay-kiln.js';
 export { ASHLAR_COURSE, COLUMN_DRUM, buildAshlarWall, buildColumnDrum, buildFlagstones } from './ruins-masonry.js';
 export {
   HOME_FIELDS,
@@ -197,3 +197,6 @@ export { buildEmbankment } from './city-embankment.js';
 export { GOODS } from './shop-trades.js';
 export { houseGlows } from './city-shops.js';
 export { createWallCells } from './wall-cells.js';
+export { createRoofCells, outlineTown } from './roof-cells.js';
+export { BEACH_PALMS, growBeachPalms, growTownGroves } from './town-groves.js';
+export { raiseTownYards } from './town-yards.js';
