@@ -9,6 +9,9 @@
 import { SURFACE } from '../../geometry/builder/city-surface.js';
 import { readStreetHeight, streetHeightFragment, streetHeightVertex } from './street-heights.js';
 
+/** Up to how many metres over its floor a face indoors tells how high it is (`CityFaces.panel`, `seen`). */
+export const INDOOR_REACH = 5;
+
 const is = name => `kind == ${SURFACE[name]}`;
 
 /**
@@ -21,7 +24,7 @@ uniform mat4 uMirrorAt;
 uniform vec4 uLampRect;
 uniform vec3 uLampColour, uBeamRect;
 uniform mat3 uGlowColours;
-uniform float uWet, uNight, uMirrorOn, uPolish, uPlain;
+uniform float uWet, uNight, uMirrorOn, uPolish, uPlain, uIndoors;
 ${streetHeightFragment}
 varying vec4 vPaint; varying vec2 vAlong; varying vec2 vSeen; flat varying vec2 vMade;
 float cityGloss, cityMetal, cityGlow, cityRough, cityStands;
@@ -236,7 +239,15 @@ export const cityColour = /* glsl */ `
     ${walls}
     ${grounds}
     diffuseColor.rgb = body * tone;
-    if (!level && vLN.y > -0.5) {
+    if (uIndoors > 0.5) {
+      // under a roof no rain runs down and no street splashes: chairs' backs rub a wall at their height, shoes kick its foot, hands touch it at the doors
+      if (!level && vSeen.x > 0.0) {
+        float up = vSeen.x * ${INDOOR_REACH.toFixed(1)}, rubs = texture2D(uDetail, vec2(q.x * 0.7, q.y * 6.0) + own).r, worn = clamp(wear * 3.0, 0.0, 1.0);
+        float back = smoothstep(0.52, 0.64, up) * (1.0 - smoothstep(0.86, 1.02, up)), kicked = 1.0 - smoothstep(0.06, 0.34, up), touched = smoothstep(0.7, 1.0, up) * (1.0 - smoothstep(1.35, 1.9, up));
+        float marks = back * smoothstep(0.56, 0.78, rubs * 0.7 + mid.g * 0.3) * 0.34 + kicked * smoothstep(0.5, 0.8, rubs * 0.5 + mid.r * 0.5) * 0.42 + (touched * 0.1 + 0.05) * smoothstep(0.45, 0.75, broad.g);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.15, 0.135, 0.115), marks * worn * (1.0 - afar));
+      }
+    } else if (!level && vLN.y > -0.5) {
       // soot in the lee, what the rain has washed off a ledge, runs under every sill, and what the street splashes up at the foot
       if (kind == ${SURFACE.paint}) wear *= 0.45; float runs = smoothstep(0.42, 0.82, streak.r) * (0.65 + 0.7 * mid.g), drips = vSeen.x * (0.35 + 1.1 * runs), grime = wear * (0.08 + 0.55 * smoothstep(0.38, 0.75, broad.g * 0.75 + streak.r * 0.25) + 0.25 * runs);
       float low = vL.y - vStreet, foot = low < 4.0 && kind != ${SURFACE.quay} ? 1.0 - smoothstep(0.0, 0.3 + 0.8 * mid.r + 0.5 * streak.g, low - 0.1) : 0.0, hands = low < 3.0 && kind != ${SURFACE.quay} ? wear * (1.0 - smoothstep(1.2, 2.6, low)) * smoothstep(0.45, 0.7, broad.r) : 0.0;

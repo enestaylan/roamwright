@@ -88,7 +88,7 @@ export function createCityDetail(seed = 5) {
  * @param {object} [o]
  * @param {THREE.Texture} [o.detail] The texture of {@link createCityDetail}; made if not given.
  * @returns {{ uDetail: object, uLampMap: object, uLampRect: object, uLampColour: object, uGlowColours: object, uBeamMap: object, uBeamRect: object, uWet: object, uNight: object, uStreet: object, uStreetMap: object, uStreetRect: object,
- *   uMirror: object, uMirrorAt: object, uMirrorOn: object, uPolish: object, uPlain: object }} `uWet`: 0 dry
+ *   uMirror: object, uMirrorAt: object, uMirrorOn: object, uPolish: object, uPlain: object, uIndoors: object }} `uWet`: 0 dry
  *   to 1 in the rain; `uNight`: 0 by day to 1; `uLampMap` and `uLampRect`: the lamps' light over the ground (`lampTexels`,
  *   `lampMapTexture`), its red the street lamps' in the colour `uLampColour`, linear, its green, blue and alpha that of shop windows and
  *   of signs in the columns of `uGlowColours` (`glowTexels`); `uBeamMap` and `uBeamRect`: the lamps of what drives by
@@ -97,6 +97,7 @@ export function createCityDetail(seed = 5) {
  *   ground mirrors it, the matrix from the world to that picture, and 1 while there is one (`city-wet-mirror.js`);
  *   `uPolish`: how smooth many feet and wheels have worn the ground, 0 to 1: so much of that picture it shows when it is dry, blurred;
  *   `uPlain`: 1 while the town is drawn for that picture, where nobody sees the grain of a wall or what stands in a room, and 0 else;
+ *   `uIndoors`: 1 for what stands under a roof, where walls are rubbed by chairs and shoes and no rain runs down them;
  *   and the light of screens on the town's fronts, dark until there is some (`screenLightUniforms`).
  */
 export function cityUniforms({ detail = createCityDetail() } = {}) {
@@ -118,6 +119,7 @@ export function cityUniforms({ detail = createCityDetail() } = {}) {
     uMirrorOn: { value: 0 },
     uPolish: { value: 0 },
     uPlain: { value: 0 },
+    uIndoors: { value: 0 },
     ...screenLightUniforms(),
   };
 }

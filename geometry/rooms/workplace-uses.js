@@ -18,6 +18,9 @@
  * @module
  */
 
+// What lies on a desk of today when whoever sat there has gone.
+const DESK = [['papers'], ['cup'], ['book'], ['openBook'], ['mug']];
+
 /**
  * What stands in each such room and where, what matters most first; `ROOM_USES` has them all, and a world changes a copy.
  *
@@ -29,6 +32,7 @@ export const WORKPLACES = {
       thing: 'officeDesk',
       along: [0.5, 0.32],
       yaw: Math.PI, // whoever works at it sees the door
+      left: { many: 1.4, of: DESK },
       bears: [
         ['monitor', -0.2, -0.3],
         ['keyboard', -0.2, 0.35],
@@ -36,12 +40,33 @@ export const WORKPLACES = {
         ['papers', 0.42, 0.3],
       ],
     },
-    { thing: 'swivelChair', along: [0.5, 0.06] },
+    { thing: 'swivelChair', along: [0.5, 0.06], askew: 1 },
     { thing: 'steelShelves', against: 'left', along: 0.3 },
     { thing: 'filingCabinet', against: 'right', along: 0.2 },
     { thing: 'shellChair', against: 'left', along: 0.85, off: 0.1 },
     { thing: 'shellChair', against: 'right', along: 0.75, off: 0.1 },
     { thing: 'glassCabinet', against: 'back', along: 0.05, least: 14 },
+    // a large one is shared: a desk in each quarter, a table to meet at, more shelves
+    ...[0.14, 0.86].flatMap(u =>
+      [0.3, 0.78].map(v => ({
+        thing: 'officeDesk',
+        along: [u, v],
+        yaw: Math.PI,
+        seats: 'swivelChair',
+        sides: 1,
+        many: 1,
+        askew: 1,
+        bears: [
+          ['monitor', -0.2, -0.3],
+          ['keyboard', -0.2, 0.35],
+        ],
+        left: { many: 1.6, of: DESK },
+        least: 45,
+      })),
+    ),
+    { thing: 'meetingTable', along: [0.5, 0.72], seats: 'shellChair', sides: 2, askew: 0.8, left: { many: 1, of: DESK }, least: 60 },
+    ...[0.12, 0.88].map(along => ({ thing: 'bookcase', against: 'back', along, least: 45 })),
+    ...['left', 'right'].map(against => ({ thing: 'steelShelves', against, along: 0.5, least: 45 })),
   ],
   computerRoom: [
     {
@@ -53,19 +78,56 @@ export const WORKPLACES = {
       seats: 'swivelChair',
       sides: 1,
       many: 1,
+      askew: 0.8,
     },
     { thing: 'officeDesk', against: 'back', along: 0.9, off: 0.2 },
     { thing: 'rollScreen', against: 'back', along: 0.4, off: 0 },
   ],
   classroom: [
-    { thing: 'tabletChair', along: [0.5, 0.7], rows: [8, 7], yaw: Math.PI, beside: 0.05, aisle: 0.12 },
-    { thing: 'whiteboard', against: 'back', along: 0.6, off: 0, up: 0.9 },
-    { thing: 'tubeTable', against: 'back', along: 0.75, off: 0.8 },
+    { thing: 'tabletChair', along: [0.5, 0.7], rows: [8, 7], yaw: Math.PI, beside: 0.05, aisle: 0.12, askew: 0.6 },
+    { thing: 'whiteboard', against: 'back', along: 0.6, off: 0, up: 0.9, told: { written: 0.7 } }, // the last lecture's
+    { thing: 'tubeTable', against: 'back', along: 0.75, off: 0.8, left: { many: 1.2, of: DESK } },
     { thing: 'rollScreen', against: 'back', along: 0.12, off: 0 },
+    { thing: 'standingBoard', against: 'back', along: 0.95, off: 0.9, told: { written: 0.5 }, least: 70 },
+    { thing: 'lectern', against: 'back', along: 0.36, off: 1.1, least: 70 },
   ],
   seminarRoom: [
-    { thing: 'tubeTable', along: [0.5, 0.5], rows: [3, 1], beside: 0, seats: 'shellChair', sides: 2, bears: [['laptop', 0.4, 0.3]] },
+    {
+      thing: 'tubeTable',
+      along: [0.5, 0.5],
+      rows: [3, 1],
+      beside: 0,
+      seats: 'shellChair',
+      sides: 2,
+      bears: [['laptop', 0.4, 0.3]],
+      laid: 0.4,
+      askew: 0.8,
+      left: { many: 1.2, of: DESK },
+    },
     { thing: 'wallScreen', against: 'back', along: 0.5, off: 0, up: 1.45 },
+    // in a large one those who work by themselves sit behind, and what they need stands along the walls
+    ...[0.16, 0.5, 0.84].map(along => ({
+      thing: 'tubeTable',
+      along: [along, 0.9],
+      seats: 'shellChair',
+      sides: 2,
+      many: 2,
+      askew: 1,
+      left: { many: 1.6, of: DESK },
+      least: 70,
+    })),
+    ...[0.16, 0.84].map(along => ({
+      thing: 'tubeTable',
+      along: [along, 0.24],
+      seats: 'shellChair',
+      sides: 2,
+      many: 2,
+      askew: 1,
+      left: { many: 1.6, of: DESK },
+      least: 110,
+    })),
+    { thing: 'standingBoard', along: [0.94, 0.62], yaw: -1.2, told: { written: 0.6 }, least: 70 },
+    ...['left', 'right'].flatMap(against => [0.35, 0.65].map(along => ({ thing: 'bookcase', against, along, least: 70 }))),
     { thing: 'steelShelves', against: 'left', along: 0.1, least: 18 },
   ],
   waitingRoom: [
@@ -74,6 +136,8 @@ export const WORKPLACES = {
     { thing: 'tubeTable', along: [0.5, 0.5], bears: [['papers', 0, 0]] },
     { thing: 'shellChair', against: 'right', along: 0.3, off: 0.08 },
     { thing: 'shellChair', against: 'right', along: 0.7, off: 0.08 },
+    ...[0.3, 0.7].flatMap(u => [0.3, 0.7].map(v => ({ thing: 'beamSeats', along: [u, v], yaw: v < 0.5 ? 0 : Math.PI, least: 60 }))),
+    ...[0.04, 0.96].map(along => ({ thing: 'pottedPlant', against: 'back', along, off: 0.25, told: { wide: 0.5 }, least: 34 })),
   ],
   laboratory: [
     {
@@ -85,6 +149,8 @@ export const WORKPLACES = {
       seats: 'highStool',
       sides: 2,
       many: 3,
+      askew: 1,
+      left: { many: 0.8, of: [['papers'], ['book'], ['openBook']] },
       bears: [
         ['microscope', -0.35, 0.55],
         ['tubeRack', 0.05, 0.6],

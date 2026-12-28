@@ -73,13 +73,25 @@ export function openingsOf({ walls, rooms, stairs }) {
   return openings;
 }
 
+// The part of a doorway one sees through while its leaves are shut, where they have a small pane; null where they have none.
+function paneOf({ door, corners: [p, q] }) {
+  const { peep, panes } = door?.look ?? {};
+  if (!peep || panes) return null;
+  const [wide, high, middle] = peep,
+    long = Math.hypot(q[0] - p[0], q[2] - p[2]),
+    half = Math.min(0.5, (long / 2 - long / (door.leaves ?? 1) / 2 + wide / 2) / long), // from the pane of one leaf to that of the other
+    at = (share, y) => [p[0] + (q[0] - p[0]) * share, y, p[2] + (q[2] - p[2]) * share],
+    [low, top] = [p[1] + middle - high / 2, p[1] + middle + high / 2];
+  return [at(0.5 - half, low), at(0.5 + half, low), at(0.5 + half, top), at(0.5 - half, top)];
+}
+
 /**
  * Starts looking.
  *
  * @param {ReturnType<import('./building-plan.js').readBuilding>} building
- * @returns {{ look: (o: { eye: number[], matrix: ArrayLike<number>, reach?: number, isShut?: (door: object) => boolean }) => Set<number>, cellAt: (x: number, y: number, z: number) => number | null,
+ * @returns {{ look: (o: { eye: number[], matrix: ArrayLike<number>, reach?: number, isShut?: (door: object) => boolean, isClosed?: (door: object) => boolean }) => Set<number>, cellAt: (x: number, y: number, z: number) => number | null,
  *   next: Map<number, Set<number>>, openings: object[] }} `look` takes the eye in the plan's frame, the matrix from that frame to the picture (sixteen numbers, column by column), how far
- *   off a window is still looked through from outside (40 metres), and which doors are shut and not seen through; its set is its own and changes with the next look. `cellAt`
+ *   off a window is still looked through from outside (40 metres), which doors are shut and not seen through, and which are closed and seen through only by the pane in their leaves (`look.peep`); its set is its own and changes with the next look. `cellAt`
  *   is the cell a point is in, null out of doors. `next` has the cells beside each.
  */
 export function createRoomSight(building) {
@@ -93,9 +105,11 @@ export function createRoomSight(building) {
     eye = [0, 0, 0],
     path = [];
   let matrix = null,
-    shut = null;
+    shut = null,
+    closed = null;
   for (const opening of openings) {
     const [p, , r] = opening.corners;
+    opening.pane = paneOf(opening);
     opening.middle = p.map((value, i) => (value + r[i]) / 2);
     opening.half = Math.hypot(r[0] - p[0], r[1] - p[1], r[2] - p[2]) / 2;
     byCell.get(opening.a).push(opening);
@@ -158,6 +172,8 @@ export function createRoomSight(building) {
     return into[2] - into[0] > LEAST && into[3] - into[1] > LEAST;
   }
 
+  const cornersOf = opening => (opening.pane && closed?.(opening.door) ? opening.pane : opening.corners);
+
   function goThrough(opening, cell, depth) {
     const other = opening.a === cell ? (opening.b ?? opening.court) : opening.a,
       from = rects[depth],
@@ -169,7 +185,7 @@ export function createRoomSight(building) {
     if (before < -AT_IT) return;
     const isAt = Math.abs(off) < AT_IT && Math.hypot(eye[0] - middle[0], eye[1] - middle[1], eye[2] - middle[2]) < half + AT_IT;
     if (isAt) into.set(from);
-    else if (before <= 0 || !boxOf(opening.corners, from, into)) return;
+    else if (before <= 0 || !boxOf(cornersOf(opening), from, into)) return;
     if (other !== opening.court) seen.add(other);
     if (depth + 1 >= DEEPEST) return;
     path.push(other);
@@ -177,10 +193,11 @@ export function createRoomSight(building) {
     path.pop();
   }
 
-  function look({ eye: at, matrix: picture, reach = 40, isShut = null }) {
+  function look({ eye: at, matrix: picture, reach = 40, isShut = null, isClosed = null }) {
     [eye[0], eye[1], eye[2]] = at;
     matrix = picture;
     shut = isShut;
+    closed = isClosed;
     seen.clear();
     path.length = 0;
     rects[0].set([-1, -1, 1, 1]);
@@ -198,7 +215,7 @@ export function createRoomSight(building) {
         continue;
       const off = (eye[0] - middle[0]) * opening.n[0] + (eye[1] - middle[1]) * opening.n[1] + (eye[2] - middle[2]) * opening.n[2];
       if (off < -AT_IT) continue;
-      if (off > 0.02 && !boxOf(opening.corners, rects[0], rects[1])) continue;
+      if (off > 0.02 && !boxOf(cornersOf(opening), rects[0], rects[1])) continue;
       if (off <= 0.02) rects[1].set(rects[0]);
       seen.add(opening.a);
       path.push(opening.a);

@@ -7844,8 +7844,6 @@ const sight = createRoomSight(readBuilding({
 sight.look({ eye: [4, 1.7, 3], matrix, reach: 40 }); // `matrix`: the camera's projection times its view; a Set of the numbers of the cells that are seen
 ```
 
-**Gives back:** `look` takes the eye in the plan's frame, the matrix from that frame to the picture (sixteen numbers, column by column), how far off a window is still looked through from outside (40 metres), and which doors are shut and not seen through; its set is its own and changes with the next look. `cellAt` is the cell a point is in, null out of doors. `next` has the cells beside each.
-
 ## Outcrops and fallen rock along the uphill side of a mountain road
 
 `trailCuttings` of `geometry/land/trail-cuttings.js`. Where rock stands out over a trail that is cut into a slope: along each length of it, on the side where the ground goes up steeply, the outcrops the frost has loosened, the largest highest up and the rest falling towards the foot. Plain numbers, for a world to stand its own rocks on. Worker-safe.

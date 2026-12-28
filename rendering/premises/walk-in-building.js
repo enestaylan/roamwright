@@ -179,7 +179,8 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
     matrix = new THREE.Matrix4(),
     turned = { vx: 0, vz: 0 },
     isShut = door => hung.get(door.id)?.isShut() ?? false,
-    ask = { eye: [0, 0, 0], matrix: matrix.elements, reach: far.seesIn, isShut };
+    isClosed = door => hung.get(door.id)?.isClosed() ?? false,
+    ask = { eye: [0, 0, 0], matrix: matrix.elements, reach: far.seesIn, isShut, isClosed };
   function update(dt, { camera, bodies = [], visitor = null }) {
     eye.setFromMatrixPosition(camera.matrixWorld);
     const [ex, ez] = toPlan([eye.x, eye.z]),

@@ -30,7 +30,7 @@ import { kindOf } from '../../runtime/kinds/kinds.js';
 import { wallFrame } from '../builder/city-surface.js';
 import { roomOf } from '../props/spread.js';
 import { THINGS, styled } from '../props/thing-kinds.js';
-import { SLAB } from './building-plan.js';
+import { SLAB } from './plan-rooms.js';
 import { columnsOf, floorOf } from './building-solids.js';
 import { innerWalls, lampPlaces } from './room-faces.js';
 
@@ -50,6 +50,8 @@ import { innerWalls, lampPlaces } from './room-faces.js';
  * @property {boolean} [lies] Of 'door', 'wall' and 'corner': it stands on the floor, a little off the wall, and keeps out of everybody's way.
  * @property {'out' | 'way' | 'room'} [leads] Of 'door': only at one that leads out of doors, into a room without a use, or into one with a use.
  * @property {number} [every] Of 'wall' and 'ceiling': metres from one to the next. One in the middle, if not said.
+ * @property {number} [bare] Of 'wall': only where the wall has nothing on it or before it for so many metres, and one for each so many: with a few such rules after
+ *   all others, each but the last by `chance`, no long wall is left empty.
  * @property {number} [most] No more than so many in a room.
  * @property {number} [chance=1] How likely each is, 0 to 1.
  * @property {number} [fits] It is made as wide as the window or the free wall, times this; at a window as high too.
@@ -90,6 +92,10 @@ export const DRESSINGS = Object.freeze({
     { thing: 'wallSocket', at: 'wall', in: 'ways', every: 9, up: 0.35, told: { from: 0, fields: 1 } },
     { thing: 'extinguisher', at: 'wall', in: 'ways', every: 16 },
     { thing: 'wallSheet', at: 'wall', in: [...STUDY, 'laboratory'], every: 4, most: 2, up: 1.05, chance: 0.5 },
+    // and where a wall is still bare for so long, something that is always somewhere: hooks for coats, a picture, a sheet somebody has put up
+    { thing: 'pegRail', at: 'wall', in: 'rooms', bare: 4.5, up: 1.6, chance: 0.3, told: { wide: 0.9 } },
+    { thing: 'framedPicture', at: 'wall', bare: 4.5, joint: 'middle', up: 1.6, chance: 0.4, told: { wide: 0.7, high: 0.5 } },
+    { thing: 'wallSheet', at: 'wall', bare: 4.5, up: 1.05 },
     { thing: 'smokeDetector', at: 'ceiling', every: 6.5 },
     { thing: 'ceilingGrille', at: 'ceiling', every: 7 },
     { thing: 'radioPoint', at: 'ceiling', in: 'ways', every: 18 },
@@ -111,6 +117,8 @@ const PLACES = ['door', 'window', 'wall', 'corner', 'ceiling'],
   SILL_LEAST = 0.45, // metres: under a window lower than this no radiator goes
   WAY = 1.45, // metres before a door that stay free on the floor,
   SHOULDERS = 0.6, // and past its ends
+  SMALL = 0.25, // metres: what is lower than this, a switch or a socket, leaves a wall bare
+  BEFORE_WALL = 0.5, // metres off a wall within which a thing stands before it
   PAST = 1.1, // metres that stay free before what stands along a wall, for who walks past it
   BESIDE = 0.2, // and beside it, for the shoulders of who comes through
   SHIFTS = [0, 0.3, -0.3, 0.6, -0.6, 1, -1], // metres it is moved along the wall to find room
@@ -163,6 +171,24 @@ function solidOf({ u0, u1, holes }) {
 
 // What a room is for: the name of its use, what it says it serves as where that is a list of its own, or nothing for a corridor.
 const servedBy = ({ told }) => told.serves ?? (typeof told.use === 'string' ? told.use : told.use || told.hall ? 'own' : null);
+
+// Where a run of wall, `[from, to]` along its stretch, has nothing on it or before it for longer than `least` metres.
+function bareIn({ frame, offset }, [from, to], least, full, [low, high]) {
+  const spans = [];
+  for (const { x0, x1, z0, z1, y0, y1 } of full) {
+    if (y1 < low || y0 > high || y1 - y0 < SMALL) continue;
+    const corners = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]].map(([x, z]) => [x - frame.x, z - frame.z]), // prettier-ignore
+      [out] = spanOf(corners.map(([x, z]) => x * frame.nx + z * frame.nz - offset));
+    if (Math.abs(out) < BEFORE_WALL) spans.push(spanOf(corners.map(([x, z]) => x * frame.ax + z * frame.az)));
+  }
+  const free = [];
+  let left = from;
+  for (const [u0, u1] of [...spans.sort((a, b) => a[0] - b[0]), [to, to]]) {
+    if (Math.min(u0, to) - left > least) free.push([left, Math.min(u0, to)]);
+    left = Math.max(left, u1);
+  }
+  return free;
+}
 
 const signs = new WeakMap(); // by building
 
@@ -347,6 +373,13 @@ export function dressRoom(building, room, within, { rules, taken = [], frame: bo
             out = lies ? { out: back + OFF_WALL, isInside: true } : {},
             many = every ? Math.max(long > every * 0.5 ? 1 : 0, Math.round(long / every)) : 1;
           if (long < wide + 0.1) continue;
+          if (rule.bare) {
+            for (const [low, high] of bareIn(stretch, [from, to], rule.bare, full, [room.y + 0.3, room.y + 2.2])) {
+              const count = Math.floor((high - low) / rule.bare);
+              for (let i = 0; i < count; i++) onWall(stretch, low + ((i + 0.5) * (high - low)) / count, lies ? 0 : height, {}, out);
+            }
+            continue;
+          }
           for (let i = 0; i < many; i++) {
             const u = from + ((i + 0.5) * long) / many;
             SHIFTS.map(shift => Math.max(from + wide / 2 + 0.05, Math.min(to - wide / 2 - 0.05, u + shift))).some(each => onWall(stretch, each, lies ? 0 : height, {}, out)); // prettier-ignore

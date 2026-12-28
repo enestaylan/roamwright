@@ -83,11 +83,11 @@ export const people = [
 /** Where one sees it best, SN's first: `eye` and `look` as `[x, height over its ground floor, z]` in the plan's frame. */
 export const views = [
   [
-    { name: 'front', eye: [-12, 0.8, -16], look: [2, 3, 2] },
+    { name: 'front', eye: [-12, 1, -16], look: [2, 3, 2] },
     { name: 'hall', eye: [-3.6, 1.7, 1], look: [3.6, 1.2, 5.4], fov: 72 },
   ],
   [
-    { name: 'front', eye: [-20, 0.8, -18], look: [4, 3, 4] },
+    { name: 'front', eye: [-22.7, 1.5, -15], look: [4, 3, 4] },
     { name: 'hall', eye: [-3.4, 1.7, 0.9], look: [3, 1.2, 6], fov: 72 },
   ],
 ];

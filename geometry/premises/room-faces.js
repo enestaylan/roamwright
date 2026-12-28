@@ -22,7 +22,7 @@ import { layFlight } from '../ground/outdoor-flight.js';
 import { convexParts, cutBy, splitByLine } from '../../math/plane/polygon-cut.js';
 import { lineCrossing, polygonArea } from '../../math/plane/polygon.js';
 import { overlapsOf } from '../../math/plane/shared-edges.js';
-import { SLAB } from './building-plan.js';
+import { SLAB } from './plan-rooms.js';
 import { columnsOf, floorOf, railsOf } from './building-solids.js';
 import { buildRail } from './level-faces.js';
 import { buildRoofLightShaft, roundRoofLights } from './roof-lights.js';
@@ -30,6 +30,8 @@ import { archesIn } from './plan-walls.js';
 import { wallRound } from './wall-round.js';
 
 const FIELD = 1.3, // metres: the longest side of a face that carries light
+  REACH = 5, // metres over its floor up to which a wall says how high it is: `INDOOR_REACH` of the material
+  CORNER = { wide: 0.05, light: 0.62, top: 0.8 }, // the light that comes to where two walls meet, and to where a wall meets its ceiling, as a share
   POST = 0.05, // the bars of a glass wall
   PANE_WIDE = 1.5,
   LAMP = [1.2, 0.3], // metres of a flat lamp
@@ -322,6 +324,13 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
       windows.push(lightFrom(frame, { u0: across[0], u1: across[1], v0: room.y, v1: top }, 0, 0.4));
       return;
     }
+    // how high over the floor each corner is, for what rubs a wall; and less light where two walls meet, or a wall and its ceiling
+    const [u0, u1] = across,
+      seen = (u, v) => [
+        Math.max(0.004, Math.min(1, (v - room.y) / REACH)),
+        (Math.min(u - u0, u1 - u) < CORNER.wide ? CORNER.light : 1) * (top - v < CORNER.wide ? CORNER.top : 1),
+      ];
+    faces.seen = seen;
     const { dado } = stuff,
       band = dado ? Math.min(top, room.y + (dado.high ?? 1.1)) : foot;
     if (dado) {
@@ -330,6 +339,7 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
     }
     use(faces, stuff);
     wallRound(faces, { across, up: [band, top], holes, out: offset, step: FIELD });
+    faces.seen = null;
     if (stuff.skirting && !room.over) {
       // the board along the foot of the wall, up to each doorway
       const { high = 0.1, out: thick = 0.014, ...own } = stuff.skirting === true ? {} : stuff.skirting,

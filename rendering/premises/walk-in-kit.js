@@ -79,6 +79,7 @@ export function createWalkInKit({
       sunBounce,
     });
   dry.uStreet.value = NO_STREET;
+  dry.uIndoors.value = 1;
   return {
     ...{ outside, painted, clear, glass, uniforms },
     inside: { ...indoors.materials, clear, flame },

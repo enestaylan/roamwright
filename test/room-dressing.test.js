@@ -1,12 +1,15 @@
 // The small things of every room: where a list of rules sets them, and that nothing stands in the way of a door, a window or another thing.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { Matrix4, PerspectiveCamera } from 'three';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { DRESSINGS, dressRoom, signsOf } from '../geometry/premises/room-dressing.js';
 import { buildCell } from '../geometry/premises/room-faces.js';
 import { fitRoom } from '../geometry/premises/room-fittings.js';
+import { createRoomSight } from '../geometry/premises/room-sight.js';
 import { roomOf } from '../geometry/props/spread.js';
 import { THINGS } from '../geometry/props/thing-kinds.js';
+import { INDOOR_REACH } from '../rendering/towns/city-surface-shader.js';
 
 const plan = {
   name: 'School',
@@ -138,4 +141,59 @@ test('a house says it for all its rooms, and a room for itself', () => {
   for (const name of ['greek', 'way'])
     assert.ok(cornersOf(read({ style: { dressing: 'old' } }).fitted(name)) > cornersOf(read().fitted(name)) + 500);
   assert.throws(() => read({ style: { dressing: 'tomorrow' } }).fitted('greek'), /There is no dressing "tomorrow"/);
+});
+
+test('a rule for bare walls sets its thing only where nothing is for so long, and the last of them leaves no long wall bare', () => {
+  const { dressed } = read(),
+    sheets = [{ thing: 'wallSheet', at: 'wall', bare: 3, up: 1 }],
+    bare = dressed('way', sheets),
+    hung = [{ thing: 'noticeBoard', at: 'wall', every: 3, up: 0.95, told: { wide: 2 } }],
+    after = dressed('way', [...hung, ...sheets]).filter(({ thing }) => thing === 'wallSheet');
+  assert.ok(bare.length >= 4, `${bare.length} sheets on two walls of 16 m`);
+  assert.ok(after.length < bare.length, 'none where boards hang already');
+});
+
+test('a door looks as what is behind it asks for, a corridor as `ways`, and its own look comes first', () => {
+  const doors = { classroom: { peep: [0.14, 0.9, 1.4] }, ways: { panes: [1, 2] } },
+    { building } = read({ style: { door: { color: 0x112233 }, doors } }),
+    lookTo = name => building.doors.find(({ a, b }) => [a, b].some(id => building.rooms[id]?.name === name)).look;
+  assert.deepEqual(lookTo('greek'), { color: 0x112233, ...doors.classroom });
+  assert.deepEqual(lookTo('Z04'), { color: 0x112233 }, 'an office has none of its own');
+  assert.deepEqual(building.doors.find(({ isOuter }) => isOuter).look, { color: 0x112233 }, 'nor has the door of the house');
+});
+
+test('by the strip of glass in a closed door one sees less than by the open door', () => {
+  const doors = { classroom: { peep: [0.14, 0.9, 1.4] } },
+    { building } = read({ style: { doors } }),
+    sight = createRoomSight(building),
+    cellOf = name => building.rooms.find(each => each.name === name).cell,
+    eye = [0.8, 1.6, 7.2],
+    camera = new PerspectiveCamera(60, 1.6, 0.1, 100);
+  camera.position.set(...eye);
+  camera.lookAt(15, 1.6, 7.1);
+  camera.updateMatrixWorld();
+  const matrix = new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).elements,
+    open = new Set(sight.look({ eye, matrix })),
+    closed = new Set(sight.look({ eye, matrix, isClosed: () => true }));
+  assert.ok(open.has(cellOf('reading')), 'by the open door, half way down the corridor');
+  assert.ok(!closed.has(cellOf('reading')), 'aslant by a strip of 14 cm, nothing');
+});
+
+test('a wall indoors says how high over its floor it is, and is darker where two meet', () => {
+  const { building } = read(),
+    room = building.rooms.find(({ name }) => name === 'way'),
+    { faces } = buildCell(
+      building,
+      building.cells.find(({ id }) => id === room.cell),
+    ),
+    up = [],
+    light = new Set();
+  for (let at = 0; at < faces.faces * 4; at++) {
+    if (Math.abs(faces.normal[at * 4 + 1]) > 10 || !faces.kind[at * 4 + 2]) continue;
+    up.push([faces.position[at * 3 + 1], (faces.kind[at * 4 + 2] / 255) * INDOOR_REACH]);
+    light.add(faces.kind[at * 4 + 3]);
+  }
+  assert.ok(up.length > 50);
+  for (const [y, told] of up) assert.ok(Math.abs(Math.max(0.02, y) - told) < 0.03, `${y} m says ${told}`);
+  assert.ok(light.size >= 3 && Math.max(...light) === 255 && Math.min(...light) < 170);
 });

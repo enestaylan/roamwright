@@ -20,6 +20,13 @@ const LISTS = {
     { thing: 'fuseBox', against: 'back', along: 0.8, off: 0, up: 1.3 },
     { thing: 'ladder', against: 'left', along: 0.5 },
     { thing: 'bucket', against: 'right', along: 0.8 },
+    // in a large one the machines stand in ranks with room to walk round each, and what mends them along the walls
+    ...[0.3, 0.7].flatMap(u => [0.38, 0.72].map(v => ({ thing: 'coolingBox', along: [u, v], least: 40 }))),
+    ...[0.5].flatMap(u => [0.38, 0.72].map(v => ({ thing: 'equipmentRack', along: [u, v], least: 60 }))),
+    { thing: 'workBench', against: 'right', along: 0.35, least: 40 },
+    { thing: 'steelShelves', against: 'left', along: 0.85, told: { color: STEEL }, least: 40 },
+    { thing: 'steelShelves', against: 'right', along: 0.65, told: { color: STEEL }, least: 40 },
+    { thing: 'extinguisher', against: 'front', along: 0.3, off: 0 },
   ],
 };
 

@@ -14,6 +14,9 @@ import { cleanOutline, convexParts, splitByLine } from '../../math/plane/polygon
 import { polygonArea } from '../../math/plane/polygon.js';
 import { outlineRound } from '../../math/plane/shared-edges.js';
 
+/** The thickness of a floor with the ceiling's slab under it, metres. */
+export const SLAB = 0.3;
+
 const FAR = 1e4, // metres: a cut runs past everything
   LEAST_ROOM = 0.3; // square metres
 

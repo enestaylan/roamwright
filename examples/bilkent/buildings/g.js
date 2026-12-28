@@ -454,9 +454,9 @@ export const people = [
 
 /** Where one sees it best: `eye` and `look` as `[x, height over its ground floor, z]` in the plan's frame. */
 export const views = [
-  { name: 'front', eye: [4, 0.9, -52], look: [26, 4, -30] },
-  { name: 'avenue', eye: [122, 0.6, -14], look: [98, 4, 8] },
-  { name: 'lane', eye: [-20, 1.6, 4], look: [20, 4, -14] },
+  { name: 'front', eye: [4, -0.9, -52], look: [26, 4, -30] },
+  { name: 'avenue', eye: [122, -0.1, -14], look: [98, 4, 8] },
+  { name: 'lane', eye: [-20, 0.4, 4], look: [20, 4, -14] },
   { name: 'hall', eye: [20.8, 1.7, -29.4], look: [16.4, 1.7, -20], fov: 68 },
   { name: 'corridor', eye: [5, 1.7, -22.8], look: [50, 1.4, -22.8] },
   { name: 'cafe', eye: [83.6, 1.7, 0], look: [74, 1.1, 6.8], fov: 68 },

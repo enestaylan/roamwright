@@ -18,7 +18,7 @@
  * @module
  */
 import { convexParts, cutBy } from '../../math/plane/polygon-cut.js';
-import { SLAB } from './building-plan.js';
+import { SLAB } from './plan-rooms.js';
 import { leaningSolids } from './leaning-fronts.js';
 import { archesIn } from './plan-walls.js';
 import { drumWalls } from '../props/revolving-parts.js';

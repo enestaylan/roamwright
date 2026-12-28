@@ -7,7 +7,7 @@
 import { OPEN_SKY, SIDE, SURFACE, wallFrame } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
 import { convexParts } from '../../math/plane/polygon-cut.js';
-import { SLAB } from './building-plan.js';
+import { SLAB } from './plan-rooms.js';
 
 /**
  * Lays a convex piece as faces, its height told by the place.

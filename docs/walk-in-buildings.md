@@ -88,17 +88,17 @@ const plan = {
 
 ## The whole
 
-| Word              | What it is                                                                                                                                                                                                                                               | If not said                      |
-| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
-| `name`            | on the map and when it is looked at                                                                                                                                                                                                                      | needed                           |
-| `at`, `y`, `turn` | where the plan's `[0, 0]` stands in the world, the height of its ground floor there, how far it is turned (radians about the upright, as every `yaw`)                                                                                                    | `[0, 0]`, 0, 0                   |
-| `outline`         | the outer face of its walls, `[[x, z], ...]`; a round end is a row of points                                                                                                                                                                             | needed                           |
-| `cellars`         | how many of its storeys lie under the ground floor                                                                                                                                                                                                       | 0                                |
-| `storeys`         | from the lowest up, below                                                                                                                                                                                                                                | needed                           |
-| `front`           | its outside: wall, windows, piers, crown, below                                                                                                                                                                                                          | rendered wall, windows every 3 m |
-| `fronts`          | where one wall is otherwise: `[{ near: [x, z], ...words of front }]`, the outer wall nearest to that point                                                                                                                                               | `[]`                             |
-| `roof`            | `{ kind: 'flat' \| 'pitched', slope: 0.5, eave: 0.5, surface, colour, parts: [outline, ...] }`; `parts` cuts a pitched roof over an outline that is not convex into convex ones                                                                          | flat, behind the front's parapet |
-| `style`           | what every room has that does not say: `floor`, `wall`, `ceiling`, `door`, `lamps`, `rail`; `rail: { high, colour, hand, filled: true }` is a closed balcony; `dressing`, `called` and `things`: see [the small things](#the-small-things-of-every-room) | below                            |
+| Word              | What it is                                                                                                                                                                                                                                                                                           | If not said                      |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| `name`            | on the map and when it is looked at                                                                                                                                                                                                                                                                  | needed                           |
+| `at`, `y`, `turn` | where the plan's `[0, 0]` stands in the world, the height of its ground floor there, how far it is turned (radians about the upright, as every `yaw`)                                                                                                                                                | `[0, 0]`, 0, 0                   |
+| `outline`         | the outer face of its walls, `[[x, z], ...]`; a round end is a row of points                                                                                                                                                                                                                         | needed                           |
+| `cellars`         | how many of its storeys lie under the ground floor                                                                                                                                                                                                                                                   | 0                                |
+| `storeys`         | from the lowest up, below                                                                                                                                                                                                                                                                            | needed                           |
+| `front`           | its outside: wall, windows, piers, crown, below                                                                                                                                                                                                                                                      | rendered wall, windows every 3 m |
+| `fronts`          | where one wall is otherwise: `[{ near: [x, z], ...words of front }]`, the outer wall nearest to that point                                                                                                                                                                                           | `[]`                             |
+| `roof`            | `{ kind: 'flat' \| 'pitched', slope: 0.5, eave: 0.5, surface, colour, parts: [outline, ...] }`; `parts` cuts a pitched roof over an outline that is not convex into convex ones                                                                                                                      | flat, behind the front's parapet |
+| `style`           | what every room has that does not say: `floor`, `wall`, `ceiling`, `door`, `lamps`, `rail`; `rail: { high, colour, hand, filled: true }` is a closed balcony; `doors` tells doors by what is behind them; `dressing`, `called` and `things`: see [the small things](#the-small-things-of-every-room) | below                            |
 
 ## A storey
 
@@ -158,6 +158,7 @@ style: {
     { thing: 'pegRail', at: 'corner', in: ['office'], up: 1.6, beside: 0.3 }, // from the corner of each wall
     { thing: 'wallTorch', at: 'wall', in: 'ways', every: 5, up: 1.7 }, // one every five metres of free wall
     { thing: 'shelf', at: 'window', under: true, fits: 0.9, each: 2 }, // under each window, as wide as nine tenths of it
+    { thing: 'mapSheet', at: 'wall', bare: 5, up: 1 }, // wherever a wall has nothing for five metres; last in the list
   ],
   called: { classroom: 'Lecture room', office: 'Teacher' }, // the small line on the plates, by use
   things: { wood: 0x6b4a30 }, // what the things of all its rooms are told, as a room's own `style`
@@ -165,6 +166,25 @@ style: {
 ```
 
 `at` is `'door'`, `'window'`, `'wall'`, `'corner'` or `'ceiling'`, and `in` says which rooms: `'rooms'` (that have a `use`), `'ways'` (that have none) or a list of uses. The rest of the words are told beside `Dressing` in the module.
+
+The walls themselves are used too: `wear` in a room's `wall` says how much chairs have rubbed them at the height of their backs and shoes have kicked their foot (0.12 is a school in term, 0.4 one
+that waits for its painter). No rain runs down them and no street splashes them, as outside. They are darker where two meet.
+
+How chairs were left and what lies on the tables is told in a `use`, by `askew`, `left` and `down` (`Placed` in `geometry/rooms/room-uses.js`).
+
+`style.doors` says how doors look by the use of the room behind them, in the words of a door's `look`; `rooms` is for uses it does not name, `ways` for a door between two corridors:
+
+```js
+style: {
+  door: { color: 0x8d6a45 }, // all of them
+  doors: {
+    classroom: { peep: [0.14, 0.95, 1.4], kick: 0.26, closer: true }, // a strip of glass, a plate at its foot
+    ways: { panes: [1, 2], handle: 'pull' },
+  },
+},
+```
+
+Through a closed door with a `peep` one sees only what the strip shows, so a corridor with forty of them costs little more than one with none.
 
 ## A door
 
