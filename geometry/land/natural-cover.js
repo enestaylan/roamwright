@@ -1,0 +1,176 @@
+/**
+ * What natural ground is covered with at every point: how dry it lies, how damp, how stony, and how worn by feet. A country to begin from, areas
+ * by outline or by a middle and a radius, and trodden ways, as rows of data; they meet softly and raggedly, as ground does. Its colour is told too, so that
+ * grass takes the tone of the soil it grows from. Worker-safe.
+ *
+ * ```js
+ * import { createNaturalCover } from 'roamwright/geometry/land/natural-cover.js';
+ *
+ * const cover = createNaturalCover({
+ *   country: 'steppe',
+ *   areas: [{ x: 20, z: 0, radius: 9, soft: 5, damp: 1, dry: 0 }], // a wet hollow, green all summer
+ *   ways: [{ line: [[-40, 6], [0, 2], [40, 9]], width: 1.2 }],
+ * });
+ * cover.at(0, 2, []); // [dry, damp, stony, worn], each 0 to 1: here it is trodden bare
+ * ```
+ *
+ * `createNaturalGround` (`rendering/land/natural-ground.js`) draws it and `growGrass` (`rendering/plants/grass-about.js`) plants it.
+ *
+ * @level matter
+ * @module
+ */
+import { createNoise } from '../../math/numbers/noise.js';
+import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
+import { insidePolygon } from '../../math/plane/polygon.js';
+import { checkRows } from '../../runtime/kinds/check-rows.js';
+import { segmentDistance } from '../ground/path-field.js';
+
+/**
+ * Countries to begin from: `dry`, `damp`, `stony` and `worn`, shares of 1; `wander`, how far these stray from place to place; `grass`, its sward
+ * (`OPEN_GRASS`); and the `tones` of its soil, sRGB hex: `grass`, `straw`, `earth`, `stones`, `rock` and the `sand` of a shore.
+ */
+export const COUNTRIES = Object.freeze({
+  meadow: country([0.24, 0.3, 0.05, 0], 0.45, 'meadow', [0x67723f, 0x978c5c, 0x7b6b52, 0x8a8374, 0x7c7970, 0xb5a47e]),
+  steppe: country([0.82, 0.04, 0.3, 0.06], 0.4, 'bunches', [0x787a4a, 0xa0906a, 0x8f7c5f, 0x978d7c, 0x857d6f, 0xbba983]),
+  lawn: country([0.05, 0.3, 0, 0], 0.12, 'lawn', [0x60733c, 0x8a8653, 0x75674c, 0x8a8374, 0x7c7970, 0xb5a47e]),
+  heath: country([0.55, 0.25, 0.35, 0.05], 0.6, 'bunches', [0x5d6138, 0x857448, 0x584b3a, 0x7d7a70, 0x6e6c66, 0xa89a7c]),
+  waste: country([1, 0, 0.6, 0.75], 0.5, 'bunches', [0x84805a, 0xa39369, 0x9a8260, 0x9c9180, 0x8b8273, 0xbfae8a]),
+});
+function country([dry, damp, stony, worn], wander, grass, tones) {
+  const [turf, straw, earth, stones, rock, sand] = tones;
+  return Object.freeze({ dry, damp, stony, worn, wander, grass, tones: Object.freeze({ grass: turf, straw, earth, stones, rock, sand }) });
+}
+
+/** What a row of `areas` may hold: an outline (`points`), or a middle and a `radius`; what it does not say stays as the country has it. */
+export const AREA_FIELDS = Object.freeze({
+  'name?': 'text', // for whoever reads the data
+  'points?': 'points', // its outline, metres
+  'x?': 'number', // or its middle, to the east
+  'z?': 'number', // and to the south
+  'radius?': 'number', // and how far it reaches from there, metres
+  'soft?': 'number', // metres over which it passes into what lies round it: 3 unless given
+  'dry?': 'number', // 0 to 1: green, or cured to straw
+  'damp?': 'number', // 0 to 1: rank and dark
+  'stony?': 'number', // 0 to 1: its soil is stones
+  'worn?': 'number', // 0 to 1: trodden until the earth lies bare
+});
+/** What a row of `ways` may hold: a path that feet have made, not a road that was laid. */
+export const WAY_FIELDS = Object.freeze({
+  'name?': 'text', // for whoever reads the data
+  line: 'line', // its points in order, metres
+  'width?': 'number', // metres: 1.1 unless given
+  'soft?': 'number', // metres over which the grass comes back beside it: 0.9 unless given
+  'worn?': 'number', // 0 to 1: 1 unless given
+});
+
+const SHARES = ['dry', 'damp', 'stony', 'worn'],
+  AREA_SOFT = 3,
+  WAY = { width: 1.1, soft: 0.9, worn: 1 },
+  STRAY = 0.55; // of its soft edge, how far a border strays to either side
+
+// A row as the sampler reads it: how far a point lies outside it, the box beyond which it says nothing, and what it says.
+function laid(row, shape) {
+  const { soft, points, reach, away } = shape,
+    [xs, zs] = [0, 1].map(axis => points.map(point => point[axis])),
+    out = reach + soft * (1 + STRAY);
+  return {
+    soft,
+    away,
+    says: SHARES.map(share => row[share] ?? null),
+    ...{ x0: Math.min(...xs) - out, x1: Math.max(...xs) + out, z0: Math.min(...zs) - out, z1: Math.max(...zs) + out },
+  };
+}
+function areaOf(row, i) {
+  const { points, x, z, radius, soft = AREA_SOFT } = row;
+  if (points) {
+    const toEdge = (px, pz) =>
+      points.reduce((least, point, k) => Math.min(least, segmentDistance(px, pz, point, points[(k + 1) % points.length])), Infinity);
+    return laid(row, { soft, points, reach: 0, away: (px, pz) => (insidePolygon(points, px, pz) ? -1 : 1) * toEdge(px, pz) });
+  }
+  if (![x, z, radius].every(Number.isFinite)) throw new TypeError(`createNaturalCover: areas[${i}] has neither points nor x, z and radius`);
+  return laid(row, { soft, points: [[x, z]], reach: radius, away: (px, pz) => Math.hypot(px - x, pz - z) - radius });
+}
+function wayOf({ line, ...given }) {
+  const { width, soft, worn } = { ...WAY, ...given },
+    away = (px, pz) => {
+      let least = Infinity;
+      for (let k = 1; k < line.length; k++) least = Math.min(least, segmentDistance(px, pz, line[k - 1], line[k]));
+      return least - width / 2;
+    };
+  return laid({ worn }, { soft, points: line, reach: width / 2, away });
+}
+
+/**
+ * @param {object} [options] All of it plain data, so that a worker can be handed the same.
+ * @param {keyof typeof COUNTRIES} [options.country='meadow'] What lies where no row says otherwise.
+ * @param {object[]} [options.areas=[]] Rows of {@link AREA_FIELDS}, each over those before it.
+ * @param {object[]} [options.ways=[]] Rows of {@link WAY_FIELDS}, over all areas.
+ * @param {Partial<typeof COUNTRIES.meadow.tones>} [options.tones] Over the country's, sRGB hex.
+ * @param {number} [options.seed=0] Another seed strays another way.
+ * @returns {{ at: (x: number, z: number, out: number[]) => number[], colorAt: (x: number, z: number, out: number[]) => number[], tones: object, grass: string }}
+ *   `at` writes `[dry, damp, stony, worn]`; `colorAt` the ground's tone there, sRGB, 0 to 255; `grass`, the sward that grows there.
+ * @throws {TypeError} In one line, for a row that is wrong or a country there is not.
+ */
+export function createNaturalCover({ country: named = 'meadow', areas = [], ways = [], tones = {}, seed = 0 } = {}) {
+  if (!Object.hasOwn(COUNTRIES, named))
+    throw new TypeError(`createNaturalCover: there is no country "${named}", only: ${Object.keys(COUNTRIES).join(', ')}`);
+  checkRows('createNaturalCover', 'areas', areas, AREA_FIELDS);
+  checkRows('createNaturalCover', 'ways', ways, WAY_FIELDS);
+  const land = COUNTRIES[named],
+    usual = SHARES.map(share => land[share]),
+    rows = [...areas.map(areaOf), ...ways.map(wayOf)],
+    { vnoise } = createNoise(seed + 53),
+    colours = { ...land.tones, ...tones },
+    bytes = Object.fromEntries(Object.entries(colours).map(([name, hex]) => [name, [hex >> 16, (hex >> 8) & 255, hex & 255]])),
+    held = [0, 0, 0, 0];
+
+  function at(x, z, out) {
+    const broad = vnoise(x / 47, z / 47, 1) - 0.5,
+      small = vnoise(x / 11, z / 11, 2) - 0.5,
+      stray = land.wander * (broad * 1.1 + small * 0.6);
+    out[0] = clamp(usual[0] + stray, 0, 1);
+    out[1] = clamp(usual[1] - stray * 0.8, 0, 1);
+    out[2] = clamp(usual[2] + land.wander * (small * 0.9 - broad * 0.3) * (0.3 + usual[2]), 0, 1);
+    out[3] = usual[3] ? clamp(usual[3] + small * 0.8, 0, 1) : 0;
+    if (!rows.length) return out;
+    const near = vnoise(x / 2.3, z / 2.3, 3) + 0.5 * vnoise(x / 0.9, z / 0.9, 4) - 0.75; // about -0.75 to 0.75
+    for (const { x0, x1, z0, z1, soft, away, says } of rows) {
+      if (x < x0 || x > x1 || z < z0 || z > z1) continue;
+      const share = 1 - sstep(-soft * 0.35, soft, away(x, z) + near * soft * STRAY);
+      if (share > 0) for (let i = 0; i < 4; i++) if (says[i] !== null) out[i] = lerp(out[i], says[i], share);
+    }
+    return out;
+  }
+  function colorAt(x, z, out) {
+    const [dry, damp, stony, worn] = at(x, z, held),
+      straw = sstep(0.2, 0.8, dry - 0.4 * damp),
+      stones = sstep(0.35, 0.75, stony),
+      bare = sstep(0.36, 0.62, worn);
+    for (let i = 0; i < 3; i++)
+      out[i] = Math.round(lerp(lerp(bytes.grass[i], bytes.straw[i], straw), lerp(bytes.earth[i], bytes.stones[i], stones), bare)); // tables are read by it
+    return out;
+  }
+  return { at, colorAt, tones: colours, grass: land.grass };
+}
+
+/**
+ * A cover painted as a map, four bytes a texel (dry, damp, stony, worn), for a shader or a chart: what a worker does.
+ * @param {object} options
+ * @param {object} options.cover What {@link createNaturalCover} takes.
+ * @param {number} options.span Metres along a side of the square it holds.
+ * @param {number[]} [options.middle=[0, 0]] Its middle, `[x, z]`.
+ * @param {number} [options.texels=1024] Texels along a side.
+ * @returns {Uint8Array} Row by row, z growing.
+ */
+export function paintNaturalCover({ cover, span, middle: [mx, mz] = [0, 0], texels = 1024 }) {
+  const { at } = createNaturalCover(cover),
+    map = new Uint8Array(texels * texels * 4),
+    shares = [0, 0, 0, 0],
+    step = span / texels;
+  for (let row = 0, k = 0; row < texels; row++)
+    for (let col = 0; col < texels; col++) {
+      at(mx - span / 2 + (col + 0.5) * step, mz - span / 2 + (row + 0.5) * step, shares);
+      for (const share of shares) map[k++] = Math.round(share * 255);
+    }
+  return map;
+}

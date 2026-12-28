@@ -138,8 +138,15 @@ export function createSurfaceTextures({ noise: { tfbm, tnoise }, hash2 }) {
   // Rubble masonry: rough stones of every size, unsquared and in no courses, bedded in thick mortar. Each stone has its own tone
   // and grain and rounds over to its rim; the mortar lies back between them. Two sizes of stone are mixed: a large stone is
   // split where its own number says. big, small: stones a side of the tile; joint, rim: the mortar's half-width and the
-  // rim's, in tile units.
-  function rubble({ big: BIG = 6, small: SMALL = 11, split: SPLIT = 0.5, joint: JOINT = 0.008, rim: RIM = 0.016 } = {}) {
+  // rim's, in tile units; mortar: how bright it is, 0 to 255, dark where it is old and wet and pale where lime is in it.
+  function rubble({
+    big: BIG = 6,
+    small: SMALL = 11,
+    split: SPLIT = 0.5,
+    joint: JOINT = 0.008,
+    rim: RIM = 0.016,
+    mortar: MORTAR = 84,
+  } = {}) {
     const big = [0, 0],
       small = [0, 0];
     return (u, v, out) => {
@@ -156,7 +163,7 @@ export function createSurfaceTextures({ noise: { tfbm, tnoise }, hash2 }) {
         pit = sstep(0.66, 0.82, tfbm(u, v, 40, 2, 99));
       const tone = 0.8 + 0.35 * id,
         stone = (150 + 60 * grain) * tone * (0.72 + 0.28 * Math.sqrt(rim)) * (1 - 0.12 * pit),
-        mortar = 84 + 26 * tfbm(u, v, 14, 3, 100) + 14 * tfbm(u, v, 60, 2, 103), // lying back, flat and sandy
+        mortar = MORTAR + 26 * tfbm(u, v, 14, 3, 100) + 14 * tfbm(u, v, 60, 2, 103), // lying back, flat and sandy
         brightness = mortar + (stone - mortar) * inStone,
         warm = (hash2(big[0] + 7, big[1], 101) - 0.5) * 0.08 * inStone; // ironstone, limestone and grey field stone
       out[0] = clamp(brightness * (1 + warm), 0, 255);

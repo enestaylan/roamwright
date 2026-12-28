@@ -293,8 +293,12 @@ class Server(ThreadingHTTPServer):
     def __init__(self, *args, **kwargs):
         self.secure = None
         if CERTIFICATE:
+            key = os.path.splitext(CERTIFICATE)[0] + ".key"
+            for needed in (CERTIFICATE, key):
+                if not os.path.isfile(needed):
+                    sys.exit(f"serve.py: SERVE_CERTIFICATE needs {needed}, and there is no such file in {os.getcwd()}")
             self.secure = ssl.create_default_context(ssl.Purpose.CLIENT_AUTH)
-            self.secure.load_cert_chain(CERTIFICATE, os.path.splitext(CERTIFICATE)[0] + ".key")
+            self.secure.load_cert_chain(CERTIFICATE, key)
         super().__init__(*args, **kwargs)
 
     def finish_request(self, request, client_address):

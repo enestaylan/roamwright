@@ -67,7 +67,8 @@ export const DEFAULT_ROOM_SHADE = /* glsl */ `
  * time-staggered lit windows with interior-mapped rooms at night, matte doorways, and live flames.
  *
  * @param {object} [options]
- * @param {{ uNight?: { value: number }, uSky?: { value: THREE.Color }, uLitShare?: { value: number } }} [options.uniforms] Shared atmosphere and night-window uniforms.
+ * @param {{ uNight?: { value: number }, uSky?: { value: THREE.Color }, uLitShare?: { value: number }, uLampTint?: { value: THREE.Color } }} [options.uniforms] Shared atmosphere and
+ *   night-window uniforms; `uLampTint` colours the light of all lamps, white leaves it as each window has it.
  * @param {string} [options.roomDimensions='3.6, 3.2, 3.4'] Interior room box dimensions `width, height, depth` in metres.
  * @param {string} [options.roomShade=DEFAULT_ROOM_SHADE] GLSL shading body passed to `mappedRoom`.
  * @param {number} [options.roughness=0.08] Pane specular roughness.
@@ -88,6 +89,7 @@ export function createFacadeGlassMaterial({
   const uNight = uniforms.uNight ?? { value: 0 };
   const uSky = uniforms.uSky ?? { value: new THREE.Color(...PANE.sky) };
   const uLitShare = uniforms.uLitShare ?? { value: 1 };
+  const uLampTint = uniforms.uLampTint ?? { value: new THREE.Color(0xffffff) };
   const roomBehind = mappedRoom({ dimensions: roomDimensions, shade: roomShade });
 
   const material = new THREE.MeshStandardMaterial({
@@ -101,8 +103,9 @@ export function createFacadeGlassMaterial({
     shader.uniforms.uNight = uNight;
     shader.uniforms.uSky = uSky;
     shader.uniforms.uLitShare = uLitShare;
+    shader.uniforms.uLampTint = uLampTint;
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform float uNight, uLitShare; uniform vec3 uSky;')
+      .replace('#include <common>', '#include <common>\nuniform float uNight, uLitShare; uniform vec3 uSky, uLampTint;')
       .replace('#include <normal_pars_fragment>', '#include <normal_pars_fragment>\n' + roomBehind)
       .replace(
         '#include <color_fragment>',
@@ -131,7 +134,7 @@ export function createFacadeGlassMaterial({
         // the room is worked out only for a lit pane at night, where the rooms are larger than a few pixels (fwidth outside the branch)
         float fine = length(fwidth(vViewPosition)) / ROOM.x;
         vec3 room = on * uNight > 0.01 && fine < 0.3 ? roomBehind(fine, nonPerturbedNormal) : vec3(1.0);
-        totalEmissiveRadiance += mix(litC * room * (0.015 + 1.3 * uNight) * on + mirrored * (${glslFloat(PANE.mirror.headOn)} + ${glslFloat(PANE.mirror.edge)} * fr) * (1.0 - door), mix(flC * 1.6, litC * 1.515, uNight), fl);`,
+        totalEmissiveRadiance += mix(litC * uLampTint * room * (0.015 + 1.3 * uNight) * on + mirrored * (${glslFloat(PANE.mirror.headOn)} + ${glslFloat(PANE.mirror.edge)} * fr) * (1.0 - door), mix(flC * 1.6, litC * 1.515, uNight), fl);`,
       );
   };
   material.customProgramCacheKey = () => cacheKey;
