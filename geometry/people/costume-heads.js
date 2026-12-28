@@ -23,7 +23,7 @@ import { C, TRS } from '../builder/primitives.js';
  * How a costume's head is made.
  * @typedef {object} CostumeHead
  * @property {'round' | 'long' | 'horns' | 'fin' | 'none'} [ears='round'] What stands on it.
- * @property {number} [face=0xeee3cc] The colour of its muzzle and the inside of its ears, 0xrrggbb.
+ * @property {number} [face=PALE] The colour of its muzzle and the inside of its ears, 0xrrggbb.
  * @property {number} [trim] The colour of horns, a fin and its nose; dark unless given.
  * @property {number} [snout=0.45] How far its muzzle stands out, 0 to 1.
  * @property {number} [eyes=0.042] The radius of its eyes, metres.
@@ -31,6 +31,7 @@ import { C, TRS } from '../builder/primitives.js';
  */
 
 const DARK = 0x1a1718,
+  PALE = 0xeee3cc,
   WHITE = C(0xf4f2ec),
   MIDDLE = 1.71, // metres over the ground: the middle of the head
   HALF = [0.205, 0.225, 0.19], // half its breadth, height and depth
@@ -53,7 +54,7 @@ export const COSTUME_HEADS = Object.freeze({
     _sx,
     colour,
     _eyes,
-    { ears = 'round', face = 0xeee3cc, trim = DARK, snout = 0.45, eyes = 0.042, large = 1 } = {},
+    { ears = 'round', face = PALE, trim = DARK, snout = 0.45, eyes = 0.042, large = 1 } = {},
   ) {
     if (!EARS[ears]) throw new RangeError(`Unknown ears "${ears}". Expected one of: ${Object.keys(EARS).join(', ')}`);
     const [round, up] = low ? [10, 6] : [32, 20],
@@ -103,7 +104,7 @@ export function plushCostume({ name, colour, does = ['beckon'], shoes, ...head }
   return {
     ...{ name, does, skin: colour, hairStyle: 'crew', w: 1.16 },
     wears: [
-      { cut: 'shoes', colour: shoes ?? head.face ?? 0xeee3cc, kind: 'sneaker', worn: 0 },
+      { cut: 'shoes', colour: shoes ?? head.face ?? PALE, kind: 'sneaker', worn: 0 },
       { cut: 'trousers', colour, worn: 0, knee: 1.3, ankle: 1.3 },
       { cut: 'jersey', colour, worn: 0, hem: 0.9 },
     ],
