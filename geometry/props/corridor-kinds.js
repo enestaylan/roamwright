@@ -57,6 +57,7 @@ export const CORRIDOR = {
     takesRoom: onWall(1.1, 0.04, 0.3),
     title: 'Name in solid letters',
     bars: false,
-    recipe: { letters: { part: letterRow, text: 'NAME', high: 0.3, out: 0.035, of: 'iron' } },
+    usual: { text: 'NAME', high: 0.3, out: 0.035 },
+    recipe: { letters: { part: letterRow, of: 'iron' } },
   },
 };

@@ -114,7 +114,8 @@ test("the engine's own pages are staged whole", async t => {
       1,
     "each example's, and the one that every small world has",
   );
-  for (const name of ['./from-map-worker.js', './istanbul-today-worker.js', './times-square-worker.js']) assert.ok(workers.has(name), name);
+  for (const name of ['./bilkent-worker.js', './from-map-worker.js', './istanbul-today-worker.js', './times-square-worker.js'])
+    assert.ok(workers.has(name), name);
   assert.match(readFileSync(path.join(site, 'licenses/three.txt'), 'utf8'), /three\.js authors/);
   const root = path.join(import.meta.dirname, '..'),
     guides = readdirSync(path.join(root, 'docs')).filter(name => name.endsWith('.md')),
