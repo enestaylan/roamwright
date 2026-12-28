@@ -56,7 +56,13 @@ export const crowdsOf =
 export const skyOf = ({ hour = 9.5, dayMinutes = 33 } = {}) => {
   let passes = dayMinutes > 0;
   return {
-    env: { day: 1, rain: 0, lightDir: new THREE.Vector3(0.3, 0.9, 0.3).normalize() },
+    env: {
+      ...{ day: 1, rain: 0, wet: 0, damp: 0, fill: 1, lightDir: new THREE.Vector3(0.3, 0.9, 0.3).normalize() },
+      ...{ horizon: new THREE.Color(0.56, 0.71, 0.9), zenith: new THREE.Color(0.1, 0.27, 0.68) },
+    },
+    sun: new THREE.DirectionalLight(0xfff2dc, 3),
+    skyPicture: () => new THREE.Texture(),
+    lightOfSky: () => 0.42,
     ready: Promise.resolve(),
     getHour: () => hour,
     setHour: to => (hour = to),

@@ -462,7 +462,7 @@ const quarter = planQuarter({ seed: 7 }),
 let view, air;
 await createWorld({
   name: 'The quarter',
-  houses: false,
+  ...{ houses: false, people: false },
   land: { size: 1600, heightAt: () => -0.3 },
   build({ worldGroup: group, renderer, camera, sky }) {
     view = createCityQuarterView({ group, quarter, uniforms, glassUniforms, Batch: createPieceBatch({ renderer, camera }) });
