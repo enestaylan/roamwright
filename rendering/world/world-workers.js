@@ -6,8 +6,8 @@
  * createCrowdSystem({ scene, camera, orderCrowdLook: createBodyOrders(workers).orderCrowdLook });
  * ```
  *
- * On a page without a bundler the worker's modules are given the address of Three.js that the page's import map names, since the map
- * does not reach into a worker.
+ * On a page without a bundler the worker's modules are given the address of Three.js that the page's import map names, and that of
+ * `roamwright/`, since the map does not reach into a worker.
  *
  * @level world
  * @need a world's slow work done by workers
@@ -32,7 +32,11 @@ export async function createWorldWorkers({ host = globalThis, script: own, ...po
   let script = null;
   try {
     const three = import.meta.resolve?.('three');
-    if (three) script = await workerImports(own ?? new URL('./world-worker.js', import.meta.url), { three });
+    if (three)
+      script = await workerImports(own ?? new URL('./world-worker.js', import.meta.url), {
+        three,
+        'roamwright/': new URL('../../', import.meta.url),
+      });
   } catch {
     // no import map names it: a bundler wrote the worker with all it needs
   }

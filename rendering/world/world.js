@@ -224,7 +224,13 @@ export async function createWorld(options = {}) {
 
     await begin('land');
     const rows = [...rowsOf(given.houses, 'houses'), ...rowsOf(given.machines, 'list')];
-    const land = (world.land = await makes.land({ parent: worldGroup, roads, seed, keepLevel: rows.map(({ x, z }) => [x, z]) })),
+    const land = (world.land = await makes.land({
+        parent: worldGroup,
+        workers: world.workers,
+        roads,
+        seed,
+        keepLevel: rows.map(({ x, z }) => [x, z]),
+      })),
       waterLevel = land.seaLevel ?? undefined,
       spaces = (world.spaces = createSpaces({
         id,

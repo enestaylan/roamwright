@@ -1,0 +1,54 @@
+/** What has a name on the campus: the best places to stand, by their keys, and what the map shows. @module */
+import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
+import { HOUSES } from './data/houses.js';
+
+/** Where one stands and what one looks at, `[x, metres over the ground there, z]`; the keys 1 to 9 lead there. The visit opens at the first. */
+export const views = [
+  { name: 'statue', eye: [-23.5, 1.7, 14.2], look: [-31.5, 3.4, 30], hour: 9.5 },
+  { name: 'terrace', eye: [-32.5, 1.7, 53.5], look: [-29, 2.6, 0], hour: 10.5 },
+  { name: 'aerial', eye: [-145, 78, -133], look: [-41.5, 23, 90], hour: 10, fly: true },
+  { name: 'fountain', eye: [-20.5, 1.7, 129], look: [-60, 3.5, 141], hour: 11 },
+  { name: 'library', eye: [14, 1.7, -64], look: [44, 5, -110], hour: 9 },
+  { name: 'promenade', eye: [-25.5, 1.7, 190], look: [-27, 6, 260], hour: 10 },
+  { name: 'court', eye: [24, 1.7, 283], look: [4, 3, 268], hour: 13 },
+  { name: 'lawn', eye: [206, 1.7, 150], look: [120, 12, -40], hour: 17.5 },
+];
+
+const middleOf = points => points.reduce(([x, z], point) => [x + point[0] / points.length, z + point[1] / points.length], [0, 0]),
+  round = value => Math.round(value * 10) / 10;
+
+// a house by its letters and its name: as its row says, once
+const buildings = HOUSES.filter(({ name }) => name).map(({ name, letter, line, file }) => {
+  const points = readMapLine(line),
+    [x, z] = middleOf(points);
+  return {
+    ...{ name: letter && !name.includes(letter) ? `${letter} · ${name}` : name, x: round(x), z: round(z) },
+    kind: 'landmark',
+    reach: Math.round(Math.max(...points.map(([px, pz]) => Math.hypot(px - x, pz - z))) * 0.8),
+  };
+});
+
+/** What the map names and a tap or a long look tells of. */
+export const places = [
+  {
+    name: 'İhsan Doğramacı',
+    x: -30.3,
+    z: 28.3,
+    reach: 3,
+    kind: 'landmark',
+    desc: 'The founder in bronze, by Omar Eldarov: a gift of Azerbaijan, set up on 26 June 2002.',
+  },
+  {
+    name: 'Ana Meydan',
+    x: -30,
+    z: 18,
+    reach: 12,
+    kind: 'district',
+    desc: 'The main square, its pool behind the statue and the stairs down to the library before it.',
+  },
+  { name: 'Fen Fakültesi Havuzu', x: -38, z: 135, reach: 12, kind: 'landmark', desc: 'The science fountain in its bowl of steps.' },
+  { name: 'Şenlik Çim Alanı', x: 261, z: 86, reach: 40, kind: 'district', desc: 'The lawn of the Mayfest.' },
+  { name: 'Akademik Otopark', x: 156, z: 92, reach: 25, kind: 'district' },
+  { name: 'Mescit Otoparkı', x: 191, z: 233, reach: 50, kind: 'district' },
+  ...buildings,
+];

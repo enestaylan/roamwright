@@ -32,3 +32,16 @@ test('a worker that names nothing is loaded from where it is, and one that is mi
   assert.equal(await workerImports('http://town/plain.js', { three: 'http://town/three.js' }), 'http://town/plain.js');
   await assert.rejects(workerImports('http://town/none.js', {}), /none\.js: 404/);
 });
+
+test('a name that stands for a folder leads into it, and one in the comment of a module to nothing', async () => {
+  const told = "/**\n * import { hill } from 'lib/hill.js';\n */\nimport { flat } from './flat.js';\nexport const hill = flat;\n";
+  Object.assign(FILES, {
+    'http://town/own.js': "import { hill } from 'lib/hill.js';\nhill;\n",
+    'http://lib/hill.js': told,
+    'http://lib/flat.js': 'export const flat = 0;\n',
+  });
+  const entry = await workerImports('http://town/own.js', { 'lib/': 'http://lib/' });
+  assert.match(entry, /^blob:/);
+  assert.equal(written.length, 1);
+  assert.ok((await written[0].text()).includes("from 'http://lib/hill.js'"));
+});
