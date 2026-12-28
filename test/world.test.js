@@ -369,6 +369,7 @@ function fileOf(call, folders) {
     createWorldQuality: 'rendering/world/world-quality',
     createWorldFilms: 'rendering/world/world-films',
     createShaderWarmup: 'rendering/loading/shader-warmup',
+    growGrass: 'rendering/plants/grass-about',
     createWalkAndFly: 'motion/visitor/walk-and-fly',
     createWorldSound: 'runtime/sound/world-sound',
     createTitlePage: 'runtime/loading/title-page',

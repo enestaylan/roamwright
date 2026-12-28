@@ -29,6 +29,7 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 - [a lit window or a lamp's glass, for next to nothing](matter.md#a-lit-window-or-a-lamps-glass-for-next-to-nothing): `glowMesh`
 - [a low outcrop of bedded rock](matter.md#a-low-outcrop-of-bedded-rock): `beddedOutcrop`
 - [a map baked over a stretch of ground, for its shader to read](matter.md#a-map-baked-over-a-stretch-of-ground-for-its-shader-to-read): `bakeGroundMask`
+- [a meadow, a steppe, a lawn or waste ground with paths trodden over it, near by and from the air](matter.md#a-meadow-a-steppe-a-lawn-or-waste-ground-with-paths-trodden-over-it-near-by-and-from-the-air): `createNaturalGround`
 - [a model put together from coloured parts, as one mesh](matter.md#a-model-put-together-from-coloured-parts-as-one-mesh): `GeometryBuilder`
 - [a name that is read near by and fades far off](matter.md#a-name-that-is-read-near-by-and-fades-far-off): `createLabelRange`
 - [a near form that gives way to a far one without a jump](matter.md#a-near-form-that-gives-way-to-a-far-one-without-a-jump): `reachOf`
@@ -863,6 +864,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [farms scattered over a country, each at the end of a track of its own](place.md#farms-scattered-over-a-country-each-at-the-end-of-a-track-of-its-own): `planFarmsteads`
 - [furniture and small things on a stage, from a list, with what stops a visitor](place.md#furniture-and-small-things-on-a-stage-from-a-list-with-what-stops-a-visitor): `standThings`
 - [geese or cranes flying over in a V](place.md#geese-or-cranes-flying-over-in-a-v): `createBirdSkeins`
+- [grass and flowers about the walker, on ground told as data](place.md#grass-and-flowers-about-the-walker-on-ground-told-as-data): `growGrass`
 - [grass and small plants, or a crop, thick about the walker](place.md#grass-and-small-plants-or-a-crop-thick-about-the-walker): `createTuftPatch`
 - [grass over the open country of a world that has no fields there](place.md#grass-over-the-open-country-of-a-world-that-has-no-fields-there): `createOpenGrass`
 - [ground from a function that gives its height](place.md#ground-from-a-function-that-gives-its-height): `createHeightfieldMesh`

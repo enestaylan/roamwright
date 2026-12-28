@@ -56,7 +56,7 @@ export const GRASS_FLOWERS = Object.freeze({
  * @param {Record<string, string[] | null> | null} [options.flowers] What flowers where it is `damp`, `fair` and `dry`, by the names of `HERBS`; null for none;
  *   what the country has unless given.
  * @param {number[]} [options.reach=[1]] How many times as far as usual each ring of it stands, from the inmost.
- * @param {number} [options.seed=0]
+ * @param {number} [options.seed=0] Other grass; the world's own unless given.
  * @param {ReturnType<typeof createWind>} [options.wind] The world's wind; a light one of its own unless given.
  * @returns {{ update: (seconds: number) => void, tread: (x: number, z: number, radius: number) => void, follow: (level: { detail: number }) => void,
  *   refresh: () => void, batch: object, dispose: () => void }} `batch` tells what stands (`plant-batch.js`); `refresh`, once the cover or `clearAt` has changed; `follow` takes a level of `createWorldQuality`.

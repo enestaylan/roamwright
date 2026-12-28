@@ -708,7 +708,7 @@ layTramLine(rails, wires, { plan, net, round, heightAt });
 
 ## A valley, an island or a land of your own height function, with its roads
 
-`createWorldLand` of `rendering/world/world-land.js`. The land of a small world in one call: its ground, the roads that lie on it, and a sea if it has one. Without a word about it, a green valley: hills round a level middle as wide as what stands there.
+`createWorldLand` of `rendering/world/world-land.js`. The land of a small world in one call: its ground, the roads that lie on it, and a sea if it has one. Without a word about it, a green valley: hills round a level middle as wide as what stands there. Its ground is natural (`createNaturalGround`): a `country`, `areas` that are wet, dry, stony or worn, and `ways` that feet have trodden; it lies bare round what is built and along the roads, and `growGrass` plants it.
 
 ```js
 import { createWorldLand } from 'roamwright/rendering/world/world-land.js';
@@ -717,7 +717,7 @@ const land = createWorldLand({ parent: worldGroup, roads: [{ line: [[-50, 0], [5
 const y = land.groundAt(12, -4); // the height people, houses and the visitor stand at
 ```
 
-**Gives back:** `groundAt` reads the ground as it is drawn; `update`, once a frame, moves the sea.
+**Gives back:** `groundAt` reads the ground as it is drawn; `cover()` is what lies on it (`createNaturalCover`), null where it is painted by hand; `settle`, once what is built there is known, lays that ground bare and paints it all; `update`, once a frame, moves the sea.
 
 ## A waterfall
 
@@ -1180,6 +1180,20 @@ update(12.5); // each frame, the seconds that have passed
 
 **Gives back:** `mesh`, `update`, `dispose`. **Ends:** `dispose()`.
 
+## Grass and flowers about the walker, on ground told as data
+
+`growGrass` of `rendering/plants/grass-about.js`. The grass of a world's natural ground, about whoever walks there: thick and green where it is damp, thin and strawy where it is dry, none where feet have worn it away, with flowers, stones and dead leaves among it. It bows in the wind, lies down where somebody treads and rises again. From the air the ground's own colour stands for it.
+
+```js
+import { growGrass } from 'roamwright/rendering/plants/grass-about.js';
+
+const { update, tread } = growGrass({ parent: worldGroup, camera, cover: ground.cover, groundAt: land.groundAt, wind });
+update(seconds); // each frame
+tread(x, z, 0.3); // where somebody sets a foot
+```
+
+**Gives back:** `batch` tells what stands (`plant-batch.js`); `refresh`, once the cover or `clearAt` has changed; `follow` takes a level of `createWorldQuality`. **Ends:** `dispose()`. **Costs:** One draw; about a third of a millisecond where it stands thickest.
+
 ## Grass and small plants, or a crop, thick about the walker
 
 `createTuftPatch` of `rendering/plants/plant-tuft-patch.js`. Small plants standing about the walker: grass and what grows in it, or a field's crop. The ground is a grid of cells, ring within ring (`SWARD_RINGS`), in each of which the caller's `place` stands a plant or none. The cells are filled and culled a tile at a time, so that what is behind the eye costs nothing, and all the tiles of a patch are one draw (`plant-batch.js`).
@@ -1206,7 +1220,7 @@ meadow.update(); // each frame
 
 ## Grass over the open country of a world that has no fields there
 
-`createOpenGrass` of `geometry/plants/open-grass.js`. The grass of an open country, cell by cell round the eye: from what its ground is like at a place it says which tuft stands there, how high, how dry and in what colour, and what else has its place among them: tide wrack on a shore, a wood's ferns, flowers, dead leaves where nothing grows. What a tuft patch asks (`rendering/plants/plant-tuft-patch.js`). Two countries to begin from: `OPEN_GRASS.meadow`, and `OPEN_GRASS.steppe`, whose grass stands in thin bunches, cured to straw. Worker-safe, and nothing is allocated for a tuft.
+`createOpenGrass` of `geometry/plants/open-grass.js`. The grass of an open country, cell by cell round the eye: from what its ground is like at a place it says which tuft stands there, how high, how dry and in what colour, and what else has its place among them: tide wrack on a shore, a wood's ferns, flowers, dead leaves where nothing grows. What a tuft patch asks (`rendering/plants/plant-tuft-patch.js`). Three to begin from: `OPEN_GRASS.meadow`; `OPEN_GRASS.steppe`, whose grass stands in thin bunches, cured to straw; and `OPEN_GRASS.lawn`, mown short. Worker-safe, and nothing is allocated for a tuft.
 
 ```js
 import { createOpenGrass } from 'roamwright/geometry/plants/open-grass.js';

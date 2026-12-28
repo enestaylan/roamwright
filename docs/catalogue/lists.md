@@ -189,23 +189,24 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 
 `createWorldLand` of `rendering/world/world-land.js`.
 
-| Option        | What it is                                                                                          |
-| ------------- | --------------------------------------------------------------------------------------------------- |
-| `size`        | Side of the land in metres, round the origin.                                                       |
-| `heightAt`    | The ground's height, metres; hills round a level middle if not given.                               |
-| `hills`       | How high those hills are, metres; 0 for a plain.                                                    |
-| `keepLevel`   | Places `[x, z]`, besides the roads, round which they leave the ground level.                        |
-| `colorAt`     | Paints a point of the ground; `up` is 1 on the level and 0 on a cliff. Grass and rock if not given. |
-| `grass`       | The meadows, sRGB hex.                                                                              |
-| `rock`        | Where it is steep.                                                                                  |
-| `sand`        | The ground by the sea.                                                                              |
-| `shallows`    | The sea over its shallows.                                                                          |
-| `deep`        | The sea where it is deep.                                                                           |
-| `roadColours` | The colours of the roads and the grass beside them, as `createStreetSurfaces` takes them.           |
-| `sea`         | The height of a sea, metres; null for none.                                                         |
-| `bound`       | How far from the middle the visitor gets, metres; not quite to the land's edge if not given.        |
-| `seed`        | Decides what is left to chance; the world's own unless given.                                       |
-| `material`    | What the ground is drawn with, in the colours of its points.                                        |
+| Option        | What it is                                                                                                      |
+| ------------- | --------------------------------------------------------------------------------------------------------------- |
+| `size`        | Side of the land in metres, round the origin.                                                                   |
+| `heightAt`    | The ground's height, metres; hills round a level middle if not given.                                           |
+| `hills`       | How high those hills are, metres; 0 for a plain.                                                                |
+| `keepLevel`   | Places `[x, z]`, besides the roads, round which they leave the ground level.                                    |
+| `country`     | What lies there where nothing else is said: `meadow`, `steppe`, `lawn`, `heath` or `waste` (`COUNTRIES`).       |
+| `areas`       | Rows of `AREA_FIELDS`: what of it is `dry`, `damp`, `stony` or `worn`.                                          |
+| `ways`        | Rows of `WAY_FIELDS`: paths that feet have trodden over it, unlike `roads`, which were laid.                    |
+| `tones`       | Colours of its soil over the country's, sRGB hex: `grass`, `straw`, `earth`, `stones`, `rock`, `sand`.          |
+| `colorAt`     | Paints the ground by hand instead, point by point, and no grass grows; `up` is 1 on the level and 0 on a cliff. |
+| `shallows`    | The sea over its shallows.                                                                                      |
+| `deep`        | The sea where it is deep.                                                                                       |
+| `roadColours` | The colours of the roads and the grass beside them, as `createStreetSurfaces` takes them.                       |
+| `sea`         | The height of a sea, metres; null for none.                                                                     |
+| `bound`       | How far from the middle the visitor gets, metres; not quite to the land's edge if not given.                    |
+| `seed`        | Decides what is left to chance; the world's own unless given.                                                   |
+| `material`    | What the ground is drawn with instead.                                                                          |
 
 ### stuffs
 
@@ -266,6 +267,17 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 | `kinds`   | Names of `WORLD_TREES`; those beside each other in the list mix most. |
 | `clearAt` | Whether a tree may stand there.                                       |
 | `seed`    | Decides what is left to chance; the world's own unless given.         |
+
+### grass
+
+`growGrass` of `rendering/plants/grass-about.js`.
+
+| Option    | What it is                                                                                                                    |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `flowers` | What flowers where it is `damp`, `fair` and `dry`, by the names of `HERBS`; null for none; what the country has unless given. |
+| `reach`   | How many times as far as usual each ring of it stands, from the inmost.                                                       |
+| `clearAt` | Where grass may stand: not on a road that was laid, nor in a house.                                                           |
+| `seed`    | Other grass; the world's own unless given.                                                                                    |
 
 ### people
 
