@@ -295,7 +295,8 @@ const BREAST = 1.2; // metres over the ground at which a wall stops one who acts
  * The stage of the films whose people act, fetched only for a world that has one.
  *
  * @param {object[]} films
- * @param {object} options What the author gave for the stage.
+ * @param {object} options What the author gave for the stage, as `createFilmStage` takes it.
+ * @param {object} [options.effects] Its effects, over the picture's depth, which a world with a picture gives them.
  * @param {{ world: object, renderer: object, fxScene: object, camera: object, worldGroup: object, kinds?: object, seed: number }} around
  * @returns {Promise<object>} As `createFilmStage` gives it.
  */

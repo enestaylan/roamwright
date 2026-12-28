@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
 import { createSightRay } from '../rendering/world/world-tells.js';
-import { DRIFT, createNamedViews } from '../runtime/visitor/named-views.js';
+import { VIEW_DRIFT, createNamedViews } from '../runtime/visitor/named-views.js';
 
 const VIEWS = [
   { name: 'square', eye: [0, 1.7, 30], look: [0, 3, 0], hour: 17, rain: 0 },
@@ -62,7 +62,7 @@ test('the camera drifts slowly and not far until the visitor takes it', () => {
     fastest = Math.max(fastest, camera.position.distanceTo(before) * 60);
     farthest = Math.max(farthest, camera.position.distanceTo(stood));
   }
-  assert.ok(farthest > 0.5 && farthest < 30 * DRIFT.share * 1.3, `${farthest} m`);
+  assert.ok(farthest > 0.5 && farthest < 30 * VIEW_DRIFT.share * 1.3, `${farthest} m`);
   assert.ok(fastest < 0.35, `${fastest} m a second`);
   heard.pointerdown();
   assert.deepEqual(told.begun, ['walk']);

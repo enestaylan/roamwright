@@ -33,8 +33,8 @@ import { leadsThere, pickOfMark, pickOfPlace, wayWords, zoomOn } from '../../run
 import { formatSpotCard, isOnLand } from '../../runtime/maps/map-spot.js';
 import { createPanelFrame } from '../../runtime/pages/panel-frame.js';
 import { drawMapGlyph } from './map-glyphs.js';
-import { makeMapLand } from './map-land.js';
-import { paintLandSheet } from './map-land-sheet.js';
+import { MAP_LAND_COLOURS, makeMapLand } from './map-land.js';
+import { MAP_LINE_COLOURS, paintLandSheet } from './map-land-sheet.js';
 import { bindLegendSwitches, drawLegendGlyphs, firstNames, landSwatches, mapLegendRows, markLegendSwitches } from './map-legend.js';
 import { createPlaceList } from './map-list.js';
 import { createMapPanel } from './map-panel.js';
@@ -168,8 +168,9 @@ function layMap(doc, frame, say, { atlas, mini, mount }) {
  * @param {object} options
  * @param {object} [options.land] The land, as {@link rendering/maps/map-land!makeMapLand | makeMapLand} takes it: its name, its height function
  *   and square of ground, its water, roads, rivers and houses.
- * @param {object} [options.colours] The colours of its ground, over {@link rendering/maps/map-land!MAP_LAND_COLOURS | MAP_LAND_COLOURS}: `shore`, `low`,
- *   `high`, `steep`, sRGB 0 to 255.
+ * @param {object} [options.colours] Its colours: of its ground, water and houses, sRGB 0 to 255, over
+ *   {@link rendering/maps/map-land!MAP_LAND_COLOURS | MAP_LAND_COLOURS}, and of its rivers and ways, as CSS writes them, over
+ *   {@link rendering/maps/map-land-sheet!MAP_LINE_COLOURS | MAP_LINE_COLOURS}.
  * @param {object} [options.spaces] The world's `createSpaces`: `land` then needs no height function and no size.
  * @param {{ name: string, x: number, z: number, kind?: string, desc?: string, enter?: boolean, group?: string }[]} [options.places=[]]
  *   `kind` one of {@link rendering/maps/place-kinds!PLACE_KINDS | PLACE_KINDS}, a landmark unless given; `enter` lights it as a door; `group` its heading in the list.
@@ -246,6 +247,7 @@ export function createWorldMap({
     doc = host.document;
   checkRows('createWorldMap', 'places', places, { name: 'text', x: 'number', z: 'number', 'kind?': Object.keys(PLACE_KINDS) });
   addPageStyle(doc, 'wm-style', WORLD_MAP_CSS);
+  checkOptions('createWorldMap, colours', colours, [...Object.keys(MAP_LAND_COLOURS), ...Object.keys(MAP_LINE_COLOURS)]);
   if (land) {
     const known = places.map(place => (place.kind ? place : { ...place, kind: 'landmark' }));
     state.land = makeMapLand(land, { places: known, spaces, colours, host });
@@ -275,6 +277,7 @@ export function createWorldMap({
     plain: at => at.plain(),
     plots: at => at.plots,
     hereLabel: say.here,
+    colours: { ...MAP_LINE_COLOURS, ...colours },
     ...sheet,
   };
   function paintRegion(context, view) {

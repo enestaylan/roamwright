@@ -14,7 +14,7 @@
  * views.update(1 / 60); // each frame, before the picture
  * ```
  *
- * @level page
+ * @level world
  * @need views of a world by address and number key, with a camera that drifts until somebody takes it
  * @module
  */
@@ -37,7 +37,7 @@ export const VIEW_FIELDS = Object.freeze({
  * How the camera drifts, metres and seconds: it swings to either side by a share of how far off it looks, no more than `most`, comes a
  * little nearer and rises a little, each in its own time, so that no turn is seen again soon.
  */
-export const DRIFT = Object.freeze({ share: 0.035, most: 9, near: 0.5, rise: 0.12, seconds: [46, 61, 37], comes: 5 });
+export const VIEW_DRIFT = Object.freeze({ share: 0.035, most: 9, near: 0.5, rise: 0.12, seconds: [46, 61, 37], comes: 5 });
 
 const WALKS_UNDER = 3.4, // metres over the ground: from higher one sets off on the wing
   ACROSS = 42, // degrees a picture shows from side to side at the least, so that a phone held upright shows the subject whole,
@@ -80,7 +80,7 @@ export function checkViews(call, views) {
  * @param {(rain: number | null) => void} [options.setRain] Told of each view's rain, null for the weather as it comes.
  * @param {HTMLElement | null} [options.canvas=null] What the visitor presses to take the camera.
  * @param {boolean} [options.address=true] Whether the page's address leads to them, and follows them.
- * @param {Partial<typeof DRIFT>} [options.drift] Changes to {@link DRIFT}.
+ * @param {Partial<typeof VIEW_DRIFT>} [options.drift] Changes to {@link VIEW_DRIFT}.
  * @param {(view: object) => void} [options.onView] Told of each view that is gone to.
  * @param {object} [options.host=globalThis] The browser's window.
  * @returns {{ views: object[], now: () => object | null, open: () => void, go: (name: string | number) => boolean, take: () => void,
@@ -103,7 +103,7 @@ export function createNamedViews({
   host = globalThis,
 }) {
   checkViews('createNamedViews', views);
-  const drift = { ...DRIFT, ...checkOptions('createNamedViews, drift', changes, Object.keys(DRIFT)) },
+  const drift = { ...VIEW_DRIFT, ...checkOptions('createNamedViews, drift', changes, Object.keys(VIEW_DRIFT)) },
     usual = camera.fov,
     from = { x: 0, y: 0, z: 0 },
     to = { x: 0, y: 0, z: 0 };

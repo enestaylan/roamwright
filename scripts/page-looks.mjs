@@ -2,10 +2,12 @@
  * Looks at a page of `examples/` from given places and saves a still of each, with what the page logged and how it ran.
  *
  *   node scripts/page-looks.mjs <page> [look ...] [--out=looks] [--phone] [--size=1600x900] [--wait=4] [--frames]
+ *     [--press=KeyM,Equal] [--tap=0.5,0.6]
  *
  * A look is what stands behind `#` or `?` of the page's address (`#view=park`, `?wet`), or, for a world of `createWorld`, a place
  * to stand and one to look at: `name:x,y,z>x,y,z@hour`, where `y` counts from the ground. `--frames` counts the frames of three seconds at
- * each look. `--phone` is a phone held upright.
+ * each look. `--phone` is a phone held upright. `--press` presses keys once the page stands, by their codes, and `--tap` taps (or clicks) at a
+ * share of its width and height; the still is taken a second after.
  */
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
@@ -79,6 +81,12 @@ try {
         { eye: place[2].split(',').map(Number), aim: place[3].split(',').map(Number), hour: place[4] },
       );
     await page.waitForTimeout(settle);
+    for (const code of flags.press?.split(',') ?? []) await page.keyboard.press(code);
+    if (flags.tap) {
+      const [across, down] = flags.tap.split(',').map(Number);
+      await page[isPhone ? 'touchscreen' : 'mouse'][isPhone ? 'tap' : 'click'](across * width, down * height);
+    }
+    if (flags.press || flags.tap) await page.waitForTimeout(1000);
     let frames = '';
     if ('frames' in flags)
       frames = await page.evaluate(
