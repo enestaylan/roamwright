@@ -4,12 +4,13 @@
  * own colour stands for it.
  *
  * ```js
- * const { update, tread } = growGrass({ parent: worldGroup, camera, cover: ground.cover, groundAt: land.groundAt, wind });
+ * const meadow = createNaturalCover({ country: 'meadow' });
+ * const { update, tread } = growGrass({ parent: worldGroup, camera, cover: () => meadow, groundAt: land.groundAt });
  * update(seconds); // each frame
- * tread(x, z, 0.3); // where somebody sets a foot
+ * tread(2, -5, 0.3); // where somebody sets a foot
  * ```
  *
- * `cover` is what lies on the ground (`createNaturalGround`). `createWorld` grows it by itself over its natural land.
+ * `cover` gives what lies on the ground now (`createNaturalCover`, or the `cover` of `createNaturalGround`). `createWorld` grows it by itself over its natural land.
  *
  * @level place
  * @need grass and flowers about the walker, on ground told as data

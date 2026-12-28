@@ -1544,11 +1544,13 @@ update(12.5); // each frame, the seconds that have passed
 `growGrass` of `rendering/plants/grass-about.js`. The grass of a world's natural ground, about whoever walks there: thick and green where it is damp, thin and strawy where it is dry, none where feet have worn it away, with flowers, stones and dead leaves among it. It bows in the wind, lies down where somebody treads and rises again. From the air the ground's own colour stands for it.
 
 ```js
+import { createNaturalCover } from 'roamwright/geometry/land/natural-cover.js';
 import { growGrass } from 'roamwright/rendering/plants/grass-about.js';
 
-const { update, tread } = growGrass({ parent: worldGroup, camera, cover: ground.cover, groundAt: land.groundAt, wind });
+const meadow = createNaturalCover({ country: 'meadow' });
+const { update, tread } = growGrass({ parent: worldGroup, camera, cover: () => meadow, groundAt: land.groundAt });
 update(seconds); // each frame
-tread(x, z, 0.3); // where somebody sets a foot
+tread(2, -5, 0.3); // where somebody sets a foot
 ```
 
 **Gives back:** `batch` tells what stands (`plant-batch.js`); `refresh`, once the cover or `clearAt` has changed; `follow` takes a level of `createWorldQuality`. **Ends:** `dispose()`. **Costs:** One draw; about a third of a millisecond where it stands thickest.
