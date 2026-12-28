@@ -116,7 +116,7 @@ function readReference(file, html, files) {
       findable: kind !== 'hierarchy.html', // a list of names alone
     };
   }
-  const heading = wordsOf(first(html, /<h1[^>]*>([\s\S]*?)<\/h1>/)),
+  const heading = wordsOf(first(html, /<h1[^>]*>([\s\S]*?)<\/h1>/).replace(/<code class="tsd-tag">[\s\S]*?<\/code>/g, '')), // without "Const" and its like
     module = first(html, /<ul class="tsd-breadcrumb"[^>]*>\s*<li><a href="[^"]*">([^<]*)<\/a>/),
     crumb = module && first(html, /<ul class="tsd-breadcrumb"[^>]*>\s*<li><a href="\.\.\/([^"]*)"/),
     [type, ...rest] = heading.split(' ');

@@ -185,9 +185,9 @@ function placeParts({ app, vendorDir, engine, threeDir }) {
   };
 }
 
-// The kinds of pages that are lists, and what a page of each other kind is about in schema.org's words.
+// The kinds of pages that are lists, and what a page of another kind is about in schema.org's words.
 const LISTS = ['index', 'section'],
-  ABOUT = { person: 'Person', place: 'Place' };
+  ABOUT = { place: 'Place' };
 // The look of the two pages at the site's root that hold no world.
 const PLAIN_STYLE =
   'body{margin:0;background:#14110d;color:#d9cdb4;font:16px/1.5 Georgia,serif;display:grid;place-items:center;min-height:100vh}a{color:#e8c47a}';
@@ -208,6 +208,16 @@ export function describePages(pages, describe) {
     if (page.name && !page.canonical && count.get(words) > 1) said.set(page, describe({ ...page, desc: `${page.name}: ${page.desc}` }));
   return said;
 }
+
+const wordsOf = page => (page.text ?? []).flatMap(({ paras }) => paras).join(' ');
+/**
+ * Whether a page of a term, scene, place or person says too little to answer a search. A list is never thin: its links are what it is for.
+ * @param {{ kind?: string, desc: string, text?: { paras: string[] }[] }} page The page.
+ * @param {number} leastWords How many words of its own it has to have.
+ * @returns {boolean} True where it has fewer.
+ */
+export const isThin = (page, leastWords) =>
+  !!page.kind && !LISTS.includes(page.kind) && (wordsOf(page) || page.desc).split(/\s+/).length < leastWords;
 
 const BUILD_TIME = /<time\b[^>]*>[^<]*<\/time>/; // when the page was built is no change of it
 const shortHash = text => createHash('sha256').update(text).digest('hex').slice(0, 10);
@@ -245,7 +255,7 @@ function lastChange(repoRoot) {
  * @param {object} config.homeJsonLd Additional JSON-LD properties merged onto the root WebSite/VideoGame schema object.
  * @param {(page: object) => object | null} [config.articleJsonLd] What the world adds to the structured data of a page that tells
  *   of a term, scene, place or person (an `Article`: what else it is `about`, what it `isBasedOn`); null leaves the article out. That
- *   it is about the one it is named for is told anyway.
+ *   it is about the one it is named for is told anyway: a `Place`, or a `Thing` unless `aboutType` says more (`'Person'`).
  * @param {{ file: string, alt: string }} [config.shareImage] The picture shown wherever a page's address is shared: a PNG or JPEG,
  *   best 1200 by 630. Without one it is the largest icon.
  * @param {Record<string, [string, string]>} [config.pageDates={}] What the live site keeps of the day each page last changed
@@ -366,9 +376,7 @@ export function buildStaticSite({
   const image = picture ?? { url: `${origin}${base}icon-${largest}.png`, width: largest, height: largest, alt: siteName };
 
   const changed = lastChange(repoRoot);
-  const wordsOf = p => (p.text ?? []).flatMap(({ paras }) => paras).join(' ');
-  const isThin = p => p.kind && !LISTS.includes(p.kind) && (wordsOf(p) || p.desc).split(/\s+/).length < leastWords;
-  const listed = new Set(pages.filter(p => !p.canonical && !isUnlisted(p.path, unlisted) && !isThin(p)));
+  const listed = new Set(pages.filter(p => !p.canonical && !isUnlisted(p.path, unlisted) && !isThin(p, leastWords)));
   const descriptions = describePages(pages, p => describePage(p.desc, wordsOf(p)));
   // A page that is a list changes with its links; of any other they only lead on.
   const dates = datePages(
@@ -399,7 +407,8 @@ export function buildStaticSite({
         },
       ];
     const here = url(entry.path);
-    const article = entry.kind && !LISTS.includes(entry.kind) ? articleJsonLd?.(entry) : null;
+    const { aboutType = ABOUT[entry.kind] ?? 'Thing', ...told } = (!LISTS.includes(entry.kind) && articleJsonLd?.(entry)) || {},
+      article = Object.keys(told).length ? told : null;
     const way = [
       { name: siteName, url: url('') },
       ...(entry.section ? [{ name: entry.section.name, url: url(entry.section.path) }] : []),
@@ -415,7 +424,7 @@ export function buildStaticSite({
         dateModified: dates[entry.path][1],
         isPartOf: site,
         ...article,
-        ...(article && { about: [{ '@type': ABOUT[entry.kind] ?? 'Thing', name: entry.name, url: here }, article.about ?? []].flat() }),
+        ...(article && { about: [{ '@type': aboutType, name: entry.name, url: here }, article.about ?? []].flat() }),
       },
       breadcrumbs(way),
     ];

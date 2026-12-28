@@ -7,7 +7,7 @@ import { breadcrumbs, clipDescription, describePage, pageHead } from '../runtime
 import { createSitePages, pageCard } from '../runtime/wiki/site-pages.js';
 import { pictureSize } from '../scripts/picture-size.mjs';
 import { describeSite, landingCards, sizePictures } from '../scripts/public-pages.mjs';
-import { demoteSiteHeading, describePages, isUnlisted } from '../scripts/site.mjs';
+import { demoteSiteHeading, describePages, isThin, isUnlisted } from '../scripts/site.mjs';
 import { datePages, fetchPageDates, pageFaults, pageMark, sitemapText } from '../scripts/sitemap.mjs';
 
 test('isUnlisted keeps the named top-level paths out of the index, never the landing page', () => {
@@ -75,6 +75,15 @@ test('no two pages to be found share a description', () => {
     [...describePages(pages, ({ desc }) => describePage(desc)).values()],
     ['Ash: A hound.', 'Birch: A hound.', 'A hound.', 'It grinds.'],
   );
+});
+
+test('a page that says next to nothing is thin; a list, the landing page and a told page are not', () => {
+  const told = [{ paras: ['She sails out before dawn', 'and comes home late.'] }];
+  assert.equal(isThin({ kind: 'person', desc: 'A sailor met once.' }, 8), true);
+  assert.equal(isThin({ kind: 'person', desc: 'A sailor.', text: told }, 8), false, 'its article counts');
+  assert.equal(isThin({ kind: 'section', desc: 'All words.' }, 8), false);
+  assert.equal(isThin({ desc: 'A shore.' }, 8), false);
+  assert.equal(isThin({ kind: 'person', desc: 'A sailor.' }, 0), false, 'a site that asks for no words keeps them all');
 });
 
 test("a site's lists stand in the world's own groups, and an entry leads to those beside it", () => {
@@ -264,7 +273,7 @@ test('every example has a card on the landing page or words of its own, and the 
     'docs/documents/Make_a_world.html',
     shell('<h1>Make a world</h1>', '<div class="tsd-panel tsd-typography"><p>From an empty folder.</p></div>'),
   );
-  put(site, 'docs/variables/runtime_mill.STONE.html', shell(`${from}<h1>Variable STONE</h1>`, few));
+  put(site, 'docs/variables/runtime_mill.STONE.html', shell(`${from}<h1>Variable STONE<code class="tsd-tag">Const</code></h1>`, few));
   put(site, 'docs/modules/runtime.html', shell('<h1>Module runtime</h1>', words));
   put(site, 'docs/modules/old.html', shell('<h1 class="deprecated">Module old</h1>', words));
   put(site, 'docs/functions/runtime.grind.html', grind(4));
@@ -289,6 +298,7 @@ test('every example has a card on the landing page or words of its own, and the 
   );
   assert.ok(read('docs/modules/old.html').includes('noindex'));
   assert.ok(read('docs/variables/runtime_mill.STONE.html').includes('noindex'), 'a symbol told in two words');
+  assert.ok(read('docs/variables/runtime_mill.STONE.html').includes('<title>STONE · runtime · Roamwright API</title>'));
   assert.ok(
     read('docs/documents/Make_a_world.html').includes('<title>Make a procedural world in Three.js, step by step · Roamwright</title>'),
   );
