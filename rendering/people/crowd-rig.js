@@ -1,5 +1,5 @@
 /**
- * Crowd figure GPU geometry and lightweight 17-bone Euler skeleton rig for instanced crowd
+ * Crowd figure GPU geometry and lightweight 18-bone Euler skeleton rig for instanced crowd
  * pose-texture skinning.
  *
  * @level place
@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import {
   ARM_L,
   ARM_R,
+  BELT,
   BROW_L,
   BROW_R,
   CHEST,
@@ -24,6 +25,7 @@ import {
   HEAD,
   HEAD_JOINT,
   JAW,
+  LEG_L,
   LIDS,
   MOUTH_L,
   MOUTH_R,
@@ -56,7 +58,7 @@ export const CROWD_FAR_CYCLE = 3;
 export const CROWD_FAR_STILL = 8;
 
 /**
- * Extracts the 17-bone crowd rig from an assembled figure skeleton, reparenting upper-body bones
+ * Extracts the 18-bone crowd rig from an assembled figure skeleton, reparenting upper-body bones
  * onto `CROWD_CHEST` and weapon bones onto the shins as ankles, and detaching plain XYZ Euler rotations
  * so crowd posing can evaluate forward kinematics without Three.js quaternion churn.
  *
@@ -100,6 +102,9 @@ export function crowdRig(figure, swings = false) {
   chest.position.copy(skeletonBones[CHEST].position);
   skeletonBones[ROOT].add(chest);
   for (const hung of [HEAD, ARM_L, ARM_R, CLOAK]) chest.add(skeletonBones[hung]);
+  // what hangs behind from the belt turns where the thighs do, and folds with them into a seat (motion/people/seated-skirt.js)
+  skeletonBones[ROOT].add(skeletonBones[BELT]);
+  skeletonBones[BELT].position.set(0, skeletonBones[LEG_L].position.y, 0);
   if (swings) skeletonBones[CLOAK].position.set(0, NAPE[0] - CHEST_AT, NAPE[1]);
   // Weapon slots 15 and 16 are repurposed as the left and right ankles for crowd figures.
   skeletonBones[7].add(skeletonBones[15]);
@@ -117,7 +122,7 @@ export function crowdRig(figure, swings = false) {
     order = [ROOT, CROWD_CHEST];
   for (let i = 1; i < CROWD_BONES; i++) if (i !== CROWD_CHEST) order.push(i);
   if (order.some((i, n) => (n ? !order.slice(0, n).includes(parentOf[i]) : parentOf[i] !== -1)))
-    throw new Error('crowdRig: a crowd bone hangs from one outside the seventeen, or from one walked after it');
+    throw new Error('crowdRig: a crowd bone hangs from one outside the eighteen, or from one walked after it');
   for (const bone of bones) {
     if (bone.rotation.order !== 'XYZ') throw new Error('crowdRig: the walk reads angles in XYZ order');
     Object.defineProperty(bone, 'rotation', { value: bone.rotation.clone(), configurable: true, enumerable: true });

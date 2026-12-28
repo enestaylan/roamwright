@@ -31,7 +31,7 @@ export function passTime(body, member, focus, now, handsFree) {
   }
   now.table = table > 0;
   now.share = doing;
-  return poseHands(body, focus, at, now) && doing > SEEN_FROM ? thingOf(body, focus, at, now.table) : null;
+  return poseHands(body, focus, at, now) && doing > SEEN_FROM ? thingOf(body, focus, at, now) : null;
 }
 
 /**
@@ -57,7 +57,7 @@ export function layThing(member, thing, posed, scale) {
     return write(m, UPRIGHT, 0, x, high, z, tilt);
   }
   if (trunk) return write(m, posed, CHEST * 12, trunk[0], trunk[1] - CHEST_AT, trunk[2], tilt);
-  write(m, posed, HAND_R * 12, ...IN_HAND, 0);
+  write(m, posed, HAND_R * 12, ...IN_HAND, tilt);
 }
 
 const UPRIGHT = [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0];

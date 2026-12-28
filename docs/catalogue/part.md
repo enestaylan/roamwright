@@ -369,7 +369,7 @@ beastSkull(into, { at: neck.at, long: 0.5, horns: 0.35 });
 
 ## A book, a laptop, a sandwich or a tray for whoever sits there
 
-`pastimeThing` of `geometry/people/pastime-things.js`. What people have in their hands and laps as they rest (motion/people/pastimes.js), as small light bodies of which a crowd has many: a book that lies open, a notebook with a pen, a laptop, a ring of bread, a meal on its tray, a bag set down on the ground. Each lies with its middle in the origin, its reader at -z.
+`pastimeThing` of `geometry/people/pastime-things.js`. What people have in their hands and laps as they rest (motion/people/pastimes.js), as small light bodies of which a crowd has many: a book that lies open, a notebook with a pen, a laptop, a ring of bread, a paper cup, a meal on its tray, a bag set down on the ground. Each lies with its middle in the origin, its reader at -z.
 
 ```js
 import * as THREE from 'three';
@@ -4810,6 +4810,23 @@ const body = bindBody(fourArmed); // the bones a movement turns; hand it yours: 
 
 **Shown by:** [scenes-movement.js](../../examples/scenes-movement.js).
 
+## A skirt or a dress on somebody who sits
+
+`foldSkirt` of `motion/people/seated-skirt.js`. How the back of a skirt goes with whoever sits down. Before, a skirt lies on the thighs and goes with them; behind, it hangs from the seat on a bone of its own. As the thighs come up that bone turns with them, so that the cloth lies flat under them, pressed on the seat, instead of standing out behind.
+
+```js
+import { bindBody } from 'roamwright/geometry/bodies/skeleton.js';
+import { restPose } from 'roamwright/motion/people/pastimes.js';
+import { foldSkirt } from 'roamwright/motion/people/seated-skirt.js';
+
+const body = bindBody(),
+  back = { rotation: { x: 0, y: 0, z: 0 }, scale: { x: 1, y: 1, z: 1 } }; // the bone, which turns where the thighs do
+restPose(body, 'sit', { t: 0, own: 0, rest: 0, shift: 0 });
+foldSkirt(back, body);
+```
+
+**Gives back:** How far it lies, 0 hanging to 1 pressed on the seat.
+
 ## A skull of my own, of a person or a beast
 
 `beastSkull` of `geometry/props/bone-parts.js`. Skulls, of a person and of a beast, on the ground with their faces to +x. The rest of the bones are in skeleton-parts.js; what is told of `skeleton` and `carcass` puts them together (remains-kinds.js).
@@ -7930,9 +7947,9 @@ const clock = createDailyClock({ getFrame: () => frame, getHour: () => hour });
 
 **Gives back:** `hourNow()`, `clockTurned()`, `isOut(...)` and `shareOut(...)`, who or how many are out at that hour, and `hoursApart(a, b)`.
 
-## People who read, write, eat, lie on the grass, sit cross-legged, lean at a wall, sit down and get up
+## People who read, write, eat, lie on the grass, sit cross-legged, lean at a wall
 
-`restPose` of `motion/people/pastimes.js`. What people do who stay in a place for a while: how the body rests (cross-legged on a lawn, on the back, on the front over a book, leaning at a wall, beside the seat and the ground of body-poses.js) and what the hands are at meanwhile (reading, writing, typing, eating, talking, listening). The two are told apart, so whoever sits, lies or leans can read; what they read is drawn where the pose has it (`thingOf`). And how one sits down and gets up again. The arms are brought to their places once for a body (arm-to-place.js); a frame only sets them.
+`restPose` of `motion/people/pastimes.js`. What people do who stay in a place for a while: how the body rests (cross-legged on a lawn, on the back, on the front over a book, leaning at a wall, beside the seat and the ground of body-poses.js) and what the hands are at meanwhile (reading, writing, typing, eating, talking, listening). The two are told apart, so whoever sits, lies or leans can read; what they read is drawn where the pose has it (`thingOf`). How one sits down there and gets up again is in settling-down.js. The arms are brought to their places once for a body (arm-to-place.js); a frame only sets them.
 
 ```js
 import { bindBody } from 'roamwright/geometry/bodies/skeleton.js';
@@ -7943,6 +7960,22 @@ const body = bindBody(),
 restPose(body, 'prone', now); // on the front, up on the elbows
 poseHands(body, 'prone', 'read', now);
 ```
+
+## People who sit down, lie down and get up again
+
+`standsBefore` of `motion/people/settling-down.js`. Sitting down and getting up again: on a seat, on the ground or a step, onto the back, onto the front over hands and knees, against a wall. A body goes from how it stands to how it rests (pastimes.js) and back, its feet staying where they are until its weight is off them.
+
+```js
+import { bindBody } from 'roamwright/geometry/bodies/skeleton.js';
+import { settlePose, settlesIn, standsBefore } from 'roamwright/motion/people/settling-down.js';
+
+const body = bindBody(),
+  now = { t: 12, own: 0.4, rest: 0, shift: 0 };
+standsBefore('sit'); // 0.6: where one stands, metres before the seat
+settlePose(body, 'sit', 0.7 / settlesIn('sit'), now); // 0.7 s into it
+```
+
+**Gives back:** Metres; less than 0 behind it, where one goes down on hands and knees first.
 
 ## People with four arms, or six
 
@@ -8006,7 +8039,7 @@ const stays = [
 ];
 ```
 
-**Shown by:** [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js).
+**Shown by:** [bilkent/life/entrances.js](../../examples/bilkent/life/entrances.js), [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js).
 
 ## Plain painted things, or far stand-ins, with no texture
 

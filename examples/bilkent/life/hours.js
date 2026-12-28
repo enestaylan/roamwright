@@ -11,7 +11,7 @@ export const LECTURE = { first: 8.5, long: 5 / 6, gap: 1 / 6, count: 9 };
 export const OUT = lessonHours({ ...LECTURE, during: 0.45, between: 1, evening: 0.35, night: 0.06 });
 
 /** How many of those stay somewhere, on the grass, on the steps, on a bench, beside those who go from door to door. */
-export const STAY = [[7.5, 0.1], [9, 0.3], [11, 0.5], [12.4, 0.72], [13.6, 0.7], [16, 0.68], [18, 0.6], [21, 0.4], [23.5, 0.15]]; // prettier-ignore
+export const STAY = [[7.5, 0.1], [9, 0.45], [10.5, 0.62], [12.4, 0.74], [13.6, 0.7], [16, 0.68], [18, 0.6], [21, 0.4], [23.5, 0.15]]; // prettier-ignore
 
 const { first, long, gap } = LECTURE;
 /**

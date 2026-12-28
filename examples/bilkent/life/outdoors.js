@@ -17,8 +17,8 @@ import { entrances } from './entrances.js';
 import { OUT, STAY } from './hours.js';
 
 /** What hands are at on a bench or a rim, and on the steps. */
-const ON_A_BENCH = { chat: 5, phone: 3, read: 2, eat: 2, type: 1 },
-  ON_STEPS = { chat: 5, phone: 2, eat: 2, read: 1.5, write: 0.5 };
+const ON_A_BENCH = { chat: 5, phone: 3, drink: 3, read: 2, eat: 1.5, type: 1 },
+  ON_STEPS = { chat: 5, phone: 2, drink: 2.5, eat: 1.5, read: 1.5, write: 0.5 };
 
 // Over the paving, where the map has no line: across the square and the terrace, and along the main road to the bus stop.
 const OVER_PAVING = [
@@ -34,7 +34,7 @@ const OVER_PAVING = [
 /** The parts of the campus, each with people of its own: the ground they keep to, `[x0, z0, x1, z1]`, how many there are at the busiest hour, and what is theirs alone. */
 const PARTS = [
   {
-    ...{ name: 'square', within: [-118, -134, 116, 200], count: 230 },
+    ...{ name: 'square', within: [-118, -134, 116, 200], count: 300 },
     rings: '-43.2,17.4 -20.6,23.6 -13.6,16.6 -36.4,16.2 -47.6,24.2 -47,59.4 -21.6,60.4 -31,-49 2.6,-57 6.6,-64.6 -30.8,99.6 -46,104 12.6,116.4 -6.4,120 -52,28.6 -11.6,41',
   },
   {
@@ -78,17 +78,18 @@ const nearOutline = (points, [x, z]) =>
     return Math.hypot(x - ax - dx * share, z - az - dz * share) < 4;
   });
 
-const benchStays = within =>
-  BENCHES.filter(({ x, z }) => isIn(within, x, z)).map(({ x, z, looks }) => ({
-    spots: [-0.42, 0.42].map(by => ({ x: x + Math.cos(looks) * by, z: z - Math.sin(looks) * by, yaw: looks })),
-    ...{ rest: 'sit', at: ON_A_BENCH, minutes: [3, 14], busy: 2 },
-  }));
+const HEART = [-56, 8, -4, 68], // the square about the pool, where nobody finds a bench free by day
+  benchStays = within =>
+    BENCHES.filter(({ x, z }) => isIn(within, x, z)).map(({ x, z, looks }) => ({
+      spots: [-0.42, 0.42].map(by => ({ x: x + Math.cos(looks) * by, z: z - Math.sin(looks) * by, yaw: looks })),
+      ...{ rest: 'sit', at: ON_A_BENCH, minutes: [3, 14], busy: isIn(HEART, x, z) ? 6 : 2 },
+    }));
 
 // On the rim of the main pool, all round but for the arc at the terrace, and on the bowl of the science fountain.
-const RIM = { y: 0.42 - 0.45, rest: 'sit', back: 0.2, at: ON_A_BENCH, minutes: [2, 9], busy: 2 }; // as high as its stone, less what the seat of whoever sits is over the ground
+const RIM = { y: 0.42 - 0.45, rest: 'sit', back: 0.2, at: ON_A_BENCH, minutes: [2, 9], busy: 5 }; // as high as its stone, less what the seat of whoever sits is over the ground
 const rimStays = () =>
   ['-36.4,28.1 -44.2,27.8', '-15,29.1 -26.6,28.6', '-44.5,29 -45.2,47', '-15.8,48.6 -15,30'].flatMap((line, i) =>
-    rowAlong({ ...RIM, line: readMapLine(line), between: 2.6, seed: i }),
+    rowAlong({ ...RIM, line: readMapLine(line), between: 1.5, seed: i }),
   );
 function bowlStays() {
   const { x, z, first, deep, high } = BOWL,
@@ -110,7 +111,7 @@ const flightStays = (within, groundAt) =>
     const long = Math.hypot(to[0] - from[0], to[1] - from[1]),
       [ux, uz] = [(to[0] - from[0]) / long, (to[1] - from[1]) / long],
       [y0, y1] = [groundAt(from[0] - ux * 0.5, from[1] - uz * 0.5), groundAt(to[0] + ux * 0.5, to[1] + uz * 0.5)];
-    return onFlight({ from, to, y0, y1, steps: count, width, count: width > 6 ? 3 : 2, seed: i, at: ON_STEPS, minutes: [2, 10] });
+    return onFlight({ from, to, y0, y1, steps: count, width, count: width > 6 ? 6 : 3, seed: i, at: ON_STEPS, minutes: [2, 10], busy: 2 });
   });
 const ringStays = rings =>
   readMapLine(rings).map(([x, z], i) => ringOf({ x, z, count: 2 + (i % 2), wide: 0.55, turn: i * 1.9, rest: 'talk', minutes: [1.5, 6] }));

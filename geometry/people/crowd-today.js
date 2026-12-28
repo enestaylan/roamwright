@@ -16,7 +16,7 @@ import { HAIR_TODAY } from './hair-today.js';
 import { overCloth } from './hair-over-cloth.js';
 import { pressedBy, underCloth } from './headwear-today.js';
 import { GREY_HAIR, peoplesOf, wardrobeOf } from './peoples-today.js';
-import { HEAD } from '../bodies/figure-bones.js';
+import { HEAD, HIPS } from '../bodies/figure-bones.js';
 import { THING_GRIPS } from '../../motion/crowds/held-things.js';
 import { todaysGarments } from './wardrobe-today.js';
 
@@ -53,7 +53,10 @@ const HUNG = ['shopping', 'briefcase', 'hand basket', 'jug'],
   bendOf = ({ has = [] }) => (has.some(([thing]) => HUNG.includes(thing)) ? -0.1 : 0);
 
 // What they have about them as the poser asks for it (motion/crowds/crowd-pose.js): a pack on the back, a phone in the hand.
+const SKIRTS = { skirt: 0.56, dress: 0.52 }, // the heights of their hems where none is told (wardrobe-today.js)
+  hangsTo = ({ cut, hem = SKIRTS[cut] }) => (cut in SKIRTS ? HIPS - hem : 0);
 const bearingOf = ({ wears, has = [] }) => ({
+  skirt: Math.max(...wears.map(hangsTo)), // how far under the joints of the thighs a skirt hangs, metres; 0 without one
   laden: wears.some(({ cut }) => cut === 'backpack') || has.some(([thing]) => thing === 'back load'),
   beside: wears.some(({ cut }) => cut === 'cross bag' || cut === 'shoulder bag'),
   phone: has.some(([thing]) => thing === 'phone'),

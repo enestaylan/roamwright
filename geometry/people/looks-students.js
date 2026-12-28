@@ -63,11 +63,15 @@ export const STUDENT_LOOKS = Object.freeze([
   },
   {
     ...{ name: 'summer dress', ...SHE, does: STAYS, met: { warm: 1.4, cool: 0.2, cold: 0, wet: 0 }, garb: 'gown', hairStyle: 'wavy', age: 0.08 },
-    wears: [shoes('sneaker', WHITE), wear('dress', DYE)],
+    wears: [shoes('sneaker', WHITE), wear('dress', DYE, { hem: 0.4 })],
   },
   {
     ...{ name: 'headscarf', ...SHE, does: STAYS, met: { warm: 0.8, turkish: 1.4, american: 0.1 }, garb: 'gown', hairStyle: 'bald', age: 0.1 },
-    wears: [shoes('sneaker', WHITE), wear('skirt', NAVY), wear('jersey', DYE), wear('headscarf', 0xb9a9a0)],
+    wears: [shoes('sneaker', WHITE), wear('skirt', NAVY, { hem: 0.17, flare: 1.35 }), wear('jersey', DYE), wear('headscarf', 0xb9a9a0)],
+  },
+  {
+    ...{ name: 'headscarf and trousers', ...SHE, does: STAYS, met: { warm: 0.8, turkish: 1.3, american: 0.1 }, hairStyle: 'bald', age: 0.09 },
+    wears: [shoes('sneaker', WHITE), wear('trousers', SAND), wear('jersey', DYE), wear('headscarf', 0x6d6470)],
   },
   {
     ...{ name: 'jacketed', ...HE, does: STAYS, met: { warm: 0, cool: 1, cold: 2 }, hairStyle: 'crew', age: 0.12 },
@@ -89,6 +93,16 @@ export const STUDENT_LOOKS = Object.freeze([
   {
     ...{ name: 'backpack and coat', ...SHE, does: ABOUT, met: { warm: 0, cool: 0.6, cold: 2 }, hairStyle: 'long straight', age: 0.09 },
     wears: [shoes('boot', BLACK), wear('jeans', BLACK), wear('jersey', WHITE), wear('jacket', DYE, { hem: 0.7 }), wear('backpack', MAROON)],
+  },
+  {
+    ...{ name: 'coffee', ...SHE, does: ABOUT, met: { warm: 1.2, cold: 1.2 }, hairStyle: 'long straight', age: 0.07 },
+    wears: [shoes('sneaker', WHITE), wear('jeans', FADED), wear('crew tee', DYE), wear('shoulder bag', SAND)],
+    has: [['cup', WHITE]],
+  },
+  {
+    ...{ name: 'coffee and pack', ...HE, does: ABOUT, met: { warm: 0.8 }, hairStyle: 'short', stubble: 1, age: 0.09 },
+    wears: [shoes('sneaker', BLACK), wear('jeans', DENIM), wear('buttoned shirt', DYE, { hem: 0.97 }), wear('backpack', GREY)],
+    has: [['cup', WHITE]],
   },
   {
     ...{ name: 'texting', ...SHE, does: ['phone', 'walk'], met: { cold: 0.6 }, hairStyle: 'high bun', age: 0.07 },

@@ -8,23 +8,36 @@
 
 /** How a hand is held, for the right one: the way its thumb points and the way its back looks. */
 export const HELD = {
-  flat: [[-0.97, 0, 0.24], [0, 1, 0]], // on a table, on a page, on a key
-  under: [[-0.1, 0.15, 0.98], [0.35, -0.94, 0]], // what lies on it is held from beneath
+  flat: [[-0.96, 0, -0.28], [0, 1, 0]], // on a table, on a page, on a key
+  rests: [[-0.75, 0.1, -0.65], [0.1, 0.98, 0.1]], // laid down, the fingers across
+  props: [[-0.75, 0, 0.6], [0, 1, 0]], // on the ground behind, the fingers outward
+  holds: [[0.35, 0.8, 0.45], [0.8, -0.5, 0.3]], // by the edge of an open book, the thumb on the page
+  under: [[0.96, 0.1, 0.24], [0.05, -0.86, 0.5]], // what lies on it is held from beneath, the thumb along its edge
   facing: [[-0.1, 0.98, 0.17], [1, 0.1, 0]], // the other hand opposite
+  across: [[0, 0.98, 0.2], [0, -0.2, 0.98]], // laid on the other arm
   pen: [[-0.72, 0.5, 0.48], [0.62, 0.76, 0.1]],
 }; // prettier-ignore
 
-// Places are told `[out to the hand's own side, up, ahead]`: of the `trunk`, in an upright body of a person's size; else over the spot itself.
-const lap = { left: { trunk: [0.115, 1.03, 0.33], held: 'under' }, right: { trunk: [0.115, 1.03, 0.33], held: 'under' } },
+// Places are told `[out to the hand's own side, up, ahead]`: of the `trunk`, in an upright body of a person's size; of the `lap`, from the top of the thighs `onLap` metres
+// before the hips, as they slope; else over the spot itself.
+const same = one => ({ left: one, right: one }),
+  inLap = (out, up, along, held) => same({ lap: [out, up, along], held }),
   onPage = { place: [0.15, 0.775, 0.5], held: 'flat' },
   behindHead = { place: [0.05, 0.075, -0.42], held: 'under' };
 
 /**
- * What the hands are at. For `lap` (whoever sits), `knees` (whoever sits on the ground or a step with them drawn up), `table` (whoever sits at one), `lie`, `prone` and `lean`, as far as it is done there: each hand's place, where they look, and the thing
+ * What the hands are at. For `lap` (whoever sits), `table` (whoever sits at one), `lie`, `prone` and `lean`, as far as it is done there: each hand's place, where they look, and the thing
  * with its own place and tilt.
  */
 export const HANDS = {
-  knees: { lap: { left: { place: [0.27, 0.25, 0.62], held: 'flat' }, right: { place: [0.25, 0.27, 0.64], held: 'flat' } } },
+  // nothing, on the thighs, in the lap, between the knees, about the shins, on the knees, on one that is drawn up, or behind for the trunk to lean on
+  thighs: { lap: { ...inLap(0.13, 0.03, 0.03, 'flat'), onLap: 0.3 } },
+  lap: { lap: { left: { lap: [0.02, 0.035, 0], held: 'rests' }, right: { lap: [0.03, 0.065, 0.02], held: 'rests' }, onLap: 0.32 } },
+  clasped: { lap: { left: { lap: [0.02, -0.02, 0.1], held: 'facing' }, right: { lap: [0.02, 0.01, 0.12], held: 'facing' }, onLap: 0.42 } },
+  round: { lap: { left: { place: [0.0, 0.33, 0.72], held: 'across' }, right: { place: [-0.01, 0.38, 0.72], held: 'across' } } },
+  knees: { lap: { left: { place: [0.27, 0.2, 0.55], held: 'rests' }, right: { place: [0.25, 0.22, 0.57], held: 'rests' } } },
+  knee: { lap: { left: { place: [0.27, 0.2, 0.52], held: 'rests' }, right: { place: [0.1, 0.55, 0.6], held: 'rests' } } },
+  back: { lap: { left: { place: [0.27, 0.085, -0.1], held: 'props' }, right: { place: [0.29, 0.085, -0.06], held: 'props' } } },
   behind: {
     lie: { left: behindHead, right: behindHead },
     prone: null,
@@ -32,17 +45,13 @@ export const HANDS = {
   propped: { prone: { left: { place: [-0.02, 0.05, 1.02], held: 'flat' }, right: { place: [0.02, 0.07, 1.0], held: 'flat' } } },
   folded: {
     lean: {
-      left: { trunk: [-0.1, 1.14, 0.2], held: 'facing' },
-      right: { trunk: [-0.12, 1.17, 0.235], held: 'facing' },
+      left: { trunk: [-0.12, 1.13, 0.2], held: 'across' },
+      right: { trunk: [-0.14, 1.19, 0.24], held: 'across' },
     },
   },
   read: {
-    knees: {
-      left: { place: [0.12, 0.52, 0.52], held: 'under' },
-      right: { place: [0.12, 0.52, 0.52], held: 'under' },
-      ...{ looksAt: [0, 0.55, 0.56], thing: { kind: 'book', place: [0, 0.545, 0.55], tilt: 0.55 } },
-    },
-    lap: { ...lap, looks: [0, 1.06, 0.36], thing: { kind: 'book', trunk: [0, 1.06, 0.34], tilt: 0.62 } },
+    // held up off the lap by its lower edge
+    lap: { ...inLap(0.14, 0.11, 0.03, 'holds'), onLap: 0.33, thing: { kind: 'book', lap: [0, 0.125, 0.03], tilt: 0.6 } },
     table: {
       left: { place: [0.17, 0.77, 0.46], held: 'flat' },
       right: { place: [0.19, 0.77, 0.42], held: 'flat' },
@@ -58,18 +67,13 @@ export const HANDS = {
       right: { place: [0.15, 0.05, 1.03], held: 'flat' },
       ...{ looksAt: [0, 0.02, 1.1], thing: { kind: 'book', place: [0, 0.012, 1.08], tilt: 0 } },
     },
-    lean: { ...lap, left: { trunk: [0.115, 1.13, 0.33], held: 'under' }, right: { trunk: [0.115, 1.13, 0.33], held: 'under' }, looks: [0, 1.16, 0.36], thing: { kind: 'book', trunk: [0, 1.16, 0.35], tilt: 0.7 } }, // prettier-ignore
+    lean: { left: { trunk: [0.115, 1.13, 0.33], held: 'under' }, right: { trunk: [0.115, 1.13, 0.33], held: 'under' }, looks: [0, 1.16, 0.36], thing: { kind: 'book', trunk: [0, 1.16, 0.35], tilt: 0.7 } }, // prettier-ignore
   },
   write: {
-    knees: {
-      left: { place: [0.13, 0.5, 0.5], held: 'flat' },
-      right: { place: [0.06, 0.53, 0.5], held: 'pen' },
-      ...{ looksAt: [0, 0.5, 0.56], thing: { kind: 'notes', place: [0, 0.485, 0.55], tilt: 0.3 } },
-    },
     lap: {
-      left: { trunk: [0.13, 1.0, 0.31], held: 'flat' },
-      right: { trunk: [0.06, 1.02, 0.35], held: 'pen' },
-      ...{ looks: [0, 1.0, 0.36], thing: { kind: 'notes', trunk: [0, 0.975, 0.33], tilt: 0.32 } },
+      left: { lap: [0.12, 0.035, -0.02], held: 'flat' },
+      right: { lap: [0.07, 0.05, 0.0], held: 'pen' },
+      ...{ onLap: 0.29, thing: { kind: 'notes', lap: [0, 0.012, 0.02], tilt: 0.1 } },
     },
     table: { left: onPage, right: { place: [0.09, 0.785, 0.5], held: 'pen' }, lean: 0.26, looksAt: [0.02, 0.75, 0.52], thing: { kind: 'notes', place: [0.02, 0.746, 0.52], tilt: 0 } }, // prettier-ignore
     prone: {
@@ -79,15 +83,10 @@ export const HANDS = {
     },
   },
   type: {
-    knees: {
-      left: { place: [0.085, 0.53, 0.5], held: 'flat' },
-      right: { place: [0.085, 0.53, 0.5], held: 'flat' },
-      ...{ looksAt: [0, 0.6, 0.7], thing: { kind: 'laptop', place: [0, 0.485, 0.55], tilt: 0.12 } },
-    },
     lap: {
-      left: { trunk: [0.08, 1.04, 0.31], held: 'flat' },
-      right: { trunk: [0.08, 1.04, 0.31], held: 'flat' },
-      ...{ looks: [0, 1.1, 0.5], thing: { kind: 'laptop', trunk: [0, 1.0, 0.34], tilt: 0.1 } },
+      left: { lap: [0.08, 0.05, -0.03], held: 'flat' },
+      right: { lap: [0.08, 0.05, -0.03], held: 'flat' },
+      ...{ onLap: 0.33, looksAt: [0, 0.68, 0.68], thing: { kind: 'laptop', lap: [0, 0.006, 0] } },
     },
     table: {
       left: { place: [0.085, 0.79, 0.5], held: 'flat' },
@@ -105,6 +104,18 @@ export const HANDS = {
       left: { trunk: [0.04, 1.13, 0.3], held: 'facing' },
       right: { trunk: [0.05, 1.13, 0.3], held: 'facing' },
       ...{ looks: [0, 0.95, 0.7], bites: true, thing: { kind: 'bread', hand: 'right' } },
+    },
+  },
+  drink: {
+    lap: {
+      left: { lap: [0.0, 0.035, -0.07], held: 'rests' },
+      right: { lap: [0.09, 0.1, 0.05], held: 'facing' },
+      ...{ onLap: 0.26, looks: [0.3, 1.35, 1.2], bites: 'cup', thing: { kind: 'cup', hand: 'right', tilt: -Math.PI / 2 } }, // upright in the fist
+    },
+    lean: {
+      left: { trunk: [-0.12, 1.13, 0.2], held: 'across' },
+      right: { trunk: [0.05, 1.2, 0.3], held: 'facing' },
+      ...{ bites: 'cup', thing: { kind: 'cup', hand: 'right', tilt: -Math.PI / 2 } },
     },
   },
   phone: {
@@ -132,11 +143,7 @@ export const HANDS = {
     },
   },
   listen: {
-    knees: { left: { place: [0.03, 0.36, 0.67], held: 'flat' }, right: { place: [0.01, 0.38, 0.67], held: 'flat' } },
-    lap: {
-      left: { trunk: [-0.02, 0.985, 0.3], held: 'flat' },
-      right: { trunk: [0.03, 1.01, 0.3], held: 'flat' },
-    },
+    lap: { left: { lap: [0.02, 0.035, 0], held: 'rests' }, right: { lap: [0.03, 0.065, 0.02], held: 'rests' }, onLap: 0.32 },
     table: {
       left: { place: [-0.04, 0.785, 0.44], held: 'flat' },
       right: { place: [0.07, 0.785, 0.41], held: 'flat' },
@@ -145,10 +152,5 @@ export const HANDS = {
   },
 };
 HANDS.read.lap.lean = HANDS.eat.lap.lean = 0.06;
-HANDS.eat.knees = {
-  ...HANDS.eat.lap,
-  left: { place: [0.05, 0.6, 0.5], held: 'facing' },
-  right: { place: [0.055, 0.6, 0.5], held: 'facing' },
-};
 HANDS.phone.lean = { ...HANDS.phone.lap };
 HANDS.eat.table = { ...HANDS.eat.lap, lean: 0.14 };

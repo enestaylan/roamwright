@@ -1,6 +1,6 @@
 /**
  * What people have in their hands and laps as they rest (motion/people/pastimes.js), as small light bodies of which a crowd has many: a book that lies open, a notebook with
- * a pen, a laptop, a ring of bread, a meal on its tray, a bag set down on the ground. Each lies with its middle in the origin, its reader at -z.
+ * a pen, a laptop, a ring of bread, a paper cup, a meal on its tray, a bag set down on the ground. Each lies with its middle in the origin, its reader at -z.
  *
  * ```js
  * const [red, blue] = pastimeThing('book'); // one geometry for each cover
@@ -30,6 +30,10 @@ export const THING_COLOURS = Object.freeze({
   laptop: [[0xb9bcc0], [0x35373c]],
   phone: [[0x17181b], [0x2b3a55]],
   bread: [[CRUST]],
+  cup: [
+    [0xe9e6de, 0x8a5a36],
+    [0xf2f0ea, 0x2f5a46],
+  ],
   meal: [[0x7a4c2c], [0x4d5a63]],
   bag: [[0x23262e], [0x27405e], [0x6a2b2e], [0x55603f]],
 });
@@ -133,6 +137,12 @@ const MAKERS = {
   phone(into, [shell]) {
     into.box([0, 0, 0], [0.036, 0.004, 0.075], shell);
     into.box([0, 0.0043, 0], [0.033, 0.0004, 0.071], 0x9fb4cc);
+  },
+  // of paper, with a sleeve and a lid
+  cup(into, [paper, sleeve]) {
+    into.round([0, 0], [[0, -0.06], [0.027, -0.06], [0.037, 0.045]], paper, 12); // prettier-ignore
+    into.round([0, 0], [[0.0305, -0.035], [0.0362, 0.015]], sleeve, 12); // prettier-ignore
+    into.round([0, 0], [[0.0395, 0.045], [0.0395, 0.052], [0.035, 0.06], [0, 0.06]], INK, 12); // prettier-ignore
   },
   bread(into, [crust]) {
     const RINGS = 14,

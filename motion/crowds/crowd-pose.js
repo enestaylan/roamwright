@@ -15,7 +15,7 @@ import { ARM_OUT, createBodyWalk, walkManner, walkNow } from '../walking/body-wa
 import { sampleCrowdAttention } from './crowd-attention.js';
 import { turnToRegard } from './crowd-company.js';
 import { PEOPLES } from './crowd-kinds.js';
-import { CLOAK, FORE_L, FORE_R, HAND_L, HAND_R } from '../../geometry/bodies/figure-bones.js';
+import { BELT, CLOAK, FORE_L, FORE_R, HAND_L, HAND_R } from '../../geometry/bodies/figure-bones.js';
 import { fightPose, fightStance, readyPose, readyStance } from './crowd-guard.js';
 import { gripPosed, holdPose } from './crowd-hold.js';
 import { holdThings, placeThing } from './held-things.js';
@@ -41,8 +41,10 @@ import {
 } from '../walking/body-poses.js';
 import { turnForearm, walkBones } from './crowd-bones.js';
 import { poseMoreArms } from './crowd-more-arms.js';
-import { AT_REST, settlePose } from '../people/pastimes.js';
+import { AT_REST } from '../people/pastimes.js';
+import { settlePose } from '../people/settling-down.js';
 import { layThing, passTime } from './crowd-pastimes.js';
+import { foldSkirt } from '../people/seated-skirt.js';
 import { beckonPose, cyclePose, phonePose, snapPose } from './crowd-today-poses.js';
 
 // Whoever is off their feet, or in the thick of a fight, does not start at a blast.
@@ -52,7 +54,7 @@ const VARIETY = { arms: 0.2, sway: 0.3, hips: 0.25, lift: 0.15, narrow: 0.3, elb
 
 // What a crowd's people do that is posed here; any other focus is looked for among the movements a world told (movement.js).
 const OWN = new Set([...AT_REST, 'walk', 'talk', 'wait', 'sell', 'buy', 'well', 'crank', 'kneel', 'ride', 'cycle', 'phone', 'snap', 'beckon', 'hang', 'writhe', 'fight', 'ready', 'guidePlough', 'pullPlough', 'driveWagon', 'play', 'serve']); // prettier-ignore
-const _rest = { t: 0, own: 0, rest: 0, shift: 0, perch: 0, table: false, share: 1 };
+const _rest = { t: 0, own: 0, rest: 0, shift: 0, perch: 0, table: false, skirt: false, at: null, share: 1 };
 const _told = { t: 0, own: 0, rest: 0, shift: 0, pace: 1, reach: 1, weight: 0 };
 const CLOAK_BACK = { sit: 0.5, kneels: 0.75, ground: 0.9, cross: 0.6, lie: 0.05, prone: 0.05, lean: 0.05 }; // radians a cloak lies back over what its wearer is on
 
@@ -306,6 +308,9 @@ export function createCrowdPoser({
       _rest.shift = shift;
       _rest.perch = (member.perch ?? 0) / scale;
       _rest.table = member.table > 0;
+      _rest.skirt = variant.look?.skirt > 0;
+      _rest.at = member.at;
+      _rest.share = member.doing ?? 1;
       settlePose(body, focus, member.settled ?? 1, _rest);
       if (cloak) cloak.rotation.set(CLOAK_BACK[focus], 0, 0);
     }
@@ -374,6 +379,7 @@ export function createCrowdPoser({
     if (member.fall && !member.mounted) bucklePose(body, Math.abs(member.fall));
     if (member.held) holdPose(body, 1 - Math.abs(member.fall || 0));
     if (motion.wind && (cloak || variant.hairSwings)) blow(bones[CLOAK].rotation, member, motion, !!cloak);
+    foldSkirt(bones[BELT], body, variant.look?.skirt);
     walkBones(rig, _world);
     layThing(member, doing, _world, scale);
     if (member.held) gripPosed(member.held, variant.grip, _world);

@@ -12,7 +12,7 @@
  */
 import { wrapRadians } from '../../math/numbers/periodic.js';
 import { clamp, lerp } from '../../math/numbers/scalar.js';
-import { settlesIn, standsBefore } from '../people/pastimes.js';
+import { settlesIn, standsBefore } from '../people/settling-down.js';
 import { leadGaze, lookBeside } from './street-gaze.js';
 
 /** The ways to stay somewhere on one's feet. */
