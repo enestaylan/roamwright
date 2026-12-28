@@ -5,6 +5,10 @@
  * kilometre and more. Its windows are alight by night. For `createCityMaterial`. Worker-safe.
  *
  * ```js
+ * import { buildFarShore } from 'roamwright/geometry/towns/far-shore.js';
+ * import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
+ * import { cityUniforms, createCityMaterial } from 'roamwright/rendering/towns/city-material.js';
+ *
  * const things = [
  *   // a hall with a dome, two half domes, a court before it and four slender towers
  *   { kind: 'domes', x: -870, z: 1040, size: 60, height: 53, halves: 2, court: true, spires: [76, 76, 56, 56] },
@@ -15,7 +19,7 @@
  *   { kind: 'arches', x: -1596, z: 1052, length: 900, height: 27, turn: 0.6 },
  *   { kind: 'roofs', outline: [[-600, 860], [100, 960], [400, 1900], [-1400, 1900]], heights: [9, 17], every: 15 },
  * ];
- * const mesh = cityMesh(buildFarShore({ things, heightAt: ground.heightAt, seed: 7 }), createCityMaterial(uniforms));
+ * const mesh = cityMesh(buildFarShore({ things, seed: 7 }), createCityMaterial(cityUniforms()));
  * ```
  *
  * @level place

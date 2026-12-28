@@ -5330,8 +5330,10 @@ assemble(into, { arm: { part: arm, bend: 0.6 }, hand: { part: hand, on: 'arm.wri
 `buildAwning` of `geometry/towns/city-awning.js`. The awnings over the shops and windows of a town of today: canvas over ribs and a front bar, sagging a little between them, on folding arms, on straight arms that let it drop steeply, or over the bows of a hood that is closed at its sides; plain, striped or edged, its front hanging in scallops or straight, let down more or less far. Worker-safe.
 
 ```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
 import { buildAwning } from 'roamwright/geometry/towns/city-awning.js';
 
+const work = { walls: new CityFaces(), level: 0, dress: { awning: { colour: [0.02, 0.05, 0.2] }, wear: 0.3, seed: 4 } }; // as a house gives it
 buildAwning(work, [0.3, 4.7], 3.4, 0.8); // on folding arms, as the house is dressed
 buildAwning(work, [0.3, 4.7], 3.4, 1, { kind: 'drop', pattern: 'edged', edge: 'straight' });
 buildAwning(work, [0.3, 1.9], 2.9, 1, { kind: 'hood', out: 0.9, fall: 0.9, pattern: 'plain' });

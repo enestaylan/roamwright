@@ -4,6 +4,11 @@
  * the middle or one at each end, a funnel, a mast. They have no name and no mark. Worker-safe.
  *
  * ```js
+ * import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+ * import { FERRY, FERRY_FORMS, layFerry } from 'roamwright/geometry/vehicles/ferry.js';
+ *
+ * const faces = new CityFaces(),
+ *   frame = { x: 40, y: 0, z: 12, ax: 1, az: 0, nx: 0, nz: 1 }; // at the water, her bow along `ax`, `az`
  * layFerry(faces.place(frame)); // a river's: one saloon under an open deck, a wheelhouse in the middle
  * layFerry(faces.place(frame), FERRY_FORMS.harbour); // a harbour's steamer: two saloons, a wheelhouse at each end, a tall funnel
  * layFerry(faces.place(frame), { ...FERRY, length: 14, beam: 4.4, seats: 2, wheelhouses: 'fore', colours: { hull: 0xe6e2d6, house: 0x8a5a34 } });

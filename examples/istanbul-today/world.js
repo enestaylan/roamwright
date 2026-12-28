@@ -68,8 +68,14 @@ const drawMap = given =>
 let quarter = null,
   frame = () => {};
 
+// The land, and the town planned on it, for the map shows both.
+async function layLand(given) {
+  const land = await createLaidLand({ ...given, ...layTown(hill), uniforms, material: solid, bound: 1200 });
+  quarter = planTown({ ...hill, heightAt: land.groundAt });
+  return land;
+}
+
 async function build(world) {
-  quarter = planTown({ ...hill, heightAt: world.ground });
   const { worldGroup: group, renderer, camera, workers, seed } = world,
     view = createCityQuarterView({
       ...{ group, quarter, uniforms, glassUniforms, makeHouse: orderCityHouses(workers) },
@@ -111,7 +117,7 @@ const world = await createWorld({
   onFrame: dt => frame(dt),
   views,
   map: drawMap,
-  land: given => createLaidLand({ ...given, ...layTown(hill), uniforms, material: solid, bound: 1200 }),
+  land: layLand,
   sky: { hour: 16.6, dayMinutes: 48 },
   workers: { script: new URL('./worker.js', import.meta.url) },
   context: { far: 9000 },

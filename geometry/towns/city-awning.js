@@ -4,6 +4,10 @@
  * front hanging in scallops or straight, let down more or less far. Worker-safe.
  *
  * ```js
+ * import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+ * import { buildAwning } from 'roamwright/geometry/towns/city-awning.js';
+ *
+ * const work = { walls: new CityFaces(), level: 0, dress: { awning: { colour: [0.02, 0.05, 0.2] }, wear: 0.3, seed: 4 } }; // as a house gives it
  * buildAwning(work, [0.3, 4.7], 3.4, 0.8); // on folding arms, as the house is dressed
  * buildAwning(work, [0.3, 4.7], 3.4, 1, { kind: 'drop', pattern: 'edged', edge: 'straight' });
  * buildAwning(work, [0.3, 1.9], 2.9, 1, { kind: 'hood', out: 0.9, fall: 0.9, pattern: 'plain' });

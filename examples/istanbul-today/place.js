@@ -14,9 +14,9 @@ export const views = [
 /** What the map names and a tap or a long look tells of: the square and its streets, the bridge, the mosques across the water. */
 export const places = [
   { name: 'Galata Kulesi', x: 3.6, z: -0.5, reach: 11, kind: 'landmark', desc: 'The tower the Genoese raised in 1348.' },
-  { name: 'Galata Meydanı', x: 0, z: -26, reach: 14, kind: 'place', desc: 'The square round the tower.' },
-  { name: 'Büyük Hendek Caddesi', x: -46, z: -53, kind: 'place', desc: 'Cafés on both sides, the tower at its end.' },
-  { name: 'Camekan Sokağı', x: 31, z: 31, kind: 'place', desc: 'Stairs and small shops on the way down to the water.' },
+  { name: 'Galata Meydanı', x: 0, z: -26, reach: 14, kind: 'district', desc: 'The square round the tower.' },
+  { name: 'Büyük Hendek Caddesi', x: -46, z: -53, kind: 'district', desc: 'Cafés on both sides, the tower at its end.' },
+  { name: 'Camekan Sokağı', x: 31, z: 31, kind: 'district', desc: 'Stairs and small shops on the way down to the water.' },
   { name: 'Galata Köprüsü', x: -83, z: 620, kind: 'landmark', desc: 'Anglers stand along it from dawn to night.' },
   { name: 'Süleymaniye Camii', x: -869, z: 1043, kind: 'landmark', desc: 'Sinan built it from 1550 on the third hill.' },
   { name: 'Yeni Cami', x: -176, z: 964, kind: 'landmark', desc: 'The mosque at the southern end of the bridge.' },

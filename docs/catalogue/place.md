@@ -121,8 +121,8 @@ crowds.updateCrowds(); // once a frame
 
 ```js
 import { buildFarShore } from 'roamwright/geometry/towns/far-shore.js';
-import { createCityMaterial } from 'roamwright/rendering/towns/city-material.js';
 import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
+import { cityUniforms, createCityMaterial } from 'roamwright/rendering/towns/city-material.js';
 
 const things = [
   // a hall with a dome, two half domes, a court before it and four slender towers
@@ -134,7 +134,7 @@ const things = [
   { kind: 'arches', x: -1596, z: 1052, length: 900, height: 27, turn: 0.6 },
   { kind: 'roofs', outline: [[-600, 860], [100, 960], [400, 1900], [-1400, 1900]], heights: [9, 17], every: 15 },
 ];
-const mesh = cityMesh(buildFarShore({ things, heightAt: ground.heightAt, seed: 7 }), createCityMaterial(uniforms));
+const mesh = cityMesh(buildFarShore({ things, seed: 7 }), createCityMaterial(cityUniforms()));
 ```
 
 **Gives back:** Its faces, for `cityMesh` with `createCityMaterial`. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js).

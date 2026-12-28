@@ -6,11 +6,9 @@
  * ```js
  * import { buildHouse } from 'roamwright/geometry/towns/city-building.js';
  *
- * const house = buildHouse({
- *   footprint: [[0, 0], [12, 0], [12, -14], [0, -14]], // counter-clockwise seen from above; the first side is the front
- *   height: 21, use: 'home', age: 110, seed: 7,
- *   sides: ['street', 'party', 'court', 'party'],
- * });
+ * const footprint = [[0, 0], [12, 0], [12, -14], [0, -14]], // counter-clockwise seen from above; the first side is the front
+ *   sides = ['street', 'party', 'court', 'party'];
+ * const house = buildHouse({ footprint, sides, height: 21, use: 'home', age: 110, seed: 7 });
  * house.walls.position; // arrays for rendering/towns/city-material.js, house.glass for rendering/towns/city-glass.js
  *
  * // a way of building by its name, with what is to be otherwise: closed bays three windows wide, arched windows, a tiled roof

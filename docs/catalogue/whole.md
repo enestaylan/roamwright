@@ -163,8 +163,11 @@ const trophy = new THREE.Mesh(geometryOf(creaturePart('dragon', 'head', { hide: 
 `layFerry` of `geometry/vehicles/ferry.js`. The ferries of a town of today and the landing they lie at, made of a town's own faces (`city-surface.js`): double-ended hulls with one saloon or two over each other, windows all round that are alight by night, an open upper deck with a rail and seats, a wheelhouse in the middle or one at each end, a funnel, a mast. They have no name and no mark. Worker-safe.
 
 ```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
 import { FERRY, FERRY_FORMS, layFerry } from 'roamwright/geometry/vehicles/ferry.js';
 
+const faces = new CityFaces(),
+  frame = { x: 40, y: 0, z: 12, ax: 1, az: 0, nx: 0, nz: 1 }; // at the water, her bow along `ax`, `az`
 layFerry(faces.place(frame)); // a river's: one saloon under an open deck, a wheelhouse in the middle
 layFerry(faces.place(frame), FERRY_FORMS.harbour); // a harbour's steamer: two saloons, a wheelhouse at each end, a tall funnel
 layFerry(faces.place(frame), { ...FERRY, length: 14, beam: 4.4, seats: 2, wheelhouses: 'fore', colours: { hull: 0xe6e2d6, house: 0x8a5a34 } });
@@ -318,11 +321,9 @@ const house = { form: 'courtyard', x: 0, z: 0, w: 9, d: 8, h: 6, n: 2, doorK: mi
 ```js
 import { buildHouse } from 'roamwright/geometry/towns/city-building.js';
 
-const house = buildHouse({
-  footprint: [[0, 0], [12, 0], [12, -14], [0, -14]], // counter-clockwise seen from above; the first side is the front
-  height: 21, use: 'home', age: 110, seed: 7,
-  sides: ['street', 'party', 'court', 'party'],
-});
+const footprint = [[0, 0], [12, 0], [12, -14], [0, -14]], // counter-clockwise seen from above; the first side is the front
+  sides = ['street', 'party', 'court', 'party'];
+const house = buildHouse({ footprint, sides, height: 21, use: 'home', age: 110, seed: 7 });
 house.walls.position; // arrays for rendering/towns/city-material.js, house.glass for rendering/towns/city-glass.js
 
 // a way of building by its name, with what is to be otherwise: closed bays three windows wide, arched windows, a tiled roof
