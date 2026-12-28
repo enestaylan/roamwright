@@ -58,29 +58,30 @@ export function setVeinCrystals(
     fbm = createNoise(0).fbm,
   },
 ) {
-  const [a, b, c, normal, size] = Array.from({ length: 5 }, () => new Vector3()),
+  const [place, second, third, normal, size] = Array.from({ length: 5 }, () => new Vector3()),
     [turn, spin] = [new Quaternion(), new Quaternion()],
     matrix = new Matrix4(),
     faces = index.length / 3;
   for (let set = 0, tries = 0; set < count && tries < count * 12; tries++) {
     const face = Math.floor(random() * faces) * 3;
-    a.fromArray(position, index[face] * 3);
+    place.fromArray(position, index[face] * 3);
     // a vein runs where a slow noise through the rock crosses its middle
-    if (Math.abs(fbm(a.x * 0.9 + a.y * 0.5, a.z * 0.9 - a.y * 0.4, 2, seed) - 0.5) > narrow) continue;
+    if (Math.abs(fbm(place.x * 0.9 + place.y * 0.5, place.z * 0.9 - place.y * 0.4, 2, seed) - 0.5) > narrow) continue;
     set++;
-    b.fromArray(position, index[face + 1] * 3);
-    c.fromArray(position, index[face + 2] * 3);
-    normal.subVectors(b, a).cross(size.subVectors(c, a)).normalize();
+    second.fromArray(position, index[face + 1] * 3);
+    third.fromArray(position, index[face + 2] * 3);
+    normal.subVectors(second, place).cross(size.subVectors(third, place)).normalize();
     const u = random(),
       v = random() * (1 - u),
       wide = least + random() ** 2 * (most - least),
       high = wide * 0.32;
-    a.multiplyScalar(1 - u - v)
-      .addScaledVector(b, u)
-      .addScaledVector(c, v)
+    place
+      .multiplyScalar(1 - u - v)
+      .addScaledVector(second, u)
+      .addScaledVector(third, v)
       .addScaledVector(normal, -high * sunk);
     turn.setFromUnitVectors(UP, normal).multiply(spin.setFromAxisAngle(UP, random() * TAU));
-    matrix.compose(a, turn, size.set(wide * (0.8 + random() * 0.6), high, wide * (0.6 + random() * 0.6)));
+    matrix.compose(place, turn, size.set(wide * (0.8 + random() * 0.6), high, wide * (0.6 + random() * 0.6)));
     sink.add(shape, C(pickR(random, colors), 0.1, random), matrix);
   }
 }

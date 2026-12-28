@@ -86,18 +86,7 @@ export function cutBody(geometry, pieceAt) {
 export function layPiece(
   builder,
   { position, normal, color },
-  {
-    x = 0,
-    y = 0,
-    z = 0,
-    yaw = 0,
-    pivot = [0, 0, 0],
-    scale = 1,
-    shade = 1,
-    crushed = { above: Infinity, to: 1 },
-    torn = [],
-    knot = [0.07, 0.015, 0.008],
-  } = {},
+  { x = 0, y = 0, z = 0, yaw = 0, pivot = [0, 0, 0], scale = 1, shade = 1, crushed, torn = [], knot = [0.07, 0.015, 0.008] } = {},
 ) {
   const backs = new Map(), // the back of each slice
     sliceOf = up => Math.floor(up / SLICE);
@@ -116,7 +105,7 @@ export function layPiece(
     corners = [];
   for (let i = 0; i < position.length; i += 3) {
     const up = position[i + 1],
-      pressed = 1 - (1 - crushed.to) * sstep(crushed.above, crushed.above + 0.12, up),
+      pressed = crushed ? 1 - (1 - crushed.to) * sstep(crushed.above, crushed.above + 0.12, up) : 1,
       out = position[i + 2] - backs.get(sliceOf(up));
     v.set(position[i] * (1 + (1 - pressed) * 0.3), up, back + out * pressed).applyMatrix4(laid);
     const corner = [v.x, v.y, v.z];

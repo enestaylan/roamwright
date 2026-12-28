@@ -99,6 +99,12 @@ test('a body is cut by its rule and each piece laid on the ground on its back', 
   geometry.computeBoundingBox();
   const { min, max } = geometry.boundingBox;
   assert.ok(Math.abs(min.y - 2) < 0.02 && max.y < 2.65 && max.z - min.z > 1.2 && min.x > 4.5);
+  // a piece that nothing crushed keeps its thickness
+  const whole = new GeometryBuilder();
+  layPiece(whole, pieces.head, { pivot: [0, 1.5, 0] });
+  const head = whole.mesh(new MeshBasicMaterial()).geometry;
+  head.computeBoundingBox();
+  assert.ok(head.boundingBox.min.y > -0.02 && head.boundingBox.max.y > 0.3);
 });
 
 test('a bedded mesh tells the material which bed each corner is in', () => {
