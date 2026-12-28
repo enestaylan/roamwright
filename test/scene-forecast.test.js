@@ -259,7 +259,7 @@ test('one who lies keeps the way they went down, and a crouch, a rise from it an
   };
   const told = createSceneForecast(world()).open(ev, ORIGIN);
   assert.equal(told.at(2).cast.a.laid, 'lie', 'still on the side they lay');
-  const { change } = told.at(6.2).cast.a;
+  const { change } = told.at(6.3).cast.a;
   assert.equal(change.from, 'crouch');
   assert.ok(change.share > 0.1 && change.share < 0.8, `${change.share}`);
   assert.deepEqual([told.at(5.5).cast.a.laid, told.at(9).cast.a.change], [null, null]);
