@@ -43,11 +43,11 @@ function reachOf(kind, told) {
 
 /**
  * The tool `kind`, told what `buildTool` takes in `told`: its butt on the joint and its working end up, or down with `down`; or, with `lies`, on its
- * side along z with its working end to the front. `stuff` is the builder it is written into.
+ * side along z with its working end to the front. `size` is how large it is beside its kind, `stuff` the builder it is written into.
  */
 export const placedTool = placedPart(
   'placedTool',
-  { kind: ['spear'], told: [{}], lies: [false], down: [false], stuff: ['iron'] },
+  { kind: ['spear'], told: [{}], size: [1, 0.05, 20], lies: [false], down: [false], stuff: ['iron'] },
   (into, own) => {
     const { kind, told, lies, down } = own,
       [behind, under] = reachOf(kind, told),
@@ -55,6 +55,7 @@ export const placedTool = placedPart(
     inFrame(into, own, () => {
       // a tool's parts stand where they are told and nowhere within: the frame of the house goes before
       const at = builder.M ? builder.M.clone() : new Matrix4();
+      at.multiply(new Matrix4().makeScale(own.size, own.size, own.size));
       if (!lies) at.multiply(new Matrix4().makeRotationX(down ? Math.PI / 2 : -Math.PI / 2));
       buildTool(builder, kind, {
         seed: own.seed,

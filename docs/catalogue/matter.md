@@ -1168,6 +1168,20 @@ const road = [[0, 0], [0, -40], [30, -70]];
 
 **Gives back:** The steps.
 
+## The walls round a house or a yard from its corners, with a gap for its door
+
+`outlineWalls` of `math/plane/outline-walls.js`. The plan of the walls round a house, a yard or a precinct: one stretch from each corner of its outline to the next, and two where a door stands in the middle of a side. What the walls are, courses of stone, planks or thorn, is for whoever builds them.
+
+```js
+import { rectangleCorners } from 'roamwright/math/plane/rectangles.js';
+import { outlineWalls } from 'roamwright/math/plane/outline-walls.js';
+
+const shed = outlineWalls(rectangleCorners(0, 0, 6, 4, 0.2), { door: 1, gap: 1.4 }); // [{ from: [x, z], to: [x, z], side: 0 }, ...]
+const jambs = shed.filter(({ jamb }) => jamb !== undefined); // the two pieces beside its door
+```
+
+**Gives back:** Each stretch: the side it stands in and, beside the door, whether it comes before it (0) or after it (1).
+
 ## Thousands of still things whose places are worked out once
 
 `trackWorldMatrices` of `motion/bodies/world-matrices.js`. Where everything stands in the world, worked out once a frame and only for what moved Update world transforms once before rendering multiple passes. Compose a local matrix when its transform changes, then propagate changes through descendants. Reparenting also invalidates the world transform. For manually managed matrices, set matrixWorldNeedsUpdate after editing the matrix directly.

@@ -106,12 +106,14 @@ export function standAt({ at, bone }, [x, y, z], wide, deep, { turn = 0, high } 
 
 /**
  * How high the ground lies under places of a part's own frame, from what a part is told as `groundAt`: the ground's height by place in the frame
- * the whole is built in.
+ * the whole is built in, or `true` for the ground its site knows (a house raised on a set or on a land).
  *
- * @param {{ at?: Matrix4, groundAt?: ((x: number, z: number) => number) | null }} own What the part was told.
+ * @param {{ at?: Matrix4, groundAt?: ((x: number, z: number) => number) | true | null }} own What the part was told.
+ * @param {{ groundAt?: (x: number, z: number) => number }} [into] The site, for `true`.
  * @returns {(x: number, z: number) => number} Metres over the part's joint; nought where it was told of no ground.
  */
-export function underOf({ at, groundAt }) {
+export function underOf({ at, groundAt: told }, into) {
+  const groundAt = told === true ? into?.groundAt : told;
   if (!groundAt) return () => 0;
   const frame = at ?? new Matrix4(),
     spot = new Vector3();

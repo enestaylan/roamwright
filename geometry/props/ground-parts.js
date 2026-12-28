@@ -41,7 +41,7 @@ export const sward = definePart(
     flower: [[0xc8b84a, 0xd8d0b8, 0x9a4a3a, 0x8a7aa0]],
     petal: [null, 0.002, 1, 'm'], // how long one is, from the flower's heart to its tip; a sixth of the tufts' height, if not said
     mottled: [0.08, 0, 0.5],
-    groundAt: [null], // the ground's height by place, `(x, z) => y`, in the frame the whole is built in: `at` counts for it. Level if not said
+    groundAt: [null], // the ground's height by place, `(x, z) => y`, in the frame the whole is built in: `at` counts for it; `true`, as its site knows it. Level if not said
   },
   (into, own) => {
     const { fits, count, high, full, flowers, mottled, detail, seed } = own,
@@ -49,7 +49,7 @@ export const sward = definePart(
       deep = own.deep ?? fits?.deep ?? wide,
       chance = mulberry32(seed),
       [grasses, dyes] = [own.grass, own.flower].map(list => [list].flat()),
-      under = underOf(own),
+      under = underOf(own, into),
       blades = BLADES[detail];
     within(into, 'leaf', own, builder => {
       for (let i = 0; i < count; i++) {
@@ -126,14 +126,14 @@ export const antNest = definePart(
     reach: [0.8, 0.05, 60, 'm'], // how far the longest of them goes
     earth: [0x5a3424],
     ants: [0x3a2a22],
-    groundAt: [null], // the ground's height by place, `(x, z) => y`, in the frame the whole is built in: `at` counts for it. Level if not said
+    groundAt: [null], // the ground's height by place, `(x, z) => y`, in the frame the whole is built in: `at` counts for it; `true`, as its site knows it. Level if not said
   },
   (into, own) => {
     const { wide, runs, reach, earth, ants, detail, seed } = own,
       high = own.high ?? wide / 6,
       chance = mulberry32(seed),
       edge = unround(chance, 0.2, 2),
-      under = underOf(own),
+      under = underOf(own, into),
       sides = [16, 10, 7][detail],
       // `[share out, share up]`: from under the ground over the rim of its mouth and down to the dark in it
       rows = [[1.15, -0.5], [1, 0.02], [0.62, 0.62], [0.24, 1], [0.1, 0.72], [0, 0.66]].filter((_, i) => detail < 2 || i !== 2); // prettier-ignore

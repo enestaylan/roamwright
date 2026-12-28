@@ -7498,6 +7498,19 @@ const sheet = { x0: -1000, z0: -1000, size: 2000 },
   beyond = landEdgeMesh(grid, new THREE.MeshStandardMaterial({ vertexColors: true }));
 ```
 
+## The dark mouth of a pit, a cellar or a well on ground that is not cut
+
+`layDarkMouths` of `rendering/land/dark-mouths.js`. The dark of holes on ground that is not cut: a pit's mouth, a cellar whose floor fell in, a well seen from above. Each lies on the ground wherever that rises and falls under it, and is drawn over what is laid there by itself (trodden earth, a drape of sand, a stain), but never over the feet of who stands in it.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { placesOnArc } from 'roamwright/math/plane/arc-places.js';
+import { layDarkMouths } from 'roamwright/rendering/land/dark-mouths.js';
+
+const pit = placesOnArc({ count: 8, radius: 3, middle: [12, 4] }), cellar = [[0, 0], [5, 0], [5, 3], [0, 3]];
+layDarkMouths(scene, [pit, cellar], { builder: new GeometryBuilder(), groundAt: (x, z) => 0.1 * Math.sin(x) });
+```
+
 ## The depth of a sea or a flood before a coast of my own, for the water's material
 
 `waterDepthMap` of `rendering/water/depth-map.js`. The map a water's material reads its bed from, out of the depth channel of a sheet (`raisedWaterDepth`, or a baked land's own), and where that map lies: for a sea before a coast of its own, a flood, a lake raised by a dam.

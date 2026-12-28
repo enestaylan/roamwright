@@ -14,6 +14,7 @@ import { onHullSide, stoveHole } from '../geometry/ships/stove-hull.js';
 import { mulberry32 } from '../math/numbers/random.js';
 import { placesApart } from '../math/plane/apart.js';
 import { createShipAtSea, shipStops } from '../motion/ships/ship-at-sea.js';
+import { layDarkMouths } from '../rendering/land/dark-mouths.js';
 import { createChainStorm } from '../rendering/props/chain-storm.js';
 import { createFallingDrops } from '../rendering/effects/falling-drops.js';
 import { coverHand } from '../rendering/people/covered-hand.js';
@@ -24,14 +25,14 @@ import { createWaterRings } from '../rendering/water/water-rings.js';
 function madeBy(part, told) {
   const into = new GB();
   part(into, told);
-  const { position } = into.parts(false),
+  const { position, normal } = into.parts(false),
     spans = [0, 1, 2].map(axis => {
       let [least, most] = [Infinity, -Infinity];
       for (let i = axis; i < position.length; i += 3) [least, most] = [Math.min(least, position[i]), Math.max(most, position[i])];
       return [least, most];
     });
   assert.ok(position.length && position.every(Number.isFinite));
-  return { position, spans };
+  return { position, normal, spans };
 }
 
 test('wreckage lies where it may, at the height of the water, and leaving one out moves no other', () => {
@@ -71,9 +72,13 @@ test('a hole seen from afar has its planks ended square, at a fraction of the we
 });
 
 test('raked sand lies in rings about its middle and on its floor alone', () => {
-  const { position, spans } = madeBy(rakedSand, { from: 5, rings: 14, within: 8 });
+  const { position, normal, spans } = madeBy(rakedSand, { from: 5, rings: 14, within: 8 });
   assert.ok(spans[0][1] <= 8.1 && spans[2][0] >= -8.1 && spans[1][0] >= 0 && spans[1][1] < 0.04);
   for (let i = 0; i < position.length; i += 3) assert.ok(Math.hypot(position[i], position[i + 2]) > 4.9);
+  assert.ok(
+    normal.every((value, i) => i % 3 !== 1 || value > 0),
+    'it is seen from above',
+  );
 });
 
 test('the open sea is flat, and races and breaks towards the lip', () => {
@@ -225,5 +230,27 @@ test('star water is painted with as many stars as it is told and lit by nothing'
     assert.ok(water.isMeshBasicMaterial && water.map && !water.fog && stars === 120);
   } finally {
     delete globalThis.document;
+  }
+});
+
+test('the dark of a pit lies on the ground as that runs, looks up whichever way its corners go, and stays inside them', () => {
+  const groundAt = (x, z) => 0.2 * x - 0.1 * z,
+    square = [[0, 0], [6, 0], [6, 4], [0, 4]]; // prettier-ignore
+  for (const outline of [square, square.toReversed()]) {
+    const mesh = layDarkMouths(new Object3D(), [outline], { builder: new GB(), groundAt, up: 0.03 }),
+      { position, normal } = mesh.geometry.attributes,
+      index = mesh.geometry.index ?? { count: position.count, getX: i => i },
+      corner = i => new Vector3().fromBufferAttribute(position, index.getX(i));
+    for (let i = 0; i < position.count; i++) {
+      const [x, y, z] = [position.getX(i), position.getY(i), position.getZ(i)];
+      assert.ok(Math.abs(y - groundAt(x, z) - 0.03) < 1e-5 && x > -1e-6 && x < 6 + 1e-6 && z > -1e-6 && z < 4 + 1e-6);
+      assert.ok(normal.getY(i) > 0.9);
+    }
+    for (let i = 0; i < index.count; i += 3) {
+      const [a, b, c] = [corner(i), corner(i + 1), corner(i + 2)],
+        up = b.sub(a).cross(c.sub(a)).y;
+      assert.ok(up >= -1e-9, 'each face looks up');
+    }
+    assert.ok(mesh.material.transparent && !mesh.material.depthWrite && mesh.renderOrder === 3);
   }
 });

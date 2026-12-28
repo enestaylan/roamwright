@@ -34,11 +34,11 @@ export const windDrift = definePart(
     sunk: [0.12, 0, 4, 'm'], // how far its edge goes under
     sand: [0xcdb586],
     vary: [0.04, 0, 1],
-    groundAt: [null], // the ground's height by place, `(x, z) => y`, in the frame the whole is built in; level if not said
+    groundAt: [null], // the ground's height by place, `(x, z) => y`, in the frame the whole is built in; `true`, as its site knows it; level if not said
   },
   (into, own) => {
     const { wide, deep, high, sunk, sand, vary } = own,
-      under = underOf(own),
+      under = underOf(own, into),
       chance = mulberry32(own.seed),
       [bow, shift] = [chance() * 0.5, (chance() - 0.5) * 0.2],
       height = (u, v) => {

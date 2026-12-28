@@ -51,7 +51,7 @@ export const rakedSand = definePart(
         const tone = C(sand, mottled, chance),
           rows = angles.map((a, i) => {
             const full = i && i < angles.length - 1 ? 0.75 + 0.5 * chance() : 0; // it runs out at both ends
-            return [-1, 0, 1].map(side => {
+            return [1, 0, -1].map(side => {
               const out = r + (side * broad * (0.3 + 0.7 * full)) / 2;
               return [Math.cos(a) * out, side ? 0 : high * full, Math.sin(a) * out];
             });
