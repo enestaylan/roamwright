@@ -239,7 +239,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a great reptile that fights, carries and flies in a film](part.md#a-great-reptile-that-fights-carries-and-flies-in-a-film): `createSaurianActing`
 - [a great wave that rises out of a sea or a lake: a flood, a tidal bore, a spirit of the water](part.md#a-great-wave-that-rises-out-of-a-sea-or-a-lake-a-flood-a-tidal-bore-a-spirit-of-the-water): `comber`
 - [a grenade of clay, a bone whistle, an eel or a small child in somebody's arms](part.md#a-grenade-of-clay-a-bone-whistle-an-eel-or-a-small-child-in-somebodys-arms): `clayBomb`
-- [a grove of old trees by a town, or a nursery of young ones in rows](part.md#a-grove-of-old-trees-by-a-town-or-a-nursery-of-young-ones-in-rows): `growTownGroves`
+- [a grove of old trees by a town, or a nursery of young ones in rows; palms leaning over a beach](part.md#a-grove-of-old-trees-by-a-town-or-a-nursery-of-young-ones-in-rows-palms-leaning-over-a-beach): `growTownGroves`
 - [a hall or a cave hewn out of columns of rock](part.md#a-hall-or-a-cave-hewn-out-of-columns-of-rock): `hewnHall`
 - [a hand cut off, lying about or thrown](part.md#a-hand-cut-off-lying-about-or-thrown): `severedHand`
 - [a hand, empty or round what it holds](part.md#a-hand-empty-or-round-what-it-holds): `hand`
@@ -408,6 +408,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a tower that leans over the roofs of its town](part.md#a-tower-that-leans-over-the-roofs-of-its-town): `addLeaningTower`
 - [a town of single stones in one draw, each hidden or taken out by itself](part.md#a-town-of-single-stones-in-one-draw-each-hidden-or-taken-out-by-itself): `createPieceBatch`
 - [a town's own directions on a land: along its front, inland from it, out of its gates](part.md#a-towns-own-directions-on-a-land-along-its-front-inland-from-it-out-of-its-gates): `townFrame`
+- [a town's trees, pillars or posts, each fine near by and plain far off](part.md#a-towns-trees-pillars-or-posts-each-fine-near-by-and-plain-far-off): `standCells`
 - [a travois, a drag sledge of poles for a wounded or a sleeping person](part.md#a-travois-a-drag-sledge-of-poles-for-a-wounded-or-a-sleeping-person): `buildTravois`
 - [a trodden road, a drove or a causeway of mud over a plain or a flood, with ragged edges](part.md#a-trodden-road-a-drove-or-a-causeway-of-mud-over-a-plain-or-a-flood-with-ragged-edges): `beatenWay`
 - [a trunk, a bough, a root, a stalk or a cap, for a plant or a dead tree of my own](part.md#a-trunk-a-bough-a-root-a-stalk-or-a-cap-for-a-plant-or-a-dead-tree-of-my-own): `bole`
@@ -477,6 +478,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [crates, benches and other props before a building; the ground worn before its door; a tilled bed; a patch of grass, mud or bare earth; cloths hung from a line or a ceiling; shade strung over a lane](part.md#crates-benches-and-other-props-before-a-building-the-ground-worn-before-its-door-a-tilled-bed-a-patch-of-grass-mud-or-bare-earth-cloths-hung-from-a-line-or-a-ceiling-shade-strung-over-a-lane): `kitProp`
 - [cushions of moss round a pool, a spring or a flagstone](part.md#cushions-of-moss-round-a-pool-a-spring-or-a-flagstone): `mossCushions`
 - [daylight falling through a hole in a roof, seen in the air](part.md#daylight-falling-through-a-hole-in-a-roof-seen-in-the-air): `createLightShaft`
+- [detail that comes and goes as one, though a world keeps it in several lists](part.md#detail-that-comes-and-goes-as-one-though-a-world-keeps-it-in-several-lists): `listTogether`
 - [dice or coins cast, that must fall as told](part.md#dice-or-coins-cast-that-must-fall-as-told): `createThrownThings`
 - [doors, windows, painted panels, lamps, a driver's box and a roof rail for a coach of my own](part.md#doors-windows-painted-panels-lamps-a-drivers-box-and-a-roof-rail-for-a-coach-of-my-own): `coachDoor`
 - [dry stream beds and the trails of herds over a plain](part.md#dry-stream-beds-and-the-trails-of-herds-over-a-plain): `createLandTrails`
@@ -703,6 +705,7 @@ One thing by itself: a person, a horse, a house, a ship, a tree. Take it as it i
 - [a kind of tree, stump or mushroom of my own, or one of the engine's on open ground](whole.md#a-kind-of-tree-stump-or-mushroom-of-my-own-or-one-of-the-engines-on-open-ground): `standGrown`
 - [a longhouse, a keep, a hut of reeds or a round house under turf](whole.md#a-longhouse-a-keep-a-hut-of-reeds-or-a-round-house-under-turf): `tellLandHouses`
 - [a person who sits in a vehicle, seen through its windows](whole.md#a-person-who-sits-in-a-vehicle-seen-through-its-windows): `seatPerson`
+- [a potter's kiln, or a bread oven in a yard](whole.md#a-potters-kiln-or-a-bread-oven-in-a-yard): `buildClayKiln`
 - [a prop of a film or a play from rows of data, one that changes while it is seen, or a light with no body](whole.md#a-prop-of-a-film-or-a-play-from-rows-of-data-one-that-changes-while-it-is-seen-or-a-light-with-no-body): `createStageProps`
 - [a prop that opens, slides or drops by itself in a scene: a door, a lid, a ramp](whole.md#a-prop-that-opens-slides-or-drops-by-itself-in-a-scene-a-door-a-lid-a-ramp): `createMovingProp`
 - [a scaffold, a gallows or a stage of planks that is kicked away and falls over](whole.md#a-scaffold-a-gallows-or-a-stage-of-planks-that-is-kicked-away-and-falls-over): `createDroppingScaffold`
@@ -797,6 +800,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [a tent of canvas to go into, a soldier's or an officer's](place.md#a-tent-of-canvas-to-go-into-a-soldiers-or-an-officers): `pitchRidgeTent`
 - [a thing set down in a room, barring the way and holding what stands on it](place.md#a-thing-set-down-in-a-room-barring-the-way-and-holding-what-stands-on-it): `furnish`
 - [a thing stood on open ground, its shade under it](place.md#a-thing-stood-on-open-ground-its-shade-under-it): `standOnGround`
+- [a town seen across a strait or a plain, by day and by night](place.md#a-town-seen-across-a-strait-or-a-plain-by-day-and-by-night): `createFarTown`
 - [a town that keeps room for the films played in it](place.md#a-town-that-keeps-room-for-the-films-played-in-it): `sceneClearing`
 - [a town's traffic and its parked cars, drawn](place.md#a-towns-traffic-and-its-parked-cars-drawn): `standingCars`
 - [a tram's rails in the road and its wire over them](place.md#a-trams-rails-in-the-road-and-its-wire-over-them): `layTramLine`
@@ -812,6 +816,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [birds over a harbour or a field](place.md#birds-over-a-harbour-or-a-field): `createBirdFlock`
 - [boats that put out from their berths, sail a lake or a bay, and come home](place.md#boats-that-put-out-from-their-berths-sail-a-lake-or-a-bay-and-come-home): `openWaterCourse`
 - [boulders, dead trees, driftwood or scrub scattered over open country, each on the ground and off the road](place.md#boulders-dead-trees-driftwood-or-scrub-scattered-over-open-country-each-on-the-ground-and-off-the-road): `strewThings`
+- [bring a settlement's detail in and out as one on approach](place.md#bring-a-settlements-detail-in-and-out-as-one-on-approach): `settlementDetail`
 - [buildings of my own kinds on a stage, from a list, with what stops a visitor](place.md#buildings-of-my-own-kinds-on-a-stage-from-a-list-with-what-stops-a-visitor): `raiseHouses`
 - [buildings one can enter, told by a soft light on their edges](place.md#buildings-one-can-enter-told-by-a-soft-light-on-their-edges): `createDoorwayLights`
 - [candles, lamps and torches in a room, and light from nowhere to be seen](place.md#candles-lamps-and-torches-in-a-room-and-light-from-nowhere-to-be-seen): `lightReaching`
@@ -858,6 +863,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [the headlamps of a town's traffic thrown on its streets](place.md#the-headlamps-of-a-towns-traffic-thrown-on-its-streets): `createStreetBeams`
 - [the houses of a place from its map, stood where the viewer goes](place.md#the-houses-of-a-place-from-its-map-stood-where-the-viewer-goes): `standPlaceTown`
 - [the lanes of a town's streets, and which leads into which](place.md#the-lanes-of-a-towns-streets-and-which-leads-into-which): `streetLanes`
+- [the lit and paved streets of several towns drawn by one ground](place.md#the-lit-and-paved-streets-of-several-towns-drawn-by-one-ground): `packStreetMaps`
 - [the lush, the parched and the shaded reaches of open country in the ground's own colours](place.md#the-lush-the-parched-and-the-shaded-reaches-of-open-country-in-the-grounds-own-colours): `colourOpenCountry`
 - [the pools of street lamps, shop windows and signs on a town's ground by night](place.md#the-pools-of-street-lamps-shop-windows-and-signs-on-a-towns-ground-by-night): `lightStreets`
 - [the rest of a town of today, seen round its quarter and over its river](place.md#the-rest-of-a-town-of-today-seen-round-its-quarter-and-over-its-river): `quarterBounds`

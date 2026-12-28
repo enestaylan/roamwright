@@ -678,6 +678,30 @@ standOnGround(kit, 'crate', { x: 2.8, z: -1, yaw: 0.3, wood: 0x6d583f });
 
 **Gives back:** The joints of its parts. **Shown by:** [camps-shelters.js](../../examples/camps-shelters.js).
 
+## A town seen across a strait or a plain, by day and by night
+
+`createFarTown` of `rendering/towns/far-town.js`. A town on a far shore, in two draws: blocks of a coarse grid for its roofs and walls, and a point of light to each lamp, a pixel or two wide however far off it is, lit as the night comes. The rows are those `outlineTown` (geometry/towns/roof-cells.js) makes of a built town.
+
+```js
+import * as THREE from 'three';
+import { createFarTown } from 'roamwright/rendering/towns/far-town.js';
+
+const night = { value: 1 },
+  town = createFarTown({
+    roofs: [[0, 0, 12, 0], [1, 0, 7, 1]],
+    lamps: [[3, 14.5, 6]],
+    colours: [[0.6, 0.5, 0.36], [0.4, 0.3, 0.2]],
+    origin: { x: 900, z: -400 },
+    ground: () => 4,
+    material: new THREE.MeshLambertMaterial({ vertexColors: true }),
+    night,
+  });
+new THREE.Scene().add(town.blocks, town.lights);
+town.tick(); // once a frame
+```
+
+**Gives back:** To be added where the world is drawn; `tick` lights the lamps with the night, once a frame.
+
 ## A town that keeps room for the films played in it
 
 `sceneClearing` of `runtime/films/scene-clearings.js`. What a film needs kept clear where it plays: the spots its people stand on, walk to and are struck at, and its camera's ways. A town that is planned round its story asks for these before it sets a house or a tree down.
@@ -938,6 +962,22 @@ strewThings(kit, [{ kind: 'boulder', x: 0, z: 0, wide: 60, deep: 40, count: 12, 
 ```
 
 **Gives back:** Where each of them stands.
+
+## Bring a settlement's detail in and out as one on approach
+
+`settlementDetail` of `rendering/towns/settlement-detail.js`. A settlement's near groups, cells and moving parts, put into the land together when ready and withdrawn together on departure. The notes are the result of a builder passed to `buildOnApproach` (settlement-approach.js). Only the finished entries stay alive with them, never a worker's plan.
+
+```js
+import { Group } from 'three';
+import { settlementDetail } from 'roamwright/rendering/towns/settlement-detail.js';
+
+const land = { nearGroups: [], ticks: [] }, gate = new Group();
+const notes = settlementDetail(land, { seen: [{ group: gate, x: 0, z: 0, range: 300 }], late: true });
+notes.add(); // hidden until updateNearGroups runs
+notes.remove();
+```
+
+**Gives back:** A builder's notes for buildOnApproach.
 
 ## Buildings of my own kinds on a stage, from a list, with what stops a visitor
 
@@ -1750,6 +1790,19 @@ placeOn(net.lanes[0], 12, {}); // twelve metres along the first lane: `{ x, z, d
 ```
 
 **Gives back:** `crossings`: where people cross, by the numbers the lanes give; twice the street's number, one more at its far end. **Shown by:** [modern-town-traffic.js](../../examples/modern-town-traffic.js).
+
+## The lit and paved streets of several towns drawn by one ground
+
+`packStreetMaps` of `rendering/towns/street-atlas.js`. The street maps of several towns side by side in one texture, so that the ground's shader reads one however many towns stand on it. Empty columns between two keep one town's edge from bleeding into the next in the texture's smaller copies. A town that may go dark has a second copy of its map with no lantern light in it, so that putting its lamps out touches neither a shader nor the graphics card.
+
+```js
+import { packStreetMaps } from 'roamwright/rendering/towns/street-atlas.js';
+
+const map = { width: 2, depth: 1, data: new Uint8Array(8).fill(200), dark: true },
+  atlas = packStreetMaps([map]); // map.x0 is 0 and map.darkX0 is 18: the columns its two copies begin at
+```
+
+**Gives back:** The atlas, smoothed and with its smaller copies; its bytes are let go once they are on the card.
 
 ## The lush, the parched and the shaded reaches of open country in the ground's own colours
 

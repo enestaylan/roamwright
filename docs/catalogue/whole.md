@@ -346,6 +346,20 @@ driver.position; // metres from the hip joints, facing +z
 
 **Gives back:** A figure facing +z with its hip joints at the origin, metres; its colours are linear.
 
+## A potter's kiln, or a bread oven in a yard
+
+`buildClayKiln` of `geometry/towns/clay-kiln.js`. Ovens of clay: a potter's kiln, a round shell with its fire hole and an open top, and the low domed oven a household bakes its bread in.
+
+```js
+import { GB } from 'roamwright/geometry/builder/builder.js';
+import { buildClayKiln, buildClayOven } from 'roamwright/geometry/towns/clay-kiln.js';
+
+const rubble = new GB(),
+  soot = new GB();
+buildClayKiln({ rubble }, { radius: 2, height: 2.5 });
+buildClayOven({ clay: rubble, soot }, { x: 6, z: 2, colour: [0.5, 0.36, 0.22] });
+```
+
 ## A prop of a film or a play from rows of data, one that changes while it is seen, or a light with no body
 
 `createStageProps` of `geometry/props/stage-props.js`. The props a scene brings with it: a thing built once each time it is asked for, a thing that changes by itself while it is on stage, and a light that stands or is carried without a body of its own. Each is a group with what a stage reads of it in its `userData`: `tick(dt)` called every frame it is seen, `light` the light it sheds, and whatever a hand wants to know of it.

@@ -14,4 +14,7 @@ export { createSettlementSwitch } from './settlement-switch.js';
 export { CITY_GLOW_FALLOFF, createCityGlow, createStreetLampNight, createStreetLamps } from './street-lamps.js';
 export { createStandingSolids, facesInWorld, markSolid } from './standing-solids.js';
 export { createDoorwayLights, DOORWAY_LOOK } from './doorway-lights.js';
+export { createFarTown } from './far-town.js';
+export { packStreetMaps } from './street-atlas.js';
 export { createStreetPeopleMaterial } from './street-people-material.js';
+export { settlementDetail } from './settlement-detail.js';

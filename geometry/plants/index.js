@@ -1,7 +1,7 @@
 /** What grows: trees, shrubs, grass, crops and leaves: what `roamwright` gives of them. @module */
 
 export { ROOT_TIP_SHARE, buildRootTube, growRootBranch, rootRadius } from './plant-roots.js';
-export { MARSH_DEPTHS, marshBeds, planShoreReeds } from './shore-reeds.js';
+export { MARSH_DEPTHS, QUAY_REEDS, marshBeds, planShoreReeds, quayReeds } from './shore-reeds.js';
 export { CREEPERS } from './creeper-kinds.js';
 export { HERBS } from './herb-kinds.js';
 export { MARSH_PLANTS } from './marsh-kinds.js';

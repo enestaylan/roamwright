@@ -1787,16 +1787,17 @@ clayBomb(held, { wide: 0.11, clay: 0x4d3a30 });
 boneWhistle(held, { long: 0.14, holes: 3 });
 ```
 
-## A grove of old trees by a town, or a nursery of young ones in rows
+## A grove of old trees by a town, or a nursery of young ones in rows; palms leaning over a beach
 
-`growTownGroves` of `geometry/towns/town-groves.js`. The trees a town grows outside its walls: groves of old ones standing about a middle, and nursery rows of young ones set out in lines to be lifted and sold. It says where each stands, on dry ground only; which tree it is, is whoever draws them's.
+`growTownGroves` of `geometry/towns/town-groves.js`. The trees a town grows outside its walls: groves of old ones standing about a middle, and nursery rows of young ones set out in lines to be lifted and sold; and the palms that lean out over a beach either side of its walls. It says where each stands, on dry ground only; which tree it is, is whoever draws them's.
 
 ```js
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
-import { growTownGroves } from 'roamwright/geometry/towns/town-groves.js';
+import { growBeachPalms, growTownGroves } from 'roamwright/geometry/towns/town-groves.js';
 
 const kit = { f: { water: 0, world: (u, v) => [u, -v] }, Y: () => 4, solid: () => {} },
-  trees = growTownGroves(kit, { groves: [{ u: 0, v: 40, r: 30, n: 9 }], nursery: [{ u: 60, v: 0, rows: 4, per: 12, gap: 1.4, row: 2 }] }, mulberry32(3));
+  trees = growTownGroves(kit, { groves: [{ u: 0, v: 40, r: 30, n: 9 }], nursery: [{ u: 60, v: 0, rows: 4, per: 12, gap: 1.4, row: 2 }] }, mulberry32(3)),
+  palms = growBeachPalms({ ...kit, Y: (u, v) => v * 0.1 }, { from: 60, reach: 90 }, mulberry32(3));
 ```
 
 **Gives back:** Sixteen numbers a tree, its place in the land; a tree of scale 1 is an old one of full height.
@@ -4187,6 +4188,22 @@ const [x, z] = frame.world(0, 80); // eighty metres inland of the middle of its 
 
 **Shown by:** [small-world-town.js](../../examples/small-world-town.js).
 
+## A town's trees, pillars or posts, each fine near by and plain far off
+
+`standCells` of `rendering/batches/cells-of-copies.js`. Copies of a thing that stands all over a place, as the trees of a town or the pillars of a burial ground: cut into cells, each drawn in full near the eye and by its plain model beyond, so that a whole town's trees are not drawn to their last leaf while the eye is anywhere among them. What shows them is told by a note: `for a place whose groups are shown by distance (`updateNearGroups`), {@link cellNote` for one that hands its copies over one by one (`createCellLod`).
+
+```js
+import * as THREE from 'three';
+import { nearNote, standCells } from 'roamwright/rendering/batches/cells-of-copies.js';
+
+const models = [{ near: new THREE.SphereGeometry(2, 24, 16), far: new THREE.SphereGeometry(2, 6, 4) }],
+  matrices = new Float32Array([...new THREE.Matrix4().setPosition(4, 0, 0).elements, ...new THREE.Matrix4().setPosition(300, 0, 0).elements]),
+  cells = standCells(models, { matrices }, { material: new THREE.MeshStandardMaterial(), parent: new THREE.Scene(), side: 70 }),
+  groups = cells.map(cell => nearNote(cell, 95)); // for updateNearGroups, once a frame
+```
+
+**Gives back:** The cells, their plain copies hidden until a note's reader shows them.
+
 ## A travois, a drag sledge of poles for a wounded or a sleeping person
 
 `buildTravois` of `geometry/props/travois.js`. A travois: two shafts with leather webbing laced between them and a bar lashed across at either end, slings at its head for those who draw it; and the straps that hold somebody on it, by themselves, for they may be cut or snap. Both are laid against the back of whoever lies on it: heels at the origin, head up y, face to +z.
@@ -5169,6 +5186,21 @@ shaft.air.material.opacity = 0.02; // as the day outside goes
 ```
 
 **Gives back:** `air`, `opening`, `dispose`. **Ends:** `dispose()`.
+
+## Detail that comes and goes as one, though a world keeps it in several lists
+
+`listTogether` of `runtime/frames/listed-together.js`. Puts what one thing has in several lists of a world into them at once, and takes it out again at once: the near groups, the cells and the ticks of a town's detail, which come as the visitor nears it and go when it is long behind.
+
+```js
+import { listTogether } from 'roamwright/runtime/frames/listed-together.js';
+
+const ticks = [], groups = ['the road'],
+  detail = listTogether([[ticks, [() => {}]], [groups, ['a stall', 'a cart']]]);
+detail.add(); // three groups, one tick
+detail.remove(); // 'the road' alone again
+```
+
+**Gives back:** `add` puts them at the ends of their lists; `remove` takes them out, wherever they are.
 
 ## Dice or coins cast, that must fall as told
 

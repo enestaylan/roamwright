@@ -9,10 +9,13 @@
  * roofs(); // the tallest in each square
  * ```
  *
+ * A town whose parts, meshes, lights and houses stand in lists is outlined in one call, by {@link outlineTown}.
+ *
  * @level matter
  * @need a town seen from far off, from a handful of numbers
  * @module
  */
+import { mulberry32 } from '../../math/numbers/random.js';
 
 const SIDES = [
     [1, 0],
@@ -21,7 +24,8 @@ const SIDES = [
     [0, -1],
   ],
   LOWEST = 2, // metres: what is lower is not seen from afar
-  PROUD = 0.5; // metres a lamp stands out from its block's face
+  PROUD = 0.5, // metres a lamp stands out from its block's face
+  LINTEL = 1.2; // metres under a house's roof its lit window is
 
 /** The index of the colour of `colours` nearest to the linear colour [`red`, `green`, `blue`]. */
 function nearestColour(colours, red, green, blue) {
@@ -84,4 +88,50 @@ export function createRoofCells({ origin, colours, base = 0, cell = 14 }) {
   }
 
   return { sample, windowOut, roofs: () => [...cells.values()] };
+}
+
+/**
+ * Tells of every part of a town and every corner of its meshes.
+ * @param {Function} sample {@link createRoofCells}'s.
+ * @param {object} town As {@link outlineTown}'s.
+ */
+function sampleTown(sample, { parts, meshes }) {
+  for (const [shape, list] of Object.entries(parts))
+    for (const { x, y, z, sy, col } of list) sample(x, z, y + sy * (shape === 'dome' ? 0.5 : 1), ...col);
+  for (const { position: p, color: c } of meshes)
+    for (let k = 0; k < p.length; k += 3) sample(p[k], p[k + 2], p[k + 1], c[k], c[k + 1], c[k + 2]);
+}
+
+/**
+ * The lit window of a house as it is seen from outside, by the house's own chance of having one.
+ * @returns {number[] | null} As `windowOut` tells it; null for a dark house, or one whose window no side shows.
+ */
+function litWindow(windowOut, { x, z, h, seed, litP }) {
+  const random = mulberry32(seed);
+  return random() < litP ? windowOut(x, z, Math.round(h - LINTEL), random) : null;
+}
+
+/**
+ * Outlines a built town.
+ *
+ * @param {object} town
+ * @param {{ x: number, z: number }} town.origin Its middle, metres.
+ * @param {number[][]} town.colours The few linear colours its blocks may have.
+ * @param {number} [town.base=0] The level it stands on, metres.
+ * @param {number} [town.cell=14] The side of a square, metres.
+ * @param {Record<string, { x: number, y: number, z: number, sy: number, col: number[] }[]>} [town.parts={}] Its far houses' parts by shape: where
+ *   each stands, metres, how tall it is and its linear colour. A `dome` is told by its half height, the others by their tops.
+ * @param {{ position: ArrayLike<number>, color: ArrayLike<number> }[]} [town.meshes=[]] Its walls and rock, told by their corners.
+ * @param {{ x: number, y: number, z: number }[]} [town.lights=[]] Its lamps and fires, each kept where it is.
+ * @param {{ x: number, z: number, h: number, seed: number, litP: number }[]} [town.houses=[]] Its houses: their heights, metres, a seed, and the
+ *   chance of a lit window, which is told on the face of the block that shows it.
+ * @returns {{ cell: number, roofs: number[][], lamps: number[][] }} The blocks, each [column, row, height, colour's index], and the lamps, each
+ *   [x, z, height] from the town's middle and level: what `createFarTown` (rendering/towns/far-town.js) draws.
+ */
+export function outlineTown({ origin, colours, base = 0, cell = 14, parts = {}, meshes = [], lights = [], houses = [] }) {
+  const { sample, windowOut, roofs } = createRoofCells({ origin, colours, base, cell });
+  sampleTown(sample, { parts, meshes });
+  const lamps = lights.map(({ x, y, z }) => [Math.round(x - origin.x), Math.round(z - origin.z), Math.round(y - base)]),
+    windows = houses.map(house => litWindow(windowOut, house)).filter(Boolean);
+  return { cell, roofs: roofs(), lamps: [...lamps, ...windows] };
 }
