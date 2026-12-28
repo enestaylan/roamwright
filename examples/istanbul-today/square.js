@@ -97,7 +97,8 @@ export const trees = [
 
 /**
  * Who stays where they are, for `createOpenWalkers`: those at the cafés' tables, and the sellers behind their carts.
- * @param {(x: number, z: number) => number} heightAt - The ground's height.
+ * @param {(x: number, z: number) => number} heightAt The ground's height, metres.
+ * @returns {{ x: number, y?: number, z: number, yaw: number, role?: string }[]} Rows of its `seats`.
  */
 export const staying = heightAt => [
   ...cafes
