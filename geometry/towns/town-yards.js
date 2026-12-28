@@ -4,7 +4,10 @@
  * timber and stone, so a yard is seen as far as the town's quay and piers are, and keeps the visitor off its ground.
  *
  * ```js
- * raiseTownYards(kit, [{ kind: 'slipway', u: 40, v: 6, rise: 0.4, hull: { length: 20 } }, { kind: 'corral', u: -30, v: 50, r: 9, horses: 4 }], random);
+ * import { raiseTownYards } from 'roamwright/geometry/towns/town-yards.js';
+ * import { mulberry32 } from 'roamwright/math/numbers/random.js';
+ *
+ * raiseTownYards(kit, [{ kind: 'slipway', u: 40, v: 6, rise: 0.4, hull: { length: 20 } }, { kind: 'corral', u: -30, v: 50, r: 9, horses: 4 }], mulberry32(7));
  * ```
  *
  * @level place

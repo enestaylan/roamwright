@@ -76,13 +76,21 @@ const AROUND = {
   barrier: () => new THREE.Object3D(),
   family: () => ({ id: 'family' }),
   crowd: () => ({ createUpdater: ({ isGateOpen }) => ({ updateCrowds: () => assert.equal(typeof isGateOpen, 'function') }) }),
-  // a port's kit: the house kit's builders in the frame of a plan with a cleft and a cliff, as the land that has the town gives it
+  // a port's kit: the house kit's builders, the land's own among them (rock, grey, strata, cliff, rig), in the frame of a plan with a cleft and a cliff
   kit: () => {
-    const plan = { yaw: 0, half: 160, depth: 220, quayHalf: 90, quay: 3, rise: 10, gates: [], waterline: [[-160, 0], [160, 0]], cleft: { u: 0, wide: 24, deep: 90 }, cliff: { off: 7 } }, // prettier-ignore
-      kit = createKitFrame().kitNew(),
-      rig = new GB();
-    rig.M = kit.rock.M;
-    return { ...kit, p: plan, f: townFrame({ id: 'port', plan, x: 0, z: 0, water: 0 }), Y: groundAt, rig, sp: { decks: [] }, G: groundAt };
+    const plan = { yaw: 0, half: 160, depth: 220, quayHalf: 90, quay: 3, rise: 10, gates: [], waterline: [[-160, 0], [160, 0]], cleft: { pts: [[0, -40], [0, 60]], width: 30 }, cliff: { off: 7 } }, // prettier-ignore
+      kit = createKitFrame().kitNew();
+    for (const name of ['rock', 'grey', 'strata', 'cliff', 'rig']) Object.assign((kit[name] = new GB()), { M: kit.stone.M });
+    return {
+      ...kit,
+      p: plan,
+      f: townFrame({ id: 'port', plan, x: 0, z: 0, water: 0 }),
+      Y: groundAt,
+      solid() {},
+      herds: [],
+      sp: { decks: [] },
+      G: groundAt,
+    };
   },
   // a page's figure builder and assembler
   buildBody: () => engine.createFigureBuilder().buildBody,

@@ -4,7 +4,13 @@
  * of copy gives way to the next (rendering/batches/cell-lod.js); low growth that is told as a `stand` is drawn as one (rendering/plants/plant-stand.js).
  *
  * ```js
- * const cover = await raisePlantCover(group, placed, { kinds, atlas, view: geometry => geometry });
+ * import * as THREE from 'three';
+ * import { raisePlantCover } from 'roamwright/rendering/plants/plant-cover.js';
+ *
+ * const group = new THREE.Group(),
+ *   kinds = { pine: { nearTo: 120, range: 900, near: geometry, far: geometry } }, // a tree of one model near and far, as a page has made them
+ *   placed = [{ kind: 'pine', tile: 0, matrices: new Float32Array(new THREE.Matrix4().toArray()), colours: new Float32Array([1, 1, 1]) }], // one tree at the origin of square 0
+ *   cover = await raisePlantCover(group, placed, { kinds });
  * cover.update({ x: 0, y: 2, z: 0 }, { nearCap: 135, density: 1, share: 1, lod: { lensScale: 1, farDistance: 900, impostorDistance: 3200, camera } });
  * ```
  *

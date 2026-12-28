@@ -4,7 +4,9 @@
  * land's rock and not the town's stone; the hawsers and what hangs on them into `kit.rig`, drawn near and far alike.
  *
  * ```js
- * raiseCleftHarbour(kit, (u, v) => landHeight(...kit.f.world(u, v)));
+ * import { raiseCleftHarbour, raiseTownCliff } from 'roamwright/geometry/towns/town-cliffs.js';
+ *
+ * raiseCleftHarbour(kit, groundAt); // `kit`, the town's; the ground's height there before the cleft was cut
  * raiseTownCliff(kit);
  * ```
  *

@@ -3,7 +3,14 @@
  * water, and one great stone arch for each road that crosses it.
  *
  * ```js
- * const { walls, arches, decks } = raiseGorge(river, { group, ground, riverLevel, seaLevel: 0, places, roads, materials: { rock, ice, stone } });
+ * import * as THREE from 'three';
+ * import { GeometryBuilder } from 'roamwright';
+ * import { raiseGorge } from 'roamwright/rendering/land/gorge-works.js';
+ *
+ * const channel = { line: [[0, -400], [0, 400]], width: 40, level: () => river.level, mouthT: 1, gorge: { walls: [30, 60] }, bridges: [] }, // the river's own row
+ *   group = new THREE.Group(),
+ *   materials = { rock: new GeometryBuilder(), ice: new GeometryBuilder(), stone: new GeometryBuilder() };
+ * const { walls, arches, decks } = raiseGorge(channel, { group, ground: groundAt, riverLevel: () => river.level, seaLevel: 0, places, roads, materials });
  * ```
  *
  * @level place
