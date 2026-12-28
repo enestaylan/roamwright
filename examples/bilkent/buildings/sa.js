@@ -8,8 +8,9 @@
  *
  * @module
  */
+import { board, hose, seats } from '../dress.js';
 import { CHANGES, DAY, EVENING, LECTURES, OFFICE } from '../hours.js';
-import { COMMON, SCIENCE } from '../notices.js';
+import { SCIENCE } from '../notices.js';
 
 const WHITE = 0xe3e1da,
   RENDER = 0xe6e7e6,
@@ -36,16 +37,8 @@ const quiet = { floor: { surface: 'tile', colour: 0xbdb8ad, wear: 0.12 }, lamps:
 
 // What hangs and stands along the corridors of every storey, where no door is in any of them.
 const DRESS = {
-  south: [
-    { thing: 'noticeBoard', wide: 2.4, texts: [...SCIENCE, ...COMMON], y: 0.95, places: [[19, 18.29]] },
-    { thing: 'hoseCabinet', y: 0.7, places: [[10.4, 18.29]] },
-    { thing: 'beamSeats', count: 3, places: [[18.2, 20.12, Math.PI]] },
-  ],
-  north: [
-    { thing: 'noticeBoard', wide: 2.4, texts: [...SCIENCE, ...COMMON], y: 0.95, places: [[-20.21, -12.3, Math.PI / 2]] },
-    { thing: 'hoseCabinet', y: 0.7, places: [[-20.21, 1.7, Math.PI / 2]] },
-    { thing: 'beamSeats', count: 3, places: [[-18.38, -14, -Math.PI / 2]] },
-  ],
+  south: [board(SCIENCE, [19, 18.29]), hose([10.4, 18.29]), seats([18.2, 20.12, Math.PI])],
+  north: [board(SCIENCE, [-20.21, -12.3, Math.PI / 2]), hose([-20.21, 1.7, Math.PI / 2]), seats([-18.38, -14, -Math.PI / 2])],
 };
 
 // The gallery on both sides of the hall and at both its ends, and the hall itself, on one floor.
@@ -269,7 +262,7 @@ export default {
               },
             ],
           },
-          back: { things: [{ thing: 'beamSeats', count: 3, places: [[...inHall(35.5, 0), (TURN * 3)]] }] }, // prettier-ignore
+          back: { things: [seats([...inHall(35.5, 0), (TURN * 3)])] }, // prettier-ignore
         },
         south: {
           inner: { name: 'studentAffairs', use: 'office', doors: [{ to: 'corridorSouth', along: 0.4 }] },

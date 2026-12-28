@@ -8,8 +8,9 @@
  *
  * @module
  */
+import { board, hose, picture, pots, seated, seats, studied } from '../dress.js';
 import { CHANGES, DAY, EVENING, LECTURES, OFFICE } from '../hours.js';
-import { COMMON, SCIENCE } from '../notices.js';
+import { SCIENCE } from '../notices.js';
 
 const RENDER = 0xe3e3df,
   TRAVERTINE = 0xcdbfa4,
@@ -22,24 +23,6 @@ const room = (name, use, corridor, more) => ({ name, use, doors: [{ to: corridor
   // one comes into a classroom beside its board
   classroom = (name, corridor) => ({ name, use: 'classroom', towards: '-x', sign: name, doors: [{ to: corridor, along: 0.88 }] }),
   row = (names, use, corridor) => names.map(name => room(name, use, corridor)),
-  board = place => ({ thing: 'noticeBoard', wide: 2.4, y: 0.95, texts: [...SCIENCE, ...COMMON], places: [place] }),
-  hose = place => ({ thing: 'hoseCabinet', y: 0.7, places: [place] }),
-  seats = place => ({ thing: 'beamSeats', count: 3, places: [place] }),
-  pots = (...places) => ({ thing: 'pottedPlant', places }),
-  // `round` as many chairs, `far` from the middle of a table, each facing it
-  seated = (thing, [x, z], round, far, more) => ({
-    ...{ thing, ...more },
-    places: Array.from({ length: round }, (_, i) => {
-      const turn = ((i + 0.5) * 2 * Math.PI) / round;
-      return [x + Math.sin(turn) * far, z + Math.cos(turn) * far, turn + Math.PI];
-    }),
-  }),
-  // where one works between two lectures: a round table and four chairs
-  studied = (...middles) => [
-    { thing: 'roundTable', wide: 1.1, places: middles },
-    ...middles.map(middle => seated('shellChair', middle, 4, 0.86, { color: BLUE })),
-  ],
-  picture = (...places) => ({ thing: 'framedPicture', wide: 0.9, high: 1.2, y: 1.7, places }),
   way = { floor: { surface: 'tile', colour: 0xbdb9af, wear: 0.25 } },
   hallFloor = { floor: { surface: 'granite', colour: 0xb7b2a8, wear: 0.2 } };
 
@@ -48,9 +31,9 @@ const HALL_WALL = { surface: 'paint', colour: 0xf0ede4, wear: 0.05, dado: { high
 
 // What hangs and stands along the corridors of every storey, where no door is.
 const DRESS = {
-  east: [board([-13.4, 2.29, Math.PI]), hose([-21, 2.29, Math.PI]), seats([-28.5, 2.06, Math.PI])],
-  middle: [board([-20.6, 11.51]), hose([-29, 11.51])],
-  west: [board([-34.11, 7, -Math.PI / 2]), hose([-34.11, 20, -Math.PI / 2]), seats([-34.34, 17, -Math.PI / 2])],
+  east: [board(SCIENCE, [-13.4, 2.29, Math.PI]), hose([-21, 2.29, Math.PI]), seats([-28.5, 2.06, Math.PI])],
+  middle: [board(SCIENCE, [-20.6, 11.51]), hose([-29, 11.51])],
+  west: [board(SCIENCE, [-34.11, 7, -Math.PI / 2]), hose([-34.11, 20, -Math.PI / 2]), seats([-34.34, 17, -Math.PI / 2])],
 };
 
 // One floor: the hall at the east end, the wing along the walk, the wing to the south, and what lies between them behind the curved front.
@@ -110,8 +93,8 @@ const upper = (index, letter) =>
         wall: HALL_WALL,
         things: [
           ...[seats([-5, 8.16, Math.PI]), pots([-0.8, 7.7], [-8.3, 7.7], [-0.7, -9.2])],
-          ...studied([-2.2, -6.6], [-2.2, -3.2]),
-          ...[picture([-8.97, 4.4, Math.PI / 2]), board([-8.89, -1.9, Math.PI / 2])],
+          ...studied(BLUE, [-2.2, -6.6], [-2.2, -3.2]),
+          ...[picture([-8.97, 4.4, Math.PI / 2]), board(SCIENCE, [-8.89, -1.9, Math.PI / 2])],
         ],
       },
       beside: { ...room(`office${letter}Hall`, 'office'), doors: [{ to: 'hall', along: 0.72 }] },
@@ -165,7 +148,11 @@ export default {
           ],
           wall: HALL_WALL,
           things: [
-            ...[board([-3.2, 8.39, Math.PI]), seats([-4.4, 8.16, Math.PI]), pots([-0.8, 7.7], [-0.8, -1], [-0.8, -9.1], [-8.4, 7.8])],
+            ...[
+              board(SCIENCE, [-3.2, 8.39, Math.PI]),
+              seats([-4.4, 8.16, Math.PI]),
+              pots([-0.8, 7.7], [-0.8, -1], [-0.8, -9.1], [-8.4, 7.8]),
+            ],
             { thing: 'radiator', places: [[-3, -9.4, 0]] },
             { thing: 'doormat', wide: 1.8, deep: 1.1, places: [[-0.95, 1.2, Math.PI / 2], [-0.95, 4.2, Math.PI / 2]] }, // prettier-ignore
             // low chairs round two low tables on a carpet, beside the windows

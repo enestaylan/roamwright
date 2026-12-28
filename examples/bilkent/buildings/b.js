@@ -8,8 +8,9 @@
  *
  * @module
  */
+import { board, hose, pots, seats } from '../dress.js';
 import { CHANGES, DAY, EVENING, LECTURES, OFFICE } from '../hours.js';
-import { COMMON, COMPUTING, LAW } from '../notices.js';
+import { COMPUTING, LAW } from '../notices.js';
 
 const TRAVERTINE = 0xcfc4ac,
   RENDER = 0xb9b1a0,
@@ -66,10 +67,6 @@ const terrazzo = { floor: { surface: 'granite', colour: 0xc4b698, wear: 0.15 } }
     { area: [2.2, -8.2, 5.2, -2.4], up: '-z', turns: 1, surface: 'granite', colour: 0x8f8a80 },
     { area: [-28.6, -20.6, -25.1, -14.6], up: '+z', turns: 1, surface: 'granite', colour: 0x8f8a80 },
   ];
-const board = (texts, ...places) => ({ thing: 'noticeBoard', wide: 2.4, y: 0.95, texts: [...texts, ...COMMON], places }),
-  hose = (...places) => ({ thing: 'hoseCabinet', y: 0.7, places }),
-  seats = (...places) => ({ thing: 'beamSeats', count: 3, places }),
-  pots = (...places) => ({ thing: 'pottedPlant', wide: 0.55, places });
 
 // How the rooms of this house are furnished, where the engine's own uses are not it: long tables in rows for those who read along, one to argue cases before a
 // bench of three, one of books, and the café.

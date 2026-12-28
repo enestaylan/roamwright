@@ -37,3 +37,11 @@ export const COMPUTING = [
   'Course\nfirst steps in code\nsix evenings',
   'Lost\na small white mouse\nwith a wire',
 ];
+/** Of a health centre and the lectures over it. */
+export const HEALTH = [
+  'Kan bağışı\nSalı 10.00 - 16.00\nkahvaltı edip geliniz',
+  'Flu vaccine\nno appointment\nbring your card',
+  'Bugün\nyedi bardak su\niçtiniz mi?',
+  'First aid course\ntwo Saturdays\nask at the desk',
+  'Kayıp\nbir çift gözlük\namfi, son sıra',
+];
