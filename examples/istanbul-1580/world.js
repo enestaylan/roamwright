@@ -6,8 +6,7 @@ import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
 import { cityUniforms, createCityMaterial } from 'roamwright/rendering/towns/city-material.js';
 import { createHouseKitMeshes } from 'roamwright/rendering/towns/house-kit-meshes.js';
 import { dressedPeople } from 'roamwright/rendering/world/dressed-people.js';
-import { insidePolygon } from 'roamwright/math/plane/polygon.js';
-import { standWorldTrees } from 'roamwright/rendering/world/world-trees.js';
+import { standGroves } from 'roamwright/rendering/world/world-groves.js';
 import { createWorldWorkers } from 'roamwright/rendering/world/world-workers.js';
 import { heightAt, landAt, layFarLands, shoreAt, SIZE, TOWN } from './ground.js';
 import { raiseHarbour } from './harbour.js';
@@ -24,7 +23,7 @@ const WALKED = 150, // metres from the tower as far as one can go
 
 let farCity = null, // the old city over the water, under way on a worker while the page lays the ground
   smokes = null, // of the chimneys
-  groves = [], // the trees over the water
+  groves = null, // the trees over the water
   sail = () => {},
   fly = () => {};
 
@@ -35,25 +34,6 @@ function standFarCity({ halls, shore }, { stuffs, worldGroup }) {
   const roofs = cityMesh(shore, createCityMaterial(shoreLook));
   roofs.castShadow = false;
   worldGroup.add(roofs);
-}
-
-// Cypresses and plane trees among its houses, as every painter of the time drew it, and thick about the palace. They may come after the page has opened.
-function plantOldCity({ worldGroup, camera, workers }) {
-  const among = { parent: worldGroup, camera, workers, groundAt: landAt, seed: seed + 9 },
-    isDry = (x, z) => shoreAt(x, z) > 26,
-    inPark = (x, z) => insidePolygon(OLD_CITY.park, x, z);
-  return [
-    standWorldTrees({
-      ...among,
-      ...{ middle: [-640, 1500], size: 2300, count: 1500, kinds: ['cypress', 'broadleaf'] },
-      clearAt: (x, z) => isDry(x, z) && !inPark(x, z) && OLD_CITY.halls.every(hall => Math.hypot(x - hall.x, z - hall.z) > hall.dome * 1.4),
-    }),
-    standWorldTrees({
-      ...among,
-      ...{ middle: [760, 1420], size: 960, count: 1700, kinds: ['cypress', 'broadleaf'] },
-      clearAt: (x, z) => isDry(x, z) && inPark(x, z) && Math.hypot((x - 765) / 75, (z - 1500) / 190) > 1,
-    }),
-  ];
 }
 
 const world = await createWorld({
@@ -104,14 +84,18 @@ const world = await createWorld({
       lit: () => hearthsLit(sky.getHour()) * 0.24, // not every house cooks at once
     });
     for (const [x, y, z] of flues) smokes.sites.push({ type: 'smoke', x, y: y + 0.4, z, size: 1.5, rate: 3.6, thin: 1, hearth: true });
-    made.smokes = smokes;
     fly = bringLife(made);
-    groves = plantOldCity(made);
+    groves = standGroves({
+      ...{ parent: made.worldGroup, camera, workers: made.workers, groundAt: landAt },
+      groves: OLD_CITY.groves,
+      clearAt: (x, z) => shoreAt(x, z) > 26,
+      seed: seed + 9,
+    });
     [sail] = await Promise.all([raiseHarbour(made), farCity.then(parts => standFarCity(parts, made))]);
   },
   onFrame(passed) {
     smokes?.update(passed);
-    for (const grove of groves) grove.update();
+    groves?.update();
     shoreLook.uNight.value = 1 - Math.min(1, Math.max(0, world.sky.env.day));
     const seconds = performance.now() / 1000;
     sail(seconds);

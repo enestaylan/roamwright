@@ -1,12 +1,13 @@
 /** The Golden Horn's ships: galleys under oars, traders at anchor off the wall, coasters under sail and the skiffs that cross all day. */
 import { createHash, mulberry32 } from 'roamwright/math/numbers/random.js';
 import { course } from 'roamwright/math/plane/ways.js';
+import { shoreLine } from 'roamwright/geometry/ground/shore-line.js';
 import { createShipKit } from 'roamwright/geometry/ships/ship-kit.js';
 import { SHIP_PRESETS } from 'roamwright/geometry/ships/ship-presets.js';
 import { createMoorings } from 'roamwright/motion/ships/moorings.js';
 import { createTimberMaterial } from 'roamwright/rendering/materials/timber-material.js';
 import { createMooredFleet } from 'roamwright/rendering/ships/moored-fleet.js';
-import { shoreLine } from './ground.js';
+import { OUT_ON_THE_HORN, shoreAt } from './ground.js';
 import { HARBOUR, seed } from './place.js';
 
 /**
@@ -29,7 +30,7 @@ export async function raiseHarbour(world) {
     sailing = Object.fromEntries(Object.entries(SHIP_PRESETS).map(([kind, row]) => [kind, { ...row, underway: true }]));
   for (const [kind, x, z, turn] of HARBOUR.moored) moor(kind, x, z, turn);
   for (const { ship, span, every, off, isNorth } of HARBOUR.rows) {
-    const line = shoreLine(span, -off, { isNorth, every });
+    const line = shoreLine({ shoreAt, span, away: -off, out: OUT_ON_THE_HORN, isNorth, every });
     line.forEach(([x, z], i) => {
       if (chance() < 0.24) return; // out on the water
       const [ax, az] = line[Math.max(0, i - 1)],

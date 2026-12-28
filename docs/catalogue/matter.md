@@ -515,6 +515,19 @@ const store = createQualityStore('meadow');
 
 **Gives back:** `keepTrial(name)` marks a preset as being tried while its page is shown, null when it is hidden or left: a page lost meanwhile leaves the mark, and the next store in the tab reads the preset as too much for the device. `keptTooMuch()` gives that preset for a week: another version of the world, or fewer other pages open, may fit. `keepOffer(name)` keeps that a preset of `byHand` may be suggested here, null that it may not: a word for the settings, which opens no page. One a page was lost with is not offered for that week either. `opensAt` is the preset no page opens below by itself, if there is one.
 
+## A wall, a road or a row of boats that follows a shore
+
+`shoreLine` of `geometry/ground/shore-line.js`. The line that runs beside a shore, so many metres in from the water's edge or out on it: a harbour's wall, the outline of the quarter behind it, boats beside one another with their bows to the land. It asks only how far a point is from the water, so the shore may come from a map, an outline (`outlineDistance`) or a rule. Worker-safe.
+
+```js
+import { shoreLine } from 'roamwright/geometry/ground/shore-line.js';
+
+const shoreAt = (x, z) => z - 40 * Math.sin(x / 200); // land to the south
+const wall = shoreLine({ shoreAt, span: [-300, 300], away: 20, out: () => -200 });
+```
+
+**Gives back:** `[x, z]`, from the west to the east. **Shown by:** [istanbul-1580/harbour.js](../../examples/istanbul-1580/harbour.js).
+
 ## A wheel, a pipe, a can, a hoop or a loaf among the faces of a town
 
 `layRound` of `geometry/builder/city-round.js`. Round bodies among the faces of a town of today, lying, leaning or standing: a wheel, a can, a pipe on its side, a ring. (What stands upright and is large, a dome or a baluster, is `CityFaces.turned`.) Worker-safe.
@@ -771,7 +784,7 @@ const line = [
 if (nearestPathPoint(road, 100, 60, 80, near)) near.d; // metres from the road
 ```
 
-**Gives back:** True on a hit. A miss leaves the result intact.
+**Gives back:** True on a hit. A miss leaves the result intact. **Shown by:** [istanbul-1580/ground.js](../../examples/istanbul-1580/ground.js).
 
 ## How far a point is from a crag, a tower or a wall, for whatever must not fly into it
 
@@ -1132,6 +1145,25 @@ const { box, cyl } = createUnitShapes(); // each one metre across, to be stretch
 ```
 
 **Gives back:** The shapes by name. `rock` is one stone of a family: a builder and the instanced placers lay, at each place, the one that belongs there. **Shown by:** [bilkent/things.js](../../examples/bilkent/things.js), [camps-and-villages.js](../../examples/camps-and-villages.js).
+
+## The country round my land as the map has it, in the colours of its woods, fields and towns
+
+`layFarLand` of `rendering/land/far-land.js`. The land round a world's own ground, out to its horizon, where its heights are known: one broad mesh in the colours of what grows there, a zone at a time (a city's trodden earth, a park, scrub with fields), sunk a little under the near ground so that the two never shimmer.
+
+```js
+import { layFarLand } from 'roamwright/rendering/land/far-land.js';
+
+layFarLand({
+  parent: worldGroup,
+  heightAt: (x, z) => 20 * Math.sin(x / 700),
+  size: 6000,
+  near: 400,
+  tones: { open: [0.27, 0.24, 0.125], grown: [0.12, 0.15, 0.065], every: 170, fields: [90, 130] },
+  zones: [{ points: [[500, 500], [1500, 500], [1000, 1500]], open: [0.27, 0.22, 0.15], grown: [0.15, 0.17, 0.07], every: 55, octaves: 1 }],
+});
+```
+
+**Shown by:** [istanbul-1580/ground.js](../../examples/istanbul-1580/ground.js).
 
 ## The faces of a town of today as a mesh of their own
 

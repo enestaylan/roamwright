@@ -181,7 +181,7 @@ const things = [
 const mesh = cityMesh(buildFarShore({ things, seed: 7 }), createCityMaterial(cityUniforms()));
 ```
 
-**Gives back:** Its faces, for `cityMesh` with `createCityMaterial`. **Shown by:** [istanbul-1580/far-city.js](../../examples/istanbul-1580/far-city.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
+**Gives back:** Its faces, for `cityMesh` with `createCityMaterial`. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js).
 
 ## A ferry that crosses the river of a town of today
 
@@ -416,6 +416,26 @@ plan.nodes.length; // 5: one crossing and four ends
 ```
 
 **Gives back:** `nodes`: `{ x, z, legs, corners }`, each corner with the points of its `kerb`, those of the house fronts behind it (`front`) and the ways from the kerb to the land at its two ends (`land`). `legs`: the streets between two junctions, each the line's numbers with its `way`, `from` and `to` (numbers of nodes), `cut` (metres each junction takes of it), `crossings` (`[from, to]` in metres along it where people cross near each end, or null) and `sections`. `blocks`: `{ outline, legs, outer }`, counter-clockwise seen from above, `legs` the street along each side; `outer` is the ground outside all of them. Throws where two junctions lie too near each other for the street between them. **Shown by:** [times-square/streets.js](../../examples/times-square/streets.js).
+
+## A park, a wood or an orchard inside an outline, or trees among a far town's houses
+
+`standGroves` of `rendering/world/world-groves.js`. Woods, parks and orchards by their outlines, each of its own kinds and as thick as asked: a palace's garden, the cypresses among a city's roofs, an orchard behind a village. Each is a stand of trees of its own (`standWorldTrees`).
+
+```js
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+import { standGroves } from 'roamwright/rendering/world/world-groves.js';
+
+const groves = standGroves({
+  parent: worldGroup, camera, groundAt,
+  groves: [
+    { points: [[100, 100], [400, 120], [300, 380]], count: 300, kinds: ['cypress', 'broadleaf'], clear: [[250, 200, 30]] },
+    { points: [[-400, 0], [-200, 0], [-200, 200], [-400, 200]], count: 120, kinds: ['fruitTree'] },
+  ],
+});
+groves.update(); // each frame
+```
+
+**Gives back:** `update`, once a frame; `ready`, with how many stand; `places`, where. **Shown by:** [istanbul-1580/world.js](../../examples/istanbul-1580/world.js).
 
 ## A picket line before a camp
 
@@ -1674,7 +1694,7 @@ const land = createHeightfieldMesh({
 scene.add(land);
 ```
 
-**Gives back:** The ground, with vertex colours and `receiveShadow` set; sample it with `heightfieldSampler`. **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [istanbul-1580/ground.js](../../examples/istanbul-1580/ground.js).
+**Gives back:** The ground, with vertex colours and `receiveShadow` set; sample it with `heightfieldSampler`. **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [scenes.js](../../examples/scenes.js).
 
 ## Ground many kilometres wide, fine underfoot and coarse far off
 
@@ -2702,7 +2722,7 @@ const trees = standWorldTrees({ parent: worldGroup, camera, groundAt, size: 900,
 trees.update(); // each frame
 ```
 
-**Gives back:** `update`, once a frame; `ready`, with how many stand; `places`, where. **Shown by:** [istanbul-1580/world.js](../../examples/istanbul-1580/world.js).
+**Gives back:** `update`, once a frame; `ready`, with how many stand; `places`, where.
 
 ## Trees set down one by one, near and far
 

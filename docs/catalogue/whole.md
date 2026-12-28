@@ -310,8 +310,6 @@ greatDomedHall(into, { aside: 120, dome: 31, high: 55, domeRise: 0.42, drum: 0.1
 greatDomedHall(into, { aside: 230, dome: 18, high: 40, halves: [], drum: 0.5, windows: 16, low: 0.45, roof: 0x5f8a78, ends: 'ball', wall: 0xd8d2c4, stuff: 'stone' }); // a parliament
 ```
 
-**Shown by:** [istanbul-1580/far-city.js](../../examples/istanbul-1580/far-city.js).
-
 ## A great stone tower over a town, with a gallery, a pointed lead roof and a stair to its door
 
 `greatTower` of `geometry/towns/great-tower.js`. A great round tower in one call: the pierced shaft with its bands of brick, a gallery thrust out near its head, a drum of windows set back over it, a tall cone of lead, and a stair to a door high above the ground. It is a recipe of public parts: any of them is changed or left out by its name, so the same call gives a town's watchtower, a lighthouse, a keep or a water tower. Worker-safe.
@@ -951,6 +949,27 @@ partsGeometry(near);
 ```
 
 **Gives back:** `broadleaf(variant = 0)`: `{ near, far }` parts for `partsGeometry`, its foot at the origin; `broadleafArrays(variant = 0)`: the near tree as transferable arrays (`partsArrays`). Each variant grows from its own seed in one of the species' forms.
+
+## An old city over the water, with its great domes and thousands of roofs
+
+`buildFarCity` of `geometry/towns/far-city.js`. A whole city seen over water or across a valley: its great halls in full (`greatDomedHall`), each with the courts and tombs that belong to it, and round them everything a far shore has (`buildFarShore`): dense quarters that keep off the halls, a wall, towers, smaller domes. Quarters and walls may follow a shore instead of an outline of their own. Worker-safe: it gives arrays, for `kitMeshes` and `cityMesh`.
+
+```js
+import { buildFarCity } from 'roamwright/geometry/towns/far-city.js';
+
+const { halls, shore } = buildFarCity({
+  halls: [{ x: 0, z: 1200, turn: Math.PI, dome: 24, high: 46, towers: [{ at: 'door', high: 40, wide: 3 }], around: [[70, 0, 40, 34]] }],
+  things: [
+    { kind: 'roofs', shore: [-600, 600], away: 28, outline: [[600, 1900], [-600, 1900]], heights: [5, 9], every: 12 },
+    { kind: 'wall', shore: [-600, 600], away: 18, height: 9 },
+  ],
+  shoreAt: (x, z) => z - 800,
+  out: () => 500,
+  heightAt: (x, z) => Math.max(0, (z - 800) / 12),
+});
+```
+
+**Gives back:** The halls' arrays by what they are made of, for `kitMeshes`; the rest, for `cityMesh`. **Shown by:** [istanbul-1580/far-city.js](../../examples/istanbul-1580/far-city.js).
 
 ## An old town's houses of timber and stone, whose upper floors lean over the street
 

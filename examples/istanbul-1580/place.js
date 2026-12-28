@@ -302,14 +302,12 @@ const DOOR = -2.63, // the way their doors look, away from Mecca
   PALE = 0xe2dac8,
   SCHOOL = [-22, 22].map(ahead => [40, ahead]); // the two ranges of a small foundation
 
-/**
- * The old city over the water as it stood about 1580, by true place and size. `halls` are its great mosques, `[x, z]` with the words of `greatDomedHall`;
- * `around` what belongs to each: schools, a kitchen, a hospital, `[aside, ahead, wide, deep]` from its middle as one stands in its door; `tombs`,
- * `[aside, ahead, size, height]`. Where a measure is not known it is a guess. No six towers beside the great church yet, and no mosque at the landing.
- */
-export const OLD_CITY = Object.freeze({
-  // prettier-ignore
-  halls: [
+// The palace's point, within its wall.
+// prettier-ignore
+const PARK = [[500, 950], [495, 1150], [470, 1400], [500, 1640], [530, 1790], [600, 1850], [820, 1880], [985, 1840], [1040, 1500], [1000, 1080], [900, 975]];
+// The great mosques.
+// prettier-ignore
+const GREAT = [
     // Süleyman's, finished in 1557: four towers for the fourth sultan of the city, and ten balconies; its schools go down the hill in steps
     { x: -869, z: 1043, turn: DOOR, dome: 26.5, high: 53, court: 46, wall: PALE, towers: [{ at: 'door', high: 52, wide: 4, balconies: [0.62, 0.81, 1] }, { at: 'court', high: 40, wide: 3.3, balconies: [0.76, 1] }],
       around: [[92, -34, 40, 38], [92, 14, 40, 38], [90, 62, 34, 34], [58, 118, 48, 40], [4, 122, 44, 40], [-48, 118, 42, 38], [-96, 24, 36, 34], [-96, -22, 36, 34]], tombs: [[0, -62, 15, 17], [22, -58, 11, 13]] },
@@ -327,7 +325,15 @@ export const OLD_CITY = Object.freeze({
     { x: -1918, z: -94, turn: DOOR, dome: 24.5, high: 33, domeRise: 0.36, drum: 0.1, windows: 24, halves: [], aisle: 0, low: 0.62, turrets: false, rows: 1, court: 30, wall: PALE, towers: [{ at: 'door', high: 30, wide: 3, balconies: [1] }], around: SCHOOL.map(([aside, ahead]) => [aside, ahead, 30, 26]), tombs: [[0, -42, 14, 14]] },
     // Rüstem the vizier's, on its terrace over the market by the water
     { x: -458, z: 883, turn: DOOR, dome: 15.2, high: 29, halves: ['left', 'right'], drum: 0.14, windows: 24, low: 0.5, aisle: 3, aisleDomes: 0, wall: PALE, towers: [{ at: 'door', side: 'right', high: 28, wide: 2.6, balconies: [1] }] },
-  ],
+  ];
+
+/**
+ * The old city over the water as it stood about 1580, by true place and size. `halls` are its great mosques, `[x, z]` with the words of `greatDomedHall`;
+ * `around` what belongs to each: schools, a kitchen, a hospital, `[aside, ahead, wide, deep]` from its middle as one stands in its door; `tombs`,
+ * `[aside, ahead, size, height]`. Where a measure is not known it is a guess. No six towers beside the great church yet, and no mosque at the landing.
+ */
+export const OLD_CITY = Object.freeze({
+  halls: GREAT,
   // smaller ones, churches made mosques, baths and markets under their domes: `[x, z, size, height, tower]`
   // prettier-ignore
   domes: [
@@ -356,13 +362,20 @@ export const OLD_CITY = Object.freeze({
     { kind: 'roofs', shore: [-1000, 480], away: 28, outline: [[455, 1350], [-300, 1480], [-1040, 1480]], heights: [4.5, 8], every: 12, gardens: 0.16, tiled: 0.98, windows: 0.35 },
     { kind: 'roofs', outline: [[455, 1350], [485, 1650], [515, 1810], [590, 1870], [900, 1910], [820, 2180], [600, 2350], [-300, 2540], [-1400, 2560], [-1500, 1480], [-300, 1480]], heights: [4.5, 8], every: 17, gardens: 0.24, tiled: 0.98, windows: 0.06 },
     { kind: 'roofs', shore: [-1560, -1000], away: 28, outline: [[-1040, 1480], [-1500, 1480], [-2400, 1480], [-2300, -400]], heights: [4.5, 8], every: 16, gardens: 0.34, tiled: 0.98, windows: 0.1 },
+    // the harbour's wall
+    { kind: 'wall', shore: [-1560, 960], away: 21, height: 9, every: 62, stone: 0xb0a48e },
     // sheds, workshops and landing stages between the wall and the water
     { kind: 'roofs', shore: [-1400, 440], away: 5, until: 17, outline: [], heights: [2.6, 4.5], every: 8.5, gardens: 0.2, tiled: 0.9, windows: 0.1 },
   ],
-  wall: { height: 9, every: 62, stone: 0xb0a48e, from: 21, until: 960 }, // metres from the water, and how far to the east
   open: [[112, 2170, 75]], // where no house stands
   // the palace's gardens, `[x, z]`: nothing but trees
-  park: [[500, 950], [495, 1150], [470, 1400], [500, 1640], [530, 1790], [600, 1850], [820, 1880], [985, 1840], [1040, 1500], [1000, 1080], [900, 975]], // prettier-ignore
+  park: PARK,
+  // cypresses and plane trees among the houses, as every painter of the time drew it, and thick about the palace but for its courts
+  // prettier-ignore
+  groves: [
+    { points: [[-1790, 350], [510, 350], [510, 2650], [-1790, 2650]], count: 1500, kinds: ['cypress', 'broadleaf'], bare: [PARK], clear: GREAT.map(({ x, z, dome }) => [x, z, dome * 1.4]) },
+    { points: PARK, count: 1700, kinds: ['cypress', 'broadleaf'], bare: [[[765, 1310], [818, 1366], [840, 1500], [818, 1634], [765, 1690], [712, 1634], [690, 1500], [712, 1366]]] },
+  ],
 });
 
 /** The ships: `[kind, x, z, turn]` of those that lie at anchor or at the shore, and the courses of those under way. */
