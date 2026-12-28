@@ -37,12 +37,12 @@ export const laidCloth = definePart(
     trim: [0xb08d4a],
     figures: [null], // as a hanging's: `[{ shape: 'star', wide: 0.5, at: [0.5, 0.5], color }]`, or an `outline` in metres
     wood: [0x6a5a40],
-    groundAt: [null], // the ground's height by place, `(x, z) => y`, in the frame the whole is built in: `at` counts for it. Level if not said
+    groundAt: [null], // the ground's height by place, `(x, z) => y`, in the frame the whole is built in: `at` counts for it; `true`, as its site knows it. Level if not said
   },
   (into, own) => {
     const { wide, deep, creases, worn, pegs, border, detail, seed } = own,
       chance = mulberry32(seed),
-      under = underOf(own),
+      under = underOf(own, into),
       waves = Array.from({ length: 5 }, () => chance() * TAU),
       // how far each side is torn in at a share along it
       tears = Array.from({ length: 4 }, () => Array.from({ length: 12 }, () => chance() ** 2.4)),

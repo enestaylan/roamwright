@@ -11,7 +11,8 @@ import { bindFlockOrbit, createFlockCloud, pickHearthSites } from '../motion/ani
 import { createSwarm } from '../rendering/animals/flier-swarm.js';
 import { canineBodies } from '../geometry/animals/canine-body.js';
 import { createCanineStrideCast, createCarpetSwarm } from '../rendering/animals/flier-carpet.js';
-import { createRippleRingMaterial, createWaterRises } from '../rendering/effects/effects-water-rises.js';
+import { createWaterRises } from '../rendering/effects/effects-water-rises.js';
+import { createRippleRingMaterial } from '../rendering/water/ripple-ring.js';
 import { createEffectsFrame, syncEffectsUniforms } from '../rendering/effects/effects-frame.js';
 import { createPracticalFlame, createSceneLights } from '../rendering/films/scene-lights.js';
 import { createFlameSources } from '../rendering/light/flame-sources.js';

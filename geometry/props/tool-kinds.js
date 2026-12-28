@@ -281,6 +281,29 @@ export const TOOLS = {
     },
     hold: { r: 0.016, reach: 1.7, ...THRUST, ...STANDING, rest: [-0.2, -1.05, 0], lies: ALONG_BACK },
   },
+  // thrown from a boat's bow at a whale or a great fish: a long thin iron in a stout shaft, two barbs behind its point, and a ring for its line
+  harpoon: {
+    title: 'Harpoon',
+    recipe: {
+      haft: {
+        part: haft,
+        seat: 0.016,
+        wood: 0x5c4a36,
+        iron: 0x34322f,
+        rings: [
+          [-1.2, 0.014, 0.014],
+          [0, 0.016, 0.016],
+          [1.02, 0.015, 0.015],
+          [1.03, 0.019, 0.019, 'iron'],
+          [1.18, 0.012, 0.012, 'iron'],
+          [1.2, 0.007, 0.007, 'iron'],
+          [1.62, 0.006, 0.006, 'iron'],
+        ],
+      },
+      head: { part: arrowHead, on: 'haft.top', long: 0.14, wide: 0.09, steel: 0x5a5a56 },
+    },
+    hold: { r: 0.016, reach: 1.7, ...THRUST, ...STANDING, rest: [-0.2, -1.05, 0], lies: ALONG_BACK },
+  },
   lance: {
     title: 'Lance',
     recipe: {

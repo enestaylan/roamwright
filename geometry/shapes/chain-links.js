@@ -25,14 +25,20 @@ import { paint } from '../builder/stuff.js';
 
 const UP = new Vector3(0, 1, 0),
   OUT = new Vector3(0, 0, 1),
-  QUARTER = Math.PI / 2;
+  QUARTER = Math.PI / 2,
+  FINE = [
+    [5, 10],
+    [4, 7],
+    [3, 5],
+  ]; // sides of a link's bar and pieces round its loop: in a hand, across a court, along a far wall
 
 /**
  * One link, or a ring: a loop one metre from its middle to the middle of its bar, open toward +z.
  * @param {number} [bar=0.226] How thick its bar is, as a share of that metre.
+ * @param {0 | 1 | 2} [detail=0] How finely it is made: 0 in a hand, 1 across a court, 2 along a far wall, at a third of the corners.
  * @returns {TorusGeometry} A new one.
  */
-export const linkShape = (bar = 0.226) => new TorusGeometry(1, bar, 5, 10);
+export const linkShape = (bar = 0.226, detail = 0) => new TorusGeometry(1, bar, ...FINE[detail]);
 
 /**
  * Where a ring lies: a shackle round a wrist, or what a chain is made fast to.
@@ -115,7 +121,7 @@ export const linkedChain = placedPart(
   (into, own) => {
     const { pitch, wide, bar, iron, other, stuff } = own,
       line = own.line.map(([x, y, z]) => [x * own.side, y, z]),
-      shape = linkShape(bar);
+      shape = linkShape(bar, own.detail);
     inFrame(into, own, () => {
       chainAlong(line, { pitch, wide, thick: wide }).forEach((place, i) =>
         into[stuff].add(shape, paint(into, i % 2 ? (other ?? iron) : iron), place),
