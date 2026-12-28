@@ -1,6 +1,6 @@
 /**
  * The names of a world's places, written over them as the visitor goes about: each stands above its own roof, is read from as far off as the
- * thing is tall, and goes when a wall hides what it names. They keep clear of one another and of the page's small map and keys.
+ * thing is tall, and goes when a wall hides what it names or one stands on the place itself. They keep clear of one another and of the page's small map and keys.
  * `createWorld` makes them of its `places`; `names: false` leaves them out.
  *
  * ```js
@@ -91,7 +91,13 @@ export function createWorldNames({
   // ── Whether a wall stands between: asked now and then, each name in its turn ──
   const looked = new Map();
   let now = 0;
+  // Who stands on the place itself, under its name or a little over it, does not have it before his eyes.
+  const isOn = ({ reach = 0 }, x, y, z) => {
+    const { position } = camera;
+    return Math.hypot(position.x - x, Math.max(0, position.y - y), position.z - z) < reach;
+  };
   function isUnseen(place, x, y, z) {
+    if (isOn(place, x, y, z)) return true;
     let last = looked.get(place);
     if (!last) looked.set(place, (last = { is: false, next: 0 }));
     if (now < last.next) return last.is;

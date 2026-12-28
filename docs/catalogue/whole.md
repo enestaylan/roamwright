@@ -820,7 +820,7 @@ const pool = { run: async (job, input) => jobs[job](input) };
 const made = await orderVehicles(pool, { names: ['taxi', 'bus'] });
 ```
 
-**Gives back:** The jobs by name, for `attachWorker`. **Shown by:** [times-square/life.js](../../examples/times-square/life.js).
+**Gives back:** The jobs by name, for `attachWorker`. **Shown by:** [times-square/actors.js](../../examples/times-square/actors.js), [times-square/life.js](../../examples/times-square/life.js).
 
 ## A wave of mist or magic that comes down a passage, or a gate of light adrift
 

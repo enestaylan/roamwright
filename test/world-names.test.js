@@ -40,6 +40,12 @@ test('a place is named over its own roof, and from as far as it is tall', () => 
   assert.deepEqual(square({ places: [{ name: 'The far tower', x: 0, z: -200, far: 90 }] }).after(2), [], 'its row says from how far');
 });
 
+test('who stands on a place does not read its name before his eyes', () => {
+  const at = reach => square({ places: [{ name: 'The steps', x: 0, z: -8, h: 6, reach }] }).after(2);
+  assert.deepEqual(at(14), []);
+  assert.deepEqual(at(5), ['The steps'], 'he stands beside it');
+});
+
 test('a wall between hides the name, and what stands higher than the wall does not', () => {
   assert.deepEqual(square({ wall: true }).after(2), []);
   assert.deepEqual(
