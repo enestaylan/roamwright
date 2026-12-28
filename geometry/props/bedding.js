@@ -62,7 +62,8 @@ const PILLOW_ACROSS = [
     [0, 1],
   ];
 // Points round a case. A tick's eight are its four corners and the middles of its sides.
-const roundOf = (pillow, detail) => (detail ? (pillow && detail < 2 ? 16 : 8) : 32);
+// A firm pad's are fewer than a pillow's: a hall has hundreds of them.
+const roundOf = (profile, detail) => (detail ? (profile === PILLOW && detail < 2 ? 16 : 8) : profile === FIRM_PAD ? 24 : 32);
 
 /**
  * Append a seamed cushion above its base centre. Dimensions are in metres, yaw is in radians and tone is linear RGB.
@@ -82,7 +83,7 @@ const roundOf = (pillow, detail) => (detail ? (pillow && detail < 2 ? 16 : 8) : 
  */
 function linenCase(cloth, { x, y, z, width, height, length, tone, yaw = 0, profile = PILLOW, detail = 0 }) {
   const pillow = profile === PILLOW,
-    round = roundOf(pillow, detail),
+    round = roundOf(profile, detail),
     outline = detail ? (pillow ? PILLOW_ACROSS : TICK_ACROSS) : profile,
     rows = [],
     colors = [],
@@ -182,15 +183,13 @@ function bedLinen(cloth, x, y, z, { width, length, tick, cover, drop, coverTone,
   }
 }
 
-/** The side of a firm pad from its seam to its middle, as `linenCase` takes a `profile`: square at its edges, a little crowned. */
+/** The side of a firm pad from its seam to its middle, as `linenCase` takes a `profile`: square at its edges, a little crowned, open below, where it lies on its board. */
 export const FIRM_PAD = [
-  [0, 0],
   [0.94, 0],
   [0.985, 0.12],
   [1, 0.45],
   [0.985, 0.8],
   [0.93, 0.93],
-  [0.6, 0.98],
   [0, 1],
 ];
 

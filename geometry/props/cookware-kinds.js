@@ -102,7 +102,7 @@ export const COOKWARE = {
   standingCard: { title: 'Card that stands', bars: false, recipe: { card: { part: standingCard } } },
   // where who cooks leaves what they wear at work
   apronHooks: {
-    takesRoom: ({ count = 5, apart = 0.26 }) => ({ wide: count * apart, deep: 0.14, high: 0.2, back: 0 }),
+    takesRoom: ({ count = 5, apart = 0.26 }) => ({ wide: count * apart + 0.06, deep: 0.14, high: 0.2, back: 0 }),
     title: 'Aprons on their hooks',
     hangs: true,
     bars: false,
@@ -118,7 +118,11 @@ export const COOKWARE = {
 
 /** Bins, a mop and a sign: what every house of many guests is cleaned with. @type {typeof COOKWARE} */
 export const CLEANING = {
-  wheeledBin: { title: 'Bin on wheels', recipe: { bin: { part: lidBin } } },
+  wheeledBin: {
+    takesRoom: ({ wide = 0.48, deep = 0.54, high = 0.92 }) => ({ wide, deep: deep + 0.13, high }), // its lid reaches out over the wheels
+    title: 'Bin on wheels',
+    recipe: { bin: { part: lidBin } },
+  },
   roundBin: {
     title: 'Round bin with a bag',
     usual: { wide: 0.5, high: 0.68 },
@@ -126,13 +130,18 @@ export const CLEANING = {
     recipe: { bin: { part: lidBin, round: true, wheels: false, lid: false, color: 0x8f9493, bag: 0x24262a } },
   },
   wetFloorSign: { title: 'Sign for a wet floor', bars: false, recipe: { sign: { part: foldedSign } } },
-  mopBucket: { title: 'Mop in its bucket', recipe: { bucket: { part: mopBucket } } },
+  mopBucket: {
+    takesRoom: ({ wide = 0.3, deep = 0.42, high = 0.34 }) => ({ wide, deep: deep + 0.16, high }), // the mop leans out behind it
+    title: 'Mop in its bucket',
+    recipe: { bucket: { part: mopBucket } },
+  },
 };
 
 /** Walls one looks over, plain, with plants along the top or with a pane. @type {typeof COOKWARE} */
 export const DIVIDERS = {
   lowWall: { title: 'Low wall with a coping', recipe: { wall: { part: lowWall } } },
   plantedWall: {
+    takesRoom: ({ wide, deep, high }) => ({ wide: wide + 0.2, deep: deep + 0.21, high: high + 0.4 }), // its plants hang over
     title: 'Low wall with plants in it',
     usual: { wide: 2, deep: 0.42, high: 0.85 },
     recipe: {
