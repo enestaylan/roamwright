@@ -156,7 +156,11 @@ export function createVisitorBird({
     }
     return Math.min(gone, far);
   }
-  const mayShow = () => !spaces.space.flyInside && spaces.space.flightRoom === undefined; // under a roof the eye has no room behind
+  // under a roof the eye has no room behind, and under a lid, as the top of the sea, no bird flies
+  function mayShow() {
+    const { flyInside, flightRoom, flight } = spaces.space;
+    return !flyInside && flightRoom === undefined && flight?.ceiling === undefined;
+  }
 
   function notice(seconds) {
     const { x, y, z, vx, vy, vz, yaw, pitch } = player,
