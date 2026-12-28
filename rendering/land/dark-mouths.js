@@ -70,6 +70,7 @@ export function layDarkMouths(
     order = 3,
   },
 ) {
+  const { ox, oy, oz } = builder; // its rings are written as they are
   for (const outline of outlines) {
     const [midX, midZ] = [0, 1].map(axis => outline.reduce((sum, corner) => sum + corner[axis], 0) / outline.length),
       area = outline.reduce((sum, [x, z], i) => {
@@ -84,7 +85,7 @@ export function layDarkMouths(
         edge.map(([x, z]) => {
           const share = 1 - i / paces,
             [px, pz] = [midX + (x - midX) * share, midZ + (z - midZ) * share];
-          return [px, groundAt(px, pz) + up, pz];
+          return [px + ox, groundAt(px, pz) + up + oy, pz + oz];
         }),
       ),
       C(dark),

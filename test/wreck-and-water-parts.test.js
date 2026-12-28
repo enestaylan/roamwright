@@ -252,5 +252,8 @@ test('the dark of a pit lies on the ground as that runs, looks up whichever way 
       assert.ok(up >= -1e-9, 'each face looks up');
     }
     assert.ok(mesh.material.transparent && !mesh.material.depthWrite && mesh.renderOrder === 3);
+    const moved = layDarkMouths(new Object3D(), [outline], { builder: Object.assign(new GB(), { ox: 100, oy: 7, oz: -50 }), groundAt }),
+      [from, to] = [mesh, moved].map(({ geometry }) => geometry.attributes.position);
+    assert.deepEqual([to.getX(0) - from.getX(0), to.getZ(0) - from.getZ(0)], [100, -50], 'in the frame of its builder');
   }
 });
