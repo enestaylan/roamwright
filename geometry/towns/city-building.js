@@ -6,13 +6,18 @@
  * ```js
  * import { buildHouse } from 'roamwright/geometry/towns/city-building.js';
  *
- * const house = buildHouse({
- *   footprint: [[0, 0], [12, 0], [12, -14], [0, -14]], // counter-clockwise seen from above; the first side is the front
- *   height: 21, use: 'home', age: 110, seed: 7,
- *   sides: ['street', 'party', 'court', 'party'],
- * });
+ * const footprint = [[0, 0], [12, 0], [12, -14], [0, -14]], // counter-clockwise seen from above; the first side is the front
+ *   sides = ['street', 'party', 'court', 'party'];
+ * const house = buildHouse({ footprint, sides, height: 21, use: 'home', age: 110, seed: 7 });
  * house.walls.position; // arrays for rendering/towns/city-material.js, house.glass for rendering/towns/city-glass.js
  *
+ * // a way of building by its name, with what is to be otherwise: closed bays three windows wide, arched windows, a tiled roof
+ * const flats = { like: 'apartment', roof: 'hip', walling: { arch: 1, over: ['surround'], quoins: 0.5 }, extras: { oriels: 1 } };
+ * buildHouse({ footprint, sides, height: 20, style: { ...flats, bays: { windows: [3], at: 'middle', depth: 0.9, foot: 'brackets' } } });
+ * // narrow bays of boards at both ends of a lower house
+ * buildHouse({ footprint, sides, height: 13, style: { ...flats, bays: { windows: [1], at: 'ends', timber: true } } });
+ * // on a street that falls by 1.2 m along the front and on round the corner
+ * buildHouse({ footprint, sides, height: 18, style: 'apartment', falls: [[0, -0.5, -1.2], [-1.2, -1.6], [-1.6, 0], [0, 0]] });
  * // one of several masses: a broad foot with shops, a slab of glass on it that ends in a lower and a higher part
  * const [slab, crown] = [[[1, -2], [9, -2], [9, -12], [1, -12]], [[1, -2], [5, -2], [5, -12], [1, -12]]];
  * buildHouse({ footprint, height: 12, style: 'ribbon', tiers: [{ top: 12 }, { outline: slab, top: 60, style: 'glass' }, { outline: crown, top: 74, style: 'glass' }] });
@@ -62,7 +67,11 @@ const LEAST_TIER = 6; // metres from the edge to the middle of a part that steps
  *   back at heights of its own, two towers on one foot.
  * @property {Array<'street' | 'party' | 'court'>} [sides] What each side looks at; all a street if not given.
  * @property {Array<{ gap: number, rise: number }>} [views] What stands opposite each side: how far, and how high, metres.
+ * @property {Array<number[] | null>} [falls] How high the ground lies along each side over the foot, evenly spread from the side's left end to
+ *   its right: `[0, -1.6]` where the street falls by 1.6 m. The foot stands where the highest of its streets passes, so before a street none
+ *   is over 0. Level if not given.
  * @property {import('./city-shops.js').ShopDeals} [trades] What its shops sell and what their signs say; trades of its own if not given.
+ * @property {readonly import('./shop-trades.js').ShopTrade[]} [painted] The trades whose words an old painted sign on a bare wall of it may show.
  */
 
 // The parts of a house one over another, each stepped back from the one below: [{ outline, foot, top, roles }].
@@ -140,6 +149,7 @@ export function buildHouse(spec, { level = LEVEL.near, styles = CITY_STYLES } = 
       level,
       age,
       trades: spec.trades,
+      painted: spec.painted,
       chance: (storey, bay, salt) => hash(storey, bay, salt),
     },
     tiers = tiersOf(whole, style, dress),
@@ -154,6 +164,7 @@ export function buildHouse(spec, { level = LEVEL.near, styles = CITY_STYLES } = 
     outline.forEach((from, side) => {
       const { frame, length } = wallFrame(from, outline[(side + 1) % outline.length], y),
         wall = { frame, length, foot, top, role: roles[side], side: side + tier * 8, view: spec.views?.[side] ?? OPEN_SKY };
+      if (tier === 0 && spec.falls?.[side]) wall.falls = spec.falls[side];
       if (length < 0.5) return;
       if (foot === 0 && wall.role !== 'party') buildGroundFloor(own, wall, divideFront(own, wall).floors[0]);
       buildFront(own, wall);

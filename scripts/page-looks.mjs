@@ -55,12 +55,19 @@ try {
   });
   await page.route('**/favicon.ico', route => route.fulfill({ status: 204 }));
   const stands = () =>
-    page.waitForFunction(
-      () =>
-        window.ROAMWRIGHT ? document.querySelector('canvas')?.dataset.drawn !== undefined : document.querySelector('canvas')?.width > 300,
-      null,
-      { timeout: LOAD },
-    );
+    page
+      .waitForFunction(
+        () =>
+          window.ROAMWRIGHT ? document.querySelector('canvas')?.dataset.drawn !== undefined : document.querySelector('canvas')?.width > 300,
+        null,
+        { timeout: LOAD },
+      )
+      .catch(async error => {
+        // what a page that never stood has told, and what it shows
+        for (const line of told) console.log(line);
+        writeFileSync(`${out}/never-stood.jpg`, await page.screenshot({ type: 'jpeg', quality: 86 }));
+        throw error;
+      });
   let isOpen = false;
   for (const look of looks.length ? looks : ['']) {
     const place = look.match(/^([\w-]+):([-\d.,]+)>([-\d.,]+)(?:@([\d.]+))?$/),

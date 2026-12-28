@@ -9,6 +9,7 @@
 
 import { mulberry32 } from '../../math/numbers/random.js';
 import { SIDE, SURFACE } from '../builder/city-surface.js';
+import { groundAt, wallFoot } from './city-footing.js';
 import { LEVEL } from './city-window.js';
 import { SHOP_TRADES, nameShop } from './shop-trades.js';
 import { layWriting, textWidth } from './sign-letters.js';
@@ -113,12 +114,12 @@ export function hangOnFront(work, wall, { floors, bays, crown }) {
     iron = dress.iron.colour.map(n => n * 2.4 + 0.035),
     piped = age > 60 ? iron : dress.trim.colour.map(n => n * 0.8),
     salt = wall.side * 8,
-    foot = wall.foot > 0 ? wall.foot + 0.3 : 0.35,
+    footAt = u => (wall.foot > 0 ? wall.foot + 0.3 : groundAt(wall, u) + 0.35),
     first = floors[0];
   if (length < 5 || level === LEVEL.far) return;
-  const left = dress.seed % 2 === 0;
-  if (style.front === 'openings' || court) buildRainPipe(work, left ? 0.24 : length - 0.24, [foot, crown - 0.15], piped);
-  if (court && length > 12) buildRainPipe(work, left ? length - 0.24 : 0.24, [foot, crown - 0.15], piped);
+  const ends = dress.seed % 2 === 0 ? [0.24, length - 0.24] : [length - 0.24, 0.24];
+  if (style.front === 'openings' || court) buildRainPipe(work, ends[0], [footAt(ends[0]), crown - 0.15], piped);
+  if (court && length > 12) buildRainPipe(work, ends[1], [footAt(ends[1]), crown - 0.15], piped);
   if (level !== LEVEL.near || age < 30 || style.front === 'grid') return;
   if (wall.foot === 0) cables(work, length, first - 0.28, chance);
   const plates = dress.wall.surface === SURFACE.brick && age > 85;
@@ -133,7 +134,7 @@ export function hangOnFront(work, wall, { floors, bays, crown }) {
 }
 
 // A sign painted on a bare wall for who came along the street, before the house next door went up.
-function fadedSign({ walls, dress, level }, [u0, u1], [v0, v1]) {
+function fadedSign({ walls, dress, level, painted = SHOP_TRADES }, [u0, u1], [v0, v1]) {
   const random = mulberry32(dress.seed * 31 + 7),
     ground = FADED[dress.seed % FADED.length],
     wall = dress.wall.colour,
@@ -145,7 +146,7 @@ function fadedSign({ walls, dress, level }, [u0, u1], [v0, v1]) {
   walls.panel(u0, v0, u1, v1, 0.025);
   walls.use(dress.wall.surface, fade(C(0xd8cfb8), 0.7), 0.7, dress.seed);
   for (let i = 0; i < lines; i++) {
-    const { sign } = nameShop(SHOP_TRADES[Math.floor(random() * SHOP_TRADES.length)], random, []),
+    const { sign } = nameShop(painted[Math.floor(random() * painted.length)], random, []),
       room = u1 - u0 - 0.8,
       tall = Math.min(high * (i ? 0.62 : 1), room / textWidth(sign)),
       v = v1 - (v1 - v0) * (i ? 0.88 : 0.56);
@@ -167,8 +168,10 @@ function fadedSign({ walls, dress, level }, [u0, u1], [v0, v1]) {
  * @param {import('./city-window.js').HouseWork & { age: number }} work The house, the frame of the wall set.
  * @param {import('./city-facade.js').HouseWall} wall The wall.
  */
-export function hangOnBlank(work, { length, foot, top, side }) {
-  const { walls, dress, age, level, chance } = work,
+export function hangOnBlank(work, wall) {
+  const { length, top, side } = wall,
+    { walls, dress, age, level, chance } = work,
+    foot = wall.foot || wallFoot(wall),
     high = top - foot,
     luck = salt => chance(3, salt, side * 8 + 102);
   if (length < 5 || high < 5 || age < 30) return;
@@ -202,10 +205,11 @@ export function hangOnBlank(work, { length, foot, top, side }) {
     }
   }
   if (level === LEVEL.far) return;
+  const pipe = length * (0.12 + 0.76 * luck(5));
   buildRainPipe(
     work,
-    length * (0.12 + 0.76 * luck(5)),
-    [foot + 0.3, top - 0.5],
+    pipe,
+    [(wall.foot || groundAt(wall, pipe)) + 0.3, top - 0.5],
     dress.trim.colour.map(n => n * 0.5 + 0.03),
   );
   if (level === LEVEL.near && dress.wall.surface === SURFACE.brick && age > 70)

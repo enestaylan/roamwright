@@ -1,0 +1,64 @@
+// People in lanes and squares without cars: they keep to the ways, go round what stands there, climb as the ground does and stop for a sight.
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { createOpenWalkers } from '../motion/towns/open-walkers.js';
+
+const ways = [
+    { line: [[-40, 0], [0, 0], [40, 0]], width: 5 }, // prettier-ignore
+    { line: [[0, 0], [0, 40], [20, 60]], width: 3 }, // prettier-ignore
+  ],
+  tower = { x: -15, z: 1, r: 3 };
+
+const offWays = ({ ax, az }) =>
+  Math.min(
+    ...ways.flatMap(({ line, width }) =>
+      line.slice(1).map(([x1, z1], i) => {
+        const [x0, z0] = line[i],
+          share = Math.max(0, Math.min(1, ((ax - x0) * (x1 - x0) + (az - z0) * (z1 - z0)) / ((x1 - x0) ** 2 + (z1 - z0) ** 2)));
+        return Math.hypot(x0 + (x1 - x0) * share - ax, z0 + (z1 - z0) * share - az) - width / 2;
+      }),
+    ),
+  );
+
+function walked(seed, seconds = 90) {
+  const heightAt = (x, z) => z * 0.1,
+    seen = { phone: 0, moved: 0 },
+    walkers = createOpenWalkers({
+      ...{ ways, heightAt, count: 40, seed, blocks: [tower] },
+      sights: [{ x: tower.x, z: tower.z, up: 40, from: [4, 22], crowd: 12 }],
+      seats: [{ x: 3, z: 20, yaw: 1 }],
+    }),
+    began = walkers.figures.map(({ ax, az }) => [ax, az]);
+  for (let i = 0; i < seconds * 10; i++) {
+    walkers.update(0.1, i * 0.1);
+    for (const { n } of walkers.walkers) {
+      const figure = walkers.figures[n];
+      assert.ok(Math.hypot(figure.ax - tower.x, figure.az - tower.z) > tower.r - 0.7, 'one walks through the tower');
+      if (Math.hypot(figure.ax - tower.x, figure.az - tower.z) > tower.r + 3)
+        assert.ok(offWays(figure) < 0.6, `one is ${offWays(figure)} m off the street`);
+      assert.ok(Math.abs(figure.ground - heightAt(figure.ax, figure.az)) < 1e-6);
+      if (figure.gaze.pitch < -0.2) seen.phone++;
+    }
+  }
+  walkers.walkers.forEach(({ n }) => {
+    const { ax, az } = walkers.figures[n];
+    if (Math.hypot(ax - began[n][0], az - began[n][1]) > 5) seen.moved++;
+  });
+  return { walkers, seen };
+}
+
+test('people keep to their lanes, go round a tower and look up at it', () => {
+  const { walkers, seen } = walked(3);
+  assert.ok(seen.moved > 15, 'they stand about');
+  assert.ok(seen.phone > 0, 'nobody looks up');
+  assert.ok(walkers.figures.some(({ role }) => role === 'sit'));
+  assert.ok(walkers.figures.every(({ ax, az, yaw }) => Number.isFinite(ax + az + yaw)));
+});
+
+test('the same seed sets the same people on their ways', () => {
+  assert.deepEqual(
+    walked(5, 20).walkers.figures.map(({ ax, az }) => [ax, az]),
+    walked(5, 20).walkers.figures.map(({ ax, az }) => [ax, az]),
+  );
+  assert.throws(() => createOpenWalkers({ ways: [], heightAt: () => 0, count: 1 }), /two points/);
+});
