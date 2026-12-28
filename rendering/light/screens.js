@@ -87,7 +87,7 @@ const colour = /* glsl */ `
  * @param {object} o
  * @param {readonly string[]} o.words The names they show.
  * @param {readonly string[]} [o.lines] What the running letters say; the names if not given.
- * @param {readonly (readonly number[])[]} [o.palettes] Sets of three colours, 0xrrggbb: a ground, a second, a bright one; as many as {@link SCREEN_PALETTES} at most.
+ * @param {readonly (readonly number[])[]} [o.palettes] Sets of three colours, 0xrrggbb: a ground, a second, a bright one; as many as {@link rendering/light/screen-pictures!SCREEN_PALETTES | SCREEN_PALETTES} at most.
  * @param {import('../../geometry/builder/city-surface.js').CityFaces} [o.faces] Takes their rims and frames.
  * @param {number} [o.level=1] How bright white on them is, in the light of the scene.
  * @param {ReturnType<typeof buildScreens>} [o.built] The same rows built already, by a worker.

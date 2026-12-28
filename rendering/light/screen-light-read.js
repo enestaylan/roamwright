@@ -21,7 +21,7 @@ import * as THREE from 'three';
 export const SCREEN_LIGHT_HEIGHTS = Object.freeze({ layers: 5, base: 3 });
 const { layers: LAYERS, base: BASE } = SCREEN_LIGHT_HEIGHTS;
 
-/** What `screenLightAt` reads, dark until a {@link createScreenLight} fills it. */
+/** What `screenLightAt` reads, dark until a {@link rendering/light/screen-light!createScreenLight | createScreenLight} fills it. */
 export function screenLightUniforms() {
   const dark = new THREE.DataTexture(new Uint8Array(4), 1, 1);
   dark.needsUpdate = true;
