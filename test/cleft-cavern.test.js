@@ -3,10 +3,10 @@ import test from 'node:test';
 import { CapsuleGeometry, MeshBasicMaterial, SphereGeometry } from 'three';
 import { GeometryBuilder } from '../geometry/builder/builder.js';
 import { createUnitShapes } from '../geometry/builder/primitives.js';
-import { cleftCavern, layCavernSkin } from '../geometry/land/cleft-cavern.js';
+import { cleftCavern, layCavernSkin } from '../geometry/rooms/cleft-cavern.js';
 import { createSprayStain } from '../geometry/land/spray-stain.js';
-import { cutBody, layPiece } from '../geometry/people/broken-body.js';
-import { setVeinCrystals, strewCrystals } from '../geometry/stones/small-crystals.js';
+import { breakBody, layPiece } from '../geometry/people/broken-body.js';
+import { setVeinCrystals, strewCrystals } from '../geometry/props/small-crystals.js';
 import { createLedgedMass } from '../math/land/ledged-mass.js';
 import { mulberry32 } from '../math/numbers/random.js';
 import { createBeddedMesh } from '../rendering/land/bedded-mesh.js';
@@ -90,7 +90,7 @@ test('a ledged mass rises within its outline and nowhere else, in steps', () => 
 
 test('a body is cut by its rule and each piece laid on the ground on its back', () => {
   const body = new CapsuleGeometry(0.3, 1.2, 8, 16).translate(0, 0.9, 0),
-    pieces = cutBody(body, (x, y) => (y > 1.4 ? 'head' : 'trunk')),
+    pieces = breakBody(body, (x, y) => (y > 1.4 ? 'head' : 'trunk')),
     builder = new GeometryBuilder();
   assert.deepEqual(Object.keys(pieces).sort(), ['head', 'trunk']);
   assert.equal(pieces.head.position.length + pieces.trunk.position.length, body.index.count * 3);

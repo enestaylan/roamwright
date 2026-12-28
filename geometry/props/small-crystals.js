@@ -4,8 +4,8 @@
  *
  * ```js
  * import { GeometryBuilder, createUnitShapes } from 'roamwright';
- * import { cleftCavern } from 'roamwright/geometry/land/cleft-cavern.js';
- * import { setVeinCrystals, strewCrystals } from 'roamwright/geometry/stones/small-crystals.js';
+ * import { cleftCavern } from 'roamwright/geometry/rooms/cleft-cavern.js';
+ * import { setVeinCrystals, strewCrystals } from 'roamwright/geometry/props/small-crystals.js';
  * import { mulberry32 } from 'roamwright/math/numbers/random.js';
  *
  * const glints = new GeometryBuilder(), // drawn by `createShinyMaterial('wet')`, for one

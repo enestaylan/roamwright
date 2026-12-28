@@ -646,11 +646,11 @@ const post = geometryOf(incisedColumnArrays({ height: 3.4, grooves: 3, seed: 7 }
 
 ## A cave one walks into through a split in the rock, standing out of a hillside
 
-`cleftCavern` of `geometry/land/cleft-cavern.js`. A cave that stands out of the foot of a hill or a cliff and is walked into through a split in its rock, taller than it is wide. It is one closed body: an outer skin, broken and stepped in ledges, whose back runs on into the hill; an inner skin, a rounded vault; and the ragged sides of the split that join the two. Both skins share one grid, so the split is the same cells left out of each and its sides meet them exactly. The split looks to +z. Plain arrays, the same on a page and in a worker.
+`cleftCavern` of `geometry/rooms/cleft-cavern.js`. A cave that stands out of the foot of a hill or a cliff and is walked into through a split in its rock, taller than it is wide. It is one closed body: an outer skin, broken and stepped in ledges, whose back runs on into the hill; an inner skin, a rounded vault; and the ragged sides of the split that join the two. Both skins share one grid, so the split is the same cells left out of each and its sides meet them exactly. The split looks to +z. Plain arrays, the same on a page and in a worker.
 
 ```js
 import { GeometryBuilder } from 'roamwright';
-import { cleftCavern, layCavernSkin } from 'roamwright/geometry/land/cleft-cavern.js';
+import { cleftCavern, layCavernSkin } from 'roamwright/geometry/rooms/cleft-cavern.js';
 
 const rock = new GeometryBuilder(),
   cave = cleftCavern({ x: -3, z: -20, wide: 8, deep: 9, high: 4, floorAt: () => 0 });
@@ -4399,15 +4399,15 @@ hewnPassage(room, { stations }); // a stair of fourteen steps, three metres down
 
 ## A statue, a scarecrow, a doll or a body broken in pieces on the ground
 
-`cutBody` of `geometry/people/broken-body.js`. A body broken in pieces: a statue thrown down, a straw man torn apart, a warrior of dry bone and hide that was struck to bits. The figure is modelled whole and standing, cut by a rule of its own, and each piece laid on its back where it fell.
+`breakBody` of `geometry/people/broken-body.js`. A body broken in pieces: a statue thrown down, a straw man torn apart, a warrior of dry bone and hide that was struck to bits. The figure is modelled whole and standing, cut by a rule of its own, and each piece laid on its back where it fell.
 
 ```js
 import * as THREE from 'three';
 import { GeometryBuilder } from 'roamwright';
-import { cutBody, layPiece } from 'roamwright/geometry/people/broken-body.js';
+import { breakBody, layPiece } from 'roamwright/geometry/people/broken-body.js';
 
 const body = new THREE.CapsuleGeometry(0.3, 1.2).translate(0, 0.9, 0), // or `posedFigureGeometry(figure, attitude)`
-  { head, trunk } = cutBody(body, (x, y) => (y > 1.4 ? 'head' : 'trunk')),
+  { head, trunk } = breakBody(body, (x, y) => (y > 1.4 ? 'head' : 'trunk')),
   lying = new GeometryBuilder();
 layPiece(lying, trunk, { yaw: 1.9, pivot: [0, 0.7, 0], crushed: { above: 0.9, to: 0.3 } });
 layPiece(lying, head, { x: -2, yaw: 2.6, pivot: [0, 1.5, 0], torn: [{ at: [0, 1.4, 0] }] });
@@ -5862,12 +5862,12 @@ sunCloth(into, { ahead: 6, up: 3.5, wide: 3.2, deep: 1.3, row: 4, gap: 2.2, rowA
 
 ## Crystals, ore or glints of quartz in the walls of a cave or a cliff
 
-`setVeinCrystals` of `geometry/stones/small-crystals.js`. Small crystals sunk in rock or in the ground, each a low facet that stands little out of it, so that they glitter as the light finds them and lie nowhere loose: set in the veins of a rock face, or packed in a patch on the ground. Worker-safe.
+`setVeinCrystals` of `geometry/props/small-crystals.js`. Small crystals sunk in rock or in the ground, each a low facet that stands little out of it, so that they glitter as the light finds them and lie nowhere loose: set in the veins of a rock face, or packed in a patch on the ground. Worker-safe.
 
 ```js
 import { GeometryBuilder, createUnitShapes } from 'roamwright';
-import { cleftCavern } from 'roamwright/geometry/land/cleft-cavern.js';
-import { setVeinCrystals, strewCrystals } from 'roamwright/geometry/stones/small-crystals.js';
+import { cleftCavern } from 'roamwright/geometry/rooms/cleft-cavern.js';
+import { setVeinCrystals, strewCrystals } from 'roamwright/geometry/props/small-crystals.js';
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
 
 const glints = new GeometryBuilder(), // drawn by `createShinyMaterial('wet')`, for one

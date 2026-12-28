@@ -163,6 +163,5 @@ export { terrainChunks } from './terrain-chunks.js';
 export { SCATTER_TILES, createScatterTiles } from './scatter-tiles.js';
 export { boulderCave } from './boulder-cave.js';
 export { SHORE_STEPS, openShore } from './open-shore.js';
-export { CAVERN_GRID, cleftCavern, layCavernSkin } from './cleft-cavern.js';
 export { createSprayStain } from './spray-stain.js';
 export { createTrailWear, TRAIL_WEAR } from './trail-wear.js';

@@ -5,10 +5,10 @@
  * ```js
  * import * as THREE from 'three';
  * import { GeometryBuilder } from 'roamwright';
- * import { cutBody, layPiece } from 'roamwright/geometry/people/broken-body.js';
+ * import { breakBody, layPiece } from 'roamwright/geometry/people/broken-body.js';
  *
  * const body = new THREE.CapsuleGeometry(0.3, 1.2).translate(0, 0.9, 0), // or `posedFigureGeometry(figure, attitude)`
- *   { head, trunk } = cutBody(body, (x, y) => (y > 1.4 ? 'head' : 'trunk')),
+ *   { head, trunk } = breakBody(body, (x, y) => (y > 1.4 ? 'head' : 'trunk')),
  *   lying = new GeometryBuilder();
  * layPiece(lying, trunk, { yaw: 1.9, pivot: [0, 0.7, 0], crushed: { above: 0.9, to: 0.3 } });
  * layPiece(lying, head, { x: -2, yaw: 2.6, pivot: [0, 1.5, 0], torn: [{ at: [0, 1.4, 0] }] });
@@ -41,7 +41,7 @@ const SLICE = 0.1, // metres of its height: each slice of a piece is let down on
  * @param {(x: number, y: number, z: number) => string} pieceAt The name of the piece that the triangle whose middle is there belongs to.
  * @returns {Record<string, BodyPiece>}
  */
-export function cutBody(geometry, pieceAt) {
+export function breakBody(geometry, pieceAt) {
   const { position, normal, color } = geometry.attributes,
     index = geometry.index,
     count = index ? index.count : position.count,

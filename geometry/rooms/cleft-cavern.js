@@ -6,7 +6,7 @@
  *
  * ```js
  * import { GeometryBuilder } from 'roamwright';
- * import { cleftCavern, layCavernSkin } from 'roamwright/geometry/land/cleft-cavern.js';
+ * import { cleftCavern, layCavernSkin } from 'roamwright/geometry/rooms/cleft-cavern.js';
  *
  * const rock = new GeometryBuilder(),
  *   cave = cleftCavern({ x: -3, z: -20, wide: 8, deep: 9, high: 4, floorAt: () => 0 });
