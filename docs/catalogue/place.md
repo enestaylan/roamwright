@@ -72,6 +72,25 @@ const { flames, solid } = pitchCamp(kit, { x: 40, z: -12, tents: 5, groundAt });
 
 **Gives back:** How far it goes from its fire, where everything stands, where its fires burn, where people can sit and which way they look, and what bars the way. **Shown by:** [camps-shelters.js](../../examples/camps-shelters.js).
 
+## A car for an advertisement on a screen
+
+`screenVehicle` of `rendering/vehicles/screen-vehicle.js`. A vehicle that turns on its stand before a camera, to be filmed for screens (`rendering/light/screen-cast.js`).
+
+```js
+import { vehicleForms } from 'roamwright/geometry/vehicles/vehicle-jobs.js';
+import { createScreenCast } from 'roamwright/rendering/light/screen-cast.js';
+import { screenVehicle } from 'roamwright/rendering/vehicles/screen-vehicle.js';
+
+// here on the page; a town that has made its vehicles on workers (`orderVehicles`) gives the same `forms`
+const forms = { saloon: vehicleForms('saloon'), van: vehicleForms('van') };
+const cast = createScreenCast({
+  things: [screenVehicle('saloon', { uniforms, forms }), screenVehicle('van', { uniforms, forms, paint: 0x2060a0, turns: -0.2 })],
+});
+onFrame(seconds => cast.update(renderer, seconds));
+```
+
+**Shown by:** [times-square/actors.js](../../examples/times-square/actors.js).
+
 ## A caravans' camp with its herd, and a caravan that goes out along the road and comes back
 
 `caravanCamp` of `motion/herds/caravan-camp.js`. The beasts of a caravans' camp by a road: the camp's herd at graze on the open ground to the road's side, a file of pack beasts that walks out along the road, halts a while and comes back, and the places the camp's dogs keep to. Every beast is a crowd member on a timed round (motion/crowds/crowd-routine.js), for a crowd registry to draw. Arithmetic only, worker-safe.

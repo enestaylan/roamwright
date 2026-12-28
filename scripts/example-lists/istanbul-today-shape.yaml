@@ -1,0 +1,8 @@
+# What each file still makes by hand, from before the check (roamwright's scripts/world-shape.mjs): shapes, meshes, materials,
+# shaders and movements by the place, code by the line. Written by the check, never by hand: a count may only fall.
+# `--lower` takes in what has fallen, `--moved <old> <new>...` a module that was renamed or split.
+air.js: code 15
+far.js: code 12
+square.js: code 43
+streets.js: code 8
+world.js: shapes 1
