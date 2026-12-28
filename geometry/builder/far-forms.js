@@ -8,7 +8,7 @@
  * @module
  */
 
-import { KIT_KEYS } from './house-kit-palette.js';
+import { EXTRA_KEYS, KIT_KEYS } from './house-kit-palette.js';
 
 const UNSEEN_FROM_AFAR = new Set(['glass', 'trim', 'stain']);
 
@@ -268,7 +268,7 @@ export function farFormMatrix({ min, max }, out = new Float32Array(16)) {
  */
 export function fitKitFarForm(kit, options) {
   return fitFarForm(
-    [...KIT_KEYS, 'hide']
+    [...KIT_KEYS, ...EXTRA_KEYS]
       .filter(kind => !UNSEEN_FROM_AFAR.has(kind) && kit[kind]?.count)
       .map(kind => ({
         position: kit[kind].positions,

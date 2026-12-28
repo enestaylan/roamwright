@@ -83,7 +83,8 @@ export function worldData(options) {
     throw new TypeError(
       "createWorld: kinds is a list of createKindList(), told by defineKind(family, name, row, { list }); a page's one world needs none",
     );
-  checkPeople('createWorld', rowsOf(given.people, 'list'), { kinds, kind: given.people?.kind, looks: given.people?.crowds?.looks });
+  const { kind, crowds, createCrowds } = given.people || {};
+  checkPeople('createWorld', rowsOf(given.people, 'list'), { kinds, kind, looks: crowds?.looks ?? createCrowds?.looks });
   checkHomes('createWorld', rowsOf(given.houses, 'houses'), {
     styles: given.houses?.styles ?? (styles && Object.keys(styles)),
     kinds,

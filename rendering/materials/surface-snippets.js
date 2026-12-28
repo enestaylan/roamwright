@@ -169,17 +169,20 @@ export function beddedRockGLSL(beds) {
  * @param {string} fineScale GLSL expression for the fine grain scale.
  * @param {string} [level] GLSL float, 1 where the piece lies along the ground and its grain with it.
  * @param {string} [athwart] GLSL float, 1 where it lies along x, so that the grain of its level faces runs that way.
+ * @param {boolean} [own] Whether the grain is a tile of its own (`uGrain`): a surface with joints, whose own tile read smaller would show little stones
+ *   within its stones, keeps its relief then.
  * @returns {string} GLSL snippet appended after `triplanarColor`.
  */
-export function fineGrainGLSL(fineScale, level = '', athwart = '') {
+export function fineGrainGLSL(fineScale, level = '', athwart = '', own = false) {
+  const tile = own ? 'uGrain' : 'uTex';
   return `
       if (${fineScale} > 0.0) {
         float fk = 1.0 - smoothstep(6.0, 45.0, length(vViewPosition));
         if (fk > 0.0) {
           vec3 fp = vL * ${fineScale} + 0.37;
-          float f = dot(texture2D(uTex, ${turned('fp.zy', level)}${softer(level)}).rgb * bw.x + texture2D(uTex, ${turned('fp.xz', athwart)}).rgb * bw.y + texture2D(uTex, ${turned('fp.xy', level)}${softer(level)}).rgb * bw.z, vec3(0.333));
+          float f = dot(texture2D(${tile}, ${turned('fp.zy', level)}${softer(level)}).rgb * bw.x + texture2D(${tile}, ${turned('fp.xz', athwart)}).rgb * bw.y + texture2D(${tile}, ${turned('fp.xy', level)}${softer(level)}).rgb * bw.z, vec3(0.333));
           diffuseColor.rgb *= mix(1.0, 0.6 + 0.8 * f, fk * 0.75);
-          gH = mix(gH, 0.35 * gH + 0.9 * f, fk); } }`;
+          ${own ? 'gH += (f - 0.5) * 0.5 * fk;' : 'gH = mix(gH, 0.35 * gH + 0.9 * f, fk);'} } }`;
 }
 
 /**

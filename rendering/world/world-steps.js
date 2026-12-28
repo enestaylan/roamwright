@@ -28,10 +28,12 @@ export function worldSteps(world, { page, onFrame = () => {} }) {
       moment.breeze = world.sky?.wind ?? null;
       world.machines.update(page.elapsed, moment);
     },
+    () => world.stuffs?.update(page.elapsed, world.sky ? 1 - world.sky.env.day : 0, world.sky?.getHour?.()),
     () => world.sky && world.houses?.light?.(1 - world.sky.env.day),
     seconds => world.sky && world.lamps?.update?.(seconds, 1 - world.sky.env.day),
     seconds => world.people?.update(seconds, world.sky ? world.sky.env.lightDir : UP, world.sky?.getHour?.(), world.sky?.wind?.wind),
     () => world.trees?.update(),
+    () => world.grass?.update(page.elapsed),
     seconds => onFrame(seconds, world),
     seconds => world.tells?.update(seconds),
     seconds => world.page.update(seconds, world.sky ? world.sky.env.day : 1),

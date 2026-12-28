@@ -49,7 +49,8 @@ const SEEN_WITHIN = 300; // metres past the outermost of them
  * @param {number} [options.seed=0] Decides what is left to chance; the world's own unless given.
  * @param {object | null} [options.workers=null] A pool (`createWorldWorkers`) that makes their bodies; else the page does.
  * @param {object} [options.crowds] More for `createCrowdSystem`: looks, skins, hair, materials ...
- * @param {(options: object) => object} [options.createCrowds=createCrowdSystem] Another maker of crowds.
+ * @param {(options: object) => object} [options.createCrowds=createCrowdSystem] Another maker of crowds: `dressedPeople` (dressed-people.js), for people in clothes
+ *   of the world's own. It is told all that `createCrowdSystem` is, and `workers`.
  * @returns {{ people: object[], crowds: object, ready: Promise<void>, update: (seconds: number, lightDir: object, hour?: number, wind?: object) => void, follow: (level: {
  *   crowd: number, detail: number }) => void }} `ready` is kept once they stand: until then `update` does nothing; by its hour of the day most of
  *   those along the roads go in at night, and those of the list stay. `follow` takes a level of
@@ -81,13 +82,14 @@ export function standWorldPeople({
       yaw: rot + Math.PI,
     })),
     walkers = planRoadWalkers({ count, roads, random: mulberry32(seed * 13 + 5), doors, clearAt }),
-    own = planPeople({ rows: list, random: mulberry32(seed * 17 + 3), clothes, looks: more.looks, kind, kinds }),
+    own = planPeople({ rows: list, random: mulberry32(seed * 17 + 3), clothes, looks: more.looks ?? createCrowds.looks, kind, kinds }),
     crowds = createCrowds({
       scene: parent,
       camera,
       renderer,
       groundAt,
       spaceKit: spaces,
+      workers,
       ...(workers?.pooled() && { orderCrowdLook: createBodyOrders(workers).orderCrowdLook }),
       ...more,
       kinds: own.kinds,

@@ -34,10 +34,11 @@ export const VIEW_FIELDS = Object.freeze({
 });
 
 /**
- * How the camera drifts, metres and seconds: it swings to either side by a share of how far off it looks, no more than `most`, comes a
- * little nearer and rises a little, each in its own time, so that no turn is seen again soon.
+ * How the camera drifts, metres and seconds: it swings to either side by a share of how far off it looks, no more than `most`, or `onFoot` where
+ * the eye is as low as a walker's, who has houses beside them; it comes a little nearer and rises a little, each in its own time, so that no
+ * turn is seen again soon.
  */
-export const VIEW_DRIFT = Object.freeze({ share: 0.035, most: 9, near: 0.5, rise: 0.12, seconds: [46, 61, 37], comes: 5 });
+export const VIEW_DRIFT = Object.freeze({ share: 0.035, most: 9, onFoot: 1.2, near: 0.5, rise: 0.12, seconds: [46, 61, 37], comes: 5 });
 
 const WALKS_UNDER = 3.4, // metres over the ground: from higher one sets off on the wing
   ACROSS = 42, // degrees a picture shows from side to side at the least, so that a phone held upright shows the subject whole,
@@ -77,7 +78,7 @@ export function checkViews(call, views) {
  * @param {object | null} [options.visitor=null] A `createWalkAndFly`, who takes the camera; its `onKey` hands the keys to `press`. Without one the
  *   camera is never taken, and the keys are heard here.
  * @param {(hour: number) => void} [options.setHour]
- * @param {(rain: number | null) => void} [options.setRain] Told of each view's rain, null for the weather as it comes.
+ * @param {(rain: number | null) => void} [options.setRain] Told of the rain of a view that has any, and null, for the weather as it comes, when it is left.
  * @param {HTMLElement | null} [options.canvas=null] What the visitor presses to take the camera.
  * @param {boolean} [options.address=true] Whether the page's address leads to them, and follows them.
  * @param {Partial<typeof VIEW_DRIFT>} [options.drift] Changes to {@link VIEW_DRIFT}.
@@ -103,6 +104,7 @@ export function createNamedViews({
   host = globalThis,
 }) {
   checkViews('createNamedViews', views);
+  let isHeld = false; // whether the view now shown holds the rain
   const drift = { ...VIEW_DRIFT, ...checkOptions('createNamedViews, drift', changes, Object.keys(VIEW_DRIFT)) },
     usual = camera.fov,
     from = { x: 0, y: 0, z: 0 },
@@ -125,6 +127,11 @@ export function createNamedViews({
     camera.fov = fov;
     camera.updateProjectionMatrix();
   }
+  // A view that tells of no rain leaves it as the visitor or the weather has it.
+  function rainAs(rain) {
+    if (rain !== undefined || isHeld) setRain(rain ?? null);
+    isHeld = rain !== undefined;
+  }
   function go(which) {
     const view = typeof which === 'number' ? views[which] : views.find(({ name }) => name === which);
     if (!view) return false;
@@ -136,7 +143,7 @@ export function createNamedViews({
     setAngle(view.fov ?? usual);
     stand(0, 0, 0);
     if (view.hour !== undefined) setHour(view.hour);
-    setRain(view.rain ?? null);
+    rainAs(view.rain);
     onView(view);
     return true;
   }
@@ -149,7 +156,7 @@ export function createNamedViews({
     if (!now) return;
     now = null;
     setAngle(usual);
-    setRain(null);
+    rainAs();
   }
   function take() {
     if (!now || !visitor) return;
@@ -187,7 +194,10 @@ export function createNamedViews({
       clock += seconds;
       setAngle(now.fov ?? usual); // the page may have been turned
       const far = Math.hypot(to.x - from.x, to.y - from.y, to.z - from.z),
-        reach = Math.min(drift.most, far * drift.share) * (now.drift ?? 1) * Math.min(1, clock / drift.comes),
+        reach =
+          Math.min(now.eye[1] < WALKS_UNDER ? drift.onFoot : drift.most, far * drift.share) *
+          (now.drift ?? 1) *
+          Math.min(1, clock / drift.comes),
         turned = i => Math.sin((clock / drift.seconds[i]) * Math.PI * 2);
       stand(turned(0) * reach, turned(1) * reach * drift.near, turned(2) * reach * drift.rise);
       return true;

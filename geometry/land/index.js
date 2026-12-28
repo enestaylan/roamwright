@@ -4,6 +4,7 @@ export { HORIZON_SUN_FRAGMENT_PARS, HORIZON_SUN_VERTEX, HORIZON_SUN_VERTEX_PARS 
 export { buildChunkArrays, buildFineChunkArrays, chunkShapeError } from './terrain-chunk-arrays.js';
 export { heldAlong, RIVER_HOLDS } from './held-lines.js';
 export { createLand } from './land.js';
+export { COUNTRIES, createNaturalCover, paintNaturalCover } from './natural-cover.js';
 export { ellipticalCover, firstEllipseAt } from './land-clearings.js';
 export { GROUND_GRAIN_METRES, groundSquareArrays, shadeGroundPoints } from './ground-square-arrays.js';
 export { createFarmPlots, FARM_PLOTS } from './farm-plots.js';

@@ -119,13 +119,30 @@ Whatever `place.js` exports goes into `createWorld` as an option. A helper for t
 
 Each part of the world is an option by its name. Leave it out and it is the engine's own; give it an object and its options change.
 
-**The land** is a valley, level where the roads and the houses are. `hills` says how high it rises round them, `sea` puts water at a height. For a land of your own, `heightAt` gives the ground's height at any point, and everything stands on it.
+**The land** is a valley, level where the roads and the houses are. `hills` says how high it rises round them, `sea` puts water at a height. For a land of your own, `heightAt` gives the ground's height at any point, and everything stands on it. The haze closes over its end; with `rim: 0` it does not, for a world whose `build` lays more lands beyond: a far shore, an island.
 
 ```js
 await createWorld({
   ...place,
   land: { size: 1200, sea: -2, heightAt: (x, z) => 24 * Math.exp(-(x * x + z * z) / 90000) - 6 },
   trees: { count: 900, kinds: ['olive', 'cypress', 'pine'] },
+});
+```
+
+**What grows on it** is a `country`: `meadow`, `steppe`, `lawn`, `heath` or `waste`. `areas` say where it is otherwise, `dry`, `damp`, `stony` or `worn`, each from 0 to 1, and `ways` are paths that feet have trodden. The ground is drawn by these rows and its grass grows by them, so a path is bare to look at and to walk on. The fields of [an area](catalogue/lists.md#an-area-of-the-land) and [a way](catalogue/lists.md#a-trodden-way) are in the lists; `grass: false` leaves the ground without blades.
+
+```js
+await createWorld({
+  ...place,
+  land: {
+    country: 'steppe',
+    tones: { earth: 0x8a6a48 },
+    areas: [
+      { x: 30, z: 20, radius: 14, damp: 0.9, dry: 0.1 }, // a green hollow
+      { points: [[-20, -8], [10, -8], [10, 9], [-20, 9]], worn: 0.9, soft: 5 }, // prettier-ignore
+    ],
+    ways: [{ line: [[-60, 30], [-10, 22], [40, 48]], width: 1.4 }], // prettier-ignore
+  },
 });
 ```
 
@@ -237,7 +254,7 @@ A house looks at the nearest road unless `rot` turns it. Trees keep off the road
 
 **Street lamps** come with `lamps: true`: they stand along the roads, on one side and the other, are lit at dusk, and their light falls on the ground, the houses and the people. `lamps: [{ x: 4, z: -3 }, ...]` stands them where you say; `lamps: { every: 30, color: 0xffd9a0, reach: 18 }` changes them, a `list` among it. What you add in `build` takes their light too, and `world.lamps.shineOn(mesh)` gives it to what comes later.
 
-**The people** are a number, or a row each, or both: `list` tells of those you know by name, `count` how many more walk about. A row needs `x` and `z`. `look` is what they wear and how their hair is cut ([the looks there are](catalogue/lists.md#looks-of-people)), `skin`, `hair` and `clothes` are colors, `build` is how broad and `size` how tall, 1 for most. Who has a `walk` goes to its points and back; the others stand, turned by `rot`. The search finds whoever has a `name`.
+**The people** are a number, or a row each, or both: `list` tells of those you know by name, `count` how many more walk about. A row needs `x` and `z`. `look` is what they wear and how their hair is cut ([the looks there are](catalogue/lists.md#looks-of-people)), `skin`, `hair` and `clothes` are colors, `build` is how broad and `size` how tall, 1 for most. `does` is what they do where they stand: `talk`, `sell`, `buy`, `sit`, `ground` or `kneel`. Who has a `walk` goes to its points and back; the others stand, turned by `rot`. The search finds whoever has a `name`.
 
 ```js
 await createWorld({
@@ -248,6 +265,21 @@ await createWorld({
       { name: 'The smith', x: 6, z: -4, rot: 1.6, look: 'apron', skin: 0x8a5a3c, hair: 0x2a5fd0, clothes: 0x46525c, build: 1.2 },
       { name: 'The water carrier', x: -30, z: 2, look: 'basket', walk: [[10, 2], [24, 1]] }, // prettier-ignore
     ],
+  },
+});
+```
+
+**What the houses are built of** has its texture, its relief and its weather from the first line: cut stone, rubble, plaster, boards, tiles, sheets of metal, canvas and panes. `age` says how weathered, `looks` changes one by its name, and `world.stuffs.materials` serves what you build yourself.
+
+```js
+import * as THREE from 'three';
+
+await createWorld({
+  ...place,
+  stuffs: { age: 0.9, looks: { rubble: { scale: 0.2 } } }, // an old damp town, its rubble of larger stones
+  build({ stuffs, worldGroup }) {
+    const well = new THREE.Mesh(new THREE.CylinderGeometry(1, 1.1, 1, 24), stuffs.surfaceMaterial({ kind: 'tri', tex: stuffs.texture('rubble'), scale: 0.4 }));
+    worldGroup.add(well); // the same stones, on a shape without colours of its own
   },
 });
 ```
@@ -278,7 +310,7 @@ await createWorld({
 
 The other families, tools and creatures among them, are in [Make a new kind](make-a-new-kind.md). Two worlds on one page keep a list each: `createKindList()` makes one, `defineKind(..., { list })` tells it, and `createWorld` takes it as `kinds`.
 
-**The sky** opens at an hour and lasts a day of so many minutes; `dayMinutes: 0` lets the hour stand still, `weather: false` keeps the sky clear. **A film** is rows too: the seconds, where the camera is and what it looks at, from the film's own place.
+**The sky** opens at an hour and lasts a day of so many minutes; `dayMinutes: 0` lets the hour stand still, `weather: false` keeps the sky clear, and `sees: 4000` thins the haze where the view goes over water or down from a height. **A film** is rows too: the seconds, where the camera is and what it looks at, from the film's own place.
 
 ```js
 const world = await createWorld({
@@ -306,7 +338,7 @@ A name, an option or a field of a row that is not there is told in one line, wit
 
 ## 4. Change the page
 
-The page comes with a title, a map (M), a search (`/`), settings (O), the controls (K), buttons for a finger, and a corner that tells the keys. What you add stands beside what is there.
+The page comes with a title, a map (M), a search (`/`), settings (O), the controls (K), buttons for a finger, and a corner that tells the keys, or on a phone what a finger does. What you add stands beside what is there.
 
 ```js
 let lanterns = true;
@@ -320,7 +352,7 @@ await createWorld({
 });
 ```
 
-**A page that is all picture** is `BARE_PAGE`: the keys at the bottom left and the small map at the top right, and neither title nor buttons. The small map or `M` opens the whole one, which is moved and zoomed by mouse, by touch and by the arrows, `+` and `-`; `Esc` closes it. On a phone the same corner tells what a finger does in place of the keys; `guide: { touches }` tells it in words of your own. The world opens at the first of its `views`, where the camera drifts slowly until somebody drags, taps or walks. The number keys lead from view to view, and so does the page's address (`#view=roofs`). A thing says what it is when it is tapped or looked at for a moment: each place within its `reach`, and whatever `tells.whatAt` answers for a point.
+**A page that is all picture** is `BARE_PAGE`: the keys at the bottom left and the small map at the top right, and neither title nor buttons. The small map or `M` opens the whole one, which is moved and zoomed by mouse, by touch and by the arrows, `+` and `-`; `Esc` closes it. On a phone the same corner tells what a finger does in place of the keys; `guide: { touches }` tells it in words of your own. The world opens at the first of its `views`, where the camera drifts slowly until somebody drags, taps or walks. The number keys lead from view to view, and so does the page's address (`#view=roofs`). A thing says what it is when it is tapped or looked at for a moment: each place within its `reach`, and whatever `tells.whatAt` answers for a point. A key of the world's own is a row of `keys`, told with the others: `keys: [['R', 'rain', () => world.sky.holdRain(1)]]`.
 
 ```js
 import { BARE_PAGE } from 'roamwright/rendering/world/world-parts.js';
@@ -473,38 +505,27 @@ await createWorld({
 
 People, animals, tools, ships, carts and houses to add are in the [catalogue](catalogue/whole.md).
 
-**A town of today** takes its light from the world's own sky by `createCityAir`: when its lamps burn, which windows are alight, how bright a room by a window is, how wet the streets are, and the sky with its clouds in every pane and car. Nothing else sets its hours.
+**A town of today** stands in a world by one call from its `build`: `standCityQuarter` raises the houses, streets and trees of a quarter, keeps visitors out of its walls, and takes its light from the world's own sky: when its lamps burn, which windows are alight, how wet the streets are and what they mirror. `quarterLand` is the ground under it, with its bounds, its river and its map.
 
 ```js
 import { planQuarter } from 'roamwright/geometry/towns/city-quarter.js';
-import { createPieceBatch } from 'roamwright/rendering/batches/piece-batch.js';
-import { createCityAir } from 'roamwright/rendering/towns/city-air.js';
-import { cityGlassUniforms } from 'roamwright/rendering/towns/city-glass.js';
-import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
-import { createCityQuarterView } from 'roamwright/rendering/towns/city-quarter-view.js';
-import { lightStreets } from 'roamwright/rendering/towns/street-light-map.js';
+import { quarterLand } from 'roamwright/geometry/towns/quarter-land.js';
+import { standCityQuarter } from 'roamwright/rendering/towns/city-in-world.js';
 
-const quarter = planQuarter({ seed: 7 }),
-  uniforms = cityUniforms(),
-  glassUniforms = cityGlassUniforms(uniforms, null);
-let view, air;
+const quarter = planQuarter({ seed: 7 });
+let city = null;
 await createWorld({
   name: 'The quarter',
   ...{ houses: false, people: false },
-  land: { size: 1600, heightAt: () => -0.3 },
-  build({ worldGroup: group, renderer, camera, sky }) {
-    view = createCityQuarterView({ group, quarter, uniforms, glassUniforms, Batch: createPieceBatch({ renderer, camera }) });
-    lightStreets(uniforms, { items: quarter.fittings.items, houses: quarter.houses });
-    air = createCityAir({ sky, uniforms: glassUniforms });
-  },
-  onFrame(seconds, { camera }) {
-    air.update();
-    view.update(camera.position);
-  },
+  land: () => quarterLand({ quarter, river: null }), // or how broad and how low a river is: `{ wide: 120, level: -4 }`
+  build: world => void (city = standCityQuarter({ world, quarter })),
+  onFrame: () => city.update(),
 });
 ```
 
-Another town has other habits and other walls: `createCityAir({ sky, uniforms: glassUniforms, awake: (hour, out) => out.fill(0.8) })` never sleeps, and `light: { front: [0.82, 0.8, 0.74] }` with `lampsBurn: dark => (dark > 0.9 ? 1 : 0)` is a town of white lime whose lamps wait for the night. One without windows or cars, a harbour wall or a ruin of concrete, gives its `cityUniforms` alone. `air.isDark()` tells the traffic when to light its lamps, and a river takes the hour by `river.light(air.water)`.
+Its river (`createCityRiver`), its traffic (`createCityTraffic`) and its people (`createStreetLife`) join it by a call each: `examples/modern-town/world.js` has them all on one page. A quarter on the outlines of a true map (`planMappedQuarter`) is given in the same way.
+
+Another town has other habits and other walls: `air: { awake: (hour, out) => out.fill(0.8) }` never sleeps, and `air: { light: { front: [0.82, 0.8, 0.74] }, lampsBurn: dark => (dark > 0.9 ? 1 : 0) }` is a town of white lime whose lamps wait for the night. A harbour wall or a ruin of concrete, without a quarter, takes the same light from `createCityAir`, given its `cityUniforms` alone. `city.air.isDark()` tells the traffic when to light its lamps, and a river takes the hour by `river.light(city.air.water)`.
 
 ## 6. Leave a part out, or make it yourself
 
@@ -581,7 +602,7 @@ It makes `site/`: every page with all it loads, minified, the shaders too, and e
 - **Your modules without a page:** `headlessModules` (`roamwright/tools/headless-modules.mjs`) imports them in Node, for a test or a tool that asks what they know.
 - **Looking and measuring without your own hands:** with the world served, `npx roamwright tool` lists about eighty ready tools: stills, two builds compared, what a frame costs, films, how a page loads. `npx roamwright tool shot --help` tells the words of one, and `npx roamwright tool shot valley` runs it and saves `out/valley.jpg`. A world of `createWorld` answers those that look from where the visitor begins, hold the hour, keep the quality or time frames of the picture there; the others travel to an address or play films, and ask more of the page (`window.ROAMWRIGHT`, `roamwright/runtime/pages/page-contract.js`). They open the page in a headless Chrome, so `npm install --save-dev playwright` and `npx playwright install chromium-headless-shell` once. A world that wants other values, or serves elsewhere, says so in one file that `roamwright.yaml` names (`tools:`, `roamwright/tools/run-tool.cjs`). `roamwright/tools/README.md` lists the functions below them, and the tools that read your code (`code-audit.mjs`: what nobody uses, what grew long, what no test names): `node node_modules/roamwright/tools/code-audit.mjs long src` runs as it is.
 - **A real place:** [From map data to a world](map-data.md).
-- **A town of today,** with cars, trams and a river: `examples/modern-town.js`. **A harbour with herds and ships:** `examples/small-world.js`.
+- **A town of today,** with cars, trams and a river: `examples/modern-town/world.js`. **A harbour with herds and ships:** `examples/small-world.js`.
 
 ## How much you write
 

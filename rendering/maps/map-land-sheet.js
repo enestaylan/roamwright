@@ -38,13 +38,16 @@ const SHEET_CSS = 600, // the sheet's width in CSS pixels at which a zoom is the
     ['street', 0],
   ];
 
-/** The colours of the ways and rivers drawn over a sheet, and of the dark edge beside each way, as CSS writes them. */
+/** The colours of the ways and rivers drawn over a sheet, of the dark edge beside each way, and of the places' names and the edge round their letters, as CSS writes
+ * them; `null` for the usual light names on a dark edge. */
 export const MAP_LINE_COLOURS = Object.freeze({
   river: '#5a9cc4',
   street: '#e6dcc0',
   kerb: 'rgba(40,32,22,.55)',
   road: '#ecd9a8',
   verge: 'rgba(30,22,14,.8)',
+  name: null,
+  halo: null,
 });
 
 // The scale bar's view when it stands above a page's footer, set in place each paint.
@@ -183,6 +186,7 @@ function paintLines(context, land, sheet, layers, v, colours) {
 function paintPlaces(context, land, sheet, layers, names, hits, zoom, options) {
   const at = loc => [sheet.X(loc.x), sheet.Z(loc.z)],
     picked = options.selection && options.selection.ref,
+    { colours } = options,
     named = land.locations.length <= FEW_PLACES;
   for (const loc of land.locations) {
     if (!options.placeOpen(loc)) continue;
@@ -201,13 +205,16 @@ function paintPlaces(context, land, sheet, layers, names, hits, zoom, options) {
   if (layers.regions)
     for (const loc of land.locations)
       if (options.placeOpen(loc) && loc.kind === 'region' && !(loc.zoom > zoom)) {
-        const p = names.on(spacedCaps(loc.name), ...at(loc), 13 * sheet.u, { italic: true, color: 'rgba(243,236,217,.82)' });
+        const p = names.on(spacedCaps(loc.name), ...at(loc), 13 * sheet.u, {
+          italic: true,
+          color: colours.name ?? 'rgba(243,236,217,.82)',
+        });
         if (p) hits.push({ x: p.x, y: p.y, r: 26 * sheet.u, loc });
       }
   if (layers.cities && (named || zoom >= DISTRICTS_FROM))
     for (const loc of land.locations)
       if (options.placeOpen(loc) && loc.kind === 'district') {
-        const p = names.on(loc.name, ...at(loc), SMALL_NAME * sheet.u, { italic: true, color: 'rgba(243,236,217,.9)' });
+        const p = names.on(loc.name, ...at(loc), SMALL_NAME * sheet.u, { italic: true, color: colours.name ?? 'rgba(243,236,217,.9)' });
         if (p) hits.push({ x: p.x, y: p.y, r: 20 * sheet.u, loc });
       }
   if (layers.landmarks)
@@ -265,7 +272,8 @@ function paintVisitor(context, sheet, layers, names, options) {
   }
   if (!layers.player) return;
   paintMapVisitor(context, px, py, sheet.u, options.visitor.yaw);
-  names.beside(options.hereLabel, px, py + 2 * sheet.u, 10.5 * sheet.u, { italic: true, color: '#ffffff', must: true, gap: -15 });
+  const color = options.colours.name ?? '#ffffff';
+  names.beside(options.hereLabel, px, py + 2 * sheet.u, 10.5 * sheet.u, { italic: true, color, must: true, gap: -15 });
 }
 
 /**
@@ -398,7 +406,7 @@ export function paintLandSheet(context, view, options) {
     for (const m of marks) if (m.space === land.id && markShown(m)) drawGlyph(context, 'scenes', sheet.X(m.x), sheet.Z(m.z), u * 0.8);
     return;
   }
-  const names = createMapLabelSet(context, width, height, u, { font }),
+  const names = createMapLabelSet(context, width, height, u, { font, ink: colours.name, halo: colours.halo ?? undefined }),
     zoom = ((k / u) * land.size) / SHEET_CSS, // the zoom this scale would be on a sheet of the usual size
     clusters = layers.scenes
       ? clusterMapPoints(
@@ -422,6 +430,7 @@ export function paintLandSheet(context, view, options) {
       placeOpen,
       hasDoorway,
       adrift,
+      colours,
     };
   hits.length = 0;
   // names keep off the marks, the scale bar and the north arrow

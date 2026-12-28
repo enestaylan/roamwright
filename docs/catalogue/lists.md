@@ -21,6 +21,35 @@ In `roads`.
 | `width`         | number                       | metres: 5 unless given                       |
 | `surface`       | `earth`, `cobbles`           | `earth` unless given                         |
 
+### An area of the land
+
+In `land.areas`.
+
+| Field    | Holds           | What it is                                                          |
+| -------- | --------------- | ------------------------------------------------------------------- |
+| `name`   | words           | for whoever reads the data                                          |
+| `points` | `[[x, z], ...]` | its outline, metres                                                 |
+| `x`      | number          | or its middle, to the east                                          |
+| `z`      | number          | and to the south                                                    |
+| `radius` | number          | and how far it reaches from there, metres                           |
+| `soft`   | number          | metres over which it passes into what lies round it: 3 unless given |
+| `dry`    | number          | 0 to 1: green, or cured to straw                                    |
+| `damp`   | number          | 0 to 1: rank and dark                                               |
+| `stony`  | number          | 0 to 1: its soil is stones                                          |
+| `worn`   | number          | 0 to 1: trodden until the earth lies bare                           |
+
+### A trodden way
+
+In `land.ways`.
+
+| Field           | Holds                        | What it is                                                         |
+| --------------- | ---------------------------- | ------------------------------------------------------------------ |
+| `name`          | words                        | for whoever reads the data                                         |
+| `line` (needed) | `[[x, z], ...]`, two or more | its points in order, metres                                        |
+| `width`         | number                       | metres: 1.1 unless given                                           |
+| `soft`          | number                       | metres over which the grass comes back beside it: 0.9 unless given |
+| `worn`          | number                       | 0 to 1: 1 unless given                                             |
+
 ### A house
 
 In `houses`.
@@ -74,6 +103,7 @@ In `people`, or `people.list`.
 | `z` (needed) | number                                                       | north is -z                                                                                        |
 | `name`       | words                                                        | what they are called: the search then finds them                                                   |
 | `rot`        | number                                                       | the way they face, radians: 0, as they are, faces +z                                               |
+| `does`       | `wait`, `talk`, `sell`, `buy`, `sit`, `ground`, `kneel`      | what they do where they stand: `wait` unless given; `ground` is to sit on it                       |
 | `walk`       | `[[x, z], ...]`                                              | the points they walk to and back from, `[[x, z], ...]`, stopping at each end                       |
 | `kind`       | `city`, `plain`, `camp`, `guard`, `mob`, `trooper`, `raider` | what people they are of, or one of your own by its name: `city` unless given                       |
 | `look`       | words                                                        | their clothes and cut of hair, by a name of the crowd's looks: as their people wear, else `walker` |
@@ -192,23 +222,37 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 
 `createWorldLand` of `rendering/world/world-land.js`.
 
-| Option        | What it is                                                                                          |
-| ------------- | --------------------------------------------------------------------------------------------------- |
-| `size`        | Side of the land in metres, round the origin.                                                       |
-| `heightAt`    | The ground's height, metres; hills round a level middle if not given.                               |
-| `hills`       | How high those hills are, metres; 0 for a plain.                                                    |
-| `keepLevel`   | Places `[x, z]`, besides the roads, round which they leave the ground level.                        |
-| `colorAt`     | Paints a point of the ground; `up` is 1 on the level and 0 on a cliff. Grass and rock if not given. |
-| `grass`       | The meadows, sRGB hex.                                                                              |
-| `rock`        | Where it is steep.                                                                                  |
-| `sand`        | The ground by the sea.                                                                              |
-| `shallows`    | The sea over its shallows.                                                                          |
-| `deep`        | The sea where it is deep.                                                                           |
-| `roadColours` | The colours of the roads and the grass beside them, as `createStreetSurfaces` takes them.           |
-| `sea`         | The height of a sea, metres; null for none.                                                         |
-| `bound`       | How far from the middle the visitor gets, metres; not quite to the land's edge if not given.        |
-| `seed`        | Decides what is left to chance; the world's own unless given.                                       |
-| `material`    | What the ground is drawn with, in the colours of its points.                                        |
+| Option        | What it is                                                                                                              |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `size`        | Side of the land in metres, round the origin.                                                                           |
+| `heightAt`    | The ground's height, metres; hills round a level middle if not given.                                                   |
+| `hills`       | How high those hills are, metres; 0 for a plain.                                                                        |
+| `keepLevel`   | Places `[x, z]`, besides the roads, round which they leave the ground level.                                            |
+| `country`     | What lies there where nothing else is said: `meadow`, `steppe`, `lawn`, `heath` or `waste` (`COUNTRIES`).               |
+| `areas`       | Rows of `AREA_FIELDS`: what of it is `dry`, `damp`, `stony` or `worn`.                                                  |
+| `ways`        | Rows of `WAY_FIELDS`: paths that feet have trodden over it, unlike `roads`, which were laid.                            |
+| `tones`       | Colours of its soil over the country's, sRGB hex: `grass`, `straw`, `earth`, `stones`, `rock`, `sand`.                  |
+| `colorAt`     | Paints the ground by hand instead, point by point, and no grass grows; `up` is 1 on the level and 0 on a cliff.         |
+| `shallows`    | The sea over its shallows.                                                                                              |
+| `deep`        | The sea where it is deep.                                                                                               |
+| `roadColours` | The colours of the roads and the grass beside them, as `createStreetSurfaces` takes them.                               |
+| `sea`         | The height of a sea, metres; null for none.                                                                             |
+| `bound`       | How far from the middle the visitor gets, metres; not quite to the land's edge if not given.                            |
+| `rim`         | How far from the middle the haze closes over the land's end, metres; 0 where the world lays lands of its own beyond it. |
+| `seed`        | Decides what is left to chance; the world's own unless given.                                                           |
+| `material`    | What the ground is drawn with instead.                                                                                  |
+
+### stuffs
+
+`createBuildingStuffs` of `rendering/towns/building-stuffs.js`.
+
+| Option    | What it is                                                                                |
+| --------- | ----------------------------------------------------------------------------------------- |
+| `seed`    | Another seed, other stones in the walls.                                                  |
+| `age`     | 0, a town just built, to 1, one long weathered in a damp air: the moss on its stone.      |
+| `looks`   | Over `STUFF_LOOKS`, by the stuff's name: `{ rubble: { scale: 0.22 } }` for larger stones. |
+| `dust`    | The dust of its streets on the feet of its walls, linear, as GLSL.                        |
+| `surface` | More for `createSurfaceMaterialFactory`: a world's own cloud shadows, lamps ...           |
 
 ### houses
 
@@ -221,8 +265,8 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 | `walls`     | What the walls are given in turn, sRGB hex.                                            |
 | `roofs`     | What the roofs are given in turn, sRGB hex.                                            |
 | `seed`      | Decides what the rows leave out.                                                       |
-| `lamplight` | What the windows shine with at night, sRGB hex.                                        |
-| `materials` | Materials by the kit's kinds, over its own.                                            |
+| `lamplight` | What the windows shine with at night, sRGB hex; lamps of oil and candles unless given. |
+| `materials` | Materials by the kit's kinds, over those.                                              |
 
 ### machines
 
@@ -258,35 +302,47 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 | `clearAt` | Whether a tree may stand there.                                       |
 | `seed`    | Decides what is left to chance; the world's own unless given.         |
 
+### grass
+
+`growGrass` of `rendering/plants/grass-about.js`.
+
+| Option    | What it is                                                                                                                    |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `flowers` | What flowers where it is `damp`, `fair` and `dry`, by the names of `HERBS`; null for none; what the country has unless given. |
+| `reach`   | How many times as far as usual each ring of it stands, from the inmost.                                                       |
+| `clearAt` | Where grass may stand: not on a road that was laid, nor in a house.                                                           |
+| `seed`    | Other grass; the world's own unless given.                                                                                    |
+
 ### people
 
 `standWorldPeople` of `rendering/world/world-people.js`.
 
-| Option         | What it is                                                                               |
-| -------------- | ---------------------------------------------------------------------------------------- |
-| `count`        | How many more, planned along the roads: 20, or none beside a list, unless given.         |
-| `list`         | People told one by one: rows of `PERSON_FIELDS`.                                         |
-| `clothes`      | Colours of their clothes.                                                                |
-| `kind`         | What people they are, where a row does not say: one of `PEOPLES`, or of the world's own. |
-| `clearAt`      | Whether one may stand there.                                                             |
-| `seed`         | Decides what is left to chance; the world's own unless given.                            |
-| `crowds`       | More for `createCrowdSystem`: looks, skins, hair, materials ...                          |
-| `createCrowds` | Another maker of crowds.                                                                 |
+| Option         | What it is                                                                                                                                                         |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `count`        | How many more, planned along the roads: 20, or none beside a list, unless given.                                                                                   |
+| `list`         | People told one by one: rows of `PERSON_FIELDS`.                                                                                                                   |
+| `clothes`      | Colours of their clothes.                                                                                                                                          |
+| `kind`         | What people they are, where a row does not say: one of `PEOPLES`, or of the world's own.                                                                           |
+| `clearAt`      | Whether one may stand there.                                                                                                                                       |
+| `seed`         | Decides what is left to chance; the world's own unless given.                                                                                                      |
+| `crowds`       | More for `createCrowdSystem`: looks, skins, hair, materials ...                                                                                                    |
+| `createCrowds` | Another maker of crowds: `dressedPeople` (dressed-people.js), for people in clothes of the world's own. It is told all that `createCrowdSystem` is, and `workers`. |
 
 ### sky
 
 `createWorldSky` of `rendering/world/world-sky.js`.
 
-| Option       | What it is                                                                       |
-| ------------ | -------------------------------------------------------------------------------- |
-| `hour`       | The hour it opens at, 0 to 24.                                                   |
-| `dayMinutes` | How long a day of the world lasts; 0 lets the hour stand still.                  |
-| `weather`    | What the space has where it says nothing itself; `false` for a sky always clear. |
-| `clouds`     | How finely the clouds are drawn; `setClouds` changes it.                         |
-| `wind`       | As `createWind` takes it.                                                        |
-| `palette`    | Colours over `DEFAULT_SKY_PALETTE` (rendering/sky/day-cycle-defaults.js).        |
-| `day`        | More for `createDayCycle`: `orbit`, `lighting`, `shadow`, `defaultRidges` ...    |
-| `seed`       | Decides what is left to chance; the world's own unless given.                    |
+| Option       | What it is                                                                                                                                                                    |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `hour`       | The hour it opens at, 0 to 24.                                                                                                                                                |
+| `dayMinutes` | How long a day of the world lasts; 0 lets the hour stand still.                                                                                                               |
+| `weather`    | What the space has where it says nothing itself; `false` for a sky always clear.                                                                                              |
+| `clouds`     | How finely the clouds are drawn; `setClouds` changes it.                                                                                                                      |
+| `sees`       | How far one sees by a dry day, metres: there the haze leaves a twentieth of what stands. A place that lives by its view, over water or from a height, wants several thousand. |
+| `wind`       | As `createWind` takes it.                                                                                                                                                     |
+| `palette`    | Colours over `DEFAULT_SKY_PALETTE` (rendering/sky/day-cycle-defaults.js).                                                                                                     |
+| `day`        | More for `createDayCycle`: `orbit`, `lighting`, `shadow`, `defaultRidges` ...                                                                                                 |
+| `seed`       | Decides what is left to chance; the world's own unless given.                                                                                                                 |
 
 ### picture
 
@@ -389,26 +445,26 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 
 `createWorldMap` of `rendering/maps/world-map.js`.
 
-| Option       | What it is                                                                                                                                                                                                                          |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `colours`    | Its colours: of its ground, water and houses, sRGB 0 to 255, over `MAP_LAND_COLOURS`, and of its rivers and ways, as CSS writes them, over `MAP_LINE_COLOURS`.                                                                      |
-| `atlas`      | The sheet of a world of several lands (`rendering/maps/map-world-sheet.js` paints one): its size in its own units, its painting `(context, view)`, its legend's rows and a line over them, and what readies it ahead of time.       |
-| `legend`     | The rows of a land's legend, `{ id, label, group, note, only }`: `only` the id of the one land that has it.                                                                                                                         |
-| `legendMore` | Rows after them, with their heading; each is switched on when its land's legend is first written.                                                                                                                                   |
-| `shadeOf`    | The colour of a baked land's sheet at a point of its grid: with it the legend shows swatches of the ground.                                                                                                                         |
-| `groups`     | The list's groups (`rendering/maps/map-list.js`), in place of those by `group` or kind.                                                                                                                                             |
-| `listWords`  | Over `PLACE_LIST_WORDS`.                                                                                                                                                                                                            |
-| `words`      | What the map says, in the world's language.                                                                                                                                                                                         |
-| `sheet`      | More for `paintLandSheet`: marks, figures, works.                                                                                                                                                                                   |
-| `hooks`      | Rules of `createMapPanel` in place of the map's own (`spot`, `selectionOf`, `go`, `hereLand` ...); `goTo` and `show` likewise for a row of the list.                                                                                |
-| `drawGlyph`  | Draws a glyph by its name, for a world with some of its own.                                                                                                                                                                        |
-| `font`       | The sheets' letters.                                                                                                                                                                                                                |
-| `key`        | The key that opens and shuts it, as `KeyboardEvent.code` writes it.                                                                                                                                                                 |
-| `mini`       | The small map: made, not made, made in another corner or as wide as so many pixels, or the page's own canvas. The page's style may set its width (`--wm-mini`) and how far from the page's top or foot it stands (`--wm-mini-top`). |
-| `credits`    | Whose data the map is made of, told at the foot of the open map, as open data asks.                                                                                                                                                 |
-| `read`       | Opens a place's article; without it there is no such button.                                                                                                                                                                        |
-| `hasArticle` | Whether a place has one: all have unless told.                                                                                                                                                                                      |
-| `travel`     | Takes the visitor there; the visitor's own `arrive` unless given. Without either, nothing offers a way.                                                                                                                             |
+| Option       | What it is                                                                                                                                                                                                                             |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `colours`    | Its colours: of its ground, water and houses, sRGB 0 to 255, over `MAP_LAND_COLOURS`, and of its rivers and ways, as CSS writes them, over `MAP_LINE_COLOURS`. On pale ground the names are dark unless `name` and `halo` say another. |
+| `atlas`      | The sheet of a world of several lands (`rendering/maps/map-world-sheet.js` paints one): its size in its own units, its painting `(context, view)`, its legend's rows and a line over them, and what readies it ahead of time.          |
+| `legend`     | The rows of a land's legend, `{ id, label, group, note, only }`: `only` the id of the one land that has it.                                                                                                                            |
+| `legendMore` | Rows after them, with their heading; each is switched on when its land's legend is first written.                                                                                                                                      |
+| `shadeOf`    | The colour of a baked land's sheet at a point of its grid: with it the legend shows swatches of the ground.                                                                                                                            |
+| `groups`     | The list's groups (`rendering/maps/map-list.js`), in place of those by `group` or kind.                                                                                                                                                |
+| `listWords`  | Over `PLACE_LIST_WORDS`.                                                                                                                                                                                                               |
+| `words`      | What the map says, in the world's language.                                                                                                                                                                                            |
+| `sheet`      | More for `paintLandSheet`: marks, figures, works.                                                                                                                                                                                      |
+| `hooks`      | Rules of `createMapPanel` in place of the map's own (`spot`, `selectionOf`, `go`, `hereLand` ...); `goTo` and `show` likewise for a row of the list.                                                                                   |
+| `drawGlyph`  | Draws a glyph by its name, for a world with some of its own.                                                                                                                                                                           |
+| `font`       | The sheets' letters.                                                                                                                                                                                                                   |
+| `key`        | The key that opens and shuts it, as `KeyboardEvent.code` writes it.                                                                                                                                                                    |
+| `mini`       | The small map: made, not made, made in another corner or as wide as so many pixels, or the page's own canvas. The page's style may set its width (`--wm-mini`) and how far from the page's top or foot it stands (`--wm-mini-top`).    |
+| `credits`    | Whose data the map is made of, told at the foot of the open map, as open data asks.                                                                                                                                                    |
+| `read`       | Opens a place's article; without it there is no such button.                                                                                                                                                                           |
+| `hasArticle` | Whether a place has one: all have unless told.                                                                                                                                                                                         |
+| `travel`     | Takes the visitor there; the visitor's own `arrive` unless given. Without either, nothing offers a way.                                                                                                                                |
 
 ### search
 
