@@ -36,7 +36,7 @@ import { HEAD_WALLS, LEVELS, NEAR, QUAY_LINE } from './karakoy.js';
 import { hill, landOptions } from './land.js';
 import { SHRINES } from './outlines.js';
 import { places, views } from './place.js';
-import { BRIDGE, LANDING, bridgeDecks, quayGarlands } from './quay.js';
+import { BRIDGE, LANDING, bridgeDecks, quayGarlands, roadwayAt } from './quay.js';
 import { soundsOfTown } from './sounds.js';
 import { garlandsOf } from './square.js';
 import { queueRopes, raiseTower, towerFloods } from './tower.js';
@@ -49,7 +49,11 @@ const PEOPLED = [[0, -26], [-40, -48], [31, 0], [-30, 5], [24, 30], [-40, 408], 
 const uniforms = cityUniforms(),
   glassUniforms = cityGlassUniforms(uniforms, null),
   solid = createCityMaterial(uniforms);
-laySlopingStreets(uniforms, { heightAt: hill.heightAt, x: NEAR.x0, z: NEAR.z0, width: NEAR.x1 - NEAR.x0, depth: NEAR.z1 - NEAR.z0 });
+// how high the streets lie, down to the water and over the bridge, for the light and the wet on them
+laySlopingStreets(uniforms, {
+  heightAt: (x, z) => roadwayAt(x, z) ?? (z < NEAR.z1 ? hill.heightAt(x, z) : 0),
+  ...{ x: NEAR.x0, z: NEAR.z0, width: NEAR.x1 - NEAR.x0, depth: 1088 },
+});
 
 // The bridge over the Golden Horn, its rooms under the roadway and its anglers.
 function raiseBridge(group) {

@@ -14,7 +14,7 @@ import { trackLine } from 'roamwright/geometry/towns/tram-line.js';
 import { FERRY_FORMS } from 'roamwright/geometry/vehicles/ferry.js';
 import { boatsAlong } from 'roamwright/rendering/vehicles/moored-boats.js';
 import { BRIDGES } from '../galata-ground/map.js';
-import { LEVELS, QUAY_LINE, byBridge } from './karakoy.js';
+import { CAUSEWAY, LEVELS, QUAY_LINE, byBridge } from './karakoy.js';
 
 const chance = createHash(61),
   hash = (a, b, c = 0) => chance(a, b, c);
@@ -79,9 +79,14 @@ export const LANES = [
     every: 11,
     pace: 8,
   },
-  { line: TRAM, out: 1.7, kinds: ['tram'], every: 105, stops: [LENGTH + 58], pace: 9 },
-  { line: back(TRAM), out: 1.7, kinds: ['tram'], every: 105, stops: [lengthOf(TRAM) - LENGTH - 26], pace: 9 },
+  { line: TRAM, out: 1.7, kinds: ['tram'], every: 62, stops: [LENGTH + 58], pace: 9 },
+  { line: back(TRAM), out: 1.7, kinds: ['tram'], every: 62, stops: [lengthOf(TRAM) - LENGTH - 26], pace: 9 },
 ];
+const alongAndOut = (x, z) => {
+  const [dx, dz] = [x - start[0], z - start[1]],
+    [ax, az] = [(end[0] - start[0]) / LENGTH, (end[1] - start[1]) / LENGTH];
+  return [dx * ax + dz * az, Math.abs(dz * ax - dx * az)];
+};
 /**
  * Whether a place lies on the bridge.
  * @param {number} x - Metres east of the tower's square.
@@ -89,10 +94,18 @@ export const LANES = [
  * @returns {boolean} True between its two rails.
  */
 export const isBridge = (x, z) => {
-  const [dx, dz] = [x - start[0], z - start[1]],
-    [ax, az] = [(end[0] - start[0]) / LENGTH, (end[1] - start[1]) / LENGTH],
-    along = dx * ax + dz * az;
-  return along > 0 && along < LENGTH && Math.abs(dz * ax - dx * az) < BRIDGES.galata.width / 2;
+  const [along, out] = alongAndOut(x, z);
+  return along > 0 && along < LENGTH && out < BRIDGES.galata.width / 2;
+};
+/**
+ * The height of the roadway where a place lies on the bridge or on the walled way to it, a step beyond the rails too; for the lamps, whose light falls on what lies there.
+ * @param {number} x - Metres east of the tower's square.
+ * @param {number} z - Metres south of it.
+ * @returns {number | null} Metres over the sea; `null` anywhere else.
+ */
+export const roadwayAt = (x, z) => {
+  const [along, out] = alongAndOut(x, z);
+  return along > CAUSEWAY.from && along < LENGTH && out < BRIDGES.galata.width / 2 + 2 ? LEVELS.bridge : null;
 };
 
 /** The tram's rails: the bridge has its own. */
