@@ -30,10 +30,18 @@ The land has a hole where the building stands: `layGround({ holes: [groundUnder(
 `standWorldPremises` does all of the above for the buildings of a world: their panes and rooms follow the world's sky and hour, their doors its visitor. The land is one that is laid out (`createLaidLand`), with a hole for each. Its `kit` takes what `createWalkInKit` does: `through` is how much of the sun's own light the panes let in, `dayWindow` how much of the sky's.
 
 ```js
+import { groundUnder } from 'roamwright/geometry/premises/building-plan.js';
 import { createWorld } from 'roamwright/rendering/world/world.js';
 import { createLaidLand } from 'roamwright/rendering/world/laid-land.js';
 import { standWorldPremises } from 'roamwright/rendering/world/world-premises.js';
 
+const readingRoom = {
+  name: 'Reading room',
+  at: [-6, -4],
+  outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
+  storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [6, 8], wide: 1.8, leaves: 2 }] } }],
+};
+const plans = [readingRoom];
 let premises;
 await createWorld({
   name: 'The square',

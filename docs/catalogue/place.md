@@ -1249,10 +1249,16 @@ console.log(typeof doors);
 import { createWorld } from 'roamwright/rendering/world/world.js';
 import { standWorldPremises } from 'roamwright/rendering/world/world-premises.js';
 
+const school = {
+  name: 'School',
+  at: [0, 0],
+  outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
+  storeys: [{ height: 3.4, rooms: { name: 'class', use: 'classroom', doors: [{ at: [6, 8], wide: 1.2 }] } }],
+};
 let premises;
 await createWorld({
   name: 'The square',
-  build: world => (premises = standWorldPremises(world, { plans: [townHall, school] })),
+  build: world => (premises = standWorldPremises(world, { plans: [school] })),
   onFrame: seconds => premises?.update(seconds),
 });
 ```
