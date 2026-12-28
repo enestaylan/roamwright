@@ -10,9 +10,10 @@ import * as marmara from './buildings/marmara.js';
 import * as rectorate from './buildings/rectorate-ea.js';
 import * as sa from './buildings/sa.js';
 import * as saygun from './buildings/saygun.js';
+import * as v from './buildings/v.js';
 
 /** The files by their names: what makes a closed body give way to a building with rooms. */
-export const BUILDINGS = { eb, ee, marmara, 'rectorate-ea': rectorate, sa, saygun };
+export const BUILDINGS = { eb, ee, marmara, 'rectorate-ea': rectorate, sa, saygun, v };
 
 /** The plan of every one of them, each with what stands round it: for the ground (`campusGround`) and for `standWorldPremises`. */
 export const plans = Object.values(BUILDINGS).flatMap(file =>
