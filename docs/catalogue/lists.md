@@ -447,7 +447,7 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 | `sub`      | A line under it.                                                                            |
 | `parts`    | What the world is made of (books, islands), in a numbered column.                           |
 | `credits`  | A line that says what the world is after, and the rest behind a word (`titleHtml`).         |
-| `hints`    | The keys and what they do, line by line.                                                    |
+| `hints`    | Lines of its own in place of the page's keys, `[keys, what they do]`.                       |
 | `links`    | Small links under it all.                                                                   |
 | `opening`  | What the bar says before the first step.                                                    |
 | `light`    | Dark letters on a bright picture, or bright ones on a dark one (`TITLE_LIGHTS`).            |

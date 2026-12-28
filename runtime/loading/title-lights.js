@@ -14,12 +14,16 @@
 const CREAM = '0 0 10px rgba(252, 247, 236, 0.95), 0 0 2px rgba(252, 247, 236, 0.9)',
   DUSK = '0 0 12px rgba(10, 12, 28, 0.85), 0 0 2px rgba(10, 12, 28, 0.8)';
 
-const veil = colour => ({ x: 0.5, y: 0.47, radius: 0.34, stops: [[0, `rgba(${colour}, 0.5)`], [0.55, `rgba(${colour}, 0.3)`], [1, `rgba(${colour}, 0)`]] }); // prettier-ignore
+// A soft ground behind the words, wide and low as they stand, so that whatever is drawn there leaves them easy to read.
+const veil = colour => ({
+  ...{ x: 0.5, y: 0.52, radius: 0.36, flat: 0.62 },
+  stops: [[0, 0.76], [0.5, 0.7], [0.72, 0.42], [1, 0]].map(([at, share]) => [at, `rgba(${colour}, ${share})`]), // prettier-ignore
+});
 
 /** Each light by its name: `theme` over the page's (`PAGE_THEME`), `look` as `title-style.js` names it, `backdrop` for `createTitleBackdrop`. */
 export const TITLE_LIGHTS = Object.freeze({
   day: Object.freeze({
-    theme: { text: '#1f2a2c', dim: '#4a5657', accent: '#1d6f62', line: 'rgba(31, 42, 44, 0.24)' },
+    theme: { text: '#1f2a2c', dim: '#3a4748', accent: '#1d6f62', line: 'rgba(31, 42, 44, 0.24)' },
     look: {
       '--tt-ground': '#ddd3c0',
       '--tt-halo': CREAM,

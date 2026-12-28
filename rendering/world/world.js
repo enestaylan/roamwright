@@ -518,6 +518,7 @@ export async function createWorld(options = {}) {
       touches: options.tells ? [['Tap', say.tells]] : [],
     });
     for (const each of PAGE_PARTS) world[each] = world.page[each];
+    world.title?.tellKeys?.(world.page.keys);
     world.names =
       (places.length &&
         makes.names?.({

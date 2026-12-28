@@ -668,7 +668,7 @@ page.show(); // the visitor is in
 page.update(1 / 60, sky.env.day); // each frame, and how light the day is
 ```
 
-**Gives back:** `element`, hidden until `show()`; `map`, `search`, `settings`, `controls`, `guide` and `buttons`, null where there is none; `update(seconds)`; `dispose()`. **Ends:** `dispose()`.
+**Gives back:** `element`, hidden until `show()`; `keys`, all that are told, line by line; `map`, `search`, `settings`, `controls`, `guide` and `buttons`, null where there is none; `update(seconds)`; `dispose()`. **Ends:** `dispose()`.
 
 ## A panel over the world that opens with a key and shuts with Esc
 
@@ -885,7 +885,7 @@ const title = createWorldTitle({ name: 'Haven', sub: 'A small town by the water'
 title.isOpen(); // true until the world stands
 ```
 
-**Gives back:** As `createTitleWays` gives it.
+**Gives back:** As `createTitleWays` gives it, and `tellKeys(rows)`, which puts the rows of the page's corner on it once the world knows them all.
 
 ## A tool or a journey that goes on once something else has happened
 

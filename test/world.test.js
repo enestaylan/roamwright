@@ -106,6 +106,17 @@ test('the title tells each step on its one bar and goes by itself once the first
   assert.equal(world.visitor.going(), 'walk');
 });
 
+test('the title tells the keys of the page’s corner, the world’s own among them, unless it has lines of its own', async () => {
+  const linesOf = element => element.querySelectorAll('b').map(({ textContent }) => textContent),
+    world = await createWorld({ ...street, title: {}, keys: [['R', 'rain', () => {}]] });
+  assert.ok(linesOf(world.title.element).some(line => line.includes('R')));
+  assert.deepEqual(linesOf(world.title.element), linesOf(world.guide.element));
+  world.dispose();
+  const own = await createWorld({ ...street, title: { hints: [['Any key', 'go on']] } });
+  assert.deepEqual(linesOf(own.title.element), ['Any key']);
+  own.dispose();
+});
+
 test('a world that goes on raising houses by its frames keeps its title until they stand', async () => {
   const world = await createWorld({
     ...street,

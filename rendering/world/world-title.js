@@ -11,7 +11,9 @@
  * @need a title that tells how the world is made and goes over into it
  * @module
  */
+import { linesHtml } from '../../runtime/loading/title-markup.js';
 import { createTitleWays } from '../../runtime/loading/title-ways.js';
+import { joinSingleKeys } from '../../runtime/pages/key-guide.js';
 import { openTitle } from '../pages/open-title.js';
 
 /**
@@ -23,7 +25,7 @@ import { openTitle } from '../pages/open-title.js';
  * @param {string} [options.sub=''] A line under it.
  * @param {ReadonlyArray<string>} [options.parts=[]] What the world is made of (books, islands), in a numbered column.
  * @param {object | null} [options.credits=null] A line that says what the world is after, and the rest behind a word (`titleHtml`).
- * @param {ReadonlyArray<readonly [string, string]>} [options.hints=TITLE_WORDS.hints] The keys and what they do, line by line.
+ * @param {ReadonlyArray<readonly [string, string]>} [options.hints] Lines of its own in place of the page's keys, `[keys, what they do]`.
  * @param {ReadonlyArray<{ name: string, href: string }>} [options.links=[]] Small links under it all.
  * @param {string} [options.opening='Opening the page'] What the bar says before the first step.
  * @param {'day' | 'night'} [options.light='day'] Dark letters on a bright picture, or bright ones on a dark one (`TITLE_LIGHTS`).
@@ -40,7 +42,7 @@ import { openTitle } from '../pages/open-title.js';
  * @param {(error: Error) => string | void} [options.onFail] Called when the world could not be made; a text it gives is said in place of `failed`.
  * @param {number} [options.fadeMs=900] How long it takes to fade over the finished picture, milliseconds.
  * @param {object} [options.host=globalThis] The browser's window.
- * @returns {object} As `createTitleWays` gives it.
+ * @returns {object} As `createTitleWays` gives it, and `tellKeys(rows)`, which puts the rows of the page's corner on it once the world knows them all.
  */
 export function createWorldTitle({
   go,
@@ -69,6 +71,10 @@ export function createWorldTitle({
   if (!waits) void page.choose(enter);
   return {
     ...page,
+    tellKeys(rows) {
+      const lines = element.querySelector('.tt-keys'); // none where the title has lines of its own
+      if (lines) lines.innerHTML = linesHtml(joinSingleKeys(rows));
+    },
     dispose() {
       page.dispose();
       element.remove();

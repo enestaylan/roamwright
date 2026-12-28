@@ -14,25 +14,23 @@
  */
 import { PAGE_BASE_CSS } from '../pages/page-base.js';
 import { addPageStyle, themeRule } from '../pages/page-theme.js';
+import { PAGE_KEYS, WALK_AND_FLY_KEYS } from '../pages/key-guide.js';
 import { titleLight } from './title-lights.js';
 import { titleHtml } from './title-markup.js';
 import { TITLE_CSS } from './title-style.js';
 
-/** What a title says unless its world does: the keys that lead about in it, and what stands on the bar before the first step. */
+/** What a title says unless its world does: the keys that lead about in it, the same rows as in the page's corner, and what stands on the bar first. */
 export const TITLE_WORDS = Object.freeze({
   opening: 'Opening the page',
-  hints: Object.freeze([
-    Object.freeze(['WASD + mouse', 'walk and look']),
-    Object.freeze(['F · Shift · Space / Q', 'fly or walk · faster · rise / sink']),
-    Object.freeze(['M · / · O', 'map · search · settings']),
-  ]),
+  keys: Object.freeze([...WALK_AND_FLY_KEYS, PAGE_KEYS.map, PAGE_KEYS.search, PAGE_KEYS.settings]),
 });
 
 /**
  * A title as text, for the page's head and for its body.
  *
  * @param {object} title What `titleHtml` takes, but for its `bar` and `canvas`, and:
- * @param {ReadonlyArray<readonly [string, string]>} [title.hints=TITLE_WORDS.hints] The keys and what they do, line by line.
+ * @param {ReadonlyArray<readonly [string, string]>} [title.hints] Lines of its own in place of the keys; an empty list for none.
+ * @param {ReadonlyArray<readonly [string, string]>} [title.keys=TITLE_WORDS.keys] The rows of the page's corner, until the world tells its own.
  * @param {string} [title.opening] What the bar says until the world tells its first step.
  * @param {'day' | 'night'} [title.light='day'] The light its words are read in (`TITLE_LIGHTS`): dark on a bright sky, or bright on a dark one.
  * @param {Partial<typeof import('../pages/page-theme.js').PAGE_THEME>} [title.theme={}] The title's own colours and letters over the light's.
@@ -46,7 +44,8 @@ export function titleText({
   light = 'day',
   theme = {},
   look = {},
-  hints = TITLE_WORDS.hints,
+  hints,
+  keys = hints ? [] : TITLE_WORDS.keys,
   backdrop = {},
   ...title
 }) {
@@ -54,7 +53,7 @@ export function titleText({
     sky = backdrop?.layers?.find?.(layer => layer.kind === 'sky')?.stops,
     ground = sky && { '--tt-ground': `linear-gradient(${sky.map(([at, colour]) => `${colour} ${at * 100}%`).join(', ')})` };
   return {
-    html: titleHtml({ ...title, hints, bar: opening, canvas: !!backdrop }),
+    html: titleHtml({ ...title, hints, keys, bar: opening, canvas: !!backdrop }),
     styles: [
       ['pg-style', PAGE_BASE_CSS],
       ['tt-style', TITLE_CSS],

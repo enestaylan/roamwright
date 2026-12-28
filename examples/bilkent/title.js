@@ -25,12 +25,20 @@ export const TITLE = {
         ...{ depth: 4, base: 0.83, deep: 0.18 },
         climb: [[0, 0.03], [0.2, 0.075], [0.42, 0.1], [0.62, 0.09], [0.82, 0.06], [1, 0.03]], // prettier-ignore
         of: [
-          { form: 'trees', count: 40, high: [0.03, 0.055], kinds: ['round', 'pine', 'poplar'], leaves: LEAVES },
+          { form: 'trees', count: 40, high: [0.03, 0.055], kinds: ['oval', 'pine', 'poplar', 'round'], leaves: LEAVES },
           { form: 'blocks', at: [[0.13, 0.13, 4], [0.29, 0.12, 5], [0.455, 0.15, 5], [0.63, 0.13, 6], [0.79, 0.14, 4], [0.95, 0.1, 5]], walls: STONE, foot: 0.05 }, // prettier-ignore
           'ground',
-          { form: 'trees', count: 34, high: [0.026, 0.05], foot: 0.022, drop: 0.012, kinds: ['round', 'round', 'pine'], leaves: LEAVES },
+          { form: 'trees', count: 34, high: [0.026, 0.05], foot: 0.022, drop: 0.012, kinds: ['broad', 'oval', 'pine'], leaves: LEAVES },
           { form: 'blocks', at: [[0.06, 0.15, 3], [0.23, 0.12, 3], [0.37, 0.1, 4], [0.72, 0.15, 3], [0.9, 0.17, 4]], walls: STONE, foot: 0.04, storey: 0.0195 }, // prettier-ignore
-          { form: 'trees', count: 26, high: [0.034, 0.06], foot: 0.052, drop: 0.016, kinds: ['round', 'pine', 'round'], leaves: LEAVES },
+          {
+            form: 'trees',
+            count: 26,
+            high: [0.034, 0.06],
+            foot: 0.052,
+            drop: 0.016,
+            kinds: ['oval', 'pine', 'broad', 'round'],
+            leaves: LEAVES,
+          },
         ],
         ground: ['#a9ac78', '#b7ac82'],
       },
@@ -41,7 +49,7 @@ export const TITLE = {
         climb: [[0, 0.03], [0.3, 0.02], [0.5, 0.016], [0.7, 0.02], [1, 0.034]], // prettier-ignore
         of: [
           'ground',
-          { form: 'statue', x: 0.8, high: 0.17, foot: 0.012 },
+          { form: 'statue', x: 0.8, high: 0.2, foot: 0.012, pillar: 0.52 },
           {
             form: 'trees',
             from: -0.02,
@@ -49,10 +57,10 @@ export const TITLE = {
             count: 6,
             high: [0.09, 0.15],
             foot: 0.02,
-            kinds: ['round', 'pine', 'round'],
+            kinds: ['broad', 'pine', 'oval'],
             leaves: LEAVES,
           },
-          { form: 'trees', from: 0.9, to: 1.03, count: 3, high: [0.09, 0.14], foot: 0.02, kinds: ['round', 'pine'], leaves: LEAVES },
+          { form: 'trees', from: 0.9, to: 1.03, count: 3, high: [0.09, 0.14], foot: 0.02, kinds: ['broad', 'pine'], leaves: LEAVES },
         ],
         ground: ['#d9cdb4', '#c4b596'],
       },

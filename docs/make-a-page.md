@@ -8,7 +8,7 @@ Every world opens with a title over a drawn picture of its own, and tells there 
 
 ## The title
 
-With nothing passed, the title has the world's name, the keys, a loading bar and a sky with mountains. A line over it and one under it make it yours:
+With nothing passed, the title has the world's name, the same keys as the page's corner, a loading bar and a sky with mountains. A line over it and one under it make it yours:
 
 ```js
 await createWorld({
@@ -17,21 +17,21 @@ await createWorld({
 });
 ```
 
-| Field         | What it is                                                                  | By default                        |
-| ------------- | --------------------------------------------------------------------------- | --------------------------------- |
-| `name`        | the world's name                                                            | the world's own                   |
-| `over`, `sub` | a small line over it, and one under it                                      | none                              |
-| `parts`       | what the world is made of (books, islands), as a numbered column            | none                              |
-| `hints`       | the keys and what they do, `[keys, what]`                                   | walk, fly, map, search, settings  |
-| `credits`     | what the world is after: one line, and the rest behind a word               | none                              |
-| `links`       | small links, `{ name, href }`                                               | none                              |
-| `light`       | `'day'`: dark letters on a bright sky. `'night'`: bright ones on a dark sky | `'day'`                           |
-| `theme`       | its colours and letters, over those of the light                            | `TITLE_LIGHTS`                    |
-| `look`        | any other property of its style, by its full name (`--tt-size`)             | `TITLE_CSS`                       |
-| `backdrop`    | the picture behind it; `false` for none                                     | a clear morning over mountains    |
-| `opening`     | what the bar says before the first step                                     | Opening the page                  |
-| `waits`       | whether the visitor presses a button to come in                             | `false`: the title goes by itself |
-| `fadeMs`      | how long it takes to go                                                     | 900                               |
+| Field         | What it is                                                                            | By default                                      |
+| ------------- | ------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| `name`        | the world's name                                                                      | the world's own                                 |
+| `over`, `sub` | a small line over it, and one under it                                                | none                                            |
+| `parts`       | what the world is made of (books, islands), as a numbered column                      | none                                            |
+| `hints`       | lines of its own in place of the keys, `[keys, what they do]`; an empty list for none | the rows of the page's corner, `createKeyGuide` |
+| `credits`     | what the world is after: one line, and the rest behind a word                         | none                                            |
+| `links`       | small links, `{ name, href }`                                                         | none                                            |
+| `light`       | `'day'`: dark letters on a bright sky. `'night'`: bright ones on a dark sky           | `'day'`                                         |
+| `theme`       | its colours and letters, over those of the light                                      | `TITLE_LIGHTS`                                  |
+| `look`        | any other property of its style, by its full name (`--tt-size`)                       | `TITLE_CSS`                                     |
+| `backdrop`    | the picture behind it; `false` for none                                               | a clear morning over mountains                  |
+| `opening`     | what the bar says before the first step                                               | Opening the page                                |
+| `waits`       | whether the visitor presses a button to come in                                       | `false`: the title goes by itself               |
+| `fadeMs`      | how long it takes to go                                                               | 900                                             |
 
 `title: false` leaves it out. A name that is not there is told in one line, with what there is instead.
 
@@ -62,7 +62,7 @@ await createWorld({
 
 ## The picture behind it
 
-The picture is a list of layers, painted from the back to the front. It is drawn as shapes at the screen's own size, so it is sharp on every screen, needs no file, and moves a little: clouds, boats, gulls, light on the water. The same rows and `seed` give the same picture. For a visitor who asks for less motion it stands still.
+The picture is a list of layers, painted from the back to the front. It is drawn as shapes at the screen's own size, so it is sharp on every screen, needs no file, and moves a little: clouds, boats, gulls, light on the water. The same rows and `seed` give the same picture. For a visitor who asks for less motion it stands still. A soft ground lies behind the words, so that they are easy to read over any picture; `veil` in the backdrop changes it.
 
 | `kind`                             | What it draws                                                            |
 | ---------------------------------- | ------------------------------------------------------------------------ |

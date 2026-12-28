@@ -9,44 +9,9 @@
  * @level page
  * @module
  */
-const TURN = Math.PI * 2;
-
-const between = (rng, [least, most]) => least + rng() * (most - least);
-const pick = (rng, list) => list[Math.min(list.length - 1, Math.floor(rng() * list.length))];
-
-/** Draws a closed shape through its corners. */
-function shape(pen, corners, colour) {
-  pen.fillStyle = colour;
-  pen.beginPath();
-  corners.forEach(([x, y], i) => (i ? pen.lineTo(x, y) : pen.moveTo(x, y)));
-  pen.closePath();
-  pen.fill();
-}
-const rect = (pen, x, y, wide, high, colour) => {
-  pen.fillStyle = colour;
-  pen.fillRect(x, y, wide, high);
-};
-const round = (pen, x, y, across, down, colour, from = 0, to = TURN) => {
-  pen.fillStyle = colour;
-  pen.beginPath();
-  pen.ellipse(x, y, across, down, 0, from, to);
-  pen.fill();
-};
-
-/** Lays the light on the left of what stands between two places and the shade on its right, over what is drawn there. */
-function modelled(pen, corners, { lit, shade }, [left, right]) {
-  const across = pen.createLinearGradient(left, 0, right, 0);
-  across.addColorStop(0, lit);
-  across.addColorStop(0.42, 'transparent');
-  across.addColorStop(1, shade);
-  shape(pen, corners, across);
-}
-const box = (x, y, wide, high) => [
-  [x, y],
-  [x + wide, y],
-  [x + wide, y + high],
-  [x, y + high],
-];
+import { TURN, between, box, modelled, pick, rect, round, shape } from './title-shapes.js';
+import { TREES_ROW, paintTrees } from './title-trees.js';
+import { STATUE_ROW, paintStatue } from './title-statue.js';
 
 // Panes in rows and columns on a wall; a share of them is lit.
 function panes({ pen, rng }, [x, y, wide, high], { cell, pane = [0.42, 0.5], glass, lamps, lit }) {
@@ -58,7 +23,7 @@ function panes({ pen, rng }, [x, y, wide, high], { cell, pane = [0.42, 0.5], gla
       const isLit = rng() < lit;
       if (!isLit && !glass) continue;
       const [w, h] = [stepX * pane[0], stepY * pane[1]];
-      rect(pen, x + stepX * column + (stepX - w) / 2, y + stepY * row + (stepY - h) / 2, w, h, isLit ? pick(rng, lamps) : glass);
+      rect(pen, [x + stepX * column + (stepX - w) / 2, y + stepY * row + (stepY - h) / 2, w, h], isLit ? pick(rng, lamps) : glass);
     }
 }
 
@@ -72,25 +37,25 @@ function paintHouse(frame, [x, y, wide, high], row) {
     roof = pick(rng, row.roofs),
     eaves = wide * row.eaves + out,
     rise = wide * row.pitch * (0.85 + rng() * 0.3);
-  rect(pen, x, top, wide, high + foot, wall);
-  if (out) rect(pen, x - out, top, wide + out * 2, split - top, wall);
+  rect(pen, [x, top, wide, high + foot], wall);
+  if (out) rect(pen, [x - out, top, wide + out * 2, split - top], wall);
   // the light falls on its front, and its side stands in shade: a corner between them, not a round
   const side = wide * 0.3;
-  rect(pen, x - out, top, wide * 0.7 + out, high + foot, light.lit);
-  rect(pen, x + wide - side, top, side + out, split - top, light.shade);
-  rect(pen, x + wide - side, split, side, y + foot - split, light.shade);
-  if (out) rect(pen, x - out, split, wide + out * 2, Math.max(1, high * 0.04), light.shade);
+  rect(pen, [x - out, top, wide * 0.7 + out, high + foot], light.lit);
+  rect(pen, [x + wide - side, top, side + out, split - top], light.shade);
+  rect(pen, [x + wide - side, split, side, y + foot - split], light.shade);
+  if (out) rect(pen, [x - out, split, wide + out * 2, Math.max(1, high * 0.04)], light.shade);
   panes(frame, [x - out + wide * 0.08, top + high * 0.07, wide * 0.84 + out * 2, high * 0.84], {
     ...{ cell: [size * row.window[0], size * row.window[1]], glass: row.glass, lamps: row.lamps, lit: row.lit },
   });
   if (row.roof === 'flat') {
-    rect(pen, x - eaves, top - high * 0.05, wide + eaves * 2, high * 0.07, roof);
-    if (rng() < 0.4) rect(pen, x + wide * (0.15 + rng() * 0.4), top - high * 0.17, wide * 0.26, high * 0.13, wall);
+    rect(pen, [x - eaves, top - high * 0.05, wide + eaves * 2, high * 0.07], roof);
+    if (rng() < 0.4) rect(pen, [x + wide * (0.15 + rng() * 0.4), top - high * 0.17, wide * 0.26, high * 0.13], wall);
     return;
   }
   const ridge = row.roof === 'gable' ? [0.5, 0.5] : [0.24, 0.76],
     [left, right, up] = [x + wide * ridge[0], x + wide * ridge[1], top - rise];
-  if (rng() < row.chimneys) rect(pen, x + wide * (0.3 + rng() * 0.35), up - rise * 0.35, wide * 0.1, rise, wall);
+  if (rng() < row.chimneys) rect(pen, [x + wide * (0.3 + rng() * 0.35), up - rise * 0.35, wide * 0.1, rise], wall);
   shape(pen, [[x - eaves, top], [left, up], [right, up], [x + wide + eaves, top]], roof); // prettier-ignore
   shape(pen, [[right, up], [x + wide + eaves, top], [x + wide * 0.66, top]], light.shade); // prettier-ignore
 }
@@ -118,7 +83,7 @@ function paintHighOne(frame, [x, y, wide, high], row) {
   for (let tier = 0; tier < tiers; tier++) {
     const tall = high * (tiers === 1 ? 1 : [0.62, 0.26, 0.12][tier] / (tiers === 2 ? 0.88 : 1));
     up -= tall;
-    rect(pen, left, up, across, tall + 1, wall);
+    rect(pen, [left, up, across, tall + 1], wall);
     panes(frame, [left + across * 0.05, up + size * 0.006, across * 0.9, tall - size * 0.006], {
       cell: [size * row.window[0] * (isBanded ? 2.6 : 1), size * row.window[1]],
       pane: isBanded ? [0.94, 0.42] : [0.52, 0.56],
@@ -131,7 +96,7 @@ function paintHighOne(frame, [x, y, wide, high], row) {
   const middle = x + wide / 2;
   if (rng() < row.spires)
     shape(pen, [[middle - wide * 0.05, up], [middle, up - high * 0.2], [middle + wide * 0.05, up]], wall); // prettier-ignore
-  else rect(pen, middle - wide * 0.12, up - size * 0.008, wide * 0.24, size * 0.009, wall);
+  else rect(pen, [middle - wide * 0.12, up - size * 0.008, wide * 0.24, size * 0.009], wall);
 }
 
 function paintHighOnes(frame, row) {
@@ -156,7 +121,7 @@ function paintTower({ pen, size, width, groundAt, light }, row) {
     body = [...side(-1), ...side(1).reverse()];
   shape(pen, body, row.wall);
   for (const [from, to, colour] of row.bands)
-    rect(pen, middle - half * reach(row.profile, from), at(to), half * 2 * reach(row.profile, from), at(from) - at(to), colour);
+    rect(pen, [middle - half * reach(row.profile, from), at(to), half * 2 * reach(row.profile, from), at(from) - at(to)], colour);
   for (const { up, count, tall, wide: across, spread = 0.8, lit = false } of row.openings) {
     const around = half * reach(row.profile, up);
     for (let i = 0; i < count; i++) {
@@ -164,8 +129,8 @@ function paintTower({ pen, size, width, groundAt, light }, row) {
         w = half * across * (row.isRound ? Math.cos(turn) : 1),
         x = middle + around * (row.isRound ? Math.sin(turn) : (turn / Math.PI) * 2) - w / 2,
         colour = lit ? row.lamp : row.glass;
-      rect(pen, x, at(up + tall), w, high * tall, colour);
-      round(pen, x + w / 2, at(up + tall), w / 2, w / 2, colour, Math.PI, TURN);
+      rect(pen, [x, at(up + tall), w, high * tall], colour);
+      round(pen, [x + w / 2, at(up + tall), w / 2, w / 2], colour, [Math.PI, TURN]);
     }
   }
   modelled(pen, body, light, [middle - half, middle + half]);
@@ -178,8 +143,8 @@ function paintTower({ pen, size, width, groundAt, light }, row) {
     cover = [[middle - eaves, top], [middle, tip], [middle + eaves, top]]; // prettier-ignore
   shape(pen, cover, roof.colour);
   modelled(pen, cover, light, [middle - eaves, middle + eaves]);
-  rect(pen, middle - size * 0.0012, tip - roof.knob * size, size * 0.0024, roof.knob * size * 1.3, roof.colour);
-  round(pen, middle, tip - roof.knob * size * 0.35, size * 0.0032, size * 0.0032, roof.colour);
+  rect(pen, [middle - size * 0.0012, tip - roof.knob * size, size * 0.0024, roof.knob * size * 1.3], roof.colour);
+  round(pen, [middle, tip - roof.knob * size * 0.35, size * 0.0032, size * 0.0032], roof.colour);
 }
 // How far a profile goes out at a height, between its corners.
 function reach(profile, up) {
@@ -201,30 +166,31 @@ function paintDomes({ pen, size, width, groundAt, light }, row) {
     const x = middle + at * half,
       [thick, tall] = [wide * 0.026, wide * row.minaretHigh];
     shape(pen, [[x - thick, foot], [x - thick * 0.75, foot - tall], [x + thick * 0.75, foot - tall], [x + thick, foot]], row.wall); // prettier-ignore
-    for (const share of row.balconies) rect(pen, x - thick * 1.7, foot - tall * share, thick * 3.4, tall * 0.022, row.wall);
+    for (const share of row.balconies) rect(pen, [x - thick * 1.7, foot - tall * share, thick * 3.4, tall * 0.022], row.wall);
     shape(pen, [[x - thick * 1.1, foot - tall], [x, foot - tall * 1.2], [x + thick * 1.1, foot - tall]], row.roof); // prettier-ignore
-    rect(pen, x + thick * 0.1, foot - tall, thick * 0.75, tall, light.shade);
+    rect(pen, [x + thick * 0.1, foot - tall, thick * 0.75, tall], light.shade);
   }
-  rect(pen, middle - half, spring, wide, hall, row.wall);
+  rect(pen, [middle - half, spring, wide, hall], row.wall);
   const dome = (at, up, across, tall) => {
     const [x, y] = [middle + at * half, spring - up * wide],
       over = pen.createLinearGradient(x - across * wide, 0, x + across * wide, 0);
-    round(pen, x, y, across * wide, tall * wide, row.roof, Math.PI, TURN);
+    round(pen, [x, y, across * wide, tall * wide], row.roof, [Math.PI, TURN]);
     over.addColorStop(0, light.lit);
     over.addColorStop(0.45, 'transparent');
     over.addColorStop(1, light.shade);
-    round(pen, x, y, across * wide, tall * wide, over, Math.PI, TURN);
+    round(pen, [x, y, across * wide, tall * wide], over, [Math.PI, TURN]);
   };
   for (const at of [-0.86, -0.6, 0.6, 0.86]) dome(at, 0, 0.075, 0.07);
-  rect(pen, middle - wide * 0.31, spring - wide * 0.09, wide * 0.62, wide * 0.1, row.wall);
+  rect(pen, [middle - wide * 0.31, spring - wide * 0.09, wide * 0.62, wide * 0.1], row.wall);
   for (const at of [-0.42, 0.42]) dome(at, 0.08, 0.13, 0.12);
   dome(0, 0.08, 0.27, 0.15);
-  rect(pen, middle - wide * 0.185, spring - wide * 0.25, wide * 0.37, wide * 0.1, row.wall);
+  rect(pen, [middle - wide * 0.185, spring - wide * 0.25, wide * 0.37, wide * 0.1], row.wall);
   dome(0, 0.24, 0.19, 0.17);
   for (let i = 0; i < 11; i++)
-    rect(pen, middle - wide * 0.17 + i * wide * 0.0325, spring - wide * 0.235, wide * 0.013, wide * 0.05, row.glass);
-  for (let i = 0; i < 9; i++) rect(pen, middle - half * 0.86 + i * wide * 0.105, spring + hall * 0.35, wide * 0.03, hall * 0.42, row.glass);
-  rect(pen, middle - size * 0.001, spring - wide * 0.46, size * 0.002, wide * 0.06, row.roof);
+    rect(pen, [middle - wide * 0.17 + i * wide * 0.0325, spring - wide * 0.235, wide * 0.013, wide * 0.05], row.glass);
+  for (let i = 0; i < 9; i++)
+    rect(pen, [middle - half * 0.86 + i * wide * 0.105, spring + hall * 0.35, wide * 0.03, hall * 0.42], row.glass);
+  rect(pen, [middle - size * 0.001, spring - wide * 0.46, size * 0.002, wide * 0.06], row.roof);
   modelled(pen, box(middle - half, spring, wide, hall), light, [middle - half, middle + half]);
 }
 
@@ -237,19 +203,19 @@ function paintBlocks(frame, row) {
       storey = row.storey * size,
       high = floors * storey,
       y = groundAt(at * width) - high;
-    rect(pen, x, y, wide, high + size * row.foot, wall);
+    rect(pen, [x, y, wide, high + size * row.foot], wall);
     for (let floor = 0; floor < floors; floor++) {
       const top = y + storey * (floor + 0.3);
-      rect(pen, x + wide * 0.04, top, wide * 0.92, storey * 0.46, row.glass);
+      rect(pen, [x + wide * 0.04, top, wide * 0.92, storey * 0.46], row.glass);
       const posts = Math.max(3, Math.round(wide / (storey * 0.95)));
       for (let post = 1; post < posts; post++)
-        rect(pen, x + wide * (0.04 + (0.92 * post) / posts), top, Math.max(1, size * 0.0011), storey * 0.46, wall);
+        rect(pen, [x + wide * (0.04 + (0.92 * post) / posts), top, Math.max(1, size * 0.0011), storey * 0.46], wall);
       for (let post = 0; post < posts; post++)
         if (rng() < row.lit)
-          rect(pen, x + wide * (0.04 + (0.92 * post) / posts), top, (wide * 0.92) / posts, storey * 0.46, pick(rng, row.lamps));
+          rect(pen, [x + wide * (0.04 + (0.92 * post) / posts), top, (wide * 0.92) / posts, storey * 0.46], pick(rng, row.lamps));
     }
     modelled(pen, box(x, y, wide, high + size * row.foot), light, [x, x + wide]);
-    rect(pen, x - size * 0.003, y - storey * 0.18, wide + size * 0.006, storey * 0.24, row.roof);
+    rect(pen, [x - size * 0.003, y - storey * 0.18, wide + size * 0.006, storey * 0.24], row.roof);
   }
 }
 
@@ -270,9 +236,9 @@ function paintWall({ pen, size, width, groundAt, light }, row) {
       x = at * width - wide / 2,
       tall = high * 1.55,
       y = groundAt(at * width) - tall;
-    rect(pen, x, y, wide, tall + size * row.foot, row.wall);
-    for (let i = 0; i < 4; i++) rect(pen, x - wide * 0.04 + i * wide * 0.29, y - merlon * 1.2, wide * 0.18, merlon * 1.3, row.wall);
-    rect(pen, x + wide * 0.44, y + tall * 0.3, wide * 0.1, tall * 0.18, row.glass);
+    rect(pen, [x, y, wide, tall + size * row.foot], row.wall);
+    for (let i = 0; i < 4; i++) rect(pen, [x - wide * 0.04 + i * wide * 0.29, y - merlon * 1.2, wide * 0.18, merlon * 1.3], row.wall);
+    rect(pen, [x + wide * 0.44, y + tall * 0.3, wide * 0.1, tall * 0.18], row.glass);
     modelled(pen, box(x, y - merlon, wide, tall + size * row.foot), light, [x, x + wide]);
   }
 }
@@ -296,7 +262,7 @@ function paintBridge({ pen, size, width, groundAt, light }, row) {
     const share = i / row.piers,
       x = from + long * share;
     if (row.kind !== 'hung' || i % 2)
-      rect(pen, x - thick * 0.6, deckAt(share), thick * 1.2, level - deckAt(share) + size * row.foot, row.pier);
+      rect(pen, [x - thick * 0.6, deckAt(share), thick * 1.2, level - deckAt(share) + size * row.foot], row.pier);
   }
   if (row.kind === 'arch')
     stroke(Array.from({ length: 41 }, (_, i) => [from + (long * i) / 40, level - Math.sin((i / 40) * Math.PI) * (high + row.bow * size) * 0.92]), thick * 0.7, row.pier); // prettier-ignore
@@ -304,7 +270,7 @@ function paintBridge({ pen, size, width, groundAt, light }, row) {
     for (const mast of row.masts) {
       const x = from + long * mast,
         top = level - high - row.bow * size;
-      rect(pen, x - thick * 0.35, top, thick * 0.7, level - top + size * row.foot, row.pier);
+      rect(pen, [x - thick * 0.35, top, thick * 0.7, level - top + size * row.foot], row.pier);
       for (let i = 1; i <= 7; i++)
         for (const way of [-1, 1]) stroke([[x, top + i * size * 0.004], [x + way * long * 0.045 * i, deckAt(0)]], size * 0.0008, row.pier); // prettier-ignore
     }
@@ -312,83 +278,13 @@ function paintBridge({ pen, size, width, groundAt, light }, row) {
   stroke(line.map(([x, y]) => [x, y + thick * 0.4]), thick * 0.3, light.shade); // prettier-ignore
   const rail = thick * 1.15;
   stroke(line.map(([x, y]) => [x, y - rail]), size * 0.001, row.deck); // prettier-ignore
-  for (let i = 0; i <= 40; i++) rect(pen, line[i][0], line[i][1] - rail, Math.max(1, size * 0.0008), rail, row.deck);
+  for (let i = 0; i <= 40; i++) rect(pen, [line[i][0], line[i][1] - rail, Math.max(1, size * 0.0008), rail], row.deck);
   for (let i = 0; i < row.lamps; i++) {
     const share = (i + 0.5) / row.lamps,
       [x, y] = [from + long * share, deckAt(share) - size * 0.017];
-    rect(pen, x, y, Math.max(1, size * 0.001), size * 0.017, row.pier);
-    round(pen, x, y, size * 0.0026, size * 0.0026, row.lamp);
+    rect(pen, [x, y, Math.max(1, size * 0.001), size * 0.017], row.pier);
+    round(pen, [x, y, size * 0.0026, size * 0.0026], row.lamp);
   }
-}
-
-const CROWNS = {
-  round({ pen, rng }, x, y, high, [dark, bright]) {
-    rect(pen, x - high * 0.03, y - high * 0.4, high * 0.06, high * 0.42, dark);
-    const heaps = Array.from({ length: 9 }, () => [
-      (rng() - 0.5) * high * 0.5,
-      -high * (0.42 + rng() * 0.38),
-      high * (0.15 + rng() * 0.09),
-    ]);
-    for (const [across, up, wide] of heaps) round(pen, x + across, y + up, wide, wide * 0.92, dark);
-    for (const [across, up, wide] of heaps) round(pen, x + across - wide * 0.24, y + up - wide * 0.24, wide * 0.62, wide * 0.56, bright);
-  },
-  cypress({ pen }, x, y, high, [dark, bright]) {
-    const leaf = (wide, shift, colour) => {
-      pen.fillStyle = colour;
-      pen.beginPath();
-      pen.moveTo(x + shift, y - high);
-      pen.quadraticCurveTo(x + shift + wide, y - high * 0.35, x + shift + wide * 0.4, y);
-      pen.lineTo(x + shift - wide * 0.4, y);
-      pen.quadraticCurveTo(x + shift - wide, y - high * 0.35, x + shift, y - high);
-      pen.fill();
-    };
-    leaf(high * 0.17, 0, dark);
-    leaf(high * 0.08, -high * 0.035, bright);
-  },
-  poplar({ pen }, x, y, high, [dark, bright]) {
-    rect(pen, x - high * 0.02, y - high * 0.25, high * 0.04, high * 0.26, dark);
-    round(pen, x, y - high * 0.56, high * 0.13, high * 0.44, dark);
-    round(pen, x - high * 0.035, y - high * 0.6, high * 0.07, high * 0.36, bright);
-  },
-  pine({ pen }, x, y, high, [dark, bright]) {
-    rect(pen, x - high * 0.02, y - high * 0.2, high * 0.04, high * 0.21, dark);
-    for (let tier = 0; tier < 4; tier++) {
-      const [low, wide] = [y - high * (0.14 + tier * 0.2), high * (0.25 - tier * 0.05)];
-      shape(pen, [[x - wide, low], [x, low - high * 0.36], [x + wide, low]], dark); // prettier-ignore
-      shape(pen, [[x - wide * 0.86, low - high * 0.01], [x, low - high * 0.34], [x - wide * 0.1, low - high * 0.03]], bright); // prettier-ignore
-    }
-  },
-};
-
-function paintTrees(frame, row) {
-  const { rng, size, width, groundAt } = frame;
-  for (let i = 0; i < row.count; i++) {
-    const x = (row.from + ((i + rng()) / row.count) * (row.to - row.from)) * width,
-      kind = pick(rng, row.kinds);
-    if (!CROWNS[kind]) throw new TypeError(`title: there is no tree "${kind}", only: ${Object.keys(CROWNS).join(', ')}`);
-    CROWNS[kind](frame, x, groundAt(x) + size * (row.foot + rng() * row.drop), between(rng, row.high) * size, pick(rng, row.leaves));
-  }
-}
-
-/** Someone in stone or bronze on a stepped foot. */
-function paintStatue({ pen, size, width, groundAt, light }, row) {
-  const x = row.x * width,
-    y = groundAt(x) + size * row.foot,
-    high = row.high * size,
-    plinth = high * 0.42,
-    tall = high - plinth,
-    w = high * 0.2;
-  for (const [wide, up] of [[2.6, 0.05], [1.9, 0.1]]) rect(pen, x - (w * wide) / 2, y - high * up, w * wide, high * up, row.stone); // prettier-ignore
-  rect(pen, x - w * 0.62, y - plinth, w * 1.24, plinth, row.stone);
-  rect(pen, x - w * 0.74, y - plinth, w * 1.48, plinth * 0.09, row.stone);
-  for (const [half, up, down] of [[0.62, 1, 0.1], [0.95, 0.1, 0.05], [1.3, 0.05, 0]]) // prettier-ignore
-    modelled(pen, box(x - w * half, y - (up === 1 ? plinth : high * up), w * half * 2, (up === 1 ? plinth : high * up) - high * down), light, [x - w * half, x + w * half]); // prettier-ignore
-  const at = (across, up) => [x + across * tall, y - plinth - up * tall],
-    coat = [at(-0.13, 0), at(-0.17, 0.42), at(-0.19, 0.78), at(-0.08, 0.86), at(0.08, 0.86), at(0.19, 0.78), at(0.17, 0.42), at(0.13, 0)];
-  shape(pen, coat, row.figure);
-  shape(pen, [at(0.12, 0.78), at(0.3, 0.55), at(0.25, 0.5), at(0.1, 0.62)], row.figure);
-  round(pen, x, y - plinth - tall * 0.95, tall * 0.075, tall * 0.095, row.figure);
-  modelled(pen, coat, light, [x - tall * 0.19, x + tall * 0.19]);
 }
 
 const LAMPLIGHT = ['#ffd58a', '#ffc46b', '#ffe6b4'];
@@ -406,8 +302,8 @@ const LAMPLIGHT = ['#ffd58a', '#ffc46b', '#ffe6b4'];
  * - `blocks`: long buildings `at` `[x, wide, floors, wall]`.
  * - `wall`: a town wall with `towers` at their places across.
  * - `bridge`: `kind` `beam`, `arch` or `hung`; `high` its deck over the ground, `bow` its rise or its masts'.
- * - `trees`: `count` of the `kinds` `round`, `cypress`, `poplar` and `pine`; `leaves` are pairs, in shade and in light.
- * - `statue`: `high`, its foot and all.
+ * - `trees`: `count` of the `kinds` `round`, `broad`, `oval`, `cypress`, `poplar` and `pine`; `leaves` are pairs, in shade and in light.
+ * - `statue`: someone standing, `high` with the plinth and all; `pillar` how high one stands beside them with books on it, as a share of the figure.
  *
  * `foot` is how far below the ground a thing begins, so that none hangs over a slope.
  * @type {Record<string, { row: object, paint: (frame: object, row: object) => void }>}
@@ -468,15 +364,6 @@ export const TITLE_BUILDINGS = {
     },
     paint: paintBridge,
   },
-  trees: {
-    row: {
-      ...{ from: 0, to: 1, count: 16, high: [0.035, 0.06], foot: 0.006, drop: 0.012, kinds: ['round'] },
-      leaves: [['#4c6442', '#7d9560'], ['#556b3f', '#8ba062']], // prettier-ignore
-    },
-    paint: paintTrees,
-  },
-  statue: {
-    row: { x: 0.5, high: 0.09, foot: 0.004, stone: '#cfc6b6', figure: '#5d5a52' },
-    paint: paintStatue,
-  },
+  trees: { row: TREES_ROW, paint: paintTrees },
+  statue: { row: STATUE_ROW, paint: paintStatue },
 };
