@@ -32,6 +32,7 @@ import { createWorldLoop } from '../../runtime/frames/world-loop.js';
 import { createLoadingBar } from '../../runtime/loading/loading-page.js';
 import { createTitlePage } from '../../runtime/loading/title-page.js';
 import { createFirstUse } from '../../runtime/loading/first-use.js';
+import { createNamedViews } from '../../runtime/visitor/named-views.js';
 import { createWorldSound, soundFromFirstTouch } from '../../runtime/sound/world-sound.js';
 import { createRenderContext } from '../gpu/context.js';
 import { disposeUniqueMeshRoots } from '../gpu/dispose-meshes.js';
@@ -39,12 +40,13 @@ import { growGrass } from '../plants/grass-about.js';
 import { createShaderWarmup } from '../loading/shader-warmup.js';
 import { offRoads, openGround } from './open-ground.js';
 import { worldContract } from './world-contract.js';
-import { createWorldFilms, raiseFilmStage } from './world-films.js';
+import { createWorldFilms, raiseWorldStage } from './world-films.js';
 import { rowsOf, worldData } from './world-data.js';
 import { raiseHouses } from './world-homes.js';
 import { standWorldLamps } from './world-lamps.js';
 import { ROAD_WIDTH, createWorldLand } from './world-land.js';
 import { standWorldMachines } from './world-machines.js';
+import { createWorldTells } from './world-tells.js';
 import { createWorldPage, layPageGround, newCanvas } from './world-page.js';
 import { PAGE_PARTS, WORLD_PARTS, WORLD_WORDS } from './world-parts.js';
 import { standWorldPeople } from './world-people.js';
@@ -101,6 +103,9 @@ const breath = () => new Promise(done => setTimeout(done)); // the page draws an
  * @param {object | false | Function} [options.quality] For `createWorldQuality`; without it the middle level holds.
  * @param {object | false | Function} [options.workers] For `createWorldWorkers`; without them the page does all the work itself.
  * @param {object | false | Function} [options.visitor] For `createWalkAndFly`; without one the camera is the world's own to move.
+ * @param {object[] | object | Function} [options.views] Named views, rows of `VIEW_FIELDS`, or for `createNamedViews`: the world opens at the first, or at the
+ *   one its address names (`#view=square`), and the camera drifts there until the visitor takes it. None unless given.
+ * @param {true | object | Function} [options.tells] For `createWorldTells`: a card says what a thing is when it is tapped or looked at. None unless given.
  * @param {object | false | Function} [options.sound] For `createWorldSound`; it begins with the visitor's first touch or key.
  * @param {object[] | object | false | Function} [options.films] The films, or for `createWorldFilms`, with more for `createFilmStage` as `stage`: their camera, their
  *   lines, and in one with a `cast` who acts in it and what they do. None unless given.
@@ -151,6 +156,8 @@ export async function createWorld(options = {}) {
     visitor: part('visitor', createWalkAndFly),
     sound: part('sound', createWorldSound),
     films: part('films', createWorldFilms),
+    views: part('views', createNamedViews),
+    tells: part('tells', createWorldTells),
     title: part('title', createTitlePage),
     warm: part('warm', createShaderWarmup),
   };
@@ -187,7 +194,7 @@ export async function createWorld(options = {}) {
     hasEntered = true;
     drawn = 0;
     world.page?.show();
-    world.visitor?.begin?.(!!start.fly);
+    if (!world.views?.now()) world.visitor?.begin?.(!!start.fly);
   }
   const page = { mode: 'play', elapsed: 0, frame: 0 };
   host.ROAMWRIGHT = worldContract(world, { page, isShown: () => hasEntered && drawn >= FIRST_FRAMES, draw: drawPicture });
@@ -410,15 +417,32 @@ export async function createWorld(options = {}) {
         canvas,
         spaces,
         host,
-        onKey: event => event.code === 'KeyN' && !event.repeat && canTurnDay() && (turnDay(), true),
+        onKey: event => world.views?.press?.(event) || (event.code === 'KeyN' && !event.repeat && canTurnDay() && (turnDay(), true)),
       }) ?? null;
     world.films =
       makes.films?.({
         camera,
         groundAt: land.groundAt,
         host,
-        raiseStage: (films, more) => raiseFilmStage(world, films, more),
+        raiseStage: (films, more) => raiseWorldStage(films, more, { world, renderer, fxScene, camera, worldGroup, kinds, seed }),
         onChange: film => (film ? world.page.hide() : world.page.show()),
+      }) ?? null;
+    world.views =
+      makes.views?.({
+        camera,
+        canvas,
+        groundAt: land.groundAt,
+        visitor: world.visitor,
+        host,
+        ...(sky?.setHour && { setHour: sky.setHour }),
+        ...(sky?.holdRain && { setRain: sky.holdRain }),
+      }) ?? null;
+    world.views?.open?.();
+    world.tells =
+      makes.tells?.({
+        ...{ camera, canvas, places, host, groundAt: land.groundAt, solids: spaces.solids },
+        isAbout: () => !!world.visitor?.going?.(),
+        mayTell: () => !world.page.element.hidden && !world.map?.isOpen?.(),
       }) ?? null;
     if (!makes.sound) return;
     world.sound = makes.sound({
@@ -432,7 +456,7 @@ export async function createWorld(options = {}) {
     undo.push(soundFromFirstTouch(world.sound, host));
   }
   function makePage() {
-    const { spaces, visitor, land, homes, sky, quality, sound, films } = world,
+    const { spaces, visitor, land, homes, sky, quality, sound, films, views } = world,
       pageParts = Object.fromEntries(PAGE_PARTS.map(each => [each, options[each]]));
     world.page = createWorldPage({
       ...pageParts,
@@ -441,7 +465,11 @@ export async function createWorld(options = {}) {
       machines: world.machines?.machines,
       kinds,
       quality: makes.quality && given.quality !== false ? quality : null,
-      keys: [...(visitor && canTurnDay() ? [['N', say.day]] : []), ...keys],
+      keys: [
+        ...(views?.views ? [[views.views.length > 1 ? `1 – ${Math.min(9, views.views.length)}` : '1', say.views]] : []),
+        ...(visitor && canTurnDay() ? [['N', say.day]] : []),
+        ...keys,
+      ],
     });
     for (const each of PAGE_PARTS) world[each] = world.page[each];
   }
@@ -474,7 +502,8 @@ export async function createWorld(options = {}) {
     isOver = true;
     world.loop?.dispose();
     for (const each of undo) each();
-    for (const each of ['page', 'title', 'films', 'visitor', 'picture', 'sky', 'lamps', 'machines']) world[each]?.dispose?.();
+    for (const each of ['tells', 'page', 'title', 'films', 'views', 'visitor', 'picture', 'sky', 'lamps', 'machines'])
+      world[each]?.dispose?.();
     world.people?.crowds?.dispose?.();
     disposeUniqueMeshRoots([...worldGroup.children], scene);
     renderer.dispose?.();

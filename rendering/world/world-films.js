@@ -290,22 +290,23 @@ export function createWorldFilms({
   };
 }
 
+const BREAST = 1.2; // metres over the ground at which a wall stops one who acts, and a film's lens
+
 /**
- * The stage on which the people of a world's films act, fetched only for a world that has such a film.
+ * The stage of the films whose people act, fetched only for a world that has one.
  *
- * @param {object} world What `createWorld` has made so far: its `land`, `spaces`, `sky`, `picture`, `sound`, `people` and `workers`.
- * @param {object[]} films Those with a `cast`.
- * @param {object} [more] For `createFilmStage`, over what the world gives it.
- * @param {object} [more.effects] Of the film, over the depth of the picture that it is given.
- * @returns {Promise<object>} As `createFilmStage` (`rendering/films/film-stage.js`) returns it.
+ * @param {object[]} films
+ * @param {object} options What the author gave for the stage, as `createFilmStage` takes it.
+ * @param {object} [options.effects] Its effects, over the picture's depth, which a world with a picture gives them.
+ * @param {{ world: object, renderer: object, fxScene: object, camera: object, worldGroup: object, kinds?: object, seed: number }} around
+ * @returns {Promise<object>} As `createFilmStage` gives it.
  */
-export async function raiseFilmStage(world, films, { effects, ...more } = {}) {
+export async function raiseWorldStage(films, { effects, ...more }, { world, worldGroup: parent, ...around }) {
   const { createFilmStage } = await import('../films/film-stage.js'),
-    { land, spaces, sky, picture, people, worldGroup: parent } = world,
-    { camera, renderer, fxScene, kinds, seed, sound, workers } = world;
+    { land, spaces, sky, picture, sound, people, workers } = world;
   return createFilmStage({
-    ...{ films, parent, camera, renderer, fxScene, kinds, seed, sound, workers },
-    ...{ groundAt: land.groundAt, space: spaces.worldSpace },
+    ...around,
+    ...{ films, parent, sound, workers, groundAt: land.groundAt, space: spaces.worldSpace },
     // what stops a walker, and the walls that keep a flyer out, felt a little over the ground
     collide: (x, z, radius) => spaces.collide(x, z, radius) || spaces.solids.distance(x, land.groundAt(x, z) + BREAST, z, radius) < radius,
     ...(sky && { air: sky.env, sun: sky.sun, hemi: sky.hemi, wind: sky.wind?.wind }),

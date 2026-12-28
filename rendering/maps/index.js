@@ -20,7 +20,7 @@ export { atlasMark, createWorldSheet, sheetMark, WORLD_SHEET_FRAME } from './map
 export { townPlots } from './map-plots.js';
 export { createAtlasRelief, paintSpaceSheet, paintTerrainSheet } from './map-relief.js';
 export { bindMapInput, fitMapCanvas } from './map-input.js';
-export { lineMissesView, paintLandSheet } from './map-land-sheet.js';
+export { MAP_LINE_COLOURS, lineMissesView, paintLandSheet } from './map-land-sheet.js';
 export { harbourDecks, landOverWater, nameMapWorks, paintMapWorks, roadHeadingNear } from './map-works.js';
 export {
   bindLegendSwitches,

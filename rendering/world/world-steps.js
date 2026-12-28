@@ -18,7 +18,7 @@ const UP = new THREE.Vector3(0.3, 0.9, 0.3).normalize(), // where the light come
 export function worldSteps(world, { page, onFrame = () => {} }) {
   const moment = { hour: NOON, breeze: null }; // what the machines are told of it
   return [
-    seconds => world.films?.update(seconds) || world.visitor?.update(seconds),
+    seconds => world.films?.update(seconds) || world.views?.update(seconds) || world.visitor?.update(seconds),
     seconds => world.sky?.update(seconds),
     () => world.land.update?.(page.elapsed, world.sky?.env),
     () => world.houses?.update?.(page.elapsed, world.sky?.wind),
@@ -35,6 +35,7 @@ export function worldSteps(world, { page, onFrame = () => {} }) {
     () => world.trees?.update(),
     () => world.grass?.update(page.elapsed),
     seconds => onFrame(seconds, world),
+    seconds => world.tells?.update(seconds),
     seconds => world.page.update(seconds, world.sky ? world.sky.env.day : 1),
     seconds => world.sound?.update(seconds),
   ];

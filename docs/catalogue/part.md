@@ -673,6 +673,19 @@ gate.enters(35, 2, 0); // true: he has come in
 
 **Gives back:** `enters` is asked each frame and says yes once, for one who was outside before; `disarm` holds whoever is in it now to be there already; `before` is where one who leaves is set down, and `facing` the way out, radians.
 
+## A ceiling of tiles, boards or slats, level or sloping, with places for its lamps and roof lights
+
+`tileCeiling` of `geometry/props/ceiling-parts.js`. Ceilings hung under a roof or a floor: of tiles in a grid with places left for lamps, and of boards or slats, level or rising to one side, with openings for roof lights. Each hangs at its joint, x across, its underside at y 0 and the room below it.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { boardCeiling, tileCeiling } from 'roamwright/geometry/props/ceiling-parts.js';
+
+const into = new GeometryBuilder(),
+  { lights } = tileCeiling(into, { wide: 8, deep: 6, lamps: 3 }); // where lamps are let in
+boardCeiling(into, { wide: 12, deep: 9, slope: 0.18, gap: 0.02, openings: [[0, 0, 1.2, 3]] }); // rising to the back
+```
+
 ## A chain between two things that both move
 
 `createHangingChain` of `rendering/props/hanging-chain.js`. A chain of iron links hanging between points (`createHangingChain`): one instanced mesh of a link, drawn along every span between `begin()` and `finish()`, each link turned along the span's sagging curve and the alternate ones a quarter round, so the chain reads as links and not a rod. The caller writes a span's ends into `from` and `to` and calls `addSpan()`: nothing is made in a frame.
@@ -3683,6 +3696,17 @@ const { renderer, scene, camera } = createRenderContext(document.querySelector('
 
 **Gives back:** The renderer, main scene, camera, world group and a separate scene for effects. **Shown by:** [stage.js](../../examples/stage.js).
 
+## A ring of light over a table or a hall, or a wheel of candles
+
+`hangingHoop` of `geometry/props/hoop-parts.js`. A hoop that hangs level by its cords: of loose strips wound round each other with light between them, of one plain band, or of a timber rim that candles stand on. It hangs at its joint, on the ceiling, y up.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { hangingHoop } from 'roamwright/geometry/props/hoop-parts.js';
+
+hangingHoop(new GeometryBuilder(), { wide: 1.6, drop: 2.2, strips: 16 });
+```
+
 ## A ring of stones round a fire's ash, or a felled log to sit on
 
 `stoneHearth` of `geometry/props/hearth-parts.js`. What a fire on open ground is made from: a ring of stones round its ash and embers, and a felled log to sit on beside it. The legs, the pot and the chain over it are parts of light-parts.js and vessel-parts.js.
@@ -4503,6 +4527,19 @@ const { poseActor } = createFigurePose({ creatures: { wasps: createSwarmActing({
 ```
 
 **Gives back:** `motion`, `place`.
+
+## A table for a meeting, a padded bench along a wall, a desk where guests are received, or a till
+
+`shapedTable` of `geometry/props/meeting-parts.js`. What people sit down to together, or stand before to ask: a long table with ends of any roundness, a padded bench along a wall, the raised front of a desk where one is received, and a till. Each stands upright at its joint, x across and its front to +z.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { longBench, shapedTable } from 'roamwright/geometry/props/meeting-parts.js';
+
+const into = new GeometryBuilder(),
+  { places } = shapedTable(into, { wide: 4.2, deep: 1.4, belly: 0.3, ends: 0.2 }); // a chair to each of its places
+longBench(into, { wide: 5, cloth: 0x2a2422 });
+```
 
 ## A table, a seat or a bed of my own, joined from legs, a back, arms and cushions
 
@@ -5514,6 +5551,19 @@ import { sunburst, wheelToken } from 'roamwright/geometry/props/ornament-parts.j
 
 sunburst(into, { wide: 1.4, reach: 0.5, heart: 0x4f8a79 }); // or a row of a recipe: { part: sunburst, on: 'back.crest' }
 wheelToken(into, { wide: 0.11, spokes: 6 }); // it lies flat
+```
+
+## An oscilloscope, a power supply, a rack of machines, a mixing desk or a microphone, for a laboratory, a studio, a bridge of a ship
+
+`instrumentCase` of `geometry/props/instrument-parts.js`. Instruments with a face to read and knobs to turn: a case for a bench with its lit screen, a frame full of such cases, a desk of sliders and a microphone on its arm. What stands on them is worked out from a few words, so that no two in a row need be alike. Each stands upright at its joint, its face to +z.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { instrumentCase, sliderDesk } from 'roamwright/geometry/props/instrument-parts.js';
+
+const into = new GeometryBuilder();
+instrumentCase(into, { shows: 'trace', knobs: [2, 4], sockets: 4 }); // an oscilloscope
+sliderDesk(into, { wide: 1.4, strips: 24 });
 ```
 
 ## An ox or a sheep that grazes, tosses its horns, goes down and dies in a film
