@@ -23,6 +23,7 @@ import { writeShared } from './shared-corners.js';
 import { turned } from './turned.js';
 
 const IRON = 0x25262a, // cast iron
+  WORN = 0x4a4640, // iron burnt pale
   FLAME = 0x7fb0ff, // of gas
   DARK_GLASS = 0x17191b,
   ENDS = [...OVER, ...UNDER];
@@ -172,7 +173,7 @@ export const burners = definePart(
         'iron',
         { at: standAt(own, [x, 0.004, z]).at, bone: own.bone },
         builder =>
-        turned(builder, [[grate * 0.2, 0], [grate * 0.2, 0.012], [grate * 0.13, 0.018], [0, 0.018]], { sides: detail ? 6 : 14 }, C(i % 2 ? color : 0x4a4640)), // prettier-ignore
+        turned(builder, [[grate * 0.2, 0], [grate * 0.2, 0.012], [grate * 0.13, 0.018], [0, 0.018]], { sides: detail ? 6 : 14 }, C(i % 2 ? color : WORN)), // prettier-ignore
       );
     for (const i of lit)
       if (places[i])
