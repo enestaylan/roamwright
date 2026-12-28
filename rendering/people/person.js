@@ -8,7 +8,7 @@
  * const smith = createPerson({ skin: 0x8a5a3c, age: 55, build: 1.2, wears: [{ cut: 'tunic', colour: 0x6a4a3a }, { cut: 'hose', colour: 0x2c2a28 }] });
  * scene.add(smith.group);
  * smith.move('walk');
- * // each frame: smith.update(seconds);
+ * // each frame: smith.update(seconds, camera.position); told where the eye is, they go over to a plain body from afar
  * ```
  *
  * For many people that nobody looks at closely there is a crowd (rendering/people/crowd-system.js), for actors in a film a cast (motion/films/cast-manager.js); both take

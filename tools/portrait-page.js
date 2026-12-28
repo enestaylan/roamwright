@@ -168,6 +168,15 @@ function draw(person, cell, wide, high) {
   renderer.render(scene, camera);
 }
 
+// How long one frame takes, of so many in a row, the last of them waited for (milliseconds).
+function timed(frame, times) {
+  const gl = renderer.getContext(),
+    begun = performance.now();
+  for (let i = 0; i < times; i++) frame();
+  gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+  return ((performance.now() - begun) / times).toFixed(2);
+}
+
 window.look = async ({ who, also = {}, cells = [{ view: 'front' }], cols = cells.length }) => {
   const person = await personOf(who, also),
     rows = Math.ceil(cells.length / cols),
@@ -176,11 +185,13 @@ window.look = async ({ who, also = {}, cells = [{ view: 'front' }], cols = cells
   sheet.height = innerHeight;
   const paper = sheet.getContext('2d');
   paper.imageSmoothingQuality = 'high';
+  const took = [];
   for (const [i, cell] of cells.entries()) {
     draw(person, cell, wide, high);
     draw(person, cell, wide, high); // (what is warmed by the first is drawn by the second)
+    if (cell.times) took.push(timed(() => draw(person, cell, wide, high), cell.times));
     paper.drawImage(renderer.domElement, (i % cols) * wide, Math.floor(i / cols) * high, wide, high);
   }
-  return cells.length;
+  return took.length ? `${cells.length}, ms a frame: ${took.join(', ')}` : cells.length;
 };
 window.done = true;

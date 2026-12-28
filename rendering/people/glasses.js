@@ -3,9 +3,13 @@
  * that colours what is behind it, mirrors the sky faintly and throws a thinner shadow than its frame.
  *
  * ```js
+ * import { createPerson } from 'roamwright/rendering/people/person.js';
+ * import { createGlasses, wearGlasses } from 'roamwright/rendering/people/glasses.js';
+ *
  * const pair = createGlasses({ tint: 0xc8641e, tintAbove: 0x6a3a1c, inlay: 0xd0d4d8 });
  * scene.add(pair.group);
- * wearGlasses(person, { frame: 0x141210 }); // or on a person of createPerson, fitted to their nose and ears
+ * const reader = createPerson({ age: 60 });
+ * wearGlasses(reader, { frame: 0x141210 }); // or on a person of createPerson, fitted to their nose and ears
  * ```
  *
  * @level part
@@ -72,7 +76,7 @@ function materials() {
 /**
  * Makes a pair.
  *
- * @param {object} [options] As the part `glasses` takes them: `lens`, `bridge`, `square`, `raise`, `rim`, `heavy`, `frame`, `inlay`, `tint`, `tintAbove`, `wrap`, `ears` …, and
+ * @param {object} [options] As the part `glasses` takes them: `lens`, `bridge`, `square`, `raise`, `rim`, `heavy`, `frame`, `inlay`, `tint`, `tintAbove`, `wrap`, `ears`, `hook` …, and
  *   `mirror`, how much of the light before a lens it throws back: 0.045 plain glass, up to 0.16 a coated one
  * @returns {{ group: THREE.Group, joints: object, dispose: () => void }} The pair, resting with its bridge on the origin and looking along +z.
  */

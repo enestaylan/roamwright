@@ -43,6 +43,27 @@ hair.mesh.add(new THREE.Mesh(ball));
 
 `hair.shadeScalp(colours, positions)` tints the skin of your head where hair stands on it, so that nothing bare shows between the locks; `hair.dispose()` lets it go.
 
+## Long beards, moustaches and a barber's work
+
+A short beard is hair of one length. A long one is known by its outline: `beardCut` `'broad'`, `'pointed'`, `'spade'` or `'chin'`, or a row with a `shape` of your own. `moustacheCut` is worn alone or over a beard.
+
+```js
+import { createHair } from 'roamwright/rendering/people/hair.js';
+
+scene.add(createHair({ cut: 'short', beardCut: 'broad', moustacheCut: 'handlebar' }).mesh);
+scene.add(createHair({ cut: 'none', beardCut: 'pointed', moustacheCut: 'thin' }).mesh);
+scene.add(createHair({ cut: 'short', moustacheCut: 'walrus', fade: { from: 60, to: 5 } }).mesh);
+```
+
+| Word, in the `hair` of a person       | What it does                                                                                                                   |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `beard: { long, shape }`              | how long it hangs (millimetres) and its outline: `cheek`, `jaw`, `narrow`, `round`, `forward` (`BeardShape`, `facial-hair.js`) |
+| `moustache: { long, sweep, over, … }` | how long, how far its ends turn up, how far it hangs over the lip (`Moustache`, `facial-hair.js`)                              |
+| `fade: { from, to, least, sides }`    | sides and nape clipped shorter from one height to another                                                                      |
+| `combed`, `quiff`, `through`          | which side a parted cut goes to, how far it is brushed up off the brow, how long its locks run                                 |
+| `hairline: { square, peak, edge }`    | how straight the front runs, where it lies, and over how many millimetres it reaches its full thickness                        |
+| `ribbon`                              | how many locks are drawn as one: 3 or 4 for smooth thick hair or a long beard, at a fraction of the points; curls keep 1       |
+
 ## What it keeps to
 
 - Cropped hair is one to three centimetres long, lies along the head as it grows, and covers the scalp: at least 96 of 100 places of it lie under a lock (`test/hair.test.js`).

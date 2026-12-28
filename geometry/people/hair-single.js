@@ -25,6 +25,7 @@ const FALLS = [-52, -150], // heights between which hanging hair passes from the
  * @property {number} [temples=0] At the temples and over the ears.
  * @property {number} [top=0] On the top and the back of the head.
  */
+
 /**
  * What a head of hair, some of it gone grey, looks like from where no lock is told from another.
  * @param {number[]} colour Linear.
@@ -36,15 +37,28 @@ const fromAfar = (colour, grey = 0) => {
   return share ? greyed(colour).map((v, k) => lerp(colour[k], v, share)) : colour;
 };
 
-// A single hair is drawn a pixel broad from all but the closest view: grey by itself on dark hair it would be a white speck, so it has the
-// colour of the whole head. (The chance is taken all the same: what is grown after it stays as it is.)
+/**
+ * The colour of a single hair. It is drawn a pixel broad from all but the closest view: grey by itself on dark hair it would be a white speck, so it
+ * has the colour of the whole head. (The chance is taken all the same: what is grown after it stays as it is.)
+ *
+ * @param {import('./person-hair.js').HairLook} look
+ * @param {() => number} chance
+ * @returns {number[]} Linear.
+ */
 const singleColour = (look, chance) => {
   if (look.grey) chance();
   return fromAfar(look.colour, look.grey);
 };
 
-// What a point of the head's hair follows: the head, and below the jaw the bone at the nape that swings; what lies on a shoulder stays
-// there while the head turns, and swings the less.
+/**
+ * What a point of the head's hair follows: the head, and below the jaw the bone at the nape that swings; what lies on a shoulder stays
+ * there while the head turns, and swings the less.
+ *
+ * @param {number} t Where along its lock it is, 0 to 1.
+ * @param {number[]} p The point, in the head's millimetres.
+ * @param {number[]} held Its bones and their shares by turns, added to.
+ * @param {number} [rest=0] How much of it lies on a shoulder, 0 to 1.
+ */
 function hairBones(t, p, held, rest = 0) {
   const falls = sstep(FALLS[0], FALLS[1], p[1]),
     lies = LAID * rest * falls;

@@ -3,7 +3,20 @@
  * from the breast to the hem where those are drawn in at the waist, close at the shoulder and the sleeve, closed by a collar at the
  * neck, with their seams told to the material (sewn-lines.js). A look says what someone wears by their names and numbers.
  *
+ * ```js
+ * import { todaysGarments } from 'roamwright/geometry/people/wardrobe-today.js';
+ * import { sewnClothes } from 'roamwright/rendering/materials/sewn-clothes.js';
+ * import { createPerson } from 'roamwright/rendering/people/person.js';
+ *
+ * const kinds = todaysGarments(),
+ *   dressed = shirt => createPerson({ wears: [{ cut: 'trousers', colour: 0x18181b }, { cut: 'buttoned shirt', ...shirt }] }, { kinds, material: sewnClothes() });
+ * dressed({ colour: 0xe9ebee, hem: 0.8, curved: 0.05, lined: 0.3, pocket: true, cuffs: true }); // loose, with round tails and buttoned cuffs
+ * dressed({ colour: 0x35506e, hem: 0.99, wide: 0.98, open: false }); // tucked in and closed to the neck
+ * dressed({ colour: 0xb4502c, sleeve: 0.24, arms: 1.4, open: [[1.47, 0.05], [1.3, 0.002], [1.29, -0.01]] }); // of short wide sleeves, open far down
+ * ```
+ *
  * @level part
+ * @need shirts, trousers, jackets and coats of today, cut as I say
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';

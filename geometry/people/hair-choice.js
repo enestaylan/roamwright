@@ -1,7 +1,20 @@
 /**
- * Which hair somebody has: the cut and the beard their look asks for, a parting of their own, and how long it is.
+ * Which hair somebody has: the cut and the beard their look asks for, a parting of their own, how long it is, how a barber clipped its sides and
+ * which side it is combed over to.
+ *
+ * ```js
+ * import { cutOf } from 'roamwright/geometry/people/hair-choice.js';
+ * import { createPerson } from 'roamwright/rendering/people/person.js';
+ *
+ * const wearing = hair => scene.add(createPerson({ person: { hair } }).group);
+ * wearing({ cut: 'combed', combed: 'left', fade: { from: 98, to: -6, sides: 9 }, quiff: 7 }); // brushed up and over, the sides clipped
+ * wearing({ cut: 'combed', combed: 'right', hairline: { temples: 6 } }); // flat to the other side, all of one length
+ * wearing({ cut: 'curly', fade: { from: 60, to: 5, least: 0.5 }, hairline: { square: 1, edge: 4 } }); // curls over a high fade, lined with a blade
+ * cutOf({ cut: 'short', fade: { from: 60, to: 5 } }).long(76, 10, -20); // how long it is over the ear, millimetres, for a cap to sit on
+ * ```
  *
  * @level part
+ * @need a haircut with clipped sides, a parting and a front line of one's own
  * @module
  */
 

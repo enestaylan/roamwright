@@ -6,6 +6,7 @@
  * const into = new GeometryBuilder();
  * glasses(into, { frame: 0x111111, tint: 0xc8641e }); // for a show case
  * glasses(into, { lens: [0.046, 0.046], square: 0, rim: 0.0012, frame: { color: 0xb8a878, of: 'iron' } }); // round, of wire
+ * glasses(into, { lens: [0.054, 0.028], square: 0.9, flat: 0.6, lenses: false, frame: 0x5a2c1c }); // narrow and square, with no glass in them
  * ```
  *
  * On a head it stands on `head.bridge`, whose joint tells it how far away the ears are. For lenses that are looked through there is

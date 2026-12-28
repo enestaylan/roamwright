@@ -314,6 +314,17 @@ addStillPool(court, { y: 0.4, radius: 4.2, segments: 48, material: createStarWat
 
 **Gives back:** Unlit, and no fog lies on it.
 
+## A rim, a band or a wire that follows any line, with rounded edges
+
+`drawSection` of `geometry/shapes/drawn-section.js`. A section drawn along a path: a rim, a band, a wire, a strap, a moulding. The section may change from place to place, and has rounded edges that keep their own facing, so that a glossy thing has a clear line of light along each.
+
+```js
+import { drawSection } from 'roamwright/geometry/shapes/drawn-section.js';
+
+const ring = Array.from({ length: 48 }, (_, i) => (i / 48) * Math.PI * 2);
+drawSection(into, ring.map(a => ({ at: [Math.cos(a), Math.sin(a), 0], u: [Math.cos(a), Math.sin(a), 0], v: [0, 0, 1], wide: 0.1, high: 0.2 })), { colour: [0.4, 0.3, 0.1], closed: true });
+```
+
 ## A rod, a rail or a tube bent round its corners
 
 `bentPath` of `geometry/shapes/bent-path.js`. The line of a rod or a tube that is bent, not mitred: straight runs with a round bend of one radius at each corner, as a bending machine or a smith's horn leaves them.

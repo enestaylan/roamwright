@@ -4,7 +4,7 @@
  *
  * ```js
  * const ring = Array.from({ length: 48 }, (_, i) => (i / 48) * Math.PI * 2);
- * drawSection(into, ring.map(a => ({ at: [Math.cos(a), Math.sin(a), 0], u: [Math.cos(a), Math.sin(a), 0], v: [0, 0, 1], wide: 0.1, high: 0.2 })), { colour, closed: true });
+ * drawSection(into, ring.map(a => ({ at: [Math.cos(a), Math.sin(a), 0], u: [Math.cos(a), Math.sin(a), 0], v: [0, 0, 1], wide: 0.1, high: 0.2 })), { colour: [0.4, 0.3, 0.1], closed: true });
  * ```
  *
  * @level matter

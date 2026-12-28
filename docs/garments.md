@@ -56,6 +56,23 @@ const doll = assemble(into, DOLL, { skin: 0x3f6fae, size: 1.3, pouch: { colour: 
 buildTool(into, 'hammer', { at: doll.belt.leftHung.at });
 ```
 
+## Clothes of today
+
+`todaysGarments()` (`geometry/people/wardrobe-today.js`) are kinds of garment cut as they are now; `sewnClothes()` draws their weave, seams and creases near by. A shirt is one kind with many forms:
+
+```js
+import { todaysGarments } from 'roamwright/geometry/people/wardrobe-today.js';
+import { sewnClothes } from 'roamwright/rendering/materials/sewn-clothes.js';
+import { createPerson } from 'roamwright/rendering/people/person.js';
+
+const shirt = { cut: 'buttoned shirt', colour: 0xe9ebee, hem: 0.8, curved: 0.05, lined: 0.3, pocket: true, cuffs: true };
+const guest = createPerson({ wears: [{ cut: 'jeans', colour: 0x2f3d55 }, shirt] }, { kinds: todaysGarments(), material: sewnClothes() });
+```
+
+`curved` gives it round tails, `lined` draws its inner side so far above the hem, `cuffs` buttons its cuffs, `pocket` sews one on its breast, `open` says how far it is undone, and `collar` how its collar lies (`addFoldedCollar`). Trousers with `taut` near 1 hang straight to the hem.
+
+A watch, a bracelet and rings are `armBands` and `fingerRings` in the look (`geometry/people/worn-bands.js`).
+
 ## A garment of your own
 
 A garment is most often one of the engine's with other numbers. This herald's tabard is a tunic with no sleeves that hangs to the knee. It is told once, and then worn by anybody:

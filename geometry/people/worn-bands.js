@@ -10,7 +10,16 @@
  * bandRound(into, points, { down: 0.6, wide: 0.012, thick: 0.002, colour: { color: 0xcecabd, of: 'plate' } });
  * ```
  *
- * People have them by the words `armBands` and `fingerRings` of their look (figure-body.js).
+ * People have them by the words `armBands` and `fingerRings` of their look (figure-body.js):
+ *
+ * ```js
+ * import { createPerson } from 'roamwright/rendering/people/person.js';
+ *
+ * const strap = { bare: true, heights: [-0.656], width: 0.017, colour: { color: 0x15120f, of: 'leather' } };
+ * createPerson({ armBands: { left: { ...strap, dial: { colour: 0xe8e8e4, rim: 0x94979b } } } }); // a watch
+ * createPerson({ armBands: { right: { bare: true, heights: [-0.64, -0.652], width: 0.006, colour: 0xc9a13b } } }); // two bangles
+ * createPerson({ fingerRings: { left: { 2: { colour: 0x8a8e92, wide: 0.0044, stone: { colour: 0x16110f } } } } }); // a ring with a stone
+ * ```
  *
  * @level part
  * @need a bracelet, a bound sleeve or a ring on somebody

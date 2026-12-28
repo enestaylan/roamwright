@@ -6,7 +6,21 @@
  *
  * Millimetres of the sculpted head, as head-form.js. Plain numbers, so that a worker can grow it.
  *
+ * ```js
+ * import { beardOutline } from 'roamwright/geometry/people/facial-hair.js';
+ * import { createHair } from 'roamwright/rendering/people/hair.js';
+ *
+ * createHair({ cut: 'short', beardCut: 'broad', moustacheCut: 'handlebar', beardLength: 0.8 }); // as broad as the jaw, its moustache turned up
+ * createHair({ cut: 'none', beardCut: 'pointed', moustacheCut: 'thin' }); // drawn to a point under a line of a moustache
+ * createHair({ cut: 'short', beardCut: 'none', moustacheCut: { long: 30, over: 12, full: 9, sweep: -8 } }); // a heavy moustache alone
+ * // a spade of one's own: short at the cheeks, long on the chin, cut nearly straight below
+ * const shape = { cheek: 6, jaw: 40, narrow: 0.8, round: 4 };
+ * createHair({ beardCut: { parts: {}, long: 90, full: 10, bend: 0.75, lift: 0.7, shape } });
+ * beardOutline(90, shape).low; // how far under the eyes it ends (millimetres), for a chain or a collar worn below it
+ * ```
+ *
  * @level part
+ * @need a long beard with an outline, or a moustache
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
