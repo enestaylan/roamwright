@@ -558,7 +558,7 @@ building.rooms.map(room => room.name); // ['hall']
 building.doors[0].b; // null: it leads out of doors
 ```
 
-**Gives back:** All in the plan's own frame, metres, heights counted from its ground floor. A `room` has its `parts`, its `round`, `y` and `height`, its stuffs and the `cell` it belongs to: rooms with no floor between them are one cell. A `wall` has its two rooms `a` and `b` (null: out of doors), the line `from` `to` with b to its right, its `kind` ('wall', 'open', 'glass' or 'outer'), and its `holes`.
+**Gives back:** All in the plan's own frame, metres, heights counted from its ground floor. A `room` has its `parts`, its `round`, `y` and `height`, its stuffs and the `cell` it belongs to: rooms with no floor between them are one cell. A `wall` has its two rooms `a` and `b` (null: out of doors), the line `from` `to` with b to its right, its `kind` ('wall', 'open', 'glass' or 'outer'), and its `holes`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js).
 
 ## A cabin, a hold or an oar deck that one can go down into, under the decks of a ship
 
@@ -3620,6 +3620,19 @@ gangplank(into, { to: [0, 1.4, -3.3], wide: 0.8, cleats: 7 });
 boardSteps(into, { high: 0.75, steps: 3 });
 ```
 
+## A planter, a flower tub, a stone trough of plants, topiary, a clipped bush in a pot
+
+`planter` of `geometry/props/planter-parts.js`. What stands planted before a door: a box or a bowl of earth, and a plant clipped to a shape.
+
+```js
+import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
+import { clippedPlant, planter } from 'roamwright/geometry/props/planter-parts.js';
+
+const into = new GeometryBuilder(),
+  { soil } = planter(into, { wide: 2.4, deep: 0.9, high: 0.7, of: 'stone' });
+clippedPlant(into, { at: soil.at, shape: 'spiral', high: 1.4, wide: 0.7 });
+```
+
 ## A playing card or a tarot card with a sigil on it
 
 `buildCardEmblem` of `geometry/props/card-emblem.js`. Procedural playing, tarot and heraldic card-face geometry. Builds ornate bordered card faces, corner pips, title cartouches, and a central sigil purely from layered coloured triangles with zero external textures or Three.js dependencies. The sigil is drawn by a caller's function through the card's own drawing helpers (see `a few plain heraldic sigils come as presets in {@link CARD_SIGILS`.
@@ -6474,6 +6487,24 @@ shaft.air.material.opacity = 0.02; // as the day outside goes
 
 **Gives back:** `air`, `opening`, `dispose`. **Ends:** `dispose()`.
 
+## Daylight from above in a room under a flat roof
+
+`roofLightsOver` of `geometry/premises/roof-lights.js`. Glass let into the flat roof over a room: the hole through ceiling and roof with its lined shaft, the frame that stands out of the roof round it, and its pane. A plan says `rooflights` in a room; `readBuilding` reads them, the room's own faces and the outside's build each their side. Worker-safe.
+
+```js
+import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+import { roofLightsOver } from 'roamwright/geometry/premises/roof-lights.js';
+
+const building = readBuilding({
+  name: 'Drawing room',
+  outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
+  storeys: [{ height: 3.6, rooms: { name: 'room', rooflights: { at: [[4, 4, 1, 3], [8, 4, 1, 3]], high: 0.4 }, doors: [{ at: [6, 8] }] } }],
+});
+console.log(roofLightsOver(building.storeys[0]).length); // 2
+```
+
+**Gives back:** Each with the `cell` it lights.
+
 ## Detail that comes and goes as one, though a world keeps it in several lists
 
 `listTogether` of `runtime/frames/listed-together.js`. Puts what one thing has in several lists of a world into them at once, and takes it out again at once: the near groups, the cells and the ticks of a town's detail, which come as the visitor nears it and go when it is long behind.
@@ -9011,7 +9042,7 @@ const { faces, panes } = buildOutside(readBuilding(plan));
 scene.add(cityMesh(faces, createCityMaterial(cityUniforms())));
 ```
 
-**Gives back:** In the plan's frame. `painted` has one face for each of `panes`, in their order, with a painted room behind it (`createCityGlass`); `cells` are the rooms that are really there, `isDoor` marks one that stands behind a door and is not of glass.
+**Gives back:** In the plan's frame. `painted` has one face for each of `panes`, in their order, with a painted room behind it (`createCityGlass`); `cells` are the rooms that are really there, `isDoor` marks one that stands behind a door and is not of glass. `lids` are the roof lights as they look from above while the room under them, `cell`, is not there.
 
 ## The pages of a broken book, letters or feathers that fly out and settle on the floor
 

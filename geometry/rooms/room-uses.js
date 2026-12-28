@@ -11,6 +11,7 @@
  * @need a room furnished by its use, in a style of my own: a study, a tavern, an office, a class, a waiting room, a canteen, a large kitchen, a laboratory
  * @module
  */
+import { mulberry32 } from '../../math/numbers/random.js';
 import { kindOf } from '../../runtime/kinds/kinds.js';
 import { flamesOf } from '../props/craft.js';
 import { roomOf } from '../props/spread.js';
@@ -33,6 +34,7 @@ import { WORKPLACES } from './workplace-uses.js';
  * @property {number} [sides=4] At how many of its sides: 1 its front, 2 the long ones, 4 all.
  * @property {number} [many] At most how many on one side.
  * @property {Array<[string, number, number, object?]>} [bears] What stands on its top: a thing, how far from the middle, as shares of its half breadth and depth, and what it alone is told.
+ * @property {number} [laid=1] In what share of them, where there are many, each thing of `bears` stands: 0.3, a meal at every third place.
  * @property {boolean} [flat] It lies on the floor, under what stands there.
  * @property {number[]} [rows] As many of them, `[across, down]`, in rows over the middle of the room, all turned the same way; those that find no room are left out.
  * @property {number} [aisle=0.7] Metres from one row to the next; `beside`, metres between two side by side.
@@ -230,6 +232,7 @@ export function* furnishingSteps(room, use, options) {
       placed.push({ thing, x: place.x, z: place.z, yaw: place.yaw ?? 0, joints });
       return joints;
     };
+  const chance = mulberry32(seed * 7919 + 3);
   let last = null; // what was put down last on the floor, for the next in its line
   const put = (row, tries = Infinity) => {
     const size = sizeOf(row.thing, row.told),
@@ -256,8 +259,10 @@ export function* furnishingSteps(room, use, options) {
         .reduce((most, each) => (most && most.wide > each.wide ? most : each), null); // the desk's, and not that of the drawers under it
     for (const each of seats) stand(seatOf, inRoom(beside(at, each)), seatTold);
     if (top)
-      for (const [thing, u, v, told] of row.bears ?? [])
+      for (const [thing, u, v, told] of row.bears ?? []) {
+        if (row.laid !== undefined && chance() >= row.laid) continue;
         stand(thing, { on: top, x: (u * top.wide) / 2, z: (v * top.deep) / 2, yaw: u - v }, told);
+      }
   };
   for (const row of rows) {
     if (wide * deep < (row.least ?? 0)) continue;

@@ -18,9 +18,13 @@
  * @module
  */
 import { Matrix4 } from 'three';
+import { kindOf } from '../../runtime/kinds/kinds.js';
 import { piercedWall } from '../props/hall-parts.js';
 import { roundStair } from '../props/round-stair.js';
-import { furnishRows } from '../rooms/furnish.js';
+import { roomOf } from '../props/spread.js';
+import { THINGS } from '../props/thing-kinds.js';
+import { furnish, furnishRows } from '../rooms/furnish.js';
+import { createRoomFlames } from '../rooms/room-flames.js';
 import { startRoom } from '../rooms/room-frame.js';
 import { furnishingSteps } from '../rooms/room-uses.js';
 import { tieredHall } from '../rooms/tiered-hall.js';
@@ -34,7 +38,11 @@ const FRESH = 0.02, // metres a prism may rise over what is found and still be o
   SEAT = 0.56, // metres of a row to each who sits in it
   SEATED = 0.85, // metres a row of seats is high
   AISLES = 2.4, // metres of its breadth that are stairs
+  BEFORE = 0.6, // metres kept free before a thing that stands where the plan has it
   LEAST = 1.2; // metres: in less nothing is furnished
+
+const flames = createRoomFlames(),
+  burns = (thing, list) => Boolean(kindOf('thing', thing, { builtIn: THINGS, list }).flame); // a lamp also lights its room
 
 // The solids of a room's things as prisms of the building's frame.
 function prismsOf(solids, { x, y, z, yaw }) {
@@ -89,10 +97,25 @@ function wordsOfHall({ foot: _, yaw: __, seats, ...words }, [x0, x1, z0], begins
   return { rows, ...words, wide, deep };
 }
 
-// What of a room's floor is to stay free: its stairs and its columns, as boxes of the frame it is furnished in.
-function takenIn(room, { x, z, yaw }) {
+// The floor under the things a plan has put down itself, and what whoever comes to them stands on.
+function* putDown({ things = [] }, list) {
+  for (const { thing, places = [], y = 0, ...told } of things) {
+    const kind = kindOf('thing', thing, { builtIn: THINGS, list });
+    if (kind.hangs || kind.bars === false || y > 0.5) continue;
+    for (const place of places) {
+      const [x, z, yaw = 0] = Array.isArray(place) ? place : [place.x, place.z, place.yaw],
+        { wide, deep } = roomOf(kind, told),
+        [cos, sin] = [Math.cos(yaw), Math.sin(yaw)],
+        [half, back, front] = [wide / 2, -deep / 2, deep / 2 + BEFORE];
+      yield [[-half, back], [-half, front], [half, front], [half, back]].map(([u, v]) => [x + u * cos + v * sin, z - u * sin + v * cos]); // prettier-ignore
+    }
+  }
+}
+
+// What of a room's floor is to stay free: its stairs, its columns and the things that have their own places, as boxes of the frame it is furnished in.
+function takenIn(room, { x, z, yaw }, list) {
   const [cos, sin] = [Math.cos(yaw), Math.sin(yaw)];
-  return [...room.taken, ...columnsOf(room).map(({ points }) => points)].map(outline => {
+  return [...room.taken, ...columnsOf(room).map(({ points }) => points), ...putDown(room.told, list)].map(outline => {
     const corners = outline.map(([px, pz]) => [(px - x) * cos - (pz - z) * sin, (px - x) * sin + (pz - z) * cos]),
       [us, vs] = [corners.map(([u]) => u), corners.map(([, v]) => v)],
       [u0, u1, v0, v1] = [Math.min(...us), Math.max(...us), Math.min(...vs), Math.max(...vs)];
@@ -193,7 +216,7 @@ export function* fittingSteps(building, room, within, { list, detail = 0 } = {})
     for (const [i, box] of boxes.entries()) {
       const made = start(),
         { wide, deep, doors } = box;
-      yield* furnishingSteps(made, use, { wide, deep, doors, taken: takenIn(room, box), style, list, seed: room.id * 37 + 1 + i });
+      yield* furnishingSteps(made, use, { wide, deep, doors, taken: takenIn(room, box, list), style, list, seed: room.id * 37 + 1 + i });
       add(made, box);
     }
   }
@@ -201,7 +224,7 @@ export function* fittingSteps(building, room, within, { list, detail = 0 } = {})
     const made = start();
     for (const row of things) {
       const before = made.solid.length;
-      furnishRows(made, [row]);
+      furnishRows(made, [row], (into, thing, told) => (burns(thing, list) ? flames.lamp : furnish)(into, thing, told, list));
       for (const each of made.solid.slice(before)) each.foot = row.y ?? 0; // what hangs or lies lower bars the way there
       yield;
     }

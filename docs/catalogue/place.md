@@ -1067,7 +1067,7 @@ await createWorld({
 });
 ```
 
-**Gives back:** What `createWorldLand` gives, and `solids`, the steps' rails for `spaces.addSolids`; `strikes`, where the fountains fall, for their sound. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js), [times-square/world.js](../../examples/times-square/world.js).
+**Gives back:** What `createWorldLand` gives, and `solids`, the steps' rails for `spaces.addSolids`; `strikes`, where the fountains fall, for their sound. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
 
 ## An army or a herd of great beasts, hundreds of them
 
@@ -1240,6 +1240,30 @@ console.log(typeof doors);
 ```
 
 **Gives back:** `build()` raises the lights of what stands now; `update()` runs each frame; `disarm()` as the visitor arrives anywhere, so that nobody is taken straight back through a door; `release(id)` when a space is let go, its lights with it; `buildingWithin(distance)` is the nearest place whose door is open and whose walls can be gone into, that many metres about the visitor or nearer.
+
+## Buildings one walks into, in a world made by `createWorld`
+
+`standWorldPremises` of `rendering/world/world-premises.js`. The buildings of a world that are walked into, in that world's own light: its sky by the hour in their panes and their rooms, its visitor at their doors.
+
+```js
+import { createWorld } from 'roamwright/rendering/world/world.js';
+import { standWorldPremises } from 'roamwright/rendering/world/world-premises.js';
+
+const school = {
+  name: 'School',
+  at: [0, 0],
+  outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
+  storeys: [{ height: 3.4, rooms: { name: 'class', use: 'classroom', doors: [{ at: [6, 8], wide: 1.2 }] } }],
+};
+let premises;
+await createWorld({
+  name: 'The square',
+  build: world => (premises = standWorldPremises(world, { plans: [school] })),
+  onFrame: seconds => premises?.update(seconds),
+});
+```
+
+**Gives back:** `update` once a frame, with whoever else may come to a door (`{ x, y, z, vx, vz, radius }`, `y` at their feet). **Ends:** `dispose()`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js).
 
 ## Candles, lamps and torches in a room, and light from nowhere to be seen
 
@@ -2280,7 +2304,7 @@ const { solids, build, things } = layAround(readBuilding(plan), around);
 build(faces, panes);
 ```
 
-**Gives back:** All in the plan's frame; `things` are rows as `furnishRows` takes them; the glass goes into `panes`.
+**Gives back:** All in the plan's frame; `things` are rows as `furnishRows` takes them; the glass goes into `panes`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js).
 
 ## The rest of a town of today, seen round its quarter and over its river
 

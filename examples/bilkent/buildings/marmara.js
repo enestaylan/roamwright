@@ -5,11 +5,13 @@
  * @module
  */
 const TRAVERTINE = 0xcdb793,
-  WALNUT = 0x6a3324,
+  WALNUT = 0x80533a,
+  BEECH = 0xb98d5e,
   STEEL = 0x8f969a,
+  LEAF = { color: 0x7e868a, panes: true },
   GLASS_WALL = { wide: 5, high: 6.6, across: 4, up: [2.4, 2.1, 2.1], frame: STEEL, doors: [0.125, 0.375, 0.625, 0.875] };
 
-const TABLES = { table: { wide: 2.6, deep: 0.9, wood: WALNUT, legs: { shape: 'turned' } } };
+const TABLES = { table: { wide: 2.6, deep: 0.9, wood: WALNUT, legs: { shape: 'turned' } }, chair: { wood: BEECH } };
 
 // black and red chairs by turns at long tables, the dark bench along the side of the counters
 const seats = (across, colour) => ({
@@ -22,6 +24,12 @@ const seats = (across, colour) => ({
   sides: 2,
   told: { wide: 2.6 },
 });
+
+// The upper room's ceiling: boards that rise from the counters to the wall of glass, with a row of lights in them that go up through the roof.
+const CEILING = { x: 14.85, z: -18.2, y: 3.35, wide: 56.4, deep: 13.2, slope: 0.045 },
+  LIGHTS = { x: 11.6, wide: 1.3, long: 3.4, at: [-42.75, -34.75, -26.75, -18.75, -10.75, -2.75, 5.25] },
+  HOOPS = [-38.75, -30.75, -14.75, -6.75, 1.25];
+
 const UPPER_ROOM = [
   { thing: 'paddedBench', against: 'front', along: 0.35 },
   { thing: 'paddedBench', next: 0.1 },
@@ -87,6 +95,13 @@ export default {
             parts: [
               {
                 name: 'delivery',
+                use: [
+                  { thing: 'crate', rows: [3, 2], along: [0.2, 0.3], beside: 0.3, aisle: 0.4 },
+                  { thing: 'refrigerator', against: 'left', along: 0.8 },
+                  { thing: 'refrigerator', next: 0.05 },
+                  { thing: 'wireShelves', against: 'left', along: 0.3 },
+                  { thing: 'wireShelves', next: 0.05 },
+                ],
                 doors: [
                   { at: [22, -51.75], wide: 2.4, leaves: 2 },
                   { to: 'kitchen', wide: 1.8, leaves: 2, swings: 'both' },
@@ -119,7 +134,7 @@ export default {
               {
                 name: 'northHall',
                 doors: [
-                  { at: [0.9, -43.15], glazed: GLASS_WALL, wide: 1.15, high: 2.3, leaves: 2, name: 'north' },
+                  { at: [0.9, -43.15], glazed: GLASS_WALL, wide: 1.15, high: 2.3, leaves: 2, look: LEAF, name: 'north' },
                   { to: 'lowerHall', wide: 2.4, high: 2.6, kind: 'open' },
                 ],
                 things: [{ thing: 'noticeBoard', places: [[7.7, -48.75, -Math.PI / 2]], y: 1.1 }],
@@ -128,6 +143,7 @@ export default {
               {
                 name: 'servery',
                 use: 'servery',
+                towards: '-x',
                 sides: { lowerHall: 'open' },
                 floor: { surface: 'tile', colour: 0xb9b4a8 },
                 wall: { surface: 'tile', colour: 0xe8e7e2 },
@@ -135,14 +151,26 @@ export default {
               {
                 name: 'southHall',
                 doors: [
-                  { at: [0, 0], glazed: GLASS_WALL, wide: 1.15, high: 2.3, leaves: 2, name: 'main' },
+                  { at: [0, 0], glazed: GLASS_WALL, wide: 1.15, high: 2.3, leaves: 2, look: LEAF, name: 'main' },
                   { to: 'lowerHall', wide: 2.4, high: 2.6, kind: 'open' },
                 ],
+                things: [{ thing: 'noticeBoard', y: 1.1, wide: 3, heading: 0x1f3358, places: [[7.86, -4.6, -Math.PI / 2]] }],
                 columns: { at: [[4.5, 0.25]], round: true, wide: 0.6, surface: 'paint', colour: 0x1f3358 },
               },
             ],
           },
-          { name: 'lowerHall', use: 'refectory', style: TABLES, columns: { every: [7, 8], wide: 0.45 } },
+          {
+            name: 'lowerHall',
+            use: 'refectory',
+            style: TABLES,
+            columns: { every: [7, 8], wide: 0.45 },
+            // where one washes one's hands before the counters, under the mirrors
+            things: [
+              { thing: 'washbasins', places: [[8.4, -5.6, Math.PI / 2]] },
+              { thing: 'towelBox', y: 1.1, places: [[8.14, -3.9, Math.PI / 2]] },
+              { thing: 'noticeBoard', y: 1.1, wide: 2.4, glazed: true, places: [[8.14, 6.4, Math.PI / 2]] },
+            ],
+          },
         ],
       },
       stairs: [
@@ -169,7 +197,13 @@ export default {
                   { to: 'servery', at: [6.7, -31.75] },
                 ],
               },
-              { name: 'servery', use: 'servery', sides: { upperRoom: 'open' }, floor: { surface: 'tile', colour: 0xb9b4a8 } },
+              {
+                name: 'servery',
+                use: 'servery',
+                towards: '-x',
+                sides: { upperRoom: 'open' },
+                floor: { surface: 'tile', colour: 0xb9b4a8 },
+              },
               { name: 'southVoid', over: 'southHall', sides: { upperRoom: 'open' } },
             ],
           },
@@ -188,20 +222,28 @@ export default {
                 use: UPPER_ROOM,
                 style: { ...TABLES, paddedBench: { wide: 3 } },
                 floor: { surface: 'stone', colour: 0x8d8c88 },
-                ceiling: { surface: 'wood', colour: 0xb98a55 },
+                ceiling: { surface: 'wood', colour: 0xdcae78 },
+                lamps: null,
+                rooflights: { at: LIGHTS.at.map(z => [LIGHTS.x, z, LIGHTS.wide, LIGHTS.long]), lining: 0xe4ddcd },
                 things: [
                   {
-                    thing: 'hoopLamp',
-                    y: 3,
-                    places: [
-                      [15, -40.75, 0],
-                      [15, -32.75, 0],
-                      [15, -16.75, 0],
-                      [15, -8.75, 0],
-                      [15, -0.75, 0],
-                      [15, 7.25, 0],
-                    ],
+                    thing: 'boardedCeiling',
+                    y: CEILING.y,
+                    places: [[CEILING.x, CEILING.z, -Math.PI / 2]],
+                    ...{
+                      wide: CEILING.wide,
+                      deep: CEILING.deep,
+                      slope: CEILING.slope,
+                      across: true,
+                      board: 0.3,
+                      gap: 0.02,
+                      pierced: 0.13,
+                      color: 0xdcae78,
+                    },
+                    openings: LIGHTS.at.map(z => [z - CEILING.z, CEILING.x - LIGHTS.x, LIGHTS.long, LIGHTS.wide]),
+                    ...{ shaft: 0.42, pane: false },
                   },
+                  { thing: 'hoopLamp', y: 3.36, places: HOOPS.map(z => [15.8, z, 0]) },
                 ],
               },
             ],
@@ -217,19 +259,33 @@ export default {
     crown: { kind: 'eave', high: 0.18, out: 0.35, surface: 'metal', colour: 0x8b9094 },
   },
   fronts: [
+    { near: [21.8, -23.75], piers: { every: 6.4, width: 0.16, out: 0.7, surface: 'metal', colour: 0xa8301f, wear: 0.1 } },
     {
       near: [21.8, -23.75],
       storeys: [1, 2],
       glazed: { across: 24, up: [1, 2.4], frame: 0x55595c },
-      piers: { every: 6.4, width: 0.16, out: 0.7, surface: 'metal', colour: 0x9e2b22 },
     },
     { near: [21.8, -23.75], storeys: [0], windows: { every: 3.2, width: 1.6, sill: 1.6, head: 2.6 } },
   ],
   roof: { kind: 'flat', surface: 'stone', colour: 0x7a6552 },
 };
 
+// troughs of the same stone as the walls on either side of its two gates, each with a clipped spiral
+const troughs = {
+  thing: 'planter',
+  box: { wide: 2.4, deep: 0.9, high: 0.7, rim: 0.05, color: TRAVERTINE },
+  plant: { high: 1.9, wide: 0.75 },
+  places: [
+    [-3.6, -6.15, 1.03],
+    [1.8, 5.65, 0.68],
+    [-0.4, -38.75, 1.5],
+    [-0.1, -47.75, 1.5],
+  ],
+};
+
 /** What stands before its doors, for the land and the place; the plan has nothing of it. */
 export const around = {
+  things: [troughs],
   flights: [{ from: [-5.8, -42.75], to: [0.4, -43.15], y0: -0.96, y1: 0, width: 7, steps: 6, colour: 0x4a4b4d }],
   aprons: [
     {
@@ -251,8 +307,13 @@ export const views = [
   { name: 'street', eye: [-26, 1.7, 6], look: [0, 4, -12] },
   { name: 'door', eye: [-9, 1.7, 7], look: [0, 3, 0] },
   { name: 'north gate', eye: [-14, 0.8, -46], look: [1, 3, -43] },
+  { name: 'east front', eye: [52, 9, -52], look: [22, 3, -22] },
+  { name: 'roof', eye: [-14, 17, 16], look: [14, 6, -20] },
   { name: 'hall', eye: [9.5, 1.7, 1], look: [15, 1.4, -28] },
   { name: 'upper room', eye: [15, 5.7, 5], look: [15, 5, -30] },
+  { name: 'counters', eye: [9.2, 5.7, -27], look: [3, 5, -17] },
+  { name: 'window', eye: [15.5, 5.7, -20], look: [40, 3, -34] },
+  { name: 'basins', eye: [11.6, 1.7, -2.6], look: [8, 1.3, -5.8] },
   { name: 'kitchen', eye: [10, -1.9, -12], look: [17, -2.6, -30] },
 ];
 

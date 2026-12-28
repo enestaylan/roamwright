@@ -11,6 +11,7 @@ import { playingHall } from 'roamwright/geometry/rooms/playing-hall.js';
 import { startRoom } from 'roamwright/geometry/rooms/room-frame.js';
 import { furnishRoom } from 'roamwright/geometry/rooms/room-uses.js';
 import { tieredHall } from 'roamwright/geometry/rooms/tiered-hall.js';
+import { createRoomMirror } from 'roamwright/rendering/materials/room-mirror.js';
 import { createSkyPanorama } from 'roamwright/rendering/sky/daylight-sky.js';
 
 const STUFFS = {
@@ -36,6 +37,7 @@ const scene = new THREE.Scene(),
   materials = Object.fromEntries(
     Object.entries(STUFFS).map(([stuff, look]) => [stuff, new THREE.MeshStandardMaterial({ vertexColors: true, ...look })]),
   );
+materials.mirror = createRoomMirror();
 materials.flame = new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(3, 3, 3) }); // as a room's: its hue in its vertices, over white
 scene.environment = new THREE.PMREMGenerator(renderer).fromEquirectangular(
   createSkyPanorama(undefined, { width: 1024, height: 512 }),

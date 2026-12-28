@@ -25,6 +25,7 @@ import { SLAB } from './building-plan.js';
 import { openTop } from './building-solids.js';
 import { buildFront } from './front-faces.js';
 import { lay } from './level-faces.js';
+import { buildRoofLightFrame, roofLightsOver, roundRoofLights } from './roof-lights.js';
 
 const FELT = 0x77736b,
   FOOTING = 1.5, // metres its walls go down under its lowest floor: the land beside may lie lower
@@ -84,9 +85,9 @@ function pitch(faces, outline, { top, roof, within }) {
  * Builds it.
  *
  * @param {ReturnType<import('./building-plan.js').readBuilding>} building Of it are read `fronts`, `storeys`, `walls`, `rooms`, `roof` and `base`, how deep it goes down.
- * @returns {{ faces: CityFaces, painted: CityFaces, panes: { cells: number[], isDoor: boolean, first: number }[] }} In the plan's frame. `painted` has one face for each of
+ * @returns {{ faces: CityFaces, painted: CityFaces, panes: { cells: number[], isDoor: boolean, first: number }[], lids: { cell: number, faces: CityFaces }[] }} In the plan's frame. `painted` has one face for each of
  *   `panes`, in their order, with a painted room behind it (`createCityGlass`); `cells` are the rooms that are really there, `isDoor` marks one that stands behind a door
- *   and is not of glass.
+ *   and is not of glass. `lids` are the roof lights as they look from above while the room under them, `cell`, is not there.
  */
 export function buildOutside(building) {
   const { fronts, storeys, walls, rooms, roof, base } = building,
@@ -130,15 +131,24 @@ export function buildOutside(building) {
     use(faces, { surface: 'flags', ...room.floor });
     for (const piece of room.parts) lay(faces, piece, () => room.y + 0.01);
   }
+  const lids = [];
   storeys.forEach((storey, i) => {
     const top = storey.y + storey.height,
-      below = storeys[i - 1];
+      below = storeys[i - 1],
+      lights = roofLightsOver(storey);
     const pitches = i === last && isPitched ? (roof.parts ?? [storey.outline]).flatMap(convexParts) : [];
     for (const piece of pitches) pitch(faces, piece, { top, roof, within: storey.outline });
     // flat felt over the rest, but where a room says its ceiling is open
     use(faces, roof.kind === 'flat' ? roof : { surface: 'felt' });
-    for (const piece of pitches.reduce((list, by) => list.flatMap(part => cutBy(part, by).outside), openTop(storey, storeys[i + 1])))
+    for (const piece of pitches.reduce(
+      (list, by) => list.flatMap(part => cutBy(part, by).outside),
+      roundRoofLights(openTop(storey, storeys[i + 1]), lights, 'rim'),
+    ))
       lay(faces, piece, () => top + 0.01);
+    for (const light of lights) {
+      const lid = lids.find(({ cell }) => cell === light.cell) ?? lids[lids.push({ cell: light.cell, faces: new CityFaces() }) - 1];
+      buildRoofLightFrame(faces, lid.faces, light, top, use);
+    }
     if (!below) return;
     // the underside of what stands out over the storey below
     const cover = below.rooms.filter(room => !room.isSky).flatMap(room => room.parts);
@@ -149,5 +159,5 @@ export function buildOutside(building) {
       for (const piece of out) lay(faces, piece, () => storey.y - SLAB, -1);
     }
   });
-  return { faces, painted, panes };
+  return { faces, painted, panes, lids };
 }
