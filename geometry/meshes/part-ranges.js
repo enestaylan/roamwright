@@ -82,6 +82,6 @@ function joinIndexed(pieces) {
     } else for (let vertex = first; vertex < end; vertex++) elements.push(vertex - first + begin);
     begin += end - first;
   }
-  joined.index = vertices <= 65535 ? new Uint16Array(elements) : new Uint32Array(elements); // as GeometryBuilder.elementArray chooses
+  joined.index = vertices <= 65535 ? new Uint16Array(elements) : new Uint32Array(elements); // as elementArray of geometry/builder/filled-parts.js chooses
   return joined;
 }

@@ -6,6 +6,7 @@ import { copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSy
 import { createRequire } from 'node:module';
 import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { cachedStage, filesUnder, manifestOf } from './build-cache.mjs';
+import { engineGroup, sharedChunks } from './engine-groups.mjs';
 import { minifiedChunks } from './minified-chunks.mjs';
 import { walkReach } from './module-graph.mjs';
 import { linkWarnings, threeLink } from './three-link.mjs';
@@ -107,153 +108,24 @@ export function pruneEngine(files, vendorRoot = 'vendor/roamwright') {
   }
 }
 
-// Convoys and nearby set dressing can load together during arrival. Give their
-// builders one request even when they are also used by scenes or interiors.
-const ARRIVAL_BUILDERS = new Set([
-  'animal-bearing.js',
-  'camp-layout.js',
-  'cavern-rock.js',
-  'flier-company.js',
-  'ground-drape.js',
-  'host-muster.js',
-  'lathed-vessel.js',
-  'planked-floor.js',
-  'rock-sheets.js',
-  'ruins-fittings.js',
-  'ruins-masonry.js',
-  'ruins-walls.js',
-  'scatter-instances.js',
-  'still-pool.js',
-  'troop-director.js',
-  'troop-mounts.js',
-  'troop-standards.js',
-  'vehicle-train.js',
-  'wagon-camp.js',
-]);
-
-// The small animals: bodies, how each moves, and the crowds of them.
-const SMALL_ANIMALS =
-  /^(hide-(tags|builder|colours)|fish-(sculpt|breeds|body|swim|figure|shoal)|shoal-swim|arthropod-parts|spider-body|crab-body|insect-(body|flight|swarm)|winged-insects|flier-rows|scale-winged|skin-flier|scorpion(-gait|-figure)?|serpent-(body|path|crowd)|toad-(body|pose|figure)|lizard-body|wall-lizards|seal-body|speck-body|crawler-(legs|pack)|crowd-motion|(moving|walker|resting)-crowd|thrown-water)\.js$/;
-
-// What a title opens over no land. What they share is a file of their own: with the rest, it would bring the scenes' builders along.
-const TITLE_GROUPS = ['optional-lazy-graph', 'optional-lazy-map', 'optional-lazy-pages'];
-
-function lazyEngineGroup(id) {
-  const name = basename(id);
-  if (name === 'quay-masonry.js' || name === 'harbour-gangway.js') return 'optional-lazy-harbour';
-  if (ARRIVAL_BUILDERS.has(name)) return 'optional-lazy-arrival';
-  if (name.startsWith('room-') || name === 'interior-bake.js' || name === 'bedding.js') {
-    return 'optional-lazy-interiors';
-  }
-  if (
-    name.startsWith('flier-') ||
-    SMALL_ANIMALS.test(name) ||
-    name === 'plated-body.js' ||
-    name === 'cliff-sheets.js' ||
-    /^quadruped(-gaits|-legs|-rig)?\.js$/.test(name) ||
-    name === 'plant-roots.js'
-  ) {
-    return 'optional-lazy-wildlife';
-  }
-  if (name === 'perf-probe.js' || name === 'part-costs.js') return 'optional-lazy-diagnostics';
-  if (/^roamwright\/[^/]+\/maps\//.test(id)) return 'optional-lazy-map';
-  if (/^(graph|ties)(-|\.js$)/.test(name)) return 'optional-lazy-graph';
-  if (/^roamwright\/runtime\/(?:films\/film-list|graph\/|search\/|wiki\/)/.test(id)) return 'optional-lazy-pages';
-  return 'optional-lazy-scenes';
-}
-
 /**
- * Assigns non-startup, non-worker engine subpaths into optional vendor groups:
- * - `optional-land-<i>`: reached solely by land `i` and imported statically by it
- * - `optional`: statically imported by a land and shared across more than one land
- * - `optional-lazy-*`: dynamically reached features, grouped by subsystem (`-map`, `-graph` and `-pages`: what a title opens over no land)
- *
- * What a land and the jobs of a worker both build with becomes `optional-work` (scripts/bundle.mjs).
- *
- * @param {Iterable<string>} all All engine subpaths imported by the world.
- * @param {object} [options]
- * @param {Set<string>} [options.excluded] Engine subpaths already assigned to the `worker`, `jobs`, `work` or `engine` group.
- * @param {Array<Set<string>>} [options.lands=[]] Per-land full engine subpath sets (static + dynamic reach).
- * @param {Array<Set<string>>} [options.staticLands] Per-land static engine subpath sets (defaults to `lands`).
- * @returns {Map<string, string>} Map from engine subpath to optional vendor group name.
- */
-export function partitionOptionalEngine(all, { excluded = new Set(), lands = [], staticLands = lands } = {}) {
-  const groups = new Map();
-  for (const id of all) {
-    if (excluded.has(id)) continue;
-    let fullCount = 0;
-    let staticCount = 0;
-    let firstStaticLand = -1;
-    for (let i = 0; i < lands.length; i++) {
-      if (lands[i].has(id)) fullCount++;
-    }
-    for (let i = 0; i < staticLands.length; i++) {
-      if (staticLands[i].has(id)) {
-        if (firstStaticLand < 0) firstStaticLand = i;
-        staticCount++;
-      }
-    }
-    if (staticCount === 1 && fullCount === 1) groups.set(id, `optional-land-${firstStaticLand}`);
-    else if (staticCount > 0) groups.set(id, 'optional');
-    else groups.set(id, lazyEngineGroup(id));
-  }
-  return groups;
-}
-
-/**
- * The subpaths only one of a worker's jobs builds with, each with the file of that job (`work-<the job's script>`): who asks for one job
- * does not read what the others need.
- *
- * @param {Map<string, Set<string>>} jobs Engine subpaths of each job, by the path of its script.
- * @returns {Map<string, string>} From engine subpath to the name of its group; what two or more jobs use is not in it.
- */
-export function partitionJobEngine(jobs) {
-  const groups = new Map(),
-    shared = new Set();
-  for (const [script, ids] of jobs)
-    for (const id of ids) {
-      if (groups.has(id)) shared.add(id);
-      groups.set(id, `work-${basename(script, '.js')}`);
-    }
-  for (const id of shared) groups.delete(id);
-  return groups;
-}
-
-/**
- * The file of the engine a subpath goes to. What a worker's job names is `jobs` when the page starts with it too. When it does not, it is
- * the job's own file if one job alone has it, and `work` if more have: the page's first script then does without all that only the jobs
- * build with.
- *
+ * A short name for a binding across files. It stays the same when a world adds another import, so unrelated files stay cached.
  * @param {string} id Engine subpath.
- * @param {object} options What `buildRoamwright` is told of the same names.
- * @param {Set<string>} options.startup Engine subpaths required at page startup.
- * @param {Set<string>} options.workerStartup Engine subpaths required at worker startup.
- * @param {Set<string>} options.workerJobs Engine subpaths required by lazy worker jobs.
- * @param {Map<string, string> | null} [options.jobGroups=null] What only one job uses (`partitionJobEngine`).
- * @param {Map<string, string> | null} [options.optionalGroups=null] Optional group names for the rest.
- * @returns {string} The group's name.
+ * @param {string} name Its export.
+ * @returns {string} A JavaScript identifier.
  */
-export function engineGroup(id, { startup, workerStartup, workerJobs, jobGroups = null, optionalGroups = null }) {
-  if (workerStartup.has(id)) return 'worker';
-  if (workerJobs.has(id)) return startup.has(id) ? 'jobs' : (jobGroups?.get(id) ?? 'work');
-  return startup.has(id) ? 'engine' : (optionalGroups?.get(id) ?? 'optional');
-}
-
-/**
- * What stands before an engine module's exports where many modules share a file: the module's own, whatever others the world uses. By
- * their places in a list, one module more gave all after it, and every file that imports them, other names.
- *
- * @param {string} id Engine subpath.
- * @returns {string}
- */
-export const exportPrefix = id => `m${createHash('sha256').update(id).digest('hex').slice(0, 5)}_`;
+export const exportName = (id, name) =>
+  'm' +
+  createHash('sha256')
+    .update(id + '#' + name)
+    .digest('base64url')
+    .slice(0, 7)
+    .replaceAll('-', '$');
 
 async function linkEngineGroups({ directory, groups, shaders, revision, rollup, terser, resolveModule, threeUrl }) {
   const entryPrefix = 'engine-group:';
   const groupNames = [...groups.keys()];
-  const optionalNames = groupNames.filter(name => name.startsWith('optional'));
-  const workNames = groupNames.filter(name => name === 'work' || name.startsWith('work-'));
-  const chunkFor = new Map();
+  let chunkFor;
   const bundle = await rollup({
     input: Object.fromEntries(groupNames.map(group => [group, entryPrefix + group])),
     treeshake: 'recommended',
@@ -294,32 +166,7 @@ async function linkEngineGroups({ directory, groups, shaders, revision, rollup, 
             }
             return seen;
           };
-          const inWorker = reachFrom('worker');
-          const inJobs = reachFrom('jobs');
-          // (what lands share with the jobs is theirs too: what the start has of it goes to the file the workers read anyway)
-          const inWorks = [...workNames, 'optional-work'].map(name => ({ name, has: reachFrom(name) }));
-          const inEngine = reachFrom('engine');
-          const inOptional = optionalNames.map(name => ({ name, has: reachFrom(name) }));
-          for (const id of this.getModuleIds()) {
-            if (!isAbsolute(id)) continue; // a group's entry, or Three.js
-            const isW = inWorker.has(id);
-            const isJ = inJobs.has(id);
-            const isE = inEngine.has(id);
-            const works = inWorks.filter(({ has }) => has.has(id));
-            const isK = works.length > 0;
-            const optional = inOptional.filter(({ has }) => has.has(id));
-            const optCount = optional.length;
-            if (isW && (isJ || isE || isK || optCount > 0)) chunkFor.set(id, 'shared-worker');
-            else if (!isW && ((isJ && (isE || isK || optCount > 0)) || (isE && isK))) chunkFor.set(id, 'shared-jobs');
-            else if (!isW && !isJ && isE && optCount > 0) chunkFor.set(id, 'shared-engine');
-            else if (!isW && !isJ && !isE && isK && optCount > 0) {
-              // What one job alone shares with the page is that job's; none of the others, nor a page that asks for theirs, reads it.
-              const [only, another] = works;
-              chunkFor.set(id, another || !only.name.startsWith('work-') ? 'shared-work' : `shared-${only.name}`);
-            } else if (!isW && !isJ && !isE && works.length > 1) chunkFor.set(id, 'common-work');
-            else if (!isW && !isJ && !isE && !isK && optCount > 1)
-              chunkFor.set(id, optional.every(({ name }) => TITLE_GROUPS.includes(name)) ? 'shared-pages' : 'shared-optional');
-          }
+          chunkFor = sharedChunks([...this.getModuleIds()].filter(isAbsolute), groupNames, reachFrom);
         },
       },
     ],
@@ -420,12 +267,10 @@ export async function buildRoamwright(
       id,
       {
         id,
-        prefix: exportPrefix(id),
         group: engineGroup(id, { startup, workerStartup, workerJobs, jobGroups, optionalGroups }),
       },
     ]),
   );
-  if (new Set([...modules.values()].map(({ prefix }) => prefix)).size < modules.size) throw new Error('two engine modules have one prefix');
   const discover = async () => {
     const sources = new Map([...modules.values()].map(m => [resolveModule(m.id), m]));
     const api = await esbuild.build({
@@ -445,14 +290,22 @@ export async function buildRoamwright(
       }
     }
     const shaders = compactShaders(shaderSources);
-    const groups = new Map();
+    const groups = new Map(),
+      aliases = new Set();
     for (const output of Object.values(api.metafile.outputs)) {
-      const m = sources.get(resolve(output.entryPoint));
-      const required = used.get(m.id);
-      m.names = required === null ? output.exports : output.exports.filter(name => required?.has(name));
-      if (!groups.has(m.group)) groups.set(m.group, []);
-      const list = m.names.map(name => `${name} as ${m.prefix}${name}`).join(', ');
-      groups.get(m.group).push(`export { ${list} } from ${JSON.stringify(m.id)};`);
+      const module = sources.get(resolve(output.entryPoint));
+      const required = used.get(module.id);
+      module.names = required === null ? output.exports : output.exports.filter(name => required?.has(name));
+      if (!groups.has(module.group)) groups.set(module.group, []);
+      const list = module.names
+        .map(name => {
+          const alias = exportName(module.id, name);
+          if (aliases.has(alias)) throw new Error(`Duplicate engine export name for ${module.id}#${name}`);
+          aliases.add(alias);
+          return `${name} as ${alias}`;
+        })
+        .join(', ');
+      groups.get(module.group).push(`export { ${list} } from ${JSON.stringify(module.id)};`);
     }
     return { groups, shaders };
   };
@@ -542,7 +395,7 @@ export async function buildRoamwright(
       build.onResolve({ filter: /^roamwright\// }, ({ path }) => ({ path, namespace: 'engine-api' }));
       build.onLoad({ filter: /.*/, namespace: 'engine-api' }, ({ path }) => {
         const m = modules.get(path);
-        const list = m.names.map(name => `${m.prefix}${name} as ${name}`).join(', ');
+        const list = m.names.map(name => `${exportName(m.id, name)} as ${name}`).join(', ');
         return { contents: `export { ${list} } from "engine-asset:${m.group}";` };
       });
       build.onResolve({ filter: /^engine-asset:/ }, ({ path }) => ({

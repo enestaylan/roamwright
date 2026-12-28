@@ -17,8 +17,9 @@ import { HIPS_TURN } from './figure-act-moments.js';
 import { BEND, LEAN, LL, LR, SHIFT, SINK, STEP_L, STEP_R, TWIST, WEIGHT } from './gesture-parts.js';
 import { HIPS as HIP, SHANK, THIGH } from '../../geometry/bodies/figure-bones.js';
 import { sitAstride } from './figure-astride.js';
+import { standsAt } from './posture-change.js';
 import { standingWeight } from './standing-weight.js';
-import { POSE_HIPS, POSE_LIE, POSE_THIGH_L, POSE_THIGH_R, POSE_TRUNK } from '../bodies/figure-pose-table.js';
+import { POSE_HIPS, POSE_LIE, POSE_TRUNK } from '../bodies/figure-pose-table.js';
 
 const DEAD_KNEE = 1.48, // how much a dead leg drawn up bends at the knee, for each radian at the hip,
   FREE_SHIN = 1.95, // and the free leg of one who stands with the weight on the other
@@ -28,11 +29,8 @@ const DEAD_KNEE = 1.48, // how much a dead leg drawn up bends at the knee, for e
 const POSTURE_RATE = 4.5, // how fast a figure settles into or out of a seat, a kneel or a climb, a second
   RELAX_RATE = 7, // and how fast the legs of one lying down relax, or gather to get up
   ACTS_ON_BOTH = 0.3, // how much of its lean onto one leg a stander keeps while it does something: that is done from both
-  SQUAT = 0.36, // figure units: the lowest an act takes the hips, as a stander stoops to the ground; who crouches is near it already
-  MAX_STANCE = 0.56; // a pose plants a foot at most this far ahead of or behind the hips, in figure units
+  SQUAT = 0.36; // figure units: the lowest an act takes the hips, as a stander stoops to the ground; who crouches is near it already
 const _thigh = new Euler();
-// Where a pose that swings a leg by `angle` plants its foot, forward of the hips, in figure units.
-const plantedAt = angle => clamp(-HIP * Math.sin(angle), -MAX_STANCE, MAX_STANCE);
 /**
  * The legs of a world's people.
  * @param {object} options
@@ -110,7 +108,6 @@ function createFigureLegs({ motionOf, stride, gaitOf, seat }) {
         stoops = HIP * Math.cos(pose[POSE_TRUNK] + work.lean) + pose[POSE_HIPS] + sink;
       sink += Math.max(0, Math.min(rests, SQUAT) - stoops);
     }
-    const ahead = STAGGER * (((a.seed * 5.7) % 1) - 0.5); // each stands with a foot of their own ahead
     const under = a.y;
     const gait = (work.gait =
       onFeet > 0.01
@@ -121,8 +118,8 @@ function createFigureLegs({ motionOf, stride, gaitOf, seat }) {
             pose[POSE_TRUNK] + work.lean,
             pose[POSE_HIPS] + sink,
             work.shift,
-            work.change.on && a.feet ? a.feet[0] : plantedAt(pose[POSE_THIGH_L]) + ahead + a.footing + (act ? act[STEP_L] : 0),
-            work.change.on && a.feet ? a.feet[1] : plantedAt(pose[POSE_THIGH_R]) - ahead + a.footing + (act ? act[STEP_R] : 0),
+            work.change.on && a.feet ? a.feet[0] : standsAt(pose, a.seed, 0) + a.footing + (act ? act[STEP_L] : 0),
+            work.change.on && a.feet ? a.feet[1] : standsAt(pose, a.seed, 1) + a.footing + (act ? act[STEP_R] : 0),
             work.grounded && !work.kneeling,
             -work.weight,
           )
@@ -164,7 +161,6 @@ function createFigureLegs({ motionOf, stride, gaitOf, seat }) {
     // Clinical Biomechanics 12, 66), and one foot a little ahead; and walk with the toes out about as far.
     TOES_OUT = 0.12, // radians each foot points out,
     FREE_TOES = 0.2, // the more so the one that is free,
-    STAGGER = 0.08, // and figure units one is ahead of the other, at the most
     APART = [-0.015, 0.05], // radians each leg stands further out than its hip: the narrowest stander's, and how much more the widest's
     PLANTED = 0.03, // and how much more one who holds himself upright: an estimate
     STEP_SWAY = 0.015, // how far the hips go over the bearing foot in a walk

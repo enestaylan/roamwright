@@ -44,3 +44,13 @@ export function paint(into, stuff) {
   into.tags?.set(linear, garmentTag(worn, KIND[of]));
   return linear;
 }
+
+/**
+ * The linear colours of all the stuffs a tool's part was told, by their names.
+ *
+ * @param {object} into The builder.
+ * @param {Object<string, Stuff>} own What the part was told; of it `wood`, `iron`, `edge`, `steel`, `leather` and `metal` are read.
+ * @returns {Object<string, number[]>}
+ */
+export const stuffsOf = (into, own) =>
+  Object.fromEntries(['wood', 'iron', 'edge', 'steel', 'leather', 'metal'].filter(k => k in own).map(k => [k, paint(into, own[k])]));

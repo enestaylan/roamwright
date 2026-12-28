@@ -5,7 +5,7 @@
  * @module
  */
 
-import { herdRunLength, herdRunPathAt } from './herd-run.js';
+import { herdRunLength, herdRunPathAt } from './herd-run-path.js';
 
 const REACH = 1.6, // the fore and aft contacts used for the body's pitch, in body lengths
   BLOCK = 32, // metres of track per independently encoded span

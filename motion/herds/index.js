@@ -13,6 +13,7 @@ export {
   herdRunStill,
   planHerdRun,
 } from './herd-run.js';
+export { herdRunLength, herdRunPathAt } from './herd-run-path.js';
 export { restLying } from './crowd-herd.js';
 export { HERD_GRAZE_DEFAULTS, grazeHerd } from './herd-graze.js';
 export { penFlocks, penRound } from './pen-flocks.js';

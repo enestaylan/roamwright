@@ -23,6 +23,7 @@ const BUNDLER_SCRIPTS = [
   'build-cache.mjs',
   'bundle.mjs',
   'default-param-guard.mjs',
+  'engine-groups.mjs',
   'minified-chunks.mjs',
   'module-graph.mjs',
   'three-link.mjs',
