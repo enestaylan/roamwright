@@ -40,6 +40,22 @@ const { position, normal, height } = brokenRock(mulberry32(7), { flat: 0.5 }); /
 
 **Gives back:** Three corners a triangle.
 
+## A case of sheet metal, a pipe bent to a line, for a kitchen, a laboratory, a rack or a chair of my own
+
+`metalBench` of `geometry/props/sheet-metal.js`. Sheet metal and tube: plates folded into cases, and pipes bent to a line with their corners rounded. What a kitchen, a laboratory, a locker, a rack or a steel chair is made from. All of one piece is of one tone, as rolled metal is, and not board by board as wood.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { C } from 'roamwright/geometry/builder/primitives.js';
+import { metalBench } from 'roamwright/geometry/props/sheet-metal.js';
+
+const { casing, tube } = metalBench(new GeometryBuilder(), { seed: 1, detail: 0 }, 0xb4b8ba);
+casing([-0.3, 0, -0.3], [0.3, 0.85, 0.3]); // a case of sheet steel
+tube([[-0.3, 0.9, 0.3], [-0.3, 1, 0.4], [0.3, 1, 0.4], [0.3, 0.9, 0.3]], { thick: 0.025, bend: 0.04 }); // a rail before it
+```
+
+**Gives back:** `plate(from, to, wide, thick, more)` lays a plate as `timber` takes it; `casing(low, high, more)` a case between two corners, `more.against` the sides that nobody sees; `tube(points, { thick, bend, closed, sunk })` a pipe. `more.tone` is how bright a piece is beside the rest, `chance` the part's own stream.
+
 ## A cheap material for the people of a crowd who are far off
 
 `createFarCrowdMaterial` of `rendering/people/crowd-far-material.js`. What a crowd's people are drawn with from so far off that neither the weave of their clothes nor a gloss on them can be told: the plain light of day on the colours of their clothes, which costs a part of what cloth and skin do. They cast and take shadows and stand in the fog as the near ones do, and darken in the rain with them.
@@ -282,6 +298,18 @@ const swell = createLandSwells({ noise: createNoise(7).fbm, swells: true });
 ```
 
 **Gives back:** `swellAt(x, z, inland, held)`: metres to add to the ground at (x, z), `inland` metres from the shore; `held` (0 to 1) is how far the place is kept level.
+
+## A rod, a rail or a tube bent round its corners
+
+`bentPath` of `geometry/shapes/bent-path.js`. The line of a rod or a tube that is bent, not mitred: straight runs with a round bend of one radius at each corner, as a bending machine or a smith's horn leaves them.
+
+```js
+import { bentPath } from 'roamwright/geometry/shapes/bent-path.js';
+
+const hoop = bentPath([[0, 0, 0], [0, 0.9, 0], [0.6, 0.9, 0], [0.6, 0, 0]], { radius: 0.12 }); // a handrail's end, for `bentRod`
+```
+
+**Gives back:** The points of the bent line, in the same order.
 
 ## A rutted cart track or a foot trail over the ground
 

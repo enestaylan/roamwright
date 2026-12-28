@@ -1,6 +1,6 @@
 /**
  * The engine's things by name, and the one call that builds one of them, or a world's own. Their recipes are in furniture-kinds.js,
- * audience-kinds.js, entrance-kinds.js, vessel-kinds.js, small-kinds.js, goods-kinds.js, light-kinds.js, camp-kinds.js, carried-kinds.js, cookshop-kinds.js, hall-kinds.js, street-kinds.js,
+ * audience-kinds.js, entrance-kinds.js, shop-kinds.js, studio-kinds.js, sport-kinds.js, vessel-kinds.js, small-kinds.js, goods-kinds.js, light-kinds.js, camp-kinds.js, carried-kinds.js, cookshop-kinds.js, hall-kinds.js, street-kinds.js,
  * cloth-kinds.js, remains-kinds.js, ruin-kinds.js, rock-kinds.js and growth-kinds.js, made of the parts in the `-parts.js` modules beside them.
  *
  * All stand with the foot at the origin, y up, their front to +z; a bed's head is to -z.
@@ -32,8 +32,11 @@ import { LIGHTS } from './light-kinds.js';
 import { REMAINS } from './remains-kinds.js';
 import { RUINS } from './ruin-kinds.js';
 import { ROCK } from './rock-kinds.js';
+import { DEVOTION, SHOP } from './shop-kinds.js';
 import { SMALL } from './small-kinds.js';
+import { SPORT } from './sport-kinds.js';
 import { STREET } from './street-kinds.js';
+import { STUDIO } from './studio-kinds.js';
 import { VESSELS } from './vessel-kinds.js';
 
 /**
@@ -44,6 +47,10 @@ export const THINGS = {
   ...FURNITURE,
   ...AUDIENCE,
   ...ENTRANCE,
+  ...SHOP,
+  ...DEVOTION,
+  ...STUDIO,
+  ...SPORT,
   ...VESSELS,
   ...SMALL,
   ...STOCKED,

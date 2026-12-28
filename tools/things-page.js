@@ -4,7 +4,6 @@
  * @module
  */
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GB } from 'roamwright/geometry/builder/builder.js';
 import { standing } from 'roamwright/geometry/props/craft.js';
 import { buildThing } from 'roamwright/geometry/props/thing-kinds.js';
@@ -26,6 +25,21 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 
+// A pale room with lit panels in its ceiling and one wall, for whatever shines to mirror. Of three alone: a runner may not have its addons.
+function brightRoom() {
+  const room = new THREE.Scene(),
+    lay = (color, side, size, at) => {
+      const box = new THREE.Mesh(new THREE.BoxGeometry(...size), new THREE.MeshBasicMaterial({ color, side }));
+      box.material.color.multiplyScalar(side === THREE.BackSide ? 0.7 : 6);
+      box.position.set(...at);
+      room.add(box);
+    };
+  lay(0xb9b6b0, THREE.BackSide, [20, 9, 20], [0, 3, 0]);
+  for (const x of [-5, 0, 5]) lay(0xfff6e8, THREE.FrontSide, [2, 0.1, 9], [x, 7.3, 0]);
+  lay(0xdfeaf5, THREE.FrontSide, [0.1, 4, 8], [-9.8, 3, 2]);
+  return room;
+}
+
 const scene = new THREE.Scene(),
   camera = new THREE.PerspectiveCamera(32, innerWidth / innerHeight, 0.05, 400),
   sun = new THREE.DirectionalLight(0xfff0dc, 2.4),
@@ -34,7 +48,7 @@ const scene = new THREE.Scene(),
   materials = Object.fromEntries(
     Object.entries(STUFFS).map(([stuff, look]) => [stuff, new THREE.MeshStandardMaterial({ vertexColors: true, ...look })]),
   );
-scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.03).texture;
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(brightRoom(), 0.03).texture;
 floor.receiveShadow = wall.receiveShadow = sun.castShadow = true;
 sun.shadow.mapSize.set(4096, 4096);
 sun.shadow.normalBias = 0.02;

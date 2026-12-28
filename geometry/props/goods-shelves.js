@@ -1,0 +1,170 @@
+/**
+ * Shelves of a shop with their goods: books, boxes, tins, bottles or folded cloth, in runs of one kind as a shop has them.
+ *
+ * ```js
+ * import { displayShelves, shelfGoods } from 'roamwright/geometry/props/goods-shelves.js';
+ *
+ * const { boards } = displayShelves(into, { sides: 2, goods: null }); // bare ones, to be filled shelf by shelf
+ * shelfGoods(into, { at: boards[0].at, fits: boards[0], goods: 'books' });
+ * displayShelves(into, { goods: 'bottles', wide: 1.2, high: 2, metal: 0x4a3626 }); // a wine merchant's
+ * ```
+ *
+ * @level part
+ * @need shelves full of goods, books or bottles, in a shop or a store room
+ * @module
+ */
+import { mulberry32 } from '../../math/numbers/random.js';
+import { definePart } from '../builder/assemble.js';
+import { C } from '../builder/primitives.js';
+import { standAt, within } from './craft.js';
+import { metalBench } from './sheet-metal.js';
+import { timber } from './timber.js';
+import { turned } from './turned.js';
+
+const PLAIN = { ease: 0, step: Infinity, end: 1 };
+
+/** What goods look like on a shelf, metres: breadth and height from and to, depth, the gap to the next, and how many of one kind stand together where a shop does not say. */
+export const GOODS = Object.freeze({
+  books: { wide: [0.012, 0.045], high: [0.18, 0.3], deep: 0.17, gap: 0.001, stuff: 'cloth', run: 2 },
+  boxes: { wide: [0.08, 0.2], high: [0.1, 0.24], deep: 0.16, gap: 0.012, stuff: 'cloth' },
+  tins: { wide: [0.07, 0.075], high: [0.1, 0.12], deep: 0.07, gap: 0.006, stuff: 'polished', round: true },
+  bottles: { wide: [0.065, 0.085], high: [0.2, 0.3], deep: 0.08, gap: 0.012, stuff: 'polished', round: true, neck: true },
+  folded: { wide: [0.26, 0.32], high: [0.05, 0.16], deep: 0.24, gap: 0.04, stuff: 'cloth' },
+});
+
+/**
+ * Goods in one row on a shelf, sorted into runs of one kind as a shop has them.
+ *
+ * It stands on the joint of any shelf: `deep` and `wide` by it. Joint: none.
+ */
+export const shelfGoods = definePart(
+  'shelfGoods',
+  {
+    wide: [null, 0.05, 40, 'm'],
+    deep: [null, 0.03, 3, 'm'],
+    high: [null, 0.03, 4, 'm'], // no higher than this
+    goods: ['boxes'], // one of GOODS, or a table row like them
+    colors: [[0xb8452f, 0x2f5f8a, 0xd9b24a, 0x3f7a4f, 0xe6e1d4, 0x5a3f63, 0x26292d]],
+    run: [null, 1, 60], // how many of one kind side by side; null, as such goods stand
+    full: [0.94, 0, 1],
+  },
+  (into, own) => {
+    const { fits, goods, colors, run, full, detail, seed } = own,
+      wide = (own.wide ?? fits?.wide ?? 1) - 0.02,
+      room = own.high ?? fits?.high ?? 0.35,
+      shelf = own.deep ?? fits?.deep ?? 0.3,
+      kind = typeof goods === 'string' ? GOODS[goods] : goods;
+    if (!kind) throw new Error(`There are no goods "${goods}". They are ${Object.keys(GOODS).join(', ')}.`);
+    const chance = mulberry32(seed),
+      between = ([from, to]) => from + (to - from) * chance(),
+      deep = Math.min(kind.deep, shelf);
+    within(into, kind.stuff, own, builder => {
+      let [x, left] = [-wide / 2, 0],
+        color,
+        size;
+      for (;;) {
+        if (left <= 0) {
+          left = 1 + Math.floor(chance() * (run ?? kind.run ?? 5) * 2);
+          const hue = C(colors[Math.floor(chance() * colors.length)]),
+            tone = 0.75 + 0.35 * chance();
+          color = hue.map(value => Math.min(1, value * tone));
+          size = [between(kind.wide) * (detail > 1 ? 4 : 1), Math.min(room - 0.02, between(kind.high))];
+        }
+        left--;
+        const [broad, tall] = size,
+          paint = color.map(value => value * (0.92 + 0.08 * chance()));
+        if (x + broad > wide / 2) break;
+        const middle = x + broad / 2;
+        x += broad + kind.gap;
+        if (chance() > full) continue;
+        const z = shelf / 2 - deep / 2 - 0.01 - 0.01 * chance();
+        if (kind.round && !detail) {
+          const half = broad / 2,
+            profile = kind.neck
+              ? [
+                  [half, 0],
+                  [half, tall * 0.62],
+                  [half * 0.38, tall * 0.8],
+                  [half * 0.36, tall],
+                  [0, tall],
+                ]
+              : [
+                  [half, 0],
+                  [half, tall],
+                  [half, tall, 1.3],
+                  [0, tall, 1.3],
+                ];
+          turned(
+            builder,
+            profile.map(([radius, y, bright = 1]) => [radius, y, bright]),
+            { sides: 8, at: [middle, 0, z] },
+            paint,
+          );
+        } else timber(builder, [middle, 0, z], [middle, tall, z], { wide: broad, thick: deep, ...PLAIN }, paint);
+      }
+    });
+  },
+);
+
+/** Shelves of sheet metal one walks round, or against a wall. Joints: `boards`, every shelf, those of the back turned to it; `top`. */
+export const displayShelves = definePart(
+  'displayShelves',
+  {
+    wide: [1.8, 0.4, 20, 'm'],
+    high: [1.45, 0.4, 3, 'm'],
+    deep: [0.36, 0.1, 1.2, 'm'], // of the shelves to one side
+    shelves: [4, 1, 12],
+    sides: [1, 1, 2],
+    goods: ['boxes'], // as `shelfGoods` takes them; null for bare shelves
+    colors: [null],
+    metal: [0xd8d9d6],
+    edge: [0x7d8488], // the strip the prices are on
+  },
+  (into, own) => {
+    const { wide, high, deep, shelves, sides, goods, colors, metal, edge, detail, seed } = own,
+      ways = sides === 2 ? [1, -1] : [1],
+      foot = 0.12,
+      each = (high - foot) / shelves,
+      boards = [];
+    within(into, 'iron', own, builder => {
+      const { plate, casing } = metalBench(builder, own, metal),
+        strip = metalBench(builder, own, edge);
+      plate([0, foot, 0], [0, high, 0], wide - 0.03, 0.012, { tone: 0.88 });
+      for (const side of [-1, 1]) plate([side * (wide / 2 - 0.02), 0, 0], [side * (wide / 2 - 0.02), high + 0.02, 0], 0.04, 0.035);
+      for (const way of ways)
+        for (let i = 0; i < shelves; i++) {
+          const [y, out] = [foot + i * each, way * (i ? deep * 0.88 : deep)],
+            at = [
+              [-wide / 2 + 0.01, y - 0.02, Math.min(0.008 * way, out)],
+              [wide / 2 - 0.01, y, Math.max(0.008 * way, out)],
+            ];
+          casing(...at);
+          if (detail < 2)
+            strip.plate([-wide / 2 + 0.01, y - 0.012, out + way * 0.003], [wide / 2 - 0.01, y - 0.012, out + way * 0.003], 0.034, 0.005, {
+              across: [0, 1, 0],
+            });
+          if (!i)
+            casing([-wide / 2 + 0.02, 0, Math.min(0, out * 0.92)], [wide / 2 - 0.02, y - 0.02, Math.max(0, out * 0.92)], { tone: 0.45 });
+          boards.push(
+            standAt(own, [0, y, out / 2], wide - 0.06, Math.abs(out) - 0.02, {
+              turn: way < 0 ? Math.PI : 0,
+              high: i === shelves - 1 ? 0.3 : each - 0.03,
+            }),
+          );
+        }
+    });
+    if (goods)
+      boards.forEach((board, i) =>
+        shelfGoods(into, {
+          at: board.at,
+          bone: own.bone,
+          fits: board,
+          goods,
+          ...(colors ? { colors } : {}),
+          seed: seed + 7 * i + 1,
+          detail,
+        }),
+      );
+    return { boards, top: standAt(own, [0, high, 0], wide, 0.04) };
+  },
+);

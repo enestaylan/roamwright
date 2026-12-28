@@ -1,0 +1,175 @@
+/** What studios, sports halls, shops and halls of prayer are fitted with: the measures a game or a body asks for, and that nothing strays from its place. */
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { Vector3 } from 'three';
+import { GB } from '../geometry/builder/builder.js';
+import { COURTS, courtLines, courtPlan } from '../geometry/props/court-lines.js';
+import { rowedCarpet, speakingSteps, wallNiche } from '../geometry/props/devotion-parts.js';
+import { coolingBox, doormat, extinguisher } from '../geometry/props/doorside-parts.js';
+import { displayScreen, framedPicture, plinth, spotRail, vitrine } from '../geometry/props/exhibit-parts.js';
+import { GOODS, displayShelves, shelfGoods } from '../geometry/props/goods-shelves.js';
+import { queueRail, sortingBins } from '../geometry/props/shop-parts.js';
+import { ballHoop, courtNet, playTable, wallBars } from '../geometry/props/sport-parts.js';
+import { draftingTable, frameEasel, softLight } from '../geometry/props/studio-parts.js';
+import { changingBench, lockers, shoeRack, showerRow, tapRow } from '../geometry/props/washroom-parts.js';
+import { benchVice, kiln, workBench } from '../geometry/props/workshop-parts.js';
+import { turned } from '../geometry/props/turned.js';
+
+const at = joint => new Vector3().setFromMatrixPosition(joint.at),
+  near = (a, b, off = 1e-6) => Math.abs(a - b) < off,
+  boundsOf = (part, told) => {
+    const into = new GB(),
+      joints = part(into, told),
+      { position } = into.parts(false),
+      low = [Infinity, Infinity, Infinity],
+      high = [-Infinity, -Infinity, -Infinity];
+    position.forEach((value, i) => {
+      low[i % 3] = Math.min(low[i % 3], value);
+      high[i % 3] = Math.max(high[i % 3], value);
+    });
+    return { low, high, joints, drawn: into.drawn };
+  };
+
+test('every court keeps its lines within its edge, and both its halves alike', () => {
+  for (const name of Object.keys(COURTS)) {
+    const { long, wide, paths } = courtPlan(name, Math.PI / 26), // an even number of points round a ring
+      spots = paths.flatMap(({ points }) => points);
+    for (const [x, z] of spots) assert.ok(Math.abs(x) <= long / 2 + 1e-6 && Math.abs(z) <= wide / 2 + 1e-6, `${name}: ${x}, ${z}`);
+    const key = (x, z) => `${(x + 0).toFixed(2)},${(z + 0).toFixed(2)}`.replaceAll('-0.00', '0.00'),
+      all = new Set(spots.map(([x, z]) => key(x, z)));
+    for (const [x, z] of spots) assert.ok(all.has(key(-x, -z)), `${name} has no other half of ${x}, ${z}`);
+  }
+  assert.throws(() => courtPlan('quidditch'), /There is no court/);
+});
+
+test('the arc of a basketball court meets its straight ends, and a floor goes round the lines', () => {
+  const { paths } = courtPlan('basketball'),
+    arc = paths.find(({ points }) => points.length > 20 && points[0][0] < -10 && Math.abs(points[0][1]) > 6).points;
+  assert.ok(Math.hypot(arc[0][0] + 11.008, arc[0][1] + 6.6) < 0.02);
+  const { low, high, joints } = boundsOf(courtLines, { floor: 0xb98a58, around: 2 });
+  assert.ok(near(high[0], 16) && near(low[2], -9.5));
+  assert.deepEqual(
+    joints.ends.map(end => at(end).x),
+    [-14, 14],
+  );
+});
+
+test('a ring hangs at the height of its game, clear of the wall or the post', () => {
+  for (const held of ['wall', 'post']) {
+    const { ring, face } = ballHoop(new GB(), { held, reach: 1.6 });
+    assert.ok(near(at(ring).y, 3.05) && near(at(ring).z, 1.6 + 0.15 + 0.225) && near(at(face).z, 1.6));
+  }
+});
+
+test('a net is never let into the floor, and sags by what it is told', () => {
+  const { low, high, joints } = boundsOf(courtNet, { wide: 12, high: 1.07, deep: 1.1, sag: 0.15, base: 0 });
+  assert.ok(low[1] > -1e-6 && high[1] < 1.14);
+  assert.ok(near(at(joints.middle).y, 0.92));
+  assert.ok(near(at(playTable(new GB(), {}).top).y, 0.76));
+  assert.ok(boundsOf(wallBars, { bays: 4 }).high[0] < 1.83);
+});
+
+test('lockers show what is within where a door stands open', () => {
+  assert.equal(lockers(new GB(), { across: 4, tiers: 3, ajar: 1 }).insides.length, 12);
+  assert.equal(lockers(new GB(), { ajar: 0 }).insides.length, 0);
+  assert.equal(changingBench(new GB(), { sides: 2 }).seats.length, 2);
+  assert.equal(showerRow(new GB(), { showers: 3 }).places.length, 3);
+});
+
+test('whoever washes has a place before each tap, on a stool or on their feet', () => {
+  const { places } = tapRow(new GB(), { taps: 5, stools: true });
+  assert.equal(places.length, 5);
+  assert.ok(places.every(place => near(at(place).y, 0.34) && at(place).z > 0.6));
+  assert.ok(tapRow(new GB(), { up: 0.75, high: 1.2 }).places.every(place => at(place).y === 0));
+  assert.equal(shoeRack(new GB(), { across: 5, down: 3, full: 0 }).places.length, 15);
+});
+
+test('goods stay on their shelf, whichever they are', () => {
+  for (const goods of Object.keys(GOODS))
+    for (const seed of [1, 2, 3]) {
+      const { low, high } = boundsOf(shelfGoods, { goods, seed, wide: 1, deep: 0.3, high: 0.25 });
+      assert.ok(
+        low[0] >= -0.5 && high[0] <= 0.5 && low[1] >= 0 && high[1] <= 0.25 && low[2] > -0.151 && high[2] < 0.151,
+        `${goods}: ${low} to ${high}`,
+      );
+    }
+  assert.throws(() => shelfGoods(new GB(), { goods: 'dragons' }), /There are no goods/);
+  const { boards } = displayShelves(new GB(), { sides: 2, shelves: 3, goods: null });
+  assert.equal(boards.length, 6);
+  assert.equal(boards.filter(board => at(board).z < 0).length, 3);
+  assert.equal(queueRail(new GB(), {}).posts.length, 3);
+  assert.ok(near(boundsOf(sortingBins, { colors: [1, 2, 3], each: 0.4 }).high[0], 0.588, 0.01));
+});
+
+test('a niche is hollow within its slab under each arch, and refuses one that is none', () => {
+  for (const arch of ['pointed', 'round', 'flat']) {
+    const { low, high, joints } = boundsOf(wallNiche, { arch, wide: 1, high: 2, up: 0.4, margin: 0.3 });
+    assert.ok(near(low[1], 0) && near(high[1], 2.7) && low[2] >= 0 && high[2] < 0.46, `${arch}: ${low} to ${high}`);
+    assert.ok(near(at(joints.floor).y, 0.4) && at(joints.floor).z < 0.45);
+  }
+  assert.throws(() => wallNiche(new GB(), { arch: 'onion' }), /A niche's arch/);
+});
+
+test('a carpet has a row for each line of people, and steps go up as high as they are told', () => {
+  const { joints, high } = boundsOf(rowedCarpet, { wide: 9, deep: 7.2, places: 0.6 });
+  assert.equal(joints.rows.length, 6);
+  assert.ok(high[1] < 0.02);
+  const { stand } = speakingSteps(new GB(), { steps: 5, rise: 0.22 });
+  assert.ok(near(at(stand).y, 1.1));
+});
+
+test('what is shown stands on its plinth, hangs on its screen and is lit from its rail', () => {
+  const { top } = plinth(new GB(), { wide: 0.5, high: 1.1 }),
+    { inside, shelves } = vitrine(new GB(), { at: top.at, fits: top, shelves: 2 });
+  assert.ok(near(at(inside).y, 1.1) && shelves.length === 2 && inside.wide < 0.5);
+  const { faces, backs } = displayScreen(new GB(), { leaves: 5 });
+  assert.ok(faces.length === 5 && backs.length === 5);
+  assert.ok(near(at(framedPicture(new GB(), { thick: 0.04 }).face).z, 0.04));
+  assert.ok(spotRail(new GB(), { wide: 3, every: 0.5 }).lamps.every(lamp => at(lamp).y < -0.1 && at(lamp).z > 0));
+});
+
+test('a tilted board turns its face to whoever draws, and an easel holds a canvas before its mast', () => {
+  const { board } = draftingTable(new GB(), { tilt: 0.5 }),
+    up = new Vector3(0, 1, 0).transformDirection(board.at);
+  assert.ok(near(up.z, Math.sin(0.5), 1e-6) && near(up.y, Math.cos(0.5), 1e-6));
+  assert.ok(near(at(frameEasel(new GB(), {}).ledge).y, 0.62, 0.08));
+  assert.ok(at(softLight(new GB(), { aim: -0.6 }).light).y < 2, 'a lamp turned down shines from under its middle');
+});
+
+test('a vice stands on the edge of its bench, and a kiln opens either way', () => {
+  const { edge, top } = workBench(new GB(), { high: 0.9 });
+  assert.ok(near(at(top).y, 0.9) && near(at(edge).y, 0.9));
+  assert.ok(near(at(benchVice(new GB(), { at: edge.at }).jaws).x, at(edge).x));
+  for (const round of [false, true]) {
+    const shut = boundsOf(kiln, { round }).high,
+      open = boundsOf(kiln, { round, open: 1.3 }).high;
+    assert.ok(round ? open[1] > shut[1] + 0.5 : open[2] > shut[2] + 0.5);
+  }
+});
+
+test('a pipe goes the way it is told, and what lies or hangs by a door keeps to its place', () => {
+  assert.ok(boundsOf(coolingBox, { way: 'up', pipe: 3 }).high[1] > 3);
+  assert.ok(boundsOf(coolingBox, { way: 'down', pipe: 3 }).low[1] < -2.7);
+  assert.throws(() => coolingBox(new GB(), { way: 'inwards' }), /A pipe goes/);
+  assert.ok(boundsOf(doormat, {}).high[1] < 0.02);
+  assert.ok(boundsOf(extinguisher, {}).low[2] >= -1e-6);
+});
+
+test('a turned piece stands where it is told', () => {
+  const into = new GB();
+  turned(
+    into,
+    [
+      [0.1, 0],
+      [0.1, 1],
+    ],
+    { sides: 8, at: [2, 1, -3] },
+    [1, 1, 1],
+  );
+  const { position } = into.parts(false);
+  assert.ok(
+    position.every((value, i) =>
+      i % 3 === 0 ? value > 1.89 && value < 2.11 : i % 3 === 1 ? value >= 1 && value <= 2 : value > -3.11 && value < -2.89,
+    ),
+  );
+});
