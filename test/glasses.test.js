@@ -80,3 +80,10 @@ test('behind the ear an arm goes down along the skull and stays outside of it', 
     { joints } = made({ fits: { ears: from, hook } });
   assert.ok(placeOf(joints.tips[1]).distanceTo(new Vector3(...hook[1])) < 1e-6);
 });
+
+test('a lens that is not square at all is round, whatever else is said of one', () => {
+  for (let i = 0; i < 24; i++) {
+    const [x, y] = lensOutline((i / 24) * Math.PI * 2, { lens: [0.046, 0.046], square: 0, flat: 0.25, raise: 0, taper: 0 });
+    assert.ok(Math.abs(Math.hypot(x, y) - 0.023) < 1e-6);
+  }
+});

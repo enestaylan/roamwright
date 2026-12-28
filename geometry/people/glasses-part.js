@@ -41,7 +41,9 @@ const ROUND = [88, 48, 24], // points round a rim, near, in the middle and far
 export function lensOutline(angle, { lens: [wide, high], square, flat, raise, taper, nasal = 0 }) {
   const [c, s] = [Math.cos(angle), Math.sin(angle)],
     // between an ellipse and a box; above it may be straighter than below
-    power = 2 / (2 + 3.2 * clamp(square + (s > 0 ? flat : -flat * 0.5) - (c < 0 && s < 0 ? nasal : 0), -0.2, 1.6)),
+    // (a round one has nothing to be straightened, and would run to a point below)
+    level = flat * Math.min(1, 4 * square),
+    power = 2 / (2 + 3.2 * clamp(square + (s > 0 ? level : -level * 0.5) - (c < 0 && s < 0 ? nasal : 0), -0.2, 1.6)),
     x = Math.sign(c) * Math.abs(c) ** power,
     y = Math.sign(s) * Math.abs(s) ** power;
   return [
