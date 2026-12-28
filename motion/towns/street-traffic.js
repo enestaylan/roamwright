@@ -46,6 +46,7 @@ export const DRIVING = Object.freeze({
  * @property {number} pace The most it goes, metres a second.
  * @property {number} often How often it is met, beside the others.
  * @property {boolean} [slender] It rides at the edge of a lane and is overtaken.
+ * @property {boolean} [keepsOn] It turns off only where its street ends: a bus on its line.
  */
 
 const TRAIL = 6; // pieces a vehicle remembers behind it: enough for a long tram over two junctions
@@ -146,7 +147,8 @@ export function createStreetTraffic({
     const { links: open } = piece;
     // a rider keeps to the near side; who drives goes straight on more often than not
     let left = 0;
-    const weight = id => (links[id].turn === 'on' ? 3 : links[id].turn === 'left' ? (vehicle.kind.slender ? 0.3 : 1) : 1.2);
+    const goesOn = vehicle.kind.keepsOn && open.some(id => links[id].turn === 'on'),
+      weight = id => (links[id].turn === 'on' ? 3 : goesOn ? 0 : links[id].turn === 'left' ? (vehicle.kind.slender ? 0.3 : 1) : 1.2);
     for (const id of open) left += weight(id);
     left *= random();
     for (const id of open) if ((left -= weight(id)) <= 0) return links[id];
@@ -428,6 +430,13 @@ export function createStreetTraffic({
       let piece = vehicle.piece,
         distance = vehicle.s - back;
       for (let i = 0; distance < 0 && i < TRAIL; i++) {
+        // who has just come in from outside the map comes straight in
+        if (piece.isAway) {
+          placeOn(piece, 0, out);
+          out.x += out.dx * distance;
+          out.z += out.dz * distance;
+          return out;
+        }
         piece = vehicle.trail[i];
         distance += piece.length;
       }

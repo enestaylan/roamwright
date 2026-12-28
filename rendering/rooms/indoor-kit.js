@@ -27,20 +27,21 @@ import { createInteriorLightUniforms, patchInteriorMaterial } from '../light/int
  * @param {string[]} [options.shadowless=['glass', 'stain', 'trim']] Those that cast no shadow.
  * @param {string[]} [options.marks=['stain']] Those that lie on a surface as a mark: they take no shadow.
  * @param {{ value: number }} [options.outdoors] A uniform: how much of the open sky's own light is left in the room (`patchInteriorMaterial`); all of it if not given.
+ * @param {{ value: number }} [options.through] Beside `outdoors`, a uniform: how much of the sun's own light its panes let through.
  * @param {(mesh: THREE.Mesh) => void} [options.onMark] Told each mesh of marks, to lay it on a layer of its own.
  * @returns {{ materials: Record<string, THREE.Material>, uniforms: object, entries: (builders: Record<string, object>) => object[] }}
  *   `entries` turns the kit's filled builders into what `bakeRoomMeshesAsync` takes, a mesh to a material.
  */
 export function createIndoorKit(
   materials,
-  { unlit = ['glass', 'stain'], shadowless = ['glass', 'stain', 'trim'], marks = ['stain'], onMark, outdoors } = {},
+  { unlit = ['glass', 'stain'], shadowless = ['glass', 'stain', 'trim'], marks = ['stain'], onMark, outdoors, through } = {},
 ) {
   const uniforms = createInteriorLightUniforms(),
     names = Object.keys(materials),
     own = Object.fromEntries(
       names.map(name => [
         name,
-        unlit.includes(name) ? materials[name] : patchInteriorMaterial(materials[name], uniforms, { clone: true, outdoors }),
+        unlit.includes(name) ? materials[name] : patchInteriorMaterial(materials[name], uniforms, { clone: true, outdoors, through }),
       ]),
     );
   return {

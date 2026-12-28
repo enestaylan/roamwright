@@ -6,7 +6,7 @@
  * ```js
  * import { tradesOf } from 'roamwright/geometry/people/street-trades.js';
  *
- * const trades = tradesOf('waiter', 'lute player'); // for `createStreetLife({ trades, ... })`
+ * const trades = tradesOf('waiter', 'lute player'); // for `createStreetLife({ characters: trades, ... })`
  * const seats = [{ x: 4, z: 2, yaw: 0, role: 'serve' }, { x: 9, z: -3, yaw: 1.2, role: 'play' }];
  * const mine = { ...trades[1], name: 'my player', has: [['lute', 0x3a2a1c], ['cap', 0x7a2f2a]] }; // another player, by a row of one's own
  * ```
@@ -71,7 +71,7 @@ export const STREET_TRADES = Object.freeze([
  * Some of them.
  *
  * @param {...string} names Which, all where none is named.
- * @returns {object[]} For `trades`.
+ * @returns {object[]} For `characters` of `createStreetLife` or `todaysCrowd`.
  */
 export function tradesOf(...names) {
   const known = STREET_TRADES.map(({ name }) => name),

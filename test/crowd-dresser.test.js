@@ -123,7 +123,7 @@ test('people of today told to have hands of another color have them, holding wha
 });
 
 test('who is told a look by its name has that, and works in the street by their part', () => {
-  const today = todaysCrowd({ looks: wardrobeOf({ city: 'turkish', trades: tradesOf() }) }),
+  const today = todaysCrowd({ looks: wardrobeOf({ city: 'turkish' }), characters: tradesOf() }),
     { looks, dress } = createCrowdDresser({ looks: today.looks, byRole: today.byRole }),
     { lookOf } = dress({ kind: 'city' }),
     named = member => looks[lookOf(member, 0, first)][0];

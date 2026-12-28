@@ -63,8 +63,8 @@ function drawnBy(shares, hash) {
  * @param {'warm'|'cool'|'cold'|'wet'} [o.season]
  * @param {'office'|'shops'|'homes'} [o.quarter]
  * @param {Partial<Record<'children'|'young'|'grown'|'old', number>>} [o.ages]
- * @param {readonly object[]} [o.trades=[]] Those whose work is in the street, a waiter, a seller, a player of the lute (`tradesOf`, geometry/people/street-trades.js):
- *   they stand where a seat of `walkers` has their part for its `role`.
+ * @param {readonly import('../../geometry/people/looks-today.js').TodayLook[]} [o.characters] Looks of the world's own besides, each for a role that only some play: a costume
+ *   for who has the role `beckon` and waves to whoever goes by, a uniform.
  * @param {string | Record<string, number>} [o.people='city'] What people they are: one of `PEOPLES` (motion/crowds/crowd-kinds.js), or of the world's own
  *   (`defineKind('people', ...)`); or several, each with how many of them there are beside the others: `{ city: 5, weavers: 1 }`. They go in the clothes
  *   of the town, with their own bodies, skins, walk and ways.
@@ -101,7 +101,7 @@ export function createStreetLife({
   season,
   quarter,
   ages,
-  trades,
+  characters,
   people = 'city',
   kinds,
   getWind,
@@ -135,7 +135,8 @@ export function createStreetLife({
   const crowd = createStreetPeople({
     uniforms,
     pool,
-    looks: wardrobeOf({ city, season, quarter, ages, trades }),
+    looks: wardrobeOf({ city, season, quarter, ages }),
+    characters,
     city,
     kinds,
     nearHeads: heads ? { count: heads, prepare: first.compiled } : null,

@@ -12,6 +12,7 @@ import { GB } from '../builder/builder.js';
 import { CROWD_DYE } from './crowd-weld.js';
 import { loft } from './figure-sculpt.js';
 import { HANGS, KIND, garmentTag } from '../bodies/garment-tags.js';
+import { COSTUME_HEADS } from './costume-heads.js';
 import { HEADWEAR } from './headwear-today.js';
 import { HELD_TODAY } from './held-things-today.js';
 import { C, plainUnitShapes, stick, TRS } from '../builder/primitives.js';
@@ -57,6 +58,7 @@ function loop(made, [x0, y0], [x1, y1], half, thick, colour, low) {
 // Each is given the builder, half the breadth of the shoulders, its colour and where the eyes are.
 const THINGS = {
   ...HEADWEAR,
+  ...COSTUME_HEADS,
   ...HELD_TODAY,
   /** A paper or cloth bag from a shop, hanging from the left hand by two loops. */
   shopping({ made, shapes, low, canvas }, sx, colour) {
@@ -116,8 +118,8 @@ export const CARRIED_TODAY = Object.freeze(Object.keys(THINGS));
 /**
  * Builds what one of a crowd has about them.
  *
- * @param {Array<[string, number]>} things What: the names (`CARRIED_TODAY`), each with its colour as 0xrrggbb; the crowd's marker colour
- *   `CROWD_DYE` takes the colour of the one who has it.
+ * @param {Array<[string, number, object?]>} things What: the names (`CARRIED_TODAY`), each with its colour as 0xrrggbb; the crowd's marker colour
+ *   `CROWD_DYE` takes the colour of the one who has it. A third says more of it, where it comes in many forms (`costume-heads.js`).
  * @param {number} sx Half the breadth of the shoulders, metres.
  * @param {number} [low=0] Above 0 for the plainer forms of those farther off.
  * @param {number[]} [eyes] Where the eye on the side x > 0 is, for what is worn before it.
@@ -141,10 +143,10 @@ export function carriedToday(things, sx, low = 0, eyes) {
       hide: tag(0.2, KIND.leather),
     };
   if (!low) made.tg = [];
-  for (const [name, colour = CROWD_DYE] of things) {
+  for (const [name, colour = CROWD_DYE, own] of things) {
     const make = THINGS[name];
     if (!make) throw new RangeError(`Unknown thing to carry "${name}". Expected one of: ${CARRIED_TODAY.join(', ')}`);
-    make(kit, sx, C(colour), eyes);
+    make(kit, sx, C(colour), eyes, own);
   }
   return made.parts(true);
 }

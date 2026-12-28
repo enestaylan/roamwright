@@ -230,7 +230,7 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
     if (room.isOpenAbove) {
       const [xs, zs] = [0, 1].map(axis => outer.map(point => point[axis])),
         [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
-      windows.push({ x: (x0 + x1) / 2, y: top, z: (z0 + z1) / 2, w: x1 - x0, h: z1 - z0, nx: 0, ny: -1, nz: 0, weight: 1 });
+      windows.push({ x: (x0 + x1) / 2, y: top, z: (z0 + z1) / 2, w: x1 - x0, h: z1 - z0, nx: 0, ny: -1, nz: 0, weight: 0.4 });
     }
     if (cell.rooms.length > 1)
       for (const part of covered) {
@@ -374,7 +374,12 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
     use(faces, stair);
     faces.slab([points[0][0], points[2][0]], [y - 0.2, y], [points[0][1], points[2][1]], SIDE.all);
   }
-  for (const rail of railsOf(building)) if (rooms[rail.room].cell === cell.id) buildRail(faces, rail, building.style.rail);
+  for (const rail of railsOf(building)) {
+    const [isWithin, isBefore] = [rail.room, rail.before].map(id => rooms[id]?.cell === cell.id);
+    if (isWithin) buildRail(faces, rail, building.style.rail, { front: isBefore || rail.before === undefined });
+    // the closed side of a balcony is lit by what it hangs in
+    else if (isBefore && building.style.rail.filled) buildRail(faces, rail, building.style.rail, { back: false });
+  }
   return { faces, panes, windows, lamps, occluders, bounds: box, floors };
 }
 

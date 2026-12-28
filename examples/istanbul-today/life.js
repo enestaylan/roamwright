@@ -62,7 +62,7 @@ export function bringLife({ world, uniforms, pool, streets, houseAt, seed }) {
         seed,
         range: 260,
         beasts: BEASTS,
-        trades: tradesOf(),
+        characters: tradesOf(),
       },
       ...{ pool, uniforms, group, scene, renderer, camera, sun: sky.sun },
     }),

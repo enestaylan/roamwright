@@ -46,11 +46,10 @@ const often = ({ met = {} }, ways) => ways.reduce((share, way) => share * (met[w
  *   say: many young ones about a university, many children and old ones in a quiet street of flats.
  * @param {number} [o.most=22] How many looks at most, those met the most: each is a body of its own to make and to hold.
  * @param {readonly TodayLook[]} [o.looks] What is chosen from.
- * @param {readonly TodayLook[]} [o.trades=[]] Who is there besides because of their work (`tradesOf`, street-trades.js): all of them, only for what they do.
  * @returns {(TodayLook & { weight: number })[]} For `todaysCrowd` (crowd-today.js); of those who alone do something, the riders and those with
  *   a dog, there are always some among them.
  */
-export function wardrobeOf({ city, season = 'cool', quarter, ages = {}, most = 22, looks = TODAY_LOOKS, trades = [] } = {}) {
+export function wardrobeOf({ city, season = 'cool', quarter, ages = {}, most = 22, looks = TODAY_LOOKS } = {}) {
   const ways = [city, season, quarter].filter(Boolean),
     met = looks
       .map(look => ({ ...look, weight: often(look, ways) * (ages[ageOf(look)] ?? 1) }))
@@ -58,10 +57,7 @@ export function wardrobeOf({ city, season = 'cool', quarter, ages = {}, most = 2
       .sort((a, b) => b.weight - a.weight),
     kept = new Set(ALONE.map(act => met.find(({ does }) => does.includes(act))).filter(Boolean));
   for (const look of met) if (kept.size < most) kept.add(look);
-  return [
-    ...looks.map(({ name }) => [...kept].find(look => look.name === name)).filter(Boolean),
-    ...trades.map(look => ({ weight: 1, ...look })),
-  ];
+  return looks.map(({ name }) => [...kept].find(look => look.name === name)).filter(Boolean);
 }
 
 const ALONE = ['cycle', 'dog']; // what only some have the clothes or the things for
