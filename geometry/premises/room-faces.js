@@ -27,7 +27,9 @@ const FIELD = 1.3, // metres: the longest side of a face that carries light
   PANE_WIDE = 1.5,
   LAMP = [1.2, 0.3], // metres of a flat lamp
   LAMP_LOW = 0.6, // metres under the ceiling at which its light is reckoned, so that the ceiling round it is lit evenly
-  LAMP_REACH = 9;
+  LAMP_REACH = 9,
+  LAMP_CASE = 0xdadad6,
+  SILL = Object.freeze({ surface: 'paint', colour: 0xd9d5ca, wear: 0.2 });
 
 const use = (faces, { surface = 'paint', colour = 0xe6e2d8, wear = 0.2, seed = 0 }) => faces.use(SURFACE[surface], C(colour), wear, seed),
   farFrom = ([ax, az], [bx, bz]) => Math.hypot(bx - ax, bz - az);
@@ -296,7 +298,7 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
     for (const hole of holes) {
       const isDoor = hole.kind !== 'window',
         back = wall.kind !== 'outer' ? 0 : isDoor ? wall.thick / 2 : (hole.sunk ?? 0.18);
-      buildReveal(faces, hole, [back, offset], { stuff, sill: isDoor ? room.floor : { surface: 'paint', colour: 0xd9d5ca, wear: 0.2 } });
+      buildReveal(faces, hole, [back, offset], { stuff, sill: isDoor ? room.floor : SILL });
       if (wall.kind === 'outer' && (!isDoor || hole.kind === 'way' || hole.door.glazed || hole.door.look.panes))
         windows.push(lightFrom(frame, hole, offset, 1));
     }
@@ -316,7 +318,7 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
             [long, wide] = x1 - x0 > z1 - z0 ? LAMP : [LAMP[1], LAMP[0]];
           if (part.length !== 4 && !convexHas(part, x, z)) continue;
           faces.place({ x, y: 0, z, ax: 1, az: 0, nx: 0, nz: 1 }, OPEN_SKY);
-          faces.use(SURFACE.metal, C(0xdadad6), 0.05, 0);
+          faces.use(SURFACE.metal, C(LAMP_CASE), 0.05, 0);
           faces.slab(
             [-long / 2 - 0.03, long / 2 + 0.03],
             [lid - 0.05, lid],

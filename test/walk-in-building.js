@@ -1,4 +1,4 @@
-// A small house one walks into: `?from=street|garden|hall|glass|gallery|class|cellar|office|court|canteen`, `&hour=night`, `&form=small|wing|court`. Arrow keys walk. Without
+// A small house one walks into: `?from=street|garden|hall|glass|gallery|class|cellar|office|court|canteen|above`, `&hour=night`, `&form=small|wing|court`. Arrow keys walk. Without
 // `from` a visitor goes in by the revolving door by themselves, which is the test.
 import * as THREE from 'three';
 import { groundUnder } from 'roamwright/geometry/premises/building-plan.js';
@@ -21,6 +21,7 @@ const PLACES = {
   office: [[5, 5, 1.2], [1.2, 4.2, 9]],
   cellar: [[12.5, -1.2, 9], [7.5, -1.6, 2]],
   court: [[7.5, 1.7, 18.6], [13, 2.2, 4]],
+  above: [[44, 13, 34], [12, 3, 10]],
   canteen: [[16.2, 1.7, 14.8], [27, 1.2, 4]],
 }; // prettier-ignore
 

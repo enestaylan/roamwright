@@ -63,7 +63,7 @@ export function isSeenThrough(door) {
 /**
  * Hangs one.
  *
- * @param {object} door Of `readBuilding`; its `look` is told to its leaves and its case (`hungLeaf`, `doorCase`, `doorDrum`).
+ * @param {object} door Of `readBuilding`: where it stands (`x`, `z`), the way it faces (`nx`, `nz`), its `opening`, its `wall`, its `kind`, whether it is `barred`, and its `ways`; its `look` is told to its leaves and its case (`hungLeaf`, `doorCase`, `doorDrum`).
  * @param {{ at: number[], y: number, turn: number }} building Where it stands.
  * @returns {{ still: Record<string, GB>, moving: { x: number, y: number, z: number, yaw: number, hand: number, parts: Record<string, GB>, motion: object }[], kind: string }} `still`
  *   in the building's frame; each of `moving` built about its own hinge, which stands at `x`, `y`, `z` in that frame turned by `yaw`; `motion` is what

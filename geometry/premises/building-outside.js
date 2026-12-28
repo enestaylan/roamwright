@@ -21,7 +21,8 @@ import { openTop } from './building-solids.js';
 import { buildFront } from './front-faces.js';
 
 const FAR_ROOM = 3.2, // metres a painted room is broad at the least
-  CURTAIN = 0x8f8a80;
+  CURTAIN = 0x8f8a80,
+  UNDERSIDE = Object.freeze({ surface: 'render', colour: 0xd9d5ca, wear: 0.3 }); // of a storey that stands out over the one below
 
 const use = (faces, { surface = 'felt', colour, wear = 0.4, seed = 9 }) => faces.use(SURFACE[surface], C(colour), wear, seed);
 
@@ -84,7 +85,7 @@ function pitch(faces, outline, { top, roof }) {
 /**
  * Builds it.
  *
- * @param {ReturnType<import('./building-plan.js').readBuilding>} building
+ * @param {ReturnType<import('./building-plan.js').readBuilding>} building Of it are read `fronts`, `storeys`, `walls`, `rooms`, `roof` and `base`, how deep it goes down.
  * @returns {{ faces: CityFaces, painted: CityFaces, panes: { cells: number[], isDoor: boolean, first: number }[] }} In the plan's frame. `painted` has one face for each of
  *   `panes`, in their order, with a painted room behind it (`createCityGlass`); `cells` are the rooms that are really there, `isDoor` marks one that stands behind a door
  *   and is not of glass.
@@ -138,7 +139,7 @@ export function buildOutside(building) {
     if (!below) return;
     // the underside of what stands out over the storey below
     const cover = below.rooms.filter(room => !room.isSky).flatMap(room => room.parts);
-    use(faces, { surface: 'render', colour: 0xd9d5ca, wear: 0.3 });
+    use(faces, UNDERSIDE);
     for (const room of storey.rooms) {
       if (room.isSky) continue;
       const out = cover.reduce((list, by) => list.flatMap(part => cutBy(part, by).outside), room.parts);

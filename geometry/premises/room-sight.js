@@ -21,7 +21,7 @@ const NEAR = 0.05, // of the depth of the picture: what is nearer to the eye's p
 /**
  * The openings between the cells of a building and out of doors.
  *
- * @param {ReturnType<import('./building-plan.js').readBuilding>} building
+ * @param {ReturnType<import('./building-plan.js').readBuilding>} building Of it are read `walls`, `rooms` and `stairs`.
  * @returns {{ a: number, b: number | null, court: number | null, corners: number[][], n: number[], door: object | null }[]} `corners` round the opening, `n` the way from a to b. One that leads out
  *   of doors has no `b`, and the cell of the court it leads into, if it is one, as `court`.
  */

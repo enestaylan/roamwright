@@ -35,7 +35,8 @@ export const ROOM_STYLE = Object.freeze({
   thick: 0.15,
 });
 
-const WAYS = { '+x': [1, 0], '-x': [-1, 0], '+z': [0, 1], '-z': [0, -1] },
+const ROOF = Object.freeze({ kind: 'flat', slope: 0.5, eave: 0.5, surface: 'felt', colour: 0x77736b, wear: 0.5 }), // what it has that says nothing of it
+  WAYS = { '+x': [1, 0], '-x': [-1, 0], '+z': [0, 1], '-z': [0, -1] },
   CLEAR = 1.1, // metres kept free before a stair
   LEAST_TREAD = 0.2; // metres: on less nobody walks
 
@@ -96,7 +97,7 @@ function beforeIt({ hole: [[x0, z0], , [x1, z1]], way: [wx, wz] }, end) {
 /**
  * Reads a plan.
  *
- * @param {object} plan As docs/walk-in-buildings.md has it.
+ * @param {object} plan As docs/walk-in-buildings.md has it: `name`, `at`, `y`, `turn`, `outline`, `cellars`, `storeys`, `front`, `fronts`, `roof`, `style`.
  * @returns {{ name: string, at: number[], y: number, turn: number, outline: number[][], storeys: object[], rooms: object[], cells: object[], walls: object[], doors: object[],
  *   fronts: object[], stairs: object[], roof: object, base: number, top: number }} All in the plan's own frame, metres, heights counted from its ground floor. A `room` has its `parts`,
  *   its `round`, `y` and `height`, its stuffs and the `cell` it belongs to: rooms with no floor between them are one cell. A `wall` has its two rooms `a` and `b` (null: out of doors),
@@ -187,14 +188,14 @@ export function readBuilding(plan) {
     });
   return {
     ...{ name, at, y, turn, outline, storeys, rooms, cells, walls, doors, fronts: outside, stairs, style, base, top: level },
-    roof: { kind: 'flat', slope: 0.5, eave: 0.5, surface: 'felt', colour: 0x77736b, wear: 0.5, ...roof },
+    roof: { ...ROOF, ...roof },
   };
 }
 
 /**
  * The ground a building takes out of the land, as a hole of `layGround`: without it grass grows through its floor.
  *
- * @param {object} plan
+ * @param {object} plan Of it are read `outline`, `at`, `y`, `turn`, `storeys` and `cellars`, how many of them lie under the ground.
  * @returns {import('../ground/laid-ground.js').GroundHole} In the world; `open`, for the building closes it.
  */
 export function groundUnder(plan) {

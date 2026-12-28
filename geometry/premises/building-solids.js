@@ -127,7 +127,7 @@ function pitchedSolids(outline, { slope, y }, add) {
 /**
  * All that stands, as prisms.
  *
- * @param {ReturnType<import('./building-plan.js').readBuilding>} building
+ * @param {ReturnType<import('./building-plan.js').readBuilding>} building Of it are read `rooms`, `walls`, `stairs`, `doors`, `fronts` and `storeys`, and where it stands: `at`, `y`, `turn`.
  * @returns {{ points: number[][], y0: number, y1: number, floor?: boolean }[]} In the world.
  */
 export function buildingSolids(building) {
