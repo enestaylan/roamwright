@@ -321,6 +321,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a hollow with a ridge at its back, to camp or to build in](part.md#a-hollow-with-a-ridge-at-its-back-to-camp-or-to-build-in): `createRidgedHollow`
 - [a hoop, a net, wall bars, a table for table tennis, weights or a treadmill](part.md#a-hoop-a-net-wall-bars-a-table-for-table-tennis-weights-or-a-treadmill): `ballHoop`
 - [a horse's tail, a tassel or a plume of hair that hangs from something](part.md#a-horses-tail-a-tassel-or-a-plume-of-hair-that-hangs-from-something): `tassel`
+- [a house among others of which only the entrance hall is worth walking into](part.md#a-house-among-others-of-which-only-the-entrance-hall-is-worth-walking-into): `hallOnlyPlan`
 - [a house raised while somebody walks by, with no frame lost to it](part.md#a-house-raised-while-somebody-walks-by-with-no-frame-lost-to-it): `createPreShow`
 - [a house struck by a siege engine, a mine or a spell](part.md#a-house-struck-by-a-siege-engine-a-mine-or-a-spell): `breachedWall`
 - [a huge moon low over the land, or one that comes up out of the dark](part.md#a-huge-moon-low-over-the-land-or-one-that-comes-up-out-of-the-dark): `createHungMoon`
@@ -558,6 +559,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [an arm, with a hand on it](part.md#an-arm-with-a-hand-on-it): `arm`
 - [an awning over a shop or a window](part.md#an-awning-over-a-shop-or-a-window): `buildAwning`
 - [an engine of war of my own](part.md#an-engine-of-war-of-my-own): `mangonelFrame`
+- [an entrance hall, a foyer or a café furnished with groups of things and not with single ones](part.md#an-entrance-hall-a-foyer-or-a-caf-furnished-with-groups-of-things-and-not-with-single-ones): `studyTables`
 - [an exhibition, a museum or a showroom: plinths, glass cases, screens, framed pictures and the lamps on them](part.md#an-exhibition-a-museum-or-a-showroom-plinths-glass-cases-screens-framed-pictures-and-the-lamps-on-them): `plinth`
 - [an eye that opens in a dark room and closes in the sun](part.md#an-eye-that-opens-in-a-dark-room-and-closes-in-the-sun): `createEyeAdaptation`
 - [an eye, in a face or by itself](part.md#an-eye-in-a-face-or-by-itself): `eye`
@@ -643,6 +645,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [herd trails and dry stream beds drawn on a ground finer than its mesh](part.md#herd-trails-and-dry-stream-beds-drawn-on-a-ground-finer-than-its-mesh): `createTrailMarks`
 - [horns, ears, a mane, a coat of hair or a hide of scales for a beast](part.md#horns-ears-a-mane-a-coat-of-hair-or-a-hide-of-scales-for-a-beast): `horns`
 - [houses far off that light their windows by night](part.md#houses-far-off-that-light-their-windows-by-night): `createPlainHouseMaterials`
+- [houses on a hillside with every door on the ground](part.md#houses-on-a-hillside-with-every-door-on-the-ground): `doorPlaces`
 - [houses with plain walls that a fire blackened, for the morning after a sack](part.md#houses-with-plain-walls-that-a-fire-blackened-for-the-morning-after-a-sack): `sootOnHouses`
 - [how far each place lies from what people built, for what wears or roughens the ground](part.md#how-far-each-place-lies-from-what-people-built-for-what-wears-or-roughens-the-ground): `wildness`
 - [how high whatever stands at a place reaches, read off the graphics card](part.md#how-high-whatever-stands-at-a-place-reaches-read-off-the-graphics-card): `createHeightProbe`
@@ -762,6 +765,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [the floor plan of the storey one stands on, for a map](part.md#the-floor-plan-of-the-storey-one-stands-on-for-a-map): `sketchFloor`
 - [the floor underfoot and the sounds about, the same question in a land and in a room](part.md#the-floor-underfoot-and-the-sounds-about-the-same-question-in-a-land-and-in-a-room): `stoneUnder`
 - [the floor, walls, ceiling and stairs of a room told in a plan](part.md#the-floor-walls-ceiling-and-stairs-of-a-room-told-in-a-plan): `buildCell`
+- [the floors of a house that are all but alike, each told in a row](part.md#the-floors-of-a-house-that-are-all-but-alike-each-told-in-a-row): `storeyRooms`
 - [the floors, walls and stairs of a building with rooms, to walk on and be stopped by](part.md#the-floors-walls-and-stairs-of-a-building-with-rooms-to-walk-on-and-be-stopped-by): `buildingSolids`
 - [the foot of a cliff, the way a slope falls, the first spot on a way that is as I want it](part.md#the-foot-of-a-cliff-the-way-a-slope-falls-the-first-spot-on-a-way-that-is-as-i-want-it): `fallOfGround`
 - [the foundations of a house or low walls laid bare on uneven ground, an old floor of heaved flagstones](part.md#the-foundations-of-a-house-or-low-walls-laid-bare-on-uneven-ground-an-old-floor-of-heaved-flagstones): `wallFeet`

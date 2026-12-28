@@ -59,6 +59,8 @@ What nobody goes into can be told as the same kind of plan and stood as its outs
 
 `examples/bilkent/index.html` is a campus made so: some buildings have rooms, the rest stand closed on their true outlines.
 
+Between the two lies a house of which only the entrance hall is walked into: `hallOnlyPlan({ outline, storeys, hall, door })` (`geometry/premises/hall-only-plan.js`) makes its plan, the rooms round the hall shut and there behind their windows.
+
 ## Whole buildings to read
 
 `examples/bilkent/buildings/` has buildings of a university of today as such plans, one a file, each with what stands `around` it: an office tower of eight storeys, lecture rooms, laboratories round a court, a refectory over its kitchen, a café. `test/bilkent-doors-and-walls.test.js` tries every file laid there: a visitor goes in and out by each door, walking and flying, the revolving ones too, past the furniture, and is held by every outer wall on every storey. Write such a test for a place of your own, and let it count its tries.
@@ -117,6 +119,19 @@ const rooms = { cut: 'z', at: [6, 8.4], parts: [ // cut by lines z = 6 and z = 8
 - `cut: 'x'` cuts by lines of equal x, `cut: 'z'` of equal z. `at` holds the lines in the plan's own metres, so one line may be checked against the map. A slanting one: `{ line: [[x, z], [x, z]], parts: [left, right] }`, as one looks from the first point to the second.
 - Cuts run to the outline, whatever its shape, and lie in the **middle** of the inner walls. An outer wall lies wholly within the outline.
 - Rooms that no cut gives: `rooms: [{ name, outline: [[x, z], ...] }, ...]`, which together fill the storey.
+
+**Floors that are alike** are told once. `storeyRooms(pattern, told, { uses, use, words })` (`geometry/premises/storey-pattern.js`) takes one floor with places left open, `{ slot: 'north', to: 'corridor' }`, and a row of rooms for each, by name or as `[name, use, door]`; whatever else a floor has of its own is told by the room's name, and `{floor}` and `{name}` stand for words in every text:
+
+```js
+const FLOOR = { cut: 'z', at: [6, 8.4], parts: [{ cut: 'x', into: 3, parts: [{ slot: 'north', to: 'way' }] }, { name: 'way' }, { slot: 'south' }] };
+const floor = (sign, told) => storeyRooms(FLOOR, told, { uses: { office: { use: 'office', sign: '{name}' } }, use: 'office', words: { sign } });
+const storeys = [
+  { height: 3.6, rooms: floor('1', { north: ['{sign}01', '{sign}02', ['wc', 'washroom']], south: 'hall' }) },
+  { height: 3.6, rooms: floor('2', { north: ['{sign}01', '{sign}02', '{sign}03'], south: { name: 'hall', over: 'hall' } }) },
+];
+```
+
+**Corners may be sharp**: where two walls meet in a narrow angle the floor stays within the room; a stretch of wall shorter than the walls are thick is swallowed by those beside it.
 
 ## A room
 
@@ -186,6 +201,10 @@ style: {
 
 Through a closed door with a `peep` one sees only what the strip shows, so a corridor with forty of them costs little more than one with none.
 
+**Things that belong together** are set down as one by `geometry/rooms/furniture-groups.js`: `lounge`, `studyTables`, `seatedRound`, `porterDesk`, and `coffeeHouse` as a use. Benches along a wall leave a passage to the wall opposite; a potted plant bars the way only by its pot.
+
+**A lamp's `light` is a strength** (1 is a room's lamp), its colour is `tint`: a colour given as a strength is refused, for it would burn the whole hall white. By day the lamps of a room where no window's light reaches burn on, the others are out.
+
 ## A door
 
 `'corridor'` alone is a usual door in the middle of the wall shared with that room. Else:
@@ -246,6 +265,8 @@ What a wall is goes by this order, the later over the earlier: `front`, the stor
 The holes are true ones: whoever stands outside sees the room behind, whoever stands within sees the land.
 
 ## Around a house
+
+The land comes level to each open door by `doorPlaces(plan, plans)` (`geometry/premises/door-places.js`), rows for the `grades` of the ground; a door that leads on to a bridge, a deck or into the house beside gets none.
 
 What stands outside a house and belongs to it is `around`, told to `createWalkInBuilding({ plan, around, ... })`, or a word of the plan itself. It is in the plan's own frame, `[x, z]` as in the plan, and **every height is told over the plan's ground floor**, as `y` in a room is told over the room's floor.
 

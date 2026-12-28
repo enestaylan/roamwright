@@ -2722,6 +2722,25 @@ import { tassel } from 'roamwright/geometry/props/tassel-parts.js';
 tassel(new GeometryBuilder(), { long: 0.7, thick: 0.07, hair: 0x2b211b }); // a horse's tail, tied at its root
 ```
 
+## A house among others of which only the entrance hall is worth walking into
+
+`hallOnlyPlan` of `geometry/premises/hall-only-plan.js`. The plan of a house whose entrance hall is all one may walk into: its other rooms are there behind their windows, and the doors to them are shut. Worker-safe.
+
+```js
+import { hallOnlyPlan } from 'roamwright/geometry/premises/hall-only-plan.js';
+
+const plan = hallOnlyPlan({
+  name: 'laboratory',
+  at: [30, -12],
+  outline: [[0, 0], [0, 12], [18, 12], [18, 0]],
+  storeys: [4.2, 3.6, 3.6],
+  hall: [6, null, 12, 5],
+  door: { at: [9, 0], wide: 1.8, leaves: 2 },
+}); // as `readBuilding` takes it
+```
+
+**Gives back:** A plan, as `readBuilding` takes it. **Shown by:** [bilkent/buildings/ab.js](../../examples/bilkent/buildings/ab.js), [bilkent/buildings/nanotam.js](../../examples/bilkent/buildings/nanotam.js).
+
 ## A house raised while somebody walks by, with no frame lost to it
 
 `createPreShow` of `rendering/loading/pre-show.js`. Paced GPU pre-upload and shadow-reveal helpers for hidden or newly arriving subtrees.
@@ -6120,6 +6139,19 @@ const { skein } = mangonelFrame(camp, { long: 3.2, wide: 1.2 });
 throwingArm(camp, { at: skein.at, fits: skein, cup: true });
 ```
 
+## An entrance hall, a foyer or a café furnished with groups of things and not with single ones
+
+`studyTables` of `geometry/rooms/furniture-groups.js`. Things that belong together, set down as one: chairs round a table, tables to study at, a corner to wait in, a porter's desk with all that is on it, a coffee house. Each gives rows of data, as a room's `things` or as a use. Worker-safe.
+
+```js
+import { lounge, porterDesk, studyTables } from 'roamwright/geometry/rooms/furniture-groups.js';
+
+const things = [...porterDesk([2, 1.4, 0], { color: 0x8a5c38 }), ...lounge(0xd8702a, [6, 3]), ...studyTables(0x3b5a78, [6, 8], [9, 8])];
+const plan = { name: 'house', storeys: [{ height: 3.4, rooms: { name: 'hall', things, doors: [{ at: [4, 0], wide: 1.8 }] } }] };
+```
+
+**Gives back:** Rows for a room's `things`. **Shown by:** [bilkent/buildings/a-h-ma.js](../../examples/bilkent/buildings/a-h-ma.js), [bilkent/buildings/b.js](../../examples/bilkent/buildings/b.js).
+
 ## An exhibition, a museum or a showroom: plinths, glass cases, screens, framed pictures and the lamps on them
 
 `plinth` of `geometry/props/exhibit-parts.js`. What an exhibition is hung on and stands on: a plinth, a glass case over it, a screen on feet with pictures on both sides, a frame round a picture, a rail under the ceiling with lamps that point where they are told.
@@ -7351,6 +7383,19 @@ const night = { value: 0 }, // 1 when it is dark
 
 **Gives back:** For `standPlaceTown`'s `plain`, or a `Town`'s walls and roofs, `createTowns`' gables and its mesh for the distance. **Shown by:** [from-map-town.js](../../examples/from-map-town.js).
 
+## Houses on a hillside with every door on the ground
+
+`doorPlaces` of `geometry/premises/door-places.js`. A level place before every door that leads out of a house, for the land to come up to it; and which doors need none, for they lead on to a bridge, a deck or straight into the house beside. Worker-safe.
+
+```js
+import { layCountry } from 'roamwright/geometry/ground/laid-country.js';
+import { doorPlaces } from 'roamwright/geometry/premises/door-places.js';
+
+const land = layCountry({ size: 400, cell: 2, heightAt: hills, grades: plans.flatMap(plan => doorPlaces(plan, plans)) });
+```
+
+**Gives back:** As the `grades` of `layCountry` and `createLaidLand`. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js).
+
 ## Houses with plain walls that a fire blackened, for the morning after a sack
 
 `sootOnHouses` of `rendering/towns/burned-houses.js`. The soot a fire leaves on the walls of houses that were burned and still stand: the whole wall smoked darker towards its top, over each opening of each storey a plume that narrows as it climbs, a band under the parapet where the fire came over it, and a splash of ash at the wall's foot. One mesh for a street of them, its patches fading into the wall, laid on whatever the walls are drawn with; put up and taken away as a scene asks.
@@ -7843,6 +7888,8 @@ const sight = createRoomSight(readBuilding({
 }));
 sight.look({ eye: [4, 1.7, 3], matrix, reach: 40 }); // `matrix`: the camera's projection times its view; a Set of the numbers of the cells that are seen
 ```
+
+**Gives back:** `look` takes the eye in the plan's frame, the matrix from that frame to the picture (sixteen numbers, column by column), how far off a window is still looked through from outside (40 metres), which doors are shut and not seen through, and which are closed and seen through only by the pane in their leaves (`look.peep`); its set is its own and changes with the next look. `cellAt` is the cell a point is in, null out of doors. `next` has the cells beside each.
 
 ## Outcrops and fallen rock along the uphill side of a mountain road
 
@@ -9112,6 +9159,22 @@ scene.add(cityMesh(faces, createCityMaterial(cityUniforms())));
 ```
 
 **Gives back:** In the plan's frame: the faces of all that does not move, those of glass between rooms, and what its light is worked out from (`bakeInteriorLight`). `floors` has the floor of each of its rooms within the walls, by the room's number.
+
+## The floors of a house that are all but alike, each told in a row
+
+`storeyRooms` of `geometry/premises/storey-pattern.js`. A storey told once and said again with what differs: a pattern of cuts, corridors and stairs that stays, and the rooms that change from floor to floor. All of it is data, so a house of ten floors is one pattern and ten short rows. Worker-safe.
+
+```js
+import { storeyRooms } from 'roamwright/geometry/premises/storey-pattern.js';
+import { SEATS } from 'roamwright/motion/crowds/crowd-gather.js';
+
+const FLOOR = { cut: 'z', at: [6, 8.4], parts: [{ cut: 'x', into: 3, parts: [{ slot: 'north', to: 'corridor' }] }, { name: 'corridor' }, { name: 'hall' }] },
+  USES = { classroom: { along: 0.88, sign: '{name}' }, office: { along: 0.3 } };
+storeyRooms(FLOOR, { north: ['101', '102', ['deans', 'office']], hall: { things: SEATS } }, { uses: USES, use: 'classroom' });
+// the `rooms` of a storey: three rooms with their doors to the corridor, the corridor, and the hall with its seats
+```
+
+**Gives back:** The `rooms` of a storey, as `readBuilding` takes them. **Shown by:** [bilkent/buildings/a-h-ma.js](../../examples/bilkent/buildings/a-h-ma.js), [bilkent/buildings/b.js](../../examples/bilkent/buildings/b.js).
 
 ## The floors, walls and stairs of a building with rooms, to walk on and be stopped by
 

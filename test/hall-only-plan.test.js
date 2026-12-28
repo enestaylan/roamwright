@@ -1,0 +1,62 @@
+/** A house of which only the hall is walked into, the places before doors, and furniture set down in groups. */
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { readBuilding } from '../geometry/premises/building-plan.js';
+import { doorPlaces, leadsOn } from '../geometry/premises/door-places.js';
+import { hallOnlyPlan } from '../geometry/premises/hall-only-plan.js';
+import { coffeeHouse, lounge, porterDesk, seatedRound, studyTables } from '../geometry/rooms/furniture-groups.js';
+import { THINGS } from '../geometry/props/thing-kinds.js';
+
+const OUTLINE = [[0, 0], [0, 12], [18, 12], [18, 0]], // prettier-ignore
+  house = more =>
+    hallOnlyPlan({
+      ...{ name: 'laboratory', at: [30, -12], y: 2, outline: OUTLINE, storeys: [4.2, { height: 3.6 }] },
+      ...{ hall: [6, null, 12, 5], door: { at: [9, 0], wide: 1.8, leaves: 2 } },
+      ...more,
+    });
+
+test('one comes into the hall and no further, and every other room is there', () => {
+  const { rooms, doors } = readBuilding(house());
+  assert.deepEqual(rooms.map(({ name }) => name).sort(), ['east', 'hall', 'rooms', 'south', 'west']);
+  const outer = doors.filter(({ isOuter }) => isOuter);
+  assert.equal(outer.length, 1);
+  assert.ok(!outer[0].barred);
+  assert.ok(doors.filter(({ isOuter }) => !isOuter).every(({ barred }) => barred));
+});
+
+test('the land comes level to the open door of a house, wherever the house is turned', () => {
+  const [{ points, y }, ...others] = doorPlaces(house({ turn: Math.PI / 2 }));
+  assert.equal(others.length, 0);
+  assert.equal(y, 2);
+  // the door [9, 0] of a house at [30, -12] turned a quarter: before it lies the west
+  const middle = [0, 1].map(axis => points.reduce((sum, point) => sum + point[axis], 0) / points.length);
+  assert.ok(Math.hypot(middle[0] - 28.7, middle[1] + 21) < 0.3, `${middle}`);
+});
+
+test('no place is made where a door leads on to a bridge, a deck or the house beside', () => {
+  const alone = house(),
+    before = [9, -1],
+    over = { from: [9, 0], to: [9, -20], wide: 2 },
+    neighbour = { ...house(), at: [30, -24.1] };
+  assert.equal(leadsOn(alone, before, [alone]), false);
+  assert.equal(leadsOn({ ...alone, around: { bridges: [over] } }, before, [{ ...alone, around: { bridges: [over] } }]), true);
+  assert.equal(leadsOn({ ...alone, around: { decks: [{ outline: [[6, 0], [12, 0], [12, -4], [6, -4]] }] } }, before, []), true); // prettier-ignore
+  assert.equal(leadsOn(alone, before, [alone, neighbour]), true);
+  assert.equal(doorPlaces(alone, [alone, neighbour]).length, 0);
+});
+
+test('every chair round a table faces it', () => {
+  const { places } = seatedRound('shellChair', [3, 5], 4, 1);
+  for (const [x, z, yaw] of places) assert.ok(Math.hypot(x + Math.sin(yaw) - 3, z + Math.cos(yaw) - 5) < 1e-9);
+});
+
+test('a porter’s desk turns with all that is on it, and each group is made of known things', () => {
+  const [plain, turned] = [porterDesk([0, 0, 0]), porterDesk([0, 0, Math.PI / 2])];
+  plain.forEach(({ places: [[x, z]] }, i) => {
+    const [u, v] = turned[i].places[0];
+    assert.ok(Math.hypot(u - z, v + x) < 1e-9, plain[i].thing);
+  });
+
+  for (const { thing } of [...plain, ...studyTables(1, [0, 0]), ...lounge(1, [0, 0]), ...coffeeHouse({ chairs: [1] })])
+    assert.ok(THINGS[thing], thing);
+});
