@@ -134,12 +134,22 @@
         height: 100%;
         text-decoration: none;
       }
-      .cards img {
+      .cards img,
+      .cards svg {
         display: block;
         width: 100%;
         height: auto; /* else the picture's own height attribute stretches it */
         aspect-ratio: 1;
         object-fit: cover;
+      }
+      .cards .state {
+        display: inline-block;
+        margin-top: 0.55rem;
+        padding: 0.1rem 0.5rem;
+        border: 1px solid var(--rule);
+        border-radius: 1rem;
+        font-size: 0.75rem;
+        color: var(--accent);
       }
       .cards .card-body {
         padding: 0.7rem 0.85rem 0.85rem;
@@ -172,11 +182,6 @@
         margin: 0;
         max-width: 62ch;
         color: var(--muted);
-      }
-      @media (max-width: 66rem) {
-        .cards {
-          grid-template-columns: repeat(3, minmax(0, 1fr));
-        }
       }
       @media (max-width: 44rem) {
         body {
@@ -230,78 +235,327 @@
         Roamwright is a generic worldbuilding engine which perfects the capabilities required to create a world: terrain and rivers,
         weather, towns, crowds, ships and sound, all made in code.
         <a href="https://github.com/enestaylan/roamwright/blob/main/docs/make-a-world.md">Make a world of your own</a>, beginning with
-        <a href="examples/small-place/index.html">the small place</a> that one command lays, or look at these in your browser. Drag to
-        orbit, scroll or pinch to zoom.
+        <a href="examples/small-place/index.html">the small place</a> that one command lays, or look at these in your browser.
       </p>
 
       <article class="hero">
-        <a href="examples/small-world.html">
+        <a href="examples/modern-town.html">
           <img
-            src="docs/small-world.jpg"
-            alt="A sunlit coastal valley with a walled harbour town, moored ships, sailing cog, river mouth, grazing pasture and wooded hills"
+            src="docs/modern-town.jpg"
+            alt="A street of a town of today: stone and brick houses, planes in the pavement, towers beyond"
           />
           <div class="copy">
-            <h2>A small world</h2>
-            <p>
-              Built from plain data and Roamwright's public API alone: a coastal valley, river, walled town with houses and street lamps,
-              market crowd, pasture herds, ships and passing daylight.
-            </p>
+            <h2>Town of today</h2>
+            <p>Streets, shops, flats and towers by a river, with their traffic and people, by day, in rain and at night.</p>
             <span class="cta">Open the world →</span>
           </div>
         </a>
       </article>
 
-      <ul class="cards" aria-label="All examples">
-        <li>
-          <a href="examples/camps-and-villages.html">
-            <img
-              src="docs/camps-and-villages.jpg"
-              alt="A sunlit valley with an army tent city in lanes round a stone well with standards and horse picket lines, a highland village of round stone-footed huts, and a nomad ring camp"
+      <ul class="cards" aria-label="Worlds being built">
+        <li class="soon">
+          <svg
+            viewBox="0 0 300 300"
+            role="img"
+            aria-label="A drawing: pale campus buildings on a hillside with pines, and a statue on a stair"
+          >
+            <defs>
+              <linearGradient id="dawn" x2="0" y2="1">
+                <stop stop-color="#6f9fb8" />
+                <stop offset="0.62" stop-color="#d8d5bd" />
+                <stop offset="1" stop-color="#e9d3ac" />
+              </linearGradient>
+            </defs>
+            <rect width="300" height="300" fill="url(#dawn)" />
+            <path fill="#93a487" d="M0 178 60 150 128 164 196 138 300 160V300H0z" />
+            <path fill="#76895f" d="M0 206 90 188 300 196V300H0z" />
+            <path fill="#efe5cf" d="M22 142h96v58h-96zM134 126h70v74h-70zM214 150h74v50h-74z" />
+            <path fill="#b9684a" d="M22 142h96v5h-96zM134 126h70v5h-70zM214 150h74v5h-74z" />
+            <path
+              fill="#5d7580"
+              d="M30 154h7v8h-7zM30 168h7v8h-7zM30 182h7v8h-7zM43 154h7v8h-7zM43 168h7v8h-7zM43 182h7v8h-7zM56 154h7v8h-7zM56 168h7v8h-7zM56 182h7v8h-7zM69 154h7v8h-7zM69 168h7v8h-7zM69 182h7v8h-7zM82 154h7v8h-7zM82 168h7v8h-7zM82 182h7v8h-7zM95 154h7v8h-7zM95 168h7v8h-7zM95 182h7v8h-7zM142 139h6v9h-6zM142 153h6v9h-6zM142 167h6v9h-6zM142 181h6v9h-6zM154 139h6v9h-6zM154 153h6v9h-6zM154 167h6v9h-6zM154 181h6v9h-6zM166 139h6v9h-6zM166 153h6v9h-6zM166 167h6v9h-6zM166 181h6v9h-6zM178 139h6v9h-6zM178 153h6v9h-6zM178 167h6v9h-6zM178 181h6v9h-6zM190 139h6v9h-6zM190 153h6v9h-6zM190 167h6v9h-6zM190 181h6v9h-6zM222 162h7v7h-7zM222 175h7v7h-7zM235 162h7v7h-7zM235 175h7v7h-7zM248 162h7v7h-7zM248 175h7v7h-7zM261 162h7v7h-7zM261 175h7v7h-7zM274 162h7v7h-7zM274 175h7v7h-7z"
             />
-            <div class="card-body">
-              <h3>Camps and villages</h3>
-              <p>
-                A tent city in lanes round a well with standards, wagons and horse lines, a highland village of round stone-footed huts, a
-                nomad ring camp, a palisaded longhouse village with brick beehive stores, and a lane of poor people's shelters.
-              </p>
-            </div>
-          </a>
+            <path fill="#cbbd9f" d="M0 232 300 220V300H0z" />
+            <path fill="#b3a385" d="M0 252 300 242V248L0 258zM0 274 300 266V272L0 280z" />
+            <path fill="#3f5b45" d="M14 166l13 66h-26z" />
+            <path fill="#3f5b45" d="M126 174l12 58h-23z" />
+            <path fill="#3f5b45" d="M206 172l12 60h-24z" />
+            <path fill="#3f5b45" d="M288 160l14 72h-29z" />
+            <path fill="#8c8272" d="M143 244h28v30h-28z" />
+            <path fill="#3a4a45" d="M149 244c-1-14 1-22 4-28-2-10 10-10 8 0 4 6 5 14 4 28z" />
+          </svg>
+          <div class="card-body">
+            <h3>Bilkent University, Ankara</h3>
+            <p>The main campus as it stands, terrace by terrace, with every building open to whoever walks through its door.</p>
+            <span class="state">Being built</span>
+          </div>
         </li>
-        <li>
-          <a href="examples/modern-town.html">
-            <img
-              src="docs/modern-town.jpg"
-              alt="A street of a town of today: stone and brick houses, planes in the pavement, towers beyond"
+        <li class="soon">
+          <svg viewBox="0 0 300 300" role="img" aria-label="A drawing: the Galata Tower over the roofs of the hill, a ferry on the water">
+            <defs>
+              <linearGradient id="noon" x2="0" y2="1">
+                <stop stop-color="#5fa3c4" />
+                <stop offset="0.62" stop-color="#c4dde0" />
+                <stop offset="1" stop-color="#f2dfb9" />
+              </linearGradient>
+            </defs>
+            <rect width="300" height="300" fill="url(#noon)" />
+            <path fill="#d9c7a3" d="M128 190l3 -96h38l3 96z" />
+            <path fill="#d9c7a3" d="M126 87h48v8h-48zM133 66h34v21h-34z" />
+            <path fill="#64707a" d="M129 66l21 -44l21 44z" />
+            <path
+              fill="#6b5a48"
+              d="M136 71h4v12h-4zM144 71h4v12h-4zM152 71h4v12h-4zM160 71h4v12h-4zM147 110h5v9h-5zM147 134h5v9h-5zM147 158h5v9h-5z"
             />
-            <div class="card-body">
-              <h3>Town of today</h3>
-              <p>Streets, shops, flats and towers by a river, with their traffic and people, by day, in rain and at night.</p>
-            </div>
-          </a>
+            <path fill="#e8d6b4" d="M-12 184h25v70h-25z" />
+            <path fill="#a34c36" d="M-14 184l14 -9l14 9z" />
+            <path fill="#5d6b70" d="M-7 191h4v7h-4zM-7 204h4v7h-4zM2 191h4v7h-4zM2 204h4v7h-4z" />
+            <path fill="#e8d6b4" d="M13 186h29v70h-29z" />
+            <path fill="#b4573d" d="M11 186l16 -9l16 9z" />
+            <path fill="#5d6b70" d="M18 193h4v7h-4zM18 206h4v7h-4zM27 193h4v7h-4zM27 206h4v7h-4z" />
+            <path fill="#cfd3c6" d="M42 182h22v70h-22z" />
+            <path fill="#b4573d" d="M40 182l13 -9l13 9z" />
+            <path fill="#5d6b70" d="M47 189h4v7h-4zM47 202h4v7h-4z" />
+            <path fill="#cfd3c6" d="M64 180h25v70h-25z" />
+            <path fill="#a34c36" d="M62 180l14 -9l14 9z" />
+            <path fill="#5d6b70" d="M69 187h4v7h-4zM69 200h4v7h-4zM78 187h4v7h-4zM78 200h4v7h-4z" />
+            <path fill="#e8d6b4" d="M89 186h34v70h-34z" />
+            <path fill="#a34c36" d="M87 186l19 -9l19 9z" />
+            <path fill="#5d6b70" d="M94 193h4v7h-4zM94 206h4v7h-4zM103 193h4v7h-4zM103 206h4v7h-4zM112 193h4v7h-4zM112 206h4v7h-4z" />
+            <path fill="#cfd3c6" d="M123 188h25v70h-25z" />
+            <path fill="#a34c36" d="M121 188l14 -9l14 9z" />
+            <path fill="#5d6b70" d="M128 195h4v7h-4zM128 208h4v7h-4zM137 195h4v7h-4zM137 208h4v7h-4z" />
+            <path fill="#cfd3c6" d="M148 186h25v70h-25z" />
+            <path fill="#a34c36" d="M146 186l14 -9l14 9z" />
+            <path fill="#5d6b70" d="M153 193h4v7h-4zM153 206h4v7h-4zM162 193h4v7h-4zM162 206h4v7h-4z" />
+            <path fill="#cfd3c6" d="M173 177h32v70h-32z" />
+            <path fill="#b4573d" d="M171 177l18 -9l18 9z" />
+            <path fill="#5d6b70" d="M178 184h4v7h-4zM178 197h4v7h-4zM187 184h4v7h-4zM187 197h4v7h-4z" />
+            <path fill="#cfd3c6" d="M205 179h35v70h-35z" />
+            <path fill="#a34c36" d="M203 179l20 -9l20 9z" />
+            <path fill="#5d6b70" d="M210 186h4v7h-4zM210 199h4v7h-4zM219 186h4v7h-4zM219 199h4v7h-4zM228 186h4v7h-4zM228 199h4v7h-4z" />
+            <path fill="#d9a987" d="M240 185h30v70h-30z" />
+            <path fill="#b4573d" d="M238 185l17 -9l17 9z" />
+            <path fill="#5d6b70" d="M245 192h4v7h-4zM245 205h4v7h-4zM254 192h4v7h-4zM254 205h4v7h-4z" />
+            <path fill="#e8d6b4" d="M270 184h29v70h-29z" />
+            <path fill="#a34c36" d="M268 184l16 -9l16 9z" />
+            <path fill="#5d6b70" d="M275 191h4v7h-4zM275 204h4v7h-4zM284 191h4v7h-4zM284 204h4v7h-4z" />
+            <path fill="#cfd3c6" d="M299 184h22v70h-22z" />
+            <path fill="#b4573d" d="M297 184l13 -9l13 9z" />
+            <path fill="#5d6b70" d="M304 191h4v7h-4zM304 204h4v7h-4z" />
+            <path fill="#cfd3c6" d="M-12 206h31v77h-31z" />
+            <path fill="#a34c36" d="M-14 206l18 -9l18 9z" />
+            <path fill="#5d6b70" d="M-7 213h4v7h-4zM-7 226h4v7h-4zM2 213h4v7h-4zM2 226h4v7h-4z" />
+            <path fill="#d9a987" d="M19 210h32v77h-32z" />
+            <path fill="#a34c36" d="M17 210l18 -9l18 9z" />
+            <path fill="#5d6b70" d="M24 217h4v7h-4zM24 230h4v7h-4zM33 217h4v7h-4zM33 230h4v7h-4z" />
+            <path fill="#e8d6b4" d="M51 200h29v77h-29z" />
+            <path fill="#b4573d" d="M49 200l16 -9l16 9z" />
+            <path fill="#5d6b70" d="M56 207h4v7h-4zM56 220h4v7h-4zM65 207h4v7h-4zM65 220h4v7h-4z" />
+            <path fill="#cfd3c6" d="M80 205h25v77h-25z" />
+            <path fill="#a34c36" d="M78 205l14 -9l14 9z" />
+            <path fill="#5d6b70" d="M85 212h4v7h-4zM85 225h4v7h-4zM94 212h4v7h-4zM94 225h4v7h-4z" />
+            <path fill="#d9a987" d="M105 207h36v77h-36z" />
+            <path fill="#b4573d" d="M103 207l20 -9l20 9z" />
+            <path fill="#5d6b70" d="M110 214h4v7h-4zM110 227h4v7h-4zM119 214h4v7h-4zM119 227h4v7h-4zM128 214h4v7h-4zM128 227h4v7h-4z" />
+            <path fill="#d9a987" d="M141 206h26v77h-26z" />
+            <path fill="#a34c36" d="M139 206l15 -9l15 9z" />
+            <path fill="#5d6b70" d="M146 213h4v7h-4zM146 226h4v7h-4zM155 213h4v7h-4zM155 226h4v7h-4z" />
+            <path fill="#cfd3c6" d="M167 210h29v77h-29z" />
+            <path fill="#a34c36" d="M165 210l16 -9l16 9z" />
+            <path fill="#5d6b70" d="M172 217h4v7h-4zM172 230h4v7h-4zM181 217h4v7h-4zM181 230h4v7h-4z" />
+            <path fill="#cfd3c6" d="M196 203h36v77h-36z" />
+            <path fill="#b4573d" d="M194 203l20 -9l20 9z" />
+            <path fill="#5d6b70" d="M201 210h4v7h-4zM201 223h4v7h-4zM210 210h4v7h-4zM210 223h4v7h-4zM219 210h4v7h-4zM219 223h4v7h-4z" />
+            <path fill="#e8d6b4" d="M232 207h39v77h-39z" />
+            <path fill="#b4573d" d="M230 207l22 -9l22 9z" />
+            <path fill="#5d6b70" d="M237 214h4v7h-4zM237 227h4v7h-4zM246 214h4v7h-4zM246 227h4v7h-4zM255 214h4v7h-4zM255 227h4v7h-4z" />
+            <path fill="#cfd3c6" d="M271 209h36v77h-36z" />
+            <path fill="#b4573d" d="M269 209l20 -9l20 9z" />
+            <path fill="#5d6b70" d="M276 216h4v7h-4zM276 229h4v7h-4zM285 216h4v7h-4zM285 229h4v7h-4zM294 216h4v7h-4zM294 229h4v7h-4z" />
+            <path fill="#d9a987" d="M-12 231h29v84h-29z" />
+            <path fill="#a34c36" d="M-14 231l16 -9l16 9z" />
+            <path fill="#5d6b70" d="M-7 238h4v7h-4zM-7 251h4v7h-4zM2 238h4v7h-4zM2 251h4v7h-4z" />
+            <path fill="#e8d6b4" d="M17 236h35v84h-35z" />
+            <path fill="#a34c36" d="M15 236l20 -9l20 9z" />
+            <path fill="#5d6b70" d="M22 243h4v7h-4zM22 256h4v7h-4zM31 243h4v7h-4zM31 256h4v7h-4zM40 243h4v7h-4zM40 256h4v7h-4z" />
+            <path fill="#cfd3c6" d="M52 235h39v84h-39z" />
+            <path fill="#a34c36" d="M50 235l22 -9l22 9z" />
+            <path fill="#5d6b70" d="M57 242h4v7h-4zM57 255h4v7h-4zM66 242h4v7h-4zM66 255h4v7h-4zM75 242h4v7h-4zM75 255h4v7h-4z" />
+            <path fill="#cfd3c6" d="M91 231h28v84h-28z" />
+            <path fill="#a34c36" d="M89 231l16 -9l16 9z" />
+            <path fill="#5d6b70" d="M96 238h4v7h-4zM96 251h4v7h-4zM105 238h4v7h-4zM105 251h4v7h-4z" />
+            <path fill="#e2bfa0" d="M119 224h30v84h-30z" />
+            <path fill="#b4573d" d="M117 224l17 -9l17 9z" />
+            <path fill="#5d6b70" d="M124 231h4v7h-4zM124 244h4v7h-4zM133 231h4v7h-4zM133 244h4v7h-4z" />
+            <path fill="#d9a987" d="M149 227h32v84h-32z" />
+            <path fill="#a34c36" d="M147 227l18 -9l18 9z" />
+            <path fill="#5d6b70" d="M154 234h4v7h-4zM154 247h4v7h-4zM163 234h4v7h-4zM163 247h4v7h-4z" />
+            <path fill="#cfd3c6" d="M181 234h32v84h-32z" />
+            <path fill="#a34c36" d="M179 234l18 -9l18 9z" />
+            <path fill="#5d6b70" d="M186 241h4v7h-4zM186 254h4v7h-4zM195 241h4v7h-4zM195 254h4v7h-4z" />
+            <path fill="#cfd3c6" d="M213 234h37v84h-37z" />
+            <path fill="#b4573d" d="M211 234l20 -9l20 9z" />
+            <path fill="#5d6b70" d="M218 241h4v7h-4zM218 254h4v7h-4zM227 241h4v7h-4zM227 254h4v7h-4zM236 241h4v7h-4zM236 254h4v7h-4z" />
+            <path fill="#e2bfa0" d="M250 236h33v84h-33z" />
+            <path fill="#b4573d" d="M248 236l18 -9l18 9z" />
+            <path fill="#5d6b70" d="M255 243h4v7h-4zM255 256h4v7h-4zM264 243h4v7h-4zM264 256h4v7h-4zM273 243h4v7h-4zM273 256h4v7h-4z" />
+            <path fill="#cfd3c6" d="M283 224h33v84h-33z" />
+            <path fill="#a34c36" d="M281 224l18 -9l18 9z" />
+            <path fill="#5d6b70" d="M288 231h4v7h-4zM288 244h4v7h-4zM297 231h4v7h-4zM297 244h4v7h-4zM306 231h4v7h-4zM306 244h4v7h-4z" />
+            <path fill="#3f7f8f" d="M0 278c60-6 220-6 300 0V300H0z" />
+            <path fill="#f7f3e6" d="M34 284h70l-8 9H42zM50 276h38v8H50z" />
+            <path fill="#d79b2c" d="M66 266h7v10h-7z" />
+            <path fill="#ffffff" d="M206 262q5-6 9 0 4-6 9 0-4-2-9 3-5-5-9-3zM236 246q4-5 7 0 3-5 7 0-3-2-7 2-4-4-7-2z" />
+          </svg>
+          <div class="card-body">
+            <h3>Istanbul today</h3>
+            <p>The streets round the Galata Tower, down to the bridge and the ferries.</p>
+            <span class="state">Being built</span>
+          </div>
         </li>
-        <li>
-          <a href="examples/from-map.html">
-            <img src="docs/from-map.jpg" alt="A harbour town with a stone quay, a river and a bridge, built from map data" />
-            <div class="card-body">
-              <h3>From a map</h3>
-              <p>A harbour town made of plain map data: heights, a shore, a river, street lines and house plans.</p>
-            </div>
-          </a>
-        </li>
-        <li>
-          <a href="examples/scenes.html">
-            <img
-              src="docs/scenes.jpg"
-              alt="A sunlit stone courtyard with two dueling figures, blade trails, a flying crossbow bolt, an energy beam, a gilded prop, a scene marker, and the fallen of a fight beside a stone monument"
+        <li class="soon">
+          <svg viewBox="0 0 300 300" role="img" aria-label="A drawing: the Galata Tower behind a town wall at dusk, sailing ships below">
+            <defs>
+              <linearGradient id="dusk" x2="0" y2="1">
+                <stop stop-color="#40567a" />
+                <stop offset="0.62" stop-color="#d99a6c" />
+                <stop offset="1" stop-color="#f3cf94" />
+              </linearGradient>
+            </defs>
+            <rect width="300" height="300" fill="url(#dusk)" />
+            <path fill="#8a7452" d="M0 200 70 182 150 170 236 184 300 198V300H0z" />
+            <path fill="#b59c78" d="M128 186l3 -96h38l3 96z" />
+            <path fill="#b59c78" d="M126 83h48v8h-48zM133 62h34v21h-34z" />
+            <path fill="#5b5148" d="M129 62l21 -44l21 44z" />
+            <path
+              fill="#4c3d31"
+              d="M136 67h4v12h-4zM144 67h4v12h-4zM152 67h4v12h-4zM160 67h4v12h-4zM147 106h5v9h-5zM147 130h5v9h-5zM147 154h5v9h-5z"
             />
-            <div class="card-body">
-              <h3>Scenes</h3>
-              <p>
-                Melee duels with blade trails, flying bolts, energy beams, props, scene markers, camera cuts, the fallen of a fight and a
-                staged rain.
-              </p>
-            </div>
-          </a>
+            <path
+              fill="#8c7657"
+              d="M0 222v-20h10v5h8v-5h10v5h8v-5h10v5h8v-5h10v5h8v-5h10v5h8v-5h22v5h8v-5h10v5h8v-5h10v5h8v-5h10v5h8v-5h10v5h8v-5h10v5h8v-5h10v5h8v-5h10v5h8v-5h10v5h8v-5h10v25H0z"
+            />
+            <path fill="#8d5f45" d="M-12 215h27v70h-27z" />
+            <path fill="#84402e" d="M-14 215l16 -9l16 9z" />
+            <path fill="#392c25" d="M-7 222h4v7h-4zM-7 235h4v7h-4zM2 222h4v7h-4zM2 235h4v7h-4z" />
+            <path fill="#8d5f45" d="M15 221h30v70h-30z" />
+            <path fill="#9a4a33" d="M13 221l17 -9l17 9z" />
+            <path fill="#392c25" d="M20 228h4v7h-4zM20 241h4v7h-4zM29 228h4v7h-4zM29 241h4v7h-4z" />
+            <path fill="#8d5f45" d="M45 211h25v70h-25z" />
+            <path fill="#9a4a33" d="M43 211l14 -9l14 9z" />
+            <path fill="#392c25" d="M50 218h4v7h-4zM50 231h4v7h-4zM59 218h4v7h-4zM59 231h4v7h-4z" />
+            <path fill="#a97a56" d="M70 214h25v70h-25z" />
+            <path fill="#9a4a33" d="M68 214l14 -9l14 9z" />
+            <path fill="#392c25" d="M75 221h4v7h-4zM75 234h4v7h-4zM84 221h4v7h-4zM84 234h4v7h-4z" />
+            <path fill="#8d5f45" d="M95 222h34v70h-34z" />
+            <path fill="#84402e" d="M93 222l19 -9l19 9z" />
+            <path fill="#392c25" d="M100 229h4v7h-4zM100 242h4v7h-4zM109 229h4v7h-4zM109 242h4v7h-4zM118 229h4v7h-4zM118 242h4v7h-4z" />
+            <path fill="#8d5f45" d="M129 212h37v70h-37z" />
+            <path fill="#84402e" d="M127 212l20 -9l20 9z" />
+            <path fill="#392c25" d="M134 219h4v7h-4zM134 232h4v7h-4zM143 219h4v7h-4zM143 232h4v7h-4zM152 219h4v7h-4zM152 232h4v7h-4z" />
+            <path fill="#a97a56" d="M166 219h30v70h-30z" />
+            <path fill="#84402e" d="M164 219l17 -9l17 9z" />
+            <path fill="#392c25" d="M171 226h4v7h-4zM171 239h4v7h-4zM180 226h4v7h-4zM180 239h4v7h-4z" />
+            <path fill="#8d5f45" d="M196 222h39v70h-39z" />
+            <path fill="#84402e" d="M194 222l22 -9l22 9z" />
+            <path fill="#392c25" d="M201 229h4v7h-4zM201 242h4v7h-4zM210 229h4v7h-4zM210 242h4v7h-4zM219 229h4v7h-4zM219 242h4v7h-4z" />
+            <path fill="#74503d" d="M235 219h38v70h-38z" />
+            <path fill="#84402e" d="M233 219l21 -9l21 9z" />
+            <path fill="#392c25" d="M240 226h4v7h-4zM240 239h4v7h-4zM249 226h4v7h-4zM249 239h4v7h-4zM258 226h4v7h-4zM258 239h4v7h-4z" />
+            <path fill="#8d5f45" d="M273 215h30v70h-30z" />
+            <path fill="#9a4a33" d="M271 215l17 -9l17 9z" />
+            <path fill="#392c25" d="M278 222h4v7h-4zM278 235h4v7h-4zM287 222h4v7h-4zM287 235h4v7h-4z" />
+            <path fill="#a97a56" d="M-12 242h28v77h-28z" />
+            <path fill="#9a4a33" d="M-14 242l16 -9l16 9z" />
+            <path fill="#392c25" d="M-7 249h4v7h-4zM-7 262h4v7h-4zM2 249h4v7h-4zM2 262h4v7h-4z" />
+            <path fill="#8d5f45" d="M16 243h43v77h-43z" />
+            <path fill="#84402e" d="M14 243l24 -9l24 9z" />
+            <path
+              fill="#392c25"
+              d="M21 250h4v7h-4zM21 263h4v7h-4zM30 250h4v7h-4zM30 263h4v7h-4zM39 250h4v7h-4zM39 263h4v7h-4zM48 250h4v7h-4zM48 263h4v7h-4z"
+            />
+            <path fill="#a97a56" d="M59 244h35v77h-35z" />
+            <path fill="#9a4a33" d="M57 244l20 -9l20 9z" />
+            <path fill="#392c25" d="M64 251h4v7h-4zM64 264h4v7h-4zM73 251h4v7h-4zM73 264h4v7h-4zM82 251h4v7h-4zM82 264h4v7h-4z" />
+            <path fill="#8d5f45" d="M94 237h37v77h-37z" />
+            <path fill="#84402e" d="M92 237l20 -9l20 9z" />
+            <path fill="#392c25" d="M99 244h4v7h-4zM99 257h4v7h-4zM108 244h4v7h-4zM108 257h4v7h-4zM117 244h4v7h-4zM117 257h4v7h-4z" />
+            <path fill="#a97a56" d="M131 239h28v77h-28z" />
+            <path fill="#9a4a33" d="M129 239l16 -9l16 9z" />
+            <path fill="#392c25" d="M136 246h4v7h-4zM136 259h4v7h-4zM145 246h4v7h-4zM145 259h4v7h-4z" />
+            <path fill="#74503d" d="M159 243h40v77h-40z" />
+            <path fill="#9a4a33" d="M157 243l22 -9l22 9z" />
+            <path fill="#392c25" d="M164 250h4v7h-4zM164 263h4v7h-4zM173 250h4v7h-4zM173 263h4v7h-4zM182 250h4v7h-4zM182 263h4v7h-4z" />
+            <path fill="#74503d" d="M199 242h37v77h-37z" />
+            <path fill="#84402e" d="M197 242l20 -9l20 9z" />
+            <path fill="#392c25" d="M204 249h4v7h-4zM204 262h4v7h-4zM213 249h4v7h-4zM213 262h4v7h-4zM222 249h4v7h-4zM222 262h4v7h-4z" />
+            <path fill="#74503d" d="M236 240h37v77h-37z" />
+            <path fill="#9a4a33" d="M234 240l20 -9l20 9z" />
+            <path fill="#392c25" d="M241 247h4v7h-4zM241 260h4v7h-4zM250 247h4v7h-4zM250 260h4v7h-4zM259 247h4v7h-4zM259 260h4v7h-4z" />
+            <path fill="#a97a56" d="M273 241h35v77h-35z" />
+            <path fill="#84402e" d="M271 241l20 -9l20 9z" />
+            <path fill="#392c25" d="M278 248h4v7h-4zM278 261h4v7h-4zM287 248h4v7h-4zM287 261h4v7h-4zM296 248h4v7h-4zM296 261h4v7h-4z" />
+            <path fill="#2f5767" d="M0 272c80-7 220-7 300 0V300H0z" />
+            <path fill="#f1e2c2" d="M52 286q38 12 84 0l-8 9H62zM92 286v-50l34 40zM88 286v-40l-24 34z" />
+            <path fill="#e9d5b0" d="M196 288q30 8 66 0l-6 7h-52zM230 288v-42l26 34z" />
+          </svg>
+          <div class="card-body">
+            <h3>Istanbul, about 1580</h3>
+            <p>The same hill in its town walls, over the ships of the Golden Horn.</p>
+            <span class="state">Being built</span>
+          </div>
+        </li>
+        <li class="soon">
+          <svg
+            viewBox="0 0 300 300"
+            role="img"
+            aria-label="A drawing: towers with bright screens round a square at night, yellow cabs below"
+          >
+            <defs>
+              <linearGradient id="night" x2="0" y2="1">
+                <stop stop-color="#101a35" />
+                <stop offset="0.62" stop-color="#3b2f5c" />
+                <stop offset="1" stop-color="#7b4569" />
+              </linearGradient>
+            </defs>
+            <rect width="300" height="300" fill="url(#night)" />
+            <path
+              fill="#1b2444"
+              d="M0 120h38v180h-38zM34 84h40v216h-40zM228 70h40v230h-40zM262 108h38v192h-38zM196 110h36v190h-36zM70 112h34v188h-34z"
+            />
+            <path
+              fill="#e9c983"
+              d="M4 130h4v6h-4zM4 144h4v6h-4zM4 158h4v6h-4zM4 172h4v6h-4zM4 186h4v6h-4zM4 200h4v6h-4zM4 214h4v6h-4zM4 228h4v6h-4zM13 130h4v6h-4zM13 144h4v6h-4zM13 158h4v6h-4zM13 172h4v6h-4zM13 186h4v6h-4zM13 200h4v6h-4zM13 214h4v6h-4zM13 228h4v6h-4zM22 130h4v6h-4zM22 144h4v6h-4zM22 158h4v6h-4zM22 172h4v6h-4zM22 186h4v6h-4zM22 200h4v6h-4zM22 214h4v6h-4zM22 228h4v6h-4zM270 118h4v6h-4zM270 132h4v6h-4zM270 146h4v6h-4zM270 160h4v6h-4zM270 174h4v6h-4zM270 188h4v6h-4zM270 202h4v6h-4zM270 216h4v6h-4zM270 230h4v6h-4zM279 118h4v6h-4zM279 132h4v6h-4zM279 146h4v6h-4zM279 160h4v6h-4zM279 174h4v6h-4zM279 188h4v6h-4zM279 202h4v6h-4zM279 216h4v6h-4zM279 230h4v6h-4zM288 118h4v6h-4zM288 132h4v6h-4zM288 146h4v6h-4zM288 160h4v6h-4zM288 174h4v6h-4zM288 188h4v6h-4zM288 202h4v6h-4zM288 216h4v6h-4zM288 230h4v6h-4z"
+            />
+            <path fill="#2a3560" d="M118 300V96l14-10v-20h2v-24h4v24h2v20l14 10v204zM156 300V96h0z" />
+            <path fill="#232d54" d="M150 300V120h36V300z" />
+            <path fill="#ff5a5f" d="M40 96h28v34h-28z" />
+            <path fill="#29c5d8" d="M40 136h28v46h-28z" />
+            <path fill="#ffd23f" d="M40 190h28v30h-28z" />
+            <path fill="#f7f7ff" d="M122 104h28v26h-28z" />
+            <path fill="#ff8c42" d="M122 136h28v40h-28z" />
+            <path fill="#3f8efc" d="M122 182h28v44h-28z" />
+            <path fill="#e84a8a" d="M154 130h28v56h-28z" />
+            <path fill="#7ae582" d="M154 194h28v30h-28z" />
+            <path fill="#ffd23f" d="M200 120h28v40h-28z" />
+            <path fill="#ff5a5f" d="M200 168h28v52h-28z" />
+            <path fill="#3f8efc" d="M234 84h28v60h-28z" />
+            <path fill="#f7f7ff" d="M234 152h28v34h-28z" />
+            <path fill="#ff8c42" d="M234 194h28v30h-28z" />
+            <path fill="#b57bff" d="M74 126h26v58h-26z" />
+            <path fill="#29c5d8" d="M74 192h26v30h-26z" />
+            <path fill="#2b2747" d="M0 262 118 232h70L300 262V300H0z" />
+            <path fill="#ffcf7a" opacity=".35" d="M96 300l34-66h6l-22 66zM206 300l-34-66h-6l22 66z" />
+            <path fill="#f5b81f" d="M28 282q2-10 10-10h26q9 0 13 10h9v10H22v-10z" />
+            <path fill="#f5b81f" d="M212 284q2-9 9-9h22q8 0 12 9h7v9h-54v-9z" />
+            <path fill="#14142a" d="M32 292a6 6 0 1 0 12 0zM64 292a6 6 0 1 0 12 0zM216 293a5 5 0 1 0 10 0zM242 293a5 5 0 1 0 10 0z" />
+          </svg>
+          <div class="card-body">
+            <h3>New York today</h3>
+            <p>Times Square: walls of light, yellow cabs and the crowd below.</p>
+            <span class="state">Being built</span>
+          </div>
         </li>
       </ul>
 
