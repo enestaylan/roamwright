@@ -84,4 +84,20 @@ async function fillRowBands(grids, rows, { bandSize, request, from = 0, to = row
   }
 }
 
-export { bakeRowBands, cutRows, fillRowBands, pasteRows };
+/**
+ * Has the rows of a country worked out a band at a time, each by whoever is free, and gathers what was made in the rows' order.
+ *
+ * @template T
+ * @param {number} rows Rows in all.
+ * @param {number} bandSize Rows asked for at once.
+ * @param {(from: number, to: number) => T[] | Promise<T[]>} request Works out the rows from `from` up to, not including, `to`; all are asked at once.
+ * @returns {Promise<T[]>}
+ */
+async function gatherRowBands(rows, bandSize, request) {
+  checkBandSize(bandSize);
+  const bands = [];
+  for (let from = 0; from < rows; from += bandSize) bands.push(request(from, Math.min(rows, from + bandSize)));
+  return (await Promise.all(bands)).flat();
+}
+
+export { bakeRowBands, cutRows, fillRowBands, gatherRowBands, pasteRows };

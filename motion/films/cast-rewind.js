@@ -40,6 +40,7 @@ const MOTION_KEYS = [
   'strikeTime',
   'works',
   'chestTwist',
+  'heedLean',
   'drifts',
   'skirtPitch',
   'wasTalking',

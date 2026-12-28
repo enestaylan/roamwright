@@ -4,17 +4,25 @@
  * of copy gives way to the next (rendering/batches/cell-lod.js); low growth that is told as a `stand` is drawn as one (rendering/plants/plant-stand.js).
  *
  * ```js
- * const cover = await raisePlantCover(group, placed, { kinds, atlas, view: geometry => geometry });
- * cover.update({ x: 0, y: 2, z: 0 }, { nearCap: 135, density: 1, share: 1, lod: { lensScale: 1, farDistance: 900, impostorDistance: 3200, camera } });
+ * import { BoxGeometry, Color, Group, MeshStandardMaterial } from 'three';
+ * import { raisePlantCover } from 'roamwright/rendering/plants/plant-cover.js';
+ *
+ * const scrub = { mat: new MeshStandardMaterial(), near: new BoxGeometry(), far: new BoxGeometry(), nearTo: 60, range: 400 },
+ *   placed = [{ kind: 'scrub', tile: 0, matrices: new Float32Array(matrix.elements), colours: new Float32Array(new Color(0x6b7340).toArray()) }],
+ *   reach = () => ({ mid: 1700, high: 135, density: 1, scale: 1, farDistance: 900, impostorDistance: 3200 }),
+ *   cover = await raisePlantCover(new Group(), placed, { kinds: { scrub }, atlas: null, fitted: { camera, reach } });
+ * cover.fit(); // every so often
  * ```
  *
  * @level part
  * @need the trees, palms, scrub and stones of a whole land raised from where they were planned to stand, near and far
  * @module
  */
+import { geometryOfParts } from '../../geometry/plants/foliage.js';
 import { instancedMesh, instancedTwin, splitInstanceVariants } from '../../geometry/builder/instances.js';
 import { standPlants } from './plant-stand.js';
 import { createCellLod } from '../batches/cell-lod.js';
+import { createCoverFit } from '../batches/cover-fit.js';
 
 const FEW_TREES = 8, // a cell of this many trees or fewer keeps one model for all of them: they stand too far apart to read as one tree repeated
   TREE_SQUARE = 250; // metres: far-batch grouping square for trees (tighter frustum bounds without duplicating cover buffers)
@@ -37,6 +45,21 @@ const FEW_TREES = 8, // a cell of this many trees or fewer keeps one model for a
  * @property {boolean} [unmirrored] Not drawn in water.
  * @property {object} [leans] As `standPlants` takes it.
  */
+
+/**
+ * Makes the models of a form of tree from what a worker grew of it, for {@link addTreeForms} and the atlas (`tree-cards.js`).
+ *
+ * @param {object} form What is told of the form: its `kind`, and what its pictures are taken with.
+ * @param {{ near: object, far: object }[]} grown The arrays of each variant, near and far (`partsArrays` of `geometry/plants/foliage.js`).
+ * @returns {{ form: object, models: { near: object, far: object, impostor: object }[] }}
+ */
+export function treeFormOf(form, grown) {
+  const models = grown.map(arrays => {
+    const near = geometryOfParts(arrays.near);
+    return { near, far: geometryOfParts(arrays.far), impostor: { ...form, geometry: near } };
+  });
+  return { form, models };
+}
 
 /**
  * Adds a mountain forest's own trees to a land's kinds, each a row of its own in the atlas after those of the kind they are like.
@@ -65,12 +88,16 @@ export function addTreeForms(kinds, extra, { like, nearTo }) {
  * @param {object[]} [told.cells] Cells raised before, whose trees (`tree: { kind, variant }`) are drawn with these; the land's own are added to it.
  * @param {(geometry: object) => object} [told.view] Gives the geometry that is drawn, for a page that shares its buffers.
  * @param {(plants: object, crownStart: number, trunkRadius: number) => void} [told.sight] Told of the plants that can stand before what is looked at.
- * @param {number} [told.lensCap] How many times farther a long lens may draw the near models.
- * @returns {Promise<{ update: (eye: { x: number, y: number, z: number }, now: object) => void, flushImpostors: () => void }>} `update` shows the batches near
- *   the eye, its height counted, so that from the air the ground below is drawn as from that far; `now` holds `nearCap`, metres to which a near model is
- *   drawn at the most, `density` and `share`, how much of the plants and of their ranges is drawn, and `lod`, as `createCellLod` takes it.
+ * @param {number} [told.lensCap] How many times farther a long lens may draw the near models; left out, as far as it reaches.
+ * @param {{ camera: import('three').PerspectiveCamera, reach: () => object, shot?: Function, lens?: number }} told.fitted How it is fitted to the view, as
+ *   `createCoverFit` takes it: the batches near the eye are shown, its height counted, so that from the air the ground below is drawn as from that far.
+ * @returns {Promise<ReturnType<typeof createCoverFit>>} Its `fit` and the rest.
  */
-export async function raisePlantCover(group, placed, { kinds, atlas, cells = [], view = geometry => geometry, sight = () => {}, lensCap }) {
+export async function raisePlantCover(
+  group,
+  placed,
+  { kinds, atlas, cells = [], view = geometry => geometry, sight = () => {}, lensCap = Infinity, fitted },
+) {
   const told = { group, view, sight },
     treeCells = [],
     coverCells = [];
@@ -166,12 +193,7 @@ export async function raisePlantCover(group, placed, { kinds, atlas, cells = [],
     if (cell.lo) cell.lo.visible = true;
   }
 
-  return {
-    update({ x, y, z }, { nearCap, density, share, lod }) {
-      if (cells.length) treeLod.update(cells, x, z, 1700, nearCap, density, y, share, lod);
-    },
-    flushImpostors: () => treeLod.flushImpostors(),
-  };
+  return createCoverFit({ lod: treeLod, cells, isBatched: cells.length > 0, ...fitted });
 }
 
 // One batch of plants of a kind: the near model drawn at its copies, and the far one (`far`) sharing them, if the kind has one. Returns it with its middle

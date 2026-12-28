@@ -1010,6 +1010,27 @@ places.pick('meadow', 0, 0, Math.random); // the place that calls now
 
 **Gives back:** `add` puts a place down, once for one voice at one spot; `release` lets a space's places go; `pick` gives any one of those within reach, or null.
 
+## A crag or a harbour's rock in the same beds as the land's cliffs
+
+`createStrataRock` of `rendering/land/strata-rock.js`. Bedded rock of any shape (a crag, a harbour's cleft, the foot of a sea wall) drawn as the land's own cliffs are: each corner is given its bed by its height, in beds of every thickness that dip, wander a little along the rock and have slipped at faults, some hard and some split in thin laminae, and how far it stands out of the water at its foot, where it is wet and dark.
+
+```js
+import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
+import { createNoise } from 'roamwright/math/numbers/noise.js';
+import { createStrataRock } from 'roamwright/rendering/land/strata-rock.js';
+
+const palette = {
+    ...{ dark: [0.12, 0.08, 0.06], light: [0.42, 0.32, 0.22], iron: [0.3, 0.12, 0.06], shale: [0.1, 0.09, 0.09] },
+    ...{ dust: [0.45, 0.36, 0.25], lichen: [0.2, 0.2, 0.12], crust: [0.5, 0.45, 0.38], snow: [0.85, 0.88, 0.92] },
+  },
+  crag = new GeometryBuilder(),
+  rockMesh = createStrataRock({ noise: createNoise(4).vnoise, texture, palette });
+crag.box(0, 6, 0, 20, 14, 12, [0.4, 0.4, 0.4]);
+scene.add(rockMesh(crag.parts(), { water: 0.5 }));
+```
+
+**Gives back:** Makes the mesh of a builder's parts: `water` is the level at its foot, metres; `shade`, the share of the palette's lightness it takes (1), a material to each.
+
 ## A crane, a gate or an engine that works by itself
 
 `machineState` of `motion/machines/machine-work.js`. What machines do by themselves: a crane that lifts and lowers all day, a gate that opens in the morning, an engine that is wound and let go. Each is a function of the moment alone, `(state, reach) => void`: it reads the clock in `state` and writes there what the machine does now, which its parts move by (motion/machines/part-moves.js). So a film can go back, and two pages show the same. A kind has one in its row's `works`, or a list of them; one of your own is written the same way. Nothing here makes anything new in a frame. Worker-safe.
@@ -1735,6 +1756,19 @@ slungCloth(into, { at: seat.at, fits: seat, cloth: 0x8b2f3a });
 slungCloth(into, { at: rest.at, fits: rest, cloth: 0x8b2f3a, sag: 0.02 });
 ```
 
+## A footpath that fades on rock, in a bog and at the water
+
+`createTrailWear` of `geometry/land/trail-wear.js`. How far the ground holds a foot trail's tread: it shows on earth and fades out on bare rock, in a bog's peat and at the water's edge.
+
+```js
+import { createTrailWear } from 'roamwright/geometry/land/trail-wear.js';
+
+const wear = createTrailWear({ groundAt: (x, z) => x * 0.1, depthAt: () => -20 });
+wear(4, 9); // 1: a gentle dry slope holds it
+```
+
+**Gives back:** 0 to 1, as a road's ribbon takes it (`wear`).
+
 ## A frame of posts and braces, boards for a wall, a floor or a lean-to, a ladder, a wreck's splinters
 
 `timberFrame` of `geometry/towns/woodwork-parts.js`. The carpentry of a building and its yard: a frame of posts, rails and braces on a wall, single posts and beams, boards laid side by side as a floor, a wall or a roof, struts and ladders, whole or with boards gone, and broken wood in a heap. Each stands on its joint, its front to +z, and is built into a house's site (`houseKit.site`). Worker-safe.
@@ -1973,16 +2007,17 @@ clayBomb(held, { wide: 0.11, clay: 0x4d3a30 });
 boneWhistle(held, { long: 0.14, holes: 3 });
 ```
 
-## A grove of old trees by a town, or a nursery of young ones in rows
+## A grove of old trees by a town, or a nursery of young ones in rows; palms leaning over a beach
 
-`growTownGroves` of `geometry/towns/town-groves.js`. The trees a town grows outside its walls: groves of old ones standing about a middle, and nursery rows of young ones set out in lines to be lifted and sold. It says where each stands, on dry ground only; which tree it is, is whoever draws them's.
+`growTownGroves` of `geometry/towns/town-groves.js`. The trees a town grows outside its walls: groves of old ones standing about a middle, and nursery rows of young ones set out in lines to be lifted and sold; and the palms that lean out over a beach either side of its walls. It says where each stands, on dry ground only; which tree it is, is whoever draws them's.
 
 ```js
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
-import { growTownGroves } from 'roamwright/geometry/towns/town-groves.js';
+import { growBeachPalms, growTownGroves } from 'roamwright/geometry/towns/town-groves.js';
 
 const kit = { f: { water: 0, world: (u, v) => [u, -v] }, Y: () => 4, solid: () => {} },
-  trees = growTownGroves(kit, { groves: [{ u: 0, v: 40, r: 30, n: 9 }], nursery: [{ u: 60, v: 0, rows: 4, per: 12, gap: 1.4, row: 2 }] }, mulberry32(3));
+  trees = growTownGroves(kit, { groves: [{ u: 0, v: 40, r: 30, n: 9 }], nursery: [{ u: 60, v: 0, rows: 4, per: 12, gap: 1.4, row: 2 }] }, mulberry32(3)),
+  palms = growBeachPalms({ ...kit, Y: (u, v) => v * 0.1 }, { from: 60, reach: 90 }, mulberry32(3));
 ```
 
 **Gives back:** Sixteen numbers a tree, its place in the land; a tree of scale 1 is an old one of full height.
@@ -4506,6 +4541,22 @@ const [x, z] = frame.world(0, 80); // eighty metres inland of the middle of its 
 
 **Shown by:** [small-world-town.js](../../examples/small-world-town.js).
 
+## A town's trees, pillars or posts, each fine near by and plain far off
+
+`standCells` of `rendering/batches/cells-of-copies.js`. Copies of a thing that stands all over a place, as the trees of a town or the pillars of a burial ground: cut into cells, each drawn in full near the eye and by its plain model beyond, so that a whole town's trees are not drawn to their last leaf while the eye is anywhere among them. What shows them is told by a note: `for a place whose groups are shown by distance (`updateNearGroups`), {@link cellNote` for one that hands its copies over one by one (`createCellLod`).
+
+```js
+import * as THREE from 'three';
+import { nearNote, standCells } from 'roamwright/rendering/batches/cells-of-copies.js';
+
+const models = [{ near: new THREE.SphereGeometry(2, 24, 16), far: new THREE.SphereGeometry(2, 6, 4) }],
+  matrices = new Float32Array([...new THREE.Matrix4().setPosition(4, 0, 0).elements, ...new THREE.Matrix4().setPosition(300, 0, 0).elements]),
+  cells = standCells(models, { matrices }, { material: new THREE.MeshStandardMaterial(), parent: new THREE.Scene(), side: 70 }),
+  groups = cells.map(cell => nearNote(cell, 95)); // for updateNearGroups, once a frame
+```
+
+**Gives back:** The cells, their plain copies hidden until a note's reader shows them.
+
 ## A travois, a drag sledge of poles for a wounded or a sleeping person
 
 `buildTravois` of `geometry/props/travois.js`. A travois: two shafts with leather webbing laced between them and a bar lashed across at either end, slings at its head for those who draw it; and the straps that hold somebody on it, by themselves, for they may be cut or snap. Both are laid against the back of whoever lies on it: heels at the origin, head up y, face to +z.
@@ -4699,7 +4750,7 @@ const isLevel = high - low < 0.3;
 
 ```js
 import { GB } from 'roamwright/geometry/builder/builder.js';
-import { groundRoot, rootWall } from 'roamwright/geometry/plants/root-wall.js';
+import { groundRoot, rootNet, rootWall } from 'roamwright/geometry/plants/root-wall.js';
 import { createNoise } from 'roamwright/math/numbers/noise.js';
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
 
@@ -4707,6 +4758,7 @@ const [roots, crowns] = [new GB(), new GB()],
   random = mulberry32(4);
 rootWall(roots, crowns, { from: [-10, 0], to: [10, 4], height: 7, way: 1, random, noise: createNoise(4) });
 groundRoot(roots, { x: 0, z: 9, turn: 0.4, length: 14, radius: 0.3, depth: 1, random, groundAt: () => 0 });
+rootNet(roots, { count: 40, place: random => [random() * 60 - 30, 20 + random() * 30], random, groundAt: () => 0 });
 ```
 
 ## A wall or a tower that leans before it falls, or a slab, a lid or a door that is heaved over on its edge
@@ -5571,6 +5623,21 @@ shaft.air.material.opacity = 0.02; // as the day outside goes
 
 **Gives back:** `air`, `opening`, `dispose`. **Ends:** `dispose()`.
 
+## Detail that comes and goes as one, though a world keeps it in several lists
+
+`listTogether` of `runtime/frames/listed-together.js`. Puts what one thing has in several lists of a world into them at once, and takes it out again at once: the near groups, the cells and the ticks of a town's detail, which come as the visitor nears it and go when it is long behind.
+
+```js
+import { listTogether } from 'roamwright/runtime/frames/listed-together.js';
+
+const ticks = [], groups = ['the road'],
+  detail = listTogether([[ticks, [() => {}]], [groups, ['a stall', 'a cart']]]);
+detail.add(); // three groups, one tick
+detail.remove(); // 'the road' alone again
+```
+
+**Gives back:** `add` puts them at the ends of their lists; `remove` takes them out, wherever they are.
+
 ## Dice or coins cast, that must fall as told
 
 `createThrownThings` of `rendering/props/thrown-things.js`. Small things thrown out of a hand on to a table or a floor: they fall, bounce twice, lower each time, then spin and skid to where they lie. Dice, knucklebones, coins, stones of a game. Where each comes to rest is given, so that what was thrown can be read.
@@ -5725,6 +5792,21 @@ const { fbm } = createNoise(7);
 const tint = fieldPatchwork({ fbm, plot: [43, 72], green: [65, 99, 48], ripe: [197, 153, 87] });
 tint(120, -40); // [red, green, blue], 0 to 255
 ```
+
+## Far trees drawn as pictures of themselves, one atlas for all who plant the same kinds
+
+`cardRows` of `rendering/plants/tree-cards.js`. The rows of a land's trees in the atlas of pictures that stand in for them far off (`batches/tree-impostor-atlas.js`): which row each kind's first model has, and the atlas itself, baked once for the same kinds however many lands or towns ask for it.
+
+```js
+import { cardRows, createTreeCards } from 'roamwright/rendering/plants/tree-cards.js';
+
+const trees = { palm: [{ impostor: {} }, { impostor: {} }], cedar: [{ impostor: {} }] },
+  cardsOf = createTreeCards({ bake: async models => ({ rows: models.length }) });
+cardRows(trees, ['palm', 'cedar']); // { palm: 0, cedar: 2 }
+cardsOf(trees, ['palm', 'cedar']) === cardsOf(trees, ['palm', 'cedar']); // true: one atlas
+```
+
+**Gives back:** The row of each kind's first model.
 
 ## Farmland parted into fields, each put to its use, with its yards and tracks
 
@@ -8004,13 +8086,17 @@ brokenTiles(new GeometryBuilder(), { across: 9, along: 11, figure: leaf, groundA
 `raisePlantCover` of `rendering/plants/plant-cover.js`. The plants of a whole country raised over its ground, once it is known where each stands: a batch of each kind to a square of ground, drawn only while the eye is within its range. Trees hand over one by one, near model to far to a picture of it, each at its own distance, so that no line shows where one kind of copy gives way to the next (rendering/batches/cell-lod.js); low growth that is told as a `stand` is drawn as one (rendering/plants/plant-stand.js).
 
 ```js
+import { BoxGeometry, Color, Group, MeshStandardMaterial } from 'three';
 import { raisePlantCover } from 'roamwright/rendering/plants/plant-cover.js';
 
-const cover = await raisePlantCover(group, placed, { kinds, atlas, view: geometry => geometry });
-cover.update({ x: 0, y: 2, z: 0 }, { nearCap: 135, density: 1, share: 1, lod: { lensScale: 1, farDistance: 900, impostorDistance: 3200, camera } });
+const scrub = { mat: new MeshStandardMaterial(), near: new BoxGeometry(), far: new BoxGeometry(), nearTo: 60, range: 400 },
+  placed = [{ kind: 'scrub', tile: 0, matrices: new Float32Array(matrix.elements), colours: new Float32Array(new Color(0x6b7340).toArray()) }],
+  reach = () => ({ mid: 1700, high: 135, density: 1, scale: 1, farDistance: 900, impostorDistance: 3200 }),
+  cover = await raisePlantCover(new Group(), placed, { kinds: { scrub }, atlas: null, fitted: { camera, reach } });
+cover.fit(); // every so often
 ```
 
-**Gives back:** `update` shows the batches near the eye, its height counted, so that from the air the ground below is drawn as from that far; `now` holds `nearCap`, metres to which a near model is drawn at the most, `density` and `share`, how much of the plants and of their ranges is drawn, and `lod`, as `createCellLod` takes it.
+**Gives back:** Its `fit` and the rest.
 
 ## The two sides of a gully, a riverbank, a low ridge beside a road, a line that is not ruled
 
@@ -8392,7 +8478,8 @@ layBetween(tongs, new Vector3(0, 1, 0), new Vector3(0.3, 1.2, 0), { long: 0.5 })
 import { createCellLod } from 'roamwright/rendering/batches/cell-lod.js';
 import { createCoverFit } from 'roamwright/rendering/batches/cover-fit.js';
 
-const lod = createCellLod(),
+const cells = [], // each square of ground's trees, as `createCellLod` takes them
+  lod = createCellLod(),
   cover = createCoverFit({ lod, cells, camera, reach: () => ({ mid: 400, high: 120, density: 1, scale: 1, far: 380 }) });
 await cover.batch(scene);
 cover.fit(); // every so often

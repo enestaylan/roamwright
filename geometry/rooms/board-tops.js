@@ -389,3 +389,23 @@ export const readTops = (into, root, options) => atOnce(topsWork(into, root, opt
  * @returns {Promise<number>} How many were found.
  */
 export const readTopsPaced = (into, root, options, breathe) => inBreaths(topsWork(into, root, options), breathe);
+
+/**
+ * The same for all that a set added to a world, a mesh at a time with a breath after each.
+ * @param {import('../props/furniture-tops.js').FurnitureTop[] | undefined} into As `readTops`'s.
+ * @param {import('three').Object3D[]} made What it added.
+ * @param {{ groundAt: (x: number, z: number) => number, hostOf?: (root: import('three').Object3D) => ?{visible: boolean} }} options `hostOf` gives what the
+ *   boards of one of them are shown with; itself, if not said.
+ * @param {() => Promise<unknown>} breathe As `readTopsPaced`'s.
+ * @returns {Promise<void>}
+ */
+export async function readTopsOfSet(into, made, { groundAt, hostOf = root => root }, breathe) {
+  for (const root of made) {
+    const meshes = [];
+    root.traverse(object => object.isMesh && meshes.push(object));
+    for (const mesh of meshes) {
+      await readTopsPaced(into, mesh, { groundAt, host: hostOf(root) }, breathe);
+      await breathe();
+    }
+  }
+}
