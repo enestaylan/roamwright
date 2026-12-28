@@ -17,7 +17,7 @@ const TABLE = 0.745, // metres: the top the places are told for (pastime-places.
  * Sets the hands of a member to what they are at.
  *
  * @param {import('../../geometry/bodies/skeleton.js').Body} body As it rests or stands.
- * @param {import('./crowd-figure.js').CrowdFigure} member
+ * @param {import('./crowd-figure.js').CrowdFigure} member Its `at` is what they do, `doing` how far they are into it, 0 to 1, and `table` the height of the one before them, metres.
  * @param {string} focus How they rest. @param {object} now As for `poseHands`: its `table` and `share` are set here.
  * @param {boolean} handsFree Whether they carry nothing.
  * @returns {?object} The thing they have before them (`thingOf`), or null.
@@ -38,7 +38,8 @@ export function passTime(body, member, focus, now, handsFree) {
  * Notes where a member's thing is, in their own frame as they are drawn: `lays.kind`, and `lays.m`, its three axes and its place.
  *
  * @param {import('./crowd-figure.js').CrowdFigure} member Its `lays` is written.
- * @param {?object} thing Of `passTime`. @param {ArrayLike<number>} posed The bones, twelve numbers each (`walkBones`).
+ * @param {?object} thing Of `passTime`: its `kind`; its `place` in the member's own frame, or `trunk`, the same in the chest's, or neither where the right hand holds it; `tilt`, radians its far edge is raised.
+ * @param {ArrayLike<number>} posed The bones, twelve numbers each (`walkBones`).
  * @param {number} scale How large they are drawn: a table is as high for everybody.
  * @returns {void}
  */

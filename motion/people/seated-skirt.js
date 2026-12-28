@@ -28,7 +28,7 @@ const FOLDS = [0.6, 1.15], // radians the thighs are raised at which the cloth b
  * Sets the bone that carries the back of a skirt, by where both thighs point. Of one who stands or walks it is left as it hangs.
  *
  * @param {{ rotation: { x: number, z: number }, scale: { y: number, z: number } }} back The bone. It hangs from the hips' bone, at the height the thighs turn at.
- * @param {import('../../geometry/bodies/skeleton.js').Body} body Whose it is, posed.
+ * @param {import('../../geometry/bodies/skeleton.js').Body} body Whose it is, posed: its `legs` are read, and the lengths of its `rig`.
  * @param {number} [hangs=0] How far under the joints of the thighs the skirt reaches, metres.
  * @returns {number} How far it lies, 0 hanging to 1 pressed on the seat.
  */

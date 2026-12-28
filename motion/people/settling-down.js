@@ -49,10 +49,10 @@ export const settlesIn = rest => (rest === 'sit' ? 1.5 : rest === 'lean' ? 0.9 :
  * Rests a body that is on its way down to the spot, or up from it: the feet stay where they stand, the trunk goes forward over them and the hips down, and from the
  * ground on into how they lie. The body is posed as it stands when this is asked.
  *
- * @param {import('../../geometry/bodies/skeleton.js').Body} body
+ * @param {import('../../geometry/bodies/skeleton.js').Body} body Its `root`, `legs` and `chest` are turned; `rig` tells its lengths, and `size` how large it is.
  * @param {string} name How they come to rest.
  * @param {number} settled How far they are, 0 (standing before the spot) to 1.
- * @param {Parameters<typeof restPose>[2]} now As for `restPose`; to a `table` one comes from beside the chair, and not from before it.
+ * @param {Parameters<typeof restPose>[2]} now As for `restPose`; `perch` metres lower stand the feet, and to a `table` one comes from beside the chair, and not from before it.
  * @returns {void}
  */
 export function settlePose(body, name, settled, now) {

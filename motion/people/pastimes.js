@@ -336,7 +336,7 @@ const handsOf = (body, rest, at, now) => rowsOf(body, rest, REST_WAYS[rest] ? wa
 /**
  * Sets the hands and the head to what is done, over a body that rests (`restPose`) or stands.
  *
- * @param {import('../../geometry/bodies/skeleton.js').Body} body Its arms, head and chest are turned; a body of a person's own lengths.
+ * @param {import('../../geometry/bodies/skeleton.js').Body} body Its arms (`left`, `right`), `head` and `chest` are turned; a body of a person's own lengths.
  * @param {string} rest How it rests.
  * @param {string} at One of `PASTIMES` but `chat`; what is not done so (nobody types leaning at a wall) leaves the body as it is.
  * @param {{ t: number, own: number, rest: number, shift: number, table?: boolean, perch?: number, skirt?: boolean, share?: number }} now As for `restPose`; `table`: whether they sit at one,
