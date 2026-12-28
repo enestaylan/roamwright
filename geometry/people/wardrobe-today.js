@@ -381,8 +381,8 @@ export const GARMENTS_TODAY = Object.freeze({
       addFoldedCollar(
         on,
         closed
-          ? { open: 0.02, close: 0.003, thick: 0.002 }
-          : { gap: gapOf(on.clothing.open ?? UNDONE), close: 0.006, spread: 0.7, thick: 0.002 },
+          ? { open: 0.02, close: 0.003, belly: 0.0012 }
+          : { gap: gapOf(on.clothing.open ?? UNDONE), close: 0.006, spread: 0.7, belly: 0.0012 },
       );
       buttons(
         on,

@@ -84,6 +84,7 @@ uniform sampler2D uSkinGrain, uFaceChart, uFaceMarks;
 uniform vec4 uIris; // a colour of the iris for the mood, and how far it stands in the place of its own (iris-moods.js)
 uniform vec4 uFacePaint; // the colour of what is drawn on this face, and whether anything is (1), or its cuts are open ones too (2)
 varying vec4 vFace;
+float gScalp = 0.0; // how far the skin lies under thick hair
 varying float vFlesh;
 float gKind = 0.0, gBare = 0.0, gEye = 0.0, gOpen = 1.0, gFine = 0.0, gRough = 0.5;
 vec2 gSlope = vec2(0.0);
@@ -201,6 +202,7 @@ const COLOUR = `/* glsl */
           gRough = mix(gRough, ${literal(LOOK.hand.shine)}, gNail);
           gRough += ${literal(LOOK.cool.base)} * (1.0 - smoothstep(0.012, 0.06, gTone));
           gDeep = 1.0 - smoothstep(${literal(LOOK.sheen.tone[0])}, ${literal(LOOK.sheen.tone[1])}, gTone);
+          gScalp = smoothstep(0.6, 0.95, root);
           gDeep *= 1.0 - smoothstep(0.05, 0.4, root); // the scalp is dark by the hair on it, and hair has no film and no deep colour of its own to show
           if (gDeep > 0.0) {
             float oiled = (1.0 - hand) * min(1.0, 0.8 * lip * (1.0 - uNight) + ${LOOK.oils
@@ -305,6 +307,7 @@ const CLOSED = `/* glsl */
           reflectedLight.directDiffuse *= mix(vec3(1.0), left, 0.55);
         }
         float shine = clamp(1.0 - 1.5 * shut, 0.0, 1.0) * mix(1.0, ${literal(LOOK.film.bounce)}, step(gKind, 0.5));
+        shine *= 1.0 - 0.92 * gScalp; // no light comes through hair to be thrown back by the skin under it
         if (gKind > 0.5 && gKind < 1.5) shine *= ${literal(LOOK.wet)};
         reflectedLight.directSpecular *= shine;
         reflectedLight.indirectSpecular *= shine * mix(1.0, 0.65, step(gKind, 0.5)) * mix(vec3(1.0), ${vec(LOOK.cool.tint)} * (1.0 + ${literal(LOOK.cool.bounce)}), gDark());

@@ -24,7 +24,7 @@ import { divided } from '../meshes/mesh-divide.js';
 import { neckFollow } from './neck-follow.js';
 import { BODY_SKIN, HEAD_AT, OPEN, low } from './neck-join.js';
 import { skinColour } from './person-skin-colour.js';
-import { addArmBands, addFingerRings } from './worn-bands.js';
+import { addArmBands, addFingerRings, addWristBands } from './worn-bands.js';
 
 const NECK_TOP = -145, // how far up inside the head's own neck the body's skin goes (`low`)
   WRIST = 0.632, // and how far down inside the hands',
@@ -371,7 +371,10 @@ function addFlesh(fig, dressed, build, { flesh, person, own, paint, dyed }) {
       first,
       made.index.map(i => ids[i]),
     );
-    if (!lod) addFingerRings(fig, made, hand.s);
+    if (!lod) {
+      addFingerRings(fig, made, hand.s);
+      addWristBands(fig, made, hand.s);
+    }
     const tint = nailColour(handGround(fig, person.skin));
     for (const nail of made.nails) {
       const from = begin(),

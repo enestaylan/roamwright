@@ -183,9 +183,9 @@ const COLOUR = /* glsl */ `
       }
       if (part == ${float(PART.sole)}) tall -= 0.9 * ridge(edge - 9.0, 1.1);
       // the threads themselves
-      float threads = (1.0 - smoothstep(0.35, 1.1, size)) * smoothstep(0.0, 0.3, abs(ahead - 0.5));
+      float threads = (1.0 - smoothstep(0.35, 1.1, sewnHas(${float(SEWN.buttoned)}) ? size * 2.4 : size)) * smoothstep(0.0, 0.3, abs(ahead - 0.5));
       if (threads > 0.0) {
-        vec2 at = weft * 3.4;
+        vec2 at = weft * (sewnHas(${float(SEWN.buttoned)}) ? 8.0 : 3.4); // (a shirt's threads are the finer)
         float woven = denim ? sin((weft.x + weft.y) * 3.6) : knit ? sin(weft.x * 1.9 + 1.4 * abs(sin(weft.y * 1.25))) : sin(at.x) * sin(at.y);
         tall += threads * woven * (knit ? 0.35 : 0.07);
         diffuseColor.rgb *= 1.0 + threads * woven * (knit ? 0.12 : 0.07);

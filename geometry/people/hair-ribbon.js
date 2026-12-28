@@ -30,7 +30,7 @@ const _g = [0, 0, 0],
 /**
  * Lays the path of a lock over the sculpted head, from its root.
  * @param {number[]} root
- * @param {object} way - `long`, `lift`, `bend`, `off` (how far off the head it lies at its end), `soon` (how early it stands so far off: 2.2 before half its length), `segments`, `flow`, `aside`
+ * @param {object} way - `long`, `lift`, `bend`, `off` (how far off the head it lies at its end), `stands` (how far off it lies at a place, millimetres, instead of `off`: locks that all lie so are one combed surface), `segments`, `flow`, `aside`
  *   (radians it strays from the combed way), `wave`, `turns`, `phase`, `held` (kept on the head, toward `tie`), `level` (a
  *   height below which it is cut), `coil` and `pitch` (the breadth of its curl and the length of a turn, millimetres), `over`
  *   (shoulder-form.js, what it falls over), `falls` (where hanging hair
@@ -43,7 +43,7 @@ function layLock(root, way) {
       lift,
       bend,
       off,
-      soon = 2.2,
+      stands = null,
       segments,
       flow,
       aside = 0,
@@ -110,10 +110,10 @@ function layLock(root, way) {
     for (let k = 0; k < 3; k++) point[k] += (direction[k] + side[k] * wind + n[k] * rise) * step;
     if (point[1] < level) point[1] = level;
     if (over?.(point, off * 0.6)) moved.add(segment);
-    const least = LIE + (off - LIE) * Math.min(1, t * soon),
+    const least = LIE + (stands ? stands(point) * Math.min(1, t * 4) : (off - LIE) * Math.min(1, t * 2.2)),
       deep = least - headNear.distance(point[0], point[1], point[2]);
     headNear.gradient(point[0], point[1], point[2], n);
-    if (deep > 0 || (held && deep < 0)) for (let k = 0; k < 3; k++) point[k] += n[k] * deep;
+    if (deep > 0 || ((held || stands) && deep < 0)) for (let k = 0; k < 3; k++) point[k] += n[k] * deep;
     const before = points[segment - 1];
     for (let k = 0; k < 3; k++) direction[k] = point[k] - before[k];
     unitInPlace(direction);

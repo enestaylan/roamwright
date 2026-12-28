@@ -181,7 +181,9 @@ function buildPersonHead(look, set, flesh = new FleshMesh(9000)) {
     if (rooted > 0 && look.hair) {
       // all three parts of the colour by one share: each by its own would leave the skin under grey hair green
       const share = (brightness(look.hair) < brightness(colour) ? 0.93 : lerp(0.7, 0.85, pale)) * rooted;
-      for (let k = 0; k < 3; k++) colour[k] = lerp(colour[k], look.hair[k] * lerp(0.6, 0.44, pale), share);
+      // where it stands thickest no light comes down to the skin at all
+      const deep = lerp(1, 0.35, sstep(0.8, 1, root) * (1 - pale));
+      for (let k = 0; k < 3; k++) colour[k] = lerp(colour[k], look.hair[k] * lerp(0.6, 0.44, pale) * deep, share);
     }
     skinBones(x, y, z, low, bones);
     if (kind === RING.lowerLid) dropLid(bones);
@@ -263,16 +265,16 @@ function earOf(add, flesh, side, { warp, person, lines }) {
   for (let i = 0; i < count; i++) {
     const [across, up, ahead] = [at[i * 3], at[i * 3 + 1], at[i * 3 + 2]],
       deep = i < back ? sstep(2, -10, ahead) : 0.25 * sstep(back, count, i),
-      hole = i < back ? Math.exp(-(((across - 4) / 4) ** 2) - ((up + 4) / 5) ** 2) : 0,
+      hole = i < back ? Math.exp(-(((across - 4) / 5) ** 2) - ((up + 4) / 7) ** 2) : 0,
       thin = sstep(18, 32, across) + sstep(-16, -28, up),
-      c = person.skin.map((v, k) => v * (1 + person.warmth * (0.35 + 0.45 * thin) * [0.05, -0.3, -0.32][k]) * (1 - 0.6 * hole));
+      c = person.skin.map((v, k) => v * (1 + person.warmth * (0.35 + 0.45 * thin) * [0.05, -0.3, -0.32][k]) * (1 - 0.4 * hole));
     add(
       placed.subarray(i * 3, i * 3 + 3),
       n.subarray(i * 3, i * 3 + 3),
       c,
       side * (120 + across),
       up,
-      BYTE * (1 - 0.62 * deep) * (1 - 0.6 * hole),
+      BYTE * (1 - 0.62 * deep) * (1 - 0.35 * hole),
       0,
       lines * 0.3,
       [HEAD, 1],

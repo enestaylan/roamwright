@@ -114,7 +114,7 @@ function beardOutline(long, own = {}) {
 }
 
 // Which hairs lie in a band that catches the light, 0 to 1: they spring side by side, about a finger's breadth of them.
-const bandAt = ([x, , z]) => Math.max(0, Math.sin(x * 0.17 + z * 0.06 + 0.8)) ** 2;
+const bandAt = ([x, , z]) => (0.5 + 0.5 * Math.sin(x * 0.17 + z * 0.06 + 0.8)) * (0.6 + 0.4 * Math.sin(x * 0.53 - z * 0.11 + 2));
 
 const _n = [0, 0, 0],
   _end = [0, 0, 0];
@@ -356,7 +356,7 @@ function growMoustache(grown, head, look, kind, over = null) {
       outs = [headNear.gradient(...root, [0, 0, 0]).slice()],
       [x0, y0] = combedAt(line, from, _c),
       beside = [ax - x0, root[1] - y0],
-      astray = (chance() - 0.5) * (single ? 9 : 3),
+      astray = (chance() - 0.5) * (single ? 9 : 3) * lerp(1, 0.2, sstep(0.7, 0.95, own.gathers)),
       wisp = own.wisps && from > 0.42 && chance() < own.wisps ? lerp(0.12, 0.42, chance()) : 0,
       down = own.falls && !wisp && chance() < own.falls ? lerp(12, 46, chance()) : 0;
     for (let i = 1; i <= segments; i++) {

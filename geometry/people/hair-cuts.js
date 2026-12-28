@@ -94,7 +94,7 @@ function beard(x, y, z, { cheek = 1, lip = 1, chin = 1, within = 180, drop = 0, 
       sstep(80, 62, z) *
       lerp(cheek, Math.max(cheek, chin), sstep(38, 22, ax)) *
       (within < 180 ? 0 : 1),
-    burn = burns && burns * bell(at - 77, 9) * sstep(-72, -52, y) * sstep(26, 8, y),
+    burn = burns && burns * bell(at - 77, 9) * sstep(-72, -52, y) * sstep(50, 28, y),
     ring = z > 62 && y < -58 ? bell(ax - mouth - 4, 7) * sstep(-56, -64, y) : 0;
   return clamp(
     Math.max(side * cheek, burn, over * lip, under * chin, neck, ring * Math.min(lip, chin)) *
