@@ -379,7 +379,7 @@ const plan = planStreets({
 plan.nodes.length; // 5: one crossing and four ends
 ```
 
-**Gives back:** `nodes`: `{ x, z, legs, corners }`, each corner with the points of its `kerb`, those of the house fronts behind it (`front`) and the ways from the kerb to the land at its two ends (`land`). `legs`: the streets between two junctions, each the line's numbers with its `way`, `from` and `to` (numbers of nodes), `cut` (metres each junction takes of it), `crossings` (`[from, to]` in metres along it where people cross near each end, or null) and `sections`. `blocks`: `{ outline, legs, outer }`, counter-clockwise seen from above, `legs` the street along each side; `outer` is the ground outside all of them. Throws where two junctions lie too near each other for the street between them.
+**Gives back:** `nodes`: `{ x, z, legs, corners }`, each corner with the points of its `kerb`, those of the house fronts behind it (`front`) and the ways from the kerb to the land at its two ends (`land`). `legs`: the streets between two junctions, each the line's numbers with its `way`, `from` and `to` (numbers of nodes), `cut` (metres each junction takes of it), `crossings` (`[from, to]` in metres along it where people cross near each end, or null) and `sections`. `blocks`: `{ outline, legs, outer }`, counter-clockwise seen from above, `legs` the street along each side; `outer` is the ground outside all of them. Throws where two junctions lie too near each other for the street between them. **Shown by:** [times-square/streets.js](../../examples/times-square/streets.js).
 
 ## A picket line before a camp
 
@@ -928,7 +928,7 @@ const { plan, heightAt } = planQuarter({ seed: 7 }),
 view.update(camera, seconds, false); // each frame, after the traffic's own
 ```
 
-**Gives back:** The cars: of the kinds that park.
+**Gives back:** The cars: of the kinds that park. **Shown by:** [times-square/life.js](../../examples/times-square/life.js).
 
 ## A tram's rails in the road and its wire over them
 
@@ -1065,7 +1065,7 @@ await createWorld({
 });
 ```
 
-**Gives back:** What `createWorldLand` gives, and `solids`, the steps' rails for `spaces.addSolids`; `strikes`, where the fountains fall, for their sound. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js), [times-square/world.js](../../examples/times-square/world.js).
+**Gives back:** What `createWorldLand` gives, and `solids`, the steps' rails for `spaces.addSolids`; `strikes`, where the fountains fall, for their sound. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
 
 ## An army or a herd of great beasts, hundreds of them
 
@@ -1199,6 +1199,30 @@ notes.remove();
 
 **Gives back:** A builder's notes for buildOnApproach.
 
+## Buildings of a world that one walks into
+
+`standWorldPremises` of `rendering/world/world-premises.js`. The buildings of a world that are walked into, in that world's own light: its sky by the hour in their panes and their rooms, its visitor at their doors.
+
+```js
+import { createWorld } from 'roamwright/rendering/world/world.js';
+import { standWorldPremises } from 'roamwright/rendering/world/world-premises.js';
+
+const school = {
+  name: 'School',
+  at: [0, 0],
+  outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
+  storeys: [{ height: 3.4, rooms: { name: 'class', use: 'classroom', doors: [{ at: [6, 8], wide: 1.2 }] } }],
+};
+let premises;
+await createWorld({
+  name: 'The square',
+  build: world => (premises = standWorldPremises(world, { plans: [school] })),
+  onFrame: seconds => premises?.update(seconds),
+});
+```
+
+**Gives back:** `update` once a frame, with whoever else may come to a door (`{ x, y, z, vx, vz, radius }`, `y` at their feet). **Ends:** `dispose()`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js).
+
 ## Buildings of my own kinds on a stage, from a list, with what stops a visitor
 
 `raiseHouses` of `geometry/towns/raised-houses.js`. Houses stood on a set from rows of data: each a kind told with `defineKind('house', ...)`, on the ground where its row says, with what stops a visitor, and the steps and floors that carry one, handed to the set. A set is any stage that knows its ground and holds a kit (`createSetFrame`, runtime/loading/lazy-sets.js).
@@ -1266,7 +1290,7 @@ const traffic = createStreetTraffic({ net: streetLanes(plan), signals: createSig
 traffic.update(1 / 60, seconds); // each frame
 ```
 
-**Gives back:** `update` drives everything on; `onCrossing` tells how many vehicles are on a crossing or let through to it; `behind` gives the place `{ x, z, dx, dz }` on its way so many metres behind a vehicle's front; `near` the seconds until the next vehicle that has not been stopped can reach a crossing.
+**Gives back:** `update` drives everything on; `onCrossing` tells how many vehicles are on a crossing or let through to it; `behind` gives the place `{ x, z, dx, dz }` on its way so many metres behind a vehicle's front; `near` the seconds until the next vehicle that has not been stopped can reach a crossing. **Shown by:** [times-square/life.js](../../examples/times-square/life.js).
 
 ## Carts and wagons that roll along a road
 
@@ -1681,7 +1705,7 @@ fleet.put('saloon', 4, 0, -10, 0, 0, { r: 0.5, g: 0.1, b: 0.1, metal: 0.4, roll:
 fleet.end();
 ```
 
-**Gives back:** `shapeOf` tells where a kind's axles and seats are. Each frame `begin`, then `put(name, x, y, z, yaw, pitch, look)` for each, then `end`. `look`: `{ r, g, b, metal, roll, steer, lights, signals, seed, crew, dive, lean }` as `createVehicleMaterial` reads them, the last four 0 if not said; `led: false` leaves the driver's seat empty. **Ends:** `dispose()`.
+**Gives back:** `shapeOf` tells where a kind's axles and seats are. Each frame `begin`, then `put(name, x, y, z, yaw, pitch, look)` for each, then `end`. `look`: `{ r, g, b, metal, roll, steer, lights, signals, seed, crew, dive, lean }` as `createVehicleMaterial` reads them, the last four 0 if not said; `led: false` leaves the driver's seat empty. **Ends:** `dispose()`. **Shown by:** [times-square/life.js](../../examples/times-square/life.js).
 
 ## Monkeys on a roof, a cliff or a ship
 
@@ -1791,9 +1815,9 @@ console.log(near.length); // who stands within 40 metres of a point
 
 **Gives back:** Where their feet are, metres.
 
-## People on foot in lanes without cars, over a square, before a sight
+## People on foot in lanes without cars, over a square, before a sight, over the crossings of a real map
 
-`createOpenWalkers` of `motion/towns/open-walkers.js`. People on foot where no cars drive: in lanes from house to house, up stairs, over squares. They go along the lines of a map from one meeting of ways to the next, each on a line of their own, alone or with a friend; they stop before shops, sit on benches and at tables, stand in knots and talk, and where there is something to see they come to a stand, look up at it and hold up a telephone. The same figures as `createStreetWalkers` moves, for the same crowd (`createStreetLife`'s `walkers`).
+`createOpenWalkers` of `motion/towns/open-walkers.js`. People on foot by the lines of a map, where no cars drive and where some do: in lanes from house to house, up stairs, over squares. They go along the lines of a map from one meeting of ways to the next, each on a line of their own, alone or with a friend; they stop before shops, sit on benches and at tables, stand in knots and talk, and where there is something to see they come to a stand, look up at it and take a picture. Where a way crosses a road they wait at the kerb for their light and for who drives, as `streets` tells (`footWays`, geometry/towns/foot-ways.js, gives such ways). The same figures as `createStreetWalkers` moves, for the same crowd (`createStreetLife`'s `walkers`).
 
 ```js
 import { createOpenWalkers } from 'roamwright/motion/towns/open-walkers.js';
@@ -1809,7 +1833,24 @@ const walkers = createOpenWalkers({
 walkers.update(0.1, 0); // once a frame
 ```
 
-**Gives back:** As `createStreetWalkers` gives them; `middle` is that of all ways. **Shown by:** [istanbul-today/life.js](../../examples/istanbul-today/life.js).
+**Gives back:** As `createStreetWalkers` gives them; `middle` is that of all ways; `on` tells how many are on a crossing or about to step onto it. **Shown by:** [istanbul-today/life.js](../../examples/istanbul-today/life.js), [times-square/life.js](../../examples/times-square/life.js).
+
+## People to walk along the pavements of a real map and to cross where it says so
+
+`footWays` of `geometry/towns/foot-ways.js`. Where one goes on foot in a real town, worked out from the kerbs on its map: a way round every block, along its pavement, and the crossings that join them over the roadways. `createOpenWalkers` (motion/towns/open-walkers.js) sets people on them; a world adds lines of its own over its squares. Worker-safe.
+
+```js
+import { planStreets } from 'roamwright/geometry/towns/street-plan.js';
+import { footWays, mapCrossings } from 'roamwright/geometry/towns/foot-ways.js';
+
+const crossings = [[[6, -4], [6, 4]]]; // from kerb to kerb
+const plan = planStreets({ lines: [{ kind: 'street', points: [[-60, 0], [60, 0]] }, { kind: 'street', points: [[0, -60], [0, 60]] }] });
+const ids = mapCrossings(plan, crossings); // the traffic stops where the map says that people cross
+const ways = footWays({ blocks: [[[5, 5], [5, 40], [40, 40], [40, 5]], [[5, -40], [5, -5], [40, -5], [40, -40]]], crossings, ids });
+ways.filter(({ crosses }) => crosses !== undefined).length; // 1
+```
+
+**Gives back:** For `createOpenWalkers`. **Shown by:** [times-square/streets.js](../../examples/times-square/streets.js).
 
 ## People walking up and down a street, thick along its market, and buyers standing at the stalls
 
@@ -2186,7 +2227,7 @@ beams.put(4, -10, 0, 1.8, 4.4, { head: 1, tail: 0.4 }); // a car: where it is, t
 beams.draw(true);
 ```
 
-**Gives back:** Once a frame `begin`, then `put` for every vehicle: its middle and the way it heads (`yaw`, 0 towards +z), its breadth and length in metres, and how bright its lamps are, `turn` 1 for the left indicator and -1 for the right; then `draw`, before the scene; not `on` by day, when nothing is drawn or read. **Ends:** `dispose()`.
+**Gives back:** Once a frame `begin`, then `put` for every vehicle: its middle and the way it heads (`yaw`, 0 towards +z), its breadth and length in metres, and how bright its lamps are, `turn` 1 for the left indicator and -1 for the right; then `draw`, before the scene; not `on` by day, when nothing is drawn or read. **Ends:** `dispose()`. **Shown by:** [times-square/life.js](../../examples/times-square/life.js).
 
 ## The houses of a place from its map, stood where the viewer goes
 
@@ -2212,14 +2253,19 @@ town.update(); // each frame
 
 ```js
 import { planQuarter } from 'roamwright/geometry/towns/city-quarter.js';
+import { planStreets } from 'roamwright/geometry/towns/street-plan.js';
 import { placeOn, streetLanes } from 'roamwright/motion/towns/street-lanes.js';
 
 const { plan } = planQuarter({ seed: 7 }),
   net = streetLanes(plan, { drive: 'left' });
 placeOn(net.lanes[0], 12, {}); // twelve metres along the first lane: `{ x, z, dx, dz }`
+
+// one-way streets of a real town: what drives out at an end of the map comes in again at another
+const avenue = { kind: 'avenue', oneWay: true, lanes: 4, parking: 0, aside: 1.2, points: [[0, -90], [0, 90]] };
+streetLanes(planStreets({ lines: [avenue, { kind: 'lane', points: [[-60, 0], [60, 0]] }] }), { through: true });
 ```
 
-**Gives back:** `crossings`: where people cross, by the numbers the lanes give; twice the street's number, one more at its far end.
+**Gives back:** `crossings`: where people cross, by the numbers the lanes give; twice the street's number, one more at its far end. **Shown by:** [times-square/life.js](../../examples/times-square/life.js).
 
 ## The lit and paved streets of several towns drawn by one ground
 
@@ -2293,7 +2339,7 @@ const { solids, build, things } = layAround(readBuilding(plan), around);
 build(faces, panes);
 ```
 
-**Gives back:** All in the plan's frame; `things` are rows as `furnishRows` takes them; the glass goes into `panes`.
+**Gives back:** All in the plan's frame; `things` are rows as `furnishRows` takes them; the glass goes into `panes`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js).
 
 ## The rest of a town of today, seen round its quarter and over its river
 
@@ -2388,7 +2434,7 @@ scene.add(lamps.mesh);
 lamps.update(seconds); // each frame
 ```
 
-**Gives back:** `update`, once a frame, changes the lenses that have to. **Ends:** `dispose()`.
+**Gives back:** `update`, once a frame, changes the lenses that have to. **Ends:** `dispose()`. **Shown by:** [times-square/life.js](../../examples/times-square/life.js).
 
 ## The trees along the pavements of a town of today
 

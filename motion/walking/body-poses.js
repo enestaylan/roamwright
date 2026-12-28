@@ -277,13 +277,14 @@ function footDown({ side, thigh, shin, foot }, rig, before, drop, lean, splay) {
  * @param {import('../../geometry/bodies/skeleton.js').Body} body Its trunk and limbs are set, by the lengths of its legs (`rig`).
  * @param {number} rest The breath's slow sway, -1 to 1.
  * @param {number} shift Where they look, -1 to 1.
+ * @param {number} [below=0] Metres their feet stand lower than where they sit: on a step, on a kerb.
  */
-export function groundPose({ root, head, arms, legs, rig, size }, rest, shift) {
+export function groundPose({ root, head, arms, legs, rig, size }, rest, shift, below = 0) {
   const lean = GROUND.lean + 0.03 * rest;
   root.position.set(0, -GROUND.drop * size, 0);
   root.rotation.set(lean, 0.05 * shift, 0);
   head.rotation.set(0.08 + 0.05 * rest, 0.16 * shift, 0.03 * rest);
-  for (const leg of legs) footDown(leg, rig, GROUND.ankle * size, GROUND.drop * size, lean, GROUND.splay);
+  for (const leg of legs) footDown(leg, rig, GROUND.ankle * size, GROUND.drop * size - below, lean, GROUND.splay);
   for (const { side, upper, fore, hand } of arms) {
     upper.rotation.set(side > 0 ? -0.55 - 0.04 : -0.55, -side * 0.1, -side * 0.2);
     fore.rotation.x = -0.85 - 0.06 * rest;

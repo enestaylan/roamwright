@@ -753,7 +753,7 @@ const pool = { run: async (job, input) => jobs[job](input) };
 const made = await orderVehicles(pool, { names: ['taxi', 'bus'] });
 ```
 
-**Gives back:** The jobs by name, for `attachWorker`.
+**Gives back:** The jobs by name, for `attachWorker`. **Shown by:** [times-square/life.js](../../examples/times-square/life.js).
 
 ## A wave of mist or magic that comes down a passage, or a gate of light adrift
 
@@ -1199,7 +1199,7 @@ const saloon = vehicleKind('saloon');
 defineKind('vehicle', 'longSaloon', { ...saloon, recipe: { ...saloon.recipe, body: { ...saloon.recipe.body, long: 5.4 } } });
 ```
 
-**Gives back:** Its row.
+**Gives back:** Its row. **Shown by:** [times-square/streets.js](../../examples/times-square/streets.js).
 
 ## To change one part of a ship there is, or to know a ship of parts by her measures
 

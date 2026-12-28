@@ -16,3 +16,4 @@ export { WORLD_TREES, standWorldTrees } from './world-trees.js';
 export { worldJobs } from './world-jobs.js';
 export { createWorldWorkers } from './world-workers.js';
 export { createLaidLand } from './laid-land.js';
+export { standWorldPremises } from './world-premises.js';

@@ -51,7 +51,7 @@ export function railsOf(building) {
   const rails = walls
     .filter(wall => wall.falls)
     .map(({ a, b, from, to, length, y }) =>
-      rooms[a].over ? { from: to, to: from, length, y, room: b } : { from, to, length, y, room: a },
+      rooms[a].over ? { from: to, to: from, length, y, room: b, before: a } : { from, to, length, y, room: a, before: b },
     );
   for (const stair of stairs) {
     const room = rooms[stair.above];
