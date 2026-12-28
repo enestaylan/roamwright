@@ -13,7 +13,7 @@ import { FleshMesh, STRANDS } from './flesh-mesh.js';
 import { growBrows, growLashes } from './face-hair.js';
 import { beard, scalp } from './hair-cuts.js';
 import { hangHair } from './hair-hangs.js';
-import { LIE, RISEN, SEEDS, STRAND, drawLock, layLock } from './hair-ribbon.js';
+import { LIE, RISEN, SEEDS, STRAND, drawLock, hiddenIn, layLock, manyOf } from './hair-ribbon.js';
 import { underEar } from './ear-form.js';
 import { headMesh } from './head-mesh.js';
 import { headNear } from './head-near.js';
@@ -54,10 +54,16 @@ const LOOSE = 120, // hairs that lie as they will, over a head of hair
   FRONT_FINE = 0.5, //   and how broad its locks are, of a common one's breadth: they end the hair before the bare brow
   CLIPPED = 4, // the shortest hair of a clipper that is drawn by itself (millimetres); what is shorter is a shade of the skin
   SWEPT_EDGE = 7, // how many times as close the roots of such hair stand along that line: no skin shows between them
+  BROAD = 2, // half the breadth of a cut's locks from which on half as many are drawn as one ribbon (millimetres): broader, it would not lie round the head
+  BENDS = 6, // the length for each of the points a lock bends at that is one of few (millimetres),
+  SHEET = 40, // the length from which on several locks may be drawn as one ribbon (millimetres): shorter, it would lie on the head like a scale
+  THINNER = 0.55, // how broad such shorter locks are drawn there, of their breadth
+  BROW_LINE = 30, // how far forward on the head its front line begins (millimetres before the ears),
+  EDGE_FINE = 0.35, // and how broad the locks are in it, of their breadth: broad ones would end as a row of points
   LINED = 0.06, // how thick hair brushed up off a clean front line stands where its locks begin,
   LOCKED = 0.3; // how thick hair stands where it first gathers into locks: outside of that it is single short hairs (growEdge)
 
-const EDGE = { hairs: 64, thick: [0.02, 0.85], long: [16, 40], wide: [0.05, 0.1] }; // to a square centimetre; where along the hairline; millimetres
+const EDGE = { hairs: 64, thick: [0.02, 0.85], long: [16, 40], swept: { hairs: 420, long: [5, 15] }, wide: [0.05, 0.1] }; // to a square centimetre; where along the hairline; millimetres
 
 // Locks drawn solid and not as strands: how thick hair must stand for one, what share of them there is, and how many times as broad each is
 const SOLID = { from: 0.4, long: { share: 0.55, broad: 2.6 }, short: { share: 0.75, broad: 1.6 } };
@@ -121,9 +127,14 @@ function growEdge(grown, head, look, cut) {
       const thick = scalp(x, y, z, cut);
       return thick < EDGE.thick[1] ? thick : 0;
     };
-  for (const { root, thick } of rootsOver(head, zone, EDGE.hairs * (1 + 2.5 * (cut.neat ?? 0)), chance, 1)) {
+  const roots = brushed
+    ? rootsAlong(head, zone, EDGE.swept.hairs, chance, 1)
+    : rootsOver(head, zone, EDGE.hairs * (1 + 2.5 * (cut.neat ?? 0)), chance, 1);
+  for (const { root, thick } of roots) {
     if (thick < EDGE.thick[0] || chance() > thick * 5 || cut.faded?.(...root) < (brushed ? 0.8 : 0.35)) continue;
-    const long = Math.min(cut.long(...root) * (look.length ?? 1), lerp(...EDGE.long, chance())) * lerp(0.5, 1, Math.min(1, thick * 2.5));
+    const long =
+      Math.min(cut.long(...root) * (look.length ?? 1), lerp(...(brushed ? EDGE.swept.long : EDGE.long), chance())) *
+      lerp(0.5, 1, Math.min(1, thick * 2.5));
     drawLock(
       grown,
       layLock(root, {
@@ -132,7 +143,7 @@ function growEdge(grown, head, look, cut) {
         bend: cut.bend,
         off: LIE + cut.full * lerp(0.1, 0.5, chance()) * lerp(0.4, 1, thick),
         stands: brushed && brushed(chance(), Math.min(1, cut.long(...root) / 26)),
-        segments: long > 24 ? 3 : 2,
+        segments: long > 24 ? 3 : brushed ? 1 : 2,
         flow: combing,
         tie: cut.held ? cut.tie : null,
         held: cut.held,
@@ -257,6 +268,8 @@ function growScalp(grown, head, look, cut) {
       through = brushed ? lerp(1, look.through ?? 1, sstep(0.6, 0.95, cut.faded?.(...root) ?? 1)) : 1,
       long = cut.long(...root) * length * through * (1 - (cut.uneven ?? 0.22) * chance()) * lerp(0.28, 1, Math.min(1, thick * 1.3));
     if (long < (cut.faded ? CLIPPED : 2)) continue;
+    const many = !solid && long > SHEET ? manyOf((look.ribbon ?? 1) / (cut.wide > BROAD ? 2 : 1), thick) : 1;
+    if ((many > 1 && chance() > 1 / many) || (long > CLIPPED * 2 && !solid && hiddenIn(look.ribbon ?? 1, layer, chance))) continue;
     if (brushed && chance() > sstep(CLIPPED, CLIPPED + 5, long)) continue; // (a fade thins out by number too, or it ends in a row of strokes)
     // clipped hair does not lie over its neighbours: it takes more of it to look as thick
     // (beside a parting no neighbour lies over the skin: there it stands as close as clipped hair)
@@ -284,7 +297,10 @@ function growScalp(grown, head, look, cut) {
       segments:
         cut.faded && long < 9
           ? 1
-          : (cut.segments ?? 4) + (cut.together ? bendsOf(layer) : brushed && long > 24 ? Math.round(2 * through) : 0),
+          : look.ribbon > 1 && long <= BENDS * (cut.segments ?? 4)
+            ? Math.ceil(long / BENDS)
+            : (cut.segments ?? 4) +
+              (cut.together ? bendsOf(layer) : brushed && long > 24 && (many === 1 || layer > 0.5) ? Math.round(2 * through) : 0),
       flow,
       tie: cut.held ? cut.tie : null,
       held: cut.held,
@@ -310,11 +326,13 @@ function growScalp(grown, head, look, cut) {
     drawLock(grown, path, {
       wide:
         cut.wide *
+        (look.ribbon > 1 && long < SHEET ? THINNER : 1) *
         (cut.faded ? lerp(FINE, 1, sstep(4, 18, long)) : 1) *
         lerp(1, FRONT_FINE, Math.min(1, 2 * up)) *
         (cut.faded ? lerp(0.3, 1, sstep(CLIPPED, CLIPPED + 6, long)) : 1) *
         lerp(0.7, 1.25, chance()) *
-        lerp(0.05, 1, Math.min(1, thick * 1.1)),
+        lerp(0.05, 1, Math.min(1, thick * 1.1)) *
+        (brushed && root[2] > BROW_LINE ? lerp(EDGE_FINE, 1, sstep(0.3, 0.95, thick)) : 1),
       colour: nextColour(look.colour, typeof look.grey === 'object' ? 0 : look.grey, chance),
       // the strands of heavy hair are each of one tone, not every lock its own
       tone: cut.together
@@ -323,7 +341,8 @@ function growScalp(grown, head, look, cut) {
       // (combed to one surface, its locks all face the same way out of it)
       turn: (chance() - 0.5) * (cut.together ? 0.3 : brushed ? 0.06 : 0.5),
       seed: Math.floor(chance() * SEEDS),
-      kind: cut.together || (brushed && long > 12) ? STRAND.heavy : STRAND.lock, // (combed hair lies together to its ends)
+      many,
+      kind: cut.together || (brushed && long > (look.ribbon > 1 ? SHEET : 12)) ? STRAND.heavy : STRAND.lock, // (combed hair lies together to its ends)
       bones: hairBones,
       // what lies under the other locks is in their shade, and every root
       // (where a lock of combed hair rises to its surface it is still among the others, and catches no light)
@@ -452,9 +471,11 @@ function growBeard(grown, head, look, kind) {
  * @property {number} [length=1] - Longer or shorter than the cut's; `beardLength` the beard's.
  * @property {number} [volume=1]
  * @property {number} [through=1] - With `quiff`: how many times as long its locks run along the combing, so that one goes from the parting to the far side.
+ * @property {number} [ribbon=1] - How many locks lying side by side are drawn as one ribbon, with all their hairs on it: 3 or 4 for smooth, thick hair and a long
+ *   beard, which cost that many times fewer points and look the same; loose and curled hair keeps 1.
  * @property {number} [quiff=0] - How far the hair over the brow is brushed up off it, millimetres: highest along the front edge, and less toward the crown.
  * @property {number} [recede=0] - How far the hairline has gone back.
- * @property {{ peak?: number, temples?: number, lean?: number, phase?: number, square?: number }} [hairline] - How one's own runs: millimetres its peak and its
+ * @property {{ peak?: number, temples?: number, lean?: number, phase?: number, square?: number, edge?: number }} [hairline] - How one's own runs: millimetres its peak and its
  *   corners lie higher, how far it leans (millimetres a degree), and a chance; `square` how straight it runs
  *   and how sharply it turns at the corners, 0 to 1.
  * @property {number} [brow=1] - How thick the brows are; 0 for none.

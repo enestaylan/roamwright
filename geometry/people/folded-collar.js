@@ -173,19 +173,7 @@ function evenRound(lines) {
  */
 export function addFoldedCollar(
   on,
-  {
-    stand = 0.026,
-    falls = 0.036,
-    point = 0.062,
-    spread = 0.5,
-    close = 0.006,
-    open = 0.05,
-    thick = THICK,
-    belly = BELLY,
-    gap,
-    lapel,
-    under = false,
-  },
+  { stand = 0.026, falls = 0.036, point = 0.062, spread = 0.5, close = 0.006, open = 0.05, thick = THICK, belly = BELLY, gap, lapel },
 ) {
   const { made, piece, build, bones, body, wearer, colour, kind, far } = on,
     { fem } = build,

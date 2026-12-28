@@ -14,7 +14,7 @@ import { unitInPlace } from '../../math/numbers/vectors.js';
 import { CHEST, HEAD_BONES } from '../bodies/figure-bones.js';
 import { beard } from './hair-cuts.js';
 import { moustacheOf } from './hair-choice.js';
-import { LIE, SEEDS, STRAND, drawLock } from './hair-ribbon.js';
+import { LIE, SEEDS, STRAND, drawLock, hiddenIn, manyOf } from './hair-ribbon.js';
 import { nextColour, rootsOver, withNeck } from './hair-roots.js';
 import { headNear } from './head-near.js';
 import { jawShare } from './person-head.js';
@@ -35,6 +35,9 @@ const CHIN = -118, // the underside of the chin,
   GLEAM = [0.075, 0.072, 0.08], // what a hair that catches the light has over its own colour (linear)
   BACK = 13, // how far back each piece of a moustache's hair may go at most: past the side of the face there is no skin to lie on
   UNDER = { deep: 0.55, reach: 13 }, // the shade a long moustache throws on the beard: how deep, and how far down (millimetres)
+  THINLY = 1.9, // how much less deep a moustache is than a beard: fewer of its hairs are hidden by others,
+  HIDDEN = 0.5, // how deep in a beard a ribbon lies that others hide, which bends at half as many points
+  SHEET = 7, // the length from which on several locks may be drawn as one ribbon (millimetres): shorter ones thin out one by one
   LONG = 45, // from this length on the hairs of a moustache bend at more points (millimetres)
   STRAY = { over: 1.2, wide: [0.03, 0.055], curl: 2.1 }; // how much further than a lock a single hair out of its place goes astray, and half its breadth
 
@@ -213,6 +216,7 @@ function growShapedBeard(grown, head, look, kind) {
     parts = look.moustache ? { ...kind.parts, lip: 0 } : kind.parts,
     zone = (x, y, z) => beard(x, y, z, parts),
     colour = look.beardColour ?? look.colour,
+    ribbon = grown.solid ? 1 : (look.ribbon ?? 1),
     more = grown.solid ? {} : { over: look.over },
     shaded = shadeUnder(look),
     one = (root, thick, single) => {
@@ -228,7 +232,9 @@ function growShapedBeard(grown, head, look, kind) {
           lerp(shape.cheek * lerp(0.75, 1.25, chance()), whole * (1 - 0.5 * chance() ** lerp(2.8, 1.1, shape.soft)), grownOut) *
           lerp(0.4, 1, Math.min(1, thick * 1.5)),
         reach = clamp(full / Math.max(1, whole), 0.03, single ? 1.03 : 1.02),
-        astray = shape.dry * (single ? STRAY.over : 1) * lerp(2, 13, reach),
+        many = !single && reach * whole > SHEET ? manyOf(ribbon, thick * lerp(1.6, 1, grownOut)) : 1;
+      if ((many > 1 && chance() > 1 / many) || (!single && hiddenIn(ribbon, layer, chance))) return;
+      const astray = shape.dry * (single ? STRAY.over : 1) * lerp(2, 13, reach),
         fluffed = single && shape.fluff ? Math.sign(root[0]) * shape.fluff * chance() ** 1.6 * sstep(34, 52, ax) : 0,
         together = (Math.sin(root[0] * TANGLE[0] + root[2] * TANGLE[1]) + Math.sin(root[1] * TANGLE[2] * 1.7 + root[0] * 0.13)) * 1.7,
         path = layBeard(root, end, {
@@ -237,7 +243,11 @@ function growShapedBeard(grown, head, look, kind) {
           lift: kind.lift * lerp(0.6, 1.2, chance()) * lerp(0.7, 1, grownOut),
           flat: 0.35 * (1 - grownOut),
           off: kind.full * lerp(0.1, 1, grownOut) * lerp(0.12, 1, layer) * lerp(0.25, 1, thick) * (single ? 1.25 : 1),
-          segments: clamp(Math.ceil((reach * whole) / STEPS) + 2, 3, single ? 13 : 9),
+          segments: clamp(
+            Math.ceil((reach * whole) / (STEPS * (many > 1 ? (layer < HIDDEN ? 2.4 : 1.6) : 1))) + 2,
+            ribbon > 1 ? 2 : 3,
+            single ? 13 : 9,
+          ),
           wind: (single ? STRAY.curl : 1) * shape.wave * lerp(0.4, 2.6, reach) * lerp(0.6, 1.4, chance()),
           phases: [0, 1, 2].map(k => together + k * 2.1 + (chance() - 0.5) * 2.2),
           stray: [0, 1, 2].map(k => (chance() - 0.5) * 2 * astray * (k === 1 ? 0.3 : 1) + (k ? 0 : fluffed)),
@@ -258,9 +268,12 @@ function growShapedBeard(grown, head, look, kind) {
           : lerp(0.55, 1.25, chance()) * lerp(FINE, 1, grownOut) * lerp(0.2, 1, Math.min(1, thick * 1.3)),
         colour: single || typeof look.grey === 'object' ? own : nextColour(own, look.grey, chance),
         // a few locks turn to the light, or the whole would be one dark cloth
-        tone: lerp(0.8, 1.2, chance()) * (1 + shape.bands * bandAt(root)) + (chance() < shape.gleam ? 4.5 * chance() ** 2 * layer : 0),
+        tone:
+          (1 + (lerp(0.8, 1.2, chance()) - 1) / many) * (1 + shape.bands * bandAt(root)) +
+          (chance() < shape.gleam ? 4.5 * chance() ** 2 * layer : 0),
         turn: (chance() - 0.5) * 1.1,
         seed: Math.floor(chance() * SEEDS),
+        many,
         kind: single ? STRAND.single : reach * whole > 45 && chance() < 1 - 0.5 * shape.dry ? STRAND.heavy : STRAND.lock,
         bones: beardBones(root, jaw),
         shade: single
@@ -374,10 +387,13 @@ function growMoustache(grown, head, look, kind, over = null) {
     length = own.long * (look.beardLength && !look.beard ? look.beardLength : 1),
     run = line.reduce((sum, p, i) => (i ? sum + Math.hypot(p[0] - line[i - 1][0], p[1] - line[i - 1][1]) : 0), 0),
     colour = look.moustacheColour ?? look.beardColour ?? look.colour,
+    ribbon = grown.solid ? 1 : (look.ribbon ?? 1),
     face = faceOf(look, over),
     _c = [0, 0];
   for (const { root, thick } of rootsOver(head, zone, 105 * own.dense * share, chance)) {
     if (chance() > thick * 2.2) continue;
+    const many = manyOf(ribbon, thick * sstep(2, 11, Math.abs(root[0])));
+    if (many > 1 && chance() > 1 / many) continue;
     const side = root[0] < 0 ? -1 : 1,
       ax = Math.abs(root[0]),
       from = clamp((ax - line[0][0]) / (line[line.length - 1][0] - line[0][0]), 0, 1),
@@ -386,9 +402,10 @@ function growMoustache(grown, head, look, kind, over = null) {
       middle = sstep(9, 2, ax), // right under the nose they fall straight over the lip
       goes = (length * lerp(1, 0.2, middle) * lerp(0.65, 1.1, chance()) * lerp(0.55, 1, thick) * lerp(0.6, 1, sstep(0, 0.2, from))) / run,
       far = Math.min(from + goes, 1 + 0.1 * chance()),
-      segments = length > LONG ? 8 : 5,
-      hangs = own.over * lerp(lerp(0.2, 0.75, middle * (1 - own.parted)), 1, chance()) * sstep(-52, -60, root[1]),
-      points = [root.slice()],
+      segments = length > LONG && (ribbon === 1 || layer > HIDDEN) ? 8 : 5,
+      hangs = own.over * lerp(lerp(0.2, 0.75, middle * (1 - own.parted)), 1, chance()) * sstep(-52, -60, root[1]);
+    if (hiddenIn(ribbon, layer * THINLY, chance)) continue;
+    const points = [root.slice()],
       outs = [headNear.gradient(...root, [0, 0, 0]).slice()],
       [x0, y0] = combedAt(line, from, _c),
       beside = [ax - x0, root[1] - y0],
@@ -422,9 +439,10 @@ function growMoustache(grown, head, look, kind, over = null) {
       grown,
       { points, outs },
       {
+        many: single ? 1 : many,
         wide: single ? 0.06 : lerp(0.45, 0.95, chance()) * lerp(0.3, 1, Math.min(1, thick * 1.4)),
         colour: single || typeof look.grey === 'object' ? colour : nextColour(colour, look.grey, chance),
-        tone: lerp(0.82, 1.25, chance()),
+        tone: 1 + (lerp(0.82, 1.25, chance()) - 1) / (single ? 1 : many), // (a broad ribbon of one tone would be seen as one)
         turn: (chance() - 0.5) * 0.9,
         seed: Math.floor(chance() * SEEDS),
         kind: single ? STRAND.single : STRAND.lock,

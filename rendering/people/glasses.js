@@ -115,7 +115,8 @@ export function createGlasses({ mirror = 0.045, ...options } = {}) {
  * @returns {{ group: THREE.Group, joints: object, dispose: () => void }} The pair.
  */
 export function wearGlasses(person, options = {}) {
-  const pair = createGlasses({ ears: person.parts.head.bridge.ears, ...options });
+  const { ears, hook } = person.parts.head.bridge,
+    pair = createGlasses({ ears, hook, ...options });
   person.hang(pair.group, 'head.bridge');
   return pair;
 }

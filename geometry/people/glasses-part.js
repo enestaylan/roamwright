@@ -24,7 +24,10 @@ import { drawSection } from '../shapes/drawn-section.js';
 const ROUND = [88, 48, 24], // points round a rim, near, in the middle and far
   LENS_RINGS = 6,
   EARS = [0.0755, 0.012, -0.104], // where an arm bends down behind the ear on a common head, from between the lenses (metres: aside, up, forward)
-  HOOK = 0.034, // how much of an arm lies behind the ear
+  HOOK = [
+    [-0.003, -0.013, -0.014],
+    [-0.006, -0.038, -0.018],
+  ], // where it lies behind the ear from there, and where it ends
   BEND = 11; // how far a lens bulges: the curve of its face to a metre
 
 /**
@@ -75,6 +78,7 @@ export const glasses = definePart(
     drop: [0.003, -0.02, 0.02, 'm'], // how far the middle of the lenses lies under where they rest
     out: [0.0035, -0.01, 0.04, 'm'], // and how far before it
     ears: [null], // where they bend: aside, up and forward of the bridge; else as the joint they stand on says, else a common head's
+    hook: [null], // the same of where they lie on the skull behind the ears, and where they end
     frame: [0x141210],
     inlay: [null], // a small plate let into each outer corner: its colour
     tint: [0x9fb0b4],
@@ -156,9 +160,15 @@ export const glasses = definePart(
         const t = i / steps;
         points.push([lerp(hx, ear[0], t) + side * 0.0035 * Math.sin(Math.PI * t), lerp(hy, ear[1], t), lerp(hz - deep, ear[2], t)]);
       }
+      // behind the ear it bends down and lies along the skull
+      const [behind, tip] = (own.hook ?? own.fits?.hook ?? HOOK.map(by => by.map((v, k) => v + ears[k]))).map(([x0, ...rest]) => [
+          side * x0,
+          ...rest,
+        ]),
+        over = behind.map((v, k) => 2 * v - (ear[k] + tip[k]) / 2); // (the curve goes through all three)
       for (let i = 1; i <= 7; i++) {
         const t = i / 7;
-        points.push([ear[0] - side * 0.009 * t ** 0.7, ear[1] - HOOK * 0.8 * t ** 1.5, ear[2] - HOOK * 0.55 * Math.sin((Math.PI / 2) * t)]);
+        points.push(ear.map((v, k) => (1 - t) ** 2 * v + 2 * t * (1 - t) * over[k] + t * t * tip[k]));
       }
       const path = points.map((at, i) => {
         const [a, b] = [points[Math.max(0, i - 1)], points[Math.min(points.length - 1, i + 1)]],

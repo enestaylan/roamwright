@@ -49,6 +49,7 @@ function cutOf(look) {
   const line = cut.line;
   return turnedOver(look, {
     ...cut,
+    ...(own?.edge && { edge: own.edge }),
     ...(own?.square && { ragged: (cut.edge ? 0.33 : 1) * (1 - own.square) }),
     line: at =>
       (line?.(at) ?? 0) +

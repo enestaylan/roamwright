@@ -88,7 +88,7 @@ function growBrows(grown, look) {
           lift: 0.12,
           bend: 0,
           off: 0.18 + 0.27 * chance(), // close to the skin: what stands off it reads as a scribble
-          segments: 3,
+          segments: look.ribbon > 1 ? 2 : 3,
           flow: (q, out) => {
             out[0] = side * Math.cos(lean);
             out[1] = Math.sin(lean);

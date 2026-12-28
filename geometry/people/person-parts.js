@@ -146,6 +146,7 @@ function without(arrays, gone, onlySkin = false) {
 function ownJoints(built, lefty) {
   const { sx, lx, eyeP, seats, parts } = built,
     nose = seats?.bridge ?? [0, eyeP[1] - 0.007, eyeP[2] + 0.024],
+    fromNose = place => place.map((v, k) => v - nose[k]),
     // how far the trunk goes before the middle, or behind it, at a height
     seen = (y, way) => {
       let most = 0;
@@ -181,7 +182,8 @@ function ownJoints(built, lefty) {
           wide: 0.02,
           deep: 0.02,
           bone: HEAD,
-          ...(seats && { ears: seats.ear.map((v, k) => v - nose[k]) }), // how far aside, up and forward of it the arms of glasses bend
+          // how far aside, up and forward of it the arms of glasses bend, and lie on the skull behind the ears
+          ...(seats && { ears: fromNose(seats.ear), hook: [fromNose(seats.behind), fromNose(seats.tip)] }),
         },
         mouth: { at: frame(0, eyeP[1] - 0.067, eyeP[2] + 0.025), wide: 0.05, deep: 0.05, bone: HEAD },
         eyes: [-1, 1].map(s => ({ at: frame(s * eyeP[0], eyeP[1], eyeP[2]), wide: 0.0234, deep: 0.0234, bone: HEAD })),
