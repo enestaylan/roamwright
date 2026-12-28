@@ -177,6 +177,20 @@ test('on a phone a page that is all picture tells what a finger does, and one wi
   whole.dispose();
 });
 
+test('a land that others draw says how far one gets and what the map shows, and its water holds a visitor', async () => {
+  const groundAt = (x, z) => (z > 40 ? -9 : 0),
+    land = { groundAt, seaLevel: -3, size: 900, bound: 200, extent: { cx: 20, cz: -30, bx: 80, bz: 90 }, roads: [] },
+    world = await createWorld({ ...small, houses: false, land: () => ({ ...land, map: { x0: -100, z0: -150, size: 240 } }) }),
+    { space } = world.spaces;
+  assert.deepEqual([space.cx, space.cz, space.bx, space.bz], [20, -30, 80, 90]);
+  assert.equal(space.water, true, 'nobody walks on the bed of the river');
+  assert.equal(world.map.state.land.size, 240);
+  world.dispose();
+  const dry = await createWorld(small);
+  assert.equal(dry.spaces.space.water, false);
+  dry.dispose();
+});
+
 test('the author adds what is the world’s own, and is told of each frame', async () => {
   const seen = [];
   const world = await createWorld({

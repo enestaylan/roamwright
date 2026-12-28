@@ -1029,6 +1029,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [the deep of the sea, a void or a dream with nothing in it to stand on](place.md#the-deep-of-the-sea-a-void-or-a-dream-with-nothing-in-it-to-stand-on): `createEmptyDark`
 - [the furniture of a room told in a plan](place.md#the-furniture-of-a-room-told-in-a-plan): `fitRoom`
 - [the ground plan of a buried town laid bare: streets, houses, canals, bridges](place.md#the-ground-plan-of-a-buried-town-laid-bare-streets-houses-canals-bridges): `planBaredTown`
+- [the ground, the bounds and the map of a quarter of a town of today](place.md#the-ground-the-bounds-and-the-map-of-a-quarter-of-a-town-of-today): `quarterLand`
 - [the ground, waters and streets of a place from its map, drawn](place.md#the-ground-waters-and-streets-of-a-place-from-its-map-drawn): `drawPlaceGround`
 - [the headlamps of a town's traffic thrown on its streets](place.md#the-headlamps-of-a-towns-traffic-thrown-on-its-streets): `createStreetBeams`
 - [the houses of a place from its map, stood where the viewer goes](place.md#the-houses-of-a-place-from-its-map-stood-where-the-viewer-goes): `standPlaceTown`
@@ -1078,6 +1079,7 @@ What holds for the whole of it: sky, weather, sound, the visitor who walks and f
 - [a night lit by its own fires and lamps, only the nearest of them real lights](world.md#a-night-lit-by-its-own-fires-and-lamps-only-the-nearest-of-them-real-lights): `createFireLightWatch`
 - [a page that comes back when the graphics card has dropped it](world.md#a-page-that-comes-back-when-the-graphics-card-has-dropped-it): `watchContextLost`
 - [a page that measures itself, wound on to a second of a film and held there](world.md#a-page-that-measures-itself-wound-on-to-a-second-of-a-film-and-held-there): `createProbeFilm`
+- [a quarter of a town of today in a world of its own, by one call](world.md#a-quarter-of-a-town-of-today-in-a-world-of-its-own-by-one-call): `standCityQuarter`
 - [a reflection on misty water that stays sharp, and does not jump between two waters in a held shot](world.md#a-reflection-on-misty-water-that-stays-sharp-and-does-not-jump-between-two-waters-in-a-held-shot): `withoutMist`
 - [a sky with clouds, a sun and far ridges](world.md#a-sky-with-clouds-a-sun-and-far-ridges): `createSky`
 - [a sky with its day and night, clouds, haze, wind and rain in one call](world.md#a-sky-with-its-day-and-night-clouds-haze-wind-and-rain-in-one-call): `createWorldSky`
@@ -1121,6 +1123,7 @@ What holds for the whole of it: sky, weather, sound, the visitor who walks and f
 - [the same person older, wounded or in other clothes, beside who they were](world.md#the-same-person-older-wounded-or-in-other-clothes-beside-who-they-were): `laterSelf`
 - [the sound and the dust of a film's people without placing any](world.md#the-sound-and-the-dust-of-a-films-people-without-placing-any): `createSceneFoley`
 - [the state one film plays by, shared by all that play it](world.md#the-state-one-film-plays-by-shared-by-all-that-play-it): `createScenePlayback`
+- [the traffic of a town of today: cars, buses, trams, bicycles, parked cars and lights](world.md#the-traffic-of-a-town-of-today-cars-buses-trams-bicycles-parked-cars-and-lights): `createCityTraffic`
 - [the way of the sun and the moon through a day](world.md#the-way-of-the-sun-and-the-moon-through-a-day): `createSunMoonCycle`
 - [to say what each key does, and when](world.md#to-say-what-each-key-does-and-when): `createKeyTable`
 - [views of a world by address and number key, with a camera that drifts until somebody takes it](world.md#views-of-a-world-by-address-and-number-key-with-a-camera-that-drifts-until-somebody-takes-it): `createNamedViews`

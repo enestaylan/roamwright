@@ -74,7 +74,9 @@ const breath = () => new Promise(done => setTimeout(done)); // the page draws an
  * @param {string} [options.name='A small world']
  * @param {number} [options.seed=0] Decides all that is left to chance.
  * @param {object | Function} [options.land] For `createWorldLand`: `size`, `heightAt`, `hills`, `sea`, `colorAt` ... Without a height of its own
- *   the land is a valley, level where the roads and the houses are. A function may give another land, or a promise of one (`createLaidLand`).
+ *   the land is a valley, level where the roads and the houses are. A function may give another land, or a promise of one (`createLaidLand`,
+ *   `quarterLand`): `groundAt`, `seaLevel`, `size`, `bound`, `roads`; if it does not lie round the origin, `extent`, `{ cx, cz, bx, bz }`, the middle and
+ *   half the sides of what one can reach; and `map`, what the world's map is told of it over the usual (`streets`, `houses`, `reach` ...).
  * @param {{ line: number[][], name?: string, width?: number, surface?: 'earth' | 'cobbles' }[]} [options.roads=[]]
  * @param {number | object[] | object | false | Function} [options.houses] How many, along the roads; or rows of `HOME_FIELDS`; or the options of
  *   `planHomes`, with `houses` and `materials`. None unless given.
@@ -232,7 +234,9 @@ export async function createWorld(options = {}) {
         ground: land.groundAt,
         bound: land.bound,
         rim: land.size / 2,
+        ...land.extent, // of a land that does not lie round the origin
         waterLevel,
+        water: waterLevel !== undefined, // which holds one who flies, and is not waded into over the knee
       }));
     world.ground = spaces.worldSpace.ground;
     if (land.solids) spaces.addSolids(spaces.worldSpace, land.solids);

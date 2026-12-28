@@ -49,7 +49,7 @@ const examples = [
   'camps-and-villages.html',
   'from-map.html',
   'scenes.html',
-  'modern-town.html',
+  'modern-town/index.html',
   'small-place/index.html',
   'istanbul-today/index.html',
   'times-square/index.html',
