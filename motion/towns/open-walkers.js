@@ -43,6 +43,7 @@ export const OPEN_WALKING = Object.freeze({
 });
 
 const MEET = 0.8, // metres at which two points of the map's lines are one
+  NARROWED = 7, // times a way that runs into a wall is drawn in
   LAID = 1.25, // metres between two points of a way on foot
   STRIDE = 1.4,
   GO = 0,
@@ -93,6 +94,7 @@ const drawn = (weights, chance) => {
  * @param {{ x: number, z: number, up: number, from: number[], crowd?: number }[]} [o.sights=[]] What people stop for: its place, how many metres up they look,
  *   and between how many metres from it they stand; `crowd` of them stand there already.
  * @param {{ x: number, z: number, r: number }[]} [o.blocks=[]] Round things nobody walks through: a tower, a cart, a tree.
+ * @param {(x: number, z: number) => boolean} [o.isFree] Whether one can stand at a place: not where a house reaches into a street that a map has too broad.
  * @param {{ x: number, y?: number, z: number, yaw: number, role?: string }[]} [o.seats=[]] Who sits or stands where and stays: `sit` unless given, `talk`, `wait` ...
  * @param {number} o.count How many walk, those who go beside another among them.
  * @param {number} [o.talking] How many knots of two or three stand and talk.
@@ -106,6 +108,7 @@ export function createOpenWalkers({
   heightAt,
   sights = [],
   blocks = [],
+  isFree = () => true,
   seats = [],
   count,
   talking = Math.round(count / 14),
@@ -182,7 +185,9 @@ export function createOpenWalkers({
       for (let k = 0; k <= many; k++) {
         const s = clamp((long * k) / many, first - past, end - past);
         if (s < 0 || s > long) continue;
-        const by = asideAt(s);
+        let by = asideAt(s);
+        // drawn in towards the middle from a wall
+        for (let k = 0; k < NARROWED && !isFree(x0 + ux * s - uz * by, z0 + uz * s + ux * by); k++) by *= 0.72;
         put(way, x0 + ux * s - uz * by, z0 + uz * s + ux * by);
       }
       past += long;
@@ -349,7 +354,7 @@ export function createOpenWalkers({
 
   // ── Who stays where they are ──
   for (const { x, y, z, yaw, role = 'sit' } of seats) figureOf(x, z, yaw, role, y === undefined ? {} : { ground: y });
-  const isFree = (x, z) => blocks.every(block => Math.hypot(x - block.x, z - block.z) > block.r);
+  const isOpen = (x, z) => isFree(x, z) && blocks.every(block => Math.hypot(x - block.x, z - block.z) > block.r);
   for (const {
     x,
     z,
@@ -362,7 +367,7 @@ export function createOpenWalkers({
       const angle = random() * 2 * Math.PI,
         off = lerp(near, far, random()),
         [ax, az] = [x + Math.cos(angle) * off, z + Math.sin(angle) * off];
-      if (!isFree(ax, az) || !isOnWay(ax, az)) continue;
+      if (!isOpen(ax, az) || !isOnWay(ax, az)) continue;
       const gaze = createGaze();
       Object.assign(gaze, { heed: 1, yaw: 0, pitch: -clamp(Math.atan2(up, off) * 0.7, 0, 0.75) });
       figureOf(ax, az, Math.atan2(x - ax, z - az) + (random() - 0.5) * 0.3, random() < walking.shows ? 'phone' : 'wait', { gaze });
@@ -383,6 +388,7 @@ export function createOpenWalkers({
     const [x, z] = [way.x[0], way.z[0]],
       number = random() < 0.4 ? 3 : 2,
       turn = random() * 2 * Math.PI;
+    if (![0, 1, 2, 3].every(k => isOpen(x + Math.sin(k * 1.57) * 0.7, z + Math.cos(k * 1.57) * 0.7))) continue;
     for (let k = 0; k < number; k++) {
       const angle = turn + (k * 2 * Math.PI) / number,
         wide = number === 2 ? 0.44 : 0.56;

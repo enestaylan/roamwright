@@ -244,8 +244,8 @@ function setViews(houses, houseAt) {
  * @param {{ every?: number, up?: number } | null} [options.lanterns=null] Lanterns on its walls: how many metres from one to the next, and how high.
  * @param {object[]} [options.trees=[]] Its trees, `{ x, z }`, for `createStreetTrees`.
  * @returns {{ houses: object[], landmarks: object[], pieces: object[], fittings: { items: object[], trees: object[] }, heightAt: Function,
- *   seed: number }} As `planQuarter` gives it, without streets of its own: the ground is the world's. `houses`: descriptions for
- *   `buildHouse` with their middle `x`, `z`, in the order given.
+ *   seed: number, houseAt: (x: number, z: number) => number }} As `planQuarter` gives it, without streets of its own: the ground is the world's. `houses`: descriptions for
+ *   `buildHouse` with their middle `x`, `z`, in the order given; `houseAt` is the number of the one that stands at a place, -1 for none.
  */
 export function planMappedQuarter({
   houses,
@@ -278,7 +278,7 @@ export function planMappedQuarter({
   const lit = lanterns ? wallLanterns(planned, { ...lanterns, heightAt }) : [],
     { items, pieces } = placeThings([...things, ...lit], { heightAt, random: mulberry32(seed + 53) });
   return {
-    ...{ houses: planned, landmarks: [...landmarks], pieces, heightAt, seed },
+    ...{ houses: planned, landmarks: [...landmarks], pieces, heightAt, seed, houseAt },
     fittings: { items, trees: trees.map(({ x, z, ...tree }, i) => ({ x, y: heightAt(x, z), z, pick: (i * 0.618) % 1, ...tree })) },
   };
 }
