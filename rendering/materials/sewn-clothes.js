@@ -48,7 +48,7 @@ export function creaseTile(pixels) {
 export function sewnClothes() {
   if (clothes) return clothes;
   clothes = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82 });
-  clothes.onBeforeCompile = shader => drawClothes(shader, { value: creaseTile() }, { fine: true });
+  clothes.onBeforeCompile = shader => drawClothes(shader, { value: creaseTile() }, { fine: true, steps: 1 });
   clothes.customProgramCacheKey = () => 'sewn-clothes';
   return clothes;
 }

@@ -17,7 +17,7 @@
 import { clamp, lerp } from '../../math/numbers/scalar.js';
 
 const BESIDE = 0.12, // so far from a stroke it is still told how far
-  DOME = 0.62, // how full the round of a stroke is: 0.5 half a circle, 1 a tent
+  DOME = 0.62, // how full the round of a stroke is where it does not say
   AROUND = [
     [1, 0],
     [0.7, 0.7],
@@ -37,6 +37,7 @@ const BESIDE = 0.12, // so far from a stroke it is still told how far
  * @property {number[]} wide Half its breadth at each of them; fewer are spread over the line.
  * @property {number | number[]} high How high its middle stands over its foot, along the line as `wide`.
  * @property {number} [lift=0] How high its foot stands, for one that lies on others.
+ * @property {number} [flat=0.62] How full its round is: 0.5 half a circle, less a flat back with steep edges, 1 a low swell.
  * @property {boolean} [cut=false] Whether it is cut into the others instead: a groove, an eye.
  */
 
@@ -49,7 +50,7 @@ const alongList = (list, t) => {
 };
 
 // A stroke's line made soft, as pieces with their breadth, their height and what box they can reach.
-function piecesOf({ line, wide, high, lift = 0, cut = false }) {
+function piecesOf({ line, wide, high, lift = 0, flat = DOME, cut = false }) {
   const soft = line.length < 3 ? line : softened(line),
     last = Math.max(1, soft.length - 1);
   return soft.slice(0, last).map((from, i) => {
@@ -62,6 +63,7 @@ function piecesOf({ line, wide, high, lift = 0, cut = false }) {
       w,
       h: [alongList(high, i / last), alongList(high, (i + 1) / last)],
       lift,
+      flat,
       cut,
       box: [0, 1].map(k => [Math.min(from[k], to[k]) - reach, Math.max(from[k], to[k]) + reach]),
     };
@@ -96,13 +98,13 @@ export function reliefField(strokes) {
   const pieces = strokes.flatMap(piecesOf);
   return (x, y, out) => {
     let [inside, high, down] = [-BESIDE, 0, 0];
-    for (const { from, way, w, h, lift, cut, box } of pieces) {
+    for (const { from, way, w, h, lift, flat, cut, box } of pieces) {
       if (x < box[0][0] || x > box[0][1] || y < box[1][0] || y > box[1][1]) continue;
       const [dx, dy] = [x - from[0], y - from[1]],
         t = clamp((dx * way[0] + dy * way[1]) / (way[0] ** 2 + way[1] ** 2 || 1), 0, 1),
         half = lerp(w[0], w[1], t),
         off = Math.hypot(dx - way[0] * t, dy - way[1] * t),
-        round = off < half ? (1 - (off / half) ** 2) ** DOME * lerp(h[0], h[1], t) : 0;
+        round = off < half ? (1 - (off / half) ** 2) ** flat * lerp(h[0], h[1], t) : 0;
       if (cut) down = Math.max(down, round);
       else {
         inside = Math.max(inside, half - off);
@@ -126,10 +128,11 @@ export function reliefField(strokes) {
  * @param {number} [options.aside=1] Times as broad as it is drawn.
  * @param {number} [options.plate=0.04] How thick it is at its edge, in the picture's measure.
  * @param {number} [options.dark=0.7] How dark the grooves are: 0 as bright as the rest, 1 black.
+ * @param {((dirt: number) => number) | null} [options.tag=null] What a point is told to its material to be made of (garment-tags.js), by how deep in a groove it lies, 0 to 1.
  * @param {number} [options.fine=48] Squares of its net to one of the picture's measure, 12 or more.
  * @param {boolean} [options.backed=true] Whether its flat back is drawn; one that lies on something for good needs none.
  */
-export function drawRelief(into, strokes, { colour, size = 1, aside = 1, plate = 0.04, dark = 0.7, fine = 48, backed = true }) {
+export function drawRelief(into, strokes, { colour, size = 1, aside = 1, plate = 0.04, dark = 0.7, tag = null, fine = 48, backed = true }) {
   const field = reliefField(strokes),
     pieces = strokes.filter(({ cut }) => !cut).flatMap(piecesOf),
     [[left, right], [low, high]] = [0, 1].map(k => [
@@ -149,10 +152,12 @@ export function drawRelief(into, strokes, { colour, size = 1, aside = 1, plate =
     front = [],
     corners = [];
   for (let r = 0; r < rows; r++) for (let c = 0; c < columns; c++) net[r * columns + c] = field(left + c * step, low + r * step, found)[0];
-  const put = (x, y, z, n, shade) => {
+  const before = into.tv;
+  const put = (x, y, z, n, dirt) => {
+    if (tag) into.tv = tag(dirt);
     const nx = n[0] / aside,
       l = Math.hypot(nx, n[1], n[2]) || 1;
-    into.raw(x * size * aside, y * size, z * size, nx / l, n[1] / l, n[2] / l, ...colour.map(v => v * shade), bone, bone, 1);
+    into.raw(x * size * aside, y * size, z * size, nx / l, n[1] / l, n[2] / l, ...colour.map(v => v * (1 - dark * dirt)), bone, bone, 1);
     return into.count / 3 - 1 - first;
   };
   // A point of the front, lit by the slope of the height there and darkened where it lies lower than what is round it.
@@ -164,7 +169,7 @@ export function drawRelief(into, strokes, { colour, size = 1, aside = 1, plate =
     let over = 0;
     for (const [ax, ay] of AROUND) over += Math.max(0, heightAt(x + ax * step * 1.8, y + ay * step * 1.8) - z) / AROUND.length;
     front.push([x, y]);
-    return put(x, y, plate + z, slope, 1 - dark * Math.min(1, over / (most * DEEPEST)));
+    return put(x, y, plate + z, slope, Math.min(1, over / (most * DEEPEST)));
   };
   // The net's own point, or where the outline crosses between two of them: each is made once.
   const at = (i, j = i) => {
@@ -203,15 +208,16 @@ export function drawRelief(into, strokes, { colour, size = 1, aside = 1, plate =
     }
   // its flat back, and the edge between the two
   if (backed) {
-    const back = front.map(([x, y]) => put(x, y, 0, [0, 0, -1], 1 - dark * 0.5)),
+    const back = front.map(([x, y]) => put(x, y, 0, [0, 0, -1], 0.5)),
       drawn = corners.length;
     for (let t = 0; t < drawn; t += 3) corners.push(back[corners[t]], back[corners[t + 2]], back[corners[t + 1]]);
   }
   for (const [a, b] of rim) {
     const [p, q] = [front[a], front[b]],
       n = [q[1] - p[1], p[0] - q[0], 0],
-      four = [p, q].flatMap(([x, y]) => [put(x, y, plate, n, 0.9), put(x, y, 0, n, 0.7)]);
+      four = [p, q].flatMap(([x, y]) => [put(x, y, plate, n, 0.3), put(x, y, 0, n, 0.8)]);
     corners.push(four[0], four[1], four[2], four[2], four[1], four[3]);
   }
+  into.tv = before;
   into.triangles(first, corners);
 }

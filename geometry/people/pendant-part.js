@@ -17,12 +17,13 @@
  * @module
  */
 import { Matrix4 } from 'three';
+import { CREASED, PLAIN } from '../bodies/garment-tags.js';
 import { definePart, inFrame, jointAt } from '../builder/assemble.js';
 import { paint } from '../builder/stuff.js';
 import { drawRelief } from '../shapes/drawn-relief.js';
 import { linkShape, ringAt } from '../shapes/chain-links.js';
 
-const FINE = [76, 30, 12], // squares of the relief's net to its height: in a hand, across a room, far off
+const FINE = [90, 30, 12], // squares of the relief's net to its height: in a hand, across a room, far off
   LOOP = 0.3, // the thickness of the loop's bar, over its own radius
   PLATE = 0.3, // of its depth, what its edge has
   // places round a ring, and the same with the first of them last again
@@ -32,44 +33,45 @@ const FINE = [76, 30, 12], // squares of the relief's net to its height: in a ha
   },
   ringed = (count, make) => Array.from({ length: count }, (_, i) => make((i / count + 0.25) * Math.PI * 2, i));
 
+// A row of feathers side by side from one root to another, all running down and back: [x, y, how long, how far their tips lean back].
+const feathers = (count, [from, to], { lift, wide }) =>
+  Array.from({ length: count }, (_, i) => {
+    const [x, y, long, lean] = from.map((v, k) => v + ((to[k] - v) * i) / (count - 1)),
+      at = t => [x + lean * t + 0.02 * Math.sin(Math.PI * t), y - long * t];
+    return {
+      line: [0, 0.35, 0.7, 1].map(at),
+      wide: [wide * 0.8, wide, wide * 0.8, 0.004],
+      high: [0.02, 0.05, 0.06, 0.04],
+      lift,
+      flat: 0.55,
+    };
+  });
+
 /*
- * An eagle's head from the side, looking to -x: the crown and the hooked beak above, and from the cheek and the nape three rows of long feathers that run down
- * and back to a ragged point. The lowest row lies deepest, so that each covers the roots of the one under it.
+ * An eagle's head from the side, looking to -x: a smooth crown, a round eye under a heavy brow, a hooked beak that is shut, and from the cheek and the nape four
+ * rows of long feathers that run down and back to a ragged point. The lowest row lies deepest, so that each covers the roots of the one under it.
  */
-function eagle() {
-  const feather = (x, y, long, lean, lift, wide = 0.042) => {
-    const tip = [x + long * lean, y - long];
-    return [
-      { line: [[x, y], [x + long * lean * 0.3 - 0.012, y - long * 0.5], tip], wide: [wide * 0.75, wide, wide * 0.72, 0.004], high: [0.04, 0.05, 0.03], lift },
-      { line: [[x, y - long * 0.15], [x + long * lean * 0.36 - 0.01, y - long * 0.55], [x + long * lean * 0.8, y - long * 0.84]], wide: [0.006, 0.009, 0.004], high: 0.022, cut: true },
-    ]; // prettier-ignore
-  };
-  return [
-    // what lies under it all
-    { line: [[0.02, 0.76], [0.14, 0.5], [0.2, 0.26]], wide: [0.2, 0.2, 0.09], high: [0.09, 0.08, 0.05] },
-    ...[[-0.06, 0.4, 0.27, 0.35], [0.02, 0.36, 0.31, 0.32], [0.1, 0.34, 0.34, 0.24], [0.18, 0.36, 0.33, 0.16], [0.26, 0.42, 0.31, 0.08]].flatMap(
-      ([x, y, long, lean]) => feather(x, y, long, lean, 0.03),
-    ),
-    ...[[-0.12, 0.54, 0.25, 0.3], [-0.04, 0.52, 0.27, 0.32], [0.05, 0.52, 0.28, 0.3], [0.14, 0.54, 0.28, 0.24], [0.23, 0.6, 0.29, 0.18], [0.3, 0.66, 0.3, 0.06]].flatMap(
-      ([x, y, long, lean]) => feather(x, y, long, lean, 0.06),
-    ),
-    ...[[-0.13, 0.66, 0.2, 0.18], [-0.05, 0.67, 0.22, 0.3], [0.04, 0.7, 0.24, 0.38], [0.12, 0.76, 0.24, 0.42], [0.19, 0.82, 0.22, 0.4]].flatMap(([x, y, long, lean]) =>
-      feather(x, y, long, lean, 0.085, 0.038),
-    ),
-    // the crown, the cheek and the beak with its hook
-    { line: [[-0.12, 0.84], [0.0, 0.88], [0.12, 0.83]], wide: [0.1, 0.12, 0.09], high: [0.1, 0.11, 0.07], lift: 0.05 },
-    { line: [[-0.12, 0.76], [-0.09, 0.69]], wide: [0.1, 0.06], high: 0.09, lift: 0.05 },
-    { line: [[-0.16, 0.68], [-0.27, 0.665]], wide: [0.045, 0.015], high: 0.07, lift: 0.04 },
-    { line: [[-0.15, 0.82], [-0.27, 0.81], [-0.345, 0.73], [-0.345, 0.6]], wide: [0.09, 0.078, 0.05, 0.006], high: [0.1, 0.1, 0.08, 0.04], lift: 0.06 },
-    // a brow that hangs over the eye, the line of the mouth and the nostril
-    { line: [[-0.24, 0.885], [-0.13, 0.875], [0.02, 0.8]], wide: [0.012, 0.034, 0.012], high: 0.05, lift: 0.135 },
-    { line: [[-0.115, 0.815]], wide: [0.04], high: 0.09, cut: true },
-    { line: [[-0.12, 0.812]], wide: [0.02], high: 0.05, lift: 0.12 },
-    { line: [[-0.32, 0.67], [-0.2, 0.71], [-0.08, 0.7]], wide: [0.008, 0.012, 0.006], high: 0.08, cut: true },
-    { line: [[-0.245, 0.8], [-0.215, 0.79]], wide: [0.012, 0.008], high: 0.05, cut: true },
-    { line: [[-0.19, 0.88], [-0.175, 0.8], [-0.19, 0.72]], wide: [0.007, 0.008, 0.006], high: 0.04, cut: true },
-  ]; // prettier-ignore
-}
+const eagle = () => [
+  { line: [[0.03, 0.74], [0.14, 0.5], [0.2, 0.3]], wide: [0.17, 0.18, 0.08], high: [0.05, 0.03, 0.02] },
+  ...feathers(3, [[0.05, 0.36, 0.3, 0.12], [0.2, 0.36, 0.33, 0.0]], { lift: 0, wide: 0.04 }),
+  ...feathers(5, [[-0.03, 0.45, 0.24, 0.13], [0.275, 0.43, 0.31, -0.04]], { lift: 0.035, wide: 0.036 }),
+  ...feathers(6, [[-0.075, 0.55, 0.22, 0.1], [0.32, 0.57, 0.28, 0.01]], { lift: 0.07, wide: 0.037 }),
+  ...feathers(5, [[-0.055, 0.65, 0.21, 0.08], [0.27, 0.69, 0.25, 0.06]], { lift: 0.105, wide: 0.037 }),
+  ...feathers(5, [[-0.075, 0.71, 0.15, 0.03], [0.2, 0.8, 0.22, 0.1]], { lift: 0.14, wide: 0.032 }),
+  // the crown and the cheek, smooth
+  { line: [[-0.16, 0.8], [-0.03, 0.845], [0.12, 0.82]], wide: [0.1, 0.13, 0.075], high: [0.12, 0.13, 0.08], lift: 0.06, flat: 0.8 },
+  { line: [[-0.13, 0.75], [-0.08, 0.7]], wide: [0.09, 0.07], high: 0.13, lift: 0.05 },
+  // the beak, shut: the lower half lies against the hooked one, with a line between them
+  { line: [[-0.15, 0.7], [-0.25, 0.69], [-0.31, 0.67]], wide: [0.05, 0.042, 0.02], high: [0.12, 0.09, 0.05], lift: 0.03 },
+  { line: [[-0.15, 0.78], [-0.26, 0.79], [-0.345, 0.73], [-0.372, 0.64], [-0.362, 0.575]], wide: [0.075, 0.075, 0.062, 0.034, 0.005], high: [0.14, 0.15, 0.13, 0.09, 0.04], lift: 0.05 },
+  { line: [[-0.345, 0.655], [-0.27, 0.708], [-0.16, 0.712], [-0.1, 0.685]], wide: [0.006, 0.009, 0.01, 0.004], high: 0.12, cut: true },
+  { line: [[-0.2, 0.86], [-0.185, 0.79], [-0.2, 0.72]], wide: [0.006, 0.009, 0.005], high: 0.05, cut: true },
+  { line: [[-0.25, 0.8], [-0.225, 0.792]], wide: [0.012, 0.007], high: 0.08, cut: true },
+  // the eye in its hollow, and the brow over it
+  { line: [[-0.108, 0.782]], wide: [0.047], high: 0.13, cut: true, flat: 0.5 },
+  { line: [[-0.108, 0.78]], wide: [0.03], high: 0.08, lift: 0.24 },
+  { line: [[-0.2, 0.812], [-0.12, 0.835], [-0.02, 0.822], [0.035, 0.79]], wide: [0.012, 0.026, 0.022, 0.006], high: [0.04, 0.07, 0.05, 0.02], lift: 0.16 },
+]; // prettier-ignore
 
 const FORMS = {
   eagle,
@@ -159,7 +161,16 @@ export const pendant = definePart(
         before = into.tv;
       if (tags !== undefined) into.tv = tags;
       into.M = base.clone().multiply(new Matrix4().makeTranslation(0, -drop, 0));
-      drawRelief(into, moved, { colour: metal, size, aside: own.wide, plate, dark: own.dark, backed: own.backed, fine: FINE[own.detail] });
+      drawRelief(into, moved, {
+        colour: metal,
+        size,
+        aside: own.wide,
+        plate,
+        dark: own.dark,
+        backed: own.backed,
+        tag: into.tags && tags !== undefined ? dirt => tags - (CREASED - PLAIN) * dirt * own.dark : null,
+        fine: FINE[own.detail],
+      });
       into.M = base;
       // the loop stands across the picture, open to both sides, so that a chain passes through it
       const shape = linkShape(LOOP, Math.min(2, own.detail));

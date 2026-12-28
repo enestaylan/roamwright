@@ -6,7 +6,7 @@
  * @level part
  * @module
  */
-import { KIND, TAG_STEPS } from '../../geometry/bodies/garment-tags.js';
+import { CREASED, KIND, PLAIN, TAG_STEPS } from '../../geometry/bodies/garment-tags.js';
 import { IRONED, PART, SEWN } from '../../geometry/people/sewn-lines.js';
 
 const CUFF = 62; // how deep a shirt's cuff is, millimetres
@@ -25,9 +25,9 @@ const STUFFS = [
   ['iron', 0.74, 0, 0],
   ['fur', 0.74, 0, 0],
   ['boiled', 0.74, 0, 0],
-  ['polished', 0.2, 0, 0],
+  ['polished', 0.16, 0, 0],
 ];
-const POLISHED = 0.95; // how much of a metal that is
+const POLISHED = [1, 0.5, 0.72]; // how much of a metal that is, and where it has gone dull (its tag's crease), and how rough it is there
 const SKIN = { tag: 0.9, rough: 0.92, takes: 'vec3(0.91, 0.88, 0.86)' }; // bare skin: from which tag on, and what share of the light it gives back beside a near person's living flesh, which it must meet at the neck and the wrists without a line
 const table = column => `float[${STUFFS.length}](${STUFFS.map(row => float(row[column])).join(', ')})`;
 
@@ -230,7 +230,11 @@ if (vStuff < -0.02) {
 // (skin has a sheen as faint as a near person's hands have: with a cloth's own the sky lay white on every bare arm)
 const ROUGH = `if (vStuff < -0.02) roughnessFactor = gClothRough; else if (vStuff > ${float(SKIN.tag)}) roughnessFactor = ${float(SKIN.rough)};`;
 
-const METAL = `if (vStuff < ${float(-KIND.polished)} && vStuff > ${float(-KIND.polished - 1)}) metalnessFactor = ${float(POLISHED)};`;
+const METAL = `if (vStuff < ${float(-KIND.polished)} && vStuff > ${float(-KIND.polished - 1)}) {
+  float dull = clamp((-vStuff - ${float(KIND.polished + PLAIN)}) / ${float(CREASED - PLAIN)}, 0.0, 1.0);
+  metalnessFactor = mix(${float(POLISHED[0])}, ${float(POLISHED[1])}, dull);
+  roughnessFactor = mix(gClothRough, ${float(POLISHED[2])}, dull);
+}`;
 
 const LIT = /* glsl */ `
 if (gNap > 0.0) {
@@ -245,9 +249,10 @@ if (gNap > 0.0) {
  * @param {object} shader What `onBeforeCompile` is given.
  * @param {{ value: import('three').Texture }} crumple A tile whose blue is how high creased cloth stands (cloth-textures.js, `crumple`).
  * @param {object} [options]
+ * @param {number} [options.steps=16] How many steps of `aTag` are one whole tag: a crowd's are welded into whole numbers, one person's are as they were written, 1.
  * @param {boolean} [options.fine=false] For one who is seen at arm's length: a shirt has cuffs and finer threads, and pale cloth pale seams.
  */
-export function drawClothes(shader, crumple, { fine = false } = {}) {
+export function drawClothes(shader, crumple, { fine = false, steps = TAG_STEPS } = {}) {
   shader.uniforms.uCrumple = crumple;
   shader.vertexShader = shader.vertexShader
     .replace(
@@ -259,7 +264,7 @@ varying vec4 vSewn; varying vec3 vLies, vLiesOut; varying float vStuff, vPart; f
     .replace(
       '#include <beginnormal_vertex>',
       `#include <beginnormal_vertex>
-  vSewn = aSewn; vCut = aCut; vPart = aCut.y; vLies = position; vLiesOut = normal; vStuff = aTag / ${float(TAG_STEPS)};`,
+  vSewn = aSewn; vCut = aCut; vPart = aCut.y; vLies = position; vLiesOut = normal; vStuff = aTag / ${float(steps)};`,
     );
   shader.fragmentShader = shader.fragmentShader
     .replace('#include <common>', `#include <common>\nconst bool FINE = ${fine};\n${DECLARATIONS}`)
