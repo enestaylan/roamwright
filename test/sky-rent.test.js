@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Group, Vector3 } from 'three';
-import { createSkyRent, SKY_RENT_LOOK } from '../rendering/sky/sky-rent.js';
+import { createSkyRent, RENT_ARMS, RENT_FLAMES, SKY_RENT_LOOK } from '../rendering/sky/sky-rent.js';
 
 test('createSkyRent is one sheet, larger than its hole by its reach, that blends into the air', () => {
   const parent = new Group(),
@@ -48,4 +48,14 @@ test('dispose lets its sheet and its material go', () => {
   mesh.material.addEventListener('dispose', () => gone++);
   dispose();
   assert.equal(gone, 2);
+});
+
+test('it burns and storms only when told, and a rent that does neither is drawn by the program it always was', () => {
+  const plain = createSkyRent().mesh.material,
+    wound = createSkyRent({ flames: { high: 0.4 }, arms: { count: 6.6, wind: 3 } }).mesh.material;
+  assert.deepEqual(plain.defines, {});
+  assert.equal(plain.uniforms.uLick, undefined);
+  assert.deepEqual(wound.defines, { FLAMES: 1, ARMS: '7.0' }, 'whole arms, or they would not meet');
+  assert.deepEqual(wound.uniforms.uLick.value.toArray(), [0.4, RENT_FLAMES.close, RENT_FLAMES.pace]);
+  assert.deepEqual(wound.uniforms.uWind.value.toArray(), [3, RENT_ARMS.thin, RENT_ARMS.pace]);
 });
