@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { parse } from 'acorn';
-import { countLines, judgeWorldCode, MEND_LINES, properNames, runWorldCode } from './world-code.mjs';
+import { countLines, judgeWorldCode, MEND_LINES, properNames, readWorldModules, runWorldCode } from './world-code.mjs';
 
 const DATA = { 'src/data/places.js': "export const PLACES = [{ id: 'oldport', name: 'Oldport, by the Quillan water' }];\n" };
 
@@ -53,6 +53,17 @@ test('a name, a datum or what it was made after makes a module the world’s own
     ['src/world/gates.js whole gate'],
     'not a remark',
   );
+});
+
+test('what is taken out of a datum piece by piece is the world’s, and so is what is made of it', t => {
+  const taking = `import { PLACES } from '../data/places.js';\nconst [{ id: ID, ...rest }, second = 2] = PLACES;\n`,
+    modules = readWorldModules(worldOf(t, { 'src/world/gates.js': taking + maker('gate', 10, 'rest.length') + maker('fence') })),
+    own = modules.get('src/world/gates.js').parts.map(({ names, own }) => [...names, own]);
+  assert.deepEqual(own, [
+    ['ID', 'rest', 'second', true],
+    ['gate', true],
+    ['fence', false],
+  ]);
 });
 
 test('what a function is made after is said of that one alone, unless it stands at the head', t => {

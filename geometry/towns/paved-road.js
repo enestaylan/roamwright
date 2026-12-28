@@ -114,6 +114,28 @@ export function roadLine(ground, pts, spacing = PAVED_ROAD.spacing) {
   };
 }
 
+/**
+ * How far along a road line the place on it lies that is nearest to another, to the nearest `step`.
+ *
+ * @param {{ length: number, P: (s: number) => { x: number, z: number } }} line - As {@link roadLine} makes it.
+ * @param {{ x: number, z: number }} place - The place beside it, in metres.
+ * @param {number} [step=2] - How finely it is searched, in metres.
+ * @returns {number} Metres from the line's beginning.
+ */
+export function nearestAlongRoad(line, place, step = 2) {
+  let best = Infinity,
+    found = 0;
+  for (let s = 0; s <= line.length; s += step) {
+    const { x, z } = line.P(s),
+      off = Math.hypot(x - place.x, z - place.z);
+    if (off < best) {
+      best = off;
+      found = s;
+    }
+  }
+  return found;
+}
+
 // One flag or kerb block laid along `line` from `s0` to `s1`, following the road's longitudinal grade.
 function laidBlock(builder, line, s0, s1, off, w, h, over, col) {
   const a = line.P(s0);

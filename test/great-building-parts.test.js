@@ -968,6 +968,21 @@ test('an arch told how high it rises is a piece of a larger circle', () => {
   assert.ok(low > -0.1);
 });
 
+test('a broken tower in courses is open, whole on one side and down on the other', () => {
+  const { corners } = built(into =>
+      coursedTower(into, { wide: 10, high: 8, course: 0.9, blocks: 14, deep: 1.3, broken: 0.8, brokenTo: 0, batter: 0 }),
+    ),
+    top = [0, 0];
+  let middle = 0;
+  for (let i = 0; i < corners.length; i += 3) {
+    const [x, y, z] = corners.slice(i, i + 3);
+    top[x > 3 ? 1 : 0] = Math.max(top[x > 3 ? 1 : 0], y);
+    if (Math.hypot(x, z) < 3) middle++;
+  }
+  assert.ok(top[0] > 6 && top[1] < 4.5, `${top}`);
+  assert.equal(middle, 0, 'nothing stands inside it');
+});
+
 test('a tower in courses draws in as it rises, and its slits look out of it', () => {
   const { joints, corners } = built(into =>
       coursedTower(into, { wide: 6, high: 12, batter: 0.2, slits: 3, corbels: false, merlon: 0, weathered: 0, vary: 0 }),

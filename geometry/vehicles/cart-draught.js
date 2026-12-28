@@ -12,8 +12,9 @@
  * @need shafts, a pole, a yoke or collars for a beast to pull by
  * @module
  */
-import { Vector3 } from 'three';
+import { Matrix4, Vector3 } from 'three';
 import { dim } from '../../math/numbers/color.js';
+import { TAU } from '../../math/numbers/scalar.js';
 import { definePart } from '../builder/assemble.js';
 import { C, stick } from '../builder/primitives.js';
 import { acrossAt, beam, jointOn, within, woodOf } from './part-stuffs.js';
@@ -179,5 +180,54 @@ export const collars = definePart(
         }
     });
     return { beasts: places.map(x => jointOn(own, [x, -foot, -TO_COLLAR], apart)) };
+  },
+);
+
+const ROUND = 12; // the pieces of a padded collar
+
+/**
+ * The harness of one horse that stands where it stands, on a slope below its wagon for one: a padded collar round its neck, the strap from there to the
+ * pole's tip, its swingletree and the two traces. `horse` is the frame of its foot in the part's own (`Matrix4`: its front to +z, in metres of the
+ * horse's), so that the collar sits on it, whatever way the wagon leans or however large it is drawn. A team is as many as there are horses.
+ */
+export const paddedHarness = definePart(
+  'paddedHarness',
+  {
+    horse: [null], // null, on the ground two metres and a half ahead
+    neck: [[0, 1.31, 0.68]], // the collar's middle, from the horse's foot
+    wide: [0.61, 0.2, 2, 'm'], // the collar, and how far its crown sits back of its foot
+    high: [0.73, 0.2, 2.4, 'm'],
+    rake: [0.38, 0, 1.5, 'm'],
+    thick: [0.04, 0.005, 0.3, 'm'],
+    tip: [[0, 1.2, 3.4]], // the pole's tip
+    side: [1, -1, 1], // which side of the pole it goes on: 1, to +x
+    bar: [[0, 0.53, 2.32]], // what the swingletree hangs from, and the middle of that
+    tree: [[0.58, 0.67, 2.36]],
+    broad: [0.78, 0.2, 2, 'm'],
+    leather: [LEATHER],
+    pad: [0x947655],
+    wood: [0x5a4632],
+  },
+  (into, own) => {
+    const { neck, wide, high, rake, thick, tip, side, bar, tree, broad } = own,
+      horse = own.horse ?? new Matrix4().makeTranslation(tree[0], 0, tree[2]),
+      [hide, pad, wood] = [own.leather, own.pad, own.wood].map(hex => C(hex)),
+      collar = Array.from({ length: ROUND }, (_, i) => {
+        const angle = (i / ROUND) * TAU,
+          up = Math.sin(angle);
+        return new Vector3(neck[0] + (wide / 2) * Math.cos(angle), neck[1] + (high / 2) * up, neck[2] - (rake / 2) * up)
+          .applyMatrix4(horse)
+          .toArray();
+      }),
+      cheeks = [collar[ROUND / 2], collar[0]]; // its left side, to -x, and its right
+    within(into, own, ['wood', 'trim'], (timber, trim) => {
+      collar.forEach((place, i) => stick(trim, place, collar[(i + 1) % ROUND], thick, pad));
+      stick(trim, tip, cheeks[side < 0 ? 1 : 0], 0.035, hide);
+      const [x, y, z] = [tree[0] * side, tree[1], tree[2]];
+      stick(timber, [x - broad / 2, y + 0.035, z], [x + broad / 2, y + 0.035, z], 0.08, wood);
+      stick(trim, bar, [x, y, z], 0.04, hide);
+      for (const edge of [-1, 1]) stick(trim, [x + edge * broad * 0.31, y + 0.03, z], cheeks[edge > 0 ? 1 : 0], 0.033, hide);
+    });
+    return { neck: jointOn(own, new Vector3(...neck).applyMatrix4(horse).toArray(), wide, high) };
   },
 );

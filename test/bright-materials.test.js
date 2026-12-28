@@ -1,7 +1,8 @@
 /** What shines and what no light changes. */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createShinyMaterial, createUnlitMaterial } from '../rendering/materials/bright-materials.js';
+import { DoubleSide } from 'three';
+import { createMatteMaterial, createShinyMaterial, createUnlitMaterial } from '../rendering/materials/bright-materials.js';
 
 test('a look is taken by its name, and a wrong one is told the nearest', () => {
   const coin = createShinyMaterial(),
@@ -20,4 +21,12 @@ test('what no light changes hides what is behind it, unless it is told to let it
   const thread = createUnlitMaterial({ color: 0xffffff, both: true, fog: false });
   assert.equal(createUnlitMaterial({ gain: 3 }).color.r, 3);
   assert.ok(coals.fog && !thread.fog && thread.side !== coals.side);
+});
+
+test('a dull one reads the corners unless it is told a colour, and is seen through only if it is told so', () => {
+  const plain = createMatteMaterial();
+  assert.ok(plain.isMeshLambertMaterial && plain.vertexColors && !plain.transparent);
+  const veil = createMatteMaterial({ color: 0x334455, opacity: 0.5, both: true });
+  assert.ok(!veil.vertexColors && veil.transparent);
+  assert.equal(veil.side, DoubleSide);
 });
