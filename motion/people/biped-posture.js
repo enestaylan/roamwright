@@ -38,6 +38,7 @@ const _driftOut = {
 const _listenerOut = {
   trunkTwist: 0,
   trunkLean: 0,
+  heedLean: 0, // how much of that is its heed of what it looks at, and not a start
   headNod: 0,
   headTurn: 0,
   headTilt: 0,
@@ -307,7 +308,7 @@ export function solveListenerPosture(
   const share = range ? (range[0] || range[1] ? lerp(range[0], range[1], seed) : 0) : 0;
 
   out.trunkTwist = share > 0 ? clamp(gazeYaw * share, -0.44, 0.44) : 0;
-  out.trunkLean = share > 0 ? 0.018 * sstep(0.08, 0.45, Math.abs(gazeYaw)) : 0;
+  out.trunkLean = out.heedLean = share > 0 ? 0.018 * sstep(0.08, 0.45, Math.abs(gazeYaw)) : 0;
   out.headNod = 0;
   out.headTurn = 0;
   out.headTilt = 0;

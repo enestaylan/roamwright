@@ -93,7 +93,7 @@ export function splitInstanceVariants({ matrices, colours }, variantCount, { sal
  * @param {THREE.BufferGeometry} geometry The shape every copy has.
  * @param {THREE.Material} material What it is drawn with.
  * @param {object} arrays
- * @param {{ matrices: Float32Array, colours: Float32Array }} arrays.matrices The copies ({@link instanceArrays}): sixteen numbers of
+ * @param {Float32Array} arrays.matrices The copies ({@link instanceArrays}): sixteen numbers of
  *   `matrices` and three of `colours` to each.
  * @param {Float32Array} arrays.colours
  * @returns {THREE.InstancedMesh} The mesh.
