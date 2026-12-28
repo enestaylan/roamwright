@@ -7,3 +7,7 @@
 export { TREE_NUMBERS } from './map-woods.js';
 export { raiseMapBuildings } from './map-buildings.js';
 export { createOldHouses, standOldHouses } from './map-old-houses.js';
+export { mendMapData } from './map-check.js';
+export { readMapFeatures, readMapLine } from './map-features.js';
+export { createMapGround } from './map-ground.js';
+export { createRasterGround } from './map-heights.js';

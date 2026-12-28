@@ -10,7 +10,7 @@
 import { Quaternion, Vector3 } from 'three';
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
 import { gather, toward } from './arm-lift.js';
-import { newArmPlaces, paceElbow, paceTurn, placeElbow, readArm, readTips, turnArmTo } from './arm-over-edge.js';
+import { fadeTurn, newArmPlaces, paceElbow, paceTurn, placeElbow, readArm, readTips, turnArmTo } from './arm-over-edge.js';
 import { cupStands } from './cup-in-hand.js';
 import { HAND_LIES } from './figure-fingers.js';
 import { offTop } from '../../geometry/props/furniture-tops.js';
@@ -27,7 +27,7 @@ const DROPS = 0.12, // how far under a top the hand of an arm over it must want 
   LEAN = 0.05, // metres an elbow must hang in toward the body before it rises on that side
   CLEAR = 0.02, // how far an arm that comes back goes past the edge
   TRIES = 3, // how often an arm is bent again until what it is held out of is clear of it
-  RATES = { aside: 16, swing: 18, drawn: 5, over: 13, turn: 26 }; // a second: how fast each goes to its place
+  RATES = { aside: 16, swing: 18, drawn: 5, over: 13, turn: 26, leaves: 9 }; // a second: how fast each goes to its place
 
 const _arm = newArmPlaces(),
   { shoulder: _s, elbow: _e, wrist: _w, tips: _t } = _arm,
@@ -47,6 +47,7 @@ const _arm = newArmPlaces(),
 export const newArmAtEdge = () => ({
   lies: 0, // how far it lies on a table, and whether an act has it
   sent: false,
+  sentFor: 0, // seconds that act has had it, before this frame
   stands: 0, // metres its hand must be over a top for the cup in it to stand there, 0 without one
   above: null, // the top it was last shown over: it leaves it over the edge, not down through it
   under: null, // the top its hand or its finger ends are under: it does not rise through it
@@ -262,6 +263,7 @@ export function keepArmAtEdge(a, dt, left) {
     own.bend.subVectors(_e, _s);
     own.armTurn.identity();
     own.foreTurn.identity();
+    own.sentFor = own.sent ? own.sentFor + dt : 0;
     noteAbove(near, own, size);
     return;
   }
@@ -321,6 +323,7 @@ export function keepArmAtEdge(a, dt, left) {
     readTips(hand, _t);
     _w.setFromMatrixPosition(hand.matrixWorld);
   }
+  own.sentFor = own.sent ? own.sentFor + dt : 0;
   noteAbove(near, own, size);
 }
 
@@ -341,4 +344,16 @@ function noteAbove(near, own, size) {
     if (own.past > (it === was || _w.y > it.top ? 0 : SWAYS * size)) own.above = it;
     own.clears = !!own.above && (cleared || Math.min(_w.y, _t.y) > it.top);
   }
+}
+
+/**
+ * Lets one arm go from an edge no faster than an arm moves, as something else takes its hand.
+ * @param {object} a The figure, with what stands about it (`near`).
+ * @param {number} dt Seconds.
+ * @param {boolean} left Whether it is the left arm.
+ */
+export function leaveEdge(a, dt, left) {
+  const own = a.near.arms[left ? 0 : 1];
+  fadeTurn((left ? a.armL : a.armR).quaternion, own.armTurn, dt * RATES.leaves);
+  fadeTurn((left ? a.foreL : a.foreR).quaternion, own.foreTurn, dt * RATES.leaves);
 }

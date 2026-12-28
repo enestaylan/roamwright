@@ -40,6 +40,18 @@ buildVehicle('saloon', 2).triangles; // far off
 
 **Gives back:** Its corners about the middle of its length on the road, facing +z. `face`: what each belongs to (`VEHICLE_FACE`); `wheel`: `[z, y, x]` of the axle a wheel's corner turns about, `y` 0 for all else and `x` 0 where the wheel does not steer; `mark`: as `VehicleMesh#corner` takes it; `glass`: the same of the panes and lenses one sees through, near by only.
 
+## A cart, a barrow or a wagon of one's own to sell from in a street
+
+`cartForm` of `geometry/towns/cart-forms.js`. The forms of a cart that sells in a street of today, as rows of numbers: `CART_FORMS` has the engine's own, `defineKind('cart', name, row)` adds a world's. `buildStreetCart` (`geometry/towns/street-cart.js`) builds any of them. Worker-safe.
+
+```js
+import { cartForm } from 'roamwright/geometry/towns/cart-forms.js';
+
+cartForm({ base: 'barrow', long: 3 }).counter; // 0.86: what is not said comes from the base
+```
+
+**Gives back:** All that is said of it.
+
 ## A cart, a wagon or a coach, of the engine or of my own parts
 
 `buildCart` of `geometry/vehicles/cart-kinds.js`. The engine's carts, wagons and coaches, each a recipe of the parts in this folder, and the one call that builds one: one of these, or a world's own.
@@ -164,6 +176,23 @@ const { position, normal, color, face, field } = whole(); // its corners, and th
 ```
 
 **Gives back:** `block` lays the n'th block and asks nothing of the others; `whole` joins them (laid there, if none are given): `position`, `normal`, `color` and `face` of its corners, the keep-out's `field`, the `grit` and the kinds of `stones` it is made of, the `hollows`, the `perches` (x, y, z and the way out, four numbers each) and the `gate`.
+
+## A food cart, a baker's or a fruit seller's barrow, an ice cream chest, a coffee wagon in a street
+
+`buildStreetCart` of `geometry/towns/street-cart.js`. A cart that sells in a street of today: a body on wheels with a counter, a case, a grill or a brazier with its flue, a roof of its own, goods set out, a name on it. Its forms come from numbers alone (`geometry/towns/cart-forms.js`): a steel cart with a grill, a baker's red case on spoked wheels, a roaster's barrow, a chest of ice cream, a wagon somebody stands in. It tells where who sells stands and who buys, where smoke rises, and where a parasol goes. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildStreetCart } from 'roamwright/geometry/towns/street-cart.js';
+
+const faces = new CityFaces();
+const { smoke } = buildStreetCart(faces, 'grill', { x: 4, z: -2, turn: 0.3 }); // steel, with cans and a flue
+buildStreetCart(faces, 'rings', { x: 9, z: -2 }); // a red case full of rings of bread
+buildStreetCart(faces, { base: 'barrow', paint: 0x2f5d3a, goods: [{ what: 'fruit', high: 3 }] }, { x: 14, z: -2 });
+smoke.length; // 1: where to let it rise
+```
+
+**Gives back:** In the world: where who sells stands and who buys (`turn` as here), where smoke rises, where the pole of a parasol goes, where its lamp is, and how much ground it takes, `[along, across]`.
 
 ## A footbridge that hangs over a river
 
@@ -345,6 +374,20 @@ driver.position; // metres from the hip joints, facing +z
 ```
 
 **Gives back:** A figure facing +z with its hip joints at the origin, metres; its colours are linear.
+
+## A potter's kiln, or a bread oven in a yard
+
+`buildClayKiln` of `geometry/towns/clay-kiln.js`. Ovens of clay: a potter's kiln, a round shell with its fire hole and an open top, and the low domed oven a household bakes its bread in.
+
+```js
+import { GB } from 'roamwright/geometry/builder/builder.js';
+import { buildClayKiln, buildClayOven } from 'roamwright/geometry/towns/clay-kiln.js';
+
+const rubble = new GB(),
+  soot = new GB();
+buildClayKiln({ rubble }, { radius: 2, height: 2.5 });
+buildClayOven({ clay: rubble, soot }, { x: 6, z: 2, colour: [0.5, 0.36, 0.22] });
+```
 
 ## A prop of a film or a play from rows of data, one that changes while it is seen, or a light with no body
 
@@ -579,7 +622,7 @@ looseTool(into, { tool: 'sword', leans: 1.2, down: 'head' }); // on its point
 
 ## A table, a chest, a jug: any furniture or small thing, as it is or with a part changed
 
-`buildThing` of `geometry/props/thing-kinds.js`. The engine's things by name, and the one call that builds one of them, or a world's own. Their recipes are in furniture-kinds.js, vessel-kinds.js, small-kinds.js, goods-kinds.js, light-kinds.js, camp-kinds.js, carried-kinds.js, cookshop-kinds.js, hall-kinds.js, street-kinds.js, cloth-kinds.js, remains-kinds.js, ruin-kinds.js, rock-kinds.js and growth-kinds.js, made of the parts in the `-parts.js` modules beside them.
+`buildThing` of `geometry/props/thing-kinds.js`. The engine's things by name, and the one call that builds one of them, or a world's own. Their recipes are in furniture-kinds.js, audience-kinds.js, entrance-kinds.js, vessel-kinds.js, small-kinds.js, goods-kinds.js, light-kinds.js, camp-kinds.js, carried-kinds.js, cookshop-kinds.js, hall-kinds.js, street-kinds.js, cloth-kinds.js, remains-kinds.js, ruin-kinds.js, rock-kinds.js, growth-kinds.js, tube-kinds.js, desk-kinds.js, door-kinds.js, corridor-kinds.js and premises-kinds.js, made of the parts in the `-parts.js` modules beside them.
 
 ```js
 import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';

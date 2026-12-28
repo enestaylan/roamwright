@@ -398,3 +398,30 @@ export function createStaticBeastLod({
 
   return { group: root, update, dispose, nearCount: () => lastNearCount };
 }
+
+/**
+ * One coat's three skins for a group of `standBeastLines`: the middle and the far one asked for at once, the near one when the eye comes
+ * close. Ask before the place is built, and the workers shape them meanwhile.
+ * @param {(lod: number) => Promise<THREE.BufferGeometry>} skin Gives the skin of a detail: 0 far, 1 middle, 2 near.
+ * @returns {{ near: () => Promise<THREE.BufferGeometry>, mid: Promise<THREE.BufferGeometry>, far: Promise<THREE.BufferGeometry> }}
+ */
+export const beastSkins = skin => ({ near: () => skin(2), mid: skin(1), far: skin(0) });
+
+/**
+ * Stands beasts at their lines (a camp's pickets, teams in harness) once their skins have come, each drawn in the one for where the eye is.
+ *
+ * ```js
+ * const lines = await standBeastLines({ groups: [{ matrices, material, ...beastSkins(skinOf) }], camera, parent });
+ * space.ticks.push(lines.update);
+ * ```
+ *
+ * @param {object} options As `createStaticBeastLod` takes them, where a group's `mid` and `far` may be promises (`beastSkins`).
+ * @returns {Promise<{ group: THREE.Group, update: () => void, dispose: () => void, nearCount: () => number }>} `createStaticBeastLod`'s, its
+ *   skins chosen once already; call `update` each frame.
+ */
+export async function standBeastLines({ groups, ...options }) {
+  const shaped = groups.map(async ({ mid, far, ...group }) => ({ ...group, mid: await mid, far: await far })),
+    lines = createStaticBeastLod({ groups: await Promise.all(shaped), ...options });
+  lines.update();
+  return lines;
+}

@@ -102,7 +102,8 @@ module.exports = {
     take: ([sounds, takes]) => ({ sounds: sounds && JSON.parse(sounds), takes: num(takes) }),
   },
   lab: {
-    about: 'one thing alone on a page of its own (a person, a ship, a tree), from the source modules with no build',
+    about:
+      'one thing alone on a page of its own (a person, a ship, a tree; the page things.html here draws furniture by its names), from the source modules with no build',
     use: "<page> <name> [width height] '<query>' ... | '[{ n, ... }]' | @<shots.json> [--engine=<path of another engine, from the page>]",
     kind: 'look',
     from: 'lab-stills.cjs',

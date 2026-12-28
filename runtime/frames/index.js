@@ -14,6 +14,7 @@ export { createPerfBoxState, formatPerfBoxLines } from './perf-box-text.js';
 export { HELD_OVER_MS, createFrameSampler, formatFrameStalls, measureScenePlayback, summarizeFrameStalls } from './perf-probe.js';
 export { createProbeFilm } from './probe-world.js';
 export { updateNearGroups } from './detail-range.js';
+export { listTogether } from './listed-together.js';
 export { isFarForm, noteFarForm, noteStanding, standingCopies, standsUnseen } from './detail-forms.js';
 export { createFrameBudget } from './frame-budget.js';
 export { unpaced } from './unpaced-budget.js';

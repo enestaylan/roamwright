@@ -6,7 +6,7 @@
  * import { createCellLod } from 'roamwright/rendering/batches/cell-lod.js';
  * import { createCoverFit } from 'roamwright/rendering/batches/cover-fit.js';
  *
- * const cells = [], // the land's cover cells, which `raisePlantCover` fills
+ * const cells = [], // each square of ground's trees, as `createCellLod` takes them
  *   lod = createCellLod(),
  *   cover = createCoverFit({ lod, cells, camera, reach: () => ({ mid: 400, high: 120, density: 1, scale: 1, far: 380 }) });
  * await cover.batch(scene);
@@ -22,7 +22,29 @@ import { Vector3 } from 'three';
 import { detailLens } from '../../runtime/frames/detail-range.js';
 
 const TURNED = Math.cos((3 * Math.PI) / 180), // a turn, and degrees of the lens, after which the cells outside the view are chosen anew
-  ZOOMED = 2;
+  ZOOMED = 2,
+  SHADOW_PAD = 20; // metres past the shadows' own range kept for cells that cast them into the view
+
+/**
+ * What `createCoverFit` is told of a page's view, from what the page has: how far each version is drawn, its shadows' range and its watch for cuts.
+ *
+ * @param {object} page
+ * @param {import('three').PerspectiveCamera} page.camera
+ * @param {() => object} page.reach As `createCoverFit` takes it, but for the shadows' range.
+ * @param {() => number} page.shadows How far the page's shadows reach now, metres; 0 without any. Cells a little further are kept, whose shadows fall in.
+ * @param {{ poll: () => boolean, inScene: boolean }} page.cuts Its watch for cuts (`createShotCuts`), one of its own.
+ * @param {() => boolean} [page.isPreparing] Whether a scene is being prepared: its first picture is a cut.
+ * @returns {{ camera: import('three').PerspectiveCamera, reach: () => object, shot: () => { inShot: boolean, isCut: boolean } }}
+ */
+export const coverViewOf = ({ camera, reach, shadows, cuts, isPreparing = () => false }) => ({
+  camera,
+  reach: () => {
+    const range = shadows();
+    return { shadowRange: range > 0 ? range + SHADOW_PAD : 0, ...reach() };
+  },
+  // the poll comes first, as it is what tells whether a scene's shot has changed
+  shot: () => ({ isCut: cuts.poll() || isPreparing(), inShot: cuts.inScene }),
+});
 
 /**
  * Gathers the models whose pictures an atlas is to hold: each cell's `impostor`, where it is a model still (`{ geometry, ... }`), becomes its number.
@@ -54,6 +76,7 @@ export function impostorModels(cells) {
  * @param {number} [told.lens=68] The lens the distances are reckoned at, degrees upright: a longer one reaches further.
  * @param {() => { inShot: boolean, isCut: boolean }} [told.shot] Whether a scene's shot is held, and whether the picture has just been cut.
  * @param {(models: object[]) => Promise<object | null>} [told.atlas] Bakes the atlas of the models' pictures.
+ * @param {boolean} [told.isBatched=false] Whether the far copies stand already, so that it is fitted without `batch`.
  * @returns {{ batch: (group: import('three').Object3D) => Promise<object[]>, fit: Function, refit: Function, fitOnTurn: Function, flush: Function }} `batch`
  *   makes the far copies, and until then nothing is fitted; `refit` fits all of them whatever the shot; `flush` draws the pictures asked for so far.
  */
@@ -65,12 +88,12 @@ export function createCoverFit({
   lens = 68,
   shot = () => ({ inShot: false, isCut: false }),
   atlas = async () => null,
+  isBatched = false,
 }) {
   const ahead = new Vector3(),
     was = new Vector3(0, 0, 1),
     options = { camera };
-  let isBatched = false,
-    wasFov = 0;
+  let wasFov = 0;
   function refit(holdHandover = false) {
     if (!isBatched) return;
     was.set(0, 0, -1).applyQuaternion(camera.quaternion);

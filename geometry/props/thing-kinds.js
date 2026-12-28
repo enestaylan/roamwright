@@ -1,7 +1,7 @@
 /**
  * The engine's things by name, and the one call that builds one of them, or a world's own. Their recipes are in furniture-kinds.js,
- * vessel-kinds.js, small-kinds.js, goods-kinds.js, light-kinds.js, camp-kinds.js, carried-kinds.js, cookshop-kinds.js, hall-kinds.js, street-kinds.js,
- * cloth-kinds.js, remains-kinds.js, ruin-kinds.js, rock-kinds.js and growth-kinds.js, made of the parts in the `-parts.js` modules beside them.
+ * audience-kinds.js, entrance-kinds.js, vessel-kinds.js, small-kinds.js, goods-kinds.js, light-kinds.js, camp-kinds.js, carried-kinds.js, cookshop-kinds.js, hall-kinds.js, street-kinds.js,
+ * cloth-kinds.js, remains-kinds.js, ruin-kinds.js, rock-kinds.js, growth-kinds.js, tube-kinds.js, desk-kinds.js, door-kinds.js, corridor-kinds.js and premises-kinds.js, made of the parts in the `-parts.js` modules beside them.
  *
  * All stand with the foot at the origin, y up, their front to +z; a bed's head is to -z.
  *
@@ -16,22 +16,29 @@
  * @module
  */
 import { kindOf } from '../../runtime/kinds/kinds.js';
+import { AUDIENCE } from './audience-kinds.js';
 import { buildFrom } from './barrel-kind.js';
 import { CAMP } from './camp-kinds.js';
 import { CARRIED } from './carried-kinds.js';
 import { CLOTH } from './cloth-kinds.js';
 import { COOKSHOP } from './cookshop-kinds.js';
+import { CORRIDOR } from './corridor-kinds.js';
+import { DESK_WORK } from './desk-kinds.js';
+import { DOORS } from './door-kinds.js';
+import { ENTRANCE } from './entrance-kinds.js';
 import { FARMYARD } from './farmyard-kinds.js';
 import { FURNITURE } from './furniture-kinds.js';
 import { STOCKED } from './goods-kinds.js';
 import { GROWTH } from './growth-kinds.js';
 import { HALL } from './hall-kinds.js';
 import { LIGHTS } from './light-kinds.js';
+import { PREMISES } from './premises-kinds.js';
 import { REMAINS } from './remains-kinds.js';
 import { RUINS } from './ruin-kinds.js';
 import { ROCK } from './rock-kinds.js';
 import { SMALL } from './small-kinds.js';
 import { STREET } from './street-kinds.js';
+import { TUBE } from './tube-kinds.js';
 import { VESSELS } from './vessel-kinds.js';
 
 /**
@@ -40,6 +47,12 @@ import { VESSELS } from './vessel-kinds.js';
  */
 export const THINGS = {
   ...FURNITURE,
+  ...TUBE,
+  ...DESK_WORK,
+  ...DOORS,
+  ...CORRIDOR,
+  ...AUDIENCE,
+  ...ENTRANCE,
   ...VESSELS,
   ...SMALL,
   ...STOCKED,
@@ -55,6 +68,7 @@ export const THINGS = {
   ...ROCK,
   ...RUINS,
   ...GROWTH,
+  ...PREMISES,
 };
 
 /**

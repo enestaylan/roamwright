@@ -291,7 +291,8 @@ export function crowdArrays(
       const inGrey = blue > red * 1.45 && Math.abs(red - green) < 12,
         brow = part === body && !own && crowdJoint(skinIndex[k]) === HEAD && !marked && !tag && inGrey, // (what is carried or worn beside the body has none: dark steel or navy is no hair)
         strand = !marked && isHair(tag) && inGrey,
-        slot = brow || strand ? 3 : marked,
+        bare = !marked && !strand && isHair(tag) && blue > red && Math.abs(red - green) < 12, // (a hair so thin that it is nearly all skin)
+        slot = brow || strand ? 3 : bare ? 2 : marked,
         stained = hands && slot === 2 && part === body && i >= hands.from && i < hands.to,
         drawn = stained ? 1 : slot === 2 && paint && part.aPaint ? part.aPaint[i] / 255 : 0;
       const shade = slot === 2 ? 0.84 : slot === 1 || slot === 4 ? 0.86 : tag === 2 ? 1.24 : 1;

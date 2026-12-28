@@ -1,0 +1,28 @@
+<!doctype html>
+<!-- Things by themselves on a plain floor, from the source modules with no build: `lab <path to this page> <name> <width> <height> '[{ ... }]'`.
+     A shot: `rows`, what stands there, each `{ thing, x, y, z, yaw }` and whatever `buildThing` takes (`{ part, from }` for a part by its module's address from the engine's folder); `eye` and `aim` in metres and `fov`, or nothing, and
+     all of it is in the picture, seen from `turn` radians round and `high` metres up for each metre off; `floor` and `wall` (metres behind the middle), their colours in `paint`;
+     `dark` for a room lit by its lamps alone. Several side by side in one still: `cells`, each a shot of its own, `cols` of them to a row. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Things by themselves</title>
+    <style>
+      html,body{margin:0;background:#8d9194}canvas{display:block;width:100vw;height:100vh}
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../../../vendor/three/three.module.min.js",
+          "three/addons/": "../../../node_modules/three/examples/jsm/",
+          "roamwright": "../index.js",
+          "roamwright/": "../"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <canvas id="c"></canvas>
+    <script type="module" src="./things-page.js"></script>
+  </body>
+</html>

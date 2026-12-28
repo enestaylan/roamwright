@@ -1,0 +1,72 @@
+/**
+ * The recipes of what people work at and with in an office, a school or a shop: desks, cases of drawers, a filing cabinet, steel shelves, screens,
+ * keyboards, a laptop, a telephone, a projector with its sheet, and a whole place at a computer.
+ *
+ * @level whole
+ * @module
+ */
+import { panelEnds, steelCase, uprightShelving } from './desk-parts.js';
+import { deskTelephone, flatScreen, keyPad, laptopBody, mouseOnPad, projectorBody, rollSheet, towerCase } from './screen-parts.js';
+import { sheetTop, tubeFrame } from './tube-parts.js';
+
+const PLACE = [[0, -0.16], [-0.04, 0.12], [0.31, 0.12], [-0.5, 0]]; // prettier-ignore
+const own = { wide: null, high: null, of: null, color: null }; // no larger for a larger desk, nor of its colour
+
+/** @type {Object<string, { title: string, usual?: object, recipe: object, bars?: boolean }>} By name, as `buildThing` takes them. */
+export const DESK_WORK = {
+  officeDesk: {
+    title: 'Office desk',
+    usual: { wide: 1.6, deep: 0.8, high: 0.74, color: 0xc9b591 },
+    recipe: {
+      ends: { part: panelEnds },
+      top: { part: sheetTop, on: 'ends.top' },
+      drawers: { part: steelCase, on: 'ends.under.1', ...own, wide: 0.42, deep: 0.55, high: 0.62, castors: true },
+    },
+  },
+  drawerPedestal: { title: 'Case of drawers on castors', usual: { high: 0.58 }, recipe: { case: { part: steelCase, castors: true } } },
+  filingCabinet: {
+    title: 'Filing cabinet',
+    usual: { wide: 0.47, deep: 0.62, high: 1.32 },
+    recipe: { case: { part: steelCase, rows: 4, labels: true } },
+  },
+  glassCabinet: {
+    title: 'Cabinet with glass doors',
+    usual: { wide: 0.9, deep: 0.4, high: 1.9, color: 0xe3e5e2 },
+    recipe: {
+      case: { part: steelCase, rows: 1, doors: 2, glazed: true, plinth: 0.08 },
+    },
+  },
+  steelShelves: { title: 'Steel shelves', recipe: { shelves: { part: uprightShelving } } },
+  monitor: { title: 'Screen on its foot', bars: false, recipe: { screen: { part: flatScreen } } },
+  wallScreen: {
+    title: 'Screen on a wall',
+    bars: false,
+    usual: { wide: 1.45, high: 0.83 },
+    takesRoom: ({ wide = 1.45, high = 0.83 }) => ({ wide, deep: 0.08, high }),
+    recipe: { screen: { part: flatScreen, foot: 'wall' } },
+  },
+  keyboard: { title: 'Keyboard', recipe: { keys: { part: keyPad } } },
+  mouse: { title: 'Mouse on its pad', recipe: { mouse: { part: mouseOnPad } } },
+  laptop: { title: 'Laptop', recipe: { body: { part: laptopBody } } },
+  computerCase: { title: 'Computer’s case', recipe: { case: { part: towerCase } } },
+  deskPhone: { title: 'Telephone of a desk', recipe: { phone: { part: deskTelephone } } },
+  projector: { title: 'Projector', bars: false, recipe: { body: { part: projectorBody } } },
+  rollScreen: {
+    title: 'Sheet for a thrown picture',
+    bars: false,
+    takesRoom: ({ wide = 2.4, high = 1.6 }) => ({ wide: wide + 0.12, deep: 0.18, high }),
+    recipe: { sheet: { part: rollSheet } },
+  },
+  computerPlace: {
+    title: 'Place at a computer',
+    usual: { wide: 1.2, deep: 0.7, high: 0.74 },
+    recipe: {
+      frame: { part: tubeFrame, tube: 0.03, splay: 0, inset: 0.02, thick: 0.025 },
+      top: { part: sheetTop, on: 'frame.top', places: PLACE },
+      screen: { part: flatScreen, on: 'top.places.0', ...own, thick: null },
+      keys: { part: keyPad, on: 'top.places.1', wide: null, deep: null, of: null, color: null },
+      mouse: { part: mouseOnPad, on: 'top.places.2', of: null, color: null },
+      case: { part: towerCase, on: 'top.places.3', ...own, high: 0.36, wide: 0.16, deep: 0.36 },
+    },
+  },
+};

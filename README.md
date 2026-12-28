@@ -4,9 +4,9 @@
 
 **Roamwright is a generic worldbuilding engine which perfects the capabilities required to create a world.** It makes everything in code, on Three.js, with no models, pictures or recordings to load. Start with a seed and a height field. Use that same ground to carve a river valley, plant trees along its banks and place the piers of a bridge. Add weather and daylight, give characters routes through the landscape, and explore the world on foot or in flight.
 
-![A sunlit coastal valley with a walled harbour town, moored ships, sailing cog, river mouth, grazing pasture and wooded hills](https://raw.githubusercontent.com/enestaylan/roamwright/main/docs/small-world.jpg)
+![A street of a town of today: stone and brick houses, planes in the pavement, towers beyond](https://raw.githubusercontent.com/enestaylan/roamwright/main/docs/modern-town.jpg)
 
-**[A small world](https://enestaylan.github.io/roamwright/examples/small-world.html).** A coastal valley, winding river, walled harbour town with houses and street lamps, walking market crowd, grazing pasture, moored and sailing ships, woodland and a passing day/night sky—built from plain data and Roamwright's public API alone. [Explore the example source](examples/small-world.js).
+**[Town of today](https://enestaylan.github.io/roamwright/examples/modern-town.html).** Streets, shops, flats and towers by a river, with their traffic and people, by day, in rain and at night, built with Roamwright's public API alone. [Explore the example source](examples/modern-town.js).
 
 ## Building an explorable world
 
@@ -29,7 +29,7 @@ npm resolves the Three.js peer in a new project. Roamwright targets Three.js **0
 
 ## Examples
 
-Browse the examples on the [live showcase](https://enestaylan.github.io/roamwright/). `npx roamwright new` lays [a small place](https://enestaylan.github.io/roamwright/examples/small-place/index.html) to begin your own world with; `npx roamwright check` and `npx roamwright build` hold it to what a world is and make the page to publish.
+The [live showcase](https://enestaylan.github.io/roamwright/) leads to the town of today; four worlds true to a place are being built beside it: Istanbul 1580, the main campus of Bilkent University in Ankara, Istanbul today and New York today. `npx roamwright new` lays [a small place](https://enestaylan.github.io/roamwright/examples/small-place/index.html) to begin your own world with; `npx roamwright check` and `npx roamwright build` hold it to what a world is and make the page to publish.
 
 | Live example                                                                                   | What the example shows                                                                                                                                                                                                                                                                                                                                                                                                                                               | Source                                                  |
 | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |

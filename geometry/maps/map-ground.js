@@ -15,7 +15,7 @@ import { spacedCurve } from '../../math/plane/curve.js';
 import { course } from '../../math/plane/ways.js';
 import { createCoast } from '../land/coastline.js';
 import { createLandWaters } from '../land/land-waters.js';
-import { createRasterGround } from './map-heights.js';
+import { RASTER_SHAPE, createRasterGround } from './map-heights.js';
 import { climbToBridges, layMapStreets } from './map-streets.js';
 import { nearestPathPoint, pathBox, pathSections } from '../ground/path-field.js';
 import { outlineDistance, outlineEdges } from '../ground/shore-grid.js';
@@ -42,6 +42,8 @@ export const MAP_GROUND_SHAPE = {
   streetVerge: 5,
   /** How steeply one goes down to a bridge through the valley's side, as rise over run. */
   streetDown: 0.22,
+  /** The relief made up between the measured points, times its measure in `RASTER_SHAPE`: 0 leaves a paved town smooth. */
+  relief: 1,
   /** How deep the water stands at a quay, */
   quayDepth: 3.2,
   /** and how far inland its top is level before the ground goes its own way, and has. */
@@ -68,6 +70,28 @@ function squareAbout(outline, past) {
     [wide, high] = [Math.max(...xs) - west, Math.max(...zs) - north],
     size = Math.max(wide, high) + 2 * past;
   return { x0: west + (wide - size) / 2, z0: north + (high - size) / 2, size };
+}
+
+const SPOT_REACH = 15; // metres over which the ground is drawn to a single height that does not say
+
+// How much higher the ground lies than the grid has it, drawn from the single heights near a place: at each of them all it takes, between
+// several the mean of theirs by nearness, and past the reach of the last nothing.
+function drawToSpots(spots, plainAt) {
+  const drawn = spots.map(({ x, z, height, reach = SPOT_REACH }) => ({ x, z, reach, more: height - plainAt(x, z) }));
+  return (x, z) => {
+    let weights = 0,
+      sum = 0,
+      nearest = 1;
+    for (const spot of drawn) {
+      const away = ((x - spot.x) ** 2 + (z - spot.z) ** 2) / (spot.reach * spot.reach);
+      if (away >= 1) continue;
+      const weight = (1 - away) ** 2 / (away + 0.02); // steep enough that each keeps its own height among the others
+      sum += weight * spot.more;
+      weights += weight;
+      nearest = Math.min(nearest, away);
+    }
+    return weights ? (sum / weights) * sstep(1, 0, Math.sqrt(nearest)) : 0;
+  };
 }
 
 const LAKE_POINTS = 5, // metres between the points of a lake's water
@@ -168,7 +192,8 @@ export function createMapGround({ data, noise, seed = 0, spacing = 5, shape = {}
     [spacingX, spacingZ] = heights.spacing,
     area = mapArea(heights),
     { wide, high } = area,
-    raster = createRasterGround(heights, { noise, seed });
+    raster = createRasterGround(heights, { noise, seed, shape: { relief: RASTER_SHAPE.relief * form.relief } }),
+    spotsAt = drawToSpots(data.spots ?? [], raster.plainAt);
   const site = {
     wet: 0,
     silt: 0,
@@ -216,7 +241,7 @@ export function createMapGround({ data, noise, seed = 0, spacing = 5, shape = {}
     lip = spacing * 1.3; // metres behind a quay's face at which the ground's own edge is cut
   // The measured ground with its shore: a beach, a cliff's foot or a quay, and the sea's floor.
   function shored(x, z) {
-    const measured = raster.heightAt(x, z);
+    const measured = raster.heightAt(x, z) + spotsAt(x, z);
     site.shore = Infinity;
     site.quay = 0;
     if (!coast) return measured;

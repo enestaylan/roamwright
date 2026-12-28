@@ -3,14 +3,19 @@
  * water, and one great stone arch for each road that crosses it.
  *
  * ```js
- * import * as THREE from 'three';
- * import { GeometryBuilder } from 'roamwright';
+ * import { Group, MeshStandardMaterial } from 'three';
  * import { raiseGorge } from 'roamwright/rendering/land/gorge-works.js';
  *
- * const channel = { line: [[0, -400], [0, 400]], width: 40, level: () => river.level, mouthT: 1, gorge: { walls: [30, 60] }, bridges: [] }, // the river's own row
- *   group = new THREE.Group(),
- *   materials = { rock: new GeometryBuilder(), ice: new GeometryBuilder(), stone: new GeometryBuilder() };
- * const { walls, arches, decks } = raiseGorge(channel, { group, ground: groundAt, riverLevel: () => river.level, seaLevel: 0, places, roads, materials });
+ * const river = { line: [[0, -200], [0, -100], [0, 0], [0, 100]], width: 14, mouthT: 1, level: () => 2, gorge: { walls: 9 }, bridges: ['ford'] },
+ *   { walls, arches, decks } = raiseGorge(river, {
+ *     group: new Group(),
+ *     ground: (x, z) => (Math.abs(x) < 8 ? 0 : 24 + 0.01 * z),
+ *     riverLevel: () => 2,
+ *     seaLevel: 0,
+ *     places: { ford: { x: 60, z: -50 } },
+ *     roads: [{ pts: [[-60, -50], [0, -50], [60, -50]] }],
+ *     materials: { rock: new MeshStandardMaterial(), ice: new MeshStandardMaterial(), stone: new MeshStandardMaterial() },
+ *   });
  * ```
  *
  * @level place
@@ -145,4 +150,25 @@ export function raiseGorge(
   }
   if (channel.bridges?.length) stone.mesh(materials.stone, group);
   return { walls, arches, decks };
+}
+
+/**
+ * Raises what stands in every gorge of a land, and tells the land of it.
+ *
+ * @param {object[]} channels Its rivers; those with no `gorge` are passed by.
+ * @param {object} land As {@link raiseGorge}'s, but for `seed`, and:
+ * @param {(channel: object) => number} [land.seedOf] A river's own seed; by its line's length, if not said.
+ * @param {object[]} [land.decks] Takes the floors one walks on.
+ * @param {(walls: import('three').Mesh) => void} [land.addWalls] Told of each gorge's walls, to keep a visitor out of them.
+ * @returns {object[]} The arches, as {@link raiseGorge} gives them: a map may draw them.
+ */
+export function raiseGorges(channels, { seedOf = channel => channel.line.length, decks = [], addWalls = () => {}, ...land }) {
+  return channels
+    .filter(channel => channel.gorge)
+    .flatMap(channel => {
+      const raised = raiseGorge(channel, { ...land, seed: seedOf(channel) });
+      addWalls(raised.walls);
+      decks.push(...raised.decks);
+      return raised.arches;
+    });
 }
